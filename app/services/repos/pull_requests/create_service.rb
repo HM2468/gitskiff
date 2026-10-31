@@ -110,7 +110,8 @@ module Repos
       end
 
       def after_create
-        EventBus.publish('pull_request.created', actor: pull_request.author, subject: pull_request, team: pull_request.team)
+        EventBus.publish('pull_request.created', actor: pull_request.author, subject: pull_request, team: pull_request.team,
+                                                metadata: { head_sha: pull_request.head_sha })
       end
 
       def error_response(msg)

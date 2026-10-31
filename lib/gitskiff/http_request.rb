@@ -9,6 +9,10 @@ require 'net/http'
 #   res.code    # => 200
 #   res.headers # => { 'content-type' => 'application/json', ... }
 #
+# ipaddr: connect to this address instead of resolving the host again (the
+# Host header and TLS verification still use the URL's host), so a caller
+# that vetted the resolved address is not bypassed by DNS rebinding.
+#
 # Timeouts raise TimeoutError; other transport failures (SocketError,
 # OpenSSL::SSL::SSLError, Errno::*) propagate unchanged.
 class Gitskiff::HttpRequest
@@ -24,7 +28,7 @@ class Gitskiff::HttpRequest
   end
 
   class << self
-    def request(method, url, body: nil, headers: {}, timeout: 10, user: nil, password: nil)
+    def request(method, url, body: nil, headers: {}, timeout: 10, user: nil, password: nil, ipaddr: nil)
       uri = URI(url)
       raise ArgumentError, "unsupported scheme: #{uri.scheme.inspect}" unless SCHEMES.include?(uri.scheme)
 
@@ -33,10 +37,11 @@ class Gitskiff::HttpRequest
       req.basic_auth(user, password.to_s) if user.present?
       req.body = body unless body.nil?
 
-      res = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == 'https',
-                            open_timeout: timeout, read_timeout: timeout, write_timeout: timeout) do |http|
-        http.request(req)
-      end
+      http = Net::HTTP.new(uri.hostname, uri.port)
+      http.ipaddr = ipaddr if ipaddr
+      http.use_ssl = uri.scheme == 'https'
+      http.open_timeout = http.read_timeout = http.write_timeout = timeout
+      res = http.start { http.request(req) }
       Response.new(code: res.code.to_i, body: res.body.to_s, headers: res.each_header.to_h)
     rescue *TIMEOUT_ERRORS => e
       raise TimeoutError, e.message

@@ -84,7 +84,7 @@ sequenceDiagram
     G->>G: EventBus event (pull_request.created / push_code / reopened)
     G->>G: Match the repository's jobs by event and branch filter<br/>for each job: create main run (ci) + child check runs (ci/lint, ci/i18n, ci/test), all queued<br/>generate callback token, supersede unfinished older runs of the same job on the same PR
     G-->>B: Turbo Stream refresh: each check shows queued
-    G->>Q: CheckRunDispatchJob (main run)
+    G->>Q: Cicd::DispatchJob (main run)
     Q->>J: POST trigger URL (HMAC signed, payload has checks=[lint,i18n,test] + callback_url + callback_token)
     J-->>Q: 2xx (on failure retry with backoff, when retries are exhausted the main run and all child checks are set to error)
     J->>G: callback {status: in_progress, details_url}
@@ -162,7 +162,7 @@ The first version uses 4 existing tables and adds 1 column. The other 11 tables 
 | `external_id` | Build identifier reported by CI (e.g. `gitskiff-ci#18`), display only | Empty |
 | `execution_created_at` | Time the run was created | Same as main run |
 | `status`, `conclusion`, `completed_at` | See section 6 | See section 6 |
-| `detail` | `details_url`, `summary` (Markdown, <= 64 KB), `trigger_event`, `requested_checks`, `dispatch` (status code, error summary and time of the latest delivery), `dispatched_at`, `started_at`, `last_callback_at`, `token_salt` | `details_url` (optional, e.g. log link of that stage), `summary`, `started_at` |
+| `detail` | `details_url`, `summary` (Markdown, <= 64 KB), `trigger_event` (`pull_request` / `push` / `rerun`), `trigger_reason` (`created` / `push_code` / `reopened` / `push` / `rerun_all` / `rerun_failed` / `rerun_single`), `requested_checks`, `dispatch` (status code, error summary and time of the latest delivery), `dispatched_at`, `started_at`, `last_callback_at`, `token_salt`, `reason` (see below) | `details_url` (optional, e.g. log link of that stage), `summary`, `started_at` |
 | **`callback_token_digest` (new column, S1)** | `string(64)`, SHA-256 of the callback token; cleared once the main run is terminal, which invalidates the token. The token itself is never stored: it is `gsr_` + hex(HMAC-SHA256(K, `detail.token_salt`)), K derived from `secret_key_base` (`Checks::Run#assign_callback_token` / `#callback_token` / `#callback_token_matches?`), so retries and redeliveries can send it again while the database only holds the salt and the digest | Empty (child checks report through the main run's token; a check constraint enforces it) |
 
 **Idempotency**: the idempotency key must come from the **trigger source**, not from attempt. Otherwise, when the same event is delivered twice, the second time computes attempt+1, produces a new key, and still creates a duplicate run and triggers a duplicate build.
@@ -176,6 +176,8 @@ The first version uses 4 existing tables and adds 1 column. The other 11 tables 
 Run creation flow: inside a transaction, first take a `FOR UPDATE` lock on the job row (`cicd_integration_repos`), then look up by `idempotency_key`; if it exists, return the existing main run (and do not enqueue dispatch again); only if it does not exist compute `attempt = max + 1` and insert the main run and child check runs. The lock guarantees attempt numbers are not duplicated under concurrency; the unique index is the backstop, and a conflict on insert is also treated as "already exists" and does not raise an error.
 
 **Latest result of a check**: on a given head_sha, for each `check_key`, take the child check run with the largest `execution_created_at`, `attempt`, `id`. When a single check is rerun, only that check gets a new run; the other checks keep using their previous results.
+
+**`detail.reason`** (main and child runs): why the system, not the CI, ended a run: `superseded`, `dispatch_failed`, `dispatch_blocked`, `no_response`, `timed_out`, `not_reported`. Pages render it through locale keys (S4); `summary` only ever holds what the CI reported.
 
 **Narrowed constraints** (S1): `kind` is `pipeline` or `check` and `source_key` is always `cicd_integration:<id>` (v7's `status` / `analysis` / `review` kinds and `reporter:<id>` sources are gone).
 
@@ -278,17 +280,19 @@ any unfinished state --superseded by new commit / cancelled by user--> completed
 
 | Source | Which jobs match | `checks` requested this time |
 | --- | --- | --- |
-| `pull_request.created` (existing EventBus event, same below) | `events` contains `pull_request` and the branch filter matches the target branch | All checks declared by the job |
-| `pull_request.push_code` | Same as above | All; also supersedes unfinished runs on the old head |
-| `pull_request.reopened` | Same as above | Checks that have no successful result on the current head; if all have succeeded, nothing is triggered |
-| `repo.push_code` | `events` contains `push` and the branch filter matches the pushed branch | All; nothing is triggered when a branch is deleted |
+| `pull_request.created` (existing EventBus event, same below) | `events` contains `pull_request` and the branch filter matches the target branch | The **unsettled** checks on the head (see below): on a new commit, all of them |
+| `pull_request.push_code` | Same as above | Unsettled checks; a new head also supersedes unfinished runs of the job on the old head |
+| `pull_request.reopened` | Same as above | Unsettled checks: those without a passing result on the current head; if all passed, nothing is triggered |
+| `repo.push_code` | `events` contains `push` and the branch filter matches the pushed branch; skipped when the job also has `pull_request` and the branch has an open pull request (that pull request's `push_code` triggers it) | Unsettled checks; nothing is triggered when a branch is deleted or a tag is pushed |
 | "Rerun all" on the PR page | The specified job | All |
 | "Rerun failed" on the PR page | The specified job | The checks whose latest result is not a pass |
 | "Rerun" on a single check on the PR page | The job that the check belongs to | That one check only |
 
 Every trigger creates a new main run, and creates child check runs only for the checks requested this time.
 
-Implementation: `Cicd::TriggerListener` receives the EventBus events above after the transaction commits (it needs the id of the `NotifyEvent`, which is the source of the idempotency key, see 5.3), creates runs for the matched jobs, and then enqueues `CheckRunDispatchJob`. It does not go through Fanout and does not feed inbox or email; it is just another consumer of the same domain event. Before implementation, check whether EventBus has an after-commit subscription extension point; if not, add a minimal hook.
+**Unsettled checks** (`Cicd::CheckResults.unsettled_keys`): a declared check is unsettled on a commit when it has no child run there yet, or its latest one is finished without a passing conclusion (`Checks::Run::PASSING_CONCLUSIONS`: success, neutral, skipped, warning). Running and passed checks are not requested again. Event triggers request only unsettled checks, and nothing at all when none is left. This is what keeps one commit from being triggered twice: reopening a pull request publishes both `pull_request.reopened` and (from the diff reload) `pull_request.push_code`, and a manual refresh publishes `push_code` for an unchanged head, each with its own `NotifyEvent` id. The event id idempotency key (5.3) covers the same event being processed twice. "Rerun failed" uses the same rule.
+
+Implementation (S2): `EventBus::Listeners` enqueues `Cicd::TriggerJob` with the `NotifyEvent` id after the publishing transaction commits; `Cicd::Trigger` resolves the commit (`metadata.head_sha` of the pull request events, `after` of the push), matches jobs (`File.fnmatch` branch filters, `*` also matching `/`) and calls `Cicd::RunCreator` per job, which enqueues `Cicd::DispatchJob`. Reruns go through `Cicd::Rerun` (the PR page buttons are S4). It does not go through Fanout and does not feed inbox or email; it is just another consumer of the same domain event.
 
 Only team repositories trigger, and only when both the integration and the job are enabled.
 
@@ -299,7 +303,7 @@ POST {base_url}{trigger_path}
 Content-Type: application/json
 User-Agent: Gitskiff-CI/1
 X-Gitskiff-Event: check_run.requested
-X-Gitskiff-Delivery: <cicd_integration_events.id>
+X-Gitskiff-Delivery: <delivery_id, a UUID per attempt, also cicd_integration_events.delivery_id>
 X-Gitskiff-Timestamp: 1790000000                 # informational only, not part of the signature; replay protection uses sent_at in the body
 X-Gitskiff-Signature: sha256=<hex(HMAC-SHA256(signing_secret, body))>
 Authorization: Bearer <auth_token_secret>        # sent only when an auth token is configured
@@ -308,7 +312,7 @@ Authorization: Bearer <auth_token_secret>        # sent only when an auth token 
 ```json
 {
   "event": "check_run.requested",
-  "delivery_id": 456,
+  "delivery_id": "1f0c5a9e-6c0b-4f9e-9a59-0d6f1e1b7c42",
   "sent_at": "2026-10-31T08:00:00Z",
   "run": {
     "id": 123,
@@ -332,9 +336,9 @@ Authorization: Bearer <auth_token_secret>        # sent only when an auth token 
 - The signature reuses the existing webhook HMAC implementation and **uses its defaults** (`WebHook::HMAC_DEFAULTS`: `sign_template = '{body}'`, `value_template = 'sha256={signature}'`, sha256 / hex), i.e. the GitHub-compatible format: only the raw body is signed.
   - A custom format such as `"{timestamp}.{body}"` is not used: the HMAC whitelist built into Generic Webhook Trigger computes the HMAC over the raw body only, so only with the GitHub-compatible format can Jenkins reject forged requests **before the build is queued** (section 11.3). Verifying in the Jenkinsfile would be too late, because the pipeline would already have started.
   - Replay protection: the signed body carries `delivery_id` and `sent_at`. The Shared Library's `start()` rejects a request whose `sent_at` is more than 5 minutes old (it ends the build directly, without a callback). Even if replayed, it can only make the same main run run again; the token is not widened to any other run.
-- Sending reuses `Dispatcher::HttpDelivery`: 10-second timeout, any 2xx counts as success.
-- Retries: at most 5, with backoff intervals of 30 seconds, 2 minutes, 10 minutes, 30 minutes and 1 hour. When all fail, handle as in 6.2. The integration page can redeliver manually; redelivery reuses the same main run.
-- **Private network addresses**: existing webhooks reject localhost and private network addresses (SSRF protection), but an enterprise Jenkins is usually on a private network. A new system setting `cicd.allowed_hosts` (`/admin/system_settings`, a list of host names or CIDRs maintained by admins) lets only the private addresses in the list through; public addresses are sent as usual.
+- Sending (`Cicd::Dispatch`) uses `Gitskiff::HttpRequest` with the 10-second timeout of `Dispatcher::HttpDelivery`; any 2xx counts as success. It does not use `HttpDelivery.post!`, which logs to `notify_logs`; every attempt is a `cicd_integration_events` row (direction `out`, `delivery_id`, `attempts`, `next_retry_at`, result status / error / duration). The logged request holds the event, run id and URL without its query (a Generic Webhook Trigger token selects the pipeline), never the body, which carries the callback token. The signature uses `Dispatcher::HmacSigner` (shared with `WebHook`) with `WebHook::HMAC_DEFAULTS`; it is sent only when `signing_secret` is set.
+- Retries: at most 5, with backoff intervals of 30 seconds, 2 minutes, 10 minutes, 30 minutes and 1 hour (`Cicd::DispatchJob` reschedules itself; Sidekiq does not retry it). When all fail, the run ends as `error` with reason `dispatch_failed` (6.2). A URL that is not allowed is not retried: `error` with reason `dispatch_blocked`. The integration page can redeliver manually; redelivery reuses the same main run.
+- **Private network addresses**: existing webhooks reject localhost and private network addresses (SSRF protection), but an enterprise Jenkins is usually on a private network. A new system setting `cicd.allowed_hosts` (`/admin/system_settings`, a list of host names or CIDRs maintained by admins) lets only the private addresses in the list through; public addresses are sent as usual. `Cicd::OutboundUrl` checks every address the host resolves to (link-local and unspecified addresses are never allowed, even when listed) and the request connects to the checked address (`Gitskiff::HttpRequest` `ipaddr:`), so DNS rebinding cannot redirect it.
 - The payload never contains secrets. Credentials needed for cloning are configured on the CI itself (deploy key or PAT).
 
 ### 7.3 Send test
@@ -577,7 +581,7 @@ Not done in the first version. When Multibranch auto-discovery is needed later, 
 | --- | --- | --- | --- |
 | S0 Cleanup (**done**) | Delete the 11 tables, 5 columns and related indexes (new migration), models, associations, pages, routes, locale keys and tests per 5.5; rewrite `docs/cicd_design.md` for v8. Done in migration `db/migrate/20261031000001_drop_unused_cicd_result_models.rb` (drops the 11 tables; removes `check_runs.reports_state`, `correlation_key`, `provider_updated_at`, `provider_data`, the indexes `uq_check_run_correlation_key` and `uq_check_run_external_attempt`, and `cicd_integrations.inbound_token` with its unique index). The user runs it manually; `db/schema.rb` updates after they run it. `uq_cicd_external_project` is intentionally not removed here (S1) | Remaining CI/CD tests pass; `i18n-tasks missing` / `unused` show no new issues; `bin/rails routes` no longer has report and environment routes; after the user runs the migration, `schema.rb` has only the 4 CI/CD tables | 0.5 |
 | S1 Models and configuration (**done**, migration not yet applied) | Done in `db/migrate/20261031000002_prepare_cicd_v8_runs.rb` (the user runs it). Migration: `check_runs.callback_token_digest`, drop the unique index on `external_project_id` (`uq_cicd_external_project`); integration config changes to base_url / signing_secret / auth_token_secret; job gets checks, events, timeout_minutes, and the job name goes back to user input; `cicd.allowed_hosts` system setting | Existing CI/CD unit tests pass after updating; old configuration remains readable; check name validation | 0.75 |
-| S2 Sending | `Cicd::TriggerListener`, creation of main run and child check runs and idempotency keys (source event id / rerun request_id, attempt computed inside the job row lock), computing `checks` by source (all / failed / single / reopened only fills in not-yet-successful ones), superseding old runs, `CheckRunDispatchJob` (signature, retries, delivery log), send test | The same `NotifyEvent` delivered twice, a rerun request submitted twice, and concurrent run creation each produce only one main run and one delivery; retries exhausted -> main run and child checks error; private network blocking and allowlist; signature matches the GitHub format (`sha256=hex(HMAC(body))`) and can be verified independently | 1 |
+| S2 Sending (**done**) | `Cicd::TriggerJob` (EventBus listener) and `Cicd::Trigger`, creation of main run and child check runs and idempotency keys (source event id / rerun request_id, attempt computed inside the job row lock), computing `checks` by source (all / failed / single / reopened only fills in not-yet-successful ones), superseding old runs, `Cicd::DispatchJob` (signature, retries, delivery log), send test | The same `NotifyEvent` delivered twice, a rerun request submitted twice, and concurrent run creation each produce only one main run and one delivery; retries exhausted -> main run and child checks error; private network blocking and allowlist; signature matches the GitHub format (`sha256=hex(HMAC(body))`) and can be verified independently | 1 |
 | S3 Receiving and state machine | `/api/v1/hooks/cicd/runs/:id`, token verification, state advancing and interaction of main run and child checks (6.2), creation of undeclared checks, timeout sweep cron, automatic wrap-up after the main run completes | Out-of-order, duplicate and backward callbacks; 404 after terminal state; some checks not reported -> cancelled; queue timeout and run timeout; concurrent callbacks | 1.5 |
 | S4 PR UI and real-time refresh | Checks tab (grouped by job, rerun single / failed / all), merge box summary, `broadcast_refresh_later_to` + morph refresh, integration delivery log page, job form (check list) | Renders in both languages; the page updates after a state change without a manual reload, and with two users open at the same time, one with and one without write permission, each sees the correct merge button and rerun button; a comment being typed is not cleared by a refresh (verified manually by the user) | 1 |
 | S5 Merge gate | `PullRequests::CheckGate`, wire into the three merge entry points, branch protection multi-select of required checks that flags invalid entries, OpenAPI and API integration tests; replace the v7 rule fields still in `PullRequests::GateRules` (findings, metrics, freeze windows) with the `{ "version": 2, "required_checks": [...] }` format | Missing, running, failed and system-set cancelled all block; after a single-check rerun the latest result is used; after a new push the old success no longer counts; an API merge is blocked | 1 |

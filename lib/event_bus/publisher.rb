@@ -42,6 +42,7 @@ module EventBus
       capture_snapshot(event) if @subject.try(:destroyed?)
 
       EventBus::FanoutJob.perform_later(event.id)
+      EventBus::Listeners.enqueue(event)
 
       event
     rescue Registry::UnknownEventError => e

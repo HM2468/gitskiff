@@ -10,6 +10,7 @@ class PullRequest::CreateJob < ApplicationJob
     pull_request.fetch_ref!
     pull_request.reload_code
     pull_request.delete_auto_create_key
-    EventBus.publish('pull_request.created', actor: pull_request.author, subject: pull_request, team: pull_request.team)
+    EventBus.publish('pull_request.created', actor: pull_request.author, subject: pull_request, team: pull_request.team,
+                                              metadata: { head_sha: pull_request.head_sha })
   end
 end

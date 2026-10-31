@@ -44,11 +44,11 @@ class CicdModelsTest < ActiveSupport::TestCase
     run.assign_callback_token
     run.save!
     assert_equal run.callback_token_digest, Checks::Run.find(run.id).callback_token_digest
-    assert_raises(ActiveRecord::StatementInvalid) { in_savepoint { run.update_columns(kind: 'status') } }
+    assert_raises(ActiveRecord::StatementInvalid) { in_savepoint { Checks::Run.where(id: run.id).update_all(kind: 'status') } }
     check = build_run
     check.save!
     assert_raises(ActiveRecord::StatementInvalid) { in_savepoint { check.update_columns(callback_token_digest: 'a' * 64) } }
-    assert_raises(ActiveRecord::StatementInvalid) { in_savepoint { check.update_columns(source_key: "reporter:#{@user.id}") } }
+    assert_raises(ActiveRecord::StatementInvalid) { in_savepoint { Checks::Run.where(id: check.id).update_all(source_key: "reporter:#{@user.id}") } }
   end
 
   test 'a run requires an idempotent identity and compatible execution state' do

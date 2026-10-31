@@ -159,20 +159,13 @@ class WebHook < ActiveRecord::Base
     when 'token'
       { auth_header => auth_secret }
     when 'hmac'
-      cfg     = hmac_config
-      message = render_template(cfg['sign_template'], vars.merge('body' => body))
-      raw     = OpenSSL::HMAC.digest(cfg['algorithm'].upcase, auth_secret, message)
-      sig     = cfg['encoding'] == 'base64' ? Base64.strict_encode64(raw) : raw.unpack1('H*')
-      { auth_header => render_template(cfg['value_template'], vars.merge('signature' => sig)) }
+      { auth_header => Dispatcher::HmacSigner.header_value(auth_secret, hmac_config, body:, vars:) }
     else
       {}
     end
   end
 
-  # Single pass so values substituted in are never re-expanded
-  def render_template(template, vars)
-    template.to_s.gsub(/\{(\w+)\}/) { vars.fetch(Regexp.last_match(1), Regexp.last_match(0)) }
-  end
+  def render_template(template, vars) = Dispatcher::HmacSigner.render(template, vars)
 
 
   def reset_failures

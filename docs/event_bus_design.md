@@ -106,6 +106,7 @@ Repo-level (`repo_id` set) or team-level (`repo_id` nil) hooks: `url`, `event_ke
 EventBus.publish(key, actor:, subject:, team:, sprint:, metadata:)          lib/event_bus.rb
   └─ Publisher        Registry.fetch!(key) → NotifyEvent(pending, repo_id, snapshot if subject destroyed)
                       → EventBus::FanoutJob  (queue notification, retry 3, after commit)
+                      → EventBus::Listeners.enqueue: the jobs listed for the key (after commit)
        └─ Fanout      lib/event_bus/fanout.rb
             ├─ user channels: Recipients::<Resolver>.call → [[user, reason], ...]
             │    × (available_channels ∩ {database, email}) filtered by Preferences::Filter
@@ -126,6 +127,10 @@ EventBus.publish(key, actor:, subject:, team:, sprint:, metadata:)          lib/
 ```
 
 Rows left `pending` by an earlier failed fan-out are re-dispatched when the job retries. Publishing inside a transaction is safe: the job only enqueues after commit.
+
+### Listeners
+
+`EventBus::Listeners::JOBS` (`lib/event_bus/listeners.rb`) maps event keys to domain jobs that get the `NotifyEvent` id after the publishing transaction commits. They are consumers of the same domain event next to Fanout, not channels: nothing they do reaches inboxes, mail, webhooks or IM, and they never need recipients or presenters. Every listed key must be declared in the Registry (checked by `test/integration/cicd/trigger_test.rb`); each job sets `enqueue_after_transaction_commit = true`. Current listener: `Cicd::TriggerJob` on `pull_request.created`, `pull_request.reopened`, `pull_request.push_code` and `repo.push_code` (CI/CD triggers, `docs/cicd_design.md` 7.1). The three pull request events carry `metadata.head_sha`, the commit the event was published for.
 
 ### Registry
 
@@ -273,12 +278,12 @@ Public contract (body, headers, auth, replay protection, retries): **[webhooks.m
 | Area | Files |
 |------|-------|
 | Entry + registry | `lib/event_bus.rb`, `lib/event_bus/registry.rb` |
-| Publish / fan-out | `lib/event_bus/publisher.rb`, `lib/event_bus/fanout.rb`, `lib/event_bus/route_resolver.rb`, `app/jobs/event_bus/fanout_job.rb` |
+| Publish / fan-out | `lib/event_bus/publisher.rb`, `lib/event_bus/fanout.rb`, `lib/event_bus/route_resolver.rb`, `app/jobs/event_bus/fanout_job.rb`, `lib/event_bus/listeners.rb` |
 | Recipients | `lib/event_bus/recipients/base.rb` + one file per resolver |
 | Preferences | `lib/event_bus/preferences/{filter,user_settings,unsubscribe_token}.rb` |
 | Payload | `lib/event_bus/serializers/*_serializer.rb`, `lib/event_bus/serializers/entities/*` |
 | Presentation | `lib/event_bus/presenters/*`, `lib/event_bus/inbox_entry.rb` (legacy fallback) |
-| Dispatch | `lib/dispatcher.rb` (`SkipDelivery`, `HttpDeliveryError`), `lib/dispatcher/router.rb`, `lib/dispatcher/localized_delivery.rb`, `lib/dispatcher/http_delivery.rb`, `app/jobs/dispatcher/delivery_job.rb` |
+| Dispatch | `lib/dispatcher.rb` (`SkipDelivery`, `HttpDeliveryError`), `lib/dispatcher/router.rb`, `lib/dispatcher/localized_delivery.rb`, `lib/dispatcher/http_delivery.rb`, `lib/dispatcher/hmac_signer.rb` (shared with CI/CD triggers), `app/jobs/dispatcher/delivery_job.rb` |
 | Channels | `lib/dispatcher/channels/{database,email,webhook,im_base,feishu,slack,wechat_work,ding_talk}.rb` |
 | Email | `app/mailers/application_mailer.rb`, `app/mailers/dispatcher/mailer.rb`, `app/views/layouts/notification_mailer.*`, `app/views/dispatcher/mailer/**`, `config/initializers/action_mailer.rb` |
 | Inbox | `app/controllers/inbox_controller.rb`, `app/helpers/inbox_helper.rb`, `app/services/event_bus/{inbox_service,inbox_broadcaster}.rb`, `app/jobs/event_bus/{inbox_broadcast_job,inbox_cleanup_job}.rb`, `app/views/inbox/` |

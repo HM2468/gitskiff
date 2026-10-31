@@ -89,7 +89,7 @@ module PullRequestCallbacks
     # closed/merged events are published in after_close/after_merge AASM callbacks (pull_request_merge.rb)
     if state == 'opened' && previous_changes['state'].first == 'closed'
       PullRequest::ManageJob.perform_later(:push, id, pusher_id: updated_by_id, branch_type: 'reopen')
-      EventBus.publish('pull_request.reopened', actor: updated_by, subject: self, team:)
+      EventBus.publish('pull_request.reopened', actor: updated_by, subject: self, team:, metadata: { head_sha: })
     end
   end
 

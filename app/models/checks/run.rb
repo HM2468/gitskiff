@@ -8,6 +8,9 @@ module Checks
 
     # One trigger is a main run (pipeline) with one child run per check
     KINDS = %w[pipeline check].freeze
+    # Conclusions a CI reports for a check that does not block (warning: Jenkins
+    # UNSTABLE, passing by default, docs/cicd_design.md open decision 2)
+    PASSING_CONCLUSIONS = %w[success neutral skipped warning].freeze
     CALLBACK_TOKEN_PREFIX = 'gsr_'
 
     class << self
@@ -81,6 +84,8 @@ module Checks
     def revoke_callback_token
       self.callback_token_digest = nil
     end
+
+    def passed? = status == 'completed' && PASSING_CONCLUSIONS.include?(conclusion)
 
     private
 
