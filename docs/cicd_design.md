@@ -238,8 +238,8 @@ Approach: **write a new migration that drops the tables, columns and indexes**, 
 - `require_status_checks` remains the master switch.
 - Required checks can only be chosen from the checks declared by the repository's jobs (the branch protection page offers a multi-select).
 - The first version does not implement `strict_status_checks` (require being up to date with the latest target branch); the switch stays as is and the gate does not use it for now.
-- `required_status_check_contexts` (the old field) is no longer read once it has been migrated to `required_checks`.
-- Current state: `PullRequests::GateRules` still has the v7 rule fields (findings, metrics, freeze windows). S0 did not touch them; S5 replaces the format with `{ "version": 2, "required_checks": [...] }`.
+- `required_status_check_contexts` (the old field) is no longer written or read: migration `20261102000001_convert_status_check_rules_to_v2.rb` (S5) rewrote every row to the v2 object, taking valid full names from it and from v7's `required_checks[].check_key`.
+- `PullRequests::GateRules` (S5) accepts only `version: 2` and at most 100 distinct full check names (`<job>/<check>`, both parts `[a-z0-9][a-z0-9_.-]{0,63}`); the v7 rule fields (findings, metrics, freeze windows) are gone. A name no enabled job declares may stay stored (it is shown flagged and blocks merging) so that removing a check from a job never silently drops a requirement.
 
 ## 6. State machine
 
@@ -422,7 +422,7 @@ The "Jenkins job path" field is renamed and its meaning changed to "Trigger path
 
 ### 9.3 Branch protection
 
-"Required checks" becomes a multi-select whose options come from the checks declared by all enabled jobs of the repository (`ci/lint`, `ci/test`, ...). A selected check that no longer exists is highlighted in red with the hint "this check is no longer in any job, merging will stay blocked".
+"Required checks" becomes a multi-select whose options come from the checks declared by all enabled jobs of the repository (`ci/lint`, `ci/test`, ...). A selected check that no longer exists is highlighted in red with the hint "this check is no longer in any job, merging will stay blocked". Implemented in S5 as a checkbox list in `repo_settings/_branch_protection_form` (`branch_protection_policy[required_checks][]`); with no declared check it points to the CI/CD jobs settings.
 
 ### 9.4 PR page
 
@@ -443,22 +443,15 @@ When a required check fails, notify the PR author: add the EventBus event `pull_
 
 ## 10. Merge gate
 
-`PullRequests::CheckGate.new(pull_request).call` returns:
+`PullRequests::CheckGate.new(pull_request, head_sha: ...).call` (S5) returns a `Result`: `active` (the policy resolved for the target branch has `require_status_checks` on and names required checks), `checks` (one `Check` per required name: `name`, the latest child `run` on `head_sha`, `state` `:passed` / `:pending` / `:failed` / `:missing`), `passed?`, `blocking` and `required_names`.
 
-```ruby
-{ passed: false,
-  checks: [{ check: 'ci/lint', run_id: 124, status: :completed, conclusion: :success, required: true },
-           { check: 'ci/test', run_id: 126, status: :in_progress, required: true },
-           { check: 'ci/i18n', run_id: 125, status: :completed, conclusion: :failure, required: false }],
-  blocking: [{ check: 'ci/test', reason: :pending }] }  # reason: failed / pending / missing
-```
-
-- For each required check, take the latest child check run for that `check_key` on the current head_sha (5.3).
-- Passed: `completed` with conclusion `success`, `neutral` or `skipped`, and this conclusion was reported by CI. Whether `warning` passes is an open decision (default: passes).
-- Missing (no run, or the check is no longer in any enabled job) counts as blocking and is never silently let through.
+- For each required check, take the latest child check run for that `check_key` on the head_sha (5.3, `Cicd::CheckResults.latest`).
+- Passed: `completed` with a conclusion in `Checks::Run::PASSING_CONCLUSIONS` (`success`, `neutral`, `skipped`, and `warning`, open decision 2 resolved as "passes"). The system only ever sets `cancelled`, `timed_out` and `error`, so a check the system ended never passes.
+- Missing (no run on the head, or no enabled job declares the check any more) blocks and is never silently let through; this also holds for a repository without any enabled job.
 - Non-required checks are only displayed and do not affect merging.
-- The Web, API v2 and MCP merge entry points all call this same service before merging, and re-read head_sha inside the merge lock.
-- Bypass: reuse the bypass permission of existing branch protection, with an audit log entry when used. If existing branch protection has no bypass mechanism, the first version provides no bypass.
+- **Merge entry points**: today only the Web merges (API v2 keeps merging Web-only, MCP has no merge tool). `Repos::PullRequests::MergeService#validate_required_checks!` evaluates the gate on `diff_refs.head_sha`, the exact commit the merge writes, so no extra merge lock is needed: a push after the evaluation changes the head and the old results no longer apply. Any future merge entry point (API v2, MCP) must go through `MergeService`.
+- **Merge box**: the whole box is the frame `pr-merge-box` (`repo_pull_requests/_merge_box_frame`, `GET pull/:iid/merge_box`, `target="_top"` so merge / reopen still navigate the page) and reloads on `cicd_refresh` like the checks panel. While the gate blocks, the banner says "Required checks have not passed", lists each blocking check with its reason and the merge button is disabled; the checks tab marks required checks.
+- **Bypass**: none. Branch protection stores `bypasser` members, but no code evaluates them for any rule today, so there is no existing bypass to reuse; adding one (with an audit entry) is a separate decision.
 
 ## 11. How Jenkins is triggered and reports back
 
@@ -593,7 +586,7 @@ Not done in the first version. When Multibranch auto-discovery is needed later, 
 | S2 Sending (**done**) | `Cicd::TriggerJob` (EventBus listener) and `Cicd::Trigger`, creation of main run and child check runs and idempotency keys (source event id / rerun request_id, attempt computed inside the job row lock), computing `checks` by source (all / failed / single / reopened only fills in not-yet-successful ones), superseding old runs, `Cicd::DispatchJob` (signature, retries, delivery log), send test | The same `NotifyEvent` delivered twice, a rerun request submitted twice, and concurrent run creation each produce only one main run and one delivery; retries exhausted -> main run and child checks error; private network blocking and allowlist; signature matches the GitHub format (`sha256=hex(HMAC(body))`) and can be verified independently | 1 |
 | S3 Receiving and state machine (**done**) | `/api/v1/hooks/cicd/runs/:id`, token verification, state advancing and interaction of main run and child checks (6.2), creation of undeclared checks, timeout sweep cron, automatic wrap-up after the main run completes | Out-of-order, duplicate and backward callbacks; 404 after terminal state; some checks not reported -> cancelled; queue timeout and run timeout; concurrent callbacks | 1.5 |
 | S4 PR UI and real-time refresh (**done**) | Checks tab (grouped by job, rerun single / failed / all), merge box summary, `broadcast_refresh_later_to` + morph refresh, integration delivery log page, job form (check list) | Renders in both languages; the page updates after a state change without a manual reload, and with two users open at the same time, one with and one without write permission, each sees the correct merge button and rerun button; a comment being typed is not cleared by a refresh (verified manually by the user) | 1 |
-| S5 Merge gate | `PullRequests::CheckGate`, wire into the three merge entry points, branch protection multi-select of required checks that flags invalid entries, OpenAPI and API integration tests; replace the v7 rule fields still in `PullRequests::GateRules` (findings, metrics, freeze windows) with the `{ "version": 2, "required_checks": [...] }` format | Missing, running, failed and system-set cancelled all block; after a single-check rerun the latest result is used; after a new push the old success no longer counts; an API merge is blocked | 1 |
+| S5 Merge gate (**done**, migration not yet applied) | `PullRequests::CheckGate`, wire into the three merge entry points, branch protection multi-select of required checks that flags invalid entries, OpenAPI and API integration tests; replace the v7 rule fields still in `PullRequests::GateRules` (findings, metrics, freeze windows) with the `{ "version": 2, "required_checks": [...] }` format | Missing, running, failed and system-set cancelled all block; after a single-check rerun the latest result is used; after a new push the old success no longer counts; an API merge is blocked | 1 |
 | S6 End to end and wrap-up | Gitskiff Shared Library (`integrations/jenkins/shared-library`), local Jenkins stack (`docker/jenkins/casc.yaml`) preconfigured with Generic Webhook Trigger (including the HMAC whitelist) and the library, a `/Jenkinsfile` rule added to the repository CODEOWNERS, the Jenkinsfile in the repository root runs the three checks lint / i18n / test end to end, commit status icons, failure notification (optional), docs update (including the Jenkins integration guide) | Full flow PR -> Jenkins -> per-check reporting -> gate works; a single-check rerun executes only that check; a forcibly aborted build is covered by the timeout; a trigger with a wrong signature is rejected by GWT and produces no build; a PR that modifies the Jenkinsfile cannot merge before Code Owner approval; check commands cannot read callback_token | 1.5 |
 
 Total about **7 AI coding days**. Migrations are only generated as files; the user runs them manually.
@@ -615,7 +608,7 @@ Total about **7 AI coding days**. Migrations are only generated as files; the us
 ## 15. Open decisions
 
 1. ~~Keep or delete the frozen tables~~ **Decided (2026-10-29)**: delete, see 5.5 and slice S0 (S0 is done).
-2. Whether `warning` (Jenkins UNSTABLE) lets the gate pass: default is that it passes.
+2. ~~Whether `warning` (Jenkins UNSTABLE) lets the gate pass~~ **Decided (S5)**: it passes (`Checks::Run::PASSING_CONCLUSIONS`).
 3. Whether `strict_status_checks` (require CI to run on the latest target branch) is needed: not in the first version.
 4. When a new push supersedes an old run, whether to send `check_run.cancel_requested` to tell CI to stop: the first version only marks it cancelled locally.
 5. Whether the generic Webhook and Jenkins providers need to be distinguished: in the first version they differ only in copy and examples.

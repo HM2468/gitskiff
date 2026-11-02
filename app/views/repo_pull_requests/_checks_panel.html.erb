@@ -54,6 +54,7 @@
                     <% if run && (duration = cicd_duration(run)) %> · <%= duration %><% end %>
                     <% if run && (reason = cicd_reason(run)) %> · <%= reason %><% end %>
                     <% unless check.declared %> · <%= t('cicd.undeclared_check') %><% end %>
+                    <% if check.required %> · <span class="font-medium text-gray-700"><%= t('cicd.required_check') %></span><% end %>
                   </p>
                 </div>
                 <% if run %>

@@ -1,19 +1,16 @@
 <%# locals: checks (Cicd::PullRequestChecks). The merge box line summing up
-    the current head's checks; reloads itself like the checks panel. %>
-<% ns, rp = params[:namespace], params[:repo_path] %>
-<%= turbo_frame_tag 'pr-checks-summary', data: { cicd_refresh_src: repo_pull_request_checks_summary_path(ns, rp, iid: params[:iid]) } do %>
-  <% if checks.any? %>
-    <% summary = checks.summary %>
-    <% state = if summary.failed.positive? then [ :error, 'text-red-600' ]
-               elsif summary.running.positive? || summary.missing.positive? then [ :check_running, 'text-amber-500' ]
-               else [ :check_circle, 'text-green-600' ] end %>
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 border-b border-gray-100 text-sm">
-      <%= remix_icon(state.first, extra_class: "#{state.last} text-xl flex-shrink-0") %>
-      <p class="min-w-0 flex-1 text-gray-900 break-words">
-        <%= t('cicd.summary', count: summary.total, passed: summary.passed, failed: summary.failed,
-              running: summary.running, missing: summary.missing) %>
-      </p>
-      <a href="#tab=checks" class="text-sky-700 hover:underline" data-turbo="false" onclick="prTabSwitch('checks')"><%= t('cicd.view_checks') %></a>
-    </div>
-  <% end %>
+    the current head's checks (the merge box frame reloads with it). %>
+<% if checks.any? %>
+  <% summary = checks.summary %>
+  <% state = if summary.failed.positive? then [ :error, 'text-red-600' ]
+             elsif summary.running.positive? || summary.missing.positive? then [ :check_running, 'text-amber-500' ]
+             else [ :check_circle, 'text-green-600' ] end %>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 border-b border-gray-100 text-sm">
+    <%= remix_icon(state.first, extra_class: "#{state.last} text-xl flex-shrink-0") %>
+    <p class="min-w-0 flex-1 text-gray-900 break-words">
+      <%= t('cicd.summary', count: summary.total, passed: summary.passed, failed: summary.failed,
+            running: summary.running, missing: summary.missing) %>
+    </p>
+    <a href="#tab=checks" class="text-sky-700 hover:underline" data-turbo="false" onclick="prTabSwitch('checks')"><%= t('cicd.view_checks') %></a>
+  </div>
 <% end %>

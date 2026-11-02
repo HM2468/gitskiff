@@ -2,9 +2,10 @@
 
 module PullRequests
   # The CI/CD checks of a pull request's current head (docs/cicd_design.md
-  # 9.4): the checks tab panel and the merge box summary are Turbo Frames
-  # that reload themselves after a cicd_refresh broadcast, each request
-  # rendered for the viewer; rerun requires repository write access.
+  # 9.4): the checks tab panel and the merge box (summary and required-check
+  # gate) are Turbo Frames that reload themselves after a cicd_refresh
+  # broadcast, each request rendered for the viewer; rerun requires
+  # repository write access.
   class ChecksController < RepoResourceController
     before_action :authenticate_user!, only: :rerun
     before_action :load_pull_request
@@ -14,9 +15,15 @@ module PullRequests
       render partial: 'repo_pull_requests/checks_panel', locals: panel_locals
     end
 
-    # GET /:namespace/:repo_path/pull/:iid/checks/summary
-    def summary
-      render partial: 'repo_pull_requests/checks_summary', locals: { checks: Cicd::PullRequestChecks.new(@pull_request) }
+    # GET /:namespace/:repo_path/pull/:iid/merge_box
+    # The same assigns RepoPullRequestsController#show gives the merge box
+    def merge_box
+      @can_update = can?(current_user, :update, @pull_request)
+      @can_merge = can?(current_user, :accept_pr, @pull_request)
+      @cicd_gate = PullRequests::CheckGate.new(@pull_request).call
+      @cicd_visible = Cicd::RepositoryAccess.enabled?(@repo)
+      @cicd_checks = Cicd::PullRequestChecks.new(@pull_request, required: @cicd_gate.required_names) if @cicd_visible
+      render partial: 'repo_pull_requests/merge_box_frame', locals: { pull_request: @pull_request }
     end
 
     # POST /:namespace/:repo_path/pull/:iid/checks/rerun
@@ -47,7 +54,8 @@ module PullRequests
     def can_rerun? = @pull_request.opened? && can?(current_user, :push_code, @repo)
 
     def panel_locals
-      { checks: Cicd::PullRequestChecks.new(@pull_request), pull_request: @pull_request, can_rerun: can_rerun?, notice: nil }
+      required = PullRequests::CheckGate.new(@pull_request).call.required_names
+      { checks: Cicd::PullRequestChecks.new(@pull_request, required:), pull_request: @pull_request, can_rerun: can_rerun?, notice: nil }
     end
   end
 end

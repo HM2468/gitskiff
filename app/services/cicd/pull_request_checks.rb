@@ -8,13 +8,15 @@ module Cicd
   # being declared are listed after them.
   class PullRequestChecks
     Group = Data.define(:job, :main, :checks)
-    Check = Data.define(:key, :name, :full_name, :run, :declared)
+    Check = Data.define(:key, :name, :full_name, :run, :declared, :required)
     Summary = Data.define(:total, :passed, :failed, :running, :missing)
 
     attr_reader :head_sha
 
-    def initialize(pull_request)
+    # required: full names the merge gate requires (PullRequests::CheckGate)
+    def initialize(pull_request, required: [])
       @pull_request = pull_request
+      @required = required
       @repo = pull_request.repo
       @head_sha = pull_request.head_sha
     end
@@ -66,14 +68,15 @@ module Cicd
     def checks_of(job)
       declared = job.check_keys.map do |key|
         name = job.full_check_name(key)
-        Check.new(key:, name: job.check_label(key), full_name: name, run: latest_checks[name], declared: true)
+        Check.new(key:, name: job.check_label(key), full_name: name, run: latest_checks[name], declared: true,
+                  required: @required.include?(name))
       end
       prefix = "#{job.binding_key}/"
       extra = latest_checks.filter_map do |name, run|
         key = name.delete_prefix(prefix)
         next if !name.start_with?(prefix) || job.check_keys.include?(key)
 
-        Check.new(key:, name: run.name, full_name: name, run:, declared: false)
+        Check.new(key:, name: run.name, full_name: name, run:, declared: false, required: false)
       end
       declared + extra.sort_by(&:full_name)
     end

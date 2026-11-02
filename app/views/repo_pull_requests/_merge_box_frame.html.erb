@@ -1,0 +1,8 @@
+<%# locals: pull_request. The merge box as a frame that reloads itself on a
+    cicd_refresh broadcast (check results change the merge decision); rendered
+    per viewer, since its actions depend on @can_update / @can_merge. Links and
+    forms inside navigate the whole page. %>
+<%= turbo_frame_tag 'pr-merge-box', target: '_top',
+      data: { cicd_refresh_src: repo_pull_request_merge_box_path(params[:namespace], params[:repo_path], iid: pull_request.iid) } do %>
+  <%= render 'repo_pull_requests/merge_box', pull_request: %>
+<% end %>

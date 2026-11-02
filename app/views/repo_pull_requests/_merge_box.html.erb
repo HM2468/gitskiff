@@ -48,7 +48,9 @@
     <% end %>
     <% blocking = pull_request.blocking_reviewers.includes(:user).to_a %>
     <% review_pending = !pull_request.already_check? %>
-    <% mergeable  = pull_request.can_be_merged? && !review_pending %>
+    <%# Required checks (PullRequests::CheckGate); merge re-checks them on the merged commit %>
+    <% gate_blocked = @cicd_gate && !@cicd_gate.passed? %>
+    <% mergeable  = pull_request.can_be_merged? && !review_pending && !gate_blocked %>
     <% conflicted = pull_request.cannot_be_merged? %>
     <%# Merge-status banner is only for users who may edit the PR (repo admin+ or author) %>
     <% if @can_update %>
@@ -67,11 +69,26 @@
       <% elsif review_pending %>
         <%= remix_icon(:time_line, extra_class: 'text-yellow-500 text-xl flex-shrink-0') %>
         <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.review_required', count: pull_request.required_review_num) %></p>
+      <% elsif gate_blocked %>
+        <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-xl flex-shrink-0') %>
+        <p class="text-sm font-medium text-gray-900 flex-1"><%= t('cicd.gate.blocked') %></p>
       <% else %>
         <%= remix_icon(:time_line, extra_class: 'text-gray-400 text-xl flex-shrink-0') %>
         <p class="text-sm text-gray-600 flex-1"><%= t('repos.pull_requests.show.merge.checking') %></p>
       <% end %>
     </div>
+    <% end %>
+
+    <% if gate_blocked %>
+      <ul class="px-4 py-3 space-y-1 border-t border-gray-100 text-sm" aria-label="<%= t('cicd.gate.blocking') %>">
+        <% @cicd_gate.blocking.each do |check| %>
+          <li class="flex flex-wrap items-center gap-x-2">
+            <%= cicd_state_icon(check.run) %>
+            <span class="font-mono text-code break-words"><%= check.name %></span>
+            <span class="text-gray-500"><%= t("cicd.gate.reasons.#{check.state}") %></span>
+          </li>
+        <% end %>
+      </ul>
     <% end %>
 
     <% if @can_merge || @can_update %>

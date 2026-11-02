@@ -38,6 +38,16 @@ module Repos
         validate_conversations_resolved!
         validate_readonly_items!
         validate_code_owner_state!
+        validate_required_checks!
+      end
+
+      # On the commit that is merged (diff_refs.head_sha), so a push after the
+      # gate was evaluated cannot slip in results of another commit
+      def validate_required_checks!
+        gate = ::PullRequests::CheckGate.new(pull_request, head_sha: pull_request.diff_refs.head_sha).call
+        return if gate.passed?
+
+        raise_error I18n.t('repos.pull_requests.errors.required_checks', checks: gate.blocking.map(&:name).join(', '))
       end
 
       def validate_merge_type_allowed!

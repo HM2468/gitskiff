@@ -240,14 +240,33 @@
                 <%= check_box_tag 'branch_protection_policy[strict_status_checks]', '1', policy.strict_status_checks, class: 'rounded border-gray-300 text-sky-600 focus:ring-sky-500' %>
                 <span><%= t('repos.settings.branch_protection.strict_status_checks') %></span>
               </label>
-              <%= ui_input 'branch_protection_policy[required_status_check_contexts]',
-                    name: 'branch_protection_policy[required_status_check_contexts]',
-                    id: 'branch_protection_policy_required_status_check_contexts',
-                    label: t('repos.settings.branch_protection.required_status_check_contexts'),
-                    autocomplete: 'off',
-                    extra_class: 'form-input-borderless',
-                    value: form_values[:required_status_check_contexts],
-                    placeholder: t('repos.settings.branch_protection.status_checks_placeholder') %>
+              <%# Choices: checks the enabled CI/CD jobs declare (@branch_protection_checks);
+                  a selected one no job declares any more stays listed, flagged, since it blocks every merge %>
+              <% selected_checks = form_values[:required_checks] %>
+              <fieldset>
+                <legend class="form-label"><%= t('repos.settings.branch_protection.required_checks') %></legend>
+                <%= hidden_field_tag 'branch_protection_policy[required_checks][]', '', id: nil %>
+                <% check_choices = (@branch_protection_checks + selected_checks).uniq %>
+                <% if check_choices.empty? %>
+                  <p class="form-hint"><%= t('repos.settings.branch_protection.required_checks_none') %></p>
+                <% else %>
+                  <div class="space-y-1">
+                    <% check_choices.each_with_index do |name, index| %>
+                      <% stale = @branch_protection_checks.exclude?(name) %>
+                      <label class="flex flex-wrap items-center gap-2 text-sm text-gray-700">
+                        <%= check_box_tag 'branch_protection_policy[required_checks][]', name, selected_checks.include?(name),
+                              id: "branch_protection_policy_required_check_#{index}",
+                              class: 'rounded border-gray-300 text-sky-600 focus:ring-sky-500' %>
+                        <span class="font-mono text-code break-words <%= 'text-red-600' if stale %>"><%= name %></span>
+                        <% if stale %>
+                          <span class="text-xs text-red-600"><%= t('repos.settings.branch_protection.required_check_stale') %></span>
+                        <% end %>
+                      </label>
+                    <% end %>
+                  </div>
+                  <p class="form-hint"><%= t('repos.settings.branch_protection.required_checks_hint') %></p>
+                <% end %>
+              </fieldset>
             </div>
           </div>
         </div>

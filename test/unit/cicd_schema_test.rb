@@ -81,26 +81,18 @@ class CicdSchemaTest < Minitest::Test
     assert_equal 'Bearer example', payload.dig('headers', 'Authorization')
   end
 
-  def test_rules_require_stable_sources_and_reject_missing_metric_thresholds
+  def test_gate_rules_hold_distinct_full_check_names_only
     schema = PullRequests::GateRules::SCHEMA
-    result = schema.normalize({ 'required_checks' => [ { 'source_key' => 'cicd_integration:42', 'check_key' => 'backend/tests' } ],
-                                'metrics' => [ { 'source_key' => 'cicd_integration:9', 'check_key' => 'coverage',
-                                                'key' => 'coverage', 'comparator' => 'gte', 'threshold' => 80 } ] })
+    result = schema.normalize({})
     assert_empty result.errors
-    assert_equal 'block', result.value['metrics'].first['missing']
-    refute_empty schema.normalize({ 'required_checks' => [ { 'check_key' => 'build' } ] }).errors
-    refute_empty schema.normalize({ 'required_checks' => [ { 'source_key' => 'any', 'check_key' => '*' } ] }).errors
-    refute_empty schema.normalize({ 'metrics' => [ { 'key' => 'coverage' } ] }).errors
-  end
-
-  def test_freeze_windows_require_explicit_offsets_and_an_increasing_interval
-    schema = PullRequests::GateRules::SCHEMA
-    valid = { 'from' => '2026-11-01T00:00:00+08:00', 'to' => '2026-11-02T00:00:00+08:00' }
-    assert_empty schema.normalize({ 'freeze_windows' => [ valid ] }).errors
-    refute_empty schema.normalize({ 'freeze_windows' => [ valid.merge('to' => valid['from']) ] }).errors
-    refute_empty schema.normalize({ 'freeze_windows' => [ valid.merge('from' => '2026-11-01T00:00:00') ] }).errors
-    refute_empty schema.normalize({ 'freeze_windows' => [ valid.merge('to' => 'invalid') ] }).errors
-    refute_empty schema.normalize({ 'freeze_windows' => [ valid.merge('to' => '2027-02-30T00:00:00+08:00') ] }).errors
+    assert_equal({ 'version' => 2, 'required_checks' => [] }, result.value)
+    assert_empty schema.normalize({ 'version' => 2, 'required_checks' => %w[ci/lint ci/api-docs deploy.v2/smoke_test] }).errors
+    [ %w[lint], %w[ci/Lint], %w[ci/lint/extra], [ 'ci/ lint' ], %w[ci/lint ci/lint], [ { 'check_key' => 'ci/lint' } ] ].each do |names|
+      refute_empty schema.normalize({ 'required_checks' => names }).errors, names.inspect
+    end
+    refute_empty schema.normalize({ 'version' => 1 }).errors
+    refute_empty schema.normalize({ 'findings' => [] }).errors, 'v7 rule keys are gone'
+    refute_empty schema.normalize({ 'required_checks' => Array.new(101) { |index| "ci/c#{index}" } }).errors
   end
 
   def test_domain_models_use_the_documented_table_names_and_foreign_keys

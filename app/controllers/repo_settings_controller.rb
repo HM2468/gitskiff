@@ -469,8 +469,7 @@ class RepoSettingsController < RepoResourceController
       state: 'active',
       push_permission: 'no_one',
       merge_permission: 'admins',
-      required_approval_count: 1,
-      required_status_check_contexts: []
+      required_approval_count: 1
     )
     @branch_protection_target = @branch_protection_policy.targets.first ||
                                 @branch_protection_policy.targets.build(target_type: 'exact')
@@ -486,6 +485,10 @@ class RepoSettingsController < RepoResourceController
     # Team members + direct repo members, deduplicated (can_assignee_users),
     # as lean hashes for the user_dropdown_list partial.
     @branch_protection_users = @repo.can_assignee_users.map { |user| lean_user(user) }
+    # Required checks are chosen from what the enabled CI/CD jobs declare
+    @branch_protection_checks = Cicd::RepositoryAccess.bindings(@repo).flat_map do |job|
+      job.check_keys.map { |key| job.full_check_name(key) }
+    end.uniq.sort
   end
 
   def find_branch_protection_policy
@@ -502,7 +505,8 @@ class RepoSettingsController < RepoResourceController
         push_permission: attrs[:push_permission],
         merge_permission: attrs[:merge_permission],
         required_approval_count: attrs[:required_approval_count].to_i,
-        required_status_check_contexts: parse_list(attrs[:required_status_check_contexts]),
+        # required_status_check_contexts (pre-v8) is no longer written or read
+        status_check_rules: { 'version' => 2, 'required_checks' => required_checks_param(attrs) },
         require_pull_request: boolean_param(attrs[:require_pull_request]),
         require_status_checks: boolean_param(attrs[:require_status_checks]),
         strict_status_checks: boolean_param(attrs[:strict_status_checks]),
@@ -579,18 +583,20 @@ class RepoSettingsController < RepoResourceController
     params.require(:branch_protection_policy).permit(
       :name, :state, :push_permission, :merge_permission,
       :required_approval_count,
-      :required_status_check_contexts, :require_pull_request,
+      :require_pull_request,
       :require_status_checks, :strict_status_checks,
       :require_code_owner_review, :require_all_conversations_resolved,
       :target_type, :pattern, :exclude_branches, :readonly_branches,
       :unprotected_branches, :reviewer_members, :maintainer_members,
-      :pusher_members, :merger_members, :bypasser_members
+      :pusher_members, :merger_members, :bypasser_members, required_checks: []
     )
   end
 
+  def required_checks_param(attrs) = Array(attrs[:required_checks]).map(&:to_s).compact_blank.uniq
+
   def branch_protection_form_values(policy)
     {
-      required_status_check_contexts: Array(policy.required_status_check_contexts).join(', '),
+      required_checks: Array(policy.status_check_rules.to_h['required_checks']),
       exclude_branches: exception_names(policy, 'exclude'),
       readonly_branches: exception_names(policy, 'readonly'),
       unprotected_branches: exception_names(policy, 'unprotected'),
@@ -604,7 +610,7 @@ class RepoSettingsController < RepoResourceController
 
   def branch_protection_form_values_from_params(attrs)
     {
-      required_status_check_contexts: attrs[:required_status_check_contexts],
+      required_checks: Array(attrs[:required_checks]).compact_blank,
       exclude_branches: attrs[:exclude_branches],
       readonly_branches: attrs[:readonly_branches],
       unprotected_branches: attrs[:unprotected_branches],

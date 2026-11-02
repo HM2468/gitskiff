@@ -38,9 +38,11 @@ class RepoPullRequestsController < RepoResourceController
   def show
     return render_403 unless can?(current_user, :read, @pull_request)
 
+    # The gate applies even without enabled jobs: required checks then never pass
+    @cicd_gate = PullRequests::CheckGate.new(@pull_request).call
     @cicd_visible = Cicd::RepositoryAccess.enabled?(@repo)
     if @cicd_visible
-      @cicd_checks = Cicd::PullRequestChecks.new(@pull_request)
+      @cicd_checks = Cicd::PullRequestChecks.new(@pull_request, required: @cicd_gate.required_names)
       @cicd_can_rerun = @pull_request.opened? && can?(current_user, :push_code, @repo)
     end
 

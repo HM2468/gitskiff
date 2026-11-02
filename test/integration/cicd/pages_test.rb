@@ -10,6 +10,8 @@ require_relative '../../test_helper'
 # The job only listens to pushes of a branch nobody pushes, so the pull
 # requests each case creates trigger nothing on their own.
 class CicdPagesIntegrationTest < IntegrationTests::TestCase
+  include IntegrationTests::CicdRuns
+
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team('itest-cicd-pages',
                                            members: { alice => TeamRole::DEVELOPER, carol => TeamRole::CONTRACTOR })
@@ -50,7 +52,7 @@ class CicdPagesIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     html = response.body
     assert_includes html, 'id="pr-checks"'
-    assert_includes html, 'id="pr-checks-summary"'
+    assert_includes html, 'id="pr-merge-box"'
     assert_includes html, '<turbo-cable-stream-source'
     assert_includes html, 'ci/lint'
     assert_includes html, 'ci/i18n'
@@ -69,8 +71,8 @@ class CicdPagesIntegrationTest < IntegrationTests::TestCase
     get "#{path}/checks"
     assert_response :success
     assert_match(/\A\s*<turbo-frame [^>]*id="pr-checks"/, response.body)
-    get "#{path}/checks/summary"
-    assert_includes response.body, 'id="pr-checks-summary"'
+    get "#{path}/merge_box"
+    assert_includes response.body, 'id="pr-merge-box"'
     [ :en, :'zh-CN' ].each { |locale| I18n.with_locale(locale) { assert_not_includes response.body, 'translation missing' } }
   end
 
@@ -169,26 +171,8 @@ class CicdPagesIntegrationTest < IntegrationTests::TestCase
   private
 
   def create_trigger(checks:, head_sha:, pull_request: nil)
-    identity = { repo:, integration_id: job.integration_id, integration_repo: job, pull_request:,
-                 source_key: "cicd_integration:#{job.integration_id}", head_sha:, ref: "refs/heads/#{pull.source_branch}",
-                 execution_created_at: Time.current, status: 'queued' }
-    key = "job:#{job.id}:itest:#{SecureRandom.hex(6)}"
-    main = Checks::Run.new(identity.merge(check_key: 'ci', name: 'ci', kind: 'pipeline', idempotency_key: key))
-    main.requested_checks = checks
-    main.dispatched_at = Time.current
-    main.assign_callback_token
-    main.save!
-    checks.each do |check|
-      Checks::Run.create!(identity.merge(parent_run: main, check_key: "ci/#{check}", name: job.check_label(check),
-                                         kind: 'check', idempotency_key: "#{key}:check:#{check}"))
-    end
-    main
+    create_cicd_trigger(job:, checks:, head_sha:, pull_request:, ref: "refs/heads/#{pull.source_branch}")
   end
 
-  def report(main, **body)
-    payload = Cicd::CallbackPayload.new(body.to_json)
-    raise payload.errors.inspect unless payload.valid?
-
-    Cicd::RunTransitions.apply_callback!(main, payload)
-  end
+  def report(main, **) = report_cicd(main, **)
 end

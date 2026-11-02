@@ -357,6 +357,13 @@ zh-CN:
       push: 分支推送
     events: 触发事件
     filter: 筛选
+    gate:
+      blocked: 必需检查未通过
+      blocking: 阻止合并的必需检查
+      reasons:
+        failed: 未通过
+        missing: 这个提交上没有结果，或已没有启用的任务声明它
+        pending: 仍在运行
     integration: CI/CD 集成
     integration_hint: 接收这个任务触发请求的团队 CI 服务器，只列出已启用的集成。团队管理员在团队设置 → CI/CD 集成中管理集成。
     integration_switch_hint: 换用其他集成时，当前任务会被停用并保留历史记录，同时在所选集成上新建一个名称相同的替代任务。
@@ -401,6 +408,7 @@ zh-CN:
     repository_count:
       one: 已分配 %{count} 个仓库
       other: 已分配 %{count} 个仓库
+    required_check: 必需
     rerun: 重跑
     rerun_all: 重跑全部
     rerun_failed: 重跑失败项
@@ -1652,6 +1660,7 @@ zh-CN:
         no_write_permission: 您没有权限创建 Pull Request。
         not_closed: 该 Pull Request 未关闭，无法重新打开。
         pr_disabled: 该仓库未开启 Pull Request 功能。
+        required_checks: 必需检查未通过：%{checks}。
         reviewers_required: 必须选择审核人。
         same_branch: 来源分支与目标分支不能相同。
         source_branch_missing: 来源分支 '%{branch}' 不存在。
@@ -1978,7 +1987,10 @@ zh-CN:
         require_pull_request: 合并前必须创建 Pull Request
         require_status_checks: 要求状态检查通过
         required_approval_count: 所需审核人数
-        required_status_check_contexts: 必需状态检查
+        required_check_stale: 已没有启用的任务声明这项检查：只要它仍是必需检查，合并就会一直被阻止。
+        required_checks: 必需检查
+        required_checks_hint: 合并请求的最新提交上，每项选中的检查都通过后才能合并。没有结果的检查也会阻止合并。
+        required_checks_none: 还没有启用的 CI/CD 任务声明检查项。请先在仓库设置 → CI/CD 任务中添加任务和检查项。
         reviewer_members: 审核人
         save: 保存策略
         save_success: 保护分支策略已保存。
@@ -1986,7 +1998,6 @@ zh-CN:
         states:
           active: 启用
           disabled: 停用
-        status_checks_placeholder: ci/build, ci/lint
         strict_status_checks: 要求分支保持最新
         target: 匹配范围
         target_type: 匹配类型

@@ -167,6 +167,7 @@ module IntegrationPlan
           integration/cicd/trigger_test.rb
           integration/api/v1/hooks/cicd_runs_test.rb
           integration/cicd/pages_test.rb
+          integration/cicd/merge_gate_test.rb
         ]
       }
     }

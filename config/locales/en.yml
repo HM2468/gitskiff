@@ -402,6 +402,13 @@ en:
       push: Branch pushes
     events: Trigger events
     filter: Filter
+    gate:
+      blocked: Required checks have not passed
+      blocking: Required checks that block merging
+      reasons:
+        failed: did not pass
+        missing: no result on this commit, or no enabled job declares it
+        pending: still running
     integration: CI/CD integration
     integration_hint: The team's CI server that receives this job's triggers; only
       enabled integrations are listed. Team admins manage them in Team Settings →
@@ -458,6 +465,7 @@ en:
     repository_count:
       one: "%{count} assigned repository"
       other: "%{count} assigned repositories"
+    required_check: Required
     rerun: Rerun
     rerun_all: Rerun all
     rerun_failed: Rerun failed
@@ -1775,6 +1783,7 @@ en:
         no_write_permission: You do not have permission to create a Pull Request.
         not_closed: This pull request is not closed and cannot be reopened.
         pr_disabled: Pull Request is not enabled for this repository.
+        required_checks: 'Required checks have not passed: %{checks}.'
         reviewers_required: Reviewers must be selected for this pull request.
         same_branch: Source branch and target branch must be different.
         source_branch_missing: Source branch '%{branch}' does not exist.
@@ -2122,7 +2131,13 @@ en:
         require_pull_request: Require a pull request before merging
         require_status_checks: Require status checks
         required_approval_count: Required approvals
-        required_status_check_contexts: Required status check contexts
+        required_check_stale: 'No enabled job declares this check any more: merging
+          stays blocked while it is required.'
+        required_checks: Required checks
+        required_checks_hint: Each selected check must have passed on the pull request's
+          latest commit before it can be merged. A check without a result blocks merging.
+        required_checks_none: No enabled CI/CD job declares checks yet. Add jobs and
+          their checks in Repository settings → CI/CD jobs.
         reviewer_members: Reviewers
         save: Save policy
         save_success: Branch protection policy saved successfully.
@@ -2130,7 +2145,6 @@ en:
         states:
           active: Active
           disabled: Disabled
-        status_checks_placeholder: ci/build, ci/lint
         strict_status_checks: Require branches to be up to date
         target: Target
         target_type: Target type

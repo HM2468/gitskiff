@@ -30,7 +30,7 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
       merge_permission: 'admins', required_approval_count: '2', require_pull_request: '1',
       exclude_branches: "#{prefix}/old", readonly_branches: "#{prefix}/frozen",
       require_status_checks: '1', strict_status_checks: '1',
-      required_status_check_contexts: 'ci/build, ci/lint',
+      required_checks: [ '', 'ci/build', 'ci/lint' ],
       require_code_owner_review: '1', require_all_conversations_resolved: '1'
     }.merge(overrides)
   end
@@ -57,7 +57,7 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
     assert_equal [ 'selected_users', 'admins', 2, true ],
                  [ policy.push_permission, policy.merge_permission, policy.required_approval_count, policy.require_pull_request ]
     assert_equal [ true, true, %w[ci/build ci/lint], true, true ],
-                 [ policy.require_status_checks, policy.strict_status_checks, policy.required_status_check_contexts,
+                 [ policy.require_status_checks, policy.strict_status_checks, policy.status_check_rules['required_checks'],
                    policy.require_code_owner_review, policy.require_all_conversations_resolved ],
                  'status-check and review-gate flags round-trip through the settings form'
     assert_equal [ [ 'prefix', "#{prefix}/" ] ], policy.targets.map { |t| [ t.target_type, t.pattern ] }
