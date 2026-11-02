@@ -142,6 +142,9 @@ module UiIconsHelper
     info:             'ri-information-line',
     check_circle:     'ri-checkbox-circle-line',
     error:            'ri-close-circle-line',
+    # CI/CD check states (CicdHelper#cicd_state_icon)
+    check_running:    'ri-loader-4-line',
+    check_neutral:    'ri-indeterminate-circle-line',
     attachment:       'ri-attachment-2',
     more:             'ri-more-2-fill',
     sub_ticket:       'ri-corner-down-right-line',

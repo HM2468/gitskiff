@@ -1,0 +1,79 @@
+<%# locals: checks (Cicd::PullRequestChecks), pull_request, can_rerun, notice
+    Rendered for the viewer: rerun buttons need repository write access. %>
+<% ns, rp = params[:namespace], params[:repo_path] %>
+<% rerun_path = repo_pull_request_checks_rerun_path(ns, rp, iid: pull_request.iid) %>
+<%= turbo_frame_tag 'pr-checks', data: { cicd_refresh_src: repo_pull_request_checks_path(ns, rp, iid: pull_request.iid) } do %>
+  <% if notice %>
+    <%= render 'shared/info_banner', message: notice, extra_class: 'mb-4' %>
+  <% end %>
+  <% if checks.groups.empty? %>
+    <%= render 'shared/empty_state', icon: :cicd, title: t('cicd.no_runs'), description: t('cicd.no_runs_hint') %>
+  <% end %>
+  <div class="space-y-4">
+    <% checks.groups.each do |group| %>
+      <% job, main = group.job, group.main %>
+      <% rerunnable = can_rerun && job.enabled? && job.integration.enabled? %>
+      <section class="rounded-lg border border-gray-200 bg-white" aria-labelledby="pr-checks-job-<%= job.id %>">
+        <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-gray-100 px-4 py-3">
+          <%= cicd_state_icon(main) %>
+          <div class="min-w-0 flex-1">
+            <h3 id="pr-checks-job-<%= job.id %>" class="font-mono text-code font-semibold text-gray-900 break-words"><%= job.binding_key %></h3>
+            <p class="text-xs text-gray-500 break-words">
+              <% if main %>
+                <%= cicd_run_state(main) %> · <%= t('cicd.attempt', count: main.attempt) %>
+                <% if (reason = cicd_reason(main)) %> · <%= reason %><% end %>
+              <% else %>
+                <%= t('cicd.not_triggered') %>
+              <% end %>
+            </p>
+          </div>
+          <% if main %>
+            <%= cicd_external_link(t('cicd.view_in_ci'), main.details_url, extra_class: 'text-sm') %>
+            <%= link_to t('cicd.run_details'), repo_cicd_run_path(ns, rp, main), class: 'text-sm text-sky-700 hover:underline', data: { turbo_frame: '_top' } %>
+          <% end %>
+          <% if rerunnable %>
+            <div class="flex flex-wrap gap-2">
+              <% %w[failed all].each do |mode| %>
+                <%= button_to t("cicd.rerun_#{mode}"), rerun_path, class: 'btn btn-sm btn-secondary',
+                      params: { job_id: job.id, mode:, request_id: SecureRandom.uuid } %>
+              <% end %>
+            </div>
+          <% end %>
+        </header>
+        <ul class="divide-y divide-gray-100">
+          <% group.checks.each do |check| %>
+            <% run = check.run %>
+            <li class="px-4 py-3">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <%= cicd_state_icon(run) %>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-medium text-gray-900 break-words"><%= check.name %></p>
+                  <p class="text-xs text-gray-500 break-words">
+                    <span class="font-mono"><%= check.full_name %></span> ·
+                    <%= run ? cicd_run_state(run) : t('cicd.check_missing') %>
+                    <% if run && (duration = cicd_duration(run)) %> · <%= duration %><% end %>
+                    <% if run && (reason = cicd_reason(run)) %> · <%= reason %><% end %>
+                    <% unless check.declared %> · <%= t('cicd.undeclared_check') %><% end %>
+                  </p>
+                </div>
+                <% if run %>
+                  <%= cicd_external_link(t('cicd.view_log'), run.details_url, extra_class: 'text-sm') %>
+                <% end %>
+                <% if rerunnable && check.declared %>
+                  <%= button_to t('cicd.rerun'), rerun_path, class: 'btn btn-sm btn-ghost',
+                        params: { job_id: job.id, mode: 'single', check_key: check.key, request_id: SecureRandom.uuid } %>
+                <% end %>
+              </div>
+              <% if run&.summary.present? %>
+                <details class="mt-2">
+                  <summary class="cursor-pointer text-xs text-gray-500"><%= t('cicd.show_summary') %></summary>
+                  <div class="prose max-w-none mt-2"><%= markup_s(run.summary, pipeline: :markdown).html_safe %></div>
+                </details>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  </div>
+<% end %>

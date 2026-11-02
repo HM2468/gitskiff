@@ -318,7 +318,6 @@ en:
     add_binding: New job
     add_integration: Add integration
     all_branches: All branches
-    all_commit_checks: View all checks for this commit
     all_states: All execution states
     attempt: Attempt %{count}
     back: Back to integrations
@@ -326,10 +325,14 @@ en:
     branch_filters: Branch filters
     branch_filters_hint: Only changes on these branches run the job. One branch per
       line; leave empty to run on all branches.
+    check_missing: No result yet
     checks: Checks
     checks_hint: 'One check per line: key, or key=Display name (for example lint=Lint).
       The repository''s Jenkinsfile runs them; here you only declare which checks
       exist. A check''s full name is <job name>/<key>, for example ci/lint.'
+    checks_passed:
+      one: "%{passed} of %{count} check passed"
+      other: "%{passed} of %{count} checks passed"
     commit: Commit SHA
     configuration_json: Connection configuration (JSON)
     configuration_json_hint: 'Set base_url to the CI server''s HTTP(S) address; each
@@ -337,12 +340,42 @@ en:
       of the body, sent as X-Gitskiff-Signature); auth_token_secret, when set, is
       sent as Authorization: Bearer. Only base_url, signing_secret and auth_token_secret
       are supported; all values must be strings.'
-    configuration_notice: Configuration is saved locally. Triggering, result callbacks
-      and merge gate enforcement are not connected yet.
+    configuration_notice: Triggers are sent and results received. Merge gates are
+      not enforced yet.
     configure: Configure
+    deliveries: Recent deliveries
+    deliveries_hint: Triggers sent to the CI server and callbacks it sent back, kept
+      for 30 days.
+    delivery_attempts:
+      one: Attempt %{count}
+      other: Attempt %{count}
+    delivery_columns:
+      direction: Direction
+      event: Event
+      result: Result
+      run: Run
+      time: Time
+    delivery_request: Request
+    delivery_result: Result
+    delivery_states:
+      failed: Failed
+      ignored: Ignored
+      processed: Processed
+      processing: Processing
+      received: Received
+    directions:
+      in: Received
+      out: Sent
     disable_warning: Disabling preserves history and required-check policies. Required
       checks can remain blocked. Finish running checks before disabling.
     disabled: Disabled
+    duration:
+      minutes:
+        one: "%{count} minute"
+        other: "%{count} minutes"
+      seconds:
+        one: "%{count} second"
+        other: "%{count} seconds"
     enabled: Enabled
     errors:
       busy: Finish running checks before disabling or transferring.
@@ -384,18 +417,33 @@ en:
     job_params_hint: 'Sent to the CI server in the trigger payload (params), one KEY=value
       per line. Non-secret values only: keep credentials in the CI server.'
     name: Integration name
+    next_retry: next retry at %{time}
+    no_checks_in_run: This run has no checks.
+    no_deliveries: No deliveries yet
     no_integrations: No CI/CD integrations
     no_runs: No matching check runs
     no_runs_hint: A configured repository has no results until a real execution reports
       them. Missing results do not mean success.
     no_team_bindings: No repository runs a job of this integration yet.
-    open_provider: Open in CI/CD platform
+    not_triggered: Not triggered on this commit yet
+    nothing_to_rerun: 'Nothing to rerun: every check is running or passed.'
     provider: Provider
     provider_hint: Both receive the same signed trigger webhook; Jenkins only adds
       Jenkins examples. It cannot be changed later.
     providers:
       jenkins: Jenkins
       webhook: Generic webhook
+    reasons:
+      dispatch_blocked: The trigger URL is not allowed
+      dispatch_failed: The trigger could not be delivered
+      no_response: The CI did not respond
+      not_reported: Not reported when the pipeline finished
+      superseded: Superseded by a newer commit
+      timed_out: The run exceeded its timeout
+    redeliver: Redeliver
+    redeliver_finished: The run has finished; rerun its checks on the pull request
+      instead.
+    redelivered: The delivery was sent again.
     ref: Branch or ref
     repo_settings:
       no_bindings: This repository runs no job yet.
@@ -410,16 +458,23 @@ en:
     repository_count:
       one: "%{count} assigned repository"
       other: "%{count} assigned repositories"
-    results_notice: These pages show stored results only. Triggering, result callbacks
-      and gate enforcement are not connected yet.
+    rerun: Rerun
+    rerun_all: Rerun all
+    rerun_failed: Rerun failed
+    rerun_queued: The checks were triggered again.
+    results_notice: Results come from the CI the repository jobs trigger. Merge gates
+      are not enforced yet.
+    run_details: Run details
     save: Save configuration
     save_binding: Save job
     saved: CI/CD configuration saved.
     secret_hint: Leave signing_secret and auth_token_secret blank to keep existing
       secrets. Submitted secrets are encrypted and never shown back. If saving fails,
       re-enter any new secrets before retrying.
+    send_test: Send test
     setup_hint: Configure the team's CI servers here; each repository then creates
       its own jobs.
+    show_summary: Show summary
     states:
       action_required: Action required
       cancelled: Cancelled
@@ -435,8 +490,15 @@ en:
       waiting: Waiting
       warning: Warning
     status: Execution status
+    summary:
+      one: "%{count} check: %{passed} passed, %{failed} failed, %{running} running,
+        %{missing} without a result"
+      other: "%{count} checks: %{passed} passed, %{failed} failed, %{running} running,
+        %{missing} without a result"
     team_bindings_hint: Each repository sets its own jobs in its settings (Repository
       settings → CI/CD jobs). Open a repository to change them.
+    test_failed: Test failed (%{status}). See the delivery log below.
+    test_sent: 'Test delivered: HTTP %{status} in %{duration} ms.'
     timeout_hint: How long one pipeline run may take before it is marked as timed
       out.
     timeout_minutes: Timeout (minutes)
@@ -446,6 +508,10 @@ en:
     trigger_path_hint: 'Appended to the integration''s base URL; leave empty to use
       the base URL. For the Jenkins Generic Webhook Trigger: /generic-webhook-trigger/invoke?token=<pipeline
       token>.'
+    undeclared_check: not declared by the job
+    view_checks: View checks
+    view_in_ci: View in CI
+    view_log: View log
   common:
     all: All
     cancel: Cancel

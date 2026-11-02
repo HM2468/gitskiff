@@ -25,6 +25,21 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
   if (event.target.tagName === "DETAILS" && event.detail.attributeName === "open") event.preventDefault()
 })
 
+// CI/CD result changes (Cicd::RunTransitions.broadcast) carry no markup: each
+// targeted frame reloads its own data-cicd-refresh-src with the viewer's
+// session, so permission-dependent controls render per user. Debounced, so a
+// burst of callbacks costs one request per frame.
+const cicdRefreshTimers = new WeakMap()
+Turbo.StreamActions.cicd_refresh = function () {
+  this.targetElements.forEach((frame) => {
+    clearTimeout(cicdRefreshTimers.get(frame))
+    cicdRefreshTimers.set(frame, setTimeout(() => {
+      if (frame.src) frame.reload()
+      else frame.src = frame.dataset.cicdRefreshSrc
+    }, 300))
+  })
+}
+
 // Custom confirm dialog — replaces native window.confirm so buttons respect the page locale.
 // message may be a plain string or a JSON string: { title, body } where body may contain HTML.
 Turbo.config.forms.confirm = (message) => {

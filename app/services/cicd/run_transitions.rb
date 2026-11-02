@@ -7,6 +7,9 @@ module Cicd
   # revokes the callback token once the main run is terminal. Every change is
   # followed, after commit, by one Turbo refresh of the pages showing the run.
   module RunTransitions
+    # Frames that reload on a cicd_refresh stream action
+    REFRESH_TARGETS = '[data-cicd-refresh-src]'
+
     module_function
 
     # Applies one validated callback (Cicd::CallbackPayload). Returns
@@ -91,11 +94,18 @@ module Cicd
       main
     end
 
-    # Pages showing the run re-fetch themselves, each with its own session
-    # (docs/cicd_design.md 9.4): no rendered markup is broadcast
+    # Pages showing the run reload their result frames, each with the
+    # viewer's own session, so nothing user-specific is broadcast
+    # (docs/cicd_design.md 9.4): the cicd_refresh stream action carries no
+    # markup, only which frames reload (app/javascript/application.js)
     def broadcast(main)
-      stream = main.pull_request_id ? [ main.pull_request, :checks ] : [ main.repo, :checks ]
-      ActiveRecord.after_all_transactions_commit { Turbo::StreamsChannel.broadcast_refresh_later_to(stream) }
+      streams = [ [ main.repo, :checks ] ]
+      streams.unshift([ main.pull_request, :checks ]) if main.pull_request_id
+      ActiveRecord.after_all_transactions_commit do
+        streams.each do |stream|
+          Turbo::StreamsChannel.broadcast_action_later_to(stream, action: :cicd_refresh, targets: REFRESH_TARGETS)
+        end
+      end
     end
 
     def lock_family(main)

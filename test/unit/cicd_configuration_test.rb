@@ -222,6 +222,10 @@ class CicdConfigurationTest < CicdUiTestCase
       'https://example.com/?token=secret', "https://example.com/\n", 'https://example.com/#token' ].each do |url|
       assert_nil Cicd::HttpUrl.safe(url)
     end
+    assert_equal 'https://ci.example/job/18/console?selected-node=27#x', Cicd::HttpUrl.link('https://ci.example/job/18/console?selected-node=27#x')
+    [ 'javascript:alert(1)', 'https://user:secret@example.com/', '//example.com', "https://example.com/\n" ].each do |url|
+      assert_nil Cicd::HttpUrl.link(url)
+    end
   end
 
   def test_permission_bit_is_reserved_without_changing_existing_offsets

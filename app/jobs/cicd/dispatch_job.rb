@@ -10,9 +10,9 @@ module Cicd
     # Runs are created inside a transaction; deliver only committed ones
     self.enqueue_after_transaction_commit = true
 
-    def perform(main_run_id, attempt = 1)
+    def perform(main_run_id, attempt = 1, manual = false)
       main = Checks::Run.pipelines.find_by(id: main_run_id)
-      Cicd::Dispatch.call(main, attempt:) if main&.integration
+      Cicd::Dispatch.call(main, attempt:, manual:) if main&.integration
     end
   end
 end

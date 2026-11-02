@@ -22,7 +22,7 @@ class CicdRunCallbacksIntegrationTest < IntegrationTests::TestCase
                                           config: { 'checks' => CHECKS.map { |key| { 'key' => key } } })
   end
 
-  teardown { restore_singleton_method(Turbo::StreamsChannel, :broadcast_refresh_later_to) if @broadcasts }
+  teardown { restore_singleton_method(Turbo::StreamsChannel, :broadcast_action_later_to) if @broadcasts }
 
   def test_unknown_runs_wrong_tokens_and_child_runs_all_answer_404
     main = create_trigger
@@ -41,7 +41,9 @@ class CicdRunCallbacksIntegrationTest < IntegrationTests::TestCase
   def test_callbacks_move_runs_forward_close_unreported_checks_and_revoke_the_token
     # The stub runs with Turbo::StreamsChannel as self: capture a local
     broadcasts = @broadcasts = []
-    stub_singleton_method(Turbo::StreamsChannel, :broadcast_refresh_later_to) { |*streams| broadcasts << streams }
+    stub_singleton_method(Turbo::StreamsChannel, :broadcast_action_later_to) do |*streams, action:, targets: nil, **|
+      broadcasts << [ streams, action, targets ]
+    end
     main = create_trigger
     token = main.callback_token
 
@@ -80,7 +82,9 @@ class CicdRunCallbacksIntegrationTest < IntegrationTests::TestCase
     logs = job.integration.integration_events.where(direction: 'in').order(:id).last(5)
     assert_equal %w[processed processed processed ignored processed], logs.map(&:state)
     refute(logs.any? { |log| log.request.to_json.include?(token) })
-    assert(@broadcasts.all? { |streams| streams == [ [ repo, :checks ] ] })
+    run_broadcasts = @broadcasts.select { |streams, _, _| streams == [ [ repo, :checks ] ] }
+    assert(run_broadcasts.all? { |_, action, targets| action == :cicd_refresh && targets == '[data-cicd-refresh-src]' })
+    @broadcasts = run_broadcasts
     assert_equal 4, @broadcasts.size, 'the callback that changed nothing refreshes nothing'
   end
 

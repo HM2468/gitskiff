@@ -1,9 +1,46 @@
 <% content_for :title, @run.name %>
 <%= render 'tabs' %>
-<h1 class="page-title mb-4 break-words"><%= @run.name %></h1>
-<div class="rounded-lg border border-gray-200 bg-white p-4 space-y-2 mb-6 text-sm">
-  <p><%= cicd_state(@run.status) %><% if @run.conclusion.present? %> · <%= cicd_state(@run.conclusion) %><% end %> · <%= t('cicd.attempt', count: @run.attempt) %></p>
-  <p class="font-mono break-all"><%= @run.head_sha %></p>
-  <%= cicd_external_link(t('cicd.open_provider'), @run.details_url) %>
-  <% if @run.summary.present? %><p class="whitespace-pre-wrap break-words"><%= @run.summary %></p><% end %>
-</div>
+<%= turbo_stream_from @repo, :checks %>
+<%# Reloads itself on a cicd_refresh broadcast (Cicd::RunTransitions.broadcast) %>
+<%= turbo_frame_tag 'cicd-run', data: { cicd_refresh_src: request.fullpath }, target: '_top' do %>
+  <div class="flex flex-wrap items-center gap-3 mb-4">
+    <%= cicd_state_icon(@run) %>
+    <h1 class="page-title min-w-0 flex-1 break-words font-mono"><%= @run.name %></h1>
+    <%= cicd_external_link(t('cicd.view_in_ci'), @run.details_url, extra_class: 'text-sm') %>
+  </div>
+  <div class="rounded-lg border border-gray-200 bg-white p-4 space-y-2 mb-6 text-sm">
+    <p><%= cicd_run_state(@run) %> · <%= t('cicd.attempt', count: @run.attempt) %>
+      <% if (reason = cicd_reason(@run)) %> · <%= reason %><% end %>
+      <% if (duration = cicd_duration(@run)) %> · <%= duration %><% end %></p>
+    <p class="text-gray-500 break-words"><%= @run.ref %> · <span class="font-mono break-all"><%= @run.head_sha %></span></p>
+    <% if @run.external_id.present? %><p class="text-gray-500 break-words"><%= @run.external_id %></p><% end %>
+    <% if @run.pull_request %>
+      <p><%= link_to "!#{@run.pull_request.iid} #{@run.pull_request.title}", repo_pull_request_path(params[:namespace], params[:repo_path], iid: @run.pull_request.iid), class: 'text-sky-700 hover:underline break-words' %></p>
+    <% end %>
+    <% if @run.summary.present? %><div class="prose max-w-none"><%= markup_s(@run.summary, pipeline: :markdown).html_safe %></div><% end %>
+  </div>
+  <h2 class="section-title mb-3"><%= t('cicd.checks') %></h2>
+  <% if @checks.empty? %>
+    <p class="text-sm text-gray-500"><%= t('cicd.no_checks_in_run') %></p>
+  <% else %>
+    <ul class="rounded-lg border border-gray-200 bg-white divide-y divide-gray-100">
+      <% @checks.each do |check| %>
+        <li class="px-4 py-3">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <%= cicd_state_icon(check) %>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-gray-900 break-words"><%= check.name %></p>
+              <p class="text-xs text-gray-500 break-words"><span class="font-mono"><%= check.check_key %></span> · <%= cicd_run_state(check) %>
+                <% if (duration = cicd_duration(check)) %> · <%= duration %><% end %>
+                <% if (reason = cicd_reason(check)) %> · <%= reason %><% end %></p>
+            </div>
+            <%= cicd_external_link(t('cicd.view_log'), check.details_url, extra_class: 'text-sm') %>
+          </div>
+          <% if check.summary.present? %>
+            <div class="prose max-w-none mt-2"><%= markup_s(check.summary, pipeline: :markdown).html_safe %></div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

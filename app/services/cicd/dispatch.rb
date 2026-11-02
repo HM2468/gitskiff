@@ -24,7 +24,9 @@ module Cicd
       end
     end
 
-    def self.call(main, attempt: 1) = new(main.integration).deliver_run(main, attempt:)
+    # manual: a redelivery from the integration page; its failure is only
+    # logged (no retries, the run stays open)
+    def self.call(main, attempt: 1, manual: false) = new(main.integration).deliver_run(main, attempt:, manual:)
 
     # A connectivity check from the integration page: no run, no retry
     def self.ping(integration) = new(integration).ping
@@ -33,8 +35,10 @@ module Cicd
       @integration = integration
     end
 
-    def deliver_run(main, attempt:)
+    def deliver_run(main, attempt:, manual: false)
       return if main.status == 'completed' || main.callback_token.nil?
+      # A scheduled retry after a manual redelivery already got through
+      return if attempt > 1 && !manual && main.dispatched_at
 
       job = main.integration_repo
       url = @integration.trigger_url(job)
@@ -46,7 +50,7 @@ module Cicd
       main.dispatch = { 'status' => result.http_status, 'error' => result.error&.first(1024), 'at' => Time.current }.compact
       main.dispatched_at = Time.current if result.success?
       main.save!
-      handle_failure(main, log, result, attempt) unless result.success?
+      handle_failure(main, log, result, attempt) unless result.success? || manual
       result
     end
 

@@ -4,7 +4,7 @@ class RepoCicdController < RepoResourceController
   before_action :require_cicd!
 
   def index
-    @runs = @repo.check_runs.latest_first
+    @runs = @repo.check_runs.pipelines.includes(:child_runs).latest_first
     @runs = @runs.where(head_sha: params[:sha]) if params[:sha].present?
     @runs = @runs.where(ref: params[:ref]) if params[:ref].present?
     @runs = @runs.where(status: params[:status]) if Checks::Run::STATUSES.include?(params[:status])
@@ -13,6 +13,8 @@ class RepoCicdController < RepoResourceController
 
   def show
     @run = @repo.check_runs.find(params[:id])
+    @run = @run.parent_run if @run.parent_run
+    @checks = @run.child_runs.order(:check_key, :id)
   end
 
   private

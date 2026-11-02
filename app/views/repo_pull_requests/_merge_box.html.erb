@@ -43,6 +43,9 @@
     </div>
 
   <% else %>
+    <% if @cicd_visible %>
+      <%= render 'repo_pull_requests/checks_summary', checks: @cicd_checks %>
+    <% end %>
     <% blocking = pull_request.blocking_reviewers.includes(:user).to_a %>
     <% review_pending = !pull_request.already_check? %>
     <% mergeable  = pull_request.can_be_merged? && !review_pending %>

@@ -21,13 +21,50 @@ module CicdHelper
     @cicd_repo_capabilities[repo.id]
   end
 
-  def cicd_external_link(label, value)
-    url = Cicd::HttpUrl.safe(value)
-    url ? link_to(label, url, class: 'text-sky-700 hover:underline', target: '_blank', rel: 'noopener noreferrer') : nil
+  # A link the CI reported; nothing for anything but plain http(s)
+  def cicd_external_link(label, value, extra_class: nil)
+    url = Cicd::HttpUrl.link(value)
+    return unless url
+
+    link_to(url, class: [ 'inline-flex items-center gap-1 text-sky-700 hover:underline', extra_class ].compact.join(' '),
+                 target: '_blank', rel: 'noopener noreferrer') do
+      safe_join([ tag.span(label), remix_icon(:external_link) ])
+    end
   end
 
   def cicd_state(value)
     t("cicd.states.#{value}", default: value.to_s.humanize)
+  end
+
+  # The run's state for display: its conclusion once completed
+  def cicd_run_state(run) = cicd_state(run.status == 'completed' ? run.conclusion : run.status)
+
+  CICD_STATE_ICONS = {
+    'queued' => [ :time_line, 'text-gray-400' ], 'waiting' => [ :time_line, 'text-gray-400' ],
+    'in_progress' => [ :check_running, 'text-amber-500 animate-spin' ],
+    'success' => [ :check_circle, 'text-green-600' ], 'warning' => [ :error_warning, 'text-amber-500' ],
+    'neutral' => [ :check_neutral, 'text-gray-500' ], 'skipped' => [ :check_neutral, 'text-gray-400' ],
+    'cancelled' => [ :check_neutral, 'text-gray-500' ]
+  }.freeze
+
+  # nil run: the check has no result on this commit yet
+  def cicd_state_icon(run)
+    state = run ? (run.status == 'completed' ? run.conclusion : run.status) : 'queued'
+    icon, color = CICD_STATE_ICONS.fetch(state, [ :error, 'text-red-600' ])
+    remix_icon(icon, extra_class: "#{color} text-base flex-shrink-0", role: 'img', aria: { label: run ? cicd_run_state(run) : t('cicd.check_missing') })
+  end
+
+  # Why the system ended the run, when it did
+  def cicd_reason(run)
+    t("cicd.reasons.#{run.reason}") if run.reason.present?
+  end
+
+  # Wall-clock time of a finished or running run
+  def cicd_duration(run)
+    return unless run.started_at
+
+    seconds = ((run.completed_at || Time.current) - run.started_at).to_i
+    seconds < 60 ? t('cicd.duration.seconds', count: seconds) : t('cicd.duration.minutes', count: seconds / 60)
   end
 
   def cicd_enabled_label(value)

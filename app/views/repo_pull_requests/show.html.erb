@@ -107,6 +107,8 @@
   </div><%# /#pr-page-head %>
 
   <% if @cicd_visible %>
+    <%# cicd_refresh broadcasts reload the checks frames (panel + merge box summary) %>
+    <%= turbo_stream_from @pull_request, :checks %>
     <div id="pr-panel-checks" class="hidden gs-page-container !pt-0 !pb-8">
       <%= render 'repo_pull_requests/checks' %>
     </div>

@@ -41,7 +41,6 @@ class RepoResourceController < ApplicationController
 end
 
 require_relative '../../app/controllers/team_cicd_controller'
-require_relative '../../app/controllers/repo_cicd_controller'
 require_relative '../../app/controllers/repo_cicd_settings_controller'
 
 class TeamCicdControllerTest < ActionController::TestCase
@@ -271,45 +270,5 @@ class RepoCicdSettingsControllerTest < ActionController::TestCase
   end
 end
 
-class RepoCicdControllerTest < ActionController::TestCase
-  include CicdUiFixtures
-  tests RepoCicdController
-
-  setup do
-    setup_cicd_fixtures
-    @routes = CicdUiRenderingTest::ROUTES
-    @controller.instance_variable_set(:@_routes, @routes)
-    @request.env['cicd.test_user'] = User.create!(name: 'Reader')
-  end
-  teardown { teardown_cicd_fixtures }
-
-  test 'unconfigured direct result URLs return 404' do
-    @binding.update!(enabled: false)
-    get :index, params: { namespace: 'team', repo_path: @repo.id }
-    assert_response :not_found
-  end
-
-  test 'configured repository with no runs has an honest empty state' do
-    get :index, params: { namespace: 'team', repo_path: @repo.id }
-    assert_response :success
-    assert_includes response.body, 'Missing results do not mean success'
-  end
-
-  test 'run detail is scoped to the current repository' do
-    run = build_run
-    run.save!
-    other = Repo.create!(name: 'Other', namespace: @namespace, team_id: @team.id)
-    create_job('tests', repo: other)
-    assert_raises(ActiveRecord::RecordNotFound) do
-      get :show, params: { namespace: 'team', repo_path: other.id, id: run.id }
-    end
-  end
-
-  test 'pagination links retain result filters' do
-    (PageSizes::PAGE_SIZE_LG + 1).times { build_run(ref: 'main').save! }
-    get :index, params: { namespace: 'team', repo_path: @repo.id, ref: 'main', status: 'queued' }
-    assert_response :success
-    links = Nokogiri::HTML(response.body).css('[data-pagination] a').map { |node| node['href'] }
-    assert links.any? { |url| url.include?('page=2') && url.include?('ref=main') && url.include?('status=queued') }
-  end
-end
+# RepoCicdController (repository result pages) is covered by
+# test/integration/cicd/pages_test.rb: its views need Turbo helpers.

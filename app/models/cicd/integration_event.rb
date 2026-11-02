@@ -25,5 +25,17 @@ module Cicd
     end
 
     scope :retryable, -> { where(state: 'failed').where('next_retry_at IS NULL OR next_retry_at <= ?', Time.current) }
+
+    # The integration page's delivery log reloads its frame (no markup is
+    # broadcast; see Cicd::RunTransitions.broadcast)
+    after_commit do
+      Turbo::StreamsChannel.broadcast_action_later_to(
+        [ integration, :deliveries ], action: :cicd_refresh, targets: Cicd::RunTransitions::REFRESH_TARGETS
+      )
+    end
+
+    def event_name = request['event'].presence || (direction == 'in' ? 'callback' : nil)
+
+    def run_id = request['run_id']
   end
 end

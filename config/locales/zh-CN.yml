@@ -285,25 +285,57 @@ zh-CN:
     add_binding: 新建任务
     add_integration: 添加集成
     all_branches: 所有分支
-    all_commit_checks: 查看该提交的全部检查
     all_states: 全部执行状态
     attempt: 第 %{count} 次尝试
     back: 返回集成列表
     bindings: 仓库与任务
     branch_filters: 分支过滤
     branch_filters_hint: 只有这些分支上的变更会运行这个任务。每行一个分支；留空表示所有分支。
+    check_missing: 暂无结果
     checks: 检查
     checks_hint: 每行一项检查：key，或 key=展示名（例如 lint=Lint）。检查的具体执行写在仓库的 Jenkinsfile 里，这里只声明有哪些检查。检查的完整名称是“任务名称/key”，例如
       ci/lint。
+    checks_passed:
+      one: "%{count} 项检查中 %{passed} 项通过"
+      other: "%{count} 项检查中 %{passed} 项通过"
     commit: 提交 SHA
     configuration_json: 连接配置（JSON）
     configuration_json_hint: 'base_url 为 CI 服务器的 HTTP(S) 地址，每个任务的触发路径拼在它后面。signing_secret
       用于给每次触发签名（对请求体做 HMAC-SHA256，放在 X-Gitskiff-Signature 请求头中）；配置了 auth_token_secret
       时，会以 Authorization: Bearer 发送。仅支持 base_url、signing_secret 和 auth_token_secret，所有值必须为字符串。'
-    configuration_notice: 配置会保存到本地。触发、结果回写和合并门禁尚未接通。
+    configuration_notice: 触发请求会发出，结果会回写。合并门禁尚未生效。
     configure: 配置
+    deliveries: 最近投递
+    deliveries_hint: 发给 CI 服务器的触发请求和 CI 发回的回调，保留 30 天。
+    delivery_attempts:
+      one: 第 %{count} 次尝试
+      other: 第 %{count} 次尝试
+    delivery_columns:
+      direction: 方向
+      event: 事件
+      result: 结果
+      run: 执行
+      time: 时间
+    delivery_request: 请求
+    delivery_result: 结果
+    delivery_states:
+      failed: 失败
+      ignored: 已忽略
+      processed: 已处理
+      processing: 处理中
+      received: 已收到
+    directions:
+      in: 收到
+      out: 发出
     disable_warning: 停用会保留历史记录和必需检查规则，必需检查可能继续阻止合并。停用前请先完成正在运行的检查。
     disabled: 停用
+    duration:
+      minutes:
+        one: "%{count} 分钟"
+        other: "%{count} 分钟"
+      seconds:
+        one: "%{count} 秒"
+        other: "%{count} 秒"
     enabled: 启用
     errors:
       busy: 请先完成正在运行的检查，再停用配置或转移仓库。
@@ -334,16 +366,30 @@ zh-CN:
     job_params: 任务参数
     job_params_hint: 放在触发请求的 params 中发给 CI 服务器，每行一个 KEY=value。只允许非敏感值，凭据请保存在 CI 服务器中。
     name: 集成名称
+    next_retry: 下次重试 %{time}
+    no_checks_in_run: 这次执行没有检查项。
+    no_deliveries: 暂无投递记录
     no_integrations: 尚未配置 CI/CD 集成
     no_runs: 暂无匹配的检查记录
     no_runs_hint: 配置仓库后，需要真实任务上报才会显示结果。没有结果不代表检查通过。
     no_team_bindings: 还没有仓库使用这个集成的 job。
-    open_provider: 在 CI/CD 平台查看
+    not_triggered: 这个提交上还没有触发
+    nothing_to_rerun: 没有需要重跑的检查：所有检查都在运行或已通过。
     provider: 平台
     provider_hint: 两种平台收到的触发 webhook 完全相同，选择 Jenkins 只会额外显示 Jenkins 示例。创建后不能修改。
     providers:
       jenkins: Jenkins
       webhook: 通用 Webhook
+    reasons:
+      dispatch_blocked: 触发地址不在允许范围内
+      dispatch_failed: 触发请求投递失败
+      no_response: CI 没有响应
+      not_reported: 流水线结束时未回报
+      superseded: 已被更新的提交取代
+      timed_out: 执行超过了超时时长
+    redeliver: 重新投递
+    redeliver_finished: 这次执行已经结束，请在合并请求上重跑检查。
+    redelivered: 已重新投递。
     ref: 分支或引用
     repo_settings:
       no_bindings: 这个仓库还没有配置 job。
@@ -355,12 +401,19 @@ zh-CN:
     repository_count:
       one: 已分配 %{count} 个仓库
       other: 已分配 %{count} 个仓库
-    results_notice: 此处仅展示已保存的结果。触发、结果回写和门禁执行尚未接通。
+    rerun: 重跑
+    rerun_all: 重跑全部
+    rerun_failed: 重跑失败项
+    rerun_queued: 已重新触发检查。
+    results_notice: 结果来自仓库任务触发的 CI。合并门禁尚未生效。
+    run_details: 执行详情
     save: 保存配置
     save_binding: 保存任务
     saved: CI/CD 配置已保存。
     secret_hint: signing_secret 和 auth_token_secret 留空会保留现有密钥。提交的密钥会加密保存，不会回显；保存失败时，重试前请重新填写本次新增的密钥。
+    send_test: 发送测试
     setup_hint: 在此配置团队的 CI 服务器，各仓库再分别创建自己的任务。
+    show_summary: 查看摘要
     states:
       action_required: 需要处理
       cancelled: 已取消
@@ -376,7 +429,13 @@ zh-CN:
       waiting: 等待中
       warning: 警告
     status: 执行状态
+    summary:
+      one: "%{count} 项检查：%{passed} 项通过，%{failed} 项失败，%{running} 项运行中，%{missing} 项暂无结果"
+      other: "%{count} 项检查：%{passed} 项通过，%{failed} 项失败，%{running} 项运行中，%{missing}
+        项暂无结果"
     team_bindings_hint: 每个仓库在自己的设置里配置要运行的 job（仓库设置 → CI/CD 任务），点击仓库进入修改。
+    test_failed: 测试失败（%{status}），详情见下方投递日志。
+    test_sent: 测试已送达：HTTP %{status}，耗时 %{duration} 毫秒。
     timeout_hint: 一次流水线执行超过这个时长后会被标为已超时。
     timeout_minutes: 超时（分钟）
     title: CI/CD
@@ -384,6 +443,10 @@ zh-CN:
     trigger_path: 触发路径
     trigger_path_hint: 拼在集成的 base URL 后面；留空则直接使用 base URL。Jenkins Generic Webhook
       Trigger 的写法：/generic-webhook-trigger/invoke?token=<pipeline token>。
+    undeclared_check: 任务中未声明
+    view_checks: 查看检查
+    view_in_ci: 在 CI 中查看
+    view_log: 查看日志
   common:
     all: 全部
     cancel: 取消

@@ -1,7 +1,11 @@
 <% content_for :title, "#{@integration.name} · #{t('cicd.title')}" %>
 <% content_for :sidebar_tab, 'settings' %>
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 space-y-6">
-  <h1 class="page-title break-words"><%= @integration.name %></h1>
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="page-title min-w-0 flex-1 break-words"><%= @integration.name %></h1>
+    <%= button_to t('cicd.send_test'), team_cicd_test_path(params[:namespace], @integration), method: :post,
+          class: 'btn btn-md btn-secondary', form: { data: { turbo: false } } %>
+  </div>
   <%= render 'form' %>
   <section aria-labelledby="cicd-bindings-title" class="space-y-4">
     <h2 id="cicd-bindings-title" class="section-title"><%= t('cicd.bindings') %></h2>
@@ -26,5 +30,11 @@
       </div>
       <%= cicd_pagination @bindings %>
     <% end %>
+  </section>
+  <section aria-labelledby="cicd-deliveries-title" class="space-y-4">
+    <h2 id="cicd-deliveries-title" class="section-title"><%= t('cicd.deliveries') %></h2>
+    <p class="text-sm text-gray-500"><%= t('cicd.deliveries_hint') %></p>
+    <%= turbo_stream_from @integration, :deliveries %>
+    <%= render 'deliveries' %>
   </section>
 </main>

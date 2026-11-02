@@ -55,7 +55,7 @@ class CicdUiRenderingTest < CicdUiTestCase
     assert_includes html, '&quot;auth_token_secret&quot;: &quot;&quot;'
     refute_includes html, 'fixture-private-token'
     refute_includes html, @integration.config['signing_secret']
-    assert_includes html, 'not connected yet'
+    assert_includes html, 'Merge gates are not enforced yet'
   end
 
   def test_binding_form_retains_errors_and_never_offers_another_repository
@@ -108,22 +108,8 @@ class CicdUiRenderingTest < CicdUiTestCase
     end
   end
 
-  def test_empty_results_are_not_presented_as_a_passing_check
-    html = render_view('repo_cicd/index', runs: @repo.check_runs.latest_first.page(1).per(PageSizes::PAGE_SIZE_LG))
-    assert_includes html, 'Missing results do not mean success'
-    assert_includes html, 'No matching check runs'
-    refute_includes html, '>Passed<'
-  end
-
-  def test_run_detail_escapes_summary_and_rejects_unsafe_provider_links
-    run = build_run(detail: { summary: '<script>fixture()</script>', details_url: 'javascript:alert(1)' })
-    run.save!
-    html = render_view('repo_cicd/show', run:)
-    assert_includes html, '&lt;script&gt;'
-    refute_includes html, '<script>fixture()'
-    refute_includes html, 'javascript:'
-    assert_includes html, 'Queued'
-  end
+  # The repository result pages (repo_cicd/*) use Turbo helpers this
+  # standalone view lacks; test/integration/cicd/pages_test.rb renders them
 
   def test_both_locales_render_configuration_and_empty_results
     [ :en, :'zh-CN' ].each do |locale|

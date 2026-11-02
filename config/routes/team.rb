@@ -78,6 +78,10 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     post  'cicd/integrations',                    to: 'team_cicd#create',         as: :team_cicd_create
     get   'cicd/integrations/:id/edit',           to: 'team_cicd#edit',           as: :team_cicd_edit, constraints: { id: /\d+/ }
     patch 'cicd/integrations/:id',                to: 'team_cicd#update',         as: :team_cicd_update, constraints: { id: /\d+/ }
+    post  'cicd/integrations/:id/test',           to: 'team_cicd#send_test',      as: :team_cicd_test, constraints: { id: /\d+/ }
+    get   'cicd/integrations/:id/deliveries',     to: 'team_cicd#deliveries',     as: :team_cicd_deliveries, constraints: { id: /\d+/ }
+    post  'cicd/integrations/:id/deliveries/:event_id/redeliver', to: 'team_cicd#redeliver',
+          as: :team_cicd_redeliver, constraints: { id: /\d+/, event_id: /\d+/ }
     get     '/',                            to: 'team_settings#general',        as: :team_settings
     get     'ticket_priority',              to: 'ticket_priorities#index',      as: :team_ticket_priority_list
     post    'ticket_priority',              to: 'ticket_priorities#create',     as: :team_ticket_priority_create

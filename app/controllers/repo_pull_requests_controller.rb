@@ -40,8 +40,8 @@ class RepoPullRequestsController < RepoResourceController
 
     @cicd_visible = Cicd::RepositoryAccess.enabled?(@repo)
     if @cicd_visible
-      sha = @pull_request.head_sha
-      @cicd_runs = sha.present? ? @repo.check_runs.for_commit(@repo, sha).latest_first.limit(PAGE_SIZE_LG) : Checks::Run.none
+      @cicd_checks = Cicd::PullRequestChecks.new(@pull_request)
+      @cicd_can_rerun = @pull_request.opened? && can?(current_user, :push_code, @repo)
     end
 
     @pull_request.check_mergeability if @pull_request.opened?

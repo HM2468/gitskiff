@@ -8,7 +8,7 @@ class TeamCicdController < ApplicationController
   before_action :authenticate_user!
   include TeamScoped
   before_action :authorize_configuration!
-  before_action :load_integration, only: %i[edit update]
+  before_action :load_integration, only: %i[edit update send_test deliveries redeliver]
   before_action { @sidebar_tab = 'settings'; @sub = 'cicd' }
 
   def index
@@ -34,6 +34,37 @@ class TeamCicdController < ApplicationController
 
   def edit
     load_bindings
+    load_deliveries
+  end
+
+  # POST: one ping to the base URL, logged like every delivery
+  def send_test
+    result = Cicd::Dispatch.ping(@integration)
+    details = { status: result.status.to_s, duration: result.duration_ms }
+    notice = result.success? ? t('cicd.test_sent', **details) : t('cicd.test_failed', **details)
+    redirect_to team_cicd_edit_path(params[:namespace], @integration), notice:
+  end
+
+  # GET: the delivery log frame, reloaded on cicd_refresh broadcasts
+  def deliveries
+    load_deliveries
+    render partial: 'deliveries'
+  end
+
+  # POST: a ping again, or the trigger of a run that is still open. A failed
+  # manual redelivery is only logged; the run keeps its own retries.
+  def redeliver
+    event = @integration.integration_events.where(direction: 'out').find(params[:event_id])
+    notice = if event.event_name == 'ping'
+               Cicd::Dispatch.ping(@integration)
+               t('cicd.redelivered')
+             elsif (run = @integration.check_runs.pipelines.unfinished.find_by(id: event.run_id)) && run.callback_token
+               Cicd::DispatchJob.perform_later(run.id, 1, true)
+               t('cicd.redelivered')
+             else
+               t('cicd.redeliver_finished')
+             end
+    redirect_to team_cicd_edit_path(params[:namespace], @integration), notice:
   end
 
   def update
@@ -101,6 +132,11 @@ class TeamCicdController < ApplicationController
   def valid_configuration?
     @integration.errors.add(:base, t('cicd.errors.endpoint')) unless Cicd::HttpUrl.safe(@integration.base_url)
     @integration.errors.empty?
+  end
+
+  def load_deliveries
+    @deliveries = @integration.integration_events.includes(:repo).order(id: :desc)
+                              .page(page_param(:deliveries_page)).per(PAGE_SIZE_LG)
   end
 
   # Read-only: bindings are managed in each repository's settings
