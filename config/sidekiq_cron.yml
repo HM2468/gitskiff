@@ -17,3 +17,13 @@ clean_oauth_dynamic_clients:
   cron: "0 4 * * *"
   class: "Oauth::DynamicClientCleanupJob"
   queue: common
+
+cicd_timeout_sweep:
+  cron: "* * * * *"
+  class: "Cicd::TimeoutSweepJob"
+  queue: common
+
+clean_cicd_integration_events:
+  cron: "15 4 * * *"
+  class: "Cicd::IntegrationEventCleanupJob"
+  queue: common

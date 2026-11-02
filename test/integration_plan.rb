@@ -165,6 +165,7 @@ module IntegrationPlan
           unit/cicd_ui_rendering_test.rb
           unit/cicd_controller_test.rb
           integration/cicd/trigger_test.rb
+          integration/api/v1/hooks/cicd_runs_test.rb
         ]
       }
     }

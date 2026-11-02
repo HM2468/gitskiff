@@ -227,17 +227,21 @@ Checklist for every new or changed v2 endpoint (the sections above explain the m
 ```
 ActionController::API
 └── Api::V1::BaseController              # machine API base: locale forced to en, no user token auth
-    └── Api::V1::Internal::BaseController # HMAC signature (InternalSignature)
-        └── authorize / gitaly / hooks / keys / misc / oauth / routes
+    ├── Api::V1::Internal::BaseController # HMAC signature (InternalSignature)
+    │   └── authorize / gitaly / hooks / keys / misc / oauth / routes
+    └── Api::V1::Hooks::BaseController    # inbound webhooks: raw body <= 64 KB (413), no params wrapping,
+        └── cicd_runs                     #   Api::ErrorRendering error body, per-controller credential
 ```
+
+`Api::ErrorRendering` (`app/controllers/concerns/api/error_rendering.rb`) holds the error body helpers (`render_api_error`, `render_error`, `not_found`, `validation_failed`, `internal_error`, ...) that `Api::BaseController` (v2) and the v1 hooks share, so v1 never inherits v2's token authentication.
 
 | Area | Path | Callers | Credential | Status |
 |------|------|---------|------------|--------|
 | Internal | `/api/v1/internal/*` | git-gate, git-hook, Gitaly, lfsd admin, MCP service | HMAC request signature, shared `internal_token` | implemented |
-| CI run callbacks | `/api/v1/hooks/cicd/runs/{run_id}` | the external CI build started by one Gitskiff trigger | per-trigger callback token (`Authorization: Bearer`), stored as a SHA-256 digest on the main run and void once the run is terminal; writes only that run and its child checks | planned, see [cicd_design.md](cicd_design.md) |
+| CI run callbacks | `/api/v1/hooks/cicd/runs/{run_id}` | the external CI build started by one Gitskiff trigger | per-trigger callback token (`Authorization: Bearer`), stored as a SHA-256 digest on the main run and void once the run is terminal; writes only that run and its child checks | implemented (`Api::V1::Hooks::CicdRunsController`), see [cicd_design.md](cicd_design.md#8-receiving-callback-webhook) |
 | Inbound webhooks | `/api/v1/hooks/{provider}/{inbound_token}` | provider-native webhooks (CI, later IM callbacks) | provider signature verified on the raw body (`webhook_secret`) | planned |
 
-Rules for the planned areas: the routing token in the path never authenticates on its own; credentials are compared with `secure_compare`; an unknown, disabled or out-of-scope target answers `404`; webhooks verify the signature on the original bytes before parsing, deduplicate by delivery id, persist and answer `202`, then process asynchronously. Errors use the v2 error body (`{ "error": { "code", "message", "details" } }`). Shared error rendering will be extracted from `Api::BaseController` into a concern when the first of these areas lands, so v1 never inherits v2's token authentication.
+Rules for every hook: the routing token in the path never authenticates on its own; credentials are compared with `secure_compare`; an unknown, disabled or out-of-scope target answers `404`; webhooks verify the signature on the original bytes before parsing, deduplicate by delivery id, persist and answer `202`, then process asynchronously. (provider-native webhooks; a CI run callback is authenticated by its token and applied synchronously). Errors use the v2 error body (`{ "error": { "code", "message", "details" } }`).
 
 ### Internal endpoints
 

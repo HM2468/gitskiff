@@ -34,8 +34,10 @@ module Checks
              inverse_of: :parent_run, dependent: :restrict_with_error
 
     jsonb_fields :detail, Schema::RUN_DETAIL
+    # external_id is not identity: the CI reports its build label (e.g.
+    # gitskiff-ci#18) in a callback after the run exists
     attr_readonly :repo_id, :integration_id, :integration_repo_id, :source_key, :check_key, :kind,
-                  :head_sha, :base_sha, :external_id, :attempt, :idempotency_key, :execution_created_at
+                  :head_sha, :base_sha, :attempt, :idempotency_key, :execution_created_at
 
     source_identity
     team_cicd_repository

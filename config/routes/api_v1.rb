@@ -37,5 +37,11 @@ namespace :api do
       get    'discover',                       to: 'keys#discover'
       post   'discover_key',                   to: 'keys#discover_key'
     end
+
+    # Inbound webhooks of external systems, each with its own credential
+    namespace :hooks do
+      # One trigger's callbacks, authenticated by its callback token
+      post 'cicd/runs/:id', to: 'cicd_runs#create', as: 'cicd_run', constraints: { id: /\d+/ }
+    end
   end
 end
