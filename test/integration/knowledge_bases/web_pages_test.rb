@@ -5,12 +5,12 @@ require_relative '../../test_helper'
 # Knowledge base Web pages: the tree page, folder / space (document) create,
 # rename and delete, and the document view / edit / save panes. Moving and
 # restoring entries are covered by entries_web_test.rb. In the team alice is
-# a developer and writes the entries, bob a member who neither created them
-# nor administers the team; outsider is in no team.
+# a developer and writes the entries; bob is a member with global wiki
+# read/write, carol a read-only contractor; outsider is in no team.
 class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team(
-      'itest-kb-pages', members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER }
+      'itest-kb-pages', members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
     ).tap { |t| IntegrationTests::Fixtures.ensure_team_knowledge_base!(t, alice) }
   end
   shared_fixture(:outsider) { IntegrationTests::Fixtures.create_user('itest-kb-outsider') }
@@ -115,7 +115,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     assert_response :not_found
   end
 
-  def test_other_members_cannot_change_someone_elses_entries
+  def test_members_can_edit_others_entries_but_cannot_delete_them
     doc = IntegrationTests::Fixtures.kb_doc(team, name: unique('itest-kb-foreign'), user: alice)
     folder = IntegrationTests::Fixtures.kb_folder(team, name: unique('itest-kb-foreign-dir'), user: alice)
 
@@ -124,13 +124,38 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     assert_response :success, 'members read team documents'
 
     patch "#{kb}/entries/#{folder.id}", params: { name: 'itest-renamed-by-bob' }, as: :json
-    assert_response :unprocessable_entity
+    assert_response :success
+    assert_equal 'itest-renamed-by-bob', folder.reload.name
     delete "#{kb}/entries/#{doc.id}", as: :json
     assert_response :unprocessable_entity
     put "#{kb}/docs/#{doc.id}", params: { content: 'itest overwritten by bob' }, as: :json
+    assert_response :success
+    get "#{kb}/docs/#{doc.id}"
+    assert_response :success
+    assert_includes response.body, 'itest overwritten by bob'
+
+    assert_nil doc.reload.deleted_at
+  end
+
+  def test_contractors_cannot_change_others_entries
+    doc = IntegrationTests::Fixtures.kb_doc(team, name: unique('itest-kb-readonly'), user: alice)
+    folder = IntegrationTests::Fixtures.kb_folder(team, name: unique('itest-kb-readonly-dir'), user: alice)
+    original_name = folder.name
+
+    sign_in carol
+    get "#{kb}/docs/#{doc.id}"
+    assert_response :success
+
+    patch "#{kb}/entries/#{folder.id}", params: { name: 'itest-renamed-by-carol' }, as: :json
+    assert_response :unprocessable_entity
+    delete "#{kb}/entries/#{doc.id}", as: :json
+    assert_response :unprocessable_entity
+    put "#{kb}/docs/#{doc.id}", params: { content: 'itest overwritten by carol' }, as: :json
     assert_response :unprocessable_entity
 
-    assert_equal [ folder.name, nil ], [ folder.reload.name, doc.reload.deleted_at ]
+    assert_equal [ original_name, nil ], [ folder.reload.name, doc.reload.deleted_at ]
+    get "#{kb}/docs/#{doc.id}"
+    refute_includes response.body, 'itest overwritten by carol'
   end
 
   def test_outsiders_are_rejected

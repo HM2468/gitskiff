@@ -191,17 +191,15 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
     end
   end
 
-  # Visibility of another member's entries differs by kind (seeded roles
-  # carry no global doc-read capability): a folder is private to its
-  # creator, so the API hides it entirely (404 — the creator-only write
-  # guard is never reached), while a document is readable and the write
-  # guard answers 403. Both created by bob (Member: documents read-write).
+  # Global wiki read makes both folders and documents visible to members,
+  # including entries created by bob. API writes still require the creator,
+  # so both kinds reach the write guard and answer 403.
   # The empty body changes nothing even if the check regressed; DELETE is
   # not probed on real data.
   def test_update_foreign_entry_is_forbidden
     folder = IntegrationTests::Fixtures.kb_folder(demo_team, name: itest_name, user: bob)
     resp = api_patch("#{base}/folders/#{folder.id}", {})
-    assert_error resp, 404, 'not_found'
+    assert_error resp, 403, 'forbidden'
     assert_matches_spec resp, :patch, FOLDER
 
     doc = IntegrationTests::Fixtures.kb_doc(demo_team, name: itest_name, user: bob).reload
