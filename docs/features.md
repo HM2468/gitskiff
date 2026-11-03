@@ -256,22 +256,34 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 
 ---
 
+## 20. CI/CD ([cicd_design.md](cicd_design.md))
+
+| Feature | Web / machine API v1 | API v2 | Tests | Status |
+| --- | --- | --- | --- | --- |
+| Team integrations, repository jobs, run pages, delivery log and send test | `T/settings/cicd`, `R/settings/cicd`, `R/cicd` | — | `test/unit/cicd_configuration_test.rb`, `test/unit/cicd_controller_test.rb`, `test/unit/cicd_schema_test.rb`, `test/models/cicd_models_test.rb`, `test/integration/cicd/pages_test.rb` | ✅ |
+| Event-driven triggers, signed dispatch, retries and idempotent reruns | PR checks rerun; EventBus listener | — | `test/integration/cicd/trigger_test.rb` | ✅ |
+| Per-run callbacks and state transitions | `POST /api/v1/hooks/cicd/runs/:id` | — | `test/integration/api/v1/hooks/cicd_runs_test.rb` | ✅ |
+| Required checks and merge enforcement | PR merge box, branch protection settings | — | `test/integration/cicd/merge_gate_test.rb` | ✅ |
+| Local Jenkins seed and live browser updates | Optional Jenkins stack, PR checks frames | — | `test/integration/cicd/ci_seed_test.rb`, `test/integration/cicd/pages_test.rb` | ⚠️ Seed and rendered frames tested; real Jenkins execution and multi-user live browser acceptance remain manual ([checklist](jenkins_ci.md#gitskiff-checks)) |
+
+---
+
 ## TODO
 
 ### Test gaps (by priority)
 
-Every feature row is ✅: its main path and key error / permission cases are tested. These are the secondary cases still untested.
+Most feature rows cover the main path and key permission cases. CI/CD runtime acceptance is marked ⚠️ above; the following secondary cases remain untested.
 
 1. **Web pages, leftovers**: truly stale branches and the my-branches count.
 2. **Background jobs**: repo stats; contribution statistics.
 3. **Internal API**: the `discover_key` old / new lookup mismatch log.
 4. **Repo import leftovers**: import with credentials, wiki import; an end-to-end success through `Repos::CreateService` needs the approved-hosts allowlist ([repo_import.md](repo_import.md) item 4), since the SSRF guard rejects the test stack's loopback git host.
-5. Blocked by the feature gaps below: avatar removal, Web commits filtered by path, `cancel_import`, the `replacing_primary` entry point, enforcement of bypassers / status checks / code owner review.
+5. Blocked by the feature gaps below: avatar removal, Web commits filtered by path, `cancel_import`, the `replacing_primary` entry point, enforcement of bypassers / strict status checks / code owner review.
 
 ### Feature gaps
 
 - IM notification channels: settings page, request signing, rich formats (see [event_bus_design.md](event_bus_design.md)).
-- Branch protection settings that are stored but never enforced: `bypasser` members, `require_status_checks` / `strict_status_checks` / `required_status_check_contexts`, `require_code_owner_review` (code owners follow the global `Setting.access_codeowner?` switch instead).
+- Branch protection settings that are stored but never enforced: `bypasser` members, `strict_status_checks` / legacy `required_status_check_contexts`, `require_code_owner_review` (code owners follow the global `Setting.access_codeowner?` switch instead).
 - The Web commits page (`CommitsController#index`) ignores `path`, although `Repos::Commits::ListService` supports it (API v2 uses it).
 - `Repo#cancel_import` looks for the job in a `remote_fetch` queue that no job uses, so it never cancels anything.
 - Avatar: there is no Web action to remove an avatar, and upload errors (too large / invalid type) flash a missing-translation message instead of the existing `profiles.show.avatar_*` strings.

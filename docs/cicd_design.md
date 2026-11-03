@@ -1,6 +1,8 @@
 # Gitskiff CI/CD: Webhook-Based Check Loop (v8)
 
-This document is the design for Gitskiff's CI/CD integration. v8 is scoped to **one closed loop**: Gitskiff sends a trigger webhook, the external CI runs, the external CI reports results back through a callback, Turbo refreshes the PR page, and the merge gate reads the results.
+Status (November 3, 2026): **v8 implemented, S0–S6**. See [implementation and verification history](cicd_imp.md) for evidence and runtime acceptance, and [Jenkins CI](jenkins_ci.md) for setup.
+
+This document describes Gitskiff's CI/CD integration as implemented. v8 is scoped to **one closed loop**: Gitskiff sends a trigger webhook, the external CI runs, the external CI reports results back through a callback, Turbo refreshes the PR page, and the merge gate reads the results.
 
 Gitskiff is the code-hosting side only. It is not an executor. Anything not needed by this loop (generic result platform, report import, findings, deployments) is out of scope and can be redesigned later when needed.
 
@@ -41,9 +43,9 @@ v7 was designed as a generic result platform (15 tables, adapter layer, SARIF/JU
 | Gate | Source + check_key, baseline, metrics, ticket and iteration rules, manual override | The latest result of each required check (e.g. `ci/lint`, `ci/test`) on head_sha must pass |
 | Deployments | Environments, deployment records, PR membership snapshots | Tables removed, out of scope for the first version |
 | Tables | 15 new tables + 1 modified | 4 kept (`cicd_integrations`, `cicd_integration_repos`, `cicd_integration_events`, `check_runs`) + the existing column `status_check_rules`; 11 removed |
-| UI refresh | Events + page refresh | Turbo Streams refresh broadcast + morph (`turbo_stream_from pull_request, :checks`; each user re-renders with their own permissions) |
+| UI refresh | Events + page refresh | Turbo Streams `cicd_refresh` reloads targeted frames with each viewer’s session |
 | Jenkins integration | Notification / Generic Webhook plugin + remote trigger API, Jenkins adapter | Generic Webhook Trigger + Shared Library reporting; no plugin, no calls to the Jenkins API |
-| Effort | 4 batches, no estimate | 7 slices (S0-S6), about 7 AI coding days |
+| Effort | 4 batches, no estimate | 7 slices (S0–S6), implemented; verification history in `cicd_imp.md` |
 
 ## 1. Conclusions first
 
@@ -52,7 +54,7 @@ v7 was designed as a generic result platform (15 tables, adapter layer, SARIF/JU
 - Cross-system communication uses **webhooks only**: one contract for sending and one for receiving, both generic JSON. Any CI that can send and receive HTTP (Jenkins, GitLab CI, GitHub Actions, Woodpecker, a hand-written script) can be connected without writing an adapter.
 - Everything is centered on the run: **create the run first, then send the request**. The payload carries a dedicated callback URL and token; the external CI just echoes them back. No PAT, and no matching by job path.
 - Webhooks will be lost, duplicated and reordered. The first version must handle five things: **send retries, state only moves forward, idempotent duplicate callbacks, timeout sweeps, and a check that was requested but never reported must not count as passed**. Otherwise the merge gate is either blocked forever or wrongly opened.
-- No custom channel on the frontend: after a run changes, one Turbo **refresh** is broadcast and the PR page re-fetches itself with morph. The merge box and the rerun buttons depend on the current user's permissions, so they must not be rendered in the background and broadcast to everyone.
+- No custom channel on the frontend: after a run changes, the `cicd_refresh` stream action reloads the checks and merge-box frames. The merge box and the rerun buttons depend on the current user's permissions, so they must not be rendered in the background and broadcast to everyone.
 - **The Jenkinsfile is governed by CODEOWNERS**: the Jenkinsfile evolves with the PR (the pipeline reads the PR head), but a PR that changes it must be approved by a Code Owner. Otherwise the PR author could change one line of the Jenkinsfile and make a required check "pass" (section 12.1).
 - **Jenkins integration**: triggering uses the Generic Webhook Trigger plugin (an existing plugin; Gitskiff does not store Jenkins credentials). Reporting happens in the Jenkinsfile by calling the callback URL, wrapped by a Gitskiff-provided Shared Library as `gitskiff.start()`, `gitskiff.check('lint') { ... }` and `gitskiff.finish()`. **No Jenkins plugin has to be written.**
 
@@ -66,7 +68,7 @@ v7 was designed as a generic result platform (15 tables, adapter layer, SARIF/JU
 | Receiving the callback webhook and advancing state per check | the steps tree inside a check (`check_steps` removed) |
 | Timeout sweep, rerun all / rerun failed / rerun a single check, a new push supersedes the old run | finding dismissals, manual gate override (tables removed) |
 | PR merge box, checks tab, commit status icons, real-time Turbo Streams refresh | deployment environments, deployment records, PR membership snapshots (tables removed) |
-| Merge gate: required checks, one rule for the Web / API / MCP merge entry points | multi-platform adapter layer, calling the Jenkins REST API |
+| Merge gate: required checks in Web MergeService; future API / MCP merges must use it | multi-platform adapter layer, calling the Jenkins REST API |
 | Jenkins Shared Library and integration guide | native LLM review (to be added later as an ordinary job); ticket / iteration linkage rules, freeze windows |
 
 ## 3. Core flow
@@ -93,7 +95,7 @@ sequenceDiagram
     and
         J->>G: callback {checks: [{key: test, status: in_progress}]} ... completed
     end
-    G-->>B: Broadcast a refresh after every callback, the browser re-renders check rows and merge box with morph
+    G-->>B: Broadcast cicd_refresh after changed state commits, browser reloads checks and merge-box frames
     J->>G: callback {status: completed, conclusion: failure}
     G->>G: Main run is terminal: unfinished child checks are set to cancelled (not reported when the pipeline ended)<br/>invalidate token, recompute gate
     G-->>B: Turbo Stream refresh: final state
@@ -428,16 +430,16 @@ The "Jenkins job path" field is renamed and its meaning changed to "Trigger path
 
 - **Merge box**: summarizes "N checks: x passed, y failed, z running". When a required check has not passed, the merge button is disabled and the reasons are listed (failed, running, missing).
 - **Checks tab**: grouped by job. The group header shows the job name, the status of the latest trigger, the attempt count, "View in CI" (the main run's `details_url`), and "Rerun all" and "Rerun failed". Each check in the group is one row: status icon, check name, whether it is required, duration, "View logs" (the child check's `details_url`) and a "Rerun" button, and it can be expanded to show the summary. Rerun buttons require repository write permission. A repository with no configured job does not show this tab.
-- **Real-time refresh** (S4): the checks panel (`repo_pull_requests/_checks_panel`, frame `pr-checks`) and the merge box summary (`_checks_summary`, frame `pr-checks-summary`) are Turbo Frames carrying `data-cicd-refresh-src` (`GET pull/:iid/checks`, `GET pull/:iid/checks/summary`, `PullRequests::ChecksController`). The page subscribes with `turbo_stream_from pull_request, :checks`. After a run changes and the transaction commits, `Cicd::RunTransitions.broadcast` sends the custom stream action `cicd_refresh` (targets `[data-cicd-refresh-src]`, no template) to `[pull_request, :checks]` and `[repo, :checks]`; the action registered in `app/javascript/application.js` reloads each targeted frame (300 ms debounce), every viewer with their own session.
+- **Real-time refresh** (S4): the checks panel (`repo_pull_requests/_checks_panel`, frame `pr-checks`) and the whole merge box (`_merge_box_frame`, frame `pr-merge-box`) are Turbo Frames carrying `data-cicd-refresh-src` (`GET pull/:iid/checks`, `GET pull/:iid/merge_box`, `PullRequests::ChecksController`). The page subscribes with `turbo_stream_from pull_request, :checks`. After a run changes and the transaction commits, `Cicd::RunTransitions.broadcast` sends the custom stream action `cicd_refresh` (targets `[data-cicd-refresh-src]`, no template) to `[pull_request, :checks]` and `[repo, :checks]`; the action registered in `app/javascript/application.js` reloads each targeted frame (300 ms debounce), every viewer with their own session.
   - **Not a page morph, as first planned**: the PR page lazy-loads its commits and files tabs (`compare-loader`), keeps Markdown editors and JS-inserted comments, and switches tabs client-side by toggling `hidden`. A page refresh would refetch the whole page (diff stats, conversation) for every viewer on every callback and reset those parts; frame reloads touch only the check markup.
   - **Not `broadcast_refresh_later_to`**: the header also subscribes to the inbox stream, so a refresh action could not be told apart; a dedicated action name keeps the two independent.
-  - **Never push partials (`broadcast_replace_later_to`)**: the broadcast is rendered in a background job, which has no request and no current user. The rerun buttons (repository write access) and, from S5, the merge decision are user-dependent; the frames are rendered per request instead.
+  - **Never push partials (`broadcast_replace_later_to`)**: the broadcast is rendered in a background job, which has no request and no current user. The rerun buttons (repository write access) and the merge decision are user-dependent; the frames are rendered per request instead.
   - The repository runs list and run page (`repo_cicd`) and the integration delivery log (`team_cicd/_deliveries`, stream `[integration, :deliveries]`, broadcast by `Cicd::IntegrationEvent` after commit) use the same action.
 - **Rerun** (S4): `POST pull/:iid/checks/rerun` (`job_id`, `mode` all / failed / single, `check_key`, `request_id` rendered into each button as a fresh UUID), repository write access (`push_code`) on an open pull request; inside the frame it answers with the reloaded panel and a notice ("triggered again" or "nothing to rerun").
 - **Links and summaries**: `details_url` renders through `Cicd::HttpUrl.link` (http(s) without credentials; a query is allowed, unlike `HttpUrl.safe` for base URLs); `summary` through `markup_s(..., pipeline: :markdown)` inside `.prose`; `detail.reason` through `cicd.reasons.*`.
 - **Commit list, branch list**: show an aggregated status icon on head_sha (optional in the first version, placed in the last slice).
 
-### 9.5 Notifications (optional, placed in the last slice)
+### 9.5 Notifications (not implemented, optional follow-up)
 
 When a required check fails, notify the PR author: add the EventBus event `pull_request.checks_failed`, declare it in the Registry, add copy for both locales, with the copy coming from the Presenter. It is also sent out through the existing webhook channel, which requires updating `docs/webhooks.md` and the payload tests.
 
@@ -575,21 +577,11 @@ Not done in the first version. When Multibranch auto-discovery is needed later, 
 **Accepted residual risks**:
 - CODEOWNERS governs which checks run and how they are reported, not the content of the checks. For example, a PR that deletes tests or loosens `.rubocop.yml` is handled by normal code review, the same as the GitHub Actions model.
 - A modified Jenkinsfile is executed on Jenkins **before approval**, so it may still read credentials that the pipeline can use in Jenkins. On the Jenkins side this pipeline must use least-privilege credentials (a read-only deploy key, etc.); the integration guide states this.
-- On the Gitskiff side, reading the PR head and CODEOWNERS go together. The integration guide states that a repository without CODEOWNERS should make Jenkins read the Jenkinsfile on the target branch. The first version does not enforce in Gitskiff that CODEOWNERS is configured; S6 decides, depending on effort, whether the job settings page shows a hint when the `/Jenkinsfile` rule is missing.
+- On the Gitskiff side, reading the PR head and CODEOWNERS go together. The integration guide states that a repository without CODEOWNERS should make Jenkins read the Jenkinsfile on the target branch. The first version does not enforce in Gitskiff that CODEOWNERS is configured; a missing-CODEOWNERS hint is outside the delivered loop.
 
-## 13. Implementation slices (estimated in AI coding days)
+## 13. Implementation status
 
-| Slice | Content | Acceptance | Estimate |
-| --- | --- | --- | --- |
-| S0 Cleanup (**done**) | Delete the 11 tables, 5 columns and related indexes (new migration), models, associations, pages, routes, locale keys and tests per 5.5; rewrite `docs/cicd_design.md` for v8. Done in migration `db/migrate/20261031000001_drop_unused_cicd_result_models.rb` (drops the 11 tables; removes `check_runs.reports_state`, `correlation_key`, `provider_updated_at`, `provider_data`, the indexes `uq_check_run_correlation_key` and `uq_check_run_external_attempt`, and `cicd_integrations.inbound_token` with its unique index). The user runs it manually; `db/schema.rb` updates after they run it. `uq_cicd_external_project` is intentionally not removed here (S1) | Remaining CI/CD tests pass; `i18n-tasks missing` / `unused` show no new issues; `bin/rails routes` no longer has report and environment routes; after the user runs the migration, `schema.rb` has only the 4 CI/CD tables | 0.5 |
-| S1 Models and configuration (**done**, migration not yet applied) | Done in `db/migrate/20261031000002_prepare_cicd_v8_runs.rb` (the user runs it). Migration: `check_runs.callback_token_digest`, drop the unique index on `external_project_id` (`uq_cicd_external_project`); integration config changes to base_url / signing_secret / auth_token_secret; job gets checks, events, timeout_minutes, and the job name goes back to user input; `cicd.allowed_hosts` system setting | Existing CI/CD unit tests pass after updating; old configuration remains readable; check name validation | 0.75 |
-| S2 Sending (**done**) | `Cicd::TriggerJob` (EventBus listener) and `Cicd::Trigger`, creation of main run and child check runs and idempotency keys (source event id / rerun request_id, attempt computed inside the job row lock), computing `checks` by source (all / failed / single / reopened only fills in not-yet-successful ones), superseding old runs, `Cicd::DispatchJob` (signature, retries, delivery log), send test | The same `NotifyEvent` delivered twice, a rerun request submitted twice, and concurrent run creation each produce only one main run and one delivery; retries exhausted -> main run and child checks error; private network blocking and allowlist; signature matches the GitHub format (`sha256=hex(HMAC(body))`) and can be verified independently | 1 |
-| S3 Receiving and state machine (**done**) | `/api/v1/hooks/cicd/runs/:id`, token verification, state advancing and interaction of main run and child checks (6.2), creation of undeclared checks, timeout sweep cron, automatic wrap-up after the main run completes | Out-of-order, duplicate and backward callbacks; 404 after terminal state; some checks not reported -> cancelled; queue timeout and run timeout; concurrent callbacks | 1.5 |
-| S4 PR UI and real-time refresh (**done**) | Checks tab (grouped by job, rerun single / failed / all), merge box summary, `broadcast_refresh_later_to` + morph refresh, integration delivery log page, job form (check list) | Renders in both languages; the page updates after a state change without a manual reload, and with two users open at the same time, one with and one without write permission, each sees the correct merge button and rerun button; a comment being typed is not cleared by a refresh (verified manually by the user) | 1 |
-| S5 Merge gate (**done**, migration not yet applied) | `PullRequests::CheckGate`, wire into the three merge entry points, branch protection multi-select of required checks that flags invalid entries, OpenAPI and API integration tests; replace the v7 rule fields still in `PullRequests::GateRules` (findings, metrics, freeze windows) with the `{ "version": 2, "required_checks": [...] }` format | Missing, running, failed and system-set cancelled all block; after a single-check rerun the latest result is used; after a new push the old success no longer counts; an API merge is blocked | 1 |
-| S6 End to end and wrap-up (**done** except the user-run end-to-end checklist and the optional parts) | Gitskiff Shared Library (`integrations/jenkins/shared-library`), local Jenkins stack (`docker/jenkins/casc.yaml`) preconfigured with Generic Webhook Trigger (including the HMAC whitelist) and the library, a `/Jenkinsfile` rule added to the repository CODEOWNERS, the Jenkinsfile in the repository root runs the three checks lint / i18n / test end to end, commit status icons, failure notification (optional), docs update (including the Jenkins integration guide) | Full flow PR -> Jenkins -> per-check reporting -> gate works; a single-check rerun executes only that check; a forcibly aborted build is covered by the timeout; a trigger with a wrong signature is rejected by GWT and produces no build; a PR that modifies the Jenkinsfile cannot merge before Code Owner approval; check commands cannot read callback_token | 1.5 |
-
-Total about **7 AI coding days**. Migrations are only generated as files; the user runs them manually.
+S0–S6 are implemented: cleanup, configuration, sending, receiving/state machine, live PR UI, merge gate and Jenkins integration. See [implementation and verification history](cicd_imp.md) for the slice summary, migration files, historical checks and remaining runtime acceptance. Optional commit/branch icons and failure notifications are not implemented. Image publishing and deployment automation are outside v8.
 
 ## 14. Relationship to existing code
 
@@ -599,10 +591,10 @@ Total about **7 AI coding days**. Migrations are only generated as files; the us
 | `RepoCicdSettingsController` and the job page (just reworked on 2026-10-29) | Keep the list / create / edit structure; adjust fields per 9.2 and add the check list; keep the "create a replacement job when changing integration" logic |
 | `Cicd::Configuration` (locked save, refuse deactivation when busy) | Keep |
 | The runs list and detail page of `RepoCicdController` | Keep as repository-level history; the detail page changes to show the main run and its child checks. The reports and environments pages, routes and models are already removed by S0 |
-| Root `Jenkinsfile` (local CI stack with lint, i18n, api-docs, go-test, integration test) | S6 switches it to the Shared Library, wrapping each stage in `gitskiff.check(...)`, as a reference example |
+| Root `Jenkinsfile` (local CI stack with lint, i18n, api-docs, go-test, integration test) | Uses the Shared Library, wrapping each stage in `gitskiff.check(...)`, as a reference example |
 | v7's API v2 `check_runs` reporting endpoint (planned, never implemented) | Not in the first version; add it later if a "report directly without a trigger" scenario is needed |
 | v7's 11 tables and their models, pages and tests | Already removed by S0 (5.5) |
-| `PullRequests::GateRules` | Still has the v7 rule fields (findings, metrics, freeze windows) until S5 replaces the format with `{ "version": 2, "required_checks": [...] }` |
+| `PullRequests::GateRules` | S5 replaced the v7 rule fields (findings, metrics, freeze windows) with `{ "version": 2, "required_checks": [...] }` |
 | `docs/cicd_design.md`, `docs/cicd_imp.md` | This document is the v8 design; the implementation log continues to be appended to `docs/cicd_imp.md` |
 
 ## 15. Open decisions
@@ -613,8 +605,8 @@ Total about **7 AI coding days**. Migrations are only generated as files; the us
 4. When a new push supersedes an old run, whether to send `check_run.cancel_requested` to tell CI to stop: the first version only marks it cancelled locally.
 5. Whether the generic Webhook and Jenkins providers need to be distinguished: in the first version they differ only in copy and examples.
 6. Validity period of the callback token: currently "until the main run is terminal, plus the run timeout as a backstop". Whether to also set an absolute upper bound (for example 24 hours).
-7. Whether the integration form becomes plain fields or keeps the JSON editor.
+7. **Decided (S1)**: keep the integration JSON editor.
 8. **When Gitskiff cannot reach Jenkins** (Jenkins is on an internal network with no inbound channel): the alternative is a pull mode, where Gitskiff provides a "pending runs" interface and Jenkins pulls it periodically (URLTrigger or a scheduled pipeline). Not in the first version; for now `cicd.allowed_hosts` covers the case where Gitskiff can reach Jenkins.
 9. **Multibranch auto-discovery**: Gitea API compatibility or a Jenkins plugin (11.5), to be decided when a user needs it.
 10. ~~Which ref the Jenkinsfile is read from~~ **Decided (2026-10-31)**: read the PR head, with the Jenkinsfile governed by CODEOWNERS, see 12.1. A repository without CODEOWNERS should read the target branch; this is stated in the integration guide.
-11. Whether reporting an undeclared check may create one (5.3; currently allowed but it cannot be a required check), or is always rejected to keep the contract strict.
+11. **Decided (S3)**: allow reported checks to be created up to 50 per trigger; undeclared names cannot satisfy required-check rules.

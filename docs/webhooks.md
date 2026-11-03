@@ -2,6 +2,11 @@
 
 A webhook sends an HTTP `POST` with a JSON body to a configured URL whenever a subscribed event happens. Hooks are configured in **Repo → Settings → Web Hooks** (URL, authentication, custom headers, events, active). This document is the public contract of the request; internals of the pipeline are in [event_bus_design.md](event_bus_design.md).
 
+CI pipeline triggers use a separate contract (`check_run.requested`), configured
+through team integrations and repository jobs. Per-run callbacks use
+`POST /api/v1/hooks/cicd/runs/:id`. See [CI/CD contracts](cicd_design.md);
+the rules below describe repository event webhooks.
+
 ## Request
 
 ```

@@ -1,10 +1,10 @@
 # Optional Jenkins CI stack
 
-A local Jenkins setup for running Gitskiff's own checks and, later, the
+A local Jenkins setup for running Gitskiff's own checks and the
 CI/CD end-to-end acceptance flow ([cicd_design.md](cicd_design.md)).
 It is **opt-in**: the default dev and prod stacks never start it, and
 nothing in Gitskiff depends on it. Gitskiff is the hosting side of CI/CD
-(results, gates, deployment history); Jenkins only executes. Customer
+(triggers, results and merge gates); Jenkins only executes. Customer
 deployments connect their own Jenkins instead (see
 [Customer deployments](#customer-deployments)).
 
@@ -395,8 +395,9 @@ the standalone stack.
 | Shell in the build daemon | `docker/compose.sh dev --ci exec docker docker ps` |
 | Stop / start | `docker/compose.sh dev --ci stop jenkins jenkins-agent docker registry`, then `docker/compose.sh dev --ci up -d` |
 
-Builds are triggered manually for now. Gitskiff-triggered builds on push
-and PR updates come with the planned trigger/report slice.
+Configured jobs trigger builds on PR events or branch pushes according to their
+event and branch filters. The seeded local job uses PR events. Manual builds
+remain available; see [Gitskiff checks](#gitskiff-checks).
 
 ## Troubleshooting
 
@@ -488,10 +489,10 @@ Run on the stack after `bin/rails db:migrate`, `bin/dev --ci` (or a manual
 4. `curl -X POST 'http://localhost:8080/generic-webhook-trigger/invoke?token=gitskiff-ci' -H 'Content-Type: application/json' -H 'X-Gitskiff-Signature: sha256=00' -d '{}'`: refused, no build queued. **Send test** on the integration page: the ping is accepted and builds nothing.
 5. A PR that changes `Jenkinsfile`: cannot be merged before `administrator` approves (code owner review); a check command cannot read `GITSKIFF_PAYLOAD` (`sh 'test -z "$GITSKIFF_PAYLOAD"'` passes inside `gitskiff.check`).
 
-## Not implemented yet
+## Scope and verification limits
 
-- Image build/push to the registry for application images, the sample
-  deployment service, and the MinIO artifact bucket of the CD flow.
+- Application image publishing, deployment services and CD artifact storage
+  are outside the v8 check loop.
 - Commit and branch list status icons, and a notification when a required
   check fails (optional parts of CI/CD slice S6).
 - The checklist above has not been run by the implementation; the stack

@@ -55,7 +55,8 @@ AI agent is part of the project:
 | Custom roles            | five-tier access scale, custom team roles | fixed roles | custom roles in Ultimate |
 | AI agent access         | built-in MCP server, OAuth 2.1 resource server | separate MCP project | newer, tier-dependent |
 | Repository storage      | Gitaly, HA with Praefect | local disk, single process | Gitaly, HA with Praefect |
-| CI/CD, package registry | not yet | Actions, packages | the most complete |
+| CI/CD | webhook triggers, per-check results and required-check merge gates; external executors | Actions | built-in pipelines and runners |
+| Package registry | — | packages | built in |
 | Footprint               | ~4 GB minimum ([hardware](docs/hardware.md)) | lightest: one binary | heaviest |
 | Maturity                | in active development | mature | mature |
 
@@ -84,6 +85,9 @@ reshape to fit the way it works. See also [Product Scope](#product-scope).
   recipient fan-out, presenters and per-channel delivery (inbox, email,
   webhooks), with the webhook body kept as a versioned public contract.
   → [Event bus](docs/event_bus_design.md), [Webhooks v1](docs/webhooks.md)
+- **CI checks with external executors** — signed webhook triggers, per-check
+  callbacks, live PR results, reruns and required-check merge gates.
+  → [CI/CD](docs/cicd_design.md), [Jenkins setup](docs/jenkins_ci.md)
 - **Spec-checked public API** — a hand-written OpenAPI spec for REST API v2,
   checked against the routes and required scopes, and validated by its own
   end-to-end suite; personal access tokens and an OAuth 2.1 server. → [API design](docs/api_design.md), [Testing](docs/testing.md)
@@ -289,6 +293,9 @@ from GitLab CE. The per-component list is in
 | MCP server                                            | [docs/mcp_server.md](docs/mcp_server.md)             |
 | Event bus (notifications: inbox, email, webhooks, IM) | [docs/event_bus_design.md](docs/event_bus_design.md) |
 | Webhook payload v1 (receiver contract)                | [docs/webhooks.md](docs/webhooks.md)                 |
+| CI/CD contracts and merge gates | [docs/cicd_design.md](docs/cicd_design.md) |
+| CI/CD implementation and verification history | [docs/cicd_imp.md](docs/cicd_imp.md) |
+| Jenkins setup and end-to-end checklist | [docs/jenkins_ci.md](docs/jenkins_ci.md) |
 | Ticket system (dynamic fields)                        | [docs/ticket_system.md](docs/ticket_system.md)       |
 | Repo permissions                                      | [docs/repo_permissions.md](docs/repo_permissions.md) |
 | Gitaly and the git CLI                                | [docs/gitaly_git_cli.md](docs/gitaly_git_cli.md)     |

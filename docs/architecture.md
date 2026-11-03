@@ -5,6 +5,12 @@ repos, permissions and every collaboration workflow), Go services own the Git
 and AI-facing protocols, and Gitaly is the only component that touches
 repositories on disk.
 
+CI/CD runs through Rails and Sidekiq: events create check runs, Sidekiq sends
+signed trigger webhooks to an external executor, and machine API v1 receives
+per-run callbacks. Turbo Frames refresh PR results and the merge box;
+MergeService enforces required checks on the current head. See
+[CI/CD](cicd_design.md) and [Jenkins setup](jenkins_ci.md).
+
 ```mermaid
 flowchart LR
     subgraph clients["Clients"]
