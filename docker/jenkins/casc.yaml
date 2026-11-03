@@ -70,20 +70,80 @@ credentials:
               # user and its repo:read token; empty = anonymous checkout
               username: ${readFile:/opt/jenkins-seed/git_username}
               password: ${readFile:/opt/jenkins-seed/git_token}
+          - string:
+              scope: GLOBAL
+              id: gitskiff-signing-secret
+              description: Signing secret of the Gitskiff integration; verifies X-Gitskiff-Signature
+              # Written by bin/rails ci:seed; empty = every trigger fails the HMAC check
+              secret: ${readFile:/opt/jenkins-seed/signing_secret}
 
 unclassified:
   location:
     url: http://localhost:8080/
+  # Gitskiff Shared Library (integrations/jenkins/shared-library): trusted, read
+  # from the target branch, and its version cannot be overridden by a
+  # Jenkinsfile (docs/cicd_design.md 12.1)
+  globalLibraries:
+    libraries:
+      - name: gitskiff
+        defaultVersion: main
+        implicit: false
+        allowVersionOverride: false
+        includeInChangesets: false
+        retriever:
+          modernSCM:
+            libraryPath: integrations/jenkins/shared-library/
+            scm:
+              git:
+                remote: ${readFile:/opt/jenkins-seed/repo_url}
+                credentialsId: gitskiff-git
+  # Generic Webhook Trigger whitelist: every request must carry a valid
+  # X-Gitskiff-Signature (HMAC-SHA256 of the body; the sha256= prefix is
+  # accepted), so a forged trigger never queues a build. Any source address:
+  # Gitskiff's address differs between bin/dev and the container stack.
+  whitelist:
+    enabled: true
+    whitelistItems:
+      - host: ""
+        hmacEnabled: true
+        hmacHeader: X-Gitskiff-Signature
+        hmacAlgorithm: HmacSHA256
+        hmacCredentialId: gitskiff-signing-secret
 
 jobs:
   - script: |
       pipelineJob('gitskiff') {
-        description('Gitskiff checks from the repository Jenkinsfile. Seeded by docker/jenkins/casc.yaml on every start.')
+        description('Gitskiff checks from the repository Jenkinsfile, triggered by the CI/CD job "ci" of the repository. Seeded by docker/jenkins/casc.yaml on every start.')
         parameters {
-          stringParam('GIT_REF', 'main', 'Branch to check out')
-          stringParam('COMMIT_SHA', '', 'Exact commit to check (must be on GIT_REF); empty = head of GIT_REF')
+          stringParam('GIT_REF', 'main', 'Branch or commit to check out (a Gitskiff trigger sets its head_sha)')
+          stringParam('COMMIT_SHA', '', 'Exact commit to check (must be reachable from GIT_REF); empty = head of GIT_REF')
           booleanParam('RUN_INTEGRATION', true, 'Run bin/integration-test (slow)')
           stringParam('CI_IMAGE', 'registry.gitskiff.test:5001/gitskiff/ci:dev', 'Image every check runs in')
+        }
+        // POST /generic-webhook-trigger/invoke?token=gitskiff-ci: the trigger
+        // path of the job "ci" (bin/rails ci:seed). The payload goes to the
+        // Shared Library as GITSKIFF_PAYLOAD; head_sha fills the parameters of
+        // the same name, so the PR head's Jenkinsfile and commit are checked
+        // out. Pings (event "ping") build nothing. Never print the payload: it
+        // holds the callback token.
+        triggers {
+          genericTrigger {
+            genericVariables {
+              genericVariable { key('GITSKIFF_PAYLOAD'); value('$'); expressionType('JSONPath') }
+              genericVariable { key('GITSKIFF_EVENT'); value('$.event'); expressionType('JSONPath') }
+              genericVariable { key('GIT_REF'); value('$.head_sha'); expressionType('JSONPath'); regexpFilter('[^0-9a-f]') }
+              genericVariable { key('COMMIT_SHA'); value('$.head_sha'); expressionType('JSONPath'); regexpFilter('[^0-9a-f]') }
+            }
+            token('gitskiff-ci')
+            tokenCredentialId('')
+            causeString('Gitskiff check_run.requested')
+            printContributedVariables(false)
+            printPostContent(false)
+            silentResponse(false)
+            shouldNotFlatten(false)
+            regexpFilterText('$GITSKIFF_EVENT')
+            regexpFilterExpression('^check_run\\.requested$')
+          }
         }
         definition {
           cpsScm {

@@ -4,9 +4,15 @@
 // (docker/Dockerfile.ci) on the stack's Docker-in-Docker daemon; the agent
 // itself has no toolchain.
 //
-// Results are not reported back to Gitskiff yet: run/report ingestion and
-// merge gates are planned (docs/cicd_imp.md), so PR Checks do not list these
-// builds and they do not block merges.
+// Triggered by the CI/CD job "ci" of the repository (bin/rails ci:seed), each
+// stage is one check of that job and reports through the Gitskiff Shared
+// Library (integrations/jenkins/shared-library): only the checks the trigger
+// requested run, and their results reach the PR checks tab and the merge
+// gate. Started by hand, every check runs and nothing is reported.
+//
+// Owned by CODEOWNERS: this file decides what the required checks do.
+
+@Library('gitskiff') _
 
 // --network host joins the DinD daemon's network namespace: the ports that
 // sidecars and Procfile.test's MinIO publish on its loopback are reachable,
@@ -21,12 +27,11 @@ def inCi(Closure body) {
   docker.image(params.CI_IMAGE).inside(ciArgs(), body)
 }
 
-// One stage per check: a failure marks its stage and the build, and the
-// remaining checks still run
-def check(Closure body) {
-  catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
-    inCi(body)
-  }
+// One stage per Gitskiff check: gitskiff.check skips checks the trigger did
+// not request and reports the result; a failure marks its stage and the
+// build, and the remaining checks still run
+def check(String key, Closure body) {
+  gitskiff.check(key) { inCi(body) }
 }
 
 pipeline {
@@ -43,6 +48,8 @@ pipeline {
     stage('checkout') {
       steps {
         script {
+          // Reads the trigger and reports the pipeline as running
+          gitskiff.start()
           def sha = (params.COMMIT_SHA ?: '').trim()
           if (sha) {
             if (!(sha ==~ /[0-9a-f]{7,40}/)) {
@@ -69,13 +76,13 @@ pipeline {
     }
 
     stage('lint') {
-      steps { script { check { sh 'bundle exec rubocop' } } }
+      steps { script { check('lint') { sh 'bundle exec rubocop' } } }
     }
 
     stage('i18n') {
       steps {
         script {
-          check {
+          check('i18n') {
             sh 'bundle exec i18n-tasks missing && bundle exec i18n-tasks check-normalized'
           }
         }
@@ -85,7 +92,7 @@ pipeline {
     stage('api-docs') {
       steps {
         script {
-          check { sh 'eval "$(bin/gen-secrets)" && RAILS_ENV=test bin/rails api:docs:check' }
+          check('api-docs') { sh 'eval "$(bin/gen-secrets)" && RAILS_ENV=test bin/rails api:docs:check' }
         }
       }
     }
@@ -93,7 +100,7 @@ pipeline {
     stage('go-test') {
       steps {
         script {
-          check { sh 'make -C golang/git-gate test && make -C golang/git-lfs test' }
+          check('go-test') { sh 'make -C golang/git-gate test && make -C golang/git-lfs test' }
         }
       }
     }
@@ -102,7 +109,7 @@ pipeline {
       when { expression { params.RUN_INTEGRATION != false } }
       steps {
         script {
-          catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+          gitskiff.check('test') {
             // Throwaway services, removed when the closures exit
             docker.image('postgres:14-alpine').withRun('-p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=gitskiff-ci') { pg ->
               docker.image('redis:alpine').withRun('-p 127.0.0.1:6379:6379') { redis ->
@@ -137,5 +144,10 @@ pipeline {
         }
       }
     }
+  }
+
+  post {
+    // Reports the pipeline's end; checks it never reported become cancelled
+    always { script { gitskiff.finish() } }
   }
 }

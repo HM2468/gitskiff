@@ -8,9 +8,12 @@
 #   ci:seed   before Jenkins starts: the bot user's (seeded by
 #             db/seeds/005_ci_bot_user.rb) team membership, avatar and
 #             personal access token, the team's Jenkins integration with its
-#             trigger signing secret, and the repository's CI/CD job; writes
-#             the checkout credential, repository URL and signing secret for
-#             Jenkins (JCasC) to CI_SEED_DIR
+#             trigger signing secret, the repository's CI/CD job, the Jenkins
+#             host in the cicd.allowed_hosts system setting and, once, a
+#             branch protection policy requiring the checks and code owner
+#             review on the default branch; writes the checkout credential,
+#             repository URL and signing secret for Jenkins (JCasC) to
+#             CI_SEED_DIR
 #
 # CI_SEED_REPO      team repo to bind, "<team>/<repo>" (default demo-team/gitskiff)
 # CI_SEED_DIR       where Jenkins' files go (default tmp/jenkins_seed)
@@ -30,6 +33,9 @@ module CiSeed
     { 'key' => 'api-docs', 'name' => 'API docs' }, { 'key' => 'go-test', 'name' => 'Go tests' },
     { 'key' => 'test', 'name' => 'Rails tests' }
   ].freeze
+  # The checks the seeded policy requires; go-test and api-docs only report
+  REQUIRED_CHECKS = %w[lint i18n test].freeze
+  POLICY_NAME = 'CI checks (bin/dev --ci)'
 
   module_function
 
@@ -167,6 +173,35 @@ module CiSeed
     log "#{created ? 'created' : 'updated'} the job #{JOB_KEY} of #{repo.path_with_namespace}"
   end
 
+  # Jenkins is on a loopback / private address in development; outbound
+  # triggers only reach such hosts when an admin lists them
+  def allow_jenkins_host
+    host = URI(jenkins_url).host
+    setting = SystemSetting.find_or_initialize_by(key: 'cicd')
+    current = setting.value.to_h['allowed_hosts'].to_s
+    return if Cicd::AllowedHosts.new(current).allowed?(host)
+
+    setting.value = setting.value.to_h.merge('allowed_hosts' => [ current.presence, host ].compact.join(', '))
+    setting.save!
+    log "allowed #{host} in the CI/CD system settings"
+  end
+
+  # Created once; later edits in Repository settings → Branch protection are
+  # kept. Merging into the default branch then needs the checks to pass and
+  # Jenkinsfile changes a code owner's approval (CODEOWNERS)
+  def branch_protection(repo)
+    return if repo.branch_protection_policies.exists?(name: POLICY_NAME)
+
+    policy = repo.branch_protection_policies.build(
+      name: POLICY_NAME, state: 'active', push_permission: 'developers', merge_permission: 'developers',
+      required_approval_count: 0, require_status_checks: true, require_code_owner_review: true,
+      status_check_rules: { 'version' => 2, 'required_checks' => REQUIRED_CHECKS.map { |key| "#{JOB_KEY}/#{key}" } }
+    )
+    policy.targets.build(target_type: 'exact', pattern: repo.default_branch)
+    policy.save!
+    log "protected #{repo.default_branch} of #{repo.path_with_namespace}: checks #{REQUIRED_CHECKS.join(', ')} and code owner review"
+  end
+
   def seed!
     team, repo = repo!
     bot = bot_user
@@ -175,6 +210,8 @@ module CiSeed
     token = checkout_token(bot)
     record = integration(team, bot)
     job(record, repo)
+    allow_jenkins_host
+    branch_protection(repo)
 
     # Jenkins clones over plain HTTP: its containers do not trust bin/dev's
     # optional mkcert CA, and port 80 always serves HTTP

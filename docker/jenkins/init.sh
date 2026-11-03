@@ -3,7 +3,8 @@
 # controller and agent start: makes the bind-mounted directories writable by
 # uid 1000 (the jenkins user of both images), generates the SSH key pair
 # the controller uses to launch the build agent (existing keys are kept), and
-# copies the checkout settings of bin/rails ci:seed from /seed for JCasC.
+# copies the checkout settings and trigger signing secret of bin/rails
+# ci:seed from /seed for JCasC.
 set -eu
 
 mkdir -p /data/home /data/agent-keys
@@ -23,7 +24,7 @@ chmod 644 "$key.pub"
 # empty: anonymous checkout, no repository until ci:seed has run
 rm -rf /data/seed
 mkdir -p /data/seed
-for name in git_username git_token repo_url; do
+for name in git_username git_token repo_url signing_secret; do
   if [ -f "/seed/$name" ]; then
     cp "/seed/$name" "/data/seed/$name"
   else

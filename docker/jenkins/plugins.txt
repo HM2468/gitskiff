@@ -9,5 +9,5 @@ ssh-slaves:3.1097.v868116049892
 docker-workflow:653.v2f2c08eff0ec
 credentials-binding:728.v902a_273b_8947
 timestamper:1.30
-# Planned Gitskiff -> Jenkins trigger (docs/cicd_design.md); not configured yet
+# Gitskiff -> Jenkins trigger with HMAC whitelist (casc.yaml, docs/cicd_design.md 11)
 generic-webhook-trigger:2.4.3

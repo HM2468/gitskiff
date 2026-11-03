@@ -32,6 +32,7 @@ module IntegrationPlan
           integration/admin/system_settings_test.rb
           integration/admin/panels_test.rb
           jobs/cleanup_jobs_test.rb
+          integration/cicd/ci_seed_test.rb
         ]
       }
     },

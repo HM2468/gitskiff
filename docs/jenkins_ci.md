@@ -8,10 +8,12 @@ nothing in Gitskiff depends on it. Gitskiff is the hosting side of CI/CD
 deployments connect their own Jenkins instead (see
 [Customer deployments](#customer-deployments)).
 
-Current scope: Jenkins checks out a commit and runs the checks. Results are
-**not** reported back yet — run/report ingestion, gate evaluation and merge
-enforcement are planned ([cicd_imp.md](cicd_imp.md)), so PR Checks do not
-show these builds and they do not block merges.
+Current scope: Gitskiff triggers the `gitskiff` job for each pull request of
+the seeded repository (CI/CD job `ci`), the root `Jenkinsfile` runs the
+requested checks and reports each one back through the Gitskiff Shared
+Library, and the results appear on the PR checks tab and gate its merge
+(see [Gitskiff checks](#gitskiff-checks)). Builds started by hand run every
+check and report nothing.
 
 ## Quick start
 
@@ -305,12 +307,16 @@ second run changes nothing (`nothing to change`).
 | Gitskiff | A `repo:read` personal access token | Replaced when the stored one no longer authenticates (revoked, seed dir deleted); the old one is deleted |
 | Gitskiff | The team's Jenkins integration in Team Settings → CI/CD, `base_url` `http://localhost:8080`, a generated trigger `signing_secret`, bot user `jenkins-ci` | Found by its bot user, so a rename in the UI is kept; enabled state is kept too |
 | Gitskiff | The CI/CD job `ci` of `CI_SEED_REPO` (Repository settings → CI/CD jobs): trigger path `/generic-webhook-trigger/invoke?token=gitskiff-ci`, checks `lint`, `i18n`, `api-docs`, `go-test`, `test` (the root `Jenkinsfile` stages), triggered by pull requests. Other jobs of the integration are removed (disabled when they have check history). The default repo `demo-team/gitskiff` is created empty by the demo seeds (`db/seeds/demo/06_gitskiff_repo.rb`, after Puma boots); push to it before the first build | Moved when `CI_SEED_REPO` changes |
-| Jenkins | `tmp/jenkins_seed/`: `git_username`, `git_token`, `repo_url` (`http://gitskiff.test/<repo>.git`), `signing_secret` (the integration's, for the Generic Webhook Trigger HMAC check; Jenkins starts reading it in CI/CD slice S6) | Rewritten only on change |
+| Gitskiff | The Jenkins host of `JENKINS_URL` in the `cicd.allowed_hosts` system setting (`/admin/system_settings`): Jenkins is on a loopback / private address, which outbound triggers only reach when listed | Appended when missing; other entries are kept |
+| Gitskiff | Once, the branch protection policy `CI checks (bin/dev --ci)` on the default branch of `CI_SEED_REPO`: required checks `ci/lint`, `ci/i18n`, `ci/test`, code owner review, push and merge for developers, no approvals | Created only when missing; edits in the UI are kept |
+| Jenkins | `tmp/jenkins_seed/`: `git_username`, `git_token`, `repo_url` (`http://gitskiff.test/<repo>.git`), `signing_secret` (the integration's, the `gitskiff-signing-secret` credential of the Generic Webhook Trigger HMAC check) | Rewritten only on change |
 
 `jenkins-init` copies those files into `${DATA_DIR}/jenkins/seed`, owned by
-the jenkins user; JCasC reads them for the `gitskiff-git` credential and the
-job's repository (`docker/jenkins/casc.yaml`). Without a seed run they are
-empty: anonymous checkout and no repository.
+the jenkins user; JCasC reads them for the `gitskiff-git` and
+`gitskiff-signing-secret` credentials, the job's repository and the
+`gitskiff` library (`docker/jenkins/casc.yaml`). Without a seed run they are
+empty: anonymous checkout, no repository, and every trigger fails the HMAC
+check.
 
 Logs: `tmp/jenkins_logs/seed.log`. A failed `ci:seed` (team or repo missing,
 database not migrated) leaves the `jenkins` process idle with a hint instead
@@ -332,10 +338,12 @@ are reset. Change the file or the keys above and run
 `docker/compose.sh <mode> up -d jenkins` instead. Jobs you create
 yourself in the UI are kept in `JENKINS_HOME`.
 
-To point a Gitskiff Jenkins integration (Team Settings → CI/CD) at this
+To point another Gitskiff Jenkins integration (Team Settings → CI/CD) at this
 instance, use `base_url` `http://jenkins:8080` from the container dev stack
-or `http://localhost:8080` from native `bin/dev`. Saving the integration
-does not trigger builds yet.
+or `http://localhost:8080` from native `bin/dev`, the seeded signing secret
+(`tmp/jenkins_seed/signing_secret`) and a job with trigger path
+`/generic-webhook-trigger/invoke?token=gitskiff-ci`, and allow the host in
+`cicd.allowed_hosts`.
 
 ## The `gitskiff` job
 
@@ -343,8 +351,8 @@ Defined by the root `Jenkinsfile`; parameters come from the seeded job:
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
-| `GIT_REF` | `main` | Branch to check out |
-| `COMMIT_SHA` | empty | Exact commit on that branch; validated as hex, then checked out detached |
+| `GIT_REF` | `main` | Branch or commit to check out; a Gitskiff trigger sets the payload's `head_sha` |
+| `COMMIT_SHA` | empty | Exact commit; validated as hex, then checked out detached; a Gitskiff trigger sets `head_sha` |
 | `RUN_INTEGRATION` | `true` | Run the slow `test` stage |
 | `CI_IMAGE` | `registry.gitskiff.test:5001/gitskiff/ci:dev` | Image every check runs in |
 
@@ -357,8 +365,11 @@ Defined by the root `Jenkinsfile`; parameters come from the seeded job:
 | `go-test` | `make test` in `golang/git-gate` and `golang/git-lfs` | — |
 | `test` | build gitaly + git-hook, then `bin/integration-test` | PostgreSQL 14, Redis; MinIO from `Procfile.test` |
 
-Every check stage catches its own failure, so the build shows each check's
-result separately and later checks still run. The `test` stage archives
+Every check stage is one Gitskiff check (`gitskiff.check('<stage>')`): it
+runs only when the trigger requested it, reports its result, and catches its
+own failure, so the build shows each check's result separately and later
+checks still run. `checkout` reports the pipeline as running and `post`
+reports its end. The `test` stage archives
 `tmp/integration_logs/` and the per-service integration logs. Gems and Go
 build output persist in the DinD volume `gitskiff-ci-cache` (mounted at
 `/cache`); the first build compiles Gitaly and is slow. Give the Docker VM
@@ -443,14 +454,45 @@ This stack is for a trusted local machine only:
 Jenkins with their own plugins, nodes and credentials. As a reference, use
 the root `Jenkinsfile` (stages and check commands), `docker/Dockerfile.ci`
 (the toolchain image) and `docker/jenkins/plugins.txt`
-(`docker-workflow`, `git`, `credentials-binding`, `generic-webhook-trigger`).
+(`docker-workflow`, `git`, `credentials-binding`, `generic-webhook-trigger`),
+and the [Gitskiff Shared Library](../integrations/jenkins/shared-library/README.md)
+with its Jenkins setup (trigger, whitelist, global library).
+
+## Gitskiff checks
+
+The CI/CD loop of [cicd_design.md](cicd_design.md) on this stack:
+
+```
+PR opened / new commit ──▶ Gitskiff job "ci" ──POST /generic-webhook-trigger/invoke?token=gitskiff-ci──▶ Jenkins
+   (signed: X-Gitskiff-Signature, checked by the GWT whitelist before a build queues)
+Jenkinsfile stages ──gitskiff.check(...)──▶ POST <callback_url> (Authorization: Bearer <callback token>) ──▶ PR checks tab, merge gate
+```
+
+| Piece | Where |
+| --- | --- |
+| Trigger | `genericTrigger` of the `gitskiff` job in `docker/jenkins/casc.yaml`: token `gitskiff-ci`, `GITSKIFF_PAYLOAD` = `$`, `GIT_REF` / `COMMIT_SHA` = `$.head_sha` (the PR head's Jenkinsfile and commit), only `event` `check_run.requested` builds, payload and variables never printed |
+| Signature | `unclassified.whitelist` in `casc.yaml`: HMAC on every request, header `X-Gitskiff-Signature`, `HmacSHA256`, credential `gitskiff-signing-secret`; the `sha256=` prefix is accepted. Any source address (Gitskiff's differs between modes) |
+| Library | `unclassified.globalLibraries` in `casc.yaml`: `gitskiff` from the seeded repository, `main`, path `integrations/jenkins/shared-library/`, version not overridable; see its [README](../integrations/jenkins/shared-library/README.md) |
+| Callbacks | From the controller (`HttpURLConnection` in the library) to `http://gitskiff.test/api/v1/hooks/cicd/runs/<id>`; the controller resolves `gitskiff.test` like the checkout does ([How Jenkins reaches `gitskiff.test`](#how-jenkins-reaches-gitskifftest)) |
+| Trust | Root `CODEOWNERS`: `/Jenkinsfile`, `/integrations/jenkins/`, `/CODEOWNERS` and the scripts the checks run need `@administrator`'s approval; the seeded policy requires code owner review on the default branch |
+
+### End-to-end checklist
+
+Run on the stack after `bin/rails db:migrate`, `bin/dev --ci` (or a manual
+`ci:seed` and recreating `jenkins`), with the Gitskiff repository pushed to
+`demo-team/gitskiff`:
+
+1. Open a pull request: the checks tab lists `ci/lint`, `ci/i18n`, `ci/api-docs`, `ci/go-test`, `ci/test`; the `gitskiff` job starts (cause "Gitskiff check_run.requested"), the checks move to running and then to their results without reloading the page; the merge box blocks until `ci/lint`, `ci/i18n` and `ci/test` passed.
+2. **Rerun** one check on the PR: the next build runs only that stage; the others stay skipped and keep their earlier results.
+3. Abort a running build in Jenkins: unreported checks end as cancelled; kill the agent container during a build: Gitskiff ends the run as timed out (run timeout of the job, default 60 minutes).
+4. `curl -X POST 'http://localhost:8080/generic-webhook-trigger/invoke?token=gitskiff-ci' -H 'Content-Type: application/json' -H 'X-Gitskiff-Signature: sha256=00' -d '{}'`: refused, no build queued. **Send test** on the integration page: the ping is accepted and builds nothing.
+5. A PR that changes `Jenkinsfile`: cannot be merged before `administrator` approves (code owner review); a check command cannot read `GITSKIFF_PAYLOAD` (`sh 'test -z "$GITSKIFF_PAYLOAD"'` passes inside `gitskiff.check`).
 
 ## Not implemented yet
 
-- Reporting check runs and results to Gitskiff, merge gates, and
-  Gitskiff-triggered builds (Generic Webhook Trigger is installed but not
-  configured).
 - Image build/push to the registry for application images, the sample
   deployment service, and the MinIO artifact bucket of the CD flow.
-- Running the stack and a real build; the configuration has only been
-  validated statically (see the cicd_imp.md log).
+- Commit and branch list status icons, and a notification when a required
+  check fails (optional parts of CI/CD slice S6).
+- The checklist above has not been run by the implementation; the stack
+  configuration is validated statically (see the cicd_imp.md log).
