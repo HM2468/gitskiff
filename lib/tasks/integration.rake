@@ -7,7 +7,7 @@
 #   * `bin/rails test …` is THE runner for every test, integration suites
 #     included (RAILS_ENV=test, so config/environments/test.rb governs).
 #   * Dependencies (internal-API stub, integration gitaly, minio) are
-#     processes of Procfile.test, started by bin/integration-test and killed
+#     processes of Procfile.test, started by bin/test and killed
 #     by foreman when the test process exits.
 #   * integration:db runs inside the Procfile.test test process before the
 #     tests: it waits for the gitaly, then rebuilds gitskiff_test from
@@ -33,7 +33,7 @@ module IntegrationSuite
 
       sleep 0.5
     end
-    abort "integration gitaly did not come up on port #{PORT} — is bin/integration-test (Procfile.test) running?"
+    abort "integration gitaly did not come up on port #{PORT} — is bin/test (Procfile.test) running?"
   end
 
   def wait_for_lfsd!

@@ -104,7 +104,7 @@ Schema version: `2026_09_26_000003` — **76 tables**.
 
 **Before adding or changing any API endpoint, read [docs/api_design.md](docs/api_design.md)** — architecture, implementation rules, OpenAPI authoring rules and integration test rules. Every API v2 change must, in the same change:
 - update the OpenAPI spec in `docs/api_v2/`, then run `bin/rails api:docs:check`;
-- add or update its integration tests in `test/integration/api/v2/` (run with `bin/integration-test`, which runs `bin/rails test` on the rebuilt `gitskiff_test` with the `Procfile.test` dependency stack).
+- add or update its integration tests in `test/integration/api/v2/` (run with `bin/test`, which runs `bin/rails test` on the rebuilt `gitskiff_test` with the `Procfile.test` dependency stack).
 
 ---
 

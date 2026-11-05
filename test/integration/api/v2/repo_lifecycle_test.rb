@@ -13,7 +13,7 @@ require_relative '../../../test_helper'
 #   type) and in the team sandbox repo ("<demo-team>/itest-lifecycle-<hex>",
 #   the team's `issue` type).
 #
-# Every run starts from a fresh database (bin/integration-test rebuilds
+# Every run starts from a fresh database (bin/test rebuilds
 # gitskiff_test), so the creation flow is deterministic: each sandbox path
 # is drawn once per run and shared by the cases of that run. The data of a
 # run is KEPT for inspection afterwards: pages, issues and comments are

@@ -4,16 +4,16 @@
 # verifying that zip + tar.gz archives are uploaded to the MinIO gitskiff-code
 # bucket. The repo and its commit/tag are built just-in-time through the real
 # services against the integration gitaly (IntegrationTests::Fixtures), so no
-# dev-database data is borrowed; run it via bin/integration-test.
+# dev-database data is borrowed; run it via bin/test.
 #
-#   bin/integration-test test/integration/release_archive_minio_test.rb
+#   bin/test test/integration/release_archive_minio_test.rb
 
 require 'test_helper'
 
 class ReleaseArchiveMinioTest < ActiveSupport::TestCase
   setup do
     skip 'MinIO unavailable' unless MinioClient.new.available?
-    skip 'integration gitaly is not running — start the test stack with bin/integration-test' unless gitaly_reachable?
+    skip 'integration gitaly is not running — start the test stack with bin/test' unless gitaly_reachable?
 
     stub_event_class
   end

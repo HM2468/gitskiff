@@ -1,10 +1,10 @@
-# Test-stack process manifest, started by bin/integration-test (foreman +
+# Test-stack process manifest, started by bin/test (foreman +
 # .env) — the Procfile.dev counterpart for tests. It brings up every
 # dependency the test run needs; when the test process exits, foreman
 # SIGTERMs all of them, so nothing outlives the run. foreman interpolates
 # env vars into every line, so keep comments free of dollar signs; TEST_ARGS
 # (which test paths bin/rails test gets, empty = everything) is exported by
-# bin/integration-test.
+# bin/test.
 
 # Stand-in for the Rails internal API: gitaly's receive hooks call back into
 # Rails on every ref update (UserCommitFiles included). The stub allows the

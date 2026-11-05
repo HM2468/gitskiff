@@ -1,0 +1,74 @@
+#!/usr/bin/env sh
+
+# Test entry point: starts the whole test stack through Procfile.test
+# (internal-API stub, integration gitaly, HTTP/SSH gates, nginx in front of
+# them, lfsd, throwaway minio), rebuilds
+# gitskiff_test and then runs bin/integration-run — everything under test/,
+# integration suites included, stage by stage with the lanes of a stage in
+# parallel (test/integration_plan.rb). When the test process exits, foreman
+# kills every service of the stack.
+#
+#   bin/test                                          # everything
+#   bin/test --serial                                 # lanes one at a time
+#   bin/test --stage main --lane pulls                # part of the plan
+#   bin/test --failed                                 # last run's failures
+#   bin/test test/integration/api/v2/users_test.rb    # one file
+#   bin/test test/models test/services                # a selection
+#   bin/test --name=/events/                          # minitest args
+#
+# All options are described in bin/integration-run; per-lane logs land in
+# tmp/integration_logs/.
+#
+# A bare `bin/rails test …` also runs integration files, but they need this
+# stack's gitaly: without it they skip with a pointer to this script.
+if ! gem list foreman -i --silent; then
+  echo "Installing foreman..."
+  gem install foreman
+fi
+
+# Keep the test app, gates, and Gitaly on the same isolated repository tree.
+# The default matches config/settings.yml; callers can select another dedicated
+# integration_repositories path when needed.
+: "${GITSKIFF_INTEGRATION_REPOS:=$PWD/tmp/integration_repositories}"
+export GITSKIFF_INTEGRATION_REPOS
+GITSKIFF_REPOS_PATH="$GITSKIFF_INTEGRATION_REPOS"
+export GITSKIFF_REPOS_PATH
+
+# The http-gate (Procfile.test) runs the local build: rebuild it when it is
+# missing or older than its Go sources (gate + the vendored gitaly client it
+# dials gitaly with + the shared request signing in golang/auth), so a stale
+# binary never answers with outdated auth. ssh-gate and lfsd likewise.
+gate_bin=golang/git-gate/_build/bin/http-gate
+if [ ! -x "$gate_bin" ] ||
+   [ -n "$(find golang/git-gate golang/gitaly/client golang/auth -name '*.go' -newer "$gate_bin" 2>/dev/null | head -1)" ]; then
+  echo "Building http-gate..."
+  make -C golang/git-gate build-http >/dev/null || exit 1
+fi
+
+if ! command -v git-lfs >/dev/null 2>&1 && ! git lfs version >/dev/null 2>&1; then
+  echo "git-lfs is required for the integration stack (install Git LFS and retry)." >&2
+  exit 1
+fi
+
+ssh_gate_bin=golang/git-gate/_build/bin/ssh-gate
+if [ ! -x "$ssh_gate_bin" ] ||
+   [ -n "$(find golang/git-gate golang/auth -name '*.go' -newer "$ssh_gate_bin" 2>/dev/null | head -1)" ]; then
+  echo "Building ssh-gate..."
+  make -C golang/git-gate build-ssh >/dev/null || exit 1
+fi
+
+lfs_bin=golang/git-lfs/_build/bin/lfsd
+if [ ! -x "$lfs_bin" ] ||
+   [ -n "$(find golang/git-lfs golang/auth -name '*.go' -newer "$lfs_bin" 2>/dev/null | head -1)" ]; then
+  echo "Building lfsd..."
+  make -C golang/git-lfs build >/dev/null || exit 1
+fi
+
+mkdir -p tmp
+rm -f tmp/integration_lfsd.start tmp/integration_ssh_host_ed25519_key tmp/integration_ssh_host_ed25519_key.pub
+
+export TEST_ARGS="$*"
+
+# No "$@" here: foreman start takes process names, not test paths — the
+# paths travel through TEST_ARGS above.
+exec foreman start -f Procfile.test

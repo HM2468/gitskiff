@@ -85,7 +85,7 @@ Two details make the Jenkinsfile work against a separate daemon:
 
 ### What runs where in the `test` stage
 
-`bin/integration-test` runs **inside the check container** and starts
+`bin/test` runs **inside the check container** and starts
 `Procfile.test` with foreman there:
 
 | Procfile.test process | Runs as | Listens on |
@@ -102,7 +102,7 @@ All of these share the `docker` service's network namespace, and every
 container lives in the DinD daemon's own container list. Nothing is
 published to the host, so there is no conflict with what already runs
 there: `bin/dev`'s nginx (80/443/22/2222) and MinIO (9000/9001), the
-container dev stack, or a local `bin/integration-test` using the same
+container dev stack, or a local `bin/test` using the same
 `127.0.0.1:9100` and the same container name on the host daemon.
 
 ## Two ways to enable it
@@ -363,7 +363,7 @@ Defined by the root `Jenkinsfile`; parameters come from the seeded job:
 | `i18n` | `i18n-tasks missing` + `check-normalized` | — |
 | `api-docs` | `bin/rails api:docs:check` | — |
 | `go-test` | `make test` in `golang/git-gate` and `golang/git-lfs` | — |
-| `test` | build gitaly + git-hook, then `bin/integration-test` | PostgreSQL 14, Redis; MinIO from `Procfile.test` |
+| `test` | build gitaly + git-hook, then `bin/test` | PostgreSQL 14, Redis; MinIO from `Procfile.test` |
 
 Every check stage is one Gitskiff check (`gitskiff.check('<stage>')`): it
 runs only when the trigger requested it, reports its result, and catches its

@@ -6,7 +6,7 @@
 # The base set (demo team + demo-alice / demo-bob / demo-carol + per-user
 # OAuth apps) is owned by db/seeds — the demo base (db/seeds/demo/00–02)
 # plus the test extras in db/seeds/test.rb — loaded by integration:db on
-# every bin/integration-test run. When a plain `bin/rails test` process
+# every bin/test run. When a plain `bin/rails test` process
 # starts on a database without those seeds, `ensure_base!` rebuilds them
 # through the same db/seeds code path; they persist (cases are
 # non-transactional — the database is kept after a run for traceability and

@@ -130,7 +130,7 @@ pipeline {
                     # An aborted build can leave Procfile.test's MinIO and nginx
                     # running on the DinD daemon, holding their names and ports
                     docker rm -f gitskiff-test-minio gitskiff-test-nginx >/dev/null 2>&1 || true
-                    bin/integration-test
+                    bin/test
                   '''
                 }
               }

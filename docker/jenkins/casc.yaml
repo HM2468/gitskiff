@@ -117,7 +117,7 @@ jobs:
         parameters {
           stringParam('GIT_REF', 'main', 'Branch or commit to check out (a Gitskiff trigger sets its head_sha)')
           stringParam('COMMIT_SHA', '', 'Exact commit to check (must be reachable from GIT_REF); empty = head of GIT_REF')
-          booleanParam('RUN_INTEGRATION', true, 'Run bin/integration-test (slow)')
+          booleanParam('RUN_INTEGRATION', true, 'Run bin/test (slow)')
           stringParam('CI_IMAGE', 'registry.gitskiff.test:5001/gitskiff/ci:dev', 'Image every check runs in')
         }
         // POST /generic-webhook-trigger/invoke?token=gitskiff-ci: the trigger

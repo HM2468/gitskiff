@@ -59,7 +59,7 @@ module IntegrationTests
     def require_integration_gitaly
       TCPSocket.new('127.0.0.1', GITALY_PORT).close
     rescue Errno::ECONNREFUSED, Errno::EADDRNOTAVAIL
-      skip 'integration gitaly is not running — start the test stack with bin/integration-test'
+      skip 'integration gitaly is not running — start the test stack with bin/test'
     end
 
     # EventBus fanout and mail delivery run synchronously inside the request.

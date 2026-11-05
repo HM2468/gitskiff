@@ -2,8 +2,10 @@
 
 ## How tests run — the contract
 
-1. **One runner for everything**: the standard `bin/rails test …` command
-   executes all test cases, integration suites included.
+1. **One entry point for all Rails tests**: `bin/test` starts the test stack
+   and runs every file in `test/integration_plan.rb`, including unit, model,
+   service, job, mailer, policy and integration tests, through `bin/rails test`.
+   Go test suites run separately.
 2. **Test database**: runs use `gitskiff_test`, rebuilt from scratch when
    each run **starts** — drop / create / **migrate** an empty database, then
    load the seed data (`db/seeds/001–004` + `db/seeds/test.rb`: the admin
@@ -37,16 +39,16 @@
    including the `--rm` minio and nginx containers. Nothing outlives the run.
 
 ```bash
-bin/integration-test                                          # everything: rebuild DB + all tests
-bin/integration-test test/integration/api/v2/users_test.rb    # one file
-bin/integration-test test/models test/services                # a selection
-bin/integration-test --name=/events/                           # minitest args pass through
+bin/test                                          # everything: rebuild DB + all tests
+bin/test test/integration/api/v2/users_test.rb    # one file
+bin/test test/models test/services                # a selection
+bin/test --name=/events/                           # minitest args pass through
 ```
 
-`bin/integration-test` starts `Procfile.test` with foreman and passes the
+`bin/test` starts `Procfile.test` with foreman and passes the
 arguments to `bin/rails test` as `TEST_ARGS`. A bare `bin/rails test …`
 also runs integration files — they need the stack's gitaly, so without it
-they skip with a pointer to `bin/integration-test` (a bare run also skips
+they skip with a pointer to `bin/test` (a bare run also skips
 the DB rebuild, so it keeps whatever `gitskiff_test` last held; migrate it
 first when there are pending migrations).
 
@@ -58,7 +60,7 @@ first when there are pending migrations).
 | MCP | `test/integration/oauth_discovery_test.rb`, `test/integration/api/v2/mcp_tokens_test.rb`, `test/integration/api/v1/internal/oauth_test.rb`, `test/integration/oauth_authorization_flow_test.rb` | converted; the Go tool-call surface is covered by `make -C golang/mcp test` |
 | API v2 spec check | `docs/api_v2/` | `bin/rails api:docs:check` (needs nothing) |
 
-The full tree runs green through `bin/integration-test` with zero skips —
+The full tree runs green through `bin/test` with zero skips —
 the legacy `*_E2E_*` out-of-process suites (api / mcp / mail, plus their
 helper modules and env configuration) are gone.
 
@@ -73,8 +75,8 @@ Notification mail previews (every event template, rendered through the real pres
 `test/integration/api/v2/*_test.rb` exercise the API in-process against the rebuilt test database and validate every response against the bundled OpenAPI document. Data is built just-in-time per case through `IntegrationTests::Fixtures` (repos, commits, refs, PRs, releases, wiki, KB, tickets) on the seeded demo base — no `*_E2E_*` env configuration exists anymore ([plan](integration_test_plan.md)).
 
 ```bash
-bin/integration-test test/integration/api/v2    # this directory (whole tree: bare bin/integration-test)
-bin/integration-test --name=/events/            # tests matching a pattern
+bin/test test/integration/api/v2    # this directory (whole tree: bare bin/test)
+bin/test --name=/events/            # tests matching a pattern
 ```
 
 ## MCP server integration tests

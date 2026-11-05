@@ -15,7 +15,7 @@ Secrets are never written here. Each one names its source: a generator command, 
 | --- | --- | --- | --- |
 | Native development | `bin/dev` | Day-to-day coding with reloading | this page |
 | Container dev stack | `docker/compose.sh dev up -d` | Running every service in containers without local toolchains; checking the packaged images | [docker_development.md](docker_development.md) |
-| Local test run | `bin/integration-test` | All unit + integration tests on a rebuilt `gitskiff_test` | [Testing](#testing) |
+| Local test run | `bin/test` | All unit + integration tests on a rebuilt `gitskiff_test` | [Testing](#testing) |
 | Optional Jenkins CI | `docker/compose.sh ci up -d` (next to `bin/dev`) or `docker/compose.sh dev --ci up -d` (with the container stack) | Running the checks in an isolated Jenkins; CI/CD integration work | [Optional: Jenkins CI](#optional-jenkins-ci), [jenkins_ci.md](jenkins_ci.md) |
 | Customer deployment | `docker/compose.sh prod up -d` | Production; no Jenkins, no bundled infrastructure by default | [deployment.md](deployment.md) |
 
@@ -119,7 +119,7 @@ cp config/environments/development.rb.example config/environments/development.rb
 | MinIO | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_REGION` | Keep the defaults. `minioadmin` / `minioadmin` matches the root user that `Procfile.dev` starts MinIO with |
 | Record encryption | `ACTIVE_RECORD_ENCRYPTION_*` | **Required for webhooks**: `WebHook` encrypts `url`, `auth_secret` and `custom_headers`. Generate with `bin/rails db:encryption:init` and paste the three values. Don't change them later, or existing webhooks can't be decrypted |
 | RSA keys | `ASK_UUID_PUBLIC_KEY`, `ASK_GITSKIFF_PUBLIC_KEY`, `ASK_POLICY_PRIVATE_KEY`, `ASK_POLICY_PUBLIC_KEY` | Feed `config/access_secret_key.yml` for RSA-signed requests (`Auth::RsaService`). The placeholders are enough for normal development. To get real values, generate a pair (see below) |
-| Auto-generated | `SECRET_KEY_BASE`, `GITSKIFF_INTERNAL_TOKEN`, `ACTIVE_RECORD_ENCRYPTION_*`, `SSH_GATE_STATUS_TOKEN` | Optional: any left unset in `.env` are filled by `bin/gen-secrets` from stable files under `tmp/secrets/` — the `bin/dev` / `bin/integration-test` counterpart of `docker/secrets/init.sh`. Delete `tmp/secrets/` only if you accept invalidating whatever those keys signed or encrypted |
+| Auto-generated | `SECRET_KEY_BASE`, `GITSKIFF_INTERNAL_TOKEN`, `ACTIVE_RECORD_ENCRYPTION_*`, `SSH_GATE_STATUS_TOKEN` | Optional: any left unset in `.env` are filled by `bin/gen-secrets` from stable files under `tmp/secrets/` — the `bin/dev` / `bin/test` counterpart of `docker/secrets/init.sh`. Delete `tmp/secrets/` only if you accept invalidating whatever those keys signed or encrypted |
 
 RSA key pair in the format `access_secret_key.yml` expects (Base64 of the PEM, like `Auth::RsaService#create_kes`):
 
@@ -253,13 +253,13 @@ Details, suite inventory and conversion status: [testing.md](testing.md) — the
 ### Run everything (unit + integration)
 
 ```shell
-bin/integration-test                                            # rebuild gitskiff_test + run all tests
-bin/integration-test test/integration/api/v2/users_test.rb      # one file
-bin/integration-test test/models test/services                  # a selection
-bin/integration-test --name=/events/                             # minitest args pass through
+bin/test                                            # rebuild gitskiff_test + run all tests
+bin/test test/integration/api/v2/users_test.rb      # one file
+bin/test test/models test/services                  # a selection
+bin/test --name=/events/                             # minitest args pass through
 ```
 
-`bin/integration-test` is the `Procfile.test` counterpart of `bin/dev`: foreman starts every dependency, the `test` process waits for the gitaly (`bin/rails integration:db`), rebuilds `gitskiff_test` from scratch (drop / create / **migrate** an empty database + demo fixtures from `db/seeds`), then runs `bin/rails test` — unit and integration suites alike. When the test process exits, foreman kills the whole stack, `--rm` minio container included. Test data is prepared by the cases themselves (`IntegrationTests::Fixtures`); the run result is all you need to look at.
+`bin/test` is the `Procfile.test` counterpart of `bin/dev`: foreman starts every dependency, the `test` process waits for the gitaly (`bin/rails integration:db`), rebuilds `gitskiff_test` from scratch (drop / create / **migrate** an empty database + demo fixtures from `db/seeds`), then runs `bin/rails test` — unit and integration suites alike. When the test process exits, foreman kills the whole stack, `--rm` minio container included. Test data is prepared by the cases themselves (`IntegrationTests::Fixtures`); the run result is all you need to look at.
 
 | Process | Port | What |
 |---------|------|------|
@@ -270,13 +270,13 @@ bin/integration-test --name=/events/                             # minitest args
 | `minio` | 127.0.0.1:9100, console 9101 | Throwaway `--rm` container (never the `bin/dev` one); the test process overrides `MINIO_ENDPOINT` to it. Buckets are created on demand |
 | `test` | – | `RAILS_ENV=test bin/rails integration:db && bin/rails test ${TEST_ARGS}` — configured by [config/environments/test.rb](environments/test.rb) |
 
-Prerequisites: Redis reachable (fail-fast), the gitaly binary (`golang/build-all.sh`) and the git-hook binaries (`make -C golang/git-hook`) built once. `bin/integration-test` rebuilds the http-gate itself whenever its Go sources are newer than the binary. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset. Docker must be running (minio and nginx are containers). `test/integration/nginx/large_transfer_test.rb` pushes objects above nginx's 100 MB body cap; set `INTEGRATION_LARGE_TRANSFERS=0` to skip it locally.
+Prerequisites: Redis reachable (fail-fast), the gitaly binary (`golang/build-all.sh`) and the git-hook binaries (`make -C golang/git-hook`) built once. `bin/test` rebuilds the http-gate itself whenever its Go sources are newer than the binary. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset. Docker must be running (minio and nginx are containers). `test/integration/nginx/large_transfer_test.rb` pushes objects above nginx's 100 MB body cap; set `INTEGRATION_LARGE_TRANSFERS=0` to skip it locally.
 
 To run the same checks in an isolated Jenkins, see [Optional: Jenkins CI](#optional-jenkins-ci).
 
 ### Optional: Jenkins CI
 
-A Jenkins stack (controller, build agent, Docker-in-Docker daemon, local Registry) can run next to `bin/dev`. It runs rubocop, i18n, the API docs check, Go tests and `bin/integration-test` in containers, so nothing touches your local databases. It needs Docker (OrbStack or Docker Desktop) and is entirely optional: plain `bin/dev` never starts it. Architecture, images and troubleshooting: [jenkins_ci.md](jenkins_ci.md).
+A Jenkins stack (controller, build agent, Docker-in-Docker daemon, local Registry) can run next to `bin/dev`. It runs rubocop, i18n, the API docs check, Go tests and `bin/test` in containers, so nothing touches your local databases. It needs Docker (OrbStack or Docker Desktop) and is entirely optional: plain `bin/dev` never starts it. Architecture, images and troubleshooting: [jenkins_ci.md](jenkins_ci.md).
 
 #### One-time setup
 
@@ -324,7 +324,7 @@ docker/compose.sh ci exec -u jenkins jenkins-agent git ls-remote http://gitskiff
 
 ### Quick unit-only runs
 
-A bare `bin/rails test …` works for everything that needs no gitaly writes; integration files then skip with a pointer to `bin/integration-test`. It also skips the DB rebuild, so keep the schema current yourself:
+A bare `bin/rails test …` works for everything that needs no gitaly writes; integration files then skip with a pointer to `bin/test`. It also skips the DB rebuild, so keep the schema current yourself:
 
 ```shell
 RAILS_ENV=test bin/rails db:migrate   # first, if migrations are pending
@@ -606,7 +606,7 @@ Tools with their own CA bundle need the mkcert root CA explicitly. `$(mkcert -CA
 |--------|---------|
 | Claude Code (and other Node-based MCP clients) | Start it with `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude`, or export the variable in your shell profile. It takes a single file: if it already points at another CA (e.g. a corporate proxy CA), concatenate both into one bundle and point it there. Register the server as `claude mcp add -s user --transport http gitskiff https://gitskiff.test/mcp` |
 | git (Homebrew / OpenSSL builds) | `git config --global http."https://gitskiff.test/".sslCAInfo "$(mkcert -CAROOT)/rootCA.pem"`; scoped to this host, other remotes keep the system CAs |
-| MCP integration (`bin/integration-test test/integration/mcp`) | `MCP_E2E_BASE_URL=https://gitskiff.test` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env` |
+| MCP integration (`bin/test test/integration/mcp`) | `MCP_E2E_BASE_URL=https://gitskiff.test` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env` |
 | Ruby / curl scripts in general | `SSL_CERT_FILE` / `--cacert` with the same file |
 
 ### Troubleshooting

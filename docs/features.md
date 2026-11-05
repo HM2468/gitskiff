@@ -242,7 +242,7 @@ in API v2), `T` = a team.
 
 ## 19. Go services
 
-These have their own `go test` suites and are not run by `bin/integration-test`
+These have their own `go test` suites and are not run by `bin/test`
 (which exercises them end to end through the Git and LFS tests above).
 
 | Project | Role | Go test files |
@@ -292,7 +292,7 @@ Most feature rows cover the main path and key permission cases. CI/CD runtime ac
   - deleting a user deletes their personal namespace with its repos, including other users' PRs in those repos;
   - a team member may edit other users' repo issues on the Web (team role grants update) but not delete them, while the API allows writes by the author only.
 - MCP server: production deployment and verification with real clients.
-- Line coverage (`bin/integration-test --coverage`) is deferred: this document tracks coverage per feature instead. Revisit if the gaps above shrink and branch-level gaps start to matter.
+- Line coverage (`bin/test --coverage`) is deferred: this document tracks coverage per feature instead. Revisit if the gaps above shrink and branch-level gaps start to matter.
 
 Reviewed and kept as intended:
 

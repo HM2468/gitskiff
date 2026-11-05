@@ -2,7 +2,7 @@
 
 # Test environment for every test run — unit and integration suites alike.
 #
-# The integration stack is started by Procfile.test (bin/integration-test):
+# The integration stack is started by Procfile.test (bin/test):
 # internal-API stub (127.0.0.1:9999), integration gitaly (127.0.0.1:9998,
 # storage tmp/integration_repositories) and a throwaway minio
 # (127.0.0.1:9100, MINIO_ENDPOINT override on the test process). Its test

@@ -4,15 +4,15 @@
 # Runs the test suite by test/integration_plan.rb: stage after stage, the
 # lanes of a stage in parallel — one `bin/rails test <files>` process per
 # lane, all against the one gitskiff_test that integration:db prepared.
-# Started by the test process of Procfile.test (through bin/integration-test);
-# its arguments are the ones bin/integration-test got.
+# Started by the test process of Procfile.test (through bin/test);
+# its arguments are the ones bin/test got.
 #
-#   bin/integration-test                          # every stage, lanes in parallel
-#   bin/integration-test --serial                 # one lane at a time (same order)
-#   bin/integration-test --stage main --lane pulls
-#   bin/integration-test --failed                 # the cases that failed last run
-#   bin/integration-test --fail-fast              # stop after the first failed stage
-#   bin/integration-test test/models/sprint_test.rb test/integration/git
+#   bin/test                          # every stage, lanes in parallel
+#   bin/test --serial                 # one lane at a time (same order)
+#   bin/test --stage main --lane pulls
+#   bin/test --failed                 # the cases that failed last run
+#   bin/test --fail-fast              # stop after the first failed stage
+#   bin/test test/models/sprint_test.rb test/integration/git
 #                                                 # just these, one process, plan order
 #
 # Any other argument (--verbose, --seed 123, -n /name/) goes to every
@@ -224,6 +224,6 @@ if totals.any?
 end
 failed = outcomes.reject(&:success)
 if failed.any?
-  puts "Failed lanes: #{failed.map { |outcome| outcome.lane.label }.join(', ')} — rerun the failed cases with bin/integration-test --failed"
+  puts "Failed lanes: #{failed.map { |outcome| outcome.lane.label }.join(', ')} — rerun the failed cases with bin/test --failed"
 end
 exit(failed.empty? ? 0 : 1)

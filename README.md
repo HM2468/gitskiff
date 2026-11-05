@@ -26,7 +26,7 @@ AI agent is part of the project:
   heights, migrations), and each subsystem has a design document to read
   before touching it ([API](docs/api_design.md), [tickets](docs/ticket_system.md),
   [event bus](docs/event_bus_design.md), [permissions](docs/repo_permissions.md)).
-- **Checks, not just docs** — `bin/integration-test` runs ~700 tests on the
+- **Checks, not just docs** — `bin/test` runs ~700 tests on the
   real stack (Gitaly, both gates, lfsd, MinIO, real `git` and `git-lfs`
   clients); `api:docs:check` keeps the OpenAPI spec in step with the routes;
   `features:check` maps every feature to the tests that cover it

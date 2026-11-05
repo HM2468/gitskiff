@@ -9,7 +9,7 @@
 #   i18n        bundle exec i18n-tasks missing / normalize check
 #   api-docs    bin/rails api:docs:check
 #   go-test     go test in golang/{gitaly,git-gate,git-hook,git-lfs}
-#   test        bin/integration-test (builds gitaly / gates / lfsd / git-hook
+#   test        bin/test (builds gitaly / gates / lfsd / git-hook
 #               from source, runs them on 127.0.0.1 and starts a throwaway
 #               MinIO with `docker run`)
 #   image       docker buildx bake (CD, main only)

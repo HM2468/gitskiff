@@ -11,7 +11,7 @@ command on the `Procfile.test` stack (see §2).
 Naming: everything is "integration" — the suites live in
 `test/integration/{api/v2,mail,mcp}/`, the shared code in
 `test/support/integration/` (module `IntegrationTests`), the stack manifest
-is `Procfile.test` (started by `bin/integration-test`), the DB preparation
+is `Procfile.test` (started by `bin/test`), the DB preparation
 is the `integration:db` rake task.
 
 **Status**: the plan is **fully implemented**. §2–§4 (`Procfile.test`,
@@ -19,7 +19,7 @@ is the `integration:db` rake task.
 `config/settings.yml`, `test/support/integration/` incl. `mail_inbox.rb`),
 §5 (every legacy file converted — the api / mcp / mail e2e helpers and their
 `*_E2E_*` configuration are deleted) and §6 (cleanup) are done. The whole
-tree runs through `bin/integration-test` with **zero skips**
+tree runs through `bin/test` with **zero skips**
 (398 runs / 4504 assertions at conversion time).
 
 ## 1. Core principles
@@ -70,10 +70,10 @@ tree runs through `bin/integration-test` with **zero skips**
 ## 2. Database and environment preparation — `Procfile.test` + `integration:db` (implemented)
 
 **One runner for everything**: the standard `bin/rails test …` command runs
-all test cases, integration suites included. `bin/integration-test` wires
+all test cases, integration suites included. `bin/test` wires
 the world around it:
 
-- `Procfile.test` (started by `bin/integration-test` via foreman, the
+- `Procfile.test` (started by `bin/test` via foreman, the
   Procfile.dev way) runs every dependency as a real process: the
   internal-API stub, integration gitaly with its own storage and hooks
   tree, HTTP and SSH gates, lfsd, and a throwaway `--rm` minio (ports
@@ -90,11 +90,11 @@ the world around it:
   `config/environments/test.rb` configures the Rails side of the stack
   (gitaly storage address through the test section of
   `config/settings.yml`, `redis_cratos`, ActionMailer `:test`).
-- `bin/integration-test test/integration/api/v2/users_test.rb …` passes
+- `bin/test test/integration/api/v2/users_test.rb …` passes
   paths and minitest args through as `TEST_ARGS`; no arguments = the whole
   tree. A bare `bin/rails test` also loads the integration files, but
   without the stack's gitaly every case skips with a pointer to
-  `bin/integration-test`.
+  `bin/test`.
 
 **Shared secrets** (`bin/gen-secrets`): the local twin of
 `docker/secrets/init.sh` — generates hex values once into `tmp/secrets/`
@@ -160,12 +160,12 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    against the Rails app the test process serves in-process on 9997
    (`IntegrationTests::RailsServer`, a Puma thread — cases are
    non-transactional, so it sees every row they wrote), dials the
-   integration gitaly with the shared internal token. `bin/integration-test`
+   integration gitaly with the shared internal token. `bin/test`
    rebuilds the binary when its Go sources are newer. Logs in
    `tmp/integration_gate_logs/`.
 5. **Integration ssh-gate** (`ssh-gate`, 127.0.0.1:9994) — rendered by
    `bin/render-integration-ssh-gate`, authorizes against the in-process
-   Rails app and dials the integration gitaly. `bin/integration-test`
+   Rails app and dials the integration gitaly. `bin/test`
    creates a temporary host key for the run. Logs in
    `tmp/integration_ssh_gate_logs/`.
 6. **Integration nginx** (`nginx`, 127.0.0.1:9993 HTTP / 9992 SSH) — the
@@ -263,7 +263,7 @@ Loaded automatically by the `test/support/**/*.rb` glob in
 - **Gitaly guard**: a case skips when the integration gitaly (port
   `GITALY_INTEGRATION_PORT`, default 9998) is unreachable — a bare
   `bin/rails test` without the `Procfile.test` stack then skips with a
-  pointer to `bin/integration-test` instead of failing on
+  pointer to `bin/test` instead of failing on
   connection-refused.
 - `Sidekiq::Testing.inline!` — EventBus fanout and mail delivery run
   synchronously inside the request.
@@ -412,24 +412,24 @@ call:
   environment gets a ceiling of 100 000; production keeps 20/hour/IP.
 - `CLAUDE.md` API section: after conversion the files are ordinary Rails
   tests, run with the standard `bin/rails test` through
-  `bin/integration-test` (the wrapper rebuilds `gitskiff_test` and starts
+  `bin/test` (the wrapper rebuilds `gitskiff_test` and starts
   the `Procfile.test` dependency stack).
 
 ## 7. Risks and notes
 
 | Risk | Approach |
 |---|---|
-| Gitaly not running | `integration:db` waits for the port, then aborts with a pointer to `bin/integration-test`; a bare `bin/rails test` skips integration cases |
+| Gitaly not running | `integration:db` waits for the port, then aborts with a pointer to `bin/test`; a bare `bin/rails test` skips integration cases |
 | integration storage vs dev repositories | dedicated `tmp/integration_repositories`, reset before test Gitaly starts each run; dev `tmp/repositories` never touched |
 | Reused repo ids after rollback leave stale git dirs | `create_git_repo_with_retry!` removes a stale dir at the same hashed disk path first (verified, app/services/repos/create_service.rb:113) |
 | Attachments need object storage | throwaway minio from `Procfile.test` (ports 9100/9101, `--rm`); `MINIO_ENDPOINT` override on the test process |
 | Registration rate limit trips in-process | raised for test env (§6) |
-| Parallel execution | `bin/integration-run` (started by `bin/integration-test`) runs the stages of `test/integration_plan.rb` in order and the lanes of a stage as parallel `bin/rails test` processes on the one `gitskiff_test` (`INTEGRATION_LANES` caps them; `--serial`, `--stage`, `--lane`, `--failed`, `--fail-fast`; logs in `tmp/integration_logs/`; every `INTEGRATION_PROGRESS` seconds, default 10, a progress line per stage fed by `test/support/progress_reporter.rb`). Lane rules: only the `git` lane runs git clients (the in-process RailsServer and the post-receive queue exist once — `GitClient.ensure_stack!` enforces it); global-settings writers live in the `settings` stage; classes comparing totals over a team or a user's lists build their own (`Fixtures.create_team` / `create_user`) and may run in any lane |
+| Parallel execution | `bin/integration-run` (started by `bin/test`) runs the stages of `test/integration_plan.rb` in order and the lanes of a stage as parallel `bin/rails test` processes on the one `gitskiff_test` (`INTEGRATION_LANES` caps them; `--serial`, `--stage`, `--lane`, `--failed`, `--fail-fast`; logs in `tmp/integration_logs/`; every `INTEGRATION_PROGRESS` seconds, default 10, a progress line per stage fed by `test/support/progress_reporter.rb`). Lane rules: only the `git` lane runs git clients (the in-process RailsServer and the post-receive queue exist once — `GitClient.ensure_stack!` enforces it); global-settings writers live in the `settings` stage; classes comparing totals over a team or a user's lists build their own (`Fixtures.create_team` / `create_user`) and may run in any lane |
 | Runtime | keep fixtures minimal (one repo, 2–3 commits, a branch, a tag); Gitaly RPCs are the slow path |
 
 ## 8. Implementation order
 
-1. **Done** — `Procfile.test` + `bin/integration-test` + `lib/tasks/integration.rake`
+1. **Done** — `Procfile.test` + `bin/test` + `lib/tasks/integration.rake`
    (`integration:db`) + `db/seeds/test.rb`; test-env storage split
    (`config/settings.yml`); smoke-tested end to end.
 2. **Done** — `test/support/integration/` (`test_case.rb`, `fixtures.rb`,
@@ -487,7 +487,7 @@ endpoints ever had — the legacy suites skipped before they could run):
   exists first: folders created before the first document write are stamped
   `repo_id 0` and stay invisible to the API scope — order-dependent
   failures otherwise.
-- `bin/integration-test` no longer forwards the test paths to
+- `bin/test` no longer forwards the test paths to
   `foreman start` (foreman reads them as process names and errors); they
   travel through `TEST_ARGS` only.
 
@@ -495,9 +495,9 @@ endpoints ever had — the legacy suites skipped before they could run):
 
 ```shell
 # with Redis running (bin/dev not required)
-bin/integration-test                                            # rebuild DB + run ALL tests
-bin/integration-test test/integration/api/v2/users_test.rb      # one file
-bin/integration-test test/integration/api/v2                    # one directory
+bin/test                                            # rebuild DB + run ALL tests
+bin/test test/integration/api/v2/users_test.rb      # one file
+bin/test test/integration/api/v2                    # one directory
 ```
 
 Expected: runs from a fresh clone with zero `.env` integration

@@ -2,7 +2,7 @@
 
 # Writes the location (test/x_test.rb:LINE) of every failed or errored case
 # to INTEGRATION_FAILED_FILE, which bin/integration-run sets per lane, so
-# `bin/integration-test --failed` reruns exactly those cases. Without the
+# `bin/test --failed` reruns exactly those cases. Without the
 # variable (a plain bin/rails test) nothing is recorded.
 module FailedCasesReporter
   def self.minitest_plugin_init(_options)
