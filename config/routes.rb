@@ -7,7 +7,11 @@ module Common; module Helpers; end; end
 module V2; module Helpers; end; end
 
 Gitskiff::Application.routes.draw do
-  default_url_options host: Settings.gitskiff.host, protocol: Settings.gitskiff.protocol
+  # Generated URLs follow the single-source external base URL (config/settings.rb);
+  # the port is only carried over for non-standard ports (e.g. GITSKIFF_HOST=host:8080)
+  route_url_options = { host: Settings.gitskiff.host, protocol: Settings.gitskiff.protocol }
+  route_url_options[:port] = Settings.gitskiff.port if Settings.gitskiff.non_standard_port
+  default_url_options(**route_url_options)
 
   # Activities / comments / attachments panel of a ticket, issue or KB doc.
   # Mounted inside a `scope '<subject>/:id', controller:, as:` block.

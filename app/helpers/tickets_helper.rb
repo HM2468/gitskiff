@@ -149,7 +149,7 @@ module TicketsHelper
   end
 
   def member_path(*args)
-    path = "https://#{Settings.gitskiff[:host]}#{args[1]}"
+    path = "#{Settings.gitskiff[:url]}#{args[1]}"
     name = args[0]
     target = args[2].blank? ? '' : args[2][:target]
     target.blank? ? "<a href='#{ path }'>#{ name }</a>" : "<a href='#{ path }' target='#{ target }'>#{name}</a>"

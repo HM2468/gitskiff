@@ -96,7 +96,7 @@ module GitApi
     # after auth
     def validate_subject_extend!
       return unless subject.is_a?(Repo) && push?
-      raise_error!("The Repository is garbage collecting, please wait a moment. see: https://#{Settings.gitskiff.host}/#{@pwn}/settings#git-gc") if subject&.try(:git_gc_locked?)
+      raise_error!("The Repository is garbage collecting, please wait a moment. see: #{Settings.gitskiff.url}/#{@pwn}/settings#git-gc") if subject&.try(:git_gc_locked?)
     end
 
     def validate_team!(user = nil)

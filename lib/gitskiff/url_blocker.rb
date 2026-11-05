@@ -128,7 +128,7 @@ module Gitskiff
         config.gitskiff.hosts.any? do |configured_host|
           allowed_uri = Addressable::URI.parse("//#{configured_host}")
           allowed_uri.hostname == uri.hostname &&
-            (allowed_uri.port.blank? || allowed_uri.port == uri.port)
+            (allowed_uri.port.blank? ? uri.port.blank? : allowed_uri.port == uri.port)
         end
       end
 

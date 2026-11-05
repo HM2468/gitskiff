@@ -49,8 +49,12 @@ canonical URL or a subpath installation.
 The template passes these values as `GITSKIFF_HOST` and `GITSKIFF_PROTOCOL` to
 Rails, git-gate, LFS, and MCP. They determine generated links, HTTP clone and
 LFS URLs, OAuth issuer/resource URLs, the default ActionCable origin, and MCP's
-public endpoint (`https://git.example.com/mcp`). Internal service addresses
-such as `http://rails:3000` and `git-gate:8806` remain Docker-network addresses;
+public endpoint (`https://git.example.com/mcp`). Rails reads this pair in
+exactly one place (`config/settings.rb`) and derives every URL from it, so no
+other file needs the hostname. Outside compose, `GITSKIFF_HOST` also accepts an
+optional `:port` suffix for non-standard ports; inside compose keep `site.host`
+portless as above. Internal service addresses such as `http://rails:3000` and
+`git-gate:8806` remain Docker-network addresses;
 do not replace them with the customer's domain.
 
 Configure `mail.from` and `mail.domain` for the customer's SMTP setup too;

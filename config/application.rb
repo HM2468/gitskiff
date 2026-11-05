@@ -116,3 +116,13 @@ module Gitskiff
     config.active_record.use_yaml_unsafe_load = true
   end
 end
+
+# Single source of truth for app configuration: loads config/settings.yml and
+# derives the external-URL family (host / protocol / port / hosts) from the
+# GITSKIFF_HOST + GITSKIFF_PROTOCOL ENV pair. Required after the class body
+# above (engine paths and Rails.application are ready, dotenv has already
+# loaded .env via the before_configuration hook) and before
+# config/environments/*.rb, so environment files derive their host wiring
+# (config.hosts, ActionCable origins, mailer URL options) from Settings
+# instead of hardcoding hostnames.
+require_relative 'settings'

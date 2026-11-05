@@ -9,7 +9,7 @@ Gitskiff::Application.configure do
 
   # ActionCable rejects cross-origin sockets; comma-separated full origins
   config.action_cable.allowed_request_origins =
-    ENV.fetch('CABLE_ALLOWED_ORIGINS') { "#{ENV.fetch('GITSKIFF_PROTOCOL', 'http')}://#{ENV.fetch('GITSKIFF_HOST', 'gitskiff.com')}" }.split(',').map(&:strip)
+    ENV.fetch('CABLE_ALLOWED_ORIGINS') { Settings.gitskiff.url }.split(',').map(&:strip)
 
   config.cache_store = :redis_cache_store, {
     url: ENV.fetch('REDIS_URL', 'redis://redis:6379/0'),
@@ -24,11 +24,10 @@ Gitskiff::Application.configure do
   config.action_mailer.perform_deliveries    = true
   # SMTP settings come from settings.yml `mailer.smtp` (config/initializers/action_mailer.rb)
   config.action_mailer.delivery_method       = :smtp
-  # Links in mails: same host / protocol as settings.yml gitskiff.host
-  config.action_mailer.default_url_options = {
-    host:     ENV.fetch('GITSKIFF_HOST', 'gitskiff.com'),
-    protocol: ENV.fetch('GITSKIFF_PROTOCOL', 'http')
-  }
+  # Links in mails: same host / protocol as the external base URL (config/settings.rb)
+  mailer_url_options = { host: Settings.gitskiff.host, protocol: Settings.gitskiff.protocol }
+  mailer_url_options[:port] = Settings.gitskiff.port if Settings.gitskiff.non_standard_port
+  config.action_mailer.default_url_options = mailer_url_options
 
   config.log_level = :info
   config.logger    = ActiveSupport::TaggedLogging.new(Logger.new($stdout))

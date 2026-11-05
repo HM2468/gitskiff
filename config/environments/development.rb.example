@@ -6,14 +6,16 @@ Gitskiff::Application.configure do
   # since you don't have to restart the web server when you make code changes.
   config.eager_load = false
 
-  # Allow requests for the custom dev hostname (see docs/development.md,
+  # Allow requests for the dev hostname (GITSKIFF_HOST, see docs/development.md
   # "Local hostname"). Rails 8 rejects unlisted Host headers ("Blocked hosts"),
-  # and the dev nginx on :80 forwards Host: gitskiff.test to Rails unchanged.
-  # Ports are stripped before matching, so this also covers
-  # http://gitskiff.test:3000. Map the host in /etc/hosts (127.0.0.1 gitskiff.test).
-  config.hosts << "gitskiff.test"
+  # and the dev nginx on :80 forwards the Host header to Rails unchanged.
+  # Ports are stripped before matching, so this also covers http://<host>:3000.
+  # Map the host in /etc/hosts (default 127.0.0.1 gitskiff.test).
+  config.hosts << Settings.gitskiff.host
   # ActionCable (Turbo Streams) checks the page origin on WebSocket upgrade
-  config.action_cable.allowed_request_origins = [ %r{\Ahttps?://(localhost|127\.0\.0\.1|gitskiff\.test)(:\d+)?\z} ]
+  config.action_cable.allowed_request_origins = [
+    %r{\Ahttps?://(localhost|127\.0\.0\.1|#{Regexp.escape(Settings.gitskiff.host)})(:\d+)?\z}
+  ]
 
   # Show full error reports and disable caching.
   config.consider_all_requests_local       = true
@@ -53,8 +55,10 @@ Gitskiff::Application.configure do
   # Raises error for missing translations
   # config.action_view.raise_on_missing_translations = true
 
-  # For having correct urls in mails
-  config.action_mailer.default_url_options = { host: 'localhost', port: 3000 }
+  # For having correct urls in mails: same host / protocol as the external
+  # base URL (config/settings.rb). ApplicationMailer re-derives these per
+  # mailer with the full URL options (port, relative root).
+  config.action_mailer.default_url_options = { host: Settings.gitskiff.host, protocol: Settings.gitskiff.protocol }
   # Open sent mails in browser
   config.action_mailer.delivery_method = :smtp # Mailpit (Procfile.dev), UI at http://localhost:8025
 

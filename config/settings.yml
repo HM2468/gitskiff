@@ -1,14 +1,11 @@
 development: &development
   gitskiff:
-    host: <%= ENV.fetch('GITSKIFF_HOST', 'localhost') %>
-    hosts: [ 'localhost:3000', 'gitskiff.test:3000' ]
-    ssh_port: <%= ENV.fetch('GITSKIFF_SSH_PORT', '22') %>
-    # Development defaults to HTTP. Opt in to GITSKIFF_PROTOCOL=https for
-    # HTTPS app URLs (OAuth issuer, MCP resource, links and clone URLs),
-    # after enabling nginx TLS; see docs/development.md "Local HTTPS".
-    port: <%= ENV.fetch('GITSKIFF_PROTOCOL', 'http') == 'https' ? 443 : 80 %>
-    https: <%= ENV.fetch('GITSKIFF_PROTOCOL', 'http') == 'https' %>
-    use_https: <%= ENV.fetch('GITSKIFF_PROTOCOL', 'http') == 'https' %>
+    # Public host / protocol / port are interpreted once from the
+    # GITSKIFF_HOST + GITSKIFF_PROTOCOL ENV pair in config/settings.rb —
+    # never set or default them here. Development defaults to HTTP; opt in
+    # to GITSKIFF_PROTOCOL=https for HTTPS app URLs (OAuth issuer, MCP
+    # resource, links and clone URLs) after enabling nginx TLS; see
+    # docs/development.md "Local HTTPS".
     max_request_duration_seconds: 999
     site_name: "gitskiff"
     email_from: 'gitskiff <no-reply@gitskiff.com>'

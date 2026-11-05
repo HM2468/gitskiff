@@ -29,7 +29,7 @@ module Gitskiff
     end
 
     def hosts_regx
-      /^https?:\/\/(#{Settings.gitskiff['hosts'].join("|")})\//.freeze
+      /^https?:\/\/(#{Settings.gitskiff['hosts'].map { |h| Regexp.escape(h) }.join('|')})\//.freeze
     end
 
     def http_url_ip_regex
