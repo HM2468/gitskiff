@@ -89,11 +89,19 @@ class OauthApplicationsManagementTest < ActionDispatch::IntegrationTest
   test 'create shows the client credentials exactly once' do
     require_minio
     sign_in user
+
+    # Direct upload through the shared-uploader endpoint returns the stored path
+    logo_path = nil
+    png_upload do |logo|
+      post settings_path('oauth_applications/upload_logo'), params: { file: logo }
+      assert_response :created
+      logo_path = response.parsed_body.fetch('id')
+      assert_match %r{\A/images/}, logo_path
+    end
+
     assert_no_difference -> { user.oauth_applications.dynamically_registered.count } do
       assert_difference -> { user.oauth_applications.where(dynamically_registered: false).count }, 1 do
-        png_upload do |logo|
-          post settings_path('oauth_applications'), params: create_params(logo:)
-        end
+        post settings_path('oauth_applications'), params: create_params(logo: logo_path)
       end
     end
     assert_response :success
@@ -118,15 +126,26 @@ class OauthApplicationsManagementTest < ActionDispatch::IntegrationTest
     get settings_path('oauth_applications/new')
     assert_response :success
 
+    # The direct-upload endpoint rejects non-image content types
+    Tempfile.create([ 'itest-app-logo', '.txt' ]) do |file|
+      file.binmode
+      file.write('not an image')
+      file.rewind
+      post settings_path('oauth_applications/upload_logo'),
+           params: { file: Rack::Test::UploadedFile.new(file.path, 'text/plain', true, original_filename: 'logo.txt') }
+      assert_response :unprocessable_entity
+      assert response.parsed_body['message'].present?
+    end
+
     assert_no_difference -> { OauthApplication.count } do
       post settings_path('oauth_applications'),
-           params: create_params(name: '', logo: nil,
+           params: create_params(name: '', logo: 'https://evil.example.com/x.png',
                                  redirect_uri: "javascript:alert(1)\n#{REDIRECT_URI}",
                                  scopes: { 'user' => 'none' })
     end
     assert_response :unprocessable_entity
     assert_select "form[action='#{settings_path('oauth_applications')}']"
-    # Field errors are rendered on the page (name / redirect_uri / scopes)
+    # Field errors are rendered on the page (name / redirect_uri / scopes / logo)
     assert_select 'p.form-error-msg', minimum: 1
   end
 

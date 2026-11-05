@@ -43,6 +43,9 @@ class OauthApplication < Doorkeeper::Application
 
   validates :user, presence: true, unless: :dynamically_registered?
   validates :logo, presence: true, on: :create, unless: -> { dynamically_registered? || user_id == 0 }
+  # The logo is set by the direct-upload endpoint as a stored MinIO path
+  # (/images/<bucket>/...); anything else (remote URLs, other prefixes) is rejected
+  validates :logo, format: { with: %r{\A/images/}, message: :invalid_logo }, allow_blank: true
   # First-party (profile-managed) applications need a site and at least one
   # scope — a blank scope list would let the client request every configured
   # scope. Dynamically registered agents keep the looser RFC 7591 contract.

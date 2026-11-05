@@ -7,13 +7,20 @@
     hint          (String)  — drop-zone hint text (defaults to generic drag-drop message)
     existing      (Array)   — array of objects responding to .id, .name, .size, .download_url
                               rendered as already-uploaded items in edit mode
+    accept        (String)  — file picker accept attribute, e.g. "image/png,image/jpeg"
+    multiple      (Boolean) — allow more than one file (default true)
 %>
 <% hint     ||= t('shared.uploader.hint') %>
 <% existing ||= [] %>
+<% accept   = local_assigns[:accept] %>
+<% multiple = local_assigns.fetch(:multiple, true) %>
 
 <div data-controller="uploader"
      data-uploader-upload-url-value="<%= upload_url %>"
-     data-uploader-csrf-token-value="<%= form_authenticity_token %>">
+     data-uploader-csrf-token-value="<%= form_authenticity_token %>"
+     data-uploader-field-name-value="<%= field_name %>"
+     <%= "data-uploader-accept-value=\"#{accept}\"".html_safe if accept %>
+     <%= "data-uploader-multiple-value=\"#{multiple}\"".html_safe unless multiple %>>
 
   <%# Existing attachments (edit mode) %>
   <% if existing.any? %>

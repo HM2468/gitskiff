@@ -53,6 +53,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
     get     'applications',                          to: 'authorized_applications#index',     as: :profile_authorized_applications
     delete  'applications/:id',                      to: 'authorized_applications#destroy',   as: :profile_revoke_authorized_application
     get     'oauth_applications/new',                to: 'oauth_applications#new',            as: :profile_new_oauth_application
+    post    'oauth_applications/upload_logo',       to: 'oauth_applications#upload_logo',    as: :profile_upload_oauth_application_logo
     post    'oauth_applications',                    to: 'oauth_applications#create',         as: :profile_create_oauth_application
     get     'oauth_applications/:id/edit',           to: 'oauth_applications#edit',           as: :profile_edit_oauth_application
     put     'oauth_applications/:id',                to: 'oauth_applications#update',         as: :profile_update_oauth_application

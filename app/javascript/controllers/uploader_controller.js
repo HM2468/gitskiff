@@ -4,7 +4,10 @@ export default class extends Controller {
   static targets = ["dropzone", "list", "input"]
   static values  = {
     uploadUrl: String,
-    csrfToken: String
+    csrfToken: String,
+    fieldName: { type: String, default: "attach_id_array[]" },
+    accept:    String,
+    multiple:  { type: Boolean, default: true }
   }
 
   connect() {
@@ -16,7 +19,8 @@ export default class extends Controller {
   triggerFilePicker() {
     const input = document.createElement("input")
     input.type = "file"
-    input.multiple = true
+    input.multiple = this.multipleValue
+    if (this.acceptValue) input.accept = this.acceptValue
     input.onchange = (e) => this._uploadFiles(Array.from(e.target.files))
     input.click()
   }
@@ -102,7 +106,7 @@ export default class extends Controller {
   _addHiddenInput(id) {
     const inp = document.createElement("input")
     inp.type = "hidden"
-    inp.name = "attach_id_array[]"
+    inp.name = this.fieldNameValue
     inp.value = id
     inp.dataset.attachHiddenId = id
     this.element.appendChild(inp)

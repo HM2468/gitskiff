@@ -26,8 +26,7 @@ class OauthApplicationsController < ApplicationController
   def create
     @application = current_user.oauth_applications.build(application_attributes)
 
-    upload_logo_file
-    if @application.errors.empty? && @application.save
+    if @application.save
       Gitskiff::DangerOperationLogger.info("user #{current_user.id} created OAuth application #{@application.id} (#{@application.scopes})")
       reveal_secret(@application, :created)
       render_oauth_page
@@ -40,19 +39,40 @@ class OauthApplicationsController < ApplicationController
     application = current_application
     return not_found_redirect unless application
 
-    application.assign_attributes(application_attributes)
+    attributes = application_attributes
+    # Keep the current logo when the form submits without a replacement
+    attributes.delete(:logo) if attributes[:logo].blank?
+
+    application.assign_attributes(attributes)
 
     if application.save
-      if logo_file.present? && !application.upload_logo(logo_file)
-        flash[:alert] = t('profiles.oauth_applications.logo_invalid')
-      else
-        flash[:notice] = t('profiles.oauth_applications.updated')
-      end
+      flash[:notice] = t('profiles.oauth_applications.updated')
       redirect_to profile_authorized_applications_path(namespace: current_user.username)
     else
       @application = application
       render :edit, status: :unprocessable_entity
     end
+  end
+
+  # Direct-upload endpoint for the shared uploader component
+  # (shared/_uploader + uploader_controller.js): stores the image in MinIO
+  # right away and returns the stored path as the uploader "id"; the form
+  # submits it back as oauth_application[logo]. POST /attachments cannot
+  # serve this case — it is AttachFile/repo-attachment specific.
+  def upload_logo
+    file = params[:file]
+    return render json: { message: 'Missing file' }, status: :unprocessable_entity if file.blank?
+
+    application = OauthApplication.new
+    uploaded = begin
+      application.upload_logo(file)
+    rescue StandardError => e
+      Gitskiff::AppLogger.error "OAuth application logo upload failed: #{e.message}"
+      false
+    end
+    return render json: { message: t('profiles.oauth_applications.logo_invalid') }, status: :unprocessable_entity unless uploaded
+
+    render json: { id: application.logo, name: file.original_filename, size: file.size }, status: :created
   end
 
   # Rotating the secret immediately invalidates it for every client; all
@@ -114,6 +134,8 @@ class OauthApplicationsController < ApplicationController
       description: application_params[:description],
       site_url:    application_params[:site_url],
       redirect_uri: redirect_uris_param,
+      # Path string from the direct-upload endpoint (shared uploader), not a file
+      logo:        application_params[:logo],
       scopes:      PersonalAccessToken.scopes_from_matrix(application_params[:scopes]).join(' ')
     }
   end
@@ -124,27 +146,8 @@ class OauthApplicationsController < ApplicationController
     application_params[:redirect_uri].to_s.split(/[\s,]+/).reject(&:blank?).uniq.join(' ')
   end
 
-  def logo_file
-    params.dig(:oauth_application, :logo)
-  end
-
-  # Uploads the submitted logo file (or flags the error); a missing file on
-  # create is covered by the model's presence validation. Storage hiccups
-  # surface as the invalid-logo error instead of a 500.
-  def upload_logo_file
-    return if logo_file.blank?
-
-    uploaded = begin
-      @application.upload_logo(logo_file)
-    rescue StandardError => e
-      Gitskiff::AppLogger.error "OAuth application logo upload failed: #{e.message}"
-      false
-    end
-    @application.errors.add(:logo, :invalid_logo) unless uploaded
-  end
-
   def application_params
-    params.fetch(:oauth_application, {}).permit(:name, :description, :site_url, :redirect_uri,
+    params.fetch(:oauth_application, {}).permit(:name, :description, :site_url, :redirect_uri, :logo,
                                                 scopes: PersonalAccessToken::RESOURCES)
   end
 end

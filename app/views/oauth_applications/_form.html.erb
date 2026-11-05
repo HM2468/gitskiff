@@ -12,50 +12,63 @@
       <p class="text-sm text-red-600"><%= app.errors[:base].to_sentence %></p>
     <% end %>
 
-    <%# Two-column layout on >= md; long-translation labels wrap (§11),
-        textareas and the scope matrix span the full width %>
-    <div class="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
-      <div>
+    <%# Single column; inputs keep the previous (half-width) measure instead of
+        spanning the card — only the scope matrix and the buttons go full width %>
+    <div class="grid grid-cols-1 gap-y-5">
+      <div class="w-full md:w-1/2">
         <%= ui_input(:name, f: f,
               label: t('profiles.oauth_applications.name'),
               placeholder: t('profiles.oauth_applications.name_placeholder'),
               error: app.errors[:name].first) %>
       </div>
-      <div>
+
+      <div class="w-full md:w-1/2">
         <%= ui_input(:site_url, f: f,
               label: t('profiles.oauth_applications.site_url'),
               placeholder: t('profiles.oauth_applications.site_url_placeholder'),
               error: app.errors[:site_url].first) %>
       </div>
 
-      <div>
+      <div class="w-full md:w-1/2">
         <%= ui_input(:redirect_uri, f: f, extra_class: 'font-mono',
               label: t('profiles.oauth_applications.redirect_uri'),
               hint: t('profiles.oauth_applications.redirect_uri_hint'),
               placeholder: t('profiles.oauth_applications.redirect_uri_placeholder'),
               error: app.errors[:redirect_uri].first) %>
       </div>
-      <div>
-        <label class="form-label" for="oauth_application_logo"><%= t('profiles.oauth_applications.logo') %></label>
-        <p class="mb-2 text-xs text-gray-500">
-          <%= logo_required ? t('profiles.oauth_applications.logo_hint') : t('profiles.oauth_applications.logo_edit_hint') %>
-        </p>
-        <%= f.file_field :logo, id: 'oauth_application_logo',
-              accept: OauthApplication::LOGO_ALLOWED_TYPES.join(','),
-              class: 'form-input' %>
-        <% if app.errors[:logo].any? %>
-          <p class="mt-1 text-xs text-red-600"><%= app.errors[:logo].first %></p>
-        <% end %>
-      </div>
 
-      <div class="md:col-span-2">
+      <div class="w-full md:w-1/2">
         <%= ui_textarea(:description, f: f, rows: 2,
               label: t('profiles.oauth_applications.description'),
               placeholder: t('profiles.oauth_applications.description_placeholder'),
               error: app.errors[:description].first) %>
       </div>
 
-      <div class="md:col-span-2">
+      <div class="w-full md:w-1/2">
+        <label class="form-label"><%= t('profiles.oauth_applications.logo') %></label>
+        <p class="mb-2 text-xs text-gray-500">
+          <%= logo_required ? t('profiles.oauth_applications.logo_hint') : t('profiles.oauth_applications.logo_edit_hint') %>
+        </p>
+        <% if app.persisted? && app.logo_url %>
+          <%# Current logo preview; the uploader's hidden input is appended after
+              it in the form, so a newly uploaded logo takes precedence %>
+          <div class="mb-2 flex items-center gap-3 rounded-md border border-gray-200 bg-white px-3 py-2">
+            <%= image_tag app.logo_url, size: '32x32', class: 'h-8 w-8 shrink-0 rounded object-cover', alt: app.name %>
+            <span class="min-w-0 flex-1 truncate font-mono text-xs text-gray-500" title="<%= app.logo %>"><%= app.logo %></span>
+          </div>
+          <%= f.hidden_field :logo %>
+        <% end %>
+        <%= render 'shared/uploader',
+              upload_url: profile_upload_oauth_application_logo_path(namespace: current_user.username),
+              field_name: 'oauth_application[logo]',
+              accept: OauthApplication::LOGO_ALLOWED_TYPES.join(','),
+              multiple: false %>
+        <% if app.errors[:logo].any? %>
+          <p class="mt-1 text-xs text-red-600"><%= app.errors[:logo].first %></p>
+        <% end %>
+      </div>
+
+      <div>
         <label class="form-label"><%= t('profiles.oauth_applications.scopes') %></label>
         <p class="mb-2 text-xs text-gray-500"><%= t('profiles.oauth_applications.scopes_hint') %></p>
         <%# New applications default to user:read; a re-rendered invalid record keeps the submitted matrix %>
