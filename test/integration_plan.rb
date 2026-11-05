@@ -136,6 +136,7 @@ module IntegrationPlan
           integration/api/v2/mcp_tokens_test.rb
           integration/oauth_discovery_test.rb
           integration/oauth_authorization_flow_test.rb
+          integration/oauth_applications_management_test.rb
           integration/api/v1/internal/oauth_test.rb
           integration/api/v1/internal/gitaly_test.rb
           integration/api/v1/internal/ssh_test.rb

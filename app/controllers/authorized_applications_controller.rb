@@ -1,24 +1,20 @@
 # frozen_string_literal: true
 
-# OAuth applications the user granted access to, under
-# /:namespace/settings/applications. Revoking drops every token and pending
-# authorization code of the application for this user.
+# The applications settings page, /:namespace/settings/applications: managed
+# (owned) OAuth applications above, applications the user granted access to
+# below. Revoking a grant drops every token and pending authorization code of
+# the application for this user.
 class AuthorizedApplicationsController < ApplicationController
   layout 'profile_settings'
+
+  include OauthApplicationsPage
 
   before_action :authenticate_user!
   before_action { @sidebar_tab = 'settings' }
 
-  # One row per application: scopes merged over its tokens, latest use
-  Grant = Struct.new(:application, :scopes, :authorized_at, :last_used_at)
-
   def index
-    tokens = current_user.oauth_access_tokens.authorized.includes(:application).order(:created_at)
-    @grants = tokens.group_by(&:application).map do |application, app_tokens|
-      Grant.new(application, app_tokens.flat_map(&:granted_scopes).uniq,
-                app_tokens.first.created_at, app_tokens.filter_map(&:last_used_at).max)
-    end
-    @grants.sort_by! { |grant| -(grant.last_used_at || grant.authorized_at).to_i }
+    load_managed_applications
+    load_authorized_grants
   end
 
   def destroy

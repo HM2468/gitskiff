@@ -12,6 +12,15 @@ module ScopedToken
 
   LAST_USED_THROTTLE = 1.minute
 
+  class_methods do
+    # { 'repo' => 'write', ... } from the UI matrix; 'none'/blank entries dropped
+    def scopes_from_matrix(matrix)
+      matrix.to_h.filter_map do |resource, access|
+        "#{resource}:#{access}" if PersonalAccessToken::RESOURCES.include?(resource.to_s) && PersonalAccessToken::ACCESS_LEVELS.key?(access.to_s)
+      end
+    end
+  end
+
   # Highest access level granted for a resource ('read' / 'write'), or nil
   def access_for(resource)
     levels = granted_scopes.filter_map do |scope|

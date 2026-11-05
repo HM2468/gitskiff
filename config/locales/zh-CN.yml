@@ -24,6 +24,21 @@ zh-CN:
           attributes:
             name:
               label_name_format: 名称须为 2 至 20 个字符，并且仅包含允许的标签字符
+        oauth_application:
+          attributes:
+            logo:
+              invalid_logo: 不是有效的图片（PNG、JPG、GIF 或 WebP，最大 2 MB）
+            redirect_uri:
+              forbidden_uri: 被服务端配置禁止
+              fragment_present: 不能包含 fragment
+              invalid_redirect_uri: 必须为 https、回环地址上的 http，或原生应用 scheme
+              invalid_uri: 不是有效的 URI
+              relative_uri: 必须是绝对 URI
+              secured_uri: 必须是 https URI
+              too_many: 最多只能有 %{count} 个 URI
+              unspecified_scheme: 必须指定 scheme
+            scopes:
+              not_match_configured: 包含未知的权限范围
         personal_access_token:
           attributes:
             base:
@@ -1137,10 +1152,12 @@ zh-CN:
       empty_description: 通过 OAuth 授权的应用和 AI agent 会显示在这里。
       empty_title: 暂无已授权应用
       not_found: 应用不存在
-      page_subtitle: 你允许访问账号的应用，不再使用的请及时撤销。
-      page_title: 已授权应用
+      page_subtitle: 你创建的 OAuth 应用，以及授权过的第三方应用。
+      page_title: 应用
       revoke: 撤销
       revoked: 已撤销 %{name} 的访问权限
+      section_subtitle: 你允许访问账号的应用，不再使用的请及时撤销。
+      section_title: 已授权应用
     emails:
       add: 添加
       add_label: 添加邮箱
@@ -1190,12 +1207,53 @@ zh-CN:
     nav:
       access_tokens: 访问令牌
       account: 账号
-      applications: 已授权应用
+      applications: 应用
       emails: 邮箱
       initial_branch: 默认分支
       keys: SSH 与 GPG 密钥
       notifications: 通知
       password: 密码
+    oauth_applications:
+      client_id: 客户端 ID
+      client_secret: 客户端密钥
+      confirm_delete_html: 确定删除应用 <em><strong>%{name}</strong></em> 吗？使用它的所有客户端会立即失效。
+      confirm_rotate_html: 确定重置 <em><strong>%{name}</strong></em> 的密钥吗？已颁发的令牌会全部撤销，所有客户端需要改用新密钥。
+      copied: 已复制
+      copy: 复制
+      copy_now_secret: 请立即复制新的客户端密钥，离开页面后将无法再次查看。
+      create: 创建应用
+      created: 应用已创建
+      created_on: 创建于 %{date}
+      delete: 删除
+      deleted: 应用已删除
+      description: 描述
+      description_placeholder: 这个应用用来做什么
+      edit: 编辑应用
+      empty_description: 注册 OAuth 应用后，即可通过授权码流程接入 Gitskiff。
+      empty_title: 暂无 OAuth 应用
+      logo: 图标
+      logo_edit_hint: PNG、JPG、GIF 或 WebP，最大 2 MB。留空表示保持现有图标。
+      logo_hint: PNG、JPG、GIF 或 WebP，最大 2 MB。
+      logo_invalid: 图标上传失败，请检查格式和大小后重试。
+      name: 应用名称
+      name_placeholder: 例如：发布自动化
+      new_application: 新建应用
+      not_found: 应用不存在
+      page_subtitle: 你拥有的 OAuth 应用，在这里注册客户端并管理密钥与权限。
+      page_title: OAuth 应用
+      redirect_uri: 回调地址
+      redirect_uri_hint: 以空格或逗号分隔。支持 https、回环地址上的 http 或原生应用 scheme。
+      redirect_uri_placeholder: https://example.com/callback
+      rotate_secret: 重置密钥
+      rotated: 密钥已重置
+      save: 保存修改
+      scopes: 权限
+      scopes_hint: 应用可以向授权用户申请的权限范围。
+      site_url: 应用主页
+      site_url_placeholder: https://example.com
+      subtitle: 通过 Gitskiff OAuth 登录的应用
+      title: 我的应用
+      updated: 应用已更新
     password:
       change: 修改密码
       change_required: 你的密码由管理员设置，请先设置新密码再继续使用。

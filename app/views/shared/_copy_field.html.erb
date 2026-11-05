@@ -1,0 +1,22 @@
+<%# Read-only value row with a copy button (clipboard Stimulus controller).
+    label:      field name shown above the input
+    value:      value to display and copy
+    copy_key / copied_key: button label / copied tooltip label (i18n keys) %>
+<div>
+  <p class="text-xs font-medium text-green-800"><%= label %></p>
+  <div class="mt-1.5 flex items-center gap-2" data-controller="clipboard" data-clipboard-text-value="<%= value %>">
+    <input type="text" readonly value="<%= value %>" class="form-input min-w-0 flex-1 bg-white font-mono" aria-label="<%= label %>">
+    <span class="relative shrink-0">
+      <button type="button" class="btn btn-secondary btn-md" data-action="click->clipboard#copy">
+        <%= remix_icon(:copy) %>
+        <%= copy_key %>
+      </button>
+      <span data-clipboard-target="label"
+            class="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2
+                   whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
+                   opacity-0 transition-opacity duration-150">
+        <%= copied_key %>
+      </span>
+    </span>
+  </div>
+</div>

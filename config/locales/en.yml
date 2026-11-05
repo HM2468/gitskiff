@@ -25,6 +25,22 @@ en:
             name:
               label_name_format: must be 2–20 characters and use an allowed label
                 character
+        oauth_application:
+          attributes:
+            logo:
+              invalid_logo: is not a valid image (PNG, JPG, GIF or WebP, max 2 MB)
+            redirect_uri:
+              forbidden_uri: is forbidden by the server configuration
+              fragment_present: cannot contain a fragment
+              invalid_redirect_uri: must be https, http on a loopback host, or a native
+                app scheme
+              invalid_uri: is not a valid URI
+              relative_uri: must be an absolute URI
+              secured_uri: must be an https URI
+              too_many: can have at most %{count} URIs
+              unspecified_scheme: must specify a scheme
+            scopes:
+              not_match_configured: contains unknown scopes
         personal_access_token:
           attributes:
             base:
@@ -1233,11 +1249,14 @@ en:
         up here.
       empty_title: No authorized applications
       not_found: Application not found
-      page_subtitle: Applications you allowed to access your account. Revoke access
-        you no longer need.
-      page_title: Authorized applications
+      page_subtitle: OAuth applications you own, and applications you granted access
+        to your account.
+      page_title: Applications
       revoke: Revoke
       revoked: Access for %{name} revoked
+      section_subtitle: Applications you allowed to access your account. Revoke access
+        you no longer need.
+      section_title: Authorized applications
     emails:
       add: Add
       add_label: Add email
@@ -1289,12 +1308,62 @@ en:
     nav:
       access_tokens: Access tokens
       account: Account
-      applications: Authorized applications
+      applications: Applications
       emails: Emails
       initial_branch: Initial branch
       keys: SSH and GPG keys
       notifications: Notifications
       password: Password
+    oauth_applications:
+      client_id: Client ID
+      client_secret: Client secret
+      confirm_delete_html: Delete application <em><strong>%{name}</strong></em>? Everything
+        using it will stop working immediately.
+      confirm_rotate_html: Rotate the secret of <em><strong>%{name}</strong></em>?
+        Existing tokens are revoked and every client has to be updated with the new
+        secret.
+      copied: Copied
+      copy: Copy
+      copy_now_secret: Copy your new client secret now. You won't be able to see it
+        again.
+      create: Create application
+      created: Application created
+      created_on: Created %{date}
+      delete: Delete
+      deleted: Application deleted
+      description: Description
+      description_placeholder: What this application does
+      edit: Edit application
+      empty_description: Register an OAuth application to use the authorization code
+        flow against Gitskiff.
+      empty_title: No OAuth applications yet
+      logo: Logo
+      logo_edit_hint: PNG, JPG, GIF or WebP, up to 2 MB. Leave empty to keep the current
+        logo.
+      logo_hint: PNG, JPG, GIF or WebP, up to 2 MB.
+      logo_invalid: The logo could not be uploaded. Check format and size, then try
+        again.
+      name: Application name
+      name_placeholder: e.g. Release automation
+      new_application: New application
+      not_found: Application not found
+      page_subtitle: OAuth applications you own. Register a client, manage its secret
+        and permissions.
+      page_title: OAuth applications
+      redirect_uri: Callback URIs
+      redirect_uri_hint: Space or comma separated. Each URI must be https, http on
+        a loopback host, or a native app scheme.
+      redirect_uri_placeholder: https://example.com/callback
+      rotate_secret: Rotate secret
+      rotated: Secret rotated
+      save: Save changes
+      scopes: Permissions
+      scopes_hint: What the application may ask the authorizing user for.
+      site_url: Application website
+      site_url_placeholder: https://example.com
+      subtitle: Applications that sign in with Gitskiff OAuth
+      title: Your applications
+      updated: Application updated
     password:
       change: Change password
       change_required: Your password was set by an administrator. Choose a new password

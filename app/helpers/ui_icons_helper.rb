@@ -70,6 +70,7 @@ module UiIconsHelper
     email:         'ri-mail-line',
     password:      'ri-lock-password-line',
     apps:          'ri-apps-2-line',
+    oauth_app:     'ri-shield-keyhole-line',
     translate:     'ri-translate-2',
     language:      'ri-earth-line',
     # ui controls

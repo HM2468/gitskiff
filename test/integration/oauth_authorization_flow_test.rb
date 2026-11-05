@@ -189,7 +189,10 @@ class OauthAuthorizationFlowTest < ActionDispatch::IntegrationTest
     assert_select 'p', text: 'Test Agent'
     delete "/#{user.username}/settings/applications/#{@client_app.id}"
     follow_redirect!
-    assert_select 'p', text: 'Test Agent', count: 0
+    # The grant is gone from the authorized section; the application itself
+    # stays listed once under the user's managed applications
+    assert_select 'p', text: 'Test Agent', count: 1
+    assert_select "form[action='/#{user.username}/settings/applications/#{@client_app.id}']", count: 0
     sign_out user
 
     assert_equal 401, api_status('/api/v2/user', refreshed)

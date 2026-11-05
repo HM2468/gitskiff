@@ -8,3 +8,6 @@ ignore_unused:
   - 'admin.system_settings.sections.*'
   # ActiveModel error types added by SystemSetting validation
   - 'activerecord.errors.models.system_setting.*'
+  # Error types added via errors.add symbols (OauthRedirectUriValidator,
+  # Doorkeeper validators, logo upload)
+  - 'activerecord.errors.models.oauth_application.*'

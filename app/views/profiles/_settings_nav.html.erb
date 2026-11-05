@@ -7,6 +7,6 @@
   { icon: :ssh_key,           label: t('profiles.nav.keys'),           path: profile_keys_path(namespace: ns) },
   { icon: :key,               label: t('profiles.nav.access_tokens'),  path: profile_access_tokens_path(namespace: ns) },
   { icon: :branch,            label: t('profiles.nav.initial_branch'), path: profile_initial_branch_path(namespace: ns) },
-  { icon: :apps,              label: t('profiles.nav.applications'),   path: profile_authorized_applications_path(namespace: ns) },
+  { icon: :oauth_app,         label: t('profiles.nav.applications'),   path: profile_authorized_applications_path(namespace: ns) },
 ].map { |item| item.merge(sub: item[:path]) } %>
 <%= render 'shared/team_mid_bar_nav', items: items, active_sub: request.path %>

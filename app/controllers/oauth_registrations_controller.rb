@@ -8,11 +8,9 @@
 class OauthRegistrationsController < ActionController::API
   GRANT_TYPES    = %w[authorization_code refresh_token].freeze
   RESPONSE_TYPES = %w[code].freeze
-  MAX_REDIRECT_URIS = 10
-  MAX_URI_LENGTH    = 2000
-  MAX_NAME_LENGTH   = 64
-  # Private-use schemes of native apps (RFC 8252 7.1) are fine; these are not
-  FORBIDDEN_SCHEMES = %w[javascript data file vbscript about blob].freeze
+  MAX_REDIRECT_URIS = OauthRedirectUriValidator::MAX_REDIRECT_URIS
+  MAX_URI_LENGTH    = OauthRedirectUriValidator::MAX_URI_LENGTH
+  MAX_NAME_LENGTH   = OauthApplication::MAX_NAME_LENGTH
 
   class InvalidMetadata < StandardError
     attr_reader :code
@@ -88,18 +86,7 @@ class OauthRegistrationsController < ActionController::API
   end
 
   def acceptable_redirect_uri?(raw)
-    return false if raw.size > MAX_URI_LENGTH || raw.match?(/\s/)
-
-    uri = URI.parse(raw)
-    return false if uri.scheme.blank? || uri.fragment
-
-    case uri.scheme.downcase
-    when 'https' then uri.host.present?
-    when 'http'  then OauthApplication::LOOPBACK_HOSTS.include?(uri.host)
-    else !FORBIDDEN_SCHEMES.include?(uri.scheme.downcase)
-    end
-  rescue URI::InvalidURIError
-    false
+    OauthRedirectUriValidator.acceptable?(raw)
   end
 
   def list_param!(key, allowed, default:)

@@ -33,6 +33,7 @@ class OauthApplication < Doorkeeper::Application
   LOGO_ALLOWED_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
   # Plain-http redirect URIs are only accepted for these (local agents / CLIs)
   LOOPBACK_HOSTS = %w[localhost 127.0.0.1 [::1]].freeze
+  MAX_NAME_LENGTH = 64
 
   # access_tokens / authorized_tokens / access_grants come from Doorkeeper
   # (config access_token_class / access_grant_class)
@@ -42,10 +43,28 @@ class OauthApplication < Doorkeeper::Application
 
   validates :user, presence: true, unless: :dynamically_registered?
   validates :logo, presence: true, on: :create, unless: -> { dynamically_registered? || user_id == 0 }
+  # First-party (profile-managed) applications need a site and at least one
+  # scope — a blank scope list would let the client request every configured
+  # scope. Dynamically registered agents keep the looser RFC 7591 contract.
+  validates :site_url, presence: true, unless: :dynamically_registered?
+  validates :scopes, presence: true, unless: :dynamically_registered?
+  validates :name, length: { maximum: MAX_NAME_LENGTH }
+  validates :redirect_uri, oauth_redirect_uri: true
 
   scope :with_team_type, -> { where(oauth_type: 'Team') }
   scope :with_user_type, -> { where(oauth_type: 'User') }
   scope :dynamically_registered, -> { where(dynamically_registered: true) }
+
+  class << self
+    # Revokes every token and grant of the application regardless of resource
+    # owner (Doorkeeper's revoke_tokens_and_grants_for is per owner, and its
+    # grant path raises on a nil owner). Used by secret rotation.
+    def revoke_all_tokens_and_grants(application_id)
+      now = Time.current.utc
+      OauthAccessToken.where(application_id: application_id, revoked_at: nil).update_all(revoked_at: now)
+      OauthAccessGrant.where(application_id: application_id, revoked_at: nil).update_all(revoked_at: now)
+    end
+  end
 
   # Logo
 
@@ -62,13 +81,16 @@ class OauthApplication < Doorkeeper::Application
 
     ext    = File.extname(file.original_filename).downcase.presence || '.jpg'
     bucket = Gitskiff.config.minio.buckets['images']
-    key    = "logos/oauth_application/#{id}_#{Time.now.to_i}#{ext}"
+    # Unsaved records have no id yet (the profile create flow uploads before
+    # save); a random key keeps MinIO paths unique in that window
+    ident  = id || SecureRandom.hex(8)
+    key    = "logos/oauth_application/#{ident}_#{Time.now.to_i}#{ext}"
 
     client = MinioClient.new
     client.ensure_bucket(bucket)
     return false unless client.upload(file.original_filename, bucket:, key:, body: file.read, content_type: file.content_type)
 
-    update_column(:logo, "/images/#{bucket}/#{key}")
+    persisted? ? update_column(:logo, "/images/#{bucket}/#{key}") : self.logo = "/images/#{bucket}/#{key}"
   end
 
   def remove_logo!

@@ -86,13 +86,6 @@ class PersonalAccessToken < ActiveRecord::Base
       pat.touch_last_used!
       true
     end
-
-    # { 'repo' => 'write', ... } from the UI matrix; 'none'/blank entries dropped
-    def scopes_from_matrix(matrix)
-      matrix.to_h.filter_map do |resource, access|
-        "#{resource}:#{access}" if RESOURCES.include?(resource.to_s) && ACCESS_LEVELS.key?(access.to_s)
-      end
-    end
   end
 
   def expiry=(choice)

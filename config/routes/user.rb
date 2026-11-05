@@ -47,7 +47,16 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
     get     'access_tokens',       to: 'access_tokens#index',          as: :profile_access_tokens
     post    'access_tokens',       to: 'access_tokens#create',         as: :profile_create_access_token
     delete  'access_tokens/:id',   to: 'access_tokens#destroy',        as: :profile_revoke_access_token
-    get     'applications',        to: 'authorized_applications#index',   as: :profile_authorized_applications
-    delete  'applications/:id',    to: 'authorized_applications#destroy', as: :profile_revoke_authorized_application
+    # The merged applications page: managed (owned) OAuth applications above,
+    # authorized third-party applications below. Create / edit are full pages —
+    # the form (scope matrix + logo upload) is too tall for a dialog.
+    get     'applications',                          to: 'authorized_applications#index',     as: :profile_authorized_applications
+    delete  'applications/:id',                      to: 'authorized_applications#destroy',   as: :profile_revoke_authorized_application
+    get     'oauth_applications/new',                to: 'oauth_applications#new',            as: :profile_new_oauth_application
+    post    'oauth_applications',                    to: 'oauth_applications#create',         as: :profile_create_oauth_application
+    get     'oauth_applications/:id/edit',           to: 'oauth_applications#edit',           as: :profile_edit_oauth_application
+    put     'oauth_applications/:id',                to: 'oauth_applications#update',         as: :profile_update_oauth_application
+    post    'oauth_applications/:id/rotate_secret',  to: 'oauth_applications#rotate_secret',  as: :profile_rotate_oauth_application_secret
+    delete  'oauth_applications/:id',                to: 'oauth_applications#destroy',        as: :profile_delete_oauth_application
   end
 end

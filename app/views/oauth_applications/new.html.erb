@@ -1,0 +1,15 @@
+<% title t('profiles.oauth_applications.new_application') %>
+
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-gray-900"><%= t('profiles.oauth_applications.new_application') %></h1>
+    <p class="mt-1 text-sm text-gray-500"><%= t('profiles.oauth_applications.subtitle') %></p>
+  </div>
+
+  <div class="rounded-lg border border-gray-200 bg-white">
+    <%= render 'form', app: @application,
+          url: profile_create_oauth_application_path(namespace: current_user.username),
+          submit_label: t('profiles.oauth_applications.create'),
+          logo_required: true %>
+  </div>
+</div>

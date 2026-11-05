@@ -1,0 +1,15 @@
+<% title t('profiles.oauth_applications.edit') %>
+
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-gray-900"><%= t('profiles.oauth_applications.edit') %></h1>
+    <p class="mt-1 text-sm text-gray-500"><%= @application.name %></p>
+  </div>
+
+  <div class="rounded-lg border border-gray-200 bg-white">
+    <%= render 'form', app: @application,
+          url: profile_update_oauth_application_path(namespace: current_user.username, id: @application),
+          submit_label: t('profiles.oauth_applications.save'),
+          logo_required: false %>
+  </div>
+</div>
