@@ -12,7 +12,7 @@
 
 # Run by the Jenkinsfile's checks
 /docker/Dockerfile.ci               @administrator
-/bin/test               @administrator
+/bin/test                           @administrator
 /bin/integration-run                @administrator
 /bin/gen-secrets                    @administrator
 /Procfile.test                      @administrator
