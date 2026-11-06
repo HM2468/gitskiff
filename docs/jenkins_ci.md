@@ -496,4 +496,4 @@ Run on the stack after `bin/rails db:migrate`, `bin/dev --ci` (or a manual
 - Commit and branch list status icons, and a notification when a required
   check fails (optional parts of CI/CD slice S6).
 - The checklist above has not been run by the implementation; the stack
-  configuration is validated statically (see the cicd_imp.md log).
+  configuration is validated statically.

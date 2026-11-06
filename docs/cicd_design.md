@@ -1,6 +1,6 @@
 # Gitskiff CI/CD: Webhook-Based Check Loop (v8)
 
-Status (November 3, 2026): **v8 implemented, S0–S6**. See [implementation and verification history](cicd_imp.md) for evidence and runtime acceptance, and [Jenkins CI](jenkins_ci.md) for setup.
+Status (November 3, 2026): **v8 implemented, S0–S6**. See [Jenkins CI](jenkins_ci.md) for setup and end-to-end acceptance.
 
 This document describes Gitskiff's CI/CD integration as implemented. v8 is scoped to **one closed loop**: Gitskiff sends a trigger webhook, the external CI runs, the external CI reports results back through a callback, Turbo refreshes the PR page, and the merge gate reads the results.
 
@@ -45,7 +45,7 @@ v7 was designed as a generic result platform (15 tables, adapter layer, SARIF/JU
 | Tables | 15 new tables + 1 modified | 4 kept (`cicd_integrations`, `cicd_integration_repos`, `cicd_integration_events`, `check_runs`) + the existing column `status_check_rules`; 11 removed |
 | UI refresh | Events + page refresh | Turbo Streams `cicd_refresh` reloads targeted frames with each viewer’s session |
 | Jenkins integration | Notification / Generic Webhook plugin + remote trigger API, Jenkins adapter | Generic Webhook Trigger + Shared Library reporting; no plugin, no calls to the Jenkins API |
-| Effort | 4 batches, no estimate | 7 slices (S0–S6), implemented; verification history in `cicd_imp.md` |
+| Effort | 4 batches, no estimate | 7 slices (S0–S6), implemented |
 
 ## 1. Conclusions first
 
@@ -227,7 +227,7 @@ Code removed at the same time:
 | pages and routes | `repo_cicd#report`, `#environments`, `#environment` and the views `report.html.erb`, `environments.html.erb`, `environment.html.erb`, the matching tabs in `_tabs`; the steps, reports and artifacts parts of `repo_cicd#show` |
 | copy | Locale keys used only by the pages above (reports, tests, metrics, artifacts, environments, deployments, etc.); check with `i18n-tasks unused` after removal |
 | tests | The parts of `test/models/cicd_models_test.rb`, `test/unit/cicd_schema_test.rb`, `cicd_model_helper.rb`, `cicd_ui_helper.rb`, `cicd_ui_rendering_test.rb` that cover these tables and pages |
-| docs | `docs/cicd_design.md` rewritten for v8, `docs/cicd_imp.md` records this cleanup |
+| docs | `docs/cicd_design.md` rewritten for v8 |
 
 Approach: **write a new migration that drops the tables, columns and indexes**, and do not edit the original migration (local development databases have already run it; the new migration can run directly on an existing database). The `down` direction must at least be able to recreate the table structure; restoring data is not required. The migration is only generated as a file; the user runs `db:migrate` manually, and `db/schema.rb` is updated after they run it.
 
@@ -581,7 +581,7 @@ Not done in the first version. When Multibranch auto-discovery is needed later, 
 
 ## 13. Implementation status
 
-S0–S6 are implemented: cleanup, configuration, sending, receiving/state machine, live PR UI, merge gate and Jenkins integration. See [implementation and verification history](cicd_imp.md) for the slice summary, migration files, historical checks and remaining runtime acceptance. Optional commit/branch icons and failure notifications are not implemented. Image publishing and deployment automation are outside v8.
+S0–S6 are implemented: cleanup, configuration, sending, receiving/state machine, live PR UI, merge gate and Jenkins integration. Runtime acceptance with a real Jenkins build is in the [Jenkins CI end-to-end checklist](jenkins_ci.md#gitskiff-checks). Optional commit/branch icons and failure notifications are not implemented. Image publishing and deployment automation are outside v8.
 
 ## 14. Relationship to existing code
 
@@ -595,7 +595,7 @@ S0–S6 are implemented: cleanup, configuration, sending, receiving/state machin
 | v7's API v2 `check_runs` reporting endpoint (planned, never implemented) | Not in the first version; add it later if a "report directly without a trigger" scenario is needed |
 | v7's 11 tables and their models, pages and tests | Already removed by S0 (5.5) |
 | `PullRequests::GateRules` | S5 replaced the v7 rule fields (findings, metrics, freeze windows) with `{ "version": 2, "required_checks": [...] }` |
-| `docs/cicd_design.md`, `docs/cicd_imp.md` | This document is the v8 design; the implementation log continues to be appended to `docs/cicd_imp.md` |
+| `docs/cicd_design.md` | This document is the v8 design |
 
 ## 15. Open decisions
 

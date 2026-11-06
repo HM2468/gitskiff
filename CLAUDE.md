@@ -122,7 +122,7 @@ Rules that always apply:
 
 ## CI/CD — Trigger Webhooks, Check Runs, and Merge Gates
 
-Read [docs/cicd_design.md](docs/cicd_design.md) and [docs/cicd_imp.md](docs/cicd_imp.md) before changing CI/CD integrations, jobs, `check_runs`, the trigger/callback contract, or gate rules. Gitskiff is the hosting side only: it triggers external CI with a signed webhook, receives per-run callbacks, shows results and gates merges; execution lives in the repository's Jenkinsfile. Only four tables exist (`cicd_integrations`, `cicd_integration_repos`, `cicd_integration_events`, `check_runs`); report import, findings, steps, gate overrides and deployment tracking were removed and must not be reintroduced without a new design. Team-scoped configuration, repository jobs and read-only result pages exist; triggering, callbacks, gate enforcement and the Jenkins Shared Library remain planned. Update the implementation log after each slice, and never run migrations automatically.
+Read [docs/cicd_design.md](docs/cicd_design.md) before changing CI/CD integrations, jobs, `check_runs`, the trigger/callback contract, or gate rules. Gitskiff is the hosting side only: it triggers external CI with a signed webhook, receives per-run callbacks, shows results and gates merges; execution lives in the repository's Jenkinsfile. Only four tables exist (`cicd_integrations`, `cicd_integration_repos`, `cicd_integration_events`, `check_runs`); report import, findings, steps, gate overrides and deployment tracking were removed and must not be reintroduced without a new design. Team-scoped configuration, repository jobs and read-only result pages exist; triggering, callbacks, gate enforcement and the Jenkins Shared Library remain planned. Never run migrations automatically.
 
 ---
 

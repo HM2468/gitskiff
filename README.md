@@ -294,7 +294,6 @@ from GitLab CE. The per-component list is in
 | Event bus (notifications: inbox, email, webhooks, IM) | [docs/event_bus_design.md](docs/event_bus_design.md) |
 | Webhook payload v1 (receiver contract)                | [docs/webhooks.md](docs/webhooks.md)                 |
 | CI/CD contracts and merge gates | [docs/cicd_design.md](docs/cicd_design.md) |
-| CI/CD implementation and verification history | [docs/cicd_imp.md](docs/cicd_imp.md) |
 | Jenkins setup and end-to-end checklist | [docs/jenkins_ci.md](docs/jenkins_ci.md) |
 | Ticket system (dynamic fields)                        | [docs/ticket_system.md](docs/ticket_system.md)       |
 | Repo permissions                                      | [docs/repo_permissions.md](docs/repo_permissions.md) |
