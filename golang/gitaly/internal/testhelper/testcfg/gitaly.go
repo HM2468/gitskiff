@@ -3,7 +3,6 @@ package testcfg
 import (
 	"os"
 	"path/filepath"
-	"runtime"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -48,12 +47,6 @@ func WithPackObjectsCacheEnabled() Option {
 	}
 }
 
-func WithGpg() Option {
-	return func(builder *GitalyCfgBuilder) {
-		builder.gpgEnabled = true
-	}
-}
-
 // NewGitalyCfgBuilder returns gitaly configuration builder with configured set of options.
 func NewGitalyCfgBuilder(opts ...Option) GitalyCfgBuilder {
 	cfgBuilder := GitalyCfgBuilder{}
@@ -71,7 +64,6 @@ type GitalyCfgBuilder struct {
 
 	storages                []string
 	packObjectsCacheEnabled bool
-	gpgEnabled              bool
 }
 
 // Build setups required filesystem structure, creates and returns configuration of the gitaly service.
@@ -128,12 +120,6 @@ func (gc *GitalyCfgBuilder) Build(tb testing.TB) config.Cfg {
 	}
 
 	cfg.PackObjectsCache.Enabled = gc.packObjectsCacheEnabled
-
-	if gc.gpgEnabled && cfg.Gpg.SecretKeyPath == "" {
-		_, currentFile, _, ok := runtime.Caller(0)
-		require.True(tb, ok)
-		cfg.Gpg.SecretKeyPath = filepath.Join(filepath.Dir(currentFile), "..", "testdata/3BAE6FA80DB789FF47AC868494A912523576389C.gpg")
-	}
 
 	require.NoError(tb, cfg.Validate())
 
