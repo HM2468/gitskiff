@@ -2,7 +2,7 @@
 
 module Gitskiff
   class SubmoduleLinks
-    STANDARD_LINK_HOSTS = %w[gitskiff.com github.com git.gitskiff.net gitskiff.com].freeze
+    STANDARD_LINK_HOSTS = %w[gitskiff.com].freeze
 
     Urls = Struct.new(:web, :tree)
 

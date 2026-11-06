@@ -11,13 +11,13 @@ Secrets are never written here. Each one names its source: a generator command, 
 
 ## Which mode to use
 
-| Mode | Command | Use it for | Guide |
-| --- | --- | --- | --- |
-| Native development | `bin/dev` | Day-to-day coding with reloading | this page |
-| Container dev stack | `docker/compose.sh dev up -d` | Running every service in containers without local toolchains; checking the packaged images | [docker_development.md](docker_development.md) |
-| Local test run | `bin/test` | All unit + integration tests on a rebuilt `gitskiff_test` | [Testing](#testing) |
-| Optional Jenkins CI | `docker/compose.sh ci up -d` (next to `bin/dev`) or `docker/compose.sh dev --ci up -d` (with the container stack) | Running the checks in an isolated Jenkins; CI/CD integration work | [Optional: Jenkins CI](#optional-jenkins-ci), [jenkins_ci.md](jenkins_ci.md) |
-| Customer deployment | `docker/compose.sh prod up -d` | Production; no Jenkins, no bundled infrastructure by default | [deployment.md](deployment.md) |
+| Mode                | Command                                                                                                           | Use it for                                                                                 | Guide                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Native development  | `bin/dev`                                                                                                         | Day-to-day coding with reloading                                                           | this page                                                                    |
+| Container dev stack | `docker/compose.sh dev up -d`                                                                                     | Running every service in containers without local toolchains; checking the packaged images | [docker_development.md](docker_development.md)                               |
+| Local test run      | `bin/test`                                                                                                        | All unit + integration tests on a rebuilt `gitskiff_test`                                  | [Testing](#testing)                                                          |
+| Optional Jenkins CI | `docker/compose.sh ci up -d` (next to `bin/dev`) or `docker/compose.sh dev --ci up -d` (with the container stack) | Running the checks in an isolated Jenkins; CI/CD integration work                          | [Optional: Jenkins CI](#optional-jenkins-ci), [jenkins_ci.md](jenkins_ci.md) |
+| Customer deployment | `docker/compose.sh prod up -d`                                                                                    | Production; no Jenkins, no bundled infrastructure by default                               | [deployment.md](deployment.md)                                               |
 
 Run only one of `bin/dev` and the container dev stack at a time. The Jenkins stack is never started by either; it only runs when you start it.
 
@@ -85,14 +85,14 @@ cp .env.example .env
 cp config/environments/development.rb.example config/environments/development.rb
 ```
 
-| File | Committed? | Notes |
-|------|------------|-------|
-| `.env` (from `.env.example`) | no | Every machine-specific value and secret, see [step 3](#3-fill-in-env) |
-| `config/environments/development.rb` (from `.example`) | no | Use it as is. It already allows `gitskiff.test` and its ActionCable origin ([below](#4-configenvironmentsdevelopmentrb)) |
-| `config/environments/test.rb` | yes | Committed — the test environment is shared infrastructure (the integration suites depend on its gitaly storage branch and `redis_cratos`), not per-machine config |
-| `config/database.yml` | yes | Reads `DB_*` from `.env` |
-| `config/settings.yml` | yes | Main app config under `gitskiff:`. Secrets come from ENV |
-| `config/access_secret_key.yml` | yes | RSA key slots, filled from the `ASK_*` variables in `.env` |
+| File                                                   | Committed? | Notes                                                                                                                                                             |
+| ------------------------------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.env` (from `.env.example`)                           | no         | Every machine-specific value and secret, see [step 3](#3-fill-in-env)                                                                                             |
+| `config/environments/development.rb` (from `.example`) | no         | Use it as is. It already allows `gitskiff.test` and its ActionCable origin ([below](#4-configenvironmentsdevelopmentrb))                                          |
+| `config/environments/test.rb`                          | yes        | Committed — the test environment is shared infrastructure (the integration suites depend on its gitaly storage branch and `redis_cratos`), not per-machine config |
+| `config/database.yml`                                  | yes        | Reads `DB_*` from `.env`                                                                                                                                          |
+| `config/settings.yml`                                  | yes        | Main app config under `gitskiff:`. Secrets come from ENV                                                                                                          |
+| `config/access_secret_key.yml`                         | yes        | RSA key slots, filled from the `ASK_*` variables in `.env`                                                                                                        |
 
 `bin/dev` loads `.env` through foreman. A plain `bin/rails …` loads it through dotenv. Restart `bin/dev` after editing `.env`.
 
@@ -100,26 +100,26 @@ cp config/environments/development.rb.example config/environments/development.rb
 
 `.env.example` documents every variable inline. What each group needs:
 
-| Group | Variables | What to set |
-|-------|-----------|-------------|
-| Database | `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `DB_NAME_TEST` | Your local PostgreSQL role. A Homebrew install's superuser is usually your macOS username with an empty password. `DB_PASSWORD` is also rendered into `gitaly.toml` |
-| Redis | `REDIS_URL` | `redis://localhost:6379`. Rails, Sidekiq, the post-receive hook and lfsd share it |
-| Puma | `PORT`, `WEB_CONCURRENCY`, `RAILS_MAX_THREADS`, `PIDFILE`, `PUMA_STATE` | Keep the defaults |
-| Paths | `GITSKIFF_REPOS_PATH`, `GITALY_STORAGE_PATH` | **The same absolute directory** for both, e.g. `~/work/data/repositories` written out in full |
-| | `MINIO_DATA_PATH` | Any absolute directory, the MinIO data volume |
-| | `GITALY_BIN_DIR` | `<repo>/golang/gitaly/_build/bin` |
-| | `GITALY_LOG_DIR` | `<repo>/golang/gitaly/logs` |
-| | `GITSKIFF_HOOK_DIR` | `<repo>/golang/git-hook/_build` |
-| | `GITALY_GIT_BIN_PATH` | Output of `which git` |
-| Host | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL` | `gitskiff.test` and `http` (default, no certificate needed), see [Local hostname](#local-hostname-gitskifftest). `GITSKIFF_HOST` takes an optional `:port` suffix; `GITSKIFF_PROTOCOL` must be `http` or `https` (boot fails on anything else). For Claude MCP testing, opt in to [Local HTTPS](#local-https) |
-| Gitaly | `GITALY_LISTEN_ADDR`, `GITALY_STORAGE_NAME`, `GITSKIFF_RAILS_URL` | Keep the defaults (`0.0.0.0:9999`, `127.0.0.1`, `http://localhost:3000`) |
-| Internal secret | `GITSKIFF_INTERNAL_TOKEN` | Any random string, e.g. `openssl rand -hex 32`. Rails, Gitaly, both gates, the hooks and lfsd all read it from `.env`: the templates are re-rendered on every `bin/dev` start, so there is nothing to copy around. A stale rendered config shows up as 401s from `/api/v1/internal/*` |
-| LFS | `GITSKIFF_LFS_URL` | `http://127.0.0.1:3356` |
-| SMTP | `SMTP_*` | Keep the defaults: `localhost:1025`, which is Mailpit, no auth |
-| MinIO | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_REGION` | Keep the defaults. `minioadmin` / `minioadmin` matches the root user that `Procfile.dev` starts MinIO with |
-| Record encryption | `ACTIVE_RECORD_ENCRYPTION_*` | **Required for webhooks**: `WebHook` encrypts `url`, `auth_secret` and `custom_headers`. Generate with `bin/rails db:encryption:init` and paste the three values. Don't change them later, or existing webhooks can't be decrypted |
-| RSA keys | `ASK_UUID_PUBLIC_KEY`, `ASK_GITSKIFF_PUBLIC_KEY`, `ASK_POLICY_PRIVATE_KEY`, `ASK_POLICY_PUBLIC_KEY` | Feed `config/access_secret_key.yml` for RSA-signed requests (`Auth::RsaService`). The placeholders are enough for normal development. To get real values, generate a pair (see below) |
-| Auto-generated | `SECRET_KEY_BASE`, `GITSKIFF_INTERNAL_TOKEN`, `ACTIVE_RECORD_ENCRYPTION_*`, `SSH_GATE_STATUS_TOKEN` | Optional: any left unset in `.env` are filled by `bin/gen-secrets` from stable files under `tmp/secrets/` — the `bin/dev` / `bin/test` counterpart of `docker/secrets/init.sh`. Delete `tmp/secrets/` only if you accept invalidating whatever those keys signed or encrypted |
+| Group             | Variables                                                                                           | What to set                                                                                                                                                                                                                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database          | `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `DB_NAME_TEST`                       | Your local PostgreSQL role. A Homebrew install's superuser is usually your macOS username with an empty password. `DB_PASSWORD` is also rendered into `gitaly.toml`                                                                                                                                           |
+| Redis             | `REDIS_URL`                                                                                         | `redis://localhost:6379`. Rails, Sidekiq, the post-receive hook and lfsd share it                                                                                                                                                                                                                             |
+| Puma              | `PORT`, `WEB_CONCURRENCY`, `RAILS_MAX_THREADS`, `PIDFILE`, `PUMA_STATE`                             | Keep the defaults                                                                                                                                                                                                                                                                                             |
+| Paths             | `GITSKIFF_REPOS_PATH`, `GITALY_STORAGE_PATH`                                                        | **The same absolute directory** for both, e.g. `~/work/data/repositories` written out in full                                                                                                                                                                                                                 |
+|                   | `MINIO_DATA_PATH`                                                                                   | Any absolute directory, the MinIO data volume                                                                                                                                                                                                                                                                 |
+|                   | `GITALY_BIN_DIR`                                                                                    | `<repo>/golang/gitaly/_build/bin`                                                                                                                                                                                                                                                                             |
+|                   | `GITALY_LOG_DIR`                                                                                    | `<repo>/golang/gitaly/logs`                                                                                                                                                                                                                                                                                   |
+|                   | `GITSKIFF_HOOK_DIR`                                                                                 | `<repo>/golang/git-hook/_build`                                                                                                                                                                                                                                                                               |
+|                   | `GITALY_GIT_BIN_PATH`                                                                               | Output of `which git`                                                                                                                                                                                                                                                                                         |
+| Host              | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`                                                                | `gitskiff.test` and `http` (default, no certificate needed), see [Local hostname](#local-hostname-gitskifftest). `GITSKIFF_HOST` takes an optional `:port` suffix; `GITSKIFF_PROTOCOL` must be `http` or `https` (boot fails on anything else). For Claude MCP testing, opt in to [Local HTTPS](#local-https) |
+| Gitaly            | `GITALY_LISTEN_ADDR`, `GITALY_STORAGE_NAME`, `GITSKIFF_RAILS_URL`                                   | Keep the defaults (`0.0.0.0:9999`, `127.0.0.1`, `http://localhost:3000`)                                                                                                                                                                                                                                      |
+| Internal secret   | `GITSKIFF_INTERNAL_TOKEN`                                                                           | Any random string, e.g. `openssl rand -hex 32`. Rails, Gitaly, both gates, the hooks and lfsd all read it from `.env`: the templates are re-rendered on every `bin/dev` start, so there is nothing to copy around. A stale rendered config shows up as 401s from `/api/v1/internal/*`                         |
+| LFS               | `GITSKIFF_LFS_URL`                                                                                  | `http://127.0.0.1:3356`                                                                                                                                                                                                                                                                                       |
+| SMTP              | `SMTP_*`                                                                                            | Keep the defaults: `localhost:1025`, which is Mailpit, no auth                                                                                                                                                                                                                                                |
+| MinIO             | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_REGION`                            | Keep the defaults. `minioadmin` / `minioadmin` matches the root user that `Procfile.dev` starts MinIO with                                                                                                                                                                                                    |
+| Record encryption | `ACTIVE_RECORD_ENCRYPTION_*`                                                                        | **Required for webhooks**: `WebHook` encrypts `url`, `auth_secret` and `custom_headers`. Generate with `bin/rails db:encryption:init` and paste the three values. Don't change them later, or existing webhooks can't be decrypted                                                                            |
+| RSA keys          | `ASK_UUID_PUBLIC_KEY`, `ASK_GITSKIFF_PUBLIC_KEY`, `ASK_POLICY_PRIVATE_KEY`, `ASK_POLICY_PUBLIC_KEY` | Feed `config/access_secret_key.yml` for RSA-signed requests (`Auth::RsaService`). The placeholders are enough for normal development. To get real values, generate a pair (see below)                                                                                                                         |
+| Auto-generated    | `SECRET_KEY_BASE`, `GITSKIFF_INTERNAL_TOKEN`, `ACTIVE_RECORD_ENCRYPTION_*`, `SSH_GATE_STATUS_TOKEN` | Optional: any left unset in `.env` are filled by `bin/gen-secrets` from stable files under `tmp/secrets/` — the `bin/dev` / `bin/test` counterpart of `docker/secrets/init.sh`. Delete `tmp/secrets/` only if you accept invalidating whatever those keys signed or encrypted                                 |
 
 RSA key pair in the format `access_secret_key.yml` expects (Base64 of the PEM, like `Auth::RsaService#create_kes`):
 
@@ -183,15 +183,15 @@ bin/rails db:seed
 
 `db:seed` loads every file in `db/seeds/` in order. All of them are idempotent:
 
-| Seed | Creates |
-|------|---------|
-| `001_admin_user.rb` | The super-admin account, unless one exists: `administrator` / `admin@gitskiff.com`, overridable with `ADMIN_USERNAME` / `ADMIN_EMAIL`. Initial password `gitskiff123` (`User::INITIAL_PASSWORD`), which must be changed at the first sign-in |
-| `002_ticket_data.rb` | Ticket presets: priorities, states, types, fields |
-| `003_team_roles.rb` | The five shared system team roles |
+| Seed                 | Creates                                                                                                                                                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `001_admin_user.rb`  | The super-admin account, unless one exists: `administrator` / `admin@gitskiff.com`, overridable with `ADMIN_USERNAME` / `ADMIN_EMAIL`. Initial password `gitskiff123` (`User::INITIAL_PASSWORD`), which must be changed at the first sign-in |
+| `002_ticket_data.rb` | Ticket presets: priorities, states, types, fields                                                                                                                                                                                            |
+| `003_team_roles.rb`  | The five shared system team roles                                                                                                                                                                                                            |
 
-**Demo data** (`db/seeds/demo/`, not loaded by `db:seed`): a *Demo Team* owned
+**Demo data** (`db/seeds/demo/`, not loaded by `db:seed`): a _Demo Team_ owned
 by the super admin, three members (`demo-alice` / `demo-bob` / `demo-carol`,
-initial password `gitskiff123`, changed at the first sign-in), *Demo sprint* with one ticket per type and a few
+initial password `gitskiff123`, changed at the first sign-in), _Demo sprint_ with one ticket per type and a few
 knowledge-base documents in folders. The content explains the features it
 uses and is ordinary data, small enough to edit or delete. Nothing it creates
 publishes events or sends notifications.
@@ -219,6 +219,7 @@ bin/rails setup:minio     # once, in a second terminal while bin/dev runs: creat
 Open http://gitskiff.test, sign in as `administrator` and register your own user.
 
 Next steps you can take from the UI:
+
 - add an SSH key to push over SSH;
 - create a personal access token (Settings → Access tokens) for HTTP git and the API.
 
@@ -230,19 +231,19 @@ bin/dev
 
 `bin/dev` installs foreman if it is missing, then starts everything in `Procfile.dev`:
 
-| Process | Port | What |
-|---------|------|------|
-| `web` | 3000 | Rails (puma), bound to `0.0.0.0` |
-| `css` | – | Tailwind watcher |
-| `worker` | – | Sidekiq. Queues: `post_receive`, `mailer`, `system_hook`, `repo_web_hook`, `common`, `default` |
-| `gitaly` | 9999 | Git storage (gRPC). Renders its config and the hook configs first |
-| `http-gate` | 3001 | Git smart HTTP |
-| `ssh-gate` | 3002 | Git SSH |
-| `lfs` | 3356 | LFS server |
-| `mcp` | 3005 | MCP server for AI agents |
-| `minio` | 9000, console 127.0.0.1:9001 | Object storage (LFS, attachments, avatars). Console login `minioadmin` / `minioadmin` |
-| `mailpit` | 127.0.0.1:1025 SMTP, http://localhost:8025 UI | Catches every dev mail. Kept in memory only |
-| `nginx` | 80, 443, 22, 2222 | Entry point for `http://gitskiff.test` and git SSH; 443 reserved for optional HTTPS |
+| Process     | Port                                          | What                                                                                           |
+| ----------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `web`       | 3000                                          | Rails (puma), bound to `0.0.0.0`                                                               |
+| `css`       | –                                             | Tailwind watcher                                                                               |
+| `worker`    | –                                             | Sidekiq. Queues: `post_receive`, `mailer`, `system_hook`, `repo_web_hook`, `common`, `default` |
+| `gitaly`    | 9999                                          | Git storage (gRPC). Renders its config and the hook configs first                              |
+| `http-gate` | 3001                                          | Git smart HTTP                                                                                 |
+| `ssh-gate`  | 3002                                          | Git SSH                                                                                        |
+| `lfs`       | 3356                                          | LFS server                                                                                     |
+| `mcp`       | 3005                                          | MCP server for AI agents                                                                       |
+| `minio`     | 9000, console 127.0.0.1:9001                  | Object storage (LFS, attachments, avatars). Console login `minioadmin` / `minioadmin`          |
+| `mailpit`   | 127.0.0.1:1025 SMTP, http://localhost:8025 UI | Catches every dev mail. Kept in memory only                                                    |
+| `nginx`     | 80, 443, 22, 2222                             | Entry point for `http://gitskiff.test` and git SSH; 443 reserved for optional HTTPS            |
 
 If one process exits, foreman stops all of them. The fix is to restart `bin/dev`.
 
@@ -261,14 +262,14 @@ bin/test --name=/events/                             # minitest args pass throug
 
 `bin/test` is the `Procfile.test` counterpart of `bin/dev`: foreman starts every dependency, the `test` process waits for the gitaly (`bin/rails integration:db`), rebuilds `gitskiff_test` from scratch (drop / create / **migrate** an empty database + demo fixtures from `db/seeds`), then runs `bin/rails test` — unit and integration suites alike. When the test process exits, foreman kills the whole stack, `--rm` minio container included. Test data is prepared by the cases themselves (`IntegrationTests::Fixtures`); the run result is all you need to look at.
 
-| Process | Port | What |
-|---------|------|------|
-| `internal-api-stub` | 9999 | Stand-in for the Rails internal API — gitaly's receive hooks call back into Rails on every ref update. Service writes get allow-all answers; the checks of real git-client pushes are forwarded to the in-process Rails app (see `lib/integration_tests/internal_api_stub.rb`) |
-| `gitaly` | 9998 | Integration gitaly: own storage `tmp/integration_repositories` (wiped every run — dev repositories are never touched), own hooks tree `tmp/integration_hooks` (pre-receive / update point at the stub, post-receive enqueues onto Redis DB 15, drained by the test process) |
-| `http-gate` | 9996 | Git smart HTTP for the git-client cases (`test/integration/git/`, PAT in the remote URL); authorizes against the Rails app the test process serves in-process on 9997 (`IntegrationTests::RailsServer`). Logs in `tmp/integration_gate_logs/` |
-| `nginx` | 127.0.0.1:9993 (HTTP), 9992 (SSH) | The client entry point: the production `docker/nginx` config (upstreams from `docker/nginx/test/`) in the production `nginx:alpine` image, so git, LFS and SSH cases pass the gateway rules like real clients. `bin/integration-nginx` picks the container network (`host` on Linux Docker Engine / CI, `bridge` on macOS and Docker Desktop; override with `INTEGRATION_NGINX_NETWORK`). Logs in `tmp/integration_nginx_logs/` |
-| `minio` | 127.0.0.1:9100, console 9101 | Throwaway `--rm` container (never the `bin/dev` one); the test process overrides `MINIO_ENDPOINT` to it. Buckets are created on demand |
-| `test` | – | `RAILS_ENV=test bin/rails integration:db && bin/rails test ${TEST_ARGS}` — configured by [config/environments/test.rb](environments/test.rb) |
+| Process             | Port                              | What                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `internal-api-stub` | 9999                              | Stand-in for the Rails internal API — gitaly's receive hooks call back into Rails on every ref update. Service writes get allow-all answers; the checks of real git-client pushes are forwarded to the in-process Rails app (see `lib/integration_tests/internal_api_stub.rb`)                                                                                                                                                  |
+| `gitaly`            | 9998                              | Integration gitaly: own storage `tmp/integration_repositories` (wiped every run — dev repositories are never touched), own hooks tree `tmp/integration_hooks` (pre-receive / update point at the stub, post-receive enqueues onto Redis DB 15, drained by the test process)                                                                                                                                                     |
+| `http-gate`         | 9996                              | Git smart HTTP for the git-client cases (`test/integration/git/`, PAT in the remote URL); authorizes against the Rails app the test process serves in-process on 9997 (`IntegrationTests::RailsServer`). Logs in `tmp/integration_gate_logs/`                                                                                                                                                                                   |
+| `nginx`             | 127.0.0.1:9993 (HTTP), 9992 (SSH) | The client entry point: the production `docker/nginx` config (upstreams from `docker/nginx/test/`) in the production `nginx:alpine` image, so git, LFS and SSH cases pass the gateway rules like real clients. `bin/integration-nginx` picks the container network (`host` on Linux Docker Engine / CI, `bridge` on macOS and Docker Desktop; override with `INTEGRATION_NGINX_NETWORK`). Logs in `tmp/integration_nginx_logs/` |
+| `minio`             | 127.0.0.1:9100, console 9101      | Throwaway `--rm` container (never the `bin/dev` one); the test process overrides `MINIO_ENDPOINT` to it. Buckets are created on demand                                                                                                                                                                                                                                                                                          |
+| `test`              | –                                 | `RAILS_ENV=test bin/rails integration:db && bin/rails test ${TEST_ARGS}` — configured by [config/environments/test.rb](environments/test.rb)                                                                                                                                                                                                                                                                                    |
 
 Prerequisites: Redis reachable (fail-fast), the gitaly binary (`golang/build-all.sh`) and the git-hook binaries (`make -C golang/git-hook`) built once. `bin/test` rebuilds the http-gate itself whenever its Go sources are newer than the binary. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset. Docker must be running (minio and nginx are containers). `test/integration/nginx/large_transfer_test.rb` pushes objects above nginx's 100 MB body cap; set `INTEGRATION_LARGE_TRANSFERS=0` to skip it locally.
 
@@ -302,15 +303,15 @@ Repeat the push after changing `docker/Dockerfile.ci` or `Gemfile.lock`. Ctrl+C 
 
 #### Where to find each component
 
-| Component | Access |
-| --- | --- |
-| Gitskiff | `http://gitskiff.test` |
-| Jenkins UI | `http://localhost:8080`, user `admin`, password `JENKINS_ADMIN_PASSWORD`; builds: **gitskiff → Build with Parameters** |
-| Build agent `jenkins-agent` | no host port; **Manage Jenkins → Nodes → docker-agent**, or `docker/compose.sh ci exec -u jenkins jenkins-agent bash` |
-| Build daemon (DinD) | no host port; `docker/compose.sh ci exec docker docker ps` |
-| Image registry | `127.0.0.1:5001`; contents: `curl -s http://127.0.0.1:5001/v2/_catalog` |
-| Stack logs | `tmp/jenkins_logs/compose.log`; one service: `docker/compose.sh ci logs -f jenkins` |
-| Container status | `docker/compose.sh ci ps` |
+| Component                   | Access                                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Gitskiff                    | `http://gitskiff.test`                                                                                                 |
+| Jenkins UI                  | `http://localhost:8080`, user `admin`, password `JENKINS_ADMIN_PASSWORD`; builds: **gitskiff → Build with Parameters** |
+| Build agent `jenkins-agent` | no host port; **Manage Jenkins → Nodes → docker-agent**, or `docker/compose.sh ci exec -u jenkins jenkins-agent bash`  |
+| Build daemon (DinD)         | no host port; `docker/compose.sh ci exec docker docker ps`                                                             |
+| Image registry              | `127.0.0.1:5001`; contents: `curl -s http://127.0.0.1:5001/v2/_catalog`                                                |
+| Stack logs                  | `tmp/jenkins_logs/compose.log`; one service: `docker/compose.sh ci logs -f jenkins`                                    |
+| Container status            | `docker/compose.sh ci ps`                                                                                              |
 
 `bin/dev --ci` runs the standalone stack (Compose project `gitskiff-ci`), hence `docker/compose.sh ci ...` for every command above. Jenkins reaches this `bin/dev` as `gitskiff.test` through `host-gateway`. Check checkout access once the stack is up:
 
@@ -414,15 +415,15 @@ The upstream processes come from the same file: `http-gate` (:3001), `ssh-gate` 
 
 Development runs the same nginx config as the production `gateway` service. Only the env directory mounted at `/etc/nginx/env` differs: `docker/nginx/dev/` here, `docker/nginx/prod/` in compose.
 
-| File | Role |
-|------|------|
-| `nginx.conf` | Top level (shared): logs to stdout/stderr, `client_max_body_size 100m`, gzip; includes `env/upstreams.conf` + `conf.d/*.conf` in `http {}` and `env/ssh_upstream.conf` + `stream.d/*.conf` in `stream {}` |
-| `conf.d/gitskiff.conf` | The web vhost (shared) |
-| `stream.d/ssh.conf` | TCP proxy for git SSH (shared): `listen 22` → upstream `gitskiff_ssh` |
-| `proxy_params` | Proxy headers and buffer sizes shared by every location |
-| `dev/upstreams.conf`, `dev/ssh_upstream.conf` | Upstreams on the host: `host.docker.internal:3000` (Rails), `:3001` (http-gate), `:3005` (mcp), `:3002` (ssh-gate) |
-| `dev/tls.conf.example` | Optional 443 listener with the mkcert certificate; copy to gitignored `dev/tls.conf` to enable |
-| `dev/certs/` | Optional mkcert certificate and key, gitignored ([Local HTTPS](#local-https)) |
+| File                                          | Role                                                                                                                                                                                                      |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nginx.conf`                                  | Top level (shared): logs to stdout/stderr, `client_max_body_size 100m`, gzip; includes `env/upstreams.conf` + `conf.d/*.conf` in `http {}` and `env/ssh_upstream.conf` + `stream.d/*.conf` in `stream {}` |
+| `conf.d/gitskiff.conf`                        | The web vhost (shared)                                                                                                                                                                                    |
+| `stream.d/ssh.conf`                           | TCP proxy for git SSH (shared): `listen 22` → upstream `gitskiff_ssh`                                                                                                                                     |
+| `proxy_params`                                | Proxy headers and buffer sizes shared by every location                                                                                                                                                   |
+| `dev/upstreams.conf`, `dev/ssh_upstream.conf` | Upstreams on the host: `host.docker.internal:3000` (Rails), `:3001` (http-gate), `:3005` (mcp), `:3002` (ssh-gate)                                                                                        |
+| `dev/tls.conf.example`                        | Optional 443 listener with the mkcert certificate; copy to gitignored `dev/tls.conf` to enable                                                                                                            |
+| `dev/certs/`                                  | Optional mkcert certificate and key, gitignored ([Local HTTPS](#local-https))                                                                                                                             |
 
 **`conf.d/gitskiff.conf`**: `listen 80 default_server;` plus `include env/tls*.conf` (optional 443 listener), `server_name _;`. The wildcard does not match `tls.conf.example`, so HTTP needs no certificate.
 
@@ -430,16 +431,17 @@ Development runs the same nginx config as the production `gateway` service. Only
 - `default_server` + `server_name _` make it the catch-all, so `http://127.0.0.1` and any hostname work.
 - Locations, most specific first:
 
-  | Location | Upstream |
-  |----------|----------|
-  | `^~ /assets/` | Files from the `assets_public` volume (production only); falls through to Rails when the file is missing, which is always the case in development |
-  | `~ ^/[^/]+/[^/]+/info/lfs/` | `gitskiff_gate` (http-gate, which authorizes and signs the request on to lfsd); body size unlimited, buffering off, 600s timeout |
-  | `~ …/(info/refs\|git-upload-pack\|git-receive-pack)$` | `gitskiff_gate` (http-gate); body size unlimited, buffering off, 300s timeout. These paths don't exist in Rails routes |
-  | `= /mcp`, `= /.well-known/oauth-protected-resource/mcp` | `gitskiff_mcp`; buffering off and 1h timeouts on `/mcp` for SSE streams. The API's metadata (`…/api/v2`) stays on Rails |
-  | `= /cable` | `gitskiff_rails`, with `Upgrade` / `Connection "upgrade"` headers and 1h timeouts (ActionCable / Turbo Streams: inbox, delivery-page refreshes) |
-  | `/` | `gitskiff_rails`; 120s timeout |
+  | Location                                                | Upstream                                                                                                                                          |
+  | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `^~ /assets/`                                           | Files from the `assets_public` volume (production only); falls through to Rails when the file is missing, which is always the case in development |
+  | `~ ^/[^/]+/[^/]+/info/lfs/`                             | `gitskiff_gate` (http-gate, which authorizes and signs the request on to lfsd); body size unlimited, buffering off, 600s timeout                  |
+  | `~ …/(info/refs\|git-upload-pack\|git-receive-pack)$`   | `gitskiff_gate` (http-gate); body size unlimited, buffering off, 300s timeout. These paths don't exist in Rails routes                            |
+  | `= /mcp`, `= /.well-known/oauth-protected-resource/mcp` | `gitskiff_mcp`; buffering off and 1h timeouts on `/mcp` for SSE streams. The API's metadata (`…/api/v2`) stays on Rails                           |
+  | `= /cable`                                              | `gitskiff_rails`, with `Upgrade` / `Connection "upgrade"` headers and 1h timeouts (ActionCable / Turbo Streams: inbox, delivery-page refreshes)   |
+  | `/`                                                     | `gitskiff_rails`; 120s timeout                                                                                                                    |
 
   Regex locations win over the `/` prefix, so normal web traffic is unaffected.
+
 - Dev upstreams are static and resolved once at load through `--add-host`. Don't switch them to `resolve`: the default bridge network has no DNS at 127.0.0.11 (production uses `resolve` on the compose network).
 
 **`proxy_params`**
@@ -497,15 +499,15 @@ None of these are needed for routing, but they decide which links Rails and the 
 
 Change all of these together, then restart `bin/dev`:
 
-| Where | What |
-|-------|------|
-| `/etc/hosts` | the mapped name |
-| `.env` | `GITSKIFF_HOST` (the Rails host allowlist, ActionCable origins, clone URLs and every generated link derive from it — nothing else to edit) |
-| `lfsd.dev.ini.tmpl` | literal `http://gitskiff.test` |
-| `docker/nginx/dev/tls.conf` (optional HTTPS only) | certificate and key filenames for the new hostname |
-| `docker/nginx/dev/certs/` (optional HTTPS only) | generate a new certificate with mkcert; renaming the old certificate does not change its names |
-| Git remotes and client configuration | update local clone URLs, host-specific Git CA configuration, and SSH host aliases |
-| MCP clients and MCP integration settings | update the server/resource URL and `MCP_E2E_BASE_URL`; sign in again because OAuth tokens are resource-bound |
+| Where                                             | What                                                                                                                                       |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/etc/hosts`                                      | the mapped name                                                                                                                            |
+| `.env`                                            | `GITSKIFF_HOST` (the Rails host allowlist, ActionCable origins, clone URLs and every generated link derive from it — nothing else to edit) |
+| `lfsd.dev.ini.tmpl`                               | literal `http://gitskiff.test`                                                                                                             |
+| `docker/nginx/dev/tls.conf` (optional HTTPS only) | certificate and key filenames for the new hostname                                                                                         |
+| `docker/nginx/dev/certs/` (optional HTTPS only)   | generate a new certificate with mkcert; renaming the old certificate does not change its names                                             |
+| Git remotes and client configuration              | update local clone URLs, host-specific Git CA configuration, and SSH host aliases                                                          |
+| MCP clients and MCP integration settings          | update the server/resource URL and `MCP_E2E_BASE_URL`; sign in again because OAuth tokens are resource-bound                               |
 
 When migrating an existing checkout from the demo domain to the local one:
 
@@ -517,15 +519,15 @@ When migrating an existing checkout from the demo domain to the local one:
 
 ### Troubleshooting
 
-| Symptom | Cause |
-|---------|-------|
-| "Blocked hosts: gitskiff.test" | `config.hosts << 'gitskiff.test'` missing from `development.rb` |
-| Site unreachable while a system proxy runs (Shadowrocket, Surge, Clash, …) | The proxy resolves `gitskiff.test` on its remote side, where the `/etc/hosts` entry does not exist. Add a DIRECT rule for the name (Shadowrocket: config → rules → `DOMAIN-SUFFIX,gitskiff.test,DIRECT`, and `IP-CIDR,127.0.0.0/8,DIRECT,no-resolve` for the loopback range), or switch the proxy off while working on the local stack |
-| Connection refused on `http://gitskiff.test` | nginx container not running (Docker / OrbStack down, or port 80 taken — check with `lsof -nP -iTCP:80 -sTCP:LISTEN`) |
-| nginx exits with `cannot load certificate "/etc/nginx/env/certs/gitskiff.test.pem"` | Optional `dev/tls.conf` enabled without a certificate; remove that local config to use default HTTP, or complete [Local HTTPS](#local-https) |
-| 502 Bad Gateway | Rails / gate on the host not up yet, or not bound to `0.0.0.0` |
-| Pages load but nothing updates live | ActionCable origin rejected (`allowed_request_origins`) or the `/cable` location missing |
-| Links in mail / webhooks point at `localhost` | `GITSKIFF_HOST` not set in `.env` |
+| Symptom                                                                             | Cause                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Blocked hosts: gitskiff.test"                                                      | `config.hosts << 'gitskiff.test'` missing from `development.rb`                                                                                                                                                                                                                                                                        |
+| Site unreachable while a system proxy runs (Shadowrocket, Surge, Clash, …)          | The proxy resolves `gitskiff.test` on its remote side, where the `/etc/hosts` entry does not exist. Add a DIRECT rule for the name (Shadowrocket: config → rules → `DOMAIN-SUFFIX,gitskiff.test,DIRECT`, and `IP-CIDR,127.0.0.0/8,DIRECT,no-resolve` for the loopback range), or switch the proxy off while working on the local stack |
+| Connection refused on `http://gitskiff.test`                                        | nginx container not running (Docker / OrbStack down, or port 80 taken — check with `lsof -nP -iTCP:80 -sTCP:LISTEN`)                                                                                                                                                                                                                   |
+| nginx exits with `cannot load certificate "/etc/nginx/env/certs/gitskiff.test.pem"` | Optional `dev/tls.conf` enabled without a certificate; remove that local config to use default HTTP, or complete [Local HTTPS](#local-https)                                                                                                                                                                                           |
+| 502 Bad Gateway                                                                     | Rails / gate on the host not up yet, or not bound to `0.0.0.0`                                                                                                                                                                                                                                                                         |
+| Pages load but nothing updates live                                                 | ActionCable origin rejected (`allowed_request_origins`) or the `/cable` location missing                                                                                                                                                                                                                                               |
+| Links in mail / webhooks point at `localhost`                                       | `GITSKIFF_HOST` not set in `.env`                                                                                                                                                                                                                                                                                                      |
 
 ## Local HTTPS
 
@@ -598,34 +600,33 @@ HTTP does not require a CA or disabling Git's certificate verification.
 
 Tools with their own CA bundle need the mkcert root CA explicitly. `$(mkcert -CAROOT)/rootCA.pem` is the file (on macOS `~/Library/Application Support/mkcert/rootCA.pem`).
 
-| Client | Setting |
-|--------|---------|
-| Claude Code (and other Node-based MCP clients) | Start it with `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude`, or export the variable in your shell profile. It takes a single file: if it already points at another CA (e.g. a corporate proxy CA), concatenate both into one bundle and point it there. Register the server as `claude mcp add -s user --transport http gitskiff https://gitskiff.test/mcp` |
-| git (Homebrew / OpenSSL builds) | `git config --global http."https://gitskiff.test/".sslCAInfo "$(mkcert -CAROOT)/rootCA.pem"`; scoped to this host, other remotes keep the system CAs |
-| MCP integration (`bin/test test/integration/mcp`) | `MCP_E2E_BASE_URL=https://gitskiff.test` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env` |
-| Ruby / curl scripts in general | `SSL_CERT_FILE` / `--cacert` with the same file |
+| Client                                            | Setting                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code (and other Node-based MCP clients)    | Start it with `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude`, or export the variable in your shell profile. It takes a single file: if it already points at another CA (e.g. a corporate proxy CA), concatenate both into one bundle and point it there. Register the server as `claude mcp add -s user --transport http gitskiff https://gitskiff.test/mcp` |
+| git (Homebrew / OpenSSL builds)                   | `git config --global http."https://gitskiff.test/".sslCAInfo "$(mkcert -CAROOT)/rootCA.pem"`; scoped to this host, other remotes keep the system CAs                                                                                                                                                                                                                      |
+| MCP integration (`bin/test test/integration/mcp`) | `MCP_E2E_BASE_URL=https://gitskiff.test` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env`                                                                                                                                                                                                                                                                                |
+| Ruby / curl scripts in general                    | `SSL_CERT_FILE` / `--cacert` with the same file                                                                                                                                                                                                                                                                                                                           |
 
 ### Troubleshooting
 
-| Symptom | Cause |
-|---------|-------|
-| Browser shows "Your connection is not private" | `mkcert -install` not run, or the certificate was issued by another machine's CA |
-| Claude Code: `Refusing to send credentials to non-https token endpoint` | `GITSKIFF_PROTOCOL` not `https`, or the server was registered with an http URL |
-| Claude Code / git: `unable to verify the first certificate`, `self signed certificate in certificate chain` | The client doesn't trust the mkcert CA, see the table above |
-| MCP 401 right after switching to https | Token bound to the old http resource. Sign in again (`/mcp` → Authenticate) |
+| Symptom                                                                                                     | Cause                                                                            |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Browser shows "Your connection is not private"                                                              | `mkcert -install` not run, or the certificate was issued by another machine's CA |
+| Claude Code: `Refusing to send credentials to non-https token endpoint`                                     | `GITSKIFF_PROTOCOL` not `https`, or the server was registered with an http URL   |
+| Claude Code / git: `unable to verify the first certificate`, `self signed certificate in certificate chain` | The client doesn't trust the mkcert CA, see the table above                      |
+| MCP 401 right after switching to https                                                                      | Token bound to the old http resource. Sign in again (`/mcp` → Authenticate)      |
 
 ## Frontend
 
 Rails 8 Turbo + Stimulus + Tailwind CSS (Propshaft, Importmap).
 
-| Path | Purpose |
-|------|---------|
-| `app/views/` | ERB templates |
-| `app/javascript/application.js` | JS entrypoint |
-| `app/javascript/controllers/` | Stimulus controllers |
-| `config/importmap.rb` | Importmap pins |
-| `vendor/javascript/` | Vendored JS libraries |
-
+| Path                            | Purpose               |
+| ------------------------------- | --------------------- |
+| `app/views/`                    | ERB templates         |
+| `app/javascript/application.js` | JS entrypoint         |
+| `app/javascript/controllers/`   | Stimulus controllers  |
+| `config/importmap.rb`           | Importmap pins        |
+| `vendor/javascript/`            | Vendored JS libraries |
 
 ## Permissions
 
