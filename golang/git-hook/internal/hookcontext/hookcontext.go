@@ -38,7 +38,7 @@ type HookContext struct {
 	GLID              string
 	AppSession        string
 	PathWithNamespace string
-	HookExtend        bool
+	PushChecks        bool
 	// IncomingObjectDir is the absolute path of the quarantine objects
 	// directory holding the newly pushed objects.
 	IncomingObjectDir string
@@ -172,8 +172,8 @@ func (hc *HookContext) formatFromEnv() error {
 		hc.StorageName = os.Getenv(ENV_GIT_STORAGE_NAME)
 	}
 
-	if extend, ok := os.LookupEnv(ENV_ENABLE_PUSH_CHECKS); ok {
-		hc.HookExtend = extend == "1" || extend == "true" || extend == "Yes"
+	if enabled, ok := os.LookupEnv(ENV_ENABLE_PUSH_CHECKS); ok {
+		hc.PushChecks = enabled == "1" || enabled == "true" || enabled == "Yes"
 	}
 
 	return nil

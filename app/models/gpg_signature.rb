@@ -98,8 +98,6 @@ class GpgSignature < ActiveRecord::Base
     case gpg_key_primary_keyid
     when GpgKey::GITHUB_PRIMARY_KEYID
       'github'
-    when GpgKey::GITSKIFF_PRIMARY_KEYID
-      'gitskiff'
     else
       ''
     end

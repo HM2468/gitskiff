@@ -23,8 +23,7 @@ class GpgKey < ActiveRecord::Base
   KEY_PREFIX           = '-----BEGIN PGP PUBLIC KEY BLOCK-----'
   KEY_SUFFIX           = '-----END PGP PUBLIC KEY BLOCK-----'
   GITHUB_PRIMARY_KEYID = '4AEE18F83AFDEB23'
-  GITSKIFF_PRIMARY_KEYID  = '0000000000000000'
-  PLATFORMS            = [ GITHUB_PRIMARY_KEYID, GITSKIFF_PRIMARY_KEYID ]
+  PLATFORMS            = [ GITHUB_PRIMARY_KEYID ]
 
   belongs_to :user
   has_many :gpg_signatures

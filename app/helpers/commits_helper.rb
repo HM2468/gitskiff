@@ -38,8 +38,7 @@ module CommitsHelper
     'unverified'         => 'This commit is signed with an unverified signature',
     'unverified_key'     => 'This user has not uploaded their public key',
     'verified'           => "This commit is signed with the committer's verified signature",
-    'github'             => "This commit was created on GitHub.com and signed with GitHub's verified signature.",
-    'gitskiff'           => "This commit was created on gitskiff.com and signed with Gitskiff's verification signature."
+    'github'             => "This commit was created on GitHub.com and signed with GitHub's verified signature."
   }.freeze
 
   def commit_signature_title(signature)

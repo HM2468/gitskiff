@@ -28,8 +28,8 @@ func NewExecutor(hc *hookcontext.HookContext, c *Config) *Executor {
 
 func (e *Executor) Exec(refName, oldrev, newrev string) error {
 	// skip all check
-	if !e.hc.HookExtend {
-		debug.Fprintln(os.Stderr, "[EXEC] skip all check because hook extend: ", e.hc.HookExtend)
+	if !e.hc.PushChecks {
+		debug.Fprintln(os.Stderr, "[EXEC] skip all checks because push checks are disabled: ", e.hc.PushChecks)
 		return nil
 	}
 
