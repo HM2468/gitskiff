@@ -63,6 +63,26 @@ class Repos::ImportServiceTest < ActiveSupport::TestCase
     assert_match(/local network/i, result.message)
   end
 
+  test 'a repository on this instance imports without a slow-import notice' do
+    result = service(import_url: "git://#{Settings.gitskiff.host}/team/repo").try_repo_import
+
+    assert result.success?
+    assert_equal '', result.message
+  end
+
+  test 'other hosts get the slow-import notice naming the site' do
+    {
+      'git://github.com/owner/repo' => 'github.com',
+      'git://www.gitlab.com/owner/repo' => 'gitlab.com',
+      'git://git.example.com/owner/repo' => 'Third-party Git'
+    }.each do |url, site|
+      result = service(import_url: url).try_repo_import
+
+      assert result.success?, url
+      assert_includes result.message, "from #{site},", url
+    end
+  end
+
   test 'caches the preflight result under cache_key' do
     svc = service(import_url: 'ftp://example.com/repo.git')
     result = svc.try_repo_import_with_cache

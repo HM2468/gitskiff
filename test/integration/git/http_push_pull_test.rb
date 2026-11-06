@@ -46,6 +46,18 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
     end
   end
 
+  # An API-audience OAuth token works as the password with the owner's
+  # username or the conventional oauth2; any other username is refused
+  def test_clone_with_oauth_token
+    client = IntegrationTests::Fixtures.oauth_client(user: alice, scopes: 'repo:read')
+    token = OauthAccessToken.create!(application: client, resource_owner_id: alice.id, expires_in: 3600,
+                                     scopes: 'repo:read').plaintext_token
+
+    assert git_clone_result(repo, user: alice, token:, username: 'oauth2').success?
+    assert git_clone_result(repo, user: alice, token:).success?
+    refute git_clone_result(repo, user: alice, token:, username: 'gitskiff.com').success?
+  end
+
   def test_anonymous_clone_of_public_repo
     assert git_clone_result(public_repo, user: nil).success?
   end

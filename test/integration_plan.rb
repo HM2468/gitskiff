@@ -132,6 +132,7 @@ module IntegrationPlan
           integration/pulls/merge_methods_test.rb
           integration/pulls/conflicts_test.rb
           lib/gitskiff/url_blocker_test.rb
+          lib/gitskiff/submodule_links_test.rb
           integration/api/v2/openapi_spec_test.rb
           integration/api/v2/mcp_tokens_test.rb
           integration/oauth_discovery_test.rb

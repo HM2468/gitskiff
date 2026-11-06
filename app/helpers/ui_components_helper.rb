@@ -342,10 +342,10 @@ module UiComponentsHelper
     _ui_field_wrap(field, label:, label_for: input_id, hint:, error:, required:)
   end
 
-  # Text input with a static suffix tip on the right (e.g. ".gitskiff.com").
+  # Text input with a static suffix tip on the right (e.g. ".example.com").
   #
   # Usage:
-  #   <%= ui_input_with_tip(:domain, tip: ".gitskiff.com", label: "Subdomain") %>
+  #   <%= ui_input_with_tip(:domain, tip: ".example.com", label: "Subdomain") %>
   def ui_input_with_tip(attr, tip:, f: nil, label: nil, hint: nil, error: nil,
                         size: :md, required: false, disabled: false,
                         placeholder: nil, value: nil, id: nil, name: nil,

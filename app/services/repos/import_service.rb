@@ -54,11 +54,12 @@ module Repos
           end
         end
 
-        uri.host =~ /((gitskiff|github|gitskiff|bitbucket)\.com)$/
-        if $1 == 'gitskiff.com'
+        # Repositories on this instance import locally; any other host may be slow
+        if uri.host == ::Settings.gitskiff.host
           message = ''
         else
-          message = ('You are trying to import a repository from %{site}, and there may be slow import tickets due to network reasons.' % { site: $1 || 'Third-party Git' })
+          site = uri.host.to_s[/(?:github|gitlab|bitbucket)\.com\z/] || 'Third-party Git'
+          message = ('You are trying to import a repository from %{site}, and there may be slow import tickets due to network reasons.' % { site: })
         end
         ServiceResponse.success(message:, payload: { result: 'success', message: })
       rescue Gitskiff::HttpRequest::TimeoutError

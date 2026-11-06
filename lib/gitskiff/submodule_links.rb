@@ -2,7 +2,7 @@
 
 module Gitskiff
   class SubmoduleLinks
-    STANDARD_LINK_HOSTS = %w[gitskiff.com].freeze
+    STANDARD_LINK_HOSTS = %w[github.com gitlab.com].freeze
 
     Urls = Struct.new(:web, :tree)
 
@@ -68,7 +68,7 @@ module Gitskiff
         end
         uri
       elsif match = %r{\A\w*@([a-zA-Z0-9._-]*):([^\s]*)\Z}.match(url)
-        # git@gitskiff.com:username/sample.git
+        # git@example.com:username/sample.git
         # xxx@xxxxx.xxx:xxx/xxx
         host = match[1]
         path = match[2].start_with?('/') ? match[2] : "/#{match[2]}"

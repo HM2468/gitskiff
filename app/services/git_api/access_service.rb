@@ -171,8 +171,7 @@ module GitApi
       raise_error!(OAUTH_TOKEN_MISSING_SCOPE) unless oauth_access.allows?(wiki? ? 'wiki' : 'repo', push? ? 'write' : 'read')
 
       user = oauth_access.user
-      if user.username != @username && user.email != @username &&
-        @username != 'oauth2' && @username != 'gitskiff.com'
+      if user.username != @username && user.email != @username && @username != 'oauth2'
         raise_error!(MSG_INVALID_USERNAME)
       end
 
