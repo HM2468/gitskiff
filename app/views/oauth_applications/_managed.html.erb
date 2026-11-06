@@ -32,7 +32,7 @@
   </div>
 
   <% if @applications.empty? %>
-    <%= render 'shared/empty_state', icon: :oauth_app,
+    <%= render 'shared/empty_state', icon: :apps,
           title: t('profiles.oauth_applications.empty_title'),
           description: t('profiles.oauth_applications.empty_description') %>
   <% else %>
@@ -42,7 +42,7 @@
           <% if app.logo_url %>
             <%= image_tag app.logo_url, size: '40x40', class: 'shrink-0 rounded-lg object-cover', alt: app.name %>
           <% else %>
-            <%= remix_icon(:oauth_app, extra_class: 'shrink-0 pt-0.5 text-2xl text-gray-400') %>
+            <%= remix_icon(:apps, extra_class: 'shrink-0 pt-0.5 text-2xl text-gray-400') %>
           <% end %>
           <div class="min-w-0 flex-1">
             <div class="mb-1 flex flex-wrap items-center gap-2" data-controller="clipboard" data-clipboard-text-value="<%= app.uid %>">
