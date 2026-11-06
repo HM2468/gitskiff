@@ -51,6 +51,7 @@ module GitObject
 
     attr_reader :storage, :gl_repository, :relative_path, :gl_repo_path
 
+    # This initializer method is only used on the client side (the Rails app).
     # Gitaly-ruby uses a different initializer.
     # gl_repository: repo-<id>, wiki_space-<id>
     # gl_repo_path: gitskiff/gitskiff

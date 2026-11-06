@@ -31,6 +31,18 @@ GitSkiff-authored code and to GitSkiff modifications of them.
    - vendor/gems/gitaly — Gitaly Ruby client (MIT, GitLab)
    - vendor/javascript/swagger-ui — Swagger UI (Apache-2.0, see its LICENSE)
    - vendor/gitignore — github/gitignore templates (CC0-1.0, see its LICENSE)
+   - vendor/javascript/mermaid — Mermaid (MIT) and DOMPurify (Apache-2.0 OR
+     MPL-2.0), bundled; license texts in its THIRD_PARTY_NOTICES.txt
+
+--------------------------------------------------------------------------------
+4. GitLab Community Edition — Git-facing Rails modules
+
+   Used as: code derived from GitLab CE around release 13.12, renamed and
+   adapted (lib/git_object/, lib/gitaly_client/, app/git/ and the other files
+   listed in docs/attribution.md).
+   Upstream: https://gitlab.com/gitlab-org/gitlab-foss
+   License: MIT, Copyright (c) 2011-present GitLab B.V. (now GitLab Inc.)
+   Full text: LICENSES/GitLab-CE-MIT.txt
 
 All other dependencies (Ruby gems, Go modules, JavaScript packages) are fetched
 at build time and remain under their own licenses.

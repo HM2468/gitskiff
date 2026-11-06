@@ -3,8 +3,8 @@
 GitSkiff is a self-hosted Git collaboration platform — repositories, pull
 requests, tickets, sprints and a knowledge base in one system — built with Ruby
 on Rails and Go and independently developed by its author. It uses GitLab's
-Gitaly as its repository backend and reuses a few Git-layer modules from GitLab
-CE (see [Origins and Attribution](#origins-and-attribution)).
+Gitaly as its repository backend, and its Git-facing Rails layer is derived
+from GitLab CE (see [Origins and Attribution](#origins-and-attribution)).
 
 GitSkiff is under active development. It should not yet be considered a
 drop-in replacement for mature forges such as GitLab, Gitea or Gogs.
@@ -268,13 +268,14 @@ on the breadth of GitLab, Jira or Confluence.
 
 ## Origins and Attribution
 
-The Rails application, the ticket, sprint, knowledge-base and notification
-systems, API v2 and the MCP server are original work. Gitaly
-(`golang/gitaly`) and the LFS server (`golang/git-lfs`) are forks of MIT-licensed
-upstream projects; the Git gateways and hooks are adapted with reference to
-GitLab Shell and GitLab's hook flow; a few Git-layer Rails modules
-(`lib/git_object/`, `lib/gitaly_client/`, `app/git/`) are derived
-from GitLab CE. The per-component list is in
+The ticket, sprint, knowledge-base, notification and CI/CD systems, API v2,
+OAuth and the MCP server are original work. The repository and pull-request
+domain is modelled on GitLab CE's design and implemented independently; its
+Git-facing layer (`lib/git_object/`, `lib/gitaly_client/`, `app/git/` and a set
+of helpers) is derived from GitLab CE (MIT). Gitaly (`golang/gitaly`) and the
+LFS server (`golang/git-lfs`) are forks of MIT-licensed upstream projects; the
+Git gateways and hooks are adapted with reference to GitLab Shell and GitLab's
+hook flow. The per-component list is in
 [docs/attribution.md](docs/attribution.md).
 
 ---
@@ -321,5 +322,6 @@ or service that competes with it.
 
 For commercial licensing beyond these terms, contact the author.
 
-Third-party components (Gitaly, git-lfs-server and vendored files)
-keep their original licenses; see [NOTICE](NOTICE).
+Third-party components (the GitLab CE-derived modules, Gitaly,
+git-lfs-server and vendored files) keep their original licenses; see
+[NOTICE](NOTICE).
