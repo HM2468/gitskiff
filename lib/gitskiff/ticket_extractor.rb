@@ -18,6 +18,8 @@ module Gitskiff
     TICKET_STATE_TO = '(?<state_to>state(\s+|_|-)to|(状态)?(变|更改|修改|变更|更新)(为)?)'.freeze
 
     # "Link #IAAA,
+    # link https://example.com/team/repo/tickets/IBBB,
+    # close https://example.com/team/home/tickets?id=ICCC&a=b,
     # close #IDDD,
     # comment #IEEE"
     #

@@ -62,6 +62,7 @@ module Gitskiff
 
       def gpgme_signature
         GPGME::Crypto.new.verify(signature_text, signed_text:) do |verified_signature|
+          # Return the first signature for now
           break verified_signature
         end
       rescue GPGME::Error

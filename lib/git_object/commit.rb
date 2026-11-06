@@ -50,7 +50,6 @@ module GitObject
       #   Commit.find(repo, '29eda46b')
       #
       #   Commit.find(repo, 'master')
-      #
       def find(repo, commit_id = 'HEAD')
         # Already a commit?
         return commit_id if commit_id.is_a?(GitObject::Commit)

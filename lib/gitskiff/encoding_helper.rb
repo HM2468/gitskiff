@@ -13,7 +13,6 @@ module Gitskiff
     # truncates a diff in the middle of a multibyte character. In this case
     # CharlockHolmes will try to guess the encoding and will likely suggest an
     # obscure encoding with low confidence.
-    # There is a lot more info with this merge request:
     ENCODING_CONFIDENCE_THRESHOLD = 60
 
     def encode!(message)

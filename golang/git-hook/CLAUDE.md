@@ -45,3 +45,4 @@ config/              # Example yaml config for each hook, generated from .exampl
 
 ## Removed features (do not reintroduce)
 
+proc-receive (automatic PR creation for review branches), force-push grace count, distribution packaging, commit_filter (minimize_diff/skip_has_contains), Jira/Polarion commit message filtering, private email checks, repo total size limit (project_limitsize), the post-receive create-PR URL hint, GOPRIVATE config, remote diff extended filter (remote_extend_filter), i18n (client-facing text is now hardcoded in English).

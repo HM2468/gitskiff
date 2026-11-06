@@ -7,9 +7,6 @@ module GitObject
   # Git commands need during internal API calls made from the Git
   # pre-receive push hook.
   #
-  # See
-  # for more information.
-  #
   # This class is thread-safe via Gitskiff::SafeRequestStore.
   class HookEnv
     WHITELISTED_VARIABLES = %w[

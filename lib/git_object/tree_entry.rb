@@ -11,7 +11,6 @@ module GitObject
     class << self
       # Get list of tree objects
       # for repository based on commit sha and path
-      #
       def where(repository, sha, path = nil, recursive = false, pagination_params = nil)
         path = nil if path == '' || path == '/'
 
