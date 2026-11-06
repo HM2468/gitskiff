@@ -1,0 +1,42 @@
+<% title t('profiles.mcp.page_title') %>
+<% mcp_url = OauthResources.mcp %>
+<%# Like the API docs snippets: a literal client command, not translatable text %>
+<% mcp_example = <<~TXT
+  # Example: connect Claude Code
+  claude mcp add -s user --transport http gitskiff #{mcp_url}
+TXT
+%>
+<% manage_link = link_to t('profiles.mcp.manage_link'),
+      profile_authorized_applications_path(namespace: current_user.username),
+      class: 'font-medium text-blue-600 hover:text-blue-700 hover:underline' %>
+
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-gray-900"><%= t('profiles.mcp.page_title') %></h1>
+    <p class="mt-1 text-sm text-gray-500"><%= t('profiles.mcp.page_subtitle') %></p>
+  </div>
+
+  <div class="rounded-lg border border-gray-200 bg-white px-6 py-5">
+    <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.mcp.flow_title') %></h2>
+    <p class="mt-2 text-sm leading-6 text-gray-600">
+      <%= t('profiles.mcp.flow_body_html', link: manage_link) %>
+    </p>
+  </div>
+
+  <div class="rounded-lg border border-gray-200 bg-white px-6 py-5">
+    <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.mcp.connect_title') %></h2>
+    <p class="mt-2 mb-3 text-sm leading-6 text-gray-600"><%= t('profiles.mcp.connect_body') %></p>
+    <div class="relative min-w-0">
+      <pre class="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 p-4 pr-12 font-mono text-code text-gray-800"><code><%= mcp_example.chomp %></code></pre>
+      <div class="absolute top-2 right-2">
+        <%= render 'shared/clipboard_btn', text: mcp_example.chomp,
+              btn_class: 'btn-icon btn-icon-sm btn-icon-ghost bg-white/80' %>
+      </div>
+    </div>
+    <div class="mt-4 flex min-w-0 items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
+      <span class="flex-shrink-0 text-xs text-gray-400"><%= t('profiles.mcp.server_label') %></span>
+      <span class="min-w-0 flex-1 truncate font-mono text-sm text-gray-700" title="<%= mcp_url %>"><%= mcp_url %></span>
+      <%= render 'shared/clipboard_btn', text: mcp_url, btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
+    </div>
+  </div>
+</div>

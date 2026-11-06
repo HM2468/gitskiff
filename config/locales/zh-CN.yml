@@ -1204,6 +1204,16 @@ zh-CN:
       namespace_missing: 未找到个人命名空间。
       title: 默认分支
       updated: 默认分支已更新。
+    mcp:
+      connect_body: 将任意 MCP 客户端指向下方服务地址，agent 会自动完成注册和 OAuth 流程。
+      connect_title: 接入 agent
+      flow_body_html: 本实例内置 Model Context Protocol 服务，AI agent 与编程助手可以借此操作你的仓库、工单和百科。你唯一需要做的就是在授权页确认（自助注册的
+        agent 会标记为未验证）——按需授予最小权限，并随时在%{link}中撤销。
+      flow_title: Agent 访问机制
+      manage_link: 设置 → 应用
+      page_subtitle: 通过 MCP 让 AI agent 与编程助手操作你的数据。
+      page_title: AI agent（MCP）
+      server_label: MCP 服务地址
     nav:
       access_tokens: 访问令牌
       account: 账号
@@ -1211,6 +1221,7 @@ zh-CN:
       emails: 邮箱
       initial_branch: 默认分支
       keys: SSH 与 GPG 密钥
+      mcp: AI agent（MCP）
       notifications: 通知
       password: 密码
     oauth_applications:

@@ -15,6 +15,17 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
 
   # --- account information ------------------------------------------------
 
+  def test_mcp_page_shows_server_url_and_agent_flow
+    user = signed_in_user('itest-profile')
+    get settings_path(user, 'mcp')
+    assert_response :success
+
+    assert_includes response.body, OauthResources.mcp
+    assert_includes response.body, 'claude mcp add'
+    # Revocation link points at the applications settings tab
+    assert_includes response.body, "/#{user.username}/settings/applications"
+  end
+
   def test_account_page_and_profile_update
     user = signed_in_user('itest-profile')
     get settings_path(user)

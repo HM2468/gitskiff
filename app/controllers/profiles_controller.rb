@@ -146,6 +146,10 @@ class ProfilesController < ApplicationController
     @namespace = current_user.namespace
   end
 
+  # AI agents (MCP): capability explanation and connect instructions. Static
+  # content — the MCP server URL comes from OauthResources at render time.
+  def mcp; end
+
   def account_confirm
     email = current_user.emails.whole.find_by(confirmation_token: params[:confirmation_token])
 
