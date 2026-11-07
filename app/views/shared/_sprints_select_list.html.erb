@@ -44,13 +44,14 @@
 
   <% if trigger == :button %>
     <button type="button" class="btn btn-primary btn-sm" data-action="click->dropdown#toggle">
-      <%= local_assigns[:trigger_label] %><%= remix_icon(:chevron_down, extra_class: 'ml-1 text-xs') %>
+      <%# Filled .btn-primary trigger: white caret on the global size %>
+      <%= local_assigns[:trigger_label] %><%= remix_icon(:chevron_down, extra_class: 'ml-1 dropdown-caret text-white') %>
     </button>
   <% else %>
     <button type="button" class="<%= trigger_class %>" data-action="click->dropdown#toggle">
       <span class="truncate <%= 'text-gray-400' if selected_sprint.blank? %>"
             data-sprints-select-target="label"><%= selected_sprint&.title || placeholder %></span>
-      <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
+      <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
     </button>
   <% end %>
 

@@ -21,8 +21,12 @@
                 class="flex items-center gap-2 min-w-0 text-sm bg-gray-100 hover:bg-gray-200 rounded-md px-2 py-1.5 transition-colors">
           <%= render 'layouts/header_namespace_avatar', subject: _ns_subject %>
           <span class="text-base font-semibold leading-none text-gray-900 truncate max-w-40"><%= _ns_name %></span>
-          <%# No text-size class: lets the caret 1.4em rule size the glyph (19.6px), matching other dropdown triggers %>
-          <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
+          <%# Tooltip wraps only the caret so it shows when hovering the icon,
+              not the whole trigger. Size + color come from .dropdown-caret. %>
+          <span class="tooltip-wrap inline-flex">
+            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
+            <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.switch_namespace') %></span>
+          </span>
         </button>
         <div data-dropdown-target="menu"
              class="dropdown-menu left-0 hidden w-56 max-h-72 overflow-y-auto">
@@ -70,7 +74,7 @@
                   data-action="click->dropdown#toggle click->repo-switcher#load"
                   class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap ml-0.5"
                   aria-label="<%= t('layouts.header.switch_repository') %>">
-            <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0') %>
+            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
             <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.switch_repository') %></span>
           </button>
           <div data-dropdown-target="menu"
@@ -103,7 +107,7 @@
         <%# Create new dropdown %>
         <% plus_trigger = capture do %>
           <%= remix_icon(:add_large, extra_class: 'text-base leading-none') %>
-          <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0') %>
+          <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
           <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.create_new') %></span>
         <% end %>
         <%= ui_dropdown(trigger_content: plus_trigger, align: :right,

@@ -3,7 +3,9 @@
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <h1 class="page-title"><%= t('cicd.integrations') %></h1>
-    <% integration_trigger = safe_join([tag.span(t('cicd.add_integration')), remix_icon(:chevron_down)]) %>
+    <%# Filled .btn-primary trigger: white caret on the global size %>
+    <% integration_trigger = safe_join([tag.span(t('cicd.add_integration')),
+                                         remix_icon(:chevron_down, extra_class: 'dropdown-caret text-white')]) %>
     <%= ui_dropdown trigger_content: integration_trigger, trigger_class: 'btn btn-md btn-primary', align: :right do %>
       <% Cicd::Integration::PROVIDERS.each do |provider| %>
         <%= link_to t("cicd.providers.#{provider}"), team_cicd_new_path(params[:namespace], provider:), class: dropdown_item_class %>

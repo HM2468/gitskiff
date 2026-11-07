@@ -112,7 +112,9 @@
                         <%= 'disabled' unless mergeable %>
                         class="btn btn-md !rounded-l-none !px-2 border-l <%= mergeable ? 'btn-primary border-l-white/30 cursor-pointer' : 'bg-gray-200 text-gray-400 border-l-white cursor-not-allowed' %>"
                         data-action="click->dropdown#toggle">
-                  <%= remix_icon(:chevron_down, extra_class: 'text-xs') %>
+                  <%# White caret while the primary merge button is enabled;
+                      falls back to the default gray when disabled %>
+                  <%= remix_icon(:chevron_down, extra_class: "dropdown-caret #{'text-white' if mergeable}") %>
                 </button>
                 <div class="dropdown-menu left-0 top-full hidden dropdown-menu-w-lg" data-dropdown-target="menu">
                   <% merge_options.each do |label, value| %>

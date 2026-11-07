@@ -124,7 +124,7 @@
               <span class="h-5 w-5 rounded-full flex-shrink-0" data-ticket-priority-target="dot" style="background-color: <%= current_priority&.color.presence || '#8C92A4' %>"></span>
               <span data-ticket-priority-target="label"><%= current_priority&.display_name || t('tickets.form.unselected') %></span>
             </span>
-            <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
+            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
           </button>
           <div data-dropdown-target="menu" class="dropdown-menu left-0 w-full hidden">
             <% ticket_priorities.each do |priority| %>
@@ -150,7 +150,7 @@
                 <span class="h-5 w-5 rounded-full flex-shrink-0" data-ticket-state-target="dot" style="background-color: <%= @ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>
                 <span data-ticket-state-target="label"><%= @ticket.ticket_state&.display_title %></span>
               </span>
-              <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
+              <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
             </button>
             <div data-dropdown-target="menu" class="dropdown-menu left-0 w-full hidden">
               <% (@ticket.ticket_type&.ticket_states || []).each do |state| %>
@@ -187,7 +187,7 @@
                       <span class="text-gray-400"><%= t('tickets.form.unassigned') %></span>
                     <% end %>
                   </span>
-                  <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
+                  <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
                 <div data-dropdown-target="menu" data-ticket-members-target="assigneeMenu" class="dropdown-menu left-0 w-full hidden">
                   <button type="button"
@@ -238,7 +238,7 @@
                       <span class="text-gray-400"><%= t('tickets.form.unselected') %></span>
                     <% end %>
                   </span>
-                  <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
+                  <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
                 <div data-dropdown-target="menu" data-ticket-members-target="collaboratorMenu" class="dropdown-menu left-0 w-full hidden">
                   <% (@assignable_users || []).reject { |user| user.id == @ticket.assignee_id }.each do |user| %>

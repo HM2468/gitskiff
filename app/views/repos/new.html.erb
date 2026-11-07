@@ -51,7 +51,7 @@
                   <%= render 'shared/avatar', subject: (@selected_namespace&.team? ? @selected_namespace.team : current_user), size: :sm, extra_class: 'w-5 h-5' %>
                 </span>
                 <span class="font-medium text-gray-800 truncate" data-new-repo-target="namespaceLabel"><%= @selected_namespace&.complete_path || current_user.username %></span>
-                <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs ml-auto') %>
+                <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret ml-auto') %>
               </button>
               <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-56">
                 <%= render 'shared/namespace_dropdown_list',
@@ -125,7 +125,7 @@
               <span data-new-repo-target="visibilityLabel">
                 <%= t("repos.new.#{@repo.visibility.presence || 'private'}") %>
               </span>
-              <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+              <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
             </button>
             <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-80 p-1">
               <% %w[public private].each do |v| %>
@@ -172,7 +172,7 @@
                     class="flex h-(--control-height) items-center gap-2 border border-gray-300 rounded-md px-3 bg-white hover:bg-gray-50 transition-colors text-sm min-w-36"
                     data-new-repo-target="gitignoreBtn">
               <span data-new-repo-target="gitignoreLabel"><%= t('repos.new.gitignore_none') %></span>
-              <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs ml-auto') %>
+              <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret ml-auto') %>
             </button>
             <div data-dropdown-target="menu" class="dropdown-menu right-0 bottom-full mb-1 mt-0 hidden w-64 overflow-hidden">
               <div class="dropdown-filter">

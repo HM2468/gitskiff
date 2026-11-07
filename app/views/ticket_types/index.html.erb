@@ -39,7 +39,7 @@
                         class="form-input form-input-borderless flex w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
                         data-action="click->dropdown#toggle">
                   <span class="truncate" data-select-option-label><%= type[:ticket_state_set_name] %></span>
-                  <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+                  <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
                 <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
                   <% @state_set_options.each do |set| %>
@@ -121,7 +121,7 @@
                             class="form-input form-input-borderless flex w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
                             data-action="click->dropdown#toggle">
                       <span class="truncate" data-select-option-label><%= custom_type[:ticket_state_set_name] %></span>
-                      <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+                      <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                     </button>
                     <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
                       <% @state_set_options.each do |set| %>
@@ -246,7 +246,7 @@
                       class="form-input flex w-full items-center justify-between gap-2 hover:bg-gray-50"
                       data-action="click->dropdown#toggle">
                 <span data-select-option-label><%= @state_set_options.first[:name] %></span>
-                <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+                <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
               </button>
               <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full">
                 <% @state_set_options.each do |set| %>
@@ -296,7 +296,7 @@
                         class="form-input flex w-full items-center justify-between gap-2 hover:bg-gray-50"
                         data-action="click->dropdown#toggle">
                   <span data-select-option-label><%= t("ticket_field_value_types.#{@value_types.first}") %></span>
-                  <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+                  <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
                 <div data-dropdown-target="menu" class="dropdown-menu bottom-full mb-1 right-0 hidden max-h-60 w-44 overflow-y-auto">
                   <% @value_types.each do |value_type| %>

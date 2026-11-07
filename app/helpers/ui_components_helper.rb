@@ -51,7 +51,7 @@ module UiComponentsHelper
       else
         concat(remix_icon(icon)) if icon
         concat(tag.span(label, data: { dropdown_target: 'triggerLabel' })) if label
-        concat(remix_icon(:chevron_down, extra_class: 'text-base'))
+        concat(remix_icon(:chevron_down, extra_class: 'dropdown-caret'))
       end
     end
 
@@ -93,7 +93,7 @@ module UiComponentsHelper
                         class: trigger_class,
                         data: { action: 'click->dropdown#toggle' }) do
         concat tag.span(selected_pair&.first, class: 'truncate', data: { select_dropdown_target: 'label' })
-        concat remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0')
+        concat remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0')
       end)
       concat(tag.div(class: "dropdown-menu left-0 hidden #{width_class}", data: { dropdown_target: 'menu' }) do
         safe_join(options.map do |label, value|

@@ -104,7 +104,7 @@
               <span class="text-gray-400" data-label-select-target="placeholder"><%= t('repos.pull_requests.new.labels_placeholder') %></span>
               <span class="contents" data-label-select-target="chips"></span>
             </span>
-            <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
+            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
           </button>
           <div class="dropdown-menu left-0 hidden dropdown-menu-w-md max-h-64 overflow-y-auto" data-dropdown-target="menu">
             <% if @label_options.any? %>

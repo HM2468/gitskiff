@@ -11,7 +11,7 @@
     <span class="w-full flex items-center gap-2 min-w-0 rounded-md bg-gray-100 group-hover:bg-gray-200 px-2 py-1 transition-colors">
       <span class="h-5 w-5 rounded-full flex-shrink-0" data-ticket-state-target="dot" style="background-color: <%= ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>
       <span class="truncate flex-1" data-ticket-state-target="label"><%= ticket.ticket_state&.display_title %></span>
-      <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
+      <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
     </span>
   </button>
   <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm hidden">

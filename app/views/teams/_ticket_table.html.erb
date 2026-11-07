@@ -39,7 +39,7 @@
             <% end %>
             <span class="truncate"><%= selected_ticket_type&.dig(:label) || t('teams.dashboard.tickets.all_ticket_types') %></span>
           </span>
-          <% unless params[:ticket_type_id].present? %><%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %><% end %>
+          <% unless params[:ticket_type_id].present? %><%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %><% end %>
         </button>
         <% if params[:ticket_type_id].present? %>
           <%= link_to filter_url.call(ticket_type_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_ticket_type') }, data: { testid: 'clear-ticket-type-filter' } do %>
@@ -67,7 +67,7 @@
         <button type="button" class="form-input form-input-borderless flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
                 data-action="click->dropdown#toggle" data-testid="assignee-filter">
           <span class="truncate"><%= selected_member&.dig(:label) || (params[:assignee_id] == 'unassigned' ? t('teams.dashboard.tickets.unassigned') : t('teams.dashboard.tickets.all_assignees')) %></span>
-          <% unless params[:assignee_id].present? %><%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %><% end %>
+          <% unless params[:assignee_id].present? %><%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %><% end %>
         </button>
         <% if params[:assignee_id].present? %>
           <%= link_to filter_url.call(assignee_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_assignee') }, data: { testid: 'clear-assignee-filter' } do %>
@@ -93,7 +93,7 @@
             <% if selected_priority %><span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= selected_priority[:color] %>"></span><% end %>
             <span class="truncate"><%= selected_priority&.dig(:label) || t('teams.dashboard.tickets.all_priorities') %></span>
           </span>
-          <% unless params[:priority].present? %><%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %><% end %>
+          <% unless params[:priority].present? %><%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %><% end %>
         </button>
         <% if params[:priority].present? %>
           <%= link_to filter_url.call(priority: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_priority') }, data: { testid: 'clear-priority-filter' } do %>
@@ -121,7 +121,7 @@
             <% if selected_state %><span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= selected_state[:color] %>"></span><% end %>
             <span class="truncate"><%= selected_state&.dig(:label) || t('teams.dashboard.tickets.all_states') %></span>
           </span>
-          <% unless params[:state_id].present? %><%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %><% end %>
+          <% unless params[:state_id].present? %><%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %><% end %>
         </button>
         <% if params[:state_id].present? %>
           <%= link_to filter_url.call(state_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_state') }, data: { testid: 'clear-state-filter' } do %>

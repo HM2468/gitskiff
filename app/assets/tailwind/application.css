@@ -23,6 +23,9 @@
   /* Markdown body (.prose); inline code / code blocks relative to their text */
   --text-prose: 0.9375rem;
   --text-inline-code: 0.85em;
+  /* Global dropdown trigger caret (i.dropdown-caret): 19.6px everywhere */
+  --text-dropdown-caret: 1.225rem;
+  --text-dropdown-caret--line-height: 1;
   /* Display: brand wordmark on the landing page / auth pages, error codes */
   --text-display: 2.5rem;
   --text-display--line-height: 1.1;
@@ -328,6 +331,19 @@ body.sidebar-resizing {
     font-size: 1.4em;
     line-height: 1;
     -webkit-text-stroke: 0.6px currentColor;
+  }
+
+  /* Single global style for every dropdown TRIGGER caret: one size, one color.
+     Apply via remix_icon(:chevron_down, extra_class: 'dropdown-caret ...').
+     Call sites must not add their own text-size/color utilities — the
+     utilities layer would beat this class; the one sanctioned override is
+     text-white on filled triggers (.btn-primary). i-qualified so it outranks
+     the 1.4em glyph rules above (same specificity, later in this layer).
+     Collapse/expand chevrons are NOT dropdown carets — leave them alone. */
+  i.dropdown-caret {
+    color: var(--color-gray-600);
+    font-size: var(--text-dropdown-caret);
+    line-height: var(--text-dropdown-caret--line-height);
   }
   .form-textarea {
     @apply w-full rounded-md bg-white px-3 py-2

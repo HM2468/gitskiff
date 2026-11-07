@@ -148,7 +148,7 @@
             <button data-action="click->dropdown#toggle" data-dropdown-target="trigger"
                     class="btn btn-md border-gray-400 bg-white text-gray-700 hover:bg-gray-50">
               <%= t('repos.show.add_file') %>
-              <%= remix_icon(:chevron_down, extra_class: 'text-gray-500') %>
+              <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
             </button>
             <div data-dropdown-target="menu" class="hidden absolute right-0 mt-1 w-40 bg-white border border-gray-200 rounded-xl shadow-lg z-50 py-1">
               <%= link_to repo_new_file_path(params[:namespace], params[:repo_path]),
@@ -169,7 +169,8 @@
                   class="btn btn-md btn-primary rounded-md border border-transparent">
             <%= remix_icon(:code) %>
             <%= t('repos.show.clone') %>
-            <%= remix_icon(:chevron_down) %>
+            <%# Filled .btn-primary trigger: white caret on the global size %>
+            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret text-white') %>
           </button>
           <div data-dropdown-target="menu" class="hidden absolute right-0 mt-1 w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-50 p-4">
             <p class="text-xs font-semibold text-gray-500 mb-3"><%= t('repos.show.clone') %></p>

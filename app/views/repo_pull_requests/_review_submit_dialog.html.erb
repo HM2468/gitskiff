@@ -8,7 +8,8 @@
   <button type="button" class="btn btn-sm btn-primary"
           data-action="click->pr-review-submit#open">
     <%= t('repos.pull_requests.show.review.submit_review') %>
-    <%= remix_icon(:chevron_down, extra_class: 'text-sm') %>
+    <%# Filled .btn-primary trigger: white caret on the global size %>
+    <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret text-white') %>
   </button>
 
   <dialog data-pr-review-submit-target="dialog"

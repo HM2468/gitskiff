@@ -3,7 +3,8 @@
 <div class="relative" data-controller="dropdown">
   <button type="button" class="btn btn-<%= variant %> btn-sm" data-action="click->dropdown#toggle">
     <span><%= t('knowledge_base.tree.new') %></span>
-    <%= remix_icon(:chevron_down, extra_class: 'ml-1 text-xs') %>
+    <%# White caret on the primary variant; secondary keeps the default gray %>
+    <%= remix_icon(:chevron_down, extra_class: "ml-1 dropdown-caret #{'text-white' if variant == :primary}") %>
   </button>
   <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-44">
     <button type="button" class="dropdown-item w-full text-left"
