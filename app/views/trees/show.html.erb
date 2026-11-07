@@ -18,20 +18,8 @@
   ══════════════════════════════════════════════════════════ %>
   <aside class="w-72 flex-shrink-0 bg-white flex flex-col" data-sidebar-resize-target="sidebar">
 
-    <%# Branch / tag switcher %>
-    <div class="px-3 py-2">
-      <%= render 'shared/ref_selector',
-            branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
-            tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
-            current_ref:    @tree[:ref],
-            default_branch: @summary[:default_branch],
-            title:          t('repos.show.branch_switcher.switch_title'),
-            trigger_class:  'flex h-(--control-height) items-center gap-1.5 text-sm font-medium form-input-borderless rounded-md px-3 w-full',
-            panel_width:    'w-full' %>
-    </div>
-
     <%# Go to file search box %>
-    <div class="px-3 pb-2 relative"
+    <div class="px-3 py-2 relative"
          data-repo-sidebar-target="fileSearch"
          data-action="keydown->repo-sidebar#fileSearchKeydown">
       <div class="flex h-(--control-height) items-center gap-2 form-input-borderless rounded-md px-3">
@@ -107,6 +95,18 @@
 
     <%# Toolbar  %>
     <div class="flex items-center gap-3 px-4 py-2 bg-white flex-wrap">
+
+      <%# Branch / tag switcher — sits left of the Compare link; same trigger
+          style as the former sidebar placement (control-height, filled
+          borderless box), content-width with a min-w floor instead of the
+          sidebar's w-full. %>
+      <%= render 'shared/ref_selector',
+            branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+            tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
+            current_ref:    @tree[:ref],
+            default_branch: @summary[:default_branch],
+            title:          t('repos.show.branch_switcher.switch_title'),
+            trigger_class:  'flex h-(--control-height) items-center gap-1.5 text-sm font-medium form-input-borderless rounded-md px-3 min-w-36' %>
 
       <div class="flex items-center gap-4 text-sm">
         <%= link_to repo_compare_path(params[:namespace], params[:repo_path], "#{@tree[:ref]}...#{@tree[:ref]}"),
