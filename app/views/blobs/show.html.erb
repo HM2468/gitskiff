@@ -79,10 +79,10 @@
       frame and would render "Content missing". Only sidebar file links
       opt back in via data-turbo-frame="blob-content" (repo_sidebar_controller). %>
   <turbo-frame id="blob-content" target="_top" data-blob-id="<%= @blob[:blob_id] %>"
-               class="flex-1 min-w-0 flex flex-col overflow-hidden bg-white">
+               class="flex-1 min-w-0 flex flex-col overflow-hidden">
 
     <%# Breadcrumb navigation %>
-    <div class="flex items-center gap-1 px-6 py-3 bg-white text-sm flex-wrap">
+    <div class="flex items-center gap-1 px-6 py-2 bg-white text-sm flex-wrap">
       <% path_parts = @blob[:path].split('/') %>
       <% path_parts.each_with_index do |part, idx| %>
         <% if idx > 0 %><span class="text-gray-400">/</span><% end %>
@@ -103,10 +103,10 @@
             icon_class:  'text-sm' %>
     </div>
 
-    <div class="flex-1 px-6 py-4 overflow-auto" data-repo-sidebar-target="mainTree">
+    <div class="flex-1 px-6 pt-2 pb-4 overflow-auto" data-repo-sidebar-target="mainTree">
 
       <%# File metadata bar %>
-      <div class="border border-gray-200 rounded-t-md bg-[#f6f8fa] px-4 py-2.5 flex items-center gap-3 text-xs text-gray-600">
+      <div class="border border-gray-200 rounded-t-md bg-[#f6f8fa] px-4 py-1 flex items-center gap-3 text-xs text-gray-600">
         <% if (commit = @blob[:commit]) %>
           <% if commit[:author][:avatar_url].present? %>
             <%= image_tag commit[:author][:avatar_url], class: "w-5 h-5 rounded-full object-cover flex-shrink-0" %>
@@ -128,33 +128,35 @@
           <%= render 'shared/clipboard_btn',
                 url:         raw_url,
                 tooltip:     t('repos.blob.copy_raw'),
-                copied_text: t('repos.blob.copied') %>
+                copied_text: t('repos.blob.copied'),
+                btn_class:   'btn btn-ghost h-6 w-6 p-0 rounded',
+                icon_class:  'text-sm' %>
 
           <% unless @blob[:is_lfs] %>
             <a href="<%= raw_url %>" download="<%= @blob[:name] %>"
-               class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
-              <%= remix_icon(:download, extra_class: 'text-base') %>
+               class="btn btn-ghost h-6 w-6 p-0 tooltip-wrap rounded">
+              <%= remix_icon(:download, extra_class: 'text-sm') %>
               <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.download_raw') %></span>
             </a>
 
             <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/edit?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
-               class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
-              <%= remix_icon(:edit, extra_class: 'text-base') %>
+               class="btn btn-ghost h-6 w-6 p-0 tooltip-wrap rounded">
+              <%= remix_icon(:edit, extra_class: 'text-sm') %>
               <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.edit_file') %></span>
             </a>
           <% end %>
 
           <% if @blob[:is_text] && !@blob[:is_lfs] && @blob[:size] <= Repos::BlameService::MAX_BLAME_SIZE %>
             <%= link_to repo_blame_path(params[:namespace], params[:repo_path], ref: @blob[:ref], path: @blob[:path]),
-                        class: 'btn-icon btn-icon-md btn-icon-ghost tooltip-wrap' do %>
-              <%= remix_icon(:file_blame, extra_class: 'text-base') %>
+                        class: 'btn btn-ghost h-6 w-6 p-0 tooltip-wrap rounded' do %>
+              <%= remix_icon(:file_blame, extra_class: 'text-sm') %>
               <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.blame') %></span>
             <% end %>
           <% end %>
 
           <a href="<%= raw_url %>"
-             class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
-            <%= remix_icon(:file_code, extra_class: 'text-base') %>
+             class="btn btn-ghost h-6 w-6 p-0 tooltip-wrap rounded">
+            <%= remix_icon(:file_code, extra_class: 'text-sm') %>
             <span class="tooltip-tip tooltip-tip--below tooltip-tip--left"><%= t('repos.blob.view_raw') %></span>
           </a>
         </div>
