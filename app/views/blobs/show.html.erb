@@ -3,16 +3,18 @@
 
 
 <div class="flex h-full" style="min-height: calc(100vh - 56px - 45px);"
-     data-controller="repo-sidebar"
+     data-controller="repo-sidebar sidebar-resize"
      data-repo-sidebar-owner-value="<%= params[:namespace] %>"
      data-repo-sidebar-repo-value="<%= params[:repo_path] %>"
      data-repo-sidebar-ref-value="<%= @blob[:ref] %>"
      data-repo-sidebar-logs-base-value="<%= repo_logs_tree_path(params[:namespace], params[:repo_path], @blob[:ref]) %>"
      data-repo-sidebar-files-search-url-value="<%= repo_files_search_path(params[:namespace], params[:repo_path]) %>"
-     data-repo-sidebar-i18n-no-files-value="<%= t('repos.show.go_to_file_no_results') %>">
+     data-repo-sidebar-i18n-no-files-value="<%= t('repos.show.go_to_file_no_results') %>"
+     data-sidebar-resize-min-value="200"
+     data-sidebar-resize-max-value="480">
 
   <%# Left file tree panel (async expanded via JS, same structure as show page) %>
-  <aside class="w-72 flex-shrink-0 bg-white flex flex-col border-r border-gray-200">
+  <aside class="w-72 flex-shrink-0 bg-white flex flex-col" data-sidebar-resize-target="sidebar">
 
     <%# Branch / tag switcher.
         The current blob_id is content-addressed and won't exist under another
@@ -73,6 +75,13 @@
 
   </aside>
 
+  <%# Drag handle: resize the file tree panel (double-click resets) %>
+  <div class="w-1.5 flex-shrink-0 cursor-col-resize bg-gray-100 hover:bg-blue-300 transition-colors touch-none"
+       role="separator" aria-orientation="vertical"
+       aria-label="<%= t('repos.show.resize_sidebar') %>"
+       title="<%= t('repos.show.resize_sidebar') %>"
+       data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>
+
   <%# Right content area — Turbo Frame so sidebar stays intact on file navigation %>
   <%# target="_top": links inside this frame navigate the full page by
       default — destinations (edit / tree / commit / raw) have no matching
@@ -82,7 +91,7 @@
                class="flex-1 min-w-0 flex flex-col overflow-hidden">
 
     <%# Breadcrumb navigation %>
-    <div class="flex items-center gap-1 px-6 py-2 bg-white text-sm flex-wrap">
+    <div class="flex items-center gap-1 px-4 py-2 bg-white text-sm flex-wrap">
       <% path_parts = @blob[:path].split('/') %>
       <% path_parts.each_with_index do |part, idx| %>
         <% if idx > 0 %><span class="text-gray-400">/</span><% end %>
@@ -103,7 +112,7 @@
             icon_class:  'text-sm' %>
     </div>
 
-    <div class="flex-1 px-6 pt-2 pb-4 overflow-auto" data-repo-sidebar-target="mainTree">
+    <div class="flex-1 px-4 pt-2 pb-4 overflow-auto" data-repo-sidebar-target="mainTree">
 
       <%# File metadata bar %>
       <div class="border border-gray-200 rounded-t-md bg-[#f6f8fa] px-4 py-1 flex items-center gap-3 text-xs text-gray-600">
@@ -213,7 +222,7 @@
 
         <% elsif @blob[:is_markup] %>
           <%# Markup files (Markdown, AsciiDoc, etc.) rendered as HTML %>
-          <div class="px-8 py-6 prose max-w-none bg-white">
+          <div class="px-4 py-6 prose max-w-none bg-white">
             <%= @blob[:content]&.html_safe %>
           </div>
 

@@ -2356,6 +2356,7 @@ zh-CN:
       new_file: 新建文件
       no_readme: 这个仓库还没有 README —
       releases: 发行版
+      resize_sidebar: 拖拽调整文件树宽度；双击恢复默认
       tags: 标签
       upload_file: 上传文件
     submodules:

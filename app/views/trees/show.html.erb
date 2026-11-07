@@ -3,18 +3,20 @@
 
 
 <div class="flex h-full" style="min-height: calc(100vh - 56px - 45px);"
-     data-controller="repo-sidebar"
+     data-controller="repo-sidebar sidebar-resize"
      data-repo-sidebar-owner-value="<%= params[:namespace] %>"
      data-repo-sidebar-repo-value="<%= params[:repo_path] %>"
      data-repo-sidebar-ref-value="<%= @tree[:ref] %>"
      data-repo-sidebar-logs-base-value="<%= repo_logs_tree_path(params[:namespace], params[:repo_path], @tree[:ref]) %>"
      data-repo-sidebar-files-search-url-value="<%= repo_files_search_path(params[:namespace], params[:repo_path]) %>"
-     data-repo-sidebar-i18n-no-files-value="<%= t('repos.show.go_to_file_no_results') %>">
+     data-repo-sidebar-i18n-no-files-value="<%= t('repos.show.go_to_file_no_results') %>"
+     data-sidebar-resize-min-value="200"
+     data-sidebar-resize-max-value="480">
 
   <%# ══════════════════════════════════════════════════════════
       Left file tree panel
   ══════════════════════════════════════════════════════════ %>
-  <aside class="w-72 flex-shrink-0 bg-white flex flex-col">
+  <aside class="w-72 flex-shrink-0 bg-white flex flex-col" data-sidebar-resize-target="sidebar">
 
     <%# Branch / tag switcher %>
     <div class="px-3 py-2">
@@ -91,13 +93,20 @@
 
   </aside>
 
+  <%# Drag handle: resize the file tree panel (double-click resets) %>
+  <div class="w-1.5 flex-shrink-0 cursor-col-resize bg-gray-100 hover:bg-blue-300 transition-colors touch-none"
+       role="separator" aria-orientation="vertical"
+       aria-label="<%= t('repos.show.resize_sidebar') %>"
+       title="<%= t('repos.show.resize_sidebar') %>"
+       data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>
+
   <%# ══════════════════════════════════════════════════════════
       Main content area
   ══════════════════════════════════════════════════════════ %>
   <div class="flex-1 min-w-0 flex flex-col">
 
     <%# Toolbar  %>
-    <div class="flex items-center gap-3 px-6 py-2 bg-white flex-wrap">
+    <div class="flex items-center gap-3 px-4 py-2 bg-white flex-wrap">
 
       <div class="flex items-center gap-4 text-sm">
         <%= link_to repo_compare_path(params[:namespace], params[:repo_path], "#{@tree[:ref]}...#{@tree[:ref]}"),
@@ -189,7 +198,7 @@
     </div>
 
     <%# Main content: file list  %>
-    <div class="flex-1 px-6 py-4 overflow-auto" id="main-tree" data-repo-sidebar-target="mainTree"
+    <div class="flex-1 px-4 py-4 overflow-auto" id="main-tree" data-repo-sidebar-target="mainTree"
          data-file-tree-i18n-just-now="<%= t('repos.time_ago.just_now') %>"
          data-file-tree-i18n-seconds-ago="<%= t('repos.time_ago.seconds_ago', count: '__count__') %>"
          data-file-tree-i18n-minutes-ago="<%= t('repos.time_ago.minutes_ago', count: '__count__') %>"
@@ -276,7 +285,7 @@
               <%= remix_icon(:file, extra_class: 'text-gray-500') %>
               <%= readme[:name] %>
             </div>
-            <div class="px-8 py-6 prose max-w-none bg-white">
+            <div class="px-4 py-6 prose max-w-none bg-white">
               <%= readme[:data]&.html_safe %>
             </div>
           </div>

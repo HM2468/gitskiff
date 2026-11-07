@@ -210,6 +210,13 @@
   background-color: var(--app-sidebar-bg);
 }
 
+/*  While dragging the repo file-tree splitter (sidebar-resize controller):
+    lock the cursor app-wide and suppress text selection until release. */
+body.sidebar-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
 .gs-page-container {
   max-width: 1280px;
   margin: 0 auto;
