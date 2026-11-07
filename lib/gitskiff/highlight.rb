@@ -5,6 +5,8 @@ module Gitskiff
     TIMEOUT_BACKGROUND = 30.seconds
     TIMEOUT_FOREGROUND = 3.seconds
     MAXIMUM_TEXT_HIGHLIGHT_SIZE = 256.kilobytes
+    # Bump to invalidate cached rendered blobs (see Repos::BlobService#render_code)
+    CACHE_VERSION = 4
 
     def self.highlight(blob_name, blob_content, content: nil, language: nil, line_numbers: true, plain: false)
       new(blob_name, blob_content, language:, line_numbers:)
@@ -61,6 +63,7 @@ module Gitskiff
 
     def highlight_rich(text, continue: true)
       tokens = lexer.lex(text, continue:)
+      tokens = TokenEnhancer.enhance(tokens, lexer)
       Timeout.timeout(timeout_time) { @formatter.format(tokens).html_safe }
     rescue
       highlight_plain(text)

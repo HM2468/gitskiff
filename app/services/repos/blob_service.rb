@@ -104,7 +104,10 @@ module Repos
     end
 
     def render_code(blob)
-      Rails.cache.fetch([ repo.id, @blob_id, 'blob_highlight' ], expires_in: 1.day) do
+      # CACHE_VERSION invalidates rendered HTML when the highlight pipeline
+      # changes (palette, formatter, token enhancers).
+      Rails.cache.fetch([ repo.id, @blob_id, 'blob_highlight', Gitskiff::Highlight::CACHE_VERSION ],
+                        expires_in: 1.day) do
         Gitskiff::Highlight.highlight(blob.name, blob.data, line_numbers: true).html_safe
       end
     end
