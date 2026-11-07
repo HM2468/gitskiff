@@ -150,6 +150,13 @@ class ProfilesController < ApplicationController
     @mcp_application = current_user.oauth_applications.mcp.first
   end
 
+  # Step-by-step connect guides for AI agent CLIs (linked from the MCP settings
+  # page; opened in a new tab). Reuses the account's MCP application for the
+  # "cannot self-register" section so the guide is self-contained.
+  def mcp_clients
+    @mcp_application = current_user.oauth_applications.mcp.first
+  end
+
   # Saves the scope matrix of the account's dedicated MCP application (the
   # inline form on the AI agents page — the only field managed there).
   def update_mcp_app

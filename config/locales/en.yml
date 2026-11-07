@@ -1311,8 +1311,62 @@ en:
         and used only for AI agent (MCP) connections. Its credentials and scopes are
         managed here and it cannot be deleted.
       app_card_title: Your MCP application
-      connect_body: Point any MCP client at the server URL below — the agent uses
-        your MCP application or registers itself, then handles the OAuth flow automatically.
+      clients:
+        back: Back
+        client_claude: Claude Code
+        client_claude_hint: Anthropic CLI
+        client_codex: Codex CLI
+        client_codex_hint: add the server to ~/.codex/config.toml first
+        client_generic: Other MCP clients
+        client_generic_hint: any client with OAuth discovery
+        guide_link: View full guide
+        page_subtitle: How the OAuth flow works and how to point common AI agent CLIs
+          at this Gitskiff MCP server.
+        page_title: Connect AI clients
+        sections:
+          claude_code:
+            body_html: Add the server with the command on the right (<code>-s user</code>
+              saves it to your user scope, once per machine). Then, in a Claude Code
+              session, run <code>/mcp</code>, select <strong>gitskiff</strong> and
+              choose <strong>Authenticate</strong> — a browser tab opens for you to
+              approve the connection. Authorization prompts are short-lived, so if
+              one expires, run <code>/mcp</code> again to restart it. <code>/mcp</code>
+              also shows the current connection status.
+            title: Claude Code CLI
+          codex:
+            body_html: Add the server to <code>~/.codex/config.toml</code> as shown
+              on the right, then run <code>codex mcp login gitskiff</code> to complete
+              the OAuth login in your browser. In the Codex TUI, <code>/mcp</code>
+              shows the server status.
+            title: Codex CLI
+          generic:
+            body_html: Point the client at the MCP server URL on the right — it performs
+              discovery, self-registration and the OAuth flow automatically. You only
+              approve the requested scopes on the consent page.
+            title: Any client with OAuth discovery
+          manual_client:
+            body_html: Use your MCP application from the AI agents settings page —
+              it is a public client using PKCE, so no client secret is needed. Copy
+              the client ID and redirect URI below into the client's OAuth settings.
+            title: Clients that cannot self-register
+          oauth_flow:
+            body_html: The client reads the server's OAuth metadata (RFC 9728 discovery),
+              registers itself as an OAuth client (RFC 7591), then runs the authorization-code
+              flow with PKCE. The issued token is bound to the MCP server resource
+              (RFC 8707) and grants only the scopes you approve on the consent page.
+            title: How the OAuth flow works
+          troubleshooting:
+            body_html: <ul class="list-disc space-y-1 pl-5"><li><strong>Authorization
+              link expired</strong> — prompts are short-lived; re-authenticate from
+              the client (in Claude Code, run <code>/mcp</code> again).</li><li><strong>Callback
+              page unreachable</strong> — if the local callback page does not open
+              and the flow stalls, paste the callback URL back into the client if
+              it accepts one, or simply retry.</li><li><strong>http vs https</strong>
+              — some clients refuse the OAuth token exchange over plain http; serve
+              the MCP URL over https on production deployments.</li></ul>
+            title: Troubleshooting
+      connect_body: One-line connect commands for common clients — the full step-by-step
+        guide covers setup, OAuth and troubleshooting.
       connect_title: Connecting an agent
       edit_application: Edit application
       flow_body_html: This instance runs a Model Context Protocol server, so AI agents

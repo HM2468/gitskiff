@@ -9,4 +9,9 @@
   { icon: :mcp,               label: t('profiles.nav.mcp'),            path: profile_mcp_path(namespace: ns) },
   { icon: :apps,              label: t('profiles.nav.applications'),   path: profile_authorized_applications_path(namespace: ns) },
 ].map { |item| item.merge(sub: item[:path]) } %>
-<%= render 'shared/team_mid_bar_nav', items: items, active_sub: request.path %>
+<%# Sub-pages of a tab (e.g. settings/mcp/clients) highlight their tab;
+    longest prefix wins so the settings root never shadows deeper tabs %>
+<% paths = items.pluck(:path) %>
+<% active_sub = paths.find { |p| request.path == p } ||
+     paths.select { |p| request.path.start_with?("#{p}/") }.max_by(&:length) %>
+<%= render 'shared/team_mid_bar_nav', items: items, active_sub: active_sub %>

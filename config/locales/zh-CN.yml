@@ -1208,7 +1208,46 @@ zh-CN:
     mcp:
       app_card_body: 该 OAuth 应用随账号自动创建，仅用于 AI agent（MCP）连接。凭据与授权范围都在此页管理，且不可删除。
       app_card_title: 你的 MCP 应用
-      connect_body: 将任意 MCP 客户端指向下方服务地址——agent 会使用你的 MCP 应用接入或自行注册，并自动完成 OAuth 流程。
+      clients:
+        back: 返回
+        client_claude: Claude Code
+        client_claude_hint: Anthropic 命令行工具
+        client_codex: Codex CLI
+        client_codex_hint: 需先将服务写入 ~/.codex/config.toml
+        client_generic: 其他 MCP 客户端
+        client_generic_hint: 任何支持 OAuth 发现的客户端
+        guide_link: 查看完整指南
+        page_subtitle: OAuth 流程说明，以及如何将常见 AI agent 命令行客户端接入本实例的 MCP 服务。
+        page_title: 接入 AI 客户端
+        sections:
+          claude_code:
+            body_html: 用右侧命令添加服务（<code>-s user</code> 表示保存到用户级配置，每台机器执行一次）。随后在 Claude
+              Code 会话中运行 <code>/mcp</code>，选择 <strong>gitskiff</strong> 并点击 <strong>Authenticate</strong>——浏览器会打开授权页让你确认连接。授权提示有效期很短，过期后重新运行
+              <code>/mcp</code> 即可；<code>/mcp</code> 同时也会显示当前连接状态。
+            title: Claude Code 命令行
+          codex:
+            body_html: 按右侧示例将服务加入 <code>~/.codex/config.toml</code>，然后运行 <code>codex
+              mcp login gitskiff</code> 在浏览器中完成 OAuth 登录。在 Codex 的 TUI 中，<code>/mcp</code>
+              可查看服务状态。
+            title: Codex 命令行
+          generic:
+            body_html: 将客户端指向右侧的 MCP 服务地址——它会自动完成发现、自注册与 OAuth 流程，你只需在授权页确认所请求的权限。
+            title: 任何支持 OAuth 发现的客户端
+          manual_client:
+            body_html: 使用 AI agents 设置页中你的 MCP 应用——它是采用 PKCE 的公共客户端，无需 client secret。将下方的
+              client ID 与回调地址填入客户端的 OAuth 设置即可。
+            title: 无法自行注册的客户端
+          oauth_flow:
+            body_html: 客户端先读取服务的 OAuth 元数据（RFC 9728 发现），再自行注册为 OAuth 客户端（RFC 7591），然后以
+              PKCE 方式执行授权码流程。颁发的令牌绑定到 MCP 服务资源（RFC 8707），并且只授予你在授权页确认的权限范围。
+            title: OAuth 流程如何运作
+          troubleshooting:
+            body_html: <ul class="list-disc space-y-1 pl-5"><li><strong>授权链接过期</strong>——授权提示有效期很短，请在客户端重新认证（Claude
+              Code 中重新运行 <code>/mcp</code>）。</li><li><strong>回调页无法访问</strong>——本地回调页未打开且流程停滞时，若客户端支持，把地址栏中的回调
+              URL 粘贴回客户端，或直接重试。</li><li><strong>http 与 https</strong>——部分客户端拒绝通过明文
+              http 交换 OAuth 令牌，生产环境应通过 https 提供 MCP 服务地址。</li></ul>
+            title: 故障排查
+      connect_body: 常见客户端的一行接入命令——完整指南包含配置步骤、OAuth 流程与故障排查。
       connect_title: 接入 agent
       edit_application: 编辑应用
       flow_body_html: 本实例内置 Model Context Protocol 服务，AI agent 与编程助手可以借此操作你的仓库、工单和百科。agent

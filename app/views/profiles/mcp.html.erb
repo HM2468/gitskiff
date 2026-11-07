@@ -1,11 +1,5 @@
 <% title t('profiles.mcp.page_title') %>
 <% mcp_url = OauthResources.mcp %>
-<%# Like the API docs snippets: a literal client command, not translatable text %>
-<% mcp_example = <<~TXT
-  # Example: connect Claude Code
-  claude mcp add -s user --transport http gitskiff #{mcp_url}
-TXT
-%>
 <% manage_link = link_to t('profiles.mcp.manage_link'),
       profile_authorized_applications_path(namespace: current_user.username),
       class: 'font-medium text-blue-600 hover:text-blue-700 hover:underline' %>
@@ -16,31 +10,78 @@ TXT
     <p class="mt-1 text-sm text-gray-500"><%= t('profiles.mcp.page_subtitle') %></p>
   </div>
 
-  <%# The two guidance blocks use the shared info banner style (sky), so they
-      read as explanatory notes next to the white application card below. The
-      connect banner carries the copy widgets (example + server URL) too. %>
+  <%# The flow explanation stays a sky info banner (an explanatory note),
+      while the connect block below is a white card like the application
+      card — it carries the per-client copy widgets. %>
   <%= render 'shared/info_banner', full_width: true,
         message: safe_join([
           tag.strong(t('profiles.mcp.flow_title'), class: 'block mb-0.5 font-semibold'),
           t('profiles.mcp.flow_body_html', link: manage_link)
         ]) %>
 
-  <%= render 'shared/info_banner', full_width: true do %>
-    <p class="mb-0.5 font-semibold"><%= t('profiles.mcp.connect_title') %></p>
-    <p><%= t('profiles.mcp.connect_body') %></p>
-    <div class="relative mt-3 min-w-0">
-      <pre class="overflow-x-auto rounded-lg border border-sky-200 bg-white p-4 pr-12 font-mono text-code text-gray-800"><code><%= mcp_example.chomp %></code></pre>
-      <div class="absolute top-2 right-2">
-        <%= render 'shared/clipboard_btn', text: mcp_example.chomp,
-              btn_class: 'btn-icon btn-icon-sm btn-icon-ghost bg-white/80' %>
+  <%# Compact per-client summary; the full step-by-step guide is one page
+      deeper (same-tab Turbo navigation, only the main content swaps).
+      Commands come from ProfilesHelper — literal client commands, not
+      translatable text (like the API docs snippets). %>
+  <% claude_cmd = mcp_claude_command(mcp_url) %>
+  <% codex_cmd = mcp_codex_login_command %>
+  <div class="rounded-lg border border-gray-200 bg-white px-6 py-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div class="min-w-0 flex-1">
+        <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.mcp.connect_title') %></h2>
+        <p class="mt-1 text-sm leading-6 text-gray-600"><%= t('profiles.mcp.connect_body') %></p>
+      </div>
+      <%= link_to profile_mcp_clients_path(namespace: current_user.username),
+            class: ui_button_class(:secondary, size: :sm) do %>
+        <%= remix_icon(:guide) %><span><%= t('profiles.mcp.clients.guide_link') %></span>
+      <% end %>
+    </div>
+
+    <div class="mt-4 space-y-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <%= remix_icon(:terminal, extra_class: 'flex-shrink-0 text-base text-gray-400') %>
+          <span class="min-w-0 break-words text-sm font-medium text-gray-900"><%= t('profiles.mcp.clients.client_claude') %></span>
+          <span class="min-w-0 break-words text-xs text-gray-500"><%= t('profiles.mcp.clients.client_claude_hint') %></span>
+        </div>
+        <div class="relative mt-1.5 min-w-0">
+          <pre class="api-docs-example pr-12"><code><%= claude_cmd %></code></pre>
+          <div class="absolute top-2 right-2">
+            <%= render 'shared/clipboard_btn', text: claude_cmd,
+                  btn_class: 'btn-icon btn-icon-sm btn-icon-ghost bg-white/80' %>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <%= remix_icon(:code, extra_class: 'flex-shrink-0 text-base text-gray-400') %>
+          <span class="min-w-0 break-words text-sm font-medium text-gray-900"><%= t('profiles.mcp.clients.client_codex') %></span>
+          <span class="min-w-0 break-words text-xs text-gray-500"><%= t('profiles.mcp.clients.client_codex_hint') %></span>
+        </div>
+        <div class="relative mt-1.5 min-w-0">
+          <pre class="api-docs-example pr-12"><code><%= codex_cmd %></code></pre>
+          <div class="absolute top-2 right-2">
+            <%= render 'shared/clipboard_btn', text: codex_cmd,
+                  btn_class: 'btn-icon btn-icon-sm btn-icon-ghost bg-white/80' %>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <%= remix_icon(:mcp, extra_class: 'flex-shrink-0 text-base text-gray-400') %>
+          <span class="min-w-0 break-words text-sm font-medium text-gray-900"><%= t('profiles.mcp.clients.client_generic') %></span>
+          <span class="min-w-0 break-words text-xs text-gray-500"><%= t('profiles.mcp.clients.client_generic_hint') %></span>
+        </div>
+        <div class="mt-1.5 flex min-w-0 items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
+          <span class="flex-shrink-0 text-xs text-gray-400"><%= t('profiles.mcp.server_label') %></span>
+          <span class="min-w-0 flex-1 truncate font-mono text-sm text-gray-700" title="<%= mcp_url %>"><%= mcp_url %></span>
+          <%= render 'shared/clipboard_btn', text: mcp_url, btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
+        </div>
       </div>
     </div>
-    <div class="mt-3 flex min-w-0 items-center gap-2 rounded-lg border border-sky-200 bg-white px-3 py-2">
-      <span class="flex-shrink-0 text-xs text-gray-400"><%= t('profiles.mcp.server_label') %></span>
-      <span class="min-w-0 flex-1 truncate font-mono text-sm text-gray-700" title="<%= mcp_url %>"><%= mcp_url %></span>
-      <%= render 'shared/clipboard_btn', text: mcp_url, btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
-    </div>
-  <% end %>
+  </div>
 
   <%# The account's dedicated MCP OAuth application: auto-created with the
       account, public client (no secret), managed only here and never

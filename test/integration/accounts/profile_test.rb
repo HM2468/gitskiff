@@ -22,8 +22,26 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
 
     assert_includes response.body, OauthResources.mcp
     assert_includes response.body, 'claude mcp add'
+    assert_includes response.body, 'codex mcp login', 'per-client summary row'
+    assert_includes response.body, "/#{user.username}/settings/mcp/clients", 'full-guide link'
     # Revocation link points at the applications settings tab
     assert_includes response.body, "/#{user.username}/settings/applications"
+  end
+
+  # The per-client guide page opened from the MCP settings summary card
+  def test_mcp_clients_guide_shows_per_client_guides
+    user = signed_in_user('itest-profile-mcp-guide')
+    get settings_path(user, 'mcp/clients')
+    assert_response :success
+
+    assert_includes response.body, OauthResources.mcp
+    assert_includes response.body, 'claude mcp add'
+    assert_includes response.body, 'codex mcp login'
+    # Manual registration section carries the account's MCP application
+    assert_includes response.body, OauthApplication::MCP_REDIRECT_URI
+    assert_includes response.body, user.oauth_applications.mcp.first.uid
+    # Back link in the header returns to the MCP settings page
+    assert_includes response.body, "href=\"#{settings_path(user, 'mcp')}\""
   end
 
   def test_account_page_and_profile_update
