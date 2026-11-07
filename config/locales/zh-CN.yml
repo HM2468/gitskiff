@@ -1023,6 +1023,7 @@ zh-CN:
       sign_in: 登录
       sign_out: 退出
       sign_up: 注册
+      switch_repository: 切换仓库
       visibility:
         private: 私有
         public: 公开

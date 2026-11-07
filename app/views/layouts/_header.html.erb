@@ -46,8 +46,9 @@
     <% end %>
 
     <% if local_assigns[:repo]&.persisted? && local_assigns[:repo].namespace.present? %>
+      <% _repo = local_assigns[:repo] %>
       <div class="flex items-center gap-1 text-base min-w-0 mr-4">
-        <% _ns = local_assigns[:repo].namespace
+        <% _ns = _repo.namespace
            _ns_path = _ns.kind == 'team' ? team_home_path(_ns.complete_path.presence || _ns.path)
                                          : user_profile_path(_ns) %>
         <% _ns_target = _ns.kind == 'team' ? nil : '_blank' %>
@@ -55,11 +56,32 @@
           <%= _ns.name.presence || _ns.path %>
         <% end %>
         <span class="text-gray-400 flex-shrink-0">/</span>
-        <%= link_to repo_path(local_assigns[:repo].namespace.path, local_assigns[:repo].path), class: "font-semibold text-gray-900 hover:text-blue-600 hover:underline truncate max-w-48" do %>
-          <%= local_assigns[:repo].name %>
-        <% end %>
+        <%# Repo name links to the repo home; the caret opens the switcher
+            listing repos under this repo's namespace (lazy loaded). %>
+        <div class="flex items-center min-w-0 relative"
+             data-controller="dropdown repo-switcher"
+             data-dropdown-portal-value="true"
+             data-dropdown-dir-value="7:30"
+             data-repo-switcher-url-value="<%= namespace_repos_path(namespace_id: _ns.id, current: _repo.path) %>">
+          <%= link_to repo_path(_ns.path, _repo.path), class: "font-semibold text-gray-900 hover:text-blue-600 hover:underline truncate max-w-48" do %>
+            <%= _repo.name %>
+          <% end %>
+          <button type="button"
+                  data-action="click->dropdown#toggle click->repo-switcher#load"
+                  class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap ml-0.5"
+                  aria-label="<%= t('layouts.header.switch_repository') %>">
+            <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0') %>
+            <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.switch_repository') %></span>
+          </button>
+          <div data-dropdown-target="menu"
+               class="dropdown-menu left-0 hidden w-64 max-h-72 overflow-y-auto">
+            <div id="header-repo-list" data-repo-switcher-target="list" class="px-1 py-1">
+              <div class="px-3 py-2 text-xs text-gray-400"><%= t('layouts.header.loading') %></div>
+            </div>
+          </div>
+        </div>
         <span class="text-xs text-gray-400 border border-gray-300 rounded px-1.5 py-0.5 ml-1 flex-shrink-0">
-          <%= t("layouts.header.visibility.#{local_assigns[:repo].visibility}") %>
+          <%= t("layouts.header.visibility.#{_repo.visibility}") %>
         </span>
       </div>
     <% end %>
@@ -81,7 +103,7 @@
         <%# Create new dropdown %>
         <% plus_trigger = capture do %>
           <%= remix_icon(:add_large, extra_class: 'text-base leading-none') %>
-          <%= remix_icon(:chevron_down, extra_class: 'text-xs leading-none') %>
+          <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0') %>
           <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.create_new') %></span>
         <% end %>
         <%= ui_dropdown(trigger_content: plus_trigger, align: :right,

@@ -39,6 +39,7 @@
 
   scope 'namespaces' do
     get '/',                       to: 'namespaces#index',                   as: :namespaces_list
+    get 'repos',                   to: 'namespaces#repos',                   as: :namespace_repos
     get ':available',              to: 'namespaces#available',               as: :namespace_available
     put ':id/update',              to: 'namespaces#update',                  as: :namespace_update
   end

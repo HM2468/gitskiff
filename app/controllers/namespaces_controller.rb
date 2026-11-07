@@ -29,6 +29,21 @@ class NamespacesController < ApplicationController
     render json: { html:, namespaces: legacy_namespaces }
   end
 
+  # GET /namespaces/repos — repo switcher list for the repo header dropdown
+  def repos
+    namespace = Namespace.find(params[:namespace_id])
+    repos = switcher_repo_scope(namespace)
+                  .reorder(updated_at: :desc, id: :desc)
+                  .limit(PAGE_SIZE_XL)
+    html = render_to_string(
+      partial: 'shared/repo_dropdown_list',
+      locals: { repos:, selected_path: params[:current].to_s },
+      formats: [ :html ]
+    )
+
+    render json: { html: }
+  end
+
   # GET /namespaces/:available
   def available
     ns = params[:ns].to_s.strip
@@ -79,6 +94,26 @@ class NamespacesController < ApplicationController
   end
 
   private
+
+  # Repos under one namespace the viewer may list in the switcher: the team
+  # member scope for team namespaces (public fallback for non-members), all
+  # repos for the viewer's own namespace, and public + direct-membership
+  # repos for someone else's personal namespace.
+  def switcher_repo_scope(namespace)
+    return namespace.repos if current_user.super_admin?
+
+    if namespace.team?
+      begin
+        return TeamPolicy::Scope.new(current_user, namespace.team).resolve_repos
+      rescue TeamPolicy::Scope::ScopeError
+        return namespace.repos.visibility_public
+      end
+    end
+    return namespace.repos if namespace.owner_id == current_user.id
+
+    member_repo_ids = current_user.repo_members.select(:repo_id)
+    namespace.repos.visibility_public.or(namespace.repos.where(id: member_repo_ids))
+  end
 
   def set_namespace
     @namespace = Namespace.find(params[:id])

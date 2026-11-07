@@ -1,0 +1,17 @@
+<%# Reusable repo switcher items for the repo-header dropdown.
+    Locals:
+      repos:         Repo collection (namespace preloaded)
+      selected_path: repo path to mark as selected (optional)
+%>
+<% selected_path = local_assigns[:selected_path].to_s %>
+
+<% repos.each do |repo| %>
+  <% _ns_path = repo.namespace.complete_path.presence || repo.namespace.path %>
+  <% selected = selected_path.present? && repo.path.to_s == selected_path %>
+  <a href="<%= repo_path(_ns_path, repo.path) %>"
+     class="<%= dropdown_item_class %> w-full text-left <%= 'selected' if selected %><%= ' opacity-60' if repo.archived? %>"
+     title="<%= repo.name %>">
+    <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg flex-shrink-0') %>
+    <span class="truncate"><%= repo.name %></span>
+  </a>
+<% end %>
