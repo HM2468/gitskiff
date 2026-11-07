@@ -12,6 +12,7 @@
      class="<%= dropdown_item_class %> w-full text-left <%= 'selected' if selected %><%= ' opacity-60' if repo.archived? %>"
      title="<%= repo.name %>">
     <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg flex-shrink-0') %>
-    <span class="truncate"><%= repo.name %></span>
+    <%# Label matches the URL path segment; tooltip keeps the display name %>
+    <span class="truncate"><%= repo.path %></span>
   </a>
 <% end %>
