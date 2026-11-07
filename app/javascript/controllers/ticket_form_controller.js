@@ -199,7 +199,7 @@ export default class extends Controller {
                 class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
                 data-action="dropdown#toggle">
           <span data-field-label="${fieldId}">${multi ? "" : this.t("unselected")}</span>
-          <i class="ri-arrow-down-s-line text-gray-400 text-xs"></i>
+          <i class="ri-arrow-down-s-fill text-gray-400 text-xs"></i>
         </button>
         <div data-dropdown-target="menu" class="dropdown-menu bottom-full mb-1 left-0 hidden w-44 max-h-60 overflow-y-auto">${items}</div>
         <input type="hidden" name="${name}">

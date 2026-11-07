@@ -18,10 +18,11 @@
            data-namespace-switcher-url-value="<%= _ns_api_url %>">
         <button type="button"
                 data-action="click->dropdown#toggle click->namespace-switcher#load"
-                class="flex items-center gap-2 min-w-0 bg-gray-100 hover:bg-gray-200 rounded-md px-2 py-1.5 transition-colors">
+                class="flex items-center gap-2 min-w-0 text-sm bg-gray-100 hover:bg-gray-200 rounded-md px-2 py-1.5 transition-colors">
           <%= render 'layouts/header_namespace_avatar', subject: _ns_subject %>
           <span class="text-base font-semibold leading-none text-gray-900 truncate max-w-40"><%= _ns_name %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
+          <%# No text-size class: lets the caret 1.4em rule size the glyph (19.6px), matching other dropdown triggers %>
+          <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
         </button>
         <div data-dropdown-target="menu"
              class="dropdown-menu left-0 hidden w-56 max-h-72 overflow-y-auto">

@@ -90,7 +90,7 @@ module UiIconsHelper
     arrow_down:    'ri-arrow-down-line',
     arrow_left:    'ri-arrow-left-line',
     arrow_right:   'ri-arrow-right-line',
-    chevron_down:  'ri-arrow-down-s-line',
+    chevron_down:  'ri-arrow-down-s-fill',
     chevron_right_s: 'ri-arrow-right-s-line',
     chevron_left:  'ri-skip-left-line',
     chevron_right: 'ri-skip-right-line',

@@ -315,9 +315,15 @@ body.sidebar-resizing {
     cursor: not-allowed;
   }
 
-  /* Dropdown chevrons (ri-arrow-down-s-line) render too thin at the small
-     sizes used in triggers — bump them up a size step and fake a bolder
-     stroke (icon fonts have no real weight axis). */
+  /* Dropdown carets (ri-arrow-down-s-fill) and the remaining collapse
+     chevrons (ri-arrow-down-s-line) are icon-font glyphs sized below their
+     design box — bump them one size step. The stroke fakes a bolder line
+     glyph (icon fonts have no real weight axis); the filled caret needs
+     no fake bolding. */
+  i.ri-arrow-down-s-fill {
+    font-size: 1.4em;
+    line-height: 1;
+  }
   i.ri-arrow-down-s-line {
     font-size: 1.4em;
     line-height: 1;

@@ -10,7 +10,7 @@ class NamespacesController < ApplicationController
     namespaces = [ current_user ] + current_user.teams.order(updated_at: :desc).to_a
     html = render_to_string(
       partial: 'shared/namespace_dropdown_list',
-      locals: { namespaces:, mode: :link, avatar_size: :xs, selected_path: params[:current] },
+      locals: { namespaces:, mode: :link, avatar_size: :sm, selected_path: params[:current] },
       formats: [ :html ]
     )
 
@@ -21,7 +21,7 @@ class NamespacesController < ApplicationController
       {
         name:      namespace.name.presence || path,
         kind:,
-        avatar:    render_to_string(partial: 'shared/avatar', locals: { subject: namespace, size: :xs }, formats: [ :html ]),
+        avatar:    render_to_string(partial: 'shared/avatar', locals: { subject: namespace, size: :sm }, formats: [ :html ]),
         dashboard: kind == 'team' ? team_home_path(path) : user_home_path(path)
       }
     end

@@ -3,12 +3,12 @@
       namespaces:   User/Team/Namespace collection
       mode:         :link or :button
       item_action:  Stimulus action for button mode
-      avatar_size:  :xs/:sm
+      avatar_size:  :sm (match other dropdown lists; :xs available)
       selected_path: namespace path to mark as selected (optional)
 %>
 <% mode = local_assigns.fetch(:mode, :link).to_sym %>
 <% item_action = local_assigns[:item_action] %>
-<% avatar_size = local_assigns.fetch(:avatar_size, :xs) %>
+<% avatar_size = local_assigns.fetch(:avatar_size, :sm) %>
 <% selected_path = local_assigns[:selected_path].to_s %>
 
 <% namespaces.each do |namespace| %>
