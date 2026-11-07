@@ -143,9 +143,12 @@ class ProfilesController < ApplicationController
     end
   end
 
-  # AI agents (MCP): capability explanation and connect instructions. Static
-  # content — the MCP server URL comes from OauthResources at render time.
-  def mcp; end
+  # AI agents (MCP): capability explanation, connect instructions and the
+  # account's dedicated (auto-created, edit-only) OAuth application. The MCP
+  # server URL comes from OauthResources at render time.
+  def mcp
+    @mcp_application = current_user.oauth_applications.mcp.first
+  end
 
   def account_confirm
     email = current_user.emails.whole.find_by(confirmation_token: params[:confirmation_token])

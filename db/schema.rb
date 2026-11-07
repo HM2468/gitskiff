@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_02_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_07_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -191,7 +191,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_000001) do
     t.check_constraint "callback_token_digest IS NULL OR callback_token_digest::text ~ '^[0-9a-f]{64}$'::text", name: "ck_check_runs_callback_token_digest"
     t.check_constraint "callback_token_digest IS NULL OR kind::text = 'pipeline'::text", name: "ck_check_runs_callback_token_kind"
     t.check_constraint "check_key IS NULL OR btrim(check_key::text) <> ''::text", name: "ck_check_runs_check_key_not_blank"
-    t.check_constraint "conclusion IS NULL OR (conclusion::text = ANY (ARRAY['success'::character varying::text, 'failure'::character varying::text, 'neutral'::character varying::text, 'warning'::character varying::text, 'cancelled'::character varying::text, 'skipped'::character varying::text, 'timed_out'::character varying::text, 'action_required'::character varying::text, 'error'::character varying::text]))", name: "ck_check_runs_conclusion"
+    t.check_constraint "conclusion IS NULL OR (conclusion::text = ANY (ARRAY['success'::character varying, 'failure'::character varying, 'neutral'::character varying, 'warning'::character varying, 'cancelled'::character varying, 'skipped'::character varying, 'timed_out'::character varying, 'action_required'::character varying, 'error'::character varying]::text[]))", name: "ck_check_runs_conclusion"
     t.check_constraint "external_id IS NOT NULL OR idempotency_key IS NOT NULL", name: "ck_check_runs_idempotent_identity"
     t.check_constraint "external_id IS NULL OR btrim(external_id::text) <> ''::text", name: "ck_check_runs_external_id_not_blank"
     t.check_constraint "external_id IS NULL OR octet_length(external_id::text) <= 1536", name: "ck_check_runs_external_id_bytes"
@@ -206,7 +206,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_000001) do
     t.check_constraint "source_key IS NULL OR btrim(source_key::text) <> ''::text", name: "ck_check_runs_source_key_not_blank"
     t.check_constraint "status::text <> 'completed'::text OR completed_at IS NOT NULL", name: "ck_check_runs_completed_at"
     t.check_constraint "status::text = 'completed'::text AND conclusion IS NOT NULL OR status::text <> 'completed'::text AND conclusion IS NULL", name: "ck_check_runs_conclusion_lifecycle"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'waiting'::character varying::text, 'in_progress'::character varying::text, 'completed'::character varying::text])", name: "ck_check_runs_status"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'waiting'::character varying, 'in_progress'::character varying, 'completed'::character varying]::text[])", name: "ck_check_runs_status"
   end
 
   create_table "cicd_integration_events", force: :cascade do |t|
@@ -228,10 +228,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_000001) do
     t.index ["state", "next_retry_at"], name: "idx_cicd_event_retry", where: "((state)::text = 'failed'::text)"
     t.check_constraint "attempts >= 0", name: "ck_cicd_integration_events_attempts"
     t.check_constraint "delivery_id IS NULL OR btrim(delivery_id::text) <> ''::text", name: "ck_cicd_integration_events_delivery_id_not_blank"
-    t.check_constraint "direction::text = ANY (ARRAY['in'::character varying::text, 'out'::character varying::text])", name: "ck_cicd_integration_events_direction"
+    t.check_constraint "direction::text = ANY (ARRAY['in'::character varying, 'out'::character varying]::text[])", name: "ck_cicd_integration_events_direction"
     t.check_constraint "jsonb_typeof(request) = 'object'::text", name: "ck_cicd_integration_events_request_object"
     t.check_constraint "jsonb_typeof(result) = 'object'::text", name: "ck_cicd_integration_events_result_object"
-    t.check_constraint "state::text = ANY (ARRAY['received'::character varying::text, 'processing'::character varying::text, 'processed'::character varying::text, 'ignored'::character varying::text, 'failed'::character varying::text])", name: "ck_cicd_integration_events_state"
+    t.check_constraint "state::text = ANY (ARRAY['received'::character varying, 'processing'::character varying, 'processed'::character varying, 'ignored'::character varying, 'failed'::character varying]::text[])", name: "ck_cicd_integration_events_state"
   end
 
   create_table "cicd_integration_repos", force: :cascade do |t|
@@ -267,8 +267,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_000001) do
     t.check_constraint "jsonb_typeof(config) = 'object'::text", name: "ck_cicd_integrations_config_object"
     t.check_constraint "name IS NULL OR btrim(name::text) <> ''::text", name: "ck_cicd_integrations_name_not_blank"
     t.check_constraint "provider IS NULL OR btrim(provider::text) <> ''::text", name: "ck_cicd_integrations_provider_not_blank"
-    t.check_constraint "scope_type::text = 'global'::text AND scope_id IS NULL OR (scope_type::text = ANY (ARRAY['team'::character varying::text, 'repo'::character varying::text])) AND scope_id IS NOT NULL AND scope_id > 0", name: "ck_cicd_integrations_scope"
-    t.check_constraint "scope_type::text = ANY (ARRAY['global'::character varying::text, 'team'::character varying::text, 'repo'::character varying::text])", name: "ck_cicd_integrations_scope_type"
+    t.check_constraint "scope_type::text = 'global'::text AND scope_id IS NULL OR (scope_type::text = ANY (ARRAY['team'::character varying, 'repo'::character varying]::text[])) AND scope_id IS NOT NULL AND scope_id > 0", name: "ck_cicd_integrations_scope"
+    t.check_constraint "scope_type::text = ANY (ARRAY['global'::character varying, 'team'::character varying, 'repo'::character varying]::text[])", name: "ck_cicd_integrations_scope_type"
   end
 
   create_table "code_owner_duties", id: :serial, comment: "Code owner duty assignments", force: :cascade do |t|
@@ -687,8 +687,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_000001) do
     t.string "uid", null: false
     t.datetime "updated_at", precision: nil
     t.integer "user_id"
+    t.boolean "mcp", default: false, null: false
     t.index ["team_id", "uid"], name: "idx_oauth_app_team_uid"
     t.index ["uid"], name: "uq_oauth_app_uid", unique: true
+    t.index ["user_id"], name: "uq_oauth_app_mcp_user", unique: true, where: "mcp"
   end
 
   create_table "operate_logs", id: :serial, comment: "Operation logs", force: :cascade do |t|

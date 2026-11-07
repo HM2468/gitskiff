@@ -91,6 +91,11 @@ class OauthApplicationsController < ApplicationController
 
   def destroy
     application = current_application
+    if application&.mcp?
+      # The per-user MCP application is managed on the AI agents (MCP) page
+      flash[:alert] = t('profiles.oauth_applications.mcp_not_deletable')
+      return redirect_to profile_authorized_applications_path(namespace: current_user.username)
+    end
     if application
       # Tokens and grants are removed with the application
       # (Doorkeeper dependent: :delete_all associations)

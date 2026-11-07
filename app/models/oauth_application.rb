@@ -42,7 +42,7 @@ class OauthApplication < Doorkeeper::Application
   belongs_to :team, optional: true
 
   validates :user, presence: true, unless: :dynamically_registered?
-  validates :logo, presence: true, on: :create, unless: -> { dynamically_registered? || user_id == 0 }
+  validates :logo, presence: true, on: :create, unless: -> { dynamically_registered? || mcp? || user_id == 0 }
   # The logo is set by the direct-upload endpoint as a stored MinIO path
   # (/images/<bucket>/...); anything else (remote URLs, other prefixes) is rejected
   validates :logo, format: { with: %r{\A/images/}, message: :invalid_logo }, allow_blank: true
@@ -57,6 +57,19 @@ class OauthApplication < Doorkeeper::Application
   scope :with_team_type, -> { where(oauth_type: 'Team') }
   scope :with_user_type, -> { where(oauth_type: 'User') }
   scope :dynamically_registered, -> { where(dynamically_registered: true) }
+  scope :mcp, -> { where(mcp: true) }
+
+  # The per-user OAuth application for AI agent (MCP) connections. Created
+  # automatically with every account (User after_create), managed only on the
+  # AI agents (MCP) settings page, never deletable and hidden from the
+  # Applications settings page. Like the RFC 7591 agents it is a public
+  # client (authorization code + PKCE, no secret), so there is no client
+  # secret to manage; agents that cannot self-register get its client_id /
+  # redirect URI from the MCP page.
+  MCP_NAME         = 'MCP'
+  MCP_REDIRECT_URI = 'gitskiff-mcp://oauth/callback'
+  MCP_DESCRIPTION  = 'Dedicated OAuth application for AI agent (MCP) connections. ' \
+                     'Managed on the AI agents (MCP) settings page; it cannot be deleted.'
 
   class << self
     # Revokes every token and grant of the application regardless of resource
@@ -66,6 +79,22 @@ class OauthApplication < Doorkeeper::Application
       now = Time.current.utc
       OauthAccessToken.where(application_id: application_id, revoked_at: nil).update_all(revoked_at: now)
       OauthAccessGrant.where(application_id: application_id, revoked_at: nil).update_all(revoked_at: now)
+    end
+
+    def create_mcp_application!(user)
+      create!(
+        user: user, oauth_type: 'User', name: MCP_NAME,
+        description: MCP_DESCRIPTION, site_url: Settings.gitskiff.url,
+        redirect_uri: MCP_REDIRECT_URI,
+        scopes: Doorkeeper.config.scopes.to_a.join(' '),
+        confidential: false, mcp: true
+      )
+    end
+
+    # Idempotent counterpart for seeds and backfills; new accounts go through
+    # the User callback instead.
+    def ensure_mcp_application!(user)
+      user.oauth_applications.mcp.first || create_mcp_application!(user)
     end
   end
 

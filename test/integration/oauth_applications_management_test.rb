@@ -157,6 +157,39 @@ class OauthApplicationsManagementTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, app.uid
   end
 
+  # --- per-user MCP application ---------------------------------------------
+
+  test 'every account gets one edit-only MCP application' do
+    fresh = IntegrationTests::Fixtures.create_user('itest-mcp-app')
+    apps  = fresh.oauth_applications.mcp
+    assert_equal 1, apps.size, 'the User after_create callback makes exactly one'
+    app = apps.first
+    assert_equal [ OauthApplication::MCP_NAME, OauthApplication::MCP_REDIRECT_URI ],
+                 [ app.name, app.redirect_uri.split.first ]
+    assert_not app.confidential?, 'public client: no client secret to manage'
+
+    sign_in fresh
+    base = "/#{fresh.username}/settings"
+
+    # Credentials live on the AI agents (MCP) page only
+    get "#{base}/mcp"
+    assert_response :success
+    assert_includes response.body, app.uid
+
+    get "#{base}/applications"
+    assert_response :success
+    assert_not_includes response.body, app.uid
+
+    # Editable like any owned application, but destroy is refused
+    get "#{base}/oauth_applications/#{app.id}/edit"
+    assert_response :success
+
+    delete "#{base}/oauth_applications/#{app.id}"
+    assert_redirected_to "#{base}/applications"
+    assert_match I18n.t('profiles.oauth_applications.mcp_not_deletable'), flash[:alert]
+    assert OauthApplication.exists?(app.id)
+  end
+
   # --- edit ------------------------------------------------------------------
 
   test 'update changes attributes and keeps the logo' do

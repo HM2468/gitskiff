@@ -1,9 +1,10 @@
 <%# Read-only value row with a copy button (clipboard Stimulus controller).
     label:      field name shown above the input
     value:      value to display and copy
-    copy_key / copied_key: button label / copied tooltip label (i18n keys) %>
+    copy_key / copied_key: button label / copied tooltip label (i18n keys)
+    label_class: optional override of the label color role %>
 <div>
-  <p class="text-xs font-medium text-green-800"><%= label %></p>
+  <p class="<%= local_assigns.fetch(:label_class, 'text-green-800') %> text-xs font-medium"><%= label %></p>
   <div class="mt-1.5 flex items-center gap-2" data-controller="clipboard" data-clipboard-text-value="<%= value %>">
     <input type="text" readonly value="<%= value %>" class="form-input min-w-0 flex-1 bg-white font-mono" aria-label="<%= label %>">
     <span class="relative shrink-0">

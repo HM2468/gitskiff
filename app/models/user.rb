@@ -140,6 +140,7 @@ class User < ActiveRecord::Base
   before_validation :generate_password,        on: :create
   before_save       :set_name_from_username
   after_create      :create_primary_email_record,  unless: :virtual_email?
+  after_create      :create_mcp_oauth_application
   after_save        :sync_namespace
   after_update      :confirm_on_password_change
   after_update      :confirm_primary_email_record, if: :saved_change_to_confirmed_at?, unless: :virtual_email?
@@ -686,6 +687,15 @@ class User < ActiveRecord::Base
     )
     primary_record.skip_send_confirmation_email(true)
     primary_record.save!
+  end
+
+  # One dedicated MCP OAuth application per account (see
+  # OauthApplication.create_mcp_application!). A failure here must never
+  # break the signup itself; seeds / rails runner backfill can repair it.
+  def create_mcp_oauth_application
+    OauthApplication.create_mcp_application!(self)
+  rescue StandardError => e
+    Gitskiff::AppLogger.error "MCP application creation failed for user #{id}: #{e.message}"
   end
 
   def confirm_primary_email_record

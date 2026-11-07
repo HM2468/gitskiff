@@ -1206,8 +1206,11 @@ zh-CN:
       namespace_missing: 未找到个人命名空间。
       updated: 默认分支已更新。
     mcp:
+      app_card_body: 该 OAuth 应用随账号自动创建，仅用于 AI agent（MCP）连接，在此页管理且不可删除。
+      app_card_title: 你的 MCP 应用
       connect_body: 将任意 MCP 客户端指向下方服务地址，agent 会自动完成注册和 OAuth 流程。
       connect_title: 接入 agent
+      edit_application: 编辑应用
       flow_body_html: 本实例内置 Model Context Protocol 服务，AI agent 与编程助手可以借此操作你的仓库、工单和百科。你唯一需要做的就是在授权页确认（自助注册的
         agent 会标记为未验证）——按需授予最小权限，并随时在%{link}中撤销。
       flow_title: Agent 访问机制
@@ -1246,6 +1249,7 @@ zh-CN:
       logo_edit_hint: PNG、JPG、GIF 或 WebP，最大 2 MB。留空表示保持现有图标。
       logo_hint: PNG、JPG、GIF 或 WebP，最大 2 MB。
       logo_invalid: 图标上传失败，请检查格式和大小后重试。
+      mcp_not_deletable: MCP 应用不可删除，它在 AI agents（MCP）设置页中管理。
       name: 应用名称
       name_placeholder: 例如：发布自动化
       new_application: 新建应用

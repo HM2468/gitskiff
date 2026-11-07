@@ -1307,9 +1307,14 @@ en:
       namespace_missing: Personal namespace not found.
       updated: Initial branch updated.
     mcp:
+      app_card_body: This OAuth application is created automatically with your account
+        and used only for AI agent (MCP) connections. It is managed on this page and
+        cannot be deleted.
+      app_card_title: Your MCP application
       connect_body: Point any MCP client at the server URL below; the agent registers
         itself and handles the OAuth flow automatically.
       connect_title: Connecting an agent
+      edit_application: Edit application
       flow_body_html: This instance runs a Model Context Protocol server, so AI agents
         and coding assistants can work with your repositories, tickets and wikis.
         Your only step is approving the consent page (self-registered agents are marked
@@ -1359,6 +1364,8 @@ en:
       logo_hint: PNG, JPG, GIF or WebP, up to 2 MB.
       logo_invalid: The logo could not be uploaded. Check format and size, then try
         again.
+      mcp_not_deletable: The MCP application cannot be deleted; it is managed on the
+        AI agents (MCP) settings page.
       name: Application name
       name_placeholder: e.g. Release automation
       new_application: New application
