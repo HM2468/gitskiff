@@ -127,11 +127,12 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
   # The update endpoint (/namespaces/:id/update) is covered in
   # namespaces/web_test.rb; here: the page and its effect on new repos
 
-  def test_initial_branch_page_and_new_repos_use_it
+  def test_general_page_shows_initial_branch_and_new_repos_use_it
     user = signed_in_user('itest-init-branch')
     user.namespace.update!(initial_branch: 'itest-trunk')
 
-    get settings_path(user, 'initial_branch')
+    # The initial branch section lives on the General settings page now
+    get settings_path(user)
     assert_response :success
     assert_includes response.body, 'value="itest-trunk"'
 

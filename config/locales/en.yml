@@ -1242,7 +1242,7 @@ en:
       namespace_updated: Namespace updated successfully.
       new_namespace: New namespace
       profile_details: Profile details
-      title: Account
+      title: General
     authorized_applications:
       authorized_on: Authorized %{date}
       confirm_revoke_html: Revoke access for <em><strong>%{name}</strong></em>? It
@@ -1305,7 +1305,6 @@ en:
       hint: 'Examples: main, master, trunk'
       label: Initial branch
       namespace_missing: Personal namespace not found.
-      title: Initial branch
       updated: Initial branch updated.
     mcp:
       connect_body: Point any MCP client at the server URL below; the agent registers
@@ -1324,10 +1323,9 @@ en:
       server_label: MCP server
     nav:
       access_tokens: Access tokens
-      account: Account
+      account: General
       applications: Applications
       emails: Emails
-      initial_branch: Initial branch
       keys: SSH and GPG keys
       mcp: AI agents (MCP)
       notifications: Notifications

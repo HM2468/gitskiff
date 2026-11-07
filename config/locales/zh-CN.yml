@@ -1147,7 +1147,7 @@ zh-CN:
       namespace_updated: 命名空间修改成功。
       new_namespace: 新命名空间
       profile_details: 个人资料
-      title: 账号
+      title: 基本设置
     authorized_applications:
       authorized_on: 授权于 %{date}
       confirm_revoke_html: 确定撤销 <em><strong>%{name}</strong></em> 的访问权限吗？该应用需要重新授权才能继续使用。
@@ -1204,7 +1204,6 @@ zh-CN:
       hint: 例如：main、master、trunk
       label: 初始分支
       namespace_missing: 未找到个人命名空间。
-      title: 默认分支
       updated: 默认分支已更新。
     mcp:
       connect_body: 将任意 MCP 客户端指向下方服务地址，agent 会自动完成注册和 OAuth 流程。
@@ -1218,10 +1217,9 @@ zh-CN:
       server_label: MCP 服务地址
     nav:
       access_tokens: 访问令牌
-      account: 账号
+      account: 基本设置
       applications: 应用
       emails: 邮箱
-      initial_branch: 默认分支
       keys: SSH 与 GPG 密钥
       mcp: AI agent（MCP）
       notifications: 通知

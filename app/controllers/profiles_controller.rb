@@ -75,6 +75,7 @@ class ProfilesController < ApplicationController
   end
 
   def account_information
+    @namespace = current_user.namespace
   end
 
   def emails
@@ -140,10 +141,6 @@ class ProfilesController < ApplicationController
       flash.now[:alert] = user.errors.full_messages.to_sentence
       render :password, status: :unprocessable_entity
     end
-  end
-
-  def initial_branch
-    @namespace = current_user.namespace
   end
 
   # AI agents (MCP): capability explanation and connect instructions. Static
