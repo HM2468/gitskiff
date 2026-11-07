@@ -6,6 +6,8 @@
       full_width  - true to fill the parent page content width
       compact     - true for a slim inline banner that shrinks to its content
                     (single-line hint next to a heading)
+    A block may be given instead of message for rich content (code blocks,
+    copy rows); it replaces the text paragraph inside the same sky wrapper.
 %>
 <% if local_assigns[:compact] %>
   <div class="inline-flex items-center gap-2 self-center rounded-lg border border-sky-200 bg-sky-50 px-3 py-1 <%= local_assigns[:extra_class] %>">
@@ -15,6 +17,12 @@
 <% else %>
   <div class="flex items-start gap-2.5 <%= local_assigns[:full_width] ? 'w-full' : 'max-w-3xl' %> rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 <%= local_assigns[:extra_class] %>">
     <%= remix_icon(:information, extra_class: 'text-base text-sky-500 flex-shrink-0 mt-0.5') %>
-    <p class="text-sm leading-relaxed text-sky-900"><%= message %></p>
+    <%# Block content is detected via the message local, not block_given? —
+        ERB partials report a block even when render was called without one. %>
+    <% if local_assigns[:message].nil? %>
+      <div class="min-w-0 flex-1 text-sm leading-relaxed text-sky-900"><%= yield %></div>
+    <% else %>
+      <p class="text-sm leading-relaxed text-sky-900"><%= message %></p>
+    <% end %>
   </div>
 <% end %>

@@ -150,6 +150,22 @@ class ProfilesController < ApplicationController
     @mcp_application = current_user.oauth_applications.mcp.first
   end
 
+  # Saves the scope matrix of the account's dedicated MCP application (the
+  # inline form on the AI agents page — the only field managed there).
+  def update_mcp_app
+    application = current_user.oauth_applications.mcp.first
+    scopes = PersonalAccessToken.scopes_from_matrix(params.dig(:oauth_application, :scopes))
+
+    if application.nil?
+      flash[:alert] = t('profiles.oauth_applications.not_found')
+    elsif application.update(scopes: scopes.join(' '))
+      flash[:notice] = t('profiles.mcp.scopes_updated')
+    else
+      flash[:alert] = application.errors.full_messages.to_sentence
+    end
+    redirect_to profile_mcp_path(namespace: current_user.username)
+  end
+
   def account_confirm
     email = current_user.emails.whole.find_by(confirmation_token: params[:confirmation_token])
 

@@ -1308,23 +1308,26 @@ en:
       updated: Initial branch updated.
     mcp:
       app_card_body: This OAuth application is created automatically with your account
-        and used only for AI agent (MCP) connections. It is managed on this page and
-        cannot be deleted.
+        and used only for AI agent (MCP) connections. Its credentials and scopes are
+        managed here and it cannot be deleted.
       app_card_title: Your MCP application
-      connect_body: Point any MCP client at the server URL below; the agent registers
-        itself and handles the OAuth flow automatically.
+      connect_body: Point any MCP client at the server URL below — the agent uses
+        your MCP application or registers itself, then handles the OAuth flow automatically.
       connect_title: Connecting an agent
       edit_application: Edit application
       flow_body_html: This instance runs a Model Context Protocol server, so AI agents
         and coding assistants can work with your repositories, tickets and wikis.
-        Your only step is approving the consent page (self-registered agents are marked
-        unverified) — grant just the scopes the agent needs and revoke access anytime
-        under %{link}.
+        Agents connect through the server URL below — most register themselves automatically
+        (marked unverified on the consent page); agents that let you enter OAuth client
+        details use your MCP application instead — its client ID and redirect URI
+        are shown on this page. Either way, you approve the requested scopes on the
+        consent page; self-registered agents can be revoked anytime under %{link}.
       flow_title: How agent access works
       manage_link: settings → applications
       page_subtitle: Let AI agents and coding assistants work with your data over
         MCP.
       page_title: AI agents (MCP)
+      scopes_updated: MCP application scopes updated.
       server_label: MCP server
     nav:
       access_tokens: Access tokens

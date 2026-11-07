@@ -188,6 +188,12 @@ class OauthApplicationsManagementTest < ActionDispatch::IntegrationTest
     assert_redirected_to "#{base}/applications"
     assert_match I18n.t('profiles.oauth_applications.mcp_not_deletable'), flash[:alert]
     assert OauthApplication.exists?(app.id)
+
+    # Scopes are edited by the inline matrix on the AI agents page
+    put "#{base}/mcp/application",
+        params: { oauth_application: { scopes: { 'user' => 'read', 'repo' => 'write' } } }
+    assert_redirected_to "#{base}/mcp"
+    assert_equal 'user:read repo:write', app.reload.scopes.to_s
   end
 
   # --- edit ------------------------------------------------------------------

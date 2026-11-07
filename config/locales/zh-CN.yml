@@ -1206,17 +1206,19 @@ zh-CN:
       namespace_missing: 未找到个人命名空间。
       updated: 默认分支已更新。
     mcp:
-      app_card_body: 该 OAuth 应用随账号自动创建，仅用于 AI agent（MCP）连接，在此页管理且不可删除。
+      app_card_body: 该 OAuth 应用随账号自动创建，仅用于 AI agent（MCP）连接。凭据与授权范围都在此页管理，且不可删除。
       app_card_title: 你的 MCP 应用
-      connect_body: 将任意 MCP 客户端指向下方服务地址，agent 会自动完成注册和 OAuth 流程。
+      connect_body: 将任意 MCP 客户端指向下方服务地址——agent 会使用你的 MCP 应用接入或自行注册，并自动完成 OAuth 流程。
       connect_title: 接入 agent
       edit_application: 编辑应用
-      flow_body_html: 本实例内置 Model Context Protocol 服务，AI agent 与编程助手可以借此操作你的仓库、工单和百科。你唯一需要做的就是在授权页确认（自助注册的
-        agent 会标记为未验证）——按需授予最小权限，并随时在%{link}中撤销。
+      flow_body_html: 本实例内置 Model Context Protocol 服务，AI agent 与编程助手可以借此操作你的仓库、工单和百科。agent
+        通过下方服务地址接入：大多数会自动自行注册（在授权页标记为未验证）；支持手动配置 OAuth 客户端的 agent 则改用你的 MCP 应用——client
+        ID 与回调地址就显示在本页。无论哪种方式，所请求的权限都需你在授权页确认；自行注册的 agent 可随时在%{link}中撤销。
       flow_title: Agent 访问机制
       manage_link: 设置 → 应用
       page_subtitle: 通过 MCP 让 AI agent 与编程助手操作你的数据。
       page_title: AI agent（MCP）
+      scopes_updated: MCP 应用授权范围已更新。
       server_label: MCP 服务地址
     nav:
       access_tokens: 访问令牌
