@@ -180,6 +180,36 @@
 .markdown-mermaid-staging { position: fixed; left: -100000px; top: 0; width: 1280px; visibility: hidden; pointer-events: none; }
 
 /*  Page layout */
+
+/*  App chrome (global)
+   The header (#gs-header) and the icon-rail sidebar (#gs-namespace-sidebar,
+   #gs-namespace-sidebar-placeholder) read their geometry and surface tones
+   from these tokens so the whole app shifts together. Rules sit outside
+   @layer on purpose: the markup still carries w-24 / bg-* utilities, and
+   unlayered rules beat the utilities layer. */
+:root {
+  /* 64px rail: 32px icon boxes + 16px breathing room each side */
+  --app-sidebar-width: 4rem;
+  /* Chrome bands: header stays white, rail is one tone darker so it reads
+     as chrome against both the white header and the gray-50 canvas */
+  --app-header-bg: #ffffff;
+  --app-sidebar-bg: #f0f2f5;
+}
+
+#gs-header {
+  background-color: var(--app-header-bg);
+}
+
+#gs-namespace-sidebar,
+#gs-namespace-sidebar-placeholder {
+  width: var(--app-sidebar-width);
+  max-width: var(--app-sidebar-width);
+}
+
+#gs-namespace-sidebar {
+  background-color: var(--app-sidebar-bg);
+}
+
 .gs-page-container {
   max-width: 1280px;
   margin: 0 auto;

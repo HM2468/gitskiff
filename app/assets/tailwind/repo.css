@@ -54,7 +54,7 @@
 /*  Rouge Syntax Highlight (GitHub theme) */
 .highlight table td { padding: 5px; }
 .highlight table pre { margin: 0; }
-.highlight, .highlight .w { color: #24292f; background-color: #f6f8fa; }
+.highlight, .highlight .w { color: #24292f; }
 .highlight .k, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr, .highlight .kt, .highlight .kv { color: #cf222e; }
 .highlight .gr { color: #f6f8fa; }
 .highlight .gd { color: #82071e; background-color: #ffebe9; }
@@ -143,7 +143,6 @@
 .blob-code-view .highlight {
   font-size: var(--text-xs);
   line-height: 20px;
-  background: #f6f8fa;
   display: flex;
   align-items: flex-start;
 }
@@ -151,7 +150,6 @@
   padding: 4px 0;
   min-width: 2.5rem;
   text-align: right;
-  background: #f6f8fa;
   border-right: 1px solid #d0d7de;
   user-select: none;
   flex-shrink: 0;

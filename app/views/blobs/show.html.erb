@@ -79,7 +79,7 @@
       frame and would render "Content missing". Only sidebar file links
       opt back in via data-turbo-frame="blob-content" (repo_sidebar_controller). %>
   <turbo-frame id="blob-content" target="_top" data-blob-id="<%= @blob[:blob_id] %>"
-               class="flex-1 min-w-0 flex flex-col overflow-hidden">
+               class="flex-1 min-w-0 flex flex-col overflow-hidden bg-white">
 
     <%# Breadcrumb navigation %>
     <div class="flex items-center gap-1 px-6 py-3 bg-white text-sm flex-wrap">
