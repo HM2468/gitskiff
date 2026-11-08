@@ -41,7 +41,6 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
     put     'password',            to: 'profiles#update_password',     as: :profile_update_password
     get     'keys',                to: 'keys#index',                   as: :profile_keys
     get     'mcp',                 to: 'profiles#mcp',                 as: :profile_mcp
-    put     'mcp/application',     to: 'profiles#update_mcp_app',      as: :profile_update_mcp_application
     get     'mcp/clients',         to: 'profiles#mcp_clients',         as: :profile_mcp_clients
     post    'keys',                to: 'keys#create',                  as: :profile_create_key
     put     'keys/:id',            to: 'keys#update',                  as: :profile_update_key

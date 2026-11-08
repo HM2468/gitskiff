@@ -1206,7 +1206,7 @@ zh-CN:
       namespace_missing: 未找到个人命名空间。
       updated: 默认分支已更新。
     mcp:
-      app_card_body: 该 OAuth 应用随账号自动创建，仅用于 AI agent（MCP）连接。凭据与授权范围都在此页管理，且不可删除。
+      app_card_body: 该 OAuth 应用随账号自动创建，仅用于 AI agent（MCP）连接。凭据显示在本页，授权范围可通过“编辑应用”修改。该应用不可删除。
       app_card_title: 你的 MCP 应用
       clients:
         back: 返回
@@ -1257,7 +1257,6 @@ zh-CN:
       manage_link: 设置 → 应用
       page_subtitle: 通过 MCP 让 AI agent 与编程助手操作你的数据。
       page_title: AI agent（MCP）
-      scopes_updated: MCP 应用授权范围已更新。
       server_label: MCP 服务地址
     nav:
       access_tokens: 访问令牌

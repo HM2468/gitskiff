@@ -175,6 +175,9 @@ class OauthApplicationsManagementTest < ActionDispatch::IntegrationTest
     get "#{base}/mcp"
     assert_response :success
     assert_includes response.body, app.uid
+    # Scopes are shown read-only (consent-style list), not as an editable matrix
+    assert_not_includes response.body, 'oauth_application[scopes]'
+    assert_includes response.body, I18n.t('profiles.access_tokens.resources.user')
 
     get "#{base}/applications"
     assert_response :success
@@ -189,10 +192,12 @@ class OauthApplicationsManagementTest < ActionDispatch::IntegrationTest
     assert_match I18n.t('profiles.oauth_applications.mcp_not_deletable'), flash[:alert]
     assert OauthApplication.exists?(app.id)
 
-    # Scopes are edited by the inline matrix on the AI agents page
-    put "#{base}/mcp/application",
-        params: { oauth_application: { scopes: { 'user' => 'read', 'repo' => 'write' } } }
-    assert_redirected_to "#{base}/mcp"
+    # Scope changes go through the standard edit form
+    put "#{base}/oauth_applications/#{app.id}",
+        params: { oauth_application: { name: OauthApplication::MCP_NAME, description: app.description,
+                                       site_url: app.site_url, redirect_uri: OauthApplication::MCP_REDIRECT_URI,
+                                       scopes: { 'user' => 'read', 'repo' => 'write' } } }
+    assert_redirected_to "#{base}/applications"
     assert_equal 'user:read repo:write', app.reload.scopes.to_s
   end
 

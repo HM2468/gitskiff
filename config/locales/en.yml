@@ -1308,8 +1308,8 @@ en:
       updated: Initial branch updated.
     mcp:
       app_card_body: This OAuth application is created automatically with your account
-        and used only for AI agent (MCP) connections. Its credentials and scopes are
-        managed here and it cannot be deleted.
+        and used only for AI agent (MCP) connections. Its credentials are shown here;
+        use Edit application to change its scopes. It cannot be deleted.
       app_card_title: Your MCP application
       clients:
         back: Back
@@ -1381,7 +1381,6 @@ en:
       page_subtitle: Let AI agents and coding assistants work with your data over
         MCP.
       page_title: AI agents (MCP)
-      scopes_updated: MCP application scopes updated.
       server_label: MCP server
     nav:
       access_tokens: Access tokens

@@ -97,30 +97,42 @@
               profile_edit_oauth_application_path(namespace: current_user.username, id: @mcp_application),
               class: ui_button_class('secondary', size: :sm) %>
       </div>
+      <%# Credentials as plain code blocks; the copy icon comes with the block %>
       <div class="mt-4 max-w-xl space-y-3">
-        <%= render 'shared/copy_field', label: t('profiles.oauth_applications.client_id'),
-              value: @mcp_application.uid,
-              copy_key: t('profiles.oauth_applications.copy'),
-              copied_key: t('profiles.oauth_applications.copied'),
-              label_class: 'text-gray-500' %>
-        <%= render 'shared/copy_field', label: t('profiles.oauth_applications.redirect_uri'),
-              value: @mcp_application.redirect_uri.split.first,
-              copy_key: t('profiles.oauth_applications.copy'),
-              copied_key: t('profiles.oauth_applications.copied'),
-              label_class: 'text-gray-500' %>
+        <div>
+          <p class="mb-1 text-xs font-medium text-gray-500"><%= t('profiles.oauth_applications.client_id') %></p>
+          <div class="relative min-w-0">
+            <pre class="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 p-3 pr-12 font-mono text-code text-gray-800"><code><%= @mcp_application.uid %></code></pre>
+            <div class="absolute top-1.5 right-1.5">
+              <%= render 'shared/clipboard_btn', text: @mcp_application.uid %>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="mb-1 text-xs font-medium text-gray-500"><%= t('profiles.oauth_applications.redirect_uri') %></p>
+          <div class="relative min-w-0">
+            <pre class="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 p-3 pr-12 font-mono text-code text-gray-800"><code><%= @mcp_application.redirect_uri.split.first %></code></pre>
+            <div class="absolute top-1.5 right-1.5">
+              <%= render 'shared/clipboard_btn', text: @mcp_application.redirect_uri.split.first %>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <%# Scopes are edited right here — this page is the application's home %>
-      <div class="mt-6 border-t border-gray-200 pt-5">
-        <%= form_with url: profile_update_mcp_application_path(namespace: current_user.username), method: :put do %>
-          <label class="form-label"><%= t('profiles.oauth_applications.scopes') %></label>
-          <p class="mb-2 text-xs text-gray-500"><%= t('profiles.oauth_applications.scopes_hint') %></p>
-          <%= render 'shared/scope_matrix', name: 'oauth_application',
-                matrix: @mcp_application.scopes.to_s.split.to_h { |s| s.split(':', 2) } %>
-          <div class="mt-3">
-            <%= ui_button t('common.save'), variant: :primary, type: :submit %>
-          </div>
-        <% end %>
+      <%# Scopes are read-only on this page (edited via the application form);
+          rendered like the OAuth consent list: resource + access level.
+          Capped at max-w-xl like the credential blocks above so the row
+          content does not stretch across the card. %>
+      <div class="mt-6 max-w-xl border-t border-gray-200 pt-5">
+        <p class="form-label"><%= t('profiles.oauth_applications.scopes') %></p>
+        <ul class="divide-y divide-gray-100 rounded-lg border border-gray-200">
+          <% oauth_scope_levels(@mcp_application.scopes).each do |resource, access| %>
+            <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
+              <span class="min-w-0 flex-1 break-words text-gray-900"><%= t("profiles.access_tokens.resources.#{resource}") %></span>
+              <span class="<%= access == 'write' ? 'text-amber-700' : 'text-gray-600' %>"><%= t("profiles.access_tokens.access.#{access}") %></span>
+            </li>
+          <% end %>
+        </ul>
       </div>
     </div>
   <% end %>
