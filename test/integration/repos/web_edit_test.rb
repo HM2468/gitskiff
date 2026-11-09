@@ -17,6 +17,17 @@ class RepoWebEditIntegrationTest < IntegrationTests::TestCase
                                                  files: { 'docs/edit-me.txt' => "v1\n" })
   end
 
+  # The add-README action only shows on a non-empty tree without a README
+  # (an empty repo gets the setup page), so the initial README is removed
+  shared_fixture(:repo_without_readme) do
+    IntegrationTests::Fixtures.create_repo(team, path: 'repo-web-edit-no-readme', user: administrator).tap do |r|
+      IntegrationTests::Fixtures.commit(r.reload, branch: r.default_branch, user: administrator,
+                                                  files: [ { method: 'remove', path: 'README.md' },
+                                                           { method: 'add', path: 'docs/keep.txt', content: "keep\n" } ],
+                                                  message: 'itest: drop README')
+    end
+  end
+
   def base = "/#{repo.path_with_namespace}"
 
   # A fresh repository handle: the fixture's one caches its refs
@@ -42,9 +53,10 @@ class RepoWebEditIntegrationTest < IntegrationTests::TestCase
 
   def test_missing_readme_action_opens_prefilled_editor
     sign_in alice
-    get base
+    get "/#{repo_without_readme.path_with_namespace}"
     assert_response :success
-    action = repo_new_file_path(team.path, repo.path, ref: repo.default_branch, file_path: 'README.md')
+    action = repo_new_file_path(team.path, repo_without_readme.path, ref: repo_without_readme.default_branch,
+                                                                     file_path: 'README.md')
     assert_select 'a[href=?]', action, text: I18n.t('repos.show.create_readme')
 
     branch = own_branch('itest-readme')

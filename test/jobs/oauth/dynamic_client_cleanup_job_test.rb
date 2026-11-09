@@ -7,9 +7,11 @@ class Oauth::DynamicClientCleanupJobTest < ActiveSupport::TestCase
 
   self.use_transactional_tests = true
 
+  # A user-registered (non-dynamic) app also needs a site URL and scopes
   def client(created_at:, dynamic: true)
-    OauthApplication.create!(name: 'Agent', description: '', site_url: '', redirect_uri: 'http://127.0.0.1/cb',
+    OauthApplication.create!(name: 'Agent', description: '', redirect_uri: 'http://127.0.0.1/cb',
                              confidential: false, dynamically_registered: dynamic, created_at:,
+                             site_url: (dynamic ? '' : 'https://example.com'), scopes: ('user:read' unless dynamic),
                              user: (fixture_user unless dynamic), logo: ('/images/test.png' unless dynamic))
   end
 
