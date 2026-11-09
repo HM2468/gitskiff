@@ -212,7 +212,7 @@ the test database holds exactly the rows a fresh install gets from
 
 | Fixture | Identity | Role in demo team | Notes |
 |---|---|---|---|
-| `administrator` | super admin from seed 001 | owner | owns the demo team; the only user with team-management authority — the actor for owner/manager-level scenarios |
+| `administrator` | `hm`, super admin from seed 001 | owner | owns the demo team; the only user with team-management authority — the actor for owner/manager-level scenarios |
 | `demo-alice` | `demo-alice@example.com` | developer | the primary actor: repos, branches, PRs, tickets, wiki |
 | `demo-bob` | `demo-bob@example.com` | member | tickets/documents read-write, repositories read-only |
 | `demo-carol` | `demo-carol@example.com` | contractor | read-only everything — the least-privilege actor |

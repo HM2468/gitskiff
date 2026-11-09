@@ -185,7 +185,7 @@ bin/rails db:seed
 
 | Seed                 | Creates                                                                                                                                                                                                                                      |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `001_admin_user.rb`  | The super-admin account, unless one exists: `administrator` / `admin@gitskiff.com`, overridable with `ADMIN_USERNAME` / `ADMIN_EMAIL`. Initial password `gitskiff123` (`User::INITIAL_PASSWORD`), which must be changed at the first sign-in |
+| `001_admin_user.rb`  | The super-admin account, unless one exists: `hm` / `admin@gitskiff.com`, overridable with `ADMIN_USERNAME` / `ADMIN_EMAIL`. Initial password `gitskiff123` (`User::INITIAL_PASSWORD`), which must be changed at the first sign-in |
 | `002_ticket_data.rb` | Ticket presets: priorities, states, types, fields                                                                                                                                                                                            |
 | `003_team_roles.rb`  | The five shared system team roles                                                                                                                                                                                                            |
 
@@ -216,7 +216,7 @@ bin/dev
 bin/rails setup:minio     # once, in a second terminal while bin/dev runs: creates the MinIO buckets and their policies
 ```
 
-Open http://gitskiff.test, sign in as `administrator` and register your own user.
+Open http://gitskiff.test, sign in as `hm` and register your own user.
 
 Next steps you can take from the UI:
 

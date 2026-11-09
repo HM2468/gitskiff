@@ -223,14 +223,14 @@ which create the super-admin account:
 
 | Username | Email | Initial password |
 |----------|-------|------------------|
-| `administrator` | `admin@gitskiff.com` | `gitskiff123` |
+| `hm` | `admin@gitskiff.com` | `gitskiff123` |
 
 The demo members created by `bin/rails seeder:demo` (`demo-alice`, `demo-bob`,
 `demo-carol`) use the same initial password.
 
 > **Change the password at the first sign-in.** The initial password is public,
 > so every seeded account is forced to choose its own password before it can
-> use the site. Sign in as `administrator` and change it before the instance is
+> use the site. Sign in as `hm` and change it before the instance is
 > reachable by anyone else. `ADMIN_USERNAME` / `ADMIN_EMAIL` override the admin
 > username and email.
 

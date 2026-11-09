@@ -6,13 +6,13 @@
 # What the checks themselves test (tests, lint rules) is reviewed like any
 # other code.
 
-/CODEOWNERS                         @administrator
-/Jenkinsfile                        @administrator
-/integrations/jenkins/              @administrator
+/CODEOWNERS                         @hm
+/Jenkinsfile                        @hm
+/integrations/jenkins/              @hm
 
 # Run by the Jenkinsfile's checks
-/docker/Dockerfile.ci               @administrator
-/bin/test                           @administrator
-/bin/integration-run                @administrator
-/bin/gen-secrets                    @administrator
-/Procfile.test                      @administrator
+/docker/Dockerfile.ci               @hm
+/bin/test                           @hm
+/bin/integration-run                @hm
+/bin/gen-secrets                    @hm
+/Procfile.test                      @hm

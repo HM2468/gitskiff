@@ -200,7 +200,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_000001) do
     t.check_constraint "integration_id IS NOT NULL AND source_key::text = ('cicd_integration:'::text || integration_id)", name: "ck_check_runs_source"
     t.check_constraint "integration_repo_id IS NULL OR integration_id IS NOT NULL", name: "ck_check_runs_binding"
     t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_runs_detail_object"
-    t.check_constraint "kind::text = ANY (ARRAY['pipeline'::character varying::text, 'check'::character varying::text])", name: "ck_check_runs_kind"
+    t.check_constraint "kind::text = ANY (ARRAY['pipeline'::character varying, 'check'::character varying]::text[])", name: "ck_check_runs_kind"
     t.check_constraint "name IS NULL OR btrim(name::text) <> ''::text", name: "ck_check_runs_name_not_blank"
     t.check_constraint "parent_run_id IS NULL OR parent_run_id <> id", name: "ck_check_runs_parent"
     t.check_constraint "source_key IS NULL OR btrim(source_key::text) <> ''::text", name: "ck_check_runs_source_key_not_blank"

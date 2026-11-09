@@ -475,7 +475,7 @@ Jenkinsfile stages ──gitskiff.check(...)──▶ POST <callback_url> (Autho
 | Signature | `unclassified.whitelist` in `casc.yaml`: HMAC on every request, header `X-Gitskiff-Signature`, `HmacSHA256`, credential `gitskiff-signing-secret`; the `sha256=` prefix is accepted. Any source address (Gitskiff's differs between modes) |
 | Library | `unclassified.globalLibraries` in `casc.yaml`: `gitskiff` from the seeded repository, `main`, path `integrations/jenkins/shared-library/`, version not overridable; see its [README](../integrations/jenkins/shared-library/README.md) |
 | Callbacks | From the controller (`HttpURLConnection` in the library) to `http://gitskiff.test/api/v1/hooks/cicd/runs/<id>`; the controller resolves `gitskiff.test` like the checkout does ([How Jenkins reaches `gitskiff.test`](#how-jenkins-reaches-gitskifftest)) |
-| Trust | Root `CODEOWNERS`: `/Jenkinsfile`, `/integrations/jenkins/`, `/CODEOWNERS` and the scripts the checks run need `@administrator`'s approval; the seeded policy requires code owner review on the default branch |
+| Trust | Root `CODEOWNERS`: `/Jenkinsfile`, `/integrations/jenkins/`, `/CODEOWNERS` and the scripts the checks run need `@hm`'s approval; the seeded policy requires code owner review on the default branch |
 
 ### End-to-end checklist
 
@@ -487,7 +487,7 @@ Run on the stack after `bin/rails db:migrate`, `bin/dev --ci` (or a manual
 2. **Rerun** one check on the PR: the next build runs only that stage; the others stay skipped and keep their earlier results.
 3. Abort a running build in Jenkins: unreported checks end as cancelled; kill the agent container during a build: Gitskiff ends the run as timed out (run timeout of the job, default 60 minutes).
 4. `curl -X POST 'http://localhost:8080/generic-webhook-trigger/invoke?token=gitskiff-ci' -H 'Content-Type: application/json' -H 'X-Gitskiff-Signature: sha256=00' -d '{}'`: refused, no build queued. **Send test** on the integration page: the ping is accepted and builds nothing.
-5. A PR that changes `Jenkinsfile`: cannot be merged before `administrator` approves (code owner review); a check command cannot read `GITSKIFF_PAYLOAD` (`sh 'test -z "$GITSKIFF_PAYLOAD"'` passes inside `gitskiff.check`).
+5. A PR that changes `Jenkinsfile`: cannot be merged before `hm` approves (code owner review); a check command cannot read `GITSKIFF_PAYLOAD` (`sh 'test -z "$GITSKIFF_PAYLOAD"'` passes inside `gitskiff.check`).
 
 ## Scope and verification limits
 

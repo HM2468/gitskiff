@@ -9,13 +9,13 @@
 # first sign-in (need_change_password).
 #
 # ENV:
-#   ADMIN_USERNAME  default "administrator"
+#   ADMIN_USERNAME  default "hm"
 #   ADMIN_EMAIL     default "admin@gitskiff.com"
 
 puts '==> Seeding admin user...'
 
 super_admin = User::ADMINS[:SUPER_ADMIN]
-username    = ENV['ADMIN_USERNAME'].presence&.strip || 'administrator'
+username    = ENV['ADMIN_USERNAME'].presence&.strip || 'hm'
 email       = ENV['ADMIN_EMAIL'].presence&.strip || 'admin@gitskiff.com'
 
 if User.where('role & ? = ?', super_admin, super_admin).exists?
@@ -26,7 +26,7 @@ else
   # The primary email record is created by User#create_primary_email_record.
   # Created unconfirmed and confirmed with update_columns: confirming through
   # callbacks would publish an "email bound" notification.
-  user = User.new(username:, email:, name: 'Administrator', password: User::INITIAL_PASSWORD,
+  user = User.new(username:, email:, name: 'hm', password: User::INITIAL_PASSWORD,
                   role: super_admin, admin: true, need_change_password: true)
   user.skip_confirmation_notification!
   user.save!

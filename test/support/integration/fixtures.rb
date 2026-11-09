@@ -50,7 +50,7 @@ module IntegrationTests
     def alice         = demo_user('demo-alice')
     def bob           = demo_user('demo-bob')
     def carol         = demo_user('demo-carol')
-    def administrator = demo_user('administrator')
+    def administrator = demo_user('hm')
 
     def demo_team
       ensure_base!
@@ -60,7 +60,7 @@ module IntegrationTests
     # A team none of the demo users belongs to (owned by the seeded admin):
     # existence must be hidden from alice. Created on demand per case.
     def foreign_team
-      admin = User.find_by!(username: 'administrator')
+      admin = User.find_by!(username: 'hm')
       Team.create!(name: 'demo-foreign', path: "demo-foreign-#{SecureRandom.hex(4)}", owner_id: admin.id).tap do |team|
         Teams::BaseService.create_team_namespace!(team, admin)
         Teams::BaseService.create_team_owner!(admin, team)

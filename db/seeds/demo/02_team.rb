@@ -17,8 +17,7 @@ else
       name:        DemoSeed::TEAM_NAME,
       path:        DemoSeed::TEAM_PATH,
       owner_id:    admin.id,
-      description: 'A sample team created on install. Its tickets, sprint and documents explain ' \
-                   'the features they use; edit or delete them like your own.'
+      description: 'A sample team for exploring Gitskiff.'
     )
     Teams::BaseService.create_team_namespace!(team, admin)
     Teams::BaseService.around_create_team(team, {}, admin)
