@@ -4,6 +4,7 @@
   <textarea rows="3"
             class="form-input w-full !h-auto resize-none text-sm"
             data-pr-note-target="input"
+            <% if (mention_url = pull_request_mention_url) %>data-controller="mention-textarea" data-mention-textarea-url-value="<%= mention_url %>"<% end %>
             data-action="input->pr-note#autoResize"><%= note.dig(:data, :note) %></textarea>
   <div class="flex justify-end gap-2 mt-2">
     <button type="button" class="btn btn-sm btn-secondary" data-action="click->pr-note#cancelEdit">

@@ -1,0 +1,97 @@
+# frozen_string_literal: true
+
+require_relative '../../test_helper'
+
+# The @mention autocomplete endpoints (mention_candidates of team tickets,
+# repo issues and pull requests): who may ask, and who is offered — the
+# people around the target, never other accounts of the instance.
+class MentionCandidatesIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:outsider) { IntegrationTests::Fixtures.create_user('itest-mention-out') }
+  shared_fixture(:ticket)   { IntegrationTests::Fixtures.ticket(title: 'itest mention ticket') }
+  shared_fixture(:repo)     { IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-mention') }
+  shared_fixture(:pull)     { IntegrationTests::Fixtures.pull_request(repo) }
+
+  def usernames(path, q: nil)
+    get path, params: { q: }.compact, headers: { 'Accept' => 'application/json' }
+    assert_response :success
+    JSON.parse(response.body)['items'].map { |item| item['username'] }
+  end
+
+  def pull_path = repo_pull_request_mention_candidates_path(team_path, repo.path, pull.iid)
+
+  def issue
+    @issue ||= begin
+      resp = api_post("#{repo_url(repo.path_with_namespace)}/issues", { title: "itest-mention-#{SecureRandom.hex(4)}" })
+      assert_status 201, resp
+      repo.issues.find_by!(ident: resp.json['ident'])
+    end
+  end
+
+  def test_ticket_candidates_are_the_team_members
+    sign_in alice
+    names = usernames(team_ticket_mention_candidates_path(team_path, ticket.id))
+
+    assert_includes names, bob.username
+    assert_includes names, carol.username
+    refute_includes names, outsider.username
+    assert_operator names.size, :<=, PageSizes::PAGE_SIZE_MD
+  end
+
+  def test_query_matches_by_username_prefix_first_and_never_outsiders
+    sign_in alice
+    names = usernames(team_ticket_mention_candidates_path(team_path, ticket.id), q: 'demo-b')
+    assert_equal bob.username, names.first
+
+    assert_empty usernames(team_ticket_mention_candidates_path(team_path, ticket.id), q: outsider.username)
+    assert_empty usernames(team_ticket_mention_candidates_path(team_path, ticket.id), q: '%')
+  end
+
+  def test_items_carry_what_the_editor_inserts_and_shows
+    sign_in alice
+    get team_ticket_mention_candidates_path(team_path, ticket.id), params: { q: bob.username }
+    item = JSON.parse(response.body)['items'].first
+
+    assert_equal %w[avatar_url id name username], item.keys.sort
+    assert_equal bob.username, item['username']
+  end
+
+  def test_repo_issue_and_pull_request_candidates
+    sign_in alice
+    issue_names = usernames(repo_issue_mention_candidates_path(team_path, repo.path, issue.id))
+    pull_names  = usernames(pull_path)
+
+    [ issue_names, pull_names ].each do |names|
+      assert_includes names, bob.username
+      refute_includes names, outsider.username
+    end
+  end
+
+  def test_users_who_may_not_comment_get_no_candidates
+    sign_in outsider
+    [ team_ticket_mention_candidates_path(team_path, ticket.id), pull_path ].each do |path|
+      get path
+      assert_includes [ 403, 404 ], response.status, "#{path} answered #{response.status}"
+      refute_includes response.body, bob.username
+    end
+  end
+
+  def test_comment_editors_point_at_their_target
+    sign_in alice
+    get team_ticket_comments_path(team_path, ticket.id)
+    assert_response :success
+    assert_select '[data-markdown-editor-mention-url-value=?]', team_ticket_mention_candidates_path(team_path, ticket.id)
+
+    get repo_pull_request_path(team_path, repo.path, pull.iid)
+    assert_response :success
+    assert_select '[data-markdown-editor-mention-url-value=?]', pull_path
+    assert_select '[data-pr-review-mention-url-value=?]', pull_path
+  end
+
+  def test_knowledge_base_docs_have_no_mention_candidates
+    sign_in alice
+    doc = IntegrationTests::Fixtures.kb_doc(name: "itest-mention-doc-#{SecureRandom.hex(3)}")
+    get team_kb_doc_mention_candidates_path(team_path, doc.id)
+
+    assert_response :not_found
+  end
+end

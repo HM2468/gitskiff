@@ -11,6 +11,7 @@
               class="form-input w-full !h-auto resize-none text-sm"
               placeholder="<%= t('repos.pull_requests.show.review.reply_placeholder') %>"
               data-pr-thread-reply-target="input"
+              <% if (mention_url = pull_request_mention_url) %>data-controller="mention-textarea" data-mention-textarea-url-value="<%= mention_url %>"<% end %>
               data-action="input->pr-thread-reply#autoResize focus->pr-thread-reply#expand"></textarea>
     <div class="flex justify-end gap-2 mt-2 hidden" data-pr-thread-reply-target="actions">
       <button type="button" class="btn btn-sm btn-secondary" data-action="click->pr-thread-reply#cancel">

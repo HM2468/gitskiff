@@ -26,6 +26,7 @@ Gitskiff::Application.routes.draw do
     get    'attachments',               action: :attachments,        as: :attachments
     post   'attachments',               action: :create_attachment
     delete 'attachments/:attachment_id', action: :destroy_attachment, as: :attachment,  constraints: { attachment_id: /\d+/ }
+    get    'mention_candidates',        action: :mention_candidates, as: :mention_candidates
   end
 
   draw :api_v2

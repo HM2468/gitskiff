@@ -18,7 +18,8 @@ export default class extends Controller {
     headSha: String,
     placeholder: String,
     submitLabel: String,
-    cancelLabel: String
+    cancelLabel: String,
+    mentionUrl: String    // mention_candidates endpoint for the @mention autocomplete
   }
 
   connect() {
@@ -154,6 +155,10 @@ export default class extends Controller {
     this._clampToViewport(formRow.querySelector("td > div"), row)
 
     const textarea = formRow.querySelector("textarea")
+    if (this.mentionUrlValue) {
+      textarea.dataset.mentionTextareaUrlValue = this.mentionUrlValue
+      textarea.dataset.controller = "mention-textarea"
+    }
     textarea.focus()
 
     formRow.querySelector("[data-pr-review-cancel]").addEventListener("click", () => formRow.remove())

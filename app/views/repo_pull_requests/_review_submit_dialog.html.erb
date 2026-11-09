@@ -23,7 +23,8 @@
     </div>
 
     <div class="px-5 py-4 space-y-4">
-      <%= render 'shared/markdown_editor', content: '', input_name: 'review[body]', min_height: '120px' %>
+      <%= render 'shared/markdown_editor', content: '', input_name: 'review[body]', min_height: '120px',
+                                           mention_url: pull_request_mention_url(pull_request) %>
 
       <div class="space-y-3">
         <label class="flex items-start gap-2.5 cursor-pointer">

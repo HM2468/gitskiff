@@ -101,6 +101,16 @@ module DiscussionActions
     ]
   end
 
+  # GET .../mention_candidates?q= — users for the comment @mention
+  # autocomplete. Tickets only (KB doc comments notify nobody yet); 404 for
+  # anyone who may not comment, so the target's existence does not leak.
+  def mention_candidates
+    return render_404 unless @discussion_subject.is_a?(Ticket) && discussion_permissions.commentable?
+
+    result = Mentions::CandidatesService.new(@discussion_subject, current_user, q: params[:q]).call
+    render json: Mentions::CandidatesService.json(result.payload[:users])
+  end
+
   private
 
   def page_params

@@ -28,6 +28,11 @@ class Mentions::ParserTest < ActiveSupport::TestCase
     assert_empty usernames(body)
   end
 
+  test 'an escaped mention is neither parsed nor rendered as a link' do
+    assert_equal %w[bob], usernames('\\@alice and @bob')
+    refute_includes Markdown::Renderer.note('\\@alice', {}), 'gfm-user'
+  end
+
   test 'ignores names that are not valid usernames' do
     assert_empty usernames('@- @@double')
   end

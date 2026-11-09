@@ -129,6 +129,7 @@ module IntegrationPlan
           integration/teams/role_matrix_test.rb
           integration/notifications/webhooks_test.rb
           integration/notifications/inbox_test.rb
+          integration/mentions/candidates_test.rb
           integration/pulls/merge_methods_test.rb
           integration/pulls/conflicts_test.rb
           lib/gitskiff/url_blocker_test.rb

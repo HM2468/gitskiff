@@ -8,6 +8,8 @@ pin '@hotwired/stimulus-loading', to: 'stimulus-loading.js'
 pin_all_from 'app/javascript/controllers', under: 'controllers'
 pin 'lib/mermaid_renderer', to: 'lib/mermaid_renderer.js'
 pin 'lib/diagram_viewport', to: 'lib/diagram_viewport.js'
+pin 'lib/mention_search', to: 'lib/mention_search.js'
+pin 'lib/mention_completion', to: 'lib/mention_completion.js'
 pin 'mermaid-local', to: 'mermaid/mermaid.bundle.js', preload: false
 
 # flatpickr date picker

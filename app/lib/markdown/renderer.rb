@@ -29,8 +29,10 @@ module Markdown
     }.freeze
     # Documents reflow soft-wrapped source; comments preserve typed line breaks.
     # Comments share one page: no heading ids, they would collide across comments.
+    # Escaped characters get a span of their own, so "\@name" is no mention:
+    # the "@" and the name end up in different text nodes.
     NOTE_OPTIONS = COMMONMARKER_OPTIONS.merge(
-      render: COMMONMARKER_OPTIONS[:render].merge(hardbreaks: true),
+      render: COMMONMARKER_OPTIONS[:render].merge(hardbreaks: true, escaped_char_spans: true),
       extension: COMMONMARKER_OPTIONS[:extension].merge(header_ids: nil)
     ).freeze
     # Code blocks are highlighted by Markdown::CodeBlocks with Rouge, not Commonmarker

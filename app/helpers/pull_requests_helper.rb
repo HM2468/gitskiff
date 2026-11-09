@@ -4,6 +4,14 @@ module PullRequestsHelper
 
   DIFF_COMMENT_CONTEXT_LIMIT = 4
 
+  # mention_candidates endpoint for the comment editors of the PR (nil turns
+  # the @mention autocomplete off)
+  def pull_request_mention_url(pull_request = @pull_request)
+    return unless pull_request && params[:namespace] && params[:repo_path]
+
+    repo_pull_request_mention_candidates_path(params[:namespace], params[:repo_path], pull_request.iid)
+  end
+
   def url_for_filters(base_path, filters, **overrides)
     merged = (filters || {}).stringify_keys.merge(overrides.stringify_keys.reject { |_, v| v.nil? })
     merged.blank? ? base_path : "#{base_path}?#{merged.to_query}"

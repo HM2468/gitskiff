@@ -16,12 +16,13 @@ module PullRequests
       response = comment_create_response(comment)
 
       if params[:render_html].present? && comment.persisted?
+        # The rendered reply / edit forms point their @mention autocomplete at the PR
+        @pull_request = comment.target
         if response[:diff_position] && !was_a_reply
           # A brand-new diff_position comment (no existing thread on this
           # line yet) — the caller has nowhere to insert a lone note, so hand
           # back the whole thread wrapper (header, code context, reply box,
           # resolve button) ready to drop in next to the diff row.
-          @pull_request = comment.target
           response[:thread_html] = render_to_string(
             partial: 'repo_pull_requests/diff_thread',
             formats: [:html],

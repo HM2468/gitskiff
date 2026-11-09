@@ -181,7 +181,8 @@
                data-pr-comment-target-id-value="<%= @pull_request.id %>">
             <%= render 'shared/avatar', subject: current_user, size: :sm, link: false %>
             <div class="flex-1 min-w-0" data-action="input->pr-comment#refreshSubmitState">
-              <%= render 'shared/markdown_editor', content: '', input_name: 'comment[body]', min_height: '160px' %>
+              <%= render 'shared/markdown_editor', content: '', input_name: 'comment[body]', min_height: '160px',
+                                                   mention_url: pull_request_mention_url %>
               <div class="flex justify-end mt-3">
                 <%= ui_button t('repos.pull_requests.show.comment_submit'), variant: :primary, size: :md, type: :button,
                       disabled: true,
@@ -348,6 +349,7 @@
        data-pr-review-placeholder-value="<%= t('repos.pull_requests.show.review.placeholder') %>"
        data-pr-review-submit-label-value="<%= t('repos.pull_requests.show.review.submit') %>"
        data-pr-review-cancel-label-value="<%= t('common.cancel') %>"
+       data-pr-review-mention-url-value="<%= pull_request_mention_url %>"
        <% end %>>
     <%# Existing line-comment threads; JS moves each under its diff row %>
     <% diff_threads = Array(@conversation_items).select { |i| i[:item_kind] == 'diff_position' } %>

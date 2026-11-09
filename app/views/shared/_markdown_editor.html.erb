@@ -3,6 +3,8 @@
     content     (String)  — initial markdown content
     input_name  (String)  — form field name, e.g. "content" or "wiki[content]"
     min_height  (String, optional) — editor min height, e.g. "160px" (default 320px)
+    mention_url (String, optional) — mention_candidates endpoint of the comment
+                                    target; turns on the @mention autocomplete
 %>
 
 <div class="markdown-editor"
@@ -10,7 +12,8 @@
      data-controller="markdown-editor"
      data-markdown-editor-content-value="<%= h(content.to_s) %>"
      data-markdown-editor-preview-url-value="<%= markdown_preview_path %>"
-     data-markdown-editor-upload-url-value="<%= markdown_assets_path %>">
+     data-markdown-editor-upload-url-value="<%= markdown_assets_path %>"
+     <% if local_assigns[:mention_url].present? %>data-markdown-editor-mention-url-value="<%= local_assigns[:mention_url] %>"<% end %>>
 
   <%# Tab bar + toolbar %>
   <div class="markdown-editor-toolbar">

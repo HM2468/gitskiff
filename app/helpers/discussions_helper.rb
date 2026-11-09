@@ -26,6 +26,12 @@ module DiscussionsHelper
     public_send("#{prefix}_#{name}_path", *args, subject.id, *ids, query)
   end
 
+  # mention_candidates endpoint for the comment editors of subject; nil where
+  # comments notify nobody (KB docs), which leaves the autocomplete off
+  def discussion_mention_url(subject)
+    discussion_path(subject, :mention_candidates) if subject.is_a?(Ticket)
+  end
+
   # One activity log line (without the actor), escaped and wrapped in markup
   # by the *_html locale templates.
   # @param fields [Hash{Integer => TicketField}] preloaded custom fields

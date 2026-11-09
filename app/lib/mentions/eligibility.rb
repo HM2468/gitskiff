@@ -20,10 +20,17 @@ module Mentions
     end
 
     def users(usernames)
-      return [] if usernames.blank? || read_action.nil?
+      return [] if usernames.blank?
 
       by_name = User.active.where('LOWER(username) IN (?)', usernames).index_by { |u| u.username.downcase }
-      usernames.filter_map { |name| by_name[name] }.select { |user| can?(user, read_action, @target) }
+      readable(usernames.filter_map { |name| by_name[name] })
+    end
+
+    # The given (already active) users that can read the target, in order
+    def readable(users)
+      return [] if read_action.nil?
+
+      users.select { |user| can?(user, read_action, @target) }
     end
 
     private

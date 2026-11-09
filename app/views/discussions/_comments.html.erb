@@ -14,7 +14,8 @@
     <% if permissions.commentable? %>
       <%= form_with url: discussion_path(subject, :comments), method: :post, class: 'mb-4' do %>
         <div data-comment-form-target="editor">
-          <%= render 'shared/markdown_editor', content: '', input_name: 'body', min_height: '120px' %>
+          <%= render 'shared/markdown_editor', content: '', input_name: 'body', min_height: '120px',
+                                               mention_url: discussion_mention_url(subject) %>
         </div>
         <div class="mt-3 flex flex-wrap gap-2">
           <%= ui_button t('discussions.comments.submit'), variant: :primary, size: :sm, type: :submit %>
