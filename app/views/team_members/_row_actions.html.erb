@@ -4,12 +4,13 @@
    show_block   = permissions[:setting] && !protected
    show_destroy = permissions[:destroy] && !protected %>
 <% if show_role || show_remark || show_block || show_destroy %>
-  <div class="relative inline-block text-left" data-controller="dropdown">
+  <div class="relative inline-block text-left" data-controller="dropdown"
+       data-dropdown-portal-value="true" data-dropdown-dir-value="4:30">
     <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->dropdown#toggle"
             aria-label="<%= t('teams.members.actions.menu') %>">
       <%= remix_icon(:more) %>
     </button>
-    <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
+    <div data-dropdown-target="menu" data-controller="team-member-dialog" class="dropdown-menu right-0 hidden w-44">
       <% if show_role %>
         <button type="button" class="dropdown-item w-full text-left"
                 data-action="team-member-dialog#open" data-team-member-dialog-dialog-param="team-member-role-dialog"

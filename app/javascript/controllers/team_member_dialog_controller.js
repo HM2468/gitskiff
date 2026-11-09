@@ -7,7 +7,9 @@ import { Controller } from "@hotwired/stimulus"
 // the row and pre-fills its fields.
 export default class extends Controller {
   open(event) {
-    const dialog = this.element.querySelector(`#${event.params.dialog}`)
+    // Row menus are portaled to body to escape the table's overflow clipping.
+    // Their controller travels with them; shared dialogs stay in the table.
+    const dialog = document.getElementById(event.params.dialog)
     if (!dialog) return
 
     const { url, name, roleId, remark } = event.currentTarget.dataset
@@ -17,6 +19,7 @@ export default class extends Controller {
     const remarkInput = form.querySelector("[name='remark']")
     if (remarkInput) remarkInput.value = remark || ""
     if (roleId) this.selectRole(form, roleId)
+    document.dispatchEvent(new CustomEvent("dropdown:open"))
     dialog.showModal()
   }
 
