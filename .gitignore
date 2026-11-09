@@ -147,3 +147,6 @@ ENABLE_GITALY
 /golang/mcp/config/mcp.yml
 # Personal Claude Code notes (local credentials, machine paths)
 CLAUDE.local.md
+
+# Local generated artifacts (e.g. demo video output)
+/output/
