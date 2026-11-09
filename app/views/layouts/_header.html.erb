@@ -40,7 +40,7 @@
       <% end %>
     <% else %>
       <%= link_to (user_signed_in? ? dashboard_path_for : root_path), class: "flex items-center gap-2 mr-4 no-underline flex-shrink-0" do %>
-        <span class="header-logo-circle">
+        <span class="header-logo-container">
           <%= image_tag "logo-transparent.png", alt: "GitSkiff", class: "header-logo" %>
         </span>
         <span class="flex items-baseline leading-none">
