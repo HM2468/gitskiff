@@ -345,13 +345,13 @@ class User < ActiveRecord::Base
       find_by(username:)
     end
 
+    # A username anywhere, else a remark or display name within team only:
+    # a bare display name could match any user of the instance.
     def find_by_username_or_name(identifier, team = nil)
       user = find_by_username(identifier)
-      if team.is_a?(Team)
-        user ||= team.all_users.find_by(members: { remark: identifier })
-        user ||= team.all_users.find_by(name: identifier)
-      end
-      user || find_by(name: identifier)
+      return user if user || !team.is_a?(Team)
+
+      team.all_users.find_by(members: { remark: identifier }) || team.all_users.find_by(name: identifier)
     end
   end
 

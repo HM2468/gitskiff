@@ -20,7 +20,7 @@ module Markdown
   module Renderer
     extend self
 
-    CACHE_NAMESPACE = 'markdown/v3'
+    CACHE_NAMESPACE = 'markdown/v4'
 
     COMMONMARKER_OPTIONS = {
       render:    { unsafe: true, hardbreaks: false, escaped_char_spans: false, github_pre_lang: true },
@@ -65,6 +65,12 @@ module Markdown
       doc = Nokogiri::HTML5.fragment('')
       doc.add_child(Nokogiri::XML::Text.new(normalize(text), doc.document))
       run(doc, context, LINE_STEPS)
+    end
+
+    # The parsed comment before any step runs, for readers of its prose
+    # (Mentions::Parser). Never sanitized: not for output.
+    def note_fragment(text)
+      Nokogiri::HTML5.fragment(Commonmarker.to_html(normalize(text), options: NOTE_OPTIONS, plugins: COMMONMARKER_PLUGINS))
     end
 
     private

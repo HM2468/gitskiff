@@ -3,8 +3,6 @@
 module EventBus
   module Recipients
     class CommentCreated < Base
-      MENTION_PATTERN = /@([\w.\-]+)/
-
       private
 
       def collect
@@ -25,11 +23,12 @@ module EventBus
         add(comment.parent&.author, 'replied') if comment.parent_id.present?
       end
 
+      # Mentioned by username, and only users who can read the target: the
+      # mail quotes the comment. PR review comments are not parsed for mentions.
       def mentioned_users(comment)
-        return [] if comment.body.blank?
+        return [] if comment.for_pr_review?
 
-        team = comment.repo&.team
-        comment.body.scan(MENTION_PATTERN).flatten.uniq.map { |username| User.find_by_username_or_name(username, team) }
+        Mentions::Eligibility.users(Mentions::Parser.usernames(comment.body), comment.target)
       end
     end
   end

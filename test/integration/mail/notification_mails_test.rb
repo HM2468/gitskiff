@@ -113,6 +113,30 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
     assert_notification_mail(mail, issue)
   end
 
+  # The mail quotes the comment, so a mention reaches only users who can read
+  # the issue, by username only: an outsider is mailed neither for their
+  # username nor for a display name, and code / quotes notify nobody.
+  def test_issue_comment_mention_skips_outsiders_names_and_code
+    repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-mail-private')
+    base = repo_url(repo.path_with_namespace)
+    resp = api_post("#{base}/issues", { title: "itest-mail-#{SecureRandom.hex(4)}" })
+    assert_status 201, resp
+    issue = resp.json
+
+    outsider = IntegrationTests::Fixtures.create_user('itest-outsider')
+    named = IntegrationTests::Fixtures.create_user('itest-named')
+    display = "itestdisplay#{SecureRandom.hex(3)}"
+    named.update_columns(name: display)
+    body = "@#{outsider.username} @#{display} `@#{recipient.username}`\n\n> @#{recipient.username} quoted"
+
+    resp = api_post("#{base}/issues/#{issue['ident']}/comments", { body: })
+    assert_status 201, resp
+
+    assert_empty mails_to(outsider.email), 'an outsider without access was mailed'
+    assert_empty mails_to(named.email), 'a display name mention mailed its user'
+    assert_empty mails_about(issue['ident']), 'a mention in code or a quote mailed the member'
+  end
+
   # GET only (the confirmation page): a POST would really unsubscribe
   def test_unsubscribe_link_opens_the_confirmation_page
     ticket = create_ticket_via_api(assignee_id: recipient.id)

@@ -163,7 +163,7 @@ D = inbox, E = email, W = webhook; `E?` optional, `E🔒` locked; "−actor" = t
 | | `assigned` | D E W | new assignee, author |
 | | `collaborator_added` | D W E? | the new collaborator |
 | | `unassigned`, `collaborator_removed`, `type_changed`, `deleted`, `file_uploaded`, `file_deleted` | W | – (`deleted` uses the snapshot) |
-| comment | `created` | D E W | mentioned, target assignee / reviewers / author, parent comment author; users only for PR / ticket comments — commit comments go to W / IM only |
+| comment | `created` | D E W | mentioned (by username, outside code / links / quotes, only users who can read the target — `Mentions::Parser` / `Mentions::Eligibility`), target assignee / reviewers / author, parent comment author; users only for PR / ticket comments — commit comments go to W / IM only |
 | pull_request | `created` | D E W | reviewers |
 | | `reopened`, `closed` | D E W | author |
 | | `recheck_requested` | D E? | author |
