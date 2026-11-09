@@ -16,26 +16,7 @@
   <%# Left file tree panel (async expanded via JS, same structure as show page) %>
   <aside class="w-72 flex-shrink-0 bg-white flex flex-col" data-sidebar-resize-target="sidebar">
 
-    <%# Branch / tag switcher.
-        The current blob_id is content-addressed and won't exist under another
-        ref, so switching refs here navigates to the file's parent directory
-        listing on the new ref instead of trying to reuse the blob route. %>
-    <% blob_dir = File.dirname(@blob[:path].to_s) %>
-    <% blob_dir = '' if blob_dir == '.' %>
-    <% blob_dir_encoded = blob_dir.split('/').map { |seg| ERB::Util.url_encode(seg) }.join('/') %>
-    <div class="px-3 py-2">
-      <%= render 'shared/ref_selector',
-            branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
-            tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
-            current_ref:    @blob[:ref],
-            default_branch: @summary[:default_branch],
-            title:          t('repos.show.branch_switcher.switch_title'),
-            trigger_class:  'flex h-(--control-height) items-center gap-1.5 text-sm font-medium form-input-borderless rounded-md px-3 w-full',
-            panel_width:    'w-full',
-            url_template:   "/#{params[:namespace]}/#{params[:repo_path]}/tree/{ref}#{"/#{blob_dir_encoded}" if blob_dir.present?}" %>
-    </div>
-
-    <div class="px-3 pb-2 relative"
+    <div class="px-3 py-2 relative"
          data-repo-sidebar-target="fileSearch"
          data-action="keydown->repo-sidebar#fileSearchKeydown">
       <div class="flex h-(--control-height) items-center gap-2 form-input-borderless rounded-md px-3">
@@ -90,26 +71,44 @@
   <turbo-frame id="blob-content" target="_top" data-blob-id="<%= @blob[:blob_id] %>"
                class="flex-1 min-w-0 flex flex-col overflow-hidden">
 
-    <%# Breadcrumb navigation %>
-    <div class="flex items-center gap-1 px-4 py-2 bg-white text-sm flex-wrap">
-      <% path_parts = @blob[:path].split('/') %>
-      <% path_parts.each_with_index do |part, idx| %>
-        <% if idx > 0 %><span class="text-gray-400">/</span><% end %>
-        <% if idx < path_parts.length - 1 %>
-          <% partial_path = path_parts[0..idx].join('/') %>
-          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
-             class="text-[#0969da] hover:underline"><%= part %></a>
-        <% else %>
-          <span class="font-semibold text-gray-900"><%= part %></span>
+    <%# Match the directory toolbar: branch selector first, then the file path. %>
+    <div class="flex items-center gap-3 px-4 py-2 bg-white text-sm flex-wrap">
+      <%# Branch / tag switcher.
+          The current blob_id is content-addressed and won't exist under another
+          ref, so switching refs here navigates to the file's parent directory
+          listing on the new ref instead of trying to reuse the blob route. %>
+      <% blob_dir = File.dirname(@blob[:path].to_s) %>
+      <% blob_dir = '' if blob_dir == '.' %>
+      <% blob_dir_encoded = blob_dir.split('/').map { |seg| ERB::Util.url_encode(seg) }.join('/') %>
+      <%= render 'shared/ref_selector',
+            branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+            tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
+            current_ref:    @blob[:ref],
+            default_branch: @summary[:default_branch],
+            title:          t('repos.show.branch_switcher.switch_title'),
+            trigger_class:  'flex h-(--control-height) items-center gap-1.5 text-sm font-medium form-input-borderless rounded-md px-3 min-w-36',
+            url_template:   "/#{params[:namespace]}/#{params[:repo_path]}/tree/{ref}#{"/#{blob_dir_encoded}" if blob_dir.present?}" %>
+
+      <div class="flex min-w-0 items-center gap-1 flex-wrap">
+        <% path_parts = @blob[:path].split('/') %>
+        <% path_parts.each_with_index do |part, idx| %>
+          <% if idx > 0 %><span class="text-gray-400">/</span><% end %>
+          <% if idx < path_parts.length - 1 %>
+            <% partial_path = path_parts[0..idx].join('/') %>
+            <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
+               class="text-[#0969da] hover:underline"><%= part %></a>
+          <% else %>
+            <span class="font-semibold text-gray-900"><%= part %></span>
+          <% end %>
         <% end %>
-      <% end %>
-      <%= render 'shared/clipboard_btn',
-            text:        @blob[:path],
-            tooltip:     t('repos.blob.copy_path'),
-            copied_text: t('repos.blob.copied'),
-            btn_class:   'btn btn-ghost h-6 w-6 p-0 rounded',
-            icon:        :file_copy,
-            icon_class:  'text-sm' %>
+        <%= render 'shared/clipboard_btn',
+              text:        @blob[:path],
+              tooltip:     t('repos.blob.copy_path'),
+              copied_text: t('repos.blob.copied'),
+              btn_class:   'btn btn-ghost h-6 w-6 p-0 rounded',
+              icon:        :file_copy,
+              icon_class:  'text-sm' %>
+      </div>
     </div>
 
     <div class="flex-1 px-4 pt-2 pb-4 overflow-auto" data-repo-sidebar-target="mainTree">
