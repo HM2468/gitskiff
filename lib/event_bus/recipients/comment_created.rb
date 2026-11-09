@@ -23,12 +23,10 @@ module EventBus
         add(comment.parent&.author, 'replied') if comment.parent_id.present?
       end
 
-      # Mentioned by username, and only users who can read the target: the
-      # mail quotes the comment. PR review comments are not parsed for mentions.
+      # The users the comment mentioned when it was created (Comment#notifiable_mention_ids,
+      # frozen in the event), still able to read the target: the mail quotes the comment
       def mentioned_users(comment)
-        return [] if comment.for_pr_review?
-
-        Mentions::Eligibility.users(Mentions::Parser.usernames(comment.body), comment.target)
+        Mentions::Eligibility.new(comment.target).by_ids(event.metadata['mentioned_user_ids'])
       end
     end
   end

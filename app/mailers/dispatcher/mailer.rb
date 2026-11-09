@@ -11,7 +11,8 @@ module Dispatcher
     TEMPLATE_PATH = 'dispatcher/mailer'
 
     # Historical event keys that share another event's template
-    TEMPLATE_ALIASES = { 'pull_request.assigned' => 'pull_request.review_requested' }.freeze
+    TEMPLATE_ALIASES = { 'pull_request.assigned'  => 'pull_request.review_requested',
+                         'comment.mentions_added' => 'comment.created' }.freeze
 
     def event_notification
       @recipient    = params[:recipient]
@@ -47,11 +48,13 @@ module Dispatcher
       end
     end
 
-    # RFC 8058 one-click unsubscribe; locked (must-send) events get no link
+    # RFC 8058 one-click unsubscribe; locked (must-send) events get no link. It
+    # switches off the preference that governs the event (its preference_key).
     def set_unsubscribe_link
-      return unless EventBus::Preferences::UnsubscribeToken.available?(@event_key)
+      key = EventBus::Registry.fetch(@event_key)&.dig(:preference_key) || @event_key
+      return unless EventBus::Preferences::UnsubscribeToken.available?(key)
 
-      token = EventBus::Preferences::UnsubscribeToken.generate(@recipient, @event_key)
+      token = EventBus::Preferences::UnsubscribeToken.generate(@recipient, key)
       @unsubscribe_url = notification_unsubscribe_url(token)
       headers['List-Unsubscribe']      = "<#{@unsubscribe_url}>"
       headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'

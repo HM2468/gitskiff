@@ -5,7 +5,9 @@ module EventBus
     # Decides whether a user channel is on for one recipient of one event:
     #   1. locked channel                 -> always on
     #   2. wildcard ('*') preference off  -> off (channel master switch)
-    #   3. preference for this event key  -> its value (most specific scope wins)
+    #   3. preference for this event key  -> its value (most specific scope wins);
+    #      the key is the event's preference_key (comment.mentions_added follows
+    #      comment.created)
     #   4. otherwise                      -> on when the channel is a default channel
     class Filter
       def self.enabled?(user, event, channel)
@@ -17,6 +19,7 @@ module EventBus
         @event      = event
         @channel    = channel
         @definition = Registry.fetch!(event.event_key)
+        @key        = @definition[:preference_key]
       end
 
       def enabled?
@@ -27,7 +30,7 @@ module EventBus
         master = most_specific(prefs, NotifyPreference::WILDCARD_KEY)
         return false if master && !master.enabled
 
-        pref = most_specific(prefs, @event.event_key)
+        pref = most_specific(prefs, @key)
         pref ? pref.enabled : @definition[:default_channels].include?(@channel)
       end
 
@@ -35,7 +38,7 @@ module EventBus
 
       def preferences
         scoped_preferences
-          .where(user: @user, channel: @channel, event_key: [ @event.event_key, NotifyPreference::WILDCARD_KEY ])
+          .where(user: @user, channel: @channel, event_key: [ @key, NotifyPreference::WILDCARD_KEY ])
           .to_a
       end
 

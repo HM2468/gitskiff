@@ -150,8 +150,9 @@ define 'system', subject_class: nil, serializer: 'SystemSerializer', locked: %w[
 - `channels:` — enabled by default; `optional:` — off by default, users may opt in; `locked:` (per category) — user channels that cannot be switched off.
 - `webhook *keys` — webhook-only events (resolver `WebhookOnly`, the category's serializer).
 - `user_subscribable: true` — the event may be picked by custom webhooks.
-- Per event: `category`, `i18n_key` (`event_bus.events.<key>`), `subject_class`, `resolver`, `serializer`, `default_channels`, `available_channels` (= channels ∪ optional), `locked_channels`, `user_configurable`, `user_subscribable`.
-- Queries: `fetch!` / `fetch`, `label`, `category_label`, `locked?`, `user_channels_for`, `user_configurable_keys`, `user_subscribable_keys`, `all_webhook_keys`, `grouped_for_ui(kind:)`, `USER_CHANNELS` (`database email`).
+- `preference_key: '<event>'` — notification preferences (and the one-click unsubscribe) of that other event govern this one; the event has no row of its own in the settings matrix (`user_configurable` false). `integrations: false` — no team IM routes, `*` ones included.
+- Per event: `category`, `i18n_key` (`event_bus.events.<key>`), `subject_class`, `resolver`, `serializer`, `default_channels`, `available_channels` (= channels ∪ optional), `locked_channels`, `user_configurable`, `user_subscribable`, `preference_key`, `integrations`.
+- Queries: `fetch!` / `fetch`, `preference_key`, `label`, `category_label`, `locked?`, `user_channels_for`, `user_configurable_keys`, `user_subscribable_keys`, `all_webhook_keys`, `grouped_for_ui(kind:)`, `USER_CHANNELS` (`database email`).
 
 ### Event catalog (46 events)
 
@@ -163,7 +164,8 @@ D = inbox, E = email, W = webhook; `E?` optional, `E🔒` locked; "−actor" = t
 | | `assigned` | D E W | new assignee, author |
 | | `collaborator_added` | D W E? | the new collaborator |
 | | `unassigned`, `collaborator_removed`, `type_changed`, `deleted`, `file_uploaded`, `file_deleted` | W | – (`deleted` uses the snapshot) |
-| comment | `created` | D E W | mentioned (by username, outside code / links / quotes, only users who can read the target — `Mentions::Parser` / `Mentions::Eligibility`), target assignee / reviewers / author, parent comment author; users only for PR / ticket comments — commit comments go to W / IM only |
+| comment | `created` | D E W | mentioned (by username, outside code / links / quotes, only users who can read the target — `Mentions::Parser` / `Mentions::Eligibility`; frozen in `metadata.mentioned_user_ids` at publish and recorded in `comments.mention_notified_user_ids`), target assignee / reviewers / author, parent comment author; users only for PR / ticket comments — commit comments go to W / IM only |
+| comment | `mentions_added` | D E | the users an edit newly mentions (`metadata.mentioned_user_ids`: mentioned now, not in `mention_notified_user_ids`), rechecked for read access; actor = the editor. `preference_key: 'comment.created'`, `integrations: false`, no webhook (`repo.comment` still fires on the edit) |
 | pull_request | `created` | D E W | reviewers |
 | | `reopened`, `closed` | D E W | author |
 | | `recheck_requested` | D E? | author |

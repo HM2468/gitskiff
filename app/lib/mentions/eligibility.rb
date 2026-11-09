@@ -26,6 +26,16 @@ module Mentions
       readable(usernames.filter_map { |name| by_name[name] })
     end
 
+    # Users for the given ids, in that order, that may (still) be notified:
+    # rechecked when an event is fanned out, after a membership could change
+    def by_ids(ids)
+      ids = Array(ids).map(&:to_i)
+      return [] if ids.empty?
+
+      by_id = User.active.where(id: ids).index_by(&:id)
+      readable(ids.filter_map { |id| by_id[id] })
+    end
+
     # The given (already active) users that can read the target, in order
     def readable(users)
       return [] if read_action.nil?

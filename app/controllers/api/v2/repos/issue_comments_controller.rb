@@ -43,7 +43,7 @@ class Api::V2::Repos::IssueCommentsController < Api::V2::BaseController
   def update
     return forbidden unless can?(current_user, :modify_comment_main, @comment)
     return validation_failed('body is required', { body: [ 'is missing' ] }) if params[:body].blank?
-    return validation_failed(@comment.errors.full_messages.to_sentence) unless @comment.update(body: params[:body].to_s)
+    return validation_failed(@comment.errors.full_messages.to_sentence) unless @comment.update(body: params[:body].to_s, updated_by: current_user)
 
     render_resource(@comment, as: :comment)
   end

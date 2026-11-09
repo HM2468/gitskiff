@@ -17,6 +17,7 @@
 #  pr_review_id     :bigint
 #  diff_position_id :integer
 #  commit_id        :string
+#  mention_notified_user_ids :bigint  default([]), not null, is an Array
 #  created_at       :datetime
 #  updated_at       :datetime
 #
@@ -130,6 +131,15 @@ class Comment < ActiveRecord::Base
     @discussion_id ||= [ :discussion, target_type.try(:underscore), target_id || commit_id ].join('-').to_sym
   end
 
+  # Users this comment @mentions that may be notified: valid usernames outside
+  # code and quotes (Mentions::Parser), able to read the target. Only PR and
+  # ticket comments notify; PR review comments are never parsed.
+  def notifiable_mention_ids
+    return [] unless (for_pull_request? || for_ticket?) && !for_pr_review?
+
+    Mentions::Eligibility.users(Mentions::Parser.usernames(body), target).map(&:id)
+  end
+
   def diff_position_attributes=(attributes)
     attributes[:pull_request_id] = target_id
     attributes[:author_id]       = author_id
@@ -194,15 +204,36 @@ class Comment < ActiveRecord::Base
     return if for_wiki_entry?
 
     if transaction_include_any_action?([ :create ])
-      EventBus.publish('comment.created', actor: author, subject: self, team:)
-      EventBus.publish('repo.comment', actor: author, subject: self, team:)
+      publish_created
     elsif transaction_include_any_action?([ :update ])
-      EventBus.publish('repo.comment', actor: author, subject: self, team:) if saved_change_to_body?
+      publish_updated if saved_change_to_body?
     else
       EventBus.publish('repo.comment', actor: author, subject: self, team:) unless destroyed_by_association.present?
     end
 
     target.try(:touch) if for_pull_request?
+  end
+
+  # The mentioned users are frozen in the event (its resolver never rereads
+  # the body) and recorded as notified, so an edit only notifies new ones
+  def publish_created
+    mentioned = notifiable_mention_ids
+    EventBus.publish('comment.created', actor: author, subject: self, team:, metadata: { mentioned_user_ids: mentioned })
+    update_column(:mention_notified_user_ids, mentioned) if mentioned.any?
+    EventBus.publish('repo.comment', actor: author, subject: self, team:)
+  end
+
+  # An edit notifies the users it newly mentions — never one notified before
+  # (re-saving, repeating or removing and re-adding a mention stays silent) —
+  # as the editor. The notified set only grows.
+  def publish_updated
+    added = notifiable_mention_ids - mention_notified_user_ids
+    if added.any?
+      EventBus.publish('comment.mentions_added', actor: updated_by || author, subject: self, team:,
+                                                 metadata: { mentioned_user_ids: added })
+      update_column(:mention_notified_user_ids, mention_notified_user_ids | added)
+    end
+    EventBus.publish('repo.comment', actor: author, subject: self, team:)
   end
 
   def comment_counter_cache

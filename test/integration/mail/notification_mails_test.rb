@@ -137,6 +137,73 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
     assert_empty mails_about(issue['ident']), 'a mention in code or a quote mailed the member'
   end
 
+  # A team of its own (alice commenting, the given members mentioned) with a
+  # repo issue: the cases below change notification state of their users.
+  # Returns [issue, comments API path].
+  def mention_issue(prefix, members)
+    team = IntegrationTests::Fixtures.create_team(prefix, members: { alice => TeamRole::DEVELOPER, **members })
+    repo = IntegrationTests::Fixtures.create_repo(team, path: prefix, user: administrator)
+    base = repo_url(repo.path_with_namespace)
+    resp = api_post("#{base}/issues", { title: "#{prefix}-#{SecureRandom.hex(4)}" })
+    assert_status 201, resp
+    [ resp.json, "#{base}/issues/#{resp.json['ident']}/comments" ]
+  end
+
+  def mention_mails(user, issue)
+    mails_to(user.email).select { |m| m.subject.match?(/##{Regexp.escape(issue['ident'])}(?!\d)/) }
+  end
+
+  # The mentions of a new comment are frozen in its event and recorded; an edit
+  # mails only users it newly mentions, as the editor — re-saving, repeating
+  # or removing and re-adding a mention mails nobody again
+  def test_comment_edits_mail_only_newly_mentioned_users
+    first  = IntegrationTests::Fixtures.create_user('itest-mention-first')
+    second = IntegrationTests::Fixtures.create_user('itest-mention-second')
+    issue, comments = mention_issue('itest-mention-edit', first => TeamRole::MEMBER, second => TeamRole::MEMBER)
+
+    resp = api_post(comments, { body: "draft for @#{first.username}" })
+    assert_status 201, resp
+    comment = Comment.find(resp.json['id'])
+    assert_equal [ first.id ], comment.mention_notified_user_ids
+    event = NotifyEvent.find_by!(event_key: 'comment.created', subject_type: 'Comment', subject_id: comment.id.to_s)
+    assert_equal [ first.id ], event.metadata['mentioned_user_ids']
+    assert_equal 1, mention_mails(first, issue).size
+
+    [ "draft for @#{first.username}, reworded", 'mention removed', "back to @#{first.username}" ].each do |body|
+      assert_status 200, api_patch("#{comments}/#{comment.id}", { body: })
+    end
+    assert_equal 1, mention_mails(first, issue).size, 'an edit mailed a user mentioned before'
+    assert_empty mention_mails(second, issue)
+
+    assert_status 200, api_patch("#{comments}/#{comment.id}", { body: "@#{first.username} and @#{second.username}" })
+    mail = mention_mails(second, issue).sole
+    assert_match(/mentioned you/, mail.subject)
+    assert_equal 1, mention_mails(first, issue).size
+    assert_equal [ first.id, second.id ], comment.reload.mention_notified_user_ids
+
+    # Its one-click unsubscribe switches off the comment mail it is governed by
+    token = mail['List-Unsubscribe'].to_s[%r{/unsubscribe/([^>]+)>}, 1]
+    assert_equal 'comment.created', EventBus::Preferences::UnsubscribeToken.resolve(token)&.last
+  end
+
+  # comment.mentions_added follows the comment preferences and is no settings
+  # row of its own: comment mail off, the edit mention reaches the inbox only
+  def test_edit_mentions_follow_the_comment_preferences
+    muted = IntegrationTests::Fixtures.create_user('itest-mention-muted')
+    issue, comments = mention_issue('itest-mention-pref', muted => TeamRole::MEMBER)
+    EventBus::Preferences::UserSettings.new(muted).update!('comment.created', 'email', false)
+    refute_includes EventBus::Registry.user_configurable_keys, 'comment.mentions_added'
+
+    resp = api_post(comments, { body: 'no mention yet' })
+    assert_status 201, resp
+    assert_status 200, api_patch("#{comments}/#{resp.json['id']}", { body: "now @#{muted.username}" })
+
+    assert_empty mention_mails(muted, issue), 'comment mail is off, yet the edit mention mailed'
+    inbox = NotifyDelivery.database_inbox(muted).joins(:notify_event)
+                          .where(notify_events: { event_key: 'comment.mentions_added' })
+    assert inbox.exists?, 'the edit mention did not reach the inbox'
+  end
+
   # GET only (the confirmation page): a POST would really unsubscribe
   def test_unsubscribe_link_opens_the_confirmation_page
     ticket = create_ticket_via_api(assignee_id: recipient.id)

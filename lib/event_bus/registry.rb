@@ -36,8 +36,13 @@ module EventBus
       # event 'ticket.created', channels: %w[database webhook], optional: %w[email], resolver: 'TicketCreated'
       #   channels: enabled by default
       #   optional: disabled by default, recipients may opt in
-      def event(key, channels:, resolver:, optional: [], subject_class: nil, serializer: nil, user_subscribable: false)
-        @events[key] = build(key, channels, optional, resolver, subject_class, serializer, user_subscribable)
+      #   preference_key: the event whose notification preferences apply (default: this one);
+      #                   such an event has no row of its own in the settings
+      #   integrations:   false keeps the event out of team IM routes (also '*' ones)
+      def event(key, channels:, resolver:, optional: [], subject_class: nil, serializer: nil, user_subscribable: false,
+                preference_key: nil, integrations: true)
+        @events[key] = build(key, channels, optional, resolver, subject_class, serializer, user_subscribable,
+                             preference_key:, integrations:)
       end
 
       # webhook 'ticket.unassigned', 'ticket.deleted', ...
@@ -49,9 +54,11 @@ module EventBus
 
       private
 
-      def build(key, channels, optional, resolver, subject_class, serializer, user_subscribable)
+      def build(key, channels, optional, resolver, subject_class, serializer, user_subscribable,
+                preference_key: nil, integrations: true)
         available = (channels | optional).freeze
         locked    = (@locked & available).freeze
+        preference_key ||= key
         {
           category:           @category,
           i18n_key:           "event_bus.events.#{key}",
@@ -61,8 +68,10 @@ module EventBus
           default_channels:   channels.freeze,
           available_channels: available,
           locked_channels:    locked,
-          user_configurable:  ((available & USER_CHANNELS) - locked).any?,
-          user_subscribable:
+          user_configurable:  preference_key == key && ((available & USER_CHANNELS) - locked).any?,
+          user_subscribable:,
+          preference_key:,
+          integrations:
         }.freeze
       end
     end
@@ -83,6 +92,10 @@ module EventBus
 
     define 'comment', subject_class: 'Comment', serializer: 'CommentSerializer' do
       event 'comment.created', channels: %w[database email webhook], resolver: 'CommentCreated'
+      # Users @mentioned by an edit of a comment, who were not notified before:
+      # governed by the comment preferences, no webhook or IM of its own
+      event 'comment.mentions_added', channels: %w[database email], resolver: 'CommentMentionsAdded',
+                                      preference_key: 'comment.created', integrations: false
     end
 
     define 'pull_request', subject_class: 'PullRequest', serializer: 'PullRequestSerializer' do
@@ -158,6 +171,11 @@ module EventBus
 
     def self.keys_for_category(category)
       EVENTS.filter_map { |k, v| k if v[:category] == category }
+    end
+
+    # The event whose notification preferences govern event_key
+    def self.preference_key(event_key)
+      fetch!(event_key)[:preference_key]
     end
 
     def self.default_channels_for(event_key)

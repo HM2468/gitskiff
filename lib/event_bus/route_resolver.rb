@@ -16,7 +16,7 @@ module EventBus
 
     def self.integration_targets(event)
       team = event.team
-      return [] unless team
+      return [] unless team && Registry.fetch!(event.event_key)[:integrations]
 
       NotifyRoute
         .joins(:notify_integration)

@@ -662,6 +662,7 @@ zh-CN:
     events:
       comment:
         created: 新评论
+        mentions_added: 编辑评论时提到了你
       pull_request:
         closed: 关闭合并请求
         created: 创建合并请求
@@ -722,6 +723,7 @@ zh-CN:
         commit: 一个提交
         commit_ref: 提交 %{sha}
         created: "%{actor} 在 %{ref} 发表了评论"
+        mentioned: "%{actor} 在 %{ref} 的评论中提到了你"
         pr_title_label: PR 标题：
         ticket: 一个工单
       pr:

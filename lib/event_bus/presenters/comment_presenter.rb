@@ -5,8 +5,10 @@ module EventBus
     class CommentPresenter < Base
       private
 
+      # comment.mentions_added: the editor newly @mentioned the recipient
       def build_title
-        t('note.created', actor: actor_name, ref: target_ref(compact: true))
+        key = event_key == 'comment.mentions_added' ? 'note.mentioned' : 'note.created'
+        t(key, actor: actor_name, ref: target_ref(compact: true))
       end
 
       def build_body_md

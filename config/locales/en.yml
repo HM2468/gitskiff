@@ -732,6 +732,7 @@ en:
     events:
       comment:
         created: New comment
+        mentions_added: Mentioned in an edited comment
       pull_request:
         closed: Pull request closed
         created: Pull request opened
@@ -792,6 +793,7 @@ en:
         commit: a commit
         commit_ref: commit %{sha}
         created: "%{actor} commented on %{ref}"
+        mentioned: "%{actor} mentioned you in a comment on %{ref}"
         pr_title_label: 'PR title:'
         ticket: a ticket
       pr:
@@ -2620,7 +2622,8 @@ en:
       go_up: Go up one level
       new_file: Create new file
       no_readme: Introduce your project
-      readme_description: Add a README to explain what this project does and how to get started.
+      readme_description: Add a README to explain what this project does and how to
+        get started.
       releases: Releases
       resize_sidebar: Drag to resize the file tree; double-click to reset
       tags: Tags

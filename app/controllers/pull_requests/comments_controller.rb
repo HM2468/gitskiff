@@ -43,7 +43,7 @@ module PullRequests
     def update
       return render_403 unless can?(current_user, :modify_comment_main, @comment)
 
-      @comment.update(body: params.dig(:comment, :body))
+      @comment.update(body: params.dig(:comment, :body), updated_by: current_user)
       render json: comment_create_response(@comment)
     end
 
