@@ -10,6 +10,7 @@ pin 'lib/mermaid_renderer', to: 'lib/mermaid_renderer.js'
 pin 'lib/diagram_viewport', to: 'lib/diagram_viewport.js'
 pin 'lib/mention_search', to: 'lib/mention_search.js'
 pin 'lib/mention_completion', to: 'lib/mention_completion.js'
+pin 'lib/mention_menu', to: 'lib/mention_menu.js'
 pin 'mermaid-local', to: 'mermaid/mermaid.bundle.js', preload: false
 
 # flatpickr date picker

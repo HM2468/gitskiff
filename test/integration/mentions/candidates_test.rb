@@ -34,6 +34,7 @@ class MentionCandidatesIntegrationTest < IntegrationTests::TestCase
     assert_includes names, bob.username
     assert_includes names, carol.username
     refute_includes names, outsider.username
+    refute_includes names, alice.username, 'the requester is offered to mention themselves'
     assert_operator names.size, :<=, PageSizes::PAGE_SIZE_MD
   end
 
@@ -51,7 +52,8 @@ class MentionCandidatesIntegrationTest < IntegrationTests::TestCase
     get team_ticket_mention_candidates_path(team_path, ticket.id), params: { q: bob.username }
     item = JSON.parse(response.body)['items'].first
 
-    assert_equal %w[avatar_url id name username], item.keys.sort
+    assert_equal %w[avatar_color avatar_url id name username], item.keys.sort
+    assert_match(/\A#\h{6}\z/, item['avatar_color'])
     assert_equal bob.username, item['username']
   end
 
@@ -85,6 +87,18 @@ class MentionCandidatesIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     assert_select '[data-markdown-editor-mention-url-value=?]', pull_path
     assert_select '[data-pr-review-mention-url-value=?]', pull_path
+  end
+
+  def test_a_posted_ticket_comment_links_the_mentioned_user
+    sign_in alice
+    post team_ticket_comments_path(team_path, ticket.id), params: { body: "ping @#{bob.username}" },
+                                                          headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
+    assert_response :success
+
+    get team_ticket_comments_path(team_path, ticket.id)
+    # The comment row is a turbo frame: the link must leave it to open the profile
+    assert_select 'a.gfm-user[href=?][data-turbo-frame="_top"]', user_profile_path(bob.username),
+                  text: /#{Regexp.escape(bob.username)}|#{Regexp.escape(bob.name)}/
   end
 
   def test_knowledge_base_docs_have_no_mention_candidates

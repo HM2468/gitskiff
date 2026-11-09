@@ -26,6 +26,16 @@ module DiscussionsHelper
     public_send("#{prefix}_#{name}_path", *args, subject.id, *ids, query)
   end
 
+  # A comment body: the comment pipeline links @user / #ticket references.
+  # Every comment row is a turbo frame (inline edit), so links that stay on the
+  # site are told to leave it; external ones already open a new tab.
+  def discussion_comment_html(comment, subject)
+    html = markup_s(comment.body, pipeline: :comment, repo: (subject.repo if subject.try(:in_repo?)))
+    fragment = Nokogiri::HTML5.fragment(html)
+    fragment.css('a[href]').each { |link| link['data-turbo-frame'] = '_top' if link['target'].blank? }
+    fragment.to_html.html_safe
+  end
+
   # mention_candidates endpoint for the comment editors of subject; nil where
   # comments notify nobody (KB docs), which leaves the autocomplete off
   def discussion_mention_url(subject)

@@ -108,7 +108,7 @@ module DiscussionActions
     return render_404 unless @discussion_subject.is_a?(Ticket) && discussion_permissions.commentable?
 
     result = Mentions::CandidatesService.new(@discussion_subject, current_user, q: params[:q]).call
-    render json: Mentions::CandidatesService.json(result.payload[:users])
+    render json: Mentions::CandidatesService.json(result.payload[:users], avatar_color: helpers.method(:ui_avatar_color))
   end
 
   private

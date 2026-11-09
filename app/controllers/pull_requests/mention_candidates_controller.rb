@@ -9,7 +9,7 @@ module PullRequests
       return render_404 unless pull_request && can?(current_user, :create_comment, pull_request)
 
       result = Mentions::CandidatesService.new(pull_request, current_user, q: params[:q]).call
-      render json: Mentions::CandidatesService.json(result.payload[:users])
+      render json: Mentions::CandidatesService.json(result.payload[:users], avatar_color: helpers.method(:ui_avatar_color))
     end
   end
 end

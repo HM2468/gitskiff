@@ -4,7 +4,7 @@ import { EditorState }            from "@codemirror/state"
 import { markdown }               from "@codemirror/lang-markdown"
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language"
 import { tags }         from "@lezer/highlight"
-import { mentionCompletionSource } from "lib/mention_completion"
+import { mentionCompletion } from "lib/mention_completion"
 
 // Kept in sync with MarkdownAssetsController::ALLOWED_EXT — only types the
 // Markdown pipeline can actually render (images as <img>, these video
@@ -51,8 +51,6 @@ const editorTheme = EditorView.theme({
   ".cm-gutters":      { display: "none" },
   ".cm-line":         { padding: "0" },
   ".cm-scroller":     { overflowX: "hidden", overflowY: "auto" },
-  ".cm-tooltip.cm-tooltip-autocomplete > ul": { fontFamily: "inherit", fontSize: "14px" },
-  ".cm-completionDetail": { marginLeft: "0.75em", color: "#6e7781", fontStyle: "normal" },
 })
 
 export default class extends Controller {
@@ -173,10 +171,7 @@ export default class extends Controller {
   //  Private helpers
 
   _mentionExtensions() {
-    if (!this.mentionUrlValue) return []
-
-    const source = mentionCompletionSource(this.mentionUrlValue)
-    return [ EditorState.languageData.of(() => [ { autocomplete: source } ]) ]
+    return this.mentionUrlValue ? mentionCompletion(this.mentionUrlValue) : []
   }
 
   _selected() {

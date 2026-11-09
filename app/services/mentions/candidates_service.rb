@@ -8,7 +8,8 @@ module Mentions
   #   # => ServiceResponse, payload { users: [User, ...] }
   #
   # The pool is the target's team members (by active membership), the repo
-  # members and the repo creator; CI bot accounts are left out. Matches by
+  # members and the repo creator; CI bot accounts and current_user (one does
+  # not mention oneself) are left out. Matches by
   # username prefix first, then by username, display name or team remark
   # containing the query; an empty query lists the target's participants
   # first. Only users who can read the target are returned. The caller checks
@@ -16,11 +17,13 @@ module Mentions
   class CandidatesService < Service::Base
     MAX_QUERY_LENGTH = 35
 
-    # Response body of the candidates endpoints (the user_dropdown_list shape
-    # plus the username to insert)
-    def self.json(users)
+    # Response body of the candidates endpoints: the user_dropdown_list shape
+    # plus the username to insert. avatar_color is called with the display name
+    # (the controllers pass helpers.ui_avatar_color, as the other user lists do).
+    def self.json(users, avatar_color:)
       items = users.map do |user|
-        { id: user.id, username: user.username, name: user.name.presence || user.username, avatar_url: user.avatar_url }
+        name = user.name.presence || user.username
+        { id: user.id, username: user.username, name:, avatar_url: user.avatar_url, avatar_color: avatar_color.call(name) }
       end
       { items:, total: items.size }
     end
@@ -40,6 +43,7 @@ module Mentions
 
     def scope
       users = User.active.where(id: pool_ids).where.not(id: bot_ids)
+      users = users.where.not(id: current_user.id) if current_user
       return users.order(Arel.sql(participants_first)) if query.blank?
 
       users.where(
