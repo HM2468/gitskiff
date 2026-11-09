@@ -1,7 +1,8 @@
 <% title @user.name.presence || @user.username %>
 
-<div class="min-h-[calc(100vh-64px)] bg-gray-50">
-  <main data-controller="user-profile"
+<%# Inside the layout's <main class="gs-page-container">: no page background or
+    viewport-height wrapper of its own, which left a gray band below short pages %>
+  <div data-controller="user-profile"
         data-user-profile-username-value="<%= @user.username %>"
         data-user-profile-i18n-value="<%= user_profile_i18n_data %>"
         class="w-full px-6 lg:px-8 py-6 bg-white flex gap-8 max-w-7xl mx-auto">
@@ -81,6 +82,4 @@
 
   </div>
 
-  </main>
-</div>
-
+  </div>
