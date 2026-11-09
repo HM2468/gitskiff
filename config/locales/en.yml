@@ -2614,12 +2614,13 @@ en:
       clone: Clone
       commits: Commits
       compare: Compare
-      create_readme: Create one
+      create_readme: Add README
       go_to_file: Go to file
       go_to_file_no_results: No files found
       go_up: Go up one level
       new_file: Create new file
-      no_readme: This repository doesn't have a README —
+      no_readme: Introduce your project
+      readme_description: Add a README to explain what this project does and how to get started.
       releases: Releases
       resize_sidebar: Drag to resize the file tree; double-click to reset
       tags: Tags

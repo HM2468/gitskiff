@@ -15,6 +15,7 @@
              tags_enabled:  false %>
   <span class="text-gray-400">/</span>
   <input type="text" name="file_path" form="blob-new-form"
+         value="<%= params[:file_path] %>"
          class="border border-gray-400 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 w-52"
          placeholder="<%= t('repos.blob.filename_placeholder') %>"
          autofocus>
@@ -25,12 +26,12 @@
 <div class="flex flex-col border border-gray-200 rounded-md overflow-hidden mb-4"
      data-controller="code-editor"
      data-code-editor-language-value=""
-     data-code-editor-filename-value=""
+     data-code-editor-filename-value="<%= params[:file_path] %>"
      data-code-editor-preview-url-value="<%= editor_preview_path %>">
 
   <textarea name="file_content" form="blob-new-form"
             data-code-editor-target="input"
-            style="display:none"></textarea>
+            style="display:none"><%= @file_content || params[:file_content] %></textarea>
 
   <%# Editor toolbar %>
   <div class="flex items-center px-4 py-2 bg-[#f6f8fa] border-b border-gray-200 text-sm">

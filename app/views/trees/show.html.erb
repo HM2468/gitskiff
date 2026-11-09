@@ -291,9 +291,13 @@
             </div>
           </div>
         <% elsif @tree[:add_readme_tip] && @summary[:can_admin_file] %>
-          <div class="border border-gray-200 rounded-md p-6 text-center text-gray-500 text-sm">
-            <%= t('repos.show.no_readme') %>
-            <a class="text-[#0969da] hover:underline cursor-pointer"><%= t('repos.show.create_readme') %></a>
+          <div class="border border-gray-200 rounded-md bg-white px-4">
+            <%= render 'shared/empty_state', icon: :file,
+                  title: t('repos.show.no_readme'),
+                  description: t('repos.show.readme_description'),
+                  action_text: t('repos.show.create_readme'),
+                  action_path: repo_new_file_path(params[:namespace], params[:repo_path],
+                                                  ref: @tree[:ref], file_path: 'README.md') %>
           </div>
         <% end %>
 

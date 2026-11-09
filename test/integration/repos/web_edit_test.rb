@@ -40,11 +40,30 @@ class RepoWebEditIntegrationTest < IntegrationTests::TestCase
 
   # --- new file ------------------------------------------------------------
 
+  def test_missing_readme_action_opens_prefilled_editor
+    sign_in alice
+    get base
+    assert_response :success
+    action = repo_new_file_path(team.path, repo.path, ref: repo.default_branch, file_path: 'README.md')
+    assert_select 'a[href=?]', action, text: I18n.t('repos.show.create_readme')
+
+    branch = own_branch('itest-readme')
+    get "#{base}/new_file", params: { ref: branch, file_path: 'README.md' }
+    assert_response :success
+    assert_select 'input[name="file_path"][value="README.md"]'
+    assert_select 'input[name="branch_name"][value=?]', branch
+    assert_select '[data-code-editor-filename-value="README.md"]'
+    assert_select 'textarea[name="file_content"]' do |elements|
+      assert_equal repo.init_readme_content(I18n.locale.to_s), elements.first.content
+    end
+  end
+
   def test_new_file_form_creates_a_commit
     branch = own_branch('itest-new-file')
     sign_in alice
     get "#{base}/new_file"
     assert_response :success
+    assert_select 'textarea[name="file_content"]', text: ''
 
     post "#{base}/files", params: { file_path: 'docs/new.md', file_content: "hello\r\nweb\r\n",
                                     commit_message: 'itest: add via web', branch_name: branch }
@@ -58,6 +77,7 @@ class RepoWebEditIntegrationTest < IntegrationTests::TestCase
                                     branch_name: branch }
     assert_response :unprocessable_entity
     assert_equal I18n.t('repos.filex.errors.empty_file_path'), flash[:alert]
+    assert_select 'textarea[name="file_content"]', text: 'x'
   end
 
   def test_new_file_and_upload_need_push_rights

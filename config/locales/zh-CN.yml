@@ -2393,12 +2393,13 @@ zh-CN:
       clone: 克隆
       commits: 提交
       compare: 对比
-      create_readme: 新建一个
+      create_readme: 添加 README
       go_to_file: 跳转到文件
       go_to_file_no_results: 未找到文件
       go_up: 回到上级
       new_file: 新建文件
-      no_readme: 这个仓库还没有 README —
+      no_readme: 为项目添加介绍
+      readme_description: 添加 README，介绍项目用途、安装步骤和使用方法。
       releases: 发行版
       resize_sidebar: 拖拽调整文件树宽度；双击恢复默认
       tags: 标签

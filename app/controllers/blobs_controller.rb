@@ -8,7 +8,8 @@ class BlobsController < RepoResourceController
 
   # GET /:namespace/:repo_path/new_file
   def new
-    @ref = @repo.default_branch
+    @ref = params[:ref].presence || @repo.default_branch
+    @file_content = @repo.init_readme_content(I18n.locale.to_s) if params[:file_path] == 'README.md'
   end
 
   # GET /:namespace/:repo_path/upload_files
