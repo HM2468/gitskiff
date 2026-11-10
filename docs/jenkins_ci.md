@@ -178,7 +178,7 @@ docker pull docker:28-cli
 docker pull docker:28-dind
 docker pull registry:3.1.2
 # docker/Dockerfile.ci and Dockerfile.go-base: the check image
-docker pull ruby:4.0.2-slim-trixie
+docker pull ruby:4.0.9-slim-trixie
 docker pull debian:trixie-slim
 ```
 

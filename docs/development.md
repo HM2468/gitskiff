@@ -62,7 +62,7 @@ Install Go 1.26+ from https://go.dev/dl/. Only install mkcert if you opt in to [
 
 ### Both
 
-- **Ruby 4.0.2** through RVM: `rvm install 4.0.2 && rvm use 4.0.2`.
+- **Ruby 4.0.9** through RVM: `rvm install 4.0.9 && rvm use 4.0.9`.
 - **git-lfs 3.0+** (`brew install git-lfs` / `apt-get install git-lfs`): LFS over SSH uses only the pure-SSH `git-lfs-transfer` protocol.
 - **Docker**: OrbStack or Docker Desktop on macOS. It runs the MinIO, Mailpit and nginx processes of `bin/dev`.
 - **Host ports** that must be free: 80, 443, 22 and 2222 (nginx; 443 is reserved for optional HTTPS and has no listener by default), 3000–3002, 3005 and 3356 (Rails and the Go services), 9000/9001 (MinIO), 1025/8025 (Mailpit), 9999 (Gitaly).

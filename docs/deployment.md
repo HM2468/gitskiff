@@ -506,7 +506,7 @@ The commands below cover production/build images. Optional infrastructure and
 Docker dev images are pulled when their services are explicitly started.
 
 ```bash
-docker pull ruby:4.0.2-slim-trixie
+docker pull ruby:4.0.9-slim-trixie
 docker pull debian:trixie-slim
 docker pull nginx:alpine
 ```
@@ -515,7 +515,7 @@ docker pull nginx:alpine
 
 | Dockerfile | Images | Contents |
 |---|---|---|
-| `Dockerfile.rails` | `gitskiff/rails` | Rails app + Sidekiq on `ruby:4.0.2-slim-trixie`; no git (repositories only through gitaly gRPC) |
+| `Dockerfile.rails` | `gitskiff/rails` | Rails app + Sidekiq on `ruby:4.0.9-slim-trixie`; no git (repositories only through gitaly gRPC) |
 | `Dockerfile.gitaly` | `gitskiff/gitaly` | gitaly, praefect and the helpers gitaly spawns (gitaly-hooks / -ssh / -gpg / -lfs-smudge), git and git-hook (built here because both need git), on `debian:trixie-slim` |
 | `Dockerfile.golang` | `gitskiff/git-gate`, `gitskiff/lfsd`, `gitskiff/mcp` | one target per service, static binaries on `debian:trixie-slim` |
 | `Dockerfile.go-base` | `gitskiff/go-base` | build stage only: the Go toolchain both Go Dockerfiles start `FROM` |
@@ -553,11 +553,11 @@ buildx bake -f docker/docker-bake.hcl --load [targets]`, then set the value in
 `docker rmi gitskiff/<image>:<revision>`.
 
 Every GitSkiff image is on Debian trixie: the Go images on
-`debian:trixie-slim`, rails on the official `ruby:4.0.2-slim-trixie`, which is
+`debian:trixie-slim`, rails on the official `ruby:4.0.9-slim-trixie`, which is
 built from the same `debian:trixie-slim` (one glibc / openssl, one security
 update cadence, and the base layer is shared when both are pulled at the same
 time). The ruby image is pinned to the patch release because the Gemfile
-requires `ruby '4.0.2'` exactly; bump the two together. It is already as lean
+requires `ruby '4.0.9'` exactly; bump the two together. It is already as lean
 as a self-compiled Ruby would be, and it is rebuilt upstream for Ruby and
 Debian security fixes.
 

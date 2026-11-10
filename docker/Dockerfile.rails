@@ -11,10 +11,10 @@
 
 # Base: the official Ruby image on Debian trixie, the same Debian release as
 # every other GitSkiff image. Pinned to the patch release because the Gemfile
-# requires ruby '4.0.2' exactly; bump both together.
+# requires ruby '4.0.9' exactly; bump both together.
 
 # Stage 1: compile gems; build tools and -dev packages stay in the build stages
-FROM ruby:4.0.2-slim-trixie AS gembuilder
+FROM ruby:4.0.9-slim-trixie AS gembuilder
 
 ENV BUNDLE_PATH=/home/git/gems \
     BUNDLE_JOBS=4 \
@@ -74,7 +74,7 @@ RUN mkdir -p log tmp/pids app/assets/builds && \
       docker .dockerignore .gitignore
 
 # Stage 4: final image, runtime libraries only
-FROM ruby:4.0.2-slim-trixie
+FROM ruby:4.0.9-slim-trixie
 
 ARG TARGETARCH
 

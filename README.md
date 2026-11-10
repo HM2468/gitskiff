@@ -153,7 +153,7 @@ Prepare once (details in [docs/development.md](docs/development.md)):
   1025 / 8025 (Mailpit), plus 5432 / 6379 for your local PostgreSQL and Redis.
 - **Docker images**: `nginx:alpine`, `minio/minio`, `axllent/mailpit` (pulled
   on first start).
-- **Toolchains**: Ruby 4.0.2 (RVM) and **Go 1.26+** — `golang/build-all.sh`
+- **Toolchains**: Ruby 4.0.9 (RVM) and **Go 1.26+** — `golang/build-all.sh`
   verifies the Go version before building (see
   [docs/architecture.md](docs/architecture.md) "Go services").
 - **Root `.env`**: `cp .env.example .env` and fill in the database role and

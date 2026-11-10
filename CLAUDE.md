@@ -10,9 +10,9 @@ Git hosting platform, independently developed by its author, providing repositor
 
 | Layer | Technology |
 |-------|-----------|
-| Language | Ruby **4.0.2** (RVM) |
+| Language | Ruby **4.0.9** (RVM) |
 | Go (golang/*) | Go **1.26**+ — minimum for all four projects (gitaly, git-gate, git-hook, git-lfs); docker builds use `gitskiff/go-base` (`docker/Dockerfile.go-base`: debian:trixie-slim + Go tarball, `GO_VERSION`) |
-| Framework | Rails **8.1.4** |
+| Framework | Rails **8.1.4.1** |
 | Database | PostgreSQL 14 |
 | Cache / Queue | Redis + Sidekiq + sidekiq-cron |
 | Git backend | Gitaly (vendored at `vendor/gems/gitaly`, gRPC) |
@@ -156,7 +156,7 @@ No hardcoded user-facing strings. Always use `t('key')` / `I18n.t('key')`. Add k
 After any change to locale files under `config/locales/`, always run:
 
 ```bash
-RBENV_VERSION=4.0.2 rbenv exec bundle exec i18n-tasks normalize
+RBENV_VERSION=4.0.9 rbenv exec bundle exec i18n-tasks normalize
 ```
 
 Also check for gaps and leftovers: `bundle exec i18n-tasks missing` (keys missing in either locale) and `bundle exec i18n-tasks unused` (keys no longer referenced).
