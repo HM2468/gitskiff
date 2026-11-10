@@ -144,7 +144,7 @@
               <label class="form-label"><%= t('teams.settings.ticket_state.preset_name') %> <span class="text-red-500">*</span></label>
               <%= text_field_tag :preset_name,
                     t('ticket_state_presets.custom'),
-                    class: 'form-input',
+                    class: 'form-input form-input-borderless',
                     placeholder: t('teams.settings.ticket_state.preset_name_placeholder'),
                     required: true,
                     data: { team_ticket_state_target: 'presetNameInput' } %>
@@ -164,7 +164,7 @@
                 <label class="form-label"><%= t('teams.settings.ticket_state.state_title') %></label>
                 <%= text_field_tag "states[#{index}][title]",
                       state.title,
-                      class: 'form-input',
+                      class: 'form-input form-input-borderless',
                       placeholder: t('teams.settings.ticket_state.state_title_placeholder'),
                       data: { field: 'title' } %>
               </div>
@@ -172,7 +172,7 @@
                 <label class="form-label"><%= t('teams.settings.ticket_state.phase') %></label>
                 <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
                   <button type="button"
-                          class="form-input flex w-full items-center justify-between gap-2 hover:bg-gray-50"
+                          class="form-input form-input-borderless flex w-full items-center justify-between gap-2"
                           data-action="click->dropdown#toggle">
                     <span data-select-option-label><%= t("teams.settings.ticket_state.phases.#{state.phase}") %></span>
                     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
@@ -214,7 +214,7 @@
             <div>
               <label class="form-label"><%= t('teams.settings.ticket_state.state_title') %></label>
               <input type="text"
-                     class="form-input"
+                     class="form-input form-input-borderless"
                      placeholder="<%= t('teams.settings.ticket_state.state_title_placeholder') %>"
                      data-field="title">
             </div>
@@ -222,7 +222,7 @@
               <label class="form-label"><%= t('teams.settings.ticket_state.phase') %></label>
               <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
                 <button type="button"
-                        class="form-input flex w-full items-center justify-between gap-2 hover:bg-gray-50"
+                        class="form-input form-input-borderless flex w-full items-center justify-between gap-2"
                         data-action="click->dropdown#toggle">
                   <span data-select-option-label><%= t("teams.settings.ticket_state.phases.#{@phases.first}") %></span>
                   <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>

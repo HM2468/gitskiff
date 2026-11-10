@@ -84,7 +84,7 @@
                    placeholder: t('teams.settings.danger.transfer_target_placeholder') %>
       </div>
       <p class="form-label"><%= confirm_label %></p>
-      <input type="text" name="confirm_name" class="form-input mb-4" placeholder="<%= @team.path %>"
+      <input type="text" name="confirm_name" class="form-input form-input-borderless mb-4" placeholder="<%= @team.path %>"
              autocomplete="off" data-delete-confirm-target="transferInput" data-action="input->delete-confirm#checkTransfer">
       <div class="flex flex-wrap justify-end gap-3">
         <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#closeTransfer">
@@ -103,7 +103,7 @@
       <p class="mb-4 text-sm text-gray-600"><%= t('teams.settings.danger.delete_modal_desc_html', name: @team.name) %></p>
       <%= form_with url: team_settings_destroy_path(team_path), method: :delete, data: { turbo: false } do |f| %>
         <p class="form-label"><%= confirm_label %></p>
-        <input type="text" name="confirm_name" class="form-input mb-4" placeholder="<%= @team.path %>"
+        <input type="text" name="confirm_name" class="form-input form-input-borderless mb-4" placeholder="<%= @team.path %>"
                autocomplete="off" data-delete-confirm-target="input" data-action="input->delete-confirm#check">
         <div class="flex flex-wrap justify-end gap-3">
           <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#close">

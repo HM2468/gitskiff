@@ -148,7 +148,7 @@
               <label class="form-label"><%= t('teams.settings.ticket_priority.preset_name') %> <span class="text-red-500">*</span></label>
               <%= text_field_tag :preset_name,
                     t('ticket_priority_presets.custom'),
-                    class: 'form-input w-9/10',
+                    class: 'form-input form-input-borderless w-9/10',
                     placeholder: t('teams.settings.ticket_priority.preset_name_placeholder'),
                     required: true,
                     data: { team_ticket_priority_target: 'presetNameInput' } %>
@@ -167,7 +167,7 @@
                 <label class="form-label"><%= t('teams.settings.ticket_priority.priority_name') %></label>
                 <%= text_field_tag "priorities[#{index}][name]",
                       priority.display_name,
-                      class: 'form-input w-9/10',
+                      class: 'form-input form-input-borderless w-9/10',
                       placeholder: t('teams.settings.ticket_priority.priority_name_placeholder'),
                       data: { field: 'name' } %>
               </div>
@@ -195,7 +195,7 @@
             <div>
               <label class="form-label"><%= t('teams.settings.ticket_priority.priority_name') %></label>
               <input type="text"
-                     class="form-input w-9/10"
+                     class="form-input form-input-borderless w-9/10"
                      placeholder="<%= t('teams.settings.ticket_priority.priority_name_placeholder') %>"
                      data-field="name">
             </div>

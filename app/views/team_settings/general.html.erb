@@ -4,19 +4,20 @@
 <% team_path = @team.complete_path.presence || @team.path %>
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
-  <h2 class="page-title mb-6"><%= t('shared.namespace_sidebar.team.settings') %></h2>
+  <h2 class="page-title mb-6"><%= t('teams.settings.general_title') %></h2>
 
   <%# Profile details %>
   <div class="border border-gray-200 rounded-lg p-6 mb-6">
     <h3 class="text-base font-semibold text-gray-800 mb-4"><%= t('teams.settings.profile_details') %></h3>
     <%= form_with url: team_settings_update_path(team_path), method: :put, data: { turbo: false } do |f| %>
-      <div class="space-y-4 max-w-sm">
+      <div class="space-y-4 max-w-2xl">
         <%= ui_input(:name, f: f, label: t('teams.settings.name'),
               value: @team.name,
-              hint: t('teams.settings.name_hint'), autocomplete: 'organization', extra_class: "maxlength-35") %>
-        <%= ui_input(:description, f: f, label: t('teams.settings.description'),
+              hint: t('teams.settings.name_hint'), autocomplete: 'organization', extra_class: "maxlength-35 form-input-borderless") %>
+        <%# No f: here — ui_textarea drops :value on the form-builder branch %>
+        <%= ui_textarea(:description, label: t('teams.settings.description'),
               value: @team.description,
-              hint: t('teams.settings.description_hint'), autocomplete: 'off', extra_class: "maxlength-100") %>
+              hint: t('teams.settings.description_hint'), rows: 4, extra_class: "maxlength-100 form-input-borderless") %>
         <%= ui_button t('teams.settings.save'), variant: :primary, type: :submit %>
       </div>
     <% end %>
@@ -27,8 +28,9 @@
     <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.change_path') %></h3>
     <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.change_path_hint') %></p>
     <%= form_with url: team_settings_update_path_path(team_path), method: :put, data: { turbo: false } do |f| %>
-      <div class="space-y-4 max-w-sm">
-        <%= ui_input(:path, label: t('teams.settings.new_path'), value: team_path, autocomplete: 'off') %>
+      <div class="space-y-4 max-w-2xl">
+        <%= ui_input(:path, label: t('teams.settings.new_path'), value: team_path, autocomplete: 'off',
+              extra_class: 'form-input-borderless') %>
         <%= ui_button t('teams.settings.change_path_btn'), variant: :primary, type: :submit %>
       </div>
     <% end %>
@@ -40,11 +42,12 @@
       <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.initial_branch') %></h3>
       <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.initial_branch_hint') %></p>
       <%= form_with url: namespace_update_path(@namespace.id), method: :put, data: { turbo: false } do %>
-        <div class="space-y-4 max-w-sm">
+        <div class="space-y-4 max-w-2xl">
           <%= ui_input(:initial_branch,
                 label: t('teams.settings.initial_branch_label'),
                 value: @namespace.initial_branch.presence || 'main',
-                hint: t('teams.settings.initial_branch_examples')) %>
+                hint: t('teams.settings.initial_branch_examples'),
+                extra_class: 'form-input-borderless') %>
           <%= ui_button t('teams.settings.save'), variant: :primary, type: :submit %>
         </div>
       <% end %>

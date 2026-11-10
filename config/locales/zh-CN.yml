@@ -2853,6 +2853,7 @@ zh-CN:
         transfer_title: 转让团队
       description: 简介
       description_hint: 一句话介绍这个团队。
+      general_title: 通用设置
       initial_branch: 默认初始分支
       initial_branch_examples: 例如：main、master、trunk
       initial_branch_hint: 在此团队命名空间下创建新仓库时，将使用该分支名作为默认分支。

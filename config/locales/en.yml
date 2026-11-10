@@ -3122,6 +3122,7 @@ en:
         transfer_title: Transfer ownership
       description: Description
       description_hint: A short description of this team.
+      general_title: General Settings
       initial_branch: Default initial branch
       initial_branch_examples: 'Examples: main, master, trunk'
       initial_branch_hint: This branch name will be used as the default branch when
