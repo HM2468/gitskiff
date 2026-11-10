@@ -1,0 +1,53 @@
+<% title t('profiles.access_tokens.new_token') %>
+<%# Same page pattern as the OAuth application form: full page, not a dialog,
+    because the scope matrix makes the form too tall for a modal %>
+<% matrix = @token.scopes.to_h { |s| s.split(':', 2) } %>
+
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-gray-900"><%= t('profiles.access_tokens.new_token') %></h1>
+    <p class="mt-1 text-sm text-gray-500"><%= t('profiles.access_tokens.page_subtitle') %></p>
+  </div>
+
+  <div class="rounded-lg border border-gray-200 bg-white">
+    <%= form_with model: @token, scope: :personal_access_token,
+          url: profile_create_access_token_path(namespace: current_user.username),
+          method: :post, data: { turbo: false } do |f| %>
+      <div class="space-y-5 px-6 py-5">
+        <% if @token.errors[:base].any? %>
+          <p class="text-sm text-red-600"><%= @token.errors[:base].to_sentence %></p>
+        <% end %>
+
+        <%# Name + expiry keep the half-width measure of the OAuth form;
+            only the scope matrix and the buttons go full width %>
+        <div class="w-full md:w-1/2 space-y-5">
+          <%= ui_input(:name, f: f,
+                label: t('profiles.access_tokens.name'),
+                placeholder: t('profiles.access_tokens.name_placeholder'),
+                error: @token.errors[:name].first,
+                extra_class: "form-input-borderless") %>
+
+          <div>
+            <label class="form-label"><%= t('profiles.access_tokens.expiry') %></label>
+            <%= ui_select_dropdown name: 'personal_access_token[expiry]', width: :full, borderless: true,
+                  options: PersonalAccessToken::EXPIRY_OPTIONS.keys.map { |k| [ t("profiles.access_tokens.expiry_options.#{k}"), k ] },
+                  selected: params.dig(:personal_access_token, :expiry).presence || PersonalAccessToken::DEFAULT_EXPIRY %>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label"><%= t('profiles.access_tokens.scopes') %></label>
+          <p class="mb-2 text-xs text-gray-500"><%= t('profiles.access_tokens.scopes_hint') %></p>
+          <%= render 'shared/scope_matrix', name: 'personal_access_token', matrix:,
+                error: @token.errors[:scopes].first %>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <%= link_to t('common.cancel'), profile_access_tokens_path(namespace: current_user.username),
+                class: ui_button_class('secondary') %>
+          <%= ui_button t('profiles.access_tokens.generate'), variant: :primary, type: :submit %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

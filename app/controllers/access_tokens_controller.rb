@@ -10,8 +10,11 @@ class AccessTokensController < ApplicationController
   before_action { @sidebar_tab = 'settings' }
 
   def index
-    @token = PersonalAccessToken.new
     load_tokens
+  end
+
+  def new
+    @token = PersonalAccessToken.new
   end
 
   def create
@@ -29,8 +32,7 @@ class AccessTokensController < ApplicationController
       load_tokens
       render :index
     else
-      load_tokens
-      render :index, status: :unprocessable_entity
+      render :new, status: :unprocessable_entity
     end
   end
 

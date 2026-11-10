@@ -46,6 +46,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
     put     'keys/:id',            to: 'keys#update',                  as: :profile_update_key
     delete  'keys/:id',            to: 'keys#destroy',                 as: :profile_destroy_key
     get     'access_tokens',       to: 'access_tokens#index',          as: :profile_access_tokens
+    get     'access_tokens/new',   to: 'access_tokens#new',            as: :profile_new_access_token
     post    'access_tokens',       to: 'access_tokens#create',         as: :profile_create_access_token
     delete  'access_tokens/:id',   to: 'access_tokens#destroy',        as: :profile_revoke_access_token
     # The merged applications page: managed (owned) OAuth applications above,
