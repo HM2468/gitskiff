@@ -65,6 +65,7 @@ module UiIconsHelper
     globe:         'ri-global-line',
     key:           'ri-key-line',
     ssh_key:       'ri-key-2-line',
+    gpg_key:       'ri-shield-keyhole-line',
     account:       'ri-user-6-line',
     notification_line: 'ri-notification-3-line',
     email:         'ri-mail-line',

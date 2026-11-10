@@ -73,12 +73,9 @@
         <% end %>
       </div>
 
-      <% if @keys.empty? %>
-        <div class="px-6 py-12 text-center">
-          <%= remix_icon('ri-key-2-line', extra_class: 'mx-auto text-4xl text-gray-300') %>
-          <p class="mt-3 text-sm font-medium text-gray-700"><%= t('profiles.sshkeys.no_keys') %></p>
-        </div>
-      <% else %>
+      <%# No empty state here: the card header with the "new key" button is
+          the entry point; an empty tab stays a bare card %>
+      <% if @keys.any? %>
         <div class="divide-y divide-gray-100">
           <% @keys.each do |key| %>
             <div class="flex items-start gap-4 px-6 py-5">
@@ -151,12 +148,8 @@
         <% end %>
       </div>
 
-      <% if @gpg_keys.empty? %>
-        <div class="px-6 py-12 text-center">
-          <%= remix_icon('ri-shield-keyhole-line', extra_class: 'mx-auto text-4xl text-gray-300') %>
-          <p class="mt-3 text-sm font-medium text-gray-700"><%= t('profiles.sshkeys.gpg_no_keys') %></p>
-        </div>
-      <% else %>
+      <%# Same rule as the SSH tab: bare card, no empty state %>
+      <% if @gpg_keys.any? %>
         <div class="divide-y divide-gray-100">
           <% @gpg_keys.each do |gpg_key| %>
             <div class="flex items-start gap-4 px-6 py-5">

@@ -1490,7 +1490,6 @@ en:
       gpg_key_content_placeholder: Begins with -----BEGIN PGP PUBLIC KEY BLOCK-----
       gpg_keyid: Key ID
       gpg_new_key: New GPG key
-      gpg_no_keys: There are no GPG keys associated with your account.
       gpg_subkeys:
         one: "%{count} subkey"
         other: "%{count} subkeys"
@@ -1510,7 +1509,6 @@ en:
       last_used_weeks: Last used within the last %{n} weeks
       never_used: Never used
       new_key: New SSH key
-      no_keys: No SSH keys have been added yet.
       not_found: Key not found.
       page_subtitle: Manage public keys used to access repositories and verify signed
         commits.
