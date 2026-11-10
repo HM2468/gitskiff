@@ -18,7 +18,7 @@
            data-namespace-switcher-url-value="<%= _ns_api_url %>">
         <button type="button"
                 data-action="click->dropdown#toggle click->namespace-switcher#load"
-                class="flex items-center gap-2 min-w-0 text-sm bg-gray-100 hover:bg-gray-200 rounded-md px-2 py-1.5 transition-colors">
+                class="flex items-center gap-2 min-w-0 text-sm rounded-md px-2 py-1.5">
           <%= render 'layouts/header_namespace_avatar', subject: _ns_subject %>
           <span class="text-base font-semibold leading-none text-gray-900 truncate max-w-40"><%= _ns_name %></span>
           <%# Tooltip wraps only the caret so it shows when hovering the icon,
