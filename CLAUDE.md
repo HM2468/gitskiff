@@ -106,6 +106,8 @@ Schema version: `2026_09_26_000003` — **76 tables**.
 - update the OpenAPI spec in `docs/api_v2/`, then run `bin/rails api:docs:check`;
 - add or update its integration tests in `test/integration/api/v2/` (run with `bin/test`, which runs `bin/rails test` on the rebuilt `gitskiff_test` with the `Procfile.test` dependency stack).
 
+**Token scope parity — PAT and OAuth application scope options must always be identical, and together they must cover every authenticated API v2 endpoint.** The vocabulary lives in one place: `PersonalAccessToken::RESOURCES × ACCESS_LEVELS`. It is enforced structurally: both token UIs render `shared/_scope_matrix` from that constant; the Doorkeeper scope list (`config/initializers/doorkeeper.rb`) mirrors it verbatim with a model test asserting the match (`OauthAccessTokenTest`); every authenticated v2 endpoint declares its scope via `requires_scope` (directly or via a shared concern — undeclared actions are denied to tokens). Adding an endpoint or resource family updates, in the same change: `RESOURCES`, the Doorkeeper list, the `profiles.access_tokens.*` scope locales, the OpenAPI security scopes, and the `requires_scope` declarations.
+
 ---
 
 ## Ticket System — Dynamic Table Design

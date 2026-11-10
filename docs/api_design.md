@@ -99,7 +99,15 @@ Registration only creates public clients (`token_endpoint_auth_method: none`, `d
 
 ### Token scopes
 
-PATs and OAuth tokens share one scope vocabulary (`ScopedToken`; the Doorkeeper scope list in `config/initializers/doorkeeper.rb` mirrors it). Scopes are `resource:access` with `PersonalAccessToken::RESOURCES` = `user repo pull_request ticket wiki team` and access `read` < `write` (`write` implies `read`). Team-level resources (knowledge bases, sprints, team members) share `team`; repo members fall under `repo`.
+PATs and OAuth tokens share one scope vocabulary (`ScopedToken`; the Doorkeeper scope list in `config/initializers/doorkeeper.rb` mirrors it). Scopes are `resource:access` with `PersonalAccessToken::RESOURCES` = `user repo pull_request ticket wiki team attachment` and access `read` < `write` (`write` implies `read`). Team-level resources (knowledge bases, sprints, team members) share `team`; repo members fall under `repo`. Nested attachment endpoints (release / issue / ticket / KB-doc attachments, via the `Api::V2::Attachable` concern) use `attachment`; the repo-level generic attachments (`repos/attachments`) ride `repo:write`.
+
+**Parity rule — the two token families must be interchangeable.** PATs and OAuth applications are offered exactly the same scope choices, and together those choices cover every authenticated API v2 endpoint. The guarantee is structural, not procedural:
+
+- Both token UIs render `shared/_scope_matrix`, which iterates `PersonalAccessToken::RESOURCES × ACCESS_LEVELS` — one constant drives both forms.
+- The Doorkeeper list (`default_scopes` + `optional_scopes`) must list every `RESOURCES × ACCESS_LEVELS` pair verbatim; `OauthAccessTokenTest` asserts the match (app constants cannot be autoloaded from the initializer, so the mirror is manual and the test is the guard).
+- Every authenticated v2 endpoint declares its scope via `requires_scope` (directly or through a shared concern); only the public `openapi.json` and the catch-all routing-error handler are unscoped.
+
+Adding an endpoint or resource family means updating, in the same change: `RESOURCES`, the Doorkeeper scope list, the `profiles.access_tokens.*` scope locales, and the OpenAPI security scopes — plus a `requires_scope` declaration on the new endpoints.
 
 ```ruby
 requires_scope 'ticket:read'
@@ -108,7 +116,7 @@ requires_scope 'ticket:write', only: %i[create update destroy]
 
 - Enforced for PAT and OAuth requests (`enforce_scope!`). An action **without** a declaration is denied to tokens, so new endpoints are closed by default.
 - Failure → `403 insufficient_scope` with `details.required_scope`.
-- A new resource family needs a new entry in `RESOURCES` (+ `profiles.access_tokens.*` locales).
+- A new resource family needs a new entry in `RESOURCES` (+ `profiles.access_tokens.*` locales) and in the Doorkeeper list.
 
 ### Authorization
 
