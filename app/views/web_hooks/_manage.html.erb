@@ -18,7 +18,7 @@
 
   <%# New form %>
   <div id="wh-form" data-collapse-target="panel"
-       class="hidden bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
+       class="hidden border border-gray-200 rounded-lg p-5 mb-6">
     <h3 class="section-title mb-4"><%= t('repos.settings.web_hooks.add') %></h3>
 
     <%= form_with url: web_hook_path_for(:create), method: :post, data: { turbo: false } do %>

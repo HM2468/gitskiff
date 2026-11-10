@@ -42,7 +42,7 @@
 
       <div data-collapse-target="panel"
            data-has-errors="<%= ssh_form_open %>"
-           class="<%= 'hidden' unless ssh_form_open %> border-b border-gray-200 bg-gray-50 px-6 py-5">
+           class="<%= 'hidden' unless ssh_form_open %> border-b border-gray-200 px-6 py-5">
         <h3 class="mb-4 text-base font-semibold text-gray-800"><%= t('profiles.sshkeys.new_key') %></h3>
         <%= form_with model: @key,
               url: profile_create_key_path(namespace: current_user.username),
@@ -124,7 +124,7 @@
 
       <div data-collapse-target="panel"
            data-has-errors="<%= gpg_form_open %>"
-           class="<%= 'hidden' unless gpg_form_open %> border-b border-gray-200 bg-gray-50 px-6 py-5">
+           class="<%= 'hidden' unless gpg_form_open %> border-b border-gray-200 px-6 py-5">
         <h3 class="mb-4 text-base font-semibold text-gray-800"><%= t('profiles.sshkeys.gpg_new_key') %></h3>
         <%= form_with model: @gpg_key,
               url: profile_create_key_path(namespace: current_user.username),

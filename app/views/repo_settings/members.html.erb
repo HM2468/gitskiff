@@ -22,7 +22,7 @@
 
       <%# Add member form %>
       <div data-collapse-target="panel"
-           class="hidden bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
+           class="hidden border border-gray-200 rounded-lg p-5 mb-6">
         <h3 class="text-sm font-semibold text-gray-700 mb-4"><%= t('repos.settings.members.add') %></h3>
         <%= form_with url: repo_settings_create_member_path(params[:namespace], params[:repo_path]), method: :post, local: true do %>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">

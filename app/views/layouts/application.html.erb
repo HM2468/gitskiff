@@ -31,7 +31,7 @@
         <%= render 'shared/namespace_mid_bar',
               namespace_kind: current_namespace_kind,
               scope: content_for(:sidebar_tab).presence %>
-        <div class="flex-1 min-w-0 overflow-y-auto bg-gray-50">
+        <div class="flex-1 min-w-0 overflow-y-auto">
           <%= yield %>
         </div>
       </div>

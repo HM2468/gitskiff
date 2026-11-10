@@ -53,7 +53,7 @@
     </button>
 
     <%# --- Pane 4: content --- %>
-    <section class="min-w-0 flex-1 overflow-y-auto bg-gray-50">
+    <section class="min-w-0 flex-1 overflow-y-auto">
       <%# block h-full: lets the document pane fill the section (see _doc) %>
       <%= turbo_frame_tag 'kb_content', src: (@open_doc ? team_kb_doc_path(team_path, @open_doc.id) : nil),
             class: 'block h-full' do %>
