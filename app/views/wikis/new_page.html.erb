@@ -16,7 +16,7 @@
     <%= f.text_field :title, name: 'title',
           value: @initial_title,
           placeholder: t('wikis.form.page_title_placeholder'),
-          class: 'form-input mb-4 text-base',
+          class: 'form-input form-input-borderless mb-4 text-base',
           required: true,
           autofocus: true %>
 
@@ -32,7 +32,7 @@
       <label class="form-label font-semibold text-gray-800"><%= t('wikis.form.commit_message') %></label>
       <%= f.text_field :message, name: 'wiki[message]',
             placeholder: t('wikis.form.commit_message_placeholder'),
-            class: 'form-input',
+            class: 'form-input form-input-borderless',
             required: true %>
     </div>
 

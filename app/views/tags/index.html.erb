@@ -106,7 +106,7 @@
                       <%= f.text_area :message, rows: 3,
                             value: tag.message&.lines&.first&.strip.to_s,
                             placeholder: t('repos.tags.form.message_placeholder'),
-                            class: 'form-input resize-y' %>
+                            class: 'form-input form-input-borderless resize-y' %>
                     </div>
                     <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-xl">
                       <button type="button" class="btn btn-secondary btn-sm" data-action="click->modal#close">

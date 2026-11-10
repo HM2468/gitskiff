@@ -53,14 +53,16 @@
             <%= ui_input(:title, f: f,
                   label: t('profiles.sshkeys.key_title'),
                   placeholder: t('profiles.sshkeys.key_title_placeholder'),
-                  error: @key.errors[:title].first) %>
+                  error: @key.errors[:title].first,
+                  extra_class: "form-input-borderless") %>
 
             <%= ui_textarea(:key, f: f,
                   label: t('profiles.sshkeys.key_content'),
                   placeholder: t('profiles.sshkeys.key_content_placeholder'),
                   rows: 5, mono: true,
                   hint: t('profiles.sshkeys.key_content_hint'),
-                  error: @key.errors[:key].first) %>
+                  error: @key.errors[:key].first,
+                  extra_class: "form-input-borderless") %>
 
             <div class="flex items-center gap-3">
               <%= ui_button t('profiles.sshkeys.add_key'), variant: :primary, type: :submit %>
@@ -137,7 +139,8 @@
                   placeholder: t('profiles.sshkeys.gpg_key_content_placeholder'),
                   rows: 9, mono: true,
                   hint: t('profiles.sshkeys.gpg_key_content_hint'),
-                  error: @gpg_key.errors[:key].first) %>
+                  error: @gpg_key.errors[:key].first,
+                  extra_class: "form-input-borderless") %>
 
             <div class="flex items-center gap-3">
               <%= ui_button t('profiles.sshkeys.gpg_add_key'), variant: :primary, type: :submit %>

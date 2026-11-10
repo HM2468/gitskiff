@@ -94,7 +94,7 @@
       <div class="flex flex-col gap-1">
         <label class="form-label"><%= t('repos.blob.commit_message') %></label>
         <input type="text" name="commit_message" form="blob-edit-form"
-               class="form-input"
+               class="form-input form-input-borderless"
                placeholder="<%= t('repos.blob.commit_message_placeholder', file: @blob[:name]) %>">
         <p class="form-hint"><%= t('repos.blob.commit_message_hint') %></p>
       </div>

@@ -19,7 +19,8 @@
     <%= form_with url: profile_create_email_path(namespace: current_user.username), method: :post, data: { turbo: false }, class: "mt-5" do |f| %>
       <div class="flex items-end gap-3 max-w-xl">
         <div class="flex-1">
-          <%= ui_input(:email, f: f, type: :email, label: t('profiles.emails.add_label'), placeholder: "name@example.com") %>
+          <%= ui_input(:email, f: f, type: :email, label: t('profiles.emails.add_label'), placeholder: "name@example.com",
+                extra_class: "form-input-borderless") %>
         </div>
         <%= ui_button t('profiles.emails.add'), variant: :primary, type: :submit %>
       </div>

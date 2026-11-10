@@ -19,18 +19,20 @@
         <%= ui_input(:name, f: f,
               label: t('profiles.oauth_applications.name'),
               placeholder: t('profiles.oauth_applications.name_placeholder'),
-              error: app.errors[:name].first) %>
+              error: app.errors[:name].first,
+              extra_class: "form-input-borderless") %>
       </div>
 
       <div class="w-full md:w-1/2">
         <%= ui_input(:site_url, f: f,
               label: t('profiles.oauth_applications.site_url'),
               placeholder: t('profiles.oauth_applications.site_url_placeholder'),
-              error: app.errors[:site_url].first) %>
+              error: app.errors[:site_url].first,
+              extra_class: "form-input-borderless") %>
       </div>
 
       <div class="w-full md:w-1/2">
-        <%= ui_input(:redirect_uri, f: f, extra_class: 'font-mono',
+        <%= ui_input(:redirect_uri, f: f, extra_class: 'font-mono form-input-borderless',
               label: t('profiles.oauth_applications.redirect_uri'),
               hint: t('profiles.oauth_applications.redirect_uri_hint'),
               placeholder: t('profiles.oauth_applications.redirect_uri_placeholder'),
@@ -41,7 +43,8 @@
         <%= ui_textarea(:description, f: f, rows: 2,
               label: t('profiles.oauth_applications.description'),
               placeholder: t('profiles.oauth_applications.description_placeholder'),
-              error: app.errors[:description].first) %>
+              error: app.errors[:description].first,
+              extra_class: "form-input-borderless") %>
       </div>
 
       <div class="w-full md:w-1/2">

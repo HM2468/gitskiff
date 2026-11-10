@@ -37,7 +37,7 @@
                 autocomplete: 'off',
                 autofocus: true,
                 required: true,
-                class: 'form-input' %>
+                class: 'form-input form-input-borderless' %>
         </div>
 
         <%# Description / message %>
@@ -45,7 +45,7 @@
           <label class="form-label"><%= t('repos.tags.form.message') %></label>
           <%= f.text_area :message, rows: 4,
                 placeholder: t('repos.tags.form.message_placeholder'),
-                class: 'form-input resize-y' %>
+                class: 'form-input form-input-borderless resize-y' %>
         </div>
 
         <%# Starting point + action buttons in one row %>

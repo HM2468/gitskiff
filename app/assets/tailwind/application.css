@@ -317,6 +317,17 @@ body.sidebar-resizing {
     color: #9ca3af;
     cursor: not-allowed;
   }
+  /* Error state must survive on borderless fields: the borderless
+     `border` shorthand and :focus ring sit later in the cascade and would
+     otherwise win at equal specificity. */
+  .form-input-error.form-input-borderless {
+    border-color: #ef4444;
+  }
+  .form-input-error.form-input-borderless:focus,
+  .form-input-error.form-input-borderless:focus-within {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px #fee2e2;
+  }
 
   /* Dropdown carets (ri-arrow-down-s-fill) and the remaining collapse
      chevrons (ri-arrow-down-s-line) are icon-font glyphs sized below their

@@ -98,7 +98,7 @@
         <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.labels_label') %></label>
         <div class="relative" data-controller="dropdown label-select" data-dropdown-dir-value="4:30">
           <input type="hidden" name="pull_request[label_ids]" value="" data-label-select-target="input">
-          <button type="button" class="form-input flex items-center justify-between gap-2 text-left w-full"
+          <button type="button" class="form-input form-input-borderless flex items-center justify-between gap-2 text-left w-full"
                   data-action="click->dropdown#toggle">
             <span class="flex flex-wrap items-center gap-1 min-w-0">
               <span class="text-gray-400" data-label-select-target="placeholder"><%= t('repos.pull_requests.new.labels_placeholder') %></span>

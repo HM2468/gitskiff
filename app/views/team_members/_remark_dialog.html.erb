@@ -11,7 +11,7 @@
     <div class="space-y-4 rounded-b-xl bg-white px-6 py-5">
       <div>
         <label class="form-label"><%= t('teams.members.remark_dialog.label') %> · <span data-member-name></span></label>
-        <%= text_field_tag :remark, nil, maxlength: 191, autocomplete: 'off', class: 'form-input',
+        <%= text_field_tag :remark, nil, maxlength: 191, autocomplete: 'off', class: 'form-input form-input-borderless',
               placeholder: t('teams.members.remark_dialog.placeholder') %>
         <p class="mt-1 text-xs text-gray-400"><%= t('teams.members.remark_dialog.hint') %></p>
       </div>

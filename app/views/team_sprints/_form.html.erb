@@ -7,11 +7,11 @@
 <%= form_with model: sprint, url: url, method: sprint.persisted? ? :patch : :post, class: 'space-y-5' do |form| %>
   <div>
     <%= form.label :title, t('sprints.fields.title'), class: 'form-label' %>
-    <%= form.text_field :title, required: true, autofocus: true, class: 'form-input mt-1 w-full', placeholder: t('sprints.placeholders.title') %>
+    <%= form.text_field :title, required: true, autofocus: true, class: 'form-input form-input-borderless mt-1 w-full', placeholder: t('sprints.placeholders.title') %>
   </div>
   <div>
     <%= form.label :description, t('sprints.fields.description'), class: 'form-label' %>
-    <%= form.text_area :description, rows: 4, class: 'form-input mt-1 w-full', placeholder: t('sprints.placeholders.description') %>
+    <%= form.text_area :description, rows: 4, class: 'form-input form-input-borderless mt-1 w-full', placeholder: t('sprints.placeholders.description') %>
   </div>
   <div class="grid gap-5 sm:grid-cols-2">
     <div>

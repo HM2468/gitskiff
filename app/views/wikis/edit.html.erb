@@ -24,7 +24,7 @@
       <label class="form-label"><%= t('wikis.form.page_title') %></label>
       <%= f.text_field :new_title, name: 'wiki[new_title]',
             value: @wiki_node.name,
-            class: 'form-input',
+            class: 'form-input form-input-borderless',
             required: true,
             autofocus: true %>
     </div>
@@ -39,7 +39,7 @@
       <label class="form-label"><%= t('wikis.form.commit_message') %></label>
       <%= f.text_field :message, name: 'wiki[message]',
             placeholder: t('wikis.form.commit_message_placeholder'),
-            class: 'form-input',
+            class: 'form-input form-input-borderless',
             required: true %>
     </div>
 
