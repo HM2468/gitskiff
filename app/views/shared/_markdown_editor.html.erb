@@ -5,6 +5,7 @@
     min_height  (String, optional) — editor min height, e.g. "160px" (default 320px)
     mention_url (String, optional) — mention_candidates endpoint of the comment
                                     target; turns on the @mention autocomplete
+                                    and the toolbar "@" picker
 %>
 
 <div class="markdown-editor"
@@ -52,6 +53,19 @@
       <button type="button" data-action="click->markdown-editor#taskList"      class="wiki-toolbar-btn" title="<%= t('wikis.editor.task_list') %>"><%= remix_icon(:checkbox, extra_class: 'text-sm') %></button>
       <div class="h-4 w-px bg-gray-200 mx-1"></div>
       <button type="button" data-action="click->markdown-editor#hr"            class="wiki-toolbar-btn text-base leading-none" title="<%= t('wikis.editor.hr') %>">—</button>
+      <%# Mention picker — only where the target offers mention candidates
+          (the same condition as the typing autocomplete) %>
+      <% if local_assigns[:mention_url].present? %>
+        <div class="h-4 w-px bg-gray-200 mx-1"></div>
+        <button type="button"
+                data-action="click->markdown-editor#mention"
+                data-mention-placeholder="<%= t('wikis.editor.mention_search_placeholder') %>"
+                data-mention-no-results="<%= t('wikis.editor.mention_no_results') %>"
+                class="wiki-toolbar-btn"
+                title="<%= t('wikis.editor.mention') %>">
+          <%= remix_icon(:mention, extra_class: 'text-sm') %>
+        </button>
+      <% end %>
     </div>
   </div>
 

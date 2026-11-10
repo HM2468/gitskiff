@@ -3589,6 +3589,9 @@ en:
       image: Image
       italic: Italic
       link: Link
+      mention: Mention someone
+      mention_no_results: No matching users
+      mention_search_placeholder: Search by name, username or email
       ordered_list: Ordered list
       quote: Quote
       strikethrough: Strikethrough

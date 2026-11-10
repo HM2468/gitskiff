@@ -57,6 +57,31 @@ class MentionCandidatesIntegrationTest < IntegrationTests::TestCase
     assert_equal bob.username, item['username']
   end
 
+  def test_email_search_joins_from_three_chars_and_never_echoes
+    sign_in alice
+    path = team_ticket_mention_candidates_path(team_path, ticket.id)
+
+    # '@example.com' matches the primary email of every pool member (the demo
+    # addresses share the domain) and no username or name
+    assert_includes usernames(path, q: '@example.com'), bob.username
+    get path, params: { q: '@example.com' }, headers: { 'Accept' => 'application/json' }
+    refute response.body.include?(bob.email), 'the matched email must not leak into the response'
+
+    # 'om' sits inside every address but is under the email gate, and no
+    # username or name of the pool contains it
+    assert_empty usernames(path, q: 'om')
+  end
+
+  def test_a_query_matching_several_fields_returns_the_user_once
+    sign_in alice
+    # bob's username is also the local part of the primary email, so the
+    # query hits two fields of the same user in one OR combination
+    names = usernames(team_ticket_mention_candidates_path(team_path, ticket.id), q: bob.username)
+
+    assert_includes names, bob.username
+    assert_equal 1, names.count(bob.username)
+  end
+
   def test_repo_issue_and_pull_request_candidates
     sign_in alice
     issue_names = usernames(repo_issue_mention_candidates_path(team_path, repo.path, issue.id))
@@ -87,6 +112,18 @@ class MentionCandidatesIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     assert_select '[data-markdown-editor-mention-url-value=?]', pull_path
     assert_select '[data-pr-review-mention-url-value=?]', pull_path
+  end
+
+  def test_the_toolbar_mention_button_follows_the_mention_url
+    sign_in alice
+    get team_ticket_comments_path(team_path, ticket.id)
+    assert_response :success
+    assert_select 'button[data-action=?]', 'click->markdown-editor#mention'
+
+    # The ticket description editor has no mention candidates, so no button
+    get "/#{team_path}/tickets/new"
+    assert_response :success
+    assert_select 'button[data-action=?]', 'click->markdown-editor#mention', count: 0
   end
 
   def test_a_posted_ticket_comment_links_the_mentioned_user

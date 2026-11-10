@@ -43,6 +43,7 @@ module UiIconsHelper
     feed:          'ri-pulse-line',
     notification:  'ri-notification-3-fill',
     inbox:         'ri-inbox-line',
+    mention:       'ri-at-line',
     inbox_mention:       'ri-at-line',
     inbox_participating: 'ri-user-follow-line',
     inbox_unread:        'ri-mail-unread-line',

@@ -8,6 +8,53 @@
 //   menu.show(users, { top, bottom, left })   // viewport coordinates of the "@"
 //   menu.handleKey(event)                     // true when the key was consumed
 //   menu.hide(); menu.destroy()
+//
+// mentionItem(user, { selected, onPointerDown }) renders one candidate row;
+// lib/mention_picker (the toolbar picker) reuses it.
+
+// One candidate row: avatar, name, @username, with the app dropdown-item
+// styles and the mousedown-choose behavior (mousedown, not click, so the
+// editor keeps its focus and caret).
+export function mentionItem(user, { selected, onPointerDown }) {
+  const item = document.createElement("button")
+  item.type = "button"
+  item.tabIndex = -1
+  item.setAttribute("role", "option")
+  item.setAttribute("aria-selected", String(selected))
+  item.className = `dropdown-item${selected ? " selected" : ""}`
+  item.addEventListener("mousedown", onPointerDown)
+
+  const name = document.createElement("span")
+  name.className = "min-w-0 truncate font-medium"
+  name.textContent = user.name
+  name.title = user.name
+  const username = document.createElement("span")
+  username.className = "ml-auto shrink-0 text-xs font-normal text-gray-500"
+  username.textContent = `@${user.username}`
+
+  item.append(mentionAvatar(user), name, username)
+  return item
+}
+
+// Same fallback as the user selects: the image, else the colored initial
+export function mentionAvatar(user) {
+  const letter = () => {
+    const span = document.createElement("span")
+    span.className = "w-5 h-5 rounded-full text-white text-2xs font-bold select-none inline-flex items-center justify-center flex-shrink-0"
+    span.style.backgroundColor = user.avatar_color || "#6B7280"
+    span.textContent = (user.name || user.username || "?").charAt(0).toUpperCase()
+    return span
+  }
+  if (!user.avatar_url) return letter()
+
+  const img = document.createElement("img")
+  img.src = user.avatar_url
+  img.alt = ""
+  img.className = "w-5 h-5 rounded-full object-cover flex-shrink-0"
+  img.onerror = () => img.replaceWith(letter())
+  return img
+}
+
 export class MentionMenu {
   constructor(anchor, onChoose) {
     this.anchor = anchor
@@ -86,48 +133,13 @@ export class MentionMenu {
   }
 
   #item(user, index) {
-    const selected = index === this.active
-    const item = document.createElement("button")
-    item.type = "button"
-    item.tabIndex = -1
-    item.setAttribute("role", "option")
-    item.setAttribute("aria-selected", String(selected))
-    item.className = `dropdown-item${selected ? " selected" : ""}`
-    // mousedown, not click: the editor must keep its focus and caret
-    item.addEventListener("mousedown", (event) => {
-      event.preventDefault()
-      this.#choose(index)
+    return mentionItem(user, {
+      selected: index === this.active,
+      onPointerDown: (event) => {
+        event.preventDefault()
+        this.#choose(index)
+      },
     })
-
-    const name = document.createElement("span")
-    name.className = "min-w-0 truncate font-medium"
-    name.textContent = user.name
-    name.title = user.name
-    const username = document.createElement("span")
-    username.className = "ml-auto shrink-0 text-xs font-normal text-gray-500"
-    username.textContent = `@${user.username}`
-
-    item.append(this.#avatar(user), name, username)
-    return item
-  }
-
-  // Same fallback as the user selects: the image, else the colored initial
-  #avatar(user) {
-    const letter = () => {
-      const span = document.createElement("span")
-      span.className = "w-5 h-5 rounded-full text-white text-2xs font-bold select-none inline-flex items-center justify-center flex-shrink-0"
-      span.style.backgroundColor = user.avatar_color || "#6B7280"
-      span.textContent = (user.name || user.username || "?").charAt(0).toUpperCase()
-      return span
-    }
-    if (!user.avatar_url) return letter()
-
-    const img = document.createElement("img")
-    img.src = user.avatar_url
-    img.alt = ""
-    img.className = "w-5 h-5 rounded-full object-cover flex-shrink-0"
-    img.onerror = () => img.replaceWith(letter())
-    return img
   }
 
   // Below the "@", or above it when the viewport has no room left

@@ -3293,6 +3293,9 @@ zh-CN:
       image: 图片
       italic: 斜体
       link: 链接
+      mention: 提及成员
+      mention_no_results: 没有匹配的用户
+      mention_search_placeholder: 按名称、用户名或邮箱搜索
       ordered_list: 有序列表
       quote: 引用
       strikethrough: 删除线

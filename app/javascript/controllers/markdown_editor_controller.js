@@ -5,6 +5,8 @@ import { markdown }               from "@codemirror/lang-markdown"
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language"
 import { tags }         from "@lezer/highlight"
 import { mentionCompletion } from "lib/mention_completion"
+import { MentionPicker }   from "lib/mention_picker"
+import { mentionText }     from "lib/mention_search"
 
 // Kept in sync with MarkdownAssetsController::ALLOWED_EXT — only types the
 // Markdown pipeline can actually render (images as <img>, these video
@@ -92,6 +94,7 @@ export default class extends Controller {
 
   disconnect() {
     this._previewRequest?.abort()
+    this._mentionPicker?.destroy()
     this._view?.destroy()
     this._view = null
     if (this.hasInputTarget) this.inputTarget.style.display = ""
@@ -110,6 +113,7 @@ export default class extends Controller {
   async showPreview() {
     if (!this.hasPreviewPaneTarget || !this.previewUrlValue.trim()) return
 
+    this._mentionPicker?.close()
     this.editorMountTarget.classList.add("hidden")
     this.previewPaneTarget.classList.remove("hidden")
     if (this.hasWriteTabTarget)   this._setTabActive(this.writeTabTarget, false)
@@ -168,10 +172,48 @@ export default class extends Controller {
     this._insertAtCursor("![alt text](image-url)")
   }
 
+  // Toolbar "@" picker (only rendered when the target has mention candidates):
+  // a dropdown with its own search box, for writers who never type "@"
+  mention(event) {
+    if (!this.mentionUrlValue) return
+    // Inserting needs the visible editor, not the preview pane
+    if (this.hasEditorMountTarget && this.editorMountTarget.classList.contains("hidden")) this.showWrite()
+    this._pickerFor(event.currentTarget).toggle()
+  }
+
   //  Private helpers
 
   _mentionExtensions() {
     return this.mentionUrlValue ? mentionCompletion(this.mentionUrlValue) : []
+  }
+
+  // One picker per editor, anchored to the toolbar button that opened it
+  _pickerFor(button) {
+    if (!this._mentionPicker) {
+      this._mentionPicker = new MentionPicker(button, {
+        url:           this.mentionUrlValue,
+        placeholder:   button.dataset.mentionPlaceholder,
+        noResultsText: button.dataset.mentionNoResults,
+        onInsert:      user => this._insertMention(user),
+      })
+    }
+    return this._mentionPicker
+  }
+
+  // "@username " at the caret, separated from a preceding word — the mention
+  // grammar rejects an "@query" glued to one (same lookbehind as the
+  // autocomplete trigger), so such an insertion would never parse
+  _insertMention(user) {
+    const text = mentionText(user)
+    const { from, to } = this._view.state.selection.main
+    const before = from > 0 ? this._view.state.doc.sliceString(from - 1, from) : ""
+    const insert = /[\w]/.test(before) ? ` ${text}` : text
+    this._view.dispatch({
+      changes:   { from, to, insert },
+      selection: { anchor: from + insert.length },
+      userEvent: "input.complete",
+    })
+    this._view.focus()
   }
 
   _selected() {

@@ -9,13 +9,18 @@ module Mentions
   #
   # The pool is the target's team members (by active membership), the repo
   # members and the repo creator; CI bot accounts and current_user (one does
-  # not mention oneself) are left out. Matches by
-  # username prefix first, then by username, display name or team remark
-  # containing the query; an empty query lists the target's participants
-  # first. Only users who can read the target are returned. The caller checks
-  # that current_user may comment on the target.
+  # not mention oneself) are left out. Every matching field goes into one OR
+  # query, so a user hit by several fields (username and email, say) is still
+  # one row: username prefix first, then username, display name or team remark
+  # containing the query, and the primary email from EMAIL_MIN_QUERY_LENGTH
+  # chars — shorter fragments would match half the address space of every
+  # domain. An empty query lists the target's participants first. Only users
+  # who can read the target are returned, and the response never echoes the
+  # email or remark that matched. The caller checks that current_user may
+  # comment on the target.
   class CandidatesService < Service::Base
     MAX_QUERY_LENGTH = 35
+    EMAIL_MIN_QUERY_LENGTH = 3
 
     # Response body of the candidates endpoints: the user_dropdown_list shape
     # plus the username to insert. avatar_color is called with the display name
@@ -46,10 +51,22 @@ module Mentions
       users = users.where.not(id: current_user.id) if current_user
       return users.order(Arel.sql(participants_first)) if query.blank?
 
-      users.where(
-        'LOWER(users.username) LIKE :contains OR LOWER(users.name) LIKE :contains OR users.id IN (:remarked)',
-        contains: "%#{like(query)}%", remarked: remark_matches
-      ).order(Arel.sql(username_prefix_first))
+      users.where(*match_conditions).order(Arel.sql(username_prefix_first))
+    end
+
+    # All field matches as one OR — a single query keeps one row per user
+    # however many fields matched. Email joins only from
+    # EMAIL_MIN_QUERY_LENGTH chars, so a 1–2 char fragment cannot sweep the
+    # pool by domain; shorter queries keep the pre-email SQL shape.
+    def match_conditions
+      conditions = [
+        'LOWER(users.username) LIKE :contains',
+        'LOWER(users.name) LIKE :contains',
+        'users.id IN (:remarked)',
+      ]
+      conditions << 'LOWER(users.email) LIKE :contains' if query.length >= EMAIL_MIN_QUERY_LENGTH
+
+      [ conditions.join(' OR '), { contains: "%#{like(query)}%", remarked: remark_matches } ]
     end
 
     def query
