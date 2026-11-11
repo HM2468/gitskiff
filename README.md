@@ -42,28 +42,49 @@ AI agent is part of the project:
 - **AI agents as users too** — the MCP server lets agents work on code,
   tickets, sprints and documents with the user's own permissions.
 
-### Compared with Gitea and GitLab
+### When the hosted free tier runs out
 
-|                         | GitSkiff | Gitea | GitLab CE / EE |
-|-------------------------|----------|-------|----------------|
-| Codebase                | ~85k lines (Ruby + Go), one repository | Go monolith, several times larger | millions of lines, many services |
-| Meant to be modified    | yes: conventions, design docs and checks written for agents | possible, but a fork drifts from a fast-moving upstream | impractical beyond configuration |
-| Issue tracking          | typed tickets: per-type custom fields, states, priorities, parent / child tree | issues, labels, milestones, project boards | issues; epics, iterations, custom fields in paid tiers |
-| Sprints / backlog       | built in | — | iterations in paid tiers |
-| Knowledge base          | team KB: folder tree, spaces, versions, discussions | per-repository wiki | wikis per project / group |
-| Push policies           | pushguard: protected and read-only refs, commit, path and large-object rules | protected branches | push rules in paid tiers |
-| Custom roles            | five-tier access scale, custom team roles | fixed roles | custom roles in Ultimate |
-| AI agent access         | built-in MCP server, OAuth 2.1 resource server | separate MCP project | newer, tier-dependent |
-| Repository storage      | Gitaly, HA with Praefect | local disk, single process | Gitaly, HA with Praefect |
-| CI/CD | webhook triggers, per-check results and required-check merge gates; external executors | Actions | built-in pipelines and runners |
-| Package registry | — | packages | built in |
-| Footprint               | ~4 GB minimum ([hardware](docs/hardware.md)) | lightest: one binary | heaviest |
-| Maturity                | in active development | mature | mature |
+Teams with large artifacts — game assets, ML models, PCB layouts — are the
+first to outgrow a hosted plan: LFS storage and bandwidth are metered by the
+gigabyte, build minutes by the month, and every clone of a fat repository
+spends quota. Self-hosting GitSkiff replaces that recurring bill with one
+fixed-cost server:
 
-Choose Gitea for the smallest footprint, GitLab for built-in CI/CD and the
-widest feature set. Choose GitSkiff when you want code, tickets, sprints and
-docs in one self-hosted system that your own team — and its AI agents — can
-reshape to fit the way it works. See also [Product Scope](#product-scope).
+- **LFS at storage cost** — large files go to your own S3 / MinIO bucket
+  through the built-in LFS server; no per-GB quota, no metered bandwidth.
+- **Build minutes nobody counts** — CI runs on your own executors; GitSkiff
+  signs the trigger webhook and enforces the results as merge gates, but the
+  builds are yours, at full speed.
+- **Everything stays on your hardware** — repositories, tickets, sprints,
+  docs and LFS objects on machines you own, starting at a ~4 GB host
+  ([hardware](docs/hardware.md)) and scaling with Praefect later.
+
+### Compared with GitHub, Gitea and GitLab
+
+|                         | GitSkiff | GitHub.com | Gitea | GitLab CE / EE |
+|-------------------------|----------|------------|-------|----------------|
+| Codebase                | ~85k lines (Ruby + Go), one repository | hosted SaaS, closed source | Go monolith, several times larger | millions of lines, many services |
+| Meant to be modified    | yes: conventions, design docs and checks written for agents | no — settings only | possible, but a fork drifts from a fast-moving upstream | impractical beyond configuration |
+| Issue tracking          | typed tickets: per-type custom fields, states, priorities, parent / child tree | issues, labels, Projects | issues, labels, milestones, project boards | issues; epics, iterations, custom fields in paid tiers |
+| Sprints / backlog       | built in | Projects iteration fields | — | iterations in paid tiers |
+| Knowledge base          | team KB: folder tree, spaces, versions, discussions | wikis per repository | per-repository wiki | wikis per project / group |
+| Large files (LFS)       | built-in LFS server into your own S3 / MinIO — storage at cost, unmetered | metered storage and bandwidth; 1 GB free, then paid data packs | self-hosted LFS storage | self-hosted object storage |
+| Push policies           | pushguard: protected and read-only refs, commit, path and large-object rules | protected branches, rulesets | protected branches | push rules in paid tiers |
+| Custom roles            | five-tier access scale, custom team roles | five repository roles; custom in Enterprise | fixed roles | custom roles in Ultimate |
+| AI agent access         | built-in MCP server, OAuth 2.1 resource server | official MCP server | separate MCP project | newer, tier-dependent |
+| Repository storage      | Gitaly, HA with Praefect | managed hosting | local disk, single process | Gitaly, HA with Praefect |
+| CI/CD | signed webhook triggers, required-check merge gates; executors are your own hardware, no minute metering | Actions: monthly free minutes for private repos, metered beyond; self-hosted runners possible | Actions | built-in pipelines and runners |
+| Package registry | — | Packages | packages | built in |
+| Footprint               | ~4 GB minimum ([hardware](docs/hardware.md)) | — (hosted) | lightest: one binary | heaviest |
+| Maturity                | in active development | mature | mature | mature |
+
+GitHub.com's free tier fits while repositories are small and builds are
+short; once LFS storage and build minutes turn into a recurring bill,
+self-hosting turns them into a fixed cost. Choose Gitea for the smallest
+footprint, GitLab for built-in CI/CD and the widest feature set. Choose
+GitSkiff when you want code, tickets, sprints and docs in one self-hosted
+system that your own team — and its AI agents — can reshape to fit the way it
+works. See also [Product Scope](#product-scope).
 
 ---
 
@@ -250,8 +271,9 @@ GitSkiff targets engineering organizations that want code, tickets, sprints
 and documentation in one self-hosted system with one set of accounts and
 permissions, instead of integrating a Git host, an issue tracker and a wiki —
 and that want AI agents to work across all of it without the data leaving
-their servers. Ticket types, fields, states and team templates adapt to each
-team's own workflow.
+their servers. Many of them arrive when large artifacts or heavy build queues
+outgrow a hosted plan's LFS quota and free build minutes. Ticket types,
+fields, states and team templates adapt to each team's own workflow.
 
 There is no built-in limit on the number of users or teams: the stateless
 Rails, Sidekiq and Go services scale out horizontally, and Gitaly scales with
