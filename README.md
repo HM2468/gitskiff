@@ -15,12 +15,15 @@ drop-in replacement for mature forges such as GitLab, Gitea or Gogs.
 
 **A compact Git forge you extend yourself, by describing what you need to an
 AI coding agent.** GitLab and Gitea are products you configure; GitSkiff is a
-codebase you are expected to change. Everything that makes that safe for an
-AI agent is part of the project:
+codebase you are expected to change, and small enough that a team member with
+an AI agent can land a small customization in an afternoon. Everything that
+makes that safe for an AI agent is part of the project:
 
-- **Small enough to understand** — about 70k lines of Ruby (`app/`, `lib/`)
-  and 15k of Go for the gateways, LFS, hooks and MCP; Gitaly is reused as is.
-  An agent can read the part it is changing, not guess at it.
+- **Feature-dense, small enough to understand** — the whole product —
+  repositories, pull requests, typed tickets, sprints, knowledge base, CI
+  gates, OAuth and the MCP server — is about 70k lines of Ruby (`app/`,
+  `lib/`) plus 15k of Go for the gateways, LFS, hooks and MCP; Gitaly is
+  reused as is. An agent can read the part it is changing, not guess at it.
 - **Rules written where agents read them** — [CLAUDE.md](CLAUDE.md) states
   the conventions as hard rules (i18n, icons, pagination, dialogs, control
   heights, migrations), and each subsystem has a design document to read
