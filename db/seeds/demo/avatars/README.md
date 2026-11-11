@@ -7,7 +7,6 @@ pictures of accounts that do not exist are skipped.
 
 | File | Account | Source |
 | --- | --- | --- |
-| `demo-admin.jpeg` | super admin (`demo-admin`) | project asset |
-| `demo-alice.jpeg`, `demo-bob.jpeg`, `demo-carol.jpeg`, `demo-dave.jpeg` | demo users | project assets |
-| `demo-team.jpeg` | demo team | project asset |
+| `demo-admin.jpeg`, `demo-alice.jpeg`, `demo-bob.jpeg`, `demo-carol.jpeg`, `demo-dave.jpeg` | super admin and demo users | AI-generated artwork — no copyright restrictions, free to use |
+| `demo-team.jpeg` | demo team | Gitskiff logo, AI-assisted design — project's own artwork, free to use |
 | `demo-jenkins.jpeg` | demo user `demo-jenkins`; also set on the CI bot `jenkins-ci` by `lib/tasks/ci_seed.rake` | Jenkins logo by the Jenkins project, licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); see [jenkins.io/artwork](https://www.jenkins.io/artwork/) |
