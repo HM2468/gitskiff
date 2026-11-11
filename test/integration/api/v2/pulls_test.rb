@@ -29,13 +29,13 @@ class PullsIntegrationTest < IntegrationTests::TestCase
 
   # The open PR (by alice, reviewed by bob) carries the seeded comment thread
   # and is the row every detail / subresource assertion targets. The merged PR
-  # is authored and merged by the team owner (administrator — the merge service
-  # requires repo-admin access, and a second author gives the author filter
-  # something to exclude); the closed PR is closed through the API under test.
+  # is authored and merged by bob (manager — the merge service requires
+  # repo-admin access, and a second author gives the author filter something
+  # to exclude); the closed PR is closed through the API under test.
   shared_fixture(:board) do
     open   = IntegrationTests::Fixtures.pull_request(repo, title: 'itest open pull request', reviewers: [ bob ])
     seed_board_comments!(open)
-    merged = IntegrationTests::Fixtures.pull_request(repo, user: administrator, title: 'itest merged pull request')
+    merged = IntegrationTests::Fixtures.pull_request(repo, user: bob, title: 'itest merged pull request')
     merge_pull!(merged)
     closed = IntegrationTests::Fixtures.pull_request(repo, title: 'itest closed pull request')
     close_pull!(closed)
@@ -54,7 +54,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   # Merging has no API endpoint (Web-only), so the merged board PR goes through
   # the same merge service the Web merge action uses.
   def merge_pull!(pull)
-    result = Repos::PullRequests::MergeService.new(pull.repo, administrator, { merge_type: 'merge' }).call(pull)
+    result = Repos::PullRequests::MergeService.new(pull.repo, bob, { merge_type: 'merge' }).call(pull)
     assert result.success?, "fixture merge of !#{pull.iid} failed: #{result.message}"
     pull.reload
   end

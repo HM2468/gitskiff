@@ -3,13 +3,14 @@
 require 'test_helper'
 
 # Sprint CRUD through the team web UI, on the seeded demo team of
-# db/seeds/test.rb (see docs/integration_test_plan.md §3).
+# db/seeds/test.rb, driven by its owner (demo-alice — see
+# docs/integration_test_plan.md §3).
 class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
   self.use_transactional_tests = true
 
-  def user = IntegrationTests::Fixtures.administrator
+  def user = IntegrationTests::Fixtures.alice
   def team = IntegrationTests::Fixtures.demo_team
 
   setup { sign_in user }

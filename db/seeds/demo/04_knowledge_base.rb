@@ -9,13 +9,13 @@
 
 puts '==> Seeding demo knowledge base...'
 
-admin = DemoSeed.admin
+alice = DemoSeed.users.fetch('demo-alice')
 team  = DemoSeed.team
-raise "demo team #{DemoSeed::TEAM_PATH} not found" unless team && admin
+raise "demo team #{DemoSeed::TEAM_PATH} not found" unless team && alice
 
-entries = KnowledgeBases::EntryService.new(team, admin)
-spaces  = KnowledgeBases::SpaceService.new(team, admin)
-docs    = KnowledgeBases::DocService.new(team, admin)
+entries = KnowledgeBases::EntryService.new(team, alice)
+spaces  = KnowledgeBases::SpaceService.new(team, alice)
+docs    = KnowledgeBases::DocService.new(team, alice)
 
 folder = lambda do |name, parent = nil|
   parent_id = parent&.id.to_i
@@ -37,7 +37,7 @@ document = lambda do |name, parent, content|
   page = space.wiki.get_wiki_page("#{name}#{Gitskiff::WikiPage::EXTNAME}")
   if page
     space.wiki_nodes.create!(name: page.title, parent_id: 0, sort_order: 1, team_id: team.id,
-                             creator_id: admin.id, editor_id: admin.id, node_type: 'unknown',
+                             creator_id: alice.id, editor_id: alice.id, node_type: 'unknown',
                              last_updated_at: Time.current).sync_path_from!(page)
   else
     docs.update(entry, content:)
@@ -60,7 +60,7 @@ document.call('Read me first', nil, <<~MD)
   | Tickets | One ticket per type, each describing a ticket feature |
   | Sprints | *Demo sprint*, running, holding all demo tickets |
   | Knowledge base | These documents: folders, nesting, Markdown |
-  | Members | Three demo members (Alice, Bob, Carol) with the Member role |
+  | Members | Five demo members — Alice (owner), Bob (manager), Carol (developer), Dave (member), Jenkins (contractor) |
 
   It is ordinary data: edit it into your own team, or delete it — the chore
   ticket *Remove the demo data when you are ready* lists the steps.

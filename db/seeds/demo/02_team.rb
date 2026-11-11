@@ -1,4 +1,6 @@
-# Demo team, owned by the super admin, with the demo users as Members.
+# Demo team, owned by demo-alice, with the demo users covering every team
+# role (see DemoSeed::ROLES). The super admin that ran the install stays
+# outside the team.
 #
 # Follows Teams::BaseService.create_team but skips Team::ManageJob: that job
 # publishes system.team_created and adds a sample KB space this seed does not
@@ -6,7 +8,7 @@
 
 puts '==> Seeding demo team...'
 
-admin = DemoSeed.admin
+alice = DemoSeed.users.fetch('demo-alice')
 team  = DemoSeed.team
 
 if team
@@ -16,12 +18,12 @@ else
     team = Team.create!(
       name:        DemoSeed::TEAM_NAME,
       path:        DemoSeed::TEAM_PATH,
-      owner_id:    admin.id,
+      owner_id:    alice.id,
       description: 'A sample team for exploring Gitskiff.'
     )
-    Teams::BaseService.create_team_namespace!(team, admin)
-    Teams::BaseService.around_create_team(team, {}, admin)
-    Teams::BaseService.create_team_owner!(admin, team)
+    Teams::BaseService.create_team_namespace!(team, alice)
+    Teams::BaseService.around_create_team(team, {}, alice)
+    Teams::BaseService.create_team_owner!(alice, team)
     TicketStates::CreateTemplateService.new(team).create_type_states_template
     Label::DEFAULT_LABELS.each { |label| team.labels.find_or_create_by!(label) }
   end

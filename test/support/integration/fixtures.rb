@@ -3,12 +3,12 @@
 # Just-in-time fixture builders for the integration suites — see
 # docs/integration_test_plan.md §3 / §4.
 #
-# The base set (demo team + demo-alice / demo-bob / demo-carol + per-user
-# OAuth apps) is owned by db/seeds — the demo base (db/seeds/demo/00–02)
-# plus the test extras in db/seeds/test.rb — loaded by integration:db on
-# every bin/test run. When a plain `bin/rails test` process
-# starts on a database without those seeds, `ensure_base!` rebuilds them
-# through the same db/seeds code path; they persist (cases are
+# The base set (demo team + demo-alice / demo-bob / demo-carol / demo-dave /
+# demo-jenkins + per-user OAuth apps) is owned by db/seeds — the demo base
+# (db/seeds/demo/00–02) plus the test extras in db/seeds/test.rb — loaded by
+# integration:db on every bin/test run. When a plain `bin/rails test`
+# process starts on a database without those seeds, `ensure_base!` rebuilds
+# them through the same db/seeds code path; they persist (cases are
 # non-transactional — the database is kept after a run for traceability and
 # rebuilt from scratch only when the next run starts).
 #
@@ -50,7 +50,9 @@ module IntegrationTests
     def alice         = demo_user('demo-alice')
     def bob           = demo_user('demo-bob')
     def carol         = demo_user('demo-carol')
-    def administrator = demo_user('hm')
+    def dave          = demo_user('demo-dave')
+    def jenkins       = demo_user('demo-jenkins')
+    def administrator = demo_user('demo-admin')
 
     def demo_team
       ensure_base!
@@ -60,7 +62,7 @@ module IntegrationTests
     # A team none of the demo users belongs to (owned by the seeded admin):
     # existence must be hidden from alice. Created on demand per case.
     def foreign_team
-      admin = User.find_by!(username: 'hm')
+      admin = User.find_by!(username: 'demo-admin')
       Team.create!(name: 'demo-foreign', path: "demo-foreign-#{SecureRandom.hex(4)}", owner_id: admin.id).tap do |team|
         Teams::BaseService.create_team_namespace!(team, admin)
         Teams::BaseService.create_team_owner!(admin, team)

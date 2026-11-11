@@ -120,6 +120,8 @@ module IntegrationTests
     def alice         = IntegrationTests::Fixtures.alice
     def bob           = IntegrationTests::Fixtures.bob
     def carol         = IntegrationTests::Fixtures.carol
+    def dave          = IntegrationTests::Fixtures.dave
+    def jenkins       = IntegrationTests::Fixtures.jenkins
     def administrator = IntegrationTests::Fixtures.administrator
     def demo_team     = IntegrationTests::Fixtures.demo_team
     def foreign_team  = @foreign_team ||= IntegrationTests::Fixtures.foreign_team

@@ -1,9 +1,13 @@
 # Shared lookups for the demo seeds (db/seeds/demo/*.rb).
 #
 # The demo content gives a fresh install something to look at: one team
-# owned by the super admin, three demo members, a running sprint with one
-# ticket per type, and a few knowledge-base documents. Every item explains
-# the feature it shows, so it doubles as an in-app tour.
+# owned by demo-alice, five demo members covering every team role, a running
+# sprint with one ticket per type, and a few knowledge-base documents. Every
+# item explains the feature it shows, so it doubles as an in-app tour.
+#
+# The sixth demo account is the super admin (db/seeds/001_admin_user.rb,
+# username "demo-admin" by default): it stays outside the demo team, so the
+# team tells its story with regular members only.
 #
 # Everything lives inside DemoSeed::TEAM_PATH and is ordinary data: users
 # edit or delete it like their own (the chore ticket lists the steps).
@@ -22,18 +26,22 @@ unless defined?(DemoSeed)
 
     # username => display name
     USERS = {
-      'demo-alice' => 'Alice',
-      'demo-bob'   => 'Bob',
-      'demo-carol' => 'Carol'
+      'demo-alice'   => 'Alice',
+      'demo-bob'     => 'Bob',
+      'demo-carol'   => 'Carol',
+      'demo-dave'    => 'Dave',
+      'demo-jenkins' => 'Jenkins'
     }.freeze
 
     # username => team role. The integration-test base set (db/seeds/test.rb)
-    # reuses these very users and roles: alice writes code, bob writes
-    # tickets, carol is read-only.
+    # reuses these very users and roles: alice owns the team, bob manages it,
+    # carol writes code, dave writes tickets, jenkins is read-only.
     ROLES = {
-      'demo-alice' => TeamRole::DEVELOPER,
-      'demo-bob'   => TeamRole::MEMBER,
-      'demo-carol' => TeamRole::CONTRACTOR
+      'demo-alice'   => TeamRole::OWNER,
+      'demo-bob'     => TeamRole::MANAGER,
+      'demo-carol'   => TeamRole::DEVELOPER,
+      'demo-dave'    => TeamRole::MEMBER,
+      'demo-jenkins' => TeamRole::CONTRACTOR
     }.freeze
 
     module_function

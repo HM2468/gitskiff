@@ -212,13 +212,15 @@ the test database holds exactly the rows a fresh install gets from
 
 | Fixture | Identity | Role in demo team | Notes |
 |---|---|---|---|
-| `administrator` | `hm`, super admin from seed 001 | owner | owns the demo team; the only user with team-management authority — the actor for owner/manager-level scenarios |
-| `demo-alice` | `demo-alice@example.com` | developer | the primary actor: repos, branches, PRs, tickets, wiki |
-| `demo-bob` | `demo-bob@example.com` | member | tickets/documents read-write, repositories read-only |
-| `demo-carol` | `demo-carol@example.com` | contractor | read-only everything — the least-privilege actor |
+| `administrator` | `demo-admin`, super admin from seed 001 | — (not a member) | instance-level actor only: admin panel, foreign teams it owns |
+| `demo-alice` | `demo-alice@example.com` | owner | the primary actor: repos, branches, PRs, tickets, wiki — and the team owner |
+| `demo-bob` | `demo-bob@example.com` | manager | team-management authority below the owner |
+| `demo-carol` | `demo-carol@example.com` | developer | code read-write: repos, branches, PRs, wiki |
+| `demo-dave` | `demo-dave@example.com` | member | tickets/documents read-write, repositories read-only |
+| `demo-jenkins` | `demo-jenkins@example.com` | contractor | read-only everything — the least-privilege actor |
 
-- Team: path `demo-team` ("Demo Team"), owned by `administrator`, members =
-  the other three — created by db/seeds/demo/01_users.rb + 02_team.rb
+- Team: path `demo-team` ("Demo Team"), owned by `demo-alice`, members =
+  all five demo users — created by db/seeds/demo/01_users.rb + 02_team.rb
   (`Teams::BaseService` namespace creation + owner membership; builtin team
   roles from seed 003, default labels included).
 - Test extras on top of the demo base — the parts db/seeds has no
@@ -232,17 +234,20 @@ the test database holds exactly the rows a fresh install gets from
 - The demo **content** seeds are NOT loaded (03 sprint + tickets, 04–05
   knowledge base / avatars): cases prepare their data just-in-time (§1.4)
   and count what they created.
-- The `alice` / `bob` / `carol` fixture helpers (§4) return demo-alice /
-  demo-bob / demo-carol; `user_path` resolves to `demo-alice`.
+- The `alice` / `bob` / `carol` / `dave` / `jenkins` fixture helpers (§4)
+  return demo-alice / demo-bob / demo-carol / demo-dave / demo-jenkins;
+  `user_path` resolves to `demo-alice`.
 
 **How cases use them** (principle 3): the demo team is *the* team context.
 To test "manager can…, member cannot…", promote/demote the seeded user via
 the existing team-role services inside the case, run the request, assert —
 TestCase's teardown restores the seeded roles (`restore_base_roles!`), since
 cases are non-transactional. Personal (person) namespace scenarios use
-`alice`'s personal namespace. The role ladder to keep in mind: write code
-(alice) → write tickets only (bob) → read only (carol); anything needing
-team authority goes through `administrator`.
+`alice`'s personal namespace. The role ladder to keep in mind: own and
+manage (alice, bob) → write code (carol) → write tickets only (dave) →
+read only (jenkins); team authority stays inside the team (alice / bob),
+while `administrator` is only the instance super admin — admin-panel
+scenarios and the foreign teams it owns.
 
 ## 4. Shared infrastructure — `test/support/integration/`
 

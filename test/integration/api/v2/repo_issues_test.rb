@@ -5,8 +5,8 @@ require_relative '../../../test_helper'
 # Repo issues: /namespaces/{namespace_path}/repos/{repo_path}/issues[/...].
 # Repos are built just-in-time, once per class (TestCase.shared_fixture,
 # docs/integration_test_plan.md §5): reads run against issue_board — a
-# demo-team repo holding one issue by the token owner and one by the
-# administrator for the foreign-author case — and the write tests share a separate sandbox repo:
+# demo-team repo holding one issue by the token owner and one by carol for
+# the foreign-author case — and the write tests share a separate sandbox repo:
 # each creates its own `itest-` issue, kept for the cases that follow. The personal-repo
 # case builds a repo under alice's namespace.
 class RepoIssuesIntegrationTest < IntegrationTests::TestCase
@@ -21,13 +21,13 @@ class RepoIssuesIntegrationTest < IntegrationTests::TestCase
   def op(suffix) = "#{R}#{suffix}"
 
   # Read fixture: a private demo-team repo with one issue by the token owner
-  # and one by the administrator (team owner) — the foreign-author case.
-  # Creating repo issues needs repo write access (RepoConcerns::Issue), which
-  # bob (Member: Reader on team repos) lacks.
+  # and one by carol (developer) — the foreign-author case. Creating repo
+  # issues needs repo write access (RepoConcerns::Issue), which dave (Member:
+  # Reader on team repos) lacks.
   shared_fixture(:issue_board) do
     repo    = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-issues')
     own     = create_issue_via_api(repo, title: 'itest issue by alice')
-    foreign = create_issue_via_api(repo, token_for(administrator), title: 'itest issue by administrator')
+    foreign = create_issue_via_api(repo, token_for(carol), title: 'itest issue by carol')
     { repo:, own:, foreign: }
   end
 

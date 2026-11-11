@@ -1,4 +1,4 @@
-# Demo users: three regular accounts the demo tickets are assigned to.
+# Demo users: five regular accounts the demo tickets are assigned to.
 #
 # Their password is User::INITIAL_PASSWORD; each must change it at the first
 # sign-in (need_change_password). Emails use example.com, which never

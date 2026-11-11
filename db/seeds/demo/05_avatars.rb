@@ -1,9 +1,8 @@
 # Demo avatars: every picture in db/seeds/demo/avatars is named after the
-# account it belongs to, <username>.jpeg for a user (the super admin, the
-# demo users, the CI bot user of db/seeds/005_ci_bot_user.rb) or
-# <team path>.jpeg for a team, and is uploaded to MinIO like a user upload.
-# A picture whose account does not exist (e.g. ADMIN_USERNAME renamed the
-# super admin) is skipped.
+# account it belongs to, <username>.jpeg for a user (the super admin
+# "demo-admin" and the demo users) or <team path>.jpeg for a team, and is
+# uploaded to MinIO like a user upload. A picture whose account does not
+# exist (e.g. ADMIN_USERNAME renamed the super admin) is skipped.
 #
 # MinIO may not be up while db:migrate runs, so this runs with the
 # knowledge-base documents after Puma boots (Seeder::DemoKnowledgeBase),

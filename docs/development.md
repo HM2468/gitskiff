@@ -185,13 +185,15 @@ bin/rails db:seed
 
 | Seed                 | Creates                                                                                                                                                                                                                                      |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `001_admin_user.rb`  | The super-admin account, unless one exists: `hm` / `admin@gitskiff.com`, overridable with `ADMIN_USERNAME` / `ADMIN_EMAIL`. Initial password `gitskiff123` (`User::INITIAL_PASSWORD`), which must be changed at the first sign-in |
+| `001_admin_user.rb`  | The super-admin account, unless one exists: `demo-admin` / `admin@gitskiff.com`, overridable with `ADMIN_USERNAME` / `ADMIN_EMAIL`. Initial password `gitskiff123` (`User::INITIAL_PASSWORD`), which must be changed at the first sign-in |
 | `002_ticket_data.rb` | Ticket presets: priorities, states, types, fields                                                                                                                                                                                            |
 | `003_team_roles.rb`  | The five shared system team roles                                                                                                                                                                                                            |
 
 **Demo data** (`db/seeds/demo/`, not loaded by `db:seed`): a _Demo Team_ owned
-by the super admin, three members (`demo-alice` / `demo-bob` / `demo-carol`,
-initial password `gitskiff123`, changed at the first sign-in), _Demo sprint_ with one ticket per type and a few
+by `demo-alice`, five members covering every team role (`demo-alice` owner /
+`demo-bob` manager / `demo-carol` developer / `demo-dave` member /
+`demo-jenkins` contractor, initial password `gitskiff123`, changed at the
+first sign-in), _Demo sprint_ with one ticket per type and a few
 knowledge-base documents in folders. The content explains the features it
 uses and is ordinary data, small enough to edit or delete. Nothing it creates
 publishes events or sends notifications.

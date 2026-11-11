@@ -6,7 +6,7 @@
 
 puts '==> Seeding demo sprint and tickets...'
 
-admin = DemoSeed.admin
+alice = DemoSeed.users.fetch('demo-alice')
 team  = DemoSeed.team
 users = DemoSeed.users
 
@@ -53,8 +53,8 @@ create_ticket = lambda do |type_name, title:, description:, phase:, assignee: ni
     label_names: labels,
     skip_notify: true
   )
-  ticket.author     = admin
-  ticket.updated_by = admin
+  ticket.author     = alice
+  ticket.updated_by = alice
   ticket.save!
 
   fields.each do |field_key, value|
@@ -121,7 +121,7 @@ create_ticket.call(
 
     Try it in a comment below:
 
-    - `@demo-alice` mentions Alice and notifies her.
+    - `@demo-dave` mentions Dave and notifies him.
     - `##{feature.ident}` links the feature ticket.
 
     **Labels** (here: *enhancement*) tag tickets across types; manage them
@@ -133,7 +133,7 @@ create_ticket.call(
   'question',
   title:    'Where do I discuss a ticket?',
   phase:    'closed',
-  assignee: users['demo-carol'],
+  assignee: users['demo-dave'],
   priority: 1,
   labels:   %w[question],
   description: <<~MD
@@ -151,7 +151,7 @@ create_ticket.call(
   'chore',
   title:    'Remove the demo data when you are ready',
   phase:    'open',
-  assignee: admin,
+  assignee: users['demo-jenkins'],
   parent:   feature,
   description: <<~MD
     All demo content lives in the **#{DemoSeed::TEAM_NAME}** team, and none of

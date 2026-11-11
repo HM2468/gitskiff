@@ -90,9 +90,9 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
     refute repo.reload.repository.commit(repo.default_branch).message.include?('read-only')
   end
 
-  # bob (Member) and carol (Contractor) read team repos but don't push to them
+  # dave (Member) and jenkins (Contractor) read team repos but don't push to them
   def test_members_without_push_permission_are_refused
-    [bob, carol].each do |user|
+    [dave, jenkins].each do |user|
       work = git_clone(repo, user:)
       git_commit(work, message: "push by #{user.username}", files: { "#{user.username}.md" => "x\n" })
 

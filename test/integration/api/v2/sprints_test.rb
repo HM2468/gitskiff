@@ -54,7 +54,7 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
   # The lifecycle routes are team web routes; drive them signed in as the
   # team owner, then sign out so later API calls stay token-only.
   def with_team_authority
-    sign_in administrator
+    sign_in alice
     yield
     sign_out :user
   end
