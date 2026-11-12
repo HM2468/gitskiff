@@ -18,7 +18,11 @@ zh-CN:
         title: 标题
     errors:
       messages:
+        generate_fail: 无法生成——该行不是有效的 OpenSSH 公钥
         is_forbidden_host: 指向了不允许访问的主机
+        use_by_others: 已被其他用户使用
+        use_by_self: 已在你的账号中注册
+        use_with_repo: 已被用作 %{repo} 的部署密钥
       models:
         label:
           attributes:

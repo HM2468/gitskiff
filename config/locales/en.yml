@@ -18,7 +18,12 @@ en:
         title: Title
     errors:
       messages:
+        generate_fail: could not be generated — the key line is not a valid OpenSSH
+          public key
         is_forbidden_host: points to a forbidden host
+        use_by_others: is already in use by another user
+        use_by_self: is already registered on your account
+        use_with_repo: is already in use as a deploy key for %{repo}
       models:
         label:
           attributes:
