@@ -18,8 +18,9 @@ en:
         title: Title
     errors:
       messages:
-        generate_fail: could not be generated — the key line is not a valid OpenSSH
-          public key
+        already_added_to_repo: has already been added to this repository
+        generate_fail: is not a valid OpenSSH public key — the fingerprint could not
+          be generated
         is_forbidden_host: points to a forbidden host
         use_by_others: is already in use by another user
         use_by_self: is already registered on your account

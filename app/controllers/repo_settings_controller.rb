@@ -210,13 +210,21 @@ class RepoSettingsController < RepoResourceController
       item: deploy_key_json(ref)
     }
   rescue ActiveRecord::RecordInvalid => e
-    render json: { ok: false, error: e.message }, status: :unprocessable_entity
+    render json: { ok: false, error: e.record.errors.full_messages.first }, status: :unprocessable_entity
   end
 
   # DELETE /:namespace/:repo_path/settings/deploy_keys/:id
   def destroy_deploy_key
     ref = @repo.repo_key_refs.find(params[:id])
+    deploy_key = ref.deploy_key
     ref.destroy!
+    # A key still referenced by other repos lives on; once its last ref goes
+    # the key row itself is garbage — drop it so orphaned deploy keys do not
+    # accumulate (and are not silently reused by later attaches). System keys
+    # (key_owner ci/pages/gitskiff) are managed elsewhere and stay.
+    deploy_key.with_lock do
+      deploy_key.destroy! if !deploy_key.system? && deploy_key.repo_key_refs.empty?
+    end
     render json: { ok: true }
   rescue ActiveRecord::RecordNotFound
     render json: { ok: false }, status: :not_found

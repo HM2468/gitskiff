@@ -33,6 +33,32 @@ class AccountKeysIntegrationTest < IntegrationTests::TestCase
     end
   end
 
+  def test_ssh_key_validation_errors_are_surfaced_on_the_form
+    sign_in account
+    Dir.mktmpdir('gitskiff-itest-ssh-key-') do |dir|
+      private_key = File.join(dir, 'id_ed25519')
+      _out, err, status = Open3.capture3('ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'itest', '-f', private_key)
+      assert status.success?, "ssh-keygen failed: #{err}"
+      public_key = File.read("#{private_key}.pub").strip
+
+      # A truncated line passes the loose format regex but its blob no longer
+      # matches the declared field lengths — the error must show under the
+      # key field, not silently keep the form open.
+      type, content, = public_key.split
+      mangled = [ type, content[0..-5] ].join(' ')
+      post "#{settings_path}/keys", params: { kind: 'ssh', key: { title: 'broken', key: mangled } }
+      assert_response :unprocessable_entity
+      assert_includes response.body, I18n.t('activerecord.errors.messages.generate_fail')
+
+      # Re-adding one's own key is rejected with a visible message.
+      post "#{settings_path}/keys", params: { kind: 'ssh', key: { title: 'good', key: public_key } }
+      assert_response :redirect
+      post "#{settings_path}/keys", params: { kind: 'ssh', key: { title: 'again', key: public_key } }
+      assert_response :unprocessable_entity
+      assert_includes response.body, I18n.t('activerecord.errors.messages.use_by_self')
+    end
+  end
+
   def test_gpg_key_import_extracts_fingerprint_and_verifies_account_email
     sign_in account
     # GnuPG derives its agent socket path from GNUPGHOME; macOS's default

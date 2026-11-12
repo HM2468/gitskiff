@@ -257,6 +257,7 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     delete settings_path("deploy_keys/#{ref.id}")
     assert_equal({ 'ok' => true }, response.parsed_body)
     refute RepoKeyRef.exists?(ref.id)
+    assert_not DeployKey.exists?(ref.deploy_key_id), 'the last ref going drops the key row itself'
 
     delete settings_path("deploy_keys/#{ref.id}")
     assert_response :not_found
@@ -274,6 +275,16 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     assert_equal 1, DeployKey.where(key:).count, 'the second repo reuses the stored key'
     assert_equal repo.repo_key_refs.last.deploy_key_id, other.repo_key_refs.sole.deploy_key_id
     refute other.repo_key_refs.sole.enabled
+
+    # Removing the key from one repo keeps the shared row; removing it from
+    # the last repo drops it.
+    deploy_key_id = repo.repo_key_refs.sole.deploy_key_id
+    delete settings_path("deploy_keys/#{repo.repo_key_refs.sole.id}")
+    assert_equal({ 'ok' => true }, response.parsed_body)
+    assert DeployKey.exists?(deploy_key_id), 'still referenced by the other repo'
+    delete "/#{other.path_with_namespace}/settings/deploy_keys/#{other.repo_key_refs.sole.id}"
+    assert_equal({ 'ok' => true }, response.parsed_body)
+    assert_not DeployKey.exists?(deploy_key_id), 'no refs left — the key row goes too'
   end
 
   def test_deploy_key_pages_need_repo_admin

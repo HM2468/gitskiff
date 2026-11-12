@@ -3,7 +3,9 @@
 class KeyValidator < ActiveModel::Validator
   def validate(record)
     if record.sha256_fingerprint.blank?
-      record.errors.add(:sha256_fingerprint, :generate_fail)
+      # Attach to :key so the profile form (which renders per-field errors for
+      # title/key only) actually shows it; :sha256_fingerprint has no input.
+      record.errors.add(:key, :generate_fail)
     else
       validate_unique_key(record)
     end

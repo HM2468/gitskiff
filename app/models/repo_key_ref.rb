@@ -20,7 +20,7 @@ class RepoKeyRef < ActiveRecord::Base
   belongs_to :deploy_key
 
   validates :deploy_key_id, presence: true
-  validates :deploy_key_id, uniqueness: { scope: [ :repo_id ], message: 'Already exists in the repository' }
+  validates :deploy_key_id, uniqueness: { scope: [ :repo_id ], message: :already_added_to_repo }
 
   validates :repo_id, presence: true
 end
