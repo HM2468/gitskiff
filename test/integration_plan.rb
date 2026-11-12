@@ -166,6 +166,7 @@ module IntegrationPlan
           unit/jsonb_fields_test.rb
           unit/markdown_rendering_test.rb
           unit/compose_configuration_test.rb
+          unit/sidekiq_cron_config_test.rb
           unit/cicd_schema_test.rb
           unit/cicd_configuration_test.rb
           unit/cicd_ui_rendering_test.rb

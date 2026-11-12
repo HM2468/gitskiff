@@ -1,29 +1,45 @@
+# Every entry below schedules an ActiveJob (ApplicationJob) subclass and
+# MUST declare `active_job: true`. sidekiq-cron stores the flag verbatim and
+# only re-detects the job type while the class loads; if a boot happens
+# mid-refactor and safe_constantize fails, the enqueue fallback branches on
+# the stored flag. Without it sidekiq-cron pushes a raw Sidekiq payload for
+# an ActiveJob class, which the server can never execute (NoMethodError
+# `jid=` before perform) yet retries for days. With it, the fallback wraps
+# the job in ActiveJob::QueueAdapters::SidekiqAdapter::JobWrapper, which
+# runs. Guarded by SidekiqCronConfigTest.
+
 clean_orphan_attach_files:
   cron: "0 3 * * *"
   class: "Files::CleanOrphansJob"
   queue: common
+  active_job: true
 
 clean_inbox:
   cron: "30 3 * * *"
   class: "EventBus::InboxCleanupJob"
   queue: common
+  active_job: true
 
 clean_notify_deliveries:
   cron: "45 3 * * *"
   class: "EventBus::DeliveryCleanupJob"
   queue: common
+  active_job: true
 
 clean_oauth_dynamic_clients:
   cron: "0 4 * * *"
   class: "Oauth::DynamicClientCleanupJob"
   queue: common
+  active_job: true
 
 cicd_timeout_sweep:
   cron: "* * * * *"
   class: "Cicd::TimeoutSweepJob"
   queue: common
+  active_job: true
 
 clean_cicd_integration_events:
   cron: "15 4 * * *"
   class: "Cicd::IntegrationEventCleanupJob"
   queue: common
+  active_job: true
