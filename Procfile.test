@@ -10,7 +10,7 @@
 # Rails on every ref update (UserCommitFiles included). The stub allows the
 # ref changes of service writes itself and forwards the checks of real
 # git-client pushes to the in-process Rails app, so branch protection is
-# enforced on them (lib/integration_tests/internal_api_stub.rb explains why).
+# enforced on them (test/support/integration/internal_api_stub.rb explains why).
 internal-api-stub: bin/integration-internal-api-stub
 
 # The integration gitaly: same render-then-exec pattern as Procfile.dev, but

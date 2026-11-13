@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 # Internal-API stub process for the integration suites — the Procfile.test
-# entry. See lib/integration_tests/internal_api_stub.rb for why it exists.
-require_relative '../lib/integration_tests/internal_api_stub'
+# entry. See test/support/integration/internal_api_stub.rb for why it exists.
+require_relative '../test/support/integration/internal_api_stub'
 
 IntegrationTests::InternalApiStub.run!

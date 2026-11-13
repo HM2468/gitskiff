@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'socket'
-
 # Stand-in for the Rails internal API, used by the integration suites — see
 # docs/integration_test_plan.md §2.
 #
@@ -30,6 +28,7 @@ require 'socket'
 # and its hooks tree are pointed at it.
 require 'json'
 require 'net/http'
+require 'socket'
 
 module IntegrationTests
   module InternalApiStub
@@ -56,13 +55,6 @@ module IntegrationTests
     }.freeze
 
     module_function
-
-    def port_open?(port = DEFAULT_PORT)
-      TCPSocket.new('127.0.0.1', port).close
-      true
-    rescue Errno::ECONNREFUSED, Errno::EADDRNOTAVAIL
-      false
-    end
 
     # Serves forever on the calling thread (process mode).
     def run!(port = DEFAULT_PORT)

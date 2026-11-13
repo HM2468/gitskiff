@@ -7,7 +7,7 @@ require 'puma'
 #
 # The gate authorizes every git request against /api/v1/internal/authorize/*,
 # and the internal-API stub forwards the hook checks of real pushes here
-# (lib/integration_tests/internal_api_stub.rb). Serving them from a thread of
+# (test/support/integration/internal_api_stub.rb). Serving them from a thread of
 # the test process means the production code paths answer (PAT auth, repo
 # permissions, branch protection) against the very rows the cases wrote:
 # cases are non-transactional, so another connection sees them. While a

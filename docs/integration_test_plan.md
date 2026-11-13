@@ -109,7 +109,7 @@ What the stack consists of (processes from `Procfile.test`, DB work from
 
 1. **Internal-API stub** (`internal-api-stub`, port 9999) —
    `bin/integration-internal-api-stub` running
-   `lib/integration_tests/internal_api_stub.rb`. gitaly runs pre/post-receive
+   `test/support/integration/internal_api_stub.rb`. gitaly runs pre/post-receive
    hooks on **every** ref update — branch creation, tags, and
    `UserCommitFiles` commits alike — and both gitaly's own gitlab client
    (`/api/v1/internal/allowed`, `/pre_receive`, `/post_receive`) and the

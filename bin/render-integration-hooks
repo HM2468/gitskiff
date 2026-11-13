@@ -5,7 +5,7 @@
 # auth_server at the internal-API stub instead of the dev Rails server —
 # the stub answers service writes itself and forwards the checks of real
 # git-client pushes to the in-process Rails app (see
-# lib/integration_tests/internal_api_stub.rb). GITSKIFF_INTERNAL_TOKEN
+# test/support/integration/internal_api_stub.rb). GITSKIFF_INTERNAL_TOKEN
 # must already be exported (bin/gen-secrets or .env).
 #
 # post-receive is the real hook, but it enqueues push events onto a
