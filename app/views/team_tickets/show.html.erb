@@ -19,11 +19,11 @@
       <% end %>>
   <div class="flex flex-col lg:flex-row gap-6 lg:h-full lg:min-h-0">
     <%# ===== LEFT: title / description / activity ===== %>
-    <%# flex-col + the panel's mt-auto: a short ticket keeps the activity
-        panel at the bottom of the pane, a long one pushes it below the text %>
-    <section class="flex-1 min-w-0 flex flex-col gap-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+    <%# Short descriptions grow to meet the discussion panel; long descriptions
+        retain their natural height and scroll together with the panel. %>
+    <section class="flex-1 min-w-0 flex flex-col lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
       <% if @can_edit %>
-        <div>
+        <div class="mb-6 shrink-0">
           <%# Not .form-input: that class pins single-line control height, which
               clips multi-line titles; this block must grow with wrapped text. %>
           <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle"
@@ -33,12 +33,12 @@
           <div data-ticket-edit-target="titleEdit" class="hidden">
             <input type="text" name="ticket[title]" value="<%= @ticket.title %>"
                    data-action="keydown.esc->ticket-edit#cancelTitle"
-                   class="form-input form-input-borderless -mx-3 w-[calc(100%+1.5rem)] text-2xl font-semibold leading-snug"
+                   class="form-input-borderless w-full text-2xl font-semibold leading-snug"
                    placeholder="<%= t('teams.dashboard.tickets.show.title_placeholder') %>">
           </div>
         </div>
 
-        <div>
+        <div class="ticket-description-card grow shrink-0 border border-b-0 border-gray-200 rounded-t-lg bg-white p-5">
           <div data-ticket-edit-target="descriptionView" data-action="click->ticket-edit#editDescription" class="cursor-text min-h-[2rem]">
             <% if @ticket.description.present? %>
               <div class="prose max-w-none text-sm">
@@ -48,9 +48,9 @@
               <p class="text-sm text-gray-400"><%= t('teams.dashboard.tickets.show.no_description') %></p>
             <% end %>
           </div>
-          <div data-ticket-edit-target="descriptionEdit" class="hidden">
+          <div data-ticket-edit-target="descriptionEdit" class="ticket-description-edit hidden">
             <%= render 'shared/markdown_editor', content: @ticket.description.to_s, input_name: 'ticket[description]' %>
-            <div class="flex justify-start gap-2 mt-3">
+            <div class="ticket-description-actions flex shrink-0 justify-start gap-2">
               <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :button,
                     data: { action: 'ticket-edit#saveDescription' } %>
               <%= ui_button t('common.cancel'), variant: :secondary, size: :sm, type: :button,
@@ -59,11 +59,11 @@
           </div>
         </div>
       <% else %>
-        <div>
+        <div class="mb-6 shrink-0">
           <h1 class="text-2xl font-semibold leading-snug text-gray-900 break-words"><%= @ticket.title %></h1>
         </div>
 
-        <div class="border border-gray-200 rounded-lg bg-white p-5">
+        <div class="grow shrink-0 border border-b-0 border-gray-200 rounded-t-lg bg-white p-5">
           <% if @ticket.description.present? %>
             <div class="prose max-w-none text-sm">
               <%= markup_s(@ticket.description, pipeline: :markdown).html_safe %>
@@ -74,7 +74,7 @@
         </div>
       <% end %>
 
-      <div class="lg:mt-auto">
+      <div class="shrink-0 [&>div]:rounded-t-none">
         <%= render 'discussions/panel', subject: @ticket %>
       </div>
     </section>

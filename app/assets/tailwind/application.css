@@ -659,6 +659,38 @@ body.sidebar-resizing {
            focus-visible:ring-blue-200 active:bg-gray-200;
   }
 
+  /* Ticket editing fills the description card, keeping actions by the tabs. */
+  .ticket-description-card {
+    @apply flex flex-col;
+  }
+  .ticket-description-card:has(.ticket-description-edit:not(.hidden)) {
+    @apply p-0;
+  }
+  .ticket-description-edit:not(.hidden) {
+    @apply flex flex-1 flex-col;
+  }
+  .ticket-description-edit .markdown-editor {
+    @apply rounded-none border-0 shadow-none;
+    transition: none;
+  }
+  .ticket-description-edit .markdown-editor:focus-within {
+    @apply ring-0;
+  }
+  .ticket-description-actions {
+    @apply border-t border-gray-100 px-5 py-3;
+  }
+  .ticket-description-edit .markdown-editor,
+  .ticket-description-edit [data-markdown-editor-target="editorMount"] {
+    @apply flex flex-1 flex-col;
+  }
+  .ticket-description-edit .markdown-editor-toolbar {
+    @apply shrink-0;
+  }
+  .ticket-description-edit .cm-editor,
+  .ticket-description-edit [data-markdown-editor-target="previewPane"] {
+    @apply flex-1;
+  }
+
   /* CodeMirror editor validation error state */
   .cm-error.cm-editor {
     border-color: #ef4444 !important;
