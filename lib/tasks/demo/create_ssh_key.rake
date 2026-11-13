@@ -28,7 +28,7 @@ namespace :demo do
     abort "user #{user_name} not found — run `bin/rails seeder:demo` first" unless user
 
     raw = ENV['SSH_PUB_KEY'].to_s.strip
-    abort 'SSH_PUB_KEY is not set (see .env.example, "Demo video tooling")' if raw.empty?
+    abort 'SSH_PUB_KEY is not set (see .env.example.dev, "Demo video tooling")' if raw.empty?
     raw = File.read(File.expand_path(raw)) if File.file?(File.expand_path(raw))
     key_line = raw.split.join(' ')
     parts = key_line.split

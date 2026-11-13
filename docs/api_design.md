@@ -208,7 +208,7 @@ Integration test rules (target state — files are being converted, see [integra
 - One file per tag, subclassing `IntegrationTests::TestCase` (`test/support/integration/`). Run with `bin/test` (all tests: `TEST_ARGS` empty) or `bin/test test/integration/api/v2/namespaces_test.rb` (one file) — the wrapper starts the `Procfile.test` stack, rebuilds `gitskiff_test` and runs the standard `bin/rails test`. A bare `bin/rails test` also loads the files, but without the stack's gitaly every case skips with a pointer.
 - In-process requests; data comes from the base seed (four users + `demo-team`) and just-in-time builders (`IntegrationTests::Fixtures`), never from leftover local data. Don't hardcode ids, titles or counts — derive them from earlier responses.
 - Every endpoint test calls `assert_matches_spec(resp, :get, '/path/{template}')`, which validates the body against the bundled OpenAPI document (json_schemer, `$ref`s resolved), for success and error responses. Also use `assert_status`, `assert_error(resp, status, code)` and `assert_paginated`.
-- Legacy, until a file is converted: plain HTTP against `API_E2E_BASE_URL` with the PAT in `API_E2E_TOKEN` from the gitignored `.env` (never commit a token; `.env.example` holds placeholders only), GET-only unless `API_E2E_ALLOW_WRITE=1`, fixtures via `ApiE2E::Config` that `skip` when unset.
+- Legacy, until a file is converted: plain HTTP against `API_E2E_BASE_URL` with the PAT in `API_E2E_TOKEN` from the gitignored `.env` (never commit a token; `.env.example.dev` holds placeholders only), GET-only unless `API_E2E_ALLOW_WRITE=1`, fixtures via `ApiE2E::Config` that `skip` when unset.
 - New or changed endpoints ship with their integration tests in the same change.
 
 ### Implementation rules

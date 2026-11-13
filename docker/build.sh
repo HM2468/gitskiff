@@ -43,7 +43,7 @@ for image in "${images[@]}"; do
 done
 
 if [ ! -f "$env_file" ]; then
-  echo "[build] $env_file is missing: cp docker/.env.example $env_file (and docker/config.example.yml docker/config.yml), fill them in and set GITSKIFF_REVISION=$revision"
+  echo "[build] $env_file is missing: cp docker/.env.example.prod $env_file (and docker/config.example.yml docker/config.yml), fill them in and set GITSKIFF_REVISION=$revision"
   exit 0
 fi
 

@@ -81,13 +81,13 @@ bundle install
 Copy these gitignored templates. They are per machine and never committed:
 
 ```shell
-cp .env.example .env
+cp .env.example.dev .env
 cp config/environments/development.rb.example config/environments/development.rb
 ```
 
 | File                                                   | Committed? | Notes                                                                                                                                                             |
 | ------------------------------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.env` (from `.env.example`)                           | no         | Every machine-specific value and secret, see [step 3](#3-fill-in-env)                                                                                             |
+| `.env` (from `.env.example.dev`)                       | no         | Every machine-specific value and secret, see [step 3](#3-fill-in-env)                                                                                             |
 | `config/environments/development.rb` (from `.example`) | no         | Use it as is. It already allows `gitskiff.test` and its ActionCable origin ([below](#4-configenvironmentsdevelopmentrb))                                          |
 | `config/environments/test.rb`                          | yes        | Committed — the test environment is shared infrastructure (the integration suites depend on its gitaly storage branch and `redis_cratos`), not per-machine config |
 | `config/database.yml`                                  | yes        | Reads `DB_*` from `.env`                                                                                                                                          |
@@ -98,7 +98,7 @@ cp config/environments/development.rb.example config/environments/development.rb
 
 ### 3. Fill in `.env`
 
-`.env.example` documents every variable inline. What each group needs:
+`.env.example.dev` documents every variable inline. What each group needs:
 
 | Group             | Variables                                                                                           | What to set                                                                                                                                                                                                                                                                                                   |
 | ----------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -285,7 +285,7 @@ A Jenkins stack (controller, build agent, Docker-in-Docker daemon, local Registr
 
 1. The native setup above works (`bin/dev` serves `http://gitskiff.test`).
 2. Build the Jenkins images and the check image: `docker/build-ci.sh`.
-3. Optionally set in the root `.env` (Jenkins section of `.env.example`), which `bin/dev --ci` passes on through foreman:
+3. Optionally set in the root `.env` (Jenkins section of `.env.example.dev`), which `bin/dev --ci` passes on through foreman:
 
    ```shell
    JENKINS_ADMIN_PASSWORD=<password>    # empty: gitskiff-dev-jenkins

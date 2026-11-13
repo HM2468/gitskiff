@@ -276,7 +276,7 @@ Optional keys. Where they go depends on how the stack is started:
 
 | Started with | Settings file |
 | --- | --- |
-| `bin/dev --ci` | the root `.env` (template: the Jenkins section of `.env.example`; foreman exports it to the `jenkins` process, and shell variables win over Compose's env file) |
+| `bin/dev --ci` | the root `.env` (template: the Jenkins section of `.env.example.dev`; foreman exports it to the `jenkins` process, and shell variables win over Compose's env file) |
 | `docker/compose.sh ci up -d` | `docker/.env.ci` (git-ignored; template `docker/.env.ci.example`) |
 | `docker/compose.sh dev --ci up -d` | `docker/.env.dev` (git-ignored) |
 

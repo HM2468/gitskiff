@@ -259,7 +259,7 @@ The files separate shared application wiring from environment policy:
 | `compose.infra.yml` | Explicitly optional PostgreSQL/Redis/MinIO containers for small or demo deployments; never includes Mailpit |
 | `compose.sh` | Selects base + dev or base + prod, from any working directory |
 | `config.yml` (ignored) | Customer settings, copied from `config.example.yml`; loaded by prod only |
-| `.env` (ignored) | Production passwords, release revision, and absolute `DATA_DIR` |
+| `.env` (ignored) | Production passwords, release revision, and absolute `DATA_DIR`, copied from `.env.example.prod` |
 | `.env.dev` (optional, ignored) | Isolated Docker dev data/settings; never read by prod |
 | `${DATA_DIR}/secrets/` | Generated internal secrets, see [Secrets](#secrets) |
 
@@ -273,7 +273,7 @@ From `docker/`, prepare operator settings and credentials:
 
 ```bash
 cp config.example.yml config.yml
-cp .env.example .env
+cp .env.example.prod .env
 chmod 600 .env
 # Edit customer hosts, protocol, ports, storage and SMTP in config.yml.
 # Set DATA_DIR, GITSKIFF_REVISION, DB_PASSWORD, S3_SECRET_KEY and other credentials in .env.

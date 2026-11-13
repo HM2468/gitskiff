@@ -180,7 +180,7 @@ Prepare once (details in [docs/development.md](docs/development.md)):
 - **Toolchains**: Ruby 4.0.9 (RVM) and **Go 1.26+** — `golang/build-all.sh`
   verifies the Go version before building (see
   [docs/architecture.md](docs/architecture.md) "Go services").
-- **Root `.env`**: `cp .env.example .env` and fill in the database role and
+- **Root `.env`**: `cp .env.example.dev .env` and fill in the database role and
   secrets, plus the one-time `/etc/hosts` setup. Use `GITSKIFF_PROTOCOL=http`;
   no TLS certificate is needed by default.
 
