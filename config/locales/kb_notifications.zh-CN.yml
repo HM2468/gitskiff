@@ -1,0 +1,14 @@
+zh-CN:
+  event_bus:
+    events:
+      kb:
+        comment_created: 知识库评论
+        comment_mentions_added: 知识库评论中提到了你
+    presentation:
+      note:
+        kb_doc: "文档 %{title}"
+  inbox:
+    entry:
+      kb:
+        comment_created_html: "%{actor} 评论了 %{target}"
+        comment_mentions_added_html: "%{actor} 在 %{target} 中提到了你"

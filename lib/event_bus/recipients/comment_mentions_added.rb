@@ -10,7 +10,7 @@ module EventBus
 
       def collect
         comment = subject
-        return unless comment && (comment.for_pull_request? || comment.for_ticket?)
+        return unless comment && (comment.for_pull_request? || comment.for_ticket? || comment.for_wiki_entry?)
 
         add(Mentions::Eligibility.new(comment.target).by_ids(event.metadata['mentioned_user_ids']), 'mentioned')
       end

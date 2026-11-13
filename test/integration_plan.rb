@@ -135,6 +135,7 @@ module IntegrationPlan
           lib/gitskiff/url_blocker_test.rb
           lib/gitskiff/submodule_links_test.rb
           lib/mentions/parser_test.rb
+          lib/kb_notifications_test.rb
           lib/gitskiff/highlight_test.rb
           integration/api/v2/openapi_spec_test.rb
           integration/api/v2/mcp_tokens_test.rb

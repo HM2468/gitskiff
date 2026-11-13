@@ -7,7 +7,7 @@ module EventBus
 
       # comment.mentions_added: the editor newly @mentioned the recipient
       def build_title
-        key = event_key == 'comment.mentions_added' ? 'note.mentioned' : 'note.created'
+        key = event_key.end_with?('mentions_added') ? 'note.mentioned' : 'note.created'
         t(key, actor: actor_name, ref: target_ref(compact: true))
       end
 
@@ -36,6 +36,8 @@ module EventBus
       def target_ref(compact: false)
         title = subject['target_title']
         case subject['target_type']
+        when 'WikiEntry'
+          t('note.kb_doc', title: title)
         when 'PullRequest'
           compact || title.blank? ? "PR #{pr_ref(subject['target_iid'])}" : "PR #{title}"
         when 'Ticket'

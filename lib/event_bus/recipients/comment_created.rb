@@ -7,11 +7,17 @@ module EventBus
 
       def collect
         comment = subject
-        # Only discussions on PRs and tickets (including replies there) notify users;
+        # Discussions on PRs, tickets and KB documents notify users;
         # commit comments stay webhook / IM only
-        return unless comment && (comment.for_pull_request? || comment.for_ticket?)
+        return unless comment && (comment.for_pull_request? || comment.for_ticket? || comment.for_wiki_entry?)
 
         add(mentioned_users(comment), 'mentioned')
+
+        if comment.for_wiki_entry?
+          ids = [comment.target.creator_id, comment.parent&.author_id].compact
+          add(Mentions::Eligibility.new(comment.target).by_ids(ids), 'author')
+          return
+        end
 
         target = comment.target
         if target

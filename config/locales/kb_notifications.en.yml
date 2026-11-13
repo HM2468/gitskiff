@@ -1,0 +1,14 @@
+en:
+  event_bus:
+    events:
+      kb:
+        comment_created: Knowledge base comment
+        comment_mentions_added: Mentioned in a knowledge base comment
+    presentation:
+      note:
+        kb_doc: "document %{title}"
+  inbox:
+    entry:
+      kb:
+        comment_created_html: "%{actor} commented on %{target}"
+        comment_mentions_added_html: "%{actor} mentioned you on %{target}"

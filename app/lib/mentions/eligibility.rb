@@ -38,6 +38,11 @@ module Mentions
 
     # The given (already active) users that can read the target, in order
     def readable(users)
+      if @target.is_a?(WikiEntry)
+        return [] if @target.deleted? || !@target.wiki_space? || @target.need_password?
+
+        return users.select { |user| @target.can_read?(user) }
+      end
       return [] if read_action.nil?
 
       users.select { |user| can?(user, read_action, @target) }

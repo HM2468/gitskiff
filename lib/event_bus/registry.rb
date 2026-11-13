@@ -91,6 +91,11 @@ module EventBus
     end
 
     define 'comment', subject_class: 'Comment', serializer: 'CommentSerializer' do
+      # KB discussions stay inside the app: no repo webhooks, email or IM.
+      event 'kb.comment_created', channels: %w[database], resolver: 'CommentCreated',
+                                 preference_key: 'comment.created', integrations: false
+      event 'kb.comment_mentions_added', channels: %w[database], resolver: 'CommentMentionsAdded',
+                                        preference_key: 'comment.created', integrations: false
       event 'comment.created', channels: %w[database email webhook], resolver: 'CommentCreated'
       # Users @mentioned by an edit of a comment, who were not notified before:
       # governed by the comment preferences, no webhook or IM of its own

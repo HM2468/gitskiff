@@ -53,7 +53,9 @@ module EventBus
         end
 
         def comment_url(comment)
-          if comment.for_ticket? && comment.target
+          if comment.for_wiki_entry? && comment.target
+            team_kb_doc_url(comment.target.team.path, comment.target.id, anchor: comment.anchor)
+          elsif comment.for_ticket? && comment.target
             ticket_url(comment.target, anchor: comment.anchor)
           elsif comment.for_pull_request? && comment.target
             pull_request_url(comment.target, anchor: comment.anchor)
