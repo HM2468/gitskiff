@@ -2,6 +2,40 @@
 
 Last reviewed: 2026-10-20
 
+## Copying branches from an existing local clone
+
+The approved activity and hook behavior for pushes changing **10 or more refs**
+is specified in [Bulk Push Product Rules](bulk_push_rules.md). Implementation
+of those rules is pending; batching commands below do not enable them.
+
+For an existing clone with `origin` pointing to the source host and `gs` to
+Gitskiff, fetch all source branches and tags first:
+
+```sh
+git fetch origin '+refs/heads/*:refs/remotes/origin/*' --tags --prune
+```
+
+Push remote-tracking branches in small batches, excluding symbolic refs such
+as `origin/HEAD`. No local tracking branches need to be created:
+
+```sh
+git for-each-ref --format='%(refname) %(symref)' refs/remotes/origin/ |
+  awk 'NF == 1 { source = $1; sub(/^refs\/remotes\/origin\//, "", $1); print source ":refs/heads/" $1 }' |
+  xargs -n 25 git -c pack.threads=2 -c pack.windowMemory=64m -c pack.deltaCacheSize=32m push gs
+git push gs --tags
+```
+
+These pushes do not force-update or delete destination branches. A conflicting
+branch is rejected and needs an explicit decision. Rerunning skips refs already
+up to date. `git push --all` only includes local branches, not remote-tracking
+branches or tags. Avoid `--mirror` when the destination contains refs to retain.
+
+On the local macOS setup, a push of all Gitaly branches using a single wildcard
+refspec was terminated with SIGKILL. Dry-run and explicit batches of 25 worked.
+The terminating process could not be identified because OS process and system
+logs were unavailable; memory exhaustion was not established. Batching is a
+verified workaround, not a change to the Git server's ref acceptance rules.
+
 ## Product purpose
 
 Treat Repo Import as an operator-run repository migration tool. An administrator or operator starts a migration through a backend script; end users do not need a repository-import UI or public API. The script should create a repository from an existing Git source, preserve Git history and refs, and report whether the migration is waiting, running, complete, or failed.
