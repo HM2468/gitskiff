@@ -70,7 +70,9 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'blame',                            to: 'blames#show',          as: :repo_blame
     get    'branches',                         to: 'branches#index',       as: :repo_branches
     post   'branches',                         to: 'branches#create',      as: :repo_create_branch
-    delete 'branches/:branch_name',            to: 'branches#destroy',     as: :repo_delete_branch,     constraints: { branch_name: /[^\/]+/ }
+    # Git branch names can contain slashes and dots; capture the entire ref,
+    # without interpreting its suffix as a response format.
+    delete 'branches/*branch_name',            to: 'branches#destroy',     as: :repo_delete_branch,     format: false
     get    'tags',                             to: 'tags#index',           as: :repo_tags
     post   'tags',                             to: 'tags#create',          as: :repo_create_tag
     delete 'tags/:tag_name',                   to: 'tags#destroy',         as: :repo_delete_tag,        constraints: { tag_name: /[^\/]+/ }

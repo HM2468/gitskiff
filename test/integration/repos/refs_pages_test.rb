@@ -125,6 +125,24 @@ class RepoRefsPagesIntegrationTest < IntegrationTests::TestCase
     assert repository.find_branch(repo.default_branch)
   end
 
+  def test_list_and_delete_a_branch_with_slashes_and_dots
+    name = "dependency-management/nested/#{unique('github-go-jose-v4')}.x"
+    IntegrationTests::Fixtures.branch(repo, name:)
+
+    sign_in alice
+    get "#{base}/branches", params: { tab: 'all', q: name }
+    assert_response :success
+    assert_includes response.body, name
+
+    path = Rails.application.routes.url_helpers.repo_delete_branch_path(team.path, repo.path, name)
+    assert_equal "#{base}/branches/#{name}", path
+    delete path
+    assert_redirected_to "#{base}/branches"
+    assert_equal I18n.t('repos.branches.delete_success', name:), flash[:notice]
+    assert_nil repository.find_branch(name)
+    assert repository.find_branch(repo.default_branch)
+  end
+
   def test_a_protected_branch_cannot_be_deleted
     name = unique('itest-protected')
     # Through the service, so the Branch row the protection lives on exists
