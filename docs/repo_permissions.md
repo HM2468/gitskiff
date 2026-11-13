@@ -107,7 +107,6 @@ an explicit `repo_members` record.
 
 - Repo creation (`Repo#after_create`, same transaction as the INSERT) builds
   an Owner membership for the creator — a repo never exists without an owner.
-- Backfill for pre-existing repos: `rails data:backfill_repo_owners`.
 - The last Owner record of a repo cannot be deleted or demoted.
 - Granting/revoking Owner requires an existing Owner (`RepoMemberPolicy`).
 
