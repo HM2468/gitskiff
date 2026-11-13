@@ -16,11 +16,6 @@ module Seeder
       connection = ActiveRecord::Base.connection
       raise 'Another docs import is running' unless connection.get_advisory_lock(LOCK_ID)
 
-      jobs = [EventBus::FanoutJob, Dispatcher::DeliveryJob]
-      previous_adapters = jobs.to_h { |job| [job, job.queue_adapter] }
-      # These KB events only deliver to the database. Inline execution uses the
-      # current registry and makes the inbox ready without restarting Sidekiq.
-      jobs.each { |job| job.queue_adapter = :inline }
       begin
         root = folder('gitskiff-docs', 0)
         count = 0
@@ -31,15 +26,15 @@ module Seeder
           parent = relative.each_filename.to_a[0...-1].reduce(root) { |dir, name| folder(name, dir.id) }
           entry = document(file, parent)
           imported[relative.to_s] = entry
-          review(entry, relative.to_s)
           count += 1
           puts "    imported #{relative}"
         end
         seed_tickets(imported)
+        DemoTicketData.new(@team).reconcile!
+        DemoTicketNotifications.new(@team).run!
         puts "==> #{count} documents ready under demo-team/gitskiff-docs (author: Alice)"
         puts "==> Alice inbox: #{NotifyDelivery.database_inbox(@alice).inbox_mentions.count} mention threads"
       ensure
-        previous_adapters.each { |job, adapter| job.queue_adapter = adapter }
         connection.release_advisory_lock(LOCK_ID)
       end
     end
@@ -56,23 +51,25 @@ module Seeder
         'api_design.md' => 'Add practical examples to the API guide'
       }
       type = @team.ticket_types.find_by!(type_name: 'chore')
+      ticket_data = DemoTicketData.new(@team)
+      sprint = @team.sprints.find_by!(title: 'Demo sprint')
       subjects.each_with_index do |(source, title), index|
         next if @team.tickets.any? { |ticket| ticket.title == title }
         entry = imported.fetch(source)
         phase = index.even? ? 'open' : 'progressing'
         ticket = @team.tickets.new(
           title:, ticket_type: type, state_id: type.ticket_states.find_by!(phase:).id,
-          assignee_id: @alice.id, priority_id: index.even? ? 2 : 3,
-          sprint_id: @team.sprints.find_by(title: 'Demo sprint')&.id,
-          description: "Review [#{source}](/#{@team.path}/kb/docs/#{entry.id}) and capture the agreed improvements.\n\n" \
-                       "- Check that the examples match our current setup.\n- Address the questions in the document discussion.\n- Share the final guide with the team.",
+          **ticket_data.attributes(title:, phase:, sprint:),
+          priority_id: index.even? ? 2 : 3,
+          description: DemoTicketDescriptions.expand(title:, introduction:
+            "Review [#{source}](/#{@team.path}/kb/docs/#{entry.id}) and capture the agreed improvements.\n\n" \
+            "- Check that the examples match our current setup.\n- Address the questions in the document discussion.\n- Share the final guide with the team."),
           skip_notify: true
         )
-        ticket.author = @reviewers[index % @reviewers.size]
-        ticket.updated_by = ticket.author
         ticket.save!
+        ticket_data.seed_collaborators(ticket)
       end
-      puts '==> 6 documentation review tickets ready (assigned to Alice; no email/webhook)'
+      puts '==> 6 documentation review tickets ready (balanced owners; Todo in backlog)'
     end
 
     def folder(name, parent_id)
@@ -166,24 +163,5 @@ module Seeder
       @cookie = values.map { |name, value| "#{name}=#{value}" }.join('; ')
     end
 
-    def review(entry, path)
-      index = Digest::SHA256.hexdigest(path).to_i(16) % @reviewers.size
-      reviewer = @reviewers[index % @reviewers.size]
-      raise "#{reviewer.username} cannot read #{path}" unless entry.can_read?(reviewer)
-      notes = [
-        "@demo-alice I reviewed `#{path}`. The overview is clear; could you add a short example for new team members?",
-        "Thanks @demo-alice for documenting `#{path}`. I checked the steps against our setup. Can we link this from the onboarding guide?",
-        "@demo-alice this is useful context for our next sprint. Could you confirm the troubleshooting notes in `#{path}` before we share it?"
-      ]
-      body = notes[index % notes.size]
-      comment = entry.comments.find_by(author_id: @reviewers.map(&:id), body: notes) ||
-                entry.comments.create!(author: reviewer, body:)
-      # An interrupted after_commit can leave the comment and event persisted.
-      # Finish that event rather than creating a second comment/notification.
-      event = NotifyEvent.find_by(event_key: 'kb.comment_created', subject: comment)
-      EventBus::Fanout.call(event.id) if event && !event.completed?
-      ids = comment.notifiable_mention_ids
-      comment.update_column(:mention_notified_user_ids, comment.mention_notified_user_ids | ids) if ids.any?
-    end
   end
 end

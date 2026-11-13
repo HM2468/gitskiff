@@ -1,4 +1,4 @@
-# Demo sprint plus one ticket per visible ticket type, all in the sprint.
+# Demo sprint plus one ticket per visible ticket type; Todo stays in backlog.
 #
 # Each ticket describes the feature it demonstrates. States, assignees and
 # priorities are spread out so the board and the lists show some variety.
@@ -6,9 +6,8 @@
 
 puts '==> Seeding demo sprint and tickets...'
 
-alice = DemoSeed.users.fetch('demo-alice')
 team  = DemoSeed.team
-users = DemoSeed.users
+ticket_data = Seeder::DemoTicketData.new(team)
 
 sprint = team.sprints.find_by(title: 'Demo sprint')
 if sprint
@@ -38,24 +37,21 @@ end
 
 types = team.ticket_types.where(is_system: true).index_by(&:type_name)
 
-create_ticket = lambda do |type_name, title:, description:, phase:, assignee: nil, priority: 0,
+create_ticket = lambda do |type_name, title:, description:, phase:, priority: 0,
                            labels: [], parent: nil, fields: {}|
   type = types.fetch(type_name)
   ticket = team.tickets.new(
     ticket_type: type,
     title:,
-    description:,
+    description: Seeder::DemoTicketDescriptions.expand(title:, introduction: description),
     state_id:    type.ticket_states.find_by!(phase:).id,
     priority_id: priority,
-    assignee_id: assignee&.id.to_i,
-    sprint_id:   sprint.id,
+    **ticket_data.attributes(title:, phase:, sprint:),
     parent_id:   parent&.id.to_i,
-    label_names: labels,
-    skip_notify: true
+    label_names: labels
   )
-  ticket.author     = alice
-  ticket.updated_by = alice
   ticket.save!
+  ticket_data.seed_collaborators(ticket)
 
   fields.each do |field_key, value|
     field = type.ticket_fields.find_by!(field_key:)
@@ -68,7 +64,6 @@ feature = create_ticket.call(
   'feature',
   title:    'Ticket types, fields and sub-tickets',
   phase:    'progressing',
-  assignee: users['demo-alice'],
   priority: 3,
   labels:   %w[feature],
   fields:   { 'cf_story_point' => 5 },
@@ -90,7 +85,6 @@ create_ticket.call(
   'bug',
   title:    'States, priorities and deadlines',
   phase:    'open',
-  assignee: users['demo-bob'],
   priority: 4,
   labels:   %w[bug],
   fields:   { 'cf_deadline' => sprint.end_date.end_of_day },
@@ -110,7 +104,6 @@ create_ticket.call(
   'issue',
   title:    'Mentions, references and labels',
   phase:    'progressing',
-  assignee: users['demo-carol'],
   priority: 2,
   labels:   %w[enhancement],
   fields:   { 'cf_story_point' => 2 },
@@ -133,7 +126,6 @@ create_ticket.call(
   'question',
   title:    'Where do I discuss a ticket?',
   phase:    'closed',
-  assignee: users['demo-dave'],
   priority: 1,
   labels:   %w[question],
   description: <<~MD
@@ -151,7 +143,6 @@ create_ticket.call(
   'chore',
   title:    'Remove the demo data when you are ready',
   phase:    'open',
-  assignee: users['demo-jenkins'],
   parent:   feature,
   description: <<~MD
     All demo content lives in the **#{DemoSeed::TEAM_NAME}** team, and none of
