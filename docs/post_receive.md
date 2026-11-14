@@ -35,8 +35,8 @@ which history was introduced.
 
 ## Processing and compensation
 
-The job makes the two independent bulk decisions for the entire push, using
-the settings recorded on receipt. Defaults are 10, inclusive, counting
+The job makes one bulk decision for the entire push, using
+`limits.bulk_push_refs_threshold` recorded on receipt. The default is 10, inclusive, counting
 branch/tag creations, updates and deletions together. No-ops and internal
 refs do not count. See [bulk push rules](bulk_push_rules.md).
 
@@ -47,8 +47,8 @@ serialized into `GitPushTask` rows in the same database transaction and later
 enqueued with standard `perform_later`. A worker crash or Redis outage cannot
 commit a ref checkpoint while losing its child-job payloads.
 
-At the activity threshold the job creates one summary without enumerating
-commit history for per-ref activities. At the hook threshold it suppresses
+At the bulk push threshold the job creates one summary without enumerating
+commit history for per-ref activities. The same decision suppresses
 push/tag webhook and IM deliveries. Branch synchronization, protection policy,
 PR refresh, code-owner checks and CI stay independent. CI has its own durable
 per-branch trigger, avoiding a dependency on the suppressed activity. Signature
@@ -104,7 +104,7 @@ bin/test test/jobs/git/post_receive_job_test.rb \
 
 Tests cover 51 untruncated refs, queue exceptions/aborted enqueue, recovery,
 per-ref rollback/resumption, repeated child execution, real refs/objects at
-9/10/11 mixed changes, independent activity/hook thresholds, per-branch CI,
+9/10/11 mixed changes, configurable unified activity/hook threshold, per-branch CI,
 27 introduced commits with 20 payload details, PR refresh and branch deletion.
 The web branch case exercises actual UpdaterWithHooks callbacks, including
 one shared push identity, exactly one receipt/job and no repeated effects on

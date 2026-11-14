@@ -80,15 +80,15 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
     receipt.reload
   end
 
-  test 'activity and hook limits are independent and retain per-branch CI' do
-    [[10, 100], [100, 10]].each do |activity_limit, hook_limit|
-      changes = (1..10).map { |i| "#{GitObject::BLANK_SHA} #{@oid} refs/heads/independent-#{activity_limit}-#{i}\n" }.join
+  test 'one configurable bulk threshold controls activities and hooks and retains per-branch CI' do
+    [10, 20].each do |threshold|
+      changes = (1..10).map { |i| "#{GitObject::BLANK_SHA} #{@oid} refs/heads/threshold-#{threshold}-#{i}\n" }.join
       before = Event.where(repo: @repo).count
-      record = receive(changes, limits: { 'activities_limit' => activity_limit, 'hooks_limit' => hook_limit })
-      assert_equal activity_limit == 10 ? 1 : 10, Event.where(repo: @repo).count - before
+      record = receive(changes, limits: { 'bulk_push_refs_threshold' => threshold })
+      assert_equal threshold == 10 ? 1 : 10, Event.where(repo: @repo).count - before
       notifications = NotifyEvent.where(repo: @repo).order(:id).last(10)
-      assert_equal 10, notifications.size
-      assert notifications.all? { |event| !!event.metadata['suppress_push_hooks'] == (hook_limit == 10) }
+      assert_equal threshold == 10 ? 0 : 10, notifications.size
+      assert notifications.all? { |event| !!event.metadata['suppress_push_hooks'] == (threshold == 10) }
       assert_equal 10, record.tasks.where("payload->>'job_class' = ?", 'Cicd::PushTriggerJob').count
     end
   end

@@ -10,7 +10,7 @@ class GitPushReceipt < ActiveRecord::Base
     changes.each_line.map do |line|
       parts = line.split
       oldrev, newrev, ref = parts
-      unless parts.size == 3 && [oldrev, newrev].all? { |oid| oid.match?(/\A[0-9a-f]{40}\z/) } && ref.start_with?('refs/') && seen.add?(ref)
+      unless parts.size == 3 && [ oldrev, newrev ].all? { |oid| oid.match?(/\A[0-9a-f]{40}\z/) } && ref.start_with?('refs/') && seen.add?(ref)
         raise ArgumentError, 'Invalid or duplicate reference change'
       end
       { 'oldrev' => oldrev, 'newrev' => newrev, 'ref' => ref }
@@ -22,8 +22,7 @@ class GitPushReceipt < ActiveRecord::Base
   end
 
   def user_updates = @user_updates ||= updates.select { |u| u['ref'].start_with?('refs/heads/', 'refs/tags/') }
-  def bulk_activity? = user_updates.size >= metadata.fetch('activities_limit')
-  def skip_hooks? = user_updates.size >= metadata.fetch('hooks_limit')
+  def bulk_push? = user_updates.size >= metadata.fetch('bulk_push_refs_threshold')
 
   def subject
     type, subject_id = gl_repository.split('-', 2)

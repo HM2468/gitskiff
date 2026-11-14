@@ -35,7 +35,7 @@ class Git::PostReceiveJob < ApplicationJob
         repo.discover_default_branch
         receipt.reset_task_sequence!('initialize')
         receipt.defer_job(Repo::StatsJob, 'count_repo_size', repo.id)
-        if receipt.bulk_activity? && receipt.user_updates.any?
+        if receipt.bulk_push? && receipt.user_updates.any?
           Event.create!(repo:, author: user, team_id: repo.team_id, public: repo.visibility_public?, action: Event::PUSHED,
             created_at: receipt.created_at, source_key: "push:#{receipt.id}:bulk",
             data: { bulk_push: true, ref_count: receipt.user_updates.size, total_commits_count: 0,
@@ -55,7 +55,7 @@ class Git::PostReceiveJob < ApplicationJob
           receipt.reset_task_sequence!
           if update
             options = { push_receipt: receipt, skip_cache: true,
-              suppress_activity: receipt.bulk_activity?, suppress_hooks: receipt.skip_hooks?,
+              suppress_activity: receipt.bulk_push?, suppress_hooks: receipt.bulk_push?,
               baseline_oids: receipt.baseline_oids, ip: receipt.metadata['remote_ip'],
               access_type: { 'ssh' => 'ssh_push', 'http' => 'http_push', 'smarthttp' => 'http_push', 'web' => 'web_push' }[receipt.metadata['protocol']] }
             Git::PushService.new.call(repo, user, update['oldrev'], update['newrev'], update['ref'], options)

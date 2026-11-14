@@ -142,7 +142,7 @@ Background commit accounting must use this **pre-write baseline**, because
 the repository's current refs have already moved by the time jobs run.
 
 `/post_receive` stores the successful changes, actor, transport, remote IP,
-storage, push options and current activity/hook thresholds. It checks that
+storage, push options and the current bulk push threshold. It checks that
 `perform_later` actually enqueued the job; aborted enqueues also fail.
 
 | Receipt state | Meaning |
@@ -178,10 +178,10 @@ Worker iterations, retries and chunks do not reset the count.
 
 | Setting | Default | At or above the threshold |
 | --- | --- | --- |
-| `push_event_activities_limit` | 10 | One bulk activity rather than ordinary per-ref activities. |
-| `push_event_hooks_limit` | 10 | Suppress the corresponding push/tag webhooks and IM integrations; do not queue them for later delivery. |
+| `bulk_push_refs_threshold` | 10 | One bulk activity and suppression of the corresponding push/tag webhooks and IM integrations; do not queue them for later delivery. |
 
-These are independent settings snapshotted on the receipt. A bulk summary
+This runtime setting is snapshotted on the receipt. The Go Git hook reports
+all refs; it does not hard-code this threshold. A bulk summary
 contains `ref_count` but does not enumerate commits; its zero commit count
 does not mean the push introduced no commits. The complete change record
 remains on the receipt. Ordinary webhook commit details are capped at 20,

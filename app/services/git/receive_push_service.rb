@@ -14,7 +14,7 @@ module Git
       descriptor = repository.gitaly_repository
       descriptor.git_object_directory = ''
       descriptor.git_alternate_object_directories = Google::Protobuf::RepeatedField.new(:string)
-      request = Gitaly::ListRefsRequest.new(repository: descriptor, patterns: ['refs/'])
+      request = Gitaly::ListRefsRequest.new(repository: descriptor, patterns: [ 'refs/' ])
       refs = GitalyClient.call(subject.storages, :ref_service, :list_refs, request, timeout: GitalyClient.medium_timeout)
       baseline = refs.flat_map { |response| response.references.map(&:target) }.uniq
       receipt.assign_attributes(gl_repository: body.fetch('gl_repository'), baseline_oids: baseline)
@@ -40,8 +40,7 @@ module Git
           receipt.update!(identifier: body.fetch('identifier'), raw_changes: body.fetch('changes'), status: 'pending', metadata: {
             'protocol' => body['protocol'], 'remote_ip' => body['remote_ip'],
             'storage_name' => body['storage_name'], 'push_options' => body['push_options'] || [],
-            'activities_limit' => SystemSetting.get(:limits, :push_event_activities_limit),
-            'hooks_limit' => SystemSetting.get(:limits, :push_event_hooks_limit)
+            'bulk_push_refs_threshold' => SystemSetting.get(:limits, :bulk_push_refs_threshold)
           })
         elsif receipt.raw_changes != body['changes'] || receipt.identifier != body['identifier']
           raise ArgumentError, 'Push ID reused with different changes'

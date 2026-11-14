@@ -9,7 +9,8 @@ else's commit history does not backfill their calendar. Push events use the
 receipt timestamp, so queue delays cannot move activity to another day.
 Existing push compression is unchanged: fewer than 10 refs are normally
 recorded separately, while 10 or more become one bulk activity (the instance
-threshold remains configurable). Internal PR refs and no-op updates do not
+threshold is configured by `limits.bulk_push_refs_threshold`, which also
+controls push hook suppression). Internal PR refs and no-op updates do not
 count. Receipt transactions/checkpoints make retries idempotent.
 
 Counted operations are repo creation/transfer/clear/delete; branch/tag push;

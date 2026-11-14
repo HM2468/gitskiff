@@ -30,7 +30,7 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
   def receipt(changes = @changes, **attributes)
     GitPushReceipt.create!({ push_id: SecureRandom.uuid, gl_repository: @repo.gl_repository,
       identifier: "user-#{@user.id}", raw_changes: changes, status: 'pending',
-      metadata: { activities_limit: 10, hooks_limit: 10, protocol: 'http' }, initialized: true }.merge(attributes))
+      metadata: { bulk_push_refs_threshold: 10, protocol: 'http' }, initialized: true }.merge(attributes))
   end
 
   def body(record)
@@ -41,11 +41,21 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
   test 'complete push is persisted and enqueues one standard job, not one per ref' do
     record = receipt('', status: 'prepared')
     payload = body(record).merge('changes' => (1..51).map { |i| "#{'a' * 40} #{'b' * 40} refs/heads/b#{i}\n" }.join)
-    Git::ReceivePushService.call(payload)
+    with_stub(SystemSetting, :get, ->(section, key) {
+      assert_equal :limits, section
+      assert_equal :bulk_push_refs_threshold, key
+      25
+    }) { Git::ReceivePushService.call(payload) }
     assert_equal 51, record.reload.updates.size
+    assert_equal 25, record.metadata.fetch('bulk_push_refs_threshold')
     jobs = ActiveJob::Base.queue_adapter.enqueued_jobs.select { |j| j[:job] == Git::PostReceiveJob }
     assert_equal 1, jobs.size
     assert_equal [record.id], jobs.first[:args]
+    with_stub(SystemSetting, :get, 100) do
+      Git::ReceivePushService.call(payload)
+      assert_equal 25, record.reload.metadata.fetch('bulk_push_refs_threshold')
+      assert record.bulk_push?, 'retries must use the original threshold snapshot'
+    end
   end
 
   test 'queue outage leaves complete pending recovery record' do
@@ -88,10 +98,11 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
       lines << "#{'a' * 40} #{'b' * 40} refs/pull/1/head\n"
       record = receipt(lines.join)
       assert_equal count, record.user_updates.size
-      assert_equal count >= 10, record.bulk_activity?
-      assert_equal count >= 10, record.skip_hooks?
-      record.metadata['hooks_limit'] = 20
-      assert_not record.skip_hooks?
+      assert_equal count >= 10, record.bulk_push?
+      record.metadata['bulk_push_refs_threshold'] = 20
+      assert_not record.bulk_push?
+      record.metadata['bulk_push_refs_threshold'] = 5
+      assert record.bulk_push?
     end
   end
 

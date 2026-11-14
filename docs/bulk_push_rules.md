@@ -55,7 +55,7 @@ IDs. A zero summary commit count does not mean no commits were introduced.
 
 ## Hooks and commit details
 
-At or above the hook threshold, skip the corresponding push/tag-push webhooks
+At or above the bulk push threshold, skip the corresponding push/tag-push webhooks
 and integrations governed by that limit. They are not deferred for automatic
 delivery later. Document this behavior wherever push hooks are configured.
 
@@ -64,13 +64,15 @@ For ordinary push webhook payloads, include details for at most the newest
 a branch without introducing commits produces an empty `commits` array;
 do not substitute arbitrary recent branch history.
 
-Activity and hook thresholds remain independent settings:
+One setting controls both bulk activity and corresponding hook suppression:
+`limits.bulk_push_refs_threshold`, default `10`; bulk handling applies when
+count `>=` threshold. It is available in System settings → Limits.
 
-- `push_event_activities_limit`: default `10`; bulk activity when count `>=` limit.
-- `push_event_hooks_limit`: default `10`; skip corresponding hooks when count `>=` limit.
-
-These settings are available under the runtime `limits` section and are
-snapshotted when Rails receives each push. Gitskiff intentionally uses an inclusive comparison; do not
+The Go Git hook reports the complete change set without a ref-count cutoff.
+Rails reads the runtime setting and snapshots it when receiving each push.
+The default `10` is defined in `SystemSetting::Registry`, not in the Git hook.
+Changing the setting affects new receipts; retries retain their original threshold.
+Gitskiff intentionally uses an inclusive comparison; do not
 copy GitLab's “above the limit” comparison unchanged.
 
 ## Necessary post-processing
@@ -99,7 +101,7 @@ history scans must not lose commits unique to a new branch.
 - Separate client pushes are evaluated separately. For example, migrating
   1482 branches in pushes of 25 produces one summary for each such push,
   rather than one summary for the entire migration.
-- Test activity and hook settings independently, along with mixed refs,
+- Test that changing the single threshold changes both behaviors together, along with mixed refs,
   force pushes, concurrent pushes, partial rejection, and task retries.
 - Verify complete destination refs/object IDs, required post-processing,
   audit records, and protection behavior. Measure push response time and

@@ -35,6 +35,14 @@ class SystemSettingTest < ActiveSupport::TestCase
     assert_equal !(Settings.gitskiff.signup_enabled == true), SystemSetting.enabled?(:signup)
   end
 
+  test 'bulk push threshold defaults to ten and a saved change applies at once' do
+    assert_equal 10, SystemSetting.get(:limits, :bulk_push_refs_threshold)
+    save_section(:limits, config: { bulk_push_refs_threshold: 25 })
+    SystemSetting::Current.reset
+    assert_equal 25, SystemSetting.get(:limits, :bulk_push_refs_threshold)
+    assert_equal 25, JSON.parse(SystemSetting.find_by!(key: 'limits').config_json)['bulk_push_refs_threshold']
+  end
+
   test 'the switch is a config key' do
     setting = save_section(:mail, config: { enabled: false, address: 'smtp.example.com', port: 2525 })
 

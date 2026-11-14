@@ -173,13 +173,11 @@ zh-CN:
         limits:
           description: 实例级的 Git 操作上限。
           fields:
-            push_event_activities_limit: 批量推送活动阈值
-            push_event_hooks_limit: 推送 Hook 抑制阈值
+            bulk_push_refs_threshold: 批量推送 Ref 阈值
             repo_concurrency_quota: 单用户并发 Git 操作数
             repo_import_daily_limit: 每日导入仓库数
           hints:
-            push_event_activities_limit: 单次推送的分支和标签变更数达到此值时合并为一条活动，默认 10，包含等于。
-            push_event_hooks_limit: 单次推送的分支和标签变更数达到此值时跳过推送 Webhook 和 IM 通知，CI 不受影响。
+            bulk_push_refs_threshold: 单次推送的分支和标签变更数达到此值时，合并为一条活动并跳过推送 Webhook 和 IM 通知；CI 不受影响。默认 10，包含等于。
             repo_concurrency_quota: 单个用户可同时执行的 Git 操作（克隆、拉取、推送）数量上限，由授权 API 下发给各 Git
               网关执行。
           title: 上限

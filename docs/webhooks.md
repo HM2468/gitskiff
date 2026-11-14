@@ -101,7 +101,7 @@ Push/tag delivery also follows the [bulk push rules](bulk_push_rules.md):
 by default, a successful push changing 10 or more user branch/tag refs
 suppresses the corresponding push webhooks instead of delaying them.
 CI remains independent. See [Git hook business logic](git_hooks.md) for
-the push lifecycle and the two separate activity/hook thresholds.
+the push lifecycle and the shared `limits.bulk_push_refs_threshold` setting.
 
 Repo webhooks can subscribe to:
 
