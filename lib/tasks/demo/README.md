@@ -1,5 +1,19 @@
 # Demo recording data
 
+One command prepares everything, in dependency order:
+
+```sh
+bin/rails demo:prepare
+```
+
+It runs `demo:create_pat`, `demo:create_ssh_key`, `demo:import_docs` and
+`demo:prepare_tickets` in that order. Every step is idempotent — already
+present data is reused or skipped — so it can be re-run at any time and after
+a from-scratch rebuild. The credential steps only need the database;
+`demo:import_docs` additionally needs the running app server and Gitaly.
+
+## Steps
+
 With the normal local application configuration loaded and Rails/Gitaly running:
 
 ```sh
@@ -49,16 +63,11 @@ topic-specific walkthroughs, review checklists and acceptance criteria. Both
 the five installation tickets and the six imported-document tickets use
 `Seeder::DemoTicketDescriptions`.
 
-Installation seeds preserve existing tickets. To expand the
-short descriptions already present in a local demo database, run explicitly:
-
-```sh
-bin/rails demo:refresh_ticket_descriptions
-```
-
-This only updates the eleven known demo titles in `demo-team`, retaining their
+Installation seeds preserve existing tickets, so `demo:prepare_tickets` also
+expands short descriptions (formerly the separate `demo:refresh_ticket_descriptions`
+task): only the eleven known demo titles in `demo-team`, retaining their
 original introduction and document links. Descriptions already containing 200
-or more words are left alone. It does not reset data, change assignments or
+or more words are left alone. This does not reset data, change assignments or
 states, or send notifications; repeated execution skips expanded descriptions.
 
 The explicit preparation runs database delivery synchronously. Re-running
