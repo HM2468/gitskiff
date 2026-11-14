@@ -1,10 +1,14 @@
 package main
 
 import (
+	"context"
+
 	"gitgate/internal/auth"
 	"github.com/gorilla/mux"
 	"github.com/redis/go-redis/v9"
+	"github.com/sirupsen/logrus"
 	"gitskiff.dev/gitaly/v15/client"
+	"google.golang.org/grpc"
 )
 
 const statusURLPath = "/http-gate/status"
@@ -12,9 +16,10 @@ const statusURLPath = "/http-gate/status"
 // App owns the router, the gitaly connection pool and the optional
 // Redis auth cache.
 type App struct {
-	router    *mux.Router
-	grpcPool  *client.Pool
-	authCache auth.RedisClient
+	router              *mux.Router
+	grpcPool            *client.Pool
+	sidechannelRegistry *client.SidechannelRegistry
+	authCache           auth.RedisClient
 }
 
 // createAuthCache builds the Redis client selected by the auth_cache
@@ -54,8 +59,16 @@ func (app *App) createAuthCache() {
 // NewApp builds the router and registers all routes.
 func NewApp() (*App, error) {
 	app := &App{
-		grpcPool: client.NewPool(),
+		// All connections carry the sidechannel handshaker, so the
+		// upload-pack RPCs can fall back from gRPC messages to the raw
+		// sidechannel stream.
+		sidechannelRegistry: client.NewSidechannelRegistry(logrus.StandardLogger()),
 	}
+	app.grpcPool = client.NewPoolWithOptions(client.WithDialer(
+		func(ctx context.Context, address string, opts []grpc.DialOption) (*grpc.ClientConn, error) {
+			return client.DialSidechannel(ctx, address, app.sidechannelRegistry, opts)
+		},
+	))
 	app.createAuthCache()
 
 	r := mux.NewRouter()

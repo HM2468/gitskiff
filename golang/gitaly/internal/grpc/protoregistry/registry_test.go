@@ -123,15 +123,15 @@ func TestNewProtoRegistry(t *testing.T) {
 			"WriteRef":                     OpMutator,
 		},
 		"SmartHTTPService": {
-			"InfoRefsReceivePack": OpAccessor,
-			"InfoRefsUploadPack":  OpAccessor,
-			"PostReceivePack":     OpMutator,
-			"PostUploadPack":      OpAccessor,
+			"InfoRefsReceivePack":           OpAccessor,
+			"InfoRefsUploadPack":            OpAccessor,
+			"PostReceivePack":               OpMutator,
+			"PostUploadPackWithSidechannel": OpAccessor,
 		},
 		"SSHService": {
-			"SSHReceivePack":   OpMutator,
-			"SSHUploadArchive": OpAccessor,
-			"SSHUploadPack":    OpAccessor,
+			"SSHReceivePack":               OpMutator,
+			"SSHUploadArchive":             OpAccessor,
+			"SSHUploadPackWithSidechannel": OpAccessor,
 		},
 	}
 

@@ -7,43 +7,17 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/grpc/sidechannel"
 	"gitskiff.dev/gitaly/v15/internal/stream"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
-	"gitskiff.dev/gitaly/v15/streamio"
 	"google.golang.org/grpc"
 )
 
-// UploadPack proxies an SSH git-upload-pack (git fetch) session to Gitaly
-func UploadPack(ctx context.Context, conn *grpc.ClientConn, stdin io.Reader, stdout, stderr io.Writer, req *gitalypb.SSHUploadPackRequest) (int32, error) {
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
-
-	ssh := gitalypb.NewSSHServiceClient(conn)
-	uploadPackStream, err := ssh.SSHUploadPack(ctx)
-	if err != nil {
-		return 0, err
-	}
-
-	if err = uploadPackStream.Send(req); err != nil {
-		return 0, err
-	}
-
-	inWriter := streamio.NewWriter(func(p []byte) error {
-		return uploadPackStream.Send(&gitalypb.SSHUploadPackRequest{Stdin: p})
-	})
-
-	return stream.Handler(func() (stream.StdoutStderrResponse, error) {
-		return uploadPackStream.Recv()
-	}, func(errC chan error) {
-		_, errRecv := io.Copy(inWriter, stdin)
-		if err := uploadPackStream.CloseSend(); err != nil && errRecv == nil {
-			errC <- err
-		} else {
-			errC <- errRecv
-		}
-	}, stdout, stderr)
+// UploadPackResult wraps ExitCode and PackfileNegotiationStatistics.
+type UploadPackResult struct {
+	ExitCode                      int32
+	PackfileNegotiationStatistics *gitalypb.PackfileNegotiationStatistics
 }
 
-// UploadPackWithSidechannel proxies an SSH git-upload-pack (git fetch)
-// session to Gitaly using a sidechannel for the raw data transfer.
+// UploadPackWithSidechannel proxies an SSH git-upload-pack (git fetch) session to Gitaly using a sidechannel for the
+// raw data transfer.
 func UploadPackWithSidechannel(
 	ctx context.Context,
 	conn *grpc.ClientConn,
@@ -51,11 +25,17 @@ func UploadPackWithSidechannel(
 	stdin io.Reader,
 	stdout, stderr io.Writer,
 	req *gitalypb.SSHUploadPackWithSidechannelRequest,
-) (int32, error) {
+) (UploadPackResult, error) {
+	result := UploadPackResult{}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
 	ctx, wt := sidechannel.RegisterSidechannel(ctx, reg, func(c *sidechannel.ClientConn) error {
+		// Do not buffer stdout: this fork's ProxyPktLine is always
+		// unbuffered (upstream's bufferStdout=false), because git fetch
+		// negotiates interactively over this stream — the server's
+		// responses must be flushed to the client immediately to avoid
+		// deadlocking the session.
 		return stream.ProxyPktLine(c, stdin, stdout, stderr)
 	})
 	defer func() {
@@ -64,13 +44,16 @@ func UploadPackWithSidechannel(
 	}()
 
 	sshClient := gitalypb.NewSSHServiceClient(conn)
-	if _, err := sshClient.SSHUploadPackWithSidechannel(ctx, req); err != nil {
-		return 0, err
+	resp, err := sshClient.SSHUploadPackWithSidechannel(ctx, req)
+	if err != nil {
+		return result, err
 	}
+	result.ExitCode = 0
+	result.PackfileNegotiationStatistics = resp.GetPackfileNegotiationStatistics()
 
 	if err := wt.Close(); err != nil {
-		return 0, err
+		return result, err
 	}
 
-	return 0, nil
+	return result, nil
 }

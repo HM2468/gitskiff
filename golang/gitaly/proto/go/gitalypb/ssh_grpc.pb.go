@@ -19,7 +19,6 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	SSHService_SSHUploadPack_FullMethodName                = "/gitaly.SSHService/SSHUploadPack"
 	SSHService_SSHUploadPackWithSidechannel_FullMethodName = "/gitaly.SSHService/SSHUploadPackWithSidechannel"
 	SSHService_SSHReceivePack_FullMethodName               = "/gitaly.SSHService/SSHReceivePack"
 	SSHService_SSHUploadArchive_FullMethodName             = "/gitaly.SSHService/SSHUploadArchive"
@@ -29,8 +28,6 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type SSHServiceClient interface {
-	// To forward 'git upload-pack' to Gitaly for SSH sessions
-	SSHUploadPack(ctx context.Context, opts ...grpc.CallOption) (SSHService_SSHUploadPackClient, error)
 	// To forward 'git upload-pack' to Gitaly for SSH sessions, via sidechannels
 	SSHUploadPackWithSidechannel(ctx context.Context, in *SSHUploadPackWithSidechannelRequest, opts ...grpc.CallOption) (*SSHUploadPackWithSidechannelResponse, error)
 	// To forward 'git receive-pack' to Gitaly for SSH sessions
@@ -47,37 +44,6 @@ func NewSSHServiceClient(cc grpc.ClientConnInterface) SSHServiceClient {
 	return &sSHServiceClient{cc}
 }
 
-func (c *sSHServiceClient) SSHUploadPack(ctx context.Context, opts ...grpc.CallOption) (SSHService_SSHUploadPackClient, error) {
-	stream, err := c.cc.NewStream(ctx, &SSHService_ServiceDesc.Streams[0], SSHService_SSHUploadPack_FullMethodName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &sSHServiceSSHUploadPackClient{stream}
-	return x, nil
-}
-
-type SSHService_SSHUploadPackClient interface {
-	Send(*SSHUploadPackRequest) error
-	Recv() (*SSHUploadPackResponse, error)
-	grpc.ClientStream
-}
-
-type sSHServiceSSHUploadPackClient struct {
-	grpc.ClientStream
-}
-
-func (x *sSHServiceSSHUploadPackClient) Send(m *SSHUploadPackRequest) error {
-	return x.ClientStream.SendMsg(m)
-}
-
-func (x *sSHServiceSSHUploadPackClient) Recv() (*SSHUploadPackResponse, error) {
-	m := new(SSHUploadPackResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
 func (c *sSHServiceClient) SSHUploadPackWithSidechannel(ctx context.Context, in *SSHUploadPackWithSidechannelRequest, opts ...grpc.CallOption) (*SSHUploadPackWithSidechannelResponse, error) {
 	out := new(SSHUploadPackWithSidechannelResponse)
 	err := c.cc.Invoke(ctx, SSHService_SSHUploadPackWithSidechannel_FullMethodName, in, out, opts...)
@@ -88,7 +54,7 @@ func (c *sSHServiceClient) SSHUploadPackWithSidechannel(ctx context.Context, in 
 }
 
 func (c *sSHServiceClient) SSHReceivePack(ctx context.Context, opts ...grpc.CallOption) (SSHService_SSHReceivePackClient, error) {
-	stream, err := c.cc.NewStream(ctx, &SSHService_ServiceDesc.Streams[1], SSHService_SSHReceivePack_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &SSHService_ServiceDesc.Streams[0], SSHService_SSHReceivePack_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +85,7 @@ func (x *sSHServiceSSHReceivePackClient) Recv() (*SSHReceivePackResponse, error)
 }
 
 func (c *sSHServiceClient) SSHUploadArchive(ctx context.Context, opts ...grpc.CallOption) (SSHService_SSHUploadArchiveClient, error) {
-	stream, err := c.cc.NewStream(ctx, &SSHService_ServiceDesc.Streams[2], SSHService_SSHUploadArchive_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &SSHService_ServiceDesc.Streams[1], SSHService_SSHUploadArchive_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -153,8 +119,6 @@ func (x *sSHServiceSSHUploadArchiveClient) Recv() (*SSHUploadArchiveResponse, er
 // All implementations must embed UnimplementedSSHServiceServer
 // for forward compatibility
 type SSHServiceServer interface {
-	// To forward 'git upload-pack' to Gitaly for SSH sessions
-	SSHUploadPack(SSHService_SSHUploadPackServer) error
 	// To forward 'git upload-pack' to Gitaly for SSH sessions, via sidechannels
 	SSHUploadPackWithSidechannel(context.Context, *SSHUploadPackWithSidechannelRequest) (*SSHUploadPackWithSidechannelResponse, error)
 	// To forward 'git receive-pack' to Gitaly for SSH sessions
@@ -168,9 +132,6 @@ type SSHServiceServer interface {
 type UnimplementedSSHServiceServer struct {
 }
 
-func (UnimplementedSSHServiceServer) SSHUploadPack(SSHService_SSHUploadPackServer) error {
-	return status.Errorf(codes.Unimplemented, "method SSHUploadPack not implemented")
-}
 func (UnimplementedSSHServiceServer) SSHUploadPackWithSidechannel(context.Context, *SSHUploadPackWithSidechannelRequest) (*SSHUploadPackWithSidechannelResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SSHUploadPackWithSidechannel not implemented")
 }
@@ -191,32 +152,6 @@ type UnsafeSSHServiceServer interface {
 
 func RegisterSSHServiceServer(s grpc.ServiceRegistrar, srv SSHServiceServer) {
 	s.RegisterService(&SSHService_ServiceDesc, srv)
-}
-
-func _SSHService_SSHUploadPack_Handler(srv interface{}, stream grpc.ServerStream) error {
-	return srv.(SSHServiceServer).SSHUploadPack(&sSHServiceSSHUploadPackServer{stream})
-}
-
-type SSHService_SSHUploadPackServer interface {
-	Send(*SSHUploadPackResponse) error
-	Recv() (*SSHUploadPackRequest, error)
-	grpc.ServerStream
-}
-
-type sSHServiceSSHUploadPackServer struct {
-	grpc.ServerStream
-}
-
-func (x *sSHServiceSSHUploadPackServer) Send(m *SSHUploadPackResponse) error {
-	return x.ServerStream.SendMsg(m)
-}
-
-func (x *sSHServiceSSHUploadPackServer) Recv() (*SSHUploadPackRequest, error) {
-	m := new(SSHUploadPackRequest)
-	if err := x.ServerStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
 }
 
 func _SSHService_SSHUploadPackWithSidechannel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -302,12 +237,6 @@ var SSHService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams: []grpc.StreamDesc{
-		{
-			StreamName:    "SSHUploadPack",
-			Handler:       _SSHService_SSHUploadPack_Handler,
-			ServerStreams: true,
-			ClientStreams: true,
-		},
 		{
 			StreamName:    "SSHReceivePack",
 			Handler:       _SSHService_SSHReceivePack_Handler,

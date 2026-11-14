@@ -1,13 +1,16 @@
 package main
 
 import (
+	"context"
 	"strings"
 
 	"gitgate/internal/auth"
 	"gitgate/internal/gate"
 	"gitgate/internal/logging"
 	"github.com/gliderlabs/ssh"
+	"github.com/sirupsen/logrus"
 	"gitskiff.dev/gitaly/v15/client"
+	"google.golang.org/grpc"
 )
 
 // Session carries one SSH connection's state through command
@@ -59,16 +62,25 @@ type commandHandler func(sess *Session) (int, error)
 
 // App owns the command router and the gitaly connection pool.
 type App struct {
-	router   map[string]commandHandler
-	grpcPool *client.Pool
+	router              map[string]commandHandler
+	grpcPool            *client.Pool
+	sidechannelRegistry *client.SidechannelRegistry
 }
 
 // NewApp builds the command router.
 func NewApp() *App {
 	app := &App{
-		router:   make(map[string]commandHandler),
-		grpcPool: client.NewPool(),
+		router: make(map[string]commandHandler),
+		// All connections carry the sidechannel handshaker, so the
+		// upload-pack RPC can fall back from gRPC messages to the raw
+		// sidechannel stream.
+		sidechannelRegistry: client.NewSidechannelRegistry(logrus.StandardLogger()),
 	}
+	app.grpcPool = client.NewPoolWithOptions(client.WithDialer(
+		func(ctx context.Context, address string, opts []grpc.DialOption) (*grpc.ClientConn, error) {
+			return client.DialSidechannel(ctx, address, app.sidechannelRegistry, opts)
+		},
+	))
 
 	app.router["git-lfs-transfer"] = app.lfsTransfer
 	app.router["git-upload-pack"] = app.uploadPack

@@ -76,7 +76,7 @@ func (s *server) sshUploadArchive(stream gitalypb.SSHService_SSHUploadArchiveSer
 			}); sendErr != nil {
 				return sendErr
 			}
-			return fmt.Errorf("SSHUploadPack: %v", err)
+			return fmt.Errorf("SSHUploadArchive: %v", err)
 		}
 		return fmt.Errorf("wait cmd: %v", err)
 	}

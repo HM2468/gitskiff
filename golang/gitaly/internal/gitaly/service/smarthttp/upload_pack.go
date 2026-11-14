@@ -13,45 +13,12 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/grpc/sidechannel"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
-	"gitskiff.dev/gitaly/v15/streamio"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 type basicPostUploadPackRequest interface {
 	GetRepository() *gitalypb.Repository
 	GetGitConfigOptions() []string
 	GetGitProtocol() string
-}
-
-func (s *server) PostUploadPack(stream gitalypb.SmartHTTPService_PostUploadPackServer) error {
-	ctx := stream.Context()
-
-	req, err := stream.Recv() // First request contains Repository only
-	if err != nil {
-		return err
-	}
-
-	if req.Data != nil {
-		return status.Errorf(codes.InvalidArgument, "non-empty Data")
-	}
-
-	repoPath, gitConfig, err := s.validateUploadPackRequest(ctx, req)
-	if err != nil {
-		return err
-	}
-
-	stdin := streamio.NewReader(func() ([]byte, error) {
-		resp, err := stream.Recv()
-
-		return resp.GetData(), err
-	})
-	stdout := streamio.NewWriter(func(p []byte) error {
-		return stream.Send(&gitalypb.PostUploadPackResponse{Data: p})
-	})
-
-	_, err = s.runUploadPack(ctx, req, repoPath, gitConfig, stdin, stdout)
-	return err
 }
 
 func (s *server) PostUploadPackWithSidechannel(ctx context.Context, req *gitalypb.PostUploadPackWithSidechannelRequest) (*gitalypb.PostUploadPackWithSidechannelResponse, error) {

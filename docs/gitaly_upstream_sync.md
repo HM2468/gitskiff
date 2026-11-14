@@ -88,6 +88,7 @@ fresh verification recorded below; the vulnerability scan was not rerun.
 | attr.tree replaces info/attributes | `c10249b8a` (attr.tree origin, flag era), `76f2d1aaa`, `22dc5b6aa`, `dbb219a5f` (housekeeping removal, ported verbatim), `d2aa15bb5` | Inject `attr.tree = HEAD` for the whitelisted subcommands (`diff`, `merge`, `merge-tree`, `check-attr`, `worktree`, `archive`, `log`, `format-patch`) in `ExecCommandFactory.AttrTreeConfig` — unconditional, no feature flag. Delete the info/attributes machinery end to end: `ApplyGitattributes` and `GetInfoAttributes` RPCs (proto, handlers, tests, praefect transaction route, protoregistry entries), `syncInfoAttributes` from `ReplicateRepository` (`writeFile` stays for gitconfig), and the Ruby clients (`apply_gitattributes`, `info_attributes`, `copy_gitattributes`, dead `attributes`/`gitattribute`/`attributes_at` and both attribute parsers). `CleanStaleData` removes `info/attributes` (upstream `dbb219a5f`) and prunes `info/attributes.lock`; a one-off `bin/rails gitaly:remove_info_attributes` cleans local storages immediately. Attributes now follow HEAD with no copy step: per-commit reads still win (`check-attr --source` beats the config). Upstream keeps `GetInfoAttributes` in its proto for compatibility; the fork removes it because no side reads attributes via Gitaly anymore. |
 
 | SetConfig / DeleteConfig removal | `6cfa8f2da` (Remove `SetConfig()` RPC), `9c57226c3` (Remove `DeleteConfig()` RPC), both upstream 2021-09 | Catch up with the upstream removal the fork skipped: the only key either side ever wrote was `receive.denyNonFastForwards`. The gates now send `receive.denyNonFastForwards=<true\|false>` as a per-push command-line config (request level beats the gitconfig, so stale on-disk values are inert — this also fixes the pre-existing residue bug where a failed disable left `true` behind and kept rejecting force pushes). Rails drops the `repo.rb` after-update write, `RepoBranches#set_forbid_force_push` keeps only the personal-repo bit clear, the never-populated `set_config:` plumbing (`Repos::CreateService`, `Repository::ImportJob`, `Repository::FetchJob#fetch_repo`) and the `set_config`/`delete_config` Ruby clients are deleted, and the fork drops both RPCs (proto, handlers, tests, praefect transaction routes; `SetSvnUuidToConfig` stays — fork-specific, evaluated separately). `forbid_force_push` reaches the gates through the existing `dnffs` authorize field. A one-off `bin/rails gitaly:unset_deny_non_fast_forwards` clears leftovers from local storages. |
+| Upload-pack sidechannel migration | `7d681ebd6` (PostUploadPackWithSidechannel), `a9b6f4a42` (Unavailable on sidechannel errors), `10bed3e86`/`fe0b2f617`/`278146437` (remove the streaming RPCs), `623f0e49e`, `f93ed972e` (drop `GITALY_USE_SIDECHANNEL`), `a80341741` (fork via sidechannel) | Replace the streaming `PostUploadPack`/`SSHUploadPack` RPCs with their sidechannel variants everywhere and delete the old ones, three sides in one change (no gray release): the fork's proto (both requests gain `app_session = 4` for call-link tracing), handlers (the `opennig sidechannel` typo and stale option comments stay verbatim for mergeability), `gitaly-ssh` (always sidechannel, env flag gone), public client (`UploadPackWithSidechannelWithResult` returning `UploadPackResult{ExitCode, PackfileNegotiationStatistics}`, gate-limiter and protoregistry maps, `WithInternalFetchWithSidechannel` inlined into `create_fork`), and git-gate (both gates dial every connection with `client.DialSidechannel` over one `SidechannelRegistry`; http-gate's `postUploadPack` registers a callback that copies the request body to the sidechannel, half-closes and drains the response — retrying once on `Unavailable` while no client bytes flowed (upstream `a9b6f4a42`), mapping `Canceled` to the old silent path — and `transferPack`'s context now follows the client connection so a disconnect cancels the gitaly call; `gitalyssh.UploadPack` keeps its `(code, reqBytes, resBytes, err)` signature via `proxy.CountingReader`/`CountingWriter`, so access logs keep their byte counts). `streamPackBody` remains for receive-pack only. Rails never called the removed RPCs. Go and Ruby stubs regenerated. |
 
 The module path, custom RPCs, Hook/authentication integration, system-Git version
 support, and existing protobuf field numbers are retained. New fields use unused
@@ -103,6 +104,47 @@ Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize it
 module graph and checksums as well.
 
 ## Verification
+
+### Upload-pack sidechannel migration (2026-11-14)
+
+- `go test -race` on the fork's changed packages: `service/ssh` (rewritten
+  upload-pack tests plus the moved `requireFailedSSHStream` in
+  `upload_archive_test.go`), `cmd/gitaly-ssh`, `service/smarthttp`
+  (`TestServer_Post*` all pass; only the two receive-pack hook failures
+  pre-dating this work remain), `service/repository` (`TestCreateFork`
+  passes — internal fetch goes through the sidechannel), `git/gitcmd`,
+  `client`, `grpc/protoregistry`, `grpc/sidechannel`, `grpc/backchannel`
+  (benchmark vehicle moved to `SSHReceivePack`) and
+  `grpc/middleware/limithandler` are green. `internal/praefect` shows only
+  its usual `PGHOST` environment aborts, and every failing test also fails
+  on the stashed baseline.
+- git-gate: `make` builds both servers, `go vet` is clean on all changed
+  packages, `make test` passes (`TestGitConfigOptions` included — pushes
+  are untouched).
+- New `test/integration/git/transport_features_test.rb` (git lane, seven
+  cases, never pushes so the known post-receive errors cannot leak in):
+  protocol v0/v1/v2 clone + follow-up fetch, `--depth=1` then
+  `--unshallow`, `--shallow-since`, `--filter=blob:none` with a lazy blob
+  fetch, a hand-gzip-compressed raw upload-pack request
+  (`Content-Encoding: gzip` against the gate), an aborted mid-request
+  client (gate stays healthy; gitaly logs `code = Canceled … spawning
+  upload-pack: context canceled` — the client context now reaches the git
+  process), and SSH `--depth`/`--unshallow`. 9 runs (with
+  `integration/nginx/large_transfer_test.rb`), 62 assertions, 0 failures.
+- gitaly's integration log confirms every fetch went through
+  `PostUploadPackWithSidechannel` / `SSHUploadPackWithSidechannel` (unary)
+  with `grpc.request.AppSession` populated; receive-pack and info/refs
+  stayed on their streaming RPCs.
+- Stash-baseline comparison of the git lane
+  (`http_push_pull`, `ssh`, `post_receive`): byte-identical failure lists
+  (the known 14 `Branch.modify!` post-receive errors) before and after the
+  change.
+- Throughput: the 120 MiB random pack of `large_transfer_test` clones in
+  3.21 s through nginx → http-gate → sidechannel → gitaly (≈ 39 MB/s on
+  the container loopback), access log `ResBytes = 125,877,969`. The push
+  (unchanged streaming receive-pack path) measured 3.40 s on the baseline
+  build and 3.88 s on the changed build — same code, i.e. the run-to-run
+  noise band; the sidechannel clone sits inside it.
 
 ### SetConfig / DeleteConfig removal (2026-11-14)
 
@@ -490,10 +532,11 @@ The following items are **not implemented** in this port:
   requests and object-directory/alternate configurations without local coverage.
 - Production-scale maintenance/storage measurements. Zero unpack limits were
   evaluated on synthetic repositories and are deliberately not enabled; see the verification record above.
-- Deprecated RPC/client replacement (FindAll\*, `attr.tree` and SetConfig
-  removal done; sidechannel upload-pack and trash retention still open — see
-  the Joplin plan "Gitaly 旧 RPC 客户端替换技术方案"). Structured dangling-ref
-  errors and other coordinated Rails error-contract changes remain deferred.
+- Deprecated RPC/client replacement (FindAll\*, `attr.tree`, SetConfig
+  removal and the upload-pack sidechannel migration done; trash retention
+  still open — see the Joplin plan "Gitaly 旧 RPC 客户端替换技术方案").
+  Structured dangling-ref errors and other coordinated Rails
+  error-contract changes remain deferred.
 - A complete audit of the v15.1..v17.5 interval and optional new upstream features
   such as signing, rewrite-history and expected-old-OID APIs.
 

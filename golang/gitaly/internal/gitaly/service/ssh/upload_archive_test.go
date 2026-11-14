@@ -149,3 +149,24 @@ func testUploadArchiveFailedResponse(t *testing.T, stream gitalypb.SSHService_SS
 
 	return err
 }
+
+func requireFailedSSHStream(t *testing.T, recv func() (int32, error)) {
+	done := make(chan struct{})
+	var code int32
+	var err error
+
+	go func() {
+		for err == nil {
+			code, err = recv()
+		}
+		close(done)
+	}()
+
+	select {
+	case <-done:
+		testhelper.RequireGrpcCode(t, err, codes.Internal)
+		require.NotEqual(t, 0, code, "exit status")
+	case <-time.After(10 * time.Second):
+		t.Fatal("timeout waiting for SSH stream")
+	}
+}

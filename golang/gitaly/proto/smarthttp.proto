@@ -27,13 +27,6 @@ service SmartHTTPService {
     };
   }
 
-  // Request and response body for POST /upload-pack
-  rpc PostUploadPack(stream PostUploadPackRequest) returns (stream PostUploadPackResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
   // Request and response body for POST /upload-pack using sidechannel protocol
   rpc PostUploadPackWithSidechannel(PostUploadPackWithSidechannelRequest) returns (PostUploadPackWithSidechannelResponse) {
     option (op_type) = {
@@ -65,26 +58,6 @@ message InfoRefsResponse {
   bytes data = 1;
 }
 
-message PostUploadPackRequest {
-  // repository should only be present in the first message of the stream
-  Repository repository = 1 [(target_repository)=true];
-  // Raw data to be copied to stdin of 'git upload-pack'
-  bytes data = 2;
-  // Parameters to use with git -c (key=value pairs)
-  repeated string git_config_options = 3;
-
-  // Git protocol version
-  string git_protocol = 4;
-  
-  // mark call link
-  string app_session = 5;
-}
-
-message PostUploadPackResponse {
-  // Raw data from stdout of 'git upload-pack'
-  bytes data = 1;
-}
-
 message PostUploadPackWithSidechannelRequest {
   // repository should only be present in the first message of the stream
   Repository repository = 1 [(target_repository)=true];
@@ -92,6 +65,9 @@ message PostUploadPackWithSidechannelRequest {
   repeated string git_config_options = 2;
   // Git protocol version
   string git_protocol = 3;
+
+  // mark call link
+  string app_session = 4;
 }
 
 message PostUploadPackWithSidechannelResponse {

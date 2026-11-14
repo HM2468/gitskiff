@@ -9,13 +9,6 @@ import "packfile.proto";
 import "shared.proto";
 
 service SSHService {
-  // To forward 'git upload-pack' to Gitaly for SSH sessions
-  rpc SSHUploadPack(stream SSHUploadPackRequest) returns (stream SSHUploadPackResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
   // To forward 'git upload-pack' to Gitaly for SSH sessions, via sidechannels
   rpc SSHUploadPackWithSidechannel(SSHUploadPackWithSidechannelRequest) returns (SSHUploadPackWithSidechannelResponse) {
     option (op_type) = {
@@ -38,34 +31,6 @@ service SSHService {
   }
 }
 
-message SSHUploadPackRequest {
-  // 'repository' must be present in the first message.
-  Repository repository = 1 [(target_repository)=true];
-  // A chunk of raw data to be copied to 'git upload-pack' standard input
-  bytes stdin = 2;
-  // Prevent re-use of field id 3 and/or the "git_config_parameters" name
-  reserved 3;
-  reserved "git_config_parameters";
-  // Parameters to use with git -c (key=value pairs)
-  repeated string git_config_options = 4;
-
-  // Git protocol version
-  string git_protocol = 5;
-
-  // mark call link
-  string app_session = 6;
-}
-
-message SSHUploadPackResponse {
-  // A chunk of raw data from 'git upload-pack' standard output
-  bytes stdout = 1;
-  // A chunk of raw data from 'git upload-pack' standard error
-  bytes stderr = 2;
-  // This field may be nil. This is intentional: only when the remote
-  // command has finished can we return its exit status.
-  ExitStatus exit_status = 3;
-}
-
 message SSHUploadPackWithSidechannelRequest {
   // 'repository' must be present in the first message.
   Repository repository = 1 [(target_repository)=true];
@@ -74,6 +39,9 @@ message SSHUploadPackWithSidechannelRequest {
 
   // Git protocol version
   string git_protocol = 3;
+
+  // mark call link
+  string app_session = 4;
 }
 
 // SSHUploadPackWithSidechannelResponse is a response for the SSHUploadPackWithSidechannel RPC.

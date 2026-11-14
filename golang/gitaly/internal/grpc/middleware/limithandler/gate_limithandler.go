@@ -53,10 +53,10 @@ var (
 	ErrTooManyWriteConnections = errors.New("Storage server too many write connections")
 
 	GateReadOperationsMap = map[string]int{
-		"/gitaly.SSHService/SSHUploadPack":            1,
-		"/gitaly.SSHService/SSHUploadArchive":         1,
-		"/gitaly.SmartHTTPService/InfoRefsUploadPack": 1,
-		"/gitaly.SmartHTTPService/PostUploadPack":     1,
+		"/gitaly.SSHService/SSHUploadPackWithSidechannel":        1,
+		"/gitaly.SSHService/SSHUploadArchive":                    1,
+		"/gitaly.SmartHTTPService/InfoRefsUploadPack":            1,
+		"/gitaly.SmartHTTPService/PostUploadPackWithSidechannel": 1,
 	}
 
 	GateWriteOperationsMap = map[string]int{

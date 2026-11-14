@@ -66,6 +66,11 @@ type SidechannelConn interface {
 	CloseWrite() error
 }
 
+// ErrSidechannelCallbackDidNotRun is returned by SidechannelWaiter.Close()
+// when the sidechannel callback never ran because the server never opened
+// the sidechannel, e.g. because the RPC failed first.
+var ErrSidechannelCallbackDidNotRun = sidechannel.ErrCallbackDidNotRun
+
 // TestSidechannelServer allows downstream consumers of this package to
 // create mock sidechannel gRPC servers.
 func TestSidechannelServer(

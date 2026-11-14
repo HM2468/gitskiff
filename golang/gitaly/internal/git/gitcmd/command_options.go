@@ -17,7 +17,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/x509"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -249,25 +248,10 @@ func WithGlobalOption(opts ...GlobalOption) CmdOpt {
 	}
 }
 
-// WithInternalFetch returns an option which sets up git-fetch(1) to fetch from another internal
-// Gitaly node.
-func WithInternalFetch(req *gitalypb.SSHUploadPackRequest) CmdOpt {
-	return withInternalFetch(req, false)
-}
-
 // WithInternalFetchWithSidechannel returns an option which sets up git-fetch(1) to fetch from
 // another internal Gitaly node. In contrast to WithInternalFetch, this will call
 // SSHUploadPackWithSidechannel instead of SSHUploadPack.
 func WithInternalFetchWithSidechannel(req *gitalypb.SSHUploadPackWithSidechannelRequest) CmdOpt {
-	return withInternalFetch(req, true)
-}
-
-type repoScopedRequest interface {
-	proto.Message
-	GetRepository() *gitalypb.Repository
-}
-
-func withInternalFetch(req repoScopedRequest, withSidechannel bool) func(ctx context.Context, cfg config.Cfg, _ CommandFactory, c *cmdCfg) error {
 	return func(ctx context.Context, cfg config.Cfg, _ CommandFactory, c *cmdCfg) error {
 		payload, err := protojson.Marshal(req)
 		if err != nil {
@@ -304,10 +288,6 @@ func withInternalFetch(req repoScopedRequest, withSidechannel bool) func(ctx con
 			fmt.Sprintf("%s=%s", x509.SSLCertDir, os.Getenv(x509.SSLCertDir)),
 			fmt.Sprintf("%s=%s", x509.SSLCertFile, os.Getenv(x509.SSLCertFile)),
 		)
-
-		if withSidechannel {
-			c.env = append(c.env, "GITALY_USE_SIDECHANNEL=1")
-		}
 
 		return nil
 	}

@@ -47,6 +47,7 @@ module IntegrationPlan
         git: %w[
           integration/git/http_push_pull_test.rb
           integration/git/ssh_test.rb
+          integration/git/transport_features_test.rb
           integration/git/lfs_test.rb
           integration/git/push_rules_test.rb
           integration/git/push_validation_objects_test.rb

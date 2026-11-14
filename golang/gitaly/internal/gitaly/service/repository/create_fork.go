@@ -48,7 +48,7 @@ func (s *server) CreateFork(ctx context.Context, req *gitalypb.CreateForkRequest
 				gitcmd.InternalGitalyURL,
 				targetPath,
 			},
-		}, gitcmd.WithInternalFetch(&gitalypb.SSHUploadPackRequest{
+		}, gitcmd.WithInternalFetchWithSidechannel(&gitalypb.SSHUploadPackWithSidechannelRequest{
 			Repository: sourceRepository,
 		}), gitcmd.WithDisabledHooks())
 		if err != nil {

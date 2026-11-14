@@ -1,6 +1,7 @@
 package ssh
 
 import (
+	"context"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -9,6 +10,7 @@ import (
 	hookservice "gitskiff.dev/gitaly/v15/internal/gitaly/service/hook"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service/objectpool"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service/repository"
+	"gitskiff.dev/gitaly/v15/internal/grpc/sidechannel"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
@@ -35,6 +37,16 @@ func runSSHServerWithOptions(t *testing.T, cfg config.Cfg, opts []ServerOpt, ser
 
 func newSSHClient(t *testing.T, serverSocketPath string) gitalypb.SSHServiceClient {
 	conn, err := grpc.Dial(serverSocketPath, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		testhelper.MustClose(t, conn)
+	})
+
+	return gitalypb.NewSSHServiceClient(conn)
+}
+
+func newSSHClientWithSidechannel(t *testing.T, ctx context.Context, registry *sidechannel.Registry, serverSocketPath string) gitalypb.SSHServiceClient {
+	conn, err := sidechannel.Dial(ctx, registry, testhelper.SharedLogger(t), serverSocketPath, nil)
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		testhelper.MustClose(t, conn)

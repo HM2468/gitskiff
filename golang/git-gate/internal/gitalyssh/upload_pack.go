@@ -4,39 +4,22 @@ import (
 	"context"
 	"io"
 
+	"gitgate/internal/proxy"
+	"gitskiff.dev/gitaly/v15/client"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
-	"gitskiff.dev/gitaly/v15/streamio"
 	"google.golang.org/grpc"
 )
 
 // UploadPack proxies an SSH git-upload-pack (git fetch) session to Gitaly
-func UploadPack(ctx context.Context, conn *grpc.ClientConn, stdin io.Reader, stdout, stderr io.Writer, req *gitalypb.SSHUploadPackRequest) (int32, int64, int64, error) {
-	ctx2, cancel := context.WithCancel(ctx)
-	defer cancel()
+// over the sidechannel RPC: the pack exchange flows over a raw stream
+// multiplexed on the gRPC connection. The stdin/stdout counters feed the
+// session access log.
+func UploadPack(ctx context.Context, conn *grpc.ClientConn, registry *client.SidechannelRegistry,
+	stdin io.Reader, stdout, stderr io.Writer, req *gitalypb.SSHUploadPackWithSidechannelRequest) (int32, int64, int64, error) {
 
-	ssh := gitalypb.NewSSHServiceClient(conn)
-	uploadPackStream, err := ssh.SSHUploadPack(ctx2)
-	if err != nil {
-		return 0, 0, 0, err
-	}
+	reqCounter := &proxy.CountingReader{R: stdin}
+	resCounter := &proxy.CountingWriter{W: stdout}
 
-	if err = uploadPackStream.Send(req); err != nil {
-		return 0, 0, 0, err
-	}
-
-	inWriter := streamio.NewWriter(func(p []byte) error {
-		return uploadPackStream.Send(&gitalypb.SSHUploadPackRequest{Stdin: p})
-	})
-
-	var reqBytes int64 = 0
-	code, resBytes, err := Handler(func() (StdoutStderrResponse, error) {
-		return uploadPackStream.Recv()
-	}, func(errC chan error) {
-		b, errRecv := io.Copy(inWriter, stdin)
-		reqBytes += b
-		uploadPackStream.CloseSend()
-		errC <- errRecv
-	}, stdout, stderr)
-
-	return code, reqBytes, resBytes, err
+	result, err := client.UploadPackWithSidechannelWithResult(ctx, conn, registry, reqCounter, resCounter, stderr, req)
+	return result.ExitCode, reqCounter.N, resCounter.N, err
 }

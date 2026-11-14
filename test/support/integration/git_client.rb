@@ -157,6 +157,20 @@ module IntegrationTests
       clone_into_tmpdir(repo, user:, **url_options).first
     end
 
+    # A clone with extra git options, for the transport-feature cases:
+    # config: one-off -c options placed before the subcommand (e.g.
+    # 'protocol.version' => '0'), clone_flags: extra 'git clone' flags
+    # (--depth=1, --filter=blob:none). Fails the case on error.
+    def git_clone_with(repo, clone_flags = [], config: {}, user: alice, **url_options)
+      GitClient.ensure_stack!
+      dir = Dir.mktmpdir('gitskiff-itest-clone-')
+      (@working_copy_dirs ||= []) << dir
+      global = config.flat_map { |key, value| ['-c', "#{key}=#{value}"] }
+      result = run_git(*global, 'clone', '--quiet', *clone_flags, git_url(repo, user:, **url_options), dir)
+      assert result.success?, "git clone #{clone_flags.join(' ')} of #{repo_label(repo)} failed:\n#{result.output}"
+      WorkingCopy.new(dir:, repo:, user:)
+    end
+
     # files: { path => content } (nil content removes the path). branch:
     # switches to it first — checked out from origin when it exists there,
     # created from the current HEAD otherwise. Returns the new commit sha.

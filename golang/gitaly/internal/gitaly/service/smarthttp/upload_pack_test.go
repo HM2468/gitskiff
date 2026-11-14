@@ -24,7 +24,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
-	"gitskiff.dev/gitaly/v15/streamio"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
@@ -35,7 +34,7 @@ const (
 )
 
 type (
-	requestMaker func(ctx context.Context, t *testing.T, serverSocketPath, token string, in *gitalypb.PostUploadPackRequest, body io.Reader) (*bytes.Buffer, error)
+	requestMaker func(ctx context.Context, t *testing.T, serverSocketPath, token string, in *gitalypb.PostUploadPackWithSidechannelRequest, body io.Reader) (*bytes.Buffer, error)
 )
 
 func runTestWithAndWithoutConfigOptions(
@@ -53,12 +52,6 @@ func runTestWithAndWithoutConfigOptions(
 			tf(t, ctx, makeRequest, opts...)
 		})
 	}
-}
-
-func TestServer_PostUpload(t *testing.T) {
-	t.Parallel()
-
-	runTestWithAndWithoutConfigOptions(t, testServerPostUpload, makePostUploadPackRequest, testcfg.WithPackObjectsCacheEnabled())
 }
 
 func TestServer_PostUploadWithChannel(t *testing.T) {
@@ -94,7 +87,7 @@ func testServerPostUpload(t *testing.T, ctx context.Context, makeRequest request
 	gittest.WritePktlineString(t, requestBuffer, fmt.Sprintf("have %s\n", oldCommit))
 	gittest.WritePktlineFlush(t, requestBuffer)
 
-	req := &gitalypb.PostUploadPackRequest{Repository: repo}
+	req := &gitalypb.PostUploadPackWithSidechannelRequest{Repository: repo}
 	responseBuffer, err := makeRequest(ctx, t, cfg.SocketPath, cfg.Auth.Token, req, requestBuffer)
 	require.NoError(t, err)
 
@@ -110,12 +103,6 @@ func testServerPostUpload(t *testing.T, ctx context.Context, makeRequest request
 	metric, err := negotiationMetrics.GetMetricWithLabelValues("have")
 	require.NoError(t, err)
 	require.Equal(t, 1.0, promtest.ToFloat64(metric))
-}
-
-func TestServer_PostUploadPack_gitConfigOptions(t *testing.T) {
-	t.Parallel()
-
-	runTestWithAndWithoutConfigOptions(t, testServerPostUploadPackGitConfigOptions, makePostUploadPackRequest, testcfg.WithPackObjectsCacheEnabled())
 }
 
 func TestServer_PostUploadPackSidechannel_gitConfigOptions(t *testing.T) {
@@ -154,7 +141,7 @@ func testServerPostUploadPackGitConfigOptions(t *testing.T, ctx context.Context,
 	gittest.WritePktlineFlush(t, requestBody)
 
 	t.Run("sanity check: ref exists and can be fetched", func(t *testing.T) {
-		rpcRequest := &gitalypb.PostUploadPackRequest{Repository: repo}
+		rpcRequest := &gitalypb.PostUploadPackWithSidechannelRequest{Repository: repo}
 
 		response, err := makeRequest(ctx, t, cfg.SocketPath, cfg.Auth.Token, rpcRequest, bytes.NewReader(requestBody.Bytes()))
 		require.NoError(t, err)
@@ -163,7 +150,7 @@ func testServerPostUploadPackGitConfigOptions(t *testing.T, ctx context.Context,
 	})
 
 	t.Run("failing request because of hidden ref config", func(t *testing.T) {
-		rpcRequest := &gitalypb.PostUploadPackRequest{
+		rpcRequest := &gitalypb.PostUploadPackWithSidechannelRequest{
 			Repository: repo,
 			GitConfigOptions: []string{
 				"uploadpack.hideRefs=refs/hidden",
@@ -178,12 +165,6 @@ func testServerPostUploadPackGitConfigOptions(t *testing.T, ctx context.Context,
 		expected := fmt.Sprintf("0049ERR upload-pack: not our ref %v", hiddenID)
 		require.Equal(t, expected, response.String(), "Ref is hidden, expected error message did not appear")
 	})
-}
-
-func TestServer_PostUploadPack_gitProtocol(t *testing.T) {
-	t.Parallel()
-
-	runTestWithAndWithoutConfigOptions(t, testServerPostUploadPackGitProtocol, makePostUploadPackRequest, testcfg.WithPackObjectsCacheEnabled())
 }
 
 func TestServer_PostUploadPackWithSidechannel_gitProtocol(t *testing.T) {
@@ -212,7 +193,7 @@ func testServerPostUploadPackGitProtocol(t *testing.T, ctx context.Context, make
 	gittest.WritePktlineString(t, requestBody, "symrefs\n")
 	gittest.WritePktlineFlush(t, requestBody)
 
-	rpcRequest := &gitalypb.PostUploadPackRequest{
+	rpcRequest := &gitalypb.PostUploadPackWithSidechannelRequest{
 		Repository:  repo,
 		GitProtocol: gitcmd.ProtocolV2,
 	}
@@ -227,12 +208,6 @@ func testServerPostUploadPackGitProtocol(t *testing.T, ctx context.Context, make
 // This test is here because git-upload-pack returns a non-zero exit code
 // on 'deepen' requests even though the request is being handled just
 // fine from the client perspective.
-func TestServer_PostUploadPack_suppressDeepenExitError(t *testing.T) {
-	t.Parallel()
-
-	runTestWithAndWithoutConfigOptions(t, testServerPostUploadPackSuppressDeepenExitError, makePostUploadPackRequest, testcfg.WithPackObjectsCacheEnabled())
-}
-
 func TestServer_PostUploadPackWithSidechannel_suppressDeepenExitError(t *testing.T) {
 	t.Parallel()
 
@@ -252,19 +227,12 @@ func testServerPostUploadPackSuppressDeepenExitError(t *testing.T, ctx context.C
 	gittest.WritePktlineString(t, requestBody, "deepen 1")
 	gittest.WritePktlineFlush(t, requestBody)
 
-	rpcRequest := &gitalypb.PostUploadPackRequest{Repository: repo}
+	rpcRequest := &gitalypb.PostUploadPackWithSidechannelRequest{Repository: repo}
 	response, err := makeRequest(ctx, t, cfg.SocketPath, cfg.Auth.Token, rpcRequest, requestBody)
 
 	// This assertion is the main reason this test exists.
 	assert.NoError(t, err)
 	assert.Equal(t, `0034shallow e63f41fe459e62e1228fcef60d7189127aeba95a0000`, response.String())
-}
-
-func TestServer_PostUploadPack_usesPackObjectsHook(t *testing.T) {
-	t.Parallel()
-	ctx := testhelper.Context(t)
-
-	testServerPostUploadPackUsesPackObjectsHook(t, ctx, makePostUploadPackRequest)
 }
 
 func TestServer_PostUploadPackWithSidechannel_usesPackObjectsHook(t *testing.T) {
@@ -305,65 +273,13 @@ func testServerPostUploadPackUsesPackObjectsHook(t *testing.T, ctx context.Conte
 	gittest.WritePktlineString(t, requestBuffer, fmt.Sprintf("have %s\n", oldHead))
 	gittest.WritePktlineFlush(t, requestBuffer)
 
-	_, err := makeRequest(ctx, t, cfg.SocketPath, cfg.Auth.Token, &gitalypb.PostUploadPackRequest{
+	_, err := makeRequest(ctx, t, cfg.SocketPath, cfg.Auth.Token, &gitalypb.PostUploadPackWithSidechannelRequest{
 		Repository: repo,
 	}, requestBuffer)
 	require.NoError(t, err)
 
 	contents := testhelper.MustReadFile(t, outputPath)
 	require.Equal(t, "I was invoked\n", string(contents))
-}
-
-func TestServer_PostUploadPack_validation(t *testing.T) {
-	t.Parallel()
-
-	runTestWithAndWithoutConfigOptions(t, testServerPostUploadPackValidation, makePostUploadPackRequest, testcfg.WithPackObjectsCacheEnabled())
-}
-
-func testServerPostUploadPackValidation(t *testing.T, ctx context.Context, makeRequest requestMaker, opts ...testcfg.Option) {
-	cfg := testcfg.Build(t, opts...)
-	serverSocketPath := runSmartHTTPServer(t, cfg)
-
-	for _, tc := range []struct {
-		desc    string
-		request *gitalypb.PostUploadPackRequest
-		code    codes.Code
-	}{
-		{
-			desc: "Repository doesn't exist",
-			request: &gitalypb.PostUploadPackRequest{
-				Repository: &gitalypb.Repository{StorageName: "fake", RelativePath: "path"},
-			},
-			code: codes.InvalidArgument,
-		},
-		{
-			desc:    "Repository is nil",
-			request: &gitalypb.PostUploadPackRequest{Repository: nil},
-			code:    codes.InvalidArgument,
-		},
-		{
-			desc: "Data exists on first request",
-			request: &gitalypb.PostUploadPackRequest{
-				Repository: &gitalypb.Repository{
-					StorageName:  cfg.Storages[0].Name,
-					RelativePath: "path/to/repo",
-				},
-				Data: []byte("Fail"),
-			},
-			code: func() codes.Code {
-				if testhelper.IsPraefectEnabled() {
-					return codes.NotFound
-				}
-
-				return codes.InvalidArgument
-			}(),
-		},
-	} {
-		t.Run(tc.desc, func(t *testing.T) {
-			_, err := makeRequest(ctx, t, serverSocketPath, cfg.Auth.Token, tc.request, bytes.NewBuffer(nil))
-			testhelper.RequireGrpcCode(t, err, tc.code)
-		})
-	}
 }
 
 func TestServer_PostUploadPackSidechannel_validation(t *testing.T) {
@@ -376,7 +292,7 @@ func testServerPostUploadPackWithSideChannelValidation(t *testing.T, ctx context
 	cfg := testcfg.Build(t, opts...)
 	serverSocketPath := runSmartHTTPServer(t, cfg)
 
-	rpcRequests := []*gitalypb.PostUploadPackRequest{
+	rpcRequests := []*gitalypb.PostUploadPackWithSidechannelRequest{
 		{Repository: &gitalypb.Repository{StorageName: "fake", RelativePath: "path"}}, // Repository doesn't exist
 		{Repository: nil}, // Repository is nil
 	}
@@ -428,12 +344,6 @@ func extractPackDataFromResponse(t *testing.T, buf *bytes.Buffer) ([]byte, int, 
 	return pack, version, entries
 }
 
-func TestServer_PostUploadPack_partialClone(t *testing.T) {
-	t.Parallel()
-
-	runTestWithAndWithoutConfigOptions(t, testServerPostUploadPackPartialClone, makePostUploadPackRequest, testcfg.WithPackObjectsCacheEnabled())
-}
-
 func TestServer_PostUploadPackWithSidechannel_partialClone(t *testing.T) {
 	t.Parallel()
 
@@ -464,7 +374,7 @@ func testServerPostUploadPackPartialClone(t *testing.T, ctx context.Context, mak
 	gittest.WritePktlineString(t, &requestBuffer, "done\n")
 	gittest.WritePktlineFlush(t, &requestBuffer)
 
-	req := &gitalypb.PostUploadPackRequest{Repository: repo}
+	req := &gitalypb.PostUploadPackWithSidechannelRequest{Repository: repo}
 	responseBuffer, err := makeRequest(ctx, t, cfg.SocketPath, cfg.Auth.Token, req, &requestBuffer)
 	require.NoError(t, err)
 
@@ -488,13 +398,6 @@ func testServerPostUploadPackPartialClone(t *testing.T, ctx context.Context, mak
 	metric, err := negotiationMetrics.GetMetricWithLabelValues("filter")
 	require.NoError(t, err)
 	require.Equal(t, 1.0, promtest.ToFloat64(metric))
-}
-
-func TestServer_PostUploadPack_allowAnySHA1InWant(t *testing.T) {
-	t.Parallel()
-	ctx := testhelper.Context(t)
-
-	testServerPostUploadPackAllowAnySHA1InWant(t, ctx, makePostUploadPackRequest)
 }
 
 func TestServer_PostUploadPackWithSidechannel_allowAnySHA1InWant(t *testing.T) {
@@ -522,7 +425,7 @@ func testServerPostUploadPackAllowAnySHA1InWant(t *testing.T, ctx context.Contex
 	gittest.WritePktlineString(t, &requestBuffer, "done\n")
 	gittest.WritePktlineFlush(t, &requestBuffer)
 
-	req := &gitalypb.PostUploadPackRequest{Repository: repo}
+	req := &gitalypb.PostUploadPackWithSidechannelRequest{Repository: repo}
 	responseBuffer, err := makeRequest(ctx, t, cfg.SocketPath, cfg.Auth.Token, req, &requestBuffer)
 	require.NoError(t, err)
 
@@ -534,34 +437,6 @@ func testServerPostUploadPackAllowAnySHA1InWant(t *testing.T, ctx context.Contex
 	)
 
 	gittest.RequireObjectExists(t, cfg, localRepoPath, newCommit)
-}
-
-func makePostUploadPackRequest(ctx context.Context, t *testing.T, serverSocketPath, token string, in *gitalypb.PostUploadPackRequest, body io.Reader) (*bytes.Buffer, error) {
-	client := newSmartHTTPClient(t, serverSocketPath, token)
-
-	stream, err := client.PostUploadPack(ctx)
-	require.NoError(t, err)
-
-	require.NoError(t, stream.Send(in))
-
-	if body != nil {
-		sw := streamio.NewWriter(func(p []byte) error {
-			return stream.Send(&gitalypb.PostUploadPackRequest{Data: p})
-		})
-
-		_, err = io.Copy(sw, body)
-		require.NoError(t, err)
-		require.NoError(t, stream.CloseSend())
-	}
-
-	responseBuffer := &bytes.Buffer{}
-	rr := streamio.NewReader(func() ([]byte, error) {
-		resp, err := stream.Recv()
-		return resp.GetData(), err
-	})
-	_, err = io.Copy(responseBuffer, rr)
-
-	return responseBuffer, err
 }
 
 func dialSmartHTTPServerWithSidechannel(t *testing.T, serverSocketPath, token string, registry *sidechannel.Registry) *grpc.ClientConn {
@@ -579,7 +454,7 @@ func dialSmartHTTPServerWithSidechannel(t *testing.T, serverSocketPath, token st
 	return conn
 }
 
-func makePostUploadPackWithSidechannelRequest(ctx context.Context, t *testing.T, serverSocketPath, token string, in *gitalypb.PostUploadPackRequest, body io.Reader) (*bytes.Buffer, error) {
+func makePostUploadPackWithSidechannelRequest(ctx context.Context, t *testing.T, serverSocketPath, token string, rpcRequest *gitalypb.PostUploadPackWithSidechannelRequest, body io.Reader) (*bytes.Buffer, error) {
 	t.Helper()
 
 	registry := sidechannel.NewRegistry()
@@ -614,11 +489,6 @@ func makePostUploadPackWithSidechannelRequest(ctx context.Context, t *testing.T,
 	})
 	defer waiter.Close()
 
-	rpcRequest := &gitalypb.PostUploadPackWithSidechannelRequest{
-		Repository:       in.GetRepository(),
-		GitConfigOptions: in.GetGitConfigOptions(),
-		GitProtocol:      in.GetGitProtocol(),
-	}
 	_, err := client.PostUploadPackWithSidechannel(ctxOut, rpcRequest)
 	if err == nil {
 		require.NoError(t, waiter.Close())

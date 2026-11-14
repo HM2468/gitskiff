@@ -12,9 +12,12 @@ import (
 	"gitgate/internal/gate"
 	"gitgate/internal/logging"
 	"gitgate/internal/proxy"
+	"gitskiff.dev/gitaly/v15/client"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"gitskiff.dev/gitaly/v15/streamio"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 const (
@@ -151,10 +154,12 @@ func (app *App) transferInfoRefs(w http.ResponseWriter, r *http.Request, transpo
 	logger.AccessWithFormat(logMsg)
 }
 
-// transferPack proxies POST /git-upload-pack and /git-receive-pack.
+// transferPack proxies POST /git-upload-pack and /git-receive-pack. The
+// context follows the client connection: a client disconnect cancels the
+// gRPC call and frees the git process on the storage node.
 func (app *App) transferPack(w http.ResponseWriter, r *http.Request, transport *TransportContext) {
 	logMsg := transport.LogMsg
-	ctx, cancel := context.WithTimeout(context.Background(), config.GRPC.Timeout)
+	ctx, cancel := context.WithTimeout(r.Context(), config.GRPC.Timeout)
 	defer cancel()
 	conn, err := app.dialGRPC(ctx, transport)
 	if err != nil {
@@ -174,36 +179,89 @@ func (app *App) transferPack(w http.ResponseWriter, r *http.Request, transport *
 	}
 }
 
-// postUploadPack streams one upload-pack exchange. It returns an error
-// for the caller to log; mid-stream failures are logged there too.
+// postUploadPack streams one upload-pack exchange over the sidechannel
+// RPC: the packfile negotiation and pack data flow over a raw stream
+// multiplexed on the gRPC connection instead of gRPC messages. It returns
+// an error message for the caller to render; failures after the response
+// started are logged here instead.
 func (app *App) postUploadPack(ctx context.Context, smartClient gitalypb.SmartHTTPServiceClient,
 	w http.ResponseWriter, r *http.Request, transport *TransportContext, logMsg logging.LogMsg) string {
 
-	stream, err := smartClient.PostUploadPack(ctx)
-	if err != nil {
-		return gate.StrCat("Build grpc client error: ", err.Error())
+	body := r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		gz, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return gate.StrCat("Build gzip body error: ", err.Error())
+		}
+		body = gz
+	}
+	defer body.Close()
+	begin := time.Now().UnixNano()
+
+	reqCounter := &proxy.CountingReader{R: body}
+	resCounter := &proxy.CountingWriter{W: w}
+
+	// exchange runs one sidechannel round trip.
+	exchange := func() error {
+		ctx, waiter := app.sidechannelRegistry.Register(ctx, func(conn client.SidechannelConn) error {
+			// The request body flows first; half-close to signal its end,
+			// then drain the response until the server closes.
+			w.Header().Set("Content-Type", contentTypePackDownload)
+			if _, err := proxy.CopyTo(conn, reqCounter); err != nil {
+				return err
+			}
+			if err := conn.CloseWrite(); err != nil {
+				return err
+			}
+			_, err := proxy.CopyTo(resCounter, conn)
+			return err
+		})
+		defer func() {
+			// After an RPC error the callback never ran; that is expected
+			// and must not mask the RPC error.
+			_ = waiter.Close()
+		}()
+
+		req := &gitalypb.PostUploadPackWithSidechannelRequest{
+			Repository:       transport.repository(),
+			GitConfigOptions: transport.gitConfigOptions(),
+			GitProtocol:      transport.GitProtocol,
+			AppSession:       logMsg.Session,
+		}
+		if _, err := smartClient.PostUploadPackWithSidechannel(ctx, req); err != nil {
+			return err
+		}
+		return waiter.Close()
 	}
 
-	err = stream.Send(&gitalypb.PostUploadPackRequest{
-		Repository:       transport.repository(),
-		GitConfigOptions: transport.gitConfigOptions(),
-		GitProtocol:      transport.GitProtocol,
-		AppSession:       logMsg.Session,
-	})
+	err := exchange()
+	// The server reports retryable sidechannel failures as Unavailable;
+	// retry once, but only while nothing has reached the client.
+	if err != nil && resCounter.N == 0 && reqCounter.N == 0 && status.Code(err) == codes.Unavailable {
+		err = exchange()
+	}
+	if status.Code(err) == codes.Canceled {
+		// the client closed the socket; nothing to report
+		return ""
+	}
 	if err != nil {
-		return gate.StrCat("Build grpc client error: ", err.Error())
+		logMsg.ResponseCode = http.StatusInternalServerError
+		logMsg.ErrorMsg = gate.StrCat("Grpc upload pack error: ", err.Error())
+		logger.ErrorWithFormat(logMsg)
+		if resCounter.N > 0 {
+			// The pack stream already started; the response cannot be
+			// turned into an error page.
+			return ""
+		}
+		return logMsg.ErrorMsg
 	}
 
-	// Upload-pack requests carry no extra headers, so the copy loop is
-	// shared below.
-	return app.streamPackBody(w, r, transport, logMsg,
-		func(p []byte) error { return stream.Send(&gitalypb.PostUploadPackRequest{Data: p}) },
-		stream.CloseSend,
-		func() ([]byte, error) {
-			resp, err := stream.Recv()
-			return resp.GetData(), err
-		},
-	)
+	logMsg.ResBytes = resCounter.N
+	logMsg.ReqBytes = reqCounter.N
+	logMsg.ResponseCode = http.StatusOK
+	logMsg.ProcessingTime = (time.Now().UnixNano() - begin) / 1000000
+	logger.AccessWithFormat(logMsg)
+	return ""
 }
 
 // postReceivePack streams one receive-pack exchange (push).
@@ -239,9 +297,10 @@ func (app *App) postReceivePack(ctx context.Context, smartClient gitalypb.SmartH
 	)
 }
 
-// streamPackBody is the shared pack exchange: forward the (optionally
-// gzipped) request body to gitaly, then copy the response back. It
-// returns the error to log, or nil on success (which logs access).
+// streamPackBody streams one receive-pack exchange: forward the
+// (optionally gzipped) request body to gitaly, then copy the response
+// back. It returns the error to log, or nil on success (which logs
+// access).
 func (app *App) streamPackBody(w http.ResponseWriter, r *http.Request, transport *TransportContext, logMsg logging.LogMsg,
 	send func([]byte) error, closeSend func() error, recv func() ([]byte, error)) string {
 

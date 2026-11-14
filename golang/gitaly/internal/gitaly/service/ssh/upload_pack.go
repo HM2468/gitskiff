@@ -2,7 +2,6 @@ package ssh
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -12,69 +11,14 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/git/pktline"
 	"gitskiff.dev/gitaly/v15/internal/git/stats"
-	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/grpc/sidechannel"
 	"gitskiff.dev/gitaly/v15/internal/helper"
-	"gitskiff.dev/gitaly/v15/internal/log"
 	"gitskiff.dev/gitaly/v15/internal/stream"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
-	"gitskiff.dev/gitaly/v15/streamio"
 )
 
-func (s *server) SSHUploadPack(stream gitalypb.SSHService_SSHUploadPackServer) error {
-	ctx := stream.Context()
-
-	req, err := stream.Recv() // First request contains Repository only
-	if err != nil {
-		return structerr.NewInternal("%w", err)
-	}
-
-	s.logger.WithFields(log.Fields{
-		"GlRepository":     req.GetRepository().GetGlRepository(),
-		"GitConfigOptions": req.GetGitConfigOptions(),
-		"GitProtocol":      req.GetGitProtocol(),
-	}).DebugContext(ctx, "SSHUploadPack")
-
-	if err = validateFirstUploadPackRequest(ctx, s.locator, req); err != nil {
-		return structerr.NewInvalidArgument("%w", err)
-	}
-
-	stdin := streamio.NewReader(func() ([]byte, error) {
-		request, err := stream.Recv()
-		return request.GetStdin(), err
-	})
-
-	// gRPC doesn't allow concurrent writes to a stream, so we need to
-	// synchronize writing stdout and stderr.
-	var m sync.Mutex
-	stdout := streamio.NewSyncWriter(&m, func(p []byte) error {
-		return stream.Send(&gitalypb.SSHUploadPackResponse{Stdout: p})
-	})
-	stderr := streamio.NewSyncWriter(&m, func(p []byte) error {
-		return stream.Send(&gitalypb.SSHUploadPackResponse{Stderr: p})
-	})
-
-	if _, status, err := s.sshUploadPack(ctx, req, stdin, stdout, stderr); err != nil {
-		if errSend := stream.Send(&gitalypb.SSHUploadPackResponse{
-			ExitStatus: &gitalypb.ExitStatus{Value: int32(status)},
-		}); errSend != nil {
-			s.logger.WithError(errSend).ErrorContext(ctx, "send final status code")
-		}
-
-		return structerr.NewInternal("%w", err)
-	}
-
-	return nil
-}
-
-type sshUploadPackRequest interface {
-	GetRepository() *gitalypb.Repository
-	GetGitConfigOptions() []string
-	GetGitProtocol() string
-}
-
-func (s *server) sshUploadPack(ctx context.Context, req sshUploadPackRequest, stdin io.Reader, stdout, stderr io.Writer) (negotiation *stats.PackfileNegotiation, _ int, _ error) {
+func (s *server) sshUploadPack(ctx context.Context, req *gitalypb.SSHUploadPackWithSidechannelRequest, stdin io.Reader, stdout, stderr io.Writer) (negotiation *stats.PackfileNegotiation, _ int, _ error) {
 	repoProto := req.GetRepository()
 
 	repo := s.localrepo(repoProto)
@@ -159,17 +103,6 @@ func (s *server) sshUploadPack(ctx context.Context, req sshUploadPackRequest, st
 	return nil, 0, nil
 }
 
-func validateFirstUploadPackRequest(ctx context.Context, locator storage.Locator, req *gitalypb.SSHUploadPackRequest) error {
-	if err := locator.ValidateRepository(req.GetRepository()); err != nil {
-		return err
-	}
-	if req.Stdin != nil {
-		return errors.New("non-empty stdin in first request")
-	}
-
-	return nil
-}
-
 type largeBufferReaderFrom struct {
 	io.Writer
 }
@@ -179,9 +112,13 @@ func (rf *largeBufferReaderFrom) ReadFrom(r io.Reader) (int64, error) {
 }
 
 func (s *server) SSHUploadPackWithSidechannel(ctx context.Context, req *gitalypb.SSHUploadPackWithSidechannelRequest) (*gitalypb.SSHUploadPackWithSidechannelResponse, error) {
+	if err := s.locator.ValidateRepository(req.GetRepository()); err != nil {
+		return nil, structerr.NewInvalidArgument("%w", err)
+	}
+
 	conn, err := sidechannel.OpenSidechannel(ctx)
 	if err != nil {
-		return nil, structerr.NewAborted("opennig sidechannel: %w", err)
+		return nil, structerr.NewInternal("opennig sidechannel: %w", err)
 	}
 	defer conn.Close()
 

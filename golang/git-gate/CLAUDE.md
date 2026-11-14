@@ -157,12 +157,12 @@ The gates proxy all git data to a **Gitaly** gRPC server (GitLab's git storage d
 
 | gRPC Service | Methods |
 |-------------|---------|
-| `SmartHTTPService` | `InfoRefsUploadPack`, `InfoRefsReceivePack`, `PostUploadPack`, `PostReceivePack` |
-| `SSHService` | `SSHUploadPack`, `SSHReceivePack`, `SSHUploadArchive` |
+| `SmartHTTPService` | `InfoRefsUploadPack`, `InfoRefsReceivePack`, `PostUploadPackWithSidechannel`, `PostReceivePack` |
+| `SSHService` | `SSHUploadPackWithSidechannel`, `SSHReceivePack`, `SSHUploadArchive` |
 | `CommitService` | `TreeEntry` (raw file), `FindCommit` (archive) |
 | `RepositoryService` | `GetArchive` |
 
-Connection is pooled (`gitskiff.dev/gitaly/v15/client/pool.go`, via local `../gitaly` replace). Transport is `tcp://host:port`, optionally with a bearer token.
+Connection is pooled (`gitskiff.dev/gitaly/v15/client/pool.go`, via local `../gitaly` replace). Transport is `tcp://host:port`, optionally with a bearer token. The pool's dialer wraps every connection with the sidechannel handshaker (`client.DialSidechannel` + one `SidechannelRegistry` per server), so both upload-pack RPCs exchange their pack data over a raw yamux stream multiplexed on the gRPC connection instead of gRPC messages; access-log byte counts come from `proxy.CountingReader`/`CountingWriter` around the client-facing streams.
 
 ---
 

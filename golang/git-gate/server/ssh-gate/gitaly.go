@@ -65,14 +65,14 @@ func (app *App) streamUploadPack(sess *Session, tc *TransportContext) (int, erro
 		return statusNotice, fmt.Errorf("Get grpc conn error: %s", err.Error())
 	}
 
-	req := &gitalypb.SSHUploadPackRequest{
+	req := &gitalypb.SSHUploadPackWithSidechannelRequest{
 		Repository:       tc.repository(),
 		GitProtocol:      tc.GitProtocol,
 		GitConfigOptions: tc.gitConfigOptions(),
 		AppSession:       sess.LogMsg.Session,
 	}
 
-	_, reqBytes, resBytes, err := gitalyssh.UploadPack(ctx, conn, sess.sess, sess.sess, sess.sess.Stderr(), req)
+	_, reqBytes, resBytes, err := gitalyssh.UploadPack(ctx, conn, app.sidechannelRegistry, sess.sess, sess.sess, sess.sess.Stderr(), req)
 	if err != nil {
 		return statusNotice, fmt.Errorf("Grpc Upload Pack error: %s", err.Error())
 	}

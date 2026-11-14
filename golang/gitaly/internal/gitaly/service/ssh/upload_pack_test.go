@@ -3,6 +3,7 @@ package ssh
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -12,11 +13,13 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	promtest "github.com/prometheus/client_golang/prometheus/testutil"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitskiff.dev/gitaly/v15/internal/git"
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
+	"gitskiff.dev/gitaly/v15/internal/grpc/sidechannel"
 	"gitskiff.dev/gitaly/v15/internal/helper/text"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
@@ -34,7 +37,6 @@ type cloneCommand struct {
 	gitConfig    string
 	gitProtocol  string
 	cfg          config.Cfg
-	sidechannel  bool
 }
 
 func runTestWithAndWithoutConfigOptions(t *testing.T, tf func(t *testing.T, opts ...testcfg.Option), opts ...testcfg.Option) {
@@ -48,7 +50,7 @@ func runTestWithAndWithoutConfigOptions(t *testing.T, tf func(t *testing.T, opts
 }
 
 func (cmd cloneCommand) execute(t *testing.T) error {
-	req := &gitalypb.SSHUploadPackRequest{
+	req := &gitalypb.SSHUploadPackWithSidechannelRequest{
 		Repository:  cmd.repository,
 		GitProtocol: cmd.gitProtocol,
 	}
@@ -70,9 +72,6 @@ func (cmd cloneCommand) execute(t *testing.T) error {
 		fmt.Sprintf("GITALY_FEATUREFLAGS=%s", strings.Join(flagPairs, ",")),
 		fmt.Sprintf("PATH=.:%s", os.Getenv("PATH")),
 		fmt.Sprintf(`GIT_SSH_COMMAND=%s upload-pack`, filepath.Join(cmd.cfg.BinDir, "gitaly-ssh")),
-	}
-	if cmd.sidechannel {
-		env = append(env, "GITALY_USE_SIDECHANNEL=1")
 	}
 
 	var output bytes.Buffer
@@ -120,52 +119,29 @@ func testFailedUploadPackRequestDueToTimeout(t *testing.T, opts ...testcfg.Optio
 		Seed: gittest.SeedGitLabTest,
 	})
 
-	client := newSSHClient(t, cfg.SocketPath)
 	ctx := testhelper.Context(t)
+	registry := sidechannel.NewRegistry()
+	client := newSSHClientWithSidechannel(t, ctx, registry, cfg.SocketPath)
 
-	stream, err := client.SSHUploadPack(ctx)
-	require.NoError(t, err)
+	ctx, waiter := sidechannel.RegisterSidechannel(ctx, registry, func(clientConn *sidechannel.ClientConn) error {
+		// Discard all data and block on the connection closing. The client
+		// says nothing back to the server and doesn't finish the negotiation,
+		// which leads to the server closing the connection once the
+		// negotiation timeout fires.
+		_, err := io.Copy(io.Discard, clientConn)
+		assert.NoError(t, err)
+		return nil
+	})
+	defer testhelper.MustClose(t, waiter)
 
-	// The first request is not limited by timeout, but also not under attacker control
-	require.NoError(t, stream.Send(&gitalypb.SSHUploadPackRequest{Repository: repo}))
+	_, err := client.SSHUploadPackWithSidechannel(ctx, &gitalypb.SSHUploadPackWithSidechannelRequest{
+		Repository: repo,
+	})
 
 	// Because the client says nothing, the server would block. Because of
 	// the timeout, it won't block forever, and return with a non-zero exit
 	// code instead.
-	requireFailedSSHStream(t, func() (int32, error) {
-		resp, err := stream.Recv()
-		if err != nil {
-			return 0, err
-		}
-
-		var code int32
-		if status := resp.GetExitStatus(); status != nil {
-			code = status.Value
-		}
-
-		return code, nil
-	})
-}
-
-func requireFailedSSHStream(t *testing.T, recv func() (int32, error)) {
-	done := make(chan struct{})
-	var code int32
-	var err error
-
-	go func() {
-		for err == nil {
-			code, err = recv()
-		}
-		close(done)
-	}()
-
-	select {
-	case <-done:
-		testhelper.RequireGrpcCode(t, err, codes.Internal)
-		require.NotEqual(t, 0, code, "exit status")
-	case <-time.After(10 * time.Second):
-		t.Fatal("timeout waiting for SSH stream")
-	}
+	testhelper.RequireGrpcCode(t, err, codes.Internal)
 }
 
 func TestFailedUploadPackRequestDueToValidationError(t *testing.T) {
@@ -173,65 +149,46 @@ func TestFailedUploadPackRequestDueToValidationError(t *testing.T) {
 
 	cfg := testcfg.Build(t)
 
-	serverSocketPath := runSSHServer(t, cfg)
+	cfg.SocketPath = runSSHServer(t, cfg)
 
-	client := newSSHClient(t, serverSocketPath)
+	ctx := testhelper.Context(t)
+	registry := sidechannel.NewRegistry()
+	client := newSSHClientWithSidechannel(t, ctx, registry, cfg.SocketPath)
 
 	tests := []struct {
 		Desc string
-		Req  *gitalypb.SSHUploadPackRequest
+		Req  *gitalypb.SSHUploadPackWithSidechannelRequest
 		Code codes.Code
 	}{
 		{
 			Desc: "Repository.RelativePath is empty",
-			Req:  &gitalypb.SSHUploadPackRequest{Repository: &gitalypb.Repository{StorageName: cfg.Storages[0].Name, RelativePath: ""}},
+			Req:  &gitalypb.SSHUploadPackWithSidechannelRequest{Repository: &gitalypb.Repository{StorageName: cfg.Storages[0].Name, RelativePath: ""}},
 			Code: codes.InvalidArgument,
 		},
 		{
 			Desc: "Repository is nil",
-			Req:  &gitalypb.SSHUploadPackRequest{Repository: nil},
+			Req:  &gitalypb.SSHUploadPackWithSidechannelRequest{Repository: nil},
 			Code: codes.InvalidArgument,
-		},
-		{
-			Desc: "Data exists on first request",
-			Req:  &gitalypb.SSHUploadPackRequest{Repository: &gitalypb.Repository{StorageName: cfg.Storages[0].Name, RelativePath: "path/to/repo"}, Stdin: []byte("Fail")},
-			Code: func() codes.Code {
-				if testhelper.IsPraefectEnabled() {
-					return codes.NotFound
-				}
-
-				return codes.NotFound
-			}(),
 		},
 	}
 
 	for _, test := range tests {
 		t.Run(test.Desc, func(t *testing.T) {
-			ctx := testhelper.Context(t)
-			stream, err := client.SSHUploadPack(ctx)
-			if err != nil {
-				t.Fatal(err)
-			}
+			ctx, waiter := sidechannel.RegisterSidechannel(ctx, registry, func(clientConn *sidechannel.ClientConn) error {
+				require.NoError(t, clientConn.CloseWrite())
+				return nil
+			})
+			defer func() {
+				// The validation errors are returned before the RPC handler
+				// opens a sidechannel back, so the waiter will properly fail
+				// with ErrCallbackDidNotRun.
+				_ = waiter.Close()
+			}()
 
-			if err = stream.Send(test.Req); err != nil {
-				t.Fatal(err)
-			}
-			require.NoError(t, stream.CloseSend())
-
-			err = testPostUploadPackFailedResponse(t, stream)
+			_, err := client.SSHUploadPackWithSidechannel(ctx, test.Req)
 			testhelper.RequireGrpcCode(t, err, test.Code)
 		})
 	}
-}
-
-func TestUploadPackCloneSuccess(t *testing.T) {
-	t.Parallel()
-
-	runTestWithAndWithoutConfigOptions(t, testUploadPackCloneSuccess, testcfg.WithPackObjectsCacheEnabled())
-}
-
-func testUploadPackCloneSuccess(t *testing.T, opts ...testcfg.Option) {
-	testUploadPackCloneSuccess2(t, false, opts...)
 }
 
 func TestUploadPackWithSidechannelCloneSuccess(t *testing.T) {
@@ -241,10 +198,6 @@ func TestUploadPackWithSidechannelCloneSuccess(t *testing.T) {
 }
 
 func testUploadPackWithSidechannelCloneSuccess(t *testing.T, opts ...testcfg.Option) {
-	testUploadPackCloneSuccess2(t, true, opts...)
-}
-
-func testUploadPackCloneSuccess2(t *testing.T, sidechannel bool, opts ...testcfg.Option) {
 	cfg := testcfg.Build(t, opts...)
 
 	testcfg.BuildGitalyHooks(t, cfg)
@@ -291,11 +244,10 @@ func testUploadPackCloneSuccess2(t *testing.T, sidechannel bool, opts ...testcfg
 			negotiationMetrics.Reset()
 
 			cmd := cloneCommand{
-				repository:  repo,
-				command:     tc.cmd,
-				server:      cfg.SocketPath,
-				cfg:         cfg,
-				sidechannel: sidechannel,
+				repository: repo,
+				command:    tc.cmd,
+				server:     cfg.SocketPath,
+				cfg:        cfg,
 			}
 			lHead, rHead, _, _ := cmd.test(t, cfg, repoPath, localRepoPath)
 			require.Equal(t, lHead, rHead, "local and remote head not equal")
@@ -379,7 +331,7 @@ func testUploadPackWithoutSideband(t *testing.T, opts ...testcfg.Option) {
 	gittest.WritePktlineFlush(t, negotiation)
 	gittest.WritePktlineString(t, negotiation, "done")
 
-	request := &gitalypb.SSHUploadPackRequest{
+	request := &gitalypb.SSHUploadPackWithSidechannelRequest{
 		Repository: repo,
 	}
 	payload, err := protojson.Marshal(request)
@@ -625,7 +577,9 @@ func TestUploadPackCloneGitFailure(t *testing.T) {
 		Seed: gittest.SeedGitLabTest,
 	})
 
-	client := newSSHClient(t, cfg.SocketPath)
+	ctx := testhelper.Context(t)
+	registry := sidechannel.NewRegistry()
+	client := newSSHClientWithSidechannel(t, ctx, registry, cfg.SocketPath)
 
 	configPath := filepath.Join(repoPath, "config")
 	gitconfig, err := os.Create(configPath)
@@ -637,30 +591,16 @@ func TestUploadPackCloneGitFailure(t *testing.T) {
 	require.NoError(t, err)
 
 	require.NoError(t, gitconfig.Close())
-	ctx := testhelper.Context(t)
-	stream, err := client.SSHUploadPack(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
 
-	if err = stream.Send(&gitalypb.SSHUploadPackRequest{Repository: repo}); err != nil {
-		t.Fatal(err)
-	}
-	require.NoError(t, stream.CloseSend())
+	ctx, waiter := sidechannel.RegisterSidechannel(ctx, registry, func(clientConn *sidechannel.ClientConn) error {
+		require.NoError(t, clientConn.CloseWrite())
+		return nil
+	})
+	defer testhelper.MustClose(t, waiter)
 
-	err = testPostUploadPackFailedResponse(t, stream)
+	_, err = client.SSHUploadPackWithSidechannel(ctx, &gitalypb.SSHUploadPackWithSidechannelRequest{
+		Repository: repo,
+	})
 	testhelper.RequireGrpcCode(t, err, codes.Internal)
 	require.EqualError(t, err, "rpc error: code = Internal desc = cmd wait: exit status 128, stderr: \"fatal: bad config line 1 in file ./config\\n\"")
-}
-
-func testPostUploadPackFailedResponse(t *testing.T, stream gitalypb.SSHService_SSHUploadPackClient) error {
-	var err error
-	var res *gitalypb.SSHUploadPackResponse
-
-	for err == nil {
-		res, err = stream.Recv()
-		require.Nil(t, res.GetStdout())
-	}
-
-	return err
 }
