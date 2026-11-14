@@ -449,6 +449,10 @@ func unescape(s []byte) []byte {
 					unescapedByte = s[i+1]
 				case 'b':
 					unescapedByte = '\b'
+				case 'a':
+					unescapedByte = '\a'
+				case 'v':
+					unescapedByte = '\v'
 				case 'f':
 					unescapedByte = '\f'
 				case 'n':

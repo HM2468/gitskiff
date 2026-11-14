@@ -3,6 +3,8 @@ package catfile
 import (
 	"context"
 	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -13,7 +15,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
-	"gitskiff.dev/gitaly/v15/internal/grpc/metadata"
 	"gitskiff.dev/gitaly/v15/internal/helper"
 )
 
@@ -26,7 +27,8 @@ const (
 	// The default maximum number of cache entries
 	defaultMaxLen = 100
 
-	// SessionIDField is the gRPC metadata field we use to store the gitaly session ID.
+	// SessionIDField is retained for RPC metadata compatibility. Cache keys use a
+	// time generation and repository identity instead of the caller's session ID.
 	SessionIDField = "gitaly-session-id"
 )
 
@@ -57,7 +59,7 @@ type ProcessCache struct {
 	ttl time.Duration
 	// monitorTicker is the ticker used for the monitoring Goroutine.
 	monitorTicker helper.Ticker
-	monitorDone   chan interface{}
+	monitorDone   chan struct{}
 
 	objectReaders     processes
 	objectInfoReaders processes
@@ -126,7 +128,7 @@ func newCache(ttl time.Duration, maxLen int, monitorTicker helper.Ticker) *Proce
 			[]string{"type"},
 		),
 		monitorTicker: monitorTicker,
-		monitorDone:   make(chan interface{}),
+		monitorDone:   make(chan struct{}),
 	}
 
 	go processCache.monitor()
@@ -157,7 +159,6 @@ func (c *ProcessCache) monitor() {
 			c.objectInfoReaders.EnforceTTL(time.Now())
 			c.monitorTicker.Reset()
 		case <-c.monitorDone:
-			close(c.monitorDone)
 			return
 		}
 
@@ -169,8 +170,9 @@ func (c *ProcessCache) monitor() {
 // once.
 func (c *ProcessCache) Stop() {
 	c.monitorTicker.Stop()
-	c.monitorDone <- struct{}{}
-	<-c.monitorDone
+	close(c.monitorDone)
+	c.objectReaders.stop()
+	c.objectInfoReaders.stop()
 	c.Evict()
 }
 
@@ -222,13 +224,10 @@ func (c *ProcessCache) getOrCreateProcess(
 	defer c.reportCacheMembers()
 
 	var cancel func()
-	cacheKey, isCacheable := newCacheKey(metadata.GetValue(ctx, SessionIDField), repo)
+	cacheKey, isCacheable := newCacheKey(cacheGeneration(), repo)
 	if isCacheable {
-		// We only try to look up cached batch processes in case it is cacheable, which
-		// requires a session ID. This is mostly done such that git-cat-file(1) processes
-		// from one user cannot interfer with those from another user. The main intent is to
-		// disallow trivial denial of service attacks against other users in case it is
-		// possible to poison the cache with broken git-cat-file(1) processes.
+		// Processes are shared across requests for the same repository and object
+		// directories. A time bucket bounds reuse; dirty queues are never cached.
 
 		if entry, ok := processes.Checkout(cacheKey); ok {
 			go c.returnWhenDone(requestDone, processes, cacheKey, entry.value, entry.cancel)
@@ -296,7 +295,13 @@ func (c *ProcessCache) Evict() {
 }
 
 func (c *ProcessCache) returnWhenDone(done <-chan struct{}, p *processes, cacheKey key, value cacheable, cancel func()) {
-	<-done
+	select {
+	case <-done:
+	case <-c.monitorDone:
+		cancel()
+		value.close()
+		return
+	}
 
 	defer func() {
 		c.reportCacheMembers()
@@ -324,21 +329,25 @@ func (c *ProcessCache) returnWhenDone(done <-chan struct{}, p *processes, cacheK
 	}
 }
 
+func cacheGeneration() string {
+	return strconv.FormatInt(time.Now().Unix()/300, 10)
+}
+
 type key struct {
-	sessionID   string
+	generation  string
 	repoStorage string
 	repoRelPath string
 	repoObjDir  string
 	repoAltDir  string
 }
 
-func newCacheKey(sessionID string, repo storage.Repository) (key, bool) {
-	if sessionID == "" {
+func newCacheKey(generation string, repo storage.Repository) (key, bool) {
+	if generation == "" {
 		return key{}, false
 	}
 
 	return key{
-		sessionID:   sessionID,
+		generation:  generation,
 		repoStorage: repo.GetStorageName(),
 		repoRelPath: repo.GetRelativePath(),
 		repoObjDir:  repo.GetGitObjectDirectory(),
@@ -358,17 +367,25 @@ type processes struct {
 
 	entriesMutex sync.Mutex
 	entries      []*entry
+	stopped      bool
 }
 
 // Add adds a key, value pair to p. If there are too many keys in p
 // already add will evict old keys until the length is OK again.
 func (p *processes) Add(k key, value cacheable, expiry time.Time, cancel func()) bool {
+	var evicted []*entry
+
 	p.entriesMutex.Lock()
-	defer p.entriesMutex.Unlock()
+	if p.stopped {
+		p.entriesMutex.Unlock()
+		cancel()
+		value.close()
+		return false
+	}
 
 	replacedExisting := false
 	if i, ok := p.lookup(k); ok {
-		p.delete(i, true)
+		evicted = append(evicted, p.delete(i))
 		replacedExisting = true
 	}
 
@@ -381,8 +398,12 @@ func (p *processes) Add(k key, value cacheable, expiry time.Time, cancel func())
 	p.entries = append(p.entries, ent)
 
 	for len(p.entries) > p.maxLen {
-		p.evictHead()
+		evicted = append(evicted, p.delete(0))
 	}
+
+	p.entriesMutex.Unlock()
+
+	closeEntries(evicted)
 
 	return replacedExisting
 }
@@ -397,30 +418,38 @@ func (p *processes) Checkout(k key) (*entry, bool) {
 		return nil, false
 	}
 
-	entry := p.entries[i]
-	p.delete(i, false)
-	return entry, true
+	return p.delete(i), true
 }
 
 // EnforceTTL evicts all entries older than now, assuming the entry
 // expiry times are increasing.
 func (p *processes) EnforceTTL(now time.Time) {
-	p.entriesMutex.Lock()
-	defer p.entriesMutex.Unlock()
+	var expired []*entry
 
+	p.entriesMutex.Lock()
 	for len(p.entries) > 0 && now.After(p.head().expiry) {
-		p.evictHead()
+		expired = append(expired, p.delete(0))
 	}
+	p.entriesMutex.Unlock()
+
+	closeEntries(expired)
+}
+
+// stop prevents processes from being returned after shutdown starts.
+func (p *processes) stop() {
+	p.entriesMutex.Lock()
+	p.stopped = true
+	p.entriesMutex.Unlock()
 }
 
 // Evict evicts all cached processes from the cache.
 func (p *processes) Evict() {
 	p.entriesMutex.Lock()
-	defer p.entriesMutex.Unlock()
+	evicted := p.entries
+	p.entries = nil
+	p.entriesMutex.Unlock()
 
-	for len(p.entries) > 0 {
-		p.evictHead()
-	}
+	closeEntries(evicted)
 }
 
 // EntryCount returns the number of cached entries. This function will locks the ProcessCache to
@@ -432,7 +461,6 @@ func (p *processes) EntryCount() int {
 }
 
 func (p *processes) head() *entry { return p.entries[0] }
-func (p *processes) evictHead()   { p.delete(0, true) }
 
 func (p *processes) lookup(k key) (int, bool) {
 	for i, ent := range p.entries {
@@ -444,16 +472,27 @@ func (p *processes) lookup(k key) (int, bool) {
 	return -1, false
 }
 
-func (p *processes) delete(i int, wantClose bool) {
+// delete removes the entry at index i from p and returns it. It does not close
+// the process; the caller must do that via closeEntries after releasing
+// entriesMutex.
+func (p *processes) delete(i int) *entry {
 	ent := p.entries[i]
+	p.entries = slices.Delete(p.entries, i, i+1)
+	return ent
+}
 
-	if wantClose {
-		// We first cancel the context such that the process gets a SIGKILL signal. Calling
-		// `close()` first may lead to a deadlock given that it waits for the process to
-		// exit, which may not happen if it hangs writing data to stdout.
+// closeEntries cancels and closes the given evicted cache entries. It must be
+// called without holding entriesMutex: close() waits for the git subprocess to
+// exit, which can block indefinitely if the process is wedged. Holding the lock
+// across that wait would stall every other cache operation and, during shutdown,
+// wedge ProcessCache.Stop.
+func closeEntries(entries []*entry) {
+	for _, ent := range entries {
+		// We first cancel the context such that the process gets signaled to
+		// terminate. Calling `close()` first may lead to a deadlock given that it
+		// waits for the process to exit, which may not happen if it hangs writing
+		// data to stdout.
 		ent.cancel()
 		ent.value.close()
 	}
-
-	p.entries = append(p.entries[:i], p.entries[i+1:]...)
 }

@@ -70,6 +70,7 @@ func newObjectReader(
 			Flags: []gitcmd.Option{
 				gitcmd.Flag{Name: "--batch"},
 				gitcmd.Flag{Name: "--buffer"},
+				gitcmd.Flag{Name: "-Z"},
 			},
 		},
 		gitcmd.WithSetupStdin(),
@@ -83,6 +84,7 @@ func newObjectReader(
 		cmd:     batchCmd,
 		counter: counter,
 		queue: requestQueue{
+			nulTerminated: true,
 			isObjectQueue: true,
 			stdout:        bufio.NewReader(batchCmd),
 			stdin:         bufio.NewWriter(batchCmd),
@@ -107,6 +109,9 @@ func (o *objectReader) isClosed() bool {
 }
 
 func (o *objectReader) isDirty() bool {
+	if atomic.LoadInt32(&o.queueInUse) != 0 {
+		return true
+	}
 	return o.queue.isDirty()
 }
 
@@ -119,8 +124,8 @@ func (o *objectReader) objectQueue(ctx context.Context, tracedMethod string) (*r
 	o.queue.trace = trace
 
 	return &o.queue, func() {
-		atomic.StoreInt32(&o.queueInUse, 0)
 		trace.finish()
+		atomic.StoreInt32(&o.queueInUse, 0)
 	}, nil
 }
 

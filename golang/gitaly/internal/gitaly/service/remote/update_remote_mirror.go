@@ -72,9 +72,17 @@ func (s *server) updateRemoteMirror(stream gitalypb.RemoteService_UpdateRemoteMi
 	}
 	remoteName := "inmemory-" + remoteSuffix
 
-	remoteConfig := []gitcmd.ConfigPair{
-		{Key: fmt.Sprintf("remote.%s.url", remoteName), Value: remote.GetUrl()},
+	remoteURL := remote.GetUrl()
+	var remoteConfig []gitcmd.ConfigPair
+	if remote.GetResolvedAddress() != "" {
+		remoteURL, remoteConfig, err = gitcmd.GetURLAndResolveConfig(remoteURL, remote.GetResolvedAddress())
+		if err != nil {
+			return structerr.NewInvalidArgument("resolving remote: %w", err)
+		}
 	}
+	remoteConfig = append(remoteConfig,
+		gitcmd.ConfigPair{Key: fmt.Sprintf("remote.%s.url", remoteName), Value: remoteURL},
+		gitcmd.ConfigPair{Key: "http.followRedirects", Value: "false"})
 
 	if authHeader := remote.GetHttpAuthorizationHeader(); authHeader != "" {
 		remoteConfig = append(remoteConfig, gitcmd.ConfigPair{
@@ -94,6 +102,7 @@ func (s *server) updateRemoteMirror(stream gitalypb.RemoteService_UpdateRemoteMi
 		return fmt.Errorf("build ssh invocation: %w", err)
 	}
 	defer clean()
+	sshCommand = gitcmd.SSHCommandWithHostKeyAlias(sshCommand, remote.GetUrl(), remote.GetResolvedAddress())
 
 	remoteRefsSlice, err := repo.GetRemoteReferences(ctx, remoteName,
 		localrepo.WithPatterns("refs/heads/*", "refs/tags/*"),

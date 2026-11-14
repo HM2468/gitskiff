@@ -1,5 +1,7 @@
 # Reviewing and porting upstream Gitaly updates
 
+Implemented backports and current verification results are recorded in the [port ledger](gitaly_upstream_ports_2026_11_14.md). The audit below describes the pre-port baseline.
+
 ## Local findings (2026-11-14)
 
 | Item | GitSkiff | Upstream |

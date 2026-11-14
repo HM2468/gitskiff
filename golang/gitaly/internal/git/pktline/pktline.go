@@ -87,17 +87,13 @@ func pktLineSplitter(data []byte, atEOF bool) (advance int, token []byte, err er
 
 	// We have at least 4 bytes available so we can decode the 4-hex digit
 	// length prefix of the packet line.
-	pktLength64, err := strconv.ParseInt(string(data[:4]), 16, 0)
+	pktLength64, err := strconv.ParseUint(string(data[:4]), 16, 16)
 	if err != nil {
 		return 0, nil, fmt.Errorf("pktLineSplitter: decode length: %v", err)
 	}
 
-	// Cast is safe because we requested an int-size number from strconv.ParseInt
+	// A four-byte unsigned hexadecimal length fits in int on all supported platforms.
 	pktLength := int(pktLength64)
-
-	if pktLength < 0 {
-		return 0, nil, fmt.Errorf("pktLineSplitter: invalid length: %d", pktLength)
-	}
 
 	if pktLength < 4 {
 		// Special case: magic empty packet 0000, 0001, 0002 or 0003.

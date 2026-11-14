@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"sync"
 	"sync/atomic"
 
@@ -31,7 +32,13 @@ type requestQueue struct {
 	outstandingRequests int64
 
 	// closed indicates whether the queue is closed for additional requests.
-	closed int32
+	closed        int32
+	poisoned      int32
+	nulTerminated bool
+
+	// isReadingObject indicates whether the queue is currently in `ReadObject()` to
+	// read in a new object's header.
+	isReadingObject int32
 
 	// isObjectQueue is set to `true` when this is a request queue which can be used for reading
 	// objects. If set to `false`, then this can only be used to read object info.
@@ -51,13 +58,22 @@ type requestQueue struct {
 // isDirty returns true either if there are outstanding requests for objects or if the current
 // object hasn't yet been fully consumed.
 func (q *requestQueue) isDirty() bool {
+	if atomic.LoadInt32(&q.poisoned) != 0 {
+		return true
+	}
+	// We need to take this lock early. Like this we can ensure that `ReadObject()`
+	// cannot have it at the same time while `isReadingObject == 0`.
 	q.currentObjectLock.Lock()
 	defer q.currentObjectLock.Unlock()
 
 	// We must check for the current object first: we cannot queue another object due to the
 	// object lock, but we may queue another request while checking for dirtiness.
-	if q.currentObject != nil {
-		return q.currentObject.isDirty()
+	if q.currentObject != nil && q.currentObject.isDirty() {
+		return true
+	}
+
+	if atomic.LoadInt32(&q.isReadingObject) != 0 {
+		return true
 	}
 
 	if atomic.LoadInt64(&q.outstandingRequests) != 0 {
@@ -87,14 +103,22 @@ func (q *requestQueue) RequestRevision(revision git.Revision) error {
 		return fmt.Errorf("cannot request revision: %w", os.ErrClosed)
 	}
 
+	if strings.ContainsRune(revision.String(), '\x00') {
+		return fmt.Errorf("revision must not contain NUL bytes")
+	}
+	if !q.nulTerminated && strings.ContainsRune(revision.String(), '\n') {
+		return fmt.Errorf("revision must not contain newlines")
+	}
 	atomic.AddInt64(&q.outstandingRequests, 1)
 
 	if _, err := q.stdin.WriteString(revision.String()); err != nil {
+		atomic.StoreInt32(&q.poisoned, 1)
 		atomic.AddInt64(&q.outstandingRequests, -1)
 		return fmt.Errorf("writing object request: %w", err)
 	}
 
-	if err := q.stdin.WriteByte('\n'); err != nil {
+	if err := q.stdin.WriteByte(q.delimiter()); err != nil {
+		atomic.StoreInt32(&q.poisoned, 1)
 		atomic.AddInt64(&q.outstandingRequests, -1)
 		return fmt.Errorf("terminating object request: %w", err)
 	}
@@ -108,14 +132,17 @@ func (q *requestQueue) Flush() error {
 	}
 
 	if _, err := q.stdin.WriteString(flushCommand); err != nil {
+		atomic.StoreInt32(&q.poisoned, 1)
 		return fmt.Errorf("writing flush command: %w", err)
 	}
 
-	if err := q.stdin.WriteByte('\n'); err != nil {
+	if err := q.stdin.WriteByte(q.delimiter()); err != nil {
+		atomic.StoreInt32(&q.poisoned, 1)
 		return fmt.Errorf("terminating flush command: %w", err)
 	}
 
 	if err := q.stdin.Flush(); err != nil {
+		atomic.StoreInt32(&q.poisoned, 1)
 		return fmt.Errorf("flushing: %w", err)
 	}
 
@@ -127,17 +154,39 @@ func (q *requestQueue) ReadObject() (*Object, error) {
 		panic("object queue used to read object info")
 	}
 
-	q.currentObjectLock.Lock()
-	defer q.currentObjectLock.Unlock()
+	// We need to ensure that only a single call to `ReadObject()` can happen at the
+	// same point in time. While the easy solution would be to just lock
+	// `currentObjectLock()`, that would mean we hold the lock while performing I/O
+	// operations. That's a no-go though because the command may stall, and would
+	// deadlock with `isDirty()` and `close()`.
+	//
+	// Note that this must happen before we read the current object: otherwise, a
+	// concurrent caller might've already swapped it out under our feet.
+	if !atomic.CompareAndSwapInt32(&q.isReadingObject, 0, 1) {
+		return nil, fmt.Errorf("concurrent read of the object")
+	}
+	defer func() {
+		atomic.StoreInt32(&q.isReadingObject, 0)
+	}()
 
-	if q.currentObject != nil {
+	// We know no other user can change `currentObject` right now anymore, but we still
+	// need to take `currentObjectLock()` given that concurrent callers may try to access the
+	// object.
+	q.currentObjectLock.Lock()
+	currentObject := q.currentObject
+	q.currentObjectLock.Unlock()
+
+	if currentObject != nil {
 		// If the current object is still dirty, then we must not try to read a new object.
-		if q.currentObject.isDirty() {
+		if currentObject.isDirty() {
 			return nil, fmt.Errorf("current object has not been fully read")
 		}
 
-		q.currentObject.close()
+		currentObject.close()
+
+		q.currentObjectLock.Lock()
 		q.currentObject = nil
+		q.currentObjectLock.Unlock()
 
 		// If we have already read an object before, then we must consume the trailing
 		// newline after the object's data.
@@ -151,6 +200,10 @@ func (q *requestQueue) ReadObject() (*Object, error) {
 		return nil, err
 	}
 	q.trace.recordRequest(objectInfo.Type)
+
+	// Synchronize with readers of the object.
+	q.currentObjectLock.Lock()
+	defer q.currentObjectLock.Unlock()
 
 	q.currentObject = &Object{
 		ObjectInfo: *objectInfo,
@@ -198,5 +251,16 @@ func (q *requestQueue) readInfo() (*ObjectInfo, error) {
 		return nil, fmt.Errorf("concurrent read on request queue")
 	}
 
-	return ParseObjectInfo(q.stdout)
+	info, err := parseObjectInfo(q.stdout, q.delimiter())
+	if err != nil && !IsNotFound(err) {
+		atomic.StoreInt32(&q.poisoned, 1)
+	}
+	return info, err
+}
+
+func (q *requestQueue) delimiter() byte {
+	if q.nulTerminated {
+		return 0
+	}
+	return '\n'
 }

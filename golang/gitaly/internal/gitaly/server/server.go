@@ -33,8 +33,8 @@ import (
 	gitalylog "gitskiff.dev/gitaly/v15/internal/log"
 	"gitskiff.dev/gitaly/v15/internal/logsanitizer"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
+	expcredentials "google.golang.org/grpc/experimental/credentials"
 	"google.golang.org/grpc/keepalive"
 )
 
@@ -77,7 +77,7 @@ func New(
 			return nil, fmt.Errorf("error reading certificate and key paths: %v", err)
 		}
 
-		transportCredentials = credentials.NewTLS(&tls.Config{
+		transportCredentials = expcredentials.NewTLSWithALPNDisabled(&tls.Config{
 			Certificates: []tls.Certificate{cert},
 			MinVersion:   tls.VersionTLS12,
 		})

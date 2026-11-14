@@ -22,14 +22,15 @@ import (
 )
 
 const (
-	emptyRefsGracePeriod             = 24 * time.Hour
-	deleteTempFilesOlderThanDuration = 7 * 24 * time.Hour
-	brokenRefsGracePeriod            = 24 * time.Hour
-	minimumDirPerm                   = 0o700
-	lockfileGracePeriod              = 15 * time.Minute
-	referenceLockfileGracePeriod     = 1 * time.Hour
-	packedRefsLockGracePeriod        = 1 * time.Hour
-	packedRefsNewGracePeriod         = 15 * time.Minute
+	emptyRefsGracePeriod                  = 24 * time.Hour
+	deleteTempObjectDirsOlderThanDuration = 72 * time.Hour
+	deleteTempFilesOlderThanDuration      = 7 * 24 * time.Hour
+	brokenRefsGracePeriod                 = 24 * time.Hour
+	minimumDirPerm                        = 0o700
+	lockfileGracePeriod                   = 15 * time.Minute
+	referenceLockfileGracePeriod          = 1 * time.Hour
+	packedRefsLockGracePeriod             = 1 * time.Hour
+	packedRefsNewGracePeriod              = 15 * time.Minute
 )
 
 var lockfiles = []string{
@@ -92,6 +93,17 @@ func (m *RepositoryManager) CleanStaleData(ctx context.Context, repo *localrepo.
 			staleDataByType["failures"]++
 			myLogger(ctx).WithError(err).WithField("path", path).Warn("unable to remove stale file")
 		}
+	}
+
+	temporaryDirs, err := findTemporaryObjectDirectories(ctx, repoPath)
+	if err != nil {
+		return fmt.Errorf("finding temporary object directories: %w", err)
+	}
+	for _, path := range temporaryDirs {
+		if err := os.RemoveAll(path); err != nil {
+			return fmt.Errorf("removing temporary object directory: %w", err)
+		}
+		staleDataByType["objectdirs"]++
 	}
 
 	prunedRefDirs, err := removeRefEmptyDirs(ctx, repo)
@@ -550,4 +562,37 @@ func removeEmptyDirs(ctx context.Context, target string) (int, error) {
 
 func myLogger(ctx context.Context) *log.Entry {
 	return ctxlogrus.Extract(ctx).WithField("system", "housekeeping")
+}
+
+// findTemporaryObjectDirectories finds abandoned Git quarantine directories. Symlinks
+// are deliberately excluded; only direct tmp_objdir children of objects are eligible.
+func findTemporaryObjectDirectories(ctx context.Context, repoPath string) ([]string, error) {
+	entries, err := os.ReadDir(filepath.Join(repoPath, "objects"))
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var paths []string
+	cutoff := time.Now().Add(-deleteTempObjectDirsOlderThanDuration)
+	for _, entry := range entries {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if !entry.IsDir() || !strings.HasPrefix(entry.Name(), "tmp_objdir") {
+			continue
+		}
+		info, err := entry.Info()
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if info.ModTime().Before(cutoff) {
+			paths = append(paths, filepath.Join(repoPath, "objects", entry.Name()))
+		}
+	}
+	return paths, nil
 }

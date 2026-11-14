@@ -72,7 +72,7 @@ module GitalyClient
         check_refs_changed:
       )
 
-      request.remote_params = Gitaly::Remote.new(url:, mirror_refmaps: Array.wrap(refmaps).map(&:to_s))
+      request.remote_params = Gitaly::Remote.new(url:, resolved_address: Gitskiff::UrlBlocker.resolved_address!(url), mirror_refmaps: Array.wrap(refmaps).map(&:to_s))
 
       if ssh_auth&.ssh_mirror_url?
         if ssh_auth.ssh_key_auth? && ssh_auth.ssh_private_key.present?
@@ -163,6 +163,7 @@ module GitalyClient
       request = Gitaly::CreateRepositoryFromURLRequest.new(
         repository: @gitaly_repo,
         url: source,
+        resolved_address: Gitskiff::UrlBlocker.resolved_address!(source),
         http_authorization_header:,
         mirror:
       )

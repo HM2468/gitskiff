@@ -39,7 +39,7 @@ token = "${GITSKIFF_INTERNAL_TOKEN}"
 bin_path = "${GITALY_GIT_BIN_PATH}"
 # Max number of concurrent git cat-file --batch processes in the catfile
 # cache (long-lived per-repo object-reading workers).
-catfile_cache_size = 4
+catfile_cache_size = 32
 
 [[storage]]
 # Storage name Rails knows this node by (returned as "address" by the

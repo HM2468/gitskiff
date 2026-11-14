@@ -22,7 +22,12 @@ import (
 var globalOptions = []GlobalOption{
 	// Synchronize object files to lessen the likelihood of
 	// repository corruption in case the server crashes.
-	ConfigPair{Key: "core.fsync", Value: "objects"},
+	ConfigPair{Key: "core.fsync", Value: "objects,reference"},
+	ConfigPair{Key: "maintenance.auto", Value: "false"},
+	ConfigPair{Key: "receive.autogc", Value: "false"},
+	ConfigPair{Key: "core.bigFileThreshold", Value: "50m"},
+	ConfigPair{Key: "core.packedRefsTimeout", Value: "10000"},
+	ConfigPair{Key: "core.filesRefLockTimeout", Value: "1000"},
 
 	// Disable automatic garbage collection as we handle scheduling
 	// of it ourselves.

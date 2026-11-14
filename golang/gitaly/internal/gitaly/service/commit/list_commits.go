@@ -1,6 +1,7 @@
 package commit
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -36,7 +37,8 @@ func (s *server) ListCommits(
 		return structerr.NewInvalidArgument("%w", err)
 	}
 
-	ctx := stream.Context()
+	ctx, cancel := context.WithCancel(stream.Context())
+	defer cancel()
 	repo := s.localrepo(request.GetRepository())
 
 	objectReader, err := s.catfileCache.ObjectReader(ctx, repo)
@@ -99,6 +101,12 @@ func (s *server) ListCommits(
 		}))
 	}
 
+	limit := request.GetPaginationParams().GetLimit()
+	// Git applies max-count before reverse; token requests skip commits in-process.
+	if limit > 0 && request.GetPaginationParams().GetPageToken() == "" && !request.GetReverse() {
+		revlistOptions = append(revlistOptions, gitpipe.WithMaxCount(uint(limit)+1))
+	}
+
 	revlistIter := gitpipe.Revlist(ctx, repo, request.GetRevisions(), revlistOptions...)
 
 	catfileObjectIter, err := gitpipe.CatfileObject(ctx, objectReader, revlistIter)
@@ -114,7 +122,6 @@ func (s *server) ListCommits(
 		},
 	})
 
-	limit := request.GetPaginationParams().GetLimit()
 	parser := catfile.NewParser()
 
 	for i := int32(0); catfileObjectIter.Next(); i++ {

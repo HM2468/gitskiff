@@ -84,6 +84,7 @@ func (repo *Repo) FetchRemote(ctx context.Context, remoteName string, opts Fetch
 
 	commandOptions := []gitcmd.CmdOpt{
 		gitcmd.WithEnv(opts.Env...),
+		gitcmd.WithConfig(gitcmd.ConfigPair{Key: "remote." + remoteName + ".followRemoteHEAD", Value: "never"}),
 		gitcmd.WithStdout(opts.Stdout),
 		gitcmd.WithStderr(opts.Stderr),
 	}

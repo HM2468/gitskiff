@@ -527,6 +527,17 @@ func testUserCommitFiles(t *testing.T, ctx context.Context) {
 				},
 			},
 		},
+        {
+            desc: "updating a directory fails",
+            steps: []step{{
+                actions: []*gitalypb.UserCommitFilesRequest{
+                    createDirHeaderRequest("directory"),
+                    updateFileHeaderRequest("directory"),
+                    actionContentRequest("content"),
+                },
+                expectedErr: structuredIndexError(t, &indexError{path: "directory", errorType: errFileNotFound}),
+            }},
+        },
 		{
 			desc: "update created file",
 			steps: []step{

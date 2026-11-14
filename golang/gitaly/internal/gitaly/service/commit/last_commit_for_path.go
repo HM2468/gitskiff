@@ -3,6 +3,7 @@ package commit
 import (
 	"context"
 	"errors"
+	"path/filepath"
 
 	"gitskiff.dev/gitaly/v15/internal/git"
 	"gitskiff.dev/gitaly/v15/internal/git/catfile"
@@ -64,6 +65,14 @@ func (s *server) lastCommitForPath(ctx context.Context, in *gitalypb.LastCommitF
 func validateLastCommitForPathRequest(ctx context.Context, locator storage.Locator, in *gitalypb.LastCommitForPathRequest) error {
 	if err := locator.ValidateRepository(in.GetRepository()); err != nil {
 		return err
+	}
+	path := string(in.GetPath())
+	switch {
+	case path == "", path == "/":
+	case filepath.IsAbs(path):
+		return structerr.NewInvalidArgument("path is an absolute path").WithMetadata("path", path)
+	case !filepath.IsLocal(path):
+		return structerr.NewInvalidArgument("path escapes repository").WithMetadata("path", path)
 	}
 	if err := git.ValidateRevision(in.GetRevision()); err != nil {
 		return err

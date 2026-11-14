@@ -9,7 +9,10 @@ module GitalyClient
     def self.exists?(remote_url)
       storage = GitalyClient.random_storage
 
-      request = Gitaly::FindRemoteRepositoryRequest.new(remote: remote_url, storage_name: storage)
+      request = Gitaly::FindRemoteRepositoryRequest.new(
+        remote: remote_url, storage_name: storage,
+        resolved_address: Gitskiff::UrlBlocker.resolved_address!(remote_url)
+      )
 
       response = GitalyClient.call(storage,
                                    :remote_service,
@@ -26,9 +29,11 @@ module GitalyClient
     end
 
     def find_remote_root_ref(remote_url, authorization)
-      request = Gitaly::FindRemoteRootRefRequest.new(repository: @gitaly_repo,
-                                                     remote_url:,
-                                                     http_authorization_header: authorization)
+      request = Gitaly::FindRemoteRootRefRequest.new(
+        repository: @gitaly_repo, remote_url:,
+        resolved_address: Gitskiff::UrlBlocker.resolved_address!(remote_url),
+        http_authorization_header: authorization
+      )
 
       response = GitalyClient.call(@storage, :remote_service,
                                    :find_remote_root_ref, request, timeout: GitalyClient.medium_timeout)
@@ -42,7 +47,9 @@ module GitalyClient
           repository: @gitaly_repo
         )
 
-        first_request.remote = Gitaly::UpdateRemoteMirrorRequest::Remote.new(url: remote_url)
+        first_request.remote = Gitaly::UpdateRemoteMirrorRequest::Remote.new(
+          url: remote_url, resolved_address: Gitskiff::UrlBlocker.resolved_address!(remote_url)
+        )
         first_request.ssh_key = ssh_key if ssh_key.present?
         first_request.known_hosts = known_hosts if known_hosts.present?
         first_request.keep_divergent_refs = keep_divergent_refs

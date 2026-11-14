@@ -263,6 +263,9 @@ func applyAction(
 		if err := root.Modify(
 			action.Path,
 			func(entry *localrepo.TreeEntry) error {
+				if entry.Type != localrepo.Blob {
+					return indexError{path: action.Path, errorType: errFileNotFound}
+				}
 				entry.OID = git.ObjectID(action.OID)
 				return nil
 			}); err != nil {

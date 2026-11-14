@@ -16,7 +16,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-var gpgSiganturePrefix = []byte("gpgsig")
+var gpgSiganturePrefix = []byte("gpgsig ")
 
 func (s *server) GetCommitSignatures(request *gitalypb.GetCommitSignaturesRequest, stream gitalypb.CommitService_GetCommitSignaturesServer) error {
 	if err := validateGetCommitSignaturesRequest(request); err != nil {

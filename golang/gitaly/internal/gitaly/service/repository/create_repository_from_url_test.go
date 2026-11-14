@@ -35,11 +35,14 @@ func TestCreateRepositoryFromURL_successful(t *testing.T) {
 	password := "password321localhost"
 	port := gitServerWithBasicAuth(ctx, t, gitCmdFactory, user, password, repoPath)
 
-	url := fmt.Sprintf("http://%s:%s@localhost:%d/%s", user, password, port, filepath.Base(repoPath))
+	// This host deliberately has no DNS entry. A successful clone proves that
+	// Git connects to the validated address rather than resolving it again.
+	url := fmt.Sprintf("http://%s:%s@unresolvable.invalid:%d/%s", user, password, port, filepath.Base(repoPath))
 
 	req := &gitalypb.CreateRepositoryFromURLRequest{
-		Repository: importedRepo,
-		Url:        url,
+		Repository:      importedRepo,
+		Url:             url,
+		ResolvedAddress: "127.0.0.1",
 	}
 
 	_, err := client.CreateRepositoryFromURL(ctx, req)
@@ -200,6 +203,9 @@ func TestServer_CloneFromURLCommand(t *testing.T) {
 	expectedHostHeader := "http.extraHeader=Host: www.example.com"
 
 	args := cmd.Args()
+	require.Contains(t, args, "protocol.file.allow=never")
+	require.Contains(t, args, "transfer.bundleURI=false")
+	require.Contains(t, args, "http.followRedirects=false")
 	require.Contains(t, args, expectedBareFlag)
 	require.Contains(t, args, expectedScrubbedURL)
 	require.Contains(t, args, expectedAuthHeader)

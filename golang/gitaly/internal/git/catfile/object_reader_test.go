@@ -50,7 +50,7 @@ func TestObjectReader_reader(t *testing.T) {
 		data, err := io.ReadAll(object)
 		require.NoError(t, err)
 
-		require.Contains(t, string(data), "Merge branch 'cherry-pick-ce369011' into 'master'\n")
+		require.Equal(t, commitContents, data)
 	})
 
 	t.Run("read missing ref", func(t *testing.T) {
@@ -334,7 +334,7 @@ func TestObjectReader_queue(t *testing.T) {
 		require.NoError(t, err)
 		defer cleanup()
 
-		require.False(t, reader.isDirty())
+		require.True(t, reader.isDirty())
 		require.False(t, queue.isDirty())
 
 		require.NoError(t, queue.RequestRevision(foobarBlob.Revision()))
@@ -353,8 +353,10 @@ func TestObjectReader_queue(t *testing.T) {
 		_, err = io.ReadAll(object)
 		require.NoError(t, err)
 
-		require.False(t, reader.isDirty())
+		require.True(t, reader.isDirty())
 		require.False(t, queue.isDirty())
+		cleanup()
+		require.False(t, reader.isDirty())
 	})
 
 	t.Run("closing queue blocks request", func(t *testing.T) {

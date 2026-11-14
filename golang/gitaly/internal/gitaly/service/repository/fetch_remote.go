@@ -43,9 +43,16 @@ func (s *server) FetchRemote(ctx context.Context, req *gitalypb.FetchRemoteReque
 	remoteName := "inmemory"
 	remoteURL := req.GetRemoteParams().GetUrl()
 
-	config := []gitcmd.ConfigPair{
-		{Key: "remote.inmemory.url", Value: remoteURL},
+	var config []gitcmd.ConfigPair
+	if req.GetRemoteParams().GetResolvedAddress() != "" {
+		var err error
+		remoteURL, config, err = gitcmd.GetURLAndResolveConfig(remoteURL, req.GetRemoteParams().GetResolvedAddress())
+		if err != nil {
+			return nil, structerr.NewInvalidArgument("resolving remote: %w", err)
+		}
 	}
+	config = append(config, gitcmd.ConfigPair{Key: "remote.inmemory.url", Value: remoteURL},
+		gitcmd.ConfigPair{Key: "http.followRedirects", Value: "false"})
 
 	for _, refspec := range s.getRefspecs(req.GetRemoteParams().GetMirrorRefmaps()) {
 		config = append(config, gitcmd.ConfigPair{
@@ -74,6 +81,7 @@ func (s *server) FetchRemote(ctx context.Context, req *gitalypb.FetchRemoteReque
 	}
 	defer cleanup()
 
+	sshCommand = gitcmd.SSHCommandWithHostKeyAlias(sshCommand, req.GetRemoteParams().GetUrl(), req.GetRemoteParams().GetResolvedAddress())
 	opts.Env = append(opts.Env, "GIT_SSH_COMMAND="+sshCommand)
 
 	if req.GetTimeout() > 0 {

@@ -64,12 +64,18 @@ func validatePreReceiveHookRequest(in *gitalypb.PreReceiveHookRequest) error {
 }
 
 func preReceiveHookResponse(stream gitalypb.HookService_PreReceiveHookServer, code int32, stderr string) error {
-	if err := stream.Send(&gitalypb.PreReceiveHookResponse{
-		ExitStatus: &gitalypb.ExitStatus{Value: code},
-		Stderr:     []byte(stderr),
-	}); err != nil {
-		return structerr.NewInternal("sending response: %v", err)
+	var mutex sync.Mutex
+	output := streamio.NewSyncWriter(&mutex, func(p []byte) error {
+		return stream.Send(&gitalypb.PreReceiveHookResponse{
+			ExitStatus: &gitalypb.ExitStatus{Value: code}, Stderr: p,
+		})
+	})
+	if stderr == "" {
+		if err := stream.Send(&gitalypb.PreReceiveHookResponse{ExitStatus: &gitalypb.ExitStatus{Value: code}}); err != nil {
+			return structerr.NewInternal("sending response: %w", err)
+		}
+	} else if _, err := output.Write([]byte(stderr)); err != nil {
+		return structerr.NewInternal("sending response: %w", err)
 	}
-
 	return nil
 }

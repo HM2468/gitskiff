@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -156,9 +157,14 @@ func CreateRepository(tb testing.TB, ctx context.Context, cfg config.Cfg, config
 		client := gitalypb.NewRepositoryServiceClient(conn)
 
 		if opts.Seed != "" {
+			// Serve a writable copy: fixtures are immutable and HTTPServer writes
+			// git-daemon-export-ok. Production imports deliberately reject file URLs.
+			seedPath := filepath.Join(testhelper.TempDir(tb), "seed.git")
+			Exec(tb, cfg, "clone", "--mirror", TestRepositoryPath(tb, opts.Seed), seedPath)
+			port := HTTPServer(tb, ctx, NewCommandFactory(tb, cfg), seedPath, nil)
 			_, err := client.CreateRepositoryFromURL(ctx, &gitalypb.CreateRepositoryFromURLRequest{
 				Repository: repository,
-				Url:        TestRepositoryPath(tb, opts.Seed),
+				Url:        fmt.Sprintf("http://127.0.0.1:%d/%s", port, filepath.Base(seedPath)),
 				Mirror:     true,
 			})
 			require.NoError(tb, err)

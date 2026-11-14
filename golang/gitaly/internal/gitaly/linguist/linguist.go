@@ -194,7 +194,14 @@ func (inst *Instance) needsFullRecalculation(ctx context.Context, cachedID, comm
 		return true, nil
 	}
 
-	err := inst.repo.ExecAndWait(ctx, gitcmd.Command{
+	exists, err := inst.repo.HasRevision(ctx, git.Revision(cachedID.String()+"^{commit}"))
+	if err != nil {
+		return true, fmt.Errorf("linguist: verifying cached commit: %w", err)
+	}
+	if !exists {
+		return true, nil
+	}
+	err = inst.repo.ExecAndWait(ctx, gitcmd.Command{
 		Name:        "diff",
 		Flags:       []gitcmd.Option{gitcmd.Flag{Name: "--quiet"}},
 		Args:        []string{fmt.Sprintf("%v..%v", cachedID, commitID)},

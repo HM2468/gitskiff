@@ -12,7 +12,7 @@
 # Stage: download only, so curl stays out of the toolchain image
 FROM debian:trixie-slim AS fetch
 ARG TARGETARCH
-ARG GO_VERSION=1.26.2
+ARG GO_VERSION=1.26.8
 RUN set -eux; \
   apt-get update; \
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \

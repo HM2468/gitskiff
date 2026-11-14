@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -27,7 +28,10 @@ func TestFindRemoteRepository(t *testing.T) {
 	}))
 	defer ts.Close()
 
-	resp, err := client.FindRemoteRepository(ctx, &gitalypb.FindRemoteRepositoryRequest{Remote: ts.URL, StorageName: repo.GetStorageName()})
+	remoteURL := strings.Replace(ts.URL, "127.0.0.1", "unresolvable.invalid", 1)
+	resp, err := client.FindRemoteRepository(ctx, &gitalypb.FindRemoteRepositoryRequest{
+		Remote: remoteURL, StorageName: repo.GetStorageName(), ResolvedAddress: "127.0.0.1",
+	})
 	require.NoError(t, err)
 
 	require.True(t, resp.Exists)

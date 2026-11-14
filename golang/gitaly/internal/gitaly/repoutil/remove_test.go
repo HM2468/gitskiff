@@ -114,3 +114,22 @@ func TestRemove(t *testing.T) {
 		})
 	}
 }
+
+func TestRemoveReleasesLockBeforePruning(t *testing.T) {
+	ctx := testhelper.Context(t)
+	cfg := testcfg.Build(t)
+	locator := config.NewLocator(cfg)
+	repo, _ := gittest.CreateRepository(t, ctx, cfg, gittest.CreateRepositoryConfig{SkipCreationViaService: true})
+	pruned := false
+	err := remove(ctx, testhelper.SharedLogger(t), locator, transaction.NewTrackingManager(), repo, func(path string) error {
+		unlock, err := Lock(ctx, locator, repo)
+		require.NoError(t, err, "repository lock must be free while the staged directory is pruned")
+		if err == nil {
+			unlock()
+		}
+		pruned = true
+		return os.RemoveAll(path)
+	})
+	require.NoError(t, err)
+	require.True(t, pruned)
+}

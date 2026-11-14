@@ -1,5 +1,7 @@
 # Gitaly upstream audit: 2026-11-14
 
+Implemented backports and current verification results are recorded in the [port ledger](gitaly_upstream_ports_2026_11_14.md). The audit below describes the pre-port baseline.
+
 This report records how far the embedded Gitaly fork (`golang/gitaly`) lags
 behind upstream Gitaly, and which missing security fixes, bug fixes,
 features and updates matter for GitSkiff. It replaces the first version of

@@ -849,6 +849,8 @@ message CreateForkResponse {
 
 // CreateRepositoryFromURLRequest is a request for the CreateRepositoryFromURL RPC.
 message CreateRepositoryFromURLRequest {
+  // Validated IP address of the remote host, used to prevent DNS rebinding.
+  string resolved_address = 6;
   // repository represents where the repo should be created. The storage_name and
   // relative_path attributes must be provided.
   Repository repository = 1 [(target_repository)=true];
@@ -1224,6 +1226,8 @@ message SearchFilesByContentResponse {
 
 // Remote represents a git remote repository.
 message Remote {
+  // Validated IP address of the remote host, used to prevent DNS rebinding.
+  string resolved_address = 6;
   // url is the URL of the remote repository.
   string url = 1;
   // http_authorization_header is the HTTP header which should be added to

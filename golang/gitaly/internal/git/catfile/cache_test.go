@@ -88,7 +88,7 @@ func TestProcesses_Checkout(t *testing.T) {
 	value0, cancel := mustCreateCacheable(t, cfg, repo)
 	p.Add(key0, value0, time.Now().Add(time.Hour), cancel)
 
-	entry, ok := p.Checkout(key{sessionID: "foo"})
+	entry, ok := p.Checkout(key{generation: "foo"})
 	requireProcessesValid(t, p)
 	require.Nil(t, entry, "expect nil value when key not found")
 	require.False(t, ok, "ok flag")
@@ -193,18 +193,33 @@ func TestCache_ObjectReader(t *testing.T) {
 		})
 	})
 
-	t.Run("uncacheable", func(t *testing.T) {
+	t.Run("in-use queue is not cacheable without session", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(testhelper.Context(t))
 
-		// The context doesn't carry a session ID and is thus uncacheable.
-		// The process should never get returned to the cache and must be
-		// killed on context cancellation.
+		// A checked-out queue is dirty even without a session ID. It must be
+		// killed on cancellation rather than being reused by another request.
 		reader, err := cache.ObjectReader(ctx, repoExecutor)
 		require.NoError(t, err)
 
 		objectReaderImpl, ok := reader.(*objectReader)
 		require.True(t, ok, "expected object reader")
 
+		readerImplQueueInUse := func() func() {
+			switch impl := any(reader).(type) {
+			case *objectReader:
+				_, cleanup, err := impl.ObjectQueue(ctx)
+				require.NoError(t, err)
+				return cleanup
+			case *objectInfoReader:
+				_, cleanup, err := impl.InfoQueue(ctx)
+				require.NoError(t, err)
+				return cleanup
+			default:
+				t.Fatal("unexpected reader")
+				return func() {}
+			}
+		}()
+		defer readerImplQueueInUse()
 		cancel()
 
 		// We're cheating a bit here to avoid creating a racy test by reaching into the
@@ -242,7 +257,7 @@ func TestCache_ObjectReader(t *testing.T) {
 
 		keys := keys(t, &cache.objectReaders)
 		require.Equal(t, []key{{
-			sessionID:   "1",
+			generation:  cacheGeneration(),
 			repoStorage: repo.GetStorageName(),
 			repoRelPath: repo.GetRelativePath(),
 		}}, keys)
@@ -322,18 +337,33 @@ func TestCache_ObjectInfoReader(t *testing.T) {
 		})
 	})
 
-	t.Run("uncacheable", func(t *testing.T) {
+	t.Run("in-use queue is not cacheable without session", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(testhelper.Context(t))
 
-		// The context doesn't carry a session ID and is thus uncacheable.
-		// The process should never get returned to the cache and must be
-		// killed on context cancellation.
+		// A checked-out queue is dirty even without a session ID. It must be
+		// killed on cancellation rather than being reused by another request.
 		reader, err := cache.ObjectInfoReader(ctx, repoExecutor)
 		require.NoError(t, err)
 
 		objectInfoReaderImpl, ok := reader.(*objectInfoReader)
 		require.True(t, ok, "expected object reader")
 
+		readerImplQueueInUse := func() func() {
+			switch impl := any(reader).(type) {
+			case *objectReader:
+				_, cleanup, err := impl.ObjectQueue(ctx)
+				require.NoError(t, err)
+				return cleanup
+			case *objectInfoReader:
+				_, cleanup, err := impl.InfoQueue(ctx)
+				require.NoError(t, err)
+				return cleanup
+			default:
+				t.Fatal("unexpected reader")
+				return func() {}
+			}
+		}()
+		defer readerImplQueueInUse()
 		cancel()
 
 		// We're cheating a bit here to avoid creating a racy test by reaching into the
@@ -371,7 +401,7 @@ func TestCache_ObjectInfoReader(t *testing.T) {
 
 		keys := keys(t, &cache.objectInfoReaders)
 		require.Equal(t, []key{{
-			sessionID:   "1",
+			generation:  cacheGeneration(),
 			repoStorage: repo.GetStorageName(),
 			repoRelPath: repo.GetRelativePath(),
 		}}, keys)

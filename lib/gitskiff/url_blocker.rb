@@ -3,7 +3,7 @@ module Gitskiff
     BlockedUrlError = Class.new(StandardError)
 
     class << self
-      def validate!(url, schemes: [], allow_localhost: false, allow_local_network: true, allow_internal: true)
+      def validate!(url, schemes: [], allow_localhost: false, allow_local_network: true, allow_internal: true, return_address: false)
         return true if url.nil?
         allow_localhost, allow_local_network = is_allow_local?(allow_localhost, allow_local_network)
 
@@ -11,7 +11,8 @@ module Gitskiff
         uri = parse_url(url)
 
         # Allow imports from the GitLab instance itself but only from the configured ports
-        return true if allow_internal && internal?(uri)
+        internal = allow_internal && internal?(uri)
+        return true if internal && !return_address
 
         port = get_port(uri)
         validate_scheme!(uri.scheme, schemes)
@@ -22,20 +23,35 @@ module Gitskiff
             addr.ipv6_v4mapped? ? addr.ipv6_to_ipv4 : addr
           end
         rescue SocketError
-          return true
+          raise BlockedUrlError, "Hostname could not be resolved"
         end
 
-        unless allow_localhost
+        unless allow_localhost || internal
           validate_localhost!(addrs_info)
           validate_loopback!(addrs_info)
         end
 
-        unless allow_local_network
+        unless allow_local_network || internal
           validate_local_network!(addrs_info)
           validate_link_local!(addrs_info)
         end
 
-        true
+        raise BlockedUrlError, "Hostname could not be resolved" if addrs_info.empty?
+
+        return_address ? addrs_info.first.ip_address : true
+      end
+
+      # Resolve and validate once; Gitaly must use this exact address.
+      def resolved_address!(url)
+        # Git also accepts scp-style SSH URLs. Normalize for validation only.
+        candidate = url.to_s
+        unless candidate.include?('://')
+          match = /\A(?:[^@\/]+@)?(\[[^\]]+\]|[^:\/]+):(.+)\z/.match(candidate)
+          raise BlockedUrlError, "URI is invalid" unless match
+          candidate = "ssh://#{match[1]}/#{match[2]}"
+        end
+        validate!(candidate, schemes: %w[http https git ssh], allow_localhost: false,
+                  allow_local_network: false, return_address: true)
       end
 
       def is_allow_local?(allow_localhost, allow_local_network)
@@ -61,7 +77,7 @@ module Gitskiff
       private
 
       def get_port(uri)
-        uri.port || uri.default_port
+        uri.port || uri.default_port || { "ssh" => 22, "git" => 9418 }[uri.scheme]
       end
 
       def parse_url(url)

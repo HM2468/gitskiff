@@ -316,6 +316,9 @@ var commandDescriptions = map[string]commandDescription{
 		opts: func() []GlobalOption {
 			return append([]GlobalOption{
 				ConfigPair{Key: "uploadpack.allowFilter", Value: "true"},
+				// Keep private reachability and temporary references out of fetch advertisements.
+				ConfigPair{Key: "uploadpack.hideRefs", Value: "refs/tmp/"},
+				ConfigPair{Key: "uploadpack.hideRefs", Value: "refs/keep-around/"},
 				// Enables the capability to request individual SHA1's from the
 				// remote repo.
 				ConfigPair{Key: "uploadpack.allowAnySHA1InWant", Value: "true"},

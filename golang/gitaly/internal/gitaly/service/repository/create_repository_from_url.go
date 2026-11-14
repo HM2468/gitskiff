@@ -27,7 +27,11 @@ func (s *server) cloneFromURLCommand(
 		return nil, structerr.NewInternal("%w", err)
 	}
 
-	var config []gitcmd.ConfigPair
+	config := []gitcmd.ConfigPair{
+		{Key: "http.followRedirects", Value: "false"},
+		{Key: "protocol.file.allow", Value: "never"},
+		{Key: "transfer.bundleURI", Value: "false"},
+	}
 
 	cloneFlags := []gitcmd.Option{
 		gitcmd.Flag{Name: "--quiet"},
@@ -81,6 +85,16 @@ func (s *server) CreateRepositoryFromURL(ctx context.Context, req *gitalypb.Crea
 		return nil, status.Errorf(codes.InvalidArgument, "CreateRepositoryFromURL: %v", err)
 	}
 
+	remoteURL := req.GetUrl()
+	var resolveConfig []gitcmd.ConfigPair
+	if req.GetResolvedAddress() != "" {
+		var err error
+		remoteURL, resolveConfig, err = gitcmd.GetURLAndResolveConfig(remoteURL, req.GetResolvedAddress())
+		if err != nil {
+			return nil, structerr.NewInvalidArgument("resolving remote: %w", err)
+		}
+	}
+
 	if err := repoutil.Create(ctx, s.logger, s.locator, s.gitCmdFactory, s.catfileCache, s.txManager, req.GetRepository(), func(repo *gitalypb.Repository) error {
 		targetPath, err := s.locator.GetPath(repo)
 		if err != nil {
@@ -94,11 +108,12 @@ func (s *server) CreateRepositoryFromURL(ctx context.Context, req *gitalypb.Crea
 
 		var stderr bytes.Buffer
 		cmd, err := s.cloneFromURLCommand(ctx,
-			req.GetUrl(),
+			remoteURL,
 			req.GetHttpHost(),
 			targetPath,
 			req.GetHttpAuthorizationHeader(),
 			req.GetMirror(),
+			gitcmd.WithConfigEnv(resolveConfig...),
 			gitcmd.WithStderr(&stderr),
 			gitcmd.WithDisabledHooks(),
 		)

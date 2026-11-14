@@ -17,6 +17,14 @@ const headPrefix = "HEAD branch: "
 func (s *server) findRemoteRootRefCmd(ctx context.Context, request *gitalypb.FindRemoteRootRefRequest) (*command.Command, error) {
 	remoteURL := request.GetRemoteUrl()
 	var config []gitcmd.ConfigPair
+	if request.GetResolvedAddress() != "" {
+		var err error
+		remoteURL, config, err = gitcmd.GetURLAndResolveConfig(remoteURL, request.GetResolvedAddress())
+		if err != nil {
+			return nil, structerr.NewInvalidArgument("resolving remote: %w", err)
+		}
+	}
+	config = append(config, gitcmd.ConfigPair{Key: "http.followRedirects", Value: "false"})
 
 	config = append(config, gitcmd.ConfigPair{Key: "remote.inmemory.url", Value: remoteURL})
 

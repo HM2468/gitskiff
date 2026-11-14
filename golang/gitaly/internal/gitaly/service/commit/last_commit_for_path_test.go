@@ -106,6 +106,16 @@ func TestFailedLastCommitForPathRequest(t *testing.T) {
 			},
 			code: codes.InvalidArgument,
 		},
+		{
+			desc:    "Path escapes the repository",
+			request: &gitalypb.LastCommitForPathRequest{Repository: repo, Revision: []byte("HEAD"), Path: []byte("../outside")},
+			code:    codes.InvalidArgument,
+		},
+		{
+			desc:    "Absolute path",
+			request: &gitalypb.LastCommitForPathRequest{Repository: repo, Revision: []byte("HEAD"), Path: []byte("/outside")},
+			code:    codes.InvalidArgument,
+		},
 	}
 
 	for _, testCase := range testCases {

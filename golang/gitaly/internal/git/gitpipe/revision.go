@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -44,6 +45,7 @@ const (
 
 // revlistConfig is configuration for the revlist pipeline step.
 type revlistConfig struct {
+	maxCount      uint
 	blobLimit     int
 	objects       bool
 	objectType    ObjectType
@@ -59,6 +61,11 @@ type revlistConfig struct {
 
 // RevlistOption is an option for the revlist pipeline step.
 type RevlistOption func(cfg *revlistConfig)
+
+// WithMaxCount bounds the number of commits emitted by rev-list.
+func WithMaxCount(count uint) RevlistOption {
+	return func(cfg *revlistConfig) { cfg.maxCount = count }
+}
 
 // WithObjects will cause git-rev-list(1) to not only list commits, but also objects referenced by
 // those commits.
@@ -189,7 +196,24 @@ func Revlist(
 	go func() {
 		defer close(resultChan)
 
-		flags := []gitcmd.Option{}
+		flags := []gitcmd.Option{gitcmd.Flag{Name: "--stdin"}}
+		for _, revision := range revisions {
+			// Preserve path-scoped revisions (including spaces), but do not let
+			// line delimiters inject additional revisions or options into stdin.
+			if revision == "" || strings.ContainsAny(revision, "\x00\r\n") {
+				sendRevisionResult(ctx, resultChan, RevisionResult{err: fmt.Errorf("invalid revision: empty or contains a protocol delimiter")})
+				return
+			}
+			if strings.HasPrefix(revision, "-") {
+				if err := git.ValidateRevision([]byte(revision), git.AllowPseudoRevision()); err != nil {
+					sendRevisionResult(ctx, resultChan, RevisionResult{err: fmt.Errorf("invalid revision: %w", err)})
+					return
+				}
+			}
+		}
+		if cfg.maxCount > 0 {
+			flags = append(flags, gitcmd.ValueFlag{Name: "--max-count", Value: fmt.Sprint(cfg.maxCount)})
+		}
 
 		if cfg.objects {
 			flags = append(flags,
@@ -263,10 +287,10 @@ func Revlist(
 			gitcmd.Command{
 				Name:  "rev-list",
 				Flags: flags,
-				Args:  revisions,
 			},
 			gitcmd.WithStderr(&stderr),
 			gitcmd.WithSetupStdout(),
+			gitcmd.WithStdin(strings.NewReader(strings.Join(revisions, "\n"))),
 		)
 		if err != nil {
 			sendRevisionResult(ctx, resultChan, RevisionResult{
@@ -274,6 +298,16 @@ func Revlist(
 			})
 			return
 		}
+
+		var execErrors error
+		defer func() {
+			if err := revlist.Wait(); err != nil {
+				execErrors = errors.Join(execErrors, fmt.Errorf("rev-list pipeline command: %w, stderr: %q", err, stderr.String()))
+			}
+			if execErrors != nil {
+				sendRevisionResult(ctx, resultChan, RevisionResult{err: execErrors})
+			}
+		}()
 
 		scanner := bufio.NewScanner(revlist)
 		for scanner.Scan() {
@@ -301,17 +335,7 @@ func Revlist(
 		}
 
 		if err := scanner.Err(); err != nil {
-			sendRevisionResult(ctx, resultChan, RevisionResult{
-				err: fmt.Errorf("scanning rev-list output: %w", err),
-			})
-			return
-		}
-
-		if err := revlist.Wait(); err != nil {
-			sendRevisionResult(ctx, resultChan, RevisionResult{
-				err: fmt.Errorf("rev-list pipeline command: %w, stderr: %q", err, stderr.String()),
-			})
-			return
+			execErrors = errors.Join(execErrors, fmt.Errorf("scanning rev-list output: %w", err))
 		}
 	}()
 

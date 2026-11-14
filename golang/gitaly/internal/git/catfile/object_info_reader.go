@@ -68,14 +68,18 @@ func IsNotFound(err error) bool {
 
 // ParseObjectInfo reads from a reader and parses the data into an ObjectInfo struct
 func ParseObjectInfo(stdout *bufio.Reader) (*ObjectInfo, error) {
+	return parseObjectInfo(stdout, '\n')
+}
+
+func parseObjectInfo(stdout *bufio.Reader, delimiter byte) (*ObjectInfo, error) {
 restart:
-	infoLine, err := stdout.ReadString('\n')
+	infoLine, err := stdout.ReadString(delimiter)
 	if err != nil {
 		return nil, fmt.Errorf("read info line: %w", err)
 	}
 
-	infoLine = strings.TrimSuffix(infoLine, "\n")
-	if strings.HasSuffix(infoLine, " missing") {
+	infoLine = strings.TrimSuffix(infoLine, string(delimiter))
+	if strings.HasSuffix(infoLine, " missing") || strings.HasSuffix(infoLine, " submodule") || strings.HasSuffix(infoLine, " ambiguous") {
 		// We use a hack to flush stdout of git-cat-file(1), which is that we request an
 		// object that cannot exist. This causes Git to write an error and immediately flush
 		// stdout. The only downside is that we need to filter this error here, but that's
@@ -84,9 +88,9 @@ restart:
 			goto restart
 		}
 
-		if revision, isMissing := strings.CutSuffix(infoLine, " missing"); isMissing {
-			return nil, NotFoundError{
-				Revision: revision,
+		for _, suffix := range []string{" missing", " submodule", " ambiguous"} {
+			if revision, ok := strings.CutSuffix(infoLine, suffix); ok {
+				return nil, NotFoundError{Revision: revision}
 			}
 		}
 		return nil, NotFoundError{}
@@ -168,6 +172,7 @@ func newObjectInfoReader(
 			Flags: []gitcmd.Option{
 				gitcmd.Flag{Name: "--batch-check"},
 				gitcmd.Flag{Name: "--buffer"},
+				gitcmd.Flag{Name: "-Z"},
 			},
 		},
 		gitcmd.WithSetupStdin(),
@@ -181,8 +186,9 @@ func newObjectInfoReader(
 		cmd:     batchCmd,
 		counter: counter,
 		queue: requestQueue{
-			stdout: bufio.NewReader(batchCmd),
-			stdin:  bufio.NewWriter(batchCmd),
+			nulTerminated: true,
+			stdout:        bufio.NewReader(batchCmd),
+			stdin:         bufio.NewWriter(batchCmd),
 		},
 	}
 	go func() {
@@ -205,6 +211,9 @@ func (o *objectInfoReader) isClosed() bool {
 }
 
 func (o *objectInfoReader) isDirty() bool {
+	if atomic.LoadInt32(&o.queueInUse) != 0 {
+		return true
+	}
 	return o.queue.isDirty()
 }
 
@@ -217,8 +226,8 @@ func (o *objectInfoReader) infoQueue(ctx context.Context, tracedMethod string) (
 	o.queue.trace = trace
 
 	return &o.queue, func() {
-		atomic.StoreInt32(&o.queueInUse, 0)
 		trace.finish()
+		atomic.StoreInt32(&o.queueInUse, 0)
 	}, nil
 }
 

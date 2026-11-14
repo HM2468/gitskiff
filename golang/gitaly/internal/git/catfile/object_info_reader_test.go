@@ -373,7 +373,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		require.NoError(t, err)
 		defer cleanup()
 
-		require.False(t, reader.isDirty())
+		require.True(t, reader.isDirty())
 		require.False(t, queue.isDirty())
 
 		require.NoError(t, queue.RequestRevision(blobOID.Revision()))
@@ -385,8 +385,10 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		_, err = queue.ReadInfo()
 		require.NoError(t, err)
 
-		require.False(t, reader.isDirty())
+		require.True(t, reader.isDirty())
 		require.False(t, queue.isDirty())
+		cleanup()
+		require.False(t, reader.isDirty())
 	})
 
 	t.Run("closing queue blocks request", func(t *testing.T) {

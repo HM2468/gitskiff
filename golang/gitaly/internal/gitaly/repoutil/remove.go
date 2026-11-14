@@ -71,7 +71,17 @@ func remove(
 		}
 		return structerr.NewInternal("locking repository for removal: %w", err)
 	}
-	defer unlock()
+	// Pruning may block on a large repository. Release the repository lock
+	// before removing the staged directory, on both success and error paths.
+	var destDir string
+	defer func() {
+		unlock()
+		if destDir != "" {
+			if err := removeAll(destDir); err != nil {
+				logger.WithError(err).ErrorContext(ctx, "failed removing repository from temporary directory")
+			}
+		}
+	}()
 
 	// Recheck whether the repository still exists after we have taken the lock. It
 	// could be a concurrent RPC call removed the repository while we have not yet been
@@ -87,16 +97,10 @@ func remove(
 		return structerr.NewInternal("vote on rename: %w", err)
 	}
 
-	destDir, err := os.MkdirTemp(tempDir, filepath.Base(path)+"+removed-*")
+	destDir, err = os.MkdirTemp(tempDir, filepath.Base(path)+"+removed-*")
 	if err != nil {
 		return fmt.Errorf("mkdir temp: %w", err)
 	}
-
-	defer func() {
-		if err := removeAll(destDir); err != nil {
-			logger.WithError(err).ErrorContext(ctx, "failed removing repository from temporary directory")
-		}
-	}()
 
 	// We move the repository into our temporary directory first before we start to
 	// delete it. This is done such that we don't leave behind a partially-removed and

@@ -14,6 +14,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
+	expcredentials "google.golang.org/grpc/experimental/credentials"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 	"google.golang.org/grpc/keepalive"
 )
@@ -147,7 +148,7 @@ func Dial(ctx context.Context, rawAddress string, opts ...DialOption) (*grpc.Cli
 				return nil, fmt.Errorf("failed to get system certificate pool for 'tls' connection: %w", err)
 			}
 
-			transportCredentials = credentials.NewTLS(&tls.Config{
+			transportCredentials = expcredentials.NewTLSWithALPNDisabled(&tls.Config{
 				RootCAs:    certPool,
 				MinVersion: tls.VersionTLS12,
 			})

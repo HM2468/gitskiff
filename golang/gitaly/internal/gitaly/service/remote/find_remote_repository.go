@@ -15,16 +15,27 @@ func (s *server) FindRemoteRepository(ctx context.Context, req *gitalypb.FindRem
 		return nil, structerr.NewInvalidArgument("empty remote can't be checked.")
 	}
 
+	remoteURL := req.GetRemote()
+	var config []gitcmd.ConfigPair
+	if req.GetResolvedAddress() != "" {
+		var err error
+		remoteURL, config, err = gitcmd.GetURLAndResolveConfig(remoteURL, req.GetResolvedAddress())
+		if err != nil {
+			return nil, structerr.NewInvalidArgument("resolving remote: %w", err)
+		}
+	}
+	config = append(config, gitcmd.ConfigPair{Key: "http.followRedirects", Value: "false"})
 	var output bytes.Buffer
 	cmd, err := s.gitCmdFactory.NewWithoutRepo(ctx,
 		gitcmd.Command{
 			Name: "ls-remote",
 			Args: []string{
-				req.GetRemote(),
+				remoteURL,
 				"HEAD",
 			},
 		},
 		gitcmd.WithStdout(&output),
+		gitcmd.WithConfig(config...),
 	)
 	if err != nil {
 		return nil, structerr.NewInternal("error executing git command: %w", err)

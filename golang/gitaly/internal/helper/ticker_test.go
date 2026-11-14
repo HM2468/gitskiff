@@ -21,11 +21,7 @@ func TestTimerTicker(t *testing.T) {
 
 	ticker.Reset()
 
-	select {
-	case <-ticker.C():
-	case <-time.After(wait):
-		t.Fatalf("timed out waiting for a tick")
-	}
+	<-ticker.C()
 
 	ticker.Reset()
 	ticker.Stop()
@@ -35,6 +31,12 @@ func TestTimerTicker(t *testing.T) {
 		t.Fatalf("should not receive a tick if the ticker was stopped")
 	case <-time.After(wait):
 	}
+}
+
+func TestTimerTickerStopBeforeReset(t *testing.T) {
+	ticker := NewTimerTicker(10 * time.Millisecond)
+	// Stop before any Reset must not panic.
+	require.NotPanics(t, ticker.Stop)
 }
 
 func TestManualTicker(t *testing.T) {

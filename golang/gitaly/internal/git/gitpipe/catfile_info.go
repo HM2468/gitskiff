@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"sync/atomic"
 
 	"gitskiff.dev/gitaly/v15/internal/git"
 	"gitskiff.dev/gitaly/v15/internal/git/catfile"
@@ -62,67 +63,72 @@ func CatfileInfo(
 		opt(&cfg)
 	}
 
-	queue, cleanup, err := objectInfoReader.InfoQueue(ctx)
+	queue, queueCleanup, err := objectInfoReader.InfoQueue(ctx)
 	if err != nil {
 		return nil, err
 	}
-	defer cleanup()
+	var queueRefcount int32 = 2
 
 	requestChan := make(chan catfileInfoRequest, 32)
 	go func() {
-		defer close(requestChan)
+		defer func() {
+			if atomic.AddInt32(&queueRefcount, -1) == 0 {
+				queueCleanup()
+			}
+			close(requestChan)
+		}()
 
 		var i int64
 		for it.Next() {
 			if err := queue.RequestRevision(it.ObjectID().Revision()); err != nil {
-				select {
-				case requestChan <- catfileInfoRequest{err: err}:
-				case <-ctx.Done():
-					return
-				}
+				sendCatfileInfoRequest(ctx, requestChan, catfileInfoRequest{err: err})
+				return
 			}
 
-			select {
-			case requestChan <- catfileInfoRequest{
+			if isDone := sendCatfileInfoRequest(ctx, requestChan, catfileInfoRequest{
 				objectID:   it.ObjectID(),
 				objectName: it.ObjectName(),
-			}:
-			case <-ctx.Done():
+			}); isDone {
+				// If the context got cancelled, then we need to flush out all
+				// outstanding requests so that the downstream consumer is
+				// unblocked.
+				if err := queue.Flush(); err != nil {
+					sendCatfileInfoRequest(ctx, requestChan, catfileInfoRequest{err: err})
+					return
+				}
+
+				sendCatfileInfoRequest(ctx, requestChan, catfileInfoRequest{err: ctx.Err()})
 				return
 			}
 
 			i++
 			if i%int64(cap(requestChan)) == 0 {
 				if err := queue.Flush(); err != nil {
-					select {
-					case requestChan <- catfileInfoRequest{err: err}:
-					case <-ctx.Done():
-						return
-					}
+					sendCatfileInfoRequest(ctx, requestChan, catfileInfoRequest{err: err})
+					return
 				}
 			}
 		}
 
 		if err := it.Err(); err != nil {
-			select {
-			case requestChan <- catfileInfoRequest{err: err}:
-			case <-ctx.Done():
-				return
-			}
+			sendCatfileInfoRequest(ctx, requestChan, catfileInfoRequest{err: err})
+			return
 		}
 
 		if err := queue.Flush(); err != nil {
-			select {
-			case requestChan <- catfileInfoRequest{err: err}:
-			case <-ctx.Done():
-				return
-			}
+			sendCatfileInfoRequest(ctx, requestChan, catfileInfoRequest{err: err})
+			return
 		}
 	}()
 
 	resultChan := make(chan CatfileInfoResult)
 	go func() {
-		defer close(resultChan)
+		defer func() {
+			if atomic.AddInt32(&queueRefcount, -1) == 0 {
+				queueCleanup()
+			}
+			close(resultChan)
+		}()
 
 		// It's fine to iterate over the request channel without paying attention to
 		// context cancellation because the request channel itself would be closed if the
@@ -155,7 +161,8 @@ func CatfileInfo(
 	}()
 
 	return &catfileInfoIterator{
-		ch: resultChan,
+		ctx: ctx,
+		ch:  resultChan,
 	}, nil
 }
 
@@ -223,14 +230,15 @@ func CatfileInfoAllObjects(
 
 		if err := cmd.Wait(); err != nil {
 			sendCatfileInfoResult(ctx, resultChan, CatfileInfoResult{
-				err: fmt.Errorf("cat-file failed: %w, stderr: %q", err, stderr),
+				err: fmt.Errorf("cat-file failed: %w, stderr: %q", err, stderr.String()),
 			})
 			return
 		}
 	}()
 
 	return &catfileInfoIterator{
-		ch: resultChan,
+		ctx: ctx,
+		ch:  resultChan,
 	}
 }
 
@@ -248,6 +256,22 @@ func sendCatfileInfoResult(ctx context.Context, ch chan<- CatfileInfoResult, res
 
 	select {
 	case ch <- result:
+		return false
+	case <-ctx.Done():
+		return true
+	}
+}
+
+func sendCatfileInfoRequest(ctx context.Context, ch chan<- catfileInfoRequest, request catfileInfoRequest) bool {
+	// Please refer to `sendCatfileInfoResult()` for why we treat the context specially.
+	select {
+	case <-ctx.Done():
+		return true
+	default:
+	}
+
+	select {
+	case ch <- request:
 		return false
 	case <-ctx.Done():
 		return true

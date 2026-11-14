@@ -40,6 +40,8 @@ service RemoteService {
 
 message UpdateRemoteMirrorRequest {
   message Remote {
+    // Validated IP address of the remote host.
+    string resolved_address = 4;
     // URL is the URL of the remote repository.
     string url = 1;
     // HTTPAuthorizationHeader is an optional HTTP header used for
@@ -85,6 +87,8 @@ message UpdateRemoteMirrorResponse {
 }
 
 message FindRemoteRepositoryRequest {
+  // Validated IP address of the remote host, used to prevent DNS rebinding.
+  string resolved_address = 3;
   string remote = 1;
   // This field is used to redirect request to proper storage where it can be handled.
   // As of now it doesn't matter what storage will be used, but it still must be a valid.
@@ -100,6 +104,8 @@ message FindRemoteRepositoryResponse {
 
 // FindRemoteRootRefRequest represents a request for the FindRemoteRootRef RPC.
 message FindRemoteRootRefRequest {
+  // Validated IP address of the remote host, used to prevent DNS rebinding.
+  string resolved_address = 6;
   // Repository is the repository in which the request shall be executed in. If
   // a remote name is given, then this is the repository in which the remote
   // will be looked up.
