@@ -1,10 +1,11 @@
 # Gitaly upstream synchronization status
 
-Last reviewed: **2026-11-14**. The stdout/cancellation follow-up is committed as
+Last reviewed: **2026-11-15**. The stdout/cancellation follow-up is committed as
 `dc127534`; GetBlobs/FindLocalBranches is committed as `6c69d735`. The cache pool,
 maintenance and last-modified follow-up is committed as `7caab6d0`. The remaining
 branch-list RPCs, raw tree lookup and conditional object-type filtering described
-below are included in this commit. Production images
+below are included in this commit, as is the final RPC-replacement batch (trash
+retention, migrate-layer and gate-limiter cleanup). Production images
 have not been rebuilt or deployed.
 
 **The Joplin plan is partially implemented, not complete.** The main correctness
@@ -43,7 +44,7 @@ commit has been merged.
 | 4. Dependencies and Git security | Partial | Go 1.26.8 and planned modules are updated, including git-gate. JWT remains indirect. Vulnerability findings and Debian Git patch verification remain open. |
 | 5. Cache/traversal performance | Partial | Cross-request reuse, template capacity 32, bounded ListCommits and stdin revisions are implemented. Four idle processes per repository/cache kind and small-object draining are committed in `7caab6d0`. Production-representative benchmarks remain open. |
 | 6. Larger optimizations | Partial | GetBlobs copy-buffer reuse and FindLocalBranches single-command retrieval are implemented and benchmarked below. Geometric/cruft/MIDX maintenance, auto pack-refs and last-modified with fallback are committed in `7caab6d0`. FindAllBranches/FindAllRemoteBranches, matched-only tree parsing and conditional object-type filtering are included in this commit; production-scale validation remains open. |
-| 7. RPC/client modernization | In progress | FindAll\* enumeration RPCs, the info/attributes machinery (attr.tree = HEAD) and SetConfig/DeleteConfig are removed end to end. The upload-pack sidechannel remains; preserve fork-only RPCs and field numbers. |
+| 7. RPC/client modernization | Implemented for the selected scope | FindAll\* enumeration RPCs, the info/attributes machinery (attr.tree = HEAD), SetConfig/DeleteConfig and the upload-pack sidechannel migration are removed end to end, and the trash-retention `CleanupTrash` RPC with its `Git::TrashCleanupJob` sweep is in place. Not ported by decision: `GetFileAttributes` (C6) and the `SetSvnUuidToConfig` fork RPC stays. |
 | 8. Full v15.1..v17.5 audit | Incomplete | That interval was sampled only. |
 
 This review checked the committed changes and current queue/cache, clone,
@@ -89,6 +90,7 @@ fresh verification recorded below; the vulnerability scan was not rerun.
 
 | SetConfig / DeleteConfig removal | `6cfa8f2da` (Remove `SetConfig()` RPC), `9c57226c3` (Remove `DeleteConfig()` RPC), both upstream 2021-09 | Catch up with the upstream removal the fork skipped: the only key either side ever wrote was `receive.denyNonFastForwards`. The gates now send `receive.denyNonFastForwards=<true\|false>` as a per-push command-line config (request level beats the gitconfig, so stale on-disk values are inert — this also fixes the pre-existing residue bug where a failed disable left `true` behind and kept rejecting force pushes). Rails drops the `repo.rb` after-update write, `RepoBranches#set_forbid_force_push` keeps only the personal-repo bit clear, the never-populated `set_config:` plumbing (`Repos::CreateService`, `Repository::ImportJob`, `Repository::FetchJob#fetch_repo`) and the `set_config`/`delete_config` Ruby clients are deleted, and the fork drops both RPCs (proto, handlers, tests, praefect transaction routes; `SetSvnUuidToConfig` stays — fork-specific, evaluated separately). `forbid_force_push` reaches the gates through the existing `dnffs` authorize field. A one-off `bin/rails gitaly:unset_deny_non_fast_forwards` clears leftovers from local storages. |
 | Upload-pack sidechannel migration | `7d681ebd6` (PostUploadPackWithSidechannel), `a9b6f4a42` (Unavailable on sidechannel errors), `10bed3e86`/`fe0b2f617`/`278146437` (remove the streaming RPCs), `623f0e49e`, `f93ed972e` (drop `GITALY_USE_SIDECHANNEL`), `a80341741` (fork via sidechannel) | Replace the streaming `PostUploadPack`/`SSHUploadPack` RPCs with their sidechannel variants everywhere and delete the old ones, three sides in one change (no gray release): the fork's proto (both requests gain `app_session = 4` for call-link tracing), handlers (the `opennig sidechannel` typo and stale option comments stay verbatim for mergeability), `gitaly-ssh` (always sidechannel, env flag gone), public client (`UploadPackWithSidechannelWithResult` returning `UploadPackResult{ExitCode, PackfileNegotiationStatistics}`, gate-limiter and protoregistry maps, `WithInternalFetchWithSidechannel` inlined into `create_fork`), and git-gate (both gates dial every connection with `client.DialSidechannel` over one `SidechannelRegistry`; http-gate's `postUploadPack` registers a callback that copies the request body to the sidechannel, half-closes and drains the response — retrying once on `Unavailable` while no client bytes flowed (upstream `a9b6f4a42`), mapping `Canceled` to the old silent path — and `transferPack`'s context now follows the client connection so a disconnect cancels the gitaly call; `gitalyssh.UploadPack` keeps its `(code, reqBytes, resBytes, err)` signature via `proxy.CountingReader`/`CountingWriter`, so access logs keep their byte counts). `streamPackBody` remains for receive-pack only. Rails never called the removed RPCs. Go and Ruby stubs regenerated. |
+| Trash retention, dead migrate layer, gate rate limiter | Fork-specific (no upstream source; the RPC annotations follow upstream `MAINTENANCE`/`STORAGE` conventions, cf. `backup.proto`) | Three cleanups in one change. **Trash retention**: new storage-scoped `CleanupTrash` RPC removes `<storage>/trash/<hash>_<unix-time>.{del,trans}` entries past the retention window and streams each removed path; entries without a parseable timestamp are logged and left for an operator. Rails runs it daily from the new `Git::TrashCleanupJob` (sidekiq-cron `clean_git_trash`) over every configured storage, with the threshold as the `git_trash_days` system setting (`:retention` section, default `gitskiff.git.trash_retention_days: 30` in settings.yml). `GitObject::Repository#remove` no longer swallows rename errors — a failed move into the trash must surface (and abort the destroy) instead of silently orphaning the git data; the never-called `.trans` variant `remove_by_trans` is gone. **Migrate layer removal**: `Storages::CheckService`, `Storages::MigrateBaseService`, `Storages::MigrateRepoService`, `Storages::MigrateWikiInfoService` and the `legacy_disk_path` helper are deleted — disk paths are id-hashed and never move with the namespace (census: 0 non-hashed rows; `MigrateWikiInfoService` already raised `NoMethodError` on `WikiSpace`), so `Repository::TransferJob` only expires caches and reloads wikis. **Gate rate limiter removal**: the global gate read/write concurrency limiter in gitaly's interceptor chain was dead code — `Limit()` short-circuits whenever the per-repo quota metadata is absent, and nothing had sent it since per-repo quotas were removed — so `gate_limithandler.go`, its server wiring and the `gate_max_write`/`gate_max_read` config keys are deleted rather than ported to the sidechannel path. |
 
 The module path, custom RPCs, Hook/authentication integration, system-Git version
 support, and existing protobuf field numbers are retained. New fields use unused
@@ -104,6 +106,57 @@ Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize it
 module graph and checksums as well.
 
 ## Verification
+
+### Trash retention, migrate-layer and gate-limiter cleanup (2026-11-15)
+
+- `go test -race ./internal/gitaly/service/repository/ -run TestCleanupTrash`:
+  three tests, all green — expired `.del`/`.trans` entries removed and
+  streamed, fresh and unparseable entries left in place, missing trash
+  directory is a clean empty stream, and the validation table (empty
+  storage name / negative retention / unknown storage → `InvalidArgument`)
+  follows the upstream server-streaming assertion pattern (error surfaces
+  on `Recv()`, not the initial call).
+- `go test -race` on the full changed set — `service/repository`,
+  `server`, `config`: `server` and `config` pass outright;
+  `service/repository` shows only the 8 environment failures already
+  documented for the attr.tree/SetConfig batches (BSD `du --exclude`,
+  homebrew fetch, snapshot, packed-refs mtime) — the same list, no new
+  failure. `make build` and `make -C golang/git-gate` both succeed; the
+  test stack boots gitaly from the trimmed `gitaly.toml.tmpl` (no
+  `gate_max_*` keys) without validation errors.
+- New `CleanupJobsTest#test_trash_cleanup_removes_only_expired_entries`
+  (settings stage, same suite as the other retention jobs): writes three
+  entries into the stack storage's `trash/`, runs `Git::TrashCleanupJob`
+  end to end through the integration gitaly, asserts only the expired one
+  is gone. Suite: 7 runs, 39 assertions, 0 failures.
+- Unit level: `test/models/system_setting_test.rb` (registry validation
+  of the new `git_trash_days` field) and
+  `test/unit/sidekiq_cron_config_test.rb` (the `clean_git_trash` entry)
+  pass; `i18n-tasks normalize` applied and both locales carry the field
+  label.
+- `bin/test test/integration/repos/transfer_import_test.rb` (transfer +
+  destroy + import coverage for the `TransferJob`/`remove` changes):
+  the 3 failures are byte-identical to the commit-3 baseline list — the
+  redirect expectation is stale since `53205449` (the controller now
+  redirects to the namespace repo list) and the two remote-import
+  failures pre-date the whole plan. No new failure.
+- Repo-wide greps find no remaining references to the deleted services,
+  `legacy_disk_path`, `remove_by_trans`, `gate_max_*`, `GateLimiter` or
+  `configureGateMaxConcurrent` (the upstream `limithandler.LimiterMiddleware`
+  per-RPC concurrency limiter is unrelated and stays).
+- Full-suite comparison, the whole 5-commit plan vs the pre-plan baseline
+  (`2f7bd802`, detached checkout + rebuilt Go binaries): both fail the same
+  lanes with byte-identical failure lists except two additions at HEAD —
+  `post_receive_test.rb:163` (branch-creation event delivered 3× instead of
+  1×) and `accounts/public_pages_test.rb:120` (one extra `Event` row). Both
+  files pass cleanly in isolation at HEAD (16 runs, 0 failures), i.e. they
+  are order-dependent flakes of the same pre-existing `Branch.modify!`
+  state-poisoning cascade (the git lane also gained the 7 sidechannel
+  transport cases between the runs, shifting lane composition). Baseline
+  totals: 12 failures / 29 errors; HEAD: 13 / 29. The cascade — 28 errors
+  across http_push_pull/ssh/lfs/push_rules/gpg/large_transfer, plus
+  downstream data-dependent failures in pulls/code/misc — is untouched by
+  the plan and predates it.
 
 ### Upload-pack sidechannel migration (2026-11-14)
 
@@ -532,10 +585,11 @@ The following items are **not implemented** in this port:
   requests and object-directory/alternate configurations without local coverage.
 - Production-scale maintenance/storage measurements. Zero unpack limits were
   evaluated on synthetic repositories and are deliberately not enabled; see the verification record above.
-- Deprecated RPC/client replacement (FindAll\*, `attr.tree`, SetConfig
-  removal and the upload-pack sidechannel migration done; trash retention
-  still open — see the Joplin plan "Gitaly 旧 RPC 客户端替换技术方案").
-  Structured dangling-ref errors and other coordinated Rails
+- Deprecated RPC/client replacement is complete for the plan's selected
+  scope (FindAll\*, `attr.tree`, SetConfig removal, upload-pack
+  sidechannel, trash retention — see the Joplin plan "Gitaly 旧 RPC
+  客户端替换技术方案"). Skipped by decision: the `GetFileAttributes`
+  port (C6). Structured dangling-ref errors and other coordinated Rails
   error-contract changes remain deferred.
 - A complete audit of the v15.1..v17.5 interval and optional new upstream features
   such as signing, rewrite-history and expected-old-OID APIs.

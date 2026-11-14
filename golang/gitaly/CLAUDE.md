@@ -77,7 +77,6 @@ All registered in `internal/gitaly/service/setup/register.go`.
 
 Key `Cfg` struct fields:
 - `SocketPath`, `ListenAddr`, `TLSListenAddr`, `PrometheusListenAddr`
-- `GateMaxWrite`, `GateMaxRead` — **GitSkiff-specific** global concurrency semaphores
 - `Git.BinPath`, `Git.CatfileCacheSize`, `Git.SigningKey`, `Git.CommitAuthor` (default: `hm <noreply@gmail.com>`)
 - `Storages` — name→path mappings
 - `Cgroups` — per-repository memory/CPU isolation for git processes
@@ -91,13 +90,13 @@ Key `Cfg` struct fields:
 
 1. TOML config loaded → validate
 2. All subsystems initialized (cgroups, git factory, catfile cache, hook manager, etc.)
-3. `grpc.Server` built with ~15 interceptors (auth, gate limiter, per-RPC concurrency, logging, cache invalidation, panic handler)
+3. `grpc.Server` built with ~15 interceptors (auth, per-RPC concurrency, logging, cache invalidation, panic handler)
 4. 16 gRPC services registered
 5. On RPC: validate → create `localrepo.Repo` → use catfile/gitpipe → stream response
 
 ### Interceptor Chain Order (important)
 
-Auth → Gate limiter (GitSkiff) → Per-RPC concurrency limiters → OpenTracing → Maintenance guard → Cache invalidator → Panic handler
+Auth → Per-RPC concurrency limiters → OpenTracing → Maintenance guard → Cache invalidator → Panic handler
 
 ### Protobuf Annotations
 
@@ -145,7 +144,6 @@ Praefect is **production-only** — local dev does not run it (`Procfile.dev` ha
 | Change | Detail |
 |---|---|
 | Install path | `PREFIX=/opt/gitskiff/gitaly` |
-| Gate limiter | `GateMaxWrite`/`GateMaxRead` global semaphores (not in upstream) |
 | Default committer | `CommitterEmail = "noreply@gmail.com"`, `CommitterName = "hm"` |
 | Archive cache | Enabled by default (`max_age = "12h"`) |
 | GOPROXY | `https://goproxy.cn,https://proxy.golang.org,direct` in Makefile |

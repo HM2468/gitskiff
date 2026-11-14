@@ -3,7 +3,8 @@
 require 'test_helper'
 
 # Retention / cleanup jobs: EventBus::DeliveryCleanupJob, EventBus::InboxCleanupJob,
-# Files::CleanOrphansJob, Files::CleanupUploadsJob, Files::DestroyAttachmentsJob.
+# Git::TrashCleanupJob, Files::CleanOrphansJob, Files::CleanupUploadsJob,
+# Files::DestroyAttachmentsJob.
 # They delete globally, so the file runs in the settings stage (alone); each
 # case still builds rows of its own and asserts only on those. Ages are set
 # relative to the effective SystemSetting :retention values, one day past or
@@ -76,6 +77,30 @@ class CleanupJobsTest < IntegrationTests::TestCase
     kept = [ read_fresh, unread_kept, skipped_fresh, email_old ].map(&:id)
     assert_empty NotifyDelivery.where(id: gone).pluck(:id)
     assert_equal kept.sort, NotifyDelivery.where(id: kept).pluck(:id).sort
+  end
+
+  # ---- Git::TrashCleanupJob -----------------------------------------------
+
+  def test_trash_cleanup_removes_only_expired_entries
+    # The same default bin/test exports for the stack's gitaly
+    storage_path = ENV.fetch('GITSKIFF_INTEGRATION_REPOS') { Rails.root.join('tmp/integration_repositories').to_s }
+    days = retention(:git_trash_days)
+
+    expired = File.join(storage_path, 'trash', "itest-deadbeef_#{(days + 1).days.ago.to_i}.del")
+    fresh   = File.join(storage_path, 'trash', "itest-cafef00d_#{1.hour.ago.to_i}.del")
+    junk    = File.join(storage_path, 'trash', 'itest-not-a-trash-entry')
+    [ expired, fresh, junk ].each do |entry|
+      FileUtils.mkdir_p(entry)
+      File.write(File.join(entry, 'config'), '')
+    end
+
+    Git::TrashCleanupJob.perform_now
+
+    assert_not File.directory?(expired), 'expired trash entry is removed'
+    assert File.directory?(fresh), 'entry inside the retention window stays'
+    assert File.directory?(junk), 'unparseable entry is left for an operator'
+  ensure
+    FileUtils.rm_rf([ expired, fresh, junk ].compact)
   end
 
   # ---- Files jobs (MinIO) ------------------------------------------------

@@ -22,12 +22,6 @@ bin_dir = "${GITALY_BIN_DIR}"
 # harmless and keeps the config portable.
 listen_addr = "${GITALY_LISTEN_ADDR}"
 
-# GitSkiff-specific global concurrency caps: max simultaneous write-side and
-# read-side git RPCs (receive-pack vs upload-pack traffic) across the whole
-# server. Not present in upstream Gitaly.
-gate_max_write = 120
-gate_max_read = 40
-
 [auth]
 # HMAC secret for gRPC auth: clients send a v2 token (HMAC-SHA256 over a
 # timestamp, valid for 30 seconds), the secret itself is never sent. Reuses

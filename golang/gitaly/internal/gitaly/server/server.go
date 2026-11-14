@@ -67,7 +67,6 @@ func New(
 		grpcmwtags.WithFieldExtractorForInitialReq(fieldextractors.FieldExtractor),
 	}
 
-	plh := limithandler.NewGateLimiter(cfg.GateMaxRead, cfg.GateMaxWrite)
 	transportCredentials := insecure.NewCredentials()
 	// If tls config is specified attempt to extract tls options and use it
 	// as a grpc.ServerOption
@@ -113,7 +112,6 @@ func New(
 		sentryhandler.StreamLogHandler,
 		cancelhandler.Stream, // Should be below LogHandler
 		auth.StreamServerInterceptor(cfg.Auth),
-		plh.StreamInterceptor(),
 	}
 	unaryServerInterceptors := []grpc.UnaryServerInterceptor{
 		grpcmwtags.UnaryServerInterceptor(ctxTagOpts...),
@@ -130,7 +128,6 @@ func New(
 		sentryhandler.UnaryLogHandler,
 		cancelhandler.Unary, // Should be below LogHandler
 		auth.UnaryServerInterceptor(cfg.Auth),
-		plh.UnaryInterceptor(),
 	}
 	// Should be below auth handler to prevent v2 hmac tokens from timing out while queued
 	for _, limitHandler := range limitHandlers {

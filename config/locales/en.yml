@@ -242,6 +242,7 @@ en:
           description: How long notification data is kept before the daily cleanup
             jobs delete it.
           fields:
+            git_trash_days: Deleted repositories in storage trash (days)
             inbox_read_days: Read inbox messages (days)
             inbox_unread_days: Unread inbox messages (days)
             notify_delivery_days: Mail / webhook / IM delivery records (days)

@@ -79,8 +79,6 @@ layers, all configured in `golang/gitaly/config.toml`:
   spawning unbounded processes.
 - **Rate limiting** (`[[rate_limiting]]`): token bucket per RPC, e.g. to stop
   clone storms on `PostUploadPackWithSidechannel`.
-- **Gate limits** (`gate_max_read` / `gate_max_write`): cap the RPCs git-gate
-  issues; overflow returns an error instead of piling up processes.
 - **Bounded process caches**: the cat-file cache has a fixed size and evicts idle
   processes, so long-running processes don't grow without limit.
 - **cgroups** (`[cgroups]`, cgroup v2): repositories are hashed into a fixed

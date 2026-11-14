@@ -178,16 +178,12 @@ module GitObject
       Gitskiff::StorageLogger.info({ **self.as_json, method: __method__, new_relative_path: })
     end
 
+    # Moves the repository into <storage>/trash for Git::TrashCleanupJob to
+    # purge after the retention window. Errors propagate: a failed move must
+    # surface (and e.g. abort the destroy) rather than silently orphan the
+    # git data outside the trash.
     def remove
       rename(trash_path + '.del')
-    rescue Exception => e
-      Gitskiff::AppLogger.error "#{self.inspect}##{__method__}: #{e}."
-    end
-
-    def remove_by_trans
-      rename(trash_path + '.trans')
-    rescue Exception => e
-      Gitskiff::AppLogger.error "#{self.inspect}##{__method__}: #{e}."
     end
 
     def replicate(source_repository)

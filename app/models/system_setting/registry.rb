@@ -123,6 +123,8 @@ class SystemSetting
                                                   default: -> { Settings.gitskiff.notify.delivery_retention_days }
       field :oauth_dynamic_client_days, :integer, required: true, range: 1..3650,
                                                   default: -> { Settings.gitskiff.oauth.dynamic_client_retention_days }
+      field :git_trash_days,            :integer, required: true, range: 1..3650,
+                                                  default: -> { Settings.gitskiff.git.trash_retention_days }
     end
 
     # Private-network CI servers outbound CI/CD triggers may reach (public

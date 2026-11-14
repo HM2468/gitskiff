@@ -32,12 +32,9 @@ class Repository::TransferJob < ApplicationJob
 
   private
 
+  # Disk paths are id-hashed and never change with the namespace, so a
+  # transfer needs no storage move — only cache expiry.
   def transfer_repository
-    result = Storages::MigrateRepoService.new(repo).call
-    if result[:status] != :success
-      Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{result}"
-    end
-
     repo.expire_repo_cache
   rescue Exception => e
     info = @info.merge(error: e.message)
@@ -47,11 +44,6 @@ class Repository::TransferJob < ApplicationJob
 
   def transfer_wiki
     return unless wiki_space = repo.wiki_space
-
-    result = Storages::MigrateWikiInfoService.new(wiki_space).call
-    if result[:status] != :success
-      Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{result}"
-    end
 
     wiki_space.wiki.reload_repository
     sync_wiki_nodes(repo)

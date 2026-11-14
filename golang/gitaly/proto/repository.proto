@@ -338,6 +338,16 @@ service RepositoryService {
     };
   }
 
+  // CleanupTrash removes expired repositories under <storage>/trash. The
+  // trash holds repositories renamed there on deletion; this fork-specific
+  // RPC lets Rails run the retention sweep as a scheduled job.
+  rpc CleanupTrash(CleanupTrashRequest) returns (stream CleanupTrashResponse) {
+    option (op_type) = {
+      op:          MAINTENANCE
+      scope_level: STORAGE
+    };
+  }
+
   // ReplicateRepository replicates data from a source repository to target repository. On the
   // target repository, this operation ensures synchronization of the following components:
   //
@@ -1205,6 +1215,18 @@ message RenameRepositoryRequest {
 }
 
 message RenameRepositoryResponse{
+}
+
+message CleanupTrashRequest {
+  // storage_name names the storage whose trash/ directory is swept.
+  string storage_name = 1;
+  // retention_seconds: entries whose embedded timestamp is older are removed.
+  int64 retention_seconds = 2;
+}
+
+message CleanupTrashResponse {
+  // relative_path of one removed trash entry.
+  string relative_path = 1;
 }
 
 // ReplicateRepositoryRequest is a request for the ReplicateRepository RPC.

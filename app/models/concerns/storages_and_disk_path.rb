@@ -22,10 +22,6 @@ module StoragesAndDiskPath
     storages.presence || legacy_storages
   end
 
-  def legacy_disk_path
-    magic_path(path_with_namespace)
-  end
-
   def hashed_disk_path?
     disk_path&.start_with?(
       REPOSITORY_PATH_PREFIX,

@@ -60,6 +60,7 @@ const (
 	RepositoryService_GetObjectDirectorySize_FullMethodName       = "/gitaly.RepositoryService/GetObjectDirectorySize"
 	RepositoryService_RemoveRepository_FullMethodName             = "/gitaly.RepositoryService/RemoveRepository"
 	RepositoryService_RenameRepository_FullMethodName             = "/gitaly.RepositoryService/RenameRepository"
+	RepositoryService_CleanupTrash_FullMethodName                 = "/gitaly.RepositoryService/CleanupTrash"
 	RepositoryService_ReplicateRepository_FullMethodName          = "/gitaly.RepositoryService/ReplicateRepository"
 	RepositoryService_OptimizeRepository_FullMethodName           = "/gitaly.RepositoryService/OptimizeRepository"
 	RepositoryService_PruneUnreachableObjects_FullMethodName      = "/gitaly.RepositoryService/PruneUnreachableObjects"
@@ -195,6 +196,10 @@ type RepositoryServiceClient interface {
 	// data is actually removed even if there's someone still handling the data.
 	RemoveRepository(ctx context.Context, in *RemoveRepositoryRequest, opts ...grpc.CallOption) (*RemoveRepositoryResponse, error)
 	RenameRepository(ctx context.Context, in *RenameRepositoryRequest, opts ...grpc.CallOption) (*RenameRepositoryResponse, error)
+	// CleanupTrash removes expired repositories under <storage>/trash. The
+	// trash holds repositories renamed there on deletion; this fork-specific
+	// RPC lets Rails run the retention sweep as a scheduled job.
+	CleanupTrash(ctx context.Context, in *CleanupTrashRequest, opts ...grpc.CallOption) (RepositoryService_CleanupTrashClient, error)
 	// ReplicateRepository replicates data from a source repository to target repository. On the
 	// target repository, this operation ensures synchronization of the following components:
 	//
@@ -949,6 +954,38 @@ func (c *repositoryServiceClient) RenameRepository(ctx context.Context, in *Rena
 	return out, nil
 }
 
+func (c *repositoryServiceClient) CleanupTrash(ctx context.Context, in *CleanupTrashRequest, opts ...grpc.CallOption) (RepositoryService_CleanupTrashClient, error) {
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[14], RepositoryService_CleanupTrash_FullMethodName, opts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &repositoryServiceCleanupTrashClient{stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+type RepositoryService_CleanupTrashClient interface {
+	Recv() (*CleanupTrashResponse, error)
+	grpc.ClientStream
+}
+
+type repositoryServiceCleanupTrashClient struct {
+	grpc.ClientStream
+}
+
+func (x *repositoryServiceCleanupTrashClient) Recv() (*CleanupTrashResponse, error) {
+	m := new(CleanupTrashResponse)
+	if err := x.ClientStream.RecvMsg(m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
 func (c *repositoryServiceClient) ReplicateRepository(ctx context.Context, in *ReplicateRepositoryRequest, opts ...grpc.CallOption) (*ReplicateRepositoryResponse, error) {
 	out := new(ReplicateRepositoryResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_ReplicateRepository_FullMethodName, in, out, opts...)
@@ -1130,6 +1167,10 @@ type RepositoryServiceServer interface {
 	// data is actually removed even if there's someone still handling the data.
 	RemoveRepository(context.Context, *RemoveRepositoryRequest) (*RemoveRepositoryResponse, error)
 	RenameRepository(context.Context, *RenameRepositoryRequest) (*RenameRepositoryResponse, error)
+	// CleanupTrash removes expired repositories under <storage>/trash. The
+	// trash holds repositories renamed there on deletion; this fork-specific
+	// RPC lets Rails run the retention sweep as a scheduled job.
+	CleanupTrash(*CleanupTrashRequest, RepositoryService_CleanupTrashServer) error
 	// ReplicateRepository replicates data from a source repository to target repository. On the
 	// target repository, this operation ensures synchronization of the following components:
 	//
@@ -1300,6 +1341,9 @@ func (UnimplementedRepositoryServiceServer) RemoveRepository(context.Context, *R
 }
 func (UnimplementedRepositoryServiceServer) RenameRepository(context.Context, *RenameRepositoryRequest) (*RenameRepositoryResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RenameRepository not implemented")
+}
+func (UnimplementedRepositoryServiceServer) CleanupTrash(*CleanupTrashRequest, RepositoryService_CleanupTrashServer) error {
+	return status.Errorf(codes.Unimplemented, "method CleanupTrash not implemented")
 }
 func (UnimplementedRepositoryServiceServer) ReplicateRepository(context.Context, *ReplicateRepositoryRequest) (*ReplicateRepositoryResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReplicateRepository not implemented")
@@ -2137,6 +2181,27 @@ func _RepositoryService_RenameRepository_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RepositoryService_CleanupTrash_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(CleanupTrashRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(RepositoryServiceServer).CleanupTrash(m, &repositoryServiceCleanupTrashServer{stream})
+}
+
+type RepositoryService_CleanupTrashServer interface {
+	Send(*CleanupTrashResponse) error
+	grpc.ServerStream
+}
+
+type repositoryServiceCleanupTrashServer struct {
+	grpc.ServerStream
+}
+
+func (x *repositoryServiceCleanupTrashServer) Send(m *CleanupTrashResponse) error {
+	return x.ServerStream.SendMsg(m)
+}
+
 func _RepositoryService_ReplicateRepository_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ReplicateRepositoryRequest)
 	if err := dec(in); err != nil {
@@ -2455,6 +2520,11 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "GetCustomHooks",
 			Handler:       _RepositoryService_GetCustomHooks_Handler,
+			ServerStreams: true,
+		},
+		{
+			StreamName:    "CleanupTrash",
+			Handler:       _RepositoryService_CleanupTrash_Handler,
 			ServerStreams: true,
 		},
 	},

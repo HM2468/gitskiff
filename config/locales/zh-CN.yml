@@ -216,6 +216,7 @@ zh-CN:
         retention:
           description: 通知相关数据的保留时长，超期后由每日清理任务删除。
           fields:
+            git_trash_days: 存储回收站中的已删除仓库（天）
             inbox_read_days: 已读站内信（天）
             inbox_unread_days: 未读站内信（天）
             notify_delivery_days: 邮件 / Webhook / IM 投递记录（天）

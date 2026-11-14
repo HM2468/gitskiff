@@ -133,6 +133,10 @@ module Gitaly
       # data is actually removed even if there's someone still handling the data.
       rpc :RemoveRepository, ::Gitaly::RemoveRepositoryRequest, ::Gitaly::RemoveRepositoryResponse
       rpc :RenameRepository, ::Gitaly::RenameRepositoryRequest, ::Gitaly::RenameRepositoryResponse
+      # CleanupTrash removes expired repositories under <storage>/trash. The
+      # trash holds repositories renamed there on deletion; this fork-specific
+      # RPC lets Rails run the retention sweep as a scheduled job.
+      rpc :CleanupTrash, ::Gitaly::CleanupTrashRequest, stream(::Gitaly::CleanupTrashResponse)
       # ReplicateRepository replicates data from a source repository to target repository. On the
       # target repository, this operation ensures synchronization of the following components:
       #

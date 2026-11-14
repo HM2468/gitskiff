@@ -49,3 +49,9 @@ clean_cicd_integration_events:
   class: "Cicd::IntegrationEventCleanupJob"
   queue: common
   active_job: true
+
+clean_git_trash:
+  cron: "30 4 * * *"
+  class: "Git::TrashCleanupJob"
+  queue: common
+  active_job: true

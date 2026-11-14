@@ -26,7 +26,6 @@ fork to GitSkiff, not to the upstream project.
 GitSkiff customizations on top of the upstream base:
 
 - gitaly-ruby removed entirely; all git work goes through the git CLI
-- `gate_max_read` / `gate_max_write` limiters for git-gate (not in upstream)
 - Install path `/opt/gitskiff/gitaly`; archive cache enabled by default
 - Bundled Git upgraded to 2.47 / 2.50; minimum supported git raised from
   2.38.0 to 2.47.0

@@ -25,6 +25,10 @@ development: &development
     oauth:
       mcp_url: <%= ENV.fetch('GITSKIFF_MCP_URL', '') %>
       dynamic_client_retention_days: 30
+    # Deleted repositories are parked in <storage>/trash by Gitaly's rename;
+    # expired entries are removed daily by Git::TrashCleanupJob
+    git:
+      trash_retention_days: 30
     gitignore_path: <%= Rails.root.join('vendor/gitignore') %>
 
     git_remote_fetch_queue: 500
