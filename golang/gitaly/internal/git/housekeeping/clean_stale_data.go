@@ -36,6 +36,7 @@ const (
 var lockfiles = []string{
 	"config.lock",
 	"HEAD.lock",
+	"info/attributes.lock",
 	"objects/info/commit-graphs/commit-graph-chain.lock",
 }
 
@@ -135,7 +136,34 @@ func (m *RepositoryManager) CleanStaleData(ctx context.Context, repo *localrepo.
 		return fmt.Errorf("failed pruning empty sections: %w", err)
 	}
 
+	removedInfoAttributes, err := RemoveInfoAttributes(ctx, repo)
+	staleDataByType["infoattributes"] = removedInfoAttributes
+	if err != nil {
+		return fmt.Errorf("failed removing info/attributes: %w", err)
+	}
+
 	return nil
+}
+
+// RemoveInfoAttributes removes attributes file inside the info directory. This is because,
+// From git 2.43 on, Gitaly will read from HEAD:.gitattributes instead of
+// .info/attributes. The old info/attributes file must be
+// removed because it has higher precedence than HEAD:.gitattributes.
+func RemoveInfoAttributes(ctx context.Context, repo *localrepo.Repo) (int, error) {
+	rPath, err := repo.Path()
+	if err != nil {
+		return 0, fmt.Errorf("find repo path: %w", err)
+	}
+
+	attrFile := filepath.Join(rPath, "info", "attributes")
+	err = os.Remove(attrFile)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return 0, nil
+		}
+		return 0, err
+	}
+	return 1, nil
 }
 
 // pruneEmptyConfigSections prunes all empty sections from the repo's config.

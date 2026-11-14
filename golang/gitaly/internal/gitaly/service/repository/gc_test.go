@@ -414,7 +414,7 @@ func testGarbageCollectFailure(t *testing.T, ctx context.Context) {
 	}{
 		{
 			repo: nil,
-			err:  structerr.NewInvalidArgument(gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
+			err:  structerr.NewInvalidArgument("%s", gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
 		},
 		{
 			repo: &gitalypb.Repository{StorageName: "foo"},
@@ -423,7 +423,7 @@ func testGarbageCollectFailure(t *testing.T, ctx context.Context) {
 		{
 			repo: &gitalypb.Repository{StorageName: repo.StorageName, RelativePath: "bar"},
 			err: structerr.NewNotFound(
-				gitalyOrPraefect(
+				"%s", gitalyOrPraefect(
 					storage.ErrRepositoryNotFound.Error(),
 					praefectErr,
 				),

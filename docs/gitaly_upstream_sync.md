@@ -43,7 +43,7 @@ commit has been merged.
 | 4. Dependencies and Git security | Partial | Go 1.26.8 and planned modules are updated, including git-gate. JWT remains indirect. Vulnerability findings and Debian Git patch verification remain open. |
 | 5. Cache/traversal performance | Partial | Cross-request reuse, template capacity 32, bounded ListCommits and stdin revisions are implemented. Four idle processes per repository/cache kind and small-object draining are committed in `7caab6d0`. Production-representative benchmarks remain open. |
 | 6. Larger optimizations | Partial | GetBlobs copy-buffer reuse and FindLocalBranches single-command retrieval are implemented and benchmarked below. Geometric/cruft/MIDX maintenance, auto pack-refs and last-modified with fallback are committed in `7caab6d0`. FindAllBranches/FindAllRemoteBranches, matched-only tree parsing and conditional object-type filtering are included in this commit; production-scale validation remains open. |
-| 7. RPC/client modernization | Deferred | Legacy upload-pack and branch/tag/commit enumeration clients remain; preserve fork-only RPCs and field numbers. |
+| 7. RPC/client modernization | In progress | FindAll\* enumeration RPCs and the info/attributes machinery (attr.tree = HEAD) are removed end to end. SetConfig removal and the upload-pack sidechannel remain; preserve fork-only RPCs and field numbers. |
 | 8. Full v15.1..v17.5 audit | Incomplete | That interval was sampled only. |
 
 This review checked the committed changes and current queue/cache, clone,
@@ -85,6 +85,7 @@ fresh verification recorded below; the vulnerability scan was not rerun.
 | GetBlobs copy buffers | `5c15530bd8901a38b16300a5a0281429ee19ff46` | Reuse 32 KiB copy buffers across blobs/requests. Preserve limit handling, short-read errors, existing gRPC statuses and object draining after send errors. |
 | FindLocalBranches retrieval | `c3b864d2c3d6cdb8b758dbf064154a1ba46d8624`, `a9cffc0054fec3db1baee2baaebcb28c8dbaa696`, framing follow-up `06e02ebccb1260f8542ad8a214ea592efc2e4953` | Adapt the single-for-each-ref design. Use Git's raw/raw:size atoms and length framing, then the existing catfile commit parser, rather than copying upstream's field parser. This preserves NUL-containing messages, original BodySize/truncation, signature handling and legacy response fields. Normal branches need no per-branch cat-file request. Unusual non-commit refs retain the old peeling/error path. |
 | FindAll\* RPC removal | `8e7b5c484`, `a164256cf` (FindAllBranchNames/FindAllTagNames, upstream v16.0), `524b55db3` + `2c2c1fe85` (FindAllCommits, upstream v19.4) | Delete the three RPCs end to end: proto entries, Go handlers and tests, and the Ruby client methods. `GitObject::Repository#branch_count` now counts `list_refs(['refs/heads/'])` (same semantics: includes `refs/heads/` symbolic refs, excludes HEAD); `tag_count` had no callers and is gone, as do `RefService#branch_names`/`#tag_names`, `CommitService#find_all_commits`, `GitObject::Commit.find_all`, the dead `app/git/network` graph, and `BranchesQueryService#total`. The hot branch-list path (`Repos::Branches::ListService`) reads the Rails-cache-backed `Repository#branch_names` size instead of issuing a counting RPC. `listRefNames` moves next to its remaining callers in `refnames_containing.go` (List*NamesContainingCommit stay). Go and Ruby stubs regenerated (`make proto`, `script/gitaly-generate-ruby-proto` with grpc-tools 1.85.0). |
+| attr.tree replaces info/attributes | `c10249b8a` (attr.tree origin, flag era), `76f2d1aaa`, `22dc5b6aa`, `dbb219a5f` (housekeeping removal, ported verbatim), `d2aa15bb5` | Inject `attr.tree = HEAD` for the whitelisted subcommands (`diff`, `merge`, `merge-tree`, `check-attr`, `worktree`, `archive`, `log`, `format-patch`) in `ExecCommandFactory.AttrTreeConfig` — unconditional, no feature flag. Delete the info/attributes machinery end to end: `ApplyGitattributes` and `GetInfoAttributes` RPCs (proto, handlers, tests, praefect transaction route, protoregistry entries), `syncInfoAttributes` from `ReplicateRepository` (`writeFile` stays for gitconfig), and the Ruby clients (`apply_gitattributes`, `info_attributes`, `copy_gitattributes`, dead `attributes`/`gitattribute`/`attributes_at` and both attribute parsers). `CleanStaleData` removes `info/attributes` (upstream `dbb219a5f`) and prunes `info/attributes.lock`; a one-off `bin/rails gitaly:remove_info_attributes` cleans local storages immediately. Attributes now follow HEAD with no copy step: per-commit reads still win (`check-attr --source` beats the config). Upstream keeps `GetInfoAttributes` in its proto for compatibility; the fork removes it because no side reads attributes via Gitaly anymore. |
 
 The module path, custom RPCs, Hook/authentication integration, system-Git version
 support, and existing protobuf field numbers are retained. New fields use unused
@@ -100,6 +101,48 @@ Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize it
 module graph and checksums as well.
 
 ## Verification
+
+### attr.tree replaces info/attributes (2026-11-14)
+
+- `go build ./...` passes for the fork; git-gate builds against the updated
+  module (git-hook's libgit2/pkg-config failure is the usual local cgo
+  environment issue, unrelated). `go vet` is clean on all changed packages.
+- `go test -race` on `internal/git/gitcmd` (new
+  `TestExecCommandFactory_addAttrTree`), `internal/git/housekeeping` (new
+  `TestRepositoryManager_CleanStaleData_infoattributes`; `TestPruneIfNeeded`
+  fails identically on unmodified HEAD), `internal/grpc/protoregistry`,
+  `internal/gitaly/server`, `internal/gitaly/service/repository`
+  (`TestReplicateRepository*` updated for the removed attributes sync) shows
+  only failures reproduced on the baseline. The repository package
+  previously could not even run under `go test` (13 printf-vet errors in its
+  test files); fixing them surfaced 8 environment failures (BSD `du
+  --exclude`, packed-refs mtime handling, homebrew fetch/snapshot behavior)
+  that reproduce identically on HEAD with `-vet=off`. `internal/gitaly/service/diff`
+  (`TestSuccessfulCommitDiffRequestWithIgnoreWhitespaceChange`) and
+  `internal/gitaly/service/operations` (7 tag/branch tests) likewise fail
+  identically with and without this change.
+- Behavior spot-check of `-c attr.tree=HEAD` in a bare repository on Homebrew
+  Git 2.51.1 and Apple Git 2.54.0: `check-attr` resolves
+  `unspecified → union`; `diff` applies `-diff` (text → "Binary files
+  differ"); `check-attr --source=<rev>` still overrides the config (per-commit
+  linguist reads unchanged — Gitaly always passes `--source`);
+  `merge-tree` merges the union driver case cleanly (modern Git loads
+  attributes from the merged trees on its own); `archive` reads
+  `.gitattributes` from the exported tree natively, so `export-ignore` works
+  regardless. Dropping a rule in a new HEAD commit flips the diff output on
+  the very next command, and switching HEAD between branches switches rule
+  sets immediately — no copy or sync step in between.
+- `bin/test test/integration/git/http_push_pull_test.rb
+  test/integration/git/ssh_test.rb test/integration/repos/transfer_import_test.rb`
+  produces the byte-identical 17-case failure list before and after the
+  change (verified by stash → rebuild → rerun), all pre-dating this work.
+- Repo-wide greps find no remaining references to `ApplyGitattributes`,
+  `GetInfoAttributes`, `copy_gitattributes`, `info_attributes`,
+  `AttributesParser`, `attributes_at` or `gitattribute` in app/, lib/,
+  config/ or test/.
+- `bin/rails gitaly:remove_info_attributes` removed the two legacy
+  `info/attributes` files from the local development storage (repos, none in
+  wikis) and is idempotent.
 
 ### FindAll\* old-RPC removal (2026-11-14)
 

@@ -91,7 +91,6 @@ func TestNewProtoRegistry(t *testing.T) {
 			"UpdateRemoteMirror":   OpAccessor,
 		},
 		"RepositoryService": {
-			"ApplyGitattributes":           OpMutator,
 			"BackupCustomHooks":            OpAccessor,
 			"CalculateChecksum":            OpAccessor,
 			"Cleanup":                      OpMaintenance,
@@ -109,7 +108,6 @@ func TestNewProtoRegistry(t *testing.T) {
 			"Fsck":                         OpAccessor,
 			"GarbageCollect":               OpMaintenance,
 			"GetArchive":                   OpAccessor,
-			"GetInfoAttributes":            OpAccessor,
 			"GetRawChanges":                OpAccessor,
 			"GetSnapshot":                  OpAccessor,
 			"HasLocalBranches":             OpAccessor,

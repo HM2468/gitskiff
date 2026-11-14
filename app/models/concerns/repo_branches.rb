@@ -70,7 +70,6 @@ module RepoBranches
 
   def after_update_default_branch
     update_lang_stats
-    repository.copy_gitattributes(stored_default_branch)
     repository.expire_branches_cache
     save_readme
   end

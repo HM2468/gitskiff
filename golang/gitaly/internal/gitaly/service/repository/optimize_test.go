@@ -156,7 +156,7 @@ func testOptimizeRepositoryValidation(t *testing.T, ctx context.Context) {
 		{
 			desc: "empty repository",
 			repo: nil,
-			exp:  structerr.NewInvalidArgument(gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
+			exp:  structerr.NewInvalidArgument("%s", gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
 		},
 		{
 			desc: "invalid repository storage",
@@ -167,7 +167,7 @@ func testOptimizeRepositoryValidation(t *testing.T, ctx context.Context) {
 			desc: "invalid repository path",
 			repo: &gitalypb.Repository{StorageName: repo.GetStorageName(), RelativePath: "path/not/exist"},
 			exp: structerr.NewNotFound(
-				gitalyOrPraefect(
+				"%s", gitalyOrPraefect(
 					storage.ErrRepositoryNotFound.Error(),
 					praefectErr,
 				),

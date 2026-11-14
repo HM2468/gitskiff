@@ -396,6 +396,11 @@ func (cf *ExecCommandFactory) GitVersion(ctx context.Context) (git.Version, erro
 // environment variables for git, but doesn't run in the directory itself. If a directory
 // is given, then the command will be run in that directory.
 func (cf *ExecCommandFactory) newCommand(ctx context.Context, repo storage.Repository, dir string, sc Command, opts ...CmdOpt) (*command.Command, error) {
+	attrTreeConfig := cf.AttrTreeConfig(ctx, repo, sc, opts...)
+	if attrTreeConfig != nil {
+		opts = append(opts, WithConfig(*attrTreeConfig))
+	}
+
 	config, err := cf.combineOpts(ctx, sc, opts)
 	if err != nil {
 		return nil, err
@@ -448,6 +453,16 @@ func (cf *ExecCommandFactory) newCommand(ctx context.Context, repo storage.Repos
 	command.SetMetricsSubCmd(sc.Name)
 
 	return command, nil
+}
+
+// AttrTreeConfig adds `attr.tree = HEAD` to the commands in the whiteList have.
+func (cf *ExecCommandFactory) AttrTreeConfig(ctx context.Context, repo storage.Repository, sc Command, opts ...CmdOpt) *ConfigPair {
+	switch sc.Name {
+	case "diff", "merge", "merge-tree", "check-attr", "worktree", "archive", "log", "format-patch":
+		return &ConfigPair{Key: "attr.tree", Value: "HEAD"}
+	default:
+		return nil
+	}
 }
 
 func (cf *ExecCommandFactory) combineOpts(ctx context.Context, sc Command, opts []CmdOpt) (cmdCfg, error) {

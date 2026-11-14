@@ -184,7 +184,7 @@ func testCleanupInvalidRequest(t *testing.T, ctx context.Context) {
 	}{
 		{
 			desc: "no repository provided",
-			err:  structerr.NewInvalidArgument(gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
+			err:  structerr.NewInvalidArgument("%s", gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
 		},
 		{
 			desc: "storage doesn't exist",
@@ -195,7 +195,7 @@ func testCleanupInvalidRequest(t *testing.T, ctx context.Context) {
 			desc: "relative path doesn't exist",
 			in:   &gitalypb.Repository{StorageName: cfg.Storages[0].Name, RelativePath: "so/me/some.git"},
 			err: structerr.NewNotFound(
-				gitalyOrPraefect(
+				"%s", gitalyOrPraefect(
 					storage.NewRepositoryNotFoundError(cfg.Storages[0].Name, "so/me/some.git").Error(),
 					praefectErr,
 				),

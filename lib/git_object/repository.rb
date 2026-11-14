@@ -737,42 +737,6 @@ module GitObject
       end
     end
 
-    def copy_gitattributes(ref)
-      wrapped_gitaly_errors do
-        gitaly_repository_client.apply_gitattributes(ref)
-      end
-    end
-
-    def info_attributes
-      return @info_attributes if @info_attributes
-
-      content = gitaly_repository_client.info_attributes
-      @info_attributes = AttributesParser.new(content)
-    end
-
-    # Returns the Git attributes for the given file path.
-    #
-    # See `GitObject::Attributes` for more information.
-    def attributes(path)
-      info_attributes.attributes(path)
-    end
-
-    def gitattribute(path, name)
-      attributes(path)[name]
-    end
-
-    # Returns parsed .gitattributes for a given ref
-    #
-    # This only parses the root .gitattributes file,
-    # it does not traverse subfolders to find additional .gitattributes files
-    #
-    # This method is around 30 times slower than `attributes`, which uses
-    # `$GIT_DIR/info/attributes`. Consider caching AttributesAtRefParser
-    # and reusing that for multiple calls instead of this method.
-    def attributes_at(ref)
-      AttributesAtRefParser.new(self, ref)
-    end
-
     def languages(ref = nil)
       wrapped_gitaly_errors do
         gitaly_commit_client.languages(ref)
@@ -1240,10 +1204,6 @@ module GitObject
     # Ref names must start with `refs/`.
     def gitaly_ref_exists?(ref_name)
       gitaly_ref_client.ref_exists?(ref_name)
-    end
-
-    def gitaly_copy_gitattributes(revision)
-      gitaly_repository_client.apply_gitattributes(revision)
     end
 
     def gitaly_delete_refs(*ref_names)

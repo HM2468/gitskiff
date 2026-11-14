@@ -39,6 +39,18 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+type testTransactionServer struct {
+	gitalypb.UnimplementedRefTransactionServer
+	vote func(*gitalypb.VoteTransactionRequest) (*gitalypb.VoteTransactionResponse, error)
+}
+
+func (s *testTransactionServer) VoteTransaction(ctx context.Context, in *gitalypb.VoteTransactionRequest) (*gitalypb.VoteTransactionResponse, error) {
+	if s.vote != nil {
+		return s.vote(in)
+	}
+	return nil, nil
+}
+
 func TestReplicateRepository(t *testing.T) {
 	t.Parallel()
 
@@ -63,12 +75,6 @@ func TestReplicateRepository(t *testing.T) {
 		"-C", repoPath, "hash-object", "-w", "--stdin",
 	))
 
-	// write info attributes
-	attrFilePath := filepath.Join(repoPath, "info", "attributes")
-	require.NoError(t, os.MkdirAll(filepath.Dir(attrFilePath), 0o755))
-	attrData := []byte("*.pbxproj binary\n")
-	require.NoError(t, os.WriteFile(attrFilePath, attrData, 0o644))
-
 	// Write a modified gitconfig
 	gittest.Exec(t, cfg, "-C", repoPath, "config", "please.replicate", "me")
 	configData := testhelper.MustReadFile(t, filepath.Join(repoPath, "config"))
@@ -87,10 +93,6 @@ func TestReplicateRepository(t *testing.T) {
 
 	targetRepoPath := filepath.Join(cfg.Storages[1].Path, targetRepo.GetRelativePath())
 	gittest.Exec(t, cfg, "-C", targetRepoPath, "fsck")
-
-	replicatedAttrFilePath := filepath.Join(targetRepoPath, "info", "attributes")
-	replicatedAttrData := testhelper.MustReadFile(t, replicatedAttrFilePath)
-	require.Equal(t, string(attrData), string(replicatedAttrData), "info/attributes files must match")
 
 	replicatedConfigPath := filepath.Join(targetRepoPath, "config")
 	replicatedConfigData := testhelper.MustReadFile(t, replicatedConfigPath)
@@ -163,9 +165,7 @@ func TestReplicateRepositoryTransactional(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	// There is no gitattributes file, so we vote on the empty contents of that file.
-	gitattributesVote := sha1.Sum([]byte{})
-	// There is a gitconfig though, so the vote should reflect its contents.
+	// There is a gitconfig, so the vote should reflect its contents.
 	gitconfigVote := sha1.Sum(testhelper.MustReadFile(t, filepath.Join(sourceRepoPath, "config")))
 
 	require.Equal(t, []string{
@@ -177,8 +177,6 @@ func TestReplicateRepositoryTransactional(t *testing.T) {
 		votes[0],
 		hex.EncodeToString(gitconfigVote[:]),
 		hex.EncodeToString(gitconfigVote[:]),
-		hex.EncodeToString(gitattributesVote[:]),
-		hex.EncodeToString(gitattributesVote[:]),
 	}, votes)
 
 	// We're about to change refs/heads/master, and thus the mirror-fetch will update it. The
@@ -203,8 +201,6 @@ func TestReplicateRepositoryTransactional(t *testing.T) {
 	require.Equal(t, []string{
 		hex.EncodeToString(gitconfigVote[:]),
 		hex.EncodeToString(gitconfigVote[:]),
-		hex.EncodeToString(gitattributesVote[:]),
-		hex.EncodeToString(gitattributesVote[:]),
 		hex.EncodeToString(replicationVote[:]),
 		hex.EncodeToString(replicationVote[:]),
 	}, votes)

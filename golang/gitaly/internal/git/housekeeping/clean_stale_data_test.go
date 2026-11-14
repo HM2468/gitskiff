@@ -144,6 +144,7 @@ type cleanStaleDataMetrics struct {
 	packedRefsLock int
 	packedRefsNew  int
 	serverInfo     int
+	infoAttributes int
 }
 
 func requireCleanStaleDataMetrics(t *testing.T, m *RepositoryManager, metrics cleanStaleDataMetrics) {
@@ -167,6 +168,7 @@ func requireCleanStaleDataMetrics(t *testing.T, m *RepositoryManager, metrics cl
 		"packedrefsnew":  metrics.packedRefsNew,
 		"refsemptydir":   metrics.refsEmptyDir,
 		"serverinfo":     metrics.serverInfo,
+		"infoattributes": metrics.infoAttributes,
 	} {
 		_, err := builder.WriteString(fmt.Sprintf("gitaly_housekeeping_pruned_files_total{filetype=%q} %d\n", metric, expectedValue))
 		require.NoError(t, err)
@@ -281,6 +283,73 @@ func TestRepositoryManager_CleanStaleData(t *testing.T) {
 			defer func() {
 				require.NoError(t, perm.FixDirectoryPermissions(ctx, repoPath))
 			}()
+
+			for _, e := range tc.entries {
+				e.create(t, repoPath)
+			}
+
+			mgr := NewManager(cfg.Prometheus, nil)
+
+			require.NoError(t, mgr.CleanStaleData(ctx, repo))
+
+			for _, e := range tc.entries {
+				e.validate(t, repoPath)
+			}
+
+			requireCleanStaleDataMetrics(t, mgr, tc.expectedMetrics)
+		})
+	}
+}
+
+func TestRepositoryManager_CleanStaleData_infoattributes(t *testing.T) {
+	testcases := []struct {
+		name            string
+		entries         []entry
+		expectedMetrics cleanStaleDataMetrics
+	}{
+		{
+			name: "clean info/attributes file when there is one",
+			entries: []entry{
+				d("info", 0o700, 240*time.Hour, Keep, []entry{
+					f("attributes", 0o644, 240*time.Hour, Delete),
+				}),
+			},
+			expectedMetrics: cleanStaleDataMetrics{
+				infoAttributes: 1,
+			},
+		},
+		{
+			name: "do not delete other files in the info directory",
+			entries: []entry{
+				d("info", 0o700, 240*time.Hour, Keep, []entry{
+					f("some_other_file", 0o644, 240*time.Hour, Keep),
+				}),
+			},
+		},
+		{
+			name: "no error if info/attributes file is already gone",
+			entries: []entry{
+				d("info", 0o700, 240*time.Hour, Keep, []entry{}),
+			},
+		},
+		{
+			name: "info/attributes file with empty permission",
+			entries: []entry{
+				d("info", 0o700, 240*time.Hour, Keep, []entry{
+					f("attributes", 0o000, 240*time.Hour, Delete),
+				}),
+			},
+			expectedMetrics: cleanStaleDataMetrics{
+				infoAttributes: 1,
+			},
+		},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg, repoProto, repoPath := testcfg.BuildWithRepo(t)
+			repo := localrepo.NewTestRepo(t, cfg, repoProto)
+			ctx := testhelper.Context(t)
 
 			for _, e := range tc.entries {
 				e.create(t, repoPath)

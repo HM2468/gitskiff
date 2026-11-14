@@ -46,22 +46,6 @@ module GitalyClient
       response.size
     end
 
-    def apply_gitattributes(revision)
-      request = Gitaly::ApplyGitattributesRequest.new(repository: @gitaly_repo, revision: encode_binary(revision))
-      GitalyClient.call(@storage, :repository_service, :apply_gitattributes, request, timeout: GitalyClient.fast_timeout)
-    rescue GRPC::InvalidArgument => ex
-      raise GitObject::Repository::InvalidRef, ex
-    end
-
-    def info_attributes
-      request = Gitaly::GetInfoAttributesRequest.new(repository: @gitaly_repo)
-
-      response = GitalyClient.call(@storage, :repository_service, :get_info_attributes, request, timeout: GitalyClient.fast_timeout)
-      response.each_with_object([]) do |message, attributes|
-        attributes << message.attributes
-      end.join
-    end
-
     # rubocop: disable Metrics/ParameterLists
     # The "remote" parameter is going away soonish anyway, at which point the
     # Rubocop warning can be enabled again.

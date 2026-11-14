@@ -41,8 +41,7 @@ func getSnapshot(t testing.TB, client gitalypb.RepositoryServiceClient, req *git
 	return buf.Bytes(), err
 }
 
-func touch(t *testing.T, format string, args ...interface{}) {
-	path := fmt.Sprintf(format, args...)
+func touch(t *testing.T, path string) {
 	require.NoError(t, os.WriteFile(path, nil, 0o644))
 }
 
@@ -57,8 +56,8 @@ func TestGetSnapshotSuccess(t *testing.T) {
 	require.NoError(t, os.MkdirAll(filepath.Join(repoPath, "hooks"), 0o755))
 	require.NoError(t, os.MkdirAll(filepath.Join(repoPath, "objects/pack"), 0o755))
 	touch(t, filepath.Join(repoPath, "shallow"))
-	touch(t, filepath.Join(repoPath, "objects/pack/pack-%s.pack"), zeroes)
-	touch(t, filepath.Join(repoPath, "objects/pack/pack-%s.idx"), zeroes)
+	touch(t, filepath.Join(repoPath, fmt.Sprintf("objects/pack/pack-%s.pack", zeroes)))
+	touch(t, filepath.Join(repoPath, fmt.Sprintf("objects/pack/pack-%s.idx", zeroes)))
 	touch(t, filepath.Join(repoPath, "objects/this-should-not-be-included"))
 
 	req := &gitalypb.GetSnapshotRequest{Repository: repo}

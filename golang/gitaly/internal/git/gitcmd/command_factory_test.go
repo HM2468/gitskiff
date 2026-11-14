@@ -19,6 +19,7 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/helper/text"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 func TestGitCommandProxy(t *testing.T) {
@@ -294,6 +295,87 @@ func TestCommandFactory_ExecutionEnvironment(t *testing.T) {
 		_, _, err := gitcmd.NewExecCommandFactory(config.Cfg{}, testhelper.SharedLogger(t), gitcmd.WithSkipHooks())
 		require.EqualError(t, err, "setting up Git execution environment: could not set up any Git execution environments")
 	})
+}
+
+func TestExecCommandFactory_addAttrTree(t *testing.T) {
+	ctx := testhelper.Context(t)
+	cfg := testcfg.Build(t)
+
+	repo, _ := gittest.CreateRepository(t, ctx, cfg, gittest.CreateRepositoryConfig{
+		SkipCreationViaService: true,
+	})
+
+	cf, cleanup, err := gitcmd.NewExecCommandFactory(cfg, testhelper.SharedLogger(t))
+	require.NoError(t, err)
+	defer cleanup()
+
+	for _, tc := range []struct {
+		desc                   string
+		cmd                    string
+		repo                   *gitalypb.Repository
+		expectedAttrTreeConfig *gitcmd.ConfigPair
+	}{
+		{
+			desc: "git diff without a repo path",
+			cmd:  "diff",
+			repo: nil,
+			expectedAttrTreeConfig: &gitcmd.ConfigPair{
+				Key: "attr.tree", Value: "HEAD",
+			},
+		},
+		{
+			desc: "git merge should have attr.tree = HEAD",
+			cmd:  "merge",
+			repo: repo,
+			expectedAttrTreeConfig: &gitcmd.ConfigPair{
+				Key: "attr.tree", Value: "HEAD",
+			},
+		},
+		{
+			desc: "git diff should have attr.tree = HEAD",
+			cmd:  "diff",
+			repo: repo,
+			expectedAttrTreeConfig: &gitcmd.ConfigPair{
+				Key: "attr.tree", Value: "HEAD",
+			},
+		},
+		{
+			desc: "git archive should have attr.tree = HEAD",
+			cmd:  "archive",
+			repo: repo,
+			expectedAttrTreeConfig: &gitcmd.ConfigPair{
+				Key: "attr.tree", Value: "HEAD",
+			},
+		},
+		{
+			desc: "git check-attr should have attr.tree = HEAD",
+			cmd:  "check-attr",
+			repo: repo,
+			expectedAttrTreeConfig: &gitcmd.ConfigPair{
+				Key: "attr.tree", Value: "HEAD",
+			},
+		},
+		{
+			desc: "git worktree should have attr.tree = HEAD",
+			cmd:  "worktree",
+			repo: repo,
+			expectedAttrTreeConfig: &gitcmd.ConfigPair{
+				Key: "attr.tree", Value: "HEAD",
+			},
+		},
+		{
+			desc:                   "git config should not have attr.tree",
+			cmd:                    "config",
+			repo:                   repo,
+			expectedAttrTreeConfig: nil,
+		},
+	} {
+		t.Run(tc.desc, func(t *testing.T) {
+			cmd := gitcmd.Command{Name: tc.cmd}
+			actualAttrTreeConfig := cf.AttrTreeConfig(ctx, tc.repo, cmd)
+			require.Equal(t, tc.expectedAttrTreeConfig, actualAttrTreeConfig)
+		})
+	}
 }
 
 func TestExecCommandFactoryHooksPath(t *testing.T) {

@@ -27,7 +27,6 @@ const (
 	RepositoryService_GarbageCollect_FullMethodName               = "/gitaly.RepositoryService/GarbageCollect"
 	RepositoryService_WriteCommitGraph_FullMethodName             = "/gitaly.RepositoryService/WriteCommitGraph"
 	RepositoryService_ObjectFormat_FullMethodName                 = "/gitaly.RepositoryService/ObjectFormat"
-	RepositoryService_ApplyGitattributes_FullMethodName           = "/gitaly.RepositoryService/ApplyGitattributes"
 	RepositoryService_FetchRemote_FullMethodName                  = "/gitaly.RepositoryService/FetchRemote"
 	RepositoryService_FetchInternal_FullMethodName                = "/gitaly.RepositoryService/FetchInternal"
 	RepositoryService_SnapshotFetch_FullMethodName                = "/gitaly.RepositoryService/SnapshotFetch"
@@ -49,7 +48,6 @@ const (
 	RepositoryService_SetSvnUuidToConfig_FullMethodName           = "/gitaly.RepositoryService/SetSvnUuidToConfig"
 	RepositoryService_DeleteConfig_FullMethodName                 = "/gitaly.RepositoryService/DeleteConfig"
 	RepositoryService_FindLicense_FullMethodName                  = "/gitaly.RepositoryService/FindLicense"
-	RepositoryService_GetInfoAttributes_FullMethodName            = "/gitaly.RepositoryService/GetInfoAttributes"
 	RepositoryService_CalculateChecksum_FullMethodName            = "/gitaly.RepositoryService/CalculateChecksum"
 	RepositoryService_Cleanup_FullMethodName                      = "/gitaly.RepositoryService/Cleanup"
 	RepositoryService_GetSnapshot_FullMethodName                  = "/gitaly.RepositoryService/GetSnapshot"
@@ -97,9 +95,6 @@ type RepositoryServiceClient interface {
 	WriteCommitGraph(ctx context.Context, in *WriteCommitGraphRequest, opts ...grpc.CallOption) (*WriteCommitGraphResponse, error)
 	// ObjectFormat determines the object format that is being used by the repository.
 	ObjectFormat(ctx context.Context, in *ObjectFormatRequest, opts ...grpc.CallOption) (*ObjectFormatResponse, error)
-	// ApplyGitattributes writes the attributes from the given revision to info/attributes.
-	// This RPC will be removed in 17.0.
-	ApplyGitattributes(ctx context.Context, in *ApplyGitattributesRequest, opts ...grpc.CallOption) (*ApplyGitattributesResponse, error)
 	// FetchRemote fetches references from a remote repository into the local
 	// repository. The remote can be fetched via HTTP or SSH depending on the
 	// request options provided.
@@ -167,9 +162,6 @@ type RepositoryServiceClient interface {
 	// FindLicense looks in the given repository and attempts to detect all the
 	// details about the license used in the repository.
 	FindLicense(ctx context.Context, in *FindLicenseRequest, opts ...grpc.CallOption) (*FindLicenseResponse, error)
-	// GetInfoAttributes reads the contents from info/attributes.
-	// This RPC will be removed in 17.0.
-	GetInfoAttributes(ctx context.Context, in *GetInfoAttributesRequest, opts ...grpc.CallOption) (RepositoryService_GetInfoAttributesClient, error)
 	// CalculateChecksum returns a checksum of the repository by hashing its references. Refs
 	// outside of well-known namespaces are not considered when computing the checksum.
 	CalculateChecksum(ctx context.Context, in *CalculateChecksumRequest, opts ...grpc.CallOption) (*CalculateChecksumResponse, error)
@@ -338,15 +330,6 @@ func (c *repositoryServiceClient) WriteCommitGraph(ctx context.Context, in *Writ
 func (c *repositoryServiceClient) ObjectFormat(ctx context.Context, in *ObjectFormatRequest, opts ...grpc.CallOption) (*ObjectFormatResponse, error) {
 	out := new(ObjectFormatResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_ObjectFormat_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *repositoryServiceClient) ApplyGitattributes(ctx context.Context, in *ApplyGitattributesRequest, opts ...grpc.CallOption) (*ApplyGitattributesResponse, error) {
-	out := new(ApplyGitattributesResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_ApplyGitattributes_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -685,38 +668,6 @@ func (c *repositoryServiceClient) FindLicense(ctx context.Context, in *FindLicen
 	return out, nil
 }
 
-func (c *repositoryServiceClient) GetInfoAttributes(ctx context.Context, in *GetInfoAttributesRequest, opts ...grpc.CallOption) (RepositoryService_GetInfoAttributesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[6], RepositoryService_GetInfoAttributes_FullMethodName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &repositoryServiceGetInfoAttributesClient{stream}
-	if err := x.ClientStream.SendMsg(in); err != nil {
-		return nil, err
-	}
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	return x, nil
-}
-
-type RepositoryService_GetInfoAttributesClient interface {
-	Recv() (*GetInfoAttributesResponse, error)
-	grpc.ClientStream
-}
-
-type repositoryServiceGetInfoAttributesClient struct {
-	grpc.ClientStream
-}
-
-func (x *repositoryServiceGetInfoAttributesClient) Recv() (*GetInfoAttributesResponse, error) {
-	m := new(GetInfoAttributesResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
 func (c *repositoryServiceClient) CalculateChecksum(ctx context.Context, in *CalculateChecksumRequest, opts ...grpc.CallOption) (*CalculateChecksumResponse, error) {
 	out := new(CalculateChecksumResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_CalculateChecksum_FullMethodName, in, out, opts...)
@@ -737,7 +688,7 @@ func (c *repositoryServiceClient) Cleanup(ctx context.Context, in *CleanupReques
 }
 
 func (c *repositoryServiceClient) GetSnapshot(ctx context.Context, in *GetSnapshotRequest, opts ...grpc.CallOption) (RepositoryService_GetSnapshotClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[7], RepositoryService_GetSnapshot_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[6], RepositoryService_GetSnapshot_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -778,7 +729,7 @@ func (c *repositoryServiceClient) CreateRepositoryFromSnapshot(ctx context.Conte
 }
 
 func (c *repositoryServiceClient) GetRawChanges(ctx context.Context, in *GetRawChangesRequest, opts ...grpc.CallOption) (RepositoryService_GetRawChangesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[8], RepositoryService_GetRawChanges_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[7], RepositoryService_GetRawChanges_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -810,7 +761,7 @@ func (x *repositoryServiceGetRawChangesClient) Recv() (*GetRawChangesResponse, e
 }
 
 func (c *repositoryServiceClient) SearchFilesByContent(ctx context.Context, in *SearchFilesByContentRequest, opts ...grpc.CallOption) (RepositoryService_SearchFilesByContentClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[9], RepositoryService_SearchFilesByContent_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[8], RepositoryService_SearchFilesByContent_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -842,7 +793,7 @@ func (x *repositoryServiceSearchFilesByContentClient) Recv() (*SearchFilesByCont
 }
 
 func (c *repositoryServiceClient) SearchFilesByName(ctx context.Context, in *SearchFilesByNameRequest, opts ...grpc.CallOption) (RepositoryService_SearchFilesByNameClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[10], RepositoryService_SearchFilesByName_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[9], RepositoryService_SearchFilesByName_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -874,7 +825,7 @@ func (x *repositoryServiceSearchFilesByNameClient) Recv() (*SearchFilesByNameRes
 }
 
 func (c *repositoryServiceClient) RestoreCustomHooks(ctx context.Context, opts ...grpc.CallOption) (RepositoryService_RestoreCustomHooksClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[11], RepositoryService_RestoreCustomHooks_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[10], RepositoryService_RestoreCustomHooks_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -908,7 +859,7 @@ func (x *repositoryServiceRestoreCustomHooksClient) CloseAndRecv() (*RestoreCust
 }
 
 func (c *repositoryServiceClient) SetCustomHooks(ctx context.Context, opts ...grpc.CallOption) (RepositoryService_SetCustomHooksClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[12], RepositoryService_SetCustomHooks_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[11], RepositoryService_SetCustomHooks_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -942,7 +893,7 @@ func (x *repositoryServiceSetCustomHooksClient) CloseAndRecv() (*SetCustomHooksR
 }
 
 func (c *repositoryServiceClient) BackupCustomHooks(ctx context.Context, in *BackupCustomHooksRequest, opts ...grpc.CallOption) (RepositoryService_BackupCustomHooksClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[13], RepositoryService_BackupCustomHooks_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[12], RepositoryService_BackupCustomHooks_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -974,7 +925,7 @@ func (x *repositoryServiceBackupCustomHooksClient) Recv() (*BackupCustomHooksRes
 }
 
 func (c *repositoryServiceClient) GetCustomHooks(ctx context.Context, in *GetCustomHooksRequest, opts ...grpc.CallOption) (RepositoryService_GetCustomHooksClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[14], RepositoryService_GetCustomHooks_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[13], RepositoryService_GetCustomHooks_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1111,9 +1062,6 @@ type RepositoryServiceServer interface {
 	WriteCommitGraph(context.Context, *WriteCommitGraphRequest) (*WriteCommitGraphResponse, error)
 	// ObjectFormat determines the object format that is being used by the repository.
 	ObjectFormat(context.Context, *ObjectFormatRequest) (*ObjectFormatResponse, error)
-	// ApplyGitattributes writes the attributes from the given revision to info/attributes.
-	// This RPC will be removed in 17.0.
-	ApplyGitattributes(context.Context, *ApplyGitattributesRequest) (*ApplyGitattributesResponse, error)
 	// FetchRemote fetches references from a remote repository into the local
 	// repository. The remote can be fetched via HTTP or SSH depending on the
 	// request options provided.
@@ -1181,9 +1129,6 @@ type RepositoryServiceServer interface {
 	// FindLicense looks in the given repository and attempts to detect all the
 	// details about the license used in the repository.
 	FindLicense(context.Context, *FindLicenseRequest) (*FindLicenseResponse, error)
-	// GetInfoAttributes reads the contents from info/attributes.
-	// This RPC will be removed in 17.0.
-	GetInfoAttributes(*GetInfoAttributesRequest, RepositoryService_GetInfoAttributesServer) error
 	// CalculateChecksum returns a checksum of the repository by hashing its references. Refs
 	// outside of well-known namespaces are not considered when computing the checksum.
 	CalculateChecksum(context.Context, *CalculateChecksumRequest) (*CalculateChecksumResponse, error)
@@ -1303,9 +1248,6 @@ func (UnimplementedRepositoryServiceServer) WriteCommitGraph(context.Context, *W
 func (UnimplementedRepositoryServiceServer) ObjectFormat(context.Context, *ObjectFormatRequest) (*ObjectFormatResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ObjectFormat not implemented")
 }
-func (UnimplementedRepositoryServiceServer) ApplyGitattributes(context.Context, *ApplyGitattributesRequest) (*ApplyGitattributesResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ApplyGitattributes not implemented")
-}
 func (UnimplementedRepositoryServiceServer) FetchRemote(context.Context, *FetchRemoteRequest) (*FetchRemoteResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FetchRemote not implemented")
 }
@@ -1368,9 +1310,6 @@ func (UnimplementedRepositoryServiceServer) DeleteConfig(context.Context, *Delet
 }
 func (UnimplementedRepositoryServiceServer) FindLicense(context.Context, *FindLicenseRequest) (*FindLicenseResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FindLicense not implemented")
-}
-func (UnimplementedRepositoryServiceServer) GetInfoAttributes(*GetInfoAttributesRequest, RepositoryService_GetInfoAttributesServer) error {
-	return status.Errorf(codes.Unimplemented, "method GetInfoAttributes not implemented")
 }
 func (UnimplementedRepositoryServiceServer) CalculateChecksum(context.Context, *CalculateChecksumRequest) (*CalculateChecksumResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CalculateChecksum not implemented")
@@ -1585,24 +1524,6 @@ func _RepositoryService_ObjectFormat_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RepositoryServiceServer).ObjectFormat(ctx, req.(*ObjectFormatRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _RepositoryService_ApplyGitattributes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ApplyGitattributesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).ApplyGitattributes(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_ApplyGitattributes_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).ApplyGitattributes(ctx, req.(*ApplyGitattributesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2016,27 +1937,6 @@ func _RepositoryService_FindLicense_Handler(srv interface{}, ctx context.Context
 		return srv.(RepositoryServiceServer).FindLicense(ctx, req.(*FindLicenseRequest))
 	}
 	return interceptor(ctx, in, info, handler)
-}
-
-func _RepositoryService_GetInfoAttributes_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(GetInfoAttributesRequest)
-	if err := stream.RecvMsg(m); err != nil {
-		return err
-	}
-	return srv.(RepositoryServiceServer).GetInfoAttributes(m, &repositoryServiceGetInfoAttributesServer{stream})
-}
-
-type RepositoryService_GetInfoAttributesServer interface {
-	Send(*GetInfoAttributesResponse) error
-	grpc.ServerStream
-}
-
-type repositoryServiceGetInfoAttributesServer struct {
-	grpc.ServerStream
-}
-
-func (x *repositoryServiceGetInfoAttributesServer) Send(m *GetInfoAttributesResponse) error {
-	return x.ServerStream.SendMsg(m)
 }
 
 func _RepositoryService_CalculateChecksum_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -2473,10 +2373,6 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _RepositoryService_ObjectFormat_Handler,
 		},
 		{
-			MethodName: "ApplyGitattributes",
-			Handler:    _RepositoryService_ApplyGitattributes_Handler,
-		},
-		{
 			MethodName: "FetchRemote",
 			Handler:    _RepositoryService_FetchRemote_Handler,
 		},
@@ -2615,11 +2511,6 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "GetConfig",
 			Handler:       _RepositoryService_GetConfig_Handler,
-			ServerStreams: true,
-		},
-		{
-			StreamName:    "GetInfoAttributes",
-			Handler:       _RepositoryService_GetInfoAttributes_Handler,
 			ServerStreams: true,
 		},
 		{

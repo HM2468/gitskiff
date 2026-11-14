@@ -32,9 +32,6 @@ module Gitaly
       rpc :WriteCommitGraph, ::Gitaly::WriteCommitGraphRequest, ::Gitaly::WriteCommitGraphResponse
       # ObjectFormat determines the object format that is being used by the repository.
       rpc :ObjectFormat, ::Gitaly::ObjectFormatRequest, ::Gitaly::ObjectFormatResponse
-      # ApplyGitattributes writes the attributes from the given revision to info/attributes.
-      # This RPC will be removed in 17.0.
-      rpc :ApplyGitattributes, ::Gitaly::ApplyGitattributesRequest, ::Gitaly::ApplyGitattributesResponse
       # FetchRemote fetches references from a remote repository into the local
       # repository. The remote can be fetched via HTTP or SSH depending on the
       # request options provided.
@@ -100,9 +97,6 @@ module Gitaly
       # FindLicense looks in the given repository and attempts to detect all the
       # details about the license used in the repository.
       rpc :FindLicense, ::Gitaly::FindLicenseRequest, ::Gitaly::FindLicenseResponse
-      # GetInfoAttributes reads the contents from info/attributes.
-      # This RPC will be removed in 17.0.
-      rpc :GetInfoAttributes, ::Gitaly::GetInfoAttributesRequest, stream(::Gitaly::GetInfoAttributesResponse)
       # CalculateChecksum returns a checksum of the repository by hashing its references. Refs
       # outside of well-known namespaces are not considered when computing the checksum.
       rpc :CalculateChecksum, ::Gitaly::CalculateChecksumRequest, ::Gitaly::CalculateChecksumResponse

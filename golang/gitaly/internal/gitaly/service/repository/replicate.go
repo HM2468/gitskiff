@@ -79,10 +79,6 @@ func (s *server) ReplicateRepository(ctx context.Context, in *gitalypb.Replicate
 		return nil, structerr.NewInternal("synchronizing gitconfig: %w", err)
 	}
 
-	if err := s.syncInfoAttributes(outgoingCtx, in); err != nil {
-		return nil, structerr.NewInternal("synchronizing gitattributes: %w", err)
-	}
-
 	if err := s.syncRepository(outgoingCtx, in); err != nil {
 		return nil, structerr.NewInternal("synchronizing repository: %w", err)
 	}
@@ -291,35 +287,6 @@ func (s *server) syncGitconfig(ctx context.Context, in *gitalypb.ReplicateReposi
 	if err := s.writeFile(ctx, configPath, streamio.NewReader(func() ([]byte, error) {
 		resp, err := stream.Recv()
 		return resp.GetData(), err
-	})); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (s *server) syncInfoAttributes(ctx context.Context, in *gitalypb.ReplicateRepositoryRequest) error {
-	repoClient, err := s.newRepoClient(ctx, in.GetSource().GetStorageName())
-	if err != nil {
-		return err
-	}
-
-	repoPath, err := s.locator.GetRepoPath(in.GetRepository())
-	if err != nil {
-		return err
-	}
-
-	stream, err := repoClient.GetInfoAttributes(ctx, &gitalypb.GetInfoAttributesRequest{
-		Repository: in.GetSource(),
-	})
-	if err != nil {
-		return err
-	}
-
-	attributesPath := filepath.Join(repoPath, "info", "attributes")
-	if err := s.writeFile(ctx, attributesPath, streamio.NewReader(func() ([]byte, error) {
-		resp, err := stream.Recv()
-		return resp.GetAttributes(), err
 	})); err != nil {
 		return err
 	}

@@ -71,14 +71,6 @@ service RepositoryService {
     };
   }
 
-  // ApplyGitattributes writes the attributes from the given revision to info/attributes.
-  // This RPC will be removed in 17.0.
-  rpc ApplyGitattributes(ApplyGitattributesRequest) returns (ApplyGitattributesResponse) {
-    option (op_type) = {
-      op: MUTATOR
-    };
-  }
-
   // FetchRemote fetches references from a remote repository into the local
   // repository. The remote can be fetched via HTTP or SSH depending on the
   // request options provided.
@@ -246,14 +238,6 @@ service RepositoryService {
   // FindLicense looks in the given repository and attempts to detect all the
   // details about the license used in the repository.
   rpc FindLicense(FindLicenseRequest) returns (FindLicenseResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
-  // GetInfoAttributes reads the contents from info/attributes.
-  // This RPC will be removed in 17.0.
-  rpc GetInfoAttributes(GetInfoAttributesRequest) returns (stream GetInfoAttributesResponse) {
     option (op_type) = {
       op: ACCESSOR
     };
@@ -540,18 +524,6 @@ message ObjectFormatRequest {
 message ObjectFormatResponse {
   // format is the object format that the repository uses.
   ObjectFormat format = 1;
-}
-
-// ApplyGitattributesRequest ...
-message ApplyGitattributesRequest {
-  // repository ...
-  Repository repository = 1 [(target_repository)=true];
-  // revision ...
-  bytes revision = 2;
-}
-
-// ApplyGitattributesResponse ...
-message ApplyGitattributesResponse {
 }
 
 // FetchBundleRequest is a request for the FetchBundle RPC.
@@ -1049,17 +1021,6 @@ message FindLicenseResponse {
   }
 
   repeated License licenses = 5;
-}
-
-message GetInfoAttributesRequest {
-  // repository ...
-  Repository repository = 1 [(target_repository)=true];
-}
-
-// GetInfoAttributesResponse ...
-message GetInfoAttributesResponse {
-  // attributes ...
-  bytes attributes = 1;
 }
 
 // CalculateChecksumRequest is a request for the CalculateChecksum RPC.
