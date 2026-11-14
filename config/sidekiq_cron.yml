@@ -14,6 +14,12 @@ clean_orphan_attach_files:
   queue: common
   active_job: true
 
+recover_git_pushes:
+  cron: "* * * * *"
+  class: "Git::RecoverPushesJob"
+  queue: common
+  active_job: true
+
 clean_inbox:
   cron: "30 3 * * *"
   class: "EventBus::InboxCleanupJob"

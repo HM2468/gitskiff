@@ -96,6 +96,7 @@ func TestHooksPayload(t *testing.T) {
 			InternalSocket:      cfg.InternalSocketPath(),
 			InternalSocketToken: cfg.Auth.Token,
 			UserDetails: &gitcmd.UserDetails{
+				PushID:   payload.UserDetails.PushID,
 				UserID:   "1234",
 				Username: "user",
 				Protocol: "ssh",

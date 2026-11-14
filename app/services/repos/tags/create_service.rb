@@ -22,7 +22,6 @@ module Repos
         new_tag = repository.add_tag(tag_name, current_user, commit.id, message&.strip)
         return error_response(I18n.t('repos.tags.errors.create_failed')) unless new_tag
 
-        Event.create_ref_event(repo, current_user, new_tag, 'add', 'refs/tags')
         { status: :success, tag: new_tag }
       rescue Service::Error => ex
         error_response(ex.message, ex.http_status)

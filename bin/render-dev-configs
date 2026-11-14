@@ -31,7 +31,7 @@ export GITALY_STORAGE_NAME
 
 envsubst < golang/gitaly/gitaly.toml.tmpl > golang/gitaly/gitaly.toml
 
-for h in pre-receive update post-receive; do
+for h in pre-receive update; do
   envsubst '$GITSKIFF_INTERNAL_TOKEN' \
     < "golang/git-hook/config/$h.dev.yml.tmpl" \
     > "golang/git-hook/_build/config/$h.yml"

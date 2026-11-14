@@ -16,6 +16,7 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
     @object_requests = []
     requests = @object_requests
     stub_singleton_method(GitalyClient, :call) do |*args, **|
+      next [].each if args[2] == :list_refs
       raise "Unexpected RPC #{args[2]}" unless %i[list_blobs list_all_blobs].include?(args[2])
       requests << args[3]
       [].each
@@ -43,6 +44,7 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
   end
 
   def signed_post(path, body)
+    body = body.merge(push_id: SecureRandom.uuid) if path.end_with?('/allowed') && !body.key?(:push_id)
     raw = body.to_json
     timestamp = Time.now.to_i.to_s
     nonce = SecureRandom.hex(16)
@@ -78,6 +80,15 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
     assert_response :success
     body = JSON.parse(response.body)
     assert_equal true, body['status']
+  end
+
+  test 'allowed rejects missing push identity before refs can change' do
+    signed_post '/api/v1/internal/allowed', {
+      push_id: nil, gl_repository: repo.gl_repository, protocol: 'web', user_id: user.id.to_s,
+      changes: "#{'0' * 40} #{'a' * 40} refs/heads/needs-identity\n"
+    }
+    assert_response :bad_request
+    assert_equal false, JSON.parse(response.body)['status']
   end
 
   test 'allowed returns status false with message for unknown repository' do
@@ -199,8 +210,14 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
     assert_equal true, JSON.parse(response.body)['reference_counter_increased']
   end
 
-  test 'post_receive acknowledges unconditionally' do
+  test 'post_receive persists full changes and enqueues one standard job' do
+    adapter = ActiveJob::Base.queue_adapter
+    push_adapter = Git::PostReceiveJob.queue_adapter
+    ActiveJob::Base.queue_adapter = :test
+    Git::PostReceiveJob.queue_adapter = ActiveJob::Base.queue_adapter
+    receipt = GitPushReceipt.create!(push_id: SecureRandom.uuid, gl_repository: repo.gl_repository)
     signed_post '/api/v1/internal/post_receive', {
+      push_id: receipt.push_id,
       gl_repository: "repo-#{repo.id}",
       identifier: "user-#{user.id}",
       changes: "#{'0' * 40} #{'a' * 40} refs/heads/main\n"
@@ -210,5 +227,26 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
     body = JSON.parse(response.body)
     assert_equal true, body['reference_counter_decreased']
     assert_equal [], body['messages']
+    assert_equal 1, receipt.reload.updates.size
+    assert_equal 1, ActiveJob::Base.queue_adapter.enqueued_jobs.count { |job| job[:job] == Git::PostReceiveJob }
+  ensure
+    Git::PostReceiveJob.queue_adapter = push_adapter
+    ActiveJob::Base.queue_adapter = adapter
+  end
+
+  test 'post_receive returns 503 and retains changes when enqueue fails' do
+    receipt = GitPushReceipt.create!(push_id: SecureRandom.uuid, gl_repository: repo.gl_repository)
+    stub_singleton_method(Git::PostReceiveJob, :perform_later) { |*| raise IOError, 'queue unavailable' }
+    signed_post '/api/v1/internal/post_receive', {
+      push_id: receipt.push_id, gl_repository: repo.gl_repository, identifier: "user-#{user.id}",
+      changes: "#{'0' * 40} #{'a' * 40} refs/heads/main\n"
+    }
+    assert_response :service_unavailable
+    assert_equal false, JSON.parse(response.body)['reference_counter_decreased']
+    assert_equal 1, receipt.reload.updates.size
+    assert_equal 'pending', receipt.status
+    assert_match(/queue unavailable/, receipt.last_error)
+  ensure
+    restore_singleton_method(Git::PostReceiveJob, :perform_later)
   end
 end

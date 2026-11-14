@@ -1,0 +1,172 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+
+class Git::PostReceiveJobTest < ActiveSupport::TestCase
+  self.use_transactional_tests = true
+
+  setup do
+    @adapter = ActiveJob::Base.queue_adapter
+    @push_adapter = Git::PostReceiveJob.queue_adapter
+    ActiveJob::Base.queue_adapter = :test
+    Git::PostReceiveJob.queue_adapter = ActiveJob::Base.queue_adapter
+    setup_release_test_context
+    @changes = "#{'a' * 40} #{'b' * 40} refs/heads/main\n"
+  end
+
+  teardown do
+    Git::PostReceiveJob.queue_adapter = @push_adapter if @push_adapter
+    ActiveJob::Base.queue_adapter = @adapter
+    teardown_release_test_context
+  end
+
+  def with_stub(klass, method, value)
+    stub_singleton_method(klass, method) { |*args| value.respond_to?(:call) ? value.call(*args) : value }
+    yield
+  ensure
+    restore_singleton_method(klass, method)
+  end
+
+  def receipt(changes = @changes, **attributes)
+    GitPushReceipt.create!({ push_id: SecureRandom.uuid, gl_repository: @repo.gl_repository,
+      identifier: "user-#{@user.id}", raw_changes: changes, status: 'pending',
+      metadata: { activities_limit: 10, hooks_limit: 10, protocol: 'http' }, initialized: true }.merge(attributes))
+  end
+
+  def body(record)
+    { 'push_id' => record.push_id, 'gl_repository' => record.gl_repository,
+      'identifier' => record.identifier, 'changes' => @changes, 'protocol' => 'http' }
+  end
+
+  test 'complete push is persisted and enqueues one standard job, not one per ref' do
+    record = receipt('', status: 'prepared')
+    payload = body(record).merge('changes' => (1..51).map { |i| "#{'a' * 40} #{'b' * 40} refs/heads/b#{i}\n" }.join)
+    Git::ReceivePushService.call(payload)
+    assert_equal 51, record.reload.updates.size
+    jobs = ActiveJob::Base.queue_adapter.enqueued_jobs.select { |j| j[:job] == Git::PostReceiveJob }
+    assert_equal 1, jobs.size
+    assert_equal [record.id], jobs.first[:args]
+  end
+
+  test 'queue outage leaves complete pending recovery record' do
+    record = receipt('', status: 'prepared')
+    with_stub(Git::PostReceiveJob, :perform_later, ->(*) { raise IOError, 'queue down' }) do
+      assert_raises(IOError) { Git::ReceivePushService.call(body(record)) }
+    end
+    assert_equal @changes, record.reload.raw_changes
+    assert_equal 'pending', record.status
+    assert_match(/queue down/, record.last_error)
+    Git::RecoverPushesJob.perform_now
+    assert_not_nil record.reload.enqueued_at
+  end
+
+  test 'aborted enqueue is a failure, not a successful acknowledgement' do
+    record = receipt('', status: 'prepared')
+    with_stub(Git::PostReceiveJob, :perform_later, false) do
+      assert_raises(IOError) { Git::ReceivePushService.call(body(record)) }
+    end
+    assert_match(/aborted/, record.reload.last_error)
+  end
+
+  test 'same push id cannot replace changes or repository' do
+    record = receipt
+    assert_raises(ArgumentError) { Git::ReceivePushService.call(body(record).merge('changes' => @changes.sub('main', 'other'))) }
+    assert_raises(ArgumentError) { Git::ReceivePushService.call(body(record).merge('gl_repository' => 'repo-99999')) }
+    assert_equal @changes, record.reload.raw_changes
+  end
+
+  test 'missing snapshot is durable and cannot silently manufacture history' do
+    payload = body(receipt).merge('push_id' => SecureRandom.uuid)
+    assert_raises(ArgumentError) { Git::ReceivePushService.call(payload) }
+    assert_equal 'missing_pre_receive', GitPushReceipt.find_by!(push_id: payload['push_id']).status
+  end
+
+  test 'inclusive thresholds count mixed user refs, excluding noops and internal refs' do
+    [9, 10, 11].each do |count|
+      lines = (1..count).map { |i| "#{'0' * 40} #{'b' * 40} refs/#{i.even? ? 'tags' : 'heads'}/r#{i}\n" }
+      lines << "#{'a' * 40} #{'a' * 40} refs/heads/noop\n"
+      lines << "#{'a' * 40} #{'b' * 40} refs/pull/1/head\n"
+      record = receipt(lines.join)
+      assert_equal count, record.user_updates.size
+      assert_equal count >= 10, record.bulk_activity?
+      assert_equal count >= 10, record.skip_hooks?
+      record.metadata['hooks_limit'] = 20
+      assert_not record.skip_hooks?
+    end
+  end
+
+  test 'failure rolls back current ref and its outbox then resumes without replaying completed refs' do
+    record = receipt(@changes + @changes.sub('main', 'topic'))
+    calls = []
+    fail_once = true
+    processor = Object.new
+    processor.define_singleton_method(:call) do |_repo, _user, _old, _new, ref, options|
+      options[:push_receipt].defer_job(Repo::StatsJob, 'count_repo_size', _repo.id)
+      if ref.end_with?('topic') && fail_once
+        fail_once = false
+        raise IOError, 'interrupted'
+      end
+      calls << ref
+    end
+    with_stub(Git::PushService, :new, ->(*) { processor }) do
+      assert_raises(IOError) { Git::PostReceiveJob.perform_now(record.id) }
+      assert_equal 1, record.reload.cursor
+      assert_equal 1, record.tasks.count
+      Git::PostReceiveJob.perform_now(record.id)
+      Git::PostReceiveJob.perform_now(record.id)
+    end
+    assert_equal %w[refs/heads/main refs/heads/topic], calls
+    assert_equal 3, record.tasks.count # one per ref plus shared commit work
+    assert_equal 'processed', record.reload.status
+  end
+
+  test 'outbox executes a child once even when wrapper is delivered twice' do
+    record = receipt
+    record.reset_task_sequence!
+    record.defer_job(Repo::StatsJob, 'count_repo_size', @repo.id)
+    task = record.tasks.first
+    calls = 0
+    worker = Object.new
+    worker.define_singleton_method(:perform_now) { calls += 1 }
+    with_stub(ActiveJob::Base, :deserialize, worker) do
+      Git::PushTaskJob.perform_now(task.id)
+      Git::PushTaskJob.perform_now(task.id)
+    end
+    assert_equal 1, calls
+    assert_not_nil task.reload.completed_at
+  end
+
+  test 'receipt event and notification jobs persist inside the ref transaction' do
+    record = receipt
+    @repo.define_singleton_method(:default_branch) { "main" }
+    record.with_lock do
+      record.reset_task_sequence!
+      event = Event.create!(repo: @repo, author: @user, action: Event::PUSHED,
+        data: { ref: 'refs/heads/main', before: 'a' * 40, after: 'b' * 40, commits: [] },
+        options: { push_receipt: record, skip_ci: true, suppress_hooks: true })
+      assert_equal 'refs/heads/main', Event.find(event.id).event_data[:ref]
+      assert_equal 1, NotifyEvent.where(subject: event).count
+      assert_equal ['EventBus::FanoutJob'], record.tasks.map { |t| t.payload['job_class'] }
+    end
+  end
+
+  test 'duplicate ref changes are rejected without truncation' do
+    assert_raises(ArgumentError) { GitPushReceipt.parse_changes(@changes * 2) }
+  end
+
+  test 'accepted wiki push synchronizes without an anonymous permission check or stale list cache' do
+    reads = 0
+    git_wiki = Object.new
+    git_wiki.define_singleton_method(:exists?) { true }
+    git_wiki.define_singleton_method(:pages) { |*| reads += 1; [] }
+    wiki = Struct.new(:id, :wiki, :repo, :last_updated_at, :wiki_node_ids).new(-123, git_wiki, nil, Time.current, [])
+    wiki.define_singleton_method(:can?) { |*| false }
+    service = Repos::Wikis::ListService.new(nil, nil, wiki, {})
+    service.wikis
+    assert_equal 0, reads # ordinary callers still require read permission
+    with_stub(WikiSpace, :find, wiki) { Git::SyncWikiPushJob.perform_now(wiki.id) }
+    assert_equal 1, reads
+    with_stub(WikiSpace, :find, wiki) { Git::SyncWikiPushJob.perform_now(wiki.id) }
+    assert_equal 2, reads # each accepted push invalidates the previous cache
+  end
+end

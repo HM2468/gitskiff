@@ -1,0 +1,176 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+require 'open3'
+require 'socket'
+require 'net/http'
+
+# Real UpdaterWithHooks -> signed /allowed + /post_receive. The integration
+# callback proxy must forward both endpoints, including protocol=web.
+class PostReceiveIntegrationTest < ActiveSupport::TestCase
+  setup do
+    begin
+      TCPSocket.new('127.0.0.1', ENV.fetch('GITALY_INTEGRATION_PORT', '9998').to_i).close
+    rescue Errno::ECONNREFUSED
+      skip 'integration Gitaly is not running'
+    end
+    @adapter = ActiveJob::Base.queue_adapter
+    @push_adapter = Git::PostReceiveJob.queue_adapter
+    ActiveJob::Base.queue_adapter = :test
+    Git::PostReceiveJob.queue_adapter = ActiveJob::Base.queue_adapter
+    IntegrationTests::RailsServer.ensure_running!
+    setup_release_test_context
+    @bare = File.join(Settings.gitskiff.repos_path, "#{@repo.disk_path}.git")
+    FileUtils.mkdir_p(@bare)
+    git('init', '--bare', '--initial-branch=main', @bare)
+    tree = git('--git-dir', @bare, 'mktree')
+    @oid = git('--git-dir', @bare, 'commit-tree', tree, '-m', 'Initial fixture')
+    git('--git-dir', @bare, 'update-ref', 'refs/heads/main', @oid)
+    @repo.update_column(:default_branch, 'main')
+  end
+
+  teardown do
+    Git::PostReceiveJob.queue_adapter = @push_adapter if @push_adapter
+    ActiveJob::Base.queue_adapter = @adapter if @adapter
+    teardown_release_test_context if @user
+  end
+
+  def git(*args)
+    env = { 'GIT_CONFIG_GLOBAL' => File::NULL, 'GIT_CONFIG_NOSYSTEM' => '1',
+      'GIT_AUTHOR_NAME' => 'Fixture', 'GIT_COMMITTER_NAME' => 'Fixture',
+      'GIT_AUTHOR_EMAIL' => @user.email, 'GIT_COMMITTER_EMAIL' => @user.email }
+    output, error, status = Open3.capture3(env, 'git', *args, stdin_data: '')
+    assert status.success?, error
+    output.strip
+  end
+
+  def callback(path, body)
+    path = "/api/v1/internal/#{path}"
+    raw = body.to_json
+    timestamp = Time.now.to_i.to_s
+    nonce = SecureRandom.hex(16)
+    request = Net::HTTP::Post.new(path)
+    request['Content-Type'] = 'application/json'
+    request['X-Internal-Timestamp'] = timestamp
+    request['X-Internal-Nonce'] = nonce
+    request['X-Internal-Signature'] = Gitskiff::Auth::InternalSigner.compute_signature(
+      Settings.gitskiff.internal_token, method: 'POST', path:, timestamp:, nonce:, body: raw)
+    request.body = raw
+    response = Net::HTTP.start('127.0.0.1', IntegrationTests::RailsServer::PORT) { |http| http.request(request) }
+    assert_equal '200', response.code, response.body
+    JSON.parse(response.body)
+  end
+
+  def receive(changes, limits: nil)
+    payload = { push_id: SecureRandom.uuid, gl_repository: @repo.gl_repository, changes:, protocol: 'http', user_id: @user.id.to_s }
+    assert callback('allowed', payload)['status']
+    changes.each_line do |line|
+      _old, target, ref = line.split
+      if GitObject.blank_ref?(target)
+        git('--git-dir', @bare, 'update-ref', '-d', ref)
+      else
+        git('--git-dir', @bare, 'update-ref', ref, target)
+      end
+    end
+    payload[:identifier] = "user-#{@user.id}"
+    assert callback('post_receive', payload)['reference_counter_decreased']
+    receipt = GitPushReceipt.find_by!(push_id: payload[:push_id])
+    receipt.update!(metadata: receipt.metadata.merge(limits)) if limits
+    Git::PostReceiveJob.perform_now(receipt.id)
+    receipt.reload
+  end
+
+  test 'activity and hook limits are independent and retain per-branch CI' do
+    [[10, 100], [100, 10]].each do |activity_limit, hook_limit|
+      changes = (1..10).map { |i| "#{GitObject::BLANK_SHA} #{@oid} refs/heads/independent-#{activity_limit}-#{i}\n" }.join
+      before = Event.where(repo: @repo).count
+      record = receive(changes, limits: { 'activities_limit' => activity_limit, 'hooks_limit' => hook_limit })
+      assert_equal activity_limit == 10 ? 1 : 10, Event.where(repo: @repo).count - before
+      notifications = NotifyEvent.where(repo: @repo).order(:id).last(10)
+      assert_equal 10, notifications.size
+      assert notifications.all? { |event| !!event.metadata['suppress_push_hooks'] == (hook_limit == 10) }
+      assert_equal 10, record.tasks.where("payload->>'job_class' = ?", 'Cicd::PushTriggerJob').count
+    end
+  end
+
+  test 'commit details cap at 20 with true count and updates and deletions retain their own effects' do
+    tree = git('--git-dir', @bare, 'mktree')
+    tip = @oid
+    27.times { |i| tip = git('--git-dir', @bare, 'commit-tree', tree, '-p', tip, '-m', "New commit #{i}") }
+    record = receive("#{GitObject::BLANK_SHA} #{tip} refs/heads/history\n")
+    event = Event.where(repo: @repo).order(:id).last
+    assert_equal 27, event.commits_count
+    assert_equal 20, event.event_data[:commits].size
+    assert_equal tip, event.event_data[:commits].first[:id]
+    assert_equal 1, record.tasks.where("payload->>'job_class' = ?", 'Git::PushCommitsJob').count
+    task = record.tasks.find_by!("payload->>'job_class' = ?", 'Git::PushCommitsJob')
+    2.times { Git::PushTaskJob.perform_now(task.id) }
+    assert_not_nil task.reload.completed_at
+    contributions = Contribution.where(user: @user).pluck(:contribution).join
+    assert_includes contributions, tip
+    assert_equal 1, contributions.scan(tip).size
+    record = receive("#{tip} #{@oid} refs/heads/history\n")
+    assert_equal 1, record.tasks.where("payload->>'job_class' = ?", 'PullRequest::UpdateJob').count
+    assert_equal 1, record.tasks.where("payload->>'job_class' = ?", 'Repo::CodeOwnerJob').count
+    assert_equal @oid, @repo.branches.without_deleted.find_by!(name: 'history').commit_sha
+    record = receive("#{@oid} #{GitObject::BLANK_SHA} refs/heads/history\n")
+    assert_equal 0, record.tasks.where("payload->>'job_class' = ?", 'Cicd::PushTriggerJob').count
+    assert_not @repo.branches.without_deleted.exists?(name: 'history')
+    assert Event.where(repo: @repo).order(:id).last.rm_ref?
+  end
+
+  test 'real refs at 9, 10 and 11 dispatch completely and duplicate callbacks do not duplicate effects' do
+    [9, 10, 11].each do |count|
+      changes = (1..count).map do |index|
+        "#{GitObject::BLANK_SHA} #{@oid} refs/#{index.even? ? 'tags' : 'heads'}/push-#{count}-#{index}\n"
+      end.join
+      push_id = SecureRandom.uuid
+      payload = { push_id:, gl_repository: @repo.gl_repository, changes:, protocol: 'web', user_id: @user.id.to_s }
+      assert callback('allowed', payload)['status']
+      changes.each_line do |line|
+        _old, target, ref = line.split
+        git('--git-dir', @bare, 'update-ref', ref, target)
+      end
+      payload[:identifier] = "user-#{@user.id}"
+      2.times { assert callback('post_receive', payload)['reference_counter_decreased'] }
+      record = GitPushReceipt.find_by!(push_id:)
+      before = Event.where(repo: @repo).count
+      2.times { Git::PostReceiveJob.perform_now(record.id) }
+      events = Event.where(repo: @repo).order(:id).offset(before)
+      assert_equal count >= 10 ? 1 : count, events.count
+      assert_equal count, record.reload.cursor
+      assert_equal count, record.user_updates.count
+      if count >= 10
+        assert events.first.bulk_push?
+        assert_equal count, events.first.event_data[:ref_count]
+        assert_equal 0, events.first.commits_count
+      else
+        assert events.all? { |event| !event.bulk_push? && event.event_data[:commits].to_a.empty? }
+      end
+      record.user_updates.select { |u| u['ref'].start_with?('refs/heads/') }.each do |update|
+        branch = @repo.branches.without_deleted.find_by!(name: GitObject.ref_name(update['ref']))
+        assert_equal update['newrev'], branch.commit_sha
+      end
+      assert_equal (count + 1) / 2, record.tasks.where("payload->>'job_class' = ?", 'Cicd::PushTriggerJob').count
+    end
+  end
+
+  test 'web branch creation is delivered once by hook, with existing history excluded' do
+    @repo.repository.raw_repository.add_branch('from-web', user: @user, target: @oid)
+    receipts = GitPushReceipt.where(gl_repository: @repo.gl_repository)
+    assert_equal 1, receipts.count
+    receipt = receipts.first
+    assert_equal 'pending', receipt.status
+    assert_equal 'web', receipt.metadata['protocol']
+    assert_includes receipt.baseline_oids, @oid
+    assert_equal ['refs/heads/from-web'], receipt.updates.map { |u| u['ref'] }
+    assert_equal 1, ActiveJob::Base.queue_adapter.enqueued_jobs.count { |j| j[:job] == Git::PostReceiveJob }
+    2.times { Git::PostReceiveJob.perform_now(receipt.id) }
+    events = Event.where(repo: @repo, action: Event::PUSHED)
+    assert_equal 1, events.count
+    assert_empty events.first.event_data[:commits]
+    assert_equal @oid, @repo.branches.without_deleted.find_by!(name: 'from-web').commit_sha
+    assert_equal 1, receipt.tasks.where("payload->>'job_class' = ?", 'Cicd::PushTriggerJob').count
+    assert_equal 1, NotifyEvent.where(subject: events.first).count
+  end
+end

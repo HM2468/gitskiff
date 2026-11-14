@@ -120,7 +120,6 @@ install: build
 	${Q}mkdir -p ${DESTDIR}${PREFIX}/logs
 	${Q}install $(addprefix ${BUILD_DIR}/bin/,${HOOK_EXECUTABLES}) ${DESTDIR}${PREFIX}/bin
 ifneq (${PREFIX},${SOURCE_DIR})
-	cp ${SOURCE_DIR}/config/post-receive.yml.example ${DESTDIR}${PREFIX}/config
 	cp ${SOURCE_DIR}/config/pre-receive.yml.example  ${DESTDIR}${PREFIX}/config
 	cp ${SOURCE_DIR}/config/update.yml.example       ${DESTDIR}${PREFIX}/config
 endif

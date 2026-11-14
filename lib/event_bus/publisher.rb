@@ -41,8 +41,18 @@ module EventBus
       )
       capture_snapshot(event) if @subject.try(:destroyed?)
 
-      EventBus::FanoutJob.perform_later(event.id)
-      EventBus::Listeners.enqueue(event)
+      receipt = @subject.try(:options)&.[](:push_receipt)
+      receipt ||= @subject if @subject.is_a?(GitPushReceipt)
+      receipt ||= GitPushReceipt.find(@metadata[:push_receipt_id]) if @metadata[:push_receipt_id]
+      if receipt
+        receipt.defer_job(EventBus::FanoutJob, event.id)
+        unless event.metadata['skip_ci']
+          EventBus::Listeners.jobs_for(event.event_key).each { |job| receipt.defer_job(job, event.id) }
+        end
+      else
+        EventBus::FanoutJob.perform_later(event.id)
+        EventBus::Listeners.enqueue(event)
+      end
 
       event
     rescue Registry::UnknownEventError => e
@@ -57,6 +67,7 @@ module EventBus
 
     def resolve_repo_id
       return @subject.id if @subject.is_a?(Repo)
+      return @subject.subject.id if @subject.is_a?(GitPushReceipt)
 
       # Legacy tables default repo_id to 0
       id = @subject.try(:repo_id)

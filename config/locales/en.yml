@@ -186,9 +186,13 @@ en:
         limits:
           description: Instance-wide limits for git operations.
           fields:
+            push_event_activities_limit: Bulk push activity threshold
+            push_event_hooks_limit: Push hook suppression threshold
             repo_concurrency_quota: Git operations per user (concurrency)
             repo_import_daily_limit: Repository imports per day
           hints:
+            push_event_activities_limit: At this many branch/tag changes per push, create one summary. Default 10; inclusive.
+            push_event_hooks_limit: At this many branch/tag changes per push, skip push/tag webhook and IM deliveries. CI remains enabled.
             repo_concurrency_quota: How many concurrent git operations (clone, fetch,
               push) one user may run; the authorize API hands this limit to the git
               gates.
@@ -934,6 +938,7 @@ en:
           review: Review
           test: Test
         push:
+          bulk: "Pushed %{count} references"
           delete: Delete
           force_push: Force push
           pushed_to: Pushed to

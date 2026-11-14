@@ -133,21 +133,7 @@ class Repository
 
     return unless branch_update&.valid?
 
-    Git::PostReceiveJob.perform_later(
-      repo.path_with_namespace,
-      branch_update.oldrev || GitObject::BLANK_SHA,
-      branch_update.newrev,
-      branch_update.ref_name,
-      "user-#{user.id}",
-      remote_ip,
-      'web_push',
-      nil,
-      detail_action:,
-      is_webide:
-    )
-
-    repo.async_update_size
-
+    # Gitaly delivers every successful write through /post_receive.
     branch_update.newrev
   end
 

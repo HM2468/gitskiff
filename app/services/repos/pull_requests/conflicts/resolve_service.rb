@@ -26,20 +26,11 @@ module Repos
 
         # Called by the worker to execute the actual git resolution.
         def resolve_conflicts
-          update = conflicts.resolver.resolve_conflicts(
+          conflicts.resolver.resolve_conflicts(
             target_repo.repository,
             resolution,
             source_branch: pull_request.source_branch,
             target_branch: pull_request.target_branch
-          )
-
-          Git::PostReceiveJob.perform_later(
-            target_repo.path_with_namespace,
-            update.oldrev, update.newrev, update.ref_name,
-            "user-#{current_user.id}",
-            options[:ip],
-            'web_push',
-            nil
           )
         rescue => ex
           pull_request.mark_as_resolved_timeout

@@ -65,6 +65,10 @@ module IntegrationTests
     # EventBus fanout and mail delivery run synchronously inside the request.
     # Sidekiq 8 has no mode reader, only predicates — map back to the setter.
     def run_sidekiq_inline
+      @post_receive_adapter = Git::PostReceiveJob.queue_adapter
+      # Ref callbacks must return before we drain post-processing. Other
+      # feature jobs retain the suite's synchronous behavior.
+      Git::PostReceiveJob.queue_adapter = :test
       @integration_sidekiq_mode = if Sidekiq::Testing.inline? then :inline
                                     elsif Sidekiq::Testing.fake? then :fake
                                     else :disable
@@ -73,6 +77,7 @@ module IntegrationTests
     end
 
     def restore_sidekiq_mode
+      Git::PostReceiveJob.queue_adapter = @post_receive_adapter if @post_receive_adapter
       return unless @integration_sidekiq_mode
 
       Sidekiq::Testing.public_send({ inline: :inline!, fake: :fake!, disable: :disable! }.fetch(@integration_sidekiq_mode, :disable!))

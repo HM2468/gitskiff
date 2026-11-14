@@ -148,6 +148,10 @@ func (m *GitLabHookManager) postReceiveHook(ctx context.Context, payload gitcmd.
 		return structerr.NewInternal("repository not set")
 	}
 
+	ctx = gitlab.WithReceiveMetadata(ctx, gitlab.ReceiveMetadata{
+		PushID: payload.UserDetails.PushID, Protocol: payload.UserDetails.Protocol,
+		RemoteIP: payload.UserDetails.RemoteIP, StorageName: repo.GetStorageName(),
+	})
 	ok, messages, err := m.gitlabClient.PostReceive(
 		ctx, repo.GetGlRepository(),
 		payload.UserDetails.UserID,

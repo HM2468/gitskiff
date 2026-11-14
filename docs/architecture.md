@@ -69,7 +69,7 @@ flowchart LR
     gitaly --> repos
     repos -- "receive-pack runs" --> hook
     hook -- "push policies" --> puma
-    hook -- "post-receive events" --> redis
+    hook -- "signed post_receive" --> rails
 
     puma --> pg
     puma --> redis
@@ -207,8 +207,9 @@ How the Go side integrates with Rails — the only three contracts:
    credential lfsd accepts (from the gates and Rails).
 2. **Gitaly gRPC** — Rails and the gates talk to Gitaly over gRPC, also
    HMAC-authenticated with the same token.
-3. **Redis** — the post-receive hooks enqueue jobs on the same Sidekiq Redis
-   Rails consumes.
+3. **Push receipts** — Gitaly sends complete changes to Rails `/post_receive`;
+   Rails persists a recovery receipt and enqueues a standard ActiveJob. Go
+   hooks do not access Sidekiq Redis. See [post_receive.md](post_receive.md).
 
 Build and lint (see [development.md](development.md) for the full local
 workflow):

@@ -1,13 +1,9 @@
 package main
 
 import (
-	"fmt"
+	"io"
 	"os"
-
-	"pushguard/internal/debug"
 	"pushguard/internal/hookbase"
-	"pushguard/internal/hookcontext"
-	"pushguard/internal/log"
 )
 
 var (
@@ -17,71 +13,13 @@ var (
 	GOVERSION   = "Basic GOVERSION (Need to use make to build the package)"
 )
 
+// Retain the executable for already-installed custom-hook symlinks.
+// Gitaly delivers the complete push to Rails /post_receive.
 func main() {
-	hookbase.Banner("post-receive")
-
-	hookbase.ParseArgs(
-		"post-receive hook, Started by the receive-pack process, not the command line",
-		hookbase.BuildInfo{
-			Version:     VERSION,
-			BuildTime:   BUILDTIME,
-			BuildCommit: BUILDCOMMIT,
-			GoVersion:   GOVERSION,
-		},
-	)
-
-	var err error
-	defer func() {
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %s\n", err.Error())
-			os.Exit(int(hookbase.ExitError))
-		}
-	}()
-
-	debug.Fprintln(os.Stderr, "[INIT] init config and logger")
-	config := NewConfig()
-	if err = config.Init(); err != nil {
-		fmt.Fprintln(os.Stderr, "Hook initialization failed, please report to admin")
-		return
-	}
-
-	logger := &log.Logger{}
-	if err = logger.Init(config.Log.Access, config.Log.Error, "post-receive"); err != nil {
-		fmt.Fprintln(os.Stderr, "Hook initialization failed, please report to admin")
-		return
-	}
-
-	os.Exit(int(run(config, logger)))
-}
-
-func run(config *ConfigVars, logger *log.Logger) hookbase.ExitCode {
-	return hookbase.Run(logger, func(msg *log.Message) error {
-		debug.Fprintln(os.Stderr, "[INIT] init hook context")
-		c, err := hookcontext.BuildForPostReceive(config.App.BranchLimit)
-		if err != nil {
-			msg.ErrorMsg = fmt.Sprintf("Build hook context err: %s", err.Error())
-			return err
-		}
-
-		msg.GLID = c.GLID
-		msg.Pwn = c.PathWithNamespace
-		msg.Session = c.AppSession
-
-		// Web operations (GL_PROTOCOL=web, no APP_SESSION) reach this hook
-		// via gitaly's custom-hooks executor. Rails handles their post-write
-		// side effects itself, and without APP_SESSION the PostReceiveJob
-		// dedup lock can't work — skip event delivery entirely.
-		if c.AppSession == "" && os.Getenv("GL_PROTOCOL") == "web" {
-			debug.Fprintln(os.Stderr, "[EXEC] skip event delivery for web operation")
-			return nil
-		}
-
-		debug.Fprintln(os.Stderr, "[EXEC] executor build and start")
-		if err := NewExecutor(c, config).Exec(); err != nil {
-			msg.ErrorMsg = fmt.Sprintf("Executor exec err: %s", err.Error())
-			return err
-		}
-
-		return nil
+	hookbase.ParseArgs("Compatibility hook; event delivery is owned by Gitaly and Rails", hookbase.BuildInfo{
+		Version: VERSION, BuildTime: BUILDTIME, BuildCommit: BUILDCOMMIT, GoVersion: GOVERSION,
 	})
+	if _, err := io.Copy(io.Discard, os.Stdin); err != nil {
+		os.Exit(1)
+	}
 }

@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/google/uuid"
+
 	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/transaction/txinfo"
@@ -80,6 +82,8 @@ type HooksPayload struct {
 // executed by git-receive-pack, namely the pre-receive, update or post-receive
 // hook.
 type UserDetails struct {
+	// PushID identifies one receive operation across pre/post hook payloads.
+	PushID string `json:"push_id,omitempty"`
 	// Username contains the name of the user who has caused the hook to be executed.
 	Username string `json:"username"`
 	// UserID contains the ID of the user who has caused the hook to be executed.
@@ -109,6 +113,9 @@ func NewHooksPayload(
 	requestedHooks Hook,
 	featureFlags featureflag.Raw,
 ) HooksPayload {
+	if userDetails != nil && userDetails.PushID == "" {
+		userDetails.PushID = uuid.NewString()
+	}
 	return HooksPayload{
 		Repo:                repo,
 		RuntimeDir:          cfg.RuntimeDir,

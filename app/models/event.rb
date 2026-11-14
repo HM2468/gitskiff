@@ -360,9 +360,15 @@ class Event < ActiveRecord::Base
     expire_cache
     update_last_push_event if push?
     Contribution.collect_by_event(self)
+    persist_push_notification if options&.[](:push_receipt)
   end
 
   def on_event_commit
+    return if options&.[](:push_receipt)
+    persist_push_notification
+  end
+
+  def persist_push_notification
     if data.present?
       ev_data = EventData.find_or_create_by(event_id: id)
       ev_data.update_attribute(:data, data) unless ev_data.data == data
@@ -370,9 +376,10 @@ class Event < ActiveRecord::Base
     end
 
     if transaction_include_any_action?([ :create ])
-      if push?
+      if push? && !bulk_push?
         event_key = tag? ? 'repo.push_tag' : 'repo.push_code'
-        EventBus.publish(event_key, actor: author, subject: self, team: repo&.team)
+        EventBus.publish(event_key, actor: author, subject: self, team: repo&.team,
+          metadata: { suppress_push_hooks: !!options&.[](:suppress_hooks), skip_ci: !!options&.[](:skip_ci) })
       end
     end
   end

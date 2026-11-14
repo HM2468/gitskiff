@@ -24,7 +24,7 @@ Without quarantine, revision traversal excludes all existing refs (`--not --all`
 
 The custom Go pre-receive hook retains authorization and trace output. Its loose-object scanner, pack/idx parser and compressed-size warnings are removed. The update hook retains readonly-path validation; commit traversal and commit-rule response fields are removed. Deploy Rails and rebuilt hook binaries together because the old size/rule response fields no longer exist.
 
-The integrated Gitaly stack still supports SHA-1 pushes only. Parser removal does not implement SHA-256 support. Post-receive delivery and bulk-push activity/webhook policy are separate work. No historical-data migration, backfill or cleanup is required.
+The integrated Gitaly stack still supports SHA-1 pushes only. Parser removal does not implement SHA-256 support. Post-receive delivery and bulk-push activity/webhook policy are described in [post_receive.md](post_receive.md). No historical-data migration, backfill or cleanup is required.
 
 ## Verification
 

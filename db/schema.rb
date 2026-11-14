@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_09_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -388,6 +388,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_09_000001) do
     t.index ["repo_id", "public"], name: "idx_events_repo_public"
     t.index ["target_id", "target_type"], name: "idx_events_tid_ttype"
     t.index ["team_id", "created_at"], name: "idx_events_team_created"
+  end
+
+  create_table "git_push_receipts", force: :cascade do |t|
+    t.string "push_id", null: false
+    t.string "gl_repository", null: false
+    t.string "identifier"
+    t.text "raw_changes", default: "", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.jsonb "baseline_oids", default: [], null: false
+    t.string "status", default: "prepared", null: false
+    t.integer "cursor", default: 0, null: false
+    t.boolean "initialized", default: false, null: false
+    t.datetime "enqueued_at"
+    t.datetime "processed_at"
+    t.text "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["push_id"], name: "index_git_push_receipts_on_push_id", unique: true
+    t.index ["status", "enqueued_at"], name: "index_git_push_receipts_on_status_and_enqueued_at"
+  end
+
+  create_table "git_push_tasks", force: :cascade do |t|
+    t.bigint "git_push_receipt_id", null: false
+    t.string "task_key", null: false
+    t.jsonb "payload", null: false
+    t.datetime "enqueued_at"
+    t.datetime "completed_at"
+    t.text "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["completed_at", "enqueued_at"], name: "index_git_push_tasks_on_completed_at_and_enqueued_at"
+    t.index ["git_push_receipt_id", "task_key"], name: "idx_git_push_tasks_key", unique: true
+    t.index ["git_push_receipt_id"], name: "index_git_push_tasks_on_git_push_receipt_id"
   end
 
   create_table "gpg_key_subkeys", id: :serial, force: :cascade do |t|
@@ -1511,6 +1544,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_09_000001) do
   add_foreign_key "cicd_integration_repos", "cicd_integrations", column: "integration_id"
   add_foreign_key "cicd_integration_repos", "repos"
   add_foreign_key "cicd_integrations", "users", column: "bot_user_id"
+  add_foreign_key "git_push_tasks", "git_push_receipts"
   add_foreign_key "personal_access_tokens", "users", on_delete: :cascade
   add_foreign_key "sprints", "teams"
   add_foreign_key "team_templates", "teams", on_delete: :cascade

@@ -135,6 +135,10 @@ func (m *GitLabHookManager) preReceiveHook(ctx context.Context, payload gitcmd.H
 		PushOptions:                   pushOptions,
 	}
 
+	ctx = gitlab.WithReceiveMetadata(ctx, gitlab.ReceiveMetadata{
+		PushID: payload.UserDetails.PushID, Protocol: payload.UserDetails.Protocol,
+		RemoteIP: payload.UserDetails.RemoteIP, StorageName: repo.GetStorageName(),
+	})
 	allowed, message, err := m.gitlabClient.Allowed(ctx, params)
 	if err != nil {
 		// This logic is broken because we just return every potential error to the

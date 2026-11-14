@@ -10,18 +10,11 @@
 # process cannot serve them while one of its own service calls is waiting
 # on that very gitaly write.
 #
-# The stub therefore answers the hook endpoints itself — same JSON shapes as
-# Api::V1::Internal::GitalyController / AuthorizeController, every ref change
-# allowed — for gitaly writes issued by the Rails services (protocol "web"):
-# their permission behaviour is asserted through the Rails-side services.
-#
-# Real pushes (git clients through the integration http-gate) are different:
-# the test process is blocked in `git push`, not in a gitaly RPC, so the
-# hook checks of those pushes are forwarded verbatim (path, signature
-# headers, body) to the real Rails app the git-client cases serve in-process
-# (IntegrationTests::RailsServer on RAILS_PORT). Branch protection and the
-# other push rules are then enforced exactly like in production. When that
-# server is not up the stub falls back to its canned answers.
+# When the in-process Rails server is running, forward all Gitaly allowed
+# and post_receive calls, including web writes: Rails owns push receipts.
+# Isolated service tests without that server retain canned hook replies;
+# they do not exercise the push-event lifecycle. Real lifecycle tests must
+# start RailsServer before issuing writes.
 #
 # Runs as the `internal-api-stub` process of Procfile.test
 # (bin/integration-internal-api-stub); see that manifest for how the gitaly
@@ -69,7 +62,7 @@ module IntegrationTests
     def real_push?(path, body)
       payload = JSON.parse(body.to_s)
       case path
-      when '/api/v1/internal/allowed'        then payload['protocol'].to_s != 'web'
+      when '/api/v1/internal/allowed', '/api/v1/internal/post_receive' then true
       when '/api/v1/internal/authorize/hook', '/api/v1/internal/authorize/hkupdate'
         payload['app_session'].to_s != ''
       else false

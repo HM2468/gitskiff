@@ -47,7 +47,6 @@ module Repos
           new_branch = add_branch!
           record_branch(new_branch) unless @skip_db_record
           init_protection(@branch_name) if @create_protected_branch
-          Event.create_ref_event(repo, current_user, new_branch, 'add')
           success(payload: { branch: new_branch })
         end
       end

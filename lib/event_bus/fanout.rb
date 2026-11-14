@@ -35,7 +35,7 @@ module EventBus
       end
 
       # Webhook channel deliveries
-      if definition[:default_channels].include?('webhook')
+      if definition[:default_channels].include?('webhook') && !event.metadata['suppress_push_hooks']
         RouteResolver.webhook_targets(event).each do |hook|
           key = idempotency_key(event, 'webhook', 'webhook', hook.id)
           deliveries << { channel: 'webhook', target: hook, key: }
@@ -43,7 +43,7 @@ module EventBus
       end
 
       # IM integration deliveries
-      RouteResolver.integration_targets(event).each do |route|
+      (event.metadata['suppress_push_hooks'] ? [] : RouteResolver.integration_targets(event)).each do |route|
         channel = route.notify_integration.provider
         key = idempotency_key(event, channel, 'route', route.id)
         deliveries << { channel:, target: route, key: }

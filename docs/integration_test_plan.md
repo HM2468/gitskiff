@@ -141,11 +141,12 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    `GITSKIFF_HOOK_DIR` at a dedicated hooks tree
    (`bin/render-integration-hooks` → `tmp/integration_hooks`): a copy of
    `golang/git-hook/_build` whose pre-receive / update configs point at the
-   stub; post-receive is the real hook, re-pointed at Redis DB 15
-   (`INTEGRATION_PUSH_REDIS_DB`) so test pushes never enqueue events into
-   the shared dev Sidekiq — the git-client cases drain that queue and run
-   `Git::PostReceiveJob` in-process. Service writes never reach it (the
-   hook skips `GL_PROTOCOL=web`). Logs in
+   stub. Gitaly sends complete push receipts through Rails `/post_receive`;
+   the custom post-receive binary is a no-op. When RailsServer is running,
+   the stub forwards both allowed and post_receive, including web writes.
+   Git-client tests drain pending receipts after each push. Isolated service
+   tests without RailsServer still use canned hook replies and do not cover
+   the event lifecycle. Logs in
    `tmp/integration_gitaly_logs/`. The Rails side reaches it through the
    test-only `repositories.storages` entry in `config/settings.yml`
    (`tcp://127.0.0.1:9998`) — `GitalyClient.address` has a test-env branch

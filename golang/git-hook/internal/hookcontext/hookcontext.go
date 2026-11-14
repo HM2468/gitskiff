@@ -179,7 +179,7 @@ func (hc *HookContext) formatFromEnv() error {
 	return nil
 }
 
-func (hc *HookContext) formatRefsFromStdin(limit int) error {
+func (hc *HookContext) formatRefsFromStdin() error {
 	// get all ref, oldrev, newrev from stdin
 	scanner := bufio.NewScanner(os.Stdin)
 	for scanner.Scan() {
@@ -195,12 +195,9 @@ func (hc *HookContext) formatRefsFromStdin(limit int) error {
 		refName := arr[2]
 
 		hc.filterRef(refName, refOldrev, refNewrev)
-		if limit > 0 && hc.totalRefCount >= limit {
-			return nil
-		}
 	}
 
-	return nil
+	return scanner.Err()
 }
 
 // for update hook
@@ -245,22 +242,7 @@ func BuildForPreReceive() (*HookContext, error) {
 		fmt.Fprintln(os.Stderr, err.Error())
 		return nil, err
 	}
-	if err := c.formatRefsFromStdin(0); err != nil {
-		fmt.Fprintln(os.Stderr, err.Error())
-		return nil, err
-	}
-	return c, nil
-}
-
-// build Collector for post-receive
-func BuildForPostReceive(limit int) (*HookContext, error) {
-	c := NewHookContext()
-	if err := c.formatFromEnv(); err != nil {
-		fmt.Fprintln(os.Stderr, err.Error())
-		return nil, err
-	}
-
-	if err := c.formatRefsFromStdin(limit); err != nil {
+	if err := c.formatRefsFromStdin(); err != nil {
 		fmt.Fprintln(os.Stderr, err.Error())
 		return nil, err
 	}

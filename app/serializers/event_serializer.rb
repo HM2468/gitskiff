@@ -89,6 +89,10 @@ class EventSerializer
   def serialize_push(event)
     {
       type:                 'push',
+      ref_count:            event.event_data[:ref_count],
+      ref:                  event.event_data[:ref],
+      commit_title:         nil,
+      is_bulk_push:         event.bulk_push?,
       is_new_ref:           event.new_ref?,
       is_rm_ref:            event.rm_ref?,
       is_push_with_commits: event.push_with_commits?,

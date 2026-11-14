@@ -3,9 +3,8 @@ module pushguard
 go 1.26.2
 
 require (
-	github.com/google/uuid v1.3.0
 	github.com/libgit2/git2go/v33 v33.0.9
-	github.com/redis/go-redis/v9 v9.22.0
+	github.com/redis/go-redis/v9 v9.22.0 // indirect
 	gopkg.in/yaml.v2 v2.4.0
 )
 

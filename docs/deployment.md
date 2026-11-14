@@ -173,7 +173,7 @@ flowchart LR
     gate -- "gRPC" --> gitaly1
     gate -- "gRPC" --> gitalyN
     gitaly1 -- "hooks: push policies" --> rails
-    gitaly1 -- "hooks: post-receive jobs" --> redis
+    gitaly1 -- "signed post_receive" --> rails
 
     rails --> pg
     rails --> redis
@@ -595,7 +595,7 @@ target path is used as is and skips rendering.
 
 | Image | Rendered config | Env | Volumes |
 |---|---|---|---|
-| `gitaly` | `gitaly.toml`, `git-hook/config/{pre-receive,update,post-receive}.yml` | `GITALY_STORAGE_NAME` (= container hostname), `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN` (also the gRPC auth secret), `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` (Sidekiq Redis of the post-receive hook) | `/home/git/repositories` |
+| `gitaly` | `gitaly.toml`, `git-hook/config/{pre-receive,update}.yml` | `GITALY_STORAGE_NAME` (= container hostname), `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN` (also the gRPC auth secret) | `/home/git/repositories` |
 | `git-gate` | `gate/config/{http-gate,ssh-gate}.yml` | `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN`, `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`, `SSH_GATE_STATUS_TOKEN` (random if unset) | `/opt/gitskiff/gate/keys` (SSH host key, generated on first start) |
 | `lfsd` | `lfsd/config/lfsd.ini` (`LFSD_CONFIG_PATH`) | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`, `GITSKIFF_INTERNAL_TOKEN`, `DB_HOST`, `DB_PORT`, `LFS_DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PUBLIC_ENDPOINT` (S3 as seen from git-lfs clients) | |
 | `mcp` | `mcp/config/mcp.yml` | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`, `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | |

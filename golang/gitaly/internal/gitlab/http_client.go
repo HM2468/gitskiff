@@ -112,6 +112,7 @@ func (c *HTTPClient) Collect(metrics chan<- prometheus.Metric) {
 
 // allowedRequest is a request for the internal gitlab api /allowed endpoint
 type allowedRequest struct {
+	PushID       string   `json:"push_id,omitempty"`
 	Action       string   `json:"action,omitempty"`
 	GLRepository string   `json:"gl_repository,omitempty"`
 	Project      string   `json:"project,omitempty"`
@@ -164,6 +165,7 @@ func (c *HTTPClient) Allowed(ctx context.Context, params AllowedParams) (bool, s
 	}
 
 	req := allowedRequest{
+		PushID:       receiveMetadata(ctx).PushID,
 		Action:       "git-receive-pack",
 		GLRepository: params.GLRepository,
 		Changes:      params.Changes,
@@ -256,7 +258,12 @@ type postReceiveResponse struct {
 func (c *HTTPClient) PostReceive(ctx context.Context, glRepository, glID, changes string, pushOptions ...string) (bool, []PostReceiveMessage, error) {
 	defer prometheus.NewTimer(c.latencyMetric.WithLabelValues("post-receive")).ObserveDuration()
 
-	resp, err := c.Post(ctx, "/post_receive", map[string]interface{}{"gl_repository": glRepository, "identifier": glID, "changes": changes, "push_options": pushOptions})
+	metadata := receiveMetadata(ctx)
+	resp, err := c.Post(ctx, "/post_receive", map[string]interface{}{
+		"gl_repository": glRepository, "identifier": glID, "changes": changes, "push_options": pushOptions,
+		"push_id": metadata.PushID, "protocol": metadata.Protocol,
+		"remote_ip": metadata.RemoteIP, "storage_name": metadata.StorageName,
+	})
 	if err != nil {
 		return false, nil, fmt.Errorf("http post to gitlab api /post_receive endpoint: %w", err)
 	}

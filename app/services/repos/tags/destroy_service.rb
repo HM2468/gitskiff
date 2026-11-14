@@ -16,7 +16,6 @@ module Repos
         return error_response(I18n.t('repos.tags.errors.not_found')) unless tag
 
         repository.rm_tag(tag.name, current_user)
-        Event.create_ref_event(repo, current_user, tag, 'rm', 'refs/tags')
         repo.releases.where(tag_version: tag.name).destroy_all
         { status: :success }
       end

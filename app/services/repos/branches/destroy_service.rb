@@ -40,7 +40,6 @@ module Repos
           repository.rm_branch(@branch_name, current_user)
           record_deletion unless @skip_db_record
           update_default_branch_if_needed
-          fire_event
           cascade_cleanup
           success
         end
@@ -71,14 +70,6 @@ module Repos
 
       def update_default_branch_if_needed
         repo.update_default_branch if repo.stored_default_branch == @branch_name
-      end
-
-      def fire_event
-        if @ref_pr_id
-          Event.create_ref_event(repo, current_user, @branch, 'rm', 'refs/heads', @ref_pr_id)
-        else
-          Event.create_ref_event(repo, current_user, @branch, 'rm')
-        end
       end
 
       def cascade_cleanup

@@ -38,6 +38,7 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
     ).call
 
     if result[:result] == GitApi::BaseService::STATUS_SUCCESS
+      Git::ReceivePushService.prepare!(body, subject)
       render json: { status: true }
     else
       render json: { status: false, message: result[:message] }
@@ -62,10 +63,15 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
   end
 
   # POST /api/v1/internal/post_receive
-  # Same as pre_receive: no reference counter in gitskiff. Push events are
-  # delivered by pushguard's post-receive hook, not through this endpoint.
+  # Persist the full successful push before asking Sidekiq to process it.
   def post_receive
+    Git::ReceivePushService.call(JSON.parse(request.body.read))
     render json: { reference_counter_decreased: true, messages: [] }
+  rescue ArgumentError, KeyError, JSON::ParserError => error
+    render json: { reference_counter_decreased: false, messages: [{ type: 'basic', message: error.message }] }, status: :bad_request
+  rescue => error
+    Rails.logger.error("Post-receive ingestion failed: #{error.class}: #{error.message}")
+    render json: { reference_counter_decreased: false, messages: [{ type: 'basic', message: 'Post-processing failed; check the push receipt for recovery.' }] }, status: :service_unavailable
   end
 
   private

@@ -32,20 +32,28 @@ module Git
       @oldrev = oldrev
       @newrev = newrev
       @ref    = ref
+      @options = options
 
       return unless branch? || tag? || pull_branch?
 
       record_access_log(options)
-      create_push_event(options) unless pull_branch?
+      create_push_event(options) unless pull_branch? || (options[:suppress_activity] && options[:suppress_hooks])
 
       @refs = classify_refs(options[:batch_refs])
 
-      expire_caches
+      expire_caches unless options[:skip_cache]
       enqueue_pr_refresh(options)
       protect_new_branches
       cleanup_deleted_tags
       cleanup_deleted_branches
-      Statistics::ContributionJob.perform_later(repo.id, oldrev, newrev, GitObject.ref_name(ref))
+      if options[:push_receipt]
+        if branch? && !removing_branch?
+          enqueue(Cicd::PushTriggerJob, options[:push_receipt].id,
+            { 'ref' => ref, 'oldrev' => oldrev, 'newrev' => newrev, 'index' => options[:push_receipt].cursor })
+        end
+      else
+        Statistics::ContributionJob.perform_later(repo.id, oldrev, newrev, GitObject.ref_name(ref))
+      end
       handle_default_branch_change
       update_gpg_signatures
       refresh_code_owner_checks
@@ -66,11 +74,29 @@ module Git
 
     def create_push_event(options = {})
       data = build_push_event_data(options[:batch_refs], options['force_push'])
-      Events::Factory.push(repo, user.id, data, options)
+      if options[:suppress_activity]
+        EventBus.publish(tag? ? 'repo.push_tag' : 'repo.push_code', actor: user, subject: options[:push_receipt], team: repo.team,
+          metadata: { push_data: data, skip_ci: true, push_receipt_id: options[:push_receipt].id })
+      elsif options[:push_receipt]
+        # Unlike the legacy convenience factory, failures here must propagate
+        # so the ref checkpoint and all DB effects can roll back together.
+        Event.create!(repo:, author: user, team_id: repo.team_id, public: repo.visibility_public?,
+          action: Event::PUSHED, data:, options: options.merge(skip_ci: true))
+      else
+        Events::Factory.push(repo, user.id, data, options)
+      end
     end
 
     def last_push_commits
-      @last_push_commits ||= if removing_branch?
+      @last_push_commits ||= if @options.key?(:baseline_oids)
+                                if GitObject.blank_ref?(newrev)
+                                  []
+                                else
+                                  baseline = @options[:baseline_oids]
+                                  revisions = [newrev] + (baseline.any? ? ['--not'] + baseline : [])
+                                  GitalyClient::CommitService.new(repo.repository.raw_repository).list_commits(revisions)
+                                end
+                             elsif removing_branch?
                                 []
                              elsif creating_branch?
                                 repo.repository.raw_repository.log(ref: newrev, limit: 100)
@@ -82,10 +108,10 @@ module Git
     def build_push_event_data(batch_refs = nil, force_push = nil)
       if batch_refs.present?
         { ref:, before: oldrev, after: newrev, batch_refs:, user: user.to_hash }
-      elsif tag? || pull_branch?
+      elsif pull_branch?
         { ref:, before: oldrev, after: newrev, user: user.to_hash }
       else
-        build_commit_push_data(force_push)
+        build_commit_push_data(tag? ? false : force_push)
       end
     end
 
@@ -100,6 +126,14 @@ module Git
     end
 
     private
+
+    def enqueue(job_class, *args)
+      if @options[:push_receipt]
+        @options[:push_receipt].defer_job(job_class, *args)
+      else
+        job_class.perform_later(*args)
+      end
+    end
 
     def record_access_log(options)
       return unless AccessLog::PUSH_TYPES.include?(options[:access_type].to_s)
@@ -120,7 +154,7 @@ module Git
     def enqueue_pr_refresh(options)
       return unless update_to_branch?
 
-      PullRequest::UpdateJob.perform_later(repo.id, user.id, oldrev, newrev, ref, options['force_push'])
+      enqueue(PullRequest::UpdateJob, repo.id, user.id, oldrev, newrev, ref, options['force_push'])
     end
 
     def protect_new_branches
@@ -147,7 +181,9 @@ module Git
       refs[:delete_branches].each do |r|
         name = GitObject.ref_name(r)
         PullRequest.close_with_branch_and_repo_id(name, repo.id, user)
-        repo.fetch_protected_branch_by_name(name)&.destroy
+        # Protection lives on the Branch row itself. Keep that row for the
+        # soft-delete checkpoint below rather than destroying it first.
+        repo.fetch_protected_branch_by_name(name)&.update!(protection_state: 'none', protection_source: 'none')
         repo.clean_readonly_items_under_branch(name) if repo.readonly_enabled?
       end
     end
@@ -155,11 +191,15 @@ module Git
     def handle_default_branch_change
       return unless branch? && GitObject.branch_name(ref) == repo.default_branch
 
-      repo.after_update_default_branch
+      if @options[:push_receipt]
+        enqueue(Git::RefreshDefaultBranchJob, repo.id)
+      else
+        repo.after_update_default_branch
+      end
     end
 
     def update_gpg_signatures
-      update_commit_gpg_signatures
+      update_commit_gpg_signatures unless @options[:push_receipt]
       update_tag_gpg_signatures
     end
 
@@ -170,7 +210,7 @@ module Git
         shas = collect_tag_shas(:add_tags)
         unless shas.empty?
           new_shas = shas - GpgSignatures::Tag.where(commit_sha: shas).pluck(:commit_sha)
-          Gpg::CreateSignatureJob.perform_later(new_shas, repo.id, 'tag') if new_shas.present?
+          enqueue(Gpg::CreateSignatureJob, new_shas, repo.id, 'tag') if new_shas.present?
         end
       end
 
@@ -194,6 +234,9 @@ module Git
     end
 
     def collect_tag_shas(type)
+      if @options[:push_receipt]
+        return [type == :delete_tags ? oldrev : newrev]
+      end
       raw_tags = repo.repository.raw_repository.tags
       refs[type].take(MAX_SIGN_NUMBER).filter_map do |tag_ref|
         raw_tags.find { |t| t.name == GitObject.tag_name(tag_ref) }&.id
@@ -203,10 +246,11 @@ module Git
     def refresh_code_owner_checks
       refs[:modify_branches].each do |r|
         name      = GitObject.ref_name(r)
-        commit_id = repo.repository.commit(name).id
-        Repo::CodeOwnerJob.perform_later(repo.id, commit_id, name)
+        commit_id = @options[:push_receipt] ? newrev : repo.repository.commit(name).id
+        enqueue(Repo::CodeOwnerJob, repo.id, commit_id, name)
       end
     rescue => ex
+      raise if @options[:push_receipt]
       Gitskiff::AppLogger.error("Git::PushService#refresh_code_owner_checks error: #{ex}")
     end
 
@@ -218,9 +262,11 @@ module Git
         Branch.modify!(repo, GitObject::Ref.extract_branch_name(b), newrev, user.id)
       end
       refs[:delete_branches].each do |b|
-        Branch.delete!(repo, GitObject::Ref.extract_branch_name(b))
+        name = GitObject::Ref.extract_branch_name(b)
+        Branch.delete!(repo, name) if repo.branches.without_deleted.exists?(name:)
       end
     rescue StandardError => ex
+      raise if @options[:push_receipt]
       Gitskiff::AppLogger.warn("Git::PushService#sync_branch_db_records: #{ex.message}")
     end
 
@@ -251,7 +297,7 @@ module Git
     end
 
     def build_commit_push_data(force_push)
-      commits = last_push_commits.first(Event::COMMITS_LIMIT + 1).map do |c|
+      commits = last_push_commits.first(20).map do |c|
         {
           id:        c.oid,
           message:   c.message,
@@ -276,8 +322,8 @@ module Git
           homepage:    repo.web_url
         },
         commits:,
-        total_commits_count:     commits.length,
-        commits_more_than_ten:   commits.length > Event::COMMITS_LIMIT
+        total_commits_count:     last_push_commits.length,
+        commits_more_than_ten:   last_push_commits.length > Event::COMMITS_LIMIT
       }
     end
   end

@@ -40,7 +40,6 @@ module Repos
           new_branch = add_branch!
           restore_db_record(new_branch)
           init_protection
-          Event.create_ref_event(repo, current_user, new_branch, 'add')
           success(payload: { branch: new_branch })
         end
       end

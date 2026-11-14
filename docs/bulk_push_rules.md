@@ -68,8 +68,8 @@ Activity and hook thresholds remain independent settings:
 - `push_event_activities_limit`: default `10`; bulk activity when count `>=` limit.
 - `push_event_hooks_limit`: default `10`; skip corresponding hooks when count `>=` limit.
 
-These names describe the intended settings, not configuration already available
-in the application. Gitskiff intentionally uses an inclusive comparison; do not
+These settings are available under the runtime `limits` section and are
+snapshotted when Rails receives each push. Gitskiff intentionally uses an inclusive comparison; do not
 copy GitLab's “above the limit” comparison unchanged.
 
 ## Necessary post-processing
@@ -113,3 +113,5 @@ history scans must not lose commits unique to a new branch.
 These sources explain the reference behavior. Gitskiff's approved default is
 10 with the inclusive boundary specified above; this document does not claim
 that all GitLab internals or CI policies are reproduced.
+
+Implementation and recovery: [Rails post-receive delivery](post_receive.md).

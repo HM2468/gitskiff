@@ -1,6 +1,6 @@
 # Git Hook (pushguard)
 
-Git server-side hooks, providing push validation and push event dispatch for the Gitskiff code hosting platform.
+Git server-side hooks, providing push validation for the Gitskiff code hosting platform.
 
 **Build requirements**: Go 1.26+ (consistent with the other projects under `golang/`); the first `make build` statically compiles libgit2 from source (requires cmake/gcc/pkg-config).
 
@@ -49,19 +49,13 @@ A second, per-ref validation (ref content-level checks), triggered for each ref 
 
 ## post-receive
 
-Event dispatch after a successful push; makes no rejection decisions.
+The executable is a compatibility no-op that drains stdin. Gitaly sends the
+complete successful changes to Rails `/post_receive`; Rails persists one receipt
+and enqueues one standard ActiveJob per push. There is no Redis configuration,
+manual Sidekiq encoding, APP_SESSION dedup lock or branch-limit truncation here.
+See [Rails delivery and recovery](../../docs/post_receive.md).
 
-### Push event delivery
-- Connects to the sidekiq redis (single-node normal mode or sentinel mode, from the `sidekiq_redis` config)
-- Iterates the pushed refs (branches/tags only; refs where oldrev == newrev are skipped), generating an ActiveJob-wrapped `Git::PostReceiveJob` task message for each ref, `RPUSH`ed to the `queue:post_receive` queue (Sidekiq 8, no redis namespace), for consumption by the main site's sidekiq
-- Event payload: repo path, oldrev/newrev, refname, user identifier (GL_ID), plus `app_session` (the key name must match what the Rails PostReceiveJob reads for its dedup lock), `force_push`, `storage_name`
-- **Force push detection**: if `newrev` is not a descendant of `oldrev` (via git DescendantOf), it is classified as a force push, and the event carries the `force_push` flag
-- After the main site consumes the event: it generates a push activity feed entry, updates contribution stats, and updates/closes the associated PR
-
-### Push count limit
-- `app.branch_limit`: the maximum number of refs processed per push (default configured as 50); refs beyond this are truncated, to prevent event storms
-
-## Cross-cutting mechanisms (shared by all hooks)
+## Cross-cutting mechanisms (validation hooks)
 
 - **Shared skeleton** (`internal/hookbase`): `-v/--version`, `-h/--help` argument handling, startup banner, unified config loading (yaml + `${APPDIR}` path expansion), unified run wrapper (deferred write of access/error logs, recording GLID, repo path, app_session, exit code, duration)
 - **Logging**: separate access/error logs, unified format with hook name included, can share the same file; default paths are `${APPDIR}/logs/hook-access.log` and `hook-error.log`

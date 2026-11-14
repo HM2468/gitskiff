@@ -3,11 +3,14 @@
 module Repos
   module Wikis
     class ListService < WikiService
-      def wikis(with_content = false)
-        return { code: 200, msg: [] } if gollum_wiki.blank? || !gollum_wiki.exists? || !wiki_space.can?(:read, current_user)
+      # authorized_sync is only used by post-receive for a write already
+      # authorized by /allowed. It is not read from request parameters.
+      def wikis(with_content = false, authorized_sync: false)
+        return { code: 200, msg: [] } if gollum_wiki.blank? || !gollum_wiki.exists? || (!authorized_sync && !wiki_space.can?(:read, current_user))
 
         @wiki_pages = gollum_wiki.pages(@params[:version_id].presence || Gitskiff::Wiki::BRANCH)
-        return { code: 200, msg: [] } if @wiki_pages.blank?
+        return { code: 200, msg: [] } if @wiki_pages.blank? && !authorized_sync
+        @wiki_pages ||= []
 
         cache_wikis = Rails.cache.read(redis_key(with_content))
         return cache_wikis if cache_wikis.present?

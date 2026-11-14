@@ -18,11 +18,8 @@ require 'tmpdir'
 # answers: nginx (the production gateway config) → http-gate → the in-process
 # Rails app (IntegrationTests::RailsServer: PAT scopes, repo permissions,
 # team rules) → gitaly → pre-receive checks (forwarded by the internal-API
-# stub: branch protection, push rules) → post-receive. The post-receive hook
-# enqueues the push events onto a dedicated Redis database (see
-# bin/render-integration-hooks); git_push drains that queue right after the
-# push and executes every Git::PostReceiveJob in-process, so push events,
-# PR refreshes and the notifications behind them are done when it returns.
+# stub: branch protection, push rules) -> post-receive. Rails persists one
+# receipt per push; git_push drains pending receipts after the callback.
 #
 #   work = git_clone(repo, user: bob)                 # PAT minted for bob (repo:write)
 #   git_commit(work, message: 'x', files: { 'a.md' => "a\n" }, branch: 'topic')
@@ -41,8 +38,6 @@ module IntegrationTests
     # nginx on purpose
     GATE_PORT = ENV.fetch('INTEGRATION_GATE_PORT', '9996').to_i
     SSH_GATE_PORT = ENV.fetch('INTEGRATION_SSH_GATE_PORT', '9994').to_i
-    PUSH_QUEUE = 'queue:post_receive'
-    PUSH_REDIS_DB = ENV.fetch('INTEGRATION_PUSH_REDIS_DB', '15').to_i
 
     # No global / system config (credential helpers, signing, hooks of the
     # developer's machine), never prompt for credentials.
@@ -85,16 +80,7 @@ module IntegrationTests
         RailsServer.ensure_running!
         wait_for_gate!
         wait_for_nginx!
-        push_redis.del(PUSH_QUEUE)
         @stack_ready = true
-      end
-
-      def push_redis
-        @push_redis ||= begin
-          url = URI(ENV.fetch('REDIS_URL', 'redis://localhost:6379'))
-          url.path = "/#{PUSH_REDIS_DB}"
-          Redis.new(url: url.to_s)
-        end
       end
 
       def wait_for_ssh!
@@ -267,15 +253,14 @@ module IntegrationTests
       result.output
     end
 
-    # Runs the Git::PostReceiveJobs the post-receive hook enqueued, exactly
-    # as Sidekiq would (the ActiveJob payload the hook wrote).
+    # Drain durable Rails receipts. No custom Go/Redis Sidekiq encoding.
     def perform_push_events!
-      while (raw = GitClient.push_redis.lpop(PUSH_QUEUE))
+      GitPushReceipt.where(status: 'pending').find_each do |receipt|
         Gitskiff::SafeRequestStore.begin!
         Gitskiff::SafeRequestStore.clear!
         Gitskiff::SafeRequestStore[:sidekiq_job] = true
         begin
-          ActiveJob::Base.execute(JSON.parse(raw).fetch('args').first)
+          Git::PostReceiveJob.perform_now(receipt.id)
         ensure
           Gitskiff::SafeRequestStore.end!
           Gitskiff::SafeRequestStore.clear!

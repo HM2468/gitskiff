@@ -12,16 +12,12 @@ secret GITSKIFF_INTERNAL_TOKEN internal_token
 : "${GITALY_STORAGE_NAME:?must equal the hostname of this container (git-gate dials <storage-name>:9999)}"
 : "${GITSKIFF_RAILS_URL:?Rails base URL for the internal API, e.g. http://rails:3000}"
 : "${GITSKIFF_INTERNAL_TOKEN:?shared internal-API secret}"
-# Sidekiq Redis the post-receive hook enqueues jobs into
-export SIDEKIQ_REDIS_ADDRESS="${REDIS_HOST:?host of the Sidekiq Redis, e.g. redis}:${REDIS_PORT:-6379}"
-export SIDEKIQ_REDIS_PASSWORD="${REDIS_PASSWORD:-}"
-
 # Explicit variable list: the APPDIR placeholders must survive for the hook
 # binaries to expand at runtime
-for hook in pre-receive update post-receive; do
+for hook in pre-receive update; do
   conf="$GITSKIFF_HOOK_DIR/config/$hook.yml"
   [ -f "$conf" ] || envsubst \
-    '$GITSKIFF_RAILS_URL $GITSKIFF_INTERNAL_TOKEN $SIDEKIQ_REDIS_ADDRESS $SIDEKIQ_REDIS_PASSWORD' \
+    '$GITSKIFF_RAILS_URL $GITSKIFF_INTERNAL_TOKEN' \
     < "$GITSKIFF_HOOK_DIR/templates/$hook.yml.tmpl" > "$conf"
 done
 

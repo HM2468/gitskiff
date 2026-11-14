@@ -10,10 +10,11 @@ class Statistics::ContributionJob < ApplicationJob
 
   V2_RELEASE_TIME = Time.utc(2020, 1, 1).to_datetime
 
-  def perform(repo_id, oldrev, newrev, ref = nil)
+  def perform(repo_id, oldrev, newrev, ref = nil, commit_ids = nil)
     return unless @repo = Repo.find_by(id: repo_id)
 
     @oldrev, @newrev, @ref = oldrev, newrev, ref
+    @commit_ids = commit_ids
 
     return if email_date_commits.blank?
 
@@ -54,6 +55,7 @@ class Statistics::ContributionJob < ApplicationJob
   end
 
   def no_statistics_commits
+    return GitalyClient::CommitService.new(repository.raw_repository).list_commits_by_oid(@commit_ids) if @commit_ids
     @oldrev = new_branch_and_not_first_push? ? 'HEAD' : oldrev
     if GitObject.blank_ref?(oldrev)
       repository.raw_repository.log(ref: newrev, limit: 10000)

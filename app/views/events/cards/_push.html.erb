@@ -2,7 +2,9 @@
 <% ref_icon_key = action[:is_tag] ? :tag : :branch %>
 <% ref_label = h(action[:short_ref_name] || action[:ref_name] || "") %>
 
-<% if action[:is_new_ref] %>
+<% if action[:is_bulk_push] %>
+  <div class="text-gray-600 mb-1.5"><%= t('home.dashboard.feed.push.bulk', count: action[:ref_count]) %></div>
+<% elsif action[:is_new_ref] %>
   <% if action[:is_release] %>
     <div class="text-gray-600 mb-1.5">
       <%= remix_icon(:gift, extra_class: 'text-gray-400 mr-1') %><%= ref_label %>

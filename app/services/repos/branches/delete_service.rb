@@ -27,7 +27,6 @@ module Repos
         ServiceResponse.wrap do
           validate!
           repository.rm_branch(@branch_name, current_user)
-          Event.create_ref_event(repo, current_user, @branch, 'delete')
           Branch.where(repo_id: repo.id, name: @branch_name).update_all(deleted_at: Time.current)
           success
         end

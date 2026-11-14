@@ -40,6 +40,8 @@ module EventPresentable
     (action == Event::PUSHED || action == Event::TAG_PUSHED) && valid_push?
   end
 
+  def bulk_push? = !!event_data[:bulk_push]
+
   def force_push?
     !!event_data[:force_push]
   rescue
@@ -142,25 +144,25 @@ module EventPresentable
   end
 
   def valid_push?
-    !!event_data[:ref]
+    !!event_data[:ref] || bulk_push?
   rescue
     false
   end
 
   def tag?
-    event_data[:ref]['refs/tags']
+    event_data[:ref].to_s.start_with?('refs/tags/')
   end
 
   def branch?
-    event_data[:ref]['refs/heads']
+    event_data[:ref].to_s.start_with?('refs/heads/')
   end
 
   def new_ref?
-    commit_from.start_with?('00000')
+    commit_from.to_s.start_with?('00000')
   end
 
   def rm_ref?
-    commit_to.start_with?('00000')
+    commit_to.to_s.start_with?('00000')
   end
 
   def md_ref?
