@@ -1,139 +1,210 @@
-# Reviewing and porting upstream Gitaly updates
+# Gitaly upstream synchronization status
 
-Implemented backports and current verification results are recorded in the [port ledger](gitaly_upstream_ports_2026_11_14.md). The audit below describes the pre-port baseline.
+Last reviewed: **2026-11-14**, against GitSkiff commit `c9c97f7c`.
 
-## Local findings (2026-11-14)
+**The Joplin plan is partially implemented, not complete.** The main correctness
+and security backports and selected performance changes are implemented. This
+is a selective backport, not equivalence with upstream v19.6 or deployment
+and security clearance.
 
-| Item | GitSkiff | Upstream |
+## Reference points
+
+| Item | Current reference |
+| --- | --- |
+| Source plan | [Joplin synchronization checklist](joplin://x-callback-url/openNote?id=e771ac91c3b949ebb448213247a188bc) |
+| Upstream source | `../gitaly` at `ab8f8484fed6f61308d206639773608736ee06d5`, VERSION `19.6.0-rc2` |
+| Fork | `golang/gitaly`, module `gitskiff.dev/gitaly/v15`, VERSION `15.202504.1` |
+| Backport baseline | GitSkiff `86de1424` |
+| Implementation commit | `27a47647ff22133e626f5aacca877484e64966de` |
+| Build follow-up | `c9c97f7c`: synchronize git-gate Go minimum and dependencies |
+| Runtime compatibility | System Git, minimum 2.47; fork RPC contracts retained |
+
+The original fork has no established single upstream ancestor. The audit found
+roughly v17.5-era Git command code, v15-era catfile/housekeeping code and mixed
+service code. The version string is a fork identifier. Statements in the old
+audit that no v18/v19 fixes were present described the pre-port snapshot.
+The upstream SHA above is the review target, not a claim that every preceding
+commit has been merged.
+
+## Plan completion review
+
+| Plan stage | Status | Remaining boundary |
 | --- | --- | --- |
-| Source location | `golang/gitaly` | Sibling directory `../gitaly` |
-| Version identifier | `15.202504.1`, module `gitskiff.dev/gitaly/v15` | `19.6.0-rc2`, module `gitlab.com/gitlab-org/gitaly/v19` |
-| Commit inspected | Main repository `896a83db` | `ab8f8484fed6f61308d206639773608736ee06d5` |
-| History | First imported in `9c2d6ec7`; subsequent customizations live in the main repository | Complete upstream Git history; not a shallow clone |
+| 1. catfile/gitpipe correctness | Implemented for the selected patch set | Queue dirtiness, cancellation/ownership, framing and modern responses are covered below; the full older-range audit remains open. |
+| 2. Independent fixes | Implemented for the selected fixes | Blob checks, diff escapes, language-cache recovery, cache locks, ticker, stale directories, clone hardening and reference fsync are ported. Structured dangling-ref errors remain deferred. |
+| 3. DNS rebinding | Implemented in server and Rails source | Validated addresses are passed to Gitaly and DNS failures are blocked. Deploy the server before the updated client. |
+| 4. Dependencies and Git security | Partial | Go 1.26.8 and planned modules are updated, including git-gate. JWT remains indirect. Vulnerability findings and Debian Git patch verification remain open. |
+| 5. Cache/traversal performance | Partial | Cross-request reuse, template capacity 32, bounded ListCommits and stdin revisions are implemented. Multi-process caching, small-object draining and representative benchmarks are not complete. |
+| 6. Larger optimizations | Deferred | Housekeeping modernization, last-modified with fallback, branch listing, tree/blob changes and object filtering need measurement and Git compatibility work. |
+| 7. RPC/client modernization | Deferred | Legacy upload-pack and branch/tag/commit enumeration clients remain; preserve fork-only RPCs and field numbers. |
+| 8. Full v15.1..v17.5 audit | Incomplete | That interval was sampled only. |
 
-Do not treat `15.202504.1` as an exact upstream version or fork date. The
-existing README identifies a 15.x base without recording its upstream SHA.
-Comparing the initially imported Go files against sampled minor-version `.0`
-tags found 270 identical blobs among 815 matching source paths in `v15.1.0`;
-other samples had fewer matches. This does not establish a baseline: the
-import may already have contained substantial modifications. Do not assume
-every commit since `v15.1.0` is missing, or use 202504 in the version string
-as the starting date for an audit.
+This review checked the committed changes and current queue/cache, clone,
+remote-resolution, protobuf, Rails URL validation, housekeeping and module/config
+sources. Runtime suites and vulnerability scans were not rerun for this
+documentation review. Results below come from the implementation runs.
 
-## Recommended approach: triage commits, check applicability, port small patches
+## Implemented changes
 
-Use upstream Git history as the main source, with directory diffs to inspect
-individual candidates. Whole-directory diffs are dominated by module paths,
-generated code, test infrastructure and storage architecture changes.
-Replacing the fork with the entire v19 tree would lose local customizations.
+| Area | Upstream sources | Adaptation in GitSkiff |
+| --- | --- | --- |
+| cat-file cache correctness | `4b83e5996`, `21579e114`, `bc8484d4d`, `49ccf030b` | Outstanding requests, active queues and in-progress reads keep a reader dirty. Protocol/I/O errors poison the queue so its process cannot be reused. |
+| Cancellation and queue ownership | `bee7ceb4e`, `e263ba26e`, `367265057`, `a4a40d320`, `1bfbf59b7`; v17.5 gitpipe | Reference-count queue ownership across producer/consumer goroutines, flush on cancellation, context-aware info iteration, and avoid holding the object mutex across response I/O. Keep existing ObjectReader/InfoQueue APIs. |
+| Request framing | `1cf54f1d4`, `9f9eae92c`, `6ef382568` | Use Git's `-Z` mode for NUL-terminated requests and responses. Support newline paths and reject embedded NUL bytes. GitSkiff's minimum Git 2.47 supports this mode. The standalone newline parser remains for batch-all-objects callers. |
+| Modern Git responses | `ebb834bcf`, `20861a440` | Treat `missing`, `submodule`, and `ambiguous` responses as object-not-found and preserve the requested revision. |
+| Cache shutdown and eviction | `e509649d1`, `a4bc51405` | Remove entries under the mutex, close processes after unlocking, and close the monitor channel to stop. Also cancel checked-out processes on shutdown and reject late returns to a stopped cache. |
+| UserCommitFiles | `fdfb9c464` | UPDATE accepts blobs only, rejecting directory/submodule entries through the existing index-error contract. |
+| Language statistics | `ce98002ca` | Recalculate all statistics if the cached commit no longer exists. |
+| Diff parsing | `80ae3dbfb` | Decode `\\a` and `\\v` in quoted paths. |
+| Timer lifecycle | `a9ccadb74` | Use the upstream timer initialization/reset pattern for Go 1.23 and newer. |
+| Abandoned object directories | `a1915d876`, `21471143c` | Find direct `objects/tmp_objdir*` directories older than 72 hours; prune their contents without following symlink entries. Keep the existing seven-day loose-file grace period. |
+| Remote HEAD | `77ac5bab2` | Fetch with `remote.<name>.followRemoteHEAD=never`. |
+| Reference errors | `9caf5a006`, `ca94f3f61` | Recognize packed-reference file/directory conflicts and the new non-commit/nonexistent-object diagnostics while retaining older formats. |
+| Signature parsing | `2b2217ebc` | Require the exact `gpgsig ` field prefix; retain the exported fork API. |
+| Path validation | `7ea1ef40f` | Reject absolute and escaping paths in LastCommitForPath; preserve empty path and `/` as repository root. |
+| Hook error responses | `02956a039` | Chunk large pre-receive error messages using the existing stream writer and preserve exit status. |
+| Repository removal | `ca5da5d9f3` | Release the repository lock before pruning the staged directory, including error paths. |
+| Hidden references | `4a789524c` | Hide `refs/tmp/` and `refs/keep-around/` from upload-pack advertisement; keep existing read-only GitSkiff reference namespaces visible. |
+| Clone security | `b2412dba1`, `c5ce7f5a3` | Disable file transport, bundle URI discovery and HTTP redirects for URL cloning. Test seeds are served over HTTP from a writable mirror copy. |
+| pkt-line lengths | `0e2cdf320` | Parse unsigned four-digit hexadecimal lengths, rejecting signed headers. |
+| DNS rebinding | `5735004a2`, `b158ebdc4`, upstream `gitcmd/command_resolve.go` | Add optional, wire-compatible `resolved_address` fields and regenerate Go/Ruby messages. Rails validates all DNS results, fails closed on resolution errors, and passes a validated address. Clone, fetch, remote existence/root-ref queries and mirror push use that address; redirects are disabled. HTTP(S) preserves hostname/SNI via curloptResolve. SSH/git URLs pin the connection address, preserve SSH ports/IPv6 syntax and use HostKeyAlias for hostname-based known-hosts checks. |
+| Shared cat-file cache | `d43abbeeb` | Key reuse by repository/object directories and a five-minute generation rather than RPC session. Increase the checked-in template capacity from 4 to 32; leave the developer's generated configuration unchanged. |
+| Bounded history traversal | `f030401d4`, `a1d7920df` | Add rev-list max-count for the first non-reverse ListCommits page. Keep token/reverse requests uncapped. Pass validated revisions over stdin and always reap the subprocess. Cancel the local pipeline when ListCommits returns. |
+| Git defaults | Upstream command factory | Add reference fsync, a 50 MB big-file threshold, packed/loose reference lock timeouts, and disable automatic maintenance/receive GC. |
+| Dependencies and TLS | `b099fb5bc`, `777bc23ad`, upstream go.mod/toolchain | Go/Docker toolchain 1.26.8; gRPC 1.85.0; x/crypto 0.58.0, x/net 0.61.0, x/oauth2 0.37.0, circl 1.6.3 and go-crypto 1.1.6, with the resolved transitive updates. Preserve legacy TLS compatibility using upstream's ALPN-compatible credentials constructor. JWT is no longer a direct dependency; an existing transitive dependency still requires it. |
 
-The repository provides a read-only scanner. It requires no network access
-and does not modify either Gitaly source tree:
+The module path, custom RPCs, Hook/authentication integration, system-Git version
+support, and existing protobuf field numbers are retained. New fields use unused
+numbers: Remote=6, CreateRepositoryFromURLRequest=6,
+FindRemoteRootRefRequest=6, FindRemoteRepositoryRequest=3, and the nested
+UpdateRemoteMirrorRequest.Remote=4. Roll out the updated Gitaly server before the
+Rails client: an older server ignores these fields and cannot enforce DNS pinning.
+
+`golang/git-gate` imports this module through a local replacement and must also
+declare Go 1.26.8. Keeping the minimum versions in sync lets a Go 1.26.2 launcher
+with `GOTOOLCHAIN=auto` select the required toolchain before loading dependencies.
+Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize its
+module graph and checksums as well.
+
+## Verification
+
+Tests run in the existing `gitskiff/ci:dev` Linux container, using the downloaded
+Go 1.26.8 toolchain and system Git 2.47.3. Host tests cannot complete their existing
+process-leak teardown because process inspection is restricted in this session.
+No development server or database was restarted.
+
+- `go build ./...` passes.
+- Full package tests pass for catfile, gitcmd, helper, pktline, diff, linguist and internal/git.
+- Targeted gitpipe tests pass, including queue cancellation with unread output,
+  stdin revision validation and max-count.
+- catfile and gitpipe regression tests pass under `-race`.
+- Targeted stale-directory, clone/import, DNS-pinned remote lookup, fetch,
+  UserCommitFiles, LastCommitForPath, signature, pre-receive response and removal
+  tests pass. Hook errors larger than 4 MB are reconstructed from bounded chunks.
+- TLS client/server, Hook and removal package tests pass.
+- The cross-session test performs two requests with different session IDs and
+  observes exactly one spawned cat-file process. This verifies reuse, not a
+  production latency or memory benchmark.
+- The Ruby URL-blocker tests pass: 7 tests, 13 assertions. They were run against
+  the production test file using a standalone harness to avoid Rails boot and
+  database/environment-file access. Ruby protobuf descriptors confirm all five
+  new field numbers.
+
+Service packages have pre-existing nonconstant-format vet errors with modern Go;
+their tests were run with `-vet=off`. Broad suite runs still fail on old hard-coded
+fixture commit IDs, history ordering and HTTP fetch expectations. The same tests
+were executed on an isolated archive of `86de1424`, using the same fixture files,
+to establish the pre-existing failures. This is not a claim that the entire
+repository test suite passes.
+
+The final broad run also captured a transient Yamux shutdown log in the expected
+error of an internal-fetch test. That test passed in three isolated repetitions.
+The invalid-revision expectations were updated for Git's `--stdin` diagnostics,
+as in the upstream change.
+
+Detailed local logs are under ignored `tmp/gitaly-port-*.log`; they are not part of
+the source migration.
+
+## Security scan follow-up
+
+`govulncheck` was run on `./cmd/gitaly ./cmd/gitaly-hooks` after the dependency
+update. It reports **16 reachable findings**, rather than a clean result. The
+remaining reports cover standard-library fixes newer than the plan's Go 1.26.8,
+and older cilium/ebpf, AWS eventstream/S3 and pgproto3/pgx dependencies. Reported
+fixed versions include Go 1.26.11, ebpf 0.22.0, eventstream 1.7.8, S3 1.97.3,
+pgproto3/v2 2.3.3 and pgx/v4 4.18.2. These are additional follow-up work beyond
+the audited upstream dependency set; the version upgrade alone is not a security
+clearance. Debian Git's security patch status has not been independently certified.
+
+## Remaining work from the plan
+
+The following items are **not implemented** in this port:
+
+- Multiple cached processes per repository and draining partially consumed small objects.
+- Geometric/cruft/MIDX housekeeping, automatic pack-refs, and unpackLimit changes.
+- Git >=2.52 last-modified acceleration, branch-list rewrites, tree/GetBlobs
+  micro-optimizations and cat-file object-type filtering. The plan requires
+  representative benchmarks and system-Git fallbacks before these changes.
+- Deprecated RPC/client replacement, structured dangling-ref errors and other
+  coordinated Rails error-contract changes. Existing clients remain compatible.
+- A complete audit of the v15.1..v17.5 interval and optional new upstream features
+  such as signing, rewrite-history and expected-old-OID APIs.
+
+Docker build inputs are updated, but production images have not been rebuilt or
+deployed as part of this source migration.
+
+## Review dispositions and additional backlog
+
+- The source audit marked `490dd77291` unnecessary for the existing tag error
+  contract; `d63ecf138` and `c6897726c` target absent lifecycle paths;
+  `e56f55f81`, `b3fea142b` and `0827329c6` target language paths absent
+  or already handled. These are review dispositions, not ported commits.
+- `35da133e5` concerns pack-objects-cache shutdown. The template does not
+  enable that cache; reassess before enabling it.
+- `77a22b9c7` dangling-ref errors and structured-error changes such as
+  `318c1c859`, `1ac7f3755`, `80d04e7de`, `9ac19eed1`, `f6d0f260b`
+  remain deferred pending coordinated Rails error handling.
+- Preserve the original audit's uncompleted candidates: `af3ad6db5`,
+  `065ad266c`, `e016bd162`, `899b60ac6` for command lifecycle/output
+  draining/truncation, and `871cf1c26` for repository size during deletion.
+  The port ledger does not establish their completion; review applicability
+  during the older-range audit.
+- Snapshot-extraction fixes `6750237ed` and `eeb3acc84` target an upstream
+  implementation absent here. The fork uses system tar; its chained-symlink
+  behavior remains unverified.
+- Keep system-Git support, Hook/authentication integration, custom RPCs and
+  existing protobuf field numbers. WAL, MVCC, Raft and new storage layouts
+  require a separate architecture and migration project.
+
+## Continuing synchronization
+
+Use upstream Git history for triage; whole-tree diffs contain module-path,
+generated-code and architecture noise. The scanner is read-only:
 
 ```sh
-python3 script/gitaly-upstream-audit.py \
-  --upstream ../gitaly \
-  --target ab8f8484fed6f61308d206639773608736ee06d5 \
-  --since 2026-05-01 --limit 30 \
-  --output tmp/gitaly-upstream-audit.json
+python3 script/gitaly-upstream-audit.py --upstream ../gitaly --target ab8f8484fed6f61308d206639773608736ee06d5 --since 2026-05-01 --limit 30 --output tmp/gitaly-upstream-audit.json
 ```
 
-The report contains the target SHA, candidate upstream commits, affected
-files, local paths changed since import, and file comparisons that ignore
-Go module path differences: identical to the parent, identical to the
-candidate commit, or diverged. `changed_since_import` reports raw blob
-differences, including module renames; it does not establish a business
-logic conflict. The report also records whether the fork working tree is
-clean. Start with clean source files to make results reproducible.
+This date window is an example, not complete coverage. New-file-only and
+dependency changes can be omitted; rankings do not establish applicability,
+vulnerability impact or performance gains. Select a fixed target for each new
+review and compare candidates with this ledger. Audit the older interval in
+version-sized batches starting at v15.1.
 
-The initial scan from 2026-05-01 found 52 candidate commits touching Go
-source paths that also exist locally. This window validates the tool;
-**it is not a complete inventory of missing updates**. For the first full
-audit, use an earlier starting point such as 2022-01-01, review changes in
-version-sized batches, and separately inspect release notes, dependency
-vulnerabilities, and new or renamed files. Ranking uses title and path
-heuristics. It cannot determine vulnerability applicability, dependency
-closure, revert relationships or performance gains, and never applies
-patches automatically. Updates consisting only of new files or dependency
-upgrades may be absent from the candidate list. Absence does not imply
-that an update is unimportant.
+1. Read upstream commit bodies, tests, prerequisites, reverts and follow-ups.
+   Check applicability to this fork, system Git and deployment.
+2. Reproduce the issue and adapt a minimal patch with regression tests.
+   Upstream root commits cannot be cherry-picked directly into the embedded
+   directory. Preserve business behavior and regenerate all protocol consumers.
+3. Run affected packages, race tests, Linux shutdown/file-lock checks, and
+   supported Git versions. Run HTTP/SSH clone, push, Web writes, tags and Hook
+   integration checks when affected.
+4. Benchmark performance changes with matched repositories, Git versions,
+   cache state and concurrency; record latency, CPU and memory.
+5. Record full upstream SHAs, adaptations, prerequisites, validation limits
+   and implemented/deferred/not-applicable dispositions. Keep source, image
+   builds and deployment status separate.
 
-## Initial candidates for manual review
-
-The upstream commits and corresponding local implementations have been
-inspected. Priorities indicate review order; the fixes have not yet been
-ported or reproduced locally.
-
-| Priority | Upstream commit | Change and local evidence | Porting considerations |
-| --- | --- | --- | --- |
-| P1 | `e509649d14` | Close cat-file processes outside the cache lock. Add/TTL/Evict in local `internal/git/catfile/cache.go` still call close under `entriesMutex`; a stuck process may block other cache operations | Port tests first, then adjust entry removal, cancellation and closure. Cover replacement, TTL, capacity eviction and concurrent Stop. This fix alone does not bound a close that waits indefinitely |
-| P1 | `35da133e51` | Cancel pack-objects on shutdown. The local hook uses a custom `contextWithoutCancel`; verify whether service shutdown can still stop shared processes | Touches service lifecycle, dependency injection and hooks across five files. Do not tie a shared cache process directly to a single client's cancellation |
-| P1 | `490dd77291` | Check tag existence through actual reference lookup. Local `operations/tags.go` still uses ResolveRevision, which may resolve a nonexistent tag such as `v1.0-1-gabc123` to a commit | Preserve existing RPC error and atomic update contracts. Test annotated/lightweight tags, concurrent same-name operations and describe-style names |
-| P2 | `e56f55f810` | Fix stale language-analysis caches causing `language_id not found` | Compare linguist cache keys and dependency versions; add local invalidation and concurrency tests |
-| P2 | `6754855a3`, `b30aca2369` | Cache several cat-file processes per repository and bound pool size, potentially reducing concurrent read contention | Review all prerequisites. Measure current throughput, tail latency, process count and memory before copying a four-process constant |
-| Undetermined | `ca5da5d9f3` | Release the repository lock before removal cleanup so old cleanup cannot interfere with recreation. Local remove still defers unlock | Local storage and transaction mechanisms differ from upstream. Reconstruct the full concurrent removal, recreation and cleanup sequence |
-
-Inspect the commits directly in the upstream repository:
-
-```sh
-git -C ../gitaly show e509649d14 -- internal/git/catfile
-git -C ../gitaly log --oneline --ancestry-path e509649d14^..HEAD -- internal/git/catfile
-```
-
-The second command helps find subsequent related changes. It does not
-replace checking prerequisites or whether the patch was reverted. Upstream
-HEAD is currently a prerelease development snapshot. Before selecting a
-patch, check whether it has reached a stable release and whether follow-up
-fixes exist. Record a fixed SHA rather than a moving master branch.
-
-## Porting workflow
-
-1. Select one issue or a closely related commit set per batch. Read commit
-   bodies, tests and follow-up fixes, and list prerequisites.
-2. Create a clean temporary branch or worktree. Adapt the reproduction test
-   to the fork first, confirm it fails against the old implementation, then
-   change the implementation.
-3. Rewrite module imports in a controlled way. Preserve GitSkiff hooks,
-   authentication, global gates and Ruby client protocol customizations.
-   Do not replace whole upstream files or skip conflicts. For heavily
-   diverged files, port the algorithm or fix and its tests.
-4. Run tests for affected Go packages, including `-race`. Cover Linux
-   containers for shutdown and file-lock changes. For RPC changes, validate
-   both Rails and Go clients. Regenerate code for every consumer when
-   modifying protobuf definitions.
-5. Run GitSkiff integration regressions for HTTP/SSH push, Web writes,
-   branches/tags, hook receipts and retries. Benchmark performance changes
-   before and after with the same repository, Git version, cold/warm cache
-   state and concurrency. Record P95/P99, CPU and memory.
-6. Record `Upstream-Commit: <full SHA>`, prerequisites, adaptations, tests
-   and results in each porting commit. Maintain a ledger distinguishing
-   ported, not applicable, deferred and superseded fixes to avoid duplication.
-
-The main repository embeds the entire fork, so upstream root-directory
-commits cannot be cherry-picked directly into it. When a patch closely
-matches the local implementation, save `git format-patch` output to a file,
-inspect it, rewrite module imports, then validate paths and context with
-`git apply --check --directory=golang/gitaly`. Apply only after checks pass.
-`--3way` cannot recover missing common ancestry or upstream objects.
-
-## Ongoing maintenance and major upgrades
-
-Keep the full upstream repository. Generate incremental candidate reports
-monthly or after stable releases, excluding reviewed items using the ledger.
-Report generation does not update source code; ports still require
-reproduction, adaptation and validation. If the exact baseline is established
-later, consider maintaining Gitaly as a separate fork with shared upstream
-ancestry and bringing it into the main repository through subtree/submodule.
-That can reduce future three-way merge costs. Establish the tool and ledger
-first instead of restructuring the repository merely to track a version number.
-
-MVCC, WAL/transactional storage, Raft, new reference backends and persistent
-layout changes are architecture upgrades. Handle them separately from small
-performance fixes, with explicit data compatibility, deployment, recovery
-and rollback designs. Validate dependency and Git executable upgrades
-separately too. The system Git used by GitSkiff may already be newer than its
-bundled Git; an upstream Git version bump does not automatically require the
-same local change.
-
-This work adds only the scanner and porting plan. It does not change Gitaly
-runtime code, upgrade services or alter repository data.
+This document supersedes the dated pre-port audit and port ledger; their history
+remains in Git and the source Joplin note. The [Git CLI design](gitaly_git_cli.md)
+and [Praefect HA design](gitaly_ha.md) cover separate subjects and remain applicable.
