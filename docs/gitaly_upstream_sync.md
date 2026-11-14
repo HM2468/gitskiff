@@ -1,7 +1,7 @@
 # Gitaly upstream synchronization status
 
-Last reviewed: **2026-11-14**. The command-watcher follow-up is committed as
-`55771d10`; the stdout/cancellation follow-up below is in the working tree.
+Last reviewed: **2026-11-14**. The stdout/cancellation follow-up is committed as
+`dc127534`; the GetBlobs/FindLocalBranches performance follow-up is in the working tree.
 
 **The Joplin plan is partially implemented, not complete.** The main correctness
 and security backports and selected performance changes are implemented. This
@@ -19,6 +19,7 @@ and security clearance.
 | Implementation commit | `27a47647ff22133e626f5aacca877484e64966de` |
 | Build follow-up | `c9c97f7c`: synchronize git-gate Go minimum and dependencies |
 | Command watcher follow-up | `55771d10`: release watchers after explicit Wait |
+| Stdout/cancellation follow-up | `dc127534`: close unread stdout and preserve paginated reference listing |
 | Runtime compatibility | System Git, minimum 2.47; fork RPC contracts retained |
 
 The original fork has no established single upstream ancestor. The audit found
@@ -37,7 +38,7 @@ commit has been merged.
 | 3. DNS rebinding | Implemented in server and Rails source | Validated addresses are passed to Gitaly and DNS failures are blocked. Deploy the server before the updated client. |
 | 4. Dependencies and Git security | Partial | Go 1.26.8 and planned modules are updated, including git-gate. JWT remains indirect. Vulnerability findings and Debian Git patch verification remain open. |
 | 5. Cache/traversal performance | Partial | Cross-request reuse, template capacity 32, bounded ListCommits and stdin revisions are implemented. Multi-process caching, small-object draining and representative benchmarks are not complete. |
-| 6. Larger optimizations | Deferred | Housekeeping modernization, last-modified with fallback, branch listing, tree/blob changes and object filtering need measurement and Git compatibility work. |
+| 6. Larger optimizations | Partial | GetBlobs copy-buffer reuse and FindLocalBranches single-command retrieval are implemented and benchmarked below. Other branch-list RPCs, housekeeping, last-modified with fallback, tree parsing and object filtering remain pending. |
 | 7. RPC/client modernization | Deferred | Legacy upload-pack and branch/tag/commit enumeration clients remain; preserve fork-only RPCs and field numbers. |
 | 8. Full v15.1..v17.5 audit | Incomplete | That interval was sampled only. |
 
@@ -77,6 +78,8 @@ fresh verification recorded below; the vulnerability scan was not rerun.
 | Dependencies and TLS | `b099fb5bc`, `777bc23ad`, upstream go.mod/toolchain | Go/Docker toolchain 1.26.8; gRPC 1.85.0; x/crypto 0.58.0, x/net 0.61.0, x/oauth2 0.37.0, circl 1.6.3 and go-crypto 1.1.6, with the resolved transitive updates. Preserve legacy TLS compatibility using upstream's ALPN-compatible credentials constructor. JWT is no longer a direct dependency; an existing transitive dependency still requires it. |
 | Command lifecycle follow-up | `af3ad6db5905137174c6dfb592be4e33d76b27a6` | Release the cancellation-watcher goroutine after explicit Wait completes instead of retaining it until the RPC context is cancelled. Preserve cancellation-driven process-group termination and one-time reaping/accounting. |
 | Command stdout and pagination follow-up | `12016efaf99cd593d3dc6b11536cb0e5dc2fe02c`, `065ad266cc5732a7214d97ba85568d7d74465140`, `e016bd1625e737a1f7aa89c63d37f93390d02617`, `899b60ac6345e425512ad863a4924abd743bf9c7` | Close unread stdout instead of draining it in Wait. Close standard streams before signalling on cancellation so readers detect truncated output. Tolerate SIGPIPE from for-each-ref only after successfully sending the requested page, with a live context; retain other failures. Reap the listing process on sender errors too. |
+| GetBlobs copy buffers | `5c15530bd8901a38b16300a5a0281429ee19ff46` | Reuse 32 KiB copy buffers across blobs/requests. Preserve limit handling, short-read errors, existing gRPC statuses and object draining after send errors. |
+| FindLocalBranches retrieval | `c3b864d2c3d6cdb8b758dbf064154a1ba46d8624`, `a9cffc0054fec3db1baee2baaebcb28c8dbaa696`, framing follow-up `06e02ebccb1260f8542ad8a214ea592efc2e4953` | Adapt the single-for-each-ref design. Use Git's raw/raw:size atoms and length framing, then the existing catfile commit parser, rather than copying upstream's field parser. This preserves NUL-containing messages, original BodySize/truncation, signature handling and legacy response fields. Normal branches need no per-branch cat-file request. Unusual non-commit refs retain the old peeling/error path. |
 
 The module path, custom RPCs, Hook/authentication integration, system-Git version
 support, and existing protobuf field numbers are retained. New fields use unused
@@ -92,6 +95,46 @@ Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize it
 module graph and checksums as well.
 
 ## Verification
+
+### GetBlobs and FindLocalBranches performance follow-up (2026-11-14)
+
+- GetBlobs tests cover unlimited/zero/boundary limits, binary data, short reads,
+  send failures followed by reader reuse, and eight parallel request readers.
+  A real gRPC test verifies multiple distinct blobs, metadata and limits.
+  These tests and existing request validation pass under `-race -count=3`.
+- FindLocalBranches results match the old catfile parser for empty, multiline,
+  signed, NUL/non-UTF-8 and oversized messages, including timezone and legacy
+  fields. Tests pass against both the old and new service implementations.
+- Existing local-branch, large-committer, pagination/sequence and 4,000-branch
+  small-page tests pass under `-race -count=3` on Linux with Git 2.47.3.
+- The complete ref-service suite has the same eight failing test/subtest names
+  before and after: incorrect-token fixture expectations and tag-signature
+  fixtures. No new failing test names were observed; this is not a full-suite
+  pass. Both baseline and modified runs used the same source/fixtures, with
+  only the baseline refs.go mounted over the modified implementation.
+- `go build ./...` passes on both Linux and macOS. No development service or
+  database was restarted. Logs are ignored `tmp/gitaly-blob-copy-*.log` and
+  `tmp/gitaly-branch-*.log`.
+
+Synthetic benchmarks used Linux/arm64, Go 1.26.8, Git 2.47.3 and the same
+repositories, with three 200 ms samples. Table values are medians. Blob tests
+measure real cat-file reads into a synchronous in-process sender; branch tests
+measure complete gRPC responses for 100/1,000 refs pointing at one small commit.
+The final branch baseline/modified benchmarks ran sequentially.
+
+| Benchmark | Before time/op | After time/op | Before bytes/op | After bytes/op |
+| --- | --- | --- | --- | --- |
+| GetBlobs, 16 KiB blob | 29.5 us | 24.5 us | 17,510 | 1,063 |
+| GetBlobs, 64 KiB blob | 57.0 us | 50.0 us | 34,263 | 1,392 |
+| GetBlobs, 1 MiB blob | 548.1 us | 527.5 us | 41,824 | 9,136 |
+| FindLocalBranches, 100 branches | 3.19 ms | 2.48 ms | 1,023,973 | 482,159 |
+| FindLocalBranches, 1,000 branches | 29.93 ms | 13.02 ms | 9,062,083 | 3,836,863 |
+
+These are development microbenchmarks, not production P95/P99 or memory-residency
+measurements. Multi-commit histories, large bodies, cold caches and concurrent
+production workloads still need measurement. FindAllBranches and remote-branch
+listing retain their existing catfile path; the branch optimization is limited
+to FindLocalBranches. Other tree-entry allocation changes remain unimplemented.
 
 ### Stdout/cancellation follow-up (2026-11-14)
 
@@ -187,8 +230,8 @@ The following items are **not implemented** in this port:
 
 - Multiple cached processes per repository and draining partially consumed small objects.
 - Geometric/cruft/MIDX housekeeping, automatic pack-refs, and unpackLimit changes.
-- Git >=2.52 last-modified acceleration, branch-list rewrites, tree/GetBlobs
-  micro-optimizations and cat-file object-type filtering. The plan requires
+- Git >=2.52 last-modified acceleration, remaining branch-list rewrites,
+  tree-entry micro-optimizations and cat-file object-type filtering. The plan requires
   representative benchmarks and system-Git fallbacks before these changes.
 - Deprecated RPC/client replacement, structured dangling-ref errors and other
   coordinated Rails error-contract changes. Existing clients remain compatible.

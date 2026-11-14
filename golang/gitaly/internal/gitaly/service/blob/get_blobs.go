@@ -3,6 +3,7 @@ package blob
 import (
 	"bytes"
 	"io"
+	"sync"
 
 	"gitskiff.dev/gitaly/v15/internal/git"
 	"gitskiff.dev/gitaly/v15/internal/git/catfile"
@@ -16,6 +17,15 @@ var treeEntryToObjectType = map[gitalypb.TreeEntry_EntryType]gitalypb.ObjectType
 	gitalypb.TreeEntry_BLOB:   gitalypb.ObjectType_BLOB,
 	gitalypb.TreeEntry_TREE:   gitalypb.ObjectType_TREE,
 	gitalypb.TreeEntry_COMMIT: gitalypb.ObjectType_COMMIT,
+}
+
+// Reuse copy buffers across blobs and requests. Send consumes the bytes
+// synchronously, just as it does when one buffer is reused within io.CopyN.
+var copyBufferPool = sync.Pool{
+	New: func() any {
+		buffer := make([]byte, 32*1024)
+		return &buffer
+	},
 }
 
 func sendGetBlobsResponse(
@@ -144,7 +154,14 @@ func sendBlobTreeEntry(
 		return stream.Send(msg)
 	})
 
-	_, err = io.CopyN(sw, blobObj, readLimit)
+	copyBuffer := copyBufferPool.Get().(*[]byte)
+	defer copyBufferPool.Put(copyBuffer)
+
+	written, err := io.CopyBuffer(sw, io.LimitReader(blobObj, readLimit), *copyBuffer)
+	// Preserve CopyN's error contract when the source is shorter than expected.
+	if err == nil && written < readLimit {
+		err = io.EOF
+	}
 	if err != nil {
 		return status.Errorf(codes.Unavailable, "GetBlobs: send: %v", err)
 	}

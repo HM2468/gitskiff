@@ -7,9 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os/exec"
 	"strings"
-	"syscall"
 
 	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"gitskiff.dev/gitaly/v15/internal/git"
@@ -79,16 +77,7 @@ func (s *server) findRefs(ctx context.Context, writer lines.Sender, repo gitcmd.
 		return err
 	}
 
-	err = cmd.Wait()
-	// Pagination deliberately stops consuming for-each-ref output. Closing
-	// stdout in Wait may then terminate the writer with SIGPIPE.
-	var exitErr *exec.ExitError
-	if opts.Limit > 0 && sent == opts.Limit && ctx.Err() == nil && errors.As(err, &exitErr) {
-		if status, ok := exitErr.Sys().(syscall.WaitStatus); ok && status.Signaled() && status.Signal() == syscall.SIGPIPE {
-			return nil
-		}
-	}
-	return err
+	return waitForRefListing(ctx, cmd, opts.Limit, sent)
 }
 
 func parseSortKey(sortKey gitalypb.FindLocalBranchesRequest_SortBy) string {
@@ -116,21 +105,8 @@ func (s *server) FindLocalBranches(in *gitalypb.FindLocalBranchesRequest, stream
 func (s *server) findLocalBranches(in *gitalypb.FindLocalBranchesRequest, stream gitalypb.RefService_FindLocalBranchesServer) error {
 	ctx := stream.Context()
 	repo := s.localrepo(in.GetRepository())
-
-	objectReader, err := s.catfileCache.ObjectReader(ctx, repo)
-	if err != nil {
-		return err
-	}
-
-	writer := newFindLocalBranchesWriter(stream, objectReader)
 	opts := buildFindRefsOpts(ctx, in.GetPaginationParams())
-	opts.cmdArgs = []gitcmd.Option{
-		// %00 inserts the null character into the output (see for-each-ref docs)
-		gitcmd.Flag{Name: "--format=" + strings.Join(localBranchFormatFields, "%00")},
-		gitcmd.Flag{Name: "--sort=" + parseSortKey(in.GetSortBy())},
-	}
-
-	return s.findRefs(ctx, writer, repo, []string{"refs/heads"}, opts)
+	return s.sendLocalBranchesFromRefs(ctx, repo, stream, opts, parseSortKey(in.GetSortBy()))
 }
 
 func (s *server) FindAllBranches(in *gitalypb.FindAllBranchesRequest, stream gitalypb.RefService_FindAllBranchesServer) error {
