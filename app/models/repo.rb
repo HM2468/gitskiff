@@ -385,11 +385,6 @@ class Repo < ActiveRecord::Base
     repo_record_path_history
     repo_delete_cache
 
-    if saved_change_to_forbid_force_push?
-      entries = { 'receive.denyNonFastForwards' => forbid_force_push }
-      repository.set_config(entries)
-    end
-
     repo_delete_raw_cache_file if saved_change_to_visibility? && !visibility_public?
   end
 

@@ -161,10 +161,14 @@ module RepoBranches
     BranchProtectionPolicy.protection_state_for(self, branch_name)
   end
 
+  # The gates derive receive.denyNonFastForwards from the forbid_force_push
+  # column on every push, so no repository config is written here; only
+  # clear the flag on repos where it cannot apply.
   def set_forbid_force_push
     return unless forbid_force_push
-    return (self.forbid_force_push = false; update_column(:bits, bits)) unless team_scoped?
-    entries = { 'receive.denyNonFastForwards' => forbid_force_push }
-    repository.set_config(entries)
+    return if team_scoped?
+
+    self.forbid_force_push = false
+    update_column(:bits, bits)
   end
 end

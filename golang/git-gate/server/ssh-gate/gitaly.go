@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"strconv"
 
 	"gitgate/internal/auth"
 	"gitgate/internal/gitalyssh"
@@ -47,9 +48,9 @@ func (tc *TransportContext) gitConfigOptions() []string {
 
 	if tc.IsPush {
 		opts = append(opts, proxy.HiddenRefsPush...)
-		if tc.DenyNonFastForwards {
-			opts = append(opts, "receive.denyNonFastForwards=true")
-		}
+		// Sent on every push as a command-line config: it overrides the
+		// repository config, so Rails no longer needs to write it there.
+		opts = append(opts, "receive.denyNonFastForwards="+strconv.FormatBool(tc.DenyNonFastForwards))
 	}
 	return opts
 }

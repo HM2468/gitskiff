@@ -974,18 +974,6 @@ module GitObject
       gitaly_repository_client.set_full_path(full_path)
     end
 
-    def set_config(entries)
-      wrapped_gitaly_errors do
-        gitaly_repository_client.set_config(entries)
-      end
-    end
-
-    def delete_config(*keys)
-      wrapped_gitaly_errors do
-        gitaly_repository_client.delete_config(keys)
-      end
-    end
-
     def gitaly_repository
       repository = GitalyClient::Util.repository(@storage, @relative_path, @gl_repository, @gl_repo_path)
       env = GitObject::HookEnv.all(@gl_repository)

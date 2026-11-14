@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'open3'
+
 # One-off cleanup shipped with the attr.tree = HEAD switch: Gitaly no longer
 # writes, reads or replicates $GIT_DIR/info/attributes (the ApplyGitattributes
 # and GetInfoAttributes RPCs are gone), and its housekeeping deletes the file
@@ -41,5 +43,46 @@ namespace :gitaly do
     end
 
     puts "done: #{removed} info/attributes file(s) removed"
+  end
+
+  # One-off cleanup shipped with the SetConfig / DeleteConfig removal: Rails
+  # no longer writes receive.denyNonFastForwards into repository gitconfigs —
+  # the gates send the value as a per-push command-line config, which always
+  # overrides whatever the gitconfig holds. Leftover values are inert, but
+  # this task clears them so the on-disk config stops lying about the
+  # effective guard.
+  #
+  # Same locality rules as remove_info_attributes; git itself performs the
+  # edit (git config --unset-all), because no Gitaly RPC writes config
+  # anymore. Idempotent — repositories without the key are skipped.
+  desc 'Unset receive.denyNonFastForwards from all repositories on the local storages'
+  task unset_deny_non_fast_forwards: :environment do
+    unset = 0
+    roots = []
+
+    storages = Gitskiff.config.repositories&.storages
+    roots.concat(storages.values.filter_map { |storage| storage['path'].presence }) if storages
+    roots << Gitskiff.config.gitskiff.repos_path if Gitskiff.config.gitskiff.repos_path.present?
+
+    roots.uniq.each do |path|
+      root = Pathname.new(path)
+      puts "scanning #{root}"
+      next unless root.directory?
+
+      Dir.glob('**/*.git/config', base: root).each do |relative|
+        repo_dir = root.join(relative).dirname
+        out, status = Open3.capture2e('git', '-C', repo_dir.to_s,
+                                      'config', '--unset-all', 'receive.denyNonFastForwards')
+        # Exit code 5 means the key was not in the config — nothing to do.
+        if status.exitstatus == 0
+          unset += 1
+          puts "unset in #{repo_dir}"
+        elsif status.exitstatus != 5
+          warn "git config failed in #{repo_dir}: #{out}"
+        end
+      end
+    end
+
+    puts "done: #{unset} gitconfig(s) cleaned"
   end
 end

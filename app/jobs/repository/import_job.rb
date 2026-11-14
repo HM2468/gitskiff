@@ -6,12 +6,12 @@ class Repository::ImportJob < Repository::FetchJob
 
   attr_reader :repo, :authenticated_url
 
-  def perform(repo_id, authenticated_url, set_config = {}, user_id)
+  def perform(repo_id, authenticated_url, user_id)
     @repo = Repo.find(repo_id)
     @authenticated_url = authenticated_url
     user = User.find_by(id: user_id)
 
-    fetch_repo(set_config)
+    fetch_repo
     fetch_wiki
 
     Repos::Branches::SyncService.new(repo, user).call

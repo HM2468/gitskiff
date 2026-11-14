@@ -2,17 +2,12 @@ package repository
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 
-	"gitskiff.dev/gitaly/v15/internal/command"
-	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
-	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
-	"gitskiff.dev/gitaly/v15/internal/safe"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"gitskiff.dev/gitaly/v15/streamio"
@@ -55,125 +50,6 @@ func (s *server) GetConfig(
 	}
 
 	return nil
-}
-
-func (s *server) DeleteConfig(ctx context.Context, request *gitalypb.DeleteConfigRequest) (response *gitalypb.DeleteConfigResponse, returnedErr error) {
-	repository := request.GetRepository()
-	if err := s.locator.ValidateRepository(repository); err != nil {
-		return nil, structerr.NewInvalidArgument("%w", err)
-	}
-
-	repoPath, err := s.locator.GetRepoPath(repository, storage.WithRepositoryVerificationSkipped())
-	if err != nil {
-		return nil, err
-	}
-
-	writer, err := safe.NewLockingFileWriter(filepath.Join(repoPath, "config"), safe.LockingFileWriterConfig{
-		SeedContents: true,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("creating file write: %w", err)
-	}
-	defer func() {
-		if err := writer.Close(); err != nil && returnedErr == nil {
-			returnedErr = fmt.Errorf("closing config writer: %w", err)
-		}
-	}()
-
-	for _, k := range request.Keys {
-		// We assume k does not contain any secrets; it is leaked via 'ps'.
-		cmd, err := s.gitCmdFactory.New(ctx, repository, gitcmd.Command{
-			Name: "config",
-			Flags: []gitcmd.Option{
-				gitcmd.Flag{Name: "--unset-all"},
-				gitcmd.ValueFlag{Name: "--file", Value: writer.Path()},
-			},
-			Args: []string{k},
-		})
-		if err != nil {
-			return nil, err
-		}
-
-		if err := cmd.Wait(); err != nil {
-			if code, ok := command.ExitStatus(err); ok && code == 5 {
-				// Status code 5 means 'key not in config', see 'git help config'
-				continue
-			}
-
-			return nil, status.Errorf(codes.Internal, "command failed: %v", err)
-		}
-	}
-
-	if err := transaction.CommitLockedFile(ctx, s.txManager, writer); err != nil {
-		return nil, fmt.Errorf("committing config: %w", err)
-	}
-
-	return &gitalypb.DeleteConfigResponse{}, nil
-}
-
-func (s *server) SetConfig(ctx context.Context, request *gitalypb.SetConfigRequest) (response *gitalypb.SetConfigResponse, returnedErr error) {
-	repository := request.GetRepository()
-	if err := s.locator.ValidateRepository(repository); err != nil {
-		return nil, structerr.NewInvalidArgument("%w", err)
-	}
-
-	repoPath, err := s.locator.GetRepoPath(repository, storage.WithRepositoryVerificationSkipped())
-	if err != nil {
-		return nil, err
-	}
-
-	writer, err := safe.NewLockingFileWriter(filepath.Join(repoPath, "config"), safe.LockingFileWriterConfig{
-		SeedContents: true,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("creating file write: %w", err)
-	}
-	defer func() {
-		if err := writer.Close(); err != nil && returnedErr == nil {
-			returnedErr = fmt.Errorf("closing config writer: %w", err)
-		}
-	}()
-
-	for _, el := range request.Entries {
-		key, value := el.GetKey(), ""
-		switch el.GetValue().(type) {
-		case *gitalypb.SetConfigRequest_Entry_ValueStr:
-			value = el.GetValueStr()
-		case *gitalypb.SetConfigRequest_Entry_ValueInt32:
-			value = fmt.Sprintf("%d", el.GetValueInt32())
-		case *gitalypb.SetConfigRequest_Entry_ValueBool:
-			value = fmt.Sprintf("%t", el.GetValueBool())
-		default:
-			return nil, status.Error(codes.InvalidArgument, "unknown entry type")
-		}
-
-		// We assume k does not contain any secrets; it is leaked via 'ps'.
-		cmd, err := s.gitCmdFactory.New(ctx, repository, gitcmd.Command{
-			Name: "config",
-			Flags: []gitcmd.Option{
-				gitcmd.Flag{Name: "--replace-all"},
-				gitcmd.ValueFlag{Name: "--file", Value: writer.Path()},
-			},
-			Args: []string{key, value},
-		})
-		if err != nil {
-			return nil, err
-		}
-
-		if err := cmd.Wait(); err != nil {
-			if code, ok := command.ExitStatus(err); ok && code == 5 {
-				continue
-			}
-
-			return nil, status.Errorf(codes.Internal, "command failed: %v", err)
-		}
-	}
-
-	if err := transaction.CommitLockedFile(ctx, s.txManager, writer); err != nil {
-		return nil, fmt.Errorf("committing config: %w", err)
-	}
-
-	return &gitalypb.SetConfigResponse{}, nil
 }
 
 func (s *server) SetSvnUuidToConfig(ctx context.Context, request *gitalypb.SetSvnUuidToConfigRequest) (*gitalypb.SetSvnUuidToConfigResponse, error) {

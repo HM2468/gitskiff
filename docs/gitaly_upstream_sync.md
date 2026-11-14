@@ -43,7 +43,7 @@ commit has been merged.
 | 4. Dependencies and Git security | Partial | Go 1.26.8 and planned modules are updated, including git-gate. JWT remains indirect. Vulnerability findings and Debian Git patch verification remain open. |
 | 5. Cache/traversal performance | Partial | Cross-request reuse, template capacity 32, bounded ListCommits and stdin revisions are implemented. Four idle processes per repository/cache kind and small-object draining are committed in `7caab6d0`. Production-representative benchmarks remain open. |
 | 6. Larger optimizations | Partial | GetBlobs copy-buffer reuse and FindLocalBranches single-command retrieval are implemented and benchmarked below. Geometric/cruft/MIDX maintenance, auto pack-refs and last-modified with fallback are committed in `7caab6d0`. FindAllBranches/FindAllRemoteBranches, matched-only tree parsing and conditional object-type filtering are included in this commit; production-scale validation remains open. |
-| 7. RPC/client modernization | In progress | FindAll\* enumeration RPCs and the info/attributes machinery (attr.tree = HEAD) are removed end to end. SetConfig removal and the upload-pack sidechannel remain; preserve fork-only RPCs and field numbers. |
+| 7. RPC/client modernization | In progress | FindAll\* enumeration RPCs, the info/attributes machinery (attr.tree = HEAD) and SetConfig/DeleteConfig are removed end to end. The upload-pack sidechannel remains; preserve fork-only RPCs and field numbers. |
 | 8. Full v15.1..v17.5 audit | Incomplete | That interval was sampled only. |
 
 This review checked the committed changes and current queue/cache, clone,
@@ -87,6 +87,8 @@ fresh verification recorded below; the vulnerability scan was not rerun.
 | FindAll\* RPC removal | `8e7b5c484`, `a164256cf` (FindAllBranchNames/FindAllTagNames, upstream v16.0), `524b55db3` + `2c2c1fe85` (FindAllCommits, upstream v19.4) | Delete the three RPCs end to end: proto entries, Go handlers and tests, and the Ruby client methods. `GitObject::Repository#branch_count` now counts `list_refs(['refs/heads/'])` (same semantics: includes `refs/heads/` symbolic refs, excludes HEAD); `tag_count` had no callers and is gone, as do `RefService#branch_names`/`#tag_names`, `CommitService#find_all_commits`, `GitObject::Commit.find_all`, the dead `app/git/network` graph, and `BranchesQueryService#total`. The hot branch-list path (`Repos::Branches::ListService`) reads the Rails-cache-backed `Repository#branch_names` size instead of issuing a counting RPC. `listRefNames` moves next to its remaining callers in `refnames_containing.go` (List*NamesContainingCommit stay). Go and Ruby stubs regenerated (`make proto`, `script/gitaly-generate-ruby-proto` with grpc-tools 1.85.0). |
 | attr.tree replaces info/attributes | `c10249b8a` (attr.tree origin, flag era), `76f2d1aaa`, `22dc5b6aa`, `dbb219a5f` (housekeeping removal, ported verbatim), `d2aa15bb5` | Inject `attr.tree = HEAD` for the whitelisted subcommands (`diff`, `merge`, `merge-tree`, `check-attr`, `worktree`, `archive`, `log`, `format-patch`) in `ExecCommandFactory.AttrTreeConfig` — unconditional, no feature flag. Delete the info/attributes machinery end to end: `ApplyGitattributes` and `GetInfoAttributes` RPCs (proto, handlers, tests, praefect transaction route, protoregistry entries), `syncInfoAttributes` from `ReplicateRepository` (`writeFile` stays for gitconfig), and the Ruby clients (`apply_gitattributes`, `info_attributes`, `copy_gitattributes`, dead `attributes`/`gitattribute`/`attributes_at` and both attribute parsers). `CleanStaleData` removes `info/attributes` (upstream `dbb219a5f`) and prunes `info/attributes.lock`; a one-off `bin/rails gitaly:remove_info_attributes` cleans local storages immediately. Attributes now follow HEAD with no copy step: per-commit reads still win (`check-attr --source` beats the config). Upstream keeps `GetInfoAttributes` in its proto for compatibility; the fork removes it because no side reads attributes via Gitaly anymore. |
 
+| SetConfig / DeleteConfig removal | `6cfa8f2da` (Remove `SetConfig()` RPC), `9c57226c3` (Remove `DeleteConfig()` RPC), both upstream 2021-09 | Catch up with the upstream removal the fork skipped: the only key either side ever wrote was `receive.denyNonFastForwards`. The gates now send `receive.denyNonFastForwards=<true\|false>` as a per-push command-line config (request level beats the gitconfig, so stale on-disk values are inert — this also fixes the pre-existing residue bug where a failed disable left `true` behind and kept rejecting force pushes). Rails drops the `repo.rb` after-update write, `RepoBranches#set_forbid_force_push` keeps only the personal-repo bit clear, the never-populated `set_config:` plumbing (`Repos::CreateService`, `Repository::ImportJob`, `Repository::FetchJob#fetch_repo`) and the `set_config`/`delete_config` Ruby clients are deleted, and the fork drops both RPCs (proto, handlers, tests, praefect transaction routes; `SetSvnUuidToConfig` stays — fork-specific, evaluated separately). `forbid_force_push` reaches the gates through the existing `dnffs` authorize field. A one-off `bin/rails gitaly:unset_deny_non_fast_forwards` clears leftovers from local storages. |
+
 The module path, custom RPCs, Hook/authentication integration, system-Git version
 support, and existing protobuf field numbers are retained. New fields use unused
 numbers: Remote=6, CreateRepositoryFromURLRequest=6,
@@ -101,6 +103,36 @@ Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize it
 module graph and checksums as well.
 
 ## Verification
+
+### SetConfig / DeleteConfig removal (2026-11-14)
+
+- `go test -race ./internal/gitaly/service/repository/` shows only the 8
+  environment failures already documented for the attr.tree change (BSD
+  `du --exclude`, packed-refs mtime, homebrew fetch/snapshot); the retained
+  `TestGetConfig` passes. `internal/praefect` cannot run locally (its tests
+  need a `PGHOST`-addressed PostgreSQL); the package builds and the change
+  there is two route-map deletions.
+- New `TestGitConfigOptions` in both gates asserts the D1 contract: pushes
+  always carry `receive.denyNonFastForwards=false|true` (plus the push-only
+  hidden refs), pulls never do.
+- End-to-end §5.4 matrix via a throwaway integration test (registered in the
+  git lane for the run, then deleted): with `forbid_force_push` on, a normal
+  HTTP push succeeds while force pushes rewriting published history are
+  rejected over both HTTP and SSH; with the flag off and a hand-planted
+  `receive.denyNonFastForwards = true` left in the on-disk gitconfig, the
+  force push succeeds and the remote advances — the per-request `=false`
+  overrides the residue. 18 assertions, 0 failures.
+- `bin/test test/integration/git/http_push_pull_test.rb
+  test/integration/git/ssh_test.rb test/integration/repos/transfer_import_test.rb`
+  produces the byte-identical 17-case failure list before and after the
+  change (stash → rebuild → rerun), all pre-dating this work.
+- `bin/rails gitaly:unset_deny_non_fast_forwards` cleans a scratch storage
+  (unsets the key, second run reports 0) and found 0 leftovers on the local
+  development storage.
+- Repo-wide greps find no remaining references to `set_config`,
+  `delete_config`, `SetConfig` or `DeleteConfig` in app/, lib/, config/ or
+  test/ (the fork's internal `localrepo.Repo.SetConfig` helper and the
+  fork-specific `SetSvnUuidToConfig` RPC are unrelated and stay).
 
 ### attr.tree replaces info/attributes (2026-11-14)
 
@@ -458,9 +490,9 @@ The following items are **not implemented** in this port:
   requests and object-directory/alternate configurations without local coverage.
 - Production-scale maintenance/storage measurements. Zero unpack limits were
   evaluated on synthetic repositories and are deliberately not enabled; see the verification record above.
-- Deprecated RPC/client replacement (FindAll\* done; sidechannel upload-pack,
-  `attr.tree`, SetConfig removal and trash retention still open — see the
-  Joplin plan "Gitaly 旧 RPC 客户端替换技术方案"). Structured dangling-ref
+- Deprecated RPC/client replacement (FindAll\*, `attr.tree` and SetConfig
+  removal done; sidechannel upload-pack and trash retention still open — see
+  the Joplin plan "Gitaly 旧 RPC 客户端替换技术方案"). Structured dangling-ref
   errors and other coordinated Rails error-contract changes remain deferred.
 - A complete audit of the v15.1..v17.5 interval and optional new upstream features
   such as signing, rewrite-history and expected-old-OID APIs.

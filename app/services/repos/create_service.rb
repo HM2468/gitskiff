@@ -6,15 +6,13 @@ module Repos
   # Service::RepoBase — the latter's `repo`/`repository` accessors assume a
   # repo already exists and are never applicable here.
   class CreateService < Service::Base
-    # team: and set_config: aren't used by the only current caller
-    # (ReposController#create) but are load-bearing for team-scoped
-    # creation flows: `team:` lets resolved_creator_id / validate_team_*
-    # attribute the repo to a specific team member, and `set_config:` is
-    # forwarded to Repository::ImportJob for imports.
-    def initialize(user, params, team: nil, set_config: {})
+    # team: isn't used by the only current caller (ReposController#create)
+    # but is load-bearing for team-scoped creation flows: it lets
+    # resolved_creator_id / validate_team_* attribute the repo to a
+    # specific team member.
+    def initialize(user, params, team: nil)
       @current_user = user
       @params = normalize_params(params)
-      @set_config = set_config
       @team = team
     end
 
@@ -114,7 +112,7 @@ module Repos
         return @repo.set_fetch_error_message('host_error') if Gitskiff::UrlBlocker.forbidden_fetch_url?(url)
 
         authenticated_url = Gitskiff::HttpRequest.format_url(url, params[:user_sync_code], params[:password_sync_code])
-        jid = Repository::ImportJob.perform_later(@repo.id, authenticated_url, @set_config, current_user.id).job_id
+        jid = Repository::ImportJob.perform_later(@repo.id, authenticated_url, current_user.id).job_id
       end
       @repo.repo_fetch_key_cache(url, jid)
       current_user.inc_remote_fetch_queue

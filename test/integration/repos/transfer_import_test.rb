@@ -81,7 +81,7 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     imported = start_remote_import('itest-remote-imported', git_url(source))
     assert_equal 1, imported.import_state[:state], 'waiting while the job is queued'
 
-    Repository::ImportJob.perform_now(imported.id, git_url(source), {}, administrator.id)
+    Repository::ImportJob.perform_now(imported.id, git_url(source), administrator.id)
 
     imported = Repo.find(imported.id)
     assert_equal({ state: 3, state_text: 'Import completed', message: nil }, imported.import_state)
@@ -101,7 +101,7 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     source = IntegrationTests::Fixtures.create_repo(owner, path: 'private-source', user: owner)
 
     imported = start_remote_import('itest-remote-denied', git_url(source))
-    Repository::ImportJob.perform_now(imported.id, git_url(source), {}, administrator.id)
+    Repository::ImportJob.perform_now(imported.id, git_url(source), administrator.id)
 
     imported = Repo.find(imported.id)
     assert_equal 'account_error', imported.fetch_error_message

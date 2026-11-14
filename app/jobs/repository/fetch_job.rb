@@ -47,11 +47,10 @@ class Repository::FetchJob < ApplicationJob
                   end
   end
 
-  def fetch_repo(set_config = {}, prune: false)
+  def fetch_repo(prune: false)
     unless repo.repository.exists?
       repo.repository.create_repository
     end
-    repo.repository.set_config(set_config) if set_config.present?
     refs_changed = repo.repository.raw_repository.fetch_remote(authenticated_url, prune:, check_refs_changed: true).refs_changed
     repo.after_fetch_succeed(refs_changed:)
     refs_changed

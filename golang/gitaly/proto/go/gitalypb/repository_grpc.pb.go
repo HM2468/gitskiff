@@ -44,9 +44,7 @@ const (
 	RepositoryService_FetchBundle_FullMethodName                  = "/gitaly.RepositoryService/FetchBundle"
 	RepositoryService_CreateRepositoryFromBundle_FullMethodName   = "/gitaly.RepositoryService/CreateRepositoryFromBundle"
 	RepositoryService_GetConfig_FullMethodName                    = "/gitaly.RepositoryService/GetConfig"
-	RepositoryService_SetConfig_FullMethodName                    = "/gitaly.RepositoryService/SetConfig"
 	RepositoryService_SetSvnUuidToConfig_FullMethodName           = "/gitaly.RepositoryService/SetSvnUuidToConfig"
-	RepositoryService_DeleteConfig_FullMethodName                 = "/gitaly.RepositoryService/DeleteConfig"
 	RepositoryService_FindLicense_FullMethodName                  = "/gitaly.RepositoryService/FindLicense"
 	RepositoryService_CalculateChecksum_FullMethodName            = "/gitaly.RepositoryService/CalculateChecksum"
 	RepositoryService_Cleanup_FullMethodName                      = "/gitaly.RepositoryService/Cleanup"
@@ -146,19 +144,7 @@ type RepositoryServiceClient interface {
 	// GetConfig reads the target repository's gitconfig and streams its contents
 	// back. Returns a NotFound error in case no gitconfig was found.
 	GetConfig(ctx context.Context, in *GetConfigRequest, opts ...grpc.CallOption) (RepositoryService_GetConfigClient, error)
-	// Deprecated: Do not use.
-	// SetConfig writes a set of config entries into the target repository's
-	// gitconfig. This RPC is deprecated with no general replacement: modifying
-	// the on-disk gitconfig is not supported anymore. The only usecase that is
-	// still supported is writing "gitlab.fullpath" via the new `SetFullPath()`
-	// RPC.
-	SetConfig(ctx context.Context, in *SetConfigRequest, opts ...grpc.CallOption) (*SetConfigResponse, error)
 	SetSvnUuidToConfig(ctx context.Context, in *SetSvnUuidToConfigRequest, opts ...grpc.CallOption) (*SetSvnUuidToConfigResponse, error)
-	// Deprecated: Do not use.
-	// DeleteConfig deletes a set of config entries from the target repository's
-	// gitconfig. This RPC is deprecated with no replacement: modifying the
-	// on-disk gitconfig is not supported anymore.
-	DeleteConfig(ctx context.Context, in *DeleteConfigRequest, opts ...grpc.CallOption) (*DeleteConfigResponse, error)
 	// FindLicense looks in the given repository and attempts to detect all the
 	// details about the license used in the repository.
 	FindLicense(ctx context.Context, in *FindLicenseRequest, opts ...grpc.CallOption) (*FindLicenseResponse, error)
@@ -630,29 +616,9 @@ func (x *repositoryServiceGetConfigClient) Recv() (*GetConfigResponse, error) {
 	return m, nil
 }
 
-// Deprecated: Do not use.
-func (c *repositoryServiceClient) SetConfig(ctx context.Context, in *SetConfigRequest, opts ...grpc.CallOption) (*SetConfigResponse, error) {
-	out := new(SetConfigResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_SetConfig_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *repositoryServiceClient) SetSvnUuidToConfig(ctx context.Context, in *SetSvnUuidToConfigRequest, opts ...grpc.CallOption) (*SetSvnUuidToConfigResponse, error) {
 	out := new(SetSvnUuidToConfigResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_SetSvnUuidToConfig_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// Deprecated: Do not use.
-func (c *repositoryServiceClient) DeleteConfig(ctx context.Context, in *DeleteConfigRequest, opts ...grpc.CallOption) (*DeleteConfigResponse, error) {
-	out := new(DeleteConfigResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_DeleteConfig_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1113,19 +1079,7 @@ type RepositoryServiceServer interface {
 	// GetConfig reads the target repository's gitconfig and streams its contents
 	// back. Returns a NotFound error in case no gitconfig was found.
 	GetConfig(*GetConfigRequest, RepositoryService_GetConfigServer) error
-	// Deprecated: Do not use.
-	// SetConfig writes a set of config entries into the target repository's
-	// gitconfig. This RPC is deprecated with no general replacement: modifying
-	// the on-disk gitconfig is not supported anymore. The only usecase that is
-	// still supported is writing "gitlab.fullpath" via the new `SetFullPath()`
-	// RPC.
-	SetConfig(context.Context, *SetConfigRequest) (*SetConfigResponse, error)
 	SetSvnUuidToConfig(context.Context, *SetSvnUuidToConfigRequest) (*SetSvnUuidToConfigResponse, error)
-	// Deprecated: Do not use.
-	// DeleteConfig deletes a set of config entries from the target repository's
-	// gitconfig. This RPC is deprecated with no replacement: modifying the
-	// on-disk gitconfig is not supported anymore.
-	DeleteConfig(context.Context, *DeleteConfigRequest) (*DeleteConfigResponse, error)
 	// FindLicense looks in the given repository and attempts to detect all the
 	// details about the license used in the repository.
 	FindLicense(context.Context, *FindLicenseRequest) (*FindLicenseResponse, error)
@@ -1299,14 +1253,8 @@ func (UnimplementedRepositoryServiceServer) CreateRepositoryFromBundle(Repositor
 func (UnimplementedRepositoryServiceServer) GetConfig(*GetConfigRequest, RepositoryService_GetConfigServer) error {
 	return status.Errorf(codes.Unimplemented, "method GetConfig not implemented")
 }
-func (UnimplementedRepositoryServiceServer) SetConfig(context.Context, *SetConfigRequest) (*SetConfigResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetConfig not implemented")
-}
 func (UnimplementedRepositoryServiceServer) SetSvnUuidToConfig(context.Context, *SetSvnUuidToConfigRequest) (*SetSvnUuidToConfigResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SetSvnUuidToConfig not implemented")
-}
-func (UnimplementedRepositoryServiceServer) DeleteConfig(context.Context, *DeleteConfigRequest) (*DeleteConfigResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method DeleteConfig not implemented")
 }
 func (UnimplementedRepositoryServiceServer) FindLicense(context.Context, *FindLicenseRequest) (*FindLicenseResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FindLicense not implemented")
@@ -1867,24 +1815,6 @@ func (x *repositoryServiceGetConfigServer) Send(m *GetConfigResponse) error {
 	return x.ServerStream.SendMsg(m)
 }
 
-func _RepositoryService_SetConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetConfigRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).SetConfig(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_SetConfig_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).SetConfig(ctx, req.(*SetConfigRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _RepositoryService_SetSvnUuidToConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SetSvnUuidToConfigRequest)
 	if err := dec(in); err != nil {
@@ -1899,24 +1829,6 @@ func _RepositoryService_SetSvnUuidToConfig_Handler(srv interface{}, ctx context.
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RepositoryServiceServer).SetSvnUuidToConfig(ctx, req.(*SetSvnUuidToConfigRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _RepositoryService_DeleteConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteConfigRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).DeleteConfig(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_DeleteConfig_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).DeleteConfig(ctx, req.(*DeleteConfigRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2417,16 +2329,8 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _RepositoryService_CreateRepositoryFromURL_Handler,
 		},
 		{
-			MethodName: "SetConfig",
-			Handler:    _RepositoryService_SetConfig_Handler,
-		},
-		{
 			MethodName: "SetSvnUuidToConfig",
 			Handler:    _RepositoryService_SetSvnUuidToConfig_Handler,
-		},
-		{
-			MethodName: "DeleteConfig",
-			Handler:    _RepositoryService_DeleteConfig_Handler,
 		},
 		{
 			MethodName: "FindLicense",
