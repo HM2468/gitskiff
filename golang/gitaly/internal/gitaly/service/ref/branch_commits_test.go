@@ -45,6 +45,7 @@ func TestFindLocalBranches_rawCommitCompatibility(t *testing.T) {
 			Stdin: strings.NewReader(header + "\n\n" + message),
 		}, "-C", path, "hash-object", "--literally", "-t", "commit", "-w", "--stdin"))))
 		gittest.Exec(t, cfg, "-C", path, "update-ref", "refs/heads/"+name, string(oid))
+		gittest.Exec(t, cfg, "-C", path, "update-ref", "refs/remotes/origin/"+name, string(oid))
 		commit, err := catfile.GetCommit(ctx, reader, git.Revision(oid))
 		require.NoError(t, err)
 		expected = append(expected, buildLocalBranch([]byte("refs/heads/"+name), commit))
@@ -63,6 +64,20 @@ func TestFindLocalBranches_rawCommitCompatibility(t *testing.T) {
 	require.Len(t, received, len(expected))
 	for i := range expected {
 		testhelper.ProtoEqual(t, expected[i], received[i])
+	}
+	allStream, err := client.FindAllBranches(ctx, &gitalypb.FindAllBranchesRequest{Repository: repo})
+	require.NoError(t, err)
+	all := readFindAllBranchesResponsesFromClient(t, allStream)
+	remoteStream, err := client.FindAllRemoteBranches(ctx, &gitalypb.FindAllRemoteBranchesRequest{Repository: repo, RemoteName: "origin"})
+	require.NoError(t, err)
+	remote := readFindAllRemoteBranchesResponsesFromClient(t, remoteStream)
+	require.Len(t, all, 2*len(expected))
+	require.Len(t, remote, len(expected))
+	for i, branch := range expected {
+		remoteName := []byte(strings.Replace(string(branch.Name), "refs/heads/", "refs/remotes/origin/", 1))
+		testhelper.ProtoEqual(t, &gitalypb.FindAllBranchesResponse_Branch{Name: branch.Name, Target: branch.Commit}, all[i])
+		testhelper.ProtoEqual(t, &gitalypb.FindAllBranchesResponse_Branch{Name: remoteName, Target: branch.Commit}, all[len(expected)+i])
+		testhelper.ProtoEqual(t, &gitalypb.Branch{Name: remoteName, TargetCommit: branch.Commit}, remote[i])
 	}
 }
 
@@ -104,6 +119,59 @@ func BenchmarkFindLocalBranches(b *testing.B) {
 				}
 			}
 			b.StopTimer()
+		})
+	}
+}
+
+func BenchmarkFindAllBranchRPCs(b *testing.B) {
+	ctx := testhelper.Context(b)
+	cfg, client := setupRefServiceWithoutRepo(b)
+	repo, path := gittest.CreateRepository(b, ctx, cfg)
+	oid := gittest.WriteCommit(b, cfg, path, gittest.WithMessage("benchmark\n\nbody"))
+	updater, err := updateref.New(ctx, localrepo.NewTestRepo(b, cfg, repo))
+	require.NoError(b, err)
+	defer testhelper.MustClose(b, updater)
+	require.NoError(b, updater.Start())
+	for i := 0; i < 1000; i++ {
+		require.NoError(b, updater.Create(git.ReferenceName(fmt.Sprintf("refs/heads/branch-%05d", i)), oid))
+		require.NoError(b, updater.Create(git.ReferenceName(fmt.Sprintf("refs/remotes/origin/branch-%05d", i)), oid))
+	}
+	require.NoError(b, updater.Commit())
+	for _, remote := range []bool{false, true} {
+		name := "all"
+		if remote {
+			name = "remote"
+		}
+		b.Run(name, func(b *testing.B) {
+			b.ReportAllocs()
+			for i := 0; i < b.N; i++ {
+				count := 0
+				if remote {
+					stream, err := client.FindAllRemoteBranches(ctx, &gitalypb.FindAllRemoteBranchesRequest{Repository: repo, RemoteName: "origin"})
+					require.NoError(b, err)
+					for {
+						response, err := stream.Recv()
+						if err == io.EOF {
+							break
+						}
+						require.NoError(b, err)
+						count += len(response.Branches)
+					}
+					require.Equal(b, 1000, count)
+				} else {
+					stream, err := client.FindAllBranches(ctx, &gitalypb.FindAllBranchesRequest{Repository: repo})
+					require.NoError(b, err)
+					for {
+						response, err := stream.Recv()
+						if err == io.EOF {
+							break
+						}
+						require.NoError(b, err)
+						count += len(response.Branches)
+					}
+					require.Equal(b, 2000, count)
+				}
+			}
 		})
 	}
 }

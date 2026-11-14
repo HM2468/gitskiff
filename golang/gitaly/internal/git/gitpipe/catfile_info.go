@@ -28,6 +28,15 @@ type CatfileInfoResult struct {
 
 type catfileInfoConfig struct {
 	skipResult func(*catfile.ObjectInfo) bool
+	objectType ObjectType
+}
+
+// WithCatfileObjectTypeFilter restricts all-object enumeration to a type. Git
+// filtering is used only with a supported binary and local bitmap coverage;
+// the same filtering is performed in Go on older builds or unpacked repositories.
+// This option is for CatfileInfoAllObjects only.
+func WithCatfileObjectTypeFilter(objectType ObjectType) CatfileInfoOption {
+	return func(cfg *catfileInfoConfig) { cfg.objectType = objectType }
 }
 
 // CatfileInfoOption is an option for the CatfileInfo and CatfileInfoAllObjects pipeline steps.
@@ -186,15 +195,24 @@ func CatfileInfoAllObjects(
 	go func() {
 		defer close(resultChan)
 
+		filter, err := supportsCatfileTypeFilter(ctx, repo, cfg.objectType)
+		if err != nil {
+			sendCatfileInfoResult(ctx, resultChan, CatfileInfoResult{err: err})
+			return
+		}
+		flags := []gitcmd.Option{
+			gitcmd.Flag{Name: "--batch-all-objects"},
+			gitcmd.Flag{Name: "--batch-check"},
+			gitcmd.Flag{Name: "--buffer"},
+			gitcmd.Flag{Name: "--unordered"},
+		}
+		if filter {
+			flags = append(flags, gitcmd.ValueFlag{Name: "--filter", Value: "object:type=" + string(cfg.objectType)})
+		}
 		var stderr bytes.Buffer
 		cmd, err := repo.Exec(ctx, gitcmd.Command{
-			Name: "cat-file",
-			Flags: []gitcmd.Option{
-				gitcmd.Flag{Name: "--batch-all-objects"},
-				gitcmd.Flag{Name: "--batch-check"},
-				gitcmd.Flag{Name: "--buffer"},
-				gitcmd.Flag{Name: "--unordered"},
-			},
+			Name:  "cat-file",
+			Flags: flags,
 		}, gitcmd.WithStderr(&stderr), gitcmd.WithSetupStdout())
 		if err != nil {
 			sendCatfileInfoResult(ctx, resultChan, CatfileInfoResult{
@@ -202,6 +220,7 @@ func CatfileInfoAllObjects(
 			})
 			return
 		}
+		defer cmd.Wait()
 
 		reader := bufio.NewReader(cmd)
 		for {
@@ -217,6 +236,9 @@ func CatfileInfoAllObjects(
 				return
 			}
 
+			if cfg.objectType != "" && objectInfo.Type != string(cfg.objectType) {
+				continue
+			}
 			if cfg.skipResult != nil && cfg.skipResult(objectInfo) {
 				continue
 			}

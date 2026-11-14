@@ -66,14 +66,26 @@ func readRefHeader(reader *bufio.Reader) ([4]string, error) {
 }
 
 func (s *server) sendLocalBranchesFromRefs(ctx context.Context, repo *localrepo.Repo, stream gitalypb.RefService_FindLocalBranchesServer, opts *findRefsOpts, sortBy string) error {
+	return s.sendBranchesFromRefs(ctx, repo, []string{"refs/heads"}, opts, []gitcmd.Option{gitcmd.ValueFlag{Name: "--sort", Value: sortBy}}, func(entries []branchCommit) error {
+		branches := make([]*gitalypb.FindLocalBranchResponse, 0, len(entries))
+		for _, entry := range entries {
+			branches = append(branches, buildLocalBranch([]byte(entry.name), entry.commit))
+		}
+		return stream.Send(&gitalypb.FindLocalBranchesResponse{Branches: branches})
+	})
+}
+
+type branchCommit struct {
+	name   string
+	commit *gitalypb.GitCommit
+}
+
+func (s *server) sendBranchesFromRefs(ctx context.Context, repo *localrepo.Repo, patterns []string, opts *findRefsOpts, flags []gitcmd.Option, send func([]branchCommit) error) error {
 	// raw/raw:size have been supported since before the fork's Git 2.47 floor.
 	cmd, err := repo.Exec(ctx, gitcmd.Command{
-		Name: "for-each-ref",
-		Flags: []gitcmd.Option{
-			gitcmd.ValueFlag{Name: "--format", Value: "%(refname)%00%(objectname)%00%(objecttype)%00%(raw:size)%00%(raw)%00"},
-			gitcmd.ValueFlag{Name: "--sort", Value: sortBy},
-		},
-		Args: []string{"refs/heads"},
+		Name:  "for-each-ref",
+		Flags: append([]gitcmd.Option{gitcmd.ValueFlag{Name: "--format", Value: "%(refname)%00%(objectname)%00%(objecttype)%00%(raw:size)%00%(raw)%00"}}, flags...),
+		Args:  patterns,
 	}, gitcmd.WithSetupStdout())
 	if err != nil {
 		return err
@@ -83,13 +95,13 @@ func (s *server) sendLocalBranchesFromRefs(ctx context.Context, repo *localrepo.
 	parser := catfile.NewParser()
 	pastToken := opts.IsPageToken(nil)
 	sent := 0
-	var branches []*gitalypb.FindLocalBranchResponse
+	var branches []branchCommit
 	var fallback catfile.ObjectReader
 	flush := func() error {
 		if len(branches) == 0 {
 			return nil
 		}
-		if err := stream.Send(&gitalypb.FindLocalBranchesResponse{Branches: branches}); err != nil {
+		if err := send(branches); err != nil {
 			return err
 		}
 		sent += len(branches)
@@ -150,7 +162,7 @@ func (s *server) sendLocalBranchesFromRefs(ctx context.Context, repo *localrepo.
 				return err
 			}
 		}
-		branches = append(branches, buildLocalBranch([]byte(fields[0]), commit))
+		branches = append(branches, branchCommit{name: fields[0], commit: commit})
 		if len(branches) >= lines.ItemsPerMessage {
 			if err := flush(); err != nil {
 				return err

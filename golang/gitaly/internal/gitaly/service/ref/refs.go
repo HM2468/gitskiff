@@ -120,10 +120,7 @@ func (s *server) FindAllBranches(in *gitalypb.FindAllBranchesRequest, stream git
 func (s *server) findAllBranches(in *gitalypb.FindAllBranchesRequest, stream gitalypb.RefService_FindAllBranchesServer) error {
 	repo := s.localrepo(in.GetRepository())
 
-	args := []gitcmd.Option{
-		// %00 inserts the null character into the output (see for-each-ref docs)
-		gitcmd.Flag{Name: "--format=" + strings.Join(localBranchFormatFields, "%00")},
-	}
+	var args []gitcmd.Option
 
 	patterns := []string{"refs/heads", "refs/remotes"}
 
@@ -145,17 +142,14 @@ func (s *server) findAllBranches(in *gitalypb.FindAllBranchesRequest, stream git
 	}
 
 	ctx := stream.Context()
-	objectReader, err := s.catfileCache.ObjectReader(ctx, repo)
-	if err != nil {
-		return err
-	}
-
 	opts := buildFindRefsOpts(ctx, nil)
-	opts.cmdArgs = args
-
-	writer := newFindAllBranchesWriter(stream, objectReader)
-
-	return s.findRefs(ctx, writer, repo, patterns, opts)
+	return s.sendBranchesFromRefs(ctx, repo, patterns, opts, args, func(entries []branchCommit) error {
+		branches := make([]*gitalypb.FindAllBranchesResponse_Branch, 0, len(entries))
+		for _, entry := range entries {
+			branches = append(branches, &gitalypb.FindAllBranchesResponse_Branch{Name: []byte(entry.name), Target: entry.commit})
+		}
+		return stream.Send(&gitalypb.FindAllBranchesResponse{Branches: branches})
+	})
 }
 
 func (s *server) FindTag(ctx context.Context, in *gitalypb.FindTagRequest) (*gitalypb.FindTagResponse, error) {

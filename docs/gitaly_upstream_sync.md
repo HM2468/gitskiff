@@ -2,8 +2,10 @@
 
 Last reviewed: **2026-11-14**. The stdout/cancellation follow-up is committed as
 `dc127534`; GetBlobs/FindLocalBranches is committed as `6c69d735`. The cache pool,
-maintenance and last-modified follow-up below is included in this commit.
-Production images have not been rebuilt or deployed.
+maintenance and last-modified follow-up is committed as `7caab6d0`. The remaining
+branch-list RPCs, raw tree lookup and conditional object-type filtering described
+below are included in this commit. Production images
+have not been rebuilt or deployed.
 
 **The Joplin plan is partially implemented, not complete.** The main correctness
 and security backports and selected performance changes are implemented. This
@@ -39,8 +41,8 @@ commit has been merged.
 | 2. Independent fixes | Implemented for the selected fixes | Blob checks, diff escapes, language-cache recovery, cache locks, ticker, stale directories, clone hardening and reference fsync are ported. Structured dangling-ref errors remain deferred. |
 | 3. DNS rebinding | Implemented in server and Rails source | Validated addresses are passed to Gitaly and DNS failures are blocked. Deploy the server before the updated client. |
 | 4. Dependencies and Git security | Partial | Go 1.26.8 and planned modules are updated, including git-gate. JWT remains indirect. Vulnerability findings and Debian Git patch verification remain open. |
-| 5. Cache/traversal performance | Partial | Cross-request reuse, template capacity 32, bounded ListCommits and stdin revisions are implemented. Four idle processes per repository/cache kind and small-object draining are implemented in this commit. Production-representative benchmarks remain open. |
-| 6. Larger optimizations | Partial | GetBlobs copy-buffer reuse and FindLocalBranches single-command retrieval are implemented and benchmarked below. Geometric/cruft/MIDX maintenance, auto pack-refs and version/capability-gated last-modified with fallback are implemented in this commit. Other branch-list RPCs, tree parsing and object filtering remain pending. |
+| 5. Cache/traversal performance | Partial | Cross-request reuse, template capacity 32, bounded ListCommits and stdin revisions are implemented. Four idle processes per repository/cache kind and small-object draining are committed in `7caab6d0`. Production-representative benchmarks remain open. |
+| 6. Larger optimizations | Partial | GetBlobs copy-buffer reuse and FindLocalBranches single-command retrieval are implemented and benchmarked below. Geometric/cruft/MIDX maintenance, auto pack-refs and last-modified with fallback are committed in `7caab6d0`. FindAllBranches/FindAllRemoteBranches, matched-only tree parsing and conditional object-type filtering are included in this commit; production-scale validation remains open. |
 | 7. RPC/client modernization | Deferred | Legacy upload-pack and branch/tag/commit enumeration clients remain; preserve fork-only RPCs and field numbers. |
 | 8. Full v15.1..v17.5 audit | Incomplete | That interval was sampled only. |
 
@@ -97,6 +99,69 @@ Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize it
 module graph and checksums as well.
 
 ## Verification
+
+### Remaining branch RPCs, raw trees and object filters (2026-11-14)
+
+- **FindAllBranches / FindAllRemoteBranches:** share FindLocalBranches' single
+  `for-each-ref` raw/raw:size reader. Preserve name order, merged-only and explicit
+  merged-branch patterns, remote prefixes and protobuf fields. Length framing and
+  the existing commit parser preserve binary/NUL/non-UTF8 messages, signatures,
+  original BodySize and message truncation. Unusual non-commit refs still use the
+  existing peeling/error path. Remove the unused per-reference writer helpers.
+  This extends the adaptation of upstream
+  `c3b864d2c3d6cdb8b758dbf064154a1ba46d8624` without replacing fork RPC contracts.
+- **TreeEntryFinder:** cache raw tree bytes instead of protobufs for every entry.
+  The first lookup scans entry boundaries and constructs only the matching
+  TreeEntry. A second lookup builds a name-to-offset index for subsequent reuse;
+  missing trees are negatively cached. Keep CommitOid, RootOid, TreeOid, modes,
+  path-cleaning comparisons and missing/non-tree behavior. The raw decoder sizes
+  object IDs from their actual encoded length; unit tests cover 20/32-byte IDs.
+  This is not certification of every fork RPC for SHA-256 repositories.
+  Sources: `437058990e66abc56e77416e9f884e840639ae34` and
+  `70c05f7514b430697a04ac0b6061ace9f0138b1a`.
+- **ListAllBlobs / ListAllLFSPointers / ListAllCommits:** request native
+  `cat-file --filter=object:type=...` only with Git >=2.49, a successful exact
+  grammar probe with empty stdin, and a local pack or MIDX bitmap. Older builds,
+  missing bitmaps, quarantine/overridden object directories and alternates use
+  the Go filter. Native capability rejection falls back; real command errors
+  remain errors. Keep Go type/size checks even when native filtering is enabled.
+  Paginated ListAllCommits retains legacy enumeration, including tokens naming
+  non-commit objects, because native filtering may alter traversal order.
+  All-object RPCs cancel their local pipelines on early return; the all-object
+  cat-file process is reaped on parse, cancellation and sender failures.
+  Source: `7e449770eb53b473a336d160df516aad427244ca`.
+
+Three Linux race-test rounds pass for the selected changed RPCs and new raw-tree
+and filter tests. The full catfile package also passes race detection. Actual
+Git 2.47.3 covers the fallback; Apple Git 2.54 covers native filtering with pack
+and MIDX bitmaps, loose/unreachable objects, unsupported-build simulation and
+alternate fallback. Native ListAll RPC tests pass three race rounds. macOS uses
+the same test-only process-inspection overlay described below. Linux and macOS
+full builds pass. A broader local-branch run still fails the known
+`TestFindLocalBranchesPaginationWithIncorrectToken/exact_pagination_token_match=false`
+fixture, also reproduced with the committed reference-listing implementation;
+this is not a claim of a clean full reference-service suite.
+
+Microbenchmarks use three 200 ms samples; values below are medians. Branch/tree
+measurements run on Linux/arm64, Go 1.26.8, Git 2.47.3. Branch fixtures have 1,000
+local and 1,000 remote refs pointing to the same small commit; they do not model
+varied production histories. Tree measurements isolate parsing of an already
+loaded 10,000-entry tree, excluding Git I/O, retained raw bytes and index-build
+cost for indexed lookup.
+
+| Operation | Before | After | Before B/op | After B/op |
+| --- | --- | --- | --- | --- |
+| FindAllBranches, 2,000 refs | 52.62 ms | 22.76 ms | 17,212,000 | 6,721,806 |
+| FindAllRemoteBranches, 1,000 refs | 26.90 ms | 12.22 ms | 8,735,354 | 3,497,120 |
+| Tree first lookup, match at end | 3.249 ms | 0.202 ms | 3,438,225 | 265 |
+
+Warm indexed tree lookup is about 257 ns / 264 B per operation. Native filtering
+on the existing test repository with bitmaps (Apple Git 2.54) reduces allocation
+from 278,680 to 140,245 B/op, but is **slower** in this small-repository experiment:
+17.04 ms for Go filtering versus 33.17 ms with native filtering, including its
+per-request capability probe. Host scheduling is noisy, including one 123.8 ms
+native sample. Do not claim a universal latency improvement; larger repositories,
+cold caches, concurrent load and production P95/P99 remain unmeasured.
 
 ### Cache pool, maintenance and directory history (2026-11-14)
 
@@ -221,9 +286,9 @@ The final branch baseline/modified benchmarks ran sequentially.
 
 These are development microbenchmarks, not production P95/P99 or memory-residency
 measurements. Multi-commit histories, large bodies, cold caches and concurrent
-production workloads still need measurement. FindAllBranches and remote-branch
-listing retain their existing catfile path; the branch optimization is limited
-to FindLocalBranches. Other tree-entry allocation changes remain unimplemented.
+production workloads still need measurement. That earlier commit covered only
+FindLocalBranches; the remaining branch RPCs and matched-only tree parsing are
+now implemented in the follow-up recorded above.
 
 ### Stdout/cancellation follow-up (2026-11-14)
 
@@ -317,10 +382,11 @@ clearance. Debian Git's security patch status has not been independently certifi
 
 The following items are **not implemented** in this port:
 
-- Remaining branch-list rewrites, tree-entry micro-optimizations and cat-file
-  object-type filtering, with representative benchmarks and system-Git fallbacks.
+- Production-representative benchmarks for the implemented branch/tree/filter
+  optimizations. Native filtering remains disabled for paginated ListAllCommits
+  requests and object-directory/alternate configurations without local coverage.
 - Production-scale maintenance/storage measurements. Zero unpack limits were
-  evaluated on synthetic repositories and are deliberately not enabled; see below.
+  evaluated on synthetic repositories and are deliberately not enabled; see the verification record above.
 - Deprecated RPC/client replacement, structured dangling-ref errors and other
   coordinated Rails error-contract changes. Existing clients remain compatible.
 - A complete audit of the v15.1..v17.5 interval and optional new upstream features

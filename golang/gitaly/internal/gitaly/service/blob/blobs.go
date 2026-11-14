@@ -232,7 +232,8 @@ func (t *blobSender) Send() error {
 // ListAllBlobs finds all blobs which exist in the repository, including those which are not
 // reachable via graph walks.
 func (s *server) ListAllBlobs(req *gitalypb.ListAllBlobsRequest, stream gitalypb.BlobService_ListAllBlobsServer) error {
-	ctx := stream.Context()
+	ctx, cancel := context.WithCancel(stream.Context())
+	defer cancel()
 
 	if req.GetRepository() == nil {
 		return structerr.NewInvalidArgument("empty repository")
@@ -252,6 +253,7 @@ func (s *server) ListAllBlobs(req *gitalypb.ListAllBlobsRequest, stream gitalypb
 		gitpipe.WithSkipCatfileInfoResult(func(objectInfo *catfile.ObjectInfo) bool {
 			return objectInfo.Type != "blob"
 		}),
+		gitpipe.WithCatfileObjectTypeFilter(gitpipe.ObjectTypeBlob),
 	)
 
 	if err := s.processBlobs(ctx, repo, catfileInfoIter, catfileInfoIter, req.GetLimit(), req.GetBytesLimit(),

@@ -1,6 +1,7 @@
 package commit
 
 import (
+	"context"
 	"errors"
 
 	"gitskiff.dev/gitaly/v15/internal/git"
@@ -26,7 +27,8 @@ func (s *server) ListAllCommits(
 		return structerr.NewInvalidArgument("%w", err)
 	}
 
-	ctx := stream.Context()
+	ctx, cancel := context.WithCancel(stream.Context())
+	defer cancel()
 	repo := s.localrepo(request.GetRepository())
 
 	objectReader, err := s.catfileCache.ObjectReader(ctx, repo)
@@ -39,7 +41,7 @@ func (s *server) ListAllCommits(
 	token := request.GetPaginationParams().GetPageToken()
 	waitingForToken := token != ""
 
-	catfileInfoIter := gitpipe.CatfileInfoAllObjects(ctx, repo,
+	options := []gitpipe.CatfileInfoOption{
 		gitpipe.WithSkipCatfileInfoResult(func(objectInfo *catfile.ObjectInfo) bool {
 			if waitingForToken {
 				waitingForToken = objectInfo.Oid != git.ObjectID(token)
@@ -50,7 +52,14 @@ func (s *server) ListAllCommits(
 
 			return objectInfo.Type != "commit"
 		}),
-	)
+		gitpipe.WithCatfileObjectTypeFilter(gitpipe.ObjectTypeCommit),
+	}
+	// Keep legacy enumeration order for pagination, including tokens naming
+	// non-commit objects. Native filtering may change pack traversal order.
+	if token != "" || request.GetPaginationParams().GetLimit() > 0 {
+		options = options[:1]
+	}
+	catfileInfoIter := gitpipe.CatfileInfoAllObjects(ctx, repo, options...)
 
 	catfileObjectIter, err := gitpipe.CatfileObject(ctx, objectReader, catfileInfoIter)
 	if err != nil {

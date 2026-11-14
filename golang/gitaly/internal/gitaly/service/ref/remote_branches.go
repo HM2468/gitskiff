@@ -2,9 +2,7 @@ package ref
 
 import (
 	"fmt"
-	"strings"
 
-	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
@@ -24,23 +22,15 @@ func (s *server) FindAllRemoteBranches(req *gitalypb.FindAllRemoteBranchesReques
 func (s *server) findAllRemoteBranches(req *gitalypb.FindAllRemoteBranchesRequest, stream gitalypb.RefService_FindAllRemoteBranchesServer) error {
 	repo := s.localrepo(req.GetRepository())
 
-	args := []gitcmd.Option{
-		gitcmd.Flag{Name: "--format=" + strings.Join(localBranchFormatFields, "%00")},
-	}
-
-	patterns := []string{"refs/remotes/" + req.GetRemoteName()}
-
 	ctx := stream.Context()
-	objectReader, err := s.catfileCache.ObjectReader(ctx, repo)
-	if err != nil {
-		return err
-	}
-
 	opts := buildFindRefsOpts(ctx, nil)
-	opts.cmdArgs = args
-	writer := newFindAllRemoteBranchesWriter(stream, objectReader)
-
-	return s.findRefs(ctx, writer, repo, patterns, opts)
+	return s.sendBranchesFromRefs(ctx, repo, []string{"refs/remotes/" + req.GetRemoteName()}, opts, nil, func(entries []branchCommit) error {
+		branches := make([]*gitalypb.Branch, 0, len(entries))
+		for _, entry := range entries {
+			branches = append(branches, &gitalypb.Branch{Name: []byte(entry.name), TargetCommit: entry.commit})
+		}
+		return stream.Send(&gitalypb.FindAllRemoteBranchesResponse{Branches: branches})
+	})
 }
 
 func validateFindAllRemoteBranchesRequest(req *gitalypb.FindAllRemoteBranchesRequest) error {
