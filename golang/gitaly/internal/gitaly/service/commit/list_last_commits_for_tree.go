@@ -32,7 +32,8 @@ func (s *server) ListLastCommitsForTree(in *gitalypb.ListLastCommitsForTreeReque
 }
 
 func (s *server) listLastCommitsForTree(in *gitalypb.ListLastCommitsForTreeRequest, stream gitalypb.CommitService_ListLastCommitsForTreeServer) error {
-	ctx := stream.Context()
+	ctx, cancel := context.WithCancel(stream.Context())
+	defer cancel()
 	repo := s.localrepo(in.GetRepository())
 
 	if _, err := repo.Path(); err != nil {
@@ -43,6 +44,7 @@ func (s *server) listLastCommitsForTree(in *gitalypb.ListLastCommitsForTreeReque
 	if err != nil {
 		return err
 	}
+	defer func() { cancel(); _ = cmd.Wait() }()
 
 	objectReader, err := s.catfileCache.ObjectReader(ctx, repo)
 	if err != nil {
@@ -52,6 +54,9 @@ func (s *server) listLastCommitsForTree(in *gitalypb.ListLastCommitsForTreeReque
 	batch := make([]*gitalypb.ListLastCommitsForTreeResponse_CommitForTree, 0, maxNumStatBatchSize)
 	entries, err := getLSTreeEntries(parser)
 	if err != nil {
+		return err
+	}
+	if err := cmd.Wait(); err != nil {
 		return err
 	}
 
@@ -66,8 +71,29 @@ func (s *server) listLastCommitsForTree(in *gitalypb.ListLastCommitsForTreeReque
 		limit = len(entries)
 	}
 
-	for _, entry := range entries[offset:limit] {
-		commit, err := log.LastCommitForPath(ctx, objectReader, repo, git.Revision(in.GetRevision()), entry.Path, in.GetGlobalOptions())
+	selected := entries[offset:limit]
+	fast, err := log.SupportsLastModified(ctx, repo)
+	if err != nil {
+		return err
+	}
+	var commits map[string]*gitalypb.GitCommit
+	if fast && len(selected) > 0 {
+		paths := make([]string, len(selected))
+		for i, entry := range selected {
+			paths[i] = entry.Path
+		}
+		commits, err = log.LastCommitsForPaths(ctx, objectReader, repo, git.Revision(in.GetRevision()), paths, in.GetGlobalOptions())
+		if err != nil {
+			return err
+		}
+	}
+	for _, entry := range selected {
+		var commit *gitalypb.GitCommit
+		if fast {
+			commit = commits[entry.Path]
+		} else {
+			commit, err = log.LastCommitForPath(ctx, objectReader, repo, git.Revision(in.GetRevision()), entry.Path, in.GetGlobalOptions())
+		}
 		if err != nil {
 			return err
 		}
@@ -85,10 +111,6 @@ func (s *server) listLastCommitsForTree(in *gitalypb.ListLastCommitsForTreeReque
 
 			batch = batch[0:0]
 		}
-	}
-
-	if err := cmd.Wait(); err != nil {
-		return err
 	}
 
 	return sendCommitsForTree(batch, stream)

@@ -220,7 +220,10 @@ func TestCache_ObjectReader(t *testing.T) {
 			}
 		}()
 		defer readerImplQueueInUse()
+		cache.cachedProcessDone.L.Lock()
 		cancel()
+		cache.cachedProcessDone.Wait()
+		cache.cachedProcessDone.L.Unlock()
 
 		// We're cheating a bit here to avoid creating a racy test by reaching into the
 		// process and trying to read from its stdout. If the cancel did kill the process as

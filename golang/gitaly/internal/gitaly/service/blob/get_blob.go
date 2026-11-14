@@ -11,7 +11,7 @@ import (
 	"gitskiff.dev/gitaly/v15/streamio"
 )
 
-func (s *server) GetBlob(in *gitalypb.GetBlobRequest, stream gitalypb.BlobService_GetBlobServer) error {
+func (s *server) GetBlob(in *gitalypb.GetBlobRequest, stream gitalypb.BlobService_GetBlobServer) (returnedErr error) {
 	ctx := stream.Context()
 
 	repo := s.localrepo(in.GetRepository())
@@ -36,6 +36,11 @@ func (s *server) GetBlob(in *gitalypb.GetBlobRequest, stream gitalypb.BlobServic
 		return structerr.NewInternal("GetBlob: %v", err)
 	}
 
+	defer func() {
+		if err := catfile.DrainSmallObject(ctx, blob); err != nil && returnedErr == nil {
+			returnedErr = structerr.NewInternal("draining blob: %w", err)
+		}
+	}()
 	if blob.Type != "blob" {
 		if err := stream.Send(&gitalypb.GetBlobResponse{}); err != nil {
 			return structerr.NewUnavailable("%w", err)

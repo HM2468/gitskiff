@@ -18,7 +18,7 @@ func sendTreeEntry(
 	objectInfoReader catfile.ObjectInfoReader,
 	revision, path string,
 	limit, maxSize int64,
-) error {
+) (returnedErr error) {
 	ctx := stream.Context()
 
 	treeEntry, err := catfile.NewTreeEntryFinder(objectReader, objectInfoReader).FindByRevisionAndPath(ctx, revision, path)
@@ -106,6 +106,11 @@ func sendTreeEntry(
 	if blobObj.Type != "blob" {
 		return fmt.Errorf("blob has unexpected type %q", blobObj.Type)
 	}
+	defer func() {
+		if err := catfile.DrainSmallObject(ctx, blobObj); err != nil && returnedErr == nil {
+			returnedErr = fmt.Errorf("draining tree entry: %w", err)
+		}
+	}()
 
 	sw := streamio.NewWriter(func(p []byte) error {
 		response.Data = p

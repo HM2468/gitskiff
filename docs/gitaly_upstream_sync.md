@@ -1,7 +1,9 @@
 # Gitaly upstream synchronization status
 
 Last reviewed: **2026-11-14**. The stdout/cancellation follow-up is committed as
-`dc127534`; the GetBlobs/FindLocalBranches performance follow-up is in the working tree.
+`dc127534`; GetBlobs/FindLocalBranches is committed as `6c69d735`. The cache pool,
+maintenance and last-modified follow-up below is included in this commit.
+Production images have not been rebuilt or deployed.
 
 **The Joplin plan is partially implemented, not complete.** The main correctness
 and security backports and selected performance changes are implemented. This
@@ -37,8 +39,8 @@ commit has been merged.
 | 2. Independent fixes | Implemented for the selected fixes | Blob checks, diff escapes, language-cache recovery, cache locks, ticker, stale directories, clone hardening and reference fsync are ported. Structured dangling-ref errors remain deferred. |
 | 3. DNS rebinding | Implemented in server and Rails source | Validated addresses are passed to Gitaly and DNS failures are blocked. Deploy the server before the updated client. |
 | 4. Dependencies and Git security | Partial | Go 1.26.8 and planned modules are updated, including git-gate. JWT remains indirect. Vulnerability findings and Debian Git patch verification remain open. |
-| 5. Cache/traversal performance | Partial | Cross-request reuse, template capacity 32, bounded ListCommits and stdin revisions are implemented. Multi-process caching, small-object draining and representative benchmarks are not complete. |
-| 6. Larger optimizations | Partial | GetBlobs copy-buffer reuse and FindLocalBranches single-command retrieval are implemented and benchmarked below. Other branch-list RPCs, housekeeping, last-modified with fallback, tree parsing and object filtering remain pending. |
+| 5. Cache/traversal performance | Partial | Cross-request reuse, template capacity 32, bounded ListCommits and stdin revisions are implemented. Four idle processes per repository/cache kind and small-object draining are implemented in this commit. Production-representative benchmarks remain open. |
+| 6. Larger optimizations | Partial | GetBlobs copy-buffer reuse and FindLocalBranches single-command retrieval are implemented and benchmarked below. Geometric/cruft/MIDX maintenance, auto pack-refs and version/capability-gated last-modified with fallback are implemented in this commit. Other branch-list RPCs, tree parsing and object filtering remain pending. |
 | 7. RPC/client modernization | Deferred | Legacy upload-pack and branch/tag/commit enumeration clients remain; preserve fork-only RPCs and field numbers. |
 | 8. Full v15.1..v17.5 audit | Incomplete | That interval was sampled only. |
 
@@ -95,6 +97,93 @@ Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize it
 module graph and checksums as well.
 
 ## Verification
+
+### Cache pool, maintenance and directory history (2026-11-14)
+
+This batch implements the three remaining items selected by the user. It is a
+selective adaptation, not a replacement with upstream's storage scheduler.
+
+- **catfile:** retain up to four idle processes for each repository/cache key
+  **per reader kind**, within the existing global capacity and TTL. Checkout is
+  newest-first; replacement evicts the oldest matching process. Sequential
+  requests keep one process hot while unused burst capacity expires. GetBlob and
+  TreeEntry drain remaining bytes only when the whole object is at most 16 MiB,
+  before returning the owning reader. Canceled requests skip this extra work;
+  large or truncated objects remain dirty and cannot be reused. A ten-wave test
+  of four overlapping readers creates **31 processes with one cache slot versus
+  four with four slots**, including partial reads/draining and cross-request reuse.
+- **Maintenance:** automatic full repacks use cruft packs and MIDX; routine
+  loose-object repacks use geometric factor two and MIDX. Existing full-repack
+  triggers, explicit full/incremental RPC semantics, commit-graphs and alternate
+  locality are retained. Cruft objects are **not expired** by this change,
+  including old unreachable objects; existing loose-object pruning and pool
+  pruning exclusion remain unchanged. This conservative policy can retain more
+  disk space and is not an automatic cruft-expiration scheduler. Git chooses
+  reference packing via `pack-refs --all --auto`; task reporting compares file
+  metadata without reading large packed-refs files into memory.
+  Geometric maintenance refreshes MIDX bitmaps for repositories without
+  alternates, preventing a missing bitmap from triggering a full repack next time.
+- **Directory history:** Git >=2.52 plus an actual `last-modified -h` capability
+  probe selects one `last-modified -t --max-depth=0 -z` traversal. Older or
+  unsupported builds retain per-path log. NUL-framed output supports unusual
+  filenames; map results back into the selected tree order to preserve pagination.
+  Actual traversal errors remain errors. All subprocesses are reaped on errors
+  and cancellation.
+
+Upstream references: pool `6754855a32d2a0b5d0d83073a625baf43ede95d8`,
+`b30aca2369c3ac89116d18af0a3d1149d49dcb41`,
+`8ef2c354eecc275b3eb50a871c4956d202eb8468`,
+`6d566d1f05e34240ccbb9e2fe79d4102a084387c`; drain
+`81fe63f99465af2ecebee5eb051c1393f04813cd`; maintenance
+`d1c0a77c4b8df1bd075488d89c4c13f62f00f471`,
+`b18ae51043f470a170e815bf40750f65da0dcbc7`,
+`ab8b4a46a2e3bcaeae9bde283af43f325eb5f832`,
+`7c5792bd8bca0b6ae93bff81c5c65b20dea5c00c`; last-modified
+`84e8a1166a3150017510357f7d0c369b974f4ae3`,
+`4b605eeb1b34ba8e8dc23d090478c157b1ae1481`,
+`823d9395c1640c214d2389cfdf9a644bb39e8322`.
+The strategy refactor `c0b74cb61` alone does not implement cruft packs.
+
+Validation uses disposable repositories only. Three Linux race-test rounds pass
+for the affected cache, maintenance and RPC tests, including integrity checks,
+MIDX verification, repeated repacks, old unreachable-object recovery, mirror
+clone/restore, cancellation, invalid configurations and alternate-object locality.
+Git 2.47.3 exercises the history fallback; actual Apple Git 2.54 exercises the
+fast path against legacy results, directory/newline paths and existing RPC
+ordering, pagination, glob and non-UTF8 fixtures. The host test-only overlay omits
+unavailable `pgrep` process inspection; goroutine, command-accounting and Wait4
+checks remain enabled. Linux retains all process checks. The cache cancellation
+test now awaits the return watcher before asserting reader closure.
+
+Full Linux gitcmd/catfile/log packages pass race detection. Both Linux and macOS
+`go build ./...` pass. The Git 2.54 fast-path log and relevant commit RPC tests
+also pass three race-test rounds using the host overlay described above.
+
+The checked-in `BenchmarkLastCommitsForPaths` uses 100 paths changed across 100
+commits, with warm catfile reuse. On Apple M3 Pro/Git 2.54/Go 1.26.8, three
+three-iteration samples have medians **3.059 s / 9,880,272 B per operation** for
+per-path log versus **70.8 ms / 836,005 B** for last-modified, including the
+capability probe. Host scheduling is noisy; these microbenchmarks do not measure
+RPC network overhead or establish production P95/P99.
+
+The broad housekeeping suite has four failing subtests, all reproduced with the
+committed implementation: root bypasses the inaccessible-directory fixture,
+and three external prune tests have stale optimization-log expectations. They
+are not reported as a clean full-suite run.
+
+**unpackLimit decision:** leave receive/fetch defaults unchanged. A synthetic
+Apple Git 2.54 experiment sends 30 three-object updates containing 8 KiB random
+blobs. receive limit 100 vs zero takes 2.075 vs 2.064 seconds; zero changes 90
+loose objects into 30 packs and increases apparent object-directory bytes from
+252,310 to 289,316 before maintenance. Geometric/MIDX maintenance takes 87.5 vs
+51.3 ms and leaves one pack in both cases (261,664 vs 261,600 bytes).
+Fetch limit 100 vs zero takes 2.114 vs 1.935 seconds but leaves the same 90 loose
+objects on this system, including with file transport. This does not establish
+the expected fetch storage benefit. These are single synthetic observations,
+not statistically significant latency claims, peak-disk measurements or
+production certification. Re-evaluate zero limits on the deployed Git build and
+representative workloads before changing defaults. The upstream motivation
+includes MVCC, which this fork does not use.
 
 ### GetBlobs and FindLocalBranches performance follow-up (2026-11-14)
 
@@ -228,11 +317,10 @@ clearance. Debian Git's security patch status has not been independently certifi
 
 The following items are **not implemented** in this port:
 
-- Multiple cached processes per repository and draining partially consumed small objects.
-- Geometric/cruft/MIDX housekeeping, automatic pack-refs, and unpackLimit changes.
-- Git >=2.52 last-modified acceleration, remaining branch-list rewrites,
-  tree-entry micro-optimizations and cat-file object-type filtering. The plan requires
-  representative benchmarks and system-Git fallbacks before these changes.
+- Remaining branch-list rewrites, tree-entry micro-optimizations and cat-file
+  object-type filtering, with representative benchmarks and system-Git fallbacks.
+- Production-scale maintenance/storage measurements. Zero unpack limits were
+  evaluated on synthetic repositories and are deliberately not enabled; see below.
 - Deprecated RPC/client replacement, structured dangling-ref errors and other
   coordinated Rails error-contract changes. Existing clients remain compatible.
 - A complete audit of the v15.1..v17.5 interval and optional new upstream features

@@ -89,10 +89,10 @@ func newCache(ttl time.Duration, maxLen int, monitorTicker helper.Ticker) *Proce
 	processCache := &ProcessCache{
 		ttl: ttl,
 		objectReaders: processes{
-			maxLen: maxLen,
+			maxLen: maxLen, maxPerKey: 4,
 		},
 		objectInfoReaders: processes{
-			maxLen: maxLen,
+			maxLen: maxLen, maxPerKey: 4,
 		},
 		catfileCacheCounter: prometheus.NewCounterVec(
 			prometheus.CounterOpts{
@@ -363,7 +363,8 @@ type entry struct {
 }
 
 type processes struct {
-	maxLen int
+	maxLen    int
+	maxPerKey int
 
 	entriesMutex sync.Mutex
 	entries      []*entry
@@ -384,8 +385,13 @@ func (p *processes) Add(k key, value cacheable, expiry time.Time, cancel func())
 	}
 
 	replacedExisting := false
-	if i, ok := p.lookup(k); ok {
-		evicted = append(evicted, p.delete(i))
+	perKey := p.maxPerKey
+	if perKey < 1 {
+		perKey = 1
+	}
+	oldest, _, count := p.lookupKey(k)
+	if count >= perKey {
+		evicted = append(evicted, p.delete(oldest))
 		replacedExisting = true
 	}
 
@@ -413,8 +419,8 @@ func (p *processes) Checkout(k key) (*entry, bool) {
 	p.entriesMutex.Lock()
 	defer p.entriesMutex.Unlock()
 
-	i, ok := p.lookup(k)
-	if !ok {
+	_, i, count := p.lookupKey(k)
+	if count == 0 {
 		return nil, false
 	}
 
@@ -462,14 +468,20 @@ func (p *processes) EntryCount() int {
 
 func (p *processes) head() *entry { return p.entries[0] }
 
-func (p *processes) lookup(k key) (int, bool) {
+// Checkout uses the newest matching process so sequential traffic refreshes
+// only one process and unused members of a previous burst expire naturally.
+func (p *processes) lookupKey(k key) (oldest, newest, count int) {
 	for i, ent := range p.entries {
 		if ent.key == k {
-			return i, true
+			if count == 0 {
+				oldest = i
+			}
+			newest = i
+			count++
 		}
 	}
 
-	return -1, false
+	return
 }
 
 // delete removes the entry at index i from p and returns it. It does not close

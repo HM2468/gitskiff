@@ -125,6 +125,25 @@ func repackIfNeeded(ctx context.Context, repo *localrepo.Repo) (bool, RepackObje
 	if !repackNeeded {
 		return false, RepackObjectsConfig{}, nil
 	}
+	// Keep the existing full-repack triggers and explicit RPC behaviour. Routine
+	// loose-object maintenance instead merges small packs geometrically. Do not
+	// expire cruft here: pools and concurrent writers may still need those objects.
+	cfg.Cruft = cfg.FullRepack
+	cfg.Geometric = !cfg.FullRepack
+	cfg.WriteMultiPackIndex = true
+	if cfg.Geometric {
+		alternatePath, err := repo.InfoAlternatesPath()
+		if err != nil {
+			return false, RepackObjectsConfig{}, err
+		}
+		_, err = os.Stat(alternatePath)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return false, RepackObjectsConfig{}, err
+		}
+		// A rewritten MIDX needs a fresh bitmap. Otherwise the next run would
+		// mistake the removed bitmap for a reason to perform a full repack.
+		cfg.WriteBitmap = errors.Is(err, os.ErrNotExist)
+	}
 
 	if err := RepackObjects(ctx, repo, cfg); err != nil {
 		return false, RepackObjectsConfig{}, err
@@ -177,8 +196,7 @@ func needsRepacking(repo *localrepo.Repo) (bool, RepackObjectsConfig, error) {
 	// case they're missing.
 	//
 	// There is one exception: repositories which are connected to an object pool must not have
-	// a bitmap on their own. We do not yet use multi-pack indices, and in that case Git can
-	// only use one bitmap. We already generate this bitmap in the pool, so member of it
+	// a bitmap on their own. We generate this bitmap in the pool, so members of it
 	// shouldn't have another bitmap on their own.
 	if !hasBitmap && !hasAlternate {
 		return true, RepackObjectsConfig{
@@ -407,60 +425,10 @@ func packRefsIfNeeded(ctx context.Context, repo *localrepo.Repo) (bool, error) {
 	if err != nil {
 		return false, fmt.Errorf("getting repository path: %w", err)
 	}
-	refsPath := filepath.Join(repoPath, "refs")
-
-	looseRefs := int64(0)
-	if err := filepath.WalkDir(refsPath, func(path string, entry fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-
-		if !entry.IsDir() {
-			looseRefs++
-		}
-
-		return nil
-	}); err != nil {
-		return false, fmt.Errorf("counting loose refs: %w", err)
-	}
-
-	// If there aren't any loose refs then there is nothing we need to do.
-	if looseRefs == 0 {
-		return false, nil
-	}
-
-	packedRefsSize := int64(0)
-	if stat, err := os.Stat(filepath.Join(repoPath, "packed-refs")); err != nil {
-		if !errors.Is(err, os.ErrNotExist) {
-			return false, fmt.Errorf("getting packed-refs size: %w", err)
-		}
-	} else {
-		packedRefsSize = stat.Size()
-	}
-
-	// Packing loose references into the packed-refs file scales with the number of references
-	// we're about to write. We thus decide whether we repack refs by weighing the current size
-	// of the packed-refs file against the number of loose references. This is done such that we
-	// do not repack too often on repositories with a huge number of references, where we can
-	// expect a lot of churn in the number of references.
-	//
-	// As a heuristic, we repack if the number of loose references in the repository exceeds
-	// `log(packed_refs_size_in_bytes/100)/log(1.15)`, which scales as following (number of refs
-	// is estimated with 100 bytes per reference):
-	//
-	// - 1kB ~ 10 packed refs: 16 refs
-	// - 10kB ~ 100 packed refs: 33 refs
-	// - 100kB ~ 1k packed refs: 49 refs
-	// - 1MB ~ 10k packed refs: 66 refs
-	// - 10MB ~ 100k packed refs: 82 refs
-	// - 100MB ~ 1m packed refs: 99 refs
-	//
-	// We thus allow roughly 16 additional loose refs per factor of ten of packed refs.
-	//
-	// This heuristic may likely need tweaking in the future, but should serve as a good first
-	// iteration.
-	if int64(math.Max(16, math.Log(float64(packedRefsSize)/100)/math.Log(1.15))) > looseRefs {
-		return false, nil
+	packedRefsPath := filepath.Join(repoPath, "packed-refs")
+	before, err := os.Stat(packedRefsPath)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return false, err
 	}
 
 	var stderr bytes.Buffer
@@ -468,10 +436,18 @@ func packRefsIfNeeded(ctx context.Context, repo *localrepo.Repo) (bool, error) {
 		Name: "pack-refs",
 		Flags: []gitcmd.Option{
 			gitcmd.Flag{Name: "--all"},
+			gitcmd.Flag{Name: "--auto"},
 		},
 	}, gitcmd.WithStderr(&stderr)); err != nil {
 		return false, fmt.Errorf("packing refs: %w, stderr: %q", err, stderr.String())
 	}
 
-	return true, nil
+	after, err := os.Stat(packedRefsPath)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return false, err
+	}
+	if before == nil || after == nil {
+		return before != after, nil
+	}
+	return !os.SameFile(before, after) || before.Size() != after.Size() || !before.ModTime().Equal(after.ModTime()), nil
 }

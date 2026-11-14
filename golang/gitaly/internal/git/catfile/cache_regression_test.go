@@ -45,6 +45,43 @@ func TestCacheReusesProcessAcrossSessions(t *testing.T) {
 	cache.cachedProcessDone.L.Unlock()
 }
 
+func TestCacheReusesFourConcurrentReaders(t *testing.T) {
+	t.Run("single slot baseline", func(t *testing.T) { testCacheConcurrentReaders(t, 1, 31) })
+	t.Run("four slots", func(t *testing.T) { testCacheConcurrentReaders(t, 4, 4) })
+}
+
+func testCacheConcurrentReaders(t *testing.T, capacity int, expectedProcesses float64) {
+	cfg, repo, _ := testcfg.BuildWithRepo(t)
+	cache := newCache(time.Hour, 32, helper.NewManualTicker())
+	cache.objectReaders.maxPerKey = capacity
+	t.Cleanup(cache.Stop)
+	cache.cachedProcessDone = sync.NewCond(&sync.Mutex{})
+	executor := newRepoExecutor(t, cfg, repo)
+	for wave := 0; wave < 10; wave++ {
+		var cancels []context.CancelFunc
+		for request := 0; request < 4; request++ {
+			ctx, cancel := context.WithCancel(testhelper.Context(t))
+			t.Cleanup(cancel)
+			cancels = append(cancels, cancel)
+			reader, err := cache.ObjectReader(ctx, executor)
+			require.NoError(t, err)
+			object, err := reader.Object(ctx, "HEAD")
+			require.NoError(t, err)
+			_, err = object.Read(make([]byte, 1))
+			require.NoError(t, err)
+			require.NoError(t, DrainSmallObject(ctx, object))
+		}
+		for _, cancel := range cancels {
+			cache.cachedProcessDone.L.Lock()
+			cancel()
+			cache.cachedProcessDone.Wait()
+			cache.cachedProcessDone.L.Unlock()
+		}
+		require.Equal(t, capacity, cache.objectReaders.EntryCount())
+	}
+	require.Equal(t, expectedProcesses, testutil.ToFloat64(cache.totalCatfileProcesses))
+}
+
 type blockingCacheable struct {
 	started chan struct{}
 	release chan struct{}

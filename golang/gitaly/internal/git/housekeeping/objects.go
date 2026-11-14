@@ -2,6 +2,7 @@ package housekeeping
 
 import (
 	"context"
+	"fmt"
 
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
@@ -16,6 +17,12 @@ const (
 
 // RepackObjectsConfig is configuration for RepackObjects.
 type RepackObjectsConfig struct {
+	// Geometric merges small packs with a factor of two instead of rewriting all packs.
+	Geometric bool
+	// Cruft retains unreachable objects in a cruft pack without expiring them.
+	Cruft bool
+	// WriteMultiPackIndex enables lookup and optional bitmaps across packs.
+	WriteMultiPackIndex bool
 	// FullRepack determines whether all reachable objects should be repacked into a single
 	// packfile. This is much less efficient than doing incremental repacks, which only soak up
 	// all loose objects into a new packfile.
@@ -30,12 +37,24 @@ type RepackObjectsConfig struct {
 // objects are repacked is determined via the RepackObjectsConfig.
 func RepackObjects(ctx context.Context, repo *localrepo.Repo, cfg RepackObjectsConfig) error {
 	var options []gitcmd.Option
-	if cfg.FullRepack {
+	if cfg.Geometric && (cfg.FullRepack || cfg.Cruft) || cfg.Cruft && !cfg.FullRepack || cfg.WriteBitmap && !cfg.FullRepack && !cfg.WriteMultiPackIndex {
+		return fmt.Errorf("incompatible repack configuration")
+	}
+	if cfg.Geometric {
+		options = append(options, gitcmd.ValueFlag{Name: "--geometric", Value: "2"}, gitcmd.Flag{Name: "-l"})
+	} else if cfg.FullRepack {
+		mode := "-A"
+		if cfg.Cruft {
+			mode = "--cruft"
+		}
 		options = append(options,
-			gitcmd.Flag{Name: "-A"},
+			gitcmd.Flag{Name: mode},
 			gitcmd.Flag{Name: "--pack-kept-objects"},
 			gitcmd.Flag{Name: "-l"},
 		)
+	}
+	if cfg.WriteMultiPackIndex {
+		options = append(options, gitcmd.Flag{Name: "--write-midx"})
 	}
 
 	if err := repo.ExecAndWait(ctx, gitcmd.Command{
