@@ -42,6 +42,12 @@ FindRemoteRootRefRequest=6, FindRemoteRepositoryRequest=3, and the nested
 UpdateRemoteMirrorRequest.Remote=4. Roll out the updated Gitaly server before the
 Rails client: an older server ignores these fields and cannot enforce DNS pinning.
 
+`golang/git-gate` imports this module through a local replacement and must also
+declare Go 1.26.8. Keeping the minimum versions in sync lets a Go 1.26.2 launcher
+with `GOTOOLCHAIN=auto` select the required toolchain before loading dependencies.
+Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize its
+module graph and checksums as well.
+
 ## Verification
 
 Tests run in the existing `gitskiff/ci:dev` Linux container, using the downloaded
