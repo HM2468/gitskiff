@@ -37,11 +37,12 @@ class ComposeConfigurationTest < Minitest::Test
   def test_dev_starts_the_complete_stack_without_customer_config
     FileUtils.rm(File.join(@dir, 'config.yml'))
     services = config('dev').fetch('services')
-    assert_equal (APPLICATIONS + %w[postgres14 redis minio minio-setup mailpit]).sort, services.keys.sort
+    assert_equal (APPLICATIONS + %w[postgres18 redis minio minio-setup mailpit]).sort, services.keys.sort
     %w[rails gitaly-1 git-gate lfsd mcp].each do |name|
       assert_equal "gitskiff/#{name == 'gitaly-1' ? 'gitaly' : name}:dev", services.fetch(name).fetch('image')
     end
-    assert_equal 'postgres14', services.dig('rails', 'environment', 'DB_HOST')
+    assert_equal 'postgres18', services.dig('rails', 'environment', 'DB_HOST')
+    assert_postgres18(services)
     assert_equal 'mailpit', services.dig('rails', 'environment', 'SMTP_ADDRESS')
     assert_equal 'gitskiff.test', services.dig('mcp', 'environment', 'GITSKIFF_HOST')
     assert_equal '2222', services.dig('rails', 'environment', 'GITSKIFF_SSH_PORT')
@@ -62,7 +63,7 @@ class ComposeConfigurationTest < Minitest::Test
     project = config('dev', ci: true)
     services = project.fetch('services')
     assert_equal 'gitskiff-dev', project.fetch('name')
-    assert_equal (APPLICATIONS + %w[postgres14 redis minio minio-setup mailpit] + JENKINS_STACK).sort, services.keys.sort
+    assert_equal (APPLICATIONS + %w[postgres18 redis minio minio-setup mailpit] + JENKINS_STACK).sort, services.keys.sort
     assert_equal 'service_completed_successfully', services.dig('jenkins', 'depends_on', 'jenkins-init', 'condition')
     assert_equal 'tcp://docker:2376', services.dig('jenkins-agent', 'environment', 'DOCKER_HOST')
     assert_includes services.dig('registry', 'networks', 'default', 'aliases'), 'registry.gitskiff.test'
@@ -110,12 +111,13 @@ class ComposeConfigurationTest < Minitest::Test
 
   def test_optional_database_is_explicit_and_not_published
     services = config('prod', infra: true, profiles: [ 'postgres' ]).fetch('services')
-    assert services.key?('postgres14')
+    assert services.key?('postgres18')
+    assert_postgres18(services)
     refute services.key?('mailpit')
     refute services.key?('redis')
     refute services.key?('minio')
-    refute services.fetch('postgres14').key?('ports')
-    assert_equal 'service_healthy', services.dig('rails', 'depends_on', 'postgres14', 'condition')
+    refute services.fetch('postgres18').key?('ports')
+    assert_equal 'service_healthy', services.dig('rails', 'depends_on', 'postgres18', 'condition')
   end
 
   def test_prod_rejects_missing_database_credentials
@@ -159,6 +161,14 @@ class ComposeConfigurationTest < Minitest::Test
   end
 
   private
+
+  def assert_postgres18(services)
+    postgres = services.fetch('postgres18')
+    assert_equal 'postgres:18-alpine', postgres.fetch('image')
+    mount = postgres.fetch('volumes').find { |volume| volume['target'] == '/var/lib/postgresql' }
+    refute_nil mount, 'PG 18 must persist its versioned data directory'
+    assert_equal File.join(@dir, 'data/postgres18'), mount.fetch('source')
+  end
 
   # Builds talk only to the stack's DinD daemon, and nothing is published
   # beyond the host loopback.

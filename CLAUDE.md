@@ -13,7 +13,7 @@ Git hosting platform, independently developed by its author, providing repositor
 | Language | Ruby **4.0.9** (RVM) |
 | Go (golang/*) | Go **1.26**+ — minimum for all four projects (gitaly, git-gate, git-hook, git-lfs); docker builds use `gitskiff/go-base` (`docker/Dockerfile.go-base`: debian:trixie-slim + Go tarball, `GO_VERSION`) |
 | Framework | Rails **8.1.4.1** |
-| Database | PostgreSQL 14 |
+| Database | PostgreSQL 18 |
 | Cache / Queue | Redis + Sidekiq + sidekiq-cron |
 | Git backend | Gitaly (vendored at `vendor/gems/gitaly`, gRPC) |
 | Auth | Devise + Doorkeeper (OAuth2) + Pundit |

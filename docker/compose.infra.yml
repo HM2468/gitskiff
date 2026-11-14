@@ -3,15 +3,15 @@
 #   ./compose.sh prod --infra --profile postgres up -d
 services:
 
-  postgres14:
-    extends: { file: config.yml, service: postgres14 }
+  postgres18:
+    extends: { file: config.yml, service: postgres18 }
     restart: unless-stopped
-    image: postgres:14-alpine
+    image: postgres:18-alpine
     profiles: [postgres]
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in docker/.env}
     volumes:
-      - ${DATA_DIR:?set DATA_DIR in docker/.env}/postgres14:/var/lib/postgresql/data
+      - ${DATA_DIR:?set DATA_DIR in docker/.env}/postgres18:/var/lib/postgresql
       - ./postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\""]
@@ -58,11 +58,11 @@ services:
 
   rails:
     depends_on:
-      postgres14: { condition: service_healthy, required: false }
+      postgres18: { condition: service_healthy, required: false }
       redis: { condition: service_healthy, required: false }
   lfsd:
     depends_on:
-      postgres14: { condition: service_healthy, required: false }
+      postgres18: { condition: service_healthy, required: false }
       redis: { condition: service_healthy, required: false }
   gitaly-1:
     depends_on:

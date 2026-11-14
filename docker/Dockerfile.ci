@@ -14,7 +14,7 @@
 #               MinIO with `docker run`)
 #   image       docker buildx bake (CD, main only)
 #
-# External services come from the pipeline, not this image: PostgreSQL 14
+# External services come from the pipeline, not this image: PostgreSQL 18
 # (DB_HOST / DB_PORT / DB_USERNAME / DB_PASSWORD), Redis (REDIS_URL) and a
 # Docker daemon (DOCKER_HOST) for the MinIO container and image builds.
 #

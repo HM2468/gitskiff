@@ -2,7 +2,7 @@
 # Creates the GitSkiff databases. The postgres image runs it automatically
 # only on an empty data directory (first init); it is idempotent, so it can
 # also be re-run by hand on an existing one:
-#   docker exec postgres14 /docker-entrypoint-initdb.d/init.sh
+#   docker exec postgres18 /docker-entrypoint-initdb.d/init.sh
 #
 # Database names come from the same values rails and lfsd use (docker/config.yml,
 # passed by compose.yml):

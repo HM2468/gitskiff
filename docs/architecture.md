@@ -233,7 +233,7 @@ sources with the shared `gitskiff/go-base` toolchain image
 | ------------------ | -------------------------------------------------------------------- |
 | Language           | Ruby **4.0.9**, Go **1.26**+                                         |
 | Framework          | Rails **8.1.4.1**                                                      |
-| Database           | PostgreSQL 14                                                        |
+| Database           | PostgreSQL 18                                                        |
 | Cache / Queue      | Redis + Sidekiq                                                      |
 | Git backend        | GitLab Gitaly (reused in `golang/gitaly`)                            |
 | Git access gateway | Go (`golang/git-gate`), adapted with reference to GitLab Shell       |

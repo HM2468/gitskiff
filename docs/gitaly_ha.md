@@ -146,7 +146,7 @@ token = "${GITSKIFF_INTERNAL_TOKEN}"
 # Required: the repository store (generations, assignments, primaries) lives
 # in PostgreSQL even when the replication queue is in Redis
 [database]
-host = "postgres14"
+host = "postgres18"
 port = 5432
 user = "postgres"
 password = "..."

@@ -7,7 +7,7 @@ x-site: &site
   GITSKIFF_HOST: gitskiff.test
   GITSKIFF_PROTOCOL: http
 x-db: &db
-  DB_HOST: postgres14
+  DB_HOST: postgres18
   DB_PORT: "5432"
   DB_USERNAME: postgres
   DB_PASSWORD: ${DB_PASSWORD:-gitskiff-dev}
@@ -55,7 +55,7 @@ services:
       RAILS_MAX_THREADS: "5"
       SIDEKIQ_CONCURRENCY: "2"
     depends_on:
-      postgres14: { condition: service_healthy }
+      postgres18: { condition: service_healthy }
       redis: { condition: service_healthy }
       minio-setup: { condition: service_completed_successfully }
 
@@ -77,7 +77,7 @@ services:
       <<: [*site, *db, *redis, *storage]
       LFS_DB_NAME: gitskiff_lfs
     depends_on:
-      postgres14: { condition: service_healthy }
+      postgres18: { condition: service_healthy }
       redis: { condition: service_healthy }
       minio-setup: { condition: service_completed_successfully }
 
@@ -88,8 +88,8 @@ services:
     depends_on:
       redis: { condition: service_healthy }
 
-  postgres14:
-    image: postgres:14-alpine
+  postgres18:
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${DB_PASSWORD:-gitskiff-dev}
@@ -97,7 +97,7 @@ services:
       LFS_DB_NAME: gitskiff_lfs
       PRAEFECT_DB_NAME: gitskiff_praefect
     volumes:
-      - ${DATA_DIR}/postgres14:/var/lib/postgresql/data
+      - ${DATA_DIR}/postgres18:/var/lib/postgresql
       - ./postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]

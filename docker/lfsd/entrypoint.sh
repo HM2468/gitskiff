@@ -8,7 +8,7 @@ set -Eeu -o pipefail
 secret() { [ -n "${!1:-}" ] || [ ! -r "/run/gitskiff/secrets/$2" ] || export "$1=$(< "/run/gitskiff/secrets/$2")"; }
 secret GITSKIFF_INTERNAL_TOKEN internal_token
 
-# disable: the bundled postgres14 has no TLS
+# disable: the bundled postgres18 has no TLS
 export DB_SSLMODE="${DB_SSLMODE:-disable}"
 export GITSKIFF_URL="${GITSKIFF_PROTOCOL:-http}://${GITSKIFF_HOST:-}"
 

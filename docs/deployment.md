@@ -190,7 +190,7 @@ flowchart LR
 | `gitaly-<n>` | `gitskiff/gitaly` | `gitaly`, with `git-hook` as its custom hooks | repositories (volume) | add storage nodes, see [Scaling gitaly](#scaling-gitaly) |
 | `lfsd` | `gitskiff/lfsd` | `lfsd` | none with the S3 backend | replicas |
 | `mcp` | `gitskiff/mcp` | `gitskiff-mcp` | none | replicas |
-| `postgres` | `postgres:14-alpine` | PostgreSQL (Rails, git-lfs and Praefect databases) | data volume | managed database / replicas |
+| `postgres` | `postgres:18-alpine` | PostgreSQL (Rails, git-lfs and Praefect databases) | data volume | managed database / replicas |
 | `redis` | `redis:alpine` | Redis (cache, Sidekiq queues, gate auth cache) | AOF volume | single |
 | `minio` | `minio/minio` | S3-compatible object storage | data volume | drop it when using AWS S3 or another S3 service |
 
@@ -312,7 +312,7 @@ with the existing operator file after upgrades.
 
 ### External services by default
 
-- **PostgreSQL:** configure a reachable PostgreSQL 14+ host/user and suitable
+- **PostgreSQL:** configure a reachable PostgreSQL 18+ host/user and suitable
   `sslmode` in `config.yml`; the password stays in `.env`. Create the empty
   Rails and LFS databases, owned by the configured user. Rails applies its
   migrations on operator-started container boot; LFS migrates its own tables.
@@ -339,7 +339,7 @@ and enable only the required profiles:
 ./compose.sh prod --infra --profile postgres --profile redis --profile minio up -d
 ```
 
-For enabled services, set `database.host=postgres14` and `sslmode=disable`,
+For enabled services, set `database.host=postgres18` and `sslmode=disable`,
 `redis.host=redis`, or `object_storage.endpoint=http://minio:9000` as
 appropriate in `config.yml`. Match the storage access key to MinIO's
 configured user, and provide a reachable public storage endpoint. Optional
@@ -353,6 +353,16 @@ and profile arguments for subsequent operations. Legacy
 `COMPOSE_PROFILES=postgres,redis,minio,mailpit` cannot load infrastructure
 without `--infra`; remove obsolete profile entries when updating the
 operator env file.
+
+The bundled database uses PostgreSQL 18. Its bind mount is
+`${DATA_DIR}/postgres18:/var/lib/postgresql`, with database files in
+`18/docker` inside that directory. Existing PG 14 deployments must back up
+and migrate all databases (Rails, LFS, and Praefect) with dump/restore or
+`pg_upgrade` before switching over. Stop application writes during the final
+backup and restore, update `config.yml`'s service name and `database.host`
+from `postgres14` to `postgres18`, and restore into the new PG 18 instance.
+Keep the old `postgres14` directory until the restored data is verified;
+renaming it does not upgrade the database files.
 
 ### Upgrade an existing all-in-one Compose deployment
 
@@ -384,7 +394,7 @@ included: without it the encrypted columns cannot be read.
 |---|---|---|
 | `repositories/` | gitaly-1 | Git repositories |
 | `minio/` | minio | Object storage: attachments, LFS objects, avatars, images |
-| `postgres14/` | postgres14 | Rails, git-lfs and Praefect databases (bundled PostgreSQL only) |
+| `postgres18/` | postgres18 | Rails, git-lfs and Praefect databases (bundled PostgreSQL only) |
 | `redis/` | redis | AOF: Sidekiq queues, runtime settings (`new_namespace_list`) |
 | `secrets/` | init-secrets | Generated internal secrets, see [Secrets](#secrets) |
 | `gate-keys/` | git-gate | SSH host key |
@@ -430,7 +440,7 @@ above.
   `PRAEFECT_DB_NAME` databases)
   runs automatically only on an empty data directory. It is idempotent, so on
   an existing one run it by hand to add a missing database:
-  `./compose.sh prod --infra --profile postgres exec postgres14 /docker-entrypoint-initdb.d/init.sh`
+  `./compose.sh prod --infra --profile postgres exec postgres18 /docker-entrypoint-initdb.d/init.sh`
 - `docker/golang/` is no longer used.
 - `compose.override.yml` is gone: the settings moved to `config.yml`, the
   passwords to `.env` (old `x-config`: url → `site.host` / `site.protocol`,

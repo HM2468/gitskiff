@@ -111,7 +111,7 @@ pipeline {
         script {
           gitskiff.check('test') {
             // Throwaway services, removed when the closures exit
-            docker.image('postgres:14-alpine').withRun('-p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=gitskiff-ci') { pg ->
+            docker.image('postgres:18-alpine').withRun('-p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=gitskiff-ci') { pg ->
               docker.image('redis:alpine').withRun('-p 127.0.0.1:6379:6379') { redis ->
                 inCi {
                   sh '''

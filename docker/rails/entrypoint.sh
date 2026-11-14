@@ -11,7 +11,7 @@ set -Ee -o pipefail
 START_SIDEKIQ="${START_SIDEKIQ:-true}"
 
 RAILS_ENV="${RAILS_ENV:-production}"
-DB_HOST="${DB_HOST:-postgres14}"
+DB_HOST="${DB_HOST:-postgres18}"
 DB_PORT="${DB_PORT:-5432}"
 REDIS_HOST="${REDIS_HOST:-redis}"
 REDIS_PORT="${REDIS_PORT:-6379}"

@@ -39,8 +39,8 @@ bin/dev               # starts everything; open http://gitskiff.test
 ### macOS
 
 ```shell
-brew install gcc cmake zstd openssl postgresql@14 redis libsodium re2 icu4c shared-mime-info gettext go
-brew services start postgresql@14
+brew install gcc cmake zstd openssl postgresql@18 redis libsodium re2 icu4c shared-mime-info gettext go
+brew services start postgresql@18
 brew services start redis
 ```
 
@@ -50,12 +50,15 @@ brew services start redis
 
 ### Ubuntu 22.04
 
+Enable the [PostgreSQL Apt repository](https://www.postgresql.org/download/linux/ubuntu/)
+first; Ubuntu 22.04's default repository does not provide PostgreSQL 18.
+
 ```shell
 apt-get install -y --no-install-recommends \
   build-essential libjemalloc-dev libre2-dev cmake \
   libsodium-dev libpq-dev libssl-dev libvips-dev \
   python3-docutils procps logrotate gettext-base \
-  postgresql-14 redis-server
+  postgresql-18 redis-server
 ```
 
 Install Go 1.26+ from https://go.dev/dl/. Only install mkcert if you opt in to [Local HTTPS](#local-https).

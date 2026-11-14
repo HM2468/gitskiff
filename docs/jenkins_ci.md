@@ -43,7 +43,7 @@ host (macOS: the Linux VM of Docker Desktop / OrbStack)
        ├── jenkins-agent   SSH build agent "docker-agent" (label docker), docker CLI only
        ├── docker          Docker-in-Docker daemon used by every build (TLS :2376)
        │     └── per build: gitskiff/ci check container (--network host)
-       │                    + postgres:14 / redis sidecars + Procfile.test's MinIO
+       │                    + postgres:18 / redis sidecars + Procfile.test's MinIO
        └── registry        Distribution registry, registry.gitskiff.test:5001  127.0.0.1:5001
 ```
 
@@ -93,7 +93,7 @@ Two details make the Jenkinsfile work against a separate daemon:
 | `internal-api-stub`, `gitaly`, `http-gate`, `ssh-gate`, `lfsd`, `test` | Processes in the check container, built from the checked-out source | `127.0.0.1:9995`–`9999` and the ssh-gate port |
 | `nginx` | `docker run --rm --name gitskiff-test-nginx` from the check container (`bin/integration-nginx`, `host` network on DinD): the production gateway config in front of the gates | `127.0.0.1:9993` / `9992` |
 | `minio` | `docker run --rm --name gitskiff-test-minio` from the check container, i.e. a sibling container on the DinD daemon | `127.0.0.1:9100` / `9101` |
-| PostgreSQL 14, Redis (not in Procfile.test) | `withRun` sidecars on the DinD daemon | `127.0.0.1:5432` / `6379` |
+| PostgreSQL 18, Redis (not in Procfile.test) | `withRun` sidecars on the DinD daemon | `127.0.0.1:5432` / `6379` |
 
 The git, LFS and SSH cases enter through that nginx, exactly as in a local
 run; in-process Web/API cases call the app directly.
@@ -151,7 +151,7 @@ the stack's registry.
 | their bases `jenkins/jenkins:2.580.1-lts-jdk21`, `jenkins/ssh-agent:9.3.1-jdk21`, `docker:28-cli` | `docker/build-ci.sh` | Docker Hub, pulled by the build | at build time |
 | `docker:28-dind`, `registry:3.1.2` | host daemon | Docker Hub, pulled by Compose | first `up` |
 | `gitskiff/ci:dev` (the check image, `CI_IMAGE`) | DinD daemon (every check container) | built on the host by `docker/build-ci.sh`, pushed by `docker/build-ci.sh --push` to `127.0.0.1:5001`; DinD pulls it as `registry.gitskiff.test:5001/gitskiff/ci:dev` | the `prepare` stage pulls it on every build, so a new push takes effect on the next build |
-| `postgres:14-alpine`, `redis:alpine` (sidecars), `minio/minio`, `nginx:alpine` (Procfile.test) | DinD daemon | Docker Hub, pulled by DinD | first build that needs them; cached in the `jenkins_docker_data` volume afterwards |
+| `postgres:18-alpine`, `redis:alpine` (sidecars), `minio/minio`, `nginx:alpine` (Procfile.test) | DinD daemon | Docker Hub, pulled by DinD | first build that needs them; cached in the `jenkins_docker_data` volume afterwards |
 
 Both addresses of the registry point at the same `registry` service: the
 host pushes through its published port `127.0.0.1:5001` (loopback registries
@@ -190,7 +190,7 @@ running; use `dev --ci` instead of `ci` for the combined stack:
 
 ```bash
 # Jenkinsfile sidecars of the test stage
-docker/compose.sh ci exec docker docker pull postgres:14-alpine
+docker/compose.sh ci exec docker docker pull postgres:18-alpine
 docker/compose.sh ci exec docker docker pull redis:alpine
 # Procfile.test containers: throwaway MinIO, integration nginx
 docker/compose.sh ci exec docker docker pull minio/minio
@@ -363,7 +363,7 @@ Defined by the root `Jenkinsfile`; parameters come from the seeded job:
 | `i18n` | `i18n-tasks missing` + `check-normalized` | — |
 | `api-docs` | `bin/rails api:docs:check` | — |
 | `go-test` | `make test` in `golang/git-gate` and `golang/git-lfs` | — |
-| `test` | build gitaly + git-hook, then `bin/test` | PostgreSQL 14, Redis; MinIO from `Procfile.test` |
+| `test` | build gitaly + git-hook, then `bin/test` | PostgreSQL 18, Redis; MinIO from `Procfile.test` |
 
 Every check stage is one Gitskiff check (`gitskiff.check('<stage>')`): it
 runs only when the trigger requested it, reports its result, and catches its

@@ -94,7 +94,7 @@ docker/compose.sh dev up -d
 
 # Open a Rails console or PostgreSQL shell without installing host tools.
 docker/compose.sh dev exec rails bin/rails console
-docker/compose.sh dev exec postgres14 psql -U postgres -d gitskiff_dev
+docker/compose.sh dev exec postgres18 psql -U postgres -d gitskiff_dev
 
 # Stop containers; bind-mounted databases/repositories/secrets remain.
 docker/compose.sh dev down

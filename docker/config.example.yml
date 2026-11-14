@@ -35,11 +35,11 @@ x-config:
     ssh: &ssh_port "2222"
 
   database:
-    # Customer-managed PostgreSQL (14+) by default. Its address and user go
+    # Customer-managed PostgreSQL (18+) by default. Its address and user go
     # here, the password in .env; create the databases first, owned by the user
     # (postgres/init.sh shows how). The containers must reach the host.
     # Optional container DB: load compose.infra.yml with --profile postgres,
-    # use host postgres14 and sslmode disable; never add it to prod defaults.
+    # use host postgres18 and sslmode disable; never add it to prod defaults.
     host: &db_host db.example.com
     port: &db_port "5432"
     username: &db_username postgres
@@ -117,7 +117,7 @@ services:
       - { target: 443, published: *https_port }
       - { target: 22, published: *ssh_port }
 
-  postgres14:
+  postgres18:
     environment:
       POSTGRES_USER: *db_username
       # Read by postgres/init.sh
