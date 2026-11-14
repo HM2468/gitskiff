@@ -228,6 +228,28 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
     assert_response :bad_request
   end
 
+  # A patch over GitObject::Diff.patch_hard_limit_bytes arrives without a body:
+  # both diff views must say so (and link the file) instead of an empty block.
+  def test_too_large_diff_shows_a_notice_on_compare_and_commit_pages
+    branch = 'large-diff'
+    content = (1..12_000).map { |i| "generated line #{i}\n" }.join
+    assert_operator content.bytesize, :>, GitObject::Diff.patch_hard_limit_bytes
+    IntegrationTests::Fixtures.commit(repo, branch:, user: administrator, message: 'itest: add large file',
+                                            files: [ { method: 'add', path: 'large.txt', content: } ])
+    sign_in bob
+    notice = I18n.t('repos.commits.show.diff_too_large')
+
+    get "#{base}/compare/#{main}...#{branch}"
+    assert_response :success
+    assert_includes response.body, notice
+    assert_includes response.body, I18n.t('repos.commits.show.view_file')
+    refute_includes response.body, 'generated line 1', 'no patch body is rendered'
+
+    get "#{base}/commit/#{head_commit(branch).id}"
+    assert_response :success
+    assert_includes response.body, notice
+  end
+
   # --- access --------------------------------------------------------------------------
 
   def test_private_repo_pages_reject_non_members

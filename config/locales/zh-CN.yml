@@ -164,11 +164,11 @@ zh-CN:
         general:
           description: 实例的基本信息。
           fields:
-            site_name: 站点名称
             show_contribution_calendar: 显示协作活动日历
+            site_name: 站点名称
           hints:
-            site_name: 显示在邮件主题和页脚中。
             show_contribution_calendar: 关闭仅隐藏日历，不会停止记录活动。
+            site_name: 显示在邮件主题和页脚中。
           title: 基本信息
         limits:
           description: 实例级的 Git 操作上限。
@@ -177,7 +177,8 @@ zh-CN:
             repo_concurrency_quota: 单用户并发 Git 操作数
             repo_import_daily_limit: 每日导入仓库数
           hints:
-            bulk_push_refs_threshold: 单次推送的分支和标签变更数达到此值时，合并为一条活动并跳过推送 Webhook 和 IM 通知；CI 不受影响。默认 10，包含等于。
+            bulk_push_refs_threshold: 单次推送的分支和标签变更数达到此值时，合并为一条活动并跳过推送 Webhook 和 IM
+              通知；CI 不受影响。默认 10，包含等于。
             repo_concurrency_quota: 单个用户可同时执行的 Git 操作（克隆、拉取、推送）数量上限，由授权 API 下发给各 Git
               网关执行。
           title: 上限
@@ -858,7 +859,7 @@ zh-CN:
           review: 审核
           test: 测试
         push:
-          bulk: "推送了 %{count} 个引用"
+          bulk: 推送了 %{count} 个引用
           delete: 删除
           force_push: 强制推送
           pushed_to: 推送到
@@ -1548,6 +1549,7 @@ zh-CN:
         copy_sha: 复制 SHA
         deleted: 删除
         deletions: "-%{count}"
+        diff_too_large: 差异过大，不予显示。
         expand_all: 展开全部行
         expand_file: 展开文件
         expand_sidebar: 展开文件树
@@ -1560,6 +1562,7 @@ zh-CN:
         split: 并排视图
         unified: 行内视图
         verified: 已验证
+        view_file: 查看文件
       unknown_date: 未知日期
       view_all_users: 查看所有用户的提交
     compare:
@@ -3279,8 +3282,8 @@ zh-CN:
       contribution_less: 少
       contribution_more: 多
       contributions: 协作活动
-      contributions_description: 展示你在 Gitskiff 中进行的仓库、ticket、pull request 和知识库操作。次数表示操作活跃情况，不代表工作量。
       contributions_count: 最近一年贡献：%{count} 次
+      contributions_description: 展示你在 Gitskiff 中进行的仓库、ticket、pull request 和知识库操作。次数表示操作活跃情况，不代表工作量。
       current_streak: 最近连续贡献：%{n} 天
       days: 天
       loading: 加载中…

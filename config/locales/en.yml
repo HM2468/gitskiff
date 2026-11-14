@@ -179,11 +179,12 @@ en:
         general:
           description: Basic information about this instance.
           fields:
-            site_name: Site name
             show_contribution_calendar: Show contribution calendar
+            site_name: Site name
           hints:
+            show_contribution_calendar: Hide the calendar without stopping activity
+              recording.
             site_name: Shown in mail subjects and footers.
-            show_contribution_calendar: Hide the calendar without stopping activity recording.
           title: General
         limits:
           description: Instance-wide limits for git operations.
@@ -192,7 +193,9 @@ en:
             repo_concurrency_quota: Git operations per user (concurrency)
             repo_import_daily_limit: Repository imports per day
           hints:
-            bulk_push_refs_threshold: At this many branch/tag changes per push, create one summary and skip push/tag webhook and IM deliveries. CI remains enabled. Default 10; inclusive.
+            bulk_push_refs_threshold: At this many branch/tag changes per push, create
+              one summary and skip push/tag webhook and IM deliveries. CI remains
+              enabled. Default 10; inclusive.
             repo_concurrency_quota: How many concurrent git operations (clone, fetch,
               push) one user may run; the authorize API hands this limit to the git
               gates.
@@ -938,7 +941,7 @@ en:
           review: Review
           test: Test
         push:
-          bulk: "Pushed %{count} references"
+          bulk: Pushed %{count} references
           delete: Delete
           force_push: Force push
           pushed_to: Pushed to
@@ -1697,6 +1700,7 @@ en:
         copy_sha: Copy SHA
         deleted: deleted
         deletions: "-%{count}"
+        diff_too_large: This diff is too large to display.
         expand_all: Expand all lines
         expand_file: Expand file
         expand_sidebar: Expand file tree
@@ -1709,6 +1713,7 @@ en:
         split: Split
         unified: Unified
         verified: Verified
+        view_file: View file
       unknown_date: Unknown date
       view_all_users: View commits for all users
     compare:
@@ -2470,8 +2475,8 @@ en:
         commit_message_regex_placeholder: 'e.g. ^(feat|fix|chore): .+'
         commit_message_section: Commit Message
         commit_message_toggle: Require commit message to match a regex pattern
-        description: Push rules check commits that are new to the repository.
-          Pushes that violate the rules or exceed the validation time budget are rejected.
+        description: Push rules check commits that are new to the repository. Pushes
+          that violate the rules or exceed the validation time budget are rejected.
         email_registered_toggle: Require author email to be one of the pusher's registered
           emails
         email_section: Author Email
@@ -3574,8 +3579,9 @@ en:
       contribution_less: Less
       contribution_more: More
       contributions: Contributions
-      contributions_description: Shows your repository, ticket, pull request and knowledge base activity in Gitskiff. Counts represent activity, not work volume.
       contributions_count: 'Contributions in the last year: %{count}'
+      contributions_description: Shows your repository, ticket, pull request and knowledge
+        base activity in Gitskiff. Counts represent activity, not work volume.
       current_streak: 'Current streak: %{n} days'
       days: days
       loading: Loading…

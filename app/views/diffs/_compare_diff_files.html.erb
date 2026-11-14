@@ -44,7 +44,7 @@
             <%= t('repos.commits.show.copied') %>
           </span>
         </span>
-        <% unless diff_file.binary? || diff_file.deleted_file? %>
+        <% unless diff_file.binary? || diff_file.deleted_file? || diff_file.too_large? %>
           <button class="diff-file-action-btn tooltip-wrap flex-shrink-0"
                   data-action="click->diff-file#toggleExpand" data-diff-file-target="expandBtn">
             <span data-diff-file-target="expandIcon"><%= svg_icon(:diff_unfold, size: 14) %></span>
@@ -63,6 +63,8 @@
     <div data-diff-file-target="content" style="overflow:hidden;border-radius:0 0 6px 6px">
       <% if diff_file.binary? %>
         <div class="diff-notice"><%= t('repos.commits.show.binary_file') %></div>
+      <% elsif diff_file.too_large? %>
+        <%= render 'shared/diffs/too_large_notice', diff_file:, owner:, repo_path: %>
       <% elsif diff_file.renamed_file? && diff_file.diff_lines.empty? %>
         <div class="diff-notice"><%= t('repos.commits.show.file_renamed') %></div>
       <% else %>

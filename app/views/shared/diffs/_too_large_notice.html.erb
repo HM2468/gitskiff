@@ -1,0 +1,14 @@
+<%# Shown instead of the patch when it exceeds GitObject::Diff.patch_hard_limit_bytes:
+    Gitaly drops the patch body, so there are no lines to render. Links to the
+    file itself (the old version for a deletion). %>
+<% blob = diff_file.blob %>
+<div class="diff-notice">
+  <%= t('repos.commits.show.diff_too_large') %>
+  <% if blob %>
+    <%= link_to t('repos.commits.show.view_file'),
+                repo_blob_path(owner, repo_path, blob.id,
+                               ref: diff_file.content_sha,
+                               path: diff_file.deleted_file? ? diff_file.old_path : diff_file.file_path),
+                class: 'text-[#0969da] hover:underline ml-1' %>
+  <% end %>
+</div>
