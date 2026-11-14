@@ -25,6 +25,23 @@ module Admin
       assert_select "a[href='/admin/sidekiq']", count: 0
     end
 
+    test 'Sidekiq follows the user language rather than browser or previous console selection' do
+      sign_in @super_admin
+      preference = Users::LocaleService.new(@super_admin.id)
+      begin
+        %w[zh-CN en zh-CN].each do |locale|
+          preference.set(locale)
+          get '/admin/sidekiq', headers: { 'Accept-Language' => locale == 'en' ? 'zh-CN' : 'en' }
+          follow_redirect! if response.redirect?
+          assert_response :success
+          assert_equal locale, response.headers['Content-Language']
+          assert_select "html[lang='#{locale}']"
+        end
+      ensure
+        Rails.cache.delete("user-lang:#{@super_admin.id}")
+      end
+    end
+
     test 'a panel without its bit is not found' do
       sign_in @users_admin
       get '/admin/system_settings'

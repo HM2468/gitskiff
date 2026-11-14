@@ -3,6 +3,23 @@
 require 'sidekiq/web'
 module Sidekiq
   class Web
+    # Mounted Rack apps do not run ApplicationController#set_locale.
+    # Use the same preference service and override stale Sidekiq selections.
+    class UserLocale
+      def initialize(app)
+        @app = app
+      end
+
+      def call(env)
+        user = env['warden']&.user
+        locale = user ? Users::LocaleService.new(user.id).get : 'en'
+        env['rack.session'][:locale] = locale if env['rack.session']
+        @app.call(env.merge('HTTP_ACCEPT_LANGUAGE' => locale))
+      end
+    end
+
+    use UserLocale
+
     private
 
     def build_sessions
