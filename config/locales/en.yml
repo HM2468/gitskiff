@@ -186,12 +186,9 @@ en:
         limits:
           description: Instance-wide limits for git operations.
           fields:
-            push_rules_max_commits: Push rules max commits per push
             repo_concurrency_quota: Git operations per user (concurrency)
             repo_import_daily_limit: Repository imports per day
           hints:
-            push_rules_max_commits: Pushes with more new commits skip the per-commit
-              push rule checks.
             repo_concurrency_quota: How many concurrent git operations (clone, fetch,
               push) one user may run; the authorize API hands this limit to the git
               gates.
@@ -2468,9 +2465,8 @@ en:
         commit_message_regex_placeholder: 'e.g. ^(feat|fix|chore): .+'
         commit_message_section: Commit Message
         commit_message_toggle: Require commit message to match a regex pattern
-        description: Configure quality gates applied to every push. When enabled,
-          pushes that violate the rules are rejected. A push with more than %{max_commits}
-          new commits is rejected outright.
+        description: Push rules check commits that are new to the repository.
+          Pushes that violate the rules or exceed the validation time budget are rejected.
         email_registered_toggle: Require author email to be one of the pusher's registered
           emails
         email_section: Author Email

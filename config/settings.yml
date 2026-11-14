@@ -29,8 +29,6 @@ development: &development
 
     git_remote_fetch_queue: 500
     git_local_fetch_queue: 500
-    # Max new commits inspected by push rules per ref update; larger pushes are rejected
-    push_rules_max_commits: 100
     # Per-user concurrent git-operation limit, handed to the gates through
     # the authorize API (runtime-editable in admin → System settings → Limits)
     repo_concurrency_quota: 5

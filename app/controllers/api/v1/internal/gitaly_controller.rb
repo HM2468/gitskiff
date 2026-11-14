@@ -23,14 +23,17 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
     subject = find_subject(body['gl_repository'])
     return render json: { status: false, message: 'Repository not found' } if subject.nil?
 
-    branches, tags = parse_changes(body['changes'])
+    GitObject::HookEnv.set(body['gl_repository'], parse_hook_env(body['env']))
+    branches, tags, revisions = parse_changes(body['changes'])
 
     result = GitApi::PreReceiveService.new(
       subject.path_with_namespace,
+      subject:,
       user_id: body['user_id'],
       key_id: body['key_id'],
       branches:,
       tags:,
+      revisions:,
       request:
     ).call
 
@@ -39,6 +42,15 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
     else
       render json: { status: false, message: result[:message] }
     end
+  rescue GitApi::PushValidationService::DeadlineExceeded, GRPC::DeadlineExceeded
+    render json: { status: false, message: 'Push validation timed out' }, status: :service_unavailable
+  rescue GitApi::PushValidationService::Rejected => error
+    render json: { status: false, message: error.message }
+  rescue JSON::ParserError, ArgumentError => error
+    render json: { status: false, message: error.message }, status: :bad_request
+  rescue GRPC::BadStatus, IOError => error
+    Rails.logger.error("Push validation failed: #{error.class}: #{error.message}")
+    render json: { status: false, message: 'Unable to validate incoming objects' }, status: :service_unavailable
   end
 
   # POST /api/v1/internal/pre_receive
@@ -58,6 +70,19 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
 
   private
 
+  def parse_hook_env(value)
+    env = value.is_a?(String) ? JSON.parse(value) : (value || {})
+    raise ArgumentError, 'Invalid hook environment' unless env.is_a?(Hash)
+
+    object_dir = env['GIT_OBJECT_DIRECTORY_RELATIVE']
+    alternates = env['GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE']
+    unless (object_dir.nil? || object_dir.is_a?(String)) &&
+           (alternates.nil? || (alternates.is_a?(Array) && alternates.all? { |path| path.is_a?(String) }))
+      raise ArgumentError, 'Invalid quarantine directories'
+    end
+    env
+  end
+
   # gl_repository is "repo-<id>" or "wiki_space-<id>" (see
   # StoragesAndDiskPath#gl_repository / WikiSpace#gl_repository).
   def find_subject(gl_repository)
@@ -69,16 +94,23 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
   end
 
   # changes is newline-separated "<oldrev> <newrev> <refname>". Returns
-  # short branch and tag names. Deletions are included on purpose — this
+  # short branch/tag names and non-deleted target OIDs. Deletions are included
+  # in the branch/tag permission checks on purpose — this
   # matches pushguard's HookContext#Branches(), and protected/readonly
   # branch rules must also block branch deletion.
   def parse_changes(changes)
     branches = []
     tags = []
+    revisions = []
+    raise ArgumentError, 'Missing reference changes' if changes.blank?
 
     changes.to_s.each_line do |line|
-      _oldrev, _newrev, refname = line.strip.split(' ', 3)
-      next if refname.blank?
+      parts = line.split
+      oldrev, newrev, refname = parts
+      unless parts.size == 3 && oldrev&.match?(/\A[0-9a-f]{40}\z/) && newrev&.match?(/\A[0-9a-f]{40}\z/) && refname&.start_with?('refs/')
+        raise ArgumentError, 'Invalid reference change'
+      end
+      revisions << newrev unless newrev == GitObject::BLANK_SHA || newrev == oldrev
 
       if refname.start_with?(BRANCH_PREFIX)
         branches << refname.delete_prefix(BRANCH_PREFIX)
@@ -87,6 +119,6 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
       end
     end
 
-    [ branches, tags ]
+    [ branches, tags, revisions.uniq ]
   end
 end

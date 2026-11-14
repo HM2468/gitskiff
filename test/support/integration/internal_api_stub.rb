@@ -46,11 +46,9 @@ module IntegrationTests
       '/api/v1/internal/allowed'      => '{"status":true}',
       '/api/v1/internal/pre_receive'  => '{"reference_counter_increased":true}',
       '/api/v1/internal/post_receive' => '{"reference_counter_decreased":true,"messages":[]}',
-      # git-hook custom hooks (golang/git-hook): result 0 = allowed, empty
-      # rules = nothing enforced. file_limitsize mirrors the Rails default
-      # single-file quota (RepoSizeStats#single_file_limit, in MB) — 0 would
-      # read as "no file may exceed 0 bytes" and reject every push.
-      '/api/v1/internal/authorize/hook'     => '{"result":0,"message":"","file_limitsize":100,"uflimit":0}',
+      # Custom hooks retain authorization / readonly policy only. File-size
+      # and commit rules are checked by Rails /allowed for real pushes.
+      '/api/v1/internal/authorize/hook'     => '{"result":0,"message":""}',
       '/api/v1/internal/authorize/hkupdate' => '{"result":0,"message":""}'
     }.freeze
 

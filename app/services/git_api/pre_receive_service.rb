@@ -6,6 +6,9 @@ module GitApi
       @branches = @params[:branches]
       @tags = @params[:tags]
       @request = @params[:request]
+      # /allowed resolves the exact Git subject, including a repo wiki whose
+      # path-based lookup would otherwise resolve to the code repository.
+      @subject = @params[:subject] if @params.key?(:subject)
     end
 
     def call
@@ -22,13 +25,16 @@ module GitApi
       validate_user!
       validate_subject!
       validate_branches!
+      if @params.key?(:revisions)
+        PushValidationService.new(subject, @user, @params[:revisions]).validate!
+      end
     end
 
     def validate_user!
       @user = if ssh?
                 key = Key.find_by(id: @key_id)
                 raise_error!(MSG_DEPLOY_KEY_PUSH) if key.is_a?(DeployKey)
-                key.user
+                key&.user
               else
                 User.find_by(id: @user_id)
               end
@@ -64,34 +70,8 @@ module GitApi
       end
     end
 
-    def query_quota
-      # A team-KB wiki space is not a Repo itself; quota comes from its
-      # underlying KnowledgeBase repo. Without this the hook receives a zero
-      # file limit and rejects every wiki commit.
-      quota_subject = subject.is_a?(WikiSpace) ? subject.repo : subject
-      return {} unless quota_subject.is_a?(Repo)
-
-      {
-        file_limitsize: quota_subject.single_file_limit,
-        uflimit: fetch_max_file_size(quota_subject)
-      }
-    end
-
     def success
-      res = {
-        result: STATUS_SUCCESS
-      }
-
-      res.merge(query_quota)
-    end
-
-    def fetch_max_file_size(subject)
-      return 0 unless subject.is_a? Repo
-      push_config = subject.fetch_push_config_without_create
-      return 0 if push_config.nil?
-      return 0 unless push_config.allow_invoke?(subject, @user)
-
-      push_config.restrict_file_size ? push_config.max_file_size : 0
+      { result: STATUS_SUCCESS }
     end
   end
 end

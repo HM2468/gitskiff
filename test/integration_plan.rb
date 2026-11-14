@@ -48,6 +48,7 @@ module IntegrationPlan
           integration/git/ssh_test.rb
           integration/git/lfs_test.rb
           integration/git/push_rules_test.rb
+          integration/git/push_validation_objects_test.rb
           integration/nginx/routing_test.rb
           integration/api/v2/repo_lifecycle_test.rb
           integration/api/v2/wiki_test.rb
@@ -144,6 +145,7 @@ module IntegrationPlan
           integration/oauth_applications_management_test.rb
           integration/api/v1/internal/oauth_test.rb
           integration/api/v1/internal/gitaly_test.rb
+          services/git_api/push_validation_service_test.rb
           integration/api/v1/internal/ssh_test.rb
           integration/api/v1/internal/git_api_test.rb
           models/oauth_access_token_test.rb

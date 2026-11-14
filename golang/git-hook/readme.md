@@ -8,7 +8,7 @@ The three hooks are invoked by the git server (receive-pack/update) during a pus
 
 ## pre-receive
 
-The main entry point for a push: ref-level permission checks + large file detection in the pushed content.
+Gitaly's platform hook calls Rails `POST /api/v1/internal/allowed` before this custom hook. Rails owns branch permissions, file-size limits and commit rules. This custom hook retains the authorization call and client trace output.
 
 ### Client output
 - Prints a welcome message (brand logo from config `app.logo`, default `GITSKIFF`)
@@ -17,21 +17,20 @@ The main entry point for a push: ref-level permission checks + large file detect
 > `Push trace ID #{APP_SESSION}`
 
 ### Permission check
-- Calls the authorization service `POST /api/v3/internal/authorize/hook`, with the request carrying: all pushed branches/tags, creation/deletion classification, user ID/key ID, app_session
+- Calls the authorization service `POST /api/v1/internal/authorize/hook`, with the request carrying: all pushed branches/tags, creation/deletion classification, user ID/key ID, app_session
 - **Protected branches**: only admins may push
 - **Read-only branches**: no one may push
 - Authorization failure → the entire push is rejected
 
-### Large file detection
-Runs only when a quarantine directory exists (`GIT_QUARANTINE_PATH`; a non-quarantined push has no new objects, so this is skipped). Quotas come from the authorization response:
-> 1. `file_limitsize`: the per-file limit from the namespace quota
-> 2. `uflimit`: the "limit single file size" setting from the repo's push rules (takes precedence)
-
-Detection method:
-- **Loose objects**: iterates the `objects/` quarantine directory, comparing each file's size (computed in disk blocks, 512B aligned)
-- **Packed objects**: parses the push pack's `.idx` index (supports both v1/v2, auto-detecting sha1/sha256 object formats); each object's size is computed from the difference between object offsets; large offsets go through the 64-bit extended table
-- Any object exceeding the limit → the push is rejected, with the object sha and actual/limit size printed
-- **Warning** (does not reject): objects exceeding 50% of the single-file limit are summarized at the end of the push, with a file list and a `git rev-list --objects --all | grep <oid>` locating command
+### Rails object validation
+- The signed `/allowed` request supplies the quarantine environment through `GitObject::HookEnv`.
+- Gitaly `ListAllBlobs` returns quarantined blob metadata, including the uncompressed size. Objects already in the main database are excluded via `CheckObjectsExist`.
+- Without quarantine, `ListBlobs` traverses new revisions excluding all existing refs, with no 2000-blob cap. A missing or unreadable quarantine is an error, never a reason to skip checks.
+- The stricter positive platform/repository file limit applies, in MB. Zero means unlimited; missing or invalid limits fail validation. No file-size fields are passed to the Go hook.
+- Commit message, email suffix, registered email and ownership checks run on new commits through `list_new_commits(allow_quarantine: true)`, excluding objects already present in the main database. There is no 100-commit rejection limit.
+- A 50-second validation budget bounds the checks. Rule violations return `status: false`; RPC failures and timeouts fail closed.
+- Go no longer scans filesystem entries or parses pack/idx files. The previous compressed-size warnings have been removed.
+- The integrated Gitaly stack currently supports SHA-1 pushes only. Removing this parser does not add SHA-256 support.
 
 ## update
 
@@ -41,13 +40,7 @@ A second, per-ref validation (ref content-level checks), triggered for each ref 
 - When the environment variable `ENABLE_PUSH_CHECKS` is not enabled, all checks in the update hook are skipped (for compatibility with the legacy git server flow)
 
 ### Authorization
-- Calls `POST /api/v3/internal/authorize/hkupdate` to fetch the push policy for the repository (read-only directories, commit message regex, email rules, author name)
-
-### Commit-level checks (`filterEmailAndMessage`)
-Each commit in the newly pushed range is checked in order (for a new branch, the starting point is the merge-base with HEAD; any failure rejects the push):
-> 1. **Commit message regex**: the commit message must match the regex configured in the push rules (`cmrule`)
-> 2. **Email consistency**: when `accheck` is enabled, the commit's author and committer emails must match
-> 3. **Author name match**: when `expect_author_name` is configured, the commit's author name must match it exactly (a compliance scenario, to prevent anonymous authorship)
+- Calls `POST /api/v1/internal/authorize/hkupdate` for read-only directory policy. Commit rules are enforced once per push by Rails `/allowed`.
 
 ### Read-only path check (`filterReadonlyDirs`)
 - Available only for teams; only checks branch refs
@@ -81,7 +74,7 @@ Event dispatch after a successful push; makes no rejection decisions.
 
 ## Technical details
 - **[Pitfalls of timeout handling](./docs/timeout.md)**
-- Parses the pack idx to detect large files in a push
+- File-size and commit validation use Gitaly RPCs from Rails; update still uses libgit2 for read-only paths.
 
 ## Tech stack
 - Go + [git2go](https://github.com/libgit2/git2go) (libgit2 v1.3.0, statically compiled)

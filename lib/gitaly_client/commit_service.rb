@@ -301,7 +301,7 @@ module GitalyClient
       consume_commits_response(response)
     end
 
-    def list_commits(revisions, reverse: false, pagination_params: nil)
+    def list_commits(revisions, reverse: false, pagination_params: nil, timeout: GitalyClient.medium_timeout)
       request = Gitaly::ListCommitsRequest.new(
         repository: @gitaly_repo,
         revisions: Array.wrap(revisions),
@@ -309,12 +309,12 @@ module GitalyClient
         pagination_params:
       )
 
-      response = GitalyClient.call(@repository.storage, :commit_service, :list_commits, request, timeout: GitalyClient.medium_timeout)
+      response = GitalyClient.call(@repository.storage, :commit_service, :list_commits, request, timeout:)
       consume_commits_response(response)
     end
 
     # List all commits which are new in the repository. If commits have been pushed into the repo
-    def list_new_commits(revisions, allow_quarantine: false)
+    def list_new_commits(revisions, allow_quarantine: false, timeout: GitalyClient.medium_timeout)
       git_env = GitObject::HookEnv.all(@gitaly_repo.gl_repository)
       if allow_quarantine && git_env['GIT_OBJECT_DIRECTORY_RELATIVE'].present?
         # If we have a quarantine environment, then we can optimize the check
@@ -331,11 +331,32 @@ module GitalyClient
           repository: quarantined_repo
         )
 
-        response = GitalyClient.call(@repository.storage, :commit_service, :list_all_commits, request, timeout: GitalyClient.medium_timeout)
+        response = GitalyClient.call(@repository.storage, :commit_service, :list_all_commits, request, timeout:)
         consume_commits_response(response)
       else
-        list_commits(Array.wrap(revisions) + %w[--not --all])
+        list_commits(Array.wrap(revisions) + %w[--not --all], timeout:)
       end
+    end
+
+    # Check against the main object database, never the incoming quarantine.
+    # Missing replies are errors: treating them as absent objects hides RPC failures.
+    def object_existence_map(oids, timeout: GitalyClient.medium_timeout)
+      return {} if oids.empty?
+
+      repository = @gitaly_repo.dup
+      repository.git_object_directory = ''
+      repository.git_alternate_object_directories = Google::Protobuf::RepeatedField.new(:string)
+      # The first message initializes the repository; Gitaly consumes revisions
+      # only from subsequent messages in this bidirectional stream.
+      requests = [Gitaly::CheckObjectsExistRequest.new(repository:),
+                  Gitaly::CheckObjectsExistRequest.new(revisions: oids)]
+      response = GitalyClient.call(@repository.storage, :commit_service, :check_objects_exist, requests.each, timeout:)
+      result = response.each_with_object({}) do |message, map|
+        message.revisions.each { |revision| map[revision.name] = revision.exists }
+      end
+      raise IOError, 'Incomplete object existence response' unless oids.all? { |oid| result.key?(oid) }
+
+      result
     end
 
     def list_commits_by_oid(oids)
@@ -521,9 +542,9 @@ module GitalyClient
       raise ArgumentError, ex
     end
 
-    def get_commit_messages(commit_ids)
+    def get_commit_messages(commit_ids, timeout: GitalyClient.fast_timeout)
       request = Gitaly::GetCommitMessagesRequest.new(repository: @gitaly_repo, commit_ids:)
-      response = GitalyClient.call(@repository.storage, :commit_service, :get_commit_messages, request, timeout: GitalyClient.fast_timeout)
+      response = GitalyClient.call(@repository.storage, :commit_service, :get_commit_messages, request, timeout:)
 
       messages = Hash.new { |h, k| h[k] = +''.b }
       current_commit_id = nil

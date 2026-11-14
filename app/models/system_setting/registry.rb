@@ -132,8 +132,6 @@ class SystemSetting
     end
 
     section :limits do
-      field :push_rules_max_commits,  :integer, required: true, range: 1..10_000,
-                                                default: -> { Settings.gitskiff.push_rules_max_commits }
       field :repo_import_daily_limit, :integer, required: true, range: 1..100_000,
                                                 default: -> { Settings.gitskiff.git_remote_fetch_queue }
       field :repo_concurrency_quota,  :integer, required: true, range: 1..1000,

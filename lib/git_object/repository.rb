@@ -1030,7 +1030,11 @@ module GitObject
     end
 
     def gitaly_repository
-      GitalyClient::Util.repository(@storage, @relative_path, @gl_repository, @gl_repo_path)
+      repository = GitalyClient::Util.repository(@storage, @relative_path, @gl_repository, @gl_repo_path)
+      env = GitObject::HookEnv.all(@gl_repository)
+      repository.git_object_directory = env['GIT_OBJECT_DIRECTORY_RELATIVE'].to_s
+      repository.git_alternate_object_directories.replace(Array(env['GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE']))
+      repository
     end
 
     def gitaly_ref_client

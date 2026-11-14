@@ -10,6 +10,22 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
 
   self.use_transactional_tests = true
 
+  setup do
+    # Endpoint tests use synthetic OIDs. Real object RPCs are covered by the
+    # push validation tests and Git push integration suite.
+    @object_requests = []
+    requests = @object_requests
+    stub_singleton_method(GitalyClient, :call) do |*args, **|
+      raise "Unexpected RPC #{args[2]}" unless %i[list_blobs list_all_blobs].include?(args[2])
+      requests << args[3]
+      [].each
+    end
+  end
+
+  teardown do
+    restore_singleton_method(GitalyClient, :call)
+  end
+
   def user = @user ||= fixture_user
 
   def repo
@@ -113,6 +129,67 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
     assert_match(/protected branch/i, body['message'])
   ensure
     policy&.destroy
+  end
+
+  def allowed_body
+    { gl_repository: "repo-#{repo.id}",
+      changes: "#{'0' * 40} #{'a' * 40} refs/heads/topic\n",
+      protocol: 'ssh', user_id: user.id.to_s }
+  end
+
+  test 'allowed propagates JSON encoded quarantine env and clears it after the request' do
+    env = { GIT_OBJECT_DIRECTORY_RELATIVE: 'objects/incoming-test',
+            GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE: ['objects'], UNRELATED: 'ignored' }
+    signed_post '/api/v1/internal/allowed', allowed_body.merge(env: env.to_json)
+    assert_response :success
+    assert_equal true, JSON.parse(response.body)['status']
+    assert_equal 'objects/incoming-test', @object_requests.fetch(0).repository.git_object_directory
+    assert_empty GitObject::HookEnv.all("repo-#{repo.id}")
+    signed_post '/api/v1/internal/allowed', allowed_body
+    assert_equal '', @object_requests.last.repository.git_object_directory
+  end
+
+  test 'allowed rejects oversized blobs through the Gitaly metadata response' do
+    stub_singleton_method(GitalyClient, :call) do |*args, **|
+      raise "Unexpected RPC #{args[2]}" unless args[2] == :list_blobs
+      [Gitaly::ListBlobsResponse.new(blobs: [
+        Gitaly::ListBlobsResponse::Blob.new(oid: 'b' * 40, size: 101.megabytes)
+      ])].each
+    end
+    signed_post '/api/v1/internal/allowed', allowed_body
+    assert_response :success
+    assert_equal false, JSON.parse(response.body)['status']
+    assert_match(/maximum file size/, JSON.parse(response.body)['message'])
+  end
+
+  test 'allowed validates a repo wiki in its own object database' do
+    wiki = WikiSpace.create!(repo:, team: fixture_team, creator: user, name: 'wiki', path: 'allowed-test-wiki')
+    env = { GIT_OBJECT_DIRECTORY_RELATIVE: 'objects/incoming-wiki',
+            GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE: ['objects'] }
+    signed_post '/api/v1/internal/allowed', allowed_body.merge(gl_repository: wiki.gl_repository, env: env.to_json)
+    assert_response :success
+    assert_equal true, JSON.parse(response.body)['status']
+    repository = @object_requests.fetch(0).repository
+    assert_equal wiki.gl_repository, repository.gl_repository
+    assert_equal "#{wiki.disk_path}.git", repository.relative_path
+    assert_equal 'objects/incoming-wiki', repository.git_object_directory
+  end
+
+  test 'allowed returns 503 and status false on RPC timeout or failure' do
+    [GRPC::DeadlineExceeded, GRPC::Unavailable].each do |error_class|
+      stub_singleton_method(GitalyClient, :call) { |*args, **| raise error_class.new('failed') }
+      signed_post '/api/v1/internal/allowed', allowed_body
+      assert_response :service_unavailable
+      assert_equal false, JSON.parse(response.body)['status']
+    end
+  end
+
+  test 'allowed rejects malformed hook environment or reference changes' do
+    [allowed_body.merge(env: 'broken-json'), allowed_body.merge(changes: 'invalid')].each do |body|
+      signed_post '/api/v1/internal/allowed', body
+      assert_response :bad_request
+      assert_equal false, JSON.parse(response.body)['status']
+    end
   end
 
   test 'pre_receive acknowledges unconditionally' do
