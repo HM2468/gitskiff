@@ -1,7 +1,7 @@
 # Profile collaboration activity
 
-The profile Contributions calendar is a query over `events`. The Chinese
-label is 协作活动. One qualifying, visible event counts as one activity;
+The profile Contributions calendar is a query over `events`. Its label
+describes collaboration activity. One qualifying, visible event counts as one activity;
 counts describe platform activity, not work volume or code output.
 
 The actor and platform timestamp determine attribution. Importing someone
