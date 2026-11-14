@@ -141,9 +141,10 @@ type Command struct {
 	context      context.Context
 	startTime    time.Time
 
-	waitError    error
-	waitOnce     sync.Once
-	teardownOnce sync.Once
+	waitError       error
+	waitOnce        sync.Once
+	teardownOnce    sync.Once
+	processExitedCh chan struct{}
 
 	span opentracing.Span
 
@@ -268,12 +269,13 @@ func New(ctx context.Context, logger log.Logger, nameAndArgs []string, opts ...O
 	cmd := exec.Command(nameAndArgs[0], nameAndArgs[1:]...)
 
 	command := &Command{
-		logger:        logger,
-		cmd:           cmd,
-		startTime:     time.Now(),
-		context:       ctx,
-		span:          span,
-		cmdGitVersion: cfg.gitVersion,
+		logger:          logger,
+		cmd:             cmd,
+		startTime:       time.Now(),
+		context:         ctx,
+		span:            span,
+		cmdGitVersion:   cfg.gitVersion,
+		processExitedCh: make(chan struct{}),
 	}
 
 	cmd.Dir = cfg.dir
@@ -352,7 +354,11 @@ func New(ctx context.Context, logger log.Logger, nameAndArgs []string, opts ...O
 	// process when ctx is canceled.
 	commandcounter.Increment()
 	go func() {
-		<-ctx.Done()
+		select {
+		case <-command.processExitedCh:
+			return
+		case <-ctx.Done():
+		}
 
 		if process := cmd.Process; process != nil && process.Pid > 0 {
 			//nolint:errcheck // TODO: do we want to report errors?
@@ -390,6 +396,8 @@ func AllowedEnvironment(envs []string) []string {
 
 // This function should never be called directly, use Wait().
 func (c *Command) wait() {
+	defer close(c.processExitedCh)
+
 	c.teardownStandardStreams()
 	c.waitError = c.cmd.Wait()
 

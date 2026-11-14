@@ -1,6 +1,7 @@
 # Gitaly upstream synchronization status
 
-Last reviewed: **2026-11-14**, against GitSkiff commit `c9c97f7c`.
+Last reviewed: **2026-11-14**. The original backport is committed through
+`c9c97f7c`; the command-lifecycle follow-up below is in the working tree.
 
 **The Joplin plan is partially implemented, not complete.** The main correctness
 and security backports and selected performance changes are implemented. This
@@ -41,8 +42,9 @@ commit has been merged.
 
 This review checked the committed changes and current queue/cache, clone,
 remote-resolution, protobuf, Rails URL validation, housekeeping and module/config
-sources. Runtime suites and vulnerability scans were not rerun for this
-documentation review. Results below come from the implementation runs.
+sources. The original runtime and vulnerability-scan results below come from
+the first implementation runs. The command-lifecycle follow-up has separate
+fresh verification recorded below; the vulnerability scan was not rerun.
 
 ## Implemented changes
 
@@ -72,6 +74,7 @@ documentation review. Results below come from the implementation runs.
 | Bounded history traversal | `f030401d4`, `a1d7920df` | Add rev-list max-count for the first non-reverse ListCommits page. Keep token/reverse requests uncapped. Pass validated revisions over stdin and always reap the subprocess. Cancel the local pipeline when ListCommits returns. |
 | Git defaults | Upstream command factory | Add reference fsync, a 50 MB big-file threshold, packed/loose reference lock timeouts, and disable automatic maintenance/receive GC. |
 | Dependencies and TLS | `b099fb5bc`, `777bc23ad`, upstream go.mod/toolchain | Go/Docker toolchain 1.26.8; gRPC 1.85.0; x/crypto 0.58.0, x/net 0.61.0, x/oauth2 0.37.0, circl 1.6.3 and go-crypto 1.1.6, with the resolved transitive updates. Preserve legacy TLS compatibility using upstream's ALPN-compatible credentials constructor. JWT is no longer a direct dependency; an existing transitive dependency still requires it. |
+| Command lifecycle follow-up | `af3ad6db5905137174c6dfb592be4e33d76b27a6` | Release the cancellation-watcher goroutine after explicit Wait completes instead of retaining it until the RPC context is cancelled. Preserve cancellation-driven process-group termination and one-time reaping/accounting. |
 
 The module path, custom RPCs, Hook/authentication integration, system-Git version
 support, and existing protobuf field numbers are retained. New fields use unused
@@ -87,6 +90,25 @@ Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize it
 module graph and checksums as well.
 
 ## Verification
+
+### Command-lifecycle follow-up (2026-11-14)
+
+- The new regression test first reproduced 20 retained cancellation-watcher
+  goroutines after 20 completed commands against the old implementation,
+  while keeping the request context alive.
+- After the fix, the full `internal/command` package passes in Linux with
+  Go 1.26.8, including the normal process/goroutine-leak teardown.
+- Both new regression tests pass under `-race -count=10` in Linux: completed
+  commands release their watchers, and cancellation with eight concurrent
+  Wait callers terminates and reaps the process without races.
+- The command package's test files also pass with `-race` on macOS when run
+  without `testhelper_test.go`. The normal macOS TestMain cannot finish its
+  existing process inspection because `pgrep -P` is restricted in this session.
+  The Linux package run includes TestMain and supplies that missing check.
+- Linux verification uses the local `gitskiff/ci:dev` image and existing Go
+  module/toolchain caches. No development service or database was restarted.
+
+### Original backport verification
 
 Tests run in the existing `gitskiff/ci:dev` Linux container, using the downloaded
 Go 1.26.8 toolchain and system Git 2.47.3. Host tests cannot complete their existing
@@ -164,11 +186,16 @@ deployed as part of this source migration.
 - `77a22b9c7` dangling-ref errors and structured-error changes such as
   `318c1c859`, `1ac7f3755`, `80d04e7de`, `9ac19eed1`, `f6d0f260b`
   remain deferred pending coordinated Rails error handling.
-- Preserve the original audit's uncompleted candidates: `af3ad6db5`,
-  `065ad266c`, `e016bd162`, `899b60ac6` for command lifecycle/output
-  draining/truncation, and `871cf1c26` for repository size during deletion.
-  The port ledger does not establish their completion; review applicability
-  during the older-range audit.
+- `af3ad6db5` is implemented in the command-lifecycle follow-up above.
+  `065ad266c`, `e016bd162` and `899b60ac6` remain pending as a coordinated
+  output-draining/truncation change, including their prerequisite
+  `12016efaf` and branch-list SIGPIPE handling. Do not change stdout closure
+  independently of its callers.
+- `871cf1c261c37ffc8b769e768d3f2f34e0592673` is not directly applicable:
+  upstream fixes an `os.ErrNotExist` race in `filepath.WalkDir`, while the
+  fork's `service/repository/size.go` uses `du -sk` or `localrepo.Size`.
+  This disposition does not prove the fork's size calculation handles all
+  concurrent-deletion scenarios; the `du` error path can still return zero.
 - Snapshot-extraction fixes `6750237ed` and `eeb3acc84` target an upstream
   implementation absent here. The fork uses system tar; its chained-symlink
   behavior remains unverified.
