@@ -54,7 +54,7 @@ class UserProfilesController < ApplicationController
          .select('date_time, count')
          .each do |c|
       key = c.date_time&.strftime('%d%m%Y')
-      result[key] = c.count if key && result.key?(key)
+      result[key] += c.count if key && result.key?(key)
     end
 
     render json: { contributions: result }

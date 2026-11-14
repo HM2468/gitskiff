@@ -36,16 +36,27 @@ class Contribution < ActiveRecord::Base
   end
 
   class << self
+    # Contributions are independent of notifications (including quiet seeds).
+    def collect_by_ticket(ticket)
+      collect_by_event(Event.new(author_id: ticket.author_id, repo_id: ticket.repo_id,
+                                 target: ticket, action: Event::CREATED, created_at: ticket.created_at))
+    end
+
     def collect_by_event(event)
       return if [ Event::CREATED, Event::MERGED ].exclude?(event.action)
       return if [ 'Ticket', 'PullRequest' ].exclude?(event.target_type)
-      return if event.author.blank? || event.repo.blank?
+      return if event.author.blank?
+      return if event.repo.blank? && event.target_type != 'Ticket'
 
       date = event.created_at&.to_date.to_s
-      contribution = self.find_or_initialize_by(user_id: event.author_id, date_time: date)
-      contribution_raw = contribution.contribution
-      contribution_raw = "#{contribution_raw},pid:#{event.repo_id}:#{event.repo.visibility}:action:#{event.action}:#{event.target_type}:#{event.target_id}"
-      contribution.update(contribution: contribution_raw) rescue nil
+      entry = "pid:#{event.repo_id.to_i}:#{event.repo&.visibility || 'private'}:action:#{event.action}:#{event.target_type}:#{event.target_id}"
+      event.author.with_lock do
+        contribution = find_or_initialize_by(user_id: event.author_id, date_time: date)
+        entries = contribution.contribution.to_s.split(',')
+        return if entries.include?(entry)
+
+        contribution.update!(contribution: "#{contribution.contribution},#{entry}")
+      end
     end
   end
 

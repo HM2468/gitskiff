@@ -779,6 +779,8 @@ class Ticket < ActiveRecord::Base
   def on_ticket_after_create
     invalidate_count_caches
 
+    Contribution.collect_by_ticket(self)
+
     create_activity_event(Event::CREATED, nil, state_display_message)
   end
 

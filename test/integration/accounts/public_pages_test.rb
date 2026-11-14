@@ -113,6 +113,25 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     assert_equal [ today.year, today.year - 2 ], response.parsed_body['years']
   end
 
+  def test_quiet_team_ticket_creation_is_counted_once_without_a_repository
+    ticket_team = IntegrationTests::Fixtures.demo_team
+    type = IntegrationTests::Fixtures.ticket_type(ticket_team, 'feature')
+    ticket = ticket_team.tickets.create!(ticket_type: type, title: 'Quiet contribution regression',
+                                  author: owner, updated_by: owner, skip_notify: true,
+                                  state_id: type.first_open_state_id)
+    assert_equal 0, ticket.repo_id.to_i
+    contribution = owner.contributions.find_by!(date_time: ticket.created_at.to_date)
+    entry = "pid:0:private:action:#{Event::CREATED}:Ticket:#{ticket.id}"
+    assert_includes contribution.contribution.split(','), entry
+
+    assert_no_difference 'Contribution.sum(:count)' do
+      Contribution.collect_by_ticket(ticket)
+    end
+    get "/profile/#{owner.username}/contribution_calendar"
+    assert_equal contribution.reload.count,
+                 response.parsed_body['contributions'][ticket.created_at.strftime('%d%m%Y')]
+  end
+
   # --- locale --------------------------------------------------------------
 
   def test_locale_switch_persists_for_the_user
