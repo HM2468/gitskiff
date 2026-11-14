@@ -207,6 +207,9 @@ func (hc *HookContext) formatRefs(input io.Reader) error {
 		refOldrev := arr[0]
 		refNewrev := arr[1]
 		refName := arr[2]
+		if _, exists := hc.RefMap[refName]; exists {
+			return errors.New("duplicate reference change")
+		}
 
 		hc.filterRef(refName, refOldrev, refNewrev)
 	}

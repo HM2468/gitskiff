@@ -21,15 +21,11 @@ class ReadonlyItem < ActiveRecord::Base
 
   scope :get_items_by_repo, ->(repo_id) { where(repo_id:) }
 
-  INDEX_BEGIN_WITH_READONLY_DIR = 0
-
   def self.path_readonly?(readonly_items, path)
     readonly_items.find do |item|
-      if item.path.last == '/'
-        "#{path}/".index(item.path) == INDEX_BEGIN_WITH_READONLY_DIR
-      else
-        path == item.path
-      end
+      base = item.path.delete_suffix('/')
+      candidate = path.delete_suffix('/')
+      candidate == base || candidate.start_with?("#{base}/")
     end.present?
   end
 

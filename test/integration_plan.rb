@@ -28,6 +28,7 @@ module IntegrationPlan
         # sign-up / login paths of every other class read
         settings: %w[
           models/system_setting_test.rb
+          models/readonly_item_test.rb
           mailers/system_mail_interceptor_test.rb
           integration/admin/system_settings_test.rb
           integration/admin/panels_test.rb
@@ -169,6 +170,8 @@ module IntegrationPlan
           integration/admin/sidekiq_test.rb
           models/cicd_models_test.rb
           unit/jsonb_fields_test.rb
+          unit/demo_ticket_data_test.rb
+          unit/demo_ticket_notifications_test.rb
           unit/markdown_rendering_test.rb
           unit/compose_configuration_test.rb
           unit/sidekiq_cron_config_test.rb

@@ -133,13 +133,8 @@ func (ur *UpdateResult) CheckReadonlyDirByDiff(repo *git.Repository, oldOid, new
 			}
 		}
 
-		return func(dh git.DiffHunk) (git.DiffForEachLineCallback, error) {
-			return func(line git.DiffLine) error {
-				return nil
-			}, nil
-		}, nil
-
-	}, git.DiffDetailLines)
+		return nil, nil
+	}, git.DiffDetailFiles)
 }
 
 func (ur *UpdateResult) readonlyDirsFullMatch(fullPath string) error {
@@ -150,9 +145,8 @@ func (ur *UpdateResult) readonlyDirsFullMatch(fullPath string) error {
 	debug.Fprintln(os.Stderr, "[EXEC] readonly_filter file_path:", fullPath)
 
 	for _, v := range ur.ReadonlyDirs {
-		if strings.HasSuffix(v, "/") && strings.HasPrefix(fullPath, v) {
-			return fmt.Errorf("modifying the read-only path is not allowed: %s", fullPath)
-		} else if v == fullPath {
+		base := strings.TrimSuffix(v, "/")
+		if base == fullPath || strings.HasPrefix(fullPath, base+"/") {
 			return fmt.Errorf("modifying the read-only path is not allowed: %s", fullPath)
 		}
 	}

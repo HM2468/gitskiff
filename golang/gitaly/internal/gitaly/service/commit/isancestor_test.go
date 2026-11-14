@@ -1,6 +1,7 @@
 package commit
 
 import (
+	"context"
 	"fmt"
 	"path/filepath"
 	"testing"
@@ -15,6 +16,20 @@ import (
 	"google.golang.org/grpc/codes"
 )
 
+func TestCommitIsAncestorCancellation(t *testing.T) {
+	t.Parallel()
+	ctx := testhelper.Context(t)
+	_, repo, _, client := setupCommitServiceWithRepo(ctx, t, true)
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	_, err := client.CommitIsAncestor(cancelled, &gitalypb.CommitIsAncestorRequest{
+		Repository: repo,
+		AncestorId: "8a0f2ee90d940bfb0ba1e14e8214b0649056e4ab",
+		ChildId:    "372ab6950519549b14d220271ee2322caa44d4eb",
+	})
+	require.Equal(t, codes.Canceled, structerr.GRPCCode(err))
+}
+
 func TestCommitIsAncestorFailure(t *testing.T) {
 	t.Parallel()
 
@@ -26,6 +41,15 @@ func TestCommitIsAncestorFailure(t *testing.T) {
 		ErrorCode codes.Code
 		ErrMsg    string
 	}{
+		{
+			Request: &gitalypb.CommitIsAncestorRequest{
+				Repository: repo,
+				AncestorId: "1234123412341234123412341234123412341234",
+				ChildId:    "b83d6e391c22777fca1ed3012fce84f633d7fed0",
+			},
+			ErrorCode: codes.Internal,
+			ErrMsg:    "Expected missing object to fail: %s",
+		},
 		{
 			Request: &gitalypb.CommitIsAncestorRequest{
 				Repository: nil,
@@ -103,15 +127,6 @@ func TestCommitIsAncestorSuccess(t *testing.T) {
 			},
 			Response: false,
 			ErrMsg:   "Expected commit not to be ancestor",
-		},
-		{
-			Request: &gitalypb.CommitIsAncestorRequest{
-				Repository: repo,
-				AncestorId: "1234123412341234123412341234123412341234",
-				ChildId:    "b83d6e391c22777fca1ed3012fce84f633d7fed0",
-			},
-			Response: false,
-			ErrMsg:   "Expected invalid commit to not be ancestor",
 		},
 		{
 			Request: &gitalypb.CommitIsAncestorRequest{
@@ -202,6 +217,11 @@ func TestSuccessfulIsAncestorRequestWithAltGitObjectDirs(t *testing.T) {
 				ChildId:    commitID.String(),
 			}
 			response, err := client.CommitIsAncestor(ctx, request)
+			if len(testCase.altDirs) == 0 {
+				require.Error(t, err)
+				require.Equal(t, codes.Internal, structerr.GRPCCode(err))
+				return
+			}
 			require.NoError(t, err)
 
 			require.Equal(t, testCase.result, response.Value)

@@ -3,6 +3,7 @@ package log
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,8 +11,6 @@ import (
 )
 
 const (
-	iso8601 = "2006-01-02T15:04:05.999Z"
-
 	// #{TIME} #{HOOK_NAME} #{GL_ID} #{EXIT_CODE} #{PATH_WITH_NAMESPACE} #{PAYLOAD_TIME} #{SESSION} #{HOSTNAME}
 	accessFormat = "(%s) [%s] %s %d %s %d %s %s\n"
 	// #{TIME} #{HOOK_NAME} #{GL_ID} #{EXIT_CODE} (#{ERROR_MSG}) #{PATH_WITH_NAMESPACE} #{SESSION} #{HOSTNAME}
@@ -22,6 +21,7 @@ type Logger struct {
 	hookName string
 	_access  *os.File
 	_error   *os.File
+	fallback io.Writer // nil means os.Stderr
 }
 
 type Message struct {
@@ -77,26 +77,42 @@ func (l *Logger) Init(accessPath, errorPath, hookName string) (err error) {
 	}
 
 	l._error, err = openLog(errorPath)
+	if err != nil {
+		_ = l._access.Close()
+	}
 	return err
+}
+
+func (l *Logger) write(file *os.File, msg string) {
+	if n, err := file.WriteString(msg); err != nil || n != len(msg) {
+		if err == nil {
+			err = io.ErrShortWrite
+		}
+		fallback := l.fallback
+		if fallback == nil {
+			fallback = os.Stderr
+		}
+		_, _ = fmt.Fprintf(fallback, "hook log write failed: %v; record: %s", err, msg)
+	}
 }
 
 func (l *Logger) accessf(format string, m ...any) {
 	msg := fmt.Sprintf(format, filterMsgs(m)...)
-	l._access.WriteString(msg)
+	l.write(l._access, msg)
 }
 
 func (l *Logger) errorf(format string, m ...any) {
 	msg := fmt.Sprintf(format, filterMsgs(m)...)
-	l._error.WriteString(msg)
+	l.write(l._error, msg)
 }
 
 func (l *Logger) AccessWithFormat(msg *Message) {
-	t := time.Now().Format(iso8601)
+	t := time.Now().UTC().Format(time.RFC3339Nano)
 	l.accessf(accessFormat, t, l.hookName, msg.GLID, msg.ExitCode, msg.Pwn, msg.PayloadTime, msg.Session, msg.HostName)
 }
 
 func (l *Logger) ErrorWithFormat(msg *Message) {
-	t := time.Now().Format(iso8601)
+	t := time.Now().UTC().Format(time.RFC3339Nano)
 	m := strings.ReplaceAll(msg.ErrorMsg, "\n", ". ")
 	l.errorf(errorFormat, t, l.hookName, msg.GLID, msg.ExitCode, m, msg.Pwn, msg.Session, msg.HostName)
 }

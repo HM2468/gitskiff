@@ -196,7 +196,8 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
   end
 
   test 'allowed rejects malformed hook environment or reference changes' do
-    [allowed_body.merge(env: 'broken-json'), allowed_body.merge(changes: 'invalid')].each do |body|
+    [allowed_body.merge(env: 'broken-json'), allowed_body.merge(changes: 'invalid'),
+     allowed_body.merge(changes: allowed_body[:changes].to_s * 2)].each do |body|
       signed_post '/api/v1/internal/allowed', body
       assert_response :bad_request
       assert_equal false, JSON.parse(response.body)['status']

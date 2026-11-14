@@ -124,6 +124,7 @@ ifneq (${PREFIX},${SOURCE_DIR})
 	cp ${SOURCE_DIR}/config/update.yml.example       ${DESTDIR}${PREFIX}/config
 endif
 	${Q}$(MAKE) hookd PREFIX=${PREFIX} DESTDIR=${DESTDIR}
+	@echo "==> Configure config/pre-receive.yml and config/update.yml from the examples before starting Gitaly (see docs/development-guide.md)"
 
 ## Create the <hook>.d/<hook> symlink layout consumed by gitaly's
 ## [hooks] custom_hooks_dir (hook/custom.go looks up <dir>/<hook>.d/*).

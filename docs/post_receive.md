@@ -101,7 +101,31 @@ Tests cover 51 untruncated refs, queue exceptions/aborted enqueue, recovery,
 per-ref rollback/resumption, repeated child execution, real refs/objects at
 9/10/11 mixed changes, independent activity/hook thresholds, per-branch CI,
 27 introduced commits with 20 payload details, PR refresh and branch deletion.
-The web branch case exercises actual UpdaterWithHooks callbacks. On hosts
-that deny deleting Gitaly's quarantine directories, that last case fails
-before refs are updated and must be rerun on a host with normal filesystem
-permissions; direct-ref/signed-callback tests do not replace that acceptance test.
+The web branch case exercises actual UpdaterWithHooks callbacks, including
+one shared push identity, exactly one receipt/job and no repeated effects on
+replay. Gitaly must be able to remove quarantine directories in the isolated
+test storage. If a managed workspace denies directory deletion, use a separate
+writable test storage and set the same `GITSKIFF_REPOS_PATH` in Rails and
+`storage.path` in Gitaly. Keep the isolated test database and ports; do not
+redirect tests to development/demo repositories. The real web case passed
+with this layout; direct-ref/signed-callback tests alone do not replace it.
+
+### Optional bulk HTTP measurement
+
+With the isolated integration Gitaly, Rails callback server and HTTP gate
+configured for the same test storage/token, run:
+
+```sh
+BULK_PUSH_ACCEPTANCE=1 BULK_PUSH_REFS=1482 BULK_PUSH_GATE_PORT=9996 \
+  bin/test test/integration/git/post_receive_test.rb -i /bulk_HTTP/
+```
+
+The opt-in case performs real HTTP pushes of 1482 branches sharing existing
+history, then 1482 branches each introducing a distinct commit. It verifies
+complete receipts, branch records, bulk activities and independent CI tasks,
+executes every durable child task and samples the repository page during
+processing. `tmp/bulk-push-acceptance.json` contains push, dispatch and serial
+task-drain durations and page response samples. It measures `perform_now`
+execution of durable tasks in the test process, not production Sidekiq
+concurrency or external delivery throughput. It makes no timing assertion;
+record process RSS separately on a host with profiling permission.

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"gitskiff.dev/gitaly/v15/internal/command"
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/log"
@@ -50,5 +51,11 @@ func (s *server) commitIsAncestorName(ctx context.Context, repo gitcmd.Repositor
 		return false, structerr.NewInternal("%w", err)
 	}
 
-	return cmd.Wait() == nil, nil
+	if err := cmd.Wait(); err != nil {
+		if status, ok := command.ExitStatus(err); ok && status == 1 {
+			return false, nil
+		}
+		return false, structerr.NewInternal("checking commit ancestry: %w", err)
+	}
+	return true, nil
 }

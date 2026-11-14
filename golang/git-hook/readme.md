@@ -2,7 +2,7 @@
 
 Git server-side hooks, providing push validation for the Gitskiff code hosting platform.
 
-**Build requirements**: Go 1.26+ (consistent with the other projects under `golang/`); the first `make build` statically compiles libgit2 from source (requires cmake/gcc/pkg-config).
+**Build requirements**: Go 1.26.2+ (see `go.mod`); the first `make build` statically compiles libgit2 from source (requires cmake/gcc/pkg-config).
 
 The three hooks are invoked by the git server (receive-pack/update) during a push. They obtain push context from environment variables (`GL_ID`/`GL_PWN`/`APP_SESSION`/`GIT_QUARANTINE_PATH`/`ENABLE_PUSH_CHECKS`), and fetch repository policy via HTTP calls to the authorization service.
 
@@ -48,6 +48,8 @@ A second, per-ref validation (ref content-level checks), triggered for each ref 
 - Available only for teams; only checks branch refs
 - Walks the commit's file tree; a hit on a read-only directory/file (`dirs`) rejects the push
 - Branch updates diff the old and new trees (checking only changed files); branch creation/deletion walks the full file tree of a single commit
+- Only file paths are diffed; line contents are not enumerated. A rule matches the exact path and descendants at a `/` boundary, with or without a trailing `/`; `docs` does not match `docs-other`.
+- Deleting a branch whose old tree contains a protected path is intentionally rejected. Remove the read-only rule first if deletion is intended. A rule for a path absent from that tree does not block deletion.
 
 ## post-receive
 
@@ -60,9 +62,9 @@ See [Rails delivery and recovery](../../docs/post_receive.md).
 ## Cross-cutting mechanisms (validation hooks)
 
 - **Shared skeleton** (`internal/hookbase`): `-v/--version`, `-h/--help` argument handling, startup banner, unified config loading (yaml + `${APPDIR}` path expansion), unified run wrapper (deferred write of access/error logs, recording GLID, repo path, app_session, exit code, duration)
-- **Logging**: separate access/error logs, unified format with hook name included, can share the same file; default paths are `${APPDIR}/logs/hook-access.log` and `hook-error.log`
+- **Logging**: separate access/error logs with UTC timestamps, unified format with hook name included, can share the same file; default paths are `${APPDIR}/logs/hook-access.log` and `hook-error.log`. Failed writes report the error and original record to stderr; this diagnostic fallback does not change the hook's authorization result.
 - **Version injection**: at `make` build time, VERSION/BUILDTIME/BUILDCOMMIT/GOVERSION are injected via ldflags, visible via `-v`; `AGENT` (e.g. `update 1.1.23`) is used as the User-Agent for calls to the authorization service
-- **Directory layout**: binaries live under `<prefix>/bin`, config under `<prefix>/config/<hook>.yml` (generated from `.example`); APPDIR is derived from the executable's location
+- **Directory layout**: binaries live under `<prefix>/bin`, runtime config under `<prefix>/config/<hook>.yml`; `make install` only copies `.example` templates. Generate actual config explicitly as described in the build instructions. APPDIR is derived from the executable's location.
 
 ## Development & Deployment
 - [Build instructions](./docs/development-guide.md)
@@ -74,7 +76,7 @@ See [Rails delivery and recovery](../../docs/post_receive.md).
 
 ## Tech stack
 - Go + [git2go](https://github.com/libgit2/git2go) (libgit2 v1.3.0, statically compiled)
-- Depends on the authorization service (`/api/v3/internal/*`) and sidekiq redis
+- Custom hooks depend on Rails authorization (`/api/v1/internal/*`); they do not connect to Redis. Rails owns ActiveJob/Sidekiq delivery and recovery.
 
 ## References
 - [Customizing Git - Git Hooks](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks)

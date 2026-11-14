@@ -2,6 +2,10 @@
 
 pushguard uses yaml-format configuration files, located under the `config` directory
 
+`make install` copies example files only. Copy each validation hook's `.yml.example`
+to `.yml` and configure the Rails URL and real shared secret before starting Gitaly.
+See the [installation steps](development-guide.md). Never run with the example token.
+
 # pre-receive.yml
 ```yaml
 app:

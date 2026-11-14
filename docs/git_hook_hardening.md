@@ -58,6 +58,27 @@ PKG_CONFIG_PATH="$PWD/_build/deps/libgit2/install./op/lib/pkgconfig" \
   go test -tags static,system_libgit2 ./...
 ```
 
+## Follow-up fixes
+
+- **H09:** Gitaly's ancestry RPC interprets only `merge-base` exit 0/1 as a
+  result. Missing objects and other execution errors propagate instead of
+  becoming a force-push flag. Regression tests cover positive/negative
+  ancestry, missing objects, missing alternates and cancellation; Rails also
+  exercises the rebuilt server with real objects.
+- **N06:** read-only updates inspect file-level diffs. Exact paths and
+  descendants match at a directory boundary with or without a trailing slash,
+  consistently in Go and Rails. Deleting a branch containing protected paths
+  remains intentionally blocked; remove the policy first. Real-object tests
+  distinguish public edits, protected removal/rename and deletion trees.
+- **N04 input contract:** both Rails `/allowed` and the Go stdin parser reject
+  duplicate refs before the write; the receipt parser also rejects them.
+- **H13:** the build/install guide states the actual Go version, build tags,
+  internal API endpoints and explicit runtime-config generation. Installation
+  does not activate example secrets or overwrite existing runtime YAML.
+- **H14:** log timestamps use UTC RFC3339Nano. Failed writes report the error
+  and original record to stderr, without changing authorization results.
+  A failed error-log initialization closes the already-open access log.
+
 The real-object tests use isolated integration repositories and Gitaly RPCs;
 they do not push test data into the development/demo repositories. These tests
 do not replace the separate full web-write acceptance test documented in

@@ -11,6 +11,13 @@ import (
 
 type failingReader struct{ err error }
 
+func TestDuplicateReferencesAreRejected(t *testing.T) {
+	line := fmt.Sprintf("%s %s refs/heads/main\n", ZERO_OID, strings.Repeat("a", 40))
+	if err := NewHookContext().formatRefs(strings.NewReader(line + line)); err == nil {
+		t.Fatal("duplicate ref silently replaced the earlier change")
+	}
+}
+
 func (r failingReader) Read([]byte) (int, error) { return 0, r.err }
 
 func TestScannerReadFailurePropagates(t *testing.T) {

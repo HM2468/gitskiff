@@ -173,4 +173,86 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
     assert_equal 1, receipt.tasks.where("payload->>'job_class' = ?", 'Cicd::PushTriggerJob').count
     assert_equal 1, NotifyEvent.where(subject: events.first).count
   end
+
+  # Opt-in measurement, never a timing assertion in the normal test suite.
+  # Uses a real HTTP gate and real receive-pack; child jobs run serially in
+  # this test process, so drain_seconds is not a production Sidekiq benchmark.
+  test 'bulk HTTP push acceptance records latency and drains every ref' do
+    skip 'set BULK_PUSH_ACCEPTANCE=1 with the integration HTTP gate running' unless ENV['BULK_PUSH_ACCEPTANCE'] == '1'
+    count = Integer(ENV.fetch('BULK_PUSH_REFS', '1482'))
+    assert_operator count, :>=, 10
+    port = Integer(ENV.fetch('BULK_PUSH_GATE_PORT', '9996'))
+    token = @user.personal_access_tokens.create!(name: 'bulk-acceptance', scopes: ['repo:write'], expiry: 'never')
+    client = Dir.mktmpdir('bulk-client-')
+    results = []
+    monotonic = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }
+    env = { 'GIT_CONFIG_GLOBAL' => File::NULL, 'GIT_CONFIG_NOSYSTEM' => '1', 'GIT_TERMINAL_PROMPT' => '0',
+      'GIT_AUTHOR_NAME' => 'Fixture', 'GIT_COMMITTER_NAME' => 'Fixture',
+      'GIT_AUTHOR_EMAIL' => @user.email, 'GIT_COMMITTER_EMAIL' => @user.email }
+    invoke = lambda do |*args, input: ''|
+      output, status = Open3.capture2e(env, 'git', '--git-dir', client, *args, stdin_data: input)
+      assert status.success?, output.gsub(token.raw_token, '[redacted]')
+      output.strip
+    end
+    invoke.call('init', '--bare', '--quiet', client)
+    invoke.call('fetch', '--quiet', @bare, 'refs/heads/main:refs/heads/main')
+    url = "http://#{ERB::Util.url_encode(@user.username)}:#{ERB::Util.url_encode(token.raw_token)}@127.0.0.1:#{port}/#{@repo.path_with_namespace}.git"
+    invoke.call('remote', 'add', 'acceptance', url)
+    %w[shared new-history].each do |mode|
+      refs = count.times.map do |i|
+        target = mode == 'shared' ? @oid : invoke.call('commit-tree', "#{@oid}^{tree}", '-p', @oid, '-m', "Bulk commit #{i}")
+        "create refs/heads/bulk-#{mode}-#{i} #{target}\n"
+      end
+      invoke.call('update-ref', '--stdin', input: refs.join)
+      previous = GitPushReceipt.where(gl_repository: @repo.gl_repository).pluck(:id)
+      samples = []
+      stop = Queue.new
+      sampler = Thread.new do
+        while stop.empty?
+          started = monotonic.call
+          begin
+            response = Net::HTTP.start('127.0.0.1', IntegrationTests::RailsServer::PORT, open_timeout: 2, read_timeout: 10) do |http|
+              http.get("/#{@repo.path_with_namespace}")
+            end
+            samples << { seconds: monotonic.call - started, status: response.code.to_i }
+          rescue => error
+            samples << { seconds: monotonic.call - started, error: error.class.name }
+          end
+          sleep 0.2
+        end
+      end
+      begin
+        started = monotonic.call
+        invoke.call('push', '--quiet', 'acceptance', "refs/heads/bulk-#{mode}-*:refs/heads/bulk-#{mode}-*")
+        pushed = monotonic.call
+        receipt = GitPushReceipt.where(gl_repository: @repo.gl_repository).where.not(id: previous).sole
+        assert_equal count, receipt.user_updates.size
+        Git::PostReceiveJob.perform_now(receipt.id)
+        dispatched = monotonic.call
+        receipt.tasks.find_each { |task| Git::PushTaskJob.perform_now(task.id) }
+        drained = monotonic.call
+        assert_equal count, receipt.reload.cursor
+        assert_equal 0, receipt.tasks.where(completed_at: nil).count
+        assert_equal count, @repo.branches.without_deleted.where('name LIKE ?', "bulk-#{mode}-%").count
+        events = Event.where(repo: @repo, action: Event::PUSHED)
+        assert_equal results.size + 1, events.count
+        assert_equal count, events.order(:id).last.event_data[:ref_count]
+        assert_equal count, receipt.tasks.where("payload->>'job_class' = ?", 'Cicd::PushTriggerJob').count
+        results << { mode:, refs: count, push_seconds: pushed - started, dispatch_seconds: dispatched - pushed,
+          drain_seconds: drained - dispatched, tasks: receipt.tasks.count, page_samples: samples }
+      ensure
+        stop << true
+        sampler.join
+      end
+      assert samples.any?, 'no page latency samples collected'
+      assert samples.all? { |sample| sample[:status]&.between?(200, 399) }, samples.inspect
+    end
+    report = { measured_at: Time.now.utc.iso8601, worker_mode: 'serial perform_now of durable tasks', results: }
+    path = ENV.fetch('BULK_PUSH_REPORT', Rails.root.join('tmp/bulk-push-acceptance.json').to_s)
+    File.write(path, JSON.pretty_generate(report))
+    puts "Bulk push report: #{path}"
+  ensure
+    token&.delete
+    FileUtils.rm_rf(client) if client
+  end
 end

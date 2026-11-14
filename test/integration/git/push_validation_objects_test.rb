@@ -56,6 +56,20 @@ class PushValidationObjectsTest < ActiveSupport::TestCase
     GitApi::PushValidationService.new(@subject, @user, [oid]).validate!
   end
 
+  test 'ancestry RPC distinguishes diverged history from missing objects' do
+    tree = git('mktree')
+    parent = git('commit-tree', tree, '-m', 'parent')
+    child = git('commit-tree', tree, '-p', parent, '-m', 'child')
+    other = git('commit-tree', tree, '-m', 'independent root')
+    GitObject::HookEnv.set(@subject.gl_repository, {})
+    repository = GitObject::Repository.new(@subject.storages, @subject.disk_path, @subject.gl_repository)
+    client = GitalyClient::CommitService.new(repository)
+    assert client.ancestor?(parent, child)
+    assert_not client.ancestor?(other, child)
+    assert_raises(GRPC::Internal) { client.ancestor?('f' * 40, child) }
+    assert_raises(GRPC::Internal) { client.ancestor?(parent, 'f' * 40) }
+  end
+
   # Original git-hook review diagnostic #1, now enforced by Rails /allowed.
   test 'rejects an 8 MiB highly compressible loose blob against a 1 MiB limit' do
     oid = git('hash-object', '-w', '--stdin', env: @quarantine, input: 'a' * 8.megabytes)
