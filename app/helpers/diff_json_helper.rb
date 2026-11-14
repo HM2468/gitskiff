@@ -13,7 +13,7 @@ module DiffJsonHelper
 
     {
       count: diff_files.size,
-      limit_diff_files_size: Commit::DIFF_HARD_LIMIT_FILES,
+      limit_diff_files_size: Commit.max_diff_options[:max_files],
       is_overflow:,
       is_change_to_large:,
       added_lines: diff_files.sum(&:added_lines),

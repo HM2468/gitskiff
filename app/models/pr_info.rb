@@ -89,7 +89,7 @@ class PrInfo < ActiveRecord::Base
 
   def diffs_overflow?
     if state.nil?
-      (st_diffs || []).size >= Commit::DIFF_HARD_LIMIT_FILES
+      (st_diffs || []).size >= Commit.max_diff_options[:max_files]
     else
       state == 'overflow'
     end

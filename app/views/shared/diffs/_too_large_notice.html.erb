@@ -1,9 +1,12 @@
-<%# Shown instead of the patch when it exceeds GitObject::Diff.patch_hard_limit_bytes:
-    Gitaly drops the patch body, so there are no lines to render. Links to the
-    file itself (the old version for a deletion). %>
+<%# Shown instead of the patch when it exceeds GitObject::Diff.patch_hard_limit_bytes
+    (diff_settings.max_patch_bytes): Gitaly drops the patch body, so there are no
+    lines to render. Names the limit that was hit and links to the file itself
+    (the old version for a deletion). %>
 <% blob = diff_file.blob %>
 <div class="diff-notice">
-  <%= t('repos.commits.show.diff_too_large') %>
+  <%= t('repos.commits.show.diff_too_large',
+        limit: number_to_human_size(GitObject::Diff.patch_hard_limit_bytes),
+        setting: "#{t('admin.system_settings.title')} → #{t('admin.system_settings.sections.diff_settings.title')} → max_patch_bytes") %>
   <% if blob %>
     <%= link_to t('repos.commits.show.view_file'),
                 repo_blob_path(owner, repo_path, blob.id,

@@ -11,10 +11,6 @@ class Commit
   DIFF_SAFE_LINES  = 500 unless defined?(DIFF_SAFE_LINES)
   DIFF_SAFE_FILE_SIZE = 500 * 1024 unless defined?(DIFF_SAFE_FILE_SIZE)
 
-  # Commits above this size will not be rendered in HTML
-  DIFF_HARD_LIMIT_FILES = 200 unless defined?(DIFF_HARD_LIMIT_FILES)
-  DIFF_HARD_LIMIT_LINES = 50000 unless defined?(DIFF_HARD_LIMIT_LINES)
-
   LIMIT_COMMITS = 20_0000 unless defined?(LIMIT_COMMITS)
 
   COMPARE_LIMIT_SIZE = 30
@@ -23,10 +19,12 @@ class Commit
     commits.map { |c| self.new(c, repo) }
   end
 
+  # Diffs above this size are cut off (overflow); the diff_settings system
+  # setting, read at the time of use
   def self.max_diff_options
     {
-      max_files: DIFF_HARD_LIMIT_FILES,
-      max_lines: DIFF_HARD_LIMIT_LINES
+      max_files: SystemSetting.get(:diff_settings, :max_files),
+      max_lines: SystemSetting.get(:diff_settings, :max_lines)
     }
   end
 

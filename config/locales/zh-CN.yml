@@ -161,6 +161,18 @@ zh-CN:
           hints:
             allowed_hosts: 主机名或 IP 段（CIDR），用逗号或空格分隔，例如 jenkins.internal, 10.0.0.0/8。无法识别的条目会被忽略。
           title: CI/CD
+        diff_settings:
+          description: 提交、比较、合并请求页面以及 API 中 diff 的大小上限。修改后下一次打开页面即生效。
+          fields:
+            max_files: 单个 diff 的文件数
+            max_lines: 单个 diff 的行数
+            max_patch_bytes: 单文件 patch 大小（字节）
+          hints:
+            max_files: 变更文件数超过此值时，diff 只显示前这么多个文件。默认 200。
+            max_lines: 变更总行数超过此值时，diff 在此处截断。默认 50000。
+            max_patch_bytes: 单个文件的 patch 达到此大小时不予渲染，页面会提示超出的是这一项。默认 204800（200 KB）；Gitaly
+              的上限是 512000（500 KB）。
+          title: Diff 设置
         general:
           description: 实例的基本信息。
           fields:
@@ -1549,7 +1561,7 @@ zh-CN:
         copy_sha: 复制 SHA
         deleted: 删除
         deletions: "-%{count}"
-        diff_too_large: 差异过大，不予显示。
+        diff_too_large: 该文件的差异超过单文件 patch 上限 %{limit}（%{setting}），不予显示。
         expand_all: 展开全部行
         expand_file: 展开文件
         expand_sidebar: 展开文件树

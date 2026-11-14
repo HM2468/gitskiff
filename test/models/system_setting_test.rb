@@ -43,6 +43,24 @@ class SystemSettingTest < ActiveSupport::TestCase
     assert_equal 25, JSON.parse(SystemSetting.find_by!(key: 'limits').config_json)['bulk_push_refs_threshold']
   end
 
+  test 'diff limits default to 200 KB / 200 files / 50000 lines and a saved change applies at once' do
+    assert_equal 200.kilobytes, GitObject::Diff.patch_hard_limit_bytes
+    assert_equal({ max_files: 200, max_lines: 50_000 }, Commit.max_diff_options)
+
+    save_section(:diff_settings, config: { max_patch_bytes: 300_000, max_files: 50, max_lines: 1000 })
+    SystemSetting::Current.reset
+
+    assert_equal 300_000, GitObject::Diff.patch_hard_limit_bytes
+    assert_equal 30_000, GitObject::Diff.patch_safe_limit_bytes
+    assert_equal({ max_files: 50, max_lines: 1000 }, Commit.max_diff_options)
+    assert_equal 300_000, GitObject::DiffCollection.limits.max_patch_bytes
+  end
+
+  test 'diff patch limit cannot exceed the Gitaly cap' do
+    assert_not build_section(:diff_settings, config: { max_patch_bytes: 512_001 }).valid?
+    assert build_section(:diff_settings, config: { max_patch_bytes: 512_000 }).valid?
+  end
+
   test 'the switch is a config key' do
     setting = save_section(:mail, config: { enabled: false, address: 'smtp.example.com', port: 2525 })
 
