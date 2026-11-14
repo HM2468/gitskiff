@@ -97,6 +97,12 @@ Display names (`state_name`, `type_name`, `changes.*.name`) are resolved when th
 
 ## Events
 
+Push/tag delivery also follows the [bulk push rules](bulk_push_rules.md):
+by default, a successful push changing 10 or more user branch/tag refs
+suppresses the corresponding push webhooks instead of delaying them.
+CI remains independent. See [Git hook business logic](git_hooks.md) for
+the push lifecycle and the two separate activity/hook thresholds.
+
 Repo webhooks can subscribe to:
 
 | Event | `object_type` | `changes` / `details` |

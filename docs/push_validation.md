@@ -1,5 +1,7 @@
 # Push validation through Rails /allowed
 
+Lifecycle and responsibilities: [Git hook business logic](git_hooks.md).
+
 Gitaly calls `POST /api/v1/internal/allowed` before updating refs, for Git pushes and web operations. Rails checks branch permissions and incoming objects through Gitaly RPCs. `GitApi::PushValidationService` owns file-size and commit rules.
 
 ## Incoming objects

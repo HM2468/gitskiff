@@ -2,8 +2,8 @@
 
 GitSkiff splits the forge along one line: Rails owns the product (users, teams,
 repos, permissions and every collaboration workflow), Go services own the Git
-and AI-facing protocols, and Gitaly is the only component that touches
-repositories on disk.
+and AI-facing protocols, and Gitaly owns repository access and invokes the
+custom validation hooks for the remaining read-only path checks.
 
 CI/CD runs through Rails and Sidekiq: events create check runs, Sidekiq sends
 signed trigger webhooks to an external executor, and machine API v1 receives
@@ -69,7 +69,7 @@ flowchart LR
     gitaly --> repos
     repos -- "receive-pack runs" --> hook
     hook -- "push policies" --> puma
-    hook -- "signed post_receive" --> rails
+    gitaly -- "signed allowed / pre_receive / post_receive" --> puma
 
     puma --> pg
     puma --> redis
@@ -92,8 +92,8 @@ to `ssh-gate`. `lfsd` has no public route: only the gates and Rails reach it.
 | Rails application        | app root          | Owns users, teams, repos, permissions and all collaboration workflows; serves the web UI, API v2 and the OAuth 2.1 server; exposes `/api/v1/internal/*` (HMAC-signed) to the Go services                    |
 | Sidekiq                  | app root          | Asynchronous jobs: post-receive processing, event bus delivery (mail, webhooks), maintenance                                                                                                             |
 | `http-gate` / `ssh-gate` | `golang/git-gate` | Git protocol gateways: authenticate and authorize each request through Rails, then stream `upload-pack` / `receive-pack` to Gitaly over gRPC; they also authorize Git LFS and forward it to lfsd (`http-gate`: the Batch API; `ssh-gate`: `git-lfs-transfer`, git-lfs 3.0+) |
-| Gitaly                   | `golang/gitaly`   | Git RPC server; the only component that touches repositories on disk, by running the git CLI                                                                                                             |
-| pushguard hooks          | `golang/git-hook` | Server-side hooks run by `git receive-pack`: check push policies with Rails, then enqueue post-receive events for Sidekiq                                                                                |
+| Gitaly                   | `golang/gitaly`   | Git RPC server; owns repository storage and runs Git operations and the server-side hook lifecycle. |
+| pushguard hooks          | `golang/git-hook` | Custom authorization and read-only path checks; compatibility post-receive only drains stdin. Gitaly sends complete push changes to Rails, which owns receipts and ActiveJob delivery. |
 | `lfsd`                   | `golang/git-lfs`  | Git LFS batch / transfer API; metadata in PostgreSQL, objects on the filesystem or S3; trusts only HMAC-signed requests from the gates and Rails, never authorizes clients itself |
 | `gitskiff-mcp`           | `golang/mcp`      | MCP server for AI agents; an OAuth resource server; every tool call becomes a Rails `/api/v2` request on the user's behalf                                                                               |
 
@@ -104,6 +104,9 @@ In the Docker deployment, Rails, Sidekiq, Gitaly and the gates run in one
 Related design notes: [why Gitaly shells out to the git CLI](gitaly_git_cli.md),
 [Gitaly HA with Praefect](gitaly_ha.md), [MCP server](mcp_server.md),
 [API design](api_design.md).
+
+For the complete push lifecycle, validation, read-only paths, bulk decisions
+and failure recovery, see [Git hook business logic](git_hooks.md).
 
 ## Authentication between components
 

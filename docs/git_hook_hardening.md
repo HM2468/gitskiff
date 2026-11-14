@@ -1,5 +1,8 @@
 # Git hook failure handling and regression tests
 
+Current behavior: [Git hook business logic](git_hooks.md). This page maps
+audit findings to fixes and tests; it is not the lifecycle specification.
+
 This is the third step of the hook review. It completes the remaining small
 fixes after Rails took over object validation and post-receive delivery.
 It requires no schema change or historical-data migration.

@@ -1,7 +1,8 @@
 # Bulk Push Product Rules
 
 Decision date: 2026-11-13.
-Status: approved product specification; implementation is pending.
+Status: implemented through Rails push receipts and post-receive jobs.
+See [Git hook business logic](git_hooks.md) for the complete lifecycle.
 
 Gitskiff adopts GitLab-style bulk activity and push-hook handling with a
 default threshold of **10 changed refs per push**. The threshold is inclusive:

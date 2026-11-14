@@ -199,6 +199,8 @@ in API v2), `T` = a team.
 
 ## 15. Git access and internal API
 
+Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
+
 | Feature | Entry | Tests | Status |
 |---------|-------|-------|--------|
 | Smart HTTP clone / pull / push (PAT, anonymous public, role matrix, protected branches, non-fast-forward, tags, batch push) | http-gate | `test/integration/git/http_push_pull_test.rb` | ✅ |
@@ -209,7 +211,7 @@ in API v2), `T` = a team.
 | OAuth token introspection and exchange (MCP) | `/api/v1/internal/oauth/introspect`, `…/oauth/exchange` | `test/integration/api/v1/internal/oauth_test.rb` | ✅ |
 | SSH key lookup, route lookup, user validation | `/api/v1/internal/authorized_keys`, `…/discover*`, `…/route/*` | `test/integration/api/v1/internal/ssh_test.rb` (signed and refused requests, path and query bound to the signature; a blocked user's key still resolves on purpose, access is refused by `authorize/access`), `test/integration/git/ssh_test.rb`; deploy keys are managed in the repo settings only (the unreachable `…/repos/:id/keys*` endpoints were removed) | ✅ |
 | Subversion access (no gateway calls it yet) | `/api/v1/internal/authorize/subversion`, `…/subversion/route/*` | `test/integration/api/v1/internal/subversion_test.rb`; read-only `dirs` untested | ✅ |
-| Post-receive processing (events, PR refresh, webhooks) | `Git::PostReceiveJob` | `test/integration/git/http_push_pull_test.rb` | ✅ |
+| Post-receive processing (durable receipts, bulk activities/hooks, per-ref effects, recovery, web writes) | `Git::PostReceiveJob`, `Git::PushTaskJob`, `Git::RecoverPushesJob` | `test/jobs/git/post_receive_job_test.rb`, `test/integration/git/post_receive_test.rb`, `test/integration/api/v1/internal/gitaly_test.rb` | ✅ |
 
 ## 16. API v2 platform and AI agents
 
@@ -251,7 +253,7 @@ These have their own `go test` suites and are not run by `bin/test`
 | `golang/git-lfs` | lfsd | 9 |
 | `golang/mcp` | MCP server ([mcp_server.md](mcp_server.md)) | 4 |
 | `golang/auth` | shared request signing | 1 |
-| `golang/git-hook` | Gitaly hooks | 0 |
+| `golang/git-hook` | Gitaly hooks | 7 |
 | `golang/gitaly` | vendored Gitaly (upstream tests) | 491 |
 
 ---

@@ -1,5 +1,7 @@
 # Push event delivery through Rails
 
+Lifecycle and business rules: [Git hook business logic](git_hooks.md).
+
 Gitaly calls signed `POST /api/v1/internal/post_receive` with the **complete
 successful** `changes`, actor, storage, transport, remote IP and push options.
 This includes SSH/HTTP pushes and web writes through UpdaterWithHooks.
@@ -57,6 +59,9 @@ along with the true total. New branches reusing existing history have none.
 
 `Git::RecoverPushesJob` runs every minute, re-enqueuing pending receipts and
 unfinished tasks whose last enqueue is absent or more than ten minutes old.
+`status: processed` / `processed_at` means ref processing and durable task
+creation finished; it does not mean all child tasks have completed. Check
+`receipt.tasks.where(completed_at: nil)` for outstanding work.
 For a specific failed receipt, inspect and retry from a Rails console:
 
 ```ruby
