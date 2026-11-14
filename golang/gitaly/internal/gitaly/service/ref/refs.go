@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os/exec"
 	"strings"
+	"syscall"
 
 	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"gitskiff.dev/gitaly/v15/internal/git"
@@ -59,8 +61,16 @@ func (s *server) findRefs(ctx context.Context, writer lines.Sender, repo gitcmd.
 	if err != nil {
 		return err
 	}
+	defer cmd.Wait()
 
-	if err := lines.Send(cmd, writer, lines.SenderOpts{
+	sent := 0
+	if err := lines.Send(cmd, func(refs [][]byte) error {
+		if err := writer(refs); err != nil {
+			return err
+		}
+		sent += len(refs)
+		return nil
+	}, lines.SenderOpts{
 		IsPageToken:    opts.IsPageToken,
 		Delimiter:      opts.delim,
 		Limit:          opts.Limit,
@@ -69,7 +79,16 @@ func (s *server) findRefs(ctx context.Context, writer lines.Sender, repo gitcmd.
 		return err
 	}
 
-	return cmd.Wait()
+	err = cmd.Wait()
+	// Pagination deliberately stops consuming for-each-ref output. Closing
+	// stdout in Wait may then terminate the writer with SIGPIPE.
+	var exitErr *exec.ExitError
+	if opts.Limit > 0 && sent == opts.Limit && ctx.Err() == nil && errors.As(err, &exitErr) {
+		if status, ok := exitErr.Sys().(syscall.WaitStatus); ok && status.Signaled() && status.Signal() == syscall.SIGPIPE {
+			return nil
+		}
+	}
+	return err
 }
 
 func parseSortKey(sortKey gitalypb.FindLocalBranchesRequest_SortBy) string {

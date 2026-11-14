@@ -134,7 +134,7 @@ const (
 type Command struct {
 	logger log.Logger
 
-	reader       io.Reader
+	reader       io.ReadCloser
 	writer       io.WriteCloser
 	stderrBuffer *stderrBuffer
 	cmd          *exec.Cmd
@@ -359,6 +359,9 @@ func New(ctx context.Context, logger log.Logger, nameAndArgs []string, opts ...O
 			return
 		case <-ctx.Done():
 		}
+		// Close the pipes before signalling so a cancelled response cannot
+		// look like a successful, but truncated, read of stdout.
+		command.teardownStandardStreams()
 
 		if process := cmd.Process; process != nil && process.Pid > 0 {
 			//nolint:errcheck // TODO: do we want to report errors?
@@ -423,8 +426,9 @@ func (c *Command) teardownStandardStreams() {
 		}
 
 		if c.reader != nil {
-			// Prevent the command from blocking on writing to its stdout.
-			_, _ = io.Copy(io.Discard, c.reader)
+			// Stop unread output instead of draining it. Readers see a closed
+			// pipe and a still-writing child receives SIGPIPE.
+			c.reader.Close()
 		}
 	})
 }

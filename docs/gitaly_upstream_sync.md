@@ -1,7 +1,7 @@
 # Gitaly upstream synchronization status
 
-Last reviewed: **2026-11-14**. The original backport is committed through
-`c9c97f7c`; the command-lifecycle follow-up below is in the working tree.
+Last reviewed: **2026-11-14**. The command-watcher follow-up is committed as
+`55771d10`; the stdout/cancellation follow-up below is in the working tree.
 
 **The Joplin plan is partially implemented, not complete.** The main correctness
 and security backports and selected performance changes are implemented. This
@@ -18,6 +18,7 @@ and security clearance.
 | Backport baseline | GitSkiff `86de1424` |
 | Implementation commit | `27a47647ff22133e626f5aacca877484e64966de` |
 | Build follow-up | `c9c97f7c`: synchronize git-gate Go minimum and dependencies |
+| Command watcher follow-up | `55771d10`: release watchers after explicit Wait |
 | Runtime compatibility | System Git, minimum 2.47; fork RPC contracts retained |
 
 The original fork has no established single upstream ancestor. The audit found
@@ -75,6 +76,7 @@ fresh verification recorded below; the vulnerability scan was not rerun.
 | Git defaults | Upstream command factory | Add reference fsync, a 50 MB big-file threshold, packed/loose reference lock timeouts, and disable automatic maintenance/receive GC. |
 | Dependencies and TLS | `b099fb5bc`, `777bc23ad`, upstream go.mod/toolchain | Go/Docker toolchain 1.26.8; gRPC 1.85.0; x/crypto 0.58.0, x/net 0.61.0, x/oauth2 0.37.0, circl 1.6.3 and go-crypto 1.1.6, with the resolved transitive updates. Preserve legacy TLS compatibility using upstream's ALPN-compatible credentials constructor. JWT is no longer a direct dependency; an existing transitive dependency still requires it. |
 | Command lifecycle follow-up | `af3ad6db5905137174c6dfb592be4e33d76b27a6` | Release the cancellation-watcher goroutine after explicit Wait completes instead of retaining it until the RPC context is cancelled. Preserve cancellation-driven process-group termination and one-time reaping/accounting. |
+| Command stdout and pagination follow-up | `12016efaf99cd593d3dc6b11536cb0e5dc2fe02c`, `065ad266cc5732a7214d97ba85568d7d74465140`, `e016bd1625e737a1f7aa89c63d37f93390d02617`, `899b60ac6345e425512ad863a4924abd743bf9c7` | Close unread stdout instead of draining it in Wait. Close standard streams before signalling on cancellation so readers detect truncated output. Tolerate SIGPIPE from for-each-ref only after successfully sending the requested page, with a live context; retain other failures. Reap the listing process on sender errors too. |
 
 The module path, custom RPCs, Hook/authentication integration, system-Git version
 support, and existing protobuf field numbers are retained. New fields use unused
@@ -90,6 +92,27 @@ Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize it
 module graph and checksums as well.
 
 ## Verification
+
+### Stdout/cancellation follow-up (2026-11-14)
+
+- Before the fix, new tests reproduced silent draining of unread output and
+  cancelled output being reported as a successful read. After the fix, the
+  full command package passes, including fully consumed output and existing
+  command-watcher regressions; the full package passes `-race -count=10`.
+- A new real-Git RPC test creates 4,000 branches and requests pages of two,
+  with and without a page token, under both exact-token feature settings.
+  It also passes under `-race`. Targeted existing branch/tag-name and
+  pagination/sequence tests pass. `go build ./...` passes for Gitaly.
+- Broad catfile and gitcmd package tests pass. Broad gitpipe/localrepo runs
+  have the same 36 failing test/subtest names with and without this stdout
+  change, checked in isolated Linux containers using the same fixtures.
+  These failures include outdated commit IDs and fetch expectations.
+- The existing incorrect-pagination-token test also fails with the old
+  command and ref-listing implementations: the fixture now contains branches
+  after the token that the test expected to produce no results. This is not
+  treated as a passing full ref-service suite.
+- Local logs: ignored `tmp/gitaly-stdout-*.log`. These are Linux Go 1.26.8
+  checks, without restarting development services or databases.
 
 ### Command-lifecycle follow-up (2026-11-14)
 
@@ -186,11 +209,10 @@ deployed as part of this source migration.
 - `77a22b9c7` dangling-ref errors and structured-error changes such as
   `318c1c859`, `1ac7f3755`, `80d04e7de`, `9ac19eed1`, `f6d0f260b`
   remain deferred pending coordinated Rails error handling.
-- `af3ad6db5` is implemented in the command-lifecycle follow-up above.
-  `065ad266c`, `e016bd162` and `899b60ac6` remain pending as a coordinated
-  output-draining/truncation change, including their prerequisite
-  `12016efaf` and branch-list SIGPIPE handling. Do not change stdout closure
-  independently of its callers.
+- `af3ad6db5` is implemented in the command-watcher follow-up.
+  `12016efaf`, `065ad266c`, `e016bd162` and `899b60ac6` are implemented
+  together in the stdout/cancellation follow-up, including branch-list
+  SIGPIPE handling. The old rollout feature flag is not introduced.
 - `871cf1c261c37ffc8b769e768d3f2f34e0592673` is not directly applicable:
   upstream fixes an `os.ErrNotExist` race in `filepath.WalkDir`, while the
   fork's `service/repository/size.go` uses `du -sk` or `localrepo.Size`.
