@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -54,7 +55,8 @@ type HookContext struct {
 
 func NewHookContext() *HookContext {
 	return &HookContext{
-		RefMap: make(map[string]*Rev),
+		RefMap:     make(map[string]*Rev),
+		PushChecks: true,
 	}
 }
 
@@ -172,16 +174,28 @@ func (hc *HookContext) formatFromEnv() error {
 		hc.StorageName = os.Getenv(ENV_GIT_STORAGE_NAME)
 	}
 
+	hc.PushChecks = true
 	if enabled, ok := os.LookupEnv(ENV_ENABLE_PUSH_CHECKS); ok {
-		hc.PushChecks = enabled == "1" || enabled == "true" || enabled == "Yes"
+		switch strings.ToLower(enabled) {
+		case "1", "true", "yes":
+			hc.PushChecks = true
+		case "0", "false", "no":
+			hc.PushChecks = false
+		default:
+			return errors.New("invalid ENABLE_PUSH_CHECKS: expected true/false, 1/0 or yes/no")
+		}
 	}
 
 	return nil
 }
 
 func (hc *HookContext) formatRefsFromStdin() error {
+	return hc.formatRefs(os.Stdin)
+}
+
+func (hc *HookContext) formatRefs(input io.Reader) error {
 	// get all ref, oldrev, newrev from stdin
-	scanner := bufio.NewScanner(os.Stdin)
+	scanner := bufio.NewScanner(input)
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
 		arr := strings.Split(line, " ")

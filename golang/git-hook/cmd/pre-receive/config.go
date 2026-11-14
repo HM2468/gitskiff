@@ -30,6 +30,9 @@ func (c *Config) Init() error {
 	if c.App == nil {
 		return hookbase.ErrMissingApp
 	}
+	if err := hookbase.ValidateAuthTimeout(c.App.AuthTimeout); err != nil {
+		return err
+	}
 
 	if len(c.App.Logo) == 0 {
 		c.App.Logo = "GITSKIFF"

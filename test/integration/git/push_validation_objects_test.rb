@@ -56,13 +56,20 @@ class PushValidationObjectsTest < ActiveSupport::TestCase
     GitApi::PushValidationService.new(@subject, @user, [oid]).validate!
   end
 
-  test 'rejects highly compressible large blobs stored loose and packed' do
+  # Original git-hook review diagnostic #1, now enforced by Rails /allowed.
+  test 'rejects an 8 MiB highly compressible loose blob against a 1 MiB limit' do
     oid = git('hash-object', '-w', '--stdin', env: @quarantine, input: 'a' * 8.megabytes)
     loose = File.join(@incoming, oid[0, 2], oid[2..])
     assert File.size(loose) < 1.megabyte
     assert_raises(GitApi::PushValidationService::Rejected) { validate!(oid) }
+  end
 
+  # Original diagnostic #2: a pack's small compressed size is not a quota.
+  test 'rejects an 8 MiB highly compressible packed blob against a 1 MiB limit' do
+    oid = git('hash-object', '-w', '--stdin', env: @quarantine, input: 'a' * 8.megabytes)
+    loose = File.join(@incoming, oid[0, 2], oid[2..])
     pack = git('pack-objects', '--stdout', env: @quarantine, input: "#{oid}\n", raw: true)
+    assert pack.bytesize < 1.megabyte
     git('index-pack', '--stdin', env: @quarantine, input: pack)
     File.unlink(loose)
     assert_raises(GitApi::PushValidationService::Rejected) { validate!(oid) }
@@ -86,6 +93,7 @@ class PushValidationObjectsTest < ActiveSupport::TestCase
     assert_raises(GitApi::PushValidationService::Rejected) { validate!(bad) }
   end
 
+  # Original diagnostic #3: an unavailable object directory must fail closed.
   test 'missing quarantine fails instead of skipping object checks' do
     GitObject::HookEnv.set(@subject.gl_repository, {
       'GIT_OBJECT_DIRECTORY_RELATIVE' => 'objects/missing-quarantine',
@@ -94,15 +102,22 @@ class PushValidationObjectsTest < ActiveSupport::TestCase
     assert_raises(GRPC::BadStatus) { validate!('a' * 40) }
   end
 
-  test 'ignores non-object files and validates an annotated tag pointing to a commit' do
+  test 'ignores non-object files in the quarantine directory' do
     FileUtils.mkdir_p(File.join(@incoming, 'info'))
     File.binwrite(File.join(@incoming, 'info', 'metadata'), 'x' * 2.megabytes)
+    tree = git('mktree', env: @quarantine)
+    oid = git('commit-tree', tree, '-m', 'valid: with metadata', env: @quarantine)
+    validate!(oid)
+    assert File.size(File.join(@incoming, 'info', 'metadata')) > 1.megabyte
+  end
+
+  # Original diagnostic #5: validate the tagged commit, not the tag message.
+  test 'annotated tag is accepted when the tagged commit matches the message rule' do
     tree = git('mktree', env: @quarantine)
     oid = git('commit-tree', tree, '-m', 'valid: tagged', env: @quarantine)
     tag = git('mktag', env: @quarantine, input: "object #{oid}\ntype commit\ntag v1\ntagger Alice <alice@example.com> 1700000000 +0000\n\nRelease\n")
     @config.assign_attributes(restrict_commit_message: true, commit_message_regex: '\\Avalid:')
     validate!(tag)
-    assert File.size(File.join(@incoming, 'info', 'metadata')) > 1.megabyte
   end
 
   test 'checks the full commit message rather than the display truncation' do

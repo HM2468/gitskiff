@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"gopkg.in/yaml.v2"
 	"pushguard/internal/log"
@@ -18,6 +19,16 @@ const (
 
 // ErrMissingApp is returned when a hook config has no `app` section.
 var ErrMissingApp = errors.New("missing required 'app' section in config file")
+
+// Authorization must never inherit http.Client's zero (unlimited) timeout.
+const MinAuthTimeout = time.Second
+
+func ValidateAuthTimeout(timeout time.Duration) error {
+	if timeout < MinAuthTimeout {
+		return fmt.Errorf("app.auth_timeout must be at least %s; missing, zero and negative values are invalid", MinAuthTimeout)
+	}
+	return nil
+}
 
 // LogConfig is the shared `log` section of a hook config file.
 type LogConfig struct {

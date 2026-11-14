@@ -32,6 +32,7 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
   def rpc(rpc, request, options)
     @calls << [rpc, request, options]
     raise @rpc_error if @rpc_error
+    raise @rpc_errors[rpc] if @rpc_errors&.key?(rpc)
 
     case rpc
     when :list_all_blobs, :list_blobs
@@ -155,6 +156,28 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
     @blobs = [blob]
     @incomplete_existence = true
     assert_raises(IOError) { validate! }
+  end
+
+  test 'commit enumeration failure propagates after blob checks succeed' do
+    @config.restrict_commit_message = true
+    @config.commit_message_regex = '\\Avalid:'
+    failure = GRPC::Unavailable.new('commit stream interrupted')
+    @rpc_errors = { list_commits: failure }
+    error = assert_raises(GRPC::Unavailable) { validate! }
+    assert_same failure, error
+    assert_equal [:list_blobs, :list_commits], @calls.map(&:first)
+  end
+
+  test 'invalid limits are configuration errors while zero and fractions retain their defined meaning' do
+    [nil, -1, Float::NAN, Float::INFINITY, 'invalid'].each do |limit|
+      @subject.single_file_limit = limit
+      assert_raises(GitApi::PushValidationService::Rejected) { validate! }
+    end
+    @subject.single_file_limit = 0
+    validate!
+    @subject.single_file_limit = 0.5
+    @blobs = [blob('b' * 40, 0.5.megabytes.to_i + 1)]
+    assert_raises(GitApi::PushValidationService::Rejected) { validate! }
   end
 
   test 'exhausting the total budget rejects instead of checking a partial history' do

@@ -37,7 +37,9 @@ Gitaly's platform hook calls Rails `POST /api/v1/internal/allowed` before this c
 A second, per-ref validation (ref content-level checks), triggered for each ref after pre-receive passes.
 
 ### Master switch
-- When the environment variable `ENABLE_PUSH_CHECKS` is not enabled, all checks in the update hook are skipped (for compatibility with the legacy git server flow)
+- `ENABLE_PUSH_CHECKS` defaults to true. Only explicit `false`, `0` or `no` disables update checks; `true`, `1` and `yes` enable them (case-insensitive). Empty or unrecognized values fail initialization.
+- Authorization calls require `auth_timeout >= 1s`; omitted, zero, negative and sub-second timeouts are rejected. The shipped default is `10s`; zero never means unlimited authorization time.
+- Both validation hooks accept only 2xx JSON responses with an explicit integer `result: 0`. Missing/null/wrong-type results, redirects, malformed/trailing JSON and HTTP errors reject the operation. Empty optional policies remain valid.
 
 ### Authorization
 - Calls `POST /api/v1/internal/authorize/hkupdate` for read-only directory policy. Commit rules are enforced once per push by Rails `/allowed`.

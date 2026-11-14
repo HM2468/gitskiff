@@ -5,17 +5,20 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"os"
 	"time"
 
 	internalauth "gitskiff.dev/internalauth"
 	"pushguard/internal/debug"
+	"pushguard/internal/hookbase"
 	"pushguard/internal/hookcontext"
 )
 
 type HookResponse interface {
 	filter(statusCode int) error
+	reset()
 }
 
 type AuthContext struct {
@@ -37,6 +40,9 @@ func NewAuthContext(authServer, UA, to string, timeout time.Duration) *AuthConte
 // encode request to send auth_server
 // decode auth_server result to response
 func (ac *AuthContext) SendAuth(method, urlPath string, request any, response HookResponse) error {
+	if err := hookbase.ValidateAuthTimeout(ac.Timeout); err != nil {
+		return err
+	}
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(request); err != nil {
 		return err
@@ -52,16 +58,35 @@ func (ac *AuthContext) SendAuth(method, urlPath string, request any, response Ho
 
 	client := &http.Client{
 		Timeout: ac.Timeout,
+		// Judge the authorization endpoint's response, not a redirect target.
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 
 	resp, err := client.Do(req)
 	if err != nil {
-		return fmt.Errorf("Auth err: %s", err.Error())
+		return fmt.Errorf("authorization request: %w", err)
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return fmt.Errorf("auth server response status: %d", resp.StatusCode)
+	}
+	mediaType, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+	if err != nil || mediaType != "application/json" {
+		return fmt.Errorf("auth server response must have application/json content type")
+	}
 
-	if err := json.NewDecoder(resp.Body).Decode(response); err != nil {
+	decoder := json.NewDecoder(resp.Body)
+	response.reset()
+	if err := decoder.Decode(response); err != nil {
 		return err
+	}
+	// A second value or damaged trailing data must not be ignored.
+	var trailing any
+	if err := decoder.Decode(&trailing); err != io.EOF {
+		if err != nil {
+			return fmt.Errorf("invalid authorization response: %w", err)
+		}
+		return fmt.Errorf("authorization response must contain a single JSON value")
 	}
 
 	debug.Fprintf(os.Stderr, "[Auth] Send %s response %d\n", url, resp.StatusCode)

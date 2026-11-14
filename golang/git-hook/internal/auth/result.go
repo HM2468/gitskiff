@@ -12,12 +12,14 @@ import (
 )
 
 type PreReceiveResult struct {
-	Result  int    `json:"result"`
+	Result  *int   `json:"result"`
 	Message string `json:"message"`
 }
 
+func (prr *PreReceiveResult) reset() { *prr = PreReceiveResult{} }
+
 func (prr *PreReceiveResult) filter(statusCode int) error {
-	if statusCode > 199 && statusCode < 300 && prr.Result == 0 {
+	if statusCode > 199 && statusCode < 300 && prr.Result != nil && *prr.Result == 0 {
 		return nil
 	}
 
@@ -29,15 +31,17 @@ func (prr *PreReceiveResult) filter(statusCode int) error {
 }
 
 type UpdateResult struct {
-	Result  int    `json:"result"`
+	Result  *int   `json:"result"`
 	Message string `json:"message"`
 
 	// readonly dirs
 	ReadonlyDirs []string `json:"dirs"`
 }
 
+func (ur *UpdateResult) reset() { *ur = UpdateResult{} }
+
 func (ur *UpdateResult) filter(statusCode int) error {
-	if statusCode < 200 || statusCode >= 300 || ur.Result != 0 {
+	if statusCode < 200 || statusCode >= 300 || ur.Result == nil || *ur.Result != 0 {
 		return fmt.Errorf("Auth server response error (%d): %s", statusCode, ur.Message)
 	}
 	return nil

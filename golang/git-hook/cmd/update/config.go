@@ -26,6 +26,9 @@ func ParseConfig(configPath string) (*Config, error) {
 	if c.App == nil {
 		return nil, hookbase.ErrMissingApp
 	}
+	if err := hookbase.ValidateAuthTimeout(c.App.AuthTimeout); err != nil {
+		return nil, err
+	}
 
 	if c.Log == nil {
 		c.Log = &hookbase.LogConfig{}
