@@ -779,8 +779,6 @@ class Ticket < ActiveRecord::Base
   def on_ticket_after_create
     invalidate_count_caches
 
-    Contribution.collect_by_ticket(self)
-
     create_activity_event(Event::CREATED, nil, state_display_message)
   end
 
@@ -870,6 +868,7 @@ class Ticket < ActiveRecord::Base
       EventBus.publish('ticket.created', actor: updated_by, subject: self, team:) unless skip_notify
 
     elsif transaction_include_any_action?([ :update ])
+      return if skip_notify
       if previous_changes.has_key?('state_id')
         EventBus.publish('ticket.state_changed', actor: updated_by, subject: self, team:,
                          metadata: event_changes('state', TicketState, :display_title)) unless bulk_operate

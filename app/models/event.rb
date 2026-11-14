@@ -73,6 +73,7 @@ class Event < ActiveRecord::Base
   after_commit :on_event_commit
 
   validates :author_id, presence: true
+  validates :origin, inclusion: { in: %w[user seed system] }
 
   # Scopes
 
@@ -334,7 +335,7 @@ class Event < ActiveRecord::Base
     return if team_id == 0
     team = Team.find_by(id: team_id)
     return unless team
-    return if created_at.to_fs(:date) == team.last_event_date&.to_fs(:date)
+    return if team.last_event_date && team.last_event_date >= created_at
     team.update_column(:last_event_date, created_at)
   end
 
@@ -352,14 +353,14 @@ class Event < ActiveRecord::Base
 
   def on_event_create
     if repo.present? && action != Event::COMMENTED
-      attrs = { last_activity_at: created_at }
-      attrs[:last_push_at] = created_at if push?
-      repo.update(attrs)
+      attrs = {}
+      attrs[:last_activity_at] = created_at if repo.last_activity_at.nil? || repo.last_activity_at < created_at
+      attrs[:last_push_at] = created_at if push? && (repo.last_push_at.nil? || repo.last_push_at < created_at)
+      repo.update(attrs) if attrs.any?
     end
 
     expire_cache
     update_last_push_event if push?
-    Contribution.collect_by_event(self)
     persist_push_notification if options&.[](:push_receipt)
   end
 
@@ -374,6 +375,8 @@ class Event < ActiveRecord::Base
       ev_data.update_attribute(:data, data) unless ev_data.data == data
       self.event_data_obj = ev_data
     end
+
+    return if options&.[](:silent)
 
     if transaction_include_any_action?([ :create ])
       if push? && !bulk_push?

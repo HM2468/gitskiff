@@ -106,9 +106,7 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
     task = record.tasks.find_by!("payload->>'job_class' = ?", 'Git::PushCommitsJob')
     2.times { Git::PushTaskJob.perform_now(task.id) }
     assert_not_nil task.reload.completed_at
-    contributions = Contribution.where(user: @user).pluck(:contribution).join
-    assert_includes contributions, tip
-    assert_equal 1, contributions.scan(tip).size
+    assert_equal 1, Event.where(repo: @repo).where(source_key: "push:#{record.id}:ref:refs/heads/history").count
     record = receive("#{tip} #{@oid} refs/heads/history\n")
     assert_equal 1, record.tasks.where("payload->>'job_class' = ?", 'PullRequest::UpdateJob').count
     assert_equal 1, record.tasks.where("payload->>'job_class' = ?", 'Repo::CodeOwnerJob').count
@@ -134,10 +132,17 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
       payload[:identifier] = "user-#{@user.id}"
       2.times { assert callback('post_receive', payload)['reference_counter_decreased'] }
       record = GitPushReceipt.find_by!(push_id:)
+      received_at = Time.utc(2026, 1, 1, 23, 59, 59)
+      record.update_column(:created_at, received_at)
       before = Event.where(repo: @repo).count
       2.times { Git::PostReceiveJob.perform_now(record.id) }
       events = Event.where(repo: @repo).order(:id).offset(before)
       assert_equal count >= 10 ? 1 : count, events.count
+      assert events.all? { |event| event.created_at.to_i == received_at.to_i }
+      assert events.all? { |event| event.source_key.start_with?("push:#{record.id}:") }
+      calendar = Activities::ContributionCalendar.new(
+        Activities::VisibleScope.new(@user, author: @user).resolve.where(id: events.select(:id)), year: 2026, timezone: 'Asia/Shanghai')
+      assert_equal count >= 10 ? 1 : count, calendar.call[:contributions]['2026-01-02']
       assert_equal count, record.reload.cursor
       assert_equal count, record.user_updates.count
       if count >= 10

@@ -33,10 +33,9 @@ bin/rails demo:prepare_tickets
 ```
 
 Ticket creation contributes to the author's profile heatmap even when quiet
-seeds suppress notifications, including tickets without a repository. To fill
-missing creation contributions in an existing dataset, run
-`bin/rails contributions:backfill_tickets`. This uses each ticket's original
-author and creation date, sends no notifications and is safe to rerun.
+seeds suppress notifications, including tickets without a repository. The
+creation path records the activity directly; no contribution backfill task is
+needed.
 
 Both this task and `demo:import_docs` reconcile ownership, collaborators and
 sprint membership of the eleven known demo titles. They also remove the exact

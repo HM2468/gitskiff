@@ -53,14 +53,12 @@ module Events
     end
 
     def destroy_ticket(ticket)
-      return if ticket.team_id == 0
-
       build_activity_event(ticket, Event::DESTROYED,
         ticket.updated_by_id, "##{ticket.ident} #{ticket.title}")
     end
 
-    def create_activity(record, status, uid = nil, title = nil)
-      build_activity_event(record, status, uid, title)
+    def create_activity(record, status, uid = nil, title = nil, **options)
+      build_activity_event(record, status, uid, title, **options)
     end
 
     private
@@ -68,6 +66,11 @@ module Events
     def build_record_event(record, actor_id, action, attributes: {})
       repo = record.is_a?(Repo) ? record : record.repo
       attributes = attributes.reverse_merge(target_id: record.id, target_type: record.class.name)
+      if action == Event::CREATED
+        key = "#{record.class.name.underscore}:#{record.id}:created"
+        return Event.find_by(source_key: key) if Event.exists?(source_key: key)
+        attributes[:source_key] = key
+      end
       build_event(repo, actor_id, action, attributes:)
     end
 
@@ -79,6 +82,7 @@ module Events
         public:     repo.visibility_public?,
         team_id:    repo.team_id
       )
+      attributes[:origin] ||= Activities::Context.origin || 'user'
       target_id  = options.delete(:target_id)
       event      = Event.new(attributes)
       if target_id
@@ -93,23 +97,36 @@ module Events
       Gitskiff::AppLogger.error("#{name}::#{__method__} raised #{ex}")
     end
 
-    def build_activity_event(record, status, uid = nil, title = nil)
-      uid ||= record.try(:updated_by_id) || record.try(:author_id)
+    def build_activity_event(record, status, uid = nil, title = nil, origin: nil, silent: false, created_at: nil)
+      uid ||= status == Event::CREATED || record.is_a?(Comment) ? record.try(:author_id) : record.try(:updated_by_id)
+      uid ||= record.try(:creator_id)
       return if uid.nil?
-      return if record.is_a?(Ticket) && record.skip_notify
+
+      source_key = "#{record.class.name.underscore}:#{record.id}:created" if [Event::CREATED, Event::COMMENTED].include?(status)
+      if source_key
+        existing = Event.find_by(target_type: record.class.name, target_id: record.id, action: status, author_id: uid)
+        return existing if existing
+      end
+      repo = record.try(:repo)
+      team_id = record.try(:team_id)
+      team_id ||= record.target.try(:team_id) if record.is_a?(Comment)
+      origin ||= Activities::Context.origin || (record.try(:skip_notify) ? 'seed' : 'user')
 
       event = Event.new(
-        repo_id:   record.repo_id || 0,
+        repo_id:   repo&.id || 0,
         target:    record,
         action:    status,
         author_id: uid,
-        public:    record.repo.try(:public),
-        team_id:   (record.team_id if record.is_a?(Ticket)),
-        title:
+        public:    repo&.visibility_public? || false,
+        team_id:   team_id || 0,
+        title:, origin:, source_key:,
+        created_at: created_at || Time.current
       )
-      event.save!
-    rescue ActiveRecord::RecordInvalid => ex
-      # use sentry here
+      event.options = { silent: silent || !!record.try(:skip_notify) }
+      Event.transaction(requires_new: true) { event.save! }
+      event
+    rescue ActiveRecord::RecordNotUnique
+      Event.find_by!(source_key: source_key)
     end
   end
 end

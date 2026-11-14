@@ -11,7 +11,7 @@ module Git
   #   5. Enqueue PR refresh worker
   #   6. Initialise protection on new branches
   #   7. Clean up releases and readonly items for deleted refs
-  #   8. Record contribution statistics
+  #   8. Process commit messages
   #   9. Post-process default branch changes
   #  10. Update GPG signatures
   #  11. Trigger code-owner checks
@@ -34,6 +34,7 @@ module Git
       @ref    = ref
       @options = options
 
+      return if oldrev == newrev
       return unless branch? || tag? || pull_branch?
 
       record_access_log(options)
@@ -52,7 +53,7 @@ module Git
             { 'ref' => ref, 'oldrev' => oldrev, 'newrev' => newrev, 'index' => options[:push_receipt].cursor })
         end
       else
-        Statistics::ContributionJob.perform_later(repo.id, oldrev, newrev, GitObject.ref_name(ref))
+        Git::ProcessCommitMessagesJob.perform_later(repo.id, oldrev, newrev, GitObject.ref_name(ref)) unless pull_branch?
       end
       handle_default_branch_change
       update_gpg_signatures
@@ -81,6 +82,7 @@ module Git
         # Unlike the legacy convenience factory, failures here must propagate
         # so the ref checkpoint and all DB effects can roll back together.
         Event.create!(repo:, author: user, team_id: repo.team_id, public: repo.visibility_public?,
+          created_at: options[:push_receipt].created_at, source_key: "push:#{options[:push_receipt].id}:ref:#{ref}",
           action: Event::PUSHED, data:, options: options.merge(skip_ci: true))
       else
         Events::Factory.push(repo, user.id, data, options)

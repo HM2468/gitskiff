@@ -56,16 +56,6 @@ module Gitskiff
       /\A[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}\z/.freeze
     end
 
-    # Contribution / statistics
-
-    def contribution_raw_regx
-      /pid:(?<p_id>\d+).+:action:(?<action>\d+):(?<target_type>Ticket|PullRequest|Commit):(?<target_id>[^:\s]+)(:ref:(?<ref>[^:\s]+))?/i
-    end
-
-    def contribution_statistic_team_regx(commit_id)
-      /pid:\d+:[\w]+:action:\d+:commit:#{commit_id}(:ref:[^,:\s]+)?(:eid:(?<eid>[\d&]+))?/
-    end
-
     # Miscellaneous
 
     def releases_tags_version_reg

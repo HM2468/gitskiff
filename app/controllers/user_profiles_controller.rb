@@ -7,6 +7,7 @@ class UserProfilesController < ApplicationController
   def show
     # Visible teams
     @teams = visible_teams
+    @show_contribution_calendar = SystemSetting.get(:general, :show_contribution_calendar)
 
     # Context team (if accessed from team context)
     @context_team = find_context_team if params[:team_context].present?
@@ -18,7 +19,8 @@ class UserProfilesController < ApplicationController
     limit   = (params[:limit] || 20).to_i.clamp(1, 50)
 
     events_scope = visible_events.recent_id
-    events_scope = events_scope.where('id < ?', prev_id) if prev_id.present?
+    events_scope = calendar.on_day(params[:date]).recent_id if params[:date].present?
+    events_scope = events_scope.where('events.id < ?', prev_id.to_i) if prev_id.present?
     events = events_scope.limit(limit)
     events = Event.preload_data(
       events,
@@ -28,49 +30,28 @@ class UserProfilesController < ApplicationController
     @events = EventSerializer.new(
       events, params: { current_user: }
     ).as_json.map(&:deep_symbolize_keys)
+    @events.each { |event| event[:created_at] = event[:created_at].to_time.in_time_zone(calendar.timezone).iso8601 }
 
     response.set_header('X-Events-Prev-Id', @events.last&.dig(:id).to_s)
     response.set_header('X-Events-Has-More', (@events.length >= limit).to_s)
 
     render partial: 'events/list', layout: false
+  rescue ArgumentError, Date::Error
+    render json: { error: 'Invalid date or timezone' }, status: :unprocessable_entity
   end
 
   def contribution_calendar
-    # Contribution calendar (global, across teams)
-    year = params[:year].to_i
-    year = Time.now.year if year < 2000 || year > Time.now.year
-    now_time = year == Time.now.year ? Time.now : Time.new(year, 12, 31, 23, 59, 59)
-    begin_time = now_time - 1.year
-
-    result = {}
-    d = begin_time.to_date
-    while d <= now_time.to_date
-      result[d.strftime('%d%m%Y')] = 0
-      d += 1
-    end
-
-    @user.contributions
-         .between_times_with_date_time(begin_time.beginning_of_day, now_time.end_of_day)
-         .select('date_time, count')
-         .each do |c|
-      key = c.date_time&.strftime('%d%m%Y')
-      result[key] += c.count if key && result.key?(key)
-    end
-
-    render json: { contributions: result }
+    return head :not_found unless SystemSetting.get(:general, :show_contribution_calendar)
+    render json: calendar.call
+  rescue ArgumentError
+    render json: { error: 'Invalid timezone' }, status: :unprocessable_entity
   end
 
   def contribution_years
-    # Contribution years list (global)
-    years = @user.contributions
-                 .where('count > 0')
-                 .distinct
-                 .pluck(Arel.sql('EXTRACT(YEAR FROM date_time)::int'))
-                 .sort
-                 .reverse
-    years = [ Time.now.year ] if years.empty?
-    years.unshift(Time.now.year) unless years.include?(Time.now.year)
-    render json: { years: }
+    return head :not_found unless SystemSetting.get(:general, :show_contribution_calendar)
+    render json: { years: calendar.years }
+  rescue ArgumentError
+    render json: { error: 'Invalid timezone' }, status: :unprocessable_entity
   end
 
   private
@@ -93,15 +74,11 @@ class UserProfilesController < ApplicationController
   end
 
   def visible_events
-    # Return visible events based on viewer permissions
-    return Event.where(author_id: @user.id, public: true) if current_user.blank?
-    return Event.where(author_id: @user.id) if @user == current_user
+    @visible_events ||= Activities::VisibleScope.new(current_user, author: @user).resolve
+  end
 
-    # Public events + events from teams viewer has access to
-    Event.where(author_id: @user.id)
-         .where('public = :public OR team_id IN (:team_ids)',
-                public: true,
-                team_ids: current_user.teams.pluck(:id))
+  def calendar
+    @calendar ||= Activities::ContributionCalendar.new(visible_events, year: params[:year], timezone: params[:timezone])
   end
 
   def find_context_team

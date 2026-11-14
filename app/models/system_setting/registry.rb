@@ -95,6 +95,7 @@ class SystemSetting
 
     section :general do
       field :site_name, :string, required: true, default: -> { Settings.gitskiff.site_name }
+      field :show_contribution_calendar, :boolean, required: true, default: -> { true }
     end
 
     section :signup, toggle: true, default_enabled: -> { Settings.gitskiff.signup_enabled }

@@ -37,6 +37,7 @@ class Git::PostReceiveJob < ApplicationJob
         receipt.defer_job(Repo::StatsJob, 'count_repo_size', repo.id)
         if receipt.bulk_activity? && receipt.user_updates.any?
           Event.create!(repo:, author: user, team_id: repo.team_id, public: repo.visibility_public?, action: Event::PUSHED,
+            created_at: receipt.created_at, source_key: "push:#{receipt.id}:bulk",
             data: { bulk_push: true, ref_count: receipt.user_updates.size, total_commits_count: 0,
                     before: nil, after: nil, ref: nil, commits: [] }, options: { push_receipt: receipt })
         end

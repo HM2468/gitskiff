@@ -1,0 +1,4 @@
+<%# locals: (action:, event:) %>
+<% if action[:target] %>
+  <%= link_to action[:target][:title], action[:target][:path], class: 'font-medium text-gray-700 hover:text-blue-600' %>
+<% end %>

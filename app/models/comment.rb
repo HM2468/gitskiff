@@ -35,7 +35,7 @@ class Comment < ActiveRecord::Base
   def for_commit?       = target_type == 'Commit'
   def for_wiki_entry?   = target_type == 'WikiEntry'
 
-  attr_accessor :updated_through_object, :preload_descendants
+  attr_accessor :updated_through_object, :preload_descendants, :activity_origin
 
   belongs_to :repo, class_name: 'Repo', foreign_key: 'repo_id', optional: true
   belongs_to :target, polymorphic: true
@@ -108,6 +108,7 @@ class Comment < ActiveRecord::Base
 
     create(
       body:,
+      activity_origin: 'system',
       target_type: subject.class.name,
       target_id: subject.id,
       author:,
@@ -178,14 +179,9 @@ class Comment < ActiveRecord::Base
   end
 
   def activity_create_event_for_comment
-    return if body.include?('_state changed to ')
-    return if body.include?('_submitter changed state to')
     return if target_type.blank?
     return if for_pr_review?
-    # KB doc comments stay out of the repo / team activity feed
-    return if for_wiki_entry?
-
-    Events::Factory.create_activity(self, Event.determine_action(self))
+    Events::Factory.create_activity(self, Event.determine_action(self), author_id, nil, origin: activity_origin)
   end
 
   def on_comment_after_update

@@ -103,6 +103,7 @@ module PullRequestCallbacks
       code = state == 'merged' ? OperateLogs::ActionCode::PR_MERGE : OperateLogs::ActionCode::PR_CLOSE
       OperateLogs::Writers.record(self, user: updated_by, action: code)
     elsif state == 'opened' && saved_change_to_state.first == 'closed'
+      Events::Factory.create_activity(self, Event::REOPENED, updated_by_id)
       # Logged synchronously (unlike the git-level reopen work, which stays
       # in PullRequest::ManageJob) so the conversation timeline reflects a
       # reopen immediately instead of waiting on that async job.

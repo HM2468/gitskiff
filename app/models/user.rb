@@ -115,7 +115,6 @@ class User < ActiveRecord::Base
            foreign_key: :recipient_id, class_name: 'NotifyDelivery', dependent: :destroy
   has_many :notify_preferences, foreign_key: :user_id, class_name: 'NotifyPreference', dependent: :destroy
   has_many :oauth_access_tokens, foreign_key: 'resource_owner_id', dependent: :destroy
-  has_many :contributions,     foreign_key: 'user_id', dependent: :destroy
   has_many :ticket_collaborators,  dependent: :delete_all
   has_many :pr_reviewers, class_name: 'PrReviewer', foreign_key: :user_id, dependent: :destroy
   has_many :emails, dependent: :delete_all, inverse_of: :user

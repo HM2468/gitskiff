@@ -10,7 +10,8 @@ export default class extends Controller {
     this.year      = new Date().getFullYear()
     this.element["userProfile"] = this
 
-    this.loadYears()
+    this.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    if (this.hasHeatmapTarget) this.loadYears()
     this.loadEvents()
   }
 
@@ -54,6 +55,8 @@ export default class extends Controller {
 
   selectYear(year) {
     this.year = year
+    this.selectedDate = null
+    this.loadEvents()
     this.loadHeatmap()
   }
 
@@ -63,39 +66,39 @@ export default class extends Controller {
     const url = this.contributionCalendarUrl(`year=${this.year}`)
     fetch(url, { headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" } })
       .then(r => r.json())
-      .then(({ contributions }) => this.renderHeatmap(contributions))
+      .then(calendar => this.renderHeatmap(calendar))
       .catch(() => { this.heatmapTarget.innerHTML = `<span class="text-red-400">Failed to load</span>` })
   }
 
-  renderHeatmap(contributions) {
-    if (!contributions || !Object.keys(contributions).length) {
+  renderHeatmap({ from, to, timezone, contributions }) {
+    this.timezone = timezone
+    if (!from || !to) {
       this.heatmapTarget.innerHTML = `<p class="text-gray-400 text-sm">${this.esc(this.i18n.no_contributions ?? "No contributions")}</p>`
       return
     }
+    this.year = Number(to.slice(0, 4))
 
-    // Build date array covering exactly one year up to Dec 31 of the selected year
-    const isCurrentYear = this.year === new Date().getFullYear()
-    const endDate   = isCurrentYear ? new Date() : new Date(this.year, 11, 31)
-    const startDate = new Date(endDate)
-    startDate.setFullYear(startDate.getFullYear() - 1)
-    startDate.setDate(startDate.getDate() + 1)
+    // Use calendar dates supplied by the backend, independent of browser DST.
+    const endDate = new Date(`${to}T00:00:00Z`)
+    const rangeStart = new Date(`${from}T00:00:00Z`)
+    const startDate = new Date(rangeStart)
 
     // Align startDate to Sunday
-    const startDay = startDate.getDay() // 0=Sun
-    startDate.setDate(startDate.getDate() - startDay)
+    const startDay = startDate.getUTCDay() // 0=Sun
+    startDate.setUTCDate(startDate.getUTCDate() - startDay)
 
     const weeks = []
     let current  = new Date(startDate)
     let week     = []
     while (current <= endDate) {
-      if (current.getDay() === 0 && week.length) {
+      if (current.getUTCDay() === 0 && week.length) {
         weeks.push(week)
         week = []
       }
       const key   = this.dateKey(current)
       const count = contributions[key] ?? 0
-      week.push({ date: key, count, inRange: current >= new Date(endDate.getFullYear() - 1, endDate.getMonth(), endDate.getDate() + 1) })
-      current.setDate(current.getDate() + 1)
+      week.push({ date: key, count, inRange: current >= rangeStart })
+      current.setUTCDate(current.getUTCDate() + 1)
     }
     if (week.length) weeks.push(week)
 
@@ -104,15 +107,15 @@ export default class extends Controller {
     const maxDay = Math.max(...counts, 1)
 
     // Month labels: first week where month changes
-    // Key format: DDMMYYYY (date_consec), month is at index 2-3
+    // ISO calendar date: YYYY-MM-DD
     const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
     const monthLabels = weeks.map((wk, wi) => {
       const first = wk.find(d => d.date)
       if (!first) return ""
-      const m = parseInt(first.date.slice(2, 4)) - 1
+      const m = parseInt(first.date.slice(5, 7)) - 1
       if (wi === 0) return monthNames[m]
       const prev = weeks[wi - 1].find(d => d.date)
-      const pm   = prev ? parseInt(prev.date.slice(2, 4)) - 1 : -1
+      const pm   = prev ? parseInt(prev.date.slice(5, 7)) - 1 : -1
       return m !== pm ? monthNames[m] : ""
     })
 
@@ -127,10 +130,8 @@ export default class extends Controller {
         const color = this.levelColor(day.count, maxDay)
         const x = wi * (CELL + GAP)
         const y = di * (CELL + GAP) + 20
-        // Format date key DDMMYYYY → YYYY-MM-DD for display
-        const dd = day.date.slice(0, 2), mm = day.date.slice(2, 4), yyyy = day.date.slice(4)
-        const label = `${yyyy}-${mm}-${dd}: ${day.count} contributions`
-        return `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2" fill="${color}" data-tip="${label}" style="cursor:pointer;"></rect>`
+        const label = `${day.date}: ${day.count} contributions`
+        return `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2" fill="${color}" data-tip="${label}" data-date="${day.date}" tabindex="0" role="button" aria-label="${label}" style="cursor:pointer;"></rect>`
       }).join("")
     }).join("")
 
@@ -171,6 +172,16 @@ export default class extends Controller {
       tip.style.top  = (e.clientY - 28) + "px"
     })
     svg.addEventListener("mouseleave", () => { tip.style.display = "none" })
+    const select = e => {
+      const cell = e.target.closest?.("rect[data-date]")
+      if (!cell) return
+      this.selectedDate = this.selectedDate === cell.dataset.date ? null : cell.dataset.date
+      this.loadEvents()
+    }
+    svg.addEventListener("click", select)
+    svg.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(e) }
+    })
   }
 
   levelColor(count, max) {
@@ -182,12 +193,12 @@ export default class extends Controller {
     return "#196127"
   }
 
-  // Matches Ruby Time::DATE_FORMATS[:date_consec] = '%d%m%Y'
+  // ISO date in UTC for date-only arithmetic
   dateKey(d) {
-    const dd = String(d.getDate()).padStart(2, "0")
-    const m  = String(d.getMonth() + 1).padStart(2, "0")
-    const y  = d.getFullYear()
-    return `${dd}${m}${y}`
+    const dd = String(d.getUTCDate()).padStart(2, "0")
+    const m  = String(d.getUTCMonth() + 1).padStart(2, "0")
+    const y  = d.getUTCFullYear()
+    return `${y}-${m}-${dd}`
   }
 
   streaks(contributions, endDate) {
@@ -207,7 +218,7 @@ export default class extends Controller {
         running = 0
         inCur   = false
       }
-      d.setDate(d.getDate() - 1)
+      d.setUTCDate(d.getUTCDate() - 1)
     }
     return { longest, current }
   }
@@ -226,16 +237,22 @@ export default class extends Controller {
 
   eventsUrl(query = null) {
     const path = `/profile/${this.usernameValue}/events`
-    return query ? `${path}?${query}` : path
+    const params = new URLSearchParams(query || "")
+    if (this.timezone) params.set("timezone", this.timezone)
+    if (this.selectedDate) params.set("date", this.selectedDate)
+    return `${path}?${params}`
   }
 
   contributionYearsUrl() {
-    return `/profile/${this.usernameValue}/contribution_years`
+    return `/profile/${this.usernameValue}/contribution_years?timezone=${encodeURIComponent(this.timezone)}`
   }
 
   contributionCalendarUrl(query = null) {
     const path = `/profile/${this.usernameValue}/contribution_calendar`
-    return query ? `${path}?${query}` : path
+    const params = new URLSearchParams(query || "")
+    if (this.timezone) params.set("timezone", this.timezone)
+    if (this.selectedDate) params.set("date", this.selectedDate)
+    return `${path}?${params}`
   }
 
   fetchEvents(url, replace) {

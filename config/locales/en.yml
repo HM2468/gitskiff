@@ -180,8 +180,10 @@ en:
           description: Basic information about this instance.
           fields:
             site_name: Site name
+            show_contribution_calendar: Show contribution calendar
           hints:
             site_name: Shown in mail subjects and footers.
+            show_contribution_calendar: Hide the calendar without stopping activity recording.
           title: General
         limits:
           description: Instance-wide limits for git operations.
@@ -3574,6 +3576,7 @@ en:
       contribution_less: Less
       contribution_more: More
       contributions: Contributions
+      contributions_description: Shows your repository, ticket, pull request and knowledge base activity in Gitskiff. Counts represent activity, not work volume.
       contributions_count: 'Contributions in the last year: %{count}'
       current_streak: 'Current streak: %{n} days'
       days: days

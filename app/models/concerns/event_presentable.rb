@@ -190,7 +190,7 @@ module EventPresentable
   def user?         = target_type == 'User'
 
   def valid_target?
-    (repo? || ticket? || pull_request? || comment? || user?) && !!target
+    (repo? || ticket? || pull_request? || comment? || user? || target_type == 'WikiEntry') && !!target
   end
 
   # Target accessors

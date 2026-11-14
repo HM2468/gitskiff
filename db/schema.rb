@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -306,16 +306,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000001) do
     t.index ["target_type"], name: "idx_comments_target_type"
   end
 
-  create_table "contributions", id: :serial, comment: "User contribution records", force: :cascade do |t|
-    t.text "contribution"
-    t.integer "count", default: 0
-    t.datetime "created_at", precision: nil
-    t.string "date"
-    t.date "date_time"
-    t.datetime "updated_at", precision: nil
-    t.integer "user_id", null: false
-    t.index ["user_id", "created_at"], name: "idx_contributions_user_created"
-    t.index ["user_id", "date_time", "count"], name: "idx_contributions_user_date_time_count"
+  create_table "commit_message_receipts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "team_id", default: 0, null: false
+    t.string "commit_sha", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "team_id", "commit_sha"], name: "idx_commit_message_receipts_source", unique: true
   end
 
   create_table "diff_positions", id: :serial, comment: "Diff position info for PR review comments", force: :cascade do |t|
@@ -381,11 +378,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000001) do
     t.integer "team_id", default: 0
     t.string "title"
     t.datetime "updated_at", precision: nil
+    t.string "origin", default: "user", null: false
+    t.string "source_key"
     t.index ["author_id", "created_at", "public"], name: "idx_events_author_created_public"
     t.index ["author_id", "public", "created_at"], name: "idx_events_author_public_created"
     t.index ["created_at"], name: "idx_events_created"
     t.index ["repo_id", "created_at", "action"], name: "idx_events_repo_created_action"
     t.index ["repo_id", "public"], name: "idx_events_repo_public"
+    t.index ["source_key"], name: "index_events_on_source_key", unique: true, where: "(source_key IS NOT NULL)"
     t.index ["target_id", "target_type"], name: "idx_events_tid_ttype"
     t.index ["team_id", "created_at"], name: "idx_events_team_created"
   end

@@ -83,6 +83,7 @@ module IntegrationPlan
           integration/markdown_uploads_test.rb
           integration/release_archive_minio_test.rb
           services/releases_create_service_test.rb
+          services/activities_test.rb
           integration/admin/users_test.rb
           integration/admin/repos_test.rb
           integration/repos/refs_pages_test.rb

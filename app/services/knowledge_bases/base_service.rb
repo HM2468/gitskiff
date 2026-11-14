@@ -24,6 +24,12 @@ module KnowledgeBases
       return unless wiki_entry&.wiki_space?
 
       OperateLogs::Writers.record(wiki_entry, user: current_user, action: code, **opts)
+      action = case code
+               when OperateLogs::ActionCode::KB_DOC_CREATE then Event::CREATED
+               when OperateLogs::ActionCode::KB_DOC_MOVE_TO_TRASH then Event::DESTROYED
+               else Event::UPDATED
+               end
+      Events::Factory.create_activity(wiki_entry, action, current_user.id)
     end
 
     # Name of a parent folder for the move log; nil is the KB root (the

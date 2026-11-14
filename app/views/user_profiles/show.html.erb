@@ -44,6 +44,7 @@
   <div class="flex-1 overflow-y-auto px-8 py-6">
 
     <%# Contribution heatmap %>
+    <% if @show_contribution_calendar %>
     <section class="mb-8">
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-base font-semibold text-gray-800"><%= t('users.profile.contributions') %></h2>
@@ -53,6 +54,7 @@
             ) %>
       </div>
 
+      <p class="text-sm text-gray-500 mb-3"><%= t('users.profile.contributions_description') %></p>
       <div data-user-profile-target="heatmap"
            class="min-h-[120px] w-full flex items-center justify-center text-sm text-gray-400">
         <%= t('users.profile.loading') %>
@@ -68,6 +70,7 @@
       </div>
     </section>
 
+    <% end %>
     <%# Activity feed %>
     <section>
       <h2 class="text-base font-semibold text-gray-800 mb-4"><%= t('users.profile.activity') %></h2>

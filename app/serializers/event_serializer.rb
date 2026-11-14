@@ -81,6 +81,10 @@ class EventSerializer
       serialize_ticket_event(event)
     elsif event.pull_request?
       serialize_pull_request_event(event)
+    elsif event.target_type == 'WikiEntry'
+      entry = event.target
+      { type: 'knowledge_base', target: { title: entry&.name,
+        path: entry && "/#{entry.team.path}/kb/docs/#{entry.id}" } }
     else
       serialize_repo_event(event)
     end
@@ -190,6 +194,10 @@ class EventSerializer
   end
 
   def build_target_path(event)
+    if event.target_type == 'Ticket' && event.repo.blank?
+      ticket = event.target
+      return ticket && "/#{ticket.team.path}/tickets/#{ticket.id}"
+    end
     repo_path = event.repo&.path_with_namespace
     return nil unless repo_path
 

@@ -12,7 +12,7 @@ class Git::PushCommitsJob < ApplicationJob
     client = GitalyClient::CommitService.new(repo.repository.raw_repository)
     client.list_commits(revisions).each_slice(200) do |commits|
       ids = commits.map(&:id).uniq
-      Statistics::ContributionJob.perform_now(repo.id, GitObject::BLANK_SHA, tips.first, nil, ids)
+      Git::ProcessCommitMessagesJob.perform_now(repo.id, GitObject::BLANK_SHA, tips.first, nil, ids)
       signed = GitObject::Commit.shas_with_signatures(repo.repository, ids)
       Gpg::CreateSignatureJob.perform_now(signed, repo.id, 'commit') if signed.any?
     end

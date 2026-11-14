@@ -165,8 +165,10 @@ zh-CN:
           description: 实例的基本信息。
           fields:
             site_name: 站点名称
+            show_contribution_calendar: 显示协作活动日历
           hints:
             site_name: 显示在邮件主题和页脚中。
+            show_contribution_calendar: 关闭仅隐藏日历，不会停止记录活动。
           title: 基本信息
         limits:
           description: 实例级的 Git 操作上限。
@@ -3278,7 +3280,8 @@ zh-CN:
       activity: 动态
       contribution_less: 少
       contribution_more: 多
-      contributions: 贡献度
+      contributions: 协作活动
+      contributions_description: 展示你在 Gitskiff 中进行的仓库、ticket、pull request 和知识库操作。次数表示操作活跃情况，不代表工作量。
       contributions_count: 最近一年贡献：%{count} 次
       current_streak: 最近连续贡献：%{n} 天
       days: 天
