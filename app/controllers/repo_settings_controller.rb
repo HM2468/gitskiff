@@ -386,10 +386,12 @@ class RepoSettingsController < RepoResourceController
       return redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
     end
 
+    namespace = @repo.namespace
+    repo_list_path = namespace.team? ? team_home_repos_path(namespace: namespace.path) : user_home_repos_path(namespace: namespace.path)
     result = Repos::DestroyService.new(@repo, current_user, request:).call
     if result.success?
       flash[:notice] = t('repos.settings.danger.delete_success')
-      redirect_to root_path
+      redirect_to repo_list_path
     else
       flash[:alert] = result.message
       redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
