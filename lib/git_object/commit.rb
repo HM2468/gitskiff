@@ -117,30 +117,6 @@ module GitObject
         end
       end
 
-      # Returns commits collection
-      #
-      # Ex.
-      #   Commit.find_all(
-      #     repo,
-      #     ref: 'master',
-      #     max_count: 10,
-      #     skip: 5,
-      #     order: :date
-      #   )
-      #
-      #   +options+ is a Hash of optional arguments to git
-      #     :ref is the ref from which to begin (SHA1 or name)
-      #     :max_count is the maximum number of commits to fetch
-      #     :skip is the number of commits to skip
-      #     :order is the commits order and allowed value is :none (default), :date,
-      #        :topo, or any combination of them (in an array). Commit ordering types
-      #        are documented here: https://git-scm.com/docs/git-log#_commit_ordering
-      def find_all(repo, options = {})
-        wrapped_gitaly_errors do
-          GitalyClient::CommitService.new(repo).find_all_commits(options)
-        end
-      end
-
       def decorate(repository, commit, ref = nil)
         GitObject::Commit.new(repository, commit, ref)
       end

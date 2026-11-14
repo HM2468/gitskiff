@@ -167,7 +167,7 @@ module GitObject
     # Returns the number of valid branches
     def branch_count
       wrapped_gitaly_errors do
-        gitaly_ref_client.count_branch_names
+        list_refs([ GitObject::BRANCH_REF_PREFIX ]).size
       end
     end
 
@@ -214,13 +214,6 @@ module GitObject
     #   /refs/pulls/*
     # This refs by default not visible in repo page and not cloned to client side.
     alias_method :has_visible_content?, :has_local_branches?
-
-    # Returns the number of valid tags
-    def tag_count
-      wrapped_gitaly_errors do
-        gitaly_ref_client.count_tag_names
-      end
-    end
 
     # Returns an Array of tag names
     def tag_names(sort_by: nil)

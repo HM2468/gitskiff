@@ -72,7 +72,7 @@ func (x FindLocalBranchesRequest_SortBy) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FindLocalBranchesRequest_SortBy.Descriptor instead.
 func (FindLocalBranchesRequest_SortBy) EnumDescriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{6, 0}
+	return file_ref_proto_rawDescGZIP(), []int{2, 0}
 }
 
 // Key is a key used for sorting.
@@ -121,7 +121,7 @@ func (x FindAllTagsRequest_SortBy_Key) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FindAllTagsRequest_SortBy_Key.Descriptor instead.
 func (FindAllTagsRequest_SortBy_Key) EnumDescriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{14, 0, 0}
+	return file_ref_proto_rawDescGZIP(), []int{10, 0, 0}
 }
 
 type CreateBranchResponse_Status int32
@@ -173,7 +173,7 @@ func (x CreateBranchResponse_Status) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CreateBranchResponse_Status.Descriptor instead.
 func (CreateBranchResponse_Status) EnumDescriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{19, 0}
+	return file_ref_proto_rawDescGZIP(), []int{15, 0}
 }
 
 // Key is a key used for sorting.
@@ -231,7 +231,7 @@ func (x ListRefsRequest_SortBy_Key) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ListRefsRequest_SortBy_Key.Descriptor instead.
 func (ListRefsRequest_SortBy_Key) EnumDescriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{42, 0, 0}
+	return file_ref_proto_rawDescGZIP(), []int{38, 0, 0}
 }
 
 // FindDefaultBranchNameRequest is a request for the FindDefaultBranchName RPC.
@@ -342,194 +342,6 @@ func (x *FindDefaultBranchNameResponse) GetName() []byte {
 	return nil
 }
 
-type FindAllBranchNamesRequest struct {
-	state         protoimpl.MessageState
-	sizeCache     protoimpl.SizeCache
-	unknownFields protoimpl.UnknownFields
-
-	Repository *Repository `protobuf:"bytes,1,opt,name=repository,proto3" json:"repository,omitempty"`
-}
-
-func (x *FindAllBranchNamesRequest) Reset() {
-	*x = FindAllBranchNamesRequest{}
-	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[2]
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		ms.StoreMessageInfo(mi)
-	}
-}
-
-func (x *FindAllBranchNamesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FindAllBranchNamesRequest) ProtoMessage() {}
-
-func (x *FindAllBranchNamesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[2]
-	if protoimpl.UnsafeEnabled && x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FindAllBranchNamesRequest.ProtoReflect.Descriptor instead.
-func (*FindAllBranchNamesRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *FindAllBranchNamesRequest) GetRepository() *Repository {
-	if x != nil {
-		return x.Repository
-	}
-	return nil
-}
-
-type FindAllBranchNamesResponse struct {
-	state         protoimpl.MessageState
-	sizeCache     protoimpl.SizeCache
-	unknownFields protoimpl.UnknownFields
-
-	Names [][]byte `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
-}
-
-func (x *FindAllBranchNamesResponse) Reset() {
-	*x = FindAllBranchNamesResponse{}
-	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[3]
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		ms.StoreMessageInfo(mi)
-	}
-}
-
-func (x *FindAllBranchNamesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FindAllBranchNamesResponse) ProtoMessage() {}
-
-func (x *FindAllBranchNamesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[3]
-	if protoimpl.UnsafeEnabled && x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FindAllBranchNamesResponse.ProtoReflect.Descriptor instead.
-func (*FindAllBranchNamesResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *FindAllBranchNamesResponse) GetNames() [][]byte {
-	if x != nil {
-		return x.Names
-	}
-	return nil
-}
-
-type FindAllTagNamesRequest struct {
-	state         protoimpl.MessageState
-	sizeCache     protoimpl.SizeCache
-	unknownFields protoimpl.UnknownFields
-
-	Repository *Repository `protobuf:"bytes,1,opt,name=repository,proto3" json:"repository,omitempty"`
-}
-
-func (x *FindAllTagNamesRequest) Reset() {
-	*x = FindAllTagNamesRequest{}
-	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[4]
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		ms.StoreMessageInfo(mi)
-	}
-}
-
-func (x *FindAllTagNamesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FindAllTagNamesRequest) ProtoMessage() {}
-
-func (x *FindAllTagNamesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[4]
-	if protoimpl.UnsafeEnabled && x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FindAllTagNamesRequest.ProtoReflect.Descriptor instead.
-func (*FindAllTagNamesRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *FindAllTagNamesRequest) GetRepository() *Repository {
-	if x != nil {
-		return x.Repository
-	}
-	return nil
-}
-
-type FindAllTagNamesResponse struct {
-	state         protoimpl.MessageState
-	sizeCache     protoimpl.SizeCache
-	unknownFields protoimpl.UnknownFields
-
-	Names [][]byte `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
-}
-
-func (x *FindAllTagNamesResponse) Reset() {
-	*x = FindAllTagNamesResponse{}
-	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[5]
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		ms.StoreMessageInfo(mi)
-	}
-}
-
-func (x *FindAllTagNamesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FindAllTagNamesResponse) ProtoMessage() {}
-
-func (x *FindAllTagNamesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[5]
-	if protoimpl.UnsafeEnabled && x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FindAllTagNamesResponse.ProtoReflect.Descriptor instead.
-func (*FindAllTagNamesResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *FindAllTagNamesResponse) GetNames() [][]byte {
-	if x != nil {
-		return x.Names
-	}
-	return nil
-}
-
 // FindLocalBranchesRequest is a request for the FindLocalBranches RPC.
 type FindLocalBranchesRequest struct {
 	state         protoimpl.MessageState
@@ -548,7 +360,7 @@ type FindLocalBranchesRequest struct {
 func (x *FindLocalBranchesRequest) Reset() {
 	*x = FindLocalBranchesRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[6]
+		mi := &file_ref_proto_msgTypes[2]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -561,7 +373,7 @@ func (x *FindLocalBranchesRequest) String() string {
 func (*FindLocalBranchesRequest) ProtoMessage() {}
 
 func (x *FindLocalBranchesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[6]
+	mi := &file_ref_proto_msgTypes[2]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -574,7 +386,7 @@ func (x *FindLocalBranchesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindLocalBranchesRequest.ProtoReflect.Descriptor instead.
 func (*FindLocalBranchesRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{6}
+	return file_ref_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *FindLocalBranchesRequest) GetRepository() *Repository {
@@ -610,7 +422,7 @@ type FindLocalBranchesResponse struct {
 func (x *FindLocalBranchesResponse) Reset() {
 	*x = FindLocalBranchesResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[7]
+		mi := &file_ref_proto_msgTypes[3]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -623,7 +435,7 @@ func (x *FindLocalBranchesResponse) String() string {
 func (*FindLocalBranchesResponse) ProtoMessage() {}
 
 func (x *FindLocalBranchesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[7]
+	mi := &file_ref_proto_msgTypes[3]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -636,7 +448,7 @@ func (x *FindLocalBranchesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindLocalBranchesResponse.ProtoReflect.Descriptor instead.
 func (*FindLocalBranchesResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{7}
+	return file_ref_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *FindLocalBranchesResponse) GetBranches() []*FindLocalBranchResponse {
@@ -662,7 +474,7 @@ type FindLocalBranchResponse struct {
 func (x *FindLocalBranchResponse) Reset() {
 	*x = FindLocalBranchResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[8]
+		mi := &file_ref_proto_msgTypes[4]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -675,7 +487,7 @@ func (x *FindLocalBranchResponse) String() string {
 func (*FindLocalBranchResponse) ProtoMessage() {}
 
 func (x *FindLocalBranchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[8]
+	mi := &file_ref_proto_msgTypes[4]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -688,7 +500,7 @@ func (x *FindLocalBranchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindLocalBranchResponse.ProtoReflect.Descriptor instead.
 func (*FindLocalBranchResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{8}
+	return file_ref_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *FindLocalBranchResponse) GetName() []byte {
@@ -747,7 +559,7 @@ type FindLocalBranchCommitAuthor struct {
 func (x *FindLocalBranchCommitAuthor) Reset() {
 	*x = FindLocalBranchCommitAuthor{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[9]
+		mi := &file_ref_proto_msgTypes[5]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -760,7 +572,7 @@ func (x *FindLocalBranchCommitAuthor) String() string {
 func (*FindLocalBranchCommitAuthor) ProtoMessage() {}
 
 func (x *FindLocalBranchCommitAuthor) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[9]
+	mi := &file_ref_proto_msgTypes[5]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -773,7 +585,7 @@ func (x *FindLocalBranchCommitAuthor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindLocalBranchCommitAuthor.ProtoReflect.Descriptor instead.
 func (*FindLocalBranchCommitAuthor) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{9}
+	return file_ref_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *FindLocalBranchCommitAuthor) GetName() []byte {
@@ -822,7 +634,7 @@ type FindAllBranchesRequest struct {
 func (x *FindAllBranchesRequest) Reset() {
 	*x = FindAllBranchesRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[10]
+		mi := &file_ref_proto_msgTypes[6]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -835,7 +647,7 @@ func (x *FindAllBranchesRequest) String() string {
 func (*FindAllBranchesRequest) ProtoMessage() {}
 
 func (x *FindAllBranchesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[10]
+	mi := &file_ref_proto_msgTypes[6]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -848,7 +660,7 @@ func (x *FindAllBranchesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindAllBranchesRequest.ProtoReflect.Descriptor instead.
 func (*FindAllBranchesRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{10}
+	return file_ref_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *FindAllBranchesRequest) GetRepository() *Repository {
@@ -885,7 +697,7 @@ type FindAllBranchesResponse struct {
 func (x *FindAllBranchesResponse) Reset() {
 	*x = FindAllBranchesResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[11]
+		mi := &file_ref_proto_msgTypes[7]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -898,7 +710,7 @@ func (x *FindAllBranchesResponse) String() string {
 func (*FindAllBranchesResponse) ProtoMessage() {}
 
 func (x *FindAllBranchesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[11]
+	mi := &file_ref_proto_msgTypes[7]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -911,7 +723,7 @@ func (x *FindAllBranchesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindAllBranchesResponse.ProtoReflect.Descriptor instead.
 func (*FindAllBranchesResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{11}
+	return file_ref_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *FindAllBranchesResponse) GetBranches() []*FindAllBranchesResponse_Branch {
@@ -938,7 +750,7 @@ type FindTagRequest struct {
 func (x *FindTagRequest) Reset() {
 	*x = FindTagRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[12]
+		mi := &file_ref_proto_msgTypes[8]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -951,7 +763,7 @@ func (x *FindTagRequest) String() string {
 func (*FindTagRequest) ProtoMessage() {}
 
 func (x *FindTagRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[12]
+	mi := &file_ref_proto_msgTypes[8]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -964,7 +776,7 @@ func (x *FindTagRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindTagRequest.ProtoReflect.Descriptor instead.
 func (*FindTagRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{12}
+	return file_ref_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *FindTagRequest) GetRepository() *Repository {
@@ -994,7 +806,7 @@ type FindTagResponse struct {
 func (x *FindTagResponse) Reset() {
 	*x = FindTagResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[13]
+		mi := &file_ref_proto_msgTypes[9]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1007,7 +819,7 @@ func (x *FindTagResponse) String() string {
 func (*FindTagResponse) ProtoMessage() {}
 
 func (x *FindTagResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[13]
+	mi := &file_ref_proto_msgTypes[9]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1020,7 +832,7 @@ func (x *FindTagResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindTagResponse.ProtoReflect.Descriptor instead.
 func (*FindTagResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{13}
+	return file_ref_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *FindTagResponse) GetTag() *Tag {
@@ -1048,7 +860,7 @@ type FindAllTagsRequest struct {
 func (x *FindAllTagsRequest) Reset() {
 	*x = FindAllTagsRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[14]
+		mi := &file_ref_proto_msgTypes[10]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1061,7 +873,7 @@ func (x *FindAllTagsRequest) String() string {
 func (*FindAllTagsRequest) ProtoMessage() {}
 
 func (x *FindAllTagsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[14]
+	mi := &file_ref_proto_msgTypes[10]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1074,7 +886,7 @@ func (x *FindAllTagsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindAllTagsRequest.ProtoReflect.Descriptor instead.
 func (*FindAllTagsRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{14}
+	return file_ref_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *FindAllTagsRequest) GetRepository() *Repository {
@@ -1111,7 +923,7 @@ type FindAllTagsResponse struct {
 func (x *FindAllTagsResponse) Reset() {
 	*x = FindAllTagsResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[15]
+		mi := &file_ref_proto_msgTypes[11]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1124,7 +936,7 @@ func (x *FindAllTagsResponse) String() string {
 func (*FindAllTagsResponse) ProtoMessage() {}
 
 func (x *FindAllTagsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[15]
+	mi := &file_ref_proto_msgTypes[11]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1137,7 +949,7 @@ func (x *FindAllTagsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindAllTagsResponse.ProtoReflect.Descriptor instead.
 func (*FindAllTagsResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{15}
+	return file_ref_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *FindAllTagsResponse) GetTags() []*Tag {
@@ -1163,7 +975,7 @@ type RefExistsRequest struct {
 func (x *RefExistsRequest) Reset() {
 	*x = RefExistsRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[16]
+		mi := &file_ref_proto_msgTypes[12]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1176,7 +988,7 @@ func (x *RefExistsRequest) String() string {
 func (*RefExistsRequest) ProtoMessage() {}
 
 func (x *RefExistsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[16]
+	mi := &file_ref_proto_msgTypes[12]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1189,7 +1001,7 @@ func (x *RefExistsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefExistsRequest.ProtoReflect.Descriptor instead.
 func (*RefExistsRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{16}
+	return file_ref_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *RefExistsRequest) GetRepository() *Repository {
@@ -1219,7 +1031,7 @@ type RefExistsResponse struct {
 func (x *RefExistsResponse) Reset() {
 	*x = RefExistsResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[17]
+		mi := &file_ref_proto_msgTypes[13]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1232,7 +1044,7 @@ func (x *RefExistsResponse) String() string {
 func (*RefExistsResponse) ProtoMessage() {}
 
 func (x *RefExistsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[17]
+	mi := &file_ref_proto_msgTypes[13]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1245,7 +1057,7 @@ func (x *RefExistsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefExistsResponse.ProtoReflect.Descriptor instead.
 func (*RefExistsResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{17}
+	return file_ref_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RefExistsResponse) GetValue() bool {
@@ -1268,7 +1080,7 @@ type CreateBranchRequest struct {
 func (x *CreateBranchRequest) Reset() {
 	*x = CreateBranchRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[18]
+		mi := &file_ref_proto_msgTypes[14]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1281,7 +1093,7 @@ func (x *CreateBranchRequest) String() string {
 func (*CreateBranchRequest) ProtoMessage() {}
 
 func (x *CreateBranchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[18]
+	mi := &file_ref_proto_msgTypes[14]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1294,7 +1106,7 @@ func (x *CreateBranchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBranchRequest.ProtoReflect.Descriptor instead.
 func (*CreateBranchRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{18}
+	return file_ref_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CreateBranchRequest) GetRepository() *Repository {
@@ -1330,7 +1142,7 @@ type CreateBranchResponse struct {
 func (x *CreateBranchResponse) Reset() {
 	*x = CreateBranchResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[19]
+		mi := &file_ref_proto_msgTypes[15]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1343,7 +1155,7 @@ func (x *CreateBranchResponse) String() string {
 func (*CreateBranchResponse) ProtoMessage() {}
 
 func (x *CreateBranchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[19]
+	mi := &file_ref_proto_msgTypes[15]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1356,7 +1168,7 @@ func (x *CreateBranchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBranchResponse.ProtoReflect.Descriptor instead.
 func (*CreateBranchResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{19}
+	return file_ref_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CreateBranchResponse) GetStatus() CreateBranchResponse_Status {
@@ -1385,7 +1197,7 @@ type DeleteBranchRequest struct {
 func (x *DeleteBranchRequest) Reset() {
 	*x = DeleteBranchRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[20]
+		mi := &file_ref_proto_msgTypes[16]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1398,7 +1210,7 @@ func (x *DeleteBranchRequest) String() string {
 func (*DeleteBranchRequest) ProtoMessage() {}
 
 func (x *DeleteBranchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[20]
+	mi := &file_ref_proto_msgTypes[16]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1411,7 +1223,7 @@ func (x *DeleteBranchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBranchRequest.ProtoReflect.Descriptor instead.
 func (*DeleteBranchRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{20}
+	return file_ref_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *DeleteBranchRequest) GetRepository() *Repository {
@@ -1438,7 +1250,7 @@ type DeleteBranchResponse struct {
 func (x *DeleteBranchResponse) Reset() {
 	*x = DeleteBranchResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[21]
+		mi := &file_ref_proto_msgTypes[17]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1451,7 +1263,7 @@ func (x *DeleteBranchResponse) String() string {
 func (*DeleteBranchResponse) ProtoMessage() {}
 
 func (x *DeleteBranchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[21]
+	mi := &file_ref_proto_msgTypes[17]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1464,7 +1276,7 @@ func (x *DeleteBranchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBranchResponse.ProtoReflect.Descriptor instead.
 func (*DeleteBranchResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{21}
+	return file_ref_proto_rawDescGZIP(), []int{17}
 }
 
 // FindBranchRequest is a request for the FindBranch RPC.
@@ -1483,7 +1295,7 @@ type FindBranchRequest struct {
 func (x *FindBranchRequest) Reset() {
 	*x = FindBranchRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[22]
+		mi := &file_ref_proto_msgTypes[18]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1496,7 +1308,7 @@ func (x *FindBranchRequest) String() string {
 func (*FindBranchRequest) ProtoMessage() {}
 
 func (x *FindBranchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[22]
+	mi := &file_ref_proto_msgTypes[18]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1509,7 +1321,7 @@ func (x *FindBranchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindBranchRequest.ProtoReflect.Descriptor instead.
 func (*FindBranchRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{22}
+	return file_ref_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *FindBranchRequest) GetRepository() *Repository {
@@ -1539,7 +1351,7 @@ type FindBranchResponse struct {
 func (x *FindBranchResponse) Reset() {
 	*x = FindBranchResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[23]
+		mi := &file_ref_proto_msgTypes[19]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1552,7 +1364,7 @@ func (x *FindBranchResponse) String() string {
 func (*FindBranchResponse) ProtoMessage() {}
 
 func (x *FindBranchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[23]
+	mi := &file_ref_proto_msgTypes[19]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1565,7 +1377,7 @@ func (x *FindBranchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindBranchResponse.ProtoReflect.Descriptor instead.
 func (*FindBranchResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{23}
+	return file_ref_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *FindBranchResponse) GetBranch() *Branch {
@@ -1590,7 +1402,7 @@ type UpdateReferencesRequest struct {
 func (x *UpdateReferencesRequest) Reset() {
 	*x = UpdateReferencesRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[24]
+		mi := &file_ref_proto_msgTypes[20]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1603,7 +1415,7 @@ func (x *UpdateReferencesRequest) String() string {
 func (*UpdateReferencesRequest) ProtoMessage() {}
 
 func (x *UpdateReferencesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[24]
+	mi := &file_ref_proto_msgTypes[20]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1616,7 +1428,7 @@ func (x *UpdateReferencesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateReferencesRequest.ProtoReflect.Descriptor instead.
 func (*UpdateReferencesRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{24}
+	return file_ref_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *UpdateReferencesRequest) GetRepository() *Repository {
@@ -1643,7 +1455,7 @@ type UpdateReferencesResponse struct {
 func (x *UpdateReferencesResponse) Reset() {
 	*x = UpdateReferencesResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[25]
+		mi := &file_ref_proto_msgTypes[21]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1656,7 +1468,7 @@ func (x *UpdateReferencesResponse) String() string {
 func (*UpdateReferencesResponse) ProtoMessage() {}
 
 func (x *UpdateReferencesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[25]
+	mi := &file_ref_proto_msgTypes[21]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1669,7 +1481,7 @@ func (x *UpdateReferencesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateReferencesResponse.ProtoReflect.Descriptor instead.
 func (*UpdateReferencesResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{25}
+	return file_ref_proto_rawDescGZIP(), []int{21}
 }
 
 // UpdateReferencesError is returned when UpdateReferences fails to update references in some specific well-defined
@@ -1690,7 +1502,7 @@ type UpdateReferencesError struct {
 func (x *UpdateReferencesError) Reset() {
 	*x = UpdateReferencesError{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[26]
+		mi := &file_ref_proto_msgTypes[22]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1703,7 +1515,7 @@ func (x *UpdateReferencesError) String() string {
 func (*UpdateReferencesError) ProtoMessage() {}
 
 func (x *UpdateReferencesError) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[26]
+	mi := &file_ref_proto_msgTypes[22]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1716,7 +1528,7 @@ func (x *UpdateReferencesError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateReferencesError.ProtoReflect.Descriptor instead.
 func (*UpdateReferencesError) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{26}
+	return file_ref_proto_rawDescGZIP(), []int{22}
 }
 
 func (m *UpdateReferencesError) GetError() isUpdateReferencesError_Error {
@@ -1796,7 +1608,7 @@ type DeleteRefsRequest struct {
 func (x *DeleteRefsRequest) Reset() {
 	*x = DeleteRefsRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[27]
+		mi := &file_ref_proto_msgTypes[23]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1809,7 +1621,7 @@ func (x *DeleteRefsRequest) String() string {
 func (*DeleteRefsRequest) ProtoMessage() {}
 
 func (x *DeleteRefsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[27]
+	mi := &file_ref_proto_msgTypes[23]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1822,7 +1634,7 @@ func (x *DeleteRefsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRefsRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRefsRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{27}
+	return file_ref_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DeleteRefsRequest) GetRepository() *Repository {
@@ -1859,7 +1671,7 @@ type DeleteRefsResponse struct {
 func (x *DeleteRefsResponse) Reset() {
 	*x = DeleteRefsResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[28]
+		mi := &file_ref_proto_msgTypes[24]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1872,7 +1684,7 @@ func (x *DeleteRefsResponse) String() string {
 func (*DeleteRefsResponse) ProtoMessage() {}
 
 func (x *DeleteRefsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[28]
+	mi := &file_ref_proto_msgTypes[24]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1885,7 +1697,7 @@ func (x *DeleteRefsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRefsResponse.ProtoReflect.Descriptor instead.
 func (*DeleteRefsResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{28}
+	return file_ref_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *DeleteRefsResponse) GetGitError() string {
@@ -1911,7 +1723,7 @@ type DeleteRefsError struct {
 func (x *DeleteRefsError) Reset() {
 	*x = DeleteRefsError{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[29]
+		mi := &file_ref_proto_msgTypes[25]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1924,7 +1736,7 @@ func (x *DeleteRefsError) String() string {
 func (*DeleteRefsError) ProtoMessage() {}
 
 func (x *DeleteRefsError) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[29]
+	mi := &file_ref_proto_msgTypes[25]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1937,7 +1749,7 @@ func (x *DeleteRefsError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRefsError.ProtoReflect.Descriptor instead.
 func (*DeleteRefsError) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{29}
+	return file_ref_proto_rawDescGZIP(), []int{25}
 }
 
 func (m *DeleteRefsError) GetError() isDeleteRefsError_Error {
@@ -1999,7 +1811,7 @@ type ListBranchNamesContainingCommitRequest struct {
 func (x *ListBranchNamesContainingCommitRequest) Reset() {
 	*x = ListBranchNamesContainingCommitRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[30]
+		mi := &file_ref_proto_msgTypes[26]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2012,7 +1824,7 @@ func (x *ListBranchNamesContainingCommitRequest) String() string {
 func (*ListBranchNamesContainingCommitRequest) ProtoMessage() {}
 
 func (x *ListBranchNamesContainingCommitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[30]
+	mi := &file_ref_proto_msgTypes[26]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2025,7 +1837,7 @@ func (x *ListBranchNamesContainingCommitRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use ListBranchNamesContainingCommitRequest.ProtoReflect.Descriptor instead.
 func (*ListBranchNamesContainingCommitRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{30}
+	return file_ref_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ListBranchNamesContainingCommitRequest) GetRepository() *Repository {
@@ -2062,7 +1874,7 @@ type ListBranchNamesContainingCommitResponse struct {
 func (x *ListBranchNamesContainingCommitResponse) Reset() {
 	*x = ListBranchNamesContainingCommitResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[31]
+		mi := &file_ref_proto_msgTypes[27]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2075,7 +1887,7 @@ func (x *ListBranchNamesContainingCommitResponse) String() string {
 func (*ListBranchNamesContainingCommitResponse) ProtoMessage() {}
 
 func (x *ListBranchNamesContainingCommitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[31]
+	mi := &file_ref_proto_msgTypes[27]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2088,7 +1900,7 @@ func (x *ListBranchNamesContainingCommitResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use ListBranchNamesContainingCommitResponse.ProtoReflect.Descriptor instead.
 func (*ListBranchNamesContainingCommitResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{31}
+	return file_ref_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ListBranchNamesContainingCommitResponse) GetBranchNames() [][]byte {
@@ -2116,7 +1928,7 @@ type ListTagNamesContainingCommitRequest struct {
 func (x *ListTagNamesContainingCommitRequest) Reset() {
 	*x = ListTagNamesContainingCommitRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[32]
+		mi := &file_ref_proto_msgTypes[28]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2129,7 +1941,7 @@ func (x *ListTagNamesContainingCommitRequest) String() string {
 func (*ListTagNamesContainingCommitRequest) ProtoMessage() {}
 
 func (x *ListTagNamesContainingCommitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[32]
+	mi := &file_ref_proto_msgTypes[28]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2142,7 +1954,7 @@ func (x *ListTagNamesContainingCommitRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ListTagNamesContainingCommitRequest.ProtoReflect.Descriptor instead.
 func (*ListTagNamesContainingCommitRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{32}
+	return file_ref_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ListTagNamesContainingCommitRequest) GetRepository() *Repository {
@@ -2179,7 +1991,7 @@ type ListTagNamesContainingCommitResponse struct {
 func (x *ListTagNamesContainingCommitResponse) Reset() {
 	*x = ListTagNamesContainingCommitResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[33]
+		mi := &file_ref_proto_msgTypes[29]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2192,7 +2004,7 @@ func (x *ListTagNamesContainingCommitResponse) String() string {
 func (*ListTagNamesContainingCommitResponse) ProtoMessage() {}
 
 func (x *ListTagNamesContainingCommitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[33]
+	mi := &file_ref_proto_msgTypes[29]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2205,7 +2017,7 @@ func (x *ListTagNamesContainingCommitResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ListTagNamesContainingCommitResponse.ProtoReflect.Descriptor instead.
 func (*ListTagNamesContainingCommitResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{33}
+	return file_ref_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ListTagNamesContainingCommitResponse) GetTagNames() [][]byte {
@@ -2232,7 +2044,7 @@ type GetTagSignaturesRequest struct {
 func (x *GetTagSignaturesRequest) Reset() {
 	*x = GetTagSignaturesRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[34]
+		mi := &file_ref_proto_msgTypes[30]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2245,7 +2057,7 @@ func (x *GetTagSignaturesRequest) String() string {
 func (*GetTagSignaturesRequest) ProtoMessage() {}
 
 func (x *GetTagSignaturesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[34]
+	mi := &file_ref_proto_msgTypes[30]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2258,7 +2070,7 @@ func (x *GetTagSignaturesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTagSignaturesRequest.ProtoReflect.Descriptor instead.
 func (*GetTagSignaturesRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{34}
+	return file_ref_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GetTagSignaturesRequest) GetRepository() *Repository {
@@ -2290,7 +2102,7 @@ type GetTagSignaturesResponse struct {
 func (x *GetTagSignaturesResponse) Reset() {
 	*x = GetTagSignaturesResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[35]
+		mi := &file_ref_proto_msgTypes[31]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2303,7 +2115,7 @@ func (x *GetTagSignaturesResponse) String() string {
 func (*GetTagSignaturesResponse) ProtoMessage() {}
 
 func (x *GetTagSignaturesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[35]
+	mi := &file_ref_proto_msgTypes[31]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2316,7 +2128,7 @@ func (x *GetTagSignaturesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTagSignaturesResponse.ProtoReflect.Descriptor instead.
 func (*GetTagSignaturesResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{35}
+	return file_ref_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GetTagSignaturesResponse) GetSignatures() []*GetTagSignaturesResponse_TagSignature {
@@ -2341,7 +2153,7 @@ type GetTagMessagesRequest struct {
 func (x *GetTagMessagesRequest) Reset() {
 	*x = GetTagMessagesRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[36]
+		mi := &file_ref_proto_msgTypes[32]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2354,7 +2166,7 @@ func (x *GetTagMessagesRequest) String() string {
 func (*GetTagMessagesRequest) ProtoMessage() {}
 
 func (x *GetTagMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[36]
+	mi := &file_ref_proto_msgTypes[32]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2367,7 +2179,7 @@ func (x *GetTagMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTagMessagesRequest.ProtoReflect.Descriptor instead.
 func (*GetTagMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{36}
+	return file_ref_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GetTagMessagesRequest) GetRepository() *Repository {
@@ -2403,7 +2215,7 @@ type GetTagMessagesResponse struct {
 func (x *GetTagMessagesResponse) Reset() {
 	*x = GetTagMessagesResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[37]
+		mi := &file_ref_proto_msgTypes[33]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2416,7 +2228,7 @@ func (x *GetTagMessagesResponse) String() string {
 func (*GetTagMessagesResponse) ProtoMessage() {}
 
 func (x *GetTagMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[37]
+	mi := &file_ref_proto_msgTypes[33]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2429,7 +2241,7 @@ func (x *GetTagMessagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTagMessagesResponse.ProtoReflect.Descriptor instead.
 func (*GetTagMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{37}
+	return file_ref_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *GetTagMessagesResponse) GetMessage() []byte {
@@ -2461,7 +2273,7 @@ type FindAllRemoteBranchesRequest struct {
 func (x *FindAllRemoteBranchesRequest) Reset() {
 	*x = FindAllRemoteBranchesRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[38]
+		mi := &file_ref_proto_msgTypes[34]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2474,7 +2286,7 @@ func (x *FindAllRemoteBranchesRequest) String() string {
 func (*FindAllRemoteBranchesRequest) ProtoMessage() {}
 
 func (x *FindAllRemoteBranchesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[38]
+	mi := &file_ref_proto_msgTypes[34]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2487,7 +2299,7 @@ func (x *FindAllRemoteBranchesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindAllRemoteBranchesRequest.ProtoReflect.Descriptor instead.
 func (*FindAllRemoteBranchesRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{38}
+	return file_ref_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *FindAllRemoteBranchesRequest) GetRepository() *Repository {
@@ -2517,7 +2329,7 @@ type FindAllRemoteBranchesResponse struct {
 func (x *FindAllRemoteBranchesResponse) Reset() {
 	*x = FindAllRemoteBranchesResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[39]
+		mi := &file_ref_proto_msgTypes[35]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2530,7 +2342,7 @@ func (x *FindAllRemoteBranchesResponse) String() string {
 func (*FindAllRemoteBranchesResponse) ProtoMessage() {}
 
 func (x *FindAllRemoteBranchesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[39]
+	mi := &file_ref_proto_msgTypes[35]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2543,7 +2355,7 @@ func (x *FindAllRemoteBranchesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindAllRemoteBranchesResponse.ProtoReflect.Descriptor instead.
 func (*FindAllRemoteBranchesResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{39}
+	return file_ref_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *FindAllRemoteBranchesResponse) GetBranches() []*Branch {
@@ -2564,7 +2376,7 @@ type PackRefsRequest struct {
 func (x *PackRefsRequest) Reset() {
 	*x = PackRefsRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[40]
+		mi := &file_ref_proto_msgTypes[36]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2577,7 +2389,7 @@ func (x *PackRefsRequest) String() string {
 func (*PackRefsRequest) ProtoMessage() {}
 
 func (x *PackRefsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[40]
+	mi := &file_ref_proto_msgTypes[36]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2590,7 +2402,7 @@ func (x *PackRefsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PackRefsRequest.ProtoReflect.Descriptor instead.
 func (*PackRefsRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{40}
+	return file_ref_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *PackRefsRequest) GetRepository() *Repository {
@@ -2609,7 +2421,7 @@ type PackRefsResponse struct {
 func (x *PackRefsResponse) Reset() {
 	*x = PackRefsResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[41]
+		mi := &file_ref_proto_msgTypes[37]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2622,7 +2434,7 @@ func (x *PackRefsResponse) String() string {
 func (*PackRefsResponse) ProtoMessage() {}
 
 func (x *PackRefsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[41]
+	mi := &file_ref_proto_msgTypes[37]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2635,7 +2447,7 @@ func (x *PackRefsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PackRefsResponse.ProtoReflect.Descriptor instead.
 func (*PackRefsResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{41}
+	return file_ref_proto_rawDescGZIP(), []int{37}
 }
 
 // ListRefsRequest is a request for the ListRefs RPC.
@@ -2660,7 +2472,7 @@ type ListRefsRequest struct {
 func (x *ListRefsRequest) Reset() {
 	*x = ListRefsRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[42]
+		mi := &file_ref_proto_msgTypes[38]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2673,7 +2485,7 @@ func (x *ListRefsRequest) String() string {
 func (*ListRefsRequest) ProtoMessage() {}
 
 func (x *ListRefsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[42]
+	mi := &file_ref_proto_msgTypes[38]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2686,7 +2498,7 @@ func (x *ListRefsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRefsRequest.ProtoReflect.Descriptor instead.
 func (*ListRefsRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{42}
+	return file_ref_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ListRefsRequest) GetRepository() *Repository {
@@ -2731,7 +2543,7 @@ type ListRefsResponse struct {
 func (x *ListRefsResponse) Reset() {
 	*x = ListRefsResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[43]
+		mi := &file_ref_proto_msgTypes[39]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2744,7 +2556,7 @@ func (x *ListRefsResponse) String() string {
 func (*ListRefsResponse) ProtoMessage() {}
 
 func (x *ListRefsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[43]
+	mi := &file_ref_proto_msgTypes[39]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2757,7 +2569,7 @@ func (x *ListRefsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRefsResponse.ProtoReflect.Descriptor instead.
 func (*ListRefsResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{43}
+	return file_ref_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ListRefsResponse) GetReferences() []*ListRefsResponse_Reference {
@@ -2791,7 +2603,7 @@ type FindRefsByOIDRequest struct {
 func (x *FindRefsByOIDRequest) Reset() {
 	*x = FindRefsByOIDRequest{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[44]
+		mi := &file_ref_proto_msgTypes[40]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2804,7 +2616,7 @@ func (x *FindRefsByOIDRequest) String() string {
 func (*FindRefsByOIDRequest) ProtoMessage() {}
 
 func (x *FindRefsByOIDRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[44]
+	mi := &file_ref_proto_msgTypes[40]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2817,7 +2629,7 @@ func (x *FindRefsByOIDRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindRefsByOIDRequest.ProtoReflect.Descriptor instead.
 func (*FindRefsByOIDRequest) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{44}
+	return file_ref_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *FindRefsByOIDRequest) GetRepository() *Repository {
@@ -2868,7 +2680,7 @@ type FindRefsByOIDResponse struct {
 func (x *FindRefsByOIDResponse) Reset() {
 	*x = FindRefsByOIDResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[45]
+		mi := &file_ref_proto_msgTypes[41]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2881,7 +2693,7 @@ func (x *FindRefsByOIDResponse) String() string {
 func (*FindRefsByOIDResponse) ProtoMessage() {}
 
 func (x *FindRefsByOIDResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[45]
+	mi := &file_ref_proto_msgTypes[41]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2894,7 +2706,7 @@ func (x *FindRefsByOIDResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindRefsByOIDResponse.ProtoReflect.Descriptor instead.
 func (*FindRefsByOIDResponse) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{45}
+	return file_ref_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *FindRefsByOIDResponse) GetRefs() []string {
@@ -2919,7 +2731,7 @@ type FindAllBranchesResponse_Branch struct {
 func (x *FindAllBranchesResponse_Branch) Reset() {
 	*x = FindAllBranchesResponse_Branch{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[46]
+		mi := &file_ref_proto_msgTypes[42]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2932,7 +2744,7 @@ func (x *FindAllBranchesResponse_Branch) String() string {
 func (*FindAllBranchesResponse_Branch) ProtoMessage() {}
 
 func (x *FindAllBranchesResponse_Branch) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[46]
+	mi := &file_ref_proto_msgTypes[42]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2945,7 +2757,7 @@ func (x *FindAllBranchesResponse_Branch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindAllBranchesResponse_Branch.ProtoReflect.Descriptor instead.
 func (*FindAllBranchesResponse_Branch) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{11, 0}
+	return file_ref_proto_rawDescGZIP(), []int{7, 0}
 }
 
 func (x *FindAllBranchesResponse_Branch) GetName() []byte {
@@ -2977,7 +2789,7 @@ type FindAllTagsRequest_SortBy struct {
 func (x *FindAllTagsRequest_SortBy) Reset() {
 	*x = FindAllTagsRequest_SortBy{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[47]
+		mi := &file_ref_proto_msgTypes[43]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -2990,7 +2802,7 @@ func (x *FindAllTagsRequest_SortBy) String() string {
 func (*FindAllTagsRequest_SortBy) ProtoMessage() {}
 
 func (x *FindAllTagsRequest_SortBy) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[47]
+	mi := &file_ref_proto_msgTypes[43]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3003,7 +2815,7 @@ func (x *FindAllTagsRequest_SortBy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindAllTagsRequest_SortBy.ProtoReflect.Descriptor instead.
 func (*FindAllTagsRequest_SortBy) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{14, 0}
+	return file_ref_proto_rawDescGZIP(), []int{10, 0}
 }
 
 func (x *FindAllTagsRequest_SortBy) GetKey() FindAllTagsRequest_SortBy_Key {
@@ -3043,7 +2855,7 @@ type UpdateReferencesRequest_Update struct {
 func (x *UpdateReferencesRequest_Update) Reset() {
 	*x = UpdateReferencesRequest_Update{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[48]
+		mi := &file_ref_proto_msgTypes[44]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -3056,7 +2868,7 @@ func (x *UpdateReferencesRequest_Update) String() string {
 func (*UpdateReferencesRequest_Update) ProtoMessage() {}
 
 func (x *UpdateReferencesRequest_Update) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[48]
+	mi := &file_ref_proto_msgTypes[44]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3069,7 +2881,7 @@ func (x *UpdateReferencesRequest_Update) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateReferencesRequest_Update.ProtoReflect.Descriptor instead.
 func (*UpdateReferencesRequest_Update) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{24, 0}
+	return file_ref_proto_rawDescGZIP(), []int{20, 0}
 }
 
 func (x *UpdateReferencesRequest_Update) GetReference() []byte {
@@ -3113,7 +2925,7 @@ type GetTagSignaturesResponse_TagSignature struct {
 func (x *GetTagSignaturesResponse_TagSignature) Reset() {
 	*x = GetTagSignaturesResponse_TagSignature{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[49]
+		mi := &file_ref_proto_msgTypes[45]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -3126,7 +2938,7 @@ func (x *GetTagSignaturesResponse_TagSignature) String() string {
 func (*GetTagSignaturesResponse_TagSignature) ProtoMessage() {}
 
 func (x *GetTagSignaturesResponse_TagSignature) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[49]
+	mi := &file_ref_proto_msgTypes[45]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3139,7 +2951,7 @@ func (x *GetTagSignaturesResponse_TagSignature) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use GetTagSignaturesResponse_TagSignature.ProtoReflect.Descriptor instead.
 func (*GetTagSignaturesResponse_TagSignature) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{35, 0}
+	return file_ref_proto_rawDescGZIP(), []int{31, 0}
 }
 
 func (x *GetTagSignaturesResponse_TagSignature) GetTagId() string {
@@ -3178,7 +2990,7 @@ type ListRefsRequest_SortBy struct {
 func (x *ListRefsRequest_SortBy) Reset() {
 	*x = ListRefsRequest_SortBy{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[50]
+		mi := &file_ref_proto_msgTypes[46]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -3191,7 +3003,7 @@ func (x *ListRefsRequest_SortBy) String() string {
 func (*ListRefsRequest_SortBy) ProtoMessage() {}
 
 func (x *ListRefsRequest_SortBy) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[50]
+	mi := &file_ref_proto_msgTypes[46]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3204,7 +3016,7 @@ func (x *ListRefsRequest_SortBy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRefsRequest_SortBy.ProtoReflect.Descriptor instead.
 func (*ListRefsRequest_SortBy) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{42, 0}
+	return file_ref_proto_rawDescGZIP(), []int{38, 0}
 }
 
 func (x *ListRefsRequest_SortBy) GetKey() ListRefsRequest_SortBy_Key {
@@ -3236,7 +3048,7 @@ type ListRefsResponse_Reference struct {
 func (x *ListRefsResponse_Reference) Reset() {
 	*x = ListRefsResponse_Reference{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_ref_proto_msgTypes[51]
+		mi := &file_ref_proto_msgTypes[47]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -3249,7 +3061,7 @@ func (x *ListRefsResponse_Reference) String() string {
 func (*ListRefsResponse_Reference) ProtoMessage() {}
 
 func (x *ListRefsResponse_Reference) ProtoReflect() protoreflect.Message {
-	mi := &file_ref_proto_msgTypes[51]
+	mi := &file_ref_proto_msgTypes[47]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3262,7 +3074,7 @@ func (x *ListRefsResponse_Reference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRefsResponse_Reference.ProtoReflect.Descriptor instead.
 func (*ListRefsResponse_Reference) Descriptor() ([]byte, []int) {
-	return file_ref_proto_rawDescGZIP(), []int{43, 0}
+	return file_ref_proto_rawDescGZIP(), []int{39, 0}
 }
 
 func (x *ListRefsResponse_Reference) GetName() []byte {
@@ -3298,24 +3110,7 @@ var file_ref_proto_rawDesc = []byte{
 	0x6e, 0x6c, 0x79, 0x22, 0x33, 0x0a, 0x1d, 0x46, 0x69, 0x6e, 0x64, 0x44, 0x65, 0x66, 0x61, 0x75,
 	0x6c, 0x74, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x4e, 0x61, 0x6d, 0x65, 0x52, 0x65, 0x73, 0x70,
 	0x6f, 0x6e, 0x73, 0x65, 0x12, 0x12, 0x0a, 0x04, 0x6e, 0x61, 0x6d, 0x65, 0x18, 0x01, 0x20, 0x01,
-	0x28, 0x0c, 0x52, 0x04, 0x6e, 0x61, 0x6d, 0x65, 0x22, 0x55, 0x0a, 0x19, 0x46, 0x69, 0x6e, 0x64,
-	0x41, 0x6c, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x52, 0x65,
-	0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x38, 0x0a, 0x0a, 0x72, 0x65, 0x70, 0x6f, 0x73, 0x69, 0x74,
-	0x6f, 0x72, 0x79, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x12, 0x2e, 0x67, 0x69, 0x74, 0x61,
-	0x6c, 0x79, 0x2e, 0x52, 0x65, 0x70, 0x6f, 0x73, 0x69, 0x74, 0x6f, 0x72, 0x79, 0x42, 0x04, 0x98,
-	0xc6, 0x2c, 0x01, 0x52, 0x0a, 0x72, 0x65, 0x70, 0x6f, 0x73, 0x69, 0x74, 0x6f, 0x72, 0x79, 0x22,
-	0x32, 0x0a, 0x1a, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68,
-	0x4e, 0x61, 0x6d, 0x65, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x14, 0x0a,
-	0x05, 0x6e, 0x61, 0x6d, 0x65, 0x73, 0x18, 0x01, 0x20, 0x03, 0x28, 0x0c, 0x52, 0x05, 0x6e, 0x61,
-	0x6d, 0x65, 0x73, 0x22, 0x52, 0x0a, 0x16, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x54, 0x61,
-	0x67, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x38, 0x0a,
-	0x0a, 0x72, 0x65, 0x70, 0x6f, 0x73, 0x69, 0x74, 0x6f, 0x72, 0x79, 0x18, 0x01, 0x20, 0x01, 0x28,
-	0x0b, 0x32, 0x12, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x52, 0x65, 0x70, 0x6f, 0x73,
-	0x69, 0x74, 0x6f, 0x72, 0x79, 0x42, 0x04, 0x98, 0xc6, 0x2c, 0x01, 0x52, 0x0a, 0x72, 0x65, 0x70,
-	0x6f, 0x73, 0x69, 0x74, 0x6f, 0x72, 0x79, 0x22, 0x2f, 0x0a, 0x17, 0x46, 0x69, 0x6e, 0x64, 0x41,
-	0x6c, 0x6c, 0x54, 0x61, 0x67, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e,
-	0x73, 0x65, 0x12, 0x14, 0x0a, 0x05, 0x6e, 0x61, 0x6d, 0x65, 0x73, 0x18, 0x01, 0x20, 0x03, 0x28,
-	0x0c, 0x52, 0x05, 0x6e, 0x61, 0x6d, 0x65, 0x73, 0x22, 0x97, 0x02, 0x0a, 0x18, 0x46, 0x69, 0x6e,
+	0x28, 0x0c, 0x52, 0x04, 0x6e, 0x61, 0x6d, 0x65, 0x22, 0x97, 0x02, 0x0a, 0x18, 0x46, 0x69, 0x6e,
 	0x64, 0x4c, 0x6f, 0x63, 0x61, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x52, 0x65,
 	0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x38, 0x0a, 0x0a, 0x72, 0x65, 0x70, 0x6f, 0x73, 0x69, 0x74,
 	0x6f, 0x72, 0x79, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x12, 0x2e, 0x67, 0x69, 0x74, 0x61,
@@ -3661,122 +3456,110 @@ var file_ref_proto_rawDesc = []byte{
 	0x6d, 0x69, 0x74, 0x22, 0x2b, 0x0a, 0x15, 0x46, 0x69, 0x6e, 0x64, 0x52, 0x65, 0x66, 0x73, 0x42,
 	0x79, 0x4f, 0x49, 0x44, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x12, 0x0a, 0x04,
 	0x72, 0x65, 0x66, 0x73, 0x18, 0x01, 0x20, 0x03, 0x28, 0x09, 0x52, 0x04, 0x72, 0x65, 0x66, 0x73,
-	0x32, 0x86, 0x0e, 0x0a, 0x0a, 0x52, 0x65, 0x66, 0x53, 0x65, 0x72, 0x76, 0x69, 0x63, 0x65, 0x12,
+	0x32, 0xc1, 0x0c, 0x0a, 0x0a, 0x52, 0x65, 0x66, 0x53, 0x65, 0x72, 0x76, 0x69, 0x63, 0x65, 0x12,
 	0x6c, 0x0a, 0x15, 0x46, 0x69, 0x6e, 0x64, 0x44, 0x65, 0x66, 0x61, 0x75, 0x6c, 0x74, 0x42, 0x72,
 	0x61, 0x6e, 0x63, 0x68, 0x4e, 0x61, 0x6d, 0x65, 0x12, 0x24, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c,
 	0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x44, 0x65, 0x66, 0x61, 0x75, 0x6c, 0x74, 0x42, 0x72, 0x61,
 	0x6e, 0x63, 0x68, 0x4e, 0x61, 0x6d, 0x65, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x25,
 	0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x44, 0x65, 0x66, 0x61,
 	0x75, 0x6c, 0x74, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x4e, 0x61, 0x6d, 0x65, 0x52, 0x65, 0x73,
-	0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x12, 0x65, 0x0a,
-	0x12, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x4e, 0x61,
-	0x6d, 0x65, 0x73, 0x12, 0x21, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e,
-	0x64, 0x41, 0x6c, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x52,
-	0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x22, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e,
-	0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x4e, 0x61, 0x6d,
-	0x65, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02,
-	0x08, 0x02, 0x30, 0x01, 0x12, 0x5c, 0x0a, 0x0f, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x54,
-	0x61, 0x67, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x12, 0x1e, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79,
-	0x2e, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x54, 0x61, 0x67, 0x4e, 0x61, 0x6d, 0x65, 0x73,
-	0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x1f, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79,
-	0x2e, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x54, 0x61, 0x67, 0x4e, 0x61, 0x6d, 0x65, 0x73,
-	0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02,
-	0x30, 0x01, 0x12, 0x62, 0x0a, 0x11, 0x46, 0x69, 0x6e, 0x64, 0x4c, 0x6f, 0x63, 0x61, 0x6c, 0x42,
-	0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x12, 0x20, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79,
-	0x2e, 0x46, 0x69, 0x6e, 0x64, 0x4c, 0x6f, 0x63, 0x61, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68,
-	0x65, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x21, 0x2e, 0x67, 0x69, 0x74, 0x61,
-	0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x4c, 0x6f, 0x63, 0x61, 0x6c, 0x42, 0x72, 0x61, 0x6e,
-	0x63, 0x68, 0x65, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97,
-	0x28, 0x02, 0x08, 0x02, 0x30, 0x01, 0x12, 0x5c, 0x0a, 0x0f, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c,
-	0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x12, 0x1e, 0x2e, 0x67, 0x69, 0x74, 0x61,
-	0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68,
-	0x65, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x1f, 0x2e, 0x67, 0x69, 0x74, 0x61,
-	0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68,
-	0x65, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02,
-	0x08, 0x02, 0x30, 0x01, 0x12, 0x50, 0x0a, 0x0b, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x54,
-	0x61, 0x67, 0x73, 0x12, 0x1a, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e,
-	0x64, 0x41, 0x6c, 0x6c, 0x54, 0x61, 0x67, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a,
-	0x1b, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c,
-	0x54, 0x61, 0x67, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97,
-	0x28, 0x02, 0x08, 0x02, 0x30, 0x01, 0x12, 0x42, 0x0a, 0x07, 0x46, 0x69, 0x6e, 0x64, 0x54, 0x61,
-	0x67, 0x12, 0x16, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x54,
-	0x61, 0x67, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x17, 0x2e, 0x67, 0x69, 0x74, 0x61,
-	0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x54, 0x61, 0x67, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e,
-	0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x12, 0x6e, 0x0a, 0x15, 0x46, 0x69,
+	0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x12, 0x62, 0x0a,
+	0x11, 0x46, 0x69, 0x6e, 0x64, 0x4c, 0x6f, 0x63, 0x61, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68,
+	0x65, 0x73, 0x12, 0x20, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64,
+	0x4c, 0x6f, 0x63, 0x61, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x52, 0x65, 0x71,
+	0x75, 0x65, 0x73, 0x74, 0x1a, 0x21, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69,
+	0x6e, 0x64, 0x4c, 0x6f, 0x63, 0x61, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x52,
+	0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x30,
+	0x01, 0x12, 0x5c, 0x0a, 0x0f, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x42, 0x72, 0x61, 0x6e,
+	0x63, 0x68, 0x65, 0x73, 0x12, 0x1e, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69,
+	0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x52, 0x65, 0x71,
+	0x75, 0x65, 0x73, 0x74, 0x1a, 0x1f, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69,
+	0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x52, 0x65, 0x73,
+	0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x30, 0x01, 0x12,
+	0x50, 0x0a, 0x0b, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x54, 0x61, 0x67, 0x73, 0x12, 0x1a,
+	0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x54,
+	0x61, 0x67, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x1b, 0x2e, 0x67, 0x69, 0x74,
+	0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x54, 0x61, 0x67, 0x73, 0x52,
+	0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x30,
+	0x01, 0x12, 0x42, 0x0a, 0x07, 0x46, 0x69, 0x6e, 0x64, 0x54, 0x61, 0x67, 0x12, 0x16, 0x2e, 0x67,
+	0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x54, 0x61, 0x67, 0x52, 0x65, 0x71,
+	0x75, 0x65, 0x73, 0x74, 0x1a, 0x17, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69,
+	0x6e, 0x64, 0x54, 0x61, 0x67, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa,
+	0x97, 0x28, 0x02, 0x08, 0x02, 0x12, 0x6e, 0x0a, 0x15, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c,
+	0x52, 0x65, 0x6d, 0x6f, 0x74, 0x65, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x12, 0x24,
+	0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x52,
+	0x65, 0x6d, 0x6f, 0x74, 0x65, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x52, 0x65, 0x71,
+	0x75, 0x65, 0x73, 0x74, 0x1a, 0x25, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69,
 	0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x52, 0x65, 0x6d, 0x6f, 0x74, 0x65, 0x42, 0x72, 0x61, 0x6e, 0x63,
-	0x68, 0x65, 0x73, 0x12, 0x24, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e,
-	0x64, 0x41, 0x6c, 0x6c, 0x52, 0x65, 0x6d, 0x6f, 0x74, 0x65, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68,
-	0x65, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x25, 0x2e, 0x67, 0x69, 0x74, 0x61,
-	0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x41, 0x6c, 0x6c, 0x52, 0x65, 0x6d, 0x6f, 0x74, 0x65,
-	0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65,
-	0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x30, 0x01, 0x12, 0x48, 0x0a, 0x09, 0x52, 0x65,
-	0x66, 0x45, 0x78, 0x69, 0x73, 0x74, 0x73, 0x12, 0x18, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79,
-	0x2e, 0x52, 0x65, 0x66, 0x45, 0x78, 0x69, 0x73, 0x74, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73,
-	0x74, 0x1a, 0x19, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x52, 0x65, 0x66, 0x45, 0x78,
-	0x69, 0x73, 0x74, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97,
-	0x28, 0x02, 0x08, 0x02, 0x12, 0x4b, 0x0a, 0x0a, 0x46, 0x69, 0x6e, 0x64, 0x42, 0x72, 0x61, 0x6e,
-	0x63, 0x68, 0x12, 0x19, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64,
-	0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x1a, 0x2e,
+	0x68, 0x65, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28,
+	0x02, 0x08, 0x02, 0x30, 0x01, 0x12, 0x48, 0x0a, 0x09, 0x52, 0x65, 0x66, 0x45, 0x78, 0x69, 0x73,
+	0x74, 0x73, 0x12, 0x18, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x52, 0x65, 0x66, 0x45,
+	0x78, 0x69, 0x73, 0x74, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x19, 0x2e, 0x67,
+	0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x52, 0x65, 0x66, 0x45, 0x78, 0x69, 0x73, 0x74, 0x73, 0x52,
+	0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x12,
+	0x4b, 0x0a, 0x0a, 0x46, 0x69, 0x6e, 0x64, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x12, 0x19, 0x2e,
 	0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x42, 0x72, 0x61, 0x6e, 0x63,
-	0x68, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08,
-	0x02, 0x12, 0x5f, 0x0a, 0x10, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x52, 0x65, 0x66, 0x65, 0x72,
-	0x65, 0x6e, 0x63, 0x65, 0x73, 0x12, 0x1f, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x55,
-	0x70, 0x64, 0x61, 0x74, 0x65, 0x52, 0x65, 0x66, 0x65, 0x72, 0x65, 0x6e, 0x63, 0x65, 0x73, 0x52,
-	0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x20, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e,
+	0x68, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x1a, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c,
+	0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x52, 0x65, 0x73, 0x70,
+	0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x12, 0x5f, 0x0a, 0x10,
 	0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x52, 0x65, 0x66, 0x65, 0x72, 0x65, 0x6e, 0x63, 0x65, 0x73,
-	0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x01,
-	0x28, 0x01, 0x12, 0x4b, 0x0a, 0x0a, 0x44, 0x65, 0x6c, 0x65, 0x74, 0x65, 0x52, 0x65, 0x66, 0x73,
-	0x12, 0x19, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x44, 0x65, 0x6c, 0x65, 0x74, 0x65,
-	0x52, 0x65, 0x66, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x1a, 0x2e, 0x67, 0x69,
+	0x12, 0x1f, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65,
+	0x52, 0x65, 0x66, 0x65, 0x72, 0x65, 0x6e, 0x63, 0x65, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73,
+	0x74, 0x1a, 0x20, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x55, 0x70, 0x64, 0x61, 0x74,
+	0x65, 0x52, 0x65, 0x66, 0x65, 0x72, 0x65, 0x6e, 0x63, 0x65, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f,
+	0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x01, 0x28, 0x01, 0x12, 0x4b, 0x0a,
+	0x0a, 0x44, 0x65, 0x6c, 0x65, 0x74, 0x65, 0x52, 0x65, 0x66, 0x73, 0x12, 0x19, 0x2e, 0x67, 0x69,
 	0x74, 0x61, 0x6c, 0x79, 0x2e, 0x44, 0x65, 0x6c, 0x65, 0x74, 0x65, 0x52, 0x65, 0x66, 0x73, 0x52,
-	0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x01, 0x12,
-	0x8c, 0x01, 0x0a, 0x1f, 0x4c, 0x69, 0x73, 0x74, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x4e, 0x61,
-	0x6d, 0x65, 0x73, 0x43, 0x6f, 0x6e, 0x74, 0x61, 0x69, 0x6e, 0x69, 0x6e, 0x67, 0x43, 0x6f, 0x6d,
-	0x6d, 0x69, 0x74, 0x12, 0x2e, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x4c, 0x69, 0x73,
-	0x74, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x43, 0x6f, 0x6e, 0x74,
-	0x61, 0x69, 0x6e, 0x69, 0x6e, 0x67, 0x43, 0x6f, 0x6d, 0x6d, 0x69, 0x74, 0x52, 0x65, 0x71, 0x75,
-	0x65, 0x73, 0x74, 0x1a, 0x2f, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x4c, 0x69, 0x73,
-	0x74, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x43, 0x6f, 0x6e, 0x74,
-	0x61, 0x69, 0x6e, 0x69, 0x6e, 0x67, 0x43, 0x6f, 0x6d, 0x6d, 0x69, 0x74, 0x52, 0x65, 0x73, 0x70,
-	0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x30, 0x01, 0x12, 0x83,
-	0x01, 0x0a, 0x1c, 0x4c, 0x69, 0x73, 0x74, 0x54, 0x61, 0x67, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x43,
-	0x6f, 0x6e, 0x74, 0x61, 0x69, 0x6e, 0x69, 0x6e, 0x67, 0x43, 0x6f, 0x6d, 0x6d, 0x69, 0x74, 0x12,
-	0x2b, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x4c, 0x69, 0x73, 0x74, 0x54, 0x61, 0x67,
-	0x4e, 0x61, 0x6d, 0x65, 0x73, 0x43, 0x6f, 0x6e, 0x74, 0x61, 0x69, 0x6e, 0x69, 0x6e, 0x67, 0x43,
-	0x6f, 0x6d, 0x6d, 0x69, 0x74, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x2c, 0x2e, 0x67,
-	0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x4c, 0x69, 0x73, 0x74, 0x54, 0x61, 0x67, 0x4e, 0x61, 0x6d,
-	0x65, 0x73, 0x43, 0x6f, 0x6e, 0x74, 0x61, 0x69, 0x6e, 0x69, 0x6e, 0x67, 0x43, 0x6f, 0x6d, 0x6d,
-	0x69, 0x74, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02,
-	0x08, 0x02, 0x30, 0x01, 0x12, 0x5f, 0x0a, 0x10, 0x47, 0x65, 0x74, 0x54, 0x61, 0x67, 0x53, 0x69,
-	0x67, 0x6e, 0x61, 0x74, 0x75, 0x72, 0x65, 0x73, 0x12, 0x1f, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c,
-	0x79, 0x2e, 0x47, 0x65, 0x74, 0x54, 0x61, 0x67, 0x53, 0x69, 0x67, 0x6e, 0x61, 0x74, 0x75, 0x72,
-	0x65, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x20, 0x2e, 0x67, 0x69, 0x74, 0x61,
-	0x6c, 0x79, 0x2e, 0x47, 0x65, 0x74, 0x54, 0x61, 0x67, 0x53, 0x69, 0x67, 0x6e, 0x61, 0x74, 0x75,
-	0x72, 0x65, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28,
-	0x02, 0x08, 0x02, 0x30, 0x01, 0x12, 0x59, 0x0a, 0x0e, 0x47, 0x65, 0x74, 0x54, 0x61, 0x67, 0x4d,
-	0x65, 0x73, 0x73, 0x61, 0x67, 0x65, 0x73, 0x12, 0x1d, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79,
-	0x2e, 0x47, 0x65, 0x74, 0x54, 0x61, 0x67, 0x4d, 0x65, 0x73, 0x73, 0x61, 0x67, 0x65, 0x73, 0x52,
-	0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x1e, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e,
-	0x47, 0x65, 0x74, 0x54, 0x61, 0x67, 0x4d, 0x65, 0x73, 0x73, 0x61, 0x67, 0x65, 0x73, 0x52, 0x65,
+	0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x1a, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e,
+	0x44, 0x65, 0x6c, 0x65, 0x74, 0x65, 0x52, 0x65, 0x66, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e,
+	0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x01, 0x12, 0x8c, 0x01, 0x0a, 0x1f, 0x4c,
+	0x69, 0x73, 0x74, 0x42, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x43, 0x6f,
+	0x6e, 0x74, 0x61, 0x69, 0x6e, 0x69, 0x6e, 0x67, 0x43, 0x6f, 0x6d, 0x6d, 0x69, 0x74, 0x12, 0x2e,
+	0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x4c, 0x69, 0x73, 0x74, 0x42, 0x72, 0x61, 0x6e,
+	0x63, 0x68, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x43, 0x6f, 0x6e, 0x74, 0x61, 0x69, 0x6e, 0x69, 0x6e,
+	0x67, 0x43, 0x6f, 0x6d, 0x6d, 0x69, 0x74, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x2f,
+	0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x4c, 0x69, 0x73, 0x74, 0x42, 0x72, 0x61, 0x6e,
+	0x63, 0x68, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x43, 0x6f, 0x6e, 0x74, 0x61, 0x69, 0x6e, 0x69, 0x6e,
+	0x67, 0x43, 0x6f, 0x6d, 0x6d, 0x69, 0x74, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22,
+	0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x30, 0x01, 0x12, 0x83, 0x01, 0x0a, 0x1c, 0x4c, 0x69,
+	0x73, 0x74, 0x54, 0x61, 0x67, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x43, 0x6f, 0x6e, 0x74, 0x61, 0x69,
+	0x6e, 0x69, 0x6e, 0x67, 0x43, 0x6f, 0x6d, 0x6d, 0x69, 0x74, 0x12, 0x2b, 0x2e, 0x67, 0x69, 0x74,
+	0x61, 0x6c, 0x79, 0x2e, 0x4c, 0x69, 0x73, 0x74, 0x54, 0x61, 0x67, 0x4e, 0x61, 0x6d, 0x65, 0x73,
+	0x43, 0x6f, 0x6e, 0x74, 0x61, 0x69, 0x6e, 0x69, 0x6e, 0x67, 0x43, 0x6f, 0x6d, 0x6d, 0x69, 0x74,
+	0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x2c, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79,
+	0x2e, 0x4c, 0x69, 0x73, 0x74, 0x54, 0x61, 0x67, 0x4e, 0x61, 0x6d, 0x65, 0x73, 0x43, 0x6f, 0x6e,
+	0x74, 0x61, 0x69, 0x6e, 0x69, 0x6e, 0x67, 0x43, 0x6f, 0x6d, 0x6d, 0x69, 0x74, 0x52, 0x65, 0x73,
+	0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x30, 0x01, 0x12,
+	0x5f, 0x0a, 0x10, 0x47, 0x65, 0x74, 0x54, 0x61, 0x67, 0x53, 0x69, 0x67, 0x6e, 0x61, 0x74, 0x75,
+	0x72, 0x65, 0x73, 0x12, 0x1f, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x47, 0x65, 0x74,
+	0x54, 0x61, 0x67, 0x53, 0x69, 0x67, 0x6e, 0x61, 0x74, 0x75, 0x72, 0x65, 0x73, 0x52, 0x65, 0x71,
+	0x75, 0x65, 0x73, 0x74, 0x1a, 0x20, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x47, 0x65,
+	0x74, 0x54, 0x61, 0x67, 0x53, 0x69, 0x67, 0x6e, 0x61, 0x74, 0x75, 0x72, 0x65, 0x73, 0x52, 0x65,
 	0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x30, 0x01,
-	0x12, 0x48, 0x0a, 0x08, 0x50, 0x61, 0x63, 0x6b, 0x52, 0x65, 0x66, 0x73, 0x12, 0x17, 0x2e, 0x67,
-	0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x50, 0x61, 0x63, 0x6b, 0x52, 0x65, 0x66, 0x73, 0x52, 0x65,
-	0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x18, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x50,
-	0x61, 0x63, 0x6b, 0x52, 0x65, 0x66, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22,
-	0x09, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x03, 0x88, 0x02, 0x01, 0x12, 0x47, 0x0a, 0x08, 0x4c, 0x69,
-	0x73, 0x74, 0x52, 0x65, 0x66, 0x73, 0x12, 0x17, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e,
-	0x4c, 0x69, 0x73, 0x74, 0x52, 0x65, 0x66, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a,
-	0x18, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x4c, 0x69, 0x73, 0x74, 0x52, 0x65, 0x66,
-	0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08,
-	0x02, 0x30, 0x01, 0x12, 0x54, 0x0a, 0x0d, 0x46, 0x69, 0x6e, 0x64, 0x52, 0x65, 0x66, 0x73, 0x42,
-	0x79, 0x4f, 0x49, 0x44, 0x12, 0x1c, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69,
-	0x6e, 0x64, 0x52, 0x65, 0x66, 0x73, 0x42, 0x79, 0x4f, 0x49, 0x44, 0x52, 0x65, 0x71, 0x75, 0x65,
-	0x73, 0x74, 0x1a, 0x1d, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64,
-	0x52, 0x65, 0x66, 0x73, 0x42, 0x79, 0x4f, 0x49, 0x44, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73,
-	0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x42, 0x2b, 0x5a, 0x29, 0x67, 0x69, 0x74,
-	0x73, 0x6b, 0x69, 0x66, 0x66, 0x2e, 0x64, 0x65, 0x76, 0x2f, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79,
-	0x2f, 0x76, 0x31, 0x35, 0x2f, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2f, 0x67, 0x6f, 0x2f, 0x67, 0x69,
-	0x74, 0x61, 0x6c, 0x79, 0x70, 0x62, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x12, 0x59, 0x0a, 0x0e, 0x47, 0x65, 0x74, 0x54, 0x61, 0x67, 0x4d, 0x65, 0x73, 0x73, 0x61, 0x67,
+	0x65, 0x73, 0x12, 0x1d, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x47, 0x65, 0x74, 0x54,
+	0x61, 0x67, 0x4d, 0x65, 0x73, 0x73, 0x61, 0x67, 0x65, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73,
+	0x74, 0x1a, 0x1e, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x47, 0x65, 0x74, 0x54, 0x61,
+	0x67, 0x4d, 0x65, 0x73, 0x73, 0x61, 0x67, 0x65, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73,
+	0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x30, 0x01, 0x12, 0x48, 0x0a, 0x08, 0x50,
+	0x61, 0x63, 0x6b, 0x52, 0x65, 0x66, 0x73, 0x12, 0x17, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79,
+	0x2e, 0x50, 0x61, 0x63, 0x6b, 0x52, 0x65, 0x66, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74,
+	0x1a, 0x18, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x50, 0x61, 0x63, 0x6b, 0x52, 0x65,
+	0x66, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x09, 0xfa, 0x97, 0x28, 0x02,
+	0x08, 0x03, 0x88, 0x02, 0x01, 0x12, 0x47, 0x0a, 0x08, 0x4c, 0x69, 0x73, 0x74, 0x52, 0x65, 0x66,
+	0x73, 0x12, 0x17, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x4c, 0x69, 0x73, 0x74, 0x52,
+	0x65, 0x66, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x18, 0x2e, 0x67, 0x69, 0x74,
+	0x61, 0x6c, 0x79, 0x2e, 0x4c, 0x69, 0x73, 0x74, 0x52, 0x65, 0x66, 0x73, 0x52, 0x65, 0x73, 0x70,
+	0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97, 0x28, 0x02, 0x08, 0x02, 0x30, 0x01, 0x12, 0x54,
+	0x0a, 0x0d, 0x46, 0x69, 0x6e, 0x64, 0x52, 0x65, 0x66, 0x73, 0x42, 0x79, 0x4f, 0x49, 0x44, 0x12,
+	0x1c, 0x2e, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x52, 0x65, 0x66,
+	0x73, 0x42, 0x79, 0x4f, 0x49, 0x44, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x1d, 0x2e,
+	0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2e, 0x46, 0x69, 0x6e, 0x64, 0x52, 0x65, 0x66, 0x73, 0x42,
+	0x79, 0x4f, 0x49, 0x44, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x06, 0xfa, 0x97,
+	0x28, 0x02, 0x08, 0x02, 0x42, 0x2b, 0x5a, 0x29, 0x67, 0x69, 0x74, 0x73, 0x6b, 0x69, 0x66, 0x66,
+	0x2e, 0x64, 0x65, 0x76, 0x2f, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x2f, 0x76, 0x31, 0x35, 0x2f,
+	0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2f, 0x67, 0x6f, 0x2f, 0x67, 0x69, 0x74, 0x61, 0x6c, 0x79, 0x70,
+	0x62, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (
@@ -3792,7 +3575,7 @@ func file_ref_proto_rawDescGZIP() []byte {
 }
 
 var file_ref_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_ref_proto_msgTypes = make([]protoimpl.MessageInfo, 52)
+var file_ref_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
 var file_ref_proto_goTypes = []interface{}{
 	(FindLocalBranchesRequest_SortBy)(0),            // 0: gitaly.FindLocalBranchesRequest.SortBy
 	(FindAllTagsRequest_SortBy_Key)(0),              // 1: gitaly.FindAllTagsRequest.SortBy.Key
@@ -3800,162 +3583,152 @@ var file_ref_proto_goTypes = []interface{}{
 	(ListRefsRequest_SortBy_Key)(0),                 // 3: gitaly.ListRefsRequest.SortBy.Key
 	(*FindDefaultBranchNameRequest)(nil),            // 4: gitaly.FindDefaultBranchNameRequest
 	(*FindDefaultBranchNameResponse)(nil),           // 5: gitaly.FindDefaultBranchNameResponse
-	(*FindAllBranchNamesRequest)(nil),               // 6: gitaly.FindAllBranchNamesRequest
-	(*FindAllBranchNamesResponse)(nil),              // 7: gitaly.FindAllBranchNamesResponse
-	(*FindAllTagNamesRequest)(nil),                  // 8: gitaly.FindAllTagNamesRequest
-	(*FindAllTagNamesResponse)(nil),                 // 9: gitaly.FindAllTagNamesResponse
-	(*FindLocalBranchesRequest)(nil),                // 10: gitaly.FindLocalBranchesRequest
-	(*FindLocalBranchesResponse)(nil),               // 11: gitaly.FindLocalBranchesResponse
-	(*FindLocalBranchResponse)(nil),                 // 12: gitaly.FindLocalBranchResponse
-	(*FindLocalBranchCommitAuthor)(nil),             // 13: gitaly.FindLocalBranchCommitAuthor
-	(*FindAllBranchesRequest)(nil),                  // 14: gitaly.FindAllBranchesRequest
-	(*FindAllBranchesResponse)(nil),                 // 15: gitaly.FindAllBranchesResponse
-	(*FindTagRequest)(nil),                          // 16: gitaly.FindTagRequest
-	(*FindTagResponse)(nil),                         // 17: gitaly.FindTagResponse
-	(*FindAllTagsRequest)(nil),                      // 18: gitaly.FindAllTagsRequest
-	(*FindAllTagsResponse)(nil),                     // 19: gitaly.FindAllTagsResponse
-	(*RefExistsRequest)(nil),                        // 20: gitaly.RefExistsRequest
-	(*RefExistsResponse)(nil),                       // 21: gitaly.RefExistsResponse
-	(*CreateBranchRequest)(nil),                     // 22: gitaly.CreateBranchRequest
-	(*CreateBranchResponse)(nil),                    // 23: gitaly.CreateBranchResponse
-	(*DeleteBranchRequest)(nil),                     // 24: gitaly.DeleteBranchRequest
-	(*DeleteBranchResponse)(nil),                    // 25: gitaly.DeleteBranchResponse
-	(*FindBranchRequest)(nil),                       // 26: gitaly.FindBranchRequest
-	(*FindBranchResponse)(nil),                      // 27: gitaly.FindBranchResponse
-	(*UpdateReferencesRequest)(nil),                 // 28: gitaly.UpdateReferencesRequest
-	(*UpdateReferencesResponse)(nil),                // 29: gitaly.UpdateReferencesResponse
-	(*UpdateReferencesError)(nil),                   // 30: gitaly.UpdateReferencesError
-	(*DeleteRefsRequest)(nil),                       // 31: gitaly.DeleteRefsRequest
-	(*DeleteRefsResponse)(nil),                      // 32: gitaly.DeleteRefsResponse
-	(*DeleteRefsError)(nil),                         // 33: gitaly.DeleteRefsError
-	(*ListBranchNamesContainingCommitRequest)(nil),  // 34: gitaly.ListBranchNamesContainingCommitRequest
-	(*ListBranchNamesContainingCommitResponse)(nil), // 35: gitaly.ListBranchNamesContainingCommitResponse
-	(*ListTagNamesContainingCommitRequest)(nil),     // 36: gitaly.ListTagNamesContainingCommitRequest
-	(*ListTagNamesContainingCommitResponse)(nil),    // 37: gitaly.ListTagNamesContainingCommitResponse
-	(*GetTagSignaturesRequest)(nil),                 // 38: gitaly.GetTagSignaturesRequest
-	(*GetTagSignaturesResponse)(nil),                // 39: gitaly.GetTagSignaturesResponse
-	(*GetTagMessagesRequest)(nil),                   // 40: gitaly.GetTagMessagesRequest
-	(*GetTagMessagesResponse)(nil),                  // 41: gitaly.GetTagMessagesResponse
-	(*FindAllRemoteBranchesRequest)(nil),            // 42: gitaly.FindAllRemoteBranchesRequest
-	(*FindAllRemoteBranchesResponse)(nil),           // 43: gitaly.FindAllRemoteBranchesResponse
-	(*PackRefsRequest)(nil),                         // 44: gitaly.PackRefsRequest
-	(*PackRefsResponse)(nil),                        // 45: gitaly.PackRefsResponse
-	(*ListRefsRequest)(nil),                         // 46: gitaly.ListRefsRequest
-	(*ListRefsResponse)(nil),                        // 47: gitaly.ListRefsResponse
-	(*FindRefsByOIDRequest)(nil),                    // 48: gitaly.FindRefsByOIDRequest
-	(*FindRefsByOIDResponse)(nil),                   // 49: gitaly.FindRefsByOIDResponse
-	(*FindAllBranchesResponse_Branch)(nil),          // 50: gitaly.FindAllBranchesResponse.Branch
-	(*FindAllTagsRequest_SortBy)(nil),               // 51: gitaly.FindAllTagsRequest.SortBy
-	(*UpdateReferencesRequest_Update)(nil),          // 52: gitaly.UpdateReferencesRequest.Update
-	(*GetTagSignaturesResponse_TagSignature)(nil),   // 53: gitaly.GetTagSignaturesResponse.TagSignature
-	(*ListRefsRequest_SortBy)(nil),                  // 54: gitaly.ListRefsRequest.SortBy
-	(*ListRefsResponse_Reference)(nil),              // 55: gitaly.ListRefsResponse.Reference
-	(*Repository)(nil),                              // 56: gitaly.Repository
-	(*PaginationParameter)(nil),                     // 57: gitaly.PaginationParameter
-	(*GitCommit)(nil),                               // 58: gitaly.GitCommit
-	(*timestamppb.Timestamp)(nil),                   // 59: google.protobuf.Timestamp
-	(*Tag)(nil),                                     // 60: gitaly.Tag
-	(*Branch)(nil),                                  // 61: gitaly.Branch
-	(*InvalidRefFormatError)(nil),                   // 62: gitaly.InvalidRefFormatError
-	(*ReferencesLockedError)(nil),                   // 63: gitaly.ReferencesLockedError
-	(*ReferenceStateMismatchError)(nil),             // 64: gitaly.ReferenceStateMismatchError
-	(SortDirection)(0),                              // 65: gitaly.SortDirection
+	(*FindLocalBranchesRequest)(nil),                // 6: gitaly.FindLocalBranchesRequest
+	(*FindLocalBranchesResponse)(nil),               // 7: gitaly.FindLocalBranchesResponse
+	(*FindLocalBranchResponse)(nil),                 // 8: gitaly.FindLocalBranchResponse
+	(*FindLocalBranchCommitAuthor)(nil),             // 9: gitaly.FindLocalBranchCommitAuthor
+	(*FindAllBranchesRequest)(nil),                  // 10: gitaly.FindAllBranchesRequest
+	(*FindAllBranchesResponse)(nil),                 // 11: gitaly.FindAllBranchesResponse
+	(*FindTagRequest)(nil),                          // 12: gitaly.FindTagRequest
+	(*FindTagResponse)(nil),                         // 13: gitaly.FindTagResponse
+	(*FindAllTagsRequest)(nil),                      // 14: gitaly.FindAllTagsRequest
+	(*FindAllTagsResponse)(nil),                     // 15: gitaly.FindAllTagsResponse
+	(*RefExistsRequest)(nil),                        // 16: gitaly.RefExistsRequest
+	(*RefExistsResponse)(nil),                       // 17: gitaly.RefExistsResponse
+	(*CreateBranchRequest)(nil),                     // 18: gitaly.CreateBranchRequest
+	(*CreateBranchResponse)(nil),                    // 19: gitaly.CreateBranchResponse
+	(*DeleteBranchRequest)(nil),                     // 20: gitaly.DeleteBranchRequest
+	(*DeleteBranchResponse)(nil),                    // 21: gitaly.DeleteBranchResponse
+	(*FindBranchRequest)(nil),                       // 22: gitaly.FindBranchRequest
+	(*FindBranchResponse)(nil),                      // 23: gitaly.FindBranchResponse
+	(*UpdateReferencesRequest)(nil),                 // 24: gitaly.UpdateReferencesRequest
+	(*UpdateReferencesResponse)(nil),                // 25: gitaly.UpdateReferencesResponse
+	(*UpdateReferencesError)(nil),                   // 26: gitaly.UpdateReferencesError
+	(*DeleteRefsRequest)(nil),                       // 27: gitaly.DeleteRefsRequest
+	(*DeleteRefsResponse)(nil),                      // 28: gitaly.DeleteRefsResponse
+	(*DeleteRefsError)(nil),                         // 29: gitaly.DeleteRefsError
+	(*ListBranchNamesContainingCommitRequest)(nil),  // 30: gitaly.ListBranchNamesContainingCommitRequest
+	(*ListBranchNamesContainingCommitResponse)(nil), // 31: gitaly.ListBranchNamesContainingCommitResponse
+	(*ListTagNamesContainingCommitRequest)(nil),     // 32: gitaly.ListTagNamesContainingCommitRequest
+	(*ListTagNamesContainingCommitResponse)(nil),    // 33: gitaly.ListTagNamesContainingCommitResponse
+	(*GetTagSignaturesRequest)(nil),                 // 34: gitaly.GetTagSignaturesRequest
+	(*GetTagSignaturesResponse)(nil),                // 35: gitaly.GetTagSignaturesResponse
+	(*GetTagMessagesRequest)(nil),                   // 36: gitaly.GetTagMessagesRequest
+	(*GetTagMessagesResponse)(nil),                  // 37: gitaly.GetTagMessagesResponse
+	(*FindAllRemoteBranchesRequest)(nil),            // 38: gitaly.FindAllRemoteBranchesRequest
+	(*FindAllRemoteBranchesResponse)(nil),           // 39: gitaly.FindAllRemoteBranchesResponse
+	(*PackRefsRequest)(nil),                         // 40: gitaly.PackRefsRequest
+	(*PackRefsResponse)(nil),                        // 41: gitaly.PackRefsResponse
+	(*ListRefsRequest)(nil),                         // 42: gitaly.ListRefsRequest
+	(*ListRefsResponse)(nil),                        // 43: gitaly.ListRefsResponse
+	(*FindRefsByOIDRequest)(nil),                    // 44: gitaly.FindRefsByOIDRequest
+	(*FindRefsByOIDResponse)(nil),                   // 45: gitaly.FindRefsByOIDResponse
+	(*FindAllBranchesResponse_Branch)(nil),          // 46: gitaly.FindAllBranchesResponse.Branch
+	(*FindAllTagsRequest_SortBy)(nil),               // 47: gitaly.FindAllTagsRequest.SortBy
+	(*UpdateReferencesRequest_Update)(nil),          // 48: gitaly.UpdateReferencesRequest.Update
+	(*GetTagSignaturesResponse_TagSignature)(nil),   // 49: gitaly.GetTagSignaturesResponse.TagSignature
+	(*ListRefsRequest_SortBy)(nil),                  // 50: gitaly.ListRefsRequest.SortBy
+	(*ListRefsResponse_Reference)(nil),              // 51: gitaly.ListRefsResponse.Reference
+	(*Repository)(nil),                              // 52: gitaly.Repository
+	(*PaginationParameter)(nil),                     // 53: gitaly.PaginationParameter
+	(*GitCommit)(nil),                               // 54: gitaly.GitCommit
+	(*timestamppb.Timestamp)(nil),                   // 55: google.protobuf.Timestamp
+	(*Tag)(nil),                                     // 56: gitaly.Tag
+	(*Branch)(nil),                                  // 57: gitaly.Branch
+	(*InvalidRefFormatError)(nil),                   // 58: gitaly.InvalidRefFormatError
+	(*ReferencesLockedError)(nil),                   // 59: gitaly.ReferencesLockedError
+	(*ReferenceStateMismatchError)(nil),             // 60: gitaly.ReferenceStateMismatchError
+	(SortDirection)(0),                              // 61: gitaly.SortDirection
 }
 var file_ref_proto_depIdxs = []int32{
-	56, // 0: gitaly.FindDefaultBranchNameRequest.repository:type_name -> gitaly.Repository
-	56, // 1: gitaly.FindAllBranchNamesRequest.repository:type_name -> gitaly.Repository
-	56, // 2: gitaly.FindAllTagNamesRequest.repository:type_name -> gitaly.Repository
-	56, // 3: gitaly.FindLocalBranchesRequest.repository:type_name -> gitaly.Repository
-	0,  // 4: gitaly.FindLocalBranchesRequest.sort_by:type_name -> gitaly.FindLocalBranchesRequest.SortBy
-	57, // 5: gitaly.FindLocalBranchesRequest.pagination_params:type_name -> gitaly.PaginationParameter
-	12, // 6: gitaly.FindLocalBranchesResponse.branches:type_name -> gitaly.FindLocalBranchResponse
-	13, // 7: gitaly.FindLocalBranchResponse.commit_author:type_name -> gitaly.FindLocalBranchCommitAuthor
-	13, // 8: gitaly.FindLocalBranchResponse.commit_committer:type_name -> gitaly.FindLocalBranchCommitAuthor
-	58, // 9: gitaly.FindLocalBranchResponse.commit:type_name -> gitaly.GitCommit
-	59, // 10: gitaly.FindLocalBranchCommitAuthor.date:type_name -> google.protobuf.Timestamp
-	56, // 11: gitaly.FindAllBranchesRequest.repository:type_name -> gitaly.Repository
-	50, // 12: gitaly.FindAllBranchesResponse.branches:type_name -> gitaly.FindAllBranchesResponse.Branch
-	56, // 13: gitaly.FindTagRequest.repository:type_name -> gitaly.Repository
-	60, // 14: gitaly.FindTagResponse.tag:type_name -> gitaly.Tag
-	56, // 15: gitaly.FindAllTagsRequest.repository:type_name -> gitaly.Repository
-	51, // 16: gitaly.FindAllTagsRequest.sort_by:type_name -> gitaly.FindAllTagsRequest.SortBy
-	57, // 17: gitaly.FindAllTagsRequest.pagination_params:type_name -> gitaly.PaginationParameter
-	60, // 18: gitaly.FindAllTagsResponse.tags:type_name -> gitaly.Tag
-	56, // 19: gitaly.RefExistsRequest.repository:type_name -> gitaly.Repository
-	56, // 20: gitaly.CreateBranchRequest.repository:type_name -> gitaly.Repository
-	2,  // 21: gitaly.CreateBranchResponse.status:type_name -> gitaly.CreateBranchResponse.Status
-	61, // 22: gitaly.CreateBranchResponse.branch:type_name -> gitaly.Branch
-	56, // 23: gitaly.DeleteBranchRequest.repository:type_name -> gitaly.Repository
-	56, // 24: gitaly.FindBranchRequest.repository:type_name -> gitaly.Repository
-	61, // 25: gitaly.FindBranchResponse.branch:type_name -> gitaly.Branch
-	56, // 26: gitaly.UpdateReferencesRequest.repository:type_name -> gitaly.Repository
-	52, // 27: gitaly.UpdateReferencesRequest.updates:type_name -> gitaly.UpdateReferencesRequest.Update
-	62, // 28: gitaly.UpdateReferencesError.invalid_format:type_name -> gitaly.InvalidRefFormatError
-	63, // 29: gitaly.UpdateReferencesError.references_locked:type_name -> gitaly.ReferencesLockedError
-	64, // 30: gitaly.UpdateReferencesError.reference_state_mismatch:type_name -> gitaly.ReferenceStateMismatchError
-	56, // 31: gitaly.DeleteRefsRequest.repository:type_name -> gitaly.Repository
-	62, // 32: gitaly.DeleteRefsError.invalid_format:type_name -> gitaly.InvalidRefFormatError
-	63, // 33: gitaly.DeleteRefsError.references_locked:type_name -> gitaly.ReferencesLockedError
-	56, // 34: gitaly.ListBranchNamesContainingCommitRequest.repository:type_name -> gitaly.Repository
-	56, // 35: gitaly.ListTagNamesContainingCommitRequest.repository:type_name -> gitaly.Repository
-	56, // 36: gitaly.GetTagSignaturesRequest.repository:type_name -> gitaly.Repository
-	53, // 37: gitaly.GetTagSignaturesResponse.signatures:type_name -> gitaly.GetTagSignaturesResponse.TagSignature
-	56, // 38: gitaly.GetTagMessagesRequest.repository:type_name -> gitaly.Repository
-	56, // 39: gitaly.FindAllRemoteBranchesRequest.repository:type_name -> gitaly.Repository
-	61, // 40: gitaly.FindAllRemoteBranchesResponse.branches:type_name -> gitaly.Branch
-	56, // 41: gitaly.PackRefsRequest.repository:type_name -> gitaly.Repository
-	56, // 42: gitaly.ListRefsRequest.repository:type_name -> gitaly.Repository
-	54, // 43: gitaly.ListRefsRequest.sort_by:type_name -> gitaly.ListRefsRequest.SortBy
-	55, // 44: gitaly.ListRefsResponse.references:type_name -> gitaly.ListRefsResponse.Reference
-	56, // 45: gitaly.FindRefsByOIDRequest.repository:type_name -> gitaly.Repository
-	58, // 46: gitaly.FindAllBranchesResponse.Branch.target:type_name -> gitaly.GitCommit
-	1,  // 47: gitaly.FindAllTagsRequest.SortBy.key:type_name -> gitaly.FindAllTagsRequest.SortBy.Key
-	65, // 48: gitaly.FindAllTagsRequest.SortBy.direction:type_name -> gitaly.SortDirection
-	3,  // 49: gitaly.ListRefsRequest.SortBy.key:type_name -> gitaly.ListRefsRequest.SortBy.Key
-	65, // 50: gitaly.ListRefsRequest.SortBy.direction:type_name -> gitaly.SortDirection
-	4,  // 51: gitaly.RefService.FindDefaultBranchName:input_type -> gitaly.FindDefaultBranchNameRequest
-	6,  // 52: gitaly.RefService.FindAllBranchNames:input_type -> gitaly.FindAllBranchNamesRequest
-	8,  // 53: gitaly.RefService.FindAllTagNames:input_type -> gitaly.FindAllTagNamesRequest
-	10, // 54: gitaly.RefService.FindLocalBranches:input_type -> gitaly.FindLocalBranchesRequest
-	14, // 55: gitaly.RefService.FindAllBranches:input_type -> gitaly.FindAllBranchesRequest
-	18, // 56: gitaly.RefService.FindAllTags:input_type -> gitaly.FindAllTagsRequest
-	16, // 57: gitaly.RefService.FindTag:input_type -> gitaly.FindTagRequest
-	42, // 58: gitaly.RefService.FindAllRemoteBranches:input_type -> gitaly.FindAllRemoteBranchesRequest
-	20, // 59: gitaly.RefService.RefExists:input_type -> gitaly.RefExistsRequest
-	26, // 60: gitaly.RefService.FindBranch:input_type -> gitaly.FindBranchRequest
-	28, // 61: gitaly.RefService.UpdateReferences:input_type -> gitaly.UpdateReferencesRequest
-	31, // 62: gitaly.RefService.DeleteRefs:input_type -> gitaly.DeleteRefsRequest
-	34, // 63: gitaly.RefService.ListBranchNamesContainingCommit:input_type -> gitaly.ListBranchNamesContainingCommitRequest
-	36, // 64: gitaly.RefService.ListTagNamesContainingCommit:input_type -> gitaly.ListTagNamesContainingCommitRequest
-	38, // 65: gitaly.RefService.GetTagSignatures:input_type -> gitaly.GetTagSignaturesRequest
-	40, // 66: gitaly.RefService.GetTagMessages:input_type -> gitaly.GetTagMessagesRequest
-	44, // 67: gitaly.RefService.PackRefs:input_type -> gitaly.PackRefsRequest
-	46, // 68: gitaly.RefService.ListRefs:input_type -> gitaly.ListRefsRequest
-	48, // 69: gitaly.RefService.FindRefsByOID:input_type -> gitaly.FindRefsByOIDRequest
-	5,  // 70: gitaly.RefService.FindDefaultBranchName:output_type -> gitaly.FindDefaultBranchNameResponse
-	7,  // 71: gitaly.RefService.FindAllBranchNames:output_type -> gitaly.FindAllBranchNamesResponse
-	9,  // 72: gitaly.RefService.FindAllTagNames:output_type -> gitaly.FindAllTagNamesResponse
-	11, // 73: gitaly.RefService.FindLocalBranches:output_type -> gitaly.FindLocalBranchesResponse
-	15, // 74: gitaly.RefService.FindAllBranches:output_type -> gitaly.FindAllBranchesResponse
-	19, // 75: gitaly.RefService.FindAllTags:output_type -> gitaly.FindAllTagsResponse
-	17, // 76: gitaly.RefService.FindTag:output_type -> gitaly.FindTagResponse
-	43, // 77: gitaly.RefService.FindAllRemoteBranches:output_type -> gitaly.FindAllRemoteBranchesResponse
-	21, // 78: gitaly.RefService.RefExists:output_type -> gitaly.RefExistsResponse
-	27, // 79: gitaly.RefService.FindBranch:output_type -> gitaly.FindBranchResponse
-	29, // 80: gitaly.RefService.UpdateReferences:output_type -> gitaly.UpdateReferencesResponse
-	32, // 81: gitaly.RefService.DeleteRefs:output_type -> gitaly.DeleteRefsResponse
-	35, // 82: gitaly.RefService.ListBranchNamesContainingCommit:output_type -> gitaly.ListBranchNamesContainingCommitResponse
-	37, // 83: gitaly.RefService.ListTagNamesContainingCommit:output_type -> gitaly.ListTagNamesContainingCommitResponse
-	39, // 84: gitaly.RefService.GetTagSignatures:output_type -> gitaly.GetTagSignaturesResponse
-	41, // 85: gitaly.RefService.GetTagMessages:output_type -> gitaly.GetTagMessagesResponse
-	45, // 86: gitaly.RefService.PackRefs:output_type -> gitaly.PackRefsResponse
-	47, // 87: gitaly.RefService.ListRefs:output_type -> gitaly.ListRefsResponse
-	49, // 88: gitaly.RefService.FindRefsByOID:output_type -> gitaly.FindRefsByOIDResponse
-	70, // [70:89] is the sub-list for method output_type
-	51, // [51:70] is the sub-list for method input_type
-	51, // [51:51] is the sub-list for extension type_name
-	51, // [51:51] is the sub-list for extension extendee
-	0,  // [0:51] is the sub-list for field type_name
+	52, // 0: gitaly.FindDefaultBranchNameRequest.repository:type_name -> gitaly.Repository
+	52, // 1: gitaly.FindLocalBranchesRequest.repository:type_name -> gitaly.Repository
+	0,  // 2: gitaly.FindLocalBranchesRequest.sort_by:type_name -> gitaly.FindLocalBranchesRequest.SortBy
+	53, // 3: gitaly.FindLocalBranchesRequest.pagination_params:type_name -> gitaly.PaginationParameter
+	8,  // 4: gitaly.FindLocalBranchesResponse.branches:type_name -> gitaly.FindLocalBranchResponse
+	9,  // 5: gitaly.FindLocalBranchResponse.commit_author:type_name -> gitaly.FindLocalBranchCommitAuthor
+	9,  // 6: gitaly.FindLocalBranchResponse.commit_committer:type_name -> gitaly.FindLocalBranchCommitAuthor
+	54, // 7: gitaly.FindLocalBranchResponse.commit:type_name -> gitaly.GitCommit
+	55, // 8: gitaly.FindLocalBranchCommitAuthor.date:type_name -> google.protobuf.Timestamp
+	52, // 9: gitaly.FindAllBranchesRequest.repository:type_name -> gitaly.Repository
+	46, // 10: gitaly.FindAllBranchesResponse.branches:type_name -> gitaly.FindAllBranchesResponse.Branch
+	52, // 11: gitaly.FindTagRequest.repository:type_name -> gitaly.Repository
+	56, // 12: gitaly.FindTagResponse.tag:type_name -> gitaly.Tag
+	52, // 13: gitaly.FindAllTagsRequest.repository:type_name -> gitaly.Repository
+	47, // 14: gitaly.FindAllTagsRequest.sort_by:type_name -> gitaly.FindAllTagsRequest.SortBy
+	53, // 15: gitaly.FindAllTagsRequest.pagination_params:type_name -> gitaly.PaginationParameter
+	56, // 16: gitaly.FindAllTagsResponse.tags:type_name -> gitaly.Tag
+	52, // 17: gitaly.RefExistsRequest.repository:type_name -> gitaly.Repository
+	52, // 18: gitaly.CreateBranchRequest.repository:type_name -> gitaly.Repository
+	2,  // 19: gitaly.CreateBranchResponse.status:type_name -> gitaly.CreateBranchResponse.Status
+	57, // 20: gitaly.CreateBranchResponse.branch:type_name -> gitaly.Branch
+	52, // 21: gitaly.DeleteBranchRequest.repository:type_name -> gitaly.Repository
+	52, // 22: gitaly.FindBranchRequest.repository:type_name -> gitaly.Repository
+	57, // 23: gitaly.FindBranchResponse.branch:type_name -> gitaly.Branch
+	52, // 24: gitaly.UpdateReferencesRequest.repository:type_name -> gitaly.Repository
+	48, // 25: gitaly.UpdateReferencesRequest.updates:type_name -> gitaly.UpdateReferencesRequest.Update
+	58, // 26: gitaly.UpdateReferencesError.invalid_format:type_name -> gitaly.InvalidRefFormatError
+	59, // 27: gitaly.UpdateReferencesError.references_locked:type_name -> gitaly.ReferencesLockedError
+	60, // 28: gitaly.UpdateReferencesError.reference_state_mismatch:type_name -> gitaly.ReferenceStateMismatchError
+	52, // 29: gitaly.DeleteRefsRequest.repository:type_name -> gitaly.Repository
+	58, // 30: gitaly.DeleteRefsError.invalid_format:type_name -> gitaly.InvalidRefFormatError
+	59, // 31: gitaly.DeleteRefsError.references_locked:type_name -> gitaly.ReferencesLockedError
+	52, // 32: gitaly.ListBranchNamesContainingCommitRequest.repository:type_name -> gitaly.Repository
+	52, // 33: gitaly.ListTagNamesContainingCommitRequest.repository:type_name -> gitaly.Repository
+	52, // 34: gitaly.GetTagSignaturesRequest.repository:type_name -> gitaly.Repository
+	49, // 35: gitaly.GetTagSignaturesResponse.signatures:type_name -> gitaly.GetTagSignaturesResponse.TagSignature
+	52, // 36: gitaly.GetTagMessagesRequest.repository:type_name -> gitaly.Repository
+	52, // 37: gitaly.FindAllRemoteBranchesRequest.repository:type_name -> gitaly.Repository
+	57, // 38: gitaly.FindAllRemoteBranchesResponse.branches:type_name -> gitaly.Branch
+	52, // 39: gitaly.PackRefsRequest.repository:type_name -> gitaly.Repository
+	52, // 40: gitaly.ListRefsRequest.repository:type_name -> gitaly.Repository
+	50, // 41: gitaly.ListRefsRequest.sort_by:type_name -> gitaly.ListRefsRequest.SortBy
+	51, // 42: gitaly.ListRefsResponse.references:type_name -> gitaly.ListRefsResponse.Reference
+	52, // 43: gitaly.FindRefsByOIDRequest.repository:type_name -> gitaly.Repository
+	54, // 44: gitaly.FindAllBranchesResponse.Branch.target:type_name -> gitaly.GitCommit
+	1,  // 45: gitaly.FindAllTagsRequest.SortBy.key:type_name -> gitaly.FindAllTagsRequest.SortBy.Key
+	61, // 46: gitaly.FindAllTagsRequest.SortBy.direction:type_name -> gitaly.SortDirection
+	3,  // 47: gitaly.ListRefsRequest.SortBy.key:type_name -> gitaly.ListRefsRequest.SortBy.Key
+	61, // 48: gitaly.ListRefsRequest.SortBy.direction:type_name -> gitaly.SortDirection
+	4,  // 49: gitaly.RefService.FindDefaultBranchName:input_type -> gitaly.FindDefaultBranchNameRequest
+	6,  // 50: gitaly.RefService.FindLocalBranches:input_type -> gitaly.FindLocalBranchesRequest
+	10, // 51: gitaly.RefService.FindAllBranches:input_type -> gitaly.FindAllBranchesRequest
+	14, // 52: gitaly.RefService.FindAllTags:input_type -> gitaly.FindAllTagsRequest
+	12, // 53: gitaly.RefService.FindTag:input_type -> gitaly.FindTagRequest
+	38, // 54: gitaly.RefService.FindAllRemoteBranches:input_type -> gitaly.FindAllRemoteBranchesRequest
+	16, // 55: gitaly.RefService.RefExists:input_type -> gitaly.RefExistsRequest
+	22, // 56: gitaly.RefService.FindBranch:input_type -> gitaly.FindBranchRequest
+	24, // 57: gitaly.RefService.UpdateReferences:input_type -> gitaly.UpdateReferencesRequest
+	27, // 58: gitaly.RefService.DeleteRefs:input_type -> gitaly.DeleteRefsRequest
+	30, // 59: gitaly.RefService.ListBranchNamesContainingCommit:input_type -> gitaly.ListBranchNamesContainingCommitRequest
+	32, // 60: gitaly.RefService.ListTagNamesContainingCommit:input_type -> gitaly.ListTagNamesContainingCommitRequest
+	34, // 61: gitaly.RefService.GetTagSignatures:input_type -> gitaly.GetTagSignaturesRequest
+	36, // 62: gitaly.RefService.GetTagMessages:input_type -> gitaly.GetTagMessagesRequest
+	40, // 63: gitaly.RefService.PackRefs:input_type -> gitaly.PackRefsRequest
+	42, // 64: gitaly.RefService.ListRefs:input_type -> gitaly.ListRefsRequest
+	44, // 65: gitaly.RefService.FindRefsByOID:input_type -> gitaly.FindRefsByOIDRequest
+	5,  // 66: gitaly.RefService.FindDefaultBranchName:output_type -> gitaly.FindDefaultBranchNameResponse
+	7,  // 67: gitaly.RefService.FindLocalBranches:output_type -> gitaly.FindLocalBranchesResponse
+	11, // 68: gitaly.RefService.FindAllBranches:output_type -> gitaly.FindAllBranchesResponse
+	15, // 69: gitaly.RefService.FindAllTags:output_type -> gitaly.FindAllTagsResponse
+	13, // 70: gitaly.RefService.FindTag:output_type -> gitaly.FindTagResponse
+	39, // 71: gitaly.RefService.FindAllRemoteBranches:output_type -> gitaly.FindAllRemoteBranchesResponse
+	17, // 72: gitaly.RefService.RefExists:output_type -> gitaly.RefExistsResponse
+	23, // 73: gitaly.RefService.FindBranch:output_type -> gitaly.FindBranchResponse
+	25, // 74: gitaly.RefService.UpdateReferences:output_type -> gitaly.UpdateReferencesResponse
+	28, // 75: gitaly.RefService.DeleteRefs:output_type -> gitaly.DeleteRefsResponse
+	31, // 76: gitaly.RefService.ListBranchNamesContainingCommit:output_type -> gitaly.ListBranchNamesContainingCommitResponse
+	33, // 77: gitaly.RefService.ListTagNamesContainingCommit:output_type -> gitaly.ListTagNamesContainingCommitResponse
+	35, // 78: gitaly.RefService.GetTagSignatures:output_type -> gitaly.GetTagSignaturesResponse
+	37, // 79: gitaly.RefService.GetTagMessages:output_type -> gitaly.GetTagMessagesResponse
+	41, // 80: gitaly.RefService.PackRefs:output_type -> gitaly.PackRefsResponse
+	43, // 81: gitaly.RefService.ListRefs:output_type -> gitaly.ListRefsResponse
+	45, // 82: gitaly.RefService.FindRefsByOID:output_type -> gitaly.FindRefsByOIDResponse
+	66, // [66:83] is the sub-list for method output_type
+	49, // [49:66] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_ref_proto_init() }
@@ -3992,54 +3765,6 @@ func file_ref_proto_init() {
 			}
 		}
 		file_ref_proto_msgTypes[2].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*FindAllBranchNamesRequest); i {
-			case 0:
-				return &v.state
-			case 1:
-				return &v.sizeCache
-			case 2:
-				return &v.unknownFields
-			default:
-				return nil
-			}
-		}
-		file_ref_proto_msgTypes[3].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*FindAllBranchNamesResponse); i {
-			case 0:
-				return &v.state
-			case 1:
-				return &v.sizeCache
-			case 2:
-				return &v.unknownFields
-			default:
-				return nil
-			}
-		}
-		file_ref_proto_msgTypes[4].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*FindAllTagNamesRequest); i {
-			case 0:
-				return &v.state
-			case 1:
-				return &v.sizeCache
-			case 2:
-				return &v.unknownFields
-			default:
-				return nil
-			}
-		}
-		file_ref_proto_msgTypes[5].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*FindAllTagNamesResponse); i {
-			case 0:
-				return &v.state
-			case 1:
-				return &v.sizeCache
-			case 2:
-				return &v.unknownFields
-			default:
-				return nil
-			}
-		}
-		file_ref_proto_msgTypes[6].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindLocalBranchesRequest); i {
 			case 0:
 				return &v.state
@@ -4051,7 +3776,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[7].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[3].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindLocalBranchesResponse); i {
 			case 0:
 				return &v.state
@@ -4063,7 +3788,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[8].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[4].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindLocalBranchResponse); i {
 			case 0:
 				return &v.state
@@ -4075,7 +3800,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[9].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[5].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindLocalBranchCommitAuthor); i {
 			case 0:
 				return &v.state
@@ -4087,7 +3812,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[10].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[6].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindAllBranchesRequest); i {
 			case 0:
 				return &v.state
@@ -4099,7 +3824,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[11].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[7].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindAllBranchesResponse); i {
 			case 0:
 				return &v.state
@@ -4111,7 +3836,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[12].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[8].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindTagRequest); i {
 			case 0:
 				return &v.state
@@ -4123,7 +3848,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[13].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[9].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindTagResponse); i {
 			case 0:
 				return &v.state
@@ -4135,7 +3860,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[14].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[10].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindAllTagsRequest); i {
 			case 0:
 				return &v.state
@@ -4147,7 +3872,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[15].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[11].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindAllTagsResponse); i {
 			case 0:
 				return &v.state
@@ -4159,7 +3884,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[16].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[12].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*RefExistsRequest); i {
 			case 0:
 				return &v.state
@@ -4171,7 +3896,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[17].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[13].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*RefExistsResponse); i {
 			case 0:
 				return &v.state
@@ -4183,7 +3908,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[18].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[14].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*CreateBranchRequest); i {
 			case 0:
 				return &v.state
@@ -4195,7 +3920,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[19].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[15].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*CreateBranchResponse); i {
 			case 0:
 				return &v.state
@@ -4207,7 +3932,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[20].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[16].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*DeleteBranchRequest); i {
 			case 0:
 				return &v.state
@@ -4219,7 +3944,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[21].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[17].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*DeleteBranchResponse); i {
 			case 0:
 				return &v.state
@@ -4231,7 +3956,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[22].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[18].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindBranchRequest); i {
 			case 0:
 				return &v.state
@@ -4243,7 +3968,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[23].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[19].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindBranchResponse); i {
 			case 0:
 				return &v.state
@@ -4255,7 +3980,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[24].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[20].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*UpdateReferencesRequest); i {
 			case 0:
 				return &v.state
@@ -4267,7 +3992,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[25].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[21].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*UpdateReferencesResponse); i {
 			case 0:
 				return &v.state
@@ -4279,7 +4004,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[26].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[22].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*UpdateReferencesError); i {
 			case 0:
 				return &v.state
@@ -4291,7 +4016,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[27].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[23].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*DeleteRefsRequest); i {
 			case 0:
 				return &v.state
@@ -4303,7 +4028,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[28].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[24].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*DeleteRefsResponse); i {
 			case 0:
 				return &v.state
@@ -4315,7 +4040,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[29].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[25].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*DeleteRefsError); i {
 			case 0:
 				return &v.state
@@ -4327,7 +4052,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[30].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[26].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*ListBranchNamesContainingCommitRequest); i {
 			case 0:
 				return &v.state
@@ -4339,7 +4064,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[31].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[27].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*ListBranchNamesContainingCommitResponse); i {
 			case 0:
 				return &v.state
@@ -4351,7 +4076,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[32].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[28].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*ListTagNamesContainingCommitRequest); i {
 			case 0:
 				return &v.state
@@ -4363,7 +4088,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[33].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[29].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*ListTagNamesContainingCommitResponse); i {
 			case 0:
 				return &v.state
@@ -4375,7 +4100,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[34].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[30].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*GetTagSignaturesRequest); i {
 			case 0:
 				return &v.state
@@ -4387,7 +4112,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[35].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[31].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*GetTagSignaturesResponse); i {
 			case 0:
 				return &v.state
@@ -4399,7 +4124,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[36].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[32].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*GetTagMessagesRequest); i {
 			case 0:
 				return &v.state
@@ -4411,7 +4136,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[37].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[33].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*GetTagMessagesResponse); i {
 			case 0:
 				return &v.state
@@ -4423,7 +4148,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[38].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[34].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindAllRemoteBranchesRequest); i {
 			case 0:
 				return &v.state
@@ -4435,7 +4160,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[39].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[35].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindAllRemoteBranchesResponse); i {
 			case 0:
 				return &v.state
@@ -4447,7 +4172,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[40].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[36].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*PackRefsRequest); i {
 			case 0:
 				return &v.state
@@ -4459,7 +4184,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[41].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[37].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*PackRefsResponse); i {
 			case 0:
 				return &v.state
@@ -4471,7 +4196,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[42].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[38].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*ListRefsRequest); i {
 			case 0:
 				return &v.state
@@ -4483,7 +4208,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[43].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[39].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*ListRefsResponse); i {
 			case 0:
 				return &v.state
@@ -4495,7 +4220,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[44].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[40].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindRefsByOIDRequest); i {
 			case 0:
 				return &v.state
@@ -4507,7 +4232,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[45].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[41].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindRefsByOIDResponse); i {
 			case 0:
 				return &v.state
@@ -4519,7 +4244,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[46].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[42].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindAllBranchesResponse_Branch); i {
 			case 0:
 				return &v.state
@@ -4531,7 +4256,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[47].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[43].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*FindAllTagsRequest_SortBy); i {
 			case 0:
 				return &v.state
@@ -4543,7 +4268,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[48].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[44].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*UpdateReferencesRequest_Update); i {
 			case 0:
 				return &v.state
@@ -4555,7 +4280,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[49].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[45].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*GetTagSignaturesResponse_TagSignature); i {
 			case 0:
 				return &v.state
@@ -4567,7 +4292,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[50].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[46].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*ListRefsRequest_SortBy); i {
 			case 0:
 				return &v.state
@@ -4579,7 +4304,7 @@ func file_ref_proto_init() {
 				return nil
 			}
 		}
-		file_ref_proto_msgTypes[51].Exporter = func(v interface{}, i int) interface{} {
+		file_ref_proto_msgTypes[47].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*ListRefsResponse_Reference); i {
 			case 0:
 				return &v.state
@@ -4592,12 +4317,12 @@ func file_ref_proto_init() {
 			}
 		}
 	}
-	file_ref_proto_msgTypes[26].OneofWrappers = []interface{}{
+	file_ref_proto_msgTypes[22].OneofWrappers = []interface{}{
 		(*UpdateReferencesError_InvalidFormat)(nil),
 		(*UpdateReferencesError_ReferencesLocked)(nil),
 		(*UpdateReferencesError_ReferenceStateMismatch)(nil),
 	}
-	file_ref_proto_msgTypes[29].OneofWrappers = []interface{}{
+	file_ref_proto_msgTypes[25].OneofWrappers = []interface{}{
 		(*DeleteRefsError_InvalidFormat)(nil),
 		(*DeleteRefsError_ReferencesLocked)(nil),
 	}
@@ -4607,7 +4332,7 @@ func file_ref_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_ref_proto_rawDesc,
 			NumEnums:      4,
-			NumMessages:   52,
+			NumMessages:   48,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

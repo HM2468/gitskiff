@@ -25,8 +25,6 @@ module Gitaly
       # 5. If a branch exists named refs/heads/master, return refs/heads/master.
       # 6. Return the first branch (as per default ordering by git).
       rpc :FindDefaultBranchName, ::Gitaly::FindDefaultBranchNameRequest, ::Gitaly::FindDefaultBranchNameResponse
-      rpc :FindAllBranchNames, ::Gitaly::FindAllBranchNamesRequest, stream(::Gitaly::FindAllBranchNamesResponse)
-      rpc :FindAllTagNames, ::Gitaly::FindAllTagNamesRequest, stream(::Gitaly::FindAllTagNamesResponse)
       # FindLocalBranches finds all the local branches under `refs/heads/` for the specified repository.
       # The response is streamed back to the client to divide the list of branches into chunks.
       rpc :FindLocalBranches, ::Gitaly::FindLocalBranchesRequest, stream(::Gitaly::FindLocalBranchesResponse)

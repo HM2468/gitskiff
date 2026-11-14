@@ -12,10 +12,6 @@ module Gitskiff
       end
     end
 
-    def total
-      repository.branch_count
-    end
-
     def fetch_branches_by_state
       all_branches = repository.branches_sorted_by_default_and(sort)
       all_branches = by_search(all_branches) if search.present?

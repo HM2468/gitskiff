@@ -20,8 +20,6 @@ const _ = grpc.SupportPackageIsVersion7
 
 const (
 	RefService_FindDefaultBranchName_FullMethodName           = "/gitaly.RefService/FindDefaultBranchName"
-	RefService_FindAllBranchNames_FullMethodName              = "/gitaly.RefService/FindAllBranchNames"
-	RefService_FindAllTagNames_FullMethodName                 = "/gitaly.RefService/FindAllTagNames"
 	RefService_FindLocalBranches_FullMethodName               = "/gitaly.RefService/FindLocalBranches"
 	RefService_FindAllBranches_FullMethodName                 = "/gitaly.RefService/FindAllBranches"
 	RefService_FindAllTags_FullMethodName                     = "/gitaly.RefService/FindAllTags"
@@ -54,8 +52,6 @@ type RefServiceClient interface {
 	// 5. If a branch exists named refs/heads/master, return refs/heads/master.
 	// 6. Return the first branch (as per default ordering by git).
 	FindDefaultBranchName(ctx context.Context, in *FindDefaultBranchNameRequest, opts ...grpc.CallOption) (*FindDefaultBranchNameResponse, error)
-	FindAllBranchNames(ctx context.Context, in *FindAllBranchNamesRequest, opts ...grpc.CallOption) (RefService_FindAllBranchNamesClient, error)
-	FindAllTagNames(ctx context.Context, in *FindAllTagNamesRequest, opts ...grpc.CallOption) (RefService_FindAllTagNamesClient, error)
 	// FindLocalBranches finds all the local branches under `refs/heads/` for the specified repository.
 	// The response is streamed back to the client to divide the list of branches into chunks.
 	FindLocalBranches(ctx context.Context, in *FindLocalBranchesRequest, opts ...grpc.CallOption) (RefService_FindLocalBranchesClient, error)
@@ -133,72 +129,8 @@ func (c *refServiceClient) FindDefaultBranchName(ctx context.Context, in *FindDe
 	return out, nil
 }
 
-func (c *refServiceClient) FindAllBranchNames(ctx context.Context, in *FindAllBranchNamesRequest, opts ...grpc.CallOption) (RefService_FindAllBranchNamesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[0], RefService_FindAllBranchNames_FullMethodName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &refServiceFindAllBranchNamesClient{stream}
-	if err := x.ClientStream.SendMsg(in); err != nil {
-		return nil, err
-	}
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	return x, nil
-}
-
-type RefService_FindAllBranchNamesClient interface {
-	Recv() (*FindAllBranchNamesResponse, error)
-	grpc.ClientStream
-}
-
-type refServiceFindAllBranchNamesClient struct {
-	grpc.ClientStream
-}
-
-func (x *refServiceFindAllBranchNamesClient) Recv() (*FindAllBranchNamesResponse, error) {
-	m := new(FindAllBranchNamesResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
-func (c *refServiceClient) FindAllTagNames(ctx context.Context, in *FindAllTagNamesRequest, opts ...grpc.CallOption) (RefService_FindAllTagNamesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[1], RefService_FindAllTagNames_FullMethodName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &refServiceFindAllTagNamesClient{stream}
-	if err := x.ClientStream.SendMsg(in); err != nil {
-		return nil, err
-	}
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	return x, nil
-}
-
-type RefService_FindAllTagNamesClient interface {
-	Recv() (*FindAllTagNamesResponse, error)
-	grpc.ClientStream
-}
-
-type refServiceFindAllTagNamesClient struct {
-	grpc.ClientStream
-}
-
-func (x *refServiceFindAllTagNamesClient) Recv() (*FindAllTagNamesResponse, error) {
-	m := new(FindAllTagNamesResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
 func (c *refServiceClient) FindLocalBranches(ctx context.Context, in *FindLocalBranchesRequest, opts ...grpc.CallOption) (RefService_FindLocalBranchesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[2], RefService_FindLocalBranches_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[0], RefService_FindLocalBranches_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -230,7 +162,7 @@ func (x *refServiceFindLocalBranchesClient) Recv() (*FindLocalBranchesResponse, 
 }
 
 func (c *refServiceClient) FindAllBranches(ctx context.Context, in *FindAllBranchesRequest, opts ...grpc.CallOption) (RefService_FindAllBranchesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[3], RefService_FindAllBranches_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[1], RefService_FindAllBranches_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -262,7 +194,7 @@ func (x *refServiceFindAllBranchesClient) Recv() (*FindAllBranchesResponse, erro
 }
 
 func (c *refServiceClient) FindAllTags(ctx context.Context, in *FindAllTagsRequest, opts ...grpc.CallOption) (RefService_FindAllTagsClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[4], RefService_FindAllTags_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[2], RefService_FindAllTags_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -303,7 +235,7 @@ func (c *refServiceClient) FindTag(ctx context.Context, in *FindTagRequest, opts
 }
 
 func (c *refServiceClient) FindAllRemoteBranches(ctx context.Context, in *FindAllRemoteBranchesRequest, opts ...grpc.CallOption) (RefService_FindAllRemoteBranchesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[5], RefService_FindAllRemoteBranches_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[3], RefService_FindAllRemoteBranches_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -353,7 +285,7 @@ func (c *refServiceClient) FindBranch(ctx context.Context, in *FindBranchRequest
 }
 
 func (c *refServiceClient) UpdateReferences(ctx context.Context, opts ...grpc.CallOption) (RefService_UpdateReferencesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[6], RefService_UpdateReferences_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[4], RefService_UpdateReferences_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -396,7 +328,7 @@ func (c *refServiceClient) DeleteRefs(ctx context.Context, in *DeleteRefsRequest
 }
 
 func (c *refServiceClient) ListBranchNamesContainingCommit(ctx context.Context, in *ListBranchNamesContainingCommitRequest, opts ...grpc.CallOption) (RefService_ListBranchNamesContainingCommitClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[7], RefService_ListBranchNamesContainingCommit_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[5], RefService_ListBranchNamesContainingCommit_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -428,7 +360,7 @@ func (x *refServiceListBranchNamesContainingCommitClient) Recv() (*ListBranchNam
 }
 
 func (c *refServiceClient) ListTagNamesContainingCommit(ctx context.Context, in *ListTagNamesContainingCommitRequest, opts ...grpc.CallOption) (RefService_ListTagNamesContainingCommitClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[8], RefService_ListTagNamesContainingCommit_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[6], RefService_ListTagNamesContainingCommit_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -460,7 +392,7 @@ func (x *refServiceListTagNamesContainingCommitClient) Recv() (*ListTagNamesCont
 }
 
 func (c *refServiceClient) GetTagSignatures(ctx context.Context, in *GetTagSignaturesRequest, opts ...grpc.CallOption) (RefService_GetTagSignaturesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[9], RefService_GetTagSignatures_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[7], RefService_GetTagSignatures_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -492,7 +424,7 @@ func (x *refServiceGetTagSignaturesClient) Recv() (*GetTagSignaturesResponse, er
 }
 
 func (c *refServiceClient) GetTagMessages(ctx context.Context, in *GetTagMessagesRequest, opts ...grpc.CallOption) (RefService_GetTagMessagesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[10], RefService_GetTagMessages_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[8], RefService_GetTagMessages_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -534,7 +466,7 @@ func (c *refServiceClient) PackRefs(ctx context.Context, in *PackRefsRequest, op
 }
 
 func (c *refServiceClient) ListRefs(ctx context.Context, in *ListRefsRequest, opts ...grpc.CallOption) (RefService_ListRefsClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[11], RefService_ListRefs_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[9], RefService_ListRefs_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -588,8 +520,6 @@ type RefServiceServer interface {
 	// 5. If a branch exists named refs/heads/master, return refs/heads/master.
 	// 6. Return the first branch (as per default ordering by git).
 	FindDefaultBranchName(context.Context, *FindDefaultBranchNameRequest) (*FindDefaultBranchNameResponse, error)
-	FindAllBranchNames(*FindAllBranchNamesRequest, RefService_FindAllBranchNamesServer) error
-	FindAllTagNames(*FindAllTagNamesRequest, RefService_FindAllTagNamesServer) error
 	// FindLocalBranches finds all the local branches under `refs/heads/` for the specified repository.
 	// The response is streamed back to the client to divide the list of branches into chunks.
 	FindLocalBranches(*FindLocalBranchesRequest, RefService_FindLocalBranchesServer) error
@@ -657,12 +587,6 @@ type UnimplementedRefServiceServer struct {
 
 func (UnimplementedRefServiceServer) FindDefaultBranchName(context.Context, *FindDefaultBranchNameRequest) (*FindDefaultBranchNameResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FindDefaultBranchName not implemented")
-}
-func (UnimplementedRefServiceServer) FindAllBranchNames(*FindAllBranchNamesRequest, RefService_FindAllBranchNamesServer) error {
-	return status.Errorf(codes.Unimplemented, "method FindAllBranchNames not implemented")
-}
-func (UnimplementedRefServiceServer) FindAllTagNames(*FindAllTagNamesRequest, RefService_FindAllTagNamesServer) error {
-	return status.Errorf(codes.Unimplemented, "method FindAllTagNames not implemented")
 }
 func (UnimplementedRefServiceServer) FindLocalBranches(*FindLocalBranchesRequest, RefService_FindLocalBranchesServer) error {
 	return status.Errorf(codes.Unimplemented, "method FindLocalBranches not implemented")
@@ -741,48 +665,6 @@ func _RefService_FindDefaultBranchName_Handler(srv interface{}, ctx context.Cont
 		return srv.(RefServiceServer).FindDefaultBranchName(ctx, req.(*FindDefaultBranchNameRequest))
 	}
 	return interceptor(ctx, in, info, handler)
-}
-
-func _RefService_FindAllBranchNames_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(FindAllBranchNamesRequest)
-	if err := stream.RecvMsg(m); err != nil {
-		return err
-	}
-	return srv.(RefServiceServer).FindAllBranchNames(m, &refServiceFindAllBranchNamesServer{stream})
-}
-
-type RefService_FindAllBranchNamesServer interface {
-	Send(*FindAllBranchNamesResponse) error
-	grpc.ServerStream
-}
-
-type refServiceFindAllBranchNamesServer struct {
-	grpc.ServerStream
-}
-
-func (x *refServiceFindAllBranchNamesServer) Send(m *FindAllBranchNamesResponse) error {
-	return x.ServerStream.SendMsg(m)
-}
-
-func _RefService_FindAllTagNames_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(FindAllTagNamesRequest)
-	if err := stream.RecvMsg(m); err != nil {
-		return err
-	}
-	return srv.(RefServiceServer).FindAllTagNames(m, &refServiceFindAllTagNamesServer{stream})
-}
-
-type RefService_FindAllTagNamesServer interface {
-	Send(*FindAllTagNamesResponse) error
-	grpc.ServerStream
-}
-
-type refServiceFindAllTagNamesServer struct {
-	grpc.ServerStream
-}
-
-func (x *refServiceFindAllTagNamesServer) Send(m *FindAllTagNamesResponse) error {
-	return x.ServerStream.SendMsg(m)
 }
 
 func _RefService_FindLocalBranches_Handler(srv interface{}, stream grpc.ServerStream) error {
@@ -1145,16 +1027,6 @@ var RefService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams: []grpc.StreamDesc{
-		{
-			StreamName:    "FindAllBranchNames",
-			Handler:       _RefService_FindAllBranchNames_Handler,
-			ServerStreams: true,
-		},
-		{
-			StreamName:    "FindAllTagNames",
-			Handler:       _RefService_FindAllTagNames_Handler,
-			ServerStreams: true,
-		},
 		{
 			StreamName:    "FindLocalBranches",
 			Handler:       _RefService_FindLocalBranches_Handler,

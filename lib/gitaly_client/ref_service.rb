@@ -54,26 +54,6 @@ module GitalyClient
       GitObject.branch_name(response.name)
     end
 
-    def branch_names
-      request = Gitaly::FindAllBranchNamesRequest.new(repository: @gitaly_repo)
-      response = GitalyClient.call(@storage, :ref_service, :find_all_branch_names, request, timeout: GitalyClient.fast_timeout)
-      consume_refs_response(response) { |name| GitObject.branch_name(name) }
-    end
-
-    def tag_names
-      request = Gitaly::FindAllTagNamesRequest.new(repository: @gitaly_repo)
-      response = GitalyClient.call(@storage, :ref_service, :find_all_tag_names, request, timeout: GitalyClient.fast_timeout)
-      consume_refs_response(response) { |name| GitObject.tag_name(name) }
-    end
-
-    def count_tag_names
-      tag_names.count
-    end
-
-    def count_branch_names
-      branch_names.count
-    end
-
     def local_branches(sort_by: nil, pagination_params: nil)
       request = Gitaly::FindLocalBranchesRequest.new(repository: @gitaly_repo, pagination_params:)
       request.sort_by = sort_local_branches_by_param(sort_by) if sort_by
@@ -206,10 +186,6 @@ module GitalyClient
         key: REFS_SORT_KEY[match[:key]],
         direction: TAGS_SORT_DIRECTION[match[:direction]]
       )
-    end
-
-    def consume_refs_response(response)
-      response.flat_map { |message| message.names.map { |name| yield(name) } }
     end
 
     def consume_list_refs_response(response)

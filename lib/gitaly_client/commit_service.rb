@@ -288,19 +288,6 @@ module GitalyClient
       end
     end
 
-    def find_all_commits(opts = {})
-      request = Gitaly::FindAllCommitsRequest.new(
-        repository: @gitaly_repo,
-        revision: encode_binary(opts[:ref].to_s),
-        max_count: opts[:max_count].to_i,
-        skip: opts[:skip].to_i
-      )
-      request.order = opts[:order].upcase if opts[:order].present?
-
-      response = GitalyClient.call(@repository.storage, :commit_service, :find_all_commits, request, timeout: GitalyClient.medium_timeout)
-      consume_commits_response(response)
-    end
-
     def list_commits(revisions, reverse: false, pagination_params: nil, timeout: GitalyClient.medium_timeout)
       request = Gitaly::ListCommitsRequest.new(
         repository: @gitaly_repo,

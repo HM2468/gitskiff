@@ -142,7 +142,10 @@ module Repos
       end
 
       def git_branch_count
-        @git_branch_count ||= repo.repository.branch_count
+        # The app-level branch_names is Rails.cache-backed and invalidated on
+        # pushes and branch changes, so the hot branch list path avoids a
+        # per-request counting RPC.
+        @git_branch_count ||= repo.repository.branch_names.size
       end
 
       def cached_all_git_branches

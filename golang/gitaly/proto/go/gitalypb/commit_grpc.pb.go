@@ -31,7 +31,6 @@ const (
 	CommitService_FindCommit_FullMethodName               = "/gitaly.CommitService/FindCommit"
 	CommitService_CommitStats_FullMethodName              = "/gitaly.CommitService/CommitStats"
 	CommitService_CommitsStats_FullMethodName             = "/gitaly.CommitService/CommitsStats"
-	CommitService_FindAllCommits_FullMethodName           = "/gitaly.CommitService/FindAllCommits"
 	CommitService_FindCommits_FullMethodName              = "/gitaly.CommitService/FindCommits"
 	CommitService_CommitLanguages_FullMethodName          = "/gitaly.CommitService/CommitLanguages"
 	CommitService_CommitLines_FullMethodName              = "/gitaly.CommitService/CommitLines"
@@ -53,8 +52,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type CommitServiceClient interface {
 	// ListCommits lists all commits reachable via a set of references by doing a
-	// graph walk. This deprecates FindAllCommits and FindCommits (except Follow
-	// is not yet supported). Any unknown revisions will cause the RPC to fail.
+	// graph walk. This deprecates FindCommits (except Follow is not yet
+	// supported). Any unknown revisions will cause the RPC to fail.
 	ListCommits(ctx context.Context, in *ListCommitsRequest, opts ...grpc.CallOption) (CommitService_ListCommitsClient, error)
 	// ListAllCommits lists all commits present in the repository, including
 	// those not reachable by any reference.
@@ -81,9 +80,6 @@ type CommitServiceClient interface {
 	// CommitStats provides the stats for a given commitish.
 	CommitStats(ctx context.Context, in *CommitStatsRequest, opts ...grpc.CallOption) (*CommitStatsResponse, error)
 	CommitsStats(ctx context.Context, opts ...grpc.CallOption) (CommitService_CommitsStatsClient, error)
-	// FindAllCommits lists all the commits which can be traversed from the
-	// provided commitish.
-	FindAllCommits(ctx context.Context, in *FindAllCommitsRequest, opts ...grpc.CallOption) (CommitService_FindAllCommitsClient, error)
 	// FindCommits lists all the commits which are associated with the provided revision
 	// and paths.
 	FindCommits(ctx context.Context, in *FindCommitsRequest, opts ...grpc.CallOption) (CommitService_FindCommitsClient, error)
@@ -401,40 +397,8 @@ func (x *commitServiceCommitsStatsClient) Recv() (*CommitsStatsResponse, error) 
 	return m, nil
 }
 
-func (c *commitServiceClient) FindAllCommits(ctx context.Context, in *FindAllCommitsRequest, opts ...grpc.CallOption) (CommitService_FindAllCommitsClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[7], CommitService_FindAllCommits_FullMethodName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &commitServiceFindAllCommitsClient{stream}
-	if err := x.ClientStream.SendMsg(in); err != nil {
-		return nil, err
-	}
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	return x, nil
-}
-
-type CommitService_FindAllCommitsClient interface {
-	Recv() (*FindAllCommitsResponse, error)
-	grpc.ClientStream
-}
-
-type commitServiceFindAllCommitsClient struct {
-	grpc.ClientStream
-}
-
-func (x *commitServiceFindAllCommitsClient) Recv() (*FindAllCommitsResponse, error) {
-	m := new(FindAllCommitsResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
 func (c *commitServiceClient) FindCommits(ctx context.Context, in *FindCommitsRequest, opts ...grpc.CallOption) (CommitService_FindCommitsClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[8], CommitService_FindCommits_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[7], CommitService_FindCommits_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -484,7 +448,7 @@ func (c *commitServiceClient) CommitLines(ctx context.Context, in *CommitLinesRe
 }
 
 func (c *commitServiceClient) RawBlame(ctx context.Context, in *RawBlameRequest, opts ...grpc.CallOption) (CommitService_RawBlameClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[9], CommitService_RawBlame_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[8], CommitService_RawBlame_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -525,7 +489,7 @@ func (c *commitServiceClient) LastCommitForPath(ctx context.Context, in *LastCom
 }
 
 func (c *commitServiceClient) ListLastCommitsForTree(ctx context.Context, in *ListLastCommitsForTreeRequest, opts ...grpc.CallOption) (CommitService_ListLastCommitsForTreeClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[10], CommitService_ListLastCommitsForTree_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[9], CommitService_ListLastCommitsForTree_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -557,7 +521,7 @@ func (x *commitServiceListLastCommitsForTreeClient) Recv() (*ListLastCommitsForT
 }
 
 func (c *commitServiceClient) CommitsByMessage(ctx context.Context, in *CommitsByMessageRequest, opts ...grpc.CallOption) (CommitService_CommitsByMessageClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[11], CommitService_CommitsByMessage_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[10], CommitService_CommitsByMessage_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -589,7 +553,7 @@ func (x *commitServiceCommitsByMessageClient) Recv() (*CommitsByMessageResponse,
 }
 
 func (c *commitServiceClient) ListCommitsByOid(ctx context.Context, in *ListCommitsByOidRequest, opts ...grpc.CallOption) (CommitService_ListCommitsByOidClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[12], CommitService_ListCommitsByOid_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[11], CommitService_ListCommitsByOid_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -621,7 +585,7 @@ func (x *commitServiceListCommitsByOidClient) Recv() (*ListCommitsByOidResponse,
 }
 
 func (c *commitServiceClient) ListCommitsByRefName(ctx context.Context, in *ListCommitsByRefNameRequest, opts ...grpc.CallOption) (CommitService_ListCommitsByRefNameClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[13], CommitService_ListCommitsByRefName_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[12], CommitService_ListCommitsByRefName_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -653,7 +617,7 @@ func (x *commitServiceListCommitsByRefNameClient) Recv() (*ListCommitsByRefNameR
 }
 
 func (c *commitServiceClient) FilterShasWithSignatures(ctx context.Context, opts ...grpc.CallOption) (CommitService_FilterShasWithSignaturesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[14], CommitService_FilterShasWithSignatures_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[13], CommitService_FilterShasWithSignatures_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -684,7 +648,7 @@ func (x *commitServiceFilterShasWithSignaturesClient) Recv() (*FilterShasWithSig
 }
 
 func (c *commitServiceClient) GetCommitSignatures(ctx context.Context, in *GetCommitSignaturesRequest, opts ...grpc.CallOption) (CommitService_GetCommitSignaturesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[15], CommitService_GetCommitSignatures_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[14], CommitService_GetCommitSignatures_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -716,7 +680,7 @@ func (x *commitServiceGetCommitSignaturesClient) Recv() (*GetCommitSignaturesRes
 }
 
 func (c *commitServiceClient) GetCommitMessages(ctx context.Context, in *GetCommitMessagesRequest, opts ...grpc.CallOption) (CommitService_GetCommitMessagesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[16], CommitService_GetCommitMessages_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[15], CommitService_GetCommitMessages_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -748,7 +712,7 @@ func (x *commitServiceGetCommitMessagesClient) Recv() (*GetCommitMessagesRespons
 }
 
 func (c *commitServiceClient) GetInfoByShortLog(ctx context.Context, in *GetInfoByShortLogRequest, opts ...grpc.CallOption) (CommitService_GetInfoByShortLogClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[17], CommitService_GetInfoByShortLog_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[16], CommitService_GetInfoByShortLog_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -780,7 +744,7 @@ func (x *commitServiceGetInfoByShortLogClient) Recv() (*GetInfoByShortLogRespons
 }
 
 func (c *commitServiceClient) CheckObjectsExist(ctx context.Context, opts ...grpc.CallOption) (CommitService_CheckObjectsExistClient, error) {
-	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[18], CommitService_CheckObjectsExist_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &CommitService_ServiceDesc.Streams[17], CommitService_CheckObjectsExist_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -815,8 +779,8 @@ func (x *commitServiceCheckObjectsExistClient) Recv() (*CheckObjectsExistRespons
 // for forward compatibility
 type CommitServiceServer interface {
 	// ListCommits lists all commits reachable via a set of references by doing a
-	// graph walk. This deprecates FindAllCommits and FindCommits (except Follow
-	// is not yet supported). Any unknown revisions will cause the RPC to fail.
+	// graph walk. This deprecates FindCommits (except Follow is not yet
+	// supported). Any unknown revisions will cause the RPC to fail.
 	ListCommits(*ListCommitsRequest, CommitService_ListCommitsServer) error
 	// ListAllCommits lists all commits present in the repository, including
 	// those not reachable by any reference.
@@ -843,9 +807,6 @@ type CommitServiceServer interface {
 	// CommitStats provides the stats for a given commitish.
 	CommitStats(context.Context, *CommitStatsRequest) (*CommitStatsResponse, error)
 	CommitsStats(CommitService_CommitsStatsServer) error
-	// FindAllCommits lists all the commits which can be traversed from the
-	// provided commitish.
-	FindAllCommits(*FindAllCommitsRequest, CommitService_FindAllCommitsServer) error
 	// FindCommits lists all the commits which are associated with the provided revision
 	// and paths.
 	FindCommits(*FindCommitsRequest, CommitService_FindCommitsServer) error
@@ -927,9 +888,6 @@ func (UnimplementedCommitServiceServer) CommitStats(context.Context, *CommitStat
 }
 func (UnimplementedCommitServiceServer) CommitsStats(CommitService_CommitsStatsServer) error {
 	return status.Errorf(codes.Unimplemented, "method CommitsStats not implemented")
-}
-func (UnimplementedCommitServiceServer) FindAllCommits(*FindAllCommitsRequest, CommitService_FindAllCommitsServer) error {
-	return status.Errorf(codes.Unimplemented, "method FindAllCommits not implemented")
 }
 func (UnimplementedCommitServiceServer) FindCommits(*FindCommitsRequest, CommitService_FindCommitsServer) error {
 	return status.Errorf(codes.Unimplemented, "method FindCommits not implemented")
@@ -1226,27 +1184,6 @@ func (x *commitServiceCommitsStatsServer) Recv() (*CommitsStatsRequest, error) {
 		return nil, err
 	}
 	return m, nil
-}
-
-func _CommitService_FindAllCommits_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(FindAllCommitsRequest)
-	if err := stream.RecvMsg(m); err != nil {
-		return err
-	}
-	return srv.(CommitServiceServer).FindAllCommits(m, &commitServiceFindAllCommitsServer{stream})
-}
-
-type CommitService_FindAllCommitsServer interface {
-	Send(*FindAllCommitsResponse) error
-	grpc.ServerStream
-}
-
-type commitServiceFindAllCommitsServer struct {
-	grpc.ServerStream
-}
-
-func (x *commitServiceFindAllCommitsServer) Send(m *FindAllCommitsResponse) error {
-	return x.ServerStream.SendMsg(m)
 }
 
 func _CommitService_FindCommits_Handler(srv interface{}, stream grpc.ServerStream) error {
@@ -1620,11 +1557,6 @@ var CommitService_ServiceDesc = grpc.ServiceDesc{
 			Handler:       _CommitService_CommitsStats_Handler,
 			ServerStreams: true,
 			ClientStreams: true,
-		},
-		{
-			StreamName:    "FindAllCommits",
-			Handler:       _CommitService_FindAllCommits_Handler,
-			ServerStreams: true,
 		},
 		{
 			StreamName:    "FindCommits",

@@ -84,6 +84,7 @@ fresh verification recorded below; the vulnerability scan was not rerun.
 | Command stdout and pagination follow-up | `12016efaf99cd593d3dc6b11536cb0e5dc2fe02c`, `065ad266cc5732a7214d97ba85568d7d74465140`, `e016bd1625e737a1f7aa89c63d37f93390d02617`, `899b60ac6345e425512ad863a4924abd743bf9c7` | Close unread stdout instead of draining it in Wait. Close standard streams before signalling on cancellation so readers detect truncated output. Tolerate SIGPIPE from for-each-ref only after successfully sending the requested page, with a live context; retain other failures. Reap the listing process on sender errors too. |
 | GetBlobs copy buffers | `5c15530bd8901a38b16300a5a0281429ee19ff46` | Reuse 32 KiB copy buffers across blobs/requests. Preserve limit handling, short-read errors, existing gRPC statuses and object draining after send errors. |
 | FindLocalBranches retrieval | `c3b864d2c3d6cdb8b758dbf064154a1ba46d8624`, `a9cffc0054fec3db1baee2baaebcb28c8dbaa696`, framing follow-up `06e02ebccb1260f8542ad8a214ea592efc2e4953` | Adapt the single-for-each-ref design. Use Git's raw/raw:size atoms and length framing, then the existing catfile commit parser, rather than copying upstream's field parser. This preserves NUL-containing messages, original BodySize/truncation, signature handling and legacy response fields. Normal branches need no per-branch cat-file request. Unusual non-commit refs retain the old peeling/error path. |
+| FindAll\* RPC removal | `8e7b5c484`, `a164256cf` (FindAllBranchNames/FindAllTagNames, upstream v16.0), `524b55db3` + `2c2c1fe85` (FindAllCommits, upstream v19.4) | Delete the three RPCs end to end: proto entries, Go handlers and tests, and the Ruby client methods. `GitObject::Repository#branch_count` now counts `list_refs(['refs/heads/'])` (same semantics: includes `refs/heads/` symbolic refs, excludes HEAD); `tag_count` had no callers and is gone, as do `RefService#branch_names`/`#tag_names`, `CommitService#find_all_commits`, `GitObject::Commit.find_all`, the dead `app/git/network` graph, and `BranchesQueryService#total`. The hot branch-list path (`Repos::Branches::ListService`) reads the Rails-cache-backed `Repository#branch_names` size instead of issuing a counting RPC. `listRefNames` moves next to its remaining callers in `refnames_containing.go` (List*NamesContainingCommit stay). Go and Ruby stubs regenerated (`make proto`, `script/gitaly-generate-ruby-proto` with grpc-tools 1.85.0). |
 
 The module path, custom RPCs, Hook/authentication integration, system-Git version
 support, and existing protobuf field numbers are retained. New fields use unused
@@ -99,6 +100,33 @@ Run `go mod tidy` in git-gate after Gitaly dependency upgrades to synchronize it
 module graph and checksums as well.
 
 ## Verification
+
+### FindAll\* old-RPC removal (2026-11-14)
+
+- `go build ./...` and `go vet` pass for the fork. `go test -race` on the four
+  changed packages (`internal/gitaly/service/ref`, `internal/gitaly/service/commit`,
+  `internal/grpc/protoregistry`, `internal/grpc/middleware/commandstatshandler`)
+  shows only failures also reproduced on unmodified HEAD (git-ordering dependent
+  `TestListCommits`, `TestSuccessfulListCommitsByRefNameRequest`,
+  `TestFindLocalBranchesPaginationWithIncorrectToken`, `TestGetTagSignatures`);
+  the removed RPCs' tests and every ref/commit listing test pass.
+- Repo-wide greps find no remaining references to `find_all_branch_names`,
+  `find_all_tag_names`, `find_all_commits`, `FindAllBranchNames`, `FindAllTagNames`,
+  `FindAllCommits`, `tag_count`, `Network::` or `Commit.find_all`.
+- Test-repos fixtures must be pre-cloned with `make prepare-test-repos` in a clean
+  shell; the hermetic test env (`GIT_CONFIG_GLOBAL=/`, `GIT_DIR=/dev/null`) leaks
+  into auto-invoked `make` children and always fails.
+- The commandstats stream-interceptor test now exercises `ListRefs`.
+- `bin/test test/integration/git/http_push_pull_test.rb` fails the same cases as
+  unmodified HEAD (13 vs 14 of the same set; `http_push_pull_test.rb:65` flips
+  with test order). The local HEAD baseline is currently broken: 28
+  `Branch.modify!` RecordNotFound errors in `main/git` reproduce identically with
+  and without this change (pre-dating it; see `56160232`/`54a9e2fb` suspects) and
+  need separate investigation. Lane totals with the change: 9 failures/29 errors
+  vs baseline 8/29 — the one-case delta is order-dependent flake.
+- Two incidental repairs ride along: explicit `"%s"` formats in
+  `pack_refs_test.go` (new Go printf-vet) and removal of the now-dead
+  `containsRef` test helper.
 
 ### Remaining branch RPCs, raw trees and object filters (2026-11-14)
 
@@ -387,8 +415,10 @@ The following items are **not implemented** in this port:
   requests and object-directory/alternate configurations without local coverage.
 - Production-scale maintenance/storage measurements. Zero unpack limits were
   evaluated on synthetic repositories and are deliberately not enabled; see the verification record above.
-- Deprecated RPC/client replacement, structured dangling-ref errors and other
-  coordinated Rails error-contract changes. Existing clients remain compatible.
+- Deprecated RPC/client replacement (FindAll\* done; sidechannel upload-pack,
+  `attr.tree`, SetConfig removal and trash retention still open — see the
+  Joplin plan "Gitaly 旧 RPC 客户端替换技术方案"). Structured dangling-ref
+  errors and other coordinated Rails error-contract changes remain deferred.
 - A complete audit of the v15.1..v17.5 interval and optional new upstream features
   such as signing, rewrite-history and expected-old-OID APIs.
 

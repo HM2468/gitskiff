@@ -26,17 +26,6 @@ service RefService {
       op: ACCESSOR
     };
   }
-  rpc FindAllBranchNames(FindAllBranchNamesRequest) returns (stream FindAllBranchNamesResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-
-  }
-  rpc FindAllTagNames(FindAllTagNamesRequest) returns (stream FindAllTagNamesResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
   // FindLocalBranches finds all the local branches under `refs/heads/` for the specified repository.
   // The response is streamed back to the client to divide the list of branches into chunks.
   rpc FindLocalBranches(FindLocalBranchesRequest) returns (stream FindLocalBranchesResponse) {
@@ -190,22 +179,6 @@ message FindDefaultBranchNameRequest {
 message FindDefaultBranchNameResponse {
   // name is the fully qualified default branch name.
   bytes name = 1;
-}
-
-message FindAllBranchNamesRequest {
-  Repository repository = 1 [(target_repository)=true];
-}
-
-message FindAllBranchNamesResponse {
-  repeated bytes names = 1;
-}
-
-message FindAllTagNamesRequest {
-  Repository repository = 1 [(target_repository)=true];
-}
-
-message FindAllTagNamesResponse {
-  repeated bytes names = 1;
 }
 
 // FindLocalBranchesRequest is a request for the FindLocalBranches RPC.

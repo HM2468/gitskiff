@@ -95,7 +95,7 @@ func testPackRefsInvalidRequest(t *testing.T, ctx context.Context) {
 		{
 			desc: "nil repo",
 			repo: nil,
-			err:  structerr.NewInvalidArgument(gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
+			err:  structerr.NewInvalidArgument("%s", gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
 		},
 		{
 			desc: "invalid storage name",
@@ -106,7 +106,7 @@ func testPackRefsInvalidRequest(t *testing.T, ctx context.Context) {
 			desc: "non-existing repo",
 			repo: &gitalypb.Repository{StorageName: cfg.Storages[0].Name, RelativePath: "bar"},
 			err: structerr.NewNotFound(
-				gitalyOrPraefect(
+				"%s", gitalyOrPraefect(
 					storage.ErrRepositoryNotFound.Error(),
 					praefectErr,
 				),

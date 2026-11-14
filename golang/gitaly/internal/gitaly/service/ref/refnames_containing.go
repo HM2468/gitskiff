@@ -1,10 +1,13 @@
 package ref
 
 import (
+	"bufio"
+	"context"
 	"fmt"
 	"strings"
 
 	"gitskiff.dev/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/helper/chunk"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
@@ -87,4 +90,45 @@ func (ts *tagNamesContainingCommitSender) Send() error {
 
 func stripPrefix(s string, prefix string) []byte {
 	return []byte(strings.TrimPrefix(s, prefix))
+}
+
+// listRefNames streams all ref names under the given prefix through the
+// chunker, optionally passing extraArgs to git-for-each-ref.
+func (s *server) listRefNames(ctx context.Context, chunker *chunk.Chunker, prefix string, repo *gitalypb.Repository, extraArgs []string) error {
+	flags := []gitcmd.Option{
+		gitcmd.Flag{Name: "--format=%(refname)"},
+	}
+
+	for _, arg := range extraArgs {
+		flags = append(flags, gitcmd.Flag{Name: arg})
+	}
+
+	cmd, err := s.gitCmdFactory.New(ctx, repo, gitcmd.Command{
+		Name:  "for-each-ref",
+		Flags: flags,
+		Args:  []string{prefix},
+	}, gitcmd.WithSetupStdout())
+	if err != nil {
+		return err
+	}
+
+	scanner := bufio.NewScanner(cmd)
+	for scanner.Scan() {
+		// Important: don't use scanner.Bytes() because the slice will become
+		// invalid on the next loop iteration. Instead, use scanner.Text() to
+		// force a copy.
+		if err := chunker.Send(&wrapperspb.StringValue{Value: scanner.Text()}); err != nil {
+			return err
+		}
+	}
+
+	if err := cmd.Wait(); err != nil {
+		return err
+	}
+
+	if err := scanner.Err(); err != nil {
+		return err
+	}
+
+	return chunker.Flush()
 }

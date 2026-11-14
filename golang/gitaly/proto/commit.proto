@@ -14,8 +14,8 @@ option go_package = "gitskiff.dev/gitaly/v15/proto/go/gitalypb";
 service CommitService {
 
   // ListCommits lists all commits reachable via a set of references by doing a
-  // graph walk. This deprecates FindAllCommits and FindCommits (except Follow
-  // is not yet supported). Any unknown revisions will cause the RPC to fail.
+  // graph walk. This deprecates FindCommits (except Follow is not yet
+  // supported). Any unknown revisions will cause the RPC to fail.
   rpc ListCommits(ListCommitsRequest) returns (stream ListCommitsResponse) {
     option (op_type) = {
       op: ACCESSOR
@@ -97,14 +97,6 @@ service CommitService {
   }
 
   rpc CommitsStats(stream CommitsStatsRequest) returns (stream CommitsStatsResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
-  // FindAllCommits lists all the commits which can be traversed from the
-  // provided commitish.
-  rpc FindAllCommits(FindAllCommitsRequest) returns (stream FindAllCommitsResponse) {
     option (op_type) = {
       op: ACCESSOR
     };
@@ -617,45 +609,6 @@ message ListCommitsByRefNameResponse {
   // commit_refs is a list of CommitForRef objects which provides the commits
   // against the requested references.
   repeated CommitForRef commit_refs = 2;
-}
-
-// FindAllCommitsRequest is the request for the FindAllCommits RPC.
-message FindAllCommitsRequest {
-  // Order is the order in which commits should be traversed.
-  enum Order {
-    // NONE denotes the default ordering where the commits are shown in
-    // reverse chronological order.
-    NONE = 0; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX ENUM_FIELD_NAMES_ZERO_VALUE_END_WITH
-    // TOPO order will cause no parents to be shown before all of its children
-    // are shown. Furthermore, multiple lines of history will not be
-    // intermixed.
-    TOPO = 1; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX
-    // DATE order will cause no parents to be shown before all of its children
-    // are shown. Otherwise, commits are shown in commit timestamp order. This
-    // can cause history to be shown intermixed.
-    DATE = 2; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX
-  }
-
-  // repository is the repository from which we will list the commits.
-  Repository repository = 1 [(target_repository)=true];
-  // revision is the commitish which is the starting point for the traversal. When nil,
-  // return all commits reachable by any branch in the repo.
-  bytes revision = 2;
-  // max_count is the maximum number of commits to list.
-  int32 max_count = 3;
-  // skip is the number of commits to skip before starting to show the
-  // commit output.
-  int32 skip = 4;
-  // order is the order in which commits should be traversed. Refer to
-  // the enum's documentation for further information.
-  Order order = 5;
-}
-
-// FindAllCommitsResponse is the response for the FindAllCommits RPC. The response will be
-// chunked into multiple message if the returned data exceeds gRPC message limits.
-message FindAllCommitsResponse {
-  // commits is a list of commits produced as per the request.
-  repeated GitCommit commits = 1;
 }
 
 // FindCommitsRequest is the request for the FindCommits RPC.
