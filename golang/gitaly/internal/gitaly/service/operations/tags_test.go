@@ -356,7 +356,7 @@ func TestUserCreateTagWithTransaction(t *testing.T) {
 				require.NoFileExists(t, hooksOutputPath)
 			}
 
-			require.Equal(t, 2, transactionServer.called)
+			require.Equal(t, 5, transactionServer.called)
 			transactionServer.called = 0
 		})
 	}

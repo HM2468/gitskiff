@@ -232,14 +232,14 @@ func testUserRebaseRemoteTransaction(t *testing.T, ctx context.Context) {
 			desc:                 "primary votes and executes hook",
 			withTransaction:      true,
 			primary:              true,
-			expectedVotes:        2,
+			expectedVotes:        5,
 			expectPreReceiveHook: true,
 		},
 		{
 			desc:                 "secondary votes but does not execute hook",
 			withTransaction:      true,
 			primary:              false,
-			expectedVotes:        2,
+			expectedVotes:        5,
 			expectPreReceiveHook: false,
 		},
 	} {

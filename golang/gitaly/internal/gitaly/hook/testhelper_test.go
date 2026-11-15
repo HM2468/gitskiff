@@ -13,7 +13,9 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/command"
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/internal/transaction/voting"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
@@ -58,4 +60,11 @@ func getExpectedEnv(tb testing.TB, ctx context.Context, locator storage.Locator,
 	sort.Strings(result)
 
 	return result
+}
+
+func synchronizedVote(hook string) transaction.PhasedVote {
+	return transaction.PhasedVote{
+		Vote:  voting.VoteFromData([]byte("synchronize " + hook + " hook")),
+		Phase: voting.Synchronized,
+	}
 }

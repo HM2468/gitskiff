@@ -8,9 +8,11 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service/repository"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
+	"gitskiff.dev/gitaly/v15/internal/transaction/voting"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -65,4 +67,11 @@ func runHooksServer(t testing.TB, cfg config.Cfg, opts []serverOption, serverOpt
 		gitalypb.RegisterHookServiceServer(srv, hookServer)
 		gitalypb.RegisterRepositoryServiceServer(srv, repository.NewServer(deps))
 	}, serverOpts...)
+}
+
+func synchronizedVote(hook string) transaction.PhasedVote {
+	return transaction.PhasedVote{
+		Vote:  voting.VoteFromData([]byte("synchronize " + hook + " hook")),
+		Phase: voting.Synchronized,
+	}
 }

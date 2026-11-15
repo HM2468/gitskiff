@@ -12,6 +12,7 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config/prometheus"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
 	"gitskiff.dev/gitaly/v15/internal/gitlab"
 	"gitskiff.dev/gitaly/v15/internal/helper/text"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
@@ -89,7 +90,12 @@ func TestHooksMissingStdin(t *testing.T) {
 			gitlabClient, err := gitlab.NewHTTPClient(testhelper.NewDiscardingLogger(t), cfg.Gitlab, cfg.TLS, prometheus.Config{})
 			require.NoError(t, err)
 
-			serverSocketPath := runHooksServer(t, cfg, nil, testserver.WithGitLabClient(gitlabClient))
+			txManager := transaction.NewTrackingManager()
+
+			serverSocketPath := runHooksServer(t, cfg, nil,
+				testserver.WithGitLabClient(gitlabClient),
+				testserver.WithTransactionManager(txManager),
+			)
 
 			client, conn := newHooksClient(t, serverSocketPath)
 			defer conn.Close()
@@ -145,6 +151,7 @@ func TestHooksMissingStdin(t *testing.T) {
 				require.NotEqual(t, int32(0), status, "exit code should be non-zero")
 			} else {
 				require.Equal(t, int32(0), status, "exit code unequal")
+				require.Equal(t, []transaction.PhasedVote{synchronizedVote("post-receive")}, txManager.Votes())
 			}
 		})
 	}

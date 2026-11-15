@@ -696,7 +696,7 @@ func TestUserApplyPatch_transactional(t *testing.T) {
 
 	require.True(t, response.BranchUpdate.BranchCreated)
 
-	require.Equal(t, 12, len(txManager.Votes()))
+	require.Equal(t, 15, len(txManager.Votes()))
 }
 
 func TestFailedPatchApplyPatch(t *testing.T) {
