@@ -210,21 +210,25 @@ class EventSerializer
     }
   end
 
+  # Link shapes must mirror the routed helpers, not guess from the model:
+  #   repo_issues#show resolves params[:id] as the DB id (find_by(id:)), never
+  #   the string ident; the PR route segment is singular (pull/:iid, as in
+  #   repo_pull_request_path); team namespace segments are Team#to_param
+  #   (complete_path), so nested-team links don't 404.
   def build_target_path(event)
     if event.target_type == 'Ticket' && event.repo.blank?
       ticket = event.target
-      return ticket && "/#{ticket.team.path}/tickets/#{ticket.id}"
+      return ticket && "/#{ticket.team.to_param}/tickets/#{ticket.id}"
     end
     repo_path = event.repo&.path_with_namespace
     return nil unless repo_path
 
     case event.target_type
     when 'Ticket'
-      iid = event.target&.ident
-      iid ? "/#{repo_path}/issues/#{iid}" : nil
+      event.target ? "/#{repo_path}/issues/#{event.target.id}" : nil
     when 'PullRequest'
       iid = event.target&.iid
-      iid ? "/#{repo_path}/pulls/#{iid}" : nil
+      iid ? "/#{repo_path}/pull/#{iid}" : nil
     end
   end
 
@@ -233,11 +237,15 @@ class EventSerializer
     return nil unless comment
 
     target = comment.target
-    type   = target&.class&.name&.underscore
+    repo_path = event.repo&.path_with_namespace
+    path = case target
+           when PullRequest then repo_path && "/#{repo_path}/pull/#{target.iid}"
+           when Ticket      then repo_path && "/#{repo_path}/issues/#{target.id}"
+           end
     {
-      type:,
-      title: target&.try(:title),
-      path:  target&.try(:iid) ? "/#{event.repo&.path_with_namespace}/#{type&.pluralize}/#{target.iid}" : nil
+      type:   target&.class&.name&.underscore,
+      title:  target&.try(:title),
+      path:
     }
   end
 

@@ -24,6 +24,12 @@ class EventsFeedIntegrationTest < IntegrationTests::TestCase
     Events::Factory.create_activity(entry, Event::UPDATED, owner.id)
   end
 
+  # A PR plus its CREATED activity event (pull_request_callbacks publishes it)
+  shared_fixture(:pr_event) do
+    pr = IntegrationTests::Fixtures.pull_request(repo, title: 'itest feed pull request', user: owner)
+    Event.where(target_type: 'PullRequest', target_id: pr.id).order(:id).last
+  end
+
   def test_updated_wiki_doc_renders_a_verb_not_the_locale_subtree
     doc_event
     sign_in owner
@@ -51,5 +57,24 @@ class EventsFeedIntegrationTest < IntegrationTests::TestCase
     get "/#{team.to_param}/home/knowledge_base", params: { doc: event.target_id }
     assert_response :success
     assert_includes response.body, "src=\"/#{team.to_param}/kb/docs/#{event.target_id}\""
+  end
+
+  def test_pr_card_links_to_the_pr_with_a_highlighted_anchor
+    event = pr_event
+    sign_in owner
+
+    get "/profile/#{owner.username}/events"
+    assert_response :success
+
+    # Highlighted anchor pointing at the routed PR URL — the segment is
+    # singular (pull/:iid, repo_pull_request_path), never pulls/:iid
+    pr = event.target
+    anchor = "<a href=\"/#{repo.path_with_namespace}/pull/#{pr.iid}\" " \
+             'class="font-semibold text-blue-500 hover:underline leading-snug">'
+    assert_includes response.body, anchor
+
+    # …and the URL resolves for a team member
+    get "/#{repo.path_with_namespace}/pull/#{pr.iid}"
+    assert_response :success
   end
 end

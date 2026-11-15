@@ -7,7 +7,7 @@
     <span class="font-mono text-gray-400 text-xs mr-1"><%= h(target[:pre_iid]) %></span>
   <% end %>
   <% if target[:path] %>
-    <a href="<%= target[:path] %>" class="font-medium text-gray-700 hover:text-blue-600">
+    <a href="<%= target[:path] %>" class="font-medium text-blue-500 hover:underline">
       <%= h(target[:title] || "") %>
     </a>
   <% else %>
