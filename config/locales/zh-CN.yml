@@ -3297,7 +3297,6 @@ zh-CN:
       contribution_more: 多
       contributions: 协作活动
       contributions_count: 最近一年贡献：%{count} 次
-      contributions_description: 展示你在 Gitskiff 中进行的仓库、ticket、pull request 和知识库操作。次数表示操作活跃情况，不代表工作量。
       current_streak: 最近连续贡献：%{n} 天
       days: 天
       loading: 加载中…

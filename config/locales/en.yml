@@ -3599,8 +3599,6 @@ en:
       contribution_more: More
       contributions: Contributions
       contributions_count: 'Contributions in the last year: %{count}'
-      contributions_description: Shows your repository, ticket, pull request and knowledge
-        base activity in Gitskiff. Counts represent activity, not work volume.
       current_streak: 'Current streak: %{n} days'
       days: days
       loading: Loading…
