@@ -20,12 +20,12 @@ else
     start_date:,
     end_date:    start_date + 13,
     started_at:  start_date.beginning_of_day,
-    description: <<~MD
-      A sprint is a time box for a set of tickets. Plan it from the backlog,
-      start it, follow progress on the board, then complete it: unfinished
-      tickets move to the next sprint or back to the backlog. Only one sprint
-      per team runs at a time.
-    MD
+    # One paragraph, no manual line breaks — the show page preserves
+    # whitespace (whitespace-pre-wrap), so stored newlines become hard wraps.
+    description: 'A sprint is a time box for a set of tickets. Plan it from the backlog, ' \
+                 'start it, follow progress on the board, then complete it: unfinished ' \
+                 'tickets move to the next sprint or back to the backlog. Only one ' \
+                 'sprint per team runs at a time.'
   )
   DemoSeed.log 'created sprint'
 end
