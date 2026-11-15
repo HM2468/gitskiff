@@ -79,6 +79,7 @@ module EventPresentable
     22 => 'synced',
     21 => 'transfer',
     1  => 'created',
+    2  => 'updated',
     14 => 'destroyed',
     15 => 'cleared',
     16 => 'changed_state',

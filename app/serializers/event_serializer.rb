@@ -42,6 +42,18 @@ class EventSerializer
 
   private
 
+  # A blank action key turns the lookup into "…action_verb." — I18n drops the
+  # trailing empty segment and resolves it to the parent subtree, returning the
+  # whole verb Hash instead of a String. An unmapped action code must degrade
+  # to a plain label, never stringify the locale subtree into the feed.
+  def action_verb(action_key)
+    fallback = action_key.to_s.humanize.downcase
+    return fallback if action_key.blank?
+
+    verb = I18n.t("home.dashboard.feed.action_verb.#{action_key}", default: fallback)
+    verb.is_a?(Hash) ? fallback : verb
+  end
+
   def build_action_text(event, event_action)
     return '' unless event_action
 
@@ -65,7 +77,7 @@ class EventSerializer
       end
 
     else
-      verb         = I18n.t("home.dashboard.feed.action_verb.#{action_key}", default: action_key.humanize.downcase)
+      verb         = action_verb(action_key)
       target_label = I18n.t("home.dashboard.feed.target_label.#{type}", default: type.humanize.downcase)
       repo ? "#{verb} #{target_label} <a href=\"#{repo['path']}\" class=\"text-blue-500 hover:underline\">#{repo['name_with_namespace']}</a>"
            : "#{verb} #{target_label}"

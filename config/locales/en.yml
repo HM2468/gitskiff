@@ -967,6 +967,7 @@ en:
         pushed_code: Pushed code
         pushed_to: Pushed to
         target_label:
+          knowledge_base: knowledge base
           note: a comment
           pull_request: pull request
           repo: repository

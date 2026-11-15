@@ -1,0 +1,36 @@
+# frozen_string_literal: true
+
+require_relative '../../test_helper'
+
+# The profile activity feed (GET /profile/:username/events, rendered through
+# events/_list → _single_event). An event whose action code was missing from
+# EventPresentable::ACTION_NAME_MAP used to blank the verb lookup key, and
+# I18n resolved "…action_verb." to the whole verb subtree — dumping the raw
+# locale hash into the feed instead of a human sentence. KB doc edits
+# (Event::UPDATED on a WikiEntry, KnowledgeBases::BaseService#record_activity)
+# are the case that hit it in production.
+class EventsFeedIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:owner) { IntegrationTests::Fixtures.create_user('itest-feed') }
+  shared_fixture(:team) do
+    IntegrationTests::Fixtures.create_team('itest-feed', members: { owner => TeamRole::DEVELOPER })
+  end
+  shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(team, path: 'itest-feed', user: owner) }
+
+  # A KB doc entry plus its UPDATED event, as a doc edit publishes it
+  shared_fixture(:doc_event) do
+    space = WikiSpace.create!(team:, repo:, name: 'itest feed space',
+                              path: "itest-feed-#{SecureRandom.hex(3)}", creator: owner)
+    entry = WikiEntry.create!(team:, name: 'webhooks.md', entry_type: 'WikiSpace', target: space, creator: owner)
+    Events::Factory.create_activity(entry, Event::UPDATED, owner.id)
+  end
+
+  def test_updated_wiki_doc_renders_a_verb_not_the_locale_subtree
+    doc_event
+    sign_in owner
+
+    get "/profile/#{owner.username}/events"
+    assert_response :success
+    assert_includes response.body, 'updated knowledge base'
+    refute_includes response.body, '{be_left:'
+  end
+end
