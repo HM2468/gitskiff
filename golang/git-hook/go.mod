@@ -1,6 +1,6 @@
 module pushguard
 
-go 1.26.2
+go 1.26.11
 
 require (
 	github.com/libgit2/git2go/v33 v33.0.9
@@ -13,8 +13,9 @@ require (
 	github.com/kr/text v0.2.0 // indirect
 	gitskiff.dev/common v0.0.0 // indirect
 	go.uber.org/atomic v1.11.0 // indirect
-	golang.org/x/crypto v0.12.0 // indirect
-	golang.org/x/sys v0.30.0 // indirect
+	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto/openpgp v0.1.0-deprecated // indirect
+	golang.org/x/sys v0.50.0 // indirect
 	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c // indirect
 )
 

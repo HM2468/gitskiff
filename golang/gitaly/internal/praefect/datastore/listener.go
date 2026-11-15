@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jackc/pgx/v4"
+	"github.com/jackc/pgx/v5"
 	promclient "github.com/prometheus/client_golang/prometheus"
 	"gitskiff.dev/gitaly/v15/internal/helper"
 	"gitskiff.dev/gitaly/v15/internal/log"

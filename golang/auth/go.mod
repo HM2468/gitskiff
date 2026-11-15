@@ -1,6 +1,6 @@
 module gitskiff.dev/internalauth
 
-go 1.26.2
+go 1.26.11
 
 replace gitskiff.dev/common => ../common
 
