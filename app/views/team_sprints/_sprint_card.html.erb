@@ -39,15 +39,14 @@
         </div>
       </div>
 
-      <% if can_update || can_destroy %>
+      <%# No menu on planned cards for updaters: their only action (Start)
+          lives in the footer, and the edit page is gone (inline on show) %>
+      <% if can_destroy || (can_update && !sprint.planned?) %>
         <div class="relative z-10 flex-shrink-0" data-controller="dropdown modal">
           <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->dropdown#toggle">
             <%= remix_icon(:more) %>
           </button>
           <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
-            <% if can_update && !sprint.completed? %>
-              <%= link_to t('sprints.actions.edit'), edit_team_sprint_path(team_path, sprint), class: 'dropdown-item' %>
-            <% end %>
             <% if can_update && sprint.active? %>
               <%= link_to t('sprints.planning.title'), team_sprints_planning_path(team_path, sprint_id: sprint.id), class: 'dropdown-item' %>
               <%# toggle closes the dropdown before the modal opens %>

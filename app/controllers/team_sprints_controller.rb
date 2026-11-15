@@ -40,12 +40,19 @@ class TeamSprintsController < ApplicationController
     end
   end
 
-  def edit
-    render_form_service(Sprints::FormService.new(@team, current_user, id: params[:id]).call)
-  end
-
   def update
-    respond_with_mutation(Sprints::UpdateService.new(@team, current_user, id: params[:id], sprint: sprint_params).call)
+    response = Sprints::UpdateService.new(@team, current_user, id: params[:id], sprint: sprint_params).call
+    # The show page edits description / plan dates inline via fetch with
+    # Accept: application/json; no HTML form targets this action anymore.
+    if request.format.json?
+      if response.success?
+        render json: { message: response.message }
+      else
+        render json: { error: response.message }, status: response.http_status || 422
+      end
+    else
+      respond_with_mutation(response)
+    end
   end
 
   def destroy

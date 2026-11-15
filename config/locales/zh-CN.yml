@@ -2540,10 +2540,8 @@ zh-CN:
     actions:
       complete: 完成迭代
       create: 创建迭代
-      edit: 编辑迭代
       new: 新建迭代
       reopen: 重新打开
-      save: 保存修改
       start: 开始迭代
     card:
       done: 已完成
@@ -2558,12 +2556,11 @@ zh-CN:
       move_to_sprint_html: 将未完成工单移入 <em><strong>%{title}</strong></em>
       title: 完成迭代
       unfinished_notice: 该迭代还有 %{count} 个未完成的工单。
+    date_edit_hint: 点击选择日期
     days_overdue: 已逾期 %{count} 天
     days_remaining: 剩余 %{count} 天
     delete_confirm_html: 确认删除 <em><strong>%{title}</strong></em>？其中的工单将回到待办列表。
-    edit:
-      basics: 基本信息
-      schedule_hint: 结束日期不能早于开始日期。
+    description_edit_hint: 点击编辑描述
     errors:
       active_sprint_exists: 已有正在进行中的迭代，请先完成它。
       invalid_move_target: 目标迭代无效。
@@ -2585,6 +2582,7 @@ zh-CN:
       reopened: 迭代已重新打开。
       started: 迭代已开始。
       updated: 迭代更新成功。
+    no_description: 暂无描述
     no_sprints_in_view: 当前分类下暂无迭代。
     no_tickets: 该迭代暂未分配工单。
     placeholders:
@@ -2617,7 +2615,6 @@ zh-CN:
       completed: 已完成
       planned: 待规划
     ticket_count: "%{count} 个工单"
-    ticket_progress: 已完成 %{completed} / %{total}
     title: 迭代
   teams:
     dashboard:

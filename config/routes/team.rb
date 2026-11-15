@@ -45,7 +45,6 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   patch  'sprints/move_tickets', to: 'team_sprints#move_tickets', as: :move_tickets_team_sprints
   get    'sprints/new',          to: 'team_sprints#new',          as: :new_team_sprint
   post   'sprints',              to: 'team_sprints#create',       as: :team_sprints
-  get    'sprints/:id/edit',     to: 'team_sprints#edit',         as: :edit_team_sprint,     constraints: { id: /\d+/ }
   post   'sprints/:id/start',    to: 'team_sprints#start',        as: :start_team_sprint,    constraints: { id: /\d+/ }
   post   'sprints/:id/complete', to: 'team_sprints#complete',     as: :complete_team_sprint, constraints: { id: /\d+/ }
   post   'sprints/:id/reopen',   to: 'team_sprints#reopen',       as: :reopen_team_sprint,   constraints: { id: /\d+/ }

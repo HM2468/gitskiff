@@ -12,10 +12,15 @@
    percent     = total.zero? ? 0 : (done * 100.0 / total).round
    remaining   = @sprint.remaining_days
    duration    = (@sprint.end_date - @sprint.start_date).to_i + 1 if @sprint.start_date && @sprint.end_date
-   segments    = [ [ done, 'bg-emerald-500' ], [ in_progress, 'bg-sky-500' ], [ todo, 'bg-gray-300' ], [ rejected, 'bg-gray-200' ] ] %>
+   segments    = [ [ done, 'bg-emerald-500' ], [ in_progress, 'bg-sky-500' ], [ todo, 'bg-gray-300' ], [ rejected, 'bg-gray-200' ] ]
+   # Completed sprint data is frozen — no inline editing then
+   editable    = @can_update && !@sprint.completed? %>
 <%# Detail page: flat header with every action visible (no list-card
-    box, no action menu), slim progress strip, then the tickets table %>
-<main class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8 <%= 'pb-20' if @tickets.total_pages > 1 %>">
+    box, no action menu), slim progress strip, then the tickets table.
+    Description and plan dates are edited in place (sprint-edit
+    controller) — there is no standalone edit page. %>
+<main class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8 <%= 'pb-20' if @tickets.total_pages > 1 %>"
+      <% if editable %>data-controller="sprint-edit" data-sprint-edit-url-value="<%= team_sprint_update_path(team_path, @sprint) %>"<% end %>>
   <header class="mb-6">
     <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
       <div class="min-w-0">
@@ -24,7 +29,32 @@
           <%= sprint_status_badge(@sprint) %>
         </div>
         <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-          <% if sprint_date_range(@sprint).present? %>
+          <% if editable %>
+            <%# Each plan date is its own fixed slot: click opens the
+                picker, picking a date saves it immediately (no explicit
+                Save step) %>
+            <span class="inline-flex items-center gap-1">
+              <%= remix_icon(:calendar) %>
+              <% [ [ :start_date, @sprint.start_date ], [ :end_date, @sprint.end_date ] ].each_with_index do |(field, date), index| %>
+                <% if index > 0 %><span class="text-gray-400">–</span><% end %>
+                <span data-controller="datepicker"
+                      data-datepicker-mode-value="single"
+                      data-datepicker-alt-format-value="Y-m-d"
+                      data-datepicker-max-date-value="2099-12-31"
+                      data-action="datepicker:date-change->sprint-edit#dateChanged"
+                      class="tooltip-wrap inline-flex items-center rounded px-0.5 hover:bg-gray-100">
+                  <%# Instant hover hint (shared tooltip-tip) — a native
+                      title tooltip needs seconds and reads as broken %>
+                  <span class="tooltip-tip"><%= t('sprints.date_edit_hint') %></span>
+                  <span data-datepicker-target="display"
+                        data-placeholder="<%= t("sprints.fields.#{field}") %>"
+                        class="whitespace-nowrap <%= 'text-gray-400' unless date %>"><%= date ? l(date) : t("sprints.fields.#{field}") %></span>
+                  <input type="text" name="sprint[<%= field %>]" value="<%= date&.iso8601 %>"
+                         data-datepicker-target="input" class="sr-only" readonly>
+                </span>
+              <% end %>
+            </span>
+          <% elsif sprint_date_range(@sprint).present? %>
             <span class="inline-flex items-center gap-1"><%= remix_icon(:calendar) %><%= sprint_date_range(@sprint) %></span>
           <% end %>
           <% if duration %>
@@ -54,8 +84,8 @@
           <%= link_to t('sprints.planning.title'), team_sprints_planning_path(team_path, sprint_id: @sprint.id),
                 class: 'btn btn-secondary' %>
           <div data-controller="modal">
-            <button type="button" class="btn btn-primary" data-action="click->modal#open">
-              <%= remix_icon(:sprint_complete, extra_class: 'mr-1') %><span><%= t('sprints.actions.complete') %></span>
+            <button type="button" class="btn btn-secondary" data-action="click->modal#open">
+              <%= t('sprints.actions.complete') %>
             </button>
             <%= render 'team_sprints/complete_dialog', sprint: @sprint, team_path: team_path,
                        planned_sprints: @planned_sprints %>
@@ -68,9 +98,6 @@
             <%= t('sprints.actions.reopen') %>
           <% end %>
         <% end %>
-        <% if @can_update && !@sprint.completed? %>
-          <%= link_to t('sprints.actions.edit'), edit_team_sprint_path(team_path, @sprint), class: 'btn btn-secondary' %>
-        <% end %>
         <% if @can_destroy %>
           <%= button_to delete_team_sprint_path(team_path, @sprint), method: :delete,
                 class: 'btn btn-danger-outline',
@@ -81,7 +108,28 @@
       </div>
     </div>
 
-    <% if @sprint.description.present? %>
+    <% if editable %>
+      <%# Inline description editor (sprint-edit controller) %>
+      <div data-sprint-edit-target="descriptionView"
+           class="tooltip-wrap -mx-3 mt-3 max-w-3xl cursor-text rounded-md px-3 py-1 text-sm text-gray-600 hover:bg-gray-100"
+           data-action="click->sprint-edit#editDescription">
+        <%# Same instant hover hint as the date slots; --right pins it to
+            the block's left edge instead of the center of a wide block %>
+        <span class="tooltip-tip tooltip-tip--right"><%= t('sprints.description_edit_hint') %></span>
+        <p class="whitespace-pre-wrap <%= 'text-gray-400' if @sprint.description.blank? %>"><%= @sprint.description.presence || t('sprints.no_description') %></p>
+      </div>
+      <div data-sprint-edit-target="descriptionEdit" class="mt-3 hidden max-w-3xl">
+        <textarea rows="4" name="sprint[description]" class="form-input form-input-borderless w-full"
+                  placeholder="<%= t('sprints.placeholders.description') %>"
+                  data-original-value="<%= @sprint.description %>"><%= @sprint.description %></textarea>
+        <div class="mt-2 flex items-center gap-2">
+          <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :button,
+                data: { action: 'sprint-edit#saveDescription' } %>
+          <%= ui_button t('common.cancel'), variant: :secondary, size: :sm, type: :button,
+                data: { action: 'sprint-edit#cancelDescription' } %>
+        </div>
+      </div>
+    <% elsif @sprint.description.present? %>
       <p class="mt-3 max-w-3xl whitespace-pre-wrap text-sm text-gray-600"><%= @sprint.description %></p>
     <% end %>
   </header>

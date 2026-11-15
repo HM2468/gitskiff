@@ -1,10 +1,9 @@
-<%# Sprint create / edit form.
+<%# Sprint create form (editing happens inline on the show page).
     Locals: sprint; optional in_dialog (renders cancel as modal close, anchors flatpickr to dialog) %>
 <% team_path = @team.complete_path.presence || @team.path %>
 <% in_dialog = local_assigns.fetch(:in_dialog, false) %>
-<% url = sprint.persisted? ? team_sprint_update_path(team_path, sprint) : team_sprints_path(team_path) %>
 
-<%= form_with model: sprint, url: url, method: sprint.persisted? ? :patch : :post, class: 'space-y-5' do |form| %>
+<%= form_with model: sprint, url: team_sprints_path(team_path), class: 'space-y-5' do |form| %>
   <div>
     <%= form.label :title, t('sprints.fields.title'), class: 'form-label' %>
     <%= form.text_field :title, required: true, autofocus: true, class: 'form-input form-input-borderless mt-1 w-full', placeholder: t('sprints.placeholders.title') %>
@@ -39,8 +38,8 @@
     <% if in_dialog %>
       <button type="button" class="btn btn-secondary" data-action="click->modal#close"><%= t('shared.cancel') %></button>
     <% else %>
-      <%= link_to t('common.cancel'), sprint.persisted? ? team_sprint_path(team_path, sprint) : team_home_sprints_path(team_path), class: 'btn btn-default' %>
+      <%= link_to t('common.cancel'), team_home_sprints_path(team_path), class: 'btn btn-default' %>
     <% end %>
-    <%= form.submit sprint.persisted? ? t('sprints.actions.save') : t('sprints.actions.create'), class: 'btn btn-primary cursor-pointer' %>
+    <%= form.submit t('sprints.actions.create'), class: 'btn btn-primary cursor-pointer' %>
   </div>
 <% end %>

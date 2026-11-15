@@ -58,6 +58,8 @@ export default class extends Controller {
         this.updateDisplay(selectedDates)
         if (this.modeValue === "range" && selectedDates.length === 2) {
           this.handleRangeChange(selectedDates)
+        } else if (this.modeValue === "single" && selectedDates.length === 1) {
+          this._dispatchDateChange(selectedDates[0])
         }
       }
     }
@@ -134,6 +136,12 @@ export default class extends Controller {
       const form = this.element.closest("form")
       if (form) form.requestSubmit()
     }
+  }
+
+  // Single-date display pickers (e.g. inline sprint date editing) listen
+  // for this to save the picked date; detail.date is the "Y-m-d" value.
+  _dispatchDateChange(date) {
+    this.dispatch("date-change", { bubbles: true, detail: { date: this._formatDate(date) } })
   }
 
   disconnect() {

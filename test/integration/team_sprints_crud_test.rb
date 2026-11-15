@@ -73,7 +73,15 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     # The active sprint's lifecycle actions are visible buttons in the
     # page header — Complete opens the rollover dialog directly
     assert_select "button[data-action='click->modal#open']"
-    assert_select "a[href='/#{team.path}/sprints/#{sprint.id}/edit']"
+    # Editing happens inline on this page — the standalone edit page is gone
+    assert_select "a[href='/#{team.path}/sprints/#{sprint.id}/edit']", 0
+    assert_select "[data-sprint-edit-target='descriptionView']"
+    assert_select "[data-sprint-edit-target='descriptionEdit'] textarea[name='sprint[description]']"
+    # Plan dates are immediate-save picker slots: shared datepicker in
+    # display mode, one fixed area per date, wired to sprint-edit#dateChanged
+    assert_select "input[name='sprint[start_date]'][data-datepicker-target='input']"
+    assert_select "input[name='sprint[end_date]'][data-datepicker-target='input']"
+    assert_select "[data-action='datepicker:date-change->sprint-edit#dateChanged']", 2
 
     # Sprint rows offer "remove from sprint", never a delete: the row
     # action posts to the planning move endpoint with a blank sprint_id
@@ -87,16 +95,20 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/#{team.path}/home/sprints"
     assert_nil ticket.reload.sprint_id
 
-    # Settings-style edit page: two section cards, one PATCH form
-    get "/#{team.path}/sprints/#{sprint.id}/edit"
+    # The inline editors save via JSON PATCH (fetch from the sprint-edit
+    # controller); the reply carries the flash message. Dates save one
+    # field at a time — picking a date in the picker PATCHes it at once.
+    patch "/#{team.path}/sprints/#{sprint.id}",
+          params: { sprint: { description: 'Inline edited' } }, as: :json
     assert_response :success
-    assert_select "form[action='/#{team.path}/sprints/#{sprint.id}'][method='post']" do
-      assert_select "input[name='sprint[title]']"
-      assert_select "textarea[name='sprint[description]']"
-      assert_select "input[name='sprint[start_date]']"
-      assert_select "input[name='sprint[end_date]']"
-    end
+    assert_equal 'Inline edited', sprint.reload.description
 
+    patch "/#{team.path}/sprints/#{sprint.id}",
+          params: { sprint: { end_date: '2026-10-15' } }, as: :json
+    assert_response :success
+    assert_equal Date.new(2026, 10, 15), sprint.reload.end_date
+
+    # HTML PATCH still works as a fallback and redirects back to the sprint
     patch "/#{team.path}/sprints/#{sprint.id}", params: {
       sprint: { title: "#{sprint.title} updated" }
     }

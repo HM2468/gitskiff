@@ -2782,10 +2782,8 @@ en:
     actions:
       complete: Complete sprint
       create: Create sprint
-      edit: Edit sprint
       new: New sprint
       reopen: Reopen sprint
-      save: Save changes
       start: Start sprint
     card:
       done: Done
@@ -2804,6 +2802,7 @@ en:
       unfinished_notice:
         one: There is %{count} unfinished ticket in this sprint.
         other: There are %{count} unfinished tickets in this sprint.
+    date_edit_hint: Click to pick a date
     days_overdue:
       one: "%{count} day overdue"
       other: "%{count} days overdue"
@@ -2812,9 +2811,7 @@ en:
       other: "%{count} days left"
     delete_confirm_html: Delete <em><strong>%{title}</strong></em>? Its tickets will
       return to the backlog.
-    edit:
-      basics: Basic information
-      schedule_hint: The end date must be on or after the start date.
+    description_edit_hint: Click to edit the description
     errors:
       active_sprint_exists: Another sprint is already active. Complete it first.
       invalid_move_target: The target sprint is invalid.
@@ -2836,6 +2833,7 @@ en:
       reopened: Sprint was reopened.
       started: Sprint was started.
       updated: Sprint was updated.
+    no_description: No description
     no_sprints_in_view: No sprints in this view yet.
     no_tickets: No tickets are assigned to this sprint.
     placeholders:
@@ -2879,7 +2877,6 @@ en:
     ticket_count:
       one: "%{count} ticket"
       other: "%{count} tickets"
-    ticket_progress: "%{completed} of %{total} completed"
     title: Sprints
   teams:
     dashboard:
