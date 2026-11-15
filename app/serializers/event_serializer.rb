@@ -23,7 +23,7 @@ class EventSerializer
     next nil unless o.repo
 
     {
-      name_with_namespace: o.repo.name_with_namespace,
+      path_with_namespace: o.repo.path_with_namespace,
       path:                "/#{o.repo.path_with_namespace}"
     }
   end
@@ -59,12 +59,15 @@ class EventSerializer
 
     type       = event_action[:type].to_s
     action_key = event.action_name.to_s
-    repo       = event.repo ? { 'path' => "/#{event.repo.path_with_namespace}", 'name_with_namespace' => event.repo.name_with_namespace } : nil
+    # Label the repo with its routed path, not name_with_namespace — the
+    # namespace prefix there is the team display name ("Demo Team"), which
+    # is not the namespace segment of the href and reads as a wrong path.
+    repo       = event.repo ? { 'path' => "/#{event.repo.path_with_namespace}", 'path_with_namespace' => event.repo.path_with_namespace } : nil
 
     case type
     when 'push'
       verb = I18n.t('home.dashboard.feed.push_to')
-      repo ? "#{verb} <a href=\"#{repo['path']}\" class=\"text-blue-500 hover:underline\">#{repo['name_with_namespace']}</a>"
+      repo ? "#{verb} <a href=\"#{repo['path']}\" class=\"text-blue-500 hover:underline\">#{repo['path_with_namespace']}</a>"
            : I18n.t('home.dashboard.feed.pushed_code')
 
     when 'comment'
@@ -79,7 +82,7 @@ class EventSerializer
     else
       verb         = action_verb(action_key)
       target_label = I18n.t("home.dashboard.feed.target_label.#{type}", default: type.humanize.downcase)
-      repo ? "#{verb} #{target_label} <a href=\"#{repo['path']}\" class=\"text-blue-500 hover:underline\">#{repo['name_with_namespace']}</a>"
+      repo ? "#{verb} #{target_label} <a href=\"#{repo['path']}\" class=\"text-blue-500 hover:underline\">#{repo['path_with_namespace']}</a>"
            : "#{verb} #{target_label}"
     end
   end
@@ -293,14 +296,5 @@ class EventSerializer
     else
       { type: record.class.name.underscore, id: record.id, name: record.try(:name) }
     end
-  end
-
-  def repo_info(repo)
-    return nil unless repo
-
-    {
-      name_with_namespace: repo.name_with_namespace,
-      path:                "/#{repo.path_with_namespace}"
-    }
   end
 end

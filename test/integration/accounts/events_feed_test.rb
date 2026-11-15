@@ -77,4 +77,21 @@ class EventsFeedIntegrationTest < IntegrationTests::TestCase
     get "/#{repo.path_with_namespace}/pull/#{pr.iid}"
     assert_response :success
   end
+
+  def test_repo_labels_use_the_routed_path_not_the_team_display_name
+    # name_with_namespace prefixes the namespace display name (the team NAME,
+    # e.g. "Demo Team"), which is not the namespace segment of the repo URL.
+    # The feed must label the repo with path_with_namespace so the link text
+    # and the href agree.
+    team.update_columns(name: 'itest feed display name')
+    pr_event
+    sign_in owner
+
+    get "/profile/#{owner.username}/events"
+    assert_response :success
+
+    repo_label = repo.reload.path_with_namespace
+    assert_includes response.body, ">#{repo_label}</a>"
+    refute_includes response.body, 'itest feed display name'
+  end
 end
