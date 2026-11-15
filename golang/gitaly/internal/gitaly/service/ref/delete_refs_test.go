@@ -1,17 +1,22 @@
 package ref
 
 import (
+	"io/fs"
+	"os"
+	"path/filepath"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitskiff.dev/gitaly/v15/internal/git"
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
+	"gitskiff.dev/gitaly/v15/internal/git/updateref"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service"
 	hookservice "gitskiff.dev/gitaly/v15/internal/gitaly/service/hook"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service/repository"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
 	"gitskiff.dev/gitaly/v15/internal/grpc/metadata"
+	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
@@ -147,13 +152,138 @@ func TestDeleteRefs_invalidRefFormat(t *testing.T) {
 
 	request := &gitalypb.DeleteRefsRequest{
 		Repository: repo,
-		Refs:       [][]byte{[]byte(`refs\tails\invalid-ref-format`)},
+		Refs:       [][]byte{[]byte(`refs invalid-ref-format`)},
 	}
 
-	_, err := client.DeleteRefs(ctx, request)
-	require.NotNil(t, err)
+	response, err := client.DeleteRefs(ctx, request)
 
-	assert.Contains(t, err.Error(), "invalid reference format")
+	require.Nil(t, response)
+	testhelper.RequireGrpcError(t, structerr.NewInvalidArgument("invalid references").WithDetail(
+		&gitalypb.DeleteRefsError{
+			Error: &gitalypb.DeleteRefsError_InvalidFormat{
+				InvalidFormat: &gitalypb.InvalidRefFormatError{
+					Refs: request.GetRefs(),
+				},
+			},
+		},
+	), err)
+}
+
+func TestDeleteRefs_refLocked(t *testing.T) {
+	t.Parallel()
+
+	ctx := testhelper.Context(t)
+	cfg, repoProto, repoPath, client := setupRefService(ctx, t)
+
+	oldValue := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+	newValue := gittest.WriteCommit(t, cfg, repoPath, gittest.WithMessage("new"))
+
+	repo := localrepo.NewTestRepo(t, cfg, repoProto)
+
+	// Prepare a reference update that locks refs/heads/master, but don't commit it so
+	// that the reference stays locked.
+	updater, err := updateref.New(ctx, repo)
+	require.NoError(t, err)
+	defer testhelper.MustClose(t, updater)
+
+	require.NoError(t, updater.Start())
+	require.NoError(t, updater.Update(
+		git.ReferenceName("refs/heads/master"),
+		newValue,
+		oldValue,
+	))
+	require.NoError(t, updater.Prepare())
+
+	response, err := client.DeleteRefs(ctx, &gitalypb.DeleteRefsRequest{
+		Repository: repoProto,
+		Refs:       [][]byte{[]byte("refs/heads/master")},
+	})
+
+	// For reftable there is only table level locking and hence no
+	// reference value is provided.
+	expectedRefs := gittest.FilesOrReftables([]byte("refs/heads/master"), nil)
+
+	require.Nil(t, response)
+	testhelper.RequireGrpcError(t,
+		structerr.NewAborted("cannot lock references").
+			WithDetail(&gitalypb.DeleteRefsError{
+				Error: &gitalypb.DeleteRefsError_ReferencesLocked{
+					ReferencesLocked: &gitalypb.ReferencesLockedError{
+						Refs: [][]byte{expectedRefs},
+					},
+				},
+			}), err)
+}
+
+func TestDeleteRefs_packedRefsLocked(t *testing.T) {
+	t.Parallel()
+
+	ctx := testhelper.Context(t)
+	cfg, repoProto, repoPath, client := setupRefService(ctx, t)
+
+	gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+	// Pack the references so that deleting them needs the packed-refs lock.
+	gittest.Exec(t, cfg, "-C", repoPath, "pack-refs", "--all")
+
+	// Emulate a concurrent writer holding the lock on the packed references.
+	lockFile := gittest.FilesOrReftables("packed-refs.lock", "reftable/tables.list.lock")
+	require.NoError(t, os.WriteFile(filepath.Join(repoPath, lockFile), nil, fs.ModePerm))
+
+	response, err := client.DeleteRefs(ctx, &gitalypb.DeleteRefsRequest{
+		Repository: repoProto,
+		Refs:       [][]byte{[]byte("refs/heads/master")},
+	})
+
+	require.Nil(t, response)
+
+	// The lock covers the whole packed-refs file, so no reference name is reported.
+	testhelper.RequireGrpcError(t,
+		structerr.NewAborted("cannot lock references").
+			WithDetail(&gitalypb.DeleteRefsError{
+				Error: &gitalypb.DeleteRefsError_ReferencesLocked{
+					ReferencesLocked: &gitalypb.ReferencesLockedError{
+						Refs: gittest.FilesOrReftables[[][]byte](nil, [][]byte{nil}),
+					},
+				},
+			}), err)
+}
+
+func TestDeleteRefs_referenceConflict(t *testing.T) {
+	t.Parallel()
+
+	ctx := testhelper.Context(t)
+	cfg, repoProto, repoPath, client := setupRefService(ctx, t)
+	commitID := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+
+	// A reference that sits where git expects a directory for the references below it. This is
+	// the file-directory conflict: `refs/merge-requests/1` and `refs/merge-requests/1/head`
+	// cannot coexist, so git refuses to touch the latter while the former exists, even when
+	// the request only deletes.
+	gittest.WriteRef(t, cfg, repoPath, "refs/merge-requests/1", commitID)
+	gittest.Exec(t, cfg, "-C", repoPath, "pack-refs", "--all")
+
+	response, err := client.DeleteRefs(ctx, &gitalypb.DeleteRefsRequest{
+		Repository: repoProto,
+		Refs:       [][]byte{[]byte("refs/merge-requests/1/head")},
+	})
+
+	require.Nil(t, response)
+
+	testhelper.RequireGrpcError(t,
+		structerr.NewFailedPrecondition("unable to prepare: file directory conflict").
+			WithDetail(&gitalypb.DeleteRefsError{
+				Error: &gitalypb.DeleteRefsError_ReferenceConflict{
+					ReferenceConflict: &gitalypb.ReferenceConflictError{
+						ExistingReferenceName:    []byte("refs/merge-requests/1"),
+						ConflictingReferenceName: []byte("refs/merge-requests/1/head"),
+					},
+				},
+			}), err)
+
+	// The batch is all or nothing: the reference that was in the way is untouched.
+	refs, err := localrepo.NewTestRepo(t, cfg, repoProto).GetReferences(ctx, "refs/merge-requests/")
+	require.NoError(t, err)
+	require.Contains(t, refs, git.NewReference("refs/merge-requests/1", commitID))
 }
 
 func TestDeleteRefs_validation(t *testing.T) {

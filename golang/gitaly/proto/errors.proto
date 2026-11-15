@@ -98,6 +98,17 @@ message ReferenceExistsError {
   string oid = 2;
 }
 
+// ReferenceConflictError is an error returned when a reference cannot be created because
+// an existing reference occupies part of its path, or the other way around. Git stores
+// references as files, so `refs/foo` and `refs/foo/bar` cannot both exist.
+message ReferenceConflictError {
+  // existing_reference_name is the name of the reference that already exists and is in the way.
+  bytes existing_reference_name = 1;
+  // conflicting_reference_name is the name of the reference that could not be created
+  // because of the existing reference.
+  bytes conflicting_reference_name = 2;
+}
+
 // ReferenceNotFoundError is an error returned when a reference that ought to exist does not exist.
 message ReferenceNotFoundError {
   // reference_name is the name of the reference that does not exist.

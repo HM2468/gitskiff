@@ -45,13 +45,33 @@ func (s *server) DeleteRefs(ctx context.Context, in *gitalypb.DeleteRefsRequest)
 
 	voteHash := voting.NewVoteHash()
 
+	var invalidRefnames [][]byte
+
+	for _, ref := range refnames {
+		if err := git.ValidateRevision([]byte(ref)); err != nil {
+			invalidRefnames = append(invalidRefnames, []byte(ref))
+		}
+	}
+
+	if len(invalidRefnames) > 0 {
+		return nil, structerr.NewInvalidArgument("invalid references").WithDetail(
+			&gitalypb.DeleteRefsError{
+				Error: &gitalypb.DeleteRefsError_InvalidFormat{
+					InvalidFormat: &gitalypb.InvalidRefFormatError{
+						Refs: invalidRefnames,
+					},
+				},
+			},
+		)
+	}
+
 	if err := updater.Start(); err != nil {
 		return nil, structerr.NewInternal("start reference transaction: %w", err)
 	}
 
 	for _, ref := range refnames {
 		if err := updater.Delete(ref); err != nil {
-			return &gitalypb.DeleteRefsResponse{GitError: err.Error()}, nil
+			return nil, structerr.NewInternal("unable to delete refs: %w", err)
 		}
 
 		if _, err := voteHash.Write([]byte(ref.String() + "\n")); err != nil {
@@ -60,9 +80,42 @@ func (s *server) DeleteRefs(ctx context.Context, in *gitalypb.DeleteRefsRequest)
 	}
 
 	if err := updater.Prepare(); err != nil {
-		return &gitalypb.DeleteRefsResponse{
-			GitError: fmt.Sprintf("unable to delete refs: %s", err.Error()),
-		}, nil
+		// A locked reference or a locked packed-refs file both mean that a concurrent writer holds
+		// a lock we would need. Both are transient, so the caller may retry. The packed-refs lock
+		// covers the whole file, so there is no reference to report in that case.
+		var lockedRefs [][]byte
+		var alreadyLockedErr updateref.AlreadyLockedError
+		var conflictErr updateref.FileDirectoryConflictError
+		if errors.As(err, &conflictErr) {
+			// An existing reference occupies part of the path of a reference we are
+			// deleting, such as `refs/foo` and `refs/foo/bar`. The repository's state
+			// forbids the request and retrying it unchanged cannot succeed, so this is
+			// not a fault of Gitaly.
+			return nil, structerr.NewFailedPrecondition("unable to prepare: %w", err).WithDetail(
+				&gitalypb.DeleteRefsError{
+					Error: &gitalypb.DeleteRefsError_ReferenceConflict{
+						ReferenceConflict: &gitalypb.ReferenceConflictError{
+							ExistingReferenceName:    []byte(conflictErr.ExistingReferenceName),
+							ConflictingReferenceName: []byte(conflictErr.ConflictingReferenceName),
+						},
+					},
+				},
+			)
+		} else if errors.As(err, &alreadyLockedErr) {
+			lockedRefs = [][]byte{[]byte(alreadyLockedErr.ReferenceName)}
+		} else if !errors.Is(err, updateref.ErrPackedRefsLocked) {
+			return nil, structerr.NewInternal("unable to prepare: %w", err)
+		}
+
+		return nil, structerr.NewAborted("cannot lock references").WithDetail(
+			&gitalypb.DeleteRefsError{
+				Error: &gitalypb.DeleteRefsError_ReferencesLocked{
+					ReferencesLocked: &gitalypb.ReferencesLockedError{
+						Refs: lockedRefs,
+					},
+				},
+			},
+		)
 	}
 
 	vote, err := voteHash.Vote()
@@ -79,11 +132,7 @@ func (s *server) DeleteRefs(ctx context.Context, in *gitalypb.DeleteRefsRequest)
 	}
 
 	if err := updater.Commit(); err != nil {
-		// TODO: We should be able to easily drop this error here and return a real error as
-		// soon as we always use proper locking semantics in git-update-ref(1). All locking
-		// issues would be catched when `Prepare()`ing the changes already, so a fail
-		// afterwards would hint at a real unexpected error.
-		return &gitalypb.DeleteRefsResponse{GitError: fmt.Sprintf("unable to delete refs: %s", err.Error())}, nil
+		return nil, structerr.NewInternal("unable to commit: %w", err)
 	}
 
 	if err := transaction.VoteOnContext(ctx, s.txManager, vote, voting.Committed); err != nil {

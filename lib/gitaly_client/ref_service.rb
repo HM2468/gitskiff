@@ -111,6 +111,24 @@ module GitalyClient
       response = GitalyClient.call(@repository.storage, :ref_service, :delete_refs, request, timeout: GitalyClient.medium_timeout)
 
       raise GitObject::Repository::GitError, response.git_error if response.git_error.present?
+    rescue GRPC::BadStatus => e
+      detailed_error = decode_detailed_error(e)
+
+      case detailed_error&.error
+      when :invalid_format
+        raise GitObject::InvalidRefFormatError, "references have an invalid format: #{detailed_error.invalid_format.refs.join(',')}"
+      when :references_locked
+        raise GitObject::ReferencesLockedError
+      when :reference_conflict
+        conflict = detailed_error.reference_conflict
+
+        raise GitObject::ReferenceConflictError.new(
+          existing_reference_name: conflict.existing_reference_name,
+          conflicting_reference_name: conflict.conflicting_reference_name
+        )
+      else
+        raise e
+      end
     end
 
     # Limit: 0 implies no limit, thus all tag names will be returned

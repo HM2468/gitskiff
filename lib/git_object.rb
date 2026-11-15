@@ -24,6 +24,20 @@ module GitObject
   OSError = Class.new(BaseError)
   UnknownRef = Class.new(BaseError)
   CommandTimedOut = Class.new(CommandError)
+  InvalidRefFormatError = Class.new(BaseError)
+  ReferencesLockedError = Class.new(BaseError)
+
+  # Raised when a reference update is refused because an existing reference
+  # occupies part of its path, e.g. `refs/foo` and `refs/foo/bar`.
+  class ReferenceConflictError < BaseError
+    attr_reader :existing_reference_name, :conflicting_reference_name
+
+    def initialize(existing_reference_name:, conflicting_reference_name:)
+      @existing_reference_name = existing_reference_name
+      @conflicting_reference_name = conflicting_reference_name
+      super("reference #{conflicting_reference_name} conflicts with existing reference #{existing_reference_name}")
+    end
+  end
 
   PRUNE_EXPIRE = [
     '10.minutes.ago',

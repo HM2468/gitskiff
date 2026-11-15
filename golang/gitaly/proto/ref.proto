@@ -440,6 +440,10 @@ message DeleteRefsError {
     // references_locked is returned when the references to be deleted are already
     // locked by another process.
     ReferencesLockedError references_locked = 2;
+    // reference_conflict is returned when git refuses a deletion because a reference
+    // in the batch conflicts with an existing reference, such as `refs/foo/bar`
+    // while a reference `refs/foo` exists.
+    ReferenceConflictError reference_conflict = 3;
   }
 }
 
