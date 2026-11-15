@@ -1,3 +1,53 @@
 <% content_for :title, "#{@team.name} · #{t('sprints.actions.edit')}" %>
 <% content_for :sidebar_tab, 'sprints' %>
-<main class="mx-auto w-full max-w-3xl px-6 py-6 lg:px-8"><div class="rounded-lg border border-gray-200 bg-white p-6"><h1 class="mb-6 page-title"><%= t('sprints.actions.edit') %></h1><%= render 'form', sprint: @sprint %></div></main>
+<% team_path = @team.complete_path.presence || @team.path %>
+
+<%# Settings-style edit page: one form, two section cards (basics +
+    schedule), mirroring team_settings/general.html.erb %>
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
+  <h2 class="page-title mb-6"><%= t('sprints.actions.edit') %></h2>
+
+  <%= form_with model: @sprint, url: team_sprint_update_path(team_path, @sprint), method: :patch do |f| %>
+    <%# Basics %>
+    <div class="border border-gray-200 rounded-lg p-6 mb-6">
+      <h3 class="text-base font-semibold text-gray-800 mb-4"><%= t('sprints.edit.basics') %></h3>
+      <div class="max-w-2xl space-y-4">
+        <%= ui_input :title, f: f, label: t('sprints.fields.title'), required: true,
+              autofocus: true, placeholder: t('sprints.placeholders.title'),
+              extra_class: 'form-input-borderless' %>
+        <%= ui_textarea :description, f: f, label: t('sprints.fields.description'),
+              rows: 4, placeholder: t('sprints.placeholders.description'),
+              extra_class: 'form-input-borderless' %>
+      </div>
+    </div>
+
+    <%# Schedule %>
+    <div class="border border-gray-200 rounded-lg p-6 mb-6">
+      <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('sprints.fields.schedule') %></h3>
+      <p class="text-sm text-gray-500 mb-4"><%= t('sprints.edit.schedule_hint') %></p>
+      <div class="max-w-2xl">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <%= f.label :start_date, t('sprints.fields.start_date'), class: 'form-label' %>
+            <div class="mt-1">
+              <%= render 'shared/date_picker', name: 'sprint[start_date]',
+                    value: @sprint.start_date&.iso8601,
+                    alt_input_class: 'form-input form-input-borderless w-full cursor-pointer' %>
+            </div>
+          </div>
+          <div>
+            <%= f.label :end_date, t('sprints.fields.end_date'), class: 'form-label' %>
+            <div class="mt-1">
+              <%= render 'shared/date_picker', name: 'sprint[end_date]',
+                    value: @sprint.end_date&.iso8601,
+                    alt_input_class: 'form-input form-input-borderless w-full cursor-pointer' %>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6">
+          <%= ui_button t('sprints.actions.save'), variant: :primary, type: :submit %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</main>

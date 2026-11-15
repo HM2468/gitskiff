@@ -2787,7 +2787,6 @@ en:
       reopen: Reopen sprint
       save: Save changes
       start: Start sprint
-      view: View details
     card:
       done: Done
       duration:
@@ -2813,6 +2812,9 @@ en:
       other: "%{count} days left"
     delete_confirm_html: Delete <em><strong>%{title}</strong></em>? Its tickets will
       return to the backlog.
+    edit:
+      basics: Basic information
+      schedule_hint: The end date must be on or after the start date.
     errors:
       active_sprint_exists: Another sprint is already active. Complete it first.
       invalid_move_target: The target sprint is invalid.

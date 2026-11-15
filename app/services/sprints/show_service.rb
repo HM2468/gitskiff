@@ -13,6 +13,10 @@ module Sprints
       success(payload: {
         sprint:,
         tickets:,
+        # { phase => active-ticket count }, the same breakdown the list-page
+        # sprint cards render
+        phase_counts: Ticket.active.where(sprint_id: sprint.id).joins(:ticket_state)
+                            .group('ticket_states.phase').count,
         planned_sprints: team.sprints.planned.where.not(id: sprint.id)
                              .order(Arel.sql('start_date ASC NULLS LAST'), created_at: :asc),
         can_update: can?(current_user, :update_sprint, team),

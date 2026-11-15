@@ -33,6 +33,7 @@ class TeamSprintsController < ApplicationController
     render_service(Sprints::ShowService.new(@team, current_user, id: params[:id], page: params[:page]).call) do |payload|
       @sprint = payload[:sprint]
       @tickets = payload[:tickets]
+      @phase_counts = payload[:phase_counts]
       @planned_sprints = payload[:planned_sprints]
       @can_update = payload[:can_update]
       @can_destroy = payload[:can_destroy]

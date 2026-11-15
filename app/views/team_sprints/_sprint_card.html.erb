@@ -1,4 +1,5 @@
-<%# One card in the sprint grid.
+<%# One card in the sprint grid. The whole card is clickable (stretched
+    link on the title); interactive controls sit in z-10 layers above it.
     Locals: sprint, team_path, phases ({ phase => ticket count }), planned_sprints, can_update, can_destroy %>
 <% total       = phases.values.sum
    done        = phases['closed'].to_i
@@ -9,15 +10,16 @@
    remaining   = sprint.remaining_days
    duration    = (sprint.end_date - sprint.start_date).to_i + 1 if sprint.start_date && sprint.end_date
    segments    = [ [ done, 'bg-emerald-500' ], [ in_progress, 'bg-sky-500' ], [ todo, 'bg-gray-300' ], [ rejected, 'bg-gray-200' ] ]
-   has_actions = can_update && !sprint.completed? %>
+   show_start  = can_update && sprint.planned? %>
 
-<article class="flex flex-col rounded-xl border bg-white transition-shadow hover:shadow-md <%= sprint.active? ? 'border-sky-200 ring-1 ring-sky-100' : 'border-gray-200' %>">
+<article class="relative flex flex-col rounded-xl border bg-white transition-shadow hover:shadow-md <%= sprint.active? ? 'border-sky-200 ring-1 ring-sky-100' : 'border-gray-200' %>">
   <div class="flex-1 p-5">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
+          <%# after:inset-0 stretches this link over the whole card %>
           <%= link_to sprint.title, team_sprint_path(team_path, sprint),
-                class: 'truncate section-title hover:text-blue-600' %>
+                class: "truncate section-title hover:text-blue-600 after:absolute after:inset-0 after:content-['']" %>
           <%= sprint_status_badge(sprint) %>
         </div>
         <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
@@ -38,13 +40,21 @@
       </div>
 
       <% if can_update || can_destroy %>
-        <div class="relative flex-shrink-0" data-controller="dropdown">
+        <div class="relative z-10 flex-shrink-0" data-controller="dropdown modal">
           <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->dropdown#toggle">
             <%= remix_icon(:more) %>
           </button>
-          <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-40">
+          <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
             <% if can_update && !sprint.completed? %>
               <%= link_to t('sprints.actions.edit'), edit_team_sprint_path(team_path, sprint), class: 'dropdown-item' %>
+            <% end %>
+            <% if can_update && sprint.active? %>
+              <%= link_to t('sprints.planning.title'), team_sprints_planning_path(team_path, sprint_id: sprint.id), class: 'dropdown-item' %>
+              <%# toggle closes the dropdown before the modal opens %>
+              <button type="button" class="dropdown-item w-full text-left"
+                    data-action="click->dropdown#toggle click->modal#open">
+                <%= t('sprints.actions.complete') %>
+              </button>
             <% end %>
             <% if can_update && sprint.completed? %>
               <%= button_to reopen_team_sprint_path(team_path, sprint), method: :post,
@@ -61,12 +71,19 @@
               <% end %>
             <% end %>
           </div>
+          <% if can_update && sprint.active? %>
+            <%= render 'team_sprints/complete_dialog', sprint: sprint, team_path: team_path,
+                       planned_sprints: planned_sprints %>
+          <% end %>
         </div>
       <% end %>
     </div>
 
     <% if sprint.description.present? %>
-      <p class="mt-3 line-clamp-2 text-sm text-gray-600" title="<%= sprint.description %>"><%= sprint.description %></p>
+      <%# No title tooltip: the stretched link's ::after sits on top of the
+          paragraph, so it could never display. The full text is on the
+          show page. %>
+      <p class="mt-3 line-clamp-2 text-sm text-gray-600"><%= sprint.description %></p>
     <% end %>
 
     <div class="mt-4">
@@ -93,30 +110,13 @@
     </dl>
   </div>
 
-  <div class="flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3">
-    <%# The show-page entry for every card — the dashboard no longer links
-        straight into a sprint detail page %>
-    <%= link_to team_sprint_path(team_path, sprint), class: 'btn btn-secondary btn-sm' do %>
-      <%= remix_icon(:view, extra_class: 'mr-1') %><span><%= t('sprints.actions.view') %></span>
-    <% end %>
-    <% if has_actions %>
-      <% if sprint.planned? %>
-        <%= button_to start_team_sprint_path(team_path, sprint), method: :post,
-              class: 'btn btn-primary btn-sm',
-              form: { data: { turbo_confirm: t('sprints.start_confirm_html', title: sprint.title) } } do %>
-          <%= remix_icon(:sprint_start, extra_class: 'mr-1') %><span><%= t('sprints.actions.start') %></span>
-        <% end %>
-      <% elsif sprint.active? %>
-        <%= link_to t('sprints.planning.title'), team_sprints_planning_path(team_path, sprint_id: sprint.id),
-              class: 'btn btn-secondary btn-sm' %>
-        <div data-controller="modal">
-          <button type="button" class="btn btn-primary btn-sm" data-action="click->modal#open">
-            <%= remix_icon(:sprint_complete, extra_class: 'mr-1') %><span><%= t('sprints.actions.complete') %></span>
-          </button>
-          <%= render 'team_sprints/complete_dialog', sprint: sprint, team_path: team_path,
-                     planned_sprints: planned_sprints %>
-        </div>
+  <% if show_start %>
+    <div class="relative z-10 flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3">
+      <%= button_to start_team_sprint_path(team_path, sprint), method: :post,
+            class: 'btn btn-primary btn-sm',
+            form: { data: { turbo_confirm: t('sprints.start_confirm_html', title: sprint.title) } } do %>
+        <%= remix_icon(:sprint_start, extra_class: 'mr-1') %><span><%= t('sprints.actions.start') %></span>
       <% end %>
-    <% end %>
-  </div>
+    </div>
+  <% end %>
 </article>

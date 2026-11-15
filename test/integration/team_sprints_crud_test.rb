@@ -53,13 +53,13 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     assert_nil sprint.started_at, 'a planned sprint has no started_at yet'
 
     # The dashboard no longer deep-links into a sprint show page; the list
-    # cards carry the explicit View-details button into it instead.
+    # cards link into it through a stretched link covering the whole card.
     get "/#{team.path}/home"
     assert_response :success
     assert_select "a[href='/#{team.path}/sprints/#{sprint.id}']", 0
     get "/#{team.path}/home/sprints"
     assert_response :success
-    assert_select "a.btn[href='/#{team.path}/sprints/#{sprint.id}']"
+    assert_select "a.after\\:inset-0[href='/#{team.path}/sprints/#{sprint.id}']"
 
     # started_at / completed_at are stamped by the aasm transitions, driven
     # by the dedicated lifecycle endpoints — not by PATCHing the status.
@@ -70,6 +70,19 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     get "/#{team.path}/sprints/#{sprint.id}"
     assert_response :success
     assert_select 'h1', text: sprint.title
+    # The active sprint's lifecycle actions live in the card menu: the
+    # Complete entry closes the dropdown and opens the rollover dialog
+    assert_select "button[data-action='click->dropdown#toggle click->modal#open']"
+
+    # Settings-style edit page: two section cards, one PATCH form
+    get "/#{team.path}/sprints/#{sprint.id}/edit"
+    assert_response :success
+    assert_select "form[action='/#{team.path}/sprints/#{sprint.id}'][method='post']" do
+      assert_select "input[name='sprint[title]']"
+      assert_select "textarea[name='sprint[description]']"
+      assert_select "input[name='sprint[start_date]']"
+      assert_select "input[name='sprint[end_date]']"
+    end
 
     patch "/#{team.path}/sprints/#{sprint.id}", params: {
       sprint: { title: "#{sprint.title} updated" }
