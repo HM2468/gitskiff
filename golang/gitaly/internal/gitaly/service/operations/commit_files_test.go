@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -18,7 +19,11 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/hook"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
+	"gitskiff.dev/gitaly/v15/internal/gitlab"
+	"gitskiff.dev/gitaly/v15/internal/grpc/backchannel"
 	"gitskiff.dev/gitaly/v15/internal/helper/text"
 	"gitskiff.dev/gitaly/v15/internal/signature"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
@@ -28,10 +33,91 @@ import (
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 var commitFilesMessage = []byte("Change files")
+
+func TestUserCommitFiles_accessCheck(t *testing.T) {
+	t.Parallel()
+
+	testhelper.NewFeatureSets(featureflag.GPGSigning).Run(t, testUserCommitFilesAccessCheck)
+}
+
+func testUserCommitFilesAccessCheck(t *testing.T, ctx context.Context) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		desc            string
+		allowed         bool
+		allowedMessage  string
+		allowedErr      error
+		expectedMessage string
+	}{
+		{
+			desc:            "disallowed",
+			allowed:         false,
+			allowedMessage:  "you shall not pass",
+			expectedMessage: "you shall not pass",
+		},
+		{
+			desc:            "failing",
+			allowedErr:      errors.New("failure"),
+			expectedMessage: "failure",
+		},
+	} {
+		t.Run(tc.desc, func(t *testing.T) {
+			cfg := testcfg.Build(t)
+			backchannelRegistry := backchannel.NewRegistry()
+			txManager := transaction.NewManager(cfg, testhelper.SharedLogger(t), backchannelRegistry)
+
+			hookManager := hook.NewManager(cfg, config.NewLocator(cfg), testhelper.SharedLogger(t), gittest.NewCommandFactory(t, cfg), txManager, gitlab.NewMockClient(
+				t,
+				func(context.Context, gitlab.AllowedParams) (bool, string, error) {
+					return tc.allowed, tc.allowedMessage, tc.allowedErr
+				},
+				gitlab.MockPreReceive,
+				gitlab.MockPostReceive,
+			))
+
+			ctx, cfg, _, _, client := setupOperationsServiceWithCfg(
+				t, ctx, cfg,
+				testserver.WithBackchannelRegistry(backchannelRegistry),
+				testserver.WithTransactionManager(txManager),
+				testserver.WithHookManager(hookManager),
+			)
+
+			repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+			gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("feature"))
+
+			stream, err := client.UserCommitFiles(ctx)
+			require.NoError(t, err)
+			require.NoError(t, stream.Send(headerRequest(repoProto, gittest.TestUser, "feature", commitFilesMessage, "", "")))
+			require.NoError(t, stream.Send(createFileHeaderRequest("file.txt")))
+			require.NoError(t, stream.Send(actionContentRequest("content")))
+
+			_, err = stream.CloseAndRecv()
+			require.Error(t, err)
+
+			st, ok := status.FromError(err)
+			require.True(t, ok)
+			require.Equal(t, codes.PermissionDenied, st.Code())
+			require.Contains(t, st.Message(), "denied by access checks")
+
+			details := st.Details()
+			require.Len(t, details, 1)
+			commitFilesErr, ok := details[0].(*gitalypb.UserCommitFilesError)
+			require.True(t, ok)
+			accessCheckErr := commitFilesErr.GetAccessCheck()
+			require.NotNil(t, accessCheckErr)
+			require.Equal(t, tc.expectedMessage, accessCheckErr.GetErrorMessage())
+			require.Equal(t, "web", accessCheckErr.GetProtocol())
+			require.Equal(t, gittest.GlID, accessCheckErr.GetUserId())
+			require.Contains(t, string(accessCheckErr.GetChanges()), "refs/heads/feature")
+		})
+	}
+}
 
 func TestUserCommitFiles(t *testing.T) {
 	t.Parallel()
@@ -527,17 +613,17 @@ func testUserCommitFiles(t *testing.T, ctx context.Context) {
 				},
 			},
 		},
-        {
-            desc: "updating a directory fails",
-            steps: []step{{
-                actions: []*gitalypb.UserCommitFilesRequest{
-                    createDirHeaderRequest("directory"),
-                    updateFileHeaderRequest("directory"),
-                    actionContentRequest("content"),
-                },
-                expectedErr: structuredIndexError(t, &indexError{path: "directory", errorType: errFileNotFound}),
-            }},
-        },
+		{
+			desc: "updating a directory fails",
+			steps: []step{{
+				actions: []*gitalypb.UserCommitFilesRequest{
+					createDirHeaderRequest("directory"),
+					updateFileHeaderRequest("directory"),
+					actionContentRequest("content"),
+				},
+				expectedErr: structuredIndexError(t, &indexError{path: "directory", errorType: errFileNotFound}),
+			}},
+		},
 		{
 			desc: "update created file",
 			steps: []step{

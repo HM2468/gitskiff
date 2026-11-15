@@ -68,6 +68,9 @@ service RefService {
   }
 
   // RefExists checks if the specified reference exists. The reference must be fully qualified.
+  //
+  // It can return a RefExistsError with a ReferenceUnresolvableError detail when the reference
+  // exists on disk but the object it points to is missing, leaving the reference dangling.
   rpc RefExists(RefExistsRequest) returns (RefExistsResponse) {
     option (op_type) = {
       op: ACCESSOR
@@ -305,6 +308,15 @@ message RefExistsRequest {
   // ref denotes any ref, e.g. 'refs/heads/master' or 'refs/tags/v1.0.1'.
   // Must start with 'refs/'.
   bytes ref = 2;
+}
+
+// RefExistsError is returned when RefExists fails in some specific well-defined cases.
+message RefExistsError {
+  oneof error {
+    // unresolvable_reference is returned when the reference exists but the object it points to is
+    // missing, leaving the reference dangling.
+    ReferenceUnresolvableError unresolvable_reference = 1;
+  }
 }
 
 // RefExistsResponse is a response for the RefExists RPC.

@@ -31,6 +31,7 @@ module GitObject
     ChecksumError = Class.new(StandardError)
     CreateTreeError = Class.new(StandardError)
     ConflictError = Class.new(StandardError)
+    DanglingReferenceError = Class.new(StandardError)
     # TODO gitaly todo
     # class CreateTreeError < StandardError
     #   attr_reader :error_code

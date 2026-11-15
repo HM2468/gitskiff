@@ -69,6 +69,9 @@ type RefServiceClient interface {
 	// The response is streamed back to the client to divide the list of branches into chunks.
 	FindAllRemoteBranches(ctx context.Context, in *FindAllRemoteBranchesRequest, opts ...grpc.CallOption) (RefService_FindAllRemoteBranchesClient, error)
 	// RefExists checks if the specified reference exists. The reference must be fully qualified.
+	//
+	// It can return a RefExistsError with a ReferenceUnresolvableError detail when the reference
+	// exists on disk but the object it points to is missing, leaving the reference dangling.
 	RefExists(ctx context.Context, in *RefExistsRequest, opts ...grpc.CallOption) (*RefExistsResponse, error)
 	// FindBranch finds a branch by its unqualified name (like "master") and
 	// returns the commit it currently points to.
@@ -537,6 +540,9 @@ type RefServiceServer interface {
 	// The response is streamed back to the client to divide the list of branches into chunks.
 	FindAllRemoteBranches(*FindAllRemoteBranchesRequest, RefService_FindAllRemoteBranchesServer) error
 	// RefExists checks if the specified reference exists. The reference must be fully qualified.
+	//
+	// It can return a RefExistsError with a ReferenceUnresolvableError detail when the reference
+	// exists on disk but the object it points to is missing, leaving the reference dangling.
 	RefExists(context.Context, *RefExistsRequest) (*RefExistsResponse, error)
 	// FindBranch finds a branch by its unqualified name (like "master") and
 	// returns the commit it currently points to.

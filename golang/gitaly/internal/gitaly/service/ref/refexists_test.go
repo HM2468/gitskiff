@@ -1,8 +1,13 @@
 package ref
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
+	"github.com/stretchr/testify/require"
+	"gitskiff.dev/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
@@ -57,6 +62,57 @@ func TestRefExists(t *testing.T) {
 			if got.Value != tt.want {
 				t.Errorf("server.RefExists() = %v, want %v", got.Value, tt.want)
 			}
+		})
+	}
+}
+
+func TestRefExists_danglingReference(t *testing.T) {
+	t.Parallel()
+
+	ctx := testhelper.Context(t)
+	cfg, repo, repoPath, client := setupRefService(ctx, t)
+
+	removeObject := func(t *testing.T, oid git.ObjectID) {
+		hex := oid.String()
+		require.NoError(t, os.Remove(filepath.Join(repoPath, "objects", hex[0:2], hex[2:])))
+	}
+
+	// The packed case must be set up first: pack-refs runs before any object is
+	// deleted, and refs written afterwards stay loose.
+	packedDanglingCommitID := gittest.WriteCommit(t, cfg, repoPath, gittest.WithMessage("packed dangling"))
+	packedDanglingRef := git.ReferenceName("refs/keep-around/" + packedDanglingCommitID.String())
+	gittest.WriteRef(t, cfg, repoPath, packedDanglingRef, packedDanglingCommitID)
+	gittest.Exec(t, cfg, "-C", repoPath, "pack-refs", "--all")
+	removeObject(t, packedDanglingCommitID)
+
+	danglingCommitID := gittest.WriteCommit(t, cfg, repoPath, gittest.WithMessage("dangling"))
+	danglingRef := git.ReferenceName("refs/keep-around/" + danglingCommitID.String())
+	gittest.WriteRef(t, cfg, repoPath, danglingRef, danglingCommitID)
+	removeObject(t, danglingCommitID)
+
+	for _, tc := range []struct {
+		desc     string
+		ref      git.ReferenceName
+		commitID git.ObjectID
+	}{
+		{"dangling reference", danglingRef, danglingCommitID},
+		{"packed dangling reference", packedDanglingRef, packedDanglingCommitID},
+	} {
+		t.Run(tc.desc, func(t *testing.T) {
+			_, err := client.RefExists(ctx, &gitalypb.RefExistsRequest{
+				Repository: repo,
+				Ref:        []byte(tc.ref),
+			})
+			testhelper.RequireGrpcError(t, structerr.NewFailedPrecondition(
+				"reference %q points to missing object %s", tc.ref, tc.commitID,
+			).WithDetail(&gitalypb.RefExistsError{
+				Error: &gitalypb.RefExistsError_UnresolvableReference{
+					UnresolvableReference: &gitalypb.ReferenceUnresolvableError{
+						ReferenceName: []byte(tc.ref),
+						Oid:           tc.commitID.String(),
+					},
+				},
+			}), err)
 		})
 	}
 }

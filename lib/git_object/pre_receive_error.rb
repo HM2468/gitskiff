@@ -15,8 +15,16 @@ module GitObject
 
     SAFE_MESSAGE_REGEX = /^(#{SAFE_MESSAGE_PREFIXES.join('|')})\s*(?<safe_message>.+)/.freeze
 
-    def initialize(message = '')
-      super(sanitize(message))
+    def initialize(message = '', fallback_message: '')
+      sanitized_message = sanitize(message)
+
+      if sanitized_message.present?
+        super(sanitized_message)
+      else
+        # fallback_message is trusted server-side text (e.g. from the
+        # /internal/allowed API) and bypasses sanitization.
+        super(fallback_message)
+      end
     end
 
     private

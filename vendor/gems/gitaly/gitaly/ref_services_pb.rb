@@ -42,6 +42,9 @@ module Gitaly
       # The response is streamed back to the client to divide the list of branches into chunks.
       rpc :FindAllRemoteBranches, ::Gitaly::FindAllRemoteBranchesRequest, stream(::Gitaly::FindAllRemoteBranchesResponse)
       # RefExists checks if the specified reference exists. The reference must be fully qualified.
+      #
+      # It can return a RefExistsError with a ReferenceUnresolvableError detail when the reference
+      # exists on disk but the object it points to is missing, leaving the reference dangling.
       rpc :RefExists, ::Gitaly::RefExistsRequest, ::Gitaly::RefExistsResponse
       # FindBranch finds a branch by its unqualified name (like "master") and
       # returns the commit it currently points to.

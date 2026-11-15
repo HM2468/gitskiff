@@ -9,6 +9,7 @@ import (
 
 	"gitskiff.dev/gitaly/v15/internal/git"
 	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
+	gitupdateref "gitskiff.dev/gitaly/v15/internal/git/updateref"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/hook/updateref"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
@@ -114,6 +115,14 @@ func (s *Server) UserCherryPick(ctx context.Context, req *gitalypb.UserCherryPic
 					},
 				},
 			)
+		}
+
+		// Losing the compare-and-swap on the branch tip means somebody else moved
+		// the branch while we were computing the cherry-pick. That is a failed
+		// precondition of the request, not a fault of the server.
+		var mismatchingStateErr gitupdateref.MismatchingStateError
+		if errors.As(err, &mismatchingStateErr) {
+			return nil, structerr.NewFailedPrecondition("update reference with hooks: %w", err)
 		}
 
 		return nil, structerr.NewInternal("update reference with hooks: %w", err)

@@ -412,6 +412,17 @@ module GitalyClient
       end
 
       GitObject::OperationService::BranchUpdate.from_gitaly(response.branch_update)
+    rescue GRPC::PermissionDenied => e
+      detailed_error = decode_detailed_error(e)
+
+      case detailed_error&.error
+      when :access_check
+        access_check_error = detailed_error.access_check
+        # These messages were returned from internal/allowed API calls
+        raise GitObject::PreReceiveError.new(fallback_message: access_check_error.error_message)
+      else
+        raise e
+      end
     end
     # rubocop:enable Metrics/ParameterLists
 

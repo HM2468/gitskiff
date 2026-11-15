@@ -14,6 +14,7 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
 	"gitskiff.dev/gitaly/v15/internal/git/remoterepo"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/hook"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/hook/updateref"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/log"
@@ -167,9 +168,10 @@ func (s *Server) UserCommitFiles(stream gitalypb.OperationService_UserCommitFile
 		}
 
 		var (
-			unknownErr    unknownIndexError
-			indexErr      indexError
-			customHookErr updateref.CustomHookError
+			unknownErr      unknownIndexError
+			indexErr        indexError
+			notAllowedError hook.NotAllowedError
+			customHookErr   updateref.CustomHookError
 		)
 
 		switch {
@@ -184,6 +186,19 @@ func (s *Server) UserCommitFiles(stream gitalypb.OperationService_UserCommitFile
 				&gitalypb.UserCommitFilesError{
 					Error: &gitalypb.UserCommitFilesError_IndexUpdate{
 						IndexUpdate: indexErr.Proto(),
+					},
+				},
+			)
+		case errors.As(err, &notAllowedError):
+			return structerr.NewPermissionDenied("denied by access checks: %w", err).WithDetail(
+				&gitalypb.UserCommitFilesError{
+					Error: &gitalypb.UserCommitFilesError_AccessCheck{
+						AccessCheck: &gitalypb.AccessCheckError{
+							ErrorMessage: notAllowedError.Message,
+							UserId:       notAllowedError.UserID,
+							Protocol:     notAllowedError.Protocol,
+							Changes:      notAllowedError.Changes,
+						},
 					},
 				},
 			)

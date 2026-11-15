@@ -116,6 +116,15 @@ message ReferenceStateMismatchError {
   bytes actual_object_id = 3;
 }
 
+// ReferenceUnresolvableError is an error returned when a reference exists but the object
+// it points to is missing, leaving the reference dangling.
+message ReferenceUnresolvableError {
+  // reference_name is the name of the dangling reference.
+  bytes reference_name = 1;
+  // oid is the object ID the reference points to, which is missing.
+  string oid = 2;
+}
+
 // ReferenceUpdateError is an error returned when updating a reference has
 // failed.
 message ReferenceUpdateError {
