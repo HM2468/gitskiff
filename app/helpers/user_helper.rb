@@ -45,6 +45,9 @@ module UserHelper
       less:                t('users.profile.contribution_less'),
       more:                t('users.profile.contribution_more'),
       contributions_count: t('users.profile.contributions_count'),
+      contribution_tip:    t('users.profile.contribution_tip'),
+      # 13-slot array from rails-i18n (nil first) for the heatmap month axis
+      months:              t('date.abbr_month_names'),
       longest_streak:      t('users.profile.longest_streak'),
       current_streak:      t('users.profile.current_streak'),
       days:                t('users.profile.days'),

@@ -9,7 +9,8 @@
   <% by_date.each do |date, date_events| %>
     <div class="flex items-center gap-2 mb-4 mt-2">
       <%= remix_icon(:calendar, extra_class: 'text-gray-400') %>
-      <span class="text-sm font-semibold text-gray-600"><%= date %></span>
+      <%# The group key stays ISO (machine key); only the display is localized %>
+      <span class="text-sm font-semibold text-gray-600"><%= l(date.to_date) %></span>
     </div>
 
     <% author_groups = [] %>

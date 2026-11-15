@@ -13,7 +13,7 @@
 <% _alt_input_class  = local_assigns[:alt_input_class].presence  || 'form-input cursor-pointer' %>
 <div data-controller="datepicker"
      data-datepicker-mode-value="single"
-     data-datepicker-alt-format-value="Y-m-d"
+     data-datepicker-alt-format-value="<%= t('date.formats.flatpickr') %>"
      data-datepicker-alt-input-class-value="<%= _alt_input_class %>"
      data-datepicker-max-date-value="2099-12-31"
      <% if local_assigns[:append_to_closest_dialog] %>data-datepicker-append-to-closest-dialog-value="true"<% end %>>

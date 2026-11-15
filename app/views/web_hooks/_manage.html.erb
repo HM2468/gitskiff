@@ -77,7 +77,7 @@
                       title: hook.display_title %>
                 <% if hook.auto_disabled? %>
                   <span class="flex-shrink-0 text-xs bg-red-50 text-red-600 border border-red-200 rounded px-1.5 py-0.5"
-                        title="<%= t('repos.settings.web_hooks.auto_disabled_hint', count: WebHook::AUTO_DISABLE_THRESHOLD, time: hook.disabled_at.strftime('%Y-%m-%d %H:%M')) %>">
+                        title="<%= t('repos.settings.web_hooks.auto_disabled_hint', count: WebHook::AUTO_DISABLE_THRESHOLD, time: l(hook.disabled_at)) %>">
                     <%= t('repos.settings.web_hooks.auto_disabled') %>
                   </span>
                 <% end %>
@@ -88,7 +88,7 @@
                 <% if (last = hook.deliveries.order(created_at: :desc).first) %>
                   · <%= t('repos.settings.web_hooks.last_delivery') %>:
                   <%= render 'web_hooks/delivery_status', delivery: last %>
-                  · <%= last.created_at.strftime('%Y-%m-%d %H:%M') %>
+                  · <%= l(last.created_at) %>
                 <% end %>
               </p>
             </div>

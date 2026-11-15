@@ -56,7 +56,7 @@
                 <% end %>
                 <span data-controller="datepicker"
                       data-datepicker-mode-value="single"
-                      data-datepicker-alt-format-value="Y-m-d"
+                      data-datepicker-alt-format-value="<%= t('date.formats.flatpickr') %>"
                       data-datepicker-max-date-value="2099-12-31"
                       data-action="datepicker:date-change->sprint-edit#dateChanged"
                       class="inline-flex items-center gap-1.5">

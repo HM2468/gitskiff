@@ -27,7 +27,7 @@
             <p class="mt-1 text-xs text-gray-500">
               <%= @commit.author_name.presence || @commit.author_email %>
               &middot;
-              <%= @commit.committed_date&.strftime('%Y-%m-%d %H:%M') %>
+              <%= l(@commit.committed_date) if @commit.committed_date %>
               &middot;
               <%= @commit.message %>
             </p>

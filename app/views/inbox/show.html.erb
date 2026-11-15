@@ -16,7 +16,7 @@
       <h2 class="break-words text-sm font-semibold leading-relaxed text-gray-900"><%= inbox_title(@delivery) %></h2>
       <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-400">
         <span class="inline-flex items-center gap-1"><%= remix_icon(inbox_icon(@delivery)) %><%= inbox_event_label(@delivery) %></span>
-        <time datetime="<%= @delivery.delivered_at&.iso8601 %>"><%= @delivery.delivered_at&.strftime('%Y-%m-%d %H:%M') %></time>
+        <time datetime="<%= @delivery.delivered_at&.iso8601 %>"><%= l(@delivery.delivered_at) if @delivery.delivered_at %></time>
       </div>
     </div>
     <button type="button" class="btn-icon btn-icon-md btn-icon-ghost flex-shrink-0"

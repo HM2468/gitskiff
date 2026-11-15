@@ -504,6 +504,8 @@ zh-CN:
     'yes': 是
   date:
     formats:
+      default: "%Y-%m-%d"
+      flatpickr: Y-m-d
       long: "%Y年%-m月%-d日"
       short: "%-m月%-d日"
   devise:
@@ -3246,7 +3248,9 @@ zh-CN:
       updated_title: 标题已更新。
   time:
     formats:
+      default: "%Y-%m-%d %H:%M"
       short: "%-m月%-d日 %H:%M"
+      with_seconds: "%Y-%m-%d %H:%M:%S"
   users:
     mid_bar:
       api_docs:
@@ -3292,6 +3296,7 @@ zh-CN:
       activity: 动态
       contribution_less: 少
       contribution_more: 多
+      contribution_tip: "%{date}：%{count} 次贡献"
       contributions: 协作活动
       contributions_count: 最近一年贡献：%{count} 次
       current_streak: 最近连续贡献：%{n} 天

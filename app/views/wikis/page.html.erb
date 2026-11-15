@@ -16,7 +16,7 @@
             <% end %>
             <%= t('wikis.page.edited_this_page') %>
             <% if @wiki_node.last_updated_at.present? %>
-              <%= t('wikis.page.on_date', date: @wiki_node.last_updated_at.strftime('%b %-d')) %>
+              <%= t('wikis.page.on_date', date: l(@wiki_node.last_updated_at.to_date, format: :short)) %>
             <% end %>
             &middot;
             <%= link_to repo_wiki_history_path(params[:namespace], params[:repo_path], @wiki_node.id),

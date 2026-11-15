@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import flatpickr from "flatpickr"
 
 export default class extends Controller {
   static targets = ["heatmap", "events", "loadMore", "yearDropdown"]
@@ -108,7 +109,10 @@ export default class extends Controller {
 
     // Month labels: first week where month changes
     // ISO calendar date: YYYY-MM-DD
-    const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+    // Abbreviated month names come from the locale (date.abbr_month_names,
+    // a 13-slot array with null first); fall back to English.
+    const monthNames = (this.i18n.months || []).length === 13 ? this.i18n.months.slice(1)
+                       : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
     const monthLabels = weeks.map((wk, wi) => {
       const first = wk.find(d => d.date)
       if (!first) return ""
@@ -130,7 +134,7 @@ export default class extends Controller {
         const color = this.levelColor(day.count, maxDay)
         const x = wi * (CELL + GAP)
         const y = di * (CELL + GAP) + 20
-        const label = `${day.date}: ${day.count} contributions`
+        const label = this.contributionTip(day.date, day.count)
         return `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2" fill="${color}" data-tip="${label}" data-date="${day.date}" tabindex="0" role="button" aria-label="${label}" style="cursor:pointer;"></rect>`
       }).join("")
     }).join("")
@@ -191,6 +195,21 @@ export default class extends Controller {
     if (ratio <= 0.50) return "#7bc96f"
     if (ratio <= 0.75) return "#239a3b"
     return "#196127"
+  }
+
+  // Heatmap cell tooltip: "%{date}: %{count} contributions" with the date
+  // rendered through the locale's flatpickr tokens (i18n.date_format).
+  contributionTip(isoDate, count) {
+    const template = this.i18n.contribution_tip || "%{date}: %{count} contributions"
+    return template.replace("%{date}", this.formatDay(isoDate)).replace("%{count}", count)
+  }
+
+  // Parse as a local calendar date — new Date("YYYY-MM-DD") would shift a
+  // day in negative UTC offsets.
+  formatDay(isoDate) {
+    if (!isoDate) return ""
+    const [y, m, d] = isoDate.split("-").map(Number)
+    return flatpickr.formatDate(new Date(y, m - 1, d), this.i18n.date_format || "Y-m-d")
   }
 
   // ISO date in UTC for date-only arithmetic

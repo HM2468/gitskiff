@@ -96,7 +96,7 @@
 
               <%# Joined at %>
               <div class="w-28 flex-shrink-0 text-sm text-gray-500">
-                <%= member.created_at.strftime('%Y-%m-%d') %>
+                <%= l(member.created_at.to_date) %>
               </div>
 
               <%# Actions %>

@@ -35,7 +35,7 @@
   <% if hook.auto_disabled? %>
     <%= render 'shared/info_banner',
           message: t('repos.settings.web_hooks.auto_disabled_hint', count: WebHook::AUTO_DISABLE_THRESHOLD,
-                     time: hook.disabled_at.strftime('%Y-%m-%d %H:%M')) %>
+                     time: l(hook.disabled_at)) %>
   <% end %>
 
   <%# Delivery: several dependent fields, so an explicit Save %>

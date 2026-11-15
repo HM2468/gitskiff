@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import flatpickr from "flatpickr"
 
 export default class extends Controller {
   static targets = ["list", "loadMoreContainer", "loadMoreBtn"]
@@ -42,7 +43,7 @@ export default class extends Controller {
 
     Object.entries(byDate).forEach(([ date, events ]) => {
       const calIcon = `<i class="ri-calendar-line text-gray-400"></i>`
-      const dateHeader = `<div class="flex items-center gap-2 mb-4 mt-2">${calIcon}<span class="text-sm font-semibold text-gray-600">${this.esc(date)}</span></div>`
+      const dateHeader = `<div class="flex items-center gap-2 mb-4 mt-2">${calIcon}<span class="text-sm font-semibold text-gray-600">${this.esc(this.formatDate(date))}</span></div>`
       this.loadMoreContainerTarget.insertAdjacentHTML("beforebegin", dateHeader)
 
       // group consecutive events by author
@@ -86,6 +87,15 @@ export default class extends Controller {
           ${items}
         </div>
       </div>`
+  }
+
+  // Render an ISO day key with the locale's flatpickr tokens (i18n.date_format,
+  // fed from date.formats.flatpickr by the server). Parse as a local calendar
+  // date — new Date("YYYY-MM-DD") would shift a day in negative UTC offsets.
+  formatDate(iso) {
+    if (!iso) return ""
+    const [y, m, d] = iso.split("-").map(Number)
+    return flatpickr.formatDate(new Date(y, m - 1, d), this.i18n.date_format || "Y-m-d")
   }
 
   esc(str) {

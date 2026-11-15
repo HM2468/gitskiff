@@ -9,6 +9,8 @@ module ApplicationHelper
 
   def feed_i18n_hash
     {
+      # flatpickr tokens, so JS feed widgets format dates exactly like l(date)
+      date_format:     t('date.formats.flatpickr'),
       just_now:        t('home.dashboard.feed.time.just_now'),
       minutes_ago:     t('home.dashboard.feed.time.minutes_ago'),
       hours_ago:       t('home.dashboard.feed.time.hours_ago'),

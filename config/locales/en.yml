@@ -576,6 +576,8 @@ en:
     'yes': 'Yes'
   date:
     formats:
+      default: "%b %-d, %Y"
+      flatpickr: M j, Y
       long: "%B %-d, %Y"
       short: "%b %-d"
   devise:
@@ -3549,7 +3551,9 @@ en:
       updated_title: Title updated.
   time:
     formats:
+      default: "%b %-d, %Y %H:%M"
       short: "%b %-d, %H:%M"
+      with_seconds: "%b %-d, %Y %H:%M:%S"
   users:
     mid_bar:
       api_docs:
@@ -3595,6 +3599,7 @@ en:
       activity: Activity
       contribution_less: Less
       contribution_more: More
+      contribution_tip: "%{date}: %{count} contributions"
       contributions: Contributions
       contributions_count: 'Contributions in the last year: %{count}'
       current_streak: 'Current streak: %{n} days'

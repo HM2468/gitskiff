@@ -15,7 +15,7 @@
     <div class="flex min-w-0 items-baseline gap-2">
       <% unless read %><span class="inline-block h-2 w-2 flex-shrink-0 self-center rounded-full bg-blue-500" aria-label="<%= t('inbox.unread') %>"></span><% end %>
       <span class="min-w-0 flex-1 truncate text-sm <%= read ? 'text-gray-600' : 'font-semibold text-gray-900' %>" title="<%= title %>"><%= title %></span>
-      <time class="flex-shrink-0 whitespace-nowrap text-xs text-gray-400" datetime="<%= delivery.delivered_at&.iso8601 %>" title="<%= delivery.delivered_at&.strftime('%Y-%m-%d %H:%M') %>">
+      <time class="flex-shrink-0 whitespace-nowrap text-xs text-gray-400" datetime="<%= delivery.delivered_at&.iso8601 %>" title="<%= l(delivery.delivered_at) if delivery.delivered_at %>">
         <%= time_ago_label(delivery.delivered_at) %>
       </time>
     </div>
