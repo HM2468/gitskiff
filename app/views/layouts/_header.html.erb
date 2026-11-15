@@ -11,7 +11,12 @@
            scope = current_namespace_kind == 'team' ? 'shared.namespace_sidebar.team' : 'shared.namespace_sidebar.user'
            t("#{scope}.#{@sidebar_tab}", default: nil)
          end %>
-      <div class="flex items-center mr-4 min-w-0 leading-none relative flex-shrink-0"
+      <%# The rail's real width is --app-sidebar-width (4rem = 64px) — the
+          unlayered rule in application.css overrides the w-24 utility in
+          the markup, so its icons center at 32px. The avatar center needs
+          to land there too: px-6 (24) + button px-2 (8) + half the 40px
+          slot (20) = 52px, hence -ml-5 pulling the switcher 20px left. %>
+      <div class="-ml-5 flex items-center mr-4 min-w-0 leading-none relative flex-shrink-0"
            data-controller="dropdown namespace-switcher"
            data-dropdown-portal-value="true"
            data-dropdown-dir-value="7:30"
