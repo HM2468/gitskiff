@@ -881,7 +881,7 @@ zh-CN:
         pushed_code: 推送了代码
         pushed_to: 推送到
         target_label:
-          knowledge_base: 知识库
+          knowledge_base: 文档
           note: 一条评论
           pull_request: 合并请求
           repo: 仓库

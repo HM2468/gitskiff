@@ -95,8 +95,13 @@ class EventSerializer
       serialize_pull_request_event(event)
     elsif event.target_type == 'WikiEntry'
       entry = event.target
+      # Deep link into the team KB page, which loads the doc into its content
+      # pane (?doc= → index @open_doc). team_kb_doc itself is a bare turbo-frame
+      # fragment (layout: false) — linking there renders the pane standalone.
+      # to_param is the routed namespace segment (complete_path); team.path
+      # breaks the link for nested teams, whose URL is /parent/child/…
       { type: 'knowledge_base', target: { title: entry&.name,
-        path: entry && "/#{entry.team.path}/kb/docs/#{entry.id}" } }
+        path: entry && "/#{entry.team.to_param}/home/knowledge_base?doc=#{entry.id}" } }
     else
       serialize_repo_event(event)
     end

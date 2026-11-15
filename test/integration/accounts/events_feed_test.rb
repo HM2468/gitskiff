@@ -30,7 +30,26 @@ class EventsFeedIntegrationTest < IntegrationTests::TestCase
 
     get "/profile/#{owner.username}/events"
     assert_response :success
-    assert_includes response.body, 'updated knowledge base'
+    assert_includes response.body, 'updated document'
     refute_includes response.body, '{be_left:'
+  end
+
+  def test_wiki_doc_card_links_to_the_doc_with_a_highlighted_anchor
+    event = doc_event
+    sign_in owner
+
+    get "/profile/#{owner.username}/events"
+    assert_response :success
+
+    # The doc name is a visibly highlighted anchor deep-linking into the team
+    # KB page (namespace = team complete_path), not the bare show_doc fragment
+    anchor = '<a class="font-medium text-blue-500 hover:underline" ' \
+             "href=\"/#{team.to_param}/home/knowledge_base?doc=#{event.target_id}\">webhooks.md</a>"
+    assert_includes response.body, anchor
+
+    # …and the deep link opens the KB page with the doc loaded in its pane
+    get "/#{team.to_param}/home/knowledge_base", params: { doc: event.target_id }
+    assert_response :success
+    assert_includes response.body, "src=\"/#{team.to_param}/kb/docs/#{event.target_id}\""
   end
 end
