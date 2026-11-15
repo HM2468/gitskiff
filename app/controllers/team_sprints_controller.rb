@@ -70,10 +70,18 @@ class TeamSprintsController < ApplicationController
     resp = Sprints::MoveTicketsService.new(@team, current_user,
                                            ticket_ids: params[:ticket_ids],
                                            sprint_id: params[:sprint_id]).call
-    if resp.success?
-      render json: { message: resp.message, moved: resp.payload[:moved_count] }
+    # The planning page fetches with Accept: application/json; the sprint
+    # row action submits a form and expects a redirect back.
+    if request.format.json?
+      if resp.success?
+        render json: { message: resp.message, moved: resp.payload[:moved_count] }
+      else
+        render json: { error: resp.message }, status: resp.http_status || 422
+      end
+    elsif resp.success?
+      redirect_back fallback_location: team_home_sprints_path(team_path), notice: resp.message
     else
-      render json: { error: resp.message }, status: resp.http_status || 422
+      redirect_back fallback_location: team_home_sprints_path(team_path), alert: resp.message
     end
   end
 

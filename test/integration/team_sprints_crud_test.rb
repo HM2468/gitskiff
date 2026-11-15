@@ -75,6 +75,18 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     assert_select "button[data-action='click->modal#open']"
     assert_select "a[href='/#{team.path}/sprints/#{sprint.id}/edit']"
 
+    # Sprint rows offer "remove from sprint", never a delete: the row
+    # action posts to the planning move endpoint with a blank sprint_id
+    ticket = IntegrationTests::Fixtures.ticket(team:, user:, title: 'Row action ticket')
+    ticket.update!(sprint:)
+    get "/#{team.path}/sprints/#{sprint.id}"
+    assert_response :success
+    assert_select "form[action='/#{team.path}/sprints/move_tickets']"
+
+    patch "/#{team.path}/sprints/move_tickets", params: { ticket_ids: [ticket.id], sprint_id: '' }
+    assert_redirected_to "/#{team.path}/home/sprints"
+    assert_nil ticket.reload.sprint_id
+
     # Settings-style edit page: two section cards, one PATCH form
     get "/#{team.path}/sprints/#{sprint.id}/edit"
     assert_response :success

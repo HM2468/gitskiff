@@ -2956,6 +2956,9 @@ en:
         open: "%{count} open"
         priority: Priority
         progressing: "%{count} in progress"
+        remove_from_sprint: Remove from sprint
+        remove_from_sprint_confirm_html: Remove <em><strong>%{title}</strong></em>
+          from this sprint? It returns to the backlog.
         restore: Restore
         restored: Ticket has been restored.
         search_placeholder: Search ticket title

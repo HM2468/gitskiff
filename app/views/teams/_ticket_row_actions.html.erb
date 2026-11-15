@@ -1,6 +1,7 @@
 <%# Per-row action menu for the tickets table.
     Active tickets:      New sub-ticket / Copy link / Move to recycle bin
                          (repo issues: Delete, permanently — no recycle bin)
+                         (sprint rows: Remove from sprint — never a delete)
     Recycle bin tickets: Restore / Delete forever
     locals:
       ticket      - the Ticket record
@@ -52,9 +53,23 @@
         </button>
       </span>
 
-      <%# Repo issues have no recycle bin: delete is permanent. %>
-      <div data-controller="modal">
-        <% if repo_ticket_context? %>
+      <%# Sprint rows never delete: the destructive slot removes the ticket
+          from the sprint instead — it returns to the backlog. Reuses the
+          planning move endpoint with a blank sprint_id. %>
+      <% if sprint_ticket_context? %>
+        <% if @can_update %>
+          <%= button_to move_tickets_team_sprints_path(@team.complete_path.presence || @team.path),
+                method: :patch, params: { ticket_ids: [ticket.id], sprint_id: '' },
+                class: 'dropdown-item w-full text-left',
+                form: { data: { turbo_confirm: t('teams.dashboard.tickets.remove_from_sprint_confirm_html', title: ticket.title) } } do %>
+            <%= remix_icon(:close, extra_class: 'text-base') %>
+            <%= t('teams.dashboard.tickets.remove_from_sprint') %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <%# Repo issues have no recycle bin: delete is permanent. %>
+        <div data-controller="modal">
+          <% if repo_ticket_context? %>
           <button type="button" class="dropdown-item text-red-600" data-action="click->modal#open">
             <%= remix_icon(:delete, extra_class: 'text-base') %>
             <%= t('common.delete') %>
@@ -76,8 +91,9 @@
                 confirm_url:    ticket_route(:recycle_bin, ticket),
                 confirm_method: :delete,
                 confirm_label:  t('teams.dashboard.tickets.move_to_trash') %>
-        <% end %>
-      </div>
+          <% end %>
+        </div>
+      <% end %>
     <% end %>
   </div>
 </div>

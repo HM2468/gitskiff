@@ -31,6 +31,12 @@ module TicketRoutesHelper
     @repo.present?
   end
 
+  # Rows on a sprint detail page: the destructive row-action slot becomes
+  # "remove from sprint" instead of a delete (see teams/ticket_row_actions).
+  def sprint_ticket_context?
+    @sprint.present?
+  end
+
   # Page of a ticket outside any list context (cross-team lists): the repo
   # issue page when it is bound to a repo, the team ticket page otherwise
   def ticket_page_path(ticket)
