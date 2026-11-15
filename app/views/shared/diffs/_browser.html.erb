@@ -23,7 +23,11 @@
   total_add = all_diff_files.sum(&:added_lines)
   total_del = all_diff_files.sum(&:removed_lines)
 %>
-<div data-controller="diff-view" data-diff-view-view-value="<%= diff_view %>">
+<div data-controller="diff-view sidebar-resize"
+     data-diff-view-view-value="<%= diff_view %>"
+     data-sidebar-resize-min-value="240"
+     data-sidebar-resize-max-value="560"
+     data-sidebar-resize-storage-key-value="gitskiff:diff-file-tree-width">
 
   <%# Stats bar %>
   <div id="compare-sticky-bar"
@@ -89,14 +93,17 @@
        data-controller="compare-nav"
        data-compare-nav-diffs-url-value="<%= diffs_url %>">
 
-    <%# Left sidebar placeholder — keeps the right column offset correct %>
-    <div class="flex-shrink-0 w-96" aria-hidden="true" data-diff-view-target="sidebarPlaceholder"></div>
+    <%# Left sidebar placeholder — keeps the right column offset correct.
+        Width synced with the fixed sidebar (it also sets the sidebar's
+        static left offset), so it is a sidebar-resize sync target. %>
+    <div class="flex-shrink-0 w-96" aria-hidden="true"
+         data-diff-view-target="sidebarPlaceholder" data-sidebar-resize-target="sync"></div>
 
-    <%# Left sidebar: commits / files tab (fixed) %>
+    <%# Left sidebar: commits / files tab (fixed; default width w-96 = 384px) %>
     <div id="compare-sidebar"
-         class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white"
-         style="width: 384px; top: 200px; bottom: 0;"
-         data-diff-view-target="fileTree">
+         class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white w-96"
+         style="top: 200px; bottom: 0;"
+         data-diff-view-target="fileTree" data-sidebar-resize-target="sidebar">
 
       <% if show_commits %>
         <%# Commits panel — infinite scroll %>
@@ -147,6 +154,12 @@
           <%= render 'diffs/file_tree_node', nodes: diff_tree, depth: 0 %>
         </div>
       </div>
+
+      <%# Drag handle: resize the sidebar (double-click resets) %>
+      <div class="absolute inset-y-0 right-0 z-10 w-1.5 cursor-col-resize hover:bg-blue-300 transition-colors touch-none"
+           role="separator" aria-orientation="vertical"
+           aria-label="<%= t('repos.show.resize_sidebar') %>" title="<%= t('repos.show.resize_sidebar') %>"
+           data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>
 
     </div>
 

@@ -3,12 +3,18 @@
 
 
 <% content_for :full_width_main, "1" %>
-<div class="px-6 py-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
+<div class="px-6 py-6" data-controller="diff-view sidebar-resize"
+     data-diff-view-view-value="<%= @diff_view %>"
+     data-sidebar-resize-min-value="240"
+     data-sidebar-resize-max-value="560"
+     data-sidebar-resize-storage-key-value="gitskiff:diff-file-tree-width">
 
   <%# Commit meta: author / sha (aligned with the file tree) + message (aligned with the diffs) %>
   <div class="flex gap-4 mb-3">
-    <%# Left col (w-96): row 1 author, row 2 commit sha %>
-    <div class="flex flex-col gap-1.5 flex-shrink-0 w-96 text-xs text-gray-500">
+    <%# Left col (w-96): row 1 author, row 2 commit sha. Width synced with
+        the file-tree sidebar so the meta stays aligned with it. %>
+    <div class="flex flex-col gap-1.5 flex-shrink-0 w-96 text-xs text-gray-500"
+         data-sidebar-resize-target="sync">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <% author_user = @commit.author %>
         <% if author_user %>
@@ -72,8 +78,9 @@
   <div id="commit-stats-bar" class="mb-3 text-xs text-gray-500">
     <%# Two-column, aligned with main layout %>
     <div class="flex gap-4 items-center text-gray-600">
-      <%# Left col (w-96): sidebar toggle + settings + file stats %>
-      <div class="flex items-center gap-1.5 flex-shrink-0 w-96">
+      <%# Left col (w-96): sidebar toggle + settings + file stats — synced
+          with the file-tree sidebar width %>
+      <div class="flex items-center gap-1.5 flex-shrink-0 w-96" data-sidebar-resize-target="sync">
         <%# Sidebar toggle %>
         <button class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
                 data-action="click->diff-view#toggleSidebar"
@@ -138,14 +145,16 @@
   <%# Main layout: file tree + diffs  %>
   <div class="flex gap-4 items-start">
 
-    <%# Sidebar placeholder — keeps right column offset correct %>
-    <div class="flex-shrink-0 w-96" aria-hidden="true" data-diff-view-target="sidebarPlaceholder"></div>
+    <%# Sidebar placeholder — keeps right column offset correct. Width synced
+        with the fixed sidebar (it also sets the sidebar's static left offset) %>
+    <div class="flex-shrink-0 w-96" aria-hidden="true"
+         data-diff-view-target="sidebarPlaceholder" data-sidebar-resize-target="sync"></div>
 
-    <%# Left file tree (fixed) %>
+    <%# Left file tree (fixed; default width w-96 = 384px) %>
     <div id="commit-sidebar"
-         class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white"
-         style="width: 384px; top: 176px; bottom: 0;"
-         data-diff-view-target="fileTree">
+         class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white w-96"
+         style="top: 176px; bottom: 0;"
+         data-diff-view-target="fileTree" data-sidebar-resize-target="sidebar">
       <div class="diff-file-tree-search">
         <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
         <input type="text" placeholder="Filter files…" id="commit-file-filter"
@@ -167,6 +176,12 @@
       <div id="commit-file-list" class="overflow-y-auto flex-1 py-1">
         <%= render 'diffs/file_tree_node', nodes: commit_diff_tree, depth: 0 %>
       </div>
+
+      <%# Drag handle: resize the sidebar (double-click resets) %>
+      <div class="absolute inset-y-0 right-0 z-10 w-1.5 cursor-col-resize hover:bg-blue-300 transition-colors touch-none"
+           role="separator" aria-orientation="vertical"
+           aria-label="<%= t('repos.show.resize_sidebar') %>" title="<%= t('repos.show.resize_sidebar') %>"
+           data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>
     </div>
 
     <%# Right: diff blocks %>
