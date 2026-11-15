@@ -16,6 +16,8 @@ The reference guide is documented in <https://docs.gitlab.com/ee/administration/
 - For Gitaly hooks documentation, see [Gitaly hooks documentation](hooks.md)
 - To configure an environment for developing Gitaly on Kubernetes, see the
   [Gitaly on GKE Template](https://gitlab.com/gitlab-com/infra-standards/project-templates/gitaly-on-gke-template) repository.
+- For the upstream synchronization ledger (ported upstream changes and their
+  verification), see [upstream_sync.md](upstream_sync.md).
 
 ## Gitaly Cluster
 

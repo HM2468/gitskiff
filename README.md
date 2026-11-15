@@ -324,7 +324,7 @@ hook flow. The per-component list is in
 | Ticket system (dynamic fields)                        | [docs/ticket_system.md](docs/ticket_system.md)       |
 | Repo permissions                                      | [docs/repo_permissions.md](docs/repo_permissions.md) |
 | Gitaly and the git CLI                                | [docs/gitaly_git_cli.md](docs/gitaly_git_cli.md)     |
-| Gitaly upstream synchronization status                | [docs/gitaly_upstream_sync.md](docs/gitaly_upstream_sync.md) |
+| Gitaly upstream synchronization status                | [golang/gitaly/doc/upstream_sync.md](golang/gitaly/doc/upstream_sync.md) |
 | Gitaly HA with Praefect                               | [docs/gitaly_ha.md](docs/gitaly_ha.md)               |
 | Testing (unit, API v2 / MCP / mail integration)       | [docs/testing.md](docs/testing.md)                   |
 | Coding conventions                                    | [CLAUDE.md](CLAUDE.md)                               |
