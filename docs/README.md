@@ -1,0 +1,79 @@
+# Documentation Index
+
+Complete index of GitSkiff documentation. The root
+[README](../README.md) keeps only the setup and deployment essentials;
+everything else is listed here.
+
+Coding conventions live in [CLAUDE.md](../CLAUDE.md).
+
+## Setup and operations
+
+- [Local Development](development.md) — the native `bin/dev` stack:
+  ports, root `.env`, toolchains, HTTPS and MCP options, seeded accounts.
+- [Local development with Docker](docker_development.md) — the complete
+  container stack as an alternative to `bin/dev`: data, ports, local
+  credentials, rebuilds, HTTPS/MCP considerations.
+- [Production Deployment](deployment.md) — customer domains, TLS,
+  configuration, upgrades, `compose.prod.yml` / `compose.infra.yml`.
+- [Hardware Requirements](hardware.md) — minimum and recommended sizing,
+  measured memory footprint, scaling with Praefect.
+
+## Architecture and product
+
+- [Architecture](architecture.md) — components, service boundaries,
+  authentication between components, the full stack.
+- [Features and test coverage](features.md) — every feature mapped to the
+  tests that cover it, kept in step by `features:check`.
+- [Frontend](frontend.md) — Hotwire, layouts, editor, assets, icons.
+- [Origins and Attribution](attribution.md) — per-component upstream
+  derivation and licenses.
+
+## Subsystem designs
+
+- [Ticket System](ticket_system.md) — dynamic-schema tickets: per-type
+  fields, typed value storage, immutable field identity, query rules.
+- [CI/CD](cicd_design.md) — the webhook-based check loop (v8): triggers,
+  per-run callbacks, PR checks, required-check merge gates.
+- [Jenkins CI](jenkins_ci.md) — the optional local Jenkins stack and the
+  end-to-end verification checklist.
+- [Event Bus](event_bus_design.md) — one pipeline for every notification:
+  registry, fan-out, presenters, channels.
+- [Webhooks](webhooks.md) — the public payload v1 receiver contract.
+- [MCP Server](mcp_server.md) — technology selection, OAuth 2.1 resource
+  server, tool surface.
+- [Repo Permissions](repo_permissions.md) — the five-tier access scale,
+  team roles, visibility, branch protection.
+- [Push Validation](push_validation.md) — the Rails `/allowed` flow behind
+  every push.
+- [Bulk Push Rules](bulk_push_rules.md) — product rules for bulk pushes.
+- [Git Hooks](git_hooks.md) — hook business rules and processing lifecycle.
+- [Git Hook Hardening](git_hook_hardening.md) — hook failure handling and
+  regression tests.
+- [Push Event Delivery](post_receive.md) — post-receive processing through
+  Rails.
+- [Repo Import](repo_import.md) — repository import status and flows.
+- [Profile collaboration activity](contributions.md) — the profile
+  contribution activity design.
+- [Mermaid rendering](mermaid_rendering.md) — the shared server pipeline,
+  SVG sanitization and vendored runtime.
+
+## Git layer (Gitaly)
+
+- [Gitaly and the git CLI](gitaly_git_cli.md) — why Gitaly shells out to
+  the git CLI instead of linking libgit2.
+- [Gitaly HA with Praefect](gitaly_ha.md) — HA topology, transactional
+  voting, replication.
+- [Upstream synchronization](../golang/gitaly/doc/upstream_sync.md) — the
+  ledger of ported upstream Gitaly changes and their verification (lives in
+  the fork's own `doc/` directory).
+
+## APIs and testing
+
+- [API design](api_design.md) — architecture and rules for the public
+  REST API v2 and the HMAC-signed internal machine API.
+- [OpenAPI specification](api_v2/openapi.yaml) — the hand-written spec for
+  API v2, checked against the routes by `api:docs:check`.
+- [Testing](testing.md) — unit, API v2 / MCP / mail integration suites and
+  `bin/test`.
+- [Integration test plan](integration_test_plan.md) — one convention for
+  integration cases and data.

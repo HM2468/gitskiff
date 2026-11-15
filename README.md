@@ -307,27 +307,18 @@ hook flow. The per-component list is in
 
 ## Documentation
 
-| Topic                                                 | Document                                             |
-| ----------------------------------------------------- | ---------------------------------------------------- |
-| Architecture, components and stack                    | [docs/architecture.md](docs/architecture.md)         |
-| Origins and attribution                               | [docs/attribution.md](docs/attribution.md)           |
-| Hardware requirements                                 | [docs/hardware.md](docs/hardware.md)                 |
-| Local development                                     | [docs/development.md](docs/development.md)           |
-| Docker deployment                                     | [docs/deployment.md](docs/deployment.md)                 |
-| Frontend (Hotwire, layouts, editor, assets, icons)    | [docs/frontend.md](docs/frontend.md)                 |
-| API design (v2 public, internal)                      | [docs/api_design.md](docs/api_design.md)             |
-| MCP server                                            | [docs/mcp_server.md](docs/mcp_server.md)             |
-| Event bus (notifications: inbox, email, webhooks, IM) | [docs/event_bus_design.md](docs/event_bus_design.md) |
-| Webhook payload v1 (receiver contract)                | [docs/webhooks.md](docs/webhooks.md)                 |
-| CI/CD contracts and merge gates | [docs/cicd_design.md](docs/cicd_design.md) |
-| Jenkins setup and end-to-end checklist | [docs/jenkins_ci.md](docs/jenkins_ci.md) |
-| Ticket system (dynamic fields)                        | [docs/ticket_system.md](docs/ticket_system.md)       |
-| Repo permissions                                      | [docs/repo_permissions.md](docs/repo_permissions.md) |
-| Gitaly and the git CLI                                | [docs/gitaly_git_cli.md](docs/gitaly_git_cli.md)     |
-| Gitaly upstream synchronization status                | [golang/gitaly/doc/upstream_sync.md](golang/gitaly/doc/upstream_sync.md) |
-| Gitaly HA with Praefect                               | [docs/gitaly_ha.md](docs/gitaly_ha.md)               |
-| Testing (unit, API v2 / MCP / mail integration)       | [docs/testing.md](docs/testing.md)                   |
-| Coding conventions                                    | [CLAUDE.md](CLAUDE.md)                               |
+The essentials; every other document is indexed in
+[docs/README.md](docs/README.md).
+
+| Topic                                       | Document                                                       |
+| ------------------------------------------- | -------------------------------------------------------------- |
+| Architecture, components and stack          | [docs/architecture.md](docs/architecture.md)                   |
+| Local development (environment and ports)   | [docs/development.md](docs/development.md)                     |
+| Local development with Docker               | [docs/docker_development.md](docs/docker_development.md)       |
+| Production deployment                       | [docs/deployment.md](docs/deployment.md)                       |
+| Hardware requirements                       | [docs/hardware.md](docs/hardware.md)                           |
+| Coding conventions                          | [CLAUDE.md](CLAUDE.md)                                         |
+| **More documentation** (full index)         | [docs/README.md](docs/README.md)                               |
 
 ---
 
