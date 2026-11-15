@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
@@ -105,6 +106,45 @@ func TestFindChangedPathsRequest_success(t *testing.T) {
 			require.Equal(t, tc.expectedPaths, paths)
 		})
 	}
+}
+
+func TestFindChangedPathsRequest_initialCommit(t *testing.T) {
+	ctx := testhelper.Context(t)
+	cfg, _, _, client := setupDiffService(ctx, t)
+
+	repo, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+	blobID := gittest.WriteBlob(t, cfg, repoPath, []byte("initial"))
+	initialCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithTreeEntries(
+		gittest.TreeEntry{Path: "initial.txt", Mode: "100644", OID: blobID},
+	))
+
+	stream, err := client.FindChangedPaths(ctx, &gitalypb.FindChangedPathsRequest{
+		Repository: repo,
+		Commits:    []string{initialCommit.String()},
+	})
+	require.NoError(t, err)
+
+	var paths []*gitalypb.ChangedPaths
+	for {
+		fetchedPaths, err := stream.Recv()
+		if err == io.EOF {
+			break
+		}
+
+		require.NoError(t, err)
+
+		paths = append(paths, fetchedPaths.GetPaths()...)
+	}
+
+	// The initial commit has no parent to compare against; it must still
+	// report its paths as additions rather than nothing at all.
+	require.Equal(t, []*gitalypb.ChangedPaths{
+		{
+			Status: gitalypb.ChangedPaths_ADDED,
+			Path:   []byte("initial.txt"),
+		},
+	}, paths)
 }
 
 func TestFindChangedPathsRequest_failing(t *testing.T) {

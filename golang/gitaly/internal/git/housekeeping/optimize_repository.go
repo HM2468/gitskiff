@@ -387,7 +387,7 @@ func isValidLooseObjectName(s string) bool {
 }
 
 // pruneIfNeeded removes objects from the repository which are either unreachable or which are
-// already part of a packfile. We use a grace period of two weeks.
+// already part of a packfile. We use a grace period of 8 hours.
 func pruneIfNeeded(ctx context.Context, repo *localrepo.Repo) (bool, error) {
 	// Pool repositories must never prune any objects, or otherwise we may corrupt members of
 	// that pool if they still refer to that object.
@@ -395,7 +395,7 @@ func pruneIfNeeded(ctx context.Context, repo *localrepo.Repo) (bool, error) {
 		return false, nil
 	}
 
-	// Only count objects older than two weeks. Objects which are more recent than that wouldn't
+	// Only count objects older than a day. Objects which are more recent than that wouldn't
 	// get pruned anyway and thus cause us to prune all the time during the grace period.
 	looseObjectCount, err := estimateLooseObjectCount(repo, time.Now().AddDate(0, 0, -1))
 	if err != nil {
@@ -409,7 +409,7 @@ func pruneIfNeeded(ctx context.Context, repo *localrepo.Repo) (bool, error) {
 	// time.
 	//
 	// Using the same limit here doesn't quite fix this case: the unreachable objects would only
-	// be pruned after a grace period of two weeks. Because of that we only count objects which
+	// be pruned after the grace period. Because of that we only count objects which
 	// are older than this grace period such that we don't prune if there aren't any old and
 	// unreachable objects.
 	if looseObjectCount <= looseObjectLimit {
@@ -423,7 +423,7 @@ func pruneIfNeeded(ctx context.Context, repo *localrepo.Repo) (bool, error) {
 			// have last been accessed. This opens us up for races when there are
 			// concurrent commands which are just at the point of writing objects into
 			// the repository, but which haven't yet updated any references to make them
-			// reachable. We thus use the same two-week grace period as git-gc(1) does.
+			// reachable. We thus use a grace period of 8 hours.
 			gitcmd.ValueFlag{Name: "--expire", Value: "8.hours.ago"},
 		},
 	}); err != nil {

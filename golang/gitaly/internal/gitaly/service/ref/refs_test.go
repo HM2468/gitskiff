@@ -979,3 +979,18 @@ func TestInvalidFindTagRequest(t *testing.T) {
 		})
 	}
 }
+
+func TestNotFoundFindTagRequest(t *testing.T) {
+	t.Parallel()
+
+	ctx := testhelper.Context(t)
+	_, repo, _, client := setupRefService(ctx, t)
+
+	// A missing tag must surface as NotFound rather than Internal so that
+	// client-side lookups don't burn the server's error budget.
+	_, err := client.FindTag(ctx, &gitalypb.FindTagRequest{
+		Repository: repo,
+		TagName:    []byte("not-found"),
+	})
+	testhelper.RequireGrpcError(t, err, structerr.NewNotFound("no tag found"))
+}

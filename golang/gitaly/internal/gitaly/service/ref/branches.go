@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"gitskiff.dev/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -23,6 +24,11 @@ func (s *server) FindBranch(ctx context.Context, req *gitalypb.FindBranchRequest
 		if errors.Is(err, git.ErrReferenceNotFound) {
 			return &gitalypb.FindBranchResponse{}, nil
 		}
+
+		if errors.Is(err, git.ErrReferenceAmbiguous) {
+			return nil, structerr.NewInvalidArgument("target reference is ambiguous: %w", err)
+		}
+
 		return nil, err
 	}
 	commit, err := repo.ReadCommit(ctx, git.Revision(branchRef.Target))

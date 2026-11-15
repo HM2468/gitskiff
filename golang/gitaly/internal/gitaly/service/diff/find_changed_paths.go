@@ -37,6 +37,10 @@ func (s *server) FindChangedPaths(in *gitalypb.FindChangedPathsRequest, stream g
 			gitcmd.Flag{Name: "--name-status"},
 			gitcmd.Flag{Name: "--no-renames"},
 			gitcmd.Flag{Name: "--no-commit-id"},
+			// By default, git-diff-tree(1) does not report changes in the root
+			// commit. This flag asks Git to behave as when comparing against an
+			// empty tree in that case.
+			gitcmd.Flag{Name: "--root"},
 			gitcmd.Flag{Name: "--diff-filter=AMDTC"},
 		},
 	}, gitcmd.WithStdin(strings.NewReader(strings.Join(in.GetCommits(), "\n")+"\n")), gitcmd.WithSetupStdout())

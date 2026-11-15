@@ -233,7 +233,7 @@ func (s *server) findTag(ctx context.Context, repo gitcmd.RepositoryExecutor, ta
 			return nil, err
 		}
 	} else {
-		return nil, errors.New("no tag found")
+		return nil, structerr.NewNotFound("no tag found")
 	}
 
 	if err = tagCmd.Wait(); err != nil {

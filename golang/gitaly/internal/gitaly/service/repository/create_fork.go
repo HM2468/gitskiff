@@ -50,6 +50,13 @@ func (s *server) CreateFork(ctx context.Context, req *gitalypb.CreateForkRequest
 			},
 		}, gitcmd.WithInternalFetchWithSidechannel(&gitalypb.SSHUploadPackWithSidechannelRequest{
 			Repository: sourceRepository,
+		}), gitcmd.WithConfig(gitcmd.ConfigPair{
+			// Disable consistency checks for fetched objects when creating a
+			// fork. We don't want to end up in a situation where it's
+			// impossible to create forks of repositories we already have
+			// anyway because we have e.g. retroactively tightened the
+			// consistency checks.
+			Key: "fetch.fsckObjects", Value: "false",
 		}), gitcmd.WithDisabledHooks())
 		if err != nil {
 			return fmt.Errorf("spawning fetch: %w", err)

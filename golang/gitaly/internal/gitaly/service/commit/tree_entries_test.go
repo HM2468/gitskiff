@@ -1,6 +1,7 @@
 package commit
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -10,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/helper/text"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
@@ -76,6 +78,17 @@ func TestGetTreeEntries_curlyBraces(t *testing.T) {
 			require.Equal(t, testCase.filename, fetchedEntries[0].FlatPath)
 		})
 	}
+}
+
+// cursorFor builds the page token expected to be returned after paginating
+// up to and including the given entry.
+func cursorFor(t *testing.T, entry *gitalypb.TreeEntry, rootTreeOID string) string {
+	t.Helper()
+
+	cursor, err := encodePageToken(entry, rootTreeOID)
+	require.NoError(t, err)
+
+	return cursor
 }
 
 func TestGetTreeEntries_successful(t *testing.T) {
@@ -428,7 +441,7 @@ func TestGetTreeEntries_successful(t *testing.T) {
 			entries:     sortedAndPaginated,
 			pageLimit:   4,
 			sortBy:      gitalypb.GetTreeEntriesRequest_TREES_FIRST,
-			cursor:      "6fd00c6336d6385ef6efe553a29107b35d18d380",
+			cursor:      cursorFor(t, sortedAndPaginated[len(sortedAndPaginated)-1], rootOid),
 		},
 		{
 			description: "with pagination parameters",
@@ -437,7 +450,7 @@ func TestGetTreeEntries_successful(t *testing.T) {
 			entries:     rootEntries[3:6],
 			pageToken:   "fdaada1754989978413d618ee1fb1c0469d6a664",
 			pageLimit:   3,
-			cursor:      rootEntries[5].Oid,
+			cursor:      cursorFor(t, rootEntries[5], rootOid),
 		},
 		{
 			description: "with pagination parameters larger than length",
@@ -469,7 +482,7 @@ func TestGetTreeEntries_successful(t *testing.T) {
 			pageToken:   "",
 			entries:     rootEntries[0:2],
 			pageLimit:   2,
-			cursor:      rootEntries[1].Oid,
+			cursor:      cursorFor(t, rootEntries[1], rootOid),
 		},
 	}
 
@@ -502,6 +515,107 @@ func TestGetTreeEntries_successful(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestGetTreeEntries_pageTokenPinsTree(t *testing.T) {
+	t.Parallel()
+	ctx := testhelper.Context(t)
+
+	cfg, repo, repoPath, client := setupCommitServiceCreateRepo(ctx, t, func(ctx context.Context, tb testing.TB, cfg config.Cfg) (*gitalypb.Repository, string) {
+		return gittest.CreateRepository(tb, ctx, cfg)
+	})
+
+	file3OID := gittest.WriteBlob(t, cfg, repoPath, []byte("file-3-content"))
+	dir2OID := gittest.WriteTree(t, cfg, repoPath, []gittest.TreeEntry{
+		{Mode: "100644", Path: "file3", OID: file3OID},
+	})
+
+	// Initial commit.
+	rootTreeOID := gittest.WriteTree(t, cfg, repoPath, []gittest.TreeEntry{
+		{
+			Path: "dir1",
+			Mode: "040000",
+			OID: gittest.WriteTree(t, cfg, repoPath, []gittest.TreeEntry{
+				{Mode: "100644", Path: "file2", Content: "file2-content"},
+			}),
+		},
+		{
+			Path: "dir2",
+			Mode: "040000",
+			OID:  dir2OID,
+		},
+	})
+	gittest.WriteCommit(t, cfg, repoPath, gittest.WithTree(rootTreeOID), gittest.WithBranch("main"))
+
+	// First request to get the initial page token.
+	firstStream, err := client.GetTreeEntries(ctx, &gitalypb.GetTreeEntriesRequest{
+		Repository: repo,
+		Revision:   []byte("main"),
+		Path:       []byte("."),
+		Recursive:  true,
+		PaginationParams: &gitalypb.PaginationParameter{
+			Limit: 2,
+		},
+	})
+	require.NoError(t, err)
+
+	firstResp, err := firstStream.Recv()
+	require.NoError(t, err)
+	require.NotEmpty(t, firstResp.GetPaginationCursor().GetNextCursor())
+	initialPageToken := firstResp.GetPaginationCursor().GetNextCursor()
+
+	// Verify the first two entries.
+	require.Len(t, firstResp.Entries, 2)
+	require.Equal(t, []byte("dir1"), firstResp.Entries[0].Path)
+	require.Equal(t, []byte("dir1/file2"), firstResp.Entries[1].Path)
+
+	// Write a new commit that completely changes the tree and moves "main".
+	gittest.WriteCommit(t, cfg, repoPath,
+		gittest.WithTree(gittest.WriteTree(t, cfg, repoPath, []gittest.TreeEntry{
+			{
+				Path: "new_dir",
+				Mode: "040000",
+				OID: gittest.WriteTree(t, cfg, repoPath, []gittest.TreeEntry{
+					{Mode: "100644", Path: "new_file2", Content: "new_file2-content"},
+				}),
+			},
+		})),
+		gittest.WithBranch("main"),
+	)
+
+	// The second page must continue in the tree the first page was served
+	// from, even though "main" now points elsewhere.
+	secondStream, err := client.GetTreeEntries(ctx, &gitalypb.GetTreeEntriesRequest{
+		Repository: repo,
+		Revision:   []byte("main"),
+		Path:       []byte("."),
+		Recursive:  true,
+		PaginationParams: &gitalypb.PaginationParameter{
+			PageToken: initialPageToken,
+			Limit:     2,
+		},
+	})
+	require.NoError(t, err)
+
+	fetchedEntries, _ := getTreeEntriesFromTreeEntryClient(t, secondStream, nil)
+	require.Equal(t, []*gitalypb.TreeEntry{
+		{
+			Oid:       dir2OID.String(),
+			RootOid:   rootTreeOID.String(),
+			Path:      []byte("dir2"),
+			Type:      gitalypb.TreeEntry_TREE,
+			Mode:      0o40000,
+			CommitOid: "main",
+		},
+		{
+			Oid:       file3OID.String(),
+			RootOid:   rootTreeOID.String(),
+			Path:      []byte("dir2/file3"),
+			Type:      gitalypb.TreeEntry_BLOB,
+			Mode:      0o100644,
+			CommitOid: "main",
+		},
+	}, fetchedEntries)
 }
 
 func TestGetTreeEntries_unsuccessful(t *testing.T) {

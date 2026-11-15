@@ -5,7 +5,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"gitskiff.dev/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
+	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc/codes"
@@ -82,7 +84,11 @@ func TestSuccessfulFindBranchRequest(t *testing.T) {
 
 func TestFailedFindBranchRequest(t *testing.T) {
 	ctx := testhelper.Context(t)
-	_, repo, _, client := setupRefService(ctx, t)
+	cfg, repo, repoPath, client := setupRefService(ctx, t)
+
+	// The branch is used to trigger the ambiguous reference error with a
+	// wildcard branch name.
+	gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("branch"), gittest.WithMessage("branch"))
 
 	testCases := []struct {
 		desc       string
@@ -92,6 +98,11 @@ func TestFailedFindBranchRequest(t *testing.T) {
 		{
 			desc:       "empty branch name",
 			branchName: "",
+			code:       codes.InvalidArgument,
+		},
+		{
+			desc:       "ambiguous branch name",
+			branchName: "b*",
 			code:       codes.InvalidArgument,
 		},
 	}
@@ -107,4 +118,20 @@ func TestFailedFindBranchRequest(t *testing.T) {
 			testhelper.RequireGrpcCode(t, err, testCase.code)
 		})
 	}
+}
+
+func TestFindBranch_ambiguousReference(t *testing.T) {
+	t.Parallel()
+
+	ctx := testhelper.Context(t)
+	cfg, repo, repoPath, client := setupRefService(ctx, t)
+
+	gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("ambiguous-branch"), gittest.WithMessage("ambiguous branch"))
+
+	_, err := client.FindBranch(ctx, &gitalypb.FindBranchRequest{
+		Repository: repo,
+		Name:       []byte("ambiguous-*"),
+	})
+	testhelper.RequireGrpcError(t, err, structerr.NewInvalidArgument(
+		`target reference is ambiguous: reference is ambiguous: conflicts with "refs/heads/ambiguous-branch"`))
 }
