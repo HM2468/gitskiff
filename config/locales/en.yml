@@ -2787,6 +2787,7 @@ en:
       reopen: Reopen sprint
       save: Save changes
       start: Start sprint
+      view: View details
     card:
       done: Done
       duration:
@@ -2915,15 +2916,10 @@ en:
         assigned: Assigned to me
         create: Create
         created: Created by me
-        current_sprint: Current sprint
         my_prs: My open PRs
         my_work: My work
-        no_sprint: No active or planned sprint.
         overdue: Overdue
         shortcuts: Go to
-        sprint_done: "%{done}/%{total} done"
-        sprint_overdue: "%{count} days overdue"
-        sprint_remaining: "%{count} days left"
       modules:
         knowledge_base: Knowledge Base
         members: Members

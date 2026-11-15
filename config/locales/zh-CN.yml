@@ -2545,6 +2545,7 @@ zh-CN:
       reopen: 重新打开
       save: 保存修改
       start: 开始迭代
+      view: 查看详情
     card:
       done: 已完成
       duration:
@@ -2653,15 +2654,10 @@ zh-CN:
         assigned: 指派给我
         create: 新建
         created: 我创建的
-        current_sprint: 当前迭代
         my_prs: 我的待合并 PR
         my_work: 我的工作
-        no_sprint: 暂无进行中或待规划的迭代。
         overdue: 已逾期
         shortcuts: 快捷入口
-        sprint_done: 已完成 %{done}/%{total}
-        sprint_overdue: 已超期 %{count} 天
-        sprint_remaining: 剩余 %{count} 天
       modules:
         knowledge_base: Knowledge Base
         members: 成员

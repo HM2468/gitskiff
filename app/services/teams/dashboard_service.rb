@@ -151,8 +151,10 @@ module Teams
       sprint = team.sprints.active.first || team.sprints.planned.order(:start_date).first
       return unless sprint
 
-      { sprint:, total: sprint.total_count, completed: sprint.completed_count,
-        progress: sprint.progress, remaining_days: sprint.remaining_days }
+      # Only the sprint itself is consumed — the dashboard stat-card hint
+      # shows its title. The per-ticket counts lived in the removed
+      # "current sprint" mid-bar card.
+      { sprint: }
     end
 
     def my_work

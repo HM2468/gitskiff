@@ -93,8 +93,13 @@
     </dl>
   </div>
 
-  <% if has_actions %>
-    <div class="flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3">
+  <div class="flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3">
+    <%# The show-page entry for every card — the dashboard no longer links
+        straight into a sprint detail page %>
+    <%= link_to team_sprint_path(team_path, sprint), class: 'btn btn-secondary btn-sm' do %>
+      <%= remix_icon(:view, extra_class: 'mr-1') %><span><%= t('sprints.actions.view') %></span>
+    <% end %>
+    <% if has_actions %>
       <% if sprint.planned? %>
         <%= button_to start_team_sprint_path(team_path, sprint), method: :post,
               class: 'btn btn-primary btn-sm',
@@ -112,6 +117,6 @@
                      planned_sprints: planned_sprints %>
         </div>
       <% end %>
-    </div>
-  <% end %>
+    <% end %>
+  </div>
 </article>

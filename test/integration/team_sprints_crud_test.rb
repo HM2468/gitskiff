@@ -52,6 +52,15 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/#{team.path}/sprints/#{sprint.id}"
     assert_nil sprint.started_at, 'a planned sprint has no started_at yet'
 
+    # The dashboard no longer deep-links into a sprint show page; the list
+    # cards carry the explicit View-details button into it instead.
+    get "/#{team.path}/home"
+    assert_response :success
+    assert_select "a[href='/#{team.path}/sprints/#{sprint.id}']", 0
+    get "/#{team.path}/home/sprints"
+    assert_response :success
+    assert_select "a.btn[href='/#{team.path}/sprints/#{sprint.id}']"
+
     # started_at / completed_at are stamped by the aasm transitions, driven
     # by the dedicated lifecycle endpoints — not by PATCHing the status.
     post "/#{team.path}/sprints/#{sprint.id}/start"
