@@ -621,9 +621,15 @@ body.sidebar-resizing {
   .tooltip-tip--left {
     @apply right-0 left-auto translate-x-0;
   }
-  /* Multi-line text tooltip spanning the full width of its trigger */
+  /* Multi-line text tooltip rendered as a light card in the
+     form-input-borderless palette (soft field fill + hairline border):
+     constrained to max-w-md instead of spanning the whole trigger — a
+     full-width dark hint slab is unreadable for real content like a
+     commit message. */
   .tooltip-tip--wide {
-    @apply left-0 right-0 translate-x-0 whitespace-pre-wrap;
+    @apply left-0 right-auto translate-x-0 max-w-md whitespace-pre-wrap
+           rounded-lg border border-gray-200 bg-[#f0f2f5] px-3 py-2
+           text-sm text-gray-700 shadow-lg;
   }
   .tooltip-tip--side {
     @apply left-full top-1/2 bottom-auto right-auto translate-x-0 -translate-y-1/2 ml-3 mb-0;
