@@ -118,6 +118,7 @@ ENABLE_GITALY
 /golang/git-gate/**/*.prof
 /golang/git-gate/**/*.out
 /golang/git-gate/config/ssh_host_ed25519_key
+/golang/git-gate/config/ssh_host_ed25519_key.pub
 
 # golang/git-lfs (merged from golang/git-lfs/.gitignore)
 # (.idea/ and .DS_Store already covered globally above)

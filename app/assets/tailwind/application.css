@@ -623,11 +623,12 @@ body.sidebar-resizing {
   }
   /* Multi-line text tooltip rendered as a light card in the
      form-input-borderless palette (soft field fill + hairline border):
-     constrained to max-w-md instead of spanning the whole trigger — a
-     full-width dark hint slab is unreadable for real content like a
-     commit message. */
+     form-input-borderless palette (soft field fill + hairline border)
+     and the same max-w-lg cap the borderless form inputs use, instead
+     of spanning the whole trigger — a full-width dark hint slab is
+     unreadable for real content like a commit message. */
   .tooltip-tip--wide {
-    @apply left-0 right-auto translate-x-0 max-w-md whitespace-pre-wrap
+    @apply left-0 right-auto translate-x-0 max-w-lg whitespace-pre-wrap
            rounded-lg border border-gray-200 bg-[#f0f2f5] px-3 py-2
            text-sm text-gray-700 shadow-lg;
   }
