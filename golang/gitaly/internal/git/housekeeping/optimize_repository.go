@@ -107,8 +107,23 @@ func optimizeRepository(ctx context.Context, m *RepositoryManager, repo *localre
 	} else if didPackRefs {
 		optimizations["packed_refs"] = "success"
 	}
-
 	timer.ObserveDuration()
+
+	if didPrune {
+		// Pruning objects may have removed commits that are still referenced
+		// by the commit-graph, which git-fsck(1) would report as an
+		// inconsistent commit-graph and which makes Git error out when asked
+		// to parse such a commit directly. Rewrite the whole chain so that it
+		// only refers to commits which exist.
+		timer = prometheus.NewTimer(m.tasksLatency.WithLabelValues("commit-graph"))
+		if err := WriteCommitGraph(ctx, repo, WriteCommitGraphConfig{ReplaceChain: true}); err != nil {
+			optimizations["written_commit_graph_full"] = "failure"
+			return fmt.Errorf("could not rewrite commit-graph: %w", err)
+		}
+		optimizations["written_commit_graph_full"] = "success"
+		timer.ObserveDuration()
+	}
+
 	totalStatus = "success"
 
 	return nil

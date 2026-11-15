@@ -24,7 +24,7 @@ func (s *server) WriteCommitGraph(
 		return nil, structerr.NewInvalidArgument("unsupported split strategy: %v", in.GetSplitStrategy())
 	}
 
-	if err := housekeeping.WriteCommitGraph(ctx, repo); err != nil {
+	if err := housekeeping.WriteCommitGraph(ctx, repo, housekeeping.WriteCommitGraphConfig{}); err != nil {
 		return nil, err
 	}
 

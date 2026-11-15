@@ -305,12 +305,21 @@ func testGarbageCollectDeletesFileLocks(t *testing.T, ctx context.Context) {
 
 	req := &gitalypb.GarbageCollectRequest{Repository: repo}
 
-	for _, tc := range []string{
-		"config.lock",
-		"HEAD.lock",
-		"objects/info/commit-graphs/commit-graph-chain.lock",
+	for _, tc := range []struct {
+		lockfile            string
+		expectedErrContains string
+	}{
+		{lockfile: "config.lock"},
+		{lockfile: "HEAD.lock"},
+		{
+			lockfile: "objects/info/commit-graphs/commit-graph-chain.lock",
+			// GarbageCollect rewrites the commit-graph after pruning, which
+			// fails if there is another, concurrent process that has locked
+			// the commit-graph chain.
+			expectedErrContains: "Another git process seems to be running in this repository",
+		},
 	} {
-		lockPath := filepath.Join(repoPath, tc)
+		lockPath := filepath.Join(repoPath, tc.lockfile)
 		// No file on the lock path
 		//nolint:staticcheck
 		_, err := client.GarbageCollect(ctx, req)
@@ -321,7 +330,11 @@ func testGarbageCollectDeletesFileLocks(t *testing.T, ctx context.Context) {
 		//nolint:staticcheck
 		_, err = client.GarbageCollect(ctx, req)
 
-		assert.NoError(t, err)
+		if tc.expectedErrContains == "" {
+			assert.NoError(t, err)
+		} else {
+			assert.ErrorContains(t, err, tc.expectedErrContains)
+		}
 
 		assert.FileExists(t, lockPath)
 
@@ -554,4 +567,43 @@ func testGarbageCollectDeltaIslands(t *testing.T, ctx context.Context) {
 		_, err := client.GarbageCollect(ctx, &gitalypb.GarbageCollectRequest{Repository: repo})
 		return err
 	})
+}
+
+func TestGarbageCollectCommitGraphsWithPrunedObjects(t *testing.T) {
+	t.Parallel()
+
+	ctx := testhelper.Context(t)
+	cfg, client := setupRepositoryServiceWithoutRepo(t)
+
+	repo, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+	// Write a first commit-graph that contains the root commit, only.
+	rootCommitID := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(), gittest.WithBranch("main"))
+	gittest.Exec(t, cfg, "-C", repoPath, "commit-graph", "write", "--reachable", "--split", "--changed-paths")
+
+	// Write a second, incremental commit-graph that contains a commit we're about to
+	// make unreachable and then prune.
+	unreachableCommitID := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(rootCommitID), gittest.WithBranch("main"))
+	gittest.Exec(t, cfg, "-C", repoPath, "commit-graph", "write", "--reachable", "--split=no-merge", "--changed-paths")
+
+	// Reset the "main" branch back to the initial root commit ID and prune the now
+	// unreachable second commit.
+	gittest.Exec(t, cfg, "-C", repoPath, "update-ref", "refs/heads/main", rootCommitID.String())
+	gittest.Exec(t, cfg, "-C", repoPath, "prune", "--expire", "now")
+
+	// The commit-graph chain now refers to the pruned commit, and git-commit-graph(1)
+	// should complain about that.
+	verifyCmd := gittest.NewCommand(t, cfg, "-C", repoPath, "commit-graph", "verify")
+	output, err := verifyCmd.CombinedOutput()
+	require.Error(t, err)
+	require.Equal(t, fmt.Sprintf("error: Could not read %[1]s\nfailed to parse commit %[1]s from object database for commit-graph\n", unreachableCommitID), string(output))
+
+	// Given that GarbageCollect is an RPC that prunes objects it should know to fix up
+	// commit graphs...
+	//nolint:staticcheck
+	_, err = client.GarbageCollect(ctx, &gitalypb.GarbageCollectRequest{Repository: repo})
+	require.NoError(t, err)
+
+	// ... and it does.
+	gittest.Exec(t, cfg, "-C", repoPath, "commit-graph", "verify")
 }

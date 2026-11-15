@@ -70,7 +70,7 @@ func RepackObjects(ctx context.Context, repo *localrepo.Repo, cfg RepackObjectsC
 		return err
 	}
 
-	if err := WriteCommitGraph(ctx, repo); err != nil {
+	if err := WriteCommitGraph(ctx, repo, WriteCommitGraphConfig{}); err != nil {
 		return err
 	}
 

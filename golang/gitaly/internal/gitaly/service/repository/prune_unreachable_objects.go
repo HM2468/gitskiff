@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
+	"gitskiff.dev/gitaly/v15/internal/git/housekeeping"
 	"gitskiff.dev/gitaly/v15/internal/git/stats"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
@@ -36,6 +37,14 @@ func (s *server) PruneUnreachableObjects(
 		},
 	}); err != nil {
 		return nil, structerr.NewInternal("pruning objects: %w", err)
+	}
+
+	// Rewrite the commit-graph so that it doesn't contain references to
+	// pruned commits anymore.
+	if err := housekeeping.WriteCommitGraph(ctx, repo, housekeeping.WriteCommitGraphConfig{
+		ReplaceChain: true,
+	}); err != nil {
+		return nil, structerr.NewInternal("rewriting commit-graph: %w", err)
 	}
 
 	stats.LogObjectsInfo(ctx, repo)

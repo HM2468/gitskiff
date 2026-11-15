@@ -13,10 +13,20 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 )
 
+// WriteCommitGraphConfig is the configuration used when writing a commit-graph.
+type WriteCommitGraphConfig struct {
+	// ReplaceChain causes the whole commit-graph chain to be replaced by a
+	// single new commit-graph file instead of writing a new incremental one.
+	// This is required after pruning objects: the existing chain may reference
+	// commits that have just been pruned, which makes git-fsck(1) report the
+	// commit-graph as inconsistent and makes Git fail to parse those commits.
+	ReplaceChain bool
+}
+
 // WriteCommitGraph updates the commit-graph in the given repository. The commit-graph is updated
-// incrementally, except in the case where it doesn't exist yet or in case it is detected that the
-// commit-graph is missing bloom filters.
-func WriteCommitGraph(ctx context.Context, repo *localrepo.Repo) error {
+// incrementally, except in the case where it doesn't exist yet, in case it is detected that the
+// commit-graph is missing bloom filters, or when ReplaceChain is set.
+func WriteCommitGraph(ctx context.Context, repo *localrepo.Repo, cfg WriteCommitGraphConfig) error {
 	repoPath, err := repo.Path()
 	if err != nil {
 		return err
@@ -41,7 +51,7 @@ func WriteCommitGraph(ctx context.Context, repo *localrepo.Repo) error {
 		gitcmd.ValueFlag{Name: "--size-multiple", Value: "4"},
 	}
 
-	if missingBloomFilters {
+	if cfg.ReplaceChain || missingBloomFilters {
 		// if commit graph doesn't use Bloom filters we instruct operation to replace
 		// existent commit graph with the new one
 		// https://git-scm.com/docs/git-commit-graph#Documentation/git-commit-graph.txt-emwriteem

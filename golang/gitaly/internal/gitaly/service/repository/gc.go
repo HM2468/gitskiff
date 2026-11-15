@@ -50,7 +50,12 @@ func (s *server) GarbageCollect(ctx context.Context, in *gitalypb.GarbageCollect
 		return nil, err
 	}
 
-	if err := housekeeping.WriteCommitGraph(ctx, repo); err != nil {
+	// git gc may have pruned unreachable objects, so the commit-graph must be
+	// rewritten from scratch: the existing chain may refer to commits that
+	// don't exist anymore, which git-fsck(1) would report as inconsistent.
+	if err := housekeeping.WriteCommitGraph(ctx, repo, housekeeping.WriteCommitGraphConfig{
+		ReplaceChain: true,
+	}); err != nil {
 		return nil, err
 	}
 
