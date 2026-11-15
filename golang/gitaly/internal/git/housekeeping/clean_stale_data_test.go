@@ -43,14 +43,23 @@ type fileEntry struct {
 	mode       os.FileMode
 	age        time.Duration
 	finalState entryFinalState
+	contents   string
 }
 
 func (f *fileEntry) create(t *testing.T, parent string) {
 	t.Helper()
 
 	filename := filepath.Join(parent, f.name)
-	ff, err := os.OpenFile(filename, os.O_RDONLY|os.O_CREATE, 0o700)
+	flags := os.O_RDONLY | os.O_CREATE
+	if f.contents != "" {
+		flags = os.O_WRONLY | os.O_CREATE | os.O_TRUNC
+	}
+	ff, err := os.OpenFile(filename, flags, 0o700)
 	assert.NoError(t, err, "file creation failed: %v", filename)
+	if f.contents != "" {
+		_, err = ff.WriteString(f.contents)
+		assert.NoError(t, err, "file write failed: %v", filename)
+	}
 	err = ff.Close()
 	assert.NoError(t, err, "file close failed: %v", filename)
 
@@ -126,11 +135,17 @@ func (d *dirEntry) validate(t *testing.T, parent string) {
 }
 
 func f(name string, mode os.FileMode, age time.Duration, finalState entryFinalState) entry {
-	return &fileEntry{name, mode, age, finalState}
+	return &fileEntry{name: name, mode: mode, age: age, finalState: finalState}
+}
+
+// fWithData is f for files that must carry specific contents, e.g. packfile
+// locks whose writer is identified by the message Git writes into them.
+func fWithData(name string, mode os.FileMode, age time.Duration, finalState entryFinalState, contents string) entry {
+	return &fileEntry{name: name, mode: mode, age: age, finalState: finalState, contents: contents}
 }
 
 func d(name string, mode os.FileMode, age time.Duration, finalState entryFinalState, entries []entry) entry {
-	return &dirEntry{fileEntry{name, mode, age, finalState}, entries}
+	return &dirEntry{fileEntry{name: name, mode: mode, age: age, finalState: finalState}, entries}
 }
 
 type cleanStaleDataMetrics struct {
@@ -140,6 +155,7 @@ type cleanStaleDataMetrics struct {
 	locks          int
 	refs           int
 	reflocks       int
+	packFileLocks  int
 	refsEmptyDir   int
 	packedRefsLock int
 	packedRefsNew  int
@@ -164,6 +180,7 @@ func requireCleanStaleDataMetrics(t *testing.T, m *RepositoryManager, metrics cl
 		"locks":          metrics.locks,
 		"refs":           metrics.refs,
 		"reflocks":       metrics.reflocks,
+		"packfilelocks":  metrics.packFileLocks,
 		"packedrefslock": metrics.packedRefsLock,
 		"packedrefsnew":  metrics.packedRefsNew,
 		"refsemptydir":   metrics.refsEmptyDir,
@@ -268,6 +285,62 @@ func TestRepositoryManager_CleanStaleData(t *testing.T) {
 				d("info", 0o700, 240*time.Hour, Keep, []entry{
 					f("tmp_a", 0o770, 240*time.Hour, Keep),
 				}),
+			},
+		},
+		{
+			name: "recent unattributed packfile lock",
+			entries: []entry{
+				d("objects", 0o700, 240*time.Hour, Keep, []entry{
+					d("pack", 0o700, 240*time.Hour, Keep, []entry{
+						f("pack-abcd.keep", 0o700, 24*time.Hour, Keep),
+					}),
+				}),
+			},
+		},
+		{
+			name: "recent receive-pack packfile lock",
+			entries: []entry{
+				d("objects", 0o700, 240*time.Hour, Keep, []entry{
+					d("pack", 0o700, 240*time.Hour, Keep, []entry{
+						fWithData("pack-abcd.keep", 0o700, 24*time.Hour, Keep, "receive-pack 1 on host"),
+					}),
+				}),
+			},
+		},
+		{
+			name: "stale manual packfile lock",
+			entries: []entry{
+				d("objects", 0o700, 240*time.Hour, Keep, []entry{
+					d("pack", 0o700, 240*time.Hour, Keep, []entry{
+						fWithData("pack-abcd.keep", 0o700, 8*24*time.Hour, Keep, "some manual description"),
+					}),
+				}),
+			},
+		},
+		{
+			name: "stale receive-pack packfile lock",
+			entries: []entry{
+				d("objects", 0o700, 240*time.Hour, Keep, []entry{
+					d("pack", 0o700, 240*time.Hour, Keep, []entry{
+						fWithData("pack-abcd.keep", 0o700, 8*24*time.Hour, Delete, "receive-pack 1 on host"),
+					}),
+				}),
+			},
+			expectedMetrics: cleanStaleDataMetrics{
+				packFileLocks: 1,
+			},
+		},
+		{
+			name: "stale fetch-pack packfile lock",
+			entries: []entry{
+				d("objects", 0o700, 240*time.Hour, Keep, []entry{
+					d("pack", 0o700, 240*time.Hour, Keep, []entry{
+						fWithData("pack-abcd.keep", 0o700, 8*24*time.Hour, Delete, "fetch-pack 1 on host"),
+					}),
+				}),
+			},
+			expectedMetrics: cleanStaleDataMetrics{
+				packFileLocks: 1,
 			},
 		},
 	}
@@ -594,7 +667,7 @@ func TestRepositoryManager_CleanStaleData_withSpecificFile(t *testing.T) {
 
 		var topLevelDir, currentDir *dirEntry
 		for _, subdir := range subdirs {
-			dir := &dirEntry{fileEntry{subdir, 0o700, 0, Keep}, nil}
+			dir := &dirEntry{fileEntry{name: subdir, mode: 0o700, finalState: Keep}, nil}
 			if topLevelDir == nil {
 				topLevelDir = dir
 			}
