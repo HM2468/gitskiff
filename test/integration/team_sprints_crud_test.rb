@@ -70,9 +70,10 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     get "/#{team.path}/sprints/#{sprint.id}"
     assert_response :success
     assert_select 'h1', text: sprint.title
-    # The active sprint's lifecycle actions live in the card menu: the
-    # Complete entry closes the dropdown and opens the rollover dialog
-    assert_select "button[data-action='click->dropdown#toggle click->modal#open']"
+    # The active sprint's lifecycle actions are visible buttons in the
+    # page header — Complete opens the rollover dialog directly
+    assert_select "button[data-action='click->modal#open']"
+    assert_select "a[href='/#{team.path}/sprints/#{sprint.id}/edit']"
 
     # Settings-style edit page: two section cards, one PATCH form
     get "/#{team.path}/sprints/#{sprint.id}/edit"
