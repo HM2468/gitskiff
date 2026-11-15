@@ -390,6 +390,26 @@ func TestEstimateLooseObjectCount(t *testing.T) {
 		require.Equal(t, int64(512), looseObjects)
 	})
 
+	t.Run("invalid object names are not counted", func(t *testing.T) {
+		estimationShard := filepath.Join(repoPath, "objects", "17")
+		require.NoError(t, os.MkdirAll(estimationShard, 0o755))
+
+		looseObjectsBefore, err := estimateLooseObjectCount(repo, time.Now())
+		require.NoError(t, err)
+
+		// Names must be hexadecimal only: a "tmp_"-prefixed temporary file
+		// must not inflate the loose object estimate even though its last
+		// character is a valid hex digit.
+		for _, name := range []string{"tmp_abc1", "not-hex!", "deadbeef~"} {
+			path := filepath.Join(estimationShard, name)
+			require.NoError(t, os.WriteFile(path, nil, 0o644))
+		}
+
+		looseObjects, err := estimateLooseObjectCount(repo, time.Now())
+		require.NoError(t, err)
+		require.Equal(t, looseObjectsBefore, looseObjects)
+	})
+
 	t.Run("object in estimation shard with grace period", func(t *testing.T) {
 		estimationShard := filepath.Join(repoPath, "objects", "17")
 		require.NoError(t, os.MkdirAll(estimationShard, 0o755))

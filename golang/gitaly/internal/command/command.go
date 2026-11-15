@@ -188,6 +188,9 @@ func (c *Command) Write(p []byte) (int, error) {
 // blocks until the command has finished and reports the command exit
 // status via the error return value. Use ExitStatus to get the integer
 // exit status from the error returned by Wait().
+//
+// Wait returns a wrapped context error if the process was reaped due to
+// the context being done.
 func (c *Command) Wait() error {
 	c.waitOnce.Do(c.wait)
 
@@ -404,6 +407,16 @@ func (c *Command) wait() {
 	c.teardownStandardStreams()
 	c.waitError = c.cmd.Wait()
 
+	// If the context is done, the process was likely terminated due to it. If so,
+	// we return the context error to correctly report the reason.
+	if c.context.Err() != nil {
+		// The standard library sets exit status -1 if the process was terminated by a signal,
+		// such as the SIGTERM sent when context is done.
+		if exitCode, ok := ExitStatus(c.waitError); ok && exitCode == -1 {
+			c.waitError = fmt.Errorf("%s: %w", c.waitError, c.context.Err())
+		}
+	}
+
 	inFlightCommandGauge.Dec()
 
 	c.logProcessComplete()
@@ -435,12 +448,12 @@ func (c *Command) teardownStandardStreams() {
 
 // ExitStatus will return the exit-code from an error returned by Wait().
 func ExitStatus(err error) (int, bool) {
-	exitError, ok := err.(*exec.ExitError)
-	if !ok {
+	var exitErr *exec.ExitError
+	if !errors.As(err, &exitErr) {
 		return 0, false
 	}
 
-	waitStatus, ok := exitError.Sys().(syscall.WaitStatus)
+	waitStatus, ok := exitErr.Sys().(syscall.WaitStatus)
 	if !ok {
 		return 0, false
 	}
@@ -491,7 +504,13 @@ func (c *Command) logProcessComplete() {
 
 	entry.Debug("spawn complete")
 	if c.stderrBuffer != nil && c.stderrBuffer.Len() > 0 {
-		entry.Error(c.stderrBuffer.String())
+		// Commands may write to stderr even when succeeding, so only classify
+		// the output as an error if the command actually failed.
+		if exitCode != 0 {
+			entry.Error(c.stderrBuffer.String())
+		} else {
+			entry.Warn(c.stderrBuffer.String())
+		}
 	}
 
 	if stats := StatsFromContext(ctx); stats != nil {

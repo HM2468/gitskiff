@@ -585,9 +585,36 @@ func TestRepositoryManager_CleanStaleData_emptyRefDirs(t *testing.T) {
 func TestRepositoryManager_CleanStaleData_withSpecificFile(t *testing.T) {
 	t.Parallel()
 
+	// entryInSubdir nests an entry under the given path segments so test cases
+	// can target files living in subdirectories of the repository.
+	entryInSubdir := func(e entry, subdirs ...string) entry {
+		if len(subdirs) == 0 {
+			return e
+		}
+
+		var topLevelDir, currentDir *dirEntry
+		for _, subdir := range subdirs {
+			dir := &dirEntry{fileEntry{subdir, 0o700, 0, Keep}, nil}
+			if topLevelDir == nil {
+				topLevelDir = dir
+			}
+
+			if currentDir != nil {
+				currentDir.entries = []entry{dir}
+			}
+
+			currentDir = dir
+		}
+
+		currentDir.entries = []entry{e}
+
+		return topLevelDir
+	}
+
 	for _, tc := range []struct {
 		desc            string
 		file            string
+		subdirs         []string
 		finder          staleFileFinderFn
 		expectedMetrics cleanStaleDataMetrics
 	}{
@@ -603,6 +630,33 @@ func TestRepositoryManager_CleanStaleData_withSpecificFile(t *testing.T) {
 			desc:   "locked config",
 			file:   "config.lock",
 			finder: findStaleLockfiles,
+			expectedMetrics: cleanStaleDataMetrics{
+				locks: 1,
+			},
+		},
+		{
+			desc:    "locked attributes",
+			file:    "attributes.lock",
+			subdirs: []string{"info"},
+			finder:  findStaleLockfiles,
+			expectedMetrics: cleanStaleDataMetrics{
+				locks: 1,
+			},
+		},
+		{
+			desc:    "locked alternates",
+			file:    "alternates.lock",
+			subdirs: []string{"objects", "info"},
+			finder:  findStaleLockfiles,
+			expectedMetrics: cleanStaleDataMetrics{
+				locks: 1,
+			},
+		},
+		{
+			desc:    "locked multi-pack-index",
+			file:    "multi-pack-index.lock",
+			subdirs: []string{"objects", "pack"},
+			finder:  findStaleLockfiles,
 			expectedMetrics: cleanStaleDataMetrics{
 				locks: 1,
 			},
@@ -661,7 +715,7 @@ func TestRepositoryManager_CleanStaleData_withSpecificFile(t *testing.T) {
 						f(tc.file, 0o700, 61*time.Minute, Delete),
 					},
 					expectedFiles: []string{
-						filepath.Join(repoPath, tc.file),
+						filepath.Join(append([]string{repoPath}, append(tc.subdirs, tc.file)...)...),
 					},
 				},
 				{
@@ -675,7 +729,7 @@ func TestRepositoryManager_CleanStaleData_withSpecificFile(t *testing.T) {
 			} {
 				t.Run(subcase.desc, func(t *testing.T) {
 					for _, e := range subcase.entries {
-						e.create(t, repoPath)
+						entryInSubdir(e, tc.subdirs...).create(t, repoPath)
 					}
 
 					staleFiles, err := tc.finder(ctx, repoPath)
@@ -685,7 +739,7 @@ func TestRepositoryManager_CleanStaleData_withSpecificFile(t *testing.T) {
 					require.NoError(t, mgr.CleanStaleData(ctx, repo))
 
 					for _, e := range subcase.entries {
-						e.validate(t, repoPath)
+						entryInSubdir(e, tc.subdirs...).validate(t, repoPath)
 					}
 				})
 			}

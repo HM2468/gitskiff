@@ -349,7 +349,7 @@ func estimateLooseObjectCount(repo *localrepo.Repo, cutoffDate time.Time) (int64
 
 	looseObjects := int64(0)
 	for _, entry := range entries {
-		if strings.LastIndexAny(entry.Name(), "0123456789abcdef") != len(entry.Name())-1 {
+		if !isValidLooseObjectName(entry.Name()) {
 			continue
 		}
 
@@ -371,6 +371,19 @@ func estimateLooseObjectCount(repo *localrepo.Repo, cutoffDate time.Time) (int64
 
 	// Scale up found loose objects by the number of sharding directories.
 	return looseObjects * 256, nil
+}
+
+// isValidLooseObjectName determines whether the given name is a valid loose
+// object name, which is the case if it consists of hexadecimal characters
+// only. Hand-rolled instead of a regular expression as it's a lot faster.
+func isValidLooseObjectName(s string) bool {
+	for _, c := range []byte(s) {
+		if strings.IndexByte("0123456789abcdef", c) < 0 {
+			return false
+		}
+	}
+
+	return true
 }
 
 // pruneIfNeeded removes objects from the repository which are either unreachable or which are

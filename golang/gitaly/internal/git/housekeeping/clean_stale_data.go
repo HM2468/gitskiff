@@ -37,7 +37,9 @@ var lockfiles = []string{
 	"config.lock",
 	"HEAD.lock",
 	"info/attributes.lock",
+	"objects/info/alternates.lock",
 	"objects/info/commit-graphs/commit-graph-chain.lock",
+	"objects/pack/multi-pack-index.lock",
 }
 
 type staleFileFinderFn func(context.Context, string) ([]string, error)

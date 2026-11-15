@@ -199,18 +199,30 @@ func TestServer_CloneFromURLCommand(t *testing.T) {
 	expectedBareFlag := "--bare"
 	expectedScrubbedURL := "https://192.0.2.1/secretrepo.git"
 	expectedBasicAuthHeader := fmt.Sprintf("Authorization: Basic %s", base64.StdEncoding.EncodeToString([]byte("user:pass!?@")))
-	expectedAuthHeader := fmt.Sprintf("http.extraHeader=%s", expectedBasicAuthHeader)
-	expectedHostHeader := "http.extraHeader=Host: www.example.com"
 
 	args := cmd.Args()
-	require.Contains(t, args, "protocol.file.allow=never")
-	require.Contains(t, args, "transfer.bundleURI=false")
-	require.Contains(t, args, "http.followRedirects=false")
 	require.Contains(t, args, expectedBareFlag)
 	require.Contains(t, args, expectedScrubbedURL)
-	require.Contains(t, args, expectedAuthHeader)
-	require.Contains(t, args, expectedHostHeader)
 	require.NotContains(t, args, userInfo)
+	// Credentials must never ride the argv: /proc/<pid>/cmdline is world-readable.
+	for _, arg := range args {
+		require.NotContains(t, arg, expectedBasicAuthHeader)
+		require.NotContains(t, arg, "Host: www.example.com")
+	}
+
+	require.Subset(t, cmd.Env(), []string{
+		"GIT_CONFIG_KEY_0=http.followRedirects",
+		"GIT_CONFIG_VALUE_0=false",
+		"GIT_CONFIG_KEY_1=protocol.file.allow",
+		"GIT_CONFIG_VALUE_1=never",
+		"GIT_CONFIG_KEY_2=transfer.bundleURI",
+		"GIT_CONFIG_VALUE_2=false",
+		"GIT_CONFIG_KEY_3=http.extraHeader",
+		"GIT_CONFIG_VALUE_3=" + expectedBasicAuthHeader,
+		"GIT_CONFIG_KEY_4=http.extraHeader",
+		"GIT_CONFIG_VALUE_4=Host: www.example.com",
+		"GIT_CONFIG_COUNT=5",
+	})
 }
 
 func TestServer_CloneFromURLCommand_withToken(t *testing.T) {
@@ -228,11 +240,18 @@ func TestServer_CloneFromURLCommand_withToken(t *testing.T) {
 
 	expectedScrubbedURL := "https://www.example.com/secretrepo.git"
 	expectedBasicAuthHeader := fmt.Sprintf("Authorization: %s", authToken)
-	expectedHeader := fmt.Sprintf("http.extraHeader=%s", expectedBasicAuthHeader)
 
 	args := cmd.Args()
 	require.Contains(t, args, expectedScrubbedURL)
-	require.Contains(t, args, expectedHeader)
+	for _, arg := range args {
+		require.NotContains(t, arg, expectedBasicAuthHeader)
+	}
+
+	require.Subset(t, cmd.Env(), []string{
+		"GIT_CONFIG_KEY_3=http.extraHeader",
+		"GIT_CONFIG_VALUE_3=" + expectedBasicAuthHeader,
+		"GIT_CONFIG_COUNT=4",
+	})
 }
 
 func TestServer_CloneFromURLCommand_withMirror(t *testing.T) {

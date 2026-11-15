@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"path/filepath"
 	"regexp"
 	"runtime"
 	"strings"
@@ -204,17 +205,24 @@ wait:
 func TestCommand_Wait_interrupts_after_context_cancellation(t *testing.T) {
 	ctx, cancel := context.WithCancel(testhelper.Context(t))
 
-	cmd, err := New(ctx, testhelper.SharedLogger(t), []string{"sleep", "1h"})
+	cmd, err := New(ctx, testhelper.SharedLogger(t), []string{"cat", "/dev/urandom"}, WithSetupStdout())
 	require.NoError(t, err)
 
-	// Cancel the command early.
-	go cancel()
+	// Read one byte to ensure the process is running.
+	n, err := cmd.Read(make([]byte, 1))
+	require.NoError(t, err)
+	require.Equal(t, 1, n)
+
+	cancel()
 
 	err = cmd.Wait()
-	require.Error(t, err)
-	s, ok := ExitStatus(err)
-	require.True(t, ok)
-	require.Equal(t, -1, s)
+	require.ErrorIs(t, err, context.Canceled)
+
+	// The original wait error must remain visible in the message: the process
+	// dies from a signal (SIGTERM on Linux, SIGPIPE here due to
+	// close-don't-drain). Note the signal error itself is formatted with %s and
+	// is thus not part of the unwrap chain.
+	require.ErrorContains(t, err, "signal: ")
 }
 
 func TestNew_setupStdin(t *testing.T) {
@@ -384,4 +392,51 @@ func TestCommand_logMessage(t *testing.T) {
 	assert.Equal(t, []string{"echo", "hello world"}, logEntry.Data["args"])
 	assert.Equal(t, 0, logEntry.Data["command.exitCode"])
 	assert.Equal(t, cgroupPath, logEntry.Data["command.cgroup_path"])
+}
+
+func TestCommand_stderrLogLevel(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		script        string
+		expectFailure bool
+		expectedLevel logrus.Level
+	}{
+		{
+			name: "stderr with exit code 0",
+			script: `#!/usr/bin/env bash
+				echo "warning message" >&2
+				exit 0
+			`,
+			expectedLevel: logrus.WarnLevel,
+		},
+		{
+			name: "stderr with non-zero exit code",
+			script: `#!/usr/bin/env bash
+				echo "error message" >&2
+				exit 1
+			`,
+			expectFailure: true,
+			expectedLevel: logrus.ErrorLevel,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			script := testhelper.WriteExecutable(t, filepath.Join(t.TempDir(), "script.sh"), []byte(fmt.Sprintf("#!/usr/bin/env bash\n%s\n", tc.script)))
+
+			logger, hook := test.NewNullLogger()
+			logger.SetLevel(logrus.DebugLevel)
+
+			ctx := ctxlogrus.ToContext(testhelper.Context(t), logrus.NewEntry(logger))
+
+			cmd, err := New(ctx, testhelper.SharedLogger(t), []string{script})
+			require.NoError(t, err)
+
+			if tc.expectFailure {
+				require.Error(t, cmd.Wait())
+			} else {
+				require.NoError(t, cmd.Wait())
+			}
+
+			require.Equal(t, tc.expectedLevel, hook.LastEntry().Level)
+		})
+	}
 }

@@ -76,7 +76,7 @@ func (s *server) cloneFromURLCommand(
 			Flags: cloneFlags,
 			Args:  []string{u.String(), repositoryFullPath},
 		},
-		append(opts, gitcmd.WithConfig(config...))...,
+		append(opts, gitcmd.WithConfigEnv(config...))...,
 	)
 }
 
