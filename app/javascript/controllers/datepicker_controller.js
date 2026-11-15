@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import flatpickr from "flatpickr"
 
 export default class extends Controller {
-  static targets = ["input", "resetButton", "display"]
+  static targets = ["input", "resetButton", "display", "trigger"]
   static values = {
     mode:                 { type: String, default: "single" },
     startName:            String,
@@ -75,7 +75,13 @@ export default class extends Controller {
       wrapper.classList.add(...this.wrapperAdditionalClassValue.split(" ").filter(c => c.trim()))
     }
 
-    this.element.classList.add("cursor-pointer")
+    // Without a trigger target the whole element opens the picker; with
+    // one (e.g. a calendar icon button) only clicks inside it do.
+    if (this.hasTriggerTarget) {
+      this.triggerTarget.classList.add("cursor-pointer")
+    } else {
+      this.element.classList.add("cursor-pointer")
+    }
     this._handleClick = this.handleClick.bind(this)
     this.element.addEventListener("click", this._handleClick)
   }
@@ -84,6 +90,7 @@ export default class extends Controller {
     const isAltInput    = this.fp.altInput && event.target === this.fp.altInput
     const isInput       = event.target === this.inputTarget
     const isResetButton = this.hasResetButtonTarget && this.resetButtonTarget.contains(event.target)
+    if (this.hasTriggerTarget && !this.triggerTarget.contains(event.target)) return
     if (!isAltInput && !isInput && !isResetButton) this.fp.open()
   }
 

@@ -78,9 +78,11 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     assert_select "[data-sprint-edit-target='descriptionView']"
     assert_select "[data-sprint-edit-target='descriptionEdit'] textarea[name='sprint[description]']"
     # Plan dates are immediate-save picker slots: shared datepicker in
-    # display mode, one fixed area per date, wired to sprint-edit#dateChanged
+    # display mode, one slot per date, wired to sprint-edit#dateChanged.
+    # The calendar icon is the picker trigger; the date text is not.
     assert_select "input[name='sprint[start_date]'][data-datepicker-target='input']"
     assert_select "input[name='sprint[end_date]'][data-datepicker-target='input']"
+    assert_select "button[data-datepicker-target='trigger']", 2
     assert_select "[data-action='datepicker:date-change->sprint-edit#dateChanged']", 2
 
     # Sprint rows offer "remove from sprint", never a delete: the row

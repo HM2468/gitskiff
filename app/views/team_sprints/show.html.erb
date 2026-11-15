@@ -30,25 +30,41 @@
         </div>
         <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
           <% if editable %>
-            <%# Each plan date is its own fixed slot: click opens the
-                picker, picking a date saves it immediately (no explicit
-                Save step) %>
+            <%# Each plan date is its own slot: the calendar icon is the
+                picker trigger and the only hover surface (tooltip +
+                highlight); the date text is display-only, one size up
+                from the rest of the meta row %>
             <span class="inline-flex items-center gap-1">
-              <%= remix_icon(:calendar) %>
               <% [ [ :start_date, @sprint.start_date ], [ :end_date, @sprint.end_date ] ].each_with_index do |(field, date), index| %>
                 <% if index > 0 %><span class="text-gray-400">–</span><% end %>
+                <%# Mirrored slots: the start icon leads its date, the end
+                    icon trails it, so the pair reads symmetric around
+                    the dash. Both tooltips anchor right (--right): the
+                    start icon hugs the content edge — a centered tip
+                    there would extend past the scroll container and
+                    hide behind the mid bar — and the end icon matches
+                    for consistency %>
+                <% icon_first = index.zero? %>
+                <% trigger_button = capture do %>
+                  <button type="button"
+                          class="btn-icon btn-icon-md btn-icon-ghost tooltip-wrap"
+                          data-datepicker-target="trigger"
+                          aria-label="<%= t("sprints.fields.#{field}") %>">
+                    <%= remix_icon(:calendar) %>
+                    <span class="tooltip-tip tooltip-tip--right"><%= t('sprints.date_edit_hint') %></span>
+                  </button>
+                <% end %>
                 <span data-controller="datepicker"
                       data-datepicker-mode-value="single"
                       data-datepicker-alt-format-value="Y-m-d"
                       data-datepicker-max-date-value="2099-12-31"
                       data-action="datepicker:date-change->sprint-edit#dateChanged"
-                      class="tooltip-wrap inline-flex items-center rounded px-0.5 hover:bg-gray-100">
-                  <%# Instant hover hint (shared tooltip-tip) — a native
-                      title tooltip needs seconds and reads as broken %>
-                  <span class="tooltip-tip"><%= t('sprints.date_edit_hint') %></span>
+                      class="inline-flex items-center gap-1.5">
+                  <%= trigger_button if icon_first %>
                   <span data-datepicker-target="display"
                         data-placeholder="<%= t("sprints.fields.#{field}") %>"
-                        class="whitespace-nowrap <%= 'text-gray-400' unless date %>"><%= date ? l(date) : t("sprints.fields.#{field}") %></span>
+                        class="whitespace-nowrap text-sm font-medium <%= date ? 'text-gray-700' : 'font-normal text-gray-400' %>"><%= date ? l(date) : t("sprints.fields.#{field}") %></span>
+                  <%= trigger_button unless icon_first %>
                   <input type="text" name="sprint[<%= field %>]" value="<%= date&.iso8601 %>"
                          data-datepicker-target="input" class="sr-only" readonly>
                 </span>
@@ -109,14 +125,17 @@
     </div>
 
     <% if editable %>
-      <%# Inline description editor (sprint-edit controller) %>
-      <div data-sprint-edit-target="descriptionView"
-           class="tooltip-wrap -mx-3 mt-3 max-w-3xl cursor-text rounded-md px-3 py-1 text-sm text-gray-600 hover:bg-gray-100"
-           data-action="click->sprint-edit#editDescription">
-        <%# Same instant hover hint as the date slots; --right pins it to
-            the block's left edge instead of the center of a wide block %>
-        <span class="tooltip-tip tooltip-tip--right"><%= t('sprints.description_edit_hint') %></span>
-        <p class="whitespace-pre-wrap <%= 'text-gray-400' if @sprint.description.blank? %>"><%= @sprint.description.presence || t('sprints.no_description') %></p>
+      <%# Inline description editor (sprint-edit controller): the pencil
+          icon — the same :edit glyph the avatar upload pill uses — enters
+          edit mode; the text itself is no longer clickable %>
+      <div data-sprint-edit-target="descriptionView" class="mt-3 flex max-w-3xl items-start gap-1.5">
+        <p class="min-w-0 flex-1 whitespace-pre-wrap text-sm text-gray-600 <%= 'text-gray-400' if @sprint.description.blank? %>"><%= @sprint.description.presence || t('sprints.no_description') %></p>
+        <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
+                aria-label="<%= t('sprints.description_edit_hint') %>"
+                data-action="sprint-edit#editDescription">
+          <%= remix_icon(:edit) %>
+          <span class="tooltip-tip"><%= t('sprints.description_edit_hint') %></span>
+        </button>
       </div>
       <div data-sprint-edit-target="descriptionEdit" class="mt-3 hidden max-w-3xl">
         <textarea rows="4" name="sprint[description]" class="form-input form-input-borderless w-full"
