@@ -118,28 +118,47 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
     assert_equal false, body['status']
   end
 
-  test 'allowed rejects push to a protected branch without permission' do
-    policy = BranchProtectionPolicy.create!(
-      repo:,
-      name: 'protect frozen-main',
-      push_permission: 'no_one',
-      created_by_id: user.id
-    )
-    policy.targets.create!(repo:, target_type: 'exact', pattern: 'frozen-main')
+  def protect_frozen_main(merge_permission: 'admins')
+    BranchProtectionPolicy.create!(repo:, name: 'protect frozen-main', push_permission: 'no_one',
+                                   merge_permission:, created_by_id: user.id).tap do |policy|
+      policy.targets.create!(repo:, target_type: 'exact', pattern: 'frozen-main')
+    end
+  end
 
+  def allow_frozen_main(protocol)
     signed_post '/api/v1/internal/allowed', {
       gl_repository: "repo-#{repo.id}",
       changes: "#{'0' * 40} #{'a' * 40} refs/heads/frozen-main\n",
-      protocol: 'web',
+      protocol:,
       user_id: user.id.to_s
     }
-
     assert_response :success
-    body = JSON.parse(response.body)
+    JSON.parse(response.body)
+  end
+
+  test 'allowed rejects push to a protected branch without permission' do
+    protect_frozen_main
+    body = allow_frozen_main('http')
+
     assert_equal false, body['status']
     assert_match(/protected branch/i, body['message'])
-  ensure
-    policy&.destroy
+  end
+
+  # A merge is a web write to the target branch: MergeService has checked
+  # the merge permission, which the push-only rule must not override
+  test 'allowed lets a web write to a protected branch pass on the merge permission' do
+    protect_frozen_main
+    assert repo.branch_protection_policies.last.user_can_merge?(user), 'the repo owner may merge'
+
+    assert_equal true, allow_frozen_main('web')['status']
+  end
+
+  test 'allowed rejects a web write to a protected branch without the merge permission' do
+    protect_frozen_main(merge_permission: 'selected_users')
+    body = allow_frozen_main('web')
+
+    assert_equal false, body['status']
+    assert_match(/protected branch/i, body['message'])
   end
 
   def allowed_body

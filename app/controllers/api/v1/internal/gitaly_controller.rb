@@ -34,6 +34,7 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
       branches:,
       tags:,
       revisions:,
+      protocol: body['protocol'],
       request:
     ).call
 

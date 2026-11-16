@@ -6,6 +6,7 @@ module GitApi
       @branches = @params[:branches]
       @tags = @params[:tags]
       @request = @params[:request]
+      @protocol = @params[:protocol]
       # /allowed resolves the exact Git subject, including a repo wiki whose
       # path-based lookup would otherwise resolve to the code repository.
       @subject = @params[:subject] if @params.key?(:subject)
@@ -66,8 +67,16 @@ module GitApi
       if protection_state == 'readonly'
         raise_error!(MSG_REJECT_READONLY_BRANCH)
       elsif protection_state == 'protected'
-        raise_error!(MSG_REJECT_PROTECTED_BRANCH) unless policy&.user_can_push?(@user)
+        raise_error!(MSG_REJECT_PROTECTED_BRANCH) unless policy&.user_can_push?(@user) || web_merge_allowed?(policy)
       end
+    end
+
+    # Web writes (merges, web edits) are authorized by the service that issues
+    # them — MergeService checks the merge permission, file and branch services
+    # the push permission — so a web write also passes on the merge permission
+    # alone, as in GitLab. Git pushes need the push permission.
+    def web_merge_allowed?(policy)
+      @protocol == 'web' && policy&.user_can_merge?(@user)
     end
 
     def success
