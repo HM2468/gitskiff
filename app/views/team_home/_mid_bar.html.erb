@@ -15,10 +15,10 @@
        count: my_work[:my_prs], path: user_home_pull_requests_path(current_user.namespace&.complete_path) }
    ]
    create_actions = [
-     { sub: 'new_ticket', icon: :add,      label: t('teams.dashboard.actions.new_ticket'), path: new_team_tickets_path(team_path) },
-     ({ sub: 'new_repo',  icon: :repo,     label: t('teams.dashboard.actions.new_repo'),
+     { sub: 'new_ticket', icon_svg: :ticketfill, label: t('teams.dashboard.actions.new_ticket'), path: new_team_tickets_path(team_path) },
+     ({ sub: 'new_repo',  icon: :repo,           label: t('teams.dashboard.actions.new_repo'),
         path: new_repo_path(namespace_path: team.namespace.complete_path), new_tab: true } if team.namespace && current_user.can?(:create_repo, team.namespace)),
-     { sub: 'new_sprint', icon: :calendar, label: t('teams.dashboard.actions.new_sprint'), path: new_team_sprint_path(team_path) }
+     { sub: 'new_sprint', icon_asset: 'icons/sprint-agile.svg', label: t('teams.dashboard.actions.new_sprint'), path: new_team_sprint_path(team_path) }
    ].compact
    shortcuts = [
      { sub: 'planning', icon: :sprint_planning, label: t('teams.dashboard.actions.planning'),

@@ -1,7 +1,9 @@
 <%#
   locals:
-    items        - Array of { sub:, label:, path:, icon: (optional), count: (optional),
-                              alert: (optional, rose icon + count), new_tab: (optional) }
+    items        - Array of { sub:, label:, path:, icon: (optional remix key),
+                              icon_asset: (optional SVG asset path, e.g. 'icons/sprint-agile.svg'),
+                              icon_svg: (optional SVG_ICONS key, e.g. :ticketfill),
+                              count: (optional), alert: (optional, rose icon + count), new_tab: (optional) }
     active_sub   - Currently active sub value
 
   The section label (e.g. "TICKETS") is rendered once, in the header next to
@@ -20,6 +22,10 @@
         <% if item[:icon_asset] %>
           <span class="flex w-5 flex-shrink-0 items-center justify-center text-gray-400">
             <%= inline_svg_asset(item[:icon_asset], size: 16) %>
+          </span>
+        <% elsif item[:icon_svg] %>
+          <span class="flex w-5 flex-shrink-0 items-center justify-center text-gray-400">
+            <%= svg_icon(item[:icon_svg], size: 16) %>
           </span>
         <% elsif item[:icon] %>
           <%= remix_icon(item[:icon], extra_class: "w-5 flex-shrink-0 text-center text-lg leading-none #{item[:alert] ? 'text-rose-500' : 'text-gray-400'}") %>
