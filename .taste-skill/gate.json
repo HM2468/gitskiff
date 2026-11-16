@@ -2,7 +2,7 @@
  "start": "2026-11-16T06:20:58.286Z",
  "round": 0,
  "idle": 0,
- "errors": 7,
+ "errors": 8,
  "status": "error",
  "history": [
   {
@@ -125,6 +125,42 @@
    "stopHookActive": false,
    "decision": "allow",
    "reason": "checks crashed (the copy (the page showed no <main>, <section> or <h1> to lint); consistency.mjs gave no report (exit 1: Error: Node 22+ is required (no built-i"
+  },
+  {
+   "at": "2026-11-16T14:15:11.324Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "the checks crashed on this unchanged page and the agent was told; stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-16T14:25:03.333Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "the checks crashed on this unchanged page and the agent was told; stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-16T14:27:22.642Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "the checks crashed on this unchanged page and the agent was told; stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-16T14:47:19.519Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "error",
+   "fails": 0,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false,
+   "decision": "allow",
+   "reason": "checks crashed (the copy (the page showed no <main>, <section> or <h1> to lint); consistency.mjs gave no report (exit 1: Error: Node 22+ is required (no built-i"
   }
  ],
  "max": 3,
@@ -140,7 +176,7 @@
   "by": "gate.mjs --start"
  },
  "manual": true,
- "fp": "546269109ac933a5",
+ "fp": "3c45b4a29d31a5af",
  "page": "http://gitskiff.test",
  "found": {
   "fails": [],
@@ -159,7 +195,7 @@
  "waived": [],
  "warnCount": 0,
  "note": "the copy (the page showed no <main>, <section> or <h1> to lint); consistency.mjs gave no report (exit 1: Error: Node 22+ is required (no built-in WebSocket in v18.20.8)); check.mjs could not run (exit 2: check: WebSocket is not defined)",
- "at": "2026-11-16T14:03:32.781Z",
+ "at": "2026-11-16T14:47:19.519Z",
  "errorTold": true,
  "session": "e816c40f-26f1-4647-8697-8160abfa09d0"
 }
