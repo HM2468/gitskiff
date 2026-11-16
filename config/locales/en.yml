@@ -1778,6 +1778,8 @@ en:
       no_contributors_desc: There are no commits on this branch yet.
       title: Contributors (%{count})
     empty:
+      existing_repository: Push an existing repository
+      new_repository: Create a new repository
       subtitle: Initialize this repository via the command line
       title: This repository is empty
     error:

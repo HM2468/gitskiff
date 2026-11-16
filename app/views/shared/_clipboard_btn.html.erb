@@ -15,9 +15,12 @@
     preserve_whitespace - Copy code without trimming (default: false)
     success_icon - Swap the icon for a check after copying (default: false)
     source_selector / source_container - Read a live source inside the nearest matching container
+    tooltip_above - Pop both the hover tip and the "Copied" label upward
+                    instead of downward (default: false)
 %>
 <% tooltip_text = local_assigns.fetch(:tooltip,     t('shared.copy')) %>
 <% copied_text  = local_assigns.fetch(:copied_text, t('shared.copied')) %>
+<% tooltip_above = local_assigns.fetch(:tooltip_above, false) %>
 <% btn_class    = local_assigns.fetch(:btn_class,   'btn btn-ghost h-7 w-7 p-0 rounded') %>
 <% icon_key     = local_assigns.fetch(:icon,        :file_copy) %>
 <% icon_class   = local_assigns.fetch(:icon_class,  'text-base') %>
@@ -32,10 +35,10 @@
           class="<%= btn_class %> tooltip-wrap"
           data-action="click->clipboard#copyFromUrl">
     <%= remix_icon(icon_key, extra_class: icon_class) %>
-    <span class="tooltip-tip tooltip-tip--below"><%= tooltip_text %></span>
+    <span class="tooltip-tip <%= 'tooltip-tip--below' unless tooltip_above %>"><%= tooltip_text %></span>
   </button>
   <span data-clipboard-target="label"
-        class="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-1.5
+        class="pointer-events-none absolute <%= tooltip_above ? 'bottom-full mb-1.5' : 'top-full mt-1.5' %> left-1/2 -translate-x-1/2
                whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white
                opacity-0 transition-opacity duration-150 z-50">
     <%= copied_text %>
@@ -58,10 +61,10 @@
     <% else %>
       <%= remix_icon(icon_key, extra_class: icon_class) %>
     <% end %>
-    <span class="tooltip-tip tooltip-tip--below"><%= tooltip_text %></span>
+    <span class="tooltip-tip <%= 'tooltip-tip--below' unless tooltip_above %>"><%= tooltip_text %></span>
   </button>
   <span data-clipboard-target="label" role="status"
-        class="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-1.5
+        class="pointer-events-none absolute <%= tooltip_above ? 'bottom-full mb-1.5' : 'top-full mt-1.5' %> left-1/2 -translate-x-1/2
                whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white
                opacity-0 transition-opacity duration-150 z-50">
     <%= copied_text %>

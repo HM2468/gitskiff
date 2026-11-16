@@ -1,22 +1,118 @@
-<%# Empty repository initialization prompt %>
+<%# Empty repository initialization prompt: quick-setup card with an
+    HTTPS / SSH clone-protocol toggle. The HTTPS URL is server-rendered in
+    every slot so the page stays correct without JS; the empty-setup
+    controller only swaps the URL text when the tab changes. Commands sit
+    in terminal-style dark windows (the source <pre> keeps real newlines
+    so the clipboard copies multi-line commands verbatim). %>
+<%
+  https_url   = @summary[:https_url]
+  ssh_url     = @summary[:ssh_url]
+  repo_dir    = params[:repo_path]
+  push_branch = @summary[:default_branch] || 'master'
+%>
 
-<div class="max-w-3xl mx-auto px-4 py-10 text-center space-y-4">
-  <%= remix_icon(:repo, extra_class: 'text-5xl text-gray-300') %>
-  <h2 class="text-lg font-semibold text-gray-700"><%= t('repos.empty.title') %></h2>
-  <p class="text-sm text-gray-500"><%= t('repos.empty.subtitle') %></p>
-  <div class="text-left">
-    <%
-      md = <<~MD
-        ```bash
-        git clone #{@summary[:https_url]}
-        cd #{params[:repo_path]}
-        touch README.md
-        git add README.md
-        git commit -m "initial commit"
-        git push -u origin #{@summary[:default_branch] || 'master'}
-        ```
-      MD
-    %>
-    <%= markup_s(md, pipeline: :markdown).html_safe %>
+<div class="max-w-3xl mx-auto px-4 py-8">
+  <div class="mb-6 text-center">
+    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white shadow-sm">
+      <%= remix_icon(:terminal, extra_class: 'text-xl text-gray-500') %>
+    </span>
+    <h2 class="page-title mt-3"><%= t('repos.empty.title') %></h2>
+    <p class="mt-1 text-sm text-gray-500"><%= t('repos.empty.subtitle') %></p>
+  </div>
+
+  <%# No overflow-hidden here on purpose: the header copy-button's tooltip
+      pops above the card top edge and must not be clipped. The header
+      rounds its own top corners instead. %>
+  <div class="js-empty-setup border border-gray-200 rounded-lg bg-white"
+       data-controller="empty-setup"
+       data-empty-setup-https-url-value="<%= https_url %>"
+       data-empty-setup-ssh-url-value="<%= ssh_url %>">
+
+    <%# Protocol tabs + live clone URL %>
+    <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 rounded-t-lg border-b border-gray-200 bg-gray-50 px-4">
+      <div class="flex items-center gap-4 -mb-px">
+        <button type="button" aria-pressed="true"
+                class="border-b-2 px-1 py-2.5 text-sm tab-active"
+                data-empty-setup-target="httpsTab"
+                data-action="empty-setup#selectHttps">HTTPS</button>
+        <button type="button" aria-pressed="false"
+                class="border-b-2 px-1 py-2.5 text-sm tab-inactive hover:text-gray-700"
+                data-empty-setup-target="sshTab"
+                data-action="empty-setup#selectSsh">SSH</button>
+      </div>
+      <div class="flex min-w-0 items-center gap-2 py-2">
+        <code data-empty-setup-target="url" title="<%= https_url %>"
+              class="min-w-0 max-w-xs truncate rounded-md bg-gray-100 px-2 py-1 font-mono text-xs text-gray-600"><%= https_url %></code>
+        <%= render 'shared/clipboard_btn',
+              source_selector: '[data-empty-setup-target="url"]',
+              source_container: '.js-empty-setup',
+              btn_class: 'btn-icon btn-icon-sm btn-icon-ghost',
+              icon: :copy, icon_class: 'text-sm', success_icon: true,
+              tooltip_above: true %>
+      </div>
+    </div>
+
+    <%# Create a new repository. No overflow-hidden on the terminal window:
+        the title-bar copy-button's tooltip pops above the window edge. The
+        scroll area rounds its own bottom corners for the code clip. %>
+    <div class="js-clone-block border-b border-gray-200 px-5 py-4">
+      <h3 class="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold text-gray-900">
+        <span class="inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-gray-100 text-2xs font-medium text-gray-500">1</span>
+        <span class="min-w-0 break-words"><%= t('repos.empty.new_repository') %></span>
+      </h3>
+      <div class="rounded-lg bg-slate-900">
+        <div class="flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-green-400"></span>
+          <span class="ml-2 font-mono text-xs text-slate-500">bash</span>
+          <%# -my-2 keeps the title bar slim (dots-height) with a full-size button %>
+          <div class="ml-auto">
+            <%= render 'shared/clipboard_btn',
+                  source_selector: 'pre',
+                  source_container: '.js-clone-block',
+                  btn_class: 'btn-icon btn-icon-sm -my-2 text-slate-400 hover:text-slate-100 hover:bg-white/10',
+                  icon: :copy, icon_class: 'text-sm', preserve_whitespace: true, success_icon: true,
+                  tooltip_above: true %>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-b-lg px-4 py-3.5">
+          <pre class="font-mono text-code text-slate-200"><code><span class="font-medium text-slate-50">git clone</span> <span class="text-sky-300" data-empty-setup-target="url"><%= https_url %></span>
+<span class="font-medium text-slate-50">cd</span> <%= repo_dir %>
+<span class="font-medium text-slate-50">touch</span> README.md
+<span class="font-medium text-slate-50">git add</span> README.md
+<span class="font-medium text-slate-50">git commit</span> -m <span class="text-emerald-300">"initial commit"</span>
+<span class="font-medium text-slate-50">git push</span> -u <span class="text-sky-300">origin <%= push_branch %></span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <%# Push an existing repository %>
+    <div class="js-clone-block px-5 py-4">
+      <h3 class="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold text-gray-900">
+        <span class="inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-gray-100 text-2xs font-medium text-gray-500">2</span>
+        <span class="min-w-0 break-words"><%= t('repos.empty.existing_repository') %></span>
+      </h3>
+      <div class="rounded-lg bg-slate-900">
+        <div class="flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-green-400"></span>
+          <span class="ml-2 font-mono text-xs text-slate-500">bash</span>
+          <div class="ml-auto">
+            <%= render 'shared/clipboard_btn',
+                  source_selector: 'pre',
+                  source_container: '.js-clone-block',
+                  btn_class: 'btn-icon btn-icon-sm -my-2 text-slate-400 hover:text-slate-100 hover:bg-white/10',
+                  icon: :copy, icon_class: 'text-sm', preserve_whitespace: true, success_icon: true,
+                  tooltip_above: true %>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-b-lg px-4 py-3.5">
+          <pre class="font-mono text-code text-slate-200"><code><span class="font-medium text-slate-50">git remote add</span> <span class="text-sky-300">origin</span> <span class="text-sky-300" data-empty-setup-target="url"><%= https_url %></span>
+<span class="font-medium text-slate-50">git push</span> -u <span class="text-sky-300">origin <%= push_branch %></span></code></pre>
+        </div>
+      </div>
+    </div>
   </div>
 </div>

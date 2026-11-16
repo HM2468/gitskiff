@@ -1620,6 +1620,8 @@ zh-CN:
       no_contributors_desc: 该分支尚无提交记录。
       title: 贡献者列表 (%{count})
     empty:
+      existing_repository: 推送已有仓库
+      new_repository: 新建仓库
       subtitle: 通过命令行初始化这个仓库
       title: 仓库是空的
     error:
