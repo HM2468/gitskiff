@@ -571,7 +571,7 @@ body.sidebar-resizing {
   .btn-icon-primary-outline { @apply border-gray-900 text-gray-700 hover:bg-gray-50; }
 
   /*  Tabs */
-  .tab-active       { font-weight: 600; color: #111827 !important; border-color: #fd8c73 !important; }
+  .tab-active       { font-weight: 600; color: #111827 !important; border-color: #f97316 !important; }
   .tab-inactive     { @apply text-gray-500 border-transparent; }
 
   /*  Pagination */

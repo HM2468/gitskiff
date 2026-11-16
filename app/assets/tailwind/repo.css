@@ -1,17 +1,25 @@
-/*  Repo top nav tabs */
+/*  Repo top nav tabs — every tab carries the same 3px indicator rail
+    (transparent when idle) so activating a tab never shifts the label,
+    and the active orange reads as a deliberate accent against the white
+    panel, not a hairline. */
 .repo-nav-tab {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.5rem 0.75rem;
-  font-size: var(--text-base);
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: #4b5563;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   white-space: nowrap;
   text-decoration: none;
   transition-property: color, border-color;
   transition-duration: 150ms;
+}
+/* Icons hold one step above the 14px label so the glyphs keep presence. */
+.repo-nav-tab i {
+  font-size: 1rem;
+  line-height: 1;
 }
 .repo-nav-tab:hover {
   color: #111827;
@@ -20,10 +28,10 @@
 .repo-nav-tab-active {
   font-weight: 600;
   color: #111827;
-  border-bottom-color: #fd8c73;
+  border-bottom-color: #f97316;
 }
 .repo-nav-tab-active:hover {
-  border-bottom-color: #fd8c73;
+  border-bottom-color: #f97316;
 }
 
 /*  Repo settings sidebar */
