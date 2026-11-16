@@ -1,0 +1,46 @@
+{
+ "start": "2026-11-16T06:20:58.286Z",
+ "round": 0,
+ "idle": 0,
+ "errors": 1,
+ "status": "error",
+ "history": [
+  {
+   "at": "2026-11-16T06:24:35.228Z",
+   "mode": "manual",
+   "status": "error",
+   "fails": 0,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": null,
+  "url": "http://gitskiff.test",
+  "root": null,
+  "kind": "software",
+  "category": "Git hosting",
+  "primary": "Sign in",
+  "rounds": 3,
+  "start": "2026-11-16T06:20:58.286Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "fp": "aaa574d265836cd9",
+ "page": "http://gitskiff.test",
+ "found": {
+  "fails": [],
+  "warns": [],
+  "crashed": [
+   "the gate itself failed: EPERM: operation not permitted, mkdir '/var/folders/l0/hc_k557566n7cf4fg7hcdj4m0000gq/T/gate-99273-consistency-mwivp3mk'"
+  ],
+  "seconds": {}
+ },
+ "open": [],
+ "waived": [],
+ "warnCount": 0,
+ "note": "the gate itself failed: EPERM: operation not permitted, mkdir '/var/folders/l0/hc_k557566n7cf4fg7hcdj4m0000gq/T/gate-99273-consistency-mwivp3mk'",
+ "at": "2026-11-16T06:24:35.229Z"
+}
