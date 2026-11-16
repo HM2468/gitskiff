@@ -45,7 +45,7 @@
                   <span class="font-medium text-gray-700">
                     <%= commit.author_name.presence || commit.author_email %>
                   </span>
-                  <span><%= t('wikis.history.committed_at', time: (l(commit.committed_date) if commit.committed_date)) %></span>
+                  <span><%= t('wikis.history.committed_at_html', time: local_time_tag(commit.committed_date, format: :default)) %></span>
                 </div>
               </div>
 

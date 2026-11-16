@@ -46,8 +46,8 @@
         <span class="text-gray-300">&middot;</span>
       <% end %>
       <span>
-        <%= t('repos.pull_requests.index.meta.opened_by',
-              time: time_ago_label(pr.created_at),
+        <%= t('repos.pull_requests.index.meta.opened_by_html',
+              time: local_time_tag(pr.created_at, format: :relative),
               user: pr.author&.name.to_s) %>
       </span>
 

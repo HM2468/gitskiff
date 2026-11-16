@@ -51,8 +51,8 @@
               <% end %>
             </div>
             <p class="text-xs text-gray-500">
-              <%= t('admin.repos.created_by', name: repo.creator&.username || '-', date: l(repo.created_at.to_date)) %>
-              · <%= t('admin.repos.updated', date: l(repo.updated_at.to_date)) %>
+              <%= t('admin.repos.created_by_html', name: repo.creator&.username || '-', date: local_time_tag(repo.created_at, format: :date)) %>
+              · <%= t('admin.repos.updated_html', date: local_time_tag(repo.updated_at, format: :date)) %>
             </p>
           </div>
           <div class="flex items-center gap-1">

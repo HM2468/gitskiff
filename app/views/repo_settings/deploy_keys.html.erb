@@ -86,7 +86,7 @@
                   </div>
                   <code class="text-xs text-gray-500 break-all"><%= dk.sha256_fingerprint_with_prefix %></code>
                   <p class="text-xs text-gray-400 mt-0.5">
-                    <%= t('repos.settings.deploy_keys.added_at') %>: <%= l(ref.created_at.to_date) %>
+                    <%= t('repos.settings.deploy_keys.added_at') %>: <%= local_time_tag(ref.created_at, format: :date) %>
                   </p>
                 </div>
                 <div class="flex items-center gap-2 flex-shrink-0">

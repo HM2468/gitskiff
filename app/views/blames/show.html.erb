@@ -51,9 +51,7 @@
               <%= link_to commit.title, repo_commit_path(ns, rp, commit.id),
                           class: 'min-w-0 flex-1 truncate text-gray-900 hover:text-[#0969da] hover:underline',
                           title: "#{commit.title} (#{commit.short_id}, #{commit.author_name})" %>
-              <span class="flex-shrink-0 whitespace-nowrap text-gray-400" title="<%= l(commit.authored_date) if commit.authored_date %>">
-                <%= time_ago_label(commit.authored_date) %>
-              </span>
+              <%= local_time_tag(commit.authored_date, format: :relative, class: 'flex-shrink-0 whitespace-nowrap text-gray-400') %>
             </div>
             <div class="blame-line-numbers">
               <% group[:lines].each_index do |i| %>

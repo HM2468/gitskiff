@@ -86,7 +86,7 @@ zh-CN:
         title: 归档仓库
       back: 全部仓库
       confirm_label_html: 输入 <code>%{path}</code> 以确认：
-      created_by: 由 %{name} 创建于 %{date}
+      created_by_html: 由 %{name} 创建于 %{date}
       delete:
         button: 删除
         desc: 删除仓库及其代码、工单、合并请求和 Wiki，无法恢复。
@@ -127,7 +127,7 @@ zh-CN:
         confirm_html: 取消归档 <em><strong>%{name}</strong></em>？
         desc: 恢复为可写。
         title: 取消归档
-      updated: 更新于 %{date}
+      updated_html: 更新于 %{date}
       visibilities:
         private: 私有
         public: 公开
@@ -234,7 +234,7 @@ zh-CN:
       select_key: 配置项
       status:
         customized: 已自定义
-        customized_at: 已自定义 · %{time}前修改
+        customized_at_html: 已自定义 · %{time}修改
         default: 默认值（settings.yml / .env）
       subtitle: 修改后对整个实例即刻生效，无需重启。未保存过的分组使用 config/settings.yml / .env 中的配置。
       test_mail:
@@ -288,7 +288,7 @@ zh-CN:
         team_creator_hint: 可以创建新团队。超级管理员始终可以。
         username: 用户名
         username_hint: 用于登录和 URL。
-      joined: "%{date} 加入"
+      joined_html: "%{date} 加入"
       must_change_password: 待修改密码
       new: 新建用户
       remove: 删除
@@ -415,7 +415,7 @@ zh-CN:
     job_params: 任务参数
     job_params_hint: 放在触发请求的 params 中发给 CI 服务器，每行一个 KEY=value。只允许非敏感值，凭据请保存在 CI 服务器中。
     name: 集成名称
-    next_retry: 下次重试 %{time}
+    next_retry_html: 下次重试 %{time}
     no_checks_in_run: 这次执行没有检查项。
     no_deliveries: 暂无投递记录
     no_integrations: 尚未配置 CI/CD 集成
@@ -932,7 +932,7 @@ zh-CN:
           oldest: 最早创建
           recently_updated: 最近更新
         unassigned: 未指派
-        updated: 更新于 %{time}
+        updated_html: 更新于 %{time}
       title: 我的工作台
   inbox:
     actions:
@@ -996,7 +996,7 @@ zh-CN:
     content:
       empty_doc: 这篇文档还是空的，点击编辑开始撰写。
       in_recycle_bin: 该文档在回收站中，恢复后才能进行修改。
-      last_updated: 最后更新于 %{time}
+      last_updated_html: 最后更新于 %{time}
       pick_a_doc: 选择一篇文档
       pick_a_doc_hint: 从左侧目录树中选择文档开始阅读。
     editor:
@@ -1129,11 +1129,11 @@ zh-CN:
       copy: 复制
       copy_now: 请立即复制新令牌，离开此页面后将无法再次查看。
       created: 令牌已生成
-      created_on: 创建于 %{date}
+      created_on_html: 创建于 %{date}
       empty_description: 生成令牌后即可调用 API v2 或通过 HTTPS 推拉 git。
       empty_title: 还没有访问令牌
-      expired_on: 已于 %{date} 过期
-      expires_on: "%{date} 过期"
+      expired_on_html: 已于 %{date} 过期
+      expires_on_html: "%{date} 过期"
       expiry: 有效期
       expiry_options:
         '30': 30 天
@@ -1166,7 +1166,7 @@ zh-CN:
         wiki: Wiki
       revoke: 吊销
       revoked: 令牌已吊销
-      revoked_on: 已于 %{date} 吊销
+      revoked_on_html: 已于 %{date} 吊销
       scopes: 权限
       scopes_hint: 写权限包含读权限。团队管理与各类设置不对令牌开放。
       status:
@@ -1182,7 +1182,7 @@ zh-CN:
       profile_details: 个人资料
       title: 基本设置
     authorized_applications:
-      authorized_on: 授权于 %{date}
+      authorized_on_html: 授权于 %{date}
       confirm_revoke_html: 确定撤销 <em><strong>%{name}</strong></em> 的访问权限吗？该应用需要重新授权才能继续使用。
       empty_description: 通过 OAuth 授权的应用和 AI agent 会显示在这里。
       empty_title: 暂无已授权应用
@@ -1310,7 +1310,7 @@ zh-CN:
       copy_now_secret: 请立即复制新的客户端密钥，离开页面后将无法再次查看。
       create: 创建应用
       created: 应用已创建
-      created_on: 创建于 %{date}
+      created_on_html: 创建于 %{date}
       delete: 删除
       deleted: 应用已删除
       description: 描述
@@ -1835,7 +1835,7 @@ zh-CN:
           approved: 已批准
           by: 由
           draft: 草稿
-          opened_by: "%{user} 创建于 %{time}"
+          opened_by_html: "%{user} 创建于 %{time}"
           review_required: 待审核
         new_pull_request: 新建合并请求
         open: 开启
@@ -1940,7 +1940,7 @@ zh-CN:
         close: 关闭合并请求
         close_success: 合并请求已关闭。
         comment_submit: 评论
-        commented_at: 评论于 %{time}
+        commented_at_html: 评论于 %{time}
         confirm_close_html: 确定要关闭 <em><strong>%{title}</strong></em> 吗？
         confirm_delete_comment: 确定要删除这条评论吗？
         convert_draft: 转为草稿
@@ -2342,7 +2342,7 @@ zh-CN:
         auth_token_hint: '填写的值会原样放入请求头，例如 Authorization: Bearer <token>。'
         auth_type_label: 认证方式
         auto_disabled: 已自动停用
-        auto_disabled_hint: 连续 %{count} 次投递在重试后仍失败，已于 %{time} 自动停用。请修复接收端后，在编辑页重新启用。
+        auto_disabled_hint_html: 连续 %{count} 次投递在重试后仍失败，已于 %{time} 自动停用。请修复接收端后，在编辑页重新启用。
         columns:
           attempts: 尝试次数
           delivery: 投递 ID
@@ -3034,7 +3034,7 @@ zh-CN:
         system_empty: "（空）"
         system_hint: 当前使用系统默认模板，保存修改后将为团队创建自定义模板。
         title: 模板
-        updated_meta: "%{user} 于 %{time}前修改"
+        updated_meta_html: "%{user} 于 %{time}修改"
         view_system: 查看系统默认模板
       ticket_priority:
         add_priority: 添加优先级
@@ -3355,7 +3355,7 @@ zh-CN:
     history:
       back_to_history: 返回历史记录
       back_to_page: 返回页面
-      committed_at: "%{time}"
+      committed_at_html: "%{time}"
       heading: "%{page} 的历史记录"
       latest: 最新
       no_message: "（无提交说明）"
@@ -3373,7 +3373,7 @@ zh-CN:
       edit: 编辑
       edited_this_page: 编辑了此页面
       last_edited: 最后编辑于
-      on_date: 于 %{date}
+      on_date_html: 于 %{date}
       revisions:
         one: "%{count} 个版本"
         other: "%{count} 个版本"

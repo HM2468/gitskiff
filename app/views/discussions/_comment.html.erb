@@ -5,9 +5,7 @@
     <div class="min-w-0 flex-1">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span class="text-sm font-medium text-gray-900"><%= comment.author&.name.presence || comment.author&.username %></span>
-        <time class="text-xs text-gray-400" datetime="<%= comment.created_at&.iso8601 %>" title="<%= l(comment.created_at, format: :long) if comment.created_at %>">
-          <%= time_ago_label(comment.created_at) %>
-        </time>
+        <%= local_time_tag(comment.created_at, format: :relative, class: 'text-xs text-gray-400') %>
         <% if comment.updated_by_id.present? && comment.updated_at != comment.created_at %>
           <span class="text-xs text-gray-400"><%= t('discussions.comments.edited') %></span>
         <% end %>

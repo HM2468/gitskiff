@@ -13,8 +13,8 @@
   <p class="text-sm font-mono text-gray-500 truncate mt-1" title="<%= @hook.url %>"><%= @hook.url %></p>
   <% if @hook.auto_disabled? %>
     <%= render 'shared/info_banner', extra_class: 'mt-3',
-          message: t('repos.settings.web_hooks.auto_disabled_hint', count: WebHook::AUTO_DISABLE_THRESHOLD,
-                     time: l(@hook.disabled_at)) %>
+          message: t('repos.settings.web_hooks.auto_disabled_hint_html', count: WebHook::AUTO_DISABLE_THRESHOLD,
+                     time: local_time_tag(@hook.disabled_at, format: :default)) %>
   <% end %>
 </div>
 
@@ -46,7 +46,7 @@
           </span>
           <span class="text-xs text-gray-400">#<%= delivery.id %></span>
           <span class="text-xs text-gray-400"><%= t('repos.settings.web_hooks.attempts', count: delivery.attempts_count) %></span>
-          <span class="text-xs text-gray-400 whitespace-nowrap"><%= l(delivery.created_at, format: :with_seconds) %></span>
+          <span class="text-xs text-gray-400 whitespace-nowrap"><%= local_time_tag(delivery.created_at, format: :with_seconds) %></span>
         </summary>
 
         <div class="border-t border-gray-100 px-4 py-4 space-y-4">
@@ -75,7 +75,7 @@
                 <span class="<%= log.success? ? 'text-green-600' : 'text-red-500' %>">
                   <%= log.http_status ? "HTTP #{log.http_status}" : t('repos.settings.web_hooks.no_response') %>
                 </span>
-                <span class="text-gray-400"><%= l(log.created_at, format: :with_seconds) %></span>
+                <span class="text-gray-400"><%= local_time_tag(log.created_at, format: :with_seconds) %></span>
               </div>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div>

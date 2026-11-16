@@ -70,7 +70,7 @@
               <% end %>
             </div>
             <p class="text-xs text-gray-500 truncate" title="<%= user.email %>">
-              <%= user.email %> · <%= t('admin.users.joined', date: l(user.created_at.to_date)) %>
+              <%= user.email %> · <%= t('admin.users.joined_html', date: local_time_tag(user.created_at, format: :date)) %>
             </p>
           </div>
 

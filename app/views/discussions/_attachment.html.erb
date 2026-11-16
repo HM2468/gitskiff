@@ -7,7 +7,7 @@
     <p class="text-xs text-gray-400">
       <%= number_to_human_size(attach_file.size) %> ·
       <%= attach_file.user&.name.presence || attach_file.user&.username %> ·
-      <time datetime="<%= attach_file.created_at&.iso8601 %>"><%= time_ago_label(attach_file.created_at) %></time>
+      <%= local_time_tag(attach_file.created_at, format: :relative) %>
     </p>
   </div>
   <div class="flex flex-shrink-0 items-center gap-1">

@@ -61,7 +61,7 @@
                     repo_commit_path(params[:namespace], params[:repo_path], commit.id),
                     class: 'font-mono text-xs text-[#0969da] hover:underline w-fit' %>
               <span class="text-xs text-gray-400 whitespace-nowrap">
-                <%= time_ago_label(commit.committed_date) if commit.committed_date %>
+                <%= local_time_tag(commit.committed_date, format: :relative) %>
               </span>
             <% end %>
           </div>

@@ -35,7 +35,7 @@
             subject: author_user || (commit && OpenStruct.new(name: commit.author_name, avatar_url: nil)),
             size: :sm, extra_class: 'w-5 h-5 flex-shrink-0' if author_user || commit %>
       <% if commit&.committed_date %>
-        <span><%= time_ago_label(commit.committed_date) %></span>
+        <span><%= local_time_tag(commit.committed_date, format: :relative) %></span>
       <% end %>
     </div>
   </td>

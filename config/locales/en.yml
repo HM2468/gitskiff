@@ -91,7 +91,7 @@ en:
         title: Archive repository
       back: All repositories
       confirm_label_html: 'Type <code>%{path}</code> to confirm:'
-      created_by: created by %{name} on %{date}
+      created_by_html: created by %{name} on %{date}
       delete:
         button: Delete
         desc: Deletes the repository with its code, issues, pull requests and wiki.
@@ -134,7 +134,7 @@ en:
         confirm_html: Unarchive <em><strong>%{name}</strong></em>?
         desc: Make it writable again.
         title: Unarchive repository
-      updated: updated %{date}
+      updated_html: updated %{date}
       visibilities:
         private: Private
         public: Public
@@ -262,7 +262,7 @@ en:
       select_key: Setting
       status:
         customized: Customized
-        customized_at: Customized · changed %{time} ago
+        customized_at_html: Customized · changed %{time}
         default: Default (settings.yml / .env)
       subtitle: Changes apply to the whole instance right away, no restart needed.
         Sections without saved values use config/settings.yml / .env.
@@ -326,7 +326,7 @@ en:
         team_creator_hint: May create new teams. Super admins always can.
         username: Username
         username_hint: Used to sign in and in URLs.
-      joined: joined %{date}
+      joined_html: joined %{date}
       must_change_password: Must change password
       new: New user
       remove: Remove
@@ -473,7 +473,7 @@ en:
     job_params_hint: 'Sent to the CI server in the trigger payload (params), one KEY=value
       per line. Non-secret values only: keep credentials in the CI server.'
     name: Integration name
-    next_retry: next retry at %{time}
+    next_retry_html: next retry at %{time}
     no_checks_in_run: This run has no checks.
     no_deliveries: No deliveries yet
     no_integrations: No CI/CD integrations
@@ -1018,7 +1018,7 @@ en:
           oldest: Oldest
           recently_updated: Recently updated
         unassigned: Unassigned
-        updated: updated %{time}
+        updated_html: updated %{time}
       title: Dashboard
   inbox:
     actions:
@@ -1083,7 +1083,7 @@ en:
     content:
       empty_doc: This document is empty. Click Edit to add content.
       in_recycle_bin: This document is in the recycle bin. Restore it to make changes.
-      last_updated: Last updated %{time}
+      last_updated_html: Last updated %{time}
       pick_a_doc: Select a document
       pick_a_doc_hint: Pick a document from the tree on the left to read it here.
     editor:
@@ -1225,11 +1225,11 @@ en:
       copy: Copy
       copy_now: Copy your new token now. You won't be able to see it again.
       created: Token generated
-      created_on: Created %{date}
+      created_on_html: Created %{date}
       empty_description: Generate a token to call the API v2 or use git over HTTPS.
       empty_title: No access tokens yet
-      expired_on: Expired %{date}
-      expires_on: Expires %{date}
+      expired_on_html: Expired %{date}
+      expires_on_html: Expires %{date}
       expiry: Expiration
       expiry_options:
         '30': 30 days
@@ -1264,7 +1264,7 @@ en:
         wiki: Wiki
       revoke: Revoke
       revoked: Token revoked
-      revoked_on: Revoked %{date}
+      revoked_on_html: Revoked %{date}
       scopes: Permissions
       scopes_hint: Write access includes read access. Team management and settings
         are never available to tokens.
@@ -1283,7 +1283,7 @@ en:
       profile_details: Profile details
       title: General
     authorized_applications:
-      authorized_on: Authorized %{date}
+      authorized_on_html: Authorized %{date}
       confirm_revoke_html: Revoke access for <em><strong>%{name}</strong></em>? It
         will be signed out and has to be authorized again.
       empty_description: Applications and AI agents you authorize with OAuth show
@@ -1444,7 +1444,7 @@ en:
         again.
       create: Create application
       created: Application created
-      created_on: Created %{date}
+      created_on_html: Created %{date}
       delete: Delete
       deleted: Application deleted
       description: Description
@@ -2001,7 +2001,7 @@ en:
           approved: Approved
           by: by
           draft: Draft
-          opened_by: opened %{time} by %{user}
+          opened_by_html: opened %{time} by %{user}
           review_required: Review required
         new_pull_request: New pull request
         open: Open
@@ -2113,7 +2113,7 @@ en:
         close: Close pull request
         close_success: Pull request closed.
         comment_submit: Comment
-        commented_at: commented %{time}
+        commented_at_html: commented %{time}
         confirm_close_html: Are you sure you want to close <em><strong>%{title}</strong></em>?
         confirm_delete_comment: Are you sure you want to delete this comment?
         convert_draft: Convert to draft
@@ -2557,9 +2557,9 @@ en:
           Bearer <token>.'
         auth_type_label: Authentication
         auto_disabled: Auto-disabled
-        auto_disabled_hint: Disabled automatically at %{time} after %{count} consecutive
-          deliveries failed all retries. Fix the endpoint, then re-enable the hook
-          in its settings.
+        auto_disabled_hint_html: Disabled automatically at %{time} after %{count}
+          consecutive deliveries failed all retries. Fix the endpoint, then re-enable
+          the hook in its settings.
         columns:
           attempts: Attempts
           delivery: Delivery
@@ -3328,7 +3328,7 @@ en:
         system_hint: This is the system default template. Saving changes creates a
           custom template for this team.
         title: Templates
-        updated_meta: Last edited by %{user} %{time} ago
+        updated_meta_html: Last edited by %{user} %{time}
         view_system: View system default
       ticket_priority:
         add_priority: Add priority
@@ -3659,7 +3659,7 @@ en:
     history:
       back_to_history: Back to history
       back_to_page: Back to page
-      committed_at: at %{time}
+      committed_at_html: at %{time}
       heading: History for %{page}
       latest: latest
       no_message: "(no commit message)"
@@ -3677,7 +3677,7 @@ en:
       edit: Edit
       edited_this_page: edited this page
       last_edited: Last edited
-      on_date: on %{date}
+      on_date_html: on %{date}
       revisions:
         one: "%{count} version"
         other: "%{count} versions"

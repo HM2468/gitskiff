@@ -87,7 +87,7 @@
                 <p class="mb-0.5 text-sm font-semibold text-gray-900"><%= key.title %></p>
                 <p class="mb-1 break-all font-mono text-sm text-gray-600"><%= key.sha256_fingerprint_with_prefix %></p>
                 <p class="mb-0.5 text-xs text-gray-400">
-                  <%= t('profiles.sshkeys.added_on') %> <%= l(key.created_at.to_date, format: :long) %>
+                  <%= t('profiles.sshkeys.added_on') %> <%= local_time_tag(key.created_at, format: :date_long) %>
                 </p>
                 <% last_used_text, last_used_color = key_last_used(key.last_visited_at) %>
                 <p class="text-xs">
@@ -183,7 +183,7 @@
                   </div>
                 <% end %>
                 <p class="text-xs text-gray-400">
-                  <%= t('profiles.sshkeys.added_on') %> <%= l(gpg_key.created_at.to_date, format: :long) %>
+                  <%= t('profiles.sshkeys.added_on') %> <%= local_time_tag(gpg_key.created_at, format: :date_long) %>
                 </p>
               </div>
               <div class="shrink-0">

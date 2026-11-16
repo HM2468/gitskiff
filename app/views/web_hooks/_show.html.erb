@@ -34,8 +34,8 @@
 
   <% if hook.auto_disabled? %>
     <%= render 'shared/info_banner',
-          message: t('repos.settings.web_hooks.auto_disabled_hint', count: WebHook::AUTO_DISABLE_THRESHOLD,
-                     time: l(hook.disabled_at)) %>
+          message: t('repos.settings.web_hooks.auto_disabled_hint_html', count: WebHook::AUTO_DISABLE_THRESHOLD,
+                     time: local_time_tag(hook.disabled_at, format: :default)) %>
   <% end %>
 
   <%# Delivery: several dependent fields, so an explicit Save %>

@@ -80,7 +80,7 @@
               </div>
               <div class="px-4 py-3.5 text-left text-xs tabular-nums text-gray-400">
                 <% if object['created_at'].present? %>
-                  <%= l(Time.zone.parse(object['created_at']), format: :short) rescue object['created_at'] %>
+                  <%= local_time_tag(Time.zone.parse(object['created_at'].to_s), format: :short) || object['created_at'] %>
                 <% end %>
               </div>
               <div class="flex h-full items-center justify-start px-3">

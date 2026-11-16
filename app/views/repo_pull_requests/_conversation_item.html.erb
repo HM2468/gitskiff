@@ -11,7 +11,7 @@
       <%= remix_icon(item[:icon], extra_class: 'text-base flex-shrink-0') %>
     <% end %>
     <span><%= item[:html].html_safe %></span>
-    <span class="text-gray-400">&middot; <%= time_ago_label(Time.zone.at(item[:created_at])) %></span>
+    <span class="text-gray-400">&middot; <%= local_time_tag(Time.zone.at(item[:created_at]), format: :relative) %></span>
   </div>
 <% when 'diff_position' %>
   <% can_resolve = item[:can_resolve] %>

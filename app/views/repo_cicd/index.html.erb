@@ -26,7 +26,7 @@
             <p class="text-sm"><%= cicd_run_state(run) %> · <%= t('cicd.attempt', count: run.attempt) %>
               · <%= t('cicd.checks_passed', count: checks.size, passed: checks.count(&:passed?)) %></p>
             <p class="text-sm text-gray-500 break-words"><%= run.ref %> · <span class="font-mono break-all"><%= run.head_sha %></span></p>
-            <p class="text-sm text-gray-500"><%= l(run.execution_created_at, format: :short) %></p>
+            <p class="text-sm text-gray-500"><%= local_time_tag(run.execution_created_at, format: :short) %></p>
           </div>
         </div>
       <% end %>

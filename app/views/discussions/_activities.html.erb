@@ -7,9 +7,7 @@
         <span class="font-medium text-gray-900"><%= log.user&.name.presence || log.user&.username || t('discussions.activities.system') %></span>
         <%= discussion_activity_html(log, fields) %>
       </div>
-      <time class="flex-shrink-0 text-xs text-gray-400" datetime="<%= log.created_at&.iso8601 %>" title="<%= l(log.created_at, format: :long) if log.created_at %>">
-        <%= time_ago_label(log.created_at) %>
-      </time>
+      <%= local_time_tag(log.created_at, format: :relative, class: 'flex-shrink-0 text-xs text-gray-400') %>
     </div>
   <% end %>
   <%= render 'discussions/more', subject:, kind: 'activities', cursor: next_cursor %>

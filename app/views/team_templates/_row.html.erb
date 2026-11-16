@@ -29,9 +29,9 @@
     </div>
     <% if record %>
       <p class="mt-0.5 text-xs text-gray-500">
-        <%= t('teams.settings.templates.updated_meta',
+        <%= t('teams.settings.templates.updated_meta_html',
               user: record.updated_by&.name.presence || record.updated_by&.username || '-',
-              time: time_ago_in_words(record.updated_at)) %>
+              time: local_time_tag(record.updated_at, format: :relative)) %>
       </p>
     <% end %>
   </div>

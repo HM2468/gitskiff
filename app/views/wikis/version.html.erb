@@ -27,7 +27,7 @@
             <p class="mt-1 text-xs text-gray-500">
               <%= @commit.author_name.presence || @commit.author_email %>
               &middot;
-              <%= l(@commit.committed_date) if @commit.committed_date %>
+              <%= local_time_tag(@commit.committed_date, format: :default) %>
               &middot;
               <%= @commit.message %>
             </p>

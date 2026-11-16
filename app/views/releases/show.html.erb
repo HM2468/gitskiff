@@ -61,7 +61,7 @@
             <span><%= @release.author.name %></span>
           </div>
         <% end %>
-        <span><%= time_ago_label(@release.created_at) %></span>
+        <span><%= local_time_tag(@release.created_at, format: :relative) %></span>
       </div>
     </div>
 

@@ -23,6 +23,14 @@ module TimeHelper
              data: { controller: 'local-time', local_time_format_value: format, **options.fetch(:data, {}) })
   end
 
+  # Plain labeled UTC text, for places that cannot hold a <time> element
+  # (HTML attributes such as title).
+  def utc_time_text(time, format: :default)
+    return if time.blank?
+
+    local_time_fallback(time.in_time_zone('UTC'), format)
+  end
+
   # The strftime patterns and relative strings the browser formats with,
   # rendered once per page (layouts/_local_time_config).
   def local_time_config

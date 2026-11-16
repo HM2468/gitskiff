@@ -233,7 +233,7 @@
               <div class="flex items-center gap-3 justify-end text-gray-500">
                 <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= rc[:id] %>"
                    class="font-mono text-[#0969da] hover:underline"><%= rc[:short_id] %></a>
-                <span class="whitespace-nowrap"><%= time_ago_label(rc[:authored_date]) if rc[:authored_date] %></span>
+                <span class="whitespace-nowrap"><%= local_time_tag(rc[:authored_date], format: :relative) %></span>
               </div>
             </div>
           <% end %>

@@ -71,7 +71,7 @@
                   <%= t("repos.list.visibility.#{repo.visibility}") %>
                 </span>
               </td>
-              <td class="px-5 py-3 whitespace-nowrap text-gray-500"><% if repo.updated_at %><span title="<%= l(repo.updated_at, format: :short) %>"><%= time_ago_label(repo.updated_at) %></span><% end %></td>
+              <td class="px-5 py-3 whitespace-nowrap text-gray-500"><% if repo.updated_at %><%= local_time_tag(repo.updated_at, format: :relative) %><% end %></td>
               <td class="px-5 py-3">
                 <div class="w-32 h-7"><%= repo_push_sparkline(push_sparklines[repo.id]) %></div>
               </td>

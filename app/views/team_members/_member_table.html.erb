@@ -84,10 +84,10 @@
                   </span>
                 <% end %>
               </td>
-              <td class="px-5 py-3 whitespace-nowrap text-xs text-gray-500"><%= l(member.created_at.to_date) %></td>
+              <td class="px-5 py-3 whitespace-nowrap text-xs text-gray-500"><%= local_time_tag(member.created_at, format: :date) %></td>
               <td class="px-5 py-3 whitespace-nowrap text-xs text-gray-500">
                 <% if active_at %>
-                  <span title="<%= l(active_at, format: :short) %>"><%= time_ago_label(active_at) %></span>
+                  <%= local_time_tag(active_at, format: :relative) %>
                 <% else %>
                   <span class="text-gray-300"><%= t('teams.members.never_active') %></span>
                 <% end %>

@@ -10,7 +10,7 @@
   <% when 'date' %>
     <%= l(value.to_date, format: :short) %>
   <% when 'datetime' %>
-    <%= l(value, format: :short) %>
+    <%= local_time_tag(value, format: :short) %>
   <% when 'user' %>
     <% user = User.find_by(id: value) %>
     <%= user&.name.presence || user&.username || '—' %>

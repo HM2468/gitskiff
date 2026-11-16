@@ -14,7 +14,7 @@
     <div class="min-w-0">
       <h2 class="page-title break-words"><%= @repo.path_with_namespace %></h2>
       <p class="text-sm text-gray-500 mt-1">
-        <%= t('admin.repos.created_by', name: @repo.creator&.username || '-', date: l(@repo.created_at.to_date)) %>
+        <%= t('admin.repos.created_by_html', name: @repo.creator&.username || '-', date: local_time_tag(@repo.created_at, format: :date)) %>
         · <%= t('admin.repos.owner', name: @repo.owner&.username || '-') %>
       </p>
     </div>

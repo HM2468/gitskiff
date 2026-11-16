@@ -58,7 +58,7 @@
               <% end %>
             </div>
             <p class="text-xs text-gray-400">
-              <%= t('profiles.oauth_applications.created_on', date: l(app.created_at.to_date, format: :long)) %>
+              <%= t('profiles.oauth_applications.created_on_html', date: local_time_tag(app.created_at, format: :date_long)) %>
               <span class="mx-1 text-gray-300">—</span>
               <%= app.redirect_uri.split.filter_map { |uri| oauth_redirect_host(uri) }.join(', ') %>
             </p>

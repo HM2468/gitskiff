@@ -33,13 +33,13 @@
                 #<%= event.run_id %>
               <% end %>
             </span>
-            <span class="text-xs text-gray-400 whitespace-nowrap"><%= l(event.created_at, format: :with_seconds) %></span>
+            <span class="text-xs text-gray-400 whitespace-nowrap"><%= local_time_tag(event.created_at, format: :with_seconds) %></span>
           </summary>
           <div class="border-t border-gray-100 px-4 py-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <p class="min-w-0 flex-1 text-xs text-gray-500 break-words">
                 <%= t('cicd.delivery_attempts', count: event.attempts) %>
-                <% if event.next_retry_at && event.state == 'failed' %> · <%= t('cicd.next_retry', time: event.next_retry_at.strftime('%H:%M:%S')) %><% end %>
+                <% if event.next_retry_at && event.state == 'failed' %> · <%= t('cicd.next_retry_html', time: local_time_tag(event.next_retry_at, format: :with_seconds)) %><% end %>
               </p>
               <% if event.direction == 'out' %>
                 <%= button_to team_cicd_redeliver_path(ns, @integration, event_id: event.id), method: :post,

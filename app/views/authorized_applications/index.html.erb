@@ -36,7 +36,7 @@
                 <% end %>
               </div>
               <p class="text-xs text-gray-400">
-                <%= t('profiles.authorized_applications.authorized_on', date: l(grant.authorized_at.to_date, format: :long)) %>
+                <%= t('profiles.authorized_applications.authorized_on_html', date: local_time_tag(grant.authorized_at, format: :date_long)) %>
                 <span class="mx-1 text-gray-300">—</span>
                 <% last_used_text, last_used_color = key_last_used(grant.last_used_at) %>
                 <span class="<%= last_used_color %>"><%= last_used_text %></span>

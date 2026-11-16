@@ -23,7 +23,7 @@
       <% end %>
       <span><%= t('home.dashboard.opened_by', author: ticket.author&.name.to_s) %></span>
       <span class="text-gray-300">&middot;</span>
-      <span title="<%= l(ticket.updated_at, format: :short) %>"><%= t('home.dashboard.tickets.updated', time: time_ago_label(ticket.updated_at)) %></span>
+      <span><%= t('home.dashboard.tickets.updated_html', time: local_time_tag(ticket.updated_at, format: :relative)) %></span>
     </div>
   </div>
 

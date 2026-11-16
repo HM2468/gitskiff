@@ -17,7 +17,7 @@
         <span class="min-w-0 flex-1">
           <span class="block truncate"><%= entry.name %></span>
           <span class="block text-xs text-gray-400">
-            <%= sub == 'recycle_bin' ? l(entry.deleted_at, format: :short) : l(entry.updated_at, format: :short) %>
+            <%= local_time_tag(sub == 'recycle_bin' ? entry.deleted_at : entry.updated_at, format: :short) %>
           </span>
         </span>
         <% if draft_entry_ids.include?(entry.id) %>

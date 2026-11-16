@@ -65,13 +65,13 @@
                 <% end %>
               </div>
               <p class="text-xs text-gray-400">
-                <%= t('profiles.access_tokens.created_on', date: l(token.created_at.to_date, format: :long)) %>
+                <%= t('profiles.access_tokens.created_on_html', date: local_time_tag(token.created_at, format: :date_long)) %>
                 <span class="mx-1 text-gray-300">—</span>
                 <% if token.revoked? %>
-                  <%= t('profiles.access_tokens.revoked_on', date: l(token.revoked_at.to_date, format: :long)) %>
+                  <%= t('profiles.access_tokens.revoked_on_html', date: local_time_tag(token.revoked_at, format: :date_long)) %>
                 <% elsif token.expires_at %>
-                  <%= t(token.expired? ? 'profiles.access_tokens.expired_on' : 'profiles.access_tokens.expires_on',
-                        date: l(token.expires_at.to_date, format: :long)) %>
+                  <%= t(token.expired? ? 'profiles.access_tokens.expired_on_html' : 'profiles.access_tokens.expires_on_html',
+                        date: local_time_tag(token.expires_at, format: :date_long)) %>
                 <% else %>
                   <%= t('profiles.access_tokens.never_expires') %>
                 <% end %>
