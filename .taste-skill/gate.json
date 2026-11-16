@@ -2,7 +2,7 @@
  "start": "2026-11-16T06:20:58.286Z",
  "round": 0,
  "idle": 0,
- "errors": 1,
+ "errors": 4,
  "status": "error",
  "history": [
   {
@@ -13,6 +13,66 @@
    "round": 0,
    "reused": false,
    "stopHookActive": false
+  },
+  {
+   "at": "2026-11-16T12:52:56.097Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "error",
+   "fails": 0,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false,
+   "decision": "block",
+   "reason": "the checks could not run (the copy (the page showed no <main>, <section> or <h1> to lint); consistency.mjs gave no report (exit 1: Error: Node 22+ is required ("
+  },
+  {
+   "at": "2026-11-16T12:53:14.542Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "the checks crashed on this unchanged page and the agent was told; stop allowed",
+   "stopHookActive": true
+  },
+  {
+   "at": "2026-11-16T13:06:13.540Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "error",
+   "fails": 0,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false,
+   "decision": "allow",
+   "reason": "checks crashed (the copy (the page showed no <main>, <section> or <h1> to lint); consistency.mjs gave no report (exit 1: Error: Node 22+ is required (no built-i"
+  },
+  {
+   "at": "2026-11-16T13:09:45.348Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "the checks crashed on this unchanged page and the agent was told; stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-16T13:19:26.744Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "the checks crashed on this unchanged page and the agent was told; stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-16T13:29:18.171Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "error",
+   "fails": 0,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false,
+   "decision": "allow",
+   "reason": "checks crashed (the copy (the page showed no <main>, <section> or <h1> to lint); consistency.mjs gave no report (exit 1: Error: Node 22+ is required (no built-i"
   }
  ],
  "max": 3,
@@ -28,19 +88,26 @@
   "by": "gate.mjs --start"
  },
  "manual": true,
- "fp": "aaa574d265836cd9",
+ "fp": "099f0dbec5c5f8b1",
  "page": "http://gitskiff.test",
  "found": {
   "fails": [],
   "warns": [],
   "crashed": [
-   "the gate itself failed: EPERM: operation not permitted, mkdir '/var/folders/l0/hc_k557566n7cf4fg7hcdj4m0000gq/T/gate-99273-consistency-mwivp3mk'"
+   "the copy (the page showed no <main>, <section> or <h1> to lint)",
+   "consistency.mjs gave no report (exit 1: Error: Node 22+ is required (no built-in WebSocket in v18.20.8))",
+   "check.mjs could not run (exit 2: check: WebSocket is not defined)"
   ],
-  "seconds": {}
+  "seconds": {
+   "consistency": 0,
+   "layout": 1
+  }
  },
  "open": [],
  "waived": [],
  "warnCount": 0,
- "note": "the gate itself failed: EPERM: operation not permitted, mkdir '/var/folders/l0/hc_k557566n7cf4fg7hcdj4m0000gq/T/gate-99273-consistency-mwivp3mk'",
- "at": "2026-11-16T06:24:35.229Z"
+ "note": "the copy (the page showed no <main>, <section> or <h1> to lint); consistency.mjs gave no report (exit 1: Error: Node 22+ is required (no built-in WebSocket in v18.20.8)); check.mjs could not run (exit 2: check: WebSocket is not defined)",
+ "at": "2026-11-16T13:29:18.171Z",
+ "errorTold": true,
+ "session": "e816c40f-26f1-4647-8697-8160abfa09d0"
 }
