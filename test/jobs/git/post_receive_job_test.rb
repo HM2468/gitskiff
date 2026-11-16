@@ -161,6 +161,17 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
     end
   end
 
+  test 'a push to a deleted repository is discarded instead of retried' do
+    record = receipt(gl_repository: "repo-#{Repo.maximum(:id).to_i + 1000}")
+
+    Git::PostReceiveJob.perform_now(record.id)
+
+    record.reload
+    assert_equal 'discarded', record.status
+    assert record.processed_at
+    assert_equal 0, record.cursor
+  end
+
   test 'duplicate ref changes are rejected without truncation' do
     assert_raises(ArgumentError) { GitPushReceipt.parse_changes(@changes * 2) }
   end

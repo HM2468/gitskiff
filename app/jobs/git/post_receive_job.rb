@@ -6,7 +6,13 @@ class Git::PostReceiveJob < ApplicationJob
 
   def perform(receipt_id)
     receipt = GitPushReceipt.find(receipt_id)
-    repo = receipt.subject
+    repo = begin
+      receipt.subject
+    rescue ActiveRecord::RecordNotFound
+      # Deleted before its push was processed: nothing is left to update,
+      # and recovery must stop re-enqueueing the receipt.
+      return receipt.update!(status: 'discarded', processed_at: Time.current, last_error: 'Repository deleted')
+    end
     user = receipt.actor
     if repo.is_a?(WikiSpace)
       receipt.with_lock do

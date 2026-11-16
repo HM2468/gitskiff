@@ -61,7 +61,9 @@ along with the true total. New branches reusing existing history have none.
 unfinished tasks whose last enqueue is absent or more than ten minutes old.
 `status: processed` / `processed_at` means ref processing and durable task
 creation finished; it does not mean all child tasks have completed. Check
-`receipt.tasks.where(completed_at: nil)` for outstanding work.
+`receipt.tasks.where(completed_at: nil)` for outstanding work. A receipt whose
+repository or wiki was deleted before processing ends as `status: discarded`
+and is not re-enqueued.
 For a specific failed receipt, inspect and retry from a Rails console:
 
 ```ruby
