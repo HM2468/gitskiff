@@ -386,16 +386,11 @@ module GitObject
       @parent_ids = Array(commit.parent_ids)
     end
 
-    # Gitaly provides a UNIX timestamp in author.date.seconds, and a timezone
-    # offset in author.timezone. If the latter isn't present, assume UTC.
+    # Gitaly provides a UNIX timestamp in author.date.seconds (the absolute
+    # instant; author.timezone is only the committer's local offset). Present
+    # it in the application time zone (config.time_zone), like every other time.
     def init_date_from_gitaly(author)
-      time = if author.timezone.present?
-        Time.strptime("#{author.date.seconds} #{author.timezone}", '%s %z')
-             else
-        Time.strptime("#{author.date.seconds} +0300", '%s %z')
-             end
-      utc_time_stamp = time.to_datetime.to_i
-      Time.at(utc_time_stamp).in_time_zone(ActiveSupport::TimeZone['Europe/Moscow'])
+      Time.at(author.date.seconds).in_time_zone
     end
 
     def serialize_keys
