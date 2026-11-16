@@ -103,7 +103,7 @@ export default class extends Controller {
           </span>
         </div>
         <code class="text-xs text-gray-500 break-all">${this._esc(item.fingerprint)}</code>
-        <p class="text-xs text-gray-400 mt-0.5">Added: ${this._esc(item.created_at)}</p>
+        <p class="text-xs text-gray-400 mt-0.5">Added: <time datetime="${this._esc(item.created_at)}" data-controller="local-time" data-local-time-format-value="date">${this._esc(item.created_at)}</time></p>
       </div>
       <div class="flex items-center gap-2 flex-shrink-0">
         <button type="button"

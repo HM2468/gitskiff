@@ -441,7 +441,7 @@ class RepoSettingsController < RepoResourceController
       title:       dk.title,
       fingerprint: dk.sha256_fingerprint_with_prefix,
       enabled:     ref.enabled,
-      created_at:  l(ref.created_at.to_date)
+      created_at:  ref.created_at&.utc&.iso8601
     }
   end
 
