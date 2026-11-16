@@ -149,5 +149,8 @@ ENABLE_GITALY
 # Personal Claude Code notes (local credentials, machine paths)
 CLAUDE.local.md
 
+# Local design-taste skill state (deal histories, gate validation log)
+/.taste-skill/
+
 # Local generated artifacts (e.g. demo video output)
 /output/
