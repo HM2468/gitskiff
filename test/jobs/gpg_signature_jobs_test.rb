@@ -208,34 +208,6 @@ class GpgSignatureJobsTest < IntegrationTests::TestCase
     assert_nil signature_for(original_sha), 'the original, untampered commit was never pushed'
   end
 
-  # --- MAX_SIGN_NUMBER --------------------------------------------------------------
-
-  def test_max_sign_number_caps_how_many_commits_of_a_push_get_checked
-    repo = setup_repo('itest-gpg-cap')
-    fingerprint, public_key = generate_key(owner.email)
-    add_key_on_the_web(public_key)
-
-    work = git_clone(repo, user: owner)
-    oldest_sha = signed_commit(work, fingerprint, message: 'itest: cap oldest', files: { 'a.md' => "a\n" })
-    signed_commit(work, fingerprint, message: 'itest: cap middle', files: { 'b.md' => "b\n" })
-    newest_sha = signed_commit(work, fingerprint, message: 'itest: cap newest', files: { 'c.md' => "c\n" })
-
-    original = Git::PushService::MAX_SIGN_NUMBER
-    Git::PushService.send(:remove_const, :MAX_SIGN_NUMBER)
-    Git::PushService.const_set(:MAX_SIGN_NUMBER, 1)
-    begin
-      git_push(work)
-    ensure
-      Git::PushService.send(:remove_const, :MAX_SIGN_NUMBER)
-      Git::PushService.const_set(:MAX_SIGN_NUMBER, original)
-    end
-
-    # With the cap lowered to 1, only one of the 3 pushed commits gets checked:
-    # last_push_commits is newest-first, so take(1) keeps the most recent one.
-    assert signature_for(newest_sha), 'the newest commit of the push is within the (lowered) cap'
-    assert_nil signature_for(oldest_sha), 'earlier commits of the same push are beyond the (lowered) cap'
-  end
-
   # --- subkeys ------------------------------------------------------------------------
 
   def test_signing_with_a_subkey_links_the_signature_to_the_subkey

@@ -100,34 +100,28 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
     fs = issue_field_set(team)
     deadline = deadline_field(fs)
 
-    assert_difference -> { team.tickets.count }, 1 do
-      post "/#{team.path}/tickets", params: {
-        ticket: { title: 'from page', description: 'body', field_set_id: fs.id, assignee_id: user.id },
-        ticket_field_values: { deadline.id.to_s => '2026-12-31' }
-      }, as: :json
-    end
+    post "/#{team.path}/tickets", params: {
+      ticket: { title: 'from page', description: 'body', field_set_id: fs.id, assignee_id: user.id },
+      ticket_field_values: { deadline.id.to_s => '2026-12-31' }
+    }, as: :json
 
     assert_response :success
-    payload = JSON.parse(response.body)
-    ticket = team.tickets.order(:id).last
+    ticket = created_ticket(JSON.parse(response.body)['url'])
     assert_equal 'from page', ticket.title
     assert_equal user.id, ticket.assignee_id
     assert ticket.ticket_field_values.find_by(field_id: deadline.id)&.value_dt.present?
-    assert_equal "/#{team.path}/tickets/#{ticket.id}", payload['url']
   end
 
   test 'HTML ticket creation redirects to the new ticket page' do
     fs = issue_field_set(team)
 
-    assert_difference -> { team.tickets.count }, 1 do
-      post "/#{team.path}/tickets", params: {
-        ticket: { title: 'from full page', description: 'body', field_set_id: fs.id },
-        ticket_field_values: { deadline_field(fs).id.to_s => '2026-12-31' }
-      }
-    end
+    post "/#{team.path}/tickets", params: {
+      ticket: { title: 'from full page', description: 'body', field_set_id: fs.id },
+      ticket_field_values: { deadline_field(fs).id.to_s => '2026-12-31' }
+    }
 
-    ticket = team.tickets.order(:id).last
-    assert_redirected_to "/#{team.path}/tickets/#{ticket.id}"
+    assert_response :redirect
+    assert_equal 'from full page', created_ticket(URI(response.location).path).title
   end
 
   test 'returns validation errors as json' do
@@ -139,5 +133,15 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_equal 'Title cannot be blank', JSON.parse(response.body)['error']
+  end
+
+  private
+
+  # The fixture team is shared with other lanes, so the new ticket is found
+  # from the URL the endpoint returns, never from counts or the newest row
+  def created_ticket(path)
+    id = path.to_s[%r{\A/#{Regexp.escape(team.path)}/tickets/(\d+)\z}, 1]
+    assert id, "not a ticket page: #{path.inspect}"
+    team.tickets.find(id)
   end
 end

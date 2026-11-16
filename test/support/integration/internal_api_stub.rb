@@ -45,6 +45,16 @@ module IntegrationTests
       '/api/v1/internal/authorize/hkupdate' => '{"result":0,"message":""}'
     }.freeze
 
+    ALLOWED_PATH = '/api/v1/internal/allowed'
+    POST_RECEIVE_PATH = '/api/v1/internal/post_receive'
+
+    # Pushes whose /allowed got the canned reply because the Rails server
+    # was not up yet. Their /post_receive stays canned too: forwarded alone,
+    # it would reach Rails without the pre-receive snapshot /allowed records
+    # and fail the write.
+    CANNED_PUSHES = Set.new
+    CANNED_LOCK = Mutex.new
+
     module_function
 
     # Serves forever on the calling thread (process mode).
@@ -62,13 +72,21 @@ module IntegrationTests
     def real_push?(path, body)
       payload = JSON.parse(body.to_s)
       case path
-      when '/api/v1/internal/allowed', '/api/v1/internal/post_receive' then true
+      when ALLOWED_PATH, POST_RECEIVE_PATH then true
       when '/api/v1/internal/authorize/hook', '/api/v1/internal/authorize/hkupdate'
         payload['app_session'].to_s != ''
       else false
       end
     rescue JSON::ParserError
       false
+    end
+
+    def push_id_of(body)
+      payload = JSON.parse(body.to_s)
+      id = payload['push_id'] if payload.is_a?(Hash)
+      id unless id.to_s.empty?
+    rescue JSON::ParserError
+      nil
     end
 
     # [status, body] from the in-process Rails server, nil when it is not up
@@ -93,7 +111,11 @@ module IntegrationTests
       end
       body = headers['content-length'] ? sock.read(headers['content-length'].to_i) : ''
       path = request.split(' ')[1].to_s
-      status, answer = (forward(path, headers, body) if real_push?(path, body)) || [200, RESPONSES.fetch(path, '{}')]
+      push_id = push_id_of(body)
+      canned = path == POST_RECEIVE_PATH && CANNED_LOCK.synchronize { CANNED_PUSHES.delete?(push_id) }
+      reply = forward(path, headers, body) if !canned && real_push?(path, body)
+      CANNED_LOCK.synchronize { CANNED_PUSHES << push_id } if reply.nil? && path == ALLOWED_PATH && push_id
+      status, answer = reply || [200, RESPONSES.fetch(path, '{}')]
       sock.write("HTTP/1.1 #{status} OK\r\nContent-Type: application/json\r\nContent-Length: #{answer.bytesize}\r\nConnection: close\r\n\r\n#{answer}")
     rescue StandardError
       nil # a stub never raises into the caller

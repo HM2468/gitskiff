@@ -26,7 +26,7 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     current_path = repo.path_with_namespace
     delete "/#{current_path}/settings/danger", params: { confirm_name: current_path }
     assert_response :redirect
-    assert_equal root_path, URI(response.location).path, response.body
+    assert_equal team_home_repos_path(namespace: target.path), URI(response.location).path, response.body
     assert_not Repo.uncached { Repo.exists?(repo.id) }
   end
 
@@ -81,7 +81,7 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     imported = start_remote_import('itest-remote-imported', git_url(source))
     assert_equal 1, imported.import_state[:state], 'waiting while the job is queued'
 
-    Repository::ImportJob.perform_now(imported.id, git_url(source), administrator.id)
+    perform_remote_import(imported, git_url(source))
 
     imported = Repo.find(imported.id)
     assert_equal({ state: 3, state_text: 'Import completed', message: nil }, imported.import_state)
@@ -101,7 +101,7 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     source = IntegrationTests::Fixtures.create_repo(owner, path: 'private-source', user: owner)
 
     imported = start_remote_import('itest-remote-denied', git_url(source))
-    Repository::ImportJob.perform_now(imported.id, git_url(source), administrator.id)
+    perform_remote_import(imported, git_url(source))
 
     imported = Repo.find(imported.id)
     assert_equal 'account_error', imported.fetch_error_message
@@ -112,6 +112,21 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
   end
 
   private
+
+  # The gate on 127.0.0.1 is the only remote Git host of the stack, and the
+  # fetch pins a resolved address that must not be a loopback one
+  # (UrlBlocker.resolved_address!): let exactly that remote through.
+  def perform_remote_import(repo, url)
+    host_port = ->(target) { target.to_s[%r{\Ahttps?://(?:[^@/]+@)?([^/]+)}, 1] }
+    remote = host_port.call(url)
+    original = Gitskiff::UrlBlocker.method(:resolved_address!)
+    stub_singleton_method(Gitskiff::UrlBlocker, :resolved_address!) do |target|
+      host_port.call(target) == remote ? '127.0.0.1' : original.call(target)
+    end
+    Repository::ImportJob.perform_now(repo.id, url, administrator.id)
+  ensure
+    restore_singleton_method(Gitskiff::UrlBlocker, :resolved_address!)
+  end
 
   # An empty repo carrying the import URL and the fetch keys, the state
   # Repos::CreateService#import_repository leaves before the job runs

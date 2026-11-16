@@ -123,7 +123,7 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
       author: owner, updated_by: owner, skip_notify: true, state_id: type.first_open_state_id)
     assert_equal 0, ticket.repo_id.to_i
     assert_equal 1, Event.where(target: ticket, action: Event::CREATED).count
-    assert_no_difference "Event.count" do
+    assert_no_difference -> { Event.where(target: ticket).count } do
       Events::Factory.create_activity(ticket, Event::CREATED)
     end
     sign_in owner

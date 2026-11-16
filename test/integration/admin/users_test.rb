@@ -70,19 +70,23 @@ class AdminUsersIntegrationTest < IntegrationTests::TestCase
     taken = new_user('itest-admin-taken')
     sign_in administrator
 
-    assert_no_difference -> { User.count } do
-      post '/admin/users', params: { user: { username: taken.username, email: "new-#{SecureRandom.hex(3)}@example.com",
-                                             password: 'Itest-Passw0rd' } }
-      assert_response :unprocessable_entity
+    new_email = "new-#{SecureRandom.hex(3)}@example.com"
+    dup_username = "itest-admin-dup-#{SecureRandom.hex(3)}"
+    blank_email = "blank-#{SecureRandom.hex(3)}@example.com"
 
-      post '/admin/users', params: { user: { username: "itest-admin-dup-#{SecureRandom.hex(3)}", email: taken.email,
-                                             password: 'Itest-Passw0rd' } }
-      assert_response :unprocessable_entity
+    post '/admin/users', params: { user: { username: taken.username, email: new_email, password: 'Itest-Passw0rd' } }
+    assert_response :unprocessable_entity
 
-      post '/admin/users', params: { user: { username: '', email: "blank-#{SecureRandom.hex(3)}@example.com",
-                                             password: 'Itest-Passw0rd' } }
-      assert_response :unprocessable_entity
-    end
+    post '/admin/users', params: { user: { username: dup_username, email: taken.email, password: 'Itest-Passw0rd' } }
+    assert_response :unprocessable_entity
+
+    post '/admin/users', params: { user: { username: '', email: blank_email, password: 'Itest-Passw0rd' } }
+    assert_response :unprocessable_entity
+
+    # Other lanes create users meanwhile, so no total is compared
+    refute User.exists?(email: [ new_email, blank_email ]), 'no account was created for the rejected emails'
+    refute User.exists?(username: dup_username)
+    assert_equal 1, User.where(email: taken.email).count
   end
 
   def test_edit_name_and_reset_password

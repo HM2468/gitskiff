@@ -169,7 +169,8 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
     assert_equal 'web', receipt.metadata['protocol']
     assert_includes receipt.baseline_oids, @oid
     assert_equal ['refs/heads/from-web'], receipt.updates.map { |u| u['ref'] }
-    assert_equal 1, ActiveJob::Base.queue_adapter.enqueued_jobs.count { |j| j[:job] == Git::PostReceiveJob }
+    # Other lanes' web writes reach the same Rails server, so count this receipt's job only
+    assert_equal 1, ActiveJob::Base.queue_adapter.enqueued_jobs.count { |j| j[:job] == Git::PostReceiveJob && j[:args] == [ receipt.id ] }
     2.times { Git::PostReceiveJob.perform_now(receipt.id) }
     events = Event.where(repo: @repo, action: Event::PUSHED)
     assert_equal 1, events.count

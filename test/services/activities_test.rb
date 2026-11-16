@@ -5,7 +5,12 @@ require 'test_helper'
 class ActivitiesTest < ActiveSupport::TestCase
   self.use_transactional_tests = true
 
+  # The calendar's "now"; activities recorded through the factory are stamped
+  # with the current time, so the clock stops here too.
+  NOW = Time.utc(2026, 11, 14, 12)
+
   setup do
+    travel_to NOW
     setup_release_test_context
     @viewer = User.create!(username: "viewer-#{SecureRandom.hex(4)}", email: "viewer-#{SecureRandom.hex(4)}@example.com",
       password: 'password123', name: 'Viewer')
@@ -86,13 +91,13 @@ class ActivitiesTest < ActiveSupport::TestCase
     TeamMember.create!(team:, user: @user, team_role: role)
     ticket = raw_ticket(team:)
     ticket.skip_notify = true
-    before = NotifyEvent.count
     first = Events::Factory.create_activity(ticket, Event::CREATED)
     assert first.persisted?
     assert_equal @user.id, first.author_id
     assert_equal 'seed', first.origin
-    assert_equal before, NotifyEvent.count
-    assert_no_difference 'Event.count' do
+    # Scoped to this ticket: other lanes record events and notifications meanwhile
+    refute NotifyEvent.where(subject_type: 'Ticket', subject_id: ticket.id.to_s).exists?
+    assert_no_difference -> { Event.where(target: ticket).count } do
       Events::Factory.create_activity(ticket, Event::CREATED)
     end
     assert_equal 1, calendar(viewer: @user).call[:total]
@@ -200,7 +205,7 @@ class ActivitiesTest < ActiveSupport::TestCase
 
   def calendar(viewer: nil, year: 2026, timezone: 'Asia/Shanghai')
     Activities::ContributionCalendar.new(Activities::VisibleScope.new(viewer, author: @user).resolve,
-      year:, timezone:, now: Time.utc(2026, 11, 14, 12))
+      year:, timezone:, now: NOW)
   end
 
   def record(action, target: nil, at: Time.utc(2026, 11, 14, 2), origin: 'user')
@@ -257,7 +262,7 @@ class ContributionProfileTest < ActionDispatch::IntegrationTest
     get "/profile/#{@user.username}/events", params: { date: '2026-11-14', timezone: 'Asia/Shanghai' }
     assert_response :success
     assert_select '[data-event-id]', count: 2
-    assert_includes response.body, '2026-11-14'
+    assert_includes response.body, I18n.l(Date.new(2026, 11, 14)), 'grouped under the Shanghai date'
     get "/profile/#{@user.username}/events", params: { date: '2026-11-14', timezone: 'UTC' }
     assert_select '[data-event-id]', count: 0
   end
@@ -281,7 +286,7 @@ class ContributionProfileTest < ActionDispatch::IntegrationTest
     get "/profile/#{@user.username}"
     assert_response :success
     assert_select '[data-user-profile-target="heatmap"]', count: 0
-    assert_difference 'Event.count', 1 do
+    assert_difference -> { Event.where(author: @user).count }, 1 do
       Event.create!(author: @user, repo: @repo, target: @repo, action: Event::CLEARED)
     end
     get "/profile/#{@user.username}/events"

@@ -41,6 +41,7 @@ module IntegrationTests
     ALL_SCOPES = PersonalAccessToken::RESOURCES.product(%w[write]).map { |r, level| "#{r}:#{level}" }.freeze
 
     setup :require_integration_gitaly
+    setup :start_git_stack
     setup :run_sidekiq_inline
     teardown :restore_sidekiq_mode
     teardown :clear_mail_deliveries

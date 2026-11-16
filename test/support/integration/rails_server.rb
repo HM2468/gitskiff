@@ -20,6 +20,22 @@ module IntegrationTests
   module RailsServer
     PORT = ENV.fetch('INTEGRATION_RAILS_PORT', '9997').to_i
     LOCK = Mutex.new
+    SERVED = 'gitskiff.integration.rails_server'
+
+    # In Warden test mode, sign_in queues a block for the next request the
+    # process serves. This server answers the gates and the internal-API
+    # stub — hooks of other lanes' web writes included — at any moment, so
+    # its requests count as asset requests, which leave that queue to the
+    # case's own integration session.
+    module KeepTestSignIns
+      def asset_request? = env[SERVED] || super
+    end
+    Warden::Proxy.prepend(KeepTestSignIns)
+
+    APP = lambda do |env|
+      env[SERVED] = true
+      Rails.application.call(env)
+    end
 
     module_function
 
@@ -27,8 +43,7 @@ module IntegrationTests
       LOCK.synchronize do
         return if @server
 
-        server = Puma::Server.new(Rails.application, nil, min_threads: 0, max_threads: 4,
-                                                          log_writer: Puma::LogWriter.null)
+        server = Puma::Server.new(APP, nil, min_threads: 0, max_threads: 4, log_writer: Puma::LogWriter.null)
         server.add_tcp_listener('127.0.0.1', PORT)
         server.run
         @server = server

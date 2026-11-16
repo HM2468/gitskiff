@@ -311,8 +311,15 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_webhook_settings_need_repo_admin
-    hook = repo.hooks.create!(title: 'itest guarded', url: 'http://itest-hook.invalid/guarded', team_id: team.id,
-                              hook_type: 'custom', event_keys: [ 'pull_request.created' ], creator: administrator)
+    # Never delivered: only its existence matters, and an .invalid host does
+    # not resolve, so the save-time URL check is stubbed
+    stub_singleton_method(Dispatcher::HttpDelivery, :blocked?) { |_target_url| false }
+    begin
+      hook = repo.hooks.create!(title: 'itest guarded', url: 'http://itest-hook.invalid/guarded', team_id: team.id,
+                                hook_type: 'custom', event_keys: [ 'pull_request.created' ], creator: administrator)
+    ensure
+      restore_singleton_method(Dispatcher::HttpDelivery, :blocked?)
+    end
 
     [ alice, bob ].each do |user|
       sign_in user

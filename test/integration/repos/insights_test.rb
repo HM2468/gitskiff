@@ -36,13 +36,16 @@ class RepoInsightsIntegrationTest < IntegrationTests::TestCase
     log_access(bob, 'http_pull')
     log_access(carol, 'ssh_pull')
     log_access(bob, 'http_push')
+    log_access(alice, 'web_push')
 
     sign_in alice
     get insights
     assert_response :success
     _visitors, pullers, pushers = css_select('p.text-2xl').map { |p| p.text.strip.to_i }
     # Pullers: bob and carol. Pushers: alice and bob — the fixture commits
-    # count as web pushes, bob's extra http push does not add a user
+    # count as alice's web pushes once their push receipts are processed,
+    # which only the git lane does, so her web push is logged here; bob's
+    # extra http push does not add a user
     assert_equal [ 2, 2 ], [ pullers, pushers ]
     assert_includes chart_config.dig('data', 'datasets').map { |d| d['label'] },
                     I18n.t('repos.insights.access_types.http_pull')

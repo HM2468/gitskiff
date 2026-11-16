@@ -72,10 +72,10 @@ class AccountAuthIntegrationTest < IntegrationTests::TestCase
   def test_sign_up_rejects_a_taken_username
     taken = IntegrationTests::Fixtures.create_user('itest-signup-taken')
 
-    assert_no_difference -> { User.count } do
-      post '/', params: { user: { name: 'x', username: taken.username, email: "fresh-#{SecureRandom.hex(3)}@example.com",
-                                  password: NEW_PASSWORD, password_confirmation: NEW_PASSWORD } }
-    end
+    email = "fresh-#{SecureRandom.hex(3)}@example.com"
+    post '/', params: { user: { name: 'x', username: taken.username, email:,
+                                password: NEW_PASSWORD, password_confirmation: NEW_PASSWORD } }
+    refute User.exists?(email:), 'no account is created for a taken username'
     # The sign-up form opts out of Turbo, so Devise renders it again with 200
     assert_response :success
   end

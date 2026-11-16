@@ -359,13 +359,15 @@ class PullsIntegrationTest < IntegrationTests::TestCase
 
       position = DiffPosition.find(thread['id'])
       old_head = position.head_sha
-      IntegrationTests::Fixtures.commit(
+      new_head = IntegrationTests::Fixtures.commit(
         sandbox_repo, branch: source,
         files: [ { method: 'add', path: "itest-extra-#{source}.md", content: "another change\n" } ],
         message: 'itest: move inline position'
       )
+      # The PR refresh the push receipt schedules (receipts are processed in
+      # the git lane only): it moves the pull head, then the diff positions
+      PullRequest::UpdateJob.perform_now(sandbox_repo.id, alice.id, old_head, new_head.id, "refs/heads/#{source}")
       local_pull = PullRequest.find_by!(repo: sandbox_repo, iid: pull['iid'])
-      Repos::PullRequests::ReloadDiffsService.new(local_pull, alice.id).call(log: false, review: false)
 
       assert_not_equal old_head, position.reload.head_sha
       assert_equal local_pull.reload.diff_refs.head_sha, position.head_sha

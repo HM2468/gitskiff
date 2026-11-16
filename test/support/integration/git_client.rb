@@ -61,6 +61,15 @@ module IntegrationTests
       base.teardown :remove_working_copies
     end
 
+    # Rails owns push receipts and the branch records they sync, so in the
+    # git lane the Rails server answers post-receive before a case writes
+    # anything — shared fixtures commit through gitaly before the first
+    # clone, and without the server their writes leave no receipt.
+    def start_git_stack
+      lane = ENV['INTEGRATION_LANE']
+      GitClient.ensure_stack! if lane.blank? || lane == GIT_LANE
+    end
+
     # The lane of test/integration_plan.rb that owns the git client: the
     # RailsServer port and the push queue exist once per run
     GIT_LANE = 'git'
@@ -205,7 +214,7 @@ module IntegrationTests
       else
         refute result.success?, "git push #{refspecs.join(' ')} to #{repo_label(work.repo)} was accepted:\n#{result.output}"
       end
-      perform_push_events!
+      perform_push_events!(work.repo)
       result
     end
 
@@ -267,9 +276,11 @@ module IntegrationTests
       result.output
     end
 
-    # Drain durable Rails receipts. No custom Go/Redis Sidekiq encoding.
-    def perform_push_events!
-      GitPushReceipt.where(status: 'pending').find_each do |receipt|
+    # Drain durable Rails receipts of +repo+ (its fixture writes included).
+    # No custom Go/Redis Sidekiq encoding. Other lanes' web writes reach this
+    # lane's Rails server too, so their receipts are left alone.
+    def perform_push_events!(repo)
+      GitPushReceipt.where(status: 'pending', gl_repository: repo.gl_repository).find_each do |receipt|
         Gitskiff::SafeRequestStore.begin!
         Gitskiff::SafeRequestStore.clear!
         Gitskiff::SafeRequestStore[:sidekiq_job] = true
