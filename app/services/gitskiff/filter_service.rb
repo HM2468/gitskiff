@@ -93,15 +93,15 @@ module Gitskiff
 
       tickets = case params[:deadline_type]
                 when 'today'
-                 tickets.where('"tickets".deadline >= ? and "tickets".deadline < ?', Time.now, Date.today.next_day)
+                 tickets.where('"tickets".deadline >= ? and "tickets".deadline < ?', Time.current, Date.current.next_day)
                 when 'week'
-                 tickets.where('"tickets".deadline >= ? and "tickets".deadline < ?', Time.now, Date.today.next_week)
+                 tickets.where('"tickets".deadline >= ? and "tickets".deadline < ?', Time.current, Date.current.next_week)
                 when 'month'
-                 tickets.where('"tickets".deadline >= ? and "tickets".deadline < ?', Time.now, Date.today.at_beginning_of_month.next_month)
+                 tickets.where('"tickets".deadline >= ? and "tickets".deadline < ?', Time.current, Date.current.at_beginning_of_month.next_month)
                 when 'expired'
-                 tickets.where('"tickets".deadline < ? and ("tickets".finished_at is null OR "tickets".finished_at > "tickets".deadline)', Time.now)
+                 tickets.where('"tickets".deadline < ? and ("tickets".finished_at is null OR "tickets".finished_at > "tickets".deadline)', Time.current)
                 when 'not_expired'
-                 tickets.where('"tickets".deadline > ?', Time.now)
+                 tickets.where('"tickets".deadline > ?', Time.current)
                 when 'none'
                  tickets.where(deadline: nil)
                 else

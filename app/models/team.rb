@@ -197,14 +197,14 @@ class Team < ActiveRecord::Base
 
   def generate_transfer_code(source)
     Rails.cache.fetch("Team_#{source}_transfer_code_#{id}", expires_in: 1.hour) do
-      Crypt.des_encrypt(TRANSFER_CODE_KEY, "#{source}-#{id}-#{Time.now.to_fs(:date_to_sec_consec)}").upcase
+      Crypt.des_encrypt(TRANSFER_CODE_KEY, "#{source}-#{id}-#{Time.current.to_fs(:date_to_sec_consec)}").upcase
     end
   end
 
   def self.find_by_transfer_code(code, source)
     origin, team_id, time = Crypt.des_decrypt(TRANSFER_CODE_KEY, code).split('-')
     return [] if origin != source
-    return [] if DateTime.parse(time) < Time.now - 1.hour
+    return [] if DateTime.parse(time) < Time.current - 1.hour
     [ Team.find_by_id(team_id) ]
   rescue
     []

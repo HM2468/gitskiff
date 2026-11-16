@@ -19,7 +19,7 @@ module PathHistory
   end
 
   def record_new_or_boundary_data(init_data, boundary_record, history_param)
-    record_time = DateTime.now
+    record_time = Time.current
     if boundary_record.present?
       boundary_record.update!(history_param.merge(applied_time: record_time))
     else

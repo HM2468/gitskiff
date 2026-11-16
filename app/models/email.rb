@@ -134,7 +134,7 @@ class Email < ActiveRecord::Base
       false
     else
       @skip_send_confirmation_email = false
-      update_attribute(:confirmation_sent_at, Time.now)
+      update_attribute(:confirmation_sent_at, Time.current)
     end
   end
 
@@ -144,7 +144,7 @@ class Email < ActiveRecord::Base
       old_primary = user.primary_email if is_replacing_primary
       inherit_commit = old_primary&.commit?
 
-      update!(state: :active, confirmed_at: Time.now.utc, confirmation_token: nil)
+      update!(state: :active, confirmed_at: Time.current.utc, confirmation_token: nil)
 
       if is_replacing_primary
         old_primary&.close_primary!
@@ -176,7 +176,7 @@ class Email < ActiveRecord::Base
   end
 
   def redis_key
-    "email:send_count:#{email}:#{Date.today}"
+    "email:send_count:#{email}:#{Date.current}"
   end
 
   private
@@ -227,7 +227,7 @@ class Email < ActiveRecord::Base
     return if active? || imported?
 
     self.confirmation_token   = SecureRandom.urlsafe_base64
-    self.confirmation_sent_at = Time.now
+    self.confirmation_sent_at = Time.current
   end
 
   def send_email_notify

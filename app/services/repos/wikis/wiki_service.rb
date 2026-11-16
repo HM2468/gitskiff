@@ -41,7 +41,7 @@ module Repos
           editor_id:       current_user.id,
           creator_id:      current_user.id,
           node_type:       'unknown',
-          last_updated_at: Time.now
+          last_updated_at: Time.current
         )
         wiki_node.sync_path_from!(wiki_page)
         bump_wiki_space_timestamp
@@ -61,7 +61,7 @@ module Repos
 
         Validator.check!(:update, title: new_title)
 
-        last_time = Time.parse(wiki[:last_edit_time]) rescue nil
+        last_time = Time.zone.parse(wiki[:last_edit_time]) rescue nil
         if wiki[:force].to_i.zero? && last_time.present? &&
            wiki_node.last_updated_at.to_i != last_time.to_i && content != wiki_node.content
           raise ConflictError, 'There was a conflict in the document during commit'
@@ -78,7 +78,7 @@ module Repos
         wiki_page = ActionService.call(:update, current_user, wiki_space, repo_payload)
 
         wiki_node.sync_path_from!(wiki_page)
-        wiki_node.update!(editor_id: current_user.id, last_updated_at: Time.now)
+        wiki_node.update!(editor_id: current_user.id, last_updated_at: Time.current)
         bump_wiki_space_timestamp
         wiki_node
       end

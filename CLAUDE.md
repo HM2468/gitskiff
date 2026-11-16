@@ -312,6 +312,15 @@ Rules:
 
 Page containers globally use Tailwind's `max-w-7xl` for their maximum width. Do not hardcode pixel values or introduce a different page maximum width for an individual feature. Left and right whitespace adapts to the available screen width; this rule does not prescribe fixed padding or margins.
 
+### 14. Time zones — the server is UTC, pages show the viewer's zone
+
+- Everything server-side is UTC: `config.time_zone = 'UTC'`, `ENV['TZ'] = 'UTC'` (`config/boot.rb`), the PostgreSQL session zone (`config/database.yml`), Gitaly commit dates and API / webhook times (ISO 8601 `Z`).
+- Use `Time.current` / `Date.current` / `Time.zone.*`, never `Time.now` / `Date.today` / `Time.at` / `Time.parse` (rubocop `Rails/TimeZone` strict, `Rails/Date`).
+- Render instants with `local_time_tag(time, format:)` — the `local-time` Stimulus controller converts them to the browser's zone; never `l(time)` / `strftime` a Time in a view. "N minutes ago" is `format: :relative`.
+- Day-boundary logic (today / this week / per-day or per-week grouping) uses `viewer_time_zone` (browser zone from the `tz` cookie, UTC fallback), not `Time.zone`.
+- Date-only values (ticket `date` fields, sprint start / end) are calendar dates: stored as UTC midnight, read with `.to_date`, never converted between zones.
+- No browser (mail, notifications, exports): show UTC and label it.
+
 ---
 
 ## Key Config Files

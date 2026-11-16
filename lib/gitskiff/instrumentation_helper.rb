@@ -29,7 +29,7 @@ module Gitskiff
     #
     # @param [Time] start
     def self.elapsed_by_absolute_time(start)
-      (Time.now - start).to_f.round(6)
+      (Time.current - start).to_f.round(6)
     end
     private_class_method :elapsed_by_absolute_time
 
@@ -39,7 +39,7 @@ module Gitskiff
     def self.convert_to_time(time_value)
       return time_value if time_value.is_a?(Time)
       return Time.iso8601(time_value) if time_value.is_a?(String)
-      Time.at(time_value) if time_value.is_a?(Numeric) && time_value > 0
+      Time.zone.at(time_value) if time_value.is_a?(Numeric) && time_value > 0
     rescue ArgumentError
       # Swallow invalid dates. Better to loose some observability
       # than bring all background processing down because of a date

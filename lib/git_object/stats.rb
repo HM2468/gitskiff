@@ -49,7 +49,7 @@ module GitObject
     end
 
     def build_graph(n = 4)
-      from, to = (Date.today.prev_day(n*7)), Date.today
+      from, to = (Date.current.prev_day(n*7)), Date.current
 
       result = from.upto(to).map do |day|
         OpenStruct.new(

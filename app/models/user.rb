@@ -449,7 +449,7 @@ class User < ActiveRecord::Base
       name:  display,
       user:  username,
       url:   web_url,
-      time:  Time.now
+      time:  Time.current
     }
   end
 
@@ -713,7 +713,7 @@ class User < ActiveRecord::Base
   end
 
   def fetch_queue_key(kind)
-    "#{kind}_fetch_queue_#{id}_#{Time.now.to_fs(:date_consec)}"
+    "#{kind}_fetch_queue_#{id}_#{Time.current.to_fs(:date_consec)}"
   end
 
   def generate_password
@@ -753,7 +753,7 @@ class User < ActiveRecord::Base
   end
 
   def confirm_on_password_change
-    update_column(:confirmed_at, Time.now) if saved_change_to_encrypted_password?
+    update_column(:confirmed_at, Time.current) if saved_change_to_encrypted_password?
   end
 
   def cleanup_namespace

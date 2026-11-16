@@ -58,7 +58,7 @@ module GitObject
       {
         name: 'Gitskiff',
         email: 'noreply@gitskiff.com',
-        time: Time.now
+        time: Time.current
       }
     end
 
@@ -67,7 +67,7 @@ module GitObject
       {
         email:,
         name:,
-        time: Time.now
+        time: Time.current
       }
     end
 

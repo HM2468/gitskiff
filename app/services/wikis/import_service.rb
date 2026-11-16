@@ -54,7 +54,7 @@ module Wikis
         gollum_wiki.multi_action(current_user, message: 'Upload files', actions:)
       end
       # refresh redis key
-      @wiki_info.update_column(:last_updated_at, Time.now) if @wiki_info.present?
+      @wiki_info.update_column(:last_updated_at, Time.current) if @wiki_info.present?
     end
   end
 end

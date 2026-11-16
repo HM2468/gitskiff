@@ -8,6 +8,9 @@ default: &default
   port: <%= ENV.fetch("DB_PORT", 5432) %>
   # disable / prefer / require / verify-ca / verify-full (libpq sslmode)
   sslmode: <%= ENV.fetch("DB_SSLMODE", "prefer") %>
+  # NOW(), CURRENT_DATE, ::date and date_trunc in raw SQL work in UTC too.
+  variables:
+    timezone: UTC
 
 development:
   <<: *default

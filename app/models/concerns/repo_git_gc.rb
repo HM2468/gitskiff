@@ -11,25 +11,25 @@ module RepoGitGc
 
   def git_gc_lock
     size = repo_size.to_i
-    created_at = Time.now
+    created_at = Time.current
     finish_at = created_at + [ size * 0.25, 30 ].max
     redis_cratos.set(git_gc_key, "#{created_at.iso8601},#{finish_at.iso8601}", ex: GitalyClient.max_timeout, nx: true)
   end
 
   def git_gc_created_at
     return unless value = redis_cratos.get(git_gc_key)
-    Time.parse(value.split('.').first)
+    Time.zone.parse(value.split('.').first)
   rescue ArgumentError
     ttl = redis_cratos.ttl(git_gc_key).to_i
-    Time.now - GitalyClient.max_timeout - ttl
+    Time.current - GitalyClient.max_timeout - ttl
   end
 
   def git_gc_finish_at
     return unless value = redis_cratos.get(git_gc_key)
-    Time.parse(value.split(',').last)
+    Time.zone.parse(value.split(',').last)
   rescue ArgumentError
     ttl = redis_cratos.ttl(git_gc_key).to_i
-    Time.now - GitalyClient.max_timeout - ttl
+    Time.current - GitalyClient.max_timeout - ttl
   end
 
   def git_gc_unlock

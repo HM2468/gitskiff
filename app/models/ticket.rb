@@ -639,7 +639,7 @@ class Ticket < ActiveRecord::Base
     if Rails.cache.fetch(key)
       Rails.cache.incr(key)
     else
-      ex_at = (Date.today.to_time + day_num).to_i - Time.current.to_i
+      ex_at = (Date.current.to_time + day_num).to_i - Time.current.to_i
       Rails.cache.setex(key, ex_at, 1)
     end
   end

@@ -80,7 +80,7 @@ class Event < ActiveRecord::Base
   scope :recent,           -> { order('created_at DESC') }
   scope :recent_id,        -> { order('id DESC') }
   scope :code_push,        -> { where(action: [ PUSHED, TAG_PUSHED ]) }
-  scope :within_today,     -> { where('created_at >= ?', DateTime.now.beginning_of_day) }
+  scope :within_today,     -> { where('created_at >= ?', Time.current.beginning_of_day) }
   scope :contribution,     -> { where(action: [ CREATED, PUSHED, MERGED ]) }
   scope :with_author,      ->(author) { where(author_id: author).recent }
   scope :with_team_author, ->(author) { where(author_id: author) }
@@ -88,7 +88,7 @@ class Event < ActiveRecord::Base
   scope :private_only,     -> { where(public: false) }
   scope :relate_ticket,    -> { where(target_type: %w[Ticket PullRequest]) }
   scope :relate_repo,      -> { where(target_type: [ 'Repo', nil ]) }
-  scope :during_day,       ->(day) { where('created_at >= ?', Time.now - day.days) }
+  scope :during_day,       ->(day) { where('created_at >= ?', Time.current - day.days) }
   scope :since,            ->(datetime) { where('"events".created_at >= ?', datetime) }
   scope :before_time,      ->(datetime) { where('created_at <= ?', datetime) }
   scope :by_comment_id,    ->(id) { where(target_type: 'Comment', target_id: id) }
@@ -202,7 +202,7 @@ class Event < ActiveRecord::Base
       events = events.where("events.id < #{prev_id.to_i}") if prev_id.to_i > 0
 
       if end_time
-        end_time = end_time.is_a?(Time) ? end_time : Time.parse(end_time.to_s) rescue nil
+        end_time = end_time.is_a?(Time) ? end_time : Time.zone.parse(end_time.to_s) rescue nil
         events = events.where('events.created_at <= ?', end_time.utc) if end_time
       end
 
@@ -219,14 +219,14 @@ class Event < ActiveRecord::Base
       parse_time = ->(v) {
         case v
         when Time    then v
-        when Integer then Time.at(v)
+        when Integer then Time.zone.at(v)
         when Date    then v.to_time
-        else              Time.parse(v.to_s)
+        else              Time.zone.parse(v.to_s)
         end
       }
 
-      start_date = parse_time.(start_created_at) rescue Time.now.beginning_of_week
-      end_date   = parse_time.(end_created_at)   rescue Time.now.end_of_week
+      start_date = parse_time.(start_created_at) rescue Time.current.beginning_of_week
+      end_date   = parse_time.(end_created_at)   rescue Time.current.end_of_week
 
       events = team.events
                    .where(action: TAG_OR_PUSHED, author_id: user.id)
@@ -250,11 +250,11 @@ class Event < ActiveRecord::Base
       events = team.events
 
       if options[:start_created_at].present?
-        start_time = (Time.at(options[:start_created_at]) rescue Time.now)
+        start_time = (Time.zone.at(options[:start_created_at]) rescue Time.current)
         events = events.since(start_time)
       end
       if options[:end_created_at].present?
-        end_time_val = (Time.at(options[:end_created_at]) rescue Time.now)
+        end_time_val = (Time.zone.at(options[:end_created_at]) rescue Time.current)
         events = events.before_time(end_time_val)
       end
 

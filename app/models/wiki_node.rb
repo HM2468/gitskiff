@@ -81,6 +81,6 @@ class WikiNode < ActiveRecord::Base
   private
 
   def touch_space_timestamp
-    wiki_space&.update_column(:last_updated_at, Time.now)
+    wiki_space&.update_column(:last_updated_at, Time.current)
   end
 end

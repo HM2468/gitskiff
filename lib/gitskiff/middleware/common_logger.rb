@@ -16,7 +16,7 @@ module Gitskiff
       end
 
       def call(env)
-        start_time = Time.now
+        start_time = Time.current
         status, header, body = @app.call(env)
         body = ::Rack::BodyProxy.new(body) { log(env, status, header, start_time) }
         [ status, header, body ]
@@ -27,7 +27,7 @@ module Gitskiff
       def log(env, status, header, start_time)
         return unless @logger
 
-        finish_time = Time.now
+        finish_time = Time.current
         info = {
           gitskiff_user: env[GITSKIFF_USER] || '',
           gitskiff_namespace: env[GITSKIFF_NAMESPACE] || '',

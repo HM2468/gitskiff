@@ -110,7 +110,7 @@ module UiComponentsHelper
   def key_last_used(last_visited_at)
     return [ t('profiles.sshkeys.never_used'), 'text-gray-400' ] if last_visited_at.blank?
 
-    days = ((Time.now - last_visited_at) / 1.day).floor
+    days = ((Time.current - last_visited_at) / 1.day).floor
     text = if days < 7
       t('profiles.sshkeys.last_used_week')
            elsif days < 30

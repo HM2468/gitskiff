@@ -63,7 +63,7 @@ module Wikis
         wiki_data = wiki_sort.wiki_data
         wiki_data.update(content:) if wiki_data.present?
       end
-      @wiki_info.update(last_updated_at: Time.now)
+      @wiki_info.update(last_updated_at: Time.current)
     end
   end
 end

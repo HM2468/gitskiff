@@ -24,14 +24,14 @@ module Teams
 
     def perf_events(prev_id = nil, limit = 20)
       if params[:day].to_i > 0
-        options[:start_created_at] = (Time.now - params[:day].to_i.days).to_i
+        options[:start_created_at] = (Time.current - params[:day].to_i.days).to_i
       else
         if params[:start_date].present?
-          start_date = Time.parse(params[:start_date]) rescue Time.now
+          start_date = Time.zone.parse(params[:start_date]) rescue Time.current
           options[:start_created_at] = start_date.to_i
         end
         if params[:end_date].present?
-          end_date = Time.parse(params[:end_date]) rescue Time.now
+          end_date = Time.zone.parse(params[:end_date]) rescue Time.current
           options[:end_created_at] = end_date.end_of_day.to_i
         end
       end

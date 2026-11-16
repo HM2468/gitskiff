@@ -132,11 +132,11 @@ class Branch < ActiveRecord::Base
 
   def self.clean_invalid_branches(repo)
     branch_names = repo.repository.branches.map(&:name)
-    repo.branches.without_deleted.where.not(name: branch_names).update_all(deleted_at: Time.now)
+    repo.branches.without_deleted.where.not(name: branch_names).update_all(deleted_at: Time.current)
     repo.repository.branches
   end
 
-  def self.add_or_recovery_by!(repo, user_id, name, commit, remark: nil, created_at: Time.now)
+  def self.add_or_recovery_by!(repo, user_id, name, commit, remark: nil, created_at: Time.current)
     commit_sha = (commit.is_a?(GitObject::Commit) || commit.is_a?(Commit)) ? commit.id : commit
     branch     = repo.branches.without_deleted.find_by(name:)
     branch     = repo.branches.find_or_initialize_by(name:, commit_sha:) unless branch
@@ -171,7 +171,7 @@ class Branch < ActiveRecord::Base
 
   def self.delete!(repo, name)
     branch = repo.branches.without_deleted.find_by!(name:)
-    branch.deleted_at = Time.now
+    branch.deleted_at = Time.current
     branch.save!
     branch
   end

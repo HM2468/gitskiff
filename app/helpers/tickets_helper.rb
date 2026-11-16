@@ -197,7 +197,7 @@ module TicketsHelper
 
     count = ::Tickets::ListService.new(user, tmp_params).repo_issues(@repo).count
     Rails.cache.hset(hash_key, key, count)
-    Rails.cache.expireat(hash_key, (Time.now + CACHE_VALID_TIME.day).to_i)
+    Rails.cache.expireat(hash_key, (Time.current + CACHE_VALID_TIME.day).to_i)
     count
   end
 
@@ -212,7 +212,7 @@ module TicketsHelper
     return count if count.present?
 
     Rails.cache.hset(hash_key, key, count)
-    Rails.cache.expireat(hash_key, (Time.now + CACHE_VALID_TIME.day).to_i)
+    Rails.cache.expireat(hash_key, (Time.current + CACHE_VALID_TIME.day).to_i)
     count
   end
 

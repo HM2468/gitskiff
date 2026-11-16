@@ -37,7 +37,7 @@ module InternalSignature
 
   def within_clock_skew?(timestamp)
     ts = Integer(timestamp, 10)
-    (Time.now.to_i - ts).abs <= CLOCK_SKEW.to_i
+    (Time.current.to_i - ts).abs <= CLOCK_SKEW.to_i
   rescue ArgumentError, TypeError
     false
   end

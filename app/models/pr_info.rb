@@ -70,7 +70,7 @@ class PrInfo < ActiveRecord::Base
   end
 
   def st_diffs
-    if updated_at && updated_at < Time.local(2015, 8, 11, 20)
+    if updated_at && updated_at < Time.zone.local(2015, 8, 11, 20)
       [ GitObject::Diff::BROKEN_DIFF ]
     else
       super

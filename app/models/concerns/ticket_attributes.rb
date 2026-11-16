@@ -47,7 +47,7 @@ module TicketAttributes
   end
 
   def today?
-    Date.today == created_at.to_date
+    Date.current == created_at.to_date
   end
 
   def new?

@@ -15,3 +15,11 @@ Layout/MultilineMethodCallIndentation:
 
 Style/StringLiterals:
   EnforcedStyle: single_quotes
+
+# All server-side time is UTC (config.time_zone): use Time.current / Date.current,
+# never the host-zone Time.now / Date.today.
+Rails/TimeZone:
+  Enabled: true
+  EnforcedStyle: strict
+Rails/Date:
+  Enabled: true

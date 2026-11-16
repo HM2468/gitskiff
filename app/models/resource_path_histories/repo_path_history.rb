@@ -184,7 +184,7 @@ class ResourcePathHistories::RepoPathHistory < ActiveRecord::Base
       unique_param = repo_unique_param(history_param[:repo_id], history_param[:belongs_namespace_path], history_param[:used_path])
       path_history = find_or_initialize_by(unique_param)
       if path_history.id.to_i > 0
-        history_param.merge!({ applied_time: DateTime.now })
+        history_param.merge!({ applied_time: Time.current })
         path_history.update(history_param)
       else
         save_new_or_boundary_data(path_history, history_param)

@@ -37,11 +37,11 @@ module Tickets
       when 'today'
         tickets = tickets.overdue_tickets.or(
           Ticket.joins(field_value_join_sql('cf_deadline', 'fv_dl', join_type: 'INNER JOIN'))
-                .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.now.beginning_of_day, Time.now.end_of_day)
+                .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.current.beginning_of_day, Time.current.end_of_day)
         )
       when 'week'
         tickets = tickets.joins(field_value_join_sql('cf_deadline', 'fv_dl', join_type: 'INNER JOIN'))
-                         .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.now.beginning_of_week, Time.now.end_of_week)
+                         .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.current.beginning_of_week, Time.current.end_of_week)
       when 'overdue'
         tickets = tickets.overdue_tickets
       end
@@ -293,7 +293,7 @@ module Tickets
       start_time = params["#{field}_start"]
       end_time   = params["#{field}_end"]
       return tickets if start_time.blank? || end_time.blank?
-      start_time = (Time.parse(start_time) rescue nil) || start_time
+      start_time = (Time.zone.parse(start_time) rescue nil) || start_time
       tickets.where("\"tickets\".#{field} >= ? AND \"tickets\".#{field} <= ?", start_time, Date.parse(end_time).end_of_day) rescue tickets
     end
 
@@ -302,7 +302,7 @@ module Tickets
       start_time = params["#{param_prefix}_start"]
       end_time   = params["#{param_prefix}_end"]
       return tickets if start_time.blank? || end_time.blank?
-      start_t = (Time.parse(start_time) rescue nil)
+      start_t = (Time.zone.parse(start_time) rescue nil)
       end_t   = (Date.parse(end_time).end_of_day rescue nil)
       return tickets unless start_t && end_t
       tickets.joins(field_value_join_sql(field_key, "fv_#{param_prefix}", join_type: 'INNER JOIN'))
@@ -315,25 +315,25 @@ module Tickets
       ft_join = field_value_join_sql('cf_finished_at', 'fv_ft')
       case deadline_type
       when 'today'
-        today = Date.today
+        today = Date.current
         tickets.joins(ps_join).joins(dl_join)
-               .where('fv_ps.value_dt <= ? AND fv_dl.value_dt >= ?', Time.now.end_of_day, today)
+               .where('fv_ps.value_dt <= ? AND fv_dl.value_dt >= ?', Time.current.end_of_day, today)
       when 'week'
-        start_of_week = Date.today.beginning_of_week(:monday)
-        end_of_week   = Date.today.end_of_week(:monday)
-        t1 = tickets.joins(ps_join).where('fv_ps.value_dt BETWEEN ? AND ?', start_of_week, Time.now.end_of_week)
-        t2 = tickets.joins(dl_join).where('fv_dl.value_dt BETWEEN ? AND ?', start_of_week, Time.now.end_of_week)
+        start_of_week = Date.current.beginning_of_week(:monday)
+        end_of_week   = Date.current.end_of_week(:monday)
+        t1 = tickets.joins(ps_join).where('fv_ps.value_dt BETWEEN ? AND ?', start_of_week, Time.current.end_of_week)
+        t2 = tickets.joins(dl_join).where('fv_dl.value_dt BETWEEN ? AND ?', start_of_week, Time.current.end_of_week)
         t3 = tickets.joins(ps_join).joins(dl_join)
                     .where('fv_ps.value_dt < ? AND fv_dl.value_dt > ?', start_of_week, end_of_week)
         tickets.from("(#{t1.to_sql} UNION #{t2.to_sql} UNION #{t3.to_sql}) AS tickets")
       when 'month'
         tickets.joins(dl_join)
-               .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.now.beginning_of_month, Time.now.end_of_month)
+               .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.current.beginning_of_month, Time.current.end_of_month)
       when 'expired'
         tickets.joins(dl_join).joins(ft_join)
-               .where('fv_dl.value_dt < ? AND (fv_ft.value_dt IS NULL OR fv_ft.value_dt > fv_dl.value_dt)', Time.now)
+               .where('fv_dl.value_dt < ? AND (fv_ft.value_dt IS NULL OR fv_ft.value_dt > fv_dl.value_dt)', Time.current)
       when 'not_expired'
-        tickets.joins(dl_join).where('fv_dl.value_dt > ?', Time.now)
+        tickets.joins(dl_join).where('fv_dl.value_dt > ?', Time.current)
       when 'none'
         tickets.where(no_field_value_exists_sql('cf_deadline'))
       else
@@ -453,25 +453,25 @@ module Tickets
               fv.where('value_text NOT LIKE ?', "%#{value}%").pluck(:ticket_id)
             end
           when TicketViewCondition::LESS_THAN
-            t = (Time.parse(value.to_s) rescue nil)
+            t = (Time.zone.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num < ?', value.to_f).pluck(:ticket_id)
             when 'date', 'datetime' then t ? fv.where('value_dt < ?', t).pluck(:ticket_id) : []
             end
           when TicketViewCondition::GREATER_THAN
-            t = (Time.parse(value.to_s) rescue nil)
+            t = (Time.zone.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num > ?', value.to_f).pluck(:ticket_id)
             when 'date', 'datetime' then t ? fv.where('value_dt > ?', t).pluck(:ticket_id) : []
             end
           when TicketViewCondition::GREATER_THAN_OR_EQUAL
-            t = (Time.parse(value.to_s) rescue nil)
+            t = (Time.zone.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num >= ?', value.to_f).pluck(:ticket_id)
             when 'date', 'datetime' then t ? fv.where('value_dt >= ?', t).pluck(:ticket_id) : []
             end
           when TicketViewCondition::LESS_THAN_OR_EQUAL
-            t = (Time.parse(value.to_s) rescue nil)
+            t = (Time.zone.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num <= ?', value.to_f).pluck(:ticket_id)
             when 'date', 'datetime' then t ? fv.where('value_dt <= ?', t).pluck(:ticket_id) : []
@@ -481,7 +481,7 @@ module Tickets
             when 'enum', 'relation' then fv.where(value_int: value.to_i).pluck(:ticket_id)
             when 'boolean' then fv.where(value_bool: ActiveModel::Type::Boolean.new.cast(value)).pluck(:ticket_id)
             when 'date', 'datetime'
-              t = Time.parse(value.to_s) rescue nil
+              t = Time.zone.parse(value.to_s) rescue nil
               t ? fv.where(value_dt: t.beginning_of_day..t.end_of_day).pluck(:ticket_id) : []
             end
           when TicketViewCondition::NOT_EQUAL
@@ -492,8 +492,8 @@ module Tickets
             case field_type
             when 'date', 'datetime'
               parts = value.to_s.split('-', 2)
-              b = Time.parse(parts[0].to_s) rescue nil
-              a = Time.parse(parts[1].to_s) rescue nil
+              b = Time.zone.parse(parts[0].to_s) rescue nil
+              a = Time.zone.parse(parts[1].to_s) rescue nil
               b && a ? fv.where('value_dt >= ? AND value_dt <= ?', b, a).pluck(:ticket_id) : []
             when 'number'
               parts = value.to_s.split('-', 2).map(&:to_f)

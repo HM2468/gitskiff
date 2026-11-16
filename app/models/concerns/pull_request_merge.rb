@@ -70,13 +70,13 @@ module PullRequestMerge
 
   def after_close
     EventBus.publish('pull_request.closed', actor: updated_by, subject: self, team:)
-    update_column(:closed_at, Time.now)
+    update_column(:closed_at, Time.current)
     Events::Factory.create_activity(self, Event::CLOSED)
   end
 
   def after_merge
     EventBus.publish('pull_request.merged', actor: updated_by, subject: self, team:)
-    update_column(:closed_at, Time.now)
+    update_column(:closed_at, Time.current)
     close_related_tickets_after_merge if need_close_related_tickets?
     return if merged_event
     Events::Factory.create_activity(self, Event::MERGED, (instance_variable_get(:@user_id) || updated_by_id rescue nil))

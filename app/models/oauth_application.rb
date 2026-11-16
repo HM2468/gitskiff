@@ -116,7 +116,7 @@ class OauthApplication < Doorkeeper::Application
     # Unsaved records have no id yet (the profile create flow uploads before
     # save); a random key keeps MinIO paths unique in that window
     ident  = id || SecureRandom.hex(8)
-    key    = "logos/oauth_application/#{ident}_#{Time.now.to_i}#{ext}"
+    key    = "logos/oauth_application/#{ident}_#{Time.current.to_i}#{ext}"
 
     client = MinioClient.new
     client.ensure_bucket(bucket)
@@ -147,7 +147,7 @@ class OauthApplication < Doorkeeper::Application
   end
 
   def add_access_count
-    ttl = (Date.today.end_of_day.to_i - Time.current.to_i).clamp(1, 86_400)
+    ttl = (Date.current.end_of_day.to_i - Time.current.to_i).clamp(1, 86_400)
     redis.call('SET', redis_key, 0, 'EX', ttl, 'NX')
     redis.call('INCR', redis_key)
   end

@@ -65,6 +65,6 @@ class User::DestroyJob < ApplicationJob
   end
 
   def destroy_suffix
-    @destroy_suffix ||= ".#{Time.now.to_i}.del"
+    @destroy_suffix ||= ".#{Time.current.to_i}.del"
   end
 end

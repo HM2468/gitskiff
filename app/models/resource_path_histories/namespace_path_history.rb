@@ -164,7 +164,7 @@ class ResourcePathHistories::NamespacePathHistory < ActiveRecord::Base
       unique_keys = build_uq_param(history_param[:used_path], history_param[:namespace_id])
       exist_history = find_or_initialize_by(unique_keys)
       if exist_history.id.to_i > 0
-        history_param.merge!({ applied_time: DateTime.now })
+        history_param.merge!({ applied_time: Time.current })
         exist_history.update(history_param)
       else
         save_new_or_boundary_data(exist_history, history_param)

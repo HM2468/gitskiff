@@ -49,7 +49,7 @@
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-base font-semibold text-gray-800"><%= t('users.profile.contributions') %></h2>
         <%= ui_dropdown(
-              label: Time.now.year.to_s,
+              label: Time.current.year.to_s,
               wrapper_data: { "user-profile-target": "yearDropdown" }
             ) %>
       </div>

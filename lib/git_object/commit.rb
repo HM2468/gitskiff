@@ -390,7 +390,7 @@ module GitObject
     # instant; author.timezone is only the committer's local offset). Present
     # it in the application time zone (config.time_zone), like every other time.
     def init_date_from_gitaly(author)
-      Time.at(author.date.seconds).in_time_zone
+      Time.zone.at(author.date.seconds)
     end
 
     def serialize_keys

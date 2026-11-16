@@ -43,7 +43,7 @@ module Wikis
         editor_id: current_user.id,
         creator_id: current_user.id,
         file_type: params[:type].to_i,
-        last_edit_time: Time.now,
+        last_edit_time: Time.current,
         extname: wiki_page.extname.presence
       )
       if content.present?
@@ -74,7 +74,7 @@ module Wikis
       Validator.check!(:update, title: new_title)
 
       # conflict validator
-      last_time = Time.parse(wiki[:last_edit_time]) rescue nil
+      last_time = Time.zone.parse(wiki[:last_edit_time]) rescue nil
       if wiki[:force].to_i.zero? && last_time.present? && wiki_sort.last_edit_time.to_i != last_time.to_i && content != wiki_sort.content
         raise ConflictError, 'There was a conflict in the document during commit'
 
@@ -98,7 +98,7 @@ module Wikis
         editor_id: current_user.id,
         file_type: WikiSort::FILE_TYPE,
         access_level: wiki[:access_level],
-        last_edit_time: Time.now,
+        last_edit_time: Time.current,
         version: wiki_page.try(:version_id),
         mentioned_user_ids: valid_mentioned_user_ids.join(',')
       )
@@ -202,7 +202,7 @@ module Wikis
       delete_arr.push(wiki_sort)
       delete_arr, _ = get_children(delete_arr, wiki_sort)
       if wiki_info.wiki_sorts.where(id: delete_arr.collect(&:id)).delete_all
-        wiki_sort.wiki_info.update(last_updated_at: Time.now)
+        wiki_sort.wiki_info.update(last_updated_at: Time.current)
       end
     end
 

@@ -59,7 +59,9 @@ module Gitskiff
     config.i18n.default_locale = :en
     config.i18n.available_locales = [ :en, :"zh-CN" ]
     config.i18n.enforce_available_locales = true
-    config.time_zone = 'Beijing'
+    # The server works in UTC end to end (storage, Gitaly dates, Time.zone);
+    # pages convert to the viewer's browser time zone (local_time_tag).
+    config.time_zone = 'UTC'
 
     # Configure the default encoding used in templates for Ruby 1.9.
     config.encoding = 'utf-8'

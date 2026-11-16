@@ -23,7 +23,7 @@ module Gitskiff
         # Returns the three request headers to attach to an outbound
         # request signed with secret.
         def sign_headers(secret, method:, path:, body: '')
-          timestamp = Time.now.to_i.to_s
+          timestamp = Time.current.to_i.to_s
           nonce = SecureRandom.hex(16)
           signature = compute_signature(secret, method:, path:, timestamp:, nonce:, body:)
 

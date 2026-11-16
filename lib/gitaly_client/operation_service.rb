@@ -32,7 +32,7 @@ module GitalyClient
         tag_name: encode_binary(tag_name),
         target_revision: encode_binary(target),
         message: encode_binary(message.to_s),
-        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
+        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
       )
 
       response = GitalyClient.call(@repository.storage, :operation_service, :user_create_tag, request, timeout: GitalyClient.long_timeout)
@@ -112,7 +112,7 @@ module GitalyClient
         message: encode_binary(message),
         first_parent_ref: encode_binary(first_parent_ref),
         allow_conflicts:,
-        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
+        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
       )
 
       response = GitalyClient.call(@repository.storage, :operation_service,
@@ -142,7 +142,7 @@ module GitalyClient
           commit_id: source_sha,
           branch: encode_binary(target_branch),
           message: encode_binary(message),
-          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
+          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
         )
       )
 
@@ -199,7 +199,7 @@ module GitalyClient
                                  start_branch_name:,
                                  start_repository:,
                                  dry_run:,
-                                 timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i))
+                                 timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i))
     end
 
     def user_revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run: false)
@@ -211,7 +211,7 @@ module GitalyClient
                                  start_branch_name:,
                                  start_repository:,
                                  dry_run:,
-                                 timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i))
+                                 timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i))
     end
 
     def rebase_remote(user, branch:, branch_sha:, remote_repository:, remote_branch:, push_options: [])
@@ -238,7 +238,7 @@ module GitalyClient
             remote_repository: remote_repository.gitaly_repository,
             remote_branch: encode_binary(remote_branch),
             git_push_options: push_options,
-            timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
+            timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
           )
         )
       )
@@ -293,7 +293,7 @@ module GitalyClient
             rebase_id: rebase_id.to_s,
             branch: encode_binary(target_branch),
             commit_id: source_sha,
-            timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
+            timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
           )
         )
       )
@@ -313,7 +313,7 @@ module GitalyClient
       request_enum.close
     end
 
-    def user_squash(user, start_sha, end_sha, author, message, time = Time.now.utc)
+    def user_squash(user, start_sha, end_sha, author, message, time = Time.current.utc)
       request = Gitaly::UserSquashRequest.new(
         repository: @gitaly_repo,
         user: GitObject::User.from_gitskiff(user).to_gitaly,
@@ -350,7 +350,7 @@ module GitalyClient
         path:,
         action: action.upcase.to_sym,
         commit_message: encode_binary(message),
-        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
+        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
       )
 
       response = GitalyClient.call(
@@ -431,7 +431,7 @@ module GitalyClient
         repository: @gitaly_repo,
         user: GitObject::User.from_gitskiff(user).to_gitaly,
         target_branch: encode_binary(branch_name),
-        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
+        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
       )
       reader = binary_io(patches)
 
@@ -459,7 +459,7 @@ module GitalyClient
         ref_name:,
         message:,
         action: action.upcase.to_sym,
-        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i),
+        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i),
       )
 
       response = GitalyClient.call(@repository.storage, :operation_service, :user_rewrite_commit, request, timeout: GitalyClient.long_timeout)
@@ -498,7 +498,7 @@ module GitalyClient
         start_branch_name: encode_binary(start_branch_name.to_s),
         start_repository: start_repository.gitaly_repository,
         dry_run:,
-        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
+        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
       )
 
       response = GitalyClient.call(
@@ -540,7 +540,7 @@ module GitalyClient
         start_repository: start_repository.gitaly_repository,
         force:,
         start_sha: encode_binary(start_sha),
-        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
+        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
       )
     end
     # rubocop:enable Metrics/ParameterLists

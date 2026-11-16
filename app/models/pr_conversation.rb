@@ -23,6 +23,6 @@ class PrConversation < ActiveRecord::Base
   belongs_to :resource_object, polymorphic: true
 
   def reset_update_time
-    self.update(updated_at: Time.now)
+    self.update(updated_at: Time.current)
   end
 end

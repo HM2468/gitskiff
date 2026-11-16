@@ -71,12 +71,12 @@ class Key < ActiveRecord::Base
   def update_visit_async
     # update after 5 minutes
     Rails.cache.fetch("update_key_visit_#{id}", expires_in: 5.minutes) do
-      Git::ApiJob.perform_later('update_key_visit', id, Time.now.to_i)
+      Git::ApiJob.perform_later('update_key_visit', id, Time.current.to_i)
     end
   end
 
-  def update_visit(now = Time.now)
-    update_column(:last_visited_at, Time.at(now.to_i))
+  def update_visit(now = Time.current)
+    update_column(:last_visited_at, Time.zone.at(now.to_i))
   end
 
   private

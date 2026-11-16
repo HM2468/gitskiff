@@ -42,7 +42,7 @@ class Branch::SyncJob < ApplicationJob
     branch_name = raw_branch.name
     created_at, author_id = find_create_author_info(repo, branch_name)
     author_id ||= repo.creator_id
-    created_at ||= Time.now
+    created_at ||= Time.current
     Branch.add_or_recovery_by!(repo, author_id, branch_name, raw_branch.commit, created_at:)
   rescue => ex
     # use sentry here

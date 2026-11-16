@@ -7,7 +7,7 @@ module RepoToken
 
   def blaze_archive_url(branch:, format: 'zip', archive_dir: '')
     path = "/#{path_with_namespace}/repository/blazearchive/#{branch}.#{format}"
-    expires_in = (DateTime.now() + Settings.blaze_archive.expires.minutes).to_i
+    expires_in = (Time.current + Settings.blaze_archive.expires.minutes).to_i
     key = Settings.blaze_archive.token
     data = "GET\n#{path}\n#{expires_in}"
     signature = OpenSSL::HMAC.digest('SHA256', key, data)

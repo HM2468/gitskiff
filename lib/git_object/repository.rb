@@ -1196,7 +1196,7 @@ module GitObject
     end
 
     def trash_path
-      File.join('trash', "#{magic_path(gl_repo_path)}_#{Time.now.to_i}")
+      File.join('trash', "#{magic_path(gl_repo_path)}_#{Time.current.to_i}")
     end
   end
 end

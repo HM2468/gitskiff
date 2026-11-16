@@ -72,7 +72,7 @@ module GitalyClient
         target_branch: encode_binary(target_branch),
         commit_message: encode_binary(resolution.commit_message),
         user: GitObject::User.from_gitskiff(resolution.user).to_gitaly,
-        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
+        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
       )
     end
   end

@@ -39,7 +39,7 @@ A delivery succeeds on any `2xx` response. The request times out after 10 second
   "action": "state_changed",
   "event_id": 1203,
   "delivery_id": 4812,
-  "occurred_at": "2026-09-30T10:15:00+08:00",
+  "occurred_at": "2026-09-30T02:15:00Z",
   "test": false,
   "sender": { "id": 7, "username": "ann", "name": "Ann", "avatar_url": "https://...", "url": "https://.../profile/ann" },
   "team": { "id": 2, "name": "Acme", "path": "acme", "url": "https://.../acme" },
@@ -58,7 +58,7 @@ A delivery succeeds on any `2xx` response. The request times out after 10 second
 | `action` | string | Part of `event` after the first dot |
 | `event_id` | integer | Stable across retries and redeliveries — use it to de-duplicate |
 | `delivery_id` | integer | Unique per delivery |
-| `occurred_at` | string | ISO 8601 |
+| `occurred_at` | string | ISO 8601, UTC |
 | `test` | boolean | `true` for deliveries sent with the **Test** button |
 | `sender` | User \| null | Who triggered the event; `null` for system actions |
 | `team` | Team \| null | |

@@ -125,7 +125,7 @@ class WikiEntry < ActiveRecord::Base
   # recycle helpers
 
   def move_to_recycle
-    update(updated_at: Time.now, deleted_at: Time.now)
+    update(updated_at: Time.current, deleted_at: Time.current)
   end
 
   # access control
@@ -217,7 +217,7 @@ class WikiEntry < ActiveRecord::Base
     if doc_path.blank?
       doc_path = SecureRandom.uuid
     elsif team.wiki_spaces.find_by(path: doc_path).present?
-      doc_path += "_#{Time.now.to_i}"
+      doc_path += "_#{Time.current.to_i}"
     end
     doc_path
   end

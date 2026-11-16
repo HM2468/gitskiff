@@ -59,7 +59,7 @@ module RepoImport
 
     # The grace minute covers the gap before the job id is cached, not a
     # fetch that already failed
-    elsif jid || (persisted? && created_at + 1.minute > Time.now && fetch_error_message.blank?)
+    elsif jid || (persisted? && created_at + 1.minute > Time.current && fetch_error_message.blank?)
       state, state_text = 1, 'Waiting'
 
     else
@@ -121,9 +121,9 @@ module RepoImport
     del_fetch
     del_fetch_error_message
     if refs_changed
-      update(last_activity_at: Time.now, last_push_at: Time.now)
+      update(last_activity_at: Time.current, last_push_at: Time.current)
     else
-      update(last_activity_at: Time.now)
+      update(last_activity_at: Time.current)
     end
 
     reload_repository

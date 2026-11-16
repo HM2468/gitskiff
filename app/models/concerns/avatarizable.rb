@@ -32,7 +32,7 @@ module Avatarizable
 
     ext    = File.extname(file.original_filename).downcase.presence || '.jpg'
     bucket = Gitskiff.config.minio.buckets['images']
-    key    = "avatars/#{self.class.name.underscore}/#{id}_#{Time.now.to_i}#{ext}"
+    key    = "avatars/#{self.class.name.underscore}/#{id}_#{Time.current.to_i}#{ext}"
 
     client = MinioClient.new
     client.ensure_bucket(bucket)
