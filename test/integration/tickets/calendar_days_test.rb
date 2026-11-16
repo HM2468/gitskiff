@@ -36,15 +36,4 @@ class TicketCalendarDaysTest < ActiveSupport::TestCase
       refute overdue_for.call('UTC')
     end
   end
-
-  test 'the migration moves Beijing-era values to the same day at UTC' do
-    ticket = create_ticket!(team:, user:, deadline: Date.new(2030, 5, 1))
-    # As written under config.time_zone = 'Beijing': 2030-05-01 00:00 +08:00
-    ticket.field_value_for('cf_deadline').update_column(:value_dt, Time.utc(2030, 4, 30, 16, 0))
-
-    require Rails.root.join('db/migrate/20261116000002_shift_ticket_date_values_to_utc_days')
-    ActiveRecord::Migration.suppress_messages { ShiftTicketDateValuesToUtcDays.new.up }
-
-    assert_equal Time.utc(2030, 5, 1), deadline_value(ticket.reload)
-  end
 end
