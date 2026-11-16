@@ -32,11 +32,14 @@ module GitObject
     def to_gitaly
       # gl_id/gl_username feed gitaly's hooks payload (UserDetails); without
       # them the hook manager rejects web operations with "user ID not set".
+      # timezone (IANA name) sets the offset of commits gitaly creates for web
+      # operations; empty would record them as +0000.
       Gitaly::User.new(
         gl_id: gl_id.to_s,
         gl_username: username.to_s,
         name: name.b,
-        email: email.b
+        email: email.b,
+        timezone: Time.zone.tzinfo.name
       )
     end
 

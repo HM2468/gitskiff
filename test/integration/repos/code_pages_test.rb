@@ -153,6 +153,19 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
 
   # --- commits -------------------------------------------------------------------
 
+  # Web commits (UserCommitFiles) are written by gitaly with the timezone Rails
+  # passes on the Gitaly user: the application zone, not +0000.
+  def test_web_commit_records_the_application_time_zone_offset
+    branch = 'tz-offset'
+    IntegrationTests::Fixtures.commit(repo, branch:, user: administrator, message: 'itest: tz offset',
+                                            files: [ { method: 'add', path: 'tz.txt', content: "tz\n" } ])
+    raw = head_commit(branch).raw_commit
+    offset = Time.zone.now.formatted_offset(false)
+
+    assert_equal offset, raw.author.timezone
+    assert_equal offset, raw.committer.timezone
+  end
+
   def test_commit_list_follows_the_ref
     sign_in bob
     get "#{base}/commits"
@@ -251,15 +264,24 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     assert_includes response.body, 'max_patch_bytes'
 
+    # The row may already exist (db/seeds/004_system_settings.rb seeds every
+    # section), so update it in place and restore the original value afterwards.
+    setting = SystemSetting.find_or_initialize_by(key: 'diff_settings')
+    original = setting.new_record? ? nil : setting.value
     begin
-      SystemSetting.create!(key: 'diff_settings',
-                            value: { 'max_patch_bytes' => GitObject::Diff::MAX_PATCH_BYTES_UPPER_BOUND })
+      setting.value = { 'max_patch_bytes' => GitObject::Diff::MAX_PATCH_BYTES_UPPER_BOUND }
+      setting.save!(validate: false)
+      SystemSetting.reset_cache
       get "#{base}/compare/#{main}...#{branch}"
       assert_response :success
       assert_includes response.body, 'generated line 1', 'a raised limit applies without a restart'
       refute_includes response.body, 'max_patch_bytes'
     ensure
-      SystemSetting.where(key: 'diff_settings').delete_all
+      if original.nil?
+        SystemSetting.where(key: 'diff_settings').delete_all
+      else
+        SystemSetting.where(key: 'diff_settings').update_all(value: original)
+      end
       SystemSetting.reset_cache
     end
   end
