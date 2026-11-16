@@ -9,6 +9,26 @@ export default class extends Controller {
     if (this.hasUnifiedCheckTarget) {
       this.#applyView(this.viewValue || "unified", false)
     }
+    // Focusout alone cannot close the settings panel: the controller root
+    // spans the whole diff browser, so focus moving to another control
+    // inside it kept the panel open, and some browsers never focus the
+    // trigger button on click, so no focusout fires at all. Close it on
+    // any pointerdown outside its wrapper and on Escape, like dropdowns.
+    this._onPanelPointerDown = (e) => {
+      if (this.hasPanelTarget && !this.panelTarget.parentElement.contains(e.target)) {
+        this.#hidePanel()
+      }
+    }
+    this._onPanelKeydown = (e) => {
+      if (e.key === "Escape" && this.hasPanelTarget) this.#hidePanel()
+    }
+    document.addEventListener("pointerdown", this._onPanelPointerDown)
+    document.addEventListener("keydown", this._onPanelKeydown)
+  }
+
+  disconnect() {
+    document.removeEventListener("pointerdown", this._onPanelPointerDown)
+    document.removeEventListener("keydown", this._onPanelKeydown)
   }
 
   toggleSidebar() {
@@ -32,18 +52,25 @@ export default class extends Controller {
   }
 
   closePanel(e) {
-    if (!this.element.contains(e.relatedTarget)) {
-      this.panelTarget.classList.add("hidden")
+    // Keep the panel only while focus stays inside the settings wrapper
+    // (trigger button or panel items) — the wrapper is the panel's parent.
+    // Anything else inside the diff browser root must close it.
+    if (!this.panelTarget.parentElement.contains(e.relatedTarget)) {
+      this.#hidePanel()
     }
   }
 
   selectUnified() {
     this.#applyView("unified")
-    this.panelTarget.classList.add("hidden")
+    this.#hidePanel()
   }
 
   selectSplit() {
     this.#applyView("split")
+    this.#hidePanel()
+  }
+
+  #hidePanel() {
     this.panelTarget.classList.add("hidden")
   }
 
