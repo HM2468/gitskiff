@@ -168,7 +168,7 @@
 
 /* Mermaid is rendered outside <pre>, preserving ordinary code-block styles. */
 .prose .markdown-diagram { width: 100%; min-width: 0; max-width: 100%; margin: 0 0 1em; }
-.markdown-diagram-toolbar { position: absolute; right: 12px; bottom: 12px; z-index: 1; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid #e5e7eb; border-radius: 8px; background: rgb(255 255 255 / 96%); box-shadow: 0 2px 8px rgb(0 0 0 / 8%); cursor: default; touch-action: manipulation; }
+.markdown-diagram-toolbar { position: absolute; right: 12px; bottom: 12px; z-index: 1; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 8%); cursor: default; touch-action: manipulation; }
 .markdown-diagram-toolbar .markdown-diagram-scale { min-width: 5ch; padding-inline: 4px; color: #4b5563; font-size: var(--text-code); font-variant-numeric: tabular-nums; font-weight: 400; }
 .markdown-diagram-toolbar .btn-icon { color: #6b7280; }
 .markdown-diagram-toolbar button:focus-visible { outline: 2px solid #0969da; outline-offset: 1px; }
@@ -193,10 +193,16 @@
 :root {
   /* 64px rail: 32px icon boxes + 16px breathing room each side */
   --app-sidebar-width: 4rem;
-  /* Chrome bands: header stays white, rail is one tone darker so it reads
-     as chrome against both the white header and the gray-50 canvas */
-  --app-header-bg: #ffffff;
-  --app-sidebar-bg: #f0f2f5;
+  --app-midbar-width: 15rem;
+  --app-header-height: 3.5rem;
+  --app-content-padding: clamp(1rem, 2.5vw, 2rem);
+  --app-midbar-bg: #f8fafc;
+  /* Neutral surfaces keep code and status colors visually stable. */
+  --app-canvas-bg: #f6f8fa;
+  --app-panel-bg: #ffffff;
+  --app-panel-border: #d8dee6;
+  --app-header-bg: var(--app-panel-bg);
+  --app-sidebar-bg: #eef1f4;
 }
 
 #gs-header {
@@ -286,34 +292,27 @@ body.sidebar-resizing {
     box-shadow: 0 0 0 3px #fee2e2;
   }
 
-  /* Soft interactive field — shared by inputs, textareas and custom-select
-     buttons so inline fields have the same idle, hover, disabled, and
-     active states. Fill/border are custom blue-gray values tuned one step
-     darker than the #f6f8fa page background: visibly a field, but low
-     contrast so large textareas never become heavy slabs. Pure tailwind
-     grays don't work here — gray-50/100 vanish into the page, gray-200
-     is two steps too heavy.
-     idle #f0f2f5 + hairline / hover one step darker / focus white + ring. */
+  /* Flat fields share solid idle, hover and disabled surfaces. Keep the
+     transparent border for control geometry and the focus/error rings. */
   .form-input-borderless {
-    border: 1px solid #e4e7ec;
-    background-color: #f0f2f5;
+    border: 1px solid transparent;
+    background-color: #eef1f4;
+    box-shadow: none;
     transition-property: color, background-color, border-color, box-shadow;
     transition-duration: 150ms;
   }
   .form-input-borderless:hover {
-    border-color: #d5dae1;
-    background-color: #eaedf1;
+    background-color: #e4e9ef;
   }
   .form-input-borderless:focus,
   .form-input-borderless:focus-within {
-    border-color: var(--input-focus-border);
     box-shadow: 0 0 0 3px var(--input-focus-ring);
     background-color: #fff;
   }
   .form-input-borderless:disabled,
   .form-input-borderless:disabled:hover {
-    border-color: #e4e7ec;
-    background-color: #f3f4f6;
+    border-color: transparent;
+    background-color: #f6f8fa;
     color: #9ca3af;
     cursor: not-allowed;
   }
@@ -441,8 +440,7 @@ body.sidebar-resizing {
 
   /* Floating panel */
   .dropdown-menu {
-    @apply absolute mt-1 bg-white border border-gray-200
-           rounded-lg shadow-lg z-30;
+    @apply absolute mt-1 rounded-xl z-30;
   }
   .dropdown-menu-w-sm  { @apply w-48; }
   .dropdown-menu-w-md  { @apply w-64; }
@@ -545,7 +543,10 @@ body.sidebar-resizing {
   .btn-primary            { background-color: var(--color-primary); @apply text-white; }
   .btn-primary:hover      { background-color: var(--color-primary-hover); }
   .btn-danger         { @apply bg-red-600 text-white hover:bg-red-700; }
-.btn-danger-outline { @apply bg-white border-gray-300 text-red-600 hover:border-red-300 hover:bg-red-50; }
+  .btn-danger-outline {
+    @apply bg-white text-red-600 hover:bg-red-50 hover:text-red-700;
+    border-color: currentColor;
+  }
   .btn-secondary { @apply bg-white hover:bg-gray-50; border-color: var(--color-primary); color: var(--color-primary); }
   .btn-ghost     { @apply bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900; }
   .btn-black     { @apply bg-gray-900 text-white border-gray-900 hover:bg-gray-800; }
@@ -563,7 +564,10 @@ body.sidebar-resizing {
   .btn-icon-md { @apply text-base; height: var(--control-height);    width: var(--control-height); }
   .btn-icon-lg { @apply text-base; height: var(--control-height-lg); width: var(--control-height-lg); }
   .btn-icon-ghost  { @apply text-gray-400 hover:text-gray-700 hover:bg-gray-100; }
-  .btn-icon-danger { @apply text-gray-400 hover:text-red-500 hover:bg-red-50; }
+  .btn-icon-danger {
+    @apply text-red-600 hover:text-red-700 hover:bg-red-50;
+    border-color: currentColor;
+  }
   .btn-icon-primary-outline { @apply border-gray-900 text-gray-700 hover:bg-gray-50; }
 
   /*  Tabs */
@@ -584,9 +588,28 @@ body.sidebar-resizing {
     @apply bg-gray-100 text-gray-400 border-gray-400 cursor-not-allowed;
   }
 
-  /*  Tooltip */
-  /* Usage: add `tooltip-wrap` to the trigger element, place a `tooltip-tip`
-     child inside. Hover feedback (bg + text color) is built in. */
+  /* Keep the existing shell classes so every namespace and repository
+     view shares the neutral canvas, including sticky PR headings. */
+  .gs-app-ground,
+  .gs-app-ground-fixed {
+    background-color: var(--app-canvas-bg);
+    background-image: none;
+  }
+
+  /* Opaque bars prevent code and colored states from showing through. */
+  .gs-surface-bar {
+    background-color: var(--app-header-bg);
+  }
+
+  /*  Tooltip — two systems, two jobs.
+     Short command hint (dark pill, one line, instant): add `tooltip-wrap`
+     to the trigger element, place a `tooltip-tip` child inside.
+     Long text (a commit message, a description): place a `tooltip-card`
+     child instead — a light content card that wraps at max-w-lg and waits
+     for hover intent (~300ms) so a passing pointer never flashes it open.
+     Optional structure for message-like content: a `tooltip-card-title`
+     (subject) plus a `tooltip-card-body` (rest). Hover feedback (bg + text
+     color) is built in. */
   .tooltip-wrap {
     @apply relative;
   }
@@ -598,8 +621,10 @@ body.sidebar-resizing {
   .tooltip-wrap:hover .tooltip-tip {
     @apply opacity-100;
   }
-  .tooltip-wrap.tooltip-suppressed:hover .tooltip-tip {
+  .tooltip-wrap.tooltip-suppressed:hover .tooltip-tip,
+  .tooltip-wrap.tooltip-suppressed:hover .tooltip-card {
     @apply opacity-0;
+    transition-delay: 0ms;
   }
 
   /* User-select chips: the X badge only shows while the dropdown is open
@@ -621,22 +646,68 @@ body.sidebar-resizing {
   .tooltip-tip--left {
     @apply right-0 left-auto translate-x-0;
   }
-  /* Multi-line text tooltip rendered as a light card in the
-     form-input-borderless palette (soft field fill + hairline border):
-     form-input-borderless palette (soft field fill + hairline border)
-     and the same max-w-lg cap the borderless form inputs use, instead
-     of spanning the whole trigger — a full-width dark hint slab is
-     unreadable for real content like a commit message. */
-  .tooltip-tip--wide {
-    @apply left-0 right-auto translate-x-0 max-w-lg whitespace-pre-wrap
-           rounded-lg border border-gray-200 bg-[#f0f2f5] px-3 py-2
-           text-sm text-gray-700 shadow-lg;
+  /* Long-text tooltip: a floating content card, below and left-aligned with
+     the trigger. Depth comes from a layered box-shadow (contact + ambient +
+     drop) rather than a flat drop shadow; the entrance is a short rise with
+     an ease-out-expo curve and dismissal is faster and undelayed, so the
+     card opens after hover intent (300ms, on the hover-in rule only) but
+     closes at once. Plain CSS transform/transition (not @apply) so the
+     motion stays independent of the translate utilities that position the
+     short tips. A title+body pair is separated by a hairline, document
+     style. */
+  .tooltip-card {
+    @apply pointer-events-none absolute top-full left-0 z-50 mt-2
+           w-max max-w-lg whitespace-pre-wrap rounded-xl border border-gray-200/90
+           bg-white px-4 py-3 text-sm leading-relaxed text-gray-700;
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.05),
+      0 12px 24px -8px rgb(15 23 42 / 0.12),
+      0 24px 48px -16px rgb(15 23 42 / 0.10);
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+    transition: opacity 110ms ease-in, transform 110ms ease-in;
+  }
+  .tooltip-wrap:hover .tooltip-card {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 180ms cubic-bezier(0.16, 1, 0.3, 1) 300ms,
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1) 300ms;
+  }
+  .tooltip-card--above {
+    @apply bottom-full top-auto mt-0 mb-2;
+    transform: translateY(-4px) scale(0.98);
+  }
+  .tooltip-card--right {
+    @apply right-0 left-auto;
+  }
+  .tooltip-card-title {
+    @apply font-semibold text-gray-900;
+  }
+  .tooltip-card-body {
+    @apply text-gray-600;
+  }
+  .tooltip-card-title + .tooltip-card-body {
+    @apply mt-2.5 border-t border-gray-100 pt-2.5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tooltip-card {
+      transform: none;
+      transition-property: opacity;
+    }
   }
   .tooltip-tip--side {
     @apply left-full top-1/2 bottom-auto right-auto translate-x-0 -translate-y-1/2 ml-3 mb-0;
   }
   .group:hover .tooltip-tip {
     @apply opacity-100;
+  }
+  .group:hover .tooltip-card {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   /* Shared Markdown editor */
@@ -724,6 +795,213 @@ body.sidebar-resizing {
 .selected-tab i,
 .selected-tab svg {
   color: #2563eb;
+}
+
+/* Activation dismisses hover hints immediately, including delayed cards and
+   group-hover hints. Visibility also wins over existing inline opacity. */
+.tooltip-tip.tooltip-dismissed,
+.tooltip-card.tooltip-dismissed {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+/* One elevated surface for shared menus and independently positioned lists.
+   Unlayered so legacy background/border/shadow utilities cannot dilute it.
+   Position, width, scrolling and portal stacking remain with each component. */
+:root {
+  --dropdown-background: #ffffff;
+  --dropdown-border: #b8c5d4;
+  --dropdown-shadow: 0 16px 40px -12px rgb(15 23 42 / 0.28),
+                     0 4px 12px -4px rgb(15 23 42 / 0.14);
+  --dropdown-hover: #f0f7ff;
+  --dropdown-selected: #dbeafe;
+}
+
+.dropdown-menu,
+.dropdown-surface,
+[data-dropdown-target~="menu"],
+[data-ref-selector-target~="panel"],
+[data-repo-sidebar-target~="fileSearchDropdown"],
+.diff-settings-panel,
+.cm-tooltip.cm-tooltip-autocomplete {
+  background: var(--dropdown-background);
+  border: 1px solid var(--dropdown-border);
+  box-shadow: var(--dropdown-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.dropdown-item:not(:disabled):not([aria-disabled="true"]):hover,
+.dropdown-item:not(:disabled):not([aria-disabled="true"]):focus-visible {
+  background-color: var(--dropdown-hover);
+  color: #1d4ed8;
+}
+
+.dropdown-item.selected,
+.dropdown-item.selected:hover,
+.dropdown-item[aria-selected="true"],
+.dropdown-item[aria-selected="true"]:hover {
+  background-color: var(--dropdown-selected);
+  color: #1e40af;
+}
+
+.dropdown-item:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+/* Sidebar navigation stays flat; only pop-up menus use elevated shadows.
+   Scope these states to sidebars so other selected rows keep their styling. */
+.gs-sidebar-panel {
+  background: var(--app-panel-bg);
+  border: 1px solid var(--app-panel-border);
+  box-shadow: none;
+}
+
+.gs-sidebar-panel .mid-bar-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.gs-sidebar-panel .mid-bar-tab,
+.gs-sidebar-panel .repo-settings-nav-item,
+.gs-sidebar-panel .gs-sidebar-item {
+  border-top-width: 0;
+  border-bottom-width: 0;
+  border-radius: 6px;
+}
+
+#gs-namespace-sidebar .gs-sidebar-link {
+  height: 44px;
+  border-radius: 8px;
+}
+
+.gs-sidebar-panel .mid-bar-tab:not(.selected-tab):hover,
+.gs-sidebar-panel .repo-settings-nav-item:not(.selected-tab):hover,
+.gs-sidebar-panel .gs-sidebar-item:not(.selected-tab):hover,
+#gs-namespace-sidebar .gs-sidebar-link:not(.is-selected):hover {
+  background-color: #e8edf2;
+  color: #1f2937;
+}
+
+.gs-sidebar-panel .selected-tab,
+.gs-sidebar-panel .selected-tab:hover,
+#gs-namespace-sidebar .gs-sidebar-link.is-selected {
+  background-color: #e6f0fc;
+  color: #1d4ed8;
+}
+
+.gs-sidebar-panel .selected-tab::before {
+  left: auto;
+  right: 0;
+  width: 3px;
+}
+
+.gs-sidebar-panel .mid-bar-tab:focus-visible,
+.gs-sidebar-panel .repo-settings-nav-item:focus-visible,
+.gs-sidebar-panel .gs-sidebar-item:focus-visible,
+#gs-namespace-sidebar .gs-sidebar-link:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+/* Continuous workspace shell: rail, contextual navigation and content share
+   edges instead of floating as nested cards. Keep file-tree widths independent. */
+.gs-workspace {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--app-panel-bg);
+}
+
+.gs-app-shell {
+  height: calc(100vh - var(--app-header-height));
+  height: calc(100dvh - var(--app-header-height));
+}
+
+.gs-workspace > .gs-sidebar-panel {
+  width: var(--app-midbar-width);
+  max-width: var(--app-midbar-width);
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--app-panel-border);
+  border-radius: 0;
+  padding: 24px 12px;
+  background: var(--app-midbar-bg);
+  overscroll-behavior-y: contain;
+}
+
+.gs-workspace > #gs-namespace-sidebar {
+  width: var(--app-sidebar-width);
+  max-width: var(--app-sidebar-width);
+  padding: 16px 0;
+  background: var(--app-sidebar-bg);
+}
+
+.gs-workspace-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--app-panel-bg);
+  scrollbar-gutter: stable;
+}
+
+.gs-workspace-content.gs-page-container,
+.gs-workspace-content > main {
+  padding-inline: var(--app-content-padding);
+}
+
+.gs-repo-workspace {
+  background: var(--app-panel-bg);
+}
+
+#gs-repo-header {
+  background: var(--app-panel-bg);
+  padding-inline: var(--app-content-padding);
+  overflow-x: auto;
+}
+
+@media (max-width: 767px) {
+  /* Keep contextual navigation available above content on narrow screens. */
+  .gs-namespace-shell {
+    display: grid;
+    grid-template-columns: var(--app-sidebar-width) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .gs-namespace-shell > #gs-namespace-sidebar-placeholder {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+  .gs-namespace-shell > .gs-sidebar-panel:not(#gs-namespace-sidebar) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .gs-namespace-shell > .gs-workspace-content {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .gs-repo-body {
+    flex-direction: column;
+  }
+  .gs-namespace-shell > .gs-sidebar-panel:not(#gs-namespace-sidebar),
+  .gs-repo-body > .gs-sidebar-panel {
+    width: auto;
+    max-width: none;
+    max-height: 32vh;
+    max-height: 32dvh;
+    padding: 16px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--app-panel-border);
+  }
 }
 
 .color-circle-input {

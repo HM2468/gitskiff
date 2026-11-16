@@ -68,6 +68,15 @@ Team and user pages share one three-column frame:
 Personal and team repos use the same views; only the namespace in the shell
 differs.
 
+The shell uses `.gs-app-shell` for the viewport height and `.gs-workspace`
+for shared column boundaries. The icon rail is 64px wide; contextual mid bars
+use `--app-midbar-width` (240px). Navigation panes have a neutral background
+and a right divider; `.gs-workspace-content` is the white, independently
+scrolling content area. `--app-content-padding` aligns content gutters across
+namespace and repository views. File-tree resizing remains independent.
+Below 768px, the mid bar stacks above the content with its own bounded scroll
+area while the icon rail stays available on the left.
+
 ### View directories
 
 Views are grouped by controller (`team_tickets/`, `repo_pull_requests/`,

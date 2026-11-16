@@ -14,7 +14,7 @@
     <%= javascript_importmap_tags %>
     <%= yield :head %>
   </head>
-  <body data-controller="markdown-diagrams markdown-code-blocks"
+  <body class="gs-app-ground" data-controller="markdown-diagrams markdown-code-blocks"
         data-markdown-diagrams-labels-value="<%= markdown_diagram_labels.to_json %>">
     <%= render 'shared/markdown_diagram_controls' %>
     <%= render 'shared/markdown_code_controls' %>
@@ -23,7 +23,7 @@
       <%= render 'layouts/flash' %>
     </div>
     <% if current_namespace_kind.present? %>
-      <div class="flex h-[calc(100vh-56px)] overflow-hidden border-t border-gray-100">
+      <div class="gs-app-shell gs-namespace-shell gs-workspace">
         <%= render 'shared/namespace_sidebar',
               namespace_kind: current_namespace_kind,
               namespace_path: current_namespace_path,
@@ -31,7 +31,7 @@
         <%= render 'shared/namespace_mid_bar',
               namespace_kind: current_namespace_kind,
               scope: content_for(:sidebar_tab).presence %>
-        <div class="flex-1 min-w-0 overflow-y-auto">
+        <div class="gs-workspace-content">
           <%= yield %>
         </div>
       </div>

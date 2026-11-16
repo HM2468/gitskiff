@@ -1,5 +1,6 @@
 <%# One card in the sprint grid. The whole card is clickable (stretched
-    link on the title); interactive controls sit in z-10 layers above it.
+    link on the title); the description's hover layer sits at z-10 above
+    it, and interactive controls (menu, Start) in z-20 layers above that.
     Locals: sprint, team_path, phases ({ phase => ticket count }), planned_sprints, can_update, can_destroy %>
 <% total       = phases.values.sum
    done        = phases['closed'].to_i
@@ -42,7 +43,7 @@
       <%# No menu on planned cards for updaters: their only action (Start)
           lives in the footer, and the edit page is gone (inline on show) %>
       <% if can_destroy || (can_update && !sprint.planned?) %>
-        <div class="relative z-10 flex-shrink-0" data-controller="dropdown modal">
+        <div class="relative z-20 flex-shrink-0" data-controller="dropdown modal">
           <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->dropdown#toggle">
             <%= remix_icon(:more) %>
           </button>
@@ -79,10 +80,17 @@
     </div>
 
     <% if sprint.description.present? %>
-      <%# No title tooltip: the stretched link's ::after sits on top of the
-          paragraph, so it could never display. The full text is on the
-          show page. %>
-      <p class="mt-3 line-clamp-2 text-sm text-gray-600"><%= sprint.description %></p>
+      <%# Long-text tooltip (`.tooltip-card`, application.css). The title's
+          stretched ::after covers the card and hit-testing only hovers the
+          ::after's DOM ancestors, so this block needs its own layer above
+          it (z-10; the action layers are z-20). Its own stretched link
+          keeps the click-through, and truncated_tooltip opens the card
+          only when the clamp actually cuts text. %>
+      <div class="tooltip-wrap tooltip-suppressed relative z-10 mt-3" data-controller="truncated-tooltip">
+        <p class="line-clamp-2 text-sm text-gray-600" data-truncated-tooltip-target="text"><%= sprint.description %></p>
+        <%= link_to '', team_sprint_path(team_path, sprint), class: 'absolute inset-0', tabindex: -1, 'aria-hidden': 'true' %>
+        <div class="tooltip-card" role="tooltip"><%= sprint.description %></div>
+      </div>
     <% end %>
 
     <div class="mt-4">
@@ -110,7 +118,7 @@
   </div>
 
   <% if show_start %>
-    <div class="relative z-10 flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3">
+    <div class="relative z-20 flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3">
       <%= button_to start_team_sprint_path(team_path, sprint), method: :post,
             class: 'btn btn-primary btn-sm',
             form: { data: { turbo_confirm: t('sprints.start_confirm_html', title: sprint.title) } } do %>

@@ -1,6 +1,7 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
 import "@hotwired/turbo-rails"
 import "controllers"
+import "lib/tooltip_dismissal"
 
 // When a fixed pagination bar is present, add matching padding-bottom to <main>
 // so the last list item is never hidden behind the bar.

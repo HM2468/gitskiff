@@ -40,11 +40,12 @@ module ApplicationHelper
   end
 
   def flash_class(type)
-    base = 'pointer-events-auto flex items-center w-full px-4 py-3 rounded-xl shadow-lg text-sm'
-    map  = { 'notice' => 'bg-green-50 text-green-800 border border-green-200',
-             'alert'  => 'bg-red-50 text-red-800 border border-red-200',
-             'info'   => 'bg-blue-50 text-blue-800 border border-blue-200' }
-    "#{base} #{map.fetch(type.to_s, 'bg-white border border-gray-200 text-gray-800')}"
+    base = 'pointer-events-auto flex items-center w-full px-4 py-3 rounded-xl shadow-lg text-sm ' \
+           'backdrop-blur-xl border'
+    map  = { 'notice' => 'bg-green-100/70 text-green-900 border-green-300/50',
+             'alert'  => 'bg-red-100/70 text-red-900 border-red-300/50',
+             'info'   => 'bg-blue-100/70 text-blue-900 border-blue-300/50' }
+    "#{base} #{map.fetch(type.to_s, 'bg-white/70 border-white/60 text-gray-900')}"
   end
 
   def time_ago_label(time)

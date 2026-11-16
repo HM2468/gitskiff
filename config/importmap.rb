@@ -1,6 +1,7 @@
 # Pin npm packages by running ./bin/importmap
 
 pin 'application'
+pin 'lib/tooltip_dismissal', to: 'lib/tooltip_dismissal.js'
 pin 'flash', to: 'flash.js'
 pin '@hotwired/turbo-rails', to: 'turbo.min.js'
 pin '@hotwired/stimulus', to: 'stimulus.min.js'

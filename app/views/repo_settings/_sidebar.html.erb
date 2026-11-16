@@ -1,5 +1,5 @@
 <%# Settings mid-bar navigation %>
-<aside class="w-64 max-w-64 flex-shrink-0 border-r border-gray-200 bg-white overflow-y-auto px-4 py-6">
+<aside class="gs-sidebar-panel relative z-20 m-2 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6">
   <nav aria-label="<%= t('repos.settings.nav.basic') %>">
     <ul class="space-y-0.5">
     <% can_setting    = can?(current_user, :setting, @repo) %>

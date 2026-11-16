@@ -1,5 +1,5 @@
 <%# app/views/layouts/_header.html.erb %>
-<nav id="gs-header" class="bg-white sticky top-0 z-40">
+<nav id="gs-header" class="gs-surface-bar sticky top-0 z-40 border-b border-gray-200">
   <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> flex items-center h-14">
     <% if current_namespace_kind.present? && current_user %>
       <%# On /:namespace/* pages — replace logo+brand with namespace switcher dropdown %>
@@ -160,7 +160,7 @@
                 a margin gap would drop :hover while the cursor crosses it and
                 instantly close the submenu. py-2 also tolerates small vertical drift. %>
             <div class="hidden group-hover/lang:block absolute right-full top-0 -translate-y-2 pr-1 py-2 z-40">
-              <div class="bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden w-36">
+              <div class="dropdown-surface rounded-lg overflow-hidden w-36">
                 <button class="dropdown-item w-full text-left <%= 'selected' if I18n.locale == :"zh-CN" %>"
                         data-action="click->locale#switch"
                         data-locale-param="zh-CN">

@@ -11,13 +11,13 @@
     <%= javascript_importmap_tags %>
     <%= yield :head %>
   </head>
-  <body>
+  <body class="gs-app-ground">
     <%= render 'layouts/header', full_width: true %>
     <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none" data-flash-container>
       <%= render 'layouts/flash' %>
     </div>
 
-    <div class="flex min-h-[calc(100vh-56px)] border-t border-gray-100">
+    <div class="gs-app-shell gs-namespace-shell gs-workspace">
       <% if current_namespace_kind.present? %>
         <%= render 'shared/namespace_sidebar',
               namespace_kind: current_namespace_kind,
@@ -37,7 +37,7 @@
       <% end %>
 
       <%# Main content %>
-      <div class="flex-1 min-w-0 overflow-y-auto">
+      <div class="gs-workspace-content">
         <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
           <%= yield %>
         </main>

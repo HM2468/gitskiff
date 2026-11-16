@@ -13,7 +13,7 @@
       <% if @ticket_types.empty? %>
         <%= render 'shared/empty_state', icon: :ticket, title: t('teams.settings.templates.no_ticket_types'), description: nil %>
       <% else %>
-        <div class="border border-gray-200 rounded-lg divide-y divide-gray-100">
+        <div class="border border-gray-200 rounded-lg divide-y divide-gray-100 bg-white overflow-hidden">
           <% @ticket_types.each do |type| %>
             <%= render 'team_templates/row', kind: TeamTemplate::KIND_TICKET, ticket_type: type,
                   label: type.display_name, icon: type.icon.present? ? type.icon.to_sym : :ticket,
@@ -25,7 +25,7 @@
 
     <section>
       <h3 class="mb-3 text-sm font-semibold text-gray-900"><%= t('teams.settings.templates.groups.pull_request') %></h3>
-      <div class="border border-gray-200 rounded-lg divide-y divide-gray-100">
+      <div class="border border-gray-200 rounded-lg divide-y divide-gray-100 bg-white overflow-hidden">
         <%= render 'team_templates/row', kind: TeamTemplate::KIND_PULL_REQUEST,
               label: t('teams.settings.templates.kinds.pull_request'), icon: :pr %>
       </div>
@@ -33,7 +33,7 @@
 
     <section>
       <h3 class="mb-3 text-sm font-semibold text-gray-900"><%= t('teams.settings.templates.groups.docs') %></h3>
-      <div class="border border-gray-200 rounded-lg divide-y divide-gray-100">
+      <div class="border border-gray-200 rounded-lg divide-y divide-gray-100 bg-white overflow-hidden">
         <%= render 'team_templates/row', kind: TeamTemplate::KIND_REPO_WIKI,
               label: t('teams.settings.templates.kinds.repo_wiki'), icon: :wiki %>
         <%= render 'team_templates/row', kind: TeamTemplate::KIND_KB_DOC,

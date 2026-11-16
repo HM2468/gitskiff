@@ -66,9 +66,15 @@
     </div>
     <%# Right col: commit message clamped to the left col's two rows; hover tooltip shows the full text %>
     <% message = @commit.safe_message.to_s.strip %>
+    <% subject, _sep, body = message.partition("\n") %>
     <div id="commit-message-wrap" class="tooltip-wrap tooltip-suppressed flex-1 min-w-0">
       <p id="commit-message" class="text-sm text-gray-900 whitespace-pre-wrap line-clamp-2"><%= message %></p>
-      <span class="tooltip-tip tooltip-tip--below tooltip-tip--wide"><%= message %></span>
+      <div class="tooltip-card" role="tooltip">
+        <p class="tooltip-card-title"><%= subject %></p>
+        <% if body.strip.present? %>
+          <p class="tooltip-card-body"><%= body.strip %></p>
+        <% end %>
+      </div>
     </div>
   </div>
 

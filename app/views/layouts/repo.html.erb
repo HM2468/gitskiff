@@ -12,7 +12,7 @@
     <link href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" rel="stylesheet">
     <%= javascript_importmap_tags %>
   </head>
-  <body data-controller="markdown-diagrams markdown-code-blocks"
+  <body class="gs-app-ground" data-controller="markdown-diagrams markdown-code-blocks"
         data-markdown-diagrams-labels-value="<%= markdown_diagram_labels.to_json %>">
     <%= render 'shared/markdown_diagram_controls' %>
     <%= render 'shared/markdown_code_controls' %>
@@ -21,7 +21,7 @@
       <%= render 'layouts/flash' %>
     </div>
 
-    <div id="gs-layout-body" class="flex h-[calc(100vh-56px)] overflow-hidden border-t border-gray-100">
+    <div id="gs-layout-body" class="gs-app-shell gs-workspace">
       <%# Sidebar — sticks directly below header, unaffected by repo_header; every repo page belongs to the Repositories tab %>
       <% if current_namespace_kind.present? %>
         <%= render 'shared/namespace_sidebar',
@@ -31,8 +31,8 @@
       <% end %>
 
       <%# Repository navigation spans the settings mid-bar and main content. %>
-      <div class="flex-1 min-w-0 flex flex-col">
-        <div class="bg-white flex-shrink-0">
+      <div class="gs-repo-workspace flex-1 min-w-0 flex flex-col overflow-hidden">
+        <div class="flex-shrink-0">
           <% if @repo&.persisted? %>
             <%= render 'repos/repo_header' %>
           <% end %>
@@ -48,7 +48,7 @@
           </div>
         <% end %>
 
-        <div class="flex min-h-0 flex-1">
+        <div class="gs-workspace gs-repo-body flex-1">
           <%# Repository settings use the same mid-bar position as namespace views. %>
           <% if %w[repo_settings repo_cicd_settings].include?(controller_name) %>
             <%= render 'repo_settings/sidebar' %>
@@ -58,7 +58,7 @@
             <%= render 'insights/sidebar' %>
           <% end %>
 
-          <main class="min-w-0 flex-1 overflow-y-auto <%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
+          <main class="gs-workspace-content <%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
             <%= yield %>
           </main>
         </div>

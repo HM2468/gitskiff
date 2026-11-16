@@ -1,5 +1,5 @@
 <%# Wiki page-list mid bar %>
-<aside class="w-64 max-w-64 flex-shrink-0 overflow-y-auto border-r border-gray-200 bg-white px-4 py-6">
+<aside class="gs-sidebar-panel relative z-20 m-2 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6">
 
   <%# Pages list %>
   <% if @wiki_space.present? || action_name == 'new_page' %>
@@ -51,8 +51,8 @@
               <li data-wiki-search-target="item" data-name="<%= node.name.downcase %>">
                 <%= link_to node.name,
                       repo_wiki_page_path(params[:namespace], params[:repo_path], node.id),
-                      class: "block rounded-md px-3 py-2 text-sm font-semibold text-gray-900 truncate
-                              #{defined?(@wiki_node) && @wiki_node&.id == node.id ? 'bg-gray-200' : 'hover:bg-gray-100'}" %>
+                      class: "gs-sidebar-item block rounded-md px-3 py-2 text-sm font-semibold text-gray-900 truncate
+                              #{defined?(@wiki_node) && @wiki_node&.id == node.id ? 'selected-tab' : 'hover:bg-gray-100'}" %>
               </li>
             <% end %>
           </ul>
@@ -71,8 +71,8 @@
               <li data-wiki-search-target="item" data-name="<%= node.name.downcase %>">
                 <%= link_to node.name,
                       repo_wiki_page_path(params[:namespace], params[:repo_path], node.id),
-                      class: "block rounded-md px-3 py-2 text-sm font-semibold text-gray-900 truncate
-                              #{defined?(@wiki_node) && @wiki_node&.id == node.id ? 'bg-gray-200' : 'hover:bg-gray-100'}" %>
+                      class: "gs-sidebar-item block rounded-md px-3 py-2 text-sm font-semibold text-gray-900 truncate
+                              #{defined?(@wiki_node) && @wiki_node&.id == node.id ? 'selected-tab' : 'hover:bg-gray-100'}" %>
               </li>
             <% end %>
           </ul>

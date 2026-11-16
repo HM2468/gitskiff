@@ -33,7 +33,7 @@
           <%= t('wikis.history.no_revisions') %>
         </div>
       <% else %>
-        <div class="border border-gray-200 rounded-lg divide-y divide-gray-100">
+        <div class="border border-gray-200 rounded-lg divide-y divide-gray-100 bg-white overflow-hidden">
           <% @commits.each_with_index do |commit, idx| %>
             <div class="px-4 py-3 flex items-center justify-between gap-4 hover:bg-gray-50">
               <%# Left: message + author/time %>

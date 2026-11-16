@@ -28,15 +28,15 @@
 <% end %>
 
 <div id="gs-namespace-sidebar-placeholder" class="w-24 max-w-24 flex-shrink-0"></div>
-<aside id="gs-namespace-sidebar" class="fixed top-14 left-0 w-24 max-w-24 h-[calc(100vh-56px)] bg-[#f6f8fa] border-r border-gray-200 py-4 z-30">
+<aside id="gs-namespace-sidebar" class="gs-sidebar-panel fixed top-14 left-0 w-24 max-w-24 h-[calc(100dvh-56px)] py-4 z-30">
   <nav class="space-y-1 px-2">
     <% ns_items.each do |item| %>
       <% is_active = active_tab == item[:tab] %>
       <% item_url = item[:url] %>
       <% if item_url %>
         <%= link_to item_url,
-              aria: { label: item[:label] },
-              class: "group relative flex h-14 items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors #{is_active ? 'is-selected' : 'text-gray-600 hover:bg-blue-50 hover:text-blue-700'}" do %>
+              aria: { label: item[:label], current: ('page' if is_active) },
+              class: "gs-sidebar-link group relative flex h-14 items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors #{is_active ? 'is-selected' : 'text-gray-600 hover:bg-blue-50 hover:text-blue-700'}" do %>
           <span class="flex h-8 w-8 items-center justify-center text-2xl <%= is_active ? 'text-blue-600' : 'text-gray-500 group-hover:text-blue-600' %>">
             <% if item[:icon] == :ticket %>
               <%= svg_icon(:ticketfill, size: 24, extra_class: is_active ? 'text-blue-600' : 'text-gray-500 group-hover:text-blue-600') %>
@@ -53,7 +53,7 @@
       <% else %>
         <button type="button"
                 aria-label="<%= item[:label] %>"
-                class="group relative flex h-14 w-full items-center justify-center rounded-lg px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-blue-50 hover:text-blue-700">
+                class="gs-sidebar-link group relative flex h-14 w-full items-center justify-center rounded-lg px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-blue-50 hover:text-blue-700">
           <span class="flex h-8 w-8 items-center justify-center text-2xl text-gray-500 group-hover:text-blue-600">
             <%= remix_icon(item[:icon], extra_class: 'text-2xl') %>
           </span>
