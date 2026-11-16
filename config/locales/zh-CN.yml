@@ -1540,7 +1540,7 @@ zh-CN:
     commits:
       all_users: 所有用户
       commits_on: "%{date} 的提交"
-      committed_at: 提交于 %{time}
+      committed_at_html: 提交于 %{time}
       copy_sha: 复制完整 SHA
       errors:
         branch_already_exists: 分支 "%{branch}" 已存在，请切换到该分支后继续操作。

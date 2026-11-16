@@ -179,6 +179,7 @@ module IntegrationPlan
           unit/demo_ticket_data_test.rb
           unit/demo_ticket_notifications_test.rb
           unit/markdown_rendering_test.rb
+          unit/time_helper_test.rb
           unit/compose_configuration_test.rb
           unit/sidekiq_cron_config_test.rb
           unit/cicd_schema_test.rb

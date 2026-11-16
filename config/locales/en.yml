@@ -1694,7 +1694,7 @@ en:
     commits:
       all_users: All users
       commits_on: Commits on %{date}
-      committed_at: committed at %{time}
+      committed_at_html: committed at %{time}
       copy_sha: Copy full SHA
       errors:
         branch_already_exists: Branch "%{branch}" already exists. Switch to that branch

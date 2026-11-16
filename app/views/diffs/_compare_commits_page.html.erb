@@ -13,7 +13,7 @@
       </p>
       <p class="text-xs text-gray-500 mt-0.5">
         <%= commit.author_name %>
-        <%= t('repos.commits.committed_at', time: l(commit.committed_date, format: :short)) if commit.committed_date %>
+        <%= t('repos.commits.committed_at_html', time: local_time_tag(commit.committed_date, format: :short)) if commit.committed_date %>
       </p>
     </div>
 
