@@ -35,15 +35,15 @@ module Tickets
       when 'todo'
         tickets = tickets.not_finished
       when 'today'
-        tickets = tickets.overdue_tickets.or(
+        tickets = tickets.overdue_tickets(local_today).or(
           Ticket.joins(field_value_join_sql('cf_deadline', 'fv_dl', join_type: 'INNER JOIN'))
-                .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.current.beginning_of_day, Time.current.end_of_day)
+                .where(fv_dl: { value_dt: LocalDay.day_range(local_today) })
         )
       when 'week'
         tickets = tickets.joins(field_value_join_sql('cf_deadline', 'fv_dl', join_type: 'INNER JOIN'))
-                         .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.current.beginning_of_week, Time.current.end_of_week)
+                         .where(fv_dl: { value_dt: LocalDay.day_range(local_today.beginning_of_week, local_today.end_of_week) })
       when 'overdue'
-        tickets = tickets.overdue_tickets
+        tickets = tickets.overdue_tickets(local_today)
       end
 
       filter(tickets, team)
@@ -169,6 +169,12 @@ module Tickets
 
     private
 
+    # Day boundaries follow the viewer (params[:time_zone], from
+    # viewer_time_zone); ticket date fields store calendar days (LocalDay).
+    def viewer_zone = LocalDay.zone(params[:time_zone])
+
+    def local_today = LocalDay.today(viewer_zone)
+
     def filter(tickets, belongs_to = nil, destination = nil)
       return ::Ticket.none if tickets.nil?
       tickets = scope(tickets) unless params[:scope].to_s == 'my-tickets' && belongs_to.is_a?(Team)
@@ -289,12 +295,16 @@ module Tickets
       end
     end
 
+    # tickets.<field> holds instants: the picked calendar days are the viewer's
     def filter_by_date(tickets, field)
       start_time = params["#{field}_start"]
       end_time   = params["#{field}_end"]
       return tickets if start_time.blank? || end_time.blank?
-      start_time = (Time.zone.parse(start_time) rescue nil) || start_time
-      tickets.where("\"tickets\".#{field} >= ? AND \"tickets\".#{field} <= ?", start_time, Date.parse(end_time).end_of_day) rescue tickets
+      first = Date.parse(start_time).in_time_zone(viewer_zone)
+      last  = Date.parse(end_time).in_time_zone(viewer_zone).end_of_day
+      tickets.where("\"tickets\".#{field} >= ? AND \"tickets\".#{field} <= ?", first, last)
+    rescue Date::Error
+      tickets
     end
 
     def filter_by_field_date(tickets, field_key)
@@ -315,25 +325,25 @@ module Tickets
       ft_join = field_value_join_sql('cf_finished_at', 'fv_ft')
       case deadline_type
       when 'today'
-        today = Date.current
+        today = LocalDay.day_range(local_today)
         tickets.joins(ps_join).joins(dl_join)
-               .where('fv_ps.value_dt <= ? AND fv_dl.value_dt >= ?', Time.current.end_of_day, today)
+               .where('fv_ps.value_dt <= ? AND fv_dl.value_dt >= ?', today.end, today.begin)
       when 'week'
-        start_of_week = Date.current.beginning_of_week(:monday)
-        end_of_week   = Date.current.end_of_week(:monday)
-        t1 = tickets.joins(ps_join).where('fv_ps.value_dt BETWEEN ? AND ?', start_of_week, Time.current.end_of_week)
-        t2 = tickets.joins(dl_join).where('fv_dl.value_dt BETWEEN ? AND ?', start_of_week, Time.current.end_of_week)
+        week = LocalDay.day_range(local_today.beginning_of_week(:monday), local_today.end_of_week(:monday))
+        t1 = tickets.joins(ps_join).where('fv_ps.value_dt BETWEEN ? AND ?', week.begin, week.end)
+        t2 = tickets.joins(dl_join).where('fv_dl.value_dt BETWEEN ? AND ?', week.begin, week.end)
         t3 = tickets.joins(ps_join).joins(dl_join)
-                    .where('fv_ps.value_dt < ? AND fv_dl.value_dt > ?', start_of_week, end_of_week)
+                    .where('fv_ps.value_dt < ? AND fv_dl.value_dt > ?', week.begin, week.end)
         tickets.from("(#{t1.to_sql} UNION #{t2.to_sql} UNION #{t3.to_sql}) AS tickets")
       when 'month'
         tickets.joins(dl_join)
-               .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.current.beginning_of_month, Time.current.end_of_month)
+               .where(fv_dl: { value_dt: LocalDay.day_range(local_today.beginning_of_month, local_today.end_of_month) })
       when 'expired'
         tickets.joins(dl_join).joins(ft_join)
-               .where('fv_dl.value_dt < ? AND (fv_ft.value_dt IS NULL OR fv_ft.value_dt > fv_dl.value_dt)', Time.current)
+               .where('fv_dl.value_dt < ? AND (fv_ft.value_dt IS NULL OR fv_ft.value_dt > fv_dl.value_dt)',
+                      LocalDay.day_start(local_today))
       when 'not_expired'
-        tickets.joins(dl_join).where('fv_dl.value_dt > ?', Time.current)
+        tickets.joins(dl_join).where('fv_dl.value_dt >= ?', LocalDay.day_start(local_today))
       when 'none'
         tickets.where(no_field_value_exists_sql('cf_deadline'))
       else

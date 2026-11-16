@@ -318,7 +318,7 @@ Page containers globally use Tailwind's `max-w-7xl` for their maximum width. Do 
 - Use `Time.current` / `Date.current` / `Time.zone.*`, never `Time.now` / `Date.today` / `Time.at` / `Time.parse` (rubocop `Rails/TimeZone` strict, `Rails/Date`).
 - Render instants with `local_time_tag(time, format:)` — the `local-time` Stimulus controller converts them to the browser's zone; never `l(time)` / `strftime` a Time in a view. "N minutes ago" is `format: :relative`.
 - Day-boundary logic (today / this week / per-day or per-week grouping) uses `viewer_time_zone` (browser zone from the `tz` cookie, UTC fallback), not `Time.zone`.
-- Date-only values (ticket `date` fields, sprint start / end) are calendar dates: stored as UTC midnight, read with `.to_date`, never converted between zones.
+- Calendar dates — ticket date / datetime fields (date-only pickers) and sprint start / end — are never converted between zones: ticket fields store the day at its UTC midnight (compare with `LocalDay.day_range`), read them with `.to_date`.
 - No browser (mail, notifications, exports): show UTC and label it.
 
 ---

@@ -7,10 +7,9 @@
   <% case field.value_type %>
   <% when 'boolean' %>
     <%= value ? t('common.yes') : t('common.no') %>
-  <% when 'date' %>
+  <% when 'date', 'datetime' %>
+    <%# Ticket date fields are calendar days (LocalDay): no zone conversion %>
     <%= l(value.to_date, format: :short) %>
-  <% when 'datetime' %>
-    <%= local_time_tag(value, format: :short) %>
   <% when 'user' %>
     <% user = User.find_by(id: value) %>
     <%= user&.name.presence || user&.username || '—' %>

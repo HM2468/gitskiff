@@ -71,7 +71,8 @@
                description: t('repos.commits.no_commits_desc') %>
   <% else %>
     <%# Group commits by date %>
-    <% grouped = @commits.group_by { |c| c.committed_date&.to_date } %>
+    <%# Per-day groups follow the viewer's calendar (viewer_time_zone) %>
+    <% grouped = @commits.group_by { |c| c.committed_date&.in_time_zone(viewer_time_zone)&.to_date } %>
     <div class="space-y-6">
       <% grouped.each do |date, day_commits| %>
         <div>

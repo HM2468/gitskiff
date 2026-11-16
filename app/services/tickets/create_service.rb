@@ -152,9 +152,11 @@ module Tickets
       parent_deadline = parent.field_value_for('cf_deadline')&.value_dt
       return [] if parent_deadline.blank?
 
-      effective = parent_deadline < Time.current ? Time.current.end_of_day : parent_deadline
+      # Calendar days (LocalDay): today is the creator's local date
+      today     = LocalDay.day_range(LocalDay.today(LocalDay.zone(params[:time_zone])))
+      effective = parent_deadline < today.begin ? today.end : parent_deadline
       [
-        { field_id: plan_start_field.id, value: Time.current.beginning_of_day, generated: true },
+        { field_id: plan_start_field.id, value: today.begin, generated: true },
         { field_id: deadline_field.id,  value: effective, generated: true }
       ]
     end

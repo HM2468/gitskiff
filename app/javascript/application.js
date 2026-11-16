@@ -2,6 +2,7 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 import "lib/tooltip_dismissal"
+import { syncTimeZoneCookie } from "lib/time_format"
 
 // When a fixed pagination bar is present, add matching padding-bottom to <main>
 // so the last list item is never hidden behind the bar.
@@ -18,6 +19,7 @@ function reservePaginationSpace() {
 }
 
 document.addEventListener("turbo:load",   reservePaginationSpace)
+document.addEventListener("turbo:load",   syncTimeZoneCookie)
 document.addEventListener("turbo:render", reservePaginationSpace)
 
 // Morph refreshes (turbo_refreshes_with :morph) must not collapse a <details>

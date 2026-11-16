@@ -13,9 +13,12 @@ module Teams
 
     attr_reader :user, :team
 
-    def initialize(user, team)
+    # zone: the viewer's time zone (viewer_time_zone) for "today" and the
+    # per-day / per-week buckets; instants stay UTC.
+    def initialize(user, team, zone: Time.zone)
       @user = user
       @team = team
+      @zone = LocalDay.zone(zone)
     end
 
     def call
@@ -69,7 +72,7 @@ module Teams
         active_repos:   push_logs.where(created_at: since..).distinct.count(:repo_id),
         tickets:        tickets.count,
         open_tickets:   open_tickets.count,
-        overdue:        open_tickets.overdue_tickets.count,
+        overdue:        open_tickets.overdue_tickets(local_today).count,
         open_prs:       pull_requests.opened.count,
         merged_prs:     pull_requests.where(state_int: PullRequest::STATE_INT[:merged], closed_at: since..).count,
         sprints:        team.sprints.count,
@@ -84,12 +87,12 @@ module Teams
     def ticket_trend
       weeks   = trend_weeks
       created = tickets.where(created_at: weeks.first..)
-                       .group(Arel.sql("date_trunc('week', tickets.created_at)")).count
+                       .group(local_week_sql('tickets.created_at')).count
       closed_state_ids = TicketState.where(phase: 'closed').select(:id)
       closed = OperateLog.where(target_type: 'Ticket', change_type: 'TicketState',
                                 after_change_id: closed_state_ids, target_id: tickets.select(:id))
                          .where(created_at: weeks.first..)
-                         .group(Arel.sql("date_trunc('week', operate_logs.created_at)"))
+                         .group(local_week_sql('operate_logs.created_at'))
                          .distinct.count(:target_id)
       {
         labels:  weeks.map { |w| I18n.l(w.to_date, format: :short) },
@@ -125,11 +128,12 @@ module Teams
 
     # Daily pushes over the last ACTIVITY_DAYS days.
     def code_activity
-      days   = ((ACTIVITY_DAYS - 1).days.ago.to_date..Date.current).to_a
-      counts = push_logs.where(created_at: days.first.beginning_of_day..).group(:year, :month, :day).count
+      days   = ((local_today - (ACTIVITY_DAYS - 1))..local_today).to_a
+      counts = push_logs.where(created_at: days.first.in_time_zone(zone)..)
+                        .group(Arel.sql("(#{local_timestamp_sql('access_logs.created_at')})::date")).count
       {
         labels: days.map { |d| I18n.l(d, format: :short) },
-        pushes: days.map { |d| counts[[ d.year, d.month, d.day ]].to_i }
+        pushes: days.map { |d| counts[d].to_i }
       }
     end
 
@@ -137,9 +141,9 @@ module Teams
     def pr_trend
       weeks  = trend_weeks
       opened = pull_requests.where(created_at: weeks.first..)
-                            .group(Arel.sql("date_trunc('week', pull_requests.created_at)")).count
+                            .group(local_week_sql('pull_requests.created_at')).count
       merged = pull_requests.where(state_int: PullRequest::STATE_INT[:merged], closed_at: weeks.first..)
-                            .group(Arel.sql("date_trunc('week', pull_requests.closed_at)")).count
+                            .group(local_week_sql('pull_requests.closed_at')).count
       {
         labels: weeks.map { |w| I18n.l(w.to_date, format: :short) },
         opened: weeks.map { |w| week_value(opened, w) },
@@ -161,7 +165,7 @@ module Teams
       mine = open_tickets.where(assignee_id: user.id)
       {
         assigned: mine.count,
-        overdue:  mine.overdue_tickets.count,
+        overdue:  mine.overdue_tickets(local_today).count,
         created:  open_tickets.where(author_id: user.id).count,
         my_prs:   pull_requests.opened.where(author_id: user.id).count
       }
@@ -169,10 +173,22 @@ module Teams
 
     def trend_weeks
       @trend_weeks ||= begin
-        first = (TREND_WEEKS - 1).weeks.ago.beginning_of_week
+        first = (Time.current.in_time_zone(zone) - (TREND_WEEKS - 1).weeks).beginning_of_week
         (0...TREND_WEEKS).map { |i| first + i.weeks }
       end
     end
+
+    attr_reader :zone
+
+    def local_today = LocalDay.today(zone)
+
+    # A UTC timestamp column as the viewer's local wall-clock time
+    def local_timestamp_sql(column)
+      "(#{column} AT TIME ZONE 'UTC' AT TIME ZONE #{ActiveRecord::Base.connection.quote(zone.tzinfo.name)})"
+    end
+
+    # The viewer-local week a UTC timestamp column falls in
+    def local_week_sql(column) = Arel.sql("date_trunc('week', #{local_timestamp_sql(column)})")
 
     # date_trunc keys come back as Time; match on the week's date.
     def week_value(counts, week)

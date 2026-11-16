@@ -93,3 +93,14 @@ export function formatTooltip(date) {
     hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZoneName: "short"
   }).format(date)
 }
+
+// Tells the server the viewer's zone (the `tz` cookie, read by LocalDay) for
+// day-boundary logic: "today", "this week", per-day groupings. Rewritten only
+// when the system zone changes.
+export function syncTimeZoneCookie() {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  if (!zone) return
+  const current = document.cookie.split("; ").find(c => c.startsWith("tz="))?.slice(3)
+  if (current && decodeURIComponent(current) === zone) return
+  document.cookie = `tz=${encodeURIComponent(zone)}; path=/; max-age=31536000; SameSite=Lax`
+}

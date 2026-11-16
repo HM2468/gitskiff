@@ -117,7 +117,8 @@ class TeamTicketsController < ApplicationController
                                       :priority_id, :assignee_id, :parent_id, :repo_id,
                                       :sprint_id, collaborator_ids: []),
       ticket_field_values: field_value_params,
-      validate_values: true
+      validate_values: true,
+      time_zone: viewer_time_zone
     }).call
 
     respond_to do |format|

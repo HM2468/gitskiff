@@ -15,7 +15,7 @@ class ApplicationController < ActionController::Base
   before_action :require_password_change
 
   helper_method :current_user, :logged_in?, :current_team, :current_namespace_kind,
-                :current_namespace_path, :dashboard_path_for
+                :current_namespace_path, :dashboard_path_for, :viewer_time_zone
 
   def current_namespace_kind
     request.env['gitskiff.namespace_kind']
@@ -90,6 +90,17 @@ class ApplicationController < ActionController::Base
     return head(:forbidden) unless request.format.html?
 
     redirect_to profile_password_path(namespace: current_user.username), alert: t('profiles.password.change_required')
+  end
+
+  # The viewer's browser zone for day boundaries — today, this week, per-day
+  # groupings; instants stay UTC (see LocalDay). An explicit `timezone`
+  # parameter wins (date-paged endpoints), then the `tz` cookie
+  # lib/time_format.js keeps for plain page loads, then UTC.
+  def viewer_time_zone
+    @viewer_time_zone ||= begin
+      explicit = params[LocalDay::PARAM]
+      LocalDay.zone(LocalDay.iana?(explicit) ? explicit : cookies[LocalDay::COOKIE])
+    end
   end
 
   def set_locale

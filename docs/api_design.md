@@ -133,7 +133,7 @@ Endpoints call the same services, policies and scopes as the Web controllers and
 
 - **Single resource**: the serialized object, no envelope. `201 Created` responses set `Location` to the new resource's API URL.
 - **Collections**: a plain JSON array; pagination metadata goes in headers.
-- **Times**: ISO 8601 in UTC, e.g. `2026-11-16T07:35:51Z` (`Alba.backend = :active_support`; the server runs in UTC, clients convert to their own zone). Date-only values (ticket date fields, sprint start/end) are `YYYY-MM-DD` calendar dates with no zone.
+- **Times**: ISO 8601 in UTC, e.g. `2026-11-16T07:35:51Z` (`Alba.backend = :active_support`; the server runs in UTC, clients convert to their own zone). Calendar dates carry no zone: sprint start/end are `YYYY-MM-DD`; ticket date / datetime field values are the day's UTC midnight (e.g. `2026-11-16T00:00:00Z`) — read the date part, do not convert it.
 
 ### Pagination
 

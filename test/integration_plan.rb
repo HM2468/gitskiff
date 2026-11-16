@@ -98,6 +98,7 @@ module IntegrationPlan
           integration/team_tickets_create_test.rb
           integration/team_tickets_filter_test.rb
           integration/team_tickets_show_test.rb
+          integration/tickets/calendar_days_test.rb
           integration/tickets/recycle_bin_test.rb
           integration/tickets/tree_and_links_test.rb
           integration/tickets/config_test.rb
@@ -180,6 +181,7 @@ module IntegrationPlan
           unit/demo_ticket_notifications_test.rb
           unit/markdown_rendering_test.rb
           unit/time_helper_test.rb
+          unit/local_day_test.rb
           unit/compose_configuration_test.rb
           unit/sidekiq_cron_config_test.rb
           unit/cicd_schema_test.rb

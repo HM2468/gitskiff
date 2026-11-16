@@ -29,7 +29,7 @@ module Users
     # namespace: optional Namespace to narrow the list to (see #namespace_condition)
     def call(with_counts: false, namespace: nil)
       @namespace = namespace
-      list_params = params.slice(*FILTER_KEYS).merge(scope: SCOPES.fetch(scope))
+      list_params = params.slice(*FILTER_KEYS).merge(scope: SCOPES.fetch(scope), time_zone: params[:time_zone])
       tickets = ::Tickets::ListService.new(current_user, list_params).user_tickets
       tickets = tickets.where(tickets: namespace_condition) if @namespace
       @counts = phase_counts(tickets) if with_counts

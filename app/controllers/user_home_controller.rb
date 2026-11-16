@@ -48,7 +48,8 @@ class UserHomeController < ApplicationController
     @status = @filters[:status].presence || TICKET_STATUSES.keys.first
     return render_404 unless TICKET_SCOPES.include?(@scope) && TICKET_STATUSES.key?(@status)
 
-    service = ::Users::TicketsService.new(current_user, @filters.merge(scope: @scope, state: TICKET_STATUSES[@status].join(',')))
+    service = ::Users::TicketsService.new(current_user, @filters.merge(scope: @scope, state: TICKET_STATUSES[@status].join(','),
+                                                                       time_zone: viewer_time_zone))
     @tickets = service.call(with_counts: true)
                       .includes(:author, :assignee, :ticket_state, :ticket_type, :team, repo: :namespace)
                       .page(page_param).per(per_page_param)

@@ -169,7 +169,9 @@ class Ticket < ActiveRecord::Base
   # would fall after the sprint-managed due date.
   SPRINT_START_FIELD_KEYS = %w[cf_plan_started_at cf_started_at].freeze
 
-  scope :overdue_tickets, -> {
+  # Due date (a calendar day, see LocalDay) before +today+ — the viewer's
+  # local date; a ticket due today is not overdue yet.
+  scope :overdue_tickets, ->(today = Date.current) {
     joins(<<~SQL.squish)
       INNER JOIN ticket_fields f_deadline
         ON f_deadline.ticket_field_set_id = tickets.field_set_id
@@ -178,7 +180,7 @@ class Ticket < ActiveRecord::Base
         ON fv.ticket_id = tickets.id
        AND fv.field_id = f_deadline.id
     SQL
-      .where('fv.value_dt < ?', Time.current)
+      .where('fv.value_dt < ?', LocalDay.day_start(today))
   }
   scope :not_internal_repo, -> {
     joins('INNER JOIN repos ON repos.id = tickets.repo_id')

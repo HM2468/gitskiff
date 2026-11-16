@@ -9,7 +9,7 @@ class TeamHomeController < ApplicationController
 
   # GET /:team/home
   def index
-    @dashboard = Teams::DashboardService.new(current_user, @team).call
+    @dashboard = Teams::DashboardService.new(current_user, @team, zone: viewer_time_zone).call
   rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
     render_403
   end

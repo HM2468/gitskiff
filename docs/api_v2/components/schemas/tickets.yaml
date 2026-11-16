@@ -150,7 +150,8 @@ TicketFieldValue:
     value:
       description: >-
         Typed by `value_type`: number → number; date / datetime → date-time
-        string; boolean → boolean; user / enum / relation → integer id (user
+        string holding a calendar day at its UTC midnight (use the date part,
+        do not convert zones); boolean → boolean; user / enum / relation → integer id (user
         id, option id or ticket id); multi_enum → array of option ids; text /
         textarea / url → string.
       type: [string, number, integer, boolean, array, 'null']
