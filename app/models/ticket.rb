@@ -601,7 +601,7 @@ class Ticket < ActiveRecord::Base
   def sync_sprint_deadline!
     return unless sprint_managed_deadline?
 
-    write_datetime_field_value(DEADLINE_FIELD_KEY, sprint.end_date.end_of_day)
+    write_datetime_field_value(DEADLINE_FIELD_KEY, LocalDay.day_range(sprint.end_date).end)
     clear_stale_sprint_starts
   end
 

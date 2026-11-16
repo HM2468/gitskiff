@@ -87,7 +87,7 @@ create_ticket.call(
   phase:    'open',
   priority: 4,
   labels:   %w[bug],
-  fields:   { 'cf_deadline' => sprint.end_date.end_of_day },
+  fields:   { 'cf_deadline' => LocalDay.day_range(sprint.end_date).end },
   description: <<~MD
     A ticket moves through **states**: Todo → In progress → Done (or
     Canceled). Each state belongs to a phase — open, in progress, closed —
