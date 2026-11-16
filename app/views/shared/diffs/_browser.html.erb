@@ -47,22 +47,23 @@
       <span id="compare-fullscreen-exit-icon" class="hidden"><%= remix_icon(:fullscreen_exit, extra_class: 'text-lg') %></span>
       <span class="tooltip-tip tooltip-tip--below" id="compare-fullscreen-tip"><%= t('repos.compare.fullscreen') %></span>
     </button>
-    <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
+    <div class="relative flex-shrink-0" data-controller="dropdown">
       <button class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap"
-              data-action="click->diff-view#togglePanel">
+              data-action="click->dropdown#toggle">
         <%= remix_icon(:settings, extra_class: 'text-lg') %>
         <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.layout') %></span>
       </button>
-      <div class="diff-settings-panel hidden" data-diff-view-target="panel">
-        <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
-        <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
-          <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
+      <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden dropdown-menu-w-sm py-1">
+        <button type="button" class="dropdown-item"
+                data-action="click->diff-view#selectUnified">
+          <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0', data: { diff_view_target: 'unifiedCheck' }) %>
           <%= t('repos.commits.show.unified') %>
-        </div>
-        <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
-          <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
+        </button>
+        <button type="button" class="dropdown-item"
+                data-action="click->diff-view#selectSplit">
+          <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0 invisible', data: { diff_view_target: 'splitCheck' }) %>
           <%= t('repos.commits.show.split') %>
-        </div>
+        </button>
       </div>
     </div>
     <span class="text-gray-300">·</span>

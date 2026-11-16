@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["panel", "unifiedView", "splitView", "unifiedCheck", "splitCheck",
+  static targets = ["unifiedView", "splitView", "unifiedCheck", "splitCheck",
                     "fileTree", "sidebarPlaceholder", "sidebarFoldIcon", "sidebarUnfoldIcon", "sidebarTip"]
   static values  = { view: String, sidebarCollapsed: Boolean }
 
@@ -9,26 +9,6 @@ export default class extends Controller {
     if (this.hasUnifiedCheckTarget) {
       this.#applyView(this.viewValue || "unified", false)
     }
-    // Focusout alone cannot close the settings panel: the controller root
-    // spans the whole diff browser, so focus moving to another control
-    // inside it kept the panel open, and some browsers never focus the
-    // trigger button on click, so no focusout fires at all. Close it on
-    // any pointerdown outside its wrapper and on Escape, like dropdowns.
-    this._onPanelPointerDown = (e) => {
-      if (this.hasPanelTarget && !this.panelTarget.parentElement.contains(e.target)) {
-        this.#hidePanel()
-      }
-    }
-    this._onPanelKeydown = (e) => {
-      if (e.key === "Escape" && this.hasPanelTarget) this.#hidePanel()
-    }
-    document.addEventListener("pointerdown", this._onPanelPointerDown)
-    document.addEventListener("keydown", this._onPanelKeydown)
-  }
-
-  disconnect() {
-    document.removeEventListener("pointerdown", this._onPanelPointerDown)
-    document.removeEventListener("keydown", this._onPanelKeydown)
   }
 
   toggleSidebar() {
@@ -47,31 +27,21 @@ export default class extends Controller {
     }
   }
 
-  togglePanel() {
-    this.panelTarget.classList.toggle("hidden")
-  }
-
-  closePanel(e) {
-    // Keep the panel only while focus stays inside the settings wrapper
-    // (trigger button or panel items) — the wrapper is the panel's parent.
-    // Anything else inside the diff browser root must close it.
-    if (!this.panelTarget.parentElement.contains(e.relatedTarget)) {
-      this.#hidePanel()
-    }
-  }
-
-  selectUnified() {
+  selectUnified(event) {
     this.#applyView("unified")
-    this.#hidePanel()
+    this.#closeMenu(event)
   }
 
-  selectSplit() {
+  selectSplit(event) {
     this.#applyView("split")
-    this.#hidePanel()
+    this.#closeMenu(event)
   }
 
-  #hidePanel() {
-    this.panelTarget.classList.add("hidden")
+  // The layout items live in a shared dropdown (data-controller="dropdown");
+  // an item click lands inside that controller's element, so its outside-click
+  // handler ignores it — close the menu here, like other item-select actions.
+  #closeMenu(event) {
+    event.target.closest(".dropdown-menu")?.classList.add("hidden")
   }
 
   #applyView(view, updateUrl = true) {

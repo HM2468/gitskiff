@@ -823,7 +823,6 @@ body.sidebar-resizing {
 [data-dropdown-target~="menu"],
 [data-ref-selector-target~="panel"],
 [data-repo-sidebar-target~="fileSearchDropdown"],
-.diff-settings-panel,
 .cm-tooltip.cm-tooltip-autocomplete {
   background: var(--dropdown-background);
   border: 1px solid var(--dropdown-border);

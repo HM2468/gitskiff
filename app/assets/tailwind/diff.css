@@ -370,43 +370,6 @@
   text-align: center;
 }
 
-/*  Diff view toggle (layout settings panel) */
-.diff-settings-panel {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 0.25rem);
-  width: 15rem;
-  background: #fff;
-  border: 1px solid #d0d7de;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(140,149,159,0.2);
-  z-index: 50;
-  padding: 0.5rem 0;
-}
-.diff-settings-section-label {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: #57606a;
-  padding: 0.5rem 1rem 0.25rem;
-}
-.diff-settings-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 1rem;
-  font-size: var(--text-sm);
-  color: #24292f;
-  cursor: pointer;
-  user-select: none;
-}
-.diff-settings-item:hover { background: #f6f8fa; }
-.diff-settings-item .check-icon { width: 1rem; color: #24292f; }
-.diff-settings-divider {
-  border: none;
-  border-top: 1px solid #d0d7de;
-  margin: 0.25rem 0;
-}
-
 /* Compare / PR-files fullscreen mode: hide ALL chrome (top nav, repo nav,
    namespace sidebar, PR page head) — only the diff stats bar, file tree and
    diff area remain. */
