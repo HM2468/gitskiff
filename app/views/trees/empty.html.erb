@@ -1,9 +1,10 @@
-<%# Empty repository initialization prompt: quick-setup card with an
-    HTTPS / SSH clone-protocol toggle. The HTTPS URL is server-rendered in
-    every slot so the page stays correct without JS; the empty-setup
-    controller only swaps the URL text when the tab changes. Commands sit
-    in terminal-style dark windows (the source <pre> keeps real newlines
-    so the clipboard copies multi-line commands verbatim). %>
+<%# Empty repository initialization prompt: a protocol button pair, a
+    standalone clone-URL code block, then two command terminal windows.
+    The HTTPS URL is server-rendered in every slot so the page stays
+    correct without JS; the empty-setup controller only swaps the URL text
+    and the pressed button when the protocol changes. Commands sit in
+    terminal-style dark windows (the source <pre> keeps real newlines so
+    the clipboard copies multi-line commands verbatim). %>
 <%
   https_url   = @summary[:https_url]
   ssh_url     = @summary[:ssh_url]
@@ -11,42 +12,36 @@
   push_branch = @summary[:default_branch] || 'master'
 %>
 
+<%# No page hero and no card chrome: the protocol row and the terminal
+    windows sit straight on the page ground. %>
 <div class="max-w-3xl mx-auto px-4 py-8">
-  <div class="mb-6 text-center">
-    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white shadow-sm">
-      <%= remix_icon(:terminal, extra_class: 'text-xl text-gray-500') %>
-    </span>
-    <h2 class="page-title mt-3"><%= t('repos.empty.title') %></h2>
-    <p class="mt-1 text-sm text-gray-500"><%= t('repos.empty.subtitle') %></p>
-  </div>
-
-  <%# No overflow-hidden here on purpose: the header copy-button's tooltip
-      pops above the card top edge and must not be clipped. The header
-      rounds its own top corners instead. %>
-  <div class="js-empty-setup border border-gray-200 rounded-lg bg-white"
+  <div class="js-empty-setup space-y-6"
        data-controller="empty-setup"
        data-empty-setup-https-url-value="<%= https_url %>"
        data-empty-setup-ssh-url-value="<%= ssh_url %>">
 
-    <%# Protocol tabs + live clone URL %>
-    <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 rounded-t-lg border-b border-gray-200 bg-gray-50 px-4">
-      <div class="flex items-center gap-4 -mb-px">
+    <%# Protocol buttons above a standalone clone-URL code block — the same
+        dark window language as the command terminals below. The URL wraps
+        (break-all: spaceless string) instead of truncating, and the copy
+        button reads the URL text straight from the block. %>
+    <div class="space-y-2">
+      <div class="flex items-center gap-1" role="group" aria-label="<%= t('repos.empty.protocol') %>">
         <button type="button" aria-pressed="true"
-                class="border-b-2 px-1 py-2.5 text-sm tab-active"
+                class="btn btn-sm btn-secondary"
                 data-empty-setup-target="httpsTab"
                 data-action="empty-setup#selectHttps">HTTPS</button>
         <button type="button" aria-pressed="false"
-                class="border-b-2 px-1 py-2.5 text-sm tab-inactive hover:text-gray-700"
+                class="btn btn-sm btn-ghost"
                 data-empty-setup-target="sshTab"
                 data-action="empty-setup#selectSsh">SSH</button>
       </div>
-      <div class="flex min-w-0 items-center gap-2 py-2">
-        <code data-empty-setup-target="url" title="<%= https_url %>"
-              class="min-w-0 max-w-xs truncate rounded-md bg-gray-100 px-2 py-1 font-mono text-xs text-gray-600"><%= https_url %></code>
+      <div class="flex items-center gap-3 rounded-lg bg-slate-900 px-4 py-2.5">
+        <code data-empty-setup-target="url"
+              class="min-w-0 flex-1 break-all font-mono text-code text-sky-300"><%= https_url %></code>
         <%= render 'shared/clipboard_btn',
               source_selector: '[data-empty-setup-target="url"]',
               source_container: '.js-empty-setup',
-              btn_class: 'btn-icon btn-icon-sm btn-icon-ghost',
+              btn_class: 'btn-icon btn-icon-sm text-slate-400 hover:text-slate-100 hover:bg-white/10',
               icon: :copy, icon_class: 'text-sm', success_icon: true,
               tooltip_above: true %>
       </div>
@@ -55,7 +50,7 @@
     <%# Create a new repository. No overflow-hidden on the terminal window:
         the title-bar copy-button's tooltip pops above the window edge. The
         scroll area rounds its own bottom corners for the code clip. %>
-    <div class="js-clone-block border-b border-gray-200 px-5 py-4">
+    <div class="js-clone-block">
       <h3 class="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold text-gray-900">
         <span class="inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-gray-100 text-2xs font-medium text-gray-500">1</span>
         <span class="min-w-0 break-words"><%= t('repos.empty.new_repository') %></span>
@@ -88,7 +83,7 @@
     </div>
 
     <%# Push an existing repository %>
-    <div class="js-clone-block px-5 py-4">
+    <div class="js-clone-block">
       <h3 class="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold text-gray-900">
         <span class="inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-gray-100 text-2xs font-medium text-gray-500">2</span>
         <span class="min-w-0 break-words"><%= t('repos.empty.existing_repository') %></span>

@@ -1780,7 +1780,7 @@ en:
     empty:
       existing_repository: Push an existing repository
       new_repository: Create a new repository
-      subtitle: Initialize this repository via the command line
+      protocol: Clone protocol
       title: This repository is empty
     error:
       back: Back to repository

@@ -1622,7 +1622,7 @@ zh-CN:
     empty:
       existing_repository: 推送已有仓库
       new_repository: 新建仓库
-      subtitle: 通过命令行初始化这个仓库
+      protocol: 克隆协议
       title: 仓库是空的
     error:
       back: 返回仓库主页
