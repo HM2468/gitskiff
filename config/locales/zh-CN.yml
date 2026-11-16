@@ -64,6 +64,12 @@ zh-CN:
             name:
               taken_by_system_role: 与系统角色重名
           system_role_readonly: 系统角色不可编辑。
+        ticket:
+          attributes:
+            sprint_id:
+              completed: 不能是已完成的迭代
+              not_available: 不能关联迭代
+              not_in_team: 必须是工单所属团队的迭代
   admin:
     home:
       repositories_desc: 归档、修改可见性、转移或删除任意仓库。
@@ -2697,6 +2703,7 @@ zh-CN:
         restored: 工单已恢复。
         search_placeholder: 搜索工单标题
         show:
+          deadline_managed_hint: 由迭代管理
           description: 描述
           details: 详情
           no_description: 暂无描述。
@@ -3219,6 +3226,8 @@ zh-CN:
     question: 问题
     repo_issue: 仓库议题
   tickets:
+    errors:
+      deadline_managed_by_sprint: 截止日期由迭代管理，不能手动修改。
     form:
       assignee: 负责人
       boolean_hint: 勾选启用

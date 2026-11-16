@@ -68,6 +68,12 @@ en:
             name:
               taken_by_system_role: is already used by a system role
           system_role_readonly: System roles are read-only.
+        ticket:
+          attributes:
+            sprint_id:
+              completed: cannot be a completed sprint
+              not_available: cannot be scheduled into a sprint
+              not_in_team: must be a sprint of the ticket's team
   admin:
     home:
       repositories_desc: Archive, change visibility, transfer or delete any repository.
@@ -2962,6 +2968,7 @@ en:
         restored: Ticket has been restored.
         search_placeholder: Search ticket title
         show:
+          deadline_managed_hint: Managed by sprint
           description: Description
           details: Details
           no_description: No description provided.
@@ -3522,6 +3529,9 @@ en:
     question: Question
     repo_issue: Repo Issue
   tickets:
+    errors:
+      deadline_managed_by_sprint: Due date is managed by the sprint and cannot be
+        edited manually.
     form:
       assignee: Assignee
       boolean_hint: Check to enable

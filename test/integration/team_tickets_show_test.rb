@@ -83,4 +83,62 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
     assert_equal 'new body', ticket.description
     assert_equal Date.new(2027, 1, 15), ticket.field_value_for('cf_deadline').value_dt.to_date
   end
+
+  # -- sprint-managed due date -------------------------------------------------
+
+  def sprint_with_end_date
+    team.sprints.create!(title: "Sprint #{SecureRandom.hex(4)}",
+                         start_date: Date.new(2032, 3, 9), end_date: Date.new(2032, 3, 20))
+  end
+
+  test 'renders the due date read-only with a hint while a sprint owns it' do
+    fs = issue_field_set(team)
+    plan_start = fs.ticket_fields.find_by!(field_key: 'cf_plan_started_at')
+    ticket = create_ticket!(team:, user:, title: 'Sprint managed', field_set: fs)
+    ticket.update!(sprint: sprint_with_end_date)
+
+    get "/#{team.path}/tickets/#{ticket.id}"
+
+    assert_response :success
+    assert_select "[data-ticket-field-field-id-value='#{deadline_field(fs).id}']", 0,
+                  'the due date editor is hidden'
+    assert_select 'span', text: I18n.t('teams.dashboard.tickets.show.deadline_managed_hint')
+    # other fields keep their editors
+    assert_select "[data-ticket-field-field-id-value='#{plan_start.id}']"
+  end
+
+  test 'rejects a due date update while a sprint owns it' do
+    fs = issue_field_set(team)
+    deadline = deadline_field(fs)
+    ticket = create_ticket!(team:, user:, title: 'Locked deadline', field_set: fs)
+    ticket.update!(sprint: sprint_with_end_date)
+
+    put "/#{team.path}/tickets/#{ticket.id}", params: {
+      ticket_field_values: { deadline.id.to_s => '2030-01-15' }
+    }, as: :json
+
+    assert_response :unprocessable_entity
+    assert_equal I18n.t('tickets.errors.deadline_managed_by_sprint'), JSON.parse(response.body)['error']
+    assert_equal Date.new(2032, 3, 20), ticket.reload.field_value_for('cf_deadline').value_dt.to_date
+  end
+
+  test 'leaving the sprint through the switcher keeps the due date and re-enables edits' do
+    fs = issue_field_set(team)
+    deadline = deadline_field(fs)
+    ticket = create_ticket!(team:, user:, title: 'Sprint switch', field_set: fs)
+    ticket.update!(sprint: sprint_with_end_date)
+
+    put "/#{team.path}/tickets/#{ticket.id}", params: { ticket: { sprint_id: '' } }, as: :json
+
+    assert_response :success
+    assert_nil ticket.reload.sprint_id
+    assert_equal Date.new(2032, 3, 20), ticket.field_value_for('cf_deadline').value_dt.to_date
+
+    put "/#{team.path}/tickets/#{ticket.id}", params: {
+      ticket_field_values: { deadline.id.to_s => '2031-06-30' }
+    }, as: :json
+
+    assert_response :success
+    assert_equal Date.new(2031, 6, 30), ticket.reload.field_value_for('cf_deadline').value_dt.to_date
+  end
 end

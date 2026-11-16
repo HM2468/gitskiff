@@ -108,7 +108,9 @@
     summary: Update a sprint
     description: >-
       Changes only the keys sent (title, description, dates); the status changes through
-      start / complete in the Web UI. Needs sprint update permission.
+      start / complete in the Web UI. Needs sprint update permission. Changing
+      `end_date` cascades to every sprint ticket's managed due date; clearing it
+      leaves due dates unchanged.
     x-required-scope: team:write
     parameters:
       - $ref: '#/components/parameters/TeamNamespace'

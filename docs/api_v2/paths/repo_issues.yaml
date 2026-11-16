@@ -128,6 +128,8 @@
     summary: Update a repository issue
     description: Changes only the keys sent. Only the issue author may change it, and
       only with the Web permission to; readable issues the user may not change answer 403.
+      While a sprint with an end date is assigned, `field_values.cf_deadline` is managed
+      by the sprint and rejected with 422.
     x-required-scope: ticket:write
     parameters:
       - $ref: '#/components/parameters/NamespacePath'

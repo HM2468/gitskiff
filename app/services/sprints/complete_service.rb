@@ -13,7 +13,14 @@ module Sprints
 
       completed = false
       ActiveRecord::Base.transaction do
-        sprint.unfinished_tickets.update_all(sprint_id: target&.id, updated_at: Time.current)
+        if target
+          # Rollover re-adopts the tickets: due dates re-sync to the target
+          # sprint's end date via attach_tickets!
+          target.attach_tickets!(sprint.unfinished_tickets)
+        else
+          # Backlog: due dates keep their synced values
+          sprint.unfinished_tickets.update_all(sprint_id: nil, updated_at: Time.current)
+        end
         completed = sprint.complete!
         raise ActiveRecord::Rollback unless completed
       end

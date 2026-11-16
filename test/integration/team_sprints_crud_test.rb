@@ -133,4 +133,29 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/#{team.path}/home/sprints"
     assert_nil ticket.reload.sprint_id
   end
+
+  test 'end date changes cascade to sprint tickets; removal keeps their due dates' do
+    sprint = team.sprints.create!(title: "Cascade #{SecureRandom.hex(4)}",
+                                  start_date: '2032-01-05', end_date: '2032-01-18')
+    ticket = IntegrationTests::Fixtures.ticket(team:, user:, title: 'Cascade ticket')
+    ticket.update!(sprint:)
+    assert_equal Date.new(2032, 1, 18), ticket.reload.field_value_for('cf_deadline').value_dt.to_date
+
+    # a new end date re-syncs every sprint ticket's managed due date
+    patch "/#{team.path}/sprints/#{sprint.id}", params: { sprint: { end_date: '2032-02-28' } }, as: :json
+    assert_response :success
+    assert_equal Date.new(2032, 2, 28), ticket.reload.field_value_for('cf_deadline').value_dt.to_date
+
+    # clearing the end date leaves the synced due date in place
+    patch "/#{team.path}/sprints/#{sprint.id}", params: { sprint: { end_date: nil } }, as: :json
+    assert_response :success
+    assert_nil sprint.reload.end_date
+    assert_equal Date.new(2032, 2, 28), ticket.reload.field_value_for('cf_deadline').value_dt.to_date
+
+    # leaving the sprint keeps the due date (manual edits open up again)
+    patch "/#{team.path}/sprints/move_tickets", params: { ticket_ids: [ticket.id], sprint_id: '' }
+    assert_redirected_to "/#{team.path}/home/sprints"
+    assert_nil ticket.reload.sprint_id
+    assert_equal Date.new(2032, 2, 28), ticket.reload.field_value_for('cf_deadline').value_dt.to_date
+  end
 end

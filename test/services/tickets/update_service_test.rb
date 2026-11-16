@@ -70,4 +70,62 @@ class Tickets::UpdateServiceTest < ActiveSupport::TestCase
     assert resp.error?
     assert_equal 403, resp.http_status
   end
+
+  # -- sprint-managed due date -------------------------------------------------
+
+  def sprint_with_end_date
+    team.sprints.create!(title: "Sprint #{SecureRandom.hex(4)}",
+                         start_date: Date.new(2032, 3, 9), end_date: Date.new(2032, 3, 20))
+  end
+
+  test 'assigning a sprint through the service syncs the due date' do
+    sprint = sprint_with_end_date
+
+    resp = call(id: ticket.id, ticket: { sprint_id: sprint.id })
+
+    assert resp.success?, resp.message
+    assert_equal Date.new(2032, 3, 20),
+                 ticket.reload.field_value_for(Ticket::DEADLINE_FIELD_KEY).value_dt.to_date
+  end
+
+  test 'rejects a due date submission while the sprint owns it, rolling back the whole save' do
+    ticket.update!(sprint: sprint_with_end_date)
+
+    resp = call(
+      id: ticket.id,
+      ticket: { assignee_id: user.id },
+      ticket_field_values: [ { field_id: deadline.id, value: '2030-01-15' } ]
+    )
+
+    assert resp.error?
+    assert_equal 422, resp.http_status
+    assert_equal I18n.t('tickets.errors.deadline_managed_by_sprint'), resp.message
+    ticket.reload
+    # nothing of the rejected save may survive
+    assert_not_equal user.id, ticket.assignee_id
+    assert_equal Date.new(2032, 3, 20), ticket.field_value_for(Ticket::DEADLINE_FIELD_KEY).value_dt.to_date
+  end
+
+  test 'other attributes stay editable while the sprint owns the due date' do
+    ticket.update!(sprint: sprint_with_end_date)
+
+    resp = call(id: ticket.id, ticket: { title: 'still editable' })
+
+    assert resp.success?, resp.message
+    assert_equal 'still editable', ticket.reload.title
+  end
+
+  test 'leaving the sprint keeps the synced due date and re-enables manual edits' do
+    ticket.update!(sprint: sprint_with_end_date)
+
+    resp = call(id: ticket.id, ticket: { sprint_id: '' })
+
+    assert resp.success?, resp.message
+    assert_nil ticket.reload.sprint_id
+    assert_equal Date.new(2032, 3, 20), ticket.field_value_for(Ticket::DEADLINE_FIELD_KEY).value_dt.to_date
+
+    resp = call(id: ticket.id, ticket_field_values: [ { field_id: deadline.id, value: '2031-06-30' } ])
+    assert resp.success?, resp.message
+    assert_equal Date.new(2031, 6, 30), ticket.reload.field_value_for(Ticket::DEADLINE_FIELD_KEY).value_dt.to_date
+  end
 end

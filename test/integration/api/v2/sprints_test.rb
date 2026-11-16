@@ -196,4 +196,40 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
       assert_error api_patch("#{base}/sprints/999999999", { title: 'x' }), 404, 'not_found'
     end
   end
+
+  # end_date changes cascade to the sprint-managed due dates of sprint tickets
+  def test_end_date_changes_cascade_to_sprint_tickets
+    type = api_get("#{base}/ticket_types").json.find { |t| t['type_name'] != 'repo_issue' } ||
+           flunk("#{team_path} needs a team ticket type")
+    ticket = nil
+    with_sprint(start_date: '2032-01-05', end_date: '2032-01-18') do |sprint|
+      created = api_post("#{base}/tickets", { title: "itest cascade #{SecureRandom.hex(3)}", ticket_type_id: type['id'] })
+      assert_status 201, created
+      ticket = created.json
+
+      # joining the sprint syncs the due date to its end date
+      assert_status 200, api_patch("#{base}/tickets/#{ticket['ident']}", { sprint_id: sprint['id'] })
+      assert_equal Date.new(2032, 1, 18), managed_deadline_of(ticket).to_date
+
+      # a new end date re-syncs every sprint ticket
+      patched = api_patch("#{base}/sprints/#{sprint['id']}", { end_date: '2032-02-28' })
+      assert_status 200, patched
+      assert_matches_spec patched, :patch, SHOW
+      assert_equal Date.new(2032, 2, 28), managed_deadline_of(ticket).to_date
+
+      # clearing the end date leaves the due date untouched
+      cleared = api_patch("#{base}/sprints/#{sprint['id']}", { end_date: nil })
+      assert_status 200, cleared
+      assert_nil cleared.json['end_date']
+      assert_equal Date.new(2032, 2, 28), managed_deadline_of(ticket).to_date
+    ensure
+      api_delete("#{base}/tickets/#{ticket['ident']}") if ticket
+    end
+  end
+
+  private
+
+  def managed_deadline_of(api_ticket)
+    demo_team.tickets.find(api_ticket['id']).field_value_for(Ticket::DEADLINE_FIELD_KEY)&.value_dt
+  end
 end

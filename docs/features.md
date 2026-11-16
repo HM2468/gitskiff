@@ -172,6 +172,7 @@ in API v2), `T` = a team.
 |---------|-----|--------|-------|--------|
 | CRUD, start, complete | `T/home/sprints`, `T/sprints/*` | `listSprints`, `createSprint`, `getSprint`, `updateSprint`, `deleteSprint` | `test/integration/team_sprints_crud_test.rb`, `test/integration/api/v2/sprints_test.rb`, `test/models/sprint_test.rb` | ✅ |
 | Backlog planning, move tickets, reopen | `T/sprints/planning`, `T/sprints/move_tickets`, `T/sprints/:id/reopen` | — | `test/integration/sprints/planning_test.rb` | ✅ |
+| Ticket–sprint association: backlog scope, sprint-managed due dates ([rules](ticket_system.md#sprint-association)) | sprint switcher + read-only due date on `T/tickets/:id`; planning moves | `createTeamTicket` / `updateTeamTicket` (`sprint_id`), `updateSprint` (`end_date` cascade) | `test/models/ticket_test.rb`, `test/models/sprint_test.rb`, `test/integration/team_sprints_crud_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
 
 ## 13. Knowledge base
 

@@ -451,4 +451,58 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
     assert_error resp, 403, 'forbidden'
     assert_matches_spec resp, :patch, COMMENT
   end
+
+  # --- sprint-managed due date ---------------------------------------------
+
+  # Creates a sprint through the API under test and always deletes it again
+  def with_sprint(**attrs)
+    resp = api_post("#{base}/sprints", { title: "itest-#{SecureRandom.hex(4)}" }.merge(attrs))
+    assert_status 201, resp
+    sprint = resp.json
+    yield sprint
+  ensure
+    api_delete("#{base}/sprints/#{sprint['id']}") if sprint
+  end
+
+  def db_deadline_of(api_ticket)
+    team.tickets.find(api_ticket['id']).field_value_for(Ticket::DEADLINE_FIELD_KEY)&.value_dt
+  end
+
+  def test_sprint_assignment_manages_the_due_date
+    with_sprint(start_date: '2032-01-05', end_date: '2032-01-18') do |sprint|
+      with_ticket(sprint_id: sprint['id']) do |ticket, created|
+        assert_matches_spec created, :post, LIST
+        # created directly in the sprint: the due date is synced to its end
+        assert_equal Date.new(2032, 1, 18), db_deadline_of(ticket).to_date
+
+        # user submissions for the managed due date are rejected and roll
+        # back the whole save
+        url = "#{base}/tickets/#{ticket['ident']}"
+        denied = api_patch(url, { title: 'must not stick', field_values: { deadline_api_key => '2030-01-15' } })
+        assert_error denied, 422, 'validation_failed'
+        assert_matches_spec denied, :patch, SHOW
+        shown = api_get(url).tap { |r| assert_status 200, r }
+        assert_equal ticket['title'], shown.json['title'], 'the whole save rolled back'
+
+        # leaving the sprint keeps the synced due date and re-enables edits
+        assert_status 200, api_patch(url, { sprint_id: nil })
+        assert_equal Date.new(2032, 1, 18), db_deadline_of(ticket).to_date
+        edited = api_patch(url, { field_values: { deadline_api_key => '2033-05-05' } })
+        assert_status 200, edited
+        assert_equal Date.new(2033, 5, 5), db_deadline_of(ticket).to_date
+      end
+    end
+  end
+
+  def test_create_inside_a_sprint_rejects_a_due_date_submission
+    with_sprint(start_date: '2032-01-05', end_date: '2032-01-18') do |sprint|
+      before = team.tickets.count
+      resp = api_post("#{base}/tickets", { title: 'itest sprint deadline', ticket_type_id: a_type['id'],
+                                           sprint_id: sprint['id'],
+                                           field_values: { deadline_api_key => '2030-01-15' } })
+      assert_error resp, 422, 'validation_failed'
+      assert_matches_spec resp, :post, LIST
+      assert_equal before, team.tickets.count, 'no ticket row survives the rejected save'
+    end
+  end
 end

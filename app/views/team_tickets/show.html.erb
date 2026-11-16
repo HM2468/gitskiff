@@ -271,10 +271,13 @@
         <h2 class="text-sm font-semibold text-gray-700 mt-6 mb-3"><%= t('teams.dashboard.tickets.show.details') %></h2>
         <dl class="space-y-3">
           <% @custom_fields.each do |field| %>
+            <%# While the sprint owns the due date, the field renders read-only
+                with a hint — the sprint switcher above stays live %>
+            <% deadline_managed = field.field_key == Ticket::DEADLINE_FIELD_KEY && @ticket.sprint_managed_deadline? %>
             <div class="flex items-start gap-3 text-sm">
               <dt class="text-gray-500 w-24 flex-shrink-0 pt-1.5 truncate" title="<%= field.display_name %>"><%= field.display_name %></dt>
               <dd class="text-gray-900 min-w-0 break-words flex-1">
-                <% if @can_edit %>
+                <% if @can_edit && !deadline_managed %>
                   <div data-controller="ticket-field"
                        data-ticket-field-url-value="<%= ticket_route(:update, @ticket) %>"
                        data-ticket-field-field-id-value="<%= field.id %>"
@@ -283,6 +286,9 @@
                   </div>
                 <% else %>
                   <%= render 'team_tickets/custom_field_value', ticket: @ticket, field: field %>
+                  <% if deadline_managed %>
+                    <span class="text-xs text-gray-400"><%= t('teams.dashboard.tickets.show.deadline_managed_hint') %></span>
+                  <% end %>
                 <% end %>
               </dd>
             </div>

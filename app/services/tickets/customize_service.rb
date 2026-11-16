@@ -53,6 +53,16 @@ module Tickets
       return unless field
       return unless field.ticket_field_set_id == @ticket.field_set_id
 
+      # While the ticket's sprint owns the due date, user submissions for it
+      # are rejected (the raise rolls back the whole save); service-generated
+      # values (defaults, parent schedule inheritance) are dropped in favor
+      # of the sprint sync.
+      if field.field_key == Ticket::DEADLINE_FIELD_KEY && @ticket.sprint_managed_deadline?
+        raise TicketFields::FieldCommonError, I18n.t('tickets.errors.deadline_managed_by_sprint') unless fvp[:generated]
+
+        return
+      end
+
       raw_value = fvp[:value]
       fv = @ticket.field_values.find_or_initialize_by(field_id: field.id)
       fv.typed_value = coerce_value(field, raw_value)

@@ -130,11 +130,15 @@ class Ticket < ActiveRecord::Base
   validate :belong_repo_validate
 
   validate :collaborator_validate
+  validate :sprint_assignment_validate
   before_create :on_ticket_before_create
   before_save   :on_ticket_before_save
   after_create  :on_ticket_after_create
   after_update  :on_ticket_after_update
   after_save    :on_ticket_after_save
+  # Assigning a sprint takes over the due date (cf_deadline) while the sprint
+  # has an end date — sync immediately, like every save-driven sprint change.
+  after_save    :sync_sprint_deadline!, if: :saved_change_to_sprint_id?
   after_destroy :on_ticket_after_destroy
   after_commit  :on_ticket_commit
 
@@ -155,9 +159,15 @@ class Ticket < ActiveRecord::Base
   scope :progressing,         -> { joins(:ticket_state).where(ticket_states: { phase: 'progressing' }) }
   scope :not_finished,        -> { joins(:ticket_state).where(ticket_states: { phase: %w[open progressing] }) }
   scope :not_in_team,         -> { where(team_id: 0) }
+  # Backlog membership: not scheduled into any sprint
+  scope :unscheduled,         -> { where(sprint_id: nil) }
   DEADLINE_FIELD_ID = 1
   TITLE_FIELD_KEY = 'cf_title'.freeze
   DESCRIPTION_FIELD_KEY = 'cf_description'.freeze
+  DEADLINE_FIELD_KEY = 'cf_deadline'.freeze
+  # Both "start" fields are cleared by the sprint deadline sync when they
+  # would fall after the sprint-managed due date.
+  SPRINT_START_FIELD_KEYS = %w[cf_plan_started_at cf_started_at].freeze
 
   scope :overdue_tickets, -> {
     joins(<<~SQL.squish)
@@ -575,6 +585,47 @@ class Ticket < ActiveRecord::Base
     fv.save!
   end
 
+  # True while the ticket's sprint owns its due date: a sprint is assigned and
+  # that sprint has a scheduled end. Goes through the association, so a stale
+  # sprint_id (0 after a repo transfer) counts as unmanaged.
+  def sprint_managed_deadline?
+    sprint.present? && sprint.end_date.present?
+  end
+
+  # Syncs cf_deadline to the sprint end date (end of day) and clears start
+  # dates that would fall after it. No-op unless the deadline is
+  # sprint-managed. Runs from the after_save callback on sprint assignment and
+  # from Sprint#sync_ticket_deadlines! on end-date changes.
+  def sync_sprint_deadline!
+    return unless sprint_managed_deadline?
+
+    write_datetime_field_value(DEADLINE_FIELD_KEY, sprint.end_date.end_of_day)
+    clear_stale_sprint_starts
+  end
+
+  # write_core_field_value's value_dt twin: one row per (ticket, field),
+  # writing the column that matches the field's datetime storage.
+  def write_datetime_field_value(field_key, value)
+    field_id = field_id_for(field_key)
+    return if field_id.blank?
+
+    fv = ticket_field_values.find_or_initialize_by(field_id:)
+    return if fv.persisted? && fv.value_dt == value
+
+    fv.value_dt = value
+    fv.save!
+  end
+
+  def clear_stale_sprint_starts
+    deadline = field_value_for(DEADLINE_FIELD_KEY)&.value_dt
+    return if deadline.blank?
+
+    SPRINT_START_FIELD_KEYS.each do |key|
+      value = field_value_for(key)&.value_dt
+      write_datetime_field_value(key, nil) if value.present? && value > deadline
+    end
+  end
+
   def cancel_assigned(user)
     collaborator = ticket_collaborators.find_by_user_id(user.id)
     collaborator.destroy if collaborator.present?
@@ -643,6 +694,22 @@ class Ticket < ActiveRecord::Base
       errors.add(:base, "User '%{name}' does not have permission to be a collaborator" % { name: user.name }) unless allowed_ids.include?(user.id)
     end
     errors.add(:base, 'The assignee and collaborator cannot be the same person') if new_ids.include?(assignee_id)
+  end
+
+  # A sprint assignment must target a non-completed sprint of the ticket's own
+  # team; team-less (personal-repo) tickets never join sprints. Fires only on
+  # sprint_id CHANGE so completed sprints keep holding their closed tickets.
+  def sprint_assignment_validate
+    return unless will_save_change_to_sprint_id?
+    return if sprint_id.blank?
+
+    if team_id.to_i.zero?
+      errors.add(:sprint_id, :not_available)
+    elsif sprint.nil? || sprint.team_id != team_id
+      errors.add(:sprint_id, :not_in_team)
+    elsif sprint.status == 'completed'
+      errors.add(:sprint_id, :completed)
+    end
   end
 
   private

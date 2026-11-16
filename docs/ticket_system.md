@@ -77,6 +77,73 @@ branch drives PR close linkage on repo tickets). Presentation-only fields
 belong to custom fields. Pinned is NOT a field: it will be a ticket↔user
 many-to-many association.
 
+### Sprint-managed due date
+
+While a ticket's sprint exists and has an `end_date`, the sprint owns
+`cf_deadline` (model layer, `Ticket#sprint_managed_deadline?`):
+
+- Assigning the sprint (any write path: ticket update/create, planning bulk
+  move, complete rollover) syncs `cf_deadline` to `end_date` **end of day**;
+  a changed sprint `end_date` re-syncs every sprint ticket
+  (`Sprint#sync_ticket_deadlines!`). Clearing `end_date` leaves the due
+  dates untouched — the lock lifts by itself.
+- After each sync, `cf_plan_started_at` / `cf_started_at` values falling
+  after the new deadline are cleared (`nil`).
+- User submissions for `cf_deadline` are rejected with 422
+  (`Tickets::CustomizeService` guard), rolling back the whole save;
+  service-generated values (field defaults, parent schedule inheritance —
+  `generated: true`) are dropped in favor of the sprint value instead of
+  failing the save.
+- Leaving the sprint (backlog move, sprint delete, complete without
+  rollover) keeps the synced due date and re-enables manual edits. A sprint
+  without an `end_date` never manages the field.
+
+## Sprint Association
+
+A ticket belongs to at most one sprint (`tickets.sprint_id`, single FK — no
+multi-sprint membership). All association rules live in the model layer;
+services and controllers only call in.
+
+### Membership and backlog
+
+- Backlog membership is the `Ticket.unscheduled` scope (`sprint_id IS NULL`).
+  The planning backlog is that scope plus the open/progressing phase filter
+  (`Sprints::PlanningService`); scheduled tickets never appear in it.
+- Detaching to the backlog (planning move with a blank sprint, complete
+  without a rollover target, sprint delete) nulls `sprint_id` and keeps
+  every field value as-is.
+- Repo transfer writes `sprint_id: 0`, not `NULL` (historical quirk): the
+  scope SQL treats it as not-in-backlog exactly as before, and every
+  predicate goes through the `sprint` association, so it reads as unmanaged.
+
+### Assignment validation
+
+`Ticket#sprint_assignment_validate` fires only when `sprint_id` **changes**
+(`will_save_change_to_sprint_id?`):
+
+- the sprint must belong to the ticket's team — an unknown id fails the same
+  way (`:not_in_team`);
+- team-less (personal-repo) tickets never join sprints (`:not_available`);
+- the sprint must not be `completed` (`:completed`).
+
+Because the check is change-gated, a completed sprint permanently keeps the
+tickets that were inside it when it completed — re-saving them never fails.
+
+### Where the due-date sync runs
+
+Two entry points keep `cf_deadline` in step, one per write style:
+
+- **Save-driven writes** (ticket create/update through
+  `Tickets::CreateService` / `UpdateService`, any direct model save) hit the
+  `after_save` callback `sync_sprint_deadline!` on every `sprint_id` change.
+- **Bulk writes** (`update_all` bypasses callbacks): the planning move and
+  the complete-rollover go through `Sprint#attach_tickets!`, which assigns
+  the sprint and re-syncs its tickets in one step. Backlog detach stays with
+  the callers — the due date keeps its synced value there.
+- A changed `end_date` re-syncs from `Sprints::UpdateService`
+  (`Sprint#sync_ticket_deadlines!`, active tickets only, one ticket at a
+  time — the deadline `field_id` differs per ticket type).
+
 ## Query Patterns
 
 ```ruby

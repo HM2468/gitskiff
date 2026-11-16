@@ -51,6 +51,9 @@ module Tickets
         ticket.save!
 
         ::Tickets::CustomizeService.new(ticket, field_values, team).create_extra
+        # The sprint sync is the final word over any generated deadline value
+        # and rule-4 start clearing must see the final start values.
+        ticket.sync_sprint_deadline!
       end
 
       success(payload: { ticket: })
@@ -122,7 +125,9 @@ module Tickets
       field_set.ticket_fields.where.not(default_value: [ nil, '' ]).map do |field|
         next if provided_ids.include?(field.id)
 
-        { field_id: field.id, value: field.default_value }
+        # generated: internal value — the CustomizeService sprint-deadline
+        # guard drops it instead of rejecting the save
+        { field_id: field.id, value: field.default_value, generated: true }
       end.compact
     end
 

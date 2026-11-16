@@ -51,6 +51,27 @@ class Sprint < ActiveRecord::Base
     tickets.active.joins(:ticket_state).where.not(ticket_states: { phase: %w[closed rejected] })
   end
 
+  # Bulk-assigns tickets to this sprint and syncs their sprint-managed due
+  # dates. Used by the planning move and the complete-rollover paths, whose
+  # update_all bypasses the Ticket after_save sync. Detaching to the backlog
+  # stays with the callers: the due date keeps its synced value there.
+  # +relation+ is a ticket scope already constrained by the caller.
+  def attach_tickets!(relation)
+    moved = relation.update_all(sprint_id: id, updated_at: Time.current)
+    sync_ticket_deadlines! if end_date.present?
+    moved
+  end
+
+  # Re-syncs the due date of every active ticket in this sprint to end_date
+  # (end of day), clearing start dates that would fall after it. No-op when
+  # end_date is blank.
+  def sync_ticket_deadlines!
+    return if end_date.blank?
+
+    tickets.active.includes(:ticket_field_values, ticket_type: :ticket_fields)
+           .find_each(&:sync_sprint_deadline!)
+  end
+
   def total_count
     tickets.active.count
   end

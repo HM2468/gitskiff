@@ -110,6 +110,7 @@ module IntegrationPlan
           integration/accounts/events_feed_test.rb
           integration/repos/code_pages_test.rb
           models/sprint_test.rb
+          models/ticket_test.rb
           integration/team_sprints_crud_test.rb
           integration/sprints/planning_test.rb
           integration/api/v2/sprints_test.rb

@@ -277,4 +277,67 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
     # CustomizeService also guards: field must belong to the ticket's field set.
     refute TicketFieldValue.exists?(field_id: other_field.id)
   end
+
+  # -- sprint-managed due date -------------------------------------------------
+
+  def sprint_with_end_date
+    team.sprints.create!(title: "Sprint #{SecureRandom.hex(4)}",
+                         start_date: Date.new(2032, 3, 9), end_date: Date.new(2032, 3, 20))
+  end
+
+  test 'creates a ticket directly in a sprint and syncs its due date' do
+    sprint = sprint_with_end_date
+
+    resp = call(ticket: { title: 'test in sprint', field_set_id: field_set.id, sprint_id: sprint.id })
+
+    assert resp.success?, resp.message
+    deadline = resp.payload[:ticket].field_value_for(Ticket::DEADLINE_FIELD_KEY)&.value_dt
+    assert_equal Date.new(2032, 3, 20), deadline.to_date
+    assert_equal [ 23, 59 ], [ deadline.hour, deadline.min ]
+  end
+
+  test 'rejects a due date submission when creating inside a sprint' do
+    sprint = sprint_with_end_date
+    resp = nil
+
+    assert_no_difference -> { team.tickets.count } do
+      resp = call(
+        ticket: { title: 'test sprint deadline', field_set_id: field_set.id, sprint_id: sprint.id },
+        ticket_field_values: [ { field_id: deadline.id, value: '2030-01-15' } ]
+      )
+    end
+
+    assert resp.error?
+    assert_equal 422, resp.http_status
+    assert_equal I18n.t('tickets.errors.deadline_managed_by_sprint'), resp.message
+  end
+
+  test 'drops the inherited parent deadline in favor of the sprint due date' do
+    parent = create_ticket!(team:, user:, title: 'test sprint parent')
+    sprint = sprint_with_end_date
+
+    resp = call(ticket: { title: 'test sprint child', field_set_id: field_set.id,
+                          parent_id: parent.id, sprint_id: sprint.id })
+
+    assert resp.success?, resp.message
+    deadline = resp.payload[:ticket].field_value_for(Ticket::DEADLINE_FIELD_KEY)&.value_dt
+    parent_deadline = parent.reload.field_value_for(Ticket::DEADLINE_FIELD_KEY)&.value_dt
+    assert_equal Date.new(2032, 3, 20), deadline.to_date
+    assert_not_equal parent_deadline.to_date, deadline.to_date, 'the sprint value wins over the inherited one'
+  end
+
+  test 'clears a stale plan start when creating inside a sprint' do
+    plan_start = field_set.ticket_fields.find_by!(field_key: 'cf_plan_started_at')
+    sprint = sprint_with_end_date
+
+    resp = call(
+      ticket: { title: 'test stale start', field_set_id: field_set.id, sprint_id: sprint.id },
+      ticket_field_values: [ { field_id: plan_start.id, value: '2032-04-15' } ]
+    )
+
+    assert resp.success?, resp.message
+    ticket = resp.payload[:ticket]
+    assert_nil ticket.field_value_for('cf_plan_started_at')&.value_dt, 'a start after the sprint due date is cleared'
+    assert_equal Date.new(2032, 3, 20), ticket.field_value_for(Ticket::DEADLINE_FIELD_KEY).value_dt.to_date
+  end
 end

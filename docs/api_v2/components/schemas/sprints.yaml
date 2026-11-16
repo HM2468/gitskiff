@@ -62,7 +62,11 @@ SprintCreate:
       description: YYYY-MM-DD, not before `start_date`
 SprintUpdate:
   type: object
-  description: Only the keys sent are changed; `null` clears description and dates
+  description: >-
+    Only the keys sent are changed; `null` clears description and dates. Changing
+    `end_date` cascades to every sprint ticket's managed due date (start dates
+    falling after it are cleared); clearing it leaves due dates unchanged and
+    lifts the lock on manual edits.
   properties:
     title:
       type: string

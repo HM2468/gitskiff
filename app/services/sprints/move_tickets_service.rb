@@ -16,8 +16,14 @@ module Sprints
       target = resolve_target
       return error(I18n.t('sprints.errors.invalid_move_target'), http_status: 422) if target == :invalid
 
-      moved = team.tickets.active.where(id: ids)
-                  .update_all(sprint_id: target&.id, updated_at: Time.current)
+      moved = if target
+                # attach_tickets! syncs the sprint-managed due dates
+                target.attach_tickets!(team.tickets.active.where(id: ids))
+              else
+                # Backlog: the due date keeps its synced value, manual edits
+                # become possible again
+                team.tickets.active.where(id: ids).update_all(sprint_id: nil, updated_at: Time.current)
+              end
       success(payload: { moved_count: moved, sprint: target },
               message: I18n.t('sprints.planning.moved', count: moved))
     rescue Pundit::OutOfTeam, Pundit::UnActiveMemberError

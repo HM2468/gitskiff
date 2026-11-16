@@ -28,7 +28,7 @@ module Sprints
     # closed/rejected tickets have nothing left to plan.
     def backlog_tickets
       scope = TeamPolicy::Scope.new(current_user, team).resolve_tickets
-                               .where(sprint_id: nil)
+                               .unscheduled
                                .joins(:ticket_state).where(ticket_states: { phase: %w[open progressing] })
                                .includes(:ticket_state, :ticket_type, :assignee, :repo)
       scope = filter_title(scope)

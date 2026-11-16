@@ -144,7 +144,9 @@
     summary: Update a team ticket
     description: >-
       Changes only the keys sent; the ticket type cannot change. Only the ticket author may
-      change it, and only with the Web permission to; otherwise 403.
+      change it, and only with the Web permission to; otherwise 403. While a sprint with
+      an end date is assigned, `field_values.cf_deadline` is managed by the sprint and
+      rejected with 422.
     x-required-scope: ticket:write
     parameters:
       - $ref: '#/components/parameters/TeamNamespace'

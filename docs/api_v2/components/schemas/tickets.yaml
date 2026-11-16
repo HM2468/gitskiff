@@ -339,7 +339,9 @@ TicketCreate:
         type: integer
     sprint_id:
       type: [integer, 'null']
-      description: A non-completed sprint of the team
+      description: A non-completed sprint of the team. Assigning a sprint with an
+        end date syncs the ticket's due date to it (end of day) and locks manual
+        due-date edits until the ticket leaves the sprint
     parent_ident:
       type: string
       description: Create as a sub-ticket of this team ticket (not a repository issue)
@@ -379,7 +381,9 @@ RepoIssueCreate:
     sprint_id:
       type: [integer, 'null']
       description: A non-completed sprint of the team (team repositories only; personal
-        repositories have no sprints and answer 422)
+        repositories have no sprints and answer 422). Assigning a sprint with an
+        end date syncs the ticket's due date to it (end of day) and locks manual
+        due-date edits until the ticket leaves the sprint
     field_values:
       $ref: '#/components/schemas/TicketFieldValuesInput'
 
@@ -409,7 +413,9 @@ RepoIssueUpdate:
         type: integer
     sprint_id:
       type: [integer, 'null']
-      description: null removes the issue from its sprint (team repositories only)
+      description: null removes the issue from its sprint, keeping its due date
+        (team repositories only). Assigning a sprint with an end date syncs the
+        due date to it (end of day) and locks manual due-date edits
     field_values:
       $ref: '#/components/schemas/TicketFieldValuesInput'
 
@@ -422,6 +428,8 @@ TicketFieldValuesInput:
     `boolean` as true / false; `user` a user id; `enum` / `relation` an option id;
     `multi_enum` an array of option ids; text types a string. null clears a value.
     Errors are reported in `details` under `field_values.<api_key>`.
+    `cf_deadline` is managed by the sprint while the ticket's sprint has an end
+    date: sending it is rejected with 422 (remove the ticket from its sprint first).
   additionalProperties: true
   example:
     cf_deadline: '2026-10-31'
