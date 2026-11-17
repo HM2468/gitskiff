@@ -1778,9 +1778,21 @@ en:
       no_contributors_desc: There are no commits on this branch yet.
       title: Contributors (%{count})
     empty:
+      connect: Connect to this repository
+      description: No files or commits yet. Choose one of the options below to push
+        your first commit from your computer.
       existing_repository: Push an existing repository
+      existing_repository_hint: Already have a local Git repository? Run these commands
+        from its directory. If origin already exists, use git remote set-url origin
+        instead of git remote add origin.
+      https: HTTPS
+      https_hint: Use HTTPS with your account credentials or a personal access token.
       new_repository: Create a new repository
+      new_repository_hint: Starting from scratch? Clone this repository, add a README,
+        and push your first commit.
       protocol: Clone protocol
+      ssh: SSH
+      ssh_hint: Use SSH after adding an SSH key to your account.
       title: This repository is empty
     error:
       back: Back to repository

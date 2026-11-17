@@ -1036,3 +1036,15 @@ body.sidebar-resizing {
   top: auto !important;
   bottom: calc(100% + 2px) !important;
 }
+
+@layer components {
+  .gs-protocol-switch {
+    @apply inline-flex gap-1 rounded-lg border border-gray-200 bg-gray-100 p-1;
+  }
+  .gs-protocol-option {
+    @apply rounded-md text-gray-600 hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2;
+  }
+  .gs-protocol-option[aria-pressed="true"] {
+    @apply border-gray-200 bg-white text-sky-700 shadow-sm;
+  }
+}

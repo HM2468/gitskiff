@@ -1,10 +1,3 @@
-<%# Empty repository initialization prompt: a protocol button pair, a
-    standalone clone-URL code block, then two command terminal windows.
-    The HTTPS URL is server-rendered in every slot so the page stays
-    correct without JS; the empty-setup controller only swaps the URL text
-    and the pressed button when the protocol changes. Commands sit in
-    terminal-style dark windows (the source <pre> keeps real newlines so
-    the clipboard copies multi-line commands verbatim). %>
 <%
   https_url   = @summary[:https_url]
   ssh_url     = @summary[:ssh_url]
@@ -12,36 +5,39 @@
   push_branch = @summary[:default_branch] || 'master'
 %>
 
-<%# No page hero and no card chrome: the protocol row and the terminal
-    windows sit straight on the page ground. %>
-<div class="max-w-3xl mx-auto px-4 py-8">
+<% content_for :full_width_main, true %>
+<div class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8">
+  <header class="mb-8 space-y-2">
+    <h1 class="page-title"><%= t('repos.empty.title') %></h1>
+    <p class="text-sm text-gray-600"><%= t('repos.empty.description') %></p>
+  </header>
   <div class="js-empty-setup space-y-6"
        data-controller="empty-setup"
        data-empty-setup-https-url-value="<%= https_url %>"
        data-empty-setup-ssh-url-value="<%= ssh_url %>">
 
-    <%# Protocol buttons above a standalone clone-URL code block — the same
-        dark window language as the command terminals below. The URL wraps
-        (break-all: spaceless string) instead of truncating, and the copy
-        button reads the URL text straight from the block. %>
-    <div class="space-y-4">
-      <div class="flex items-center gap-1" role="group" aria-label="<%= t('repos.empty.protocol') %>">
+    <%# Keep the live clone URL visible and available to the copy button. %>
+    <div class="space-y-3">
+      <h2 class="section-title"><%= t('repos.empty.connect') %></h2>
+      <div class="gs-protocol-switch" role="group" aria-label="<%= t('repos.empty.protocol') %>">
         <button type="button" aria-pressed="true"
-                class="btn btn-sm btn-secondary"
+                class="btn gs-protocol-option"
                 data-empty-setup-target="httpsTab"
-                data-action="empty-setup#selectHttps">HTTPS</button>
+                data-action="empty-setup#selectHttps"><%= t('repos.empty.https') %></button>
         <button type="button" aria-pressed="false"
-                class="btn btn-sm btn-ghost"
+                class="btn gs-protocol-option"
                 data-empty-setup-target="sshTab"
-                data-action="empty-setup#selectSsh">SSH</button>
+                data-action="empty-setup#selectSsh"><%= t('repos.empty.ssh') %></button>
       </div>
-      <div class="flex items-center gap-3 rounded-lg bg-slate-900 px-4 py-2.5">
+      <p class="text-sm text-gray-600" data-empty-setup-target="httpsHint"><%= t('repos.empty.https_hint') %></p>
+      <p class="text-sm text-gray-600" data-empty-setup-target="sshHint" hidden><%= t('repos.empty.ssh_hint') %></p>
+      <div class="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5">
         <code data-empty-setup-target="url"
-              class="min-w-0 flex-1 break-all font-mono text-code text-sky-300"><%= https_url %></code>
+              class="min-w-0 flex-1 break-all font-mono text-code text-gray-900"><%= https_url %></code>
         <%= render 'shared/clipboard_btn',
               source_selector: '[data-empty-setup-target="url"]',
               source_container: '.js-empty-setup',
-              btn_class: 'btn-icon btn-icon-sm text-slate-400 hover:text-slate-100 hover:bg-white/10',
+              btn_class: 'btn-icon btn-icon-sm text-gray-500 hover:text-gray-900 hover:bg-gray-200',
               icon: :copy, icon_class: 'text-sm', success_icon: true,
               tooltip_above: true %>
       </div>
@@ -51,10 +47,10 @@
         the title-bar copy-button's tooltip pops above the window edge. The
         scroll area rounds its own bottom corners for the code clip. %>
     <div class="js-clone-block">
-      <h3 class="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold text-gray-900">
-        <span class="inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-gray-100 text-2xs font-medium text-gray-500">1</span>
+      <h2 class="section-title mb-2">
         <span class="min-w-0 break-words"><%= t('repos.empty.new_repository') %></span>
-      </h3>
+      </h2>
+      <p class="mb-3 text-sm text-gray-600"><%= t('repos.empty.new_repository_hint') %></p>
       <div class="rounded-lg bg-slate-900">
         <div class="flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2">
           <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
@@ -84,10 +80,10 @@
 
     <%# Push an existing repository %>
     <div class="js-clone-block">
-      <h3 class="mb-3 flex min-w-0 items-center gap-2 text-sm font-semibold text-gray-900">
-        <span class="inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-gray-100 text-2xs font-medium text-gray-500">2</span>
+      <h2 class="section-title mb-2">
         <span class="min-w-0 break-words"><%= t('repos.empty.existing_repository') %></span>
-      </h3>
+      </h2>
+      <p class="mb-3 text-sm text-gray-600"><%= t('repos.empty.existing_repository_hint') %></p>
       <div class="rounded-lg bg-slate-900">
         <div class="flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2">
           <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>

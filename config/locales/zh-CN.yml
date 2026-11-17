@@ -1620,9 +1620,18 @@ zh-CN:
       no_contributors_desc: 该分支尚无提交记录。
       title: 贡献者列表 (%{count})
     empty:
+      connect: 连接到此仓库
+      description: 仓库中还没有文件或提交。请选择下方一种方式，从电脑推送首次提交。
       existing_repository: 推送已有仓库
+      existing_repository_hint: 已有本地 Git 仓库？请在该仓库目录中运行以下命令。如果 origin 已存在，请将 git remote
+        add origin 改为 git remote set-url origin。
+      https: HTTPS
+      https_hint: 使用 HTTPS，通过账号凭据或个人访问令牌进行身份验证。
       new_repository: 新建仓库
+      new_repository_hint: 从零开始？克隆此仓库，添加 README，然后推送首次提交。
       protocol: 克隆协议
+      ssh: SSH
+      ssh_hint: 使用 SSH 前，请先在账号设置中添加 SSH 公钥。
       title: 仓库是空的
     error:
       back: 返回仓库主页

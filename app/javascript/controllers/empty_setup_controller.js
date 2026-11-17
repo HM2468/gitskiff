@@ -4,7 +4,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = [ "url", "httpsTab", "sshTab" ]
+  static targets = [ "url", "httpsTab", "sshTab", "httpsHint", "sshHint" ]
   static values = { httpsUrl: String, sshUrl: String }
 
   selectHttps() {
@@ -15,19 +15,17 @@ export default class extends Controller {
     this._apply(this.sshUrlValue, this.sshTabTarget, this.httpsTabTarget)
   }
 
-  // The pressed button reads as selected: btn-secondary (bordered) over
-  // btn-ghost (transparent), plus the aria-pressed state.
+  // CSS follows aria-pressed to keep the visual and accessible state aligned.
   _apply(url, activeTab, inactiveTab) {
     this.urlTargets.forEach(node => {
       node.textContent = url
       // Keep the truncation tooltip (if any) in sync with the swapped URL.
       if (node.hasAttribute("title")) node.setAttribute("title", url)
     })
-    activeTab.classList.add("btn-secondary")
-    activeTab.classList.remove("btn-ghost")
     activeTab.setAttribute("aria-pressed", "true")
-    inactiveTab.classList.add("btn-ghost")
-    inactiveTab.classList.remove("btn-secondary")
     inactiveTab.setAttribute("aria-pressed", "false")
+    const https = activeTab === this.httpsTabTarget
+    this.httpsHintTarget.hidden = !https
+    this.sshHintTarget.hidden = https
   }
 }
