@@ -41,6 +41,9 @@
    it is only for spaceless strings such as fingerprints and hashes. */
 @layer base {
   body { overflow-wrap: break-word; }
+  /* Native checkboxes, radios and ranges take the theme's control accent
+     (inherited, so never set accent-* utilities on a control) */
+  :root { accent-color: var(--control-accent); }
 }
 
 /*  Markdown / Prose — colors are the --md-* tokens (:root defaults; the
@@ -264,6 +267,10 @@
   --btn-danger-hover-bg: var(--color-red-50);
   --btn-danger-hover-border: var(--color-red-200);
   --btn-focus-ring: var(--color-primary);
+  /* Selected form controls: switch "on", checked checkboxes / radios
+     (accent-color below). Follows the accent buttons in every theme. */
+  --control-accent: var(--btn-accent-bg);
+  --switch-off-bg: var(--color-gray-200);
   /* Folders in trees and listings (.repo-folder-* / .kb-folder-*). Repo
      folders read as code (blue), knowledge-base folders as documents
      (amber); themes retune both families, never merge them. */
@@ -969,6 +976,44 @@ body.sidebar-resizing {
   /* Footer link row at the bottom of a panel */
   .dropdown-footer {
     @apply border-t border-gray-100 px-3 py-2 text-center;
+  }
+
+  /*  On/off switch (shared/_switch and inline toggles): a visually hidden
+      `peer sr-only` checkbox followed by <span class="switch-track">. Size
+      and knob travel are fixed here; the "on" color is the theme's
+      --control-accent. */
+  .switch-track {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background-color: var(--switch-off-bg);
+    transition: background-color 0.2s;
+  }
+  .switch-track::after {
+    content: "";
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    transition: transform 0.2s;
+  }
+  .peer:checked ~ .switch-track { background-color: var(--control-accent); }
+  .peer:checked ~ .switch-track::after { transform: translateX(1rem); }
+  .peer:focus-visible ~ .switch-track {
+    outline: 2px solid var(--btn-focus-ring);
+    outline-offset: 1px;
+  }
+  .peer:disabled ~ .switch-track { opacity: 0.5; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    .switch-track,
+    .switch-track::after { transition: none; }
   }
 
   /*  Buttons */

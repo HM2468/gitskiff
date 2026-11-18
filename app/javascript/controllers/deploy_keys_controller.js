@@ -110,14 +110,14 @@ export default class extends Controller {
                 data-action="click->deploy-keys#toggleEnabled"
                 data-ref-id="${item.id}"
                 data-enabled="${item.enabled}"
-                class="text-xs text-gray-500 hover:text-sky-600 border border-gray-200 rounded px-2 py-1 transition-colors">
-          <i class="${lockIcon} text-sm"></i>
+                class="btn-icon btn-icon-sm btn-icon-outline">
+          <i class="${lockIcon}"></i>
         </button>
         <button type="button"
                 data-action="click->deploy-keys#remove"
                 data-ref-id="${item.id}"
-                class="text-gray-400 hover:text-red-500 transition-colors">
-          <i class="ri-delete-bin-line text-base"></i>
+                class="btn-icon btn-icon-sm btn-icon-ghost btn-icon-hover-danger">
+          <i class="ri-delete-bin-line"></i>
         </button>
       </div>
     `

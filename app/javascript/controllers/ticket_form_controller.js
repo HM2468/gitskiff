@@ -155,7 +155,7 @@ export default class extends Controller {
       case "boolean":
         return `<div>${label}
           <label class="flex h-10 items-center gap-2 text-sm text-gray-700">
-            <input type="checkbox" name="${name}" value="true" class="h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500">
+            <input type="checkbox" name="${name}" value="true" class="h-4 w-4 rounded border-gray-300">
             <span class="text-gray-500">${this.esc(field.placeholder || "")}</span>
           </label></div>`
       case "enum":

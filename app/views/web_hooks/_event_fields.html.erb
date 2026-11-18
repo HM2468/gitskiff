@@ -14,7 +14,7 @@
           <label class="flex items-start gap-2 cursor-pointer" title="<%= key %>">
             <input type="checkbox" name="web_hook[event_keys][]" value="<%= key %>"
                    <%= 'checked' if !hook.persisted? || hook.event_keys&.include?(key) %>
-                   class="mt-0.5 rounded border-gray-300 text-sky-600 focus:ring-sky-500 focus:ring-offset-0">
+                   class="mt-0.5 rounded border-gray-300">
             <span class="min-w-0 flex-1 break-words text-sm text-gray-700"><%= EventBus::Registry.label(key) %></span>
           </label>
         <% end %>

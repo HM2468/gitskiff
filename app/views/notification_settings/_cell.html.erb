@@ -1,5 +1,5 @@
 <%# locals: cell (UserSettings::Cell or nil), update_path, master_enabled %>
-<% checkbox_class = 'rounded border-gray-300 text-sky-600 focus:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-50' %>
+<% checkbox_class = 'rounded border-gray-300 disabled:cursor-not-allowed disabled:opacity-50' %>
 <% if cell.nil? %>
   <span class="text-gray-300" title="<%= t('notification_settings.not_available') %>">—</span>
 <% elsif cell.locked %>

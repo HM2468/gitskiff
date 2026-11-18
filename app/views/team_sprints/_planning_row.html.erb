@@ -7,7 +7,7 @@
      data-ticket-id="<%= ticket.id %>">
   <% if can_move %>
     <input type="checkbox"
-           class="planning-checkbox h-4 w-4 flex-shrink-0 rounded border-gray-300 accent-blue-600 <%= 'hidden' if mode == :sprint %>"
+           class="planning-checkbox h-4 w-4 flex-shrink-0 rounded border-gray-300 <%= 'hidden' if mode == :sprint %>"
            data-sprint-planning-target="checkbox"
            data-action="sprint-planning#toggleSelection"
            data-ticket-id="<%= ticket.id %>">

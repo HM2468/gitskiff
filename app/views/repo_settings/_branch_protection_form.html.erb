@@ -32,7 +32,7 @@
               <input type="hidden" name="branch_protection_policy[state]" value="disabled">
               <input type="checkbox" name="branch_protection_policy[state]" value="active"
                      class="sr-only peer" <%= 'checked' unless policy.state_disabled? %>>
-              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-(--color-primary) transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+              <span class="switch-track"></span>
             </label>
           </div>
         </div>
@@ -189,7 +189,7 @@
                    <%= 'checked' if policy.require_pull_request %>
                    data-branch-protection-target="requirePr"
                    data-action="change->branch-protection#refresh">
-            <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-(--color-primary) transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+            <span class="switch-track"></span>
           </label>
         </div>
         <p class="text-xs text-gray-500 -mt-2"><%= t('repos.settings.branch_protection.require_pull_request') %></p>
@@ -221,7 +221,7 @@
             ].each do |field, label| %>
               <label class="flex items-center gap-2 text-sm text-gray-700">
                 <%= hidden_field_tag "branch_protection_policy[#{field}]", '0' %>
-                <%= check_box_tag "branch_protection_policy[#{field}]", '1', policy.public_send(field), class: 'rounded border-gray-300 text-sky-600 focus:ring-sky-500' %>
+                <%= check_box_tag "branch_protection_policy[#{field}]", '1', policy.public_send(field), class: 'rounded border-gray-300' %>
                 <span><%= label %></span>
               </label>
             <% end %>
@@ -229,7 +229,7 @@
             <label class="flex items-center gap-2 text-sm text-gray-700">
               <%= hidden_field_tag 'branch_protection_policy[require_status_checks]', '0' %>
               <%= check_box_tag 'branch_protection_policy[require_status_checks]', '1', policy.require_status_checks,
-                    class: 'rounded border-gray-300 text-sky-600 focus:ring-sky-500',
+                    class: 'rounded border-gray-300',
                     data: { branch_protection_target: 'requireStatusChecks', action: 'change->branch-protection#refresh' } %>
               <span><%= t('repos.settings.branch_protection.require_status_checks') %></span>
             </label>
@@ -237,7 +237,7 @@
             <div data-branch-protection-target="statusChecksPanel" class="pl-6 space-y-3 hidden">
               <label class="flex items-center gap-2 text-sm text-gray-700">
                 <%= hidden_field_tag 'branch_protection_policy[strict_status_checks]', '0' %>
-                <%= check_box_tag 'branch_protection_policy[strict_status_checks]', '1', policy.strict_status_checks, class: 'rounded border-gray-300 text-sky-600 focus:ring-sky-500' %>
+                <%= check_box_tag 'branch_protection_policy[strict_status_checks]', '1', policy.strict_status_checks, class: 'rounded border-gray-300' %>
                 <span><%= t('repos.settings.branch_protection.strict_status_checks') %></span>
               </label>
               <%# Choices: checks the enabled CI/CD jobs declare (@branch_protection_checks);
@@ -256,7 +256,7 @@
                       <label class="flex flex-wrap items-center gap-2 text-sm text-gray-700">
                         <%= check_box_tag 'branch_protection_policy[required_checks][]', name, selected_checks.include?(name),
                               id: "branch_protection_policy_required_check_#{index}",
-                              class: 'rounded border-gray-300 text-sky-600 focus:ring-sky-500' %>
+                              class: 'rounded border-gray-300' %>
                         <span class="font-mono text-code break-words <%= 'text-red-600' if stale %>"><%= name %></span>
                         <% if stale %>
                           <span class="text-xs text-red-600"><%= t('repos.settings.branch_protection.required_check_stale') %></span>
