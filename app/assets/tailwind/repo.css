@@ -142,10 +142,10 @@
 .markdown-code-block:focus-within > .markdown-code-copy,
 .markdown-code-copy:has([data-clipboard-target="successIcon"]:not([hidden])) { opacity: 1; }
 .markdown-code-copy .btn-icon {
-  color: #57606a;
+  color: var(--md-copy-fg);
   background: var(--markdown-code-background);
 }
-.markdown-code-copy .btn-icon:hover { color: #24292f; background: #eaeef2; }
+.markdown-code-copy .btn-icon:hover { color: var(--md-copy-hover-fg); background: var(--md-copy-hover-bg); }
 .markdown-code-copy .btn-icon:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .markdown-code-copy [data-clipboard-target="successIcon"] { color: var(--color-success); }
 .markdown-code-copy .tooltip-tip,
@@ -194,6 +194,13 @@
 /* Non-code files: the card scrolls (header pinned at its top edge, so
    nothing shows above it); the header tops the content card */
 .code-view-plain { overflow-y: auto; overscroll-behavior: contain; }
+.code-view-content {
+  border: 1px solid var(--code-border);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+  background: var(--code-bg);
+}
 .code-view-plain > .code-view-header {
   border: 1px solid var(--code-border);
   border-radius: 6px 6px 0 0;

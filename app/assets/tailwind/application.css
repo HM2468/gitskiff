@@ -43,10 +43,11 @@
   body { overflow-wrap: break-word; }
 }
 
-/*  Markdown / Prose */
+/*  Markdown / Prose — colors are the --md-* tokens (:root defaults; the
+    code-view palettes in .code-theme retune them for Markdown files) */
 .prose {
-  --markdown-code-background: #f1f3f5;
-  color: #24292f;
+  --markdown-code-background: var(--md-code-bg);
+  color: var(--md-text);
   font-size: var(--text-prose);
   line-height: 1.75;
   max-width: 65ch;
@@ -58,19 +59,19 @@
   line-height: 1.25;
   margin-top: 1.5em;
   margin-bottom: 0.75em;
-  color: #1f2328;
+  color: var(--md-heading);
 }
 .prose > :first-child { margin-top: 0; }
-.prose h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid #d0d7de; }
-.prose h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid #d0d7de; }
+.prose h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid var(--md-border); }
+.prose h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid var(--md-border); }
 .prose h3 { font-size: 1.25em; }
 .prose h4 { font-size: 1em; }
 .prose h5 { font-size: 0.875em; }
-.prose h6 { font-size: 0.85em; color: #6e7781; }
+.prose h6 { font-size: 0.85em; color: var(--md-muted); }
 
 .prose p { margin-top: 0; margin-bottom: 1em; }
 
-.prose a { color: var(--color-primary); text-decoration: none; }
+.prose a { color: var(--md-link); text-decoration: none; }
 .prose a:hover { text-decoration: underline; }
 
 .prose strong { font-weight: 600; color: inherit; }
@@ -88,18 +89,18 @@
 
 .prose blockquote {
   padding: 0 1em;
-  color: #6e7781;
-  border-left: 0.25em solid #d0d7de;
+  color: var(--md-muted);
+  border-left: 0.25em solid var(--md-border);
   margin: 0 0 1em 0;
 }
 
 .prose code {
   font-family: var(--font-mono);
   font-size: var(--text-inline-code);
-  background-color: rgba(175, 184, 193, 0.2);
+  background-color: var(--md-code-inline-bg);
   border-radius: 6px;
   padding: 0.2em 0.4em;
-  color: #24292f;
+  color: var(--md-code-fg);
 }
 
 .prose pre {
@@ -136,7 +137,7 @@
   font-variant-numeric: tabular-nums;
 }
 .prose table th, .prose table td {
-  border: 1px solid #d1d9e0;
+  border: 1px solid var(--md-table-border);
   padding: 6px 13px;
   vertical-align: top;
 }
@@ -144,8 +145,8 @@
   font-weight: 600;
 }
 .prose table th:not([align]) { text-align: left; }
-.prose table tr { background-color: #fff; }
-.prose table tbody > tr:nth-child(even) { background-color: #f6f8fa; }
+.prose table tr { background-color: var(--md-table-bg); }
+.prose table tbody > tr:nth-child(even) { background-color: var(--md-table-stripe); }
 .prose table [align="left"] { text-align: left; }
 .prose table [align="center"] { text-align: center; }
 .prose table [align="right"] { text-align: right; }
@@ -153,7 +154,7 @@
 
 .prose hr {
   border: 0;
-  border-top: 1px solid #d0d7de;
+  border-top: 1px solid var(--md-border);
   margin: 1.5em 0;
 }
 
@@ -308,14 +309,30 @@
   --code-header-fg: #1f2328;
   --code-header-fg-muted: #57606a;
   --code-header-hover-bg: #eaeef2;
+  /* Markdown body (.prose) and its code-block copy button (repo.css) */
+  --md-text: #24292f;
+  --md-heading: #1f2328;
+  --md-muted: #6e7781;
+  --md-link: var(--color-primary);
+  --md-border: #d0d7de;
+  --md-code-bg: #f1f3f5;
+  --md-code-fg: #24292f;
+  --md-code-inline-bg: rgb(175 184 193 / 0.2);
+  --md-table-border: #d1d9e0;
+  --md-table-bg: #ffffff;
+  --md-table-stripe: #f6f8fa;
+  --md-copy-fg: #57606a;
+  --md-copy-hover-fg: #24292f;
+  --md-copy-hover-bg: #eaeef2;
 }
 
-/*  Code view palettes per theme, scoped to .code-view (code files only, so
-    Markdown and binary pages keep the default header): classic stays GitHub
-    light, airy and navy read like VS Code Light Modern, frame like VS Code
-    Dark Modern. Every syntax color has >= 4.5:1 on its editor background. */
-html[data-theme="airy"] .code-view,
-html[data-theme="navy"] .code-view {
+/*  Code view palettes per theme, scoped to .code-theme (blobs/show cards of
+    code and Markdown files, so image / binary pages and Markdown elsewhere
+    keep the defaults): classic stays GitHub light, airy and navy read like
+    VS Code Light Modern, frame like VS Code Dark Modern (and its Markdown
+    preview). Every syntax and text color has >= 4.5:1 on its background. */
+html[data-theme="airy"] .code-theme,
+html[data-theme="navy"] .code-theme {
   --syn-text: #3b3b3b;
   --syn-keyword: #0000ff;
   --syn-function: #795e26;
@@ -332,7 +349,12 @@ html[data-theme="navy"] .code-view {
   --syn-muted: #6e7681;
   --code-gutter-fg: #6e7681;
 }
-html[data-theme="airy"] .code-view {
+html[data-theme="airy"] .code-theme {
+  --md-border: #d8e1ee;
+  --md-code-bg: #f2f6fc;
+  --md-table-border: #d8e1ee;
+  --md-table-stripe: #f5f8fd;
+  --md-copy-hover-bg: #e8effa;
   --code-border: #d8e1ee;
   --code-gutter-border: #d8e1ee;
   --code-gutter-active-fg: var(--color-primary);
@@ -342,7 +364,11 @@ html[data-theme="airy"] .code-view {
   --code-header-bg: #f5f8fd;
   --code-header-hover-bg: #e8effa;
 }
-html[data-theme="navy"] .code-view {
+html[data-theme="navy"] .code-theme {
+  --md-heading: #0f2744;
+  --md-code-bg: #f3f6fa;
+  --md-table-stripe: #f4f7fb;
+  --md-copy-hover-bg: #e6ecf3;
   --code-gutter-active-fg: #0f2744;
   --code-line-hover-bg: #f2f5f9;
   --code-line-selected-bg: #e6eef8;
@@ -350,7 +376,21 @@ html[data-theme="navy"] .code-view {
   --code-header-bg: #f4f7fb;
   --code-header-hover-bg: #e6ecf3;
 }
-html[data-theme="frame"] .code-view {
+html[data-theme="frame"] .code-theme {
+  --md-text: #cccccc;
+  --md-heading: #e5e5e5;
+  --md-muted: #9d9d9d;
+  --md-link: #4daafc;
+  --md-border: #3c3c3c;
+  --md-code-bg: #181818;
+  --md-code-fg: #d4d4d4;
+  --md-code-inline-bg: rgb(110 118 129 / 0.4);
+  --md-table-border: #3c3c3c;
+  --md-table-bg: #1f1f1f;
+  --md-table-stripe: #262626;
+  --md-copy-fg: #9d9d9d;
+  --md-copy-hover-fg: #e5e5e5;
+  --md-copy-hover-bg: #2a2d2e;
   --syn-text: #d4d4d4;
   --syn-keyword: #569cd6;
   --syn-function: #dcdcaa;
