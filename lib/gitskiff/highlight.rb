@@ -6,7 +6,7 @@ module Gitskiff
     TIMEOUT_FOREGROUND = 3.seconds
     MAXIMUM_TEXT_HIGHLIGHT_SIZE = 256.kilobytes
     # Bump to invalidate cached rendered blobs (see Repos::BlobService#render_code)
-    CACHE_VERSION = 4
+    CACHE_VERSION = 5
 
     def self.highlight(blob_name, blob_content, content: nil, language: nil, line_numbers: true, plain: false)
       new(blob_name, blob_content, language:, line_numbers:)

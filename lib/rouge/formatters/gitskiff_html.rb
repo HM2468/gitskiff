@@ -21,10 +21,6 @@ module Rouge
         @wrap = opts.fetch(:wrap, true)
       end
 
-      def setFilename(filename)
-        @link_tag = filename
-      end
-
       # @yield the html output.
       def stream(tokens, &b)
         if @line_numbers
@@ -53,37 +49,68 @@ module Rouge
         yield '</pre></div>' if @wrap
       end
 
+      # Code view rows (.blob-code-view, repo.css "Code view"): one row per
+      # line holding its number and its code, so hover, selection and the
+      # sticky gutter cover the whole line. Each row carries its indentation
+      # (--lead, in columns) and the block its indent unit (--code-indent),
+      # from which CSS draws VS Code style indent guides.
       def stream_with_line_numbers(tokens)
-        num_lines = 0
-        formatted = +''
-        numbers = +''
-
+        rows = []
         token_lines(tokens) do |line|
-          formatted_line = +''
-          num_lines += 1
-          line.each do |tok, val|
-            formatted_line << span(tok, val)
-          end
-          formatted_line << "\n"
-
-          if @link_tag.present?
-            numbers_link = "<a href='#L#{@link_tag}#{num_lines}' class='L#{@link_tag}#{num_lines}'>#{num_lines}</a>\n"
-          else
-            numbers_link = "<a href='#L#{num_lines}' id='L#{num_lines}'>#{num_lines}</a>\n"
-          end
-          numbers << numbers_link
-          formatted << "<div class='line' id='LC#{num_lines}'>#{formatted_line}</div>"
+          text = line.map { |_tok, val| val }.join
+          rows << [ line, leading_columns(text), text.strip.empty? ]
         end
+        leads = continue_guides_through_blank_lines(rows)
 
-        yield "<div class=#{@css_class.inspect}>" if @wrap
-        yield "<div class='line-numbers'>"
-        yield numbers
+        yield %(<div class="code-lines" style="--code-indent: #{indent_unit(leads)}">)
+        rows.each_with_index do |(line, _lead, _blank), index|
+          number = index + 1
+          lead = leads[index]
+          style = lead.positive? ? %( style="--lead: #{lead}") : ''
+          yield %(<div class="code-line" id="LC#{number}"#{style}>)
+          yield %(<a class="code-ln" id="L#{number}" href="#L#{number}" data-line="#{number}">#{number}</a>)
+          yield '<span class="code-lc">'
+          line.each { |tok, val| yield span(tok, val.chomp) }
+          yield '</span></div>'
+        end
         yield '</div>'
+      end
 
-        yield %Q(<div class="highlight markdown-code-block"><pre class="#{@language}">)
-        yield formatted
-        yield '</pre></div>'
-        yield '</div>' if @wrap
+      TAB_SIZE = 4
+
+      # Width of the leading whitespace in columns (tabs to the next stop)
+      def leading_columns(text)
+        columns = 0
+        text.each_char do |char|
+          case char
+          when ' ' then columns += 1
+          when "\t" then columns += TAB_SIZE - (columns % TAB_SIZE)
+          else break
+          end
+        end
+        columns
+      end
+
+      # Blank lines inside a block keep the guides of the code around them,
+      # like VS Code: the smaller indentation of the nearest code lines.
+      def continue_guides_through_blank_lines(rows)
+        leads = rows.map { |_line, lead, blank| blank ? nil : lead }
+        previous = Array.new(leads.size)
+        last = 0
+        leads.each_with_index { |lead, i| last = lead if lead; previous[i] = last }
+        following = Array.new(leads.size)
+        nxt = 0
+        leads.each_index.reverse_each { |i| nxt = leads[i] if leads[i]; following[i] = nxt }
+        leads.each_with_index.map { |lead, i| lead || [ previous[i], following[i] ].min }
+      end
+
+      # The file's indent step: 4 or 2 when nearly every indented line is a
+      # multiple of it, else the tab size
+      def indent_unit(leads)
+        indented = leads.select(&:positive?)
+        return TAB_SIZE if indented.empty?
+
+        [ 4, 2 ].find { |unit| indented.count { |lead| (lead % unit).zero? } >= indented.size * 0.9 } || TAB_SIZE
       end
     end
   end

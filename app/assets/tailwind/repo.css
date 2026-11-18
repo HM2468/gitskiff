@@ -59,45 +59,50 @@
   color: #111827;
 }
 
-/*  Rouge syntax palette — GitHub light ("prettylights" semantics), mapped onto
-    Rouge/pygments short token classes. Roles follow github.com's live mapping:
-    entity (functions/classes/namespaces/builtins) purple, constants blue,
-    variables orange, keywords red, strings navy, comments muted gray. */
+/*  Rouge syntax palette, mapped onto Rouge/pygments short token classes.
+    Colors are the --syn-* roles in application.css: GitHub light by default
+    (Markdown, diffs, blame), retuned per theme inside the code view. Roles
+    follow github.com's mapping — functions and types share the entity
+    purple, constants and numbers blue — while the VS Code palettes split
+    them as VS Code does. */
 .highlight table td { padding: 5px; }
 .highlight table pre { margin: 0; }
-.highlight, .highlight .w { color: #24292f; }
-/* Keyword (incl. word-operators like and/or/not) */
+.highlight, .highlight .w { color: var(--syn-text); }
+/* Keyword (incl. word-operators like and/or/not, type keywords) */
 .highlight .k, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr,
-.highlight .kt, .highlight .kv, .highlight .ow { color: #cf222e; }
-/* Entity: function/class/namespace/builtin names */
-.highlight .nf, .highlight .fm, .highlight .nc, .highlight .nn, .highlight .nb,
-.highlight .nd, .highlight .ne { color: #6639ba; }
-/* Constant: true/false/nil, numbers, SCREAMING_CASE constants */
-.highlight .kc, .highlight .no, .highlight .l, .highlight .ld,
+.highlight .kt, .highlight .kv, .highlight .ow { color: var(--syn-keyword); }
+/* Function and decorator names */
+.highlight .nf, .highlight .fm, .highlight .nd { color: var(--syn-function); }
+/* Class / namespace / exception / builtin names */
+.highlight .nc, .highlight .nn, .highlight .nb, .highlight .ne { color: var(--syn-type); }
+/* Constant: true/false/nil, SCREAMING_CASE constants, literals */
+.highlight .kc, .highlight .no, .highlight .l, .highlight .ld { color: var(--syn-constant); }
+/* Numbers */
 .highlight .m, .highlight .mb, .highlight .mf, .highlight .mh, .highlight .mi,
-.highlight .il, .highlight .mo, .highlight .mx { color: #0550ae; }
-/* String (incl. symbols and backticks); regexp and attributes green */
+.highlight .il, .highlight .mo, .highlight .mx { color: var(--syn-number); }
+/* String (incl. symbols and backticks) */
 .highlight .s, .highlight .sa, .highlight .sb, .highlight .sc, .highlight .dl,
 .highlight .sd, .highlight .s2, .highlight .se, .highlight .sh, .highlight .sx,
-.highlight .s1, .highlight .ss { color: #0a3069; }
-.highlight .sr, .highlight .na { color: #116329; }
-/* Variable: @ivar / locals / globals (py "self" via bp); markup tag names blue */
+.highlight .s1, .highlight .ss { color: var(--syn-string); }
+.highlight .sr { color: var(--syn-regexp); }
+.highlight .na { color: var(--syn-attr); }
+/* Variable: @ivar / locals / globals (py "self" via bp); markup tag names */
 .highlight .nv, .highlight .vc, .highlight .vg, .highlight .vi, .highlight .vm,
-.highlight .bp, .highlight .nl { color: #953800; }
-.highlight .nt { color: #0550ae; }
+.highlight .bp, .highlight .nl { color: var(--syn-variable); }
+.highlight .nt { color: var(--syn-tag); }
 /* Comment */
 .highlight .c, .highlight .ch, .highlight .cd, .highlight .cm, .highlight .cp,
-.highlight .cpf, .highlight .c1, .highlight .cs { color: #59636e; }
+.highlight .cpf, .highlight .c1, .highlight .cs { color: var(--syn-comment); }
 .highlight .gr { color: #f6f8fa; }
-.highlight .gd { color: #82071e; background-color: #ffebe9; }
-.highlight .gi { color: #116329; background-color: #dafbe1; }
+.highlight .gd { color: var(--syn-deleted-fg); background-color: var(--syn-deleted-bg); }
+.highlight .gi { color: var(--syn-inserted-fg); background-color: var(--syn-inserted-bg); }
 .highlight .ges { font-weight: bold; font-style: italic; }
-.highlight .gh, .highlight .gu { color: #0550ae; font-weight: bold; }
-.highlight .err { color: #82071e; background-color: #ffebe9; }
-.highlight .gl, .highlight .gt { color: #59636e; }
-.highlight .ni, .highlight .si { color: #24292f; }
-.highlight .ge { color: #24292f; font-style: italic; }
-.highlight .gs { color: #24292f; font-weight: bold; }
+.highlight .gh, .highlight .gu { color: var(--syn-heading); font-weight: bold; }
+.highlight .err { color: var(--syn-deleted-fg); background-color: var(--syn-deleted-bg); }
+.highlight .gl, .highlight .gt { color: var(--syn-muted); }
+.highlight .ni, .highlight .si { color: var(--syn-text); }
+.highlight .ge { color: var(--syn-text); font-style: italic; }
+.highlight .gs { color: var(--syn-text); font-weight: bold; }
 
 /*  Markdown code block wrapper (Markdown::CodeBlocks) */
 .prose .markdown-code-block { background-color: var(--markdown-code-background); }
@@ -157,52 +162,120 @@
   .markdown-code-copy { opacity: 1; }
 }
 
-/*  Blob code view: line numbers */
-.blob-code-view .highlight {
-  font-size: var(--text-xs);
-  line-height: 20px;
+/*  Code view (blobs/show, editor previews) — VS Code style reading: one
+    row per line (Rouge::Formatters::GitskiffHTML), a gutter that stays put
+    while the code scrolls sideways, full-width hover and selected-line
+    rows, indent guides, optional word wrap. Colors are the --code-* and
+    --syn-* tokens (application.css), so the editor follows the theme. */
+.code-view {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--code-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--code-bg);
 }
-.blob-code-view .line-numbers {
-  padding: 4px 0;
-  min-width: 2.5rem;
-  text-align: right;
-  border-right: 1px solid #d0d7de;
-  user-select: none;
-  flex-shrink: 0;
+/* File header bar: the editor's tab strip, sticky while the code scrolls */
+.code-view-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: none;
+  background: var(--code-header-bg);
+  border-bottom: 1px solid var(--code-border);
+  color: var(--code-header-fg-muted);
+  /* Header icon buttons stay .btn-icon-ghost, retinted for this bar */
+  --btn-icon-fg: var(--code-header-fg-muted);
+  --btn-icon-hover-fg: var(--code-header-fg);
+  --btn-icon-hover-bg: var(--code-header-hover-bg);
 }
-.blob-code-view .line-numbers a {
-  display: block;
-  height: 20px;
-  line-height: 20px;
-  padding: 0 10px;
-  color: #8c959f;
+.code-view-header .code-view-strong { color: var(--code-header-fg); }
+/* Non-code files: the header tops their content card */
+.code-view-plain > .code-view-header {
+  border: 1px solid var(--code-border);
+  border-radius: 6px 6px 0 0;
+}
+.code-view-header a.code-view-sha { color: var(--color-primary); }
+html[data-theme="frame"] .code-view-header a.code-view-sha { color: #4daafc; }
+.code-view-header .btn-icon[aria-pressed="true"] {
+  color: var(--code-header-fg);
+  background-color: var(--code-header-hover-bg);
+}
+
+.blob-code-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: var(--code-bg);
+  color: var(--syn-text);
   font-family: var(--font-mono);
-  text-decoration: none;
-}
-.blob-code-view .line-numbers a:hover { color: #24292f; }
-.blob-code-view .highlight > div:last-child {
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-}
-.blob-code-view pre {
-  margin: 0;
-  padding: 4px 0;
   font-size: var(--text-code);
   line-height: 20px;
+  tab-size: 4;
+  /* Keep the page from rubber-banding while the code scrolls */
+  overscroll-behavior: contain;
 }
-.blob-code-view .line {
-  display: block;
-  height: 20px;
-  line-height: 20px;
-  padding: 0 16px;
+.blob-code-view .highlight { background: transparent; }
+.blob-code-view ::selection { background: var(--code-selection); }
+
+/* Rows grow to the longest line so hover / selection span the full width */
+.code-lines {
+  display: grid;
+  grid-template-columns: max-content minmax(max-content, 1fr);
+  min-width: 100%;
+  width: max-content;
+  padding: 4px 0;
+}
+.code-line { display: contents; }
+.code-ln,
+.code-lc { min-height: 20px; }
+/* Gutter: line number column, sticky against horizontal scroll */
+.code-ln {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: calc(4ch + 28px);
+  padding: 0 12px 0 16px;
+  border-right: 1px solid var(--code-gutter-border);
+  background: var(--code-gutter-bg);
+  color: var(--code-gutter-fg);
+  text-align: right;
+  text-decoration: none;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.code-ln:hover { color: var(--code-gutter-active-fg); }
+.code-lc {
+  padding: 0 24px 0 16px;
   white-space: pre;
+  /* Indent guides: a 1px line at every indent step inside the leading
+     whitespace (--lead columns, --code-indent per step) */
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--code-indent-guide) 0 1px,
+    transparent 1px calc(var(--code-indent, 4) * 1ch)
+  );
+  background-size: calc(var(--lead, 0) * 1ch) 100%;
+  background-position: 16px 0;
+  background-repeat: no-repeat;
 }
-.blob-code-view .line:target,
-.blob-code-view .line.highlighted {
-  background: #fff8c5;
+.code-line:hover > .code-lc,
+.code-line:hover > .code-ln { background-color: var(--code-line-hover-bg); }
+.code-line:hover > .code-ln { color: var(--code-gutter-active-fg); }
+.code-line.is-selected > .code-lc,
+.code-line.is-selected > .code-ln { background-color: var(--code-line-selected-bg); }
+.code-line.is-selected > .code-ln { color: var(--code-gutter-active-fg); font-weight: 600; }
+
+/* Word wrap (header toggle, remembered per browser): long lines wrap at the
+   editor width; the number stays on the line's first row */
+.code-view.is-wrapped .code-lines {
+  width: auto;
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+.code-view.is-wrapped .code-lc {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /*  Blame view: commit column + line numbers + code, 20px rows */

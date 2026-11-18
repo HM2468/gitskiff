@@ -162,4 +162,34 @@ class Gitskiff::HighlightTest < ActiveSupport::TestCase
     assert_equal 'gem', enhanced.first[1]
     assert_equal Rouge::Token::Tokens::Name::Function, enhanced.first[0]
   end
+
+  # --- code view rows (line_numbers: true) ---------------------------------
+
+  def code_rows(source, filename = 'a.rb')
+    Nokogiri::HTML.fragment(Gitskiff::Highlight.highlight(filename, source, line_numbers: true))
+  end
+
+  test 'each line is one row with its linked number and code' do
+    doc = code_rows("class A\n  def x; end\nend\n")
+    rows = doc.css('.code-lines > .code-line')
+
+    assert_equal %w[LC1 LC2 LC3], rows.map { |row| row['id'] }
+    assert_equal [ 'L2', '#L2', '2' ], rows[1].at_css('a.code-ln').then { |a| [ a['id'], a['href'], a['data-line'] ] }
+    assert_equal '  def x; end', rows[1].at_css('.code-lc').text
+  end
+
+  test 'rows carry their indentation and the block its indent unit' do
+    doc = code_rows("class A\n  def x\n\n    1\n  end\nend\n")
+    leads = doc.css('.code-line').map { |row| row['style'].to_s[/--lead: (\d+)/, 1].to_i }
+
+    assert_equal [ 0, 2, 2, 4, 2, 0 ], leads, 'the blank line keeps the guides of the code around it'
+    assert_includes doc.at_css('.code-lines')['style'], '--code-indent: 2'
+  end
+
+  test 'tabs count to the next tab stop and set a four-column unit' do
+    doc = code_rows("func f() {\n\treturn\n\t\tx\n}\n", 'a.go')
+
+    assert_equal [ 0, 4, 8, 0 ], doc.css('.code-line').map { |row| row['style'].to_s[/--lead: (\d+)/, 1].to_i }
+    assert_includes doc.at_css('.code-lines')['style'], '--code-indent: 4'
+  end
 end

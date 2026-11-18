@@ -111,6 +111,7 @@ module UiIconsHelper
     file_damage:   'ri-file-damage-line',
     folder:        'ri-folder-line',
     folder_fill:   'ri-folder-fill',
+    text_wrap:     'ri-text-wrap',
     home:          'ri-home-3-line',
     home_fill:     'ri-home-3-fill',
     hard_drive:    'ri-hard-drive-line',

@@ -52,7 +52,10 @@ module Repos
         raw_content: (blob.data if blob.text? && !too_large?(blob)),
         # Full bytes (up to the blob display limit) for the raw endpoint
         raw_data:    blob.data,
-        language:    detect_language(blob)
+        language:    (language = detect_language(blob)),
+        # Code view status line (blobs/show): line count and language name
+        line_count:  (line_count(blob) if blob.text? && !too_large?(blob)),
+        language_name: (Rouge::Lexer.find(language)&.title if language)
       })
     end
 
@@ -94,6 +97,13 @@ module Repos
     rescue StandardError => e
       Rails.logger.warn "BlobService render error for #{blob.name}: #{e.message}"
       CGI.escapeHTML(blob.data.to_s)
+    end
+
+    def line_count(blob)
+      data = blob.data.to_s
+      return 0 if data.empty?
+
+      data.count("\n") + (data.end_with?("\n") ? 0 : 1)
     end
 
     def detect_language(blob)

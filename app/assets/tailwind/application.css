@@ -271,6 +271,118 @@
   --repo-folder-row-name: var(--color-gray-700);     /* directory listing */
   --kb-folder-icon: var(--color-amber-500);
   --kb-folder-name: var(--color-gray-700);
+  /* Syntax roles of the Rouge palette (.highlight rules in repo.css). These
+     defaults — GitHub light — are what Markdown code blocks, diffs and
+     blame always use; only the code view (.code-view) retunes them. */
+  --syn-text: #24292f;
+  --syn-keyword: #cf222e;
+  --syn-function: #6639ba;
+  --syn-type: #6639ba;
+  --syn-constant: #0550ae;
+  --syn-number: #0550ae;
+  --syn-string: #0a3069;
+  --syn-regexp: #116329;
+  --syn-attr: #116329;
+  --syn-variable: #953800;
+  --syn-tag: #0550ae;
+  --syn-comment: #59636e;
+  --syn-heading: #0550ae;
+  --syn-muted: #59636e;
+  --syn-deleted-fg: #82071e;
+  --syn-deleted-bg: #ffebe9;
+  --syn-inserted-fg: #116329;
+  --syn-inserted-bg: #dafbe1;
+  /* Code view (blobs/show, repo.css "Code view"): editor surface, gutter,
+     line states, indent guides and the file header bar */
+  --code-bg: #ffffff;
+  --code-border: #d0d7de;
+  --code-gutter-bg: #ffffff;
+  --code-gutter-fg: #8c959f;
+  --code-gutter-active-fg: #24292f;
+  --code-gutter-border: #d0d7de;
+  --code-line-hover-bg: #f6f8fa;
+  --code-line-selected-bg: #fff8c5;
+  --code-indent-guide: #eaeef2;
+  --code-selection: rgb(84 174 255 / 0.35);
+  --code-header-bg: #f6f8fa;
+  --code-header-fg: #1f2328;
+  --code-header-fg-muted: #57606a;
+  --code-header-hover-bg: #eaeef2;
+}
+
+/*  Code view palettes per theme, scoped to .code-view (code files only, so
+    Markdown and binary pages keep the default header): classic stays GitHub
+    light, airy and navy read like VS Code Light Modern, frame like VS Code
+    Dark Modern. Every syntax color has >= 4.5:1 on its editor background. */
+html[data-theme="airy"] .code-view,
+html[data-theme="navy"] .code-view {
+  --syn-text: #3b3b3b;
+  --syn-keyword: #0000ff;
+  --syn-function: #795e26;
+  --syn-type: #267f99;
+  --syn-constant: #0000ff;
+  --syn-number: #098658;
+  --syn-string: #a31515;
+  --syn-regexp: #811f3f;
+  --syn-attr: #e50000;
+  --syn-variable: #001080;
+  --syn-tag: #800000;
+  --syn-comment: #008000;
+  --syn-heading: #0000ff;
+  --syn-muted: #6e7681;
+  --code-gutter-fg: #6e7681;
+}
+html[data-theme="airy"] .code-view {
+  --code-border: #d8e1ee;
+  --code-gutter-border: #d8e1ee;
+  --code-gutter-active-fg: var(--color-primary);
+  --code-line-hover-bg: #f3f7fd;
+  --code-line-selected-bg: #e3edfd;
+  --code-indent-guide: #dde6f3;
+  --code-header-bg: #f5f8fd;
+  --code-header-hover-bg: #e8effa;
+}
+html[data-theme="navy"] .code-view {
+  --code-gutter-active-fg: #0f2744;
+  --code-line-hover-bg: #f2f5f9;
+  --code-line-selected-bg: #e6eef8;
+  --code-indent-guide: #e1e8f0;
+  --code-header-bg: #f4f7fb;
+  --code-header-hover-bg: #e6ecf3;
+}
+html[data-theme="frame"] .code-view {
+  --syn-text: #d4d4d4;
+  --syn-keyword: #569cd6;
+  --syn-function: #dcdcaa;
+  --syn-type: #4ec9b0;
+  --syn-constant: #569cd6;
+  --syn-number: #b5cea8;
+  --syn-string: #ce9178;
+  --syn-regexp: #d16969;
+  --syn-attr: #9cdcfe;
+  --syn-variable: #9cdcfe;
+  --syn-tag: #569cd6;
+  --syn-comment: #6a9955;
+  --syn-heading: #569cd6;
+  --syn-muted: #8b949e;
+  --syn-deleted-fg: #ffa198;
+  --syn-deleted-bg: rgb(248 81 73 / 0.15);
+  --syn-inserted-fg: #7ee787;
+  --syn-inserted-bg: rgb(63 185 80 / 0.15);
+  --code-bg: #1f1f1f;
+  --code-border: #2b2b2b;
+  --code-gutter-bg: #1f1f1f;
+  --code-gutter-fg: #858585;
+  --code-gutter-active-fg: #cccccc;
+  --code-gutter-border: #2b2b2b;
+  --code-line-hover-bg: #262626;
+  --code-line-selected-bg: #2a3442;
+  --code-indent-guide: #404040;
+  --code-selection: #264f78;
+  --code-header-bg: #181818;
+  --code-header-fg: #e5e5e5;
+  --code-header-fg-muted: #9d9d9d;
+  --code-header-hover-bg: #2a2d2e;
 }
 
 /*  Color themes (Users::ThemeService, <html data-theme>). The values above

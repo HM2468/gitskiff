@@ -482,6 +482,10 @@ export default class extends Controller {
         </div>`
     }
 
+    // On a code page the pane is laid out as an editor (blobs/show); a
+    // directory listing scrolls like a page again
+    this.mainTreeTarget.classList.remove("flex", "flex-col", "overflow-hidden")
+    this.mainTreeTarget.classList.add("overflow-auto")
     this.mainTreeTarget.innerHTML = `
       <div class="border border-gray-200 rounded-md overflow-hidden text-sm mb-4"
            data-controller="file-tree"

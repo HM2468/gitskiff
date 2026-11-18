@@ -1462,6 +1462,9 @@ zh-CN:
       filename_hint: 提示：输入 / 可以将文件创建到新文件夹下
       filename_placeholder: 输入文件名称
       lfs_stored: 此文件由 Git LFS 存储，请下载后查看内容。
+      line_count:
+        one: "%{count} 行"
+        other: "%{count} 行"
       raw: 原始文件
       target_branch: 目标分支
       unsupported: 无法预览此文件类型
@@ -1478,6 +1481,7 @@ zh-CN:
         one: 成功上传 1 个文件。
         other: 成功上传 %{count} 个文件。
       view_raw: 查看原始文件
+      word_wrap: 自动换行
     branches:
       confirm_delete:
         cancel: 取消

@@ -1609,6 +1609,9 @@ en:
       filename_hint: 'Tip: type / to create in a new folder'
       filename_placeholder: Enter file name
       lfs_stored: This file is stored with Git LFS. Download it to view the contents.
+      line_count:
+        one: "%{count} line"
+        other: "%{count} lines"
       raw: Raw
       target_branch: Target branch
       unsupported: Cannot preview this file type
@@ -1625,6 +1628,7 @@ en:
         one: Successfully uploaded 1 file.
         other: Successfully uploaded %{count} files.
       view_raw: View raw file
+      word_wrap: Word wrap
     branches:
       confirm_delete:
         cancel: Cancel
