@@ -1,54 +1,37 @@
-// Shared debounce for every mutating form submission (POST / PATCH / PUT /
-// DELETE) — the common industry name for double-submit protection. The
-// debounce window is the request's lifetime, not a timer: the first submit
-// goes out immediately and every further trigger is dropped until
-// turbo:submit-end. Turbo already disables the clicked submit button, but
-// three gaps remain app-wide:
+// Double-submit protection (debounce) for the create forms of key resources,
+// opt-in with data-debounce on the <form>. The window is the request's
+// lifetime, not a timer: the first submit goes out immediately and every
+// further submit of that form is dropped until the request ends. Other forms
+// — auto-saving toggles, filters, data-turbo-method links — are untouched.
 //
-//   1. every OTHER submit button in the form stays live, so switching to a
-//      second action while the first is in flight sends another request;
-//   2. the hidden synthetic form Turbo builds for data-turbo-method links
-//      contains no button at all, so a fast double-click on a delete link
-//      fires the request twice;
-//   3. nothing marks the wait, which invites users to click again because
-//      "nothing happened".
+// Duplicates are dropped on the captured submit event, before Turbo sees
+// them: Turbo takes submissions over while the event bubbles and skips
+// prevented ones, so the request in flight is never stopped by a later
+// submit, and no request is left waiting at turbo:before-fetch-request.
 //
-// The debounce closes all three without touching individual forms:
+//   Turbo forms   turbo:submit-start → lock (after any turbo_confirm was
+//                 accepted); turbo:submit-end → unlock
+//   native forms  (data-turbo="false") a submit nobody canceled navigates
+//                 away → lock; pageshow from the back-forward cache → unlock
 //
-//   submit (capture)            → remember which button triggered the form
-//   turbo:before-fetch-request  → the first mutating request opens the
-//                                 debounce window, disables every submit
-//                                 button and flags the trigger with
-//                                 [data-submitting]; requests arriving
-//                                 inside the window are canceled here —
-//                                 this is the only cancelable event in
-//                                 Turbo's submit chain, and never calling
-//                                 detail.resume() drops the duplicate
-//                                 before fetch() goes out
-//   turbo:submit-end            → close the window and restore the buttons
-//   turbo:before-cache          → reset state so restored snapshots are clean
-//
-// GET forms (search / filter auto-submit) are exempt, as is any form marked
-// data-debounce="off". Fetch()-based actions in Stimulus controllers do not
-// go through form submission and are out of scope.
+// Locking disables every submit button of the form and marks the clicked one
+// with [data-submitting] (spinner, see .btn[data-submitting]).
 
-const OPT_OUT = "[data-debounce='off']"
+const FORM = "form[data-debounce]"
 
 // `button:not([type])` defaults to type="submit" in HTML.
 const SUBMIT_BUTTONS = "button[type='submit'], button:not([type]), input[type='submit']"
 
-const triggerOf = new WeakMap()      // form → submitter of the last submit event
-const debouncedForms = new Set()     // forms with a mutating request in flight
-const debouncedActions = new Map()   // "METHOD URL" → form, for submitter-less forms
-const lockedButtons = new WeakMap()  // form → buttons the debounce disabled
+const inFlight = new WeakSet()      // forms with a request in flight
+const triggerOf = new WeakMap()     // form → submitter of its last submit
+const lockedButtons = new WeakMap() // form → buttons the debounce disabled
 
-function mutatingForm(target) {
-  if (!(target instanceof HTMLFormElement)) return null
-  if (target.closest(OPT_OUT)) return null
-  return target.getAttribute("method")?.toLowerCase() === "get" ? null : target
+function debouncedForm(target) {
+  return target instanceof HTMLFormElement && target.matches(FORM) ? target : null
 }
 
-function lockButtons(form) {
+function lock(form) {
+  inFlight.add(form)
   const trigger = triggerOf.get(form) || form.querySelector(SUBMIT_BUTTONS)
   const disabled = []
   for (const button of form.querySelectorAll(SUBMIT_BUTTONS)) {
@@ -60,11 +43,8 @@ function lockButtons(form) {
   lockedButtons.set(form, disabled)
 }
 
-function endDebounce(form) {
-  debouncedForms.delete(form)
-  for (const [key, owner] of debouncedActions) {
-    if (owner === form) debouncedActions.delete(key)
-  }
+function unlock(form) {
+  inFlight.delete(form)
   for (const button of lockedButtons.get(form) || []) {
     button.disabled = false
     button.removeAttribute("data-submitting")
@@ -72,38 +52,44 @@ function endDebounce(form) {
   lockedButtons.delete(form)
 }
 
-document.addEventListener("submit", (event) => {
-  const form = mutatingForm(event.target)
-  if (form && event.submitter instanceof HTMLElement) triggerOf.set(form, event.submitter)
-}, true)
+function unlockAll() {
+  for (const form of document.querySelectorAll(FORM)) unlock(form)
+}
 
-document.addEventListener("turbo:before-fetch-request", (event) => {
-  const form = mutatingForm(event.target)
+document.addEventListener("submit", (event) => {
+  const form = debouncedForm(event.target)
   if (!form) return
 
-  const actionKey = `${event.detail.fetchOptions.method} ${event.detail.url}`
-
-  // Submitter-less forms (the synthetic form behind data-turbo-method
-  // links) are fresh elements on every click — a per-form window would
-  // never see the second one, so they debounce on method + action instead.
-  const hasSubmitButtons = form.querySelector(SUBMIT_BUTTONS) != null
-  const duplicate = debouncedForms.has(form) ||
-    (!hasSubmitButtons && debouncedActions.has(actionKey))
-
-  if (duplicate) {
-    event.preventDefault() // no resume() call — Turbo drops the request
+  if (inFlight.has(form)) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
     return
   }
+  if (event.submitter instanceof HTMLElement) triggerOf.set(form, event.submitter)
+}, true)
 
-  debouncedForms.add(form)
-  if (!hasSubmitButtons) debouncedActions.set(actionKey, form)
-  lockButtons(form)
+// Last in the bubbling chain: Turbo stops the submissions it takes over
+// before they get here, and a controller that handles the form itself
+// cancels it, so what arrives uncanceled is a native submission.
+window.addEventListener("submit", (event) => {
+  const form = debouncedForm(event.target)
+  if (!form || event.defaultPrevented) return
+
+  inFlight.add(form)
+  // The browser builds the form data right after this event: disabling the
+  // submitter now would drop its name=value from the request.
+  setTimeout(() => { if (inFlight.has(form)) lock(form) })
+})
+
+document.addEventListener("turbo:submit-start", (event) => {
+  const form = debouncedForm(event.target)
+  if (form) lock(form)
 })
 
 document.addEventListener("turbo:submit-end", (event) => {
-  if (event.target instanceof HTMLFormElement) endDebounce(event.target)
+  const form = debouncedForm(event.target)
+  if (form) unlock(form)
 })
 
-document.addEventListener("turbo:before-cache", () => {
-  for (const form of [...debouncedForms]) endDebounce(form)
-})
+document.addEventListener("turbo:before-cache", unlockAll)
+window.addEventListener("pageshow", (event) => { if (event.persisted) unlockAll() })

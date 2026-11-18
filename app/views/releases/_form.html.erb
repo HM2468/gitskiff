@@ -6,7 +6,7 @@
     upload_url   (String)   — POST endpoint for file uploads
 %>
 
-<%= form_with url: form_url, method: form_method, local: true do |f| %>
+<%= form_with url: form_url, method: form_method, local: true, data: { debounce: true } do |f| %>
 
   <div class="flex gap-10 items-start">
 

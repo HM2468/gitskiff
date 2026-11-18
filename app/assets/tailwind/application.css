@@ -606,9 +606,9 @@ body.sidebar-resizing {
   }
   .btn-icon-primary-outline { @apply border-gray-900 text-gray-700 hover:bg-gray-50; }
 
-  /*  Shared submission-debounce busy state (lib/debounce.js): while a mutating
-      submission is in flight the trigger button carries [data-submitting]
-      and overlays a spinner. The label stays in place — the disabled
+  /*  Shared submission-debounce busy state (lib/debounce.js): while the
+      request of a data-debounce form is in flight its trigger button
+      carries [data-submitting] and overlays a spinner. The label stays in place — the disabled
       opacity dims it and the spinner centers over it, so the button keeps
       its exact width and nothing shifts around it. */
   .btn[data-submitting],

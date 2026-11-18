@@ -3,7 +3,7 @@
 <% team_path = @team.complete_path.presence || @team.path %>
 <% in_dialog = local_assigns.fetch(:in_dialog, false) %>
 
-<%= form_with model: sprint, url: team_sprints_path(team_path), class: 'space-y-5' do |form| %>
+<%= form_with model: sprint, url: team_sprints_path(team_path), class: 'space-y-5', data: { debounce: true } do |form| %>
   <div>
     <%= form.label :title, t('sprints.fields.title'), class: 'form-label' %>
     <%= form.text_field :title, required: true, autofocus: true, class: 'form-input form-input-borderless mt-1 w-full', placeholder: t('sprints.placeholders.title') %>

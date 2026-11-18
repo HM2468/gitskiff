@@ -11,7 +11,7 @@
           class="mx-auto mt-24 mb-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-lg overflow-visible backdrop:bg-black/40">
 
     <%= form_with url: repo_create_tag_path(params[:namespace], params[:repo_path]),
-                  method: :post, local: true do |f| %>
+                  method: :post, local: true, data: { debounce: true } do |f| %>
 
       <%# Header %>
       <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-xl bg-white">

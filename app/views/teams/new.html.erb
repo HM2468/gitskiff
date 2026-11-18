@@ -10,6 +10,7 @@
   <%= form_with model: @team, url: teams_path, method: :post,
                 data: { controller: 'new-team',
                         turbo: false,
+                        debounce: true,
                         'new-team-check-path-url-value': possible_names_teams_path } do |f| %>
     <div class="flex gap-6 mb-7">
       <div class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-white text-sm font-bold flex items-center justify-center mt-0.5">1</div>

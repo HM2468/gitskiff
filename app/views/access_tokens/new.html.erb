@@ -12,7 +12,7 @@
   <div class="rounded-lg border border-gray-200 bg-white">
     <%= form_with model: @token, scope: :personal_access_token,
           url: profile_create_access_token_path(namespace: current_user.username),
-          method: :post, data: { turbo: false } do |f| %>
+          method: :post, data: { turbo: false, debounce: true } do |f| %>
       <div class="space-y-5 px-6 py-5">
         <% if @token.errors[:base].any? %>
           <p class="text-sm text-red-600"><%= @token.errors[:base].to_sentence %></p>

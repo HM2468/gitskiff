@@ -378,10 +378,16 @@ export default class extends Controller {
 
   // -- submit ----------------------------------------------------------------
 
+  // One request at a time (Enter in a field submits too); after a success the
+  // form stays locked while the browser loads the new ticket page.
   async submit(event) {
     event.preventDefault()
+    if (this.submitting) return
+    this.submitting = true
     this.hideError()
     this.submitBtnTarget.disabled = true
+    this.submitBtnTarget.setAttribute("data-submitting", "")
+    let created = false
 
     try {
       const resp = await fetch(this.urlValue, {
@@ -399,11 +405,16 @@ export default class extends Controller {
         return
       }
 
+      created = true
       window.location.assign(data.url)
     } catch {
       this.showError("Create failed")
     } finally {
-      this.submitBtnTarget.disabled = false
+      if (!created) {
+        this.submitting = false
+        this.submitBtnTarget.disabled = false
+        this.submitBtnTarget.removeAttribute("data-submitting")
+      }
     }
   }
 

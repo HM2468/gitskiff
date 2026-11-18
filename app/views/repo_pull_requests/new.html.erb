@@ -20,7 +20,7 @@
   <%= form_with model: @pull_request,
                 url: repo_create_pull_request_path(params[:namespace], params[:repo_path]),
                 method: :post, local: true, class: "space-y-5",
-                data: { pr_draft_target: "form" } do |f| %>
+                data: { pr_draft_target: "form", debounce: true } do |f| %>
 
     <%# Branch selectors row %>
     <% branches_url = repo_refs_path(params[:namespace], params[:repo_path], type: 'branches') %>
