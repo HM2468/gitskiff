@@ -75,6 +75,7 @@ module UiIconsHelper
     mcp:           'ri-robot-2-line',
     translate:     'ri-translate-2',
     language:      'ri-earth-line',
+    theme:         'ri-palette-line',
     # ui controls
     add:           'ri-add-line',
     add_large:     'ri-add-large-line',

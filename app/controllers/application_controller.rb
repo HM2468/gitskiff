@@ -15,7 +15,7 @@ class ApplicationController < ActionController::Base
   before_action :require_password_change
 
   helper_method :current_user, :logged_in?, :current_team, :current_namespace_kind,
-                :current_namespace_path, :dashboard_path_for, :viewer_time_zone
+                :current_namespace_path, :dashboard_path_for, :viewer_time_zone, :current_theme
 
   def current_namespace_kind
     request.env['gitskiff.namespace_kind']
@@ -101,6 +101,12 @@ class ApplicationController < ActionController::Base
       explicit = params[LocalDay::PARAM]
       LocalDay.zone(LocalDay.iana?(explicit) ? explicit : cookies[LocalDay::COOKIE])
     end
+  end
+
+  # The color theme of <html data-theme> (Users::ThemeService); guests see
+  # the default
+  def current_theme
+    @current_theme ||= current_user ? Users::ThemeService.new(current_user.id).get : Users::ThemeService::DEFAULT_THEME
   end
 
   def set_locale

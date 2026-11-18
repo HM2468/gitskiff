@@ -1146,6 +1146,12 @@ en:
       sign_up: Sign up
       switch_namespace: Switch namespace
       switch_repository: Switch repository
+      theme: Theme
+      themes:
+        airy: Airy blue
+        classic: Classic
+        frame: Navy frame
+        navy: Navy rail
       visibility:
         private: Private
         public: Public

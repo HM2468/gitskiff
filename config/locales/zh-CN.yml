@@ -1058,6 +1058,12 @@ zh-CN:
       sign_up: 注册
       switch_namespace: 切换命名空间
       switch_repository: 切换仓库
+      theme: 主题
+      themes:
+        airy: 清爽浅蓝
+        classic: 经典
+        frame: 深色框架
+        navy: 深海蓝侧栏
       visibility:
         private: 私有
         public: 公开

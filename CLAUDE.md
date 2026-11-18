@@ -321,6 +321,12 @@ Page containers globally use Tailwind's `max-w-7xl` for their maximum width. Do 
 - Calendar dates — ticket date / datetime fields (date-only pickers) and sprint start / end — are never converted between zones: ticket fields store the day at its UTC midnight (compare with `LocalDay.day_range`), read them with `.to_date`.
 - No browser (mail, notifications, exports): show UTC and label it.
 
+### 15. Color themes — chrome colors come from tokens only
+
+- Header, icon rail, mid bar and the content canvas take every color from the `--app-*` tokens in `app/assets/tailwind/application.css`; never put color utilities (`text-gray-*`, `bg-*`, `hover:bg-*`) on those chrome elements in markup.
+- Themes (`classic` default, `navy`, `airy`, `frame`) override only those tokens under `html[data-theme="…"]`; content components (buttons, forms, badges, diffs) never change per theme.
+- The choice is stored like the locale: `Users::ThemeService` (Redis), `PATCH /theme`, rendered by `current_theme` on `<html data-theme>` in every layout. A new theme adds a token block, a `AVAILABLE_THEMES` entry, a `.theme-swatch` preview and `layouts.header.themes.*` in both locales.
+
 ---
 
 ## Key Config Files

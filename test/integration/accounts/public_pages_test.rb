@@ -3,9 +3,9 @@
 require_relative '../../test_helper'
 
 # Read-only Web pages around a user: the global profile (/profile/:username
-# with its events feed and contribution calendar), the UI locale switch, the
-# private /:user/home teams / repos lists and the team home / repositories
-# pages. The profile owner, the team and its repos are built per class so
+# with its events feed and contribution calendar), the UI locale and theme
+# switches, the private /:user/home teams / repos lists and the team home /
+# repositories pages. The profile owner, the team and its repos are built per class so
 # the lists compare against data of their own, never the demo team.
 class PublicPagesIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:owner) { IntegrationTests::Fixtures.create_user('itest-profile') }
@@ -154,6 +154,37 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     sign_out :user
     patch '/locale', params: { locale: 'zh-CN' }
     assert_response :redirect, 'anonymous visitors are sent to log in'
+  end
+
+  # --- theme ---------------------------------------------------------------
+
+  def test_theme_switch_persists_and_renders_on_the_html_element
+    user = IntegrationTests::Fixtures.create_user('itest-theme')
+    sign_in user
+
+    get "/#{user.username}/home/teams"
+    assert_select 'html[data-theme="classic"]', 1, 'a user without a choice gets the default theme'
+    Users::ThemeService::AVAILABLE_THEMES.each do |theme|
+      assert_select "#gs-header button[data-action='click->theme#switch'][data-theme-param='#{theme}']", 1
+    end
+    assert_select "#gs-header button.selected[data-theme-param='classic']", 1
+
+    patch '/theme', params: { theme: 'navy' }
+    assert_response :ok
+    assert_equal 'navy', Users::ThemeService.new(user.id).get
+    get "/#{user.username}/home/teams"
+    assert_select 'html[data-theme="navy"]', 1
+    assert_select "#gs-header button.selected[data-theme-param='navy']", 1
+
+    patch '/theme', params: { theme: 'neon' }
+    assert_response :unprocessable_entity
+    assert_equal 'navy', Users::ThemeService.new(user.id).get, 'an unknown theme keeps the stored one'
+
+    sign_out :user
+    patch '/theme', params: { theme: 'frame' }
+    assert_response :redirect, 'anonymous visitors are sent to log in'
+    get '/login'
+    assert_select 'html[data-theme="classic"]', 1, 'guests see the default theme'
   end
 
   # --- user home -----------------------------------------------------------

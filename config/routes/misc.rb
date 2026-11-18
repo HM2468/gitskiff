@@ -27,6 +27,7 @@
   post 'attachments'             => 'attachments#create',   as: :attachments
 
   patch '/locale', to: 'locales#update', as: :update_locale
+  patch '/theme',  to: 'themes#update',  as: :update_theme
 
   # Global user profile (unified user detail entry)
   scope 'profile' do
