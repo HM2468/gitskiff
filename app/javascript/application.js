@@ -2,6 +2,7 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 import "lib/tooltip_dismissal"
+import "lib/debounce"
 import { syncTimeZoneCookie } from "lib/time_format"
 
 // When a fixed pagination bar is present, add matching padding-bottom to <main>

@@ -606,6 +606,39 @@ body.sidebar-resizing {
   }
   .btn-icon-primary-outline { @apply border-gray-900 text-gray-700 hover:bg-gray-50; }
 
+  /*  Shared submission-debounce busy state (lib/debounce.js): while a mutating
+      submission is in flight the trigger button carries [data-submitting]
+      and overlays a spinner. The label stays in place — the disabled
+      opacity dims it and the spinner centers over it, so the button keeps
+      its exact width and nothing shifts around it. */
+  .btn[data-submitting],
+  .btn-icon[data-submitting] {
+    position: relative;
+  }
+  .btn[data-submitting]::after,
+  .btn-icon[data-submitting]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    animation: submit-spin 0.6s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn[data-submitting]::after,
+    .btn-icon[data-submitting]::after {
+      animation-duration: 1.5s;
+    }
+  }
+
+  @keyframes submit-spin {
+    to { transform: rotate(360deg); }
+  }
+
   /*  Tabs */
   .tab-active       { font-weight: 600; color: #111827 !important; border-color: var(--color-accent) !important; }
   .tab-inactive     { @apply text-gray-500 border-transparent; }
