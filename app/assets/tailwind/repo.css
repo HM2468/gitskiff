@@ -1,7 +1,7 @@
 /*  Repo top nav tabs — every tab carries the same 3px indicator rail
     (transparent when idle) so activating a tab never shifts the label,
-    and the active orange reads as a deliberate accent against the white
-    panel, not a hairline. */
+    and the active orange (--color-accent, the brand accent) reads as a
+    deliberate accent against the white panel, not a hairline. */
 .repo-nav-tab {
   display: inline-flex;
   align-items: center;
@@ -28,10 +28,10 @@
 .repo-nav-tab-active {
   font-weight: 600;
   color: #111827;
-  border-bottom-color: #f97316;
+  border-bottom-color: var(--color-accent);
 }
 .repo-nav-tab-active:hover {
-  border-bottom-color: #f97316;
+  border-bottom-color: var(--color-accent);
 }
 
 /*  Repo settings sidebar */
