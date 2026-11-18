@@ -202,16 +202,139 @@
      cool-gray family, no slate cast mixing in. The icon rail reads one step
      deeper than the mid bar so it registers as chrome, not content. */
   --app-canvas-bg: #f6f8fa;
+  --app-content-bg: #ffffff;
   --app-panel-bg: #ffffff;
   --app-panel-border: #d0d7de;
-  --app-header-bg: var(--app-panel-bg);
   --app-sidebar-bg: #eef1f4;
   --app-midbar-bg: #f6f8fa;
+  /* Mid bar row hover (selected rows use the primary tint in every theme) */
+  --app-nav-hover-bg: #e8edf2;
+  --app-nav-hover-fg: #1f2937;
+  /* Icon rail (#gs-namespace-sidebar) */
+  --app-rail-fg: var(--color-gray-500);
+  --app-rail-hover-bg: var(--app-nav-hover-bg);
+  --app-rail-hover-fg: var(--color-primary);
+  --app-rail-selected-bg: var(--color-primary-subtle);
+  --app-rail-selected-fg: var(--color-primary);
+  /* Header bar itself — never its dropdown menus, which stay light */
+  --app-header-bg: var(--app-panel-bg);
+  --app-header-border: var(--app-panel-border);
+  --app-header-fg: var(--color-gray-900);
+  --app-header-fg-muted: var(--color-gray-500);
+  --app-header-fg-faint: var(--color-gray-400);
+  --app-header-link-hover: var(--color-primary);
+  --app-header-badge-border: var(--color-gray-300);
+  --app-header-control-fg: var(--color-gray-600);
+  --app-header-hover-bg: var(--color-gray-100);
+  --app-header-control-bg: var(--color-gray-200);
+  --app-header-control-hover-bg: var(--color-gray-300);
+  --brand-git-color: #1e3a6e;
+  --brand-skiff-gradient: linear-gradient(135deg, #1e3a6e 0%, #e8440a 100%);
+}
+
+/*  Color themes (Users::ThemeService, <html data-theme>). The values above
+    are "classic"; each theme only overrides chrome tokens — header, icon
+    rail, mid bar, content canvas — never content components. Contrast of
+    every pair is WCAG-checked: text >= 4.5:1, rail icons >= 3:1. */
+html[data-theme="navy"] {
+  --app-canvas-bg: #f4f7fb;
+  --app-content-bg: #f4f7fb;
+  --app-sidebar-bg: #0f2744;
+  --app-midbar-bg: #ffffff;
+  --app-nav-hover-bg: #eef2f7;
+  --app-rail-fg: rgb(255 255 255 / 0.72);
+  --app-rail-hover-bg: rgb(255 255 255 / 0.10);
+  --app-rail-hover-fg: #ffffff;
+  --app-rail-selected-bg: rgb(255 255 255 / 0.16);
+  --app-rail-selected-fg: #ffffff;
+}
+
+html[data-theme="airy"] {
+  --app-canvas-bg: #f5f8fd;
+  --app-content-bg: #f5f8fd;
+  --app-panel-border: #d8e1ee;
+  --app-sidebar-bg: #e9effa;
+  --app-midbar-bg: #ffffff;
+  --app-nav-hover-bg: #edf2fa;
+  --app-rail-fg: #57606a;
+  --app-rail-hover-bg: #dbe5f5;
+  --app-rail-selected-bg: #d3e3fd;
+}
+
+html[data-theme="frame"] {
+  --app-canvas-bg: #f4f7fb;
+  --app-content-bg: #f4f7fb;
+  --app-sidebar-bg: #0f2744;
+  --app-midbar-bg: #ffffff;
+  --app-nav-hover-bg: #eef2f7;
+  --app-rail-fg: rgb(255 255 255 / 0.72);
+  --app-rail-hover-bg: rgb(255 255 255 / 0.10);
+  --app-rail-hover-fg: #ffffff;
+  --app-rail-selected-bg: rgb(255 255 255 / 0.16);
+  --app-rail-selected-fg: #ffffff;
+  --app-header-bg: #0f2744;
+  --app-header-border: #0f2744;
+  --app-header-fg: #ffffff;
+  --app-header-fg-muted: rgb(255 255 255 / 0.72);
+  --app-header-fg-faint: rgb(255 255 255 / 0.56);
+  --app-header-link-hover: #ffffff;
+  --app-header-badge-border: rgb(255 255 255 / 0.32);
+  --app-header-control-fg: rgb(255 255 255 / 0.72);
+  --app-header-hover-bg: rgb(255 255 255 / 0.10);
+  --app-header-control-bg: rgb(255 255 255 / 0.12);
+  --app-header-control-hover-bg: rgb(255 255 255 / 0.20);
+}
+
+/* Only the wordmark on the dark bar turns light; auth and landing pages
+   keep the brand colors on their light ground. */
+html[data-theme="frame"] #gs-header {
+  --brand-git-color: #ffffff;
+  --brand-skiff-gradient: linear-gradient(135deg, #ffffff 0%, #f97316 100%);
 }
 
 #gs-header {
   background-color: var(--app-header-bg);
-  border-bottom: 1px solid var(--app-panel-border);
+  border-bottom: 1px solid var(--app-header-border);
+}
+
+/* Header controls (namespace switcher, bell, "+"). Classic values equal
+   .btn-ghost / bg-gray-200, so the default look is unchanged. */
+#gs-header .gs-header-control {
+  color: var(--app-header-control-fg);
+}
+#gs-header .gs-header-control:hover {
+  background-color: var(--app-header-hover-bg);
+  color: var(--app-header-fg);
+}
+#gs-header .gs-header-control-filled {
+  background-color: var(--app-header-control-bg);
+}
+#gs-header .gs-header-control-filled:hover {
+  background-color: var(--app-header-control-hover-bg);
+}
+/* Carets on the bar; carets inside its menus keep the global color */
+#gs-header i.dropdown-caret:not(.dropdown-menu i) {
+  color: var(--app-header-control-fg);
+}
+
+/* Theme switches recolor the chrome smoothly */
+#gs-header,
+#gs-namespace-sidebar,
+#gs-namespace-sidebar .gs-sidebar-link,
+.gs-workspace > .gs-sidebar-panel,
+.gs-workspace-content,
+.gs-app-ground {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  #gs-header,
+  #gs-namespace-sidebar,
+  #gs-namespace-sidebar .gs-sidebar-link,
+  .gs-workspace > .gs-sidebar-panel,
+  .gs-workspace-content,
+  .gs-app-ground {
+    transition: none;
+  }
 }
 
 #gs-namespace-sidebar,
@@ -416,11 +539,12 @@ body.sidebar-resizing {
 
   /*  Brand */
   .brand-git {
-    @apply font-bold text-[#1e3a6e];
+    @apply font-bold;
+    color: var(--brand-git-color);
   }
   .brand-skiff {
     @apply font-bold;
-    background: linear-gradient(135deg, #1e3a6e 0%, #e8440a 100%);
+    background: var(--brand-skiff-gradient);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -665,9 +789,11 @@ body.sidebar-resizing {
     background-image: none;
   }
 
-  /* Opaque bars prevent code and colored states from showing through. */
+  /* Opaque bars prevent code and colored states from showing through.
+     Sticky content bars (PR head, diff toolbar) blend with the content
+     canvas; the header bar's own color comes from #gs-header. */
   .gs-surface-bar {
-    background-color: var(--app-header-bg);
+    background-color: var(--app-content-bg);
   }
 
   /*  Tooltip — two systems, two jobs.
@@ -952,15 +1078,31 @@ body.sidebar-resizing {
 
 .gs-sidebar-panel .mid-bar-tab:not(.selected-tab):hover,
 .gs-sidebar-panel .repo-settings-nav-item:not(.selected-tab):hover,
-.gs-sidebar-panel .gs-sidebar-item:not(.selected-tab):hover,
+.gs-sidebar-panel .gs-sidebar-item:not(.selected-tab):hover {
+  background-color: var(--app-nav-hover-bg);
+  color: var(--app-nav-hover-fg);
+}
+
+/* Rail colors come from the --app-rail-* tokens only; icons inherit them
+   (remix glyphs and fill-current / currentColor SVGs). */
+#gs-namespace-sidebar .gs-sidebar-link {
+  color: var(--app-rail-fg);
+}
 #gs-namespace-sidebar .gs-sidebar-link:not(.is-selected):hover {
-  background-color: #e8edf2;
-  color: #1f2937;
+  background-color: var(--app-rail-hover-bg);
+  color: var(--app-rail-hover-fg);
+}
+#gs-namespace-sidebar .gs-sidebar-link.is-selected {
+  background-color: var(--app-rail-selected-bg);
+  color: var(--app-rail-selected-fg);
+}
+#gs-namespace-sidebar .gs-sidebar-link i,
+#gs-namespace-sidebar .gs-sidebar-link svg {
+  color: inherit;
 }
 
 .gs-sidebar-panel .selected-tab,
-.gs-sidebar-panel .selected-tab:hover,
-#gs-namespace-sidebar .gs-sidebar-link.is-selected {
+.gs-sidebar-panel .selected-tab:hover {
   background-color: var(--color-primary-subtle);
   color: var(--color-primary);
 }
@@ -1019,7 +1161,7 @@ body.sidebar-resizing {
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  background: var(--app-panel-bg);
+  background: var(--app-content-bg);
   scrollbar-gutter: stable;
 }
 

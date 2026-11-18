@@ -23,9 +23,9 @@
            data-namespace-switcher-url-value="<%= _ns_api_url %>">
         <button type="button"
                 data-action="click->dropdown#toggle click->namespace-switcher#load"
-                class="flex items-center gap-2 min-w-0 text-sm rounded-md px-2 py-1.5 transition-colors hover:bg-gray-100">
+                class="gs-header-control flex items-center gap-2 min-w-0 text-sm rounded-md px-2 py-1.5 transition-colors">
           <%= render 'layouts/header_namespace_avatar', subject: _ns_subject %>
-          <span class="text-base font-semibold leading-none text-gray-900 truncate max-w-40"><%= _ns_name %></span>
+          <span class="text-base font-semibold leading-none text-(--app-header-fg) truncate max-w-40"><%= _ns_name %></span>
           <%# Tooltip wraps only the caret so it shows when hovering the icon,
               not the whole trigger. Size + color come from .dropdown-caret. %>
           <span class="tooltip-wrap inline-flex">
@@ -41,7 +41,7 @@
         </div>
       </div>
       <% if _tab_label.present? %>
-        <span class="text-lg font-bold text-gray-900 uppercase tracking-wide flex-shrink-0"><%= _tab_label %></span>
+        <span class="text-lg font-bold text-(--app-header-fg) uppercase tracking-wide flex-shrink-0"><%= _tab_label %></span>
       <% end %>
     <% else %>
       <%= link_to (user_signed_in? ? dashboard_path_for : root_path), class: "flex items-center gap-2 mr-4 no-underline flex-shrink-0" do %>
@@ -61,11 +61,11 @@
            _ns_path = _ns.kind == 'team' ? team_home_path(_ns.complete_path.presence || _ns.path)
                                          : user_profile_path(_ns) %>
         <% _ns_target = _ns.kind == 'team' ? nil : '_blank' %>
-        <%= link_to _ns_path, target: _ns_target, class: "font-semibold text-gray-500 hover:text-(--color-primary) hover:underline flex-shrink-0" do %>
+        <%= link_to _ns_path, target: _ns_target, class: "font-semibold text-(--app-header-fg-muted) hover:text-(--app-header-link-hover) hover:underline flex-shrink-0" do %>
           <%# Breadcrumb segments mirror the URL: namespace path, not display name %>
           <%= _ns.path %>
         <% end %>
-        <span class="text-gray-400 flex-shrink-0">/</span>
+        <span class="text-(--app-header-fg-faint) flex-shrink-0">/</span>
         <%# Repo name links to the repo home; the caret opens the switcher
             listing repos under this repo's namespace (lazy loaded). %>
         <div class="flex items-center min-w-0 relative"
@@ -73,13 +73,13 @@
              data-dropdown-portal-value="true"
              data-dropdown-dir-value="7:30"
              data-repo-switcher-url-value="<%= namespace_repos_path(namespace_id: _ns.id, current: _repo.path) %>">
-          <%= link_to repo_path(_ns.path, _repo.path), class: "font-semibold text-gray-900 hover:text-(--color-primary) hover:underline truncate max-w-48" do %>
+          <%= link_to repo_path(_ns.path, _repo.path), class: "font-semibold text-(--app-header-fg) hover:text-(--app-header-link-hover) hover:underline truncate max-w-48" do %>
             <%# Show the path segment used by the URL, not the display name %>
             <%= _repo.path %>
           <% end %>
           <button type="button"
                   data-action="click->dropdown#toggle click->repo-switcher#load"
-                  class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap ml-0.5"
+                  class="gs-header-control btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap ml-0.5"
                   aria-label="<%= t('layouts.header.switch_repository') %>">
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
             <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.switch_repository') %></span>
@@ -91,7 +91,7 @@
             </div>
           </div>
         </div>
-        <span class="text-xs text-gray-400 border border-gray-300 rounded px-1.5 py-0.5 ml-1 flex-shrink-0">
+        <span class="text-xs text-(--app-header-fg-faint) border border-(--app-header-badge-border) rounded px-1.5 py-0.5 ml-1 flex-shrink-0">
           <%= t("layouts.header.visibility.#{_repo.visibility}") %>
         </span>
       </div>
@@ -107,7 +107,7 @@
           <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.notifications') %></span>
         <% end %>
         <%= ui_dropdown(trigger_content: bell_trigger, align: :right, width: :lg,
-                        trigger_class: 'btn btn-ghost relative h-8 w-8 justify-center p-0 tooltip-wrap rounded-md',
+                        trigger_class: 'gs-header-control btn btn-ghost relative h-8 w-8 justify-center p-0 tooltip-wrap rounded-md',
                         menu_class: 'p-0 overflow-hidden') do %>
           <%= render 'inbox/recent_frame', user: current_user %>
         <% end %>
@@ -118,7 +118,7 @@
           <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.create_new') %></span>
         <% end %>
         <%= ui_dropdown(trigger_content: plus_trigger, align: :right,
-                        trigger_class: 'btn btn-ghost bg-gray-200 hover:bg-gray-300 px-2 tooltip-wrap rounded-md') do %>
+                        trigger_class: 'gs-header-control gs-header-control-filled btn btn-ghost px-2 tooltip-wrap rounded-md') do %>
           <%= link_to new_repo_path, class: dropdown_item_class, target: '_blank', rel: 'noopener' do %>
             <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg') %>
             <%= t('layouts.header.create_menu.new_repository') %>

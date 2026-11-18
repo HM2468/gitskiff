@@ -36,12 +36,13 @@
       <% if item_url %>
         <%= link_to item_url,
               aria: { label: item[:label], current: ('page' if is_active) },
-              class: "gs-sidebar-link group relative flex h-14 items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors #{is_active ? 'is-selected' : 'text-gray-600 hover:bg-blue-50 hover:text-(--color-primary)'}" do %>
-          <span class="flex h-8 w-8 items-center justify-center text-2xl <%= is_active ? 'text-(--color-primary)' : 'text-gray-500 group-hover:text-(--color-primary)' %>">
+              class: "gs-sidebar-link group relative flex h-14 items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors #{'is-selected' if is_active}" do %>
+          <%# Colors come from the --app-rail-* tokens (application.css) %>
+          <span class="flex h-8 w-8 items-center justify-center text-2xl">
             <% if item[:icon] == :ticket %>
-              <%= svg_icon(:ticketfill, size: 24, extra_class: is_active ? 'text-(--color-primary)' : 'text-gray-500 group-hover:text-(--color-primary)') %>
+              <%= svg_icon(:ticketfill, size: 24) %>
             <% elsif item[:icon] == :sprint_agile %>
-              <%= inline_svg_asset('icons/sprint-agile.svg', size: 29, extra_class: is_active ? 'text-(--color-primary)' : 'text-gray-500 group-hover:text-(--color-primary)') %>
+              <%= inline_svg_asset('icons/sprint-agile.svg', size: 29) %>
             <% else %>
               <%= remix_icon(item[:icon], extra_class: 'text-2xl') %>
             <% end %>
@@ -53,8 +54,8 @@
       <% else %>
         <button type="button"
                 aria-label="<%= item[:label] %>"
-                class="gs-sidebar-link group relative flex h-14 w-full items-center justify-center rounded-lg px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-blue-50 hover:text-(--color-primary)">
-          <span class="flex h-8 w-8 items-center justify-center text-2xl text-gray-500 group-hover:text-(--color-primary)">
+                class="gs-sidebar-link group relative flex h-14 w-full items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors">
+          <span class="flex h-8 w-8 items-center justify-center text-2xl">
             <%= remix_icon(item[:icon], extra_class: 'text-2xl') %>
           </span>
           <span class="tooltip-tip tooltip-tip--side">
