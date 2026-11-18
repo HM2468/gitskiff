@@ -116,8 +116,9 @@
         horizontal scrollbar at the pane bottom), other files scroll inside
         their card under the pinned header. %>
     <% code_view = !@blob[:is_lfs] && !@blob[:too_large] && !@blob[:is_markup] && @blob[:file_type] == 'text' %>
+    <%# data-blob-path: the file the tree marks as open after a frame load %>
     <div class="flex-1 min-h-0 px-4 pt-2 pb-4 flex flex-col overflow-hidden"
-         data-repo-sidebar-target="mainTree">
+         data-repo-sidebar-target="mainTree" data-blob-path="<%= @blob[:path] %>">
       <%# .code-theme: the theme's editor palette (code and Markdown files) %>
       <div class="<%= code_view ? 'code-view code-theme' : "code-view-plain#{' code-theme' if @blob[:is_markup]}" %> flex-1 min-h-0"
            <% if code_view %>data-controller="code-view"<% end %>>

@@ -70,8 +70,8 @@
         <%# Root directory file list %>
         <% @tree.dig(:tree, :files)&.each do |file| %>
           <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= file[:blob_id] %>?ref=<%= ERB::Util.url_encode(@tree[:ref]) %>&path=<%= ERB::Util.url_encode(file[:raw_path]) %>"
-             data-blob-id="<%= file[:blob_id] %>"
-             class="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer">
+             data-blob-id="<%= file[:blob_id] %>" data-path="<%= file[:raw_path] %>"
+             class="repo-tree-file flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer">
             <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
             <span class="truncate font-medium text-gray-900"><%= file[:name] %></span>
           </a>

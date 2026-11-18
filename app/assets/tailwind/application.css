@@ -573,6 +573,15 @@ html[data-theme="frame"] #gs-header {
 .kb-folder-name       { color: var(--kb-folder-name); }
 .kb-selected .kb-folder-name { color: inherit; }
 
+/* The open file in the repo file tree (repo_sidebar_controller): the shared
+   selected tint; its name drops its own text color to follow the row */
+a.repo-tree-file.is-selected {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+a.repo-tree-file.is-selected span { color: inherit; }
+
 /* Theme menu preview: header strip over rail | canvas, per theme */
 .theme-swatch {
   --swatch-header: #ffffff;

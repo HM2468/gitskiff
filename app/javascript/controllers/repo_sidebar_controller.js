@@ -19,6 +19,9 @@ export default class extends Controller {
     document.addEventListener("click", this._boundDocClick)
     document.addEventListener("keydown", this._boundDocKeydown)
     document.addEventListener("turbo:frame-load", this._boundFrameLoad)
+    // Mark a file as open the moment it is clicked, before its frame loads
+    this._boundTreeClick = this._onTreeClick.bind(this)
+    this.sidebarTreeTarget.addEventListener("click", this._boundTreeClick)
 
     // blob page: auto-expand tree to the directory containing the current file
     const blobPath   = this.sidebarTreeTarget.dataset.blobPath
@@ -32,6 +35,7 @@ export default class extends Controller {
     document.removeEventListener("click", this._boundDocClick)
     document.removeEventListener("keydown", this._boundDocKeydown)
     document.removeEventListener("turbo:frame-load", this._boundFrameLoad)
+    this.sidebarTreeTarget.removeEventListener("click", this._boundTreeClick)
     clearTimeout(this._searchTimer)
   }
 
@@ -82,9 +86,10 @@ export default class extends Controller {
       const a = document.createElement("a")
       a.href               = this._blobUrl(file)
       a.dataset.blobId     = file.blob_id || ""
+      a.dataset.path       = file.raw_path || file.path || ""
       a.dataset.parentPath = path
       a.dataset.turboFrame = "blob-content"
-      a.className          = "flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer sidebar-child-item"
+      a.className          = "repo-tree-file flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer sidebar-child-item"
       a.style.paddingLeft  = `${indent + 12}px`
       a.innerHTML = `
         <i class="ri-file-text-line text-gray-400 text-sm flex-shrink-0"></i>
@@ -232,15 +237,18 @@ export default class extends Controller {
     }
   }
 
+  // The frame element keeps its original attributes across loads (Turbo
+  // swaps only its content), so the open file is read from the new content.
   _onBlobFrameLoad(event) {
     if (event.target?.id !== "blob-content") return
-    const newBlobId = event.target.dataset.blobId
-    if (!newBlobId) return
-    // Clear previous highlight
-    this.sidebarTreeTarget.querySelectorAll("a.bg-blue-50").forEach(el => {
-      el.classList.remove("bg-blue-50", "text-(--color-primary)", "font-semibold")
-    })
-    this._highlightSidebarFile(newBlobId)
+    const path = this.hasMainTreeTarget ? this.mainTreeTarget.dataset.blobPath : null
+    if (path) this._markOpenFile(path)
+  }
+
+  _onTreeClick(event) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const link = event.target.closest("a.repo-tree-file[data-turbo-frame]")
+    if (link) this._selectTreeFile(link, { reveal: false })
   }
 
   _onDocClick(e) {
@@ -300,7 +308,7 @@ export default class extends Controller {
       const data = await this._fetchTree("")
       if (!data) return
       this._renderSidebar(data, "")
-      this._highlightSidebarFile(blobId)
+      this._markOpenFile(blobPath, blobId)
       return
     }
 
@@ -313,7 +321,7 @@ export default class extends Controller {
       const dirPath = dirParts.slice(0, i + 1).join("/")
       await this._expandSidebarFolder(dirPath, i)
     }
-    this._highlightSidebarFile(blobId)
+    this._markOpenFile(blobPath, blobId)
   }
 
   // Expand a specific folder in the sidebar tree
@@ -352,9 +360,10 @@ export default class extends Controller {
       const a = document.createElement("a")
       a.href               = this._blobUrl(file)
       a.dataset.blobId     = file.blob_id || ""
+      a.dataset.path       = file.raw_path || file.path || ""
       a.dataset.parentPath = folderPath
       a.dataset.turboFrame = "blob-content"
-      a.className          = "flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer sidebar-child-item"
+      a.className          = "repo-tree-file flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer sidebar-child-item"
       a.style.paddingLeft  = `${indent + 12}px`
       a.innerHTML = `
         <i class="ri-file-text-line text-gray-400 text-sm flex-shrink-0"></i>
@@ -365,14 +374,44 @@ export default class extends Controller {
     item.after(fragment)
   }
 
-  // Highlight the current file in the sidebar tree (matched by blob id)
-  _highlightSidebarFile(blobId) {
-    if (!blobId) return
-    const el = this.sidebarTreeTarget.querySelector(`a[data-blob-id="${CSS.escape(blobId)}"]`)
-    if (el) {
-      el.classList.add("bg-blue-50", "text-(--color-primary)", "font-semibold")
-      el.scrollIntoView({ block: "nearest" })
+  // Mark the open file in the tree, matched by path (files with identical
+  // content share a blob id); the blob id is only a fallback. A file opened
+  // from outside the tree (search, breadcrumbs) gets its folders expanded.
+  async _markOpenFile(path, blobId = null) {
+    let el = this._treeFile(path, blobId)
+    if (!el && path?.includes("/")) {
+      const dirs = path.split("/").slice(0, -1)
+      for (let i = 0; i < dirs.length; i++) await this._expandSidebarFolder(dirs.slice(0, i + 1).join("/"), i)
+      el = this._treeFile(path, blobId)
     }
+    if (el) this._selectTreeFile(el, { reveal: true })
+  }
+
+  _treeFile(path, blobId) {
+    const tree = this.sidebarTreeTarget
+    if (path) return tree.querySelector(`a.repo-tree-file[data-path="${CSS.escape(path)}"]`)
+    return blobId ? tree.querySelector(`a.repo-tree-file[data-blob-id="${CSS.escape(blobId)}"]`) : null
+  }
+
+  _selectTreeFile(el, { reveal }) {
+    this.sidebarTreeTarget.querySelectorAll("a.repo-tree-file.is-selected").forEach(other => {
+      if (other === el) return
+      other.classList.remove("is-selected")
+      other.removeAttribute("aria-current")
+    })
+    el.classList.add("is-selected")
+    el.setAttribute("aria-current", "page")
+    if (reveal) this._revealInTree(el)
+  }
+
+  // Scroll the tree (only the tree) so the item sits in its middle — unless
+  // it is already fully visible, so a click never makes the list jump
+  _revealInTree(el) {
+    const tree = this.sidebarTreeTarget
+    const top = el.getBoundingClientRect().top - tree.getBoundingClientRect().top + tree.scrollTop
+    const bottom = top + el.offsetHeight
+    if (top >= tree.scrollTop && bottom <= tree.scrollTop + tree.clientHeight) return
+    tree.scrollTop = Math.max(0, top - (tree.clientHeight - el.offsetHeight) / 2)
   }
 
   async _fetchTree(path) {
@@ -412,8 +451,9 @@ export default class extends Controller {
       ...files.map(file => `
         <a href="${this._esc(this._blobUrl(file))}"
            data-blob-id="${this._esc(file.blob_id || '')}"
+           data-path="${this._esc(file.raw_path || file.path || '')}"
            data-turbo-frame="blob-content"
-           class="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer">
+           class="repo-tree-file flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer">
           <i class="ri-file-text-line text-gray-400 text-sm flex-shrink-0"></i>
           <span class="truncate font-medium text-gray-900">${this._esc(file.name)}</span>
         </a>`)
