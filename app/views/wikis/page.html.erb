@@ -20,7 +20,7 @@
             <% end %>
             &middot;
             <%= link_to repo_wiki_history_path(params[:namespace], params[:repo_path], @wiki_node.id),
-                  class: 'text-[#0969da] hover:underline' do %>
+                  class: 'text-(--color-primary) hover:underline' do %>
               <%= t('wikis.page.revisions', count: @revision_count) %>
             <% end %>
           </p>

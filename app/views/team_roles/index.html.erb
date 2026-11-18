@@ -17,7 +17,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
             <%= link_to name, team_role_edit_path(@team_ns, role.id),
-                  class: 'text-sm font-medium text-gray-900 hover:text-blue-600 truncate', title: name %>
+                  class: 'text-sm font-medium text-gray-900 hover:text-(--color-primary) truncate', title: name %>
             <% if role.system_default %>
               <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
                 <%= remix_icon(:lock, extra_class: 'text-xs') %><%= t('teams.settings.roles.system_badge') %>

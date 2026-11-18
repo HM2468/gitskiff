@@ -44,7 +44,7 @@
               title="<%= t('repos.show.go_up') %>">
         <%= remix_icon(:arrow_up, extra_class: 'text-base') %>
       </button>
-      <span class="font-medium text-[#0969da] truncate text-sm ml-1" data-repo-sidebar-target="navPath"></span>
+      <span class="font-medium text-(--color-primary) truncate text-sm ml-1" data-repo-sidebar-target="navPath"></span>
     </div>
 
     <%# Sidebar tree — loaded asynchronously, expanded to current file's directory %>
@@ -96,7 +96,7 @@
           <% if idx < path_parts.length - 1 %>
             <% partial_path = path_parts[0..idx].join('/') %>
             <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
-               class="text-[#0969da] hover:underline"><%= part %></a>
+               class="text-(--color-primary) hover:underline"><%= part %></a>
           <% else %>
             <span class="font-semibold text-gray-900"><%= part %></span>
           <% end %>
@@ -124,7 +124,7 @@
           <span class="font-semibold text-gray-900"><%= commit[:author][:name] %></span>
           <span class="truncate flex-1 text-gray-600"><%= commit[:title] %></span>
           <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= commit[:id] %>"
-             class="font-mono text-[#0969da] hover:underline flex-shrink-0"><%= commit[:short_id] %></a>
+             class="font-mono text-(--color-primary) hover:underline flex-shrink-0"><%= commit[:short_id] %></a>
           <span class="text-gray-400 flex-shrink-0 whitespace-nowrap"><%= local_time_tag(commit[:authored_date], format: :relative) %></span>
         <% end %>
 
@@ -182,7 +182,7 @@
             <%= link_to repo_lfs_download_path(
                   params[:namespace], params[:repo_path], @blob[:lfs_oid], filename: @blob[:name]
                 ),
-                  class: 'btn btn-md btn-ghost mt-3 hover:bg-blue-50 hover:text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
+                  class: 'btn btn-md btn-ghost mt-3 hover:bg-blue-50 hover:text-(--color-primary) focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
                   title: t('repos.blob.download_lfs'),
                   aria: { label: t('repos.blob.download_lfs') },
                   data: { turbo: false },
@@ -198,7 +198,7 @@
             <%= t('repos.blob.file_too_large', size: number_to_human_size(@blob[:size])) %>
             <div class="mt-3">
               <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
-                 class="text-[#0969da] hover:underline"><%= t('repos.blob.file_too_large_download') %></a>
+                 class="text-(--color-primary) hover:underline"><%= t('repos.blob.file_too_large_download') %></a>
             </div>
           </div>
 
@@ -215,7 +215,7 @@
             <%= t('repos.blob.binary_file') %>
             <div class="mt-3">
               <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
-                 class="text-[#0969da] hover:underline"><%= t('repos.blob.binary_download') %></a>
+                 class="text-(--color-primary) hover:underline"><%= t('repos.blob.binary_download') %></a>
             </div>
           </div>
 

@@ -115,8 +115,8 @@ export default class extends Controller {
 
   _highlight(node) {
     this.element.querySelectorAll(".kb-node.kb-selected").forEach((el) =>
-      el.classList.remove("kb-selected", "bg-sky-100", "text-blue-600", "font-medium"))
-    node.classList.add("kb-selected", "bg-sky-100", "text-blue-600", "font-medium")
+      el.classList.remove("kb-selected", "bg-sky-100", "text-(--color-primary)", "font-medium"))
+    node.classList.add("kb-selected", "bg-sky-100", "text-(--color-primary)", "font-medium")
   }
 
   // Client-side node markup — must stay in sync with _tree_node.html.erb.

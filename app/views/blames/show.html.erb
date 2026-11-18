@@ -12,7 +12,7 @@
       <% if idx > 0 %><span class="text-gray-400">/</span><% end %>
       <% if idx < path_parts.length - 1 %>
         <%= link_to part, repo_tree_path(ns, rp, [ @blame[:ref], *path_parts[0..idx] ].join('/')),
-                    class: 'text-[#0969da] hover:underline' %>
+                    class: 'text-(--color-primary) hover:underline' %>
       <% else %>
         <span class="font-semibold text-gray-900"><%= part %></span>
       <% end %>
@@ -49,7 +49,7 @@
                 <%= ui_avatar(commit.author_name.to_s, size: :xs) %>
               <% end %>
               <%= link_to commit.title, repo_commit_path(ns, rp, commit.id),
-                          class: 'min-w-0 flex-1 truncate text-gray-900 hover:text-[#0969da] hover:underline',
+                          class: 'min-w-0 flex-1 truncate text-gray-900 hover:text-(--color-primary) hover:underline',
                           title: "#{commit.title} (#{commit.short_id}, #{commit.author_name})" %>
               <%= local_time_tag(commit.authored_date, format: :relative, class: 'flex-shrink-0 whitespace-nowrap text-gray-400') %>
             </div>

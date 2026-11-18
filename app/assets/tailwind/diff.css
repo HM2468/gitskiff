@@ -9,7 +9,7 @@
 .commit-sha-chip {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: #0969da;
+  color: var(--color-primary);
   background: #f6f8fa;
   border-radius: 4px;
   padding: 0.1em 0.45em;
@@ -402,7 +402,7 @@ body.compare-fullscreen #compare-sticky-bar {
   width: 18px;
   height: 18px;
   border-radius: 4px;
-  background: #0969da;
+  background: var(--color-primary);
   color: #fff;
   font-size: var(--text-code);
   line-height: 1;

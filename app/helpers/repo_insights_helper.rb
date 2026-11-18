@@ -4,7 +4,7 @@
 # Stimulus controller). Input comes from Repos::InsightsService#call.
 module RepoInsightsHelper
   ACCESS_TYPE_COLORS = {
-    'web_view'     => '#0284c7',
+    'web_view'     => '#0969da',
     'ssh_pull'     => '#10b981',
     'http_pull'    => '#34d399',
     'download_zip' => '#9ca3af',
@@ -15,7 +15,7 @@ module RepoInsightsHelper
 
   CONTRIBUTION_COLORS = {
     pushes:     '#10b981',
-    prs_opened: '#0284c7',
+    prs_opened: '#0969da',
     prs_merged: '#8b5cf6',
     issues:     '#f59e0b'
   }.freeze

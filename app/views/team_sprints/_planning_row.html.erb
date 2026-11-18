@@ -20,7 +20,7 @@
   <%# draggable=false stops the browser's native link-drag from hijacking
       the sortablejs row drag when the user grabs the title text %>
   <%= link_to ticket.title, team_ticket_show_path(team_path, ticket.id),
-        class: 'min-w-0 flex-1 truncate text-sm text-gray-900 hover:text-blue-600',
+        class: 'min-w-0 flex-1 truncate text-sm text-gray-900 hover:text-(--color-primary)',
         target: '_blank', rel: 'noopener', draggable: 'false', data: { turbo_frame: '_top' } %>
   <span class="inline-flex flex-shrink-0 items-center gap-1.5 text-xs text-gray-500">
     <span class="h-2.5 w-2.5 rounded-full" style="background-color: <%= ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>

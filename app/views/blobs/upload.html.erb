@@ -7,7 +7,7 @@
   <%# Breadcrumb + ref selector %>
   <div class="flex items-center gap-1 text-sm flex-wrap">
     <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>"
-       class="text-[#0969da] hover:underline font-medium"><%= params[:repo_path] %></a>
+       class="text-(--color-primary) hover:underline font-medium"><%= params[:repo_path] %></a>
     <span class="text-gray-400">/</span>
     <%= render 'shared/ref_selector',
                branches_url:  repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),

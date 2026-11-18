@@ -16,7 +16,7 @@
             class: 'flex items-start gap-4 p-5 bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-sm transition group' do %>
         <div class="mt-0.5 text-xl text-blue-500"><%= remix_icon(panel[:icon]) %></div>
         <div class="min-w-0 flex-1">
-          <div class="font-medium text-gray-900 group-hover:text-blue-700 break-words"><%= panel[:title] %></div>
+          <div class="font-medium text-gray-900 group-hover:text-(--color-primary) break-words"><%= panel[:title] %></div>
           <div class="text-sm text-gray-500 mt-0.5"><%= t("admin.home.#{key}_desc") %></div>
         </div>
       <% end %>

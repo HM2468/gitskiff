@@ -4,7 +4,7 @@
 # controller). Input comes from Teams::DashboardService#call.
 module TeamHomeHelper
   CHART_COLORS = {
-    sky:     '#0284c7',
+    sky:     '#0969da',
     emerald: '#10b981',
     amber:   '#f59e0b',
     violet:  '#8b5cf6',

@@ -131,21 +131,21 @@
       <label class="flex items-center gap-2 cursor-pointer select-none">
         <%= f.check_box :draft,
               checked: @draft_options[:draft] == "1" || @draft_options[:draft] == true,
-              class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500",
+              class: "w-4 h-4 rounded border-gray-300 text-(--color-primary) focus:ring-blue-500",
               data: { pr_draft_target: "optDraft", action: "change->pr-draft#scheduleSave" } %>
         <%= t('repos.pull_requests.new.set_as_draft') %>
       </label>
       <label class="flex items-center gap-2 cursor-pointer select-none">
         <%= f.check_box :prune_branch,
               checked: @draft_options[:prune_branch] == "1" || @draft_options[:prune_branch] == true,
-              class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500",
+              class: "w-4 h-4 rounded border-gray-300 text-(--color-primary) focus:ring-blue-500",
               data: { pr_draft_target: "optPrune", action: "change->pr-draft#scheduleSave" } %>
         <%= t('repos.pull_requests.new.prune_branch') %>
       </label>
       <label class="flex items-center gap-2 cursor-pointer select-none">
         <%= f.check_box :close_related_ticket,
               checked: @draft_options.key?(:close_related_ticket) ? (@draft_options[:close_related_ticket] == "1" || @draft_options[:close_related_ticket] == true) : true,
-              class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500",
+              class: "w-4 h-4 rounded border-gray-300 text-(--color-primary) focus:ring-blue-500",
               data: { pr_draft_target: "optCloseTicket", action: "change->pr-draft#scheduleSave" } %>
         <%= t('repos.pull_requests.new.close_related_ticket') %>
       </label>
@@ -158,14 +158,14 @@
         <% if @commit_count %>
           <% compare_base = repo_compare_path(params[:namespace], params[:repo_path], "#{@compare_branch}...#{@base_branch}") %>
           <%= link_to "#{compare_base}#tab=commits",
-                      class: "tooltip-wrap inline-flex items-center gap-1.5 px-2 py-1 rounded text-[#0969da] bg-blue-50 hover:bg-blue-100 font-medium transition-colors" do %>
+                      class: "tooltip-wrap inline-flex items-center gap-1.5 px-2 py-1 rounded text-(--color-primary) bg-blue-50 hover:bg-blue-100 font-medium transition-colors" do %>
             <%= remix_icon(:commit, extra_class: 'text-sm flex-shrink-0') %>
             <span><%= t('repos.pull_requests.new.commits_count', count: @commit_count) %></span>
             <span class="tooltip-tip tooltip-tip--above"><%= t('repos.pull_requests.new.view_changes') %></span>
           <% end %>
           <span class="text-gray-300">·</span>
           <%= link_to "#{compare_base}#tab=files",
-                      class: "tooltip-wrap inline-flex items-center gap-1.5 px-2 py-1 rounded text-[#0969da] bg-blue-50 hover:bg-blue-100 font-medium transition-colors" do %>
+                      class: "tooltip-wrap inline-flex items-center gap-1.5 px-2 py-1 rounded text-(--color-primary) bg-blue-50 hover:bg-blue-100 font-medium transition-colors" do %>
             <%= remix_icon(:file_diff, extra_class: 'text-sm flex-shrink-0') %>
             <span><%= t('repos.pull_requests.new.files_changed_count', count: @diff_file_count) %></span>
             <span class="tooltip-tip tooltip-tip--above"><%= t('repos.pull_requests.new.view_changes') %></span>

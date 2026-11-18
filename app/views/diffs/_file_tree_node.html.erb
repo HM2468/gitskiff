@@ -28,7 +28,7 @@
     <% df = child %>
     <% anchor = "diff-#{df.file_path.gsub('/', '-').gsub('.', '_')}" %>
     <a href="#<%= anchor %>"
-       class="compare-file-item flex items-center py-1 text-xs text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors pr-3"
+       class="compare-file-item flex items-center py-1 text-xs text-gray-700 hover:bg-gray-50 hover:text-(--color-primary) transition-colors pr-3"
        style="padding-left: <%= 12 + indent %>px"
        title="<%= df.file_path %>"
        data-file-path="<%= df.file_path %>"

@@ -38,7 +38,7 @@
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
               <%= link_to repo.path_with_namespace, admin_repo_path(repo.id),
-                    class: 'text-sm font-semibold text-gray-900 hover:text-blue-700 truncate',
+                    class: 'text-sm font-semibold text-gray-900 hover:text-(--color-primary) truncate',
                     title: repo.path_with_namespace %>
               <span class="rounded-full px-2 py-0.5 text-xs font-medium <%= repo.visibility_public? ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' %>">
                 <%= t("admin.repos.visibilities.#{repo.visibility}") %>

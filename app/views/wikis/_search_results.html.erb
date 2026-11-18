@@ -11,7 +11,7 @@
           <% content_results.each do |ws| %>
             <li>
               <%= link_to repo_wiki_page_path(owner, repo_path, ws.id),
-                    class: 'flex items-center gap-1.5 px-3 py-2 text-sm text-[#0969da] hover:bg-gray-50' do %>
+                    class: 'flex items-center gap-1.5 px-3 py-2 text-sm text-(--color-primary) hover:bg-gray-50' do %>
                 <%= remix_icon(:file_search, extra_class: 'text-gray-400 flex-shrink-0 text-xs') %>
                 <span class="truncate"><%= ws.name %></span>
               <% end %>

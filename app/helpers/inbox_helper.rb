@@ -61,7 +61,7 @@ module InboxHelper
     vars = {
       actor:  inbox_link(entry.actor && EventBus::InboxEntry::Link.new(label: entry.actor.name, path: entry.actor.path),
                          fallback: t('inbox.entry.someone'), extra_class: 'font-semibold text-gray-900'),
-      target: inbox_link(entry.object, fallback: event, extra_class: 'font-medium text-blue-600'),
+      target: inbox_link(entry.object, fallback: event, extra_class: 'font-medium text-(--color-primary)'),
       member: inbox_link(entry.member, fallback: t('inbox.entry.someone'), extra_class: 'font-medium text-gray-900'),
       team:   inbox_link(entry.team, fallback: '', extra_class: 'font-medium text-gray-900'),
       event:

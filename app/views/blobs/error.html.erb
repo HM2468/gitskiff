@@ -2,5 +2,5 @@
 <div class="border rounded p-8 text-center text-gray-500">
   <%= remix_icon(:error_warning, extra_class: 'text-4xl text-red-400') %>
   <p class="mt-3"><%= @error %></p>
-  <%= link_to t('repos.error.back'), repo_path(params[:namespace], params[:repo_path]), class: "text-blue-600 hover:underline text-sm" %>
+  <%= link_to t('repos.error.back'), repo_path(params[:namespace], params[:repo_path]), class: "text-(--color-primary) hover:underline text-sm" %>
 </div>

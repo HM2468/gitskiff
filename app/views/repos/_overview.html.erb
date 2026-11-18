@@ -64,7 +64,7 @@
           <li class="flex items-center gap-2">
             <%= remix_icon(:repo, extra_class: 'text-gray-400 flex-shrink-0') %>
             <%= link_to repo.name.presence || repo.path, repo_path(repo.namespace.path, repo.path),
-                  class: 'flex-1 truncate text-gray-700 hover:text-blue-600', title: repo.path_with_namespace %>
+                  class: 'flex-1 truncate text-gray-700 hover:text-(--color-primary)', title: repo.path_with_namespace %>
             <span class="text-xs text-gray-400"><%= item[:count] %></span>
           </li>
         <% end %>

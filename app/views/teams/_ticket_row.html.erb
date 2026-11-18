@@ -38,7 +38,7 @@
   </td>
   <td class="p-0 max-w-0">
     <%= link_to ticket_href, class: 'block px-3 py-3' do %>
-      <span class="block truncate font-medium text-gray-900 hover:text-blue-600"><%= ticket.title %></span>
+      <span class="block truncate font-medium text-gray-900 hover:text-(--color-primary)"><%= ticket.title %></span>
       <% if ticket.repo && !repo_ticket_context? %>
         <span class="block text-xs text-gray-500 truncate"><%= ticket.repo.path_with_namespace %></span>
       <% end %>

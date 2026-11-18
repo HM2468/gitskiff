@@ -32,7 +32,7 @@
               <input type="hidden" name="branch_protection_policy[state]" value="disabled">
               <input type="checkbox" name="branch_protection_policy[state]" value="active"
                      class="sr-only peer" <%= 'checked' unless policy.state_disabled? %>>
-              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-(--color-primary) transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
             </label>
           </div>
         </div>
@@ -189,7 +189,7 @@
                    <%= 'checked' if policy.require_pull_request %>
                    data-branch-protection-target="requirePr"
                    data-action="change->branch-protection#refresh">
-            <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+            <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-(--color-primary) transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
           </label>
         </div>
         <p class="text-xs text-gray-500 -mt-2"><%= t('repos.settings.branch_protection.require_pull_request') %></p>

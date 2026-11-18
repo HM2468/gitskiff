@@ -51,9 +51,9 @@
       </span>
 
       <span class="inline-flex items-center gap-1 text-sm text-gray-600">
-        <span class="font-mono text-xs bg-blue-50 text-[#0969da] rounded px-1.5 py-0.5"><%= @pull_request.source_branch %></span>
+        <span class="font-mono text-xs bg-blue-50 text-(--color-primary) rounded px-1.5 py-0.5"><%= @pull_request.source_branch %></span>
         <span class="text-gray-400">→</span>
-        <span class="font-mono text-xs bg-blue-50 text-[#0969da] rounded px-1.5 py-0.5"><%= @pull_request.target_branch %></span>
+        <span class="font-mono text-xs bg-blue-50 text-(--color-primary) rounded px-1.5 py-0.5"><%= @pull_request.target_branch %></span>
       </span>
 
       <% @pull_request.labels.each do |label| %>

@@ -56,7 +56,7 @@
                     <% hidden_count = branches.count { |b| !@visible_branches.include?(b) } %>
                     <% branches.each do |branch| %>
                       <% visible = @visible_branches.include?(branch) %>
-                      <% color_classes = branch == @repo.default_branch ? 'bg-blue-50 text-blue-600' : 'bg-gray-100 text-gray-500' %>
+                      <% color_classes = branch == @repo.default_branch ? 'bg-blue-50 text-(--color-primary)' : 'bg-gray-100 text-gray-500' %>
                       <%= content_tag :span,
                             class: [ 'inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-xs', color_classes, ('!hidden' unless visible) ],
                             data: ({ lfs_branch_badges_target: 'extra' } unless visible) do %>
@@ -88,7 +88,7 @@
                       params[:namespace], params[:repo_path], object['oid'],
                       filename: File.basename(paths.keys.first || object['oid'])
                     ),
-                      class: 'btn-icon btn-icon-md btn-icon-ghost hover:bg-blue-50 hover:text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
+                      class: 'btn-icon btn-icon-md btn-icon-ghost hover:bg-blue-50 hover:text-(--color-primary) focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
                       data: { turbo: false },
                       title: t('repos.settings.lfs_files.download'),
                       aria: { label: t('repos.settings.lfs_files.download') } do %>

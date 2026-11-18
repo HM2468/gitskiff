@@ -61,7 +61,7 @@
           <ul class="mt-2 space-y-1.5 pl-6">
             <% @blockers.each do |kind, count| %>
               <li class="text-sm">
-                <%= link_to blocker_links[kind], class: 'inline-flex items-center gap-1.5 text-gray-700 hover:text-blue-600' do %>
+                <%= link_to blocker_links[kind], class: 'inline-flex items-center gap-1.5 text-gray-700 hover:text-(--color-primary)' do %>
                   <%= remix_icon(blocker_icons[kind], extra_class: 'text-gray-400') %>
                   <span><%= blocker_labels[kind].call(count) %></span>
                 <% end %>

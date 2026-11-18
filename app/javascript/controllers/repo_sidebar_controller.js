@@ -73,7 +73,7 @@ export default class extends Controller {
            class="flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer group"
            style="padding-left: ${indent + 12}px;">
           <i class="ri-folder-fill text-[#54aeff] text-sm flex-shrink-0 sidebar-folder-icon"></i>
-          <span class="truncate font-medium text-[#0969da]">${this._esc(folder.name)}</span>
+          <span class="truncate font-medium text-(--color-primary)">${this._esc(folder.name)}</span>
         </a>`
       fragment.appendChild(div)
     })
@@ -238,7 +238,7 @@ export default class extends Controller {
     if (!newBlobId) return
     // Clear previous highlight
     this.sidebarTreeTarget.querySelectorAll("a.bg-blue-50").forEach(el => {
-      el.classList.remove("bg-blue-50", "text-[#0969da]", "font-semibold")
+      el.classList.remove("bg-blue-50", "text-(--color-primary)", "font-semibold")
     })
     this._highlightSidebarFile(newBlobId)
   }
@@ -343,7 +343,7 @@ export default class extends Controller {
            class="flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer group"
            style="padding-left: ${indent + 12}px;">
           <i class="ri-folder-fill text-[#54aeff] text-sm flex-shrink-0 sidebar-folder-icon"></i>
-          <span class="truncate font-medium text-[#0969da]">${this._esc(folder.name)}</span>
+          <span class="truncate font-medium text-(--color-primary)">${this._esc(folder.name)}</span>
         </a>`
       fragment.appendChild(div)
     })
@@ -370,7 +370,7 @@ export default class extends Controller {
     if (!blobId) return
     const el = this.sidebarTreeTarget.querySelector(`a[data-blob-id="${CSS.escape(blobId)}"]`)
     if (el) {
-      el.classList.add("bg-blue-50", "text-[#0969da]", "font-semibold")
+      el.classList.add("bg-blue-50", "text-(--color-primary)", "font-semibold")
       el.scrollIntoView({ block: "nearest" })
     }
   }
@@ -406,7 +406,7 @@ export default class extends Controller {
              data-path="${this._esc(folder.raw_path)}"
              class="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer group">
             <i class="ri-folder-fill text-[#54aeff] text-sm flex-shrink-0 sidebar-folder-icon"></i>
-            <span class="truncate font-medium text-[#0969da]">${this._esc(folder.name)}</span>
+            <span class="truncate font-medium text-(--color-primary)">${this._esc(folder.name)}</span>
           </a>
         </div>`),
       ...files.map(file => `
@@ -438,7 +438,7 @@ export default class extends Controller {
           <a class="font-semibold text-gray-900 truncate">${this._esc(rc.author?.name||"")}</a>
           <span class="text-gray-600 truncate">${this._esc(rc.title||"")}</span>
           <div class="flex items-center gap-3 justify-end text-gray-500">
-            <span class="font-mono text-[#0969da]">${this._esc(rc.short_id||"")}</span>
+            <span class="font-mono text-(--color-primary)">${this._esc(rc.short_id||"")}</span>
           </div>
         </div>`)
     }
@@ -464,7 +464,7 @@ export default class extends Controller {
              data-path="${this._esc(file.raw_path)}">
           <span class="text-gray-400"><i class="ri-file-text-line"></i></span>
           <a href="${this._esc(this._blobUrl(file))}"
-             class="text-[#0969da] hover:underline text-xs truncate cursor-pointer">${this._esc(file.name)}</a>
+             class="text-(--color-primary) hover:underline text-xs truncate cursor-pointer">${this._esc(file.name)}</a>
           <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
           <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>
         </div>`)

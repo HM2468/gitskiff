@@ -39,7 +39,7 @@
                        class="sr-only peer"
                        <%= @repo.public_send(item[:field]) ? 'checked' : '' %>
                        data-action="change->feature-toggle#toggle">
-                <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+                <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-(--color-primary) transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
               </label>
             </div>
           </div>

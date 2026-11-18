@@ -182,7 +182,7 @@ module OperateLogs::PullRequestHelper
   def user_link_for(user, fallback_name, team)
     if user.present?
       link_to_url(user.name.presence || user.username, user_profile_path(user),
-                  target: '_blank', class: 'font-medium text-[#0969da] hover:underline')
+                  target: '_blank', class: 'font-medium text-(--color-primary) hover:underline')
     else
       t('repos.pull_requests.operate_log.deleted_user', name: fallback_name || '')
     end

@@ -2,7 +2,7 @@
 <% mcp_url = OauthResources.mcp %>
 <% manage_link = link_to t('profiles.mcp.manage_link'),
       profile_authorized_applications_path(namespace: current_user.username),
-      class: 'font-medium text-blue-600 hover:text-blue-700 hover:underline' %>
+      class: 'font-medium text-(--color-primary) hover:text-(--color-primary-hover) hover:underline' %>
 
 <div class="space-y-6">
   <div>

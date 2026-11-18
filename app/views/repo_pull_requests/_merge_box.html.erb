@@ -14,7 +14,7 @@
             <%= t('repos.pull_requests.show.merge.merged_commit') %>
             <%= link_to pull_request.merge_commit_sha.first(10),
                   repo_commit_path(ns, rp, pull_request.merge_commit_sha),
-                  class: 'font-mono text-[#0969da] hover:underline' %>
+                  class: 'font-mono text-(--color-primary) hover:underline' %>
           </p>
         <% end %>
       </div>

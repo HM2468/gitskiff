@@ -30,7 +30,7 @@
       <% if @can_admin %>
         <a href="#"
            onclick="document.getElementById('new-tag-trigger').click(); return false"
-           class="text-[#0969da] hover:underline text-sm">
+           class="text-(--color-primary) hover:underline text-sm">
           <%= t('repos.tags.new_tag') %>
         </a>
       <% end %>
@@ -45,8 +45,8 @@
 
           <%# Tag name %>
           <div class="flex items-center gap-2 min-w-0">
-            <%= remix_icon(:tag, extra_class: 'text-[#0969da] flex-shrink-0') %>
-            <span class="font-semibold text-[#0969da] truncate"><%= tag.name %></span>
+            <%= remix_icon(:tag, extra_class: 'text-(--color-primary) flex-shrink-0') %>
+            <span class="font-semibold text-(--color-primary) truncate"><%= tag.name %></span>
           </div>
 
           <%# Message (first line of annotation) %>
@@ -59,7 +59,7 @@
             <% if commit %>
               <%= link_to commit.short_id,
                     repo_commit_path(params[:namespace], params[:repo_path], commit.id),
-                    class: 'font-mono text-xs text-[#0969da] hover:underline w-fit' %>
+                    class: 'font-mono text-xs text-(--color-primary) hover:underline w-fit' %>
               <span class="text-xs text-gray-400 whitespace-nowrap">
                 <%= local_time_tag(commit.committed_date, format: :relative) %>
               </span>

@@ -2,7 +2,7 @@
 <div id="<%= dom_id(attach_file) %>" class="flex items-center gap-3 py-2 text-sm">
   <%= remix_icon(:attachment, extra_class: 'flex-shrink-0 text-gray-400') %>
   <div class="min-w-0 flex-1">
-    <%= link_to attach_file.name, attach_file.download_url, class: 'block truncate text-gray-900 hover:text-blue-600',
+    <%= link_to attach_file.name, attach_file.download_url, class: 'block truncate text-gray-900 hover:text-(--color-primary)',
                 title: attach_file.name, target: '_blank', rel: 'noopener', data: { turbo: false } %>
     <p class="text-xs text-gray-400">
       <%= number_to_human_size(attach_file.size) %> ·

@@ -13,19 +13,19 @@
     <%# Breadcrumb %>
     <div class="flex items-center gap-1 text-sm flex-1 min-w-0 flex-wrap">
       <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>"
-         class="text-[#0969da] hover:underline font-medium"><%= params[:repo_path] %></a>
+         class="text-(--color-primary) hover:underline font-medium"><%= params[:repo_path] %></a>
       <% path_parts = @blob[:path].split('/') %>
       <% path_parts.each_with_index do |part, idx| %>
         <span class="text-gray-400">/</span>
         <% if idx < path_parts.length - 1 %>
           <% partial_path = path_parts[0..idx].join('/') %>
           <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
-             class="text-[#0969da] hover:underline"><%= part %></a>
+             class="text-(--color-primary) hover:underline"><%= part %></a>
         <% else %>
           <span class="font-semibold text-gray-900 inline-flex items-center gap-1.5">
             <%= part %>
             <span class="text-xs text-gray-500 font-normal"><%= t('repos.blob.editing_in') %></span>
-            <span class="inline-flex items-center gap-1 bg-[#ddf4ff] text-[#0969da] text-xs font-medium px-2 py-0.5 rounded-full">
+            <span class="inline-flex items-center gap-1 bg-[#ddf4ff] text-(--color-primary) text-xs font-medium px-2 py-0.5 rounded-full">
               <%= remix_icon(:git_branch, extra_class: 'text-xs') %>
               <%= @blob[:ref] %>
             </span>

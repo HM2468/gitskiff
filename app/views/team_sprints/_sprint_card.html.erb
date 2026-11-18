@@ -20,7 +20,7 @@
         <div class="flex items-center gap-2">
           <%# after:inset-0 stretches this link over the whole card %>
           <%= link_to sprint.title, team_sprint_path(team_path, sprint),
-                class: "truncate section-title hover:text-blue-600 after:absolute after:inset-0 after:content-['']" %>
+                class: "truncate section-title hover:text-(--color-primary) after:absolute after:inset-0 after:content-['']" %>
           <%= sprint_status_badge(sprint) %>
         </div>
         <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">

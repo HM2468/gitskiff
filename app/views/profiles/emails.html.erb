@@ -83,7 +83,7 @@
                       profile_update_email_role_path(namespace: current_user.username, id: email.id, role: role),
                       method: :put,
                       form: { data: { turbo: false } },
-                      class: "text-xs font-medium text-blue-600 hover:text-blue-700" %>
+                      class: "text-xs font-medium text-(--color-primary) hover:text-(--color-primary-hover)" %>
               <% else %>
                 <span class="text-xs text-gray-400 shrink-0"><%= t('profiles.emails.locked') %></span>
               <% end %>

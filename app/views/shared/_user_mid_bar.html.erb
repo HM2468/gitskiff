@@ -14,7 +14,7 @@
         <%= link_to user.name.presence || user.username,
               user_profile_path(user),
               target: "_blank",
-              class: "text-gray-900 hover:text-blue-600" %>
+              class: "text-gray-900 hover:text-(--color-primary)" %>
       </h1>
       <p class="text-sm text-gray-500"><%= user.motto.presence %></p>
     </div>
@@ -27,7 +27,7 @@
         <%= link_to user.name.presence || user.username,
               user_profile_path(user),
               target: "_blank",
-              class: "text-gray-900 hover:text-blue-600" %>
+              class: "text-gray-900 hover:text-(--color-primary)" %>
       </h1>
       <p class="text-sm text-gray-500"><%= user.motto.presence %></p>
     </div>

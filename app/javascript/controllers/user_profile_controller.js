@@ -37,7 +37,7 @@ export default class extends Controller {
 
     menu.innerHTML = years.map(y => `
       <button data-year="${y}"
-              class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 whitespace-nowrap${y === this.year ? " font-semibold text-blue-600" : ""}">
+              class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 whitespace-nowrap${y === this.year ? " font-semibold text-(--color-primary)" : ""}">
         ${y}
       </button>`).join("")
 
@@ -46,7 +46,7 @@ export default class extends Controller {
         this.selectYear(parseInt(btn.dataset.year))
         menu.querySelectorAll("button[data-year]").forEach(b => {
           b.classList.toggle("font-semibold", b === btn)
-          b.classList.toggle("text-blue-600",  b === btn)
+          b.classList.toggle("text-(--color-primary)",  b === btn)
         })
         if (label) label.textContent = btn.dataset.year
         menu.classList.add("hidden")

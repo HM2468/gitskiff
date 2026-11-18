@@ -29,7 +29,7 @@
           <div class="flex flex-wrap items-center gap-3 px-4 py-3">
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <%= link_to binding.binding_key, edit_path, class: 'font-mono text-code font-medium text-gray-900 hover:text-blue-700 break-words' %>
+                <%= link_to binding.binding_key, edit_path, class: 'font-mono text-code font-medium text-gray-900 hover:text-(--color-primary) break-words' %>
                 <span class="text-xs text-gray-500"><%= cicd_enabled_label(binding.enabled? && binding.integration.enabled?) %></span>
               </div>
               <p class="text-sm text-gray-500 break-words">

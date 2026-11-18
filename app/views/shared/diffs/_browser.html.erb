@@ -170,7 +170,7 @@
       <%# Single-file view (shown when a file is selected from tree) %>
       <div id="compare-single-file" class="hidden" data-compare-nav-target="singleFile">
         <div class="flex items-center gap-2 mb-3 text-sm text-gray-500">
-          <button class="flex items-center gap-1 text-[#0969da] hover:underline text-xs"
+          <button class="flex items-center gap-1 text-(--color-primary) hover:underline text-xs"
                   data-action="click->compare-nav#showAll">
             <%= remix_icon(:arrow_left, extra_class: 'text-xs') %>
             <%= t('repos.compare.show_all_files') %>

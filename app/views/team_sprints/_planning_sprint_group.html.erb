@@ -6,7 +6,7 @@
      data-sprint-planning-target="sprintGroup" data-sprint-id="<%= sprint.id %>">
   <div class="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
     <%= link_to sprint.title, team_sprint_path(team_path, sprint),
-          class: 'truncate text-sm font-semibold text-gray-900 hover:text-blue-600',
+          class: 'truncate text-sm font-semibold text-gray-900 hover:text-(--color-primary)',
           data: { turbo_frame: '_top' } %>
     <%= sprint_status_badge(sprint) %>
     <span class="ml-auto flex-shrink-0 text-xs text-gray-400"
@@ -27,7 +27,7 @@
     <% end %>
     <% if tickets.size > collapsed_limit %>
       <button type="button"
-              class="planning-expand w-full cursor-pointer px-4 py-2 text-left text-xs text-blue-600 hover:bg-gray-50"
+              class="planning-expand w-full cursor-pointer px-4 py-2 text-left text-xs text-(--color-primary) hover:bg-gray-50"
               data-action="planning-collapse#expand">
         <%= t('sprints.planning.expand_all', count: tickets.size) %>
       </button>

@@ -32,7 +32,7 @@
             <div class="min-w-0">
               <p class="truncate text-sm font-semibold text-gray-900" title="<%= display_name %>">
                 <% if user %>
-                  <%= link_to display_name, user_profile_path(user), target: '_blank', class: 'hover:text-blue-600 hover:underline' %>
+                  <%= link_to display_name, user_profile_path(user), target: '_blank', class: 'hover:text-(--color-primary) hover:underline' %>
                 <% else %>
                   <%= display_name %>
                 <% end %>

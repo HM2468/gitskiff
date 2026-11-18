@@ -81,7 +81,7 @@
                       <input type="hidden" name="state" value="disabled">
                       <input type="checkbox" name="state" value="active"
                              class="sr-only peer" <%= 'checked' if policy.state_active? %>>
-                      <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+                      <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-(--color-primary) transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
                       <span class="tooltip-tip tooltip-tip--below"><%= t('repos.settings.branch_protection.states.active') %></span>
                     </label>
                   <% end %>

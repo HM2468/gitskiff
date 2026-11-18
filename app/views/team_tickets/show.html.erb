@@ -84,7 +84,7 @@
       <div class="border border-gray-200 rounded-lg bg-white p-5">
         <nav class="flex items-center gap-1.5 text-sm text-gray-500 flex-wrap mb-4">
           <% fs = @ticket.ticket_type %>
-          <%= link_to ticket_route(:list), class: 'inline-flex items-center gap-1.5 hover:text-blue-600' do %>
+          <%= link_to ticket_route(:list), class: 'inline-flex items-center gap-1.5 hover:text-(--color-primary)' do %>
             <span style="color: <%= fs&.color || '#8C92A4' %>">
               <%= fs&.icon.present? ? remix_icon(fs.icon.to_sym) : remix_icon(:ticket) %>
             </span>
@@ -95,7 +95,7 @@
             <% if node == @ticket %>
               <span class="font-mono text-gray-700">#<%= node.ident %></span>
             <% else %>
-              <%= link_to "##{node.ident}", ticket_route(:show, node), class: 'font-mono hover:text-blue-600' %>
+              <%= link_to "##{node.ident}", ticket_route(:show, node), class: 'font-mono hover:text-(--color-primary)' %>
             <% end %>
           <% end %>
         </nav>

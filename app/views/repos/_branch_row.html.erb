@@ -12,7 +12,7 @@
          data-clipboard-text-value="<%= branch_sha %>">
       <%= link_to branch.name,
             repo_tree_path(owner, repo_path, branch.name),
-            class: "text-[#0969da] hover:underline font-medium text-sm truncate max-w-xs" %>
+            class: "text-(--color-primary) hover:underline font-medium text-sm truncate max-w-xs" %>
       <button type="button"
               class="btn-icon btn-icon-sm btn-icon-ghost relative"
               data-action="click->clipboard#copy"
@@ -75,7 +75,7 @@
     <% elsif open_pr %>
       <%= link_to "##{open_pr.iid}",
             "#",
-            class: "inline-flex items-center gap-1 text-xs text-[#0969da] hover:underline border border-[#0969da] rounded-full px-2 py-0.5" %>
+            class: "inline-flex items-center gap-1 text-xs text-(--color-primary) hover:underline border border-(--color-primary) rounded-full px-2 py-0.5" %>
     <% else %>
       <span class="text-gray-300">—</span>
     <% end %>

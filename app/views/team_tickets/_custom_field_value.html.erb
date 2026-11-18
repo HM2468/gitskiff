@@ -19,7 +19,7 @@
     <% labels = options.select { |opt| selected_ids.map(&:to_i).include?(opt['id'].to_i) }.map { |opt| opt['value'] } %>
     <%= labels.any? ? labels.join(', ') : '—' %>
   <% when 'url' %>
-    <%= link_to value, value, target: '_blank', class: 'text-blue-600 hover:underline' %>
+    <%= link_to value, value, target: '_blank', class: 'text-(--color-primary) hover:underline' %>
   <% else %>
     <%= value %>
   <% end %>

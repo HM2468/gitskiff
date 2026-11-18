@@ -3,14 +3,14 @@ module UiComponentsHelper
 
   # Design tokens (defined as CSS custom properties in application.css :root)
   #
-  #   --color-primary       #0284c7   sky-600
-  #   --color-primary-hover #0369a1   sky-700 (hover)
+  #   --color-primary       #0969da   Primer accent blue (links, primary buttons)
+  #   --color-primary-hover #0860ca   darker hover shade
   #   --border-default      #9ca3af   gray-400 — default border for buttons and inputs
-  #   --input-focus-border  #0969da   blue border on focused inputs and search boxes
+  #   --input-focus-border  = --color-primary (focused input/search border)
   #   --input-focus-ring    #dbeafe   light-blue glow ring on focused inputs and search boxes
   #
   # CSS utility classes derived from tokens:
-  #   .btn-primary          orange filled button
+  #   .btn-primary          primary filled button
   #   .form-input           standard text input (focus style uses tokens)
   #   .form-textarea        standard textarea (focus style uses tokens)
   #   .input-focus-within   wrapper div: highlights border+ring when any child input is focused

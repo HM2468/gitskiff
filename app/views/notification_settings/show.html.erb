@@ -22,7 +22,7 @@
           <label class="relative inline-flex cursor-pointer items-center">
             <%= check_box_tag :enabled, '1', @settings.master_enabled?(channel), id: nil, class: 'peer sr-only',
                   data: { action: 'auto-submit#submit' }, aria: { label: t("notification_settings.channels.#{channel}") } %>
-            <span class="h-6 w-10 rounded-full bg-gray-200 transition-colors duration-200 after:absolute after:top-1 after:left-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 after:content-[''] peer-checked:bg-sky-600 peer-checked:after:translate-x-4"></span>
+            <span class="h-6 w-10 rounded-full bg-gray-200 transition-colors duration-200 after:absolute after:top-1 after:left-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 after:content-[''] peer-checked:bg-(--color-primary) peer-checked:after:translate-x-4"></span>
           </label>
         <% end %>
       </div>

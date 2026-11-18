@@ -18,7 +18,7 @@
         <% [ 'none', *PersonalAccessToken::ACCESS_LEVELS.keys ].each do |access| %>
           <label class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-gray-700">
             <%= radio_button_tag "#{name}[scopes][#{resource}]", access, current == access,
-                  class: 'text-blue-600' %>
+                  class: 'text-(--color-primary)' %>
             <%= t("#{key_prefix}.access.#{access}") %>
           </label>
         <% end %>

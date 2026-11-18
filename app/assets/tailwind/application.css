@@ -70,7 +70,7 @@
 
 .prose p { margin-top: 0; margin-bottom: 1em; }
 
-.prose a { color: #0969da; text-decoration: none; }
+.prose a { color: var(--color-primary); text-decoration: none; }
 .prose a:hover { text-decoration: underline; }
 
 .prose strong { font-weight: 600; color: inherit; }
@@ -171,11 +171,11 @@
 .markdown-diagram-toolbar { position: absolute; right: 12px; bottom: 12px; z-index: 1; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 8%); cursor: default; touch-action: manipulation; }
 .markdown-diagram-toolbar .markdown-diagram-scale { min-width: 5ch; padding-inline: 4px; color: #4b5563; font-size: var(--text-code); font-variant-numeric: tabular-nums; font-weight: 400; }
 .markdown-diagram-toolbar .btn-icon { color: #6b7280; }
-.markdown-diagram-toolbar button:focus-visible { outline: 2px solid #0969da; outline-offset: 1px; }
+.markdown-diagram-toolbar button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
 .markdown-diagram-control-divider { width: 1px; height: 16px; margin-inline: 3px; background: #e5e7eb; }
 .markdown-diagram-viewport { position: relative; width: 100%; height: 320px; overflow: hidden; background: white; border: 1px solid #d0d7de; border-radius: 6px; cursor: grab; touch-action: none; user-select: none; }
 .markdown-diagram-viewport.is-panning { cursor: grabbing; }
-.markdown-diagram-viewport:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
+.markdown-diagram-viewport:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .markdown-diagram-viewport > svg { display: block; width: 100%; max-width: 100%; height: 100%; font-family: inherit; }
 .prose .markdown-diagram details { margin: 0.5em 0 0; }
 .prose .markdown-diagram summary { font-size: var(--text-prose); }
@@ -238,17 +238,17 @@ body.sidebar-resizing {
 @layer components {
   /*  Design tokens */
   /*
-   * --color-primary:      #0284c7  — sky-600
-   * --color-primary-hover:#0369a1  — sky-700
+   * --color-primary:      #0969da  — Primer accent blue (links, primary buttons)
+   * --color-primary-hover:#0860ca  — darker hover shade
    * --border-default:     #9ca3af  — gray-400 (buttons, inputs)
-   * --input-focus-border: #0969da  — blue border on focused input/search
+   * --input-focus-border: same as --color-primary (focused input/search border)
    * --input-focus-ring:   #dbeafe  — light blue ring on focused input/search (blue-100)
    */
   :root {
-    --color-primary:       #0284c7;
-    --color-primary-hover: #0369a1;
+    --color-primary:       #0969da;
+    --color-primary-hover: #0860ca;
     --border-default:      #9ca3af;
-    --input-focus-border:  #0969da;
+    --input-focus-border:  var(--color-primary);
     --input-focus-ring:    #dbeafe;
     /* Single source of truth for the height of every inline control:
        buttons, icon buttons, inputs, selects, dropdown triggers, search

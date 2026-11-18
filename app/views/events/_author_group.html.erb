@@ -31,7 +31,7 @@
   <div class="flex-1 min-w-0">
     <% if author %>
       <div class="text-sm font-semibold text-gray-800 mb-2">
-        <a href="<%= author[:href] %>" class="hover:text-blue-600">
+        <a href="<%= author[:href] %>" class="hover:text-(--color-primary)">
           <%= h(author[:name].presence || author[:username]) %>
         </a>
       </div>

@@ -12,7 +12,7 @@
           <div class="flex items-center gap-2 text-sm text-gray-500 mb-1">
             <%= link_to @wiki_node.name,
                   repo_wiki_page_path(params[:namespace], params[:repo_path], @wiki_node.id),
-                  class: 'text-[#0969da] hover:underline' %>
+                  class: 'text-(--color-primary) hover:underline' %>
             <span>/</span>
             <span><%= t('wikis.history.title') %></span>
           </div>
@@ -57,7 +57,7 @@
                   </span>
                 <% end %>
                 <%= link_to repo_wiki_version_path(params[:namespace], params[:repo_path], @wiki_node.id, commit.id),
-                      class: 'font-mono text-xs bg-gray-100 text-[#0969da] hover:bg-gray-200 px-2 py-0.5 rounded whitespace-nowrap' do %>
+                      class: 'font-mono text-xs bg-gray-100 text-(--color-primary) hover:bg-gray-200 px-2 py-0.5 rounded whitespace-nowrap' do %>
                   <%= commit.id.to_s[0, 7] %>
                 <% end %>
               </div>

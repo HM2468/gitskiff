@@ -60,7 +60,7 @@
                     <div class="flex items-center gap-1.5">
                       <%= link_to name, (user ? user_profile_path(user, team_context: team.path) : '#'),
                             target: '_blank', rel: 'noopener',
-                            class: 'truncate font-medium text-gray-900 hover:text-blue-600' %>
+                            class: 'truncate font-medium text-gray-900 hover:text-(--color-primary)' %>
                       <% if is_self %>
                         <span class="rounded bg-sky-50 px-1.5 py-0.5 text-xs leading-none text-sky-700"><%= t('teams.members.you') %></span>
                       <% end %>
