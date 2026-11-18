@@ -263,6 +263,14 @@
   --btn-danger-hover-bg: var(--color-red-50);
   --btn-danger-hover-border: var(--color-red-200);
   --btn-focus-ring: var(--color-primary);
+  /* Folders in trees and listings (.repo-folder-* / .kb-folder-*). Repo
+     folders read as code (blue), knowledge-base folders as documents
+     (amber); themes retune both families, never merge them. */
+  --repo-folder-icon: #54aeff;
+  --repo-folder-name: var(--color-primary);          /* file tree */
+  --repo-folder-row-name: var(--color-gray-700);     /* directory listing */
+  --kb-folder-icon: var(--color-amber-500);
+  --kb-folder-name: var(--color-gray-700);
 }
 
 /*  Color themes (Users::ThemeService, <html data-theme>). The values above
@@ -271,6 +279,11 @@
     other content components. Contrast of every pair is WCAG-checked: text
     >= 4.5:1, rail icons >= 3:1. */
 html[data-theme="navy"] {
+  --repo-folder-icon: #3a6ea5;
+  --repo-folder-name: #1d3b5f;
+  --repo-folder-row-name: #1d3b5f;
+  --kb-folder-icon: #c2721b;
+  --kb-folder-name: #1d3b5f;
   /* Accent buttons take the rail navy; neutral hovers the cool chrome tint */
   --btn-accent-bg: #0f2744;
   --btn-accent-hover-bg: #1d3b5f;
@@ -298,6 +311,10 @@ html[data-theme="navy"] {
 }
 
 html[data-theme="airy"] {
+  --repo-folder-icon: #4a8fe8;
+  --repo-folder-row-name: var(--color-primary);
+  --kb-folder-icon: var(--color-amber-600);
+  --kb-folder-name: var(--color-primary);
   /* Accent stays the primary blue; neutral surfaces take the airy tint */
   --btn-secondary-hover-bg: #f5f8fd;
   --btn-outline-hover-bg: #f5f8fd;
@@ -322,6 +339,11 @@ html[data-theme="airy"] {
 }
 
 html[data-theme="frame"] {
+  --repo-folder-icon: #3a6ea5;
+  --repo-folder-name: #1d3b5f;
+  --repo-folder-row-name: #1d3b5f;
+  --kb-folder-icon: #c2721b;
+  --kb-folder-name: #1d3b5f;
   --btn-accent-bg: #0f2744;
   --btn-accent-hover-bg: #1d3b5f;
   --btn-secondary-hover-bg: #f4f7fb;
@@ -389,6 +411,15 @@ html[data-theme="frame"] #gs-header {
 #gs-header i.dropdown-caret:not(.dropdown-menu i) {
   color: var(--app-header-control-fg);
 }
+
+/* Folder icons and names (tokens in :root / theme blocks). A selected tree
+   row colors its whole content, so names inherit there. */
+.repo-folder-icon     { color: var(--repo-folder-icon); }
+.repo-folder-name     { color: var(--repo-folder-name); }
+.repo-folder-row-name { color: var(--repo-folder-row-name); }
+.kb-folder-icon       { color: var(--kb-folder-icon); }
+.kb-folder-name       { color: var(--kb-folder-name); }
+.kb-selected .kb-folder-name { color: inherit; }
 
 /* Theme menu preview: header strip over rail | canvas, per theme */
 .theme-swatch {

@@ -11,11 +11,11 @@
              data-kb-tree-target="flatRow" data-entry-id="<%= entry.id %>"
              data-action="click->kb-tree#openDoc"
            <% end %>>
-        <span class="flex-shrink-0 <%= entry.entry_type == 'Folder' ? 'text-amber-500' : 'text-gray-400' %>">
+        <span class="flex-shrink-0 <%= entry.entry_type == 'Folder' ? 'kb-folder-icon' : 'text-gray-400' %>">
           <%= remix_icon(entry.entry_type == 'Folder' ? :kb_folder : (entry.entry_type == 'AttachFile' ? :kb_attachment : :kb_doc)) %>
         </span>
         <span class="min-w-0 flex-1">
-          <span class="block truncate"><%= entry.name %></span>
+          <span class="block truncate <%= 'kb-folder-name' if entry.entry_type == 'Folder' %>"><%= entry.name %></span>
           <span class="block text-xs text-gray-400">
             <%= local_time_tag(sub == 'recycle_bin' ? entry.deleted_at : entry.updated_at, format: :short) %>
           </span>

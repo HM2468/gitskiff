@@ -80,7 +80,7 @@
                        data-readonly-item-id="<%= item.id %>">
                     <div class="flex items-center gap-2">
                       <% if item.path.end_with?('/') %>
-                        <%= remix_icon(:folder, extra_class: 'text-sm text-amber-500') %>
+                        <%= remix_icon(:folder, extra_class: 'repo-folder-icon text-sm') %>
                       <% else %>
                         <%= remix_icon(:file, extra_class: 'text-sm text-gray-400') %>
                       <% end %>

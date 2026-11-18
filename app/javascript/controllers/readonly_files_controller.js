@@ -113,7 +113,7 @@ export default class extends Controller {
     const container = group.querySelector('[data-branch-items]')
     const isDir = item.path.endsWith('/')
     const icon  = isDir
-      ? `<i class="ri-folder-line text-sm text-amber-500"></i>`
+      ? `<i class="ri-folder-line repo-folder-icon text-sm"></i>`
       : `<i class="ri-file-line text-sm text-gray-400"></i>`
 
     const row = document.createElement('div')

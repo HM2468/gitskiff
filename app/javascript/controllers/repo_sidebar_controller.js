@@ -72,8 +72,8 @@ export default class extends Controller {
            data-path="${this._esc(folder.raw_path)}"
            class="flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer group"
            style="padding-left: ${indent + 12}px;">
-          <i class="ri-folder-fill text-[#54aeff] text-sm flex-shrink-0 sidebar-folder-icon"></i>
-          <span class="truncate font-medium text-(--color-primary)">${this._esc(folder.name)}</span>
+          <i class="ri-folder-fill repo-folder-icon text-sm flex-shrink-0 sidebar-folder-icon"></i>
+          <span class="repo-folder-name truncate font-medium">${this._esc(folder.name)}</span>
         </a>`
       fragment.appendChild(div)
     })
@@ -185,7 +185,7 @@ export default class extends Controller {
         const nameHl = this._highlight(name, query)
         const dirHl  = dir ? `<span class="text-gray-400">${this._highlight(dir, query)}/</span>` : ""
         const icon   = isTree
-          ? `<i class="ri-folder-fill text-[#54aeff] flex-shrink-0 text-sm"></i>`
+          ? `<i class="ri-folder-fill repo-folder-icon flex-shrink-0 text-sm"></i>`
           : `<i class="ri-file-text-line text-gray-400 flex-shrink-0 text-sm"></i>`
         const href = this._esc(isTree
           ? `/${this.ownerValue}/${this.repoValue}/tree/${this.refValue}/${path}`
@@ -342,8 +342,8 @@ export default class extends Controller {
            data-path="${this._esc(folder.raw_path)}"
            class="flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer group"
            style="padding-left: ${indent + 12}px;">
-          <i class="ri-folder-fill text-[#54aeff] text-sm flex-shrink-0 sidebar-folder-icon"></i>
-          <span class="truncate font-medium text-(--color-primary)">${this._esc(folder.name)}</span>
+          <i class="ri-folder-fill repo-folder-icon text-sm flex-shrink-0 sidebar-folder-icon"></i>
+          <span class="repo-folder-name truncate font-medium">${this._esc(folder.name)}</span>
         </a>`
       fragment.appendChild(div)
     })
@@ -405,8 +405,8 @@ export default class extends Controller {
           <a data-action="click->repo-sidebar#toggleFolder"
              data-path="${this._esc(folder.raw_path)}"
              class="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer group">
-            <i class="ri-folder-fill text-[#54aeff] text-sm flex-shrink-0 sidebar-folder-icon"></i>
-            <span class="truncate font-medium text-(--color-primary)">${this._esc(folder.name)}</span>
+            <i class="ri-folder-fill repo-folder-icon text-sm flex-shrink-0 sidebar-folder-icon"></i>
+            <span class="repo-folder-name truncate font-medium">${this._esc(folder.name)}</span>
           </a>
         </div>`),
       ...files.map(file => `
@@ -448,10 +448,10 @@ export default class extends Controller {
         <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
              data-path="${this._esc(folder.name)}">
-          <span><i class="ri-folder-fill text-[#54aeff]"></i></span>
+          <span><i class="ri-folder-fill repo-folder-icon"></i></span>
           <a data-action="click->repo-sidebar#navigateToFolder"
              data-path="${this._esc(folder.raw_path)}"
-             class="text-gray-700 hover:underline text-xs truncate cursor-pointer">${this._esc(folder.name)}</a>
+             class="repo-folder-row-name hover:underline text-xs truncate cursor-pointer">${this._esc(folder.name)}</a>
           <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
           <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>
         </div>`)

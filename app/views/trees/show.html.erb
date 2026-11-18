@@ -62,8 +62,8 @@
             <a data-action="click->repo-sidebar#toggleFolder"
                data-path="<%= folder[:raw_path] %>"
                class="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer group">
-              <%= remix_icon(:folder_fill, extra_class: 'text-[#54aeff] text-sm flex-shrink-0 sidebar-folder-icon') %>
-              <span class="truncate font-medium text-(--color-primary)"><%= folder[:name] %></span>
+              <%= remix_icon(:folder_fill, extra_class: 'repo-folder-icon text-sm flex-shrink-0 sidebar-folder-icon') %>
+              <span class="repo-folder-name truncate font-medium"><%= folder[:name] %></span>
             </a>
           </div>
         <% end %>
@@ -255,10 +255,10 @@
             <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
                  style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
                  data-path="<%= folder[:name] %>">
-              <span><%= remix_icon(:folder_fill, extra_class: 'text-[#54aeff]') %></span>
+              <span><%= remix_icon(:folder_fill, extra_class: 'repo-folder-icon') %></span>
               <a data-action="click->repo-sidebar#navigateToFolder"
                  data-path="<%= folder[:raw_path] %>"
-                 class="text-gray-700 hover:underline text-xs truncate cursor-pointer"><%= folder[:name] %></a>
+                 class="repo-folder-row-name hover:underline text-xs truncate cursor-pointer"><%= folder[:name] %></a>
               <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
               <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>
             </div>

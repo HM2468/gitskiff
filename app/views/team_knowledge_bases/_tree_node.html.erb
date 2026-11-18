@@ -17,11 +17,12 @@
   <%# Open/closed state is shown by swapping the folder icon itself
       (ri-folder-fill <-> ri-folder-open-fill), like the repo file tree —
       no separate expand arrow. %>
-  <%# Amber (not the repo tree's blue) so KB folders read as docs, not code. %>
-  <span class="kb-node-icon flex-shrink-0 <%= is_folder ? 'text-amber-500' : 'text-gray-400' %>">
+  <%# KB folder colors (amber family, not the repo tree's blue, so they read
+      as docs, not code) come from the theme tokens. %>
+  <span class="kb-node-icon flex-shrink-0 <%= is_folder ? 'kb-folder-icon' : 'text-gray-400' %>">
     <%= remix_icon(is_folder ? :folder_fill : (entry.entry_type == 'AttachFile' ? :kb_attachment : :kb_doc)) %>
   </span>
-  <span class="kb-node-name min-w-0 flex-1 truncate"><%= entry.name %></span>
+  <span class="kb-node-name min-w-0 flex-1 truncate <%= 'kb-folder-name' if is_folder %>"><%= entry.name %></span>
   <% if can_write %>
     <span class="hidden flex-shrink-0 items-center gap-0.5 group-hover:flex kb-node-actions">
       <% if is_folder %>

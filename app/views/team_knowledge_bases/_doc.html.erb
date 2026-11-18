@@ -11,7 +11,7 @@
       <% @breadcrumbs.each do |crumb| %>
         <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>
         <span class="inline-flex items-center gap-1">
-          <%= remix_icon(:kb_folder, extra_class: 'text-amber-500') %><%= crumb[:name] %>
+          <%= remix_icon(:kb_folder, extra_class: 'kb-folder-icon') %><%= crumb[:name] %>
         </span>
       <% end %>
       <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>

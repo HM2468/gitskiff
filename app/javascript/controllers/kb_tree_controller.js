@@ -136,7 +136,7 @@ export default class extends Controller {
 
     const isFolder = entry.entry_type === "Folder"
     const iconClass = isFolder ? "ri-folder-fill" : (entry.entry_type === "AttachFile" ? "ri-attachment-2" : "ri-file-text-line")
-    const iconColor = isFolder ? "text-amber-500" : "text-gray-400"
+    const iconColor = isFolder ? "kb-folder-icon" : "text-gray-400"
     // "+" (add child) is folder-only: documents cannot hold children.
     const addBtn = isFolder
       ? '<button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openAddMenu"><i class="ri-add-line"></i></button>'
@@ -149,7 +149,7 @@ export default class extends Controller {
 
     el.innerHTML = `
       <span class="kb-node-icon flex-shrink-0 ${iconColor}"><i class="${iconClass}"></i></span>
-      <span class="kb-node-name min-w-0 flex-1 truncate"></span>
+      <span class="kb-node-name min-w-0 flex-1 truncate${isFolder ? " kb-folder-name" : ""}"></span>
       ${actions}`
     el.querySelector(".kb-node-name").textContent = entry.name
     return el
