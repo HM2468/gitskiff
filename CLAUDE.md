@@ -209,9 +209,8 @@ Before writing any form control or common UI element, check `app/views/shared/` 
 | On/off switch (boolean field) | `render 'shared/switch', name:, checked:, label:, data:` — submits `1`/`0` (hidden fallback). Older pages still inline the same peer-checkbox markup |
 | Confirm dialog | `shared/second_confirm` partial or `turbo_confirm` (see §6) |
 | Avatar | `render 'shared/avatar', subject:, size:, link:` |
-| Any button (`<button>`, `button_to`, or a `link_to` styled as a button) | `.btn` + `.btn-{sm,md,lg}` + one variant: `.btn-{primary,secondary,outline,subtle,tint,ghost,black,danger,danger-outline}`, or the `ui_button` / `ui_button_class` helper (`app/helpers/ui_components_helper.rb`). Split buttons end with `.btn-split-end`. Never hand-roll `border` + `px-*` + `py-*` + `rounded-*` on a button — that's how button heights drift out of sync across pages. `.btn` always reserves a 1px transparent border, so bordered and borderless variants render at the same height. |
-| Icon-only square button (copy/edit/delete/download/close triggers) | `.btn-icon` + `.btn-icon-{sm,md,lg}` + one variant: `.btn-icon-{ghost,overlay,on-dark,outline,strong-outline,danger}`, optionally `.btn-icon-hover-danger` (quiet until hovered). Modal close buttons are `btn-icon btn-icon-sm btn-icon-ghost`. Exempt: `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn` — those are intentionally separate systems, don't migrate them to `.btn-icon`. |
-| Button colors | Every variant takes its colors from the `--btn-*` tokens in `application.css`, which each theme overrides (§15). Never add color utilities (`bg-*`, `text-*`, `border-*`, `hover:*`) or inline `style` colors to a `.btn` / `.btn-icon`; if no variant fits, add one (rule + tokens + theme values) instead of styling a single button. |
+| Any button (`<button>`, `button_to`, or a `link_to` styled as a button) | `.btn` + `.btn-{sm,md,lg}` + one variant, or the `ui_button` / `ui_button_class` helper — full rules and the variant list in §16. Never hand-roll `border` + `px-*` + `py-*` + `rounded-*` on a button — that's how button heights drift out of sync across pages. `.btn` always reserves a 1px transparent border, so bordered and borderless variants render at the same height. |
+| Icon-only square button (copy/edit/delete/download/close triggers) | `.btn-icon` + `.btn-icon-{sm,md,lg}` + one icon variant (§16). Exempt: `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn` — those are intentionally separate systems, don't migrate them to `.btn-icon`. |
 
 ### 8. Unified control height — never hardcode heights on inline controls
 
@@ -322,12 +321,42 @@ Page containers globally use Tailwind's `max-w-7xl` for their maximum width. Do 
 - Calendar dates — ticket date / datetime fields (date-only pickers) and sprint start / end — are never converted between zones: ticket fields store the day at its UTC midnight (compare with `LocalDay.day_range`), read them with `.to_date`.
 - No browser (mail, notifications, exports): show UTC and label it.
 
-### 15. Color themes — chrome colors come from tokens only
+### 15. Color themes — chrome and button colors come from tokens only
 
-- Header, icon rail, mid bar and the content canvas take every color from the `--app-*` tokens in `app/assets/tailwind/application.css`; never put color utilities (`text-gray-*`, `bg-*`, `hover:bg-*`) on those chrome elements in markup.
-- Themes (`classic` default, `navy`, `airy`, `frame`) override only those tokens and the `--btn-*` button tokens under `html[data-theme="…"]`; other content components (forms, badges, diffs) never change per theme.
-- The choice is stored like the locale: `Users::ThemeService` (Redis), `PATCH /theme`, rendered by `current_theme` on `<html data-theme>` in every layout. A new theme adds a token block, a `AVAILABLE_THEMES` entry, a `.theme-swatch` preview and `layouts.header.themes.*` in both locales.
+Themes: `classic` (default, the original look), `navy` (dark icon rail), `airy` (light blue-tinted chrome), `frame` (dark header + rail). Every value lives in `app/assets/tailwind/application.css`: the `:root` block is classic, `html[data-theme="…"]` blocks override it.
 
+- **What a theme may change**: only the chrome tokens (`--app-*`: header, icon rail, mid bar, content canvas) and the button tokens (`--btn-*`, §16). Forms, badges, diffs, code surfaces and Markdown never change per theme; the primary link color `--color-primary` and the semantic colors (`--color-success` / `-danger` / `-warning`) stay the same in every theme.
+- **Chrome markup carries no colors**: never put color utilities (`text-gray-*`, `bg-*`, `hover:bg-*`, `border-*`) on the header bar, the rail (`#gs-namespace-sidebar`), the mid bar or the content canvas. Header bar elements use the token utilities (`text-(--app-header-fg)` / `-fg-muted` / `-fg-faint`) and `.gs-header-control` (+ `.gs-header-control-filled`) for its buttons; dropdown menus opened from the header stay light and use the normal classes. Rail icons inherit `currentColor` — no color on `remix_icon` / `svg_icon` there.
+- **Light-on-dark is scoped**: a token that only works on a dark bar (e.g. the white wordmark under `frame`) is overridden inside that bar (`html[data-theme="frame"] #gs-header { … }`), never globally — auth and landing pages reuse the same classes on light ground.
+- **Storage — same as the locale**: `Users::ThemeService` (Redis key `user-theme:<user_id>`, 7-day TTL, unknown / missing → `classic`), `ThemesController#update` at `PATCH /theme`, `ApplicationController#current_theme` (helper; guests get `classic`). Every HTML layout renders it server-side as `<html lang="…" data-theme="<%= current_theme %>">`, so pages load in the right colors without a flash — a new layout must do the same.
+- **Front-end selection**: the avatar menu's Theme submenu in `layouts/_header.html.erb` (same hover structure as the Language submenu) lists `Users::ThemeService::AVAILABLE_THEMES`, each with a `.theme-swatch` preview; the current one carries `.selected`. `theme_controller.js` PATCHes the choice and, on success, sets `document.documentElement.dataset.theme` and moves `.selected` — no reload (unlike the locale, a theme only swaps CSS variables). Never read or switch the theme anywhere else (no localStorage, cookies or per-page toggles).
+- **Contrast**: every token pair of every theme is checked — text ≥ 4.5:1, icons and control borders ≥ 3:1 — before it ships.
+- **Adding a theme**: a token block in `application.css` (chrome + button tokens), an `AVAILABLE_THEMES` entry, a `.theme-swatch[data-swatch="…"]` preview, `layouts.header.themes.<id>` in both locales, and the contrast check.
+
+### 16. Buttons — one shared system, colors only from `--btn-*` tokens
+
+Every button in the app — `<button>`, `button_to`, `f.submit`, `button_tag`, a `link_to` or JS template styled as a button — uses the shared classes in `application.css`, or the `ui_button` / `ui_button_class` helper (`app/helpers/ui_components_helper.rb`) that emits them. Nothing else defines button colors, so a theme switch recolors all of them at once.
+
+- **Structure**: text buttons are `.btn` + a size `.btn-{sm,md,lg}` + exactly one variant; icon-only buttons are `.btn-icon` + `.btn-icon-{sm,md,lg}` + exactly one icon variant. Heights come from the control-height variables (§8) and never change per variant or theme; layout utilities (`w-full`, `ml-auto`, `mt-*`, `absolute …`, `flex-shrink-0`) are fine.
+- **Text variants**:
+
+  | Variant | Use for |
+  |---------|---------|
+  | `btn-primary` | the one main action of a view or dialog (at most one per screen region) |
+  | `btn-secondary` | accent outline: cancel, the alternative next to a primary |
+  | `btn-outline` | neutral bordered: toolbar actions, "Add file", unselected filter tabs |
+  | `btn-subtle` | neutral filled: inline "Add …" rows in forms |
+  | `btn-tint` | accent tint: inline counters that link to a view ("3 commits") |
+  | `btn-ghost` | no chrome until hover: low-emphasis and dropdown triggers in toolbars |
+  | `btn-black` | strongest neutral: the selected tab of a segmented filter |
+  | `btn-danger` / `btn-danger-outline` | destructive actions (filled for the confirming step) |
+
+  Split buttons: the arrow segment adds `btn-split-end`; a filled trigger's caret is `dropdown-caret text-white`.
+- **Icon variants**: `btn-icon-ghost` (default: copy, edit, menu, and every dialog / modal close button as `btn-icon btn-icon-sm btn-icon-ghost`), `btn-icon-overlay` (laid over content such as a code block), `btn-icon-on-dark` (dark terminal-style blocks), `btn-icon-outline` (bordered, beside form rows), `btn-icon-strong-outline` (dark bordered add / reorder controls), `btn-icon-danger` (destructive). Modifier `btn-icon-hover-danger` keeps a remove / delete button quiet until hovered. Icon-only buttons always have an `aria-label` (and usually a tooltip).
+- **Never on a button**: color utilities (`bg-*`, `text-*`, `border-*`, `hover:*`, `focus:ring-*`), inline `style` colors, a hand-rolled `rounded` + `px-*` + `py-*` combination, or a per-file CSS rule with its own hex values. Third-party widgets restyled in CSS (e.g. Swagger's dialog buttons) read the `--btn-*` tokens too.
+- **States are built in**: disabled → `disabled` attribute (opacity + not-allowed cursor; hover is suppressed), keep the same variant — never swap in gray classes for a disabled look. Focus shows a `:focus-visible` outline from the shared rule — never remove it. A pending submit shows the `[data-submitting]` spinner (`data-debounce` forms, `lib/debounce.js`).
+- **Missing a look?** Add a variant — the rule in `application.css`, its `--btn-*` tokens in `:root` with values for every theme, a line in the tables above and in the `ui_button` doc comment — instead of styling a single button.
+- **Exempt systems** (keep their own classes, don't migrate): `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn`, the Markdown code-block / diagram toolbars on code surfaces, and header bar controls (`.gs-header-control`, §15).
 ---
 
 ## Key Config Files
