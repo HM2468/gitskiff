@@ -104,17 +104,16 @@
             <div class="relative inline-flex" data-controller="dropdown select-dropdown" data-dropdown-dir-value="4:30">
               <input type="hidden" name="merge_type" value="merge" data-select-dropdown-target="input">
               <%= button_tag type: :submit, disabled: !mergeable,
-                    class: "btn btn-md #{merge_options.size > 1 ? '!rounded-r-none' : ''} #{mergeable ? 'btn-primary cursor-pointer' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}" do %>
+                    class: "btn btn-md btn-primary #{'!rounded-r-none' if merge_options.size > 1}" do %>
                 <span data-select-dropdown-target="label"><%= merge_options.first.first %></span>
               <% end %>
               <% if merge_options.size > 1 %>
                 <button type="button"
                         <%= 'disabled' unless mergeable %>
-                        class="btn btn-md !rounded-l-none !px-2 border-l <%= mergeable ? 'btn-primary border-l-white/30 cursor-pointer' : 'bg-gray-200 text-gray-400 border-l-white cursor-not-allowed' %>"
+                        class="btn btn-md btn-primary btn-split-end"
                         data-action="click->dropdown#toggle">
-                  <%# White caret while the primary merge button is enabled;
-                      falls back to the default gray when disabled %>
-                  <%= remix_icon(:chevron_down, extra_class: "dropdown-caret #{'text-white' if mergeable}") %>
+                  <%# Filled .btn-primary trigger: white caret (dimmed with the button when disabled) %>
+                  <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret text-white') %>
                 </button>
                 <div class="dropdown-menu left-0 top-full hidden dropdown-menu-w-lg" data-dropdown-target="menu">
                   <% merge_options.each do |label, value| %>

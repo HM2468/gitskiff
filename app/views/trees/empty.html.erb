@@ -37,7 +37,7 @@
         <%= render 'shared/clipboard_btn',
               source_selector: '[data-empty-setup-target="url"]',
               source_container: '.js-empty-setup',
-              btn_class: 'btn-icon btn-icon-sm text-gray-500 hover:text-gray-900 hover:bg-gray-200',
+              btn_class: 'btn-icon btn-icon-sm btn-icon-ghost',
               icon: :copy, icon_class: 'text-sm', success_icon: true,
               tooltip_above: true %>
       </div>
@@ -62,7 +62,7 @@
             <%= render 'shared/clipboard_btn',
                   source_selector: 'pre',
                   source_container: '.js-clone-block',
-                  btn_class: 'btn-icon btn-icon-sm -my-2 text-gray-400 hover:text-gray-100 hover:bg-white/10',
+                  btn_class: 'btn-icon btn-icon-sm btn-icon-on-dark -my-2',
                   icon: :copy, icon_class: 'text-sm', preserve_whitespace: true, success_icon: true,
                   tooltip_above: true %>
           </div>
@@ -94,7 +94,7 @@
             <%= render 'shared/clipboard_btn',
                   source_selector: 'pre',
                   source_container: '.js-clone-block',
-                  btn_class: 'btn-icon btn-icon-sm -my-2 text-gray-400 hover:text-gray-100 hover:bg-white/10',
+                  btn_class: 'btn-icon btn-icon-sm btn-icon-on-dark -my-2',
                   icon: :copy, icon_class: 'text-sm', preserve_whitespace: true, success_icon: true,
                   tooltip_above: true %>
           </div>

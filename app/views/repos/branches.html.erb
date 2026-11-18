@@ -41,7 +41,7 @@
   <div class="flex items-center mb-4 gap-1 flex-wrap">
     <% [['overview', nil], ['yours', @counts[:yours]], ['active', @counts[:active]], ['stale', @counts[:stale]], ['all', @counts[:all]]].each do |tab_key, count| %>
       <%= link_to repo_branches_path(params[:namespace], params[:repo_path], tab: tab_key, q: @search),
-            class: "btn btn-sm #{@tab == tab_key ? 'btn-black' : 'border border-gray-400 text-gray-600 bg-white hover:bg-gray-50'}" do %>
+            class: "btn btn-sm #{@tab == tab_key ? 'btn-black' : 'btn-outline'}" do %>
         <%= t("repos.branches.tabs.#{tab_key}") %>
         <% if count %>
           <span class="text-xs <%= @tab == tab_key ? 'text-gray-300' : 'text-gray-400' %>"><%= count %></span>

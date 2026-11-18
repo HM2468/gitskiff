@@ -182,7 +182,7 @@
             <%= link_to repo_lfs_download_path(
                   params[:namespace], params[:repo_path], @blob[:lfs_oid], filename: @blob[:name]
                 ),
-                  class: 'btn btn-md btn-ghost mt-3 hover:bg-blue-50 hover:text-(--color-primary) focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
+                  class: 'btn btn-md btn-ghost mt-3',
                   title: t('repos.blob.download_lfs'),
                   aria: { label: t('repos.blob.download_lfs') },
                   data: { turbo: false },

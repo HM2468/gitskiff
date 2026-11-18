@@ -100,20 +100,21 @@
 .api-docs-swagger .swagger-ui .auth-btn-wrapper .btn.modal-btn {
   @apply m-0 inline-flex min-w-0 items-center justify-center rounded-md border px-4 text-sm font-medium shadow-none;
   height: var(--control-height);
-  background: #fff;
-  border-color: var(--border-default);
-  color: var(--color-gray-700);
+  /* Swagger's dialog buttons wear the app's .btn-outline / .btn-primary tokens */
+  background: var(--btn-outline-bg);
+  border-color: var(--btn-outline-border);
+  color: var(--btn-outline-fg);
 }
 .api-docs-swagger .swagger-ui .auth-btn-wrapper .btn.modal-btn:hover {
-  @apply bg-gray-50;
+  background: var(--btn-outline-hover-bg);
 }
 .api-docs-swagger .swagger-ui .auth-btn-wrapper .btn.modal-btn.authorize {
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
+  background-color: var(--btn-accent-bg);
+  border-color: var(--btn-accent-bg);
+  color: var(--btn-accent-fg);
 }
 .api-docs-swagger .swagger-ui .auth-btn-wrapper .btn.modal-btn.authorize:hover {
-  background-color: var(--color-primary-hover);
+  background-color: var(--btn-accent-hover-bg);
 }
 /* Servers bar: plain row (no card border / background) instead of the shadowed strip.
    The spec has a single server, so Swagger's select is shown as plain

@@ -230,13 +230,61 @@
   --app-header-control-hover-bg: var(--color-gray-300);
   --brand-git-color: #1e3a6e;
   --brand-skiff-gradient: linear-gradient(135deg, #1e3a6e 0%, #e8440a 100%);
+  /* Buttons (.btn-* / .btn-icon-* variants). Classic = the pre-theme look;
+     danger stays semantic (--color-danger) in every theme. */
+  --btn-accent-bg: var(--color-primary);
+  --btn-accent-hover-bg: var(--color-primary-hover);
+  --btn-accent-fg: #ffffff;
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-hover-bg: var(--color-gray-50);
+  --btn-outline-bg: #ffffff;
+  --btn-outline-hover-bg: var(--color-gray-50);
+  --btn-outline-border: var(--color-gray-400);
+  --btn-outline-fg: var(--color-gray-700);
+  --btn-subtle-bg: var(--color-gray-100);
+  --btn-subtle-hover-bg: var(--color-gray-200);
+  --btn-subtle-fg: var(--color-gray-700);
+  --btn-tint-bg: var(--color-blue-50);
+  --btn-tint-hover-bg: var(--color-blue-100);
+  --btn-tint-fg: var(--color-primary);
+  --btn-ghost-fg: var(--color-gray-600);
+  --btn-ghost-hover-bg: var(--color-gray-100);
+  --btn-ghost-hover-fg: var(--color-gray-900);
+  --btn-black-bg: var(--color-gray-900);
+  --btn-black-hover-bg: var(--color-gray-800);
+  --btn-black-fg: #ffffff;
+  --btn-icon-fg: var(--color-gray-400);
+  --btn-icon-hover-fg: var(--color-gray-700);
+  --btn-icon-hover-bg: var(--color-gray-100);
+  --btn-icon-outline-border: var(--color-gray-200);
+  --btn-icon-outline-hover-border: var(--color-gray-300);
+  --btn-icon-outline-fg: var(--color-gray-600);
+  --btn-icon-strong-fg: var(--color-gray-700);
+  --btn-danger-hover-bg: var(--color-red-50);
+  --btn-danger-hover-border: var(--color-red-200);
+  --btn-focus-ring: var(--color-primary);
 }
 
 /*  Color themes (Users::ThemeService, <html data-theme>). The values above
     are "classic"; each theme only overrides chrome tokens — header, icon
-    rail, mid bar, content canvas — never content components. Contrast of
-    every pair is WCAG-checked: text >= 4.5:1, rail icons >= 3:1. */
+    rail, mid bar, content canvas — and the --btn-* button tokens, never
+    other content components. Contrast of every pair is WCAG-checked: text
+    >= 4.5:1, rail icons >= 3:1. */
 html[data-theme="navy"] {
+  /* Accent buttons take the rail navy; neutral hovers the cool chrome tint */
+  --btn-accent-bg: #0f2744;
+  --btn-accent-hover-bg: #1d3b5f;
+  --btn-secondary-hover-bg: #f4f7fb;
+  --btn-outline-hover-bg: #f4f7fb;
+  --btn-subtle-bg: #eef2f7;
+  --btn-subtle-hover-bg: #e1e8f0;
+  --btn-tint-bg: #e8eef6;
+  --btn-tint-hover-bg: #d9e3ef;
+  --btn-tint-fg: #0f2744;
+  --btn-ghost-hover-bg: #eef2f7;
+  --btn-icon-hover-bg: #eef2f7;
+  --btn-black-bg: #0f2744;
+  --btn-black-hover-bg: #1d3b5f;
   --app-canvas-bg: #f4f7fb;
   --app-content-bg: #f4f7fb;
   --app-sidebar-bg: #0f2744;
@@ -250,6 +298,18 @@ html[data-theme="navy"] {
 }
 
 html[data-theme="airy"] {
+  /* Accent stays the primary blue; neutral surfaces take the airy tint */
+  --btn-secondary-hover-bg: #f5f8fd;
+  --btn-outline-hover-bg: #f5f8fd;
+  --btn-outline-border: #8e9cb3;
+  --btn-subtle-bg: #e8effa;
+  --btn-subtle-hover-bg: #dbe5f5;
+  --btn-tint-bg: #eaf1fc;
+  --btn-tint-hover-bg: #dde8fb;
+  --btn-ghost-hover-bg: #e8effa;
+  --btn-icon-hover-bg: #e8effa;
+  --btn-icon-outline-border: #d8e1ee;
+  --btn-icon-outline-hover-border: #b9c7dc;
   --app-canvas-bg: #f5f8fd;
   --app-content-bg: #f5f8fd;
   --app-panel-border: #d8e1ee;
@@ -262,6 +322,19 @@ html[data-theme="airy"] {
 }
 
 html[data-theme="frame"] {
+  --btn-accent-bg: #0f2744;
+  --btn-accent-hover-bg: #1d3b5f;
+  --btn-secondary-hover-bg: #f4f7fb;
+  --btn-outline-hover-bg: #f4f7fb;
+  --btn-subtle-bg: #eef2f7;
+  --btn-subtle-hover-bg: #e1e8f0;
+  --btn-tint-bg: #e8eef6;
+  --btn-tint-hover-bg: #d9e3ef;
+  --btn-tint-fg: #0f2744;
+  --btn-ghost-hover-bg: #eef2f7;
+  --btn-icon-hover-bg: #eef2f7;
+  --btn-black-bg: #0f2744;
+  --btn-black-hover-bg: #1d3b5f;
   --app-canvas-bg: #f4f7fb;
   --app-content-bg: #f4f7fb;
   --app-sidebar-bg: #0f2744;
@@ -591,9 +664,13 @@ body.sidebar-resizing {
      Sizing comes from .btn + .btn-md (markup applies `btn btn-md dropdown-trigger`);
      this class only adds the bordered-filter look — never give it its own height. */
   .btn.dropdown-trigger {
-    @apply gap-1.5 border-gray-400 text-gray-700 bg-white hover:bg-gray-50;
+    @apply gap-1.5;
     appearance: none;
+    background-color: var(--btn-outline-bg);
+    border-color: var(--btn-outline-border);
+    color: var(--btn-outline-fg);
   }
+  .btn.dropdown-trigger:hover:not(:disabled) { background-color: var(--btn-outline-hover-bg); }
   .btn.dropdown-trigger.active {
     border-color: var(--color-primary);
     color: var(--color-primary);
@@ -713,20 +790,61 @@ body.sidebar-resizing {
   .btn-sm  { @apply text-xs px-3; height: var(--control-height-sm); }
   .btn-md  { @apply text-sm px-4; height: var(--control-height); }
   .btn-lg  { @apply text-sm px-5; height: var(--control-height-lg); }
-  /* Primary and danger use the semantic tokens */
-  .btn-primary            { background-color: var(--color-primary); @apply text-white; }
-  .btn-primary:hover      { background-color: var(--color-primary-hover); }
-  .btn-danger         { background-color: var(--color-danger); @apply text-white; }
-  .btn-danger:hover   { background-color: var(--color-danger-hover); }
+
+  /*  Variants — colors only, every one from the --btn-* tokens (:root and
+      the theme blocks), so a theme recolors all buttons at once. Sizes
+      above never vary per variant or theme. Hover is skipped while
+      disabled, which keeps a disabled button visibly inert. Pick a
+      variant; never add color utilities to a .btn / .btn-icon in markup.
+        primary        the one main action of a view (filled accent)
+        secondary      accent outline (cancel, alternative actions)
+        outline        neutral bordered (toolbar, "Add file", filter tabs)
+        subtle         neutral filled ("Add field" rows)
+        tint           accent tint (inline counters linking to a view)
+        ghost          no chrome until hover
+        black          strongest neutral (selected filter tab)
+        danger / danger-outline   destructive actions */
+  .btn-primary   { background-color: var(--btn-accent-bg); color: var(--btn-accent-fg); }
+  .btn-primary:hover:not(:disabled) { background-color: var(--btn-accent-hover-bg); }
+  .btn-secondary {
+    background-color: var(--btn-secondary-bg);
+    border-color: var(--btn-accent-bg);
+    color: var(--btn-accent-bg);
+  }
+  .btn-secondary:hover:not(:disabled) { background-color: var(--btn-secondary-hover-bg); }
+  .btn-outline {
+    background-color: var(--btn-outline-bg);
+    border-color: var(--btn-outline-border);
+    color: var(--btn-outline-fg);
+  }
+  .btn-outline:hover:not(:disabled) { background-color: var(--btn-outline-hover-bg); }
+  .btn-subtle   { background-color: var(--btn-subtle-bg); color: var(--btn-subtle-fg); }
+  .btn-subtle:hover:not(:disabled) { background-color: var(--btn-subtle-hover-bg); }
+  .btn-tint     { background-color: var(--btn-tint-bg); color: var(--btn-tint-fg); }
+  .btn-tint:hover:not(:disabled) { background-color: var(--btn-tint-hover-bg); }
+  .btn-ghost    { background-color: transparent; color: var(--btn-ghost-fg); }
+  .btn-ghost:hover:not(:disabled) { background-color: var(--btn-ghost-hover-bg); color: var(--btn-ghost-hover-fg); }
+  .btn-black {
+    background-color: var(--btn-black-bg);
+    border-color: var(--btn-black-bg);
+    color: var(--btn-black-fg);
+  }
+  .btn-black:hover:not(:disabled) { background-color: var(--btn-black-hover-bg); border-color: var(--btn-black-hover-bg); }
+  .btn-danger   { background-color: var(--color-danger); color: var(--btn-accent-fg); }
+  .btn-danger:hover:not(:disabled) { background-color: var(--color-danger-hover); }
   .btn-danger-outline {
-    @apply bg-white hover:bg-red-50;
+    background-color: var(--btn-secondary-bg);
     color: var(--color-danger);
     border-color: currentColor;
   }
-  .btn-danger-outline:hover { color: var(--color-danger-hover); }
-  .btn-secondary { @apply bg-white hover:bg-gray-50; border-color: var(--color-primary); color: var(--color-primary); }
-  .btn-ghost     { @apply bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900; }
-  .btn-black     { @apply bg-gray-900 text-white border-gray-900 hover:bg-gray-800; }
+  .btn-danger-outline:hover:not(:disabled) { background-color: var(--btn-danger-hover-bg); color: var(--color-danger-hover); }
+
+  /*  Split button: the arrow segment after a .btn whose right corners are
+      squared; a translucent divider works on every filled variant. */
+  .btn-split-end {
+    @apply px-2 rounded-l-none;
+    border-left-color: rgb(255 255 255 / 0.3);
+  }
 
   /*  Icon-only square buttons (copy/edit/delete/download/close triggers).
       Sizes align to the same 4px scale used across the app's existing
@@ -740,12 +858,45 @@ body.sidebar-resizing {
   .btn-icon-sm { @apply text-sm;   height: var(--control-height-sm); width: var(--control-height-sm); }
   .btn-icon-md { @apply text-base; height: var(--control-height);    width: var(--control-height); }
   .btn-icon-lg { @apply text-base; height: var(--control-height-lg); width: var(--control-height-lg); }
-  .btn-icon-ghost  { @apply text-gray-400 hover:text-gray-700 hover:bg-gray-100; }
+  /*  Icon variants (same token rules as the text variants):
+        ghost            muted icon, chrome on hover (copy, close, menu)
+        overlay          ghost on an opaque panel, for buttons laid over content
+        on-dark          ghost for dark surfaces (terminal-style code blocks)
+        outline          neutral bordered (edit beside a form row)
+        strong-outline   dark bordered (add / reorder controls)
+        danger           red bordered (destructive)
+      Modifier: btn-icon-hover-danger turns any icon button red on hover
+      (remove / delete that should stay quiet until pointed at). */
+  .btn-icon-ghost { color: var(--btn-icon-fg); }
+  .btn-icon-ghost:hover:not(:disabled) { color: var(--btn-icon-hover-fg); background-color: var(--btn-icon-hover-bg); }
+  .btn-icon-overlay { color: var(--btn-icon-fg); background-color: var(--btn-outline-bg); }
+  .btn-icon-overlay:hover:not(:disabled) { color: var(--btn-icon-hover-fg); background-color: var(--btn-icon-hover-bg); }
+  .btn-icon-on-dark { color: var(--color-gray-400); }
+  .btn-icon-on-dark:hover:not(:disabled) { color: var(--color-gray-100); background-color: rgb(255 255 255 / 0.10); }
+  .btn-icon-outline { border-color: var(--btn-icon-outline-border); color: var(--btn-icon-outline-fg); }
+  .btn-icon-outline:hover:not(:disabled) {
+    border-color: var(--btn-icon-outline-hover-border);
+    background-color: var(--btn-outline-hover-bg);
+  }
+  .btn-icon-strong-outline { border-color: var(--btn-black-bg); color: var(--btn-icon-strong-fg); }
+  .btn-icon-strong-outline:hover:not(:disabled) { background-color: var(--btn-outline-hover-bg); }
   .btn-icon-danger {
-    @apply text-red-600 hover:text-red-700 hover:bg-red-50;
+    color: var(--color-danger);
     border-color: currentColor;
   }
-  .btn-icon-primary-outline { @apply border-gray-900 text-gray-700 hover:bg-gray-50; }
+  .btn-icon-danger:hover:not(:disabled) { color: var(--color-danger-hover); background-color: var(--btn-danger-hover-bg); }
+  .btn-icon-hover-danger:hover:not(:disabled) {
+    color: var(--color-danger);
+    background-color: var(--btn-danger-hover-bg);
+  }
+  .btn-icon-outline.btn-icon-hover-danger:hover:not(:disabled) { border-color: var(--btn-danger-hover-border); }
+
+  /*  Keyboard focus: an outline, so it never changes a button's size */
+  .btn:focus-visible,
+  .btn-icon:focus-visible {
+    outline: 2px solid var(--btn-focus-ring);
+    outline-offset: 1px;
+  }
 
   /*  Shared submission-debounce busy state (lib/debounce.js): while the
       request of a data-debounce form is in flight its trigger button

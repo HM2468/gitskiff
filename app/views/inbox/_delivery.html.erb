@@ -33,7 +33,7 @@
     <% mark_read_label = t(read ? 'inbox.read' : 'inbox.actions.mark_read') %>
     <%= button_to user_inbox_mark_read_path(current_user.username),
           method: :patch, params: inbox_list_params.merge(ids: delivery.id), form_class: 'contents', disabled: read,
-          class: "btn-icon btn-icon-md btn-icon-ghost tooltip-wrap #{'disabled:hover:bg-transparent disabled:hover:text-gray-400' if read}",
+          class: 'btn-icon btn-icon-md btn-icon-ghost tooltip-wrap',
           aria: { label: mark_read_label } do %>
       <%= remix_icon(:mark_read) %>
       <span class="tooltip-tip tooltip-tip--below"><%= mark_read_label %></span>

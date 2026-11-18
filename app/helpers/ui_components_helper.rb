@@ -134,7 +134,7 @@ module UiComponentsHelper
   # Returns the CSS class string for a button.
   # Useful when you need to apply button styles to a `link_to` or custom element.
   #
-  # Variants: :primary, :secondary, :danger, :danger-outline, :ghost, :black
+  # Variants: :primary, :secondary, :outline, :subtle, :tint, :ghost, :black, :danger, :danger-outline
   # Sizes:    :sm, :md (default), :lg
   #
   # Example:
@@ -158,7 +158,8 @@ module UiComponentsHelper
   #   <%= ui_button(variant: :secondary) { "Custom <b>content</b>".html_safe } %>
   #
   # Options:
-  #   variant:     :primary | :secondary | :danger | :danger-outline | :ghost | :black
+  #   variant:     :primary | :secondary | :outline | :subtle | :tint | :ghost | :black |
+  #                :danger | :"danger-outline" (colors from the --btn-* theme tokens)
   #   size:        :sm | :md | :lg
   #   icon:        remix icon class string or REMIX_ICONS key (shown before label)
   #   href:        renders an <a> tag instead of <button>

@@ -104,7 +104,7 @@
                 <% if editable %>
                   <%= button_to repo_settings_destroy_member_path(params[:namespace], params[:repo_path], member.id),
                         method: :delete,
-                        class: 'btn-icon btn-icon-sm btn-icon-danger bg-transparent',
+                        class: 'btn-icon btn-icon-sm btn-icon-danger',
                         form: { data: { turbo_confirm: t('repos.settings.members.confirm_remove_html', name: member.user.name) } } do %>
                     <%= remix_icon(:delete, extra_class: 'text-base') %>
                   <% end %>

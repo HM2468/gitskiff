@@ -19,7 +19,7 @@
       <%= form.search_field :q, value: params[:q], class: 'form-input form-input-borderless w-full pl-9 pr-9',
             placeholder: t('teams.members.search_placeholder'), aria: { label: t('teams.members.search_placeholder') },
             data: { filter_search_target: 'input', action: 'input->filter-search#sync' } %>
-      <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 <%= 'hidden' if params[:q].blank? %>"
+      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost absolute right-2 top-1/2 -translate-y-1/2 <%= 'hidden' if params[:q].blank? %>"
               aria-label="<%= t('repos.list.clear_search') %>" data-filter-search-target="clear" data-action="filter-search#clear">
         <%= remix_icon(:close, extra_class: 'text-sm') %>
       </button>

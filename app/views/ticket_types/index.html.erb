@@ -55,7 +55,7 @@
             </div>
           </div>
           <button type="button"
-                  class="btn btn-md w-full bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  class="btn btn-md btn-subtle w-full"
                   data-action="team-ticket-type#openFields"
                   data-type-id="<%= type[:id] %>"
                   data-type-name="<%= type[:name] %>"
@@ -73,7 +73,7 @@
             </label>
           </div>
           <button type="button"
-                  class="btn-icon btn-icon-lg shrink-0 rounded-lg border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
+                  class="btn-icon btn-icon-lg btn-icon-outline shrink-0"
                   data-action="team-ticket-type#openCustomEdit"
                   data-type-id="<%= type[:id] %>"
                   data-system-type="1"
@@ -137,7 +137,7 @@
                 </div>
               </div>
               <button type="button"
-                      class="btn btn-md w-full bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      class="btn btn-md btn-subtle w-full"
                       data-action="team-ticket-type#openFields"
                       data-type-id="<%= custom_type[:id] %>"
                       data-type-name="<%= custom_type[:name] %>"
@@ -155,7 +155,7 @@
                 </label>
               </div>
               <button type="button"
-                      class="btn-icon btn-icon-lg shrink-0 rounded-lg border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
+                      class="btn-icon btn-icon-lg btn-icon-outline shrink-0"
                       data-action="team-ticket-type#openCustomEdit"
                       data-type-id="<%= custom_type[:id] %>"
                       data-type-name="<%= custom_type[:name] %>"
@@ -168,7 +168,7 @@
               </button>
               <div data-controller="modal" class="shrink-0">
                 <button type="button"
-                        class="btn-icon btn-icon-lg rounded-lg border-gray-200 text-gray-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                        class="btn-icon btn-icon-lg btn-icon-outline btn-icon-hover-danger"
                         data-action="click->modal#open"
                         aria-label="<%= t('common.delete') %>" title="<%= t('common.delete') %>">
                   <i class="ri-delete-bin-line"></i>
@@ -312,7 +312,7 @@
               <input type="hidden" value="<%= @value_types.first %>" data-field="value_type">
             </div>
             <button type="button"
-                    class="btn-icon btn-icon-lg mb-0.5 text-gray-900 hover:bg-red-50 hover:text-red-600"
+                    class="btn-icon btn-icon-lg btn-icon-ghost btn-icon-hover-danger mb-0.5"
                     data-action="team-ticket-type#removeField"
                     aria-label="<%= t('teams.settings.ticket_type.remove_field') %>">
               <i class="ri-delete-bin-line"></i>

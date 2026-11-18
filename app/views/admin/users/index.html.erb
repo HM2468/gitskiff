@@ -83,21 +83,21 @@
             <% unless user == current_user %>
               <% if user.blocked? %>
                 <%= button_to activate_admin_user_path(user.id), method: :patch,
-                      class: 'btn-icon btn-icon-sm btn-icon-ghost bg-transparent',
+                      class: 'btn-icon btn-icon-sm btn-icon-ghost',
                       title: t('admin.users.activate'),
                       form: { data: { turbo_confirm: t('admin.users.confirm_activate_html', name: user.username) } } do %>
                   <%= remix_icon(:unlock, extra_class: 'text-base') %>
                 <% end %>
               <% else %>
                 <%= button_to block_admin_user_path(user.id), method: :patch,
-                      class: 'btn-icon btn-icon-sm btn-icon-ghost bg-transparent',
+                      class: 'btn-icon btn-icon-sm btn-icon-ghost',
                       title: t('admin.users.block'),
                       form: { data: { turbo_confirm: t('admin.users.confirm_block_html', name: user.username) } } do %>
                   <%= remix_icon(:user_blocked, extra_class: 'text-base') %>
                 <% end %>
               <% end %>
               <%= button_to admin_user_path(user.id), method: :delete,
-                    class: 'btn-icon btn-icon-sm btn-icon-danger bg-transparent',
+                    class: 'btn-icon btn-icon-sm btn-icon-danger',
                     title: t('admin.users.remove'),
                     form: { data: { turbo_confirm: t('admin.users.confirm_remove_html', name: user.username) } } do %>
                 <%= remix_icon(:delete, extra_class: 'text-base') %>

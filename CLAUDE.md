@@ -209,8 +209,9 @@ Before writing any form control or common UI element, check `app/views/shared/` 
 | On/off switch (boolean field) | `render 'shared/switch', name:, checked:, label:, data:` — submits `1`/`0` (hidden fallback). Older pages still inline the same peer-checkbox markup |
 | Confirm dialog | `shared/second_confirm` partial or `turbo_confirm` (see §6) |
 | Avatar | `render 'shared/avatar', subject:, size:, link:` |
-| Any button (`<button>`, `button_to`, or a `link_to` styled as a button) | `.btn`/`.btn-{sm,md,lg}`/`.btn-{primary,secondary,danger,danger-outline,ghost,black}` or the `ui_button` / `ui_button_class` helper (`app/helpers/ui_components_helper.rb`). Never hand-roll `border` + `px-*` + `py-*` + `rounded-*` on a button — that's how button heights drift out of sync across pages. `.btn` always reserves a 1px transparent border, so bordered and borderless variants render at the same height. |
-| Icon-only square button (copy/edit/delete/download/close triggers) | `.btn-icon` + `.btn-icon-{sm,md,lg}` + `.btn-icon-{ghost,danger,primary-outline}`. Exempt: `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn` — those are intentionally separate systems, don't migrate them to `.btn-icon`. |
+| Any button (`<button>`, `button_to`, or a `link_to` styled as a button) | `.btn` + `.btn-{sm,md,lg}` + one variant: `.btn-{primary,secondary,outline,subtle,tint,ghost,black,danger,danger-outline}`, or the `ui_button` / `ui_button_class` helper (`app/helpers/ui_components_helper.rb`). Split buttons end with `.btn-split-end`. Never hand-roll `border` + `px-*` + `py-*` + `rounded-*` on a button — that's how button heights drift out of sync across pages. `.btn` always reserves a 1px transparent border, so bordered and borderless variants render at the same height. |
+| Icon-only square button (copy/edit/delete/download/close triggers) | `.btn-icon` + `.btn-icon-{sm,md,lg}` + one variant: `.btn-icon-{ghost,overlay,on-dark,outline,strong-outline,danger}`, optionally `.btn-icon-hover-danger` (quiet until hovered). Modal close buttons are `btn-icon btn-icon-sm btn-icon-ghost`. Exempt: `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn` — those are intentionally separate systems, don't migrate them to `.btn-icon`. |
+| Button colors | Every variant takes its colors from the `--btn-*` tokens in `application.css`, which each theme overrides (§15). Never add color utilities (`bg-*`, `text-*`, `border-*`, `hover:*`) or inline `style` colors to a `.btn` / `.btn-icon`; if no variant fits, add one (rule + tokens + theme values) instead of styling a single button. |
 
 ### 8. Unified control height — never hardcode heights on inline controls
 
@@ -324,7 +325,7 @@ Page containers globally use Tailwind's `max-w-7xl` for their maximum width. Do 
 ### 15. Color themes — chrome colors come from tokens only
 
 - Header, icon rail, mid bar and the content canvas take every color from the `--app-*` tokens in `app/assets/tailwind/application.css`; never put color utilities (`text-gray-*`, `bg-*`, `hover:bg-*`) on those chrome elements in markup.
-- Themes (`classic` default, `navy`, `airy`, `frame`) override only those tokens under `html[data-theme="…"]`; content components (buttons, forms, badges, diffs) never change per theme.
+- Themes (`classic` default, `navy`, `airy`, `frame`) override only those tokens and the `--btn-*` button tokens under `html[data-theme="…"]`; other content components (forms, badges, diffs) never change per theme.
 - The choice is stored like the locale: `Users::ThemeService` (Redis), `PATCH /theme`, rendered by `current_theme` on `<html data-theme>` in every layout. A new theme adds a token block, a `AVAILABLE_THEMES` entry, a `.theme-swatch` preview and `layouts.header.themes.*` in both locales.
 
 ---

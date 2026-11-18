@@ -75,7 +75,7 @@
               </div>
               <div class="flex shrink-0 items-center gap-2">
                 <button type="button"
-                        class="btn-icon btn-icon-md rounded-lg border-gray-900 text-gray-900 hover:bg-gray-50"
+                        class="btn-icon btn-icon-md btn-icon-strong-outline"
                         data-action="team-ticket-state#openEditModal"
                         data-update-url="<%= team_ticket_state_update_path(team_path, set_id) %>"
                         data-encoded-states="<%= encoded_state_payload %>"
@@ -86,7 +86,7 @@
                 </button>
                 <div data-controller="modal" class="<%= '!hidden' unless deletable %>">
                   <button type="button"
-                          class="btn-icon btn-icon-md rounded-lg border-gray-900 text-gray-900 hover:bg-gray-50"
+                          class="btn-icon btn-icon-md btn-icon-strong-outline"
                           data-action="click->modal#open"
                           aria-label="Delete"
                           title="Delete">
@@ -198,7 +198,7 @@
                       data: { field: 'color' } %>
               </div>
               <button type="button"
-                      class="btn-icon btn-icon-lg mb-0.5 text-gray-900 hover:bg-red-50 hover:text-red-600"
+                      class="btn-icon btn-icon-lg btn-icon-ghost btn-icon-hover-danger mb-0.5"
                       data-action="team-ticket-state#removeRow"
                       aria-label="<%= t('teams.settings.ticket_state.remove_state') %>">
                 <i class="ri-delete-bin-line"></i>
@@ -248,7 +248,7 @@
                      data-field="color">
             </div>
             <button type="button"
-                    class="btn-icon btn-icon-lg mb-0.5 text-gray-900 hover:bg-red-50 hover:text-red-600"
+                    class="btn-icon btn-icon-lg btn-icon-ghost btn-icon-hover-danger mb-0.5"
                     data-action="team-ticket-state#removeRow"
                     aria-label="<%= t('teams.settings.ticket_state.remove_state') %>">
               <i class="ri-delete-bin-line"></i>

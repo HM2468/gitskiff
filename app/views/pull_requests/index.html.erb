@@ -82,7 +82,7 @@
 
         <%# Author %>
         <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
-          <button class="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100"
+          <button type="button" class="btn btn-sm btn-ghost"
                   data-action="click->dropdown#toggle">
             <%= t('repos.pull_requests.index.filter.author') %>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
@@ -100,7 +100,7 @@
 
         <%# Assignee %>
         <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
-          <button class="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100"
+          <button type="button" class="btn btn-sm btn-ghost"
                   data-action="click->dropdown#toggle">
             <%= t('repos.pull_requests.index.filter.reviewer') %>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
@@ -118,7 +118,7 @@
 
         <%# Sort %>
         <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
-          <button class="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100"
+          <button type="button" class="btn btn-sm btn-ghost"
                   data-action="click->dropdown#toggle">
             <%= t('repos.pull_requests.index.filter.sort') %>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>

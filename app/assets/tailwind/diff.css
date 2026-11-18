@@ -402,8 +402,8 @@ body.compare-fullscreen #compare-sticky-bar {
   width: 18px;
   height: 18px;
   border-radius: 4px;
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--btn-accent-bg);
+  color: var(--btn-accent-fg);
   font-size: var(--text-code);
   line-height: 1;
   display: flex;
@@ -413,6 +413,6 @@ body.compare-fullscreen #compare-sticky-bar {
   z-index: 5;
 }
 
-.pr-review-add-btn:hover { background: #0550ae; }
+.pr-review-add-btn:hover { background: var(--btn-accent-hover-bg); }
 
 .pr-review-form-row textarea { white-space: pre-wrap; }

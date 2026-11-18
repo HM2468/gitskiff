@@ -124,7 +124,7 @@
               <%= button_to repo_delete_tag_path(params[:namespace], params[:repo_path], tag.name),
                     method: :delete,
                     form: { data: { turbo_confirm: confirm_payload } },
-                    class: 'btn-icon btn-icon-sm btn-icon-danger tooltip-wrap bg-transparent cursor-pointer' do %>
+                    class: 'btn-icon btn-icon-sm btn-icon-danger tooltip-wrap' do %>
                 <%= remix_icon(:delete) %>
                 <span class="tooltip-tip"><%= t('repos.tags.action_delete') %></span>
               <% end %>

@@ -158,14 +158,14 @@
         <% if @commit_count %>
           <% compare_base = repo_compare_path(params[:namespace], params[:repo_path], "#{@compare_branch}...#{@base_branch}") %>
           <%= link_to "#{compare_base}#tab=commits",
-                      class: "tooltip-wrap inline-flex items-center gap-1.5 px-2 py-1 rounded text-(--color-primary) bg-blue-50 hover:bg-blue-100 font-medium transition-colors" do %>
+                      class: "btn btn-sm btn-tint tooltip-wrap" do %>
             <%= remix_icon(:commit, extra_class: 'text-sm flex-shrink-0') %>
             <span><%= t('repos.pull_requests.new.commits_count', count: @commit_count) %></span>
             <span class="tooltip-tip tooltip-tip--above"><%= t('repos.pull_requests.new.view_changes') %></span>
           <% end %>
           <span class="text-gray-300">·</span>
           <%= link_to "#{compare_base}#tab=files",
-                      class: "tooltip-wrap inline-flex items-center gap-1.5 px-2 py-1 rounded text-(--color-primary) bg-blue-50 hover:bg-blue-100 font-medium transition-colors" do %>
+                      class: "btn btn-sm btn-tint tooltip-wrap" do %>
             <%= remix_icon(:file_diff, extra_class: 'text-sm flex-shrink-0') %>
             <span><%= t('repos.pull_requests.new.files_changed_count', count: @diff_file_count) %></span>
             <span class="tooltip-tip tooltip-tip--above"><%= t('repos.pull_requests.new.view_changes') %></span>
@@ -180,7 +180,7 @@
                     class: "btn btn-md btn-secondary" %>
         <%= f.submit t('repos.pull_requests.new.submit'),
               disabled: !@pull_request.can_be_created,
-              class: "btn btn-md #{@pull_request.can_be_created ? 'btn-primary cursor-pointer' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}" %>
+              class: 'btn btn-md btn-primary' %>
       </div>
     </div>
 

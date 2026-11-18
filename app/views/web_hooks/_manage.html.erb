@@ -113,7 +113,7 @@
                 <%# Block form: without load_defaults, button_to(name, ...) renders an
                     <input type="submit"> whose value would show the icon markup as text %>
                 <%= button_to web_hook_path_for(:destroy, hook), method: :delete,
-                      class: 'btn-icon btn-icon-sm btn-icon-danger bg-transparent cursor-pointer',
+                      class: 'btn-icon btn-icon-sm btn-icon-danger',
                       title: t('repos.settings.web_hooks.delete'),
                       form: { data: { turbo_confirm: t('repos.settings.web_hooks.delete_confirm_html', url: hook.display_title) } } do %>
                   <%= remix_icon(:delete) %>
