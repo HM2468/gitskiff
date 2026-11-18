@@ -28,11 +28,11 @@
             <%= svg_icon(item[:icon_svg], size: 16) %>
           </span>
         <% elsif item[:icon] %>
-          <%= remix_icon(item[:icon], extra_class: "w-5 flex-shrink-0 text-center text-lg leading-none #{item[:alert] ? 'text-rose-500' : 'text-gray-400'}") %>
+          <%= remix_icon(item[:icon], extra_class: "w-5 flex-shrink-0 text-center text-lg leading-none #{item[:alert] ? 'text-red-500' : 'text-gray-400'}") %>
         <% end %>
         <span class="min-w-0 flex-1 break-words"><%= item[:label] %></span>
         <% if item.key?(:count) %>
-          <span class="flex-shrink-0 text-xs tabular-nums <%= item[:alert] ? 'font-medium text-rose-600' : 'text-gray-400' %>"><%= item[:count] %></span>
+          <span class="flex-shrink-0 text-xs tabular-nums <%= item[:alert] ? 'font-medium text-red-600' : 'text-gray-400' %>"><%= item[:count] %></span>
         <% end %>
       <% end %>
     <% end %>

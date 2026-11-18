@@ -6,10 +6,10 @@ module TeamMembersHelper
     TeamRole::OWNER      => [ 'bg-amber-50 text-amber-700 ring-amber-200',       'bg-amber-500' ],
     TeamRole::MANAGER    => [ 'bg-violet-50 text-violet-700 ring-violet-200',    'bg-violet-500' ],
     TeamRole::DEVELOPER  => [ 'bg-sky-50 text-sky-700 ring-sky-200',             'bg-sky-500' ],
-    TeamRole::MEMBER     => [ 'bg-emerald-50 text-emerald-700 ring-emerald-200', 'bg-emerald-500' ],
+    TeamRole::MEMBER     => [ 'bg-green-50 text-green-700 ring-green-200', 'bg-green-500' ],
     TeamRole::CONTRACTOR => [ 'bg-gray-100 text-gray-600 ring-gray-200',         'bg-gray-400' ]
   }.freeze
-  DEFAULT_ROLE_STYLE = [ 'bg-slate-50 text-slate-600 ring-slate-200', 'bg-slate-400' ].freeze
+  DEFAULT_ROLE_STYLE = [ 'bg-gray-50 text-gray-600 ring-gray-200', 'bg-gray-400' ].freeze
 
   def team_role_badge(role)
     return tag.span('-', class: 'text-gray-400') unless role

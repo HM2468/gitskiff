@@ -23,7 +23,7 @@
   gap: 0.25rem;
   font-size: var(--text-xs);
   font-weight: 600;
-  color: #1a7f37;
+  color: var(--color-success);
   background: #dafbe1;
   border: 1px solid #aceebb;
   border-radius: 2em;

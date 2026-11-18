@@ -5,6 +5,10 @@ module UiComponentsHelper
   #
   #   --color-primary       #0969da   Primer accent blue (links, primary buttons)
   #   --color-primary-hover #0860ca   darker hover shade
+  #   --color-success       #1a7f37   Primer success green (verified badges, copy success)
+  #   --color-danger        #cf222e   Primer danger red (danger buttons, form errors)
+  #   --color-warning       #9a6700   Primer attention amber (reserved for the status-badge pass)
+  #   --color-info          = --color-primary (informative accents)
   #   --border-default      #9ca3af   gray-400 — default border for buttons and inputs
   #   --input-focus-border  = --color-primary (focused input/search border)
   #   --input-focus-ring    #dbeafe   light-blue glow ring on focused inputs and search boxes

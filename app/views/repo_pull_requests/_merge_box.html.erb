@@ -67,7 +67,7 @@
           <%= t('repos.pull_requests.show.merge.changes_requested_by', names: blocking.map { |r| r.user&.name }.compact.join(', ')) %>
         </p>
       <% elsif review_pending %>
-        <%= remix_icon(:time_line, extra_class: 'text-yellow-500 text-xl flex-shrink-0') %>
+        <%= remix_icon(:time_line, extra_class: 'text-amber-500 text-xl flex-shrink-0') %>
         <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.review_required', count: pull_request.required_review_num) %></p>
       <% elsif gate_blocked %>
         <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-xl flex-shrink-0') %>

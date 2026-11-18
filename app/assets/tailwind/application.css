@@ -240,6 +240,11 @@ body.sidebar-resizing {
   /*
    * --color-primary:      #0969da  — Primer accent blue (links, primary buttons)
    * --color-primary-hover:#0860ca  — darker hover shade
+   * --color-success:      #1a7f37  — Primer success green (verified badges, copy success)
+   * --color-danger:       #cf222e  — Primer danger red (danger buttons, form errors)
+   * --color-danger-hover: #a40e26  — darker danger hover shade
+   * --color-warning:      #9a6700  — Primer attention amber (reserved for the status-badge pass)
+   * --color-info:         same as --color-primary (informative accents)
    * --border-default:     #9ca3af  — gray-400 (buttons, inputs)
    * --input-focus-border: same as --color-primary (focused input/search border)
    * --input-focus-ring:   #dbeafe  — light blue ring on focused input/search (blue-100)
@@ -247,6 +252,11 @@ body.sidebar-resizing {
   :root {
     --color-primary:       #0969da;
     --color-primary-hover: #0860ca;
+    --color-success:       #1a7f37;
+    --color-danger:        #cf222e;
+    --color-danger-hover:  #a40e26;
+    --color-warning:       #9a6700;
+    --color-info:          var(--color-primary);
     --border-default:      #9ca3af;
     --input-focus-border:  var(--color-primary);
     --input-focus-ring:    #dbeafe;
@@ -393,7 +403,7 @@ body.sidebar-resizing {
   .error-code     { @apply text-display font-bold uppercase tracking-widest; }
   .form-label     { @apply block text-sm font-medium text-gray-700 mb-1; }
   .form-hint      { @apply mt-1 text-xs text-gray-400; }
-  .form-error-msg { @apply mt-1 text-xs text-red-600; }
+  .form-error-msg { @apply mt-1 text-xs; color: var(--color-danger); }
 
   /*  Brand */
   .brand-git {
@@ -539,14 +549,17 @@ body.sidebar-resizing {
   .btn-sm  { @apply text-xs px-3; height: var(--control-height-sm); }
   .btn-md  { @apply text-sm px-4; height: var(--control-height); }
   .btn-lg  { @apply text-sm px-5; height: var(--control-height-lg); }
-  /* Primary uses sky-600 token */
+  /* Primary and danger use the semantic tokens */
   .btn-primary            { background-color: var(--color-primary); @apply text-white; }
   .btn-primary:hover      { background-color: var(--color-primary-hover); }
-  .btn-danger         { @apply bg-red-600 text-white hover:bg-red-700; }
+  .btn-danger         { background-color: var(--color-danger); @apply text-white; }
+  .btn-danger:hover   { background-color: var(--color-danger-hover); }
   .btn-danger-outline {
-    @apply bg-white text-red-600 hover:bg-red-50 hover:text-red-700;
+    @apply bg-white hover:bg-red-50;
+    color: var(--color-danger);
     border-color: currentColor;
   }
+  .btn-danger-outline:hover { color: var(--color-danger-hover); }
   .btn-secondary { @apply bg-white hover:bg-gray-50; border-color: var(--color-primary); color: var(--color-primary); }
   .btn-ghost     { @apply bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900; }
   .btn-black     { @apply bg-gray-900 text-white border-gray-900 hover:bg-gray-800; }

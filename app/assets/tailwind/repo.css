@@ -142,7 +142,7 @@
 }
 .markdown-code-copy .btn-icon:hover { color: #24292f; background: #eaeef2; }
 .markdown-code-copy .btn-icon:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.markdown-code-copy [data-clipboard-target="successIcon"] { color: #1a7f37; }
+.markdown-code-copy [data-clipboard-target="successIcon"] { color: var(--color-success); }
 .markdown-code-copy .tooltip-tip,
 .markdown-code-copy [data-clipboard-target="label"] {
   top: 50%;

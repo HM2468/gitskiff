@@ -43,7 +43,7 @@
               <span class="rounded-full px-2 py-0.5 text-xs font-medium <%= repo.visibility_public? ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' %>">
                 <%= t("admin.repos.visibilities.#{repo.visibility}") %>
               </span>
-              <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-indigo-50 text-indigo-700">
+              <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-violet-50 text-violet-700">
                 <%= t("admin.repos.kinds.#{repo.team_scoped? ? 'team' : 'personal'}") %>
               </span>
               <% if repo.archived? %>

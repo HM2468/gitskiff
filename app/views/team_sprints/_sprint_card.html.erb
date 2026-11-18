@@ -10,7 +10,7 @@
    percent     = total.zero? ? 0 : (done * 100.0 / total).round
    remaining   = sprint.remaining_days
    duration    = (sprint.end_date - sprint.start_date).to_i + 1 if sprint.start_date && sprint.end_date
-   segments    = [ [ done, 'bg-emerald-500' ], [ in_progress, 'bg-sky-500' ], [ todo, 'bg-gray-300' ], [ rejected, 'bg-gray-200' ] ]
+   segments    = [ [ done, 'bg-green-500' ], [ in_progress, 'bg-sky-500' ], [ todo, 'bg-gray-300' ], [ rejected, 'bg-gray-200' ] ]
    show_start  = can_update && sprint.planned? %>
 
 <article class="relative flex flex-col rounded-xl border bg-white transition-shadow hover:shadow-md <%= sprint.active? ? 'border-sky-200 ring-1 ring-sky-100' : 'border-gray-200' %>">
@@ -108,7 +108,7 @@
 
     <dl class="mt-4 grid grid-cols-4 gap-2 text-center">
       <% [ [ :total, total, 'text-gray-900' ], [ :todo, todo, 'text-gray-600' ],
-           [ :in_progress, in_progress, 'text-sky-600' ], [ :done, done, 'text-emerald-600' ] ].each do |key, value, color| %>
+           [ :in_progress, in_progress, 'text-sky-600' ], [ :done, done, 'text-green-600' ] ].each do |key, value, color| %>
         <div class="rounded-lg bg-gray-50 px-2 py-2">
           <dd class="text-lg font-semibold <%= color %>"><%= value %></dd>
           <dt class="text-xs text-gray-500"><%= t("sprints.card.#{key}") %></dt>

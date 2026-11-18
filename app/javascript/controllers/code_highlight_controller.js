@@ -14,7 +14,7 @@ export default class extends Controller {
     const to   = match[2] ? parseInt(match[2]) : from
     this.element.querySelectorAll("tr").forEach((row, i) => {
       const line = i + 1
-      row.classList.toggle("bg-yellow-50", line >= from && line <= to)
+      row.classList.toggle("bg-amber-50", line >= from && line <= to)
     })
   }
 }
