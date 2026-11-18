@@ -38,7 +38,8 @@
         <th class="px-4 py-2.5 font-semibold text-gray-900"><%= t('notification_settings.event') %></th>
         <% @settings.channels.each do |channel| %>
           <th class="px-4 py-2.5 text-center font-semibold text-gray-900">
-            <span class="block break-words"><%= t("notification_settings.channels.#{channel}") %></span>
+            <%# One line: the table scrolls sideways (overflow-x-auto) instead %>
+            <span class="block whitespace-nowrap"><%= t("notification_settings.channels.#{channel}") %></span>
             <% unless @settings.master_enabled?(channel) %>
               <span class="block text-xs font-normal text-amber-600"><%= t('notification_settings.master_off') %></span>
             <% end %>
