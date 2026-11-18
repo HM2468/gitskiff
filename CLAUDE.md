@@ -396,5 +396,6 @@ Local dev login for manual UI testing: the seeded accounts in [docs/development.
 ## Architecture Notes
 
 - **Frontend**: Rails 8 Turbo + Stimulus + Tailwind. Layout: `app/views/layouts/application.html.erb`
+- **App shell**: pages with a workspace (`.gs-app-shell` — application / repo / profile_settings layouts) never scroll as a document: the body is the viewport, the header keeps its own height and the shell takes the rest, so the icon rail is an in-flow column attached under the header. Only the panes inside (mid bar, `.gs-workspace-content`, file trees) scroll. Never make the rail `fixed` / `sticky` or give the shell a height computed from the header again.
 - **No CI config** in the repo currently
 - **No `description_json`** on tickets — Markdown editor only, no JSON rich-text structure

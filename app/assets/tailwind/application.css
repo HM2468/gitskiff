@@ -185,8 +185,8 @@
 /*  Page layout */
 
 /*  App chrome (global)
-   The header (#gs-header) and the icon-rail sidebar (#gs-namespace-sidebar,
-   #gs-namespace-sidebar-placeholder) read their geometry and surface tones
+   The header (#gs-header) and the icon-rail sidebar (#gs-namespace-sidebar)
+   read their geometry and surface tones
    from these tokens so the whole app shifts together. Rules sit outside
    @layer on purpose: the markup still carries w-24 / bg-* utilities, and
    unlayered rules beat the utilities layer. */
@@ -458,10 +458,14 @@ html[data-theme="frame"] #gs-header {
   }
 }
 
-#gs-namespace-sidebar,
-#gs-namespace-sidebar-placeholder {
+#gs-namespace-sidebar {
+  flex-shrink: 0;
   width: var(--app-sidebar-width);
   max-width: var(--app-sidebar-width);
+  /* Never scrolls; relative + z-index lift its side tooltips over content */
+  position: relative;
+  z-index: 30;
+  overflow: visible;
 }
 
 #gs-namespace-sidebar {
@@ -1335,6 +1339,34 @@ body.sidebar-resizing {
   height: calc(100dvh - var(--app-header-height));
 }
 
+/*  App shell: a page with a workspace never scrolls as a document. The body
+    is exactly the viewport, the header keeps its own height (border
+    included) and the shell takes the rest, so the icon rail stays attached
+    under the header and only the content panes (mid bar, content, file
+    tree) scroll inside it. No rubber-band either: an overscrolling page
+    would drag the header away from the rail. The calc() height above is
+    the fallback for browsers without :has(). */
+html:has(> body > .gs-app-shell) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body:has(> .gs-app-shell) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body:has(> .gs-app-shell) > #gs-header {
+  flex: none;
+}
+body:has(> .gs-app-shell) > .gs-app-shell {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+
 .gs-workspace > .gs-sidebar-panel {
   width: var(--app-midbar-width);
   max-width: var(--app-midbar-width);
@@ -1387,7 +1419,7 @@ body.sidebar-resizing {
     grid-template-columns: var(--app-sidebar-width) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
-  .gs-namespace-shell > #gs-namespace-sidebar-placeholder {
+  .gs-namespace-shell > #gs-namespace-sidebar {
     grid-column: 1;
     grid-row: 1 / -1;
   }

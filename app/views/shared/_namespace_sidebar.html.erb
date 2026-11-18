@@ -27,8 +27,10 @@
   ] %>
 <% end %>
 
-<div id="gs-namespace-sidebar-placeholder" class="w-24 max-w-24 flex-shrink-0"></div>
-<aside id="gs-namespace-sidebar" class="gs-sidebar-panel fixed top-14 left-0 w-24 max-w-24 h-[calc(100dvh-56px)] py-4 z-30">
+<%# An in-flow column of the app shell, right under the header: the shell
+    has the viewport's remaining height and only its content panes scroll,
+    so the rail never moves (application.css "App shell"). %>
+<aside id="gs-namespace-sidebar" class="gs-sidebar-panel">
   <nav class="space-y-1 px-2">
     <% ns_items.each do |item| %>
       <% is_active = active_tab == item[:tab] %>
