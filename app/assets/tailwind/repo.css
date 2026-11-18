@@ -191,7 +191,9 @@
   --btn-icon-hover-bg: var(--code-header-hover-bg);
 }
 .code-view-header .code-view-strong { color: var(--code-header-fg); }
-/* Non-code files: the header tops their content card */
+/* Non-code files: the card scrolls (header pinned at its top edge, so
+   nothing shows above it); the header tops the content card */
+.code-view-plain { overflow-y: auto; overscroll-behavior: contain; }
 .code-view-plain > .code-view-header {
   border: 1px solid var(--code-border);
   border-radius: 6px 6px 0 0;

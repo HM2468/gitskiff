@@ -111,13 +111,14 @@
       </div>
     </div>
 
-    <%# Code files read like an editor: the card fills the pane and scrolls
-        its own code (header pinned, horizontal scrollbar at the pane bottom).
-        Other file types keep the page-style scroll. %>
+    <%# The pane only frames the card and never scrolls, so its padding stays
+        blank: code files read like an editor (the card scrolls its own code,
+        horizontal scrollbar at the pane bottom), other files scroll inside
+        their card under the pinned header. %>
     <% code_view = !@blob[:is_lfs] && !@blob[:too_large] && !@blob[:is_markup] && @blob[:file_type] == 'text' %>
-    <div class="flex-1 min-h-0 px-4 pt-2 pb-4 <%= code_view ? 'flex flex-col overflow-hidden' : 'overflow-auto' %>"
+    <div class="flex-1 min-h-0 px-4 pt-2 pb-4 flex flex-col overflow-hidden"
          data-repo-sidebar-target="mainTree">
-      <div class="<%= code_view ? 'code-view flex-1' : 'code-view-plain' %>"
+      <div class="<%= code_view ? 'code-view' : 'code-view-plain' %> flex-1 min-h-0"
            <% if code_view %>data-controller="code-view"<% end %>>
 
       <%# File header bar: last commit, then size / language / lines and the file actions %>
