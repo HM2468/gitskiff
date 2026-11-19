@@ -1084,8 +1084,32 @@ en:
       empty_doc: This document is empty. Click Edit to add content.
       in_recycle_bin: This document is in the recycle bin. Restore it to make changes.
       last_updated_html: Last updated %{time}
-      pick_a_doc: Select a document
       pick_a_doc_hint: Pick a document from the tree on the left to read it here.
+      welcome_features:
+        activity:
+          description: Every document keeps a log — creations, edits, comments and
+            more.
+          title: Activity log
+        attachments:
+          description: Upload files alongside a document and share them in one place.
+          title: Attachments
+        comments:
+          description: Discuss below any document; @mentioned teammates get notified.
+          title: Comments and mentions
+        drafts:
+          description: Unsaved drafts are kept for 7 days and restored automatically
+            when you come back.
+          title: Drafts kept for 7 days
+        paste:
+          description: Paste or drop an image into the editor — it uploads and inserts
+            itself.
+          title: Paste to insert
+        search:
+          description: Search inside document content, not just by title.
+          title: Full-text search
+      welcome_intro: A shared home for the team's documentation — more than a folder
+        of pages.
+      welcome_title: Team knowledge base
     editor:
       draft_restored: An unsaved draft has been restored. It will expire after 7 days.
       save_draft: Save draft

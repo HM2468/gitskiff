@@ -997,8 +997,28 @@ zh-CN:
       empty_doc: 这篇文档还是空的，点击编辑开始撰写。
       in_recycle_bin: 该文档在回收站中，恢复后才能进行修改。
       last_updated_html: 最后更新于 %{time}
-      pick_a_doc: 选择一篇文档
       pick_a_doc_hint: 从左侧目录树中选择文档开始阅读。
+      welcome_features:
+        activity:
+          description: 每篇文档都会记录创建、编辑、评论等动态。
+          title: 活动记录
+        attachments:
+          description: 在文档下上传附件，与文档一起沉淀共享。
+          title: 附件
+        comments:
+          description: 在文档下评论讨论，@提及的成员会收到通知。
+          title: 评论与 @ 提及
+        drafts:
+          description: 未保存的草稿会保留 7 天，回来时自动恢复。
+          title: 草稿保留 7 天
+        paste:
+          description: 在编辑器中粘贴或拖入图片，自动上传并插入文档。
+          title: 粘贴即插图
+        search:
+          description: 支持按文档内容检索，而不只是标题。
+          title: 全文检索
+      welcome_intro: 团队文档的共享家园——不止是存放页面的文件夹。
+      welcome_title: 团队知识库
     editor:
       draft_restored: 已恢复未保存的草稿，草稿将在 7 天后过期。
       save_draft: 保存草稿
