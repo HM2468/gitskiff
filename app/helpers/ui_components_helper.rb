@@ -9,15 +9,15 @@ module UiComponentsHelper
   #   --color-danger        #cf222e   Primer danger red (danger buttons, form errors)
   #   --color-warning       #9a6700   Primer attention amber (reserved for the status-badge pass)
   #   --color-info          = --color-primary (informative accents)
-  #   --border-default      #9ca3af   gray-400 — default border for buttons and inputs
-  #   --input-focus-border  = --color-primary (focused input/search border)
+  #   --border-default      #9ca3af   gray-400 — default border for buttons
   #   --input-focus-ring    #dbeafe   light-blue glow ring on focused inputs and search boxes
   #
   # CSS utility classes derived from tokens:
   #   .btn-primary          primary filled button
-  #   .form-input           standard text input (focus style uses tokens)
-  #   .form-textarea        standard textarea (focus style uses tokens)
-  #   .input-focus-within   wrapper div: highlights border+ring when any child input is focused
+  #   .form-input           standard text input — filled flat surface, focus opens
+  #                         to white with the shared ring (modules/forms.css)
+  #   .form-textarea        standard textarea — same filled flat base, natural height
+  #   .input-focus-within   wrapper div: opens to white + ring when any child input is focused
 
   # Renders a dropdown component backed by the Stimulus `dropdown` controller.
   #
@@ -93,6 +93,8 @@ module UiComponentsHelper
   #
   # options: array of [label, value] pairs
   # input_data: data attrs for the hidden input (targets/actions on value change)
+  # borderless: legacy no-op — the form-input base is already the filled flat
+  #             surface; kept so existing call sites keep working unchanged
   def ui_select_dropdown(name:, options:, selected: nil, id: nil, width: :md, input_data: {}, borderless: false, trigger_extra_class: nil, aria_label: nil)
     selected_pair = options.find { |_l, v| v.to_s == selected.to_s } || options.first
     width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg', full: 'dropdown-menu-w-full' }.fetch(width.to_sym, 'dropdown-menu-w-md')
@@ -311,13 +313,14 @@ module UiComponentsHelper
   # Multi-line textarea with optional label/hint/error.
   #
   # Usage:
-  #   <%= ui_textarea(:bio, label: "Bio", rows: 4, placeholder: "...") %>
-  #   <%= ui_textarea(:key, f: f, rows: 8, mono: true) %>
+  #   <%= ui_textarea(:bio, label: "Bio", rows: 3, placeholder: "...") %>
+  #   <%= ui_textarea(:key, f: f, mono: true) %>
   #
-  # Extra options: rows (default 4), mono (adds font-mono)
+  # Extra options: rows (default 3, matches the standard multi-line height
+  # pinned by --control-height-textarea), mono (adds font-mono)
   def ui_textarea(attr, f: nil, label: nil, hint: nil, error: nil,
                   size: :md, required: false, disabled: false,
-                  rows: 4, mono: false,
+                  rows: 3, mono: false,
                   placeholder: nil, value: nil, id: nil, name: nil,
                   data: {}, extra_class: nil)
     input_id, input_name, input_value = _resolve_input_ids(attr, f:, id:, name:, value:)

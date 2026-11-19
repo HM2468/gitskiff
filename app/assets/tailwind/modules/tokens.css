@@ -191,14 +191,21 @@
     --border-default:       #9ca3af;
     --input-focus-border:   var(--color-primary);
     --input-focus-ring:     #dbeafe;
-    /* Single source of truth for the height of every inline control:
-       buttons, icon buttons, inputs, selects, dropdown triggers, search
-       boxes. Values match the historical .btn heights (text + py + border)
-       so buttons keep their exact size. Change these three values to
-       retune the whole app. Never hardcode h-8/h-9/h-10 or vertical
-       padding on a control in a view. */
+    /* One comfortable measure for every text field and textarea (48rem =
+       the max-w-3xl form column): wide enough for URLs and keys, never a
+       full-bleed stretch. Narrower containers (dialogs, panels) keep
+       filling their own width. */
+    --input-max-width:      48rem;
+    /* Single source of truth for the height of every form control:
+       buttons, icon buttons, single-line inputs, selects, dropdown
+       triggers, search boxes, and multi-line textareas. Values match the
+       historical .btn heights (text + py + border) so buttons keep their
+       exact size. Change these values to retune the whole app. Never
+       hardcode h-8/h-9/h-10 or vertical padding on a control in a view. */
     --control-height-sm:   1.625rem;  /* 26px */
     --control-height:      1.875rem;  /* 30px (md, default) */
     --control-height-lg:   2.125rem;  /* 34px */
+    --control-height-textarea: 4.875rem; /* 78px — every multi-line field
+       (3 text-sm rows + py-2 + border), the team settings description box */
   }
 }

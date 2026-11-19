@@ -12,10 +12,10 @@
       <p class="text-sm text-red-600"><%= app.errors[:base].to_sentence %></p>
     <% end %>
 
-    <%# Single column; inputs keep the previous (half-width) measure instead of
-        spanning the card — only the scope matrix and the buttons go full width %>
+    <%# Single column; inputs stop at the standard 48rem measure
+        (--input-max-width) — only the scope matrix and the buttons go full width %>
     <div class="grid grid-cols-1 gap-y-5">
-      <div class="w-full md:w-1/2">
+      <div>
         <%= ui_input(:name, f: f,
               label: t('profiles.oauth_applications.name'),
               placeholder: t('profiles.oauth_applications.name_placeholder'),
@@ -23,7 +23,7 @@
               extra_class: "form-input-borderless") %>
       </div>
 
-      <div class="w-full md:w-1/2">
+      <div>
         <%= ui_input(:site_url, f: f,
               label: t('profiles.oauth_applications.site_url'),
               placeholder: t('profiles.oauth_applications.site_url_placeholder'),
@@ -31,7 +31,7 @@
               extra_class: "form-input-borderless") %>
       </div>
 
-      <div class="w-full md:w-1/2">
+      <div>
         <%= ui_input(:redirect_uri, f: f, extra_class: 'font-mono form-input-borderless',
               label: t('profiles.oauth_applications.redirect_uri'),
               hint: t('profiles.oauth_applications.redirect_uri_hint'),
@@ -39,7 +39,7 @@
               error: app.errors[:redirect_uri].first) %>
       </div>
 
-      <div class="w-full md:w-1/2">
+      <div>
         <%= ui_textarea(:description, f: f, rows: 2,
               label: t('profiles.oauth_applications.description'),
               placeholder: t('profiles.oauth_applications.description_placeholder'),
@@ -47,7 +47,7 @@
               extra_class: "form-input-borderless") %>
       </div>
 
-      <div class="w-full md:w-1/2">
+      <div>
         <label class="form-label"><%= t('profiles.oauth_applications.logo') %></label>
         <p class="mb-2 text-xs text-gray-500">
           <%= logo_required ? t('profiles.oauth_applications.logo_hint') : t('profiles.oauth_applications.logo_edit_hint') %>

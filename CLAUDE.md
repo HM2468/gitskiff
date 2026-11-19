@@ -219,16 +219,18 @@ Before writing any form control or common UI element, check `app/views/shared/` 
 All single-line controls (buttons, icon buttons, text inputs, selects, dropdown triggers, search boxes) share one height system, defined by three CSS variables in the `:root` block of `app/assets/tailwind/modules/tokens.css`:
 
 ```css
---control-height-sm  /* 26px */
---control-height     /* 30px — md, the default */
---control-height-lg  /* 34px */
+--control-height-sm        /* 26px */
+--control-height           /* 30px — md, the default */
+--control-height-lg        /* 34px */
+--control-height-textarea  /* 78px — every multi-line field (3 text rows) */
+--input-max-width          /* 48rem — the one field measure, never full-bleed */
 ```
 
-Classes already wired to these variables: `.btn` (+ `.btn-{sm,md,lg}`), `.btn-icon-{sm,md,lg}`, `.form-input` (single-line only — textarea / `select[multiple]` keep natural height), `.search-box`.
+Classes already wired to these variables: `.btn` (+ `.btn-{sm,md,lg}`), `.btn-icon-{sm,md,lg}`, `.form-input` (single-line only; textareas get `--control-height-textarea`, `select[multiple]` keeps natural height), `.form-textarea`, `.search-box`. Every multi-line input is one height site-wide, regardless of its `rows` attribute; the auto-resize comment boxes opt out with `!h-auto`, and code-editor hosts (CodeMirror textareas) are a separate system. Every text field and textarea also stops at `--input-max-width` instead of stretching full-bleed — narrower containers (dialogs, panels) keep filling their own width, so never wrap an input in a per-page width hack (`w-1/2`, `w-96`); form columns use `max-w-3xl`.
 
 Rules:
 - **Never** put `h-8` / `h-9` / `h-10` / `py-*` on any inline control in a view. Height comes from the class (`.btn`, `.form-input`, `.search-box`); adjust size with the `sm`/`md`/`lg` variants only.
-- Dropdown trigger buttons must use `form-input` (usually + `form-input-borderless`) or `btn btn-md dropdown-trigger` — never hand-roll `border + px-* + py-*` triggers.
+- Dropdown trigger buttons must use `form-input` or `btn btn-md dropdown-trigger` — never hand-roll `border + px-* + py-*` triggers. Every `.form-input` / `.form-textarea` carries the one base look: the filled flat surface (idle `#eef1f4`, hover `#e4e9ef`, focus opens to white with the shared 3px ring — `modules/forms.css`). `form-input-borderless` is a legacy no-op next to `form-input`; it remains only for non-input control surfaces (wrapper divs around a bare inner input, dropdown trigger rows).
 - If a one-off container must match control height and no class fits, use the arbitrary-value utility `h-(--control-height)` — still driven by the same variable.
 - Filter/search inputs **inside** dropdown panels (`.dropdown-filter`, user-select panel search) are not inline controls — leave their own sizing alone.
 - To retune heights app-wide, change the three variables — nothing else.

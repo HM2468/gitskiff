@@ -10,7 +10,7 @@
   <div class="border border-gray-200 rounded-lg p-6 mb-6">
     <h3 class="text-base font-semibold text-gray-800 mb-4"><%= t('teams.settings.profile_details') %></h3>
     <%= form_with url: team_settings_update_path(team_path), method: :put, data: { turbo: false } do |f| %>
-      <div class="space-y-4 max-w-2xl">
+      <div class="space-y-4 max-w-3xl">
         <%= ui_input(:name, f: f, label: t('teams.settings.name'),
               value: @team.name,
               hint: t('teams.settings.name_hint'), autocomplete: 'organization', extra_class: "maxlength-35 form-input-borderless") %>
@@ -28,7 +28,7 @@
     <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.change_path') %></h3>
     <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.change_path_hint') %></p>
     <%= form_with url: team_settings_update_path_path(team_path), method: :put, data: { turbo: false } do |f| %>
-      <div class="space-y-4 max-w-2xl">
+      <div class="space-y-4 max-w-3xl">
         <%= ui_input(:path, label: t('teams.settings.new_path'), value: team_path, autocomplete: 'off',
               extra_class: 'form-input-borderless') %>
         <%= ui_button t('teams.settings.change_path_btn'), variant: :primary, type: :submit %>
@@ -42,7 +42,7 @@
       <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.initial_branch') %></h3>
       <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.initial_branch_hint') %></p>
       <%= form_with url: namespace_update_path(@namespace.id), method: :put, data: { turbo: false } do %>
-        <div class="space-y-4 max-w-2xl">
+        <div class="space-y-4 max-w-3xl">
           <%= ui_input(:initial_branch,
                 label: t('teams.settings.initial_branch_label'),
                 value: @namespace.initial_branch.presence || 'main',

@@ -2,7 +2,7 @@
 <%= render 'shared/info_banner', message: t('cicd.configuration_notice'), full_width: true, extra_class: 'mb-4' %>
 <% target = @integration.persisted? ? team_cicd_update_path(params[:namespace], @integration) : team_cicd_create_path(params[:namespace]) %>
 <%= form_with url: target, method: @integration.persisted? ? :patch : :post, scope: :integration, data: { turbo: false }, class: 'w-full rounded-lg border border-gray-200 bg-white p-6 space-y-4' do |f| %>
-  <div class="max-w-2xl">
+  <div class="max-w-3xl">
     <% if @integration.persisted? %>
       <p class="form-label"><%= t('cicd.provider') %></p>
       <p class="text-sm"><%= t("cicd.providers.#{@integration.provider}", default: @integration.provider) %></p>
@@ -14,7 +14,7 @@
       <p class="form-hint"><%= t('cicd.provider_hint') %></p>
     <% end %>
   </div>
-  <div class="max-w-2xl">
+  <div class="max-w-3xl">
     <%= ui_input :name, f: f, label: t('cicd.name'), value: @integration.name, required: true,
           extra_class: 'form-input-borderless' %>
   </div>

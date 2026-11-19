@@ -2,18 +2,33 @@
     circle picker and the flatpickr calendar position. Heights come from
     the --control-height-* tokens (tokens.css), never from view markup. */
 @layer components {
-  /*  Form inputs */
+  /*  Form inputs — one base look everywhere: the filled flat surface
+      (idle #eef1f4, hover #e4e9ef, focus opens to white with the shared
+      3px ring). Single-line heights come from the --control-height-*
+      tokens (tokens.css), never from view markup; textareas keep their
+      natural py-driven height. */
   .form-input {
-    @apply w-full rounded-md bg-white px-3 py-1.5
+    @apply w-full rounded-md px-3 py-1.5
            text-sm text-gray-900 placeholder-gray-400
-           focus:outline-none focus:ring-2;
-    border: 1px solid var(--border-default);
-    --tw-ring-color: var(--input-focus-ring);
-    --tw-border-color: var(--input-focus-border);
+           focus:outline-none;
+    border: 1px solid transparent;
+    background-color: #eef1f4;
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 150ms;
+  }
+  .form-input:hover {
+    background-color: #e4e9ef;
   }
   .form-input:focus {
-    border-color: var(--input-focus-border);
     box-shadow: 0 0 0 3px var(--input-focus-ring);
+    background-color: #fff;
+  }
+  .form-input:disabled,
+  .form-input:disabled:hover {
+    border-color: transparent;
+    background-color: #f6f8fa;
+    color: #9ca3af;
+    cursor: not-allowed;
   }
   .form-input-sm { @apply text-xs px-2.5 py-1.5; }
   .form-input-lg { @apply text-base px-4 py-2.5; }
@@ -25,16 +40,52 @@
   .form-input:not(textarea):not([multiple])    { height: var(--control-height); padding-block: 0; }
   .form-input-sm:not(textarea):not([multiple]) { height: var(--control-height-sm); }
   .form-input-lg:not(textarea):not([multiple]) { height: var(--control-height-lg); }
+  /* Every multi-line field shares one standard height — 3 text rows (the
+     team settings description box) — regardless of the rows attribute.
+     Exempt by design: code-editor hosts (own classes / hidden) and the
+     auto-resize comment boxes, which opt out with !h-auto. */
+  textarea.form-input,
+  .form-textarea { height: var(--control-height-textarea); }
+  /* And one standard measure: fields never stretch full-bleed, they stop
+     at the comfortable 48rem column (see --input-max-width). Narrower
+     containers (dialogs, side panels) keep filling their own width — the
+     cap only binds in roomy contexts. Per-page width hacks (w-1/2
+     wrappers around inputs) are retired by this rule. */
+  .form-input,
+  .form-textarea { max-width: var(--input-max-width); }
+  /* Error state: the red border is the only visible edge on the filled
+     surface; focus swaps the ring to the red tint. */
   .form-input-error {
-    @apply border-red-400;
+    border-color: #ef4444;
   }
   .form-input-error:focus {
     border-color: #ef4444;
     box-shadow: 0 0 0 3px #fee2e2;
   }
+  /* Readonly value rows (shared/_copy_field): the inert disabled surface,
+     but the text stays selectable — no ring on focus. */
+  .form-input[readonly],
+  .form-textarea[readonly] {
+    background-color: #f6f8fa;
+    color: #6b7280;
+    cursor: text;
+  }
+  .form-input[readonly]:hover,
+  .form-textarea[readonly]:hover {
+    background-color: #f6f8fa;
+  }
+  .form-input[readonly]:focus,
+  .form-textarea[readonly]:focus {
+    box-shadow: none;
+    background-color: #f6f8fa;
+  }
 
-  /* Flat fields share solid idle, hover and disabled surfaces. Keep the
-     transparent border for control geometry and the focus/error rings. */
+  /* Legacy alias of the base look above: every input already carries the
+     filled flat surface. Still needed standalone on non-input control
+     surfaces — wrapper divs around a bare inner input (tree go-to-file),
+     user-select panel search inputs, dropdown trigger rows — where it
+     provides the same idle / hover / focus-within / disabled surface
+     without the form-input geometry. A no-op next to .form-input. */
   .form-input-borderless {
     border: 1px solid transparent;
     background-color: #eef1f4;
@@ -56,17 +107,6 @@
     background-color: #f6f8fa;
     color: #9ca3af;
     cursor: not-allowed;
-  }
-  /* Error state must survive on borderless fields: the borderless
-     `border` shorthand and :focus ring sit later in the cascade and would
-     otherwise win at equal specificity. */
-  .form-input-error.form-input-borderless {
-    border-color: #ef4444;
-  }
-  .form-input-error.form-input-borderless:focus,
-  .form-input-error.form-input-borderless:focus-within {
-    border-color: #ef4444;
-    box-shadow: 0 0 0 3px #fee2e2;
   }
 
   /* Dropdown carets (ri-arrow-down-s-fill) and the remaining collapse
@@ -96,35 +136,53 @@
     font-size: var(--text-dropdown-caret);
     line-height: var(--text-dropdown-caret--line-height);
   }
+  /* Multi-line fields: the same filled flat base as .form-input (the
+     deploy-keys public key box is the reference look); natural height. */
   .form-textarea {
-    @apply w-full rounded-md bg-white px-3 py-2
+    @apply w-full rounded-md px-3 py-2
            text-sm text-gray-900 placeholder-gray-400 resize-none
-           focus:outline-none focus:ring-2;
-    border: 1px solid var(--border-default);
+           focus:outline-none;
+    border: 1px solid transparent;
+    background-color: #eef1f4;
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 150ms;
+  }
+  .form-textarea:hover {
+    background-color: #e4e9ef;
   }
   .form-textarea:focus {
-    border-color: var(--input-focus-border);
     box-shadow: 0 0 0 3px var(--input-focus-ring);
+    background-color: #fff;
+  }
+  .form-textarea:disabled,
+  .form-textarea:disabled:hover {
+    border-color: transparent;
+    background-color: #f6f8fa;
+    color: #9ca3af;
+    cursor: not-allowed;
   }
   /* search modifier: use alongside .form-input + .form-input-{sm,lg} */
   .form-search    { @apply rounded-md pl-9 pr-4; }
   .form-search-sm { @apply pl-7 pr-3; }
   .form-search-lg { @apply pl-10 pr-4; }
-  .form-search:focus {
-    border-color: #bfdbfe;
-    box-shadow: 0 0 0 3px #dbeafe;
-  }
 
-  /* Search box wrapper: icon + input inside a bordered pill */
+  /* Search box wrapper: icon + input inside the same filled surface as
+     form-input; focus-within opens it to white with the shared ring */
   .search-box {
-    @apply flex items-center gap-2 rounded-md px-3 bg-white;
-    border: 1px solid var(--border-default);
+    @apply flex items-center gap-2 rounded-md px-3;
+    border: 1px solid transparent;
+    background-color: #eef1f4;
+    transition-property: background-color, border-color, box-shadow;
+    transition-duration: 150ms;
     height: var(--control-height);
+  }
+  .search-box:hover {
+    background-color: #e4e9ef;
   }
 
   /* Input/search wrapper focus-within highlight (for icon-inside wrappers) */
   .input-focus-within:focus-within {
-    border-color: var(--input-focus-border);
+    background-color: #fff;
     box-shadow: 0 0 0 3px var(--input-focus-ring);
   }
 

@@ -49,7 +49,7 @@
               method: :post,
               data: { turbo: false } do |f| %>
           <%= hidden_field_tag :kind, 'ssh' %>
-          <div class="max-w-2xl space-y-4">
+          <div class="max-w-3xl space-y-4">
             <%= ui_input(:title, f: f,
                   label: t('profiles.sshkeys.key_title'),
                   placeholder: t('profiles.sshkeys.key_title_placeholder'),
@@ -130,7 +130,7 @@
               method: :post,
               data: { turbo: false } do |f| %>
           <%= hidden_field_tag :kind, 'gpg' %>
-          <div class="max-w-2xl space-y-4">
+          <div class="max-w-3xl space-y-4">
             <%= ui_textarea(:key, f: f,
                   label: t('profiles.sshkeys.gpg_key_content'),
                   placeholder: t('profiles.sshkeys.gpg_key_content_placeholder'),
