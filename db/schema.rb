@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_19_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -463,6 +463,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000003) do
     t.index ["gpg_key_primary_keyid"], name: "idx_gpg_sig_primary_key"
     t.index ["gpg_key_subkey_id"], name: "idx_gpg_sig_subkey"
     t.index ["repo_id"], name: "idx_gpg_sig_repo"
+  end
+
+  create_table "kb_documents", force: :cascade do |t|
+    t.bigint "team_id", null: false
+    t.string "title", default: "", null: false
+    t.text "body", default: "", null: false
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "content_saved_at"
+    t.integer "creator_id"
+    t.integer "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.virtual "search_document", type: :tsvector, as: "(setweight(to_tsvector('english'::regconfig, (title)::text), 'A'::\"char\") || setweight(to_tsvector('english'::regconfig, \"left\"(body, 262144)), 'B'::\"char\"))", stored: true
+    t.index ["search_document"], name: "index_kb_documents_on_search_document", using: :gin
+    t.index ["team_id"], name: "index_kb_documents_on_team_id"
   end
 
   create_table "keys", id: :serial, comment: "SSH public keys", force: :cascade do |t|
@@ -1545,6 +1560,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000003) do
   add_foreign_key "cicd_integration_repos", "repos"
   add_foreign_key "cicd_integrations", "users", column: "bot_user_id"
   add_foreign_key "git_push_tasks", "git_push_receipts"
+  add_foreign_key "kb_documents", "teams", on_delete: :cascade
   add_foreign_key "personal_access_tokens", "users", on_delete: :cascade
   add_foreign_key "sprints", "teams"
   add_foreign_key "team_templates", "teams", on_delete: :cascade
