@@ -13,8 +13,10 @@
   }
   .tooltip-tip {
     @apply pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
-           whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white
+           whitespace-nowrap rounded px-2 py-1 text-xs
            opacity-0 transition-opacity z-50;
+    background-color: var(--tooltip-tip-bg);
+    color: var(--tooltip-tip-fg);
   }
   .tooltip-wrap:hover .tooltip-tip {
     @apply opacity-100;
@@ -48,12 +50,15 @@
      style. */
   .tooltip-card {
     @apply pointer-events-none absolute top-full left-0 z-50 mt-2
-           w-max max-w-lg whitespace-pre-wrap rounded-xl border border-gray-200/90
-           bg-white px-4 py-3 text-sm leading-relaxed text-gray-700;
+           w-max max-w-lg whitespace-pre-wrap rounded-xl border
+           px-4 py-3 text-sm leading-relaxed;
+    background-color: var(--tooltip-card-bg);
+    border-color: var(--tooltip-card-border);
+    color: var(--tooltip-card-fg);
     box-shadow:
-      0 1px 2px rgb(15 23 42 / 0.05),
-      0 12px 24px -8px rgb(15 23 42 / 0.12),
-      0 24px 48px -16px rgb(15 23 42 / 0.10);
+      0 1px 2px rgb(var(--tooltip-card-shadow-tint) / 0.05),
+      0 12px 24px -8px rgb(var(--tooltip-card-shadow-tint) / 0.12),
+      0 24px 48px -16px rgb(var(--tooltip-card-shadow-tint) / 0.10);
     opacity: 0;
     transform: translateY(4px) scale(0.98);
     transition: opacity 110ms ease-in, transform 110ms ease-in;
@@ -73,13 +78,15 @@
     @apply right-0 left-auto;
   }
   .tooltip-card-title {
-    @apply font-semibold text-gray-900;
+    @apply font-semibold;
+    color: var(--tooltip-card-title-fg);
   }
   .tooltip-card-body {
-    @apply text-gray-600;
+    color: var(--tooltip-card-body-fg);
   }
   .tooltip-card-title + .tooltip-card-body {
-    @apply mt-2.5 border-t border-gray-100 pt-2.5;
+    @apply mt-2.5 border-t pt-2.5;
+    border-color: var(--tooltip-card-hairline);
   }
   @media (prefers-reduced-motion: reduce) {
     .tooltip-card {

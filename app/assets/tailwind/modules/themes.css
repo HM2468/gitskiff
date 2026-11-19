@@ -1,7 +1,8 @@
 /*  Color themes (Users::ThemeService, <html data-theme>). The token values
     in tokens.css are "classic"; each theme below only overrides chrome
-    tokens — header, icon rail, mid bar, content canvas — and the --btn-*
-    button tokens, never other content components. Contrast of every pair
+    tokens — header, icon rail, mid bar, content canvas — the --btn-* button
+    tokens, the --tooltip-* tokens (short pill + long-text card) and the
+    folder tokens, never other content components. Contrast of every pair
     is WCAG-checked: text >= 4.5:1, rail icons >= 3:1. */
 
 /*  Code view palettes per theme, scoped to .code-theme (blobs/show cards of
@@ -96,6 +97,10 @@ html[data-theme="frame"] .code-theme {
   --code-header-fg: #e5e5e5;
   --code-header-fg-muted: #9d9d9d;
   --code-header-hover-bg: #1a3556;
+  /* Pills inside the dark editor surface (blob toolbar, Markdown code-copy)
+     invert — light pill, navy text; the dark pill would vanish on it */
+  --tooltip-tip-bg: #ffffff;
+  --tooltip-tip-fg: #0f2744;
 }
 
 html[data-theme="navy"] {
@@ -128,6 +133,15 @@ html[data-theme="navy"] {
   --app-rail-hover-fg: #ffffff;
   --app-rail-selected-bg: rgb(255 255 255 / 0.16);
   --app-rail-selected-fg: #ffffff;
+  /* Tooltips: the pill takes the navy ramp's hover step (#1d3b5f, one step
+     up from the rail navy — the deep #0f2744 reads as near black next to
+     classic's charcoal pill); the long-text card stays a light reading
+     surface with a navy-tinted edge, title and shadow */
+  --tooltip-tip-bg: #1d3b5f;
+  --tooltip-card-border: rgb(15 39 68 / 0.22);
+  --tooltip-card-title-fg: #0f2744;
+  --tooltip-card-hairline: #e7edf5;
+  --tooltip-card-shadow-tint: 15 39 68;
 }
 
 html[data-theme="airy"] {
@@ -156,6 +170,11 @@ html[data-theme="airy"] {
   --app-rail-fg: #57606a;
   --app-rail-hover-bg: #dbe5f5;
   --app-rail-selected-bg: #d3e3fd;
+  /* Tooltips: steel-blue pill (airy's cool family, clearly lighter than the
+     charcoal classic pill); the card edges pick up the airy tint */
+  --tooltip-tip-bg: #33517c;
+  --tooltip-card-border: #d8e1ee;
+  --tooltip-card-hairline: #eef3fa;
 }
 
 html[data-theme="frame"] {
@@ -198,6 +217,12 @@ html[data-theme="frame"] {
   --app-header-hover-bg: rgb(255 255 255 / 0.10);
   --app-header-control-bg: rgb(255 255 255 / 0.12);
   --app-header-control-hover-bg: rgb(255 255 255 / 0.20);
+  /* Tooltips follow the navy family, like the navy theme */
+  --tooltip-tip-bg: #1d3b5f;
+  --tooltip-card-border: rgb(15 39 68 / 0.22);
+  --tooltip-card-title-fg: #0f2744;
+  --tooltip-card-hairline: #e7edf5;
+  --tooltip-card-shadow-tint: 15 39 68;
 }
 
 /* Only the wordmark on the dark bar turns light; auth and landing pages
