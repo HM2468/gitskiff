@@ -195,10 +195,10 @@
    @layer on purpose: the markup still carries w-24 / bg-* utilities, and
    unlayered rules beat the utilities layer. */
 :root {
-  /* 64px rail: 32px icon boxes + 16px breathing room each side */
-  --app-sidebar-width: 4rem;
+  /* 56px rail: 40px icon buttons + 8px breathing room each side */
+  --app-sidebar-width: 3.5rem;
   --app-midbar-width: 15rem;
-  --app-header-height: 3.5rem;
+  --app-header-height: 3rem;
   --app-content-padding: clamp(1rem, 2.5vw, 2rem);
   /* Neutral surfaces keep code and status colors visually stable. The whole
      chrome sits on the Primer gray ramp already used by the code surfaces
@@ -1481,7 +1481,7 @@ body.sidebar-resizing {
 }
 
 #gs-namespace-sidebar .gs-sidebar-link {
-  height: 44px;
+  height: 40px;
   border-radius: 8px;
 }
 

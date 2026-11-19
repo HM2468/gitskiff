@@ -2,7 +2,7 @@
 <% content_for :full_width_main, "1" %>
 
 
-<div class="flex h-full" style="min-height: calc(100vh - 56px - 45px);"
+<div class="flex h-full" style="min-height: calc(100vh - var(--app-header-height) - 45px);"
      data-controller="repo-sidebar sidebar-resize"
      data-repo-sidebar-owner-value="<%= params[:namespace] %>"
      data-repo-sidebar-repo-value="<%= params[:repo_path] %>"

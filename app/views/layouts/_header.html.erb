@@ -1,6 +1,6 @@
 <%# app/views/layouts/_header.html.erb %>
 <nav id="gs-header" class="gs-surface-bar sticky top-0 z-40 border-b">
-  <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> flex items-center h-14">
+  <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> flex items-center h-(--app-header-height)">
     <% if current_namespace_kind.present? && current_user %>
       <%# On /:namespace/* pages — replace logo+brand with namespace switcher dropdown %>
       <% _ns_subject = current_namespace_kind == 'team' ? current_team : current_user %>
@@ -11,11 +11,10 @@
            scope = current_namespace_kind == 'team' ? 'shared.namespace_sidebar.team' : 'shared.namespace_sidebar.user'
            t("#{scope}.#{@sidebar_tab}", default: nil)
          end %>
-      <%# The rail's real width is --app-sidebar-width (4rem = 64px) — the
-          unlayered rule in application.css overrides the w-24 utility in
-          the markup, so its icons center at 32px. The avatar center needs
-          to land there too: px-6 (24) + button px-2 (8) + half the 40px
-          slot (20) = 52px, hence -ml-5 pulling the switcher 20px left. %>
+      <%# The rail is --app-sidebar-width wide (3.5rem = 56px), so its icons
+          center at 28px. The avatar center lands there too: px-6 (24) +
+          button px-2 (8) + half the 32px slot (16) = 48px, hence -ml-5
+          pulling the switcher 20px left. %>
       <div class="-ml-5 flex items-center mr-4 min-w-0 leading-none relative flex-shrink-0"
            data-controller="dropdown namespace-switcher"
            data-dropdown-portal-value="true"

@@ -3,7 +3,7 @@
 <% content_for(:full_width_main, 'true') if repo_ticket_context? %>
 
 
-<main class="mx-auto w-full max-w-7xl px-6 py-6 lg:flex <%= repo_ticket_context? ? 'lg:h-full' : 'lg:h-[calc(100vh-56px)]' %> lg:flex-col lg:overflow-hidden lg:px-8"
+<main class="mx-auto w-full max-w-7xl px-6 py-6 lg:flex <%= repo_ticket_context? ? 'lg:h-full' : 'lg:h-[calc(100vh-var(--app-header-height))]' %> lg:flex-col lg:overflow-hidden lg:px-8"
       data-controller="ticket-form"
       data-ticket-form-meta-url-value="<%= ticket_route(:new) %>"
       data-ticket-form-url-value="<%= ticket_route(:create) %>">

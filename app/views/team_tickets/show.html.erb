@@ -12,7 +12,7 @@
     <section> below scrolls internally, so its scrollbar sits at the
     section's own right edge instead. Unset below lg (mobile keeps the
     normal single-column page scroll). %>
-<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 <%= repo_ticket_context? ? 'lg:h-full' : 'lg:h-[calc(100vh-56px)]' %> lg:overflow-hidden"
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 <%= repo_ticket_context? ? 'lg:h-full' : 'lg:h-[calc(100vh-var(--app-header-height))]' %> lg:overflow-hidden"
       <% if @can_edit %>
       data-controller="ticket-edit"
       data-ticket-edit-url-value="<%= ticket_route(:update, @ticket) %>"

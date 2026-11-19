@@ -381,7 +381,7 @@ body.compare-fullscreen #pr-page-head {
   display: none !important;
 }
 
-/* Reclaim the header height: layout body normally is 100vh - 56px header */
+/* Reclaim the header height: the layout body normally fills 100vh minus the header */
 body.compare-fullscreen #gs-layout-body {
   height: 100vh !important;
   border-top: none !important;

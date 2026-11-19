@@ -2,7 +2,7 @@
 <% content_for :sidebar_tab, 'knowledge_base' %>
 <% team_path = @team.complete_path.presence || @team.path %>
 
-<main class="flex h-[calc(100vh-56px)] w-full overflow-hidden"
+<main class="flex h-[calc(100vh-var(--app-header-height))] w-full overflow-hidden"
       data-controller="kb-tree"
       data-kb-tree-base-url-value="<%= team_kb_search_path(team_path).sub(%r{/search\z}, '') %>"
       data-kb-i18n-new-doc="<%= t('knowledge_base.tree.new_doc') %>"

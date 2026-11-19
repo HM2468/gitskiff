@@ -38,15 +38,15 @@
       <% if item_url %>
         <%= link_to item_url,
               aria: { label: item[:label], current: ('page' if is_active) },
-              class: "gs-sidebar-link group relative flex h-14 items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors #{'is-selected' if is_active}" do %>
+              class: "gs-sidebar-link group relative flex items-center justify-center rounded-lg text-xs font-medium transition-colors #{'is-selected' if is_active}" do %>
           <%# Colors come from the --app-rail-* tokens (application.css) %>
-          <span class="flex h-8 w-8 items-center justify-center text-2xl">
+          <span class="flex h-7 w-7 items-center justify-center text-xl">
             <% if item[:icon] == :ticket %>
-              <%= svg_icon(:ticketfill, size: 24) %>
+              <%= svg_icon(:ticketfill, size: 20) %>
             <% elsif item[:icon] == :sprint_agile %>
-              <%= inline_svg_asset('icons/sprint-agile.svg', size: 29) %>
+              <%= inline_svg_asset('icons/sprint-agile.svg', size: 24) %>
             <% else %>
-              <%= remix_icon(item[:icon], extra_class: 'text-2xl') %>
+              <%= remix_icon(item[:icon], extra_class: 'text-xl') %>
             <% end %>
           </span>
           <span class="tooltip-tip tooltip-tip--side">
@@ -56,9 +56,9 @@
       <% else %>
         <button type="button"
                 aria-label="<%= item[:label] %>"
-                class="gs-sidebar-link group relative flex h-14 w-full items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors">
-          <span class="flex h-8 w-8 items-center justify-center text-2xl">
-            <%= remix_icon(item[:icon], extra_class: 'text-2xl') %>
+                class="gs-sidebar-link group relative flex w-full items-center justify-center rounded-lg text-xs font-medium transition-colors">
+          <span class="flex h-7 w-7 items-center justify-center text-xl">
+            <%= remix_icon(item[:icon], extra_class: 'text-xl') %>
           </span>
           <span class="tooltip-tip tooltip-tip--side">
             <%= item[:label] %>

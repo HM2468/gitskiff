@@ -1,6 +1,6 @@
-<%# Bare namespace avatar (no circle ring) filling its 40px slot — one
-    notch larger than the rail's h-8 w-8 icon boxes. The id is a
-    turbo_stream.replace target so avatar uploads refresh it in place. %>
-<span id="header-namespace-avatar" class="flex h-10 w-10 items-center justify-center flex-shrink-0">
-  <%= render 'shared/avatar', subject: subject, size: :sm, extra_class: 'w-10 h-10' %>
+<%# Bare namespace avatar (no circle ring) filling its 32px slot, centered
+    on the rail's icon column. The id is a turbo_stream.replace target so
+    avatar uploads refresh it in place. %>
+<span id="header-namespace-avatar" class="flex h-8 w-8 items-center justify-center flex-shrink-0">
+  <%= render 'shared/avatar', subject: subject, size: :sm, extra_class: 'w-8 h-8' %>
 </span>
