@@ -10,7 +10,8 @@ module UiComponentsHelper
   #   --color-warning       #9a6700   Primer attention amber (reserved for the status-badge pass)
   #   --color-info          = --color-primary (informative accents)
   #   --border-default      #9ca3af   gray-400 — default border for buttons
-  #   --input-focus-ring    #dbeafe   light-blue glow ring on focused inputs and search boxes
+  #   --input-* family      the input surface colors (fill / hover / focus bg + ring /
+  #                         disabled / error) — retinted per theme in themes.css
   #
   # CSS utility classes derived from tokens:
   #   .btn-primary          primary filled button

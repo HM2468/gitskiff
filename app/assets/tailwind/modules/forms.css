@@ -1,33 +1,36 @@
 /*  Form controls: inputs, textareas, search boxes, switches, the color
     circle picker and the flatpickr calendar position. Heights come from
-    the --control-height-* tokens (tokens.css), never from view markup. */
+    the --control-height-* tokens and colors from the --input-* family
+    (tokens.css), never from view markup — so the whole input surface
+    follows the theme. */
 @layer components {
   /*  Form inputs — one base look everywhere: the filled flat surface
-      (idle #eef1f4, hover #e4e9ef, focus opens to white with the shared
-      3px ring). Single-line heights come from the --control-height-*
-      tokens (tokens.css), never from view markup; textareas keep their
-      natural py-driven height. */
+      (--input-bg, hover one step deeper, focus opens to the card white
+      with the shared 3px ring). All surface colors read the --input-*
+      family, which themes.css retints per theme. Single-line heights
+      come from the --control-height-* tokens (tokens.css), never from
+      view markup; textareas keep their natural py-driven height. */
   .form-input {
     @apply w-full rounded-md px-3 py-1.5
            text-sm text-gray-900 placeholder-gray-400
            focus:outline-none;
     border: 1px solid transparent;
-    background-color: #eef1f4;
+    background-color: var(--input-bg);
     transition-property: color, background-color, border-color, box-shadow;
     transition-duration: 150ms;
   }
   .form-input:hover {
-    background-color: #e4e9ef;
+    background-color: var(--input-hover-bg);
   }
   .form-input:focus {
     box-shadow: 0 0 0 3px var(--input-focus-ring);
-    background-color: #fff;
+    background-color: var(--input-focus-bg);
   }
   .form-input:disabled,
   .form-input:disabled:hover {
     border-color: transparent;
-    background-color: #f6f8fa;
-    color: #9ca3af;
+    background-color: var(--input-disabled-bg);
+    color: var(--input-disabled-fg);
     cursor: not-allowed;
   }
   .form-input-sm { @apply text-xs px-2.5 py-1.5; }
@@ -56,28 +59,28 @@
   /* Error state: the red border is the only visible edge on the filled
      surface; focus swaps the ring to the red tint. */
   .form-input-error {
-    border-color: #ef4444;
+    border-color: var(--input-error-border);
   }
   .form-input-error:focus {
-    border-color: #ef4444;
-    box-shadow: 0 0 0 3px #fee2e2;
+    border-color: var(--input-error-border);
+    box-shadow: 0 0 0 3px var(--input-error-ring);
   }
   /* Readonly value rows (shared/_copy_field): the inert disabled surface,
      but the text stays selectable — no ring on focus. */
   .form-input[readonly],
   .form-textarea[readonly] {
-    background-color: #f6f8fa;
-    color: #6b7280;
+    background-color: var(--input-disabled-bg);
+    color: var(--input-readonly-fg);
     cursor: text;
   }
   .form-input[readonly]:hover,
   .form-textarea[readonly]:hover {
-    background-color: #f6f8fa;
+    background-color: var(--input-disabled-bg);
   }
   .form-input[readonly]:focus,
   .form-textarea[readonly]:focus {
     box-shadow: none;
-    background-color: #f6f8fa;
+    background-color: var(--input-disabled-bg);
   }
 
   /* Legacy alias of the base look above: every input already carries the
@@ -88,24 +91,24 @@
      without the form-input geometry. A no-op next to .form-input. */
   .form-input-borderless {
     border: 1px solid transparent;
-    background-color: #eef1f4;
+    background-color: var(--input-bg);
     box-shadow: none;
     transition-property: color, background-color, border-color, box-shadow;
     transition-duration: 150ms;
   }
   .form-input-borderless:hover {
-    background-color: #e4e9ef;
+    background-color: var(--input-hover-bg);
   }
   .form-input-borderless:focus,
   .form-input-borderless:focus-within {
     box-shadow: 0 0 0 3px var(--input-focus-ring);
-    background-color: #fff;
+    background-color: var(--input-focus-bg);
   }
   .form-input-borderless:disabled,
   .form-input-borderless:disabled:hover {
     border-color: transparent;
-    background-color: #f6f8fa;
-    color: #9ca3af;
+    background-color: var(--input-disabled-bg);
+    color: var(--input-disabled-fg);
     cursor: not-allowed;
   }
 
@@ -143,22 +146,22 @@
            text-sm text-gray-900 placeholder-gray-400 resize-none
            focus:outline-none;
     border: 1px solid transparent;
-    background-color: #eef1f4;
+    background-color: var(--input-bg);
     transition-property: color, background-color, border-color, box-shadow;
     transition-duration: 150ms;
   }
   .form-textarea:hover {
-    background-color: #e4e9ef;
+    background-color: var(--input-hover-bg);
   }
   .form-textarea:focus {
     box-shadow: 0 0 0 3px var(--input-focus-ring);
-    background-color: #fff;
+    background-color: var(--input-focus-bg);
   }
   .form-textarea:disabled,
   .form-textarea:disabled:hover {
     border-color: transparent;
-    background-color: #f6f8fa;
-    color: #9ca3af;
+    background-color: var(--input-disabled-bg);
+    color: var(--input-disabled-fg);
     cursor: not-allowed;
   }
   /* search modifier: use alongside .form-input + .form-input-{sm,lg} */
@@ -171,18 +174,18 @@
   .search-box {
     @apply flex items-center gap-2 rounded-md px-3;
     border: 1px solid transparent;
-    background-color: #eef1f4;
+    background-color: var(--input-bg);
     transition-property: background-color, border-color, box-shadow;
     transition-duration: 150ms;
     height: var(--control-height);
   }
   .search-box:hover {
-    background-color: #e4e9ef;
+    background-color: var(--input-hover-bg);
   }
 
   /* Input/search wrapper focus-within highlight (for icon-inside wrappers) */
   .input-focus-within:focus-within {
-    background-color: #fff;
+    background-color: var(--input-focus-bg);
     box-shadow: 0 0 0 3px var(--input-focus-ring);
   }
 

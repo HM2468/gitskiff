@@ -87,7 +87,7 @@
 }
 .api-docs-swagger .swagger-ui .auth-container input:focus {
   outline: none;
-  border-color: var(--input-focus-border);
+  border-color: var(--color-primary);
   box-shadow: 0 0 0 3px var(--input-focus-ring);
 }
 .api-docs-swagger .swagger-ui .auth-btn-wrapper {
