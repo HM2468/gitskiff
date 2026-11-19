@@ -87,7 +87,7 @@ module GitApi
     protected
     def subject
       @subject ||= if team_wiki?
-                     WikiSpace.find_by_path_with_namespace(@pwn)
+                     nil # Team KB documents no longer expose a Git repository.
                    elsif wiki?
                      Repo.find_with_namespace(@pwn.gsub(/\.wiki$/, ''))
                    else

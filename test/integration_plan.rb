@@ -63,7 +63,7 @@ module IntegrationPlan
           integration/api/v2/pulls_test.rb
           integration/api/v2/repo_issues_test.rb
           integration/api/v2/repo_wiki_test.rb
-          integration/knowledge_bases/docs_versions_test.rb
+          integration/repos/wiki_versions_test.rb
           integration/knowledge_bases/file_service_test.rb
           integration/knowledge_bases/entries_web_test.rb
           integration/pulls/web_review_merge_test.rb
@@ -123,6 +123,7 @@ module IntegrationPlan
           policies/application_policy_test.rb
           models/repo_member_test.rb
           models/wiki_entry_test.rb
+          models/kb_document_test.rb
           policies/team_policy_test.rb
           policies/repo_policy_test.rb
           policies/ticket_policy_test.rb

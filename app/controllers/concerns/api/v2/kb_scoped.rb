@@ -7,7 +7,7 @@ module Api::V2::KbScoped
   extend ActiveSupport::Concern
 
   # API entry type => WikiEntry#entry_type
-  ENTRY_TYPES = { 'folder' => 'Folder', 'doc' => 'WikiSpace', 'attachment' => 'AttachFile' }.freeze
+  ENTRY_TYPES = { 'folder' => 'Folder', 'doc' => 'Document', 'attachment' => 'AttachFile' }.freeze
 
   # Malformed body / query value (message = the param name)
   InvalidParam = Class.new(StandardError)
@@ -17,7 +17,7 @@ module Api::V2::KbScoped
   included do
     # Names, not constants: the service errors live in the services' base
     # files, which are not autoloadable by constant name
-    rescue_from 'KnowledgeBases::DocFileError', 'Repos::Wikis::ValidationError', 'Repos::Wikis::ConflictError',
+    rescue_from 'KnowledgeBases::DocFileError', ActiveRecord::RecordInvalid,
                 with: :kb_validation_failed
     rescue_from InvalidParam, with: :kb_invalid_param
     # Declared last so it wins over its DocFileError superclass

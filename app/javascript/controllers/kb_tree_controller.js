@@ -38,7 +38,7 @@ export default class extends Controller {
     if (event.target.closest("button")) return
 
     const node = event.currentTarget
-    if (node.dataset.entryType === "WikiSpace") {
+    if (node.dataset.entryType === "Document") {
       this._openDocById(node.dataset.entryId)
       this._highlight(node)
     }

@@ -192,30 +192,17 @@ module IntegrationTests
       node
     end
 
-    # Team knowledge base: a document (git-backed WikiSpace) / a folder at the root
+    # Team knowledge base: PostgreSQL documents and navigation folders.
     def kb_doc(team = nil, name:, user: nil)
       team ||= demo_team
       user ||= alice
-      space = KnowledgeBases::SpaceService.new(team, user, {}).create_space!(name:, parent_id: 0)
+      space = KnowledgeBases::SpaceService.new(team, user, {}).create_document!(name:, parent_id: 0)
       space.wiki_entry
-    end
-
-    # The team's git-backed knowledge base (KnowledgeBase < Repo, Team#knowledge_base)
-    # is created by the first document write. Folders created before it exists are
-    # stamped repo_id 0 and stay invisible to the API scope forever — so every KB
-    # fixture ensures the knowledge base first, keeping entry visibility independent
-    # of case order.
-    def ensure_team_knowledge_base!(team, user)
-      return team.knowledge_base if team.knowledge_base
-
-      kb_doc(team, name: "itest-kb-#{SecureRandom.hex(4)}", user:)
-      team.reload.knowledge_base || raise('the first KB document did not create the team knowledge base')
     end
 
     def kb_folder(team = nil, name:, user: nil)
       team ||= demo_team
       user ||= alice
-      ensure_team_knowledge_base!(team, user)
       KnowledgeBases::EntryService.new(team, user, {}).create_folder(name:, parent_id: 0)
     end
 

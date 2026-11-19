@@ -1026,7 +1026,10 @@ zh-CN:
       description: 创建第一篇文档或文件夹，开始搭建团队知识库。
       title: 知识库还是空的
     errors:
+      body_too_large: 文档正文不能超过 1 MB。
+      edit_conflict: 文档已被他人修改，请刷新后再编辑。
       folder_not_empty: 文件夹不为空，请先移动或删除其中的内容。
+      invalid_lock_version: 文档版本无效，请刷新页面后再保存。
     flat:
       draft: 草稿
       empty_my_docs: 你还没有创建过文档。

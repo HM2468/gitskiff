@@ -46,7 +46,7 @@ class TeamsController < ApplicationController
     @tickets = policy_scope.resolve_tickets.includes(:ticket_state, :repo, :assignee).order(updated_at: :desc)
 
     @stats = {
-      knowledge_base: @team.knowledge_base.present? ? 1 : 0,
+      knowledge_base: @team.wiki_entries.without_deleted.exists? ? 1 : 0,
       repos: @repos.unscope(:order).count,
       sprints: team_sprints_count,
       tickets: @tickets.unscope(:order).count,
@@ -57,7 +57,6 @@ class TeamsController < ApplicationController
     @recent_repos = @repos.limit(6)
     @recent_tickets = @tickets.limit(6)
     @recent_members = @team.all_team_members.includes(:user, :team_role).order(updated_at: :desc).limit(6)
-    @knowledge_base_repo = @team.knowledge_base
   rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
     render_403
   end

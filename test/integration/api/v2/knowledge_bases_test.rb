@@ -117,7 +117,7 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
     resp = api_get("#{base}/docs/#{a_doc['id']}")
     assert_status 200, resp
     assert_matches_spec resp, :get, DOC
-    assert_equal a_doc, resp.json.except('content')
+    assert_equal a_doc, resp.json.except('content', 'lock_version')
     assert_kind_of String, resp.json['content']
   end
 
@@ -189,6 +189,41 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
       assert_error api_get(url), 404, 'not_found'
       assert_empty api_get("#{base}/search", q: doc['name']).json, 'gone from search'
     end
+  end
+
+  def test_document_versions_and_failed_content_saves_are_atomic
+    with_entry(:docs, content: 'original') do |doc, _created|
+      url = "#{base}/docs/#{doc['id']}"
+      version = doc.fetch('lock_version')
+      fresh = api_patch(url, { content: 'new body', lock_version: version, name: "#{doc['name']}-fresh" })
+      assert_status 200, fresh
+      assert_matches_spec fresh, :patch, DOC
+      assert_operator fresh.json.fetch('lock_version'), :>, version
+
+      stale = api_patch(url, { content: 'stale body', name: 'must not rename', lock_version: version })
+      assert_error stale, 409, 'conflict'
+      assert_matches_spec stale, :patch, DOC
+      current = api_get(url).json
+      assert_equal ['new body', "#{doc['name']}-fresh"], current.values_at('content', 'name')
+
+      invalid = api_patch(url, { content: 'x' * (KbDocument::MAX_BODY_BYTES + 1), name: 'must roll back' })
+      assert_error invalid, 422, 'validation_failed'
+      assert_matches_spec invalid, :patch, DOC
+      assert_equal current, api_get(url).json
+
+      bad_version = api_patch(url, { lock_version: 'not a number' })
+      assert_error bad_version, 422, 'validation_failed'
+      assert_matches_spec bad_version, :patch, DOC
+    end
+  end
+
+  def test_oversized_create_rolls_back_document_and_entry
+    name = itest_name
+    invalid = api_post("#{base}/docs", { name:, content: 'x' * (KbDocument::MAX_BODY_BYTES + 1) })
+    assert_error invalid, 422, 'validation_failed'
+    assert_matches_spec invalid, :post, DOCS
+    assert_not demo_team.wiki_entries.exists?(name:)
+    assert_not demo_team.kb_documents.exists?(title: name)
   end
 
   # Global wiki read makes both folders and documents visible to members,

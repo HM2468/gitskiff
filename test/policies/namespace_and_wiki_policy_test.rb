@@ -37,50 +37,11 @@ class NamespaceAndWikiPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(build_user, namespace, :read_ticket)
   end
 
-  # Knowledge base without per-entry settings (no wiki_entry): the creator is
-  # "related to me" for the local wiki bits
-  def knowledge_base(creator:, all_public: false)
-    WikiSpace.new(id: next_policy_id, team: @team, team_id: @team.id, creator_id: creator.id).tap do |space|
-      space.define_singleton_method(:repo_wiki?) { false }
-      space.define_singleton_method(:all_public?) { all_public }
-      space.define_singleton_method(:wiki_entry) { nil }
-    end
-  end
-
-  test 'a knowledge base: members edit, the creator and developers delete' do
-    space = knowledge_base(creator: @member)
-    other_member = build_user.tap { |user| join(user, @team, TeamRole::MEMBER) }
-
-    assert allowed?(other_member, space, :read)
-    assert allowed?(other_member, space, :update), 'global wiki update bit'
-    assert allowed?(@member, space, :destroy), 'creator, local destroy bit'
-    assert_not allowed?(other_member, space, :destroy), 'members have no global destroy bit'
-    assert allowed?(@developer, space, :destroy), 'global wiki destroy bit'
-  end
-
-  test 'a knowledge base: contractors only read, also what they created' do
-    space = knowledge_base(creator: @contractor)
-
-    assert allowed?(@contractor, space, :read)
-    assert_not allowed?(@contractor, space, :update)
-    assert_not allowed?(@contractor, space, :destroy)
-  end
-
-  test 'a knowledge base: non-members read only a public one' do
-    outsider = build_user
-
-    assert_not allowed?(outsider, knowledge_base(creator: @member), :read)
-    assert allowed?(outsider, knowledge_base(creator: @member, all_public: true), :read)
-    assert_not allowed?(outsider, knowledge_base(creator: @member, all_public: true), :update)
-  end
-
   test 'a repo wiki follows the repo' do
     repo = build_repo(team: @team)
     space = WikiSpace.new(id: next_policy_id, team: @team, team_id: @team.id, repo:, repo_id: repo.id,
                           creator_id: @owner.id)
-    space.define_singleton_method(:repo_wiki?) { true }
     space.define_singleton_method(:all_public?) { false }
-    space.define_singleton_method(:wiki_entry) { nil }
 
     assert allowed?(@contractor, space, :read)
     assert_not allowed?(@contractor, space, :update)

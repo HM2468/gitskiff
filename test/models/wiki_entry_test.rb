@@ -3,7 +3,7 @@
 require 'test_helper'
 require_relative '../policies/policy_test_helper'
 
-# WikiEntry#can_read? / #can_write? and WikiSpace#can? for team knowledge
+# WikiEntry#can_read? / #can_write? for team knowledge
 # bases: the team's global wiki bits open every entry, private ones included
 # (the same rule as TeamPolicy::Scope#resolve_wiki_entries for the lists);
 # the entry's own level and grants decide for everyone else.
@@ -52,16 +52,4 @@ class WikiEntryTest < ActiveSupport::TestCase
     assert_not entry.can_write?(locked)
   end
 
-  test 'a knowledge base space answers through its entry and the global wiki bits' do
-    space_entry = entry
-    space = WikiSpace.new(id: next_policy_id, team: @team, team_id: @team.id, creator_id: @creator.id)
-    space.define_singleton_method(:repo_wiki?) { false }
-    space.define_singleton_method(:wiki_entry) { space_entry }
-
-    assert space.can?(:read, @member)
-    assert space.can?(:write, @member)
-    assert space.can?(:read, @contractor)
-    assert_not space.can?(:write, @contractor)
-    assert_not space.can?(:read, build_user)
-  end
 end

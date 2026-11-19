@@ -247,7 +247,8 @@
     description: >-
       Renames (`name`), moves (`parent_id`) and / or replaces the body (`content`). Only its
       creator may change it (403 for anyone else, whatever their role); moving also needs
-      write access to the target folder.
+      write access to the target folder. Optional lock_version rejects stale writes with 409;
+      omit it to retain last-write-wins behavior.
     x-required-scope: team:write
     parameters:
       - $ref: '#/components/parameters/TeamNamespace'
@@ -271,6 +272,8 @@
         $ref: '#/components/responses/Forbidden'
       '404':
         $ref: '#/components/responses/NotFound'
+      '409':
+        $ref: '#/components/responses/Conflict'
       '422':
         $ref: '#/components/responses/ValidationFailed'
   delete:

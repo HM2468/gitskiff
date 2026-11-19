@@ -1118,7 +1118,11 @@ en:
         knowledge base.
       title: The knowledge base is empty
     errors:
+      body_too_large: Document content must be 1 MB or less.
+      edit_conflict: This document has been modified by someone else. Refresh the
+        page before editing again.
       folder_not_empty: The folder is not empty. Move or delete its contents first.
+      invalid_lock_version: Invalid document version. Refresh the page before saving.
     flat:
       draft: Draft
       empty_my_docs: You have not created any documents yet.

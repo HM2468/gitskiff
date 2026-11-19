@@ -48,7 +48,7 @@ module Activities
     end
 
     def wiki_entries
-      base = WikiEntry.without_deleted.spaces.where(target_id: WikiSpace.select(:id))
+      base = WikiEntry.without_deleted.documents.where(target_id: KbDocument.select(:id))
       # KB pages/API require active team membership in addition to entry ACLs.
       return base.none unless @user
       base = base.where(team_id: memberships.map(&:team_id)) unless @user.super_admin?

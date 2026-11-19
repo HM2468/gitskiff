@@ -142,6 +142,15 @@ Rules that always apply:
 
 ## Coding Conventions
 
+### Team knowledge base storage
+
+Read [docs/knowledge_base_storage.md](docs/knowledge_base_storage.md) before
+changing team KB documents. Markdown lives in PostgreSQL `kb_documents`;
+`wiki_entries.entry_type = 'Document'` resolves to `KbDocument`. Entries
+own navigation, ACLs and recycling. Only repository wikis use `WikiSpace`,
+`WikiNode`, Gitaly and `Repos::Wikis::*`. Do not initialize hidden Git
+repositories for team documents.
+
 Markdown Mermaid rendering uses the shared server pipeline, trusted-layout
 Stimulus integration and a locally bundled runtime. Read
 [docs/mermaid_rendering.md](docs/mermaid_rendering.md) before changing its

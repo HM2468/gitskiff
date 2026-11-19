@@ -78,43 +78,21 @@ module Seeder
     end
 
     def document(file, parent)
-      # The same basename occurs in schemas/ and paths/. A stable source-path
-      # digest gives each document its own Git subdirectory, even on retries.
       source = file.relative_path_from(Rails.root.join('docs')).to_s
-      space_path = "gitskiff-docs-#{Digest::SHA256.hexdigest(source).first(24)}"
       name = file.basename.to_s
       name = "#{name} — #{File.dirname(source).tr('/', '-')}" if @seen_names.include?(name)
       @seen_names << file.basename.to_s
-      entry = @team.wiki_entries.without_deleted.spaces.find_by(name:, parent_id: parent.id)
-      # Adopt an unsaved entry left by a failed first attempt.
-      if entry.nil? && name != file.basename.to_s
-        unsaved = @team.wiki_entries.without_deleted.spaces.find_by(name: file.basename.to_s, parent_id: parent.id)
-        if unsaved && !unsaved.target.wiki_nodes.where(node_type: 'file').exists?
-          unsaved.update!(name:)
-          unsaved.target.update!(name:)
-          entry = unsaved
-        end
-      end
-      unless entry
-        if ENV['DEMO_BROWSER_STATE'].present?
-          # The team's already-seeded KB repo exists. Initialize the metadata
-          # with an explicit stable path; the server writes its first content.
-          raise 'Seed the team knowledge base first' unless @team.knowledge_base
-          entry = WikiSpace.init_for_team_kb(@team, name:, path: space_path,
-                                           creator: @alice, parent_id: parent.id).reload.wiki_entry
-        else
-          entry = KnowledgeBases::SpaceService.new(@team, @alice).create_space!(name:, parent_id: parent.id).reload.wiki_entry
-        end
-      end
+      entry = @team.wiki_entries.without_deleted.documents.find_by(name:, parent_id: parent.id)
+      entry ||= KnowledgeBases::SpaceService.new(@team, @alice)
+        .create_document!(name:, parent_id: parent.id).wiki_entry
       raise "Existing document #{entry.name} is not Alice's; refusing to change its author" unless entry.creator_id == @alice.id
       service = KnowledgeBases::DocService.new(@team, @alice)
-      unless entry.target.wiki_nodes.where(node_type: 'file').exists?
-        entry.target.update!(path: space_path, space_path: "docs/#{space_path}") if ENV['DEMO_BROWSER_STATE'].present?
+      unless entry.target.content_saved_at
         content = file.read(encoding: 'UTF-8')
         # Keep non-Markdown source readable without interpreting YAML as prose.
         content = "\n```#{file.extname.delete_prefix('.')}\n#{content}\n```\n" unless file.extname == '.md'
         if ENV['DEMO_BROWSER_STATE'].present?
-          web_request(:put, "/#{@team.path}/kb/docs/#{entry.id}", content:)
+          web_request(:put, "/#{@team.path}/kb/docs/#{entry.id}", content:, lock_version: entry.target.reload.lock_version)
         else
           service.update(entry, content:)
         end

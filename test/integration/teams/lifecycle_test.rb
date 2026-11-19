@@ -21,7 +21,7 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
     assert_equal TeamRole.system(TeamRole::MEMBER).id, team.default_role_id
     assert team.labels.exists?(name: 'bug'), 'team creation seeds the default labels'
     assert team.ticket_types.exists?(type_name: 'issue'), 'team creation seeds ticket types'
-    assert team.wiki_spaces.exists?(name: I18n.t('knowledge_base.sample_space_name')),
+    assert team.kb_documents.exists?(title: I18n.t('knowledge_base.sample_space_name')),
            'the after-create job provisions the sample knowledge base space'
 
     developer = team.available_roles.find_by!(ident: TeamRole::DEVELOPER)

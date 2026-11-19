@@ -5,14 +5,8 @@
 # the empty demo repository (db/seeds/demo/06_gitskiff_repo.rb) once the app
 # server is up.
 #
-# The documents are git-backed: Gitaly runs hooks that call back into the
-# Rails internal API, so they cannot be written while db:migrate runs (no app
-# server yet, and in docker Gitaly may still be starting); MinIO may not be
-# up yet either. Both steps are idempotent, so a retry redoes neither. `seeder:demo`
-# leaves a pending marker in ar_internal_metadata; Puma's after_booted hook
-# (config/puma.rb, docker/rails/puma.rb) calls start_if_pending, which writes
-# them in a background thread, retrying until Gitaly and MinIO answer, and
-# clears the marker when done. No Sidekiq involved.
+# KB content is database-backed. Demo avatars and repository initialization
+# still need external services, so the shared after-boot retry remains.
 module Seeder
   class DemoKnowledgeBase
     PENDING_KEY = 'gitskiff_demo_kb_pending_at'

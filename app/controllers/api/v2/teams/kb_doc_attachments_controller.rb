@@ -10,7 +10,7 @@ class Api::V2::Teams::KbDocAttachmentsController < Api::V2::BaseController
   private
 
   def load_attachable
-    @attachable = readable_entry!(params[:id], 'WikiSpace')
+    @attachable = readable_entry!(params[:id], 'Document')
   end
 
   def attachable_writable? = @attachable.can_write?(current_user)

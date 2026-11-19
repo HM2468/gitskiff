@@ -18,9 +18,8 @@ class EventsFeedIntegrationTest < IntegrationTests::TestCase
 
   # A KB doc entry plus its UPDATED event, as a doc edit publishes it
   shared_fixture(:doc_event) do
-    space = WikiSpace.create!(team:, repo:, name: 'itest feed space',
-                              path: "itest-feed-#{SecureRandom.hex(3)}", creator: owner)
-    entry = WikiEntry.create!(team:, name: 'webhooks.md', entry_type: 'WikiSpace', target: space, creator: owner)
+    document = KbDocument.create!(team:, title: 'webhooks.md', creator: owner)
+    entry = WikiEntry.create!(team:, name: 'webhooks.md', entry_type: 'Document', target: document, creator: owner)
     Events::Factory.create_activity(entry, Event::UPDATED, owner.id)
   end
 

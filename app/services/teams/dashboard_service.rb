@@ -78,7 +78,7 @@ module Teams
         sprints:        team.sprints.count,
         members:        team.all_team_members.where(active: true).count,
         active_members: AccessLog.where(repo_id: repo_ids, created_at: since..).distinct.count(:user_id),
-        knowledge_base: team.knowledge_base.present?
+        knowledge_base: team.wiki_entries.without_deleted.exists?
       }
     end
 

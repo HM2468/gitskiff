@@ -11,7 +11,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team(
       'itest-kb-pages', members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
-    ).tap { |t| IntegrationTests::Fixtures.ensure_team_knowledge_base!(t, alice) }
+    )
   end
   shared_fixture(:outsider) { IntegrationTests::Fixtures.create_user('itest-kb-outsider') }
 
@@ -32,7 +32,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
 
     get "#{kb}/entries/#{folder.id}/children"
     assert_response :success
-    assert_equal [ [ doc.id, doc.name, 'WikiSpace' ] ],
+    assert_equal [ [ doc.id, doc.name, 'Document' ] ],
                  response.parsed_body.map { |e| [ e['id'], e['name'], e['entry_type'] ] }
 
     get "#{kb}/search", params: { q: doc.name }
@@ -79,7 +79,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     post "#{kb}/spaces", params: { name:, parent_id: 0 }, as: :json
     assert_response :success
     entry = team.wiki_entries.find(entry_id)
-    assert_equal [ 'WikiSpace', name ], [ entry.entry_type, entry.name ]
+    assert_equal [ 'Document', name ], [ entry.entry_type, entry.name ]
 
     get "#{kb}/docs/#{entry.id}/edit"
     assert_response :success
@@ -90,7 +90,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     get "#{kb}/docs/#{entry.id}/edit"
     assert_includes response.body, 'itest draft body'
 
-    put "#{kb}/docs/#{entry.id}", params: { content: "# itest heading\n\nitest saved body" }, as: :json
+    put "#{kb}/docs/#{entry.id}", params: { content: "# itest heading\n\nitest saved body", lock_version: entry.target.reload.lock_version }, as: :json
     assert_response :success
     assert_equal I18n.t('knowledge_base.messages.doc_saved'), response.parsed_body['message']
 
@@ -115,6 +115,22 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     assert_response :not_found
   end
 
+  def test_stale_editor_keeps_the_winning_content
+    doc = IntegrationTests::Fixtures.kb_doc(team, name: unique('itest-kb-conflict'), user: alice)
+    version = doc.target.lock_version
+    sign_in alice
+    get "#{kb}/docs/#{doc.id}/edit"
+    assert_response :success
+    assert_includes response.body, "data-kb-doc-edit-lock-version-value=\"#{version}\""
+
+    put "#{kb}/docs/#{doc.id}", params: { content: 'winner', lock_version: version }, as: :json
+    assert_response :success
+    put "#{kb}/docs/#{doc.id}", params: { content: 'stale', lock_version: version }, as: :json
+    assert_response :conflict
+    assert_equal I18n.t('knowledge_base.errors.edit_conflict'), response.parsed_body['error']
+    assert_equal 'winner', doc.target.reload.body
+  end
+
   def test_members_can_edit_others_entries_but_cannot_delete_them
     doc = IntegrationTests::Fixtures.kb_doc(team, name: unique('itest-kb-foreign'), user: alice)
     folder = IntegrationTests::Fixtures.kb_folder(team, name: unique('itest-kb-foreign-dir'), user: alice)
@@ -128,7 +144,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     assert_equal 'itest-renamed-by-bob', folder.reload.name
     delete "#{kb}/entries/#{doc.id}", as: :json
     assert_response :unprocessable_entity
-    put "#{kb}/docs/#{doc.id}", params: { content: 'itest overwritten by bob' }, as: :json
+    put "#{kb}/docs/#{doc.id}", params: { content: 'itest overwritten by bob', lock_version: doc.target.reload.lock_version }, as: :json
     assert_response :success
     get "#{kb}/docs/#{doc.id}"
     assert_response :success
@@ -150,7 +166,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     assert_response :unprocessable_entity
     delete "#{kb}/entries/#{doc.id}", as: :json
     assert_response :unprocessable_entity
-    put "#{kb}/docs/#{doc.id}", params: { content: 'itest overwritten by carol' }, as: :json
+    put "#{kb}/docs/#{doc.id}", params: { content: 'itest overwritten by carol', lock_version: doc.target.reload.lock_version }, as: :json
     assert_response :unprocessable_entity
 
     assert_equal [ original_name, nil ], [ folder.reload.name, doc.reload.deleted_at ]

@@ -9,11 +9,9 @@ module Repos
         raise ValidationError, 'Invalid document repository' if gollum_wiki.nil?
         raise ValidationError, 'You do not have permission to write to the document' unless wiki_space&.can?(:write, current_user)
 
-        # A repo wiki is a flat list of pages — no folders, no nesting. Force
-        # this regardless of what a caller (e.g. an API client) passes; only
-        # a team KB space is allowed a real hierarchy.
-        parent_id = wiki_space.repo_wiki? ? 0 : params[:parent_id].to_i
-        type      = wiki_space.repo_wiki? ? 'file' : params[:type].to_s
+        # Repository wiki pages remain flat regardless of caller input.
+        parent_id = 0
+        type = 'file'
 
         Validator.check!(:create, params.merge(parent_id:, type:))
 

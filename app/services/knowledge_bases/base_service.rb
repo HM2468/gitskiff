@@ -21,7 +21,7 @@ module KnowledgeBases
     # Activity log of a KB doc (shown in its discussion panel); folders and
     # attachments keep none.
     def record_activity(wiki_entry, code, **opts)
-      return unless wiki_entry&.wiki_space?
+      return unless wiki_entry&.document?
 
       OperateLogs::Writers.record(wiki_entry, user: current_user, action: code, **opts)
       action = case code

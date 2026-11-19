@@ -6,7 +6,7 @@
 # Polymorphic via entry_type/target_id (was file_type/file_id).
 #
 # entry_type values:
-#   'WikiSpace'  — leaf pointing to a WikiSpace (repo wiki or team KB space)
+#   'Document'   — leaf pointing to a PostgreSQL-backed KbDocument
 #   'Folder'     — a purely organizational grouping node with no backing file
 #                  or directory (replaces DocDirectory); do not confuse with
 #                  WikiNode's node_type: 'directory', which is a real git tree.
@@ -17,7 +17,7 @@
 #
 #  id                                                                  :bigint(8)        not null, primary key
 #  deleted_at                                                          :datetime
-#  entry_type(polymorphic type: 'WikiSpace' | 'Folder' | 'AttachFile') :string           not null
+#  entry_type(polymorphic type: 'Document' | 'Folder' | 'AttachFile') :string           not null
 #  is_top                                                              :boolean          default(FALSE)
 #  name                                                                :string           not null
 #  password                                                            :string
@@ -88,7 +88,7 @@ class WikiEntry < ActiveRecord::Base
   # scopes
 
   scope :folders,        -> { where(entry_type: 'Folder') }
-  scope :spaces,         -> { where(entry_type: 'WikiSpace') }
+  scope :documents,      -> { where(entry_type: 'Document') }
   scope :attach_files,   -> { where(entry_type: 'AttachFile') }
   scope :without_deleted, -> { where(deleted_at: nil) }
   scope :only_deleted,    -> { where.not(deleted_at: nil) }
@@ -103,12 +103,17 @@ class WikiEntry < ActiveRecord::Base
   # callbacks
 
   after_create :inherit_parent_permissions
+  after_update :sync_document_title, if: -> { document? && saved_change_to_name? }
+
+  def self.polymorphic_class_for(name)
+    name == 'Document' ? KbDocument : super
+  end
 
 
   # type helpers
 
   def folder?      = entry_type == 'Folder'
-  def wiki_space?  = entry_type == 'WikiSpace'
+  def document?   = entry_type == 'Document'
   def attach_file? = entry_type == 'AttachFile'
   def deleted?     = deleted_at.present?
   def title        = name
@@ -210,19 +215,13 @@ class WikiEntry < ActiveRecord::Base
     path.reverse.join('/')
   end
 
-  # class methods
-
-  def self.generate_path(doc_name, team)
-    doc_path = Gitskiff::TranslationService.translate(doc_name)
-    if doc_path.blank?
-      doc_path = SecureRandom.uuid
-    elsif team.wiki_spaces.find_by(path: doc_path).present?
-      doc_path += "_#{Time.current.to_i}"
-    end
-    doc_path
-  end
-
   private
+
+  def sync_document_title
+    # Read afresh so an earlier content update in the transaction cannot leave
+    # a cached association holding an obsolete optimistic-lock version.
+    team.kb_documents.find(target_id).update!(title: name)
+  end
 
   def inherit_parent_permissions
     return if parent_id.zero?

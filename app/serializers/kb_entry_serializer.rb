@@ -5,7 +5,7 @@
 class KbEntrySerializer
   include Alba::Resource
 
-  TYPES = { 'Folder' => 'folder', 'WikiSpace' => 'doc', 'AttachFile' => 'attachment' }.freeze
+  TYPES = { 'Folder' => 'folder', 'Document' => 'doc', 'AttachFile' => 'attachment' }.freeze
 
   attributes :id, :name
   attribute(:type) { |o| TYPES[o.entry_type] }
@@ -28,5 +28,6 @@ class KbEntrySerializer
 
   trait :doc do
     attribute(:content) { |_o| params[:content] }
+    attribute(:lock_version) { |_o| params[:lock_version] }
   end
 end

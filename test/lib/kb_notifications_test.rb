@@ -4,7 +4,7 @@ require 'test_helper'
 
 class KbNotificationsTest < ActiveSupport::TestCase
   def doc(**attrs)
-    WikiEntry.new(entry_type: 'WikiSpace', name: 'architecture.md', **attrs)
+    WikiEntry.new(entry_type: 'Document', name: 'architecture.md', **attrs)
   end
 
   test 'KB mention eligibility checks document access and rejects protected or deleted documents' do

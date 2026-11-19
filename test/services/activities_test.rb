@@ -130,8 +130,8 @@ class ActivitiesTest < ActiveSupport::TestCase
     role = TeamRole.create!(team:, name: 'Wiki member', permissions_1: 0, permissions_2: 0)
     TeamMember.create!(team:, user: @user, team_role: role)
     viewer_membership = TeamMember.create!(team:, user: @viewer, team_role: role)
-    space_id = WikiSpace.insert_all!([ { team_id: team.id, repo_id: @repo.id, name: 'doc', path: 'doc' } ]).rows.first.first
-    entry_id = WikiEntry.insert_all!([ { team_id: team.id, creator_id: @user.id, entry_type: 'WikiSpace',
+    space_id = KbDocument.insert_all!([ { team_id: team.id, title: 'doc' } ]).rows.first.first
+    entry_id = WikiEntry.insert_all!([ { team_id: team.id, creator_id: @user.id, entry_type: 'Document',
       target_id: space_id, name: 'Doc', public: WikiEntry::PRIVATE } ]).rows.first.first
     entry = WikiEntry.find(entry_id)
     record(Event::CREATED, target: entry)

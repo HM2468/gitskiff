@@ -4,7 +4,7 @@ import { showFlash } from "flash"
 // Saves a KB document (or a Redis-backed draft) from the markdown editor.
 export default class extends Controller {
   static targets = ["editor", "saveBtn"]
-  static values  = { url: String, showUrl: String }
+  static values  = { url: String, showUrl: String, lockVersion: Number }
 
   save() { this._submit(false) }
   saveDraft() { this._submit(true) }
@@ -17,6 +17,7 @@ export default class extends Controller {
       const body = new FormData()
       body.append("content", content)
       body.append("_method", "put")
+      if (!draft) body.append("lock_version", this.lockVersionValue)
       if (draft) body.append("draft", "1")
 
       const resp = await fetch(this.urlValue, {

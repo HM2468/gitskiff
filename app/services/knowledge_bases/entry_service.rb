@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module KnowledgeBases
-  # Manages the WikiEntry tree (folders, spaces, attachments) within a team KB.
-  # Corresponds to old Wikis::FileService.
+  # Manages the WikiEntry tree (folders, documents, attachments) within a team KB.
+  # Entry-level metadata is independent of document content storage.
   class EntryService < BaseService
     def get_entries
       if params[:directory].present? && params[:directory].to_i > 0
@@ -17,11 +17,11 @@ module KnowledgeBases
       entries = entries.where(parent_id: params[:directory].to_i) if scope == 'root' || params[:directory].present?
 
       if scope.blank?
-        entries = entries.spaces
+        entries = entries.documents
       else
         case scope
         when 'create_by_me'
-          entries = entries.where(entry_type: %w[WikiSpace AttachFile])
+          entries = entries.where(entry_type: %w[Document AttachFile])
                            .where('wiki_entries.creator_id = ?', current_user.id)
         when 'my_collection'
           node_ids = current_user.file_collections.where(team_id: @team.id).pluck(:node_id)
@@ -79,13 +79,16 @@ module KnowledgeBases
         raise DocFileError, 'A file with the same name already exists in this directory'
       end
 
-      old_name = wiki_entry.name
-      unless wiki_entry.update(name: params[:name])
-        raise DocFileError, 'A file with the same name already exists in this directory'
-      end
-      if wiki_entry.saved_change_to_name?
-        record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_RENAME,
-                        before_change_value: old_name, after_change_value: wiki_entry.name)
+      WikiEntry.transaction do
+        @team.kb_documents.lock.find(wiki_entry.target_id) if wiki_entry.document?
+        old_name = wiki_entry.name
+        unless wiki_entry.update(name: params[:name])
+          raise DocFileError, 'A file with the same name already exists in this directory'
+        end
+        if wiki_entry.saved_change_to_name?
+          record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_RENAME,
+                          before_change_value: old_name, after_change_value: wiki_entry.name)
+        end
       end
 
       wiki_entry
@@ -98,13 +101,14 @@ module KnowledgeBases
       wiki_entry.target.destroy
     end
 
-    def delete_space_entry(wiki_entry)
-      wiki_space = wiki_entry.target
-      raise DocFileError, 'Invalid File' if wiki_space.blank?
+    def delete_document_entry(wiki_entry)
+      raise DocFileError, 'Invalid File' unless wiki_entry.document? && wiki_entry.target
       raise DocFileError, 'You do not have permission to write to the document' unless can?(current_user, :destroy, wiki_entry)
 
-      Doc::FileJob.perform_later('del', { wiki_space_id: wiki_space.id, user_id: current_user.id })
-      record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_MOVE_TO_TRASH)
+      WikiEntry.transaction do
+        wiki_entry.move_to_recycle
+        record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_MOVE_TO_TRASH)
+      end
     end
 
     def delete_folder(wiki_entry)
@@ -114,7 +118,7 @@ module KnowledgeBases
 
     # Permanent delete (API). Only the entry's creator may delete it, whatever
     # their team role. Folders must have no live children. A document drops
-    # its space; the space callbacks remove the entry and its nodes.
+    # its entry and content together in one database transaction.
     def hard_destroy!(wiki_entry)
       unless wiki_entry.creator_id == current_user.id
         raise PermissionError, 'Only the creator can delete this entry'
@@ -126,8 +130,12 @@ module KnowledgeBases
           raise DocFileError, 'Folder is not empty'
         end
         wiki_entry.destroy!
-      when 'WikiSpace'
-        wiki_entry.target ? wiki_entry.target.destroy! : wiki_entry.destroy!
+      when 'Document'
+        WikiEntry.transaction do
+          document = @team.kb_documents.lock.find_by(id: wiki_entry.target_id)
+          wiki_entry.destroy!
+          document&.destroy!
+        end
       else
         raise DocFileError, 'Attachments cannot be deleted here'
       end
@@ -145,7 +153,7 @@ module KnowledgeBases
 
       @team.wiki_entries.create!(
         name:, entry_type: 'Folder', parent_id:,
-        creator_id: current_user.id, repo_id: @team.knowledge_base&.id.to_i
+        creator_id: current_user.id, repo_id: 0
       )
     rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
       raise DocFileError, 'A file with the same name already exists in this directory'
@@ -211,16 +219,13 @@ module KnowledgeBases
       entries = entries.without_deleted
       entries = filter_entry_type(entries, true)
 
-      space_ids  = entries.spaces.pluck(:target_id)
-      wiki_nodes = @team.wiki_spaces.where(id: space_ids)
-                        .flat_map(&:wiki_nodes)
-                        .select { |n| n.editor_id == current_user.id }
-      wiki_nodes.sort_by { |n| -(n.updated_at&.to_i || 0) }
+      @team.kb_documents.where(id: entries.documents.select(:target_id), updated_by_id: current_user.id)
+           .order(updated_at: :desc)
     end
 
-    def recent_space_list
+    def recent_document_list
       entries = TeamPolicy::Scope.new(current_user, @team).resolve_wiki_entries
-      entries.spaces.without_deleted.order(updated_at: :desc)
+      entries.documents.without_deleted.order(updated_at: :desc)
     end
 
     def shared
@@ -268,7 +273,7 @@ module KnowledgeBases
     end
 
     def filter_entry_type(entries, is_tile = false)
-      if params[:file_type].present? && %w[WikiSpace Folder AttachFile].include?(params[:file_type])
+      if params[:file_type].present? && %w[Document Folder AttachFile].include?(params[:file_type])
         entries = entries.where(entry_type: params[:file_type])
       elsif %w[create_by_me attach_file].include?(params[:scope])
         entries = entries.where.not(entry_type: 'Folder')
@@ -292,7 +297,7 @@ module KnowledgeBases
       else
         case params[:scope]
         when 'root', 'recycle'
-          entries = entries.order(Arel.sql("wiki_entries.is_top DESC, CASE WHEN wiki_entries.entry_type = 'Folder' THEN 0 WHEN wiki_entries.entry_type = 'WikiSpace' THEN 1 ELSE 2 END, wiki_entries.name ASC, wiki_entries.updated_at DESC"))
+          entries = entries.order(Arel.sql("wiki_entries.is_top DESC, CASE WHEN wiki_entries.entry_type = 'Folder' THEN 0 WHEN wiki_entries.entry_type = 'Document' THEN 1 ELSE 2 END, wiki_entries.name ASC, wiki_entries.updated_at DESC"))
         else
           entries = entries.order('wiki_entries.is_top DESC, wiki_entries.updated_at DESC')
         end

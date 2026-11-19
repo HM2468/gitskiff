@@ -134,6 +134,7 @@ in API v2), `T` = a team.
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
 | Pages: tree, show, create, update (stale-update conflict), delete | `R/wiki`, `R/wiki/pages/*` | `listWikiPages`, `createWikiPage`, `getWikiPage`, `updateWikiPage`, `deleteWikiPage` | `test/integration/api/v2/repo_wiki_test.rb`, `test/integration/api/v2/wiki_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/services/gitskiff/wiki_test.rb`, `test/services/repos/wikis/validator_test.rb`, `test/integration/repos/wiki_web_test.rb` (Web pages, stale update, permissions) | ✅ |
+| Repository wiki history, export, Markdown import | Repository wiki | — | `test/integration/repos/wiki_versions_test.rb` | ✅ |
 | History, versions, export / import | `R/wiki/pages/:id/history` | `listWikiPageHistory`, `getWikiPageVersion` | `test/integration/api/v2/repo_wiki_test.rb`, `test/integration/api/v2/wiki_test.rb` | ✅ |
 | Search | `R/wiki/search` | `searchWikiPages` | `test/integration/api/v2/wiki_test.rb` | ✅ |
 
@@ -178,9 +179,8 @@ in API v2), `T` = a team.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Entry tree, folders, spaces | `T/home/knowledge_base`, `T/kb/entries/*`, `T/kb/folders`, `T/kb/spaces` | `listKbEntries`, `createKbFolder`, `updateKbFolder`, `deleteKbFolder` | `test/integration/api/v2/knowledge_bases_test.rb`, `test/integration/knowledge_bases/file_service_test.rb`, `test/integration/knowledge_bases/web_pages_test.rb` (Web tree, folders, spaces) | ✅ |
-| Documents: show, create, edit, delete | `T/kb/docs/:id` | `getKbDoc`, `createKbDoc`, `updateKbDoc`, `deleteKbDoc` | `test/integration/api/v2/knowledge_bases_test.rb`, `test/integration/knowledge_bases/web_pages_test.rb` (Web pages, drafts) | ✅ |
-| Document history, export, Markdown import | `T/kb/docs/:id` | — | `test/integration/knowledge_bases/docs_versions_test.rb` | ✅ |
+| Entry tree, folders, documents | `T/home/knowledge_base`, `T/kb/entries/*`, `T/kb/folders`, `T/kb/spaces` | `listKbEntries`, `createKbFolder`, `updateKbFolder`, `deleteKbFolder` | `test/integration/api/v2/knowledge_bases_test.rb`, `test/integration/knowledge_bases/file_service_test.rb`, `test/integration/knowledge_bases/web_pages_test.rb` (Web tree, folders, documents) | ✅ |
+| Documents: show, create, edit, delete | `T/kb/docs/:id` | `getKbDoc`, `createKbDoc`, `updateKbDoc`, `deleteKbDoc` | `test/integration/api/v2/knowledge_bases_test.rb`, `test/integration/knowledge_bases/web_pages_test.rb` (Web pages, drafts, stale-edit conflicts); `test/models/kb_document_test.rb` (PostgreSQL storage, search vector, limits, transactions) | ✅ |
 | Move, restore entries | `T/kb/entries/:id/move`, `…/restore` | — | `test/integration/knowledge_bases/entries_web_test.rb` | ✅ |
 | Search | `T/kb/search` | `searchKbEntries` | `test/integration/api/v2/knowledge_bases_test.rb` | ✅ |
 | Document discussions (flat thread, attachments) | `T/kb/docs/:id` discussions | — | `test/integration/knowledge_bases/discussions_test.rb` | ✅ |

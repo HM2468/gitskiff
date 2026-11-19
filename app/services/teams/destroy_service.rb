@@ -62,10 +62,10 @@ module Teams
         ticket.skip_notify = true
         ticket.destroy!
       end
-      # Removes each space's git repo with it (WikiSpace#remove_wiki_repo)
+      # Repository wikis remove their Git storage; KB documents are database rows.
       team.wiki_spaces.find_each(&:destroy!)
       team.wiki_entries.find_each(&:destroy!)
-      KnowledgeBase.where(team_id: team.id).delete_all
+      team.kb_documents.delete_all
     end
 
     # delete_all skips TeamMember's after_destroy: no team.member_removed
