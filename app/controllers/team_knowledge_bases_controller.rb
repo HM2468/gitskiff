@@ -17,7 +17,7 @@ class TeamKnowledgeBasesController < ApplicationController
     when 'all'
       @root_entries = entry_service(parent_id: 0).level
     when 'recently_updated'
-      @flat_entries = entry_service.recent_space_list.limit(PAGE_SIZE_XL)
+      @flat_entries = entry_service.recent_space_list.limit(PAGE_SIZE_MD)
     when 'my_docs'
       @flat_entries = entry_service(scope: 'create_by_me').get_entries.limit(PAGE_SIZE_XL)
       @draft_entry_ids = doc_service.draft_entry_ids
