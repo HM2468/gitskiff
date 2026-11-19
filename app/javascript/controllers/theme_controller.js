@@ -21,7 +21,9 @@ export default class extends Controller {
       if (!res.ok) return
       document.documentElement.dataset.theme = theme
       this.optionTargets.forEach((option) => {
-        option.classList.toggle("selected", option.dataset.themeParam === theme)
+        const selected = option.dataset.themeParam === theme
+        option.classList.toggle("selected", selected)
+        option.setAttribute("aria-checked", String(selected))
       })
     })
   }

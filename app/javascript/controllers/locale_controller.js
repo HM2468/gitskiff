@@ -1,16 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["submenu"]
   static values = { url: String }
-
-  showSubmenu() {
-    this.submenuTarget.classList.remove("hidden")
-  }
-
-  hideSubmenu() {
-    this.submenuTarget.classList.add("hidden")
-  }
 
   switch(event) {
     event.stopPropagation()

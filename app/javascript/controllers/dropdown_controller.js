@@ -144,6 +144,8 @@ export default class extends Controller {
 
   _close() {
     this._menuEl.classList.add("hidden")
+    // Submenus inside reset with their menu (submenu_controller)
+    this._menuEl.dispatchEvent(new CustomEvent("dropdown:close"))
     if (this.portalValue) this._teardownPortal()
     this._unbindReposition()
   }

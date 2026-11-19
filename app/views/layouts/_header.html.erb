@@ -149,23 +149,28 @@
             <%= t('layouts.header.settings') %>
           </a>
           <div class="border-t border-gray-100 my-1"></div>
-          <div class="relative group/lang" data-controller="locale" data-locale-url-value="<%= update_locale_path %>">
-            <div class="dropdown-item cursor-default select-none">
+          <%# Language / Theme submenus (submenu_controller: hover intent, a close
+              grace period and a sibling switch delay, so reaching the panel
+              diagonally never drops it; click and keyboard toggle it too). The
+              panel wrapper's pr-1 / py-2 padding bridges the gap to the panel. %>
+          <div class="relative" data-controller="locale submenu" data-locale-url-value="<%= update_locale_path %>">
+            <button type="button" class="dropdown-item w-full text-left"
+                    data-submenu-target="trigger" data-action="submenu#toggle keydown->submenu#triggerKey">
               <%= remix_icon(:language, extra_class: 'text-gray-400 text-lg') %>
               <%= t('layouts.header.language') %>
               <span class="ml-auto"><%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400 text-base') %></span>
-            </div>
-            <%# Outer wrapper carries the visual gap as hoverable padding (pr-1) —
-                a margin gap would drop :hover while the cursor crosses it and
-                instantly close the submenu. py-2 also tolerates small vertical drift. %>
-            <div class="hidden group-hover/lang:block absolute right-full top-0 -translate-y-2 pr-1 py-2 z-40">
-              <div class="dropdown-surface rounded-lg overflow-hidden w-36">
-                <button class="dropdown-item w-full text-left <%= 'selected' if I18n.locale == :"zh-CN" %>"
+            </button>
+            <div class="hidden absolute right-full top-0 -translate-y-2 pr-1 py-2 z-40"
+                 data-submenu-target="panel" data-action="keydown->submenu#panelKey">
+              <div class="dropdown-surface rounded-lg overflow-hidden w-36" role="menu">
+                <button type="button" role="menuitemradio" aria-checked="<%= I18n.locale == :"zh-CN" %>"
+                        class="dropdown-item w-full text-left <%= 'selected' if I18n.locale == :"zh-CN" %>"
                         data-action="click->locale#switch"
                         data-locale-param="zh-CN">
                   中文
                 </button>
-                <button class="dropdown-item w-full text-left <%= 'selected' if I18n.locale == :en %>"
+                <button type="button" role="menuitemradio" aria-checked="<%= I18n.locale == :en %>"
+                        class="dropdown-item w-full text-left <%= 'selected' if I18n.locale == :en %>"
                         data-action="click->locale#switch"
                         data-locale-param="en">
                   English
@@ -173,17 +178,18 @@
               </div>
             </div>
           </div>
-          <%# Theme submenu: same hover structure as the language one above %>
-          <div class="relative group/theme" data-controller="theme" data-theme-url-value="<%= update_theme_path %>">
-            <div class="dropdown-item cursor-default select-none">
+          <div class="relative" data-controller="theme submenu" data-theme-url-value="<%= update_theme_path %>">
+            <button type="button" class="dropdown-item w-full text-left"
+                    data-submenu-target="trigger" data-action="submenu#toggle keydown->submenu#triggerKey">
               <%= remix_icon(:theme, extra_class: 'text-gray-400 text-lg') %>
               <%= t('layouts.header.theme') %>
               <span class="ml-auto"><%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400 text-base') %></span>
-            </div>
-            <div class="hidden group-hover/theme:block absolute right-full top-0 -translate-y-2 pr-1 py-2 z-40">
-              <div class="dropdown-surface rounded-lg overflow-hidden min-w-44">
+            </button>
+            <div class="hidden absolute right-full top-0 -translate-y-2 pr-1 py-2 z-40"
+                 data-submenu-target="panel" data-action="keydown->submenu#panelKey">
+              <div class="dropdown-surface rounded-lg overflow-hidden min-w-44" role="menu">
                 <% Users::ThemeService::AVAILABLE_THEMES.each do |theme| %>
-                  <button type="button"
+                  <button type="button" role="menuitemradio" aria-checked="<%= current_theme == theme %>"
                           class="dropdown-item w-full text-left <%= 'selected' if current_theme == theme %>"
                           data-theme-target="option"
                           data-action="click->theme#switch"
