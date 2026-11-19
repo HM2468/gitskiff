@@ -7,8 +7,9 @@
 /*  Code view palettes per theme, scoped to .code-theme (blobs/show cards of
     code and Markdown files, so image / binary pages and Markdown elsewhere
     keep the defaults): classic stays GitHub light, airy reads like
-    VS Code Light Modern, navy and frame like VS Code Dark Modern (and its
-    Markdown preview). Every syntax and text color has >= 4.5:1 on its
+    VS Code Light Modern, navy and frame keep the VS Code Dark Modern syntax
+    roles on the rail-navy surface (#0f2744, the icon rail / header color)
+    instead of near black. Every syntax and text color has >= 4.5:1 on its
     background. */
 html[data-theme="airy"] .code-theme {
   /* VS Code Light Modern syntax roles */
@@ -43,20 +44,26 @@ html[data-theme="airy"] .code-theme {
 }
 html[data-theme="navy"] .code-theme,
 html[data-theme="frame"] .code-theme {
+  /* Surfaces take the rail navy (#0f2744) — one step darker (#0b1e36) for
+     the header bar and Markdown code blocks, small lighter steps for hover /
+     selected / stripe rows. The VS Code Dark Modern syntax roles stay, except
+     the three dimmest (comment, muted, regexp) and the gutter fg, which are
+     lightened one step: the darker navy base would otherwise drop them under
+     4.5:1 on hover rows. */
   --md-text: #cccccc;
   --md-heading: #e5e5e5;
   --md-muted: #9d9d9d;
   --md-link: #4daafc;
-  --md-border: #3c3c3c;
-  --md-code-bg: #181818;
+  --md-border: #2c4664;
+  --md-code-bg: #0b1e36;
   --md-code-fg: #d4d4d4;
   --md-code-inline-bg: rgb(110 118 129 / 0.4);
-  --md-table-border: #3c3c3c;
-  --md-table-bg: #1f1f1f;
-  --md-table-stripe: #262626;
+  --md-table-border: #2c4664;
+  --md-table-bg: #0f2744;
+  --md-table-stripe: #16324f;
   --md-copy-fg: #9d9d9d;
   --md-copy-hover-fg: #e5e5e5;
-  --md-copy-hover-bg: #2a2d2e;
+  --md-copy-hover-bg: #1a3556;
   --syn-text: #d4d4d4;
   --syn-keyword: #569cd6;
   --syn-function: #dcdcaa;
@@ -64,31 +71,31 @@ html[data-theme="frame"] .code-theme {
   --syn-constant: #569cd6;
   --syn-number: #b5cea8;
   --syn-string: #ce9178;
-  --syn-regexp: #d16969;
+  --syn-regexp: #e07a76;
   --syn-attr: #9cdcfe;
   --syn-variable: #9cdcfe;
   --syn-tag: #569cd6;
-  --syn-comment: #6a9955;
+  --syn-comment: #7fb06a;
   --syn-heading: #569cd6;
-  --syn-muted: #8b949e;
+  --syn-muted: #949ea8;
   --syn-deleted-fg: #ffa198;
   --syn-deleted-bg: rgb(248 81 73 / 0.15);
   --syn-inserted-fg: #7ee787;
   --syn-inserted-bg: rgb(63 185 80 / 0.15);
-  --code-bg: #1f1f1f;
-  --code-border: #2b2b2b;
-  --code-gutter-bg: #1f1f1f;
-  --code-gutter-fg: #858585;
+  --code-bg: #0f2744;
+  --code-border: #24405e;
+  --code-gutter-bg: #0f2744;
+  --code-gutter-fg: #9d9d9d;
   --code-gutter-active-fg: #cccccc;
-  --code-gutter-border: #2b2b2b;
-  --code-line-hover-bg: #262626;
-  --code-line-selected-bg: #2a3442;
-  --code-indent-guide: #404040;
+  --code-gutter-border: #24405e;
+  --code-line-hover-bg: #142f4b;
+  --code-line-selected-bg: #193352;
+  --code-indent-guide: #33506e;
   --code-selection: #264f78;
-  --code-header-bg: #181818;
+  --code-header-bg: #0b1e36;
   --code-header-fg: #e5e5e5;
   --code-header-fg-muted: #9d9d9d;
-  --code-header-hover-bg: #2a2d2e;
+  --code-header-hover-bg: #1a3556;
 }
 
 html[data-theme="navy"] {
