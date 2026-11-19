@@ -44,4 +44,23 @@
   .gs-protocol-option[aria-pressed="true"] {
     @apply border-gray-200 bg-white text-sky-700 shadow-sm;
   }
+
+  /*  Knowledge-base welcome panel (team_knowledge_bases/index): one
+      choreographed entrance — the panel's blocks rise in a short stagger —
+      plus a quiet hover lift on the feature cards. The entrance is skipped
+      entirely for prefers-reduced-motion users. */
+  .kb-feature-card { @apply transition duration-200; }
+  .kb-feature-card:hover { @apply -translate-y-0.5 border-blue-200 shadow-md; }
+  .kb-feature-icon { @apply transition-colors duration-200; }
+  .kb-feature-card:hover .kb-feature-icon { @apply bg-blue-100; }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes kb-welcome-rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .kb-welcome > * { animation: kb-welcome-rise 0.4s ease-out backwards; }
+    .kb-welcome > *:nth-child(2) { animation-delay: 0.06s; }
+    .kb-welcome > *:nth-child(3) { animation-delay: 0.12s; }
+    .kb-welcome > *:nth-child(4) { animation-delay: 0.18s; }
+  }
 }

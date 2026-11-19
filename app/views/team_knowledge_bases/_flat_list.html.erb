@@ -6,7 +6,9 @@
 <div class="flex-1 overflow-y-auto py-1">
   <% if entries.any? %>
     <% entries.each do |entry| %>
-      <div class="group flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 <%= 'cursor-pointer' if entry.entry_type == 'WikiSpace' %>"
+      <%# Hover only on rows that actually open a document — folders and
+          attachments in the flat lists are not clickable %>
+      <div class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 <%= 'cursor-pointer hover:bg-gray-100' if entry.entry_type == 'WikiSpace' %>"
            <% if entry.entry_type == 'WikiSpace' %>
              data-kb-tree-target="flatRow" data-entry-id="<%= entry.id %>"
              data-action="click->kb-tree#openDoc"
@@ -26,8 +28,10 @@
           </span>
         <% end %>
         <% if sub == 'recycle_bin' %>
+          <%# Always visible — it is the row's only action, and hover-only
+              would hide it from touch and keyboard users %>
           <button type="button"
-                  class="btn-icon btn-icon-sm btn-icon-ghost hidden flex-shrink-0 group-hover:inline-flex"
+                  class="btn-icon btn-icon-sm btn-icon-ghost flex-shrink-0"
                   title="<%= t('knowledge_base.flat.restore') %>"
                   data-action="kb-tree#restoreEntry"
                   data-entry-id="<%= entry.id %>">
