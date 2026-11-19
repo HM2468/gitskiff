@@ -6,11 +6,12 @@
 
 /*  Code view palettes per theme, scoped to .code-theme (blobs/show cards of
     code and Markdown files, so image / binary pages and Markdown elsewhere
-    keep the defaults): classic stays GitHub light, airy and navy read like
-    VS Code Light Modern, frame like VS Code Dark Modern (and its Markdown
-    preview). Every syntax and text color has >= 4.5:1 on its background. */
-html[data-theme="airy"] .code-theme,
-html[data-theme="navy"] .code-theme {
+    keep the defaults): classic stays GitHub light, airy reads like
+    VS Code Light Modern, navy and frame like VS Code Dark Modern (and its
+    Markdown preview). Every syntax and text color has >= 4.5:1 on its
+    background. */
+html[data-theme="airy"] .code-theme {
+  /* VS Code Light Modern syntax roles */
   --syn-text: #3b3b3b;
   --syn-keyword: #0000ff;
   --syn-function: #795e26;
@@ -26,8 +27,6 @@ html[data-theme="navy"] .code-theme {
   --syn-heading: #0000ff;
   --syn-muted: #6e7681;
   --code-gutter-fg: #6e7681;
-}
-html[data-theme="airy"] .code-theme {
   --md-border: #d8e1ee;
   --md-code-bg: #f2f6fc;
   --md-table-border: #d8e1ee;
@@ -42,18 +41,7 @@ html[data-theme="airy"] .code-theme {
   --code-header-bg: #f5f8fd;
   --code-header-hover-bg: #e8effa;
 }
-html[data-theme="navy"] .code-theme {
-  --md-heading: #0f2744;
-  --md-code-bg: #f3f6fa;
-  --md-table-stripe: #f4f7fb;
-  --md-copy-hover-bg: #e6ecf3;
-  --code-gutter-active-fg: #0f2744;
-  --code-line-hover-bg: #f2f5f9;
-  --code-line-selected-bg: #e6eef8;
-  --code-indent-guide: #e1e8f0;
-  --code-header-bg: #f4f7fb;
-  --code-header-hover-bg: #e6ecf3;
-}
+html[data-theme="navy"] .code-theme,
 html[data-theme="frame"] .code-theme {
   --md-text: #cccccc;
   --md-heading: #e5e5e5;
