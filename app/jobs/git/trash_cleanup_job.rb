@@ -12,7 +12,11 @@ module Git
     def perform
       retention_seconds = SystemSetting.get(:retention, :git_trash_days).days.to_i
 
-      Gitskiff.config.repositories.storages.keys.each do |storage|
+      # Setting.get_new_namespace_route is the storage inventory in every
+      # environment. Settings.repositories exists only in the test section of
+      # settings.yml — reading it here crashed dev/prod with
+      # "undefined method 'storages' for nil".
+      Setting.get_new_namespace_route.each do |storage|
         request = Gitaly::CleanupTrashRequest.new(storage_name: storage, retention_seconds:)
 
         response = GitalyClient.call(storage, :repository_service, :cleanup_trash, request,

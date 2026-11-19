@@ -22,6 +22,12 @@ module Cicd
       rescue StandardError => e
         Gitskiff::AppLogger.error "Cicd::TimeoutSweepJob run #{main.id}: #{e.class}: #{e.message}"
       end
+    rescue ActiveRecord::ConnectionNotEstablished => e
+      # A DB outage (restart, dev stack down) hits the query itself, before
+      # the per-run rescue. It is transient and the next minute's cron run
+      # sweeps again — with retry: 0, re-raising would just pile the tick
+      # onto the dead set. Skip it and log.
+      Gitskiff::AppLogger.error "Cicd::TimeoutSweepJob skipped, database unavailable: #{e.class}: #{e.message}"
     end
 
     private
