@@ -1,3 +1,5 @@
+<%# 32px (w-8 h-8) via extra_class override — matches the namespace avatar
+    on the left; same override pattern it uses. %>
 <span id="header-current-user-avatar" class="inline-block">
-  <%= render 'shared/avatar', subject: user, size: :sm %>
+  <%= render 'shared/avatar', subject: user, size: :sm, extra_class: 'w-8 h-8' %>
 </span>

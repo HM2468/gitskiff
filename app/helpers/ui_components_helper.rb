@@ -59,13 +59,22 @@ module UiComponentsHelper
       end
     end
 
-    panel_classes = [ 'dropdown-menu', align_class, width_class, ('hidden'), menu_class ].compact.join(' ')
+    # top-full: the wrapper is a flex container, and an absolutely positioned
+    # child of one takes its static position from align-items (vertically
+    # centered), not from the flow — without this the menu floats up over the
+    # trigger instead of popping out below it.
+    panel_classes = [ 'dropdown-menu', align_class, width_class, 'top-full', ('hidden'), menu_class ].compact.join(' ')
     menu_div = tag.div(class: panel_classes,
                        data: { dropdown_target: 'menu' }.merge(menu_data)) do
       block ? capture(&block) : ''.html_safe
     end
 
-    outer_classes = [ 'relative', wrapper_class ].compact.join(' ')
+    # flex, not block: the trigger is an inline-level box, so in a block
+    # wrapper it rides the text baseline and the strut's descent adds phantom
+    # height below it (the header avatar sat visibly low in the bar). As a
+    # flex item the trigger keeps its own height; items-center stops a
+    # stretched wrapper (flex-1 in a row) from stretching the trigger.
+    outer_classes = [ 'relative flex items-center', wrapper_class ].compact.join(' ')
     outer_data = { controller: 'dropdown' }.merge(hover ? { dropdown_hover_value: true } : {}).merge(wrapper_data)
     tag.div(class: outer_classes, data: outer_data) do
       concat(trigger)
