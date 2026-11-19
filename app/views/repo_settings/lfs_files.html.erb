@@ -114,11 +114,16 @@
           </div>
         <% end %>
       <% else %>
+        <%# Same terminal code block as the empty-repository page (shared/_code_block),
+            with the same command / string highlights. %>
+        <% lfs_setup_script = capture do %><span class="code-block-cmd">git lfs install</span>
+<span class="code-block-cmd">git lfs track</span> <span class="code-block-str">"*.zip"</span>
+<span class="code-block-cmd">git add</span> .gitattributes<% end %>
         <%= render 'shared/empty_state',
               icon_asset: 'icons/git-lfs.svg',
               title: t('repos.settings.lfs_files.empty'),
               description: t('repos.settings.lfs_files.empty_help'),
-              code: %(git lfs install\ngit lfs track "*.zip"\ngit add .gitattributes) %>
+              code_block: render('shared/code_block', body: lfs_setup_script, extra_class: 'w-full') %>
       <% end %>
 
     </main>
