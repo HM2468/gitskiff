@@ -1,0 +1,39 @@
+<%#
+  Terminal-style code block: a dark window with a title bar (traffic-light
+  dots, a label, a copy button) over a horizontally scrolling <pre>. Styles
+  are the .code-block* classes in application.css.
+
+  Locals (one of):
+    code  - plain text, escaped as usual
+    body  - pre-built HTML for highlighted commands; mark parts with
+            .code-block-cmd (command), .code-block-arg (argument / URL) and
+            .code-block-str (quoted string)
+  Optional:
+    label       - title bar label (default: 'bash')
+    extra_class - classes on the outer block (layout only, e.g. mt-3)
+
+  The copy button copies the rendered <pre> text, so live edits inside
+  `body` (e.g. a protocol switch rewriting a URL) are copied as shown.
+  No overflow-hidden on the window: the copy button's tooltip pops above
+  its edge; the scroll area rounds its own bottom corners instead.
+%>
+<div class="code-block <%= local_assigns[:extra_class] %>">
+  <div class="code-block-bar">
+    <span class="code-block-dot code-block-dot--red" aria-hidden="true"></span>
+    <span class="code-block-dot code-block-dot--amber" aria-hidden="true"></span>
+    <span class="code-block-dot code-block-dot--green" aria-hidden="true"></span>
+    <span class="code-block-label"><%= local_assigns.fetch(:label, 'bash') %></span>
+    <%# -my-2 keeps the bar slim (dots-height) with a full-size button %>
+    <div class="ml-auto">
+      <%= render 'shared/clipboard_btn',
+            source_selector: 'pre',
+            source_container: '.code-block',
+            btn_class: 'btn-icon btn-icon-sm btn-icon-on-dark -my-2',
+            icon: :copy, icon_class: 'text-sm', preserve_whitespace: true, success_icon: true,
+            tooltip_above: true %>
+    </div>
+  </div>
+  <div class="code-block-body">
+    <pre><code><%= local_assigns[:body] || local_assigns[:code] %></code></pre>
+  </div>
+</div>

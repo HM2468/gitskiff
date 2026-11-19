@@ -978,6 +978,22 @@ body.sidebar-resizing {
     @apply border-t border-gray-100 px-3 py-2 text-center;
   }
 
+  /*  Terminal-style code block (shared/_code_block): commands and snippets
+      to copy — empty repo setup, API and MCP examples. Dark in every theme,
+      like a terminal; contrast >= 4.5:1 for all its text. */
+  .code-block { @apply min-w-0 rounded-lg bg-gray-900; }
+  .code-block-bar { @apply flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2; }
+  .code-block-dot { @apply h-2.5 w-2.5 flex-shrink-0 rounded-full; }
+  .code-block-dot--red { @apply bg-red-400; }
+  .code-block-dot--amber { @apply bg-amber-400; }
+  .code-block-dot--green { @apply bg-green-400; }
+  .code-block-label { @apply ml-2 font-mono text-xs text-gray-400; }
+  .code-block-body { @apply overflow-x-auto rounded-b-lg px-4 py-3.5; }
+  .code-block-body pre { @apply m-0 font-mono text-code text-gray-200; white-space: pre; }
+  .code-block-cmd { @apply font-medium text-gray-50; }
+  .code-block-arg { @apply text-sky-300; }
+  .code-block-str { @apply text-green-300; }
+
   /*  On/off switch (shared/_switch and inline toggles): a visually hidden
       `peer sr-only` checkbox followed by <span class="switch-track">. Size
       and knob travel are fixed here; the "on" color is the theme's
@@ -1101,7 +1117,6 @@ body.sidebar-resizing {
   .btn-icon-lg { @apply text-base; height: var(--control-height-lg); width: var(--control-height-lg); }
   /*  Icon variants (same token rules as the text variants):
         ghost            muted icon, chrome on hover (copy, close, menu)
-        overlay          ghost on an opaque panel, for buttons laid over content
         on-dark          ghost for dark surfaces (terminal-style code blocks)
         outline          neutral bordered (edit beside a form row)
         strong-outline   dark bordered (add / reorder controls)
@@ -1110,8 +1125,6 @@ body.sidebar-resizing {
       (remove / delete that should stay quiet until pointed at). */
   .btn-icon-ghost { color: var(--btn-icon-fg); }
   .btn-icon-ghost:hover:not(:disabled) { color: var(--btn-icon-hover-fg); background-color: var(--btn-icon-hover-bg); }
-  .btn-icon-overlay { color: var(--btn-icon-fg); background-color: var(--btn-outline-bg); }
-  .btn-icon-overlay:hover:not(:disabled) { color: var(--btn-icon-hover-fg); background-color: var(--btn-icon-hover-bg); }
   .btn-icon-on-dark { color: var(--color-gray-400); }
   .btn-icon-on-dark:hover:not(:disabled) { color: var(--color-gray-100); background-color: rgb(255 255 255 / 0.10); }
   .btn-icon-outline { border-color: var(--btn-icon-outline-border); color: var(--btn-icon-outline-fg); }

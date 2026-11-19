@@ -44,13 +44,7 @@
           <span class="min-w-0 break-words text-sm font-medium text-gray-900"><%= t('profiles.mcp.clients.client_claude') %></span>
           <span class="min-w-0 break-words text-xs text-gray-500"><%= t('profiles.mcp.clients.client_claude_hint') %></span>
         </div>
-        <div class="relative mt-1.5 min-w-0">
-          <pre class="api-docs-example pr-12"><code><%= claude_cmd %></code></pre>
-          <div class="absolute top-2 right-2">
-            <%= render 'shared/clipboard_btn', text: claude_cmd,
-                  btn_class: 'btn-icon btn-icon-sm btn-icon-overlay' %>
-          </div>
-        </div>
+        <%= render 'shared/code_block', code: claude_cmd, extra_class: 'mt-1.5 min-w-0' %>
       </div>
 
       <div>
@@ -59,13 +53,7 @@
           <span class="min-w-0 break-words text-sm font-medium text-gray-900"><%= t('profiles.mcp.clients.client_codex') %></span>
           <span class="min-w-0 break-words text-xs text-gray-500"><%= t('profiles.mcp.clients.client_codex_hint') %></span>
         </div>
-        <div class="relative mt-1.5 min-w-0">
-          <pre class="api-docs-example pr-12"><code><%= codex_cmd %></code></pre>
-          <div class="absolute top-2 right-2">
-            <%= render 'shared/clipboard_btn', text: codex_cmd,
-                  btn_class: 'btn-icon btn-icon-sm btn-icon-overlay' %>
-          </div>
-        </div>
+        <%= render 'shared/code_block', code: codex_cmd, extra_class: 'mt-1.5 min-w-0' %>
       </div>
 
       <div>

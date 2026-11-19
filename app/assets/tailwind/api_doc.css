@@ -1,9 +1,8 @@
-/* API docs overview: GitHub-style inline code, light example blocks. The
-   Swagger UI info block is replaced by the overview tab, so only servers +
-   Authorize stay visible on resource tabs. */
+/* API docs overview: GitHub-style inline code (examples use the shared
+   shared/_code_block). The Swagger UI info block is replaced by the
+   overview tab, so only servers + Authorize stay visible on resource tabs. */
 .api-docs-mono,
-.api-docs-prose code,
-.api-docs-example {
+.api-docs-prose code {
   font-family: var(--font-mono);
 }
 .api-docs-prose code {
@@ -16,9 +15,6 @@
 }
 .api-docs-mono {
   font-size: var(--text-code);
-}
-.api-docs-example {
-  @apply m-0 min-w-0 overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-xs leading-5 text-gray-700;
 }
 .api-docs-swagger .swagger-ui .information-container {
   display: none;

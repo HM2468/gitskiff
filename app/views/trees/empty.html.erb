@@ -43,67 +43,30 @@
       </div>
     </div>
 
-    <%# Create a new repository. No overflow-hidden on the terminal window:
-        the title-bar copy-button's tooltip pops above the window edge. The
-        scroll area rounds its own bottom corners for the code clip. %>
-    <div class="js-clone-block">
+    <%# Create a new repository %>
+    <div>
       <h2 class="section-title mb-2">
         <span class="min-w-0 break-words"><%= t('repos.empty.new_repository') %></span>
       </h2>
       <p class="mb-3 text-sm text-gray-600"><%= t('repos.empty.new_repository_hint') %></p>
-      <div class="rounded-lg bg-gray-900">
-        <div class="flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2">
-          <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
-          <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
-          <span class="h-2.5 w-2.5 rounded-full bg-green-400"></span>
-          <span class="ml-2 font-mono text-xs text-gray-500">bash</span>
-          <%# -my-2 keeps the title bar slim (dots-height) with a full-size button %>
-          <div class="ml-auto">
-            <%= render 'shared/clipboard_btn',
-                  source_selector: 'pre',
-                  source_container: '.js-clone-block',
-                  btn_class: 'btn-icon btn-icon-sm btn-icon-on-dark -my-2',
-                  icon: :copy, icon_class: 'text-sm', preserve_whitespace: true, success_icon: true,
-                  tooltip_above: true %>
-          </div>
-        </div>
-        <div class="overflow-x-auto rounded-b-lg px-4 py-3.5">
-          <pre class="font-mono text-code text-gray-200"><code><span class="font-medium text-gray-50">git clone</span> <span class="text-sky-300" data-empty-setup-target="url"><%= https_url %></span>
-<span class="font-medium text-gray-50">cd</span> <%= repo_dir %>
-<span class="font-medium text-gray-50">touch</span> README.md
-<span class="font-medium text-gray-50">git add</span> README.md
-<span class="font-medium text-gray-50">git commit</span> -m <span class="text-green-300">"initial commit"</span>
-<span class="font-medium text-gray-50">git push</span> -u <span class="text-sky-300">origin <%= push_branch %></span></code></pre>
-        </div>
-      </div>
+      <% new_repo_script = capture do %><span class="code-block-cmd">git clone</span> <span class="code-block-arg" data-empty-setup-target="url"><%= https_url %></span>
+<span class="code-block-cmd">cd</span> <%= repo_dir %>
+<span class="code-block-cmd">touch</span> README.md
+<span class="code-block-cmd">git add</span> README.md
+<span class="code-block-cmd">git commit</span> -m <span class="code-block-str">"initial commit"</span>
+<span class="code-block-cmd">git push</span> -u <span class="code-block-arg">origin <%= push_branch %></span><% end %>
+      <%= render 'shared/code_block', body: new_repo_script %>
     </div>
 
     <%# Push an existing repository %>
-    <div class="js-clone-block">
+    <div>
       <h2 class="section-title mb-2">
         <span class="min-w-0 break-words"><%= t('repos.empty.existing_repository') %></span>
       </h2>
       <p class="mb-3 text-sm text-gray-600"><%= t('repos.empty.existing_repository_hint') %></p>
-      <div class="rounded-lg bg-gray-900">
-        <div class="flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2">
-          <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
-          <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
-          <span class="h-2.5 w-2.5 rounded-full bg-green-400"></span>
-          <span class="ml-2 font-mono text-xs text-gray-500">bash</span>
-          <div class="ml-auto">
-            <%= render 'shared/clipboard_btn',
-                  source_selector: 'pre',
-                  source_container: '.js-clone-block',
-                  btn_class: 'btn-icon btn-icon-sm btn-icon-on-dark -my-2',
-                  icon: :copy, icon_class: 'text-sm', preserve_whitespace: true, success_icon: true,
-                  tooltip_above: true %>
-          </div>
-        </div>
-        <div class="overflow-x-auto rounded-b-lg px-4 py-3.5">
-          <pre class="font-mono text-code text-gray-200"><code><span class="font-medium text-gray-50">git remote add</span> <span class="text-sky-300">origin</span> <span class="text-sky-300" data-empty-setup-target="url"><%= https_url %></span>
-<span class="font-medium text-gray-50">git push</span> -u <span class="text-sky-300">origin <%= push_branch %></span></code></pre>
-        </div>
-      </div>
+      <% existing_repo_script = capture do %><span class="code-block-cmd">git remote add</span> <span class="code-block-arg">origin</span> <span class="code-block-arg" data-empty-setup-target="url"><%= https_url %></span>
+<span class="code-block-cmd">git push</span> -u <span class="code-block-arg">origin <%= push_branch %></span><% end %>
+      <%= render 'shared/code_block', body: existing_repo_script %>
     </div>
   </div>
 </div>

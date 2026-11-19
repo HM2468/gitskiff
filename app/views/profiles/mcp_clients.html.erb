@@ -61,13 +61,7 @@
           </div>
 
           <% if section[:example] %>
-            <div class="relative min-w-0 lg:col-span-3">
-              <pre class="api-docs-example pr-12"><code><%= section[:example].chomp %></code></pre>
-              <div class="absolute top-2 right-2">
-                <%= render 'shared/clipboard_btn', text: section[:example].chomp,
-                      btn_class: 'btn-icon btn-icon-sm btn-icon-overlay' %>
-              </div>
-            </div>
+            <%= render 'shared/code_block', code: section[:example].chomp, extra_class: 'min-w-0 lg:col-span-3' %>
           <% end %>
         </div>
       </section>
