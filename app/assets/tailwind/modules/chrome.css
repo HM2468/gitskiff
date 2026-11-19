@@ -48,21 +48,27 @@ a.repo-tree-file.is-selected {
 }
 a.repo-tree-file.is-selected span { color: inherit; }
 
-/* Theme menu preview: header strip over rail | canvas, per theme */
+/* Theme menu preview: a miniature of the chrome itself — header bar across
+   the top, icon rail below it on the left, canvas on the right — the three
+   surfaces a theme retunes, so each option previews its own look (navy =
+   dark rail, frame = dark rail + dark header, airy = blue cast, classic =
+   neutral). 20px with a 27% header and 36% rail keeps the zones readable;
+   airy's ramp is nudged to its selected blue so the cast still reads at
+   this size next to classic's neutral gray. */
 .theme-swatch {
   --swatch-header: #ffffff;
   flex-shrink: 0;
-  width: 1rem;
-  height: 1rem;
+  width: 1.25rem;
+  height: 1.25rem;
   border: 1px solid var(--color-gray-300);
-  border-radius: 4px;
+  border-radius: 5px;
   background:
-    linear-gradient(var(--swatch-header) 0 30%, transparent 30%),
-    linear-gradient(90deg, var(--swatch-rail) 0 40%, var(--swatch-canvas) 40%);
+    linear-gradient(var(--swatch-header) 0 27%, transparent 27%),
+    linear-gradient(90deg, var(--swatch-rail) 0 36%, var(--swatch-canvas) 36%);
 }
 .theme-swatch[data-swatch="classic"] { --swatch-rail: #eef1f4; --swatch-canvas: #ffffff; }
 .theme-swatch[data-swatch="navy"]    { --swatch-rail: #0f2744; --swatch-canvas: #f4f7fb; }
-.theme-swatch[data-swatch="airy"]    { --swatch-rail: #e9effa; --swatch-canvas: #f5f8fd; }
+.theme-swatch[data-swatch="airy"]    { --swatch-rail: #d3e3fd; --swatch-canvas: #eef4fd; }
 .theme-swatch[data-swatch="frame"]   { --swatch-header: #0f2744; --swatch-rail: #0f2744; --swatch-canvas: #f4f7fb; }
 
 /* Theme switches recolor the chrome smoothly */
