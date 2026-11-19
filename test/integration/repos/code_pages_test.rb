@@ -19,6 +19,7 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
     repo = IntegrationTests::Fixtures.create_repo(team, path: 'code-pages', user: administrator,
                                                         files: { 'docs/guide.txt' => "guide line\n",
                                                                  'src/app.txt' => "app version one\n",
+                                                                 'src/deep/note.txt' => "deep note\n",
                                                                  'bin.dat' => "\x00\x01\x02binary".b })
     IntegrationTests::Fixtures.commit(repo, branch: repo.default_branch, user: administrator,
                                             message: 'itest: bump app',
@@ -57,6 +58,7 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
     sub = tree_json("#{main}/src")
     assert_equal 'src', sub['path']
     assert_equal [ [ 'app.txt', 'src/app.txt' ] ], sub.dig('tree', 'files').map { |f| [ f['name'], f['raw_path'] ] }
+    assert_equal [ [ 'deep', 'src/deep' ] ], sub.dig('tree', 'folders').map { |f| [ f['name'], f['raw_path'] ] }
     assert sub['up_dir']
     assert_equal 'itest: bump app', sub.dig('recent_commit', 'title')
 

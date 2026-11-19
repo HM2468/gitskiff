@@ -55,7 +55,7 @@ module Repos
     end
 
     def serialize_folder(tree_entry)
-      { name: tree_entry.flat_path, raw_path: tree_entry.flat_path,
+      { name: tree_entry.name, raw_path: tree_entry.flat_path,
         is_readonly: repo.path_readonly?(@ref, tree_entry.flat_path) }
     end
 

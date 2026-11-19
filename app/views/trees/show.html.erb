@@ -254,7 +254,7 @@
           <% @tree.dig(:tree, :folders)&.each do |folder| %>
             <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
                  style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
-                 data-path="<%= folder[:name] %>">
+                 data-path="<%= folder[:raw_path] %>">
               <span><%= remix_icon(:folder_fill, extra_class: 'repo-folder-icon') %></span>
               <a data-action="click->repo-sidebar#navigateToFolder"
                  data-path="<%= folder[:raw_path] %>"
