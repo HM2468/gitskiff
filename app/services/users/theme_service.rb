@@ -3,7 +3,8 @@
 module Users
   # Persists and retrieves a user's color theme in Redis — the same storage
   # and lifetime as Users::LocaleService. The theme is rendered as
-  # <html data-theme> and only recolors the app chrome (application.css).
+  # <html data-theme> and only recolors the app chrome (modules/tokens.css
+  # and modules/themes.css).
   #
   # Usage:
   #   svc = Users::ThemeService.new(current_user.id)

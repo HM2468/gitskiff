@@ -1,0 +1,136 @@
+/*  Markdown / Prose — colors are the --md-* tokens (:root defaults in
+    tokens.css; the code-view palettes in themes.css retune them for
+    Markdown files) */
+.prose {
+  --markdown-code-background: var(--md-code-bg);
+  color: var(--md-text);
+  font-size: var(--text-prose);
+  line-height: 1.75;
+  max-width: 65ch;
+}
+.prose.max-w-none { max-width: none; }
+
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.5em;
+  margin-bottom: 0.75em;
+  color: var(--md-heading);
+}
+.prose > :first-child { margin-top: 0; }
+.prose h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid var(--md-border); }
+.prose h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid var(--md-border); }
+.prose h3 { font-size: 1.25em; }
+.prose h4 { font-size: 1em; }
+.prose h5 { font-size: 0.875em; }
+.prose h6 { font-size: 0.85em; color: var(--md-muted); }
+
+.prose p { margin-top: 0; margin-bottom: 1em; }
+
+.prose a { color: var(--md-link); text-decoration: none; }
+.prose a:hover { text-decoration: underline; }
+
+.prose strong { font-weight: 600; color: inherit; }
+.prose em { font-style: italic; }
+
+.prose ul, .prose ol {
+  padding-left: 2em;
+  margin-top: 0;
+  margin-bottom: 1em;
+}
+.prose ul { list-style-type: disc; }
+.prose ol { list-style-type: decimal; }
+.prose li { margin-top: 0.25em; margin-bottom: 0.25em; }
+.prose li > ul, .prose li > ol { margin-top: 0; margin-bottom: 0; }
+
+.prose blockquote {
+  padding: 0 1em;
+  color: var(--md-muted);
+  border-left: 0.25em solid var(--md-border);
+  margin: 0 0 1em 0;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: var(--text-inline-code);
+  background-color: var(--md-code-inline-bg);
+  border-radius: 6px;
+  padding: 0.2em 0.4em;
+  color: var(--md-code-fg);
+}
+
+.prose pre {
+  background-color: var(--markdown-code-background);
+  border-radius: 6px;
+  font-size: var(--text-inline-code);
+  line-height: 1.45;
+  overflow: auto;
+  padding: 1em;
+  margin-bottom: 1em;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  color: inherit;
+  font-size: 1em;
+}
+
+.prose table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border-spacing: 0;
+  margin: 0 0 1em;
+  font-size: inherit;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.prose table th, .prose table td {
+  border: 1px solid var(--md-table-border);
+  padding: 6px 13px;
+  vertical-align: top;
+}
+.prose table th {
+  font-weight: 600;
+}
+.prose table th:not([align]) { text-align: left; }
+.prose table tr { background-color: var(--md-table-bg); }
+.prose table tbody > tr:nth-child(even) { background-color: var(--md-table-stripe); }
+.prose table [align="left"] { text-align: left; }
+.prose table [align="center"] { text-align: center; }
+.prose table [align="right"] { text-align: right; }
+.prose table :is(th, td) > :last-child { margin-bottom: 0; }
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--md-border);
+  margin: 1.5em 0;
+}
+
+.prose img {
+  max-width: 100%;
+  box-sizing: content-box;
+  border-radius: 3px;
+}
+
+.prose details { margin-bottom: 1em; }
+.prose summary { cursor: pointer; font-weight: 600; }
+
+/* Mermaid is rendered outside <pre>, preserving ordinary code-block styles. */
+.prose .markdown-diagram { width: 100%; min-width: 0; max-width: 100%; margin: 0 0 1em; }
+.markdown-diagram-toolbar { position: absolute; right: 12px; bottom: 12px; z-index: 1; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 8%); cursor: default; touch-action: manipulation; }
+.markdown-diagram-toolbar .markdown-diagram-scale { min-width: 5ch; padding-inline: 4px; color: #4b5563; font-size: var(--text-code); font-variant-numeric: tabular-nums; font-weight: 400; }
+.markdown-diagram-toolbar .btn-icon { color: #6b7280; }
+.markdown-diagram-toolbar button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.markdown-diagram-control-divider { width: 1px; height: 16px; margin-inline: 3px; background: #e5e7eb; }
+.markdown-diagram-viewport { position: relative; width: 100%; height: 320px; overflow: hidden; background: white; border: 1px solid #d0d7de; border-radius: 6px; cursor: grab; touch-action: none; user-select: none; }
+.markdown-diagram-viewport.is-panning { cursor: grabbing; }
+.markdown-diagram-viewport:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.markdown-diagram-viewport > svg { display: block; width: 100%; max-width: 100%; height: 100%; font-family: inherit; }
+.prose .markdown-diagram details { margin: 0.5em 0 0; }
+.prose .markdown-diagram summary { font-size: var(--text-prose); }
+.prose .markdown-diagram-error { color: #9a3412; font-size: var(--text-prose); }
+.markdown-mermaid-staging { position: fixed; left: -100000px; top: 0; width: 1280px; visibility: hidden; pointer-events: none; }

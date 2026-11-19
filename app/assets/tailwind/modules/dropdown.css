@@ -1,0 +1,128 @@
+/*  Dropdowns: trigger buttons, floating panels, item rows — and the one
+    elevated surface every shared menu / floating list renders on. */
+@layer components {
+  /*  Dropdown */
+
+  /* Trigger button: icon + label + chevron.
+     Sizing comes from .btn + .btn-md (markup applies `btn btn-md dropdown-trigger`);
+     this class only adds the bordered-filter look — never give it its own height. */
+  .btn.dropdown-trigger {
+    @apply gap-1.5;
+    appearance: none;
+    background-color: var(--btn-outline-bg);
+    border-color: var(--btn-outline-border);
+    color: var(--btn-outline-fg);
+  }
+  .btn.dropdown-trigger:hover:not(:disabled) { background-color: var(--btn-outline-hover-bg); }
+  .btn.dropdown-trigger.active {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  /* Floating panel */
+  .dropdown-menu {
+    @apply absolute mt-1 rounded-xl z-30;
+  }
+  .dropdown-menu-w-sm  { @apply w-48; }
+  .dropdown-menu-w-md  { @apply w-64; }
+  .dropdown-menu-w-lg  { @apply w-80; }
+  .dropdown-menu-w-full { @apply w-full; } /* matches the trigger width */
+
+  /* Single item row inside the panel */
+  .dropdown-item {
+    @apply flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 whitespace-nowrap text-left;
+    position: relative;
+    padding-right: 1.25rem;
+  }
+  .dropdown-item:hover {
+    font-weight: 600;
+    color: var(--color-primary);
+    background-color: var(--color-primary-subtle);
+  }
+  .dropdown-item.selected {
+    font-weight: 600;
+    color: var(--color-primary-hover);
+    background-color: var(--color-primary-subtle);
+  }
+  .dropdown-item.selected::after {
+    content: "";
+    position: absolute;
+    top: 20%;
+    right: 0.25rem;
+    bottom: 20%;
+    width: 0.25rem;
+    border-radius: 9999px;
+    background-color: var(--color-primary);
+  }
+
+  /* Panel header (small label above the list) */
+  .dropdown-header {
+    @apply px-3 py-2 text-xs font-semibold text-gray-500 border-b border-gray-100;
+  }
+
+  /* Inline filter input row at the top of a panel */
+  .dropdown-filter {
+    @apply px-3 py-2 border-b border-gray-100;
+  }
+  .dropdown-filter input {
+    @apply w-full pl-6 pr-2 py-1 text-xs border border-gray-200 rounded
+           focus:outline-none focus:ring-1 focus:ring-blue-400;
+  }
+
+  /* Footer link row at the bottom of a panel */
+  .dropdown-footer {
+    @apply border-t border-gray-100 px-3 py-2 text-center;
+  }
+
+  /* User-select chips: the X badge only shows while the dropdown is open
+     (i.e. its menu is not .hidden), keeping the resting state clean.
+     !important: the button also carries the `flex` utility, and the utilities
+     layer would otherwise override this components-layer rule. */
+  [data-controller~="user-select"]:not(:has([data-dropdown-target="menu"]:not(.hidden))) .user-chip-remove {
+    display: none !important;
+  }
+}
+
+/* One elevated surface for shared menus and independently positioned lists.
+   Unlayered so legacy background/border/shadow utilities cannot dilute it.
+   Position, width, scrolling and portal stacking remain with each component. */
+:root {
+  --dropdown-background: #ffffff;
+  --dropdown-border: #b8c5d4;
+  --dropdown-shadow: 0 16px 40px -12px rgb(15 23 42 / 0.28),
+                     0 4px 12px -4px rgb(15 23 42 / 0.14);
+  --dropdown-hover: #f0f7ff;
+  --dropdown-selected: var(--color-primary-subtle);
+}
+
+.dropdown-menu,
+.dropdown-surface,
+[data-dropdown-target~="menu"],
+[data-ref-selector-target~="panel"],
+[data-repo-sidebar-target~="fileSearchDropdown"],
+.cm-tooltip.cm-tooltip-autocomplete {
+  background: var(--dropdown-background);
+  border: 1px solid var(--dropdown-border);
+  box-shadow: var(--dropdown-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.dropdown-item:not(:disabled):not([aria-disabled="true"]):hover,
+.dropdown-item:not(:disabled):not([aria-disabled="true"]):focus-visible {
+  background-color: var(--dropdown-hover);
+  color: var(--color-primary);
+}
+
+.dropdown-item.selected,
+.dropdown-item.selected:hover,
+.dropdown-item[aria-selected="true"],
+.dropdown-item[aria-selected="true"]:hover {
+  background-color: var(--dropdown-selected);
+  color: var(--color-primary-hover);
+}
+
+.dropdown-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}

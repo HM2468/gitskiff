@@ -1,0 +1,213 @@
+/*  Color themes (Users::ThemeService, <html data-theme>). The token values
+    in tokens.css are "classic"; each theme below only overrides chrome
+    tokens — header, icon rail, mid bar, content canvas — and the --btn-*
+    button tokens, never other content components. Contrast of every pair
+    is WCAG-checked: text >= 4.5:1, rail icons >= 3:1. */
+
+/*  Code view palettes per theme, scoped to .code-theme (blobs/show cards of
+    code and Markdown files, so image / binary pages and Markdown elsewhere
+    keep the defaults): classic stays GitHub light, airy and navy read like
+    VS Code Light Modern, frame like VS Code Dark Modern (and its Markdown
+    preview). Every syntax and text color has >= 4.5:1 on its background. */
+html[data-theme="airy"] .code-theme,
+html[data-theme="navy"] .code-theme {
+  --syn-text: #3b3b3b;
+  --syn-keyword: #0000ff;
+  --syn-function: #795e26;
+  --syn-type: #267f99;
+  --syn-constant: #0000ff;
+  --syn-number: #098658;
+  --syn-string: #a31515;
+  --syn-regexp: #811f3f;
+  --syn-attr: #e50000;
+  --syn-variable: #001080;
+  --syn-tag: #800000;
+  --syn-comment: #008000;
+  --syn-heading: #0000ff;
+  --syn-muted: #6e7681;
+  --code-gutter-fg: #6e7681;
+}
+html[data-theme="airy"] .code-theme {
+  --md-border: #d8e1ee;
+  --md-code-bg: #f2f6fc;
+  --md-table-border: #d8e1ee;
+  --md-table-stripe: #f5f8fd;
+  --md-copy-hover-bg: #e8effa;
+  --code-border: #d8e1ee;
+  --code-gutter-border: #d8e1ee;
+  --code-gutter-active-fg: var(--color-primary);
+  --code-line-hover-bg: #f3f7fd;
+  --code-line-selected-bg: #e3edfd;
+  --code-indent-guide: #dde6f3;
+  --code-header-bg: #f5f8fd;
+  --code-header-hover-bg: #e8effa;
+}
+html[data-theme="navy"] .code-theme {
+  --md-heading: #0f2744;
+  --md-code-bg: #f3f6fa;
+  --md-table-stripe: #f4f7fb;
+  --md-copy-hover-bg: #e6ecf3;
+  --code-gutter-active-fg: #0f2744;
+  --code-line-hover-bg: #f2f5f9;
+  --code-line-selected-bg: #e6eef8;
+  --code-indent-guide: #e1e8f0;
+  --code-header-bg: #f4f7fb;
+  --code-header-hover-bg: #e6ecf3;
+}
+html[data-theme="frame"] .code-theme {
+  --md-text: #cccccc;
+  --md-heading: #e5e5e5;
+  --md-muted: #9d9d9d;
+  --md-link: #4daafc;
+  --md-border: #3c3c3c;
+  --md-code-bg: #181818;
+  --md-code-fg: #d4d4d4;
+  --md-code-inline-bg: rgb(110 118 129 / 0.4);
+  --md-table-border: #3c3c3c;
+  --md-table-bg: #1f1f1f;
+  --md-table-stripe: #262626;
+  --md-copy-fg: #9d9d9d;
+  --md-copy-hover-fg: #e5e5e5;
+  --md-copy-hover-bg: #2a2d2e;
+  --syn-text: #d4d4d4;
+  --syn-keyword: #569cd6;
+  --syn-function: #dcdcaa;
+  --syn-type: #4ec9b0;
+  --syn-constant: #569cd6;
+  --syn-number: #b5cea8;
+  --syn-string: #ce9178;
+  --syn-regexp: #d16969;
+  --syn-attr: #9cdcfe;
+  --syn-variable: #9cdcfe;
+  --syn-tag: #569cd6;
+  --syn-comment: #6a9955;
+  --syn-heading: #569cd6;
+  --syn-muted: #8b949e;
+  --syn-deleted-fg: #ffa198;
+  --syn-deleted-bg: rgb(248 81 73 / 0.15);
+  --syn-inserted-fg: #7ee787;
+  --syn-inserted-bg: rgb(63 185 80 / 0.15);
+  --code-bg: #1f1f1f;
+  --code-border: #2b2b2b;
+  --code-gutter-bg: #1f1f1f;
+  --code-gutter-fg: #858585;
+  --code-gutter-active-fg: #cccccc;
+  --code-gutter-border: #2b2b2b;
+  --code-line-hover-bg: #262626;
+  --code-line-selected-bg: #2a3442;
+  --code-indent-guide: #404040;
+  --code-selection: #264f78;
+  --code-header-bg: #181818;
+  --code-header-fg: #e5e5e5;
+  --code-header-fg-muted: #9d9d9d;
+  --code-header-hover-bg: #2a2d2e;
+}
+
+html[data-theme="navy"] {
+  --repo-folder-icon: #3a6ea5;
+  --repo-folder-name: #1d3b5f;
+  --repo-folder-row-name: #1d3b5f;
+  --kb-folder-icon: #c2721b;
+  --kb-folder-name: #1d3b5f;
+  /* Accent buttons take the rail navy; neutral hovers the cool chrome tint */
+  --btn-accent-bg: #0f2744;
+  --btn-accent-hover-bg: #1d3b5f;
+  --btn-secondary-hover-bg: #f4f7fb;
+  --btn-outline-hover-bg: #f4f7fb;
+  --btn-subtle-bg: #eef2f7;
+  --btn-subtle-hover-bg: #e1e8f0;
+  --btn-tint-bg: #e8eef6;
+  --btn-tint-hover-bg: #d9e3ef;
+  --btn-tint-fg: #0f2744;
+  --btn-ghost-hover-bg: #eef2f7;
+  --btn-icon-hover-bg: #eef2f7;
+  --btn-black-bg: #0f2744;
+  --btn-black-hover-bg: #1d3b5f;
+  --app-canvas-bg: #f4f7fb;
+  --app-content-bg: #f4f7fb;
+  --app-sidebar-bg: #0f2744;
+  --app-midbar-bg: #ffffff;
+  --app-nav-hover-bg: #eef2f7;
+  --app-rail-fg: rgb(255 255 255 / 0.72);
+  --app-rail-hover-bg: rgb(255 255 255 / 0.10);
+  --app-rail-hover-fg: #ffffff;
+  --app-rail-selected-bg: rgb(255 255 255 / 0.16);
+  --app-rail-selected-fg: #ffffff;
+}
+
+html[data-theme="airy"] {
+  --repo-folder-icon: #4a8fe8;
+  --repo-folder-row-name: var(--color-primary);
+  --kb-folder-icon: var(--color-amber-600);
+  --kb-folder-name: var(--color-primary);
+  /* Accent stays the primary blue; neutral surfaces take the airy tint */
+  --btn-secondary-hover-bg: #f5f8fd;
+  --btn-outline-hover-bg: #f5f8fd;
+  --btn-outline-border: #8e9cb3;
+  --btn-subtle-bg: #e8effa;
+  --btn-subtle-hover-bg: #dbe5f5;
+  --btn-tint-bg: #eaf1fc;
+  --btn-tint-hover-bg: #dde8fb;
+  --btn-ghost-hover-bg: #e8effa;
+  --btn-icon-hover-bg: #e8effa;
+  --btn-icon-outline-border: #d8e1ee;
+  --btn-icon-outline-hover-border: #b9c7dc;
+  --app-canvas-bg: #f5f8fd;
+  --app-content-bg: #f5f8fd;
+  --app-panel-border: #d8e1ee;
+  --app-sidebar-bg: #e9effa;
+  --app-midbar-bg: #ffffff;
+  --app-nav-hover-bg: #edf2fa;
+  --app-rail-fg: #57606a;
+  --app-rail-hover-bg: #dbe5f5;
+  --app-rail-selected-bg: #d3e3fd;
+}
+
+html[data-theme="frame"] {
+  --repo-folder-icon: #3a6ea5;
+  --repo-folder-name: #1d3b5f;
+  --repo-folder-row-name: #1d3b5f;
+  --kb-folder-icon: #c2721b;
+  --kb-folder-name: #1d3b5f;
+  --btn-accent-bg: #0f2744;
+  --btn-accent-hover-bg: #1d3b5f;
+  --btn-secondary-hover-bg: #f4f7fb;
+  --btn-outline-hover-bg: #f4f7fb;
+  --btn-subtle-bg: #eef2f7;
+  --btn-subtle-hover-bg: #e1e8f0;
+  --btn-tint-bg: #e8eef6;
+  --btn-tint-hover-bg: #d9e3ef;
+  --btn-tint-fg: #0f2744;
+  --btn-ghost-hover-bg: #eef2f7;
+  --btn-icon-hover-bg: #eef2f7;
+  --btn-black-bg: #0f2744;
+  --btn-black-hover-bg: #1d3b5f;
+  --app-canvas-bg: #f4f7fb;
+  --app-content-bg: #f4f7fb;
+  --app-sidebar-bg: #0f2744;
+  --app-midbar-bg: #ffffff;
+  --app-nav-hover-bg: #eef2f7;
+  --app-rail-fg: rgb(255 255 255 / 0.72);
+  --app-rail-hover-bg: rgb(255 255 255 / 0.10);
+  --app-rail-hover-fg: #ffffff;
+  --app-rail-selected-bg: rgb(255 255 255 / 0.16);
+  --app-rail-selected-fg: #ffffff;
+  --app-header-bg: #0f2744;
+  --app-header-border: #0f2744;
+  --app-header-fg: #ffffff;
+  --app-header-fg-muted: rgb(255 255 255 / 0.72);
+  --app-header-fg-faint: rgb(255 255 255 / 0.56);
+  --app-header-link-hover: #ffffff;
+  --app-header-badge-border: rgb(255 255 255 / 0.32);
+  --app-header-control-fg: rgb(255 255 255 / 0.72);
+  --app-header-hover-bg: rgb(255 255 255 / 0.10);
+  --app-header-control-bg: rgb(255 255 255 / 0.12);
+  --app-header-control-hover-bg: rgb(255 255 255 / 0.20);
+}
+
+/* Only the wordmark on the dark bar turns light; auth and landing pages
+   keep the brand colors on their light ground. */
+html[data-theme="frame"] #gs-header {
+  --brand-git-color: #ffffff;
+  --brand-skiff-gradient: linear-gradient(135deg, #ffffff 0%, #f97316 100%);
+}

@@ -29,7 +29,7 @@
 
 <%# An in-flow column of the app shell, right under the header: the shell
     has the viewport's remaining height and only its content panes scroll,
-    so the rail never moves (application.css "App shell"). %>
+    so the rail never moves (modules/shell.css "App shell"). %>
 <aside id="gs-namespace-sidebar" class="gs-sidebar-panel">
   <nav class="space-y-1 px-2">
     <% ns_items.each do |item| %>
@@ -39,7 +39,7 @@
         <%= link_to item_url,
               aria: { label: item[:label], current: ('page' if is_active) },
               class: "gs-sidebar-link group relative flex items-center justify-center rounded-lg text-xs font-medium transition-colors #{'is-selected' if is_active}" do %>
-          <%# Colors come from the --app-rail-* tokens (application.css) %>
+          <%# Colors come from the --app-rail-* tokens (modules/tokens.css) %>
           <span class="flex h-7 w-7 items-center justify-center text-xl">
             <% if item[:icon] == :ticket %>
               <%= svg_icon(:ticketfill, size: 20) %>

@@ -1,0 +1,9 @@
+/* Line breaking: text wraps at spaces; only a word or URL too long for its
+   box is broken. Never use break-all on prose (it splits ordinary words);
+   it is only for spaceless strings such as fingerprints and hashes. */
+@layer base {
+  body { overflow-wrap: break-word; }
+  /* Native checkboxes, radios and ranges take the theme's control accent
+     (inherited, so never set accent-* utilities on a control) */
+  :root { accent-color: var(--control-accent); }
+}

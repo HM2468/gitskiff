@@ -1,7 +1,7 @@
 module UiComponentsHelper
   include UiIconsHelper
 
-  # Design tokens (defined as CSS custom properties in application.css :root)
+  # Design tokens (defined as CSS custom properties in modules/tokens.css)
   #
   #   --color-primary       #0969da   Primer accent blue (links, primary buttons)
   #   --color-primary-hover #0860ca   darker hover shade
@@ -437,7 +437,7 @@ module UiComponentsHelper
   private
 
   # Input components
-  # Base styles live in app/assets/tailwind/application.css:
+  # Base styles live in app/assets/tailwind/modules/forms.css:
   #   .form-input / .form-input-sm / .form-input-lg / .form-input-error
   #   .form-textarea / .form-label / .form-hint / .form-error-msg
   # Helpers here only assemble class names and HTML structure.

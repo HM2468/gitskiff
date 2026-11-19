@@ -1,0 +1,191 @@
+/*  Design tokens — every CSS custom property the app styles read.
+    The unlayered :root below holds the chrome / button / folder / syntax /
+    code / Markdown variables ("classic", the default look); themes.css
+    overrides them per theme. The @layer components :root at the end holds
+    the semantic colors and the shared control heights. */
+
+/*  App chrome (global)
+   The header (#gs-header) and the icon-rail sidebar (#gs-namespace-sidebar)
+   read their geometry and surface tones
+   from these tokens so the whole app shifts together. Rules sit outside
+   @layer on purpose: the markup still carries w-24 / bg-* utilities, and
+   unlayered rules beat the utilities layer. */
+:root {
+  /* 56px rail: 40px icon buttons + 8px breathing room each side */
+  --app-sidebar-width: 3.5rem;
+  --app-midbar-width: 15rem;
+  --app-header-height: 3rem;
+  --app-content-padding: clamp(1rem, 2.5vw, 2rem);
+  /* Neutral surfaces keep code and status colors visually stable. The whole
+     chrome sits on the Primer gray ramp already used by the code surfaces
+     (diff/repo css): canvas #f6f8fa, hover #eaeef2, border #d0d7de — one
+     cool-gray family, no slate cast mixing in. The icon rail reads one step
+     deeper than the mid bar so it registers as chrome, not content. */
+  --app-canvas-bg: #f6f8fa;
+  --app-content-bg: #ffffff;
+  --app-panel-bg: #ffffff;
+  --app-panel-border: #d0d7de;
+  --app-sidebar-bg: #eef1f4;
+  --app-midbar-bg: #f6f8fa;
+  /* Mid bar row hover (selected rows use the primary tint in every theme) */
+  --app-nav-hover-bg: #e8edf2;
+  --app-nav-hover-fg: #1f2937;
+  /* Icon rail (#gs-namespace-sidebar) */
+  --app-rail-fg: var(--color-gray-500);
+  --app-rail-hover-bg: var(--app-nav-hover-bg);
+  --app-rail-hover-fg: var(--color-primary);
+  --app-rail-selected-bg: var(--color-primary-subtle);
+  --app-rail-selected-fg: var(--color-primary);
+  /* Header bar itself — never its dropdown menus, which stay light */
+  --app-header-bg: var(--app-panel-bg);
+  --app-header-border: var(--app-panel-border);
+  --app-header-fg: var(--color-gray-900);
+  --app-header-fg-muted: var(--color-gray-500);
+  --app-header-fg-faint: var(--color-gray-400);
+  --app-header-link-hover: var(--color-primary);
+  --app-header-badge-border: var(--color-gray-300);
+  --app-header-control-fg: var(--color-gray-600);
+  --app-header-hover-bg: var(--color-gray-100);
+  --app-header-control-bg: var(--color-gray-200);
+  --app-header-control-hover-bg: var(--color-gray-300);
+  --brand-git-color: #1e3a6e;
+  --brand-skiff-gradient: linear-gradient(135deg, #1e3a6e 0%, #e8440a 100%);
+  /* Buttons (.btn-* / .btn-icon-* variants). Classic = the pre-theme look;
+     danger stays semantic (--color-danger) in every theme. */
+  --btn-accent-bg: var(--color-primary);
+  --btn-accent-hover-bg: var(--color-primary-hover);
+  --btn-accent-fg: #ffffff;
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-hover-bg: var(--color-gray-50);
+  --btn-outline-bg: #ffffff;
+  --btn-outline-hover-bg: var(--color-gray-50);
+  --btn-outline-border: var(--color-gray-400);
+  --btn-outline-fg: var(--color-gray-700);
+  --btn-subtle-bg: var(--color-gray-100);
+  --btn-subtle-hover-bg: var(--color-gray-200);
+  --btn-subtle-fg: var(--color-gray-700);
+  --btn-tint-bg: var(--color-blue-50);
+  --btn-tint-hover-bg: var(--color-blue-100);
+  --btn-tint-fg: var(--color-primary);
+  --btn-ghost-fg: var(--color-gray-600);
+  --btn-ghost-hover-bg: var(--color-gray-100);
+  --btn-ghost-hover-fg: var(--color-gray-900);
+  --btn-black-bg: var(--color-gray-900);
+  --btn-black-hover-bg: var(--color-gray-800);
+  --btn-black-fg: #ffffff;
+  --btn-icon-fg: var(--color-gray-400);
+  --btn-icon-hover-fg: var(--color-gray-700);
+  --btn-icon-hover-bg: var(--color-gray-100);
+  --btn-icon-outline-border: var(--color-gray-200);
+  --btn-icon-outline-hover-border: var(--color-gray-300);
+  --btn-icon-outline-fg: var(--color-gray-600);
+  --btn-icon-strong-fg: var(--color-gray-700);
+  --btn-danger-hover-bg: var(--color-red-50);
+  --btn-danger-hover-border: var(--color-red-200);
+  --btn-focus-ring: var(--color-primary);
+  /* Selected form controls: switch "on", checked checkboxes / radios
+     (accent-color below). Follows the accent buttons in every theme. */
+  --control-accent: var(--btn-accent-bg);
+  --switch-off-bg: var(--color-gray-200);
+  /* Folders in trees and listings (.repo-folder-* / .kb-folder-*). Repo
+     folders read as code (blue), knowledge-base folders as documents
+     (amber); themes retune both families, never merge them. */
+  --repo-folder-icon: #54aeff;
+  --repo-folder-name: var(--color-primary);          /* file tree */
+  --repo-folder-row-name: var(--color-gray-700);     /* directory listing */
+  --kb-folder-icon: var(--color-amber-500);
+  --kb-folder-name: var(--color-gray-700);
+  /* Syntax roles of the Rouge palette (.highlight rules in repo.css). These
+     defaults — GitHub light — are what Markdown code blocks, diffs and
+     blame always use; only the code view (.code-view) retunes them. */
+  --syn-text: #24292f;
+  --syn-keyword: #cf222e;
+  --syn-function: #6639ba;
+  --syn-type: #6639ba;
+  --syn-constant: #0550ae;
+  --syn-number: #0550ae;
+  --syn-string: #0a3069;
+  --syn-regexp: #116329;
+  --syn-attr: #116329;
+  --syn-variable: #953800;
+  --syn-tag: #0550ae;
+  --syn-comment: #59636e;
+  --syn-heading: #0550ae;
+  --syn-muted: #59636e;
+  --syn-deleted-fg: #82071e;
+  --syn-deleted-bg: #ffebe9;
+  --syn-inserted-fg: #116329;
+  --syn-inserted-bg: #dafbe1;
+  /* Code view (blobs/show, repo.css "Code view"): editor surface, gutter,
+     line states, indent guides and the file header bar */
+  --code-bg: #ffffff;
+  --code-border: #d0d7de;
+  --code-gutter-bg: #ffffff;
+  --code-gutter-fg: #8c959f;
+  --code-gutter-active-fg: #24292f;
+  --code-gutter-border: #d0d7de;
+  --code-line-hover-bg: #f6f8fa;
+  --code-line-selected-bg: #fff8c5;
+  --code-indent-guide: #eaeef2;
+  --code-selection: rgb(84 174 255 / 0.35);
+  --code-header-bg: #f6f8fa;
+  --code-header-fg: #1f2328;
+  --code-header-fg-muted: #57606a;
+  --code-header-hover-bg: #eaeef2;
+  /* Markdown body (.prose) and its code-block copy button (repo.css) */
+  --md-text: #24292f;
+  --md-heading: #1f2328;
+  --md-muted: #6e7781;
+  --md-link: var(--color-primary);
+  --md-border: #d0d7de;
+  --md-code-bg: #f1f3f5;
+  --md-code-fg: #24292f;
+  --md-code-inline-bg: rgb(175 184 193 / 0.2);
+  --md-table-border: #d1d9e0;
+  --md-table-bg: #ffffff;
+  --md-table-stripe: #f6f8fa;
+  --md-copy-fg: #57606a;
+  --md-copy-hover-fg: #24292f;
+  --md-copy-hover-bg: #eaeef2;
+}
+
+@layer components {
+  /*  Design tokens */
+  /*
+   * --color-primary:       #0969da  — Primer accent blue (links, primary buttons)
+   * --color-primary-hover: #0860ca  — darker hover shade
+   * --color-primary-subtle:#ddf4ff  — Primer accent.subtle tint (selected nav rows, diff hunk headers)
+   * --color-accent:        #f97316  — brand accent orange (repo nav active rail; the "Skiff" brand tail)
+   * --color-success:       #1a7f37  — Primer success green (verified badges, copy success)
+   * --color-danger:        #cf222e  — Primer danger red (danger buttons, form errors)
+   * --color-danger-hover:  #a40e26  — darker danger hover shade
+   * --color-warning:       #9a6700  — Primer attention amber (reserved for the status-badge pass)
+   * --color-info:          same as --color-primary (informative accents)
+   * --border-default:      #9ca3af  — gray-400 (buttons, inputs)
+   * --input-focus-border:  same as --color-primary (focused input/search border)
+   * --input-focus-ring:    #dbeafe  — light blue ring on focused input/search (blue-100)
+   */
+  :root {
+    --color-primary:        #0969da;
+    --color-primary-hover:  #0860ca;
+    --color-primary-subtle: #ddf4ff;
+    --color-accent:         #f97316;
+    --color-success:        #1a7f37;
+    --color-danger:         #cf222e;
+    --color-danger-hover:   #a40e26;
+    --color-warning:        #9a6700;
+    --color-info:           var(--color-primary);
+    --border-default:       #9ca3af;
+    --input-focus-border:   var(--color-primary);
+    --input-focus-ring:     #dbeafe;
+    /* Single source of truth for the height of every inline control:
+       buttons, icon buttons, inputs, selects, dropdown triggers, search
+       boxes. Values match the historical .btn heights (text + py + border)
+       so buttons keep their exact size. Change these three values to
+       retune the whole app. Never hardcode h-8/h-9/h-10 or vertical
+       padding on a control in a view. */
+    --control-height-sm:   1.625rem;  /* 26px */
+    --control-height:      1.875rem;  /* 30px (md, default) */
+    --control-height-lg:   2.125rem;  /* 34px */
+  }
+}

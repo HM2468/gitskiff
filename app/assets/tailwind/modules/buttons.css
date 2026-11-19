@@ -1,0 +1,164 @@
+/*  Buttons — one shared system (CLAUDE.md §16): .btn / .btn-icon with size
+    and variant classes. Colors come only from the --btn-* tokens (tokens.css
+    and the theme blocks in themes.css), so a theme recolors every button. */
+@layer components {
+  /* border is always reserved (transparent by default) so variants that add a
+     visible border (btn-secondary, btn-danger-outline, ...) render at the same
+     height as variants that don't — never add/remove `border` on a case-by-case
+     basis in a view, override `border-color` on a variant instead. */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 font-medium rounded-md
+           text-sm px-4 border border-transparent
+           transition-colors focus:outline-none
+           disabled:opacity-50 disabled:cursor-not-allowed;
+    height: var(--control-height);
+  }
+  .btn-sm  { @apply text-xs px-3; height: var(--control-height-sm); }
+  .btn-md  { @apply text-sm px-4; height: var(--control-height); }
+  .btn-lg  { @apply text-sm px-5; height: var(--control-height-lg); }
+
+  /*  Variants — colors only, every one from the --btn-* tokens (:root and
+      the theme blocks), so a theme recolors all buttons at once. Sizes
+      above never vary per variant or theme. Hover is skipped while
+      disabled, which keeps a disabled button visibly inert. Pick a
+      variant; never add color utilities to a .btn / .btn-icon in markup.
+        primary        the one main action of a view (filled accent)
+        secondary      accent outline (cancel, alternative actions)
+        outline        neutral bordered (toolbar, "Add file", filter tabs)
+        subtle         neutral filled ("Add field" rows)
+        tint           accent tint (inline counters linking to a view)
+        ghost          no chrome until hover
+        black          strongest neutral (selected filter tab)
+        danger / danger-outline   destructive actions */
+  .btn-primary   { background-color: var(--btn-accent-bg); color: var(--btn-accent-fg); }
+  .btn-primary:hover:not(:disabled) { background-color: var(--btn-accent-hover-bg); }
+  .btn-secondary {
+    background-color: var(--btn-secondary-bg);
+    border-color: var(--btn-accent-bg);
+    color: var(--btn-accent-bg);
+  }
+  .btn-secondary:hover:not(:disabled) { background-color: var(--btn-secondary-hover-bg); }
+  .btn-outline {
+    background-color: var(--btn-outline-bg);
+    border-color: var(--btn-outline-border);
+    color: var(--btn-outline-fg);
+  }
+  .btn-outline:hover:not(:disabled) { background-color: var(--btn-outline-hover-bg); }
+  .btn-subtle   { background-color: var(--btn-subtle-bg); color: var(--btn-subtle-fg); }
+  .btn-subtle:hover:not(:disabled) { background-color: var(--btn-subtle-hover-bg); }
+  .btn-tint     { background-color: var(--btn-tint-bg); color: var(--btn-tint-fg); }
+  .btn-tint:hover:not(:disabled) { background-color: var(--btn-tint-hover-bg); }
+  .btn-ghost    { background-color: transparent; color: var(--btn-ghost-fg); }
+  .btn-ghost:hover:not(:disabled) { background-color: var(--btn-ghost-hover-bg); color: var(--btn-ghost-hover-fg); }
+  .btn-black {
+    background-color: var(--btn-black-bg);
+    border-color: var(--btn-black-bg);
+    color: var(--btn-black-fg);
+  }
+  .btn-black:hover:not(:disabled) { background-color: var(--btn-black-hover-bg); border-color: var(--btn-black-hover-bg); }
+  .btn-danger   { background-color: var(--color-danger); color: var(--btn-accent-fg); }
+  .btn-danger:hover:not(:disabled) { background-color: var(--color-danger-hover); }
+  .btn-danger-outline {
+    background-color: var(--btn-secondary-bg);
+    color: var(--color-danger);
+    border-color: currentColor;
+  }
+  .btn-danger-outline:hover:not(:disabled) { background-color: var(--btn-danger-hover-bg); color: var(--color-danger-hover); }
+
+  /*  Split button: the arrow segment after a .btn whose right corners are
+      squared; a translucent divider works on every filled variant. */
+  .btn-split-end {
+    @apply px-2 rounded-l-none;
+    border-left-color: rgb(255 255 255 / 0.3);
+  }
+
+  /*  Icon-only square buttons (copy/edit/delete/download/close triggers).
+      Sizes align to the same 4px scale used across the app's existing
+      hand-rolled icon buttons (w-7/h-8/h-9), so migrating them here is a
+      pure class-string swap with no visual size change. */
+  .btn-icon {
+    @apply inline-flex items-center justify-center rounded-md border border-transparent
+           transition-colors focus:outline-none flex-shrink-0
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-icon-sm { @apply text-sm;   height: var(--control-height-sm); width: var(--control-height-sm); }
+  .btn-icon-md { @apply text-base; height: var(--control-height);    width: var(--control-height); }
+  .btn-icon-lg { @apply text-base; height: var(--control-height-lg); width: var(--control-height-lg); }
+  /*  Icon variants (same token rules as the text variants):
+        ghost            muted icon, chrome on hover (copy, close, menu)
+        on-dark          ghost for dark surfaces (terminal-style code blocks)
+        outline          neutral bordered (edit beside a form row)
+        strong-outline   dark bordered (add / reorder controls)
+        danger           red bordered (destructive)
+      Modifier: btn-icon-hover-danger turns any icon button red on hover
+      (remove / delete that should stay quiet until pointed at). */
+  .btn-icon-ghost { color: var(--btn-icon-fg); }
+  .btn-icon-ghost:hover:not(:disabled) { color: var(--btn-icon-hover-fg); background-color: var(--btn-icon-hover-bg); }
+  .btn-icon-on-dark { color: var(--color-gray-400); }
+  .btn-icon-on-dark:hover:not(:disabled) { color: var(--color-gray-100); background-color: rgb(255 255 255 / 0.10); }
+  .btn-icon-outline { border-color: var(--btn-icon-outline-border); color: var(--btn-icon-outline-fg); }
+  .btn-icon-outline:hover:not(:disabled) {
+    border-color: var(--btn-icon-outline-hover-border);
+    background-color: var(--btn-outline-hover-bg);
+  }
+  .btn-icon-strong-outline { border-color: var(--btn-black-bg); color: var(--btn-icon-strong-fg); }
+  .btn-icon-strong-outline:hover:not(:disabled) { background-color: var(--btn-outline-hover-bg); }
+  .btn-icon-danger {
+    color: var(--color-danger);
+    border-color: currentColor;
+  }
+  .btn-icon-danger:hover:not(:disabled) { color: var(--color-danger-hover); background-color: var(--btn-danger-hover-bg); }
+  .btn-icon-hover-danger:hover:not(:disabled) {
+    color: var(--color-danger);
+    background-color: var(--btn-danger-hover-bg);
+  }
+  .btn-icon-outline.btn-icon-hover-danger:hover:not(:disabled) { border-color: var(--btn-danger-hover-border); }
+
+  /*  Keyboard focus: an outline, so it never changes a button's size */
+  .btn:focus-visible,
+  .btn-icon:focus-visible {
+    outline: 2px solid var(--btn-focus-ring);
+    outline-offset: 1px;
+  }
+
+  /*  Shared submission-debounce busy state (lib/debounce.js): while the
+      request of a data-debounce form is in flight its trigger button
+      carries [data-submitting] and overlays a spinner. The label stays in place — the disabled
+      opacity dims it and the spinner centers over it, so the button keeps
+      its exact width and nothing shifts around it. */
+  .btn[data-submitting],
+  .btn-icon[data-submitting] {
+    position: relative;
+  }
+  .btn[data-submitting]::after,
+  .btn-icon[data-submitting]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    animation: submit-spin 0.6s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn[data-submitting]::after,
+    .btn-icon[data-submitting]::after {
+      animation-duration: 1.5s;
+    }
+  }
+
+  @keyframes submit-spin {
+    to { transform: rotate(360deg); }
+  }
+}
+
+/* Icons inside .btn inherit the line-height of text-size utilities
+   (e.g. text-base → 24px), which silently grows the button past the standard
+   .btn height. Pin every icon to its glyph box so all buttons stay equal
+   height — outside @layer to beat the line-height set by text-* utilities. */
+.btn i {
+  line-height: 1;
+}

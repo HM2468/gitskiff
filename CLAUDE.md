@@ -216,7 +216,7 @@ Before writing any form control or common UI element, check `app/views/shared/` 
 
 ### 8. Unified control height — never hardcode heights on inline controls
 
-All single-line controls (buttons, icon buttons, text inputs, selects, dropdown triggers, search boxes) share one height system, defined by three CSS variables in `app/assets/tailwind/application.css` `:root`:
+All single-line controls (buttons, icon buttons, text inputs, selects, dropdown triggers, search boxes) share one height system, defined by three CSS variables in the `:root` block of `app/assets/tailwind/modules/tokens.css`:
 
 ```css
 --control-height-sm  /* 26px */
@@ -270,14 +270,14 @@ Layouts are often eyeballed in Chinese, where labels are 2–4 characters. The s
 
 - **Narrow containers** (mid bar `w-64`, sidebars, dropdown menus, table cells): never place more than **two** text-bearing boxes side by side; put action links, filter cards and nav items **one per row**, full width (icon + label + optional count/chevron).
 - **Labels must not silently truncate**: UI labels (buttons, nav items, headings, card titles) wrap (`min-w-0 flex-1 break-words`) rather than `truncate`. Reserve `truncate` for user-supplied data (names, titles, paths) and always add a `title=` tooltip there.
-- **Line breaking is global**: `body { overflow-wrap: break-word }` in `application.css` wraps text at spaces and breaks only over-long words / URLs. Never add `break-all` to prose (names, descriptions, emails, links) — it splits ordinary words mid-word; it is only for spaceless strings (fingerprints, hashes).
+- **Line breaking is global**: `body { overflow-wrap: break-word }` in `app/assets/tailwind/modules/base.css` wraps text at spaces and breaks only over-long words / URLs. Never add `break-all` to prose (names, descriptions, emails, links) — it splits ordinary words mid-word; it is only for spaceless strings (fingerprints, hashes).
 - **Buttons and badges**: no fixed widths (`w-24` etc.) on anything that contains text; let them size to content (`.btn` padding) and allow the row to wrap (`flex-wrap`).
 - **Grids of text cards**: only use 3+ columns when the container is wide (main content area); in side panels use `grid-cols-1` or at most `grid-cols-2` with short numeric content.
 - When reviewing a layout, mentally substitute the English label and a ~40% longer Russian one; if either would clip or overflow, redesign.
 
-### 12. Typography — every font size and family lives in `application.css`
+### 12. Typography — every font size and family lives in `modules/typography.css`
 
-All font sizes and families are defined once in `app/assets/tailwind/application.css`; everything else (views, helpers, JS templates, `repo.css` / `diff.css` / `api_doc.css`) only references them:
+All font sizes and families are defined once in `app/assets/tailwind/modules/typography.css`; everything else (views, helpers, JS templates, `repo.css` / `diff.css` / `api_doc.css`, the other modules) only references them. CSS structure: `app/assets/tailwind/application.css` is a pure import manifest — the design system lives in `app/assets/tailwind/modules/` (typography, base, prose, tokens, themes, chrome, forms, dropdown, navigation, shared, buttons, tooltips, editor, shell), and import order is the cascade order of the compiled sheet.
 
 - **Tokens** — the `@theme` block: `--font-mono`, plus custom sizes on top of the default Tailwind scale (`text-xs` 12px, `text-sm` 14px, `text-base` 16px, `text-xl` 20px …):
 
@@ -304,11 +304,11 @@ All font sizes and families are defined once in `app/assets/tailwind/application
 
 Rules:
 - **Never** use arbitrary sizes (`text-[11px]`, `text-[0.8rem]`) or inline `style="font-size: …"` / `font-family` in views, helpers or JS templates — use a utility, token or role class. A size that doesn't fit the scale gets a new token in `@theme` first.
-- CSS files other than `application.css` use `var(--text-*)` / `var(--font-mono)`, never literal `px` / `rem` sizes or font stacks. Relative `em` sizing is only allowed through `--text-inline-code`.
+- CSS files other than `modules/typography.css` use `var(--text-*)` / `var(--font-mono)`, never literal `px` / `rem` sizes or font stacks. Relative `em` sizing is only allowed through `--text-inline-code`.
 - `text-xs` is for secondary information only — never for labels, primary content or anything the user must read to fill a form; `text-2xs` never for readable text.
 - Control text sizes come from the control classes (`.btn-*`, `.form-input`), see §8.
 - Exempt: mailer views (`app/views/dispatcher/mailer/`, `layouts/*mailer*`) — email clients need inline styles; SVG illustration attributes (`<text font-size=…>` in error-page artwork); icon-font declarations (`font-family: remixicon`).
-- To retune typography app-wide, change the tokens / role classes in `application.css` — nothing else.
+- To retune typography app-wide, change the tokens / role classes in `modules/typography.css` — nothing else.
 
 ### 13. Page maximum width
 
@@ -325,19 +325,19 @@ Page containers globally use Tailwind's `max-w-7xl` for their maximum width. Do 
 
 ### 15. Color themes — chrome and button colors come from tokens only
 
-Themes: `classic` (default, the original look), `navy` (dark icon rail), `airy` (light blue-tinted chrome), `frame` (dark header + rail). Every value lives in `app/assets/tailwind/application.css`: the `:root` block is classic, `html[data-theme="…"]` blocks override it.
+Themes: `classic` (default, the original look), `navy` (dark icon rail), `airy` (light blue-tinted chrome), `frame` (dark header + rail). Every value lives in `app/assets/tailwind/modules/`: the `:root` block in `tokens.css` is classic, the `html[data-theme="…"]` blocks in `themes.css` override it.
 
-- **What a theme may change**: only the chrome tokens (`--app-*`: header, icon rail, mid bar, content canvas), the button tokens (`--btn-*`, §16, which `--control-accent` — switches, checkboxes, radios — follows) and the folder tokens (`--repo-folder-*` / `--kb-folder-*`). Folder icons and names in repo trees / listings and knowledge-base trees use `.repo-folder-icon` / `.repo-folder-name` (tree) / `.repo-folder-row-name` (listing) and `.kb-folder-icon` / `.kb-folder-name` — never a color utility or hex; repo folders stay the blue family and KB folders the amber family in every theme. The file view (`blobs/show`) of code and Markdown files follows the theme too, through the `--code-*` (editor surface, gutter, line states, indent guides, header bar), `--syn-*` (syntax roles) and `--md-*` (Markdown body) tokens, overridden only inside `.code-theme` — classic = GitHub light, airy / navy = VS Code Light Modern, frame = VS Code Dark Modern. The `.highlight` rules (`repo.css`) and `.prose` rules (`application.css`) read those tokens only, never hex; their `:root` defaults are what everything outside `.code-theme` uses. Forms, badges, diffs, blame and Markdown elsewhere (README, wiki, KB, comments) never change per theme; the primary link color `--color-primary` and the semantic colors (`--color-success` / `-danger` / `-warning`) stay the same in every theme.
+- **What a theme may change**: only the chrome tokens (`--app-*`: header, icon rail, mid bar, content canvas), the button tokens (`--btn-*`, §16, which `--control-accent` — switches, checkboxes, radios — follows) and the folder tokens (`--repo-folder-*` / `--kb-folder-*`). Folder icons and names in repo trees / listings and knowledge-base trees use `.repo-folder-icon` / `.repo-folder-name` (tree) / `.repo-folder-row-name` (listing) and `.kb-folder-icon` / `.kb-folder-name` — never a color utility or hex; repo folders stay the blue family and KB folders the amber family in every theme. The file view (`blobs/show`) of code and Markdown files follows the theme too, through the `--code-*` (editor surface, gutter, line states, indent guides, header bar), `--syn-*` (syntax roles) and `--md-*` (Markdown body) tokens, overridden only inside `.code-theme` — classic = GitHub light, airy / navy = VS Code Light Modern, frame = VS Code Dark Modern. The `.highlight` rules (`repo.css`) and `.prose` rules (`modules/prose.css`) read those tokens only, never hex; their `:root` defaults are what everything outside `.code-theme` uses. Forms, badges, diffs, blame and Markdown elsewhere (README, wiki, KB, comments) never change per theme; the primary link color `--color-primary` and the semantic colors (`--color-success` / `-danger` / `-warning`) stay the same in every theme.
 - **Chrome markup carries no colors**: never put color utilities (`text-gray-*`, `bg-*`, `hover:bg-*`, `border-*`) on the header bar, the rail (`#gs-namespace-sidebar`), the mid bar or the content canvas. Header bar elements use the token utilities (`text-(--app-header-fg)` / `-fg-muted` / `-fg-faint`) and `.gs-header-control` (+ `.gs-header-control-filled`) for its buttons; dropdown menus opened from the header stay light and use the normal classes. Rail icons inherit `currentColor` — no color on `remix_icon` / `svg_icon` there.
 - **Light-on-dark is scoped**: a token that only works on a dark bar (e.g. the white wordmark under `frame`) is overridden inside that bar (`html[data-theme="frame"] #gs-header { … }`), never globally — auth and landing pages reuse the same classes on light ground.
 - **Storage — same as the locale**: `Users::ThemeService` (Redis key `user-theme:<user_id>`, 7-day TTL, unknown / missing → `classic`), `ThemesController#update` at `PATCH /theme`, `ApplicationController#current_theme` (helper; guests get `classic`). Every HTML layout renders it server-side as `<html lang="…" data-theme="<%= current_theme %>">`, so pages load in the right colors without a flash — a new layout must do the same.
 - **Front-end selection**: the avatar menu's Theme submenu in `layouts/_header.html.erb` (same hover structure as the Language submenu) lists `Users::ThemeService::AVAILABLE_THEMES`, each with a `.theme-swatch` preview; the current one carries `.selected`. `theme_controller.js` PATCHes the choice and, on success, sets `document.documentElement.dataset.theme` and moves `.selected` — no reload (unlike the locale, a theme only swaps CSS variables). Never read or switch the theme anywhere else (no localStorage, cookies or per-page toggles).
 - **Contrast**: every token pair of every theme is checked — text ≥ 4.5:1, icons and control borders ≥ 3:1 — before it ships.
-- **Adding a theme**: a token block in `application.css` (chrome + button tokens), an `AVAILABLE_THEMES` entry, a `.theme-swatch[data-swatch="…"]` preview, `layouts.header.themes.<id>` in both locales, and the contrast check.
+- **Adding a theme**: a token block in `modules/themes.css` (chrome + button tokens), an `AVAILABLE_THEMES` entry, a `.theme-swatch[data-swatch="…"]` preview, `layouts.header.themes.<id>` in both locales, and the contrast check.
 
 ### 16. Buttons — one shared system, colors only from `--btn-*` tokens
 
-Every button in the app — `<button>`, `button_to`, `f.submit`, `button_tag`, a `link_to` or JS template styled as a button — uses the shared classes in `application.css`, or the `ui_button` / `ui_button_class` helper (`app/helpers/ui_components_helper.rb`) that emits them. Nothing else defines button colors, so a theme switch recolors all of them at once.
+Every button in the app — `<button>`, `button_to`, `f.submit`, `button_tag`, a `link_to` or JS template styled as a button — uses the shared classes in `modules/buttons.css`, or the `ui_button` / `ui_button_class` helper (`app/helpers/ui_components_helper.rb`) that emits them. Nothing else defines button colors, so a theme switch recolors all of them at once.
 
 - **Structure**: text buttons are `.btn` + a size `.btn-{sm,md,lg}` + exactly one variant; icon-only buttons are `.btn-icon` + `.btn-icon-{sm,md,lg}` + exactly one icon variant. Heights come from the control-height variables (§8) and never change per variant or theme; layout utilities (`w-full`, `ml-auto`, `mt-*`, `absolute …`, `flex-shrink-0`) are fine.
 - **Text variants**:
@@ -357,7 +357,7 @@ Every button in the app — `<button>`, `button_to`, `f.submit`, `button_tag`, a
 - **Icon variants**: `btn-icon-ghost` (default: copy, edit, menu, and every dialog / modal close button as `btn-icon btn-icon-sm btn-icon-ghost`), `btn-icon-on-dark` (dark terminal-style blocks), `btn-icon-outline` (bordered, beside form rows), `btn-icon-strong-outline` (dark bordered add / reorder controls), `btn-icon-danger` (destructive). Modifier `btn-icon-hover-danger` keeps a remove / delete button quiet until hovered. Icon-only buttons always have an `aria-label` (and usually a tooltip).
 - **Never on a button**: color utilities (`bg-*`, `text-*`, `border-*`, `hover:*`, `focus:ring-*`), inline `style` colors, a hand-rolled `rounded` + `px-*` + `py-*` combination, or a per-file CSS rule with its own hex values. Third-party widgets restyled in CSS (e.g. Swagger's dialog buttons) read the `--btn-*` tokens too.
 - **States are built in**: disabled → `disabled` attribute (opacity + not-allowed cursor; hover is suppressed), keep the same variant — never swap in gray classes for a disabled look. Focus shows a `:focus-visible` outline from the shared rule — never remove it. A pending submit shows the `[data-submitting]` spinner (`data-debounce` forms, `lib/debounce.js`).
-- **Missing a look?** Add a variant — the rule in `application.css`, its `--btn-*` tokens in `:root` with values for every theme, a line in the tables above and in the `ui_button` doc comment — instead of styling a single button.
+- **Missing a look?** Add a variant — the rule in `modules/buttons.css`, its `--btn-*` tokens in `modules/tokens.css` (`:root`) and `modules/themes.css` with values for every theme, a line in the tables above and in the `ui_button` doc comment — instead of styling a single button.
 - **Exempt systems** (keep their own classes, don't migrate): `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn`, the Markdown code-block / diagram toolbars on code surfaces, and header bar controls (`.gs-header-control`, §15).
 ---
 

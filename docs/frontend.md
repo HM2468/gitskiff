@@ -129,18 +129,29 @@ from `<meta name="confirm-labels">`, so they follow the page locale. Native
 
 ## Styling
 
-`app/assets/tailwind/application.css` is the single entry and the single owner
-of design decisions:
+`app/assets/tailwind/application.css` is the single entry: a pure import
+manifest of the design system, which lives in `app/assets/tailwind/modules/`
+(split by function; import order is the cascade order of the compiled sheet):
 
-- `@theme` holds the tokens: font sizes (`text-2xs`, `text-code`, `text-prose`,
-  …), `--font-mono`, and the control heights `--control-height{-sm,,-lg}`.
-- `@layer components` holds the semantic classes views use instead of long
-  utility chains: `.btn*`, `.btn-icon*`, `.form-input*`, `.form-label`,
-  `.form-hint`, `.search-box`, `.dropdown-*`, `.page-title`, `.section-title`,
-  `.mid-bar-tab*`, `.pagination-btn*`, `.tooltip-*`, `.markdown-editor*`, and
-  `.prose` for rendered Markdown (a local rule set, not the typography plugin).
-- `repo.css` (code views), `diff.css` and `api_doc.css` are imported by it and
-  only reference its tokens.
+- `typography.css` — `@theme` tokens: font sizes (`text-2xs`, `text-code`,
+  `text-prose`, …), `--font-mono`; plus the text role classes (`.page-title`,
+  `.section-title`, `.form-label`, …).
+- `tokens.css` — `:root` design tokens: semantic colors, the control heights
+  `--control-height{-sm,,-lg}`, and the chrome / button / folder / syntax /
+  code / Markdown variables ("classic", the default look).
+- `themes.css` — per-theme overrides (`html[data-theme="…"]`) and the
+  code-view palettes scoped to `.code-theme`.
+- The remaining modules hold the semantic classes views use instead of long
+  utility chains: `chrome.css` (header bar, icon rail, brand), `forms.css`
+  (`.form-input*`, `.search-box`, switches), `dropdown.css` (`.dropdown-*`),
+  `navigation.css` (`.is-selected`, `.mid-bar-tab*`), `shared.css` (code
+  block, tabs, `.pagination-btn*`), `buttons.css` (`.btn*`, `.btn-icon*`),
+  `tooltips.css` (`.tooltip-*`), `editor.css` (`.markdown-editor*`),
+  `shell.css` (the app shell), `base.css` (body globals) and `prose.css` —
+  `.prose` for rendered Markdown (a local rule set, not the typography
+  plugin).
+- `repo.css` (code views), `diff.css` and `api_doc.css` are top-level feature
+  sheets imported by the entry; they only reference the module tokens.
 
 Layout utilities (`flex`, `gap-*`, `min-w-0`, …) are written in views
 directly; anything that defines a control's size or a text role goes through
@@ -203,7 +214,8 @@ meta tags or rendered markup — never from string literals in JS.
 
 ```
 app/assets/
-├── tailwind/             # application.css (entry), repo.css, diff.css, api_doc.css
+├── tailwind/             # application.css (import manifest), repo.css, diff.css,
+│   │                     # api_doc.css, modules/ (design system, split by function)
 ├── images/
 │   ├── favicon.ico
 │   ├── logo-transparent.png

@@ -60,8 +60,8 @@
 }
 
 /*  Rouge syntax palette, mapped onto Rouge/pygments short token classes.
-    Colors are the --syn-* roles in application.css: GitHub light by default
-    (Markdown, diffs, blame), retuned per theme inside the code view. Roles
+    Colors are the --syn-* roles in modules/tokens.css: GitHub light by
+    default (Markdown, diffs, blame), retuned per theme inside the code view. Roles
     follow github.com's mapping — functions and types share the entity
     purple, constants and numbers blue — while the VS Code palettes split
     them as VS Code does. */
@@ -166,7 +166,8 @@
     row per line (Rouge::Formatters::GitskiffHTML), a gutter that stays put
     while the code scrolls sideways, full-width hover and selected-line
     rows, indent guides, optional word wrap. Colors are the --code-* and
-    --syn-* tokens (application.css), so the editor follows the theme. */
+    --syn-* tokens (modules/tokens.css / modules/themes.css), so the editor
+    follows the theme. */
 .code-view {
   display: flex;
   flex-direction: column;

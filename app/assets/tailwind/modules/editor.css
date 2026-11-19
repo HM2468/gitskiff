@@ -1,0 +1,68 @@
+/*  The shared Markdown editor (wiki / comments / descriptions) and the
+    ticket description card that embeds it. */
+@layer components {
+  /* Shared Markdown editor */
+  .markdown-editor {
+    @apply overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm
+           transition duration-150 focus-within:border-blue-400 focus-within:ring-2
+           focus-within:ring-blue-100;
+  }
+  .markdown-editor-toolbar {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b border-gray-100
+           bg-white px-3 py-2;
+  }
+  .markdown-editor-tabs {
+    @apply inline-flex items-center rounded-lg bg-gray-100 p-1;
+  }
+  .markdown-editor-tab {
+    @apply rounded-md px-3 py-1.5 text-sm font-medium text-gray-500
+           transition-colors hover:text-gray-900;
+  }
+  .markdown-editor-tab.is-active {
+    @apply bg-white font-semibold text-gray-900 shadow-sm;
+  }
+  .wiki-toolbar-btn {
+    @apply inline-flex h-8 w-8 cursor-pointer select-none items-center justify-center
+           rounded-md text-sm text-gray-500 transition-colors hover:bg-gray-100
+           hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2
+           focus-visible:ring-blue-200 active:bg-gray-200;
+  }
+
+  /* Ticket editing fills the description card, keeping actions by the tabs. */
+  .ticket-description-card {
+    @apply flex flex-col;
+  }
+  .ticket-description-card:has(.ticket-description-edit:not(.hidden)) {
+    @apply p-0;
+  }
+  .ticket-description-edit:not(.hidden) {
+    @apply flex flex-1 flex-col;
+  }
+  .ticket-description-edit .markdown-editor {
+    @apply rounded-none border-0 shadow-none;
+    transition: none;
+  }
+  .ticket-description-edit .markdown-editor:focus-within {
+    @apply ring-0;
+  }
+  .ticket-description-actions {
+    @apply border-t border-gray-100 px-5 py-3;
+  }
+  .ticket-description-edit .markdown-editor,
+  .ticket-description-edit [data-markdown-editor-target="editorMount"] {
+    @apply flex flex-1 flex-col;
+  }
+  .ticket-description-edit .markdown-editor-toolbar {
+    @apply shrink-0;
+  }
+  .ticket-description-edit .cm-editor,
+  .ticket-description-edit [data-markdown-editor-target="previewPane"] {
+    @apply flex-1;
+  }
+
+  /* CodeMirror editor validation error state */
+  .cm-error.cm-editor {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px #fee2e2 !important;
+  }
+}

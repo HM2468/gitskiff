@@ -1,0 +1,217 @@
+/*  The app shell: workspace layout (rail + mid bar + content), sidebar
+    panels and the narrow-screen fallback. Pages with a workspace never
+    scroll as a document — see the Architecture Notes in CLAUDE.md. */
+@layer components {
+  /* Keep the existing shell classes so every namespace and repository
+     view shares the neutral canvas, including sticky PR headings. */
+  .gs-app-ground,
+  .gs-app-ground-fixed {
+    background-color: var(--app-canvas-bg);
+    background-image: none;
+  }
+
+  /* Opaque bars prevent code and colored states from showing through.
+     Sticky content bars (PR head, diff toolbar) blend with the content
+     canvas; the header bar's own color comes from #gs-header. */
+  .gs-surface-bar {
+    background-color: var(--app-content-bg);
+  }
+}
+
+/* Sidebar navigation stays flat; only pop-up menus use elevated shadows.
+   Scope these states to sidebars so other selected rows keep their styling. */
+.gs-sidebar-panel {
+  background: var(--app-panel-bg);
+  border: 1px solid var(--app-panel-border);
+  box-shadow: none;
+}
+
+.gs-sidebar-panel .mid-bar-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.gs-sidebar-panel .mid-bar-tab,
+.gs-sidebar-panel .repo-settings-nav-item,
+.gs-sidebar-panel .gs-sidebar-item {
+  border-top-width: 0;
+  border-bottom-width: 0;
+  border-radius: 6px;
+}
+
+#gs-namespace-sidebar .gs-sidebar-link {
+  height: 40px;
+  border-radius: 8px;
+}
+
+.gs-sidebar-panel .mid-bar-tab:not(.selected-tab):hover,
+.gs-sidebar-panel .repo-settings-nav-item:not(.selected-tab):hover,
+.gs-sidebar-panel .gs-sidebar-item:not(.selected-tab):hover {
+  background-color: var(--app-nav-hover-bg);
+  color: var(--app-nav-hover-fg);
+}
+
+/* Rail colors come from the --app-rail-* tokens only; icons inherit them
+   (remix glyphs and fill-current / currentColor SVGs). */
+#gs-namespace-sidebar .gs-sidebar-link {
+  color: var(--app-rail-fg);
+}
+#gs-namespace-sidebar .gs-sidebar-link:not(.is-selected):hover {
+  background-color: var(--app-rail-hover-bg);
+  color: var(--app-rail-hover-fg);
+}
+#gs-namespace-sidebar .gs-sidebar-link.is-selected {
+  background-color: var(--app-rail-selected-bg);
+  color: var(--app-rail-selected-fg);
+}
+#gs-namespace-sidebar .gs-sidebar-link i,
+#gs-namespace-sidebar .gs-sidebar-link svg {
+  color: inherit;
+}
+
+.gs-sidebar-panel .selected-tab,
+.gs-sidebar-panel .selected-tab:hover {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
+.gs-sidebar-panel .selected-tab::before {
+  left: auto;
+  right: 0;
+  width: 3px;
+}
+
+.gs-sidebar-panel .mid-bar-tab:focus-visible,
+.gs-sidebar-panel .repo-settings-nav-item:focus-visible,
+.gs-sidebar-panel .gs-sidebar-item:focus-visible,
+#gs-namespace-sidebar .gs-sidebar-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* Continuous workspace shell: rail, contextual navigation and content share
+   edges instead of floating as nested cards. Keep file-tree widths independent. */
+.gs-workspace {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--app-panel-bg);
+}
+
+.gs-app-shell {
+  height: calc(100vh - var(--app-header-height));
+  height: calc(100dvh - var(--app-header-height));
+}
+
+/*  App shell: a page with a workspace never scrolls as a document. The body
+    is exactly the viewport, the header keeps its own height (border
+    included) and the shell takes the rest, so the icon rail stays attached
+    under the header and only the content panes (mid bar, content, file
+    tree) scroll inside it. No rubber-band either: an overscrolling page
+    would drag the header away from the rail. The calc() height above is
+    the fallback for browsers without :has(). */
+html:has(> body > .gs-app-shell) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body:has(> .gs-app-shell) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body:has(> .gs-app-shell) > #gs-header {
+  flex: none;
+}
+body:has(> .gs-app-shell) > .gs-app-shell {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+
+.gs-workspace > .gs-sidebar-panel {
+  width: var(--app-midbar-width);
+  max-width: var(--app-midbar-width);
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--app-panel-border);
+  border-radius: 0;
+  padding: 24px 12px;
+  background: var(--app-midbar-bg);
+  overscroll-behavior-y: contain;
+}
+
+.gs-workspace > #gs-namespace-sidebar {
+  width: var(--app-sidebar-width);
+  max-width: var(--app-sidebar-width);
+  padding: 16px 0;
+  background: var(--app-sidebar-bg);
+}
+
+.gs-workspace-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--app-content-bg);
+  scrollbar-gutter: stable;
+}
+
+.gs-workspace-content.gs-page-container,
+.gs-workspace-content > main {
+  padding-inline: var(--app-content-padding);
+}
+
+.gs-repo-workspace {
+  background: var(--app-panel-bg);
+}
+
+#gs-repo-header {
+  background: var(--app-panel-bg);
+  border-bottom: 1px solid var(--app-panel-border);
+  padding-inline: var(--app-content-padding);
+  overflow-x: auto;
+}
+
+@media (max-width: 767px) {
+  /* Keep contextual navigation available above content on narrow screens. */
+  .gs-namespace-shell {
+    display: grid;
+    grid-template-columns: var(--app-sidebar-width) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .gs-namespace-shell > #gs-namespace-sidebar {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+  .gs-namespace-shell > .gs-sidebar-panel:not(#gs-namespace-sidebar) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .gs-namespace-shell > .gs-workspace-content {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .gs-repo-body {
+    flex-direction: column;
+  }
+  .gs-namespace-shell > .gs-sidebar-panel:not(#gs-namespace-sidebar),
+  .gs-repo-body > .gs-sidebar-panel {
+    width: auto;
+    max-width: none;
+    max-height: 32vh;
+    max-height: 32dvh;
+    padding: 16px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--app-panel-border);
+  }
+}

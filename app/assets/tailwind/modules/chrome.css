@@ -1,0 +1,149 @@
+/*  Page layout */
+
+/*  App chrome: header bar, icon rail and page container. They read their
+   geometry and surface tones from the --app-* tokens (tokens.css / the
+   theme blocks in themes.css) so the whole app shifts together. Rules sit
+   outside @layer on purpose: the markup still carries w-24 / bg-* utilities,
+   and unlayered rules beat the utilities layer. */
+#gs-header {
+  background-color: var(--app-header-bg);
+  border-bottom: 1px solid var(--app-header-border);
+}
+
+/* Header controls (namespace switcher, bell, "+"). Classic values equal
+   .btn-ghost / bg-gray-200, so the default look is unchanged. */
+#gs-header .gs-header-control {
+  color: var(--app-header-control-fg);
+}
+#gs-header .gs-header-control:hover {
+  background-color: var(--app-header-hover-bg);
+  color: var(--app-header-fg);
+}
+#gs-header .gs-header-control-filled {
+  background-color: var(--app-header-control-bg);
+}
+#gs-header .gs-header-control-filled:hover {
+  background-color: var(--app-header-control-hover-bg);
+}
+/* Carets on the bar; carets inside its menus keep the global color */
+#gs-header i.dropdown-caret:not(.dropdown-menu i) {
+  color: var(--app-header-control-fg);
+}
+
+/* Folder icons and names (tokens in :root / theme blocks). A selected tree
+   row colors its whole content, so names inherit there. */
+.repo-folder-icon     { color: var(--repo-folder-icon); }
+.repo-folder-name     { color: var(--repo-folder-name); }
+.repo-folder-row-name { color: var(--repo-folder-row-name); }
+.kb-folder-icon       { color: var(--kb-folder-icon); }
+.kb-folder-name       { color: var(--kb-folder-name); }
+.kb-selected .kb-folder-name { color: inherit; }
+
+/* The open file in the repo file tree (repo_sidebar_controller): the shared
+   selected tint; its name drops its own text color to follow the row */
+a.repo-tree-file.is-selected {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+a.repo-tree-file.is-selected span { color: inherit; }
+
+/* Theme menu preview: header strip over rail | canvas, per theme */
+.theme-swatch {
+  --swatch-header: #ffffff;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--color-gray-300);
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--swatch-header) 0 30%, transparent 30%),
+    linear-gradient(90deg, var(--swatch-rail) 0 40%, var(--swatch-canvas) 40%);
+}
+.theme-swatch[data-swatch="classic"] { --swatch-rail: #eef1f4; --swatch-canvas: #ffffff; }
+.theme-swatch[data-swatch="navy"]    { --swatch-rail: #0f2744; --swatch-canvas: #f4f7fb; }
+.theme-swatch[data-swatch="airy"]    { --swatch-rail: #e9effa; --swatch-canvas: #f5f8fd; }
+.theme-swatch[data-swatch="frame"]   { --swatch-header: #0f2744; --swatch-rail: #0f2744; --swatch-canvas: #f4f7fb; }
+
+/* Theme switches recolor the chrome smoothly */
+#gs-header,
+#gs-namespace-sidebar,
+#gs-namespace-sidebar .gs-sidebar-link,
+.gs-workspace > .gs-sidebar-panel,
+.gs-workspace-content,
+.gs-app-ground {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  #gs-header,
+  #gs-namespace-sidebar,
+  #gs-namespace-sidebar .gs-sidebar-link,
+  .gs-workspace > .gs-sidebar-panel,
+  .gs-workspace-content,
+  .gs-app-ground {
+    transition: none;
+  }
+}
+
+#gs-namespace-sidebar {
+  flex-shrink: 0;
+  width: var(--app-sidebar-width);
+  max-width: var(--app-sidebar-width);
+  /* Never scrolls; relative + z-index lift its side tooltips over content */
+  position: relative;
+  z-index: 30;
+  overflow: visible;
+}
+
+#gs-namespace-sidebar {
+  background-color: var(--app-sidebar-bg);
+}
+
+/*  While dragging the repo file-tree splitter (sidebar-resize controller):
+    lock the cursor app-wide and suppress text selection until release. */
+body.sidebar-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.gs-page-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+@layer components {
+  /*  Brand */
+  .brand-git {
+    @apply font-bold;
+    color: var(--brand-git-color);
+  }
+  .brand-skiff {
+    @apply font-bold;
+    background: var(--brand-skiff-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /*  Navbar logo + brand */
+  .header-logo-container {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+  }
+  .header-logo {
+    height: 2.8rem;
+    width: auto;
+  }
+  .header-brand {
+    @apply text-lg font-bold leading-none;
+  }
+}

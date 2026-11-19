@@ -1,0 +1,208 @@
+/*  Form controls: inputs, textareas, search boxes, switches, the color
+    circle picker and the flatpickr calendar position. Heights come from
+    the --control-height-* tokens (tokens.css), never from view markup. */
+@layer components {
+  /*  Form inputs */
+  .form-input {
+    @apply w-full rounded-md bg-white px-3 py-1.5
+           text-sm text-gray-900 placeholder-gray-400
+           focus:outline-none focus:ring-2;
+    border: 1px solid var(--border-default);
+    --tw-ring-color: var(--input-focus-ring);
+    --tw-border-color: var(--input-focus-border);
+  }
+  .form-input:focus {
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+  }
+  .form-input-sm { @apply text-xs px-2.5 py-1.5; }
+  .form-input-lg { @apply text-base px-4 py-2.5; }
+  /* Unified control height: every single-line .form-input (input, select,
+     or button-style dropdown trigger) gets the shared control height so it
+     always matches .btn. Textareas and multi-selects keep their natural
+     py-driven height. Never re-add h-* or py-* utilities on these
+     elements in views. */
+  .form-input:not(textarea):not([multiple])    { height: var(--control-height); padding-block: 0; }
+  .form-input-sm:not(textarea):not([multiple]) { height: var(--control-height-sm); }
+  .form-input-lg:not(textarea):not([multiple]) { height: var(--control-height-lg); }
+  .form-input-error {
+    @apply border-red-400;
+  }
+  .form-input-error:focus {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px #fee2e2;
+  }
+
+  /* Flat fields share solid idle, hover and disabled surfaces. Keep the
+     transparent border for control geometry and the focus/error rings. */
+  .form-input-borderless {
+    border: 1px solid transparent;
+    background-color: #eef1f4;
+    box-shadow: none;
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 150ms;
+  }
+  .form-input-borderless:hover {
+    background-color: #e4e9ef;
+  }
+  .form-input-borderless:focus,
+  .form-input-borderless:focus-within {
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+    background-color: #fff;
+  }
+  .form-input-borderless:disabled,
+  .form-input-borderless:disabled:hover {
+    border-color: transparent;
+    background-color: #f6f8fa;
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+  /* Error state must survive on borderless fields: the borderless
+     `border` shorthand and :focus ring sit later in the cascade and would
+     otherwise win at equal specificity. */
+  .form-input-error.form-input-borderless {
+    border-color: #ef4444;
+  }
+  .form-input-error.form-input-borderless:focus,
+  .form-input-error.form-input-borderless:focus-within {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px #fee2e2;
+  }
+
+  /* Dropdown carets (ri-arrow-down-s-fill) and the remaining collapse
+     chevrons (ri-arrow-down-s-line) are icon-font glyphs sized below their
+     design box — bump them one size step. The stroke fakes a bolder line
+     glyph (icon fonts have no real weight axis); the filled caret needs
+     no fake bolding. */
+  i.ri-arrow-down-s-fill {
+    font-size: 1.4em;
+    line-height: 1;
+  }
+  i.ri-arrow-down-s-line {
+    font-size: 1.4em;
+    line-height: 1;
+    -webkit-text-stroke: 0.6px currentColor;
+  }
+
+  /* Single global style for every dropdown TRIGGER caret: one size, one color.
+     Apply via remix_icon(:chevron_down, extra_class: 'dropdown-caret ...').
+     Call sites must not add their own text-size/color utilities — the
+     utilities layer would beat this class; the one sanctioned override is
+     text-white on filled triggers (.btn-primary). i-qualified so it outranks
+     the 1.4em glyph rules above (same specificity, later in this layer).
+     Collapse/expand chevrons are NOT dropdown carets — leave them alone. */
+  i.dropdown-caret {
+    color: var(--color-gray-600);
+    font-size: var(--text-dropdown-caret);
+    line-height: var(--text-dropdown-caret--line-height);
+  }
+  .form-textarea {
+    @apply w-full rounded-md bg-white px-3 py-2
+           text-sm text-gray-900 placeholder-gray-400 resize-none
+           focus:outline-none focus:ring-2;
+    border: 1px solid var(--border-default);
+  }
+  .form-textarea:focus {
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+  }
+  /* search modifier: use alongside .form-input + .form-input-{sm,lg} */
+  .form-search    { @apply rounded-md pl-9 pr-4; }
+  .form-search-sm { @apply pl-7 pr-3; }
+  .form-search-lg { @apply pl-10 pr-4; }
+  .form-search:focus {
+    border-color: #bfdbfe;
+    box-shadow: 0 0 0 3px #dbeafe;
+  }
+
+  /* Search box wrapper: icon + input inside a bordered pill */
+  .search-box {
+    @apply flex items-center gap-2 rounded-md px-3 bg-white;
+    border: 1px solid var(--border-default);
+    height: var(--control-height);
+  }
+
+  /* Input/search wrapper focus-within highlight (for icon-inside wrappers) */
+  .input-focus-within:focus-within {
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+  }
+
+  /*  On/off switch (shared/_switch and inline toggles): a visually hidden
+      `peer sr-only` checkbox followed by <span class="switch-track">. Size
+      and knob travel are fixed here; the "on" color is the theme's
+      --control-accent. */
+  .switch-track {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background-color: var(--switch-off-bg);
+    transition: background-color 0.2s;
+  }
+  .switch-track::after {
+    content: "";
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    transition: transform 0.2s;
+  }
+  .peer:checked ~ .switch-track { background-color: var(--control-accent); }
+  .peer:checked ~ .switch-track::after { transform: translateX(1rem); }
+  .peer:focus-visible ~ .switch-track {
+    outline: 2px solid var(--btn-focus-ring);
+    outline-offset: 1px;
+  }
+  .peer:disabled ~ .switch-track { opacity: 0.5; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    .switch-track,
+    .switch-track::after { transition: none; }
+  }
+}
+
+/* The ticket filter search hides the native clear ("x") button (an icon
+   sits inside the field instead). */
+.ticket-filter-search::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.color-circle-input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  cursor: pointer;
+  background: transparent;
+}
+
+.color-circle-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-circle-input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 9999px;
+}
+
+.color-circle-input::-moz-color-swatch {
+  border: 0;
+  border-radius: 9999px;
+}
+
+/* Static flatpickr calendars (used inside the ticket dialog) render ABOVE
+   the input so they are not clipped by the dialog's bottom edge. */
+.flatpickr-calendar.static {
+  top: auto !important;
+  bottom: calc(100% + 2px) !important;
+}
