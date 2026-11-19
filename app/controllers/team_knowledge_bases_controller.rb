@@ -115,6 +115,7 @@ class TeamKnowledgeBasesController < ApplicationController
     @in_recycle_bin = entry.deleted_at.present?
     @breadcrumbs = @in_recycle_bin ? [] : entry_service.breadcrumb_data(entry.parent_id)
     @can_edit = !@in_recycle_bin && entry.can_write?(current_user)
+    @can_write = can?(current_user, :global_create_wiki, @team)
     render partial: 'team_knowledge_bases/doc', layout: false
   rescue KnowledgeBases::DocFileError
     render_403

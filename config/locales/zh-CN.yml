@@ -1025,11 +1025,9 @@ zh-CN:
     sample_space_name: 快速上手
     tree:
       add_child: 新建子节点
-      collapse: 收起面板
       delete_confirm: 确认删除 %{name}？它将被移入回收站。
       empty: 暂无文档。
       empty_folder: 空文件夹
-      expand: 展开面板
       more_actions: 更多操作
       move_to_root: 移动到根目录
       new: 新建
@@ -1039,6 +1037,7 @@ zh-CN:
       new_folder_prompt: 文件夹名称
       no_results: 没有匹配的文档。
       rename: 重命名
+      resize: 拖拽调整文档树宽度；双击恢复默认
       search_placeholder: 搜索文档…
   layouts:
     header:

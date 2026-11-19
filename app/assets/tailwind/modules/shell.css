@@ -171,6 +171,14 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   padding-inline: var(--app-content-padding);
 }
 
+/*  Full-bleed workspace: a page root marked .gs-workspace-flush (a direct
+    child of the content container, e.g. the knowledge base <main>) opts out
+    of the content gutter — its panes manage their own inline padding, so
+    the first pane sits flush against the mid bar's border. */
+.gs-workspace-content > .gs-workspace-flush {
+  padding-inline: 0;
+}
+
 .gs-repo-workspace {
   background: var(--app-panel-bg);
 }

@@ -2,32 +2,34 @@ import { Controller } from "@hotwired/stimulus"
 import { showFlash } from "flash"
 
 // Knowledge base pane: lazy-loading entry tree (mirrors the repo sidebar's
-// toggleFolder pattern), node hover actions (+ / …), title search, pane
-// collapse, and doc opening into the kb_content turbo frame.
+// toggleFolder pattern), node hover actions (+ / …), title search, doc
+// opening into the kb_content turbo frame, and creation dialogs for
+// [data-kb-create] triggers anywhere on the page. The pane itself is
+// resized by the shared sidebar-resize controller (drag handle).
 export default class extends Controller {
-  static targets = ["treePane", "expandStrip", "tree", "searchInput", "searchResults", "node",
+  static targets = ["tree", "searchInput", "searchResults", "node",
                     "createDialog", "createDialogTitle", "createDialogInput",
                     "confirmDialog", "confirmDialogMessage"]
   static values  = { baseUrl: String }
 
   connect() {
     this._searchTimer = null
-    if (localStorage.getItem("kb-tree-collapsed") === "1") this._setCollapsed(true)
+    // "New doc / folder" triggers can live outside this element (the mid bar
+    // button), so creation is picked up by document-level delegation.
+    this._onCreateClick = (event) => {
+      const trigger = event.target.closest("[data-kb-create]")
+      if (!trigger) return
+      // Close the menu the item lives in — the dropdown:open event makes
+      // every open dropdown close itself, portal ones included (a portaled
+      // menu is not an ancestor of the trigger, so closest() can miss it).
+      document.dispatchEvent(new CustomEvent("dropdown:open"))
+      this._promptAndCreate(trigger.dataset.kbCreate, trigger.dataset.parentId, null)
+    }
+    document.addEventListener("click", this._onCreateClick)
   }
 
-  // -- pane collapse ----------------------------------------------------------
-
-  togglePane() {
-    const collapsed = !this.treePaneTarget.classList.contains("hidden")
-    this._setCollapsed(collapsed)
-    localStorage.setItem("kb-tree-collapsed", collapsed ? "1" : "0")
-  }
-
-  _setCollapsed(collapsed) {
-    if (!this.hasTreePaneTarget) return
-    this.treePaneTarget.classList.toggle("hidden", collapsed)
-    this.expandStripTarget.classList.toggle("hidden", !collapsed)
-    this.expandStripTarget.classList.toggle("flex", collapsed)
+  disconnect() {
+    document.removeEventListener("click", this._onCreateClick)
   }
 
   // -- tree: expand / collapse / open -----------------------------------------
@@ -206,12 +208,6 @@ export default class extends Controller {
       document.removeEventListener("click", this._menuCloser)
       this._menuCloser = null
     }
-  }
-
-  promptCreate(event) {
-    const { kind, parentId } = event.currentTarget.dataset
-    event.currentTarget.closest(".dropdown-menu")?.classList.add("hidden")
-    this._promptAndCreate(kind, parentId, null)
   }
 
   _createUnder(node, kind) {

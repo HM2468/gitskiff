@@ -2,7 +2,7 @@
     Assigns: @entry, @content, @draft_restored %>
 <% team_path = @team.complete_path.presence || @team.path %>
 <%= turbo_frame_tag 'kb_content' do %>
-  <div class="mx-auto w-full max-w-6xl px-8 py-6"
+  <div class="mx-auto w-full max-w-6xl px-8 pt-4 pb-6"
        data-controller="kb-doc-edit"
        data-kb-doc-edit-url-value="<%= team_kb_doc_path(team_path, @entry.id) %>"
        data-kb-doc-edit-show-url-value="<%= team_kb_doc_path(team_path, @entry.id) %>">

@@ -30,6 +30,9 @@ export default class extends Controller {
   }
 
   connect() {
+    // A page may render without the sidebar (e.g. the knowledge base's
+    // empty state) — nothing to restore then.
+    if (!this.hasSidebarTarget) return
     const stored = Number(localStorage.getItem(this.storageKeyValue))
     if (stored >= this.minValue) {
       this.#apply(this.clamp(stored))

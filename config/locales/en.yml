@@ -1113,11 +1113,9 @@ en:
     sample_space_name: Getting started
     tree:
       add_child: Add child
-      collapse: Collapse panel
       delete_confirm: Delete %{name}? It will be moved to the recycle bin.
       empty: No documents yet.
       empty_folder: Empty folder
-      expand: Expand panel
       more_actions: More actions
       move_to_root: Move to root
       new: New
@@ -1127,6 +1125,7 @@ en:
       new_folder_prompt: Folder name
       no_results: No matching documents.
       rename: Rename
+      resize: Drag to resize the document tree; double-click to reset
       search_placeholder: Search documents…
   layouts:
     header:
