@@ -36,4 +36,38 @@ class Search::HighlightTest < ActiveSupport::TestCase
     single = "run \u0001runs\u0002 and \u0001running\u0002"
     assert_includes Search::Highlight.render_phrase(single, %w[run], []), '<mark>runs</mark> and <mark>running</mark>'
   end
+
+  test 'marked words must stem to their lexeme, not merely start with it' do
+    # ts_headline never marks these itself, but the rule is what keeps the
+    # doc-body highlighter honest — 'Gitaly' / 'HookService' / 'GitLab'
+    # pass a bare prefix check against 'git' / 'hook' although PG never
+    # lexizes them that way.
+    assert_not Search::Highlight.word_matches?('Gitaly', 'git')
+    assert_not Search::Highlight.word_matches?("Gitaly's", 'git')
+    assert_not Search::Highlight.word_matches?('HookService', 'hook')
+    assert_not Search::Highlight.word_matches?('GitLab', 'git')
+    assert_not Search::Highlight.word_matches?('hooker', 'hook')
+
+    assert Search::Highlight.word_matches?('hooks', 'hook')
+    assert Search::Highlight.word_matches?('hooking', 'hook')
+    assert Search::Highlight.word_matches?('(Hooks,', 'hook')
+    assert Search::Highlight.word_matches?('running', 'run'), 'consonant doubling'
+    assert Search::Highlight.word_matches?('stopped', 'stop'), 'consonant doubling'
+    assert Search::Highlight.word_matches?('created', 'creat')
+    assert Search::Highlight.word_matches?('create', 'creat')
+    assert Search::Highlight.word_matches?('sizing', 'size'), 'dropped e is not restored'
+    assert Search::Highlight.word_matches?('quickly', 'quick')
+    assert Search::Highlight.word_matches?('policy', 'polici'), 'trailing y swaps for i'
+    assert Search::Highlight.word_matches?('studying', 'studi'), 'suffix plus y swap'
+    assert Search::Highlight.word_matches?("Gitaly's", 'gitali'), 'possessive strips before stemming'
+  end
+
+  test 'hyphenated compounds count one word per part in the gap arithmetic' do
+    # PG indexes 'git-based' as lexemes git+base, so 'git-based hook' has a
+    # gap of 2 — it must not chain like the adjacent 'git hook'.
+    compound = "the \u0001git\u0002-based \u0001hook\u0002 logic and the \u0001git\u0002-\u0001hook\u0002 config"
+    result = Search::Highlight.render_phrase(compound, %w[git hook], [ 1 ])
+    assert_not_includes result, '<mark>git-based', 'gap-2 compound does not chain'
+    assert_includes result, '<mark>git-hook</mark> config', 'compound parts chain like PG'
+  end
 end

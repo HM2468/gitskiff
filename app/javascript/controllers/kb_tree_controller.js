@@ -50,12 +50,22 @@ export default class extends Controller {
 
   openDoc(event) {
     if (event.target.closest("button")) return
-    this._openDocById(event.currentTarget.dataset.entryId)
+    const entryId = event.currentTarget.dataset.entryId
+    this._openDocById(entryId)
+    // Flat-list rows and search snippets reuse this action; keep the
+    // matching tree/search node selected when one is on screen.
+    const node = this.element.querySelector(`.kb-node[data-entry-id="${entryId}"]`)
+    if (node) this._highlight(node)
   }
 
   _openDocById(entryId) {
     const frame = document.getElementById("kb_content")
-    if (frame) frame.src = `${this.baseUrlValue}/docs/${entryId}`
+    if (frame) {
+      // Opening from a search hit carries the query along so the doc body
+      // can highlight and scroll to the phrase matches.
+      const doc = `${this.baseUrlValue}/docs/${entryId}`
+      frame.src = this._searchQuery ? `${doc}?q=${encodeURIComponent(this._searchQuery)}` : doc
+    }
     const url = new URL(window.location.href)
     url.searchParams.set("doc", entryId)
     history.replaceState({}, "", url)
@@ -338,6 +348,7 @@ export default class extends Controller {
     clearTimeout(this._searchTimer)
     const query = this.searchInputTarget.value.trim()
     if (!query) {
+      this._searchQuery = null
       this.searchResultsTarget.classList.add("hidden")
       this.treeTarget.classList.remove("hidden")
       return
@@ -346,6 +357,7 @@ export default class extends Controller {
   }
 
   async _runSearch(query, page = 1) {
+    this._searchQuery = query
     const resp = await fetch(`${this.baseUrlValue}/search?q=${encodeURIComponent(query)}&page=${page}`,
                              { headers: { "Accept": "application/json" } })
     if (!resp.ok) return
@@ -382,19 +394,26 @@ export default class extends Controller {
         const names = entry.match === "content" ? this.searchResultsTarget.querySelector("[data-kb-name-matches]") : null
         this.searchResultsTarget.insertBefore(node, names)
       }
-      // Search hits are a flat list; doc rows open directly on click.
+      // Search hits are a flat list; doc rows open directly on click — and
+      // so do their snippet and breadcrumb lines (same entry id).
       append(this._buildNode(entry, 0))
+      const clickToOpen = (el) => {
+        el.dataset.entryId = entry.id
+        el.dataset.action = "click->kb-tree#openDoc"
+      }
       if (entry.headline) {
         const snippet = document.createElement("p")
-        snippet.className = "prose prose-sm px-4 pb-2 text-xs text-gray-600"
+        snippet.className = "prose prose-sm px-4 pb-2 text-xs text-gray-600 cursor-pointer"
         // The server escapes all source HTML before inserting mark tags.
         snippet.innerHTML = entry.headline
+        clickToOpen(snippet)
         append(snippet)
       }
       if (entry.breadcrumb?.length) {
         const path = document.createElement("p")
-        path.className = "px-4 pb-2 text-xs text-gray-400"
+        path.className = "px-4 pb-2 text-xs text-gray-400 cursor-pointer hover:text-gray-600"
         path.textContent = entry.breadcrumb.map((folder) => folder.name).join(" / ")
+        clickToOpen(path)
         append(path)
       }
     })

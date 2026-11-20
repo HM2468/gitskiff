@@ -115,6 +115,7 @@ class TeamKnowledgeBasesController < ApplicationController
     result = doc_service.show(entry)
     @entry = result[:entry]
     @rendered = result[:rendered]
+    @search_mark = build_search_mark
     @in_recycle_bin = entry.deleted_at.present?
     @breadcrumbs = @in_recycle_bin ? [] : entry_service.breadcrumb_data(entry.parent_id)
     @can_edit = !@in_recycle_bin && entry.can_write?(current_user)
@@ -155,6 +156,23 @@ class TeamKnowledgeBasesController < ApplicationController
   end
 
   private
+
+  # Data for in-document search highlighting (?q= is appended when the
+  # tree opens a doc from a search hit). Fulltext passes PG's own lexemes,
+  # word gaps and surrounding stop words — the client only prefix-matches,
+  # no stemming there; substring queries pass the literal text; ident and
+  # empty input highlight nothing.
+  def build_search_mark
+    query = Search::Query.new(params[:q].to_s)
+    return unless %i[fulltext substring].include?(query.mode)
+
+    if query.mode == :fulltext
+      leading, trailing = query.phrase_stop_words
+      { lexemes: query.phrase_lexemes, gaps: query.phrase_gaps, stops: [ leading, trailing ] }
+    else
+      { text: query.text }
+    end
+  end
 
   def entry_service(extra = {})
     KnowledgeBases::EntryService.new(@team, current_user, params.to_unsafe_h.merge(extra))

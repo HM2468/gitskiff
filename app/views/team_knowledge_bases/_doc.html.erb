@@ -48,7 +48,15 @@
       </div>
 
       <% if @rendered.present? %>
-        <div class="prose max-w-none text-sm"><%= @rendered.html_safe %></div>
+        <%= tag.div class: 'prose max-w-none text-sm', data: {
+              controller: ('kb-doc-highlight' if @search_mark),
+              kb_doc_highlight_lexemes_value: @search_mark&.dig(:lexemes)&.to_json,
+              kb_doc_highlight_gaps_value: @search_mark&.dig(:gaps)&.to_json,
+              kb_doc_highlight_stops_value: @search_mark&.dig(:stops)&.to_json,
+              kb_doc_highlight_text_value: @search_mark&.dig(:text)
+            } do %>
+          <%= @rendered.html_safe %>
+        <% end %>
       <% else %>
         <p class="py-8 text-center text-sm text-gray-400"><%= t('knowledge_base.content.empty_doc') %></p>
       <% end %>
