@@ -144,9 +144,13 @@ html[data-theme="navy"] {
   --app-rail-selected-fg: #ffffff;
   /* Tooltips: the pill takes the navy ramp's hover step (#1d3b5f, one step
      up from the rail navy — the deep #0f2744 reads as near black next to
-     classic's charcoal pill); the long-text card stays a light reading
-     surface with a navy-tinted edge, title and shadow */
+     classic's charcoal pill). That step is only 1.3:1 off the rail / header
+     navy, so pills hanging off the dark chrome bars would melt into them;
+     a light steel edge (7.3:1 on #0f2744) plus a soft drop shadow lifts the
+     pill off any ground, dark bar or light canvas. The long-text card stays
+     a light reading surface with a navy-tinted edge, title and shadow */
   --tooltip-tip-bg: #1d3b5f;
+  --tooltip-tip-shadow: 0 0 0 1px #9fb6d4, 0 4px 12px rgb(8 18 32 / 0.25);
   --tooltip-card-border: rgb(15 39 68 / 0.22);
   --tooltip-card-title-fg: #0f2744;
   --tooltip-card-hairline: #e7edf5;
@@ -237,8 +241,10 @@ html[data-theme="frame"] {
   --app-header-hover-bg: rgb(255 255 255 / 0.10);
   --app-header-control-bg: rgb(255 255 255 / 0.12);
   --app-header-control-hover-bg: rgb(255 255 255 / 0.20);
-  /* Tooltips follow the navy family, like the navy theme */
+  /* Tooltips follow the navy family, like the navy theme — pill edge +
+     shadow included, here against the dark header bar */
   --tooltip-tip-bg: #1d3b5f;
+  --tooltip-tip-shadow: 0 0 0 1px #9fb6d4, 0 4px 12px rgb(8 18 32 / 0.25);
   --tooltip-card-border: rgb(15 39 68 / 0.22);
   --tooltip-card-title-fg: #0f2744;
   --tooltip-card-hairline: #e7edf5;

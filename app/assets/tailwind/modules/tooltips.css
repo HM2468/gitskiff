@@ -17,6 +17,7 @@
            opacity-0 transition-opacity z-50;
     background-color: var(--tooltip-tip-bg);
     color: var(--tooltip-tip-fg);
+    box-shadow: var(--tooltip-tip-shadow);
   }
   .tooltip-wrap:hover .tooltip-tip {
     @apply opacity-100;
