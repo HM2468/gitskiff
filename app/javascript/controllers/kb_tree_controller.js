@@ -350,20 +350,46 @@ export default class extends Controller {
     if (!resp.ok) return
 
     const results = await resp.json()
+    if (this.searchInputTarget.value.trim() !== query) return
     this.treeTarget.classList.add("hidden")
     this.searchResultsTarget.classList.remove("hidden")
     this.searchResultsTarget.replaceChildren()
 
     if (results.length === 0) {
-      const empty = document.createElement("p")
-      empty.className = "px-4 py-6 text-center text-xs text-gray-400"
-      empty.textContent = this._t("no_results")
-      this.searchResultsTarget.appendChild(empty)
+      const template = this.element.querySelector("template[data-kb-search-empty]")
+      this.searchResultsTarget.appendChild(template.content.cloneNode(true))
       return
     }
+    if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(query)) {
+      const hint = document.createElement("p")
+      hint.className = "px-4 py-2 text-xs text-gray-500"
+      hint.textContent = this._t("substring_hint")
+      this.searchResultsTarget.appendChild(hint)
+    }
+    let namesStarted = false
     results.forEach((entry) => {
+      if (entry.match === "name" && !namesStarted) {
+        const heading = document.createElement("p")
+        heading.className = "px-4 py-2 text-xs font-medium text-gray-500"
+        heading.textContent = this._t("name_matches")
+        this.searchResultsTarget.appendChild(heading)
+        namesStarted = true
+      }
       // Search hits are a flat list; doc rows open directly on click.
       this.searchResultsTarget.appendChild(this._buildNode(entry, 0))
+      if (entry.headline) {
+        const snippet = document.createElement("p")
+        snippet.className = "prose prose-sm px-4 pb-2 text-xs text-gray-600"
+        // The server escapes all source HTML before inserting mark tags.
+        snippet.innerHTML = entry.headline
+        this.searchResultsTarget.appendChild(snippet)
+      }
+      if (entry.breadcrumb?.length) {
+        const path = document.createElement("p")
+        path.className = "px-4 pb-2 text-xs text-gray-400"
+        path.textContent = entry.breadcrumb.map((folder) => folder.name).join(" / ")
+        this.searchResultsTarget.appendChild(path)
+      }
     })
   }
 

@@ -1059,6 +1059,8 @@ zh-CN:
       new_folder: 新建文件夹
       new_folder_prompt: 文件夹名称
       no_results: 没有匹配的文档。
+      name_matches: 名称匹配
+      substring_hint: 中文及中英混合查询按连续子串匹配。
       rename: 重命名
       resize: 拖拽调整文档树宽度；双击恢复默认
       search_placeholder: 搜索文档…

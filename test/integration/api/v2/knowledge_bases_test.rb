@@ -104,9 +104,13 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
     entry = a_doc
     resp = api_get("#{base}/search", q: entry['name'].upcase, per_page: 100)
     assert_status 200, resp
-    assert_paginated resp
+    assert_equal 'false', resp.headers['x-has-more'] || resp.headers['X-Has-More']
     assert_matches_spec resp, :get, SEARCH
     assert_includes resp.json.map { |e| e['id'] }, entry['id'], 'q is case-insensitive'
+
+    match = resp.json.find { |e| e['id'] == entry['id'] }
+    assert_equal 'content', match['match']
+    assert match.key?('headline')
 
     missing = api_get("#{base}/search")
     assert_error missing, 422, 'validation_failed'

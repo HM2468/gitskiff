@@ -124,6 +124,9 @@ module IntegrationPlan
           models/repo_member_test.rb
           models/wiki_entry_test.rb
           models/kb_document_test.rb
+          services/search/query_test.rb
+          services/search/highlight_test.rb
+          services/search/knowledge_bases/full_text_service_test.rb
           policies/team_policy_test.rb
           policies/repo_policy_test.rb
           policies/ticket_policy_test.rb

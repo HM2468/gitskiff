@@ -192,14 +192,10 @@ module KnowledgeBases
     end
 
     def search(query)
-      query = query.to_s.strip
-      return WikiEntry.none if query.blank?
-
-      escaped = ActiveRecord::Base.sanitize_sql_like(query)
-      entries = TeamPolicy::Scope.new(current_user, @team).resolve_wiki_entries
-      entries.without_deleted
-             .where('wiki_entries.name ILIKE ?', "%#{escaped}%")
-             .order(:name).limit(50)
+      Search::KnowledgeBases::FullTextService.new(
+        team: @team, user: current_user, q: query,
+        page: params[:page], per_page: params[:per_page]
+      ).call
     end
 
     def breadcrumb_data(parent_id)

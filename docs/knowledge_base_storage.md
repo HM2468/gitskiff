@@ -33,7 +33,7 @@ Document saves and renames lock the content row before modifying the entry,
 using a consistent lock order. Draft deletion waits until all enclosing
 database transactions have committed.
 
-## Full-text search foundation
+## Full-text search
 
 PostgreSQL maintains a stored `search_document` tsvector automatically.
 The title has weight A; the first 262,144 body characters have weight B,
@@ -41,10 +41,17 @@ using the English configuration and a GIN index. The rest of the body is
 still readable. There is no KB search mirror, write-through operation,
 Gitaly reconciliation, backfill or pruning job.
 
-The current search endpoint still searches entry names with ILIKE.
-A future full-text endpoint must join the document to its live entry and
-apply the existing team membership and entry ACL scope before ranking or
-producing headlines. This migration does not change ticket search.
+Web, API v2 and MCP search use `Search::KnowledgeBases::FullTextService`.
+English queries use `websearch_to_tsquery`, ranked with title weight A and
+body weight B. CJK, mixed-language, stop-word-only and punctuation-only
+queries use literal ILIKE substrings over the title and indexed body prefix.
+Queries are limited to 200 characters. The existing team entry ACL scope
+is applied before ranking and pagination; recycled documents are excluded.
+Headlines are generated only for the current page, escaped, and marked
+with `<mark>` tags. Readable folders and attachments matching the name are
+appended on the first page (at most `PAGE_SIZE_SM`). Document pages default
+to `PAGE_SIZE_LG`, with `X-Has-More` and API Link navigation. No total count
+is computed. This change does not enable ticket search.
 
 ## Local rollout
 

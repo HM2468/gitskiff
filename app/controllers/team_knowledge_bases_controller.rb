@@ -32,6 +32,7 @@ class TeamKnowledgeBasesController < ApplicationController
   # GET /:team/kb/entries/:id/children — lazy-loads one tree level as JSON.
   def children
     entries = entry_service(parent_id: params[:id]).level
+    @entries_with_children = @team.wiki_entries.without_deleted.where(parent_id: entries.map(&:id)).distinct.pluck(:parent_id).to_set
     render json: entries.map { |entry| entry_json(entry) }
   end
 
@@ -95,8 +96,15 @@ class TeamKnowledgeBasesController < ApplicationController
   end
 
   def search
-    entries = entry_service.search(params[:q])
-    render json: entries.map { |entry| entry_json(entry) }
+    service = Search::KnowledgeBases::FullTextService.new(
+      team: @team, user: current_user, q: params[:q], page: params[:page], per_page: params[:per_page]
+    )
+    results = service.call
+    response.set_header('X-Has-More', service.has_more.to_s)
+    render json: results.map { |result|
+      entry_json(result[:entry], has_children: result[:has_children])
+        .merge(result.slice(:headline, :breadcrumb, :match))
+    }
   end
 
   # GET /:team/kb/docs/:id — content pane (turbo frame).
@@ -169,13 +177,13 @@ class TeamKnowledgeBasesController < ApplicationController
     entry if entry&.can_read?(current_user)
   end
 
-  def entry_json(entry)
+  def entry_json(entry, has_children: nil)
     {
       id: entry.id,
       name: entry.name,
       entry_type: entry.entry_type,
       parent_id: entry.parent_id,
-      has_children: @team.wiki_entries.without_deleted.where(parent_id: entry.id).exists?,
+      has_children: has_children.nil? ? (@entries_with_children ? @entries_with_children.include?(entry.id) : @team.wiki_entries.without_deleted.where(parent_id: entry.id).exists?) : has_children,
       can_write: entry.can_write?(current_user)
     }
   end

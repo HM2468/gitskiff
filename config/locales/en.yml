@@ -1152,6 +1152,8 @@ en:
       new_folder: New folder
       new_folder_prompt: Folder name
       no_results: No matching documents.
+      name_matches: Name matches
+      substring_hint: CJK queries match a literal substring.
       rename: Rename
       resize: Drag to resize the document tree; double-click to reset
       search_placeholder: Search documents…

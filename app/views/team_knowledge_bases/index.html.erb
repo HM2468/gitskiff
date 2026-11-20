@@ -21,8 +21,13 @@
       data-kb-i18n-delete="<%= t('common.delete') %>"
       data-kb-i18n-delete-confirm="<%= t('knowledge_base.tree.delete_confirm', name: '%{name}') %>"
       data-kb-i18n-empty-folder="<%= t('knowledge_base.tree.empty_folder') %>"
+      data-kb-i18n-name-matches="<%= t('knowledge_base.tree.name_matches') %>"
+      data-kb-i18n-substring-hint="<%= t('knowledge_base.tree.substring_hint') %>"
       data-kb-i18n-no-results="<%= t('knowledge_base.tree.no_results') %>">
   <%= render 'team_knowledge_bases/create_dialog' %>
+  <template data-kb-search-empty>
+    <%= render 'shared/empty_state', icon: :search, title: t('knowledge_base.tree.no_results') %>
+  </template>
   <% if @kb_empty && @sub == 'all' %>
     <%# Whole KB empty: tree + content panes collapse into one big empty state. %>
     <div class="flex flex-1 flex-col justify-center">

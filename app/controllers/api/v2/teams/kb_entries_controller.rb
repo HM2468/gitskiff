@@ -23,6 +23,17 @@ class Api::V2::Teams::KbEntriesController < Api::V2::BaseController
   def search
     return validation_failed('q is required', { q: [ 'is missing' ] }) if params[:q].blank?
 
-    render_collection(entry_service.search(params[:q]).includes(:creator), as: :kb_entry)
+    service = Search::KnowledgeBases::FullTextService.new(
+      team: @team, user: current_user, q: params[:q], page: params[:page], per_page: params[:per_page]
+    )
+    results = service.call
+    response.set_header('X-Has-More', service.has_more.to_s)
+    links = []
+    links << pagination_link(request.query_parameters, service.page + 1, :next) if service.has_more
+    links << pagination_link(request.query_parameters, service.page - 1, :prev) if service.page > 1
+    response.set_header('Link', links.join(', ')) if links.any?
+    metadata = results.index_by { |result| result[:entry].id }
+    render json: serialize(results.map { |r| r[:entry] }, as: :kb_entry,
+      with_traits: :search, context: { search_results: metadata }).serialize
   end
 end

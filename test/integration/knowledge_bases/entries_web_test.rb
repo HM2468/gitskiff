@@ -14,6 +14,20 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
   end
 
   def kb = "/#{team.path}/kb"
+
+  def test_search_finds_document_body_with_escaped_headline
+    entry = doc('body-search')
+    entry.target.update!(body: '<script>quasar</script>')
+    sign_in alice
+    get "#{kb}/search", params: { q: 'quasar' }, as: :json
+    assert_response :success
+    hit = response.parsed_body.find { |result| result['id'] == entry.id }
+    assert hit
+    assert_equal 'content', hit['match']
+    assert_includes hit['headline'], '<mark>quasar</mark>'
+    assert_not_includes hit['headline'], '<script>'
+    assert_kind_of Array, hit['breadcrumb']
+  end
   def doc(name) = IntegrationTests::Fixtures.kb_doc(team, name: "#{name}-#{SecureRandom.hex(3)}", user: alice)
   def folder(name) = IntegrationTests::Fixtures.kb_folder(team, name: "#{name}-#{SecureRandom.hex(3)}", user: alice)
 

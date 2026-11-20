@@ -26,6 +26,12 @@ class KbEntrySerializer
 
   attributes :created_at, :updated_at
 
+  trait :search do
+    attribute(:headline) { |o| params[:search_results].fetch(o.id)[:headline] }
+    attribute(:match) { |o| params[:search_results].fetch(o.id)[:match] }
+    attribute(:entry_type) { |o| o.entry_type }
+  end
+
   trait :doc do
     attribute(:content) { |_o| params[:content] }
     attribute(:lock_version) { |_o| params[:lock_version] }

@@ -27,6 +27,17 @@ KbEntry:
     updated_at:
       type: string
       format: date-time
+    headline:
+      type: string
+      description: Search only. Escaped snippet containing only added mark tags; empty for name matches.
+    match:
+      type: string
+      enum: [content, name]
+      description: Search only. Document content match or folder/attachment name match.
+    entry_type:
+      type: string
+      enum: [Document, Folder, AttachFile]
+      description: Search only. Internal entry type; type also remains available.
 KbDoc:
   description: A knowledge base document with its Markdown body
   allOf:

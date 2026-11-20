@@ -51,17 +51,23 @@
   get:
     operationId: searchKbEntries
     tags: [Knowledge bases]
-    summary: Search the knowledge base by name
+    summary: Search knowledge base content
     description: >-
-      Readable entries of any folder whose name contains `q` (case-insensitive), by name;
-      at most 50.
+      Searches readable live document titles and the first 262144 body characters.
+      English queries use stemming, quoted phrases, OR and minus exclusions, ranked
+      by relevance (title before body). CJK, mixed-language and queries with no English
+      lexemes use literal case-insensitive substrings. Queries are truncated to 200
+      characters. Documents are paginated (default 20, maximum 100); the first page
+      appends up to 5 folders or attachments whose names match. X-Has-More and Link
+      provide document pagination; totals are not computed. Headlines escape source
+      HTML and contain only added mark tags.
     x-required-scope: team:read
     parameters:
       - $ref: '#/components/parameters/TeamNamespace'
       - name: q
         in: query
         required: true
-        description: Part of the entry name
+        description: Full-text query, or literal substring for CJK and stop words
         schema:
           type: string
       - $ref: '#/components/parameters/Page'
@@ -72,10 +78,10 @@
         headers:
           Link:
             $ref: '#/components/headers/Link'
-          X-Total-Count:
-            $ref: '#/components/headers/X-Total-Count'
-          X-Total-Pages:
-            $ref: '#/components/headers/X-Total-Pages'
+          X-Has-More:
+            description: Whether another document page exists
+            schema:
+              type: boolean
         content:
           application/json:
             schema:

@@ -251,7 +251,7 @@ type ListKBEntriesInput struct {
 
 type SearchKBInput struct {
 	TeamRef
-	Q string `json:"q" jsonschema:"search text"`
+	Q string `json:"q" jsonschema:"English full-text search in document titles and body (first 262144 characters); CJK and stop-word queries use literal substrings. Folders and attachments match names. Results include escaped mark-tag headlines. Maximum 200 characters."`
 	Paging
 }
 
