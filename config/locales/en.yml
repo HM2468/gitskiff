@@ -1146,17 +1146,17 @@ en:
       empty_folder: Empty folder
       more_actions: More actions
       move_to_root: Move to root
+      name_matches: Name matches
       new: New
       new_doc: New document
       new_doc_prompt: Document name
       new_folder: New folder
       new_folder_prompt: Folder name
       no_results: No matching documents.
-      name_matches: Name matches
-      substring_hint: CJK queries match a literal substring.
       rename: Rename
       resize: Drag to resize the document tree; double-click to reset
       search_placeholder: Search documents…
+      substring_hint: CJK queries match a literal substring.
   layouts:
     header:
       create_menu:

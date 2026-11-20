@@ -60,4 +60,17 @@ class Search::KnowledgeBases::FullTextServiceTest < ActiveSupport::TestCase
     user = IntegrationTests::Fixtures.create_user('itest-search-outsider')
     assert_empty Search::KnowledgeBases::FullTextService.new(team: @team, user:, q: 'quasar').call
   end
+
+  test 'entry ACL is applied before ranking and pagination' do
+    private_doc = document('Quasar private')
+    private_doc.wiki_entry.update!(public: WikiEntry::NO_AUTH_AND_NO_AUTH)
+    public_doc = document('Guide', 'quasar')
+    user = IntegrationTests::Fixtures.create_user('itest-search-reader')
+    p1, p2 = TeamRole.permissions_from_actions('general' => { 'wiki' => ['read'] })
+    role = @team.team_roles.create!(name: 'Search reader', permissions_1: p1, permissions_2: p2)
+    @team.team_members.create!(user:, team_role: role, active: true)
+    service = Search::KnowledgeBases::FullTextService.new(team: @team, user:, q: 'quasar', per_page: 1)
+    assert_equal [public_doc.wiki_entry.id], service.call.map { |r| r[:entry].id }
+    assert_not service.has_more
+  end
 end

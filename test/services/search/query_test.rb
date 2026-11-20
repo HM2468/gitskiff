@@ -10,6 +10,8 @@ class Search::QueryTest < ActiveSupport::TestCase
     end
     assert_equal :ident, Search::Query.new('#123', ticket: true).mode
     assert_equal :ident, Search::Query.new('TEAM-123', ticket: true).mode
+    assert_equal :ident, Search::Query.new('I1AB2C', ticket: true).mode
+    assert_equal :ident, Search::Query.new('#I1AB2C', ticket: true).mode
     assert_equal 200, Search::Query.new('a' * 300).text.length
   end
 

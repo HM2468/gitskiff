@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { showFlash } from "flash"
 
 // Knowledge base pane: lazy-loading entry tree (mirrors the repo sidebar's
-// toggleFolder pattern), node hover actions (+ / …), title search, doc
+// toggleFolder pattern), node hover actions (+ / …), content search, doc
 // opening into the kb_content turbo frame, and creation dialogs for
 // [data-kb-create] triggers anywhere on the page. The pane itself is
 // resized by the shared sidebar-resize controller (drag handle).
@@ -29,6 +29,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    clearTimeout(this._searchTimer)
     document.removeEventListener("click", this._onCreateClick)
   }
 
@@ -344,23 +345,24 @@ export default class extends Controller {
     this._searchTimer = setTimeout(() => this._runSearch(query), 250)
   }
 
-  async _runSearch(query) {
-    const resp = await fetch(`${this.baseUrlValue}/search?q=${encodeURIComponent(query)}`,
+  async _runSearch(query, page = 1) {
+    const resp = await fetch(`${this.baseUrlValue}/search?q=${encodeURIComponent(query)}&page=${page}`,
                              { headers: { "Accept": "application/json" } })
     if (!resp.ok) return
 
     const results = await resp.json()
-    if (this.searchInputTarget.value.trim() !== query) return
+    if (!this.element.isConnected || this.searchInputTarget.value.trim() !== query) return
     this.treeTarget.classList.add("hidden")
     this.searchResultsTarget.classList.remove("hidden")
-    this.searchResultsTarget.replaceChildren()
+    if (page === 1) this.searchResultsTarget.replaceChildren()
+    this.searchResultsTarget.querySelector("[data-kb-load-more]")?.remove()
 
-    if (results.length === 0) {
+    if (results.length === 0 && page === 1) {
       const template = this.element.querySelector("template[data-kb-search-empty]")
       this.searchResultsTarget.appendChild(template.content.cloneNode(true))
       return
     }
-    if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(query)) {
+    if (page === 1 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(query)) {
       const hint = document.createElement("p")
       hint.className = "px-4 py-2 text-xs text-gray-500"
       hint.textContent = this._t("substring_hint")
@@ -372,25 +374,46 @@ export default class extends Controller {
         const heading = document.createElement("p")
         heading.className = "px-4 py-2 text-xs font-medium text-gray-500"
         heading.textContent = this._t("name_matches")
+        heading.dataset.kbNameMatches = "true"
         this.searchResultsTarget.appendChild(heading)
         namesStarted = true
       }
+      const append = (node) => {
+        const names = entry.match === "content" ? this.searchResultsTarget.querySelector("[data-kb-name-matches]") : null
+        this.searchResultsTarget.insertBefore(node, names)
+      }
       // Search hits are a flat list; doc rows open directly on click.
-      this.searchResultsTarget.appendChild(this._buildNode(entry, 0))
+      append(this._buildNode(entry, 0))
       if (entry.headline) {
         const snippet = document.createElement("p")
         snippet.className = "prose prose-sm px-4 pb-2 text-xs text-gray-600"
         // The server escapes all source HTML before inserting mark tags.
         snippet.innerHTML = entry.headline
-        this.searchResultsTarget.appendChild(snippet)
+        append(snippet)
       }
       if (entry.breadcrumb?.length) {
         const path = document.createElement("p")
         path.className = "px-4 pb-2 text-xs text-gray-400"
         path.textContent = entry.breadcrumb.map((folder) => folder.name).join(" / ")
-        this.searchResultsTarget.appendChild(path)
+        append(path)
       }
     })
+    if (resp.headers.get("X-Has-More") === "true") {
+      const more = document.createElement("button")
+      more.type = "button"
+      more.className = "btn btn-sm btn-secondary m-3"
+      more.dataset.kbLoadMore = "true"
+      more.textContent = this._t("load_more")
+      more.addEventListener("click", async () => {
+        more.disabled = true
+        try {
+          await this._runSearch(query, page + 1)
+        } finally {
+          more.disabled = false
+        }
+      })
+      this.searchResultsTarget.appendChild(more)
+    }
   }
 
   // -- helpers -----------------------------------------------------------------

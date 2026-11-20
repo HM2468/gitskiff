@@ -1053,17 +1053,17 @@ zh-CN:
       empty_folder: 空文件夹
       more_actions: 更多操作
       move_to_root: 移动到根目录
+      name_matches: 名称匹配
       new: 新建
       new_doc: 新建文档
       new_doc_prompt: 文档名称
       new_folder: 新建文件夹
       new_folder_prompt: 文件夹名称
       no_results: 没有匹配的文档。
-      name_matches: 名称匹配
-      substring_hint: 中文及中英混合查询按连续子串匹配。
       rename: 重命名
       resize: 拖拽调整文档树宽度；双击恢复默认
       search_placeholder: 搜索文档…
+      substring_hint: 中文及中英混合查询按连续子串匹配。
   layouts:
     header:
       create_menu:
