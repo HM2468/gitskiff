@@ -2549,7 +2549,7 @@ en:
         members: Members
         readonly_files: Readonly Files
         rules: Push Rules
-        web_hooks: Web Hooks
+        web_hooks: Webhooks
       push_rules:
         commit_message_regex_label: Regex pattern
         commit_message_regex_placeholder: 'e.g. ^(feat|fix|chore): .+'
@@ -2690,7 +2690,7 @@ en:
         test_success: Test delivery queued. Its result appears below within a few
           seconds.
         test_title: Send a test delivery
-        title: Web Hooks
+        title: Webhooks
         title_label: Title
         title_placeholder: e.g. Deploy notifier
         url_label: Payload URL
@@ -2994,7 +2994,7 @@ en:
         assignee: Assignee
         clear_assignee: Clear assignee filter
         clear_priority: Clear priority filter
-        clear_search: Clear title search
+        clear_search: Clear search
         clear_state: Clear state filter
         clear_ticket_type: Clear ticket type filter
         copy_link: Copy link
