@@ -30,7 +30,12 @@
           type: integer
       - name: q
         in: query
-        description: Case-insensitive title search
+        description: >-
+          English full-text search over titles and descriptions for team
+          repository issues, ranked by relevance (title matches first);
+          personal-repository issues match titles only. CJK and stop-word-only
+          queries fall back to case-insensitive title substrings; `#123` or an
+          identifier prefix matches ticket identifiers. Maximum 200 characters.
         schema:
           type: string
       - $ref: '#/components/parameters/Page'

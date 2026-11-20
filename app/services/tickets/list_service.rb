@@ -379,10 +379,16 @@ module Tickets
       search_text = params[:search].presence || params[:ticket_search]
       return tickets if search_text.blank?
 
-      if belongs_to.is_a?(Team) && ticket_state_ids.blank?
-        tickets.team_fuzzy_search(search_text)
+      query = Search::Query.new(search_text, ticket: true)
+      if query.mode == :fulltext && belongs_to.is_a?(Team)
+        # The sort was already applied above; an explicit user sort survives,
+        # the default sort yields to relevance.
+        Search::Tickets::FullTextService.new(team: belongs_to)
+                                        .apply(tickets, query, explicit_sort: params[:sort].present?)
+      elsif belongs_to.is_a?(Team) && ticket_state_ids.blank?
+        tickets.team_fuzzy_search(query.text)
       else
-        tickets.fuzzy_search(search_text)
+        tickets.fuzzy_search(query.text)
       end
     end
 

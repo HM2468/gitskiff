@@ -132,6 +132,16 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
     assert_empty api_get("#{base}/tickets", q: 'zzz-itest-no-match').json
   end
 
+  def test_q_fulltext_matches_descriptions
+    ticket_board
+    with_ticket(title: 'itest plain heading', description: 'spectral-calibration runbook') do |ticket, _resp|
+      found = api_get("#{base}/tickets", q: 'spectral', per_page: 100)
+      assert_status 200, found
+      assert_includes found.json.map { |t| t['id'] }, ticket['id'], 'q searches descriptions'
+      assert_empty api_get("#{base}/tickets", q: 'spectral-absentterm').json
+    end
+  end
+
   def test_filter_by_assignee
     assignee = ticket_board[:assigned]['assignee'] or flunk('the board ticket must be assigned')
 

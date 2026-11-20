@@ -86,11 +86,31 @@ module Tickets
       id ? tickets.where(state_id: id) : tickets
     end
 
+    # q dispatch: English full-text over title + description (team tickets,
+    # via the ticket_searches snapshot, relevance-ordered); identifier-shaped
+    # input matches idents and titles; CJK and stop-word-only input fall back
+    # to the title substring the list always had. Personal-repo issues have
+    # no search snapshot (team_id 0), so they always take the substring path.
     def filter_title(tickets)
-      query = params[:q].to_s.strip
-      return tickets if query.blank?
+      query = Search::Query.new(params[:q].to_s.strip, ticket: true)
+      return tickets if query.mode == :none
 
-      escaped = ActiveRecord::Base.sanitize_sql_like(query.downcase)
+      case query.mode
+      when :fulltext
+        if personal_repo?
+          title_substring(tickets, query.text)
+        else
+          Search::Tickets::FullTextService.new(team:).apply(tickets, query)
+        end
+      when :ident
+        tickets.fuzzy_search(query.text)
+      else
+        title_substring(tickets, query.text)
+      end
+    end
+
+    def title_substring(tickets, text)
+      escaped = ActiveRecord::Base.sanitize_sql_like(text.downcase)
       tickets.joins_title.where('LOWER(fv_title.value_text) LIKE ?', "%#{escaped}%")
     end
 

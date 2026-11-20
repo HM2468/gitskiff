@@ -196,6 +196,14 @@ Ticket.joins(<<~SQL)
 SQL
 ```
 
+## Search Index
+
+Team tickets (title + description) are full-text searchable through the `ticket_searches` snapshot table (1:1 with `tickets`, PK `ticket_id`):
+
+- **Write path**: `TicketFieldValue` `after_save` / `after_destroy` callbacks (only rows whose field_key is `cf_title` / `cf_description`) re-upsert the snapshot via `Search::TicketIndexer` in the same transaction — covering Web, inline, API and MCP writes. The upsert is a no-op when title/body/team are unchanged (`IS DISTINCT FROM` guard), and destroying the ticket cascades the snapshot row (FK). Personal-repo issues (`team_id = 0`) are not indexed.
+- **Repair path**: writes that bypass callbacks (`insert_all`, `update_columns`, seeds) are covered by `bin/rails search:tickets:backfill[team_id]` — batched, idempotent, resumable; no argument backfills every team.
+- **Query path**: `Search::Query.new(q, ticket: true)` classifies input into `:none` / `:ident` / `:substring` / `:fulltext`. `:fulltext` (English) goes through `Search::Tickets::FullTextService`, which joins the snapshot (`ts.document @@ websearch_to_tsquery('english', q)`) on top of the caller's policy-scoped relation — relevance-ordered (`ts_rank_cd`, title weight A before description weight B), with an explicit user sort kept and relevance as tiebreaker. CJK and stop-word-only queries, `#123` / identifier input, recycle-bin and personal-repo / cross-team lists keep the previous title substring / ident-prefix behavior. Lists never select the rank expression, so counts stay plain `COUNT(*)`.
+
 ## System TicketField Protection
 
 `TicketField#before_update` blocks changes to `field_key`, `value_type`, `name_i18n_key`, `is_system`, `ticket_field_set_id` (storage identity must stay stable). System fields and system ticket types are otherwise editable and their field records deletable.

@@ -30,7 +30,7 @@ class TeamTicketsFilterTest < ActionDispatch::IntegrationTest
     assert_select 'a', text: /All assignees|全部负责人/
   end
 
-  test 'combines ticket type assignee priority state and fuzzy title filters' do
+  test 'combines ticket type assignee priority state and title search filters' do
     type = issue_field_set(team)
     priority = type.ticket_priorities.where.not(level: 0).first || type.ticket_priorities.first
     state = type.ticket_states.first
@@ -43,7 +43,7 @@ class TeamTicketsFilterTest < ActionDispatch::IntegrationTest
       assignee_id: user.id,
       priority: "#{type.ticket_priority_set_id}:#{priority.level}",
       state_id: state.id,
-      q: 'PAYMENT recon'
+      q: 'payment reconciliation'
     }
 
     assert_response :success

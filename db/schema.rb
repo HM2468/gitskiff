@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_19_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_20_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1252,6 +1252,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000001) do
     t.index ["team_id"], name: "idx_tps_team"
   end
 
+  create_table "ticket_searches", primary_key: "ticket_id", id: :serial, force: :cascade do |t|
+    t.integer "team_id", null: false
+    t.string "title", limit: 191, default: "", null: false
+    t.text "body", default: "", null: false
+    t.datetime "source_updated_at", null: false
+    t.datetime "updated_at", null: false
+    t.virtual "document", type: :tsvector, as: "(setweight(to_tsvector('english'::regconfig, (title)::text), 'A'::\"char\") || setweight(to_tsvector('english'::regconfig, body), 'B'::\"char\"))", stored: true
+    t.index ["document"], name: "index_ticket_searches_on_document", using: :gin
+    t.index ["team_id"], name: "index_ticket_searches_on_team_id"
+  end
+
   create_table "ticket_state_sets", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "enabled", default: true, null: false
@@ -1569,6 +1580,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000001) do
   add_foreign_key "teams", "ticket_state_sets"
   add_foreign_key "ticket_fields", "ticket_types", column: "ticket_field_set_id"
   add_foreign_key "ticket_priorities", "ticket_priority_sets"
+  add_foreign_key "ticket_searches", "tickets", on_delete: :cascade
   add_foreign_key "ticket_states", "ticket_state_sets"
   add_foreign_key "ticket_types", "ticket_priority_sets"
   add_foreign_key "ticket_types", "ticket_state_sets"
