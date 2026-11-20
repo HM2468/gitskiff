@@ -19,9 +19,12 @@ class Search::KnowledgeBases::FullTextServiceTest < ActiveSupport::TestCase
   end
 
   test 'multi-word queries match the exact phrase, not scattered words' do
-    adjacent  = document('Doc one', 'How MCP works today')
+    adjacent  = document('Doc one', 'How MCP works today. The MCP server is unrelated.')
     document('Doc two', 'MCP mentioned elsewhere; many things work later')
-    assert_equal [ adjacent.wiki_entry.id ], search('How MCP works').map { |r| r[:entry].id }
+    results = search('How MCP works')
+    assert_equal [ adjacent.wiki_entry.id ], results.map { |r| r[:entry].id }
+    assert_includes results.first[:headline], '<mark>How MCP works</mark>'
+    assert_includes results.first[:headline], 'The MCP server', 'lone lexeme occurrences stay unmarked'
   end
 
   test 'searches body, ranks title first and safely highlights' do

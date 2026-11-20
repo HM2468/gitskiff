@@ -27,7 +27,7 @@ module Search
         rows = rows.first(per_page)
         results = rows.map do |entry|
           headline = if query.mode == :fulltext
-            Highlight.render(entry.search_headline)
+            Highlight.render_phrase(entry.search_headline, query.phrase_lexemes, query.phrase_gaps, *query.phrase_stop_words)
                      else
             Highlight.substring(entry.search_body, query.text)
                      end

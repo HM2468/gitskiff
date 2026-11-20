@@ -50,7 +50,13 @@ queries use literal ILIKE substrings over the title and indexed body prefix.
 Queries are limited to 200 characters. The existing team entry ACL scope
 is applied before ranking and pagination; recycled documents are excluded.
 Headlines are generated only for the current page, escaped, and marked
-with `<mark>` tags. Readable folders and attachments matching the name are
+with `<mark>` tags. `ts_headline` marking is lexeme-level and phrase-blind
+(the phrase operators only steer fragment selection — no option changes
+this), so `Highlight.render_phrase` filters the marks to those forming the
+query phrase (lexemes in order, spaced by the query's word gaps), renders
+one contiguous span per match, and absorbs the query's stop words that PG
+dropped ('How' in 'How MCP works') when the adjacent document words are
+those stop words. Readable folders and attachments matching the name are
 appended on the first page (at most `PAGE_SIZE_SM`). Document pages default
 to `PAGE_SIZE_LG`, with `X-Has-More` and API Link navigation. No total count
 is computed. This change does not enable ticket search.
