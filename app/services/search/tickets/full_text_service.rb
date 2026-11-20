@@ -20,28 +20,20 @@ module Search
       def apply(tickets, query, explicit_sort: false)
         raise ArgumentError, 'full-text query required' unless query.mode == :fulltext
 
-        @text = query.text
         scope = tickets.joins('JOIN ticket_searches ts ON ts.ticket_id = tickets.id')
-                       .where("ts.document @@ #{tsquery}")
+                       .where("ts.document @@ #{query.tsquery_sql}")
         scope = scope.where('ts.team_id = ?', @team.id) if @team
         if explicit_sort
-          scope.order(Arel.sql("#{rank} DESC"))
+          scope.order(Arel.sql("#{rank(query)} DESC"))
         else
-          scope.reorder(Arel.sql("#{rank} DESC, tickets.updated_at DESC, tickets.id DESC"))
+          scope.reorder(Arel.sql("#{rank(query)} DESC, tickets.updated_at DESC, tickets.id DESC"))
         end
       end
 
       private
 
-      def rank
-        "ts_rank_cd(ts.document, #{tsquery}, 32)"
-      end
-
-      # The expression is quoted into the SQL (never a bind value): a bound
-      # parameter would compare the expression's literal text, not its
-      # tsquery result. sanitize_sql_array quotes the query text itself.
-      def tsquery
-        ActiveRecord::Base.sanitize_sql_array([ "websearch_to_tsquery('english', ?)", @text ])
+      def rank(query)
+        "ts_rank_cd(ts.document, #{query.tsquery_sql}, 32)"
       end
     end
   end

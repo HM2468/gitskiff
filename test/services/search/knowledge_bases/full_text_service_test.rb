@@ -18,11 +18,17 @@ class Search::KnowledgeBases::FullTextServiceTest < ActiveSupport::TestCase
     @search.call
   end
 
+  test 'multi-word queries match the exact phrase, not scattered words' do
+    adjacent  = document('Doc one', 'How MCP works today')
+    document('Doc two', 'MCP mentioned elsewhere; many things work later')
+    assert_equal [ adjacent.wiki_entry.id ], search('How MCP works').map { |r| r[:entry].id }
+  end
+
   test 'searches body, ranks title first and safely highlights' do
     body = document('Guide', '<script>quasar</script>')
     title = document('Quasar')
     results = search('quasar')
-    assert_equal [title.wiki_entry.id, body.wiki_entry.id], results.map { |r| r[:entry].id }
+    assert_equal [ title.wiki_entry.id, body.wiki_entry.id ], results.map { |r| r[:entry].id }
     assert_includes results.last[:headline], '<mark>quasar</mark>'
     assert_not_includes results.last[:headline], '<script>'
   end
@@ -30,7 +36,7 @@ class Search::KnowledgeBases::FullTextServiceTest < ActiveSupport::TestCase
   test 'rename updates search and recycled documents disappear' do
     doc = document('Old')
     KnowledgeBases::EntryService.new(@team, @user, name: 'Nebula').update_entry(doc.wiki_entry)
-    assert_equal [doc.wiki_entry.id], search('nebula').map { |r| r[:entry].id }
+    assert_equal [ doc.wiki_entry.id ], search('nebula').map { |r| r[:entry].id }
     doc.wiki_entry.move_to_recycle
     assert_empty search('nebula')
   end
@@ -66,11 +72,11 @@ class Search::KnowledgeBases::FullTextServiceTest < ActiveSupport::TestCase
     private_doc.wiki_entry.update!(public: WikiEntry::NO_AUTH_AND_NO_AUTH)
     public_doc = document('Guide', 'quasar')
     user = IntegrationTests::Fixtures.create_user('itest-search-reader')
-    p1, p2 = TeamRole.permissions_from_actions('general' => { 'wiki' => ['read'] })
+    p1, p2 = TeamRole.permissions_from_actions('general' => { 'wiki' => [ 'read' ] })
     role = @team.team_roles.create!(name: 'Search reader', permissions_1: p1, permissions_2: p2)
     @team.team_members.create!(user:, team_role: role, active: true)
     service = Search::KnowledgeBases::FullTextService.new(team: @team, user:, q: 'quasar', per_page: 1)
-    assert_equal [public_doc.wiki_entry.id], service.call.map { |r| r[:entry].id }
+    assert_equal [ public_doc.wiki_entry.id ], service.call.map { |r| r[:entry].id }
     assert_not service.has_more
   end
 end

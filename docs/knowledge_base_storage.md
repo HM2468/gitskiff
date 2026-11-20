@@ -42,7 +42,9 @@ still readable. There is no KB search mirror, write-through operation,
 Gitaly reconciliation, backfill or pruning job.
 
 Web, API v2 and MCP search use `Search::KnowledgeBases::FullTextService`.
-English queries use `websearch_to_tsquery`, ranked with title weight A and
+English queries use an exact-phrase tsquery (lexemes in the query's order
+with the original word gaps, stop words skipped but their positions counted,
+stemming applied), ranked with title weight A and
 body weight B. CJK, mixed-language, stop-word-only and punctuation-only
 queries use literal ILIKE substrings over the title and indexed body prefix.
 Queries are limited to 200 characters. The existing team entry ACL scope

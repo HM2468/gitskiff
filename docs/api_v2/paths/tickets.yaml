@@ -42,10 +42,12 @@
       - name: q
         in: query
         description: >-
-          English full-text search over titles and descriptions, ranked by
-          relevance (title matches first). CJK and stop-word-only queries fall
-          back to case-insensitive title substrings; `#123` or an identifier
-          prefix matches ticket identifiers. Maximum 200 characters.
+          English exact-phrase search over titles and descriptions — the
+          words must appear consecutively, in order (stemming applies) —
+          ranked by relevance (title matches first). CJK and stop-word-only
+          queries fall back to case-insensitive title substrings; `#123` or
+          an identifier prefix matches ticket identifiers. Maximum 200
+          characters.
         schema:
           type: string
       - name: repo_id

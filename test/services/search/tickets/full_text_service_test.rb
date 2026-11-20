@@ -25,6 +25,14 @@ class Search::Tickets::FullTextServiceTest < ActiveSupport::TestCase
                                     .apply(relation, Search::Query.new(q, ticket: true), explicit_sort:)
   end
 
+  test 'multi-word queries match the exact phrase, not scattered words' do
+    adjacent  = ticket(title: 'Notes', description: 'quasar alignment procedure')
+    scattered = ticket(title: 'Alignment notes', description: 'quasar captured, alignment later')
+    ids = search('quasar alignment').map(&:id)
+    assert_includes ids, adjacent.id
+    assert_not_includes ids, scattered.id, 'both words present but not adjacent'
+  end
+
   test 'description words match and title hits rank first' do
     in_title = ticket(title: 'Quasar launcher', description: 'unrelated body')
     in_body  = ticket(title: 'Unrelated heading', description: 'quasar alignment procedure')

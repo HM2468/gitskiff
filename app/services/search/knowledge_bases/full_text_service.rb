@@ -28,9 +28,9 @@ module Search
         results = rows.map do |entry|
           headline = if query.mode == :fulltext
             Highlight.render(entry.search_headline)
-          else
+                     else
             Highlight.substring(entry.search_body, query.text)
-          end
+                     end
           { entry:, rank: entry.search_rank.to_f, headline:, match: 'content' }
         end
         if page == 1
@@ -65,9 +65,9 @@ module Search
       def headline_sql(page_sql)
         headline = if query.mode == :fulltext
           "ts_headline('english', left(d.body, 262144), #{tsquery}, #{quote(Highlight::OPTIONS)}) AS search_headline"
-        else
+                   else
           'left(d.body, 262144) AS search_body'
-        end
+                   end
         <<~SQL
           WITH page AS MATERIALIZED (#{page_sql})
           SELECT page.*, #{headline}
@@ -77,7 +77,7 @@ module Search
       end
 
       def tsquery
-        "websearch_to_tsquery('english', #{quote(query.text)})"
+        query.tsquery_sql
       end
 
       def quote(value)
