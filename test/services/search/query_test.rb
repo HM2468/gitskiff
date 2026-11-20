@@ -1,0 +1,19 @@
+require 'test_helper'
+
+class Search::QueryTest < ActiveSupport::TestCase
+  test 'classifies blank, ident, CJK and PostgreSQL queries' do
+    { '' => :none, '  ' => :none, 'the' => :substring, '--' => :substring,
+      '中文' => :substring, '部署 docker' => :substring,
+      '"running dogs"' => :fulltext, '-exclude' => :fulltext,
+      'cat OR dog' => :fulltext }.each do |text, mode|
+      assert_equal mode, Search::Query.new(text).mode, text.inspect
+    end
+    assert_equal :ident, Search::Query.new('#123', ticket: true).mode
+    assert_equal :ident, Search::Query.new('TEAM-123', ticket: true).mode
+    assert_equal 200, Search::Query.new('a' * 300).text.length
+  end
+
+  test 'escapes substring wildcard characters' do
+    assert_equal '%中\\%\\_%', Search::Query.new('中%_').pattern
+  end
+end
