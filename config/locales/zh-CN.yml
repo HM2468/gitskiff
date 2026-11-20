@@ -2703,10 +2703,10 @@ zh-CN:
         open_tickets: 未完成工单
         tickets_overdue: 共 %{total} 个 · %{count} 个逾期
       mid_bar:
-        assigned: 指派给我
+        assigned: 指派我的
         create: 新建
         created: 我创建的
-        my_prs: 我的待合并 PR
+        my_prs: 待合并PR
         my_work: 我的工作
         overdue: 已逾期
         shortcuts: 快捷入口
@@ -2857,10 +2857,10 @@ zh-CN:
         tickets: 工单
       tickets:
         all: 全部工单
-        assigned: 指派给我
+        assigned: 指派我的
         assignee: 负责人
         created: 我创建的
-        empty: 暂无 Tickets。
+        empty: 暂无工单
         ident: ID
         my_tickets: 我的工单
         open: "%{count} 个打开"
