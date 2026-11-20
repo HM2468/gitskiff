@@ -3019,7 +3019,7 @@ en:
           from this sprint? It returns to the backlog.
         restore: Restore
         restored: Ticket has been restored.
-        search_placeholder: Search ticket title
+        search_placeholder: Search tickets
         show:
           deadline_managed_hint: Managed by sprint
           description: Description

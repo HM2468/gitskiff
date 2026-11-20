@@ -17,10 +17,10 @@
     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-testid="ticket-filters">
       <span class="mr-1 text-sm font-semibold text-gray-700"><%= t('teams.dashboard.tickets.filter_by') %></span>
 
-      <%= form_with url: ticket_route(:list), method: :get, class: 'relative min-w-48 flex-1 sm:max-w-64', data: { controller: 'filter-search', testid: 'ticket-title-search' } do |form| %>
+      <%= form_with url: ticket_route(:list), method: :get, class: 'relative min-w-48 flex-1 sm:max-w-64', data: { controller: 'filter-search', filter_search_autosubmit_value: true, action: 'submit->filter-search#stop', testid: 'ticket-title-search' } do |form| %>
         <% filter_params.except('q').each do |key, value| %><%= hidden_field_tag key, value %><% end %>
         <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
-        <%= form.search_field :q, value: params[:q], class: 'ticket-filter-search form-input form-input-borderless pl-9 pr-9', placeholder: t('teams.dashboard.tickets.search_placeholder'), aria: { label: t('teams.dashboard.tickets.search_placeholder') }, data: { filter_search_target: 'input', action: 'input->filter-search#sync' } %>
+        <%= form.search_field :q, value: params[:q], class: 'ticket-filter-search form-input form-input-borderless pl-9 pr-9', placeholder: t('teams.dashboard.tickets.search_placeholder'), aria: { label: t('teams.dashboard.tickets.search_placeholder') }, data: { filter_search_target: 'input', action: 'input->filter-search#search' } %>
         <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost absolute right-2 top-1/2 -translate-y-1/2 <%= 'hidden' if params[:q].blank? %>" aria-label="<%= t('teams.dashboard.tickets.clear_search') %>" data-filter-search-target="clear" data-action="filter-search#clear" data-testid="clear-title-search">
           <%= remix_icon(:close, extra_class: 'text-sm') %>
         </button>

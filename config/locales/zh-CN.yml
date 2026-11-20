@@ -2746,7 +2746,7 @@ zh-CN:
         remove_from_sprint_confirm_html: 确定将 <em><strong>%{title}</strong></em> 从该迭代中移除吗？移除后将回到待办列表。
         restore: 恢复
         restored: 工单已恢复。
-        search_placeholder: 搜索工单标题
+        search_placeholder: 搜索工单
         show:
           deadline_managed_hint: 由迭代管理
           description: 描述
