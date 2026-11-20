@@ -6,5 +6,5 @@
 %>
 <% tree = local_assigns.fetch(:tree, true) %>
 <% tickets.each do |ticket| %>
-  <%= render 'teams/ticket_row', ticket: ticket, tree: tree %>
+  <%= render 'teams/ticket_row', ticket: ticket, tree: tree, highlights: local_assigns[:highlights] %>
 <% end %>

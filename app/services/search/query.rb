@@ -55,6 +55,22 @@ module Search
       end
     end
 
+    # Stimulus value payload for the client-side highlighter on an opened
+    # item (KB document, ticket description): the phrase's lexemes, gaps and
+    # absorbed stop words for fulltext queries, the literal text for
+    # substring queries. nil when the query cannot mark anything (none and
+    # ident modes).
+    def mark_values
+      return unless %i[fulltext substring].include?(mode)
+
+      if mode == :fulltext
+        leading, trailing = phrase_stop_words
+        { lexemes: phrase_lexemes, gaps: phrase_gaps, stops: [ leading, trailing ] }
+      else
+        { text: }
+      end
+    end
+
     # Exact-phrase tsquery SQL built from PG's own analysis of the text.
     # The lexemes must appear in the query's order with the same word gaps
     # — stop words are skipped but their positions are counted — so

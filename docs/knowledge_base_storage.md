@@ -63,7 +63,8 @@ a bare prefix, which would pass 'Gitaly' for 'git' and 'HookService' for
 'hook'), and hyphenated compounds count one word per part in the gap
 arithmetic, because PG indexes each '-'-joined part as its own lexeme
 position. Opening a doc from a search hit runs the same rules client-side
-in the doc body (the `kb_doc_highlight` controller): the server passes the
+in the doc body (the `search_highlight` controller, shared with ticket
+descriptions): the server passes the
 lexemes, gaps and stop words as Stimulus values, the controller chains
 word tokens of the rendered HTML — code blocks and inline code skipped —
 into one `<mark>` per match and scrolls the first hit into view. CJK

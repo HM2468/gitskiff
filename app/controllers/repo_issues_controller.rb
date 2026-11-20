@@ -22,6 +22,7 @@ class RepoIssuesController < RepoResourceController
     # Repo issues are flat (no sub-issues)
     @ticket_tree = false
     @ticket_filter_options = Tickets::DashboardFilterOptionsService.new(issue_team, current_user, service_params).call
+    @ticket_highlights = ticket_headlines(issue_team, @tickets)
   end
 
   # GET /:namespace/:repo_path/issues/new
@@ -75,6 +76,7 @@ class RepoIssuesController < RepoResourceController
     return render_403 unless can?(current_user, :read_ticket, @ticket)
 
     @ancestors = []
+    @search_mark = ticket_search_mark
     @custom_fields = TicketField.for_field_set(@ticket.field_set_id)
                                 .where.not(field_key: [ Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY ])
     @can_edit = can?(current_user, :modify_ticket_main, @ticket)

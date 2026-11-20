@@ -33,6 +33,22 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # Search-hit marking shared by the team ticket list and the repo issue
+  # list (?q= from their filter bar): per-row title/snippet headlines for
+  # the current page.
+  def ticket_headlines(team, tickets)
+    query = Search::Query.new(params[:q].to_s.strip, ticket: true)
+    return {} unless %i[fulltext substring].include?(query.mode)
+
+    Search::Tickets::Headlines.new(team:, query:).call(tickets)
+  end
+
+  # Stimulus values for highlighting the search phrase inside an opened
+  # ticket's description (?q= carried on the row link).
+  def ticket_search_mark
+    Search::Query.new(params[:q].to_s, ticket: true).mark_values
+  end
+
   def current_user
     @current_user ||= warden.authenticate(scope: :user)
   end

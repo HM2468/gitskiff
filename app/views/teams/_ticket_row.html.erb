@@ -12,7 +12,10 @@
                   parent, so those render flat — no arrow, no indent.
 %>
 <% tree = local_assigns.fetch(:tree, true) %>
-<% ticket_href = ticket_route(:show, ticket) %>
+<%# Opened from a searched list, the row link carries the query so the
+    description can highlight the phrase hits. %>
+<% ticket_href = params[:q].present? ? ticket_route(:show, ticket, q: params[:q]) : ticket_route(:show, ticket) %>
+<% mark = local_assigns[:highlights]&.[](ticket.id) %>
 <tr class="hover:bg-gray-50" data-ticket-tree-target="row" data-ticket-id="<%= ticket.id %>" data-depth="<%= tree ? ticket.depth : 0 %>">
   <td class="p-0 whitespace-nowrap">
     <div class="flex items-center gap-0.5 pl-3 pr-3 py-3" style="padding-left: <%= tree ? 8 + ticket.depth * 16 : 8 %>px">
@@ -38,7 +41,12 @@
   </td>
   <td class="p-0 max-w-0">
     <%= link_to ticket_href, class: 'block px-3 py-3' do %>
-      <span class="block truncate font-medium text-gray-900 hover:text-(--color-primary)"><%= ticket.title %></span>
+      <span class="block truncate font-medium text-gray-900 hover:text-(--color-primary)"><%= mark&.dig(:title) ? mark[:title].html_safe : ticket.title %></span>
+      <%# Search snippet: one marked line from the description when the
+          match lives there. %>
+      <% if mark && mark[:snippet] %>
+        <span class="block truncate text-xs text-gray-600"><%= mark[:snippet].html_safe %></span>
+      <% end %>
       <% if ticket.repo && !repo_ticket_context? %>
         <span class="block text-xs text-gray-500 truncate"><%= ticket.repo.path_with_namespace %></span>
       <% end %>

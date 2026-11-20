@@ -62,6 +62,30 @@ class Search::HighlightTest < ActiveSupport::TestCase
     assert Search::Highlight.word_matches?("Gitaly's", 'gitali'), 'possessive strips before stemming'
   end
 
+  test 'a lexicon overrides the remainder approximation for chain validation' do
+    # 'Deployment' lexizes to 'deploy' but word_matches? cannot know
+    # (statement, by contrast, stays whole); a lexicon answers exactly,
+    # so render_phrase marks whatever it accepts.
+    lexicon = Class.new do
+      def matches?(word, lexeme)
+        word.casecmp('deployment').zero? && lexeme == 'deploy'
+      end
+    end.new
+    headline = "\u0001Deployment\u0002 readiness checklist"
+    result = Search::Highlight.render_phrase(headline, %w[deploy], [], [], [], lexicon:)
+    assert_includes result, '<mark>Deployment</mark>'
+    refute Search::Highlight.render_phrase(headline, %w[statement], [], [], [], lexicon:).include?('<mark>')
+  end
+
+  test 'the PG lexicon resolves derivations the approximation misses' do
+    lexicon = Search::Highlight::Lexicon.new(%w[Deployment statement runs git-hook])
+    assert lexicon.matches?('Deployment', 'deploy'), 'deployment -> deploy'
+    assert_not lexicon.matches?('statement', 'deploy'), 'statement stays whole'
+    assert lexicon.matches?('runs', 'run')
+    assert lexicon.matches?('git-hook', 'git'), 'compounds lexize to their parts too'
+    assert_not lexicon.matches?('absent', 'run'), 'words outside the lexicon never match'
+  end
+
   test 'hyphenated compounds count one word per part in the gap arithmetic' do
     # PG indexes 'git-based' as lexemes git+base, so 'git-based hook' has a
     # gap of 2 — it must not chain like the adjacent 'git hook'.

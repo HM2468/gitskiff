@@ -163,15 +163,7 @@ class TeamKnowledgeBasesController < ApplicationController
   # no stemming there; substring queries pass the literal text; ident and
   # empty input highlight nothing.
   def build_search_mark
-    query = Search::Query.new(params[:q].to_s)
-    return unless %i[fulltext substring].include?(query.mode)
-
-    if query.mode == :fulltext
-      leading, trailing = query.phrase_stop_words
-      { lexemes: query.phrase_lexemes, gaps: query.phrase_gaps, stops: [ leading, trailing ] }
-    else
-      { text: query.text }
-    end
+    Search::Query.new(params[:q].to_s).mark_values
   end
 
   def entry_service(extra = {})

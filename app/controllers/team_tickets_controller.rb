@@ -15,6 +15,7 @@ class TeamTicketsController < ApplicationController
     @ticket_tree = list_service.tree?
     @ticket_filter_options = Tickets::DashboardFilterOptionsService.new(@team, current_user).call
     @ticket_state_counts = @tickets.unscope(:order, :limit, :offset).joins(:ticket_state).group('ticket_states.phase').count
+    @ticket_highlights = ticket_headlines(@team, @tickets)
   rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
     render_403
   end
@@ -57,6 +58,7 @@ class TeamTicketsController < ApplicationController
     return render_403 unless can?(current_user, :read_ticket, @ticket)
 
     @ancestors = ticket_ancestors(@ticket)
+    @search_mark = ticket_search_mark
     @custom_fields = TicketField.for_field_set(@ticket.field_set_id)
                                 .where.not(field_key: [ Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY ])
     @can_edit = can?(current_user, :modify_ticket_main, @ticket)

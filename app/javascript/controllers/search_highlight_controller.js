@@ -1,11 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Highlights the search phrase inside an opened KB document and scrolls
-// the first hit into view. The server passes PG's own lexemes, word gaps
-// and surrounding stop words for fulltext queries (no stemming here — a
-// word matches its lexeme only through PG's stemming remainders via
-// #wordMatches, exactly like Search::Highlight#word_matches?), or the
-// literal text for substring queries. Code blocks and inline code are
+// Highlights the search phrase inside an opened item (KB document, ticket
+// description) and scrolls the first hit into view. The server passes PG's
+// own lexemes, word gaps and surrounding stop words for fulltext queries
+// (no stemming here — a word matches its lexeme only through PG's stemming
+// remainders via #wordMatches, exactly like Search::Highlight#word_matches?),
+// or the literal text for substring queries. Code blocks and inline code are
 // skipped.
 export default class extends Controller {
   static values = { lexemes: Array, gaps: Array, stops: Array, text: String }
@@ -58,7 +58,9 @@ export default class extends Controller {
   // -ing / -ed double the final consonant, a trailing y swaps for i, and a
   // dropped e is never restored. A bare prefix check would over-match:
   // 'Gitaly' for 'git' and 'HookService' for 'hook' both pass startsWith
-  // although PG never lexizes them that way.
+  // although PG never lexizes them that way. Approximation only — R1/R2
+  // suffixes like -ment (deployment → deploy, statement stays whole) are
+  // not modeled; server-side marking resolves those exactly via PG.
   #wordMatches(word, lexeme) {
     const bare = word.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")
     if (!bare) return false

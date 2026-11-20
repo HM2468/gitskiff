@@ -3011,6 +3011,7 @@ en:
         move_to_trash_title: Move to Trash
         new_sub_ticket: New sub-ticket
         new_ticket: New ticket
+        no_match_html: No tickets match <em><strong>%{query}</strong></em>.
         open: "%{count} open"
         priority: Priority
         progressing: "%{count} in progress"
@@ -3019,6 +3020,7 @@ en:
           from this sprint? It returns to the backlog.
         restore: Restore
         restored: Ticket has been restored.
+        results_count_html: "%{count} results for <em><strong>%{query}</strong></em>"
         search_placeholder: Search tickets
         show:
           deadline_managed_hint: Managed by sprint

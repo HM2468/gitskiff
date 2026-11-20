@@ -19,12 +19,12 @@ module Search
     # chain into a full phrase: each lexeme in order, consecutive marks
     # spaced exactly like the query's word gaps, each marked word lexizing
     # to its lexeme (word_matches?, below — PG's stemming remainders, not
-    # a bare prefix). Each chain becomes one span covering the words
-    # between, and the query's surrounding stop words ('How' in
-    # 'How MCP works' is invisible to PG but part of what the user
-    # searched for) are absorbed when the adjacent document words really
-    # are those stop words.
-    def self.render_phrase(headline, lexemes, gaps, leading_stops = [], trailing_stops = [])
+    # a bare prefix; a Highlight::Lexicon answers exactly via PG instead).
+    # Each chain becomes one span covering the words between, and the
+    # query's surrounding stop words ('How' in 'How MCP works' is
+    # invisible to PG but part of what the user searched for) are absorbed
+    # when the adjacent document words really are those stop words.
+    def self.render_phrase(headline, lexemes, gaps, leading_stops = [], trailing_stops = [], lexicon: nil)
       string = headline.to_s
       return render(string) if lexemes.empty?
 
@@ -38,7 +38,7 @@ module Search
         words += word_count(mark[1])
         cursor = mark.end(0)
       end
-      spans = marks.each_index.filter_map { |start| phrase_span(marks, positions, lexemes, gaps, start) }
+      spans = marks.each_index.filter_map { |start| phrase_span(marks, positions, lexemes, gaps, start, lexicon) }
       spans = merge_spans(
         spans.map { |begin_index, end_index|
           [ absorb_before(string, begin_index, leading_stops), absorb_after(string, end_index, trailing_stops) ]
@@ -56,19 +56,25 @@ module Search
 
     # Character span [begin, end) of the phrase starting at marks[start],
     # or nil when the marks do not chain into the full phrase.
-    def self.phrase_span(marks, positions, lexemes, gaps, start)
-      return unless word_matches?(marks[start][1], lexemes.first)
+    def self.phrase_span(marks, positions, lexemes, gaps, start, lexicon = nil)
+      return unless matches?(marks[start][1], lexemes.first, lexicon)
 
       chain = [ start ]
       gaps.each_with_index do |gap, index|
         wanted = positions[chain.last] + gap
         nxt = (chain.last + 1...marks.length).find do |candidate|
-          positions[candidate] == wanted && word_matches?(marks[candidate][1], lexemes[index + 1])
+          positions[candidate] == wanted && matches?(marks[candidate][1], lexemes[index + 1], lexicon)
         end
         return unless nxt
         chain << nxt
       end
       [ marks[chain.first].begin(0), marks[chain.last].end(0) ]
+    end
+
+    def self.matches?(word, lexeme, lexicon = nil)
+      return lexicon.matches?(word, lexeme) if lexicon
+
+      word_matches?(word, lexeme)
     end
 
     # Whether PG's english config lexizes the word to the lexeme. Probed on
@@ -80,6 +86,10 @@ module Search
     # restore a dropped e (sizing → size). A bare case-insensitive prefix
     # is not enough — it would also pass 'Gitaly' for 'git' and
     # 'HookService' for 'hook', which PG never lexizes that way.
+    #
+    # Approximation only: R1/R2-region suffixes like -ment
+    # (deployment → deploy, but statement stays whole) are not modeled —
+    # server-side callers resolve exactly through a Highlight::Lexicon.
     WORD_SUFFIXES = %w[es ed ing s d e ly].freeze
 
     def self.word_matches?(word, lexeme)

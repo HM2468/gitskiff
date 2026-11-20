@@ -150,6 +150,14 @@
     <% end %>
   </div>
 
+  <%# Result count while a search is active; the empty state below covers
+      the zero-result case. %>
+  <% if params[:q].present? && tickets.any? %>
+    <div class="px-5 py-2 border-b border-gray-200 text-xs text-gray-500">
+      <%= t('teams.dashboard.tickets.results_count_html', count: tickets.total_count, query: params[:q]) %>
+    </div>
+  <% end %>
+
   <% if tickets.any? %>
     <div class="overflow-x-auto">
       <table class="w-full min-w-[900px] table-fixed text-sm">
@@ -172,11 +180,18 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100" data-controller="ticket-tree">
-          <%= render 'teams/ticket_rows', tickets: tickets, tree: local_assigns.fetch(:tree, true) %>
+          <%= render 'teams/ticket_rows', tickets: tickets, tree: local_assigns.fetch(:tree, true), highlights: @ticket_highlights %>
         </tbody>
       </table>
     </div>
   <% else %>
-    <div class="px-5 py-12 text-center text-sm text-gray-500"><%= repo_ticket_context? ? t('repos.issues.empty') : t('teams.dashboard.tickets.empty') %></div>
+    <div class="px-5 py-12 text-center text-sm text-gray-500">
+      <% if params[:q].present? %>
+        <%= t('teams.dashboard.tickets.no_match_html', query: params[:q]) %>
+        <%= link_to t('teams.dashboard.tickets.clear_search'), filter_url.call(q: nil), class: 'ml-2 text-(--color-primary) hover:underline' %>
+      <% else %>
+        <%= repo_ticket_context? ? t('repos.issues.empty') : t('teams.dashboard.tickets.empty') %>
+      <% end %>
+    </div>
   <% end %>
 </section>

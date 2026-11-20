@@ -49,11 +49,11 @@
 
       <% if @rendered.present? %>
         <%= tag.div class: 'prose max-w-none text-sm', data: {
-              controller: ('kb-doc-highlight' if @search_mark),
-              kb_doc_highlight_lexemes_value: @search_mark&.dig(:lexemes)&.to_json,
-              kb_doc_highlight_gaps_value: @search_mark&.dig(:gaps)&.to_json,
-              kb_doc_highlight_stops_value: @search_mark&.dig(:stops)&.to_json,
-              kb_doc_highlight_text_value: @search_mark&.dig(:text)
+              controller: ('search-highlight' if @search_mark),
+              search_highlight_lexemes_value: @search_mark&.dig(:lexemes)&.to_json,
+              search_highlight_gaps_value: @search_mark&.dig(:gaps)&.to_json,
+              search_highlight_stops_value: @search_mark&.dig(:stops)&.to_json,
+              search_highlight_text_value: @search_mark&.dig(:text)
             } do %>
           <%= @rendered.html_safe %>
         <% end %>

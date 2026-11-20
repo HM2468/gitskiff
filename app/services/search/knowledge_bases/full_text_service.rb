@@ -25,9 +25,15 @@ module Search
         rows = WikiEntry.find_by_sql(headline_sql(documents.to_sql))
         @has_more = rows.length > per_page
         rows = rows.first(per_page)
+        # Exact chain validation: one batched PG lexize of every marked word
+        # (deployment -> deploy) instead of the word_matches? approximation.
+        lexicon = if query.mode == :fulltext
+          Highlight::Lexicon.new(rows.flat_map { |entry| entry.search_headline.to_s.scan(Highlight::MARK).map { |m| m[0] } })
+                  end
         results = rows.map do |entry|
           headline = if query.mode == :fulltext
-            Highlight.render_phrase(entry.search_headline, query.phrase_lexemes, query.phrase_gaps, *query.phrase_stop_words)
+            Highlight.render_phrase(entry.search_headline, query.phrase_lexemes, query.phrase_gaps,
+                                    *query.phrase_stop_words, lexicon:)
                      else
             Highlight.substring(entry.search_body, query.text)
                      end
