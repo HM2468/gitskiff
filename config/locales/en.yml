@@ -1173,7 +1173,7 @@ en:
       sign_in: Sign in
       sign_out: Sign out
       sign_up: Sign up
-      switch_namespace: Switch namespace
+      switch_namespace: Switch workspace
       switch_repository: Switch repository
       theme: Theme
       themes:
