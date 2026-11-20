@@ -34,6 +34,9 @@ class TicketFieldValue < ActiveRecord::Base
 
   validates :ticket_id, uniqueness: { scope: :field_id }
 
+  after_save :sync_search_document
+  after_destroy :sync_search_document
+
   def typed_value
     case field.value_type
     when 'number'                    then value_num
@@ -57,6 +60,13 @@ class TicketFieldValue < ActiveRecord::Base
   end
 
   private
+
+  def sync_search_document
+    return unless ticket_field&.field_key.in?(Search::TicketIndexer::FIELD_KEYS)
+    return if destroyed_by_association
+
+    Search::TicketIndexer.call(ticket)
+  end
 
   # Accepts comma-joined id strings ("1,3"), id arrays ([1, 3]) or
   # string id arrays (["1", "3"]); always stores an integer array.

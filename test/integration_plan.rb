@@ -127,6 +127,9 @@ module IntegrationPlan
           services/search/query_test.rb
           services/search/highlight_test.rb
           services/search/knowledge_bases/full_text_service_test.rb
+          models/ticket_search_test.rb
+          services/search/ticket_indexer_test.rb
+          services/search/ticket_backfill_task_test.rb
           policies/team_policy_test.rb
           policies/repo_policy_test.rb
           policies/ticket_policy_test.rb

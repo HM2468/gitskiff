@@ -146,6 +146,26 @@ Two entry points keep `cf_deadline` in step, one per write style:
 
 ## Query Patterns
 
+### Search index
+
+`ticket_searches` is a one-to-one snapshot of team ticket titles and
+descriptions. PostgreSQL generates an English weighted tsvector (title A,
+description B), indexed with GIN. `TicketFieldValue` after-save and
+after-destroy callbacks upsert the snapshot in the source transaction,
+resolving `cf_title` and `cf_description` by the ticket's dynamic field set.
+Unchanged content does not rewrite the snapshot. Personal-repo tickets
+(`team_id = 0`) are excluded. Physical ticket deletion cascades through
+the foreign key; recycling and restoration leave the snapshot intact.
+
+Run migration `20261120000001` manually before using these callbacks, then
+run `bin/rails search:tickets:backfill` (or
+`bin/rails 'search:tickets:backfill[TEAM_ID]'`). The task reads both fields
+in one query per batch, is idempotent, and can be interrupted and rerun.
+It locks source tickets before reading values to serialize concurrent
+index updates. Batch writes bypassing model callbacks require another
+backfill. Search integration into ticket lists is a subsequent rollout
+step after migration and backfill; this stage only maintains the index.
+
 ```ruby
 # Read a single field value (single ticket)
 ticket.field_value_for('cf_deadline')&.value_dt
