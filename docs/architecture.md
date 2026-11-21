@@ -231,7 +231,7 @@ sources with the shared `gitskiff/go-base` toolchain image
 
 | Item               | Specification                                                        |
 | ------------------ | -------------------------------------------------------------------- |
-| Language           | Ruby **4.0.9**, Go **1.26**+                                         |
+| Language           | Ruby **4.0.10**, Go **1.26**+                                         |
 | Framework          | Rails **8.1.4.1**                                                      |
 | Database           | PostgreSQL 18                                                        |
 | Cache / Queue      | Redis + Sidekiq                                                      |

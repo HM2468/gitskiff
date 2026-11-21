@@ -34,8 +34,8 @@ FROM ${DOCKER_CLI_IMAGE} AS docker-cli
 # Shared Go toolchain (Dockerfile.go-base), same Go version as the image builds
 FROM gitskiff/go-base AS go
 
-# Same Ruby base as Dockerfile.rails; the Gemfile pins ruby '4.0.9' exactly
-FROM ruby:4.0.9-slim-trixie
+# Same Ruby base as Dockerfile.rails; the Gemfile pins ruby '4.0.10' exactly
+FROM ruby:4.0.10-slim-trixie
 
 # build-essential + pkg-config: native gem extensions and cgo (git2go);
 # cmake: git-hook builds a static libgit2; libicu-dev + zlib1g-dev:
