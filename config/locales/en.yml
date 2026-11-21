@@ -3233,7 +3233,7 @@ en:
         name_placeholder: e.g. bug
         new_label: New label
         subtitle: Labels apply to tickets and pull requests across all team repositories.
-        title: Labels
+        title: PR labels
         updated: Label updated.
       name: Name
       name_hint: The team's display name across Gitskiff.

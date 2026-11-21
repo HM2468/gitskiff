@@ -2948,7 +2948,7 @@ zh-CN:
         name_placeholder: 例如 bug
         new_label: 新建标签
         subtitle: 标签作用于团队所有仓库的工单和合并请求。
-        title: 标签配置
+        title: PR 标签
         updated: 标签已更新。
       name: 名称
       name_hint: 团队在 Gitskiff 上的显示名称。
