@@ -125,13 +125,14 @@ export default class extends Controller {
     const sectionRect = this.element.getBoundingClientRect()
     const left = Math.max(sectionRect.left, 0)
     const right = Math.min(sectionRect.right, window.innerWidth)
-    const top = Math.max(sectionRect.top, 0)
-    const bottom = Math.min(sectionRect.bottom, window.innerHeight)
+    const header = document.getElementById("gs-header")
+    const top = header ? header.getBoundingClientRect().bottom : 0
 
     this.dialogTarget.style.position = "fixed"
     this.dialogTarget.style.left = `${left + (right - left) / 2}px`
-    this.dialogTarget.style.top = `${top + (bottom - top) / 2}px`
-    this.dialogTarget.style.transform = "translate(-50%, -50%)"
+    // The top edge sits on the header's bottom border, dropdown-panel style
+    this.dialogTarget.style.top = `${top}px`
+    this.dialogTarget.style.transform = "translate(-50%, 0)"
   }
 
   prepareForm({ action, method, presetName, rows, title, submitLabel }) {

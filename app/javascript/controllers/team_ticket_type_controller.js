@@ -257,13 +257,14 @@ export default class extends Controller {
     const sectionRect = this.element.getBoundingClientRect()
     const left = Math.max(sectionRect.left, 0)
     const right = Math.min(sectionRect.right, window.innerWidth)
-    const top = Math.max(sectionRect.top, 0)
-    const bottom = Math.min(sectionRect.bottom, window.innerHeight)
+    const header = document.getElementById("gs-header")
+    const top = header ? header.getBoundingClientRect().bottom : 0
 
     dialog.style.position = "fixed"
     dialog.style.left = `${left + (right - left) / 2}px`
-    dialog.style.top = `${top + (bottom - top) / 2}px`
-    dialog.style.transform = "translate(-50%, -50%)"
+    // The top edge sits on the header's bottom border, dropdown-panel style
+    dialog.style.top = `${top}px`
+    dialog.style.transform = "translate(-50%, 0)"
   }
 
   addField(name = "", valueType = "", id = "") {
