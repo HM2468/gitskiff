@@ -17,6 +17,17 @@
   .code-block-arg { @apply text-sky-300; }
   .code-block-str { @apply text-green-300; }
 
+  /*  Label pill (team labels, color-driven badge): the entity color drives a
+      soft tinted badge — tinted ground, hairline edge and ink of the same
+      hue mixed toward gray-900, so the text keeps >= 4.5:1 for any
+      user-picked color (a solid fill with white text fails on light
+      colors). Set --label-color inline per label. */
+  .label-pill {
+    color: color-mix(in srgb, var(--label-color, #6b7280) 40%, #111827);
+    background-color: color-mix(in srgb, var(--label-color, #6b7280) 16%, #ffffff);
+    border: 1px solid color-mix(in srgb, var(--label-color, #6b7280) 32%, #ffffff);
+  }
+
   /*  Tabs */
   .tab-active       { font-weight: 600; color: #111827 !important; border-color: var(--color-accent) !important; }
   .tab-inactive     { @apply text-gray-500 border-transparent; }
