@@ -14,7 +14,7 @@ module Users
     REDIS_KEY_PREFIX = 'user-theme'
     TTL              = 7.days
     DEFAULT_THEME    = 'classic'
-    AVAILABLE_THEMES = %w[classic navy airy frame].freeze
+    AVAILABLE_THEMES = %w[classic navy airy].freeze
 
     def initialize(user_id)
       @user_id = user_id

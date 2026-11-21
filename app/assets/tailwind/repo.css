@@ -207,7 +207,8 @@
   border-radius: 6px 6px 0 0;
 }
 .code-view-header a.code-view-sha { color: var(--color-primary); }
-html[data-theme="frame"] .code-view-header a.code-view-sha { color: #4daafc; }
+/* Navy's dark code header needs the lighter link (the md-link step) */
+html[data-theme="navy"] .code-view-header a.code-view-sha { color: #4daafc; }
 .code-view-header .btn-icon[aria-pressed="true"] {
   color: var(--code-header-fg);
   background-color: var(--code-header-hover-bg);

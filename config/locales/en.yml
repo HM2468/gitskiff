@@ -1179,8 +1179,7 @@ en:
       themes:
         airy: Airy blue
         classic: Classic
-        frame: Navy frame
-        navy: Navy rail
+        navy: Navy
       visibility:
         private: Private
         public: Public

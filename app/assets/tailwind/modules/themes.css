@@ -9,8 +9,8 @@
 /*  Code view palettes per theme, scoped to .code-theme (blobs/show cards of
     code and Markdown files, so image / binary pages and Markdown elsewhere
     keep the defaults): classic stays GitHub light, airy reads like
-    VS Code Light Modern, navy and frame keep the VS Code Dark Modern syntax
-    roles on the rail-navy surface (#0f2744, the icon rail / header color)
+    VS Code Light Modern, navy keeps the VS Code Dark Modern syntax
+    roles on the rail-navy surface (#0f2744, the icon-rail color)
     instead of near black. Every syntax and text color has >= 4.5:1 on its
     background. */
 html[data-theme="airy"] .code-theme {
@@ -44,8 +44,7 @@ html[data-theme="airy"] .code-theme {
   --code-header-bg: #f5f8fd;
   --code-header-hover-bg: #e8effa;
 }
-html[data-theme="navy"] .code-theme,
-html[data-theme="frame"] .code-theme {
+html[data-theme="navy"] .code-theme {
   /* Surfaces take the rail navy (#0f2744) — one step darker (#0b1e36) for
      the header bar and Markdown code blocks, small lighter steps for hover /
      selected / stripe rows. The VS Code Dark Modern syntax roles stay, except
@@ -194,66 +193,4 @@ html[data-theme="airy"] {
   --tooltip-tip-bg: #33517c;
   --tooltip-card-border: #d8e1ee;
   --tooltip-card-hairline: #eef3fa;
-}
-
-html[data-theme="frame"] {
-  --repo-folder-icon: #3a6ea5;
-  --repo-folder-name: #1d3b5f;
-  --repo-folder-row-name: #1d3b5f;
-  --kb-folder-icon: #c2721b;
-  --kb-folder-name: #1d3b5f;
-  --btn-accent-bg: #0f2744;
-  --btn-accent-hover-bg: #1d3b5f;
-  --btn-secondary-hover-bg: #f4f7fb;
-  --btn-outline-hover-bg: #f4f7fb;
-  --btn-subtle-bg: #eef2f7;
-  --btn-subtle-hover-bg: #e1e8f0;
-  --btn-tint-bg: #e8eef6;
-  --btn-tint-hover-bg: #d9e3ef;
-  --btn-tint-fg: #0f2744;
-  --btn-ghost-hover-bg: #eef2f7;
-  --btn-icon-hover-bg: #eef2f7;
-  --btn-black-bg: #0f2744;
-  --btn-black-hover-bg: #1d3b5f;
-  /* Inputs: the navy family, as in the navy theme */
-  --input-bg: #dce6f1;
-  --input-hover-bg: #cddaea;
-  --input-focus-ring: #d9e3ef;
-  --input-disabled-bg: #f4f7fb;
-  --app-canvas-bg: #f4f7fb;
-  --app-content-bg: #f4f7fb;
-  --app-sidebar-bg: #0f2744;
-  --app-midbar-bg: #ffffff;
-  --app-nav-hover-bg: #eef2f7;
-  --app-rail-fg: rgb(255 255 255 / 0.72);
-  --app-rail-hover-bg: rgb(255 255 255 / 0.10);
-  --app-rail-hover-fg: #ffffff;
-  --app-rail-selected-bg: rgb(255 255 255 / 0.16);
-  --app-rail-selected-fg: #ffffff;
-  --app-header-bg: #0f2744;
-  --app-header-border: #0f2744;
-  --app-header-fg: #ffffff;
-  --app-header-fg-muted: rgb(255 255 255 / 0.72);
-  --app-header-fg-faint: rgb(255 255 255 / 0.56);
-  --app-header-link-hover: #ffffff;
-  --app-header-badge-border: rgb(255 255 255 / 0.32);
-  --app-header-control-fg: rgb(255 255 255 / 0.72);
-  --app-header-hover-bg: rgb(255 255 255 / 0.10);
-  --app-header-control-bg: rgb(255 255 255 / 0.12);
-  --app-header-control-hover-bg: rgb(255 255 255 / 0.20);
-  /* Tooltips follow the navy family, like the navy theme — pill edge +
-     shadow included, here against the dark header bar */
-  --tooltip-tip-bg: #1d3b5f;
-  --tooltip-tip-shadow: 0 0 0 1px #9fb6d4, 0 4px 12px rgb(8 18 32 / 0.25);
-  --tooltip-card-border: rgb(15 39 68 / 0.22);
-  --tooltip-card-title-fg: #0f2744;
-  --tooltip-card-hairline: #e7edf5;
-  --tooltip-card-shadow-tint: 15 39 68;
-}
-
-/* Only the wordmark on the dark bar turns light; auth and landing pages
-   keep the brand colors on their light ground. */
-html[data-theme="frame"] #gs-header {
-  --brand-git-color: #ffffff;
-  --brand-skiff-gradient: linear-gradient(135deg, #ffffff 0%, #f97316 100%);
 }

@@ -17,9 +17,9 @@ class Users::ThemeServiceTest < ActiveSupport::TestCase
   end
 
   test 'a stored theme is read back per user' do
-    Users::ThemeService.new(@user_id).set('frame')
+    Users::ThemeService.new(@user_id).set('navy')
 
-    assert_equal 'frame', Users::ThemeService.new(@user_id).get
+    assert_equal 'navy', Users::ThemeService.new(@user_id).get
     assert_equal 'classic', Users::ThemeService.new(@other_id).get
   end
 

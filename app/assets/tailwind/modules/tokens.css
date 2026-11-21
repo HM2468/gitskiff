@@ -163,8 +163,8 @@
   --md-copy-hover-bg: #eaeef2;
   /* Tooltips (modules/tooltips.css): the short command pill and the
      long-text card. The pill is dark over light ground in every theme; the
-     dark editor surface (.code-theme, navy / frame) inverts it there via
-     themes.css, and the navy themes lift it off their dark chrome bars with
+     dark editor surface (.code-theme, navy) inverts it there via
+     themes.css, and the navy theme lifts it off its dark rail with
      a light edge + shadow (none here). The card's shadow tint is an rgb
      triplet. */
   --tooltip-tip-bg: var(--color-gray-900);

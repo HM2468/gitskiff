@@ -1086,8 +1086,7 @@ zh-CN:
       themes:
         airy: 清爽浅蓝
         classic: 经典
-        frame: 深色框架
-        navy: 深海蓝侧栏
+        navy: 深海蓝
       visibility:
         private: 私有
         public: 公开
