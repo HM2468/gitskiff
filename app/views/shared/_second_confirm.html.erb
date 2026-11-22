@@ -11,10 +11,12 @@
       confirm_method: HTTP method for confirm action (default: :delete, only with confirm_url)
       confirm_label:  label for the confirm button (default: t('shared.confirm'))
       cancel_label:   label for the cancel button (default: t('shared.cancel'))
+      confirm_variant: button variant for the confirm action (default: :danger)
 %>
 <% confirm_method ||= :delete %>
 <% confirm_label  ||= t('shared.confirm') %>
 <% cancel_label   ||= t('shared.cancel') %>
+<% confirm_variant = :"#{local_assigns.fetch(:confirm_variant, :danger)}" %>
 
 <dialog data-modal-target="dialog"
         data-action="click->modal#backdropClose"
@@ -27,7 +29,7 @@
   </div>
   <div class="px-6 py-4 flex justify-end gap-3">
     <button type="button"
-            class="btn btn-secondary btn-sm"
+            class="btn btn-secondary btn-md"
             data-action="click->modal#close">
       <%= cancel_label %>
     </button>
@@ -35,9 +37,9 @@
       <%= button_to confirm_label,
             confirm_url,
             method: confirm_method,
-            class: 'btn btn-primary btn-sm' %>
+            class: "btn btn-#{confirm_variant} btn-md" %>
     <% elsif local_assigns[:confirm_data].present? %>
-      <button type="button" class="btn btn-primary btn-sm" data-turbo="false"
+      <button type="button" class="btn btn-<%= confirm_variant %> btn-md" data-turbo="false"
               <%= confirm_data.map { |k, v| "data-#{k}=\"#{ERB::Util.html_escape(v)}\"" }.join(' ').html_safe %>>
         <%= confirm_label %>
       </button>

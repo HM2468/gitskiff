@@ -4,8 +4,8 @@
     <%= render 'shared/markdown_editor', content: comment.body.to_s, input_name: 'body', min_height: '120px',
                                          mention_url: discussion_mention_url(subject) %>
     <div class="mt-3 flex flex-wrap gap-2">
-      <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :submit %>
-      <%= link_to t('common.cancel'), discussion_path(subject, :comment, comment.id), class: ui_button_class(:secondary, size: :sm) %>
+      <%= ui_button t('shared.save'), variant: :primary, size: :sm, type: :submit %>
+      <%= link_to t('shared.cancel'), discussion_path(subject, :comment, comment.id), class: ui_button_class(:secondary, size: :sm) %>
     </div>
   <% end %>
 <% end %>

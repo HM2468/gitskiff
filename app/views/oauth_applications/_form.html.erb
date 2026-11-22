@@ -2,7 +2,6 @@
     new / edit pages — the form is too tall for a dialog).
     app:           the OauthApplication (new record = create)
     url:           form target
-    submit_label:  submit button text
     logo_required: whether the logo upload is mandatory (create) %>
 <%= form_with model: app, scope: :oauth_application, url:,
       method: app.new_record? ? :post : :put, multipart: true,
@@ -85,9 +84,9 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-start gap-2">
-      <%= ui_button submit_label, variant: :primary, type: :submit %>
-      <%= link_to t('common.cancel'), profile_authorized_applications_path(namespace: current_user.username),
+    <div class="flex flex-wrap items-center gap-3">
+      <%= ui_button t('shared.save'), variant: :primary, type: :submit %>
+      <%= link_to t('shared.cancel'), profile_authorized_applications_path(namespace: current_user.username),
             class: ui_button_class('secondary') %>
     </div>
   </div>

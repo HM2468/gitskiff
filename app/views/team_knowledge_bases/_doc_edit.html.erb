@@ -18,17 +18,17 @@
         <%= render 'shared/markdown_editor', content: @content, input_name: 'content' %>
       </div>
 
-      <div class="mt-4 flex items-center gap-2">
+      <div class="mt-4 flex flex-wrap items-center gap-3">
         <% if @is_new_doc %>
-          <button type="button" class="btn btn-secondary btn-sm" data-action="kb-doc-edit#saveDraft">
+          <button type="button" class="btn btn-secondary btn-md" data-action="kb-doc-edit#saveDraft">
             <%= t('knowledge_base.editor.save_draft') %>
           </button>
         <% end %>
-        <%= link_to t('common.cancel'), team_kb_doc_path(team_path, @entry.id), class: 'btn btn-secondary btn-sm' %>
-        <button type="button" class="btn btn-primary btn-sm" data-action="kb-doc-edit#save"
+        <button type="button" class="btn btn-primary btn-md" data-action="kb-doc-edit#save"
                 data-kb-doc-edit-target="saveBtn">
-          <%= t('common.save') %>
+          <%= t('shared.save') %>
         </button>
+        <%= link_to t('shared.cancel'), team_kb_doc_path(team_path, @entry.id), class: 'btn btn-secondary btn-md' %>
       </div>
     </div>
   </div>

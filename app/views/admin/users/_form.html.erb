@@ -74,8 +74,7 @@
   <% end %>
 
   <div class="flex flex-wrap items-center gap-3 pt-2">
-    <%= ui_button(user.persisted? ? t('admin.users.form.save') : t('admin.users.form.create'),
-          variant: :primary, type: :submit) %>
-    <%= ui_button t('admin.users.form.cancel'), variant: :secondary, href: admin_users_path %>
+    <%= ui_button t('shared.save'), variant: :primary, type: :submit %>
+    <%= ui_button t('shared.cancel'), variant: :secondary, href: admin_users_path %>
   </div>
 <% end %>

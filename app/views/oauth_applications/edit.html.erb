@@ -9,7 +9,6 @@
   <div class="rounded-lg border border-gray-200 bg-white">
     <%= render 'form', app: @application,
           url: profile_update_oauth_application_path(namespace: current_user.username, id: @application),
-          submit_label: t('profiles.oauth_applications.save'),
           logo_required: false %>
   </div>
 </div>

@@ -98,12 +98,11 @@
       </div>
 
       <%# Submit / Cancel %>
-      <div class="flex items-center justify-end gap-3 pt-3 border-t border-gray-200">
+      <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-gray-200">
+        <%= f.submit t('shared.save'), class: 'btn btn-primary cursor-pointer' %>
         <%= link_to t('shared.cancel'),
               repo_releases_path(params[:namespace], params[:repo_path]),
               class: 'btn btn-secondary' %>
-        <%= f.submit form_method == :patch ? t('shared.save') : t('shared.create'),
-              class: 'btn btn-primary cursor-pointer' %>
       </div>
 
     </div>

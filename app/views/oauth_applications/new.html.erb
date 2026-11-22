@@ -9,7 +9,6 @@
   <div class="rounded-lg border border-gray-200 bg-white">
     <%= render 'form', app: @application,
           url: profile_create_oauth_application_path(namespace: current_user.username),
-          submit_label: t('profiles.oauth_applications.create'),
           logo_required: true %>
   </div>
 </div>

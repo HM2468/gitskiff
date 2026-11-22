@@ -54,8 +54,8 @@
       <p class="form-hint text-amber-800"><%= t('cicd.disable_warning') %></p>
     <% end %>
   </div>
-  <div class="flex flex-wrap gap-2">
-    <%= ui_button t('cicd.save_binding'), variant: :primary, type: :submit %>
-    <%= ui_button t('common.cancel'), href: repo_settings_cicd_path(params[:namespace], params[:repo_path]), variant: :secondary %>
+  <div class="flex flex-wrap gap-3">
+    <%= ui_button t('shared.save'), variant: :primary, type: :submit %>
+    <%= ui_button t('shared.cancel'), href: repo_settings_cicd_path(params[:namespace], params[:repo_path]), variant: :secondary %>
   </div>
 <% end %>

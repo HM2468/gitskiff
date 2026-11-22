@@ -42,9 +42,9 @@
                 error: @token.errors[:scopes].first %>
         </div>
 
-        <div class="flex flex-wrap items-center justify-start gap-2">
+        <div class="flex flex-wrap items-center gap-3">
           <%= ui_button t('profiles.access_tokens.generate'), variant: :primary, type: :submit %>
-          <%= link_to t('common.cancel'), profile_access_tokens_path(namespace: current_user.username),
+          <%= link_to t('shared.cancel'), profile_access_tokens_path(namespace: current_user.username),
                 class: ui_button_class('secondary') %>
         </div>
       </div>

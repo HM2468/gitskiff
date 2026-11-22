@@ -36,11 +36,11 @@
             required: true %>
     </div>
 
-    <div class="flex items-center justify-start gap-3">
-      <%= link_to t('common.cancel'),
+    <div class="flex flex-wrap items-center gap-3">
+      <%= f.submit t('shared.save'), class: 'btn btn-primary btn-md' %>
+      <%= link_to t('shared.cancel'),
             repo_wiki_path(params[:namespace], params[:repo_path]),
             class: 'btn btn-secondary btn-md' %>
-      <%= f.submit t('wikis.form.save_page'), class: 'btn btn-primary btn-md px-5' %>
     </div>
   <% end %>
 </div>

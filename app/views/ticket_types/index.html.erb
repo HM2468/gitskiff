@@ -194,10 +194,10 @@
           data-team-ticket-type-target="dialog"
           data-new-title="<%= t('teams.settings.ticket_type.custom_title') %>"
           data-new-hint="<%= t('teams.settings.ticket_type.custom_hint') %>"
-          data-new-submit="<%= t('teams.settings.ticket_type.save_custom_type') %>"
+          data-new-submit="<%= t('shared.save') %>"
           data-edit-title="<%= t('teams.settings.ticket_type.edit_custom') %>"
           data-edit-hint="<%= t('teams.settings.ticket_type.custom_hint') %>"
-          data-edit-submit="<%= t('teams.settings.ticket_type.save_custom_type') %>"
+          data-edit-submit="<%= t('shared.save') %>"
           data-action="click->team-ticket-type#backdropClose">
     <%= form_with url: team_ticket_type_create_path(team_path),
                   method: :post,
@@ -214,7 +214,7 @@
         <button type="button"
                 class="btn-icon btn-icon-sm btn-icon-ghost"
                 data-action="team-ticket-type#closeModal"
-                aria-label="<%= t('common.cancel') %>">
+                aria-label="<%= t('shared.cancel') %>">
           <i class="ri-close-line text-2xl"></i>
         </button>
       </div>
@@ -322,9 +322,9 @@
       </div>
 
       <div class="flex justify-end gap-3 border-t border-gray-100 px-6 py-4">
-        <%= ui_button t('common.cancel'), variant: :secondary, type: :button, data: { action: 'team-ticket-type#closeModal' } %>
+        <%= ui_button t('shared.cancel'), variant: :secondary, type: :button, data: { action: 'team-ticket-type#closeModal' } %>
         <button type="submit" class="<%= ui_button_class(:primary) %>" data-team-ticket-type-target="typeDialogSubmit">
-          <%= t('teams.settings.ticket_type.save_custom_type') %>
+          <%= t('shared.save') %>
         </button>
       </div>
     <% end %>
@@ -342,7 +342,7 @@
         <button type="button"
                 class="btn-icon btn-icon-sm btn-icon-ghost"
                 data-action="team-ticket-type#closeFieldsModal"
-                aria-label="<%= t('common.cancel') %>">
+                aria-label="<%= t('shared.cancel') %>">
           <i class="ri-close-line text-2xl"></i>
         </button>
       </div>

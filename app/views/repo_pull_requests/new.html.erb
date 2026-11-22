@@ -174,13 +174,13 @@
       </div>
 
       <%# Buttons %>
-      <div class="flex items-center gap-3">
-        <%= link_to t('repos.pull_requests.new.cancel'),
-                    repo_compare_path(params[:namespace], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
-                    class: "btn btn-md btn-secondary" %>
-        <%= f.submit t('repos.pull_requests.new.submit'),
+      <div class="flex flex-wrap items-center gap-3">
+        <%= f.submit t('shared.save'),
               disabled: !@pull_request.can_be_created,
               class: 'btn btn-md btn-primary' %>
+        <%= link_to t('shared.cancel'),
+                    repo_compare_path(params[:namespace], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
+                    class: "btn btn-md btn-secondary" %>
       </div>
     </div>
 

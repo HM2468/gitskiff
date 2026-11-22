@@ -15,12 +15,12 @@
            autocomplete="off"
            data-kb-tree-target="createDialogInput"
            data-action="keydown.enter->kb-tree#submitCreateDialog keydown.esc->kb-tree#closeCreateDialog">
-    <div class="mt-4 flex items-center justify-end gap-2">
-      <button type="button" class="btn btn-secondary btn-sm" data-action="kb-tree#closeCreateDialog">
+    <div class="mt-4 flex items-center justify-end gap-3">
+      <button type="button" class="btn btn-secondary btn-md" data-action="kb-tree#closeCreateDialog">
         <%= t('shared.cancel') %>
       </button>
-      <button type="button" class="btn btn-primary btn-sm" data-action="kb-tree#submitCreateDialog">
-        <%= t('common.confirm') %>
+      <button type="button" class="btn btn-primary btn-md" data-action="kb-tree#submitCreateDialog">
+        <%= t('shared.save') %>
       </button>
     </div>
   </div>
@@ -35,10 +35,10 @@
     <p class="text-sm text-gray-700" data-kb-tree-target="confirmDialogMessage"></p>
   </div>
   <div class="flex justify-end gap-3 px-6 py-4">
-    <button type="button" class="btn btn-secondary btn-sm" data-action="kb-tree#closeConfirmDialog">
+    <button type="button" class="btn btn-secondary btn-md" data-action="kb-tree#closeConfirmDialog">
       <%= t('shared.cancel') %>
     </button>
-    <button type="button" class="btn btn-danger btn-sm" data-action="kb-tree#submitConfirmDialog">
+    <button type="button" class="btn btn-danger btn-md" data-action="kb-tree#submitConfirmDialog">
       <%= t('common.delete') %>
     </button>
   </div>

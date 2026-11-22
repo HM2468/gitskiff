@@ -45,7 +45,8 @@
                       title:          t('wikis.page.delete_title'),
                       message:        t('wikis.page.confirm_delete'),
                       confirm_url:    repo_wiki_delete_page_path(params[:namespace], params[:repo_path], @wiki_node.id),
-                      confirm_method: :delete %>
+                      confirm_method: :delete,
+                      confirm_label:  t('common.delete') %>
               </div>
             <% else %>
               <span class="tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center opacity-50 cursor-not-allowed">

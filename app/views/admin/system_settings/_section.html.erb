@@ -60,7 +60,7 @@
     <% end %>
 
     <div class="flex flex-wrap items-center gap-3 pt-2">
-      <%= ui_button t('admin.system_settings.save'), variant: :primary, type: :submit %>
+      <%= ui_button t('shared.save'), variant: :primary, type: :submit %>
       <% if section.key == :mail %>
         <%= button_tag type: :submit, formaction: test_mail_admin_system_settings_path,
               class: ui_button_class(:secondary) do %>

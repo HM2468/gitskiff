@@ -170,7 +170,6 @@ en:
           to clear it.
         title: Available keys
       reset: Restore default
-      save: Save
       sections:
         cicd:
           description: Outbound CI/CD trigger webhooks. Public CI servers are always
@@ -302,8 +301,6 @@ en:
         super_admin_only: Only super admins can change the super admin %{name}.
         updated: User %{name} updated.
       form:
-        cancel: Cancel
-        create: Create user
         email: Email
         email_locked_hint: Users manage their own email addresses in their settings.
         name: Display name
@@ -319,7 +316,6 @@ en:
         password_hint: Share it with the user; they must choose a new password after
           the first sign-in.
         roles: Roles
-        save: Save
         self_hint: You cannot change your own roles or password here; change your
           password in your profile settings.
         super_admin_hint: Full access to every team, repo and this admin panel.
@@ -522,8 +518,6 @@ en:
     results_notice: Results come from the CI the repository jobs trigger. Merge gates
       are not enforced yet.
     run_details: Run details
-    save: Save configuration
-    save_binding: Save job
     saved: CI/CD configuration saved.
     secret_hint: Leave signing_secret and auth_token_secret blank to keep existing
       secrets. Submitted secrets are encrypted and never shown back. If saving fails,
@@ -571,14 +565,12 @@ en:
     view_log: View log
   common:
     all: All
-    cancel: Cancel
     confirm: OK
     created_by_me: Created by me
     delete: Delete
     edit: Edit
     'no': 'No'
     review_by_me: Review requested
-    save: Save
     'yes': 'Yes'
   date:
     formats:
@@ -1476,7 +1468,6 @@ en:
       copy: Copy
       copy_now_secret: Copy your new client secret now. You won't be able to see it
         again.
-      create: Create application
       created: Application created
       created_on_html: Created %{date}
       delete: Delete
@@ -1508,7 +1499,6 @@ en:
       redirect_uri_placeholder: https://example.com/callback
       rotate_secret: Rotate secret
       rotated: Secret rotated
-      save: Save changes
       scopes: Permissions
       scopes_hint: What the application may ask the authorizing user for.
       site_url: Application website
@@ -1617,7 +1607,6 @@ en:
       binary_download: Download file
       binary_file: Binary file, cannot be previewed online
       blame: Blame
-      cancel_changes: Cancel
       commit_changes: Commit
       commit_message: Commit message
       commit_message_hint: An optional description of the changes you made.
@@ -1659,7 +1648,6 @@ en:
       word_wrap: Word wrap
     branches:
       confirm_delete:
-        cancel: Cancel
         confirm: Delete
         message_html: Are you sure you want to delete branch <em><strong>%{name}</strong></em>
           ? This action cannot be undone.
@@ -1700,12 +1688,10 @@ en:
         type_blocked_by_policy: This branch is covered by the protection policy "%{policy}".
           Remove or edit the policy first.
       modal:
-        cancel: Cancel
         name_label: New branch name
         name_placeholder: Branch name…
         source_label: Source
         source_search: Find a branch…
-        submit: Create
         switch_branches: Select a source branch/tag
         title: Create a branch
       new_branch: New branch
@@ -1942,7 +1928,6 @@ en:
       add_gitignore_hint: ".gitignore tells git which files not to track."
       add_readme: Add README
       add_readme_hint: READMEs can be used as longer descriptions.
-      cancel: Cancel
       description: Description
       description_count: "%{count} / 350 characters"
       description_placeholder: Short description (optional)
@@ -1966,7 +1951,6 @@ en:
       required_hint_html: Required fields are marked with an asterisk (<span class="text-red-500">*</span>).
       section_configuration: Configuration
       section_general: General
-      submit: Create repository
       subtitle: Repositories contain a project's files and version history.
       title: Create a new repository
       visibility: Choose visibility *
@@ -2066,7 +2050,6 @@ en:
           recently_updated: Recently updated
         title: Pull Requests
       new:
-        cancel: Cancel
         close_related_ticket: Close related tickets after merge
         commits_count:
           one: "%{count} commit"
@@ -2085,7 +2068,6 @@ en:
         reviewers_placeholder: Select reviewers
         set_as_draft: Set as draft
         source_branch: Source branch
-        submit: Create
         subtitle: Choose branches to compare and open a pull request.
         target_branch: Target branch
         title: New pull request
@@ -2250,15 +2232,12 @@ en:
         attachments_remove: Remove
         attachments_uploaded: "%{name} (%{size})"
         attachments_uploading: Uploading…
-        cancel: Cancel
         description_label: Description
         description_placeholder: Describe this release…
         pre_release_hint: Pre-releases are not considered production-ready.
         pre_release_label: This is a pre-release
         ref_label: "@ Target"
         ref_placeholder: Select a branch or tag
-        submit_create: Publish release
-        submit_update: Update release
         tag_hint: Choose an existing tag or create a new one when publishing.
         tag_label: Tag version
         tag_placeholder: e.g. v1.0.0
@@ -2277,7 +2256,6 @@ en:
       index:
         assets: Assets
         confirm_delete:
-          cancel: Cancel
           confirm: Delete
           message_html: Are you sure you want to delete release <em><strong>%{name}</strong></em>?
             This action cannot be undone.
@@ -2309,7 +2287,6 @@ en:
         path: Path
         path_hint: The repository path is also the repository URL. Changing it will
           invalidate existing clone URLs.
-        save: Save
         save_success: Repository settings saved successfully.
         title: Basic Settings
         visibility_private: Private (visible to you only)
@@ -2320,7 +2297,6 @@ en:
         approvals: Approvals
         branch_list_placeholder: One branch per line, or comma separated
         bypasser_members: Bypassers
-        cancel: Cancel
         create_title: New policy
         delete: Delete
         delete_confirm_html: Delete branch protection policy <em><strong>%{name}</strong></em>?
@@ -2379,7 +2355,6 @@ en:
         required_checks_none: No enabled CI/CD job declares checks yet. Add jobs and
           their checks in Repository settings → CI/CD jobs.
         reviewer_members: Reviewers
-        save: Save policy
         save_success: Branch protection policy saved successfully.
         state: State
         states:
@@ -2476,7 +2451,6 @@ en:
         readonly_hint: Allow specific files in this repository to be marked as read-only.
         rebase: Rebase Merging
         rebase_hint: Allow rebase merging when merging pull requests.
-        save: Save
         save_success: Feature settings saved successfully.
         squash: Squash Merging
         squash_hint: Allow squashing commits when merging pull requests.
@@ -2669,7 +2643,6 @@ en:
         request_headers: Request headers
         response_body: Response body
         response_headers: Response headers
-        save: Save
         save_failed: Failed to save the web hook.
         save_success: Web hook saved.
         secret_keep_placeholder: Leave blank to keep the current value
@@ -2747,7 +2720,6 @@ en:
         message_placeholder: Brief description of this tag
         name: Name
         name_placeholder: e.g. v1.2.3
-        submit: Create
         target: Starting point
         target_hint: Branch name, tag name, or commit SHA
       modal:
@@ -2791,7 +2763,6 @@ en:
     confirm: OK
     copied: Copied
     copy: Copy
-    create: Create
     date_range:
       all_time: All time
       apply: Apply
@@ -2841,7 +2812,6 @@ en:
   sprints:
     actions:
       complete: Complete sprint
-      create: Create sprint
       new: New sprint
       reopen: Reopen sprint
       start: Start sprint
@@ -3160,7 +3130,6 @@ en:
       required_hint_html: Required fields are marked with an asterisk (<span class="text-red-500">*</span>).
       section_configuration: Configuration
       section_general: General
-      submit: Create team
       subtitle: Teams help you organize repositories, members, permissions, and collaboration.
       title: Create a new team
     settings:
@@ -3353,7 +3322,6 @@ en:
         title: Roles
         updated: Role updated.
         view_role: View role
-      save: Save
       templates:
         confirm_reset_html: Restore <em><strong>%{name}</strong></em> to the system
           default? The custom content will be discarded.
@@ -3412,14 +3380,12 @@ en:
         priority_name: Name
         priority_name_placeholder: e.g. Critical
         remove_priority: Remove priority
-        save_custom_priorities: Save
         save_failed: Failed to save ticket priorities.
         selection_applied: Priority selection applied.
         subtitle: Choose a system priority preset or define custom priorities for
           this team.
         system_default: System
         title: Ticket priorities
-        update_custom_priorities: Update custom priorities
         updated: Custom priority preset updated.
       ticket_state:
         add_state: Add state
@@ -3455,7 +3421,6 @@ en:
         presets_hint: Activate as many state presets as this team needs.
         presets_title: State presets
         remove_state: Remove state
-        save_custom_states: Save
         save_failed: Failed to save ticket states.
         state_title: Name
         state_title_placeholder: e.g. In review
@@ -3463,7 +3428,6 @@ en:
         system_default: System
         title: Ticket states
         title_required: State name cannot be blank.
-        update_custom_states: Update custom states
         updated: Custom state preset updated.
       ticket_type:
         add_field: Add field
@@ -3503,7 +3467,6 @@ en:
         not_found: Custom ticket type not found.
         remove_field: Remove field
         required: Required
-        save_custom_type: Save
         save_failed: Failed to save ticket type selection.
         state_set: State preset
         state_set_invalid: Choose a valid state preset.
@@ -3709,7 +3672,6 @@ en:
       content: Content
       page_title: Page title
       page_title_placeholder: Enter page title
-      save_page: Save page
     history:
       back_to_history: Back to history
       back_to_page: Back to page

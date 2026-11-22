@@ -16,9 +16,9 @@
         <label class="form-label"><%= t('teams.members.columns.role') %></label>
         <%= ui_select_dropdown name: 'role_id', options: role_options, selected: role_options.first&.last %>
       </div>
-      <div class="flex justify-end gap-2 pt-1">
-        <button type="button" class="btn btn-secondary btn-md" data-action="team-member-dialog#close"><%= t('common.cancel') %></button>
-        <button type="submit" class="btn btn-primary btn-md"><%= t('common.save') %></button>
+      <div class="flex justify-end gap-3 pt-1">
+        <button type="button" class="btn btn-secondary btn-md" data-action="team-member-dialog#close"><%= t('shared.cancel') %></button>
+        <button type="submit" class="btn btn-primary btn-md"><%= t('shared.save') %></button>
       </div>
     </div>
   <% end %>

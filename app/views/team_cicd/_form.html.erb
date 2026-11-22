@@ -40,8 +40,8 @@
   <% if @integration.persisted? %>
     <p class="text-sm text-amber-800"><%= t('cicd.disable_warning') %></p>
   <% end %>
-  <div class="flex flex-wrap gap-2">
-    <%= ui_button t('cicd.save'), variant: :primary, type: :submit %>
+  <div class="flex flex-wrap gap-3">
+    <%= ui_button t('shared.save'), variant: :primary, type: :submit %>
     <%= ui_button t('cicd.back'), href: team_cicd_path(params[:namespace]), variant: :secondary %>
   </div>
 <% end %>

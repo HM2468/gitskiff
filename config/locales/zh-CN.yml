@@ -158,7 +158,6 @@ zh-CN:
         secret: 以 _secret 结尾的 key 加密存储，显示为 %{mask}。保持 %{mask} 不变即保留已保存的值，改为空字符串则清除。
         title: 可用的 key
       reset: 恢复默认
-      save: 保存
       sections:
         cicd:
           description: CI/CD 出站触发 webhook。公网上的 CI 服务器总是可以访问；私网中的 CI 服务器只有列在这里才放行。
@@ -268,8 +267,6 @@ zh-CN:
         super_admin_only: 只有超级管理员可以修改超级管理员 %{name}。
         updated: 用户 %{name} 已更新。
       form:
-        cancel: 取消
-        create: 创建用户
         email: 邮箱
         email_locked_hint: 邮箱由用户在个人设置中自行管理。
         name: 昵称
@@ -282,7 +279,6 @@ zh-CN:
         password: 初始密码
         password_hint: 请告知用户；用户首次登录后必须修改密码。
         roles: 角色
-        save: 保存
         self_hint: 不能在这里修改自己的角色或密码；修改密码请到个人设置。
         super_admin_hint: 拥有所有团队、仓库及本管理后台的全部权限。
         team_creator_hint: 可以创建新团队。超级管理员始终可以。
@@ -457,8 +453,6 @@ zh-CN:
     rerun_queued: 已重新触发检查。
     results_notice: 结果来自仓库任务触发的 CI。合并门禁尚未生效。
     run_details: 执行详情
-    save: 保存配置
-    save_binding: 保存任务
     saved: CI/CD 配置已保存。
     secret_hint: signing_secret 和 auth_token_secret 留空会保留现有密钥。提交的密钥会加密保存，不会回显；保存失败时，重试前请重新填写本次新增的密钥。
     send_test: 发送测试
@@ -499,14 +493,12 @@ zh-CN:
     view_log: 查看日志
   common:
     all: 全部
-    cancel: 取消
     confirm: 确定
     created_by_me: 我创建的
     delete: 删除
     edit: 编辑
     'no': 否
     review_by_me: 待我审查
-    save: 保存
     'yes': 是
   date:
     formats:
@@ -1337,7 +1329,6 @@ zh-CN:
       copied: 已复制
       copy: 复制
       copy_now_secret: 请立即复制新的客户端密钥，离开页面后将无法再次查看。
-      create: 创建应用
       created: 应用已创建
       created_on_html: 创建于 %{date}
       delete: 删除
@@ -1363,7 +1354,6 @@ zh-CN:
       redirect_uri_placeholder: https://example.com/callback
       rotate_secret: 重置密钥
       rotated: 密钥已重置
-      save: 保存修改
       scopes: 权限
       scopes_hint: 应用可以向授权用户申请的权限范围。
       site_url: 应用主页
@@ -1465,7 +1455,6 @@ zh-CN:
       binary_download: 下载文件
       binary_file: 二进制文件，无法在线预览
       blame: 追溯（Blame）
-      cancel_changes: 取消
       commit_changes: 提交
       commit_message: 提交说明
       commit_message_hint: 可选，描述此次修改的内容。
@@ -1507,7 +1496,6 @@ zh-CN:
       word_wrap: 自动换行
     branches:
       confirm_delete:
-        cancel: 取消
         confirm: 删除
         message_html: 确定要删除分支 <em><strong>%{name}</strong></em> 吗？此操作无法撤销。
         title: 删除分支
@@ -1541,12 +1529,10 @@ zh-CN:
         sync_failed: 分支同步失败。
         type_blocked_by_policy: 该分支已被保护策略 "%{policy}" 覆盖，请先修改或删除该策略。
       modal:
-        cancel: 取消
         name_label: 新分支名称
         name_placeholder: 分支名称…
         source_label: 来源
         source_search: 搜索分支…
-        submit: 创建
         switch_branches: 选择源分支/标签
         title: 新建分支
       new_branch: 新建分支
@@ -1772,7 +1758,6 @@ zh-CN:
       add_gitignore_hint: ".gitignore 告诉 git 哪些文件不需要跟踪。"
       add_readme: 添加 README
       add_readme_hint: README 可用于对仓库进行详细描述。
-      cancel: 取消
       description: 描述
       description_count: "%{count} / 350 字符"
       description_placeholder: 简短描述（可选）
@@ -1796,7 +1781,6 @@ zh-CN:
       required_hint_html: 标有星号（<span class="text-red-500">*</span>）的字段为必填项。
       section_configuration: 配置
       section_general: 基本信息
-      submit: 创建仓库
       subtitle: 仓库包含项目的文件和版本历史。
       title: 新建仓库
       visibility: 可见性 *
@@ -1892,7 +1876,6 @@ zh-CN:
           recently_updated: 最近更新
         title: 合并请求
       new:
-        cancel: 取消
         close_related_ticket: 合并后关闭提到的工单
         commits_count:
           one: "%{count} 个提交"
@@ -1911,7 +1894,6 @@ zh-CN:
         reviewers_placeholder: 选择审查人
         set_as_draft: 设为草稿
         source_branch: 源分支
-        submit: 新建
         subtitle: 选择要合并的分支，比较变更后提交合并请求。
         target_branch: 目标分支
         title: 新建合并请求
@@ -2063,15 +2045,12 @@ zh-CN:
         attachments_remove: 移除
         attachments_uploaded: "%{name} (%{size})"
         attachments_uploading: 上传中…
-        cancel: 取消
         description_label: 描述
         description_placeholder: 描述此发行版…
         pre_release_hint: 预发布版本不被视为生产就绪版本。
         pre_release_label: 这是一个预发布版本
         ref_label: "@ 目标"
         ref_placeholder: 选择分支或标签
-        submit_create: 发布
-        submit_update: 更新发行版
         tag_hint: 选择已有标签或发布时创建新标签。
         tag_label: 标签版本
         tag_placeholder: 例如 v1.0.0
@@ -2086,7 +2065,6 @@ zh-CN:
       index:
         assets: 资源
         confirm_delete:
-          cancel: 取消
           confirm: 删除
           message_html: 确定要删除发行版 <em><strong>%{name}</strong></em> 吗？此操作无法撤销。
           title: 删除发行版
@@ -2116,7 +2094,6 @@ zh-CN:
         name: 仓库名称
         path: 路径
         path_hint: 仓库路径即仓库访问 URL 地址，更改仓库路径将导致原克隆地址不可用。
-        save: 保存
         save_success: 仓库设置已保存。
         title: 基本设置
         visibility_private: 私有（仅自己可见）
@@ -2127,7 +2104,6 @@ zh-CN:
         approvals: 审核
         branch_list_placeholder: 每行一个分支，或用逗号分隔
         bypasser_members: 可绕过成员
-        cancel: 取消
         create_title: 新建策略
         delete: 删除
         delete_confirm_html: 确定删除保护分支策略<em><strong>%{name}</strong></em>吗？
@@ -2182,7 +2158,6 @@ zh-CN:
         required_checks_hint: 合并请求的最新提交上，每项选中的检查都通过后才能合并。没有结果的检查也会阻止合并。
         required_checks_none: 还没有启用的 CI/CD 任务声明检查项。请先在仓库设置 → CI/CD 任务中添加任务和检查项。
         reviewer_members: 审核人
-        save: 保存策略
         save_success: 保护分支策略已保存。
         state: 状态
         states:
@@ -2270,7 +2245,6 @@ zh-CN:
         readonly_hint: 允许将仓库中的特定文件标记为只读，禁止修改。
         rebase: 变基合并
         rebase_hint: 允许合并 Pull Request 时使用 Rebase 方式。
-        save: 保存
         save_success: 功能设置已保存。
         squash: Squash 合并
         squash_hint: 允许合并 Pull Request 时将提交压缩为单个提交。
@@ -2436,7 +2410,6 @@ zh-CN:
         request_headers: 请求头
         response_body: 响应体
         response_headers: 响应头
-        save: 保存
         save_failed: Web Hook 保存失败。
         save_success: Web Hook 已保存。
         secret_keep_placeholder: 留空则保持不变
@@ -2509,7 +2482,6 @@ zh-CN:
         message_placeholder: 简单描述这个标签
         name: 名称
         name_placeholder: 例如：v1.2.3
-        submit: 新建
         target: 起点
         target_hint: 分支名、标签名或提交 SHA
       modal:
@@ -2541,7 +2513,6 @@ zh-CN:
     confirm: 确认
     copied: 已复制
     copy: 复制
-    create: 创建
     date_range:
       all_time: 全部时间
       apply: 应用
@@ -2591,7 +2562,6 @@ zh-CN:
   sprints:
     actions:
       complete: 完成迭代
-      create: 创建迭代
       new: 新建迭代
       reopen: 重新打开
       start: 开始迭代
@@ -2885,7 +2855,6 @@ zh-CN:
       required_hint_html: 标有星号（<span class="text-red-500">*</span>）的字段为必填项。
       section_configuration: 配置
       section_general: 基本信息
-      submit: 创建团队
       subtitle: 团队用于组织仓库、成员、权限和协作。
       title: 新建团队
     settings:
@@ -3056,7 +3025,6 @@ zh-CN:
         title: 角色权限
         updated: 角色已更新。
         view_role: 查看角色
-      save: 保存
       templates:
         confirm_reset_html: 确定将 <em><strong>%{name}</strong></em> 恢复为系统默认模板吗？自定义内容将被删除。
         custom_badge: 已自定义
@@ -3109,13 +3077,11 @@ zh-CN:
         priority_name: 名称
         priority_name_placeholder: 例如 严重
         remove_priority: 删除优先级
-        save_custom_priorities: 保存
         save_failed: 工单优先级保存失败。
         selection_applied: 优先级选择已应用。
         subtitle: 选择一组系统预设，或为这个团队自定义一组优先级。
         system_default: 系统
         title: 工单优先级
-        update_custom_priorities: 更新自定义优先级
         updated: 自定义优先级已更新。
       ticket_state:
         add_state: 添加状态
@@ -3150,7 +3116,6 @@ zh-CN:
         presets_hint: 激活这个团队需要的状态预设，可同时启用多个。
         presets_title: 状态预设
         remove_state: 移除状态
-        save_custom_states: 保存
         save_failed: 保存工单状态失败。
         state_title: 名称
         state_title_placeholder: 例如：评审中
@@ -3158,7 +3123,6 @@ zh-CN:
         system_default: 系统
         title: 工单状态
         title_required: 状态名称不能为空。
-        update_custom_states: 更新自定义状态
         updated: 自定义状态预设已更新。
       ticket_type:
         add_field: 添加字段
@@ -3196,7 +3160,6 @@ zh-CN:
         not_found: 未找到该自定义工单类型。
         remove_field: 删除字段
         required: 必填
-        save_custom_type: 保存
         save_failed: 保存工单类型选择失败。
         state_set: 状态预设
         state_set_invalid: 请选择有效的状态预设。
@@ -3398,7 +3361,6 @@ zh-CN:
       content: 内容
       page_title: 页面标题
       page_title_placeholder: 请输入页面标题
-      save_page: 保存页面
     history:
       back_to_history: 返回历史记录
       back_to_page: 返回页面
