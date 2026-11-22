@@ -19,7 +19,7 @@
    extra = (local_assigns[:options].presence || {}).to_h.stringify_keys
    page_key = local_assigns.fetch(:param_name, :page).to_s %>
 <% if total > 1 %>
-  <nav data-pagination class="<%= local_assigns[:inline] ? '' : 'fixed bottom-0 left-0 right-0 z-20' %> flex items-center justify-center py-3 bg-white" aria-label="<%= t('shared.pagination.aria_label') %>">
+  <nav data-pagination class="<%= local_assigns[:inline] ? '' : 'fixed bottom-0 left-0 right-0 z-20' %> flex items-center justify-center py-3 bg-white" aria-label="<%= t('common.pagination.aria_label') %>">
     <div class="inline-flex items-center gap-2">
 
       <%# Prev %>

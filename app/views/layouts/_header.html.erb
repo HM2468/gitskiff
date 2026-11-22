@@ -8,7 +8,7 @@
       <% _ns_api_url = namespaces_list_path(current: current_namespace_path) %>
       <%# Resolve current tab label from @sidebar_tab set by each controller %>
       <% _tab_label = if @sidebar_tab.present?
-           scope = current_namespace_kind == 'team' ? 'shared.namespace_sidebar.team' : 'shared.namespace_sidebar.user'
+           scope = current_namespace_kind == 'team' ? 'common.namespace_sidebar.team' : 'common.namespace_sidebar.user'
            t("#{scope}.#{@sidebar_tab}", default: nil)
          end %>
       <%# The rail is --app-sidebar-width wide (3.5rem = 56px), so its icons

@@ -175,10 +175,10 @@
 
       <%# Buttons %>
       <div class="flex flex-wrap items-center gap-3">
-        <%= f.submit t('shared.save'),
+        <%= f.submit t('common.save'),
               disabled: !@pull_request.can_be_created,
               class: 'btn btn-md btn-primary' %>
-        <%= link_to t('shared.cancel'),
+        <%= link_to t('common.cancel'),
                     repo_compare_path(params[:namespace], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
                     class: "btn btn-md btn-secondary" %>
       </div>

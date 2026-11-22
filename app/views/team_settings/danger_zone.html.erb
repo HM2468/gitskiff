@@ -88,7 +88,7 @@
              autocomplete="off" data-delete-confirm-target="transferInput" data-action="input->delete-confirm#checkTransfer">
       <div class="flex flex-wrap justify-end gap-3">
         <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#closeTransfer">
-          <%= t('shared.cancel') %>
+          <%= t('common.cancel') %>
         </button>
         <%= f.submit t('teams.settings.danger.transfer_btn'), class: 'btn btn-md btn-danger', disabled: true,
                      data: { 'delete-confirm-target': 'transferSubmit' } %>
@@ -107,7 +107,7 @@
                autocomplete="off" data-delete-confirm-target="input" data-action="input->delete-confirm#check">
         <div class="flex flex-wrap justify-end gap-3">
           <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#close">
-            <%= t('shared.cancel') %>
+            <%= t('common.cancel') %>
           </button>
           <%= f.submit t('teams.settings.danger.delete_btn'), class: 'btn btn-md btn-danger', disabled: true,
                        data: { 'delete-confirm-target': 'submit' } %>

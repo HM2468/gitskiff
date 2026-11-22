@@ -12,7 +12,7 @@
       <%= ui_input(:motto, f: f, label: t('profiles.show.motto'),
             value: current_user.motto,
             hint: t('profiles.show.motto_hint'), extra_class: "maxlength-100 form-input-borderless") %>
-      <%= ui_button t('shared.save'), variant: :primary, type: :submit %>
+      <%= ui_button t('common.save'), variant: :primary, type: :submit %>
     </div>
   <% end %>
 </div>
@@ -43,7 +43,7 @@
               value: @namespace.initial_branch.presence || "main",
               hint: t('profiles.initial_branch.hint'),
               extra_class: "form-input-borderless") %>
-        <%= ui_button t('shared.save'), variant: :primary, type: :submit %>
+        <%= ui_button t('common.save'), variant: :primary, type: :submit %>
       </div>
     <% end %>
   <% else %>

@@ -61,7 +61,7 @@
     <div class="border-b border-gray-100 p-1.5">
       <div class="relative">
         <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
-        <input type="text" placeholder="<%= t('shared.sprints_select.search_placeholder') %>"
+        <input type="text" placeholder="<%= t('common.sprints_select.search_placeholder') %>"
                autocomplete="off"
                class="form-input-borderless w-full rounded-md py-[7px] pl-9 pr-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
                data-sprints-select-target="search"
@@ -93,7 +93,7 @@
         </button>
       <% end %>
       <div class="hidden px-4 py-3 text-center text-xs text-gray-400" data-sprints-select-target="empty">
-        <%= t('shared.sprints_select.no_matching') %>
+        <%= t('common.sprints_select.no_matching') %>
       </div>
     </div>
   </div>

@@ -143,9 +143,9 @@
                            content: @pull_request.body.to_s,
                            input_name: 'pull_request[body]' %>
                 <div class="flex justify-start gap-2 mt-3">
-                  <%= ui_button t('shared.save'), variant: :primary, size: :sm, type: :button,
+                  <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :button,
                         data: { action: 'ticket-edit#saveDescription' } %>
-                  <%= ui_button t('shared.cancel'), variant: :secondary, size: :sm, type: :button,
+                  <%= ui_button t('common.cancel'), variant: :secondary, size: :sm, type: :button,
                         data: { action: 'ticket-edit#cancelDescription' } %>
                 </div>
               </div>
@@ -327,7 +327,7 @@
         </div>
         <% if @more_commits %>
           <%= render 'shared/load_more',
-                     text: t('shared.load_more'),
+                     text: t('common.load_more'),
                      extra_class: 'px-3 py-3',
                      data: { compare_loader_target: 'button', action: 'click->compare-loader#load' } %>
         <% end %>
@@ -348,7 +348,7 @@
        data-pr-review-head-sha-value="<%= @pull_request.diff_refs.head_sha %>"
        data-pr-review-placeholder-value="<%= t('repos.pull_requests.show.review.placeholder') %>"
        data-pr-review-submit-label-value="<%= t('repos.pull_requests.show.review.submit') %>"
-       data-pr-review-cancel-label-value="<%= t('shared.cancel') %>"
+       data-pr-review-cancel-label-value="<%= t('common.cancel') %>"
        data-pr-review-mention-url-value="<%= pull_request_mention_url %>"
        <% end %>>
     <%# Existing line-comment threads; JS moves each under its diff row %>

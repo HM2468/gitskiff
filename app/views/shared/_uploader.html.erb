@@ -10,7 +10,7 @@
     accept        (String)  — file picker accept attribute, e.g. "image/png,image/jpeg"
     multiple      (Boolean) — allow more than one file (default true)
 %>
-<% hint     ||= t('shared.uploader.hint') %>
+<% hint     ||= t('common.uploader.hint') %>
 <% existing ||= [] %>
 <% accept   = local_assigns[:accept] %>
 <% multiple = local_assigns.fetch(:multiple, true) %>

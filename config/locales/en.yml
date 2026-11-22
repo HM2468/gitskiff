@@ -565,12 +565,58 @@ en:
     view_log: View log
   common:
     all: All
+    back: Back
+    cancel: Cancel
     confirm: OK
+    copied: Copied
+    copy: Copy
     created_by_me: Created by me
+    date_range:
+      all_time: All time
     delete: Delete
     edit: Edit
+    empty_state:
+      default_title: No data
+    forbidden: You do not have permission to perform this action
+    load_failed: Failed to load, please refresh
+    load_more: Load more
+    loading: Loading…
+    namespace_sidebar:
+      team:
+        home: Home
+        knowledge_base: Knowledge Base
+        members: Members
+        repos: Repositories
+        settings: Team Settings
+        sprints: Sprints
+        tickets: Tickets
+      user:
+        api_docs: API Docs
+        notifications: Notifications
+        pull_requests: Pull Requests
+        repos: Repositories
+        settings: Account Settings
+        teams: Teams
+        tickets: Tickets
     'no': 'No'
+    no_results: No results
+    pagination:
+      aria_label: Pagination
+      next: Next
+      previous: Previous
+    retry: Retry
     review_by_me: Review requested
+    save: Save
+    sprints_select:
+      no_matching: No matching sprints.
+      search_placeholder: Search sprints…
+    uploader:
+      hint: Drop files here or click to upload
+    user_dropdown:
+      loading: Loading users...
+      no_results: No users found.
+      search_placeholder: Search users
+      select_users: Select users
     'yes': 'Yes'
   date:
     formats:
@@ -704,7 +750,6 @@ en:
       activities: Activities
       attachments: Attachments
       comments: Comments
-      label: Discussion
   doorkeeper:
     errors:
       messages:
@@ -1368,7 +1413,6 @@ en:
       description: This branch name will be used as the default branch when you create
         new repositories in your personal namespace.
       hint: 'Examples: main, master, trunk'
-      label: Initial branch
       namespace_missing: Personal namespace not found.
       updated: Initial branch updated.
     mcp:
@@ -2757,58 +2801,6 @@ en:
         name_taken: The target namespace already has a repository with this name (case-insensitive).
         namespace_missing: Transfer target namespace does not exist.
         path_taken: The target namespace already has a repository at this path (case-insensitive).
-  shared:
-    back: Back
-    cancel: Cancel
-    confirm: OK
-    copied: Copied
-    copy: Copy
-    date_range:
-      all_time: All time
-      apply: Apply
-      clear: Clear
-      from: From
-      label: Date range
-      to: To
-    empty_state:
-      default_title: No data
-    load_failed: Failed to load, please refresh
-    load_more: Load more
-    loading: Loading…
-    namespace_sidebar:
-      team:
-        home: Home
-        knowledge_base: Knowledge Base
-        members: Members
-        repos: Repositories
-        settings: Team Settings
-        sprints: Sprints
-        tickets: Tickets
-      user:
-        api_docs: API Docs
-        notifications: Notifications
-        pull_requests: Pull Requests
-        repos: Repositories
-        settings: Account Settings
-        teams: Teams
-        tickets: Tickets
-    no_results: No results
-    pagination:
-      aria_label: Pagination
-      next: Next
-      previous: Previous
-    retry: Retry
-    save: Save
-    sprints_select:
-      no_matching: No matching sprints.
-      search_placeholder: Search sprints…
-    uploader:
-      hint: Drop files here or click to upload
-    user_dropdown:
-      loading: Loading users...
-      no_results: No users found.
-      search_placeholder: Search users
-      select_users: Select users
   sprints:
     actions:
       complete: Complete sprint

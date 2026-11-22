@@ -18,7 +18,7 @@
         <%= ui_textarea(:description, label: t('teams.settings.description'),
               value: @team.description,
               hint: t('teams.settings.description_hint'), rows: 4, extra_class: "maxlength-100 form-input-borderless") %>
-        <%= ui_button t('shared.save'), variant: :primary, type: :submit %>
+        <%= ui_button t('common.save'), variant: :primary, type: :submit %>
       </div>
     <% end %>
   </div>
@@ -48,7 +48,7 @@
                 value: @namespace.initial_branch.presence || 'main',
                 hint: t('teams.settings.initial_branch_examples'),
                 extra_class: 'form-input-borderless') %>
-          <%= ui_button t('shared.save'), variant: :primary, type: :submit %>
+          <%= ui_button t('common.save'), variant: :primary, type: :submit %>
         </div>
       <% end %>
     </div>

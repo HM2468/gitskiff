@@ -6,8 +6,8 @@
     url       - URL to fetch then copy (uses clipboard#copyFromUrl)
 
   Optional:
-    tooltip      - Tooltip text on hover          (default: t('shared.copy'))
-    copied_text  - Label shown after copy success (default: t('shared.copied'))
+    tooltip      - Tooltip text on hover          (default: t('common.copy'))
+    copied_text  - Label shown after copy success (default: t('common.copied'))
     btn_class    - Extra CSS classes on the button
     icon         - Remix icon key                 (default: :file_copy)
     icon_class   - Extra class on the icon        (default: 'text-base')
@@ -18,8 +18,8 @@
     tooltip_above - Pop both the hover tip and the "Copied" label upward
                     instead of downward (default: false)
 %>
-<% tooltip_text = local_assigns.fetch(:tooltip,     t('shared.copy')) %>
-<% copied_text  = local_assigns.fetch(:copied_text, t('shared.copied')) %>
+<% tooltip_text = local_assigns.fetch(:tooltip,     t('common.copy')) %>
+<% copied_text  = local_assigns.fetch(:copied_text, t('common.copied')) %>
 <% tooltip_above = local_assigns.fetch(:tooltip_above, false) %>
 <% btn_class    = local_assigns.fetch(:btn_class,   'btn-icon btn-icon-md btn-icon-ghost') %>
 <% icon_key     = local_assigns.fetch(:icon,        :file_copy) %>

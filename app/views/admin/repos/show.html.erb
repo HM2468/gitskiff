@@ -85,7 +85,7 @@
       <input type="text" name="confirm_name" class="form-input mb-4" placeholder="<%= @repo.path_with_namespace %>"
              autocomplete="off" data-delete-confirm-target="transferInput" data-action="input->delete-confirm#checkTransfer" />
       <div class="flex flex-wrap justify-end gap-3">
-        <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#closeTransfer"><%= t('shared.cancel') %></button>
+        <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#closeTransfer"><%= t('common.cancel') %></button>
         <button type="submit" class="btn btn-md btn-danger" disabled data-delete-confirm-target="transferSubmit"><%= t('admin.repos.transfer.button') %></button>
       </div>
     <% end %>
@@ -101,7 +101,7 @@
       <input type="text" name="confirm_name" class="form-input mb-4" placeholder="<%= @repo.path_with_namespace %>"
              autocomplete="off" data-delete-confirm-target="input" data-action="input->delete-confirm#check" />
       <div class="flex flex-wrap justify-end gap-3">
-        <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#close"><%= t('shared.cancel') %></button>
+        <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#close"><%= t('common.cancel') %></button>
         <button type="submit" class="btn btn-md btn-danger" disabled data-delete-confirm-target="submit"><%= t('admin.repos.delete.button') %></button>
       </div>
     <% end %>

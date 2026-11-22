@@ -21,7 +21,7 @@
        data-controller="file-drop"
        data-file-drop-upload-url-value="<%= stage_upload_path(repo_path: "#{params[:namespace]}/#{params[:repo_path]}") %>"
        data-file-drop-csrf-token-value="<%= form_authenticity_token %>"
-       data-file-drop-retry-label-value="<%= t('shared.retry') %>">
+       data-file-drop-retry-label-value="<%= t('common.retry') %>">
 
     <%# Drop zone %>
     <div data-file-drop-target="dropzone"
@@ -52,7 +52,7 @@
         <%= t('repos.blob.commit_changes') %>
       </button>
       <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>" class="btn btn-md btn-secondary">
-        <%= t('shared.cancel') %>
+        <%= t('common.cancel') %>
       </a>
     </div>
   </div>

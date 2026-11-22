@@ -6,7 +6,7 @@
     <%= csrf_meta_tags %>
     <%= render 'layouts/local_time_config' %>
     <%= action_cable_meta_tag %>
-    <meta name="confirm-labels" content="<%= h({ cancel: t('shared.cancel'), ok: t('common.confirm') }.to_json) %>">
+    <meta name="confirm-labels" content="<%= h({ cancel: t('common.cancel'), ok: t('common.confirm') }.to_json) %>">
     <title><%= page_title %></title>
     <%= favicon_link_tag 'favicon.ico' %>
     <%= stylesheet_link_tag 'tailwind', 'data-turbo-track': 'reload' %>

@@ -67,9 +67,9 @@
 
         <%# Pagination %>
         <% if @total_pages > 1 %>
-          <nav class="mt-6 flex items-center justify-center gap-2" aria-label="<%= t('shared.pagination.aria_label') %>">
+          <nav class="mt-6 flex items-center justify-center gap-2" aria-label="<%= t('common.pagination.aria_label') %>">
             <% if @page_num > 1 %>
-              <%= link_to t('shared.pagination.previous'),
+              <%= link_to t('common.pagination.previous'),
                     repo_wiki_history_path(params[:namespace], params[:repo_path], @wiki_node.id, page: @page_num - 1),
                     class: 'btn btn-secondary btn-sm' %>
             <% end %>
@@ -77,7 +77,7 @@
               <%= t('wikis.history.page_info', current: @page_num, total: @total_pages) %>
             </span>
             <% if @page_num < @total_pages %>
-              <%= link_to t('shared.pagination.next'),
+              <%= link_to t('common.pagination.next'),
                     repo_wiki_history_path(params[:namespace], params[:repo_path], @wiki_node.id, page: @page_num + 1),
                     class: 'btn btn-secondary btn-sm' %>
             <% end %>

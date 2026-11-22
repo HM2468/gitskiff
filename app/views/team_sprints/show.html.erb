@@ -142,9 +142,9 @@
                   placeholder="<%= t('sprints.placeholders.description') %>"
                   data-original-value="<%= @sprint.description %>"><%= @sprint.description %></textarea>
         <div class="mt-2 flex items-center gap-2">
-          <%= ui_button t('shared.save'), variant: :primary, size: :sm, type: :button,
+          <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :button,
                 data: { action: 'sprint-edit#saveDescription' } %>
-          <%= ui_button t('shared.cancel'), variant: :secondary, size: :sm, type: :button,
+          <%= ui_button t('common.cancel'), variant: :secondary, size: :sm, type: :button,
                 data: { action: 'sprint-edit#cancelDescription' } %>
         </div>
       </div>

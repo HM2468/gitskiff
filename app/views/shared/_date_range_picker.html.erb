@@ -11,7 +11,7 @@
    _until       = local_assigns[:until].presence
    _since_name  = local_assigns[:since_name].presence  || 'since'
    _until_name  = local_assigns[:until_name].presence  || 'until'
-   _placeholder = local_assigns[:placeholder].presence || t('shared.date_range.all_time')
+   _placeholder = local_assigns[:placeholder].presence || t('common.date_range.all_time')
    _auto_submit = local_assigns.key?(:auto_submit) ? local_assigns[:auto_submit] : true
    _active      = _since.present? || _until.present?
 %>

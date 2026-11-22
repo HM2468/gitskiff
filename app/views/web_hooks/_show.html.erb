@@ -44,7 +44,7 @@
     <%= form_with url: update_url, method: :patch,
                   data: { controller: 'web-hook-save', action: 'submit->web-hook-save#submit', error_message: save_failed } do %>
       <%= render 'web_hooks/delivery_fields', hook: %>
-      <button type="submit" class="btn btn-primary btn-sm px-5"><%= t('shared.save') %></button>
+      <button type="submit" class="btn btn-primary btn-sm px-5"><%= t('common.save') %></button>
     <% end %>
   </div>
 

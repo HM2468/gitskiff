@@ -1,5 +1,5 @@
 <%# app/views/shared/_empty_state.html.erb %>
-<%# Usage: render 'shared/empty_state', title: t('shared.empty_state.default_title'), icon: :inbox, icon_asset: 'icons/example.svg', description: '...', action_text: '...', action_path: new_xxx_path %>
+<%# Usage: render 'shared/empty_state', title: t('common.empty_state.default_title'), icon: :inbox, icon_asset: 'icons/example.svg', description: '...', action_text: '...', action_path: new_xxx_path %>
 <%# Extras: hidden (start hidden), data (wrapper data attrs), button (pre-rendered action button), code_block (pre-rendered shared/code_block, usually extra_class: 'w-full' to span the description), notice (info banner text) %>
 <%= tag.div class: ['flex flex-col items-center justify-center py-16 text-center',
                     ('hidden' if local_assigns[:hidden])],
@@ -14,7 +14,7 @@
             d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4" />
     </svg>
   <% end %>
-  <h3 class="mb-1 text-base font-medium leading-6 text-gray-700"><%= local_assigns[:title] || t('shared.empty_state.default_title') %></h3>
+  <h3 class="mb-1 text-base font-medium leading-6 text-gray-700"><%= local_assigns[:title] || t('common.empty_state.default_title') %></h3>
   <%# Shrink-wrap description + code so the code block spans the description width. %>
   <div class="w-fit max-w-full">
     <% if local_assigns[:description] %>

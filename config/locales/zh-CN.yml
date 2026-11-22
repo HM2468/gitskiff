@@ -493,12 +493,58 @@ zh-CN:
     view_log: 查看日志
   common:
     all: 全部
-    confirm: 确定
+    back: 返回
+    cancel: 取消
+    confirm: 确认
+    copied: 已复制
+    copy: 复制
     created_by_me: 我创建的
+    date_range:
+      all_time: 全部时间
     delete: 删除
     edit: 编辑
+    empty_state:
+      default_title: 暂无数据
+    forbidden: 你没有权限执行此操作
+    load_failed: 加载失败，请刷新重试
+    load_more: 加载更多
+    loading: 加载中…
+    namespace_sidebar:
+      team:
+        home: 首页
+        knowledge_base: 知识库
+        members: 成员
+        repos: 仓库
+        settings: 团队设置
+        sprints: 迭代
+        tickets: 工单
+      user:
+        api_docs: API 文档
+        notifications: 通知
+        pull_requests: 合并请求
+        repos: 仓库
+        settings: 账户设置
+        teams: 团队
+        tickets: 工单
     'no': 否
+    no_results: 没有结果
+    pagination:
+      aria_label: 分页
+      next: 下一页
+      previous: 上一页
+    retry: 重试
     review_by_me: 待我审查
+    save: 保存
+    sprints_select:
+      no_matching: 没有匹配的迭代。
+      search_placeholder: 搜索迭代…
+    uploader:
+      hint: 将文件拖放到此处或点击上传
+    user_dropdown:
+      loading: 正在加载用户...
+      no_results: 未找到用户。
+      search_placeholder: 搜索用户
+      select_users: 选择用户
     'yes': 是
   date:
     formats:
@@ -631,7 +677,6 @@ zh-CN:
       activities: 动态
       attachments: 附件
       comments: 评论
-      label: 讨论
   doorkeeper:
     errors:
       messages:
@@ -1256,7 +1301,6 @@ zh-CN:
       default_title: 默认初始分支
       description: 在个人命名空间下新建仓库时，将使用此分支名作为默认分支。
       hint: 例如：main、master、trunk
-      label: 初始分支
       namespace_missing: 未找到个人命名空间。
       updated: 默认分支已更新。
     mcp:
@@ -2507,58 +2551,6 @@ zh-CN:
         name_taken: 目标命名空间下已存在相同名称的仓库（不区分大小写）。
         namespace_missing: 转让目标命名空间不存在。
         path_taken: 目标命名空间下已存在相同路径的仓库（不区分大小写）。
-  shared:
-    back: 返回
-    cancel: 取消
-    confirm: 确认
-    copied: 已复制
-    copy: 复制
-    date_range:
-      all_time: 全部时间
-      apply: 应用
-      clear: 清除
-      from: 开始日期
-      label: 日期范围
-      to: 结束日期
-    empty_state:
-      default_title: 暂无数据
-    load_failed: 加载失败，请刷新重试
-    load_more: 加载更多
-    loading: 加载中…
-    namespace_sidebar:
-      team:
-        home: 首页
-        knowledge_base: 知识库
-        members: 成员
-        repos: 仓库
-        settings: 团队设置
-        sprints: 迭代
-        tickets: 工单
-      user:
-        api_docs: API 文档
-        notifications: 通知
-        pull_requests: 合并请求
-        repos: 仓库
-        settings: 账户设置
-        teams: 团队
-        tickets: 工单
-    no_results: 没有结果
-    pagination:
-      aria_label: 分页
-      next: 下一页
-      previous: 上一页
-    retry: 重试
-    save: 保存
-    sprints_select:
-      no_matching: 没有匹配的迭代。
-      search_placeholder: 搜索迭代…
-    uploader:
-      hint: 将文件拖放到此处或点击上传
-    user_dropdown:
-      loading: 正在加载用户...
-      no_results: 未找到用户。
-      search_placeholder: 搜索用户
-      select_users: 选择用户
   sprints:
     actions:
       complete: 完成迭代

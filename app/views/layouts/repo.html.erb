@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <%= csrf_meta_tags %>
     <%= render 'layouts/local_time_config' %>
-    <meta name="confirm-labels" content="<%= h({ cancel: t('shared.cancel'), ok: t('common.confirm') }.to_json) %>">
+    <meta name="confirm-labels" content="<%= h({ cancel: t('common.cancel'), ok: t('common.confirm') }.to_json) %>">
     <title><%= page_title %></title>
     <%= favicon_link_tag 'favicon.ico' %>
     <%= stylesheet_link_tag 'tailwind', 'data-turbo-track': 'reload' %>

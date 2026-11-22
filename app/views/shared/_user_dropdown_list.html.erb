@@ -18,7 +18,7 @@
 <% remote_url    = local_assigns[:remote_url] %>
 <% users         = local_assigns[:users] || [] %>
 <% preselected   = local_assigns[:preselected] || [] %>
-<% placeholder   = local_assigns[:placeholder] || t('shared.user_dropdown.select_users') %>
+<% placeholder   = local_assigns[:placeholder] || t('common.user_dropdown.select_users') %>
 <%# refresh_on (CSS selector) + refresh_param: reload remote candidates with
     refresh_param=<value> whenever the matching input fires change, clearing
     current selections. E.g. link the candidate list to a role dropdown. %>
@@ -69,7 +69,7 @@
       <div class="relative">
         <%= remix_icon(:search, extra_class: 'absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none') %>
         <input type="search"
-               placeholder="<%= t('shared.user_dropdown.search_placeholder') %>"
+               placeholder="<%= t('common.user_dropdown.search_placeholder') %>"
                autocomplete="off"
                class="form-input-borderless w-full rounded-md py-2 pl-8 pr-2 text-sm focus:outline-none"
                data-action="input->user-select#search"
@@ -80,8 +80,8 @@
     <div class="max-h-64 overflow-y-auto py-1"
          data-user-select-target="list"
          data-action="scroll->user-select#scroll"
-         data-loading-text="<%= t('shared.user_dropdown.loading') %>"
-         data-empty-text="<%= t('shared.user_dropdown.no_results') %>">
+         data-loading-text="<%= t('common.user_dropdown.loading') %>"
+         data-empty-text="<%= t('common.user_dropdown.no_results') %>">
       <% users.each do |u| %>
         <button type="button"
                 class="dropdown-item w-full text-left"

@@ -9,13 +9,13 @@
                       used when the action is AJAX-driven instead of a full form submit.
     Optional locals:
       confirm_method: HTTP method for confirm action (default: :delete, only with confirm_url)
-      confirm_label:  label for the confirm button (default: t('shared.confirm'))
-      cancel_label:   label for the cancel button (default: t('shared.cancel'))
+      confirm_label:  label for the confirm button (default: t('common.confirm'))
+      cancel_label:   label for the cancel button (default: t('common.cancel'))
       confirm_variant: button variant for the confirm action (default: :danger)
 %>
 <% confirm_method ||= :delete %>
-<% confirm_label  ||= t('shared.confirm') %>
-<% cancel_label   ||= t('shared.cancel') %>
+<% confirm_label  ||= t('common.confirm') %>
+<% cancel_label   ||= t('common.cancel') %>
 <% confirm_variant = :"#{local_assigns.fetch(:confirm_variant, :danger)}" %>
 
 <dialog data-modal-target="dialog"

@@ -58,9 +58,9 @@
           <div data-ticket-edit-target="descriptionEdit" class="ticket-description-edit hidden">
             <%= render 'shared/markdown_editor', content: @ticket.description.to_s, input_name: 'ticket[description]' %>
             <div class="ticket-description-actions flex shrink-0 justify-start gap-2">
-              <%= ui_button t('shared.save'), variant: :primary, size: :sm, type: :button,
+              <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :button,
                     data: { action: 'ticket-edit#saveDescription' } %>
-              <%= ui_button t('shared.cancel'), variant: :secondary, size: :sm, type: :button,
+              <%= ui_button t('common.cancel'), variant: :secondary, size: :sm, type: :button,
                     data: { action: 'ticket-edit#cancelDescription' } %>
             </div>
           </div>
