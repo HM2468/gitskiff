@@ -20,8 +20,8 @@
 
   <%= render 'team_roles/permission_matrix', role:, readonly: false %>
 
-  <div class="flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-4">
+  <div class="flex flex-wrap gap-3 border-t border-gray-100 pt-4">
+    <%= f.submit t('shared.save'), class: 'btn btn-md btn-primary' %>
     <%= link_to t('common.cancel'), team_role_list_path(@team_ns), class: 'btn btn-md btn-secondary' %>
-    <%= f.submit role.persisted? ? t('shared.save') : t('shared.create'), class: 'btn btn-md btn-primary' %>
   </div>
 <% end %>
