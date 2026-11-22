@@ -19,10 +19,6 @@
         <%= local_time_tag(@delivery.delivered_at, format: :default) %>
       </div>
     </div>
-    <button type="button" class="btn-icon btn-icon-md btn-icon-ghost flex-shrink-0"
-            data-action="inbox-detail#close" aria-label="<%= t('inbox.actions.close') %>">
-      <%= remix_icon(:close) %>
-    </button>
   </div>
 
   <div class="max-h-[60vh] overflow-y-auto px-6 py-5">
