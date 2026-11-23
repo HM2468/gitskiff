@@ -278,8 +278,9 @@
         <h2 class="text-sm font-semibold text-gray-700 mt-6 mb-3"><%= t('teams.dashboard.tickets.show.details') %></h2>
         <dl class="space-y-3">
           <% @custom_fields.each do |field| %>
-            <%# While the sprint owns the due date, the field renders read-only
-                with a hint — the sprint switcher above stays live %>
+            <%# While the sprint owns the due date, the field shows the sprint
+                end date read-only; hovering explains why it can't be edited.
+                The sprint switcher above stays live %>
             <% deadline_managed = field.field_key == Ticket::DEADLINE_FIELD_KEY && @ticket.sprint_managed_deadline? %>
             <div class="flex items-start gap-3 text-sm">
               <dt class="text-gray-500 w-24 flex-shrink-0 pt-1.5 truncate" title="<%= field.display_name %>"><%= field.display_name %></dt>
@@ -291,11 +292,20 @@
                        data-action="change->ticket-field#save">
                     <%= render 'team_tickets/custom_field_edit', ticket: @ticket, field: field, assignable_users: @assignable_users %>
                   </div>
+                <% elsif @can_edit %>
+                  <%# The sprint end date is the source of truth; format matches
+                      the date picker's display (date.formats.flatpickr) %>
+                  <div class="tooltip-wrap">
+                    <input type="text" readonly aria-readonly="true"
+                           class="form-input form-input-borderless cursor-not-allowed"
+                           value="<%= l(@ticket.sprint.end_date) %>"
+                           aria-label="<%= field.display_name %>">
+                    <div class="tooltip-card" role="tooltip"><%= t('tickets.errors.deadline_managed_by_sprint') %></div>
+                  </div>
+                <% elsif deadline_managed %>
+                  <%= l(@ticket.sprint.end_date) %>
                 <% else %>
                   <%= render 'team_tickets/custom_field_value', ticket: @ticket, field: field %>
-                  <% if deadline_managed %>
-                    <span class="text-xs text-gray-400"><%= t('teams.dashboard.tickets.show.deadline_managed_hint') %></span>
-                  <% end %>
                 <% end %>
               </dd>
             </div>

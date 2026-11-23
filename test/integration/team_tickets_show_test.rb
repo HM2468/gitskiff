@@ -91,7 +91,7 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
                          start_date: Date.new(2032, 3, 9), end_date: Date.new(2032, 3, 20))
   end
 
-  test 'renders the due date read-only with a hint while a sprint owns it' do
+  test 'renders the sprint end date read-only with a tooltip while a sprint owns it' do
     fs = issue_field_set(team)
     plan_start = fs.ticket_fields.find_by!(field_key: 'cf_plan_started_at')
     ticket = create_ticket!(team:, user:, title: 'Sprint managed', field_set: fs)
@@ -102,7 +102,8 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "[data-ticket-field-field-id-value='#{deadline_field(fs).id}']", 0,
                   'the due date editor is hidden'
-    assert_select 'span', text: I18n.t('teams.dashboard.tickets.show.deadline_managed_hint')
+    assert_select "input[readonly][value='#{I18n.l(Date.new(2032, 3, 20))}']"
+    assert_select '.tooltip-card', text: I18n.t('tickets.errors.deadline_managed_by_sprint')
     # other fields keep their editors
     assert_select "[data-ticket-field-field-id-value='#{plan_start.id}']"
   end

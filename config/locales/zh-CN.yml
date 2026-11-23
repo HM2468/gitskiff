@@ -2714,7 +2714,6 @@ zh-CN:
           条"
         search_placeholder: 搜索工单
         show:
-          deadline_managed_hint: 由迭代管理
           description: 描述
           details: 详情
           no_description: 暂无描述。

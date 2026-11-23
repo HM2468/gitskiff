@@ -2986,7 +2986,6 @@ en:
         results_count_html: "%{count} results for <em><strong>%{query}</strong></em>"
         search_placeholder: Search tickets
         show:
-          deadline_managed_hint: Managed by sprint
           description: Description
           details: Details
           no_description: No description provided.
