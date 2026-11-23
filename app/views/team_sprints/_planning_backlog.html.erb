@@ -10,7 +10,7 @@
       <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
       <%= form.search_field :q, value: params[:q],
             class: 'form-input w-full pl-9 pr-9',
-            placeholder: t('sprints.planning.search_placeholder'),
+            placeholder: t('teams.dashboard.tickets.search_placeholder'),
             data: { filter_search_target: 'input', action: 'input->filter-search#sync' } %>
       <button type="button"
               class="btn-icon btn-icon-sm btn-icon-ghost absolute right-2 top-1/2 -translate-y-1/2 <%= 'hidden' if params[:q].blank? %>"
@@ -63,7 +63,8 @@
       land inside the sortable container. %>
   <div class="flex-1 divide-y divide-gray-100" data-sprint-planning-target="backlog" data-sprint-id="">
     <% tickets.each do |ticket| %>
-      <%= render 'team_sprints/planning_row', ticket: ticket, team_path: team_path, can_move: can_move, mode: :backlog %>
+      <%= render 'team_sprints/planning_row', ticket: ticket, team_path: team_path, can_move: can_move,
+            mode: :backlog, mark: @ticket_highlights[ticket.id] %>
     <% end %>
     <% if tickets.empty? %>
       <div class="planning-drop-hint flex h-full flex-col justify-center">

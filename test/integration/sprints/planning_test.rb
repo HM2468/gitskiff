@@ -20,13 +20,17 @@ class SprintPlanningIntegrationTest < IntegrationTests::TestCase
     sign_in alice
     get "/#{team.path}/sprints/planning", params: { q: ticket.title }
     assert_response :success
-    assert_includes response.body, ticket.title
+    assert_select "#planning_backlog .planning-row[data-ticket-id='#{ticket.id}'] a span", text: ticket.title
 
     patch "/#{team.path}/sprints/move_tickets",
           params: { ticket_ids: [ ticket.id ], sprint_id: sprint.id }, as: :json
     assert_response :success
     assert_equal 1, response.parsed_body['moved']
     assert_equal sprint.id, ticket.reload.sprint_id
+
+    get "/#{team.path}/sprints/planning", params: { q: ticket.title }
+    assert_response :success
+    assert_select "#planning_backlog .planning-row[data-ticket-id='#{ticket.id}']", count: 0
 
     sign_out :user
     sign_in administrator
@@ -38,6 +42,18 @@ class SprintPlanningIntegrationTest < IntegrationTests::TestCase
     post "/#{team.path}/sprints/#{sprint.id}/reopen"
     assert_response :redirect
     assert sprint.reload.active?
+  end
+
+  def test_backlog_search_matches_and_highlights_ticket_descriptions
+    ticket = IntegrationTests::Fixtures.ticket(team:, user: alice, type_name: 'issue',
+                                                title: 'Release checklist', description: 'Verify database replication')
+    unrelated = IntegrationTests::Fixtures.ticket(team:, user: alice, type_name: 'issue')
+    sign_in alice
+
+    get "/#{team.path}/sprints/planning", params: { q: 'database replication', ticket_type_id: ticket.field_set_id }
+    assert_response :success
+    assert_select "#planning_backlog .planning-row[data-ticket-id='#{ticket.id}'] mark", text: 'database replication'
+    assert_select "#planning_backlog .planning-row[data-ticket-id='#{unrelated.id}']", count: 0
   end
 
   def test_planning_move_syncs_due_date_and_clears_stale_starts

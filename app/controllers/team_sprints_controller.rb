@@ -65,6 +65,7 @@ class TeamSprintsController < ApplicationController
     list_params = params.merge(per_page: per_page_param(default: PAGE_SIZE_LG))
     render_service(Sprints::PlanningService.new(@team, current_user, list_params).call) do |payload|
       @backlog_tickets = payload[:backlog_tickets]
+      @ticket_highlights = ticket_headlines(@team, @backlog_tickets)
       @sprints = payload[:sprints]
       @selected_sprint = payload[:selected_sprint]
       @filter_options = payload[:filter_options]

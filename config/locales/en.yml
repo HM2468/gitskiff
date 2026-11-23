@@ -2882,7 +2882,6 @@ en:
       no_sprints_hint: Create a sprint on the All Sprints page, then assign backlog
         tickets to it here.
       remove_from_sprint: Remove from sprint
-      search_placeholder: Search title…
       select_page: Select page
       selected_count_html: "%{count} selected"
       sprints_title: Sprints

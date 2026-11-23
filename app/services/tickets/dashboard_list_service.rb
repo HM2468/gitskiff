@@ -92,26 +92,7 @@ module Tickets
     # to the title substring the list always had. Personal-repo issues have
     # no search snapshot (team_id 0), so they always take the substring path.
     def filter_title(tickets)
-      query = Search::Query.new(params[:q].to_s.strip, ticket: true)
-      return tickets if query.mode == :none
-
-      case query.mode
-      when :fulltext
-        if personal_repo?
-          title_substring(tickets, query.text)
-        else
-          Search::Tickets::FullTextService.new(team:).apply(tickets, query)
-        end
-      when :ident
-        tickets.fuzzy_search(query.text)
-      else
-        title_substring(tickets, query.text)
-      end
-    end
-
-    def title_substring(tickets, text)
-      escaped = ActiveRecord::Base.sanitize_sql_like(text.downcase)
-      tickets.joins_title.where('LOWER(fv_title.value_text) LIKE ?', "%#{escaped}%")
+      Search::Tickets::ListFilter.apply(tickets, params[:q], team: (team unless personal_repo?))
     end
 
     def positive_integer(value)

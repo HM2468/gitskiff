@@ -2618,7 +2618,6 @@ zh-CN:
       no_sprints: 暂无可规划的迭代。
       no_sprints_hint: 请先在全部迭代页面创建迭代，再回到这里为它分配待办工单。
       remove_from_sprint: 移出迭代
-      search_placeholder: 搜索标题…
       select_page: 全选本页
       selected_count_html: 已选 %{count} 项
       sprints_title: 迭代列表

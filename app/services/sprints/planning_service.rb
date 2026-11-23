@@ -31,24 +31,16 @@ module Sprints
                                .unscheduled
                                .joins(:ticket_state).where(ticket_states: { phase: %w[open progressing] })
                                .includes(:ticket_state, :ticket_type, :assignee, :repo)
-      scope = filter_title(scope)
       scope = filter_ticket_type(scope)
       scope = filter_assignee(scope)
-      scope.order(updated_at: :desc).page(page).per(per_page)
+      Search::Tickets::ListFilter.apply(scope.order(updated_at: :desc), params[:q], team:)
+                                 .page(page).per(per_page)
     end
 
     def sprint_groups
       team.sprints.where.not(status: 'completed')
           .order(Arel.sql("status = 'active' DESC"), Arel.sql('start_date ASC NULLS LAST'), created_at: :asc)
           .includes(tickets: :ticket_state)
-    end
-
-    def filter_title(tickets)
-      query = params[:q].to_s.strip
-      return tickets if query.blank?
-
-      escaped = ActiveRecord::Base.sanitize_sql_like(query.downcase)
-      tickets.joins_title.where('LOWER(fv_title.value_text) LIKE ?', "%#{escaped}%")
     end
 
     def filter_ticket_type(tickets)
