@@ -2,6 +2,8 @@
 
 # Demo KB documents live in PostgreSQL and are safe to seed without Gitaly.
 
+require_relative '00_context'
+
 puts '==> Seeding demo knowledge base...'
 
 alice = DemoSeed.users.fetch('demo-alice')
