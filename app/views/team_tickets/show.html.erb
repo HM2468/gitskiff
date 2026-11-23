@@ -300,7 +300,7 @@
                            class="form-input form-input-borderless cursor-not-allowed"
                            value="<%= l(@ticket.sprint.end_date) %>"
                            aria-label="<%= field.display_name %>">
-                    <div class="tooltip-card" role="tooltip"><%= t('tickets.errors.deadline_managed_by_sprint') %></div>
+                    <div class="tooltip-card tooltip-card--right" role="tooltip"><%= t('tickets.errors.deadline_managed_by_sprint') %></div>
                   </div>
                 <% elsif deadline_managed %>
                   <%= l(@ticket.sprint.end_date) %>
