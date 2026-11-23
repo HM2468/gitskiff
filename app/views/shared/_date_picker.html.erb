@@ -5,11 +5,12 @@
     locals:
       name                     - input name attribute
       value                    - optional "YYYY-MM-DD" string
-      placeholder              - optional, default "YYYY-MM-DD"
+      placeholder              - optional, default t('date.formats.flatpickr_placeholder'),
+                                 the locale's display format (matches the flatpickr alt format)
       alt_input_class          - optional, default "form-input cursor-pointer"
       append_to_closest_dialog - optional boolean, set true when rendered inside a <dialog>
 %>
-<% _placeholder      = local_assigns[:placeholder].presence      || 'YYYY-MM-DD' %>
+<% _placeholder      = local_assigns[:placeholder].presence      || t('date.formats.flatpickr_placeholder') %>
 <% _alt_input_class  = local_assigns[:alt_input_class].presence  || 'form-input cursor-pointer' %>
 <div data-controller="datepicker"
      data-datepicker-mode-value="single"

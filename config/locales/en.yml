@@ -622,6 +622,7 @@ en:
     formats:
       default: "%b %-d, %Y"
       flatpickr: M j, Y
+      flatpickr_placeholder: MMM D, YYYY
       long: "%B %-d, %Y"
       short: "%b %-d"
   devise:

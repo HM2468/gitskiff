@@ -550,6 +550,7 @@ zh-CN:
     formats:
       default: "%Y-%m-%d"
       flatpickr: Y-m-d
+      flatpickr_placeholder: YYYY-MM-DD
       long: "%Y年%-m月%-d日"
       short: "%-m月%-d日"
   devise:
