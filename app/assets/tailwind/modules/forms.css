@@ -66,18 +66,20 @@
     box-shadow: 0 0 0 3px var(--input-error-ring);
   }
   /* Readonly value rows (shared/_copy_field): the inert disabled surface,
-     but the text stays selectable — no ring on focus. */
-  .form-input[readonly],
+     but the text stays selectable — no ring on focus. Date pickers are
+     exempt: flatpickr sets readonly on its input, which is still editable
+     through the calendar (.datepicker-input, datepicker_controller.js). */
+  .form-input[readonly]:not(.datepicker-input),
   .form-textarea[readonly] {
     background-color: var(--input-disabled-bg);
     color: var(--input-readonly-fg);
     cursor: text;
   }
-  .form-input[readonly]:hover,
+  .form-input[readonly]:not(.datepicker-input):hover,
   .form-textarea[readonly]:hover {
     background-color: var(--input-disabled-bg);
   }
-  .form-input[readonly]:focus,
+  .form-input[readonly]:not(.datepicker-input):focus,
   .form-textarea[readonly]:focus {
     box-shadow: none;
     background-color: var(--input-disabled-bg);

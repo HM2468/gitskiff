@@ -65,6 +65,10 @@ export default class extends Controller {
     }
 
     this.fp = flatpickr(this.inputTarget, options)
+    // flatpickr marks its visible input readonly (no typing, picker only);
+    // tag it so forms.css keeps the editable input surface instead of the
+    // inert readonly look.
+    this.fp._input.classList.add("datepicker-input")
 
     if (this.hasDisplayTarget && options.defaultDate) {
       this.updateDisplay(this.fp.selectedDates)
