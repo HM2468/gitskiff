@@ -3,10 +3,9 @@
 require_relative '../../test_helper'
 
 # Hit feedback for the ticket list: Search::Tickets::Headlines marks the
-# matched phrase in each row's title and adds a one-line body snippet only
-# when the match lives in the description. Full-text chain validation runs
-# through Highlight::Lexicon (PG's own lexize), so derivations outside the
-# pure-Ruby remainder rules still mark; substring queries mark the literal
+# hits in each row's title and adds a one-line body snippet only when the
+# match lives in the description. Full-text marks are PG's own ts_headline
+# marks, so they follow PG's stemming; substring queries mark the literal
 # text; tickets without a snapshot row stay unmarked.
 class Search::Tickets::HeadlinesTest < ActiveSupport::TestCase
   setup do
@@ -32,9 +31,8 @@ class Search::Tickets::HeadlinesTest < ActiveSupport::TestCase
     assert_includes result[in_body.id][:snippet], '<mark>quasar</mark>'
   end
 
-  test 'derivations outside the remainder rules still mark via the PG lexicon' do
-    # 'deployment' lexizes to 'deploy' — the pure-Ruby word_matches?
-    # approximation cannot know (statement, by contrast, stays whole).
+  test 'marks follow PG stemming' do
+    # 'deployment' lexizes to 'deploy'; statement, by contrast, stays whole.
     deployment = ticket(title: 'Deployment readiness', description: 'plain body words')
     statement  = ticket(title: 'Statement of work', description: 'plain body words')
     result = headlines('deployment', [ deployment, statement ])

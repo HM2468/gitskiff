@@ -40,6 +40,23 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     assert_equal [ doc.id ], response.parsed_body.map { |e| e['id'] }
   end
 
+  def test_opening_search_hit_passes_the_words_postgres_stems_to_the_query
+    doc = IntegrationTests::Fixtures.kb_doc(team, name: unique('itest-kb-highlight'), user: alice)
+    KnowledgeBases::DocService.new(team, alice).update(doc, content: 'The `deployment` is ready.')
+    sign_in alice
+
+    get "#{kb}/search", params: { q: 'deploy' }
+    assert_response :success
+    hit = response.parsed_body.find { |entry| entry['id'] == doc.id }
+    assert_includes hit.fetch('headline'), '<mark>deployment</mark>'
+
+    get "#{kb}/docs/#{doc.id}", params: { q: 'deploy' }
+    assert_response :success
+    assert_select '[data-search-highlight-include-code-value="true"]' do |elements|
+      assert_equal [ 'deployment' ], JSON.parse(elements.first['data-search-highlight-words-value'])
+    end
+  end
+
   def test_folder_create_rename_and_delete
     sign_in alice
     name = unique('itest-kb-folder')

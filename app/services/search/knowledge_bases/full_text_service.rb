@@ -25,19 +25,14 @@ module Search
         rows = WikiEntry.find_by_sql(headline_sql(documents.to_sql))
         @has_more = rows.length > per_page
         rows = rows.first(per_page)
-        # Exact chain validation: one batched PG lexize of every marked word
-        # (deployment -> deploy) instead of the word_matches? approximation.
-        lexicon = if query.mode == :fulltext
-          Highlight::Lexicon.new(rows.flat_map { |entry| entry.search_headline.to_s.scan(Highlight::MARK).map { |m| m[0] } })
-                  end
         results = rows.map do |entry|
-          headline = if query.mode == :fulltext
-            Highlight.render_phrase(entry.search_headline, query.phrase_lexemes, query.phrase_gaps,
-                                    *query.phrase_stop_words, lexicon:)
-                     else
-            Highlight.substring(entry.search_body, query.text)
-                     end
-          { entry:, rank: entry.search_rank.to_f, headline:, match: 'content' }
+          headline, title = if query.mode == :fulltext
+            [ Highlight.line(entry.search_headline), Highlight.render(entry.search_title) ]
+                            else
+            [ Highlight.substring_line(entry.search_body, query.text), Highlight.mark_literal(entry.search_title, query.text) ]
+                            end
+          { entry:, rank: entry.search_rank.to_f, headline:, title_html: (title if title.include?('<mark>')),
+            match: 'content' }
         end
         if page == 1
           @visible.where(entry_type: %w[Folder AttachFile])
@@ -70,9 +65,10 @@ module Search
       # MATERIALIZED keeps headline generation outside sorting and pagination.
       def headline_sql(page_sql)
         headline = if query.mode == :fulltext
-          "ts_headline('english', left(d.body, 262144), #{tsquery}, #{quote(Highlight::OPTIONS)}) AS search_headline"
+          "ts_headline('english', left(d.body, 262144), #{tsquery}, #{quote(Highlight::SNIPPET_OPTIONS)}) AS search_headline, " \
+            "ts_headline('english', d.title, #{tsquery}, #{quote(Highlight::FULL_OPTIONS)}) AS search_title"
                    else
-          'left(d.body, 262144) AS search_body'
+          'left(d.body, 262144) AS search_body, d.title AS search_title'
                    end
         <<~SQL
           WITH page AS MATERIALIZED (#{page_sql})

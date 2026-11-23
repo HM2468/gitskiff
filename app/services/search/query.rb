@@ -26,48 +26,19 @@ module Search
       "%#{ActiveRecord::Base.sanitize_sql_like(text)}%"
     end
 
-    # Phrase lexemes in query order — parallel to phrase_gaps.
+    # Phrase lexemes in query order.
     def phrase_lexemes
       phrase_terms.map(&:first)
     end
 
-    # Word gaps between consecutive lexemes (1 = adjacent). ts_headline
-    # marks every lexeme occurrence in the chosen fragments regardless of
-    # phrase adjacency, so Highlight uses these gaps to keep only the
-    # marks that actually form the phrase.
-    def phrase_gaps
-      phrase_terms.each_cons(2).map { |(_, a), (_, b)| b - a }
-    end
-
-    # [leading, trailing] stop-word tokens around the lexeme phrase —
-    # 'How MCP works' → [['how'], []]. PG drops them from the tsquery so
-    # they never get marked; the highlighter absorbs them back into the
-    # matched span when the adjacent document words really are those stop
-    # words. Returns [[], []] when the Ruby tokenization does not line up
-    # with PG's lexeme positions.
-    def phrase_stop_words
-      @phrase_stop_words ||= begin
-        tokens = text.scan(/[A-Za-z0-9]+(?:['.’-][A-Za-z0-9]+)*/).map(&:downcase)
-        last_position = phrase_terms.last[1]
-        aligned = tokens.length >= last_position &&
-                  phrase_terms.all? { |lexeme, pos| tokens[pos - 1]&.start_with?(lexeme) }
-        aligned ? [ tokens[0...phrase_terms.first[1] - 1], tokens[last_position..] ] : [ [], [] ]
-      end
-    end
-
-    # Stimulus value payload for the client-side highlighter on an opened
-    # item (KB document, ticket description): the phrase's lexemes, gaps and
-    # absorbed stop words for fulltext queries, the literal text for
-    # substring queries. nil when the query cannot mark anything (none and
-    # ident modes).
-    def mark_values
-      return unless %i[fulltext substring].include?(mode)
-
-      if mode == :fulltext
-        leading, trailing = phrase_stop_words
-        { lexemes: phrase_lexemes, gaps: phrase_gaps, stops: [ leading, trailing ] }
-      else
-        { text: }
+    # Stimulus values for marking hits inside an opened item (KB document,
+    # ticket description) whose plain text is +content+: the item's own
+    # words PG stems to a query lexeme for fulltext queries, the literal
+    # query text for substring queries. nil when nothing can be marked.
+    def mark_values(content)
+      case mode
+      when :fulltext then { words: Highlight.matching_words(content, phrase_lexemes) }
+      when :substring then { text: }
       end
     end
 

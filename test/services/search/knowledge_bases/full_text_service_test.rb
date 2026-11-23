@@ -23,8 +23,14 @@ class Search::KnowledgeBases::FullTextServiceTest < ActiveSupport::TestCase
     document('Doc two', 'MCP mentioned elsewhere; many things work later')
     results = search('How MCP works')
     assert_equal [ adjacent.wiki_entry.id ], results.map { |r| r[:entry].id }
-    assert_includes results.first[:headline], '<mark>How MCP works</mark>'
-    assert_includes results.first[:headline], 'The MCP server', 'lone lexeme occurrences stay unmarked'
+    assert_includes results.first[:headline], 'How <mark>MCP</mark> <mark>works</mark>'
+  end
+
+  test 'snippet is the one plain-text line holding the hits; title hits are marked' do
+    doc = document('Zephyr runbook', "# Intro\n\nUnrelated opening line.\n\n| Step | **zephyr** rollout |\n")
+    result = search('zephyr').find { |r| r[:entry].id == doc.wiki_entry.id }
+    assert_equal 'Step · <mark>zephyr</mark> rollout', result[:headline]
+    assert_includes result[:title_html], '<mark>Zephyr</mark>'
   end
 
   test 'searches body, ranks title first and safely highlights' do

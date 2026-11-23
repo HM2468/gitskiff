@@ -103,7 +103,7 @@ class TeamKnowledgeBasesController < ApplicationController
     response.set_header('X-Has-More', service.has_more.to_s)
     render json: results.map { |result|
       entry_json(result[:entry], has_children: result[:has_children])
-        .merge(result.slice(:headline, :breadcrumb, :match))
+        .merge(result.slice(:headline, :title_html, :breadcrumb, :match))
     }
   end
 
@@ -157,13 +157,9 @@ class TeamKnowledgeBasesController < ApplicationController
 
   private
 
-  # Data for in-document search highlighting (?q= is appended when the
-  # tree opens a doc from a search hit). Fulltext passes PG's own lexemes,
-  # word gaps and surrounding stop words — the client only prefix-matches,
-  # no stemming there; substring queries pass the literal text; ident and
-  # empty input highlight nothing.
   def build_search_mark
-    Search::Query.new(params[:q].to_s).mark_values
+    text = Nokogiri::HTML5.fragment(@rendered.to_s).xpath('.//text()[not(ancestor::button)]').map(&:text).join(' ')
+    Search::Query.new(params[:q].to_s).mark_values(text)
   end
 
   def entry_service(extra = {})

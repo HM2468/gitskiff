@@ -396,16 +396,21 @@ export default class extends Controller {
       }
       // Search hits are a flat list; doc rows open directly on click — and
       // so do their snippet and breadcrumb lines (same entry id).
-      append(this._buildNode(entry, 0))
+      const node = this._buildNode(entry, 0)
+      // Server-escaped title with its hits marked (title matches only).
+      if (entry.title_html) node.querySelector(".kb-node-name").innerHTML = entry.title_html
+      append(node)
       const clickToOpen = (el) => {
         el.dataset.entryId = entry.id
         el.dataset.action = "click->kb-tree#openDoc"
       }
       if (entry.headline) {
+        // One line: the body line holding the first hit. The server escapes
+        // all source text before inserting mark tags.
         const snippet = document.createElement("p")
-        snippet.className = "prose prose-sm px-4 pb-2 text-xs text-gray-600 cursor-pointer"
-        // The server escapes all source HTML before inserting mark tags.
+        snippet.className = "truncate px-4 pb-2 text-xs text-gray-600 cursor-pointer"
         snippet.innerHTML = entry.headline
+        snippet.title = snippet.textContent
         clickToOpen(snippet)
         append(snippet)
       }

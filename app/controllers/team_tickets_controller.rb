@@ -58,7 +58,7 @@ class TeamTicketsController < ApplicationController
     return render_403 unless can?(current_user, :read_ticket, @ticket)
 
     @ancestors = ticket_ancestors(@ticket)
-    @search_mark = ticket_search_mark
+    @search_mark = ticket_search_mark(@ticket)
     @custom_fields = TicketField.for_field_set(@ticket.field_set_id)
                                 .where.not(field_key: [ Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY ])
     @can_edit = can?(current_user, :modify_ticket_main, @ticket)

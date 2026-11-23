@@ -50,10 +50,9 @@
       <% if @rendered.present? %>
         <%= tag.div class: 'prose max-w-none text-sm', data: {
               controller: ('search-highlight' if @search_mark),
-              search_highlight_lexemes_value: @search_mark&.dig(:lexemes)&.to_json,
-              search_highlight_gaps_value: @search_mark&.dig(:gaps)&.to_json,
-              search_highlight_stops_value: @search_mark&.dig(:stops)&.to_json,
-              search_highlight_text_value: @search_mark&.dig(:text)
+              search_highlight_words_value: @search_mark&.dig(:words)&.to_json,
+              search_highlight_text_value: @search_mark&.dig(:text),
+              search_highlight_include_code_value: true
             } do %>
           <%= @rendered.html_safe %>
         <% end %>

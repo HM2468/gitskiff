@@ -41,13 +41,11 @@
         <div class="ticket-description-card grow shrink-0 border border-b-0 border-gray-200 rounded-t-lg bg-white p-5">
           <div data-ticket-edit-target="descriptionView" data-action="click->ticket-edit#editDescription" class="cursor-text min-h-[2rem]">
             <% if @ticket.description.present? %>
-              <%# Opened from a searched list (?q=): mark the phrase hits in
+              <%# Opened from a searched list (?q=): mark the search hits in
                   the rendered Markdown and scroll the first into view. %>
               <div class="prose max-w-none text-sm"
                    data-controller="<%= 'search-highlight' if @search_mark %>"
-                   data-search-highlight-lexemes-value="<%= @search_mark&.dig(:lexemes)&.to_json %>"
-                   data-search-highlight-gaps-value="<%= @search_mark&.dig(:gaps)&.to_json %>"
-                   data-search-highlight-stops-value="<%= @search_mark&.dig(:stops)&.to_json %>"
+                   data-search-highlight-words-value="<%= @search_mark&.dig(:words)&.to_json %>"
                    data-search-highlight-text-value="<%= @search_mark&.dig(:text) %>">
                 <%= markup_s(@ticket.description, pipeline: :markdown).html_safe %>
               </div>

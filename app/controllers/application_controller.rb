@@ -43,10 +43,10 @@ class ApplicationController < ActionController::Base
     Search::Tickets::Headlines.new(team:, query:).call(tickets)
   end
 
-  # Stimulus values for highlighting the search phrase inside an opened
-  # ticket's description (?q= carried on the row link).
-  def ticket_search_mark
-    Search::Query.new(params[:q].to_s, ticket: true).mark_values
+  # Stimulus values for marking search hits inside an opened ticket's
+  # description (?q= carried on the row link).
+  def ticket_search_mark(ticket)
+    Search::Query.new(params[:q].to_s, ticket: true).mark_values(ticket.description)
   end
 
   def current_user

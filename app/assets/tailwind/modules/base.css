@@ -6,4 +6,7 @@
   /* Native checkboxes, radios and ranges take the theme's control accent
      (inherited, so never set accent-* utilities on a control) */
   :root { accent-color: var(--control-accent); }
+  /* Search hits — list snippets, KB tree results, opened documents and
+     ticket descriptions all mark them with <mark> */
+  mark { background-color: #fde68a; color: #1f2937; border-radius: 2px; }
 }
