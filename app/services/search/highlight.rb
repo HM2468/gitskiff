@@ -1,18 +1,16 @@
 # frozen_string_literal: true
 
 module Search
-  # Search-hit marking. PG decides what matches: list snippets and titles
-  # come from ts_headline, and the words marked inside an opened document
-  # are the document's own words PG stems to a query lexeme. Everything
-  # here only escapes, trims and turns the marker characters into <mark>.
+  # Search-hit marking. ts_headline picks the snippet fragment; what gets
+  # marked is decided by one Highlight::Phrase (the query phrase as a
+  # whole-word pattern), shared by snippets, titles and opened documents.
+  # Substring queries mark the literal text.
   module Highlight
     START = "\u0001"
     STOP = "\u0002"
     # One short fragment around the first hit; callers keep only its line.
     SNIPPET_OPTIONS = "StartSel=#{START}, StopSel=#{STOP}, MaxFragments=1, MaxWords=20, MinWords=8, " \
                       'ShortWord=0, FragmentDelimiter= … '.freeze
-    # The whole text with every hit marked (titles).
-    FULL_OPTIONS = "StartSel=#{START}, StopSel=#{STOP}, HighlightAll=true".freeze
     SNIPPET_CHARS = 120
     WORD = /[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/
 
@@ -21,12 +19,22 @@ module Search
       ERB::Util.html_escape(marked.to_s).gsub(START, '<mark>').gsub(STOP, '</mark>').html_safe
     end
 
-    # The line of a ts_headline fragment with the most hits (the first on a
-    # tie), as plain one-line text; nil when nothing is marked (the hit is
-    # title-only).
-    def self.line(headline)
-      line = headline.to_s.each_line.max_by.with_index { |candidate, index| [ candidate.count(START), -index ] }
-      render(plain(line)) if line&.include?(START)
+    # The line of a ts_headline fragment with the most phrase hits (then the
+    # most ts_headline marks, then the first), as plain one-line text with
+    # the phrase hits marked; nil when PG marked nothing (title-only hit).
+    def self.line(headline, phrase)
+      lines = headline.to_s.each_line.to_a
+      return unless lines.any? { |candidate| candidate.include?(START) }
+
+      line = lines.each_with_index.max_by do |candidate, index|
+        [ phrase.count(candidate.delete(START + STOP)), candidate.count(START), -index ]
+      end.first
+      phrase.mark(plain(line.delete(START + STOP)))
+    end
+
+    # Words of the texts, for building a Phrase over them.
+    def self.words(*texts)
+      texts.flat_map { |text| text.to_s.delete(START + STOP).scan(WORD) }
     end
 
     # Substring queries: the first body line containing the text, clipped
@@ -47,22 +55,6 @@ module Search
     # Every case-insensitive occurrence of the literal text marked.
     def self.mark_literal(value, text)
       render(value.to_s.delete(START + STOP).gsub(literal(text)) { "#{START}#{Regexp.last_match(0)}#{STOP}" })
-    end
-
-    # The distinct words of the text (lowercased) that PG's english config
-    # stems to one of the lexemes, in one query. The opened-document
-    # highlighter marks exactly these as whole words.
-    def self.matching_words(text, lexemes)
-      words = text.to_s.downcase.scan(WORD).uniq
-      return [] if words.empty? || lexemes.empty?
-
-      ActiveRecord::Base.connection.select_values(
-        ActiveRecord::Base.sanitize_sql_array([
-          'SELECT w FROM unnest(ARRAY[?]::text[]) AS w ' \
-          "WHERE tsvector_to_array(to_tsvector('english', w)) && ARRAY[?]::text[]",
-          words, lexemes
-        ])
-      )
     end
 
     # Markdown block markers and emphasis stripped, whitespace collapsed:

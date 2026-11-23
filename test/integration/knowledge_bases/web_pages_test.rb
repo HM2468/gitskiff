@@ -53,7 +53,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     get "#{kb}/docs/#{doc.id}", params: { q: 'deploy' }
     assert_response :success
     assert_select '[data-search-highlight-include-code-value="true"]' do |elements|
-      assert_equal [ 'deployment' ], JSON.parse(elements.first['data-search-highlight-words-value'])
+      assert_equal [ [ 'deployment' ] ], JSON.parse(elements.first['data-search-highlight-terms-value'])
     end
   end
 

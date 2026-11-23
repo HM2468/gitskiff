@@ -25,9 +25,11 @@ module Search
         rows = WikiEntry.find_by_sql(headline_sql(documents.to_sql))
         @has_more = rows.length > per_page
         rows = rows.first(per_page)
+        # One phrase pattern for the whole page, over every fragment's words.
+        phrase = query.phrase(rows.flat_map { |entry| Highlight.words(entry.search_headline, entry.search_title) }) if query.mode == :fulltext
         results = rows.map do |entry|
-          headline, title = if query.mode == :fulltext
-            [ Highlight.line(entry.search_headline), Highlight.render(entry.search_title) ]
+          headline, title = if phrase
+            [ Highlight.line(entry.search_headline, phrase), phrase.mark(entry.search_title) ]
                             else
             [ Highlight.substring_line(entry.search_body, query.text), Highlight.mark_literal(entry.search_title, query.text) ]
                             end
@@ -66,7 +68,7 @@ module Search
       def headline_sql(page_sql)
         headline = if query.mode == :fulltext
           "ts_headline('english', left(d.body, 262144), #{tsquery}, #{quote(Highlight::SNIPPET_OPTIONS)}) AS search_headline, " \
-            "ts_headline('english', d.title, #{tsquery}, #{quote(Highlight::FULL_OPTIONS)}) AS search_title"
+            'd.title AS search_title'
                    else
           'left(d.body, 262144) AS search_body, d.title AS search_title'
                    end

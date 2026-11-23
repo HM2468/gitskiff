@@ -31,13 +31,22 @@ module Search
       phrase_terms.map(&:first)
     end
 
+    # The query phrase as a whole-word pattern over +words+ (the candidate
+    # words of the text to mark): the query's words in order, with their
+    # hyphen / space joiners.
+    def phrase(words)
+      tokens = text.to_enum(:scan, Highlight::WORD).map { Regexp.last_match }
+      joiners = tokens.each_cons(2).map { |a, b| text[a.end(0)...b.begin(0)] == '-' ? :hyphen : :space }
+      Highlight::Phrase.new(tokens.map { |match| match[0] }, joiners, words)
+    end
+
     # Stimulus values for marking hits inside an opened item (KB document,
-    # ticket description) whose plain text is +content+: the item's own
-    # words PG stems to a query lexeme for fulltext queries, the literal
-    # query text for substring queries. nil when nothing can be marked.
+    # ticket description) whose plain text is +content+: the phrase pattern
+    # for fulltext queries, the literal query text for substring queries.
+    # nil when nothing can be marked.
     def mark_values(content)
       case mode
-      when :fulltext then { words: Highlight.matching_words(content, phrase_lexemes) }
+      when :fulltext then phrase(Highlight.words(content)).client_values
       when :substring then { text: }
       end
     end

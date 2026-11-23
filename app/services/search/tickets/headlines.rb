@@ -25,27 +25,31 @@ module Search
         snapshot = TicketSearch.where(team_id: @team.id, ticket_id: ids).index_by(&:ticket_id)
         return {} if snapshot.empty?
 
-        tickets.to_h { |ticket| [ ticket.id, snapshot[ticket.id] ? marks(snapshot[ticket.id]) : UNMARKED ] }
+        fragments = snapshot.transform_values { |row| headline(row.body) } if @query.mode == :fulltext
+        phrase = @query.phrase(snapshot.flat_map { |id, row| Highlight.words(row.title, fragments[id]) }) if fragments
+        tickets.to_h do |ticket|
+          row = snapshot[ticket.id]
+          [ ticket.id, row ? marks(row, phrase, fragments&.dig(ticket.id)) : UNMARKED ]
+        end
       end
 
       private
 
-      def marks(row)
-        if @query.mode == :fulltext
-          { title: Highlight.render(headline(row.title, Highlight::FULL_OPTIONS)),
-            snippet: Highlight.line(headline(row.body, Highlight::SNIPPET_OPTIONS)) }
+      def marks(row, phrase, fragment)
+        if phrase
+          { title: phrase.mark(row.title), snippet: Highlight.line(fragment, phrase) }
         else
           { title: Highlight.mark_literal(row.title, @query.text),
             snippet: Highlight.substring_line(row.body, @query.text) }
         end
       end
 
-      # ts_headline output for one text. The tsquery is already quoted by
+      # ts_headline fragment of a body. The tsquery is already quoted by
       # Search::Query#tsquery_sql and the options are trusted constants.
-      def headline(text, options)
+      def headline(text)
         ActiveRecord::Base.connection.select_value(
           ActiveRecord::Base.sanitize_sql_array(
-            [ "SELECT ts_headline('english', ?, #{@query.tsquery_sql}, ?)", text.to_s, options ]
+            [ "SELECT ts_headline('english', ?, #{@query.tsquery_sql}, ?)", text.to_s, Highlight::SNIPPET_OPTIONS ]
           )
         ).to_s
       end

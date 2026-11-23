@@ -23,7 +23,8 @@ class Search::KnowledgeBases::FullTextServiceTest < ActiveSupport::TestCase
     document('Doc two', 'MCP mentioned elsewhere; many things work later')
     results = search('How MCP works')
     assert_equal [ adjacent.wiki_entry.id ], results.map { |r| r[:entry].id }
-    assert_includes results.first[:headline], 'How <mark>MCP</mark> <mark>works</mark>'
+    assert_includes results.first[:headline], '<mark>How MCP works</mark>'
+    assert_includes results.first[:headline], 'The MCP server', 'lone words outside the phrase stay unmarked'
   end
 
   test 'snippet is the one plain-text line holding the hits; title hits are marked' do

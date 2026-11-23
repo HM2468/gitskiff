@@ -45,7 +45,8 @@
                   the rendered Markdown and scroll the first into view. %>
               <div class="prose max-w-none text-sm"
                    data-controller="<%= 'search-highlight' if @search_mark %>"
-                   data-search-highlight-words-value="<%= @search_mark&.dig(:words)&.to_json %>"
+                   data-search-highlight-terms-value="<%= @search_mark&.dig(:terms)&.to_json %>"
+                   data-search-highlight-joiners-value="<%= @search_mark&.dig(:joiners)&.to_json %>"
                    data-search-highlight-text-value="<%= @search_mark&.dig(:text) %>">
                 <%= markup_s(@ticket.description, pipeline: :markdown).html_safe %>
               </div>

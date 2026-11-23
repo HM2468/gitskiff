@@ -7,10 +7,11 @@ class Search::HighlightTest < ActiveSupport::TestCase
     assert result.html_safe?
   end
 
-  test 'line keeps the fragment line with the most hits, as plain text' do
+  test 'line keeps the fragment line with the most phrase hits, as plain text' do
     headline = "intro \u0001deploy\u0002 note\n## **\u0001Deploy\u0002** the \u0001deployment\u0002\nafter"
-    assert_equal '<mark>Deploy</mark> the <mark>deployment</mark>', Search::Highlight.line(headline)
-    assert_nil Search::Highlight.line("no hits here\nat all"), 'title-only hits have no snippet'
+    phrase = Search::Query.new('deploy').phrase(Search::Highlight.words(headline))
+    assert_equal '<mark>Deploy</mark> the <mark>deployment</mark>', Search::Highlight.line(headline, phrase)
+    assert_nil Search::Highlight.line("no hits here\nat all", phrase), 'title-only hits have no snippet'
   end
 
   test 'substring lines mark every occurrence and escape hostile markup' do
@@ -22,8 +23,17 @@ class Search::HighlightTest < ActiveSupport::TestCase
     assert_nil Search::Highlight.substring_line(body, 'absent')
   end
 
-  test 'matching words are the words PG stems to a query lexeme' do
-    words = Search::Highlight.matching_words('Deployment of the deploy; a statement runs git-hook', %w[deploy run hook])
-    assert_equal %w[deploy deployment hook runs], words.sort
+  test 'phrases mark as one whole span, keeping the query joiners' do
+    text = 'the git hook and git-hooks plus git-hook, also gitaly hooks and git-hookery'
+    phrase = Search::Query.new('git-hook').phrase(Search::Highlight.words(text))
+    assert_equal({ terms: [ %w[git], %w[hook hooks] ], joiners: %w[hyphen] }, phrase.client_values)
+    assert_equal 'the git hook and <mark>git-hooks</mark> plus <mark>git-hook</mark>, also gitaly hooks and git-hookery',
+                 phrase.mark(text)
+  end
+
+  test 'stop words in a phrase match their literal form' do
+    text = 'How MCP works. The MCP server is unrelated.'
+    phrase = Search::Query.new('How MCP works').phrase(Search::Highlight.words(text))
+    assert_equal '<mark>How MCP works</mark>. The MCP server is unrelated.', phrase.mark(text)
   end
 end

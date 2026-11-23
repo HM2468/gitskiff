@@ -49,19 +49,21 @@ body weight B. CJK, mixed-language, stop-word-only and punctuation-only
 queries use literal ILIKE substrings over the title and indexed body prefix.
 Queries are limited to 200 characters. The existing team entry ACL scope
 is applied before ranking and pagination; recycled documents are excluded.
-Hit marking is PG's own and happens once per layer. For the current page,
-`ts_headline` marks every query lexeme in a single short body fragment and
-in the title; `Search::Highlight` escapes the text, turns the markers into
-`<mark>` and keeps only the fragment line with the most hits, as plain text
-(Markdown markers stripped), so a search result shows one line under the
-document name and a marked name for title hits. Marks are lexeme-level: in
-a phrase query each matching word is marked on its own. Opening a doc from
-a search hit marks the doc body with the `search_highlight` controller
-(shared with ticket descriptions): the server passes the document's own
-words that PG stems to a query lexeme (one `to_tsvector` query over the
-distinct words), and the controller wraps those whole words, code included,
-in `<mark>` and scrolls the first hit into view. Substring queries (CJK,
-stop words) mark the literal text in every layer.
+Hit marking uses one rule everywhere: `Search::Highlight::Phrase`, the
+query phrase as a whole-word pattern. Each query word matches the words PG
+stems to the same lexeme (one `to_tsvector` query), stop words match their
+literal form, and the query's joiners are kept — a hyphen must be a hyphen,
+a space matches any run of spaces or punctuation — so `git-hook` marks
+`git-hook` / `git-hooks` as one span and never a lone `git` or `hook`. For
+the current page, `ts_headline` only picks a short body fragment; the
+result shows the fragment line with the most phrase hits as plain text
+(Markdown markers stripped) under the document name, and title hits are
+marked in the name. Opening a doc from a search hit sends the same phrase
+(per-word candidates and joiners) to the `search_highlight` controller
+(shared with ticket descriptions), which marks it in the body, code
+included, and scrolls the first hit into view; a phrase split across
+inline elements is not marked. Substring queries (CJK, stop words) mark
+the literal text in every layer.
 Readable folders and attachments matching the name are
 appended on the first page (at most `PAGE_SIZE_SM`). Document pages default
 to `PAGE_SIZE_LG`, with `X-Has-More` and API Link navigation. No total count
