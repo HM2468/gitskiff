@@ -677,6 +677,7 @@ zh-CN:
       activities: 动态
       attachments: 附件
       comments: 评论
+      label: 讨论
   doorkeeper:
     errors:
       messages:

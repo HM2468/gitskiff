@@ -750,6 +750,7 @@ en:
       activities: Activities
       attachments: Attachments
       comments: Comments
+      label: Discussion
   doorkeeper:
     errors:
       messages:
