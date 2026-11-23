@@ -161,22 +161,14 @@
   --md-copy-fg: #57606a;
   --md-copy-hover-fg: #24292f;
   --md-copy-hover-bg: #eaeef2;
-  /* Tooltips (modules/tooltips.css): the short command pill and the
-     long-text card. The pill is dark over light ground in every theme; the
+  /* Tooltips (modules/tooltips.css): one pill for short hints and
+     long-text cards. The pill is dark over light ground in every theme; the
      dark editor surface (.code-theme, navy) inverts it there via
      themes.css, and the navy theme lifts it off its dark rail with
-     a light edge + shadow (none here). The card's shadow tint is an rgb
-     triplet. */
+     a light edge + shadow (none here). */
   --tooltip-tip-bg: var(--color-gray-900);
   --tooltip-tip-fg: #ffffff;
   --tooltip-tip-shadow: none;
-  --tooltip-card-bg: #ffffff;
-  --tooltip-card-border: rgb(229 231 235 / 0.9);
-  --tooltip-card-fg: var(--color-gray-700);
-  --tooltip-card-title-fg: var(--color-gray-900);
-  --tooltip-card-body-fg: var(--color-gray-600);
-  --tooltip-card-hairline: var(--color-gray-100);
-  --tooltip-card-shadow-tint: 15 23 42;
 }
 
 @layer components {
