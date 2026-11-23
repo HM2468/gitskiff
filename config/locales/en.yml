@@ -2966,7 +2966,6 @@ en:
           This cannot be undone.
         delete_forever_title: Delete ticket forever
         empty: No tickets yet.
-        filter_by: Filter by
         ident: Ident
         move_to_trash: Move to Trash
         move_to_trash_confirm_html: Move <em><strong>%{title}</strong></em> to the
@@ -2984,6 +2983,7 @@ en:
         restore: Restore
         restored: Ticket has been restored.
         results_count_html: "%{count} results for <em><strong>%{query}</strong></em>"
+        search_label: Search
         search_placeholder: Search tickets
         show:
           description: Description

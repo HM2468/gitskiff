@@ -15,7 +15,7 @@
 
   <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-testid="ticket-filters">
-      <span class="mr-1 text-sm font-semibold text-gray-700"><%= t('teams.dashboard.tickets.filter_by') %></span>
+      <span class="mr-1 text-sm font-semibold text-gray-700"><%= t('teams.dashboard.tickets.search_label') %></span>
 
       <%= form_with url: ticket_route(:list), method: :get, class: 'relative min-w-48 flex-1 sm:max-w-64', data: { controller: 'filter-search', filter_search_autosubmit_value: true, action: 'submit->filter-search#stop', testid: 'ticket-title-search' } do |form| %>
         <% filter_params.except('q').each do |key, value| %><%= hidden_field_tag key, value %><% end %>

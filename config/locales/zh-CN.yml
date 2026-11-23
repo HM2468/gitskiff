@@ -2695,7 +2695,6 @@ zh-CN:
         delete_forever_confirm_html: 确定要永久删除<em><strong>%{title}</strong></em>吗？此操作无法撤销。
         delete_forever_title: 永久删除工单
         empty: 暂无工单。
-        filter_by: 筛选条件
         ident: ID
         move_to_trash: 移入回收站
         move_to_trash_confirm_html: 确定要将<em><strong>%{title}</strong></em>移入回收站吗？
@@ -2712,6 +2711,7 @@ zh-CN:
         restored: 工单已恢复。
         results_count_html: "<em><strong>%{query}</strong></em> 的搜索结果 · 共 %{count}
           条"
+        search_label: 搜索
         search_placeholder: 搜索工单
         show:
           description: 描述
