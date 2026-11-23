@@ -4,6 +4,8 @@ module KnowledgeBases
   # Manages the WikiEntry tree (folders, documents, attachments) within a team KB.
   # Entry-level metadata is independent of document content storage.
   class EntryService < BaseService
+    KB_ENTRY_TYPES = %w[Document Folder AttachFile].freeze
+
     def get_entries
       if params[:directory].present? && params[:directory].to_i > 0
         parent_entry = @team.wiki_entries.find_by(id: params[:directory])
@@ -38,7 +40,7 @@ module KnowledgeBases
         end
       end
 
-      entries_sort_filter(entries)
+      entries_sort_filter(entries.where(entry_type: KB_ENTRY_TYPES))
     end
 
     def level(with_deleted: false)
@@ -268,8 +270,12 @@ module KnowledgeBases
       attach_file.wiki_entry
     end
 
+    # Team KB entries are only these types; anything else (e.g. legacy
+    # WikiSpace rows from the Gitaly-backed KB) can't be opened, so it is
+    # never listed.
     def filter_entry_type(entries, is_tile = false)
-      if params[:file_type].present? && %w[Document Folder AttachFile].include?(params[:file_type])
+      entries = entries.where(entry_type: KB_ENTRY_TYPES)
+      if params[:file_type].present? && KB_ENTRY_TYPES.include?(params[:file_type])
         entries = entries.where(entry_type: params[:file_type])
       elsif %w[create_by_me attach_file].include?(params[:scope])
         entries = entries.where.not(entry_type: 'Folder')
