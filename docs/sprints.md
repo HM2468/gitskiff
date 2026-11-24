@@ -3,7 +3,9 @@
 A sprint is a team-owned time box (`sprints` table, `Sprint` model): a title,
 an optional goal, plan dates and a set of tickets. Teams work with sprints on
 the team Sprints page (`/:team/home/sprints`), the Backlog Planning page
-(`/:team/sprints/planning`) and the sprint switcher on a ticket.
+(`/:team/sprints/planning`) and the sprint switcher on a ticket. A sprint's
+status changes only when a team member starts, completes or reopens it on
+those pages — no job moves it on its own and no API exposes the transition.
 
 Read this before changing `Sprint`, `app/services/sprints/`,
 `TeamSprintsController` or `app/views/team_sprints/`. How a ticket joins a
@@ -42,16 +44,39 @@ Each transition is one service (`Sprints::StartService`, `CompleteService`,
 controller redirects back to the referring page (the Sprints list as the
 fallback) with a flash notice; every failure — no `update_sprint` permission
 (403), unknown sprint (404), wrong state or invalid rollover target (422) —
-redirects the same way with the message as a flash alert. The three routes
-reply with a redirect only, so API and MCP clients cannot drive them.
+redirects the same way with the message as a flash alert.
+
+### How a sprint changes status
+
+Status changes are **manual and Web-only** — neither automatic nor exposed
+to the API:
+
+- **Never automatic.** No job, cron entry (`config/sidekiq_cron.yml`),
+  callback, event listener or date rule starts, completes or reopens a
+  sprint: the only callers of `start!` / `complete!` / `reopen!` are the
+  three lifecycle services. Reaching `start_date`, passing `end_date` or
+  closing the last ticket changes nothing — the dates only order the lists,
+  prefill new sprints, feed the "N days overdue" hint and own the
+  sprint-managed due date.
+- **Triggered from the Web pages only.** A signed-in team member with
+  `update_sprint` submits one of the three lifecycle forms on the Sprints
+  list or the sprint detail page (`POST /:team/sprints/:id/start`,
+  `/complete`, `/reopen`; session + CSRF token). The routes answer with a
+  redirect and have no JSON branch, so a token or a script cannot drive
+  them.
+- **Not reachable through the API.** API v2 offers `listSprints`,
+  `getSprint`, `createSprint`, `updateSprint` and `deleteSprint` only, and
+  the MCP server `list_sprints`, `get_sprint`, `create_sprint` and
+  `update_sprint` — there is no lifecycle operation or tool. `status` is
+  not a permitted attribute on create or update
+  (`Sprints::CreateService::ATTRIBUTES`): a submitted `status` is dropped
+  and every created sprint is `planned`.
+- **From code, call the lifecycle services.** Never write `status` or the
+  `started_at` / `completed_at` stamps directly; only the AASM transitions
+  set them.
 
 Rules that always apply:
 
-- **`status` is never written directly.** Web and API v2 accept only
-  `title`, `description`, `start_date` and `end_date`
-  (`Sprints::CreateService::ATTRIBUTES`); a submitted `status` is dropped.
-  Only the three lifecycle services change it, and they stamp
-  `started_at` / `completed_at` through the AASM transitions.
 - **A team may run several active sprints at the same time.** The former
   one-active-sprint-per-team rule (a model validation and the partial unique
   index `index_sprints_one_active_per_team`) was removed by migration
@@ -61,10 +86,6 @@ Rules that always apply:
   deterministically: the team dashboard names the active sprint with the
   earliest `end_date`, the planning page preselects the first active sprint
   by `start_date`.
-- **No date-driven transitions.** Reaching `start_date` does not start a
-  planned sprint and passing `end_date` does not complete an active one; an
-  overdue active sprint only shows "N days overdue". Starting and completing
-  are always explicit.
 - **There is no `active → planned` transition.** An active sprint can only
   be completed or deleted.
 - **Lifecycle actions need `update_sprint`** on the team. Built-in roles:
