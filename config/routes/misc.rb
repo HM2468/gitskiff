@@ -6,12 +6,6 @@
     get '/index', to: 'home#index', as: :index
   end
 
-  get '/500', to: 'home#error_500'
-  get '/404', to: 'home#error_404'
-  get '/403', to: 'home#error_403'
-  get '/401', to: 'home#error_401'
-  get '/400', to: 'home#error_400'
-
   get  '/images/*filepath',       to: 'images#download',  format: false
   get  '/login/account-confirm',  to: 'profiles#account_confirm'
 

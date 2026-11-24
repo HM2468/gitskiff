@@ -35,6 +35,8 @@ services:
       # Container backends, not nginx/dev's host.docker.internal upstreams.
       - ./nginx/prod/upstreams.conf:/etc/nginx/env/upstreams.conf:ro
       - ./nginx/prod/ssh_upstream.conf:/etc/nginx/env/ssh_upstream.conf:ro
+      # Rails runs in production mode here: static 5xx pages like prod
+      - ./nginx/prod/error_pages.conf:/etc/nginx/env/error_pages.conf:ro
 
   rails:
     image: gitskiff/rails:dev

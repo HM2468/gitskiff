@@ -88,7 +88,9 @@ browser ──> gateway (gitskiff/gateway, nginx :80 / :443)
               ├─ …/info/lfs/, Git smart HTTP → git-gate (http-gate)
               ├─ /mcp → mcp
               ├─ /cable → rails (WebSocket)
+              ├─ ^~ /api/ → rails:3000 (responses always passed through)
               └─ everything else → rails:3000 (Puma: HTML / JSON)
+                     5xx → static error page (prod, see section 6)
             :22 (stream) → git-gate (ssh-gate)
 ```
 
@@ -110,6 +112,38 @@ browser ──> gateway (gitskiff/gateway, nginx :80 / :443)
 | Docker prod / dev (`compose.sh prod` / `dev`) | As above; dev uses the `:dev` tags |
 | Native development (`bin/dev`) | Not precompiled: Propshaft serves `/assets/*` dynamically in development and a watch process recompiles Tailwind. The dev nginx is stock `nginx:alpine`; `/assets` falls through to Rails |
 | Integration runs (`bin/integration-nginx`) | Same as native development: stock nginx, assets fall through to Rails |
+
+## 6. Error pages
+
+4xx are application responses; 5xx are failures. They are handled in
+different places:
+
+| Response | Rendered by | Notes |
+|---|---|---|
+| 404 / 403 raised in a controller (`render_404` / `render_403`) | Rails, `application` layout | In-app pages with the workspace shell |
+| 400 / 401 / 403 / 404 / 406 / 422 escaping a controller | Rails, `ErrorsController` (`config.exceptions_app`), `error` layout | Any request method; JSON requests get `{ "error": … }`; 406 and 422 (e.g. a rejected CSRF token) use the 400 page |
+| 500 | Rails answers with the bare status; nginx replaces the body | `docker/nginx/errors/500.<lang>.html` |
+| 502 / 503 / 504 (Rails down, timing out) | nginx | `docker/nginx/errors/50x.<lang>.html` |
+| Anything under `/api/` | Rails, passed through untouched | JSON error bodies are part of the API contract |
+
+- The static pages are self-contained HTML (inline CSS and SVG, no app
+  assets, no scripts) and ship in the gateway image at
+  `/var/www/gitskiff/errors`, reachable only through `error_page` (the
+  `internal` `/_errors/` location). They need nothing from Rails, the
+  database or Redis.
+- `nginx/prod/error_pages.conf` turns this on: `proxy_intercept_errors` with
+  `error_page` for 500 and 502 / 503 / 504 only, so every 4xx body (Turbo
+  form errors with 422, JSON errors, Rails' own 404 / 403 pages) passes
+  through. The `/` location includes it from the env directory; the Docker
+  dev stack mounts it too, because Rails runs in production mode there.
+- Language: `en` or `zh-CN`, from the browser's `Accept-Language` (the
+  user's saved locale lives in Rails, which these pages stand in for). The
+  texts are maintained in the HTML files, not in `config/locales/`.
+- Native development (`bin/dev`) and integration runs have no
+  `error_pages.conf`, and Rails runs with `consider_all_requests_local`, so
+  the developer sees the Rails debug page with the backtrace.
+- Tests: `test/integration/error_pages_test.rb` covers the Rails side; the
+  test environment otherwise raises (`show_exceptions = false`).
 
 ## Summary
 

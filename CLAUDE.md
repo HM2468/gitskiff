@@ -419,5 +419,6 @@ Local dev login for manual UI testing: the seeded accounts in [docs/development.
 
 - **Frontend**: Rails 8 Turbo + Stimulus + Tailwind. Layout: `app/views/layouts/application.html.erb`
 - **App shell**: pages with a workspace (`.gs-app-shell` — application / repo / profile_settings layouts) never scroll as a document: the body is the viewport, the header keeps its own height and the shell takes the rest, so the icon rail is an in-flow column attached under the header. Only the panes inside (mid bar, `.gs-workspace-content`, file trees) scroll. Never make the rail `fixed` / `sticky` or give the shell a height computed from the header again.
+- **Error pages**: 4xx are rendered by Rails (`render_403` / `render_404`, or `ErrorsController` as `config.exceptions_app` for escaped exceptions, any method, HTML or JSON). 5xx are never rendered by Rails in production: it answers with the bare status and the gateway serves the static pages in `docker/nginx/errors/` (`nginx/prod/error_pages.conf`; `/api/` is never intercepted). Development shows the Rails debug page. Details: [docker/frontend-assets.md](docker/frontend-assets.md#6-error-pages)
 - **No CI config** in the repo currently
 - **No `description_json`** on tickets — Markdown editor only, no JSON rich-text structure

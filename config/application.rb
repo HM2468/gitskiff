@@ -105,7 +105,9 @@ module Gitskiff
     config.middleware.insert 0, Rack::UTF8Sanitizer
     config.middleware.delete Rack::ETag
     config.middleware.delete Rack::ConditionalGet
-    config.exceptions_app = self.routes
+    # Escaped exceptions (outside development): ErrorsController renders 4xx;
+    # 5xx answer with the bare status for the gateway's static pages
+    config.exceptions_app = ->(env) { ErrorsController.action(:show).call(env) }
     config.paths['config/routes.rb'] = [ 'config/routes.rb' ]
 
     config.action_dispatch.default_headers = {

@@ -429,6 +429,12 @@ certificate in `nginx/prod/certs/` (both git-ignored); skip this when TLS
 terminates in front of the host, with forwarding headers configured as described
 above.
 
+`nginx/prod/error_pages.conf` makes the gateway answer 5xx of web pages itself:
+a Rails 500 and an unreachable Rails (502 / 503 / 504) get the static pages of
+the gateway image in the browser's language, so they show even while the
+database or Redis is down. 4xx and everything under `/api/` pass through from
+Rails. See [docker/frontend-assets.md](../docker/frontend-assets.md#6-error-pages).
+
 **Upgrading from the single-container layout:**
 
 - Repos and namespaces created before the split have storage `127.0.0.1`,

@@ -83,10 +83,11 @@ RUN ! grep -nE "^[^#]*to: *['\"]https?://" config/importmap.rb && \
 # always agree on the fingerprinted file names. bake builds both targets in
 # one run, sharing the app stage above (one assets:precompile). Every asset is
 # also stored precompressed: the gateway config serves .gz with gzip_static.
-# The nginx config stays mounted by compose (deployment-specific TLS and
-# upstreams).
+# The static 5xx error pages (docker/nginx/errors/) come along; the nginx
+# config stays mounted by compose (deployment-specific TLS and upstreams).
 FROM nginx:alpine AS gateway
 COPY --from=app /home/git/gitskiff/public/assets /var/www/gitskiff/public/assets
+COPY docker/nginx/errors /var/www/gitskiff/errors
 RUN find /var/www/gitskiff/public/assets -type f \
       \( -name '*.js' -o -name '*.css' -o -name '*.svg' -o -name '*.json' -o -name '*.map' \
          -o -name '*.ttf' -o -name '*.txt' -o -name '*.md' \) \

@@ -443,7 +443,9 @@ Development runs the same nginx config as the production `gateway` service. Only
   | `~ …/(info/refs\|git-upload-pack\|git-receive-pack)$`   | `gitskiff_gate` (http-gate); body size unlimited, buffering off, 300s timeout. These paths don't exist in Rails routes                            |
   | `= /mcp`, `= /.well-known/oauth-protected-resource/mcp` | `gitskiff_mcp`; buffering off and 1h timeouts on `/mcp` for SSE streams. The API's metadata (`…/api/v2`) stays on Rails                           |
   | `= /cable`                                              | `gitskiff_rails`, with `Upgrade` / `Connection "upgrade"` headers and 1h timeouts (ActionCable / Turbo Streams: inbox, delivery-page refreshes)   |
-  | `/`                                                     | `gitskiff_rails`; 120s timeout                                                                                                                    |
+  | `^~ /api/`                                              | `gitskiff_rails`; 120s timeout; its 5xx are never replaced (JSON error bodies are the API contract)                                              |
+  | `/`                                                     | `gitskiff_rails`; 120s timeout. In prod `env/error_pages.conf` swaps Rails 500 / 502–504 for the static error pages; dev and test have no such file, so the Rails debug page shows |
+  | `^~ /_errors/`                                          | `internal`: the static error pages of the gateway image, reachable only through `error_page`                                                     |
 
   Regex locations win over the `/` prefix, so normal web traffic is unaffected.
 

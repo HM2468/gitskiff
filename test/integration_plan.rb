@@ -99,6 +99,7 @@ module IntegrationPlan
           integration/team_tickets_create_test.rb
           integration/team_tickets_filter_test.rb
           integration/team_tickets_show_test.rb
+          integration/error_pages_test.rb
           integration/tickets/calendar_days_test.rb
           integration/tickets/recycle_bin_test.rb
           integration/tickets/tree_and_links_test.rb

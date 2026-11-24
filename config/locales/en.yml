@@ -770,9 +770,6 @@ en:
     '404':
       description: The page you're looking for doesn't exist or has been removed.
       title: Page Not Found
-    '500':
-      description: Something went wrong on our end. Please try again later.
-      title: Internal Server Error
     back_to_home: Back to home
     forbidden: You do not have permission to access this resource.
     go_to_login: Go to login
