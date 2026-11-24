@@ -34,6 +34,44 @@ class SprintTest < ActiveSupport::TestCase
     assert sprint.errors[:status].present?
   end
 
+  # -- lifecycle ----------------------------------------------------------------
+
+  test 'lifecycle only moves planned → active → completed → active' do
+    sprint = team.sprints.create!(title: "Sprint #{SecureRandom.hex(4)}")
+
+    assert sprint.planned?
+    assert_not sprint.may_complete?
+    assert_not sprint.may_reopen?
+
+    sprint.start!
+    assert sprint.active?
+    assert sprint.started_at.present?
+    assert_not sprint.may_start?
+
+    sprint.complete!
+    assert sprint.completed?
+    assert sprint.completed_at.present?
+
+    sprint.reopen!
+    assert sprint.active?
+    assert_nil sprint.completed_at
+    assert sprint.started_at.present?, 'reopen keeps the original start time'
+  end
+
+  test 'runs several active sprints in one team' do
+    first  = team.sprints.create!(title: "Sprint #{SecureRandom.hex(4)}")
+    second = team.sprints.create!(title: "Sprint #{SecureRandom.hex(4)}")
+    second.start!
+    second.complete!
+
+    # starting and reopening both work while another sprint is active
+    first.start!
+    second.reopen!
+
+    assert first.reload.active?
+    assert second.reload.active?
+  end
+
   # -- sprint-managed due dates ------------------------------------------------
 
   def create_sprint!(end_date: Date.new(2032, 3, 20))

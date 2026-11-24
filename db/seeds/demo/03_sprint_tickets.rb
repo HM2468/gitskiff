@@ -24,8 +24,8 @@ else
     # whitespace (whitespace-pre-wrap), so stored newlines become hard wraps.
     description: 'A sprint is a time box for a set of tickets. Plan it from the backlog, ' \
                  'start it, follow progress on the board, then complete it: unfinished ' \
-                 'tickets move to the next sprint or back to the backlog. Only one ' \
-                 'sprint per team runs at a time.'
+                 'tickets move to the next sprint or back to the backlog. A team can ' \
+                 'run several sprints at the same time.'
   )
   DemoSeed.log 'created sprint'
 end

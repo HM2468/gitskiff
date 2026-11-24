@@ -51,11 +51,6 @@ en:
           attributes:
             base:
               too_many_tokens: You can have at most %{count} active tokens
-        sprint:
-          attributes:
-            status:
-              one_active_per_team: 'cannot be activated: another sprint is already
-                active in this team'
         system_setting:
           attributes:
             value:
@@ -2834,7 +2829,6 @@ en:
       return to the backlog.
     description_edit_hint: Click to edit the description
     errors:
-      active_sprint_exists: Another sprint is already active. Complete it first.
       invalid_move_target: The target sprint is invalid.
       invalid_rollover_target: The selected rollover sprint is invalid.
       invalid_transition: This status change is not allowed.
@@ -2887,9 +2881,9 @@ en:
         other: "%{count} tickets"
       title: Backlog Planning
     reopen_confirm_html: Reopen <em><strong>%{title}</strong></em>? It will become
-      the active sprint again.
-    start_confirm_html: Start <em><strong>%{title}</strong></em>? It will become the
-      team's active sprint.
+      an active sprint again.
+    start_confirm_html: Start <em><strong>%{title}</strong></em>? It will become an
+      active sprint.
     statuses:
       active: Active
       completed: Completed
@@ -3548,10 +3542,10 @@ en:
       loading: Loading…
       new_title: New ticket
       no_sprint: No sprint
-      sprint_none: None
-      sprint_clear: None (remove from sprint)
       priority: Priority
       sprint: Sprint
+      sprint_clear: None (remove from sprint)
+      sprint_none: None
       title: Title
       title_placeholder: Briefly describe this ticket
       type: Ticket type

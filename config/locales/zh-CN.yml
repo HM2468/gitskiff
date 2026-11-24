@@ -48,10 +48,6 @@ zh-CN:
           attributes:
             base:
               too_many_tokens: 最多只能有 %{count} 个有效令牌
-        sprint:
-          attributes:
-            status:
-              one_active_per_team: 无法开始：团队已有一个进行中的迭代
         system_setting:
           attributes:
             value:
@@ -2575,7 +2571,6 @@ zh-CN:
     delete_confirm_html: 确认删除 <em><strong>%{title}</strong></em>？其中的工单将回到待办列表。
     description_edit_hint: 点击编辑描述
     errors:
-      active_sprint_exists: 已有正在进行中的迭代，请先完成它。
       invalid_move_target: 目标迭代无效。
       invalid_rollover_target: 所选的目标迭代无效。
       invalid_transition: 不允许的状态变更。
@@ -2621,7 +2616,7 @@ zh-CN:
       ticket_count: "%{count} 个工单"
       title: 迭代规划
     reopen_confirm_html: 确认重新打开 <em><strong>%{title}</strong></em>？它将重新成为进行中的迭代。
-    start_confirm_html: 确认开始 <em><strong>%{title}</strong></em>？它将成为团队当前进行中的迭代。
+    start_confirm_html: 确认开始 <em><strong>%{title}</strong></em>？它将变为进行中的迭代。
     statuses:
       active: 进行中
       completed: 已完成
@@ -3237,10 +3232,10 @@ zh-CN:
       loading: 加载中…
       new_title: 新建工单
       no_sprint: 无迭代
-      sprint_none: 无
-      sprint_clear: 无（移出当前迭代）
       priority: 优先级
       sprint: 迭代
+      sprint_clear: 无（移出当前迭代）
+      sprint_none: 无
       title: 标题
       title_placeholder: 简要描述这个工单
       type: 工单类型

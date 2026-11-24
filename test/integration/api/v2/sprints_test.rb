@@ -26,10 +26,9 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
   end
 
   # Three sprints in three statuses: completed, active and planned. The
-  # active one is completed again at the end of the case that needs it (only
-  # one sprint per team runs at a time, so no active sprint may outlive its
-  # case); teardown deletes every board sprint, so no case ever sees
-  # another case's sprints.
+  # case that checks the list ranking completes the active one first;
+  # teardown deletes every board sprint, so no case ever sees another
+  # case's sprints.
   def sprint_board
     @sprint_board ||= begin
       completed = board_create(title: 'itest-sprints-completed', start_date: '2031-01-05', end_date: '2031-01-18')
@@ -97,7 +96,6 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
 
     ranks = resp.json.map { |s| %w[active planned completed].index(s['status']) }
     assert_equal ranks.sort, ranks
-    assert_operator resp.json.count { |s| s['status'] == 'active' }, :<=, 1
   end
 
   def test_list_filters_by_status

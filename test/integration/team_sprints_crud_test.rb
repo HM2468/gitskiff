@@ -121,6 +121,38 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     assert sprint.reload.completed_at.present?
   end
 
+  test 'starts and reopens a sprint while another one is active' do
+    running = team.sprints.create!(title: "Running #{SecureRandom.hex(4)}", end_date: Date.new(2032, 2, 20))
+    running.start!
+    planned  = team.sprints.create!(title: "Planned #{SecureRandom.hex(4)}", end_date: Date.new(2032, 2, 10))
+    finished = team.sprints.create!(title: "Finished #{SecureRandom.hex(4)}", end_date: Date.new(2032, 2, 15))
+    finished.start!
+    finished.complete!
+
+    # Both lifecycle actions are reachable from the list: Start is a card
+    # button on planned sprints, Reopen a card-menu item on completed ones
+    get "/#{team.path}/home/sprints"
+    assert_response :success
+    assert_select "form[action='/#{team.path}/sprints/#{planned.id}/start']"
+    assert_select "form[action='/#{team.path}/sprints/#{finished.id}/reopen']"
+
+    post "/#{team.path}/sprints/#{planned.id}/start"
+    assert_redirected_to "/#{team.path}/home/sprints"
+    assert planned.reload.active?
+
+    post "/#{team.path}/sprints/#{finished.id}/reopen"
+    assert_redirected_to "/#{team.path}/home/sprints"
+    assert finished.reload.active?
+    assert_nil finished.completed_at
+
+    assert running.reload.active?, 'the sprint that was already active is untouched'
+
+    # The dashboard hint names the active sprint that ends first
+    get "/#{team.path}/home"
+    assert_response :success
+    assert_select "a[href='/#{team.path}/home/sprints'] p.truncate", text: planned.title
+  end
+
   test 'deletes a sprint and returns its tickets to the backlog' do
     sprint = team.sprints.create!(title: "Disposable #{SecureRandom.hex(4)}")
     ticket = IntegrationTests::Fixtures.ticket(team:, user:, title: 'Sprint ticket')

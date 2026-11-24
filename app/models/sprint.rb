@@ -11,8 +11,9 @@ class Sprint < ActiveRecord::Base
   validates :title, presence: true, uniqueness: { scope: :team_id }
   validates :status, inclusion: { in: STATUSES }
   validate :end_date_not_before_start_date
-  validate :only_one_active_per_team
 
+  # Several sprints of one team may be active at the same time. Code that
+  # needs a single active sprint must pick one deterministically.
   scope :planned, -> { where(status: 'planned') }
   scope :active, -> { where(status: 'active') }
   scope :completed, -> { where(status: 'completed') }
@@ -99,12 +100,5 @@ class Sprint < ActiveRecord::Base
     return if start_date.blank? || end_date.blank? || end_date >= start_date
 
     errors.add(:end_date, :invalid)
-  end
-
-  def only_one_active_per_team
-    return unless status == 'active' && (new_record? || status_changed?)
-    return unless team_id && Sprint.active.where(team_id:).where.not(id: id).exists?
-
-    errors.add(:status, :one_active_per_team)
   end
 end

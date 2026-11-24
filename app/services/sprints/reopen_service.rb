@@ -6,7 +6,6 @@ module Sprints
       sprint = team.sprints.find(params[:id])
       return error('You do not have permission to update this sprint', http_status: 403) unless can?(current_user, :update_sprint, team)
       return error(I18n.t('sprints.errors.invalid_transition'), http_status: 422) unless sprint.may_reopen?
-      return error(I18n.t('sprints.errors.active_sprint_exists'), http_status: 422) if team.sprints.active.exists?
 
       return error(sprint.errors.full_messages.to_sentence) unless sprint.reopen!
 

@@ -151,8 +151,10 @@ module Teams
       }
     end
 
+    # Several sprints may be active at once — the hint names the one whose
+    # end date comes first.
     def active_sprint
-      sprint = team.sprints.active.first || team.sprints.planned.order(:start_date).first
+      sprint = team.sprints.active.order(:end_date, :id).first || team.sprints.planned.order(:start_date).first
       return unless sprint
 
       # Only the sprint itself is consumed — the dashboard stat-card hint

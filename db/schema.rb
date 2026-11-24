@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_20_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1064,7 +1064,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_000001) do
     t.index ["team_id", "status"], name: "index_sprints_on_team_id_and_status"
     t.index ["team_id", "title"], name: "index_sprints_on_team_id_and_title", unique: true
     t.index ["team_id"], name: "index_sprints_on_team_id"
-    t.index ["team_id"], name: "index_sprints_one_active_per_team", unique: true, where: "((status)::text = 'active'::text)"
   end
 
   create_table "system_settings", force: :cascade do |t|

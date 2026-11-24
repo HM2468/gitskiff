@@ -107,7 +107,8 @@ document.call('How we run sprints', engineering, <<~MD)
 
   1. **Plan**: Sprints → Planning. Move tickets from the backlog into the
      next sprint and estimate them with story points.
-  2. **Start**: one sprint per team runs at a time.
+  2. **Start**: start a planned sprint when work on it begins. A team can
+     run several sprints at the same time.
   3. **Work**: update ticket states as work moves on; the sprint page shows
      progress by state.
   4. **Complete**: unfinished tickets roll over to the next sprint or go
