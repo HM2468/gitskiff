@@ -33,6 +33,15 @@ GitSkiff-authored code and to GitSkiff modifications of them.
    - vendor/gitignore — github/gitignore templates (CC0-1.0, see its LICENSE)
    - vendor/javascript/mermaid — Mermaid (MIT) and DOMPurify (Apache-2.0 OR
      MPL-2.0), bundled; license texts in its THIRD_PARTY_NOTICES.txt
+   - vendor/assets/remixicon — Remix Icon font and CSS (Remix Icon License
+     v1.0, see its LICENSE); this project uses icons from Remix Icon
+     (https://remixicon.com)
+   - vendor/assets/flatpickr, vendor/javascript/flatpickr.js — flatpickr (MIT)
+   - vendor/javascript/codemirror*, @codemirror--*, @lezer--*, crelt, style-mod,
+     w3c-keyname, @marijn--find-cluster-break — CodeMirror 6 and its
+     dependencies (MIT); legacy modes license in codemirror-legacy-modes/LICENSE
+   - vendor/javascript/sortablejs.js — SortableJS (MIT)
+   - vendor/javascript/chart.js--auto.js — Chart.js and @kurkle/color (MIT)
 
 --------------------------------------------------------------------------------
 4. GitLab Community Edition — Git-facing Rails modules
@@ -44,5 +53,5 @@ GitSkiff-authored code and to GitSkiff modifications of them.
    License: MIT, Copyright (c) 2011-present GitLab B.V. (now GitLab Inc.)
    Full text: LICENSES/GitLab-CE-MIT.txt
 
-All other dependencies (Ruby gems, Go modules, JavaScript packages) are fetched
-at build time and remain under their own licenses.
+All other dependencies (Ruby gems, Go modules) are fetched at build time and
+remain under their own licenses.

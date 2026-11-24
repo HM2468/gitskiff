@@ -45,11 +45,12 @@ const codeHighlight = HighlightStyle.define([
   { tag: tags.strong,                         fontWeight: "bold" },
 ])
 
-const ESM = "https://esm.sh/@codemirror/legacy-modes/mode"
+// Vendored legacy modes, pinned in config/importmap.rb (no CDN at runtime)
+const ESM = "@codemirror/legacy-modes/mode"
 const sl = (loader) => loader.then(m => { const [key, val] = Object.entries(m)[0]; return StreamLanguage.define(val) })
 const slKey = (key, loader) => loader.then(m => StreamLanguage.define(m[key]))
 
-// Rouge lexer tag → CodeMirror StreamLanguage (lazy-loaded from esm.sh)
+// Rouge lexer tag → CodeMirror StreamLanguage (lazy-loaded on demand)
 // Covers all 103 modes in @codemirror/legacy-modes plus common aliases
 const LANGUAGE_MAP = {
   //  Web
@@ -101,7 +102,6 @@ const LANGUAGE_MAP = {
   cython:         () => slKey('cython',       import(`${ESM}/python`)),
   perl:           () => sl(import(`${ESM}/perl`)),
   lua:            () => sl(import(`${ESM}/lua`)),
-  php:            () => sl(import(`${ESM}/php`)),
   tcl:            () => sl(import(`${ESM}/tcl`)),
   groovy:         () => sl(import(`${ESM}/groovy`)),
   coffeescript:   () => slKey('coffeeScript', import(`${ESM}/coffeescript`)),

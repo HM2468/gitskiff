@@ -1,0 +1,86 @@
+#!/bin/sh
+# Downloads the third-party frontend files that importmap's `pin --download`
+# cannot produce, into the committed vendor tree. Rails, Docker and the
+# browser never fetch them from a CDN, so a private network deployment works
+# without internet access. Run it only to upgrade a version below, then
+# commit the result:
+#
+#   bin/vendor-frontend
+#
+# The plain ESM packages (flatpickr, sortablejs, CodeMirror and its deps) are
+# vendored with `bin/importmap pin <pkg>@<version>` instead; see
+# vendor/javascript/README.md.
+set -eu
+
+REMIXICON_VERSION=4.9.1
+FLATPICKR_VERSION=4.6.13
+LEGACY_MODES_VERSION=6.5.5
+CHARTJS_VERSION=4.5.0
+
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# npm_unpack <package> <version> <dir>: the published npm tarball, unpacked
+npm_unpack() {
+  base=${1##*/}
+  mkdir -p "$3"
+  curl -fsSL "https://registry.npmjs.org/$1/-/$base-$2.tgz" | tar xz -C "$3"
+}
+
+# Remix Icon: the icon font and its stylesheet. The @font-face is rewritten to
+# the woff2 / woff / ttf files kept here, without cache-busting query strings,
+# so Propshaft can resolve and fingerprint the font URLs.
+npm_unpack remixicon "$REMIXICON_VERSION" "$work/remixicon"
+dest=vendor/assets/remixicon
+rm -rf "$dest" && mkdir -p "$dest"
+cp "$work"/remixicon/package/fonts/remixicon.woff2 \
+   "$work"/remixicon/package/fonts/remixicon.woff \
+   "$work"/remixicon/package/fonts/remixicon.ttf "$dest"/
+cp "$work/remixicon/package/License" "$dest/LICENSE"
+awk '
+  /@font-face/ && !done { skip = 1 }
+  skip && /}/ {
+    print "@font-face {"
+    print "  font-family: \"remixicon\";"
+    print "  src: url(\"remixicon.woff2\") format(\"woff2\"),"
+    print "       url(\"remixicon.woff\") format(\"woff\"),"
+    print "       url(\"remixicon.ttf\") format(\"truetype\");"
+    print "  font-display: swap;"
+    print "}"
+    skip = 0; done = 1; next
+  }
+  !skip { print }
+' "$work/remixicon/package/fonts/remixicon.css" > "$dest/remixicon.css"
+
+# Flatpickr: the calendar stylesheet (its JS is an importmap pin)
+npm_unpack flatpickr "$FLATPICKR_VERSION" "$work/flatpickr"
+dest=vendor/assets/flatpickr
+rm -rf "$dest" && mkdir -p "$dest"
+cp "$work/flatpickr/package/dist/flatpickr.min.css" "$dest/"
+cp "$work/flatpickr/package/LICENSE.md" "$dest/LICENSE.md"
+
+# CodeMirror legacy modes, lazy-loaded per language by code_editor_controller.
+# Relative imports between modes become the pinned bare specifiers: digested
+# asset file names would break "./simple-mode.js".
+npm_unpack @codemirror/legacy-modes "$LEGACY_MODES_VERSION" "$work/legacy-modes"
+dest=vendor/javascript/codemirror-legacy-modes
+rm -rf "$dest" && mkdir -p "$dest"
+for file in "$work"/legacy-modes/package/mode/*.js; do
+  sed -E 's#(from|import)[[:space:]]*"\./([a-z0-9_-]+)\.js"#\1 "@codemirror/legacy-modes/mode/\2"#g' \
+    "$file" > "$dest/${file##*/}"
+done
+cp "$work/legacy-modes/package/LICENSE" "$dest/LICENSE"
+
+# Chart.js: jspm splits it into chunks importmap cannot download, so the
+# esm.sh single-file bundle (dependencies inlined) is used instead.
+dest=vendor/javascript/chart.js--auto.js
+{
+  echo "// chart.js/auto@$CHARTJS_VERSION (MIT) downloaded from https://esm.sh/chart.js@$CHARTJS_VERSION/es2022/auto.bundle.mjs"
+  echo "// Single-file bundle with its dependencies (@kurkle/color) inlined; see vendor/javascript/README.md"
+  curl -fsSL "https://esm.sh/chart.js@$CHARTJS_VERSION/es2022/auto.bundle.mjs" | grep -v '^//# sourceMappingURL='
+} > "$work/chart.js"
+grep -Eq '(from|import)[[:space:]]*"' "$work/chart.js" && { echo "[vendor-frontend] chart.js bundle has imports" >&2; exit 1; }
+mv "$work/chart.js" "$dest"
+
+echo "[vendor-frontend] done; review and commit vendor/"
