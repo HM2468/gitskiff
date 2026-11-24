@@ -128,9 +128,21 @@ class ApplicationController < ActionController::Base
   def set_locale
     if current_user
       I18n.locale = Users::LocaleService.new(current_user.id).get.to_sym
+      remember_locale(I18n.locale)
     else
       I18n.locale = I18n.default_locale
     end
+  end
+
+  # The gateway cannot read the Redis-stored locale, so the user's locale is
+  # mirrored in a cookie for its static 5xx pages. Signed-out requests keep
+  # the last value: the same browser most likely belongs to the same person.
+  def remember_locale(locale)
+    return if cookies[Users::LocaleService::COOKIE] == locale.to_s
+
+    cookies[Users::LocaleService::COOKIE] = {
+      value: locale.to_s, expires: 1.year, httponly: true, same_site: :lax, secure: request.ssl?
+    }
   end
 
   def page_param(key = :page)

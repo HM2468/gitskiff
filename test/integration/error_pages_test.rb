@@ -57,6 +57,15 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test 'the user locale is mirrored into the cookie the gateway pages read' do
+    get "/#{team.path}/home/tickets"
+    assert_equal 'en', cookies[Users::LocaleService::COOKIE]
+
+    patch '/locale', params: { locale: 'zh-CN' }
+    assert_response :success
+    assert_equal 'zh-CN', cookies[Users::LocaleService::COOKIE]
+  end
+
   private
 
   def with_failing_ticket_list

@@ -16,6 +16,9 @@ module Users
     TTL              = 7.days
     DEFAULT_LOCALE   = 'en'
     AVAILABLE_LOCALES = %w[en zh-CN].freeze
+    # Mirror of the stored locale for the gateway, which picks the language
+    # of its static error pages from it (docker/nginx/conf.d/gitskiff.conf)
+    COOKIE           = 'locale'
 
     def initialize(user_id)
       @user_id = user_id

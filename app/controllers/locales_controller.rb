@@ -7,6 +7,7 @@ class LocalesController < ApplicationController
     locale = params[:locale].to_s
     if Users::LocaleService::AVAILABLE_LOCALES.include?(locale)
       Users::LocaleService.new(current_user.id).set(locale)
+      remember_locale(locale)
       head :ok
     else
       head :unprocessable_entity

@@ -136,9 +136,13 @@ different places:
   form errors with 422, JSON errors, Rails' own 404 / 403 pages) passes
   through. The `/` location includes it from the env directory; the Docker
   dev stack mounts it too, because Rails runs in production mode there.
-- Language: `en` or `zh-CN`, from the browser's `Accept-Language` (the
-  user's saved locale lives in Rails, which these pages stand in for). The
-  texts are maintained in the HTML files, not in `config/locales/`.
+- Language: `en` or `zh-CN`. nginx cannot read the user's locale (Redis), so
+  Rails mirrors it into the `locale` cookie on every signed-in request and on
+  a locale switch (`ApplicationController#remember_locale`); nginx maps that
+  cookie, whitelisted to the two known values, and falls back to the
+  browser's `Accept-Language` without it. The cookie was set by earlier
+  requests, so it works even when Rails does not answer at all. The texts are
+  maintained in the HTML files, not in `config/locales/`.
 - Native development (`bin/dev`) and integration runs have no
   `error_pages.conf`, and Rails runs with `consider_all_requests_local`, so
   the developer sees the Rails debug page with the backtrace.
