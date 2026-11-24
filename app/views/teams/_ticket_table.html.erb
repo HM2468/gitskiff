@@ -1,5 +1,5 @@
 <section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
-  <% filter_params = request.query_parameters.slice('sub', 'ticket_type_id', 'assignee_id', 'priority', 'state_id', 'q') %>
+  <% filter_params = request.query_parameters.slice('sub', 'ticket_type_id', 'assignee_id', 'priority', 'state_id', 'q', 'work', LocalDay::PARAM.to_s) %>
   <% filter_url = lambda do |changes|
        query = filter_params.merge(changes.stringify_keys).reject { |_key, value| value.blank? }
        ticket_route(:list, **query.symbolize_keys)
@@ -15,6 +15,14 @@
 
   <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-testid="ticket-filters">
+      <% work_labels = { 'unfinished' => t('teams.dashboard.kpis.open_tickets'), 'overdue' => t('teams.dashboard.mid_bar.overdue') } %>
+      <% TicketAttributes::STATE_PHASES.each { |phase| work_labels[phase] = t("teams.settings.ticket_state.phases.#{phase}") } %>
+      <% if !repo_ticket_context? && work_labels.key?(params[:work]) %>
+        <%= link_to filter_url.call(work: nil), class: 'inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-700',
+              aria: { label: t('teams.dashboard.tickets.clear_work_filter', filter: work_labels.fetch(params[:work])) } do %>
+          <%= work_labels.fetch(params[:work]) %><%= remix_icon(:close) %>
+        <% end %>
+      <% end %>
       <span class="mr-1 text-sm font-semibold text-gray-700"><%= t('teams.dashboard.tickets.search_label') %></span>
 
       <%= form_with url: ticket_route(:list), method: :get, class: 'relative min-w-48 flex-1 sm:max-w-64', data: { controller: 'filter-search', filter_search_autosubmit_value: true, action: 'submit->filter-search#stop', testid: 'ticket-title-search' } do |form| %>
@@ -91,7 +99,7 @@
                 data-action="click->dropdown#toggle" data-testid="priority-filter">
           <span class="inline-flex min-w-0 items-center gap-2">
             <% if selected_priority %><span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= selected_priority[:color] %>"></span><% end %>
-            <span class="truncate"><%= selected_priority&.dig(:label) || t('teams.dashboard.tickets.all_priorities') %></span>
+            <span class="truncate"><%= selected_priority&.dig(:label) || t(params[:priority] == 'none' ? 'teams.dashboard.charts.no_priority' : 'teams.dashboard.tickets.all_priorities') %></span>
           </span>
           <% unless params[:priority].present? %><%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %><% end %>
         </button>

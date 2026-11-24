@@ -8,6 +8,6 @@
   <% if has_data %>
     <%= tag.div class: "relative #{height}", data: { controller: 'chart', chart_config_value: config.to_json } %>
   <% else %>
-    <div class="flex <%= height %> items-center justify-center text-sm text-gray-400"><%= t('teams.dashboard.charts.no_data') %></div>
+    <div class="flex <%= height %> items-center justify-center text-sm text-gray-400"><%= t('teams.dashboard.charts.no_activity') %></div>
   <% end %>
 </section>

@@ -1,37 +1,12 @@
-<%# Team overview mid bar: my work, create actions and shortcuts. locals: team, dashboard (Teams::DashboardService#call).
-    Groups render through shared/team_mid_bar_nav, the same mid-bar tab rows
-    every other team page uses — no parallel link styling here. %>
-<% team_path = team.complete_path.presence || team.path
-   my_work   = dashboard[:my_work]
-   my_work_items = [
-     { sub: 'assigned', icon: :tickets_assigned, label: t('teams.dashboard.mid_bar.assigned'),
-       count: my_work[:assigned], path: team_home_tickets_path(team_path, sub: 'assigned') },
-     { sub: 'overdue',  icon: :error_warning,    label: t('teams.dashboard.mid_bar.overdue'),
-       count: my_work[:overdue], path: team_home_tickets_path(team_path, sub: 'assigned'),
-       alert: my_work[:overdue].positive? },
-     { sub: 'created',  icon: :tickets_created,  label: t('teams.dashboard.mid_bar.created'),
-       count: my_work[:created], path: team_home_tickets_path(team_path, sub: 'created') },
-     { sub: 'my_prs',   icon: :pr,               label: t('teams.dashboard.mid_bar.my_prs'),
-       count: my_work[:my_prs], path: user_home_pull_requests_path(current_user.namespace&.complete_path) }
-   ]
-   create_actions = [
-     { sub: 'new_ticket', icon_svg: :ticketfill, label: t('teams.dashboard.actions.new_ticket'), path: new_team_tickets_path(team_path) },
-     ({ sub: 'new_repo',  icon: :repo,           label: t('teams.dashboard.actions.new_repo'),
-        path: new_repo_path(namespace_path: team.namespace.complete_path), new_tab: true } if team.namespace && current_user.can?(:create_repo, team.namespace)),
-     { sub: 'new_sprint', icon_asset: 'icons/sprint-agile.svg', label: t('teams.dashboard.actions.new_sprint'), path: new_team_sprint_path(team_path) }
-   ].compact
-   shortcuts = [
-     { sub: 'planning', icon: :sprint_planning, label: t('teams.dashboard.actions.planning'),
-       path: team_sprints_planning_path(team_path) },
-     { sub: 'kb',       icon: :wiki,            label: t('teams.dashboard.modules.knowledge_base'),
-       path: team_home_knowledge_base_path(team_path) },
-     { sub: 'members',  icon: :people,          label: t('teams.dashboard.actions.members'),
-       path: team_home_members_path(team_path) }
-   ] %>
-
-<% [ [ :my_work, my_work_items ], [ :create, create_actions ], [ :shortcuts, shortcuts ] ].each do |group, items| %>
-  <section>
-    <h3 class="mb-1 px-3.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t("teams.dashboard.mid_bar.#{group}") %></h3>
-    <%= render 'shared/team_mid_bar_nav', items:, active_sub: nil %>
-  </section>
-<% end %>
+<nav aria-label="<%= t('teams.dashboard.title') %>">
+  <%= link_to team_home_pull_requests_path(team_path),
+        class: 'gs-team-home-open-prs-link flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-blue-600',
+        data: { turbo_frame: 'team_home_main', turbo_action: 'advance' } do %>
+    <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700" aria-hidden="true">
+      <%= remix_icon(:pr) %>
+    </span>
+    <span class="min-w-0 flex-1 break-words font-medium"><%= t('teams.dashboard.kpis.open_prs') %></span>
+    <span class="shrink-0 font-semibold tabular-nums"><%= count %></span>
+    <span class="shrink-0 text-gray-400" aria-hidden="true"><%= remix_icon(:chevron_right_s) %></span>
+  <% end %>
+</nav>

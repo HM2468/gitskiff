@@ -1,7 +1,8 @@
 <% team_path = team.complete_path.presence || team.path %>
 <% active_scope = scope.to_s.presence || 'home' %>
 
-<aside class="gs-sidebar-panel relative z-20 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6 space-y-5">
+<% overview = active_scope == 'home' && !@open_pr_count.nil? %>
+<aside class="gs-sidebar-panel relative z-20 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6 space-y-5 <%= 'gs-team-home-overview' if overview %>">
   <div class="flex flex-col items-center text-center">
     <%= render 'shared/team_mid_bar_avatar',
           team: team,
@@ -12,7 +13,7 @@
   </div>
 
   <% if active_scope == 'home' %>
-    <%= render 'team_home/mid_bar', team:, dashboard: @dashboard if @dashboard %>
+    <%= render 'team_home/mid_bar', team_path:, count: @open_pr_count if overview %>
 
   <% elsif active_scope == 'repos' %>
     <%= render 'repos/overview', overview: @repo_overview if @repo_overview %>

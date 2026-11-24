@@ -2,63 +2,38 @@
 <% content_for :sidebar_tab, 'home' %>
 
 <% team_path = @team.complete_path.presence || @team.path %>
-<% kpis = @dashboard[:kpis] %>
-<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 space-y-6">
-  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
-    <%= render 'teams/stat_card', icon: :repos, tone: 'emerald', label: t('teams.dashboard.modules.repos'),
-          value: kpis[:repos], hint: t('teams.dashboard.kpis.active_repos', count: kpis[:active_repos]),
-          href: team_home_repos_path(team_path) %>
-    <%= render 'teams/stat_card', icon: :ticket, tone: 'amber', label: t('teams.dashboard.kpis.open_tickets'),
-          value: kpis[:open_tickets], hint: t('teams.dashboard.kpis.tickets_overdue', total: kpis[:tickets], count: kpis[:overdue]),
-          href: team_home_tickets_path(team_path) %>
-    <%= render 'teams/stat_card', icon: :pr, tone: 'blue', label: t('teams.dashboard.kpis.open_prs'),
-          value: kpis[:open_prs], hint: t('teams.dashboard.kpis.merged_prs', count: kpis[:merged_prs]), href: nil %>
-    <%= render 'teams/stat_card', icon: :sprint_agile, tone: 'violet', label: t('teams.dashboard.modules.sprints'),
-          value: kpis[:sprints], hint: @dashboard[:active_sprint]&.dig(:sprint)&.title,
-          href: team_home_sprints_path(team_path) %>
-    <%= render 'teams/stat_card', icon: :teams, tone: 'rose', label: t('teams.dashboard.modules.members'),
-          value: kpis[:members], hint: t('teams.dashboard.kpis.active_members', count: kpis[:active_members]),
-          href: team_home_members_path(team_path) %>
-  </div>
+<%= turbo_frame_tag 'team_home_main', class: 'block', data: { turbo_action: 'advance' } do %>
+  <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 space-y-6">
+    <section class="space-y-3">
+      <h2 class="text-base font-semibold text-gray-900"><%= t('teams.dashboard.charts.current_status') %></h2>
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <%= render 'team_home/work_chart', title: t('teams.dashboard.charts.ticket_phases'),
+              rows: ticket_phase_rows(team_path, @dashboard[:ticket_phases]) %>
+        <%= render 'team_home/work_chart', title: t('teams.dashboard.charts.ticket_priorities'),
+              rows: ticket_priority_rows(team_path, @dashboard[:ticket_priorities]) %>
+        <%= render 'team_home/work_chart', title: t('teams.dashboard.charts.workload'),
+              rows: workload_rows(team_path, @dashboard[:workload]) %>
+      </div>
+    </section>
 
-  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-    <div class="xl:col-span-2">
-      <%= render 'team_home/chart_card',
-            title: t('teams.dashboard.charts.ticket_trend'),
-            subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),
-            config: ticket_trend_chart(@dashboard[:ticket_trend]),
-            has_data: (@dashboard[:ticket_trend][:created] + @dashboard[:ticket_trend][:closed]).any?(&:positive?) %>
-    </div>
-    <%= render 'team_home/chart_card',
-          title: t('teams.dashboard.charts.ticket_phases'),
-          subtitle: t('teams.dashboard.total', count: kpis[:tickets]),
-          config: ticket_phase_chart(@dashboard[:ticket_phases]),
-          has_data: kpis[:tickets].positive? %>
-  </div>
-
-  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-    <%= render 'team_home/code_activity', activity: @dashboard[:code_activity] %>
-    <%= render 'team_home/chart_card',
-          title: t('teams.dashboard.charts.pr_trend'),
-          subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),
-          config: pr_trend_chart(@dashboard[:pr_trend]),
-          has_data: (@dashboard[:pr_trend][:opened] + @dashboard[:pr_trend][:merged]).any?(&:positive?),
-          height: 'h-56' %>
-  </div>
-
-  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-    <div class="xl:col-span-2">
-      <% workload = @dashboard[:workload] %>
-      <%= render 'team_home/chart_card',
-            title: t('teams.dashboard.charts.workload'),
-            subtitle: t('teams.dashboard.charts.unassigned', count: workload[:unassigned]),
-            config: workload_chart(workload),
-            has_data: workload[:rows].any? %>
-    </div>
-    <%= render 'team_home/chart_card',
-          title: t('teams.dashboard.charts.ticket_priorities'),
-          subtitle: t('teams.dashboard.kpis.open_tickets'),
-          config: ticket_priority_chart(@dashboard[:ticket_priorities]),
-          has_data: @dashboard[:ticket_priorities].any? %>
-  </div>
-</main>
+    <section class="space-y-3">
+      <h2 class="text-base font-semibold text-gray-900"><%= t('teams.dashboard.charts.recent_activity') %></h2>
+      <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <div class="xl:col-span-2">
+          <%= render 'team_home/chart_card',
+                title: t('teams.dashboard.charts.ticket_trend'),
+                subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),
+                config: ticket_trend_chart(@dashboard[:ticket_trend]),
+                has_data: (@dashboard[:ticket_trend][:created] + @dashboard[:ticket_trend][:closed]).any?(&:positive?) %>
+        </div>
+        <%= render 'team_home/code_activity', activity: @dashboard[:code_activity] %>
+        <%= render 'team_home/chart_card',
+              title: t('teams.dashboard.charts.pr_trend'),
+              subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),
+              config: pr_trend_chart(@dashboard[:pr_trend]),
+              has_data: (@dashboard[:pr_trend][:opened] + @dashboard[:pr_trend][:merged]).any?(&:positive?),
+              height: 'h-56' %>
+      </div>
+    </section>
+  </main>
+<% end %>

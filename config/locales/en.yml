@@ -2905,9 +2905,12 @@ en:
         code_activity: Code pushes
         code_activity_period: "Last %{days} days · Today: %{today}"
         created: Created
+        current_status: Current status
+        recent_activity: Recent activity
         last_days: Last %{count} days
         last_weeks: Last %{count} weeks
         no_data: No data yet
+        no_activity: No activity in this period
         no_priority: No priority
         open_tickets: Open tickets
         pr_merged: Merged
@@ -2927,18 +2930,20 @@ en:
         open_tickets: Open tickets
         tickets_overdue: "%{total} total · %{count} overdue"
       mid_bar:
-        assigned: Assigned to me
-        create: Create
-        created: Created by me
-        my_prs: My open PRs
-        my_work: My work
-        overdue: Overdue
-        shortcuts: Go to
+        overdue: Overdue tickets
       modules:
         knowledge_base: Knowledge Base
         members: Members
         repos: Repositories
         sprints: Sprints
+      pull_requests:
+        repository: Repository
+        author: Author
+        all_repositories: All repositories
+        all_authors: All authors
+        filter: Filter
+        clear_filters: Clear filters
+        empty: No matching open pull requests
       tickets:
         actions: Actions
         all_assignees: All assignees
@@ -2951,6 +2956,7 @@ en:
         clear_search: Clear search
         clear_state: Clear state filter
         clear_ticket_type: Clear ticket type filter
+        clear_work_filter: "Clear %{filter} filter"
         copy_link: Copy link
         delete_forever: Delete forever
         delete_forever_confirm_html: Are you sure you want to permanently delete <em><strong>%{title}</strong></em>?

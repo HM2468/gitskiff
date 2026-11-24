@@ -1,5 +1,5 @@
 <%# locals: pr, show_repo (true outside a repo: adds the repo path to the meta line),
-    new_tab (optional: open the PR in a new tab) %>
+    new_tab (optional: open the PR in a new tab), turbo_frame (optional: link target) %>
 <li class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50">
 
   <%# State icon %>
@@ -21,6 +21,7 @@
       <%= link_to pr.title,
             repo_pull_request_path(pr.repo.namespace.path, pr.repo.path, iid: pr.iid),
             class: 'font-medium text-gray-900 text-sm hover:text-(--color-primary)',
+            data: { turbo_frame: local_assigns[:turbo_frame] },
             **(local_assigns[:new_tab] ? { target: '_blank', rel: 'noopener' } : {}) %>
 
       <% if pr.draft? %>

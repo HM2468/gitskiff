@@ -8,10 +8,16 @@ export default class extends Controller {
   static values = { config: Object }
 
   connect() {
-    const { type, data, options = {} } = this.configValue
+    const { type, data, options = {}, tooltipTitles } = this.configValue
     const canvas = document.createElement("canvas")
     this.element.replaceChildren(canvas)
-    this.chart = new Chart(canvas, { type, data, options: this.mergeOptions(type, options) })
+    const chartOptions = this.mergeOptions(type, options)
+    if (tooltipTitles) {
+      chartOptions.plugins.tooltip.callbacks = {
+        title: ([item]) => item ? tooltipTitles[item.dataIndex] : ""
+      }
+    }
+    this.chart = new Chart(canvas, { type, data, options: chartOptions })
   }
 
   disconnect() {

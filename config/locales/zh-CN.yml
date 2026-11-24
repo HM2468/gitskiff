@@ -2635,6 +2635,9 @@ zh-CN:
         closed: 关闭
         code_activity: 代码推送
         code_activity_period: "最近 %{days} 天 · 今天：%{today}"
+        current_status: 当前状态
+        recent_activity: 近期活动
+        no_activity: 此时间范围内暂无活动
         created: 新建
         last_days: 近 %{count} 天
         last_weeks: 近 %{count} 周
@@ -2658,18 +2661,20 @@ zh-CN:
         open_tickets: 未完成工单
         tickets_overdue: 共 %{total} 个 · %{count} 个逾期
       mid_bar:
-        assigned: 指派我的
-        create: 新建
-        created: 我创建的
-        my_prs: 待合并PR
-        my_work: 我的工作
-        overdue: 已逾期
-        shortcuts: 快捷入口
+        overdue: 逾期工单
       modules:
         knowledge_base: 知识库
         members: 成员
         repos: 仓库
         sprints: 迭代
+      pull_requests:
+        repository: 仓库
+        author: 作者
+        all_repositories: 全部仓库
+        all_authors: 全部作者
+        filter: 筛选
+        clear_filters: 清除筛选
+        empty: 暂无符合条件的开放 PR
       tickets:
         actions: 操作
         all_assignees: 全部负责人
@@ -2682,6 +2687,7 @@ zh-CN:
         clear_search: 清除搜索
         clear_state: 清除状态筛选
         clear_ticket_type: 清除工单类型筛选
+        clear_work_filter: "清除「%{filter}」筛选"
         copy_link: 复制链接
         delete_forever: 永久删除
         delete_forever_confirm_html: 确定要永久删除<em><strong>%{title}</strong></em>吗？此操作无法撤销。

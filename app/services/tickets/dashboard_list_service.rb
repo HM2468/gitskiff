@@ -45,7 +45,7 @@ module Tickets
 
     def filters_active?
       params[:ticket_type_id].present? || params[:assignee_id].present? || params[:priority].present? ||
-        params[:state_id].present? || params[:q].present?
+        params[:state_id].present? || params[:q].present? || work_filter.present?
     end
 
     def filter(tickets)
@@ -53,7 +53,22 @@ module Tickets
       tickets = filter_assignee(tickets)
       tickets = filter_priority(tickets)
       tickets = filter_state(tickets)
+      tickets = filter_work(tickets)
       filter_title(tickets)
+    end
+
+    def work_filter
+      value = params[:work].to_s
+      value if !personal_repo? && (%w[unfinished overdue].include?(value) || TicketAttributes::STATE_PHASES.include?(value))
+    end
+
+    def filter_work(tickets)
+      case work_filter
+      when 'unfinished' then tickets.not_finished
+      when 'overdue' then tickets.not_finished.overdue_tickets(LocalDay.today(LocalDay.zone(params[:time_zone])))
+      when nil then tickets
+      else tickets.joins(:ticket_state).where(ticket_states: { phase: work_filter })
+      end
     end
 
     def filter_ticket_type(tickets)
@@ -73,6 +88,16 @@ module Tickets
     # Priority is stored as a level on Ticket, so the selected set must be
     # part of the filter value to distinguish equal levels in different sets.
     def filter_priority(tickets)
+      if params[:priority] == 'none'
+        return tickets.left_joins(:ticket_type).where(<<~SQL.squish)
+          NOT EXISTS (
+            SELECT 1 FROM ticket_priorities
+            WHERE ticket_priorities.ticket_priority_set_id = ticket_types.ticket_priority_set_id
+              AND ticket_priorities.level = tickets.priority_id
+          )
+        SQL
+      end
+
       match = params[:priority].to_s.match(/\A(\d+):(\d+)\z/)
       return tickets unless match
 
