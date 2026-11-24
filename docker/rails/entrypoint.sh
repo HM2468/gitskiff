@@ -72,16 +72,6 @@ else
   echo "[entrypoint] START_SIDEKIQ=false -> skip sidekiq"
 fi
 
-# 4. Publish the image's precompiled assets to nginx: the assets_public
-# volume (mounted at ASSETS_EXPORT_DIR, read-only in the gateway) gets this
-# image's files on every start, so a new image needs no volume reset. Files
-# are fingerprinted: older ones stay, for pages still open in browsers.
-ASSETS_EXPORT_DIR="${ASSETS_EXPORT_DIR:-/home/git/public-assets}"
-if [ -d "$ASSETS_EXPORT_DIR" ] && [ -w "$ASSETS_EXPORT_DIR" ]; then
-  echo "[entrypoint] publishing assets to $ASSETS_EXPORT_DIR..."
-  cp -a public/assets/. "$ASSETS_EXPORT_DIR"/
-fi
-
-# 5. Start Puma in the foreground as PID 1
+# 4. Start Puma in the foreground as PID 1
 echo "[entrypoint] starting puma..."
 exec bundle exec puma -C /home/git/puma.rb

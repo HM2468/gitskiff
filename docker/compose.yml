@@ -15,13 +15,14 @@ x-internal-env: &internal_env
 
 services:
   gateway:
-    image: nginx:alpine
+    # nginx with this version's precompiled frontend assets baked in (built
+    # with the rails image, see docker-bake.hcl); the config stays mounted
+    image: gitskiff/gateway:${GITSKIFF_REVISION:-dev}
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./nginx/proxy_params:/etc/nginx/proxy_params:ro
       - ./nginx/stream.d:/etc/nginx/stream.d:ro
-      - assets_public:/var/www/gitskiff/public/assets:ro
     healthcheck:
       test: ["CMD-SHELL", "nginx -t >/dev/null 2>&1 && [ -s /var/run/nginx.pid ] && kill -0 $(cat /var/run/nginx.pid) 2>/dev/null"]
       interval: 10s
@@ -52,7 +53,6 @@ services:
       # glibc malloc arenas; 2 limits memory fragmentation with many threads
       MALLOC_ARENA_MAX: "2"
     volumes:
-      - assets_public:/home/git/public-assets
       - *secrets_vol
     # Above puma's worker_shutdown_timeout (docker/rails/puma.rb)
     stop_grace_period: 30s
@@ -112,7 +112,3 @@ services:
       - *secrets_vol
     depends_on:
       <<: *secrets_ready
-
-volumes:
-  # Image assets only; persistent application data lives under DATA_DIR.
-  assets_public:

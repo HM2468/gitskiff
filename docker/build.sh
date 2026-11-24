@@ -4,7 +4,7 @@
 # of that version exists, records the version as GITSKIFF_REVISION in
 # docker/.env, which compose runs:
 #   docker/build.sh            # all images
-#   docker/build.sh go rails   # bake targets / groups, see docker-bake.hcl
+#   docker/build.sh go web     # bake targets / groups, see docker-bake.hcl
 #
 # The version is read from git only here, at build time. compose takes it from
 # docker/.env, so the running version changes only with a successful build or
@@ -14,7 +14,7 @@ set -Eeuo pipefail
 
 cd "$(dirname "$0")/.."
 env_file=docker/.env
-images=(rails gitaly git-gate lfsd mcp)
+images=(rails gateway gitaly git-gate lfsd mcp)
 
 revision=$(git rev-parse --short=7 main)
 

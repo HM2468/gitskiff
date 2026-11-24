@@ -438,7 +438,7 @@ Development runs the same nginx config as the production `gateway` service. Only
 
   | Location                                                | Upstream                                                                                                                                          |
   | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `^~ /assets/`                                           | Files from the `assets_public` volume (production only); falls through to Rails when the file is missing, which is always the case in development |
+  | `^~ /assets/`                                           | Files baked into the `gitskiff/gateway` image (container stacks only); falls through to Rails when the file is missing, which is always the case here |
   | `~ ^/[^/]+/[^/]+/info/lfs/`                             | `gitskiff_gate` (http-gate, which authorizes and signs the request on to lfsd); body size unlimited, buffering off, 600s timeout                  |
   | `~ …/(info/refs\|git-upload-pack\|git-receive-pack)$`   | `gitskiff_gate` (http-gate); body size unlimited, buffering off, 300s timeout. These paths don't exist in Rails routes                            |
   | `= /mcp`, `= /.well-known/oauth-protected-resource/mcp` | `gitskiff_mcp`; buffering off and 1h timeouts on `/mcp` for SSE streams. The API's metadata (`…/api/v2`) stays on Rails                           |

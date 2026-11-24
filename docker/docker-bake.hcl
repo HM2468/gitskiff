@@ -3,7 +3,8 @@
 # through docker/build.sh, which sets the version and records it in
 # docker/.env, or directly:
 #   GITSKIFF_REVISION=$(git rev-parse --short=7 main) docker buildx bake -f docker/docker-bake.hcl --load
-# Subsets: `... bake go` (git-gate, lfsd, mcp), `... bake gitaly`, `... bake rails`.
+# Subsets: `... bake go` (git-gate, lfsd, mcp), `... bake gitaly`, `... bake web`
+# (rails + gateway, always built together so their asset fingerprints match).
 # `... bake ci` builds the Jenkins CI execution image; `... bake ci-stack` adds the
 # optional Jenkins controller/agent images (compose.ci.yml, build-ci.sh). Neither
 # is in the default group.
@@ -24,7 +25,13 @@ variable "GITSKIFF_REVISION" {
 }
 
 group "default" {
-  targets = ["rails", "gitaly", "go"]
+  targets = ["web", "gitaly", "go"]
+}
+
+# The rails image and the gateway (nginx + the same build's precompiled
+# assets) come from one Dockerfile run, sharing its assets:precompile stage
+group "web" {
+  targets = ["rails", "gateway"]
 }
 
 group "go" {
@@ -41,7 +48,15 @@ target "_common" {
 target "rails" {
   inherits   = ["_common"]
   dockerfile = "docker/Dockerfile.rails"
+  target     = "rails"
   tags       = ["gitskiff/rails:${GITSKIFF_REVISION}"]
+}
+
+target "gateway" {
+  inherits   = ["_common"]
+  dockerfile = "docker/Dockerfile.rails"
+  target     = "gateway"
+  tags       = ["gitskiff/gateway:${GITSKIFF_REVISION}"]
 }
 
 target "go-base" {

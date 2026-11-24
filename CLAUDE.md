@@ -69,7 +69,7 @@ docker/
   compose.infra.yml # Optional production/demo PG/Redis/MinIO
   compose.ci.yml    # Optional Jenkins CI stack (compose.sh dev --ci / ci); docs/jenkins_ci.md
   compose.sh        # Explicit dev/prod entrypoint
-  Dockerfile.rails  # Rails image (includes assets:precompile)
+  Dockerfile.rails  # Rails image + gateway image (nginx with the same build's assets)
   Dockerfile.golang # Builds gitaly / gitgate / hook
   rails/            # production.rb, puma.rb, entrypoint.sh
   nginx/            # Reverse-proxy + SSH stream config
@@ -157,6 +157,14 @@ Stimulus integration and a locally bundled runtime. Read
 markers, SVG sanitization, Turbo lifecycle or vendored dependencies. Do not
 allow user Markdown to set controllers, loosen the HTML sanitizer for SVG,
 or introduce runtime CDN dependencies for diagrams.
+
+Every frontend dependency — CSS, fonts, JavaScript — is vendored
+(`vendor/assets/`, `vendor/javascript/`) so private-network deployments
+work offline; versions and the upgrade procedure are in
+[vendor/javascript/README.md](vendor/javascript/README.md). Never link a CDN
+in a layout or pin a remote URL in `config/importmap.rb` — the image build
+fails on it. The gateway image (nginx + the same build's assets) is built
+together with the rails image (bake group `web`); ship them as a pair.
 
 ### 1. Comments — English only
 All code comments (`#`, `//`, `<%#`) must be written in English. Chinese is never allowed in source file comments. This applies to the ENTIRE repository — `app/`, `lib/`, `config/`, `db/`, `golang/` (all Go projects), `docker/`, scripts, Makefiles, and config templates. Documentation files (`*.md`) written for developers must also use English. When writing or editing any comment, always use English regardless of the surrounding context (even when nearby comments or docs are in Chinese).

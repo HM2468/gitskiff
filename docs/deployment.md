@@ -184,7 +184,7 @@ flowchart LR
 
 | Container | Image | Processes | State | Scaling |
 |---|---|---|---|---|
-| `gateway` | `nginx:alpine` | nginx (HTTP + SSH stream) | none | single entry point |
+| `gateway` | `gitskiff/gateway` | nginx (HTTP + SSH stream), serving the frontend assets baked into the image | none | single entry point |
 | `rails` | `gitskiff/rails` | Puma + Sidekiq | none (files in MinIO, archive cache in `tmp/`) | replicas; when traffic grows, run Sidekiq as its own container from the same image |
 | `git-gate` | `gitskiff/git-gate` | `http-gate`, `ssh-gate` | SSH host keys (volume) | replicas |
 | `gitaly-<n>` | `gitskiff/gitaly` | `gitaly`, with `git-hook` as its custom hooks | repositories (volume) | add storage nodes, see [Scaling gitaly](#scaling-gitaly) |
@@ -375,7 +375,9 @@ The new files use project-scoped container/network names; use service-based
 Choose either external infrastructure (migrate and verify the data first)
 or explicitly keep the matching `--infra` profiles. Do not use
 `--remove-orphans` until the old database/storage containers are no longer
-needed. Preserve the existing `assets_public` volume under the same project.
+needed. The `assets_public` volume of older versions is no longer used
+(the gateway image carries the assets); remove it after the upgrade with
+`docker volume rm <project>_assets_public`.
 The obsolete Mailpit service is not a production mail relay; configure SMTP
 before removing it.
 
@@ -409,8 +411,7 @@ To keep a directory on another disk (e.g. the repositories on a large
 volume), mount that disk at the directory on the host (`/etc/fstab`); the
 compose file stays unchanged.
 
-The only named volume, `assets_public`, holds no data: rails refills it from
-its image on every start.
+There are no named volumes: the frontend assets live in the gateway image.
 
 Production publishes only the gateway ports configured in `config.yml`
 (default HTTP 80, HTTPS 443, and Git SSH 2222). Direct Rails/database/storage
@@ -525,7 +526,7 @@ docker pull nginx:alpine
 
 | Dockerfile | Images | Contents |
 |---|---|---|
-| `Dockerfile.rails` | `gitskiff/rails` | Rails app + Sidekiq on `ruby:4.0.10-slim-trixie`; no git (repositories only through gitaly gRPC) |
+| `Dockerfile.rails` | `gitskiff/rails`, `gitskiff/gateway` | target `rails`: Rails app + Sidekiq on `ruby:4.0.10-slim-trixie`, no git (repositories only through gitaly gRPC); target `gateway`: `nginx:alpine` plus the same build's precompiled, precompressed frontend assets. Built together (bake group `web`) |
 | `Dockerfile.gitaly` | `gitskiff/gitaly` | gitaly, praefect and the helpers gitaly spawns (gitaly-hooks / -ssh / -gpg / -lfs-smudge), git and git-hook (built here because both need git), on `debian:trixie-slim` |
 | `Dockerfile.golang` | `gitskiff/git-gate`, `gitskiff/lfsd`, `gitskiff/mcp` | one target per service, static binaries on `debian:trixie-slim` |
 | `Dockerfile.go-base` | `gitskiff/go-base` | build stage only: the Go toolchain both Go Dockerfiles start `FROM` |
@@ -657,21 +658,34 @@ build stage, with the Gemfile `:assets` group loaded) and shipped in the image
 at `public/assets`. The Tailwind compiler (`tailwindcss-rails`) and the CSS
 sources stay in the build stage; the runtime image cannot recompile assets.
 
-compose mounts no application source into the rails container. On every start
-`entrypoint.sh` copies `public/assets` into the `assets_public` volume
-(`/home/git/public-assets`), which the gateway serves read-only, so a new
-image's assets reach nginx with a plain container recreate:
+Every frontend dependency ships with the source, so a deployment never
+loads anything from the internet — required for private networks where
+browsers cannot reach a CDN. Remix Icon (font + CSS) and the Flatpickr CSS
+live in `vendor/assets/`; the JavaScript packages (Turbo, Stimulus,
+flatpickr, sortablejs, Chart.js, CodeMirror and its legacy language modes,
+Mermaid, Swagger UI) in `vendor/javascript/`, pinned by
+`config/importmap.rb`. The image build fails if an import map pin or a
+layout points at a remote URL. Versions and the upgrade procedure:
+`vendor/javascript/README.md`.
+
+compose mounts no application source into the rails container. The build
+also produces `gitskiff/gateway`: nginx with exactly this build's compiled
+assets (each also stored as `.gz` for `gzip_static`), built in the same bake
+run as the rails image so both agree on the fingerprinted names. The nginx
+config stays mounted from `docker/nginx/`. Ship and run the two images of
+one version together:
 
 ```bash
-# After rebuilding the image (CSS/JS changed)
+# After rebuilding the images (CSS/JS changed)
 ./compose.sh prod up -d rails gateway
 
-# Inspect what's inside the volume
+# Inspect the assets the gateway serves
 ./compose.sh prod exec gateway ls /var/www/gitskiff/public/assets
 ```
 
-Old fingerprinted files stay in the volume; they are harmless (nothing
-references them). Remove the volume to prune them.
+A request for an asset the gateway does not have (a page still open from the
+previous version asking for an old fingerprint) falls through to Rails;
+Turbo reloads a page whose stylesheet or script fingerprints changed.
 
 ## `The asset 'tailwind.css' was not found in the load path`
 

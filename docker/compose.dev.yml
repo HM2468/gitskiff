@@ -23,6 +23,7 @@ x-storage: &storage
 
 services:
   gateway:
+    image: gitskiff/gateway:dev
     # Containers (e.g. the optional Jenkins stack) use the same URL as the host
     networks:
       default:

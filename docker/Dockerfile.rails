@@ -65,7 +65,12 @@ COPY docker/rails/production.rb config/environments/production.rb
 # writes tailwind.css there. Once compiled, the Tailwind sources and output
 # and the build-only files of the context are dropped; public/assets is what
 # is served.
-RUN mkdir -p log tmp/pids app/assets/builds && \
+# Private-network deployments load nothing from the internet: every frontend
+# dependency is vendored (vendor/assets, vendor/javascript). The build fails
+# if an import map pin or a layout points at a remote URL again.
+RUN ! grep -nE "^[^#]*to: *['\"]https?://" config/importmap.rb && \
+    ! grep -rnE "(src|href)=['\"]https?://" app/views/layouts && \
+    mkdir -p log tmp/pids app/assets/builds && \
     RAILS_GROUPS=assets SECRET_KEY_BASE_DUMMY=1 AWS_EC2_METADATA_DISABLED=true \
     GITSKIFF_LFS_URL=http://localhost \
       bundle exec rails assets:precompile && \
@@ -73,8 +78,22 @@ RUN mkdir -p log tmp/pids app/assets/builds && \
     rm -rf app/assets/tailwind app/assets/builds tmp/cache log/* \
       docker .dockerignore .gitignore
 
-# Stage 4: final image, runtime libraries only
-FROM ruby:4.0.10-slim-trixie
+# Stage 4: the gateway image (gitskiff/gateway): nginx plus exactly this
+# build's precompiled assets, so a gateway and a rails image of one version
+# always agree on the fingerprinted file names. bake builds both targets in
+# one run, sharing the app stage above (one assets:precompile). Every asset is
+# also stored precompressed: the gateway config serves .gz with gzip_static.
+# The nginx config stays mounted by compose (deployment-specific TLS and
+# upstreams).
+FROM nginx:alpine AS gateway
+COPY --from=app /home/git/gitskiff/public/assets /var/www/gitskiff/public/assets
+RUN find /var/www/gitskiff/public/assets -type f \
+      \( -name '*.js' -o -name '*.css' -o -name '*.svg' -o -name '*.json' -o -name '*.map' \
+         -o -name '*.ttf' -o -name '*.txt' -o -name '*.md' \) \
+      -exec gzip -9 -k {} +
+
+# Stage 5: the rails image, runtime libraries only
+FROM ruby:4.0.10-slim-trixie AS rails
 
 ARG TARGETARCH
 
@@ -91,13 +110,13 @@ RUN apt-get update && \
     libicu76 gpg gpg-agent && \
   rm -rf /var/lib/apt/lists/*
 
-# git user, and the runtime dirs it writes: Puma's socket/pid dir and the
-# assets export dir (entrypoint.sh copies public/assets there for nginx; a
-# named volume mounted on it starts out owned by git)
+# git user, and the runtime dir it writes: Puma's socket/pid dir. The image
+# keeps public/assets: Propshaft resolves asset URLs from its manifest, and a
+# request the gateway misses falls through to Rails.
 RUN set -eux; \
   groupadd -g 1000 git; \
   useradd -u 1000 -g 1000 -d /home/git -s /bin/bash -c "Gitskiff git user" -M git; \
-  mkdir -p /home/git/gitskiff /home/git/public-assets /run/gitskiff/puma; \
+  mkdir -p /home/git/gitskiff /run/gitskiff/puma; \
   chown -R git:git /home/git /run/gitskiff
 
 USER git

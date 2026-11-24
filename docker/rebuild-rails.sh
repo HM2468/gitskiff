@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # file: rebuild-rails.sh
 # Fast iteration loop for the running compose stack: rebuild ONLY the rails
-# image from the current working tree and recreate the rails service:
+# image and its gateway (the same build's assets, so their fingerprints
+# match) from the current working tree and recreate both services:
 #   docker/rebuild-rails.sh
 #
 # Unlike build.sh (release flow: refuses a dirty tree, tags by commit,
@@ -23,9 +24,9 @@ if [ -z "$revision" ]; then
   exit 1
 fi
 
-echo "[rebuild-rails] building gitskiff/rails:$revision from the working tree..."
-time GITSKIFF_REVISION=$revision docker buildx bake -f docker/docker-bake.hcl --load rails
+echo "[rebuild-rails] building gitskiff/rails:$revision and gitskiff/gateway:$revision from the working tree..."
+time GITSKIFF_REVISION=$revision docker buildx bake -f docker/docker-bake.hcl --load web
 
-echo "[rebuild-rails] recreating the rails service..."
-docker/compose.sh prod up -d rails
-docker/compose.sh prod ps rails
+echo "[rebuild-rails] recreating the rails and gateway services..."
+docker/compose.sh prod up -d rails gateway
+docker/compose.sh prod ps rails gateway

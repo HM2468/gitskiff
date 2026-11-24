@@ -9,6 +9,7 @@ x-runtime: &runtime
 services:
   gateway:
     <<: *runtime
+    image: gitskiff/gateway:${GITSKIFF_REVISION:?set GITSKIFF_REVISION in docker/.env}
     extends: { file: config.yml, service: gateway }
     volumes:
       - ./nginx/prod:/etc/nginx/env:ro

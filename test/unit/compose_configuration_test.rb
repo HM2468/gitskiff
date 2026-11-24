@@ -38,7 +38,7 @@ class ComposeConfigurationTest < Minitest::Test
     FileUtils.rm(File.join(@dir, 'config.yml'))
     services = config('dev').fetch('services')
     assert_equal (APPLICATIONS + %w[postgres18 redis minio minio-setup mailpit]).sort, services.keys.sort
-    %w[rails gitaly-1 git-gate lfsd mcp].each do |name|
+    %w[gateway rails gitaly-1 git-gate lfsd mcp].each do |name|
       assert_equal "gitskiff/#{name == 'gitaly-1' ? 'gitaly' : name}:dev", services.fetch(name).fetch('image')
     end
     assert_equal 'postgres18', services.dig('rails', 'environment', 'DB_HOST')
@@ -96,6 +96,18 @@ class ComposeConfigurationTest < Minitest::Test
       refute services.fetch(name).key?('ports'), "#{name} must not publish internal ports"
       assert_equal 'unless-stopped', services.fetch(name).fetch('restart')
     end
+  end
+
+  def test_gateway_image_carries_the_assets_of_the_same_version
+    config = config('prod')
+    services = config.fetch('services')
+    assert_equal 'gitskiff/gateway:123abcd', services.dig('gateway', 'image')
+    assert_equal 'gitskiff/rails:123abcd', services.dig('rails', 'image')
+    %w[gateway rails].each do |name|
+      targets = Array(services.fetch(name)['volumes']).map { |v| v.fetch('target') }
+      refute targets.any? { |target| target.include?('assets') }, "#{name} must not share assets through a volume"
+    end
+    assert_empty config.fetch('volumes', {}), 'no named volumes: assets live in the gateway image'
   end
 
   def test_prod_preserves_secrets_and_history_mounts
