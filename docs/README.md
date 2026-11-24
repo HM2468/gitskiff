@@ -32,6 +32,8 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
 
 - [Ticket System](ticket_system.md) — dynamic-schema tickets: per-type
   fields, typed value storage, immutable field identity, query rules.
+- [Sprints](sprints.md) — the status lifecycle (start / complete / reopen),
+  completion rollover, planning page and ticket moves.
 - [CI/CD](cicd_design.md) — the webhook-based check loop (v8): triggers,
   per-run callbacks, PR checks, required-check merge gates.
 - [Jenkins CI](jenkins_ci.md) — the optional local Jenkins stack and the

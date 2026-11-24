@@ -102,7 +102,9 @@ While a ticket's sprint exists and has an `end_date`, the sprint owns
 
 A ticket belongs to at most one sprint (`tickets.sprint_id`, single FK — no
 multi-sprint membership). All association rules live in the model layer;
-services and controllers only call in.
+services and controllers only call in. The sprint side — its status
+lifecycle, completion rollover and the planning page — is described in
+[Sprints](sprints.md).
 
 ### Membership and backlog
 
