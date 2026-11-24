@@ -1,0 +1,6 @@
+<%= render 'team_home/chart_card',
+      title: t('teams.dashboard.charts.code_activity'),
+      subtitle: t('teams.dashboard.charts.code_activity_period', days: Teams::DashboardService::ACTIVITY_DAYS, today: activity[:pushes].last),
+      config: code_activity_chart(activity),
+      has_data: activity[:pushes].any?(&:positive?),
+      height: 'h-56' %>

@@ -8,6 +8,7 @@ module Teams
   class DashboardService
     TREND_WEEKS   = 12
     ACTIVITY_DAYS = 30
+    CHART_DATE_FORMAT = '%m-%d'
     WORKLOAD_TOP  = 8
     OPEN_PHASES   = %w[open progressing].freeze
 
@@ -33,6 +34,19 @@ module Teams
         active_sprint:,
         my_work:
       }
+    end
+
+    # Modern events share a push ID across ref updates. Legacy events
+    # without a push ID count individually.
+    def code_activity
+      today = local_today
+      days = ((today - (ACTIVITY_DAYS - 1))..today).to_a
+      push_key = Arel.sql("COALESCE(substring(events.source_key FROM '^push:[0-9]+:'), 'event:' || events.id)")
+      counts = Event.code_push.where(repo_id: repo_ids)
+                    .where(created_at: days.first.in_time_zone(zone)...(today + 1).in_time_zone(zone))
+                    .group(Arel.sql("(#{local_timestamp_sql('events.created_at')})::date"))
+                    .distinct.count(push_key)
+      { labels: days.map { |day| day.strftime(CHART_DATE_FORMAT) }, pushes: days.map { |day| counts[day].to_i } }
     end
 
     private
@@ -95,7 +109,7 @@ module Teams
                          .group(local_week_sql('operate_logs.created_at'))
                          .distinct.count(:target_id)
       {
-        labels:  weeks.map { |w| I18n.l(w.to_date, format: :short) },
+        labels:  weeks.map { |w| w.strftime(CHART_DATE_FORMAT) },
         created: weeks.map { |w| week_value(created, w) },
         closed:  weeks.map { |w| week_value(closed, w) }
       }
@@ -126,17 +140,6 @@ module Teams
       { rows:, unassigned: }
     end
 
-    # Daily pushes over the last ACTIVITY_DAYS days.
-    def code_activity
-      days   = ((local_today - (ACTIVITY_DAYS - 1))..local_today).to_a
-      counts = push_logs.where(created_at: days.first.in_time_zone(zone)..)
-                        .group(Arel.sql("(#{local_timestamp_sql('access_logs.created_at')})::date")).count
-      {
-        labels: days.map { |d| I18n.l(d, format: :short) },
-        pushes: days.map { |d| counts[d].to_i }
-      }
-    end
-
     # Weekly opened vs. merged pull requests.
     def pr_trend
       weeks  = trend_weeks
@@ -145,7 +148,7 @@ module Teams
       merged = pull_requests.where(state_int: PullRequest::STATE_INT[:merged], closed_at: weeks.first..)
                             .group(local_week_sql('pull_requests.closed_at')).count
       {
-        labels: weeks.map { |w| I18n.l(w.to_date, format: :short) },
+        labels: weeks.map { |w| w.strftime(CHART_DATE_FORMAT) },
         opened: weeks.map { |w| week_value(opened, w) },
         merged: weeks.map { |w| week_value(merged, w) }
       }

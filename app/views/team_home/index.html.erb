@@ -37,12 +37,7 @@
   </div>
 
   <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-    <%= render 'team_home/chart_card',
-          title: t('teams.dashboard.charts.code_activity'),
-          subtitle: t('teams.dashboard.charts.last_days', count: Teams::DashboardService::ACTIVITY_DAYS),
-          config: code_activity_chart(@dashboard[:code_activity]),
-          has_data: @dashboard[:code_activity][:pushes].any?(&:positive?),
-          height: 'h-56' %>
+    <%= render 'team_home/code_activity', activity: @dashboard[:code_activity] %>
     <%= render 'team_home/chart_card',
           title: t('teams.dashboard.charts.pr_trend'),
           subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),

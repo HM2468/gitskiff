@@ -55,6 +55,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   # Team home routes — /:team/home/*
   scope 'home' do
     get    '/',                    to: 'team_home#index',                as: :team_home
+    get    'code_activity',        to: 'team_home#legacy_code_activity'
     get    'repos',                to: 'team_repositories#index',        as: :team_home_repos
     get    'tickets',              to: 'team_tickets#index',             as: :team_home_tickets
     get    'knowledge_base',       to: 'team_knowledge_bases#index',     as: :team_home_knowledge_base

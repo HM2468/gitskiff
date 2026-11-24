@@ -2634,6 +2634,7 @@ zh-CN:
       charts:
         closed: 关闭
         code_activity: 代码推送
+        code_activity_period: "最近 %{days} 天 · 今天：%{today}"
         created: 新建
         last_days: 近 %{count} 天
         last_weeks: 近 %{count} 周

@@ -27,7 +27,8 @@ module TeamHomeHelper
           line_dataset(t('teams.dashboard.charts.created'), trend[:created], CHART_COLORS[:sky]),
           line_dataset(t('teams.dashboard.charts.closed'), trend[:closed], CHART_COLORS[:emerald])
         ]
-      }
+      },
+      options: date_axis_options
     }
   end
 
@@ -90,7 +91,7 @@ module TeamHomeHelper
           backgroundColor: CHART_COLORS[:emerald], borderRadius: 3, maxBarThickness: 12
         } ]
       },
-      options: { scales: { x: { ticks: { maxTicksLimit: 8, maxRotation: 0 } } } }
+      options: date_axis_options
     }
   end
 
@@ -106,11 +107,15 @@ module TeamHomeHelper
             backgroundColor: CHART_COLORS[:violet], borderRadius: 3, maxBarThickness: 12 }
         ]
       },
-      options: { scales: { x: { ticks: { maxRotation: 0 } } } }
+      options: date_axis_options
     }
   end
 
   private
+
+  def date_axis_options
+    { scales: { x: { ticks: { minRotation: 45, maxRotation: 45, autoSkip: true } } } }
+  end
 
   def line_dataset(label, data, color)
     {

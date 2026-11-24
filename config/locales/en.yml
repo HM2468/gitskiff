@@ -2903,6 +2903,7 @@ en:
       charts:
         closed: Closed
         code_activity: Code pushes
+        code_activity_period: "Last %{days} days · Today: %{today}"
         created: Created
         last_days: Last %{count} days
         last_weeks: Last %{count} weeks
