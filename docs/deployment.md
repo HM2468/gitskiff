@@ -666,7 +666,8 @@ flatpickr, sortablejs, Chart.js, CodeMirror and its legacy language modes,
 Mermaid, Swagger UI) in `vendor/javascript/`, pinned by
 `config/importmap.rb`. The image build fails if an import map pin or a
 layout points at a remote URL. Versions and the upgrade procedure:
-`vendor/javascript/README.md`.
+`vendor/javascript/README.md`. The full compile and request path is in
+[docker/frontend-assets.md](../docker/frontend-assets.md).
 
 compose mounts no application source into the rails container. The build
 also produces `gitskiff/gateway`: nginx with exactly this build's compiled
