@@ -111,7 +111,8 @@
           <label class="form-label"><%= t('tickets.form.sprint') %></label>
           <%= render 'shared/sprints_select_list',
                 sprints: @selectable_sprints, selected_sprint: @ticket.sprint,
-                borderless: true, placeholder: t('tickets.form.no_sprint'),
+                borderless: true, placeholder: t('tickets.form.sprint_none'),
+                clear_label: t('tickets.form.sprint_clear'),
                 allow_clear: true,
                 wrapper_class: 'mb-4',
                 extra_controllers: 'ticket-sprint',

@@ -3548,6 +3548,8 @@ en:
       loading: Loading…
       new_title: New ticket
       no_sprint: No sprint
+      sprint_none: None
+      sprint_clear: None (remove from sprint)
       priority: Priority
       sprint: Sprint
       title: Title

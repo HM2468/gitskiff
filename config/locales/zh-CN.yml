@@ -3237,6 +3237,8 @@ zh-CN:
       loading: 加载中…
       new_title: 新建工单
       no_sprint: 无迭代
+      sprint_none: 无
+      sprint_clear: 无（移出当前迭代）
       priority: 优先级
       sprint: 迭代
       title: 标题
