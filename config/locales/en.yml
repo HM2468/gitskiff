@@ -2957,7 +2957,6 @@ en:
           stale: Not updated for 7 days
         clear_filters: Clear filters
         empty: No matching open pull requests
-        filter: Filter
         filter_label: Pull request filter
         repository: Repository
       sprint_tickets:

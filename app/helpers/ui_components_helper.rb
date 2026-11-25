@@ -93,11 +93,17 @@ module UiComponentsHelper
   #         input_data: { branch_protection_target: 'mode' } %>
   #
   # options: array of [label, value] pairs
+  # option_html: optional callable (label, value) → the markup of one
+  #             option's content (e.g. avatar + name); nil keeps the plain
+  #             label. The trigger shows the same markup: it copies the nodes
+  #             of the chosen option's marked content
+  #             (select_dropdown_controller).
   # input_data: data attrs for the hidden input (targets/actions on value change)
   # borderless: legacy no-op — the form-input base is already the filled flat
   #             surface; kept so existing call sites keep working unchanged
-  def ui_select_dropdown(name:, options:, selected: nil, id: nil, width: :md, input_data: {}, borderless: false, trigger_extra_class: nil, aria_label: nil)
+  def ui_select_dropdown(name:, options:, selected: nil, id: nil, width: :md, input_data: {}, borderless: false, trigger_extra_class: nil, aria_label: nil, option_html: nil)
     selected_pair = options.find { |_l, v| v.to_s == selected.to_s } || options.first
+    selected_html = option_html.call(*selected_pair) if option_html && selected_pair
     width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg', full: 'dropdown-menu-w-full' }.fetch(width.to_sym, 'dropdown-menu-w-md')
     trigger_class = [ 'form-input', ('form-input-borderless' if borderless),
                       'flex items-center justify-between gap-2 text-left w-full', trigger_extra_class ].compact.join(' ')
@@ -108,12 +114,15 @@ module UiComponentsHelper
                         id: ("#{id}-trigger" if id), aria: { label: aria_label },
                         class: trigger_class,
                         data: { action: 'click->dropdown#toggle' }) do
-        concat tag.span(selected_pair&.first, class: 'truncate', data: { select_dropdown_target: 'label' })
+        concat tag.span(selected_html || selected_pair&.first, class: 'truncate min-w-0', data: { select_dropdown_target: 'label' })
         concat remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0')
       end)
       concat(tag.div(class: "dropdown-menu left-0 hidden #{width_class}", data: { dropdown_target: 'menu' }) do
         safe_join(options.map do |label, value|
-          tag.button(label, type: 'button',
+          # Rich content sits in a marked node so the trigger copies exactly
+          # that (hand-rolled menus put extra nodes next to their label)
+          content = option_html&.call(label, value)
+          tag.button((tag.span(content, data: { select_dropdown_label: true }) if content) || label, type: 'button',
                      class: [ 'dropdown-item w-full', ('selected' if value.to_s == selected_pair&.last.to_s) ].compact.join(' '),
                      data: { select_dropdown_target: 'option', value:, label:,
                              action: 'click->select-dropdown#select' })

@@ -5,31 +5,48 @@
 <main class="mx-auto w-full max-w-7xl space-y-5 px-6 py-6 lg:px-8">
   <h1 class="page-title"><%= t('teams.mid_bar.home.pull_requests') %></h1>
 
-  <%= render 'shared/filter_chips', label: t('teams.dashboard.pull_requests.filter_label'),
-        chips: Teams::OpenPullRequestsService::CHIPS.map { |chip|
-          { label: t("teams.dashboard.pull_requests.chips.#{chip}"), count: @chip_counts[chip], active: @chip == chip,
-            url: filter_url(chip: chip) }
-        } %>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <%= render 'shared/filter_chips', label: t('teams.dashboard.pull_requests.filter_label'),
+          chips: Teams::OpenPullRequestsService::CHIPS.map { |chip|
+            { label: t("teams.dashboard.pull_requests.chips.#{chip}"), count: @chip_counts[chip], active: @chip == chip,
+              url: filter_url(chip: chip) }
+          } %>
+    <%# Repository and author narrow the list; a change submits the form at once %>
+    <%= form_with url: team_home_pull_requests_path(team_path), method: :get,
+          class: 'flex flex-wrap items-center gap-2',
+          data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
+      <%= hidden_field_tag :chip, @chip if @chip != 'all' %>
+      <%= hidden_field_tag :per_page, params[:per_page] if params[:per_page].present? %>
+      <div class="w-48">
+        <%= ui_select_dropdown name: 'repo_id', selected: @pr_filters[:repo_id].to_s, width: :lg,
+              aria_label: t('teams.dashboard.pull_requests.repository'), trigger_extra_class: 'form-input-sm',
+              options: [ [ t('teams.dashboard.pull_requests.all_repositories'), '' ],
+                         *@repositories.map { |repo| [ repo.name, repo.id ] } ] %>
+      </div>
+      <div class="w-48">
+        <%# Each author row is the avatar followed by the name; the trigger
+            shows the chosen author the same way %>
+        <% authors_by_id = @authors.index_by(&:id)
+           author_option = lambda do |_label, value|
+             author = authors_by_id[value]
+             next unless author
 
-  <%= form_with url: team_home_pull_requests_path(team_path), method: :get, class: 'flex flex-wrap items-end gap-3' do |form| %>
-    <%= hidden_field_tag :chip, @chip if @chip != 'all' %>
-    <div class="min-w-36">
-      <%= form.label :repo_id, t('teams.dashboard.pull_requests.repository'), class: 'form-label' %>
-      <%= form.select :repo_id, @repositories.map { |repo| [repo.name, repo.id] },
-            { include_blank: t('teams.dashboard.pull_requests.all_repositories'), selected: @pr_filters[:repo_id] },
-            class: 'form-input' %>
-    </div>
-    <div class="min-w-36">
-      <%= form.label :author_id, t('teams.dashboard.pull_requests.author'), class: 'form-label' %>
-      <%= form.select :author_id, @authors.map { |author| [author.name.present? ? "#{author.name} (@#{author.username})" : "@#{author.username}", author.id] },
-            { include_blank: t('teams.dashboard.pull_requests.all_authors'), selected: @pr_filters[:author_id] },
-            class: 'form-input' %>
-    </div>
-    <%= form.submit t('teams.dashboard.pull_requests.filter'), class: 'btn btn-md btn-secondary' %>
-    <% if @pr_filters.present? %>
-      <%= link_to t('teams.dashboard.pull_requests.clear_filters'), filter_url(repo_id: nil, author_id: nil), class: 'btn btn-md btn-ghost' %>
+             tag.span(class: 'flex min-w-0 items-center gap-1.5') do
+               concat render('shared/avatar', subject: author, size: :xs, link: false)
+               concat tag.span(author.name.presence || author.username, class: 'min-w-0 truncate')
+             end
+           end %>
+        <%= ui_select_dropdown name: 'author_id', selected: @pr_filters[:author_id].to_s, width: :lg,
+              aria_label: t('teams.dashboard.pull_requests.author'), trigger_extra_class: 'form-input-sm',
+              option_html: author_option,
+              options: [ [ t('teams.dashboard.pull_requests.all_authors'), '' ],
+                         *@authors.map { |author| [ author.name.presence || author.username, author.id ] } ] %>
+      </div>
+      <% if @pr_filters.present? %>
+        <%= link_to t('teams.dashboard.pull_requests.clear_filters'), filter_url(repo_id: nil, author_id: nil), class: 'btn btn-sm btn-ghost' %>
+      <% end %>
     <% end %>
-  <% end %>
+  </div>
   <% if @pull_requests.any? %>
     <ul class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
       <%= render partial: 'pull_requests/pr_row', collection: @pull_requests, as: :pr,
@@ -37,7 +54,7 @@
     </ul>
     <%= render 'shared/pagination', collection: @pull_requests,
           options: request.query_parameters.slice('repo_id', 'author_id', 'per_page')
-                             .merge('chip' => (@chip unless @chip == 'all')).compact, inline: true %>
+                             .merge('chip' => (@chip unless @chip == 'all')).compact_blank, inline: true %>
   <% else %>
     <div class="rounded-lg border border-gray-200 bg-white">
       <%= render 'shared/empty_state', icon: :pr, title: t('teams.dashboard.pull_requests.empty') %>

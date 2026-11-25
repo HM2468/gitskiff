@@ -2687,7 +2687,6 @@ zh-CN:
           stale: 7 天未更新
         clear_filters: 清除筛选
         empty: 暂无符合条件的开放 PR
-        filter: 筛选
         filter_label: PR 筛选
         repository: 仓库
       sprint_tickets:

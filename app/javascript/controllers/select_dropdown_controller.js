@@ -9,7 +9,15 @@ export default class extends Controller {
   select(event) {
     const option = event.currentTarget
     this.inputTarget.value = option.dataset.value
-    this.labelTarget.textContent = option.dataset.label
+    // An option with rich content (ui_select_dropdown option_html, e.g.
+    // avatar + name) marks it; the trigger copies those nodes, not its text
+    const rich = option.querySelector("[data-select-dropdown-label]")
+    if (rich) {
+      this.labelTarget.replaceChildren(
+        ...Array.from(rich.childNodes, node => node.cloneNode(true)))
+    } else {
+      this.labelTarget.textContent = option.dataset.label
+    }
     this.optionTargets.forEach(el =>
       el.classList.toggle("selected", el === option))
     this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
