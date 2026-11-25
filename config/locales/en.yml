@@ -18,11 +18,12 @@ en:
         title: Title
     errors:
       messages:
-        reserved_phase_name: “%{title}” is a phase name. Choose a different state name.
         already_added_to_repo: has already been added to this repository
         generate_fail: is not a valid OpenSSH public key — the fingerprint could not
           be generated
         is_forbidden_host: points to a forbidden host
+        reserved_phase_name: "“%{title}” is a phase name. Choose a different state
+          name."
         use_by_others: is already in use by another user
         use_by_self: is already registered on your account
         use_with_repo: is already in use as a deploy key for %{repo}
@@ -2806,6 +2807,7 @@ en:
       duration:
         one: "%{count} day"
         other: "%{count} days"
+      starts: Starts %{date}
       total: Total
     complete_dialog:
       message_html: Complete <em><strong>%{title}</strong></em>? Its data will be
@@ -2817,15 +2819,13 @@ en:
         one: There is %{count} unfinished ticket in this sprint.
         other: There are %{count} unfinished tickets in this sprint.
     date_edit_hint: Click to pick a date
-    days_overdue:
-      one: "%{count} day overdue"
-      other: "%{count} days overdue"
     days_remaining:
       one: "%{count} day left"
       other: "%{count} days left"
     delete_confirm_html: Delete <em><strong>%{title}</strong></em>? Its tickets will
       return to the backlog.
     description_edit_hint: Click to edit the description
+    ends_today: Ends today
     errors:
       invalid_move_target: The target sprint is invalid.
       invalid_rollover_target: The selected rollover sprint is invalid.
@@ -2849,6 +2849,7 @@ en:
     no_description: No description
     no_sprints_in_view: No sprints in this view yet.
     no_tickets: No tickets are assigned to this sprint.
+    overdue: Overdue
     placeholders:
       description: What should this sprint achieve?
       title: Sprint title
@@ -2967,21 +2968,6 @@ en:
         filter_label: Pull request filter
         repository: Repository
       sprint_tickets:
-        finished: Finished
-        phase_move:
-          move_to: Move to %{phase}
-          move_ticket: Move ticket %{ticket} to another phase
-          confirm_title: Confirm phase change
-          reject_hint: Reject this ticket? Its child tickets will keep their current states.
-          resolve_hint: "Resolving this ticket will also resolve %{count} unfinished child tickets."
-          drop_ticket: Drop a ticket here
-          drop_rejected: Drop a ticket here to reject it
-          conflict: The ticket or its child tickets changed. Refreshing the board.
-          invalid_phase: This ticket cannot move to that phase.
-          confirmation_required: Confirm before rejecting this ticket.
-          forbidden: You do not have permission to change this ticket’s phase.
-          not_found: This ticket is no longer in the selected active sprint.
-          failed: Could not move the ticket.
         filter_label: Ticket filter
         filters:
           all: All
@@ -2991,9 +2977,24 @@ en:
         no_active_hint: Start a planned sprint, or plan one from the backlog.
         no_match: No tickets match this filter
         overdue: Overdue
+        phase_move:
+          confirm_title: Confirm phase change
+          confirmation_required: Confirm before rejecting this ticket.
+          conflict: The ticket or its child tickets changed. Refreshing the board.
+          drop_rejected: Drop a ticket here to reject it
+          drop_ticket: Drop a ticket here
+          failed: Could not move the ticket.
+          forbidden: You do not have permission to change this ticket’s phase.
+          invalid_phase: This ticket cannot move to that phase.
+          move_ticket: Move ticket %{ticket} to another phase
+          move_to: Move to %{phase}
+          not_found: This ticket is no longer in the selected active sprint.
+          reject_hint: Reject this ticket? Its child tickets will keep their current
+            states.
+          resolve_hint: Resolving this ticket will also resolve %{count} unfinished
+            child tickets.
         plan_hint: This sprint has no tickets yet.
         sprint_label: Sprint
-        unfinished: tickets left
         view_all: View every ticket of this sprint
       tickets:
         actions: Actions
@@ -3434,9 +3435,6 @@ en:
         updated: Custom priority preset updated.
       ticket_state:
         add_state: Add state
-        entry_state: Default
-        entry_hint: Moving a ticket to this phase selects this state. Automatic transitions use it as well.
-        state_in_use: This state is used by tickets or their history. It cannot be removed or moved to another phase.
         at_least_one: Add at least one custom state.
         cannot_delete_in_use: Cannot delete a state preset that is currently in use.
         color: Color
@@ -3451,6 +3449,9 @@ en:
         delete_title: Delete state preset
         deleted: Custom state preset deleted.
         edit_custom_states: Edit custom states
+        entry_hint: Moving a ticket to this phase selects this state. Automatic transitions
+          use it as well.
+        entry_state: Default
         invalid_preset: Invalid state preset.
         new_custom_states: New custom states
         not_found: Custom state preset not found.
@@ -3465,6 +3466,8 @@ en:
         presets_title: State presets
         remove_state: Remove state
         save_failed: Failed to save ticket states.
+        state_in_use: This state is used by tickets or their history. It cannot be
+          removed or moved to another phase.
         state_title: Name
         state_title_placeholder: e.g. In review
         subtitle: Activate the state presets this team uses, or define custom states.

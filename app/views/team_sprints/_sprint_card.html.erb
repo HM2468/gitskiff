@@ -8,7 +8,6 @@
    todo        = phases['not_started'].to_i
    rejected    = phases['rejected'].to_i
    percent     = total.zero? ? 0 : ((done + rejected) * 100.0 / total).round
-   remaining   = sprint.remaining_days
    duration    = (sprint.end_date - sprint.start_date).to_i + 1 if sprint.start_date && sprint.end_date
    segments    = [ [ done, 'resolved' ], [ in_progress, 'progressing' ], [ todo, 'not_started' ], [ rejected, 'rejected' ] ]
    show_start  = can_update && sprint.planned? %>
@@ -30,13 +29,7 @@
           <% if duration %>
             <span><%= t('sprints.card.duration', count: duration) %></span>
           <% end %>
-          <% if remaining %>
-            <% if remaining >= 0 %>
-              <span class="font-medium <%= remaining <= 2 ? 'text-amber-600' : 'text-gray-600' %>"><%= t('sprints.days_remaining', count: remaining) %></span>
-            <% else %>
-              <span class="font-medium text-red-600"><%= t('sprints.days_overdue', count: -remaining) %></span>
-            <% end %>
-          <% end %>
+          <%= sprint_remaining_tag(sprint) %>
         </div>
       </div>
 
