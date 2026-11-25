@@ -2707,7 +2707,6 @@ zh-CN:
         no_active: 没有进行中的迭代
         no_active_hint: 启动一个已规划的迭代，或到待办规划中安排工作。
         no_match: 没有符合筛选条件的工单
-        overdue: 逾期
         phase_move:
           confirm_title: 确认切换阶段
           confirmation_required: 请先确认是否拒绝此工单。
@@ -2717,8 +2716,6 @@ zh-CN:
           failed: 无法移动工单。
           forbidden: 你没有权限修改这张工单的阶段。
           invalid_phase: 该工单无法移到此阶段。
-          move_ticket: 将工单 %{ticket} 移到其他阶段
-          move_to: 移到%{phase}
           not_found: 该工单已不在选中的进行中迭代。
           reject_hint: 确认拒绝这张工单？子工单的状态保持不变。
           resolve_hint: 解决这张工单时，还会同时解决 %{count} 张未完成的子工单。

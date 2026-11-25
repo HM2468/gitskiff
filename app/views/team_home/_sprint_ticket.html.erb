@@ -1,63 +1,42 @@
-<%# One ticket in a phase column. Locals: ticket, overdue_ids, movable, open_children, team_path. %>
-<% priority = ticket.ticket_type&.ticket_priorities&.find { |p| p.level == ticket.priority_id }
-   state    = ticket.ticket_state %>
-<li id="sprint_board_ticket_<%= ticket.id %>" class="relative"
+<%# One ticket in a phase column, always three lines: the title on two fixed
+    lines (a short title leaves the second line empty; a long one is clamped
+    and shows its full text in a tooltip card), then the ident on the left
+    and the assignee on the right. The whole card is the drag surface
+    (sprint_board_controller.js); nothing else lives on it — the column is
+    the phase, the ticket page has the rest.
+    Locals: ticket, movable, open_children, team_path. %>
+<% state         = ticket.ticket_state
+   assignee      = ticket.assignee
+   assignee_name = assignee&.name.presence || assignee&.username %>
+<li id="sprint_board_ticket_<%= ticket.id %>"
     data-sprint-board-target="card"
     data-ticket-id="<%= ticket.id %>" data-state-id="<%= ticket.state_id %>" data-phase="<%= state.phase %>"
     data-open-children="<%= open_children %>" data-movable="<%= movable %>"
     data-phase-url="<%= team_home_sprint_ticket_phase_path(team_path, ticket.id) if movable %>">
-  <% if movable %>
-    <%# Drag affordance only: the whole card is the drag surface (sprint_board_controller.js).
-        Its touch-none keeps touch drags that start here from scrolling the column. %>
-    <span class="absolute left-1 top-2 flex size-7 touch-none cursor-grab items-center justify-center rounded text-gray-500 hover:bg-gray-100 active:cursor-grabbing"
-          data-sprint-board-handle aria-hidden="true">
-      <%= remix_icon('ri-draggable') %>
-    </span>
-  <% end %>
-  <%= link_to ticket_route(:show, ticket), class: "block py-3 hover:bg-gray-50 #{movable ? 'px-8' : 'px-4'}", data: { turbo_frame: '_top' } do %>
-    <div class="flex items-start gap-2">
-      <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full" style="background-color: <%= priority&.color.presence || '#8C92A4' %>"
-            title="<%= priority&.display_name || t('teams.dashboard.charts.no_priority') %>"></span>
-      <span class="min-w-0 flex-1 break-words text-sm font-medium text-gray-900"><%= ticket.title %></span>
+  <%= link_to ticket_route(:show, ticket), class: "block px-4 py-2.5 hover:bg-gray-50 #{'cursor-grab active:cursor-grabbing' if movable}",
+        data: { turbo_frame: '_top' } do %>
+    <%# Two title lines in every card: min-h-10 is two leading-5 lines, and
+        the clamp itself makes the span a block (a `block` utility would
+        override its -webkit-box display). The long-text tooltip card
+        (modules/tooltips.css) only opens when the clamp really cuts the title
+        (truncated-tooltip); it is right-aligned in the last column, where a
+        left-aligned card would run past the board %>
+    <div class="tooltip-wrap tooltip-suppressed min-h-10" data-controller="truncated-tooltip">
+      <span class="line-clamp-2 break-words text-sm leading-5 font-medium text-gray-900" data-truncated-tooltip-target="text"><%= ticket.title %></span>
+      <div class="tooltip-card max-w-xs <%= 'tooltip-card--right' if state.phase == TicketAttributes::STATE_PHASES.last %>" role="tooltip"><%= ticket.title %></div>
     </div>
-    <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-4 text-xs text-gray-500">
-      <span class="font-mono">#<%= ticket.ident %></span>
-      <span class="inline-flex min-w-0 items-center gap-1">
-        <span class="h-2 w-2 flex-shrink-0 rounded-full" style="background-color: <%= state&.color.presence || '#8C92A4' %>"></span>
-        <span class="truncate" title="<%= state&.display_title %>"><%= state&.display_title %></span>
-      </span>
-      <% if overdue_ids.include?(ticket.id) %>
-        <span class="inline-flex items-center gap-0.5 font-medium text-red-600">
-          <%= remix_icon(:error_warning, extra_class: 'text-sm') %><%= t('teams.dashboard.sprint_tickets.overdue') %>
-        </span>
-      <% end %>
-    </div>
-    <div class="mt-1.5 flex items-center gap-1.5 pl-4 text-xs text-gray-500">
-      <% if ticket.assignee.present? %>
-        <%= render 'shared/avatar', subject: ticket.assignee, size: :xs, link: false %>
-        <span class="truncate"><%= ticket.assignee.name.presence || ticket.assignee.username %></span>
-      <% else %>
-        <span class="inline-flex items-center gap-0.5 text-gray-400">
-          <%= remix_icon(:user, extra_class: 'text-sm') %><%= t('tickets.form.unassigned') %>
-        </span>
-      <% end %>
-    </div>
-  <% end %>
-  <% if movable %>
-    <div class="absolute right-1 top-1" data-controller="dropdown">
-      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost"
-              aria-label="<%= t('teams.dashboard.sprint_tickets.phase_move.move_ticket', ticket: ticket.ident) %>"
-              data-action="click->dropdown#toggle">
-        <%= remix_icon(:more) %>
-      </button>
-      <div class="dropdown-menu hidden right-0 top-full w-40" data-dropdown-target="menu">
-        <% TicketAttributes::STATE_PHASES.excluding(state.phase).each do |phase| %>
-          <button type="button" class="dropdown-item w-full text-left"
-                  data-action="click->dropdown#toggle click->sprint-board#selectPhase" data-phase="<%= phase %>">
-            <%= t('teams.dashboard.sprint_tickets.phase_move.move_to', phase: ticket_phase_label(phase)) %>
-          </button>
+    <%# The assignee takes the room the ident leaves; a long name truncates.
+        min-h-5 is the avatar's height, so an unassigned row is as tall %>
+    <div class="mt-1 flex min-h-5 items-center justify-between gap-3 text-xs text-gray-500">
+      <span class="flex-shrink-0 font-mono">#<%= ticket.ident %></span>
+      <span class="flex min-w-0 items-center gap-1 <%= 'text-gray-400' unless assignee %>" title="<%= assignee_name || t('tickets.form.unassigned') %>">
+        <% if assignee %>
+          <%= render 'shared/avatar', subject: assignee, size: :xs, link: false %>
+        <% else %>
+          <%= remix_icon(:user, extra_class: 'flex-shrink-0 text-sm') %>
         <% end %>
-      </div>
+        <span class="truncate"><%= assignee_name || t('tickets.form.unassigned') %></span>
+      </span>
     </div>
   <% end %>
 </li>

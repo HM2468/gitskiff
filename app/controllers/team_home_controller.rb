@@ -74,7 +74,6 @@ class TeamHomeController < ApplicationController
     @filter          = result.payload[:filter]
     @phase_counts    = result.payload[:phase_counts]
     @filter_counts   = result.payload[:filter_counts]
-    @overdue_ids     = result.payload[:overdue_ids]
     @columns         = result.payload[:columns]
     @movable_ids     = result.payload[:movable_ids]
     @open_children_counts = result.payload[:open_children_counts]
@@ -92,12 +91,11 @@ class TeamHomeController < ApplicationController
     children = visible_tickets.where(id: result.payload[:resolved_child_ids]).phase_resolved
                               .includes(:ticket_state, :assignee, :repo, ticket_type: :ticket_priorities)
     cards = [ticket, *children]
-    overdue_ids = visible_tickets.where(id: cards.map(&:id)).overdue_tickets(LocalDay.today(viewer_time_zone)).ids.to_set
     team_path = @team.complete_path.presence || @team.path
     streams = cards.map do |card|
       movable = can?(current_user, :update_main, card)
       turbo_stream.replace("sprint_board_ticket_#{card.id}", partial: 'team_home/sprint_ticket',
-        locals: { ticket: card, overdue_ids:, movable:, open_children: movable ? card.descendants.not_finished.count : 0, team_path: })
+        locals: { ticket: card, movable:, open_children: movable ? card.descendants.not_finished.count : 0, team_path: })
     end
     streams << turbo_stream.replace('sprint_board_progress', partial: 'team_home/sprint_board_progress',
                                      locals: { sprint:, phase_counts:, team_path: })

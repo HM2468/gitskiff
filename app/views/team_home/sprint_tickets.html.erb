@@ -28,7 +28,7 @@
     </div>
 
     <%= render 'team_home/sprint_board', sprint: @sprint, team_path:, phase_counts: @phase_counts,
-          overdue_ids: @overdue_ids, columns: @columns, movable_ids: @movable_ids,
+          columns: @columns, movable_ids: @movable_ids,
           open_children_counts: @open_children_counts %>
 
     <% if @phase_counts.values.sum.zero? %>

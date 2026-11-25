@@ -51,7 +51,6 @@ module Sprints
         # { phase => ticket count }, the breakdown the sprint cards render
         phase_counts: tickets.joins(:ticket_state).group('ticket_states.phase').count,
         filter_counts: FILTERS.index_with { |value| filter_scope(tickets, value, today).count },
-        overdue_ids:,
         columns:,
         movable_ids:,
         open_children_counts: open_children_counts(movable_ids)

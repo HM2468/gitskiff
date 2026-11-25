@@ -2976,7 +2976,6 @@ en:
         no_active: No sprint is running
         no_active_hint: Start a planned sprint, or plan one from the backlog.
         no_match: No tickets match this filter
-        overdue: Overdue
         phase_move:
           confirm_title: Confirm phase change
           confirmation_required: Confirm before rejecting this ticket.
@@ -2986,8 +2985,6 @@ en:
           failed: Could not move the ticket.
           forbidden: You do not have permission to change this ticket’s phase.
           invalid_phase: This ticket cannot move to that phase.
-          move_ticket: Move ticket %{ticket} to another phase
-          move_to: Move to %{phase}
           not_found: This ticket is no longer in the selected active sprint.
           reject_hint: Reject this ticket? Its child tickets will keep their current
             states.

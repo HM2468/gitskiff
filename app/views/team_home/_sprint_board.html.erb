@@ -22,7 +22,7 @@
           <ul class="min-h-20 divide-y divide-gray-100 rounded-b-xl"
               data-sprint-board-target="column" data-phase="<%= phase %>">
             <% column[:tickets].each do |ticket| %>
-              <%= render 'team_home/sprint_ticket', ticket:, team_path:, overdue_ids:,
+              <%= render 'team_home/sprint_ticket', ticket:, team_path:,
                     movable: movable_ids.include?(ticket.id), open_children: open_children_counts[ticket.id].to_i %>
             <% end %>
           </ul>

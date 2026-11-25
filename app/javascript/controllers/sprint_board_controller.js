@@ -12,11 +12,8 @@ export default class extends Controller {
       group: "sprint-board-phases",
       sort: false,
       draggable: '[data-movable="true"]',
-      // The whole card is the drag surface (Sortable's default `ignore` keeps the
-      // title link from becoming the native drag source). The ⋮ menu and its
-      // items keep their own click handling and never start a drag.
-      filter: '[data-controller~="dropdown"]',
-      preventOnFilter: false,
+      // The whole card is the drag surface; Sortable's default `ignore` keeps
+      // the title link and the avatar from becoming native drag sources
       onStart: ({ item }) => {
         this.draggedCard = item
         this.originalNext = item.nextElementSibling
@@ -57,12 +54,6 @@ export default class extends Controller {
     const column = this.columnTargets.find((target) => target.dataset.phase === card.dataset.phase)
     if (column && card.parentElement !== column) column.append(card)
     this.refreshEmptyColumns()
-  }
-
-  selectPhase(event) {
-    const option = event.currentTarget
-    const column = this.columnTargets.find((target) => target.dataset.phase === option.dataset.phase)
-    if (column) this.move(option.closest("[data-ticket-id]"), column)
   }
 
   async move(card, column) {
