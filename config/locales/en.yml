@@ -2900,23 +2900,34 @@ en:
         new_sprint: New sprint
         new_ticket: New ticket
         planning: Sprint planning
+      activity:
+        empty: No activity yet
+        empty_hint: Pushes, pull requests, tickets and document changes of this team
+          show up here.
+        filter_label: Activity type
+        kinds:
+          all: All
+          knowledge_base: Knowledge base
+          pull_request: Pull requests
+          push: Pushes
+          ticket: Tickets
       charts:
         closed: Closed
         code_activity: Code pushes
-        code_activity_period: "Last %{days} days · Today: %{today}"
+        code_activity_period: 'Last %{days} days · Today: %{today}'
         created: Created
         current_status: Current status
-        recent_activity: Recent activity
         last_days: Last %{count} days
         last_weeks: Last %{count} weeks
-        no_data: No data yet
         no_activity: No activity in this period
+        no_data: No data yet
         no_priority: No priority
         open_tickets: Open tickets
         pr_merged: Merged
         pr_opened: Opened
         pr_trend: Pull requests
         pushes: Pushes
+        recent_activity: Recent activity
         ticket_phases: Ticket status
         ticket_priorities: Open tickets by priority
         ticket_trend: Ticket trend
@@ -2926,7 +2937,6 @@ en:
         active_members: "%{count} active in 30 days"
         active_repos: "%{count} active in 30 days"
         merged_prs: "%{count} merged in 30 days"
-        open_prs: Open PRs
         open_tickets: Open tickets
         tickets_overdue: "%{total} total · %{count} overdue"
       mid_bar:
@@ -2937,13 +2947,38 @@ en:
         repos: Repositories
         sprints: Sprints
       pull_requests:
-        repository: Repository
-        author: Author
-        all_repositories: All repositories
         all_authors: All authors
-        filter: Filter
+        all_repositories: All repositories
+        author: Author
+        chips:
+          all: All
+          failed_checks: CI failed
+          review_requested: Review pending
+          stale: Not updated for 7 days
         clear_filters: Clear filters
         empty: No matching open pull requests
+        filter: Filter
+        filter_label: Pull request filter
+        repository: Repository
+      sprint_tickets:
+        filter_label: Ticket filter
+        filters:
+          all: All
+          overdue: Overdue
+          unassigned: Unassigned
+        no_active: No sprint is running
+        no_active_hint: Start a planned sprint, or plan one from the backlog.
+        no_match: No tickets match this filter
+        overdue: Overdue
+        phases:
+          closed: Done
+          open: To do
+          progressing: In progress
+          rejected: Rejected
+        plan_hint: This sprint has no tickets yet.
+        sprint_label: Sprint
+        unfinished: tickets left
+        view_all: View every ticket of this sprint
       tickets:
         actions: Actions
         all_assignees: All assignees
@@ -2956,7 +2991,7 @@ en:
         clear_search: Clear search
         clear_state: Clear state filter
         clear_ticket_type: Clear ticket type filter
-        clear_work_filter: "Clear %{filter} filter"
+        clear_work_filter: Clear %{filter} filter
         copy_link: Copy link
         delete_forever: Delete forever
         delete_forever_confirm_html: Are you sure you want to permanently delete <em><strong>%{title}</strong></em>?
@@ -2992,7 +3027,6 @@ en:
         subject: Title
         type: Type
         unassigned: Unassigned
-      title: Dashboard
       total: "%{count} total"
     dropdown:
       errors:
@@ -3059,6 +3093,11 @@ en:
         other: "%{count} members"
       you: You
     mid_bar:
+      home:
+        activity: Team activity
+        pull_requests: Open PRs
+        sprint_tickets: Sprint tickets
+        trends: Trends
       knowledge_base:
         all: All Documents
         desc: Keep team documents, decisions, and operating notes in one shared space.

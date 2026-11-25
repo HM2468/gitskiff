@@ -3,12 +3,15 @@
 A sprint is a team-owned time box (`sprints` table, `Sprint` model): a title,
 an optional goal, plan dates and a set of tickets. Teams work with sprints on
 the team Sprints page (`/:team/home/sprints`), the Backlog Planning page
-(`/:team/sprints/planning`) and the sprint switcher on a ticket. A sprint's
-status changes only when a team member starts, completes or reopens it on
-those pages — no job moves it on its own and no API exposes the transition.
+(`/:team/sprints/planning`), the read-only board on the team home page
+(`/:team/home/sprint_tickets`) and the sprint switcher on a ticket. A
+sprint's status changes only when a team member starts, completes or
+reopens it on those pages — no job moves it on its own and no API exposes
+the transition.
 
 Read this before changing `Sprint`, `app/services/sprints/`,
-`TeamSprintsController` or `app/views/team_sprints/`. How a ticket joins a
+`TeamSprintsController`, `app/views/team_sprints/`, `TeamHomeController#sprint_tickets`
+or `app/views/team_home/`. How a ticket joins a
 sprint and how a sprint takes over its tickets' due date is the ticket side
 of the design: [Sprint Association](ticket_system.md#sprint-association).
 
@@ -83,7 +86,8 @@ Rules that always apply:
   `20261124000001_drop_sprints_one_active_per_team_index.rb`; do not bring it
   back. Until that migration has run, the database still rejects a second
   active sprint. Code that needs one representative active sprint picks it
-  deterministically: the team dashboard names the active sprint with the
+  deterministically: the team home sprint-tickets tab
+  (`/:team/home/sprint_tickets`) opens on the active sprint with the
   earliest `end_date`, the planning page preselects the first active sprint
   by `start_date`.
 - **There is no `active → planned` transition.** An active sprint can only
@@ -148,16 +152,17 @@ are active. No event is published: `EventBus::Registry` has no
 | Page | Route | Content |
 |------|-------|---------|
 | Sprints list | `/:team/home/sprints` | Mid-bar filter `sub` = all / active / planned / completed, one card per sprint, the New sprint dialog. Cards are ordered active → planned → completed: active and planned by `start_date`, completed by `completed_at` newest first. |
+| Team home · Sprint tickets | `/:team/home/sprint_tickets` | Read-only board of one active sprint at a time — the one ending first by default, the others as a switch (`sprint_id`): a progress header with the phase breakdown, then one column per phase, tickets highest priority first. Filter `filter` = all / overdue / unassigned. With no active sprint it lists the planned sprints with **Start sprint** (needs `update_sprint`) and links to Backlog Planning and the list. Moving tickets stays on the two pages below. |
 | Sprint detail | `/:team/sprints/:id` | Header with every lifecycle action visible, progress strip, inline description and plan-date editors, the sprint's tickets with a "remove from sprint" row action. |
 | Backlog Planning | `/:team/sprints/planning` | Left pane: the backlog — unscheduled tickets in an open or progressing phase that the viewer may read — with search, type and assignee filters. Right pane: one sprint block at a time (selector and status filter) over the team's non-completed sprints. |
 
 Where the lifecycle actions live:
 
-| Status | List card | Detail page |
-|--------|-----------|-------------|
-| planned | **Start sprint** button in the card footer | **Start sprint** in the header |
-| active | Card `...` menu: Backlog Planning, **Complete sprint** (opens the rollover dialog) | **Backlog Planning** and **Complete sprint** in the header |
-| completed | Card `...` menu: **Reopen sprint** | **Reopen sprint** in the header |
+| Status | List card | Detail page | Team home · Sprint tickets |
+|--------|-----------|-------------|----------------------------|
+| planned | **Start sprint** button in the card footer | **Start sprint** in the header | **Start sprint** next to each planned sprint, while no sprint is running |
+| active | Card `...` menu: Backlog Planning, **Complete sprint** (opens the rollover dialog) | **Backlog Planning** and **Complete sprint** in the header | — (read-only; the sprint title links to the detail page) |
+| completed | Card `...` menu: **Reopen sprint** | **Reopen sprint** in the header | — |
 
 Start, Reopen and Delete ask for confirmation through `turbo_confirm`.
 Complete opens the rollover dialog, which lists every planned sprint of the

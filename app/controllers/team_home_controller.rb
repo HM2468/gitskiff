@@ -1,34 +1,71 @@
 # frozen_string_literal: true
 
+# Team home — four tabs of team data, switched by the mid bar and each a
+# drill-down into filtered lists or a single record:
+#   GET /:team/home                 activity stream
+#   GET /:team/home/pull_requests   open pull requests
+#   GET /:team/home/sprint_tickets  tickets of the active sprints, by phase
+#   GET /:team/home/trends          trend charts
 class TeamHomeController < ApplicationController
   before_action :authenticate_user!
 
   include TeamScoped
 
   before_action { @sidebar_tab = 'home' }
+  # The selected mid-bar tab (shared/team_mid_bar_nav)
+  before_action { @home_tab = action_name == 'index' ? 'activity' : action_name }
+  # Mid-bar counts; the tabs are full-page links, so they render on every visit
+  before_action :set_mid_bar_counts
+  skip_before_action :set_mid_bar_counts, only: :legacy_code_activity
 
-  # GET /:team/home
-  def index
-    dashboard = Teams::DashboardService.new(current_user, @team, zone: viewer_time_zone)
-    @dashboard = dashboard.call
-    @open_pr_count = dashboard.open_pull_requests.count unless turbo_frame_request?
-  rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
+  rescue_from TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError do
     render_403
   end
 
+  # GET /:team/home
+  def index
+    result = Activities::TeamFeedService.new(@team, current_user,
+                                             kind: params[:kind], page: page_param,
+                                             per_page: per_page_param(default: PAGE_SIZE_MD)).call
+    @kind        = result.payload[:kind]
+    @kind_counts = result.payload[:kind_counts]
+    @events_page = result.payload[:events]
+    @events      = serialize_feed(@events_page)
+  end
+
+  # GET /:team/home/pull_requests
   def pull_requests
-    dashboard = Teams::DashboardService.new(current_user, @team)
-    open_requests = dashboard.open_pull_requests
-    @open_pr_count = open_requests.count unless turbo_frame_request?
-    @repositories = Repo.where(id: open_requests.select(:repo_id)).order(:name, :path)
-    @authors = User.where(id: open_requests.select(:author_id)).order(:name, :username)
-    @pr_filters = params.permit(:repo_id, :author_id).to_h.compact_blank
-    @pull_requests = open_requests.where(@pr_filters)
-                                  .includes(:author, :labels, :reviewer_users, repo: :namespace)
-                                  .order(updated_at: :desc, id: :desc)
-                                  .page(page_param).per(per_page_param)
-  rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
-    render_403
+    result = Teams::OpenPullRequestsService.new(@team, current_user,
+                                                params.permit(:chip, :repo_id, :author_id).to_h.symbolize_keys
+                                                     .merge(page: page_param, per_page: per_page_param(default: PAGE_SIZE_LG))).call
+    @pull_requests = result.payload[:pull_requests]
+    @chip          = result.payload[:chip]
+    @chip_counts   = result.payload[:chip_counts]
+    @pr_filters    = result.payload[:filters]
+    @repositories  = result.payload[:repositories]
+    @authors       = result.payload[:authors]
+  end
+
+  # GET /:team/home/sprint_tickets
+  def sprint_tickets
+    result = Sprints::BoardService.new(@team, current_user,
+                                       sprint_id: params[:sprint_id], filter: params[:filter], zone: viewer_time_zone).call
+    return render_403 unless result.success?
+
+    @sprints         = result.payload[:sprints]
+    @sprint          = result.payload[:sprint]
+    @planned_sprints = result.payload[:planned_sprints]
+    @can_update      = result.payload[:can_update]
+    @filter          = result.payload[:filter]
+    @phase_counts    = result.payload[:phase_counts]
+    @filter_counts   = result.payload[:filter_counts]
+    @overdue_ids     = result.payload[:overdue_ids]
+    @columns         = result.payload[:columns]
+  end
+
+  # GET /:team/home/trends
+  def trends
+    @dashboard = Teams::DashboardService.new(current_user, @team, zone: viewer_time_zone).call
   end
 
   # Pages opened before polling was removed still request this frame.
@@ -39,7 +76,21 @@ class TeamHomeController < ApplicationController
 
     activity = Teams::DashboardService.new(current_user, @team, zone: viewer_time_zone).code_activity
     render partial: 'team_home/legacy_code_activity', locals: { activity: }
-  rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
-    render_403
+  end
+
+  private
+
+  def set_mid_bar_counts
+    dashboard = Teams::DashboardService.new(current_user, @team)
+    @open_pr_count      = dashboard.open_pull_requests.count
+    @sprint_ticket_count = dashboard.unfinished_sprint_tickets.count
+  end
+
+  # The events/list partial reads serialized hashes, dated in the viewer's zone
+  def serialize_feed(events)
+    events = Event.preload_data(events, [ :target, :team, :event_data_obj, :author, repo: :namespace ])
+    EventSerializer.new(events, params: { current_user: }).as_json.map(&:deep_symbolize_keys).each do |event|
+      event[:created_at] = event[:created_at].to_time.in_time_zone(viewer_time_zone).iso8601
+    end
   end
 end

@@ -1,0 +1,36 @@
+<%# No sprint is running: start a planned one right here, or go planning.
+    locals: team_path, planned_sprints, can_update %>
+<section class="rounded-xl border border-gray-200 bg-white p-6">
+  <%= render 'shared/empty_state', icon: :sprint_planned,
+        title: t('teams.dashboard.sprint_tickets.no_active'),
+        description: t('teams.dashboard.sprint_tickets.no_active_hint') %>
+
+  <% if planned_sprints.any? %>
+    <ul class="mt-6 divide-y divide-gray-100 border-t border-gray-100">
+      <% planned_sprints.each do |sprint| %>
+        <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div class="min-w-0">
+            <%= link_to sprint.title, team_sprint_path(team_path, sprint),
+                  class: 'break-words text-sm font-medium text-gray-900 hover:text-(--color-primary)',
+                  data: { turbo_frame: '_top' } %>
+            <% if sprint_date_range(sprint).present? %>
+              <div class="mt-0.5 inline-flex items-center gap-1 text-xs text-gray-500"><%= remix_icon(:calendar) %><%= sprint_date_range(sprint) %></div>
+            <% end %>
+          </div>
+          <% if can_update %>
+            <%= button_to start_team_sprint_path(team_path, sprint), method: :post,
+                  class: 'btn btn-sm btn-primary',
+                  form: { data: { turbo_confirm: t('sprints.start_confirm_html', title: sprint.title) } } do %>
+              <%= remix_icon(:sprint_start, extra_class: 'mr-1') %><span><%= t('sprints.actions.start') %></span>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="mt-6 flex flex-wrap items-center gap-3">
+    <%= link_to t('sprints.planning.title'), team_sprints_planning_path(team_path), class: 'btn btn-md btn-secondary' %>
+    <%= link_to t('teams.mid_bar.sprints.all'), team_home_sprints_path(team_path), class: 'btn btn-md btn-ghost' %>
+  </div>
+</section>

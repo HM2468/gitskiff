@@ -1,0 +1,17 @@
+<%# A segmented filter row: one link per chip, the active one filled black
+    (the same btn-black / btn-outline pair as the branch list tabs).
+    locals:
+      chips - Array of { label:, url:, count: (optional), active: (optional) }
+      label - accessible name of the group %>
+<nav class="flex flex-wrap items-center gap-1" aria-label="<%= label %>">
+  <% chips.each do |chip| %>
+    <% active = chip[:active] %>
+    <%= link_to chip[:url], class: "btn btn-sm #{active ? 'btn-black' : 'btn-outline'}",
+          aria: { current: (active ? 'page' : nil) } do %>
+      <span><%= chip[:label] %></span>
+      <% if chip.key?(:count) %>
+        <span class="ml-1.5 text-xs tabular-nums <%= active ? 'text-gray-300' : 'text-gray-400' %>"><%= chip[:count] %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+</nav>

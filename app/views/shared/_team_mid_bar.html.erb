@@ -1,8 +1,7 @@
 <% team_path = team.complete_path.presence || team.path %>
 <% active_scope = scope.to_s.presence || 'home' %>
 
-<% overview = active_scope == 'home' && !@open_pr_count.nil? %>
-<aside class="gs-sidebar-panel relative z-20 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6 space-y-5 <%= 'gs-team-home-overview' if overview %>">
+<aside class="gs-sidebar-panel relative z-20 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6 space-y-5">
   <div class="flex flex-col items-center text-center">
     <%= render 'shared/team_mid_bar_avatar',
           team: team,
@@ -12,8 +11,15 @@
     <% end %>
   </div>
 
+  <%# Team home: the tabs switch the main area; every tab is team data only %>
   <% if active_scope == 'home' %>
-    <%= render 'team_home/mid_bar', team_path:, count: @open_pr_count if overview %>
+    <% items = [
+      { sub: 'activity',       icon: :time_line,                     label: t('teams.mid_bar.home.activity'),       path: team_home_path(team_path) },
+      { sub: 'pull_requests',  icon: :pr,                            label: t('teams.mid_bar.home.pull_requests'),  path: team_home_pull_requests_path(team_path), count: @open_pr_count },
+      { sub: 'sprint_tickets', icon_asset: 'icons/sprint-active.svg', label: t('teams.mid_bar.home.sprint_tickets'), path: team_home_sprint_tickets_path(team_path), count: @sprint_ticket_count },
+      { sub: 'trends',         icon: :insights,                      label: t('teams.mid_bar.home.trends'),         path: team_home_trends_path(team_path) },
+    ] %>
+    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @home_tab %>
 
   <% elsif active_scope == 'repos' %>
     <%= render 'repos/overview', overview: @repo_overview if @repo_overview %>

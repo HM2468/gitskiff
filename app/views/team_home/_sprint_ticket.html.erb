@@ -1,0 +1,36 @@
+<%# One ticket in a column of the team home sprint board — read-only, the
+    whole card links into the ticket page.
+    locals: ticket, overdue_ids (Set) %>
+<% priority = ticket.ticket_type&.ticket_priorities&.find { |p| p.level == ticket.priority_id }
+   state    = ticket.ticket_state %>
+<li>
+  <%= link_to ticket_route(:show, ticket), class: 'block px-4 py-3 hover:bg-gray-50', data: { turbo_frame: '_top' } do %>
+    <div class="flex items-start gap-2">
+      <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full" style="background-color: <%= priority&.color.presence || '#8C92A4' %>"
+            title="<%= priority&.display_name || t('teams.dashboard.charts.no_priority') %>"></span>
+      <span class="min-w-0 flex-1 break-words text-sm font-medium text-gray-900"><%= ticket.title %></span>
+    </div>
+    <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-4 text-xs text-gray-500">
+      <span class="font-mono">#<%= ticket.ident %></span>
+      <span class="inline-flex min-w-0 items-center gap-1">
+        <span class="h-2 w-2 flex-shrink-0 rounded-full" style="background-color: <%= state&.color.presence || '#8C92A4' %>"></span>
+        <span class="truncate" title="<%= state&.display_title %>"><%= state&.display_title %></span>
+      </span>
+      <% if overdue_ids.include?(ticket.id) %>
+        <span class="inline-flex items-center gap-0.5 font-medium text-red-600">
+          <%= remix_icon(:error_warning, extra_class: 'text-sm') %><%= t('teams.dashboard.sprint_tickets.overdue') %>
+        </span>
+      <% end %>
+    </div>
+    <div class="mt-1.5 flex items-center gap-1.5 pl-4 text-xs text-gray-500">
+      <% if ticket.assignee.present? %>
+        <%= render 'shared/avatar', subject: ticket.assignee, size: :xs, link: false %>
+        <span class="truncate"><%= ticket.assignee.name.presence || ticket.assignee.username %></span>
+      <% else %>
+        <span class="inline-flex items-center gap-0.5 text-gray-400">
+          <%= remix_icon(:user, extra_class: 'text-sm') %><%= t('tickets.form.unassigned') %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+</li>

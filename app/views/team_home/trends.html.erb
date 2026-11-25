@@ -1,0 +1,39 @@
+<% content_for :title, "#{@team.name} · #{t('teams.mid_bar.home.trends')}" %>
+<% content_for :sidebar_tab, 'home' %>
+<% team_path = @team.complete_path.presence || @team.path %>
+
+<main class="mx-auto w-full max-w-7xl space-y-6 px-6 py-6 lg:px-8">
+  <h1 class="page-title"><%= t('teams.mid_bar.home.trends') %></h1>
+
+  <section class="space-y-3">
+    <h2 class="text-base font-semibold text-gray-900"><%= t('teams.dashboard.charts.current_status') %></h2>
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <%= render 'team_home/work_chart', title: t('teams.dashboard.charts.ticket_phases'),
+            rows: ticket_phase_rows(team_path, @dashboard[:ticket_phases]) %>
+      <%= render 'team_home/work_chart', title: t('teams.dashboard.charts.ticket_priorities'),
+            rows: ticket_priority_rows(team_path, @dashboard[:ticket_priorities]) %>
+      <%= render 'team_home/work_chart', title: t('teams.dashboard.charts.workload'),
+            rows: workload_rows(team_path, @dashboard[:workload]) %>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-base font-semibold text-gray-900"><%= t('teams.dashboard.charts.recent_activity') %></h2>
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div class="xl:col-span-2">
+        <%= render 'team_home/chart_card',
+              title: t('teams.dashboard.charts.ticket_trend'),
+              subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),
+              config: ticket_trend_chart(@dashboard[:ticket_trend]),
+              has_data: (@dashboard[:ticket_trend][:created] + @dashboard[:ticket_trend][:closed]).any?(&:positive?) %>
+      </div>
+      <%= render 'team_home/code_activity', activity: @dashboard[:code_activity] %>
+      <%= render 'team_home/chart_card',
+            title: t('teams.dashboard.charts.pr_trend'),
+            subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),
+            config: pr_trend_chart(@dashboard[:pr_trend]),
+            has_data: (@dashboard[:pr_trend][:opened] + @dashboard[:pr_trend][:merged]).any?(&:positive?),
+            height: 'h-56' %>
+    </div>
+  </section>
+</main>

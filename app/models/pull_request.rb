@@ -257,6 +257,36 @@ class PullRequest < ActiveRecord::Base
   scope :with_merge_status,     ->(*s) { where(merge_status: s.flatten.map(&:to_s)) }
   scope :with_check_state,      ->(*s) { where(check_state: s.flatten.map { |v| check_states[v.to_s] }) }
 
+  # A PR nobody touched for this long shows up in the team's stale chip
+  STALE_AFTER = 7.days
+
+  scope :stale, -> { where('pull_requests.updated_at < ?', STALE_AFTER.ago) }
+  # The head commit has a failed check: the latest run of one of its checks
+  # — picked per check name like Cicd::CheckResults.latest and the merge
+  # gate — completed with a conclusion that does not pass. The head sha is
+  # the pr_info column (PullRequest#head_sha falls back to Git); results
+  # never carry over from an older commit.
+  scope :checks_failed, -> {
+    left_joins(:pr_info).where(<<~SQL.squish, passing: Checks::Run::PASSING_CONCLUSIONS)
+      EXISTS (
+        SELECT 1 FROM check_runs
+        WHERE check_runs.repo_id = pull_requests.repo_id
+          AND check_runs.head_sha = pr_infos.head_commit_sha
+          AND check_runs.kind = 'check'
+          AND check_runs.status = 'completed'
+          AND check_runs.conclusion NOT IN (:passing)
+          AND check_runs.id = (
+            SELECT latest.id FROM check_runs latest
+            WHERE latest.repo_id = check_runs.repo_id
+              AND latest.head_sha = check_runs.head_sha
+              AND latest.check_key = check_runs.check_key
+            ORDER BY latest.execution_created_at DESC, latest.attempt DESC, latest.id DESC
+            LIMIT 1
+          )
+      )
+    SQL
+  }
+
   scope :with_public, -> {
     joins('INNER JOIN repos as proj ON proj.id = "pull_requests".repo_id')
       .where('proj.visibility = ?', 'public')

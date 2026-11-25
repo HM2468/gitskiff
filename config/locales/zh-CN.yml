@@ -2631,16 +2631,25 @@ zh-CN:
         new_sprint: 新建迭代
         new_ticket: 新建工单
         planning: 迭代规划
+      activity:
+        empty: 还没有动态
+        empty_hint: 团队的代码推送、PR、工单和文档变更都会出现在这里。
+        filter_label: 动态类型
+        kinds:
+          all: 全部
+          knowledge_base: 知识库
+          pull_request: PR
+          push: 推送
+          ticket: 工单
       charts:
         closed: 关闭
         code_activity: 代码推送
-        code_activity_period: "最近 %{days} 天 · 今天：%{today}"
-        current_status: 当前状态
-        recent_activity: 近期活动
-        no_activity: 此时间范围内暂无活动
+        code_activity_period: 最近 %{days} 天 · 今天：%{today}
         created: 新建
+        current_status: 当前状态
         last_days: 近 %{count} 天
         last_weeks: 近 %{count} 周
+        no_activity: 此时间范围内暂无活动
         no_data: 暂无数据
         no_priority: 无优先级
         open_tickets: 未完成工单
@@ -2648,6 +2657,7 @@ zh-CN:
         pr_opened: 新建
         pr_trend: Pull Request 趋势
         pushes: 推送次数
+        recent_activity: 近期活动
         ticket_phases: 工单状态分布
         ticket_priorities: 未完成工单优先级
         ticket_trend: 工单趋势
@@ -2657,7 +2667,6 @@ zh-CN:
         active_members: 近 30 天 %{count} 人活跃
         active_repos: 近 30 天 %{count} 个活跃
         merged_prs: 近 30 天合并 %{count} 个
-        open_prs: 待合并 Pull Request
         open_tickets: 未完成工单
         tickets_overdue: 共 %{total} 个 · %{count} 个逾期
       mid_bar:
@@ -2668,13 +2677,38 @@ zh-CN:
         repos: 仓库
         sprints: 迭代
       pull_requests:
-        repository: 仓库
-        author: 作者
-        all_repositories: 全部仓库
         all_authors: 全部作者
-        filter: 筛选
+        all_repositories: 全部仓库
+        author: 作者
+        chips:
+          all: 全部
+          failed_checks: CI 失败
+          review_requested: 待评审
+          stale: 7 天未更新
         clear_filters: 清除筛选
         empty: 暂无符合条件的开放 PR
+        filter: 筛选
+        filter_label: PR 筛选
+        repository: 仓库
+      sprint_tickets:
+        filter_label: 工单筛选
+        filters:
+          all: 全部
+          overdue: 逾期
+          unassigned: 未分配
+        no_active: 没有进行中的迭代
+        no_active_hint: 启动一个已规划的迭代，或到待办规划中安排工作。
+        no_match: 没有符合筛选条件的工单
+        overdue: 逾期
+        phases:
+          closed: 已完成
+          open: 待处理
+          progressing: 进行中
+          rejected: 已拒绝
+        plan_hint: 这个迭代还没有工单。
+        sprint_label: 迭代
+        unfinished: 个未完成
+        view_all: 查看该迭代的全部工单
       tickets:
         actions: 操作
         all_assignees: 全部负责人
@@ -2687,7 +2721,7 @@ zh-CN:
         clear_search: 清除搜索
         clear_state: 清除状态筛选
         clear_ticket_type: 清除工单类型筛选
-        clear_work_filter: "清除「%{filter}」筛选"
+        clear_work_filter: 清除「%{filter}」筛选
         copy_link: 复制链接
         delete_forever: 永久删除
         delete_forever_confirm_html: 确定要永久删除<em><strong>%{title}</strong></em>吗？此操作无法撤销。
@@ -2721,7 +2755,6 @@ zh-CN:
         subject: 标题
         type: 类型
         unassigned: 未指派
-      title: 工作台
       total: 共 %{count} 个
     dropdown:
       errors:
@@ -2785,6 +2818,11 @@ zh-CN:
         other: 共 %{count} 名成员
       you: 我
     mid_bar:
+      home:
+        activity: 团队最近动态
+        pull_requests: 开启的 PR
+        sprint_tickets: 迭代中的工单
+        trends: 趋势统计图
       knowledge_base:
         all: 全部文档
         desc: 集中沉淀团队文档、决策记录和协作规范。

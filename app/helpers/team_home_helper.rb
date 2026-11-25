@@ -18,6 +18,13 @@ module TeamHomeHelper
     'rejected'    => '#d1d5db'
   }.freeze
 
+  # The current page URL with the given query parameters changed and the page
+  # number dropped — the links of a filter chip row (shared/filter_chips).
+  # A nil value removes the parameter.
+  def filter_url(**changes)
+    url_for(request.query_parameters.merge(changes.stringify_keys).except('page'))
+  end
+
   def ticket_trend_chart(trend)
     {
       type: 'line',

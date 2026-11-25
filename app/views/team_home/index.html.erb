@@ -1,39 +1,24 @@
-<% content_for :title, "#{@team.name} · #{t('teams.dashboard.title')}" %>
+<% content_for :title, "#{@team.name} · #{t('teams.mid_bar.home.activity')}" %>
 <% content_for :sidebar_tab, 'home' %>
 
-<% team_path = @team.complete_path.presence || @team.path %>
-<%= turbo_frame_tag 'team_home_main', class: 'block', data: { turbo_action: 'advance' } do %>
-  <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 space-y-6">
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold text-gray-900"><%= t('teams.dashboard.charts.current_status') %></h2>
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <%= render 'team_home/work_chart', title: t('teams.dashboard.charts.ticket_phases'),
-              rows: ticket_phase_rows(team_path, @dashboard[:ticket_phases]) %>
-        <%= render 'team_home/work_chart', title: t('teams.dashboard.charts.ticket_priorities'),
-              rows: ticket_priority_rows(team_path, @dashboard[:ticket_priorities]) %>
-        <%= render 'team_home/work_chart', title: t('teams.dashboard.charts.workload'),
-              rows: workload_rows(team_path, @dashboard[:workload]) %>
-      </div>
-    </section>
+<main class="mx-auto w-full max-w-7xl space-y-5 px-6 py-6 lg:px-8">
+  <h1 class="page-title"><%= t('teams.mid_bar.home.activity') %></h1>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold text-gray-900"><%= t('teams.dashboard.charts.recent_activity') %></h2>
-      <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <div class="xl:col-span-2">
-          <%= render 'team_home/chart_card',
-                title: t('teams.dashboard.charts.ticket_trend'),
-                subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),
-                config: ticket_trend_chart(@dashboard[:ticket_trend]),
-                has_data: (@dashboard[:ticket_trend][:created] + @dashboard[:ticket_trend][:closed]).any?(&:positive?) %>
-        </div>
-        <%= render 'team_home/code_activity', activity: @dashboard[:code_activity] %>
-        <%= render 'team_home/chart_card',
-              title: t('teams.dashboard.charts.pr_trend'),
-              subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),
-              config: pr_trend_chart(@dashboard[:pr_trend]),
-              has_data: (@dashboard[:pr_trend][:opened] + @dashboard[:pr_trend][:merged]).any?(&:positive?),
-              height: 'h-56' %>
-      </div>
+  <%= render 'shared/filter_chips', label: t('teams.dashboard.activity.filter_label'),
+        chips: Activities::TeamFeedService::KINDS.map { |kind|
+          { label: t("teams.dashboard.activity.kinds.#{kind}"), count: @kind_counts[kind], active: @kind == kind,
+            url: filter_url(kind: (kind unless kind == 'all')) }
+        } %>
+
+  <% if @events.empty? %>
+    <%= render 'shared/empty_state', icon: :time_line,
+          title: t('teams.dashboard.activity.empty'),
+          description: (t('teams.dashboard.activity.empty_hint') if @kind == 'all') %>
+  <% else %>
+    <section class="min-w-0 rounded-xl border border-gray-200 bg-white p-5">
+      <%= render 'events/list' %>
     </section>
-  </main>
-<% end %>
+    <%= render 'shared/pagination', collection: @events_page,
+          options: { kind: (@kind unless @kind == 'all') }.compact, inline: true %>
+  <% end %>
+</main>

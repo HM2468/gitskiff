@@ -1,38 +1,46 @@
-<% content_for :title, "#{@team.name} · #{t('teams.dashboard.kpis.open_prs')}" %>
+<% content_for :title, "#{@team.name} · #{t('teams.mid_bar.home.pull_requests')}" %>
 <% content_for :sidebar_tab, 'home' %>
 <% team_path = @team.complete_path.presence || @team.path %>
 
-<%= turbo_frame_tag 'team_home_main', class: 'block', data: { turbo_action: 'advance' } do %>
-  <main class="mx-auto w-full max-w-7xl space-y-4 px-6 py-6 lg:px-8" data-team-home-open-prs>
-    <%= link_to t('teams.dashboard.title'), team_home_path(team_path), class: 'text-sm text-(--color-primary) hover:underline' %>
-    <h1 class="page-title"><%= t('teams.dashboard.kpis.open_prs') %></h1>
-    <%= form_with url: team_home_pull_requests_path(team_path), method: :get, class: 'flex flex-wrap items-end gap-3' do |form| %>
-      <div class="min-w-36">
-        <%= form.label :repo_id, t('teams.dashboard.pull_requests.repository'), class: 'form-label' %>
-        <%= form.select :repo_id, @repositories.map { |repo| [repo.name, repo.id] },
-              { include_blank: t('teams.dashboard.pull_requests.all_repositories'), selected: @pr_filters['repo_id'] },
-              class: 'form-input' %>
-      </div>
-      <div class="min-w-36">
-        <%= form.label :author_id, t('teams.dashboard.pull_requests.author'), class: 'form-label' %>
-        <%= form.select :author_id, @authors.map { |author| [author.name.present? ? "#{author.name} (@#{author.username})" : "@#{author.username}", author.id] },
-              { include_blank: t('teams.dashboard.pull_requests.all_authors'), selected: @pr_filters['author_id'] },
-              class: 'form-input' %>
-      </div>
-      <%= form.submit t('teams.dashboard.pull_requests.filter'), class: 'btn btn-md btn-secondary' %>
-      <% if @pr_filters.present? %>
-        <%= link_to t('teams.dashboard.pull_requests.clear_filters'), team_home_pull_requests_path(team_path), class: 'btn btn-md btn-ghost' %>
-      <% end %>
+<main class="mx-auto w-full max-w-7xl space-y-5 px-6 py-6 lg:px-8">
+  <h1 class="page-title"><%= t('teams.mid_bar.home.pull_requests') %></h1>
+
+  <%= render 'shared/filter_chips', label: t('teams.dashboard.pull_requests.filter_label'),
+        chips: Teams::OpenPullRequestsService::CHIPS.map { |chip|
+          { label: t("teams.dashboard.pull_requests.chips.#{chip}"), count: @chip_counts[chip], active: @chip == chip,
+            url: filter_url(chip: chip) }
+        } %>
+
+  <%= form_with url: team_home_pull_requests_path(team_path), method: :get, class: 'flex flex-wrap items-end gap-3' do |form| %>
+    <%= hidden_field_tag :chip, @chip if @chip != 'all' %>
+    <div class="min-w-36">
+      <%= form.label :repo_id, t('teams.dashboard.pull_requests.repository'), class: 'form-label' %>
+      <%= form.select :repo_id, @repositories.map { |repo| [repo.name, repo.id] },
+            { include_blank: t('teams.dashboard.pull_requests.all_repositories'), selected: @pr_filters[:repo_id] },
+            class: 'form-input' %>
+    </div>
+    <div class="min-w-36">
+      <%= form.label :author_id, t('teams.dashboard.pull_requests.author'), class: 'form-label' %>
+      <%= form.select :author_id, @authors.map { |author| [author.name.present? ? "#{author.name} (@#{author.username})" : "@#{author.username}", author.id] },
+            { include_blank: t('teams.dashboard.pull_requests.all_authors'), selected: @pr_filters[:author_id] },
+            class: 'form-input' %>
+    </div>
+    <%= form.submit t('teams.dashboard.pull_requests.filter'), class: 'btn btn-md btn-secondary' %>
+    <% if @pr_filters.present? %>
+      <%= link_to t('teams.dashboard.pull_requests.clear_filters'), filter_url(repo_id: nil, author_id: nil), class: 'btn btn-md btn-ghost' %>
     <% end %>
-    <% if @pull_requests.any? %>
-      <ul class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
-        <%= render partial: 'pull_requests/pr_row', collection: @pull_requests, as: :pr,
-              locals: { show_repo: true, turbo_frame: '_top' } %>
-      </ul>
-      <%= render 'shared/pagination', collection: @pull_requests,
-            options: @pr_filters.merge(request.query_parameters.slice('per_page')), inline: true %>
-    <% else %>
+  <% end %>
+  <% if @pull_requests.any? %>
+    <ul class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+      <%= render partial: 'pull_requests/pr_row', collection: @pull_requests, as: :pr,
+            locals: { show_repo: true, turbo_frame: '_top' } %>
+    </ul>
+    <%= render 'shared/pagination', collection: @pull_requests,
+          options: request.query_parameters.slice('repo_id', 'author_id', 'per_page')
+                             .merge('chip' => (@chip unless @chip == 'all')).compact, inline: true %>
+  <% else %>
+    <div class="rounded-lg border border-gray-200 bg-white">
       <%= render 'shared/empty_state', icon: :pr, title: t('teams.dashboard.pull_requests.empty') %>
-    <% end %>
-  </main>
-<% end %>
+    </div>
+  <% end %>
+</main>

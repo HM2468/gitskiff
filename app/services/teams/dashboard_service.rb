@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Teams
-  # Team dashboard charts and open pull requests, limited to the repos and
-  # tickets the current member can read.
+  # Team home data: the trend charts and the open pull requests, limited to
+  # the repos and tickets the current member can read.
   class DashboardService
     TREND_WEEKS   = 12
     ACTIVITY_DAYS = 30
@@ -45,6 +45,11 @@ module Teams
     end
 
     def open_pull_requests = pull_requests.opened
+
+    # Unfinished tickets of the active sprints — the team home mid-bar count
+    def unfinished_sprint_tickets
+      tickets.not_finished.where(sprint_id: team.sprints.active.select(:id))
+    end
 
     private
 

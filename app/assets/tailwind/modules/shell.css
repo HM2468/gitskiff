@@ -80,11 +80,6 @@
   color: var(--color-primary);
 }
 
-.gs-namespace-shell:has(#team_home_main [data-team-home-open-prs]) .gs-team-home-open-prs-link {
-  background-color: var(--color-primary-subtle);
-  color: var(--color-primary);
-}
-
 .gs-sidebar-panel .selected-tab::before {
   left: auto;
   right: 0;
@@ -213,9 +208,6 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   .gs-namespace-shell > .gs-workspace-content {
     grid-column: 2;
     grid-row: 2;
-  }
-  .gs-namespace-shell > .gs-sidebar-panel.gs-team-home-overview:not(#gs-namespace-sidebar) {
-    max-height: none;
   }
   .gs-repo-body {
     flex-direction: column;

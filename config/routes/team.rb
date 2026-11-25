@@ -52,11 +52,14 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   patch  'sprints/:id',          to: 'team_sprints#update',       as: :team_sprint_update,   constraints: { id: /\d+/ }
   delete 'sprints/:id',          to: 'team_sprints#destroy',      as: :delete_team_sprint,   constraints: { id: /\d+/ }
 
-  # Team home routes — /:team/home/*
+  # Team home routes — /:team/home/* (activity stream, open pull requests,
+  # sprint tickets, trends)
   scope 'home' do
     get    '/',                    to: 'team_home#index',                as: :team_home
     get    'code_activity',        to: 'team_home#legacy_code_activity'
     get    'pull_requests',        to: 'team_home#pull_requests',        as: :team_home_pull_requests
+    get    'sprint_tickets',       to: 'team_home#sprint_tickets',       as: :team_home_sprint_tickets
+    get    'trends',               to: 'team_home#trends',               as: :team_home_trends
     get    'repos',                to: 'team_repositories#index',        as: :team_home_repos
     get    'tickets',              to: 'team_tickets#index',             as: :team_home_tickets
     get    'knowledge_base',       to: 'team_knowledge_bases#index',     as: :team_home_knowledge_base
