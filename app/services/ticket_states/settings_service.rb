@@ -5,6 +5,15 @@ module TicketStates
     DEFAULT_COLOR = '#8C92A4'
     DEFAULT_ICON  = 'state-open'
 
+    class RowError < ArgumentError
+      attr_reader :row
+
+      def initialize(message, row)
+        super(message)
+        @row = row
+      end
+    end
+
     def index_payload
       reset_schema_cache!
 
@@ -62,7 +71,7 @@ module TicketStates
 
       set = find_team_custom_set!(set_id)
 
-      ActiveRecord::Base.transaction do
+      set.with_lock do
         update_custom_set!(set)
       end
     end
@@ -71,9 +80,12 @@ module TicketStates
       reset_schema_cache!
 
       set = find_team_custom_set!(set_id)
-      raise ArgumentError, I18n.t('teams.settings.ticket_state.cannot_delete_in_use') if set_in_use?(set)
+      set.with_lock do
+        raise ArgumentError, I18n.t('teams.settings.ticket_state.cannot_delete_in_use') if set_in_use?(set)
 
-      set.destroy!
+        ensure_states_unused!(set.ticket_state_ids)
+        set.destroy!
+      end
     end
 
     private
@@ -177,13 +189,37 @@ module TicketStates
       rows = custom_state_rows
       raise ArgumentError, I18n.t('teams.settings.ticket_state.at_least_one') if rows.blank?
 
-      attrs_list = rows.map { |attrs| normalize_state_row(attrs) }
+      attrs_list = rows.map { |_, attrs| normalize_state_row(attrs) }
       assert_every_phase_present!(attrs_list)
 
-      set.ticket_states.delete_all
-      attrs_list.each_with_index do |attrs, index|
-        set.ticket_states.create!(attrs.merge(serial: index, is_system: false))
+      existing = set.ticket_states.lock.index_by(&:id)
+      ids = rows.filter_map { |_, attrs| attrs[:id].presence }.map { |id| Integer(id.to_s, 10, exception: false) }
+      unless ids.uniq == ids && ids.all? { |id| existing.key?(id) }
+        raise ArgumentError, I18n.t('teams.settings.ticket_state.invalid_preset')
       end
+
+      rows.each_with_index do |(row, input), index|
+        state = input[:id].present? ? existing.delete(input[:id].to_i) : set.ticket_states.build
+        attributes = attrs_list[index].merge(serial: index, is_system: false)
+        attributes.delete(:icon) if state.persisted? && input[:icon].blank?
+        state.assign_attributes(attributes)
+        ensure_states_unused!([state.id]) if state.persisted? && state.phase_changed?
+        state.save!
+      rescue ActiveRecord::RecordInvalid => error
+        raise RowError.new(error.record.errors.full_messages.to_sentence, row)
+      end
+      ensure_states_unused!(existing.keys)
+      existing.each_value(&:destroy!)
+    end
+
+    def ensure_states_unused!(ids)
+      return if ids.empty?
+
+      history = OperateLog.where(change_type: 'TicketState')
+      return unless Ticket.where(state_id: ids).exists? ||
+                    history.where(before_change_id: ids).or(history.where(after_change_id: ids)).exists?
+
+      raise ArgumentError, I18n.t('teams.settings.ticket_state.state_in_use')
     end
 
     def normalize_state_row(attrs)
@@ -237,9 +273,9 @@ module TicketStates
       states = params[:states]
       return [] unless states.respond_to?(:permit!)
 
-      states.permit!.to_h.values
-            .map(&:with_indifferent_access)
-            .select { |attrs| attrs[:title].to_s.strip.present? }
+      states.permit!.to_h.filter_map do |index, attrs|
+        [index, attrs.with_indifferent_access] if attrs.respond_to?(:with_indifferent_access)
+      end
     end
   end
 end

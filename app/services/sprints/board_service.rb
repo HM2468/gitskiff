@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Sprints
-  # Read-only board of the tickets in the team's active sprints (team home
-  # "Sprint tickets" tab): one sprint at a time, its tickets grouped by state
-  # phase and narrowed by a filter. Moving tickets stays on the planning page.
+  # Tickets in one active sprint, grouped by phase and narrowed by a filter.
   # zone (in params): the viewer's time zone, for "overdue" day boundaries.
   class BoardService < Service::TeamBase
     include PageSizes
@@ -39,20 +37,43 @@ module Sprints
       filter       = FILTERS.include?(params[:filter]) ? params[:filter] : 'all'
       overdue_ids  = tickets.overdue_tickets(today).ids.to_set
       filtered     = filter_scope(tickets, filter, today)
+      columns = PHASES.to_h do |phase|
+        rows = filtered.joins(:ticket_state).where(ticket_states: { phase: })
+                       .includes(:ticket_state, :assignee, :repo, ticket_type: :ticket_priorities)
+                       .order(Arel.sql('tickets.priority_id DESC NULLS LAST'), id: :asc)
+                       .limit(COLUMN_LIMIT + 1).to_a
+        [phase, { tickets: sort_overdue_first(rows.first(COLUMN_LIMIT), overdue_ids), overflow: rows.size > COLUMN_LIMIT }]
+      end
+      movable_ids = columns.values.flat_map { |column| column[:tickets] }
+                           .select { |ticket| can?(current_user, :update_main, ticket) }.map(&:id).to_set
       {
         filter:,
         # { phase => ticket count }, the breakdown the sprint cards render
         phase_counts: tickets.joins(:ticket_state).group('ticket_states.phase').count,
         filter_counts: FILTERS.index_with { |value| filter_scope(tickets, value, today).count },
         overdue_ids:,
-        columns: PHASES.to_h do |phase|
-          rows = filtered.joins(:ticket_state).where(ticket_states: { phase: })
-                          .includes(:ticket_state, :assignee, :repo, ticket_type: :ticket_priorities)
-                          .order(Arel.sql('tickets.priority_id DESC NULLS LAST'), id: :asc)
-                          .limit(COLUMN_LIMIT + 1).to_a
-          [ phase, { tickets: sort_overdue_first(rows.first(COLUMN_LIMIT), overdue_ids), overflow: rows.size > COLUMN_LIMIT } ]
-        end
+        columns:,
+        movable_ids:,
+        open_children_counts: open_children_counts(movable_ids)
       }
+    end
+
+    def open_children_counts(ids)
+      return {} if ids.empty?
+
+      query = Ticket.sanitize_sql_array([<<~SQL, ids.to_a, TicketAttributes::UNFINISHED_PHASES])
+        WITH RECURSIVE descendants(root_id, id) AS (
+          SELECT parent_id, id FROM tickets WHERE parent_id IN (?)
+          UNION ALL
+          SELECT descendants.root_id, tickets.id FROM tickets JOIN descendants ON tickets.parent_id = descendants.id
+        )
+        SELECT descendants.root_id, COUNT(*) FROM descendants
+        JOIN tickets ON tickets.id = descendants.id
+        JOIN ticket_states ON ticket_states.id = tickets.state_id
+        WHERE ticket_states.phase IN (?)
+        GROUP BY descendants.root_id
+      SQL
+      Ticket.connection.select_rows(query).to_h
     end
 
     def visible_tickets = TeamPolicy::Scope.new(current_user, team).resolve_tickets

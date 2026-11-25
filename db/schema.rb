@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1281,7 +1281,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_000001) do
     t.datetime "created_at", null: false
     t.string "icon", limit: 64, default: "state-open", null: false
     t.boolean "is_system", default: false, null: false
-    t.string "phase", limit: 32, default: "open", null: false
+    t.string "phase", limit: 32, default: "not_started", null: false
     t.integer "serial"
     t.boolean "state_to_any", default: true, null: false
     t.bigint "ticket_state_set_id", null: false
@@ -1584,6 +1584,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_000001) do
   add_foreign_key "ticket_types", "ticket_priority_sets"
   add_foreign_key "ticket_types", "ticket_state_sets"
   add_foreign_key "tickets", "sprints"
+  add_foreign_key "tickets", "ticket_states", column: "state_id"
   add_foreign_key "tickets", "ticket_types", column: "field_set_id"
   add_foreign_key "web_hooks", "users", column: "creator_id"
 end

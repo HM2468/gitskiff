@@ -11,20 +11,23 @@ module TicketStates
     def transfer_to_team(tickets)
       return if @team.blank?
 
-      remap_states_by_phase(tickets, @team.effective_states)
+      remap_states_by_phase(tickets, @team.effective_states.first&.ticket_state_set)
     end
 
     def transfer_out_team(tickets)
-      remap_states_by_phase(tickets, ::TicketState.for_set(::TicketAttributes::STATE_KANBAN))
+      remap_states_by_phase(tickets, TicketStateSet.find_by(id: TicketAttributes::STATE_KANBAN))
     end
 
     private
 
-    def remap_states_by_phase(tickets, target_states)
+    def remap_states_by_phase(tickets, target_set)
       tickets = tickets.all
-      return if tickets.empty?
+      return if target_set.nil? || tickets.empty?
 
-      target_states.index_by(&:phase).each do |phase, target_state|
+      TicketAttributes::STATE_PHASES.each do |phase|
+        target_state = target_set.entry_state(phase)
+        next unless target_state
+
         tickets.joins(:ticket_state)
                .where(ticket_states: { phase: })
                .update_all(state_id: target_state.id)

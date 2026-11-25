@@ -34,6 +34,7 @@ class TicketState < ActiveRecord::Base
   enum :phase, TicketAttributes::STATE_PHASES.index_with(&:itself), prefix: :phase, validate: true
   validates :color, presence: true
   validate  :title_xor_i18n_key
+  validate  :title_not_a_phase_name
 
   before_destroy :guard_system
   before_update  :guard_system_core
@@ -56,6 +57,17 @@ class TicketState < ActiveRecord::Base
   end
 
   private
+
+  def title_not_a_phase_name
+    return if is_system? || title.blank?
+
+    reserved = I18n.available_locales.any? do |locale|
+      TicketAttributes::STATE_PHASES.any? do |phase|
+        I18n.t("ticket_phases.#{phase}", locale:).strip.casecmp?(title.strip)
+      end
+    end
+    errors.add(:title, :reserved_phase_name, title:) if reserved
+  end
 
   def title_xor_i18n_key
     errors.add(:base, 'title or title_i18n_key must be present') if title.blank? && title_i18n_key.blank?

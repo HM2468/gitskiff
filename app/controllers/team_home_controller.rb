@@ -16,7 +16,7 @@ class TeamHomeController < ApplicationController
   before_action { @home_tab = action_name == 'index' ? 'activity' : action_name }
   # Mid-bar counts; the tabs are full-page links, so they render on every visit
   before_action :set_mid_bar_counts
-  skip_before_action :set_mid_bar_counts, only: :legacy_code_activity
+  skip_before_action :set_mid_bar_counts, only: %i[legacy_code_activity change_sprint_ticket_phase]
   # The "Load more" batches render the feed partial only, no mid bar
   skip_before_action :set_mid_bar_counts, if: -> { params[:prev_id].present? }
 
@@ -76,6 +76,32 @@ class TeamHomeController < ApplicationController
     @filter_counts   = result.payload[:filter_counts]
     @overdue_ids     = result.payload[:overdue_ids]
     @columns         = result.payload[:columns]
+    @movable_ids     = result.payload[:movable_ids]
+    @open_children_counts = result.payload[:open_children_counts]
+  end
+
+  def change_sprint_ticket_phase
+    input = params.permit(:id, :sprint_id, :state_id, :phase, :confirmed, :confirmed_children)
+    result = Tickets::ChangePhaseService.new(@team, current_user, input).call
+    return render json: { error: result.message }, status: result.http_status unless result.success?
+
+    ticket = result.payload.fetch(:ticket)
+    sprint = @team.sprints.find(ticket.sprint_id)
+    visible_tickets = TeamPolicy::Scope.new(current_user, @team).resolve_tickets.where(sprint_id: sprint.id)
+    phase_counts = visible_tickets.joins(:ticket_state).group('ticket_states.phase').count
+    children = visible_tickets.where(id: result.payload[:resolved_child_ids]).phase_resolved
+                              .includes(:ticket_state, :assignee, :repo, ticket_type: :ticket_priorities)
+    cards = [ticket, *children]
+    overdue_ids = visible_tickets.where(id: cards.map(&:id)).overdue_tickets(LocalDay.today(viewer_time_zone)).ids.to_set
+    team_path = @team.complete_path.presence || @team.path
+    streams = cards.map do |card|
+      movable = can?(current_user, :update_main, card)
+      turbo_stream.replace("sprint_board_ticket_#{card.id}", partial: 'team_home/sprint_ticket',
+        locals: { ticket: card, overdue_ids:, movable:, open_children: movable ? card.descendants.not_finished.count : 0, team_path: })
+    end
+    streams << turbo_stream.replace('sprint_board_progress', partial: 'team_home/sprint_board_progress',
+                                     locals: { sprint:, phase_counts:, team_path: })
+    render turbo_stream: streams
   end
 
   # GET /:team/home/trends

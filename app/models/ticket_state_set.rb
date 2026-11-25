@@ -27,7 +27,8 @@ class TicketStateSet < ActiveRecord::Base
   SYSTEM_I18N_KEYS = [ KANBAN_I18N_KEY, SCRUM_I18N_KEY, LINEAR_I18N_KEY, REPO_ISSUE_I18N_KEY ].freeze
 
   belongs_to :team, optional: true
-  has_many :ticket_states, -> { order(:serial) }, dependent: :destroy
+  has_many :ticket_states, -> { order(:serial, :id) }, dependent: :destroy
+
   has_many :ticket_types
 
   validates :name, presence: true, unless: :is_system?
@@ -50,6 +51,8 @@ class TicketStateSet < ActiveRecord::Base
   scope :custom, -> { where(is_system: false).where.not(team_id: nil).order(:id) }
 
   before_destroy :guard_system
+
+  def entry_state(phase) = ticket_states.find { |state| state.phase == phase }
 
   def system?
     is_system?

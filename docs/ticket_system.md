@@ -2,6 +2,14 @@
 
 Ticket is the core **dynamic-schema model**. The `tickets` table holds only universal fields (title/description are field-backed via `cf_title`/`cf_description` + same-named accessors); per-type dynamic fields are defined in `ticket_types` → `fields` and stored in `field_values`.
 
+## Phase and state
+
+A **phase** is one of four lifecycle categories: Not started, Progressing, Resolved, or Rejected. The UI uses a phase icon and label for columns, groups, and filters.
+
+A **state** is a workflow step defined by the team, such as Backlog or In Review. Ticket cards show states as labels with colored dots. A ticket saves its state ID and derives its phase from that state.
+
+Each ticket type uses a state set. The first state in each phase is its default. Moving a ticket between board columns selects the default state for that ticket's type. Automatic transitions, such as closing from a merged pull request, use the same rule. The board counts both Resolved and Rejected tickets as finished.
+
 ## Association Chain
 
 ```

@@ -1,109 +1,39 @@
-<%# One active sprint of the team home sprint-tickets tab: progress header
-    (the same phase breakdown as the list-page sprint cards), then the tickets
-    in one column per state phase. Read-only — moving tickets is the planning
-    page's job.
-    locals: sprint, team_path, phase_counts ({ phase => count }), filter,
-            overdue_ids (Set), columns ({ phase => { tickets:, overflow: } }) %>
-<% total       = phase_counts.values.sum
-   done        = phase_counts['resolved'].to_i
-   in_progress = phase_counts['progressing'].to_i
-   todo        = phase_counts['not_started'].to_i
-   rejected    = phase_counts['rejected'].to_i
-   percent     = total.zero? ? 0 : (done * 100.0 / total).round
-   unfinished  = todo + in_progress
-   remaining   = sprint.remaining_days
-   duration    = (sprint.end_date - sprint.start_date).to_i + 1 if sprint.start_date && sprint.end_date
-   # Bar segments, legend and column headers share the phase colors (--phase-*)
-   segments    = [ [ done, 'resolved' ], [ in_progress, 'progressing' ], [ todo, 'not_started' ], [ rejected, 'rejected' ] ] %>
+<div data-controller="sprint-board modal"
+     data-sprint-board-sprint-id-value="<%= sprint.id %>"
+     data-sprint-board-failure-value="<%= t('teams.dashboard.sprint_tickets.phase_move.failed') %>"
+     data-sprint-board-reject-value="<%= t('teams.dashboard.sprint_tickets.phase_move.reject_hint') %>"
+     data-sprint-board-resolve-value="<%= t('teams.dashboard.sprint_tickets.phase_move.resolve_hint', count: '%{count}') %>"
+     class="space-y-4">
+  <%= render 'team_home/sprint_board_progress', sprint:, team_path:, phase_counts: %>
+  <%= render 'shared/second_confirm', title: t('teams.dashboard.sprint_tickets.phase_move.confirm_title'),
+        message: '', confirm_data: { action: 'click->sprint-board#confirm click->modal#close' } %>
 
-<section class="space-y-3 rounded-xl border border-gray-200 bg-white p-5">
-  <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-    <div class="min-w-0">
-      <div class="flex flex-wrap items-center gap-2">
-        <%= link_to sprint.title, team_sprint_path(team_path, sprint),
-              class: 'section-title break-words hover:text-(--color-primary)', data: { turbo_frame: '_top' } %>
-        <%= sprint_status_badge(sprint) %>
-      </div>
-      <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-        <% if sprint_date_range(sprint).present? %>
-          <span class="inline-flex items-center gap-1"><%= remix_icon(:calendar) %><%= sprint_date_range(sprint) %></span>
-        <% end %>
-        <% if duration %>
-          <span><%= t('sprints.card.duration', count: duration) %></span>
-        <% end %>
-        <% if remaining %>
-          <% if remaining >= 0 %>
-            <span class="font-medium <%= remaining <= 2 ? 'text-amber-600' : 'text-gray-600' %>"><%= t('sprints.days_remaining', count: remaining) %></span>
-          <% else %>
-            <span class="font-medium text-red-600"><%= t('sprints.days_overdue', count: -remaining) %></span>
-          <% end %>
-        <% end %>
-      </div>
-    </div>
-
-    <%# The distance to the finish line: how many tickets still stand between
-        the sprint and done %>
-    <div class="text-right">
-      <div class="text-xl font-semibold tabular-nums text-gray-900"><%= unfinished %></div>
-      <div class="text-xs text-gray-500"><%= t('teams.dashboard.sprint_tickets.unfinished') %></div>
-    </div>
-  </div>
-
-  <div>
-    <div class="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-gray-500">
-      <span><%= ticket_phase_label('resolved') %> <span class="font-medium tabular-nums text-gray-700"><%= done %></span> / <%= t('sprints.card.total') %> <span class="font-medium tabular-nums text-gray-700"><%= total %></span></span>
-      <span class="tabular-nums"><%= t('sprints.fields.progress') %> <%= percent %>%</span>
-    </div>
-    <div class="flex h-2 w-full overflow-hidden rounded-full bg-gray-100" role="progressbar"
-         aria-label="<%= t('sprints.fields.progress') %>" aria-valuenow="<%= percent %>" aria-valuemin="0" aria-valuemax="100">
-      <% if total.positive? %>
-        <% segments.each do |count, phase| %>
-          <% next unless count.positive? %>
-          <span class="phase-fill phase-<%= phase %>" style="width: <%= count * 100.0 / total %>%"></span>
-        <% end %>
-      <% end %>
-    </div>
-    <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
-      <% [ [ todo, 'not_started' ], [ in_progress, 'progressing' ], [ done, 'resolved' ], [ rejected, 'rejected' ] ].each do |count, phase| %>
-        <li class="inline-flex items-center gap-1.5">
-          <%= ticket_phase_tag(phase) %>
-          <span class="tabular-nums"><%= count %></span>
-        </li>
-      <% end %>
-    </ul>
-  </div>
-</section>
-
-<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-  <% columns.each do |phase, column| %>
-    <% next if phase == 'rejected' && column[:tickets].empty? %>
-    <section class="min-w-0 rounded-xl border border-gray-200 bg-white">
-      <header class="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
-        <h2 class="section-title"><%= ticket_phase_tag(phase) %></h2>
-        <span class="ml-auto text-xs tabular-nums text-gray-500">
-          <%= column[:tickets].size %><%= " / #{phase_counts[phase].to_i}" if filter != 'all' %>
-        </span>
-      </header>
-      <% if column[:tickets].empty? %>
-        <p class="px-4 py-8 text-center text-sm text-gray-400">
-          <% if filter == 'all' %>
-            <%= t('sprints.no_tickets') %>
-          <% else %>
-            <%= t('teams.dashboard.sprint_tickets.no_match') %>
-          <% end %>
-        </p>
-      <% else %>
-        <ul class="divide-y divide-gray-100">
-          <%= render partial: 'team_home/sprint_ticket', collection: column[:tickets], as: :ticket,
-                locals: { overdue_ids: } %>
-        </ul>
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-4">
+    <% columns.each do |phase, column| %>
+      <section class="min-w-0 rounded-xl border border-gray-200 bg-white">
+        <header class="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
+          <h2 class="section-title"><%= ticket_phase_tag(phase) %></h2>
+          <span class="ml-auto text-xs tabular-nums text-gray-500" data-phase-count><%= column[:tickets].size %></span>
+        </header>
+        <div class="relative">
+          <p class="pointer-events-none absolute inset-x-0 top-5 px-3 text-center text-sm text-gray-400 <%= 'hidden' if column[:tickets].any? %>" data-empty-phase>
+            <%= t("teams.dashboard.sprint_tickets.phase_move.#{phase == 'rejected' ? 'drop_rejected' : 'drop_ticket'}") %>
+          </p>
+          <ul class="min-h-20 divide-y divide-gray-100 rounded-b-xl"
+              data-sprint-board-target="column" data-phase="<%= phase %>">
+            <% column[:tickets].each do |ticket| %>
+              <%= render 'team_home/sprint_ticket', ticket:, team_path:, overdue_ids:,
+                    movable: movable_ids.include?(ticket.id), open_children: open_children_counts[ticket.id].to_i %>
+            <% end %>
+          </ul>
+        </div>
         <% if column[:overflow] %>
           <div class="border-t border-gray-100 px-4 py-2 text-center">
             <%= link_to t('teams.dashboard.sprint_tickets.view_all'), team_sprint_path(team_path, sprint),
                   class: 'text-sm text-(--color-primary) hover:underline', data: { turbo_frame: '_top' } %>
           </div>
         <% end %>
-      <% end %>
-    </section>
-  <% end %>
+      </section>
+    <% end %>
+  </div>
 </div>

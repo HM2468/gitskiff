@@ -85,7 +85,8 @@ class Sprint < ActiveRecord::Base
     total = total_count
     return 0 if total.zero?
 
-    completed_count.fdiv(total)
+    finished = tickets.active.joins(:ticket_state).where(ticket_states: { phase: TicketAttributes::FINISHED_PHASES }).count
+    finished.fdiv(total)
   end
 
   def remaining_days

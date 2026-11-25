@@ -123,8 +123,10 @@ class TicketType < ActiveRecord::Base
   alias_method :i18n_title, :display_name
 
   def first_not_started_state_id
-    ticket_states.phase_not_started.first&.id
+    entry_state('not_started')&.id
   end
+
+  def entry_state(phase) = ticket_state_set&.entry_state(phase)
 
   def resolved_state_ids
     ticket_states.phase_resolved.pluck(:id)

@@ -1,0 +1,46 @@
+# frozen_string_literal: true
+
+module Tickets
+  class ChangePhaseService < Service::TeamBase
+    def call
+      return failure(:forbidden, 403) unless can?(current_user, :read_sprint, team)
+
+      ticket = TeamPolicy::Scope.new(current_user, team).resolve_tickets.find(params[:id])
+      ticket.with_lock do
+        unless ticket.sprint_id && ticket.sprint_id.to_s == params[:sprint_id].to_s &&
+               team.sprints.active.exists?(id: ticket.sprint_id)
+          next failure(:not_found, 404)
+        end
+        next failure(:forbidden, 403) unless can?(current_user, :update_main, ticket)
+        next failure(:conflict, 409) unless ticket.state_id.to_s == params[:state_id].to_s
+
+        phase = params[:phase].to_s
+        next failure(:invalid_phase, 422) unless TicketAttributes::STATE_PHASES.include?(phase)
+        next success(payload: { ticket: }) if ticket.ticket_state&.phase == phase
+
+        target = ticket.ticket_type&.entry_state(phase)
+        next failure(:invalid_phase, 422) unless target
+        if phase == 'rejected' && params[:confirmed] != true
+          next failure(:confirmation_required, 422)
+        end
+        children = phase == 'resolved' ? ticket.descendants.not_finished.ids : []
+        if children.any?
+          next failure(:conflict, 409) unless params[:confirmed] == true &&
+                                             children.size == params[:confirmed_children].to_i
+        end
+
+        result = UpdateService.new(team, current_user, id: ticket.id, ticket: { state_id: target.id }).call
+        result.payload[:resolved_child_ids] = children if result.success?
+        result
+      end
+    rescue ActiveRecord::RecordNotFound
+      failure(:not_found, 404)
+    end
+
+    private
+
+    def failure(key, status)
+      error(I18n.t("teams.dashboard.sprint_tickets.phase_move.#{key}"), http_status: status)
+    end
+  end
+end

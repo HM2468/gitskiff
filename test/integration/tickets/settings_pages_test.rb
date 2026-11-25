@@ -113,14 +113,27 @@ class TicketSettingsPagesIntegrationTest < IntegrationTests::TestCase
     assert_equal I18n.t('teams.settings.ticket_state.phase_missing', phases: missing.join(', ')), flash[:alert]
     refute team.ticket_state_sets.exists?(name: "#{preset_name} partial"), 'every phase must be present'
 
-    put "#{settings}/ticket_state/#{set.id}", params: { preset_name: "#{preset_name} edited", states: state_rows('renamed') }
+    original_ids = set.ticket_state_ids
+    edited = state_rows('renamed')
+    original_ids.each_with_index { |id, index| edited.fetch(index.to_s)[:id] = id }
+    put "#{settings}/ticket_state/#{set.id}", params: { preset_name: "#{preset_name} edited", states: edited }
     assert_redirected_to "#{settings}/ticket_state"
     assert_equal "#{preset_name} edited", set.reload.name
     assert set.ticket_states.all? { |state| state.title.start_with?('renamed ') }
+    assert_equal original_ids, set.ticket_state_ids
 
     delete "#{settings}/ticket_state/#{set.id}"
     assert_redirected_to "#{settings}/ticket_state"
     refute TicketStateSet.exists?(set.id)
+  end
+
+  def test_reserved_phase_name_reports_the_affected_state_row
+    sign_in administrator
+    rows = state_rows('itest')
+    rows.fetch('0')[:title] = '  pRoGrEsSiNg  '
+    post "#{settings}/ticket_state", params: { preset_name: "itest reserved #{SecureRandom.hex(3)}", states: rows }, as: :json
+    assert_response :unprocessable_entity
+    assert_equal '0', response.parsed_body.fetch('row')
   end
 
   def test_state_set_used_by_a_type_cannot_be_deleted

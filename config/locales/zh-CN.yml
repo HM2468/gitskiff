@@ -18,6 +18,7 @@ zh-CN:
         title: 标题
     errors:
       messages:
+        reserved_phase_name: 「%{title}」是阶段名称，请换一个状态名。
         already_added_to_repo: 已添加到该仓库
         generate_fail: 不是有效的 OpenSSH 公钥——无法生成指纹
         is_forbidden_host: 指向了不允许访问的主机
@@ -2696,6 +2697,21 @@ zh-CN:
         filter_label: PR 筛选
         repository: 仓库
       sprint_tickets:
+        finished: 已结束
+        phase_move:
+          move_to: 移到%{phase}
+          move_ticket: 将工单 %{ticket} 移到其他阶段
+          confirm_title: 确认切换阶段
+          reject_hint: 确认拒绝这张工单？子工单的状态保持不变。
+          resolve_hint: 解决这张工单时，还会同时解决 %{count} 张未完成的子工单。
+          drop_ticket: 将工单拖到这里
+          drop_rejected: 将工单拖到这里以拒绝
+          conflict: 工单或子工单已被修改，正在刷新看板。
+          invalid_phase: 该工单无法移到此阶段。
+          confirmation_required: 请先确认是否拒绝此工单。
+          forbidden: 你没有权限修改这张工单的阶段。
+          not_found: 该工单已不在选中的进行中迭代。
+          failed: 无法移动工单。
         filter_label: 工单筛选
         filters:
           all: 全部
@@ -3114,6 +3130,9 @@ zh-CN:
         updated: 自定义优先级已更新。
       ticket_state:
         add_state: 添加状态
+        entry_state: 默认
+        entry_hint: 工单移到本阶段时会选用此状态，自动流转也使用它。
+        state_in_use: 此状态已被工单或历史记录使用，无法删除或更改所属阶段。
         at_least_one: 请至少添加一个自定义状态。
         cannot_delete_in_use: 该状态预设正在使用中，无法删除。
         color: 颜色

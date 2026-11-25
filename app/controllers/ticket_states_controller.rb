@@ -31,8 +31,13 @@ class TicketStatesController < ApplicationController
 
     respond_to do |format|
       format.html { redirect_to team_ticket_state_list_path(team_path), notice: t('teams.settings.ticket_state.created') }
-      format.json { render json: { message: t('teams.settings.ticket_state.created') } }
+      format.json do
+        flash[:notice] = t('teams.settings.ticket_state.created')
+        render json: { message: flash[:notice] }
+      end
     end
+  rescue TicketStates::SettingsService::RowError => e
+    render_state_row_error(e)
   rescue ActiveRecord::RecordInvalid => e
     message = e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_state.save_failed')
     respond_to do |format|
@@ -49,12 +54,21 @@ class TicketStatesController < ApplicationController
   def update
     settings_service.update!(params[:set_id])
 
-    redirect_to team_ticket_state_list_path(team_path), notice: t('teams.settings.ticket_state.updated')
+    respond_to do |format|
+      format.html { redirect_to team_ticket_state_list_path(team_path), notice: t('teams.settings.ticket_state.updated') }
+      format.json do
+        flash[:notice] = t('teams.settings.ticket_state.updated')
+        render json: { message: flash[:notice] }
+      end
+    end
+  rescue TicketStates::SettingsService::RowError => e
+    render_state_row_error(e)
+  rescue ActiveRecord::InvalidForeignKey
+    render_state_error(t('teams.settings.ticket_state.state_in_use'))
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to team_ticket_state_list_path(team_path),
-                alert: e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_state.save_failed')
+    render_state_error(e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_state.save_failed'))
   rescue ArgumentError => e
-    redirect_to team_ticket_state_list_path(team_path), alert: e.message
+    render_state_error(e.message)
   end
 
   def destroy
@@ -64,11 +78,24 @@ class TicketStatesController < ApplicationController
   rescue ActiveRecord::RecordNotDestroyed => e
     redirect_to team_ticket_state_list_path(team_path),
                 alert: e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_state.save_failed')
+  rescue ActiveRecord::InvalidForeignKey
+    redirect_to team_ticket_state_list_path(team_path), alert: t('teams.settings.ticket_state.state_in_use')
   rescue ArgumentError => e
     redirect_to team_ticket_state_list_path(team_path), alert: e.message
   end
 
   private
+
+  def render_state_row_error(error)
+    render_state_error(error.message, row: error.row)
+  end
+
+  def render_state_error(message, row: nil)
+    respond_to do |format|
+      format.html { redirect_to team_ticket_state_list_path(team_path), alert: message }
+      format.json { render json: { error: message, row: }, status: :unprocessable_entity }
+    end
+  end
 
   def find_team
     @team = Team.find_by(complete_path: params[:namespace]) || Team.find_by(path: params[:namespace])

@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "form", "methodField", "modalTitle", "presetNameInput", "rows", "row", "rowNumber", "submitLabel", "template"]
+  static targets = ["dialog", "form", "methodField", "modalTitle", "presetNameInput", "rows", "row", "rowNumber", "submitLabel", "template", "saveError"]
   static values = {
     toggleUrlTemplate: String,
     createUrl: String,
@@ -90,6 +90,7 @@ export default class extends Controller {
   }
 
   openModal() {
+    this.clearSaveError()
     this.dialogTarget.showModal()
     this.positionDialog()
     this.addPositionListeners()
@@ -151,6 +152,13 @@ export default class extends Controller {
     rows.forEach((row) => {
       const fragment = this.templateTarget.content.cloneNode(true)
       const element = fragment.querySelector("[data-team-ticket-state-target~='row']")
+      if (row.id) {
+        const id = document.createElement("input")
+        id.type = "hidden"
+        id.dataset.field = "id"
+        id.value = row.id
+        element.append(id)
+      }
       element.querySelector("[data-field='title']").value = row.title || ""
       element.querySelector("[data-field='color']").value = row.color || "#8C92A4"
 
@@ -169,6 +177,55 @@ export default class extends Controller {
       phase: row.querySelector("[data-field='phase']")?.value || "not_started",
       color: row.querySelector("[data-field='color']")?.value || "#8C92A4",
     }))
+  }
+
+  clearSaveError() {
+    this.saveErrorTarget.classList.add("hidden")
+    this.rowsTarget.querySelectorAll("[data-save-error]").forEach((error) => error.remove())
+  }
+
+  async save(event) {
+    event.preventDefault()
+    this.clearSaveError()
+    const submit = event.submitter
+    if (submit) submit.disabled = true
+    try {
+      const response = await fetch(this.formTarget.action, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content
+        },
+        body: new FormData(this.formTarget)
+      })
+      const data = await response.json()
+      if (response.ok) {
+        window.location.reload()
+        return
+      }
+      const row = data.row == null ? null : this.rowTargets[Number(data.row)]
+      const title = row?.querySelector("[data-field='title']")
+      if (title) {
+        const error = document.createElement("p")
+        error.dataset.saveError = ""
+        error.className = "mt-1 text-xs text-red-600"
+        error.setAttribute("role", "alert")
+        error.textContent = data.error
+        title.after(error)
+        title.focus()
+      } else {
+        this.showSaveError(data.error)
+      }
+    } catch {
+      this.showSaveError()
+    } finally {
+      if (submit) submit.disabled = false
+    }
+  }
+
+  showSaveError(message) {
+    this.saveErrorTarget.textContent = message || this.formTarget.dataset.saveFailed
+    this.saveErrorTarget.classList.remove("hidden")
   }
 
   addRow() {

@@ -1,10 +1,17 @@
-<%# One ticket in a column of the team home sprint board — read-only, the
-    whole card links into the ticket page.
-    locals: ticket, overdue_ids (Set) %>
+<%# One ticket in a phase column. Locals: ticket, overdue_ids, movable, open_children, team_path. %>
 <% priority = ticket.ticket_type&.ticket_priorities&.find { |p| p.level == ticket.priority_id }
    state    = ticket.ticket_state %>
-<li>
-  <%= link_to ticket_route(:show, ticket), class: 'block px-4 py-3 hover:bg-gray-50', data: { turbo_frame: '_top' } do %>
+<li id="sprint_board_ticket_<%= ticket.id %>" class="relative"
+    data-sprint-board-target="card"
+    data-ticket-id="<%= ticket.id %>" data-state-id="<%= ticket.state_id %>" data-phase="<%= state.phase %>"
+    data-open-children="<%= open_children %>" data-movable="<%= movable %>"
+    data-phase-url="<%= team_home_sprint_ticket_phase_path(team_path, ticket.id) if movable %>">
+  <% if movable %>
+    <span class="absolute left-2 top-3 cursor-grab text-gray-400" data-sprint-board-handle aria-hidden="true">
+      <%= remix_icon('ri-draggable') %>
+    </span>
+  <% end %>
+  <%= link_to ticket_route(:show, ticket), class: "block py-3 hover:bg-gray-50 #{movable ? 'px-8' : 'px-4'}", data: { turbo_frame: '_top' } do %>
     <div class="flex items-start gap-2">
       <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full" style="background-color: <%= priority&.color.presence || '#8C92A4' %>"
             title="<%= priority&.display_name || t('teams.dashboard.charts.no_priority') %>"></span>
@@ -31,6 +38,23 @@
           <%= remix_icon(:user, extra_class: 'text-sm') %><%= t('tickets.form.unassigned') %>
         </span>
       <% end %>
+    </div>
+  <% end %>
+  <% if movable %>
+    <div class="absolute right-1 top-1" data-controller="dropdown">
+      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost"
+              aria-label="<%= t('teams.dashboard.sprint_tickets.phase_move.move_ticket', ticket: ticket.ident) %>"
+              data-action="click->dropdown#toggle">
+        <%= remix_icon(:more) %>
+      </button>
+      <div class="dropdown-menu hidden right-0 top-full w-40" data-dropdown-target="menu">
+        <% TicketAttributes::STATE_PHASES.excluding(state.phase).each do |phase| %>
+          <button type="button" class="dropdown-item w-full text-left"
+                  data-action="click->dropdown#toggle click->sprint-board#selectPhase" data-phase="<%= phase %>">
+            <%= t('teams.dashboard.sprint_tickets.phase_move.move_to', phase: ticket_phase_label(phase)) %>
+          </button>
+        <% end %>
+      </div>
     </div>
   <% end %>
 </li>

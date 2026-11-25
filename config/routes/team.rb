@@ -59,6 +59,8 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     get    'code_activity',        to: 'team_home#legacy_code_activity'
     get    'pull_requests',        to: 'team_home#pull_requests',        as: :team_home_pull_requests
     get    'sprint_tickets',       to: 'team_home#sprint_tickets',       as: :team_home_sprint_tickets
+    patch  'sprint_tickets/:id/phase', to: 'team_home#change_sprint_ticket_phase', as: :team_home_sprint_ticket_phase,
+          constraints: { id: /\d+/ }
     get    'trends',               to: 'team_home#trends',               as: :team_home_trends
     get    'repos',                to: 'team_repositories#index',        as: :team_home_repos
     get    'tickets',              to: 'team_tickets#index',             as: :team_home_tickets

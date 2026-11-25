@@ -18,6 +18,7 @@ en:
         title: Title
     errors:
       messages:
+        reserved_phase_name: “%{title}” is a phase name. Choose a different state name.
         already_added_to_repo: has already been added to this repository
         generate_fail: is not a valid OpenSSH public key — the fingerprint could not
           be generated
@@ -2966,6 +2967,21 @@ en:
         filter_label: Pull request filter
         repository: Repository
       sprint_tickets:
+        finished: Finished
+        phase_move:
+          move_to: Move to %{phase}
+          move_ticket: Move ticket %{ticket} to another phase
+          confirm_title: Confirm phase change
+          reject_hint: Reject this ticket? Its child tickets will keep their current states.
+          resolve_hint: "Resolving this ticket will also resolve %{count} unfinished child tickets."
+          drop_ticket: Drop a ticket here
+          drop_rejected: Drop a ticket here to reject it
+          conflict: The ticket or its child tickets changed. Refreshing the board.
+          invalid_phase: This ticket cannot move to that phase.
+          confirmation_required: Confirm before rejecting this ticket.
+          forbidden: You do not have permission to change this ticket’s phase.
+          not_found: This ticket is no longer in the selected active sprint.
+          failed: Could not move the ticket.
         filter_label: Ticket filter
         filters:
           all: All
@@ -3418,6 +3434,9 @@ en:
         updated: Custom priority preset updated.
       ticket_state:
         add_state: Add state
+        entry_state: Default
+        entry_hint: Moving a ticket to this phase selects this state. Automatic transitions use it as well.
+        state_in_use: This state is used by tickets or their history. It cannot be removed or moved to another phase.
         at_least_one: Add at least one custom state.
         cannot_delete_in_use: Cannot delete a state preset that is currently in use.
         color: Color

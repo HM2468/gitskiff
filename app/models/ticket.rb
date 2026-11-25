@@ -312,8 +312,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def first_not_started_state_id = ticket_type&.first_not_started_state_id
-  def first_resolved_state_id    = ticket_type&.resolved_state_ids&.first
-  def first_progressing_state_id = ticket_type&.progressing_state_ids&.first
+  def first_resolved_state_id    = ticket_type&.entry_state('resolved')&.id
   def resolved_state_ids         = ticket_type&.resolved_state_ids || []
   def rejected_state_ids         = ticket_type&.rejected_state_ids || []
   def progressing_state_ids      = ticket_type&.progressing_state_ids || []
@@ -970,7 +969,6 @@ class Ticket < ActiveRecord::Base
   end
 
   def close_open_children
-    return unless state_id_changed? && phase_resolved?
     return if close_by.is_a?(Ticket)
 
     open_descendants = Ticket.joins(:ticket_state)
@@ -980,11 +978,11 @@ class Ticket < ActiveRecord::Base
 
     field_set_ids = open_descendants.map(&:field_set_id).uniq
     field_set_map = TicketType.where(id: field_set_ids)
-                                  .includes(:ticket_state_set)
+                                  .includes(ticket_state_set: :ticket_states)
                                   .index_by(&:id)
 
     open_descendants.group_by(&:field_set_id).each do |fset_id, desc_tickets|
-      resolved_state_id = field_set_map[fset_id]&.resolved_state_ids&.first
+      resolved_state_id = field_set_map[fset_id]&.entry_state('resolved')&.id
       next if resolved_state_id.nil?
 
       Ticket.where(id: desc_tickets.map(&:id)).update_all(
