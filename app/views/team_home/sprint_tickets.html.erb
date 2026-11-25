@@ -8,19 +8,24 @@
   <% if @sprint.nil? %>
     <%= render 'team_home/sprint_tickets_empty', team_path:, planned_sprints: @planned_sprints, can_update: @can_update %>
   <% else %>
-    <%= render 'shared/filter_chips', label: t('teams.dashboard.sprint_tickets.filter_label'),
-          chips: Sprints::BoardService::FILTERS.map { |filter|
-            { label: t("teams.dashboard.sprint_tickets.filters.#{filter}"), count: @filter_counts[filter],
-              active: @filter == filter, url: filter_url(filter: filter) }
-          } %>
-
-    <%# Several sprints may run at once: pick the one to look at %>
-    <% if @sprints.length > 1 %>
-      <%= render 'shared/filter_chips', label: t('teams.dashboard.sprint_tickets.sprint_label'),
-            chips: @sprints.map { |sprint|
-              { label: sprint.title, active: sprint.id == @sprint.id, url: filter_url(sprint_id: sprint.id) }
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <%= render 'shared/filter_chips', label: t('teams.dashboard.sprint_tickets.filter_label'),
+            chips: Sprints::BoardService::FILTERS.map { |filter|
+              { label: t("teams.dashboard.sprint_tickets.filters.#{filter}"), count: @filter_counts[filter],
+                active: @filter == filter, url: filter_url(filter: filter) }
             } %>
-    <% end %>
+      <%# Several sprints may run at once: pick the one to look at, the whole
+          board follows the choice; a change submits the form at once %>
+      <%= form_with url: team_home_sprint_tickets_path(team_path), method: :get,
+            data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
+        <%= hidden_field_tag :filter, @filter if @filter != 'all' %>
+        <div class="w-64">
+          <%= ui_select_dropdown name: 'sprint_id', selected: @sprint.id, width: :lg,
+                aria_label: t('teams.dashboard.sprint_tickets.sprint_label'), trigger_extra_class: 'form-input-sm',
+                options: @sprints.map { |sprint| [ sprint.title, sprint.id ] } %>
+        </div>
+      <% end %>
+    </div>
 
     <%= render 'team_home/sprint_board', sprint: @sprint, team_path:, phase_counts: @phase_counts, filter: @filter,
           overdue_ids: @overdue_ids, columns: @columns %>
