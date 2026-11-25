@@ -7,6 +7,8 @@
     data-open-children="<%= open_children %>" data-movable="<%= movable %>"
     data-phase-url="<%= team_home_sprint_ticket_phase_path(team_path, ticket.id) if movable %>">
   <% if movable %>
+    <%# Drag affordance only: the whole card is the drag surface (sprint_board_controller.js).
+        Its touch-none keeps touch drags that start here from scrolling the column. %>
     <span class="absolute left-1 top-2 flex size-7 touch-none cursor-grab items-center justify-center rounded text-gray-500 hover:bg-gray-100 active:cursor-grabbing"
           data-sprint-board-handle aria-hidden="true">
       <%= remix_icon('ri-draggable') %>

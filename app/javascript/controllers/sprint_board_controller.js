@@ -12,7 +12,11 @@ export default class extends Controller {
       group: "sprint-board-phases",
       sort: false,
       draggable: '[data-movable="true"]',
-      handle: "[data-sprint-board-handle]",
+      // The whole card is the drag surface (Sortable's default `ignore` keeps the
+      // title link from becoming the native drag source). The ⋮ menu and its
+      // items keep their own click handling and never start a drag.
+      filter: '[data-controller~="dropdown"]',
+      preventOnFilter: false,
       onStart: ({ item }) => {
         this.draggedCard = item
         this.originalNext = item.nextElementSibling
