@@ -17,20 +17,34 @@ class TeamHomeController < ApplicationController
   # Mid-bar counts; the tabs are full-page links, so they render on every visit
   before_action :set_mid_bar_counts
   skip_before_action :set_mid_bar_counts, only: :legacy_code_activity
+  # The "Load more" batches render the feed partial only, no mid bar
+  skip_before_action :set_mid_bar_counts, if: -> { params[:prev_id].present? }
 
   rescue_from TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError do
     render_403
   end
 
-  # GET /:team/home
+  # GET /:team/home — the first batch of the feed renders with the page;
+  # "Load more" (events-feed) fetches the following batches with the prev_id
+  # cursor and receives the events/list partial
   def index
     result = Activities::TeamFeedService.new(@team, current_user,
-                                             kind: params[:kind], page: page_param,
+                                             kind: params[:kind], prev_id: params[:prev_id],
                                              per_page: per_page_param(default: PAGE_SIZE_MD)).call
     @kind        = result.payload[:kind]
     @kind_counts = result.payload[:kind_counts]
-    @events_page = result.payload[:events]
-    @events      = serialize_feed(@events_page)
+    @events      = serialize_feed(result.payload[:events])
+    @prev_id     = result.payload[:prev_id]
+    @has_more    = result.payload[:has_more]
+
+    return unless params[:prev_id].present?
+
+    response.set_header('X-Events-Prev-Id', @prev_id.to_s)
+    response.set_header('X-Events-Has-More', @has_more.to_s)
+    # An empty batch has nothing to add to the feed
+    return head :no_content if @events.empty?
+
+    render partial: 'events/list', layout: false
   end
 
   # GET /:team/home/pull_requests
