@@ -166,7 +166,7 @@ export default class extends Controller {
   rowsData() {
     return this.rowTargets.map((row) => ({
       title: row.querySelector("[data-field='title']")?.value || "",
-      phase: row.querySelector("[data-field='phase']")?.value || "open",
+      phase: row.querySelector("[data-field='phase']")?.value || "not_started",
       color: row.querySelector("[data-field='color']")?.value || "#8C92A4",
     }))
   }

@@ -84,7 +84,7 @@ feature = create_ticket.call(
 create_ticket.call(
   'bug',
   title:    'States, priorities and deadlines',
-  phase:    'open',
+  phase:    'not_started',
   priority: 4,
   labels:   %w[bug],
   fields:   { 'cf_deadline' => LocalDay.day_range(sprint.end_date).end },
@@ -125,7 +125,7 @@ create_ticket.call(
 create_ticket.call(
   'question',
   title:    'Where do I discuss a ticket?',
-  phase:    'closed',
+  phase:    'resolved',
   priority: 1,
   labels:   %w[question],
   description: <<~MD
@@ -142,7 +142,7 @@ create_ticket.call(
 create_ticket.call(
   'chore',
   title:    'Remove the demo data when you are ready',
-  phase:    'open',
+  phase:    'not_started',
   parent:   feature,
   description: <<~MD
     All demo content lives in the **#{DemoSeed::TEAM_NAME}** team, and none of

@@ -61,7 +61,7 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
 
   def close_ticket(ticket, token:)
     states = api_get("#{team_base}/ticket_states", token:, ticket_type_id: ticket['ticket_type_id']).json
-    closed = states.find { |s| s['phase'] == 'closed' } or flunk('the issue type has a closed state')
+    closed = states.find { |s| s['phase'] == 'resolved' } or flunk('the issue type has a resolved state')
     resp = api_patch("#{team_base}/tickets/#{ticket['ident']}", { state_id: closed['id'] }, token:)
     assert_status 200, resp
   end

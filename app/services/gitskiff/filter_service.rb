@@ -2,14 +2,14 @@
 
 module Gitskiff
   class FilterService
-    # Unfinished tickets sort first, then completed, then cancelled. Ordering by
+    # Unfinished tickets sort first, then resolved, then rejected. Ordering by
     # phase rather than state_id because the same phase maps to different state
     # ids across state sets.
     PHASE_SORT_SQL = <<~SQL.squish
       CASE "ticket_states"."phase"
-        WHEN 'open' THEN 1
+        WHEN 'not_started' THEN 1
         WHEN 'progressing' THEN 1
-        WHEN 'closed' THEN 2
+        WHEN 'resolved' THEN 2
         WHEN 'rejected' THEN 3
         ELSE 4
       END

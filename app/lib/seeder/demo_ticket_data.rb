@@ -15,7 +15,7 @@ module Seeder
       owner = @users.fetch(USERNAMES[index % USERNAMES.size])
       {
         author: owner, updated_by: owner, assignee_id: owner.id,
-        sprint_id: phase == 'open' ? nil : sprint&.id, skip_notify: true
+        sprint_id: phase == 'not_started' ? nil : sprint&.id, skip_notify: true
       }
     end
 
@@ -23,7 +23,7 @@ module Seeder
       index = DemoTicketDescriptions::DETAILS.keys.index(title) || raise("Unknown demo ticket: #{title}")
       owner = USERNAMES[index % USERNAMES.size]
       random = Random.new(Digest::SHA256.hexdigest(title).to_i(16))
-      (USERNAMES - [owner]).shuffle(random:).first(random.rand(1..2)).map { |name| @users.fetch(name).id }
+      (USERNAMES - [ owner ]).shuffle(random:).first(random.rand(1..2)).map { |name| @users.fetch(name).id }
     end
 
     def seed_collaborators(ticket)
@@ -49,7 +49,7 @@ module Seeder
         ticket.update_columns(author_id: attrs[:author].id, updated_by_id: attrs[:updated_by].id,
                               assignee_id: attrs[:assignee_id], sprint_id: attrs[:sprint_id])
         Rails.cache.delete_multi(ticket.send(:count_cache_keys))
-        Rails.cache.delete_multi(["@ticket_assignee@:#{ticket.id}", "@ticket_milestone@:#{ticket.id}"])
+        Rails.cache.delete_multi([ "@ticket_assignee@:#{ticket.id}", "@ticket_milestone@:#{ticket.id}" ])
         seed_collaborators(ticket)
       end
     end

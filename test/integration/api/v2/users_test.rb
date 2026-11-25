@@ -12,7 +12,7 @@ require_relative '../../../test_helper'
 # docs/integration_test_plan.md §5).
 class UsersIntegrationTest < IntegrationTests::TestCase
   MISSING = 'no-such-namespace-itest'
-  TICKET_PHASES = %w[open progressing closed rejected].freeze
+  TICKET_PHASES = %w[not_started progressing resolved rejected].freeze
   PR_STATES     = %w[open merged closed].freeze
 
   shared_fixture(:owner) { IntegrationTests::Fixtures.create_user('itest-users') }
@@ -57,7 +57,7 @@ class UsersIntegrationTest < IntegrationTests::TestCase
     repo = IntegrationTests::Fixtures.create_repo(team, path: 'itest-users', files: { 'docs/itest.md' => "owner activity\n" },
                                                         user: owner)
     own   = IntegrationTests::Fixtures.pull_request(repo, title: 'itest owned pull request', user: owner)
-    review = IntegrationTests::Fixtures.pull_request(repo, user: administrator, reviewers: [owner],
+    review = IntegrationTests::Fixtures.pull_request(repo, user: administrator, reviewers: [ owner ],
                                              title: 'itest review by owner')
     { repo:, own:, review: }
   end
@@ -137,7 +137,7 @@ class UsersIntegrationTest < IntegrationTests::TestCase
     resp = api_get('/user/tickets', scope: 'created', with_counts: true)
     assert_status 200, resp
 
-    counts = TICKET_PHASES.to_h { |phase| [ phase, resp.header("x-count-#{phase}") ] }
+    counts = TICKET_PHASES.to_h { |phase| [ phase, resp.header("x-count-#{phase.dasherize}") ] }
     counts.each { |phase, value| assert_match(/\A\d+\z/, value.to_s, "X-Count-#{phase} missing") }
     assert_equal resp.header('x-total-count').to_i, counts.values.sum(&:to_i)
 
@@ -176,7 +176,7 @@ class UsersIntegrationTest < IntegrationTests::TestCase
 
     refute_empty team.json
     assert_operator team.header('x-total-count').to_i, :<=, all.header('x-total-count').to_i
-    assert_equal team.header('x-total-count').to_i, TICKET_PHASES.sum { |p| team.header("x-count-#{p}").to_i }
+    assert_equal team.header('x-total-count').to_i, TICKET_PHASES.sum { |p| team.header("x-count-#{p.dasherize}").to_i }
   end
 
   def test_tickets_namespace_filter_by_user_keeps_own_repo_issues

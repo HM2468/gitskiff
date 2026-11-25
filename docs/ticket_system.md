@@ -109,7 +109,7 @@ lifecycle, completion rollover and the planning page — is described in
 ### Membership and backlog
 
 - Backlog membership is the `Ticket.unscheduled` scope (`sprint_id IS NULL`).
-  The planning backlog is that scope plus the open/progressing phase filter
+  The planning backlog is that scope plus the `not_started` / `progressing` phase filter
   (`Sprints::PlanningService`); scheduled tickets never appear in it.
 - Detaching to the backlog (planning move with a blank sprint, complete
   without a rollover target, sprint delete) nulls `sprint_id` and keeps
@@ -145,6 +145,33 @@ Two entry points keep `cf_deadline` in step, one per write style:
 - A changed `end_date` re-syncs from `Sprints::UpdateService`
   (`Sprint#sync_ticket_deadlines!`, active tickets only, one ticket at a
   time — the deadline `field_id` differs per ticket type).
+
+## Phases
+
+A ticket stores only its state (`tickets.state_id`); its **phase** is the
+phase of that state (`ticket_states.phase`), one of four fixed values. A
+phase has one name everywhere — value, i18n key and English label:
+
+| Value = `ticket_phases.*` key | en | zh-CN | Meaning |
+|---|---|---|---|
+| `not_started` | Not started | 未开始 | Nobody works on it yet |
+| `progressing` | Progressing | 推进中 | Work is under way |
+| `resolved` | Resolved | 已解决 | Done (PR / commit auto-close lands here) |
+| `rejected` | Rejected | 已拒绝 | Ended without being done (canceled, not planned) |
+
+- `TicketState` declares `enum :phase, …, prefix: :phase`: `state.phase_resolved?`,
+  `TicketState.phase_resolved`. `Ticket` delegates the predicates
+  (`ticket.phase_resolved?`) and has the matching scopes (`Ticket.phase_resolved`,
+  plus `not_finished` = `not_started` + `progressing`). The lists are
+  `TicketAttributes::STATE_PHASES`, `UNFINISHED_PHASES` and `FINISHED_PHASES` —
+  never spell the values out in code.
+- States are team vocabulary; phases are system categories, and the UI never
+  shows them alike: a phase is its icon + label (`ticket_phase_tag`,
+  `TicketPhasesHelper`) in its color (`--phase-*` tokens, the same in every
+  theme); a state is the dot + title pill.
+- The values are part of the public API v2 (`TicketState.phase`, the
+  `/user/tickets` `state` filter and its `X-Count-<Phase>` headers) and of the
+  webhook ticket object (`state`).
 
 ## Query Patterns
 

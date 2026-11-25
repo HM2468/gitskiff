@@ -153,11 +153,11 @@ class Ticket < ActiveRecord::Base
   scope :authored,            ->(user) { where(author_id: user) }
   scope :recent,              -> { order('tickets.created_at DESC') }
   scope :no_assigned,         -> { where(assignee_id: 0) }
-  scope :opened,              -> { joins(:ticket_state).where(ticket_states: { phase: 'open' }) }
-  scope :closed,              -> { joins(:ticket_state).where(ticket_states: { phase: 'closed' }) }
-  scope :is_rejected,         -> { joins(:ticket_state).where(ticket_states: { phase: 'rejected' }) }
-  scope :progressing,         -> { joins(:ticket_state).where(ticket_states: { phase: 'progressing' }) }
-  scope :not_finished,        -> { joins(:ticket_state).where(ticket_states: { phase: %w[open progressing] }) }
+  # A ticket's phase is its state's (TicketState enum, prefix phase_)
+  TicketAttributes::STATE_PHASES.each do |phase|
+    scope :"phase_#{phase}", -> { joins(:ticket_state).merge(TicketState.public_send(:"phase_#{phase}")) }
+  end
+  scope :not_finished,        -> { joins(:ticket_state).where(ticket_states: { phase: UNFINISHED_PHASES }) }
   scope :not_in_team,         -> { where(team_id: 0) }
   # Backlog membership: not scheduled into any sprint
   scope :unscheduled,         -> { where(sprint_id: nil) }
@@ -271,24 +271,12 @@ class Ticket < ActiveRecord::Base
   # State helpers
   # ---------------------------------------------------------------------------
 
-  def is_closed?
-    ticket_state&.phase == 'closed'
-  end
-
-  def is_rejected?
-    ticket_state&.phase == 'rejected'
-  end
-
-  def is_open?
-    ticket_state&.phase == 'open'
-  end
-
-  def is_progressing?
-    ticket_state&.phase == 'progressing'
-  end
+  # Phase predicates of the state enum: phase_not_started?, phase_progressing?,
+  # phase_resolved?, phase_rejected? (nil without a state)
+  delegate(*TicketAttributes::STATE_PHASES.map { |phase| :"phase_#{phase}?" }, to: :ticket_state, allow_nil: true)
 
   def not_finished?
-    %w[open progressing].include?(ticket_state&.phase)
+    UNFINISHED_PHASES.include?(ticket_state&.phase)
   end
 
   def expired?
@@ -323,10 +311,10 @@ class Ticket < ActiveRecord::Base
     team_ticket_type_scope.exists?(id: ticket_type_id)
   end
 
-  def first_open_state_id        = ticket_type&.first_open_state_id
-  def first_closed_state_id      = ticket_type&.closed_state_ids&.first
+  def first_not_started_state_id = ticket_type&.first_not_started_state_id
+  def first_resolved_state_id    = ticket_type&.resolved_state_ids&.first
   def first_progressing_state_id = ticket_type&.progressing_state_ids&.first
-  def closed_state_ids           = ticket_type&.closed_state_ids || []
+  def resolved_state_ids         = ticket_type&.resolved_state_ids || []
   def rejected_state_ids         = ticket_type&.rejected_state_ids || []
   def progressing_state_ids      = ticket_type&.progressing_state_ids || []
 
@@ -447,7 +435,7 @@ class Ticket < ActiveRecord::Base
     Ticket.transaction(requires_new: true) do
       self.updated_by = pullrequest.author
       self.close_by   = pullrequest
-      update!(state_id: first_closed_state_id, updated_by_id: pullrequest.author_id)
+      update!(state_id: first_resolved_state_id, updated_by_id: pullrequest.author_id)
     end
     true
   rescue ActiveRecord::RecordInvalid
@@ -766,10 +754,10 @@ class Ticket < ActiveRecord::Base
   end
 
   def close_by_commit(current_user, commit_id, message, repo_id)
-    return comment_by_commit(current_user, commit_id, message, repo_id) if is_closed?
+    return comment_by_commit(current_user, commit_id, message, repo_id) if phase_resolved?
 
     self.updated_by = current_user
-    update(state_id: first_closed_state_id, updated_by_id: current_user.id)
+    update(state_id: first_resolved_state_id, updated_by_id: current_user.id)
   end
 
   def comment_by_commit(current_user, commit_id, message, repo_id)
@@ -978,16 +966,16 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def handle_state_change
-    close_open_children if is_closed?
+    close_open_children if phase_resolved?
   end
 
   def close_open_children
-    return unless state_id_changed? && is_closed?
+    return unless state_id_changed? && phase_resolved?
     return if close_by.is_a?(Ticket)
 
     open_descendants = Ticket.joins(:ticket_state)
                              .where(id: descendant_ids)
-                             .where(ticket_states: { phase: %w[open progressing] })
+                             .where(ticket_states: { phase: UNFINISHED_PHASES })
     return if open_descendants.empty?
 
     field_set_ids = open_descendants.map(&:field_set_id).uniq
@@ -996,11 +984,11 @@ class Ticket < ActiveRecord::Base
                                   .index_by(&:id)
 
     open_descendants.group_by(&:field_set_id).each do |fset_id, desc_tickets|
-      closed_state_id = field_set_map[fset_id]&.closed_state_ids&.first
-      next if closed_state_id.nil?
+      resolved_state_id = field_set_map[fset_id]&.resolved_state_ids&.first
+      next if resolved_state_id.nil?
 
       Ticket.where(id: desc_tickets.map(&:id)).update_all(
-        state_id: closed_state_id,
+        state_id: resolved_state_id,
         updated_by_id:
       )
     end

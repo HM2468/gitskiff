@@ -56,7 +56,7 @@ module Seeder
       subjects.each_with_index do |(source, title), index|
         next if @team.tickets.any? { |ticket| ticket.title == title }
         entry = imported.fetch(source)
-        phase = index.even? ? 'open' : 'progressing'
+        phase = index.even? ? 'not_started' : 'progressing'
         ticket = @team.tickets.new(
           title:, ticket_type: type, state_id: type.ticket_states.find_by!(phase:).id,
           **ticket_data.attributes(title:, phase:, sprint:),
@@ -140,6 +140,5 @@ module Seeder
       end
       @cookie = values.map { |name, value| "#{name}=#{value}" }.join('; ')
     end
-
   end
 end

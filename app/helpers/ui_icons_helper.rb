@@ -148,6 +148,11 @@ module UiIconsHelper
     diagram_fit:      'ri-focus-mode',
     info:             'ri-information-line',
     check_circle:     'ri-checkbox-circle-line',
+    # Ticket phases (TicketPhasesHelper): one fixed shape per phase
+    phase_not_started: 'ri-checkbox-blank-circle-line',
+    phase_progressing: 'ri-progress-4-line',
+    phase_resolved:    'ri-checkbox-circle-line',
+    phase_rejected:    'ri-forbid-line',
     error:            'ri-close-circle-line',
     # CI/CD check states (CicdHelper#cicd_state_icon)
     check_running:    'ri-loader-4-line',

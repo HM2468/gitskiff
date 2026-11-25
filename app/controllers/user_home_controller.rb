@@ -40,7 +40,8 @@ class UserHomeController < ApplicationController
   # teams and repos — same list as GET /api/v2/user/tickets
   TICKET_SCOPES   = %w[created collaborating].freeze
   # status tab => state phases
-  TICKET_STATUSES = { 'unfinished' => %w[open progressing], 'finished' => %w[closed rejected], 'all' => [] }.freeze
+  TICKET_STATUSES = { 'unfinished' => TicketAttributes::UNFINISHED_PHASES, 'finished' => TicketAttributes::FINISHED_PHASES,
+                      'all' => [] }.freeze
 
   def tickets
     @filters = home_list_params(:scope, :status, :search, :sort)

@@ -174,7 +174,7 @@
                   <button type="button"
                           class="form-input form-input-borderless flex w-full items-center justify-between gap-2"
                           data-action="click->dropdown#toggle">
-                    <span data-select-option-label><%= t("teams.settings.ticket_state.phases.#{state.phase}") %></span>
+                    <span data-select-option-label><%= t("ticket_phases.#{state.phase}") %></span>
                     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                   </button>
                   <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-44">
@@ -183,7 +183,7 @@
                               class="dropdown-item <%= 'selected' if state.phase == phase %>"
                               data-value="<%= phase %>"
                               data-action="select-option#select">
-                        <%= t("teams.settings.ticket_state.phases.#{phase}") %>
+                        <%= t("ticket_phases.#{phase}") %>
                       </button>
                     <% end %>
                   </div>
@@ -224,7 +224,7 @@
                 <button type="button"
                         class="form-input form-input-borderless flex w-full items-center justify-between gap-2"
                         data-action="click->dropdown#toggle">
-                  <span data-select-option-label><%= t("teams.settings.ticket_state.phases.#{@phases.first}") %></span>
+                  <span data-select-option-label><%= t("ticket_phases.#{@phases.first}") %></span>
                   <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
                 <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-44">
@@ -233,7 +233,7 @@
                             class="dropdown-item <%= 'selected' if phase == @phases.first %>"
                             data-value="<%= phase %>"
                             data-action="select-option#select">
-                      <%= t("teams.settings.ticket_state.phases.#{phase}") %>
+                      <%= t("ticket_phases.#{phase}") %>
                     </button>
                   <% end %>
                 </div>

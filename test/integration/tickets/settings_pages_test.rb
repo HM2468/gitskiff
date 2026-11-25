@@ -109,7 +109,7 @@ class TicketSettingsPagesIntegrationTest < IntegrationTests::TestCase
     post "#{settings}/ticket_state",
          params: { preset_name: "#{preset_name} partial", states: state_rows('itest').first(1).to_h }
     assert_redirected_to "#{settings}/ticket_state"
-    missing = TicketAttributes::STATE_PHASES.drop(1).map { |phase| I18n.t("teams.settings.ticket_state.phases.#{phase}") }
+    missing = TicketAttributes::STATE_PHASES.drop(1).map { |phase| I18n.t("ticket_phases.#{phase}") }
     assert_equal I18n.t('teams.settings.ticket_state.phase_missing', phases: missing.join(', ')), flash[:alert]
     refute team.ticket_state_sets.exists?(name: "#{preset_name} partial"), 'every phase must be present'
 

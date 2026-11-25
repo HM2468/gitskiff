@@ -86,7 +86,7 @@ Every key listed in this document is always present; missing values are `null`. 
 
 | `object_type` | Fields |
 |---------------|--------|
-| `ticket` | `id`, `ident` (e.g. `#C9XG5A`), `title`, `body` (Markdown), `state` (phase), `state_name`, `type_name`, `url`, `created_at`, `updated_at`, `author` (User), `assignee` (User \| null), `collaborators` (User[]), `labels` (Label[]) |
+| `ticket` | `id`, `ident` (e.g. `#C9XG5A`), `title`, `body` (Markdown), `state` (phase: `not_started`, `progressing`, `resolved` or `rejected`), `state_name`, `type_name`, `url`, `created_at`, `updated_at`, `author` (User), `assignee` (User \| null), `collaborators` (User[]), `labels` (Label[]) |
 | `pull_request` | `id`, `iid`, `title`, `body`, `state`, `source_branch`, `target_branch`, `merged`, `merge_status`, `merge_commit_sha`, `url`, `created_at`, `updated_at`, `closed_at`, `author` (User), `reviewers` (User[]), `labels` (Label[]) |
 | `comment` | `id`, `body`, `commit_id`, `url`, `created_at`, `updated_at`, `author` (User), `target` `{type, id, iid, ident, title, type_name}` (`type`: `Ticket` / `PullRequest` / `Commit`) |
 | `push` | `ref`, `before`, `after`, `created`, `deleted`, `total_count`, `commits` (Commit[], at most 12, newest first), `head_commit` (Commit \| null) |

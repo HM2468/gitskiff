@@ -47,7 +47,7 @@ module Tickets
         ticket.updated_by = current_user
         # tickets.state_id has a DB default of 1 (a global template row);
         # always resolve the initial state from the field set's own state set.
-        ticket.state_id = ticket_params[:state_id].presence&.to_i || field_set.first_open_state_id
+        ticket.state_id = ticket_params[:state_id].presence&.to_i || field_set.first_not_started_state_id
         ticket.save!
 
         ::Tickets::CustomizeService.new(ticket, field_values, team).create_extra

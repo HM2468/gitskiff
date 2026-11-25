@@ -2553,11 +2553,8 @@ zh-CN:
       reopen: 重新打开
       start: 开始迭代
     card:
-      done: 已完成
       duration:
         other: 共 %{count} 天
-      in_progress: 进行中
-      todo: 待处理
       total: 总数
     complete_dialog:
       message_html: 确认完成 <em><strong>%{title}</strong></em>？完成后数据将被冻结。
@@ -2652,7 +2649,6 @@ zh-CN:
           3m: 最近 3 个月
           7d: 最近 7 天
       charts:
-        closed: 关闭
         code_activity: 代码推送
         code_activity_period: 最近 %{days} 天 · 今天：%{today}
         created: 新建
@@ -2709,11 +2705,6 @@ zh-CN:
         no_active_hint: 启动一个已规划的迭代，或到待办规划中安排工作。
         no_match: 没有符合筛选条件的工单
         overdue: 逾期
-        phases:
-          closed: 已完成
-          open: 待处理
-          progressing: 进行中
-          rejected: 已拒绝
         plan_hint: 这个迭代还没有工单。
         sprint_label: 迭代
         unfinished: 个未完成
@@ -3142,11 +3133,6 @@ zh-CN:
         phase: 阶段
         phase_invalid: 请选择有效的状态阶段。
         phase_missing: 每个阶段至少需要一个状态，缺少：%{phases}。
-        phases:
-          closed: 已完成
-          open: 未开始
-          progressing: 进行中
-          rejected: 已取消
         preset_name: 预设名称
         preset_name_placeholder: 例如：交付流程
         preset_name_required: 预设名称不能为空。
@@ -3229,6 +3215,11 @@ zh-CN:
     textarea: 多行文本
     url: 链接
     user: 用户
+  ticket_phases:
+    not_started: 未开始
+    progressing: 推进中
+    rejected: 已拒绝
+    resolved: 已解决
   ticket_priorities:
     critical: 严重
     high: 高

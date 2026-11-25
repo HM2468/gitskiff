@@ -77,15 +77,15 @@ module Teams
       policy_scope.resolve_pull_requests.where(repo_id: repo_ids)
     end
 
-    # Weekly created vs. closed tickets. Close time comes from the state
-    # change operate logs (tickets have no closed_at column).
+    # Weekly created vs. resolved tickets. Resolve time comes from the state
+    # change operate logs (tickets have no resolved_at column).
     def ticket_trend
       weeks   = trend_weeks
       created = tickets.where(created_at: weeks.first..)
                        .group(local_week_sql('tickets.created_at')).count
-      closed_state_ids = TicketState.where(phase: 'closed').select(:id)
-      closed = OperateLog.where(target_type: 'Ticket', change_type: 'TicketState',
-                                after_change_id: closed_state_ids, target_id: tickets.select(:id))
+      resolved_state_ids = TicketState.phase_resolved.select(:id)
+      resolved = OperateLog.where(target_type: 'Ticket', change_type: 'TicketState',
+                                  after_change_id: resolved_state_ids, target_id: tickets.select(:id))
                          .where(created_at: weeks.first..)
                          .group(local_week_sql('operate_logs.created_at'))
                          .distinct.count(:target_id)
@@ -93,7 +93,7 @@ module Teams
         labels:  weeks.map { |w| w.strftime(CHART_DATE_FORMAT) },
         periods: week_periods(weeks),
         created: weeks.map { |w| week_value(created, w) },
-        closed:  weeks.map { |w| week_value(closed, w) }
+        resolved: weeks.map { |w| week_value(resolved, w) }
       }
     end
 
@@ -106,7 +106,7 @@ module Teams
       counts = open_tickets.left_joins(:ticket_type).group('ticket_types.ticket_priority_set_id', 'tickets.priority_id').count
       priorities = TicketPriority.where(ticket_priority_set_id: counts.keys.map(&:first).compact.uniq).order(:level, :id)
       rows = priorities.filter_map do |priority|
-        key = [priority.ticket_priority_set_id, priority.level]
+        key = [ priority.ticket_priority_set_id, priority.level ]
         next unless (count = counts.delete(key))
 
         { name: priority.display_name, color: priority.color.presence, count:, filter: key.join(':') }

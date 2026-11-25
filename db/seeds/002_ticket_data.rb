@@ -128,26 +128,26 @@ STATE_SET_SEED_ROWS = [
 # ---------------------------------------------------------------------------
 STATE_SEED_ROWS = [
   # Kanban
-  { state_set: 'ticket_state_presets.kanban', title_i18n_key: 'ticket_states.todo',        phase: 'open',        color: '#8C92A4', icon: 'state-todo',     serial: 1, state_to_any: true  },
+  { state_set: 'ticket_state_presets.kanban', title_i18n_key: 'ticket_states.todo',        phase: 'not_started',        color: '#8C92A4', icon: 'state-todo',     serial: 1, state_to_any: true  },
   { state_set: 'ticket_state_presets.kanban', title_i18n_key: 'ticket_states.in_progress', phase: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2, state_to_any: true  },
-  { state_set: 'ticket_state_presets.kanban', title_i18n_key: 'ticket_states.done',        phase: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 3, state_to_any: false },
+  { state_set: 'ticket_state_presets.kanban', title_i18n_key: 'ticket_states.done',        phase: 'resolved',      color: '#4BAF50', icon: 'state-done',     serial: 3, state_to_any: false },
   { state_set: 'ticket_state_presets.kanban', title_i18n_key: 'ticket_states.canceled',    phase: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 4, state_to_any: false },
   # Scrum
-  { state_set: 'ticket_state_presets.scrum', title_i18n_key: 'ticket_states.backlog',     phase: 'open',        color: '#8C92A4', icon: 'state-backlog',  serial: 1, state_to_any: true  },
+  { state_set: 'ticket_state_presets.scrum', title_i18n_key: 'ticket_states.backlog',     phase: 'not_started',        color: '#8C92A4', icon: 'state-backlog',  serial: 1, state_to_any: true  },
   { state_set: 'ticket_state_presets.scrum', title_i18n_key: 'ticket_states.in_sprint',   phase: 'progressing', color: '#4B9CF5', icon: 'state-sprint',   serial: 2, state_to_any: true  },
   { state_set: 'ticket_state_presets.scrum', title_i18n_key: 'ticket_states.in_review',   phase: 'progressing', color: '#FEBC08', icon: 'state-review',   serial: 3, state_to_any: true  },
-  { state_set: 'ticket_state_presets.scrum', title_i18n_key: 'ticket_states.done',        phase: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 4, state_to_any: false },
+  { state_set: 'ticket_state_presets.scrum', title_i18n_key: 'ticket_states.done',        phase: 'resolved',      color: '#4BAF50', icon: 'state-done',     serial: 4, state_to_any: false },
   { state_set: 'ticket_state_presets.scrum', title_i18n_key: 'ticket_states.canceled',    phase: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5, state_to_any: false },
   # Linear
-  { state_set: 'ticket_state_presets.linear', title_i18n_key: 'ticket_states.backlog',     phase: 'open',        color: '#8C92A4', icon: 'state-backlog',  serial: 1, state_to_any: true  },
+  { state_set: 'ticket_state_presets.linear', title_i18n_key: 'ticket_states.backlog',     phase: 'not_started',        color: '#8C92A4', icon: 'state-backlog',  serial: 1, state_to_any: true  },
   { state_set: 'ticket_state_presets.linear', title_i18n_key: 'ticket_states.in_progress', phase: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2, state_to_any: true  },
   { state_set: 'ticket_state_presets.linear', title_i18n_key: 'ticket_states.in_review',   phase: 'progressing', color: '#FEBC08', icon: 'state-review',   serial: 3, state_to_any: true  },
-  { state_set: 'ticket_state_presets.linear', title_i18n_key: 'ticket_states.done',        phase: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 4, state_to_any: false },
+  { state_set: 'ticket_state_presets.linear', title_i18n_key: 'ticket_states.done',        phase: 'resolved',      color: '#4BAF50', icon: 'state-done',     serial: 4, state_to_any: false },
   { state_set: 'ticket_state_presets.linear', title_i18n_key: 'ticket_states.canceled',    phase: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5, state_to_any: false },
   # repo_issue
-  { state_set: 'ticket_state_presets.repo_issue', title_i18n_key: 'ticket_states.open',        phase: 'open',        color: '#8C92A4', icon: 'state-todo',     serial: 1, state_to_any: true  },
+  { state_set: 'ticket_state_presets.repo_issue', title_i18n_key: 'ticket_states.open',        phase: 'not_started',        color: '#8C92A4', icon: 'state-todo',     serial: 1, state_to_any: true  },
   { state_set: 'ticket_state_presets.repo_issue', title_i18n_key: 'ticket_states.in_progress', phase: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2, state_to_any: true  },
-  { state_set: 'ticket_state_presets.repo_issue', title_i18n_key: 'ticket_states.closed',      phase: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 3, state_to_any: false },
+  { state_set: 'ticket_state_presets.repo_issue', title_i18n_key: 'ticket_states.closed',      phase: 'resolved',      color: '#4BAF50', icon: 'state-done',     serial: 3, state_to_any: false },
   { state_set: 'ticket_state_presets.repo_issue', title_i18n_key: 'ticket_states.not_planned', phase: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 4, state_to_any: false }
 ].freeze
 

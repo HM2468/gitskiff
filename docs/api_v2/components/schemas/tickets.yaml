@@ -261,7 +261,8 @@ TicketState:
       description: Localized state title
     phase:
       type: string
-      description: Lifecycle phase, e.g. `open`, `progressing`, `closed`, `rejected`
+      enum: [not_started, progressing, resolved, rejected]
+      description: Lifecycle phase the state maps to
     color:
       type: [string, 'null']
     icon:

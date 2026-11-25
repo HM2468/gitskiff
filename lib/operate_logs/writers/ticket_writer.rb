@@ -114,7 +114,7 @@ module OperateLogs
         if through
           attach_through!(log, through)
         elsif log[:change_type] == 'TicketState' &&
-              target.respond_to?(:is_closed?) && target.is_closed? &&
+              target.respond_to?(:phase_resolved?) && target.phase_resolved? &&
               target.respond_to?(:close_by) && target.close_by.present?
           attach_close_by!(log)
         end

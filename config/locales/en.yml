@@ -2802,12 +2802,9 @@ en:
       reopen: Reopen sprint
       start: Start sprint
     card:
-      done: Done
       duration:
         one: "%{count} day"
         other: "%{count} days"
-      in_progress: In progress
-      todo: To do
       total: Total
     complete_dialog:
       message_html: Complete <em><strong>%{title}</strong></em>? Its data will be
@@ -2922,7 +2919,6 @@ en:
           3m: Last 3 months
           7d: Last 7 days
       charts:
-        closed: Closed
         code_activity: Code pushes
         code_activity_period: 'Last %{days} days · Today: %{today}'
         created: Created
@@ -2979,11 +2975,6 @@ en:
         no_active_hint: Start a planned sprint, or plan one from the backlog.
         no_match: No tickets match this filter
         overdue: Overdue
-        phases:
-          closed: Done
-          open: To do
-          progressing: In progress
-          rejected: Rejected
         plan_hint: This sprint has no tickets yet.
         sprint_label: Sprint
         unfinished: tickets left
@@ -3447,11 +3438,6 @@ en:
         phase: Phase
         phase_invalid: Choose a valid state phase.
         phase_missing: 'Every phase needs at least one state. Missing: %{phases}.'
-        phases:
-          closed: Completed
-          open: Not started
-          progressing: In progress
-          rejected: Cancelled
         preset_name: Preset name
         preset_name_placeholder: e.g. Delivery pipeline
         preset_name_required: Preset name cannot be blank.
@@ -3539,6 +3525,11 @@ en:
     textarea: Long text
     url: URL
     user: User
+  ticket_phases:
+    not_started: Not started
+    progressing: Progressing
+    rejected: Rejected
+    resolved: Resolved
   ticket_priorities:
     critical: Critical
     high: High

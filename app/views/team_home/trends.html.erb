@@ -25,7 +25,7 @@
               title: t('teams.dashboard.charts.ticket_trend'),
               subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),
               config: ticket_trend_chart(@dashboard[:ticket_trend]),
-              has_data: (@dashboard[:ticket_trend][:created] + @dashboard[:ticket_trend][:closed]).any?(&:positive?) %>
+              has_data: (@dashboard[:ticket_trend][:created] + @dashboard[:ticket_trend][:resolved]).any?(&:positive?) %>
       </div>
       <%= render 'team_home/code_activity', activity: @dashboard[:code_activity] %>
       <%= render 'team_home/chart_card',

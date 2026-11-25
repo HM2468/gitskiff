@@ -122,20 +122,20 @@ class TicketType < ActiveRecord::Base
   alias_method :title, :display_name
   alias_method :i18n_title, :display_name
 
-  def first_open_state_id
-    ticket_states.find_by(phase: 'open')&.id
+  def first_not_started_state_id
+    ticket_states.phase_not_started.first&.id
   end
 
-  def closed_state_ids
-    ticket_states.where(phase: 'closed').pluck(:id)
+  def resolved_state_ids
+    ticket_states.phase_resolved.pluck(:id)
   end
 
   def rejected_state_ids
-    ticket_states.where(phase: 'rejected').pluck(:id)
+    ticket_states.phase_rejected.pluck(:id)
   end
 
   def progressing_state_ids
-    ticket_states.where(phase: 'progressing').pluck(:id)
+    ticket_states.phase_progressing.pluck(:id)
   end
 
   def issue?

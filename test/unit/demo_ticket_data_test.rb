@@ -14,7 +14,7 @@ class DemoTicketDataTest < Minitest::Test
 
   def setup
     @users = Seeder::DemoTicketData::USERNAMES.each_with_index.to_h do |name, index|
-      [name, Person.new(index + 1, name)]
+      [ name, Person.new(index + 1, name) ]
     end
     @data = Seeder::DemoTicketData.allocate
     @data.instance_variable_set(:@users, @users)
@@ -35,29 +35,29 @@ class DemoTicketDataTest < Minitest::Test
 
   def test_collaborators_are_other_human_members_and_reruns_are_stable
     sizes = @titles.map do |title|
-      owner = @data.attributes(title:, phase: 'open', sprint: @sprint)[:assignee_id]
+      owner = @data.attributes(title:, phase: 'not_started', sprint: @sprint)[:assignee_id]
       ids = @data.collaborators_for(title)
-      assert_includes [1, 2], ids.size
+      assert_includes [ 1, 2 ], ids.size
       assert_equal ids.uniq, ids
       refute_includes ids, owner
       assert_empty ids - @users.values.map(&:id)
       assert_equal ids, @data.collaborators_for(title)
       ids.size
     end
-    assert_equal [1, 2], sizes.uniq.sort
+    assert_equal [ 1, 2 ], sizes.uniq.sort
   end
 
   def test_todo_tickets_are_in_backlog_and_other_phases_are_in_sprint
     @titles.each do |title|
-      assert_nil @data.attributes(title:, phase: 'open', sprint: @sprint)[:sprint_id]
-      %w[progressing closed rejected].each do |phase|
+      assert_nil @data.attributes(title:, phase: 'not_started', sprint: @sprint)[:sprint_id]
+      %w[progressing resolved rejected].each do |phase|
         assert_equal 42, @data.attributes(title:, phase:, sprint: @sprint)[:sprint_id]
       end
     end
   end
 
   def test_unknown_titles_are_not_silently_reassigned
-    assert_raises(RuntimeError) { @data.attributes(title: 'A real user ticket', phase: 'open', sprint: @sprint) }
+    assert_raises(RuntimeError) { @data.attributes(title: 'A real user ticket', phase: 'not_started', sprint: @sprint) }
     assert_raises(RuntimeError) { @data.collaborators_for('A real user ticket') }
   end
 end

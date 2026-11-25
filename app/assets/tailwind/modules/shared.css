@@ -1,6 +1,18 @@
 /*  Shared one-off components: the terminal-style code block, filter tabs,
-    pagination and the clone-URL protocol switch. */
+    pagination, the clone-URL protocol switch and ticket phase marks. */
 @layer components {
+  /*  Ticket phase (TicketPhasesHelper): the phase is a category, shown as
+      its icon + label in the phase color; a ticket's state is the dot +
+      title pill. .phase-<phase> sets the color, .phase-icon / .phase-fill
+      apply it (icon, or bar segment / legend swatch). */
+  .phase-not_started { --phase-color: var(--phase-not-started); }
+  .phase-progressing { --phase-color: var(--phase-progressing); }
+  .phase-resolved    { --phase-color: var(--phase-resolved); }
+  .phase-rejected    { --phase-color: var(--phase-rejected); }
+  .phase-icon { color: var(--phase-color); }
+  .phase-fill { background-color: var(--phase-color); }
+  .phase-tag  { @apply inline-flex items-center gap-1 whitespace-nowrap; }
+
   /*  Terminal-style code block (shared/_code_block): commands and snippets
       to copy — empty repo setup, API and MCP examples. Dark in every theme,
       like a terminal; contrast >= 4.5:1 for all its text. */

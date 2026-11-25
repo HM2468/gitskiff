@@ -29,7 +29,7 @@ class Tickets::UpdateServiceTest < ActiveSupport::TestCase
   end
 
   test 'updates main attributes and dynamic field values' do
-    closed = field_set.ticket_state_set.ticket_states.find_by!(phase: 'closed')
+    closed = field_set.ticket_state_set.ticket_states.find_by!(phase: 'resolved')
 
     resp = call(
       id: ticket.id,
@@ -40,7 +40,7 @@ class Tickets::UpdateServiceTest < ActiveSupport::TestCase
     assert resp.success?, resp.message
     ticket.reload
     assert_equal 'test update v2', ticket.title
-    assert ticket.is_closed?
+    assert ticket.phase_resolved?
     assert ticket.ticket_field_values.find_by(field_id: deadline.id)&.value_dt.present?
   end
 

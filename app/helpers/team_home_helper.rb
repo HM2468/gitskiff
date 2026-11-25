@@ -11,12 +11,8 @@ module TeamHomeHelper
     gray:    '#9ca3af'
   }.freeze
 
-  PHASE_COLORS = {
-    'open'        => '#38bdf8',
-    'progressing' => CHART_COLORS[:amber],
-    'closed'      => CHART_COLORS[:emerald],
-    'rejected'    => '#d1d5db'
-  }.freeze
+  # The phase tokens (modules/tokens.css); used as inline CSS colors
+  PHASE_COLORS = TicketAttributes::STATE_PHASES.index_with { |phase| "var(--phase-#{phase.dasherize})" }.freeze
 
   # The current page URL with the given query parameters changed and the page
   # number dropped — the links of a filter chip row (shared/filter_chips).
@@ -33,7 +29,7 @@ module TeamHomeHelper
         labels: trend[:labels],
         datasets: [
           line_dataset(t('teams.dashboard.charts.created'), trend[:created], CHART_COLORS[:sky]),
-          line_dataset(t('teams.dashboard.charts.closed'), trend[:closed], CHART_COLORS[:emerald])
+          line_dataset(t('ticket_phases.resolved'), trend[:resolved], CHART_COLORS[:emerald])
         ]
       },
       options: date_axis_options
@@ -43,7 +39,7 @@ module TeamHomeHelper
   def ticket_phase_rows(team_path, phases)
     phases.map do |row|
       phase = row[:phase]
-      { label: t("teams.settings.ticket_state.phases.#{phase}"), count: row[:count],
+      { label: ticket_phase_label(phase), count: row[:count],
         color: PHASE_COLORS.fetch(phase), path: team_home_tickets_path(team_path, work: phase) }
     end
   end

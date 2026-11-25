@@ -8,7 +8,7 @@ module Sprints
   class BoardService < Service::TeamBase
     include PageSizes
 
-    PHASES  = %w[open progressing closed rejected].freeze
+    PHASES  = TicketAttributes::STATE_PHASES
     FILTERS = %w[all overdue unassigned].freeze
     # Tickets shown per phase column; more link into the sprint page
     COLUMN_LIMIT = PAGE_SIZE_MAX

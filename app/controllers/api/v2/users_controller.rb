@@ -77,9 +77,12 @@ class Api::V2::UsersController < Api::V2::BaseController
     ActiveModel::Type::Boolean.new.cast(params[:with_counts]) || false
   end
 
-  # X-Count-Open: 3, X-Count-Closed: 5, ...
+  # One header per key, words joined by hyphens: X-Count-Not-Started: 3,
+  # X-Count-Resolved: 5 (ticket phases), X-Count-Merged: 2 (pull requests)
   def set_count_headers(counts)
-    counts.each { |state, count| response.headers["X-Count-#{state.to_s.camelize}"] = count.to_i.to_s }
+    counts.each do |state, count|
+      response.headers["X-Count-#{state.to_s.split('_').map(&:capitalize).join('-')}"] = count.to_i.to_s
+    end
   end
 
   # Optional ?namespace_path= filter; an unknown or hidden namespace is a 422

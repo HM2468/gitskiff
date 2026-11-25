@@ -96,7 +96,7 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
   def test_contribution_calendar_and_years
     today = Date.current
     old_date = Date.new(today.year - 2, 6, 1)
-    [today, old_date].each do |date|
+    [ today, old_date ].each do |date|
       Event.create!(author: owner, repo: public_repo, target: public_repo,
         action: Event::CREATED, created_at: date.in_time_zone + 12.hours)
     end
@@ -104,23 +104,23 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     get "/profile/#{owner.username}/contribution_calendar"
     assert_response :success
     calendar = response.parsed_body
-    assert_equal today.iso8601, calendar["to"]
-    assert calendar["contributions"].key?(today.iso8601)
-    assert_equal calendar["contributions"].values.sum, calendar["total"]
+    assert_equal today.iso8601, calendar['to']
+    assert calendar['contributions'].key?(today.iso8601)
+    assert_equal calendar['contributions'].values.sum, calendar['total']
 
     get "/profile/#{owner.username}/contribution_calendar", params: { year: old_date.year }
-    assert_equal 1, response.parsed_body["contributions"][old_date.iso8601]
-    assert_equal Date.new(old_date.year, 1, 1).iso8601, response.parsed_body["from"]
+    assert_equal 1, response.parsed_body['contributions'][old_date.iso8601]
+    assert_equal Date.new(old_date.year, 1, 1).iso8601, response.parsed_body['from']
 
     get "/profile/#{owner.username}/contribution_years"
     assert_response :success
-    assert_includes response.parsed_body["years"], old_date.year
+    assert_includes response.parsed_body['years'], old_date.year
   end
 
   def test_quiet_team_ticket_creation_is_counted_once_without_a_repository
-    type = IntegrationTests::Fixtures.ticket_type(team, "feature")
-    ticket = team.tickets.create!(ticket_type: type, title: "Quiet contribution regression",
-      author: owner, updated_by: owner, skip_notify: true, state_id: type.first_open_state_id)
+    type = IntegrationTests::Fixtures.ticket_type(team, 'feature')
+    ticket = team.tickets.create!(ticket_type: type, title: 'Quiet contribution regression',
+      author: owner, updated_by: owner, skip_notify: true, state_id: type.first_not_started_state_id)
     assert_equal 0, ticket.repo_id.to_i
     assert_equal 1, Event.where(target: ticket, action: Event::CREATED).count
     assert_no_difference -> { Event.where(target: ticket).count } do
@@ -128,7 +128,7 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     end
     sign_in owner
     get "/profile/#{owner.username}/contribution_calendar"
-    assert_operator response.parsed_body["contributions"][ticket.created_at.to_date.iso8601], :>=, 1
+    assert_operator response.parsed_body['contributions'][ticket.created_at.to_date.iso8601], :>=, 1
   end
 
   # --- locale --------------------------------------------------------------

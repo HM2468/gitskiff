@@ -184,6 +184,9 @@
    * --color-warning:       #9a6700  — Primer attention amber (reserved for the status-badge pass)
    * --color-info:          same as --color-primary (informative accents)
    * --border-default:      #9ca3af  — gray-400 (buttons, inputs)
+   * --phase-*:             ticket phases (ticket_phases.*): board columns,
+     progress bars, legends and phase icons; semantic, the same in every
+     theme; each >= 3:1 on white (icons and bar segments)
    * --input-* family       input surface colors — see the unlayered :root
      (themable, overridden per theme in themes.css)
    */
@@ -198,6 +201,10 @@
     --color-warning:        #9a6700;
     --color-info:           var(--color-primary);
     --border-default:       #9ca3af;
+    --phase-not-started:    #6b7280;
+    --phase-progressing:    #0284c7;
+    --phase-resolved:       #16a34a;
+    --phase-rejected:       #ef4444;
     /* One comfortable measure for every text field and textarea (48rem =
        the max-w-3xl form column): wide enough for URLs and keys, never a
        full-bleed stretch. Narrower containers (dialogs, panels) keep

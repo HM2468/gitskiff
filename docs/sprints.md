@@ -103,7 +103,7 @@ Rules that always apply:
    backlog; any other value must be another planned sprint of the same team
    (otherwise 422, "The selected rollover sprint is invalid").
 2. Move the sprint's **unfinished tickets** — tickets that are not deleted
-   and whose state phase is neither `closed` nor `rejected`:
+   and whose state phase is neither `resolved` nor `rejected`:
    - into the target sprint through `Sprint#attach_tickets!`, which re-syncs
      their sprint-managed due date to the target's `end_date`;
    - or back to the backlog (`sprint_id = NULL`), keeping their due date.
@@ -154,7 +154,7 @@ are active. No event is published: `EventBus::Registry` has no
 | Sprints list | `/:team/home/sprints` | Mid-bar filter `sub` = all / active / planned / completed, one card per sprint, the New sprint dialog. Cards are ordered active → planned → completed: active and planned by `start_date`, completed by `completed_at` newest first. |
 | Team home · Sprint tickets | `/:team/home/sprint_tickets` | Read-only board of one active sprint at a time — the one ending first by default; the Sprint dropdown beside the filter chips lists the team's active sprints and switches the whole board to the chosen one (`sprint_id`; any other id falls back to the default): a progress header with the phase breakdown, then one column per phase, tickets highest priority first. Filter `filter` = all / overdue / unassigned. With no active sprint it lists the planned sprints with **Start sprint** (needs `update_sprint`) and links to Backlog Planning and the list. Moving tickets stays on the two pages below. |
 | Sprint detail | `/:team/sprints/:id` | Header with every lifecycle action visible, progress strip, inline description and plan-date editors, the sprint's tickets with a "remove from sprint" row action. |
-| Backlog Planning | `/:team/sprints/planning` | Left pane: the backlog — unscheduled tickets in an open or progressing phase that the viewer may read — with search, type and assignee filters. Right pane: one sprint block at a time (selector and status filter) over the team's non-completed sprints. |
+| Backlog Planning | `/:team/sprints/planning` | Left pane: the backlog — unscheduled tickets in the `not_started` or `progressing` phase that the viewer may read — with search, type and assignee filters. Right pane: one sprint block at a time (selector and status filter) over the team's non-completed sprints. |
 
 Where the lifecycle actions live:
 

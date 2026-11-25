@@ -6,7 +6,7 @@
 #  color               :string(16)       default("#8C92A4"), not null
 #  icon                :string(64)       default("state-open"), not null
 #  is_system           :boolean          default(FALSE), not null
-#  phase               :string(32)       default("open"), not null
+#  phase               :string(32)       default("not_started"), not null
 #  serial              :integer
 #  state_to_any        :boolean          default(TRUE), not null
 #  title               :string(64)
@@ -27,7 +27,11 @@ class TicketState < ActiveRecord::Base
   belongs_to :ticket_state_set
   has_many :tickets, foreign_key: :state_id
 
-  validates :phase, inclusion: { in: TicketAttributes::STATE_PHASES }
+  # The ticket phase this state maps to. The value, the i18n key
+  # (ticket_phases.*) and the English label are the same word; prefix: gives
+  # phase_resolved? / TicketState.phase_resolved, validate: turns an unknown
+  # value into a validation error.
+  enum :phase, TicketAttributes::STATE_PHASES.index_with(&:itself), prefix: :phase, validate: true
   validates :color, presence: true
   validate  :title_xor_i18n_key
 

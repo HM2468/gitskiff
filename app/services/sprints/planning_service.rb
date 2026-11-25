@@ -29,7 +29,7 @@ module Sprints
     def backlog_tickets
       scope = TeamPolicy::Scope.new(current_user, team).resolve_tickets
                                .unscheduled
-                               .joins(:ticket_state).where(ticket_states: { phase: %w[open progressing] })
+                               .joins(:ticket_state).where(ticket_states: { phase: TicketAttributes::UNFINISHED_PHASES })
                                .includes(:ticket_state, :ticket_type, :assignee, :repo)
       scope = filter_ticket_type(scope)
       scope = filter_assignee(scope)
@@ -51,7 +51,7 @@ module Sprints
     def filter_assignee(tickets)
       value = params[:assignee_id].to_s
       return tickets if value.blank?
-      return tickets.where(assignee_id: [nil, 0]) if value == 'unassigned'
+      return tickets.where(assignee_id: [ nil, 0 ]) if value == 'unassigned'
 
       id = value.to_i
       id.positive? ? tickets.where(assignee_id: id) : tickets

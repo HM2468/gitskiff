@@ -401,7 +401,7 @@ module Tickets
       return tickets if params[:state].blank? || params[:state] == 'all'
       states = params[:state].is_a?(Array) ? params[:state] : (params[:state].to_s.split(',') rescue [])
 
-      # Map state phase strings (e.g., 'open', 'closed') to state IDs
+      # Map phase strings (e.g. 'not_started', 'resolved') to state IDs
       state_ids = TicketState.where(phase: states).pluck(:id)
 
       return tickets if state_ids.blank?

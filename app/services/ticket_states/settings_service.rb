@@ -204,12 +204,12 @@ module TicketStates
         phase:,
         color:,
         icon:,
-        # Closed and rejected states are terminal, so they are not freely reachable.
-        state_to_any: %w[open progressing].include?(phase)
+        # Resolved and rejected states are terminal, so they are not freely reachable.
+        state_to_any: TicketAttributes::UNFINISHED_PHASES.include?(phase)
       }
     end
 
-    # Ticket#is_closed?, PR auto-close and the dashboard counters all resolve a
+    # Ticket#phase_resolved?, PR auto-close and the dashboard counters all resolve a
     # ticket through its state phase, so a set missing any phase would
     # silently break them.
     def assert_every_phase_present!(attrs_list)
@@ -219,7 +219,7 @@ module TicketStates
 
       raise ArgumentError, I18n.t(
         'teams.settings.ticket_state.phase_missing',
-        phases: missing.map { |c| I18n.t("teams.settings.ticket_state.phases.#{c}") }.join(', ')
+        phases: missing.map { |c| I18n.t("ticket_phases.#{c}") }.join(', ')
       )
     end
 

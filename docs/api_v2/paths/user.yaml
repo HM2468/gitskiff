@@ -27,9 +27,9 @@
     description: Tickets related to the authenticated user across all their teams and
       repositories (the same list as the user home tickets page) that they can still read — team tickets by team ticket permissions, plus issues of
       public repositories or repositories they have access to; trashed tickets are
-      excluded. With `with_counts=true` the per-state totals (ignoring the `state` filter) are
-      sent as `X-Count-Open`, `X-Count-Progressing`, `X-Count-Closed` and `X-Count-Rejected`
-      headers.
+      excluded. With `with_counts=true` the per-phase totals (ignoring the `state` filter) are
+      sent as `X-Count-Not-Started`, `X-Count-Progressing`, `X-Count-Resolved` and
+      `X-Count-Rejected` headers.
     x-required-scope: ticket:read
     parameters:
     - name: scope
@@ -46,9 +46,10 @@
         default: involved
     - name: state
       in: query
-      description: State filter
+      description: Phase filter
       schema:
         type: string
+        enum: [not_started, progressing, resolved, rejected]
     - name: search
       in: query
       description: Search by title
@@ -77,7 +78,7 @@
         type: string
     - name: with_counts
       in: query
-      description: When true, per-state totals are returned in `X-Count-<State>` headers
+      description: When true, per-phase totals are returned in `X-Count-<Phase>` headers
       schema:
         type: boolean
         default: false
@@ -93,21 +94,21 @@
             "$ref": "#/components/headers/X-Total-Count"
           X-Total-Pages:
             "$ref": "#/components/headers/X-Total-Pages"
-          X-Count-Open:
-            description: Number of matching items in state `open` (only with `with_counts=true`)
+          X-Count-Not-Started:
+            description: Number of matching tickets in phase `not_started` (only with `with_counts=true`)
             schema:
               type: integer
           X-Count-Progressing:
-            description: Number of matching items in state `progressing` (only with
+            description: Number of matching tickets in phase `progressing` (only with
               `with_counts=true`)
             schema:
               type: integer
-          X-Count-Closed:
-            description: Number of matching items in state `closed` (only with `with_counts=true`)
+          X-Count-Resolved:
+            description: Number of matching tickets in phase `resolved` (only with `with_counts=true`)
             schema:
               type: integer
           X-Count-Rejected:
-            description: Number of matching items in state `rejected` (only with `with_counts=true`)
+            description: Number of matching tickets in phase `rejected` (only with `with_counts=true`)
             schema:
               type: integer
         content:

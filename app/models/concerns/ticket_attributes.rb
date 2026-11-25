@@ -6,8 +6,11 @@ module TicketAttributes
   STATE_LINEAR  = 3
   STATE_PRESETS = [ STATE_KANBAN, STATE_SCRUM, STATE_LINEAR ].freeze
 
-  # Valid values for ticket_states.phase
-  STATE_PHASES = %w[open progressing closed rejected].freeze
+  # Valid values for ticket_states.phase. A phase has one name everywhere:
+  # value, i18n key (ticket_phases.*) and English label
+  STATE_PHASES      = %w[not_started progressing resolved rejected].freeze
+  UNFINISHED_PHASES = %w[not_started progressing].freeze
+  FINISHED_PHASES   = %w[resolved rejected].freeze
 
   included do
     belongs_to :repo

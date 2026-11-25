@@ -31,13 +31,13 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
       ticket = resp.payload[:ticket]
       assert ticket.ident.present?
       assert_equal user.id, ticket.author_id
-      assert_equal field_set.first_open_state_id, ticket.state_id
+      assert_equal field_set.first_not_started_state_id, ticket.state_id
       assert ticket.ticket_field_values.find_by(field_id: deadline.id)&.value_dt.present?
     end
   end
 
   test 'accepts an explicit state from the field set state set' do
-    closed = field_set.ticket_state_set.ticket_states.find_by!(phase: 'closed')
+    closed = field_set.ticket_state_set.ticket_states.find_by!(phase: 'resolved')
 
     resp = call(
       ticket: { title: 'test with state', field_set_id: field_set.id, state_id: closed.id },

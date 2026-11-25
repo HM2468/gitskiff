@@ -41,7 +41,7 @@ class Sprint < ActiveRecord::Base
   # latest sprint, two-week length
   def self.build_default(team)
     last_end = team.sprints.maximum(:end_date)
-    start_date = [last_end&.next_day, Date.current].compact.max
+    start_date = [ last_end&.next_day, Date.current ].compact.max
     existing = team.sprints.where("title LIKE 'Sprint %'").pluck(:title).to_set
     n = team.sprints.count + 1
     n += 1 while existing.include?("Sprint #{n}")
@@ -49,7 +49,7 @@ class Sprint < ActiveRecord::Base
   end
 
   def unfinished_tickets
-    tickets.active.joins(:ticket_state).where.not(ticket_states: { phase: %w[closed rejected] })
+    tickets.active.joins(:ticket_state).where.not(ticket_states: { phase: TicketAttributes::FINISHED_PHASES })
   end
 
   # Bulk-assigns tickets to this sprint and syncs their sprint-managed due
@@ -78,7 +78,7 @@ class Sprint < ActiveRecord::Base
   end
 
   def completed_count
-    tickets.active.closed.count
+    tickets.active.phase_resolved.count
   end
 
   def progress

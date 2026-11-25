@@ -5,7 +5,7 @@ module RepoCounterCache
 
   def opened_issues_count_with_cache
     Rails.cache.fetch(count_cache_key(OPENED_ISSUES_KEY), expires_in: 1.days) do
-      issues.opened.count(:id)
+      issues.phase_not_started.count(:id)
     end
   end
 
