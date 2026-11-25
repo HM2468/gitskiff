@@ -13,7 +13,10 @@ export default class extends Controller {
       sort: false,
       draggable: '[data-movable="true"]',
       handle: "[data-sprint-board-handle]",
-      onStart: ({ item }) => { this.originalNext = item.nextElementSibling },
+      onStart: ({ item }) => {
+        this.draggedCard = item
+        this.originalNext = item.nextElementSibling
+      },
       onMove: ({ to }) => {
         this.clearDropHighlight()
         to.closest("section").classList.add("ring-2", "ring-sky-300")
@@ -21,10 +24,13 @@ export default class extends Controller {
       },
       onEnd: ({ item, from, to }) => {
         this.clearDropHighlight()
-        if (from === to) return
-        if (this.originalNext?.parentElement === from) from.insertBefore(item, this.originalNext)
-        else from.append(item)
-        this.move(item, to)
+        if (from !== to) {
+          const next = this.originalNext?.parentElement === from ? this.originalNext : null
+          from.insertBefore(item, next)
+        }
+        this.draggedCard = null
+        this.originalNext = null
+        if (from !== to) this.move(item, to)
       }
     }))
   }
@@ -40,9 +46,13 @@ export default class extends Controller {
   }
 
   cardTargetConnected(card) {
+    // Sortable temporarily reparents the live card while the pointer is down.
+    // Only reconcile its column from server state outside that drag.
+    if (this.draggedCard) return
+
     const column = this.columnTargets.find((target) => target.dataset.phase === card.dataset.phase)
     if (column && card.parentElement !== column) column.append(card)
-    this.refreshColumnCounts()
+    this.refreshEmptyColumns()
   }
 
   selectPhase(event) {
@@ -102,11 +112,9 @@ export default class extends Controller {
     }
   }
 
-  refreshColumnCounts() {
+  refreshEmptyColumns() {
     this.columnTargets.forEach((column) => {
-      const count = column.children.length
-      column.closest("section").querySelector("[data-phase-count]").textContent = count
-      column.parentElement.querySelector("[data-empty-phase]").classList.toggle("hidden", count > 0)
+      column.parentElement.querySelector("[data-empty-phase]").classList.toggle("hidden", column.children.length > 0)
     })
   }
 

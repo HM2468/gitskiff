@@ -101,6 +101,9 @@ class TeamHomeController < ApplicationController
     end
     streams << turbo_stream.replace('sprint_board_progress', partial: 'team_home/sprint_board_progress',
                                      locals: { sprint:, phase_counts:, team_path: })
+    TicketAttributes::STATE_PHASES.each do |phase|
+      streams << turbo_stream.update("sprint_board_phase_count_#{phase}", phase_counts[phase].to_i.to_s)
+    end
     render turbo_stream: streams
   end
 

@@ -13,7 +13,7 @@
       <section class="min-w-0 rounded-xl border border-gray-200 bg-white">
         <header class="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
           <h2 class="section-title"><%= ticket_phase_tag(phase) %></h2>
-          <span class="ml-auto text-xs tabular-nums text-gray-500" data-phase-count><%= column[:tickets].size %></span>
+          <span id="sprint_board_phase_count_<%= phase %>" class="ml-auto text-xs tabular-nums text-gray-500"><%= phase_counts[phase].to_i %></span>
         </header>
         <div class="relative">
           <p class="pointer-events-none absolute inset-x-0 top-5 px-3 text-center text-sm text-gray-400 <%= 'hidden' if column[:tickets].any? %>" data-empty-phase>
