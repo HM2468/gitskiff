@@ -29,9 +29,10 @@ class TeamHomeController < ApplicationController
   # cursor and receives the events/list partial
   def index
     result = Activities::TeamFeedService.new(@team, current_user,
-                                             kind: params[:kind], prev_id: params[:prev_id],
+                                             kind: params[:kind], period: params[:period], prev_id: params[:prev_id],
                                              per_page: per_page_param(default: PAGE_SIZE_MD)).call
     @kind        = result.payload[:kind]
+    @period      = result.payload[:period]
     @kind_counts = result.payload[:kind_counts]
     @events      = serialize_feed(result.payload[:events])
     @prev_id     = result.payload[:prev_id]

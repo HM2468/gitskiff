@@ -2634,6 +2634,7 @@ zh-CN:
       activity:
         empty: 还没有动态
         empty_hint: 团队的代码推送、PR、工单和文档变更都会出现在这里。
+        empty_period: 所选时间范围内没有动态
         filter_label: 动态类型
         kinds:
           all: 全部
@@ -2641,6 +2642,15 @@ zh-CN:
           pull_request: PR
           push: 推送
           ticket: 工单
+        period_label: 时间范围
+        periods:
+          15d: 最近 15 天
+          1d: 最近 1 天
+          1m: 最近 1 个月
+          1y: 最近 1 年
+          3d: 最近 3 天
+          3m: 最近 3 个月
+          7d: 最近 7 天
       charts:
         closed: 关闭
         code_activity: 代码推送

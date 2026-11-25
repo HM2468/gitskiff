@@ -4,16 +4,32 @@
 <main class="mx-auto w-full max-w-7xl space-y-5 px-6 py-6 lg:px-8">
   <h1 class="page-title"><%= t('teams.mid_bar.home.activity') %></h1>
 
-  <%= render 'shared/filter_chips', label: t('teams.dashboard.activity.filter_label'),
-        chips: Activities::TeamFeedService::KINDS.map { |kind|
-          { label: t("teams.dashboard.activity.kinds.#{kind}"), count: @kind_counts[kind], active: @kind == kind,
-            url: filter_url(kind: (kind unless kind == 'all')) }
-        } %>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <%# The feed reaches back over the chosen period at most; a change submits
+        the form at once, and the chips count within that period %>
+    <%= form_with url: team_home_path(@team.complete_path.presence || @team.path), method: :get,
+          data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
+      <%= hidden_field_tag :kind, @kind if @kind != 'all' %>
+      <%= hidden_field_tag :per_page, params[:per_page] if params[:per_page].present? %>
+      <div class="w-40">
+        <%= ui_select_dropdown name: 'period', selected: @period, width: :md,
+              aria_label: t('teams.dashboard.activity.period_label'), trigger_extra_class: 'form-input-sm',
+              options: Activities::TeamFeedService::PERIODS.keys.map { |key| [ t("teams.dashboard.activity.periods.#{key}"), key ] } %>
+      </div>
+    <% end %>
+    <%= render 'shared/filter_chips', label: t('teams.dashboard.activity.filter_label'),
+          chips: Activities::TeamFeedService::KINDS.map { |kind|
+            { label: t("teams.dashboard.activity.kinds.#{kind}"), count: @kind_counts[kind], active: @kind == kind,
+              url: filter_url(kind: (kind unless kind == 'all')) }
+          } %>
+  </div>
 
+  <%# A shorter period than the default is a search: nothing found beats "yet" %>
+  <% whole_feed = @period == Activities::TeamFeedService::DEFAULT_PERIOD %>
   <% if @events.empty? %>
     <%= render 'shared/empty_state', icon: :time_line,
-          title: t('teams.dashboard.activity.empty'),
-          description: (t('teams.dashboard.activity.empty_hint') if @kind == 'all') %>
+          title: whole_feed ? t('teams.dashboard.activity.empty') : t('teams.dashboard.activity.empty_period'),
+          description: (t('teams.dashboard.activity.empty_hint') if @kind == 'all' && whole_feed) %>
   <% else %>
     <%# Paged like the profile activity feed: "Load more" fetches the next
         batch (prev_id cursor) as the events/list partial and inserts it above

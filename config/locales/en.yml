@@ -2904,6 +2904,7 @@ en:
         empty: No activity yet
         empty_hint: Pushes, pull requests, tickets and document changes of this team
           show up here.
+        empty_period: No activity in this period
         filter_label: Activity type
         kinds:
           all: All
@@ -2911,6 +2912,15 @@ en:
           pull_request: Pull requests
           push: Pushes
           ticket: Tickets
+        period_label: Period
+        periods:
+          15d: Last 15 days
+          1d: Last 1 day
+          1m: Last month
+          1y: Last year
+          3d: Last 3 days
+          3m: Last 3 months
+          7d: Last 7 days
       charts:
         closed: Closed
         code_activity: Code pushes
