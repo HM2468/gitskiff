@@ -2979,7 +2979,6 @@ en:
         phase_move:
           changed: 'Ticket #%{ident} was changed from %{from} to %{to}.'
           confirm_title: Confirm phase change
-          confirmation_required: Confirm before rejecting this ticket.
           conflict: The ticket or its child tickets changed. Refreshing the board.
           drop_rejected: Drop a ticket here to reject it
           drop_ticket: Drop a ticket here
@@ -2987,8 +2986,6 @@ en:
           forbidden: You do not have permission to change this ticket’s phase.
           invalid_phase: This ticket cannot move to that phase.
           not_found: This ticket is no longer in the selected active sprint.
-          reject_hint: Reject this ticket? Its child tickets will keep their current
-            states.
           resolve_hint: Resolving this ticket will also resolve %{count} unfinished
             child tickets.
         plan_hint: This sprint has no tickets yet.

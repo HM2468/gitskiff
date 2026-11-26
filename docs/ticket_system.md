@@ -206,10 +206,9 @@ What follows from this:
   descendants when its new state is resolved — onto the *resolved* default
   state, with `update_all`, so nothing further fires for them — and the
   `CHANGED_STATE` activity and the `ticket.state_changed` event are recorded
-  and published. The sprint board adds two confirmations of its own on top
-  (rejecting a ticket; resolving one with unfinished children, where the sent
-  count must match); the State dropdown applies the same effects without
-  asking.
+  and published. The sprint board adds one confirmation of its own on top
+  (resolving a ticket with unfinished children, where the sent count must
+  match); the State dropdown applies the same effects without asking.
 - `state_to_any` is descriptive only: nothing validates a transition, and the
   default state a phase move lands on is always reachable.
 - Editing a custom state set cannot desync a ticket:

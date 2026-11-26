@@ -25,9 +25,8 @@ module Tickets
         # switching the state is the whole move
         target = ticket.ticket_type&.entry_state(phase)
         next failure(:invalid_phase, 422) unless target
-        if phase == 'rejected' && params[:confirmed] != true
-          next failure(:confirmation_required, 422)
-        end
+        # Only resolving with unfinished children asks first: they are
+        # resolved with the ticket, so the board confirms with their count
         children = phase == 'resolved' ? ticket.descendants.not_finished.ids : []
         if children.any?
           next failure(:conflict, 409) unless params[:confirmed] == true &&

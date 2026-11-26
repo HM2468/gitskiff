@@ -2710,7 +2710,6 @@ zh-CN:
         phase_move:
           changed: '工单 #%{ident} 的阶段已从 %{from} 变更为 %{to}。'
           confirm_title: 确认切换阶段
-          confirmation_required: 请先确认是否拒绝此工单。
           conflict: 工单或子工单已被修改，正在刷新看板。
           drop_rejected: 将工单拖到这里以拒绝
           drop_ticket: 将工单拖到这里
@@ -2718,7 +2717,6 @@ zh-CN:
           forbidden: 你没有权限修改这张工单的阶段。
           invalid_phase: 该工单无法移到此阶段。
           not_found: 该工单已不在选中的进行中迭代。
-          reject_hint: 确认拒绝这张工单？子工单的状态保持不变。
           resolve_hint: 解决这张工单时，还会同时解决 %{count} 张未完成的子工单。
         plan_hint: 这个迭代还没有工单。
         sprint_label: 迭代

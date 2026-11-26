@@ -5,7 +5,7 @@ import { showFlash } from "flash"
 
 export default class extends Controller {
   static targets = ["column", "card"]
-  static values = { sprintId: Number, failure: String, reject: String, resolve: String }
+  static values = { sprintId: Number, failure: String, resolve: String }
 
   connect() {
     this.sortables = this.columnTargets.map((column) => Sortable.create(column, {
@@ -63,8 +63,9 @@ export default class extends Controller {
     this.pending = true
     this.sortables.forEach((sortable) => sortable.option("disabled", true))
     const children = Number(card.dataset.openChildren)
-    const message = phase === "rejected" ? this.rejectValue :
-      phase === "resolved" && children > 0 ? this.resolveValue.replace("%{count}", children) : null
+    // Only resolving a ticket with unfinished children asks first: they are
+    // resolved with it. Every other drop, Rejected included, moves at once
+    const message = phase === "resolved" && children > 0 ? this.resolveValue.replace("%{count}", children) : null
 
     try {
       if (message && !(await this.confirmMove(message))) return

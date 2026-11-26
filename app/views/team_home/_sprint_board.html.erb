@@ -4,7 +4,6 @@
 <div data-controller="sprint-board modal"
      data-sprint-board-sprint-id-value="<%= sprint.id %>"
      data-sprint-board-failure-value="<%= t('teams.dashboard.sprint_tickets.phase_move.failed') %>"
-     data-sprint-board-reject-value="<%= t('teams.dashboard.sprint_tickets.phase_move.reject_hint') %>"
      data-sprint-board-resolve-value="<%= t('teams.dashboard.sprint_tickets.phase_move.resolve_hint', count: '%{count}') %>"
      class="flex flex-1 flex-col gap-4">
   <%= render 'team_home/sprint_board_progress', sprint:, team_path:, phase_counts: %>

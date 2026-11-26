@@ -187,20 +187,20 @@ see [Sprint-managed due date](ticket_system.md#sprint-managed-due-date).
 `PATCH /:team/home/sprint_tickets/:id/phase` moves one ticket of the
 selected active sprint to another column. Body: `sprint_id`, `state_id`
 (the state the card was rendered with — a stale value answers 409 and the
-board reloads), `phase`, and the confirmations below (`confirmed`,
-`confirmed_children`). Needs `read_sprint` on the team and `update_main` on
-the ticket; a ticket outside the selected active sprint answers 404.
+board reloads), `phase`, and — for the one case that asks first — the
+confirmation below (`confirmed`, `confirmed_children`). Needs `read_sprint`
+on the team and `update_main` on the ticket; a ticket outside the selected
+active sprint answers 404.
 
 The drop sets the ticket's state to the **default state of the target
 phase** — the first state the team mapped to it, by `serial` — so the
 ticket's phase follows (`Ticket#phase`); the other direction, picking a
 state on the ticket page, is the state sync described in
 [ticket_system.md](ticket_system.md#state-and-phase-sync). A drop onto the
-column the ticket is already in changes nothing. Rejecting a ticket, or
-resolving one with unfinished children (they are resolved too), asks for
-confirmation first: a rejection without `confirmed` answers 422; for
-children, a missing confirmation or a count that no longer matches answers
-409.
+column the ticket is already in changes nothing, and a drop onto Rejected
+rejects at once. Only resolving a ticket with unfinished children asks for
+confirmation first — they are resolved with it: a missing confirmation or a
+count that no longer matches answers 409.
 
 The reply is Turbo Streams — the card, the progress header and the four
 column counts, plus a flash notice ("Ticket #IDENT phase changed from A to
