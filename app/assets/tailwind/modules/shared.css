@@ -10,22 +10,21 @@
   .phase-resolved    { --phase-color: var(--phase-resolved); }
   .phase-rejected    { --phase-color: var(--phase-rejected); }
   .phase-icon { color: var(--phase-color); }
-  /*  .phase-tag--fill: the tag on the sprint board column header, a tinted,
-      width-constrained band. The icon is one step larger than the 16px label
-      (line-height 1 keeps the tag one text line tall); the raw resolved /
-      rejected colors fall under 3:1 there, so it takes the same hue mixed
-      toward gray-900 (>= 3.6:1 on each theme's input surface); and both flex
-      items give up their content-based minimum, so a label too long for the
-      band wraps (an over-long single word breaks) instead of running past it */
+  /*  .phase-tag--fill: the tag on the sprint board column header, a colored,
+      width-constrained band. Both flex items give up their content-based
+      minimum, so a label too long for the band wraps (an over-long single
+      word breaks) instead of running past it; the icon is one step larger
+      than the 16px label and takes the label's white ink (line-height 1
+      keeps the tag one text line tall) */
   .phase-tag--fill { min-width: 0; }
   .phase-tag--fill > span { min-width: 0; }
-  .phase-tag--fill .phase-icon { font-size: var(--text-lg); line-height: 1; color: color-mix(in srgb, var(--phase-color) 80%, #111827); }
+  .phase-tag--fill .phase-icon { font-size: var(--text-lg); line-height: 1; color: inherit; }
 
-  /*  Sprint board column header (team_home/_sprint_board): a band half way
-      between the white column and the cards' input surface, so it belongs to
-      the cards without taking their color. Derived from --input-bg, so it
-      retints with the theme */
-  .sprint-column-header { background-color: color-mix(in srgb, var(--input-bg) 50%, #ffffff); }
+  /*  Sprint board column header (team_home/_sprint_board): the band carries
+      the column's phase color (.phase-<phase> on the header supplies
+      --phase-color), darkened toward gray-900 enough for white text — at
+      least 5:1 for every phase — so it stands off the page and the cards */
+  .sprint-column-header { @apply text-white; background-color: color-mix(in srgb, var(--phase-color) 75%, #111827); }
   .phase-fill { background-color: var(--phase-color); }
   .phase-tag  { @apply inline-flex items-center gap-1 whitespace-nowrap; }
 

@@ -1,43 +1,50 @@
+<%# The board fills the height the page leaves below the title and the filter
+    row (team_home/sprint_tickets): the column grid takes the rest, so every
+    column is a tall drop target whatever its ticket count %>
 <div data-controller="sprint-board modal"
      data-sprint-board-sprint-id-value="<%= sprint.id %>"
      data-sprint-board-failure-value="<%= t('teams.dashboard.sprint_tickets.phase_move.failed') %>"
      data-sprint-board-reject-value="<%= t('teams.dashboard.sprint_tickets.phase_move.reject_hint') %>"
      data-sprint-board-resolve-value="<%= t('teams.dashboard.sprint_tickets.phase_move.resolve_hint', count: '%{count}') %>"
-     class="space-y-4">
+     class="flex flex-1 flex-col gap-4">
   <%= render 'team_home/sprint_board_progress', sprint:, team_path:, phase_counts: %>
   <%= render 'shared/second_confirm', title: t('teams.dashboard.sprint_tickets.phase_move.confirm_title'),
         message: '', confirm_data: { action: 'click->sprint-board#confirm click->modal#close' } %>
 
-  <div class="grid grid-cols-1 gap-4 lg:grid-cols-4">
+  <div class="grid grid-cols-1 gap-4 lg:flex-1 lg:grid-cols-4">
     <% columns.each do |phase, column| %>
-      <section class="min-w-0 rounded-xl border border-gray-200 bg-white">
+      <section class="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white">
         <%# The column header is a band flush with the column frame, closed by
-            a 1px border instead of a gap. Its tint is half way between the
-            white column and the cards' input surface (sprint-column-header),
-            so it belongs to the cards without taking their color; px-4 keeps
-            the label flush with the card text. A long label wraps inside the
-            band while the count keeps its place on the right; phase-tag--fill
-            lets the tag wrap and deepens the icon ink for the tinted ground %>
-        <header class="sprint-column-header flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5">
+            a 1px border instead of a gap. It carries the column's phase color,
+            darkened toward gray-900 enough for white text (sprint-column-header),
+            so it stands off the page and the cards at a glance; px-4 keeps the
+            label flush with the card text. A long label wraps inside the band
+            while the count keeps its place on the right; phase-tag--fill lets
+            the tag wrap and draws the icon in the white label ink %>
+        <header class="sprint-column-header phase-<%= phase %> flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5">
           <%# h2 is a flex box so the tag's inline baseline alignment does not
               add a descender line below it (the band would grow by 6px) %>
-          <h2 class="section-title flex min-w-0 items-center"><%= ticket_phase_tag(phase, extra_class: 'phase-tag--fill whitespace-normal') %></h2>
+          <h2 class="section-title flex min-w-0 items-center text-white"><%= ticket_phase_tag(phase, extra_class: 'phase-tag--fill whitespace-normal') %></h2>
           <%# The count target holds the number alone (the phase move stream
               replaces its content); the sr-only noun gives it a meaning when
-              read aloud. The pill takes the cards' input surface, one step
-              deeper than the band %>
-          <span class="ml-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-(--input-bg) px-2 text-sm font-medium tabular-nums text-gray-600">
+              read aloud. The pill is the band darkened one step %>
+          <span class="ml-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-black/15 px-2 text-sm font-medium tabular-nums text-white">
             <span id="sprint_board_phase_count_<%= phase %>"><%= phase_counts[phase].to_i %></span>
             <span class="sr-only"> <%= t('teams.dashboard.sprint_tickets.count_unit') %></span>
           </span>
         </header>
-        <div class="relative">
+        <%# The list is the drop zone (sortablejs only takes a drop inside
+            it), so it fills the column down to its bottom edge: a card dropped
+            anywhere in the column lands, like the planning page's panes.
+            min-h-20 keeps an empty column droppable where the columns are not
+            stretched (below lg) %>
+        <div class="relative flex flex-1 flex-col">
           <p class="pointer-events-none absolute inset-x-0 top-5 px-3 text-center text-sm text-gray-400 <%= 'hidden' if column[:tickets].any? %>" data-empty-phase>
             <%= t("teams.dashboard.sprint_tickets.phase_move.#{phase == 'rejected' ? 'drop_rejected' : 'drop_ticket'}") %>
           </p>
           <%# Cards sit on their own filled surface, in a 2px gutter on every
               side and between neighbours instead of divider lines %>
-          <ul class="flex min-h-20 flex-col gap-0.5 p-0.5"
+          <ul class="flex min-h-20 flex-1 flex-col gap-0.5 p-0.5"
               data-sprint-board-target="column" data-phase="<%= phase %>">
             <% column[:tickets].each do |ticket| %>
               <%= render 'team_home/sprint_ticket', ticket:, team_path:,

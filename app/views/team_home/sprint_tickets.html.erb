@@ -2,7 +2,10 @@
 <% content_for :sidebar_tab, 'home' %>
 <% team_path = @team.complete_path.presence || @team.path %>
 
-<main class="mx-auto w-full max-w-7xl space-y-5 px-6 py-6 lg:px-8">
+<%# main is a flex column at least as tall as the workspace pane, so the board
+    can take the height the title and the filter row leave below it and its
+    columns become tall drop targets (sprint_board) %>
+<main class="mx-auto flex min-h-full w-full max-w-7xl flex-col space-y-5 px-6 py-6 lg:px-8">
   <h1 class="page-title"><%= t('teams.mid_bar.home.sprint_tickets') %></h1>
 
   <% if @sprint.nil? %>
@@ -27,10 +30,8 @@
       <% end %>
     </div>
 
-    <%= render 'team_home/sprint_board', sprint: @sprint, team_path:, phase_counts: @phase_counts,
-          columns: @columns, movable_ids: @movable_ids,
-          open_children_counts: @open_children_counts %>
-
+    <%# The planning hint sits above the board: the board fills the rest of the
+        pane, so below it the hint would fall under the fold %>
     <% if @phase_counts.values.sum.zero? %>
       <div class="flex flex-wrap items-center gap-3">
         <p class="text-sm text-gray-500"><%= t('teams.dashboard.sprint_tickets.plan_hint') %></p>
@@ -38,5 +39,9 @@
               class: 'btn btn-md btn-secondary', data: { turbo_frame: '_top' } %>
       </div>
     <% end %>
+
+    <%= render 'team_home/sprint_board', sprint: @sprint, team_path:, phase_counts: @phase_counts,
+          columns: @columns, movable_ids: @movable_ids,
+          open_children_counts: @open_children_counts %>
   <% end %>
 </main>
