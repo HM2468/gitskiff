@@ -1,12 +1,15 @@
 <%# One ticket row on the planning page, shared by both panes: the title on
     the first line, then the ident and the state on the second, from left to
-    right. A text that does not fit is cut with an ellipsis, and its tooltip
-    card (modules/tooltips.css) opens only when the cut is real
-    (truncated-tooltip). Locals: ticket, team_path, can_move; mode: :backlog
-    or :sprint.
+    right. Only the title has a tooltip card (modules/tooltips.css): it opens
+    on hover and only when the title really is cut (truncated-tooltip). The
+    state is only cut, never tipped. Locals: ticket, team_path, can_move;
+    mode: :backlog or :sprint.
     The sprint-only remove button is always rendered and toggled via
-    `hidden`, so rows can move between panes in JS without rebuilding DOM. %>
-<div class="planning-row group flex items-center gap-2.5 bg-white px-4 py-2 hover:bg-gray-50 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
+    `hidden`, so rows can move between panes in JS without rebuilding DOM.
+    The row is a named hover group (`group/row`) rather than a plain `group`:
+    hovering the row shows the remove button without opening the title's card
+    from outside the title line (`.group:hover .tooltip-card`). %>
+<div class="planning-row group/row flex items-center gap-2.5 bg-white px-4 py-2 hover:bg-gray-50 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
      data-ticket-id="<%= ticket.id %>">
   <%# draggable=false stops the browser's native link-drag from hijacking
       the sortablejs row drag when the user grabs the title text. The card is
@@ -25,16 +28,15 @@
     </div>
     <div class="mt-1 flex items-center gap-3 text-xs text-gray-500">
       <span class="font-mono">#<%= ticket.ident %></span>
-      <div class="tooltip-wrap tooltip-suppressed flex min-w-0 items-center gap-1.5" data-controller="truncated-tooltip">
+      <span class="flex min-w-0 items-center gap-1.5">
         <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" style="background-color: <%= state&.color.presence || '#8C92A4' %>"></span>
-        <span class="truncate" data-truncated-tooltip-target="text"><%= state&.display_title %></span>
-        <div class="tooltip-card max-w-[min(100%,32rem)]" role="tooltip" data-truncated-tooltip-target="card"><%= state&.display_title %></div>
-      </div>
+        <span class="truncate"><%= state&.display_title %></span>
+      </span>
     </div>
   </div>
   <% if can_move %>
     <button type="button"
-            class="planning-remove btn-icon btn-icon-sm btn-icon-ghost flex-shrink-0 opacity-0 group-hover:opacity-100 <%= 'hidden' if mode == :backlog %>"
+            class="planning-remove btn-icon btn-icon-sm btn-icon-ghost flex-shrink-0 opacity-0 group-hover/row:opacity-100 <%= 'hidden' if mode == :backlog %>"
             title="<%= t('sprints.planning.remove_from_sprint') %>"
             data-action="sprint-planning#removeOne"
             data-ticket-id="<%= ticket.id %>">

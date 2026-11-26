@@ -22,11 +22,6 @@
   .tooltip-wrap:hover .tooltip-tip {
     @apply opacity-100;
   }
-  .tooltip-wrap.tooltip-suppressed:hover .tooltip-tip,
-  .tooltip-wrap.tooltip-suppressed:hover .tooltip-card {
-    @apply opacity-0;
-    transition-delay: 0ms;
-  }
 
   .tooltip-tip--visible {
     @apply opacity-100;
@@ -76,6 +71,16 @@
   .group:hover .tooltip-tip,
   .group:hover .tooltip-card {
     @apply opacity-100;
+  }
+  /* Suppression wins over every hover source. `tooltip-suppressed` (set by
+     truncated-tooltip when the text fits, by clipboard after a copy) keeps
+     the hint closed wherever the pointer is: on the wrap itself and on a
+     surrounding .group whose hover opens hints. Declared last, so it beats
+     the hover rules of equal specificity. */
+  .tooltip-wrap.tooltip-suppressed .tooltip-tip,
+  .tooltip-wrap.tooltip-suppressed .tooltip-card {
+    @apply opacity-0;
+    transition-delay: 0ms;
   }
 }
 
