@@ -4,15 +4,16 @@ import { showFlash } from "flash"
 const PENDING_FLASH_KEY = "gs-sprint-edit-pending-flash"
 
 // Inline editing on the sprint show page (the standalone edit page is
-// gone). The description swaps to a textarea with explicit Save/Cancel.
+// gone). The title swaps to an input, the description to a textarea, both
+// with explicit Save/Cancel (Enter saves the title, Escape cancels it).
 // Plan dates are immediate-save slots built on the shared datepicker:
 // each date is a fixed display span, clicking it opens the picker, and
-// picking a date PATCHes it at once (sprint-edit#dateChanged). Both
-// paths PATCH via fetch with Accept: application/json and reload to pick
+// picking a date PATCHes it at once (sprint-edit#dateChanged). Every
+// path PATCHes via fetch with Accept: application/json and reloads to pick
 // up server-side rendering; the flash is stashed in sessionStorage and
 // replayed once the fresh page has loaded.
 export default class extends Controller {
-  static targets = ["descriptionView", "descriptionEdit"]
+  static targets = ["titleView", "titleEdit", "descriptionView", "descriptionEdit"]
   static values = { url: String }
 
   connect() {
@@ -24,6 +25,37 @@ export default class extends Controller {
         showFlash(type, message)
       } catch { /* corrupt stash — nothing to replay */ }
     }
+  }
+
+  editTitle() {
+    this.titleViewTarget.classList.add("hidden")
+    this.titleEditTarget.classList.remove("hidden")
+    const input = this.titleEditTarget.querySelector("input")
+    input.focus()
+    input.select()
+  }
+
+  // Wired to the input's keydown.enter and the Save button. An Enter that
+  // only confirms an IME composition is not a save.
+  async saveTitle(event) {
+    if (event?.isComposing) return
+
+    const input = this.titleEditTarget.querySelector("input")
+    const value = input.value.trim()
+    // A blank title can never be saved (presence validation), so drop the
+    // edit instead of sending it
+    if (!value) return this.cancelTitle()
+    // Unchanged: close without a request, and without the reload it causes
+    if (value === input.dataset.originalValue.trim()) return this._closeTitle()
+
+    this._closeTitle()
+    await this._patch({ "sprint[title]": value })
+  }
+
+  cancelTitle() {
+    const input = this.titleEditTarget.querySelector("input")
+    input.value = input.dataset.originalValue
+    this._closeTitle()
   }
 
   editDescription() {
@@ -50,6 +82,11 @@ export default class extends Controller {
   async dateChanged(event) {
     const input = event.currentTarget.querySelector("input[data-datepicker-target='input']")
     if (input) await this._patch({ [input.name]: input.value })
+  }
+
+  _closeTitle() {
+    this.titleViewTarget.classList.remove("hidden")
+    this.titleEditTarget.classList.add("hidden")
   }
 
   _closeDescription() {

@@ -42,7 +42,7 @@ class TeamSprintsController < ApplicationController
 
   def update
     response = Sprints::UpdateService.new(@team, current_user, id: params[:id], sprint: sprint_params).call
-    # The show page edits description / plan dates inline via fetch with
+    # The show page edits title / description / plan dates inline via fetch with
     # Accept: application/json; no HTML form targets this action anymore.
     if request.format.json?
       if response.success?

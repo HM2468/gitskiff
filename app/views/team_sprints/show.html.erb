@@ -16,17 +16,57 @@
    editable    = @can_update && !@sprint.completed? %>
 <%# Detail page: flat header with every action visible (no list-card
     box, no action menu), slim progress strip, then the tickets table.
-    Description and plan dates are edited in place (sprint-edit
+    Title, description and plan dates are edited in place (sprint-edit
     controller) — there is no standalone edit page. %>
 <main class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8 <%= 'pb-20' if @tickets.total_pages > 1 %>"
       <% if editable %>data-controller="sprint-edit" data-sprint-edit-url-value="<%= team_sprint_update_path(team_path, @sprint) %>"<% end %>>
   <header class="mb-6">
     <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-2xl font-semibold text-gray-900"><%= @sprint.title %></h1>
-          <%= sprint_status_badge(@sprint) %>
-        </div>
+      <%# flex-1: the column takes the room the actions leave, so the inline
+          title editor's w-full input spans it instead of the input's own
+          intrinsic (about 20-character) width %>
+      <div class="min-w-0 flex-1">
+        <% if editable %>
+          <%# Inline title editor (sprint-edit controller), like the
+              description below: the pencil icon enters edit mode — the title
+              text itself is not clickable — and an input with Save / Cancel
+              replaces the title line. Enter saves, Escape cancels. The pencil
+              sits between the title and the status badge it belongs to %>
+          <div data-sprint-edit-target="titleView" class="flex flex-wrap items-center gap-2">
+            <h1 class="text-2xl font-semibold text-gray-900"><%= @sprint.title %></h1>
+            <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
+                    aria-label="<%= t('sprints.title_edit_hint') %>"
+                    data-action="sprint-edit#editTitle">
+              <%= remix_icon(:edit) %>
+              <span class="tooltip-tip"><%= t('sprints.title_edit_hint') %></span>
+            </button>
+            <%= sprint_status_badge(@sprint) %>
+          </div>
+          <%# The input is the borderless input surface (form-input-borderless)
+              at the heading's size — not .form-input, whose pinned control
+              height would clip text-2xl — so the title keeps its size as it
+              turns into an input. The 12px inset matches the description
+              editor's, so both edit fields start their text at the same x %>
+          <div data-sprint-edit-target="titleEdit" class="hidden">
+            <input type="text" name="sprint[title]" value="<%= @sprint.title %>"
+                   class="form-input-borderless w-full rounded-md px-3 text-2xl font-semibold text-gray-900 placeholder-gray-400 focus:outline-none"
+                   placeholder="<%= t('sprints.placeholders.title') %>"
+                   aria-label="<%= t('sprints.fields.title') %>"
+                   data-original-value="<%= @sprint.title %>"
+                   data-action="keydown.enter->sprint-edit#saveTitle keydown.esc->sprint-edit#cancelTitle">
+            <div class="mt-2 flex items-center gap-2">
+              <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :button,
+                    data: { action: 'sprint-edit#saveTitle' } %>
+              <%= ui_button t('common.cancel'), variant: :secondary, size: :sm, type: :button,
+                    data: { action: 'sprint-edit#cancelTitle' } %>
+            </div>
+          </div>
+        <% else %>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-2xl font-semibold text-gray-900"><%= @sprint.title %></h1>
+            <%= sprint_status_badge(@sprint) %>
+          </div>
+        <% end %>
         <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
           <% if editable %>
             <%# Each plan date is its own slot: the calendar icon is the

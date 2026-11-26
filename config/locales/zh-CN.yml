@@ -2621,6 +2621,7 @@ zh-CN:
       planned: 待规划
     ticket_count: "%{count} 个工单"
     title: 迭代
+    title_edit_hint: 点击编辑标题
   teams:
     dashboard:
       actions:

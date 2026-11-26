@@ -2887,6 +2887,7 @@ en:
       one: "%{count} ticket"
       other: "%{count} tickets"
     title: Sprints
+    title_edit_hint: Click to edit the title
   teams:
     dashboard:
       actions:

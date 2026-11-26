@@ -120,7 +120,8 @@ A completed sprint is frozen for planning:
   (`Sprints::MoveTicketsService`);
 - it is absent from the planning page and from the sprint switcher on the
   ticket form and the ticket page;
-- the show page turns off the inline description and plan-date editors.
+- the show page turns off the inline title, description and plan-date
+  editors.
 
 Only the Web UI freezes editing: `updateSprint` (API v2 and MCP) still
 accepts title, description and dates for a completed sprint.
@@ -153,7 +154,7 @@ are active. No event is published: `EventBus::Registry` has no
 |------|-------|---------|
 | Sprints list | `/:team/home/sprints` | Mid-bar filter `sub` = all / active / planned / completed, one card per sprint, the New sprint dialog. Cards are ordered active → planned → completed: active and planned by `start_date`, completed by `completed_at` newest first. |
 | Team home · Sprint tickets | `/:team/home/sprint_tickets` | Board of one active sprint at a time — the one ending first by default; the Sprint dropdown beside the filter chips lists the team's active sprints and switches the whole board to the chosen one (`sprint_id`; any other id falls back to the default): a progress header with the phase breakdown, then one column per phase, tickets highest priority first. Filter `filter` = all / overdue / unassigned. A ticket the viewer may update (`update_main`) is dragged between the phase columns — see [Phase moves](#phase-moves); moving tickets between sprints stays on the two pages below. With no active sprint it lists the planned sprints with **Start sprint** (needs `update_sprint`) and links to Backlog Planning and the list. |
-| Sprint detail | `/:team/sprints/:id` | Header with every lifecycle action visible, progress strip, inline description and plan-date editors, the sprint's tickets with a "remove from sprint" row action. |
+| Sprint detail | `/:team/sprints/:id` | Header with every lifecycle action visible, progress strip, inline title, description and plan-date editors (a pencil next to the title, the description and the calendar icons enter them; Save / Cancel for the text, a picked date saves at once), the sprint's tickets with a "remove from sprint" row action. |
 | Backlog Planning | `/:team/sprints/planning` | Left pane: the backlog — unscheduled tickets in the `not_started` or `progressing` phase that the viewer may read — with search, state and assignee filters (the state filter offers only the unfinished states of the team's state sets, since the backlog never holds the others); a row is the title over a second line of three fixed left-aligned columns — the ident, the state and the assignee; a title or assignee name that does not fit is cut with an ellipsis and opens its tooltip card on hover — only when it is really cut, never for a text that fits. Right pane: one sprint block at a time (selector and status filter) over the team's non-completed sprints. |
 
 Where the lifecycle actions live:
