@@ -62,7 +62,9 @@ module Tickets
           id: set.id,
           label: set.display_name,
           values: set.ticket_states.sort_by { |state| [ state.serial || 0, state.id ] }.map do |state|
-            { value: state.id.to_s, label: state.display_title, color: state.color }
+            # phase lets a list that holds one kind of phase (the planning
+            # backlog: unfinished tickets only) offer just those states
+            { value: state.id.to_s, label: state.display_title, color: state.color, phase: state.phase }
           end
         }
       end.sort_by { |set| set[:label].to_s.downcase }

@@ -1,29 +1,37 @@
-<%# One ticket row on the planning page, shared by both panes.
-    Locals: ticket, team_path, can_move; mode: :backlog or :sprint.
+<%# One ticket row on the planning page, shared by both panes: the title on
+    the first line, then the ident and the state on the second, from left to
+    right. A text that does not fit is cut with an ellipsis, and its tooltip
+    card (modules/tooltips.css) opens only when the cut is real
+    (truncated-tooltip). Locals: ticket, team_path, can_move; mode: :backlog
+    or :sprint.
     The sprint-only remove button is always rendered and toggled via
     `hidden`, so rows can move between panes in JS without rebuilding DOM. %>
-<div class="planning-row group flex items-center gap-2.5 px-4 py-2 bg-white hover:bg-gray-50 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
+<div class="planning-row group flex items-center gap-2.5 bg-white px-4 py-2 hover:bg-gray-50 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
      data-ticket-id="<%= ticket.id %>">
-  <% type = ticket.ticket_type %>
-  <span class="flex-shrink-0" style="color: <%= type&.color || '#8C92A4' %>" title="<%= type&.display_name %>">
-    <%= type&.icon.present? ? remix_icon(type.icon.to_sym) : remix_icon(:ticket) %>
-  </span>
-  <span class="flex-shrink-0 font-mono text-xs text-gray-500">#<%= ticket.ident %></span>
   <%# draggable=false stops the browser's native link-drag from hijacking
-      the sortablejs row drag when the user grabs the title text %>
+      the sortablejs row drag when the user grabs the title text. The card is
+      never wider than its cell, so it stays inside the pane %>
   <% mark = local_assigns[:mark] %>
-  <%= link_to team_ticket_show_path(team_path, ticket.id, q: (params[:q].presence if mode == :backlog)),
-        class: 'min-w-0 flex-1 text-sm text-gray-900 hover:text-(--color-primary)',
-        target: '_blank', rel: 'noopener', draggable: 'false', data: { turbo_frame: '_top' } do %>
-    <span class="block truncate"><%= mark&.dig(:title) ? mark[:title].html_safe : ticket.title %></span>
-    <% if mark&.dig(:snippet) %>
-      <span class="block truncate text-xs text-gray-600"><%= mark[:snippet].html_safe %></span>
-    <% end %>
-  <% end %>
-  <span class="inline-flex flex-shrink-0 items-center gap-1.5 text-xs text-gray-500">
-    <span class="h-2.5 w-2.5 rounded-full" style="background-color: <%= ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>
-    <%= ticket.ticket_state&.display_title %>
-  </span>
+  <% state = ticket.ticket_state %>
+  <div class="min-w-0 flex-1">
+    <div class="tooltip-wrap tooltip-suppressed" data-controller="truncated-tooltip">
+      <%= link_to team_ticket_show_path(team_path, ticket.id, q: (params[:q].presence if mode == :backlog)),
+            class: 'block truncate text-sm text-gray-900 hover:text-(--color-primary)',
+            target: '_blank', rel: 'noopener', draggable: 'false',
+            data: { turbo_frame: '_top', truncated_tooltip_target: 'text' } do %>
+        <%= mark&.dig(:title) ? mark[:title].html_safe : ticket.title %>
+      <% end %>
+      <div class="tooltip-card max-w-[min(100%,32rem)]" role="tooltip" data-truncated-tooltip-target="card"><%= ticket.title %></div>
+    </div>
+    <div class="mt-1 flex items-center gap-3 text-xs text-gray-500">
+      <span class="font-mono">#<%= ticket.ident %></span>
+      <div class="tooltip-wrap tooltip-suppressed flex min-w-0 items-center gap-1.5" data-controller="truncated-tooltip">
+        <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" style="background-color: <%= state&.color.presence || '#8C92A4' %>"></span>
+        <span class="truncate" data-truncated-tooltip-target="text"><%= state&.display_title %></span>
+        <div class="tooltip-card max-w-[min(100%,32rem)]" role="tooltip" data-truncated-tooltip-target="card"><%= state&.display_title %></div>
+      </div>
+    </div>
+  </div>
   <% if can_move %>
     <button type="button"
             class="planning-remove btn-icon btn-icon-sm btn-icon-ghost flex-shrink-0 opacity-0 group-hover:opacity-100 <%= 'hidden' if mode == :backlog %>"

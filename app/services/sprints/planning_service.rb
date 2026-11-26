@@ -31,7 +31,7 @@ module Sprints
                                .unscheduled
                                .joins(:ticket_state).where(ticket_states: { phase: TicketAttributes::UNFINISHED_PHASES })
                                .includes(:ticket_state, :ticket_type, :assignee, :repo)
-      scope = filter_ticket_type(scope)
+      scope = filter_state(scope)
       scope = filter_assignee(scope)
       Search::Tickets::ListFilter.apply(scope.order(updated_at: :desc), params[:q], team:)
                                  .page(page).per(per_page)
@@ -43,9 +43,9 @@ module Sprints
           .includes(tickets: :ticket_state)
     end
 
-    def filter_ticket_type(tickets)
-      id = params[:ticket_type_id].to_i
-      id.positive? ? tickets.where(field_set_id: id) : tickets
+    def filter_state(tickets)
+      id = params[:state_id].to_i
+      id.positive? ? tickets.where(state_id: id) : tickets
     end
 
     def filter_assignee(tickets)
