@@ -19,7 +19,9 @@
           <p class="pointer-events-none absolute inset-x-0 top-5 px-3 text-center text-sm text-gray-400 <%= 'hidden' if column[:tickets].any? %>" data-empty-phase>
             <%= t("teams.dashboard.sprint_tickets.phase_move.#{phase == 'rejected' ? 'drop_rejected' : 'drop_ticket'}") %>
           </p>
-          <ul class="min-h-20 divide-y divide-gray-100 rounded-b-xl"
+          <%# Cards sit on their own filled surface, in a 2px gutter on every
+              side and between neighbours instead of divider lines %>
+          <ul class="flex min-h-20 flex-col gap-0.5 p-0.5"
               data-sprint-board-target="column" data-phase="<%= phase %>">
             <% column[:tickets].each do |ticket| %>
               <%= render 'team_home/sprint_ticket', ticket:, team_path:,

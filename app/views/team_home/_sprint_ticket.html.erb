@@ -13,7 +13,12 @@
     data-ticket-id="<%= ticket.id %>" data-state-id="<%= ticket.state_id %>" data-phase="<%= state.phase %>"
     data-open-children="<%= open_children %>" data-movable="<%= movable %>"
     data-phase-url="<%= team_home_sprint_ticket_phase_path(team_path, ticket.id) if movable %>">
-  <%= link_to ticket_route(:show, ticket), class: "block px-4 py-2.5 hover:bg-gray-50 #{'cursor-grab active:cursor-grabbing' if movable}",
+  <%# The card is a filled surface in the input color (--input-* family, so it
+      retints with the theme; one step deeper on hover, like an input). The
+      list's 2px gutter plus px-3.5 puts the text flush with the column
+      header's px-4 %>
+  <%= link_to ticket_route(:show, ticket),
+        class: "block rounded-md bg-(--input-bg) px-3.5 py-2.5 transition-colors hover:bg-(--input-hover-bg) #{'cursor-grab active:cursor-grabbing' if movable}",
         data: { turbo_frame: '_top' } do %>
     <%# Two title lines in every card: min-h-10 is two leading-5 lines, and
         the clamp itself makes the span a block (a `block` utility would
@@ -26,10 +31,11 @@
       <div class="tooltip-card max-w-xs <%= 'tooltip-card--right' if state.phase == TicketAttributes::STATE_PHASES.last %>" role="tooltip"><%= ticket.title %></div>
     </div>
     <%# The assignee takes the room the ident leaves; a long name truncates.
-        min-h-5 is the avatar's height, so an unassigned row is as tall %>
-    <div class="mt-1 flex min-h-5 items-center justify-between gap-3 text-xs text-gray-500">
+        min-h-5 is the avatar's height, so an unassigned row is as tall.
+        gray-600 is the lightest gray that keeps 4.5:1 on every theme's fill %>
+    <div class="mt-1 flex min-h-5 items-center justify-between gap-3 text-xs text-gray-600">
       <span class="flex-shrink-0 font-mono">#<%= ticket.ident %></span>
-      <span class="flex min-w-0 items-center gap-1 <%= 'text-gray-400' unless assignee %>" title="<%= assignee_name || t('tickets.form.unassigned') %>">
+      <span class="flex min-w-0 items-center gap-1" title="<%= assignee_name || t('tickets.form.unassigned') %>">
         <% if assignee %>
           <%= render 'shared/avatar', subject: assignee, size: :xs, link: false %>
         <% else %>
