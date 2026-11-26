@@ -4,18 +4,9 @@
 <% collapsed_limit = 15 %>
 <div class="flex flex-1 flex-col overflow-hidden rounded-lg border <%= sprint.active? ? 'border-blue-200' : 'border-gray-200' %> bg-white <%= 'hidden' if local_assigns[:hidden] %>"
      data-sprint-planning-target="sprintGroup" data-sprint-id="<%= sprint.id %>">
-  <div class="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
-    <%= link_to sprint.title, team_sprint_path(team_path, sprint),
-          class: 'truncate text-sm font-semibold text-gray-900 hover:text-(--color-primary)',
-          data: { turbo_frame: '_top' } %>
-    <%= sprint_status_badge(sprint) %>
-    <span class="ml-auto flex-shrink-0 text-xs text-gray-400"
-          data-sprint-planning-target="counter" data-sprint-id="<%= sprint.id %>">
-      <%= t('sprints.planning.ticket_count', count: tickets.size) %>
-    </span>
-  </div>
-
-  <%# All rows must be direct children of the sortable container — nesting
+  <%# The block has no header of its own: the selector and the status filter
+      above the pane already say which sprint this is and how it is doing.
+      All rows must be direct children of the sortable container — nesting
       them (e.g. inside <details>) breaks sortablejs drop positioning. Rows
       beyond the limit start hidden and are revealed by the expand button. %>
   <div class="flex-1 divide-y divide-gray-100"

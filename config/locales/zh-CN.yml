@@ -2612,7 +2612,6 @@ zh-CN:
       remove_from_sprint: 移出迭代
       removed_from_sprint: '工单 #%{ident} 已移出迭代。'
       sprints_title: 迭代列表
-      ticket_count: "%{count} 个工单"
       title: 迭代规划
     reopen_confirm_html: 确认重新打开 <em><strong>%{title}</strong></em>？它将重新成为进行中的迭代。
     start_confirm_html: 确认开始 <em><strong>%{title}</strong></em>？它将变为进行中的迭代。

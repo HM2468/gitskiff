@@ -7,7 +7,7 @@ import { showFlash } from "flash"
 // Both paths PATCH the same move_tickets endpoint; DOM is updated in place so
 // filters/pagination state survives.
 export default class extends Controller {
-  static targets = ["backlog", "sprintList", "counter", "sprintGroup", "sprintSelect"]
+  static targets = ["backlog", "sprintList", "sprintGroup", "sprintSelect"]
   static values  = { moveUrl: String, canMove: Boolean }
 
   initialize() {
@@ -65,7 +65,6 @@ export default class extends Controller {
     if (!data) return
 
     this._adoptIntoBacklog(row)
-    this._refreshCounters()
     showFlash("notice", data.message)
   }
 
@@ -105,7 +104,6 @@ export default class extends Controller {
 
     this._normalizeRow(evt.item, targetSprintId !== "")
     evt.to.querySelector(".planning-drop-hint")?.remove()
-    this._refreshCounters()
     showFlash("notice", data.message)
   }
 
@@ -134,10 +132,6 @@ export default class extends Controller {
     return data
   }
 
-  _sprintListFor(sprintId) {
-    return this.sprintListTargets.find((el) => el.dataset.sprintId === String(sprintId))
-  }
-
   _adoptIntoBacklog(row) {
     if (!this.hasBacklogTarget) { row.remove(); return }
     this._normalizeRow(row, false)
@@ -150,14 +144,5 @@ export default class extends Controller {
   // that changes panes only toggles it.
   _normalizeRow(row, intoSprint) {
     row.querySelector(".planning-remove")?.classList.toggle("hidden", !intoSprint)
-  }
-
-  _refreshCounters() {
-    this.counterTargets.forEach((counter) => {
-      const list = this._sprintListFor(counter.dataset.sprintId)
-      if (!list) return
-      const size = list.querySelectorAll(".planning-row").length
-      counter.textContent = counter.textContent.replace(/\d+/, size)
-    })
   }
 }
