@@ -2854,6 +2854,7 @@ en:
       description: What should this sprint achieve?
       title: Sprint title
     planning:
+      added_to_sprint: 'Ticket #%{ident} was added to sprint.'
       all_statuses: All statuses
       backlog_empty: The backlog is empty.
       backlog_empty_drop_hint: Drag tickets here to remove them from a sprint.
@@ -2864,7 +2865,6 @@ en:
         sprint.
       drop_hint: Drag tickets here
       expand_all: Show all %{count}
-      move_to: Move to
       moved:
         one: "%{count} ticket moved."
         other: "%{count} tickets moved."
@@ -2872,8 +2872,7 @@ en:
       no_sprints_hint: Create a sprint on the All Sprints page, then assign backlog
         tickets to it here.
       remove_from_sprint: Remove from sprint
-      select_page: Select page
-      selected_count_html: "%{count} selected"
+      removed_from_sprint: 'Ticket #%{ident} was removed from sprint.'
       sprints_title: Sprints
       ticket_count:
         one: "%{count} ticket"
@@ -2978,6 +2977,7 @@ en:
         no_active_hint: Start a planned sprint, or plan one from the backlog.
         no_match: No tickets match this filter
         phase_move:
+          changed: 'Ticket #%{ident} was changed from %{from} to %{to}.'
           confirm_title: Confirm phase change
           confirmation_required: Confirm before rejecting this ticket.
           conflict: The ticket or its child tickets changed. Refreshing the board.

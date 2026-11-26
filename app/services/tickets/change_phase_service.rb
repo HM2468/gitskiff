@@ -29,8 +29,13 @@ module Tickets
                                              children.size == params[:confirmed_children].to_i
         end
 
+        from_phase = ticket.ticket_state&.phase
         result = UpdateService.new(team, current_user, id: ticket.id, ticket: { state_id: target.id }).call
-        result.payload[:resolved_child_ids] = children if result.success?
+        if result.success?
+          result.payload[:resolved_child_ids] = children
+          # The phase the ticket left, for the board's confirmation flash
+          result.payload[:from_phase] = from_phase
+        end
         result
       end
     rescue ActiveRecord::RecordNotFound

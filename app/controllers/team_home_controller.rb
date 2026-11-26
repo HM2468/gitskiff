@@ -102,6 +102,14 @@ class TeamHomeController < ApplicationController
     TicketAttributes::STATE_PHASES.each do |phase|
       streams << turbo_stream.update("sprint_board_phase_count_#{phase}", phase_counts[phase].to_i.to_s)
     end
+    # The reply is streams only, so the confirmation rides along as a `flash`
+    # action (application.js) — set only when the phase really changed
+    from_phase = result.payload[:from_phase]
+    if from_phase
+      streams << helpers.turbo_stream_action_tag(:flash, type: 'notice',
+        message: t('teams.dashboard.sprint_tickets.phase_move.changed', ident: ticket.ident,
+          from: helpers.ticket_phase_label(from_phase), to: helpers.ticket_phase_label(input[:phase])))
+    end
     render turbo_stream: streams
   end
 

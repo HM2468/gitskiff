@@ -1,6 +1,7 @@
-<%# Left pane: filterable, paginated backlog list with bulk-move bar.
+<%# Left pane: filterable, paginated backlog list. Tickets join a sprint by
+    drag-and-drop and leave it through the sprint row's remove button.
     Lives inside the `planning_backlog` turbo frame so filters/pagination
-    refresh only this pane. Locals: tickets, filter_options, sprints, team_path, can_move %>
+    refresh only this pane. Locals: tickets, filter_options, team_path, can_move %>
 <% filter_params = request.query_parameters.slice('q', 'ticket_type_id', 'assignee_id') %>
 
 <div class="mb-4 flex flex-wrap items-center gap-2">
@@ -36,28 +37,6 @@
 </div>
 
 <div class="flex flex-1 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white">
-  <% if can_move && tickets.any? %>
-    <div class="flex items-center gap-3 border-b border-gray-100 bg-gray-50 px-4 py-2">
-      <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-gray-600">
-        <input type="checkbox" class="h-4 w-4 rounded border-gray-300"
-               data-sprint-planning-target="selectAll"
-               data-action="sprint-planning#toggleAll">
-        <%= t('sprints.planning.select_page') %>
-      </label>
-
-      <div class="ml-auto hidden items-center gap-2" data-sprint-planning-target="bulkBar">
-        <span class="text-xs text-gray-600">
-          <%= t('sprints.planning.selected_count_html', count: '<span data-sprint-planning-target="count">0</span>'.html_safe) %>
-        </span>
-        <%= render 'shared/sprints_select_list',
-              sprints: sprints, trigger: :button,
-              trigger_label: t('sprints.planning.move_to'),
-              menu_class: 'right-0 w-64',
-              wrapper_data: { action: 'sprints-select:change->sprint-planning#bulkMove' } %>
-      </div>
-    </div>
-  <% end %>
-
   <%# The drop container must always exist and fill the card down to the
       viewport bottom — drops in the whitespace below the rows must still
       land inside the sortable container. %>

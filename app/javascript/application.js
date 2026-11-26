@@ -4,6 +4,7 @@ import "controllers"
 import "lib/tooltip_dismissal"
 import "lib/debounce"
 import { syncTimeZoneCookie } from "lib/time_format"
+import { showFlash } from "flash"
 
 // When a fixed pagination bar is present, add matching padding-bottom to <main>
 // so the last list item is never hidden behind the bar.
@@ -42,6 +43,13 @@ Turbo.StreamActions.cicd_refresh = function () {
       else frame.src = frame.dataset.cicdRefreshSrc
     }, 300))
   })
+}
+
+// A sprint board phase move answers with streams only (the card, the progress
+// bar, the counts), so its confirmation rides along as a `flash` action and is
+// drawn by the shared JS flash helper the planning page calls directly.
+Turbo.StreamActions.flash = function () {
+  showFlash(this.getAttribute("type"), this.getAttribute("message"))
 }
 
 // Custom confirm dialog — replaces native window.confirm so buttons respect the page locale.

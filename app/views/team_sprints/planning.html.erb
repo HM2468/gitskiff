@@ -19,7 +19,7 @@
       <%= turbo_frame_tag 'planning_backlog', class: 'flex flex-1 flex-col' do %>
         <%= render 'team_sprints/planning_backlog',
               tickets: @backlog_tickets, filter_options: @filter_options,
-              sprints: @sprints, team_path: team_path, can_move: @can_move %>
+              team_path: team_path, can_move: @can_move %>
       <% end %>
     </section>
 

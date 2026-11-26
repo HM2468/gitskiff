@@ -1,17 +1,9 @@
 <%# One ticket row on the planning page, shared by both panes.
     Locals: ticket, team_path, can_move; mode: :backlog or :sprint.
-    Both pane-specific controls are always rendered (checkbox for backlog,
-    remove button for sprint) and toggled via `hidden`, so rows can move
-    between panes in JS without rebuilding DOM. %>
+    The sprint-only remove button is always rendered and toggled via
+    `hidden`, so rows can move between panes in JS without rebuilding DOM. %>
 <div class="planning-row group flex items-center gap-2.5 px-4 py-2 bg-white hover:bg-gray-50 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
      data-ticket-id="<%= ticket.id %>">
-  <% if can_move %>
-    <input type="checkbox"
-           class="planning-checkbox h-4 w-4 flex-shrink-0 rounded border-gray-300 <%= 'hidden' if mode == :sprint %>"
-           data-sprint-planning-target="checkbox"
-           data-action="sprint-planning#toggleSelection"
-           data-ticket-id="<%= ticket.id %>">
-  <% end %>
   <% type = ticket.ticket_type %>
   <span class="flex-shrink-0" style="color: <%= type&.color || '#8C92A4' %>" title="<%= type&.display_name %>">
     <%= type&.icon.present? ? remix_icon(type.icon.to_sym) : remix_icon(:ticket) %>

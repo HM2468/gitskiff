@@ -2597,6 +2597,7 @@ zh-CN:
       description: 这个迭代希望完成什么？
       title: 迭代标题
     planning:
+      added_to_sprint: '工单 #%{ident} 已加入迭代。'
       all_statuses: 全部状态
       backlog_empty: 待办列表已清空。
       backlog_empty_drop_hint: 拖拽工单到这里可将其移出迭代。
@@ -2605,13 +2606,11 @@ zh-CN:
       drag_hint_sprints: 将工单拖回左侧面板即可将其移出迭代。
       drop_hint: 拖拽工单到这里
       expand_all: 展开全部 %{count} 条
-      move_to: 移动到
       moved: 已移动 %{count} 个工单。
       no_sprints: 暂无可规划的迭代。
       no_sprints_hint: 请先在全部迭代页面创建迭代，再回到这里为它分配待办工单。
       remove_from_sprint: 移出迭代
-      select_page: 全选本页
-      selected_count_html: 已选 %{count} 项
+      removed_from_sprint: '工单 #%{ident} 已移出迭代。'
       sprints_title: 迭代列表
       ticket_count: "%{count} 个工单"
       title: 迭代规划
@@ -2709,6 +2708,7 @@ zh-CN:
         no_active_hint: 启动一个已规划的迭代，或到待办规划中安排工作。
         no_match: 没有符合筛选条件的工单
         phase_move:
+          changed: '工单 #%{ident} 的阶段已从 %{from} 变更为 %{to}。'
           confirm_title: 确认切换阶段
           confirmation_required: 请先确认是否拒绝此工单。
           conflict: 工单或子工单已被修改，正在刷新看板。
