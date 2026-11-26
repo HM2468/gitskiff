@@ -1,5 +1,6 @@
 /*  Shared one-off components: the terminal-style code block, filter tabs,
-    pagination, the clone-URL protocol switch and ticket phase marks. */
+    pagination, the clone-URL protocol switch, ticket phase marks and the
+    sprint board glass card. */
 @layer components {
   /*  Ticket phase (TicketPhasesHelper): the phase is a category, shown as
       its icon + label in the phase color; a ticket's state is the dot +
@@ -10,23 +11,62 @@
   .phase-resolved    { --phase-color: var(--phase-resolved); }
   .phase-rejected    { --phase-color: var(--phase-rejected); }
   .phase-icon { color: var(--phase-color); }
-  /*  .phase-tag--fill: the tag on the sprint board column header, a colored,
+  /*  .phase-tag--fill: the tag on the sprint board column header, a tinted,
       width-constrained band. Both flex items give up their content-based
       minimum, so a label too long for the band wraps (an over-long single
       word breaks) instead of running past it; the icon is one step larger
-      than the 16px label and takes the label's white ink (line-height 1
-      keeps the tag one text line tall) */
+      than the 16px label and takes the label's ink (line-height 1 keeps the
+      tag one text line tall) */
   .phase-tag--fill { min-width: 0; }
   .phase-tag--fill > span { min-width: 0; }
   .phase-tag--fill .phase-icon { font-size: var(--text-lg); line-height: 1; color: inherit; }
 
-  /*  Sprint board column header (team_home/_sprint_board): the band carries
-      the column's phase color (.phase-<phase> on the header supplies
-      --phase-color), darkened toward gray-900 enough for white text — at
-      least 5:1 for every phase — so it stands off the page and the cards */
-  .sprint-column-header { @apply text-white; background-color: color-mix(in srgb, var(--phase-color) 75%, #111827); }
+  /*  Sprint board column header (team_home/_sprint_board): a quiet band —
+      the column surface with a little of the phase color in it
+      (.phase-<phase> on the header supplies --phase-color). The tag and the
+      count take --phase-ink, that hue darkened toward gray-900: at least
+      5:1 on the band and on the count pill (the band's tint one step
+      deeper) for every phase, in every theme */
+  .sprint-column-header {
+    --phase-ink: color-mix(in srgb, var(--phase-color) 50%, #111827);
+    color: var(--phase-ink);
+    background-color: color-mix(in srgb, var(--phase-color) 12%, var(--input-bg));
+  }
+  .sprint-column-count { background-color: color-mix(in srgb, var(--phase-color) 22%, var(--input-bg)); }
   .phase-fill { background-color: var(--phase-color); }
   .phase-tag  { @apply inline-flex items-center gap-1 whitespace-nowrap; }
+
+  /*  Sprint board card (team_home/_sprint_ticket): a frosted-glass panel —
+      translucent white that blurs and saturates what is behind it, with a
+      lit top edge, a hairline frame and a soft drop shadow. All edges are
+      box shadows, so the card keeps its size and its text stays flush with
+      the column header. Hover brightens it a step. backdrop-filter makes
+      every card a stacking context, which would keep a long-title tooltip
+      (tooltips.css) under the cards after it, so a hovered card raises
+      itself above them for as long as its tooltip can be open. The meta
+      text (gray-600) keeps >= 4.5:1 on the glass in every theme */
+  .sprint-card {
+    background-color: rgb(255 255 255 / 0.55);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 0 0 1px rgb(15 23 42 / 0.06),
+      0 1px 2px rgb(15 23 42 / 0.04),
+      0 8px 20px -8px rgb(15 23 42 / 0.14);
+    transition-property: background-color, box-shadow;
+    transition-duration: 150ms;
+  }
+  .sprint-card:hover {
+    position: relative;
+    z-index: 30;
+    background-color: rgb(255 255 255 / 0.8);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 0 0 1px rgb(15 23 42 / 0.06),
+      0 2px 4px rgb(15 23 42 / 0.06),
+      0 12px 24px -10px rgb(15 23 42 / 0.22);
+  }
 
   /*  Terminal-style code block (shared/_code_block): commands and snippets
       to copy — empty repo setup, API and MCP examples. Dark in every theme,
