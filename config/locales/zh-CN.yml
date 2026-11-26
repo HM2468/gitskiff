@@ -2699,6 +2699,7 @@ zh-CN:
         filter_label: PR 筛选
         repository: 仓库
       sprint_tickets:
+        count_unit: 张工单
         filter_label: 工单筛选
         filters:
           all: 全部

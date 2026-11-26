@@ -11,9 +11,25 @@
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-4">
     <% columns.each do |phase, column| %>
       <section class="min-w-0 rounded-xl border border-gray-200 bg-white">
-        <header class="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
-          <h2 class="section-title"><%= ticket_phase_tag(phase) %></h2>
-          <span id="sprint_board_phase_count_<%= phase %>" class="ml-auto text-xs tabular-nums text-gray-500"><%= phase_counts[phase].to_i %></span>
+        <%# The column header is a band flush with the column frame, closed by
+            a 1px border instead of a gap. Its tint is half way between the
+            white column and the cards' input surface (sprint-column-header),
+            so it belongs to the cards without taking their color; px-4 keeps
+            the label flush with the card text. A long label wraps inside the
+            band while the count keeps its place on the right; phase-tag--fill
+            lets the tag wrap and deepens the icon ink for the tinted ground %>
+        <header class="sprint-column-header flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5">
+          <%# h2 is a flex box so the tag's inline baseline alignment does not
+              add a descender line below it (the band would grow by 6px) %>
+          <h2 class="section-title flex min-w-0 items-center"><%= ticket_phase_tag(phase, extra_class: 'phase-tag--fill whitespace-normal') %></h2>
+          <%# The count target holds the number alone (the phase move stream
+              replaces its content); the sr-only noun gives it a meaning when
+              read aloud. The pill takes the cards' input surface, one step
+              deeper than the band %>
+          <span class="ml-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-(--input-bg) px-2 text-sm font-medium tabular-nums text-gray-600">
+            <span id="sprint_board_phase_count_<%= phase %>"><%= phase_counts[phase].to_i %></span>
+            <span class="sr-only"> <%= t('teams.dashboard.sprint_tickets.count_unit') %></span>
+          </span>
         </header>
         <div class="relative">
           <p class="pointer-events-none absolute inset-x-0 top-5 px-3 text-center text-sm text-gray-400 <%= 'hidden' if column[:tickets].any? %>" data-empty-phase>

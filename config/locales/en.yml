@@ -2968,6 +2968,7 @@ en:
         filter_label: Pull request filter
         repository: Repository
       sprint_tickets:
+        count_unit: tickets
         filter_label: Ticket filter
         filters:
           all: All
