@@ -8,7 +8,7 @@ A **phase** is one of four lifecycle categories: Not started, Progressing, Resol
 
 A **state** is a workflow step defined by the team, such as Backlog or In Review. Ticket cards show states as labels with colored dots. A ticket saves its state ID and derives its phase from that state.
 
-Each ticket type uses a state set. The first state in each phase is its default. Moving a ticket between board columns selects the default state for that ticket's type. Automatic transitions, such as closing from a merged pull request, use the same rule. The board counts both Resolved and Rejected tickets as finished.
+Each ticket type uses a state set, and its states map many-to-one onto phases. The two can never disagree, because a ticket keeps only its state and reads its phase from it: a move **by phase** (a sprint board drop, a PR / commit auto-close) lands on the phase's default state — the first state mapped to it — and picking a **state** (the ticket page's State dropdown, the API) carries the phase along. [State and phase sync](#state-and-phase-sync) lists every path and its rule. The board counts both Resolved and Rejected tickets as finished.
 
 ## Association Chain
 
@@ -168,11 +168,12 @@ phase has one name everywhere — value, i18n key and English label:
 | `rejected` | Rejected | 已拒绝 | Ended without being done (canceled, not planned) |
 
 - `TicketState` declares `enum :phase, …, prefix: :phase`: `state.phase_resolved?`,
-  `TicketState.phase_resolved`. `Ticket` delegates the predicates
-  (`ticket.phase_resolved?`) and has the matching scopes (`Ticket.phase_resolved`,
-  plus `not_finished` = `not_started` + `progressing`). The lists are
-  `TicketAttributes::STATE_PHASES`, `UNFINISHED_PHASES` and `FINISHED_PHASES` —
-  never spell the values out in code.
+  `TicketState.phase_resolved`. `Ticket` delegates the value (`ticket.phase`)
+  and the predicates (`ticket.phase_resolved?`) and has the matching scopes
+  (`Ticket.phase_resolved`, plus `not_finished` = `not_started` +
+  `progressing`). The lists are `TicketAttributes::STATE_PHASES`,
+  `UNFINISHED_PHASES` and `FINISHED_PHASES` — never spell the values out in
+  code.
 - States are team vocabulary; phases are system categories, and the UI never
   shows them alike: a phase is its icon + label (`ticket_phase_tag`,
   `TicketPhasesHelper`) in its color (`--phase-*` tokens, the same in every
@@ -180,6 +181,45 @@ phase has one name everywhere — value, i18n key and English label:
 - The values are part of the public API v2 (`TicketState.phase`, the
   `/user/tickets` `state` filter and its `X-Count-<Phase>` headers) and of the
   webhook ticket object (`state`).
+
+### State and phase sync
+
+States map many-to-one onto phases (`ticket_states.phase`). A ticket keeps
+only one of the two — `tickets.state_id` — and **reads** its phase from that
+state (`Ticket#phase`, the `phase_<phase>?` predicates, the `Ticket.phase_*`
+scopes), so there is nothing to keep in step and the two cannot disagree.
+Every write is one of two directions:
+
+| Direction | Paths | Rule |
+|---|---|---|
+| **By phase** → the ticket gets a state | Sprint board drop (`Tickets::ChangePhaseService`); a new ticket with no state given (`Tickets::CreateService`); PR and commit auto-close (`Ticket#close_by_pull_request`, `#close_by_commit`); closing a parent's open children (`Ticket#close_open_children`); tickets moved between a team and outside it (`TicketStates::CreateTemplateService#remap_states_by_phase`) | The ticket lands on the phase's **default state**: the first state mapped to that phase by `serial` — `TicketStateSet#entry_state(phase)`, reached from a type through `TicketType#entry_state`. |
+| **By state** → the phase follows | The ticket page's State dropdown (`ticket-state` controller → `TeamTicketsController#update`), the API v2 / MCP `state_id` update — both go through `Tickets::UpdateService` | The chosen state is kept as is, default or not; the phase is simply that state's afterwards. |
+
+What follows from this:
+
+- A drop onto the column the ticket is already in is a no-op whatever its
+  state there: `ChangePhaseService` answers success without touching the
+  ticket, so a move by phase never re-points a ticket to the default state of
+  a phase it already belongs to.
+- The effects of a state change live in the model, so every path gets them:
+  `Ticket#handle_state_change` (after_update) resolves a ticket's unfinished
+  descendants when its new state is resolved — onto the *resolved* default
+  state, with `update_all`, so nothing further fires for them — and the
+  `CHANGED_STATE` activity and the `ticket.state_changed` event are recorded
+  and published. The sprint board adds two confirmations of its own on top
+  (rejecting a ticket; resolving one with unfinished children, where the sent
+  count must match); the State dropdown applies the same effects without
+  asking.
+- `state_to_any` is descriptive only: nothing validates a transition, and the
+  default state a phase move lands on is always reachable.
+- Editing a custom state set cannot desync a ticket:
+  `TicketStates::SettingsService` refuses to change the phase of, or delete,
+  a state that tickets or operate logs still reference, and every phase must
+  keep at least one state. Reordering states may change which state is a
+  phase's default; existing tickets keep theirs.
+- Tickets that move between a team and outside it are remapped by phase —
+  the same phase in the other state set, on its default state — never into
+  another phase.
 
 ## Query Patterns
 

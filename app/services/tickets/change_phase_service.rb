@@ -16,8 +16,13 @@ module Tickets
 
         phase = params[:phase].to_s
         next failure(:invalid_phase, 422) unless TicketAttributes::STATE_PHASES.include?(phase)
-        next success(payload: { ticket: }) if ticket.ticket_state&.phase == phase
+        # Already in that phase, in any of its states: a drop never re-points
+        # the ticket to the phase's default state
+        next success(payload: { ticket: }) if ticket.phase == phase
 
+        # A phase move lands on the phase's default state (the first state
+        # mapped to it); the phase itself is the state's (Ticket#phase), so
+        # switching the state is the whole move
         target = ticket.ticket_type&.entry_state(phase)
         next failure(:invalid_phase, 422) unless target
         if phase == 'rejected' && params[:confirmed] != true
@@ -29,7 +34,7 @@ module Tickets
                                              children.size == params[:confirmed_children].to_i
         end
 
-        from_phase = ticket.ticket_state&.phase
+        from_phase = ticket.phase
         result = UpdateService.new(team, current_user, id: ticket.id, ticket: { state_id: target.id }).call
         if result.success?
           result.payload[:resolved_child_ids] = children

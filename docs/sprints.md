@@ -3,7 +3,7 @@
 A sprint is a team-owned time box (`sprints` table, `Sprint` model): a title,
 an optional goal, plan dates and a set of tickets. Teams work with sprints on
 the team Sprints page (`/:team/home/sprints`), the Backlog Planning page
-(`/:team/sprints/planning`), the read-only board on the team home page
+(`/:team/sprints/planning`), the phase board on the team home page
 (`/:team/home/sprint_tickets`) and the sprint switcher on a ticket. A
 sprint's status changes only when a team member starts, completes or
 reopens it on those pages — no job moves it on its own and no API exposes
@@ -152,7 +152,7 @@ are active. No event is published: `EventBus::Registry` has no
 | Page | Route | Content |
 |------|-------|---------|
 | Sprints list | `/:team/home/sprints` | Mid-bar filter `sub` = all / active / planned / completed, one card per sprint, the New sprint dialog. Cards are ordered active → planned → completed: active and planned by `start_date`, completed by `completed_at` newest first. |
-| Team home · Sprint tickets | `/:team/home/sprint_tickets` | Read-only board of one active sprint at a time — the one ending first by default; the Sprint dropdown beside the filter chips lists the team's active sprints and switches the whole board to the chosen one (`sprint_id`; any other id falls back to the default): a progress header with the phase breakdown, then one column per phase, tickets highest priority first. Filter `filter` = all / overdue / unassigned. With no active sprint it lists the planned sprints with **Start sprint** (needs `update_sprint`) and links to Backlog Planning and the list. Moving tickets stays on the two pages below. |
+| Team home · Sprint tickets | `/:team/home/sprint_tickets` | Board of one active sprint at a time — the one ending first by default; the Sprint dropdown beside the filter chips lists the team's active sprints and switches the whole board to the chosen one (`sprint_id`; any other id falls back to the default): a progress header with the phase breakdown, then one column per phase, tickets highest priority first. Filter `filter` = all / overdue / unassigned. A ticket the viewer may update (`update_main`) is dragged between the phase columns — see [Phase moves](#phase-moves); moving tickets between sprints stays on the two pages below. With no active sprint it lists the planned sprints with **Start sprint** (needs `update_sprint`) and links to Backlog Planning and the list. |
 | Sprint detail | `/:team/sprints/:id` | Header with every lifecycle action visible, progress strip, inline description and plan-date editors, the sprint's tickets with a "remove from sprint" row action. |
 | Backlog Planning | `/:team/sprints/planning` | Left pane: the backlog — unscheduled tickets in the `not_started` or `progressing` phase that the viewer may read — with search, type and assignee filters. Right pane: one sprint block at a time (selector and status filter) over the team's non-completed sprints. |
 
@@ -161,7 +161,7 @@ Where the lifecycle actions live:
 | Status | List card | Detail page | Team home · Sprint tickets |
 |--------|-----------|-------------|----------------------------|
 | planned | **Start sprint** button in the card footer | **Start sprint** in the header | **Start sprint** next to each planned sprint, while no sprint is running |
-| active | Card `...` menu: Backlog Planning, **Complete sprint** (opens the rollover dialog) | **Backlog Planning** and **Complete sprint** in the header | — (read-only; the sprint title links to the detail page) |
+| active | Card `...` menu: Backlog Planning, **Complete sprint** (opens the rollover dialog) | **Backlog Planning** and **Complete sprint** in the header | — (phase moves only; the sprint title links to the detail page) |
 | completed | Card `...` menu: **Reopen sprint** | **Reopen sprint** in the header | — |
 
 Start, Reopen and Delete ask for confirmation through `turbo_confirm`.
@@ -175,11 +175,37 @@ the first 200 are used) and `sprint_id`: blank moves the tickets to the
 backlog,
 otherwise the target must be a non-completed sprint of the team (422, "The
 target sprint is invalid"). Needs `update_sprint`. The planning page drives
-it with drag-and-drop, the bulk bar and a row's remove button (JSON request
-and reply `{ message, moved }`); a plain form submission gets a redirect
-back with a flash. Joining a sprint syncs the sprint-managed due date and
-leaving it keeps the synced value — see
-[Sprint-managed due date](ticket_system.md#sprint-managed-due-date).
+it with drag-and-drop and a row's remove button (JSON request and reply
+`{ message, moved }`; the message names a single moved ticket — "Ticket
+#IDENT was added to / removed from sprint" — and only counts a batch); a
+plain form submission gets a redirect back with a flash. Joining a sprint
+syncs the sprint-managed due date and leaving it keeps the synced value —
+see [Sprint-managed due date](ticket_system.md#sprint-managed-due-date).
+
+### Phase moves
+
+`PATCH /:team/home/sprint_tickets/:id/phase` moves one ticket of the
+selected active sprint to another column. Body: `sprint_id`, `state_id`
+(the state the card was rendered with — a stale value answers 409 and the
+board reloads), `phase`, and the confirmations below (`confirmed`,
+`confirmed_children`). Needs `read_sprint` on the team and `update_main` on
+the ticket; a ticket outside the selected active sprint answers 404.
+
+The drop sets the ticket's state to the **default state of the target
+phase** — the first state the team mapped to it, by `serial` — so the
+ticket's phase follows (`Ticket#phase`); the other direction, picking a
+state on the ticket page, is the state sync described in
+[ticket_system.md](ticket_system.md#state-and-phase-sync). A drop onto the
+column the ticket is already in changes nothing. Rejecting a ticket, or
+resolving one with unfinished children (they are resolved too), asks for
+confirmation first: a rejection without `confirmed` answers 422; for
+children, a missing confirmation or a count that no longer matches answers
+409.
+
+The reply is Turbo Streams — the card, the progress header and the four
+column counts, plus a flash notice ("Ticket #IDENT phase changed from A to
+B") — applied by `sprint_board_controller.js`, which first puts the card
+back where it came from so the stream can place it.
 
 ## API and events
 

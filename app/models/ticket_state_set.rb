@@ -52,6 +52,14 @@ class TicketStateSet < ActiveRecord::Base
 
   before_destroy :guard_system
 
+  # The default state of a phase: the first state (by serial) mapped to it.
+  # Every move by phase lands here — a sprint board drop
+  # (Tickets::ChangePhaseService), a new ticket without a state, the PR and
+  # commit auto-close, closing a parent's open children and the state remap
+  # when tickets move between a team and outside it — so one rule decides
+  # which state a phase means. The other direction needs no rule: a ticket's
+  # phase is whatever its state maps to (Ticket#phase), nothing is stored
+  # twice.
   def entry_state(phase) = ticket_states.find { |state| state.phase == phase }
 
   def system?

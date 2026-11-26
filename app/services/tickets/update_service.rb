@@ -18,6 +18,10 @@ module Tickets
 
       return error('You do not have permission to update this ticket', http_status: 403) unless can_update?(ticket, attrs)
 
+      # A state may be any state of the ticket's type, default or not; the
+      # phase follows the state (Ticket#phase), so nothing else is synced
+      # here — Ticket's own callbacks close the open children when the new
+      # state is resolved (Ticket#handle_state_change)
       if attrs.key?(:state_id) && attrs[:state_id].to_s != ticket.state_id.to_s
         return error('Invalid ticket state', http_status: 422) unless valid_state?(ticket, attrs[:state_id])
       end

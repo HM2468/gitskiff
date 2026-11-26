@@ -44,6 +44,24 @@ class Tickets::UpdateServiceTest < ActiveSupport::TestCase
     assert ticket.ticket_field_values.find_by(field_id: deadline.id)&.value_dt.present?
   end
 
+  test 'a state change carries the phase along and keeps the chosen state' do
+    set = field_set.ticket_state_set
+    set.ticket_states.create!(title: 'Done later', phase: 'resolved', serial: 90)
+    progressing = set.ticket_states.find_by!(phase: 'progressing')
+    later_resolved = set.ticket_states.where(phase: 'resolved').order(:serial, :id).last
+
+    resp = call(id: ticket.id, ticket: { state_id: progressing.id })
+    assert resp.success?, resp.message
+    assert_equal 'progressing', ticket.reload.phase
+
+    # A non-default state of its phase is kept: only a move by phase (a
+    # sprint board drop) lands on the phase's default state
+    resp = call(id: ticket.id, ticket: { state_id: later_resolved.id })
+    assert resp.success?, resp.message
+    assert_equal 'resolved', ticket.reload.phase
+    assert_equal later_resolved.id, ticket.state_id
+  end
+
   test 'rejects a state outside the ticket type state set' do
     foreign_state = TicketState.where.not(ticket_state_set_id: field_set.ticket_state_set_id).first
     skip 'no foreign state available' if foreign_state.blank?

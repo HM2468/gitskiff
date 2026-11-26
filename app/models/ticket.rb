@@ -271,6 +271,13 @@ class Ticket < ActiveRecord::Base
   # State helpers
   # ---------------------------------------------------------------------------
 
+  # A ticket's phase is its state's, never stored on the ticket: `phase` is
+  # the value (not_started / progressing / resolved / rejected, nil without a
+  # state), so every state change — show page, API, a board drop — carries
+  # the phase along. The reverse move, by phase, goes through
+  # TicketStateSet#entry_state (the phase's default state).
+  delegate :phase, to: :ticket_state, allow_nil: true
+
   # Phase predicates of the state enum: phase_not_started?, phase_progressing?,
   # phase_resolved?, phase_rejected? (nil without a state)
   delegate(*TicketAttributes::STATE_PHASES.map { |phase| :"phase_#{phase}?" }, to: :ticket_state, allow_nil: true)
@@ -964,6 +971,9 @@ class Ticket < ActiveRecord::Base
   # State change side-effects
   # ---------------------------------------------------------------------------
 
+  # Runs from after_update on every state change, whichever path wrote it
+  # (board drop, show page, API, auto-close): resolving a ticket also
+  # resolves its unfinished descendants, on the resolved default state
   def handle_state_change
     close_open_children if phase_resolved?
   end
