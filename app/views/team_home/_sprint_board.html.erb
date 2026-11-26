@@ -19,11 +19,12 @@
             a 1px border instead of a gap. It carries a soft tint of the
             column's phase color over the column surface, with the phase tag
             and the count in the same hue darkened toward gray-900
-            (sprint-column-header); px-4 keeps the label flush with the card
-            text. A long label wraps inside the band while the count keeps
-            its place on the right; phase-tag--fill lets the tag wrap and
-            draws the icon in the label's ink %>
-        <header class="sprint-column-header phase-<%= phase %> flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5">
+            (phase-column-header, shared with the ticket states page); px-4
+            keeps the label flush with the card text. A long label wraps
+            inside the band while the count keeps its place on the right;
+            phase-tag--fill lets the tag wrap and draws the icon in the
+            label's ink %>
+        <header class="phase-column-header phase-<%= phase %> flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5">
           <%# h2 is a flex box so the tag's inline baseline alignment does not
               add a descender line below it (the band would grow by 6px) %>
           <h2 class="section-title flex min-w-0 items-center text-(--phase-ink)"><%= ticket_phase_tag(phase, extra_class: 'phase-tag--fill whitespace-normal') %></h2>
@@ -31,7 +32,7 @@
               replaces its content); the sr-only noun gives it a meaning when
               read aloud. The pill is the band's tint one step deeper and
               shares its ink %>
-          <span class="sprint-column-count ml-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-sm font-medium tabular-nums">
+          <span class="phase-column-count ml-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-sm font-medium tabular-nums">
             <span id="sprint_board_phase_count_<%= phase %>"><%= phase_counts[phase].to_i %></span>
             <span class="sr-only"> <%= t('teams.dashboard.sprint_tickets.count_unit') %></span>
           </span>

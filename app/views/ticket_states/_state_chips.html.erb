@@ -1,22 +1,37 @@
-<%# Four phase columns for one preset. Local: states. %>
+<%# Four phase columns for one preset, laid out like the sprint board
+    (team_home/_sprint_board): each column is a framed surface in the input
+    color with a phase-tinted header band (phase-column-header), and the
+    states are frosted-glass cards in a 2px gutter. Below xl the four
+    columns wrap into two rows; on small screens they stack. Local: states. %>
 <% by_phase = states.group_by(&:phase) %>
-<div class="mt-4 overflow-x-auto">
-  <div class="grid min-w-[34rem] grid-cols-4 gap-3">
-    <% TicketAttributes::STATE_PHASES.each do |phase| %>
-      <div class="min-w-0 rounded-lg border border-gray-200 bg-gray-50 p-2.5">
-        <%= ticket_phase_tag(phase, extra_class: 'text-xs font-semibold text-gray-600') %>
-        <ul class="mt-2 space-y-2">
-          <% by_phase.fetch(phase, []).each_with_index do |state, index| %>
-            <li class="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2.5 py-2 text-sm font-medium text-gray-800">
-              <span class="size-2.5 shrink-0 rounded-full" style="background-color: <%= state.color %>" aria-hidden="true"></span>
-              <span class="min-w-0 break-words"><%= state.display_title %></span>
-              <% if index.zero? %>
-                <span class="ml-auto text-xs text-gray-500" title="<%= t('teams.settings.ticket_state.entry_hint') %>"><%= t('teams.settings.ticket_state.entry_state') %></span>
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
-      </div>
-    <% end %>
-  </div>
+<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+  <% TicketAttributes::STATE_PHASES.each do |phase| %>
+    <section class="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-(--input-bg)">
+      <%# The band takes the phase tag in the same ink as the sprint board's.
+          h5 is a flex box so the tag's inline baseline alignment adds no
+          descender line below it; phase-tag--fill lets the tag wrap and
+          draws the icon in the label's ink %>
+      <header class="phase-column-header phase-<%= phase %> flex items-center rounded-t-[11px] border-b border-gray-200 px-4 py-2.5">
+        <h5 class="section-title flex min-w-0 items-center text-(--phase-ink)"><%= ticket_phase_tag(phase, extra_class: 'phase-tag--fill whitespace-normal') %></h5>
+      </header>
+      <%# The list's 2px gutter plus the card's px-3.5 puts the state text
+          flush with the band's px-4 %>
+      <ul class="flex flex-col gap-0.5 p-0.5">
+        <% by_phase.fetch(phase, []).each_with_index do |state, index| %>
+          <li class="glass-card flex items-center gap-2 rounded-md px-3.5 py-2.5 text-sm font-medium text-gray-800">
+            <%# The color circle is the size of the ticket show page's state
+                dropdown (h-5 w-5) — one text line tall, so the card keeps
+                its height %>
+            <span class="size-5 shrink-0 rounded-full" style="background-color: <%= state.color %>" aria-hidden="true"></span>
+            <span class="min-w-0 break-words"><%= state.display_title %></span>
+            <% if index.zero? %>
+              <%# gray-600 is the lightest gray that keeps 4.5:1 on the glass
+                  in every theme %>
+              <span class="ml-auto shrink-0 text-xs text-gray-600" title="<%= t('teams.settings.ticket_state.entry_hint') %>"><%= t('teams.settings.ticket_state.entry_state') %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 </div>
