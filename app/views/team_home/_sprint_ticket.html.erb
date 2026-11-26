@@ -29,12 +29,14 @@
       <span class="line-clamp-2 break-words text-sm leading-5 font-medium text-gray-900" data-truncated-tooltip-target="text"><%= ticket.title %></span>
       <div class="tooltip-card max-w-xs <%= 'tooltip-card--right' if state.phase == TicketAttributes::STATE_PHASES.last %>" role="tooltip"><%= ticket.title %></div>
     </div>
-    <%# The assignee takes the room the ident leaves; a long name truncates.
+    <%# Two columns as exact shares of the card width, both left-aligned:
+        the ident 60%, the assignee 40% — so the avatar sits at the same
+        place in every card. A long name truncates inside its share.
         min-h-5 is the avatar's height, so an unassigned row is as tall.
         gray-600 is the lightest gray that keeps 4.5:1 on the glass in
         every theme %>
-    <div class="mt-1 flex min-h-5 items-center justify-between gap-3 text-xs text-gray-600">
-      <span class="flex-shrink-0 font-mono">#<%= ticket.ident %></span>
+    <div class="mt-1 grid min-h-5 grid-cols-[60%_40%] items-center text-xs text-gray-600">
+      <span class="truncate font-mono">#<%= ticket.ident %></span>
       <span class="flex min-w-0 items-center gap-1" title="<%= assignee_name || t('tickets.form.unassigned') %>">
         <% if assignee %>
           <%= render 'shared/avatar', subject: assignee, size: :xs, link: false %>
