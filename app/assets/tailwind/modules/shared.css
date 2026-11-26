@@ -38,12 +38,13 @@
   .phase-tag  { @apply inline-flex items-center gap-1 whitespace-nowrap; }
 
   /*  Frosted-glass card (.glass-card: a static card, the states on the
-      ticket states page; .sprint-card: the sprint board ticket,
-      team_home/_sprint_ticket) — translucent white that blurs and saturates
-      what is behind it, with a lit top edge, a hairline frame and a soft
-      drop shadow. All edges are box shadows, so the card keeps its size and
-      its text stays flush with the column header. The meta text (gray-600)
-      keeps >= 4.5:1 on the glass in every theme */
+      ticket states page; .sprint-card: a ticket card that lifts on hover —
+      the sprint board ticket, team_home/_sprint_ticket, and a row of the
+      planning page, team_sprints/_planning_row) — translucent white that
+      blurs and saturates what is behind it, with a lit top edge, a hairline
+      frame and a soft drop shadow. All edges are box shadows, so the card
+      keeps its size and its text stays flush with the column header. The
+      meta text (gray-600) keeps >= 4.5:1 on the glass in every theme */
   .glass-card,
   .sprint-card {
     background-color: rgb(255 255 255 / 0.55);
@@ -57,7 +58,7 @@
     transition-property: background-color, box-shadow;
     transition-duration: 150ms;
   }
-  /*  The sprint board card is a link: hover brightens it a step.
+  /*  A sprint-card is a link or a list row: hover brightens it a step.
       backdrop-filter makes every card a stacking context, which would keep
       a long-title tooltip (tooltips.css) under the cards after it, so a
       hovered card raises itself above them for as long as its tooltip can

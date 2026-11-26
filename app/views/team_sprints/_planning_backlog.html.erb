@@ -57,17 +57,20 @@
   </div>
 </div>
 
-<div class="flex flex-1 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white">
+<%# The list is a tinted surface (the input token, as the sprint board
+    columns) that the frosted-glass rows sit on, with a 2px gutter all round %>
+<div class="flex flex-1 flex-col overflow-hidden rounded-lg border border-gray-200 bg-(--input-bg)">
   <%# The drop container must always exist and fill the card down to the
       viewport bottom — drops in the whitespace below the rows must still
-      land inside the sortable container. %>
-  <div class="flex-1 divide-y divide-gray-100" data-sprint-planning-target="backlog" data-sprint-id="">
+      land inside the sortable container. Rows stay its direct children;
+      the gap replaces the dividers between them. %>
+  <div class="flex flex-1 flex-col gap-0.5 p-0.5" data-sprint-planning-target="backlog" data-sprint-id="">
     <% tickets.each do |ticket| %>
       <%= render 'team_sprints/planning_row', ticket: ticket, team_path: team_path, can_move: can_move,
             mode: :backlog, mark: @ticket_highlights[ticket.id] %>
     <% end %>
     <% if tickets.empty? %>
-      <div class="planning-drop-hint flex h-full flex-col justify-center">
+      <div class="planning-drop-hint flex flex-1 flex-col justify-center">
         <%= render 'shared/empty_state', icon: :inbox,
               title: t('sprints.planning.backlog_empty'),
               description: (t('sprints.planning.backlog_empty_drop_hint') if can_move) %>

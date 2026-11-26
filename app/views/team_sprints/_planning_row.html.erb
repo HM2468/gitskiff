@@ -8,8 +8,12 @@
     `hidden`, so rows can move between panes in JS without rebuilding DOM.
     The row is a named hover group (`group/row`) rather than a plain `group`:
     hovering the row shows the remove button without opening the title's card
-    from outside the title line (`.group:hover .tooltip-card`). %>
-<div class="planning-row group/row flex items-center gap-2.5 bg-white px-4 py-2 hover:bg-gray-50 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
+    from outside the title line (`.group:hover .tooltip-card`).
+    The row is a frosted-glass card (sprint-card, shared.css) on the tinted
+    surface of its pane; the list's 2px gutter plus px-3.5 keeps the text
+    16px from the pane edge, and the hover lift also raises the card above
+    the rows after it while its tooltip can be open. %>
+<div class="planning-row group/row sprint-card flex items-center gap-2.5 rounded-md px-3.5 py-2 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
      data-ticket-id="<%= ticket.id %>">
   <%# draggable=false stops the browser's native link-drag from hijacking
       the sortablejs row drag when the user grabs the title text. The card is
@@ -26,7 +30,9 @@
       <% end %>
       <div class="tooltip-card max-w-[min(100%,32rem)]" role="tooltip" data-truncated-tooltip-target="card"><%= ticket.title %></div>
     </div>
-    <div class="mt-1 flex items-center gap-3 text-xs text-gray-500">
+    <%# gray-600, not gray-500: the meta line sits on the glass and keeps
+        >= 4.5:1 over every theme's input surface (shared.css) %>
+    <div class="mt-1 flex items-center gap-3 text-xs text-gray-600">
       <span class="font-mono">#<%= ticket.ident %></span>
       <span class="flex min-w-0 items-center gap-1.5">
         <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" style="background-color: <%= state&.color.presence || '#8C92A4' %>"></span>
