@@ -7,16 +7,20 @@
     <p class="text-sm text-gray-500"><%= t('teams.settings.templates.subtitle') %></p>
   </div>
 
+  <%# The groups follow the other settings pages (team_roles, ticket_types):
+      a section title over one bordered card per row. The grid gap does the
+      grouping — there are no divider lines %>
   <div class="space-y-8">
     <section>
-      <h3 class="mb-3 text-sm font-semibold text-gray-900"><%= t('teams.settings.templates.groups.ticket') %></h3>
+      <h3 class="section-title mb-3"><%= t('teams.settings.templates.groups.ticket') %></h3>
       <% if @ticket_types.empty? %>
         <%= render 'shared/empty_state', icon: :ticket, title: t('teams.settings.templates.no_ticket_types'), description: nil %>
       <% else %>
-        <div class="border border-gray-200 rounded-lg divide-y divide-gray-100 bg-white overflow-hidden">
+        <div class="grid grid-cols-1 gap-4">
           <% @ticket_types.each do |type| %>
             <%= render 'team_templates/row', kind: TeamTemplate::KIND_TICKET, ticket_type: type,
                   label: type.display_name, icon: type.icon.present? ? type.icon.to_sym : :ticket,
+                  color: type.color,
                   note: (t('teams.settings.templates.issue_note') if type.type_name == TicketType::TICKET_TYPE_ISSUE) %>
           <% end %>
         </div>
@@ -24,16 +28,14 @@
     </section>
 
     <section>
-      <h3 class="mb-3 text-sm font-semibold text-gray-900"><%= t('teams.settings.templates.groups.pull_request') %></h3>
-      <div class="border border-gray-200 rounded-lg divide-y divide-gray-100 bg-white overflow-hidden">
-        <%= render 'team_templates/row', kind: TeamTemplate::KIND_PULL_REQUEST,
-              label: t('teams.settings.templates.kinds.pull_request'), icon: :pr %>
-      </div>
+      <h3 class="section-title mb-3"><%= t('teams.settings.templates.groups.pull_request') %></h3>
+      <%= render 'team_templates/row', kind: TeamTemplate::KIND_PULL_REQUEST,
+            label: t('teams.settings.templates.kinds.pull_request'), icon: :pr %>
     </section>
 
     <section>
-      <h3 class="mb-3 text-sm font-semibold text-gray-900"><%= t('teams.settings.templates.groups.docs') %></h3>
-      <div class="border border-gray-200 rounded-lg divide-y divide-gray-100 bg-white overflow-hidden">
+      <h3 class="section-title mb-3"><%= t('teams.settings.templates.groups.docs') %></h3>
+      <div class="grid grid-cols-1 gap-4">
         <%= render 'team_templates/row', kind: TeamTemplate::KIND_REPO_WIKI,
               label: t('teams.settings.templates.kinds.repo_wiki'), icon: :wiki %>
         <%= render 'team_templates/row', kind: TeamTemplate::KIND_KB_DOC,
