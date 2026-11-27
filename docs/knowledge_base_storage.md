@@ -42,24 +42,26 @@ Each recycled row records `deleted_path`, the full path it was deleted from
 (`A / B / Name`), in the same write. Attachments recycled with a folder keep
 their files; deleting a single attachment stays permanent.
 
-Restoring (`EntryService#restore_entry`) brings an entry back where it was:
+Restoring (`EntryService#restore_entry`) brings an entry back to its recorded
+path, whatever the order entries are restored in:
 
 - A folder returns with the descendants recycled together with it — the
   rows sharing its `deleted_at` — so the tree is whole again; an item that
   was recycled on its own earlier stays in the bin and is listed once its
   parent is live again.
-- The parent is reused while it is live. Otherwise the ancestor path is
-  rebuilt level by level from `deleted_path`: a live folder of that name is
-  reused, a recycled one the user may restore comes back on its own — the
-  folders on the item's path are containers, their batch stays in the bin
-  and is listed at the top level once the folder is live (the entry's own
-  folder goes first among recycled namesakes) — and a missing one is
-  created. A row without a recorded path (recycled before the column
-  existed) goes to the root.
+- The entry's own folder wins while it exists — live, or recycled and the
+  user may restore it, in which case it comes back first as a container
+  (renamed on a clash with a live namesake; its other content stays in the
+  bin and is listed at the top level once the folder is live). Only when
+  that folder is gone, or recycled by someone the user cannot restore for,
+  is the ancestor path rebuilt level by level from `deleted_path`: a live
+  folder of that name is reused, a recycled one the user may restore comes
+  back on its own, a missing one is created. A row without a recorded path
+  (recycled before the column existed) goes to the root.
 - A live sibling of the same type and name at the destination renames the
-  restored entry to `name_restore_<unix time>` (then `_2`, `_3`…). Recycled
-  rows hold no place: the name uniqueness check ignores them, so a new entry
-  may take a recycled name.
+  restored entry — a folder included — to `name_restore_<unix time>` (then
+  `_2`, `_3`…). Recycled rows hold no place: the name uniqueness check
+  ignores them, so a new entry may take a recycled name.
 
 The recycle bin lists a recycled folder as one row — the children of a listed
 folder are hidden — with its original location and the number of recycled

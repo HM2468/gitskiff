@@ -164,6 +164,65 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     assert old.reload.deleted_at.present?, 'the older namesake stays in the recycle bin'
   end
 
+  # A live folder took the recorded name meanwhile: the entry still goes to
+  # its own folder, which comes back renamed rather than merging into the
+  # namesake.
+  def test_restore_keeps_the_own_folder_under_a_live_namesake
+    old   = folder('itest-namesake-live')
+    entry = doc('itest-namesake-live-doc')
+
+    sign_in alice
+    patch "#{kb}/entries/#{entry.id}/move", params: { target_parent_id: old.id }, as: :json
+    assert_response :success
+    delete "#{kb}/entries/#{old.id}", as: :json
+    assert_response :success
+    newer = IntegrationTests::Fixtures.kb_folder(team, name: old.name, user: alice)
+
+    put "#{kb}/entries/#{entry.id}/restore", as: :json
+    assert_response :success
+    old.reload
+    assert_nil old.deleted_at, 'its own folder is back'
+    assert_match(/\A#{Regexp.escape(newer.name)}_restore_\d+\z/, old.name)
+    assert_equal old.id, entry.reload.parent_id
+    assert_equal [ newer.name, 0 ], [ newer.reload.name, team.wiki_entries.without_deleted.where(parent_id: newer.id).count ], 'the namesake stays as it is'
+  end
+
+  # Restoring the inner folder first (with its own batch) brings the outer
+  # one back as a container; restoring the outer one afterwards changes
+  # nothing, and the item recycled on its own still lands in place.
+  def test_restore_order_does_not_change_the_tree
+    parent  = folder('itest-order-parent')
+    child   = IntegrationTests::Fixtures.kb_folder(team, name: 'itest-order-child', user: alice)
+    leaf    = doc('itest-order-leaf')
+    earlier = doc('itest-order-earlier')
+
+    sign_in alice
+    # parent { child { leaf }, earlier }
+    { child => parent, earlier => parent, leaf => child }.each do |entry, target|
+      patch "#{kb}/entries/#{entry.id}/move", params: { target_parent_id: target.id }, as: :json
+      assert_response :success
+    end
+    delete "#{kb}/entries/#{earlier.id}", as: :json
+    assert_response :success
+    delete "#{kb}/entries/#{parent.id}", as: :json
+    assert_response :success
+    assert earlier.reload.deleted_at != parent.deleted_at, 'earlier is in the bin on its own'
+
+    put "#{kb}/entries/#{child.id}/restore", as: :json
+    assert_response :success
+    assert_nil parent.reload.deleted_at, 'the outer folder is back as a container'
+    assert_equal [ parent.id, nil ], [ child.reload.parent_id, child.deleted_at ]
+    assert_equal [ child.id, nil ], [ leaf.reload.parent_id, leaf.deleted_at ]
+    assert earlier.reload.deleted_at.present?
+
+    put "#{kb}/entries/#{parent.id}/restore", as: :json
+    assert_response :success, 'an already live folder is a no-op'
+    assert earlier.reload.deleted_at.present?
+    put "#{kb}/entries/#{earlier.id}/restore", as: :json
+    assert_response :success
+    assert_equal [ parent.id, nil ], [ earlier.reload.parent_id, earlier.deleted_at ]
+  end
+
   # No recorded path (recycled before the column existed): the root.
   def test_restore_without_a_recorded_path_goes_to_the_root
     entry = doc('itest-restore-legacy')

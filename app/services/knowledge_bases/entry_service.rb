@@ -211,15 +211,16 @@ module KnowledgeBases
       wiki_entry
     end
 
-    # Restores a recycled entry where it was. A folder comes back with the
-    # descendants recycled together with it (the same deleted_at), so the
-    # tree is whole again; an item recycled on its own earlier stays in the
-    # recycle bin. An ancestor that is no longer live is rebuilt from
-    # deleted_path: a live folder of that name is reused, a recycled one the
-    # user may restore comes back on its own (the folders on the item's path
-    # are containers — their other content stays in the bin), a missing one
-    # is created (no recorded path: the root). A clash with a live sibling
-    # renames the restored entry with a _restore_<timestamp> suffix.
+    # Restores a recycled entry where it was — the recorded path is the
+    # reference, whatever the restore order (see restore_parent_for): the
+    # entry's own folder comes back first while it exists, otherwise the
+    # ancestor path is rebuilt from deleted_path level by level (a live
+    # folder of that name is reused, a missing one is created; no recorded
+    # path: the root). A folder comes back with the descendants recycled
+    # together with it (the same deleted_at), so the tree is whole again; an
+    # item recycled on its own earlier stays in the recycle bin. A clash
+    # with a live sibling renames the restored entry (folder included) with
+    # a _restore_<timestamp> suffix.
     def restore_entry(wiki_entry)
       raise DocFileError, 'You do not have permission to restore this entry' unless can?(current_user, :destroy, wiki_entry)
       return wiki_entry unless wiki_entry.deleted?
@@ -337,33 +338,38 @@ module KnowledgeBases
       entry.update!(deleted_at: nil, deleted_path: nil, parent_id:, name: restore_name(entry, parent_id, at))
     end
 
-    # Where a restored entry goes: its parent while that is live, else its
-    # recorded ancestor path rebuilt level by level, else the root.
+    # Where a restored entry goes. Its own folder always wins while it exists
+    # — live, or recycled and the user may restore it (it comes back first,
+    # renamed on a clash with a live namesake) — so the result does not
+    # depend on the order the entries are restored in. Only when that folder
+    # is gone, or recycled by someone the user cannot restore for, is the
+    # recorded ancestor path rebuilt level by level from deleted_path; a row
+    # without a recorded path (recycled before the column existed) goes to
+    # the root.
     def restore_parent_for(entry, at)
       return 0 if entry.parent_id.zero?
-      return entry.parent_id if @team.wiki_entries.without_deleted.exists?(id: entry.parent_id)
+
+      parent = @team.wiki_entries.find_by(id: entry.parent_id)
+      if parent && (parent.deleted_at.nil? || can?(current_user, :destroy, parent))
+        restore_row(parent, at) if parent.deleted?
+        return parent.id
+      end
 
       parent_id = 0
-      # Recycled namesakes are common (a deleted folder's name is free for a
-      # new one): the entry's own folder is preferred on the first level.
-      entry.deleted_path_ancestors.each_with_index do |name, index|
-        parent_id = restore_ancestor(name, parent_id, at, preferred_id: (entry.parent_id if index.zero?))
-      end
+      entry.deleted_path_ancestors.each { |name| parent_id = restore_ancestor(name, parent_id, at) }
       parent_id
     end
 
     # One level of a rebuilt path: a live folder of that name is reused, a
-    # recycled one the user may restore comes back on its own (the preferred
-    # one first — the entry's own folder among recycled namesakes; its batch
-    # stays in the bin, the user restored one item), and anything else —
-    # missing, or recycled by someone the user cannot restore for — is
-    # created anew.
-    def restore_ancestor(name, parent_id, at, preferred_id: nil)
+    # recycled one the user may restore comes back on its own (the user
+    # restored one item; the folder's batch stays in the bin), and anything
+    # else — missing, or recycled by someone the user cannot restore for —
+    # is created anew.
+    def restore_ancestor(name, parent_id, at)
       live = @team.wiki_entries.folders.without_deleted.find_by(name:, parent_id:)
       return live.id if live
 
-      recycled = @team.wiki_entries.folders.only_deleted.where(name:, parent_id:).to_a
-      folder   = recycled.sort_by { |f| f.id == preferred_id ? 0 : 1 }.find { |f| can?(current_user, :destroy, f) }
+      folder = @team.wiki_entries.folders.only_deleted.where(name:, parent_id:).order(:id).find { |f| can?(current_user, :destroy, f) }
       if folder
         restore_row(folder, at)
         return folder.id
