@@ -1,60 +1,17 @@
 <%# Flat entry list for recently_updated / my_docs / recycle_bin subs.
     Locals: entries, sub, team_path, draft_entry_ids, recycle_counts (recycle
-    bin: recycled descendants per folder id) %>
-<% recycle_counts = local_assigns[:recycle_counts] || {} %>
+    bin: recycled descendants per folder id). Rows come from the flat_row
+    partial — the recycle bin's folder expand (children?deleted=1) answers
+    with the same partial. %>
 <div class="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-700">
   <%= t("teams.mid_bar.knowledge_base.#{sub}") %>
 </div>
 <div class="flex-1 overflow-y-auto py-1">
   <% if entries.any? %>
-    <% entries.each do |entry| %>
-      <%# Hover only on rows that actually open a document — folders and
-          attachments in the flat lists are not clickable. A recycle bin row
-          carries a marker so the restore action can drop it in place %>
-      <div class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 <%= 'cursor-pointer hover:bg-gray-100' if entry.entry_type == 'Document' %>"
-           <%= 'data-recycle-row' if sub == 'recycle_bin' %>
-           <% if entry.entry_type == 'Document' %>
-             data-kb-tree-target="flatRow" data-entry-id="<%= entry.id %>"
-             data-action="click->kb-tree#openDoc"
-           <% end %>>
-        <span class="flex-shrink-0 <%= entry.entry_type == 'Folder' ? 'kb-folder-icon' : 'text-gray-400' %>">
-          <%= remix_icon(entry.entry_type == 'Folder' ? :kb_folder : (entry.entry_type == 'AttachFile' ? :kb_attachment : :kb_doc)) %>
-        </span>
-        <span class="min-w-0 flex-1">
-          <span class="block truncate <%= 'kb-folder-name' if entry.entry_type == 'Folder' %>"><%= entry.name %></span>
-          <span class="block text-xs text-gray-400">
-            <%= local_time_tag(sub == 'recycle_bin' ? entry.deleted_at : entry.updated_at, format: :short) %>
-          </span>
-          <% if sub == 'recycle_bin' %>
-            <%# Where it was deleted from, and for a folder how much is in it:
-                it is listed as one row and restored as a whole %>
-            <span class="block truncate text-xs text-gray-400">
-              <% location = entry.deleted_path_ancestors.join(WikiEntry::PATH_SEPARATOR) %>
-              <%= location.present? ? t('knowledge_base.flat.original_location', path: location) : t('knowledge_base.flat.original_location_root') %>
-              <% if (count = recycle_counts[entry.id]).to_i.positive? %>
-                <span aria-hidden="true">·</span> <%= t('knowledge_base.flat.item_count', count:) %>
-              <% end %>
-            </span>
-          <% end %>
-        </span>
-        <% if draft_entry_ids.include?(entry.id) %>
-          <span class="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
-            <%= remix_icon(:kb_draft, extra_class: 'text-xs') %><%= t('knowledge_base.flat.draft') %>
-          </span>
-        <% end %>
-        <% if sub == 'recycle_bin' %>
-          <%# Always visible — it is the row's only action, and hover-only
-              would hide it from touch and keyboard users %>
-          <button type="button"
-                  class="btn-icon btn-icon-sm btn-icon-ghost flex-shrink-0"
-                  title="<%= t('knowledge_base.flat.restore') %>"
-                  data-action="kb-tree#restoreEntry"
-                  data-entry-id="<%= entry.id %>">
-            <%= remix_icon(:restore) %>
-          </button>
-        <% end %>
-      </div>
-    <% end %>
+    <%= render partial: 'team_knowledge_bases/flat_row', collection: entries, as: :entry,
+          locals: { sub:,
+                    draft_entry_ids: local_assigns[:draft_entry_ids] || [],
+                    recycle_counts:  local_assigns[:recycle_counts] || {} } %>
   <% else %>
     <%= render 'shared/empty_state',
           icon: (sub == 'recycle_bin' ? :recycle_bin : :kb_doc),

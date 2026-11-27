@@ -336,13 +336,54 @@ export default class extends Controller {
     node.remove()
   }
 
+  // -- recycle bin ---------------------------------------------------------------
+
+  // A folder row expands to its recycled children, one level per click. The
+  // rows come back rendered (the list's own partial) and are appended after
+  // the folder with a deeper data-depth, so the tree's collapse walk
+  // (_removeChildren) drops them again.
+  async toggleRecycleChildren(event) {
+    if (event.target.closest("button")) return
+    const row = event.currentTarget
+    if (row.dataset.open === "true") {
+      this._removeChildren(row)
+      this._setOpen(row, false)
+      return
+    }
+
+    // Marked open before the fetch so a second click on the same row
+    // collapses it instead of loading the level twice.
+    row.dataset.open = "true"
+    const resp = await fetch(`${this.baseUrlValue}/entries/${row.dataset.entryId}/children?deleted=1`,
+                             { headers: { Accept: "text/html" } })
+    if (!resp.ok) { row.dataset.open = "false"; return }
+
+    const depth = parseInt(row.dataset.depth, 10) + 1
+    const template = document.createElement("template")
+    template.innerHTML = await resp.text()
+    let anchor = row
+    template.content.querySelectorAll("[data-recycle-row]").forEach((child) => {
+      child.dataset.depth = depth
+      child.style.paddingLeft = `${depth * 14 + 12}px`
+      anchor.after(child)
+      anchor = child
+    })
+    this._setOpen(row, true)
+  }
+
   async restoreEntry(event) {
     event.stopPropagation()
-    const id = event.currentTarget.dataset.entryId
-    const data = await this._post(`${this.baseUrlValue}/entries/${id}/restore`, {}, "PUT")
+    const row = event.currentTarget.closest("[data-recycle-row]")
+    const data = await this._post(`${this.baseUrlValue}/entries/${row.dataset.entryId}/restore`, {}, "PUT")
     if (!data) return
     showFlash("notice", data.message)
-    event.currentTarget.closest("[data-recycle-row]")?.remove()
+    // An item from inside a recycled folder brings that folder back as its
+    // container, and the folder's other content moves to the top of the
+    // bin: the list is loaded again rather than patched.
+    if (row.dataset.depth !== "0") return window.location.reload()
+    // A folder takes the rows of its expanded content with it.
+    if (row.dataset.open === "true") this._removeChildren(row)
+    row.remove()
   }
 
   // -- search ------------------------------------------------------------------

@@ -1067,7 +1067,9 @@ zh-CN:
       empty_my_docs: 你还没有创建过文档。
       empty_recently_updated: 最近没有更新的文档。
       empty_recycle_bin: 回收站是空的。
-      item_count: 含 %{count} 项
+      item_count:
+        one: 含 %{count} 项
+        other: 含 %{count} 项
       original_location: 原位置：%{path}
       original_location_root: 原位置：根目录
       restore: 恢复

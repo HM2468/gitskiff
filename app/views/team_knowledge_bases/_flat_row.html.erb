@@ -1,0 +1,63 @@
+<%# One row of a flat entry list (recently_updated / my_docs / recycle_bin).
+    Documents open on click; folders and attachments are not clickable —
+    except in the recycle bin, where a folder with recycled content expands
+    to its children (kb-tree#toggleRecycleChildren appends their rows after
+    it with a deeper data-depth) so a single item inside can be restored.
+    Every recycle bin row carries a restore action.
+    Locals: entry, sub, draft_entry_ids, recycle_counts (recycle bin:
+    recycled descendants per folder id) %>
+<% draft_entry_ids = local_assigns[:draft_entry_ids] || [] %>
+<% recycle_counts = local_assigns[:recycle_counts] || {} %>
+<% recycle       = sub == 'recycle_bin' %>
+<% folder        = entry.entry_type == 'Folder' %>
+<% expandable    = recycle && folder && recycle_counts[entry.id].to_i.positive? %>
+<div class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 <%= 'cursor-pointer hover:bg-gray-100' if entry.entry_type == 'Document' || expandable %>"
+     <% if recycle %>
+       data-recycle-row data-depth="0" data-open="false" data-entry-type="<%= entry.entry_type %>"
+     <% end %>
+     <% if recycle || entry.entry_type == 'Document' %>
+       data-entry-id="<%= entry.id %>"
+     <% end %>
+     <% if entry.entry_type == 'Document' %>
+       data-kb-tree-target="flatRow"
+       data-action="click->kb-tree#openDoc"
+     <% elsif expandable %>
+       data-action="click->kb-tree#toggleRecycleChildren"
+     <% end %>>
+  <span class="kb-node-icon flex-shrink-0 <%= folder ? 'kb-folder-icon' : 'text-gray-400' %>">
+    <%= remix_icon(folder ? :folder_fill : (entry.entry_type == 'AttachFile' ? :kb_attachment : :kb_doc)) %>
+  </span>
+  <span class="min-w-0 flex-1">
+    <span class="block truncate <%= 'kb-folder-name' if folder %>"><%= entry.name %></span>
+    <span class="block text-xs text-gray-400">
+      <%= local_time_tag(recycle ? entry.deleted_at : entry.updated_at, format: :short) %>
+    </span>
+    <% if recycle %>
+      <%# Where it was deleted from, and for a folder how much is in it: it
+          is restored as a whole, its content is shown on expand %>
+      <span class="block truncate text-xs text-gray-400">
+        <% location = entry.deleted_path_ancestors.join(WikiEntry::PATH_SEPARATOR) %>
+        <%= location.present? ? t('knowledge_base.flat.original_location', path: location) : t('knowledge_base.flat.original_location_root') %>
+        <% if (count = recycle_counts[entry.id]).to_i.positive? %>
+          <span aria-hidden="true">·</span> <%= t('knowledge_base.flat.item_count', count:) %>
+        <% end %>
+      </span>
+    <% end %>
+  </span>
+  <% if draft_entry_ids.include?(entry.id) %>
+    <span class="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+      <%= remix_icon(:kb_draft, extra_class: 'text-xs') %><%= t('knowledge_base.flat.draft') %>
+    </span>
+  <% end %>
+  <% if recycle %>
+    <%# Always visible — it is the row's only action, and hover-only would
+        hide it from touch and keyboard users %>
+    <button type="button"
+            class="btn-icon btn-icon-sm btn-icon-ghost flex-shrink-0"
+            title="<%= t('knowledge_base.flat.restore') %>"
+            data-action="kb-tree#restoreEntry"
+            data-entry-id="<%= entry.id %>">
+      <%= remix_icon(:restore) %>
+    </button>
+  <% end %>
+</div>

@@ -1160,7 +1160,9 @@ en:
       empty_my_docs: You have not created any documents yet.
       empty_recently_updated: No documents updated recently.
       empty_recycle_bin: The recycle bin is empty.
-      item_count: "%{count} items"
+      item_count:
+        one: "%{count} item"
+        other: "%{count} items"
       original_location: Originally in %{path}
       original_location_root: Originally in the knowledge base root
       restore: Restore

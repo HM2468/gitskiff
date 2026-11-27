@@ -50,9 +50,12 @@ Restoring (`EntryService#restore_entry`) brings an entry back where it was:
   parent is live again.
 - The parent is reused while it is live. Otherwise the ancestor path is
   rebuilt level by level from `deleted_path`: a live folder of that name is
-  reused, a recycled one the user may restore is restored (with its own
-  batch), a missing one is created. A row without a recorded path (recycled
-  before the column existed) goes to the root.
+  reused, a recycled one the user may restore comes back on its own — the
+  folders on the item's path are containers, their batch stays in the bin
+  and is listed at the top level once the folder is live (the entry's own
+  folder goes first among recycled namesakes) — and a missing one is
+  created. A row without a recorded path (recycled before the column
+  existed) goes to the root.
 - A live sibling of the same type and name at the destination renames the
   restored entry to `name_restore_<unix time>` (then `_2`, `_3`…). Recycled
   rows hold no place: the name uniqueness check ignores them, so a new entry
@@ -60,9 +63,15 @@ Restoring (`EntryService#restore_entry`) brings an entry back where it was:
 
 The recycle bin lists a recycled folder as one row — the children of a listed
 folder are hidden — with its original location and the number of recycled
-items in it. API v2 never recycles: `hard_destroy!` refuses a folder with
-live children and otherwise destroys the folder with everything recycled
-under it (entries, document content, attachment files).
+items in it. The row expands to its recycled children (`children?deleted=1`,
+one level at a time, whatever batch they belong to; the rows are the bin's
+own partial, appended in place by `kb-tree`), so a single item inside can be
+restored: the folder row restores the batch, an item inside brings the
+folders on its path back as containers. A user sees their own recycled
+entries unless they hold the team-wide wiki read permission; the counts and
+the expand follow the same rule. API v2 never recycles: `hard_destroy!`
+refuses a folder with live children and otherwise destroys the folder with
+everything recycled under it (entries, document content, attachment files).
 
 ## Full-text search
 

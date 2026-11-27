@@ -57,10 +57,12 @@ module KnowledgeBases
       entries_sort_filter(entries)
     end
 
+    # The recycle bin: recycled entries as top-level rows — a listed folder's
+    # children are hidden, the folder expands to them — or, for a parent_id,
+    # that recycled folder's direct children whatever batch they belong to.
     def recycle_list
-      entries = @team.wiki_entries.only_deleted.order(deleted_at: :desc)
+      entries = recycled_scope.order(deleted_at: :desc)
       entries = entries.where(parent_id: params[:parent_id]) if params[:parent_id].present?
-      entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_wiki, @team)
       entries = filter_by_recycle(entries) if params[:parent_id].to_i.zero?
       entries = filter_entry_type(entries)
       entries_sort_filter(entries)
@@ -201,10 +203,11 @@ module KnowledgeBases
     # descendants recycled together with it (the same deleted_at), so the
     # tree is whole again; an item recycled on its own earlier stays in the
     # recycle bin. An ancestor that is no longer live is rebuilt from
-    # deleted_path: a live folder of that name is reused, a recycled one is
-    # restored, a missing one is created (no recorded path: the root). A
-    # clash with a live sibling renames the restored entry with a
-    # _restore_<timestamp> suffix.
+    # deleted_path: a live folder of that name is reused, a recycled one the
+    # user may restore comes back on its own (the folders on the item's path
+    # are containers — their other content stays in the bin), a missing one
+    # is created (no recorded path: the root). A clash with a live sibling
+    # renames the restored entry with a _restore_<timestamp> suffix.
     def restore_entry(wiki_entry)
       raise DocFileError, 'You do not have permission to restore this entry' unless can?(current_user, :destroy, wiki_entry)
       return wiki_entry unless wiki_entry.deleted?
@@ -214,13 +217,14 @@ module KnowledgeBases
     end
 
     # Recycled descendants per recycled folder in `entries` — the recycle bin
-    # lists a folder as one row, so the row can say how much is in it.
+    # lists a folder as one row, so the row can say how much is in it and
+    # whether it expands.
     def recycle_item_counts(entries)
       folders = entries.select(&:folder?)
       return {} if folders.empty?
 
       children = Hash.new { |h, k| h[k] = [] }
-      @team.wiki_entries.only_deleted.pluck(:parent_id, :id).each { |parent_id, id| children[parent_id] << id }
+      recycled_scope.pluck(:parent_id, :id).each { |parent_id, id| children[parent_id] << id }
       count = ->(id) { children[id].sum { |child| 1 + count.call(child) } }
       folders.to_h { |folder| [ folder.id, count.call(folder.id) ] }
     end
@@ -302,8 +306,7 @@ module KnowledgeBases
     # The entry, then the descendants recycled together with it.
     def restore_with_subtree(entry, at)
       recycled_at = entry.deleted_at
-      parent_id   = restore_parent_for(entry, at)
-      entry.update!(deleted_at: nil, deleted_path: nil, parent_id:, name: restore_name(entry, parent_id, at))
+      restore_row(entry, at)
       record_activity(entry, OperateLogs::ActionCode::KB_DOC_RESTORE)
       return unless entry.folder?
 
@@ -313,6 +316,13 @@ module KnowledgeBases
         descendant.update!(deleted_at: nil, deleted_path: nil)
         record_activity(descendant, OperateLogs::ActionCode::KB_DOC_RESTORE)
       end
+    end
+
+    # One row back where it belongs — its parent reused or rebuilt below, a
+    # clash with a live sibling renamed — and nothing else with it.
+    def restore_row(entry, at)
+      parent_id = restore_parent_for(entry, at)
+      entry.update!(deleted_at: nil, deleted_path: nil, parent_id:, name: restore_name(entry, parent_id, at))
     end
 
     # Where a restored entry goes: its parent while that is live, else its
@@ -331,9 +341,11 @@ module KnowledgeBases
     end
 
     # One level of a rebuilt path: a live folder of that name is reused, a
-    # recycled one the user may restore is restored with its own batch (the
-    # preferred one first), and anything else — missing, or recycled by
-    # someone the user cannot restore for — is created anew.
+    # recycled one the user may restore comes back on its own (the preferred
+    # one first — the entry's own folder among recycled namesakes; its batch
+    # stays in the bin, the user restored one item), and anything else —
+    # missing, or recycled by someone the user cannot restore for — is
+    # created anew.
     def restore_ancestor(name, parent_id, at, preferred_id: nil)
       live = @team.wiki_entries.folders.without_deleted.find_by(name:, parent_id:)
       return live.id if live
@@ -341,11 +353,19 @@ module KnowledgeBases
       recycled = @team.wiki_entries.folders.only_deleted.where(name:, parent_id:).to_a
       folder   = recycled.sort_by { |f| f.id == preferred_id ? 0 : 1 }.find { |f| can?(current_user, :destroy, f) }
       if folder
-        restore_with_subtree(folder, at)
+        restore_row(folder, at)
         return folder.id
       end
 
       @team.wiki_entries.create!(name:, entry_type: 'Folder', parent_id:, creator_id: current_user.id, repo_id: 0).id
+    end
+
+    # Every recycled row the user may see in the bin: their own, or the whole
+    # team's with the team-wide wiki read permission.
+    def recycled_scope
+      entries = @team.wiki_entries.only_deleted
+      entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_wiki, @team)
+      entries
     end
 
     # The entry keeps its name unless a live sibling of the same type took

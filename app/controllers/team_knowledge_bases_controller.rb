@@ -31,7 +31,15 @@ class TeamKnowledgeBasesController < ApplicationController
   end
 
   # GET /:team/kb/entries/:id/children — lazy-loads one tree level as JSON.
+  # deleted=1 answers the recycled children of a recycle bin folder instead,
+  # as rendered rows (the bin's own row partial, appended in place by kb-tree).
   def children
+    if params[:deleted] == '1'
+      entries = entry_service(parent_id: params[:id]).recycle_list
+      return render partial: 'team_knowledge_bases/flat_row', collection: entries, as: :entry,
+                    locals: { sub: 'recycle_bin', draft_entry_ids: [], recycle_counts: entry_service.recycle_item_counts(entries) }
+    end
+
     entries = entry_service(parent_id: params[:id]).level
     @entries_with_children = @team.wiki_entries.without_deleted.where(parent_id: entries.map(&:id)).distinct.pluck(:parent_id).to_set
     render json: entries.map { |entry| entry_json(entry) }

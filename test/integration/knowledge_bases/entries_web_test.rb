@@ -232,6 +232,16 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     assert_select 'span', text: parent.name, count: 1
     assert_select 'span', { text: leaf.name, count: 0 }, 'the folder is listed as one row'
+    assert_select "[data-recycle-row][data-entry-id='#{parent.id}'][data-action='click->kb-tree#toggleRecycleChildren']", count: 1
+
+    # The folder expands to its recycled children — any batch — as rows
+    get "#{kb}/entries/#{parent.id}/children", params: { deleted: 1 }
+    assert_response :success
+    assert_select '[data-recycle-row]', 3, 'the child folder, the leaf and the earlier item; the grandchild waits for the child folder'
+    assert_select "[data-recycle-row][data-entry-id='#{child.id}'][data-action='click->kb-tree#toggleRecycleChildren']", count: 1
+    assert_includes response.body, I18n.t('knowledge_base.flat.item_count', count: 1)
+    get "#{kb}/entries/#{parent.id}/children"
+    assert_equal [], response.parsed_body, 'the live tree level stays empty while the folder is recycled'
 
     put "#{kb}/entries/#{parent.id}/restore", as: :json
     assert_response :success
@@ -242,5 +252,32 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     end
     assert_equal [ parent.id, parent.id, child.id ], [ child.parent_id, leaf.parent_id, loose.parent_id ], 'the tree keeps its shape'
     assert earlier.reload.deleted_at.present?, 'an item recycled on its own stays in the recycle bin'
+  end
+
+  # Restoring one document from inside a recycled folder brings the folder
+  # back as its container only: its other content stays in the bin, now
+  # listed at the top level.
+  def test_restoring_one_item_inside_a_recycled_folder_brings_the_folder_back_as_its_container
+    parent  = folder('itest-container')
+    inside  = doc('itest-container-inside')
+    sibling = doc('itest-container-sibling')
+
+    sign_in alice
+    [ inside, sibling ].each do |entry|
+      patch "#{kb}/entries/#{entry.id}/move", params: { target_parent_id: parent.id }, as: :json
+      assert_response :success
+    end
+    delete "#{kb}/entries/#{parent.id}", as: :json
+    assert_response :success
+
+    put "#{kb}/entries/#{inside.id}/restore", as: :json
+    assert_response :success
+    assert_nil parent.reload.deleted_at, 'the folder is back'
+    assert_equal [ parent.id, nil ], [ inside.reload.parent_id, inside.deleted_at ]
+    assert sibling.reload.deleted_at.present?, 'the other content stays in the bin'
+
+    get "/#{team.path}/home/knowledge_base", params: { sub: 'recycle_bin' }
+    assert_response :success
+    assert_select 'span', text: sibling.name, count: 1
   end
 end
