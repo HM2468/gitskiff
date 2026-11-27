@@ -33,6 +33,37 @@ Document saves and renames lock the content row before modifying the entry,
 using a consistent lock order. Draft deletion waits until all enclosing
 database transactions have committed.
 
+## Recycle bin
+
+Deleting on the Web recycles (`deleted_at`) instead of destroying: a document
+alone, a folder together with every live descendant — folders, documents and
+attachment entries — in one transaction, all stamped with the same time.
+Each recycled row records `deleted_path`, the full path it was deleted from
+(`A / B / Name`), in the same write. Attachments recycled with a folder keep
+their files; deleting a single attachment stays permanent.
+
+Restoring (`EntryService#restore_entry`) brings an entry back where it was:
+
+- A folder returns with the descendants recycled together with it — the
+  rows sharing its `deleted_at` — so the tree is whole again; an item that
+  was recycled on its own earlier stays in the bin and is listed once its
+  parent is live again.
+- The parent is reused while it is live. Otherwise the ancestor path is
+  rebuilt level by level from `deleted_path`: a live folder of that name is
+  reused, a recycled one the user may restore is restored (with its own
+  batch), a missing one is created. A row without a recorded path (recycled
+  before the column existed) goes to the root.
+- A live sibling of the same type and name at the destination renames the
+  restored entry to `name_restore_<unix time>` (then `_2`, `_3`…). Recycled
+  rows hold no place: the name uniqueness check ignores them, so a new entry
+  may take a recycled name.
+
+The recycle bin lists a recycled folder as one row — the children of a listed
+folder are hidden — with its original location and the number of recycled
+items in it. API v2 never recycles: `hard_destroy!` refuses a folder with
+live children and otherwise destroys the folder with everything recycled
+under it (entries, document content, attachment files).
+
 ## Full-text search
 
 PostgreSQL maintains a stored `search_document` tsvector automatically.

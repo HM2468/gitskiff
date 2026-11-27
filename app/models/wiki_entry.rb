@@ -17,6 +17,7 @@
 #
 #  id                                                                  :bigint(8)        not null, primary key
 #  deleted_at                                                          :datetime
+#  deleted_path                                                        :text
 #  entry_type(polymorphic type: 'Document' | 'Folder' | 'AttachFile') :string           not null
 #  is_top                                                              :boolean          default(FALSE)
 #  name                                                                :string           not null
@@ -67,6 +68,10 @@ class WikiEntry < ActiveRecord::Base
 
   DES_KEY = '$$key_for_doc_preview$$'
 
+  # Joins the folder names in deleted_path (a plain "/" would be ambiguous
+  # in a name that contains one)
+  PATH_SEPARATOR = ' / '
+
   # associations
 
   attr_accessor :operate_source
@@ -95,9 +100,12 @@ class WikiEntry < ActiveRecord::Base
 
   # validations
 
+  # Recycled rows keep their name but hold no place in the tree: a live entry
+  # may take it, and a restore that clashes gets a suffix instead.
   validates_uniqueness_of :name,
     scope: [ :parent_id, :team_id, :entry_type ],
     message: 'A file named "%{value}" already exists in this directory',
+    conditions: -> { where(deleted_at: nil) },
     if: :name_changed?
 
   # callbacks
@@ -129,8 +137,29 @@ class WikiEntry < ActiveRecord::Base
 
   # recycle helpers
 
-  def move_to_recycle
-    update(updated_at: Time.current, deleted_at: Time.current)
+  # "A / B / Name": the ancestor folders' names, recycled ones included (the
+  # rows still exist), then this entry's own. Recorded on deletion so a
+  # restore can rebuild the location after the ancestors are gone.
+  def recycle_path
+    names = [ name ]
+    cursor = parent_id
+    while cursor != 0
+      parent = WikiEntry.find_by(id: cursor)
+      break if parent.blank?
+
+      names.unshift(parent.name)
+      cursor = parent.parent_id
+    end
+    names.join(PATH_SEPARATOR)
+  end
+
+  # The ancestor folder names of deleted_path, root first.
+  def deleted_path_ancestors = deleted_path.to_s.split(PATH_SEPARATOR)[0...-1]
+
+  # `path` is the path to record; a cascade passes the one it built while
+  # walking the tree so every recycled row shares the same `at`.
+  def move_to_recycle(at: Time.current, path: recycle_path)
+    update!(deleted_at: at, deleted_path: path)
   end
 
   # access control

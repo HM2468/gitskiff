@@ -113,14 +113,33 @@ module KnowledgeBases
       end
     end
 
-    def delete_folder(wiki_entry)
-      raise DocFileError, 'You do not have permission to delete this folder' unless can?(current_user, :destroy, wiki_entry)
-      wiki_entry.destroy
+    # Deletes a folder with everything in it: the folder and every live
+    # descendant are recycled in one transaction, stamped with the same time
+    # and each recording its path, so one restore brings the whole tree back.
+    # Attachments under the folder keep their files — unlike a single
+    # attachment delete, which is permanent.
+    def delete_folder_tree(folder)
+      raise DocFileError, 'You do not have permission to delete this folder' unless can?(current_user, :destroy, folder)
+
+      subtree = subtree_of(folder)
+      paths   = path_map(subtree)
+      recycled_at = Time.current
+      WikiEntry.transaction do
+        subtree.each do |entry|
+          next unless entry.deleted_at.nil?
+
+          entry.move_to_recycle(at: recycled_at, path: paths[entry.id])
+          record_activity(entry, OperateLogs::ActionCode::KB_DOC_MOVE_TO_TRASH)
+        end
+      end
+      folder
     end
 
     # Permanent delete (API). Only the entry's creator may delete it, whatever
-    # their team role. Folders must have no live children. A document drops
-    # its entry and content together in one database transaction.
+    # their team role. Folders must have no live children; everything recycled
+    # under one goes with it, so no recycled row outlives its folder. A
+    # document drops its entry and content together in one database
+    # transaction, an attachment its file.
     def hard_destroy!(wiki_entry)
       unless wiki_entry.creator_id == current_user.id
         raise PermissionError, 'Only the creator can delete this entry'
@@ -131,13 +150,9 @@ module KnowledgeBases
         if @team.wiki_entries.without_deleted.where(parent_id: wiki_entry.id).exists?
           raise DocFileError, 'Folder is not empty'
         end
-        wiki_entry.destroy!
+        WikiEntry.transaction { subtree_of(wiki_entry).reverse_each { |entry| permanently_destroy(entry) } }
       when 'Document'
-        WikiEntry.transaction do
-          document = @team.kb_documents.lock.find_by(id: wiki_entry.target_id)
-          wiki_entry.destroy!
-          document&.destroy!
-        end
+        WikiEntry.transaction { permanently_destroy(wiki_entry) }
       else
         raise DocFileError, 'Attachments cannot be deleted here'
       end
@@ -182,15 +197,32 @@ module KnowledgeBases
       wiki_entry
     end
 
+    # Restores a recycled entry where it was. A folder comes back with the
+    # descendants recycled together with it (the same deleted_at), so the
+    # tree is whole again; an item recycled on its own earlier stays in the
+    # recycle bin. An ancestor that is no longer live is rebuilt from
+    # deleted_path: a live folder of that name is reused, a recycled one is
+    # restored, a missing one is created (no recorded path: the root). A
+    # clash with a live sibling renames the restored entry with a
+    # _restore_<timestamp> suffix.
     def restore_entry(wiki_entry)
       raise DocFileError, 'You do not have permission to restore this entry' unless can?(current_user, :destroy, wiki_entry)
+      return wiki_entry unless wiki_entry.deleted?
 
-      # If the original parent is gone (or itself deleted), restore to root.
-      parent_alive = wiki_entry.parent_id.zero? ||
-                     @team.wiki_entries.without_deleted.exists?(id: wiki_entry.parent_id)
-      wiki_entry.update!(deleted_at: nil, parent_id: parent_alive ? wiki_entry.parent_id : 0)
-      record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_RESTORE)
+      WikiEntry.transaction { restore_with_subtree(wiki_entry, Time.current) }
       wiki_entry
+    end
+
+    # Recycled descendants per recycled folder in `entries` — the recycle bin
+    # lists a folder as one row, so the row can say how much is in it.
+    def recycle_item_counts(entries)
+      folders = entries.select(&:folder?)
+      return {} if folders.empty?
+
+      children = Hash.new { |h, k| h[k] = [] }
+      @team.wiki_entries.only_deleted.pluck(:parent_id, :id).each { |parent_id, id| children[parent_id] << id }
+      count = ->(id) { children[id].sum { |child| 1 + count.call(child) } }
+      folders.to_h { |folder| [ folder.id, count.call(folder.id) ] }
     end
 
     def search(query)
@@ -243,6 +275,113 @@ module KnowledgeBases
     end
 
     private
+
+    # The entry first, then its descendants level by level — recycled ones
+    # included: a restore only touches the batch it was recycled with, a
+    # permanent delete takes them all.
+    def subtree_of(entry)
+      subtree = [ entry ]
+      level   = [ entry ]
+      until level.empty?
+        level = @team.wiki_entries.where(parent_id: level.map(&:id)).order(:id).to_a
+        subtree.concat(level)
+      end
+      subtree
+    end
+
+    # recycle_path per entry of a subtree, built in one pass from the root
+    # entry's own path instead of one ancestor walk per row.
+    def path_map(subtree)
+      paths = { subtree.first.id => subtree.first.recycle_path }
+      subtree.drop(1).each do |entry|
+        paths[entry.id] = [ paths[entry.parent_id], entry.name ].join(WikiEntry::PATH_SEPARATOR)
+      end
+      paths
+    end
+
+    # The entry, then the descendants recycled together with it.
+    def restore_with_subtree(entry, at)
+      recycled_at = entry.deleted_at
+      parent_id   = restore_parent_for(entry, at)
+      entry.update!(deleted_at: nil, deleted_path: nil, parent_id:, name: restore_name(entry, parent_id, at))
+      record_activity(entry, OperateLogs::ActionCode::KB_DOC_RESTORE)
+      return unless entry.folder?
+
+      subtree_of(entry).drop(1).each do |descendant|
+        next unless descendant.deleted_at == recycled_at
+
+        descendant.update!(deleted_at: nil, deleted_path: nil)
+        record_activity(descendant, OperateLogs::ActionCode::KB_DOC_RESTORE)
+      end
+    end
+
+    # Where a restored entry goes: its parent while that is live, else its
+    # recorded ancestor path rebuilt level by level, else the root.
+    def restore_parent_for(entry, at)
+      return 0 if entry.parent_id.zero?
+      return entry.parent_id if @team.wiki_entries.without_deleted.exists?(id: entry.parent_id)
+
+      parent_id = 0
+      # Recycled namesakes are common (a deleted folder's name is free for a
+      # new one): the entry's own folder is preferred on the first level.
+      entry.deleted_path_ancestors.each_with_index do |name, index|
+        parent_id = restore_ancestor(name, parent_id, at, preferred_id: (entry.parent_id if index.zero?))
+      end
+      parent_id
+    end
+
+    # One level of a rebuilt path: a live folder of that name is reused, a
+    # recycled one the user may restore is restored with its own batch (the
+    # preferred one first), and anything else — missing, or recycled by
+    # someone the user cannot restore for — is created anew.
+    def restore_ancestor(name, parent_id, at, preferred_id: nil)
+      live = @team.wiki_entries.folders.without_deleted.find_by(name:, parent_id:)
+      return live.id if live
+
+      recycled = @team.wiki_entries.folders.only_deleted.where(name:, parent_id:).to_a
+      folder   = recycled.sort_by { |f| f.id == preferred_id ? 0 : 1 }.find { |f| can?(current_user, :destroy, f) }
+      if folder
+        restore_with_subtree(folder, at)
+        return folder.id
+      end
+
+      @team.wiki_entries.create!(name:, entry_type: 'Folder', parent_id:, creator_id: current_user.id, repo_id: 0).id
+    end
+
+    # The entry keeps its name unless a live sibling of the same type took
+    # it; then name_restore_<unix time>, with a counter should that be taken
+    # too.
+    def restore_name(entry, parent_id, at)
+      return entry.name unless restore_name_taken?(entry.name, entry, parent_id)
+
+      base      = "#{entry.name}_restore_#{at.to_i}"
+      candidate = base
+      n         = 1
+      while restore_name_taken?(candidate, entry, parent_id)
+        n += 1
+        candidate = "#{base}_#{n}"
+      end
+      candidate
+    end
+
+    def restore_name_taken?(name, entry, parent_id)
+      @team.wiki_entries.without_deleted.where(name:, entry_type: entry.entry_type, parent_id:).where.not(id: entry.id).exists?
+    end
+
+    # Permanent delete of one entry with its backing record: a document drops
+    # its content row, an attachment its file (which drops the entry too).
+    def permanently_destroy(entry)
+      case entry.entry_type
+      when 'Document'
+        document = @team.kb_documents.lock.find_by(id: entry.target_id)
+        entry.destroy!
+        document&.destroy!
+      when 'AttachFile'
+        entry.target ? entry.target.destroy : entry.destroy!
+      else
+        entry.destroy!
+      end
+    end
 
     # A node must never be moved into itself or any of its descendants.
     def validate_move_target!(wiki_entry, target_parent_id)

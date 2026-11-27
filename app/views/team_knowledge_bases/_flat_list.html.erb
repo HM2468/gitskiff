@@ -1,5 +1,7 @@
 <%# Flat entry list for recently_updated / my_docs / recycle_bin subs.
-    Locals: entries, sub, team_path, draft_entry_ids %>
+    Locals: entries, sub, team_path, draft_entry_ids, recycle_counts (recycle
+    bin: recycled descendants per folder id) %>
+<% recycle_counts = local_assigns[:recycle_counts] || {} %>
 <div class="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-700">
   <%= t("teams.mid_bar.knowledge_base.#{sub}") %>
 </div>
@@ -7,8 +9,10 @@
   <% if entries.any? %>
     <% entries.each do |entry| %>
       <%# Hover only on rows that actually open a document — folders and
-          attachments in the flat lists are not clickable %>
+          attachments in the flat lists are not clickable. A recycle bin row
+          carries a marker so the restore action can drop it in place %>
       <div class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 <%= 'cursor-pointer hover:bg-gray-100' if entry.entry_type == 'Document' %>"
+           <%= 'data-recycle-row' if sub == 'recycle_bin' %>
            <% if entry.entry_type == 'Document' %>
              data-kb-tree-target="flatRow" data-entry-id="<%= entry.id %>"
              data-action="click->kb-tree#openDoc"
@@ -21,6 +25,17 @@
           <span class="block text-xs text-gray-400">
             <%= local_time_tag(sub == 'recycle_bin' ? entry.deleted_at : entry.updated_at, format: :short) %>
           </span>
+          <% if sub == 'recycle_bin' %>
+            <%# Where it was deleted from, and for a folder how much is in it:
+                it is listed as one row and restored as a whole %>
+            <span class="block truncate text-xs text-gray-400">
+              <% location = entry.deleted_path_ancestors.join(WikiEntry::PATH_SEPARATOR) %>
+              <%= location.present? ? t('knowledge_base.flat.original_location', path: location) : t('knowledge_base.flat.original_location_root') %>
+              <% if (count = recycle_counts[entry.id]).to_i.positive? %>
+                <span aria-hidden="true">·</span> <%= t('knowledge_base.flat.item_count', count:) %>
+              <% end %>
+            </span>
+          <% end %>
         </span>
         <% if draft_entry_ids.include?(entry.id) %>
           <span class="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">

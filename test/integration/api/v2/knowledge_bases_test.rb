@@ -176,6 +176,23 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
     end
   end
 
+  # The API delete is permanent: what the Web recycle bin already holds
+  # under the folder goes with it.
+  def test_folder_delete_takes_the_recycled_content_with_it
+    with_entry(:folders) do |folder, _|
+      doc = api_post("#{base}/docs", { name: itest_name, parent_id: folder['id'] })
+      assert_status 201, doc
+      entry      = demo_team.wiki_entries.find(doc.json['id'])
+      document_id = entry.target_id
+      KnowledgeBases::EntryService.new(demo_team, alice).delete_document_entry(entry)
+      assert entry.reload.deleted_at.present?, 'the document sits in the recycle bin'
+
+      assert_equal 204, api_delete("#{base}/folders/#{folder['id']}").status
+      refute demo_team.wiki_entries.exists?(entry.id), 'the recycled document is purged with its folder'
+      refute KbDocument.exists?(document_id), 'document content included'
+    end
+  end
+
   def test_doc_lifecycle
     with_entry(:docs, content: "# itest\n\ncreated") do |doc, created|
       assert_matches_spec created, :post, DOCS

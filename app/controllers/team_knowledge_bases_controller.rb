@@ -22,7 +22,8 @@ class TeamKnowledgeBasesController < ApplicationController
       @flat_entries = entry_service(scope: 'create_by_me').get_entries.limit(PAGE_SIZE_XL)
       @draft_entry_ids = doc_service.draft_entry_ids
     when 'recycle_bin'
-      @flat_entries = entry_service.recycle_list.limit(PAGE_SIZE_XL)
+      @flat_entries    = entry_service.recycle_list.limit(PAGE_SIZE_XL)
+      @recycle_counts  = entry_service.recycle_item_counts(@flat_entries)
     end
 
     @kb_empty = @team.wiki_entries.without_deleted.none?
@@ -67,16 +68,13 @@ class TeamKnowledgeBasesController < ApplicationController
     render json: { error: e.message }, status: 422
   end
 
+  # DELETE /:team/kb/entries/:id — a folder goes to the recycle bin with
+  # everything in it, a document alone, an attachment is deleted for good.
   def destroy_entry
     entry = find_writable_entry!
     case entry.entry_type
     when 'Folder'
-      # Folder children are re-parented visually next reload; keep it simple:
-      # folders can only be deleted when empty (Confluence-like guard).
-      if @team.wiki_entries.without_deleted.where(parent_id: entry.id).exists?
-        return render json: { error: t('knowledge_base.errors.folder_not_empty') }, status: 422
-      end
-      entry.move_to_recycle
+      entry_service.delete_folder_tree(entry)
     when 'Document'
       entry_service.delete_document_entry(entry)
     else

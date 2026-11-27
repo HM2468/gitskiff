@@ -1154,13 +1154,15 @@ en:
       body_too_large: Document content must be 1 MB or less.
       edit_conflict: This document has been modified by someone else. Refresh the
         page before editing again.
-      folder_not_empty: The folder is not empty. Move or delete its contents first.
       invalid_lock_version: Invalid document version. Refresh the page before saving.
     flat:
       draft: Draft
       empty_my_docs: You have not created any documents yet.
       empty_recently_updated: No documents updated recently.
       empty_recycle_bin: The recycle bin is empty.
+      item_count: "%{count} items"
+      original_location: Originally in %{path}
+      original_location_root: Originally in the knowledge base root
       restore: Restore
     messages:
       deleted: Moved to recycle bin.
@@ -1175,6 +1177,8 @@ en:
     tree:
       add_child: Add child
       delete_confirm: Delete %{name}? It will be moved to the recycle bin.
+      delete_folder_confirm: Delete %{name} and everything in it? It will be moved
+        to the recycle bin.
       empty: No documents yet.
       empty_folder: Empty folder
       more_actions: More actions

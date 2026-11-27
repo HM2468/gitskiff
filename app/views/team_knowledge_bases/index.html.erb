@@ -20,6 +20,7 @@
       data-kb-i18n-move-to-root="<%= t('knowledge_base.tree.move_to_root') %>"
       data-kb-i18n-delete="<%= t('common.delete') %>"
       data-kb-i18n-delete-confirm="<%= t('knowledge_base.tree.delete_confirm', name: '%{name}') %>"
+      data-kb-i18n-delete-folder-confirm="<%= t('knowledge_base.tree.delete_folder_confirm', name: '%{name}') %>"
       data-kb-i18n-empty-folder="<%= t('knowledge_base.tree.empty_folder') %>"
       data-kb-i18n-name-matches="<%= t('knowledge_base.tree.name_matches') %>"
       data-kb-i18n-load-more="<%= t('common.load_more') %>"
@@ -51,7 +52,8 @@
         <%= render 'team_knowledge_bases/tree', entries: @root_entries, team_path: team_path %>
       <% else %>
         <%= render 'team_knowledge_bases/flat_list', entries: @flat_entries, sub: @sub,
-              team_path: team_path, draft_entry_ids: @draft_entry_ids || [] %>
+              team_path: team_path, draft_entry_ids: @draft_entry_ids || [],
+              recycle_counts: @recycle_counts || {} %>
       <% end %>
     </aside>
 

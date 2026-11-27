@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1486,6 +1486,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_000002) do
     t.integer "target_id", default: 0, null: false, comment: "polymorphic FK to entry_type record"
     t.integer "team_id", default: 0, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.text "deleted_path"
     t.index ["entry_type", "target_id"], name: "idx_wiki_entry_entry_type_tid"
     t.index ["team_id", "entry_type", "target_id"], name: "idx_wiki_entry_team_entry_type_tid"
   end

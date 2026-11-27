@@ -304,8 +304,11 @@ export default class extends Controller {
   _destroy(node) {
     this._pendingDestroy = node
     const message = document.createElement("span")
-    // Bold-italic object per the app's confirm-dialog convention.
-    const parts = this._t("delete_confirm").split("%{name}")
+    // Bold-italic object per the app's confirm-dialog convention. A folder
+    // with children takes everything in it to the recycle bin, so it asks
+    // with its own wording.
+    const key = node.dataset.hasChildren === "true" ? "delete_folder_confirm" : "delete_confirm"
+    const parts = this._t(key).split("%{name}")
     message.append(parts[0] ?? "")
     const em = document.createElement("em")
     const strong = document.createElement("strong")
@@ -339,7 +342,7 @@ export default class extends Controller {
     const data = await this._post(`${this.baseUrlValue}/entries/${id}/restore`, {}, "PUT")
     if (!data) return
     showFlash("notice", data.message)
-    event.currentTarget.closest(".group")?.remove()
+    event.currentTarget.closest("[data-recycle-row]")?.remove()
   }
 
   // -- search ------------------------------------------------------------------

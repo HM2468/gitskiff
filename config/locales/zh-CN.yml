@@ -1061,13 +1061,15 @@ zh-CN:
     errors:
       body_too_large: 文档正文不能超过 1 MB。
       edit_conflict: 文档已被他人修改，请刷新后再编辑。
-      folder_not_empty: 文件夹不为空，请先移动或删除其中的内容。
       invalid_lock_version: 文档版本无效，请刷新页面后再保存。
     flat:
       draft: 草稿
       empty_my_docs: 你还没有创建过文档。
       empty_recently_updated: 最近没有更新的文档。
       empty_recycle_bin: 回收站是空的。
+      item_count: 含 %{count} 项
+      original_location: 原位置：%{path}
+      original_location_root: 原位置：根目录
       restore: 恢复
     messages:
       deleted: 已移入回收站。
@@ -1082,6 +1084,7 @@ zh-CN:
     tree:
       add_child: 新建子节点
       delete_confirm: 确认删除 %{name}？它将被移入回收站。
+      delete_folder_confirm: 确认删除 %{name} 及其中的全部内容？它将被移入回收站。
       empty: 暂无文档。
       empty_folder: 空文件夹
       more_actions: 更多操作

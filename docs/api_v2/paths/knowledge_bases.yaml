@@ -172,6 +172,7 @@
     description: >-
       Deletes the folder permanently (it does not go to the recycle bin). Only its creator
       may delete it (403 for anyone else, whatever their role), and it must be empty (422).
+      Whatever the Web recycle bin already holds under the folder is deleted with it.
     x-required-scope: team:write
     parameters:
       - $ref: '#/components/parameters/TeamNamespace'

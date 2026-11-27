@@ -84,6 +84,7 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     delete "#{kb}/entries/#{entry.id}", as: :json
     assert_response :success
     assert entry.reload.deleted_at.present?
+    assert_equal entry.name, entry.deleted_path, 'a root entry records its own name as the path'
 
     sign_in bob
     put "#{kb}/entries/#{entry.id}/restore", as: :json
@@ -94,9 +95,13 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     put "#{kb}/entries/#{entry.id}/restore", as: :json
     assert_response :success
     assert_nil entry.reload.deleted_at
+    assert_nil entry.deleted_path
   end
 
-  def test_restore_falls_back_to_the_root_when_the_folder_is_gone
+  # The parent is in the recycle bin: restoring the document brings the
+  # parent back first — the same folder, not a new one — and puts the
+  # document back in it.
+  def test_restore_brings_back_a_recycled_parent_on_the_recorded_path
     entry = doc('itest-restore-orphan')
     parent = folder('itest-restore-parent')
 
@@ -105,13 +110,137 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     delete "#{kb}/entries/#{entry.id}", as: :json
     assert_response :success
+    assert_equal "#{parent.name} / #{entry.name}", entry.reload.deleted_path
     delete "#{kb}/entries/#{parent.id}", as: :json
-    assert_response :success, 'the folder is empty once its only document is recycled'
+    assert_response :success
+
+    put "#{kb}/entries/#{entry.id}/restore", as: :json
+    assert_response :success
+    assert_nil parent.reload.deleted_at, 'the parent is restored too'
+    assert_equal [ parent.id, nil ], [ entry.reload.parent_id, entry.deleted_at ]
+  end
+
+  # The parent is gone for good: its name on the recorded path is recreated.
+  def test_restore_rebuilds_a_purged_parent_from_the_recorded_path
+    entry = doc('itest-restore-purged')
+    parent = folder('itest-restore-purged-parent')
+
+    sign_in alice
+    patch "#{kb}/entries/#{entry.id}/move", params: { target_parent_id: parent.id }, as: :json
+    assert_response :success
+    delete "#{kb}/entries/#{entry.id}", as: :json
+    assert_response :success
+    parent_name = parent.name
+    parent.destroy!
+
+    put "#{kb}/entries/#{entry.id}/restore", as: :json
+    assert_response :success
+    rebuilt = team.wiki_entries.find(entry.reload.parent_id)
+    assert_equal [ 'Folder', parent_name, 0, alice.id ], [ rebuilt.entry_type, rebuilt.name, rebuilt.parent_id, rebuilt.creator_id ]
+    assert_nil entry.deleted_at
+  end
+
+  # An older recycled folder of the same name exists: the document goes back
+  # into its own folder, not the namesake.
+  def test_restore_picks_the_entries_own_folder_among_recycled_namesakes
+    entry = doc('itest-restore-namesake')
+    old   = folder('itest-restore-namesake-folder')
+
+    sign_in alice
+    delete "#{kb}/entries/#{old.id}", as: :json
+    assert_response :success
+    newer = IntegrationTests::Fixtures.kb_folder(team, name: old.name, user: alice)
+    patch "#{kb}/entries/#{entry.id}/move", params: { target_parent_id: newer.id }, as: :json
+    assert_response :success
+    delete "#{kb}/entries/#{entry.id}", as: :json
+    assert_response :success
+    delete "#{kb}/entries/#{newer.id}", as: :json
+    assert_response :success
+
+    put "#{kb}/entries/#{entry.id}/restore", as: :json
+    assert_response :success
+    assert_nil newer.reload.deleted_at, 'its own folder is restored'
+    assert_equal newer.id, entry.reload.parent_id
+    assert old.reload.deleted_at.present?, 'the older namesake stays in the recycle bin'
+  end
+
+  # No recorded path (recycled before the column existed): the root.
+  def test_restore_without_a_recorded_path_goes_to_the_root
+    entry = doc('itest-restore-legacy')
+    parent = folder('itest-restore-legacy-parent')
+
+    sign_in alice
+    patch "#{kb}/entries/#{entry.id}/move", params: { target_parent_id: parent.id }, as: :json
+    assert_response :success
+    delete "#{kb}/entries/#{entry.id}", as: :json
+    assert_response :success
+    parent.destroy!
+    entry.update!(deleted_path: nil)
+
+    put "#{kb}/entries/#{entry.id}/restore", as: :json
+    assert_response :success
+    assert_equal [ 0, nil ], [ entry.reload.parent_id, entry.deleted_at ]
+  end
+
+  def test_restore_renames_on_a_clash_with_a_live_sibling
+    entry = doc('itest-restore-clash')
+
+    sign_in alice
+    delete "#{kb}/entries/#{entry.id}", as: :json
+    assert_response :success
+    twin = IntegrationTests::Fixtures.kb_doc(team, name: entry.name, user: alice)
 
     put "#{kb}/entries/#{entry.id}/restore", as: :json
     assert_response :success
     entry.reload
     assert_nil entry.deleted_at
-    assert_equal 0, entry.parent_id
+    assert_match(/\A#{Regexp.escape(twin.name)}_restore_\d+\z/, entry.name)
+    assert_equal entry.name, entry.target.title, 'the document title follows the entry name'
+    assert_nil twin.reload.deleted_at
+  end
+
+  def test_deleting_a_folder_recycles_its_tree_and_restoring_brings_it_back
+    parent  = folder('itest-tree-parent')
+    child   = IntegrationTests::Fixtures.kb_folder(team, name: 'itest-tree-child', user: alice)
+    leaf    = doc('itest-tree-leaf')
+    loose   = doc('itest-tree-loose')
+    earlier = doc('itest-tree-earlier')
+
+    sign_in alice
+    [ child, leaf, earlier ].each do |entry|
+      patch "#{kb}/entries/#{entry.id}/move", params: { target_parent_id: parent.id }, as: :json
+      assert_response :success
+    end
+    patch "#{kb}/entries/#{loose.id}/move", params: { target_parent_id: child.id }, as: :json
+    assert_response :success
+    # Recycled on its own before the folder: not part of the folder's batch
+    delete "#{kb}/entries/#{earlier.id}", as: :json
+    assert_response :success
+
+    delete "#{kb}/entries/#{parent.id}", as: :json
+    assert_response :success, 'a folder with a tree in it is deleted'
+    parent.reload
+    assert_equal "#{parent.name} / #{child.name}", child.reload.deleted_path
+    assert_equal "#{parent.name} / #{child.name} / #{loose.name}", loose.reload.deleted_path
+    assert_equal "#{parent.name} / #{leaf.name}", leaf.reload.deleted_path
+    [ child, leaf, loose ].each do |entry|
+      assert_equal parent.deleted_at, entry.deleted_at, "#{entry.name} is recycled with the folder"
+    end
+    assert earlier.reload.deleted_at < parent.deleted_at, 'an item recycled earlier keeps its own time'
+
+    get "/#{team.path}/home/knowledge_base", params: { sub: 'recycle_bin' }
+    assert_response :success
+    assert_select 'span', text: parent.name, count: 1
+    assert_select 'span', { text: leaf.name, count: 0 }, 'the folder is listed as one row'
+
+    put "#{kb}/entries/#{parent.id}/restore", as: :json
+    assert_response :success
+    assert_nil parent.reload.deleted_at
+    [ child, leaf, loose ].each do |entry|
+      assert_nil entry.reload.deleted_at, "#{entry.name} comes back with the folder"
+      assert_nil entry.deleted_path
+    end
+    assert_equal [ parent.id, parent.id, child.id ], [ child.parent_id, leaf.parent_id, loose.parent_id ], 'the tree keeps its shape'
+    assert earlier.reload.deleted_at.present?, 'an item recycled on its own stays in the recycle bin'
   end
 end

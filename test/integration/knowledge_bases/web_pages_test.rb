@@ -80,14 +80,14 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     assert_equal folder.id, child.parent_id
 
     delete "#{kb}/entries/#{folder.id}", as: :json
-    assert_response :unprocessable_entity, 'a folder with children cannot be deleted'
-    assert_nil folder.reload.deleted_at
-
-    delete "#{kb}/entries/#{child.id}", as: :json
-    assert_response :success
-    delete "#{kb}/entries/#{folder.id}", as: :json
-    assert_response :success
+    assert_response :success, 'a folder is deleted together with its children'
     assert folder.reload.deleted_at.present?, 'deleted folders go to the recycle bin'
+    assert_equal "#{name}-renamed", folder.deleted_path
+    assert_equal folder.deleted_at, child.reload.deleted_at, 'the child is recycled in the same batch'
+    assert_equal "#{name}-renamed / #{child.name}", child.deleted_path
+
+    post "#{kb}/folders", params: { name: "#{name}-renamed", parent_id: 0 }, as: :json
+    assert_response :success, 'a recycled name no longer blocks a new folder'
   end
 
   def test_document_create_edit_save_and_delete
