@@ -14,6 +14,21 @@
   .phase-fill { background-color: var(--phase-color); }
   .phase-tag  { @apply inline-flex items-center gap-1 whitespace-nowrap; }
 
+  /*  Phase tint: a surface with a little of a phase color in it and the
+      matching ink — what a phase column header is made of, and the icon
+      rail's ground (modules/shell.css). .phase-<phase> supplies
+      --phase-color, or the surface sets its own. The tint is mixed into
+      --tint-surface, the input surface unless a chrome surface sets its own
+      tone (the navy rail). --phase-ink is that hue darkened toward gray-900:
+      at least 5:1 on the tint and on the count pill (the tint one step
+      deeper) for every phase, in every theme */
+  .phase-tint,
+  .phase-column-header {
+    --phase-ink: color-mix(in srgb, var(--phase-color) 50%, #111827);
+    color: var(--phase-ink);
+    background-color: color-mix(in srgb, var(--phase-color) 12%, var(--tint-surface, var(--input-bg)));
+  }
+
   /*  Phase column: one of the four columns a board splits its tickets into
       — not_started / progressing / resolved / rejected — on the sprint board
       (team_home/_sprint_board) and the ticket states page
@@ -22,13 +37,10 @@
       .phase-column        the framed surface, in the input color so it
                            retints with the theme;
       .phase-column-header the band flush with the top frame, closed by a
-                           hairline instead of a gap, tinted with a little of
-                           the phase color (.phase-<phase> on the header
-                           supplies --phase-color). The tag and the count
-                           take --phase-ink, that hue darkened toward
-                           gray-900: at least 5:1 on the band and on the
-                           count pill (the band's tint one step deeper) for
-                           every phase, in every theme;
+                           hairline instead of a gap — a phase tint
+                           (.phase-<phase> on the header supplies
+                           --phase-color). The tag and the count take
+                           --phase-ink;
       .phase-column-title  the phase tag's box (ticket_phase_tag, no extra
                            class): a flex box, so the tag's inline baseline
                            alignment adds no descender line below it. The tag
@@ -45,44 +57,45 @@
     @apply flex min-w-0 flex-col rounded-xl border border-gray-200;
     background-color: var(--input-bg);
   }
-  .phase-column-header {
-    --phase-ink: color-mix(in srgb, var(--phase-color) 50%, #111827);
-    @apply flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5;
-    color: var(--phase-ink);
-    background-color: color-mix(in srgb, var(--phase-color) 12%, var(--input-bg));
-  }
+  .phase-column-header { @apply flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5; }
   .phase-column-title { @apply flex min-w-0 items-center; color: var(--phase-ink); }
   .phase-column-title .phase-tag { min-width: 0; white-space: normal; }
   .phase-column-title .phase-tag > span { min-width: 0; }
   .phase-column-title .phase-icon { font-size: var(--text-lg); line-height: 1; color: inherit; }
   .phase-column-count {
     @apply ml-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-sm font-medium tabular-nums;
-    background-color: color-mix(in srgb, var(--phase-color) 22%, var(--input-bg));
+    background-color: color-mix(in srgb, var(--phase-color) 22%, var(--tint-surface, var(--input-bg)));
   }
   .phase-column-list { @apply flex flex-col gap-0.5 p-0.5; }
 
   /*  Frosted-glass card (.glass-card: a static card, the states on the
-      ticket states page; .sprint-card: a ticket card that lifts on hover —
-      the sprint board ticket, team_home/_sprint_ticket, and a row of the
-      planning page, team_sprints/_planning_row) — translucent white that
-      blurs and saturates what is behind it, with a lit top edge, a hairline
-      frame, the rounded-md corners the frame follows and a soft drop
-      shadow. All edges are box shadows, so the card keeps its size and its
-      text stays flush with the column header. The padding stays in the
-      markup (px-3.5 keeps the text flush with the band); the meta text
-      (gray-600) keeps >= 4.5:1 on the glass in every theme */
+      ticket states page and the icon rail's tiles; .sprint-card: a ticket
+      card that lifts on hover — the sprint board ticket, team_home/
+      _sprint_ticket, and a row of the planning page, team_sprints/
+      _planning_row) — translucent white that blurs and saturates what is
+      behind it, with a lit top edge, a hairline frame, the rounded-md
+      corners the frame follows and a soft drop shadow. All edges are box
+      shadows, so the card keeps its size and its text stays flush with the
+      column header. A dark surface retints the glass through the --glass-*
+      variables set on the card (the navy rail, themes.css); the hover lift
+      is drawn for light surfaces only. The padding stays in the markup
+      (px-3.5 keeps the text flush with the band); the meta text (gray-600)
+      keeps >= 4.5:1 on the glass in every theme */
   .glass-card,
   .sprint-card {
+    --glass-bg: rgb(255 255 255 / 0.55);
+    --glass-top-edge: rgb(255 255 255 / 0.9);
+    --glass-frame: rgb(15 23 42 / 0.06);
     @apply rounded-md;
-    background-color: rgb(255 255 255 / 0.55);
+    background-color: var(--glass-bg);
     -webkit-backdrop-filter: blur(14px) saturate(180%);
     backdrop-filter: blur(14px) saturate(180%);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.9),
-      0 0 0 1px rgb(15 23 42 / 0.06),
+      inset 0 1px 0 var(--glass-top-edge),
+      0 0 0 1px var(--glass-frame),
       0 1px 2px rgb(15 23 42 / 0.04),
       0 8px 20px -8px rgb(15 23 42 / 0.14);
-    transition-property: background-color, box-shadow;
+    transition-property: color, background-color, box-shadow;
     transition-duration: 150ms;
   }
   /*  A sprint-card is a link or a list row: hover brightens it a step.

@@ -66,9 +66,12 @@ a.repo-tree-file.is-selected span { color: inherit; }
     linear-gradient(var(--swatch-header) 0 27%, transparent 27%),
     linear-gradient(90deg, var(--swatch-rail) 0 36%, var(--swatch-canvas) 36%);
 }
-.theme-swatch[data-swatch="classic"] { --swatch-rail: #eef1f4; --swatch-canvas: #ffffff; }
+/* The rail swatch is the phase tint the rail gets (the rail tint mixed into
+   the theme's rail tone, shell.css), so the preview matches what switching
+   to the theme shows; navy's tint is invisible on its navy */
+.theme-swatch[data-swatch="classic"] { --swatch-rail: color-mix(in srgb, var(--color-primary) 12%, #eef1f4); --swatch-canvas: #ffffff; }
 .theme-swatch[data-swatch="navy"]    { --swatch-rail: #0f2744; --swatch-canvas: #f4f7fb; }
-.theme-swatch[data-swatch="airy"]    { --swatch-rail: #d3e3fd; --swatch-canvas: #eef4fd; }
+.theme-swatch[data-swatch="airy"]    { --swatch-rail: color-mix(in srgb, var(--color-primary) 12%, #e9effa); --swatch-canvas: #eef4fd; }
 
 /* Theme switches recolor the chrome smoothly */
 #gs-header,
@@ -98,10 +101,6 @@ a.repo-tree-file.is-selected span { color: inherit; }
   position: relative;
   z-index: 30;
   overflow: visible;
-}
-
-#gs-namespace-sidebar {
-  background-color: var(--app-sidebar-bg);
 }
 
 /*  While dragging the repo file-tree splitter (sidebar-resize controller):

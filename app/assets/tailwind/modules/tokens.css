@@ -30,11 +30,16 @@
   /* Mid bar row hover (selected rows use the primary tint in every theme) */
   --app-nav-hover-bg: #e8edf2;
   --app-nav-hover-fg: #1f2937;
-  /* Icon rail (#gs-namespace-sidebar) */
+  /* Icon rail (#gs-namespace-sidebar): a phase tint — the rail tint mixed
+     into the rail tone by .phase-tint (shared.css) — with frosted-glass
+     tiles (.glass-card) for items. Hover and selected tints are translucent,
+     so the glass stays visible under them: hover brightens the tile,
+     selected lays the primary tint over it */
+  --app-rail-tint: var(--color-primary);
   --app-rail-fg: var(--color-gray-500);
-  --app-rail-hover-bg: var(--app-nav-hover-bg);
+  --app-rail-hover-bg: rgb(255 255 255 / 0.8);
   --app-rail-hover-fg: var(--color-primary);
-  --app-rail-selected-bg: var(--color-primary-subtle);
+  --app-rail-selected-bg: color-mix(in srgb, var(--color-primary-subtle) 75%, transparent);
   --app-rail-selected-fg: var(--color-primary);
   /* Header bar itself — never its dropdown menus, which stay light */
   --app-header-bg: var(--app-panel-bg);

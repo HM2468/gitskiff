@@ -136,10 +136,13 @@ html[data-theme="navy"] {
   --app-sidebar-bg: #0f2744;
   --app-midbar-bg: #ffffff;
   --app-nav-hover-bg: #eef2f7;
+  /* The rail keeps its navy: the phase tint mixes into it, the glass tiles
+     below are dark glass, and the hover / selected washes sit a step above
+     the tile's own wash so they still read on it */
   --app-rail-fg: rgb(255 255 255 / 0.72);
-  --app-rail-hover-bg: rgb(255 255 255 / 0.10);
+  --app-rail-hover-bg: rgb(255 255 255 / 0.18);
   --app-rail-hover-fg: #ffffff;
-  --app-rail-selected-bg: rgb(255 255 255 / 0.16);
+  --app-rail-selected-bg: rgb(255 255 255 / 0.26);
   --app-rail-selected-fg: #ffffff;
   /* Tooltips: the pill takes the navy ramp's hover step (#1d3b5f, one step
      up from the rail navy — the deep #0f2744 reads as near black next to
@@ -150,6 +153,16 @@ html[data-theme="navy"] {
      the same pill */
   --tooltip-tip-bg: #1d3b5f;
   --tooltip-tip-shadow: 0 0 0 1px #9fb6d4, 0 4px 12px rgb(8 18 32 / 0.25);
+}
+
+/*  The rail's frosted-glass tiles (.glass-card, shared.css) on the navy
+    rail: dark glass — a faint light wash with a lit edge and a frame in
+    white. Scoped to the dark surface, like the code-theme pills above:
+    the light glass stays everywhere else. */
+html[data-theme="navy"] #gs-namespace-sidebar .glass-card {
+  --glass-bg: rgb(255 255 255 / 0.08);
+  --glass-top-edge: rgb(255 255 255 / 0.14);
+  --glass-frame: rgb(255 255 255 / 0.08);
 }
 
 html[data-theme="airy"] {
@@ -182,8 +195,10 @@ html[data-theme="airy"] {
   --app-midbar-bg: #ffffff;
   --app-nav-hover-bg: #edf2fa;
   --app-rail-fg: #57606a;
-  --app-rail-hover-bg: #dbe5f5;
-  --app-rail-selected-bg: #d3e3fd;
+  /* Glass tiles (classic's note): translucent washes, airy's own blue for
+     the selected one */
+  --app-rail-hover-bg: rgb(255 255 255 / 0.8);
+  --app-rail-selected-bg: color-mix(in srgb, #d3e3fd 75%, transparent);
   /* Tooltips: steel-blue pill (airy's cool family, clearly lighter than the
      charcoal classic pill) */
   --tooltip-tip-bg: #33517c;

@@ -19,11 +19,16 @@
 }
 
 /* Sidebar navigation stays flat; only pop-up menus use elevated shadows.
-   Scope these states to sidebars so other selected rows keep their styling. */
+   Scope these states to sidebars so other selected rows keep their styling.
+   The icon rail is left out of the background rules: its ground is the
+   phase tint (.phase-tint, shared.css) it carries, and an unlayered
+   background here would cover it. */
 .gs-sidebar-panel {
-  background: var(--app-panel-bg);
   border: 1px solid var(--app-panel-border);
   box-shadow: none;
+}
+.gs-sidebar-panel:not(#gs-namespace-sidebar) {
+  background: var(--app-panel-bg);
 }
 
 .gs-sidebar-panel .mid-bar-tabs {
@@ -57,7 +62,10 @@
 }
 
 /* Rail colors come from the --app-rail-* tokens only; icons inherit them
-   (remix glyphs and fill-current / currentColor SVGs). */
+   (remix glyphs and fill-current / currentColor SVGs). Each item is a
+   frosted-glass tile (.glass-card, shared.css) on the phase tint; the hover
+   and selected tints are translucent, so the glass stays visible under
+   them. */
 #gs-namespace-sidebar .gs-sidebar-link {
   color: var(--app-rail-fg);
 }
@@ -146,15 +154,25 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   border-right: 1px solid var(--app-panel-border);
   border-radius: 0;
   padding: 24px 12px;
-  background: var(--app-midbar-bg);
   overscroll-behavior-y: contain;
 }
+.gs-workspace > .gs-sidebar-panel:not(#gs-namespace-sidebar) {
+  background: var(--app-midbar-bg);
+}
 
+/*  The icon rail is a phase tint (.phase-tint, shared.css): the rail tint
+    color (--app-rail-tint, the primary) mixed into the theme's rail tone
+    (--app-sidebar-bg), so the rail reads as one of the sprint board's
+    columns, with frosted-glass tiles for items. Dark rails (navy) keep
+    their tone — the tint mixes into it, and themes.css retints the glass. */
+#gs-namespace-sidebar {
+  --phase-color: var(--app-rail-tint);
+  --tint-surface: var(--app-sidebar-bg);
+}
 .gs-workspace > #gs-namespace-sidebar {
   width: var(--app-sidebar-width);
   max-width: var(--app-sidebar-width);
   padding: 16px 0;
-  background: var(--app-sidebar-bg);
 }
 
 .gs-workspace-content {
