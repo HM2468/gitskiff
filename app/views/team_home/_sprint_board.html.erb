@@ -12,27 +12,19 @@
 
   <div class="grid grid-cols-1 gap-4 lg:flex-1 lg:grid-cols-4">
     <% columns.each do |phase, column| %>
-      <%# The column sits on the filled input surface — the color the cards
-          wore before they turned to glass, so it retints with the theme %>
-      <section class="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-(--input-bg)">
-        <%# The column header is a band flush with the column frame, closed by
-            a 1px border instead of a gap. It carries a soft tint of the
-            column's phase color over the column surface, with the phase tag
-            and the count in the same hue darkened toward gray-900
-            (phase-column-header, shared with the ticket states page); px-4
-            keeps the label flush with the card text. A long label wraps
-            inside the band while the count keeps its place on the right;
-            phase-tag--fill lets the tag wrap and draws the icon in the
-            label's ink %>
-        <header class="phase-column-header phase-<%= phase %> flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5">
-          <%# h2 is a flex box so the tag's inline baseline alignment does not
-              add a descender line below it (the band would grow by 6px) %>
-          <h2 class="section-title flex min-w-0 items-center text-(--phase-ink)"><%= ticket_phase_tag(phase, extra_class: 'phase-tag--fill whitespace-normal') %></h2>
+      <%# The column is the shared phase column (phase-column, shared.css —
+          the ticket states page's columns too): the filled input surface,
+          which retints with the theme, under a band tinted with the phase
+          color, the phase tag and the count in the same ink. The board adds
+          what makes it a drop target: the count, the drop zone and the
+          overflow link %>
+      <section class="phase-column">
+        <header class="phase-column-header phase-<%= phase %>">
+          <h2 class="section-title phase-column-title"><%= ticket_phase_tag(phase) %></h2>
           <%# The count target holds the number alone (the phase move stream
               replaces its content); the sr-only noun gives it a meaning when
-              read aloud. The pill is the band's tint one step deeper and
-              shares its ink %>
-          <span class="phase-column-count ml-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-sm font-medium tabular-nums">
+              read aloud %>
+          <span class="phase-column-count">
             <span id="sprint_board_phase_count_<%= phase %>"><%= phase_counts[phase].to_i %></span>
             <span class="sr-only"> <%= t('teams.dashboard.sprint_tickets.count_unit') %></span>
           </span>
@@ -41,16 +33,15 @@
             it), so it fills the column down to its bottom edge: a card dropped
             anywhere in the column lands, like the planning page's panes.
             min-h-20 keeps an empty column droppable where the columns are not
-            stretched (below lg) %>
+            stretched (below lg). The cards are glass panels in the list's 2px
+            gutter instead of divider lines %>
         <div class="relative flex flex-1 flex-col">
           <%# gray-600 is the lightest gray that keeps 4.5:1 on the column
               surface in every theme %>
           <p class="pointer-events-none absolute inset-x-0 top-5 px-3 text-center text-sm text-gray-600 <%= 'hidden' if column[:tickets].any? %>" data-empty-phase>
             <%= t("teams.dashboard.sprint_tickets.phase_move.#{phase == 'rejected' ? 'drop_rejected' : 'drop_ticket'}") %>
           </p>
-          <%# Cards are glass panels on the column surface, in a 2px gutter on
-              every side and between neighbours instead of divider lines %>
-          <ul class="flex min-h-20 flex-1 flex-col gap-0.5 p-0.5"
+          <ul class="phase-column-list min-h-20 flex-1"
               data-sprint-board-target="column" data-phase="<%= phase %>">
             <% column[:tickets].each do |ticket| %>
               <%= render 'team_home/sprint_ticket', ticket:, team_path:,

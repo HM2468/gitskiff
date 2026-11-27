@@ -21,7 +21,7 @@
     <% end %>
     <% if tickets.size > collapsed_limit %>
       <button type="button"
-              class="planning-expand sprint-card w-full cursor-pointer rounded-md px-3.5 py-2 text-left text-xs text-(--color-primary)"
+              class="planning-expand sprint-card w-full cursor-pointer px-3.5 py-2 text-left text-xs text-(--color-primary)"
               data-action="planning-collapse#expand">
         <%= t('sprints.planning.expand_all', count: tickets.size) %>
       </button>

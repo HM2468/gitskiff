@@ -1,6 +1,6 @@
 /*  Shared one-off components: the terminal-style code block, filter tabs,
     pagination, the clone-URL protocol switch, ticket phase marks, the phase
-    column header and the frosted-glass card. */
+    column and the frosted-glass card. */
 @layer components {
   /*  Ticket phase (TicketPhasesHelper): the phase is a category, shown as
       its icon + label in the phase color; a ticket's state is the dot +
@@ -11,42 +11,69 @@
   .phase-resolved    { --phase-color: var(--phase-resolved); }
   .phase-rejected    { --phase-color: var(--phase-rejected); }
   .phase-icon { color: var(--phase-color); }
-  /*  .phase-tag--fill: the tag on a phase column header (the sprint board and
-      the ticket states page), in a width-constrained band. Both flex items
-      give up their content-based minimum, so a label too long for the band
-      wraps (an over-long single word breaks) instead of running past it; the
-      icon is one step larger than the 16px label and takes the label's ink
-      (line-height 1 keeps the tag one text line tall) */
-  .phase-tag--fill { min-width: 0; }
-  .phase-tag--fill > span { min-width: 0; }
-  .phase-tag--fill .phase-icon { font-size: var(--text-lg); line-height: 1; color: inherit; }
+  .phase-fill { background-color: var(--phase-color); }
+  .phase-tag  { @apply inline-flex items-center gap-1 whitespace-nowrap; }
 
-  /*  Phase column header (team_home/_sprint_board, ticket_states/
-      _state_chips): a quiet band — the column surface with a little of the
-      phase color in it (.phase-<phase> on the header supplies
-      --phase-color). The tag and the count take --phase-ink, that hue
-      darkened toward gray-900: at least 5:1 on the band and on the count
-      pill (the band's tint one step deeper) for every phase, in every
-      theme */
+  /*  Phase column: one of the four columns a board splits its tickets into
+      — not_started / progressing / resolved / rejected — on the sprint board
+      (team_home/_sprint_board) and the ticket states page
+      (ticket_states/_state_chips). The page provides the grid around the
+      columns and the cards inside the list; these classes are the column:
+      .phase-column        the framed surface, in the input color so it
+                           retints with the theme;
+      .phase-column-header the band flush with the top frame, closed by a
+                           hairline instead of a gap, tinted with a little of
+                           the phase color (.phase-<phase> on the header
+                           supplies --phase-color). The tag and the count
+                           take --phase-ink, that hue darkened toward
+                           gray-900: at least 5:1 on the band and on the
+                           count pill (the band's tint one step deeper) for
+                           every phase, in every theme;
+      .phase-column-title  the phase tag's box (ticket_phase_tag, no extra
+                           class): a flex box, so the tag's inline baseline
+                           alignment adds no descender line below it. The tag
+                           gives up its content-based minimum, so a label too
+                           long for the band wraps (an over-long single word
+                           breaks) while the count keeps its place on the
+                           right; the icon is one step larger than the 16px
+                           label and takes the label's ink (line-height 1
+                           keeps the tag one text line tall);
+      .phase-column-count  the count pill, on the right of the band;
+      .phase-column-list   the cards' 2px gutter — with the cards' px-3.5 it
+                           puts their text flush with the band's px-4. */
+  .phase-column {
+    @apply flex min-w-0 flex-col rounded-xl border border-gray-200;
+    background-color: var(--input-bg);
+  }
   .phase-column-header {
     --phase-ink: color-mix(in srgb, var(--phase-color) 50%, #111827);
+    @apply flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5;
     color: var(--phase-ink);
     background-color: color-mix(in srgb, var(--phase-color) 12%, var(--input-bg));
   }
-  .phase-column-count { background-color: color-mix(in srgb, var(--phase-color) 22%, var(--input-bg)); }
-  .phase-fill { background-color: var(--phase-color); }
-  .phase-tag  { @apply inline-flex items-center gap-1 whitespace-nowrap; }
+  .phase-column-title { @apply flex min-w-0 items-center; color: var(--phase-ink); }
+  .phase-column-title .phase-tag { min-width: 0; white-space: normal; }
+  .phase-column-title .phase-tag > span { min-width: 0; }
+  .phase-column-title .phase-icon { font-size: var(--text-lg); line-height: 1; color: inherit; }
+  .phase-column-count {
+    @apply ml-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-sm font-medium tabular-nums;
+    background-color: color-mix(in srgb, var(--phase-color) 22%, var(--input-bg));
+  }
+  .phase-column-list { @apply flex flex-col gap-0.5 p-0.5; }
 
   /*  Frosted-glass card (.glass-card: a static card, the states on the
       ticket states page; .sprint-card: a ticket card that lifts on hover —
       the sprint board ticket, team_home/_sprint_ticket, and a row of the
       planning page, team_sprints/_planning_row) — translucent white that
       blurs and saturates what is behind it, with a lit top edge, a hairline
-      frame and a soft drop shadow. All edges are box shadows, so the card
-      keeps its size and its text stays flush with the column header. The
-      meta text (gray-600) keeps >= 4.5:1 on the glass in every theme */
+      frame, the rounded-md corners the frame follows and a soft drop
+      shadow. All edges are box shadows, so the card keeps its size and its
+      text stays flush with the column header. The padding stays in the
+      markup (px-3.5 keeps the text flush with the band); the meta text
+      (gray-600) keeps >= 4.5:1 on the glass in every theme */
   .glass-card,
   .sprint-card {
+    @apply rounded-md;
     background-color: rgb(255 255 255 / 0.55);
     -webkit-backdrop-filter: blur(14px) saturate(180%);
     backdrop-filter: blur(14px) saturate(180%);

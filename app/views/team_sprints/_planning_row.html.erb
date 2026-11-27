@@ -16,7 +16,7 @@
     surface of its pane; the list's 2px gutter plus px-3.5 keeps the text
     16px from the pane edge, and the hover lift also raises the card above
     the rows after it while its tooltip can be open. %>
-<div class="planning-row group/row sprint-card rounded-md px-3.5 py-2 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
+<div class="planning-row group/row sprint-card px-3.5 py-2 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
      data-ticket-id="<%= ticket.id %>">
   <%# draggable=false stops the browser's native link-drag from hijacking
       the sortablejs row drag when the user grabs the title text. The card is
