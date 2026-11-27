@@ -14,11 +14,6 @@ class TeamHomeController < ApplicationController
   before_action { @sidebar_tab = 'home' }
   # The selected mid-bar tab (shared/team_mid_bar_nav)
   before_action { @home_tab = action_name == 'index' ? 'activity' : action_name }
-  # Mid-bar counts; the tabs are full-page links, so they render on every visit
-  before_action :set_mid_bar_counts
-  skip_before_action :set_mid_bar_counts, only: %i[legacy_code_activity change_sprint_ticket_phase]
-  # The "Load more" batches render the feed partial only, no mid bar
-  skip_before_action :set_mid_bar_counts, if: -> { params[:prev_id].present? }
 
   rescue_from TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError do
     render_403
@@ -129,12 +124,6 @@ class TeamHomeController < ApplicationController
   end
 
   private
-
-  def set_mid_bar_counts
-    dashboard = Teams::DashboardService.new(current_user, @team)
-    @open_pr_count      = dashboard.open_pull_requests.count
-    @sprint_ticket_count = dashboard.unfinished_sprint_tickets.count
-  end
 
   # The events/list partial reads serialized hashes, dated in the viewer's zone
   def serialize_feed(events)

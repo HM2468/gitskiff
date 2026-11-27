@@ -46,11 +46,6 @@ module Teams
 
     def open_pull_requests = pull_requests.opened
 
-    # Unfinished tickets of the active sprints — the team home mid-bar count
-    def unfinished_sprint_tickets
-      tickets.not_finished.where(sprint_id: team.sprints.active.select(:id))
-    end
-
     private
 
     def policy_scope
