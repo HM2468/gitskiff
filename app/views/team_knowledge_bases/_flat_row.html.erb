@@ -2,8 +2,8 @@
     Documents open on click; folders and attachments are not clickable —
     except in the recycle bin, where a folder with recycled content expands
     to its children (kb-tree#toggleRecycleChildren appends their rows after
-    it with a deeper data-depth) so a single item inside can be restored.
-    Every recycle bin row carries a restore action.
+    it with a deeper data-depth). Every recycle bin row carries an action
+    menu: restore, or delete for good (behind the confirm dialog).
     Locals: entry, sub, draft_entry_ids, recycle_counts (recycle bin:
     recycled descendants per folder id) %>
 <% draft_entry_ids = local_assigns[:draft_entry_ids] || [] %>
@@ -13,7 +13,7 @@
 <% expandable    = recycle && folder && recycle_counts[entry.id].to_i.positive? %>
 <div class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 <%= 'cursor-pointer hover:bg-gray-100' if entry.entry_type == 'Document' || expandable %>"
      <% if recycle %>
-       data-recycle-row data-depth="0" data-open="false" data-entry-type="<%= entry.entry_type %>"
+       data-recycle-row data-depth="0" data-open="false" data-entry-type="<%= entry.entry_type %>" data-entry-name="<%= entry.name %>"
      <% end %>
      <% if recycle || entry.entry_type == 'Document' %>
        data-entry-id="<%= entry.id %>"
@@ -54,10 +54,10 @@
         hide it from touch and keyboard users %>
     <button type="button"
             class="btn-icon btn-icon-sm btn-icon-ghost flex-shrink-0"
-            title="<%= t('knowledge_base.flat.restore') %>"
-            data-action="kb-tree#restoreEntry"
-            data-entry-id="<%= entry.id %>">
-      <%= remix_icon(:restore) %>
+            title="<%= t('knowledge_base.tree.more_actions') %>"
+            aria-label="<%= t('knowledge_base.tree.more_actions') %>"
+            data-action="kb-tree#openRecycleMenu">
+      <%= remix_icon(:more) %>
     </button>
   <% end %>
 </div>

@@ -67,7 +67,11 @@ items in it. The row expands to its recycled children (`children?deleted=1`,
 one level at a time, whatever batch they belong to; the rows are the bin's
 own partial, appended in place by `kb-tree`), so a single item inside can be
 restored: the folder row restores the batch, an item inside brings the
-folders on its path back as containers. A user sees their own recycled
+folders on its path back as containers. The row menu also deletes an entry
+for good (`purge!`, behind a confirm): the entry with its content — a
+document its attachments too — and a folder with everything recycled under
+it, whatever batch. It needs the same permission as the Web delete and
+restore, and only takes recycled entries. A user sees their own recycled
 entries unless they hold the team-wide wiki read permission; the counts and
 the expand follow the same rule. API v2 never recycles: `hard_destroy!`
 refuses a folder with live children and otherwise destroys the folder with

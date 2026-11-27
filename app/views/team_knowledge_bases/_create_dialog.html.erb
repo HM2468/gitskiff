@@ -26,19 +26,21 @@
   </div>
 </dialog>
 
-<%# Delete confirmation dialog (message filled in by kb_tree_controller). %>
+<%# Delete confirmation dialog — the tree's recycle, or the recycle bin's
+    permanent delete (title, message and confirm label filled in by
+    kb_tree_controller). %>
 <dialog data-kb-tree-target="confirmDialog"
         data-action="click->kb-tree#dialogBackdropClose"
         class="m-auto w-full max-w-sm rounded-2xl border border-gray-200 p-0 text-left shadow-xl backdrop:bg-black/40">
   <div class="px-6 pt-6 pb-2">
-    <h3 class="mb-3 section-title"><%= t('common.delete') %></h3>
+    <h3 class="mb-3 section-title" data-kb-tree-target="confirmDialogTitle"><%= t('common.delete') %></h3>
     <p class="text-sm text-gray-700" data-kb-tree-target="confirmDialogMessage"></p>
   </div>
   <div class="flex justify-end gap-3 px-6 py-4">
     <button type="button" class="btn btn-secondary btn-md" data-action="kb-tree#closeConfirmDialog">
       <%= t('common.cancel') %>
     </button>
-    <button type="button" class="btn btn-danger btn-md" data-action="kb-tree#submitConfirmDialog">
+    <button type="button" class="btn btn-danger btn-md" data-action="kb-tree#submitConfirmDialog" data-kb-tree-target="confirmDialogConfirm">
       <%= t('common.delete') %>
     </button>
   </div>

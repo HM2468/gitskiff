@@ -101,6 +101,17 @@ class TeamKnowledgeBasesController < ApplicationController
     render json: { error: e.message }, status: 422
   end
 
+  # DELETE /:team/kb/entries/:id/purge — deletes a recycled entry for good,
+  # a folder with everything recycled under it. Live entries are only ever
+  # recycled from the Web.
+  def purge_entry
+    entry = @team.wiki_entries.only_deleted.find(params[:id])
+    entry_service.purge!(entry)
+    render json: { message: t('knowledge_base.messages.purged') }
+  rescue KnowledgeBases::DocFileError => e
+    render json: { error: e.message }, status: 422
+  end
+
   def search
     service = Search::KnowledgeBases::FullTextService.new(
       team: @team, user: current_user, q: params[:q], page: params[:page], per_page: params[:per_page]

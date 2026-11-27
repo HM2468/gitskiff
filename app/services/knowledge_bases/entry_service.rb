@@ -152,12 +152,24 @@ module KnowledgeBases
         if @team.wiki_entries.without_deleted.where(parent_id: wiki_entry.id).exists?
           raise DocFileError, 'Folder is not empty'
         end
-        WikiEntry.transaction { subtree_of(wiki_entry).reverse_each { |entry| permanently_destroy(entry) } }
+        WikiEntry.transaction { purge_subtree(wiki_entry) }
       when 'Document'
         WikiEntry.transaction { permanently_destroy(wiki_entry) }
       else
         raise DocFileError, 'Attachments cannot be deleted here'
       end
+    end
+
+    # Permanent delete from the recycle bin: the entry with its backing
+    # record, a folder with everything recycled under it. Needs the same
+    # permission as deleting or restoring the entry on the Web (hard_destroy!
+    # is stricter: creator only) and a recycled entry — live entries are
+    # only ever recycled here.
+    def purge!(wiki_entry)
+      raise DocFileError, 'You do not have permission to delete this entry' unless can?(current_user, :destroy, wiki_entry)
+      raise DocFileError, 'Only recycled entries are deleted for good' unless wiki_entry.deleted?
+
+      WikiEntry.transaction { purge_subtree(wiki_entry) }
     end
 
     def create_folder(name:, parent_id:)
@@ -386,6 +398,12 @@ module KnowledgeBases
 
     def restore_name_taken?(name, entry, parent_id)
       @team.wiki_entries.without_deleted.where(name:, entry_type: entry.entry_type, parent_id:).where.not(id: entry.id).exists?
+    end
+
+    # Everything under the entry, deepest first — recycled rows included —
+    # so no row outlives its parent.
+    def purge_subtree(entry)
+      subtree_of(entry).reverse_each { |item| permanently_destroy(item) }
     end
 
     # Permanent delete of one entry with its backing record: a document drops

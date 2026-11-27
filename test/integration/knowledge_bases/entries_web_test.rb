@@ -233,6 +233,7 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     assert_select 'span', text: parent.name, count: 1
     assert_select 'span', { text: leaf.name, count: 0 }, 'the folder is listed as one row'
     assert_select "[data-recycle-row][data-entry-id='#{parent.id}'][data-action='click->kb-tree#toggleRecycleChildren']", count: 1
+    assert_select "[data-recycle-row][data-entry-id='#{parent.id}'] [data-action='kb-tree#openRecycleMenu']", count: 1
 
     # The folder expands to its recycled children — any batch — as rows
     get "#{kb}/entries/#{parent.id}/children", params: { deleted: 1 }
@@ -279,5 +280,60 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     get "/#{team.path}/home/knowledge_base", params: { sub: 'recycle_bin' }
     assert_response :success
     assert_select 'span', text: sibling.name, count: 1
+  end
+
+  # Permanent delete from the recycle bin: the entry and its content go.
+  def test_purge_deletes_a_recycled_document_for_good
+    entry = doc('itest-purge-doc')
+
+    sign_in alice
+    delete "#{kb}/entries/#{entry.id}", as: :json
+    assert_response :success
+    document_id = entry.target_id
+
+    delete "#{kb}/entries/#{entry.id}/purge", as: :json
+    assert_response :success
+    assert_equal I18n.t('knowledge_base.messages.purged'), response.parsed_body['message']
+    refute team.wiki_entries.exists?(entry.id)
+    refute KbDocument.exists?(document_id)
+  end
+
+  # A purged folder takes everything recycled under it, whatever batch.
+  def test_purge_takes_everything_recycled_under_a_folder
+    parent  = folder('itest-purge-parent')
+    earlier = doc('itest-purge-earlier')
+    leaf    = doc('itest-purge-leaf')
+
+    sign_in alice
+    [ earlier, leaf ].each do |entry|
+      patch "#{kb}/entries/#{entry.id}/move", params: { target_parent_id: parent.id }, as: :json
+      assert_response :success
+    end
+    delete "#{kb}/entries/#{earlier.id}", as: :json
+    assert_response :success
+    delete "#{kb}/entries/#{parent.id}", as: :json
+    assert_response :success
+
+    delete "#{kb}/entries/#{parent.id}/purge", as: :json
+    assert_response :success
+    refute team.wiki_entries.where(id: [ parent.id, earlier.id, leaf.id ]).exists?
+    refute KbDocument.where(id: [ earlier.target_id, leaf.target_id ]).exists?
+  end
+
+  def test_purge_needs_the_delete_permission_and_a_recycled_entry
+    entry = doc('itest-purge-denied')
+    live  = doc('itest-purge-live')
+
+    sign_in alice
+    delete "#{kb}/entries/#{live.id}/purge", as: :json
+    assert_response :unprocessable_entity, 'live entries are only ever recycled from the Web'
+    assert_nil live.reload.deleted_at
+
+    delete "#{kb}/entries/#{entry.id}", as: :json
+    assert_response :success
+    sign_in bob
+    delete "#{kb}/entries/#{entry.id}/purge", as: :json
+    assert_response :unprocessable_entity
+    assert entry.reload.deleted_at.present?
   end
 end

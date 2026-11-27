@@ -9,7 +9,7 @@ import { showFlash } from "flash"
 export default class extends Controller {
   static targets = ["tree", "searchInput", "searchResults", "node",
                     "createDialog", "createDialogTitle", "createDialogInput",
-                    "confirmDialog", "confirmDialogMessage"]
+                    "confirmDialog", "confirmDialogTitle", "confirmDialogMessage", "confirmDialogConfirm"]
   static values  = { baseUrl: String }
 
   connect() {
@@ -302,17 +302,34 @@ export default class extends Controller {
   }
 
   _destroy(node) {
-    this._pendingDestroy = node
-    const message = document.createElement("span")
-    // Bold-italic object per the app's confirm-dialog convention. A folder
-    // with children takes everything in it to the recycle bin, so it asks
-    // with its own wording.
+    // A folder with children takes everything in it to the recycle bin, so
+    // it asks with its own wording.
     const key = node.dataset.hasChildren === "true" ? "delete_folder_confirm" : "delete_confirm"
-    const parts = this._t(key).split("%{name}")
+    this._showConfirm(key, node.dataset.entryName, this._t("delete"), () => this._destroyNode(node))
+  }
+
+  async _destroyNode(node) {
+    const data = await this._post(`${this.baseUrlValue}/entries/${node.dataset.entryId}`, {}, "DELETE")
+    if (!data) return
+    showFlash("notice", data.message)
+    if (node.dataset.open === "true") this._removeChildren(node)
+    node.remove()
+  }
+
+  // The shared confirm dialog: `messageKey` holds "%{name}", rendered as
+  // the bold-italic object per the app's confirm-dialog convention;
+  // `label` is the title and the confirming button (delete / delete for
+  // good). The action runs when the dialog is confirmed.
+  _showConfirm(messageKey, name, label, action) {
+    this._pendingConfirm = action
+    this.confirmDialogTitleTarget.textContent = label
+    this.confirmDialogConfirmTarget.textContent = label
+    const message = document.createElement("span")
+    const parts = this._t(messageKey).split("%{name}")
     message.append(parts[0] ?? "")
     const em = document.createElement("em")
     const strong = document.createElement("strong")
-    strong.textContent = node.dataset.entryName
+    strong.textContent = name
     em.appendChild(strong)
     message.appendChild(em)
     message.append(parts[1] ?? "")
@@ -325,15 +342,9 @@ export default class extends Controller {
   }
 
   async submitConfirmDialog() {
-    const node = this._pendingDestroy
+    const action = this._pendingConfirm
     this.closeConfirmDialog()
-    if (!node) return
-
-    const data = await this._post(`${this.baseUrlValue}/entries/${node.dataset.entryId}`, {}, "DELETE")
-    if (!data) return
-    showFlash("notice", data.message)
-    if (node.dataset.open === "true") this._removeChildren(node)
-    node.remove()
+    if (action) await action()
   }
 
   // -- recycle bin ---------------------------------------------------------------
@@ -371,17 +382,44 @@ export default class extends Controller {
     this._setOpen(row, true)
   }
 
-  async restoreEntry(event) {
+  // Row action menu: restore, or delete for good (behind the confirm dialog —
+  // a folder takes everything recycled under it).
+  openRecycleMenu(event) {
     event.stopPropagation()
     const row = event.currentTarget.closest("[data-recycle-row]")
+    this._showMenu(event.currentTarget, [
+      { label: this._t("restore"), action: () => this._restoreRow(row) },
+      { label: this._t("permanently_delete"), danger: true, action: () => this._confirmPurge(row) }
+    ])
+  }
+
+  async _restoreRow(row) {
     const data = await this._post(`${this.baseUrlValue}/entries/${row.dataset.entryId}/restore`, {}, "PUT")
     if (!data) return
     showFlash("notice", data.message)
     // An item from inside a recycled folder brings that folder back as its
     // container, and the folder's other content moves to the top of the
     // bin: the list is loaded again rather than patched.
-    if (row.dataset.depth !== "0") return window.location.reload()
-    // A folder takes the rows of its expanded content with it.
+    this._dropRecycleRow(row, row.dataset.depth !== "0")
+  }
+
+  _confirmPurge(row) {
+    this._showConfirm("purge_confirm", row.dataset.entryName, this._t("permanently_delete"), () => this._purgeRow(row))
+  }
+
+  async _purgeRow(row) {
+    const data = await this._post(`${this.baseUrlValue}/entries/${row.dataset.entryId}/purge`, {}, "DELETE")
+    if (!data) return
+    showFlash("notice", data.message)
+    // An item inside a recycled folder leaves that folder's item count
+    // stale, so the list is loaded again rather than patched.
+    this._dropRecycleRow(row, row.dataset.depth !== "0")
+  }
+
+  // A top-level row goes away in place — a folder with the rows of its
+  // expanded content; `reload` loads the list again instead.
+  _dropRecycleRow(row, reload) {
+    if (reload) return window.location.reload()
     if (row.dataset.open === "true") this._removeChildren(row)
     row.remove()
   }

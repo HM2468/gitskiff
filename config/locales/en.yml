@@ -1165,6 +1165,7 @@ en:
         other: "%{count} items"
       original_location: Originally in %{path}
       original_location_root: Originally in the knowledge base root
+      permanently_delete: Delete permanently
       restore: Restore
     messages:
       deleted: Moved to recycle bin.
@@ -1173,6 +1174,7 @@ en:
       draft_saved: Draft saved. It will be kept for 7 days.
       folder_created: Folder created.
       moved: Entry moved.
+      purged: Deleted for good.
       renamed: Renamed.
       restored: Restored.
     sample_space_name: Getting started
@@ -1192,6 +1194,7 @@ en:
       new_folder: New folder
       new_folder_prompt: Folder name
       no_results: No matching documents.
+      purge_confirm: Permanently delete %{name}? This cannot be undone.
       rename: Rename
       resize: Drag to resize the document tree; double-click to reset
       search_placeholder: Search documents…

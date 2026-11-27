@@ -1072,6 +1072,7 @@ zh-CN:
         other: 含 %{count} 项
       original_location: 原位置：%{path}
       original_location_root: 原位置：根目录
+      permanently_delete: 彻底删除
       restore: 恢复
     messages:
       deleted: 已移入回收站。
@@ -1080,6 +1081,7 @@ zh-CN:
       draft_saved: 草稿已保存，将保留 7 天。
       folder_created: 文件夹创建成功。
       moved: 已移动。
+      purged: 已彻底删除。
       renamed: 已重命名。
       restored: 已恢复。
     sample_space_name: 快速上手
@@ -1098,6 +1100,7 @@ zh-CN:
       new_folder: 新建文件夹
       new_folder_prompt: 文件夹名称
       no_results: 没有匹配的文档。
+      purge_confirm: 确认彻底删除 %{name}？此操作无法撤销。
       rename: 重命名
       resize: 拖拽调整文档树宽度；双击恢复默认
       search_placeholder: 搜索文档…

@@ -30,6 +30,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     patch  'entries/:id',          to: 'team_knowledge_bases#update_entry',  as: :team_kb_entry,          constraints: { id: /\d+/ }
     patch  'entries/:id/move',     to: 'team_knowledge_bases#move_entry',    as: :move_team_kb_entry,     constraints: { id: /\d+/ }
     put    'entries/:id/restore',  to: 'team_knowledge_bases#restore_entry', as: :restore_team_kb_entry,  constraints: { id: /\d+/ }
+    delete 'entries/:id/purge',    to: 'team_knowledge_bases#purge_entry',   as: :purge_team_kb_entry,    constraints: { id: /\d+/ }
     delete 'entries/:id',          to: 'team_knowledge_bases#destroy_entry', constraints: { id: /\d+/ }
     get    'search',               to: 'team_knowledge_bases#search',        as: :team_kb_search
     get    'docs/:id',             to: 'team_knowledge_bases#show_doc',      as: :team_kb_doc,            constraints: { id: /\d+/ }
