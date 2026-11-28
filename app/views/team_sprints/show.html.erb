@@ -157,22 +157,29 @@
       </div>
     </div>
 
+    <%# The description is the sprint's goal: a labelled block under the
+        title, like the progress label below — never a bare paragraph %>
     <% if editable %>
-      <%# Inline description editor (sprint-edit controller): the pencil
-          icon — the same :edit glyph the avatar upload pill uses — enters
-          edit mode; the text itself is no longer clickable %>
-      <div data-sprint-edit-target="descriptionView" class="mt-3 flex max-w-3xl items-start gap-1.5">
-        <p class="min-w-0 flex-1 whitespace-pre-wrap text-sm text-gray-600 <%= 'text-gray-400' if @sprint.description.blank? %>"><%= @sprint.description.presence || t('sprints.no_description') %></p>
-        <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
-                aria-label="<%= t('sprints.description_edit_hint') %>"
-                data-action="sprint-edit#editDescription">
-          <%= remix_icon(:edit) %>
-          <span class="tooltip-tip"><%= t('sprints.description_edit_hint') %></span>
-        </button>
+      <%# Inline goal editor (sprint-edit controller): the pencil icon — the
+          same :edit glyph the avatar upload pill uses — enters edit mode;
+          the text itself is not clickable %>
+      <div data-sprint-edit-target="descriptionView" class="mt-4 max-w-3xl">
+        <div class="text-xs font-medium text-gray-500"><%= t('sprints.fields.description') %></div>
+        <div class="mt-1 flex items-start gap-1.5">
+          <p class="min-w-0 flex-1 whitespace-pre-wrap text-sm <%= @sprint.description.blank? ? 'text-gray-400' : 'text-gray-600' %>"><%= @sprint.description.presence || t('sprints.no_description') %></p>
+          <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
+                  aria-label="<%= t('sprints.description_edit_hint') %>"
+                  data-action="sprint-edit#editDescription">
+            <%= remix_icon(:edit) %>
+            <span class="tooltip-tip"><%= t('sprints.description_edit_hint') %></span>
+          </button>
+        </div>
       </div>
-      <div data-sprint-edit-target="descriptionEdit" class="mt-3 hidden max-w-3xl">
-        <textarea rows="4" name="sprint[description]" class="form-input form-input-borderless w-full"
+      <div data-sprint-edit-target="descriptionEdit" class="mt-4 hidden max-w-3xl">
+        <div class="text-xs font-medium text-gray-500"><%= t('sprints.fields.description') %></div>
+        <textarea rows="4" name="sprint[description]" class="form-input form-input-borderless mt-1 w-full"
                   placeholder="<%= t('sprints.placeholders.description') %>"
+                  aria-label="<%= t('sprints.fields.description') %>"
                   data-original-value="<%= @sprint.description %>"><%= @sprint.description %></textarea>
         <div class="mt-2 flex items-center gap-2">
           <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :button,
@@ -182,7 +189,10 @@
         </div>
       </div>
     <% elsif @sprint.description.present? %>
-      <p class="mt-3 max-w-3xl whitespace-pre-wrap text-sm text-gray-600"><%= @sprint.description %></p>
+      <div class="mt-4 max-w-3xl">
+        <div class="text-xs font-medium text-gray-500"><%= t('sprints.fields.description') %></div>
+        <p class="mt-1 whitespace-pre-wrap text-sm text-gray-600"><%= @sprint.description %></p>
+      </div>
     <% end %>
   </header>
 

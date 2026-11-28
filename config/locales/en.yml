@@ -2833,7 +2833,7 @@ en:
       other: "%{count} days left"
     delete_confirm_html: Delete <em><strong>%{title}</strong></em>? Its tickets will
       return to the backlog.
-    description_edit_hint: Click to edit the description
+    description_edit_hint: Click to edit the sprint goal
     ends_today: Ends today
     errors:
       invalid_move_target: The target sprint is invalid.
@@ -2841,7 +2841,7 @@ en:
       invalid_transition: This status change is not allowed.
       no_tickets_selected: No tickets selected.
     fields:
-      description: Goal and description
+      description: Sprint goal
       end_date: End date
       progress: Progress
       schedule: Schedule
@@ -2855,7 +2855,7 @@ en:
       reopened: Sprint was reopened.
       started: Sprint was started.
       updated: Sprint was updated.
-    no_description: No description
+    no_description: No sprint goal yet
     no_sprints_in_view: No sprints in this view yet.
     no_tickets: No tickets are assigned to this sprint.
     overdue: Overdue

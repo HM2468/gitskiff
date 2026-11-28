@@ -2575,7 +2575,7 @@ zh-CN:
     date_edit_hint: 点击选择日期
     days_remaining: 剩余 %{count} 天
     delete_confirm_html: 确认删除 <em><strong>%{title}</strong></em>？其中的工单将回到待办列表。
-    description_edit_hint: 点击编辑描述
+    description_edit_hint: 点击编辑迭代目标
     ends_today: 今天结束
     errors:
       invalid_move_target: 目标迭代无效。
@@ -2583,7 +2583,7 @@ zh-CN:
       invalid_transition: 不允许的状态变更。
       no_tickets_selected: 未选择任何工单。
     fields:
-      description: 目标与说明
+      description: 迭代目标
       end_date: 结束日期
       progress: 进度
       schedule: 计划周期
@@ -2597,7 +2597,7 @@ zh-CN:
       reopened: 迭代已重新打开。
       started: 迭代已开始。
       updated: 迭代更新成功。
-    no_description: 暂无描述
+    no_description: 尚未设置迭代目标
     no_sprints_in_view: 当前分类下暂无迭代。
     no_tickets: 该迭代暂未分配工单。
     overdue: 已逾期

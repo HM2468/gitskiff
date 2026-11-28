@@ -142,6 +142,9 @@ are active. No event is published: `EventBus::Registry` has no
   the day after the team's latest sprint end (or today, if later), two weeks
   long.
 - Editable attributes are `title`, `description`, `start_date`, `end_date`.
+  The description is the **sprint goal** — the UI labels it that way (a
+  labelled block on the detail page and the list card), and the API and MCP
+  describe it as the goal.
   A changed `end_date` re-syncs the sprint-managed due date of every active
   ticket in the sprint (`Sprint#sync_ticket_deadlines!`); clearing it leaves
   the due dates untouched.

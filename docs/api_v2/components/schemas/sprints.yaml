@@ -9,6 +9,7 @@ Sprint:
       description: Unique within the team
     description:
       type: [string, 'null']
+      description: The sprint goal — what the sprint is meant to achieve
     status:
       type: string
       enum: [planned, active, completed]
@@ -52,6 +53,7 @@ SprintCreate:
       type: string
     description:
       type: [string, 'null']
+      description: The sprint goal — what the sprint is meant to achieve
     start_date:
       type: [string, 'null']
       format: date
@@ -73,6 +75,7 @@ SprintUpdate:
       description: Cannot be blank
     description:
       type: [string, 'null']
+      description: The sprint goal — what the sprint is meant to achieve
     start_date:
       type: [string, 'null']
       format: date

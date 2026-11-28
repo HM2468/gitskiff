@@ -73,14 +73,16 @@
     </div>
 
     <% if sprint.description.present? %>
-      <%# Long-text tooltip (`.tooltip-card`, modules/tooltips.css). The title's
-          stretched ::after covers the card and hit-testing only hovers the
-          ::after's DOM ancestors, so this block needs its own layer above
-          it (z-10; the action layers are z-20). Its own stretched link
-          keeps the click-through, and truncated_tooltip opens the card
-          only when the clamp actually cuts text. %>
+      <%# The sprint goal, under its label. Long-text tooltip
+          (`.tooltip-card`, modules/tooltips.css). The title's stretched
+          ::after covers the card and hit-testing only hovers the ::after's
+          DOM ancestors, so this block needs its own layer above it (z-10;
+          the action layers are z-20). Its own stretched link keeps the
+          click-through, and truncated_tooltip opens the card only when the
+          clamp actually cuts text. %>
       <div class="tooltip-wrap tooltip-suppressed relative z-10 mt-3" data-controller="truncated-tooltip">
-        <p class="line-clamp-2 text-sm text-gray-600" data-truncated-tooltip-target="text"><%= sprint.description %></p>
+        <p class="text-xs font-medium text-gray-500"><%= t('sprints.fields.description') %></p>
+        <p class="mt-1 line-clamp-2 text-sm text-gray-600" data-truncated-tooltip-target="text"><%= sprint.description %></p>
         <%= link_to '', team_sprint_path(team_path, sprint), class: 'absolute inset-0', tabindex: -1, 'aria-hidden': 'true' %>
         <div class="tooltip-card" role="tooltip"><%= sprint.description %></div>
       </div>
