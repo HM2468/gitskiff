@@ -1786,6 +1786,12 @@ en:
         not_on_branch: Files can only be created or updated on branches.
         update_failed: Update failed. Please try again.
       find_user: Find a user…
+      graph:
+        invalid_cursor: This page of the commit graph is no longer available. Reload the graph to start again.
+        list: List
+        ref_not_found: Branch or tag does not exist.
+        title: Graph
+        view: Commit history view
       merge: Merge
       no_commits: No commits found
       no_commits_desc: Try adjusting your filters.

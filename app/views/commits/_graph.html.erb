@@ -1,0 +1,18 @@
+<% if error || graph[:commits].empty? %>
+  <%= render 'shared/empty_state', title: error || t('repos.commits.no_commits') %>
+<% else %>
+  <section data-controller="commit-graph"
+           data-commit-graph-url-value="<%= repo_commits_path(params[:namespace], params[:repo_path], ref: graph[:ref], view: 'graph') %>"
+           data-commit-graph-cursor-value="<%= graph[:next_cursor] %>">
+    <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+      <ol class="grid min-w-max grid-cols-[auto_1fr] gap-x-3" data-commit-graph-target="rows">
+        <%= render 'commits/graph_rows', rows: graph[:commits] %>
+      </ol>
+    </div>
+    <% if graph[:next_cursor] %>
+      <%= render 'shared/load_more', text: t('common.load_more'), extra_class: 'mt-4',
+            data: { commit_graph_target: 'button', action: 'click->commit-graph#loadMore' } %>
+      <p class="mt-2 text-sm text-red-600" role="status" hidden data-commit-graph-target="error"><%= t('common.load_failed') %></p>
+    <% end %>
+  </section>
+<% end %>

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class CommitsController < RepoResourceController
-  before_action :set_ref_and_branches, only: [ :index ]
-
   # GET /:namespace/:repo_path/commit/:sha
   def show
     @commit = @repo.repository.commit(params[:sha])
@@ -38,6 +36,9 @@ class CommitsController < RepoResourceController
 
   # GET /:namespace/:repo_path/commits?ref=
   def index
+    @graph_view = params[:view] == 'graph'
+    return graph if @graph_view
+
     @ref        = params[:ref].presence || @repo.default_branch
     @page       = (params[:page] || 1).to_i
     per_page    = PAGE_SIZE_XL
@@ -64,8 +65,23 @@ class CommitsController < RepoResourceController
 
   private
 
-  def set_ref_and_branches
-    @ref = params[:ref].presence || @repo.default_branch
-    @branches = @repo.repository.branch_names
+  def graph
+    result = Repos::Commits::GraphService.new(@repo, current_user, ref: params[:ref], cursor: params[:cursor]).call
+    if request.xhr? && request.format.html? && params[:cursor].present?
+      return head result.http_status unless result.success?
+
+      response.set_header('X-Commit-Graph-Has-More', result.payload[:truncated].to_s)
+      response.set_header('X-Commit-Graph-Next-Cursor', result.payload[:next_cursor]) if result.payload[:truncated]
+      return render partial: 'graph_rows', locals: { rows: result.payload[:commits] }
+    end
+
+    @graph = result.payload if result.success?
+    @ref = @graph&.fetch(:ref) || params[:ref].presence
+    @graph_error = result.message unless result.success?
+    status = result.http_status
+    respond_to do |format|
+      format.html { render :index, status: }
+      format.json { render json: @graph || { error: @graph_error }, status: }
+    end
   end
 end

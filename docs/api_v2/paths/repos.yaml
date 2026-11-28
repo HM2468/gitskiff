@@ -301,6 +301,71 @@
         "$ref": "#/components/responses/Conflict"
       '422':
         "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/commits/graph":
+  get:
+    operationId: getRepoCommitGraph
+    tags:
+    - Repositories
+    summary: Get the commit graph
+    description: Up to 100 commits per page, in topological order from the selected
+      ref. Pass `next_cursor` back as `cursor` to continue from the same starting
+      commit with the same open lanes. Lane indices are zero-based. Incoming lanes
+      enter the row, and parent lanes leave the commit node in parent ID order.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/Ref"
+    - name: cursor
+      in: query
+      description: The next_cursor from the preceding page
+      schema:
+        type: string
+    responses:
+      '200':
+        description: Commit graph for the ref
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ref, truncated, commits, next_cursor]
+              properties:
+                ref: { type: [string, 'null'] }
+                truncated: { type: boolean }
+                next_cursor: { type: [string, 'null'] }
+                commits:
+                  type: array
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [id, parent_ids, title, author_name, committed_at, lane, incoming, parent_lanes]
+                    properties:
+                      id: { type: string }
+                      parent_ids:
+                        type: array
+                        items: { type: string }
+                      title: { type: string }
+                      author_name: { type: [string, 'null'] }
+                      committed_at: { type: [string, 'null'], format: date-time }
+                      lane: { type: integer, minimum: 0 }
+                      incoming:
+                        type: array
+                        items: { type: integer, minimum: 0 }
+                      parent_lanes:
+                        type: array
+                        items: { type: integer, minimum: 0 }
+      '400':
+        description: Invalid cursor or cursor for a different repository or ref
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Error"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
 "/namespaces/{namespace_path}/repos/{repo_path}/commits/{sha}":
   get:
     operationId: getRepoCommit

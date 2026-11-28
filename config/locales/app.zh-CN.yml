@@ -1613,6 +1613,12 @@ zh-CN:
         yours: 我的
       title: 分支
     commits:
+      graph:
+        invalid_cursor: 这一页提交图已不可用，请刷新页面后重试。
+        list: 列表
+        ref_not_found: 分支或标签不存在。
+        title: 提交图
+        view: 提交历史视图
       all_users: 所有用户
       commits_on: "%{date} 的提交"
       committed_at_html: 提交于 %{time}

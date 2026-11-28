@@ -34,6 +34,13 @@ class Api::V2::Repos::CommitsController < Api::V2::BaseController
     render_resource(commits, as: :commit)
   end
 
+  def graph
+    result = Repos::Commits::GraphService.new(@repo, current_user, ref: params[:ref], cursor: params[:cursor]).call
+    return render_service_error(result) unless result.success?
+
+    render json: result.payload
+  end
+
   # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/commits/:sha
   def show
     commit = @repo.repository.commit(params[:sha])

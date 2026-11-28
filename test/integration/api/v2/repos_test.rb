@@ -272,6 +272,18 @@ class ReposIntegrationTest < IntegrationTests::TestCase
     assert_includes second.header('link').to_s, 'rel="prev"'
   end
 
+  def test_commit_graph_uses_the_requested_branch
+    branch = 'itest-repos-side'
+    resp = api_get("#{base}/commits/graph", ref: branch)
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/commits/graph')
+    assert_equal branch, resp.json['ref']
+    assert_equal fixture_repo.repository.commit(branch).id, resp.json.dig('commits', 0, 'id')
+    assert_nil resp.json['next_cursor']
+
+    assert_error api_get("#{base}/commits/graph", ref: 'no-such-ref-itest'), 404, 'not_found'
+  end
+
   def test_commits_filters
     path = api_get("#{base}/commits", path: a_file['raw_path'])
     assert_status 200, path

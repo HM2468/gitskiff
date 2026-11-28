@@ -361,7 +361,7 @@ class Repository
     Commit.new(commit, repo) if commit
   end
 
-  def commits(ref, path: nil, limit: nil, offset: nil, follow: false, skip_merges: false, after: nil, before: nil, author: nil, query: nil, all: false)
+  def commits(ref, path: nil, limit: nil, offset: nil, follow: false, skip_merges: false, after: nil, before: nil, author: nil, query: nil, all: false, order: nil)
     options = {
       repo: raw_repository,
       ref:,
@@ -374,7 +374,8 @@ class Repository
       skip_merges:,
       author:,
       query:,
-      all:
+      all:,
+      order:
     }
 
     commits = GitObject::Commit.where(options)

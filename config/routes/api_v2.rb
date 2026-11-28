@@ -83,6 +83,7 @@ namespace :api do
       get 'logs_tree',    to: 'repos#logs_tree',      as: 'logs_tree'
       get 'commits',      to: 'repos/commits#index',  as: 'commits'
       post 'commits',     to: 'repos/commits#create'
+      get 'commits/graph', to: 'repos/commits#graph', as: 'commit_graph'
       get 'commits/:sha', to: 'repos/commits#show',   as: 'commit'
       get 'compare',      to: 'repos/compare#show',   as: 'compare'
       # Read-only: member management is a repo-settings surface

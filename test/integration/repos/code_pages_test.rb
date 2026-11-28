@@ -9,6 +9,8 @@ require_relative '../../test_helper'
 # docs/, src/ and a binary file, then "itest: bump app" changing
 # src/app.txt; branch feature-x adds feature.txt on top.
 class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
+  include ActiveSupport::Testing::ConstantStubbing
+
   FEATURE = 'feature-x'
   JSON_HEADERS = { 'Accept' => 'application/json' }.freeze
 
@@ -44,6 +46,49 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
   end
 
   def blob_id(path) = repository.blob_at(main, path).id
+
+  def test_commit_graph_keeps_the_selected_ref_and_links_to_commit_details
+    sign_in bob
+    head = head_commit(FEATURE)
+
+    get "#{base}/commits", params: { ref: FEATURE, view: 'graph' }
+    assert_response :success
+    assert_select 'nav a[aria-current="page"][href*="view=graph"]'
+    assert_select "svg a[href='#{base}/commit/#{head.id}']"
+
+    get "#{base}/commits", params: { ref: FEATURE, view: 'graph' }, headers: JSON_HEADERS
+    assert_response :success
+    graph = response.parsed_body
+    assert_equal FEATURE, graph['ref']
+    assert_equal head.id, graph.dig('commits', 0, 'id')
+    assert_equal head.parent_ids, graph.dig('commits', 0, 'parent_ids')
+    assert_equal graph.dig('commits', 0, 'parent_lanes'), graph.dig('commits', 1, 'incoming')
+
+    get "#{base}/commits", params: { ref: 'no-such-ref-itest', view: 'graph' }, headers: JSON_HEADERS
+    assert_response :not_found
+  end
+
+  def test_commit_graph_load_more_returns_the_next_rows_only
+    sign_in bob
+    head = head_commit(FEATURE)
+    parent = head.parent_ids.first
+    graph_params = { ref: FEATURE, view: 'graph' }
+
+    stub_const(Repos::Commits::GraphService, :LIMIT, 1) do
+      get "#{base}/commits", params: graph_params
+      assert_response :success
+      assert_select '[data-commit-graph-target="button"]'
+      cursor = css_select('[data-commit-graph-cursor-value]').first['data-commit-graph-cursor-value']
+      assert_predicate cursor, :present?
+
+      get "#{base}/commits", params: graph_params.merge(cursor:), xhr: true, headers: { 'Accept' => 'text/html' }
+      assert_response :success
+      assert_equal 'true', response.headers['X-Commit-Graph-Has-More']
+      assert_select "svg a[href='#{base}/commit/#{parent}']"
+      assert_select "svg a[href='#{base}/commit/#{head.id}']", count: 0
+      assert_select '[data-controller="commit-graph"]', count: 0
+    end
+  end
 
   # --- tree / logs_tree ------------------------------------------------------
 
