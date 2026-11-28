@@ -25,7 +25,7 @@ module KnowledgeBases
       KbDocument.transaction do
         document = create_document!(name: params[:name], parent_id: params[:parent_id])
         DocService.new(@team, current_user).update(document.wiki_entry,
-          content: Rails.root.join('public/team_tickets/wiki.md').read)
+          content: I18n.t('knowledge_base.sample_document_body'))
         document
       end
     end

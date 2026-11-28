@@ -1178,6 +1178,14 @@ en:
       renamed: Renamed.
       restored: Restored.
     sample_space_name: Getting started
+    sample_document_body: |
+      # Getting started
+
+      Use the team knowledge base to share guides, meeting notes, and decisions.
+
+      - Create a document for a topic your team needs to refer to.
+      - Organize related documents into folders.
+      - Use search to find documents by title or content.
     tree:
       add_child: Add child
       delete_confirm: Delete %{name}? It will be moved to the recycle bin.
