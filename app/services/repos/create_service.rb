@@ -316,11 +316,11 @@ module Repos
     def add_pull_request_template(actions)
       return unless params[:pull_request_template].to_i == 1
 
-      path = "PULL_REQUEST.#{params[:getlocal]}.md"
+      locale = SystemTemplates.locale_for(params[:getlocal].presence || I18n.locale)
+      path   = "PULL_REQUEST.#{locale}.md"
 
-      File.open(Rails.root.join('templates', path)) do |f|
-        actions << { action: :create, file_path: ".gitskiff/#{path}", content: f.read }
-      end
+      actions << { action: :create, file_path: ".gitskiff/#{path}",
+                   content: SystemTemplates.fetch(TeamTemplate::KIND_PULL_REQUEST, locale:) }
     end
   end
 end

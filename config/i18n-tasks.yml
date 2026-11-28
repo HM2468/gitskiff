@@ -29,3 +29,6 @@ ignore_unused:
   # Error types added via errors.add symbols (OauthRedirectUriValidator,
   # Doorkeeper validators, logo upload)
   - 'activerecord.errors.models.oauth_application.*'
+  # System description templates, read through computed keys by
+  # SystemTemplates (templates.<kind>, templates.ticket.<type_name>)
+  - 'templates.*'

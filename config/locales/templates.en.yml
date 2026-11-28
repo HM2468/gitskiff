@@ -1,0 +1,237 @@
+---
+en:
+  teams:
+    settings:
+      templates:
+        confirm_reset_html: Restore <em><strong>%{name}</strong></em> to the system
+          default? The custom content will be discarded.
+        custom_badge: Customized
+        custom_hint: This team uses a custom template. Saving content identical to
+          the system default switches back to the system default.
+        groups:
+          docs: Documents
+          pull_request: Pull requests
+          ticket: Ticket descriptions
+        issue_note: Also used for repository issues
+        kinds:
+          kb_doc: New knowledge base document
+          pull_request: Pull request description
+          repo_wiki: New repository wiki page
+          ticket: Ticket template · %{name}
+        no_ticket_types: No ticket types yet
+        reset: Restore default
+        reset_done: Template restored to the system default
+        reset_hint: Discard the custom template and use the system default again.
+        saved: Template saved
+        subtitle: Default content prefilled when creating tickets, pull requests and
+          documents. Templates you have not edited follow the system defaults.
+        system_badge: System default
+        system_empty: "(empty)"
+        system_hint: This is the system default template. Saving changes creates a
+          custom template for this team.
+        title: Templates
+        updated_meta_html: Last edited by %{user} %{time}
+        view_system: View system default
+  templates:
+    kb_doc: |
+      ## Background
+
+      {Why this document exists and who it is for}
+
+      ## Content
+
+      {Main content}
+
+      ## References
+
+      -
+    pull_request: |
+      ## Summary
+
+      {A brief description of the change}
+
+      ## Related Issue
+
+      {Link to the related issue, if any}
+
+      ## Changes
+
+      -
+      -
+
+      ## Checklist
+
+      - [ ] Tests added or updated
+      - [ ] Documentation updated
+      - [ ] Reviewed by at least one other contributor
+    readme: |
+      # REPO_NAME
+
+      {A brief description of your project}
+
+      ## Installation
+
+      ```bash
+      # Clone the repository
+      git clone <repo-url>
+      cd REPO_NAME
+      ```
+
+      ## Usage
+
+      Describe how to use this project.
+
+      ## Contributing
+
+      1. Fork the repository
+      2. Create a feature branch (`git checkout -b feature/my-feature`)
+      3. Commit your changes (`git commit -m 'Add my feature'`)
+      4. Push to the branch (`git push origin feature/my-feature`)
+      5. Open a Pull Request
+    repo_wiki: |
+      ## Overview
+
+      {What this page covers}
+
+      ## Details
+
+      {Main content}
+
+      ## See Also
+
+      -
+    ticket:
+      bug: |
+        ## Summary
+
+        {A brief description of the problem}
+
+        ## Steps to Reproduce
+
+        1.
+        2.
+        3.
+
+        ## Expected Behavior
+
+        {What you expected to happen}
+
+        ## Actual Behavior
+
+        {What actually happened}
+
+        ## Environment
+
+        {OS, browser, app version, or other environment details}
+
+        ## Additional Context
+
+        {Screenshots, logs, or error messages}
+      chore: |
+        ## Summary
+
+        {A brief description of the chore}
+
+        ## Rationale
+
+        {Why this cleanup / maintenance work is needed}
+
+        ## Tasks
+
+        - [ ]
+        - [ ]
+
+        ## Additional Context
+
+        {Links, affected areas, or other relevant information}
+      feature: |
+        ## Summary
+
+        {One sentence describing the feature you want}
+
+        ## Problem / Motivation
+
+        {What problem does this feature solve? Who benefits from it?}
+
+        ## Proposed Solution
+
+        {Describe how you imagine the feature working}
+
+        ## Alternatives Considered
+
+        {Other approaches you have thought of}
+
+        ## Additional Context
+
+        {Screenshots, mockups, examples from other tools, or references}
+      general: |
+        ## Summary
+
+        {A brief description of this ticket}
+
+        ## Details
+
+        {Describe the request, context, or work to be done}
+
+        ## Additional Context
+
+        {Screenshots, links, or other relevant information}
+      issue: |
+        ## Summary
+
+        {A brief description of the issue}
+
+        ## Background
+
+        {Why this matters — context, related tickets, or user impact}
+
+        ## Details
+
+        {Describe the expected change or the situation that needs attention}
+
+        ## Acceptance Criteria
+
+        - [ ]
+        - [ ]
+
+        ## Additional Context
+
+        {Screenshots, links, or other relevant information}
+      question: |
+        ## Summary
+
+        {A brief summary of your question}
+
+        ## Background
+
+        {What you were doing when the question came up — relevant setup or context}
+
+        ## What I've Tried
+
+        {Attempts you've already made, docs you've read, or workarounds}
+
+        ## Additional Context
+
+        {Screenshots, links, or configuration details}
+      repo_issue: |
+        ## Description
+
+        {What is the problem or request?}
+
+        ## Steps to Reproduce
+
+        1.
+        2.
+        3.
+
+        ## Expected Behavior
+
+        {What you expected to happen}
+
+        ## Environment
+
+        {Branch / commit, OS, runtime version, or other environment details}
+
+        ## Additional Context
+
+        {Screenshots, logs, or links}

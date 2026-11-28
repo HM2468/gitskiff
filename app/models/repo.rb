@@ -466,10 +466,9 @@ class Repo < ActiveRecord::Base
     end
   end
 
+  # getlocal is the template locale ("en", "zh-CN"); nil means the default one.
   def init_readme_content(getlocal, use_desc = true)
-    getlocal ||= 'en'
-    readme_template_path = "README.#{getlocal}.md"
-    content_text = File.read(File.join(Rails.root.to_s + '/templates', readme_template_path))
+    content_text = SystemTemplates.fetch(SystemTemplates::README, locale: getlocal)
     content_text.sub!('REPO_NAME', name)
     content_text.sub!(/\{([一-龥]|.|\n|\r)*?\}/, description) if description.present? && use_desc
     content_text

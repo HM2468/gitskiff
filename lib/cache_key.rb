@@ -71,8 +71,4 @@ module CacheKey
   def branch_name_limit(repo_id)
     "branch:name_limit:#{repo_id}"
   end
-
-  def system_template(base, locale)
-    "system_template:v1:#{base}:#{locale}"
-  end
 end

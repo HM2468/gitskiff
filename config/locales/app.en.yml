@@ -3378,36 +3378,6 @@ en:
         title: Roles
         updated: Role updated.
         view_role: View role
-      templates:
-        confirm_reset_html: Restore <em><strong>%{name}</strong></em> to the system
-          default? The custom content will be discarded.
-        custom_badge: Customized
-        custom_hint: This team uses a custom template. Saving content identical to
-          the system default switches back to the system default.
-        groups:
-          docs: Documents
-          pull_request: Pull requests
-          ticket: Ticket descriptions
-        issue_note: Also used for repository issues
-        kinds:
-          kb_doc: New knowledge base document
-          pull_request: Pull request description
-          repo_wiki: New repository wiki page
-          ticket: Ticket template · %{name}
-        no_ticket_types: No ticket types yet
-        reset: Restore default
-        reset_done: Template restored to the system default
-        reset_hint: Discard the custom template and use the system default again.
-        saved: Template saved
-        subtitle: Default content prefilled when creating tickets, pull requests and
-          documents. Templates you have not edited follow the system defaults.
-        system_badge: System default
-        system_empty: "(empty)"
-        system_hint: This is the system default template. Saving changes creates a
-          custom template for this team.
-        title: Templates
-        updated_meta_html: Last edited by %{user} %{time}
-        view_system: View system default
       ticket_priority:
         add_priority: Add priority
         at_least_one: Add at least one custom priority.

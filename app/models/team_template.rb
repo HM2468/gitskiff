@@ -2,7 +2,7 @@
 
 # A team's override of a system description template (see SystemTemplates).
 # Rows exist only for customized templates; resolve through
-# TeamTemplates::Resolver, which falls back to the system file.
+# TeamTemplates::Resolver, which falls back to the system template.
 class TeamTemplate < ActiveRecord::Base
   KIND_TICKET       = 'ticket'
   KIND_PULL_REQUEST = 'pull_request'

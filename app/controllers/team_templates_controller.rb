@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Team template settings. System templates (templates/*.md) are shown as-is;
+# Team template settings. System templates (SystemTemplates) are shown as-is;
 # a TeamTemplate row is written only when the saved content differs from the
 # system template, and removed again when it matches or is reset.
 class TeamTemplatesController < ApplicationController

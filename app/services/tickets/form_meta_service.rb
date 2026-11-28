@@ -24,9 +24,9 @@ module Tickets
     private
 
     # Per-type default description content for the new-ticket form, keyed by
-    # type_name: the team's custom template, else templates/TICKET_<TYPE>.md
-    # for the current locale. The `general` entry is the client-side fallback
-    # for a type missing from the map.
+    # type_name: the team's custom template, else the system ticket template
+    # of that type for the current locale. The `general` entry is the
+    # client-side fallback for a type missing from the map.
     def description_templates(types)
       TeamTemplates::Resolver.new(personal_repo? ? nil : team).ticket_contents(types)
                              .merge('general' => SystemTemplates.fetch(TeamTemplate::KIND_TICKET))
