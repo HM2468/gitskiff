@@ -84,7 +84,7 @@ export default class extends Controller {
   // (name), matching the collaborators label instead of printing the name
   // inline next to the avatar.
   _renderAssigneeLabel(item) {
-    const avatar = item.querySelector("img.rounded-full, div.rounded-full")?.outerHTML || ""
+    const avatar = item.querySelector("[data-avatar]")?.outerHTML || ""
     const label  = this._esc(item.dataset.userLabel)
 
     if (!avatar) {
@@ -130,7 +130,7 @@ export default class extends Controller {
     }
 
     this.collaboratorLabelTarget.innerHTML = selectedItems.map((el) => {
-      const avatar = el.querySelector("img.rounded-full, div.rounded-full")?.outerHTML || ""
+      const avatar = el.querySelector("[data-avatar]")?.outerHTML || ""
       const label  = this._esc(el.dataset.userLabel)
       return `<span class="tooltip-wrap inline-flex">${avatar}<span class="tooltip-tip tooltip-tip--below">${label}</span></span>`
     }).join("")

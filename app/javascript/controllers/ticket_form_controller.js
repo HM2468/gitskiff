@@ -1,3 +1,4 @@
+import { avatarMarkup } from "lib/avatar"
 import { Controller } from "@hotwired/stimulus"
 
 // Full-page new-ticket form driven by the backend form-meta endpoint
@@ -178,7 +179,7 @@ export default class extends Controller {
   }
 
   userOptions() {
-    return (this.meta?.members || []).map((m) => ({ id: m.id, value: m.name, avatar_url: m.avatar_url }))
+    return (this.meta?.members || []).map((m) => ({ id: m.id, value: m.name, avatar_url: m.avatar_url, avatar_color: m.avatar_color, user: true }))
   }
 
   dropdownMarkup(name, options, multi, fieldId) {
@@ -187,9 +188,7 @@ export default class extends Controller {
               data-label="${this.esc(opt.value)}"
               data-action="${multi ? "ticket-form#toggleMultiOption" : "ticket-form#pickFieldValue"}"
               ${multi ? "" : `data-field-input="${name}"`}>
-        ${opt.avatar_url
-          ? `<img src="${this.esc(opt.avatar_url)}" class="w-4 h-4 rounded-full object-cover" alt="">`
-          : ""}
+        ${opt.user ? avatarMarkup({ ...opt, name: opt.value }, "w-4 h-4") : ""}
         ${this.esc(opt.value)}
       </button>`).join("")
 
@@ -318,9 +317,7 @@ export default class extends Controller {
   }
 
   avatarMarkup(member) {
-    return member.avatar_url
-      ? `<img src="${this.esc(member.avatar_url)}" class="h-5 w-5 flex-shrink-0 rounded-full object-cover" alt="">`
-      : `<span class="h-5 w-5 flex-shrink-0 rounded-full text-xs text-white font-bold select-none inline-flex items-center justify-center" style="background-color:${this.esc(member.avatar_color || "#6B7280")}">${this.esc((member.name || "?")[0].toUpperCase())}</span>`
+    return avatarMarkup(member, "w-5 h-5")
   }
 
   pickAssignee(event) {
@@ -334,7 +331,7 @@ export default class extends Controller {
     hidden.value = item.dataset.value
     this.formTarget.appendChild(hidden)
 
-    this.assigneeLabelTarget.innerHTML = `${item.querySelector("img, span.rounded-full")?.outerHTML || ""}
+    this.assigneeLabelTarget.innerHTML = `${item.querySelector("[data-avatar]")?.outerHTML || ""}
       <span class="text-gray-800">${this.esc(item.dataset.label)}</span>`.trim()
     item.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
   }
@@ -369,7 +366,7 @@ export default class extends Controller {
     const placeholder = this.collaboratorLabelTarget.dataset.placeholder || ""
     this.collaboratorLabelTarget.innerHTML = selectedItems.length
       ? selectedItems.map((item) => {
-          const avatar = item.querySelector("img.rounded-full, span.rounded-full")?.outerHTML || ""
+          const avatar = item.querySelector("[data-avatar]")?.outerHTML || ""
           const label = this.esc(item.dataset.label)
           return `<span class="tooltip-wrap inline-flex">${avatar}<span class="tooltip-tip tooltip-tip--below">${label}</span></span>`
         }).join("")

@@ -48,13 +48,8 @@
         <% all_users.first(5).each do |u| %>
           <% role_label = t('home.dashboard.feed.pr.review') %>
           <% tip = "#{role_label}: #{u[:name]}" %>
-          <% if u[:avatar_url].present? %>
-            <img src="<%= u[:avatar_url] %>" title="<%= h(tip) %>"
-                 class="w-5 h-5 rounded-full border border-white -ml-1 first:ml-0 object-cover">
-          <% else %>
-            <%= content_tag :div, u[:name].to_s.first.upcase, title: tip,
-                  class: "w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center bg-gray-900 text-white text-xs font-bold select-none border border-white -ml-1 first:ml-0" %>
-          <% end %>
+          <%= ui_image_avatar(u[:avatar_url], u[:name], size: :xs, title: tip,
+                extra_class: "border border-white -ml-1 first:ml-0") %>
         <% end %>
       </div>
     <% end %>

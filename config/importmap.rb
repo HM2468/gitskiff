@@ -2,6 +2,7 @@
 
 pin 'application'
 pin 'lib/tooltip_dismissal', to: 'lib/tooltip_dismissal.js'
+pin 'lib/avatar', to: 'lib/avatar.js'
 pin 'lib/debounce', to: 'lib/debounce.js'
 pin 'lib/time_format', to: 'lib/time_format.js'
 pin 'flash', to: 'flash.js'

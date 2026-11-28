@@ -209,7 +209,7 @@
                             data-action="ticket-members#selectAssignee"
                             data-user-id="<%= user.id %>"
                             data-user-label="<%= user.name.presence || user.username %>">
-                      <%= render 'shared/avatar', subject: user, size: :xs, link: false %>
+                      <span data-avatar class="inline-flex flex-shrink-0"><%= ui_image_avatar(user.avatar_url, user.name.presence || user.username, size: :xs) %></span>
                       <%= user.name.presence || user.username %>
                     </button>
                   <% end %>
@@ -254,7 +254,7 @@
                             data-action="ticket-members#toggleCollaborator"
                             data-user-id="<%= user.id %>"
                             data-user-label="<%= user.name.presence || user.username %>">
-                      <%= render 'shared/avatar', subject: user, size: :xs, link: false %>
+                      <span data-avatar class="inline-flex flex-shrink-0"><%= ui_image_avatar(user.avatar_url, user.name.presence || user.username, size: :xs) %></span>
                       <%= user.name.presence || user.username %>
                     </button>
                   <% end %>

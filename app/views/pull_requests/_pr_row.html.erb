@@ -73,17 +73,8 @@
   <div class="flex items-center gap-4 flex-shrink-0 ml-2">
     <div class="flex w-16 justify-end -space-x-1">
       <% pr.reviewer_users.first(3).each do |u| %>
-        <% if u.avatar.present? %>
-          <img src="<%= u.avatar %>" title="<%= u.name %>"
-               class="w-5 h-5 rounded-full border border-white ring-1 ring-gray-200 object-cover"
-               alt="<%= u.name %>">
-        <% else %>
-          <span title="<%= u.name %>"
-                class="w-5 h-5 rounded-full border border-white ring-1 ring-gray-200 bg-blue-500
-                       text-white text-xs flex items-center justify-center font-medium">
-            <%= u.name.first.upcase %>
-          </span>
-        <% end %>
+        <%= ui_image_avatar(u.avatar_url, u.name, size: :xs, title: u.name,
+              extra_class: "border border-white ring-1 ring-gray-200") %>
       <% end %>
     </div>
 

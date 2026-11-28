@@ -112,7 +112,7 @@ module CommitsHelper
 
   def commit_person_link_html(committer, options = {})
     text = if options[:avatar] || options[:commit_list]
-             avatar = image_tag(committer[:image_path], class: "avatar circular ui image #{"#{options[:size]}" if options[:size]} #{"mini" unless options[:big]}", width: options[:size], alt: '')
+             avatar = ui_image_avatar(committer[:image_path], committer[:name], size: :xs)
              options[:avatar] ? %Q(#{avatar} <span class="commit-#{options[:source]}-name">#{h committer[:name]}</span>) : avatar
            else
              h committer[:name]

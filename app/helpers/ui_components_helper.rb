@@ -229,7 +229,7 @@ module UiComponentsHelper
     'Y' => '#B89030', 'Z' => '#4488BB'
   }.freeze
 
-  def ui_avatar(label, size: :md, extra_class: nil)
+  def ui_avatar(label, size: :md, extra_class: nil, title: nil)
     size_class, font_class, inline_style = case size.to_sym
                                            when :xs  then [ 'w-5 h-5',   'text-xs',  nil ]
                                            when :sm  then [ 'w-6 h-6',   'text-xs',  nil ]
@@ -249,7 +249,18 @@ module UiComponentsHelper
       extra_class
     ].compact.join(' ')
 
-    tag.div(letter, class: classes, style: [ inline_style, color_style ].compact.join)
+    tag.div(letter, class: classes, title:, style: [ inline_style, color_style ].compact.join)
+  end
+
+  def ui_image_avatar(url, label, size: :md, extra_class: nil, title: nil)
+    fallback = ui_avatar(label.presence || '?', size:, extra_class:, title:)
+    return fallback if url.blank? || url.include?('no_avatar')
+
+    size_class = { xs: 'w-5 h-5', sm: 'w-6 h-6', md: 'w-8 h-8' }.fetch(size)
+    image = image_tag(url, alt: label, title:,
+      class: [size_class, 'rounded-full object-cover flex-shrink-0', extra_class].compact.join(' '),
+      onerror: "var fallback=this.nextElementSibling;this.replaceWith(fallback.firstElementChild);fallback.remove()")
+    safe_join([image, tag.div(fallback, class: 'hidden')])
   end
 
   # Letter-avatar background color for a label; shared by ui_avatar and JSON

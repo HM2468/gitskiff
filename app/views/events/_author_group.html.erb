@@ -16,12 +16,7 @@
   <div class="flex-shrink-0 pt-0.5">
     <% if author %>
       <a href="<%= author[:href] %>">
-        <% if author[:avatar_url].present? && !author[:avatar_url].include?("no_avatar") %>
-          <img src="<%= author[:avatar_url] %>" alt="<%= h(author[:name]) %>"
-               class="w-8 h-8 rounded-full object-cover">
-        <% else %>
-          <%= ui_avatar(author[:name].presence || author[:username] || "?", size: :md) %>
-        <% end %>
+        <%= ui_image_avatar(author[:avatar_url], author[:name].presence || author[:username]) %>
       </a>
     <% else %>
       <div class="w-8 h-8 rounded-full bg-gray-200 flex-shrink-0"></div>

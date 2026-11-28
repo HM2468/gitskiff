@@ -126,11 +126,7 @@
       <%# File header bar: last commit, then size / language / lines and the file actions %>
       <div class="code-view-header px-4 py-1 flex items-center gap-3 text-xs">
         <% if (commit = @blob[:commit]) %>
-          <% if commit[:author][:avatar_url].present? %>
-            <%= image_tag commit[:author][:avatar_url], class: "w-5 h-5 rounded-full object-cover flex-shrink-0" %>
-          <% else %>
-            <%= ui_avatar(commit[:author][:name].to_s, size: :xs) %>
-          <% end %>
+          <%= ui_image_avatar(commit[:author][:avatar_url], commit[:author][:name], size: :xs) %>
           <span class="code-view-strong font-semibold"><%= commit[:author][:name] %></span>
           <span class="truncate flex-1" title="<%= commit[:title] %>"><%= commit[:title] %></span>
           <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= commit[:id] %>"

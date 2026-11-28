@@ -1,3 +1,4 @@
+import { avatarMarkup } from "lib/avatar"
 import { Controller } from "@hotwired/stimulus"
 import flatpickr from "flatpickr"
 
@@ -67,9 +68,7 @@ export default class extends Controller {
   _renderAuthorGroup(events) {
     const first  = events[0]
     const author = first.author || {}
-    const avatar = author.avatar_url
-      ? `<img src="${this.esc(author.avatar_url)}" class="w-8 h-8 rounded-full flex-shrink-0 object-cover">`
-      : `<span class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500 flex-shrink-0">${this.esc((author.name || "?")[0].toUpperCase())}</span>`
+    const avatar = avatarMarkup(author, "w-8 h-8", "bg-gray-200 text-gray-500")
 
     const authorLink = `<a href="/profile/${this.esc(author.username || '')}" target="_blank" class="font-semibold text-gray-800 hover:text-(--color-primary) text-sm">${this.esc(author.name || author.username || '')}</a>`
 
