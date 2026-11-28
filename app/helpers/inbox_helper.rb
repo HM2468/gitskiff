@@ -86,11 +86,13 @@ module InboxHelper
     actor = inbox_entry(delivery).actor
     return remix_icon(inbox_icon(delivery), extra_class: 'text-lg leading-none text-gray-400') if actor.nil?
 
-    avatar = if actor.avatar_url.present? && !actor.avatar_url.include?('no_avatar')
-               image_tag actor.avatar_url, alt: actor.name, class: "#{size == :sm ? 'w-6 h-6' : 'w-8 h-8'} rounded-full object-cover"
-             else
-               ui_avatar(actor.name.presence || '?', size:)
-             end
+    avatar = ui_avatar(actor.name.presence || '?', size:)
+    if actor.avatar_url.present? && !actor.avatar_url.include?('no_avatar')
+      image = image_tag actor.avatar_url, alt: actor.name,
+        class: "#{size == :sm ? 'w-6 h-6' : 'w-8 h-8'} rounded-full object-cover",
+        onerror: "var fallback=this.nextElementSibling;fallback.classList.remove('hidden');this.remove()"
+      avatar = safe_join([image, tag.div(avatar, class: 'hidden')])
+    end
     return avatar if !link || actor.path.blank?
 
     link_to avatar, actor.path, class: 'relative z-10 block', data: { turbo_frame: '_top' }, title: actor.name
