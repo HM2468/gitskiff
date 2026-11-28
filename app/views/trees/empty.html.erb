@@ -2,7 +2,7 @@
   https_url   = @summary[:https_url]
   ssh_url     = @summary[:ssh_url]
   repo_dir    = params[:repo_path]
-  push_branch = @summary[:default_branch] || 'master'
+  push_branch = @summary[:default_branch] || @repo.initial_branch
 %>
 
 <% content_for :full_width_main, true %>

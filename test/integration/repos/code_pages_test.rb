@@ -47,6 +47,19 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
 
   # --- tree / logs_tree ------------------------------------------------------
 
+  def test_repo_without_git_storage_shows_empty_setup
+    empty_repo = IntegrationTests::Fixtures.create_repo(team, path: 'missing-git-storage', readme: false, user: administrator)
+    empty_repo.repository.raw_repository.remove
+    empty_repo.repository.expire_exists_cache
+
+    sign_in bob
+    get "/#{empty_repo.path_with_namespace}"
+
+    assert_response :success
+    assert_select '[data-controller="empty-setup"]'
+    assert_includes response.body, empty_repo.http_url_to_repo
+  end
+
   def test_tree_lists_folders_and_files_of_root_and_subdir
     sign_in bob
     root = tree_json(main)

@@ -13,7 +13,7 @@ module RepoBranches
       # The stored value can drift from the actual git ref (e.g. after a
       # branch rename/deletion outside the normal push flow), so verify it
       # still exists before trusting it.
-      elsif repository.branch_exists?(branch)
+      elsif repository.exists? && repository.branch_exists?(branch)
         branch
       else
         discover_default_branch
