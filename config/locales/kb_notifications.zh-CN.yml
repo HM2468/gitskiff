@@ -1,3 +1,4 @@
+---
 zh-CN:
   event_bus:
     events:
@@ -6,7 +7,7 @@ zh-CN:
         comment_mentions_added: 知识库评论中提到了你
     presentation:
       note:
-        kb_doc: "文档 %{title}"
+        kb_doc: 文档 %{title}
   inbox:
     entry:
       kb:

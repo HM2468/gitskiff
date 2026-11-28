@@ -1,3 +1,4 @@
+---
 en:
   event_bus:
     events:
@@ -6,7 +7,7 @@ en:
         comment_mentions_added: Mentioned in a knowledge base comment
     presentation:
       note:
-        kb_doc: "document %{title}"
+        kb_doc: document %{title}
   inbox:
     entry:
       kb:

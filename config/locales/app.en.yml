@@ -1177,7 +1177,6 @@ en:
       purged: Deleted for good.
       renamed: Renamed.
       restored: Restored.
-    sample_space_name: Getting started
     sample_document_body: |
       # Getting started
 
@@ -1186,6 +1185,7 @@ en:
       - Create a document for a topic your team needs to refer to.
       - Organize related documents into folders.
       - Use search to find documents by title or content.
+    sample_space_name: Getting started
     tree:
       add_child: Add child
       delete_confirm: Delete %{name}? It will be moved to the recycle bin.

@@ -1,4 +1,22 @@
 # i18n-tasks settings; everything not listed here uses the gem defaults.
+
+# Locale files are split per top-level key instead of the gem default
+# config/locales/%{locale}.yml, so both the read and the write (normalize /
+# add-missing) paths must be listed explicitly. `write` routes each key to its
+# file: the first matching pattern wins, app.<locale>.yml catches the rest.
+data:
+  read:
+    - config/locales/app.%{locale}.yml
+    - config/locales/templates.%{locale}.yml
+    - config/locales/kb_notifications.%{locale}.yml
+  write:
+    - [ 'templates.*', 'config/locales/templates.%{locale}.yml' ]
+    - [ 'teams.settings.templates.*', 'config/locales/templates.%{locale}.yml' ]
+    - [ 'event_bus.events.kb.*', 'config/locales/kb_notifications.%{locale}.yml' ]
+    - [ 'event_bus.presentation.note.kb_doc', 'config/locales/kb_notifications.%{locale}.yml' ]
+    - [ 'inbox.entry.kb.*', 'config/locales/kb_notifications.%{locale}.yml' ]
+    - config/locales/app.%{locale}.yml
+
 ignore_unused:
   # Computed CI/CD lifecycle labels and declared integration secret fields.
   - 'cicd.states.*'
