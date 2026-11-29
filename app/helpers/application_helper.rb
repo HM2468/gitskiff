@@ -49,7 +49,7 @@ module ApplicationHelper
   end
 
   def flash_message_content(message)
-    segments = message.to_s.split(/(?:"([^"\n]+)"|(?<![\p{L}\p{N}_])'([^\n]+?)'(?![\p{L}\p{N}_])|“([^”\n]+)”|‘([^’\n]+)’|「([^」\n]+)」|『([^』\n]+)』)/)
+    segments = message.to_s.split(Gitskiff::Regex::FLASH_QUOTED_OBJECT)
     safe_join(segments.each_with_index.map do |segment, index|
       index.odd? ? tag.em(tag.strong(segment)) : segment
     end)

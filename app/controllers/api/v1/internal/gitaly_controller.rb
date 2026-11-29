@@ -115,7 +115,7 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
     changes.to_s.each_line do |line|
       parts = line.split
       oldrev, newrev, refname = parts
-      unless parts.size == 3 && oldrev&.match?(/\A[0-9a-f]{40}\z/) && newrev&.match?(/\A[0-9a-f]{40}\z/) && refname&.start_with?('refs/') && seen.add?(refname)
+      unless parts.size == 3 && oldrev&.match?(Gitskiff::Regex::SHA1_OID) && newrev&.match?(Gitskiff::Regex::SHA1_OID) && refname&.start_with?('refs/') && seen.add?(refname)
         raise ArgumentError, 'Invalid reference change'
       end
       revisions << newrev unless newrev == GitObject::BLANK_SHA || newrev == oldrev

@@ -456,6 +456,7 @@ export default class extends Controller {
       this.searchResultsTarget.appendChild(template.content.cloneNode(true))
       return
     }
+    // Same scripts as Gitskiff::Regex::CJK_SCRIPT_CHARACTER: such queries use substring matching
     if (page === 1 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(query)) {
       const hint = document.createElement("p")
       hint.className = "px-4 py-2 text-xs text-gray-500"

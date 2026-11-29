@@ -139,7 +139,7 @@ module TicketPriorities
         color = attrs[:color].to_s.strip.presence || '#8C92A4'
 
         raise ArgumentError, I18n.t('teams.settings.ticket_priority.name_required') if name.blank?
-        raise ArgumentError, I18n.t('teams.settings.ticket_priority.color_invalid') unless color.match?(/\A#[0-9a-fA-F]{6}\z/)
+        raise ArgumentError, I18n.t('teams.settings.ticket_priority.color_invalid') unless color.match?(Gitskiff::Regex::HEX_RGB_COLOR)
 
         set.ticket_priorities.create!(
           level: index,

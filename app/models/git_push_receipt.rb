@@ -10,7 +10,7 @@ class GitPushReceipt < ActiveRecord::Base
     changes.each_line.map do |line|
       parts = line.split
       oldrev, newrev, ref = parts
-      unless parts.size == 3 && [ oldrev, newrev ].all? { |oid| oid.match?(/\A[0-9a-f]{40}\z/) } && ref.start_with?('refs/') && seen.add?(ref)
+      unless parts.size == 3 && [ oldrev, newrev ].all? { |oid| oid.match?(Gitskiff::Regex::SHA1_OID) } && ref.start_with?('refs/') && seen.add?(ref)
         raise ArgumentError, 'Invalid or duplicate reference change'
       end
       { 'oldrev' => oldrev, 'newrev' => newrev, 'ref' => ref }

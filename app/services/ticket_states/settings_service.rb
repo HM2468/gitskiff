@@ -229,7 +229,7 @@ module TicketStates
       icon     = attrs[:icon].to_s.strip.presence || DEFAULT_ICON
 
       raise ArgumentError, I18n.t('teams.settings.ticket_state.title_required') if title.blank?
-      raise ArgumentError, I18n.t('teams.settings.ticket_state.color_invalid') unless color.match?(/\A#[0-9a-fA-F]{6}\z/)
+      raise ArgumentError, I18n.t('teams.settings.ticket_state.color_invalid') unless color.match?(Gitskiff::Regex::HEX_RGB_COLOR)
       unless TicketAttributes::STATE_PHASES.include?(phase)
         raise ArgumentError, I18n.t('teams.settings.ticket_state.phase_invalid')
       end

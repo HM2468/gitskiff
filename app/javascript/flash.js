@@ -29,6 +29,7 @@ export function showFlash(type, message) {
 
 export function renderMessageWithEmphasis(element, message) {
   const text = String(message)
+  // Same source as Gitskiff::Regex::FLASH_QUOTED_OBJECT (test/unit/regex_test.rb)
   const quoted = /"([^"\n]+)"|(?<![\p{L}\p{N}_])'([^\n]+?)'(?![\p{L}\p{N}_])|“([^”\n]+)”|‘([^’\n]+)’|「([^」\n]+)」|『([^』\n]+)』/gu
   let offset = 0
   element.replaceChildren()

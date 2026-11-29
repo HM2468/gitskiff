@@ -10,6 +10,23 @@ module Gitskiff
     # Cyrillic (U+0400–U+04FF) + CJK Unified Ideographs (U+4E00–U+9FA5)
     UNICODE_NAME_CHARS = 'Ѐ-ӿ一-龥'
 
+    # Patterns several places must agree on. A single-use or trivial regex
+    # stays inline where it is used, or as a constant of the class that owns
+    # it — it does not belong here.
+
+    # Git object ids: a SHA-1 commit id, or a SHA-1 / SHA-256 object id
+    SHA1_OID = /\A[0-9a-f]{40}\z/
+    GIT_OID  = /\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z/
+    # A '#RRGGBB' color (ticket type / state / priority colors)
+    HEX_RGB_COLOR = /\A#[0-9a-fA-F]{6}\z/
+    # Quoted object names in flash messages, rendered bold italic. The same
+    # source is used by app/javascript/flash.js (test/unit/regex_test.rb).
+    FLASH_QUOTED_OBJECT = /"([^"\n]+)"|(?<![\p{L}\p{N}_])'([^\n]+?)'(?![\p{L}\p{N}_])|“([^”\n]+)”|‘([^’\n]+)’|「([^」\n]+)」|『([^』\n]+)』/
+    # Chinese, Japanese or Korean script: such search queries fall back to
+    # substring matching (JavaScript spells it \p{Script=Han} … in
+    # kb_tree_controller.js)
+    CJK_SCRIPT_CHARACTER = /[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]/
+
     def namespace_complete_name_regex
       /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)([^.])+\s*[-a-zA-Z0-9_.()（）#{UNICODE_NAME_CHARS}＀-￿+]+\z/.freeze
     end

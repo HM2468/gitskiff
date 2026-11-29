@@ -3,7 +3,7 @@
 module Search
   class Query
     MAX_LENGTH = 200
-    CJK = /[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]/
+    CJK = Gitskiff::Regex::CJK_SCRIPT_CHARACTER
 
     attr_reader :text, :mode
 

@@ -5,7 +5,7 @@ module CicdRecordValidations
 
   # Every run comes from a team integration (v8 has no direct reporters)
   SOURCE_PATTERN = /\Acicd_integration:[1-9][0-9]*\z/
-  SHA_PATTERN = /\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z/
+  SHA_PATTERN = Gitskiff::Regex::GIT_OID
 
   class_methods do
     def team_cicd_repository

@@ -191,6 +191,7 @@ module IntegrationPlan
           unit/demo_ticket_data_test.rb
           unit/demo_ticket_notifications_test.rb
           unit/markdown_rendering_test.rb
+          unit/regex_test.rb
           unit/time_helper_test.rb
           unit/local_day_test.rb
           unit/compose_configuration_test.rb

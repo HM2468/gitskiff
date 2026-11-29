@@ -132,7 +132,7 @@ module TicketTypes
       raise ArgumentError, I18n.t('teams.settings.ticket_type.name_taken') if name_taken?(name)
 
       color = params[:color].to_s.strip.presence || DEFAULT_COLOR
-      raise ArgumentError, I18n.t('teams.settings.ticket_type.color_invalid') unless color.match?(/\A#[0-9a-fA-F]{6}\z/)
+      raise ArgumentError, I18n.t('teams.settings.ticket_type.color_invalid') unless color.match?(Gitskiff::Regex::HEX_RGB_COLOR)
 
       set = team.ticket_types.create!(
         name:,
@@ -298,7 +298,7 @@ module TicketTypes
 
       if params.key?(:color)
         color = params[:color].to_s.strip
-        raise ArgumentError, I18n.t('teams.settings.ticket_type.color_invalid') unless color.match?(/\A#[0-9a-fA-F]{6}\z/)
+        raise ArgumentError, I18n.t('teams.settings.ticket_type.color_invalid') unless color.match?(Gitskiff::Regex::HEX_RGB_COLOR)
 
         attrs[:color] = color
       end
