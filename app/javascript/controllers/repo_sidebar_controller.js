@@ -212,9 +212,15 @@ export default class extends Controller {
 
   _highlight(text, query) {
     if (!query) return this._esc(text)
-    const safe = this._esc(text)
     const safeQ = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-    return safe.replace(new RegExp(safeQ, "gi"), m => `<strong>${m}</strong>`)
+    let html = ""
+    let offset = 0
+    for (const match of text.matchAll(new RegExp(safeQ, "gi"))) {
+      html += this._esc(text.slice(offset, match.index))
+      html += `<mark>${this._esc(match[0])}</mark>`
+      offset = match.index + match[0].length
+    }
+    return html + this._esc(text.slice(offset))
   }
 
   _highlightResult(items) {
