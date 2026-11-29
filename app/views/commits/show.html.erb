@@ -28,7 +28,7 @@
           <span class="font-medium text-gray-700"><%= @commit.author_name %></span>
         <% end %>
         <span><%= t('repos.commits.show.authored') %></span>
-        <%= local_time_tag(@commit.authored_date, format: :short) %>
+        <%= local_time_tag(@commit.authored_date, format: :with_seconds) %>
         <% if @commit.author_email != @commit.committer_email %>
           <span class="text-gray-300">·</span>
           <% committer_user = @commit.committer %>
