@@ -1774,6 +1774,8 @@ en:
       title: Branches
     commits:
       all_users: All users
+      clear_author: Clear author filter
+      clear_ref: Return to default branch
       commits_on: Commits on %{date}
       committed_at_html: committed at %{time}
       copy_sha: Copy full SHA

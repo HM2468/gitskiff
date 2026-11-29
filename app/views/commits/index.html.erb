@@ -4,15 +4,10 @@
 
   <%# Filter controls injected into code_page_tabs right slot %>
   <% content_for :code_page_actions do %>
-    <% commits_path = repo_commits_path(params[:namespace], params[:repo_path]) %>
-
-    <%= render 'shared/ref_selector',
-               branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
-               tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
-               current_ref:    @ref,
-               default_branch: @repo.default_branch,
-               url_template:   "#{commits_path}?ref={ref}#{'&view=graph' if @graph_view}",
-               align:          :right %>
+    <% commits_path = repo_commits_path(params[:namespace], params[:repo_path])
+       default_branch = @repo.default_branch
+       ref_active = @ref.present? && @ref != default_branch
+       clear_class = 'absolute right-3 top-1/2 flex -translate-y-1/2 items-center text-gray-400 hover:text-gray-600' %>
 
     <nav aria-label="<%= t('repos.commits.graph.view') %>">
       <% list_label = t('repos.commits.graph.list')
@@ -27,14 +22,33 @@
       <% end %>
     </nav>
 
+    <div class="relative">
+      <%= render 'shared/ref_selector',
+               branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+               tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
+               current_ref:    @ref,
+               default_branch:,
+               trigger_class: ("btn btn-md dropdown-trigger active pr-10" if ref_active),
+               url_template:   "#{commits_path}?ref={ref}#{'&view=graph' if @graph_view}",
+               align:          :right %>
+      <% if ref_active %>
+        <%= link_to url_for(request.query_parameters.except('ref', 'page', 'cursor')),
+              class: clear_class, aria: { label: t('repos.commits.clear_ref') }, title: t('repos.commits.clear_ref') do %>
+          <%= remix_icon(:close, extra_class: 'text-sm') %>
+        <% end %>
+      <% end %>
+    </div>
+
     <% unless @graph_view %>
       <%= form_with url: commits_path, method: :get, local: true,
                     class: 'flex items-center gap-2' do |f| %>
 
+      <div class="relative">
       <%= ui_dropdown(icon: :user,
                       label: @author.present? ? @author : t('repos.commits.all_users'),
                       align: :right,
                       active: @author.present?,
+                      trigger_class: ('pr-10' if @author.present?),
                       menu_data: { controller: 'list-filter' }) do %>
         <div class="dropdown-filter">
           <div class="relative">
@@ -64,6 +78,13 @@
                 class: 'text-xs text-(--color-primary) hover:underline' %>
         </div>
       <% end %>
+      <% if @author.present? %>
+        <%= link_to url_for(request.query_parameters.except('author', 'page')),
+              class: clear_class, aria: { label: t('repos.commits.clear_author') }, title: t('repos.commits.clear_author') do %>
+          <%= remix_icon(:close, extra_class: 'text-sm') %>
+        <% end %>
+      <% end %>
+      </div>
 
       <%= f.hidden_field :ref, value: @ref %>
       <%= f.hidden_field :author, value: @author if @author.present? %>
