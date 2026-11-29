@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -836,33 +836,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000001) do
     t.index ["pull_request_id"], name: "uq_pr_infos_pr", unique: true
   end
 
-  create_table "pr_reviewers", id: :serial, comment: "Pull request reviewer and creator records", force: :cascade do |t|
+  create_table "pr_reviewers", id: :serial, comment: "Pull request reviewers", force: :cascade do |t|
     t.datetime "created_at", precision: nil
     t.integer "pull_request_id", null: false
     t.integer "repo_id", default: 0, null: false
-    t.string "result", limit: 20, default: "pending", null: false
-    t.string "role", limit: 20, null: false
-    t.integer "score", default: 0, null: false
     t.datetime "updated_at", precision: nil
     t.integer "user_id", null: false
-    t.index ["pull_request_id", "user_id", "role"], name: "uq_pr_reviewer_pr_user_role", unique: true
-    t.index ["repo_id", "role"], name: "idx_pr_reviewer_repo_role"
+    t.index ["pull_request_id", "user_id"], name: "uq_pr_reviewer_pr_user", unique: true
+    t.index ["repo_id"], name: "idx_pr_reviewer_repo"
     t.index ["user_id", "pull_request_id"], name: "idx_pr_reviewer_user_pr"
-    t.index ["user_id", "role"], name: "idx_pr_reviewer_user_role"
   end
 
   create_table "pr_reviews", id: :serial, comment: "Pull request reviews", force: :cascade do |t|
     t.integer "author_id", null: false
-    t.datetime "commit_date", precision: nil
     t.datetime "created_at", precision: nil, null: false
     t.integer "pull_request_id", null: false
-    t.boolean "recheck", default: false
     t.integer "repo_id", null: false
-    t.integer "root_comment_id", null: false
+    t.integer "root_comment_id"
     t.string "state", default: "draft", null: false
     t.integer "team_id", default: 0, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.string "review_head_sha"
+    t.integer "dismissed_by_id"
     t.index ["author_id"], name: "idx_pr_reviews_author"
+    t.index ["pull_request_id", "author_id", "id"], name: "idx_pr_reviews_pr_author"
     t.index ["pull_request_id"], name: "idx_pr_reviews_pr"
     t.index ["repo_id"], name: "idx_pr_reviews_repo"
     t.index ["root_comment_id"], name: "idx_pr_reviews_comment_root_id"
