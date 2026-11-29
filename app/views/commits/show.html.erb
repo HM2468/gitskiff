@@ -318,16 +318,29 @@
     })
   })
 
-  // Only show the full-message tooltip when the clamped message is truncated
+  // Limit hover to the tooltip's horizontal footprint over the truncated preview.
   {
     const messageWrap = document.getElementById('commit-message-wrap')
     const message     = document.getElementById('commit-message')
-    if (messageWrap && message) {
+    const tooltip     = messageWrap?.querySelector('.tooltip-card')
+    if (message && tooltip) {
+      let pointerX
       const updateMessageTooltip = () => {
-        messageWrap.classList.toggle('tooltip-suppressed', message.scrollHeight <= message.clientHeight)
+        const { left, right } = tooltip.getBoundingClientRect()
+        const withinTooltip = pointerX >= left && pointerX < right
+        messageWrap.classList.toggle('tooltip-suppressed', !withinTooltip || message.scrollHeight <= message.clientHeight)
       }
-      new ResizeObserver(updateMessageTooltip).observe(message)
-      updateMessageTooltip()
+      messageWrap.addEventListener('pointermove', event => {
+        pointerX = event.clientX
+        updateMessageTooltip()
+      })
+      messageWrap.addEventListener('pointerleave', () => {
+        pointerX = undefined
+        updateMessageTooltip()
+      })
+      const observer = new ResizeObserver(updateMessageTooltip)
+      observer.observe(message)
+      observer.observe(tooltip)
     }
   }
 
