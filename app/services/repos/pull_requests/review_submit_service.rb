@@ -41,7 +41,12 @@ module Repos
         comment = Comments::CreateService.new(@repo, @current_user, {
           comment: { body:, target_id: @pull_request.id, target_type: 'PullRequest', repo_id: @repo.id }
         }).call
-        comment.persisted? ? result : failure(comment.errors.full_messages.join(', '))
+        return failure(comment.errors.full_messages.join(', ')) unless comment.persisted?
+
+        if event.to_s == 'comment'
+          OperateLogs::Writers.record(@pull_request, user: @current_user, action: OperateLogs::ActionCode::PR_REVIEW_COMMENTED)
+        end
+        result
       end
 
       private

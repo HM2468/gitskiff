@@ -2174,6 +2174,9 @@ en:
           uncheck: Not reviewed
         reset_suffix: ", and reset to %{states}"
         review_completed_html: "%{user_link} completed the review"
+        review_approved_html: "%{user_link} approved this pull request"
+        review_changes_requested_html: "%{user_link} requested changes"
+        review_commented_html: "%{user_link} left a review comment"
         review_completed_scored_html: "%{user_link}, %{role} review completed, Pull
           Request score: %{operator}%{score}"
         review_passed_scored_html: "%{user_link}, %{role} review passed, Pull Request
@@ -2205,6 +2208,7 @@ en:
         reset_permission: Cannot reset %{action} — only the reviewer can reset their
           own result.
         reset_success: "%{action} cancelled successfully."
+        changes_requested: Changes requested.
         submit_not_reviewer: Only assigned reviewers can review this pull request,
           and you cannot review your own pull request.
         submitted: Review submitted.

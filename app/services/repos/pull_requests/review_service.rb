@@ -136,8 +136,9 @@ module Repos
         return failure_response(I18n.t('repos.pull_requests.review.no_permission', action: label)) unless reviewer.present?
 
         if reviewer.pending? && reviewer.reject!
+          OperateLogs::Writers.record(@pull_request, user: current_user, action: OperateLogs::ActionCode::PR_REVIEW_CHANGES_REQUESTED)
           @pull_request.re_check! if @pull_request.check_approved? && !@pull_request.review_poll_passed?
-          success_response_with_states(I18n.t('repos.pull_requests.review.completed', action: label))
+          success_response_with_states(I18n.t('repos.pull_requests.review.changes_requested'))
         else
           failure_response(I18n.t('repos.pull_requests.review.reject_failed',
                                     action: label, detail: @pull_request.errors.full_messages.join(' ')))

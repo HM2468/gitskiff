@@ -378,12 +378,14 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_assigned_reviewer_can_comment_approve_and_request_changes
+    actions = OperateLogs::ActionCode
     with_pull(reviewer_ids: [ bob.id ]) do |pull|
       url = "#{sandbox}/#{pull['iid']}/reviews"
       comment = api_post(url, { event: 'comment', body: 'I left a review note.' }, token: token_for(bob))
       assert_status 200, comment
       assert_matches_spec comment, :post, "#{PULL}/reviews"
       assert_equal 'pending', comment.json['result']
+      assert PullRequest.find(pull['id']).operate_logs.exists?(user_id: bob.id, state_type: actions::PR_REVIEW_COMMENTED)
       assert Comment.exists?(repo_id: sandbox_repo.id, target: PullRequest.find(pull['id']),
                              author: bob, body: 'I left a review note.')
     end
@@ -393,6 +395,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
       assert_status 200, approved
       assert_matches_spec approved, :post, "#{PULL}/reviews"
       assert_equal 'approved', approved.json['result']
+      assert PullRequest.find(pull['id']).operate_logs.exists?(user_id: bob.id, state_type: actions::PR_CHECK_PASS)
     end
 
     with_pull(reviewer_ids: [ bob.id ]) do |pull|
@@ -401,6 +404,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
       assert_status 200, changes
       assert_matches_spec changes, :post, "#{PULL}/reviews"
       assert_equal 'rejected', changes.json['result']
+      assert PullRequest.find(pull['id']).operate_logs.exists?(user_id: bob.id, state_type: actions::PR_REVIEW_CHANGES_REQUESTED)
       assert PullRequest.find(pull['id']).blocking_reviewers.exists?(user_id: bob.id)
     end
   end

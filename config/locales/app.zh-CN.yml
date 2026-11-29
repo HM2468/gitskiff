@@ -1998,6 +1998,9 @@ zh-CN:
           uncheck: 待审核
         reset_suffix: "，并重置为%{states}"
         review_completed_html: "%{user_link} 完成了审核"
+        review_approved_html: "%{user_link} 批准了此拉取请求"
+        review_changes_requested_html: "%{user_link} 请求修改"
+        review_commented_html: "%{user_link} 留下了审核评论"
         review_completed_scored_html: "%{user_link}，%{role}审核完成，Pull Request 得分：%{operator}%{score}"
         review_passed_scored_html: "%{user_link}，%{role}审核通过，Pull Request 得分：%{operator}%{score}"
         set_as_draft_html: "%{user_link} 将其设为草稿"
@@ -2024,6 +2027,7 @@ zh-CN:
         reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
         reset_permission: 无法撤销 %{action} — 只有操作者本人可以撤销。
         reset_success: "%{action} 已成功撤销。"
+        changes_requested: 已请求修改。
         submit_not_reviewer: 只有该合并请求的评审人才能提交评审，且不能评审自己创建的合并请求。
         submitted: 评审已提交。
       show:

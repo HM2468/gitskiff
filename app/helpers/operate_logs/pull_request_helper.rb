@@ -19,6 +19,8 @@ module OperateLogs::PullRequestHelper
     AC::PR_CHECK_PASS               => :check_circle,
     AC::PR_FORCE_CHECK_PASS         => :check_circle,
     AC::PR_CHECK_OVER               => :check_circle,
+    AC::PR_REVIEW_CHANGES_REQUESTED  => :edit,
+    AC::PR_REVIEW_COMMENTED          => :comment,
     AC::PR_PUSH_CODE                => :repo_push,
     AC::PR_FORCE_PUSH_CODE          => :repo_push,
     AC::PR_ADD_LABEL                => :tag,
@@ -83,11 +85,15 @@ module OperateLogs::PullRequestHelper
     when AC::PR_CHECK_PASS
       score = log.after_change_value
       if score.to_i.zero?
-        t('repos.pull_requests.operate_log.review_completed_html', user_link: build_user_link.call)
+        t('repos.pull_requests.operate_log.review_approved_html', user_link: build_user_link.call)
       else
         role, operator = get_role_msg(score)
         t('repos.pull_requests.operate_log.review_passed_scored_html', user_link: build_user_link.call, role:, operator:, score: score.to_i.abs)
       end
+    when AC::PR_REVIEW_CHANGES_REQUESTED
+      t('repos.pull_requests.operate_log.review_changes_requested_html', user_link: build_user_link.call)
+    when AC::PR_REVIEW_COMMENTED
+      t('repos.pull_requests.operate_log.review_commented_html', user_link: build_user_link.call)
     when AC::PR_FORCE_CHECK_PASS
       t('repos.pull_requests.operate_log.all_approved_html', user_link: build_user_link.call)
     when AC::PR_CHECK_OVER

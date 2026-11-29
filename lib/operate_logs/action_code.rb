@@ -100,6 +100,8 @@ module OperateLogs
     PR_ADD_BLOCK_PR                = 2023
     PR_REMOVE_BLOCK_PR             = 2024
     PR_DISMISS_REVIEW              = 2025
+    PR_REVIEW_CHANGES_REQUESTED    = 2026
+    PR_REVIEW_COMMENTED            = 2027
 
     # Repo action codes (3000-3999)
 
