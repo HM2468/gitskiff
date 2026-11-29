@@ -17,4 +17,16 @@ export default class extends Controller {
     clearTimeout(this._timer)
     this._timer = setTimeout(() => this.element.requestSubmit(), 300)
   }
+
+  clear() {
+    clearTimeout(this._timer)
+    this.inputTarget.value = ""
+    this.tabFieldTarget.value = this.tabFieldTarget.defaultValue
+    this.clearBtnTarget.classList.add("hidden")
+    this.element.requestSubmit()
+  }
+
+  disconnect() {
+    clearTimeout(this._timer)
+  }
 }

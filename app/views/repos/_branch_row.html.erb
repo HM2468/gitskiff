@@ -2,7 +2,10 @@
    branch_sha = commit&.id.to_s
    diverge    = local_assigns[:diverge]
    behind     = diverge&.first
-   ahead      = diverge&.last %>
+   ahead      = diverge&.last
+   search_term = @search.to_s
+   search_term = search_term.start_with?('^') ? search_term.delete_prefix('^') : search_term.delete_suffix('$')
+   branch_label = search_term.present? ? Search::Highlight.mark_literal(branch.name, search_term) : branch.name %>
 <tr class="hover:bg-gray-50">
 
   <%# Branch name + copy SHA %>
@@ -10,7 +13,7 @@
     <div class="flex items-center gap-1.5 min-w-0"
          data-controller="clipboard"
          data-clipboard-text-value="<%= branch_sha %>">
-      <%= link_to branch.name,
+      <%= link_to branch_label,
             repo_tree_path(owner, repo_path, branch.name),
             class: "text-(--color-primary) hover:underline font-medium text-sm truncate max-w-xs" %>
       <button type="button"
