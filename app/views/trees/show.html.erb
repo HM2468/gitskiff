@@ -71,6 +71,7 @@
         <% @tree.dig(:tree, :files)&.each do |file| %>
           <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= file[:blob_id] %>?ref=<%= ERB::Util.url_encode(@tree[:ref]) %>&path=<%= ERB::Util.url_encode(file[:raw_path]) %>"
              data-blob-id="<%= file[:blob_id] %>" data-path="<%= file[:raw_path] %>"
+             data-turbo-frame="blob-content"
              class="repo-tree-file flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer">
             <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
             <span class="truncate font-medium text-gray-900"><%= file[:name] %></span>
@@ -91,7 +92,8 @@
   <%# ══════════════════════════════════════════════════════════
       Main content area
   ══════════════════════════════════════════════════════════ %>
-  <div class="flex-1 min-w-0 flex flex-col">
+  <turbo-frame id="blob-content" target="_top" data-turbo-action="advance"
+               class="flex-1 min-w-0 flex flex-col overflow-hidden">
 
     <%# Toolbar  %>
     <div class="flex items-center gap-3 px-4 py-2 bg-white flex-wrap">
@@ -303,6 +305,6 @@
 
       <% end %>
     </div>
-  </div>
+  </turbo-frame>
 
 </div>

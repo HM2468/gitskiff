@@ -68,7 +68,7 @@
       default — destinations (edit / tree / commit / raw) have no matching
       frame and would render "Content missing". Only sidebar file links
       opt back in via data-turbo-frame="blob-content" (repo_sidebar_controller). %>
-  <turbo-frame id="blob-content" target="_top" data-blob-id="<%= @blob[:blob_id] %>"
+  <turbo-frame id="blob-content" target="_top" data-turbo-action="advance" data-blob-id="<%= @blob[:blob_id] %>"
                class="flex-1 min-w-0 flex flex-col overflow-hidden">
 
     <%# Match the directory toolbar: branch selector first, then the file path. %>
