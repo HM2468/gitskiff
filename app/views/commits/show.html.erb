@@ -9,12 +9,9 @@
      data-sidebar-resize-max-value="560"
      data-sidebar-resize-storage-key-value="gitskiff:diff-file-tree-width">
 
-  <%# Commit meta: author / sha (aligned with the file tree) + message (aligned with the diffs) %>
-  <div class="flex gap-4 mb-3">
-    <%# Left col (w-96): row 1 author, row 2 commit sha. Width synced with
-        the file-tree sidebar so the meta stays aligned with it. %>
-    <div class="flex flex-col gap-1.5 flex-shrink-0 w-96 text-xs text-gray-500"
-         data-sidebar-resize-target="sync">
+  <%# Commit metadata and message %>
+  <div class="mb-3 flex flex-wrap items-start gap-x-4 gap-y-2">
+    <div class="flex min-w-0 max-w-full flex-col gap-1.5 text-xs text-gray-500">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <% author_user = @commit.author %>
         <% if author_user %>
@@ -44,7 +41,7 @@
         <% end %>
       </div>
       <div class="flex items-center gap-1.5">
-        <span class="commit-sha-chip"><%= @commit.sha %></span>
+        <span class="commit-sha-chip min-w-0 wrap-anywhere"><%= @commit.sha %></span>
         <span class="relative" data-controller="clipboard" data-clipboard-text-value="<%= @commit.sha %>">
           <button class="text-gray-400 hover:text-gray-700 tooltip-wrap"
                   data-action="click->clipboard#copy">
@@ -63,7 +60,7 @@
     <%# Right col: commit message clamped to the left col's two rows; hover tooltip shows the full text %>
     <% message = @commit.safe_message.to_s.strip %>
     <% subject, _sep, body = message.partition("\n") %>
-    <div id="commit-message-wrap" class="tooltip-wrap tooltip-suppressed flex-1 min-w-0">
+    <div id="commit-message-wrap" class="tooltip-wrap tooltip-suppressed min-w-0 flex-auto basis-64">
       <p id="commit-message" class="text-sm text-gray-900 whitespace-pre-wrap line-clamp-2"><%= message %></p>
       <div class="tooltip-card" role="tooltip">
         <p class="tooltip-card-title"><%= subject %></p>
@@ -78,11 +75,8 @@
   <% total_add = @diff_files.sum(&:added_lines) %>
   <% total_del = @diff_files.sum(&:removed_lines) %>
   <div id="commit-stats-bar" class="mb-3 text-xs text-gray-500">
-    <%# Two-column, aligned with main layout %>
     <div class="flex gap-4 items-center text-gray-600">
-      <%# Left col (w-96): sidebar toggle + settings + file stats — synced
-          with the file-tree sidebar width %>
-      <div class="flex items-center gap-1.5 flex-shrink-0 w-96" data-sidebar-resize-target="sync">
+      <div class="flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap">
         <%# Sidebar toggle %>
         <button class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
                 data-action="click->diff-view#toggleSidebar"
@@ -123,14 +117,13 @@
         <%# Files changed %>
         <span class="text-gray-300">·</span>
         <span class="font-medium text-gray-700"><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>
-        <%# add/del pushed to right edge %>
-        <span class="flex items-center gap-1 ml-auto pr-[13px]">
+        <span class="flex items-center gap-1 ml-2">
           <span class="diff-add-count font-medium">+<%= total_add %></span>
           <span class="text-gray-400">/</span>
           <span class="diff-del-count font-medium">-<%= total_del %></span>
         </span>
       </div>
-      <%# Right col: branches containing this commit %>
+      <%# Branches containing this commit %>
       <div class="flex items-center gap-1 flex-1 min-w-0 flex-wrap">
         <% if @commit_branches.any? %>
           <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
