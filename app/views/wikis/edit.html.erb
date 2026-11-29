@@ -3,7 +3,7 @@
 <div class="gs-page-container max-w-4xl">
   <div class="mb-6">
     <h1 class="page-title">
-      <%= t('wikis.edit.title', page: @wiki_node.name) %>
+      <%= t('wikis.edit.title_html', page: @wiki_node.name) %>
     </h1>
   </div>
 
@@ -13,7 +13,7 @@
 
     <% if flash[:alert].present? %>
       <div class="mb-4 px-4 py-3 rounded-md bg-red-50 border border-red-200 text-sm text-red-700">
-        <%= flash[:alert] %>
+        <%= flash_message_content(flash[:alert]) %>
       </div>
     <% end %>
 

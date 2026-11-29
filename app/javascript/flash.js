@@ -15,7 +15,7 @@ export function showFlash(type, message) {
 
   const text = document.createElement("span")
   text.className = "flex-1"
-  text.textContent = message
+  renderMessageWithEmphasis(text, message)
 
   const button = document.createElement("button")
   button.type = "button"
@@ -25,6 +25,24 @@ export function showFlash(type, message) {
 
   flash.append(text, button)
   container.appendChild(flash)
+}
+
+export function renderMessageWithEmphasis(element, message) {
+  const text = String(message)
+  const quoted = /"([^"\n]+)"|(?<![\p{L}\p{N}_])'([^\n]+?)'(?![\p{L}\p{N}_])|“([^”\n]+)”|‘([^’\n]+)’|「([^」\n]+)」|『([^』\n]+)』/gu
+  let offset = 0
+  element.replaceChildren()
+
+  for (const match of text.matchAll(quoted)) {
+    element.append(text.slice(offset, match.index))
+    const emphasis = document.createElement("em")
+    const strong = document.createElement("strong")
+    strong.textContent = match.slice(1).find(value => value !== undefined)
+    emphasis.append(strong)
+    element.append(emphasis)
+    offset = match.index + match[0].length
+  }
+  element.append(text.slice(offset))
 }
 
 function flashContainer() {

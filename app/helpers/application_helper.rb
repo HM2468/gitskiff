@@ -48,6 +48,13 @@ module ApplicationHelper
     "#{base} #{map.fetch(type.to_s, 'bg-white/70 border-white/60 text-gray-900')}"
   end
 
+  def flash_message_content(message)
+    segments = message.to_s.split(/(?:"([^"\n]+)"|(?<![\p{L}\p{N}_])'([^\n]+?)'(?![\p{L}\p{N}_])|“([^”\n]+)”|‘([^’\n]+)’|「([^」\n]+)」|『([^』\n]+)』)/)
+    safe_join(segments.each_with_index.map do |segment, index|
+      index.odd? ? tag.em(tag.strong(segment)) : segment
+    end)
+  end
+
   def time_ago_label(time)
     return '' if time.blank?
     diff = Time.current - time.to_time

@@ -2528,7 +2528,6 @@ zh-CN:
       action_download: 下载 ZIP
       action_edit: 编辑描述
       archive_failed: 标签 %{name} 的归档文件生成失败，请稍后重试。
-      confirm_delete: 确定要删除标签 '%{name}' 吗？
       confirm_delete_body_html: 确定要删除标签 <em><strong>%{name}</strong></em> 吗？此操作无法撤销。
       confirm_delete_title: 删除标签
       create_success: 标签 '%{name}' 创建成功。
@@ -2757,7 +2756,7 @@ zh-CN:
         clear_search: 清除搜索
         clear_state: 清除状态筛选
         clear_ticket_type: 清除工单类型筛选
-        clear_work_filter: 清除「%{filter}」筛选
+        clear_work_filter: 清除%{filter}筛选
         copy_link: 复制链接
         delete_forever: 永久删除
         delete_forever_confirm_html: 确定要永久删除<em><strong>%{title}</strong></em>吗？此操作无法撤销。
@@ -3374,7 +3373,7 @@ zh-CN:
     create_success: 页面创建成功。
     delete_success: 页面删除成功。
     edit:
-      title: 编辑 "%{page}"
+      title_html: 编辑 <em><strong>%{page}</strong></em>
     editor:
       bold: 加粗
       code: 代码

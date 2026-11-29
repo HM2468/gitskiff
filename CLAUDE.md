@@ -213,6 +213,8 @@ Never wrap the operation object in quotes (`"%{name}"` / `「%{name}」`) in con
    - Turbo form confirm (custom dialog from `app/javascript/application.js`): `form: { data: { turbo_confirm: t('..._html', ...) } }` or a JSON payload `{ title:, body: }`
 4. Never use `data: { confirm: }` / `data-confirm` — nothing handles it (no Rails UJS). Always use `turbo_confirm`.
 
+**Flash messages.** Render the operation target in bold italic (`<em><strong>…</strong></em>`) across success, error, and informational flashes. The shared Rails and JavaScript flash renderers convert paired quotation delimiters around target names into this emphasis and escape the text. Use those renderers for new flashes and pass localized plain text. Keep apostrophes that are part of a word or name.
+
 ### 7. Reuse shared view components — never re-implement
 Before writing any form control or common UI element, check `app/views/shared/` and `app/helpers/ui_components_helper.rb` for an existing component. Known components:
 

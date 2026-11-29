@@ -4,7 +4,7 @@
        class="<%= flash_class(type) %>"
        data-controller="flash"
        data-flash-duration-value="3000">
-    <span class="flex-1"><%= message %></span>
+    <span class="flex-1"><%= flash_message_content(message) %></span>
     <button data-action="flash#dismiss" class="ml-3 text-current opacity-50 hover:opacity-100 leading-none">×</button>
   </div>
 <% end %>

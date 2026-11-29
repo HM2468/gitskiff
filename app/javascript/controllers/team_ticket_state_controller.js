@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { renderMessageWithEmphasis } from "flash"
 
 export default class extends Controller {
   static targets = ["dialog", "form", "methodField", "modalTitle", "presetNameInput", "rows", "row", "rowNumber", "submitLabel", "template", "saveError"]
@@ -210,7 +211,7 @@ export default class extends Controller {
         error.dataset.saveError = ""
         error.className = "mt-1 text-xs text-red-600"
         error.setAttribute("role", "alert")
-        error.textContent = data.error
+        renderMessageWithEmphasis(error, data.error)
         title.after(error)
         title.focus()
       } else {
@@ -224,7 +225,7 @@ export default class extends Controller {
   }
 
   showSaveError(message) {
-    this.saveErrorTarget.textContent = message || this.formTarget.dataset.saveFailed
+    renderMessageWithEmphasis(this.saveErrorTarget, message || this.formTarget.dataset.saveFailed)
     this.saveErrorTarget.classList.remove("hidden")
   }
 

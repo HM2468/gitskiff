@@ -2766,7 +2766,6 @@ en:
       action_edit: Edit description
       archive_failed: Could not prepare the archive of tag %{name}. Please try again
         later.
-      confirm_delete: Are you sure you want to delete tag '%{name}'?
       confirm_delete_body_html: Are you sure you want to delete tag <em><strong>%{name}</strong></em>?
         This action cannot be undone.
       confirm_delete_title: Delete tag
@@ -3682,7 +3681,7 @@ en:
     create_success: Page created successfully.
     delete_success: Page deleted successfully.
     edit:
-      title: Editing "%{page}"
+      title_html: Editing <em><strong>%{page}</strong></em>
     editor:
       bold: Bold
       code: Code
