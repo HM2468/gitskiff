@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 import { showFlash } from "flash"
 
-// Admin-only "dismiss review" button in the reviewer sidebar list — clears
-// another reviewer's standing verdict. Approve/request-changes/undo now go
-// exclusively through the Submit review dialog (_review_submit_dialog.html.erb).
+// "Dismiss review" button in the reviewer sidebar list: withdraws a standing
+// verdict — the reviewer's own, or anyone's for a repo admin — by appending a
+// dismissed review. Approve / request changes go through the Submit review
+// dialog (_review_submit_dialog.html.erb).
 export default class extends Controller {
   static values = {
     dismissUrl: String,

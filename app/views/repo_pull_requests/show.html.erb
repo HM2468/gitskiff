@@ -63,7 +63,7 @@
 
       <% if @can_review %>
         <span class="ml-auto">
-          <%= render 'repo_pull_requests/review_submit_dialog', pull_request: @pull_request %>
+          <%= render 'repo_pull_requests/review_submit_dialog', pull_request: @pull_request, head_sha: @review_head_sha %>
         </span>
       <% end %>
     </div>
@@ -201,7 +201,7 @@
              data-pr-sidebar-url-value="<%= repo_update_pull_request_path(ns, rp, iid: @pull_request.iid) %>"
              <% end %>>
         <div>
-          <% reviewers = @pull_request.pr_reviewers.reviewers.includes(:user) %>
+          <% reviewers = @pull_request.pr_reviewers.includes(:user) %>
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-semibold text-gray-500"><%= t('repos.pull_requests.show.sidebar.reviewers') %></h3>
             <% if @can_edit_reviewers && @policy_enforced_reviewers.blank? %>
@@ -218,11 +218,18 @@
             <% end %>
           </div>
           <% if reviewers.any? %>
-            <% can_dismiss = logged_in? && can?(current_user, :setting, @repo) %>
+            <% is_admin = logged_in? && can?(current_user, :setting, @repo) %>
             <ul class="space-y-1.5">
               <% reviewers.each do |reviewer| %>
+                <%# Verdicts are computed (PrReviewable#review_verdicts); a standing
+                    one may be dismissed by the reviewer or a repo admin %>
+                <% verdict  = @review_verdicts[reviewer.user_id] %>
+                <% standing = @latest_verdict_reviews[reviewer.user_id] %>
+                <% standing = nil if standing&.state_dismissed? %>
+                <% can_dismiss = standing.present? && (is_admin || current_user&.id == reviewer.user_id) %>
                 <li class="flex items-center gap-2 group"
-                    <% if can_dismiss && !reviewer.pending? %>
+                    <% if standing %>title="<%= t('repos.pull_requests.show.sidebar.reviewed_at', sha: standing.short_head_sha) %>"<% end %>
+                    <% if can_dismiss %>
                     data-controller="pr-review-action"
                     data-pr-review-action-dismiss-url-value="<%= repo_pull_request_review_dismiss_path(ns, rp, iid: @pull_request.iid) %>"
                     data-pr-review-action-target-id-value="<%= reviewer.user_id %>"
@@ -230,18 +237,19 @@
                   <%= render 'shared/avatar', subject: reviewer.user, size: :xs, link: false %>
                   <span class="text-gray-700 truncate"><%= reviewer.user&.name %></span>
                   <span class="ml-auto flex items-center gap-1">
-                    <% if can_dismiss && !reviewer.pending? %>
+                    <% if can_dismiss %>
                       <button type="button"
                               class="btn-icon btn-icon-sm btn-icon-ghost opacity-0 group-hover:opacity-100 transition-opacity"
                               title="<%= t('repos.pull_requests.review.dismiss') %>"
+                              aria-label="<%= t('repos.pull_requests.review.dismiss') %>"
                               data-action="click->pr-review-action#dismiss">
                         <%= remix_icon(:close) %>
                       </button>
                     <% end %>
-                    <% if reviewer.result == 'approved' %>
-                      <%= remix_icon(:check, extra_class: 'text-green-500 text-sm') %>
-                    <% elsif reviewer.result == 'rejected' %>
-                      <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-sm') %>
+                    <% if verdict == 'approved' %>
+                      <%= remix_icon(:check, extra_class: 'text-green-500 text-sm', title: t('repos.pull_requests.show.sidebar.verdict_approved')) %>
+                    <% elsif verdict == 'changes_requested' %>
+                      <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-sm', title: t('repos.pull_requests.show.sidebar.verdict_changes_requested')) %>
                     <% end %>
                   </span>
                 </li>

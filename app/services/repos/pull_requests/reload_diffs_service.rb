@@ -96,28 +96,12 @@ module Repos
         @pull_request.create_operation_log(action)
       end
 
-      # New commits invalidate standing approvals: an "approved" verdict was
-      # given against a specific diff, so once that diff changes the approval
-      # no longer speaks to the new code. Request-changes/abstain verdicts are
-      # untouched — those still require the reviewer to re-vote or an admin to
-      # dismiss.
+      # Verdicts are computed, nothing is reset: with the repo's
+      # outdate_pr_rereview toggle on, reviews of the previous head simply
+      # stop counting against the new one. Re-derive the cached check state;
+      # falling out of "approved" announces pull_request.recheck_requested.
       def trigger_review_actions
-        reset_stale_approvals
-      end
-
-      def reset_stale_approvals
-        approved_reviewers = @pull_request.pr_reviewers.reviewers.where(result: 'approved')
-        return @pull_request.refresh_check_state! if approved_reviewers.blank?
-
-        was_approved = @pull_request.check_approved?
-        approved_reviewers.update_all(result: 'pending')
-
-        if was_approved
-          # re_check (no bang) only flips the in-memory state; re_check! persists it.
-          @pull_request.re_check! if @pull_request.may_re_check?
-        else
-          @pull_request.refresh_check_state!
-        end
+        @pull_request.sync_check_state!
       end
 
       def fire_webhook(branch_type)

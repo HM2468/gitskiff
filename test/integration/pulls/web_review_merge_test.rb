@@ -2,8 +2,9 @@
 
 require_relative '../../test_helper'
 
-# Web-only pull request endpoints: the merge button, reviewer reset /
-# admin dismiss, and resolving inline diff threads. The team gives alice
+# Web-only pull request endpoints: the merge button, dismissing a review
+# (the reviewer's own, or anyone's for an admin), and resolving inline diff
+# threads. The team gives alice
 # developer rights (PR author) and bob plain member rights (reader only);
 # administrator owns the team and so administers the repo.
 class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
@@ -17,7 +18,12 @@ class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
   end
 
   def pr_path(pull) = "/#{repo.path_with_namespace}/pull/#{pull.iid}"
-  def reviewer(pull, user) = pull.pr_reviewers.reviewers.find_by!(user_id: user.id)
+  def verdict(pull, user) = pull.reload.review_verdicts[user.id]
+
+  def submit_review(pull, user, event)
+    result = Repos::PullRequests::ReviewSubmitService.new(repo, user, pull).call(event:, body: 'itest review')
+    assert result[:status], result[:message]
+  end
 
   # --- merge -----------------------------------------------------------------
 
@@ -58,43 +64,43 @@ class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
 
   # --- reviews -----------------------------------------------------------------
 
-  def test_reviewer_resets_their_own_approval
+  def test_reviewer_dismisses_their_own_verdict
     pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, reviewers: [ administrator ],
-                                                         title: 'itest web review reset')
+                                                         title: 'itest web review self dismiss')
 
     sign_in administrator
     post "#{pr_path(pull)}/review/accept"
     assert_response :success
-    assert reviewer(pull, administrator).accepted?
+    assert_equal 'approved', verdict(pull, administrator)
 
-    post "#{pr_path(pull)}/review/reset", params: { target_id: bob.id }
-    assert_response :unprocessable_entity, 'only the reviewer\'s own verdict can be reset'
-    assert reviewer(pull, administrator).accepted?
-
-    post "#{pr_path(pull)}/review/reset", params: { target_id: administrator.id }
+    post "#{pr_path(pull)}/review/dismiss", params: { target_id: administrator.id }
     assert_response :success
-    assert response.parsed_body['status']
-    assert reviewer(pull, administrator).pending?
+    assert_nil verdict(pull, administrator)
+    dismissed = pull.pr_reviews.order(:id).last
+    assert dismissed.state_dismissed?
+    assert_equal [ administrator.id, administrator.id ], [ dismissed.author_id, dismissed.dismissed_by_id ]
   end
 
   def test_admin_dismisses_a_blocking_review_and_others_cannot
     pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, reviewers: [ bob ],
                                                          title: 'itest web review dismiss')
-    reviewer(pull, bob).update!(result: 'rejected')
+    submit_review(pull, bob, 'request_changes')
+    assert_equal 'changes_requested', verdict(pull, bob)
 
     sign_in alice
     post "#{pr_path(pull)}/review/dismiss", params: { target_id: bob.id }
     assert_response :unprocessable_entity
     assert_equal I18n.t('repos.pull_requests.review.dismiss_permission'), response.parsed_body['message']
-    assert reviewer(pull, bob).rejected?
+    assert_equal 'changes_requested', verdict(pull, bob)
 
     sign_in administrator
     post "#{pr_path(pull)}/review/dismiss", params: { target_id: bob.id }
     assert_response :success
-    assert reviewer(pull, bob).pending?
+    assert_nil verdict(pull, bob)
+    assert_equal administrator.id, pull.pr_reviews.order(:id).last.dismissed_by_id
 
     post "#{pr_path(pull)}/review/dismiss", params: { target_id: bob.id }
-    assert_response :unprocessable_entity, 'a pending review has nothing to dismiss'
+    assert_response :unprocessable_entity, 'a dismissed review has nothing to dismiss'
   end
 
   # --- diff threads ---------------------------------------------------------------

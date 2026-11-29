@@ -148,7 +148,6 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     post   'pull/:iid/review/accept',  to: 'pull_requests/reviews#accept',  as: :repo_pull_request_review_accept
     post   'pull/:iid/review/reject',  to: 'pull_requests/reviews#reject',  as: :repo_pull_request_review_reject
     post   'pull/:iid/review/neutral', to: 'pull_requests/reviews#neutral', as: :repo_pull_request_review_neutral
-    post   'pull/:iid/review/reset',   to: 'pull_requests/reviews#reset',   as: :repo_pull_request_review_reset
     post   'pull/:iid/review/submit',  to: 'pull_requests/reviews#submit',  as: :repo_pull_request_review_submit
     post   'pull/:iid/review/dismiss', to: 'pull_requests/reviews#dismiss', as: :repo_pull_request_review_dismiss
 

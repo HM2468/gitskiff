@@ -409,7 +409,7 @@ class RepoSettingsController < RepoResourceController
       :issue_enabled, :pr_enabled, :wiki_enabled,
       :squash_enabled, :rebase_enabled,
       :readonly_enabled, :web_edit_enabled, :pr_close_issue_enabled,
-      :forbid_force_push
+      :forbid_force_push, :outdate_pr_rereview
     )
   end
 

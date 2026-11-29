@@ -398,7 +398,10 @@
     tags: [Pull requests]
     operationId: listPullRequestReviews
     summary: List pull request reviews
-    description: Verdict of each assigned reviewer, in the order reviewers were added.
+    description: |
+      Submitted reviews, oldest first. Reviews are only ever added; the
+      current verdict of each assigned reviewer is in the pull request's
+      `reviewers`.
     x-required-scope: pull_request:read
     parameters:
       - $ref: '#/components/parameters/NamespacePath'
@@ -433,11 +436,12 @@
     operationId: submitPullRequestReview
     summary: Submit a review
     description: |
-      Same as the Web "Finish your review": `approve` or `request_changes`
-      sets the current user's verdict, `comment` only posts `body`. Only an
-      assigned reviewer other than the author may review an open pull request
-      (403 otherwise); a verdict that was already given cannot be changed
-      (422).
+      Same as the Web "Finish your review": adds a review. `approve` or
+      `request_changes` becomes the current user's verdict (any earlier one
+      is superseded), `comment` requires `body` and leaves the verdict as it
+      is. Only an assigned reviewer other than the author may review an open
+      pull request (403 otherwise). A verdict for an older `commit_id` answers
+      409 with the current head.
     x-required-scope: pull_request:write
     parameters:
       - $ref: '#/components/parameters/NamespacePath'
@@ -451,7 +455,7 @@
             $ref: '#/components/schemas/ReviewInput'
     responses:
       '200':
-        description: The current user's review with its verdict
+        description: The new review
         content:
           application/json:
             schema:
@@ -462,5 +466,7 @@
         $ref: '#/components/responses/Forbidden'
       '404':
         $ref: '#/components/responses/NotFound'
+      '409':
+        $ref: '#/components/responses/Conflict'
       '422':
         $ref: '#/components/responses/ValidationFailed'

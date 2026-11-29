@@ -46,12 +46,12 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
     blocked = Repos::PullRequests::MergeService.new(approval_repo, administrator, merge_type: 'merge').call(pull)
     refute blocked.success?, "an unapproved PR must not merge: #{blocked.message}"
     pull.reload
-    assert pull.need_check?, "state=#{pull.check_state}, current=#{pull.current_check_state}, poll=#{pull.review_poll_passed?}, branch=#{pull.target_branch}, policy=#{pull.current_protection_policy&.attributes}, required=#{pull.required_review_num}, reviewers=#{pull.pr_reviewers.reviewers.map { |r| [r.user_id, r.result, r.approved?, r.code_owner?] }}"
+    assert pull.need_check?, "state=#{pull.check_state}, current=#{pull.current_check_state}, poll=#{pull.review_poll_passed?}, branch=#{pull.target_branch}, policy=#{pull.current_protection_policy&.attributes}, required=#{pull.required_review_num}, verdicts=#{pull.review_verdicts}"
 
     review = api_post("#{api_base(approval_repo)}/pulls/#{pull.iid}/reviews",
                       { event: 'approve', body: 'Approved for merge' }, token: token_for(bob))
     assert_status 200, review
-    assert_equal 'approved', review.json['result']
+    assert_equal 'approved', review.json['state']
     assert pull.reload.already_check?
 
     merged = Repos::PullRequests::MergeService.new(approval_repo, administrator, merge_type: 'merge').call(pull)
@@ -80,14 +80,14 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
     assert owner_review.code_owner_duty.present?
 
     blocked = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(pull)
-    refute blocked.success?, "a pending code owner review must block merge: #{blocked.message}; state=#{pull.reload.check_state}, current=#{pull.current_check_state}, already=#{pull.already_check?}, poll=#{pull.review_poll_passed?}, owner_reviewers=#{pull.code_owner_pr_reviewers.map { |r| [r.user_id, r.result, r.approved?, r.code_owner_duty&.file_path] }}"
+    refute blocked.success?, "a pending code owner review must block merge: #{blocked.message}; state=#{pull.reload.check_state}, current=#{pull.current_check_state}, already=#{pull.already_check?}, poll=#{pull.review_poll_passed?}, verdicts=#{pull.review_verdicts}"
     pull.reload
-    assert pull.need_check?, "state=#{pull.check_state}, current=#{pull.current_check_state}, poll=#{pull.review_poll_passed?}, require_check=#{pull.require_check?}, branch=#{pull.target_branch}, policy=#{pull.current_protection_policy&.attributes}, owner_reviewers=#{pull.code_owner_pr_reviewers.map { |r| [r.user_id, r.result, r.code_owner_duty&.file_path] }}"
+    assert pull.need_check?, "state=#{pull.check_state}, current=#{pull.current_check_state}, poll=#{pull.review_poll_passed?}, require_check=#{pull.require_check?}, branch=#{pull.target_branch}, policy=#{pull.current_protection_policy&.attributes}, verdicts=#{pull.review_verdicts}"
 
     review = api_post("#{api_base(repo)}/pulls/#{pull.iid}/reviews",
                       { event: 'approve', body: 'Code owner approved' }, token: token_for(bob))
     assert_status 200, review
-    assert_equal 'approved', review.json['result']
+    assert_equal 'approved', review.json['state']
 
     merged = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(pull)
     assert merged.success?, "code owner approval did not unblock merge: #{merged.message}"

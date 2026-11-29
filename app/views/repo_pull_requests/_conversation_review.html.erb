@@ -1,0 +1,30 @@
+<%# locals: review (Hash from ConversationService — item_kind 'review')
+    One submitted review: who, the verdict and the head it was given for
+    ("reviewed at", information only), then its summary note. A superseded
+    verdict (a later one of the same reviewer replaced it) is marked; a
+    dismissal names who withdrew whose verdict. %>
+<% icons = { 'approved' => :check_circle, 'changes_requested' => :error_warning, 'commented' => :comment, 'dismissed' => :user_remove } %>
+<% author = review[:author] %>
+<div id="review_<%= review[:id] %>" class="space-y-3">
+  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-1 text-sm text-gray-500">
+    <%= remix_icon(icons.fetch(review[:state], :comment), extra_class: 'text-base flex-shrink-0') %>
+    <span>
+      <% if review[:state] == 'dismissed' %>
+        <%= t('repos.pull_requests.show.review_entry.dismissed_html',
+              actor: review[:dismissed_by]&.name.to_s, reviewer: author&.name.to_s) %>
+      <% else %>
+        <%= t("repos.pull_requests.show.review_entry.#{review[:state]}_html", reviewer: author&.name.to_s) %>
+      <% end %>
+    </span>
+    <% if review[:short_head_sha].present? %>
+      <span class="font-mono text-xs text-gray-400"><%= t('repos.pull_requests.show.review_entry.reviewed_at', sha: review[:short_head_sha]) %></span>
+    <% end %>
+    <% if review[:superseded] %>
+      <span class="text-xs text-gray-400 border border-gray-200 rounded px-1.5 py-0.5"><%= t('repos.pull_requests.show.review_entry.superseded') %></span>
+    <% end %>
+    <span class="text-gray-400">&middot; <%= local_time_tag(Time.zone.at(review[:created_at]), format: :relative) %></span>
+  </div>
+  <% if review[:note] %>
+    <%= render 'repo_pull_requests/conversation_note', note: review[:note] %>
+  <% end %>
+</div>

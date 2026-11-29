@@ -6,7 +6,7 @@ module PullRequestCallbacks
   included do
     before_save  :normalize_fields
     before_save  :sync_state_int
-    after_create :record_creator_and_activity
+    after_create :record_create_activity
     after_save   :process_labels_and_changes
     after_update :log_title_and_body_changes
     after_destroy :cleanup_after_destroy
@@ -25,8 +25,7 @@ module PullRequestCallbacks
     self.state_int = PullRequest::STATE_INT[state] if state_changed?
   end
 
-  def record_creator_and_activity
-    pr_reviewers.find_or_create_by(role: PrReviewer::CREATOR, user_id: author_id)
+  def record_create_activity
     Events::Factory.create_activity(self, Event.determine_action(self))
   end
 

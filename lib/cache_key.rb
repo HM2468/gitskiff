@@ -40,10 +40,6 @@ module CacheKey
     "ticket:#{ticket_id}:collaborators"
   end
 
-  def pr_reviews(pull_request_id)
-    "pr:#{pull_request_id}:reviews"
-  end
-
   def pr_ref_ids(pull_request_id)
     "pr:#{pull_request_id}:ref_ids"
   end

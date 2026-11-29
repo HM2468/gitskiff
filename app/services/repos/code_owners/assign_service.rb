@@ -40,7 +40,7 @@ module Repos
       def sync_owner_reviewers
         code_owners.each do |owner|
           user   = owner[:user]
-          reviewer = @pull_request.pr_reviewers.reviewers.find_by(user_id: user.id)
+          reviewer = @pull_request.pr_reviewers.find_by(user_id: user.id)
 
           unless reviewer
             reviewer = @pull_request.add_reviewer(user.id, is_code_owner: true, notify: @notify)
@@ -53,7 +53,7 @@ module Repos
       def revoke_stale_owners
         current_owner_ids = code_owners.map { |o| o[:user].id }
 
-        @pull_request.pr_reviewers.reviewers.each do |reviewer|
+        @pull_request.pr_reviewers.each do |reviewer|
           next if reviewer.code_owner_duty.blank?
           next if current_owner_ids.include?(reviewer.user_id)
 
@@ -64,7 +64,7 @@ module Repos
       def refresh_check_state
         case @pull_request.check_state&.to_sym
         when :check_off
-          @pull_request.start_check! if @pull_request.code_owner_pr_reviewers.pendings.any?
+          @pull_request.start_check! unless @pull_request.code_owners_approved?
         when :check_pending
           @pull_request.stop_check! if @pull_request.review_poll_passed?
         when :check_approved

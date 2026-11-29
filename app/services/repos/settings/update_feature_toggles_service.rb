@@ -14,7 +14,8 @@ module Repos
         forbid_force_push:      AC::REPO_TOGGLE_FORBID_PUSH,
         readonly_enabled:       AC::REPO_TOGGLE_READONLY_FILES,
         web_edit_enabled:       AC::REPO_TOGGLE_WEB_EDIT,
-        pr_close_issue_enabled: AC::REPO_TOGGLE_PR_CLOSE_ISSUE
+        pr_close_issue_enabled: AC::REPO_TOGGLE_PR_CLOSE_ISSUE,
+        outdate_pr_rereview:    AC::REPO_TOGGLE_PR_REREVIEW
       }.freeze
 
       def call
@@ -26,6 +27,7 @@ module Repos
           repo.save!
           write_toggle_logs(changes)
         end
+        refresh_open_pull_requests if changes.key?(:outdate_pr_rereview)
         success
       rescue => e
         error(e.message)
@@ -39,6 +41,15 @@ module Repos
           old_val = repo.public_send(field)
           hash[field] = { old: old_val, new: new_val } if new_val != old_val
         end
+      end
+
+      # Verdicts are computed, so the toggle applies at once to open pull
+      # requests: on, reviews of an older head stop counting; off, they count
+      # again. Their cached check_state follows (like a protection policy change).
+      def refresh_open_pull_requests
+        repo.pull_requests.active.find_each(&:sync_check_state!)
+      rescue => e
+        Gitskiff::AppLogger.error("#{self.class.name}#refresh_open_pull_requests error: #{e.message}")
       end
 
       def write_toggle_logs(changes)

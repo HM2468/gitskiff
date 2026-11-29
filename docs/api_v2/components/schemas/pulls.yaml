@@ -127,7 +127,7 @@ PullRequestDetail:
         reviewers:
           type: array
           items:
-            $ref: '#/components/schemas/Review'
+            $ref: '#/components/schemas/Reviewer'
         html_url:
           type: string
 
@@ -145,26 +145,55 @@ Label:
     description:
       type: [string, 'null']
 
-Review:
+Reviewer:
   type: object
-  description: An assigned reviewer's verdict
-  required: [id, result, user]
+  description: |
+    An assigned reviewer and their current verdict. The verdict is computed
+    from the reviewer's reviews: their latest `approved` or
+    `changes_requested` review counts, a `commented` one never does, and a
+    dismissed latest review means no verdict. When the repository requires
+    re-review after new commits, only a review for the current head counts.
+  required: [id, code_owner, verdict, user]
   properties:
     id:
       type: integer
-    result:
-      type: string
-      enum: [pending, approved, rejected, abstained]
-    submitted_at:
+    code_owner:
+      type: boolean
+      description: Assigned as a code owner (CODEOWNERS)
+    verdict:
       type: [string, 'null']
-      format: date-time
-      description: When the verdict was given; null while pending
-    created_at:
-      type: string
-      format: date-time
-      description: When the reviewer was assigned
+      enum: [approved, changes_requested, null]
+      description: Null while the reviewer has no counting verdict
     user:
       $ref: '#/components/schemas/UserSummary'
+
+Review:
+  type: object
+  description: One submitted review; reviews are only ever added, never changed
+  required: [id, state, review_head_sha, superseded, submitted_at, user, dismissed_by]
+  properties:
+    id:
+      type: integer
+    state:
+      type: string
+      enum: [approved, changes_requested, commented, dismissed]
+      description: '`dismissed`: `dismissed_by` withdrew the verdict of `user`'
+    review_head_sha:
+      type: [string, 'null']
+      description: The pull request head the review was given against
+    superseded:
+      type: boolean
+      description: A later verdict of the same user replaced this one (always false for `commented`)
+    submitted_at:
+      type: string
+      format: date-time
+    user:
+      $ref: '#/components/schemas/UserSummary'
+    dismissed_by:
+      oneOf:
+        - $ref: '#/components/schemas/UserSummary'
+        - type: 'null'
+      description: Who withdrew the verdict (`dismissed` reviews only)
 
 Comment:
   type: object
@@ -335,3 +364,9 @@ ReviewInput:
     body:
       type: string
       description: Optional review comment (Markdown), posted as a conversation comment
+    commit_id:
+      type: string
+      description: |
+        The head the review is for. `approve` / `request_changes` for an
+        older head answer 409 with the current head in
+        `error.details.head_sha`; omit it to review the current head

@@ -113,7 +113,7 @@ class PullRequest < ActiveRecord::Base
 
   has_many :check_runs, class_name: 'Checks::Run', inverse_of: :pull_request
 
-  has_many :reviewer_users, -> { where(pr_reviewers: { role: PrReviewer::REVIEWER }) }, through: :pr_reviewers, source: :user
+  has_many :reviewer_users, through: :pr_reviewers, source: :user
 
   has_many :related_ticket_links,
            -> { where(source_type: 'PullRequest') },
@@ -249,10 +249,9 @@ class PullRequest < ActiveRecord::Base
   scope :belongs_team, ->(team) { where(pull_requests: { team_id: team.id }) }
   scope :not_in_team,  -> { where(pull_requests: { team_id: 0 }) }
 
-  scope :review_by,     ->(user) { joins(:pr_reviewers).where(pr_reviewers: { role: PrReviewer::REVIEWER, user_id: user.id }) }
-  scope :cared,         ->(user) { joins(:pr_reviewers).where(pr_reviewers: { user_id: user&.id }).distinct }
-  scope :with_role,     ->(uid, role) { joins(:pr_reviewers).where('pr_reviewers.user_id = ? AND pr_reviewers.role = ?', uid, role) }
-  scope :related_to_me,    ->(uid) { joins(:pr_reviewers).where('pr_reviewers.user_id = ? AND pr_reviewers.role IN (?)', uid, [ PrReviewer::CREATOR, PrReviewer::REVIEWER ]).uniq }
+  scope :review_by,     ->(user) { where(id: PrReviewer.where(user_id: user.id).select(:pull_request_id)) }
+  # Authored by the user or assigned to them for review
+  scope :cared,         ->(user) { where(author_id: user&.id).or(where(id: PrReviewer.where(user_id: user&.id).select(:pull_request_id))) }
 
   scope :with_merge_status,     ->(*s) { where(merge_status: s.flatten.map(&:to_s)) }
   scope :with_check_state,      ->(*s) { where(check_state: s.flatten.map { |v| check_states[v.to_s] }) }
@@ -311,7 +310,7 @@ class PullRequest < ActiveRecord::Base
     next unless reviewer_id.present?
 
     all_ids = pull_requests.pluck(:id)
-    opts    = { role: PrReviewer::REVIEWER }
+    opts    = {}
     opts[:user_id] = reviewer_id if reviewer_id.to_i != 0
     ids = pull_requests.joins(:pr_reviewers).where(pr_reviewers: opts).pluck(:id)
     where(id: reviewer_id.to_i == 0 ? all_ids - ids : ids)
@@ -418,8 +417,9 @@ class PullRequest < ActiveRecord::Base
     need_check?
   end
 
+  # Whether anyone has submitted a review (API is_review)
   def review?
-    pr_reviews.where(state: %w[commented approved changes_requested]).exists?
+    pr_reviews.submitted.exists?
   end
 
   # ---------------------------------------------------------------------------
@@ -570,27 +570,6 @@ class PullRequest < ActiveRecord::Base
   end
 
   # ---------------------------------------------------------------------------
-  # Instance methods — reviews
-  # ---------------------------------------------------------------------------
-
-  def reviews_with_state(state, author_id: nil, review_id: nil, sort_by_id: nil)
-    reviews = pr_reviews.to_a
-    reviews.select! do |r|
-      r.state == state &&
-        (author_id.blank? || r.author_id == author_id.to_i) &&
-        (review_id.blank? || r.id == review_id.to_i)
-    end
-
-    if sort_by_id.present?
-      if (self_review = reviews.find { |r| r.author_id == sort_by_id.to_i })
-        reviews.delete(self_review)
-        reviews.unshift(self_review)
-      end
-    end
-    reviews
-  end
-
-  # ---------------------------------------------------------------------------
   # Instance methods — blocking PRs
   # ---------------------------------------------------------------------------
 
@@ -631,8 +610,10 @@ class PullRequest < ActiveRecord::Base
 
   def create_operation_log(type)
     reset_states = []
-    reset_states << 'uncheck' if PullRequest.check_states[check_state] == PASS_STATE ||
-                                  pr_reviewers.reviewers.where(result: 'approved').exists?
+    # 'uncheck': this change voids standing approvals, which only happens
+    # when the repo requires re-review after new commits
+    reset_states << 'uncheck' if repo.outdate_pr_rereview? &&
+                                 (check_state_check_approved? || latest_verdict_reviews.values.any?(&:state_approved?))
     ac = OperateLogs::ActionCode
 
     case type
@@ -655,8 +636,6 @@ class PullRequest < ActiveRecord::Base
       OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_CHANGE_DRAFT)
     when 'cancel_draft'
       OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_CANCEL_DRAFT)
-    when :force_check_pass, 'force_check_pass'
-      OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_FORCE_CHECK_PASS)
     end
   end
 
@@ -673,21 +652,6 @@ class PullRequest < ActiveRecord::Base
   # ---------------------------------------------------------------------------
   # Private: validations
   # ---------------------------------------------------------------------------
-
-  def visible_review_ids(current_user)
-    if current_user.present?
-      pr_reviews.where(
-        'state != :draft_state OR ( author_id = :user_id AND state = :draft_state )',
-        draft_state: PrReview.states[:draft],
-        user_id: current_user.id
-      ).ids
-    else
-      pr_reviews.where(
-        'state != :draft_state',
-        draft_state: PrReview.states[:draft]
-      ).ids
-    end
-  end
 
   private
 

@@ -1,10 +1,6 @@
 module PrReviewable
   extend ActiveSupport::Concern
 
-  def reset_reviewer_results
-    pr_reviewers.update_all(result: 'pending')
-  end
-
   def check_state_validate
     return unless check_state_changed?
     int_val = self.class.check_states[check_state]
@@ -24,23 +20,18 @@ module PrReviewable
 
   def reviewer?(user = nil)
     return false if user.blank?
-    !!pr_reviewers.find_by(user_id: user.id, role: PrReviewer::REVIEWER)
-  end
-
-  def pending_reviewer?(user = nil)
-    return false if user.blank?
-    !!pr_reviewers.find_by(user_id: user.id, role: PrReviewer::REVIEWER, result: 'pending')
+    pr_reviewers.exists?(user_id: user.id)
   end
 
   def add_reviewer(user_id, is_code_owner: false, notify: true)
     return if user_id.blank? || user_id == 0
-    pr_reviewer = pr_reviewers.find_by(user_id:, role: PrReviewer::REVIEWER)
+    pr_reviewer = pr_reviewers.find_by(user_id:)
     return pr_reviewer if pr_reviewer.present?
     user = User.find_by(id: user_id)
     return self.errors.add(:base, 'No such user') unless user.present?
     return self.errors.add(:base, ('User %{name} is not in the repository' % { name: user.username })) unless repo.can_assignee_user_ids.include?(user.id) || user.can?(:setting, self.repo)
 
-    pr_reviewer = pr_reviewers.create(user_id:, role: PrReviewer::REVIEWER)
+    pr_reviewer = pr_reviewers.create(user_id:)
     refresh_check_state!
     if notify
       EventBus.publish('pull_request.review_requested', actor: User.find_by(id: updated_by_id), subject: self, team:, metadata: { target_user_id: user_id })
@@ -56,21 +47,9 @@ module PrReviewable
     pr_reviewer
   end
 
-  def reset_reviewer_result(user)
-    pr_reviewer = pr_reviewers.find_by(user_id: user.id, role: PrReviewer::REVIEWER)
-    return if pr_reviewer.result == 'pending'
-    pr_reviewer.update(user_id: user.id, result: 'pending')
-    refresh_check_state!
-    OperateLogs::Writers.record(
-      self,
-      user: updated_by, action: OperateLogs::ActionCode::PR_RESET_REVIEWER_RESULT,
-      after_change_id: user&.id, reviewer_name: user&.name
-    )
-  end
-
   def sync_reviewers(user_ids, force_remove_code_owner: false)
     user_ids      = Array(user_ids).map(&:to_i)
-    old_reviewers = pr_reviewers.reviewers
+    old_reviewers = pr_reviewers.to_a
 
     delete_user_ids   = []
     real_old_user_ids = []
@@ -89,7 +68,7 @@ module PrReviewable
   # @raise PrReviewer::ForbiddenCancelCodeOwnerReviewer
   def remove_reviewers(user_ids, force_remove_code_owner: false)
     user_ids         = Array(user_ids).map(&:to_i)
-    delete_reviewers = pr_reviewers.includes(:code_owner_duty).reviewers.where(user_id: user_ids)
+    delete_reviewers = pr_reviewers.includes(:code_owner_duty).where(user_id: user_ids)
     delete_user_ids  = delete_reviewers.map do |reviewer|
       raise PrReviewer::ForbiddenCancelCodeOwnerReviewer if reviewer.code_owner_duty.present? && !force_remove_code_owner
       reviewer.user_id
@@ -118,30 +97,45 @@ module PrReviewable
     current_protection_policy&.required_approval_count.to_i
   end
 
-  def review_poll_passed?
-    # Pull requests add reviewers after the parent row is saved. That save can
-    # cache an empty association on this same instance, so query the persisted
-    # reviewer rows directly when deciding whether the gate has passed.
-    all_reviewers = assigned_reviewers
+  # ---------------------------------------------------------------------------
+  # Review verdicts — computed, never stored
+  # ---------------------------------------------------------------------------
+  #
+  # A reviewer's verdict is their latest approved / changes_requested /
+  # dismissed PrReview; commented reviews are remarks and never count, and a
+  # dismissed latest row means "not reviewed". Only assigned reviewers count.
+  # With the repo's outdate_pr_rereview toggle on, a review counts only for
+  # the head it was given against (head_sha: the commit to compare, by
+  # default the one a merge takes, diff_refs.head_sha).
 
-    # GitHub semantics: any standing "request changes" blocks the merge no
-    # matter how many approvals exist. Only the reviewer changing their vote
-    # or an admin dismissing the review lifts the block.
-    return false if all_reviewers.any?(&:rejected?)
-
-    code_owners = all_reviewers.select { |r| r.code_owner? }
-
-    code_owner_passed = check_code_owner_poll?(code_owners)
-    # A branch policy's required count does not shrink when fewer reviewers
-    # happen to be assigned. In particular, an empty reviewer list must not
-    # make a PR with a required approval look approved during creation.
-    reviewers_passed  = all_reviewers.count(&:approved?) >= required_review_num
-
-    code_owner_passed && reviewers_passed
+  # { reviewer user_id => latest verdict PrReview }, one query
+  def latest_verdict_reviews
+    reviewer_ids = PrReviewer.where(pull_request_id: id).select(:user_id)
+    PrReview.where(pull_request_id: id, author_id: reviewer_ids, state: PrReview::VERDICT_STATES)
+            .select('DISTINCT ON (author_id) *').order(:author_id, id: :desc)
+            .index_by(&:author_id)
   end
 
-  def blocking_reviewers
-    pr_reviewers.reviewers.where(result: 'rejected')
+  # { reviewer user_id => 'approved' | 'changes_requested' }; reviewers without
+  # a counting verdict are absent
+  def review_verdicts(head_sha: nil, latest: latest_verdict_reviews)
+    head = (head_sha || diff_refs&.head_sha) if repo.outdate_pr_rereview?
+    latest.each_with_object({}) do |(user_id, review), verdicts|
+      next if review.state_dismissed?
+      next if head && review.review_head_sha != head
+
+      verdicts[user_id] = review.state
+    end
+  end
+
+  def review_poll_passed?(head_sha: nil)
+    gate = review_gate(head_sha:)
+    !gate[:blocked] && gate[:code_owner_passed] && gate[:reviewers_passed]
+  end
+
+  # Assigned reviewers whose verdict is "request changes"
+  def blocking_reviewers(verdicts = review_verdicts)
+    pr_reviewers.where(user_id: verdicts.select { |_, state| state == 'changes_requested' }.keys)
   end
 
   # Single source of truth for who may submit a review (used by both the
@@ -151,7 +145,7 @@ module PrReviewable
     return false if user.blank? || !opened?
     return false if author_id == user.id
 
-    pr_reviewers.reviewers.exists?(user_id: user.id)
+    pr_reviewers.exists?(user_id: user.id)
   end
 
   def require_check?
@@ -159,9 +153,9 @@ module PrReviewable
   end
 
   # check_state is a cached projection of current_check_state (kept for list
-  # filtering); refresh it whenever the policy may have changed.
-  def refresh_check_state!
-    fresh = current_check_state
+  # filtering); refresh it whenever the verdicts or the policy may have changed.
+  def refresh_check_state!(head_sha: nil)
+    fresh = current_check_state(head_sha:)
     if self.class.check_states[check_state] != fresh
       update_columns(check_state: fresh)
       self.check_state = fresh
@@ -169,40 +163,63 @@ module PrReviewable
     fresh
   end
 
-  def check_code_owner_poll?(code_owners)
-    code_owners.count(&:approved?) >= code_owners.count
+  # refresh_check_state!, except that falling out of the approved state goes
+  # through re_check!, which announces pull_request.recheck_requested.
+  def sync_check_state!(head_sha: nil)
+    fresh = current_check_state(head_sha:)
+    if check_state_check_approved? && fresh == PullRequest::NEED_STATE
+      re_check!
+      fresh
+    else
+      refresh_check_state!(head_sha:)
+    end
   end
 
-  def current_check_state
-    all_reviewers = assigned_reviewers
+  def code_owners_approved?(verdicts = review_verdicts)
+    check_code_owner_poll?(assigned_reviewers.select(&:code_owner?), verdicts)
+  end
 
+  def check_code_owner_poll?(code_owners, verdicts)
+    code_owners.all? { |reviewer| verdicts[reviewer.user_id] == 'approved' }
+  end
+
+  def current_check_state(head_sha: nil)
+    gate = review_gate(head_sha:)
     # A standing "request changes" always keeps the PR in the needs-review
     # state, regardless of approval counts or code-owner status.
-    return PullRequest::NEED_STATE if all_reviewers.any?(&:rejected?)
+    return PullRequest::NEED_STATE if gate[:blocked]
 
-    code_owners    = all_reviewers.select(&:code_owner?)
-    code_owner_passed = check_code_owner_poll?(code_owners)
-    reviewers_passed  = all_reviewers.count(&:approved?) >= required_review_num
-    review_pass       = code_owner_passed && reviewers_passed
-    has_code_owner = !code_owners.empty?
-    required       = required_review_num
+    required = required_review_num
+    review_pass = gate[:code_owner_passed] && gate[:reviewers_passed]
+    return PullRequest::NO_NEED_STATE if required.zero? && review_pass && !gate[:has_code_owner]
+    return PullRequest::PASS_STATE if (required > 0 && review_pass) || (required.zero? && gate[:code_owner_passed])
 
-    pass_state = -> {
-      (required > 0 && review_pass) || (required.zero? && code_owner_passed)
-    }
-
-    no_need_state = -> {
-      required.zero? && review_pass && !has_code_owner
-    }
-
-    return PullRequest::NO_NEED_STATE if no_need_state.call
-    return PullRequest::PASS_STATE if pass_state.call
     PullRequest::NEED_STATE
   end
 
   private
 
+  def review_gate(head_sha: nil)
+    reviewers = assigned_reviewers
+    verdicts  = review_verdicts(head_sha:)
+    code_owners = reviewers.select(&:code_owner?)
+    {
+      # GitHub semantics: any standing "request changes" blocks the merge no
+      # matter how many approvals exist
+      blocked:           verdicts.value?('changes_requested'),
+      has_code_owner:    code_owners.any?,
+      code_owner_passed: check_code_owner_poll?(code_owners, verdicts),
+      # A branch policy's required count does not shrink when fewer reviewers
+      # happen to be assigned: an empty reviewer list must not make a PR with
+      # a required approval look approved during creation.
+      reviewers_passed:  verdicts.count { |_, state| state == 'approved' } >= required_review_num
+    }
+  end
+
+  # Pull requests add reviewers after the parent row is saved. That save can
+  # cache an empty association on this same instance, so query the persisted
+  # reviewer rows directly.
   def assigned_reviewers
-    PrReviewer.where(pull_request_id: id, role: PrReviewer::REVIEWER).includes(:code_owner_duty).to_a
+    PrReviewer.where(pull_request_id: id).includes(:code_owner_duty).to_a
   end
 end

@@ -1,10 +1,15 @@
-<%# locals: pull_request
+<%# locals: pull_request, head_sha
     GitHub-style "Finish your review" popup: optional summary comment plus a
     verdict (comment / approve / request changes). Only rendered for assigned
-    reviewers who are not the PR author (see show.html.erb guard). %>
+    reviewers who are not the PR author (see show.html.erb guard).
+    head_sha is the head this page shows: the review is for it. If new
+    commits arrived meanwhile the server answers 409 and the stale dialog
+    asks to confirm reviewing the new head (ReviewSubmitService). %>
 <% ns, rp = params[:namespace], params[:repo_path] %>
 <div data-controller="pr-review-submit"
-     data-pr-review-submit-url-value="<%= repo_pull_request_review_submit_path(ns, rp, iid: pull_request.iid) %>">
+     data-pr-review-submit-url-value="<%= repo_pull_request_review_submit_path(ns, rp, iid: pull_request.iid) %>"
+     data-pr-review-submit-head-sha-value="<%= head_sha %>"
+     data-pr-review-submit-compare-url-value="<%= repo_compare_path(ns, rp, '__FROM__...__TO__') %>">
   <button type="button" class="btn btn-sm btn-primary"
           data-action="click->pr-review-submit#open">
     <%= t('repos.pull_requests.show.review.submit_review') %>
@@ -61,6 +66,24 @@
       <button type="button" class="btn btn-md btn-primary" data-pr-review-submit-target="submit"
               data-action="click->pr-review-submit#submit">
         <%= t('repos.pull_requests.show.review.submit_review') %>
+      </button>
+    </div>
+  </dialog>
+
+  <%# New commits since this page loaded: confirm the review is for them %>
+  <dialog data-pr-review-submit-target="staleDialog"
+          data-action="click->pr-review-submit#backdropCloseStale"
+          class="m-auto rounded-2xl shadow-xl border border-gray-200 p-0 w-full max-w-sm text-left backdrop:bg-black/40">
+    <div class="px-6 pt-6 pb-2">
+      <h3 class="section-title mb-3"><%= t('repos.pull_requests.show.review.stale_title') %></h3>
+      <p class="text-sm text-gray-700" data-pr-review-submit-target="staleMessage"></p>
+    </div>
+    <div class="px-6 py-4 flex flex-wrap justify-end gap-3">
+      <a class="btn btn-secondary btn-md" target="_blank" rel="noopener" data-pr-review-submit-target="staleCompare">
+        <%= t('repos.pull_requests.show.review.stale_view_commits') %>
+      </a>
+      <button type="button" class="btn btn-primary btn-md" data-action="click->pr-review-submit#confirmStale">
+        <%= t('repos.pull_requests.show.review.stale_submit') %>
       </button>
     </div>
   </dialog>

@@ -242,13 +242,18 @@ class PullsIntegrationTest < IntegrationTests::TestCase
     assert_equal ids.sort, ids, 'oldest first'
   end
 
-  def test_reviews_match_detail_reviewers
+  def test_reviews_list_submitted_reviews_and_detail_reviewers_carry_verdicts
     resp = api_get("#{base}/#{a_pull['iid']}/reviews", per_page: 100)
     assert_status 200, resp
     assert_paginated resp
     assert_matches_spec resp, :get, "#{PULL}/reviews"
 
-    assert_equal detail['reviewers'].size, resp.header('x-total-count').to_i
+    pull = PullRequest.find(a_pull['id'])
+    assert_equal pull.pr_reviews.submitted.count, resp.header('x-total-count').to_i
+    verdicts = pull.review_verdicts
+    detail['reviewers'].each do |reviewer|
+      assert_equal verdicts[reviewer.dig('user', 'id')], reviewer['verdict']
+    end
   end
 
   # --- writes ------------------------------------------------------------
@@ -378,34 +383,48 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_assigned_reviewer_can_comment_approve_and_request_changes
-    actions = OperateLogs::ActionCode
     with_pull(reviewer_ids: [ bob.id ]) do |pull|
       url = "#{sandbox}/#{pull['iid']}/reviews"
+      record = PullRequest.find(pull['id'])
       comment = api_post(url, { event: 'comment', body: 'I left a review note.' }, token: token_for(bob))
       assert_status 200, comment
       assert_matches_spec comment, :post, "#{PULL}/reviews"
-      assert_equal 'pending', comment.json['result']
-      assert PullRequest.find(pull['id']).operate_logs.exists?(user_id: bob.id, state_type: actions::PR_REVIEW_COMMENTED)
-      assert Comment.exists?(repo_id: sandbox_repo.id, target: PullRequest.find(pull['id']),
-                             author: bob, body: 'I left a review note.')
-    end
+      assert_equal 'commented', comment.json['state']
+      summary = Comment.find_by!(repo_id: sandbox_repo.id, target: record, author: bob, body: 'I left a review note.')
+      assert_equal summary.id, record.pr_reviews.find(comment.json['id']).root_comment_id
+      assert_nil record.review_verdicts[bob.id], 'a comment is no verdict'
 
-    with_pull(reviewer_ids: [ bob.id ]) do |pull|
-      approved = api_post("#{sandbox}/#{pull['iid']}/reviews", { event: 'approve' }, token: token_for(bob))
+      approved = api_post(url, { event: 'approve' }, token: token_for(bob))
       assert_status 200, approved
       assert_matches_spec approved, :post, "#{PULL}/reviews"
-      assert_equal 'approved', approved.json['result']
-      assert PullRequest.find(pull['id']).operate_logs.exists?(user_id: bob.id, state_type: actions::PR_CHECK_PASS)
-    end
+      assert_equal 'approved', approved.json['state']
+      refute approved.json['superseded']
+      assert_equal record.diff_refs.head_sha, approved.json['review_head_sha']
+      assert_equal 'approved', record.review_verdicts[bob.id]
 
-    with_pull(reviewer_ids: [ bob.id ]) do |pull|
-      changes = api_post("#{sandbox}/#{pull['iid']}/reviews",
-                         { event: 'request_changes', body: 'Please revise this.' }, token: token_for(bob))
+      changes = api_post(url, { event: 'request_changes', body: 'Please revise this.' }, token: token_for(bob))
       assert_status 200, changes
-      assert_matches_spec changes, :post, "#{PULL}/reviews"
-      assert_equal 'rejected', changes.json['result']
-      assert PullRequest.find(pull['id']).operate_logs.exists?(user_id: bob.id, state_type: actions::PR_REVIEW_CHANGES_REQUESTED)
-      assert PullRequest.find(pull['id']).blocking_reviewers.exists?(user_id: bob.id)
+      assert_equal 'changes_requested', changes.json['state']
+      assert record.blocking_reviewers.exists?(user_id: bob.id), 'request changes straight after approving'
+
+      listed = api_get(url, per_page: 100)
+      assert_matches_spec listed, :get, "#{PULL}/reviews"
+      assert_equal [ false, true, false ], listed.json.map { |r| r['superseded'] }, 'the approval is superseded'
+    end
+  end
+
+  def test_review_for_an_older_commit_id_answers_409
+    with_pull(reviewer_ids: [ bob.id ]) do |pull|
+      url = "#{sandbox}/#{pull['iid']}/reviews"
+      head = PullRequest.find(pull['id']).diff_refs.head_sha
+      stale = api_post(url, { event: 'approve', commit_id: '0' * 40 }, token: token_for(bob))
+      assert_error stale, 409, 'conflict'
+      assert_matches_spec stale, :post, "#{PULL}/reviews"
+      assert_equal [ head ], stale.json.dig('error', 'details', 'head_sha')
+
+      fresh = api_post(url, { event: 'approve', commit_id: head }, token: token_for(bob))
+      assert_status 200, fresh
+      assert_equal head, fresh.json['review_head_sha']
     end
   end
 

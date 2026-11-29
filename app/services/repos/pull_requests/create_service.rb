@@ -79,7 +79,6 @@ module Repos
 
         # Initial reviewers are notified by pull_request.created
         reviewer_ids.uniq.each { |uid| pull_request.add_reviewer(uid, notify: false) }
-        pull_request.pr_reviewers.find_or_create_by(role: PrReviewer::CREATOR, user_id: current_user.id)
       end
 
       # Code owners are notified by pull_request.created, like initial reviewers

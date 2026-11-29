@@ -84,7 +84,7 @@ module Repos
         policy = BranchProtectionPolicy.resolve_for(pull_request.repo, target_branch)
         return unless policy.present?
 
-        current_members = pull_request.pr_reviewers.reviewers.index_by(&:user_id)
+        current_members = pull_request.pr_reviewers.index_by(&:user_id)
         new_members     = policy.members.where(permission_type: %w[reviewer maintainer]).index_by(&:user_id)
 
         delete_ids = current_members.keys - new_members.keys

@@ -157,7 +157,7 @@ module Repos
           return scope unless @opts[:reviewer_id].present?
 
           @params_can_cached = false
-          scope.with_role(@opts[:reviewer_id], PrReviewer::REVIEWER)
+          scope.where(id: PrReviewer.where(user_id: @opts[:reviewer_id]).select(:pull_request_id))
         end
 
         def apply_mention(scope)

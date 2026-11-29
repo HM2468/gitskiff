@@ -1613,15 +1613,9 @@ zh-CN:
         yours: 我的
       title: 分支
     commits:
+      all_users: 所有用户
       clear_author: 清除提交者筛选
       clear_ref: 返回默认分支
-      graph:
-        invalid_cursor: 这一页提交图已不可用，请刷新页面后重试。
-        list: 列表
-        ref_not_found: 分支或标签不存在。
-        title: 提交图
-        view: 提交历史视图
-      all_users: 所有用户
       commits_on: "%{date} 的提交"
       committed_at_html: 提交于 %{time}
       copy_sha: 复制完整 SHA
@@ -1633,6 +1627,12 @@ zh-CN:
         not_on_branch: 只能在分支上创建或更新文件。
         update_failed: 更新失败，请重试。
       find_user: 搜索用户…
+      graph:
+        invalid_cursor: 这一页提交图已不可用，请刷新页面后重试。
+        list: 列表
+        ref_not_found: 分支或标签不存在。
+        title: 提交图
+        view: 提交历史视图
       merge: 合并
       no_commits: 没有找到提交记录
       no_commits_desc: 请尝试调整过滤条件。
@@ -1972,7 +1972,6 @@ zh-CN:
         block_added_html: "%{user_link} 添加了依赖的 Pull Request %{pr_ref}"
         block_removed_html: "%{user_link} 移除了依赖的 Pull Request %{pr_ref}"
         cancel_draft_html: "%{user_link} 取消了草稿设置"
-        cancel_review: 取消审核
         changed_target_branch_html: "%{user_link} 修改了目标分支%{suffix}"
         closed: "%{user_link} 关闭了此 Pull Request"
         codeowner: CODEOWNER
@@ -1980,7 +1979,6 @@ zh-CN:
         deleted_user: "%{name}（已删除）"
         dismissed_review_html: "%{user_link} 撤销了 %{subject_link} 的审核"
         force_pushed_html: "%{user_link} 强制推送了代码%{suffix}"
-        general_reviewer: 普通审核人
         linked_ticket_html: "%{user_link} 关联了 %{ticket}"
         merge_method:
           auto_merge: 自动合并
@@ -1989,20 +1987,16 @@ zh-CN:
           squash: 扁平合并
         merged: "%{user_link} 合并了此 Pull Request"
         merged_with_method: "%{user_link} 合并了此 Pull Request（%{method}）"
-        primary_reviewer: 主审核人
         pushed_html: "%{user_link} 推送了代码%{suffix}"
         removed_label_html: "%{user_link} 移除了标签 %{label}"
         reopened: "%{user_link} 重新打开了此 Pull Request%{suffix}"
-        reset_reviewer_html: 将 %{user_link} 重置为待审核。
         reset_state:
           uncheck: 待审核
         reset_suffix: "，并重置为%{states}"
-        review_completed_html: "%{user_link} 完成了审核"
         review_approved_html: "%{user_link} 批准了此拉取请求"
         review_changes_requested_html: "%{user_link} 请求修改"
         review_commented_html: "%{user_link} 留下了审核评论"
-        review_completed_scored_html: "%{user_link}，%{role}审核完成，Pull Request 得分：%{operator}%{score}"
-        review_passed_scored_html: "%{user_link}，%{role}审核通过，Pull Request 得分：%{operator}%{score}"
+        review_completed_html: "%{user_link} 完成了审核"
         set_as_draft_html: "%{user_link} 将其设为草稿"
         set_codeowner_html: "%{user_link} 将 %{subject_link} 设为%{codeowner}"
         unassigned_reviewer_html: "%{user_link} 取消了 %{subject_link} 的审核任务"
@@ -2011,25 +2005,17 @@ zh-CN:
         updated_description_html: "%{user_link} 更新了描述"
         updated_title_html: "%{user_link} 更新了标题"
       review:
-        accept_failed: "%{action} 失败：%{detail}"
-        accepted: "%{action} 已通过。"
-        cannot_force_rejected: "%{action} 失败 — 您已拒绝此 PR，无法强制通过。"
         comment_required: 提交前请先填写评论内容。
-        completed: "%{action} 已完成。"
         dismiss: 撤销评审
         dismiss_not_found: 该用户不是此合并请求的评审人。
         dismiss_pending: 该评审人尚未提交评审结果。
-        dismiss_permission: 只有仓库管理员可以撤销评审。
+        dismiss_permission: 只有评审人本人或仓库管理员可以撤销这条评审。
         dismissed: 已撤销 %{name} 的评审。
-        neutral_failed: "%{action} 失败：%{detail}"
-        no_permission: "%{action} 失败 — 您没有操作权限。"
-        reject_failed: "%{action} 失败：%{detail}"
-        reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
-        reset_permission: 无法撤销 %{action} — 只有操作者本人可以撤销。
-        reset_success: "%{action} 已成功撤销。"
-        changes_requested: 已请求修改。
+        stale_head: 这个 Pull Request 有新的提交（%{from} → %{to}）。确认对最新代码提交评审？
         submit_not_reviewer: 只有该合并请求的评审人才能提交评审，且不能评审自己创建的合并请求。
-        submitted: 评审已提交。
+        submitted_approved: 你已批准这些修改。
+        submitted_changes_requested: 你已请求修改。
+        submitted_commented: 评审已提交。
       show:
         close: 关闭合并请求
         close_success: 合并请求已关闭。
@@ -2079,8 +2065,19 @@ zh-CN:
           placeholder: 对这一行发表评论…
           reply_placeholder: 回复…
           reply_submit: 回复
+          stale_submit: 仍然提交
+          stale_title: 打开页面后有新的提交
+          stale_view_commits: 查看新提交
           submit: 添加评论
           submit_review: 提交评审
+        review_entry:
+          approved_html: "<strong>%{reviewer}</strong> 批准了这些修改"
+          changes_requested_html: "<strong>%{reviewer}</strong> 请求修改"
+          commented_html: "<strong>%{reviewer}</strong> 发表了评审"
+          dismissed_html: "<strong>%{actor}</strong> 撤销了 <strong>%{reviewer}</strong>
+            的评审"
+          reviewed_at: 评审于 %{sha}
+          superseded: 已被新评审取代
         show_resolved: 展开已解决
         sidebar:
           edit_labels: 设置标签
@@ -2088,7 +2085,10 @@ zh-CN:
           labels: 标签
           no_labels: 暂无
           no_reviewers: 暂无评审人
+          reviewed_at: 评审于 %{sha}
           reviewers: 评审人
+          verdict_approved: 已批准
+          verdict_changes_requested: 请求修改
         state:
           closed: 已关闭
           draft: 草稿
@@ -2305,6 +2305,9 @@ zh-CN:
         forbid_force_push_hint: 拒绝对该仓库所有分支的强制推送。
         issue: 议题
         issue_hint: 启用该仓库的议题跟踪功能。
+        outdate_pr_rereview: 新提交后需要重新评审
+        outdate_pr_rereview_hint: 评审只对给出时的提交有效：有新的推送（包括 rebase、合并目标分支）后，所有评审人需要重新评审。切换后立即作用于进行中的
+          Pull Request。
         pr_close_issue: PR 自动关闭 Issue
         pr_close_issue_hint: Pull Request 合并后自动关闭关联的 Issue。
         pull_requests: Pull Request

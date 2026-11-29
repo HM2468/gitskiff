@@ -57,6 +57,11 @@ class RepoPullRequestsController < RepoResourceController
     @can_update = can?(current_user, :update, @pull_request)
     @can_merge  = can?(current_user, :accept_pr, @pull_request)
     @can_review = @pull_request.can_review?(current_user)
+    # Computed verdicts (one query) for the reviewer sidebar, and the head
+    # this page shows: the review form submits for it (ReviewSubmitService)
+    @latest_verdict_reviews = @pull_request.latest_verdict_reviews
+    @review_verdicts = @pull_request.review_verdicts(latest: @latest_verdict_reviews)
+    @review_head_sha = @pull_request.diff_refs&.head_sha
     @diff_view  = params[:view].presence&.to_sym == :split ? :split : :unified
 
     @can_edit_reviewers = @can_update && current_user.can_change_pr_reviewer?(@pull_request)

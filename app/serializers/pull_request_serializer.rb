@@ -76,7 +76,7 @@ class PullRequestSerializer
     attribute(:labels) do |o|
       o.labels.map { |l| { id: l.id, name: l.name, color: l.color, description: l.description } }
     end
-    attribute(:reviewers) { |o| ReviewSerializer.new(o.pr_reviewers.select(&:reviewer?)).to_h }
+    attribute(:reviewers) { |o| ReviewerSerializer.new(o.pr_reviewers.to_a, params: { verdicts: o.review_verdicts }).to_h }
     attribute(:html_url)  { |o| repo_html_url(o.repo, "/pull/#{o.iid}") }
   end
 end

@@ -184,9 +184,9 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
 
     pr = IntegrationTests::Fixtures.pull_request(repo, title: "itest #{prefix} pr", user: administrator,
                                                        reviewers: [ carol ]) # requested reviewer is overridden below
-    assert_equal [ alice.id, bob.id ].sort, pr.pr_reviewers.reviewers.pluck(:user_id).sort,
+    assert_equal [ alice.id, bob.id ].sort, pr.pr_reviewers.pluck(:user_id).sort,
                  'the reviewer/maintainer policy members become the reviewer set regardless of the requested reviewer_ids'
-    refute_includes pr.pr_reviewers.reviewers.pluck(:user_id), carol.id
+    refute_includes pr.pr_reviewers.pluck(:user_id), carol.id
   ensure
     policy&.destroy
   end

@@ -71,11 +71,15 @@ module Repos
 
       private
 
-      # 'PrReview' has no production write path (see
-      # PullRequests::ReviewsController#submit) — excluded rather than
-      # rendering a half-built GitHub-style pending-review entry.
+      # Notes, operate logs and submitted reviews. A review's summary is a
+      # regular comment with its own conversation row; it is shown inside the
+      # review entry, so that row is left out here (draft reviews too).
       def visible_conversations
-        @pull_request.conversations.where(resource_object_type: %w[Comment OperateLog])
+        reviews = @pull_request.pr_reviews
+        hidden = @pull_request.conversations
+                              .where(resource_object_type: 'Comment', resource_object_id: reviews.where.not(root_comment_id: nil).select(:root_comment_id))
+                              .or(@pull_request.conversations.where(resource_object_type: 'PrReview', resource_object_id: reviews.state_draft.select(:id)))
+        @pull_request.conversations.where(resource_object_type: %w[Comment OperateLog PrReview]).where.not(id: hidden.select(:id))
       end
 
       def diff_position_items
@@ -86,10 +90,9 @@ module Repos
           diff_position = diff_positions_by_id[conversation.resource_object_id]
           next if diff_position.nil?
 
-          # Comments attached to a PrReview (pr_review_id present) belong to
-          # the 'PrReview' conversation entry, which is excluded above —
-          # exclude them here too so a shared diff_position thread doesn't
-          # leak review-only comments into the plain diff-position rendering.
+          # Comments attached to a PrReview (pr_review_id present: pending
+          # inline comments, not written yet) belong to their review, not to
+          # the plain diff-position rendering.
           visible_comments = diff_position.comments.reject { |c| c.for_pr_review? || @draft_review_comment_ids.include?(c.id) }
           root_comments = pr_root_comments(visible_comments)
           next if root_comments.empty?
@@ -107,6 +110,8 @@ module Repos
 
         comments_by_id     = preload_comments(grouped_ids['Comment'])
         operate_logs_by_id = preload_operate_logs(grouped_ids['OperateLog'])
+        reviews_by_id      = preload_reviews(grouped_ids['PrReview'])
+        summaries_by_id    = preload_comments(reviews_by_id.values.filter_map(&:root_comment_id))
 
         conversations.filter_map do |conversation|
           case conversation.resource_object_type
@@ -123,6 +128,11 @@ module Repos
             next if log.nil?
 
             as_operate_log_conversion(log)
+          when 'PrReview'
+            review = reviews_by_id[conversation.resource_object_id]
+            next if review.nil?
+
+            as_review_conversion(review, summaries_by_id[review.root_comment_id])
           end
         end
       end
@@ -153,6 +163,36 @@ module Repos
         @pull_request.diff_positions.where(id: ids)
                      .includes(comments: [ :author, :repo, :diff_position, :pr_review ])
                      .index_by(&:id)
+      end
+
+      def preload_reviews(ids)
+        return {} if ids.blank?
+
+        @pull_request.pr_reviews.where(id: ids).includes(:author, :dismissed_by).index_by(&:id)
+      end
+
+      # A review entry: who, which verdict, for which head, plus the summary
+      # note (with its replies) when there is one. superseded: a later
+      # verdict of the same author replaced it (computed, never stored).
+      def as_review_conversion(review, summary)
+        @latest_verdict_ids ||= PrReview.latest_verdict_ids(@pull_request.id)
+        note = nil
+        if summary
+          root, replies = summary
+          note = as_pr_conversion_comment(root)
+          note[:descendants] = replies.map { |c| as_pr_conversion_comment(c) }
+        end
+        {
+          item_kind: 'review',
+          id: review.id,
+          created_at: review.created_at.to_i,
+          state: review.state,
+          author: review.author,
+          dismissed_by: review.dismissed_by,
+          short_head_sha: review.short_head_sha,
+          superseded: PrReview::VERDICT_STATES.include?(review.state) && !@latest_verdict_ids.include?(review.id),
+          note:
+        }
       end
 
       def preload_operate_logs(ids)

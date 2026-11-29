@@ -67,6 +67,7 @@ module IntegrationPlan
           integration/knowledge_bases/file_service_test.rb
           integration/knowledge_bases/entries_web_test.rb
           integration/pulls/web_review_merge_test.rb
+          integration/pulls/review_verdicts_test.rb
           integration/accounts/public_pages_test.rb
           integration/pulls/web_pages_test.rb
           integration/namespaces/web_test.rb

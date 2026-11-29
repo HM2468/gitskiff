@@ -3,6 +3,8 @@
 <% case item[:item_kind] %>
 <% when 'note' %>
   <%= render 'repo_pull_requests/conversation_note', note: item %>
+<% when 'review' %>
+  <%= render 'repo_pull_requests/conversation_review', review: item %>
 <% when 'operate_log' %>
   <div class="flex items-center gap-2 px-4 py-1 text-sm text-gray-500" id="operate_log_<%= item[:id] %>">
     <% if UiIconsHelper::SVG_ICONS.key?(item[:icon]) %>

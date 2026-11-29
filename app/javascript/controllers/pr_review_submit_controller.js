@@ -2,11 +2,14 @@ import { Controller } from "@hotwired/stimulus"
 import { showFlash } from "flash"
 
 // GitHub-style "Finish your review" dialog (see _review_submit_dialog).
-// Posts the summary comment + verdict to reviews#submit, then reloads so
-// the timeline and review bar re-render server-side.
+// Posts the summary comment + verdict to reviews#submit for the head this
+// page shows (headSha), then reloads so the timeline and review bar re-render
+// server-side. If new commits arrived meanwhile the server answers 409 with
+// the current head: the stale dialog asks to confirm, and confirming submits
+// again for that head (which the server compares once more).
 export default class extends Controller {
-  static targets = ["dialog", "event", "submit"]
-  static values = { url: String }
+  static targets = ["dialog", "event", "submit", "staleDialog", "staleMessage", "staleCompare"]
+  static values = { url: String, headSha: String, compareUrl: String }
 
   #body() {
     return this.element.querySelector('textarea[name="review[body]"]')?.value?.trim() || ""
@@ -24,11 +27,31 @@ export default class extends Controller {
     if (event.target === this.dialogTarget) this.dialogTarget.close()
   }
 
-  async submit() {
+  backdropCloseStale(event) {
+    if (event.target === this.staleDialogTarget) this.#closeStale()
+  }
+
+  submit() {
+    this.#post(this.headShaValue)
+  }
+
+  confirmStale() {
+    const headSha = this.staleHeadSha
+    this.#closeStale()
+    this.#post(headSha)
+  }
+
+  #closeStale() {
+    this.staleDialogTarget.close()
+    this.submitTarget.disabled = false
+  }
+
+  async #post(headSha) {
     const event = this.eventTargets.find(r => r.checked)?.value || "comment"
     const body = new FormData()
     body.append("event", event)
     body.append("body", this.#body())
+    body.append("head_sha", headSha)
 
     this.submitTarget.disabled = true
     try {
@@ -42,6 +65,10 @@ export default class extends Controller {
       })
       const data = await resp.json().catch(() => ({}))
 
+      if (resp.status === 409 && data.head_sha) {
+        this.#askStale(headSha, data)
+        return
+      }
       if (!resp.ok || data.status === false) {
         showFlash("alert", data.message || "Failed to submit review.")
         this.submitTarget.disabled = false
@@ -53,5 +80,13 @@ export default class extends Controller {
       showFlash("alert", "Failed to submit review.")
       this.submitTarget.disabled = false
     }
+  }
+
+  #askStale(reviewedSha, data) {
+    this.staleHeadSha = data.head_sha
+    this.staleMessageTarget.textContent = data.message
+    this.staleCompareTarget.href = this.compareUrlValue
+      .replace("__FROM__", reviewedSha).replace("__TO__", data.head_sha)
+    this.staleDialogTarget.showModal()
   }
 }

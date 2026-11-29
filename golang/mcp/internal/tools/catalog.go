@@ -169,8 +169,9 @@ type CommentOnPullRequestInput struct {
 
 type ReviewPullRequestInput struct {
 	PullRef
-	Event string `json:"event" jsonschema:"comment, approve or request_changes"`
-	Body  string `json:"body,omitempty" jsonschema:"review summary in Markdown"`
+	Event    string `json:"event" jsonschema:"comment, approve or request_changes"`
+	Body     string `json:"body,omitempty" jsonschema:"review summary in Markdown"`
+	CommitID string `json:"commit_id,omitempty" jsonschema:"head commit sha the review is for (omit for the current head); approving or requesting changes for an older head is refused with 409"`
 }
 
 type ListTeamTicketsInput struct {

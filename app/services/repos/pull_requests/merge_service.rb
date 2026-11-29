@@ -67,8 +67,11 @@ module Repos
         raise_error I18n.t('repos.pull_requests.errors.merge_blocked_prs')    unless pull_request.pr_blocks_merged?
       end
 
+      # Verdicts are taken for the commit this merge takes (the same head the
+      # CI gate checks), so a push racing the merge cannot ride on an approval
+      # of the previous head
       def validate_review_requirement!
-        state = pull_request.refresh_check_state!
+        state = pull_request.refresh_check_state!(head_sha: pull_request.diff_refs.head_sha)
         return if [ PullRequest::NO_NEED_STATE, PullRequest::PASS_STATE ].include?(state)
 
         raise_error I18n.t('repos.pull_requests.errors.merge_review_pending')

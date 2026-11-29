@@ -17,7 +17,7 @@
 class CodeOwnerDuty < ActiveRecord::Base
   belongs_to :pr_reviewer, class_name: 'PrReviewer'
 
-  delegate :user, :accepted?, to: :pr_reviewer
+  delegate :user, to: :pr_reviewer
 
   delegate :repo, to: :pr_reviewer
 
@@ -25,11 +25,17 @@ class CodeOwnerDuty < ActiveRecord::Base
 
   after_destroy :add_code_owner_revoke_log
 
-  def to_hash
+  # verdicts: PrReviewable#review_verdicts of the pull request (pass it when
+  # describing several duties, so they share one computation)
+  def accepted?(verdicts = pr_reviewer.pull_request.review_verdicts)
+    verdicts[pr_reviewer.user_id] == 'approved'
+  end
+
+  def to_hash(verdicts = nil)
     {
       user:,
       rule_regex:,
-      accepted: accepted?,
+      accepted: verdicts ? accepted?(verdicts) : accepted?,
       line_num:,
       file_path:,
       commit_id:
@@ -51,5 +57,4 @@ class CodeOwnerDuty < ActiveRecord::Base
       after_change_id: user&.id, reviewer_name: user&.name
     )
   end
-
 end

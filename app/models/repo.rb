@@ -96,7 +96,10 @@ class Repo < ActiveRecord::Base
                   2 ** 6 => :forbid_force_push,
                   2 ** 7 => :readonly_enabled,
                   2 ** 8 => :web_edit_enabled,
-                  2 ** 9 => :pr_close_issue_enabled
+                  2 ** 9 => :pr_close_issue_enabled,
+                  # Reviews count only for the head they were given against
+                  # (PrReviewable#review_verdicts)
+                  2 ** 10 => :outdate_pr_rereview
 
   attr_accessor :relation, :namespace_path, :operator, :request, :action,
                 :oauth2_import_url, :skip_path_format, :transfer_skip_validate,

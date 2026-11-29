@@ -1789,7 +1789,8 @@ en:
         update_failed: Update failed. Please try again.
       find_user: Find a user…
       graph:
-        invalid_cursor: This page of the commit graph is no longer available. Reload the graph to start again.
+        invalid_cursor: This page of the commit graph is no longer available. Reload
+          the graph to start again.
         list: List
         ref_not_found: Branch or tag does not exist.
         title: Graph
@@ -2148,7 +2149,6 @@ en:
         block_added_html: "%{user_link} added dependency PR %{pr_ref}"
         block_removed_html: "%{user_link} removed dependency PR %{pr_ref}"
         cancel_draft_html: "%{user_link} cancelled the draft setting"
-        cancel_review: Cancel Review
         changed_target_branch_html: "%{user_link} changed the target branch%{suffix}"
         closed: "%{user_link} closed this pull request"
         codeowner: CODEOWNER
@@ -2156,7 +2156,6 @@ en:
         deleted_user: "%{name} (deleted)"
         dismissed_review_html: "%{user_link} dismissed %{subject_link}'s review"
         force_pushed_html: "%{user_link} force pushed code%{suffix}"
-        general_reviewer: General reviewer
         linked_ticket_html: "%{user_link} linked %{ticket}"
         merge_method:
           auto_merge: Auto Merge
@@ -2165,22 +2164,16 @@ en:
           squash: Squash
         merged: "%{user_link} merged this pull request"
         merged_with_method: "%{user_link} merged this pull request (%{method})"
-        primary_reviewer: Primary Reviewer
         pushed_html: "%{user_link} pushed code%{suffix}"
         removed_label_html: "%{user_link} removed label %{label}"
         reopened: "%{user_link} reopened this pull request%{suffix}"
-        reset_reviewer_html: Reset %{user_link} to Not reviewed.
         reset_state:
           uncheck: Not reviewed
         reset_suffix: ", and reset to %{states}"
-        review_completed_html: "%{user_link} completed the review"
         review_approved_html: "%{user_link} approved this pull request"
         review_changes_requested_html: "%{user_link} requested changes"
         review_commented_html: "%{user_link} left a review comment"
-        review_completed_scored_html: "%{user_link}, %{role} review completed, Pull
-          Request score: %{operator}%{score}"
-        review_passed_scored_html: "%{user_link}, %{role} review passed, Pull Request
-          score: %{operator}%{score}"
+        review_completed_html: "%{user_link} completed the review"
         set_as_draft_html: "%{user_link} set this as a draft"
         set_codeowner_html: "%{user_link} set %{subject_link} as %{codeowner}"
         unassigned_reviewer_html: "%{user_link} unassigned %{subject_link} from review"
@@ -2189,29 +2182,20 @@ en:
         updated_description_html: "%{user_link} updated the description"
         updated_title_html: "%{user_link} updated the title"
       review:
-        accept_failed: "%{action} failed: %{detail}"
-        accepted: "%{action} approved."
-        cannot_force_rejected: "%{action} failed — you have already rejected this
-          PR."
         comment_required: Please leave a comment before submitting.
-        completed: "%{action} completed."
         dismiss: Dismiss review
         dismiss_not_found: This user is not a reviewer on this pull request.
         dismiss_pending: This reviewer has not submitted a review yet.
-        dismiss_permission: Only repository admins can dismiss a review.
+        dismiss_permission: Only the reviewer or a repository admin can dismiss this
+          review.
         dismissed: "%{name}'s review has been dismissed."
-        neutral_failed: "%{action} failed: %{detail}"
-        no_permission: "%{action} failed — you do not have permission."
-        reject_failed: "%{action} failed: %{detail}"
-        reset_not_approved: "%{action} reset failed — the target is not in an approved
-          state."
-        reset_permission: Cannot reset %{action} — only the reviewer can reset their
-          own result.
-        reset_success: "%{action} cancelled successfully."
-        changes_requested: Changes requested.
+        stale_head: This pull request has new commits (%{from} → %{to}). Submit your
+          review for the latest code?
         submit_not_reviewer: Only assigned reviewers can review this pull request,
           and you cannot review your own pull request.
-        submitted: Review submitted.
+        submitted_approved: You approved these changes.
+        submitted_changes_requested: You requested changes.
+        submitted_commented: Review submitted.
       show:
         close: Close pull request
         close_success: Pull request closed.
@@ -2266,8 +2250,19 @@ en:
           placeholder: Leave a comment on this line…
           reply_placeholder: Reply…
           reply_submit: Reply
+          stale_submit: Submit anyway
+          stale_title: New commits since you opened this page
+          stale_view_commits: View new commits
           submit: Add comment
           submit_review: Submit review
+        review_entry:
+          approved_html: "<strong>%{reviewer}</strong> approved these changes"
+          changes_requested_html: "<strong>%{reviewer}</strong> requested changes"
+          commented_html: "<strong>%{reviewer}</strong> reviewed"
+          dismissed_html: "<strong>%{actor}</strong> dismissed <strong>%{reviewer}</strong>'s
+            review"
+          reviewed_at: reviewed at %{sha}
+          superseded: Superseded
         show_resolved: Show resolved
         sidebar:
           edit_labels: Set labels
@@ -2275,7 +2270,10 @@ en:
           labels: Labels
           no_labels: None yet
           no_reviewers: No reviewers
+          reviewed_at: Reviewed at %{sha}
           reviewers: Reviewers
+          verdict_approved: Approved
+          verdict_changes_requested: Changes requested
         state:
           closed: Closed
           draft: Draft
@@ -2511,6 +2509,11 @@ en:
         forbid_force_push_hint: Reject force pushes to all branches in this repository.
         issue: Issues
         issue_hint: Enable issue tracking for this repository.
+        outdate_pr_rereview: Require re-review after new commits
+        outdate_pr_rereview_hint: 'Reviews count only for the commit they were given
+          for: after a new push (including a rebase or a merge of the target branch)
+          every reviewer has to review again. Switching it applies to open pull requests
+          at once.'
         pr_close_issue: Auto-close Issues via PR
         pr_close_issue_hint: Automatically close linked issues when a pull request
           is merged.

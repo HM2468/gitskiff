@@ -26,7 +26,6 @@ module OperateLogs
 
         case action_code
         when AC::PR_CHECK_PASS, AC::PR_FORCE_CHECK_PASS, AC::PR_CHECK_OVER
-          meta['score']         = payload[:score]          if payload.key?(:score)
           meta['reviewer_name'] = payload[:reviewer_name]  if payload.key?(:reviewer_name)
         when AC::PR_PUSH_CODE, AC::PR_FORCE_PUSH_CODE
           meta['commit_sha']   = payload[:commit_sha]    if payload.key?(:commit_sha)
@@ -46,7 +45,6 @@ module OperateLogs
           meta['ref_pr_title'] = payload[:ref_pr_title] if payload.key?(:ref_pr_title)
         when AC::PR_SET_REVIEWER, AC::PR_UNSET_REVIEWER, AC::PR_DISMISS_REVIEW,
              AC::PR_SET_CODEOWNER, AC::PR_UNSET_CODEOWNER, AC::PR_SET_CODEOWNER_WITH_ASSIGN
-          meta['score']         = payload[:score]         if payload.key?(:score)
           meta['reviewer_name'] = payload[:reviewer_name] if payload.key?(:reviewer_name)
         end
 

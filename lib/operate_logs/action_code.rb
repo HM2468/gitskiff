@@ -78,7 +78,7 @@ module OperateLogs
     # reviewer changes
     PR_SET_REVIEWER                = 2008
     PR_UNSET_REVIEWER              = 2009
-    PR_RESET_REVIEWER_RESULT       = 2010
+    # 2010 was PR_RESET_REVIEWER_RESULT (reviews are appended, never reset); do not reuse
     PR_SET_CODEOWNER               = 2011
     PR_UNSET_CODEOWNER             = 2012
     PR_SET_CODEOWNER_WITH_ASSIGN   = 2013
@@ -114,7 +114,7 @@ module OperateLogs
     REPO_UNARCHIVE                 = 3005
     REPO_CHANGE_PATH               = 3006
 
-    # 3010-3019: feature toggles
+    # 3010-3020: feature toggles
     REPO_TOGGLE_SQUASH             = 3010
     REPO_TOGGLE_REBASE             = 3011
     REPO_TOGGLE_PR                 = 3013
@@ -124,6 +124,7 @@ module OperateLogs
     REPO_TOGGLE_READONLY_FILES     = 3017
     REPO_TOGGLE_WEB_EDIT           = 3018
     REPO_TOGGLE_PR_CLOSE_ISSUE     = 3019
+    REPO_TOGGLE_PR_REREVIEW        = 3020
 
     # KB doc (WikiEntry) action codes (4000-4099)
 

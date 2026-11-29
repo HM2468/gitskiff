@@ -118,23 +118,8 @@ class DiffPosition < ActiveRecord::Base
     @position = new_position
   end
 
-  def diff_file_root_comments(current_user)
-    normal_root_comments_with_cache + diff_file_review_root_comments(current_user)
-  end
-
   def diff_file_normal_root_comments
     self.comments.where(parent_id: nil)
-  end
-
-  def normal_root_comments_with_cache
-    Comment.dp_normal_root_comments_with_cache(self) || []
-  end
-
-  def diff_file_review_root_comments(current_user)
-    review_ids = self.pull_request.visible_review_ids(current_user)
-    return [] if review_ids.empty?
-
-    self.comments.where(pr_review_id: review_ids).to_a
   end
 
   def create_pr_conversation
