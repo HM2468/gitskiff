@@ -220,6 +220,100 @@ What follows from this:
   the same phase in the other state set, on its default state — never into
   another phase.
 
+## Repository binding and pull request links
+
+A ticket belongs to **one repository at most** (`tickets.repo_id`, `0` =
+unbound) and a pull request links **many tickets** (`ticket_links` rows with
+`source_type = 'PullRequest'`: `ticket_id` is the pull request id, `target_id`
+the ticket id — `TicketLink#pull_request` / `#target_ticket`, read from the
+pull request through `related_ticket_links` → `related_tickets` and from the
+ticket through `linked_pull_requests`). The binding is what makes a link
+possible: only the active tickets bound to a repository can be linked from its
+pull requests.
+
+| Kind | `repo_id` | Where it is set |
+|---|---|---|
+| Repository issue (`repo_issue` type) | the repository, always | `RepoIssuesController` / `POST …/issues` — required |
+| Team ticket | a repository of its team, or `0` | The **Repository** dropdown of the new-ticket form and of the ticket detail page (`shared/_repo_select_list`; the detail page goes through `TeamTicketsController#update_repo`, `PUT /:team/tickets/:id/repo` → `Tickets::UpdateService` with `ticket.repo_id`). Web only — the API v2 ticket update does not expose it |
+
+Binding rules (`Tickets::UpdateService#valid_repo?`): the repository must be
+one of the team's and one the user may create tickets in
+(`can?(:create_ticket, repo)` — the same permission as creating a ticket
+there); the change needs `update_main` on the ticket. `0` clears the binding.
+Existing unbound tickets stay unbound until a user binds them — nothing
+backfills them. A ticket's web page follows its binding: a bound ticket lives
+under the repository's issues, an unbound one under the team's tickets
+(`TicketRoutesHelper#ticket_page_path`, `SerializerHelpers#ticket_html_url`).
+
+### Which tickets a pull request may link
+
+`PullRequest.linkable_tickets_for(repo, user)` is the one rule behind every
+entry point — the PR sidebar **Linked tickets** dropdown
+(`PullRequests::TicketCandidatesController`), the new-PR form, body mentions,
+commit messages and the API:
+
+- Scope: `repo.issues.active` — the tickets bound to the repository that are
+  not in the recycle bin.
+- Who sees them: whoever may read the repository's tickets. Team members go
+  through their team role (`TeamPolicy::Scope#resolve_repo_issues`), everyone
+  else through `RepoPolicy#read_ticket?`; a public repository offers its
+  tickets to anyone, a private one to nobody without a user.
+
+Explicit links (dropdown, `related_ticket_ids`) and implicit links (body /
+commit mentions, `PullRequestTickets#sync_related_tickets_from_body`) coexist
+in the same `ticket_links` rows: a link made from the dropdown is not mentioned
+in the body, so a body edit never removes it — only a ticket the old body
+mentioned and the new one no longer does is unlinked by a body change.
+
+### What a viewer sees
+
+`PullRequest#readable_related_tickets(user)` lists the linked tickets the
+viewer may read (`user.can?(:read, ticket)`), without the recycled ones — open
+tickets (`not_started` / `progressing`) first, finished ones (`resolved` /
+`rejected`) after, each group by `ident`. The PR sidebar and the API detail
+(`tickets`) both list exactly these: a link to a ticket the viewer cannot read
+is never shown, only counted in the sidebar. Callers preload what the rows
+need (`repo`, `ticket_state`, `ticket_field_values`).
+
+### Full-set sync
+
+`PullRequest#sync_related_tickets(ids, user)` is what the sidebar dropdown and
+the API `related_ticket_ids` update go through (`Repos::PullRequests::UpdateService`).
+The given ids are the **full set** of the links the user sees:
+
+- `manageable` — the readable linked ids: one missing from the set is
+  unlinked. A ticket bound to another repository since (or unbound) still
+  counts: the user sees it and may remove it, though it can no longer be added.
+- `addable` — the given ids that are linkable; only these are added.
+- Links out of the user's reach (a private ticket) are kept untouched.
+- An unlinkable id is ignored (Web — the rows are re-rendered from the
+  server's truth, no flash) or refused with 422 (API, without saying which
+  id).
+
+It answers whether anything changed. Merged pull requests keep the links they
+were merged with (the service skips the sync; the API answers 422 when the
+set would change). `close_related_ticket` — resolving every linked ticket on
+merge (`PullRequestMerge#close_related_tickets_after_merge`) — is unchanged
+and applies to implicit and explicit links alike.
+
+**Stale association pitfall.** `PullRequest#related_ticket_ids` reads the
+table (`related_ticket_links.scope.pluck`): once `related_tickets` was loaded
+in a request (`readable_related_tickets` loads it) the in-memory list answers
+`pluck`, and preloading never refreshes a loaded association — the Web
+controller resets both associations before it preloads them again.
+
+### API v2 and MCP
+
+- `GET …/pulls/{iid}`: `tickets` — the readable links (`LinkedTicket`: `id`,
+  `ident`, `title`, `phase`, `html_url`).
+- `POST …/pulls` / `PATCH …/pulls/{iid}`: `related_ticket_ids` — the full set
+  (create adds to the links the body mentions). Every id must be linkable or
+  a linked ticket the token owner sees, otherwise 422 `validation_failed` on
+  `related_ticket_ids`, without leaking which id. A merged pull request keeps
+  its links: the same set is accepted, any other answers 422.
+- The MCP tools `create_pull_request` / `update_pull_request` carry the same
+  field.
+
 ## Query Patterns
 
 ### Search index
