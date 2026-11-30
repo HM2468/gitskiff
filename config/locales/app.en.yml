@@ -2211,6 +2211,8 @@ en:
         confirm_close_html: Are you sure you want to close <em><strong>%{title}</strong></em>?
         confirm_delete_comment: Are you sure you want to delete this comment?
         convert_draft: Convert to draft
+        edit_description: Edit description
+        edit_title: Edit title
         hidden_context_lines:
           one: "+%{count} line"
           other: "+%{count} lines"

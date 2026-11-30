@@ -1,0 +1,34 @@
+<%#
+  Icon-only edit button with a hover tooltip — the pencil counterpart of
+  shared/clipboard_btn: the same ghost chrome and tip, no behaviour of its
+  own, so the caller wires it (a Stimulus action or an edit URL).
+
+  Optional:
+    tooltip       - Tooltip text and aria-label    (default: t('common.edit'))
+    href          - Render a link to this URL instead of a <button>
+    data          - Data attributes of the control, normally its Stimulus
+                    action: data: { action: 'click->ticket-edit#editTitle' }
+    btn_class     - Base classes of the control    (default: 'btn-icon btn-icon-md btn-icon-ghost')
+    extra_class   - Extra classes on the control   (layout only, e.g. 'ml-auto -my-2')
+    icon          - Remix icon key                 (default: :edit)
+    icon_class    - Extra class on the icon        (default: 'text-lg')
+    tooltip_above - Pop the tip upward instead of downward (default: false)
+%>
+<% tooltip_text  = local_assigns.fetch(:tooltip, t('common.edit')) %>
+<% btn_class     = local_assigns.fetch(:btn_class, 'btn-icon btn-icon-md btn-icon-ghost') %>
+<% extra_class   = local_assigns.fetch(:extra_class, '') %>
+<% icon_key      = local_assigns.fetch(:icon, :edit) %>
+<% icon_class    = local_assigns.fetch(:icon_class, 'text-lg') %>
+<% tooltip_above = local_assigns.fetch(:tooltip_above, false) %>
+<% html_options  = { class: [ btn_class, extra_class, 'tooltip-wrap' ].reject(&:blank?).join(' '),
+                     aria: { label: tooltip_text },
+                     data: local_assigns[:data] } %>
+<% content = capture do %>
+  <%= remix_icon(icon_key, extra_class: icon_class, aria: { hidden: true }) %>
+  <span class="tooltip-tip <%= 'tooltip-tip--below' unless tooltip_above %>"><%= tooltip_text %></span>
+<% end %>
+<% if local_assigns[:href] %>
+  <%= link_to content, local_assigns[:href], html_options %>
+<% else %>
+  <%= button_tag content, html_options.merge(type: 'button') %>
+<% end %>

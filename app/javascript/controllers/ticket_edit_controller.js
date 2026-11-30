@@ -43,10 +43,28 @@ export default class extends Controller {
     this._active = "title"
     this.titleViewTarget.classList.add("hidden")
     this.titleEditTarget.classList.remove("hidden")
-    const input = this.titleEditTarget.querySelector("input")
+    const input = this.titleEditTarget.querySelector("input, textarea")
     input.focus()
     input.select()
+    this.autoResize()
     document.addEventListener("click", this._outsideClick, true)
+  }
+
+  // Fits the title textarea to its content (the PR page uses one so a long
+  // title wraps instead of clipping); a no-op for the ticket page's input
+  autoResize() {
+    const el = this.titleEditTarget.querySelector("textarea")
+    if (!el) return
+    el.style.height = "auto"
+    el.style.height = `${el.scrollHeight}px`
+  }
+
+  // Enter inside the title textarea saves instead of inserting a newline.
+  // An Enter that confirms an IME candidate (isComposing) is left alone
+  submitTitle(event) {
+    if (this._active !== "title" || event.isComposing) return
+    event.preventDefault()
+    this._saveTitle()
   }
 
   editDescription() {
@@ -84,7 +102,7 @@ export default class extends Controller {
   }
 
   async _saveTitle() {
-    const value = this.titleEditTarget.querySelector("input").value
+    const value = this.titleEditTarget.querySelector("input, textarea").value
     this._closeTitle()
     this._deactivate()
     await this._put({ [`${this.paramValue}[title]`]: value })

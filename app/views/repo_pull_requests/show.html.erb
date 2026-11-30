@@ -20,26 +20,56 @@
 
   <%# ===== Header: title + state + branches ===== %>
   <div class="pt-3 pb-3">
-    <% if @can_update %>
-      <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle"
-           class="-mx-3 cursor-text rounded-md border border-transparent px-3 py-1 hover:bg-gray-100">
-        <h1 class="text-2xl font-semibold leading-snug text-gray-900 break-words">
-          <%= @pull_request.title %>
-          <span class="font-normal text-gray-400">!<%= @pull_request.iid %></span>
-        </h1>
+    <%# GitHub-style header: the title, the iid and the edit pencil flow
+        inline, and the block mirrors the conversation layout (column +
+        sidebar) so a long title ends where the description does. Two lines
+        at most — the clamp cuts the title, never the iid and the pencil
+        beside its last line — and the full title opens in a card only
+        while it really is cut %>
+    <div class="flex items-start gap-6">
+      <div class="min-w-0 flex-1">
+        <div data-ticket-edit-target="titleView">
+          <h1 class="flex items-end gap-2 text-2xl font-semibold leading-snug text-gray-900">
+            <%# The full title opens only from the ellipsis of the clamp — a
+                hover zone the controller pins over the glyph (it follows the
+                last fitted word, not the block's edge) — not from the whole
+                title (truncated-tooltip). The card opens over the end of the
+                first line: the sticky head sits at the top of the scroll
+                pane, so there is no room above the block %>
+            <span class="relative min-w-0" data-controller="truncated-tooltip"
+                  data-truncated-tooltip-ellipsis-value="true" data-truncated-tooltip-above-value="true">
+              <span class="line-clamp-2 break-words" data-truncated-tooltip-target="text"><%= @pull_request.title %></span>
+              <span class="tooltip-wrap tooltip-suppressed absolute [&.tooltip-suppressed]:pointer-events-none" data-truncated-tooltip-target="zone">
+                <span class="tooltip-card tooltip-card--above tooltip-card--right mb-0" role="tooltip" data-truncated-tooltip-target="card"><%= @pull_request.title %></span>
+              </span>
+            </span>
+            <span class="inline-flex flex-shrink-0 items-center gap-1.5">
+              <span class="font-normal text-gray-400">!<%= @pull_request.iid %></span>
+              <%# Activated by the pencil only, not by clicking the title. Its tip
+                  opens downward: the sticky head is clipped above %>
+              <% if @can_update %>
+                <%= render 'shared/edit_btn',
+                      tooltip: t('repos.pull_requests.show.edit_title'),
+                      data: { action: 'click->ticket-edit#editTitle' } %>
+              <% end %>
+            </span>
+          </h1>
+        </div>
+        <% if @can_update %>
+          <div data-ticket-edit-target="titleEdit" class="hidden">
+            <%# A textarea that grows with its content: a long title wraps
+                instead of clipping in a single-line input. Enter saves, so
+                a title never gets a newline %>
+            <textarea rows="1" name="pull_request[title]"
+                      data-action="input->ticket-edit#autoResize keydown.enter->ticket-edit#submitTitle keydown.esc->ticket-edit#cancelTitle"
+                      class="form-input form-input-borderless w-full max-w-none !h-auto resize-none overflow-hidden text-2xl font-semibold leading-snug"
+                      placeholder="<%= t('repos.pull_requests.new.title_placeholder') %>"><%= @pull_request.title %></textarea>
+          </div>
+        <% end %>
       </div>
-      <div data-ticket-edit-target="titleEdit" class="hidden">
-        <input type="text" name="pull_request[title]" value="<%= @pull_request.title %>"
-               data-action="keydown.esc->ticket-edit#cancelTitle"
-               class="form-input form-input-borderless -mx-3 w-[calc(100%+1.5rem)] text-2xl font-semibold leading-snug"
-               placeholder="<%= t('repos.pull_requests.new.title_placeholder') %>">
-      </div>
-    <% else %>
-      <h1 class="text-2xl font-semibold leading-snug text-gray-900 break-words">
-        <%= @pull_request.title %>
-        <span class="font-normal text-gray-400">!<%= @pull_request.iid %></span>
-      </h1>
-    <% end %>
+      <%# Spacer as wide as the sidebar, hidden below lg like it %>
+      <div class="hidden lg:block w-64 flex-shrink-0" aria-hidden="true"></div>
+    </div>
 
     <div class="flex items-center gap-3 mt-2 flex-wrap">
       <%= render 'repo_pull_requests/state_badge', pull_request: @pull_request %>
@@ -126,10 +156,19 @@
             <div class="flex items-center gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-xs">
               <span class="font-medium text-gray-900"><%= @pull_request.author&.name %></span>
               <span class="text-gray-400"><%= t('repos.pull_requests.show.commented_at_html', time: local_time_tag(@pull_request.created_at, format: :relative)) %></span>
+              <% if @can_update %>
+                <%# Opens the description editor. The tip opens downward: the box
+                    clips (overflow-hidden) anything above its header. -my-2 keeps
+                    the md icon button from growing this text-xs header %>
+                <%= render 'shared/edit_btn',
+                      tooltip: t('repos.pull_requests.show.edit_description'),
+                      extra_class: 'ml-auto -my-2 flex-shrink-0',
+                      data: { action: 'click->ticket-edit#editDescription' } %>
+              <% end %>
             </div>
             <% if @can_update %>
-              <div data-ticket-edit-target="descriptionView" data-action="click->ticket-edit#editDescription"
-                   class="px-4 py-3 cursor-text min-h-[3rem]">
+              <%# Activated by the edit icon of the box header, not by clicking the body %>
+              <div data-ticket-edit-target="descriptionView" class="px-4 py-3 min-h-[3rem]">
                 <% if @pull_request.body.present? %>
                   <div class="prose prose-sm max-w-none text-sm">
                     <%= markup_s(@pull_request.body, pipeline: :markdown).html_safe %>
