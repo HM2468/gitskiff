@@ -28,18 +28,16 @@
       <div class="min-w-0 flex-1">
         <% if editable %>
           <%# Inline title editor (sprint-edit controller), like the
-              description below: the pencil icon enters edit mode — the title
-              text itself is not clickable — and an input with Save / Cancel
-              replaces the title line. Enter saves, Escape cancels. The pencil
-              sits between the title and the status badge it belongs to %>
+              description below: the shared edit pencil enters edit mode —
+              the title text itself is not clickable — and an input with
+              Save / Cancel replaces the title line. Enter saves, Escape
+              cancels. The pencil sits between the title and the status
+              badge it belongs to %>
           <div data-sprint-edit-target="titleView" class="flex flex-wrap items-center gap-2">
             <h1 class="text-2xl font-semibold text-gray-900"><%= @sprint.title %></h1>
-            <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
-                    aria-label="<%= t('sprints.title_edit_hint') %>"
-                    data-action="sprint-edit#editTitle">
-              <%= remix_icon(:edit) %>
-              <span class="tooltip-tip"><%= t('sprints.title_edit_hint') %></span>
-            </button>
+            <%= render 'shared/edit_btn',
+                  tooltip: t('common.edit_title'),
+                  data: { action: 'sprint-edit#editTitle' } %>
             <%= sprint_status_badge(@sprint) %>
           </div>
           <%# The input is the borderless input surface (form-input-borderless)
@@ -160,19 +158,18 @@
     <%# The description is the sprint's goal: a labelled block under the
         title, like the progress label below — never a bare paragraph %>
     <% if editable %>
-      <%# Inline goal editor (sprint-edit controller): the pencil icon — the
-          same :edit glyph the avatar upload pill uses — enters edit mode;
-          the text itself is not clickable %>
+      <%# Inline goal editor (sprint-edit controller): the shared edit pencil
+          enters edit mode; the text itself is not clickable. -my-1 lifts the
+          md icon button so its glyph centres on the first text line of the
+          items-start row %>
       <div data-sprint-edit-target="descriptionView" class="mt-4 max-w-3xl">
         <div class="text-xs font-medium text-gray-500"><%= t('sprints.fields.description') %></div>
         <div class="mt-1 flex items-start gap-1.5">
           <p class="min-w-0 flex-1 whitespace-pre-wrap text-sm <%= @sprint.description.blank? ? 'text-gray-400' : 'text-gray-600' %>"><%= @sprint.description.presence || t('sprints.no_description') %></p>
-          <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
-                  aria-label="<%= t('sprints.description_edit_hint') %>"
-                  data-action="sprint-edit#editDescription">
-            <%= remix_icon(:edit) %>
-            <span class="tooltip-tip"><%= t('sprints.description_edit_hint') %></span>
-          </button>
+          <%= render 'shared/edit_btn',
+                tooltip: t('common.edit_description'),
+                extra_class: 'flex-shrink-0 -my-1',
+                data: { action: 'sprint-edit#editDescription' } %>
         </div>
       </div>
       <div data-sprint-edit-target="descriptionEdit" class="mt-4 hidden max-w-3xl">

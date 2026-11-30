@@ -49,7 +49,7 @@
                   opens downward: the sticky head is clipped above %>
               <% if @can_update %>
                 <%= render 'shared/edit_btn',
-                      tooltip: t('repos.pull_requests.show.edit_title'),
+                      tooltip: t('common.edit_title'),
                       data: { action: 'click->ticket-edit#editTitle' } %>
               <% end %>
             </span>
@@ -163,7 +163,7 @@
                     -my-2 keeps the md icon button from growing this text-xs
                     header %>
                 <%= render 'shared/edit_btn',
-                      tooltip: t('repos.pull_requests.show.edit_description'),
+                      tooltip: t('common.edit_description'),
                       extra_class: 'ml-auto -my-2 flex-shrink-0',
                       tooltip_extend: :left,
                       data: { action: 'click->ticket-edit#editDescription' } %>

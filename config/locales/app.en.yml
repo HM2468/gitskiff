@@ -572,6 +572,8 @@ en:
       all_time: All time
     delete: Delete
     edit: Edit
+    edit_description: Edit description
+    edit_title: Edit title
     empty_state:
       default_title: No data
     forbidden: You do not have permission to perform this action
@@ -2211,8 +2213,6 @@ en:
         confirm_close_html: Are you sure you want to close <em><strong>%{title}</strong></em>?
         confirm_delete_comment: Are you sure you want to delete this comment?
         convert_draft: Convert to draft
-        edit_description: Edit description
-        edit_title: Edit title
         hidden_context_lines:
           one: "+%{count} line"
           other: "+%{count} lines"
@@ -2891,7 +2891,6 @@ en:
       other: "%{count} days left"
     delete_confirm_html: Delete <em><strong>%{title}</strong></em>? Its tickets will
       return to the backlog.
-    description_edit_hint: Click to edit the sprint goal
     ends_today: Ends today
     errors:
       invalid_move_target: The target sprint is invalid.
@@ -2954,7 +2953,6 @@ en:
       one: "%{count} ticket"
       other: "%{count} tickets"
     title: Sprints
-    title_edit_hint: Click to edit the title
   teams:
     dashboard:
       actions:

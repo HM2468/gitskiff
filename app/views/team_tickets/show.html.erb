@@ -24,22 +24,45 @@
     <section class="flex-1 min-w-0 flex flex-col lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
       <% if @can_edit %>
         <div class="mb-6 shrink-0">
-          <%# Not .form-input: that class pins single-line control height, which
-              clips multi-line titles; this block must grow with wrapped text. %>
-          <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle"
-               class="-mx-3 cursor-text rounded-md border border-transparent px-3 py-1 hover:bg-gray-100">
-            <h1 class="text-2xl font-semibold leading-snug text-gray-900 break-words"><%= @ticket.title %></h1>
+          <%# Same trigger as the pull request header: the shared pencil is the
+              only way into edit mode (the title text is not clickable) and
+              sits at the end of the last line (items-end). The editor is an
+              auto-growing textarea (ticket-edit#autoResize) — Enter saves,
+              Escape cancels — so a long title wraps instead of clipping.
+              .form-input alone pins single-line control height, hence !h-auto;
+              max-w-none lifts its 48rem cap to the full column %>
+          <div data-ticket-edit-target="titleView">
+            <h1 class="flex items-end gap-2 text-2xl font-semibold leading-snug text-gray-900 break-words">
+              <span class="min-w-0"><%= @ticket.title %></span>
+              <%= render 'shared/edit_btn',
+                    tooltip: t('common.edit_title'),
+                    data: { action: 'click->ticket-edit#editTitle' } %>
+            </h1>
           </div>
           <div data-ticket-edit-target="titleEdit" class="hidden">
-            <input type="text" name="ticket[title]" value="<%= @ticket.title %>"
-                   data-action="keydown.esc->ticket-edit#cancelTitle"
-                   class="form-input-borderless w-full text-2xl font-semibold leading-snug"
-                   placeholder="<%= t('teams.dashboard.tickets.show.title_placeholder') %>">
+            <textarea rows="1" name="ticket[title]"
+                      data-action="input->ticket-edit#autoResize keydown.enter->ticket-edit#submitTitle keydown.esc->ticket-edit#cancelTitle"
+                      class="form-input form-input-borderless w-full max-w-none !h-auto resize-none overflow-hidden text-2xl font-semibold leading-snug"
+                      placeholder="<%= t('teams.dashboard.tickets.show.title_placeholder') %>"><%= @ticket.title %></textarea>
           </div>
         </div>
 
-        <div class="ticket-description-card grow shrink-0 border border-b-0 border-gray-200 rounded-t-lg bg-white p-5">
-          <div data-ticket-edit-target="descriptionView" data-action="click->ticket-edit#editDescription" class="cursor-text min-h-[2rem]">
+        <%# The body itself is not clickable. The pencil sits on the first
+            line of the body, flush right — the title's spot — rather than in
+            a header bar of its own: it floats, so the first line of the
+            Markdown (a heading or a paragraph) keeps room for it and wraps,
+            and the lines below run the full width again. Its float box is
+            cut to one text line (20px) by the negative margins, which also
+            centre the 30px button on that line; the rest overflows
+            visually. The tip opens toward the left so it stays over the
+            card %>
+        <div class="ticket-description-card grow shrink-0 border border-b-0 border-gray-200 rounded-t-lg bg-white">
+          <div data-ticket-edit-target="descriptionView" class="min-h-[2rem] p-5">
+            <%= render 'shared/edit_btn',
+                  tooltip: t('common.edit_description'),
+                  extra_class: 'float-right -mt-1 -mb-2 ml-3',
+                  tooltip_extend: :left,
+                  data: { action: 'click->ticket-edit#editDescription' } %>
             <% if @ticket.description.present? %>
               <%# Opened from a searched list (?q=): mark the search hits in
                   the rendered Markdown and scroll the first into view. %>

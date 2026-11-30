@@ -3,10 +3,12 @@ import { showFlash } from "flash"
 
 const PENDING_FLASH_KEY = "gs-ticket-edit-pending-flash"
 
-// Click-to-edit title/description on the ticket / pull request show page.
-// Clicking the view block swaps in its editable counterpart.
-//   - Title: clicking outside the field (or pressing Escape) saves it via a
-//     PUT and reloads to pick up any server-side rendering (markdown).
+// Inline title/description editing on the ticket / pull request show page:
+// the shared edit pencil (shared/edit_btn) swaps the view block for its
+// editable counterpart.
+//   - Title: clicking outside the field (or pressing Enter) saves it via a
+//     PUT and reloads to pick up any server-side rendering (markdown);
+//     Escape cancels.
 //   - Description: explicit Save/Cancel buttons instead of outside-click,
 //     since the markdown editor's toolbar/preview tab clicks land outside
 //     the field too and shouldn't be mistaken for "click away to save".
@@ -50,8 +52,9 @@ export default class extends Controller {
     document.addEventListener("click", this._outsideClick, true)
   }
 
-  // Fits the title textarea to its content (the PR page uses one so a long
-  // title wraps instead of clipping); a no-op for the ticket page's input
+  // Fits the title textarea to its content — the ticket and PR pages use one
+  // so a long title wraps instead of clipping; a no-op where the editor is
+  // still a single-line input (the web hook page)
   autoResize() {
     const el = this.titleEditTarget.querySelector("textarea")
     if (!el) return

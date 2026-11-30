@@ -28,12 +28,11 @@
            focus-visible:ring-blue-200 active:bg-gray-200;
   }
 
-  /* Ticket editing fills the description card, keeping actions by the tabs. */
+  /* Ticket editing fills the description card, keeping actions by the tabs.
+     The card itself carries no padding: the view body has its own, and is
+     hidden while the editor is open. */
   .ticket-description-card {
     @apply flex flex-col;
-  }
-  .ticket-description-card:has(.ticket-description-edit:not(.hidden)) {
-    @apply p-0;
   }
   .ticket-description-edit:not(.hidden) {
     @apply flex flex-1 flex-col;
