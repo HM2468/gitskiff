@@ -1,10 +1,12 @@
-<%# One linked ticket in the PR sidebar. locals: ticket
+<%# One linked ticket in the PR sidebar: the ticket type icon and the ident,
+    the full title on hover, the ticket page on click. locals: ticket
     Finished tickets (resolved / rejected, listed last) are dimmed; a ticket
     that left this repository since it was linked — moved to another one or
     unbound — carries a warning explaining it. The × unlinks without a
     confirmation dialog. %>
 <% finished = TicketAttributes::FINISHED_PHASES.include?(ticket.phase) %>
 <% elsewhere = ticket.repo_id != @repo.id %>
+<% type = ticket.ticket_type %>
 <li class="flex min-w-0 items-center gap-2 <%= 'opacity-60' if finished %>"
     data-ticket-select-target="row" data-id="<%= ticket.id %>">
   <% if elsewhere %>
@@ -19,9 +21,16 @@
       </span>
     </span>
   <% end %>
-  <%= link_to "##{ticket.ident} #{ticket.display_title}", ticket_page_path(ticket),
-        class: 'truncate text-gray-700 hover:text-(--color-primary) hover:underline',
-        title: ticket.display_title %>
+  <span class="tooltip-wrap inline-flex min-w-0 flex-1 items-center">
+    <%= link_to ticket_page_path(ticket), class: 'inline-flex min-w-0 items-center gap-2 text-gray-700 hover:text-(--color-primary) hover:underline' do %>
+      <span class="flex-shrink-0 text-base leading-none" style="color: <%= type&.color || '#8C92A4' %>">
+        <%= type&.icon.present? ? remix_icon(type.icon.to_sym) : remix_icon(:ticket) %>
+      </span>
+      <span class="font-mono text-xs">#<%= ticket.ident %></span>
+    <% end %>
+    <%# The card sits below the ident and opens leftward: the sidebar is at the right edge of the page %>
+    <span class="tooltip-card tooltip-card--right"><%= ticket.display_title %></span>
+  </span>
   <% if @can_update && !@pull_request.merged? %>
     <button type="button"
             class="btn-icon btn-icon-sm btn-icon-ghost btn-icon-hover-danger ml-auto flex-shrink-0"

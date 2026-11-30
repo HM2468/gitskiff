@@ -204,7 +204,7 @@ class RepoPullRequestsController < RepoResourceController
     @pull_request.related_ticket_links.reset
     ActiveRecord::Associations::Preloader.new(
       records: [ @pull_request ],
-      associations: { related_tickets: [ :repo, :ticket_state, :ticket_field_values ] }
+      associations: { related_tickets: [ :repo, :team, :ticket_type, :ticket_state, :ticket_field_values ] }
     ).call
     @linked_tickets = @pull_request.readable_related_tickets(current_user)
     # Links to a ticket the user cannot read (recycled tickets are simply gone)
