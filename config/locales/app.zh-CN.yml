@@ -2301,6 +2301,9 @@ zh-CN:
         title_placeholder: 例如：CI 服务器
         toggle_success: 部署密钥已更新。
       features:
+        description: 开启或关闭仓库的功能，每个开关改动后立即生效。
+        feature_disabled_flash: '"%{feature}" 已关闭。'
+        feature_enabled_flash: '"%{feature}" 已开启。'
         forbid_force_push: 禁止强制推送
         forbid_force_push_hint: 拒绝对该仓库所有分支的强制推送。
         issue: 议题
@@ -2316,10 +2319,10 @@ zh-CN:
         readonly_hint: 允许将仓库中的特定文件标记为只读，禁止修改。
         rebase: 变基合并
         rebase_hint: 允许合并 Pull Request 时使用 Rebase 方式。
-        save_success: 功能设置已保存。
         squash: Squash 合并
         squash_hint: 允许合并 Pull Request 时将提交压缩为单个提交。
         title: 功能开关
+        toggle_failed_flash: 功能设置保存失败，请重试。
         web_edit: 在线编辑
         web_edit_hint: 允许直接在浏览器中编辑文件。
         wiki: 维基

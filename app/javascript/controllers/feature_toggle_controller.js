@@ -1,42 +1,47 @@
 import { Controller } from "@hotwired/stimulus"
+import { showFlash } from "flash"
 
+// Feature Toggles page: every switch saves on change and reports through the
+// shared flash, naming the feature it changed (same pattern as Push Rules).
 export default class extends Controller {
-  static values = { url: String }
+  static values = {
+    url: String,
+    enabledTemplate: String,
+    disabledTemplate: String,
+    failedTemplate: String
+  }
 
   async toggle(event) {
     const checkbox = event.target
 
     const body = new FormData()
-    body.append(`repo[${checkbox.name.replace(/^repo\[(.+)\]$/, "$1")}]`, checkbox.checked ? "1" : "0")
+    body.append(checkbox.name, checkbox.checked ? "1" : "0")
     body.append("_method", "patch")
 
     try {
       const resp = await fetch(this.urlValue, {
-        method: "POST",
+        method: "PATCH",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
           "Accept": "application/json"
         },
         body
       })
-
-      this._showIndicator(checkbox, resp.ok)
-      if (!resp.ok) checkbox.checked = !checkbox.checked
+      const data = await resp.json()
+      if (resp.ok) {
+        const template = checkbox.checked ? this.enabledTemplateValue : this.disabledTemplateValue
+        showFlash("notice", this._template(template, checkbox))
+      } else {
+        checkbox.checked = !checkbox.checked
+        showFlash("alert", data.error || this.failedTemplateValue)
+      }
     } catch {
       checkbox.checked = !checkbox.checked
-      this._showIndicator(checkbox, false)
+      showFlash("alert", this.failedTemplateValue)
     }
   }
 
-  _showIndicator(checkbox, success) {
-    const row = checkbox.closest("[data-feature-row]")
-    if (!row) return
-    const ind = row.querySelector("[data-indicator]")
-    if (!ind) return
-    ind.textContent = success ? "✓" : "✗"
-    ind.className = `text-xs font-medium transition-opacity duration-300 ${success ? "text-green-600" : "text-red-500"}`
-    ind.style.opacity = "1"
-    clearTimeout(ind._timer)
-    ind._timer = setTimeout(() => { ind.style.opacity = "0" }, 1800)
+  _template(template, checkbox) {
+    return template.replace("%{feature}", checkbox.closest("[data-feature-row]")?.dataset.featureName || "")
   }
 }

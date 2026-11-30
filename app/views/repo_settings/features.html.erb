@@ -2,51 +2,60 @@
 <% content_for :title, t('repos.settings.features.title') %>
 <% content_for :full_width_main, "1" %>
 
-
 <div class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
   <div class="w-full">
 
     <main class="flex-1 min-w-0">
-      <h2 class="page-title mb-6 pb-4 border-b border-gray-200">
-        <%= t('repos.settings.features.title') %>
-      </h2>
+      <div class="mb-6 pb-4 border-b border-gray-200">
+        <h2 class="page-title"><%= t('repos.settings.features.title') %></h2>
+        <p class="text-sm text-gray-500 mt-1"><%= t('repos.settings.features.description') %></p>
+      </div>
 
-      <div class="space-y-4"
-           data-controller="feature-toggle"
-           data-feature-toggle-url-value="<%= repo_settings_update_features_path(params[:namespace], params[:repo_path]) %>">
+      <% toggles = [
+        { field: :issue_enabled,         label: t('repos.settings.features.issue'),            hint: t('repos.settings.features.issue_hint') },
+        { field: :pr_enabled,            label: t('repos.settings.features.pull_requests'),    hint: t('repos.settings.features.pull_requests_hint') },
+        { field: :wiki_enabled,          label: t('repos.settings.features.wiki'),             hint: t('repos.settings.features.wiki_hint') },
+        { field: :squash_enabled,        label: t('repos.settings.features.squash'),           hint: t('repos.settings.features.squash_hint') },
+        { field: :rebase_enabled,        label: t('repos.settings.features.rebase'),           hint: t('repos.settings.features.rebase_hint') },
+        { field: :readonly_enabled,      label: t('repos.settings.features.readonly'),         hint: t('repos.settings.features.readonly_hint') },
+        { field: :web_edit_enabled,      label: t('repos.settings.features.web_edit'),         hint: t('repos.settings.features.web_edit_hint') },
+        { field: :pr_close_issue_enabled, label: t('repos.settings.features.pr_close_issue'),  hint: t('repos.settings.features.pr_close_issue_hint') },
+        { field: :forbid_force_push,     label: t('repos.settings.features.forbid_force_push'), hint: t('repos.settings.features.forbid_force_push_hint') },
+        { field: :outdate_pr_rereview,   label: t('repos.settings.features.outdate_pr_rereview'), hint: t('repos.settings.features.outdate_pr_rereview_hint') },
+      ] %>
 
-        <% [
-          { field: :issue_enabled,         label: t('repos.settings.features.issue'),            hint: t('repos.settings.features.issue_hint') },
-          { field: :pr_enabled,            label: t('repos.settings.features.pull_requests'),    hint: t('repos.settings.features.pull_requests_hint') },
-          { field: :wiki_enabled,          label: t('repos.settings.features.wiki'),             hint: t('repos.settings.features.wiki_hint') },
-          { field: :squash_enabled,        label: t('repos.settings.features.squash'),           hint: t('repos.settings.features.squash_hint') },
-          { field: :rebase_enabled,        label: t('repos.settings.features.rebase'),           hint: t('repos.settings.features.rebase_hint') },
-          { field: :readonly_enabled,      label: t('repos.settings.features.readonly'),         hint: t('repos.settings.features.readonly_hint') },
-          { field: :web_edit_enabled,      label: t('repos.settings.features.web_edit'),         hint: t('repos.settings.features.web_edit_hint') },
-          { field: :pr_close_issue_enabled, label: t('repos.settings.features.pr_close_issue'),  hint: t('repos.settings.features.pr_close_issue_hint') },
-          { field: :forbid_force_push,     label: t('repos.settings.features.forbid_force_push'), hint: t('repos.settings.features.forbid_force_push_hint') },
-          { field: :outdate_pr_rereview,   label: t('repos.settings.features.outdate_pr_rereview'), hint: t('repos.settings.features.outdate_pr_rereview_hint') },
-        ].each do |item| %>
-          <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg" data-feature-row>
-            <div>
-              <p class="text-sm font-semibold text-gray-900"><%= item[:label] %></p>
-              <p class="text-xs text-gray-500 mt-0.5"><%= item[:hint] %></p>
+      <div data-controller="feature-toggle"
+           data-feature-toggle-url-value="<%= repo_settings_update_features_path(params[:namespace], params[:repo_path]) %>"
+           data-feature-toggle-enabled-template-value="<%= t('repos.settings.features.feature_enabled_flash', feature: '%{feature}') %>"
+           data-feature-toggle-disabled-template-value="<%= t('repos.settings.features.feature_disabled_flash', feature: '%{feature}') %>"
+           data-feature-toggle-failed-template-value="<%= t('repos.settings.features.toggle_failed_flash') %>">
+
+        <%# Same card as the Push Rules page: switch in a white header row %>
+        <% toggles.each_with_index do |item, index| %>
+          <section class="<%= index == toggles.size - 1 ? 'mb-8' : 'mb-6' %> border border-gray-200 rounded-lg overflow-hidden" data-feature-row
+                   data-feature-name="<%= item[:label] %>">
+            <div class="flex items-center justify-between gap-4 px-5 py-4 bg-white">
+              <%# Text block capped at the golden ratio of the row width so long hints
+                  wrap there instead of running up to the switch %>
+              <div class="min-w-0 max-w-[61.8%]">
+                <p class="text-sm font-semibold text-gray-900"><%= item[:label] %></p>
+                <p class="text-xs text-gray-500 mt-0.5"><%= item[:hint] %></p>
+              </div>
+              <div class="flex items-center gap-3 flex-shrink-0">
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox"
+                         name="repo[<%= item[:field] %>]"
+                         class="sr-only peer"
+                         <%= @repo.public_send(item[:field]) ? 'checked' : '' %>
+                         data-action="change->feature-toggle#toggle">
+                  <span class="switch-track"></span>
+                </label>
+              </div>
             </div>
-            <div class="flex items-center gap-3">
-              <span data-indicator class="text-xs font-medium opacity-0 transition-opacity duration-300"></span>
-              <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
-                <input type="checkbox"
-                       name="repo[<%= item[:field] %>]"
-                       class="sr-only peer"
-                       <%= @repo.public_send(item[:field]) ? 'checked' : '' %>
-                       data-action="change->feature-toggle#toggle">
-                <span class="switch-track"></span>
-              </label>
-            </div>
-          </div>
+          </section>
         <% end %>
 
-      </div>
+      </div><%# /data-controller %>
     </main>
 
   </div>
