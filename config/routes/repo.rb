@@ -132,6 +132,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'pull/new',    to: 'repo_pull_requests#new',         as: :repo_new_pull_request
     post   'pull/draft',  to: 'repo_pull_requests#save_draft',  as: :repo_pull_request_draft
     post   'pull',        to: 'repo_pull_requests#create',      as: :repo_create_pull_request
+    get    'pull/ticket_candidates', to: 'pull_requests/ticket_candidates#index', as: :repo_pull_request_ticket_candidates
     get    'pull/:iid',   to: 'repo_pull_requests#show',        as: :repo_pull_request
     patch  'pull/:iid',   to: 'repo_pull_requests#update',      as: :repo_update_pull_request
     post   'pull/:iid/merge',        to: 'repo_pull_requests#merge',        as: :repo_merge_pull_request

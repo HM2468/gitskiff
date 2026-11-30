@@ -3,7 +3,9 @@
 module Repos
   module PullRequests
     # Updates pull request attributes: title, body, labels, reviewers,
-    # target branch, draft state, merge options, and blocking PR dependencies.
+    # target branch, draft state, merge options, linked tickets, and blocking
+    # PR dependencies. `related_ticket_ids` is the full set of linked ticket
+    # ids (array or comma-separated): ids missing from it are unlinked.
     #
     # Usage:
     #   result = Repos::PullRequests::UpdateService.new(repo, current_user, params).call(pull_request)
@@ -39,7 +41,7 @@ module Repos
           pull_request.aasm.fire!(state_event.to_sym) if state_event
         end
 
-        update_related_tickets(pull_request) if params[:state_event] != 'close'
+        sync_related_tickets(pull_request)
         pull_request.update_attribute(:updated_at, Time.current)
         success(payload: { pull_request: })
       rescue ActiveRecord::RecordInvalid => ex
@@ -104,21 +106,14 @@ module Repos
       end
 
 
-      def update_related_tickets(pull_request)
-        ticket_ids = params[:related_ticket_id].to_s.split(',')
-        return if ticket_ids.blank?
+      # Explicit ticket links (sidebar / API): the full set of linked ids.
+      # Merged pull requests keep the links they were merged with.
+      def sync_related_tickets(pull_request)
+        return unless params.key?(:related_ticket_ids)
+        return if pull_request.merged?
 
-        scope = repo.team.present? ? repo.team.tickets : repo.issues
-        scope.where(id: ticket_ids).pluck(:id).each do |ticket_id|
-          TicketLink.find_or_create_by(
-            ticket_id:   pull_request.id,
-            target_id:   ticket_id,
-            source_type: TicketLink::SOURCE_PULL_REQUEST
-          ) do |link|
-            link.ref_type  = TicketLink::NORMAL
-            link.author_id = pull_request.updated_by_id
-          end
-        end
+        ticket_ids = Array(params[:related_ticket_ids]).flat_map { |id| id.to_s.split(',') }.map(&:to_i).reject(&:zero?)
+        pull_request.sync_related_tickets(ticket_ids)
       end
 
       def update_blocking_prs(pull_request)

@@ -86,9 +86,15 @@ module Repos
         Repos::CodeOwners::AssignService.new(pull_request, notify: false).call
       end
 
+      # Tickets chosen in the new-PR form first (only those the author may
+      # link, see PullRequest#linkable_tickets), then the link / relate
+      # commands in the commit messages; body mentions were linked by the
+      # save callback already.
       def attach_related_tickets
+        chosen_ids  = Array(params[:related_ticket_ids]).flat_map { |id| id.to_s.split(',') }.map(&:to_i)
+        chosen_ids  = pull_request.linkable_tickets(current_user).where(id: chosen_ids).pluck(:id) if chosen_ids.present?
         commit_msgs = pull_request.st_commits.to_a.map { |c| c[:message] }
-        ids         = pull_request.commit_link_ticket_ids(commit_msgs)
+        ids         = chosen_ids + pull_request.commit_link_ticket_ids(commit_msgs)
 
         ids.uniq.each { |id| pull_request.add_relate_ticket_by_id(id) }
 
