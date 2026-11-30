@@ -5,7 +5,7 @@
 <% pr_url = repo_pull_request_path(ns, rp, iid: @pull_request.iid) %>
 
 <div
-     <% if @can_update %>
+     <% if @can_edit %>
      data-controller="ticket-edit"
      data-ticket-edit-url-value="<%= repo_update_pull_request_path(ns, rp, iid: @pull_request.iid) %>"
      data-ticket-edit-param-value="pull_request"
@@ -47,7 +47,7 @@
               <span class="font-normal text-gray-400">!<%= @pull_request.iid %></span>
               <%# Activated by the pencil only, not by clicking the title. Its tip
                   opens downward: the sticky head is clipped above %>
-              <% if @can_update %>
+              <% if @can_edit %>
                 <%= render 'shared/edit_btn',
                       tooltip: t('common.edit_title'),
                       data: { action: 'click->ticket-edit#editTitle' } %>
@@ -55,7 +55,7 @@
             </span>
           </h1>
         </div>
-        <% if @can_update %>
+        <% if @can_edit %>
           <div data-ticket-edit-target="titleEdit" class="hidden">
             <%# A textarea that grows with its content: a long title wraps
                 instead of clipping in a single-line input. Enter saves, so
@@ -156,7 +156,7 @@
             <div class="flex items-center gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-xs">
               <span class="font-medium text-gray-900"><%= @pull_request.author&.name %></span>
               <span class="text-gray-400"><%= t('repos.pull_requests.show.commented_at_html', time: local_time_tag(@pull_request.created_at, format: :relative)) %></span>
-              <% if @can_update %>
+              <% if @can_edit %>
                 <%# Opens the description editor. The box clips (overflow-hidden)
                     anything outside it: the tip opens downward, not above the
                     header, and toward the left so its right edge stays inside.
@@ -169,7 +169,7 @@
                       data: { action: 'click->ticket-edit#editDescription' } %>
               <% end %>
             </div>
-            <% if @can_update %>
+            <% if @can_edit %>
               <%# Activated by the edit icon of the box header, not by clicking the body %>
               <div data-ticket-edit-target="descriptionView" class="px-4 py-3 min-h-[3rem]">
                 <% if @pull_request.body.present? %>
@@ -238,7 +238,7 @@
 
       <%# Sidebar %>
       <aside class="w-64 flex-shrink-0 space-y-5 text-sm hidden lg:block"
-             <% if @can_update %>
+             <% if @can_edit %>
              data-controller="pr-sidebar"
              data-pr-sidebar-url-value="<%= repo_update_pull_request_path(ns, rp, iid: @pull_request.iid) %>"
              <% end %>>
@@ -261,6 +261,11 @@
           </div>
           <% if reviewers.any? %>
             <% is_admin = logged_in? && can?(current_user, :setting, @repo) %>
+            <%# The × drops a reviewer through the picker's field
+                (pr-sidebar#remove), so it is offered exactly where the picker
+                is — and never for a code owner, whom the service re-adds %>
+            <% removable = @can_edit_reviewers && @policy_enforced_reviewers.blank? %>
+            <% code_owner_ids = @pull_request.code_owner_user_ids %>
             <ul class="space-y-1.5">
               <% reviewers.each do |reviewer| %>
                 <%# Verdicts are computed (PrReviewable#review_verdicts); a standing
@@ -293,6 +298,17 @@
                     <% elsif verdict == 'changes_requested' %>
                       <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-sm', title: t('repos.pull_requests.show.sidebar.verdict_changes_requested')) %>
                     <% end %>
+                    <% if removable && !code_owner_ids.include?(reviewer.user_id) %>
+                      <button type="button"
+                              class="btn-icon btn-icon-sm btn-icon-ghost btn-icon-hover-danger flex-shrink-0"
+                              title="<%= t('repos.pull_requests.show.sidebar.remove_reviewer') %>"
+                              aria-label="<%= t('repos.pull_requests.show.sidebar.remove_reviewer') %>"
+                              data-action="click->pr-sidebar#remove"
+                              data-pr-sidebar-field="reviewer_ids"
+                              data-id="<%= reviewer.user_id %>">
+                        <%= remix_icon(:close) %>
+                      </button>
+                    <% end %>
                   </span>
                 </li>
               <% end %>
@@ -307,7 +323,7 @@
         <div class="border-t border-gray-100 pt-4">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-semibold text-gray-500"><%= t('repos.pull_requests.show.sidebar.labels') %></h3>
-            <% if @can_update %>
+            <% if @can_edit %>
               <% selected_label_ids = @pull_request.labels.map(&:id) %>
               <div class="relative" data-controller="dropdown label-select" data-dropdown-dir-value="4:30"
                    data-action="change->pr-sidebar#save">
@@ -344,9 +360,20 @@
           <% if @pull_request.labels.any? %>
             <ul class="space-y-1.5">
               <% @pull_request.labels.each do |label| %>
-                <li>
+                <li class="flex items-center gap-1">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
                         style="background-color: #<%= label.color %>"><%= label.name %></span>
+                  <% if @can_edit %>
+                    <button type="button"
+                            class="btn-icon btn-icon-sm btn-icon-ghost btn-icon-hover-danger flex-shrink-0"
+                            title="<%= t('repos.pull_requests.show.sidebar.remove_label') %>"
+                            aria-label="<%= t('repos.pull_requests.show.sidebar.remove_label') %>"
+                            data-action="click->pr-sidebar#remove"
+                            data-pr-sidebar-field="label_ids"
+                            data-id="<%= label.id %>">
+                      <%= remix_icon(:close) %>
+                    </button>
+                  <% end %>
                 </li>
               <% end %>
             </ul>

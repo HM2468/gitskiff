@@ -56,7 +56,11 @@ class RepoPullRequestsController < RepoResourceController
     load_pr_commits
     load_pr_diffs
 
+    # @can_update keeps the state transitions (close / reopen / draft toggle in
+    # the merge box); @can_edit is the narrower content permission — a closed
+    # or merged pull request is read-only (PullRequestPolicy#edit!)
     @can_update = can?(current_user, :update, @pull_request)
+    @can_edit   = can?(current_user, :edit, @pull_request)
     @can_merge  = can?(current_user, :accept_pr, @pull_request)
     @can_review = @pull_request.can_review?(current_user)
     # Computed verdicts (one query) for the reviewer sidebar, and the head
@@ -66,9 +70,9 @@ class RepoPullRequestsController < RepoResourceController
     @review_head_sha = @pull_request.diff_refs&.head_sha
     @diff_view  = params[:view].presence&.to_sym == :split ? :split : :unified
 
-    @can_edit_reviewers = @can_update && current_user.can_change_pr_reviewer?(@pull_request)
+    @can_edit_reviewers = @can_edit && current_user.can_change_pr_reviewer?(@pull_request)
     @base_branch = @pull_request.target_branch
-    load_reviewer_and_label_options if @can_update
+    load_reviewer_and_label_options if @can_edit
     load_linked_tickets
     @ticket_candidates_url = repo_pull_request_ticket_candidates_path(params[:namespace], params[:repo_path])
   end
@@ -78,7 +82,10 @@ class RepoPullRequestsController < RepoResourceController
   # tickets dropdown, which replaces the sidebar list only (the open menu
   # stays as it is).
   def update
-    return render_403 unless can?(current_user, :update, @pull_request)
+    # Content edits only (PullRequestPolicy#edit!); the Turbo Stream reply
+    # re-renders the linked ticket rows, whose unlink buttons read @can_edit
+    @can_edit = can?(current_user, :edit, @pull_request)
+    return render_403 unless @can_edit
 
     linked_before = @pull_request.related_ticket_ids if params[:pull_request]&.key?(:related_ticket_ids)
     result = Repos::PullRequests::UpdateService.new(

@@ -2290,6 +2290,8 @@ en:
           private_tickets:
             one: "%{count} private ticket"
             other: "%{count} private tickets"
+          remove_label: Remove label
+          remove_reviewer: Remove reviewer
           reviewed_at: Reviewed at %{sha}
           reviewers: Reviewers
           ticket_search: Search tickets

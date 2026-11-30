@@ -31,7 +31,7 @@
     <%# The card sits below the ident and opens leftward: the sidebar is at the right edge of the page %>
     <span class="tooltip-card tooltip-card--right"><%= ticket.display_title %></span>
   </span>
-  <% if @can_update && !@pull_request.merged? %>
+  <% if @can_edit %>
     <button type="button"
             class="btn-icon btn-icon-sm btn-icon-ghost btn-icon-hover-danger ml-auto flex-shrink-0"
             title="<%= t('repos.pull_requests.show.sidebar.unlink_ticket') %>"

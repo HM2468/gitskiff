@@ -39,6 +39,21 @@ export default class extends Controller {
     this.pending[field] = input.value
   }
 
+  // × on a sidebar row (a reviewer, a label): drops that id from the field's
+  // current set — the picker's hidden input — and saves at once, through the
+  // same PATCH and reload as a picker change. The button carries the field
+  // name (data-pr-sidebar-field) and the id (data-id).
+  remove(event) {
+    const btn   = event.currentTarget
+    const field = btn.dataset.prSidebarField
+    const input = this.element.querySelector(`[data-pr-sidebar-field="${field}"]`)
+    if (!field || !input) return
+
+    const ids = input.value.split(",").map(s => s.trim()).filter(v => v && v !== btn.dataset.id)
+    this.pending[field] = ids.join(",")
+    this.flush()
+  }
+
   async flush({ sync = false } = {}) {
     const entries = Object.entries(this.pending)
     if (entries.length === 0) return

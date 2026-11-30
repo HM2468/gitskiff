@@ -2,7 +2,7 @@
     menu of the repository's linkable tickets (PullRequest.linkable_tickets_for,
     via the candidates endpoint); every toggle sends the full linked set to the
     PR update endpoint and the Turbo Stream reply replaces #pr_linked_ticket_rows
-    only, so the menu stays open. Merged PRs and viewers without update
+    only, so the menu stays open. Closed / merged PRs and viewers without edit
     permission get the plain list. %>
 <div class="relative border-t border-gray-100 pt-4" data-controller="dropdown ticket-select"
      data-dropdown-dir-value="4:30"
@@ -13,7 +13,7 @@
      data-ticket-select-linked-value="<%= @linked_tickets.map(&:id).to_json %>">
   <div class="mb-2 flex items-center justify-between">
     <h3 class="text-xs font-semibold text-gray-500"><%= t('repos.pull_requests.show.sidebar.tickets') %></h3>
-    <% if @can_update && !@pull_request.merged? %>
+    <% if @can_edit %>
       <span class="tooltip-wrap inline-flex">
         <button type="button" class="btn-icon btn-icon-md btn-icon-ghost"
                 data-action="click->dropdown#toggle click->ticket-select#open">
@@ -26,7 +26,7 @@
 
   <%= render 'repo_pull_requests/linked_ticket_rows' %>
 
-  <% if @can_update && !@pull_request.merged? %>
+  <% if @can_edit %>
     <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-96 overflow-hidden">
       <div class="border-b border-gray-100 p-1">
         <div class="relative">

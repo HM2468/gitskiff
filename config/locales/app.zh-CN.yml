@@ -2102,6 +2102,8 @@ zh-CN:
           no_tickets: 暂无
           other_repository_ticket: 该工单现已归属 "%{repo}"，不能再从本仓库关联。
           private_tickets: "%{count} 个无权查看的工单"
+          remove_label: 移除标签
+          remove_reviewer: 移除评审人
           reviewed_at: 评审于 %{sha}
           reviewers: 评审人
           ticket_search: 搜索工单

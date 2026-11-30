@@ -26,7 +26,8 @@ class PullRequestPolicy < ApplicationPolicy
   alias :write_comment! :read!
 
   # Single edit permission for a PR: repo maintainer and above, or the PR author.
-  # Covers editing title/description, labels, reviewers, close/reopen and draft toggling.
+  # Covers the state transitions close/reopen and draft toggling; content editing
+  # goes through edit!.
   # Uses the repo access level directly (repo membership + team role level), not the
   # team-wide global_modify_pull_request rule, which would let any team developer edit.
   def update!
@@ -34,6 +35,15 @@ class PullRequestPolicy < ApplicationPolicy
     return false unless @user.can_read_repo?(@repo) # lost access to the repo: no edits at all
 
     pull_request_author? || RepoPolicy.new(@user, @repo).update_pull_request?
+  end
+
+  # Content editing — title, description, labels, reviewers, linked tickets — is
+  # for open pull requests only: a closed or merged one is read-only, whatever
+  # the viewer's access (its reopen button stays with update!).
+  def edit!
+    return false unless @pull_request.opened?
+
+    update!
   end
 
   def merge!
