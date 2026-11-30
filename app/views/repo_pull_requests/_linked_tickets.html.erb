@@ -27,7 +27,7 @@
   <%= render 'repo_pull_requests/linked_ticket_rows' %>
 
   <% if @can_update && !@pull_request.merged? %>
-    <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-72 overflow-hidden">
+    <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-96 overflow-hidden">
       <div class="border-b border-gray-100 p-1">
         <div class="relative">
           <%= remix_icon(:search, extra_class: 'absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none') %>
@@ -36,7 +36,7 @@
                  data-action="input->ticket-select#search" data-ticket-select-target="search">
         </div>
       </div>
-      <div class="max-h-64 overflow-y-auto py-1" data-ticket-select-target="list"
+      <div class="max-h-80 overflow-y-auto py-1" data-ticket-select-target="list"
            data-action="scroll->ticket-select#scroll"
            data-loading-text="<%= t('common.user_dropdown.loading') %>"
            data-empty-text="<%= t('repos.pull_requests.show.sidebar.no_ticket_matches') %>"

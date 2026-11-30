@@ -249,19 +249,24 @@ export default class extends Controller {
     }
 
     const button = document.createElement("button")
+    // A two-line row: whitespace-normal lifts the shared item's nowrap, the
+    // ident stays on the first line (items-start, same line height as the
+    // title) and the title wraps into the second line, clamped there; the
+    // full title stays in the tooltip.
     button.type = "button"
-    button.className = `dropdown-item w-full text-left ${this.#isLinked(String(ticket.id)) ? "selected" : ""} ${ticket.finished ? "opacity-60" : ""}`
+    button.className = `dropdown-item w-full text-left items-start whitespace-normal min-h-14 ${this.#isLinked(String(ticket.id)) ? "selected" : ""} ${ticket.finished ? "opacity-60" : ""}`
+    button.title = ticket.title
     button.dataset.action = "click->ticket-select#select"
     button.dataset.id = ticket.id
     button.dataset.ident = ticket.ident
     button.dataset.title = ticket.title
 
     const ident = document.createElement("span")
-    ident.className = "flex-shrink-0 font-mono text-xs text-gray-500"
+    ident.className = "flex-shrink-0 font-mono text-xs leading-5 text-gray-500"
     ident.textContent = ticket.ident
 
     const title = document.createElement("span")
-    title.className = "truncate"
+    title.className = "min-w-0 flex-1 line-clamp-2"
     title.textContent = ticket.title
 
     button.append(ident, title)
