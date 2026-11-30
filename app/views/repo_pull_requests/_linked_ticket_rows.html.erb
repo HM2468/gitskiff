@@ -1,0 +1,30 @@
+<%# Linked tickets of the PR sidebar — the replaceable part of the "Linked
+    tickets" section (a link change answers a Turbo Stream that replaces
+    #pr_linked_ticket_rows). The first PAGE_SIZE_SM rows are shown, the rest
+    fold under a <details>; tickets the viewer cannot read are only counted. %>
+<div id="pr_linked_ticket_rows" class="text-sm">
+  <% if @linked_tickets.empty? && @private_ticket_count.zero? %>
+    <p class="text-xs text-gray-400"><%= t('repos.pull_requests.show.sidebar.no_tickets') %></p>
+  <% else %>
+    <ul class="space-y-1.5">
+      <% @linked_tickets.first(ApplicationController::PAGE_SIZE_SM).each do |ticket| %>
+        <%= render 'repo_pull_requests/linked_ticket_row', ticket: ticket %>
+      <% end %>
+      <% if @linked_tickets.size > ApplicationController::PAGE_SIZE_SM %>
+        <li>
+          <details>
+            <summary class="cursor-pointer text-xs text-gray-500 hover:text-gray-700"><%= t('repos.pull_requests.show.sidebar.more_tickets', count: @linked_tickets.size - ApplicationController::PAGE_SIZE_SM) %></summary>
+            <ul class="mt-1.5 space-y-1.5">
+              <% @linked_tickets.drop(ApplicationController::PAGE_SIZE_SM).each do |ticket| %>
+                <%= render 'repo_pull_requests/linked_ticket_row', ticket: ticket %>
+              <% end %>
+            </ul>
+          </details>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% if @private_ticket_count.positive? %>
+    <p class="mt-1.5 text-xs text-gray-400"><%= t('repos.pull_requests.show.sidebar.private_tickets', count: @private_ticket_count) %></p>
+  <% end %>
+</div>

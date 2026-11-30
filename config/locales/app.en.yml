@@ -2124,11 +2124,15 @@ en:
         files_changed_count:
           one: "%{count} file changed"
           other: "%{count} files changed"
+        finished_tickets: Finished
         labels_label: Labels
         labels_placeholder: Select labels
         no_conflict: No conflict
         no_labels: No labels in this repository yet
+        no_repo_tickets: No tickets can be linked from this repository yet.
+        no_ticket_matches: No tickets match your search.
         prune_branch: Delete source branch after merge
+        remove_ticket: Remove ticket
         reviewers_enforced_hint: Reviewers are enforced by the branch protection policy
         reviewers_label: Reviewers
         reviewers_placeholder: Select reviewers
@@ -2136,6 +2140,9 @@ en:
         source_branch: Source branch
         subtitle: Choose branches to compare and open a pull request.
         target_branch: Target branch
+        ticket_placeholder: Select tickets
+        ticket_search: Search tickets
+        tickets_label: Linked tickets
         title: New pull request
         title_label: Title
         title_placeholder: Pull request title
@@ -2267,11 +2274,34 @@ en:
         sidebar:
           edit_labels: Set labels
           edit_reviewers: Set reviewers
+          edit_tickets: Link tickets
+          finished_tickets: Finished
           labels: Labels
+          more_tickets: Show %{count} more
           no_labels: None yet
+          no_repo_tickets: No tickets can be linked from this repository yet.
           no_reviewers: No reviewers
+          no_ticket_matches: No tickets match your search.
+          no_tickets: None yet
+          other_repository_ticket: This ticket now belongs to "%{repo}" and is no
+            longer linkable from this repository.
+          private_tickets:
+            one: "%{count} private ticket"
+            other: "%{count} private tickets"
           reviewed_at: Reviewed at %{sha}
           reviewers: Reviewers
+          ticket_search: Search tickets
+          tickets: Linked tickets
+          tickets_linked:
+            one: Ticket %{tickets} linked.
+            other: Tickets %{tickets} linked.
+          tickets_unlinked:
+            one: Ticket %{tickets} unlinked.
+            other: Tickets %{tickets} unlinked.
+          tickets_update_failed: Failed to update the linked tickets.
+          unbound_ticket: This ticket is no longer bound to a repository and cannot
+            be linked from here anymore.
+          unlink_ticket: Unlink ticket
           verdict_approved: Approved
           verdict_changes_requested: Changes requested
         state:

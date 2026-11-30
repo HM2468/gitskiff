@@ -1,0 +1,34 @@
+<%# One linked ticket in the PR sidebar. locals: ticket
+    Finished tickets (resolved / rejected, listed last) are dimmed; a ticket
+    that left this repository since it was linked — moved to another one or
+    unbound — carries a warning explaining it. The × unlinks without a
+    confirmation dialog. %>
+<% finished = TicketAttributes::FINISHED_PHASES.include?(ticket.phase) %>
+<% elsewhere = ticket.repo_id != @repo.id %>
+<li class="flex min-w-0 items-center gap-2 <%= 'opacity-60' if finished %>"
+    data-ticket-select-target="row" data-id="<%= ticket.id %>">
+  <% if elsewhere %>
+    <span class="tooltip-wrap inline-flex flex-shrink-0">
+      <%= remix_icon(:error_warning, extra_class: 'text-sm text-amber-500') %>
+      <span class="tooltip-tip">
+        <% if ticket.repo %>
+          <%= t('repos.pull_requests.show.sidebar.other_repository_ticket', repo: ticket.repo.path_with_namespace) %>
+        <% else %>
+          <%= t('repos.pull_requests.show.sidebar.unbound_ticket') %>
+        <% end %>
+      </span>
+    </span>
+  <% end %>
+  <%= link_to "##{ticket.ident} #{ticket.display_title}", ticket_page_path(ticket),
+        class: 'truncate text-gray-700 hover:text-(--color-primary) hover:underline',
+        title: ticket.display_title %>
+  <% if @can_update && !@pull_request.merged? %>
+    <button type="button"
+            class="btn-icon btn-icon-sm btn-icon-ghost btn-icon-hover-danger ml-auto flex-shrink-0"
+            title="<%= t('repos.pull_requests.show.sidebar.unlink_ticket') %>"
+            aria-label="<%= t('repos.pull_requests.show.sidebar.unlink_ticket') %>"
+            data-action="click->ticket-select#unlink" data-id="<%= ticket.id %>">
+      <%= remix_icon(:close) %>
+    </button>
+  <% end %>
+</li>

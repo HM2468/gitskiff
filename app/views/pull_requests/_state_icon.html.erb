@@ -1,0 +1,12 @@
+<%# Compact pull request state icon (merged / closed / draft / open) for
+    inline rows: linked pull requests on a ticket page, linked tickets on a
+    PR page. locals: pull_request %>
+<% if pull_request.merged? %>
+  <%= remix_icon(:prs, extra_class: 'text-purple-500 text-base') %>
+<% elsif pull_request.closed? %>
+  <%= remix_icon(:close, extra_class: 'text-red-400 text-base') %>
+<% elsif pull_request.draft? %>
+  <%= remix_icon(:pr, extra_class: 'text-gray-400 text-base') %>
+<% else %>
+  <%= remix_icon(:pr, extra_class: 'text-green-500 text-base') %>
+<% end %>

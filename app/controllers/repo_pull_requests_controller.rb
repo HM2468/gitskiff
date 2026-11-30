@@ -21,9 +21,11 @@ class RepoPullRequestsController < RepoResourceController
     @suggested_title = @pull_request.title
     @draft_body      = draft[:body].presence || pull_request_body_template
     @draft_options   = draft
+    @draft_tickets   = draft_tickets(draft[:related_ticket_ids])
 
     load_reviewer_and_label_options
     load_compare_stats
+    @ticket_candidates_url = repo_pull_request_ticket_candidates_path(params[:namespace], params[:repo_path])
   end
 
   # POST /:namespace/:repo_path/pull/draft
@@ -67,18 +69,36 @@ class RepoPullRequestsController < RepoResourceController
     @can_edit_reviewers = @can_update && current_user.can_change_pr_reviewer?(@pull_request)
     @base_branch = @pull_request.target_branch
     load_reviewer_and_label_options if @can_update
+    load_linked_tickets
+    @ticket_candidates_url = repo_pull_request_ticket_candidates_path(params[:namespace], params[:repo_path])
   end
 
   # PATCH /:namespace/:repo_path/pull/:iid
+  # JSON for the sidebar attribute pickers; a Turbo Stream for the linked
+  # tickets dropdown, which replaces the sidebar list only (the open menu
+  # stays as it is).
   def update
     return render_403 unless can?(current_user, :update, @pull_request)
 
+    linked_before = @pull_request.related_ticket_ids if params[:pull_request]&.key?(:related_ticket_ids)
     result = Repos::PullRequests::UpdateService.new(
       @repo, current_user, update_params
     ).call(@pull_request)
 
     if result.success?
-      render json: { message: t('repos.pull_requests.show.update_success') }
+      respond_to do |format|
+        format.json { render json: { message: t('repos.pull_requests.show.update_success') } }
+        format.turbo_stream do
+          load_linked_tickets
+          streams = [ turbo_stream.replace('pr_linked_ticket_rows', partial: 'repo_pull_requests/linked_ticket_rows') ]
+          # The reply is streams only, so the confirmation rides along as a
+          # `flash` action (application.js) — silent when nothing changed
+          if linked_before && (message = linked_tickets_message(linked_before))
+            streams << helpers.turbo_stream_action_tag(:flash, type: 'notice', message:)
+          end
+          render turbo_stream: streams
+        end
+      end
     else
       render json: { error: result.message }, status: :unprocessable_entity
     end
@@ -151,8 +171,10 @@ class RepoPullRequestsController < RepoResourceController
       @suggested_title = params.dig(:pull_request, :title)
       @draft_body      = params.dig(:pull_request, :body)
       @draft_options   = {}
+      @draft_tickets   = draft_tickets(params.dig(:pull_request, :related_ticket_ids))
       load_reviewer_and_label_options
       load_compare_stats
+      @ticket_candidates_url = repo_pull_request_ticket_candidates_path(params[:namespace], params[:repo_path])
       render :new, status: :unprocessable_entity
     end
   end
@@ -168,6 +190,54 @@ class RepoPullRequestsController < RepoResourceController
   def load_pull_request
     return unless params[:iid].to_s.match?(/\A\d+\z/)
     @pull_request = @repo.pull_requests.find_by!(iid: params[:iid])
+  end
+
+  # Linked tickets the viewer may read — open ones first, the finished ones
+  # after them — plus how many linked ones stay hidden from them (a private
+  # ticket, a deleted one) and which readable ones were moved to another
+  # repository since they were linked.
+  def load_linked_tickets
+    # The write path (sync_related_tickets) loads these associations before it
+    # changes the links, and a loaded association is never refreshed by
+    # preloading — start from a clean slate so the rows show the new links
+    @pull_request.related_tickets.reset
+    @pull_request.related_ticket_links.reset
+    ActiveRecord::Associations::Preloader.new(
+      records: [ @pull_request ],
+      associations: { related_tickets: [ :repo, :ticket_state, :ticket_field_values ] }
+    ).call
+    @linked_tickets = @pull_request.readable_related_tickets(current_user)
+    # Links to a ticket the user cannot read (recycled tickets are simply gone)
+    @private_ticket_count = @pull_request.related_tickets.reject(&:in_recycle_bin?).size - @linked_tickets.size
+  end
+
+  # Confirmation of a sidebar ticket link change, naming the tickets in
+  # paired quotes so the flash renders them bold italic. nil when the links
+  # did not change (a ticket the user cannot link was toggled).
+  def linked_tickets_message(ids_before)
+    ids_after = @pull_request.related_ticket_ids
+    linked    = ids_after - ids_before
+    unlinked  = ids_before - ids_after
+    return if linked.empty? && unlinked.empty?
+
+    changed = linked.any? ? linked : unlinked
+    idents  = Ticket.where(id: changed).pluck(:ident)
+    tickets = idents.map { |ident| "\"#{ident}\"" }.join(', ')
+    if linked.any?
+      t('repos.pull_requests.show.sidebar.tickets_linked', count: idents.size, tickets:)
+    else
+      t('repos.pull_requests.show.sidebar.tickets_unlinked', count: idents.size, tickets:)
+    end
+  end
+
+  # Tickets preselected in the new-PR form (the draft's or the submitted
+  # related_ticket_ids), in the ticket select's item shape.
+  def draft_tickets(raw_ids)
+    ids = Array(raw_ids).flat_map { |id| id.to_s.split(',') }.map(&:to_i).reject(&:zero?)
+    return [] if ids.empty?
+
+    tickets = Ticket.where(id: ids).includes(:repo, :ticket_state, :ticket_field_values)
+    Repos::PullRequests::TicketCandidatesService.json(tickets, page_path: helpers.method(:ticket_page_path))[:items]
   end
 
   # Candidates for the new-PR reviewer / label pickers. When the target branch
@@ -196,7 +266,7 @@ class RepoPullRequestsController < RepoResourceController
   def update_params
     params.require(:pull_request)
           .permit(:title, :body, :target_branch, :draft, :prune_branch, :close_related_ticket,
-                  :reviewer_ids, :label_ids)
+                  :reviewer_ids, :label_ids, :related_ticket_ids, related_ticket_ids: [])
           .to_h.symbolize_keys
   end
 
@@ -254,7 +324,7 @@ class RepoPullRequestsController < RepoResourceController
     nested = params.fetch(:pull_request, {}).permit(
       :title, :body, :source_branch, :target_branch,
       :draft, :prune_branch, :close_related_ticket,
-      :reviewer_ids, :label_ids
+      :reviewer_ids, :label_ids, :related_ticket_ids, related_ticket_ids: []
     ).to_h.symbolize_keys
 
     # title and options may arrive at the top level when form_with uses url: without model:
@@ -264,7 +334,7 @@ class RepoPullRequestsController < RepoResourceController
   end
 
   def draft_params
-    params.permit(:title, :body, :draft, :prune_branch, :close_related_ticket).to_h
+    params.permit(:title, :body, :draft, :prune_branch, :close_related_ticket, :related_ticket_ids, related_ticket_ids: []).to_h
   end
 
   def load_compare_stats

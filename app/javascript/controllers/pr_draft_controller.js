@@ -23,6 +23,12 @@ export default class extends Controller {
     return el ? el.value : ""
   }
 
+  // Linked tickets: the ticket select's hidden input (comma-separated ids)
+  _ticketIds() {
+    const el = this.element.querySelector('input[name="pull_request[related_ticket_ids]"]')
+    return el ? el.value : ""
+  }
+
   async _save() {
     const token = document.querySelector('meta[name="csrf-token"]')?.content
     const body  = new URLSearchParams({
@@ -32,7 +38,8 @@ export default class extends Controller {
       body:                 this._bodyValue(),
       draft:                this.hasOptDraftTarget       && this.optDraftTarget.checked       ? "1" : "0",
       prune_branch:         this.hasOptPruneTarget       && this.optPruneTarget.checked       ? "1" : "0",
-      close_related_ticket: this.hasOptCloseTicketTarget && this.optCloseTicketTarget.checked ? "1" : "0"
+      close_related_ticket: this.hasOptCloseTicketTarget && this.optCloseTicketTarget.checked ? "1" : "0",
+      related_ticket_ids:   this._ticketIds()
     })
     try {
       await fetch(this.urlValue, {

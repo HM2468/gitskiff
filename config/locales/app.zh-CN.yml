@@ -1940,7 +1940,7 @@ zh-CN:
           recently_updated: 最近更新
         title: 合并请求
       new:
-        close_related_ticket: 合并后关闭提到的工单
+        close_related_ticket: 合并后关闭关联的工单
         commits_count:
           one: "%{count} 个提交"
           other: "%{count} 个提交"
@@ -1948,11 +1948,15 @@ zh-CN:
         files_changed_count:
           one: "%{count} 个文件变更"
           other: "%{count} 个文件变更"
+        finished_tickets: 已完成
         labels_label: 标签
         labels_placeholder: 选择标签
         no_conflict: 未存在冲突
         no_labels: 该仓库还没有标签
+        no_repo_tickets: 该仓库还没有可关联的工单。
+        no_ticket_matches: 没有匹配的工单。
         prune_branch: 合并后删除提交分支
+        remove_ticket: 移除工单
         reviewers_enforced_hint: 审查人由分支保护策略指定
         reviewers_label: 审查人
         reviewers_placeholder: 选择审查人
@@ -1960,6 +1964,9 @@ zh-CN:
         source_branch: 源分支
         subtitle: 选择要合并的分支，比较变更后提交合并请求。
         target_branch: 目标分支
+        ticket_placeholder: 选择工单
+        ticket_search: 搜索工单
+        tickets_label: 关联工单
         title: 新建合并请求
         title_label: 标题
         title_placeholder: 合并请求标题
@@ -2082,11 +2089,26 @@ zh-CN:
         sidebar:
           edit_labels: 设置标签
           edit_reviewers: 设置评审人
+          edit_tickets: 关联工单
+          finished_tickets: 已完成
           labels: 标签
+          more_tickets: 展开另外 %{count} 个
           no_labels: 暂无
+          no_repo_tickets: 该仓库还没有可关联的工单。
           no_reviewers: 暂无评审人
+          no_ticket_matches: 没有匹配的工单。
+          no_tickets: 暂无
+          other_repository_ticket: 该工单现已归属 "%{repo}"，不能再从本仓库关联。
+          private_tickets: "%{count} 个无权查看的工单"
           reviewed_at: 评审于 %{sha}
           reviewers: 评审人
+          ticket_search: 搜索工单
+          tickets: 关联工单
+          tickets_linked: 已关联工单 %{tickets}
+          tickets_unlinked: 已取消关联工单 %{tickets}
+          tickets_update_failed: 关联工单更新失败。
+          unbound_ticket: 该工单已不再关联任何仓库，不能再从本仓库关联。
+          unlink_ticket: 取消关联
           verdict_approved: 已批准
           verdict_changes_requested: 请求修改
         state:

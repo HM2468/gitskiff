@@ -126,6 +126,17 @@
       <% end %>
     </div>
 
+    <%# Linked tickets: the repository's linkable tickets (team tickets bound
+        to it and its repo issues). Explicit links coexist with the tickets
+        the body and the commit messages mention; a change saves the draft. %>
+    <div data-action="change->pr-draft#scheduleSave">
+      <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.tickets_label') %></label>
+      <%= render 'shared/ticket_select_list',
+            input_name: 'pull_request[related_ticket_ids]',
+            remote_url: @ticket_candidates_url,
+            preselected: @draft_tickets %>
+    </div>
+
     <%# Options row %>
     <div class="flex items-center gap-6 text-sm text-gray-600">
       <label class="flex items-center gap-2 cursor-pointer select-none">

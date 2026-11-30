@@ -1,0 +1,54 @@
+<%# Ticket select dropdown for pull request forms (the new-PR page): a
+    searchable, paginated multi-select of the repository's linkable tickets,
+    served by the candidates endpoint (q / page / per_page →
+    { items: [{ id, ident, title, phase, finished, html_url }] }).
+    Picking a ticket toggles it; the hidden input holds comma-separated ids
+    and the trigger shows "#ident title" chips with an × badge.
+    locals:
+      input_name:   hidden input name (required), e.g. "pull_request[related_ticket_ids]"
+      remote_url:   the candidates endpoint (required)
+      preselected:  [{ id, ident, title }] already selected (draft / re-render)
+      placeholder:  trigger text when nothing is selected
+      per_page:     page size of the candidates endpoint (default ApplicationController::PAGE_SIZE_MD)
+%>
+<% preselected = local_assigns[:preselected] || [] %>
+<% placeholder = local_assigns[:placeholder] || t('repos.pull_requests.new.ticket_placeholder') %>
+
+<div class="relative" data-controller="dropdown ticket-select"
+     data-dropdown-dir-value="7:30"
+     data-ticket-select-mode-value="form"
+     data-ticket-select-remote-url-value="<%= remote_url %>"
+     data-ticket-select-per-page-value="<%= local_assigns.fetch(:per_page, ApplicationController::PAGE_SIZE_MD) %>"
+     data-ticket-select-preselected-value="<%= preselected.to_json %>">
+  <input type="hidden" name="<%= input_name %>"
+         value="<%= preselected.map { |ticket| ticket[:id] }.join(',') %>"
+         data-ticket-select-target="input">
+
+  <button type="button"
+          data-action="click->dropdown#toggle click->ticket-select#open"
+          class="form-input form-input-borderless flex w-full items-center justify-between gap-2 text-gray-800">
+    <span class="inline-flex min-w-0 flex-1 flex-wrap items-center gap-1"
+          data-placeholder="<%= placeholder %>"
+          data-remove-label="<%= t('repos.pull_requests.new.remove_ticket') %>"
+          data-ticket-select-target="label"></span>
+    <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
+  </button>
+
+  <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full overflow-hidden">
+    <div class="border-b border-gray-100 p-1">
+      <div class="relative">
+        <%= remix_icon(:search, extra_class: 'absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none') %>
+        <input type="search" placeholder="<%= t('repos.pull_requests.new.ticket_search') %>" autocomplete="off"
+               class="form-input-borderless w-full rounded-md py-2 pl-8 pr-2 text-sm focus:outline-none"
+               data-action="input->ticket-select#search" data-ticket-select-target="search">
+      </div>
+    </div>
+
+    <div class="max-h-64 overflow-y-auto py-1" data-ticket-select-target="list"
+         data-action="scroll->ticket-select#scroll"
+         data-loading-text="<%= t('common.user_dropdown.loading') %>"
+         data-empty-text="<%= t('repos.pull_requests.new.no_ticket_matches') %>"
+         data-no-repo-tickets-text="<%= t('repos.pull_requests.new.no_repo_tickets') %>"
+         data-finished-label="<%= t('repos.pull_requests.new.finished_tickets') %>"></div>
+  </div>
+</div>
