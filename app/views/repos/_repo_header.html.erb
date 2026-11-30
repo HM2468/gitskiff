@@ -10,19 +10,22 @@
       <% end %>
     </li>
 
-    <%# Issues / Tickets — always visible, readonly when disabled %>
-    <li>
-      <%= link_to repo_issues_path(params[:namespace], params[:repo_path]),
-            class: "#{repo_nav_tab_class(:issues)} #{@repo.issue_enabled? ? '' : 'opacity-60'}" do %>
-        <%= remix_icon(:issue) %>
-        <%= t('repos.nav.issues') %>
-        <% if @repo.issue_enabled? && @repo_open_tickets_count > 0 %>
-          <span class="px-1.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-full leading-none">
-            <%= @repo_open_tickets_count %>
-          </span>
+    <%# Issues — personal repos only: a team repo's work lives in the team's
+        tickets. Always visible when shown, readonly when disabled %>
+    <% unless @repo.team_scoped? %>
+      <li>
+        <%= link_to repo_issues_path(params[:namespace], params[:repo_path]),
+              class: "#{repo_nav_tab_class(:issues)} #{@repo.issue_enabled? ? '' : 'opacity-60'}" do %>
+          <%= remix_icon(:issue) %>
+          <%= t('repos.nav.issues') %>
+          <% if @repo.issue_enabled? && @repo_open_tickets_count > 0 %>
+            <span class="px-1.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-full leading-none">
+              <%= @repo_open_tickets_count %>
+            </span>
+          <% end %>
         <% end %>
-      <% end %>
-    </li>
+      </li>
+    <% end %>
 
     <%# Pull requests — always visible, readonly when disabled %>
     <li>

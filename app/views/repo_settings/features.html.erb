@@ -22,7 +22,9 @@
         { field: :pr_close_issue_enabled, label: t('repos.settings.features.pr_close_issue'),  hint: t('repos.settings.features.pr_close_issue_hint') },
         { field: :forbid_force_push,     label: t('repos.settings.features.forbid_force_push'), hint: t('repos.settings.features.forbid_force_push_hint') },
         { field: :outdate_pr_rereview,   label: t('repos.settings.features.outdate_pr_rereview'), hint: t('repos.settings.features.outdate_pr_rereview_hint') },
-      ] %>
+      ]
+      # A team repo's work lives in the team's tickets: no Issues switch there
+      toggles.delete_if { |item| item[:field] == :issue_enabled } if @repo.team_scoped? %>
 
       <div data-controller="feature-toggle"
            data-feature-toggle-url-value="<%= repo_settings_update_features_path(params[:namespace], params[:repo_path]) %>"
