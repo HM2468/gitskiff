@@ -25,7 +25,7 @@ module Repos
       include PunditCan
       include ActionView::Helpers::TranslationHelper
       include ActionView::Helpers::TagHelper
-      include DiffJsonHelper, CommentsHelper, OperateLogs::PullRequestHelper
+      include DiffJsonHelper, CommentsHelper, OperateLogs::PullRequestHelper, TicketRoutesHelper
 
       DEFAULT_LIMIT = 10
 
