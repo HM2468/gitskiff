@@ -82,8 +82,9 @@
       same repository. Needs write access to pull requests of the repository
       (403 otherwise, also when pull requests are disabled). Fails with 422
       when a branch is missing, the branches have no difference, an open pull
-      request for the same branches exists, or the target branch requires
-      reviewers and none are given.
+      request for the same branches exists, the target branch requires
+      reviewers and none are given, or `related_ticket_ids` names a ticket that
+      cannot be linked from this repository.
     x-required-scope: pull_request:write
     parameters:
       - $ref: '#/components/parameters/NamespacePath'
@@ -122,8 +123,9 @@
     summary: Get a pull request
     description: |
       Pull request detail with description, merge state, head / base SHAs,
-      reviewers and labels. Mergeability of an open pull request is
-      (re)checked on read when it is unknown.
+      reviewers, labels and linked tickets (`tickets`: the ones the caller
+      may read). Mergeability of an open pull request is (re)checked on read
+      when it is unknown.
     x-required-scope: pull_request:read
     parameters:
       - $ref: '#/components/parameters/NamespacePath'
@@ -150,9 +152,11 @@
       Changes only the fields that are sent. The pull request author and repo
       admins may edit it (403 otherwise). `state` closes an open pull request
       or reopens a closed one (422 if the source branch is gone or a duplicate
-      is open). A merged pull request only takes `title`, `body` and
-      `label_ids`; `draft` can only change while it is open. Merging is
-      Web-only.
+      is open). `related_ticket_ids` replaces the linked tickets the caller
+      sees (422 for an id that cannot be linked from this repository). A
+      merged pull request only takes `title`, `body` and `label_ids`; `draft`
+      can only change while it is open, and the ticket links stay as they were
+      merged. Merging is Web-only.
     x-required-scope: pull_request:write
     parameters:
       - $ref: '#/components/parameters/NamespacePath'

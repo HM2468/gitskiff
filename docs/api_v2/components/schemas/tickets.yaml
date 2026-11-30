@@ -42,7 +42,11 @@ Ticket:
         - $ref: '#/components/schemas/UserSummary'
         - type: 'null'
     repo:
-      description: Repository the ticket belongs to; null for team-level tickets
+      description: >-
+        Repository the ticket is bound to: every repository issue, and a team
+        ticket once it is bound to one on its page (Web only) — only then can
+        the repository's pull requests link it. Null for an unbound team
+        ticket.
       oneOf:
         - type: object
           required: [id, name, path]

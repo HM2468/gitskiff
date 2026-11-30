@@ -2,8 +2,9 @@
 
 # Pull request summary, shared by the Web list, /user/pull_requests and the
 # repo pulls API. The `detail` trait adds the description, merge state, branch
-# SHAs, reviewers and labels; callers should preload pr_info, labels,
-# pr_reviewers: :user and merged_log: :user.
+# SHAs, reviewers, labels and linked tickets; callers should preload pr_info,
+# labels, pr_reviewers: :user, merged_log: :user and related_tickets with
+# repo: :namespace, ticket_state and team.
 class PullRequestSerializer
   include Alba::Resource
   include SerializerHelpers
@@ -77,6 +78,19 @@ class PullRequestSerializer
       o.labels.map { |l| { id: l.id, name: l.name, color: l.color, description: l.description } }
     end
     attribute(:reviewers) { |o| ReviewerSerializer.new(o.pr_reviewers.to_a, params: { verdicts: o.review_verdicts }).to_h }
+    # Linked tickets the viewer may read (PullRequest#readable_related_tickets);
+    # preload related_tickets with repo: :namespace, ticket_state and team
+    attribute(:tickets) do |o|
+      o.readable_related_tickets(params[:current_user]).map do |ticket|
+        {
+          id:       ticket.id,
+          ident:    ticket.ident,
+          title:    ticket.title,
+          phase:    ticket.phase,
+          html_url: ticket_html_url(ticket)
+        }
+      end
+    end
     attribute(:html_url)  { |o| repo_html_url(o.repo, "/pull/#{o.iid}") }
   end
 end

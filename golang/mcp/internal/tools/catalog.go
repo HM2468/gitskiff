@@ -156,6 +156,7 @@ type CreatePullRequestInput struct {
 	CloseRelatedTicket bool   `json:"close_related_ticket,omitempty" jsonschema:"close linked tickets after merging"`
 	ReviewerIDs        []int  `json:"reviewer_ids,omitempty" jsonschema:"user ids of requested reviewers"`
 	LabelIDs           []int  `json:"label_ids,omitempty" jsonschema:"label ids"`
+	RelatedTicketIDs   []int  `json:"related_ticket_ids,omitempty" jsonschema:"ticket ids to link; only the repository's issues and the team tickets bound to it (422 otherwise)"`
 }
 
 type CommentOnPullRequestInput struct {
@@ -385,6 +386,7 @@ type UpdatePullRequestInput struct {
 	CloseRelatedTicket *bool   `json:"close_related_ticket,omitempty" jsonschema:"close linked tickets after merging"`
 	ReviewerIDs        []int   `json:"reviewer_ids,omitempty" jsonschema:"user ids of requested reviewers; replaces the current list"`
 	LabelIDs           []int   `json:"label_ids,omitempty" jsonschema:"label ids; replaces the current labels"`
+	RelatedTicketIDs   []int   `json:"related_ticket_ids,omitempty" jsonschema:"ticket ids; replaces the linked tickets (full set: a linked id left out is unlinked). Only the repository's issues and the team tickets bound to it (422 otherwise); unchanged on a merged pull request"`
 }
 
 type EditCommentInput struct {

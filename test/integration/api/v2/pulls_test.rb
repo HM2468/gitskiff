@@ -502,6 +502,207 @@ class PullsIntegrationTest < IntegrationTests::TestCase
     end
   end
 
+  # --- linked tickets ------------------------------------------------------
+
+  # A team ticket bound to the sandbox repo — the only kind its pull requests
+  # may link (fixtures.ticket passes state_id / repo_id through to the service)
+  def sandbox_ticket(title: 'itest linked ticket', **extra)
+    IntegrationTests::Fixtures.ticket(demo_team, title:, repo_id: sandbox_repo.id, **extra)
+  end
+
+  # A resolved state of the team's feature type (the type fixtures.ticket uses)
+  def resolved_state_id
+    IntegrationTests::Fixtures.ticket_type(demo_team, 'feature').ticket_states.phase_resolved.first!.id
+  end
+
+  # The sandbox pull request behind a created body, for fixture writes made
+  # outside the API
+  def pull_record(pull)
+    sandbox_repo.pull_requests.find_by!(iid: pull['iid'])
+  end
+
+  # Web page of a team ticket under a repository of the demo team
+  def issue_page(repo, ticket)
+    "/#{team_path}/#{repo.path}/issues/#{ticket.id}"
+  end
+
+  # A team repository of its own for the "bound elsewhere" cases, so the read
+  # board repo never gains an issue
+  shared_fixture(:elsewhere_repo) { IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-pulls-elsewhere') }
+
+  def test_detail_lists_linked_tickets_open_first
+    with_pull do |pull|
+      open     = sandbox_ticket
+      finished = sandbox_ticket(state_id: resolved_state_id)
+      recycled = sandbox_ticket
+      [ recycled, finished, open ].each { |ticket| pull_record(pull).add_relate_ticket_by_id(ticket.id, alice) }
+      recycled.soft_delete!(alice.id)
+
+      resp = api_get("#{sandbox}/#{pull['iid']}")
+      assert_status 200, resp
+      assert_matches_spec resp, :get, PULL
+      assert_equal [ open.id, finished.id ], resp.json['tickets'].map { |t| t['id'] },
+                   'open tickets come first; a recycled ticket is not listed'
+      row = resp.json['tickets'].first
+      assert_equal %w[html_url id ident phase title], row.keys.sort
+      assert_equal open.ident, row['ident']
+      assert_equal open.title, row['title']
+      assert_equal 'not_started', row['phase']
+      assert row['html_url'].end_with?(issue_page(sandbox_repo, open)), row['html_url']
+      assert_equal 'resolved', resp.json['tickets'].last['phase']
+    end
+  end
+
+  def test_create_and_update_link_tickets_as_a_full_set
+    first, second, third = sandbox_ticket, sandbox_ticket, sandbox_ticket
+
+    with_pull(related_ticket_ids: [ first.id, second.id.to_s ]) do |pull, created|
+      url = "#{sandbox}/#{pull['iid']}"
+      assert_matches_spec created, :post, PULLS
+      assert_equal [ first.id, second.id ].sort, created.json['tickets'].map { |t| t['id'] }.sort
+
+      # A full set: the first ticket is left out and so unlinked, the third is added
+      resp = api_patch(url, { related_ticket_ids: [ second.id, third.id ] })
+      assert_status 200, resp
+      assert_matches_spec resp, :patch, PULL
+      assert_equal [ second.id, third.id ].sort, resp.json['tickets'].map { |t| t['id'] }.sort
+      assert_equal [ second.id, third.id ].sort, pull_record(pull).related_ticket_ids.sort
+
+      # The same set again changes nothing
+      resp = api_patch(url, { related_ticket_ids: [ third.id, second.id, third.id ] })
+      assert_status 200, resp
+      assert_equal [ second.id, third.id ].sort, resp.json['tickets'].map { |t| t['id'] }.sort
+
+      # Another attribute leaves the links alone
+      resp = api_patch(url, { title: "#{pull['title']}-edited" })
+      assert_status 200, resp
+      assert_equal [ second.id, third.id ].sort, resp.json['tickets'].map { |t| t['id'] }.sort
+
+      # An empty set unlinks every ticket
+      resp = api_patch(url, { related_ticket_ids: [] })
+      assert_status 200, resp
+      assert_equal [], resp.json['tickets']
+      assert_equal [], pull_record(pull).related_ticket_ids
+    end
+  end
+
+  # A linked ticket that was bound to another repository afterwards stays
+  # listed (under its new page) and accepted while it is linked — the user
+  # sees it and may remove it — but cannot be linked again once it is gone
+  def test_linked_ticket_bound_to_another_repository_stays_until_unlinked
+    ticket = sandbox_ticket
+    with_pull(related_ticket_ids: [ ticket.id ]) do |pull|
+      url = "#{sandbox}/#{pull['iid']}"
+
+      resp = Tickets::UpdateService.new(demo_team, alice, { id: ticket.id, ticket: { repo_id: elsewhere_repo.id } }).call
+      assert resp.success?, "binding the ticket elsewhere failed: #{resp.message}"
+
+      detail = api_get(url)
+      assert_status 200, detail
+      assert_equal [ ticket.id ], detail.json['tickets'].map { |t| t['id'] }
+      assert detail.json['tickets'].first['html_url'].end_with?(issue_page(elsewhere_repo, ticket)), detail.body
+
+      kept = api_patch(url, { related_ticket_ids: [ ticket.id ] })
+      assert_status 200, kept
+      assert_equal [ ticket.id ], kept.json['tickets'].map { |t| t['id'] }
+
+      removed = api_patch(url, { related_ticket_ids: [] })
+      assert_status 200, removed
+      assert_equal [], removed.json['tickets']
+      assert_equal [], pull_record(pull).related_ticket_ids
+
+      again = api_patch(url, { related_ticket_ids: [ ticket.id ] })
+      assert_error again, 422, 'validation_failed'
+      assert again.json.dig('error', 'details', 'related_ticket_ids'), again.body
+      assert_matches_spec again, :patch, PULL
+    end
+  end
+
+  def test_linked_ticket_ids_validation
+    unbound = IntegrationTests::Fixtures.ticket(demo_team) # not bound to the repository
+    other   = IntegrationTests::Fixtures.ticket(demo_team, repo_id: elsewhere_repo.id)
+
+    # Create: an unknown id, a malformed list, a ticket bound to another
+    # repository and an unbound team ticket are all refused
+    title = "itest-#{SecureRandom.hex(4)}"
+    [ [ 999_999_999 ], [ 'x' ], [ other.id ], [ unbound.id ] ].each do |ids|
+      resp = api_post(sandbox, { title:, source_branch: pr_source_branch, related_ticket_ids: ids })
+      assert_error resp, 422, 'validation_failed'
+      assert resp.json.dig('error', 'details', 'related_ticket_ids'), resp.body
+      assert_matches_spec resp, :post, PULLS
+    end
+
+    with_pull do |pull|
+      url = "#{sandbox}/#{pull['iid']}"
+      [ [ 999_999_999 ], [ 'x' ], [ 1, 'x' ], [ other.id ], [ unbound.id ] ].each do |ids|
+        resp = api_patch(url, { related_ticket_ids: ids })
+        assert_error resp, 422, 'validation_failed'
+        assert resp.json.dig('error', 'details', 'related_ticket_ids'), resp.body
+        assert_matches_spec resp, :patch, PULL
+      end
+      assert_equal [], api_get(url).json['tickets']
+    end
+  end
+
+  # A merged pull request keeps the links it was merged with: the same set
+  # is accepted (nothing changes), any other set is refused
+  def test_merged_pull_request_keeps_its_ticket_links
+    ticket, other = sandbox_ticket, sandbox_ticket
+    with_pull(related_ticket_ids: [ ticket.id ]) do |pull|
+      merge_pull!(pull_record(pull))
+      url = "#{sandbox}/#{pull['iid']}"
+
+      detail = api_get(url)
+      assert_status 200, detail
+      assert_equal [ ticket.id ], detail.json['tickets'].map { |t| t['id'] }
+
+      same = api_patch(url, { related_ticket_ids: [ ticket.id ] })
+      assert_status 200, same
+      assert_equal [ ticket.id ], same.json['tickets'].map { |t| t['id'] }
+
+      [ [], [ other.id ], [ ticket.id, other.id ] ].each do |ids|
+        resp = api_patch(url, { related_ticket_ids: ids })
+        assert_error resp, 422, 'validation_failed'
+        assert resp.json.dig('error', 'details', 'related_ticket_ids'), resp.body
+        assert_matches_spec resp, :patch, PULL
+      end
+      assert_equal [ ticket.id ], pull_record(pull).related_ticket_ids
+    end
+  end
+
+  # A link to a ticket the token owner cannot read (an issue of carol's
+  # private personal repository) is neither listed nor changeable: the full
+  # set sync of the visible tickets keeps it, and sending its id is refused
+  # like any unknown id
+  def test_link_to_a_private_ticket_is_hidden_and_kept
+    private_repo = IntegrationTests::Fixtures.create_repo(carol, path: 'itest-pulls-private')
+    created = api_post("#{repo_url(private_repo.path_with_namespace)}/issues", { title: 'itest private issue' },
+                       token: token_for(carol))
+    assert_status 201, created
+    issue_id = created.json['id']
+    ticket   = sandbox_ticket
+
+    with_pull(related_ticket_ids: [ ticket.id ]) do |pull|
+      record = pull_record(pull)
+      record.add_relate_ticket_by_id(issue_id, carol)
+      url = "#{sandbox}/#{pull['iid']}"
+
+      detail = api_get(url)
+      assert_status 200, detail
+      assert_equal [ ticket.id ], detail.json['tickets'].map { |t| t['id'] }
+
+      resp = api_patch(url, { related_ticket_ids: [] })
+      assert_status 200, resp
+      assert_equal [], resp.json['tickets']
+      assert_equal [ issue_id ], record.related_ticket_ids
+
+      refused = api_patch(url, { related_ticket_ids: [ issue_id ] })
+      assert_error refused, 422, 'validation_failed'
+      assert refused.json.dig('error', 'details', 'related_ticket_ids'), refused.body
+      assert_matches_spec refused, :patch, PULL
+    end
+  end
+
   # --- Auth --------------------------------------------------------------
 
   def test_endpoints_require_valid_token

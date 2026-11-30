@@ -66,6 +66,13 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
       return validation_failed('draft can only be changed on an open pull request', { draft: [ 'is invalid' ] })
     end
 
+    # Merged pull requests keep the links they were merged with (UpdateService
+    # ignores the list); a list that would change them answers 422
+    if @pull_request.merged? && attrs.key?(:related_ticket_ids) && !same_ticket_set?(attrs[:related_ticket_ids])
+      return validation_failed('related_ticket_ids cannot be changed on a merged pull request',
+                               { related_ticket_ids: [ 'is invalid' ] })
+    end
+
     resp = ::Repos::PullRequests::UpdateService.new(@repo, current_user, attrs).call(@pull_request)
     return render_service_error(resp) unless resp.success?
 
@@ -97,7 +104,8 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
     @pull_request.check_mergeability
     ActiveRecord::Associations::Preloader.new(
       records: [ @pull_request ],
-      associations: [ :pr_info, :labels, { pr_reviewers: :user, merged_log: :user } ]
+      associations: [ :pr_info, :labels, { pr_reviewers: :user, merged_log: :user },
+                      { related_tickets: [ { repo: :namespace }, :ticket_state, :team ] } ]
     ).call
     return render_resource(@pull_request, as: :pull_request, with_traits: :detail) unless location
 
@@ -136,8 +144,9 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
 
   # Create / update attributes in the shape the PR services take (reviewer
   # ids comma-separated). Reviewers must be users the repo can assign, labels
-  # must belong to the repo's team (personal repos have no PR labels). Renders
-  # 422 and returns nil for invalid input.
+  # must belong to the repo's team (personal repos have no PR labels), and
+  # linked tickets must be ones the user may link from this repository.
+  # Renders 422 and returns nil for invalid input.
   def write_attrs
     attrs = params.permit(*WRITE_FIELDS).to_h.symbolize_keys
     WRITE_FLAGS.each { |flag| attrs[flag] = ActiveModel::Type::Boolean.new.cast(params[flag]) if params.key?(flag) }
@@ -155,7 +164,31 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
 
       attrs[:label_ids] = label_ids
     end
+
+    ticket_ids = id_list_param(:related_ticket_ids)
+    unless ticket_ids.nil?
+      return invalid_ids(:related_ticket_ids) if ticket_ids == :invalid || (ticket_ids - linkable_ticket_ids(ticket_ids)).any?
+
+      attrs[:related_ticket_ids] = ticket_ids
+    end
     attrs
+  end
+
+  # The given ticket ids the user may keep or add as links of this pull
+  # request: the repository's linkable tickets (its active tickets bound to
+  # it, team tickets and repo issues alike) plus the linked tickets the user
+  # already sees — one that moved to another repository stays removable. An
+  # unknown or private id is left out, so the caller answers 422 without
+  # leaking its existence.
+  def linkable_ticket_ids(ids)
+    allowed = PullRequest.linkable_tickets_for(@repo, current_user).where(id: ids).pluck(:id)
+    allowed |= @pull_request.readable_related_tickets(current_user).map(&:id) if @pull_request
+    allowed
+  end
+
+  # Whether the ids are exactly the linked tickets the user sees
+  def same_ticket_set?(ids)
+    ids.sort == @pull_request.readable_related_tickets(current_user).map(&:id).sort
   end
 
   # Integer id array from the body: nil when absent, :invalid when malformed

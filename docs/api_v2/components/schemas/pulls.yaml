@@ -128,8 +128,38 @@ PullRequestDetail:
           type: array
           items:
             $ref: '#/components/schemas/Reviewer'
+        tickets:
+          type: array
+          description: >-
+            Tickets linked to the pull request that the caller may read: the
+            ones chosen explicitly, plus the ones the description and the
+            commit messages mention. Open tickets come first, finished ones
+            (resolved / rejected) after them, each group by `ident`. Links the
+            caller cannot read are left out.
+          items:
+            $ref: '#/components/schemas/LinkedTicket'
         html_url:
           type: string
+
+LinkedTicket:
+  type: object
+  description: A ticket linked to a pull request
+  required: [id, ident, title, phase, html_url]
+  properties:
+    id:
+      type: integer
+    ident:
+      type: string
+      description: Stable ticket identifier used in API URLs (e.g. `FOKTMW`)
+    title:
+      type: [string, 'null']
+    phase:
+      type: [string, 'null']
+      enum: [not_started, progressing, resolved, rejected, null]
+      description: Lifecycle phase of the ticket's state (see `TicketState.phase`); null without a state
+    html_url:
+      type: string
+      description: Web page of the ticket
 
 Label:
   type: object
@@ -308,6 +338,20 @@ PullRequestWriteFields:
       items:
         type: integer
       description: Ids of the team's labels. Personal repositories have no pull request labels. On update the list replaces the current labels
+    related_ticket_ids:
+      type: array
+      items:
+        type: integer
+      description: |
+        Ids of the tickets to link: the repository's linkable tickets — its
+        repository issues and the team tickets bound to it (a team ticket is
+        bound on its page, Web only). On create they are linked next to the
+        tickets the description and the commit messages mention; on update the
+        list is the full set: linked tickets missing from it are unlinked,
+        links the caller cannot read stay. Every id must be linkable from this
+        repository, or already linked and visible; otherwise 422. A merged
+        pull request keeps the links it was merged with (422 when the list
+        would change them).
 
 PullRequestCreateInput:
   allOf:
