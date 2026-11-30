@@ -3335,8 +3335,6 @@ zh-CN:
       private_repository: 私有仓库
       repository: 仓库
       repository_hint: 关联了仓库的工单可以在该仓库的 Pull Request 中被关联。
-      repository_no_match: 没有匹配的仓库
-      repository_search: 搜索仓库
       repository_update_failed: 仓库更新失败。
       sprint: 迭代
       sprint_clear: 无（移出当前迭代）

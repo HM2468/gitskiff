@@ -205,9 +205,9 @@ class TeamTicketsController < ApplicationController
   private
 
   # Repositories a ticket of this team may be bound to: the team's active
-  # repositories the user may create tickets in, by path.
+  # repositories the user may create tickets in, by display name.
   def ticket_repo_options
-    @team.repos.where.not(archived: true).order(:path).select { |repo| can?(current_user, :create_ticket, repo) }
+    @team.repos.where.not(archived: true).order(:name).select { |repo| can?(current_user, :create_ticket, repo) }
   end
 
   def render_membership_response(resp)

@@ -198,7 +198,7 @@
                     placeholder: t('tickets.form.no_repository'),
                     url: ticket_route(:update_repo, @ticket),
                     hint: (if @ticket_repo
-                            t('teams.dashboard.tickets.show.repository_hint', repo: @ticket_repo.path_with_namespace)
+                            t('teams.dashboard.tickets.show.repository_hint', repo: @ticket_repo.name)
                           else
                             t('teams.dashboard.tickets.show.repository_none_hint')
                           end),
@@ -208,7 +208,7 @@
               <div class="form-input flex items-center gap-2 <%= 'text-gray-400' unless @ticket_repo %>">
                 <% if @ticket_repo %>
                   <%= remix_icon(:repo, extra_class: 'flex-shrink-0 text-gray-500') %>
-                  <span class="truncate"><%= @ticket_repo.path_with_namespace %></span>
+                  <span class="truncate"><%= @ticket_repo.name %></span>
                 <% else %>
                   <span class="truncate"><%= t('tickets.form.no_repository') %></span>
                 <% end %>

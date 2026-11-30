@@ -1,18 +1,38 @@
-<%# Reusable repo switcher items for the repo-header dropdown.
+<%# Reusable repo switcher items: links for the repo-header dropdown, or
+    buttons for a form that picks a repository (a ticket's repository
+    binding). The header labels an item with its URL path segment; a picker
+    shows the display name, which is what people choose by.
     Locals:
       repos:         Repo collection (namespace preloaded)
       selected_path: repo path to mark as selected (optional)
+      mode:          :link (default, header switcher) or :button (form picker)
+      item_action:   Stimulus action for button mode
 %>
+<% mode = local_assigns.fetch(:mode, :link).to_sym %>
+<% item_action = local_assigns[:item_action] %>
 <% selected_path = local_assigns[:selected_path].to_s %>
 
 <% repos.each do |repo| %>
-  <% _ns_path = repo.namespace.complete_path.presence || repo.namespace.path %>
   <% selected = selected_path.present? && repo.path.to_s == selected_path %>
-  <a href="<%= repo_path(_ns_path, repo.path) %>"
-     class="<%= dropdown_item_class %> w-full text-left <%= 'selected' if selected %><%= ' opacity-60' if repo.archived? %>"
-     title="<%= repo.name %>">
-    <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg flex-shrink-0') %>
-    <%# Label matches the URL path segment; tooltip keeps the display name %>
-    <span class="truncate"><%= repo.path %></span>
-  </a>
+  <% item_classes = "#{dropdown_item_class} w-full text-left#{' selected' if selected}#{' opacity-60' if repo.archived?}" %>
+  <% if mode == :button %>
+    <button type="button"
+            class="<%= item_classes %>"
+            title="<%= repo.path_with_namespace %>"
+            data-action="<%= item_action %>"
+            data-repo-id="<%= repo.id %>"
+            data-repo-label="<%= repo.name %>">
+      <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg flex-shrink-0') %>
+      <span class="truncate"><%= repo.name %></span>
+    </button>
+  <% else %>
+    <% _ns_path = repo.namespace.complete_path.presence || repo.namespace.path %>
+    <a href="<%= repo_path(_ns_path, repo.path) %>"
+       class="<%= item_classes %>"
+       title="<%= repo.name %>">
+      <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg flex-shrink-0') %>
+      <%# Label matches the URL path segment; tooltip keeps the display name %>
+      <span class="truncate"><%= repo.path %></span>
+    </a>
+  <% end %>
 <% end %>

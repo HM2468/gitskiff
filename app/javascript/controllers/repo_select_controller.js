@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 import { showFlash, renderMessageWithEmphasis } from "flash"
 
-// Repository select dropdown (shared/repo_select_list partial): a local,
-// searchable list of the team's repositories next to the shared `dropdown`
-// controller. Picking an option updates the trigger label, then
+// Repository picker (shared/repo_select_list partial): the shared `dropdown`
+// controller with the repo-header switcher items (shared/repo_dropdown_list,
+// button mode; each option carries data-repo-id / data-repo-label). Picking an
+// option updates the trigger label, then
 //   input target present (form mode): the hidden input gets the id (0 =
 //     none) and fires a change event;
 //   url value set (sync mode): ticket[repo_id] is PUT to the URL right away,
@@ -11,7 +12,7 @@ import { showFlash, renderMessageWithEmphasis } from "flash"
 //     re-rendered from `hintTemplate` ("%{repo}" → the bold-italic label), or
 //     `noneHint` while no repository is selected.
 export default class extends Controller {
-  static targets = ["search", "option", "empty", "label", "input", "hint"]
+  static targets = ["label", "text", "icon", "input", "hint"]
   static values = {
     url: { type: String, default: "" },
     failed: { type: String, default: "" },
@@ -24,47 +25,38 @@ export default class extends Controller {
   #selected = { id: "0", label: "" }
 
   connect() {
-    const current = this.optionTargets.find((option) => option.classList.contains("selected"))
-    if (current) this.#selected = { id: current.dataset.id, label: current.dataset.label }
-  }
-
-  filter() {
-    const query = this.searchTarget.value.trim().toLowerCase()
-    let visible = 0
-    this.optionTargets.forEach((option) => {
-      // The clear option ("No repository") is always available.
-      const miss = !option.dataset.clear && query !== "" && !option.dataset.label.toLowerCase().includes(query)
-      option.classList.toggle("hidden", miss)
-      if (!miss) visible++
-    })
-    this.emptyTarget.classList.toggle("hidden", visible > 0)
+    const current = this.#options().find((option) => option.classList.contains("selected"))
+    if (current) this.#selected = { id: current.dataset.repoId, label: current.dataset.repoLabel }
   }
 
   select(event) {
     const option = event.currentTarget
+    const { repoId, repoLabel } = option.dataset
     this.#markSelected(option)
-    this.#renderLabel(option.dataset.id, option.dataset.label)
+    this.#renderLabel(repoId, repoLabel)
     option.closest(".dropdown-menu")?.classList.add("hidden")
 
     if (this.hasInputTarget) {
-      this.inputTarget.value = option.dataset.id
+      this.inputTarget.value = repoId
       this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
       return
     }
-    this.#sync(option.dataset.id, option.dataset.label)
+    this.#sync(repoId, repoLabel)
+  }
+
+  #options() {
+    return Array.from(this.element.querySelectorAll(".dropdown-item[data-repo-id]"))
   }
 
   #markSelected(option) {
-    this.optionTargets.forEach((el) => el.classList.toggle("selected", el === option))
+    this.#options().forEach((el) => el.classList.toggle("selected", el === option))
   }
 
   #renderLabel(id, label) {
-    this.labelTarget.classList.toggle("text-gray-400", id === "0")
-    this.labelTarget.innerHTML = ""
-    const text = document.createElement("span")
-    text.className = "truncate"
-    text.textContent = id === "0" ? this.labelTarget.dataset.placeholder || "" : label
-    this.labelTarget.appendChild(text)
+    const none = id === "0"
+    this.labelTarget.classList.toggle("text-gray-400", none)
+    if (this.hasIconTarget) this.iconTarget.classList.toggle("hidden", none)
+    this.textTarget.textContent = none ? this.labelTarget.dataset.placeholder || "" : label
   }
 
   #renderHint(label) {
@@ -89,8 +81,7 @@ export default class extends Controller {
       })
       const data = await resp.json().catch(() => ({}))
       if (!resp.ok) {
-        this.#markSelected(this.optionTargets.find((option) => option.dataset.id === this.#selected.id))
-        this.#renderLabel(this.#selected.id, this.#selected.label)
+        this.#restore()
         showFlash("alert", data.error || this.failedValue)
         return
       }
@@ -98,9 +89,13 @@ export default class extends Controller {
       this.#renderHint(label)
       showFlash("notice", data.message)
     } catch {
-      this.#markSelected(this.optionTargets.find((option) => option.dataset.id === this.#selected.id))
-      this.#renderLabel(this.#selected.id, this.#selected.label)
+      this.#restore()
       showFlash("alert", this.failedValue)
     }
+  }
+
+  #restore() {
+    this.#markSelected(this.#options().find((option) => option.dataset.repoId === this.#selected.id))
+    this.#renderLabel(this.#selected.id, this.#selected.label)
   }
 }

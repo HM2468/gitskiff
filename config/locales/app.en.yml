@@ -3658,8 +3658,6 @@ en:
       repository: Repository
       repository_hint: A ticket bound to a repository can be linked from that repository's
         pull requests.
-      repository_no_match: No matching repository
-      repository_search: Search repositories
       repository_update_failed: Failed to update the repository.
       sprint: Sprint
       sprint_clear: None (remove from sprint)

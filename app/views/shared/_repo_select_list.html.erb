@@ -1,14 +1,14 @@
-<%# Reusable repository select dropdown (a ticket's repository binding):
-    in-panel search + one option per repository, plus a leading "no
-    repository" option. Picking an option updates the trigger label and then
+<%# Repository picker for a ticket's repository binding: the shared dropdown
+    with the repo-header switcher items (shared/repo_dropdown_list, button
+    mode) under a leading "no repository" option. Picking an option updates
+    the trigger label and then
       input_name (form mode)  - fills the hidden input (0 = none) so the
                                 selection submits with the surrounding form;
       url      (sync mode)    - PUTs ticket[repo_id] to the URL right away,
                                 flashes the server message and re-renders the
                                 hint under the trigger from hint_template.
     locals:
-      repos           - repositories the user may bind (id / path_with_namespace /
-                        visibility_private?)
+      repos           - repositories the user may bind
       selected        - pre-selected repository id (0 = none)
       placeholder     - trigger text when nothing is selected
       input_name      - form mode: hidden input name, e.g. "ticket[repo_id]"
@@ -18,7 +18,6 @@
       hint_template   - sync mode: the hint with "%{repo}", re-rendered by the
                         controller after a change
       none_hint       - sync mode: the hint while no repository is selected
-      menu_class      - dropdown menu position/size classes (default 'left-0 w-full')
 %>
 <% selected      = (local_assigns[:selected] || 0).to_i %>
 <% current       = repos.find { |repo| repo.id == selected } %>
@@ -29,7 +28,6 @@
 <% hint_text = local_assigns[:hint].to_s %>
 
 <div class="relative" data-controller="dropdown repo-select"
-     data-dropdown-dir-value="7:30"
      data-repo-select-url-value="<%= local_assigns[:url] %>"
      data-repo-select-failed-value="<%= t('tickets.form.repository_update_failed') %>"
      data-repo-select-hint-template-value="<%= hint_template %>"
@@ -39,59 +37,29 @@
            value="<%= selected %>" data-repo-select-target="input">
   <% end %>
 
-  <button type="button" class="form-input form-input-borderless flex w-full items-center justify-between gap-2 text-gray-800"
+  <button type="button" class="form-input flex w-full items-center justify-between gap-2 text-left"
           data-action="click->dropdown#toggle">
     <span class="inline-flex min-w-0 items-center gap-2 <%= 'text-gray-400' unless current %>"
           data-placeholder="<%= local_assigns[:placeholder] %>" data-repo-select-target="label">
-      <% if current %>
-        <%= remix_icon(:repo, extra_class: 'flex-shrink-0 text-gray-500') %>
-        <span class="truncate"><%= current.path_with_namespace %></span>
-      <% else %>
-        <span class="truncate"><%= local_assigns[:placeholder] %></span>
-      <% end %>
+      <%= remix_icon(:repo, extra_class: "text-gray-400 text-lg flex-shrink-0#{' hidden' unless current}",
+                     data: { 'repo-select-target': 'icon' }) %>
+      <span class="truncate" data-repo-select-target="text"><%= current ? current.name : local_assigns[:placeholder] %></span>
     </span>
     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
   </button>
 
-  <div data-dropdown-target="menu" class="dropdown-menu hidden <%= local_assigns.fetch(:menu_class, 'left-0 w-full') %>">
-    <%# In-panel filter, not an inline control (CLAUDE.md §8): the input is
-        inset with rounded corners so its focus ring stays inside the panel. %>
-    <div class="border-b border-gray-100 p-1.5">
-      <div class="relative">
-        <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
-        <input type="text" placeholder="<%= t('tickets.form.repository_search') %>"
-               autocomplete="off"
-               class="form-input-borderless w-full rounded-md py-[7px] pl-9 pr-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
-               data-repo-select-target="search"
-               data-action="input->repo-select#filter">
-      </div>
-    </div>
-    <div class="max-h-72 overflow-y-auto">
-      <button type="button"
-              class="dropdown-item w-full text-left <%= 'selected' unless current %>"
-              data-repo-select-target="option"
-              data-action="repo-select#select"
-              data-id="0" data-label="" data-clear="true">
-        <span class="min-w-0 flex-1 truncate text-gray-500"><%= t('tickets.form.no_repository') %></span>
-      </button>
-      <% repos.each do |repo| %>
-        <button type="button"
-                class="dropdown-item w-full text-left <%= 'selected' if repo.id == selected %>"
-                data-repo-select-target="option"
-                data-action="repo-select#select"
-                data-id="<%= repo.id %>"
-                data-label="<%= repo.path_with_namespace %>">
-          <%= remix_icon(:repo, extra_class: 'flex-shrink-0 text-gray-500') %>
-          <span class="min-w-0 flex-1 truncate"><%= repo.path_with_namespace %></span>
-          <% if repo.visibility_private? %>
-            <%= remix_icon(:lock, extra_class: 'flex-shrink-0 text-gray-400', title: t('tickets.form.private_repository')) %>
-          <% end %>
-        </button>
-      <% end %>
-      <div class="hidden px-4 py-3 text-center text-xs text-gray-400" data-repo-select-target="empty">
-        <%= t('tickets.form.repository_no_match') %>
-      </div>
-    </div>
+  <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full max-h-72 overflow-y-auto">
+    <button type="button"
+            class="dropdown-item w-full text-left <%= 'selected' unless current %>"
+            data-action="click->repo-select#select"
+            data-repo-id="0" data-repo-label="">
+      <span class="min-w-0 flex-1 truncate text-gray-500"><%= t('tickets.form.no_repository') %></span>
+    </button>
+    <%= render 'shared/repo_dropdown_list',
+               repos:,
+               mode: :button,
+               item_action: 'click->repo-select#select',
+               selected_path: current&.path %>
   </div>
 
   <% if sync || hint_text.present? %>
