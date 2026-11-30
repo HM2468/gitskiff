@@ -6,7 +6,7 @@ module Tickets
 
     # Main content changes require the stronger :update_main permission;
     # plain attribute changes only need :update.
-    MAIN_ATTRS  = %i[title description state_id field_set_id].freeze
+    MAIN_ATTRS  = %i[title description state_id field_set_id repo_id].freeze
     PLAIN_ATTRS = %i[priority_id assignee_id parent_id label_ids collaborator_ids sprint_id].freeze
     ALL_ATTRS   = (MAIN_ATTRS + PLAIN_ATTRS).freeze
 
@@ -29,6 +29,13 @@ module Tickets
       if attrs.key?(:sprint_id)
         attrs[:sprint_id] = attrs[:sprint_id].presence
         return error('Invalid sprint', http_status: 422) unless valid_sprint?(attrs[:sprint_id])
+      end
+
+      # The repository the ticket is bound to (0 = none): it is what makes a
+      # team ticket linkable from the repository's pull requests.
+      if attrs.key?(:repo_id)
+        attrs[:repo_id] = attrs[:repo_id].to_i
+        return error(I18n.t('tickets.errors.invalid_repository'), http_status: 422) unless valid_repo?(attrs[:repo_id])
       end
 
       validate_field_values!(ticket)
@@ -76,6 +83,16 @@ module Tickets
       return true if sprint_id.nil?
 
       sprint_scope.where.not(status: 'completed').exists?(id: sprint_id.to_i)
+    end
+
+    # A ticket binds to one repository of its team at most, and only one the
+    # user may create tickets in — the same permission as creating a ticket
+    # there. Blank (0) clears the binding.
+    def valid_repo?(repo_id)
+      return true if repo_id.zero?
+
+      repo = team.repos.find_by(id: repo_id)
+      repo.present? && can?(current_user, :create_ticket, repo)
     end
 
     def validate_field_values!(ticket)

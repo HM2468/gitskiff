@@ -83,6 +83,7 @@ class RepoIssuesController < RepoResourceController
     @can_edit_members = can?(current_user, :modify_ticket, @ticket)
     @assignable_users = @ticket.can_assignee_users if @can_edit_members
     @selectable_sprints = selectable_sprints
+    @linked_pull_requests, @private_pr_count = helpers.linked_pull_requests_for(@ticket, current_user)
     render 'team_tickets/show'
   end
 

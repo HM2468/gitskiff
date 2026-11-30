@@ -47,6 +47,7 @@
     <%# Details sidebar mirrors ticket show's right-hand information card. %>
     <aside class="w-full space-y-6 lg:w-80 lg:flex-shrink-0 lg:self-start lg:sticky lg:top-0">
       <div class="rounded-lg border border-gray-200 bg-white p-5">
+        <% show_repos = @ticket_repos.present? %>
         <% unless type_locked %>
         <div>
           <label class="form-label"><%= t('tickets.form.type') %></label>
@@ -66,7 +67,20 @@
         </div>
         <% end %>
 
-        <div class="<%= 'mt-4' unless type_locked %>">
+        <%# Repository binding (team tickets only; a repo issue is born bound).
+            A bound ticket can be linked from the repository's pull requests. %>
+        <% if show_repos %>
+          <div class="<%= 'mt-4' unless type_locked %>">
+            <label class="form-label"><%= t('tickets.form.repository') %></label>
+            <%= render 'shared/repo_select_list',
+                  repos: @ticket_repos, selected: 0,
+                  placeholder: t('tickets.form.no_repository'),
+                  input_name: 'ticket[repo_id]',
+                  hint: t('tickets.form.repository_hint') %>
+          </div>
+        <% end %>
+
+        <div class="<%= 'mt-4' unless type_locked && !show_repos %>">
           <label class="form-label"><%= t('tickets.form.priority') %></label>
           <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
             <button type="button"

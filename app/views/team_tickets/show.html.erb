@@ -174,6 +174,49 @@
           </div>
         </div>
 
+        <%# Repository binding: a bound ticket can be linked from the
+            repository's pull requests. Not shown on the repo issue page (the
+            page is the binding); read-only when the viewer cannot rebind or
+            the bound repository is not readable. %>
+        <% unless repo_ticket_context? %>
+          <% repo_options = @ticket_repos.dup %>
+          <%# Keep a bound repository selectable even when the viewer may not
+              file tickets in it, so they can still move the ticket elsewhere. %>
+          <% if @ticket_repo.present? && @ticket_repo_readable && repo_options.exclude?(@ticket_repo)
+               repo_options.unshift(@ticket_repo)
+             end %>
+          <div class="mt-4">
+            <label class="form-label"><%= t('tickets.form.repository') %></label>
+            <% if @ticket_repo.present? && !@ticket_repo_readable %>
+              <div class="form-input flex items-center gap-2 text-gray-500">
+                <%= remix_icon(:lock, extra_class: 'flex-shrink-0') %>
+                <span class="truncate"><%= t('tickets.form.private_repository') %></span>
+              </div>
+            <% elsif @can_edit && repo_options.any? %>
+              <%= render 'shared/repo_select_list',
+                    repos: repo_options, selected: @ticket.repo_id,
+                    placeholder: t('tickets.form.no_repository'),
+                    url: ticket_route(:update_repo, @ticket),
+                    hint: (if @ticket_repo
+                            t('teams.dashboard.tickets.show.repository_hint', repo: @ticket_repo.path_with_namespace)
+                          else
+                            t('teams.dashboard.tickets.show.repository_none_hint')
+                          end),
+                    hint_template: t('teams.dashboard.tickets.show.repository_hint', repo: '%{repo}'),
+                    none_hint: t('teams.dashboard.tickets.show.repository_none_hint') %>
+            <% else %>
+              <div class="form-input flex items-center gap-2 <%= 'text-gray-400' unless @ticket_repo %>">
+                <% if @ticket_repo %>
+                  <%= remix_icon(:repo, extra_class: 'flex-shrink-0 text-gray-500') %>
+                  <span class="truncate"><%= @ticket_repo.path_with_namespace %></span>
+                <% else %>
+                  <span class="truncate"><%= t('tickets.form.no_repository') %></span>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
         <div data-controller="ticket-members"
              data-ticket-members-assignee-url-value="<%= ticket_route(:update_assignee, @ticket) %>"
              data-ticket-members-collaborators-url-value="<%= ticket_route(:update_collaborators, @ticket) %>">
@@ -311,6 +354,35 @@
             </div>
           <% end %>
         </dl>
+
+        <%# Pull requests linked to this ticket (ticket_links, PR side); the
+            ones the viewer cannot read are only counted. %>
+        <h2 class="text-sm font-semibold text-gray-700 mt-6 mb-3"><%= t('teams.dashboard.tickets.show.linked_pull_requests') %></h2>
+        <% if @linked_pull_requests.empty? && @private_pr_count.zero? %>
+          <p class="text-sm text-gray-400"><%= t('teams.dashboard.tickets.show.no_linked_pull_requests') %></p>
+        <% else %>
+          <ul class="space-y-2">
+            <% @linked_pull_requests.first(ApplicationController::PAGE_SIZE_SM).each do |pull_request| %>
+              <li class="flex min-w-0 items-center gap-2 text-sm">
+                <span class="flex-shrink-0"><%= render 'pull_requests/state_icon', pull_request: pull_request %></span>
+                <%= link_to "##{pull_request.iid} #{pull_request.title}",
+                      repo_pull_request_path(pull_request.repo.namespace.path, pull_request.repo.path, iid: pull_request.iid),
+                      class: 'truncate text-gray-700 hover:text-(--color-primary) hover:underline',
+                      title: pull_request.title %>
+                <%# The binding may have moved since the link was made %>
+                <% if pull_request.repo_id != @ticket.repo_id %>
+                  <span class="ml-auto flex-shrink-0 truncate text-xs text-gray-400" title="<%= pull_request.repo.path_with_namespace %>"><%= pull_request.repo.path_with_namespace %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+          <% if @linked_pull_requests.size > ApplicationController::PAGE_SIZE_SM %>
+            <p class="mt-2 text-xs text-gray-400"><%= t('teams.dashboard.tickets.show.more_linked_pull_requests', count: @linked_pull_requests.size - ApplicationController::PAGE_SIZE_SM) %></p>
+          <% end %>
+          <% if @private_pr_count.positive? %>
+            <p class="mt-2 text-xs text-gray-400"><%= t('teams.dashboard.tickets.show.private_pull_requests', count: @private_pr_count) %></p>
+          <% end %>
+        <% end %>
       </div>
     </aside>
   </div>

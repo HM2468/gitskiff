@@ -29,6 +29,7 @@ class TeamTicketsController < ApplicationController
       format.html do
         @selectable_sprints = @team.sprints.where.not(status: 'completed')
                                    .order(Arel.sql("status = 'active' DESC"), Arel.sql('start_date ASC NULLS LAST'))
+        @ticket_repos = ticket_repo_options
       end
       format.json { render json: Tickets::FormMetaService.new(@team, current_user).call(params[:field_set_id]) }
     end
@@ -66,6 +67,37 @@ class TeamTicketsController < ApplicationController
     @assignable_users = @ticket.can_assignee_users if @can_edit_members
     @selectable_sprints = @team.sprints.where.not(status: 'completed')
                                .order(Arel.sql("status = 'active' DESC"), Arel.sql('start_date ASC NULLS LAST'))
+    @ticket_repos = ticket_repo_options
+    # The repository dropdown lists the repositories the user may file tickets
+    # in; a binding the user cannot change is shown as a plain label, and an
+    # unreadable repository as a "private repository" placeholder.
+    @can_edit_repo       = @can_edit && @ticket_repos.any?
+    @ticket_repo         = @ticket.repo if @ticket.in_repo?
+    @ticket_repo_readable = @ticket_repo.blank? || can?(current_user, :read, @ticket_repo)
+    @linked_pull_requests, @private_pr_count = helpers.linked_pull_requests_for(@ticket, current_user)
+  end
+
+  # PUT /:namespace/tickets/:id/repo
+  # Binds the ticket to one of the team's repositories, or clears the binding
+  # (repo_id 0). The binding is what makes a team ticket linkable from the
+  # repository's pull requests.
+  def update_repo
+    resp = Tickets::UpdateService.new(@team, current_user, {
+      id: params[:id],
+      ticket: { repo_id: params.dig(:ticket, :repo_id).to_i }
+    }).call
+
+    if resp.success?
+      ticket = resp.payload[:ticket]
+      message = if ticket.in_repo?
+                  t('teams.dashboard.tickets.show.repository_updated', repo: ticket.repo.name_with_namespace)
+                else
+                  t('teams.dashboard.tickets.show.repository_cleared')
+                end
+      render json: { message:, ticket: { id: ticket.id, repo_id: ticket.repo_id } }
+    else
+      render json: { error: resp.message }, status: resp.http_status || 422
+    end
   end
 
   # PUT /:namespace/tickets/:id
@@ -171,6 +203,12 @@ class TeamTicketsController < ApplicationController
   end
 
   private
+
+  # Repositories a ticket of this team may be bound to: the team's active
+  # repositories the user may create tickets in, by path.
+  def ticket_repo_options
+    @team.repos.where.not(archived: true).order(:path).select { |repo| can?(current_user, :create_ticket, repo) }
+  end
 
   def render_membership_response(resp)
     if resp.success?

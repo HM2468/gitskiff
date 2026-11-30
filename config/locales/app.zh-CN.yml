@@ -2793,7 +2793,15 @@ zh-CN:
         show:
           description: 描述
           details: 详情
+          linked_pull_requests: 关联的 Pull Request
+          more_linked_pull_requests: 还有 %{count} 个 Pull Request
           no_description: 暂无描述。
+          no_linked_pull_requests: 暂无关联的 Pull Request。
+          private_pull_requests: "%{count} 个无权查看的 Pull Request"
+          repository_cleared: 已取消仓库关联。
+          repository_hint: 该工单可在 "%{repo}" 的 Pull Request 中被关联。
+          repository_none_hint: 关联仓库后，即可在该仓库的 Pull Request 中关联此工单。
+          repository_updated: 仓库已设置为 "%{repo}"。
           state_updated: 工单状态已更新。
           title_placeholder: 工单标题
         state: 状态
@@ -3289,6 +3297,7 @@ zh-CN:
   tickets:
     errors:
       deadline_managed_by_sprint: 截止日期由迭代管理，不能手动修改。
+      invalid_repository: 该工单不能关联到此仓库。
     form:
       assignee: 负责人
       boolean_hint: 勾选启用
@@ -3298,8 +3307,15 @@ zh-CN:
       edit_title: 编辑工单
       loading: 加载中…
       new_title: 新建工单
+      no_repository: 未关联仓库
       no_sprint: 无迭代
       priority: 优先级
+      private_repository: 私有仓库
+      repository: 仓库
+      repository_hint: 关联了仓库的工单可以在该仓库的 Pull Request 中被关联。
+      repository_no_match: 没有匹配的仓库
+      repository_search: 搜索仓库
+      repository_update_failed: 仓库更新失败。
       sprint: 迭代
       sprint_clear: 无（移出当前迭代）
       sprint_none: 无
