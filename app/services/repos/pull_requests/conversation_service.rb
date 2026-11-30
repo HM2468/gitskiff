@@ -69,6 +69,13 @@ module Repos
         [ format_conversations(page).sort_by { |i| i[:created_at] }, [ total - page.size, 0 ].max, page.first&.id ]
       end
 
+      # Timeline items for operate logs an action has just written (the sidebar
+      # pickers' Turbo Stream reply appends them to the loaded list, newest
+      # last, without reloading the page). Same shape as the #list entries.
+      def operate_log_items(logs)
+        logs.map { |log| as_operate_log_conversion(log) }
+      end
+
       private
 
       # Notes, operate logs and submitted reviews. A review's summary is a

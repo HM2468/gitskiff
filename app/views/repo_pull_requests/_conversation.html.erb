@@ -1,11 +1,12 @@
 <%# locals: items (Array), older_count (Integer), before_id (Integer, nil), pull_request %>
+<%# #pr_conversation_items is the append target of the sidebar pickers' Turbo
+    Stream reply (RepoPullRequestsController#update): the operate logs they
+    write are added to its end — the list is chronological — and the empty
+    hint (#pr_conversation_empty) is dropped. %>
 <% ns, rp = params[:namespace], params[:repo_path] %>
-<% if items.blank? && older_count.zero? %>
+<% if items.blank? && older_count.zero? && !pull_request.opened? %>
   <%# Once the PR is merged/closed, the merge box below already states the
       outcome — an empty-timeline hint here would be redundant noise. %>
-  <% if pull_request.opened? %>
-    <p class="text-sm text-gray-400 py-6 text-center"><%= t('repos.pull_requests.show.no_comments') %></p>
-  <% end %>
 <% else %>
   <div class="space-y-4"
        data-controller="pr-conversation-earlier"
@@ -20,8 +21,11 @@
                    action: 'click->pr-conversation-earlier#load'
                  } %>
     <% end %>
-    <div data-pr-conversation-earlier-target="items">
+    <div id="pr_conversation_items" data-pr-conversation-earlier-target="items">
       <%= render 'repo_pull_requests/conversation_items', items:, pull_request: %>
+      <% if items.blank? && older_count.zero? %>
+        <p id="pr_conversation_empty" class="text-sm text-gray-400 py-6 text-center"><%= t('repos.pull_requests.show.no_comments') %></p>
+      <% end %>
     </div>
   </div>
 <% end %>

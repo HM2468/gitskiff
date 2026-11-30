@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class RepoPullRequestsController < RepoResourceController
+  # The sidebar's set-valued fields: a change to one of them answers a
+  # Turbo Stream that updates the sidebar and the timeline in place (#update)
+  SIDEBAR_FIELDS = %i[reviewer_ids label_ids related_ticket_ids].freeze
+
   before_action :authenticate_user!, except: %i[show]
   before_action :require_pr_enabled!, only: %i[new create]
   before_action :load_pull_request, only: %i[show update merge close reopen toggle_draft]
@@ -63,47 +67,40 @@ class RepoPullRequestsController < RepoResourceController
     @can_edit   = can?(current_user, :edit, @pull_request)
     @can_merge  = can?(current_user, :accept_pr, @pull_request)
     @can_review = @pull_request.can_review?(current_user)
-    # Computed verdicts (one query) for the reviewer sidebar, and the head
-    # this page shows: the review form submits for it (ReviewSubmitService)
-    @latest_verdict_reviews = @pull_request.latest_verdict_reviews
-    @review_verdicts = @pull_request.review_verdicts(latest: @latest_verdict_reviews)
+    # The head this page shows: the review form submits for it (ReviewSubmitService)
     @review_head_sha = @pull_request.diff_refs&.head_sha
     @diff_view  = params[:view].presence&.to_sym == :split ? :split : :unified
 
-    @can_edit_reviewers = @can_edit && current_user.can_change_pr_reviewer?(@pull_request)
-    @base_branch = @pull_request.target_branch
-    load_reviewer_and_label_options if @can_edit
+    prepare_sidebar
     load_linked_tickets
     @ticket_candidates_url = repo_pull_request_ticket_candidates_path(params[:namespace], params[:repo_path])
   end
 
   # PATCH /:namespace/:repo_path/pull/:iid
-  # JSON for the sidebar attribute pickers; a Turbo Stream for the linked
-  # tickets dropdown, which replaces the sidebar list only (the open menu
-  # stays as it is).
+  # JSON for the title / body editors (they reload the page themselves). The
+  # sidebar pickers — reviewers, labels, linked tickets — ask for a Turbo
+  # Stream instead: it replaces only the sections the change touched, appends
+  # the operate logs it wrote to the conversation timeline and confirms with
+  # a `flash` action, all without a reload.
   def update
-    # Content edits only (PullRequestPolicy#edit!); the Turbo Stream reply
-    # re-renders the linked ticket rows, whose unlink buttons read @can_edit
+    # Content edits only (PullRequestPolicy#edit!); the stream reply
+    # re-renders the sidebar sections, whose buttons read @can_edit
     @can_edit = can?(current_user, :edit, @pull_request)
     return render_403 unless @can_edit
 
-    linked_before = @pull_request.related_ticket_ids if params[:pull_request]&.key?(:related_ticket_ids)
+    attrs  = update_params
+    before = sidebar_state(attrs)
     result = Repos::PullRequests::UpdateService.new(
-      @repo, current_user, update_params
+      @repo, current_user, attrs
     ).call(@pull_request)
 
     if result.success?
       respond_to do |format|
         format.json { render json: { message: t('repos.pull_requests.show.update_success') } }
         format.turbo_stream do
-          load_linked_tickets
-          streams = [ turbo_stream.replace('pr_linked_ticket_rows', partial: 'repo_pull_requests/linked_ticket_rows') ]
-          # The reply is streams only, so the confirmation rides along as a
-          # `flash` action (application.js) — silent when nothing changed
-          if linked_before && (message = linked_tickets_message(linked_before))
-            streams << helpers.turbo_stream_action_tag(:flash, type: 'notice', message:)
-          end
-          render turbo_stream: streams
+          load_linked_tickets if before[:ticket_ids]
+          prepare_sidebar
+          render turbo_stream: sidebar_streams(before)
         end
       end
     else
@@ -216,6 +213,145 @@ class RepoPullRequestsController < RepoResourceController
     @linked_tickets = @pull_request.readable_related_tickets(current_user)
     # Links to a ticket the user cannot read (recycled tickets are simply gone)
     @private_ticket_count = @pull_request.related_tickets.reject(&:in_recycle_bin?).size - @linked_tickets.size
+  end
+
+  # The sidebar state a picker change is compared against, captured before
+  # the update runs — empty unless the request carries one of SIDEBAR_FIELDS.
+  # :log_id is the newest operate log id, the mark after which the request's
+  # own logs come (reviewer / label / ticket changes all write one).
+  def sidebar_state(attrs)
+    return {} unless SIDEBAR_FIELDS.any? { |field| attrs.key?(field) }
+
+    {
+      log_id:       @pull_request.operate_logs.maximum(:id) || 0,
+      reviewer_ids: attrs.key?(:reviewer_ids) ? current_reviewer_ids : nil,
+      label_ids:    attrs.key?(:label_ids) ? current_label_ids : nil,
+      ticket_ids:   attrs.key?(:related_ticket_ids) ? @pull_request.related_ticket_ids : nil
+    }
+  end
+
+  # The Turbo Stream reply of #update: the sidebar section of every field the
+  # request carried (re-rendered from the server's state — the service keeps
+  # code owners and drops ids the user may not pick), the operate logs the
+  # update wrote appended to the timeline, and the confirmation flash.
+  def sidebar_streams(before)
+    streams = []
+
+    if before[:reviewer_ids]
+      streams << turbo_stream.replace('pr_sidebar_reviewers', partial: 'repo_pull_requests/sidebar_reviewers')
+    end
+    if before[:label_ids] && @repo.team_scoped?
+      streams << turbo_stream.replace('pr_sidebar_labels', partial: 'repo_pull_requests/sidebar_labels')
+    end
+    if before[:ticket_ids]
+      streams << turbo_stream.replace('pr_linked_ticket_rows', partial: 'repo_pull_requests/linked_ticket_rows')
+    end
+
+    streams.concat(activity_streams(before[:log_id]))
+    # The reply is streams only, so the confirmation rides along as a `flash`
+    # action (application.js) — silent when nothing changed
+    if (message = sidebar_message(before))
+      streams << helpers.turbo_stream_action_tag(:flash, type: 'notice', message:)
+    end
+    streams
+  end
+
+  # The operate logs the update wrote, appended to the loaded timeline — the
+  # list is chronological, newest last — and the "no comments yet" hint
+  # dropped with the first entry.
+  def activity_streams(log_id_before)
+    return [] unless log_id_before
+
+    logs = @pull_request.operate_logs.where('id > ?', log_id_before).order(:id).includes(:user).to_a
+    return [] if logs.empty?
+
+    items = Repos::PullRequests::ConversationService.new(@pull_request, params, current_user, view_context)
+                                                   .operate_log_items(logs)
+    [
+      turbo_stream.remove('pr_conversation_empty'),
+      turbo_stream.append('pr_conversation_items', partial: 'repo_pull_requests/conversation_items',
+                                                     locals: { items:, pull_request: @pull_request })
+    ]
+  end
+
+  # Flash confirming the sidebar change: the first of reviewer, label and
+  # ticket changes that actually changed something (the pickers send one
+  # field at a time). nil when nothing changed.
+  def sidebar_message(before)
+    if before[:reviewer_ids]
+      message = reviewers_message(before[:reviewer_ids])
+      return message if message
+    end
+    if before[:label_ids]
+      message = labels_message(before[:label_ids])
+      return message if message
+    end
+    linked_tickets_message(before[:ticket_ids]) if before[:ticket_ids]
+  end
+
+  # "Reviewer X, Y removed" / "Reviewer Z added": a change that both removed
+  # and added reports the removals. Names are wrapped in paired quotes so
+  # the flash renders them bold italic.
+  def reviewers_message(ids_before)
+    ids_after = current_reviewer_ids
+    removed   = ids_before - ids_after
+    added     = ids_after - ids_before
+    return if removed.empty? && added.empty?
+
+    if removed.any?
+      t('repos.pull_requests.show.sidebar.reviewers_removed', count: removed.size, names: quoted(user_names(removed)))
+    else
+      t('repos.pull_requests.show.sidebar.reviewers_added', count: added.size, names: quoted(user_names(added)))
+    end
+  end
+
+  def labels_message(ids_before)
+    ids_after = current_label_ids
+    removed   = ids_before - ids_after
+    added     = ids_after - ids_before
+    return if removed.empty? && added.empty?
+
+    if removed.any?
+      t('repos.pull_requests.show.sidebar.labels_removed', count: removed.size, names: quoted(label_names(removed)))
+    else
+      t('repos.pull_requests.show.sidebar.labels_added', count: added.size, names: quoted(label_names(added)))
+    end
+  end
+
+  def quoted(names)
+    names.map { |name| "\"#{name}\"" }.join(', ')
+  end
+
+  # Display names of the given users, in the given order.
+  def user_names(ids)
+    User.where(id: ids).index_by(&:id).values_at(*ids).compact.map { |u| u.name.presence || u.username }
+  end
+
+  def label_names(ids)
+    Label.where(id: ids).index_by(&:id).values_at(*ids).compact.map(&:name)
+  end
+
+  # Reviewers / labels as the table holds them now: read through the
+  # association scope, since a loaded association would answer its stale
+  # in-memory list after the update changed it.
+  def current_reviewer_ids
+    @pull_request.pr_reviewers.scope.pluck(:user_id)
+  end
+
+  def current_label_ids
+    @pull_request.label_pull_request_refs.scope.pluck(:label_id)
+  end
+
+  # Ivars of the sidebar section partials (reviewers / labels), shared by
+  # #show and the Turbo Stream reply of #update: the computed verdicts of the
+  # reviewer rows, the picker candidates and the branch of the protection
+  # policy that may enforce reviewers.
+  def prepare_sidebar
+    @latest_verdict_reviews = @pull_request.latest_verdict_reviews
+    @review_verdicts = @pull_request.review_verdicts(latest: @latest_verdict_reviews)
+    @base_branch = @pull_request.target_branch
+    @can_edit_reviewers = @can_edit && current_user.can_change_pr_reviewer?(@pull_request)
+    load_reviewer_and_label_options if @can_edit
   end
 
   # Confirmation of a sidebar ticket link change, naming the tickets in

@@ -2094,6 +2094,8 @@ zh-CN:
           edit_tickets: 关联工单
           finished_tickets: 已完成
           labels: 标签
+          labels_added: 已添加标签 %{names}
+          labels_removed: 已移除标签 %{names}
           more_tickets: 展开另外 %{count} 个
           no_labels: 暂无
           no_repo_tickets: 该仓库还没有可关联的工单。
@@ -2106,6 +2108,8 @@ zh-CN:
           remove_reviewer: 移除评审人
           reviewed_at: 评审于 %{sha}
           reviewers: 评审人
+          reviewers_added: 已添加评审人 %{names}
+          reviewers_removed: 已移除评审人 %{names}
           ticket_search: 搜索工单
           tickets: 关联工单
           tickets_linked: 已关联工单 %{tickets}

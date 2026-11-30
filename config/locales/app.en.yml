@@ -2279,6 +2279,12 @@ en:
           edit_tickets: Link tickets
           finished_tickets: Finished
           labels: Labels
+          labels_added:
+            one: Label %{names} added.
+            other: Labels %{names} added.
+          labels_removed:
+            one: Label %{names} removed.
+            other: Labels %{names} removed.
           more_tickets: Show %{count} more
           no_labels: None yet
           no_repo_tickets: No tickets can be linked from this repository yet.
@@ -2294,6 +2300,12 @@ en:
           remove_reviewer: Remove reviewer
           reviewed_at: Reviewed at %{sha}
           reviewers: Reviewers
+          reviewers_added:
+            one: Reviewer %{names} added.
+            other: Reviewers %{names} added.
+          reviewers_removed:
+            one: Reviewer %{names} removed.
+            other: Reviewers %{names} removed.
           ticket_search: Search tickets
           tickets: Linked tickets
           tickets_linked:

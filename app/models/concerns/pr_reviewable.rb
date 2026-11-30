@@ -75,20 +75,16 @@ module PrReviewable
     end
     delete_reviewers.destroy_all
 
-    actor = updated_by
-    rows  = User.where(id: delete_user_ids).map do |u|
-      {
-        target_id:         self.id,
-        target_type:       'PullRequest',
-        user_id:           actor&.id,
-        state_type:        OperateLogs::ActionCode::PR_UNSET_REVIEWER,
-        after_change_id:   u.id,
-        metadata:          { 'reviewer_name' => u.name },
-        created_at:        Time.current,
-        updated_at:        Time.current
-      }
+    # One log per reviewer through the writer, not a bulk insert: the OperateLog
+    # create callback files each one under the PR conversation (bulk_write skips
+    # callbacks), so the removal shows in the PR timeline like an assignment.
+    User.where(id: delete_user_ids).find_each do |user|
+      OperateLogs::Writers.record(
+        self,
+        user: updated_by, action: OperateLogs::ActionCode::PR_UNSET_REVIEWER,
+        after_change_id: user.id, reviewer_name: user.name
+      )
     end
-    OperateLogs::Writers.bulk_write(rows)
   end
 
   # The branch protection policy is the single source of truth for how many
