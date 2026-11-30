@@ -157,12 +157,15 @@
               <span class="font-medium text-gray-900"><%= @pull_request.author&.name %></span>
               <span class="text-gray-400"><%= t('repos.pull_requests.show.commented_at_html', time: local_time_tag(@pull_request.created_at, format: :relative)) %></span>
               <% if @can_update %>
-                <%# Opens the description editor. The tip opens downward: the box
-                    clips (overflow-hidden) anything above its header. -my-2 keeps
-                    the md icon button from growing this text-xs header %>
+                <%# Opens the description editor. The box clips (overflow-hidden)
+                    anything outside it: the tip opens downward, not above the
+                    header, and toward the left so its right edge stays inside.
+                    -my-2 keeps the md icon button from growing this text-xs
+                    header %>
                 <%= render 'shared/edit_btn',
                       tooltip: t('repos.pull_requests.show.edit_description'),
                       extra_class: 'ml-auto -my-2 flex-shrink-0',
+                      tooltip_extend: :left,
                       data: { action: 'click->ticket-edit#editDescription' } %>
               <% end %>
             </div>

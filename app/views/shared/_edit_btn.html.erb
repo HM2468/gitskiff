@@ -13,6 +13,9 @@
     icon          - Remix icon key                 (default: :edit)
     icon_class    - Extra class on the icon        (default: 'text-lg')
     tooltip_above - Pop the tip upward instead of downward (default: false)
+    tooltip_extend - Open the tip toward :left or :right instead of centering
+                    it — for a control at a container's edge, where a centered
+                    tip would be clipped by overflow-hidden (default: centered)
 %>
 <% tooltip_text  = local_assigns.fetch(:tooltip, t('common.edit')) %>
 <% btn_class     = local_assigns.fetch(:btn_class, 'btn-icon btn-icon-md btn-icon-ghost') %>
@@ -20,12 +23,13 @@
 <% icon_key      = local_assigns.fetch(:icon, :edit) %>
 <% icon_class    = local_assigns.fetch(:icon_class, 'text-lg') %>
 <% tooltip_above = local_assigns.fetch(:tooltip_above, false) %>
+<% tooltip_extend = local_assigns[:tooltip_extend] %>
 <% html_options  = { class: [ btn_class, extra_class, 'tooltip-wrap' ].reject(&:blank?).join(' '),
                      aria: { label: tooltip_text },
                      data: local_assigns[:data] } %>
 <% content = capture do %>
   <%= remix_icon(icon_key, extra_class: icon_class, aria: { hidden: true }) %>
-  <span class="tooltip-tip <%= 'tooltip-tip--below' unless tooltip_above %>"><%= tooltip_text %></span>
+  <span class="tooltip-tip <%= 'tooltip-tip--below' unless tooltip_above %> <%= "tooltip-tip--#{tooltip_extend}" if tooltip_extend %>"><%= tooltip_text %></span>
 <% end %>
 <% if local_assigns[:href] %>
   <%= link_to content, local_assigns[:href], html_options %>
