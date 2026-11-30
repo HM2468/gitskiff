@@ -129,10 +129,13 @@ module OperateLogs::PullRequestHelper
   # directly instead.
   def ticket_content(log)
     ticket = Ticket.find_by(id: log.after_change_id)
-    if ticket.present? && ticket.team.present?
-      link_to_url "#{ticket.team.name} Ticket #{ticket.ident}", team_ticket_show_path(ticket.team.path, ticket.id)
-    else
+    if ticket.blank?
       t('repos.pull_requests.operate_log.deleted_ticket', ident: log.after_change_value)
+    elsif ticket.team_scoped?
+      link_to_url "#{ticket.team.name} Ticket #{ticket.ident}", ticket_page_path(ticket)
+    else
+      # A personal repository's issue: "owner/repo #12"
+      link_to_url "#{ticket.repo.path_with_namespace} ##{ticket.ident.presence || ticket.iid}", ticket_page_path(ticket)
     end
   end
 

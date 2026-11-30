@@ -62,9 +62,7 @@ class TicketSerializer
     attributes :team_id, :root_id, :depth, :source
     attribute(:description) { |o| o.description }
 
-    attribute(:html_url) do |o|
-      o.repo_id.to_i.positive? && o.repo ? repo_html_url(o.repo, "/issues/#{o.id}") : html_url("/#{o.team&.path}/tickets/#{o.id}")
-    end
+    attribute(:html_url) { |o| ticket_html_url(o) }
 
     attribute :priority do |o|
       priority = o.ticket_type&.ticket_priorities&.find { |p| p.level == o.priority_id }

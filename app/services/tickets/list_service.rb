@@ -61,10 +61,6 @@ module Tickets
       end
     end
 
-    def pull_request_tickets(pull_request)
-      pull_request.related_tickets
-    end
-
     def group_tickets(group, destination = 'community')
       ::Ticket.none
     end

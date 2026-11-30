@@ -59,8 +59,11 @@ module Repos
         new_msgs = new_msgs - old_msgs
         return if new_msgs.blank?
 
-        ids = @pull_request.commit_link_ticket_ids(new_msgs)
-        ids.uniq.each { |id| @pull_request.add_relate_ticket_by_id(id) }
+        # The pusher is the one linking: the links are narrowed to the
+        # tickets they may link (PullRequest#linkable_tickets)
+        pusher = User.find_by(id: @current_user_id)
+        ids = @pull_request.commit_link_ticket_ids(new_msgs, pusher)
+        ids.uniq.each { |id| @pull_request.add_relate_ticket_by_id(id, pusher) }
       rescue => ex
         Rails.logger.error("#{self.class}#sync_ticket_links: #{ex.message}")
       end

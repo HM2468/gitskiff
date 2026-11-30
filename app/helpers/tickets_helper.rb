@@ -14,11 +14,13 @@ module TicketsHelper
     }
   end
 
-  def ticket_related_pr_data(ticket, pr_id)
-    return {} if ticket.blank?
-    ticket_base_data(ticket).merge({
-      is_related: pr_id.zero? ? false : ticket.related_pr_tasks.any? { |task| task.assignmentable_id == pr_id }
-    })
+  # Pull requests linked to a ticket (ticket_links, PR side) that the user
+  # may read, newest first, and how many linked ones stay hidden from them.
+  # Used by the ticket page (team tickets and repo issues alike).
+  def linked_pull_requests_for(ticket, user)
+    pull_requests = ticket.linked_pull_requests.order(id: :desc).includes(repo: :namespace)
+    readable = pull_requests.select { |pull_request| can?(user, :read, pull_request) }
+    [ readable, pull_requests.size - readable.size ]
   end
 
   def repo_tickets_filter_path(repo, params = {})

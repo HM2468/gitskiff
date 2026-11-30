@@ -21,29 +21,40 @@
 #
 
 class TicketLink < ActiveRecord::Base
-  NORMAL       = 'normal'
-  PR_TICKET    = 'pr_ticket'    # PullRequest linked to a Ticket
-  TICKET_TICKET = 'ticket_ticket' # Ticket linked to another Ticket
+  NORMAL = 'normal'
 
   REF_TYPES = [ NORMAL ].freeze
 
-  SOURCE_TICKET      = 'Ticket'
+  SOURCE_TICKET       = 'Ticket'
   SOURCE_PULL_REQUEST = 'PullRequest'
 
   attr_accessor :updated_by_id, :updated_through_object
 
-  belongs_to :ticket,        class_name: 'Ticket',      foreign_key: :ticket_id
+  # ticket_id is the id of the linking side: the source ticket for a ticket
+  # link (source_type 'Ticket') or the pull request for a PR link
+  # (source_type 'PullRequest'). Both associations below read that column.
+  belongs_to :ticket,        class_name: 'Ticket',      foreign_key: :ticket_id, optional: true
+  belongs_to :pull_request,  class_name: 'PullRequest', foreign_key: :ticket_id, optional: true
   belongs_to :target_ticket, class_name: 'Ticket',      foreign_key: :target_id
-  belongs_to :actor,         class_name: 'User',        foreign_key: :author_id
+  belongs_to :actor,         class_name: 'User',        foreign_key: :author_id, optional: true
 
   scope :ticket_ticket, -> { where(source_type: SOURCE_TICKET) }
   scope :pr_ticket,     -> { where(source_type: SOURCE_PULL_REQUEST) }
 
   validates :ref_type, inclusion: { in: REF_TYPES }
+  validate  :source_exists
 
   after_create  -> { create_operate_log(:create) }
   after_destroy -> { create_operate_log(:destroy) }
   after_update  -> { create_operate_log(:update) }
+
+  def source_exists
+    if pr_link_ticket?
+      errors.add(:pull_request, 'must exist') unless PullRequest.where(id: ticket_id).exists?
+    else
+      errors.add(:ticket, 'must exist') unless Ticket.where(id: ticket_id).exists?
+    end
+  end
 
   def pr_link_ticket?
     source_type == SOURCE_PULL_REQUEST

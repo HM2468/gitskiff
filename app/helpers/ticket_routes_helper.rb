@@ -12,9 +12,10 @@ module TicketRoutesHelper
     update:               %i[team_ticket_update repo_issue_update],
     update_assignee:      %i[team_ticket_update_assignee repo_issue_update_assignee],
     update_collaborators: %i[team_ticket_update_collaborators repo_issue_update_collaborators],
-    # Sub-tickets and the recycle bin are team-only: repo issues are flat and
-    # deleted permanently.
+    # Sub-tickets, the repository binding and the recycle bin are team-only:
+    # a repo issue is flat, always bound to its repo and deleted permanently.
     children:             [ :team_ticket_children, nil ],
+    update_repo:          [ :team_ticket_update_repo, nil ],
     recycle_bin:          [ :team_ticket_recycle_bin, nil ],
     recover:              [ :recover_team_ticket, nil ],
     destroy:              %i[team_ticket repo_issue_destroy]

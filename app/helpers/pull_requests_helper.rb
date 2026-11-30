@@ -37,13 +37,6 @@ module PullRequestsHelper
     }
   end
 
-  def pr_related_ticket_data(pull_request, ticket_id)
-    return {} if pull_request.blank?
-    pull_request_base_data(pull_request).merge({
-      is_related: ticket_id.zero? ? false : pull_request.related_ticket_links.any? { |link| link.target_id == ticket_id }
-    })
-  end
-
   TARGET_READONLY_ITEMS_DISPLAY_LIMIT = 100
 
   def check_target_readonly_items

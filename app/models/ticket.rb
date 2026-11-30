@@ -94,6 +94,7 @@ class Ticket < ActiveRecord::Base
   # PR → Ticket links (source_type = 'PullRequest', ticket_id = pull_request.id)
   has_many :pr_ticket_links,     -> { where(source_type: 'PullRequest') },
            class_name: 'TicketLink', foreign_key: :target_id, dependent: :delete_all
+  has_many :linked_pull_requests, through: :pr_ticket_links, source: :pull_request
   has_many :ticket_collaborators, dependent: :delete_all
   has_many :collaborators,  through: :ticket_collaborators, source: :user
   has_many :operate_logs,   as: :target, dependent: :delete_all, inverse_of: :target
@@ -408,19 +409,6 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
   # PR / commit relations
   # ---------------------------------------------------------------------------
-
-  def related_pullrequest
-    @related_pullrequest ||= TicketLink
-      .where(target_id: id, source_type: 'PullRequest')
-      .first
-      .then { |link| PullRequest.find_by_id(link&.ticket_id) }
-  end
-
-  def pull_requests
-    @pull_requests ||= PullRequest
-      .joins("JOIN ticket_links ON ticket_links.ticket_id = pull_requests.id AND ticket_links.source_type = 'PullRequest'")
-      .where(ticket_links: { target_id: id })
-  end
 
   def two_way_link_to_ticket(target_ticket, user, _ref_type = nil, _direction = nil)
     return if target_ticket.blank?

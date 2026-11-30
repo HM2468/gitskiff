@@ -1,7 +1,10 @@
 module CommitLinkTicket
   extend ActiveSupport::Concern
 
-  def commit_link_ticket_ids(messages)
+  # Ticket ids the link / relate commands in commit messages point at. Only
+  # tickets the user may link from this pull request count (linkable_tickets):
+  # the active tickets bound to its repository.
+  def commit_link_ticket_ids(messages, user = nil)
     idents = []
     messages.each do |message|
       if message =~ Gitskiff::TicketExtractor.new.commit_link_ticket_regex
@@ -9,7 +12,8 @@ module CommitLinkTicket
         idents.concat(ticket_idents) if ticket_idents.present?
       end
     end
-    ids = self.target_repo.issues.where(ident: idents.uniq).ids if idents.present?
-    ids.presence || []
+    return [] if idents.blank?
+
+    linkable_tickets(user || updated_by).where(ident: idents.uniq).ids
   end
 end
