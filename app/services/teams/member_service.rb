@@ -8,10 +8,6 @@ module Teams
         return false if user == team.owner
         begin
           ActiveRecord::Base.transaction do
-            user.namespace.namespace_repos.where(team_id: team.id).each do |repo|
-              Repos::DestroyService.new(repo, current_user).call
-            end
-
             user.own_repos.where(team_id: team.id).each do |repo|
               repo.update!(creator_id: admin_user.id)
             end
