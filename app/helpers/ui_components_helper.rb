@@ -449,7 +449,7 @@ module UiComponentsHelper
     has_value     = value.present?
     # Add right padding when clear button is present so text never overlaps it
     right_pad     = 'pr-7'
-    input_classes = [ 'form-input form-search', size_mod, right_pad, extra_class ].compact.join(' ')
+    input_classes = [ 'form-input form-search search-with-clear', size_mod, right_pad, extra_class ].compact.join(' ')
     wrapper_class = [ 'relative inline-flex items-center', ('w-full' if full_width) ].compact.join(' ')
 
     tag.div(class: wrapper_class) do

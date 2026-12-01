@@ -230,9 +230,9 @@
   }
 }
 
-/* The ticket filter search hides the native clear ("x") button (an icon
-   sits inside the field instead). */
-.ticket-filter-search::-webkit-search-cancel-button {
+/* Hide the browser's clear button when the field has its own. */
+[data-filter-search-target~="input"]::-webkit-search-cancel-button,
+.search-with-clear::-webkit-search-cancel-button {
   appearance: none;
 }
 
