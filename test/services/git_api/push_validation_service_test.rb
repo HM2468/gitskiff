@@ -12,7 +12,7 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
     @config = RepoPushConfig.new
     @config.define_singleton_method(:allow_invoke?) { |*| true }
     @subject = Subject.new('gitaly-1', 'validation-test', 'repo-123', 'alice/test', 1, @config)
-    @user = UserEmails.new(['alice@example.com'])
+    @user = UserEmails.new([ 'alice@example.com' ])
     @calls = []
     @existing = []
     @blobs = []
@@ -30,15 +30,15 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
   end
 
   def rpc(rpc, request, options)
-    @calls << [rpc, request, options]
+    @calls << [ rpc, request, options ]
     raise @rpc_error if @rpc_error
     raise @rpc_errors[rpc] if @rpc_errors&.key?(rpc)
 
     case rpc
     when :list_all_blobs, :list_blobs
-      [Struct.new(:blobs).new(@blobs)].each
+      [ Struct.new(:blobs).new(@blobs) ].each
     when :list_all_commits, :list_commits
-      [Struct.new(:commits).new(@commits)].each
+      [ Struct.new(:commits).new(@commits) ].each
     when :check_objects_exist
       header, query = request.to_a
       @existence_repository = header.repository
@@ -47,7 +47,7 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
         Gitaly::CheckObjectsExistResponse::RevisionExistence.new(name: oid, exists: @existing.include?(oid))
       end
       revisions = [] if @incomplete_existence
-      [Gitaly::CheckObjectsExistResponse.new(revisions:)].each
+      [ Gitaly::CheckObjectsExistResponse.new(revisions:) ].each
     else
       flunk "Unexpected RPC #{rpc}"
     end
@@ -56,11 +56,11 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
   def quarantine!
     GitObject::HookEnv.set(@subject.gl_repository, {
       'GIT_OBJECT_DIRECTORY_RELATIVE' => 'objects/incoming-test',
-      'GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE' => ['objects']
+      'GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE' => [ 'objects' ]
     })
   end
 
-  def validate!(revisions = ['a' * 40])
+  def validate!(revisions = [ 'a' * 40 ])
     GitApi::PushValidationService.new(@subject, @user, revisions).validate!
   end
 
@@ -75,7 +75,7 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
 
   test 'checks decompressed blob size in quarantine using metadata only' do
     quarantine!
-    @blobs = [blob]
+    @blobs = [ blob ]
     assert_raises(GitApi::PushValidationService::Rejected) { validate! }
     request = @calls.find { |rpc, *| rpc == :list_all_blobs }[1]
     assert_equal 'objects/incoming-test', request.repository.git_object_directory
@@ -88,20 +88,20 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
 
   test 'ignores existing oversized blobs and existing commits even when resent in quarantine' do
     quarantine!
-    @blobs = [blob]
+    @blobs = [ blob ]
     @config.restrict_push_own_commit = true
-    @commits = [commit('c' * 40, email: 'bob@example.com')]
-    @existing = ['b' * 40, 'c' * 40]
+    @commits = [ commit('c' * 40, email: 'bob@example.com') ]
+    @existing = [ 'b' * 40, 'c' * 40 ]
     validate!
     assert @calls.any? { |rpc, *| rpc == :check_objects_exist }
   end
 
   test 'checks blobs beyond the former 2000 object limit without quarantine' do
-    @blobs = Array.new(2001) { |i| blob(i.to_s(16).rjust(40, '0'), 1) } + [blob]
+    @blobs = Array.new(2001) { |i| blob(i.to_s(16).rjust(40, '0'), 1) } + [ blob ]
     assert_raises(GitApi::PushValidationService::Rejected) { validate! }
     request = @calls.first[1]
     assert_equal 0, request.limit
-    assert_equal ['a' * 40, '--not', '--all'], request.revisions.to_a
+    assert_equal [ 'a' * 40, '--not', '--all' ], request.revisions.to_a
   end
 
   test 'checks every new commit without rejecting a history exceeding 100 commits' do
@@ -119,9 +119,9 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
       @config.assign_attributes(restrict_author_email_suffix: false, restrict_push_own_commit: false)
       @config.public_send("#{rule}=", true)
       @config.author_email_suffix = '@example.com'
-      @commits = [commit('c' * 40, email: 'bob@other.com')]
+      @commits = [ commit('c' * 40, email: 'bob@other.com') ]
       assert_raises(GitApi::PushValidationService::Rejected) { validate! }
-      @commits = [commit('c' * 40)]
+      @commits = [ commit('c' * 40) ]
       validate!
     end
   end
@@ -147,14 +147,14 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
 
   test 'uses the stricter size limit and preserves fractional MB' do
     @subject.single_file_limit = 0.5
-    @blobs = [blob('b' * 40, 0.5.megabytes.to_i)]
+    @blobs = [ blob('b' * 40, 0.5.megabytes.to_i) ]
     validate!
     @blobs << blob('c' * 40, 0.5.megabytes.to_i + 1)
     assert_raises(GitApi::PushValidationService::Rejected) { validate! }
     @subject.single_file_limit = 0
     @config.restrict_file_size = true
     @config.max_file_size = 1
-    @blobs = [blob]
+    @blobs = [ blob ]
     assert_raises(GitApi::PushValidationService::Rejected) { validate! }
   end
 
@@ -172,7 +172,7 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
     assert_raises(GRPC::Unavailable) { validate! }
     @rpc_error = nil
     quarantine!
-    @blobs = [blob]
+    @blobs = [ blob ]
     @incomplete_existence = true
     assert_raises(IOError) { validate! }
   end
@@ -184,23 +184,23 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
     @rpc_errors = { list_commits: failure }
     error = assert_raises(GRPC::Unavailable) { validate! }
     assert_same failure, error
-    assert_equal [:list_blobs, :list_commits], @calls.map(&:first)
+    assert_equal [ :list_blobs, :list_commits ], @calls.map(&:first)
   end
 
   test 'invalid limits are configuration errors while zero and fractions retain their defined meaning' do
-    [nil, -1, Float::NAN, Float::INFINITY, 'invalid'].each do |limit|
+    [ nil, -1, Float::NAN, Float::INFINITY, 'invalid' ].each do |limit|
       @subject.single_file_limit = limit
       assert_raises(GitApi::PushValidationService::Rejected) { validate! }
     end
     @subject.single_file_limit = 0
     validate!
     @subject.single_file_limit = 0.5
-    @blobs = [blob('b' * 40, 0.5.megabytes.to_i + 1)]
+    @blobs = [ blob('b' * 40, 0.5.megabytes.to_i + 1) ]
     assert_raises(GitApi::PushValidationService::Rejected) { validate! }
   end
 
   test 'exhausting the total budget rejects instead of checking a partial history' do
-    validator = GitApi::PushValidationService.new(@subject, @user, ['a' * 40])
+    validator = GitApi::PushValidationService.new(@subject, @user, [ 'a' * 40 ])
     validator.instance_variable_set(:@deadline, 0)
     assert_raises(GitApi::PushValidationService::DeadlineExceeded) { validator.validate! }
   end

@@ -32,7 +32,7 @@ module GitApi
       remaining = @deadline - monotonic_time
       raise DeadlineExceeded, 'Push validation timed out' unless remaining.positive?
 
-      [remaining, GitalyClient.medium_timeout].min
+      [ remaining, GitalyClient.medium_timeout ].min
     end
 
     def monotonic_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -60,7 +60,7 @@ module GitApi
     end
 
     def validate_blobs!
-      limits = [@quota_subject.single_file_limit]
+      limits = [ @quota_subject.single_file_limit ]
       limits << push_config.max_file_size if push_config&.restrict_file_size?
       # Both limits use MB, and zero means unlimited. Missing/invalid values
       # are configuration errors, never an implicit unlimited allowance.
@@ -138,7 +138,7 @@ module GitApi
 
       # GitObject::Commit normally substitutes a display placeholder for very
       # large messages. Rules must inspect the full message, never that text.
-      message = @commits.get_commit_messages([commit.id], timeout: remaining_time).fetch(commit.id) do
+      message = @commits.get_commit_messages([ commit.id ], timeout: remaining_time).fetch(commit.id) do
         raise IOError, 'Missing commit message response'
       end
       raise IOError, 'Incomplete commit message response' unless message.bytesize == raw.body_size
