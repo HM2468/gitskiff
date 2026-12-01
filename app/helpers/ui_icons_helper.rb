@@ -17,6 +17,7 @@ module UiIconsHelper
     branch:        'ri-git-branch-line',
     compare:       'ri-contrast-fill',
     commit:        'ri-git-commit-line',
+    repo_commits:  'ri-git-repository-commits-line',
     tag:           'ri-price-tag-3-line',
     release:       'ri-rocket-line',
     archive:       'ri-archive-line',
