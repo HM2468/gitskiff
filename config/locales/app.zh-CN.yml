@@ -11,7 +11,7 @@ zh-CN:
         commit_message_regex: 正则表达式
         max_file_size: 文件大小限制
       ticket_type:
-        ident_key: 工单标识键
+        ident_key: 工作项标识键
       web_hook:
         auth_config: HMAC 设置
         auth_header: 请求头名称
@@ -68,12 +68,12 @@ zh-CN:
             sprint_id:
               completed: 不能是已完成的迭代
               not_available: 不能关联迭代
-              not_in_team: 必须是工单所属团队的迭代
+              not_in_team: 必须是工作项所属团队的迭代
         ticket_type:
           attributes:
             ident_key:
               invalid: 必须为 2–5 个字符，以字母开头，只能使用大写字母和数字
-              taken: 已被该团队的其他工单类型使用
+              taken: 已被该团队的其他工作项类型使用
   admin:
     home:
       repositories_desc: 归档、修改可见性、转移或删除任意仓库。
@@ -86,14 +86,14 @@ zh-CN:
       archive:
         button: 归档
         confirm_html: 归档 <em><strong>%{name}</strong></em>？归档后仓库变为只读。
-        desc: 设为只读：不能推送，不能修改工单和合并请求。
+        desc: 设为只读：不能推送，不能修改工作项和合并请求。
         title: 归档仓库
       back: 全部仓库
       confirm_label_html: 输入 <code>%{path}</code> 以确认：
       created_by_html: 由 %{name} 创建于 %{date}
       delete:
         button: 删除
-        desc: 删除仓库及其代码、工单、合并请求和维基，无法恢复。
+        desc: 删除仓库及其代码、工作项、合并请求和维基，无法恢复。
         title: 删除仓库
       empty_description: 没有符合筛选条件的仓库。
       empty_title: 没有仓库
@@ -253,7 +253,7 @@ zh-CN:
       block: 封禁
       confirm_activate_html: 确定解封 <em><strong>%{name}</strong></em>？
       confirm_block_html: 确定封禁 <em><strong>%{name}</strong></em>？该用户会被登出，且无法再登录、推送代码或使用访问令牌。
-      confirm_remove_html: 确定删除 <em><strong>%{name}</strong></em>？账号将被匿名化，个人仓库会被删除；其工单、合并请求和评论保留。此操作不可撤销。
+      confirm_remove_html: 确定删除 <em><strong>%{name}</strong></em>？账号将被匿名化，个人仓库会被删除；其工作项、合并请求和评论保留。此操作不可撤销。
       edit: 编辑
       edit_title: 编辑用户 %{name}
       empty_description: 调整筛选条件，或新建用户。
@@ -523,7 +523,7 @@ zh-CN:
         repos: 仓库
         settings: 团队设置
         sprints: 迭代
-        tickets: 工单
+        tickets: 工作项
       user:
         api_docs: API 文档
         notifications: 通知
@@ -531,7 +531,7 @@ zh-CN:
         repos: 仓库
         settings: 账户设置
         teams: 团队
-        tickets: 工单
+        tickets: 工作项
     'no': 否
     no_results: 没有结果
     pagination:
@@ -623,22 +623,22 @@ zh-CN:
         ticket_add_label_html: 添加了标签 <strong>%{after}</strong>
         ticket_change_custom_multiline_html: 更新了 %{attr}
         ticket_change_description_html: 更新了描述
-        ticket_change_link_ticket_html: 修改了与工单 <strong>%{after}</strong> 的关联
-        ticket_copied_html: 将工单复制为 <strong>%{after}</strong>
-        ticket_copy_html: 从 <strong>%{after}</strong> 复制创建了工单
-        ticket_create_html: 创建了工单
+        ticket_change_link_ticket_html: 修改了与工作项 <strong>%{after}</strong> 的关联
+        ticket_copied_html: 将工作项复制为 <strong>%{after}</strong>
+        ticket_copy_html: 从 <strong>%{after}</strong> 复制创建了工作项
+        ticket_create_html: 创建了工作项
         ticket_delete_attach_html: 删除了附件 <strong>%{after}</strong>
         ticket_link_commit_html: 关联了提交 <strong>%{after}</strong>
         ticket_link_pr_html: 关联了合并请求 <strong>!%{after}</strong>
-        ticket_link_ticket_html: 关联了工单 <strong>%{after}</strong>
+        ticket_link_ticket_html: 关联了工作项 <strong>%{after}</strong>
         ticket_link_wiki_html: 关联了文档 <strong>%{after}</strong>
-        ticket_move_to_trash_html: 将工单移入回收站
-        ticket_recover_html: 从回收站恢复了工单
+        ticket_move_to_trash_html: 将工作项移入回收站
+        ticket_recover_html: 从回收站恢复了工作项
         ticket_remove_collaborator_html: 移除了协作者 <strong>%{after}</strong>
         ticket_remove_custom_option_html: 从 %{attr} 中移除了 <strong>%{after}</strong>
         ticket_remove_label_html: 移除了标签 <strong>%{after}</strong>
         ticket_unlink_pr_html: 取消关联合并请求 <strong>!%{after}</strong>
-        ticket_unlink_ticket_html: 取消关联工单 <strong>%{after}</strong>
+        ticket_unlink_ticket_html: 取消关联工作项 <strong>%{after}</strong>
         ticket_unlink_wiki_html: 取消关联文档 <strong>%{after}</strong>
         ticket_upload_attach_html: 上传了附件 <strong>%{after}</strong>
       attrs:
@@ -646,7 +646,7 @@ zh-CN:
         branch: 分支
         deadline: 截止日期
         finished_at: 完成时间
-        parent: 父工单
+        parent: 父工作项
         plan_started_at: 计划开始日期
         priority: 优先级
         repo: 仓库
@@ -715,7 +715,7 @@ zh-CN:
       sprint: 迭代
       system: 账号与安全
       team: 团队
-      ticket: 工单
+      ticket: 工作项
     email:
       cta:
         confirm_email: 确认邮箱地址
@@ -723,7 +723,7 @@ zh-CN:
         reply: 查看并回复
         review_pr: 评审合并请求
         view_pr: 查看合并请求
-        view_ticket: 查看工单
+        view_ticket: 查看工作项
       footer_html: 来自 %{site} · <a href='%{settings_url}'>通知设置</a>
       footer_text: 由 %{site} 发送，可在个人设置中管理通知。
       security_notice: 如果这不是你本人的操作，请立即修改密码并检查访问令牌。
@@ -748,7 +748,7 @@ zh-CN:
         review_requested: 请求评审
         reviewer_assigned: 添加评审人
         reviewer_unassigned: 移除评审人
-        ticket_updated: 关联工单变更
+        ticket_updated: 关联工作项变更
       repo:
         comment: 评论变更
         push_code: 分支推送
@@ -774,15 +774,15 @@ zh-CN:
         member_removed: 移出团队
         member_role_changed: 团队角色变更
       ticket:
-        assigned: 工单指派
+        assigned: 工作项指派
         collaborator_added: 添加协作者
         collaborator_removed: 移除协作者
-        created: 工单创建
-        deleted: 工单删除
+        created: 工作项创建
+        deleted: 工作项删除
         file_deleted: 删除附件
         file_uploaded: 上传附件
-        state_changed: 工单状态变更
-        type_changed: 工单类型变更
+        state_changed: 工作项状态变更
+        type_changed: 工作项类型变更
         unassigned: 取消指派
     presentation:
       field:
@@ -796,7 +796,7 @@ zh-CN:
         created: "%{actor} 在 %{ref} 发表了评论"
         mentioned: "%{actor} 在 %{ref} 的评论中提到了你"
         pr_title_label: PR 标题：
-        ticket: 一个工单
+        ticket: 一个工作项
       pr:
         branch: 分支
       pr_state:
@@ -886,7 +886,7 @@ zh-CN:
         spec:
           body: 完整的 OpenAPI 3.1 文档，可用于客户端代码生成等工具。
           title: OpenAPI 文档
-        subtitle: Gitskiff 中你可访问资源的 REST API：仓库、合并请求、工单和维基。
+        subtitle: Gitskiff 中你可访问资源的 REST API：仓库、合并请求、工作项和维基。
         title: Gitskiff API v2
         token_hint_html: 调用任何 API 都需要个人访问令牌。请先在%{link}页面创建令牌，然后在各资源 tab 中点击 <strong>Authorize</strong>
           即可在线试用接口。
@@ -935,7 +935,7 @@ zh-CN:
           note: 一条评论
           pull_request: 合并请求
           repo: 仓库
-          ticket: 工单
+          ticket: 工作项
         time:
           days_ago: "%{n} 天前"
           hours_ago: "%{n} 小时前"
@@ -947,7 +947,7 @@ zh-CN:
         pull_requests_hint: 查看与你相关的合并请求。
         repos_hint: 浏览你可以访问的仓库。
         teams_hint: 浏览你所属的团队。
-        tickets_hint: 跟进与你相关的工单。
+        tickets_hint: 跟进与你相关的工作项。
       no_teams: 您还未加入任何团队
       opened_by: "%{author} 创建"
       pr:
@@ -959,12 +959,12 @@ zh-CN:
       sidebar:
         load_error: 加载失败，请刷新重试
         no_pull_requests: 暂无合并请求
-        no_tickets: 暂无工单
+        no_tickets: 暂无工作项
         notifications: 通知
         pull_requests: 合并请求
         repos: 仓库
         teams: 团队
-        tickets: 工单
+        tickets: 工作项
         view_all: 查看全部
       tickets:
         sort:
@@ -1128,7 +1128,7 @@ zh-CN:
         new_issue: 新建议题
         new_repository: 新建仓库
         new_team: 新建团队
-        new_ticket: 新建工单
+        new_ticket: 新建工作项
       create_new: 新建...
       language: 语言
       loading: 加载中…
@@ -1236,7 +1236,7 @@ zh-CN:
       page_subtitle: 令牌可让脚本、工具和 AI Agent 以你的身份调用 API v2 或通过 HTTPS 推拉 git。
       page_title: 个人访问令牌
       resource_hints:
-        attachment: 仓库发行版、仓库议题、团队工单和团队知识库文档的附件
+        attachment: 仓库发行版、仓库议题、团队工作项和团队知识库文档的附件
         pull_request: Pull Request 及其评审
         repo: 仓库内容；读用于 clone / pull，写用于 push 和上传
         team: 迭代、知识库等团队级资源
@@ -1369,7 +1369,7 @@ zh-CN:
       connect_body: 常见客户端的一行接入命令——完整指南包含配置步骤、OAuth 流程与故障排查。
       connect_title: 接入 agent
       edit_application: 编辑应用
-      flow_body_html: 本实例内置 Model Context Protocol 服务，AI agent 与编程助手可以借此操作你的仓库、工单和百科。agent
+      flow_body_html: 本实例内置 Model Context Protocol 服务，AI agent 与编程助手可以借此操作你的仓库、工作项和百科。agent
         通过下方服务地址接入：大多数会自动自行注册（在授权页标记为未验证）；支持手动配置 OAuth 客户端的 agent 则改用你的 MCP 应用——client
         ID 与回调地址就显示在本页。无论哪种方式，所请求的权限都需你在授权页确认；自行注册的 agent 可随时在%{link}中撤销。
       flow_title: Agent 访问机制
@@ -1949,7 +1949,7 @@ zh-CN:
           recently_updated: 最近更新
         title: 合并请求
       new:
-        close_related_ticket: 合并后关闭关联的工单
+        close_related_ticket: 合并后关闭关联的工作项
         commits_count:
           one: "%{count} 个提交"
           other: "%{count} 个提交"
@@ -1962,10 +1962,10 @@ zh-CN:
         labels_placeholder: 选择标签
         no_conflict: 未存在冲突
         no_labels: 该仓库还没有标签
-        no_repo_tickets: 该仓库还没有可关联的工单。
-        no_ticket_matches: 没有匹配的工单。
+        no_repo_tickets: 该仓库还没有可关联的工作项。
+        no_ticket_matches: 没有匹配的工作项。
         prune_branch: 合并后删除提交分支
-        remove_ticket: 移除工单
+        remove_ticket: 移除工作项
         reviewers_enforced_hint: 审查人由分支保护策略指定
         reviewers_label: 审查人
         reviewers_placeholder: 选择审查人
@@ -1973,9 +1973,9 @@ zh-CN:
         source_branch: 源分支
         subtitle: 选择要合并的分支，比较变更后提交合并请求。
         target_branch: 目标分支
-        ticket_placeholder: 选择工单
-        ticket_search: 搜索工单
-        tickets_label: 关联工单
+        ticket_placeholder: 选择工作项
+        ticket_search: 搜索工作项
+        tickets_label: 关联工作项
         title: 新建合并请求
         title_label: 标题
         title_placeholder: 合并请求标题
@@ -1991,7 +1991,7 @@ zh-CN:
         changed_target_branch_html: "%{user_link} 修改了目标分支%{suffix}"
         closed: "%{user_link} 关闭了此 Pull Request"
         codeowner: CODEOWNER
-        deleted_ticket: 工单 %{ident}（已删除）
+        deleted_ticket: 工作项 %{ident}（已删除）
         deleted_user: "%{name}（已删除）"
         dismissed_review_html: "%{user_link} 撤销了 %{subject_link} 的审核"
         force_pushed_html: "%{user_link} 强制推送了代码%{suffix}"
@@ -2099,31 +2099,31 @@ zh-CN:
         sidebar:
           edit_labels: 设置标签
           edit_reviewers: 设置评审人
-          edit_tickets: 关联工单
+          edit_tickets: 关联工作项
           finished_tickets: 已完成
           labels: 标签
           labels_added: 已添加标签 %{names}
           labels_removed: 已移除标签 %{names}
           more_tickets: 展开另外 %{count} 个
           no_labels: 暂无
-          no_repo_tickets: 该仓库还没有可关联的工单。
+          no_repo_tickets: 该仓库还没有可关联的工作项。
           no_reviewers: 暂无评审人
-          no_ticket_matches: 没有匹配的工单。
+          no_ticket_matches: 没有匹配的工作项。
           no_tickets: 暂无
-          other_repository_ticket: 该工单现已归属 "%{repo}"，不能再从本仓库关联。
-          private_tickets: "%{count} 个无权查看的工单"
+          other_repository_ticket: 该工作项现已归属 "%{repo}"，不能再从本仓库关联。
+          private_tickets: "%{count} 个无权查看的工作项"
           remove_label: 移除标签
           remove_reviewer: 移除评审人
           reviewed_at: 评审于 %{sha}
           reviewers: 评审人
           reviewers_added: 已添加评审人 %{names}
           reviewers_removed: 已移除评审人 %{names}
-          ticket_search: 搜索工单
-          tickets: 关联工单
-          tickets_linked: 已关联工单 %{tickets}
-          tickets_unlinked: 已取消关联工单 %{tickets}
-          tickets_update_failed: 关联工单更新失败。
-          unbound_ticket: 该工单已不再关联任何仓库，不能再从本仓库关联。
+          ticket_search: 搜索工作项
+          tickets: 关联工作项
+          tickets_linked: 已关联工作项 %{tickets}
+          tickets_unlinked: 已取消关联工作项 %{tickets}
+          tickets_update_failed: 关联工作项更新失败。
+          unbound_ticket: 该工作项已不再关联任何仓库，不能再从本仓库关联。
           unlink_ticket: 取消关联
           verdict_approved: 已批准
           verdict_changes_requested: 请求修改
@@ -2293,13 +2293,13 @@ zh-CN:
         delete_warning: 删除仓库后将无法恢复，请谨慎操作。
         modal_confirm_label_html: 请输入 %{path} 以确认：
         modal_desc_html: 此操作<strong>不可撤销</strong>。这将永久删除 <em><strong>%{path}</strong></em>
-          仓库及其维基、工单、评论、包和所有相关数据。
+          仓库及其维基、工作项、评论、包和所有相关数据。
         modal_title: 删除仓库
         name_mismatch: 仓库路径不匹配，请输入完整路径（owner/repo）后重试。
         title: 危险操作
         transfer_btn: 转让
         transfer_desc: 将该仓库转让给其他用户或团队。
-        transfer_modal_desc: 仓库的所有资源（代码、工单、合并请求、维基、标签、Web Hook）将一并转移，此操作无法在此撤销。
+        transfer_modal_desc: 仓库的所有资源（代码、工作项、合并请求、维基、标签、Web Hook）将一并转移，此操作无法在此撤销。
         transfer_modal_title: 转让仓库
         transfer_no_target_permission: 你没有在目标命名空间创建仓库的权限。
         transfer_same_namespace: 仓库已经属于该命名空间。
@@ -2340,8 +2340,8 @@ zh-CN:
         title_placeholder: 例如：CI 服务器
         toggle_success: 部署密钥已更新。
       features:
-        commit_ticket_link: 从提交信息关联工单
-        commit_ticket_link_hint: 推送时，提交信息以方括号包裹的工单编号开头（如「[ISSUE-12] 修复登录跳转」）的提交会自动关联到该工单。只关联本仓库所属团队的工单（个人仓库为本仓库的
+        commit_ticket_link: 从提交信息关联工作项
+        commit_ticket_link_hint: 推送时，提交信息以方括号包裹的工作项编号开头（如「[ISSUE-12] 修复登录跳转」）的提交会自动关联到该工作项。只关联本仓库所属团队的工作项（个人仓库为本仓库的
           Issue）。
         description: 开启或关闭仓库的功能，每个开关改动后立即生效。
         feature_disabled_flash: '"%{feature}" 已关闭。'
@@ -2517,7 +2517,8 @@ zh-CN:
         last_delivery: 最近投递
         no_deliveries: 暂无投递记录。
         no_response: 无响应
-        notice: 仓库 Web Hook 接收本仓库的 Pull Request 和仓库事件。工单、评论、迭代事件请在团队设置的 Web Hook 中配置。
+        notice: 仓库 Web Hook 接收本仓库的 Pull Request 和仓库事件。工作项、评论、迭代事件请在团队设置的 Web Hook
+          中配置。
         redeliver: 重新投递
         redeliver_success: 已加入重新投递队列。
         request_body: 请求体
@@ -2634,26 +2635,26 @@ zh-CN:
       total: 总数
     complete_dialog:
       message_html: 确认完成 <em><strong>%{title}</strong></em>？完成后数据将被冻结。
-      move_to_backlog: 将未完成工单移回待办列表
-      move_to_sprint_html: 将未完成工单移入 <em><strong>%{title}</strong></em>
+      move_to_backlog: 将未完成工作项移回待办列表
+      move_to_sprint_html: 将未完成工作项移入 <em><strong>%{title}</strong></em>
       title: 完成迭代
-      unfinished_notice: 该迭代还有 %{count} 个未完成的工单。
+      unfinished_notice: 该迭代还有 %{count} 个未完成的工作项。
     date_edit_hint: 点击选择日期
     days_remaining: 剩余 %{count} 天
-    delete_confirm_html: 确认删除 <em><strong>%{title}</strong></em>？其中的工单将回到待办列表。
+    delete_confirm_html: 确认删除 <em><strong>%{title}</strong></em>？其中的工作项将回到待办列表。
     ends_today: 今天结束
     errors:
       invalid_move_target: 目标迭代无效。
       invalid_rollover_target: 所选的目标迭代无效。
       invalid_transition: 不允许的状态变更。
-      no_tickets_selected: 未选择任何工单。
+      no_tickets_selected: 未选择任何工作项。
     fields:
       description: 迭代目标
       end_date: 结束日期
       progress: 进度
       schedule: 计划周期
       start_date: 开始日期
-      tickets: 工单
+      tickets: 工作项
       title: 标题
     messages:
       completed: 迭代已完成。
@@ -2667,26 +2668,26 @@ zh-CN:
       updated: 迭代更新成功。
     no_description: 尚未设置迭代目标
     no_sprints_in_view: 当前分类下暂无迭代。
-    no_tickets: 该迭代暂未分配工单。
+    no_tickets: 该迭代暂未分配工作项。
     overdue: 已逾期
     placeholders:
       description: 这个迭代希望完成什么？
       title: 迭代标题
     planning:
-      added_to_sprint: 工单 %{ident} 已加入迭代。
+      added_to_sprint: 工作项 %{ident} 已加入迭代。
       all_statuses: 全部状态
       backlog_empty: 待办列表已清空。
-      backlog_empty_drop_hint: 拖拽工单到这里可将其移出迭代。
+      backlog_empty_drop_hint: 拖拽工作项到这里可将其移出迭代。
       backlog_title: 待办列表
-      drag_hint_backlog: 拖拽工单到右侧面板即可加入当前选中的迭代。
-      drag_hint_sprints: 将工单拖回左侧面板即可将其移出迭代。
-      drop_hint: 拖拽工单到这里
+      drag_hint_backlog: 拖拽工作项到右侧面板即可加入当前选中的迭代。
+      drag_hint_sprints: 将工作项拖回左侧面板即可将其移出迭代。
+      drop_hint: 拖拽工作项到这里
       expand_all: 展开全部 %{count} 条
-      moved: 已移动 %{count} 个工单。
+      moved: 已移动 %{count} 个工作项。
       no_sprints: 暂无可规划的迭代。
-      no_sprints_hint: 请先在全部迭代页面创建迭代，再回到这里为它分配待办工单。
+      no_sprints_hint: 请先在全部迭代页面创建迭代，再回到这里为它分配待办工作项。
       remove_from_sprint: 移出迭代
-      removed_from_sprint: 工单 %{ident} 已移出迭代。
+      removed_from_sprint: 工作项 %{ident} 已移出迭代。
       sprints_title: 迭代列表
       title: 迭代规划
     reopen_confirm_html: 确认重新打开 <em><strong>%{title}</strong></em>？它将重新成为进行中的迭代。
@@ -2695,7 +2696,7 @@ zh-CN:
       active: 进行中
       completed: 已完成
       planned: 待规划
-    ticket_count: "%{count} 个工单"
+    ticket_count: "%{count} 个工作项"
     title: 迭代
   teams:
     dashboard:
@@ -2703,11 +2704,11 @@ zh-CN:
         members: 成员管理
         new_repo: 新建仓库
         new_sprint: 新建迭代
-        new_ticket: 新建工单
+        new_ticket: 新建工作项
         planning: 迭代规划
       activity:
         empty: 还没有动态
-        empty_hint: 团队的代码推送、PR、工单和文档变更都会出现在这里。
+        empty_hint: 团队的代码推送、PR、工作项和文档变更都会出现在这里。
         empty_period: 所选时间范围内没有动态
         filter_label: 动态类型
         kinds:
@@ -2715,7 +2716,7 @@ zh-CN:
           knowledge_base: 知识库
           pull_request: PR
           push: 推送
-          ticket: 工单
+          ticket: 工作项
         period_label: 时间范围
         periods:
           15d: 最近 15 天
@@ -2735,25 +2736,25 @@ zh-CN:
         no_activity: 此时间范围内暂无活动
         no_data: 暂无数据
         no_priority: 无优先级
-        open_tickets: 未完成工单
+        open_tickets: 未完成工作项
         pr_merged: 已合并
         pr_opened: 新建
         pr_trend: Pull Request 趋势
         pushes: 推送次数
         recent_activity: 近期活动
-        ticket_phases: 工单状态分布
-        ticket_priorities: 未完成工单优先级
-        ticket_trend: 工单趋势
+        ticket_phases: 工作项状态分布
+        ticket_priorities: 未完成工作项优先级
+        ticket_trend: 工作项趋势
         unassigned: "%{count} 个未指派"
         workload: 成员工作量
       kpis:
         active_members: 近 30 天 %{count} 人活跃
         active_repos: 近 30 天 %{count} 个活跃
         merged_prs: 近 30 天合并 %{count} 个
-        open_tickets: 未完成工单
+        open_tickets: 未完成工作项
         tickets_overdue: 共 %{total} 个 · %{count} 个逾期
       mid_bar:
-        overdue: 逾期工单
+        overdue: 逾期工作项
       modules:
         knowledge_base: 知识库
         members: 成员
@@ -2773,29 +2774,29 @@ zh-CN:
         filter_label: PR 筛选
         repository: 仓库
       sprint_tickets:
-        count_unit: 张工单
-        filter_label: 工单筛选
+        count_unit: 张工作项
+        filter_label: 工作项筛选
         filters:
           all: 全部
           overdue: 逾期
           unassigned: 未分配
         no_active: 没有进行中的迭代
         no_active_hint: 启动一个已规划的迭代，或到待办规划中安排工作。
-        no_match: 没有符合筛选条件的工单
+        no_match: 没有符合筛选条件的工作项
         phase_move:
-          changed: 工单 %{ident} 的阶段已从 %{from} 变更为 %{to}。
+          changed: 工作项 %{ident} 的阶段已从 %{from} 变更为 %{to}。
           confirm_title: 确认切换阶段
-          conflict: 工单或子工单已被修改，正在刷新看板。
-          drop_rejected: 将工单拖到这里以拒绝
-          drop_ticket: 将工单拖到这里
-          failed: 无法移动工单。
-          forbidden: 你没有权限修改这张工单的阶段。
-          invalid_phase: 该工单无法移到此阶段。
-          not_found: 该工单已不在选中的进行中迭代。
-          resolve_hint: 解决这张工单时，还会同时解决 %{count} 张未完成的子工单。
-        plan_hint: 这个迭代还没有工单。
+          conflict: 工作项或子工作项已被修改，正在刷新看板。
+          drop_rejected: 将工作项拖到这里以拒绝
+          drop_ticket: 将工作项拖到这里
+          failed: 无法移动工作项。
+          forbidden: 你没有权限修改这张工作项的阶段。
+          invalid_phase: 该工作项无法移到此阶段。
+          not_found: 该工作项已不在选中的进行中迭代。
+          resolve_hint: 解决这张工作项时，还会同时解决 %{count} 张未完成的子工作项。
+        plan_hint: 这个迭代还没有工作项。
         sprint_label: 迭代
-        view_all: 查看该迭代的全部工单
+        view_all: 查看该迭代的全部工作项
       tickets:
         actions: 操作
         all_assignees: 全部负责人
@@ -2807,31 +2808,31 @@ zh-CN:
         clear_priority: 清除优先级筛选
         clear_search: 清除搜索
         clear_state: 清除状态筛选
-        clear_ticket_type: 清除工单类型筛选
+        clear_ticket_type: 清除工作项类型筛选
         clear_work_filter: 清除%{filter}筛选
         copy_link: 复制链接
         delete_forever: 永久删除
         delete_forever_confirm_html: 确定要永久删除<em><strong>%{title}</strong></em>吗？此操作无法撤销。
-        delete_forever_title: 永久删除工单
-        empty: 暂无工单。
+        delete_forever_title: 永久删除工作项
+        empty: 暂无工作项。
         ident: ID
         move_to_trash: 移入回收站
         move_to_trash_confirm_html: 确定要将<em><strong>%{title}</strong></em>移入回收站吗？
         move_to_trash_title: 移入回收站
-        new_sub_ticket: 新建子工单
-        new_ticket: 新建工单
-        no_match_html: 没有与 <em><strong>%{query}</strong></em> 匹配的工单。
+        new_sub_ticket: 新建子工作项
+        new_ticket: 新建工作项
+        no_match_html: 没有与 <em><strong>%{query}</strong></em> 匹配的工作项。
         open: "%{count} 个打开"
         priority: 优先级
         progressing: "%{count} 个进行中"
         remove_from_sprint: 从迭代中移除
         remove_from_sprint_confirm_html: 确定将 <em><strong>%{title}</strong></em> 从该迭代中移除吗？移除后将回到待办列表。
         restore: 恢复
-        restored: 工单已恢复。
+        restored: 工作项已恢复。
         results_count_html: "<em><strong>%{query}</strong></em> 的搜索结果 · 共 %{count}
           条"
         search_label: 搜索
-        search_placeholder: 搜索工单
+        search_placeholder: 搜索工作项
         show:
           description: 描述
           details: 详情
@@ -2841,11 +2842,11 @@ zh-CN:
           no_linked_pull_requests: 暂无关联的 Pull Request。
           private_pull_requests: "%{count} 个无权查看的 Pull Request"
           repository_cleared: 已取消仓库关联。
-          repository_hint: 该工单可在 "%{repo}" 的 Pull Request 中被关联。
-          repository_none_hint: 关联仓库后，即可在该仓库的 Pull Request 中关联此工单。
+          repository_hint: 该工作项可在 "%{repo}" 的 Pull Request 中被关联。
+          repository_none_hint: 关联仓库后，即可在该仓库的 Pull Request 中关联此工作项。
           repository_updated: 仓库已设置为 "%{repo}"。
-          state_updated: 工单状态已更新。
-          title_placeholder: 工单标题
+          state_updated: 工作项状态已更新。
+          title_placeholder: 工作项标题
         state: 状态
         subject: 标题
         type: 类型
@@ -2916,7 +2917,7 @@ zh-CN:
       home:
         activity: 团队最近动态
         pull_requests: 开启的 PR
-        sprint_tickets: 迭代中的工单
+        sprint_tickets: 迭代中的工作项
         trends: 趋势统计图
       knowledge_base:
         all: 全部文档
@@ -2947,21 +2948,21 @@ zh-CN:
         overview: 概览
         repos: 仓库
         sprints: 迭代
-        tickets: 工单
+        tickets: 工作项
       tickets:
-        all: 全部工单
+        all: 全部工作项
         assigned: 指派我的
         assignee: 负责人
         created: 我创建的
-        empty: 暂无工单
+        empty: 暂无工作项
         ident: ID
-        my_tickets: 我的工单
+        my_tickets: 我的工作项
         open: "%{count} 个打开"
         progressing: "%{count} 个进行中"
         recycle_bin: 回收站
         state: 状态
         subject: 标题
-        title: 工单
+        title: 工作项
         type: 类型
     new:
       created: 团队已创建。
@@ -2996,13 +2997,13 @@ zh-CN:
             one: 1 个仓库
             other: "%{count} 个仓库"
           tickets:
-            one: 1 个工单
-            other: "%{count} 个工单"
+            one: 1 个工作项
+            other: "%{count} 个工作项"
         blockers_title: 团队清空后才能删除，请先转移或删除以下内容：
         confirm_label_html: 请输入 <strong>%{path}</strong> 以确认。
-        delete_blocked: 团队中仍有仓库、工单或知识库文档，请先转移或删除。
+        delete_blocked: 团队中仍有仓库、工作项或知识库文档，请先转移或删除。
         delete_btn: 删除团队
-        delete_desc: 永久删除团队及其成员、角色、工单配置、标签和 Webhook，并清空回收站。此操作不可撤销。
+        delete_desc: 永久删除团队及其成员、角色、工作项配置、标签和 Webhook，并清空回收站。此操作不可撤销。
         delete_modal_desc_html: 将永久删除 <em><strong>%{name}</strong></em>，所有成员都会被移除，且无法恢复。
         delete_modal_title: 删除团队
         delete_success: 团队 %{name} 已删除。
@@ -3029,18 +3030,18 @@ zh-CN:
       initial_branch_label: 初始分支
       labels:
         color: 颜色
-        confirm_delete_html: 确定要删除标签 <em><strong>%{name}</strong></em> 吗？该标签将从所有工单和合并请求中移除。
+        confirm_delete_html: 确定要删除标签 <em><strong>%{name}</strong></em> 吗？该标签将从所有工作项和合并请求中移除。
         created: 标签已创建。
         deleted: 标签已删除。
         description: 描述
         description_placeholder: 可选描述
         edit_label: 编辑标签
-        empty_desc: 创建标签用于分类工单和合并请求。
+        empty_desc: 创建标签用于分类工作项和合并请求。
         empty_title: 还没有标签
         name: 名称
         name_placeholder: 例如 bug
         new_label: 新建标签
-        subtitle: 标签作用于团队所有仓库的工单和合并请求。
+        subtitle: 标签作用于团队所有仓库的工作项和合并请求。
         title: PR 标签
         updated: 标签已更新。
       name: 名称
@@ -3083,9 +3084,9 @@ zh-CN:
             label: 标签
             role: 角色权限
             template: 模板
-            ticket_priority: 工单优先级
-            ticket_state: 工单状态
-            ticket_type: 工单类型
+            ticket_priority: 工作项优先级
+            ticket_state: 工作项状态
+            ticket_type: 工作项类型
             webhook: Web Hook
           ticket:
             create: 新建
@@ -3103,7 +3104,7 @@ zh-CN:
         admin_section_hint: 勾选任一管理权限后，该角色即可进入团队管理。
         builtin:
           contractor:
-            description: 对仓库、文档和工单只读。
+            description: 对仓库、文档和工作项只读。
             name: 外包
           developer:
             description: 可读写全部仓库和文档，不能进行团队管理操作。
@@ -3112,7 +3113,7 @@ zh-CN:
             description: 可读写团队全部资源并进行团队管理，不能将成员提升为管理员或所有者。
             name: 管理员
           member:
-            description: 可读写文档和工单，对全部仓库只读。
+            description: 可读写文档和工作项，对全部仓库只读。
             name: 成员
           owner:
             description: 拥有团队内的全部权限，每个团队只有一位所有者。
@@ -3140,7 +3141,7 @@ zh-CN:
           repo: 仓库
           sprint: 迭代
           team_setting: 团队设置
-          ticket: 工单
+          ticket: 工作项
           wiki: 维基
         scope_global: 全部团队数据
         scope_local: 与我相关
@@ -3175,11 +3176,11 @@ zh-CN:
         priority_name: 名称
         priority_name_placeholder: 例如 严重
         remove_priority: 删除优先级
-        save_failed: 工单优先级保存失败。
+        save_failed: 工作项优先级保存失败。
         selection_applied: 优先级选择已应用。
         subtitle: 选择一组系统预设，或为这个团队自定义一组优先级。
         system_default: 系统
-        title: 工单优先级
+        title: 工作项优先级
         updated: 自定义优先级已更新。
       ticket_state:
         add_state: 添加状态
@@ -3196,7 +3197,7 @@ zh-CN:
         delete_title: 删除状态预设
         deleted: 自定义状态预设已删除。
         edit_custom_states: 编辑自定义状态
-        entry_hint: 工单移到本阶段时会选用此状态，自动流转也使用它。
+        entry_hint: 工作项移到本阶段时会选用此状态，自动流转也使用它。
         entry_state: 默认
         invalid_preset: 无效的状态预设。
         new_custom_states: 新建自定义状态
@@ -3211,33 +3212,33 @@ zh-CN:
         presets_hint: 激活这个团队需要的状态预设，可同时启用多个。
         presets_title: 状态预设
         remove_state: 移除状态
-        save_failed: 保存工单状态失败。
-        state_in_use: 此状态已被工单或历史记录使用，无法删除或更改所属阶段。
+        save_failed: 保存工作项状态失败。
+        state_in_use: 此状态已被工作项或历史记录使用，无法删除或更改所属阶段。
         state_title: 名称
         state_title_placeholder: 例如：评审中
         subtitle: 激活这个团队使用的状态预设，或自定义一组状态。
         system_default: 系统
-        title: 工单状态
+        title: 工作项状态
         title_required: 状态名称不能为空。
         updated: 自定义状态预设已更新。
       ticket_type:
         add_field: 添加字段
-        cannot_delete_in_use: 该工单类型正在使用中，无法删除。
-        cannot_edit_in_use: 该工单类型正在使用中，无法编辑。
+        cannot_delete_in_use: 该工作项类型正在使用中，无法删除。
+        cannot_edit_in_use: 该工作项类型正在使用中，无法编辑。
         color: 颜色
-        color_invalid: '工单类型颜色必须是十六进制颜色，例如 #8C92A4。'
+        color_invalid: '工作项类型颜色必须是十六进制颜色，例如 #8C92A4。'
         core_field_locked: 标题和描述字段由系统自动管理，不能在此编辑。
-        core_fields_auto_note: 每个工单类型都会自动创建 Title 和 Description 两个必选字段，无需在下方手动添加。
-        created: 自定义工单类型已创建。
-        custom_hint: 设置名称，并定义这个工单类型需要的自定义字段。
-        custom_title: 新建工单类型
-        custom_types_hint: 这个团队创建的自定义工单类型。
-        custom_types_title: 自定义工单类型
-        delete_confirm: 确认删除这个自定义工单类型？
-        delete_title: 删除工单类型
-        deleted: 自定义工单类型已删除。
-        edit_custom: 编辑工单类型
-        edit_hint: 选择该工单类型使用的状态预设。
+        core_fields_auto_note: 每个工作项类型都会自动创建 Title 和 Description 两个必选字段，无需在下方手动添加。
+        created: 自定义工作项类型已创建。
+        custom_hint: 设置名称，并定义这个工作项类型需要的自定义字段。
+        custom_title: 新建工作项类型
+        custom_types_hint: 这个团队创建的自定义工作项类型。
+        custom_types_title: 自定义工作项类型
+        delete_confirm: 确认删除这个自定义工作项类型？
+        delete_title: 删除工作项类型
+        deleted: 自定义工作项类型已删除。
+        edit_custom: 编辑工作项类型
+        edit_hint: 选择该工作项类型使用的状态预设。
         edit_state_set: 编辑状态预设
         edit_title: 编辑状态预设
         field_attribute: 属性
@@ -3247,36 +3248,36 @@ zh-CN:
         field_value_type: 字段类型
         field_value_type_invalid: 请选择有效的字段类型。
         fields_count: "%{count} 个字段"
-        fields_hint: 该工单类型包含的字段及其属性。
+        fields_hint: 该工作项类型包含的字段及其属性。
         ident_key: 标识键
         ident_key_count: "%{count} / 5"
         ident_key_placeholder: 例如 BUG
-        invalid_type: 无效的工单类型。
-        name_required: 工单类型名称不能为空。
-        name_taken: 该团队已存在同名工单类型。
-        new_ticket_type: 新建工单类型
-        no_fields: 该工单类型暂无字段。
-        not_found: 未找到该自定义工单类型。
+        invalid_type: 无效的工作项类型。
+        name_required: 工作项类型名称不能为空。
+        name_taken: 该团队已存在同名工作项类型。
+        new_ticket_type: 新建工作项类型
+        no_fields: 该工作项类型暂无字段。
+        not_found: 未找到该自定义工作项类型。
         remove_field: 删除字段
         required: 必填
-        save_failed: 保存工单类型选择失败。
+        save_failed: 保存工作项类型选择失败。
         state_set: 状态预设
         state_set_invalid: 请选择有效的状态预设。
         system_field: 系统
         system_field_immutable: 系统字段的存储属性（字段标识 / 类型）不能修改。
         system_field_undeletable: 系统字段不能删除：%{names}
-        system_name_locked: 系统工单类型的名称不能修改。
-        system_types_hint: 系统内置的工单类型。
-        system_types_title: 系统工单类型
-        title: 工单类型
-        type_name: 工单类型名称
+        system_name_locked: 系统工作项类型的名称不能修改。
+        system_types_hint: 系统内置的工作项类型。
+        system_types_title: 系统工作项类型
+        title: 工作项类型
+        type_name: 工作项类型名称
         type_name_placeholder: 例如 设计评审
-        updated: 工单类型选择已更新。
+        updated: 工作项类型选择已更新。
         view_fields: 查看字段
       title: 团队设置
       updated: 团队信息已更新。
       web_hooks:
-        notice: 团队 Web Hook 接收团队的工单、评论、迭代事件。Pull Request 和仓库事件请在各仓库的 Web Hook 设置中配置。
+        notice: 团队 Web Hook 接收团队的工作项、评论、迭代事件。Pull Request 和仓库事件请在各仓库的 Web Hook 设置中配置。
         title: Web Hook
   ticket_field_value_types:
     boolean: 布尔值
@@ -3342,32 +3343,32 @@ zh-CN:
   tickets:
     errors:
       deadline_managed_by_sprint: 截止日期由迭代管理，不能手动修改。
-      invalid_repository: 该工单不能关联到此仓库。
+      invalid_repository: 该工作项不能关联到此仓库。
     form:
       assignee: 负责人
       boolean_hint: 勾选启用
       collaborators: 协作者
-      created: 工单已创建。
+      created: 工作项已创建。
       description: 描述
-      edit_title: 编辑工单
+      edit_title: 编辑工作项
       loading: 加载中…
-      new_title: 新建工单
+      new_title: 新建工作项
       no_repository: 未关联仓库
       no_sprint: 无迭代
       priority: 优先级
       private_repository: 私有仓库
       repository: 仓库
-      repository_hint: 关联了仓库的工单可以在该仓库的 Pull Request 中被关联。
+      repository_hint: 关联了仓库的工作项可以在该仓库的 Pull Request 中被关联。
       repository_update_failed: 仓库更新失败。
       sprint: 迭代
       sprint_clear: 无（移出当前迭代）
       sprint_none: 无
       title: 标题
-      title_placeholder: 简要描述这个工单
-      type: 工单类型
+      title_placeholder: 简要描述这个工作项
+      type: 工作项类型
       unassigned: 未分配
       unselected: 未选择
-      updated: 工单已更新。
+      updated: 工作项已更新。
       updated_assignee: 负责人已更新。
       updated_collaborators: 协作者已更新。
       updated_description: 描述已更新。
@@ -3395,7 +3396,7 @@ zh-CN:
         repo_wiki: 仓库维基
         repositories: 仓库
         sprints: 迭代
-        tickets: 工单
+        tickets: 工作项
         user: 用户
       pull_requests:
         scopes:
@@ -3418,7 +3419,7 @@ zh-CN:
         scopes:
           collaborating: 我协作的
           created: 我创建的
-        search_placeholder: 搜索工单
+        search_placeholder: 搜索工作项
         statuses:
           all: 全部
           finished: 已完成

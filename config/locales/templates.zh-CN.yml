@@ -9,19 +9,19 @@ zh-CN:
         groups:
           docs: 文档
           pull_request: 合并请求
-          ticket: 工单描述
+          ticket: 工作项描述
         issue_note: 同时用于仓库议题
         kinds:
           kb_doc: 知识库新文档
           pull_request: 合并请求描述
           repo_wiki: 仓库维基新页面
-          ticket: 工单模板 · %{name}
-        no_ticket_types: 暂无工单类型
+          ticket: 工作项模板 · %{name}
+        no_ticket_types: 暂无工作项类型
         reset: 恢复默认
         reset_done: 模板已恢复为系统默认
         reset_hint: 删除自定义模板，重新使用系统默认模板。
         saved: 模板已保存
-        subtitle: 新建工单、合并请求和文档时预填的默认内容。未编辑过的模板跟随系统默认模板。
+        subtitle: 新建工作项、合并请求和文档时预填的默认内容。未编辑过的模板跟随系统默认模板。
         system_badge: 系统默认
         system_empty: "（空）"
         system_hint: 当前使用系统默认模板，保存修改后将为团队创建自定义模板。
@@ -163,7 +163,7 @@ zh-CN:
       general: |
         ## 概述
 
-        {简要描述该工单}
+        {简要描述该工作项}
 
         ## 详细说明
 
@@ -175,11 +175,11 @@ zh-CN:
       issue: |
         ## 概述
 
-        {简要描述该工单的问题或事项}
+        {简要描述该工作项的问题或事项}
 
         ## 背景
 
-        {说明背景、关联工单或对用户的影响}
+        {说明背景、关联工作项或对用户的影响}
 
         ## 详细说明
 
@@ -236,4 +236,4 @@ zh-CN:
 
         ## 补充信息
 
-        {概念验证、日志、CVE 编号或相关工单}
+        {概念验证、日志、CVE 编号或相关工作项}
