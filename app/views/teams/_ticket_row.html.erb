@@ -35,7 +35,7 @@
         <span class="text-lg leading-none" style="color: <%= fs&.color || '#8C92A4' %>">
           <%= fs&.icon.present? ? remix_icon(fs.icon.to_sym) : remix_icon(:ticket) %>
         </span>
-        <span class="font-mono text-xs text-gray-500">#<%= ticket.ident %></span>
+        <span class="font-mono text-xs text-gray-500"><%= ticket.ident %></span>
       <% end %>
     </div>
   </td>

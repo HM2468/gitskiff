@@ -38,6 +38,17 @@ class MarkdownRenderingTest < Minitest::Test
     assert_empty doc.css('.markdown-mermaid-source')
   end
 
+  # A ticket reference is the bare ident (no "#"), not glued to a word, path
+  # or dash; "#12" stays the number reference of a personal repository
+  def test_ticket_references_are_bare_idents
+    pattern = Markdown::References::PATTERN
+    assert_equal 'ISSUE-12', 'see ISSUE-12 here'.match(pattern)[:ticket]
+    assert_equal '12', 'closes #12'.match(pattern)[:ticket]
+    %w[#ISSUE-12 fix-ISSUE-12 ISSUE-12abc tickets/ISSUE-12].each { |text| assert_nil text.match(pattern), text }
+    assert_equal 'mia', 'thanks @mia'.match(pattern)[:user]
+    assert_equal '3', 'replaces !3'.match(pattern)[:pull]
+  end
+
   def test_raw_html_cannot_enable_controllers_or_inject_svg
     html = Markdown::Renderer.document(<<~MD)
       <pre class="markdown-mermaid-source" data-controller="evil" onclick="alert(1)"><code>flowchart LR

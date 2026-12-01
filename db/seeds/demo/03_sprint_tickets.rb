@@ -111,12 +111,12 @@ create_ticket.call(
     Every ticket gets a short **ident**: a key that tells the type —
     `#{types['issue'].ident_key}` for this one, `#{types['feature'].ident_key}` for
     the feature above — and a number counted within the type, like
-    `##{feature.ident}`.
+    `#{feature.ident}`.
 
     Try it in a comment below:
 
     - `@demo-dave` mentions Dave and notifies him.
-    - `##{feature.ident}` links the feature ticket.
+    - `#{feature.ident}` links the feature ticket.
 
     **Labels** (here: *enhancement*) tag tickets across types; manage them
     in Team settings → Labels.

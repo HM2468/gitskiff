@@ -122,9 +122,9 @@
           <% breadcrumb_tickets.each do |node| %>
             <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>
             <% if node == @ticket %>
-              <span class="font-mono text-gray-700">#<%= node.ident %></span>
+              <span class="font-mono text-gray-700"><%= node.ident %></span>
             <% else %>
-              <%= link_to "##{node.ident}", ticket_route(:show, node), class: 'font-mono hover:text-(--color-primary)' %>
+              <%= link_to node.ident, ticket_route(:show, node), class: 'font-mono hover:text-(--color-primary)' %>
             <% end %>
           <% end %>
         </nav>

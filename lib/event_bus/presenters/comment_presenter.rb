@@ -21,7 +21,7 @@ module EventBus
       end
 
       # PR: "PR title:" stays plain text, only the title (or its fallback) is linked.
-      # Ticket / commit: the whole ref stays linked, e.g. "[Bug #C9XG5A: Title](url)".
+      # Ticket / commit: the whole ref stays linked, e.g. "[Bug ISSUE-12: Title](url)".
       def body_ref_line
         if subject['target_type'] == 'PullRequest'
           "**#{t('note.pr_title_label')}** [#{pr_body_title}](#{build_url})"
@@ -32,7 +32,7 @@ module EventBus
 
       def pr_body_title = subject['target_title'].presence || pr_ref(subject['target_iid'])
 
-      # "PR Title" (compact: "PR !4 (team/repo)") / "Bug #C9XG5A: Title" / "commit 1a2b3c4d"
+      # "PR Title" (compact: "PR !4 (team/repo)") / "Bug ISSUE-12: Title" / "commit 1a2b3c4d"
       def target_ref(compact: false)
         title = subject['target_title']
         case subject['target_type']
@@ -41,7 +41,7 @@ module EventBus
         when 'PullRequest'
           compact || title.blank? ? "PR #{pr_ref(subject['target_iid'])}" : "PR #{title}"
         when 'Ticket'
-          ref = subject['target_ident'].present? ? "#{subject['target_type_name']} ##{subject['target_ident']}".strip : nil
+          ref = subject['target_ident'].present? ? "#{subject['target_type_name']} #{subject['target_ident']}".strip : nil
           [ ref, title ].compact_blank.join(': ').presence || t('note.ticket')
         else
           subject['commit_id'].present? ? t('note.commit_ref', sha: subject['commit_id'].to_s.first(8)) : t('note.commit')

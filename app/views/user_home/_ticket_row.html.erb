@@ -13,7 +13,7 @@
           class: 'block truncate text-sm font-medium text-gray-900 hover:text-(--color-primary)', title: ticket.title,
           target: '_blank', rel: 'noopener' %>
     <div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
-      <span class="font-mono">#<%= ticket.ident %></span>
+      <span class="font-mono"><%= ticket.ident %></span>
       <% if where.present? %>
         <span class="inline-flex min-w-0 items-center gap-1 text-gray-400">
           <%= remix_icon(ticket.in_repo? ? :repo : :team, extra_class: 'text-xs') %>

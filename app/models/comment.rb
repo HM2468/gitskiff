@@ -160,19 +160,10 @@ class Comment < ActiveRecord::Base
     activity_create_event_for_comment
   end
 
-  # "#ISSUE-12" references in a repo issue's description link the two
-  # tickets both ways; the issue itself and unknown references are skipped
+  # "ISSUE-12" references in a repo issue's description link the two tickets
+  # both ways; the issue itself and unknown references are skipped
   def link_referenced_tickets
-    ticket_idents = []
-    body.gsub(/(?<prefix>[\w\W])?(\#(?<ticket>#{Gitskiff::Regex::TICKET_IDENT}))(?<suffix>[\w\W])?/) do |match|
-      prefix = $~[:prefix]
-      suffix = $~[:suffix]
-      ticket_ref = $~[:ticket]
-      if (prefix.nil? || prefix.match(/\W/)) && (suffix.nil? || suffix.match(/\W/))
-        ticket_idents << ticket_ref
-      end
-    end
-
+    ticket_idents = body.scan(Gitskiff::Regex::TICKET_IDENT_REFERENCE)
     ticket_idents.delete(target.ident)
     return unless repo.present?
 

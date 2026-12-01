@@ -924,10 +924,10 @@ en:
         member_removed: "%{member} was removed from %{team}"
         member_role_changed: "%{member}'s role in %{team} was changed"
       ticket:
-        assigned: "%{actor} assigned %{type} #%{ident} to you"
-        collaborator_added: "%{actor} invited you to collaborate on %{type} #%{ident}"
-        created: "%{actor} created %{type} #%{ident}: %{title}"
-        state_changed: "%{actor} changed %{type} #%{ident} to %{state}"
+        assigned: "%{actor} assigned %{type} %{ident} to you"
+        collaborator_added: "%{actor} invited you to collaborate on %{type} %{ident}"
+        created: "%{actor} created %{type} %{ident}: %{title}"
+        state_changed: "%{actor} changed %{type} %{ident} to %{state}"
   fields:
     branch: Branch
     deadline: Due Date
@@ -2948,7 +2948,7 @@ en:
       description: What should this sprint achieve?
       title: Sprint title
     planning:
-      added_to_sprint: 'Ticket #%{ident} was added to sprint.'
+      added_to_sprint: Ticket %{ident} was added to sprint.
       all_statuses: All statuses
       backlog_empty: The backlog is empty.
       backlog_empty_drop_hint: Drag tickets here to remove them from a sprint.
@@ -2966,7 +2966,7 @@ en:
       no_sprints_hint: Create a sprint on the All Sprints page, then assign backlog
         tickets to it here.
       remove_from_sprint: Remove from sprint
-      removed_from_sprint: 'Ticket #%{ident} was removed from sprint.'
+      removed_from_sprint: Ticket %{ident} was removed from sprint.
       sprints_title: Sprints
       title: Backlog Planning
     reopen_confirm_html: Reopen <em><strong>%{title}</strong></em>? It will become
@@ -3068,7 +3068,7 @@ en:
         no_active_hint: Start a planned sprint, or plan one from the backlog.
         no_match: No tickets match this filter
         phase_move:
-          changed: 'Ticket #%{ident} was changed from %{from} to %{to}.'
+          changed: Ticket %{ident} was changed from %{from} to %{to}.
           confirm_title: Confirm phase change
           conflict: The ticket or its child tickets changed. Refreshing the board.
           drop_rejected: Drop a ticket here to reject it

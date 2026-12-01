@@ -228,8 +228,12 @@ its ticket type (`ticket_types.ident_key`) and the ticket's own number
 `Ticket#ident` (the `Ident` concern) builds it from the two columns, so
 renaming a type's key relabels every one of its tickets at once and no
 ticket ever carries a stale ident. Web routes and API v2 paths use it
-(`to_param`); `#ISSUE-12` is the Markdown reference; commit messages link,
-close and comment tickets with `#ISSUE-12` or a ticket URL.
+(`to_param`); the bare ident is the reference everywhere — Markdown links
+`ISSUE-12`, commit messages link, close and comment tickets with `ISSUE-12`
+or a ticket URL — and the UI, mail and notifications show it without any
+prefix (`Gitskiff::Regex::TICKET_IDENT_REFERENCE` is the prose shape: not
+glued to a word, path or dash). `#` survives only as the marker of a
+number reference in personal repositories (`#12`).
 
 - **Key**: 2–5 characters, a letter first, uppercase letters / digits
   (`TicketType::IDENT_KEY_PATTERN`), unique among the types a team can use —

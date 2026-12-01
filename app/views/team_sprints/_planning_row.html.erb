@@ -54,12 +54,12 @@
         sprint board's size (xs); its card is right-aligned so a long name
         opens inward, over the row, instead of past the pane %>
   <%# Three fixed, left-aligned columns as exact shares of the card width —
-      the ident 15% (a 6-character ident with its # fits), the state 70%,
+      the ident 15% (a 6-character ident fits), the state 70%,
       the assignee 15% — so the avatar sits at the same place in every row.
       No grid gap: the first two cells keep a 12px right padding instead,
       so the three shares fill the card without overflowing it %>
   <div class="mt-1 grid min-h-5 grid-cols-[15%_70%_15%] items-center text-xs text-gray-600">
-    <span class="truncate pr-3 font-mono">#<%= ticket.ident %></span>
+    <span class="truncate pr-3 font-mono"><%= ticket.ident %></span>
     <%# The state circle is one step smaller than the assignee avatar (18px vs
         20px): a solid color disk reads bigger than a photo of the same size %>
     <span class="flex min-w-0 items-center gap-1.5 pr-3">

@@ -22,7 +22,7 @@ module EventBus
 
       def build_body_md
         lines = []
-        lines << "**#{type_name} [\\##{ident}: #{subject['title']}](#{subject['url']})**"
+        lines << "**#{type_name} [#{ident}: #{subject['title']}](#{subject['url']})**"
         lines << ''
         lines << "- **#{t('field.state')}**: #{subject['state_name']}"
         lines << "- **#{t('field.actor')}**: [#{actor_name}](#{actor_url})"

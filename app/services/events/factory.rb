@@ -54,7 +54,7 @@ module Events
 
     def destroy_ticket(ticket)
       build_activity_event(ticket, Event::DESTROYED,
-        ticket.updated_by_id, "##{ticket.ident} #{ticket.title}")
+        ticket.updated_by_id, "#{ticket.ident} #{ticket.title}")
     end
 
     def create_activity(record, status, uid = nil, title = nil, **options)

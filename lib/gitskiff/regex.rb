@@ -45,6 +45,14 @@ module Gitskiff
     # prefix ("ISSUE-1" also matches ISSUE-10 … ISSUE-19, ISSUE-100 …).
     TICKET_IDENT_QUERY  = /\A(?:#\d+|#?[A-Za-z][\w]*-\d+)\z/
     TICKET_IDENT_PREFIX = /\A(?<key>[A-Z][A-Z0-9]{0,4})(?:-(?<number>\d*))?\z/
+    # A bare ident in prose is a ticket reference ("see ISSUE-12"): not glued
+    # to a word, path, entity or dash before it ("fix-ISSUE-12" is a branch
+    # name, "#ISSUE-12" an entity), nor to a word char or dash after it
+    # ("ISSUE-12abc" a word). Callers compose the two ends around their own
+    # capture group; TICKET_IDENT_REFERENCE is the whole thing for scanning.
+    TICKET_IDENT_REF_BEFORE = '(?<![\p{Word}@.\/#!&:\-])'
+    TICKET_IDENT_REF_AFTER  = '(?![\p{Word}\-])'
+    TICKET_IDENT_REFERENCE  = /#{TICKET_IDENT_REF_BEFORE}#{TICKET_IDENT}#{TICKET_IDENT_REF_AFTER}/
 
     def namespace_complete_name_regex
       /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)([^.])+\s*[-a-zA-Z0-9_.()（）#{UNICODE_NAME_CHARS}＀-￿+]+\z/.freeze

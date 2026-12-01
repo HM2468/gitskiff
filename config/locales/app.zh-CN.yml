@@ -844,10 +844,10 @@ zh-CN:
         member_removed: "%{member} 已从 %{team} 移除"
         member_role_changed: "%{member} 在 %{team} 的角色已变更"
       ticket:
-        assigned: "%{actor} 将 %{type} #%{ident} 分配给你"
-        collaborator_added: "%{actor} 邀请你协作 %{type} #%{ident}"
-        created: "%{actor} 新建了 %{type} #%{ident}：%{title}"
-        state_changed: "%{actor} 将 %{type} #%{ident} 的状态变更为 %{state}"
+        assigned: "%{actor} 将 %{type} %{ident} 分配给你"
+        collaborator_added: "%{actor} 邀请你协作 %{type} %{ident}"
+        created: "%{actor} 新建了 %{type} %{ident}：%{title}"
+        state_changed: "%{actor} 将 %{type} %{ident} 的状态变更为 %{state}"
   fields:
     branch: 关联分支
     deadline: 截止日期
@@ -2672,7 +2672,7 @@ zh-CN:
       description: 这个迭代希望完成什么？
       title: 迭代标题
     planning:
-      added_to_sprint: '工单 #%{ident} 已加入迭代。'
+      added_to_sprint: 工单 %{ident} 已加入迭代。
       all_statuses: 全部状态
       backlog_empty: 待办列表已清空。
       backlog_empty_drop_hint: 拖拽工单到这里可将其移出迭代。
@@ -2685,7 +2685,7 @@ zh-CN:
       no_sprints: 暂无可规划的迭代。
       no_sprints_hint: 请先在全部迭代页面创建迭代，再回到这里为它分配待办工单。
       remove_from_sprint: 移出迭代
-      removed_from_sprint: '工单 #%{ident} 已移出迭代。'
+      removed_from_sprint: 工单 %{ident} 已移出迭代。
       sprints_title: 迭代列表
       title: 迭代规划
     reopen_confirm_html: 确认重新打开 <em><strong>%{title}</strong></em>？它将重新成为进行中的迭代。
@@ -2782,7 +2782,7 @@ zh-CN:
         no_active_hint: 启动一个已规划的迭代，或到待办规划中安排工作。
         no_match: 没有符合筛选条件的工单
         phase_move:
-          changed: '工单 #%{ident} 的阶段已从 %{from} 变更为 %{to}。'
+          changed: 工单 %{ident} 的阶段已从 %{from} 变更为 %{to}。
           confirm_title: 确认切换阶段
           conflict: 工单或子工单已被修改，正在刷新看板。
           drop_rejected: 将工单拖到这里以拒绝

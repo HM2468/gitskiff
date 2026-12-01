@@ -223,14 +223,16 @@ module EventPresentable
     target.respond_to?(:iid) ? target.iid : target_id
   end
 
+  # The ident / iid a target is shown with: a ticket's bare ident, a pull
+  # request's "!iid", otherwise "#iid"
   def target_pre_iid
     if target.blank? && target_type == 'Ticket'
       recycled = Ticket.find_by_id(self.target_id)
-      return "##{recycled&.ident}"
+      return recycled&.ident.to_s
     end
     iid = target_iid
     return "!#{iid}" if target.is_a?(PullRequest)
-    "##{iid}"
+    target.is_a?(Ticket) ? iid.to_s : "##{iid}"
   end
 
   # Compound predicates

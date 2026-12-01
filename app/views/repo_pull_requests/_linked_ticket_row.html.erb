@@ -26,7 +26,7 @@
       <span class="flex-shrink-0 text-base leading-none" style="color: <%= type&.color || '#8C92A4' %>">
         <%= type&.icon.present? ? remix_icon(type.icon.to_sym) : remix_icon(:ticket) %>
       </span>
-      <span class="font-mono text-xs">#<%= ticket.ident %></span>
+      <span class="font-mono text-xs"><%= ticket.ident %></span>
     <% end %>
     <%# The card sits below the ident and opens leftward: the sidebar is at the right edge of the page %>
     <span class="tooltip-card tooltip-card--right"><%= ticket.display_title %></span>

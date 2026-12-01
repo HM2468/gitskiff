@@ -47,6 +47,12 @@ class RegexTest < Minitest::Test
     assert_equal %w[ISSUE 12], 'ISSUE-12'.match(Gitskiff::Regex::TICKET_IDENT_PATTERN).captures
     assert_equal 'ISSUE-12', 'see #ISSUE-12 and BUG-3'[Gitskiff::Regex::TICKET_IDENT]
 
+    # A reference in prose is the bare ident, whole: no "#" (an entity), not
+    # glued to a word, a path or a dash on either side
+    reference = Gitskiff::Regex::TICKET_IDENT_REFERENCE
+    assert_equal %w[ISSUE-12 BUG-3 ISSUE-4], 'see ISSUE-12, (BUG-3) and ISSUE-4.'.scan(reference)
+    assert_empty 'fix-ISSUE-12 ISSUE-12abc tickets/ISSUE-12 #ISSUE-12 xISSUE-12'.scan(reference)
+
     # The search query wants a number ("#12", "ISSUE-1"); a bare key is a word search
     query = Gitskiff::Regex::TICKET_IDENT_QUERY
     %w[#123 ISSUE-12 #ISSUE-12 issue-12].each { |value| assert_match query, value }

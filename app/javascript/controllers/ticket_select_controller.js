@@ -8,7 +8,7 @@ import { showFlash } from "flash"
 // search queries it and scrolling to the bottom loads the next page.
 //   mode "form": shared/ticket_select_list partial in the new-PR form. Multi
 //     select: the hidden input holds comma-separated ids, the trigger shows
-//     "#ident title" chips with an × badge that removes one.
+//     "ident title" chips with an × badge that removes one.
 //   mode "sync": the PR sidebar "Linked tickets" section. Every toggle sends
 //     the full linked set (pull_request[related_ticket_ids][]) with `url`; the
 //     Turbo Stream reply replaces #pr_linked_ticket_rows and flashes. The ×

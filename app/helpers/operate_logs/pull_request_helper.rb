@@ -134,8 +134,8 @@ module OperateLogs::PullRequestHelper
     elsif ticket.team_scoped?
       link_to_url "#{ticket.team.name} Ticket #{ticket.ident}", ticket_page_path(ticket)
     else
-      # A personal repository's issue: "owner/repo #12"
-      link_to_url "#{ticket.repo.path_with_namespace} ##{ticket.ident}", ticket_page_path(ticket)
+      # A personal repository's issue: "owner/repo REPO-12"
+      link_to_url "#{ticket.repo.path_with_namespace} #{ticket.ident}", ticket_page_path(ticket)
     end
   end
 

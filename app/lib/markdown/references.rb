@@ -4,8 +4,8 @@ module Markdown
   # Turns references in prose into links:
   #
   #   @username / @name   a user (team members also by remark or name)
-  #   #ISSUE-12           a ticket by ident: in the team (viewer must be a member),
-  #   #12                 or by number in a personal repo
+  #   ISSUE-12            a ticket by ident, in the team (viewer must be a member)
+  #   #12                 a personal repository's issue by number
   #   !3                  a pull request of the repo, by iid
   #   commit:1a2b3c4      a commit of the repo
   #
@@ -16,7 +16,8 @@ module Markdown
       (?<![\p{Word}@.\/#!&:])                       # not glued to a word, path or entity
       (?:
         @(?<user>\p{Word}(?:[\p{Word}.\-]*\p{Word})?)
-        |\#(?<ticket>#{TICKET_IDENT}|\d+)
+        |\#(?<ticket>\d+)
+        |#{Gitskiff::Regex::TICKET_IDENT_REF_BEFORE}(?<ticket>#{TICKET_IDENT})#{Gitskiff::Regex::TICKET_IDENT_REF_AFTER}
         |!(?<pull>\d+)
         |commit:(?<commit>\h{7,40})
       )
@@ -71,7 +72,8 @@ module Markdown
                             name = @context[:keep_username] ? id : target.nickname(current_user, team)
                             [ "@#{name}", routes.user_profile_path(target.username), nil ]
                           when :ticket
-                            [ "##{id}", TicketsHelper.ticket_path(target), target.title ]
+                            # a bare ident stays bare; a number keeps its "#"
+                            [ id.match?(/\A\d+\z/) ? "##{id}" : id, TicketsHelper.ticket_path(target), target.title ]
                           when :pull
                             [ "!#{id}", routes.repo_pull_request_path(*repo_params, target.iid), target.title ]
                           when :commit

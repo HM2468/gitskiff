@@ -128,8 +128,9 @@ module EventBus
       recipient_id.present? && subject['member_user_id'].to_s == recipient_id.to_s
     end
 
+    # "Issue ISSUE-12" — the ident is shown bare, no "#" before it
     def ticket_ref(type_name, ident)
-      ident.present? ? "#{type_name} ##{ident}".strip : type_name.to_s
+      ident.present? ? "#{type_name} #{ident}".strip : type_name.to_s
     end
 
     def comment_object
