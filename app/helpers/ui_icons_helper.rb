@@ -5,6 +5,7 @@ module UiIconsHelper
     repo:          'ri-git-repository-line',
     prs:           'ri-git-pull-request-fill',
     pr:            'ri-git-pull-request-line',
+    pr_closed:     'ri-git-close-pull-request-fill',
     code:          'ri-code-s-slash-line',
     cicd:          'ri-infinity-line',
     api_docs:      'ri-code-box-line',

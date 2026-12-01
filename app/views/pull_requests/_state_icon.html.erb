@@ -4,7 +4,7 @@
 <% if pull_request.merged? %>
   <%= remix_icon(:prs, extra_class: 'text-purple-500 text-base') %>
 <% elsif pull_request.closed? %>
-  <%= remix_icon(:close, extra_class: 'text-red-400 text-base') %>
+  <%= remix_icon(:pr_closed, extra_class: 'text-red-400 text-base') %>
 <% elsif pull_request.draft? %>
   <%= remix_icon(:pr, extra_class: 'text-gray-400 text-base') %>
 <% else %>

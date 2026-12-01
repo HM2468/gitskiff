@@ -72,7 +72,7 @@
 
         <%= link_to url_for_filters(base_path, @filters, state: 'closed'),
               class: "flex items-center gap-1.5 text-sm font-medium #{@state == 'closed' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'}" do %>
-          <%= remix_icon(:close, extra_class: 'text-base text-red-500') %>
+          <%= remix_icon(:pr_closed, extra_class: 'text-base text-red-500') %>
           <%= t('repos.pull_requests.index.closed_count', count: @closed_count) %>
         <% end %>
       </div>
