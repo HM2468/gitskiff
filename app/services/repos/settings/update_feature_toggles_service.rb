@@ -19,6 +19,10 @@ module Repos
       }.freeze
 
       def call
+        if params.key?(:commit_ticket_link_enabled) && !repo.team_scoped?
+          return error(I18n.t('repos.settings.features.commit_ticket_link_team_only'))
+        end
+
         changes = extract_changes
         return success if changes.empty?
 

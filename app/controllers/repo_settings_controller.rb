@@ -452,6 +452,7 @@ class RepoSettingsController < RepoResourceController
       :require_author_email_registered,
       :restrict_file_size, :max_file_size,
       :restrict_push_own_commit,
+      :require_registered_author,
       :except_manager
     )
     # Ensure max_file_size is always an integer, defaulting to 0 when blank

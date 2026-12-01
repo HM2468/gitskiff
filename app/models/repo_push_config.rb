@@ -8,6 +8,7 @@
 #  except_manager                  :boolean          default(FALSE)
 #  max_file_size                   :integer          default(0)
 #  require_author_email_registered :boolean          default(FALSE)
+#  require_registered_author       :boolean          default(FALSE), not null
 #  restrict_author_email_suffix    :boolean          default(FALSE)
 #  restrict_branch                 :boolean          default(FALSE)
 #  restrict_commit_message         :boolean          default(FALSE)
@@ -46,7 +47,8 @@ class RepoPushConfig < ActiveRecord::Base
     [
       restrict_commit_message,
       restrict_author_email_suffix,
-      restrict_push_own_commit
+      restrict_push_own_commit,
+      require_registered_author
     ].include? true
   end
 

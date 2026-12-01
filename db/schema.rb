@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1000,6 +1000,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000005) do
     t.boolean "restrict_push_own_commit", default: false
     t.boolean "restrict_submission_username", default: false
     t.datetime "updated_at", precision: nil
+    t.boolean "require_registered_author", default: false, null: false
     t.index ["repo_id"], name: "idx_repo_push_cfg_repo"
   end
 

@@ -50,7 +50,7 @@ class Git::ProcessCommitMessagesJob < ApplicationJob
   end
 
   def process_commit_messages_tickets(user, commit)
-    link_prefixed_ticket(user, commit) if repo.commit_ticket_link_enabled?
+    link_prefixed_ticket(user, commit) if repo.team_scoped? && repo.commit_ticket_link_enabled?
     modified_msg = commit.safe_message
 
     ticket_states ||= repo.team_scoped? ? repo.team.ticket_states : TicketState.default_states
@@ -76,13 +76,13 @@ class Git::ProcessCommitMessagesJob < ApplicationJob
   end
 
   # "[ISSUE-12] Fix the login redirect": the commit is linked to the ticket
-  # its message opens with, when that ident names one of the repository's
+  # its message opens with, when that ident names one of the repository team's
   # tickets. Anything else in the message links nothing.
   def link_prefixed_ticket(user, commit)
     ident = commit.safe_message.to_s[Gitskiff::Regex::COMMIT_TICKET_PREFIX, 'ident']
     return unless ident
 
-    ticket = repo.team_scoped? ? repo.team.tickets.find_by_team_ident(repo.team, ident) : repo.issues.find_by_ident(ident)
+    ticket = repo.team.tickets.find_by_team_ident(repo.team, ident)
     ticket&.link_to_commit(user, commit.id, repo.id)
   end
 

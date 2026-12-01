@@ -2322,8 +2322,9 @@ zh-CN:
         toggle_success: 部署密钥已更新。
       features:
         commit_ticket_link: 从提交信息关联工作项
-        commit_ticket_link_hint: 推送时，提交信息以方括号包裹的工作项编号开头（如「[ISSUE-12] 修复登录跳转」）的提交会自动关联到该工作项。只关联本仓库所属团队的工作项（个人仓库为本仓库的
-          Issue）。
+        commit_ticket_link_hint_html: 推送提交时，如果提交信息以方括号包裹的工作项编号开头，例如 <em><strong>[ISSUE-12]
+          修复登录跳转</strong></em>，GitSkiff 会将该提交关联到本仓库所属团队中对应的工作项。
+        commit_ticket_link_team_only: 只有团队仓库可以通过提交信息关联工作项。
         description: 开启或关闭仓库的功能，每个开关改动后立即生效。
         feature_disabled_flash: '"%{feature}" 已关闭。'
         feature_enabled_flash: '"%{feature}" 已开启。'
@@ -2423,6 +2424,8 @@ zh-CN:
         manager_toggle: 管理员豁免以上所有规则
         own_commit_section: 提交归属
         own_commit_toggle: 只允许用户推送自己的提交
+        registered_author_section: 注册作者
+        registered_author_toggle: 拒绝作者邮箱不属于任何已注册用户的提交
         rule_disabled_flash: "%{rule} 规则已停用，不再对推送生效。"
         rule_enabled_flash: "%{rule} 规则需填写下方配置后才会生效。"
         rule_saved_flash: "%{rule} 规则已保存，将对每次推送生效。"

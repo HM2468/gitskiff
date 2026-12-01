@@ -37,6 +37,35 @@ class GitPushRulesIntegrationTest < IntegrationTests::TestCase
     sign_out :user
   end
 
+  # The author email must belong to some registered user — not necessarily
+  # the pusher: alice's commit pushed by the administrator passes
+  def test_registered_author_rule_rejects_unknown_authors
+    sign_in administrator
+    patch "/#{repo.path_with_namespace}/settings/push_rules", params: {
+      push_config: { require_registered_author: '1', restrict_commit_message: '0' }
+    }, as: :json
+    assert_response :success
+    assert repo.reload.push_config.require_registered_author?
+
+    stub_singleton_method(Setting, :access_push_rules?) { |_repo_id| true }
+
+    work = git_clone(repo, user: administrator)
+    File.write(File.join(work.dir, 'ghost.md'), "ghost\n")
+    git!(work, 'add', '--all')
+    git!(work, '-c', 'user.email=itest-ghost@nowhere.invalid', 'commit', '--quiet', '--message', 'itest ghost author')
+    assert_includes git_push(work, expect: :failure).output, 'does not belong to a registered user'
+
+    git!(work, 'reset', '--hard', "origin/#{repo.default_branch}")
+    File.write(File.join(work.dir, 'alice.md'), "alice\n")
+    git!(work, 'add', '--all')
+    git!(work, '-c', "user.email=#{alice.email}", 'commit', '--quiet', '--message', 'itest registered author')
+    git_push(work)
+  ensure
+    restore_singleton_method(Setting, :access_push_rules?)
+    repo.push_config&.update!(require_registered_author: false)
+    sign_out :user
+  end
+
   def test_archived_repository_rejects_git_push
     archived_repo.update!(archived: true)
     work = git_clone(archived_repo, user: administrator)

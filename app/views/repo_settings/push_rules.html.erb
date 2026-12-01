@@ -130,6 +130,26 @@
           </div>
         </section>
 
+        <%# Registered Author %>
+        <section class="mb-6 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section
+                 data-rule-name="<%= t('repos.settings.push_rules.registered_author_section') %>">
+          <div class="flex items-center justify-between gap-4 px-5 py-4 bg-white">
+            <div>
+              <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.push_rules.registered_author_section') %></p>
+              <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.push_rules.registered_author_toggle') %></p>
+            </div>
+            <div class="flex items-center gap-3 flex-shrink-0">
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" name="push_config[require_registered_author]" value="1"
+                       class="sr-only peer"
+                       <%= 'checked' if @push_config.require_registered_author %>
+                       data-action="change->push-rules#save">
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
         <%# Admin Bypass %>
         <section class="mb-8 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section
                  data-rule-name="<%= t('repos.settings.push_rules.manager_section') %>">

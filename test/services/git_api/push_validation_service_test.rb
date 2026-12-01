@@ -126,6 +126,25 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
     end
   end
 
+  test 'registered author rule accepts any registered user and rejects unknown authors' do
+    @config.require_registered_author = true
+    looked_up = []
+    stub_singleton_method(User, :find_by_commit_email) do |email|
+      looked_up << email
+      Object.new if email == 'bob@example.com'
+    end
+
+    @commits = [ commit('c' * 40, email: 'Bob@example.com'), commit('d' * 40, email: 'bob@example.com') ]
+    validate!
+    assert_equal [ 'bob@example.com' ], looked_up, 'one lookup per author email, case-insensitive'
+
+    @commits = [ commit('e' * 40, email: 'ghost@example.com') ]
+    error = assert_raises(GitApi::PushValidationService::Rejected) { validate! }
+    assert_match 'does not belong to a registered user', error.message
+  ensure
+    restore_singleton_method(User, :find_by_commit_email)
+  end
+
   test 'uses the stricter size limit and preserves fractional MB' do
     @subject.single_file_limit = 0.5
     @blobs = [blob('b' * 40, 0.5.megabytes.to_i)]

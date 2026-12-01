@@ -98,12 +98,14 @@ module GitApi
 
     def commit_rules?
       push_config.restrict_commit_message? || push_config.restrict_author_email_suffix? ||
-        push_config.require_author_email_registered? || push_config.restrict_push_own_commit?
+        push_config.require_author_email_registered? || push_config.restrict_push_own_commit? ||
+        push_config.require_registered_author?
     end
 
     def validate_commits!
       pattern = Regexp.new(push_config.commit_message_regex, timeout: remaining_time) if push_config.restrict_commit_message?
       emails = @user.commit_emails.map(&:downcase)
+      registered = Hash.new { |known, email| known[email] = User.find_by_commit_email(email).present? }
       commits = @commits.list_new_commits(@revisions, allow_quarantine: true, timeout: remaining_time)
       each_new_object(commits) do |commit|
         author = commit.author_email.to_s
@@ -123,6 +125,9 @@ module GitApi
         end
         if push_config.restrict_push_own_commit? && (author != commit.committer_email || !emails.include?(author.downcase))
           raise Rejected, "#{commit.id}: Author and committer must match and belong to the pusher"
+        end
+        if push_config.require_registered_author? && !registered[author.downcase]
+          raise Rejected, "#{commit.id}: Author email does not belong to a registered user"
         end
       end
     rescue RegexpError => error

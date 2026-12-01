@@ -21,10 +21,11 @@
         { field: :rebase_enabled,        label: t('repos.settings.features.rebase'),           hint: t('repos.settings.features.rebase_hint') },
         { field: :readonly_enabled,      label: t('repos.settings.features.readonly'),         hint: t('repos.settings.features.readonly_hint') },
         { field: :web_edit_enabled,      label: t('repos.settings.features.web_edit'),         hint: t('repos.settings.features.web_edit_hint') },
-        { field: :commit_ticket_link_enabled, label: t('repos.settings.features.commit_ticket_link'), hint: t('repos.settings.features.commit_ticket_link_hint') },
+        { field: :commit_ticket_link_enabled, label: t('repos.settings.features.commit_ticket_link'), hint: t('repos.settings.features.commit_ticket_link_hint_html') },
         { field: :forbid_force_push,     label: t('repos.settings.features.forbid_force_push'), hint: t('repos.settings.features.forbid_force_push_hint') },
         { field: :outdate_pr_rereview,   label: t('repos.settings.features.outdate_pr_rereview'), hint: t('repos.settings.features.outdate_pr_rereview_hint') },
-      ] %>
+      ]
+      toggles.reject! { |item| item[:field] == :commit_ticket_link_enabled } unless @repo.team_scoped? %>
 
       <div data-controller="feature-toggle"
            data-feature-toggle-url-value="<%= repo_settings_update_features_path(params[:namespace], params[:repo_path]) %>"

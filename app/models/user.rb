@@ -257,6 +257,16 @@ class User < ActiveRecord::Base
     end
 
     # @return [Hash] maps email/username/id strings to User records
+    # The active user a commit's author email belongs to (where_group_email's
+    # matching: a registered email, or the user's virtual email), nil otherwise
+    def find_by_commit_email(email)
+      email = email.to_s.downcase
+      return if email.blank?
+
+      users = where_group_email([ email ])
+      users.find_user(email) if users.respond_to?(:find_user)
+    end
+
     def where_group_email(emails)
       return {}.freeze if emails.blank?
 

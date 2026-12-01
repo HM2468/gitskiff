@@ -2539,10 +2539,12 @@ en:
         toggle_success: Deploy key updated.
       features:
         commit_ticket_link: Link Tickets from Commit Messages
-        commit_ticket_link_hint: On push, a commit whose message starts with a ticket
-          ident in brackets, such as "[ISSUE-12] Fix the login redirect", is linked
-          to that ticket. Only tickets of this repository's team are linked (issues
-          of this repository for a personal repository).
+        commit_ticket_link_hint_html: When you push a commit whose message starts
+          with a ticket identifier in brackets, such as <em><strong>[ISSUE-12] Fix
+          the login redirect</strong></em>, GitSkiff links the commit to the matching
+          ticket in this repository's team.
+        commit_ticket_link_team_only: Only team repositories can link tickets from
+          commit messages.
         description: Turn the repository's features on or off. Every switch applies
           at once.
         feature_disabled_flash: '"%{feature}" turned off.'
@@ -2655,6 +2657,9 @@ en:
         manager_toggle: Administrators bypass all of the above rules
         own_commit_section: Commit Ownership
         own_commit_toggle: Only allow users to push their own commits
+        registered_author_section: Registered Author
+        registered_author_toggle: Reject commits whose author email does not belong
+          to a registered user
         rule_disabled_flash: "%{rule} rule disabled. It no longer applies to pushes."
         rule_enabled_flash: "%{rule} rule takes effect after the setting below is
           filled in."
