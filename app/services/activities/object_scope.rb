@@ -38,9 +38,12 @@ module Activities
 
     def tickets
       base = Ticket.active
+      # Issues of readable repositories (personal ones, and team tickets bound
+      # to a readable repository), plus every ticket of a team whose role reads
+      # tickets — a team ticket belongs to its team, bound or not (TicketPolicy)
       readable = base.where(repo_id: repos(:ticket).select(:id))
       teams = memberships.select { |m| m.team_role&.read_ticket? || m.team_role&.global_read_ticket? }.map(&:team_id)
-      readable.or(base.where(repo_id: [ nil, 0 ], team_id: teams))
+      readable.or(base.where(team_id: teams))
     end
 
     def pull_requests

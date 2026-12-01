@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-# Repo issues: tickets bound to one repo, looked up by ident (team repos: the
-# team's `issue` type; personal repos: the global `repo_issue` type). Same
-# rules and services as the Web RepoIssuesController: the repo must have
-# issues enabled (404 otherwise), a team repo's list needs team ticket
-# access (403) and each issue can?(:read_ticket) (404). Issues are flat (no
-# sub-issues).
+# The tickets of one repository, looked up by ident: a personal repository's
+# issues (the global `repo_issue` type, flat), or the team tickets bound to a
+# team repository (created with the team's `issue` type; the same tickets as
+# the team API, which also nests them). The repo must have issues enabled
+# (404 otherwise), a team repo's list needs team ticket access (403) and each
+# ticket can?(:read_ticket) (404).
 # Writes reuse Tickets::CreateService / UpdateService / DestroyService; delete
 # is permanent (repo issues have no recycle bin). Author-only writes: see
 # Api::V2::TicketWritable.

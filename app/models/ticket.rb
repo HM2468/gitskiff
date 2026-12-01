@@ -475,20 +475,6 @@ class Ticket < ActiveRecord::Base
     val.present? ? val.split('/', 3)[2] : nil
   end
 
-  def delete_attributes
-    html_url = if in_repo?
-                 repo ? repo_ticket_url(repo, self) : ''
-               else
-               end
-    attributes.merge(
-      'html_url'        => html_url,
-      'label_ids'       => labels.map(&:id),
-      'collaborator_ids' => collaborator_ids,
-      'comments'        => comment_count,
-      'bulk_operate'    => bulk_operate
-    )
-  end
-
   # ---------------------------------------------------------------------------
   # Ticket type / state checks
   # ---------------------------------------------------------------------------
@@ -682,8 +668,9 @@ class Ticket < ActiveRecord::Base
     return unless parent_id_changed?
 
     errors.add(:parent_id, :self_is_parent) if parent_id == id
-    # Repo issues are flat: never nested, never a parent
-    return self.parent_id = 0 if in_repo? || parent&.in_repo? || !team_scoped?
+    # Personal-repository issues are flat: never nested, never a parent. A
+    # team ticket nests within its team whether bound to a repository or not.
+    return self.parent_id = 0 if !team_scoped? || parent&.team_id != team_id
 
     self.parent_id = 0 unless parent.present? && updated_by.can?(:read_ticket, parent)
     errors.add(:parent_id, :is_descendant_relation) if descendant_ids.include?(parent_id)
@@ -780,7 +767,6 @@ class Ticket < ActiveRecord::Base
   def expire_cache_for_repo
     repo.expire_count_cache(RepoCounterCache::OPENED_ISSUES_KEY) if repo.present?
   end
-
 
   # ---------------------------------------------------------------------------
   # Callbacks — before_create

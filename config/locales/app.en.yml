@@ -100,7 +100,7 @@ en:
       delete:
         button: Delete
         desc: Deletes the repository with its code, issues, pull requests and wiki.
-          This cannot be undone.
+          Team tickets bound to it are kept and unbound. This cannot be undone.
         title: Delete repository
       empty_description: No repository matches the filters.
       empty_title: No repositories

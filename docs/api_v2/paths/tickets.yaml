@@ -88,8 +88,8 @@
     tags: [Tickets]
     summary: Create a team ticket
     description: >-
-      Creates a ticket of `ticket_type_id` (a visible type of the team; repository issues
-      are created through the repository issue endpoint). Field defaults and required
+      Creates a ticket of `ticket_type_id` (a visible type of the team). A ticket bound to
+      one of the team's repositories is created through the repository issue endpoint. Field defaults and required
       fields of the type apply; a sub-ticket without its own schedule inherits the
       parent's deadline. Needs ticket create permission in the team.
     x-required-scope: ticket:write
@@ -244,8 +244,8 @@
     summary: List ticket comments
     description: >-
       Comments of a team ticket, oldest first. Team ticket threads are flat:
-      `parent_id`, `root_id` and `thread` are always null. Repo issues answer 404
-      (use the repo issue comments).
+      `parent_id`, `root_id` and `thread` are always null. Covers every team ticket,
+      bound to a repository or not.
     x-required-scope: ticket:read
     parameters:
       - $ref: '#/components/parameters/TeamNamespace'

@@ -4,11 +4,12 @@
     tags: [Repo issues]
     summary: List repository issues
     description: >-
-      Issues of a repository, most recently updated first, with the same top-level /
-      flat behaviour as the team ticket list. Team repositories use the team's `issue`
-      ticket type, personal repositories the built-in `repo_issue` type. Repositories
-      with issues disabled return 404; users who can read a team repository but not
-      its team tickets get 403 `forbidden`.
+      Tickets of a repository, most recently updated first, with the same top-level
+      behaviour as the team ticket list: for a team repository the team tickets bound to
+      it (the same tickets as the team ticket API, `html_url` pointing at the team
+      ticket page), for a personal repository its issues (the built-in `repo_issue`
+      type, flat). Repositories with issues disabled return 404; users who can read a
+      team repository but not its team tickets get 403 `forbidden`.
     x-required-scope: ticket:read
     parameters:
       - $ref: '#/components/parameters/NamespacePath'
@@ -71,11 +72,12 @@
     tags: [Repo issues]
     summary: Create a repository issue
     description: >-
-      Creates an issue bound to this repository: a ticket of the team's `issue` type in a
-      team repository, of the built-in `repo_issue` type in a personal repository. Field
-      defaults and required fields of the type apply. Repository issues are flat: there
-      are no sub-issues. Needs ticket create permission on the
-      repository (and in the team for team repositories).
+      Creates a ticket bound to this repository: in a team repository a team ticket of
+      the team's `issue` type (it may later be nested through the team ticket API), in a
+      personal repository an issue of the built-in `repo_issue` type (flat, no
+      sub-issues). Field defaults and required fields of the type apply. Needs ticket
+      create permission in the team for team repositories, on the repository for
+      personal ones.
     x-required-scope: ticket:write
     parameters:
       - $ref: '#/components/parameters/NamespacePath'

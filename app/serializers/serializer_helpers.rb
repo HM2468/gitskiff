@@ -12,14 +12,14 @@ module SerializerHelpers
     html_url("/#{repo.path_with_namespace}#{suffix}")
   end
 
-  # Web page of a ticket: a ticket bound to a repository (repository issues
-  # and bound team tickets alike) lives under the repository's issues, an
-  # unbound team ticket under the team's tickets.
+  # Web page of a ticket: a team ticket — bound to a repository or not —
+  # lives under the team's tickets, a personal-repository issue under the
+  # repository's issues.
   def ticket_html_url(ticket)
-    if ticket.in_repo? && ticket.repo
-      repo_html_url(ticket.repo, "/issues/#{ticket.id}")
+    if ticket.team_scoped?
+      html_url("/#{ticket.team.path}/tickets/#{ticket.id}")
     else
-      html_url("/#{ticket.team&.path}/tickets/#{ticket.id}")
+      repo_html_url(ticket.repo, "/issues/#{ticket.id}")
     end
   end
 end

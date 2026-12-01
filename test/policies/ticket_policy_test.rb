@@ -3,8 +3,9 @@
 require 'test_helper'
 require_relative 'policy_test_helper'
 
-# TicketPolicy: team tickets answer through TeamPolicy with the ticket's
-# participants as "related to me"; repo tickets through RepoPolicy.
+# TicketPolicy: team tickets — bound to a repository or not — answer through
+# TeamPolicy with the ticket's participants as "related to me";
+# personal-repository issues through RepoPolicy.
 class TicketPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
@@ -84,19 +85,53 @@ class TicketPolicyTest < ActiveSupport::TestCase
     assert allowed?(build_user, public_ticket, :read)
   end
 
-  # Repo issues (RepoConcerns::Issue): editing needs repo write access,
-  # deleting repo admin access or authorship; participation grants nothing
-  test 'repo issue: write access edits any issue, read access none' do
-    developer = build_user.tap { |user| join(user, @team, TeamRole::DEVELOPER) }
-
+  # A team ticket bound to a repository still belongs to its team: it answers
+  # through TeamPolicy like any team ticket; the repository only adds readers
+  test 'team ticket bound to a repository: the team decides edits and deletes' do
     [ build_repo(team: @team), build_repo(team: @team, visibility: 'public') ].each do |repo|
-      issue = build_ticket(author: @author, team: @team, repo:, participants: [ @collaborator ])
+      ticket = build_ticket(author: @author, team: @team, repo:, participants: [ @collaborator ])
 
-      [ developer, @manager, @owner ].each do |user|
+      [ @author, @collaborator, @manager ].each do |user|
+        assert allowed?(user, ticket, :update), "#{user.username} updates, #{repo.visibility}"
+        assert allowed?(user, ticket, :update_main), "#{user.username} edits the content, #{repo.visibility}"
+      end
+      assert_not allowed?(@bystander, ticket, :update), "bystander, #{repo.visibility}"
+      assert allowed?(@author, ticket, :destroy), "author, #{repo.visibility}"
+      assert allowed?(@manager, ticket, :destroy), "manager, #{repo.visibility}"
+      assert_not allowed?(@collaborator, ticket, :destroy), "participant, #{repo.visibility}"
+    end
+  end
+
+  test 'team ticket bound to a repository: readers of the repository read it, nothing more' do
+    outsider = build_user
+    public_ticket = build_ticket(author: @author, team: @team, repo: build_repo(team: @team, visibility: 'public'))
+    private_ticket = build_ticket(author: @author, team: @team, repo: build_repo(team: @team))
+
+    assert allowed?(outsider, public_ticket, :read), 'public repository'
+    assert_not allowed?(outsider, public_ticket, :update)
+    assert_not allowed?(outsider, public_ticket, :destroy)
+    assert_not allowed?(outsider, private_ticket, :read), 'private repository'
+    assert_not allowed?(build_user, build_ticket(author: @author, team: @team), :read), 'unbound ticket'
+
+    visitor = build_user
+    visitor_ticket = build_ticket(author: visitor, team: @team, repo: build_repo(team: @team, visibility: 'public'))
+    assert_not allowed?(visitor, visitor_ticket, :destroy), 'a non-member author deletes nothing in the team'
+  end
+
+  # Personal-repository issues (RepoConcerns::Issue): editing needs repo write
+  # access, deleting repo admin access or authorship; participation grants nothing
+  test 'repo issue: write access edits any issue, read access none' do
+    [ build_repo(owner: build_user), build_repo(owner: build_user, visibility: 'public') ].each do |repo|
+      developer = build_user.tap { |user| grant(user, repo, :developer) }
+      author = build_user.tap { |user| grant(user, repo, :reader) }
+      collaborator = build_user.tap { |user| grant(user, repo, :reader) }
+      issue = build_ticket(author:, repo:, participants: [ collaborator ])
+
+      [ developer, repo.owner ].each do |user|
         assert allowed?(user, issue, :update), "#{user.username} updates, #{repo.visibility}"
         assert allowed?(user, issue, :update_main), "#{user.username} edits the content, #{repo.visibility}"
       end
-      [ @author, @collaborator, @contractor, build_user ].each do |user|
+      [ author, collaborator, build_user ].each do |user|
         assert_not allowed?(user, issue, :update), "#{user.username} updates, #{repo.visibility}"
         assert_not allowed?(user, issue, :update_main), "#{user.username} edits the content, #{repo.visibility}"
       end
@@ -104,32 +139,30 @@ class TicketPolicyTest < ActiveSupport::TestCase
   end
 
   test 'repo issue: repo admins and the author delete' do
-    developer = build_user.tap { |user| join(user, @team, TeamRole::DEVELOPER) }
+    [ build_repo(owner: build_user), build_repo(owner: build_user, visibility: 'public') ].each do |repo|
+      admin = build_user.tap { |user| grant(user, repo, :admin) }
+      developer = build_user.tap { |user| grant(user, repo, :developer) }
+      author = build_user.tap { |user| grant(user, repo, :reader) }
+      collaborator = build_user.tap { |user| grant(user, repo, :reader) }
+      issue = build_ticket(author:, repo:, participants: [ collaborator ])
 
-    [ build_repo(team: @team), build_repo(team: @team, visibility: 'public') ].each do |repo|
-      issue = build_ticket(author: @author, team: @team, repo:, participants: [ @collaborator ])
-
-      assert allowed?(@manager, issue, :destroy), "manager, #{repo.visibility}"
-      assert allowed?(@owner, issue, :destroy), "owner, #{repo.visibility}"
-      assert allowed?(@author, issue, :destroy), "author with read access only, #{repo.visibility}"
+      assert allowed?(admin, issue, :destroy), "admin, #{repo.visibility}"
+      assert allowed?(repo.owner, issue, :destroy), "owner, #{repo.visibility}"
+      assert allowed?(author, issue, :destroy), "author with read access only, #{repo.visibility}"
       assert_not allowed?(developer, issue, :destroy), "write access, not the author, #{repo.visibility}"
-      assert_not allowed?(@collaborator, issue, :destroy), "participant, #{repo.visibility}"
-      assert_not allowed?(build_user, issue, :destroy), "non-member, #{repo.visibility}"
+      assert_not allowed?(collaborator, issue, :destroy), "participant, #{repo.visibility}"
+      assert_not allowed?(build_user, issue, :destroy), "outsider, #{repo.visibility}"
     end
   end
 
   test 'repo issue: an author who lost access no longer deletes' do
-    former_member = build_user
-    private_issue = build_ticket(author: former_member, team: @team, repo: build_repo(team: @team))
-    locked = build_user
-    join(locked, @team, TeamRole::MEMBER, active: false)
-    public_issue = build_ticket(author: locked, team: @team, repo: build_repo(team: @team, visibility: 'public'))
+    former_reader = build_user
+    private_issue = build_ticket(author: former_reader, repo: build_repo(owner: build_user))
     visitor = build_user
-    visitor_issue = build_ticket(author: visitor, team: @team, repo: build_repo(team: @team, visibility: 'public'))
+    visitor_issue = build_ticket(author: visitor, repo: build_repo(owner: build_user, visibility: 'public'))
 
-    assert_not allowed?(former_member, private_issue, :destroy), 'left the team, private repo'
-    assert_not allowed?(locked, public_issue, :destroy), 'locked by the team'
-    assert allowed?(visitor, visitor_issue, :destroy), 'non-member author on a public repo still reads it'
+    assert_not allowed?(former_reader, private_issue, :destroy), 'no access to the private repo any more'
+    assert allowed?(visitor, visitor_issue, :destroy), 'an outside author on a public repo still reads it'
   end
 
   test 'repo issue: creating needs write access, also on public repos' do
@@ -157,25 +190,30 @@ class TicketPolicyTest < ActiveSupport::TestCase
     assert allowed?(repo.owner, issue, :destroy)
   end
 
-  test 'repo issue: a member locked by the team keeps no rights' do
+  test 'team ticket bound to a public repository: a locked member reads it, nothing more' do
     locked = build_user
     join(locked, @team, TeamRole::MANAGER, active: false)
-    issue = build_ticket(author: locked, team: @team, repo: build_repo(team: @team, visibility: 'public'))
+    ticket = build_ticket(author: locked, team: @team, repo: build_repo(team: @team, visibility: 'public'))
 
-    assert allowed?(locked, issue, :read), 'public repo'
-    assert_not allowed?(locked, issue, :update)
-    assert_not allowed?(locked, issue, :destroy)
+    assert allowed?(locked, ticket, :read), 'public repo'
+    assert_not allowed?(locked, ticket, :update)
+    assert_not allowed?(locked, ticket, :destroy)
   end
 
   # Comment deletion goes through TicketPolicy#destroy!, so whoever may delete
   # the issue (its author included) may delete its comments, like on team tickets
   test 'repo issue: comments are deleted by their author or whoever deletes the issue' do
-    issue = build_ticket(author: @author, team: @team, repo: build_repo(team: @team))
-    comment = Comment.new(id: next_policy_id, target: issue, author: @contractor)
+    repo = build_repo(owner: build_user)
+    author = build_user.tap { |user| grant(user, repo, :reader) }
+    commenter = build_user.tap { |user| grant(user, repo, :reader) }
+    bystander = build_user.tap { |user| grant(user, repo, :reader) }
+    admin = build_user.tap { |user| grant(user, repo, :admin) }
+    issue = build_ticket(author:, repo:)
+    comment = Comment.new(id: next_policy_id, target: issue, author: commenter)
 
-    assert allowed?(@contractor, comment, :destroy), 'comment author'
-    assert allowed?(@author, comment, :destroy), 'issue author'
-    assert allowed?(@manager, comment, :destroy), 'repo admin'
-    assert_not allowed?(@bystander, comment, :destroy)
+    assert allowed?(commenter, comment, :destroy), 'comment author'
+    assert allowed?(author, comment, :destroy), 'issue author'
+    assert allowed?(admin, comment, :destroy), 'repo admin'
+    assert_not allowed?(bystander, comment, :destroy)
   end
 end

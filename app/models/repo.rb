@@ -105,7 +105,7 @@ class Repo < ActiveRecord::Base
 
   attr_accessor :relation, :namespace_path, :operator, :request, :action,
                 :oauth2_import_url, :skip_path_format, :transfer_skip_validate,
-                :destroyed_without, :branch_model
+                :branch_model
 
   # Relations
   belongs_to :creator, foreign_key: 'creator_id', class_name: 'User'
@@ -452,10 +452,11 @@ class Repo < ActiveRecord::Base
     FileUtils.rm_rf(raw_path) if Dir.exist?(raw_path)
   end
 
+  # Team tickets belong to the team: deleting a team repository only unbinds
+  # them. Personal-repository issues belong to the repository and go with it.
   def dependent_destroy_issues_observer
-    if destroyed_without == :issue && team_scoped?
-      Repos::Transfer::TransferService.new.grafting_issues_tree(self)
-      issues.update_all(repo_id: 0)
+    if team_scoped?
+      issues.update_all(repo_id: 0, updated_at: Time.current)
     else
       issues.destroy_all
     end

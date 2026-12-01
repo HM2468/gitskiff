@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
-# Attachments of a team ticket. Same read rules as the ticket itself; repo
-# issues answer 404 here (use the repo issue attachments). Uploading needs
-# edit permission on the ticket.
+# Attachments of a team ticket, bound to a repository or not. Same read
+# rules as the ticket itself. Uploading needs edit permission on the ticket.
 class Api::V2::Teams::TicketAttachmentsController < Api::V2::BaseController
   include Api::V2::TeamScoped
   include Api::V2::Attachable
@@ -13,7 +12,7 @@ class Api::V2::Teams::TicketAttachmentsController < Api::V2::BaseController
   private
 
   def load_attachable
-    @attachable = @team.tickets.active.where(repo_id: [ nil, 0 ]).find_by_team_ident(@team, params[:ident])
+    @attachable = @team.tickets.active.find_by_team_ident(@team, params[:ident])
     not_found unless @attachable && can?(current_user, :read_ticket, @attachable)
   end
 

@@ -323,7 +323,7 @@
     - Attachments
     summary: List team ticket attachments
     description: >-
-      Attachments of the team ticket, oldest first. The team ticket must be readable. Repo issues answer 404 here.
+      Attachments of the team ticket, oldest first. The team ticket must be readable, bound to a repository or not.
     x-required-scope: attachment:read
     parameters:
     - "$ref": "#/components/parameters/TeamNamespace"

@@ -11,10 +11,10 @@ module EventBus
         def repo_params(repo) = [ repo.namespace.path, repo.path ]
 
         def ticket_url(ticket, **opts)
-          if ticket.in_repo?
-            repo_issue_url(*repo_params(ticket.repo), ticket.id, **opts)
-          else
+          if ticket.team_scoped?
             team_ticket_show_url(team_param(ticket.team), ticket.id, **opts)
+          else
+            repo_issue_url(*repo_params(ticket.repo), ticket.id, **opts)
           end
         end
 

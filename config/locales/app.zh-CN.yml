@@ -93,7 +93,7 @@ zh-CN:
       created_by_html: 由 %{name} 创建于 %{date}
       delete:
         button: 删除
-        desc: 删除仓库及其代码、工作项、合并请求和维基，无法恢复。
+        desc: 删除仓库及其代码、议题、合并请求和维基，无法恢复。关联到该仓库的团队工作项会保留并解除关联。
         title: 删除仓库
       empty_description: 没有符合筛选条件的仓库。
       empty_title: 没有仓库

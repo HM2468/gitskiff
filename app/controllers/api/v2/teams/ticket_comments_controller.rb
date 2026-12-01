@@ -4,7 +4,7 @@
 # panel (Discussions::CommentService / TicketPermissions): anyone who can read
 # the ticket may comment, only the author edits a comment, deletion follows
 # CommentPolicy#destroy! (author or ticket deleter). The thread is flat (no
-# replies). Repo issues answer 404 here (use the repo issue comments).
+# replies). Covers every team ticket, bound to a repository or not.
 class Api::V2::Teams::TicketCommentsController < Api::V2::BaseController
   include Api::V2::TeamScoped
 
@@ -54,7 +54,7 @@ class Api::V2::Teams::TicketCommentsController < Api::V2::BaseController
   private
 
   def load_ticket
-    @ticket = @team.tickets.active.where(repo_id: [ nil, 0 ]).find_by_team_ident(@team, params[:ident])
+    @ticket = @team.tickets.active.find_by_team_ident(@team, params[:ident])
     not_found unless @ticket && can?(current_user, :read_ticket, @ticket)
   end
 

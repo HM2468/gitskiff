@@ -38,13 +38,14 @@ module TicketRoutesHelper
     @sprint.present?
   end
 
-  # Page of a ticket outside any list context (cross-team lists): the repo
-  # issue page when it is bound to a repo, the team ticket page otherwise
+  # Page of a ticket outside any list context (cross-team lists): the team
+  # ticket page for a team ticket, bound to a repository or not; the
+  # repository's issue page for a personal-repository issue
   def ticket_page_path(ticket)
-    if ticket.in_repo? && ticket.repo
-      repo_issue_path(ticket.repo.namespace.path, ticket.repo.path, ticket.id)
-    else
+    if ticket.team_scoped?
       team_ticket_show_path(ticket.team.complete_path.presence || ticket.team.path, ticket.id)
+    else
+      repo_issue_path(ticket.repo.namespace.path, ticket.repo.path, ticket.id)
     end
   end
 end

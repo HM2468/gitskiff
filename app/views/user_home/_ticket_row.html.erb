@@ -1,7 +1,7 @@
 <%# locals: ticket — one row of the cross-team tickets list %>
 <% type  = ticket.ticket_type %>
 <% state = ticket.ticket_state %>
-<% where = ticket.in_repo? ? ticket.repo&.path_with_namespace : ticket.team&.name %>
+<% where = ticket.team_scoped? ? ticket.team&.name : ticket.repo&.path_with_namespace %>
 <li class="flex items-start gap-3 px-5 py-3 hover:bg-gray-50">
   <span class="mt-0.5 flex-shrink-0 text-lg leading-none" style="color: <%= type&.color.presence || '#8C92A4' %>"
         title="<%= type&.display_name %>">
@@ -16,7 +16,7 @@
       <span class="font-mono"><%= ticket.ident %></span>
       <% if where.present? %>
         <span class="inline-flex min-w-0 items-center gap-1 text-gray-400">
-          <%= remix_icon(ticket.in_repo? ? :repo : :team, extra_class: 'text-xs') %>
+          <%= remix_icon(ticket.team_scoped? ? :team : :repo, extra_class: 'text-xs') %>
           <span class="truncate" title="<%= where %>"><%= where %></span>
         </span>
         <span class="text-gray-300">&middot;</span>

@@ -113,6 +113,6 @@ class Api::V2::Teams::TicketsController < Api::V2::BaseController
 
   # Sub-tickets hang under a team ticket that is not a repo issue
   def ticket_parent_scope
-    @team.tickets.active.where(repo_id: 0)
+    @team.tickets.active
   end
 end
