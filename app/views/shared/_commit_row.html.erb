@@ -1,0 +1,60 @@
+<%# One row of a commit list: the repository's commit history
+    (commits/index), the PR Commits tab and the compare page's commits panel
+    (diffs/compare_commits_page) all render it. The message is the first
+    line, clamped to one line — when it is cut, the card opens with the full
+    subject and body, as on the commit page (commits/show). Author and commit
+    time follow on the second line, in the commit page's time format. The
+    short sha and its copy button sit at the row's right edge, the merge
+    badge before them.
+    locals: commit (Commit), commit_users_by_email (Hash email → User),
+    owner (String namespace), repo_path (String) %>
+<% sha = commit.id.to_s.strip %>
+<% subject, _sep, body = commit.safe_message.to_s.strip.partition("\n") %>
+<% author_user = commit_users_by_email[commit.author_email] %>
+
+<div class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50">
+  <%# Author avatar — the system user when the email matches, else the initial %>
+  <%= render 'shared/avatar',
+        subject: author_user || OpenStruct.new(name: commit.author_name, avatar_url: nil),
+        size: :sm, extra_class: 'w-6 h-6' %>
+
+  <div class="min-w-0 flex-1">
+    <%# Suppressed until truncated-tooltip has measured the line: the card
+        opens only while the subject really is cut, and flips above when the
+        list's clipping container leaves no room below %>
+    <div class="tooltip-wrap tooltip-suppressed" data-controller="truncated-tooltip">
+      <p class="truncate text-sm font-medium text-gray-900" data-truncated-tooltip-target="text"><%= subject %></p>
+      <div class="tooltip-card" role="tooltip" data-truncated-tooltip-target="card">
+        <p class="tooltip-card-title"><%= subject %></p>
+        <% if body.strip.present? %>
+          <p class="tooltip-card-body"><%= body.strip %></p>
+        <% end %>
+      </div>
+    </div>
+    <p class="mt-0.5 truncate text-xs text-gray-500">
+      <%= commit.author_name %>
+      <% if commit.committed_date %>
+        <%= t('repos.commits.committed_at_html', time: local_time_tag(commit.committed_date, format: :with_seconds)) %>
+      <% end %>
+    </p>
+  </div>
+
+  <%# Merge badge %>
+  <% if commit.merge_commit? %>
+    <span class="flex-shrink-0 text-xs text-gray-400 border border-gray-200 rounded px-1.5 py-0.5">
+      <%= t('repos.commits.merge') %>
+    </span>
+  <% end %>
+
+  <%# SHA chip + copy %>
+  <div class="flex flex-shrink-0 items-center gap-1">
+    <%= link_to repo_commit_path(owner, repo_path, sha),
+          target: '_blank', rel: 'noopener',
+          class: 'text-xs font-mono text-(--color-primary) bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded' do %>
+      <%= commit.short_id %>
+    <% end %>
+    <%= render 'shared/clipboard_btn',
+          text: sha, icon_class: 'text-sm',
+          btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
+  </div>
+</div>

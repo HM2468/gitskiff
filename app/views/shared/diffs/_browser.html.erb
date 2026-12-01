@@ -108,8 +108,11 @@
 
       <% if show_commits %>
         <%# Commits panel — infinite scroll %>
+        <%# The panel clips (overflow-hidden sidebar), so a message card is
+            capped to the row's message column instead of the usual max-w-lg
+            that would run past the sidebar's edge %>
         <div id="compare-panel-commits"
-             class="overflow-y-auto flex-1"
+             class="overflow-y-auto flex-1 [&_.tooltip-card]:max-w-full"
              data-controller="compare-loader"
              data-compare-loader-url-value="<%= commits_url %>"
              data-compare-loader-has-more-value="<%= more_commits %>"
