@@ -32,3 +32,30 @@ ignore_unused:
   # System description templates, read through computed keys by
   # SystemTemplates (templates.<kind>, templates.ticket.<type_name>)
   - 'templates.*'
+  # Event catalog: EventBus::Registry builds event_bus.events.<key> and
+  # event_bus.categories.<category>; presenters build event_bus.presentation.*
+  - 'event_bus.*'
+  # InboxHelper builds inbox.entry.<sentence_key>_html; the read / unread
+  # label is picked by a ternary
+  - 'inbox.*'
+  # Model attribute names and validation messages, looked up by Rails
+  - 'activerecord.*'
+  - 'devise.*'
+  - 'doorkeeper.*'
+  # Seeded name_i18n_key values of ticket types, states, priorities, their
+  # presets and system fields (db/seeds/002_ticket_data.rb)
+  - 'ticket_type.*'
+  - 'ticket_states.*'
+  - 'ticket_priorities.*'
+  - 'ticket_state_presets.*'
+  - 'ticket_priority_presets.*'
+  - 'fields.*'
+  # shared/_scope_matrix builds <key_prefix>.resource_hints.<resource>
+  - 'profiles.access_tokens.resource_hints.*'
+  # Picked by a ternary or held in a constant map, which the scanner misses
+  - 'errors.invalid_permission'
+  - 'profiles.access_tokens.expired_on_html'
+  - 'profiles.access_tokens.expires_on_html'
+  - 'repos.settings.web_hooks.secret_keep_placeholder'
+  - 'repos.settings.web_hooks.secret_placeholder'
+  - 'tickets.form.updated_*'
