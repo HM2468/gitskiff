@@ -34,6 +34,8 @@ class RegexTest < Minitest::Test
   end
 
   def test_hex_rgb_color_and_cjk_script
+    assert_match Gitskiff::Regex::LABEL_COLOR, 'DB2828'
+    %w[#DB2828 DB2828zz #abc DB28].each { |value| refute_match Gitskiff::Regex::LABEL_COLOR, value }
     assert_match Gitskiff::Regex::HEX_RGB_COLOR, '#8C92A4'
     refute_match Gitskiff::Regex::HEX_RGB_COLOR, '8C92A4'
     assert_match Gitskiff::Regex::CJK_SCRIPT_CHARACTER, '部署 docker'
