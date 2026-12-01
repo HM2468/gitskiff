@@ -20,30 +20,21 @@
 
   <%# ===== Header: title + state + branches ===== %>
   <div class="pt-3 pb-3">
-    <%# GitHub-style header: the title, the iid and the edit pencil flow
-        inline, and the block mirrors the conversation layout (column +
-        sidebar) so a long title ends where the description does. Two lines
-        at most — the clamp cuts the title, never the iid and the pencil
-        beside its last line — and the full title opens in a card only
-        while it really is cut %>
+    <%# GitHub-style header: the iid and the edit pencil are inline content
+        of the heading, right after the title's last word, and the block
+        mirrors the conversation layout (column + sidebar) so a long title
+        ends where the description does. The title is never clamped — a
+        clamp is a block, so it would either push the iid to the column's
+        right edge or cut it with an overflowing last line — it shows in
+        full, like on GitHub %>
     <div class="flex items-start gap-6">
       <div class="min-w-0 flex-1">
         <div data-ticket-edit-target="titleView">
-          <h1 class="flex items-end gap-2 text-2xl font-semibold leading-snug text-gray-900">
-            <%# The full title opens only from the ellipsis of the clamp — a
-                hover zone the controller pins over the glyph (it follows the
-                last fitted word, not the block's edge) — not from the whole
-                title (truncated-tooltip). The card opens over the end of the
-                first line: the sticky head sits at the top of the scroll
-                pane, so there is no room above the block %>
-            <span class="relative min-w-0" data-controller="truncated-tooltip"
-                  data-truncated-tooltip-ellipsis-value="true" data-truncated-tooltip-above-value="true">
-              <span class="line-clamp-2 break-words" data-truncated-tooltip-target="text"><%= @pull_request.title %></span>
-              <span class="tooltip-wrap tooltip-suppressed absolute [&.tooltip-suppressed]:pointer-events-none" data-truncated-tooltip-target="zone">
-                <span class="tooltip-card tooltip-card--above tooltip-card--right mb-0" role="tooltip" data-truncated-tooltip-target="card"><%= @pull_request.title %></span>
-              </span>
-            </span>
-            <span class="inline-flex flex-shrink-0 items-center gap-1.5">
+          <h1 class="text-2xl font-semibold leading-snug text-gray-900">
+            <%= @pull_request.title %>
+            <%# inline-flex so the group sits on the title's baseline and the
+                pencil centers on the iid instead of standing on the baseline %>
+            <span class="inline-flex items-center gap-1.5">
               <span class="font-normal text-gray-400">!<%= @pull_request.iid %></span>
               <%# Activated by the pencil only, not by clicking the title. Its tip
                   opens downward: the sticky head is clipped above %>

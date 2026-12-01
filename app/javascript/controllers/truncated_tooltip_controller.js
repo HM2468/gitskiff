@@ -9,25 +9,16 @@ import { Controller } from '@hotwired/stimulus'
 // With a `card` target the card is also placed on every check: it flips
 // above the text (`tooltip-card--above`) when there is no room below inside
 // the nearest clipping ancestor (`overflow: hidden` / `auto` / `scroll` pane),
-// where it would be cut off — unless the `above` value keeps it there.
+// where it would be cut off.
 //
 // Markup: `data-controller="truncated-tooltip"` on the `.tooltip-wrap`
 // element, `data-truncated-tooltip-target="text"` on the clipped element,
 // `data-truncated-tooltip-target="card"` (optional) on the `.tooltip-card`.
 // The card may instead sit in a nested `.tooltip-wrap` inside the controller
 // element — a small hover zone rather than the whole text; suppression then
-// lands on that nested wrap. With the `ellipsis` value that `zone` target is
-// positioned over the ellipsis a line clamp draws (see #_placeZone).
+// lands on that nested wrap.
 export default class extends Controller {
-  static targets = ['text', 'card', 'zone']
-  static values = {
-    // Keep the card above the text (`tooltip-card--above` in the markup)
-    // even when there is room below; default false — the card opens below
-    // and only flips up when it would be clipped
-    above: Boolean,
-    // Pin the `zone` target over the ellipsis of a clamped `text` target
-    ellipsis: Boolean
-  }
+  static targets = ['text', 'card']
 
   connect() {
     this.update = () => this._update()
@@ -53,10 +44,7 @@ export default class extends Controller {
     // element, or the nested hover zone the card lives in
     const wrap = (this.hasCardTarget && this.cardTarget.closest('.tooltip-wrap')) || this.element
     wrap.classList.toggle('tooltip-suppressed', !clipped)
-    if (!clipped) return
-
-    if (this.ellipsisValue && this.hasZoneTarget) this._placeZone(this.zoneTarget)
-    if (!this.hasCardTarget || this.aboveValue) return
+    if (!clipped || !this.hasCardTarget) return
 
     const card = this.cardTarget
     const clip = this._clipAncestor()
@@ -64,50 +52,6 @@ export default class extends Controller {
     // The card sits mt-1.5 (6px) below the wrap when it is not flipped
     const roomBelow = clip.getBoundingClientRect().bottom - this.element.getBoundingClientRect().bottom
     card.classList.toggle('tooltip-card--above', roomBelow < card.offsetHeight + 6)
-  }
-
-  // Puts the zone over the ellipsis a line clamp draws. The clamp puts it
-  // right after the last word that fits, not at the block's right edge, so
-  // CSS can't reach it: the visible text is a prefix of the text node, found
-  // by bisecting on the characters' rects, and the ellipsis is as wide as
-  // the font's "…" glyph.
-  _placeZone(zone) {
-    const text = this.textTarget
-    const node = text.firstChild
-    if (!node || node.nodeType !== Node.TEXT_NODE) return
-
-    const box = text.getBoundingClientRect()
-    const range = document.createRange()
-    const inside = (index) => {
-      range.setStart(node, index - 1)
-      range.setEnd(node, index)
-      const rect = range.getBoundingClientRect()
-      return rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1 && rect.right <= box.right + 1
-    }
-    let lo = 0
-    let hi = node.length
-    while (lo < hi) {
-      const mid = Math.ceil((lo + hi) / 2)
-      if (inside(mid)) lo = mid
-      else hi = mid - 1
-    }
-    if (lo === 0) return
-
-    range.setStart(node, lo - 1)
-    range.setEnd(node, lo)
-    const last = range.getBoundingClientRect()
-    const probe = document.createElement('span')
-    probe.textContent = '…'
-    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'
-    this.element.append(probe)
-    const width = probe.getBoundingClientRect().width
-    probe.remove()
-
-    const origin = this.element.getBoundingClientRect()
-    zone.style.left = `${last.right - origin.left}px`
-    zone.style.top = `${last.top - origin.top}px`
-    zone.style.width = `${width}px`
-    zone.style.height = `${last.height}px`
   }
 
   _clipAncestor() {
