@@ -4,8 +4,8 @@ module Markdown
   # Turns references in prose into links:
   #
   #   @username / @name   a user (team members also by remark or name)
-  #   ISSUE-12            a ticket by ident, in the team (viewer must be a member)
-  #   #12                 a personal repository's issue by number
+  #   ISSUE-12            a ticket by ident: in the team (viewer must be a
+  #                       member), or among a personal repository's issues
   #   !3                  a pull request of the repo, by iid
   #   commit:1a2b3c4      a commit of the repo
   #
@@ -49,7 +49,7 @@ module Markdown
       if team
         team.tickets.find_by_team_ident(team, id) if team.member(current_user)
       elsif repo
-        Ticket.find_by_ident_or_iid_or_id(repo.id, id)
+        repo.issues.find_by_ident(id)
       end
     end
 
@@ -59,8 +59,7 @@ module Markdown
                             name = @context[:keep_username] ? id : target.nickname(current_user, team)
                             [ "@#{name}", routes.user_profile_path(target.username), nil ]
                           when :ticket
-                            # a bare ident stays bare; a number keeps its "#"
-                            [ id.match?(Gitskiff::Regex::ONLY_DIGITS) ? "##{id}" : id, TicketsHelper.ticket_path(target), target.title ]
+                            [ id, TicketsHelper.ticket_path(target), target.title ]
                           when :pull
                             [ "!#{id}", routes.repo_pull_request_path(*repo_params, target.iid), target.title ]
                           when :commit

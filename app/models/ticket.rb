@@ -751,24 +751,6 @@ class Ticket < ActiveRecord::Base
   # Repo integration (merged from the removed RepoIssue model)
   # ---------------------------------------------------------------------------
 
-  class << self
-    # Locates a repo ticket by ident ("ISSUE-12"), ident_iid or id within one
-    # repo. A purely numeric identifier is unambiguously a number lookup
-    # (GitHub's "#12" habit), falling back to the ticket id for legacy links.
-    def find_by_ident_or_iid_or_id(repo_id, identifier)
-      identifier = identifier.to_s.strip.delete_prefix('#')
-      if identifier.match?(Gitskiff::Regex::ONLY_DIGITS)
-        where(repo_id: repo_id.to_i).find_by(ident_iid: identifier.to_i) ||
-          find_by(repo_id: repo_id.to_i, id: identifier.to_i)
-      else
-        where(repo_id: repo_id.to_i).find_by_ident(identifier)
-      end
-    rescue RangeError => ex
-      Gitskiff::AppLogger.error("#{name}##{__method__}; #{ex.class}: #{ex.message}")
-      nil
-    end
-  end
-
   # Commit-message commands (Git::ProcessCommitMessagesJob); public, the
   # private section above ends here
   public

@@ -232,8 +232,9 @@ ticket ever carries a stale ident. Web routes and API v2 paths use it
 `ISSUE-12`, commit messages link, close and comment tickets with `ISSUE-12`
 or a ticket URL — and the UI, mail and notifications show it without any
 prefix (`Gitskiff::Regex::TICKET_IDENT_REFERENCE` is the prose shape: not
-glued to a word, path or dash). `#` survives only as the marker of a
-number reference in personal repositories (`#12`).
+glued to a word, path or dash). A ticket is looked up either by its id
+(web routes, foreign keys) or by its ident — never by a bare number
+(`#12`), which is unique only within a type.
 
 - **Key**: 2–5 characters, a letter first, uppercase letters / digits
   (`TicketType::IDENT_KEY_PATTERN`), unique among the types a team can use —
@@ -266,8 +267,9 @@ number reference in personal repositories (`#12`).
   personal-repository issues. `Ticket.parse_ident` returns `[key, number]`
   (case-insensitive, a leading `#` tolerated) or nil. Never query an ident
   with `where(ident:)` — there is no such column.
-- **Repo issues and `#12`**: `Ticket.find_by_ident_or_iid_or_id(repo_id, …)`
-  resolves a numeric reference to the number first, then to the legacy id.
+- **Markdown references**: `ISSUE-12` resolves with `find_by_team_ident` in
+  a team, `repo.issues.find_by_ident` in a personal repository; there is no
+  `#12` number reference.
 - **Search box** (ticket lists): `Search::Query` classifies the input with
   `TICKET_IDENT_QUERY`. A full ident in any case, `#` optional (`ISSUE-12`,
   `issue-12`, `#ISSUE-12`), is an exact lookup (`where_team_ident` on the list's

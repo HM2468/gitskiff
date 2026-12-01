@@ -95,13 +95,12 @@ module Gitskiff
 
     # Markdown
 
-    # References in prose (Markdown::References): @user, #12 (a personal
-    # repository's issue), ISSUE-12, !3 (a pull request), commit:1a2b3c4
+    # References in prose (Markdown::References): @user, ISSUE-12 (a ticket
+    # by ident), !3 (a pull request), commit:1a2b3c4
     MARKDOWN_REFERENCE = /
       (?<![\p{Word}@.\/#!&:])                       # not glued to a word, path or entity
       (?:
         @(?<user>\p{Word}(?:[\p{Word}.\-]*\p{Word})?)
-        |\#(?<ticket>\d+)
         |#{TICKET_IDENT_REF_BEFORE}(?<ticket>#{TICKET_IDENT})#{TICKET_IDENT_REF_AFTER}
         |!(?<pull>\d+)
         |commit:(?<commit>\h{7,40})
