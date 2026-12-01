@@ -49,7 +49,7 @@ module Cicd
     end
 
     def runs
-      @runs ||= if CicdRecordValidations::SHA_PATTERN.match?(@head_sha.to_s)
+      @runs ||= if Gitskiff::Regex::GIT_OID.match?(@head_sha.to_s)
                   Checks::Run.where(repo_id: @repo.id, head_sha: @head_sha).latest_first.to_a
                 else
                   []

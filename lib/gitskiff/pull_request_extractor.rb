@@ -1,10 +1,8 @@
 module Gitskiff
   class PullRequestExtractor
-    PULL_REQUEST_COMMENT_REGEX = Regexp.new('((?:[Rr][Ee]|[Cc]omment) +(?:(?:pullrequst? +)?!\d+(?:(?:, *| +and +)?))+)')
-
     def self.comment_pull_request_by_message(message)
       return [] if message.nil?
-      statements = message.scan(PULL_REQUEST_COMMENT_REGEX)
+      statements = message.scan(Regex::COMMIT_PULL_REQUEST_COMMENT)
 
       result = Hash.new
       statements.each do |statements|

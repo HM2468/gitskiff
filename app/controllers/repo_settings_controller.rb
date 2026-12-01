@@ -578,7 +578,7 @@ class RepoSettingsController < RepoResourceController
 
   def resolve_branch_protection_users(value)
     parse_list(value).map do |identity|
-      user = if identity.match?(/\A\d+\z/)
+      user = if identity.match?(Gitskiff::Regex::ONLY_DIGITS)
                User.find_by(id: identity)
              else
                User.find_by_username(identity)
@@ -645,7 +645,7 @@ class RepoSettingsController < RepoResourceController
 
   # Re-render after a validation error: the form submits comma-separated ids.
   def member_preselect_from_param(value)
-    ids = parse_list(value).grep(/\A\d+\z/)
+    ids = parse_list(value).grep(Gitskiff::Regex::ONLY_DIGITS)
     User.where(id: ids).map { |user| lean_user(user) }
   end
 

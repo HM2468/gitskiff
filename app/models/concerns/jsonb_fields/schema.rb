@@ -76,7 +76,7 @@ module JsonbFields
       if spec[:type] == :datetime
         Date.iso8601(value[0, 10])
         Time.iso8601(value)
-        errors << [ path, :invalid, {} ] if spec[:offset] && !value.match?(/(?:Z|[+-]\d{2}:\d{2})\z/)
+        errors << [ path, :invalid, {} ] if spec[:offset] && !value.match?(Gitskiff::Regex::ISO8601_ZONE_OFFSET)
       elsif spec[:type] == :hash && spec[:schema]
         result = spec[:schema].normalize(value, path:)
         value, nested_errors = result.value, result.errors

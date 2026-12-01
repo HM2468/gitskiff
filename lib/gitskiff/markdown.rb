@@ -8,7 +8,7 @@ module Gitskiff
       new_markdown = ''
 
       markdown.each_line do |content|
-        index = content.rindex(/(-|\*) \[[ |x|X]\].*/)
+        index = content.rindex(Gitskiff::Regex::MARKDOWN_TASK_ITEM)
 
         if index.present?
           if current_seq == target_sep

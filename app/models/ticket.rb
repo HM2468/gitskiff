@@ -757,7 +757,7 @@ class Ticket < ActiveRecord::Base
     # (GitHub's "#12" habit), falling back to the ticket id for legacy links.
     def find_by_ident_or_iid_or_id(repo_id, identifier)
       identifier = identifier.to_s.strip.delete_prefix('#')
-      if identifier.match?(/\A\d+\z/)
+      if identifier.match?(Gitskiff::Regex::ONLY_DIGITS)
         where(repo_id: repo_id.to_i).find_by(ident_iid: identifier.to_i) ||
           find_by(repo_id: repo_id.to_i, id: identifier.to_i)
       else

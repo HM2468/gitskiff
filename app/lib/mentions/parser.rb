@@ -25,7 +25,7 @@ module Mentions
       Markdown::Renderer.note_fragment(body).traverse do |node|
         next unless node.text? && node.ancestors.none? { |a| SKIP.include?(a.name) }
 
-        node.text.scan(Markdown::References::PATTERN) { names << Regexp.last_match[:user] }
+        node.text.scan(Gitskiff::Regex::MARKDOWN_REFERENCE) { names << Regexp.last_match[:user] }
       end
       names.compact
            .select { |name| name.match?(Gitskiff::Regex::USERNAME) }

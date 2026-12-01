@@ -112,7 +112,7 @@ class OauthRegistrationsController < ActionController::API
   # The name shows on the consent page and in the authorization notice email
   # (Markdown), so keep letters, digits and a few separators only
   def client_name(redirect_uris)
-    name = metadata['client_name'].to_s.gsub(/[^\p{L}\p{M}\p{N}\p{Zs}._\-+&'()]/, '').squish
+    name = metadata['client_name'].to_s.gsub(Gitskiff::Regex::OAUTH_CLIENT_NAME_DISALLOWED, '').squish
     name = name.truncate(MAX_NAME_LENGTH, omission: '').strip
     name.presence || URI.parse(redirect_uris.first).host.presence || 'OAuth client'
   end

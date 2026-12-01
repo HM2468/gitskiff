@@ -75,7 +75,6 @@ class TicketType < ActiveRecord::Base
   # then uppercase letters / digits, two to five characters.
   IDENT_KEY_MIN_LENGTH = 2
   IDENT_KEY_MAX_LENGTH = 5
-  IDENT_KEY_PATTERN = Gitskiff::Regex::TICKET_IDENT_KEY_PATTERN
 
   belongs_to :team, optional: true
   belongs_to :ticket_state_set
@@ -94,7 +93,7 @@ class TicketType < ActiveRecord::Base
                         if: -> { team_id.blank? }
   validate  :name_xor_i18n_key
 
-  validates :ident_key, presence: true, format: { with: IDENT_KEY_PATTERN }
+  validates :ident_key, presence: true, format: { with: Gitskiff::Regex::TICKET_IDENT_KEY_PATTERN }
   validate  :ident_key_unique_in_scope
   before_validation :normalize_ident_key
   before_validation :assign_ident_key

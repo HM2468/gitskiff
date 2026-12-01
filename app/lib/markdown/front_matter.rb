@@ -7,11 +7,9 @@ module Markdown
   module FrontMatter
     extend self
 
-    PATTERN = /\A---[ \t]*\n(?<yaml>.*?)\n---[ \t]*(?:\n|\z)/m
-
     # [html to put before the rendered body (or nil), Markdown body]
     def extract(text)
-      match = PATTERN.match(text)
+      match = Gitskiff::Regex::MARKDOWN_FRONT_MATTER.match(text)
       return [ nil, text ] unless match
 
       body = match.post_match

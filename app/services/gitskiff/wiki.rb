@@ -115,7 +115,7 @@ module Gitskiff
     end
 
     def markdown?(name)
-      name =~ /.+\.(mdown|md|mkdn|mdwn|markdown)/i
+      name =~ Gitskiff::Regex::MARKDOWN_FILE_NAME
     end
 
     def commit(cmt = nil)

@@ -187,7 +187,7 @@ class BlobsController < RepoResourceController
   # GET /:namespace/:repo_path/lfs/:oid/download
   def download_lfs
     oid = params[:oid].to_s
-    return head :bad_request unless oid.match?(/\A[0-9a-f]{64}\z/)
+    return head :bad_request unless oid.match?(Gitskiff::Regex::SHA256_HEX)
 
     response = Repos::LfsObjectsService.new(@repo).download(oid)
     if response.redirect? && response.headers['location'].present?

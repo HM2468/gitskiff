@@ -84,11 +84,11 @@ class RepoCicdSettingsController < RepoResourceController
                                              :timeout_minutes, :branch_filters, :job_params, events: [])
     @binding_inputs = values.slice(:checks, :timeout_minutes, :branch_filters, :job_params).to_h
     binding_key = values[:binding_key].to_s.strip
-    if @binding.new_record? && !Cicd::Schema::NAME_PATTERN.match?(binding_key)
+    if @binding.new_record? && !Gitskiff::Regex::CICD_NAME.match?(binding_key)
       @binding.errors.add(:base, t('cicd.errors.job_name'))
     end
     trigger_path = values[:trigger_path].to_s.strip.presence
-    if trigger_path && !Cicd::IntegrationRepo::TRIGGER_PATH.match?(trigger_path)
+    if trigger_path && !Gitskiff::Regex::LOCAL_PATH.match?(trigger_path)
       @binding.errors.add(:base, t('cicd.errors.trigger_path'))
     end
     config = (@binding.config || {}).merge(
@@ -110,7 +110,7 @@ class RepoCicdSettingsController < RepoResourceController
     end
     keys = checks.map { |check| check['key'] }
     if checks.size > Cicd::Schema::MAX_CHECKS || keys.uniq.size != keys.size ||
-       keys.any? { |key| !Cicd::Schema::NAME_PATTERN.match?(key) }
+       keys.any? { |key| !Gitskiff::Regex::CICD_NAME.match?(key) }
       @binding.errors.add(:base, t('cicd.errors.checks'))
     end
     checks
@@ -131,9 +131,9 @@ class RepoCicdSettingsController < RepoResourceController
     job_params = {}
     text.to_s.lines.reject { |line| line.strip.empty? }.each do |line|
       key, value = line.strip.split('=', 2)
-      if key.blank? || value.nil? || job_params.key?(key) || JsonbFields::SENSITIVE_KEY.match?(key)
+      if key.blank? || value.nil? || job_params.key?(key) || Gitskiff::Regex::SENSITIVE_KEY.match?(key)
         # Never echo a rejected secret back into the form
-        @binding_inputs.delete('job_params') if JsonbFields::SENSITIVE_KEY.match?(key.to_s)
+        @binding_inputs.delete('job_params') if Gitskiff::Regex::SENSITIVE_KEY.match?(key.to_s)
         @binding.errors.add(:base, t('cicd.errors.parameters'))
         next
       end

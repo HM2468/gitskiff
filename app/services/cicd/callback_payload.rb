@@ -31,7 +31,7 @@ module Cicd
         next error(path, 'must be an object') unless item.is_a?(Hash)
 
         key = item['key']
-        next error("#{path}.key", 'must be a check key') unless key.is_a?(String) && Cicd::Schema::NAME_PATTERN.match?(key)
+        next error("#{path}.key", 'must be a check key') unless key.is_a?(String) && Gitskiff::Regex::CICD_NAME.match?(key)
         next error("#{path}.key", 'is repeated') if @checks.key?(key)
 
         @checks[key] = update(item, path)

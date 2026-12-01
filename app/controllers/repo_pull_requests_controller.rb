@@ -193,7 +193,7 @@ class RepoPullRequestsController < RepoResourceController
   end
 
   def load_pull_request
-    return unless params[:iid].to_s.match?(/\A\d+\z/)
+    return unless params[:iid].to_s.match?(Gitskiff::Regex::ONLY_DIGITS)
     @pull_request = @repo.pull_requests.find_by!(iid: params[:iid])
   end
 

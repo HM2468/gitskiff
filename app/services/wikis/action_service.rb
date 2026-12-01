@@ -108,7 +108,7 @@ module Wikis
       tree.entries.each do |entry|
         next unless entry.name.start_with?(FILE_EMPTY_NAME)
 
-        match = entry.name.match(/(?<=\()\d+(?=\))/)
+        match = entry.name.match(Gitskiff::Regex::WIKI_COPY_NUMBER)
         nums << match[0].to_i if match.present?
       end
 

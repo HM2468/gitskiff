@@ -66,4 +66,23 @@ class RegexTest < Minitest::Test
     assert_equal [ 'ISSUE', '' ], 'ISSUE-'.match(prefix).captures
     assert_nil 'ISSUES'.match(prefix), 'longer than any key'
   end
+
+  def test_commit_message_ticket_references
+    message = 'close ISSUE-1, https://example.com/team/repo/tickets/BUG-3 and fix-ISSUE-9'
+    assert_equal %w[ISSUE-1 BUG-3], message.scan(Gitskiff::Regex::COMMIT_TICKET_REFERENCE).flatten
+    assert_match Gitskiff::Regex::COMMIT_LINK_TICKETS, 'related ISSUE-7'
+    refute_match Gitskiff::Regex::COMMIT_LINK_TICKETS, 'close ISSUE-7'
+    assert_equal [ [ 're !3 and !4, ' ], [ 'comment !5' ] ], 're !3 and !4, comment !5'.scan(Gitskiff::Regex::COMMIT_PULL_REQUEST_COMMENT)
+  end
+
+  def test_cicd_names_and_local_paths
+    assert_match Gitskiff::Regex::CICD_NAME, 'ci.lint_2'
+    refute_match Gitskiff::Regex::CICD_NAME, '-ci'
+    assert_match Gitskiff::Regex::CICD_CHECK_NAME, 'ci/lint'
+    refute_match Gitskiff::Regex::CICD_CHECK_NAME, 'ci'
+    assert_match Gitskiff::Regex::LOCAL_PATH, '/invoke?token=x'
+    refute_match Gitskiff::Regex::LOCAL_PATH, '//evil.example.com/x'
+    assert_match Gitskiff::Regex::HOSTNAME, 'jenkins.internal'
+    refute_match Gitskiff::Regex::HOSTNAME, 'bad_host'
+  end
 end

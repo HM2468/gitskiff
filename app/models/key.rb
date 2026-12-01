@@ -35,7 +35,7 @@ class Key < ActiveRecord::Base
   before_validation :strip_white_space, :generate_fingerprint
 
   validates_with KeyValidator
-  validates :key, presence: true, length: { maximum: 5000 }, format: { with: /(ssh|ecdsa)-(sha2)?.{3,9} \S{20,}/ }
+  validates :key, presence: true, length: { maximum: 5000 }, format: { with: Gitskiff::Regex::SSH_PUBLIC_KEY }
   validates :title, presence: true, length: { maximum: 255 }
   validates :used_count, numericality: { allow_nil: true, greater_than_or_equal_to: 0 }
 

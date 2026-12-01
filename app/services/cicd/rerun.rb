@@ -8,14 +8,13 @@ module Cicd
   # the user may write to the repository.
   module Rerun
     MODES = %w[all failed single].freeze
-    REQUEST_ID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
 
     module_function
 
     # The main run, or nil when nothing needs to run
     def call(job:, pull_request:, mode:, request_id:, user:, check_key: nil)
       raise ArgumentError, "unknown rerun mode #{mode.inspect}" unless MODES.include?(mode)
-      raise ArgumentError, 'invalid request id' unless REQUEST_ID.match?(request_id.to_s)
+      raise ArgumentError, 'invalid request id' unless Gitskiff::Regex::UUID.match?(request_id.to_s)
       return unless job.enabled? && job.integration.enabled? && pull_request.opened? && pull_request.repo_id == job.repo_id
 
       head_sha = pull_request.head_sha

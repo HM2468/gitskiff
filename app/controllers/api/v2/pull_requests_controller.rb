@@ -196,7 +196,7 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
     return unless params.key?(name)
 
     values = params[name].nil? ? [] : params[name]
-    return :invalid unless values.is_a?(Array) && values.all? { |v| v.to_s.match?(/\A\d+\z/) }
+    return :invalid unless values.is_a?(Array) && values.all? { |v| v.to_s.match?(Gitskiff::Regex::ONLY_DIGITS) }
 
     values.map(&:to_i).uniq
   end

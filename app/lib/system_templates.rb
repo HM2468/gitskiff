@@ -18,8 +18,6 @@ module SystemTemplates
   }.freeze
   TICKET_KEY_PREFIX = 'templates.ticket.'
   TICKET_FALLBACK_KEY = "#{TICKET_KEY_PREFIX}general"
-  # type_name values that can address a templates.ticket.<type_name> entry.
-  TYPE_KEY_FORMAT = /\A[a-z][a-z0-9_]*\z/i
 
   module_function
 
@@ -40,7 +38,7 @@ module SystemTemplates
   # available locale), otherwise templates.ticket.general (custom team types).
   def ticket_key(type_name)
     name = type_name.to_s
-    return TICKET_FALLBACK_KEY unless TYPE_KEY_FORMAT.match?(name)
+    return TICKET_FALLBACK_KEY unless Gitskiff::Regex::TEMPLATE_TYPE_KEY.match?(name)
 
     key = "#{TICKET_KEY_PREFIX}#{name.downcase}"
     I18n.available_locales.any? { |l| I18n.exists?(key, l) } ? key : TICKET_FALLBACK_KEY

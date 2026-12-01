@@ -40,8 +40,6 @@ class WebHook < ActiveRecord::Base
   belongs_to :team
   belongs_to :creator, class_name: 'User', foreign_key: :creator_id, optional: true
 
-  # RFC 9110 field-name characters
-  HEADER_NAME_FORMAT = /\A[A-Za-z0-9!#$%&'*+.^_`|~-]+\z/
   # Set by the dispatcher itself; configured headers must not override them
   RESERVED_HEADERS = %w[
     content-type content-length host connection transfer-encoding
@@ -88,7 +86,7 @@ class WebHook < ActiveRecord::Base
                   format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]) }
   validate  :url_not_blocked, if: :url_changed?
   validates :auth_secret, :auth_header, presence: true, if: :auth_enabled?
-  validates :auth_header, length: { maximum: 128 }, format: { with: HEADER_NAME_FORMAT }, allow_blank: true
+  validates :auth_header, length: { maximum: 128 }, format: { with: Gitskiff::Regex::HTTP_HEADER_NAME }, allow_blank: true
   validate  :auth_header_not_reserved
   validate  :hmac_config_valid, if: :auth_hmac?
   validate  :custom_headers_valid
@@ -208,7 +206,7 @@ class WebHook < ActiveRecord::Base
     names = rows.map { |h| h['name'].downcase }
     return errors.add(:custom_headers, :too_long, count: MAX_CUSTOM_HEADERS) if rows.size > MAX_CUSTOM_HEADERS
 
-    invalid = rows.any? { |h| !h['name'].match?(HEADER_NAME_FORMAT) || h['name'].size > 128 || h['value'].size > 1024 || h['value'].match?(/[\r\n]/) }
+    invalid = rows.any? { |h| !h['name'].match?(Gitskiff::Regex::HTTP_HEADER_NAME) || h['name'].size > 128 || h['value'].size > 1024 || h['value'].match?(/[\r\n]/) }
     clash   = (names & RESERVED_HEADERS).any? || names.uniq.size != names.size ||
               (auth_enabled? && auth_header.present? && names.include?(auth_header.downcase))
     errors.add(:custom_headers, :invalid) if invalid || clash

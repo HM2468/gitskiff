@@ -8,10 +8,6 @@ module Cicd
   class IntegrationRepo < ActiveRecord::Base
     include JsonbFields
 
-    # Relative to base_url: no scheme or host, may carry a query
-    # (e.g. /generic-webhook-trigger/invoke?token=gitskiff-ci)
-    TRIGGER_PATH = %r{\A/(?!/)\S*\z}
-
     belongs_to :integration, class_name: 'Cicd::Integration', inverse_of: :integration_repos
     belongs_to :repo
     has_many :check_runs, class_name: 'Checks::Run', foreign_key: :integration_repo_id,
@@ -22,8 +18,10 @@ module Cicd
     alias_attribute :trigger_path, :external_project_id
 
     validates :binding_key, presence: true, length: { maximum: 128 }, uniqueness: { scope: [ :integration_id, :repo_id ] }
-    validates :binding_key, format: { with: Schema::NAME_PATTERN }, on: :create
-    validates :external_project_id, length: { maximum: 255 }, format: { with: TRIGGER_PATH }, allow_nil: true
+    validates :binding_key, format: { with: Gitskiff::Regex::CICD_NAME }, on: :create
+    # Relative to base_url: no scheme or host, may carry a query
+    # (e.g. /generic-webhook-trigger/invoke?token=gitskiff-ci)
+    validates :external_project_id, length: { maximum: 255 }, format: { with: Gitskiff::Regex::LOCAL_PATH }, allow_nil: true
     validates :enabled, inclusion: { in: [ true, false ] }
     validate do
       errors.add(:repo, :invalid) if integration && repo && !integration.scoped_to_repo?(repo)

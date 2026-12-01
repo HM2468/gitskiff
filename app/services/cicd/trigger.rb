@@ -27,7 +27,7 @@ module Cicd
     # matching job is already running or passed on the commit
     def call
       context = pull_request_context || push_context
-      return [] unless context && CicdRecordValidations::SHA_PATTERN.match?(context.head_sha.to_s)
+      return [] unless context && Gitskiff::Regex::GIT_OID.match?(context.head_sha.to_s)
 
       jobs(context).filter_map do |job|
         RunCreator.call(job:, checks: CheckResults.unsettled_keys(job, context.head_sha), head_sha: context.head_sha,

@@ -2,8 +2,6 @@
 
 module Cicd
   module Schema
-    # Job names and check keys; a check's full name is "<job>/<check>"
-    NAME_PATTERN = /\A[a-z0-9][a-z0-9_.-]{0,63}\z/
     TRIGGER_EVENTS = %w[pull_request push].freeze
     MAX_CHECKS = 50
 
@@ -15,7 +13,7 @@ module Cicd
       auth_token_secret: { type: :secret }
     )
     CHECK = JsonbFields::Schema.new(
-      key: { type: :string, required: true, pattern: NAME_PATTERN },
+      key: { type: :string, required: true, pattern: Gitskiff::Regex::CICD_NAME },
       name: { type: :string, max: 255 }
     )
     REPO_CONFIG = JsonbFields::Schema.new(

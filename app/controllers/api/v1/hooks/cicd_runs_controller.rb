@@ -11,7 +11,7 @@ class Api::V1::Hooks::CicdRunsController < Api::V1::Hooks::BaseController
   RATE_LIMIT = 300
 
   def create
-    run = Checks::Run.pipelines.find_by(id: request.path_parameters[:id].to_s[/\A\d+\z/])
+    run = Checks::Run.pipelines.find_by(id: request.path_parameters[:id].to_s[Gitskiff::Regex::ONLY_DIGITS])
     return not_found unless run&.integration && run.callback_token_matches?(bearer_token)
     return render_error('Too many callbacks for this run', :too_many_requests) if rate_limited?(run)
 

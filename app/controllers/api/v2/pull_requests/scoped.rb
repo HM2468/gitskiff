@@ -10,7 +10,7 @@ module Api::V2::PullRequests::Scoped
 
   def load_pull_request
     iid = params[:iid].to_s
-    @pull_request = @repo.pull_requests.find_by(iid:) if iid.match?(/\A\d+\z/)
+    @pull_request = @repo.pull_requests.find_by(iid:) if iid.match?(Gitskiff::Regex::ONLY_DIGITS)
     not_found unless @pull_request && can?(current_user, :read, @pull_request)
   end
 end

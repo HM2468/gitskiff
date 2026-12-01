@@ -41,7 +41,7 @@ class MarkdownRenderingTest < Minitest::Test
   # A ticket reference is the bare ident (no "#"), not glued to a word, path
   # or dash; "#12" stays the number reference of a personal repository
   def test_ticket_references_are_bare_idents
-    pattern = Markdown::References::PATTERN
+    pattern = Gitskiff::Regex::MARKDOWN_REFERENCE
     assert_equal 'ISSUE-12', 'see ISSUE-12 here'.match(pattern)[:ticket]
     assert_equal '12', 'closes #12'.match(pattern)[:ticket]
     %w[#ISSUE-12 fix-ISSUE-12 ISSUE-12abc tickets/ISSUE-12].each { |text| assert_nil text.match(pattern), text }

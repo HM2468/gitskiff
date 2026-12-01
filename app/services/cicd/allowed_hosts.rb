@@ -8,9 +8,6 @@ module Cicd
   # single address), separated by commas or whitespace. Entries that parse as
   # neither are ignored, so a typo never opens access.
   class AllowedHosts
-    HOSTNAME = /\A(?=.{1,253}\z)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\z/i
-    IP_ENTRY = %r{\A[\h:.]+(?:/\d{1,3})?\z}
-
     attr_reader :hostnames, :ranges
 
     def self.current = new(SystemSetting.get(:cicd, :allowed_hosts))
@@ -21,7 +18,7 @@ module Cicd
       value.to_s.split(/[\s,]+/).each do |entry|
         if (range = ip_range(entry))
           @ranges << range
-        elsif normalize(entry).match?(HOSTNAME)
+        elsif normalize(entry).match?(Gitskiff::Regex::HOSTNAME)
           @hostnames << normalize(entry)
         end
       end
@@ -43,7 +40,7 @@ module Cicd
     def normalize(host) = host.downcase.delete_suffix('.')
 
     def ip_range(entry)
-      return unless entry.match?(IP_ENTRY)
+      return unless entry.match?(Gitskiff::Regex::IP_OR_CIDR)
 
       IPAddr.new(entry)
     rescue IPAddr::Error

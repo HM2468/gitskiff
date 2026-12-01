@@ -7,7 +7,7 @@ module CommitLinkTicket
   def commit_link_ticket_ids(messages, user = nil)
     idents = []
     messages.each do |message|
-      if message =~ Gitskiff::TicketExtractor.new.commit_link_ticket_regex
+      if Gitskiff::Regex::COMMIT_LINK_TICKETS.match?(message)
         ticket_idents = Gitskiff::TicketExtractor.new.pr_relate_ticket(message)
         idents.concat(ticket_idents) if ticket_idents.present?
       end

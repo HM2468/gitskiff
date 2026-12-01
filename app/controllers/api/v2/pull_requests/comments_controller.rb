@@ -81,7 +81,7 @@ class Api::V2::PullRequests::CommentsController < Api::V2::BaseController
   # Renders 422 and returns nil when the line is not part of the diff.
   def diff_position_attrs
     lines = params.permit(:new_line, :old_line).to_h.symbolize_keys
-    if lines.empty? || lines.values.any? { |v| !v.to_s.match?(/\A\d+\z/) }
+    if lines.empty? || lines.values.any? { |v| !v.to_s.match?(Gitskiff::Regex::ONLY_DIGITS) }
       validation_failed('new_line or old_line is required with path', { new_line: [ 'is invalid' ] })
       return
     end

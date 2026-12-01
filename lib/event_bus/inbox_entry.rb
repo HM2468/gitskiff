@@ -109,7 +109,7 @@ module EventBus
 
       uri = URI.parse(url.to_s)
       return if uri.host.present? && uri.host != Gitskiff.config.gitskiff.host
-      return unless uri.path&.match?(%r{\A/(?!/)})
+      return unless uri.path&.match?(Gitskiff::Regex::LOCAL_PATH)
 
       [ uri.path, (uri.query && "?#{uri.query}"), (uri.fragment && "##{uri.fragment}") ].join
     rescue URI::InvalidURIError

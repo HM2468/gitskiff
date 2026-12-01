@@ -6,7 +6,6 @@ module PullRequests
   # Full check names ("<job>/<check>"), enforced by PullRequests::CheckGate
   # while require_status_checks is on.
   class GateRules < JsonbFields::Schema
-    CHECK_NAME = %r{\A[a-z0-9][a-z0-9_.-]{0,63}/[a-z0-9][a-z0-9_.-]{0,63}\z}
     MAX_CHECKS = 100
 
     def initialize
@@ -22,7 +21,7 @@ module PullRequests
 
       names = Array(result.value['required_checks'])
       errors = names.each_with_index.filter_map do |name, index|
-        [ "required_checks[#{index}]", :invalid, {} ] unless CHECK_NAME.match?(name)
+        [ "required_checks[#{index}]", :invalid, {} ] unless Gitskiff::Regex::CICD_CHECK_NAME.match?(name)
       end
       errors << [ 'required_checks', :taken, {} ] if names.uniq.size != names.size
       Result.new(value: result.value, errors:)

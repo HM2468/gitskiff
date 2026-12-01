@@ -4,7 +4,6 @@ module JsonbFields
   extend ActiveSupport::Concern
 
   SECRET_MASK = '[FILTERED]'
-  SENSITIVE_KEY = /(?:authorization|cookie|password|credential|signature|(?:api[_-]?key|token|secret)\z)/i
 
   included do
     class_attribute :jsonb_definitions, default: {}
@@ -73,7 +72,7 @@ module JsonbFields
   def self.redact_payload(value)
     case value
     when Hash
-      value.to_h { |key, item| [ key, SENSITIVE_KEY.match?(key.to_s) ? SECRET_MASK : redact_payload(item) ] }
+      value.to_h { |key, item| [ key, Gitskiff::Regex::SENSITIVE_KEY.match?(key.to_s) ? SECRET_MASK : redact_payload(item) ] }
     when Array then value.map { |item| redact_payload(item) }
     else value
     end

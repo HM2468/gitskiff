@@ -3,7 +3,6 @@
 module Search
   class Query
     MAX_LENGTH = 200
-    CJK = Gitskiff::Regex::CJK_SCRIPT_CHARACTER
 
     attr_reader :text, :mode
 
@@ -13,7 +12,7 @@ module Search
         :none
               elsif ticket && text.match?(Gitskiff::Regex::TICKET_IDENT_QUERY)
         :ident
-              elsif text.match?(CJK)
+              elsif text.match?(Gitskiff::Regex::CJK_SCRIPT_CHARACTER)
         :substring
               elsif phrase_terms.empty?
         :substring
@@ -35,7 +34,7 @@ module Search
     # words of the text to mark): the query's words in order, with their
     # hyphen / space joiners.
     def phrase(words)
-      tokens = text.to_enum(:scan, Highlight::WORD).map { Regexp.last_match }
+      tokens = text.to_enum(:scan, Gitskiff::Regex::SEARCH_WORD).map { Regexp.last_match }
       joiners = tokens.each_cons(2).map { |a, b| text[a.end(0)...b.begin(0)] == '-' ? :hyphen : :space }
       Highlight::Phrase.new(tokens.map { |match| match[0] }, joiners, words)
     end
@@ -76,7 +75,7 @@ module Search
         vector = ActiveRecord::Base.connection.select_value(
           ActiveRecord::Base.sanitize_sql_array([ "SELECT to_tsvector('english', ?)::text", text ])
         ).to_s
-        vector.scan(/'((?:''|[^'])+)':(\d+)/)
+        vector.scan(Gitskiff::Regex::TSVECTOR_ENTRY)
               .map { |lexeme, pos| [ lexeme.gsub("''", "'"), pos.to_i ] }
               .uniq { |lexeme, _| lexeme }
               .sort_by { |_, pos| pos }

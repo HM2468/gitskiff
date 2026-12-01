@@ -47,7 +47,7 @@ module PullRequests
     private
 
     def load_pull_request
-      @pull_request = @repo.pull_requests.find_by!(iid: params[:iid].to_s[/\A\d+\z/])
+      @pull_request = @repo.pull_requests.find_by!(iid: params[:iid].to_s[Gitskiff::Regex::ONLY_DIGITS])
       render_403 unless can?(current_user, :read, @pull_request)
     end
 

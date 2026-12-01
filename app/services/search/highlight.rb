@@ -12,7 +12,6 @@ module Search
     SNIPPET_OPTIONS = "StartSel=#{START}, StopSel=#{STOP}, MaxFragments=1, MaxWords=20, MinWords=8, " \
                       'ShortWord=0, FragmentDelimiter= … '.freeze
     SNIPPET_CHARS = 120
-    WORD = /[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/
 
     # Escapes the text, then turns the markers into <mark> tags.
     def self.render(marked)
@@ -34,7 +33,7 @@ module Search
 
     # Words of the texts, for building a Phrase over them.
     def self.words(*texts)
-      texts.flat_map { |text| text.to_s.delete(START + STOP).scan(WORD) }
+      texts.flat_map { |text| text.to_s.delete(START + STOP).scan(Gitskiff::Regex::SEARCH_WORD) }
     end
 
     # Substring queries: the first body line containing the text, clipped
@@ -61,7 +60,7 @@ module Search
     # snippets are a single line of text, not rendered Markdown.
     def self.plain(line)
       line.to_s
-        .sub(/\A\s*(?:[#>]+|[-*+]|\d+[.)])\s+/, '')
+        .sub(Gitskiff::Regex::MARKDOWN_LINE_MARKER, '')
         .gsub(/\*+|__|`/, '')
         .gsub(/\s*\|\s*/, ' · ')
         .squish

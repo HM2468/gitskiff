@@ -45,14 +45,14 @@ module Checks
     same_owner :parent_run, :repo_id
     acyclic_parent :parent_run
     validates :check_key, :name, presence: true, length: { maximum: 255 }
-    validates :head_sha, format: { with: SHA_PATTERN }
-    validates :base_sha, format: { with: SHA_PATTERN }, allow_nil: true
+    validates :head_sha, format: { with: Gitskiff::Regex::GIT_OID }
+    validates :base_sha, format: { with: Gitskiff::Regex::GIT_OID }, allow_nil: true
     validates :kind, inclusion: { in: KINDS }
     validates :execution_created_at, presence: true
     validates :completed_at, presence: true, if: -> { status == 'completed' }
     validates :ref, length: { maximum: 255 }, allow_nil: true
     validates :idempotency_key, uniqueness: { scope: [ :repo_id, :source_key ] }, allow_nil: true
-    validates :callback_token_digest, format: { with: /\A[0-9a-f]{64}\z/ }, allow_nil: true
+    validates :callback_token_digest, format: { with: Gitskiff::Regex::SHA256_HEX }, allow_nil: true
     validate :validate_binding
     validate { errors.add(:callback_token_digest, :invalid) if callback_token_digest && kind != 'pipeline' }
 

@@ -18,9 +18,6 @@ module Markdown
       highlight markdown-code-block markdown-mermaid-source gitskiff-md-video gitskiff-md-audio
     ]).tap { |set| Rouge::Token.each_token { |token| set << token.shortname if token.shortname.present? } }.freeze
 
-    # Footnote ids; headings may carry any id
-    FOOTNOTE_ID = /\Afn(?:ref)?-[\w-]+\z/
-
     MEDIA_PROTOCOLS = { 'src' => [ 'http', 'https', :relative ] }.freeze
 
     CLASS_FILTER = lambda do |env|
@@ -35,7 +32,7 @@ module Markdown
       node = env[:node]
       return unless node.element? && node['id'] && !HEADINGS.include?(env[:node_name])
 
-      node.remove_attribute('id') unless FOOTNOTE_ID.match?(node['id'])
+      node.remove_attribute('id') unless Gitskiff::Regex::MARKDOWN_FOOTNOTE_ID.match?(node['id'])
     end
 
     # Only read-only task-list checkboxes survive

@@ -6,8 +6,6 @@ module Repos
     # v2: page index, search, page history and content at a given version.
     # Permission checks stay with the caller (WikiSpace#can?(:read, user)).
     class ReadService < BaseService
-      SHA_FORMAT = /\A[0-9a-f]{7,40}\z/i
-
       # Syncs wiki_nodes with the git tree (same as the Web wiki page tree),
       # then returns every node ordered for tree building
       def nodes
@@ -47,7 +45,7 @@ module Repos
       # [content, commit] of a file node at a commit, or nil when the sha is
       # malformed or the page does not exist at that version
       def version(node, sha)
-        return unless node.file? && sha.to_s.match?(SHA_FORMAT)
+        return unless node.file? && sha.to_s.match?(Gitskiff::Regex::SHA1_PREFIX)
 
         wiki_page = git_page(node, sha:)
         return if wiki_page.nil?

@@ -473,7 +473,7 @@ class Repo < ActiveRecord::Base
   def init_readme_content(getlocal, use_desc = true)
     content_text = SystemTemplates.fetch(SystemTemplates::README, locale: getlocal)
     content_text.sub!('REPO_NAME', name)
-    content_text.sub!(/\{([一-龥]|.|\n|\r)*?\}/, description) if description.present? && use_desc
+    content_text.sub!(Gitskiff::Regex::README_DESCRIPTION_PLACEHOLDER, description) if description.present? && use_desc
     content_text
   end
 

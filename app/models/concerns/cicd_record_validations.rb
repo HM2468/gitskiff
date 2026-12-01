@@ -3,10 +3,6 @@
 module CicdRecordValidations
   extend ActiveSupport::Concern
 
-  # Every run comes from a team integration (v8 has no direct reporters)
-  SOURCE_PATTERN = /\Acicd_integration:[1-9][0-9]*\z/
-  SHA_PATTERN = Gitskiff::Regex::GIT_OID
-
   class_methods do
     def team_cicd_repository
       validate do
@@ -31,7 +27,7 @@ module CicdRecordValidations
     end
 
     def source_identity
-      validates :source_key, presence: true, length: { maximum: 128 }, format: { with: SOURCE_PATTERN }
+      validates :source_key, presence: true, length: { maximum: 128 }, format: { with: Gitskiff::Regex::CICD_SOURCE_KEY }
       validate do
         errors.add(:source_key, :invalid) unless valid_source_identity?
         errors.add(:external_id, :blank) if external_id.blank? && idempotency_key.blank?

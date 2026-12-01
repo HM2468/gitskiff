@@ -11,19 +11,6 @@ module Markdown
   #
   # Unknown targets stay plain text. Lookups are memoized per render.
   class References
-    TICKET_IDENT = Gitskiff::Regex::TICKET_IDENT
-    PATTERN = /
-      (?<![\p{Word}@.\/#!&:])                       # not glued to a word, path or entity
-      (?:
-        @(?<user>\p{Word}(?:[\p{Word}.\-]*\p{Word})?)
-        |\#(?<ticket>\d+)
-        |#{Gitskiff::Regex::TICKET_IDENT_REF_BEFORE}(?<ticket>#{TICKET_IDENT})#{Gitskiff::Regex::TICKET_IDENT_REF_AFTER}
-        |!(?<pull>\d+)
-        |commit:(?<commit>\h{7,40})
-      )
-      (?![\p{Word}])
-    /x
-
     def self.call(doc, context)
       new(doc, context).call
     end
@@ -36,7 +23,7 @@ module Markdown
 
     def call
       TextNodes.each(@doc) do |node|
-        TextNodes.replace(node, PATTERN) do |match|
+        TextNodes.replace(node, Gitskiff::Regex::MARKDOWN_REFERENCE) do |match|
           kind = %i[user ticket pull commit].find { |name| match[name] }
           target = @memo[[ kind, match[kind] ]]
           link(kind, match[kind], target) if target
@@ -73,7 +60,7 @@ module Markdown
                             [ "@#{name}", routes.user_profile_path(target.username), nil ]
                           when :ticket
                             # a bare ident stays bare; a number keeps its "#"
-                            [ id.match?(/\A\d+\z/) ? "##{id}" : id, TicketsHelper.ticket_path(target), target.title ]
+                            [ id.match?(Gitskiff::Regex::ONLY_DIGITS) ? "##{id}" : id, TicketsHelper.ticket_path(target), target.title ]
                           when :pull
                             [ "!#{id}", routes.repo_pull_request_path(*repo_params, target.iid), target.title ]
                           when :commit
