@@ -8,8 +8,8 @@
 # Nothing is stored for the ident itself, so changing a type's key relabels
 # every one of its tickets at once. The DB has a partial unique index per
 # counting scope (idx_tickets_team_type_ident_iid /
-# idx_tickets_repo_type_ident_iid); allocation serializes on an advisory
-# lock so concurrent creates never collide.
+# idx_tickets_repo_type_ident_iid); numbers come from a per-scope counter
+# (ticket_ident_counters) that only grows, so no number is ever reused.
 module Ident
   extend ActiveSupport::Concern
 
@@ -70,15 +70,23 @@ module Ident
       where_team_ident(team, ident).first
     end
 
-    # Next number of a counting scope ({ team_id: } or { repo_id: }) and type.
-    # MAX + 1 under a transaction-scoped advisory lock on the scope: every
-    # create of the same scope takes the lock, so two of them never read the
-    # same maximum. Deleted tickets keep their number (the maximum includes
-    # them); a permanently deleted top ticket frees its number.
+    # Next number of a counting scope ({ team_id: } or { repo_id: }) and type,
+    # from its ticket_ident_counters row: one atomic upsert, so concurrent
+    # creates serialize on the row and never share a number. The counter
+    # only grows — a permanently deleted ticket never frees its number — and
+    # never falls behind a number written directly (insert_all, a renumbering
+    # migration): it continues from the larger of itself and the scope's
+    # current maximum.
     def next_ident_iid(scope, field_set_id)
-      lock_key = Zlib.crc32("ticket-ident:#{scope.map { |name, value| "#{name}=#{value}" }.join(',')}:#{field_set_id}")
-      connection.execute("SELECT pg_advisory_xact_lock(#{lock_key})")
-      unscoped.where(scope).where(field_set_id:).maximum(:ident_iid).to_i + 1
+      scope_type, scope_id = scope.first
+      maximum = unscoped.where(scope).where(field_set_id:).maximum(:ident_iid).to_i
+      connection.select_value(sanitize_sql_array([ <<~SQL, scope_type.to_s.delete_suffix('_id'), scope_id.to_i, field_set_id.to_i, maximum + 1 ]))
+        INSERT INTO ticket_ident_counters (scope_type, scope_id, field_set_id, last_iid, created_at, updated_at)
+        VALUES (?, ?, ?, ?, NOW(), NOW())
+        ON CONFLICT (scope_type, scope_id, field_set_id)
+        DO UPDATE SET last_iid = GREATEST(ticket_ident_counters.last_iid, EXCLUDED.last_iid - 1) + 1, updated_at = NOW()
+        RETURNING last_iid
+      SQL
     end
   end
 

@@ -25,6 +25,17 @@ class TicketIdentTest < ActiveSupport::TestCase
 
   # No UI or API changes a ticket's type today (the title is a field of the
   # type); the renumbering guards the number's uniqueness if one ever does
+  test 'a permanently deleted ticket never frees its number' do
+    first = ticket
+    last = ticket
+    Ticket.unscoped.where(id: last.id).delete_all
+    assert_equal last.ident_iid + 1, ticket.ident_iid
+
+    # A number written directly is never handed out again
+    first.update_columns(ident_iid: last.ident_iid + 10)
+    assert_equal last.ident_iid + 11, ticket.ident_iid
+  end
+
   test 'changing the type takes the next number of the new type' do
     bug = ticket(type_name: 'bug')
     feature = ticket

@@ -244,19 +244,20 @@ glued to a word, path or dash). A ticket is looked up either by its id
   `ticket_types.ident_key`). A blank key defaults to the **letters** of the
   type name, never a digit (`"Epic 2"` → `EPIC`, `"2024 roadmap"` →
   `ROADM`); a taken default is reported, not suffixed.
-- **Numbering**: `ident_iid` is allocated on create — `MAX + 1` under a
-  transaction-scoped advisory lock on the counting scope, backstopped by a
-  partial unique index — and again when a ticket changes type (its old
+- **Numbering**: `ident_iid` is allocated on create — from the counting
+  scope's `ticket_ident_counters` row, one atomic upsert that only grows
+  (continuing from the scope's maximum if a number was written directly),
+  backstopped by a partial unique index — and again when a ticket changes type (its old
   number is unique only within the old type: ISSUE-3 becomes BUG-8). The
   scope is the **team and the type** for every team ticket, the issues of
   a team repository included (`team_id > 0`,
   `idx_tickets_team_type_ident_iid`), so an ident is unique within its
   team; it is the **repository and the type** only for personal-repository
   issues (`team_id` 0, `idx_tickets_repo_type_ident_iid`). Binding a team
-  ticket to a repository or unbinding it keeps its number. Soft-deleted
-  tickets keep their number; only a permanently deleted top ticket frees
-  its number. A raw `insert_all` bypasses the hook — give the number
-  explicitly.
+  ticket to a repository or unbinding it keeps its number. A number is
+  never reused: soft-deleted tickets keep theirs, and a permanently deleted
+  ticket's number stays taken in the counter. A raw `insert_all` bypasses
+  the hook — give the number explicitly.
 - **Lookups** (class methods on `Ticket`, chainable relations): one ticket
   of a team is `where_team_ident(team, ident)` / `find_by_team_ident` — the
   key resolves to the team's type (`TicketType.for_team`), the number to
