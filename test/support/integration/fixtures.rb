@@ -164,7 +164,9 @@ module IntegrationTests
       pr = Repos::PullRequests::CreateService.new(repo, user, params).call
       raise "IntegrationTests::Fixtures.pull_request failed: #{pr.errors.full_messages.to_sentence}" unless pr.persisted?
 
-      pr
+      # Fresh, like the record a request loads: creating it already loaded
+      # (empty) associations such as related_tickets
+      pr.reload
     end
 
     def release(repo, tag_version: "itest-tag-#{SecureRandom.hex(4)}", title: 'itest fixture release',

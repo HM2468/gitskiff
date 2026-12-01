@@ -70,6 +70,7 @@ module IntegrationPlan
           integration/pulls/review_verdicts_test.rb
           integration/accounts/public_pages_test.rb
           integration/pulls/web_pages_test.rb
+          integration/pulls/ticket_links_test.rb
           integration/namespaces/web_test.rb
         ],
         code: %w[
@@ -134,6 +135,7 @@ module IntegrationPlan
           services/search/ticket_indexer_test.rb
           services/search/ticket_backfill_task_test.rb
           services/search/tickets/full_text_service_test.rb
+          services/search/tickets/headlines_test.rb
           policies/team_policy_test.rb
           policies/repo_policy_test.rb
           policies/ticket_policy_test.rb

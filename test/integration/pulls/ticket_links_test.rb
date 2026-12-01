@@ -16,7 +16,7 @@ class PullRequestTicketLinksIntegrationTest < IntegrationTests::TestCase
 
   # An issue of carol's private personal repository: alice cannot read it
   shared_fixture(:private_issue) do
-    repo    = IntegrationTests::Fixtures.create_repo(carol, path: 'itest-pr-links-private')
+    repo    = IntegrationTests::Fixtures.create_repo(carol, path: 'itest-pr-links-private', user: carol)
     created = api_post("#{repo_url(repo.path_with_namespace)}/issues", { title: 'itest private issue' }, token: token_for(carol))
     assert_status 201, created
     Ticket.find(created.json['id'])
@@ -25,7 +25,7 @@ class PullRequestTicketLinksIntegrationTest < IntegrationTests::TestCase
   # A team ticket (feature type); bound to a repository of the team with repo:
   def ticket(repo: nil, title: 'itest pr link ticket', **extra)
     extra[:repo_id] = repo.id if repo
-    IntegrationTests::Fixtures.ticket(demo_team, title:, **extra)
+    IntegrationTests::Fixtures.ticket(team: demo_team, title:, **extra)
   end
 
   # A resolved state of the feature type (tickets are created open)
@@ -165,7 +165,7 @@ class PullRequestTicketLinksIntegrationTest < IntegrationTests::TestCase
   def test_a_pr_link_needs_an_existing_pull_request
     ticket = ticket(repo:)
     link   = TicketLink.new(source_type: TicketLink::SOURCE_PULL_REQUEST, ticket_id: 999_999_999,
-                            target_id: ticket.id, author: alice)
+                            target_id: ticket.id, actor: alice)
     assert_not link.valid?
     assert_includes link.errors[:pull_request], 'must exist'
 
@@ -205,7 +205,7 @@ class PullRequestTicketLinksIntegrationTest < IntegrationTests::TestCase
     assert_equal open.title, item['title']
     assert_equal 'not_started', item['phase']
     refute item['finished']
-    assert_equal repo_issue_path(team_path, repo.path, open.id), item['html_url']
+    assert_equal team_ticket_show_path(team_path, open.id), item['html_url']
 
     last = body['items'].last
     assert_equal 'resolved', last['phase']

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative '../../test_helper'
+require 'test_helper'
 
 # Hit feedback for the ticket list: Search::Tickets::Headlines marks the
 # hits in each row's title and adds a one-line body snippet only when the
@@ -52,8 +52,11 @@ class Search::Tickets::HeadlinesTest < ActiveSupport::TestCase
   test 'tickets without a snapshot row stay unmarked' do
     orphan = ticket(title: 'Quasar orphan', description: 'body words')
     TicketSearch.where(ticket_id: orphan.id).delete_all
-    result = headlines('quasar', [ orphan ])
-    assert_nil result[orphan.id][:title]
-    assert_nil result[orphan.id][:snippet]
+    assert_equal({}, headlines('quasar', [ orphan ]), 'nothing to mark without any snapshot row')
+
+    indexed = ticket(title: 'Quasar indexed', description: 'body words')
+    result = headlines('quasar', [ orphan, indexed ])
+    assert_equal Search::Tickets::Headlines::UNMARKED, result[orphan.id]
+    assert_includes result[indexed.id][:title], '<mark>Quasar</mark>'
   end
 end
