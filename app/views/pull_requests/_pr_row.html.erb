@@ -9,7 +9,7 @@
     <% elsif pr.closed? %>
       <%= remix_icon(:pr_closed, extra_class: 'text-red-400 text-lg') %>
     <% elsif pr.draft? %>
-      <%= remix_icon(:pr, extra_class: 'text-gray-400 text-lg') %>
+      <%= remix_icon(:pr_draft, extra_class: 'text-gray-400 text-lg') %>
     <% else %>
       <%= remix_icon(:pr, extra_class: 'text-green-500 text-lg') %>
     <% end %>

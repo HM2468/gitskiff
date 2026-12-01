@@ -5,9 +5,13 @@
 
 <% state_colors = { "opened" => "#4a90e2", "merged" => "#4baf50", "closed" => "#D92B2F" } %>
 <% icon_color = state_colors[pr[:state]] || "#959da5" %>
+<%# The same state glyphs as the pull request pages; the payload has no draft
+    flag, so a draft shows as open here %>
+<% state_icons = { "merged" => :prs, "closed" => :pr_closed } %>
+<% icon_key = state_icons[pr[:state]] || :pr %>
 
 <div class="flex items-start gap-2">
-  <%= remix_icon(:pr, extra_class: 'mt-0.5 flex-shrink-0', style: "color:#{icon_color}") %>
+  <%= remix_icon(icon_key, extra_class: 'mt-0.5 flex-shrink-0', style: "color:#{icon_color}") %>
   <div class="flex-1 min-w-0">
     <% if target&.dig(:path) %>
       <a href="<%= target[:path] %>" class="font-semibold text-blue-500 hover:underline leading-snug">

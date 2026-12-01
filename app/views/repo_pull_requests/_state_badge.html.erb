@@ -11,7 +11,7 @@
   </span>
 <% elsif pull_request.draft? %>
   <span class="inline-flex items-center gap-1.5 px-3 h-(--control-height) rounded-full text-sm font-medium bg-gray-500 text-white flex-shrink-0">
-    <%= remix_icon(:pr, extra_class: 'text-base') %>
+    <%= remix_icon(:pr_draft, extra_class: 'text-base') %>
     <%= t('repos.pull_requests.show.state.draft') %>
   </span>
 <% else %>
