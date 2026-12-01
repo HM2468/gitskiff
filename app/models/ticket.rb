@@ -237,10 +237,9 @@ class Ticket < ActiveRecord::Base
     end
 
     # SQL on the joined type (joins_ident) selecting the tickets the ident
-    # prefix +keyword+ names, nil when the text is not one
+    # prefix +keyword+ names, nil when the text is not one. A number alone is
+    # no prefix: it is unique only within a type, so it matches titles only.
     def ident_prefix_sql(keyword)
-      return "tickets.ident_iid = #{keyword.to_i}" if keyword.match?(Gitskiff::Regex::ONLY_DIGITS)
-
       match = keyword.upcase.match(Gitskiff::Regex::TICKET_IDENT_PREFIX)
       return unless match
 

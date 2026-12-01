@@ -289,8 +289,9 @@ glued to a word, path or dash). A ticket is looked up either by its id
   ident without a command links nothing.
 - **Pickers** (PR ticket candidates, recycle bin, filter service):
   `Ticket.fuzzy_search` matches as the user types — a type key or ident
-  prefix (`ISSUE`; `ISSUE-1` → ISSUE-1, ISSUE-10 … ISSUE-19, ISSUE-100 …)
-  and a bare number (`#123`), OR-ed with the title substring match.
+  prefix (`ISSUE`; `ISSUE-1` → ISSUE-1, ISSUE-10 … ISSUE-19, ISSUE-100 …),
+  OR-ed with the title substring match. A bare number (`123`, `#123`)
+  matches titles only — it is unique only within a type.
 - **Shapes** live in `Gitskiff::Regex` (`TICKET_IDENT_KEY`, `TICKET_IDENT`,
   `TICKET_IDENT_PATTERN`, `TICKET_IDENT_QUERY`, `TICKET_IDENT_PREFIX`) — the
   one source for the model validation, Markdown references, commit-message

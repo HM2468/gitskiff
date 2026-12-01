@@ -36,6 +36,19 @@ class TicketIdentTest < ActiveSupport::TestCase
     assert_equal "#{bug_type.ident_key}-#{bug.ident_iid + 1}", feature.ident
   end
 
+  test 'a picker search by a bare number matches titles, never numbers across types' do
+    target = ticket(title: 'Picker target')
+    other_type = ticket(type_name: 'bug', title: 'Other type')
+    other_type.update_columns(ident_iid: target.ident_iid)
+    titled = ticket(title: "Release #{target.ident_iid} notes")
+    scope = @team.tickets
+
+    ids = scope.fuzzy_search("##{target.ident_iid}").ids
+    assert_includes ids, titled.id
+    assert_not_includes ids, other_type.id
+    assert_includes scope.fuzzy_search(target.ident).ids, target.id, 'an ident still matches'
+  end
+
   test 'where_team_ident resolves the key to the team type and the number within it' do
     target = ticket
     assert_equal target, Ticket.find_by_team_ident(@team, target.ident)
