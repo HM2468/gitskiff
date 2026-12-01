@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1368,8 +1368,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000001) do
     t.datetime "deleted_at"
     t.integer "depth", default: 0, null: false
     t.bigint "field_set_id", null: false
-    t.string "ident", limit: 60
-    t.integer "iid"
+    t.integer "ident_iid"
     t.integer "parent_id", default: 0
     t.integer "priority_id", default: 0
     t.integer "repo_id", default: 0
@@ -1386,16 +1385,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000001) do
     t.index ["created_at"], name: "idx_tickets_created"
     t.index ["deleted_at"], name: "idx_tickets_deleted"
     t.index ["field_set_id"], name: "idx_tickets_field_set"
-    t.index ["ident"], name: "idx_tickets_ident"
     t.index ["parent_id"], name: "idx_tickets_parent"
     t.index ["repo_id", "created_at"], name: "idx_tickets_repo_created"
-    t.index ["repo_id", "iid"], name: "idx_tickets_repo_iid"
+    t.index ["repo_id", "field_set_id", "ident_iid"], name: "idx_tickets_repo_type_ident_iid", unique: true, where: "((repo_id > 0) AND (ident_iid IS NOT NULL))"
     t.index ["repo_id", "state_id", "priority_id", "created_at"], name: "idx_tickets_repo_state_id_priority_id_created"
     t.index ["root_id", "sort"], name: "idx_tickets_root_id_sort"
     t.index ["source"], name: "idx_tickets_source"
     t.index ["sprint_id"], name: "index_tickets_on_sprint_id"
     t.index ["team_id", "created_at"], name: "idx_tickets_team_created"
     t.index ["team_id", "deleted_at"], name: "idx_tickets_team_deleted"
+    t.index ["team_id", "field_set_id", "ident_iid"], name: "idx_tickets_team_type_ident_iid", unique: true, where: "((COALESCE(repo_id, 0) = 0) AND (ident_iid IS NOT NULL))"
     t.index ["team_id", "id", "created_at"], name: "idx_tickets_team_id_created"
     t.index ["team_id", "repo_id", "created_at"], name: "idx_tickets_team_repo_created"
     t.index ["team_id", "sprint_id"], name: "index_tickets_on_team_id_and_sprint_id"
