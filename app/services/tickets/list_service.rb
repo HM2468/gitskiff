@@ -377,7 +377,7 @@ module Tickets
 
       query = Search::Query.new(search_text, ticket: true)
       if query.mode == :ident
-        tickets.exact_ident_search(query.text)
+        ident_search(belongs_to, tickets, query.text)
       elsif query.mode == :fulltext && belongs_to.is_a?(Team)
         # The sort was already applied above; an explicit user sort survives,
         # the default sort yields to relevance.
@@ -387,6 +387,16 @@ module Tickets
         tickets.team_fuzzy_search(query.text)
       else
         tickets.fuzzy_search(query.text)
+      end
+    end
+
+    # An ident is unique within a team (or a personal repository); a list
+    # across teams (a user's tickets) may hold one match per team.
+    def ident_search(belongs_to, tickets, text)
+      case belongs_to
+      when Team then tickets.exact_ident_search(text, team: belongs_to)
+      when Repo then tickets.exact_ident_search(text, team: (belongs_to.team if belongs_to.team_scoped?))
+      else tickets.where_ident(text)
       end
     end
 

@@ -80,7 +80,10 @@ class Git::ProcessCommitMessagesJob < ApplicationJob
   # tickets. Anything else in the message links nothing.
   def link_prefixed_ticket(user, commit)
     ident = commit.safe_message.to_s[Gitskiff::Regex::COMMIT_TICKET_PREFIX, 'ident']
-    ident && repo_tickets.find_by_ident(ident)&.link_to_commit(user, commit.id, repo.id)
+    return unless ident
+
+    ticket = repo_tickets.exact_ident_search(ident, team: (repo.team if repo.team_scoped?)).first
+    ticket&.link_to_commit(user, commit.id, repo.id)
   end
 
   # The tickets a commit of this repository may name: its team's, or a

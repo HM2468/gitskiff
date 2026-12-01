@@ -44,15 +44,16 @@ module Gitskiff
     TICKET_IDENT_KEY_PATTERN = /\A#{TICKET_IDENT_KEY}\z/
     TICKET_IDENT_PATTERN     = /\A(?<key>#{TICKET_IDENT_KEY})-(?<number>\d+)\z/
     # Ticket search box entries naming one ticket rather than words
-    # (Search::Query's :ident mode, looked up exactly): a full ident in any
-    # case, with or without "#" ("ISSUE-12", "issue-12", "#ISSUE-12"), or a
-    # number after "#" ("#12"). Anything else ("ISSUE", "ISSUE-", "12",
-    # "ABCDEFG-1") is searched as text. Ticket pickers match as the user
+    # (Search::Query's :ident mode, Ticket.exact_ident_search): a full ident
+    # in any case, with or without "#" ("ISSUE-12", "issue-12", "#ISSUE-12").
+    # A number alone names no ticket — it is unique only within a type — so
+    # anything else ("#12", "12", "ISSUE", "ISSUE-", "ABCDEFG-1") is
+    # searched as text. Ticket pickers match as the user
     # types instead: Ticket.fuzzy_search matches the upper-cased text with
     # TICKET_IDENT_PREFIX — a key, a prefix of a longer one included ("ISS"
     # matches ISSUE), with an optional number prefix ("ISSUE-1" also matches
     # ISSUE-10 … ISSUE-19, ISSUE-100 …).
-    TICKET_IDENT_QUERY  = /\A(?:#\d+|#?#{TICKET_IDENT_KEY}-\d+)\z/i
+    TICKET_IDENT_QUERY  = /\A#?#{TICKET_IDENT_KEY}-\d+\z/i
     TICKET_IDENT_PREFIX = /\A(?<key>[A-Z][A-Z0-9]{0,4})(?:-(?<number>\d*))?\z/
     # A bare ident in prose is a ticket reference ("see ISSUE-12"): not glued
     # to a word, path, entity or dash before it ("fix-ISSUE-12" is a branch

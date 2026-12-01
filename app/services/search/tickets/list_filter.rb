@@ -6,7 +6,7 @@ module Search
       def self.apply(tickets, text, team:)
         query = Query.new(text.to_s, ticket: true)
         return tickets if query.mode == :none
-        return tickets.exact_ident_search(query.text) if query.mode == :ident
+        return tickets.exact_ident_search(query.text, team:) if query.mode == :ident
         return FullTextService.new(team:).apply(tickets, query) if team && query.mode == :fulltext
 
         escaped = ActiveRecord::Base.sanitize_sql_like(query.text.downcase)

@@ -8,7 +8,8 @@ class Search::QueryTest < ActiveSupport::TestCase
       'cat OR dog' => :fulltext }.each do |text, mode|
       assert_equal mode, Search::Query.new(text).mode, text.inspect
     end
-    assert_equal :ident, Search::Query.new('#123', ticket: true).mode
+    # A number alone names no ticket (it is unique only within a type)
+    assert_not_equal :ident, Search::Query.new('#123', ticket: true).mode
     assert_equal :ident, Search::Query.new('TEAM-123', ticket: true).mode
     assert_equal :ident, Search::Query.new('issue-12', ticket: true).mode
     assert_equal :ident, Search::Query.new('#TEAM-123', ticket: true).mode

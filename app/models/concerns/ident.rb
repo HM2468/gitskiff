@@ -48,17 +48,24 @@ module Ident
       where_ident(ident).first
     end
 
-    # The tickets of this relation a search box entry names exactly — the
-    # Search::Query :ident shape (Gitskiff::Regex::TICKET_IDENT_QUERY): a
-    # full ident in any case, "#" optional ("ISSUE-12", "#issue-12"), or a
-    # number after "#" ("#12": that number of every ticket type of the
-    # relation). Anything else matches nothing.
-    def exact_ident_search(text)
-      text = text.to_s.strip
-      return none unless text.match?(Gitskiff::Regex::TICKET_IDENT_QUERY)
+    # The ticket of this relation an ident names exactly within +team+
+    # ("ISSUE-12", any case, "#" tolerated). An ident is unique within a
+    # team: its key names one of the team's ticket types
+    # (idx_ticket_types_team_ident_key), its number one ticket of that type
+    # in the team. Without a team — the issues of a personal repository,
+    # numbered per repository — the key names a global type and the
+    # caller's relation is the repository's. Anything that is not a full
+    # ident, or a key the team has no type for, matches nothing.
+    def exact_ident_search(text, team:)
+      key, number = parse_ident(text)
+      return none unless key
 
-      number = text.delete_prefix('#')
-      number.match?(Gitskiff::Regex::ONLY_DIGITS) ? where(ident_iid: number.to_i) : where_ident(text)
+      team_id = team&.id.to_i
+      type_id = TicketType.where(team_id: (team_id if team_id.positive?), ident_key: key).pick(:id)
+      return none unless type_id
+
+      scope = where(field_set_id: type_id, ident_iid: number)
+      team_id.positive? ? scope.where(team_id:) : scope
     end
 
     # Next number of a counting scope ({ team_id: } or { repo_id: }) and type.

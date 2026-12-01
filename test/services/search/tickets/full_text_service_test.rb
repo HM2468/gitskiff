@@ -5,7 +5,7 @@ require 'test_helper'
 # S4 of the team full-text search plan: Search::Tickets::FullTextService
 # narrows a policy-scoped tickets relation to title + description matches
 # (relevance-ordered), and the ticket list services dispatch query modes —
-# English fulltext, `#123` / identifier input, CJK / stop-word substrings.
+# English fulltext, exact ident input, CJK / stop-word substrings.
 class Search::Tickets::FullTextServiceTest < ActiveSupport::TestCase
   setup do
     @user = IntegrationTests::Fixtures.alice
@@ -102,14 +102,25 @@ class Search::Tickets::FullTextServiceTest < ActiveSupport::TestCase
     key, number = Ticket.parse_ident(target.ident)
     longer = ticket(title: 'Longer number sibling')
     longer.update_columns(ident_iid: "#{number}0".to_i)
+    # The number is unique only within a type: another type's ticket with
+    # the same number is a different ident
+    other_type = ticket(title: 'Same number, other type', type_name: 'bug')
+    other_type.update_columns(ident_iid: number)
     mentions = ticket(title: "Mentions #{target.ident} in its title")
 
     [ target.ident, target.ident.downcase, "##{target.ident}", " #{target.ident} " ].each do |q|
       assert_equal [ target.id ], dashboard(q:).map(&:id), "#{q.inspect} is an exact lookup"
     end
-    assert_includes dashboard(q: "##{number}").map(&:id), target.id, '"#<number>" looks the number up'
-    assert_not_includes dashboard(q: "##{number}").map(&:id), longer.id
+    assert_equal [ other_type.id ], dashboard(q: other_type.ident).map(&:id)
+    assert_not_includes dashboard(q: "##{number}").map(&:id), other_type.id, 'a number alone is no ident lookup'
     assert_empty dashboard(q: "#{key}-#{number + 1_000_000}"), 'an unknown ident finds nothing'
+
+    # Unique within a team: the same ident names another ticket in another team
+    other_team = IntegrationTests::Fixtures.create_team('itest-ticket-fts-other', members: { @user => TeamRole::DEVELOPER })
+    elsewhere = IntegrationTests::Fixtures.ticket(team: other_team, user: @user, title: 'Elsewhere')
+    elsewhere.update_columns(ident_iid: number)
+    assert_equal [ target.id ], Ticket.exact_ident_search(target.ident, team: @team).map(&:id)
+    assert_equal [ elsewhere.id ], Ticket.exact_ident_search(target.ident, team: other_team).map(&:id)
     assert_includes dashboard(q: 'Mentions').map(&:id), mentions.id, 'other text is still a text search'
   end
 
