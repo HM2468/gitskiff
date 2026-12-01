@@ -47,9 +47,6 @@
       <% if mark && mark[:snippet] %>
         <span class="block truncate text-xs text-gray-600"><%= mark[:snippet].html_safe %></span>
       <% end %>
-      <% if ticket.repo && !repo_ticket_context? %>
-        <span class="block text-xs text-gray-500 truncate"><%= ticket.repo.path_with_namespace %></span>
-      <% end %>
     <% end %>
   </td>
   <td class="p-0">
