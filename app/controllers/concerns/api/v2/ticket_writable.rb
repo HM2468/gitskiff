@@ -70,7 +70,7 @@ module Api::V2::TicketWritable
 
     # Sub-tickets may only hang under a readable ticket of ticket_parent_scope (create only)
     if action_name == 'create' && params[:parent_ident].present? && ticket_parent_scope
-      parent = ticket_parent_scope.find_by(ident: params[:parent_ident])
+      parent = ticket_parent_scope.find_by_ident(params[:parent_ident])
       if parent && can?(current_user, :read_ticket, parent)
         attrs['parent_id'] = parent.id
       else

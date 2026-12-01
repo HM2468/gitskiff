@@ -154,7 +154,7 @@ module Tickets
       parents_id = [ ticket.id ]
       idents = [ ticket.ident ]
       root_id = ticket.root_id.zero? ? ticket.id : ticket.root_id
-      Ticket.where(team_id: ticket.team_id, root_id:).order(depth: :asc).each do |ticket|
+      Ticket.where(team_id: ticket.team_id, root_id:).includes(:ticket_type).order(depth: :asc).each do |ticket|
         if parents_id.include? ticket.parent_id
           parents_id << ticket.id
           idents << ticket.ident

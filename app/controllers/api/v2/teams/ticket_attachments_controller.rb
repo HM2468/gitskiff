@@ -13,7 +13,7 @@ class Api::V2::Teams::TicketAttachmentsController < Api::V2::BaseController
   private
 
   def load_attachable
-    @attachable = @team.tickets.active.where(repo_id: [ nil, 0 ]).find_by(ident: params[:ident])
+    @attachable = @team.tickets.active.where(repo_id: [ nil, 0 ]).find_by_ident(params[:ident])
     not_found unless @attachable && can?(current_user, :read_ticket, @attachable)
   end
 

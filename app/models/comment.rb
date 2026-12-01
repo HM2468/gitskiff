@@ -160,9 +160,11 @@ class Comment < ActiveRecord::Base
     activity_create_event_for_comment
   end
 
+  # "#ISSUE-12" references in a repo issue's description link the two
+  # tickets both ways; the issue itself and unknown references are skipped
   def link_referenced_tickets
     ticket_idents = []
-    body.gsub(/(?<prefix>[\w\W])?(\#(?<ticket>[A-Z0-9]+))(?<suffix>[\w\W])?/) do |match|
+    body.gsub(/(?<prefix>[\w\W])?(\#(?<ticket>#{Gitskiff::Regex::TICKET_IDENT}))(?<suffix>[\w\W])?/) do |match|
       prefix = $~[:prefix]
       suffix = $~[:suffix]
       ticket_ref = $~[:ticket]
@@ -174,7 +176,7 @@ class Comment < ActiveRecord::Base
     ticket_idents.delete(target.ident)
     return unless repo.present?
 
-    linked_tickets = repo.can_link_issues(author).where(ident: ticket_idents.uniq)
+    linked_tickets = repo.can_link_issues(author).where_idents(ticket_idents.uniq)
     linked_tickets.each { |t| t.two_way_link_to_ticket(target, author) }
   end
 

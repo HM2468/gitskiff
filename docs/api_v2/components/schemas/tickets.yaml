@@ -9,7 +9,10 @@ Ticket:
       type: integer
     ident:
       type: string
-      description: Stable ticket identifier used in API URLs (e.g. `FOKTMW`)
+      description: >-
+        Ticket identifier used in API URLs — the key of its ticket type and its
+        number, e.g. `ISSUE-12` (computed from the type's `ident_key` and the
+        ticket's number, so renaming the key relabels every ticket of the type)
     title:
       type: [string, 'null']
     ticket_type_id:

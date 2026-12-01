@@ -228,7 +228,7 @@ module Tickets
 
     def find_ticket
       ticket = if params[:qt] == 'ident'
-                 @team.tickets.active.find_by(ident: params[:ticket_id])
+                 @team.tickets.active.find_by_ident(params[:ticket_id])
                else
                  @team.tickets.active.find_by(id: params[:ticket_id])
                end
@@ -239,7 +239,8 @@ module Tickets
     def find_ticket_recycle_bin(find_type = nil)
       if find_type == 'bulk'
         tickets = if @params[:qt] == 'ident'
-                    @team.tickets.deleted.where(ident: @params[:ticket_ids])
+                    # preload: the ident of every listed ticket reads its type
+                    @team.tickets.deleted.where_idents(@params[:ticket_ids]).preload(:ticket_type)
                   else
                     @team.tickets.deleted.where(id: @params[:ticket_ids])
                   end
@@ -247,7 +248,7 @@ module Tickets
         tickets
       else
         ticket = if @params[:qt] == 'ident'
-                   @team.tickets.deleted.find_by(ident: @params[:ticket_id])
+                   @team.tickets.deleted.find_by_ident(@params[:ticket_id])
                  else
                    @team.tickets.deleted.find_by(id: @params[:ticket_id])
                  end

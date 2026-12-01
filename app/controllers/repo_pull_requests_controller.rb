@@ -382,7 +382,7 @@ class RepoPullRequestsController < RepoResourceController
     return if linked.empty? && unlinked.empty?
 
     changed = linked.any? ? linked : unlinked
-    idents  = Ticket.where(id: changed).pluck(:ident)
+    idents  = Ticket.where(id: changed).includes(:ticket_type).map(&:ident)
     tickets = idents.map { |ident| "\"#{ident}\"" }.join(', ')
     if linked.any?
       t('repos.pull_requests.show.sidebar.tickets_linked', count: idents.size, tickets:)
@@ -397,7 +397,7 @@ class RepoPullRequestsController < RepoResourceController
     ids = Array(raw_ids).flat_map { |id| id.to_s.split(',') }.map(&:to_i).reject(&:zero?)
     return [] if ids.empty?
 
-    tickets = Ticket.where(id: ids).includes(:repo, :ticket_state, :ticket_field_values)
+    tickets = Ticket.where(id: ids).includes(:repo, :ticket_state, :ticket_field_values, :ticket_type)
     Repos::PullRequests::TicketCandidatesService.json(tickets, page_path: helpers.method(:ticket_page_path))[:items]
   end
 

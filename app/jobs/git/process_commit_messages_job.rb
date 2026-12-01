@@ -56,12 +56,11 @@ class Git::ProcessCommitMessagesJob < ApplicationJob
     tickets_obj = Gitskiff::TicketExtractor.new.tickets_by_message(modified_msg, ticket_states)
     close_tickets = []
     tickets_obj.each do |key, value|
-      if repo.team_scoped?
-        team = repo.team
-        tickets = team.tickets.where(ident: value)
-      else
-        tickets = repo.issues.where(ident: value)
-      end
+      tickets = if repo.team_scoped?
+                  repo.team.tickets.where_idents(value)
+                else
+                  repo.issues.where_idents(value)
+                end
 
       tickets.each do |ticket|
         case key

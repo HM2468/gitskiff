@@ -108,9 +108,10 @@ create_ticket.call(
   labels:   %w[enhancement],
   fields:   { 'cf_story_point' => 2 },
   description: <<~MD
-    Every ticket gets a short **ident** — this one starts with
-    `#{types['issue'].ident_prefix}`, a feature with `#{types['feature'].ident_prefix}`:
-    the first letter tells the type.
+    Every ticket gets a short **ident**: a key that tells the type —
+    `#{types['issue'].ident_key}` for this one, `#{types['feature'].ident_key}` for
+    the feature above — and a number counted within the type, like
+    `##{feature.ident}`.
 
     Try it in a comment below:
 

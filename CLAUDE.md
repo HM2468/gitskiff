@@ -120,6 +120,7 @@ Rules that always apply:
 - Lists must preload values: `includes(:ticket_field_values, ticket_type: :ticket_fields)` — no per-ticket field lookups.
 - Phases: `not_started` / `progressing` / `resolved` / `rejected` — value = `ticket_phases.*` key = English label, from the `TicketState` enum (`phase_` prefix: `phase_resolved?`, `Ticket.phase_resolved`); use `TicketAttributes::STATE_PHASES` / `UNFINISHED_PHASES` / `FINISHED_PHASES`, never literal values or another set of phase labels. Show a phase as `ticket_phase_tag` (icon + label, `--phase-*` color), never like a state pill. See docs/ticket_system.md "Phases".
 - A field's storage identity (`field_key`, `value_type`, `name_i18n_key`, `is_system`, `ticket_field_set_id`) never changes; system ticket types are never deleted; `cf_title` / `cf_description` are never deleted.
+- Idents are Jira-style `KEY-NUMBER` (`ISSUE-12`): `Ticket#ident` is computed from `ticket_type.ident_key` + `tickets.ident_iid` (allocated on create, counted per team + type — per repository + type for repo issues); there is no ident column — look up with `Ticket.where_idents` / `find_by_ident`, parse with `Ticket.parse_ident`, and preload `ticket_type` wherever idents are listed. The ident regexes live in `Gitskiff::Regex` (`TICKET_IDENT*`). See docs/ticket_system.md "Idents".
 
 ---
 

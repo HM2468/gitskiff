@@ -7,8 +7,7 @@
 #  id               :integer          not null, primary key
 #  deleted_at       :datetime
 #  depth            :integer          default(0), not null
-#  ident            :string(60)
-#  iid              :integer
+#  ident_iid        :integer
 #  comment_count    :integer          default(0)
 #  sort             :integer          default(0), not null
 #  source           :string(32)
@@ -32,11 +31,10 @@
 #  idx_tickets_created                            (created_at)
 #  idx_tickets_deleted                            (deleted_at)
 #  idx_tickets_field_set                          (field_set_id)
-#  idx_tickets_ident                              (ident)
 #  idx_tickets_parent                             (parent_id)
 #  idx_tickets_repo_created                       (repo_id,created_at)
-#  idx_tickets_repo_iid                           (repo_id,iid)
 #  idx_tickets_repo_state_id_priority_id_created  (repo_id,state_id,priority_id,created_at)
+#  idx_tickets_repo_type_ident_iid                (repo_id,field_set_id,ident_iid) UNIQUE WHERE ((repo_id > 0) AND (ident_iid IS NOT NULL))
 #  idx_tickets_root_id_sort                       (root_id,sort)
 #  idx_tickets_source                             (source)
 #  idx_tickets_team_created                       (team_id,created_at)
@@ -45,6 +43,7 @@
 #  idx_tickets_team_repo_created                  (team_id,repo_id,created_at)
 #  idx_tickets_team_state_id_priority_id_created  (team_id,state_id,priority_id,created_at)
 #  idx_tickets_team_state_id_repo_created         (team_id,state_id,repo_id,created_at)
+#  idx_tickets_team_type_ident_iid                 (team_id,field_set_id,ident_iid) UNIQUE WHERE ((COALESCE(repo_id, 0) = 0) AND (ident_iid IS NOT NULL))
 #
 # Foreign Keys
 #
@@ -56,7 +55,8 @@ class Ticket < ActiveRecord::Base
   attr_accessor :ref_type, :direction
 
   include TicketAttributes
-  include InternalId
+  # ident_iid / ident (the per-type number and the "<key>-<number>" ident)
+  # come from Ident; unlike pull requests a ticket has no per-repo iid
   include Ident
 
   include Gitskiff::Routes.url_helpers
@@ -222,10 +222,31 @@ class Ticket < ActiveRecord::Base
       joins(:label_ticket_refs).where('label_ticket_refs.label_id IN (?)', ids.take(20))
     end
 
+    # Search text matching: a type key or ident prefix — "ISSUE" is every
+    # ISSUE ticket (a shorter prefix, "ISS", the types whose key starts with
+    # it), "ISSUE-1" also ISSUE-10 … ISSUE-19, ISSUE-100 …; a bare number is
+    # that number of every type ("#123") — or a title substring, OR-ed like
+    # the ident prefix match it replaces. Keys are upper case in the
+    # database, so the text is upper-cased; anything else is a title search.
     def fuzzy_search(keyword)
-      keyword = keyword.to_s.strip
-      joins_title.where('"tickets".ident LIKE :ident OR fv_title.value_text LIKE :title',
-                        ident: "#{keyword.sub(/^#/, '')}%", title: "%#{keyword}%")
+      keyword = keyword.to_s.strip.delete_prefix('#')
+      ident = ident_prefix_sql(keyword)
+      return joins_title.where('fv_title.value_text LIKE :title', title: "%#{keyword}%") unless ident
+
+      joins_ident.joins_title.where("(#{ident}) OR fv_title.value_text LIKE :title", title: "%#{keyword}%")
+    end
+
+    # SQL on the joined type (joins_ident) selecting the tickets the ident
+    # prefix +keyword+ names, nil when the text is not one
+    def ident_prefix_sql(keyword)
+      return "tickets.ident_iid = #{keyword.to_i}" if keyword.match?(Gitskiff::Regex.only_number_regex)
+
+      match = keyword.upcase.match(Gitskiff::Regex::TICKET_IDENT_PREFIX)
+      return unless match
+
+      sql = "ident_types.ident_key LIKE #{connection.quote("#{match[:key]}%")}"
+      sql += " AND CAST(tickets.ident_iid AS text) LIKE #{connection.quote("#{match[:number]}%")}" if match[:number].present?
+      sql
     end
 
     # JOIN for the field-backed title (cf_title) so SQL-level title
@@ -731,15 +752,16 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   class << self
-    # Locates a repo ticket by ident, iid or id within one repo. idents are
-    # a fixed-length mix of uppercase letters and digits (see Ident), so a
-    # purely numeric identifier is unambiguously an iid/id lookup instead.
+    # Locates a repo ticket by ident ("ISSUE-12"), ident_iid or id within one
+    # repo. A purely numeric identifier is unambiguously a number lookup
+    # (GitHub's "#12" habit), falling back to the ticket id for legacy links.
     def find_by_ident_or_iid_or_id(repo_id, identifier)
-      identifier = identifier.to_s
+      identifier = identifier.to_s.strip.delete_prefix('#')
       if identifier.match?(/\A\d+\z/)
-        find_by(repo_id: repo_id.to_i, iid: identifier.to_i) || find_by(repo_id: repo_id.to_i, id: identifier.to_i)
+        where(repo_id: repo_id.to_i).find_by(ident_iid: identifier.to_i) ||
+          find_by(repo_id: repo_id.to_i, id: identifier.to_i)
       else
-        find_by(repo_id: repo_id.to_i, ident: identifier)
+        where(repo_id: repo_id.to_i).find_by_ident(identifier)
       end
     rescue RangeError => ex
       Gitskiff::AppLogger.error("#{name}##{__method__}; #{ex.class}: #{ex.message}")

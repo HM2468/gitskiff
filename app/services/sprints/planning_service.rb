@@ -40,7 +40,7 @@ module Sprints
     def sprint_groups
       team.sprints.where.not(status: 'completed')
           .order(Arel.sql("status = 'active' DESC"), Arel.sql('start_date ASC NULLS LAST'), created_at: :asc)
-          .includes(tickets: [ :ticket_state, :assignee ])
+          .includes(tickets: [ :ticket_state, :assignee, :ticket_type ])
     end
 
     def filter_state(tickets)

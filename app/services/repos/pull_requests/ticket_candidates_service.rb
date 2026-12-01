@@ -20,7 +20,7 @@ module Repos
         items = tickets.map do |ticket|
           {
             id:       ticket.id,
-            ident:    ticket.ident.presence || "##{ticket.iid}",
+            ident:    ticket.ident,
             title:    ticket.display_title,
             phase:    ticket.phase,
             finished: TicketAttributes::FINISHED_PHASES.include?(ticket.phase),
@@ -38,7 +38,7 @@ module Repos
 
       def call
         tickets = filtered_scope.limit(per_page).offset((page - 1) * per_page)
-        tickets = tickets.includes(:ticket_state, :repo, :ticket_field_values)
+        tickets = tickets.includes(:ticket_state, :repo, :ticket_field_values, :ticket_type)
 
         success(payload: { tickets: })
       end
@@ -51,7 +51,8 @@ module Repos
         scope = PullRequest.linkable_tickets_for(repo, current_user)
         query = params[:q].to_s.strip
         scope = scope.fuzzy_search(query) if query.present?
-        scope.joins(:ticket_state).order(Arel.sql(finished_last), :ident)
+        # The ident is the type's key plus the number: sort by both columns
+        scope.joins(:ticket_state, :ticket_type).order(Arel.sql(finished_last), 'ticket_types.ident_key ASC', 'tickets.ident_iid ASC')
       end
 
       # ORDER BY: open tickets (not_started / progressing) before the

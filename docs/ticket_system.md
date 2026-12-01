@@ -26,7 +26,7 @@ Ticket (field_set_id)
 
 | Table | Model | Role |
 |-------|-------|------|
-| `tickets` | `Ticket` | Universal fields: state_id, priority_id, assignee_id, author_id, team_id, repo_id, field_set_id, ident, iid, parent/root/depth, sort, comment_count, source, deleted_at. title/description live as system fields (cf_title/cf_description) exposed via same-named Ticket accessors |
+| `tickets` | `Ticket` | Universal fields: state_id, priority_id, assignee_id, author_id, team_id, repo_id, field_set_id, ident_iid (the ticket's number within its type; the ident `KEY-NUMBER` is computed from it and the type's `ident_key`, see Idents), parent/root/depth, sort, comment_count, source, deleted_at. title/description live as system fields (cf_title/cf_description) exposed via same-named Ticket accessors |
 | `ticket_types` | `TicketType` | One row per ticket type. `ticket_type` string key (e.g. `"issue"`), `is_system=true` rows are protected. Also `TicketType < TicketType` alias exists. |
 | `ticket_fields` | `TicketField` | TicketField definitions scoped to a `ticket_field_set_id`. `is_system=true` rows are immutable. `sortable` / `searchable` flags mark fields that support ORDER BY / filtering. |
 | `ticket_field_values` | `TicketFieldValue` | One row per (ticket, field). UNIQUE(ticket_id, field_id). Multi-column typed storage: `value_text`, `value_num`, `value_dt`, `value_int`, `value_bool` — each has its own index. |
@@ -220,6 +220,41 @@ What follows from this:
   the same phase in the other state set, on its default state — never into
   another phase.
 
+## Idents
+
+A ticket is referenced Jira-style, `KEY-NUMBER` (`ISSUE-12`): the key of
+its ticket type (`ticket_types.ident_key`) and the ticket's own number
+(`tickets.ident_iid`). Nothing is stored for the ident itself —
+`Ticket#ident` (the `Ident` concern) builds it from the two columns, so
+renaming a type's key relabels every one of its tickets at once and no
+ticket ever carries a stale ident. Web routes and API v2 paths use it
+(`to_param`); `#ISSUE-12` is the Markdown reference; commit messages link,
+close and comment tickets with `#ISSUE-12` or a ticket URL.
+
+- **Numbering**: `ident_iid` is allocated in a `before_create` — `MAX + 1`
+  under a transaction-scoped advisory lock on the counting scope, backstopped
+  by a partial unique index. The scope is the **team and the type** for team
+  tickets (`repo_id` 0 / NULL, `idx_tickets_team_type_ident_iid`) and the
+  **repository and the type** for repo issues (`repo_id > 0`,
+  `idx_tickets_repo_type_ident_iid`). Soft-deleted tickets keep their
+  number; only a permanently deleted top ticket frees its number. A raw
+  `insert_all` bypasses the hook — give the number explicitly.
+- **Lookups** (class methods on `Ticket`, chainable relations):
+  `where_idents([…])` / `where_ident` / `find_by_ident` join the owning type
+  and match the `(ident_key, ident_iid)` pairs in SQL; `Ticket.parse_ident`
+  returns `[key, number]` (case-insensitive, a leading `#` tolerated) or
+  nil. Never query an ident with `where(ident:)` — there is no such column.
+- **Repo issues and `#12`**: `Ticket.find_by_ident_or_iid_or_id(repo_id, …)`
+  resolves a numeric reference to the number first, then to the legacy id.
+- **Search**: `Ticket.fuzzy_search` matches a type key or ident prefix
+  (`ISSUE`; `ISSUE-1` → ISSUE-1, ISSUE-10 … ISSUE-19, ISSUE-100 …) and a
+  bare number (`#123`: number 123 of every type), OR-ed with the title
+  substring match; `Search::Query` keeps a bare key a word search.
+- **Shapes** live in `Gitskiff::Regex` (`TICKET_IDENT_KEY`, `TICKET_IDENT`,
+  `TICKET_IDENT_PATTERN`, `TICKET_IDENT_QUERY`, `TICKET_IDENT_PREFIX`) — the
+  one source for the model validation, Markdown references, commit-message
+  parsing, comment linking and search.
+
 ## Repository binding and pull request links
 
 A ticket belongs to **one repository at most** (`tickets.repo_id`, `0` =
@@ -372,7 +407,7 @@ Team tickets (title + description) are full-text searchable through the `ticket_
 
 - **Write path**: `TicketFieldValue` `after_save` / `after_destroy` callbacks (only rows whose field_key is `cf_title` / `cf_description`) re-upsert the snapshot via `Search::TicketIndexer` in the same transaction — covering Web, inline, API and MCP writes. The upsert is a no-op when title/body/team are unchanged (`IS DISTINCT FROM` guard), and destroying the ticket cascades the snapshot row (FK). Personal-repo issues (`team_id = 0`) are not indexed.
 - **Repair path**: writes that bypass callbacks (`insert_all`, `update_columns`, seeds) are covered by `bin/rails search:tickets:backfill[team_id]` — batched, idempotent, resumable; no argument backfills every team.
-- **Query path**: `Search::Query.new(q, ticket: true)` classifies input into `:none` / `:ident` / `:substring` / `:fulltext`. `:fulltext` (English) goes through `Search::Tickets::FullTextService`, which joins the snapshot on an exact-phrase tsquery (`Query#tsquery_sql`: lexemes in the query's order with the original word gaps, stop words skipped but their positions counted, stemming applied — `How MCP works` matches the same wording, never the same words scattered across a ticket) on top of the caller's policy-scoped relation — relevance-ordered (`ts_rank_cd`, title weight A before description weight B), with an explicit user sort kept and relevance as tiebreaker. CJK and stop-word-only queries, `#123` / identifier input, recycle-bin and personal-repo / cross-team lists keep the previous title substring / ident-prefix behavior. Lists never select the rank expression, so counts stay plain `COUNT(*)`.
+- **Query path**: `Search::Query.new(q, ticket: true)` classifies input into `:none` / `:ident` / `:substring` / `:fulltext`. `:fulltext` (English) goes through `Search::Tickets::FullTextService`, which joins the snapshot on an exact-phrase tsquery (`Query#tsquery_sql`: lexemes in the query's order with the original word gaps, stop words skipped but their positions counted, stemming applied — `How MCP works` matches the same wording, never the same words scattered across a ticket) on top of the caller's policy-scoped relation — relevance-ordered (`ts_rank_cd`, title weight A before description weight B), with an explicit user sort kept and relevance as tiebreaker. CJK and stop-word-only queries, `#123` / ident input (`Ticket.fuzzy_search`: number, type key or ident prefix OR-ed with title substrings — see Idents), recycle-bin and personal-repo / cross-team lists keep the title substring / ident-prefix behavior. Lists never select the rank expression, so counts stay plain `COUNT(*)`.
 - **Hit feedback**: while a `q` is active the list marks where each row matched (`Search::Tickets::Headlines`, one snapshot fetch for the current page): the title with its hits marked, plus the one line of the description holding the hits when the match lives there; hits are the query phrase as a whole (`Search::Highlight::Phrase`, the same rule KB search uses — `git-hook` marks as one span), and substring queries mark the literal text. The row link carries `?q=`, and the ticket show page marks the phrase in the description with the shared `search-highlight` Stimulus controller (the same one KB documents use) and scrolls the first hit into view. The list also shows a result count and a dedicated no-match empty state.
 
 ## System TicketField Protection

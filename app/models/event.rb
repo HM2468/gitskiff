@@ -283,11 +283,15 @@ class Event < ActiveRecord::Base
       events.recent
     end
 
+    # Preloads +associations+ on the events; ticket targets always get their
+    # ticket_type (the ident a serialized ticket shows is computed from it)
+    # and team, plus whatever +options[:ticket]+ names.
     def preload_data(events, associations, options = {})
       ActiveRecord::Associations::Preloader.new(records: events, associations:).call
 
-      if options[:ticket] && events.present?
-        ActiveRecord::Associations::Preloader.new(records: events.select(&:ticket?), associations: options[:ticket]).call
+      tickets = events.select(&:ticket?)
+      if tickets.present?
+        ActiveRecord::Associations::Preloader.new(records: tickets, associations: Array(options[:ticket]) | %i[ticket_type team]).call
       end
 
       events

@@ -11,7 +11,7 @@ module Search
       @text = raw.to_s.strip.first(MAX_LENGTH)
       @mode = if text.blank?
         :none
-              elsif ticket && text.match?(/\A(?:#\d+|#?[A-Z][A-Z0-9]{5}|[A-Za-z][\w]*-\d+)\z/)
+              elsif ticket && text.match?(Gitskiff::Regex::TICKET_IDENT_QUERY)
         :ident
               elsif text.match?(CJK)
         :substring

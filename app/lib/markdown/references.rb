@@ -4,18 +4,19 @@ module Markdown
   # Turns references in prose into links:
   #
   #   @username / @name   a user (team members also by remark or name)
-  #   #B2KXTM             a ticket by ident: in the team (viewer must be a member),
-  #   #12                 or by ident / iid in a personal repo
+  #   #ISSUE-12           a ticket by ident: in the team (viewer must be a member),
+  #   #12                 or by number in a personal repo
   #   !3                  a pull request of the repo, by iid
   #   commit:1a2b3c4      a commit of the repo
   #
   # Unknown targets stay plain text. Lookups are memoized per render.
   class References
+    TICKET_IDENT = Gitskiff::Regex::TICKET_IDENT
     PATTERN = /
       (?<![\p{Word}@.\/#!&:])                       # not glued to a word, path or entity
       (?:
         @(?<user>\p{Word}(?:[\p{Word}.\-]*\p{Word})?)
-        |\#(?<ticket>[A-Z0-9]{#{Ident::IDENT_LENGTH}}|\d+)
+        |\#(?<ticket>#{TICKET_IDENT}|\d+)
         |!(?<pull>\d+)
         |commit:(?<commit>\h{7,40})
       )
@@ -58,7 +59,7 @@ module Markdown
 
     def ticket(id)
       if team
-        team.tickets.find_by(ident: id) if team.member(current_user)
+        team.tickets.find_by_ident(id) if team.member(current_user)
       elsif repo
         Ticket.find_by_ident_or_iid_or_id(repo.id, id)
       end

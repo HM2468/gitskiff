@@ -41,6 +41,6 @@ module Api::V2::Repos::IssueScoped
   end
 
   def find_issue(ident)
-    @repo.issues.active.includes(*Api::V2::Teams::TicketsController::DETAIL_INCLUDES).find_by(ident:)
+    @repo.issues.active.includes(*Api::V2::Teams::TicketsController::DETAIL_INCLUDES).find_by_ident(ident)
   end
 end

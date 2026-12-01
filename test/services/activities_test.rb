@@ -216,10 +216,11 @@ class ActivitiesTest < ActiveSupport::TestCase
   def raw_ticket(team: nil, at: Time.utc(2026, 11, 14, 2))
     states = TicketStateSet.create!(name: "States #{SecureRandom.hex(4)}")
     priorities = TicketPrioritySet.create!(name: "Priorities #{SecureRandom.hex(4)}")
-    type = TicketType.insert_all!([ { name: 'Task', type_name: SecureRandom.hex(4),
+    type = TicketType.insert_all!([ { name: 'Task', type_name: SecureRandom.hex(4), ident_key: SecureRandom.hex(4).upcase[0, 5],
       ticket_state_set_id: states.id, ticket_priority_set_id: priorities.id } ]).rows.first.first
+    # insert_all skips the before_create hook, so the number is given explicitly
     id = Ticket.insert_all!([ { repo_id: team ? 0 : @repo.id, team_id: team&.id || 0,
-      author_id: @user.id, updated_by_id: @viewer.id, field_set_id: type, ident: SecureRandom.hex(4),
+      author_id: @user.id, updated_by_id: @viewer.id, field_set_id: type, ident_iid: 1,
       created_at: at, updated_at: at } ]).rows.first.first
     Ticket.find(id)
   end

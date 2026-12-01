@@ -114,8 +114,8 @@ module PullRequestTickets
     # A link made from the sidebar is not mentioned in the old body, so it
     # never lands in old_ids and survives a body edit; only links the old
     # body mentioned and the new one no longer does are removed.
-    new_ids = linkable_tickets(current_user).where(ident: new_idents.uniq).pluck(:id)
-    old_ids = related_tickets.where(ident: old_idents).pluck(:id)
+    new_ids = linkable_tickets(current_user).where_idents(new_idents.uniq).pluck(:id)
+    old_ids = related_tickets.where_idents(old_idents).pluck(:id)
     add_ids    = new_ids - old_ids
     remove_ids = old_ids - new_ids
 

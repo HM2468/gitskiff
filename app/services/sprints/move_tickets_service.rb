@@ -35,7 +35,7 @@ module Sprints
     # A single moved ticket is named (every planning page move is one ticket);
     # a batch only counts, like before
     def message_for(ids, moved, target)
-      ident = ids.one? && moved == 1 && team.tickets.active.where(id: ids.first).pick(:ident)
+      ident = ids.one? && moved == 1 && team.tickets.active.find_by(id: ids.first)&.ident
       return I18n.t('sprints.planning.moved', count: moved) unless ident
 
       if target

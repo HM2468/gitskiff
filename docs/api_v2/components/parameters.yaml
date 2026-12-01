@@ -74,16 +74,18 @@ TicketIdent:
   name: ident
   in: path
   required: true
-  description: Ticket ident (`ident` in Ticket)
+  description: Ticket ident (`ident` in Ticket) — the key of its ticket type and its number, e.g. `ISSUE-12` (case-insensitive)
   schema:
     type: string
+    pattern: '^[A-Za-z][A-Za-z0-9]{1,4}-[0-9]+$'
 IssueIdent:
   name: ident
   in: path
   required: true
-  description: Issue ident (`ident` in Ticket)
+  description: Issue ident (`ident` in Ticket) — the key of its ticket type and its number, e.g. `REPO-12` (case-insensitive)
   schema:
     type: string
+    pattern: '^[A-Za-z][A-Za-z0-9]{1,4}-[0-9]+$'
 WikiSortId:
   name: sort_id
   in: path

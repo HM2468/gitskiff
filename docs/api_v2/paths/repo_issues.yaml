@@ -36,8 +36,10 @@
           (stemming applies) — ranked by relevance (title matches first);
           personal-repository issues match titles only. CJK and
           stop-word-only queries fall back to case-insensitive title
-          substrings; `#123` or an identifier prefix matches ticket
-          identifiers. Maximum 200 characters.
+          substrings; `#123` (the number, of every type), a type key or an
+          ident prefix (`ISSUE`, `ISSUE-1` — also ISSUE-10 … ISSUE-19)
+          matches ticket identifiers, each OR-ed with the title substrings.
+          Maximum 200 characters.
         schema:
           type: string
       - $ref: '#/components/parameters/Page'

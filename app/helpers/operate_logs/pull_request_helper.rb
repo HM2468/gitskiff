@@ -135,7 +135,7 @@ module OperateLogs::PullRequestHelper
       link_to_url "#{ticket.team.name} Ticket #{ticket.ident}", ticket_page_path(ticket)
     else
       # A personal repository's issue: "owner/repo #12"
-      link_to_url "#{ticket.repo.path_with_namespace} ##{ticket.ident.presence || ticket.iid}", ticket_page_path(ticket)
+      link_to_url "#{ticket.repo.path_with_namespace} ##{ticket.ident}", ticket_page_path(ticket)
     end
   end
 

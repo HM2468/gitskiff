@@ -7,7 +7,7 @@ module TicketsHelper
     return {} if ticket.blank?
     {
       id: ticket.id,
-      iid: ticket.iid,
+      ident_iid: ticket.ident_iid,
       ident: ticket.ident,
       title: html_escape(ticket.display_title),
       path: repo_ticket_path(ticket.repo, ticket)

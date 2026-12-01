@@ -12,23 +12,27 @@ module Gitskiff
         '[Cc]omment|[Rr]eply'
     ].join('|').freeze
 
-    TICKET_IDENT = '(?:#|[a-zA-Z]+:\/\/[0-9a-zA-Z_\.\:]+(\/[0-9a-zA-Z_\-\/]+){1,7}(\/tickets)*(\?\S*(id|ticket_id|ticket)\=|\/))(?<ident>[A-Z]+[A-Z0-9]+)\S*'.freeze
+    # A ticket reference: "#ISSUE-12", or the ident closing a ticket URL
+    # (…/tickets/ISSUE-12, …/tickets?id=ISSUE-12); the ident shape is
+    # Gitskiff::Regex::TICKET_IDENT
+    TICKET_IDENT = '(?:#|[a-zA-Z]+:\/\/[0-9a-zA-Z_\.\:]+(\/[0-9a-zA-Z_\-\/]+){1,7}(\/tickets)*(\?\S*(id|ticket_id|ticket)\=|\/))(?<ident>' \
+                   "#{Gitskiff::Regex::TICKET_IDENT.source})\\S*".freeze
     TICKET_IDENTS = "(?<idents>((#{TICKET_IDENT})\\s*)+)".freeze
     TICKET_COMMAND_REGEX = "(?<command>#{COMMANDS})".freeze
     TICKET_STATE_TO = '(?<state_to>state(\s+|_|-)to|(状态)?(变|更改|修改|变更|更新)(为)?)'.freeze
 
-    # "Link #IAAA,
-    # link https://example.com/team/repo/tickets/IBBB,
-    # close https://example.com/team/home/tickets?id=ICCC&a=b,
-    # close #IDDD,
-    # comment #IEEE"
+    # "Link #ISSUE-12,
+    # link https://example.com/team/repo/tickets/BUG-3,
+    # close https://example.com/team/home/tickets?id=FEAT-4&a=b,
+    # close #QUEST-5,
+    # comment #CHORE-6"
     #
     # {
-    #   link: ['IAAA', 'IBBB'],
-    #   close: ['ICCC', 'IDDD'],
-    #   comment: ['IEEE'],
-    #   custom_command_working: [#IIII],
-    #   custom_command_completed: [#IJJJ]
+    #   link: ['ISSUE-12', 'BUG-3'],
+    #   close: ['FEAT-4', 'QUEST-5'],
+    #   comment: ['CHORE-6'],
+    #   custom_command_working: [#REPO-7],
+    #   custom_command_completed: [#REPO-8]
     # }
     #
     def tickets_by_message(message, ticket_states)

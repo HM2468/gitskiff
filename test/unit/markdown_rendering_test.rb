@@ -8,7 +8,8 @@ require 'nokogiri'
 require 'rouge'
 require 'sanitize'
 require 'yaml'
-require_relative '../../app/models/concerns/ident'
+# references.rb builds its ticket pattern from the shared ident definitions
+require_relative '../../lib/gitskiff/regex'
 
 %w[text_nodes autolink code_blocks media front_matter repo_links references external_links sanitizer renderer].each do |name|
   require_relative "../../app/lib/markdown/#{name}"

@@ -14,6 +14,6 @@ module CommitLinkTicket
     end
     return [] if idents.blank?
 
-    linkable_tickets(user || updated_by).where(ident: idents.uniq).ids
+    linkable_tickets(user || updated_by).where_idents(idents.uniq).ids
   end
 end

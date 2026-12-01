@@ -37,7 +37,7 @@ module EventBus
           comment.target.try(:iid)
         end
 
-        # Tickets are referenced by ident ("#C9XG5A"), not iid
+        # Tickets are referenced by ident ("#ISSUE-12"), not iid
         def target_ident(comment)
           comment.target.try(:ident) if comment.for_ticket?
         end
