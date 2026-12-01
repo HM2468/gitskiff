@@ -6,6 +6,7 @@ module PullRequests
 
     before_action :authenticate_user!
     before_action :set_comment, only: %i[update destroy]
+    before_action :load_target_pull_request, only: :create
 
     def create
       permitted = comment_params
@@ -61,14 +62,29 @@ module PullRequests
       @comment = Comment.find(params[:id])
     end
 
+    # A comment always lands on a pull request of this repository the user may
+    # comment on: the target never comes from the request's target_type, and a
+    # reply or a diff position must belong to that same pull request.
+    def load_target_pull_request
+      @pull_request = @repo.pull_requests.find_by(id: params.dig(:comment, :target_id))
+      return render_404 unless @pull_request
+      return render_403 unless can?(current_user, :create_comment, @pull_request)
+
+      reply_id = params.dig(:comment, :reply_id)
+      render_404 if reply_id.present? && !Comment.exists?(id: reply_id, target: @pull_request)
+
+      position_id = params.dig(:comment, :diff_position_id)
+      render_404 if !performed? && position_id.present? && !@pull_request.diff_positions.exists?(id: position_id)
+    end
+
     def comment_params
       {
         comment: params.require(:comment)
-                       .permit(:body, :target_id, :target_type, :reply_id, :diff_position_id,
+                       .permit(:body, :reply_id, :diff_position_id,
                                diff_position_attributes: %i[new_path old_path new_line old_line
                                                             base_sha start_sha head_sha])
                        .to_h
-                       .merge(repo_id: @repo.id)
+                       .merge(repo_id: @repo.id, target: @pull_request)
       }
     end
   end

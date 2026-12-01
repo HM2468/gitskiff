@@ -140,6 +140,38 @@ class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
     refute position.reload.resolved_state
   end
 
+  # --- comment targets ------------------------------------------------------
+
+  # The comment endpoint only writes on a pull request of the repository in
+  # the URL: another repository's pull request, a ticket target and a reply
+  # to another pull request's comment are all refused
+  def test_comments_cannot_target_another_pull_request_or_a_ticket
+    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest comment target')
+    other_repo = IntegrationTests::Fixtures.create_repo(team, path: 'pr-web-comment-other', user: administrator)
+    other_pull = IntegrationTests::Fixtures.pull_request(other_repo, user: administrator, title: 'itest other pull')
+    ticket = IntegrationTests::Fixtures.ticket(team:, user: administrator, title: 'itest comment ticket')
+    base = "/#{repo.path_with_namespace}/comments"
+
+    sign_in alice
+    assert_no_difference -> { Comment.count } do
+      post base, params: { comment: { body: 'x', target_id: other_pull.id, target_type: 'PullRequest' } }, as: :json
+      assert_response :not_found
+      post base, params: { comment: { body: 'x', target_id: ticket.id, target_type: 'Ticket' } }, as: :json
+      assert_response :not_found
+    end
+
+    post base, params: { comment: { body: 'itest root', target_id: pull.id, target_type: 'Ticket' } }, as: :json
+    assert_response :success
+    created = Comment.order(:id).last
+    assert_equal [ 'PullRequest', pull.id ], [ created.target_type, created.target_id ], 'target_type is ignored'
+
+    foreign = Comment.create!(target: other_pull, author: administrator, body: 'itest foreign', repo_id: other_repo.id)
+    assert_no_difference -> { Comment.count } do
+      post base, params: { comment: { body: 'x', target_id: pull.id, reply_id: foreign.id } }, as: :json
+      assert_response :not_found
+    end
+  end
+
   private
 
   # An inline comment thread written by alice on her own pull request

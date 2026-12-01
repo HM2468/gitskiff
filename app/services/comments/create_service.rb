@@ -9,6 +9,13 @@ module Comments
       comment = Comment.new(params[:comment])
       comment.repo = repo if repo.present?
 
+      # Defense in depth: a repository's comment targets one of its own
+      # pull requests or issues
+      if repo.present? && comment.target.respond_to?(:repo_id) && comment.target.repo_id != repo.id
+        comment.errors.add(:base, 'Comment target does not belong to this repository')
+        return comment
+      end
+
       if reply_id > 0
         root = Comment.find_by(id: reply_id)
         unless root
