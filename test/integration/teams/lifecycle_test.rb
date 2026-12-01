@@ -69,6 +69,19 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
     assert_includes TeamPolicy::Scope.new(bob, team).resolve_repos.ids, hidden.id
   end
 
+  # A role that reads tickets locally only (no global bit) lists every team
+  # ticket — bound to a repository or not — as it may open each of them
+  def test_a_local_ticket_reader_lists_unbound_tickets
+    team = IntegrationTests::Fixtures.create_team('itest-team-tickets')
+    role = team.team_roles.create!(name: "itest ticket reader #{SecureRandom.hex(3)}", description: 'tickets, local read',
+                                   permissions_1: 0b1, permissions_2: 0)
+    team.team_members.create!(user_id: bob.id, role_id: role.id, active: true)
+    ticket = IntegrationTests::Fixtures.ticket(team:, user: administrator, title: 'itest unbound ticket')
+
+    assert TicketPolicy.new(bob, ticket).read?
+    assert_includes TeamPolicy::Scope.new(bob, team.reload).resolve_tickets.ids, ticket.id
+  end
+
   def test_transfer_changes_owner_and_preserves_the_previous_owner_as_manager
     team = IntegrationTests::Fixtures.create_team(
       'itest-team-transfer', members: { bob => TeamRole::MANAGER }

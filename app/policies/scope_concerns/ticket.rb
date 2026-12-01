@@ -2,11 +2,13 @@ module ScopeConcerns
   module Ticket
     extend ActiveSupport::Concern
     included do
+      # A team ticket belongs to the team whether bound to a repository or not,
+      # so a role that reads tickets lists all of them — the same rule as a
+      # single ticket (TicketPolicy -> TeamPolicy#read_ticket!)
       def resolve_tickets
-        team_tickets = @team.tickets.active
-        return team_tickets if member_role && member_role.global_read_ticket?
-        return ::Ticket.none unless member_role && member_role.read_ticket?
-        team_tickets.where(repo_id: resolve_repo_ids)
+        return ::Ticket.none unless member_role && (member_role.read_ticket? || member_role.global_read_ticket?)
+
+        @team.tickets.active
       end
 
       def resolve_my_tickets
