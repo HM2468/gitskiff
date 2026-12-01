@@ -10,17 +10,6 @@ module TicketsHelper
     [ readable, pull_requests.size - readable.size ]
   end
 
-  def tickets_filter
-    {
-      all: 'all',
-      open: 'open',
-      closed: 'closed',
-      started: 'started',
-      approved: 'approved',
-      merged: 'merged'
-    }
-  end
-
   # The team ticket page for a team ticket (bound to a repository or not),
   # the repository's issue page for a personal-repository issue — same rule
   # as TicketRoutesHelper#ticket_page_path
