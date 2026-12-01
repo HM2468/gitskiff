@@ -85,6 +85,10 @@ module Gitskiff
     # One reference (captures :ident), and a link / relate command with its references
     COMMIT_TICKET_REFERENCE = Regexp.new(COMMIT_TICKET_REF)
     COMMIT_LINK_TICKETS     = Regexp.new("#{COMMIT_LINK_COMMAND}#{COMMIT_COMMAND_GAP}#{COMMIT_TICKET_REFS}")
+    # A commit message opening with a ticket ident in brackets ("[ISSUE-12]
+    # Fix the login redirect"): the ticket a push links the commit to when
+    # the repository's commit_ticket_link_enabled switch is on
+    COMMIT_TICKET_PREFIX = /\A\[(?<ident>#{TICKET_IDENT_KEY}-\d+)\]/
     # "re !3", "comment !3, !4 and !5" (Gitskiff::PullRequestExtractor)
     COMMIT_PULL_REQUEST_COMMENT = /((?:[Rr][Ee]|[Cc]omment) +(?:(?:pullrequst? +)?!\d+(?:(?:, *| +and +)?))+)/
 

@@ -377,7 +377,7 @@ module Tickets
 
       query = Search::Query.new(search_text, ticket: true)
       if query.mode == :ident
-        Search::Tickets::ListFilter.exact_ident(tickets, query.text)
+        tickets.exact_ident_search(query.text)
       elsif query.mode == :fulltext && belongs_to.is_a?(Team)
         # The sort was already applied above; an explicit user sort survives,
         # the default sort yields to relevance.

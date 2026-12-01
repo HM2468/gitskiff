@@ -408,7 +408,7 @@ class RepoSettingsController < RepoResourceController
     params.require(:repo).permit(
       :issue_enabled, :pr_enabled, :wiki_enabled,
       :squash_enabled, :rebase_enabled,
-      :readonly_enabled, :web_edit_enabled, :pr_close_issue_enabled,
+      :readonly_enabled, :web_edit_enabled, :commit_ticket_link_enabled,
       :forbid_force_push, :outdate_pr_rereview
     )
   end

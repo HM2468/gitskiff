@@ -2,7 +2,9 @@
 
 module Gitskiff
   # Ticket commands in commit messages; the pattern pieces are
-  # Gitskiff::Regex::COMMIT_*.
+  # Gitskiff::Regex::COMMIT_*. Only explicit commands count: a bare ident
+  # in the message links nothing (linking by mention is the repository's
+  # "[ISSUE-12] …" prefix switch, Git::ProcessCommitMessagesJob).
   class TicketExtractor
     # "Link ISSUE-12,
     # link https://example.com/team/repo/tickets/BUG-3,
@@ -30,9 +32,8 @@ module Gitskiff
           match[:command].downcase.to_sym
                   elsif match[:state_to].present?
           "state_to_#{match[:state_title]}"
-                  else
-          :link
                   end
+        next unless command
 
         if match[:idents].present?
           result[command] ||= []

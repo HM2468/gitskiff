@@ -6,16 +6,16 @@ module Repos
       AC = OperateLogs::ActionCode
 
       TOGGLE_MAP = {
-        squash_enabled:         AC::REPO_TOGGLE_SQUASH,
-        rebase_enabled:         AC::REPO_TOGGLE_REBASE,
-        pr_enabled:             AC::REPO_TOGGLE_PR,
-        wiki_enabled:           AC::REPO_TOGGLE_WIKI,
-        issue_enabled:          AC::REPO_TOGGLE_ISSUE,
-        forbid_force_push:      AC::REPO_TOGGLE_FORBID_PUSH,
-        readonly_enabled:       AC::REPO_TOGGLE_READONLY_FILES,
-        web_edit_enabled:       AC::REPO_TOGGLE_WEB_EDIT,
-        pr_close_issue_enabled: AC::REPO_TOGGLE_PR_CLOSE_ISSUE,
-        outdate_pr_rereview:    AC::REPO_TOGGLE_PR_REREVIEW
+        squash_enabled:             AC::REPO_TOGGLE_SQUASH,
+        rebase_enabled:             AC::REPO_TOGGLE_REBASE,
+        pr_enabled:                 AC::REPO_TOGGLE_PR,
+        wiki_enabled:               AC::REPO_TOGGLE_WIKI,
+        issue_enabled:              AC::REPO_TOGGLE_ISSUE,
+        forbid_force_push:          AC::REPO_TOGGLE_FORBID_PUSH,
+        readonly_enabled:           AC::REPO_TOGGLE_READONLY_FILES,
+        web_edit_enabled:           AC::REPO_TOGGLE_WEB_EDIT,
+        commit_ticket_link_enabled: AC::REPO_TOGGLE_COMMIT_TICKET_LINK,
+        outdate_pr_rereview:        AC::REPO_TOGGLE_PR_REREVIEW
       }.freeze
 
       def call

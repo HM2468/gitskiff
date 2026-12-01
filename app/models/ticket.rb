@@ -769,6 +769,10 @@ class Ticket < ActiveRecord::Base
     end
   end
 
+  # Commit-message commands (Git::ProcessCommitMessagesJob); public, the
+  # private section above ends here
+  public
+
   def close_by_commit(current_user, commit_id, message, repo_id)
     return comment_by_commit(current_user, commit_id, message, repo_id) if phase_resolved?
 
@@ -788,6 +792,8 @@ class Ticket < ActiveRecord::Base
       after_change_value: "#{repo_id}-#{commit_id}"
     )
   end
+
+  private
 
   def expire_cache_for_repo
     repo.expire_count_cache(RepoCounterCache::OPENED_ISSUES_KEY) if repo.present?

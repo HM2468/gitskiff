@@ -6,7 +6,7 @@
 #
 #  id                 :integer          not null, primary key
 #  archived           :boolean          default(FALSE), not null
-#  bits               :integer          default(827), not null
+#  bits               :integer          default(315), not null
 #  come_from          :string
 #  default_branch     :string
 #  description        :text
@@ -96,7 +96,9 @@ class Repo < ActiveRecord::Base
                   2 ** 6 => :forbid_force_push,
                   2 ** 7 => :readonly_enabled,
                   2 ** 8 => :web_edit_enabled,
-                  2 ** 9 => :pr_close_issue_enabled,
+                  # On push, link a commit to the ticket its message opens with
+                  # ("[ISSUE-12] …", Git::ProcessCommitMessagesJob); off by default
+                  2 ** 9 => :commit_ticket_link_enabled,
                   # Reviews count only for the head they were given against
                   # (PrReviewable#review_verdicts)
                   2 ** 10 => :outdate_pr_rereview

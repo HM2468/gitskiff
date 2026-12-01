@@ -73,6 +73,11 @@ class RegexTest < Minitest::Test
     assert_equal %w[ISSUE-1 BUG-3], message.scan(Gitskiff::Regex::COMMIT_TICKET_REFERENCE).flatten
     assert_match Gitskiff::Regex::COMMIT_LINK_TICKETS, 'related ISSUE-7'
     refute_match Gitskiff::Regex::COMMIT_LINK_TICKETS, 'close ISSUE-7'
+    prefix = Gitskiff::Regex::COMMIT_TICKET_PREFIX
+    assert_equal 'ISSUE-12', '[ISSUE-12] Fix the login redirect'[prefix, 'ident']
+    [ 'Fix [ISSUE-12]', ' [ISSUE-12] Fix', '[issue-12] Fix', 'ISSUE-12 Fix', '[ISSUE-12 ] Fix' ].each do |message|
+      assert_nil message[prefix, 'ident'], message
+    end
     assert_equal [ [ 're !3 and !4, ' ], [ 'comment !5' ] ], 're !3 and !4, comment !5'.scan(Gitskiff::Regex::COMMIT_PULL_REQUEST_COMMENT)
   end
 

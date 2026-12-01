@@ -48,6 +48,19 @@ module Ident
       where_ident(ident).first
     end
 
+    # The tickets of this relation a search box entry names exactly — the
+    # Search::Query :ident shape (Gitskiff::Regex::TICKET_IDENT_QUERY): a
+    # full ident in any case, "#" optional ("ISSUE-12", "#issue-12"), or a
+    # number after "#" ("#12": that number of every ticket type of the
+    # relation). Anything else matches nothing.
+    def exact_ident_search(text)
+      text = text.to_s.strip
+      return none unless text.match?(Gitskiff::Regex::TICKET_IDENT_QUERY)
+
+      number = text.delete_prefix('#')
+      number.match?(Gitskiff::Regex::ONLY_DIGITS) ? where(ident_iid: number.to_i) : where_ident(text)
+    end
+
     # Next number of a counting scope ({ team_id: } or { repo_id: }) and type.
     # MAX + 1 under a transaction-scoped advisory lock on the scope: every
     # create of the same scope takes the lock, so two of them never read the

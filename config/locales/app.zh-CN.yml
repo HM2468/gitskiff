@@ -2340,6 +2340,9 @@ zh-CN:
         title_placeholder: 例如：CI 服务器
         toggle_success: 部署密钥已更新。
       features:
+        commit_ticket_link: 从提交信息关联工单
+        commit_ticket_link_hint: 推送时，提交信息以方括号包裹的工单编号开头（如「[ISSUE-12] 修复登录跳转」）的提交会自动关联到该工单。只关联本仓库所属团队的工单（个人仓库为本仓库的
+          Issue）。
         description: 开启或关闭仓库的功能，每个开关改动后立即生效。
         feature_disabled_flash: '"%{feature}" 已关闭。'
         feature_enabled_flash: '"%{feature}" 已开启。'
@@ -2350,8 +2353,6 @@ zh-CN:
         outdate_pr_rereview: 新提交后需要重新评审
         outdate_pr_rereview_hint: 评审只对给出时的提交有效：有新的推送（包括 rebase、合并目标分支）后，所有评审人需要重新评审。切换后立即作用于进行中的
           Pull Request。
-        pr_close_issue: PR 自动关闭 Issue
-        pr_close_issue_hint: Pull Request 合并后自动关闭关联的 Issue。
         pull_requests: Pull Request
         pull_requests_hint: 启用该仓库的 Pull Request 功能。
         readonly: 只读文件

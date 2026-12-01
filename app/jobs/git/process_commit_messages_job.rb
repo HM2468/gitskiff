@@ -50,19 +50,14 @@ class Git::ProcessCommitMessagesJob < ApplicationJob
   end
 
   def process_commit_messages_tickets(user, commit)
+    link_prefixed_ticket(user, commit) if repo.commit_ticket_link_enabled?
     modified_msg = commit.safe_message
 
     ticket_states ||= repo.team_scoped? ? repo.team.ticket_states : TicketState.default_states
     tickets_obj = Gitskiff::TicketExtractor.new.tickets_by_message(modified_msg, ticket_states)
     close_tickets = []
     tickets_obj.each do |key, value|
-      tickets = if repo.team_scoped?
-                  repo.team.tickets.where_idents(value)
-                else
-                  repo.issues.where_idents(value)
-                end
-
-      tickets.each do |ticket|
+      repo_tickets.where_idents(value).each do |ticket|
         case key
         when :close, :closes, :closing, :closed, :fixed, :fix, :resolved
           close_tickets << ticket
@@ -78,6 +73,20 @@ class Git::ProcessCommitMessagesJob < ApplicationJob
       end
     end
     close_tickets.uniq.each { |ticket| ticket.close_by_commit(user, commit.id, commit.message, repo.id) }
+  end
+
+  # "[ISSUE-12] Fix the login redirect": the commit is linked to the ticket
+  # its message opens with, when that ident names one of the repository's
+  # tickets. Anything else in the message links nothing.
+  def link_prefixed_ticket(user, commit)
+    ident = commit.safe_message.to_s[Gitskiff::Regex::COMMIT_TICKET_PREFIX, 'ident']
+    ident && repo_tickets.find_by_ident(ident)&.link_to_commit(user, commit.id, repo.id)
+  end
+
+  # The tickets a commit of this repository may name: its team's, or a
+  # personal repository's issues
+  def repo_tickets
+    repo.team_scoped? ? repo.team.tickets : repo.issues
   end
 
   def process_commit_messages_pull_request(user, commit)

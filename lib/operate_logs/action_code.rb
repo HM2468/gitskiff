@@ -114,7 +114,7 @@ module OperateLogs
     REPO_UNARCHIVE                 = 3005
     REPO_CHANGE_PATH               = 3006
 
-    # 3010-3020: feature toggles
+    # 3010-3029: feature toggles
     REPO_TOGGLE_SQUASH             = 3010
     REPO_TOGGLE_REBASE             = 3011
     REPO_TOGGLE_PR                 = 3013
@@ -123,8 +123,8 @@ module OperateLogs
     REPO_TOGGLE_FORBID_PUSH        = 3016
     REPO_TOGGLE_READONLY_FILES     = 3017
     REPO_TOGGLE_WEB_EDIT           = 3018
-    REPO_TOGGLE_PR_CLOSE_ISSUE     = 3019
     REPO_TOGGLE_PR_REREVIEW        = 3020
+    REPO_TOGGLE_COMMIT_TICKET_LINK = 3021
 
     # KB doc (WikiEntry) action codes (4000-4099)
 

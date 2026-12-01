@@ -2561,6 +2561,11 @@ en:
         title_placeholder: e.g. CI Server
         toggle_success: Deploy key updated.
       features:
+        commit_ticket_link: Link Tickets from Commit Messages
+        commit_ticket_link_hint: On push, a commit whose message starts with a ticket
+          ident in brackets, such as "[ISSUE-12] Fix the login redirect", is linked
+          to that ticket. Only tickets of this repository's team are linked (issues
+          of this repository for a personal repository).
         description: Turn the repository's features on or off. Every switch applies
           at once.
         feature_disabled_flash: '"%{feature}" turned off.'
@@ -2574,9 +2579,6 @@ en:
           for: after a new push (including a rebase or a merge of the target branch)
           every reviewer has to review again. Switching it applies to open pull requests
           at once.'
-        pr_close_issue: Auto-close Issues via PR
-        pr_close_issue_hint: Automatically close linked issues when a pull request
-          is merged.
         pull_requests: Pull Requests
         pull_requests_hint: Enable pull requests for this repository.
         readonly: Readonly Files

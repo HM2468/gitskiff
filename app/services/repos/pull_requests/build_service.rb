@@ -20,7 +20,6 @@ module Repos
         pull_request.target_branch = resolve_target_branch
         pull_request.source_branch = resolve_source_branch
         pull_request.can_be_created = repos_and_branches_valid?
-        pull_request.close_related_ticket = repo&.pr_close_issue_enabled?
         pull_request
       end
 
