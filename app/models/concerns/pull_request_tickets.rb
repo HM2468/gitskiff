@@ -77,6 +77,8 @@ module PullRequestTickets
   def sync_related_tickets(ticket_ids, user = updated_by)
     given      = ticket_ids.map(&:to_i).uniq
     current    = related_ticket_ids
+    # The links as they are now, not as an earlier load (or sync) saw them
+    related_tickets.reset
     manageable = readable_related_tickets(user).map(&:id)
     addable    = linkable_tickets(user).where(id: given).pluck(:id)
     wanted     = (current - manageable) | (given & (manageable | addable))
