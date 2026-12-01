@@ -2,29 +2,24 @@ module ScopeConcerns
   module Repo
     extend ActiveSupport::Concern
     included do
+      # The team repos the member reads — the same rule as a single repo
+      # check (User#repo_access_level): a role that derives Reader or more
+      # reads every team repo; otherwise the public ones and those the member
+      # holds an explicit repo_members grant on
       def resolve_repo_ids
-        return team.team_repo_ids if member_role.global_read_repo?
+        return team.team_repo_ids if member_role.repo_access_level >= ::RepoMember::READER
 
         repo_ids = team.team_repo_ids(public: 'public')
-        return repo_ids unless member_role.read_repo?
-
-        repo_ids += user.repos.in_team(team).pluck(:id)
+        repo_ids += ::RepoMember.where(user_id: user.id, repo_id: team.repos.select(:id)).pluck(:repo_id)
         repo_ids.uniq
       end
 
       def resolve_repos
-        team_repos = team.repos
-        return team_repos if member_role.global_read_repo?
-        return team_repos.visibility_public unless member_role.read_repo?
-
-        team_repos.where(id: resolve_repo_ids)
+        team.repos.where(id: resolve_repo_ids)
       end
 
       def can_pr_repos
-        team_repos = team.repos
-        return team_repos if member_role.global_read_repo?
-        return team_repos.visibility_public unless member_role.read_repo?
-        team_repos.where(id: resolve_repo_ids)
+        resolve_repos
       end
     end
   end

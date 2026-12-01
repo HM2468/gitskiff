@@ -40,6 +40,35 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
     refute TeamMember.exists?(member.id)
   end
 
+  # A member leaving the team keeps nothing on its repos: grants go, and the
+  # Owner record of a repo they created passes to the team owner
+  def test_removing_a_member_revokes_their_team_repo_grants
+    team = IntegrationTests::Fixtures.create_team('itest-team-revoke', members: { bob => TeamRole::DEVELOPER })
+    created = IntegrationTests::Fixtures.create_repo(team, path: 'itest-revoke-created', user: bob)
+    granted = IntegrationTests::Fixtures.create_repo(team, path: 'itest-revoke-granted', user: administrator)
+    granted.repo_members.create!(user: bob, access_level: :maintainer, invited_by: administrator)
+    assert created.repo_members.exists?(user_id: bob.id, access_level: RepoMember::OWNER)
+
+    delete "/#{team.path}/home/members/#{team.member(bob).id}"
+    assert_response :redirect
+
+    refute RepoMember.exists?(user_id: bob.id, repo_id: [ created.id, granted.id ])
+    assert created.repo_members.exists?(user_id: team.owner_id, access_level: RepoMember::OWNER),
+           'the team owner takes over the Owner record'
+    stranger = User.find(bob.id)
+    assert_not RepoPolicy.new(stranger, created.reload).read?, 'a former member no longer reads a private team repo'
+  end
+
+  # A role that derives Reader (contractor: local read bit only) lists every
+  # team repo, as a single repo check lets it read each of them
+  def test_a_reader_role_lists_every_team_repo
+    team = IntegrationTests::Fixtures.create_team('itest-team-reader', members: { bob => TeamRole::CONTRACTOR })
+    hidden = IntegrationTests::Fixtures.create_repo(team, path: 'itest-reader-private', user: administrator)
+
+    assert RepoPolicy.new(bob, hidden).read?
+    assert_includes TeamPolicy::Scope.new(bob, team).resolve_repos.ids, hidden.id
+  end
+
   def test_transfer_changes_owner_and_preserves_the_previous_owner_as_manager
     team = IntegrationTests::Fixtures.create_team(
       'itest-team-transfer', members: { bob => TeamRole::MANAGER }
