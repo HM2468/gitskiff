@@ -258,7 +258,9 @@
 
   <%# ===== Commits panel (centered) ===== %>
   <div id="pr-panel-commits" class="hidden gs-page-container !pt-0 !pb-8">
-    <% commits_url = repo_compare_commits_path(ns, rp, from: @pull_request.target_branch, to: @pull_request.source_branch) %>
+    <%# Paged like the first page the controller rendered (PAGE_SIZE_ML), so
+        "Load more" continues exactly where the list ends %>
+    <% commits_url = repo_compare_commits_path(ns, rp, from: @pull_request.target_branch, to: @pull_request.source_branch, per_page: ApplicationController::PAGE_SIZE_ML) %>
     <div class="border border-gray-200 rounded-lg overflow-hidden"
          data-controller="compare-loader"
          data-compare-loader-url-value="<%= commits_url %>"

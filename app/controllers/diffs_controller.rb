@@ -25,14 +25,18 @@ class DiffsController < RepoResourceController
     @all_diff_files = all_diff_files
   end
 
-  # GET /:namespace/:repo_path/diffs/compare_commits?from=&to=&page=
+  # GET /:namespace/:repo_path/diffs/compare_commits?from=&to=&page=&per_page=
+  # The compare page's sidebar scrolls by PAGE_SIZE_LG; the PR Commits tab
+  # asks for its own, smaller page so its "Load more" shows sooner. A caller
+  # must pass the same per_page its first page was rendered with.
   def compare_commits
     from, to, straight = parse_compare_refs_from_params
     compare  = Git::CompareService.new(@repo).call(from, to, straight:)
     page     = page_param
+    per_page = clamp_per_page(params[:per_page], default: PAGE_SIZE_LG)
     all      = compare.commits
-    commits  = all.drop((page - 1) * PAGE_SIZE_LG).first(PAGE_SIZE_LG)
-    has_more = all.size > page * PAGE_SIZE_LG
+    commits  = all.drop((page - 1) * per_page).first(per_page)
+    has_more = all.size > page * per_page
 
     emails = commits.map(&:author_email).uniq
     commit_users = User.where(email: emails).index_by(&:email)

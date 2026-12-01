@@ -413,11 +413,13 @@ class RepoPullRequestsController < RepoResourceController
           .to_h.symbolize_keys
   end
 
+  # First page of the Commits tab; "Load more" fetches the following pages
+  # from diffs#compare_commits with the same per_page (see the show view).
   def load_pr_commits
     all_commits    = @pull_request.commits
     @total_commits = all_commits.size
-    @commits       = all_commits.first(PAGE_SIZE_LG)
-    @more_commits  = @total_commits > PAGE_SIZE_LG
+    @commits       = all_commits.first(PAGE_SIZE_ML)
+    @more_commits  = @total_commits > PAGE_SIZE_ML
     emails = @commits.map(&:author_email).uniq
     @commit_users_by_email = User.where(email: emails).index_by(&:email)
   rescue => e
