@@ -546,7 +546,8 @@ en:
       waiting: Waiting
       warning: Warning
     status: Execution status
-    summary: "Checks %{count} · Passed %{passed} · Failed %{failed} · Running %{running} · Missing %{missing}"
+    summary: Checks %{count} · Passed %{passed} · Failed %{failed} · Running %{running}
+      · Missing %{missing}
     team_bindings_hint: Each repository sets its own jobs in its settings (Repository
       settings → CI/CD jobs). Open a repository to change them.
     test_failed: Test failed (%{status}). See the delivery log below.
@@ -1009,7 +1010,7 @@ en:
           delete: Delete
           force_push: Force push
           pushed_to: Pushed to
-          total_commits: "Commits %{count}"
+          total_commits: Commits %{count}
         push_to: Pushed code to
         pushed_code: Pushed code
         pushed_to: Pushed to
@@ -1216,7 +1217,6 @@ en:
   layouts:
     header:
       create_menu:
-        new_issue: New issue
         new_repository: New repository
         new_team: New team
         new_ticket: New ticket
@@ -1614,7 +1614,7 @@ en:
       gpg_key_content_placeholder: Begins with -----BEGIN PGP PUBLIC KEY BLOCK-----
       gpg_keyid: Key ID
       gpg_new_key: New GPG key
-      gpg_subkeys: "Subkeys %{count}"
+      gpg_subkeys: Subkeys %{count}
       gpg_subtitle: Keys you add here will be used to verify your commit signatures.
       gpg_tab: GPG keys
       gpg_title: GPG keys
@@ -1659,7 +1659,7 @@ en:
     archived_notice: This repository is archived and read-only.
     blame:
       empty: This file is empty
-      lines: "Lines %{count}"
+      lines: Lines %{count}
       title: Blame
       view_file: View file
     blob:
@@ -1685,7 +1685,7 @@ en:
       filename_hint: 'Tip: type / to create in a new folder'
       filename_placeholder: Enter file name
       lfs_stored: This file is stored with Git LFS. Download it to view the contents.
-      line_count: "Lines %{count}"
+      line_count: Lines %{count}
       raw: Raw
       target_branch: Target branch
       unsupported: Cannot preview this file type
@@ -1822,7 +1822,7 @@ en:
         expand_file: Expand file
         expand_sidebar: Expand file tree
         file_renamed: File renamed without changes.
-        files_changed: "Files changed %{count}"
+        files_changed: Files changed %{count}
         layout: Layout
         loading: Loading diff…
         split: Split
@@ -1833,13 +1833,13 @@ en:
       view_all_users: View commits for all users
     compare:
       additions: "+%{count}"
-      commits_heading: "Commits %{count}"
+      commits_heading: Commits %{count}
       commits_label: commits
       compare_hint: These commits are only on the compare branch, not on the base
         branch.
       deletions: "-%{count}"
       exit_fullscreen: Exit fullscreen
-      files_changed: "Files changed %{count}"
+      files_changed: Files changed %{count}
       files_label: files
       from_label: Base
       fullscreen: Fullscreen
@@ -1969,7 +1969,7 @@ en:
       status:
         archived: Archived
       title: Repositories
-      total: "Total %{count}"
+      total: Total %{count}
       visibility:
         private: Private
         public: Public
@@ -2027,7 +2027,7 @@ en:
       most_active: Most active (30 days)
       no_activity: No push activity in the last 30 days.
       no_languages: No language data yet.
-      repo_count: "Repositories %{count}"
+      repo_count: Repositories %{count}
       summary: Overview
     pull_requests:
       cherry_pick_comment: 'CherryPick commits to branch [%{branch}](%{url})
@@ -2082,7 +2082,7 @@ en:
         unresolved_conversations: All conversations must be resolved before merging.
       index:
         closed: Closed
-        closed_count: "Closed %{count}"
+        closed_count: Closed %{count}
         empty: No pull requests found
         filter:
           author: Author
@@ -2091,7 +2091,7 @@ en:
           sort: Sort
         labels: Labels
         merged: Merged
-        merged_count: "Merged %{count}"
+        merged_count: Merged %{count}
         meta:
           approved: Approved
           by: by
@@ -2100,7 +2100,7 @@ en:
           review_required: Review required
         new_pull_request: New pull request
         open: Open
-        open_count: "Open %{count}"
+        open_count: Open %{count}
         search_placeholder: Search pull requests
         sort:
           least_recently_updated: Least recently updated
@@ -2110,9 +2110,9 @@ en:
         title: Pull Requests
       new:
         close_related_ticket: Close related tickets after merge
-        commits_count: "Commits %{count}"
+        commits_count: Commits %{count}
         description_label: Description
-        files_changed_count: "Files changed %{count}"
+        files_changed_count: Files changed %{count}
         finished_tickets: Finished
         labels_label: Labels
         labels_placeholder: Select labels
@@ -2281,7 +2281,7 @@ en:
           no_tickets: None yet
           other_repository_ticket: This ticket now belongs to "%{repo}" and is no
             longer linkable from this repository.
-          private_tickets: "Restricted work items %{count}"
+          private_tickets: Restricted tickets %{count}
           remove_label: Remove label
           remove_reviewer: Remove reviewer
           reviewed_at: Reviewed at %{sha}
@@ -2592,7 +2592,7 @@ en:
         show_more_branches: "+%{count}"
         size: Size
         title: LFS Files
-        total_objects: "Objects %{count}"
+        total_objects: Objects %{count}
         uploaded_at: Uploaded At
       members:
         access_level_label: Role
@@ -2724,7 +2724,7 @@ en:
         description: Web hooks send HTTP POST requests to your configured URL when
           events occur in this repository.
         empty: No web hooks configured.
-        events_count: "Events %{count}"
+        events_count: Events %{count}
         events_hint: Select the events that will trigger this hook.
         events_label: Events
         header_label: Header name
@@ -2960,7 +2960,7 @@ en:
       active: Active
       completed: Completed
       planned: Planned
-    ticket_count: "Work items %{count}"
+    ticket_count: Tickets %{count}
     title: Sprints
   teams:
     dashboard:
@@ -3010,14 +3010,14 @@ en:
         ticket_phases: Ticket status
         ticket_priorities: Open tickets by priority
         ticket_trend: Ticket trend
-        unassigned: "Unassigned %{count}"
+        unassigned: Unassigned %{count}
         workload: Member workload
       kpis:
-        active_members: "Active in 30 days %{count}"
-        active_repos: "Active in 30 days %{count}"
-        merged_prs: "Merged in 30 days %{count}"
+        active_members: Active in 30 days %{count}
+        active_repos: Active in 30 days %{count}
+        merged_prs: Merged in 30 days %{count}
         open_tickets: Open tickets
-        tickets_overdue: "Total %{total} · Overdue %{count}"
+        tickets_overdue: Total %{total} · Overdue %{count}
       mid_bar:
         overdue: Overdue tickets
       modules:
@@ -3090,9 +3090,9 @@ en:
         new_sub_ticket: New sub-ticket
         new_ticket: New ticket
         no_match_html: No tickets match <em><strong>%{query}</strong></em>.
-        open: "Open %{count}"
+        open: Open %{count}
         priority: Priority
-        progressing: "In progress %{count}"
+        progressing: In progress %{count}
         remove_from_sprint: Remove from sprint
         remove_from_sprint_confirm_html: Remove <em><strong>%{title}</strong></em>
           from this sprint? It returns to the backlog.
@@ -3110,7 +3110,7 @@ en:
             other: "%{count} more pull requests"
           no_description: No description provided.
           no_linked_pull_requests: No linked pull requests.
-          private_pull_requests: "Restricted pull requests %{count}"
+          private_pull_requests: Restricted pull requests %{count}
           repository_cleared: Repository binding removed.
           repository_hint: This ticket can be linked from the pull requests of "%{repo}".
           repository_none_hint: Bind the ticket to a repository to link it from pull
@@ -3122,7 +3122,7 @@ en:
         subject: Title
         type: Type
         unassigned: Unassigned
-      total: "Total %{count}"
+      total: Total %{count}
     dropdown:
       errors:
         invalid_type: Invalid search type. Supported types are user, repo, and group.
@@ -3183,7 +3183,7 @@ en:
         active: Active
         blocked: Blocked
       title: Members
-      total: "Members %{count}"
+      total: Members %{count}
       you: You
     mid_bar:
       home:
@@ -3229,8 +3229,8 @@ en:
         empty: No tickets yet.
         ident: ID
         my_tickets: My Tickets
-        open: "Open %{count}"
-        progressing: "In progress %{count}"
+        open: Open %{count}
+        progressing: In progress %{count}
         recycle_bin: Recycle Bin
         state: State
         subject: Title
@@ -3262,9 +3262,9 @@ en:
       change_path_hint: Changing the team namespace may have unintended side effects.
       danger:
         blockers:
-          kb_entries: "Knowledge base items %{count}"
-          repos: "Repositories %{count}"
-          tickets: "Work items %{count}"
+          kb_entries: Knowledge base items %{count}
+          repos: Repositories %{count}
+          tickets: Tickets %{count}
         blockers_title: 'The team can only be deleted once it is empty. Move or delete
           what is left first:'
         confirm_label_html: Type <strong>%{path}</strong> to confirm.
@@ -3414,7 +3414,7 @@ en:
         edit_role: Edit role
         in_use_error: This role is still assigned to members. Change their role before
           deleting it.
-        member_count: "Members %{count}"
+        member_count: Members %{count}
         name: Role name
         name_placeholder: e.g. QA engineer
         new_role: New role
@@ -3542,7 +3542,7 @@ en:
         field_name_required: Field name cannot be blank.
         field_value_type: Field type
         field_value_type_invalid: Choose a valid field type.
-        fields_count: "Fields %{count}"
+        fields_count: Fields %{count}
         fields_hint: Fields defined for this ticket type and their attributes.
         ident_key: Key
         ident_key_count: "%{count} / 5"
@@ -3796,7 +3796,7 @@ en:
       edited_this_page: edited this page
       last_edited: Last edited
       on_date_html: on %{date}
-      revisions: "Revisions %{count}"
+      revisions: Revisions %{count}
     rename_commit_message: Renamed "%{old}" to "%{new}"
     show:
       create_first_page: Create the first page

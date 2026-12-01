@@ -183,6 +183,8 @@ RBENV_VERSION=4.0.10 rbenv exec bundle exec i18n-tasks normalize
 
 Also check for gaps and leftovers: `bundle exec i18n-tasks missing` (keys missing in either locale) and `bundle exec i18n-tasks unused` (keys no longer referenced).
 
+**Ticket terminology — one word per language, no synonyms.** A team's ticket is **ticket / Tickets** in English and **工作项** in Chinese, in every string (labels, hints, counts, flashes, mails, notifications, API and MCP descriptions). Never introduce another word for it — no "work item", "issue", "task", "item" in English; no 工单, 事项, 任务, 议题, 问题 in Chinese — not even as a stylistic variant, since every synonym drifts further with each translation round. "Issue" / 议题 exists only for personal-repository issues and as the name of the Issue ticket type. Before adding or editing ticket strings, grep both locales (e.g. `grep -in "work item" config/locales/*.en.yml`) and keep the two languages pairwise: ticket ↔ 工作项.
+
 ### 3. Icons — `remix_icon` helper only
 Never hardcode `<i class="ri-*">` in views. Always:
 1. Register a semantic key in `app/helpers/ui_icons_helper.rb` → `REMIX_ICONS` hash (e.g. `:ticket`, `:branch`)
