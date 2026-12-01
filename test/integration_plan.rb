@@ -169,6 +169,7 @@ module IntegrationPlan
           integration/api/v1/internal/gitaly_test.rb
           jobs/git/post_receive_job_test.rb
           jobs/git/process_commit_messages_job_test.rb
+          services/tickets/commit_prefix_linker_test.rb
           services/git_api/push_validation_service_test.rb
           integration/api/v1/internal/ssh_test.rb
           integration/api/v1/internal/git_api_test.rb

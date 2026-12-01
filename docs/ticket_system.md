@@ -280,10 +280,12 @@ glued to a word, path or dash). A ticket is looked up either by its id
   text (full-text / substring, see Full-text search).
 - **Commit messages** (`Git::ProcessCommitMessagesJob`, on push): with the
   team repository's **Link Tickets from Commit Messages** switch
-  (`commit_ticket_link_enabled`, bit 2**9, off by default) a commit whose
+  (`commit_ticket_link_enabled`, bit 2**5, off by default) a commit whose
   message opens with a bracketed ident (`[ISSUE-12] Fix the login
   redirect`, `Gitskiff::Regex::COMMIT_TICKET_PREFIX`) is linked to that
-  ticket, looked up with `find_by_team_ident` in the repository's team.
+  ticket, looked up with `find_by_team_ident` in the repository's team
+  (`Tickets::CommitPrefixLinker`). Commits pushed before the switch was
+  turned on are linked by `bin/rails 'tickets:link_commit_prefixes[team/repo]'`.
   Independently of the switch,
   `Gitskiff::TicketExtractor` runs the explicit commands (`link` / `close` /
   `comment` / `state to <title>` followed by idents or ticket URLs); a bare
