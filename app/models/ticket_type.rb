@@ -6,7 +6,6 @@
 #  color                  :string(16)       default("#8C92A4"), not null
 #  icon                   :string(64)
 #  ident_key              :string(5)
-#  ident_prefix           :string(1)
 #  is_system              :boolean          default(FALSE), not null
 #  name                   :string(64)
 #  name_i18n_key          :string(128)
@@ -29,9 +28,7 @@
 #  idx_field_sets_team_name              (team_id,name) UNIQUE WHERE (team_id IS NOT NULL)
 #  idx_field_sets_team_ticket_type       (team_id,type_name) UNIQUE WHERE (team_id IS NOT NULL)
 #  idx_ticket_types_system_ident_key     (ident_key) UNIQUE WHERE ((team_id IS NULL) AND (ident_key IS NOT NULL))
-#  idx_ticket_types_system_ident_prefix  (ident_prefix) UNIQUE WHERE ((team_id IS NULL) AND (ident_prefix IS NOT NULL))
 #  idx_ticket_types_team_ident_key       (team_id,ident_key) UNIQUE WHERE ((team_id IS NOT NULL) AND (ident_key IS NOT NULL))
-#  idx_ticket_types_team_ident_prefix    (team_id,ident_prefix) UNIQUE WHERE ((team_id IS NOT NULL) AND (ident_prefix IS NOT NULL))
 #
 # Foreign Keys
 #
@@ -101,14 +98,6 @@ class TicketType < ActiveRecord::Base
   validate  :ident_key_unique_in_scope
   before_validation :normalize_ident_key
   before_validation :assign_ident_key
-
-  validates :ident_prefix, presence: true, format: { with: /\A[A-Z]\z/ }
-  validates :ident_prefix, uniqueness: { scope: :team_id, conditions: -> { where.not(team_id: nil) } },
-                           if: -> { team_id.present? }
-  validates :ident_prefix, uniqueness: { conditions: -> { where(team_id: nil) } },
-                           if: -> { team_id.blank? }
-
-  before_validation :assign_ident_prefix
 
   before_destroy :remove_core_system_fields, prepend: true
   before_destroy :guard_system
@@ -210,17 +199,6 @@ class TicketType < ActiveRecord::Base
     return unless scope.where.not(id:).exists?(ident_key:)
 
     errors.add(:ident_key, :taken)
-  end
-
-  # Auto-assigns the next free A-Z letter within this type's team scope
-  # (team_id nil is its own scope, same as the name/type_name indexes)
-  # when the caller hasn't explicitly set one. Explicit values are left
-  # alone so seeds / imports can pin a specific letter (e.g. "issue" => I).
-  def assign_ident_prefix
-    return if ident_prefix.present?
-
-    taken = self.class.where(team_id:).where.not(id:).pluck(:ident_prefix).compact.to_set
-    self.ident_prefix = ('A'..'Z').find { |letter| !taken.include?(letter) }
   end
 
   # cf_title / cf_description are system fields stamped onto EVERY type

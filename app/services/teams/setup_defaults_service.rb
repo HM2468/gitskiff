@@ -47,7 +47,6 @@ module Teams
           serial: template.serial,
           visible: template.visible,
           is_system: true,
-          ident_prefix: template.ident_prefix,
           ident_key: template.ident_key,
           ticket_state_set_id: @team.ticket_state_set_id,
           ticket_priority_set_id: @team.ticket_priority_set_id

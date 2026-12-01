@@ -236,6 +236,11 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
     refute_empty resp.json
     assert(resp.json.all? { |t| t['visible'] })
     assert(resp.json.all? { |t| t['fields'].any? { |f| f['field_key'] == 'cf_title' } }, 'every type has a title field')
+
+    # The key of a type's ticket idents, unique within the team
+    keys = resp.json.map { |t| t['ident_key'] }
+    assert(keys.all? { |key| key.match?(Gitskiff::Regex::TICKET_IDENT_KEY_PATTERN) }, 'every type carries its ident key')
+    assert_equal keys.uniq, keys, 'ident keys are unique within the team'
     resp.json.each do |type|
       keys = type['fields'].map { |f| f['api_key'] }
       assert_equal keys.uniq, keys, "api_key must be unique within #{type['type_name']}"

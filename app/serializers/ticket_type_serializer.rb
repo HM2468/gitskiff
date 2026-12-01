@@ -5,7 +5,7 @@
 class TicketTypeSerializer
   include Alba::Resource
 
-  attributes :id, :type_name, :color, :is_system, :visible, :serial, :ident_prefix,
+  attributes :id, :type_name, :color, :is_system, :visible, :serial, :ident_key,
              :ticket_state_set_id, :ticket_priority_set_id
   attribute(:name) { |o| o.display_name }
   # Semantic icon keys resolve to the raw remix class so clients can render

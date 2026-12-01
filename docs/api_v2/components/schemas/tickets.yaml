@@ -173,7 +173,7 @@ TicketType:
       type: integer
     type_name:
       type: string
-      description: Type key, e.g. `issue`, `bug`, `feature`, `question`, `chore`, `repo_issue`
+      description: Type key, e.g. `issue`, `bug`, `feature`, `vulnerability`, `chore`, `repo_issue`
     name:
       type: string
       description: Localized display name
@@ -188,8 +188,9 @@ TicketType:
       type: boolean
     serial:
       type: [integer, 'null']
-    ident_prefix:
-      type: [string, 'null']
+    ident_key:
+      type: string
+      description: Key of the type's ticket idents (`ISSUE-12` for `ISSUE`), unique within the team
     ticket_state_set_id:
       type: [integer, 'null']
     ticket_priority_set_id:
