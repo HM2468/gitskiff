@@ -1923,7 +1923,7 @@ zh-CN:
         unresolved_conversations: 合并前必须解决所有对话评论。
       index:
         closed: 已关闭
-        closed_count: "%{count} 个已关闭"
+        closed_count: "已关闭 %{count}"
         empty: 暂无合并请求
         filter:
           author: 作者
@@ -1932,7 +1932,7 @@ zh-CN:
           sort: 排序
         labels: 标签
         merged: 已合并
-        merged_count: "%{count} 个已合并"
+        merged_count: "已合并 %{count}"
         meta:
           approved: 已批准
           by: 由
@@ -1941,7 +1941,7 @@ zh-CN:
           review_required: 待审核
         new_pull_request: 新建合并请求
         open: 开启
-        open_count: "%{count} 个开启"
+        open_count: "开启 %{count}"
         search_placeholder: 搜索合并请求
         sort:
           least_recently_updated: 最久未更新

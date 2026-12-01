@@ -2100,7 +2100,7 @@ en:
         unresolved_conversations: All conversations must be resolved before merging.
       index:
         closed: Closed
-        closed_count: "%{count} Closed"
+        closed_count: "Closed %{count}"
         empty: No pull requests found
         filter:
           author: Author
@@ -2109,7 +2109,7 @@ en:
           sort: Sort
         labels: Labels
         merged: Merged
-        merged_count: "%{count} Merged"
+        merged_count: "Merged %{count}"
         meta:
           approved: Approved
           by: by
@@ -2118,7 +2118,7 @@ en:
           review_required: Review required
         new_pull_request: New pull request
         open: Open
-        open_count: "%{count} Open"
+        open_count: "Open %{count}"
         search_placeholder: Search pull requests
         sort:
           least_recently_updated: Least recently updated
