@@ -38,4 +38,26 @@ class RegexTest < Minitest::Test
     assert_match Gitskiff::Regex::CJK_SCRIPT_CHARACTER, '部署 docker'
     refute_match Gitskiff::Regex::CJK_SCRIPT_CHARACTER, 'deploy docker'
   end
+
+  def test_ticket_ident_patterns
+    key = Gitskiff::Regex::TICKET_IDENT_KEY_PATTERN
+    %w[ISSUE AB A1].each { |value| assert_match key, value }
+    %w[I ABCDEF 1AB issue].each { |value| refute_match key, value }
+
+    assert_equal %w[ISSUE 12], 'ISSUE-12'.match(Gitskiff::Regex::TICKET_IDENT_PATTERN).captures
+    assert_equal 'ISSUE-12', 'see #ISSUE-12 and BUG-3'[Gitskiff::Regex::TICKET_IDENT]
+
+    # The search query wants a number ("#12", "ISSUE-1"); a bare key is a word search
+    query = Gitskiff::Regex::TICKET_IDENT_QUERY
+    %w[#123 ISSUE-12 #ISSUE-12 issue-12].each { |value| assert_match query, value }
+    %w[ISSUE API 中文].each { |value| refute_match query, value }
+
+    # fuzzy_search matches the upper-cased text: a key — a prefix of a longer
+    # one too — with an optional number prefix (empty after a trailing dash)
+    prefix = Gitskiff::Regex::TICKET_IDENT_PREFIX
+    assert_equal %w[ISSUE 1], 'ISSUE-1'.match(prefix).captures
+    assert_equal [ 'ISS', nil ], 'ISS'.match(prefix).captures
+    assert_equal [ 'ISSUE', '' ], 'ISSUE-'.match(prefix).captures
+    assert_nil 'ISSUES'.match(prefix), 'longer than any key'
+  end
 end

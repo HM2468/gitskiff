@@ -10,6 +10,8 @@ en:
         author_email_suffix: Email suffix
         commit_message_regex: Regex pattern
         max_file_size: File size limit
+      ticket_type:
+        ident_key: Ticket key
       web_hook:
         auth_config: HMAC settings
         auth_header: Header name
@@ -71,6 +73,12 @@ en:
               completed: cannot be a completed sprint
               not_available: cannot be scheduled into a sprint
               not_in_team: must be a sprint of the ticket's team
+        ticket_type:
+          attributes:
+            ident_key:
+              invalid: must be 2–5 characters, start with a letter and use uppercase
+                letters and digits only
+              taken: is already used by another ticket type of this team
   admin:
     home:
       repositories_desc: Archive, change visibility, transfer or delete any repository.
@@ -3547,7 +3555,8 @@ en:
         core_fields_auto_note: Title and description fields are created automatically
           for every ticket type — no need to add them below.
         created: Custom ticket type created.
-        custom_hint: Define a name and the custom fields this ticket type needs.
+        custom_hint: Give the type a name, a short uppercase key that prefixes its
+          tickets (such as BUG-123) and the custom fields it needs.
         custom_title: New ticket type
         custom_types_hint: Custom ticket types created by this team.
         custom_types_title: Custom ticket types
@@ -3566,6 +3575,9 @@ en:
         field_value_type_invalid: Choose a valid field type.
         fields_count: "%{count} fields"
         fields_hint: Fields defined for this ticket type and their attributes.
+        ident_key: Key
+        ident_key_count: "%{count} / 5"
+        ident_key_placeholder: e.g. BUG
         invalid_type: Invalid ticket type.
         name_required: Ticket type name cannot be blank.
         name_taken: Ticket type name has already been used by this team.

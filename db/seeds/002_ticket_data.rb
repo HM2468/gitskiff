@@ -159,12 +159,12 @@ STATE_SEED_ROWS = [
 # settings, looked up by type_name (TicketType.personal_repo_issue).
 # ---------------------------------------------------------------------------
 TICKET_TYPE_SEED_ROWS = [
-  { type_name: 'issue',    ident_prefix: 'I', name_i18n_key: 'ticket_type.issue',    color: '#4B9CF5', icon: 'type_issue',    serial: 1, visible: true, state_set: 'ticket_state_presets.kanban', priority_set: 'ticket_priority_presets.severity' },
-  { type_name: 'bug',      ident_prefix: 'B', name_i18n_key: 'ticket_type.bug',      color: '#EC0019', icon: 'type_bug',      serial: 2, visible: true, state_set: 'ticket_state_presets.kanban', priority_set: 'ticket_priority_presets.severity' },
-  { type_name: 'feature',  ident_prefix: 'F', name_i18n_key: 'ticket_type.feature',  color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true, state_set: 'ticket_state_presets.kanban', priority_set: 'ticket_priority_presets.severity' },
-  { type_name: 'question', ident_prefix: 'Q', name_i18n_key: 'ticket_type.question', color: '#FEBC08', icon: 'type_question', serial: 4, visible: true, state_set: 'ticket_state_presets.kanban', priority_set: 'ticket_priority_presets.severity' },
-  { type_name: 'chore',    ident_prefix: 'C', name_i18n_key: 'ticket_type.chore',    color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true, state_set: 'ticket_state_presets.kanban', priority_set: 'ticket_priority_presets.severity' },
-  { type_name: 'repo_issue', ident_prefix: 'R', name_i18n_key: 'ticket_type.repo_issue', color: '#6E56CF', icon: 'type_repo_issue', serial: 6, visible: false, state_set: 'ticket_state_presets.repo_issue', priority_set: 'ticket_priority_presets.repo_issue' }
+  { type_name: 'issue',    ident_prefix: 'I', ident_key: 'ISSUE', name_i18n_key: 'ticket_type.issue',    color: '#4B9CF5', icon: 'type_issue',    serial: 1, visible: true, state_set: 'ticket_state_presets.kanban', priority_set: 'ticket_priority_presets.severity' },
+  { type_name: 'bug',      ident_prefix: 'B', ident_key: 'BUG', name_i18n_key: 'ticket_type.bug',      color: '#EC0019', icon: 'type_bug',      serial: 2, visible: true, state_set: 'ticket_state_presets.kanban', priority_set: 'ticket_priority_presets.severity' },
+  { type_name: 'feature',  ident_prefix: 'F', ident_key: 'FEAT', name_i18n_key: 'ticket_type.feature',  color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true, state_set: 'ticket_state_presets.kanban', priority_set: 'ticket_priority_presets.severity' },
+  { type_name: 'question', ident_prefix: 'Q', ident_key: 'QUEST', name_i18n_key: 'ticket_type.question', color: '#FEBC08', icon: 'type_question', serial: 4, visible: true, state_set: 'ticket_state_presets.kanban', priority_set: 'ticket_priority_presets.severity' },
+  { type_name: 'chore',    ident_prefix: 'C', ident_key: 'CHORE', name_i18n_key: 'ticket_type.chore',    color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true, state_set: 'ticket_state_presets.kanban', priority_set: 'ticket_priority_presets.severity' },
+  { type_name: 'repo_issue', ident_prefix: 'R', ident_key: 'REPO', name_i18n_key: 'ticket_type.repo_issue', color: '#6E56CF', icon: 'type_repo_issue', serial: 6, visible: false, state_set: 'ticket_state_presets.repo_issue', priority_set: 'ticket_priority_presets.repo_issue' }
 ].freeze
 
 # ---------------------------------------------------------------------------

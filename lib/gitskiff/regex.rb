@@ -26,6 +26,25 @@ module Gitskiff
     # substring matching (JavaScript spells it \p{Script=Han} … in
     # kb_tree_controller.js)
     CJK_SCRIPT_CHARACTER = /[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]/
+    # Ticket idents: "<key>-<number>" (ISSUE-12). The key is the ticket
+    # type's ident_key — a letter, then 1–4 letters or digits (2–5
+    # characters) — the number the ticket's ident_iid. One definition for
+    # the models (Ident, TicketType), Markdown references, commit message
+    # parsing, comment linking and search; a site anchors it and names its
+    # capture groups.
+    TICKET_IDENT_KEY = '[A-Z][A-Z0-9]{1,4}'
+    TICKET_IDENT     = /#{TICKET_IDENT_KEY}-\d+/
+    # The key alone, and the ident with its two parts captured, as whole strings
+    TICKET_IDENT_KEY_PATTERN = /\A#{TICKET_IDENT_KEY}\z/
+    TICKET_IDENT_PATTERN     = /\A(?<key>#{TICKET_IDENT_KEY})-(?<number>\d+)\z/
+    # Search box entries naming tickets rather than words. Search::Query
+    # classifies with TICKET_IDENT_QUERY: a number ("#12") or a key with a
+    # number, any case and with or without "#". Ticket.fuzzy_search matches
+    # the upper-cased text with TICKET_IDENT_PREFIX: a key — a prefix of a
+    # longer one included, "ISS" matches ISSUE — with an optional number
+    # prefix ("ISSUE-1" also matches ISSUE-10 … ISSUE-19, ISSUE-100 …).
+    TICKET_IDENT_QUERY  = /\A(?:#\d+|#?[A-Za-z][\w]*-\d+)\z/
+    TICKET_IDENT_PREFIX = /\A(?<key>[A-Z][A-Z0-9]{0,4})(?:-(?<number>\d*))?\z/
 
     def namespace_complete_name_regex
       /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)([^.])+\s*[-a-zA-Z0-9_.()（）#{UNICODE_NAME_CHARS}＀-￿+]+\z/.freeze

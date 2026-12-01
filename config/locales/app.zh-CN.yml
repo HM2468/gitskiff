@@ -10,6 +10,8 @@ zh-CN:
         author_email_suffix: 邮箱后缀
         commit_message_regex: 正则表达式
         max_file_size: 文件大小限制
+      ticket_type:
+        ident_key: 工单标识键
       web_hook:
         auth_config: HMAC 设置
         auth_header: 请求头名称
@@ -67,6 +69,11 @@ zh-CN:
               completed: 不能是已完成的迭代
               not_available: 不能关联迭代
               not_in_team: 必须是工单所属团队的迭代
+        ticket_type:
+          attributes:
+            ident_key:
+              invalid: 必须为 2–5 个字符，以字母开头，只能使用大写字母和数字
+              taken: 已被该团队的其他工单类型使用
   admin:
     home:
       repositories_desc: 归档、修改可见性、转移或删除任意仓库。
@@ -3240,6 +3247,9 @@ zh-CN:
         field_value_type_invalid: 请选择有效的字段类型。
         fields_count: "%{count} 个字段"
         fields_hint: 该工单类型包含的字段及其属性。
+        ident_key: 标识键
+        ident_key_count: "%{count} / 5"
+        ident_key_placeholder: 例如 BUG
         invalid_type: 无效的工单类型。
         name_required: 工单类型名称不能为空。
         name_taken: 该团队已存在同名工单类型。

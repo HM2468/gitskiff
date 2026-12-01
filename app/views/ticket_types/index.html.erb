@@ -78,6 +78,7 @@
                   data-type-id="<%= type[:id] %>"
                   data-system-type="1"
                   data-type-name="<%= type[:name] %>"
+                  data-ident-key="<%= type[:ident_key] %>"
                   data-color="<%= type[:color] %>"
                   data-state-set-id="<%= type[:ticket_state_set_id] %>"
                   data-fields="<%= type[:fields].reject(&:core_field?).map { |f| { id: f.id, name: f.display_name, value_type: f.value_type } }.to_json %>"
@@ -159,6 +160,7 @@
                       data-action="team-ticket-type#openCustomEdit"
                       data-type-id="<%= custom_type[:id] %>"
                       data-type-name="<%= custom_type[:name] %>"
+                      data-ident-key="<%= custom_type[:ident_key] %>"
                       data-color="<%= custom_type[:color] %>"
                       data-state-set-id="<%= custom_type[:ticket_state_set_id] %>"
                       data-fields="<%= custom_type[:fields].reject(&:core_field?).map { |f| { id: f.id, name: f.display_name, value_type: f.value_type } }.to_json %>"
@@ -220,14 +222,38 @@
       </div>
 
       <div class="max-h-[65vh] overflow-y-auto px-6 py-5">
-        <div class="mb-6 grid grid-cols-1 items-end gap-x-4 gap-y-5 rounded-lg bg-white p-3 md:grid-cols-[minmax(0,1fr)_10rem_2.5rem]">
+        <div class="mb-6 grid grid-cols-1 items-end gap-x-4 gap-y-5 rounded-lg bg-white p-3 md:grid-cols-[minmax(0,1fr)_8rem_10rem_2.5rem]">
           <div>
             <label class="form-label"><%= t('teams.settings.ticket_type.type_name') %> <span class="text-red-500">*</span></label>
             <%= text_field_tag :type_name,
                   nil,
                   class: 'form-input form-input-borderless disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed',
                   placeholder: t('teams.settings.ticket_type.type_name_placeholder'),
-                  required: true %>
+                  required: true,
+                  data: { action: 'input->team-ticket-type#suggestIdentKey' } %>
+          </div>
+          <%# Jira-style key prefixing the type's tickets (ISSUE-123); the
+              controller uppercases as the user types and keeps the counter in
+              step, the server validates the format again. The counter sits
+              inside the field so the cell stays control height like its
+              neighbours on the row. %>
+          <div>
+            <label class="form-label"><%= t('teams.settings.ticket_type.ident_key') %> <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <%= text_field_tag :ident_key,
+                    nil,
+                    class: 'form-input form-input-borderless uppercase font-mono tracking-wide pr-10',
+                    placeholder: t('teams.settings.ticket_type.ident_key_placeholder'),
+                    maxlength: TicketType::IDENT_KEY_MAX_LENGTH,
+                    required: true,
+                    autocomplete: 'off',
+                    spellcheck: false,
+                    data: { action: 'input->team-ticket-type#formatIdentKey', team_ticket_type_target: 'identKeyInput' } %>
+              <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs text-gray-400 tabular-nums"
+                    data-team-ticket-type-target="identKeyCount">
+                <%= t('teams.settings.ticket_type.ident_key_count', count: 0) %>
+              </span>
+            </div>
           </div>
           <div>
             <label class="form-label text-center"><%= t('teams.settings.ticket_type.color') %></label>
@@ -239,7 +265,7 @@
           </div>
           <div class="hidden md:block"></div>
 
-          <div data-controller="select-option">
+          <div class="md:col-span-2" data-controller="select-option">
             <label class="form-label"><%= t('teams.settings.ticket_type.state_set') %></label>
             <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
               <button type="button"

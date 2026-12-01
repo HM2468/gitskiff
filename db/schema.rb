@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1303,8 +1303,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
     t.string "type_name", limit: 64, null: false
     t.datetime "updated_at", null: false
     t.boolean "visible", default: true, null: false
+    t.string "ident_key", limit: 5
+    t.index ["ident_key"], name: "idx_ticket_types_system_ident_key", unique: true, where: "((team_id IS NULL) AND (ident_key IS NOT NULL))"
     t.index ["ident_prefix"], name: "idx_ticket_types_system_ident_prefix", unique: true, where: "((team_id IS NULL) AND (ident_prefix IS NOT NULL))"
     t.index ["name_i18n_key"], name: "idx_field_sets_system_key", unique: true, where: "(team_id IS NULL)"
+    t.index ["team_id", "ident_key"], name: "idx_ticket_types_team_ident_key", unique: true, where: "((team_id IS NOT NULL) AND (ident_key IS NOT NULL))"
     t.index ["team_id", "ident_prefix"], name: "idx_ticket_types_team_ident_prefix", unique: true, where: "((team_id IS NOT NULL) AND (ident_prefix IS NOT NULL))"
     t.index ["team_id", "name"], name: "idx_field_sets_team_name", unique: true, where: "(team_id IS NOT NULL)"
     t.index ["team_id", "type_name"], name: "idx_field_sets_team_ticket_type", unique: true, where: "(team_id IS NOT NULL)"

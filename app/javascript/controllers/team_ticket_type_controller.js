@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "form", "row", "rows", "template", "fieldsDialog", "fieldsTitle", "fieldsBody", "typeDialogTitle", "typeDialogHint", "typeDialogSubmit"]
+  static targets = ["dialog", "form", "row", "rows", "template", "fieldsDialog", "fieldsTitle", "fieldsBody", "typeDialogTitle", "typeDialogHint", "typeDialogSubmit", "identKeyInput", "identKeyCount"]
   static values = { urlTemplate: String }
 
   connect() {
@@ -97,6 +97,9 @@ export default class extends Controller {
     for (let i = 0; i < 3; i += 1) this.addField()
     this.formTarget.reset()
     this.formTarget.elements["type_name"].disabled = false
+    // The key suggestion follows the type name until the user types a key
+    this.identKeyEdited = false
+    this.updateIdentKeyCount()
     this.dialogTarget.showModal()
     this.positionDialog()
     this.addPositionListeners()
@@ -114,6 +117,9 @@ export default class extends Controller {
     this.formTarget.elements["type_name"].disabled = Boolean(btn.dataset.systemType)
     this.formTarget.elements["type_name"].value = btn.dataset.typeName || ""
     this.formTarget.elements["color"].value = btn.dataset.color || "#8C92A4"
+    this.identKeyEdited = true
+    this.identKeyInputTarget.value = btn.dataset.identKey || ""
+    this.updateIdentKeyCount()
 
     const stateHidden = this.formTarget.elements["ticket_state_set_id"]
     const stateWrapper = stateHidden?.closest("[data-controller='select-option']")
@@ -135,6 +141,37 @@ export default class extends Controller {
     this.typeDialogTitleTarget.textContent = editing ? d.editTitle : d.newTitle
     this.typeDialogHintTarget.textContent = editing ? d.editHint : d.newHint
     this.typeDialogSubmitTarget.textContent = editing ? d.editSubmit : d.newSubmit
+  }
+
+  // While a new type is being named, the key is derived from the name
+  // (same rule as the server default); once the user typed a key it is theirs
+  suggestIdentKey() {
+    if (this.identKeyEdited) return
+    this.identKeyInputTarget.value = this._identKeyFrom(this.formTarget.elements["type_name"].value)
+    this.updateIdentKeyCount()
+  }
+
+  // Uppercase letters / digits only, a letter first, capped at the field's
+  // maxlength so the stored key never has to be truncated
+  formatIdentKey() {
+    const input = this.identKeyInputTarget
+    this.identKeyEdited = true
+    const formatted = this._identKeyFrom(input.value)
+    if (input.value !== formatted) input.value = formatted
+    this.updateIdentKeyCount()
+  }
+
+  _identKeyFrom(value) {
+    return value
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "")
+      .replace(/^[0-9]+/, "")
+      .slice(0, this.identKeyInputTarget.maxLength)
+  }
+
+  updateIdentKeyCount() {
+    const len = this.identKeyInputTarget.value.length
+    this.identKeyCountTarget.textContent = this.identKeyCountTarget.textContent.replace(/^\d+/, len)
   }
 
   // Unified fetch submit for create AND edit: instant button feedback, the

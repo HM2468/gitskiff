@@ -5,6 +5,7 @@
 #  id                     :bigint(8)        not null, primary key
 #  color                  :string(16)       default("#8C92A4"), not null
 #  icon                   :string(64)
+#  ident_key              :string(5)
 #  ident_prefix           :string(1)
 #  is_system              :boolean          default(FALSE), not null
 #  name                   :string(64)
@@ -27,7 +28,9 @@
 #  idx_field_sets_team_id                (team_id)
 #  idx_field_sets_team_name              (team_id,name) UNIQUE WHERE (team_id IS NOT NULL)
 #  idx_field_sets_team_ticket_type       (team_id,type_name) UNIQUE WHERE (team_id IS NOT NULL)
+#  idx_ticket_types_system_ident_key     (ident_key) UNIQUE WHERE ((team_id IS NULL) AND (ident_key IS NOT NULL))
 #  idx_ticket_types_system_ident_prefix  (ident_prefix) UNIQUE WHERE ((team_id IS NULL) AND (ident_prefix IS NOT NULL))
+#  idx_ticket_types_team_ident_key       (team_id,ident_key) UNIQUE WHERE ((team_id IS NOT NULL) AND (ident_key IS NOT NULL))
 #  idx_ticket_types_team_ident_prefix    (team_id,ident_prefix) UNIQUE WHERE ((team_id IS NOT NULL) AND (ident_prefix IS NOT NULL))
 #
 # Foreign Keys
@@ -70,6 +73,13 @@ class TicketType < ActiveRecord::Base
     ISSUE_INT => TICKET_TYPE_ISSUE
   }.freeze
 
+  # Jira-style key of a type's tickets ("<ident_key>-<ident_iid>", ISSUE-123).
+  # The shape is Gitskiff::Regex::TICKET_IDENT_KEY_PATTERN: a letter first,
+  # then uppercase letters / digits, two to five characters.
+  IDENT_KEY_MIN_LENGTH = 2
+  IDENT_KEY_MAX_LENGTH = 5
+  IDENT_KEY_PATTERN = Gitskiff::Regex::TICKET_IDENT_KEY_PATTERN
+
   belongs_to :team, optional: true
   belongs_to :ticket_state_set
   belongs_to :ticket_priority_set
@@ -86,6 +96,11 @@ class TicketType < ActiveRecord::Base
   validates :type_name, uniqueness: { conditions: -> { where(team_id: nil) } },
                         if: -> { team_id.blank? }
   validate  :name_xor_i18n_key
+
+  validates :ident_key, presence: true, format: { with: IDENT_KEY_PATTERN }
+  validate  :ident_key_unique_in_scope
+  before_validation :normalize_ident_key
+  before_validation :assign_ident_key
 
   validates :ident_prefix, presence: true, format: { with: /\A[A-Z]\z/ }
   validates :ident_prefix, uniqueness: { scope: :team_id, conditions: -> { where.not(team_id: nil) } },
@@ -150,6 +165,48 @@ class TicketType < ActiveRecord::Base
   end
 
   private
+
+  def normalize_ident_key
+    self.ident_key = ident_key.to_s.upcase.strip
+  end
+
+  # Falls back to a key derived from the name (then type_name, for the
+  # i18n-named system types) when the caller left it blank. Only a starting
+  # point — the type form lets the user edit it, and a taken default fails
+  # the uniqueness check rather than being suffixed silently.
+  def assign_ident_key
+    return if ident_key.present?
+
+    self.ident_key = [ name, type_name ].filter_map { |source| self.class.default_ident_key(source) }.first
+  end
+
+  # First letters / digits of the source with a leading digit dropped:
+  # "Bug" => BUG, "Design review" => DESIG, "2024 roadmap" => ROADM.
+  def self.default_ident_key(source)
+    cleaned = source.to_s.upcase.gsub(/[^A-Z0-9]/, '').sub(/\A\d+/, '')
+    cleaned[0, IDENT_KEY_MAX_LENGTH].presence
+  end
+
+  # Unique among the types one team can use — its own rows plus the global
+  # system templates it falls back to — and among the global system
+  # templates themselves. The two partial unique indexes are the narrower
+  # DB-level guard; this also covers a custom type taking a global key.
+  # A system copy replaces the global template of its type in the team's
+  # scope, so the copy may take that template's key.
+  def ident_key_unique_in_scope
+    return if ident_key.blank?
+
+    scope = if team
+              relation = self.class.for_team(team)
+              relation = relation.where.not(type_name:) if is_system
+              relation
+            else
+              self.class.where(team_id:)
+            end
+    return unless scope.where.not(id:).exists?(ident_key:)
+
+    errors.add(:ident_key, :taken)
+  end
 
   # Auto-assigns the next free A-Z letter within this type's team scope
   # (team_id nil is its own scope, same as the name/type_name indexes)

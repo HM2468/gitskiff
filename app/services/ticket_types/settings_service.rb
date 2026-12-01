@@ -23,7 +23,11 @@ module TicketTypes
       set = find_team_type!(type_id)
       # A custom type that already has tickets is immutable: its definition
       # backs stored field values, so edits are rejected at the API level.
+      # The ident key is the exception — a label on the type, not part of the
+      # stored definition — so an edit that only changes the key goes through.
       if !set.is_system? && type_in_use?(set)
+        return set.update!(ident_key: params[:ident_key]) if ident_key_only_edit?(set)
+
         raise ArgumentError, I18n.t('teams.settings.ticket_type.cannot_edit_in_use')
       end
 
@@ -76,6 +80,7 @@ module TicketTypes
           name: set.display_name,
           color: set.color,
           icon: set.icon,
+          ident_key: set.ident_key,
           fields: set.ticket_fields.order(:sort, :id),
           selected: set.visible?,
           ticket_state_set_id: set.ticket_state_set_id,
@@ -91,6 +96,7 @@ module TicketTypes
           name: set.display_name,
           color: set.color,
           icon: set.icon,
+          ident_key: set.ident_key,
           fields: set.ticket_fields.order(:sort, :id),
           selected: set.visible?,
           ticket_state_set_id: set.ticket_state_set_id,
@@ -126,6 +132,38 @@ module TicketTypes
       Ticket.where(field_set_id: set.id).exists?
     end
 
+    # The edit dialog resubmits every attribute, so "only the key changed"
+    # means the structural ones (visibility, state preset, name, color,
+    # fields) still match the stored definition.
+    def ident_key_only_edit?(set)
+      return false unless params[:ident_key].present?
+      return false if params.key?(:visible) && (params[:visible].to_s == '1') != set.visible?
+      return false if params[:ticket_state_set_id].present? && params[:ticket_state_set_id].to_s != set.ticket_state_set_id.to_s
+      return false if params.key?(:type_name) && params[:type_name].to_s.strip != set.name.to_s
+      # The color input hands back lowercase hex; the stored value may be uppercase
+      return false if params.key?(:color) && !params[:color].to_s.strip.casecmp?(set.color.to_s)
+      return false if params[:fields].present? && !fields_unchanged?(set)
+
+      true
+    end
+
+    # True when the submitted rows are exactly the stored custom fields with
+    # the same name and value type — no row without an id (a new field),
+    # none missing (a deletion).
+    def fields_unchanged?(set)
+      rows = field_rows
+      return false if rows.any? { |attrs| attrs[:id].blank? }
+
+      stored = set.ticket_fields.where(is_system: false).index_by(&:id)
+      submitted_ids = rows.filter_map { |attrs| attrs[:id].to_i }
+      return false unless submitted_ids.sort == stored.keys.sort
+
+      rows.all? do |attrs|
+        field = stored[attrs[:id].to_i]
+        field && field.name == attrs[:name].to_s.strip && field.value_type == attrs[:value_type].to_s.strip
+      end
+    end
+
     def create_custom_type!
       name = custom_type_name
       raise ArgumentError, I18n.t('teams.settings.ticket_type.name_required') if name.blank?
@@ -139,6 +177,7 @@ module TicketTypes
         is_system: false,
         type_name: generate_ticket_type_key(name),
         color:,
+        ident_key: params[:ident_key],
         visible: true,
         ticket_state_set_id: default_state_set_id,
         ticket_priority_set_id: default_priority_set_id
@@ -283,8 +322,9 @@ module TicketTypes
       params[:type_name].to_s.strip
     end
 
-    # Editable name / color attributes, applied to both custom types and
-    # system type copies. System type names are i18n-backed and locked.
+    # Editable name / color / ident key attributes, applied to both custom
+    # types and system type copies. System type names are i18n-backed and
+    # locked; the key is editable for every type.
     def apply_custom_type_attrs!(set, attrs)
       if params.key?(:type_name)
         raise ArgumentError, I18n.t('teams.settings.ticket_type.system_name_locked') if set.is_system?
@@ -295,6 +335,8 @@ module TicketTypes
 
         attrs[:name] = name
       end
+
+      attrs[:ident_key] = params[:ident_key] if params.key?(:ident_key)
 
       if params.key?(:color)
         color = params[:color].to_s.strip
