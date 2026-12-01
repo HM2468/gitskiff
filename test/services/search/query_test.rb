@@ -14,6 +14,11 @@ class Search::QueryTest < ActiveSupport::TestCase
     assert_equal :ident, Search::Query.new('#TEAM-123', ticket: true).mode
     # A bare type key is a word search, not an ident (API, UI, … are words too)
     assert_equal :fulltext, Search::Query.new('ISSUE', ticket: true).mode
+    # Not an ident shape: the key is one letter or longer than five characters
+    assert_equal :fulltext, Search::Query.new('ABCDEFG-1', ticket: true).mode
+    # Leading and trailing blanks are dropped, inner ones kept
+    assert_equal :ident, Search::Query.new('  ISSUE-12 ', ticket: true).mode
+    assert_equal 'deploy  server', Search::Query.new(' deploy  server  ').text
     assert_equal 200, Search::Query.new('a' * 300).text.length
   end
 

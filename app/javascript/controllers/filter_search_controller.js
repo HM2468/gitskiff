@@ -7,12 +7,15 @@ import { Controller } from "@hotwired/stimulus"
 // itself shortly after the user stops typing (same debounce pattern as the
 // branches live filter), so the list visibly reacts to the query without an
 // explicit Enter. Wire the input to #search instead of #sync for that.
+// Leading and trailing blanks carry no meaning in a query: the submitted
+// value is trimmed, and typing one never re-runs the same query.
 export default class extends Controller {
   static targets = ["input", "clear"]
   static values = { autosubmit: Boolean }
 
   connect() {
     this._timer = null
+    this._submitted = this.query()
     this.sync()
   }
 
@@ -29,13 +32,21 @@ export default class extends Controller {
     if (!this.autosubmitValue) return
 
     clearTimeout(this._timer)
+    if (this.query() === this._submitted) return
     this._timer = setTimeout(() => this.element.requestSubmit(), 300)
   }
 
   // A native submit (Enter key) already carries the value; cancel the pending
-  // debounced submit so the form does not fire twice.
+  // debounced submit so the form does not fire twice. Every submit sends the
+  // trimmed query.
   stop() {
     clearTimeout(this._timer)
+    this.inputTarget.value = this.query()
+    this._submitted = this.inputTarget.value
+  }
+
+  query() {
+    return this.inputTarget.value.trim()
   }
 
   clear() {

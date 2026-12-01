@@ -53,10 +53,11 @@ class RegexTest < Minitest::Test
     assert_equal %w[ISSUE-12 BUG-3 ISSUE-4], 'see ISSUE-12, (BUG-3) and ISSUE-4.'.scan(reference)
     assert_empty 'fix-ISSUE-12 ISSUE-12abc tickets/ISSUE-12 #ISSUE-12 xISSUE-12'.scan(reference)
 
-    # The search query wants a number ("#12", "ISSUE-1"); a bare key is a word search
+    # The search box looks one ticket up by a full ident (any case, "#"
+    # optional) or "#<number>"; anything else is a text search
     query = Gitskiff::Regex::TICKET_IDENT_QUERY
-    %w[#123 ISSUE-12 #ISSUE-12 issue-12].each { |value| assert_match query, value }
-    %w[ISSUE API 中文].each { |value| refute_match query, value }
+    %w[#123 ISSUE-12 #ISSUE-12 issue-12 Ab-1].each { |value| assert_match query, value }
+    %w[ISSUE ISSUE- 12 A-1 ABCDEFG-1 1A-2 ISSUE-12x ##12 中文].each { |value| refute_match query, value }
 
     # fuzzy_search matches the upper-cased text: a key — a prefix of a longer
     # one too — with an optional number prefix (empty after a trailing dash)

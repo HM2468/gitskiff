@@ -112,8 +112,8 @@ module Tickets
     end
 
     # q dispatch: English full-text over title + description (team tickets,
-    # via the ticket_searches snapshot, relevance-ordered); identifier-shaped
-    # input matches idents and titles; CJK and stop-word-only input fall back
+    # via the ticket_searches snapshot, relevance-ordered); an ident
+    # ("ISSUE-12", "#12") finds exactly that ticket; CJK and stop-word-only input fall back
     # to the title substring the list always had. Personal-repo issues have
     # no search snapshot (team_id 0), so they always take the substring path.
     def filter_title(tickets)

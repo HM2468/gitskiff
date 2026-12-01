@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative '../../test_helper'
+require 'test_helper'
 
 # S4 of the team full-text search plan: Search::Tickets::FullTextService
 # narrows a policy-scoped tickets relation to title + description matches
@@ -97,9 +97,25 @@ class Search::Tickets::FullTextServiceTest < ActiveSupport::TestCase
     assert_empty dashboard(q: '线上'), 'CJK never searches descriptions in v1'
   end
 
+  test 'an ident in the search box finds exactly that ticket' do
+    target = ticket(title: 'Exact ident target')
+    key, number = Ticket.parse_ident(target.ident)
+    longer = ticket(title: 'Longer number sibling')
+    longer.update_columns(ident_iid: "#{number}0".to_i)
+    mentions = ticket(title: "Mentions #{target.ident} in its title")
+
+    [ target.ident, target.ident.downcase, "##{target.ident}", " #{target.ident} " ].each do |q|
+      assert_equal [ target.id ], dashboard(q:).map(&:id), "#{q.inspect} is an exact lookup"
+    end
+    assert_includes dashboard(q: "##{number}").map(&:id), target.id, '"#<number>" looks the number up'
+    assert_not_includes dashboard(q: "##{number}").map(&:id), longer.id
+    assert_empty dashboard(q: "#{key}-#{number + 1_000_000}"), 'an unknown ident finds nothing'
+    assert_includes dashboard(q: 'Mentions').map(&:id), mentions.id, 'other text is still a text search'
+  end
+
   private
 
-  def dashboard(q)
+  def dashboard(q:)
     Tickets::DashboardListService.new(@team, @user, { q:, per_page: 100 }).call
   end
 end

@@ -258,10 +258,17 @@ number reference in personal repositories (`#12`).
   nil. Never query an ident with `where(ident:)` — there is no such column.
 - **Repo issues and `#12`**: `Ticket.find_by_ident_or_iid_or_id(repo_id, …)`
   resolves a numeric reference to the number first, then to the legacy id.
-- **Search**: `Ticket.fuzzy_search` matches a type key or ident prefix
-  (`ISSUE`; `ISSUE-1` → ISSUE-1, ISSUE-10 … ISSUE-19, ISSUE-100 …) and a
-  bare number (`#123`: number 123 of every type), OR-ed with the title
-  substring match; `Search::Query` keeps a bare key a word search.
+- **Search box** (ticket lists): `Search::Query` classifies the input with
+  `TICKET_IDENT_QUERY`. A full ident in any case, `#` optional (`ISSUE-12`,
+  `issue-12`, `#ISSUE-12`), or `#123` is an exact lookup
+  (`Search::Tickets::ListFilter.exact_ident`: `where_ident`, or number 123
+  of every type) — never a prefix or title match. Everything else, a bare
+  key (`ISSUE`) included, is searched as text (full-text / substring, see
+  Full-text search).
+- **Pickers** (PR ticket candidates, recycle bin, filter service):
+  `Ticket.fuzzy_search` matches as the user types — a type key or ident
+  prefix (`ISSUE`; `ISSUE-1` → ISSUE-1, ISSUE-10 … ISSUE-19, ISSUE-100 …)
+  and a bare number (`#123`), OR-ed with the title substring match.
 - **Shapes** live in `Gitskiff::Regex` (`TICKET_IDENT_KEY`, `TICKET_IDENT`,
   `TICKET_IDENT_PATTERN`, `TICKET_IDENT_QUERY`, `TICKET_IDENT_PREFIX`) — the
   one source for the model validation, Markdown references, commit-message
@@ -419,7 +426,7 @@ Team tickets (title + description) are full-text searchable through the `ticket_
 
 - **Write path**: `TicketFieldValue` `after_save` / `after_destroy` callbacks (only rows whose field_key is `cf_title` / `cf_description`) re-upsert the snapshot via `Search::TicketIndexer` in the same transaction — covering Web, inline, API and MCP writes. The upsert is a no-op when title/body/team are unchanged (`IS DISTINCT FROM` guard), and destroying the ticket cascades the snapshot row (FK). Personal-repo issues (`team_id = 0`) are not indexed.
 - **Repair path**: writes that bypass callbacks (`insert_all`, `update_columns`, seeds) are covered by `bin/rails search:tickets:backfill[team_id]` — batched, idempotent, resumable; no argument backfills every team.
-- **Query path**: `Search::Query.new(q, ticket: true)` classifies input into `:none` / `:ident` / `:substring` / `:fulltext`. `:fulltext` (English) goes through `Search::Tickets::FullTextService`, which joins the snapshot on an exact-phrase tsquery (`Query#tsquery_sql`: lexemes in the query's order with the original word gaps, stop words skipped but their positions counted, stemming applied — `How MCP works` matches the same wording, never the same words scattered across a ticket) on top of the caller's policy-scoped relation — relevance-ordered (`ts_rank_cd`, title weight A before description weight B), with an explicit user sort kept and relevance as tiebreaker. CJK and stop-word-only queries, `#123` / ident input (`Ticket.fuzzy_search`: number, type key or ident prefix OR-ed with title substrings — see Idents), recycle-bin and personal-repo / cross-team lists keep the title substring / ident-prefix behavior. Lists never select the rank expression, so counts stay plain `COUNT(*)`.
+- **Query path**: `Search::Query.new(q, ticket: true)` classifies input into `:none` / `:ident` / `:substring` / `:fulltext`. `:fulltext` (English) goes through `Search::Tickets::FullTextService`, which joins the snapshot on an exact-phrase tsquery (`Query#tsquery_sql`: lexemes in the query's order with the original word gaps, stop words skipped but their positions counted, stemming applied — `How MCP works` matches the same wording, never the same words scattered across a ticket) on top of the caller's policy-scoped relation — relevance-ordered (`ts_rank_cd`, title weight A before description weight B), with an explicit user sort kept and relevance as tiebreaker. `:ident` input (a full ident or `#123`) is an exact lookup (`Search::Tickets::ListFilter.exact_ident`, see Idents). CJK and stop-word-only queries, recycle-bin and personal-repo / cross-team lists keep the title substring behavior. Lists never select the rank expression, so counts stay plain `COUNT(*)`.
 - **Hit feedback**: while a `q` is active the list marks where each row matched (`Search::Tickets::Headlines`, one snapshot fetch for the current page): the title with its hits marked, plus the one line of the description holding the hits when the match lives there; hits are the query phrase as a whole (`Search::Highlight::Phrase`, the same rule KB search uses — `git-hook` marks as one span), and substring queries mark the literal text. The row link carries `?q=`, and the ticket show page marks the phrase in the description with the shared `search-highlight` Stimulus controller (the same one KB documents use) and scrolls the first hit into view. The list also shows a result count and a dedicated no-match empty state.
 
 ## System TicketField Protection
