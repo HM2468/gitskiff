@@ -5,11 +5,13 @@
 # tickets, so changing a type's key relabels its existing tickets at once.
 # Uppercase letters / digits, a letter first, at most five characters.
 #
-# Existing rows get a key derived from their name so no type is left without
-# one; the seeded system types get hand-picked keys. Keys are unique per team
-# and among the global system templates, like ident_prefix.
+# Existing rows get a key derived from the letters of their name so no type
+# is left without one; the seeded system types get hand-picked keys (and a
+# team's copy of a template takes the template's key). Keys are unique per
+# team and among the global system templates, like ident_prefix.
 class AddIdentKeyToTicketTypes < ActiveRecord::Migration[8.1]
   MAX_LENGTH = 5
+  MIN_LENGTH = 2
   SYSTEM_TYPE_KEYS = {
     'issue'      => 'ISSUE',
     'bug'        => 'BUG',
@@ -45,7 +47,8 @@ class AddIdentKeyToTicketTypes < ActiveRecord::Migration[8.1]
   # the team owns a copy of that type. Every other row avoids the keys
   # already taken in its scope — the other global rows for a global row; a
   # team's rows plus the visible global templates it did not copy for a team
-  # row. A derived key that collides gets a numeric tail (FEAT2, FEAT3).
+  # row. A derived key that is taken falls back to the type_name's letters,
+  # and only when those are taken too to a numeric tail (FEAT2).
   def backfill_ident_keys
     rows = select_rows('SELECT id, team_id, type_name, is_system, visible, name FROM ticket_types ORDER BY team_id NULLS FIRST, id')
     globals, team_rows = rows.partition { |_, team_id, *, _| team_id.nil? }
@@ -64,31 +67,44 @@ class AddIdentKeyToTicketTypes < ActiveRecord::Migration[8.1]
     end
   end
 
-  # Writes a key for every row, avoiding +taken+; returns { id => key }
+  # Writes a key for every row, avoiding +taken+; returns { id => key }.
+  # System rows go first so a copy keeps its template's key over a custom
+  # type whose name would derive the same one.
   def assign_keys(rows, taken)
     keys = {}
-    rows.each do |id, _, type_name, is_system, _, name|
-      base = is_system ? SYSTEM_TYPE_KEYS[type_name] : nil
-      base ||= derive_key(name)
-      next if base.blank?
+    rows.sort_by { |row| row[3] ? 0 : 1 }.each do |id, _, type_name, is_system, _, name|
+      key = free_key(is_system ? SYSTEM_TYPE_KEYS[type_name] : nil, name, type_name, taken | keys.values)
+      next if key.blank?
 
-      keys[id] = free_key(base, taken | keys.values)
-      execute("UPDATE ticket_types SET ident_key = '#{keys[id]}' WHERE id = #{id}")
+      keys[id] = key
+      execute("UPDATE ticket_types SET ident_key = '#{key}' WHERE id = #{id}")
     end
     keys
   end
 
-  # First letters / digits of the name with a leading digit dropped:
+  # Letters of the name only — a number in the name ("Epic 2", "2024
+  # roadmap") never lands in the key — cut to the key length:
   # "Bug" => BUG, "Design review" => DESIG, "2024 roadmap" => ROADM.
   def derive_key(name)
-    cleaned = name.to_s.upcase.gsub(/[^A-Z0-9]/, '').sub(/\A\d+/, '')
-    cleaned[0, MAX_LENGTH]
+    name.to_s.upcase.gsub(/[^A-Z]/, '')[0, MAX_LENGTH]
   end
 
-  # Appends the counter, trimming the tail only when the result would
-  # exceed MAX_LENGTH: FEAT => FEAT2, ISSUE => ISSU2.
-  def free_key(base, taken)
-    return base unless taken.include?(base)
+  # The hand-picked key when free, else the first free key of at least
+  # MIN_LENGTH letters derived from the name, then from the type_name; only
+  # when all of them are taken does the first candidate get a counter,
+  # trimming its tail when the result would exceed MAX_LENGTH:
+  # FEAT => FEAT2, ISSUE => ISSU2.
+  def free_key(base, name, type_name, taken)
+    candidates = [ base, derive_key(name), derive_key(type_name) ].compact_blank
+    candidates.each do |candidate|
+      return candidate if candidate.length >= MIN_LENGTH && !taken.include?(candidate)
+    end
+
+    suffix_key(candidates.first, taken)
+  end
+
+  def suffix_key(base, taken)
+    return if base.blank?
 
     (2..99).each do |n|
       candidate = "#{base[0, [MAX_LENGTH - n.to_s.length, 1].max]}#{n}"

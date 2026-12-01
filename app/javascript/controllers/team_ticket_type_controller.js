@@ -143,11 +143,15 @@ export default class extends Controller {
     this.typeDialogSubmitTarget.textContent = editing ? d.editSubmit : d.newSubmit
   }
 
-  // While a new type is being named, the key is derived from the name
-  // (same rule as the server default); once the user typed a key it is theirs
+  // While a new type is being named, the key is suggested from the name
+  // (same rule as the server default: its letters only — a number in the
+  // name never lands in the key — and nothing when fewer than the field's
+  // minimum are left); once the user typed a key it is theirs
   suggestIdentKey() {
     if (this.identKeyEdited) return
-    this.identKeyInputTarget.value = this._identKeyFrom(this.formTarget.elements["type_name"].value)
+    const input = this.identKeyInputTarget
+    const letters = this.formTarget.elements["type_name"].value.toUpperCase().replace(/[^A-Z]/g, "")
+    input.value = letters.length < input.minLength ? "" : letters.slice(0, input.maxLength)
     this.updateIdentKeyCount()
   }
 

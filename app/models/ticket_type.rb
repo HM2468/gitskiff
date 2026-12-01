@@ -180,11 +180,15 @@ class TicketType < ActiveRecord::Base
     self.ident_key = [ name, type_name ].filter_map { |source| self.class.default_ident_key(source) }.first
   end
 
-  # First letters / digits of the source with a leading digit dropped:
-  # "Bug" => BUG, "Design review" => DESIG, "2024 roadmap" => ROADM.
+  # Letters of the source only — a number in the name never lands in the
+  # key — cut to the key length: "Bug" => BUG, "Epic 2" => EPIC, "2024
+  # roadmap" => ROADM. Nil when fewer than IDENT_KEY_MIN_LENGTH letters are
+  # left ("A1"), so the next source is tried and the form asks instead.
   def self.default_ident_key(source)
-    cleaned = source.to_s.upcase.gsub(/[^A-Z0-9]/, '').sub(/\A\d+/, '')
-    cleaned[0, IDENT_KEY_MAX_LENGTH].presence
+    cleaned = source.to_s.upcase.gsub(/[^A-Z]/, '')
+    return if cleaned.length < IDENT_KEY_MIN_LENGTH
+
+    cleaned[0, IDENT_KEY_MAX_LENGTH]
   end
 
   # Unique among the types one team can use — its own rows plus the global

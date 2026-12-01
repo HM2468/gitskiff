@@ -231,6 +231,14 @@ ticket ever carries a stale ident. Web routes and API v2 paths use it
 (`to_param`); `#ISSUE-12` is the Markdown reference; commit messages link,
 close and comment tickets with `#ISSUE-12` or a ticket URL.
 
+- **Key**: 2–5 characters, a letter first, uppercase letters / digits
+  (`TicketType::IDENT_KEY_PATTERN`), unique among the types a team can use —
+  its own rows plus the global system templates it falls back to, a system
+  copy standing in for its template — and among the global templates
+  (validated by the model, two partial unique indexes on
+  `ticket_types.ident_key`). A blank key defaults to the **letters** of the
+  type name, never a digit (`"Epic 2"` → `EPIC`, `"2024 roadmap"` →
+  `ROADM`); a taken default is reported, not suffixed.
 - **Numbering**: `ident_iid` is allocated in a `before_create` — `MAX + 1`
   under a transaction-scoped advisory lock on the counting scope, backstopped
   by a partial unique index. The scope is the **team and the type** for team

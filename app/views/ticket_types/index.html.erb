@@ -233,10 +233,11 @@
                   data: { action: 'input->team-ticket-type#suggestIdentKey' } %>
           </div>
           <%# Jira-style key prefixing the type's tickets (ISSUE-123); the
-              controller uppercases as the user types and keeps the counter in
-              step, the server validates the format again. The counter sits
-              inside the field so the cell stays control height like its
-              neighbours on the row. %>
+              controller suggests one from the type name (its letters only)
+              until the user types a key, uppercases as the user types and
+              keeps the counter in step, the server validates the format
+              again. The counter sits inside the field so the cell stays
+              control height like its neighbours on the row. %>
           <div>
             <label class="form-label"><%= t('teams.settings.ticket_type.ident_key') %> <span class="text-red-500">*</span></label>
             <div class="relative">
@@ -244,6 +245,7 @@
                     nil,
                     class: 'form-input form-input-borderless uppercase font-mono tracking-wide pr-10',
                     placeholder: t('teams.settings.ticket_type.ident_key_placeholder'),
+                    minlength: TicketType::IDENT_KEY_MIN_LENGTH,
                     maxlength: TicketType::IDENT_KEY_MAX_LENGTH,
                     required: true,
                     autocomplete: 'off',
