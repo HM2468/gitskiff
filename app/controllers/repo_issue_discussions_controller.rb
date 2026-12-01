@@ -15,7 +15,7 @@ class RepoIssueDiscussionsController < RepoResourceController
   private
 
   def load_discussion_subject
-    return render_404 unless @repo.issue_enabled? && !@repo.team_scoped?
+    return render_404 if @repo.team_scoped?
 
     @discussion_subject = @repo.issues.find_by(id: params[:id])
     render_404 unless @discussion_subject

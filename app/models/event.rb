@@ -410,7 +410,6 @@ class Event < ActiveRecord::Base
   end
 
   def show_last_push_widget?
-    !merged_push? && last_push_to_non_root? && !rm_ref? && repo &&
-      repo.pr_enabled
+    !merged_push? && last_push_to_non_root? && !rm_ref? && repo.present?
   end
 end

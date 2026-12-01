@@ -1886,10 +1886,6 @@ en:
       no_create_permission: You do not have permission to create a repository in this
         namespace.
       path_taken: Repository path already exists (case-insensitive).
-    feature_disabled:
-      issues: Issues are disabled for this repository.
-      pull_requests: Pull Requests are disabled for this repository.
-      wiki: Wiki is disabled for this repository.
     files:
       errors:
         branch_name_conflicts_with_tag: Branch name '%{branch}' conflicts with an
@@ -1947,10 +1943,6 @@ en:
     issues:
       empty: No issues yet.
       new_issue: New issue
-      unavailable:
-        disabled: Issues are turned off for this repository. Enable them in repository
-          settings.
-        title: Issues are unavailable
     list:
       clear_search: Clear search
       columns:
@@ -2551,30 +2543,21 @@ en:
         feature_enabled_flash: '"%{feature}" turned on.'
         forbid_force_push: Forbid Force Push
         forbid_force_push_hint: Reject force pushes to all branches in this repository.
-        issue: Issues
-        issue_hint: Enable issue tracking for this repository.
         outdate_pr_rereview: Require re-review after new commits
         outdate_pr_rereview_hint: 'Reviews count only for the commit they were given
           for: after a new push (including a rebase or a merge of the target branch)
           every reviewer has to review again. Switching it applies to open pull requests
           at once.'
-        pull_requests: Pull Requests
-        pull_requests_hint: Enable pull requests for this repository.
         readonly: Readonly Files
         readonly_hint: Allow specific files in this repository to be marked as read-only.
         rebase: Rebase Merging
         rebase_hint: Allow rebase merging when merging pull requests.
         squash: Squash Merging
         squash_hint: Allow squashing commits when merging pull requests.
-        tickets: Tickets
-        tickets_hint: Show the team tickets bound to this repository in a Tickets
-          tab.
         title: Feature Toggles
         toggle_failed_flash: Could not save the feature setting. Please try again.
         web_edit: Web Editor
         web_edit_hint: Allow editing files directly in the browser.
-        wiki: Wiki
-        wiki_hint: Enable the wiki for this repository.
       lfs_files:
         actions: Actions
         branch: Branches
@@ -2847,11 +2830,6 @@ en:
       title: Tags
       update_failed: Failed to update tag description.
       update_success: Tag '%{name}' description updated.
-    tickets:
-      unavailable:
-        disabled: The Tickets tab is turned off for this repository. Enable it in
-          repository settings.
-        title: Tickets are unavailable
     time_ago:
       days_ago:
         one: "%{count} day ago"

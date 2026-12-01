@@ -6,7 +6,7 @@
 #
 #  id                 :integer          not null, primary key
 #  archived           :boolean          default(FALSE), not null
-#  bits               :integer          default(315), not null
+#  bits               :integer          default(19), not null
 #  come_from          :string
 #  default_branch     :string
 #  description        :text
@@ -88,20 +88,19 @@ class Repo < ActiveRecord::Base
   include RepoReadonlyItems
   include RepoDeployKeys
 
+  # Tickets / issues, pull requests and the wiki are always on: they have no
+  # switch (20261201000007 packed the bits)
   bitfield :bits, 2 ** 0 => :squash_enabled,
                   2 ** 1 => :rebase_enabled,
-                  2 ** 3 => :pr_enabled,
-                  2 ** 4 => :wiki_enabled,
-                  2 ** 5 => :issue_enabled,
-                  2 ** 6 => :forbid_force_push,
-                  2 ** 7 => :readonly_enabled,
-                  2 ** 8 => :web_edit_enabled,
+                  2 ** 2 => :forbid_force_push,
+                  2 ** 3 => :readonly_enabled,
+                  2 ** 4 => :web_edit_enabled,
                   # On push, link a commit to the ticket its message opens with
                   # ("[ISSUE-12] …", Git::ProcessCommitMessagesJob); off by default
-                  2 ** 9 => :commit_ticket_link_enabled,
+                  2 ** 5 => :commit_ticket_link_enabled,
                   # Reviews count only for the head they were given against
                   # (PrReviewable#review_verdicts)
-                  2 ** 10 => :outdate_pr_rereview
+                  2 ** 6 => :outdate_pr_rereview
 
   attr_accessor :relation, :namespace_path, :operator, :request, :action,
                 :oauth2_import_url, :skip_path_format, :transfer_skip_validate,

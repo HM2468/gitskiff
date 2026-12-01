@@ -90,7 +90,6 @@ module GitApi
 
       return if team_wiki? || !wiki?
       raise_error!(MSG_NOT_FOUND, STATUS_NOT_FOUND) if subject.wiki_space.nil?
-      raise_error!(MSG_WIKI_NOT_ENABLED, STATUS_NOT_FOUND) unless subject.wiki_enabled?
     end
 
     # after auth

@@ -112,10 +112,9 @@ class Api::V2::Repos::WikiPagesController < Api::V2::BaseController
     not_found unless @node
   end
 
-  # Readable but not writable (or wiki disabled): 403
+  # Readable but not writable: 403
   def authorize_write!
-    allowed = @repo.wiki_enabled? &&
-              (@wiki_space ? @wiki_space.can?(:write, current_user) : RepoPolicy.new(current_user, @repo).write_wiki?)
+    allowed = @wiki_space ? @wiki_space.can?(:write, current_user) : RepoPolicy.new(current_user, @repo).write_wiki?
     forbidden unless allowed
   end
 

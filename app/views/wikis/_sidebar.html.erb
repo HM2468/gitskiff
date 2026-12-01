@@ -13,19 +13,11 @@
           <%= t('wikis.sidebar.pages') %>
         </h3>
         <% if @wiki_space.present? && logged_in? && @wiki_space.can?(:write, current_user) %>
-          <% if @repo.wiki_enabled? %>
-            <%= link_to repo_wiki_new_path(params[:namespace], params[:repo_path]),
-                  class: 'tooltip-wrap inline-flex h-5 w-5 items-center justify-center rounded text-gray-500 hover:bg-gray-200 hover:text-gray-800',
-                  aria: { label: t('wikis.sidebar.new_page') } do %>
-              <%= remix_icon(:file_add, extra_class: 'text-base leading-none') %>
-              <span class="tooltip-tip tooltip-tip--below tooltip-tip--left"><%= t('wikis.sidebar.new_page') %></span>
-            <% end %>
-          <% else %>
-            <span class="tooltip-wrap inline-flex h-5 w-5 cursor-not-allowed items-center justify-center rounded text-gray-300"
-                  aria-label="<%= t('repos.feature_disabled.wiki') %>">
-              <%= remix_icon(:file_add, extra_class: 'text-base leading-none') %>
-              <span class="tooltip-tip tooltip-tip--below tooltip-tip--left"><%= t('repos.feature_disabled.wiki') %></span>
-            </span>
+          <%= link_to repo_wiki_new_path(params[:namespace], params[:repo_path]),
+                class: 'tooltip-wrap inline-flex h-5 w-5 items-center justify-center rounded text-gray-500 hover:bg-gray-200 hover:text-gray-800',
+                aria: { label: t('wikis.sidebar.new_page') } do %>
+            <%= remix_icon(:file_add, extra_class: 'text-base leading-none') %>
+            <span class="tooltip-tip tooltip-tip--below tooltip-tip--left"><%= t('wikis.sidebar.new_page') %></span>
           <% end %>
         <% end %>
       </div>

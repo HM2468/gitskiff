@@ -37,7 +37,6 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
 
   # POST /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls
   def create
-    return render_error(I18n.t('repos.feature_disabled.pull_requests'), :forbidden) unless @repo.pr_enabled?
     return unless authorize_repo!(:write_pull_request)
     return validation_failed('title is required', { title: [ 'is missing' ] }) if params[:title].blank?
     if params[:source_branch].blank?

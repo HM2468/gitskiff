@@ -230,7 +230,6 @@ class PullRequest < ActiveRecord::Base
 
   validates :source_branch, presence: true
   validates :target_branch, presence: true
-  validate  :pr_feature_enabled,  on: :create
   validate  :no_duplicate_pr
   validate  :check_state_validate
 
@@ -664,9 +663,6 @@ class PullRequest < ActiveRecord::Base
     errors.add(:base, 'An unexpected error occurred. Please try again later!')
   end
 
-  def pr_feature_enabled
-    errors.add(:base, 'Pull Requests are disabled for the target repository.') unless target_repo.pr_enabled?
-  end
 
   def no_duplicate_pr
     return unless new_record?

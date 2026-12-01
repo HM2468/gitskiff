@@ -37,16 +37,9 @@
 
     <%# New pull request %>
     <% if @repo %>
-      <% if @repo.pr_enabled? %>
-        <%= link_to t('repos.pull_requests.index.new_pull_request'),
-              repo_new_pull_request_path(params[:namespace], params[:repo_path]),
-              class: 'btn btn-primary btn-md rounded-md' %>
-      <% else %>
-        <span class="btn btn-primary btn-md rounded-md opacity-50 cursor-not-allowed"
-              title="<%= t('repos.feature_disabled.pull_requests') %>">
-          <%= t('repos.pull_requests.index.new_pull_request') %>
-        </span>
-      <% end %>
+      <%= link_to t('repos.pull_requests.index.new_pull_request'),
+            repo_new_pull_request_path(params[:namespace], params[:repo_path]),
+            class: 'btn btn-primary btn-md rounded-md' %>
     <% end %>
   </div>
 

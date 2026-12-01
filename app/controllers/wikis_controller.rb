@@ -3,7 +3,6 @@
 class WikisController < RepoResourceController
   before_action :load_wiki_space,          except: %i[show init new_page create preview search]
   before_action :load_wiki_node,           only:   %i[page history version edit update update_title delete_page]
-  before_action :require_wiki_enabled!,    only:   %i[init new_page create edit update update_title delete_page]
   before_action :require_write_permission, only:   %i[new_page create edit update update_title delete_page]
 
   # GET /:namespace/:repo_path/wiki
@@ -186,11 +185,5 @@ class WikisController < RepoResourceController
       redirect_to repo_wiki_path(params[:namespace], params[:repo_path]),
                   alert: t('wikis.errors.no_permission')
     end
-  end
-
-  def require_wiki_enabled!
-    return if @repo.wiki_enabled?
-    redirect_to repo_wiki_path(params[:namespace], params[:repo_path]),
-                alert: t('repos.feature_disabled.wiki')
   end
 end

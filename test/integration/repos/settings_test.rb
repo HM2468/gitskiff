@@ -24,12 +24,12 @@ class RepoSettingsIntegrationTest < IntegrationTests::TestCase
     assert_response :redirect
     assert repo.reload.visibility_public?
 
-    patch settings_path('features'), params: { repo: { pr_enabled: '0', wiki_enabled: '0', squash_enabled: '1' } },
+    patch settings_path('features'), params: { repo: { squash_enabled: '0', forbid_force_push: '1' } },
                                       as: :json
     assert_response :success
     assert_equal({ 'ok' => true }, response.parsed_body)
     repo.reload
-    assert_equal [ false, false, true ], [ repo.pr_enabled?, repo.wiki_enabled?, repo.squash_enabled? ]
+    assert_equal [ false, true ], [ repo.squash_enabled?, repo.forbid_force_push? ]
 
     patch settings_path('archive'), params: { repo: { archived: '1' } }
     assert_response :redirect

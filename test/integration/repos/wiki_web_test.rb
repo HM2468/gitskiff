@@ -110,49 +110,6 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
     refute_includes response.body, 'itest version two'
   end
 
-  # require_wiki_enabled! guards init/new_page/create/edit/update/delete_page
-  # only — reads stay available so history and search keep working on a repo
-  # whose wiki tab is turned off.
-  def test_write_actions_are_refused_when_the_wiki_is_disabled
-    disabled = IntegrationTests::Fixtures.create_repo(team, path: "repo-wiki-web-disabled-#{SecureRandom.hex(3)}",
-                                                              user: administrator)
-    node = IntegrationTests::Fixtures.wiki_page(disabled, title: "itest-disabled-#{SecureRandom.hex(3)}",
-                                                           content: 'itest disabled wiki')
-    dbase = "/#{disabled.path_with_namespace}"
-
-    sign_in administrator
-    patch "#{dbase}/settings/features", params: { repo: { wiki_enabled: '0' } }, as: :json
-    assert_response :success
-    refute disabled.reload.wiki_enabled?
-
-    sign_in alice
-    get "#{dbase}/wiki/new"
-    assert_redirected_to "#{dbase}/wiki"
-    assert_equal I18n.t('repos.feature_disabled.wiki'), flash[:alert]
-
-    assert_no_difference -> { disabled.wiki_space.wiki_nodes.count } do
-      post "#{dbase}/wiki/pages", params: { title: 'itest-disabled-page', content: 'x' }
-    end
-    assert_redirected_to "#{dbase}/wiki"
-
-    put "#{dbase}/wiki/pages/#{node.id}", params: { wiki: { new_title: node.name, content: 'itest edited' } }
-    assert_redirected_to "#{dbase}/wiki"
-    rendered = Repos::Wikis::WikiService.new(nil, alice, disabled.reload.wiki_space, {})
-                                        .page_result(node.reload)[:rendered].to_s
-    assert_includes rendered, 'itest disabled wiki'
-
-    delete "#{dbase}/wiki/pages/#{node.id}"
-    assert_redirected_to "#{dbase}/wiki"
-    assert WikiNode.exists?(node.id), 'the disabled check runs before the delete service'
-
-    # Reading the wiki is unaffected by the toggle
-    get "#{dbase}/wiki"
-    assert_response :success
-    get "#{dbase}/wiki/pages/#{node.id}"
-    assert_response :success
-    assert_includes response.body, 'itest disabled wiki'
-  end
-
   def test_create_update_and_delete_a_page
     home
     sign_in alice

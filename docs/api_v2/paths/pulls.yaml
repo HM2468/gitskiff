@@ -80,7 +80,7 @@
     description: |
       Opens a pull request from `source_branch` into `target_branch` of the
       same repository. Needs write access to pull requests of the repository
-      (403 otherwise, also when pull requests are disabled). Fails with 422
+      (403 otherwise). Fails with 422
       when a branch is missing, the branches have no difference, an open pull
       request for the same branches exists, the target branch requires
       reviewers and none are given, or `related_ticket_ids` names a ticket that

@@ -11,7 +11,7 @@
           (about 20-character) width %>
       <div class="flex items-start justify-between mb-6 pb-4 border-b border-gray-200">
         <div class="min-w-0 flex-1">
-          <% if @wiki_space.can?(:write, current_user) && @repo.wiki_enabled? %>
+          <% if @wiki_space.can?(:write, current_user) %>
             <%# Inline title editor, the same UX as the pull request and ticket
                 headers (ticket-edit controller): the shared edit pencil enters
                 edit mode — the title text itself is not clickable — Enter or a
@@ -59,32 +59,25 @@
 
         <% if @wiki_space.can?(:write, current_user) %>
           <div class="flex items-center gap-1 ml-4 flex-shrink-0">
-            <% if @repo.wiki_enabled? %>
-              <%= link_to repo_wiki_edit_path(params[:namespace], params[:repo_path], @wiki_node.id),
-                    class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>
-                <%= remix_icon(:edit, extra_class: 'text-sm') %>
-                <span class="tooltip-tip tooltip-tip--below"><%= t('wikis.page.edit') %></span>
-              <% end %>
-              <div data-controller="modal">
-                <button type="button"
-                        class="tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center"
-                        data-action="click->modal#open">
-                  <%= remix_icon(:delete, extra_class: 'text-sm') %>
-                  <span class="tooltip-tip tooltip-tip--below"><%= t('common.delete') %></span>
-                </button>
-                <%= render 'shared/second_confirm',
-                      title:          t('wikis.page.delete_title'),
-                      message:        t('wikis.page.confirm_delete'),
-                      confirm_url:    repo_wiki_delete_page_path(params[:namespace], params[:repo_path], @wiki_node.id),
-                      confirm_method: :delete,
-                      confirm_label:  t('common.delete') %>
-              </div>
-            <% else %>
-              <span class="tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center opacity-50 cursor-not-allowed">
-                <%= remix_icon(:edit, extra_class: 'text-sm') %>
-                <span class="tooltip-tip tooltip-tip--below"><%= t('repos.feature_disabled.wiki') %></span>
-              </span>
+            <%= link_to repo_wiki_edit_path(params[:namespace], params[:repo_path], @wiki_node.id),
+                  class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>
+              <%= remix_icon(:edit, extra_class: 'text-sm') %>
+              <span class="tooltip-tip tooltip-tip--below"><%= t('wikis.page.edit') %></span>
             <% end %>
+            <div data-controller="modal">
+              <button type="button"
+                      class="tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center"
+                      data-action="click->modal#open">
+                <%= remix_icon(:delete, extra_class: 'text-sm') %>
+                <span class="tooltip-tip tooltip-tip--below"><%= t('common.delete') %></span>
+              </button>
+              <%= render 'shared/second_confirm',
+                    title:          t('wikis.page.delete_title'),
+                    message:        t('wikis.page.confirm_delete'),
+                    confirm_url:    repo_wiki_delete_page_path(params[:namespace], params[:repo_path], @wiki_node.id),
+                    confirm_method: :delete,
+                    confirm_label:  t('common.delete') %>
+            </div>
           </div>
         <% end %>
       </div>

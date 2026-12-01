@@ -8,8 +8,8 @@
       behaviour as the team ticket list: for a team repository the team tickets bound to
       it (the same tickets as the team ticket API, `html_url` pointing at the team
       ticket page), for a personal repository its issues (the built-in `repo_issue`
-      type, flat). Repositories with issues disabled return 404; users who can read a
-      team repository but not its team tickets get 403 `forbidden`.
+      type, flat). Users who can read a team repository but not its team tickets get
+      403 `forbidden`.
     x-required-scope: ticket:read
     parameters:
       - $ref: '#/components/parameters/NamespacePath'

@@ -8,7 +8,7 @@
 # other actions do not exist for it.
 class RepoIssuesController < RepoResourceController
   before_action :authenticate_user!
-  before_action :ensure_issue_enabled
+  before_action :load_team
   before_action :redirect_team_repo, only: %i[new show]
   before_action :personal_repo_only!, except: %i[index new show]
   before_action :find_issue, except: %i[index new create]
@@ -160,12 +160,8 @@ class RepoIssuesController < RepoResourceController
     public_send(route, params[:namespace], params[:repo_path], query)
   end
 
-  # Repos with the issue feature disabled get the "unavailable" page.
-  def ensure_issue_enabled
+  def load_team
     @team = @repo.team if @repo.team_scoped?
-    return if @repo.issue_enabled?
-
-    action_name == 'index' ? render(:unavailable) : render_404
   end
 
   # The ticket services run for the repo's team, or NullTeam + the repo

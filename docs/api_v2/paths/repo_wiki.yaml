@@ -32,8 +32,8 @@
     summary: Create a wiki page
     description: >-
       Creates a top-level page (the repository wiki is flat) and commits it to the wiki
-      repository, initializing the wiki on first use. Needs wiki write permission and
-      the wiki feature enabled (403 otherwise). A duplicate title answers 422.
+      repository, initializing the wiki on first use. Needs wiki write permission
+      (403 otherwise). A duplicate title answers 422.
     x-required-scope: wiki:write
     parameters:
       - $ref: '#/components/parameters/NamespacePath'

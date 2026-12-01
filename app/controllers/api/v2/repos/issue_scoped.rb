@@ -17,8 +17,6 @@ module Api::V2::Repos::IssueScoped
   private
 
   def load_issue_team
-    return not_found unless @repo.issue_enabled?
-
     @team = @repo.team_scoped? ? @repo.team : NullTeam::INSTANCE
   end
 

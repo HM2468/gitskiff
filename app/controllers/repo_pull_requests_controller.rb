@@ -6,7 +6,6 @@ class RepoPullRequestsController < RepoResourceController
   SIDEBAR_FIELDS = %i[reviewer_ids label_ids related_ticket_ids].freeze
 
   before_action :authenticate_user!, except: %i[show]
-  before_action :require_pr_enabled!, only: %i[new create]
   before_action :load_pull_request, only: %i[show update merge close reopen toggle_draft]
 
   # GET /:namespace/:repo_path/pull/new
@@ -508,13 +507,5 @@ class RepoPullRequestsController < RepoResourceController
     Rails.logger.warn "PR compare stats failed — #{e.message}"
     @commit_count    = nil
     @diff_file_count = nil
-  end
-
-  def require_pr_enabled!
-    return if @repo.pr_enabled?
-    respond_to do |format|
-      format.html { redirect_to repo_pull_requests_path(params[:namespace], params[:repo_path]), alert: t('repos.feature_disabled.pull_requests') }
-      format.json { render json: { error: t('repos.feature_disabled.pull_requests') }, status: :forbidden }
-    end
   end
 end

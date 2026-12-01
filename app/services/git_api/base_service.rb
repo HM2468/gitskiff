@@ -50,7 +50,6 @@ module GitApi
     MSG_MISSING_REDIRECT_URL = 'Missing redirect url'
     MSG_RAW_ONLY_REPO = 'Only allow Repo to download raw'
     MSG_NOT_FOUND = '404 not found!'
-    MSG_WIKI_NOT_ENABLED = 'wiki not enabled!'
     MSG_REPO_NOT_FOUND = 'Repository not found'
     MSG_UNAUTHORIZED = 'Unauthorized'
     MSG_PUBLIC_KEY_NOT_FOUND = 'Public key not found'

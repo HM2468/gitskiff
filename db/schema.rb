@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000006) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000007) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1006,7 +1006,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000006) do
 
   create_table "repos", id: :serial, comment: "Repositories", force: :cascade do |t|
     t.boolean "archived", default: false, null: false
-    t.integer "bits", default: 315, null: false
+    t.integer "bits", default: 19, null: false
     t.string "come_from"
     t.datetime "created_at", precision: nil
     t.integer "creator_id"
