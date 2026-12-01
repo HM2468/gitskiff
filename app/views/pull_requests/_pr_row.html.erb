@@ -29,18 +29,10 @@
           <%= t('repos.pull_requests.index.meta.draft') %>
         </span>
       <% end %>
-
-      <% if pr.repo.team_scoped? %>
-        <% pr.labels.each do |label| %>
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
-                style="background-color: #<%= label.color %>">
-            <%= label.name %>
-          </span>
-        <% end %>
-      <% end %>
     </div>
 
-    <div class="flex flex-wrap items-center gap-x-2 mt-0.5 text-xs text-gray-500">
+    <%# gap-y so a wrapped label row keeps a little air below the text line %>
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5 text-xs text-gray-500">
       <span>#<%= pr.iid %></span>
       <% if show_repo %>
         <span class="text-gray-400"><%= pr.repo&.path_with_namespace %></span>
@@ -63,6 +55,17 @@
           <span class="text-gray-300">&middot;</span>
           <span class="text-orange-500">
             <%= t('repos.pull_requests.index.meta.review_required') %>
+          </span>
+        <% end %>
+      <% end %>
+
+      <%# Labels trail the meta line (team repos only — labels are managed in
+          team settings); they wrap, never cut %>
+      <% if pr.repo.team_scoped? %>
+        <% pr.labels.each do |label| %>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
+                style="background-color: #<%= label.color %>">
+            <%= label.name %>
           </span>
         <% end %>
       <% end %>
