@@ -50,7 +50,7 @@ class NamespacesController < ApplicationController
     available, message, code =
       if ns.blank?
         [ false, 'Address cannot be empty', Namespace::PATH_ERROR_CODE[:path_blank] ]
-      elsif !Gitskiff::Regex.front_path_regex.match?(ns)
+      elsif !Gitskiff::Regex::FRONT_PATH.match?(ns)
         [
           false,
           'The address only allows letters, numbers, underscores (_), hyphens (-), at least 2 characters long, must start with a letter, and cannot end with a special character.',

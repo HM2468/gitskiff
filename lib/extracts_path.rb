@@ -46,7 +46,7 @@ module ExtractsPath
 
     return pair unless @repo # rubocop:disable Gitskiff/ModuleWithInstanceVariables
 
-    if id =~ /^(\h{40})(#{Gitskiff::Regex.blob_path_regex})/
+    if id =~ /^(\h{40})(#{Gitskiff::Regex::BLOB_PATH})/
       # If the ref appears to be a SHA, we're done, just split the string
       pair = $~.captures
     else

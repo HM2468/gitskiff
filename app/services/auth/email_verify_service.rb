@@ -27,7 +27,7 @@ module Auth
         return error(blank_message)
       end
 
-      unless Gitskiff::Regex.email_regex =~ @email
+      unless Gitskiff::Regex::EMAIL =~ @email
         return error(I18n.t('auth.email_verify.invalid_format'))
       end
 

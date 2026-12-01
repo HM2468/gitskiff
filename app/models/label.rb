@@ -46,11 +46,11 @@ class Label < ActiveRecord::Base
   has_many :pull_requests,           through: :label_pull_request_refs, class_name: 'PullRequest', source: :pull_request
 
   validates :name, presence: true,
-            format: { with: Gitskiff::Regex.label_name_regex, message: :label_name_format }
+            format: { with: Gitskiff::Regex::LABEL_NAME, message: :label_name_format }
   validates :name, uniqueness: { scope: :team_id }, if: :team_scoped?
   validates :name, uniqueness: { scope: :repo_id }, unless: :team_scoped?
   validates :color, presence: true,
-            format: { with: Gitskiff::Regex.label_color_regex, message: :label_color_format }
+            format: { with: Gitskiff::Regex::LABEL_COLOR, message: :label_color_format }
 
   before_validation :normalize_attributes
   after_destroy     :create_operate_logs_for_tickets

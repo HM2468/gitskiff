@@ -28,7 +28,7 @@ module Mentions
         node.text.scan(Markdown::References::PATTERN) { names << Regexp.last_match[:user] }
       end
       names.compact
-           .select { |name| name.match?(Gitskiff::PathRegex.username_regex) }
+           .select { |name| name.match?(Gitskiff::Regex::USERNAME) }
            .map(&:downcase)
            .uniq
            .first(MAX_USERNAMES)

@@ -149,7 +149,7 @@ module MarkupHelper
       traceback = output['traceback'] rescue nil
       next if traceback.blank?
       if traceback.is_a?(Array)
-        traceback.each { |t| t.gsub!(Gitskiff::Regex.filter_ansi_color_regex, '') }
+        traceback.each { |t| t.gsub!(Gitskiff::Regex::ANSI_COLOR_CODE, '') }
       end
     end
   end

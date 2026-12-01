@@ -60,7 +60,7 @@ module Teams
           raise 'Teacher name cannot be empty' if params[:education][:teacher_name].blank?
         end
 
-        raise 'Only supports at least two characters, Chinese/English/numbers/underscore/hyphen/parentheses, cannot start or end with an underscore/hyphen, cannot contain' if !(params[:team][:name].to_s.strip =~ Gitskiff::Regex.namespace_name_regex)
+        raise 'Only supports at least two characters, Chinese/English/numbers/underscore/hyphen/parentheses, cannot start or end with an underscore/hyphen, cannot contain' if !(params[:team][:name].to_s.strip =~ Gitskiff::Regex::NAMESPACE_NAME)
         if check_path.present?
           result, message = Namespace.validate_route_path(params[:team][:path])
           raise message unless result

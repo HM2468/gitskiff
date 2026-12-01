@@ -36,7 +36,7 @@ class Release < ActiveRecord::Base
   scope :with_tag, ->(tag) { where(tag_version: tag) }
 
   validates :title, presence: true, length: { within: 1..191, message: 'Invalid distribution title, length must be between 1 and 191 characters' }
-  validates :tag_version, presence: true, format: { with: Gitskiff::Regex.releases_tags_version_reg, message: 'Invalid tag name, the length must be between 1 and 191 characters, please refer to the suggested example tag name on the right' }
+  validates :tag_version, presence: true, format: { with: Gitskiff::Regex::RELEASE_TAG_VERSION, message: 'Invalid tag name, the length must be between 1 and 191 characters, please refer to the suggested example tag name on the right' }
   validates :ref, presence: true
   validates :description, presence: true
 

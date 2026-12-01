@@ -154,10 +154,10 @@ class Repo < ActiveRecord::Base
   validates :creator, presence: true
   validates :description, length: { maximum: 2000 }
   validates :homepage, length: { maximum: 191 },
-            format: { with: Gitskiff::Regex.http_url_ip_regex,
+            format: { with: Gitskiff::Regex::HTTP_URL,
                       message: 'Homepage format is incorrect, please enter a valid http link' }, if: :homepage_changed?
   validates :name, presence: true, length: { within: 2..191 },
-            format: { with: Gitskiff::Regex.repo_name_regex,
+            format: { with: Gitskiff::Regex::REPO_NAME,
                       message: 'The repository name can only contain letters, numbers, underscores (_), hyphens (-), periods (.), and plus signs (+). It must start with a letter, number, or period (.), and cannot end with an underscore/hyphen. The length should be between 2 and 191 characters.' },
             if: -> { name_changed? || namespace_id_changed? || new_record? }
   validates :path, presence: true
@@ -204,7 +204,7 @@ class Repo < ActiveRecord::Base
     # model validation and the path check of the new-repo form
     def path_errors(value, skip_format: false)
       messages = []
-      messages << Gitskiff::PathRegex.repo_path_format_message unless skip_format || Gitskiff::Regex.repo_path_regex.match?(value)
+      messages << Gitskiff::PathRegex::REPO_PATH_FORMAT_MESSAGE unless skip_format || Gitskiff::Regex::REPO_PATH.match?(value)
 
       if Gitskiff::PathRegex::ILLEGAL_REPO_PATH_WORDS.any? { |reserved| reserved.casecmp?(value) }
         messages << ("'%{path}' is a reserved name and cannot be used" % { path: value })

@@ -387,6 +387,12 @@ Every button in the app — `<button>`, `button_to`, `f.submit`, `button_tag`, a
 - **States are built in**: disabled → `disabled` attribute (opacity + not-allowed cursor; hover is suppressed), keep the same variant — never swap in gray classes for a disabled look. Focus shows a `:focus-visible` outline from the shared rule — never remove it. A pending submit shows the `[data-submitting]` spinner (`data-debounce` forms, `lib/debounce.js`).
 - **Missing a look?** Add a variant — the rule in `modules/buttons.css`, its `--btn-*` tokens in `modules/tokens.css` (`:root`) and `modules/themes.css` with values for every theme, a line in the tables above and in the `ui_button` doc comment — instead of styling a single button.
 - **Exempt systems** (keep their own classes, don't migrate): `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn`, the Markdown code-block / diagram toolbars on code surfaces, and header bar controls (`.gs-header-control`, §15).
+
+### 17. Regular expressions — non-trivial patterns live in `lib/gitskiff/regex.rb`
+
+- Never hardcode a non-trivial regex (validation formats, names, paths, URLs, idents, anything with lookarounds, alternations or character classes beyond a one-liner) in a model, service, controller, helper or view. Define it once in `Gitskiff::Regex` (`lib/gitskiff/regex.rb`; path and route patterns in `lib/gitskiff/path_regex.rb`, included into it) and reference it as `Gitskiff::Regex::NAME`. Only trivial one-offs (`/\A\d+\z/`, `/\s+/`) may stay inline.
+- **Constants only** — no `def foo_regex` accessor methods. Name the constant after what it matches, without a `_REGEX` suffix (`EMAIL`, `REPO_PATH`, `TICKET_IDENT`); keep a reusable fragment as a source string (`TICKET_IDENT_KEY`, `PATH_SEGMENT`) and compose the larger patterns from it. No `.freeze` (regex literals are frozen).
+- The file must load without the application (`test/unit/regex_test.rb` runs standalone): a pattern built from runtime config (`Settings`) stays a constant of the class that uses it (e.g. `RepoPathNamespace::HOSTS_URL_PREFIX`). A pattern shared with JavaScript keeps one source, checked by `test/unit/regex_test.rb`.
 ---
 
 ## Key Config Files

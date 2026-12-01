@@ -4,14 +4,14 @@ class NamespacePathValidator < AbstractPathValidator
   extend Gitskiff::EncodingHelper
 
   def self.path_regex
-    Gitskiff::PathRegex.full_namespace_path_regex
+    Gitskiff::Regex::FULL_NAMESPACE_PATH
   end
 
   def self.format_regex
-    Gitskiff::PathRegex.namespace_format_regex
+    Gitskiff::Regex::NAMESPACE_FORMAT
   end
 
   def self.format_error_message
-    Gitskiff::PathRegex.namespace_format_message
+    Gitskiff::PathRegex::NAMESPACE_FORMAT_MESSAGE
   end
 end

@@ -62,7 +62,7 @@ Settings.gitskiff['url'] = [ protocol, '://', Settings.gitskiff.host,
 
 # Every host(:port) form this instance answers on, consumed by
 # Gitskiff::UrlBlocker (internal_web?), Markdown::ExternalLinks and
-# Gitskiff::Regex.hosts_regx. The bare host covers the public vhost
+# RepoPathNamespace::HOSTS_URL_PREFIX. The bare host covers the public vhost
 # (nginx :80/:443); the portful local entries cover direct puma access.
 dev_port = ENV.fetch('PORT', '3000')
 Settings.gitskiff['hosts'] = [

@@ -180,7 +180,7 @@ module Tickets
         tickets = tickets.where(field_set_id: params[:ticket_type_id])
       end
 
-      if params[:repo_id].present? && (params[:repo_id].is_a?(Array) || Gitskiff::Regex.only_number_regex =~ params[:repo_id].to_s)
+      if params[:repo_id].present? && (params[:repo_id].is_a?(Array) || Gitskiff::Regex::ONLY_DIGITS =~ params[:repo_id].to_s)
         tickets = tickets.where(repo_id: params[:repo_id])
       end
 

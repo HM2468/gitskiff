@@ -45,7 +45,7 @@ class Key < ActiveRecord::Base
   after_commit :on_key_commit
 
   def self.search(q)
-    if m = q.match(Gitskiff::Regex.ssh_sha256_fingerprint_regex)
+    if m = q.match(Gitskiff::Regex::SSH_SHA256_FINGERPRINT)
       where('keys.sha256_fingerprint = ?', m[:sha256_fingerprint])
     else
       where('keys.title like :title', title: "%#{q}%")

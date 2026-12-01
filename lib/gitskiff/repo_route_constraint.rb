@@ -12,7 +12,7 @@ module Gitskiff
 
       repo_path = request.path.split('/')[2].to_s.delete_suffix('.git')
       return false if repo_path.blank?
-      return false unless Gitskiff::Regex.repo_path_regex.match?(repo_path)
+      return false unless Gitskiff::Regex::REPO_PATH.match?(repo_path)
 
       key = "#{ns_id}:#{repo_path.downcase}"
       return false if NEGATIVE_CACHE.read(key)

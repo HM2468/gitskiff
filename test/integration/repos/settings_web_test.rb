@@ -47,7 +47,7 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     assert_equal true, check_path(namespace, "itest-free-#{SecureRandom.hex(3)}")['available']
     assert_equal({ 'available' => false, 'message' => I18n.t('repos.new.path_taken') }, check_path(namespace, repo.path))
     assert_equal({ 'available' => false, 'message' => I18n.t('repos.new.path_blank') }, check_path(namespace, ' '))
-    assert_equal({ 'available' => false, 'message' => Gitskiff::PathRegex.repo_path_format_message },
+    assert_equal({ 'available' => false, 'message' => Gitskiff::PathRegex::REPO_PATH_FORMAT_MESSAGE },
                  check_path(namespace, 'bad path!'), 'the form reports what the create would reject')
 
     get '/repos/check_path', params: { namespace_path: 'no-such-namespace-itest', path: 'x' }

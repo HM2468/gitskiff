@@ -35,7 +35,7 @@ class Namespace < ActiveRecord::Base
 
   enum :kind, { user: 'user', team: 'team' }, prefix: false
 
-  MAX_ANCESTORS = 5
+  MAX_ANCESTORS = Gitskiff::PathRegex::MAX_NAMESPACE_ANCESTORS
 
   def self.number_of_ancestors_allowed
     MAX_ANCESTORS
@@ -56,10 +56,10 @@ class Namespace < ActiveRecord::Base
              class_name: 'Team', optional: true
   validates :owner, presence: true
   validates :name, presence: true, length: { maximum: 191 }
-  validates :name, format: { with: Gitskiff::Regex.namespace_name_regex, message: :forbidden }, if: :name_changed?
+  validates :name, format: { with: Gitskiff::Regex::NAMESPACE_NAME, message: :forbidden }, if: :name_changed?
   validates :path, presence: true,
             exclusion: { in: Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS, message: :exclusion },
-            format: { with: Gitskiff::Regex.path_regex, message: :first_forbidden },
+            format: { with: Gitskiff::Regex::NAMESPACE_PATH, message: :first_forbidden },
             if: -> { path_changed? }
   validate :validate_path_stricter, if: -> { path_changed? && errors[:path].empty? }
   validate :check_branch_name
@@ -99,7 +99,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def validate_path_stricter
-    errors.add(:path, :second_forbidden) if new_record? && Gitskiff::Regex.front_path_regex !~ path
+    errors.add(:path, :second_forbidden) if new_record? && Gitskiff::Regex::FRONT_PATH !~ path
   end
 
   def to_param
@@ -117,7 +117,7 @@ class Namespace < ActiveRecord::Base
   def self.validate_route_path(path, path_was = nil)
     return [ false, 'Address cannot be empty', PATH_ERROR_CODE[:path_blank] ] if path.blank?
     return [ false, 'Address only supports 2 to 35 characters', PATH_ERROR_CODE[:path_length] ] if (2..35).exclude?(path.length)
-    return [ false, 'The address only allows letters, numbers, underscores (_), hyphens (-), at least 2 characters long, must start with a letter, and cannot end with a special character.', PATH_ERROR_CODE[:path_format] ] if Gitskiff::Regex.front_path_regex !~ path
+    return [ false, 'The address only allows letters, numbers, underscores (_), hyphens (-), at least 2 characters long, must start with a letter, and cannot end with a special character.', PATH_ERROR_CODE[:path_format] ] if Gitskiff::Regex::FRONT_PATH !~ path
     if Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS.include?(path.downcase) ||
        Namespace.path_taken?(path) ||
       Rails.cache.read("namespace_retains_#{path.downcase}") == '1'

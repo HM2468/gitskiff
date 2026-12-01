@@ -4,15 +4,15 @@ require_relative 'path_regex'
 
 module Gitskiff
   module Regex
-    extend self
-    extend PathRegex
+    include PathRegex
 
     # Cyrillic (U+0400–U+04FF) + CJK Unified Ideographs (U+4E00–U+9FA5)
     UNICODE_NAME_CHARS = 'Ѐ-ӿ一-龥'
 
-    # Patterns several places must agree on. A single-use or trivial regex
-    # stays inline where it is used, or as a constant of the class that owns
-    # it — it does not belong here.
+    # Every non-trivial pattern of the application lives here (path and route
+    # patterns in PathRegex, reachable as Gitskiff::Regex::*), always as a
+    # constant named after what it matches, without a _REGEX suffix. Only a
+    # trivial one-off (/\A\d+\z/, /\s+/) stays inline where it is used.
 
     # Git object ids: a SHA-1 commit id, or a SHA-1 / SHA-256 object id
     SHA1_OID = /\A[0-9a-f]{40}\z/
@@ -54,72 +54,31 @@ module Gitskiff
     TICKET_IDENT_REF_AFTER  = '(?![\p{Word}\-])'
     TICKET_IDENT_REFERENCE  = /#{TICKET_IDENT_REF_BEFORE}#{TICKET_IDENT}#{TICKET_IDENT_REF_AFTER}/
 
-    def namespace_complete_name_regex
-      /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)([^.])+\s*[-a-zA-Z0-9_.()（）#{UNICODE_NAME_CHARS}＀-￿+]+\z/.freeze
-    end
+    # Names
 
-    def namespace_name_regex
-      /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)(?!.*\/.*)^(?!\s.*)([^.])+\s*[-a-zA-Z0-9_.()（）#{UNICODE_NAME_CHARS}＀-￿+]+\z/.freeze
-    end
-
-    def repo_name_regex
-      /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)(?!\+)[-a-zA-Z0-9_.#{UNICODE_NAME_CHARS}＀-￿+ ]+\z/.freeze
-    end
+    NAMESPACE_COMPLETE_NAME = /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)([^.])+\s*[-a-zA-Z0-9_.()（）#{UNICODE_NAME_CHARS}＀-￿+]+\z/
+    NAMESPACE_NAME = /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)(?!.*\/.*)^(?!\s.*)([^.])+\s*[-a-zA-Z0-9_.()（）#{UNICODE_NAME_CHARS}＀-￿+]+\z/
+    REPO_NAME      = /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)(?!\+)[-a-zA-Z0-9_.#{UNICODE_NAME_CHARS}＀-￿+ ]+\z/
 
     # Network / URL
 
-    def pages_domain_regex
-      /(.+\.)?gitskiff\.io\z/.freeze
-    end
-
-    def hosts_regx
-      /^https?:\/\/(#{Settings.gitskiff['hosts'].map { |h| Regexp.escape(h) }.join('|')})\//.freeze
-    end
-
-    def http_url_ip_regex
-      /(^$)|(^(http|https):\/\/(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]).*)|(^(http|https):\/\/[a-zA-Z0-9]+([_\-\.]{1}[a-zA-Z0-9]+)*\.[a-zA-Z]{2,10}(:[0-9]{1,10})?(\?.*)?(\/.*)?$)/.freeze
-    end
-
-    def email_regex
-      /\A[\w+\-.]+@[a-z\d\-]+(\.[a-z\d\-]+)*\.[a-z]+\z/i.freeze
-    end
+    # Empty, or an http(s) URL on an IPv4 address or a domain name
+    HTTP_URL = /(^$)|(^(http|https):\/\/(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]).*)|(^(http|https):\/\/[a-zA-Z0-9]+([_\-\.]{1}[a-zA-Z0-9]+)*\.[a-zA-Z]{2,10}(:[0-9]{1,10})?(\?.*)?(\/.*)?$)/
+    EMAIL    = /\A[\w+\-.]+@[a-z\d\-]+(\.[a-z\d\-]+)*\.[a-z]+\z/i
 
     # SSH
 
-    def ssh_sha256_fingerprint_regex
-      %r{\A(SHA256:)?(?<sha256_fingerprint>[A-Za-z0-9+/]{43})\Z}.freeze
-    end
+    SSH_SHA256_FINGERPRINT = %r{\A(SHA256:)?(?<sha256_fingerprint>[A-Za-z0-9+/]{43})\Z}
 
     # Label
 
-    def label_name_regex
-      /\A[-a-zA-Z0-9\/\\_.#{UNICODE_NAME_CHARS}‐-‟　-〟＀-￯]{2,20}\z/.freeze
-    end
-
-    def label_color_regex
-      /\A[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}\z/.freeze
-    end
+    LABEL_NAME  = /\A[-a-zA-Z0-9\/\\_.#{UNICODE_NAME_CHARS}‐-‟　-〟＀-￯]{2,20}\z/
+    LABEL_COLOR = /\A[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}\z/
 
     # Miscellaneous
 
-    def releases_tags_version_reg
-      /\A(?=.{1,191}$)/.freeze
-    end
-
-    def breakline_regex
-      @breakline_regex ||= /\r\n|\r|\n/
-    end
-
-    def filter_ansi_color_regex
-      /\x1B\[(([0-9]{1,2})?(;)?([0-9]{1,2})?)?[m,K,H,f,J]/.freeze
-    end
-
-    def only_number_regex
-      /\A\d+\z/.freeze
-    end
-
-    def template_file_suffix
-      /\.(yaml|md|yml)$/
-    end
+    RELEASE_TAG_VERSION = /\A(?=.{1,191}$)/
+    ANSI_COLOR_CODE     = /\x1B\[(([0-9]{1,2})?(;)?([0-9]{1,2})?)?[m,K,H,f,J]/
+    ONLY_DIGITS         = /\A\d+\z/
   end
 end

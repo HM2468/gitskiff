@@ -256,7 +256,7 @@ module Repos
     end
 
     def validate_repo_path_format(path)
-      @repo.errors.add(:path, Gitskiff::PathRegex.repo_path_format_message) unless Gitskiff::Regex.repo_path_regex.match?(path)
+      @repo.errors.add(:path, Gitskiff::PathRegex::REPO_PATH_FORMAT_MESSAGE) unless Gitskiff::Regex::REPO_PATH.match?(path)
     end
 
     def validate_unique_repo_path(namespace, path)

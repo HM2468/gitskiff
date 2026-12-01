@@ -133,9 +133,9 @@ module Gitskiff
 
       def search_repo_member_by(pattern)
         case pattern
-        when username_pattern_regex
+        when Gitskiff::Regex::CODEOWNER_USERNAME
           find_user_by_username(pattern)
-        when email_pattern_regex
+        when Gitskiff::Regex::EMAIL
           find_user_by_email(pattern)
         else
           nil
@@ -157,14 +157,6 @@ module Gitskiff
         else
           User.joins(:repo_members).where(repo_members: { repo_id: @repo.id })
         end
-      end
-
-      def username_pattern_regex
-        @username_pattern_regex ||= Gitskiff::Regex.codeowner_username_regex
-      end
-
-      def email_pattern_regex
-        @email_pattern_regex ||= Gitskiff::Regex.email_regex
       end
     end
   end
