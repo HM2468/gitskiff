@@ -27,12 +27,13 @@ the team: deleting a team repo needs the team's destroy bit, and visibility
 changes need the namespace owner, whatever the grant. A member locked by the
 team gets nothing, grant or not.
 
-Repo issues follow these levels (`RepoConcerns::Issue`), with one
-exception: the issue's author may delete it while they can still read the
+Personal-repository issues follow these levels (`RepoConcerns::Issue`),
+with one exception: the issue's author may delete it while they can still read the
 repo. Authorship grants no edit rights and participation none at all, and a
-public repo lets everyone read and comment but not open issues. A team member locked
-by the team keeps no issue rights. Comment authors may still delete their own
-comments.
+public repo lets everyone read and comment but not open issues. Comment
+authors may still delete their own comments. Team tickets bound to a team
+repository follow the team (`TeamPolicy`); the repository only adds readers
+(whoever may read its issues may read them).
 
 Threshold mapping in `User` (app/models/user.rb):
 

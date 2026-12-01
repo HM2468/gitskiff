@@ -77,7 +77,7 @@ Dispatch by `fields.value_type`:
 | `cf_story_point` | number | ✓ | | ✓ | | | |
 | `cf_branch` | text | | ✓ | | | | ✓ |
 
-`repo_issue` is reserved for repo issues (`RepoIssuesController`, always with a `repo_id`); it is hidden from the team new-ticket form.
+`repo_issue` is reserved for personal-repository issues (`RepoIssuesController`, `team_id` 0, always with a `repo_id`); a team never uses it — it is hidden from the team new-ticket form and excluded from `TicketType.for_team`.
 
 Behavior-driven system fields only (deadline drives the overdue scope and
 schedule inheritance; started/finished/plan_started drive stats and export;
@@ -307,18 +307,29 @@ ticket through `linked_pull_requests`). The binding is what makes a link
 possible: only the active tickets bound to a repository can be linked from its
 pull requests.
 
-| Kind | `repo_id` | Where it is set |
-|---|---|---|
-| Repository issue (`repo_issue` type) | the repository, always | `RepoIssuesController` / `POST …/issues` — required |
-| Team ticket | a repository of its team, or `0` | The **Repository** dropdown of the new-ticket form and of the ticket detail page (`shared/_repo_select_list`; the detail page goes through `TeamTicketsController#update_repo`, `PUT /:team/tickets/:id/repo` → `Tickets::UpdateService` with `ticket.repo_id`). Web only — the API v2 ticket update does not expose it |
+What a ticket **is** comes from `team_id`, never from `repo_id`
+(`team_scoped?`, not `in_repo?`):
+
+| Kind | Owner | `repo_id` | Where it is set |
+|---|---|---|---|
+| Team ticket (`team_id > 0`, any team type) | the team | a repository of its team, or `0` — a binding only | The **Repository** dropdown of the new-ticket form (preselected from a team repository's Tickets tab, `?repo_id=`) and of the ticket detail page (`shared/_repo_select_list`; `TeamTicketsController#update_repo`, `PUT /:team/tickets/:id/repo` → `Tickets::UpdateService` with `ticket.repo_id`); `POST /api/v2/…/repos/…/issues` on a team repository. The API v2 team ticket update does not expose it |
+| Personal-repository issue (`team_id` 0, `repo_issue` type) | the repository | the repository, always | `RepoIssuesController` / `POST …/issues` on a personal repository — required |
+
+Binding or unbinding a team ticket changes nothing but the binding: its page
+(the team ticket page), its permissions (`TicketPolicy` → `TeamPolicy`; the
+readers of the bound repository may read it too), its number, its place in
+the ticket tree and the team API all stay. A team repository's **Tickets**
+tab (`/:namespace/:repo/tickets`) lists the team tickets bound to it; their
+pages and actions are the team's. Deleting a team repository unbinds its
+tickets; deleting a personal repository deletes its issues.
 
 Binding rules (`Tickets::UpdateService#valid_repo?`): the repository must be
 one of the team's and one the user may create tickets in
 (`can?(:create_ticket, repo)` — the same permission as creating a ticket
 there); the change needs `update_main` on the ticket. `0` clears the binding.
 Existing unbound tickets stay unbound until a user binds them — nothing
-backfills them. A ticket's web page follows its binding: a bound ticket lives
-under the repository's issues, an unbound one under the team's tickets
+backfills them. A team ticket's web page is always under the team's tickets,
+a personal-repository issue's under the repository's issues
 (`TicketRoutesHelper#ticket_page_path`, `SerializerHelpers#ticket_html_url`).
 
 ### Which tickets a pull request may link

@@ -123,9 +123,14 @@ in API v2), `T` = a team.
 
 ## 8. Repository issues
 
+A personal repository has **Issues** (its own flat `repo_issue` tracker); a
+team repository has a **Tickets** tab (`R/tickets`) listing the team tickets
+bound to it, whose pages are the team's. The API v2 repository issue
+endpoints serve both: a team repository's "issues" are its bound team tickets.
+
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Issues: list, create, show, update, delete (team and personal repos) | `R/issues` | `listRepoIssues`, `createRepoIssue`, `getRepoIssue`, `updateRepoIssue`, `deleteRepoIssue` | `test/integration/api/v2/repo_issues_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/integration/repos/issues_web_test.rb` (Web pages) | ✅ |
+| Issues: list, create, show, update, delete (personal repos; team repos list their bound team tickets) | `R/issues`, `R/tickets` | `listRepoIssues`, `createRepoIssue`, `getRepoIssue`, `updateRepoIssue`, `deleteRepoIssue` | `test/integration/api/v2/repo_issues_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/integration/repos/issues_web_test.rb` (Web pages) | ✅ |
 | Issue comments | `R/issues/:id` discussions | `listRepoIssueComments`, `createRepoIssueComment`, `updateRepoIssueComment`, `deleteRepoIssueComment` | `test/integration/api/v2/repo_issues_test.rb`, `test/integration/mail/notification_mails_test.rb` (mentions) | ✅ |
 | Assignee and collaborators | `R/issues/:id/assignee`, `…/collaborators` | `updateRepoIssue` | `test/integration/api/v2/repo_issues_test.rb`, `test/integration/repos/issues_web_test.rb` (Web endpoints) | ✅ |
 | Issue attachments | issue form | `listIssueAttachments`, `createIssueAttachment`, `getIssueAttachment`, `updateIssueAttachment`, `deleteIssueAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
