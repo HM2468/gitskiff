@@ -14,8 +14,9 @@
 <% end %>
 
 <div class="space-y-6">
-  <%# Title: click to edit, click outside to save, Esc to cancel. Spans the full
-      width like the cards below; the URL shares its padding so the text lines up. %>
+  <%# Title: click to edit, Enter or click outside to save, Esc to cancel —
+      the shared ticket-edit UX. Spans the full width like the cards below;
+      the URL shares its padding so the text lines up. %>
   <div data-controller="ticket-edit" data-ticket-edit-url-value="<%= update_url %>"
        data-ticket-edit-param-value="web_hook" data-ticket-edit-method-value="patch">
     <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle"
@@ -26,7 +27,7 @@
       <input type="text" name="web_hook[title]" value="<%= hook.title %>" maxlength="128"
              placeholder="<%= t('repos.settings.web_hooks.title_placeholder') %>"
              aria-label="<%= t('repos.settings.web_hooks.title_label') %>"
-             data-action="keydown.esc->ticket-edit#cancelTitle"
+             data-action="keydown.enter->ticket-edit#submitTitle keydown.esc->ticket-edit#cancelTitle"
              class="form-input form-input-borderless text-xl font-semibold">
     </div>
     <p class="mt-1 truncate border-x border-transparent px-3 font-mono text-sm text-gray-500" title="<%= hook.url %>"><%= hook.url %></p>

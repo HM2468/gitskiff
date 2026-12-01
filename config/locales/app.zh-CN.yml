@@ -2033,6 +2033,7 @@ zh-CN:
         confirm_close_html: 确定要关闭 <em><strong>%{title}</strong></em> 吗？
         confirm_delete_comment: 确定要删除这条评论吗？
         convert_draft: 转为草稿
+        description_update_success: 合并请求描述已更新。
         hidden_context_lines: 还有 %{count} 行
         load_earlier: 加载更多
         mark_ready: 准备就绪
@@ -2128,6 +2129,7 @@ zh-CN:
           commits: 提交
           conversation: 会话
           files: 文件变更
+        title_update_success: 合并请求标题已更新。
         unresolve: 取消标记
         update_success: 合并请求已更新。
     releases:
@@ -2534,6 +2536,7 @@ zh-CN:
         title: Web Hook
         title_label: 标题
         title_placeholder: 例如：部署通知
+        title_update_success: Web Hook 标题已更新。
         url_label: 回调地址
         url_placeholder: https://example.com/hooks
     show:
@@ -2647,9 +2650,12 @@ zh-CN:
     messages:
       completed: 迭代已完成。
       created: 迭代创建成功。
+      dates_updated: 迭代日期已更新。
+      description_updated: 迭代描述已更新。
       destroyed: 迭代删除成功。
       reopened: 迭代已重新打开。
       started: 迭代已开始。
+      title_updated: 迭代标题已更新。
       updated: 迭代更新成功。
     no_description: 尚未设置迭代目标
     no_sprints_in_view: 当前分类下暂无迭代。
@@ -3481,6 +3487,7 @@ zh-CN:
       revisions:
         one: "%{count} 个版本"
         other: "%{count} 个版本"
+    rename_commit_message: 将 "%{old}" 重命名为 "%{new}"
     show:
       create_first_page: 创建第一个页面
       create_new_wiki: 新建维基页面
@@ -3496,4 +3503,5 @@ zh-CN:
       no_pages: 暂无页面。
       no_results: 未找到匹配页面。
       pages: 页面
+    title_update_success: 页面标题已更新。
     update_success: 页面更新成功。

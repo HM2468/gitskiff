@@ -2,9 +2,9 @@
 
 class WikisController < RepoResourceController
   before_action :load_wiki_space,          except: %i[show init new_page create preview search]
-  before_action :load_wiki_node,           only:   %i[page history version edit update delete_page]
-  before_action :require_wiki_enabled!,    only:   %i[init new_page create edit update delete_page]
-  before_action :require_write_permission, only:   %i[new_page create edit update delete_page]
+  before_action :load_wiki_node,           only:   %i[page history version edit update update_title delete_page]
+  before_action :require_wiki_enabled!,    only:   %i[init new_page create edit update update_title delete_page]
+  before_action :require_write_permission, only:   %i[new_page create edit update update_title delete_page]
 
   # GET /:namespace/:repo_path/wiki
   def show
@@ -130,6 +130,23 @@ class WikisController < RepoResourceController
     flash.now[:alert] = e.message
     @wiki_node = @wiki_space.wiki_nodes.find_by(id: params[:sort_id]) || WikiNode.new
     render :edit, status: :unprocessable_entity
+  end
+
+  # PATCH /:namespace/:repo_path/wiki/pages/:sort_id/title
+  # Inline rename from the page header (ticket-edit): the page's content is
+  # committed as it is, under a generated message. An unchanged title — the
+  # editor already drops it; this guards other callers — makes no commit.
+  def update_title
+    title = params.require(:wiki)[:title].to_s.strip
+    return render json: { message: nil } if title == @wiki_node.name
+
+    Repos::Wikis::WikiService.new(nil, current_user, @wiki_space,
+      params.merge(wiki: { sort_id: params[:sort_id], new_title: title, content: @wiki_node.content,
+                           message: t('wikis.rename_commit_message', old: @wiki_node.name, new: title) })).update
+    render json: { message: t('wikis.title_update_success') }
+  rescue ActionController::ParameterMissing, Repos::Wikis::ValidationError,
+         Repos::Wikis::ConflictError, Gitskiff::Wiki::CouldNotCreateWikiError => e
+    render json: { error: e.message }, status: :unprocessable_entity
   end
 
   # DELETE /:namespace/:repo_path/wiki/pages/:sort_id

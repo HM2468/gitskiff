@@ -90,13 +90,14 @@ class RepoPullRequestsController < RepoResourceController
 
     attrs  = update_params
     before = sidebar_state(attrs)
-    result = Repos::PullRequests::UpdateService.new(
+    changed = content_changes(attrs)
+    result  = Repos::PullRequests::UpdateService.new(
       @repo, current_user, attrs
     ).call(@pull_request)
 
     if result.success?
       respond_to do |format|
-        format.json { render json: { message: t('repos.pull_requests.show.update_success') } }
+        format.json { render json: { message: update_message(changed) } }
         format.turbo_stream do
           load_linked_tickets if before[:ticket_ids]
           prepare_sidebar
@@ -287,6 +288,23 @@ class RepoPullRequestsController < RepoResourceController
       return message if message
     end
     linked_tickets_message(before[:ticket_ids]) if before[:ticket_ids]
+  end
+
+  # The title / body the request really changes, read before the update runs
+  # (the service's final updated_at touch hides them from previous_changes) —
+  # the inline editors (JSON replies) save one content field each
+  def content_changes(attrs)
+    %i[title body].select { |field| attrs.key?(field) && attrs[field].to_s != @pull_request.public_send(field).to_s }
+  end
+
+  # Confirmation of a JSON save: names the one content field that changed,
+  # generic for anything else (sidebar fields, both at once, nothing)
+  def update_message(changed)
+    key = if changed == %i[title]     then 'title_update_success'
+          elsif changed == %i[body]   then 'description_update_success'
+          else                             'update_success'
+          end
+    t("repos.pull_requests.show.#{key}")
   end
 
   # "Reviewer X, Y removed" / "Reviewer Z added": a change that both removed

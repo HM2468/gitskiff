@@ -112,6 +112,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'wiki/pages/:sort_id',              to: 'wikis#page',           as: :repo_wiki_page
     post   'wiki/pages',                       to: 'wikis#create',         as: :repo_wiki_create
     put    'wiki/pages/:sort_id',              to: 'wikis#update',         as: :repo_wiki_update_page
+    patch  'wiki/pages/:sort_id/title',        to: 'wikis#update_title',   as: :repo_wiki_update_title
     delete 'wiki/pages/:sort_id',              to: 'wikis#delete_page',    as: :repo_wiki_delete_page
     get    'wiki/search',                      to: 'wikis#search',         as: :repo_wiki_search
 

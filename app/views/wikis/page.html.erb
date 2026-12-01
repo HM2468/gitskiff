@@ -6,10 +6,41 @@
     <%# Main content %>
     <div class="flex-1 min-w-0">
 
-      <%# Page header %>
+      <%# Page header. flex-1 on the title column gives the inline title
+          editor's w-full input its width instead of the input's own intrinsic
+          (about 20-character) width %>
       <div class="flex items-start justify-between mb-6 pb-4 border-b border-gray-200">
-        <div>
-          <h1 class="text-2xl font-semibold text-gray-900"><%= @wiki_node.name %></h1>
+        <div class="min-w-0 flex-1">
+          <% if @wiki_space.can?(:write, current_user) && @repo.wiki_enabled? %>
+            <%# Inline title editor, the same UX as the pull request and ticket
+                headers (ticket-edit controller): the shared edit pencil enters
+                edit mode — the title text itself is not clickable — Enter or a
+                click outside renames the page (a commit of its unchanged
+                content under a generated message), Escape cancels, and an
+                unchanged title closes without a request %>
+            <div data-controller="ticket-edit"
+                 data-ticket-edit-url-value="<%= repo_wiki_update_title_path(params[:namespace], params[:repo_path], @wiki_node.id) %>"
+                 data-ticket-edit-param-value="wiki"
+                 data-ticket-edit-method-value="patch">
+              <div data-ticket-edit-target="titleView" class="flex flex-wrap items-center gap-2">
+                <h1 class="text-2xl font-semibold text-gray-900"><%= @wiki_node.name %></h1>
+                <%= render 'shared/edit_btn',
+                      tooltip: t('common.edit_title'),
+                      data: { action: 'click->ticket-edit#editTitle' } %>
+              </div>
+              <%# The borderless input surface at the heading's size — not
+                  .form-input, whose pinned control height would clip text-2xl %>
+              <div data-ticket-edit-target="titleEdit" class="hidden">
+                <input type="text" name="wiki[title]" value="<%= @wiki_node.name %>"
+                       class="form-input-borderless w-full rounded-md px-3 text-2xl font-semibold text-gray-900 placeholder-gray-400 focus:outline-none"
+                       placeholder="<%= t('wikis.form.page_title_placeholder') %>"
+                       aria-label="<%= t('wikis.form.page_title') %>"
+                       data-action="keydown.enter->ticket-edit#submitTitle keydown.esc->ticket-edit#cancelTitle">
+              </div>
+            </div>
+          <% else %>
+            <h1 class="text-2xl font-semibold text-gray-900"><%= @wiki_node.name %></h1>
+          <% end %>
           <p class="mt-1 text-xs text-gray-400">
             <% if @wiki_node.editor.present? %>
               <%= @wiki_node.editor.name %>

@@ -63,7 +63,14 @@ module WebHookSettings
     # The stored secret is never echoed back to the form; blank means keep it
     attrs.delete(:auth_secret) if attrs[:auth_secret].blank?
     saved = @web_hook.update(attrs)
-    message = saved ? t('repos.settings.web_hooks.save_success') : @web_hook.errors.full_messages.first
+    message = if !saved
+                @web_hook.errors.full_messages.first
+              elsif attrs.keys == %w[title]
+                # The show page's inline title editor saves the title alone
+                t('repos.settings.web_hooks.title_update_success')
+              else
+                t('repos.settings.web_hooks.save_success')
+              end
     respond_to do |format|
       format.json do
         if saved

@@ -3,17 +3,18 @@ import { showFlash } from "flash"
 
 const PENDING_FLASH_KEY = "gs-ticket-edit-pending-flash"
 
-// Inline title/description editing on the ticket / pull request show page:
-// the shared edit pencil (shared/edit_btn) swaps the view block for its
-// editable counterpart.
+// Inline title/description editing on the show pages (pull request, ticket,
+// sprint, wiki page, web hook): the shared edit pencil (shared/edit_btn)
+// swaps the view block for its editable counterpart.
 //   - Title: clicking outside the field (or pressing Enter) saves it via a
-//     PUT and reloads to pick up any server-side rendering (markdown);
-//     Escape cancels.
+//     PUT and reloads to pick up any server-side rendering; Escape cancels.
 //   - Description: explicit Save/Cancel buttons instead of outside-click,
 //     since the markdown editor's toolbar/preview tab clicks land outside
 //     the field too and shouldn't be mistaken for "click away to save".
-// Each field saves independently. The `param` value sets the form param
-// prefix (e.g. "ticket" or "pull_request") and the HTTP method.
+// A field saved exactly as it was when the editor opened closes without a
+// request — no reload, no flash. Each field saves independently. The `param`
+// value sets the form param prefix (e.g. "ticket" or "pull_request") and the
+// HTTP method.
 export default class extends Controller {
   static targets = [
     "titleView", "titleEdit", "descriptionView", "descriptionEdit"
@@ -46,6 +47,7 @@ export default class extends Controller {
     this.titleViewTarget.classList.add("hidden")
     this.titleEditTarget.classList.remove("hidden")
     const input = this.titleEditTarget.querySelector("input, textarea")
+    this._titleOriginal = input.value
     input.focus()
     input.select()
     this.autoResize()
@@ -73,6 +75,7 @@ export default class extends Controller {
   editDescription() {
     if (this._active) return
     this._active = "description"
+    this._descriptionOriginal = this._descriptionInput().value
     this.descriptionViewTarget.classList.add("hidden")
     this.descriptionEditTarget.classList.remove("hidden")
   }
@@ -83,9 +86,11 @@ export default class extends Controller {
   }
 
   async saveDescription() {
-    const value = this.descriptionEditTarget.querySelector("textarea[data-markdown-editor-target='input']").value
+    const value = this._descriptionInput().value
     this._closeDescription()
     this._deactivate()
+    // Unchanged: close without a request, and without the reload it causes
+    if (value === this._descriptionOriginal) return
     await this._put({ [`${this.paramValue}[${this.descriptionFieldValue}]`]: value })
   }
 
@@ -108,7 +113,13 @@ export default class extends Controller {
     const value = this.titleEditTarget.querySelector("input, textarea").value
     this._closeTitle()
     this._deactivate()
+    // Unchanged: close without a request, and without the reload it causes
+    if (value === this._titleOriginal) return
     await this._put({ [`${this.paramValue}[title]`]: value })
+  }
+
+  _descriptionInput() {
+    return this.descriptionEditTarget.querySelector("textarea[data-markdown-editor-target='input']")
   }
 
   _closeTitle() {
