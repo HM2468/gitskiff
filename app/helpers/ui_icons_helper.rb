@@ -36,7 +36,7 @@ module UiIconsHelper
     type_issue:    'ri-issues-line',
     type_bug:      'ri-bug-line',
     type_feature:  'ri-bard-line',
-    type_question: 'ri-question-answer-line',
+    type_vulnerability: 'ri-shield-flash-line',
     type_chore:    'ri-hammer-line',
     type_repo_issue: 'ri-git-repository-line',
     teams:         'ri-group-fill',

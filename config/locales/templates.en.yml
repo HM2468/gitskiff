@@ -197,22 +197,6 @@ en:
         ## Additional Context
 
         {Screenshots, links, or other relevant information}
-      question: |
-        ## Summary
-
-        {A brief summary of your question}
-
-        ## Background
-
-        {What you were doing when the question came up — relevant setup or context}
-
-        ## What I've Tried
-
-        {Attempts you've already made, docs you've read, or workarounds}
-
-        ## Additional Context
-
-        {Screenshots, links, or configuration details}
       repo_issue: |
         ## Description
 
@@ -235,3 +219,25 @@ en:
         ## Additional Context
 
         {Screenshots, logs, or links}
+      vulnerability: |
+        ## Summary
+
+        {A brief description of the vulnerability}
+
+        ## Affected Version
+
+        {Product, version, commit or environment where it was found}
+
+        ## Steps to Reproduce
+
+        1.
+        2.
+        3.
+
+        ## Impact
+
+        {What an attacker could gain — data, access or behaviour affected}
+
+        ## Additional Context
+
+        {Proof of concept, logs, CVE reference, or related tickets}

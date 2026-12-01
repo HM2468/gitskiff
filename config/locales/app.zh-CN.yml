@@ -3336,8 +3336,8 @@ zh-CN:
     chore: 杂项
     feature: 需求
     issue: 议题
-    question: 问题
     repo_issue: 仓库议题
+    vulnerability: 漏洞
   tickets:
     errors:
       deadline_managed_by_sprint: 截止日期由迭代管理，不能手动修改。

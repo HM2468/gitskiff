@@ -68,7 +68,7 @@ feature = create_ticket.call(
   labels:   %w[feature],
   fields:   { 'cf_story_point' => 5 },
   description: <<~MD
-    Every ticket has a **type** — Issue, Bug, Feature, Question or Chore here.
+    Every ticket has a **type** — Issue, Bug, Feature, Vulnerability or Chore here.
     The type decides which fields the ticket has, its states and its
     priorities.
 
@@ -124,19 +124,20 @@ create_ticket.call(
 )
 
 create_ticket.call(
-  'question',
-  title:    'Where do I discuss a ticket?',
+  'vulnerability',
+  title:    'Session cookie was sent over plain HTTP',
   phase:    'resolved',
   priority: 1,
-  labels:   %w[question],
+  labels:   %w[bug],
   description: <<~MD
-    In the comments below the description. Comments are Markdown and can
-    mention people and link tickets. The people involved — author, assignee,
-    collaborators, anyone mentioned — get the activity in their inbox, and
-    by email depending on their notification settings.
+    A **vulnerability** ticket records a security problem: where it was found,
+    how to reproduce it and what an attacker could gain. This one is fixed, so
+    it is **Done** — closed tickets leave the open lists but stay searchable.
 
-    This question is answered, so it is **Done**: closed tickets leave the
-    open lists but stay searchable.
+    The discussion happens in the comments below the description. Comments
+    are Markdown and can mention people and link tickets. The people involved
+    — author, assignee, collaborators, anyone mentioned — get the activity in
+    their inbox, and by email depending on their notification settings.
   MD
 )
 

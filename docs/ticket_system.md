@@ -15,7 +15,7 @@ Each ticket type uses a state set, and its states map many-to-one onto phases. T
 ```
 Ticket (field_set_id)
   └── belongs_to :ticket_type   ← one ticket type definition
-        ├── ticket_type (string)     ← "issue" / "bug" / "feature" / "question" / "chore"
+        ├── ticket_type (string)     ← "issue" / "bug" / "feature" / "vulnerability" / "chore"
         ├── ticket_state_set_id ──→ TicketStateSet → TicketState
         ├── ticket_priority_set_id ──→ TicketPrioritySet → TicketPriority
         └── has_many :ticket_fields         ← dynamic field definitions for this type
@@ -68,8 +68,8 @@ Dispatch by `fields.value_type`:
 | `multi_enum` | `value_ints` (bigint[], option ids; GIN index, filter with `value_ints && ARRAY[...]`) |
 | `text`, `textarea`, `url` | `value_text` |
 
-| field_key | value_type | issue | bug | feature | question | chore | repo_issue |
-|-----------|-----------|-------|-----|---------|----------|-------|------------|
+| field_key | value_type | issue | bug | feature | vulnerability | chore | repo_issue |
+|-----------|-----------|-------|-----|---------|---------------|-------|------------|
 | `cf_deadline` | datetime | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `cf_started_at` | datetime | ✓ | ✓ | ✓ | | ✓ | |
 | `cf_finished_at` | datetime | ✓ | ✓ | ✓ | | ✓ | |

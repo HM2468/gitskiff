@@ -216,7 +216,7 @@ module IntegrationTests
     # deadline defaults to 30 days out so it never counts as overdue (schedule
     # inheritance clamps an overdue parent's deadline; a fixed past date would
     # silently break that behaviour). type_name defaults to a seeded system
-    # type (see db/seeds/002_ticket_data.rb: issue/bug/feature/question/chore).
+    # type (see db/seeds/002_ticket_data.rb: issue/bug/feature/vulnerability/chore).
     def ticket(team: nil, user: nil, title: 'itest fixture ticket', type_name: 'feature',
                description: 'created by the itest fixtures', deadline: 30.days.from_now.to_date, **extra)
       team ||= demo_team

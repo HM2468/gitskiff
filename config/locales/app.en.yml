@@ -3667,8 +3667,8 @@ en:
     chore: Chore
     feature: Feature
     issue: Issue
-    question: Question
     repo_issue: Repo Issue
+    vulnerability: Vulnerability
   tickets:
     errors:
       deadline_managed_by_sprint: Due date is managed by the sprint and cannot be

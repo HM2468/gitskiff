@@ -43,7 +43,7 @@ class TicketType < ActiveRecord::Base
   TICKET_TYPE_BUG         = 'bug'.freeze
   TICKET_TYPE_FEATURE     = 'feature'.freeze
   TICKET_TYPE_REQUIREMENT = 'requirement'.freeze
-  TICKET_TYPE_QUESTION    = 'question'.freeze
+  TICKET_TYPE_VULNERABILITY = 'vulnerability'.freeze
   TICKET_TYPE_CHORE       = 'chore'.freeze
   # Global type behind personal-repo issues only (team repos use the team's
   # `issue` type); never offered to, copied to or edited by teams.

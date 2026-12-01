@@ -3,7 +3,7 @@
 require 'test_helper'
 
 class SystemTemplatesTest < ActiveSupport::TestCase
-  TICKET_TYPES = %w[general issue bug chore feature question repo_issue].freeze
+  TICKET_TYPES = %w[general issue bug chore feature vulnerability repo_issue].freeze
 
   test 'every kind and the README resolve to the template of each locale' do
     (TeamTemplate::NAMED_KINDS + [ SystemTemplates::README ]).each do |kind|

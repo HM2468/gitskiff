@@ -9,7 +9,7 @@ module Seeder
         ## Implementation walkthrough
 
         Use this feature as the parent for a small onboarding improvement. Start
-        by comparing the fields on a Feature with those on a Bug or Question.
+        by comparing the fields on a Feature with those on a Bug or Vulnerability.
         Explain which information belongs in the description and which belongs
         in a structured field. Keep the story point estimate visible so reviewers
         can understand the intended size of the work.
@@ -52,22 +52,22 @@ module Seeder
         When the conversation reaches a decision, summarize it in the description
         so future readers do not have to reconstruct the outcome from comments.
       MD
-      'Where do I discuss a ticket?' => <<~MD,
-        ## Discussion example
+      'Session cookie was sent over plain HTTP' => <<~MD,
+        ## Vulnerability walkthrough
 
-        A useful discussion starts with the context that a reviewer needs. Describe
-        the observed behavior, explain the expected result, and ask one clear
-        question. Add a short Markdown list when several observations belong
-        together. If a screenshot or document would clarify the issue, explain
-        what it demonstrates and keep the relevant conclusion in the comment.
+        Use this ticket to show how a security report is written up: the
+        affected version, the steps that reproduce the problem, and the impact
+        in plain language. Compare the description with the vulnerability
+        template in the new-ticket form, then explain which details belong in
+        the text and which belong in a structured field such as the deadline.
 
-        Review the Activities, Comments, and Attachments tabs to understand their
-        different purposes. Activity records help explain how the ticket changed;
-        comments hold the conversation; attachments provide supporting material.
-        This question is already answered, so preserve its completed status while
-        browsing. A teammate should still be able to understand the answer after
-        the item leaves the default open list. Record the final explanation where
-        it can be found without reopening the discussion.
+        Walk through the discussion below: a reviewer asks for a proof of
+        concept, the reporter answers with the exact request, and the fix is
+        linked once it ships. The ticket is already resolved, so preserve its
+        completed status while demonstrating; a teammate who audits the fix
+        later must still be able to understand the report after the item leaves
+        the default open list. Record the final explanation where it can be
+        found without reopening the discussion.
       MD
       'Remove the demo data when you are ready' => <<~MD,
         ## Cleanup preparation
