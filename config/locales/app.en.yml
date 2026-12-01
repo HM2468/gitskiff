@@ -2627,8 +2627,6 @@ en:
         commit_message_toggle: Require commit message to match a regex pattern
         description: Push rules check commits that are new to the repository. Pushes
           that violate the rules or exceed the validation time budget are rejected.
-        email_registered_toggle: Require author email to be one of the pusher's registered
-          emails
         email_section: Author Email
         email_suffix_label: Allowed suffixes (semicolon-separated)
         email_suffix_placeholder: "@company.com;@partner.com"

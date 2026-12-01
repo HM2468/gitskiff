@@ -7,7 +7,6 @@
 #  commit_message_regex            :string(1024)     default("")
 #  except_manager                  :boolean          default(FALSE)
 #  max_file_size                   :integer          default(0)
-#  require_author_email_registered :boolean          default(FALSE)
 #  require_registered_author       :boolean          default(FALSE), not null
 #  restrict_author_email_suffix    :boolean          default(FALSE)
 #  restrict_branch                 :boolean          default(FALSE)

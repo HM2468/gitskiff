@@ -114,9 +114,9 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
     assert_raises(GitApi::PushValidationService::Rejected) { validate! }
   end
 
-  test 'enforces suffix registered email and ownership rules' do
-    %i[restrict_author_email_suffix require_author_email_registered restrict_push_own_commit].each do |rule|
-      @config.assign_attributes(restrict_author_email_suffix: false, require_author_email_registered: false, restrict_push_own_commit: false)
+  test 'enforces suffix and ownership rules' do
+    %i[restrict_author_email_suffix restrict_push_own_commit].each do |rule|
+      @config.assign_attributes(restrict_author_email_suffix: false, restrict_push_own_commit: false)
       @config.public_send("#{rule}=", true)
       @config.author_email_suffix = '@example.com'
       @commits = [commit('c' * 40, email: 'bob@other.com')]

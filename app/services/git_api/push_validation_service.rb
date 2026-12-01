@@ -98,8 +98,7 @@ module GitApi
 
     def commit_rules?
       push_config.restrict_commit_message? || push_config.restrict_author_email_suffix? ||
-        push_config.require_author_email_registered? || push_config.restrict_push_own_commit? ||
-        push_config.require_registered_author?
+        push_config.restrict_push_own_commit? || push_config.require_registered_author?
     end
 
     def validate_commits!
@@ -119,9 +118,6 @@ module GitApi
         end
         if push_config.restrict_author_email_suffix? && !push_config.author_email_suffixes.any? { |suffix| author.end_with?(suffix) }
           raise Rejected, "#{commit.id}: Author email does not match the allowed suffixes"
-        end
-        if push_config.require_author_email_registered? && !emails.include?(author.downcase)
-          raise Rejected, "#{commit.id}: Author email is not registered for the pusher"
         end
         if push_config.restrict_push_own_commit? && (author != commit.committer_email || !emails.include?(author.downcase))
           raise Rejected, "#{commit.id}: Author and committer must match and belong to the pusher"

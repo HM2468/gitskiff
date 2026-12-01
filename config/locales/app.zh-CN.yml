@@ -2397,7 +2397,6 @@ zh-CN:
         commit_message_section: 提交信息
         commit_message_toggle: 要求 Commit Message 符合正则表达式
         description: 对仓库中真正新增的提交检查推送规则，不符合规则或校验超时的推送将被拒绝。
-        email_registered_toggle: 要求作者邮箱为推送者本人的已注册邮箱
         email_section: 作者邮箱
         email_suffix_label: 允许的后缀（分号分隔）
         email_suffix_placeholder: "@company.com;@partner.com"

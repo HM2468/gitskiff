@@ -448,7 +448,6 @@ class RepoSettingsController < RepoResourceController
     p = params.require(:push_config).permit(
       :restrict_commit_message, :commit_message_regex,
       :restrict_author_email_suffix, :author_email_suffix,
-      :require_author_email_registered,
       :restrict_file_size, :max_file_size,
       :restrict_push_own_commit,
       :require_registered_author,

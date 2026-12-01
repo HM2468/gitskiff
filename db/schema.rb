@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000008) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000009) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -992,7 +992,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000008) do
     t.boolean "except_manager", default: false
     t.integer "max_file_size", default: 0
     t.integer "repo_id"
-    t.boolean "require_author_email_registered", default: false
     t.boolean "restrict_author_email_suffix", default: false
     t.boolean "restrict_branch", default: false
     t.boolean "restrict_commit_message", default: false
