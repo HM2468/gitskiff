@@ -116,7 +116,10 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     delete 'wiki/pages/:sort_id',              to: 'wikis#delete_page',    as: :repo_wiki_delete_page
     get    'wiki/search',                      to: 'wikis#search',         as: :repo_wiki_search
 
-    # Repo issues: flat tickets bound to this repo (no sub-issues).
+    # Personal-repository issues (flat, owned by the repository). A team
+    # repository's tab is /tickets: the team tickets bound to it, every other
+    # page of them under the team (RepoIssuesController redirects).
+    get    'tickets',                   to: 'repo_issues#index',                as: :repo_tickets, defaults: { tickets_tab: true }
     get    'issues',                    to: 'repo_issues#index',                as: :repo_issues
     get    'issues/new',                to: 'repo_issues#new',                  as: :new_repo_issue
     post   'issues',                    to: 'repo_issues#create',               as: :repo_issues_create

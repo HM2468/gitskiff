@@ -67,13 +67,14 @@
         </div>
         <% end %>
 
-        <%# Repository binding (team tickets only; a repo issue is born bound).
-            A bound ticket can be linked from the repository's pull requests. %>
+        <%# Repository binding (team tickets only; a personal-repository issue
+            belongs to its repository). A bound ticket can be linked from the
+            repository's pull requests. %>
         <% if show_repos %>
           <div class="<%= 'mt-4' unless type_locked %>">
             <label class="form-label"><%= t('tickets.form.repository') %></label>
             <%= render 'shared/repo_select_list',
-                  repos: @ticket_repos, selected: 0,
+                  repos: @ticket_repos, selected: @selected_repo_id || 0,
                   placeholder: t('tickets.form.no_repository'),
                   input_name: 'ticket[repo_id]',
                   hint: t('tickets.form.repository_hint') %>

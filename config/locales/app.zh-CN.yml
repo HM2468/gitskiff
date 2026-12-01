@@ -1825,6 +1825,7 @@ zh-CN:
       pull_requests: 合并请求
       settings: 设置
       tags: 标签
+      tickets: 工作项
       wiki: 维基
     new:
       add_gitignore: 添加 .gitignore
@@ -2361,6 +2362,8 @@ zh-CN:
         rebase_hint: 允许合并 Pull Request 时使用 Rebase 方式。
         squash: Squash 合并
         squash_hint: 允许合并 Pull Request 时将提交压缩为单个提交。
+        tickets: 工作项
+        tickets_hint: 在"工作项"标签页中显示关联到该仓库的团队工作项。
         title: 功能开关
         toggle_failed_flash: 功能设置保存失败，请重试。
         web_edit: 在线编辑
@@ -2609,6 +2612,10 @@ zh-CN:
       title: 标签
       update_failed: 标签描述更新失败。
       update_success: 标签 '%{name}' 描述已更新。
+    tickets:
+      unavailable:
+        disabled: 此仓库已关闭工作项标签页，可在仓库设置中开启。
+        title: 工作项不可用
     time_ago:
       days_ago: "%{count} 天前"
       hours_ago: "%{count} 小时前"

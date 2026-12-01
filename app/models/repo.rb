@@ -288,8 +288,10 @@ class Repo < ActiveRecord::Base
     PullRequest.find_by_repo_id(id, iid)
   end
 
+  # Attachments live in a team's storage: a personal repository attaches files
+  # to its releases only
   def can_add_attach?
-    team_scoped? || repo_category_tags.present?
+    team_scoped?
   end
 
   def releases_count

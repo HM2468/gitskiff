@@ -7,6 +7,12 @@ module ReposHelper
   SETTINGS_NAV_ACTIVE   = 'repo-settings-nav-item selected-tab'
   SETTINGS_NAV_INACTIVE = 'repo-settings-nav-item'
 
+  # The ticket tab of a repository: Tickets for a team repository (its bound
+  # team tickets), Issues for a personal one
+  def repo_tickets_tab_label(repo)
+    repo.team_scoped? ? t('repos.nav.tickets') : t('repos.nav.issues')
+  end
+
   def repo_nav_tab_class(tab)
     active = case tab
              when :code          then %w[repos trees blobs branches commits tags diffs releases].include?(controller_name)

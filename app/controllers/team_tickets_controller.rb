@@ -30,6 +30,8 @@ class TeamTicketsController < ApplicationController
         @selectable_sprints = @team.sprints.where.not(status: 'completed')
                                    .order(Arel.sql("status = 'active' DESC"), Arel.sql('start_date ASC NULLS LAST'))
         @ticket_repos = ticket_repo_options
+        # Opened from a team repository's Tickets tab: preselect that repository
+        @selected_repo_id = @ticket_repos.find { |repo| repo.id == params[:repo_id].to_i }&.id
       end
       format.json { render json: Tickets::FormMetaService.new(@team, current_user).call(params[:field_set_id]) }
     end

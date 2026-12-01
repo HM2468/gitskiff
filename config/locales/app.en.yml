@@ -1998,6 +1998,7 @@ en:
       pull_requests: Pull requests
       settings: Settings
       tags: Tags
+      tickets: Tickets
       wiki: Wiki
     new:
       add_gitignore: Add .gitignore
@@ -2587,6 +2588,9 @@ en:
         rebase_hint: Allow rebase merging when merging pull requests.
         squash: Squash Merging
         squash_hint: Allow squashing commits when merging pull requests.
+        tickets: Tickets
+        tickets_hint: Show the team tickets bound to this repository in a Tickets
+          tab.
         title: Feature Toggles
         toggle_failed_flash: Could not save the feature setting. Please try again.
         web_edit: Web Editor
@@ -2866,6 +2870,11 @@ en:
       title: Tags
       update_failed: Failed to update tag description.
       update_success: Tag '%{name}' description updated.
+    tickets:
+      unavailable:
+        disabled: The Tickets tab is turned off for this repository. Enable it in
+          repository settings.
+        title: Tickets are unavailable
     time_ago:
       days_ago:
         one: "%{count} day ago"

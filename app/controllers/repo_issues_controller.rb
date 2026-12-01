@@ -1,25 +1,31 @@
 # frozen_string_literal: true
 
-# Repo issues: tickets bound to one repo. Team repos use the team's `issue`
-# type; personal repos the global `repo_issue` type (Tickets::PersonalRepoSupport).
-# Reuses the team Tickets::* services and the team ticket views; this
-# controller only pins the ticket type and repo_id and makes sure every
-# ticket it touches belongs to @repo.
+# The repository's ticket tab. A personal repository owns its issues (the
+# global `repo_issue` type, flat; Tickets::PersonalRepoSupport): this
+# controller lists, creates, shows and edits them with the team Tickets::*
+# services and views. A team repository's tab (/tickets) only lists the team
+# tickets bound to it: new and show redirect to the team ticket pages, the
+# other actions do not exist for it.
 class RepoIssuesController < RepoResourceController
   before_action :authenticate_user!
   before_action :ensure_issue_enabled
+  before_action :redirect_team_repo, only: %i[new show]
+  before_action :personal_repo_only!, except: %i[index new show]
   before_action :find_issue, except: %i[index new create]
 
   rescue_from TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError, with: :render_403
 
   LIST_FILTERS = %i[assignee_id priority state_id q page].freeze
 
-  # GET /:namespace/:repo_path/issues
+  # GET /:namespace/:repo_path/issues (personal) · /:namespace/:repo_path/tickets (team)
   def index
+    return redirect_to(tab_path(request.query_parameters)) if @repo.team_scoped? != params[:tickets_tab].present?
+
     list_service = Tickets::DashboardListService.new(issue_team, current_user,
                                                      service_params(params.permit(*LIST_FILTERS).to_h.merge(repo_id: @repo.id)))
     @tickets = list_service.call
-    # Repo issues are flat (no sub-issues)
+    # A flat list: personal issues have no sub-issues, and a bound team
+    # ticket's parent may be bound elsewhere
     @ticket_tree = false
     @ticket_filter_options = Tickets::DashboardFilterOptionsService.new(issue_team, current_user, service_params).call
     @ticket_highlights = ticket_headlines(issue_team, @tickets)
@@ -136,6 +142,24 @@ class RepoIssuesController < RepoResourceController
 
   private
 
+  # A team repository's ticket pages are the team's: a new one comes bound
+  # to the repository
+  def redirect_team_repo
+    return unless @team
+
+    team = @team.complete_path.presence || @team.path
+    redirect_to(action_name == 'new' ? new_team_tickets_path(team, repo_id: @repo.id) : team_ticket_show_path(team, params[:id]))
+  end
+
+  def personal_repo_only!
+    render_404 if @team
+  end
+
+  def tab_path(query = {})
+    route = @repo.team_scoped? ? :repo_tickets_path : :repo_issues_path
+    public_send(route, params[:namespace], params[:repo_path], query)
+  end
+
   # Repos with the issue feature disabled get the "unavailable" page.
   def ensure_issue_enabled
     @team = @repo.team if @repo.team_scoped?
@@ -162,11 +186,7 @@ class RepoIssuesController < RepoResourceController
   end
 
   def issue_type
-    @issue_type ||= if @team
-                      TicketType.for_team(@team).find_by(type_name: TicketType::TICKET_TYPE_ISSUE)
-                    else
-                      TicketType.personal_repo_issue.first
-                    end
+    @issue_type ||= TicketType.personal_repo_issue.first
   end
 
   # nil for personal repos, which have no sprints (the views hide the picker)
@@ -192,7 +212,7 @@ class RepoIssuesController < RepoResourceController
 
   def redirect_with_response(resp)
     flash_key = resp.success? ? :notice : :alert
-    redirect_to repo_issues_path(params[:namespace], params[:repo_path]), flash_key => resp.message
+    redirect_to tab_path, flash_key => resp.message
   end
 
 

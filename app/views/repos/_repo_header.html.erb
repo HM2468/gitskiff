@@ -10,12 +10,13 @@
       <% end %>
     </li>
 
-    <%# Issues / Tickets — always visible, readonly when disabled %>
+    <%# Tickets (team repository: the team tickets bound to it) / Issues
+        (personal repository) — always visible, readonly when disabled %>
     <li>
-      <%= link_to repo_issues_path(params[:namespace], params[:repo_path]),
+      <%= link_to (@repo.team_scoped? ? repo_tickets_path(params[:namespace], params[:repo_path]) : repo_issues_path(params[:namespace], params[:repo_path])),
             class: "#{repo_nav_tab_class(:issues)} #{@repo.issue_enabled? ? '' : 'opacity-60'}" do %>
-        <%= remix_icon(:issue) %>
-        <%= t('repos.nav.issues') %>
+        <%= remix_icon(@repo.team_scoped? ? :ticket : :issue) %>
+        <%= repo_tickets_tab_label(@repo) %>
       <% end %>
     </li>
 

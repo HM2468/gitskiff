@@ -12,7 +12,9 @@
       </div>
 
       <% toggles = [
-        { field: :issue_enabled,         label: t('repos.settings.features.issue'),            hint: t('repos.settings.features.issue_hint') },
+        { field: :issue_enabled,
+          label: @repo.team_scoped? ? t('repos.settings.features.tickets') : t('repos.settings.features.issue'),
+          hint: @repo.team_scoped? ? t('repos.settings.features.tickets_hint') : t('repos.settings.features.issue_hint') },
         { field: :pr_enabled,            label: t('repos.settings.features.pull_requests'),    hint: t('repos.settings.features.pull_requests_hint') },
         { field: :wiki_enabled,          label: t('repos.settings.features.wiki'),             hint: t('repos.settings.features.wiki_hint') },
         { field: :squash_enabled,        label: t('repos.settings.features.squash'),           hint: t('repos.settings.features.squash_hint') },

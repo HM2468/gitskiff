@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-# Activities / comments / attachments panel of a repo issue.
+# Activities / comments / attachments panel of a personal-repository issue
+# (a team ticket's panel is under the team, whether it is bound or not).
 class RepoIssueDiscussionsController < RepoResourceController
   before_action :authenticate_user!
   # Panel frames are fragments, not page views
@@ -14,9 +15,8 @@ class RepoIssueDiscussionsController < RepoResourceController
   private
 
   def load_discussion_subject
-    return render_404 unless @repo.issue_enabled?
+    return render_404 unless @repo.issue_enabled? && !@repo.team_scoped?
 
-    @team = @repo.team if @repo.team_scoped?
     @discussion_subject = @repo.issues.find_by(id: params[:id])
     render_404 unless @discussion_subject
   end
