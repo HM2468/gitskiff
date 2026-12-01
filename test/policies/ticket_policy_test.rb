@@ -200,6 +200,15 @@ class TicketPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(locked, ticket, :destroy)
   end
 
+  test 'archiving a repository freezes its personal issues, never the team tickets bound to it' do
+    team_ticket = build_ticket(author: @author, team: @team, repo: build_repo(team: @team, archived: true))
+    assert allowed?(@author, team_ticket, :update), 'a team ticket belongs to its team'
+
+    owner = build_user
+    issue = build_ticket(author: owner, repo: build_repo(owner:, archived: true))
+    assert_not allowed?(owner, issue, :update), 'a personal issue is read-only with its archived repo'
+  end
+
   # Comment deletion goes through TicketPolicy#destroy!, so whoever may delete
   # the issue (its author included) may delete its comments, like on team tickets
   test 'repo issue: comments are deleted by their author or whoever deletes the issue' do

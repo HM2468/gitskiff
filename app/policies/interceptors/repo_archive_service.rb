@@ -24,7 +24,7 @@ module Interceptors
     def initialize(record, action)
       @record = record
       @action = action.to_s
-      @repo = record.is_a?(Repo) ? record : record.try(:repo)
+      @repo = archived_scope_repo(record)
     end
 
     def intercept!
@@ -35,6 +35,17 @@ module Interceptors
     end
 
     private
+
+    # A team ticket belongs to its team, so archiving the repository it is
+    # bound to freezes neither the ticket nor its comments; a personal
+    # repository's issues stay read-only with their repository
+    def archived_scope_repo(record)
+      return record if record.is_a?(Repo)
+      return if record.is_a?(Ticket) && record.team_scoped?
+      return if record.is_a?(Comment) && record.target.is_a?(Ticket) && record.target.team_scoped?
+
+      record.try(:repo)
+    end
 
     def blocked_action?
       case @record

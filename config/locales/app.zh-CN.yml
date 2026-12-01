@@ -86,7 +86,7 @@ zh-CN:
       archive:
         button: 归档
         confirm_html: 归档 <em><strong>%{name}</strong></em>？归档后仓库变为只读。
-        desc: 设为只读：不能推送，不能修改工作项和合并请求。
+        desc: 设为只读：不能推送，不能修改议题和合并请求。
         title: 归档仓库
       back: 全部仓库
       confirm_label_html: 输入 <code>%{path}</code> 以确认：
