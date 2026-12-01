@@ -62,6 +62,10 @@ module DiscussionsHelper
       return t('discussions.activities.generic.change_html', attr:, before:, after:)
     end
 
+    # Ticket#link_to_commit stores "<repo_id>-<sha>": show the short sha,
+    # linked to the commit while the repository still exists
+    after = linked_commit_html(after) if name == 'ticket_link_commit'
+
     # The KB root has no folder record (nil value)
     if name == 'kb_doc_move'
       before = before.presence || t('discussions.activities.kb_root')
@@ -73,6 +77,16 @@ module DiscussionsHelper
   end
 
   private
+
+  def linked_commit_html(value)
+    repo_id, sha = value.to_s.split('-', 2)
+    return value if sha.blank?
+
+    repo = Repo.find_by(id: repo_id)
+    return sha.first(8) unless repo
+
+    link_to(sha.first(8), repo_commit_path(repo.namespace.path, repo.path, sha), class: 'font-mono')
+  end
 
   def activity_value(log, side)
     snapshot = log.public_send("#{side}_change_value")

@@ -746,6 +746,8 @@ class Ticket < ActiveRecord::Base
     return comment_by_commit(current_user, commit_id, message, repo_id) if phase_resolved?
 
     self.updated_by = current_user
+    # Recorded in the state change log's metadata (TicketWriter#attach_close_by!)
+    self.close_by   = "#{repo_id}-#{commit_id}"
     update(state_id: first_resolved_state_id, updated_by_id: current_user.id)
   end
 
@@ -757,7 +759,6 @@ class Ticket < ActiveRecord::Base
     operate_logs.find_or_create_by(
       user_id: current_user.id,
       state_type: TicketOperateLog::STATE_TYPE[:link_commit],
-      change_type: 'Commit',
       after_change_value: "#{repo_id}-#{commit_id}"
     )
   end

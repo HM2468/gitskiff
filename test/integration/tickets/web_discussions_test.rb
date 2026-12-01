@@ -110,6 +110,25 @@ class TicketWebDiscussionsIntegrationTest < IntegrationTests::TestCase
     refute recycled.comments.exists?(body: 'itest after recycling')
   end
 
+  # Ticket#link_to_commit stores "<repo_id>-<sha>"; the activity shows the
+  # short sha, linked to the commit, or the bare short sha once the repo is gone
+  def test_linked_commit_activity_shows_the_short_sha
+    repo = IntegrationTests::Fixtures.create_repo(team, path: 'itest-disc-commits', user: administrator)
+    sha = repo.repository.commit(repo.default_branch).id
+    ticket.link_to_commit(alice, sha, repo.id)
+    ticket.link_to_commit(alice, 'f' * 40, 0)
+    # A commit is no record: closing by one must not break the log list either
+    ticket.close_by_commit(alice, sha, 'itest closing commit', repo.id)
+    assert_equal "#{repo.id}-#{sha}", ticket.operate_logs.order(:id).last.metadata&.dig('commit_sha')
+
+    sign_in alice
+    get "#{base}/activities"
+    assert_response :success
+    assert_select "a[href='/#{repo.namespace.path}/#{repo.path}/commit/#{sha}']", text: sha.first(8)
+    assert_includes response.body, 'f' * 8
+    refute_includes response.body, "#{repo.id}-#{sha}"
+  end
+
   def test_non_members_and_unknown_tickets_are_refused
     sign_in IntegrationTests::Fixtures.create_user('itest-ticket-disc')
     get "#{base}/comments"

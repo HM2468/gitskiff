@@ -127,15 +127,16 @@ class OperateLog < ActiveRecord::Base
     begin
       if pr_link_codes.include?(state_type) || change_type == 'PullRequest'
         repo = after_change.try(:repo)
-      elsif commit_codes.include?(state_type) || change_type == 'Commit'
+      elsif commit_codes.include?(state_type)
         # commit stored as "repo_id-sha" in after_change_value (legacy) or metadata
         sha_ref = metadata&.dig('commit_sha') || after_change_value.to_s
         return true unless sha_ref.include?('-')
         repo = Repo.find_by_id(sha_ref.split('-')[0])
       elsif through_type == 'PullRequest'
         repo = through.try(:repo)
-      elsif through_type == 'Commit'
-        commit_ref = metadata&.dig('commit_sha') || through_value.to_s
+      elsif metadata&.dig('commit_sha').present?
+        # closed by a commit (TicketWriter#attach_close_by!)
+        commit_ref = metadata['commit_sha'].to_s
         repo = Repo.find_by_id(commit_ref.split('-')[0]) if commit_ref.include?('-')
       elsif change_type == 'Repo'
         return (NOT_SET.include?(before_change_value) || can_read_resource?(current_user, before_change)) &&

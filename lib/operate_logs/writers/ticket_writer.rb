@@ -132,9 +132,10 @@ module OperateLogs
 
       def attach_close_by!(log)
         close_by = target.close_by
+        # A commit is no record: it lives in metadata only — a 'Commit'
+        # through_type would break the polymorphic preload of the log list
         if close_by.is_a?(String)
-          log[:through_type] = 'Commit'
-          log[:metadata]     = { 'commit_sha' => close_by }
+          log[:metadata] = { 'commit_sha' => close_by }
         else
           log[:through_id]   = close_by.id
           log[:through_type] = close_by.class.name
