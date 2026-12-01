@@ -2,6 +2,11 @@
 
 class Git::ProcessCommitMessagesJob < ApplicationJob
   queue_as :post_receive
+
+  # Command words of Gitskiff::Regex::COMMIT_*_COMMAND, as TicketExtractor
+  # keys them (downcased)
+  CLOSE_COMMANDS = %i[close closes closed closing fix fixes fixed fixing resolve resolves resolved resolving].freeze
+  LINK_COMMANDS  = %i[link linked linking relate related relating].freeze
   sidekiq_options retry: 2
 
   attr_reader :repo, :oldrev, :newrev, :ref
@@ -59,16 +64,18 @@ class Git::ProcessCommitMessagesJob < ApplicationJob
     tickets_obj.each do |key, value|
       repo_tickets.where_idents(value).each do |ticket|
         case key
-        when :close, :closes, :closing, :closed, :fixed, :fix, :resolved
+        when *CLOSE_COMMANDS
           close_tickets << ticket
         when :comment, :reply
           ticket.comment_by_commit(user, commit.id, commit.message, repo.id)
-        when :link, :linked, :linking, :relate, :related, :relating
+        when *LINK_COMMANDS
           ticket.link_to_commit(user, commit.id, repo.id)
         when /^state_to_/
+          # TicketExtractor matched the display title (a system state's title
+          # is its translation)
           state_title = key.sub('state_to_', '')
-          ticket_state = ticket_states.find { |state| state.title == state_title }
-          ticket.update(state_id: ticket_state.id, updated_by_id: user.id)
+          ticket_state = ticket_states.find { |state| state.display_title == state_title }
+          ticket.update(state_id: ticket_state.id, updated_by_id: user.id) if ticket_state
         end
       end
     end

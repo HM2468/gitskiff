@@ -36,6 +36,23 @@ class Git::ProcessCommitMessagesJobTest < ActiveSupport::TestCase
     assert_equal 1, linked_commits.size
   end
 
+  test '"fixes" closes the ticket' do
+    push("fixes #{@ticket.ident}", enabled: false)
+    assert @ticket.reload.phase_resolved?
+  end
+
+  test '"state to" moves the ticket to the state named by its display title' do
+    target = @ticket.ticket_type.ticket_states.where.not(id: @ticket.state_id).first
+    push("#{@ticket.ident} state to #{target.display_title}", enabled: false)
+    assert_equal target.id, @ticket.reload.state_id
+  end
+
+  test 'state titles are matched literally' do
+    state = Struct.new(:display_title)
+    result = Gitskiff::TicketExtractor.new.tickets_by_message('ISSUE-1 state to Done (WIP+', [ state.new('Done (WIP+') ])
+    assert_equal({ 'state_to_Done (WIP+' => [ 'ISSUE-1' ] }, result)
+  end
+
   private
 
   def push(message, enabled: true)

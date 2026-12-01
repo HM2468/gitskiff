@@ -46,8 +46,10 @@ module Gitskiff
       result
     end
 
+    # Titles are the team's own state names: escaped, so "(WIP)" or "a+b"
+    # match literally and never break or slow the pattern
     def state_title_regex(state_titles)
-      "(#{Regex::COMMIT_STATE_TO}\\s*(?<state_title>#{state_titles.join('|')}))"
+      "(#{Regex::COMMIT_STATE_TO}\\s*(?<state_title>#{state_titles.map { |title| Regexp.escape(title) }.join('|')}))"
     end
 
     def pr_relate_ticket(body)

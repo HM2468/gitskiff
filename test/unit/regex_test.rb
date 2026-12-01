@@ -5,6 +5,7 @@
 # checks keep the Ruby and JavaScript copies of a shared pattern identical.
 require 'minitest/autorun'
 require_relative '../../lib/gitskiff/regex'
+require_relative '../../lib/gitskiff/pull_request_extractor'
 
 class RegexTest < Minitest::Test
   ROOT = File.expand_path('../..', __dir__)
@@ -79,6 +80,16 @@ class RegexTest < Minitest::Test
       assert_nil message[prefix, 'ident'], message
     end
     assert_equal [ [ 're !3 and !4, ' ], [ 'comment !5' ] ], 're !3 and !4, comment !5'.scan(Gitskiff::Regex::COMMIT_PULL_REQUEST_COMMENT)
+    assert_equal({ re: [ 3, 4 ], comment: [ 5 ] },
+                 Gitskiff::PullRequestExtractor.comment_pull_request_by_message('re !3 and !4, comment !5'),
+                 'every listed pull request is taken')
+
+    close = /\A(?:#{Gitskiff::Regex::COMMIT_CLOSE_COMMAND})\z/
+    %w[close closes closed closing Fix fixes fixed fixing resolve resolves resolved resolving].each { |word| assert_match close, word }
+    refute_match close, 'fixer'
+    gap = /\Aclose#{Gitskiff::Regex::COMMIT_COMMAND_GAP}ISSUE-1\z/
+    assert_match gap, "close \n ISSUE-1"
+    refute_match gap, 'close SS ISSUE-1', 'only whitespace separates a command from its tickets'
   end
 
   def test_cicd_names_and_local_paths

@@ -72,13 +72,11 @@ module Gitskiff
     # team's, so the extractor composes the full pattern from these sources
     # at run time.
     COMMIT_LINK_COMMAND   = '[Ll]ink(?:ed|ing)?|[Rr]elat(?:e[d]?|ing)'
-    COMMIT_CLOSE_COMMAND  = '[Cc]los(?:e[sd]?|ing)|[Ff]ix(?:ed)?|[Rr]esolved'
+    COMMIT_CLOSE_COMMAND  = '[Cc]los(?:e[sd]?|ing)|[Ff]ix(?:e[sd]|ing)?|[Rr]esolv(?:e[sd]?|ing)'
     COMMIT_REPLY_COMMAND  = '[Cc]omment|[Rr]eply'
     COMMIT_TICKET_COMMAND = "(?<command>#{COMMIT_LINK_COMMAND}|#{COMMIT_CLOSE_COMMAND}|#{COMMIT_REPLY_COMMAND})"
-    # Between a command and its references: blanks and the letter S. It is
-    # what the historical "[\s\S]*" compiled to inside a double-quoted
-    # string, and the extraction depends on it — keep it as is.
-    COMMIT_COMMAND_GAP    = '[ S]*'
+    # Between a command and its references: whitespace only ("close ISSUE-12")
+    COMMIT_COMMAND_GAP    = '\s*'
     TICKET_URL_PREFIX     = '[a-zA-Z]+:\/\/[0-9a-zA-Z_\.\:]+(\/[0-9a-zA-Z_\-\/]+){1,7}(\/tickets)*(\?\S*(id|ticket_id|ticket)\=|\/)'
     COMMIT_TICKET_REF     = "(?:#{TICKET_URL_PREFIX}|#{TICKET_IDENT_REF_BEFORE})(?<ident>#{TICKET_IDENT.source})#{TICKET_IDENT_REF_AFTER}"
     COMMIT_TICKET_REFS    = "(?<idents>((#{COMMIT_TICKET_REF})\\s*)+)"
