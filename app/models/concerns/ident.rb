@@ -1,18 +1,21 @@
 # frozen_string_literal: true
 
 # Jira-style ticket idents: "<key>-<number>" (ISSUE-123). The key is the
-# owning ticket type's ident_key, unique within a team; the number is the
-# ticket's ident_iid, counted per type within one team — within one
-# repository for repo issues (repo_id > 0). Nothing is stored for the ident
-# itself, so changing a type's key relabels every one of its tickets at
-# once. The DB has a partial unique index per counting scope
-# (idx_tickets_*_type_ident_iid); allocation serializes on an advisory lock
-# so concurrent creates never collide.
+# owning ticket type's ident_key, unique among the types of a team; the
+# number is the ticket's ident_iid, counted per type within the team — the
+# issues of a team repository included, so an ident is unique within its
+# team. Personal-repository issues (team_id 0) are counted per repository.
+# Nothing is stored for the ident itself, so changing a type's key relabels
+# every one of its tickets at once. The DB has a partial unique index per
+# counting scope (idx_tickets_team_type_ident_iid /
+# idx_tickets_repo_type_ident_iid); allocation serializes on an advisory
+# lock so concurrent creates never collide.
 module Ident
   extend ActiveSupport::Concern
 
   included do
     before_create :assign_ident_iid
+    before_update :assign_ident_iid, if: :will_save_change_to_field_set_id?
   end
 
   class_methods do
@@ -48,24 +51,23 @@ module Ident
       where_ident(ident).first
     end
 
-    # The ticket of this relation an ident names exactly within +team+
-    # ("ISSUE-12", any case, "#" tolerated). An ident is unique within a
-    # team: its key names one of the team's ticket types
-    # (idx_ticket_types_team_ident_key), its number one ticket of that type
-    # in the team. Without a team — the issues of a personal repository,
-    # numbered per repository — the key names a global type and the
-    # caller's relation is the repository's. Anything that is not a full
-    # ident, or a key the team has no type for, matches nothing.
-    def exact_ident_search(text, team:)
-      key, number = parse_ident(text)
-      return none unless key
-
-      team_id = team&.id.to_i
-      type_id = TicketType.where(team_id: (team_id if team_id.positive?), ident_key: key).pick(:id)
+    # The ticket of this relation that +ident+ ("ISSUE-12", any case, "#"
+    # tolerated) names in +team+, the one scope where an ident is unique:
+    # the key picks the team's ticket type (TicketType.for_team — the
+    # team's own types and the system templates it uses — keeps keys
+    # unique), the number that type's ticket in the team. A malformed ident
+    # or a key the team has no type for matches nothing. Personal-repository
+    # issues have no team; look them up on repo.issues with where_ident.
+    def where_team_ident(team, ident)
+      key, number = parse_ident(ident)
+      type_id = key && TicketType.for_team(team).where(ident_key: key).pick(:id)
       return none unless type_id
 
-      scope = where(field_set_id: type_id, ident_iid: number)
-      team_id.positive? ? scope.where(team_id:) : scope
+      where(team_id: team.id, field_set_id: type_id, ident_iid: number)
+    end
+
+    def find_by_team_ident(team, ident)
+      where_team_ident(team, ident).first
     end
 
     # Next number of a counting scope ({ team_id: } or { repo_id: }) and type.
@@ -93,14 +95,18 @@ module Ident
 
   private
 
+  # A new ticket takes the next number of its type; so does a ticket that
+  # changes type, since its old number is unique only within the old type
+  # (ISSUE-3 becomes BUG-8, never a duplicate BUG-3).
   def assign_ident_iid
-    return if ident_iid.present?
+    return if new_record? && ident_iid.present?
 
     self.ident_iid = self.class.next_ident_iid(ident_iid_scope, field_set_id)
   end
 
-  # Repo issues are counted per repository, team tickets per team
+  # Team tickets — bound to a repository or not — are counted per team,
+  # personal-repository issues per repository
   def ident_iid_scope
-    repo_id.to_i.positive? ? { repo_id: } : { team_id: }
+    team_id.to_i.positive? ? { team_id: } : { repo_id: }
   end
 end

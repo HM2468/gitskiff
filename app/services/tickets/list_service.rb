@@ -390,14 +390,12 @@ module Tickets
       end
     end
 
-    # An ident is unique within a team (or a personal repository); a list
-    # across teams (a user's tickets) may hold one match per team.
+    # An ident is unique within a team: team lists and team repositories
+    # look it up there. A personal repository's issues and a list across
+    # teams (a user's tickets, one match per team at most) match it as is.
     def ident_search(belongs_to, tickets, text)
-      case belongs_to
-      when Team then tickets.exact_ident_search(text, team: belongs_to)
-      when Repo then tickets.exact_ident_search(text, team: (belongs_to.team if belongs_to.team_scoped?))
-      else tickets.where_ident(text)
-      end
+      team = belongs_to.is_a?(Repo) && belongs_to.team_scoped? ? belongs_to.team : belongs_to
+      team.is_a?(Team) ? tickets.where_team_ident(team, text) : tickets.where_ident(text)
     end
 
     def filter_by_state_id(tickets)

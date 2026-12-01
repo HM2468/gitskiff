@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1384,14 +1384,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000004) do
     t.index ["field_set_id"], name: "idx_tickets_field_set"
     t.index ["parent_id"], name: "idx_tickets_parent"
     t.index ["repo_id", "created_at"], name: "idx_tickets_repo_created"
-    t.index ["repo_id", "field_set_id", "ident_iid"], name: "idx_tickets_repo_type_ident_iid", unique: true, where: "((repo_id > 0) AND (ident_iid IS NOT NULL))"
+    t.index ["repo_id", "field_set_id", "ident_iid"], name: "idx_tickets_repo_type_ident_iid", unique: true, where: "((COALESCE(team_id, 0) = 0) AND (ident_iid IS NOT NULL))"
     t.index ["repo_id", "state_id", "priority_id", "created_at"], name: "idx_tickets_repo_state_id_priority_id_created"
     t.index ["root_id", "sort"], name: "idx_tickets_root_id_sort"
     t.index ["source"], name: "idx_tickets_source"
     t.index ["sprint_id"], name: "index_tickets_on_sprint_id"
     t.index ["team_id", "created_at"], name: "idx_tickets_team_created"
     t.index ["team_id", "deleted_at"], name: "idx_tickets_team_deleted"
-    t.index ["team_id", "field_set_id", "ident_iid"], name: "idx_tickets_team_type_ident_iid", unique: true, where: "((COALESCE(repo_id, 0) = 0) AND (ident_iid IS NOT NULL))"
+    t.index ["team_id", "field_set_id", "ident_iid"], name: "idx_tickets_team_type_ident_iid", unique: true, where: "((team_id > 0) AND (ident_iid IS NOT NULL))"
     t.index ["team_id", "id", "created_at"], name: "idx_tickets_team_id_created"
     t.index ["team_id", "repo_id", "created_at"], name: "idx_tickets_team_repo_created"
     t.index ["team_id", "sprint_id"], name: "index_tickets_on_team_id_and_sprint_id"

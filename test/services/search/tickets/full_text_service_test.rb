@@ -119,8 +119,8 @@ class Search::Tickets::FullTextServiceTest < ActiveSupport::TestCase
     other_team = IntegrationTests::Fixtures.create_team('itest-ticket-fts-other', members: { @user => TeamRole::DEVELOPER })
     elsewhere = IntegrationTests::Fixtures.ticket(team: other_team, user: @user, title: 'Elsewhere')
     elsewhere.update_columns(ident_iid: number)
-    assert_equal [ target.id ], Ticket.exact_ident_search(target.ident, team: @team).map(&:id)
-    assert_equal [ elsewhere.id ], Ticket.exact_ident_search(target.ident, team: other_team).map(&:id)
+    assert_equal [ target.id ], Ticket.where_team_ident(@team, target.ident).map(&:id)
+    assert_equal [ elsewhere.id ], Ticket.where_team_ident(other_team, target.ident).map(&:id)
     assert_includes dashboard(q: 'Mentions').map(&:id), mentions.id, 'other text is still a text search'
   end
 

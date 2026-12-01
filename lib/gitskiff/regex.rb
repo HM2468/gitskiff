@@ -44,7 +44,7 @@ module Gitskiff
     TICKET_IDENT_KEY_PATTERN = /\A#{TICKET_IDENT_KEY}\z/
     TICKET_IDENT_PATTERN     = /\A(?<key>#{TICKET_IDENT_KEY})-(?<number>\d+)\z/
     # Ticket search box entries naming one ticket rather than words
-    # (Search::Query's :ident mode, Ticket.exact_ident_search): a full ident
+    # (Search::Query's :ident mode, Ticket.where_team_ident): a full ident
     # in any case, with or without "#" ("ISSUE-12", "issue-12", "#ISSUE-12").
     # A number alone names no ticket — it is unique only within a type — so
     # anything else ("#12", "12", "ISSUE", "ISSUE-", "ABCDEFG-1") is

@@ -3,10 +3,6 @@
 module Comments
   class CreateService < Service::RepoBase
     def call
-      if params[:comment][:target_type] == 'Ticket' && params[:comment][:target_id].to_s.start_with?('I')
-        params[:comment][:target_id] = Ticket.find_by_ident(params[:comment][:target_id]).try(:id)
-      end
-
       params[:comment][:author] = current_user
       reply_id = params[:comment].delete(:reply_id).to_i
 

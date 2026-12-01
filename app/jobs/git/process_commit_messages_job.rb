@@ -82,7 +82,7 @@ class Git::ProcessCommitMessagesJob < ApplicationJob
     ident = commit.safe_message.to_s[Gitskiff::Regex::COMMIT_TICKET_PREFIX, 'ident']
     return unless ident
 
-    ticket = repo_tickets.exact_ident_search(ident, team: (repo.team if repo.team_scoped?)).first
+    ticket = repo.team_scoped? ? repo.team.tickets.find_by_team_ident(repo.team, ident) : repo.issues.find_by_ident(ident)
     ticket&.link_to_commit(user, commit.id, repo.id)
   end
 

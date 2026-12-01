@@ -228,7 +228,7 @@ module Tickets
 
     def find_ticket
       ticket = if params[:qt] == 'ident'
-                 @team.tickets.active.find_by_ident(params[:ticket_id])
+                 @team.tickets.active.find_by_team_ident(@team, params[:ticket_id])
                else
                  @team.tickets.active.find_by(id: params[:ticket_id])
                end
@@ -248,7 +248,7 @@ module Tickets
         tickets
       else
         ticket = if @params[:qt] == 'ident'
-                   @team.tickets.deleted.find_by_ident(@params[:ticket_id])
+                   @team.tickets.deleted.find_by_team_ident(@team, @params[:ticket_id])
                  else
                    @team.tickets.deleted.find_by(id: @params[:ticket_id])
                  end

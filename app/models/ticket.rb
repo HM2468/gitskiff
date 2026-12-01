@@ -34,7 +34,7 @@
 #  idx_tickets_parent                             (parent_id)
 #  idx_tickets_repo_created                       (repo_id,created_at)
 #  idx_tickets_repo_state_id_priority_id_created  (repo_id,state_id,priority_id,created_at)
-#  idx_tickets_repo_type_ident_iid                (repo_id,field_set_id,ident_iid) UNIQUE WHERE ((repo_id > 0) AND (ident_iid IS NOT NULL))
+#  idx_tickets_repo_type_ident_iid                (repo_id,field_set_id,ident_iid) UNIQUE WHERE ((COALESCE(team_id, 0) = 0) AND (ident_iid IS NOT NULL))
 #  idx_tickets_root_id_sort                       (root_id,sort)
 #  idx_tickets_source                             (source)
 #  idx_tickets_team_created                       (team_id,created_at)
@@ -43,7 +43,7 @@
 #  idx_tickets_team_repo_created                  (team_id,repo_id,created_at)
 #  idx_tickets_team_state_id_priority_id_created  (team_id,state_id,priority_id,created_at)
 #  idx_tickets_team_state_id_repo_created         (team_id,state_id,repo_id,created_at)
-#  idx_tickets_team_type_ident_iid                 (team_id,field_set_id,ident_iid) UNIQUE WHERE ((COALESCE(repo_id, 0) = 0) AND (ident_iid IS NOT NULL))
+#  idx_tickets_team_type_ident_iid                 (team_id,field_set_id,ident_iid) UNIQUE WHERE ((team_id > 0) AND (ident_iid IS NOT NULL))
 #
 # Foreign Keys
 #

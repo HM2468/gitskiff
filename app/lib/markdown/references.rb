@@ -47,7 +47,7 @@ module Markdown
 
     def ticket(id)
       if team
-        team.tickets.find_by_ident(id) if team.member(current_user)
+        team.tickets.find_by_team_ident(team, id) if team.member(current_user)
       elsif repo
         Ticket.find_by_ident_or_iid_or_id(repo.id, id)
       end

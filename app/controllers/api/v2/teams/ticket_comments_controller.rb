@@ -54,7 +54,7 @@ class Api::V2::Teams::TicketCommentsController < Api::V2::BaseController
   private
 
   def load_ticket
-    @ticket = @team.tickets.active.where(repo_id: [ nil, 0 ]).find_by_ident(params[:ident])
+    @ticket = @team.tickets.active.where(repo_id: [ nil, 0 ]).find_by_team_ident(@team, params[:ident])
     not_found unless @ticket && can?(current_user, :read_ticket, @ticket)
   end
 

@@ -105,7 +105,7 @@ class Api::V2::Teams::TicketsController < Api::V2::BaseController
   end
 
   def find_ticket(ident)
-    @team.tickets.active.includes(*DETAIL_INCLUDES).find_by_ident(ident)
+    @team.tickets.active.includes(*DETAIL_INCLUDES).find_by_team_ident(@team, ident)
   end
 
   # Team tickets need no extra ticket service params (see Api::V2::TicketWritable)
