@@ -15,15 +15,6 @@ Branch Protection policy tiers all resolve to it.
 | Admin | 40 | + repo settings, manage members (grant up to Admin), change visibility, delete issues |
 | Owner | 50 | + transfer/delete repo, grant/revoke Owner |
 
-Pull requests: merging into a non-protected branch needs write access
-only — no team merge bit. Protected branches are decided by their branch
-protection policy. A PR's author may always edit and close their own PR.
-Every pull request action follows the access level alone
-(`RepoConcerns::PullRequest`): reading goes with reading the repo, opening
-needs Developer, editing / closing someone else's PR needs Maintainer. The
-team role has no pull request bits — `TeamPolicy` is not consulted, so the
-role's repo bits (through `repo_access_level`) are the only team input.
-
 On team repos, team members answer through their team role first. Anyone
 with an explicit `repo_members` grant — an outside collaborator who is not
 in the team, or a member granted more than their role maps to — also acts by
@@ -49,6 +40,74 @@ can_merge_repo?  >= 30 (MAINTAINER)
 can_admin_repo?  >= 40 (ADMIN)
 owns_repo?       >= 50 (OWNER)
 ```
+
+## Pull request actions
+
+Every pull request action follows the access level alone
+(`RepoConcerns::PullRequest` → `PullRequestPolicy`). The team role has no
+pull request bits — `TeamPolicy` is not consulted, so the role's repo bits
+(through `repo_access_level`) are the only team input.
+
+| Action | Who |
+|---|---|
+| Read a pull request, comment on it | whoever may read the repository (`read_repo!`); a public repository takes it from anyone |
+| Open a pull request | Developer (20); any signed-in user on a public repository |
+| Merge into a non-protected branch | Developer (20) — no team merge bit |
+| Merge into a protected branch | the branch protection policy decides (`PullRequestPolicy#merge!`); a read-only branch never |
+| Edit (title, description, labels, reviewers — open pull requests only), close / reopen / toggle draft | Maintainer (30), or the author while they can still read the repository |
+
+Who that is on a private team repository (pinned by `test/policies/repo_policy_test.rb`):
+
+| Who | Level | Read | Open | Edit / close others' | Merge (unprotected) |
+|---|---|---|---|---|---|
+| team owner (builtin, owns the namespace) | 50 | ✓ | ✓ | ✓ | ✓ |
+| manager (builtin) | 40 | ✓ | ✓ | ✓ | ✓ |
+| developer (builtin) | 20 | ✓ | ✓ | — | ✓ |
+| member / contractor (builtin) | 10 | ✓ | — | — | — |
+| contractor with an explicit Developer grant | 20 | ✓ | ✓ | — | ✓ |
+| custom role: repo read only | 10 | ✓ | — | — | — |
+| custom role: repo read + push, global merge_pr | 30 | ✓ | ✓ | ✓ | ✓ |
+| custom role without any repo bit | 0 | — | — | — | — |
+
+On a public repository anyone signed in may read, comment and open pull
+requests; the other actions still follow the level.
+
+### Why the team role has no pull request bits
+
+Until 2026-12-02 (`a3f78b3f`) pull requests were a `TeamRole` resource of
+their own — five local + five global bits in `permissions_1[10–19]`, now
+reserved. Reading and opening a pull request asked the team bit first and
+fell back to an explicit `repo_members` grant only when the bit was denied,
+while editing, closing and merging already followed the access level, so
+the role page offered checkboxes that were never read. Before → after, on a
+private team repository (read / open / edit / merge / close):
+
+| Who | Level | Before | After |
+|---|---|---|---|
+| manager | 40 | ✓ / ✓ / ✓ / ✓ / ✓ | unchanged |
+| developer | 20 | ✓ / ✓ / — / ✓ / — (the role page's edit / merge boxes had no effect) | unchanged — the dead boxes are gone |
+| member | 10 | ✓ / **✓** / — / — / — (a read-only role that could open pull requests) | ✓ / **—** / — / — / — |
+| contractor with an explicit Developer grant | 20 | ✓ / ✓ / — / ✓ / — (through the grant fallback) | unchanged (now derived from the level) |
+| custom role: repo read, no pull request bit | 10 | **—** / — / — / — / — (could read the repo, 403 on its pull requests) | **✓** / — / — / — / — |
+| custom role: pull request read bit only, no repo read | 0 | **✓** / — / — / — / — (could read the pull requests of a repo it could not read) | **—** / — / — / — / — (level 0, the bit is ignored) |
+| custom role: no pull request bit, global merge_pr | 30 | **—** / **—** / ✓ / ✓ / ✓ | ✓ / ✓ / ✓ / ✓ / ✓ |
+
+Behavior changes that came with the switch:
+
+1. Member (Reader) can no longer open pull requests on private team
+   repositories; public repositories are unchanged.
+2. A custom role cannot switch pull request reading / opening off on its
+   own: reading pull requests goes with reading the repo, opening them with
+   Developer.
+3. A role with only the pull request read bit used to read the pull
+   requests of a repository it could not read — closed.
+4. The Developer role page loses checkboxes that never took effect — no
+   behavior change.
+
+Existing role rows keep the old bits set until the role is saved again
+(`permissions_from_actions` rebuilds both masks from zero, and posted
+checkboxes of a removed resource are ignored); nothing reads them. Reusing
+bits 10–19 for a new resource needs a data migration that zeroes them first.
 
 ## Effective level resolution
 
@@ -103,7 +162,7 @@ Resulting mapping for the builtin team roles:
 | Team role | Derived repo level | Rationale |
 |-----------|-------------------|-----------|
 | owner / manager | Admin (40) | Team leads must be able to manage every team repo (settings, members, branch protection) |
-| developer | Developer (20) | Only the local merge bit — merging PRs / pushing protected branches on a specific repo requires an explicit repo_members promotion to Maintainer |
+| developer | Developer (20) | Only the local merge bit — merging into / pushing protected branches on a specific repo requires an explicit repo_members promotion to Maintainer (merging into a non-protected branch needs Developer, see "Pull request actions") |
 | member / contractor | Reader (10) | Read-only access |
 
 Owner (50) can NEVER be derived from a team role — ownership always requires
