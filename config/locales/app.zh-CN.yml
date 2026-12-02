@@ -2270,7 +2270,7 @@ zh-CN:
         add: 添加成员
         confirm_remove_html: 确定要将 <em><strong>%{name}</strong></em> 移出该仓库吗？
         description: 为用户直接授予仓库访问权限，支持团队外协作者。团队成员不在此列出，其仓库权限由团队角色折算而来：负责人/管理员 → 管理员、技术负责人
-          → 维护者、开发者 → 开发者、普通成员/外包 → 只读成员，如需调整请前往团队成员页。
+          → 维护者、开发者 → 开发者、普通成员 → 只读成员、外包 → 无，如需调整请前往团队成员页。
         direct_title: 直接成员
         empty: 暂无直接成员
         joined_at_column: 加入时间
@@ -2915,13 +2915,13 @@ zh-CN:
         admin_section_hint: 勾选任一管理权限后，该角色即可进入团队管理。
         builtin:
           contractor:
-            description: 对仓库、文档和工作项只读。
+            description: 对文档和工作项只读，没有任何仓库权限。
             name: 外包
           developer:
             description: 可读写全部仓库和文档，不能进行团队管理操作。
             name: 开发者
           maintainer:
-            description: 可读写全部仓库和文档，并拥有评审权：可按分支保护规则合并受保护分支、编辑或关闭任何合并请求、管理保护分支规则。不能修改其它仓库设置、管理成员或进行团队管理操作。
+            description: 对团队仓库拥有评审权。
             name: 技术负责人
           manager:
             description: 可读写团队全部资源并进行团队管理，不能将成员提升为管理员或所有者。
@@ -2948,6 +2948,8 @@ zh-CN:
         name_placeholder: 例如：测试工程师
         new_role: 新建角色
         readonly_hint: 这是系统角色，不能编辑或删除。如需不同的权限，请新建自定义角色。
+        repo_role: 在仓库中自动拥有%{role}角色
+        repo_role_none: 没有仓库访问权限
         resources:
           member: 成员
           repo: 仓库

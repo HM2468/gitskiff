@@ -32,6 +32,10 @@
           <% if (desc = team_role_display_description(role)).present? %>
             <p class="mt-0.5 text-sm text-gray-500 truncate" title="<%= desc %>"><%= desc %></p>
           <% end %>
+          <p class="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
+            <%= remix_icon(:repo, extra_class: 'text-sm text-gray-400') %>
+            <span><%= team_role_repo_level_name(role) %></span>
+          </p>
         </div>
 
         <span class="flex-shrink-0 text-sm text-gray-500 whitespace-nowrap">

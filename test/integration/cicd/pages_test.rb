@@ -14,7 +14,8 @@ class CicdPagesIntegrationTest < IntegrationTests::TestCase
 
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team('itest-cicd-pages',
-                                           members: { alice => TeamRole::DEVELOPER, carol => TeamRole::CONTRACTOR })
+                                           members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER,
+                                                      carol => TeamRole::CONTRACTOR })
   end
 
   shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(team, path: 'itest-cicd-pages', user: alice) }
@@ -62,7 +63,7 @@ class CicdPagesIntegrationTest < IntegrationTests::TestCase
     assert_includes html, '3 checks: 1 passed, 1 failed, 0 running, 1 without a result'
     assert_includes html, 'Rerun failed'
 
-    sign_in carol
+    sign_in bob
     get path
     assert_response :success
     assert_includes response.body, 'ci/lint'
@@ -74,12 +75,18 @@ class CicdPagesIntegrationTest < IntegrationTests::TestCase
     get "#{path}/merge_box"
     assert_includes response.body, 'id="pr-merge-box"'
     [ :en, :'zh-CN' ].each { |locale| I18n.with_locale(locale) { assert_not_includes response.body, 'translation missing' } }
+
+    # A contractor is no repository member: the private repo's pull request is hidden
+    sign_out bob
+    sign_in carol
+    get path
+    assert_response :not_found
   end
 
   def test_reruns_need_write_access_and_are_idempotent
     main
     request_id = SecureRandom.uuid
-    sign_in carol
+    sign_in bob
     post "#{path}/checks/rerun", params: { job_id: job.id, mode: 'single', check_key: 'test', request_id: }
     assert_response :forbidden
 

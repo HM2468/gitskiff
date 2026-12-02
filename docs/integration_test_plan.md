@@ -218,7 +218,7 @@ the test database holds exactly the rows a fresh install gets from
 | `demo-bob` | `demo-bob@example.com` | manager | team-management authority below the owner |
 | `demo-carol` | `demo-carol@example.com` | developer | code read-write: repos, branches, PRs, wiki |
 | `demo-dave` | `demo-dave@example.com` | member | tickets/documents read-write, repositories read-only |
-| `demo-jenkins` | `demo-jenkins@example.com` | contractor | read-only everything — the least-privilege actor |
+| `demo-jenkins` | `demo-jenkins@example.com` | contractor | tickets / documents read-only, no repository access — the least-privilege actor |
 
 - Team: path `demo-team` ("Demo Team"), owned by `demo-alice`, members =
   all five demo users — created by db/seeds/demo/01_users.rb + 02_team.rb

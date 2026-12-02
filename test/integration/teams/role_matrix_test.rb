@@ -38,7 +38,9 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
       TeamRole::MAINTAINER => [ true, true, true, true, false ],
       TeamRole::DEVELOPER => [ true, true, true, true, false ],
       TeamRole::MEMBER => [ true, false, false, true, false ],
-      TeamRole::CONTRACTOR => [ true, false, false, false, false ]
+      # No repo bit: a contractor is no repository member — the private repo
+      # is hidden, its API answers 403 / 404
+      TeamRole::CONTRACTOR => [ false, false, false, false, false ]
     }
 
     role_users.each do |ident, user|
@@ -50,8 +52,31 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
       assert_equal settings, team.manageable_by?(user), "#{ident}: settings access"
 
       response = api_get(repo_url(repo.path_with_namespace), token: token_for(user))
-      assert_status 200, response
+      if repo_read
+        assert_status 200, response
+      else
+        assert_includes [ 403, 404 ], response.status, "#{ident}: the private repo is not returned"
+      end
     end
+  end
+
+  # The contractor is no repository member: the team's tickets stay readable
+  # — a ticket is the team's, bound to the repository or not — while the
+  # private repository, its wiki and its pull requests do not; an explicit
+  # repo_members grant is what gives repository access
+  def test_a_contractor_is_no_repository_member
+    assert_equal 0, carol.repo_access_level(repo)
+    assert_not_includes TeamPolicy::Scope.new(carol, team.reload).resolve_repos.ids, repo.id
+    assert RepoPolicy.new(carol, repo).read_ticket?
+    assert_not RepoPolicy.new(carol, repo).read_wiki?
+    assert_not PullRequestPolicy.new(carol, pull).read?
+
+    ticket = IntegrationTests::Fixtures.ticket(team:, user: alice, title: 'itest contractor ticket', repo_id: repo.id)
+    assert TicketPolicy.new(carol, ticket).read?, 'a team ticket bound to the private repo'
+
+    public_repo = IntegrationTests::Fixtures.create_repo(team, path: "itest-role-public-#{SecureRandom.hex(3)}",
+                                                          user: administrator, visibility: 'public')
+    assert carol.can?(:read, public_repo), "a public team repo reads like anyone's"
   end
 
   # What sets the maintainer apart from the developer: editing / closing

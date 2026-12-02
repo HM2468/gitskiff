@@ -44,7 +44,8 @@ class TeamPolicyTest < ActiveSupport::TestCase
       member read_repo read_ticket create_ticket read_wiki create_wiki update_wiki setting_wiki
       read_sprint create_sprint read_member global_read_repo
     ],
-    TeamRole::CONTRACTOR => %i[member read_repo read_ticket read_wiki read_sprint]
+    # No repo bit at all: a contractor is no repository member
+    TeamRole::CONTRACTOR => %i[member read_ticket read_wiki read_sprint]
   }.freeze
 
   setup do

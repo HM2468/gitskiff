@@ -98,17 +98,26 @@ module CiSeed
     log "could not upload the avatar: #{e.class}: #{e.message}"
   end
 
-  # Read access to the team's repos: the contractor role (Reader). An existing
-  # membership keeps its role; a locked one is unlocked, since the bot needs it.
+  # Read access to the team's repos: the member role (Reader) — contractors
+  # have no repository access. A membership an older ci:seed created as
+  # contractor is moved to member; any other role is kept, since someone chose
+  # it in the UI. A locked one is unlocked, since the bot needs it.
   def join_team(user, team)
     member = team.team_members.find_by(user_id: user.id)
     if member.nil?
-      team.team_members.create!(user:, role_id: TeamRole.system(TeamRole::CONTRACTOR).id, active: true)
-      log "added #{BOT_USERNAME} to #{team.path} as contractor"
-    elsif !member.active?
+      team.team_members.create!(user:, role_id: TeamRole.system(TeamRole::MEMBER).id, active: true)
+      log "added #{BOT_USERNAME} to #{team.path} as member"
+      return
+    end
+
+    unless member.active?
       member.update!(active: true)
       log "unlocked #{BOT_USERNAME} in #{team.path}"
     end
+    return unless member.team_role&.ident == TeamRole::CONTRACTOR
+
+    member.update!(role_id: TeamRole.system(TeamRole::MEMBER).id)
+    log "moved #{BOT_USERNAME} from contractor to member (contractors have no repository access)"
   end
 
   # The token is shown once, so it is kept in the seed dir and reused while

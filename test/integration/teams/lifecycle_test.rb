@@ -59,14 +59,30 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
     assert_not RepoPolicy.new(stranger, created.reload).read?, 'a former member no longer reads a private team repo'
   end
 
-  # A role that derives Reader (contractor: local read bit only) lists every
+  # A role that derives Reader (member: local read bit only) lists every
   # team repo, as a single repo check lets it read each of them
   def test_a_reader_role_lists_every_team_repo
-    team = IntegrationTests::Fixtures.create_team('itest-team-reader', members: { bob => TeamRole::CONTRACTOR })
+    team = IntegrationTests::Fixtures.create_team('itest-team-reader', members: { bob => TeamRole::MEMBER })
     hidden = IntegrationTests::Fixtures.create_repo(team, path: 'itest-reader-private', user: administrator)
 
     assert RepoPolicy.new(bob, hidden).read?
     assert_includes TeamPolicy::Scope.new(bob, team).resolve_repos.ids, hidden.id
+  end
+
+  # The contractor role has no repo bit (level 0): it is no repository member,
+  # so the team's private repos are hidden from it like from a stranger —
+  # public ones and explicit repo_members grants still show
+  def test_a_contractor_is_no_repository_member
+    team = IntegrationTests::Fixtures.create_team('itest-team-contractor', members: { bob => TeamRole::CONTRACTOR })
+    hidden = IntegrationTests::Fixtures.create_repo(team, path: 'itest-contractor-private', user: administrator)
+    granted = IntegrationTests::Fixtures.create_repo(team, path: 'itest-contractor-granted', user: administrator)
+    granted.repo_members.create!(user: bob, access_level: :reader, invited_by: administrator)
+
+    assert_not RepoPolicy.new(bob, hidden).read?
+    assert RepoPolicy.new(bob, granted).read?
+    ids = TeamPolicy::Scope.new(bob, team.reload).resolve_repos.ids
+    assert_not_includes ids, hidden.id
+    assert_includes ids, granted.id
   end
 
   # A role that reads tickets locally only (no global bit) lists every team

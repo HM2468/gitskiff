@@ -90,14 +90,16 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
     refute repo.reload.repository.commit(repo.default_branch).message.include?('read-only')
   end
 
-  # dave (Member) and jenkins (Contractor) read team repos but don't push to them
+  # dave (Member) reads team repos but cannot push to them; jenkins
+  # (Contractor) is no repository member and cannot even clone
   def test_members_without_push_permission_are_refused
-    [dave, jenkins].each do |user|
-      work = git_clone(repo, user:)
-      git_commit(work, message: "push by #{user.username}", files: { "#{user.username}.md" => "x\n" })
+    work = git_clone(repo, user: dave)
+    git_commit(work, message: 'push by demo-dave', files: { 'demo-dave.md' => "x\n" })
 
-      git_push(work, expect: :failure)
-    end
+    git_push(work, expect: :failure)
+
+    refute git_clone_result(repo, user: jenkins).success?,
+           'contractor: clone of a private team repo was accepted'
   end
 
   # P5 B1: exercise team-role push rules through the real HTTP git gate. The
@@ -120,12 +122,13 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
       git_push(work)
     end
 
-    [ bob, carol ].each do |user|
-      work = git_clone(matrix_repo, user:)
-      git_commit(work, message: "itest denied push #{user.username}",
-                       files: { "#{user.username}-denied.md" => "#{user.username}\n" })
-      git_push(work, expect: :failure)
-    end
+    work = git_clone(matrix_repo, user: bob)
+    git_commit(work, message: 'itest denied push by demo-bob', files: { 'demo-bob-denied.md' => "demo-bob\n" })
+    git_push(work, expect: :failure)
+
+    # The contractor (carol) is no repository member: the clone itself is refused
+    refute git_clone_result(matrix_repo, user: carol).success?,
+           'contractor: clone of a private team repo was accepted'
   end
 
   # P5 B2: an actual git push emits the repo.push_code event and delivers its

@@ -19,7 +19,7 @@ BUILTIN_ROLES = [
     description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.' },
   { ident: 'maintainer', name: 'Maintainer',
     permissions_1: 274876858879,         permissions_2: 4295295019,
-    description: 'Read/write access to all repositories and documents, plus review authority: may merge into protected branches (per branch protection), edit or close any pull request and manage branch protection rules. Cannot change other repository settings, manage members or perform team management operations.' },
+    description: "Review authority over the team's repositories." },
   { ident: 'developer',  name: 'Developer',
     permissions_1: 274876858879,         permissions_2: 4295033323,
     description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.' },
@@ -27,8 +27,8 @@ BUILTIN_ROLES = [
     permissions_1: 55028220031,          permissions_2: 4295032833,
     description: 'Read/write access to documents and tickets. Read-only access to all repositories.' },
   { ident: 'contractor', name: 'Contractor',
-    permissions_1: 18288214049,          permissions_2: 1,
-    description: 'Read-only access to repositories, documents and tickets.' }
+    permissions_1: 18288214049,          permissions_2: 0,
+    description: 'Read-only access to documents and tickets. No repository access.' }
 ].freeze
 
 conn = ActiveRecord::Base.connection

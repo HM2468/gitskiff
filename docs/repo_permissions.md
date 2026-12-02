@@ -31,6 +31,14 @@ authors may still delete their own comments. Team tickets bound to a team
 repository follow the team (`TeamPolicy`); the repository only adds readers
 (whoever may read its issues may read them).
 
+A team role without any repo bit derives level 0 — the builtin contractor,
+which is no repository member. The private repository, its pull requests and
+its wiki are hidden like from a stranger (`RepoPolicy#read_wiki!` needs the
+repository itself; the team's wiki read bit alone opens no wiki of a private
+repo), the team's tickets bound to it stay readable, a public repository
+reads like anyone's, and an explicit `repo_members` grant applies as to any
+other member.
+
 Threshold mapping in `User` (app/models/user.rb):
 
 ```
@@ -64,7 +72,8 @@ Who that is on a private team repository (pinned by `test/policies/repo_policy_t
 | manager (builtin) | 40 | ✓ | ✓ | ✓ | ✓ |
 | maintainer (builtin) | 30 | ✓ | ✓ | ✓ | ✓ |
 | developer (builtin) | 20 | ✓ | ✓ | — | ✓ |
-| member / contractor (builtin) | 10 | ✓ | — | — | — |
+| member (builtin) | 10 | ✓ | — | — | — |
+| contractor (builtin) | 0 | — | — | — | — |
 | contractor with an explicit Developer grant | 20 | ✓ | ✓ | — | ✓ |
 | custom role: repo read only | 10 | ✓ | — | — | — |
 | custom role: repo read + push, global maintain | 30 | ✓ | ✓ | ✓ | ✓ |
@@ -169,9 +178,10 @@ Resulting mapping for the builtin team roles:
 | Team role | Derived repo level | Rationale |
 |-----------|-------------------|-----------|
 | owner / manager | Admin (40) | Team leads must be able to manage every team repo (settings, members, branch protection) |
-| maintainer | Maintainer (30) | The developer's repository bits plus the global maintain bit: merging into and pushing protected branches per branch protection, editing / closing any pull request, managing branch protection rules — no other settings, members or team management |
+| maintainer | Maintainer (30) | The developer's repository bits plus the global maintain bit — the repository Maintainer role (see "Access levels") on every team repo; no other settings, members or team management |
 | developer | Developer (20) | Push only — pushing / merging into protected branches and editing others' pull requests need the maintainer role or an explicit repo_members promotion to Maintainer (merging into a non-protected branch needs Developer, see "Pull request actions") |
-| member / contractor | Reader (10) | Read-only access |
+| member | Reader (10) | Read-only access |
+| contractor | none (0) | Not a repository member: documents and tickets only; an explicit `repo_members` grant is the only way to give one repository access |
 
 Owner (50) can NEVER be derived from a team role — ownership always requires
 an explicit `repo_members` record.

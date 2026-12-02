@@ -29,9 +29,14 @@ class RepoPolicyTest < ActiveSupport::TestCase
   # The maintainer role derives 30: the developer actions plus editing and
   # closing others' pull requests — no settings, webhook, deploy keys or LFS
   MAINTAINER = DEVELOPER + %i[update_pull_request close_pull_request]
-  # Opening pull requests and tickets needs repo write access, which member /
-  # contractor (Reader) lack
+  # Opening pull requests and tickets needs repo write access, which member
+  # (Reader) lacks
   MEMBER = READ + %i[write_wiki]
+  # The contractor role has no repo bit: on a private team repo it is no
+  # repository member. Only the team's tickets bound to the repo stay readable
+  # — a ticket is the team's, not the repository's — while the wiki needs the
+  # repository itself
+  CONTRACTOR = %i[read_ticket].freeze
 
   setup do
     @owner = build_user
@@ -47,13 +52,26 @@ class RepoPolicyTest < ActiveSupport::TestCase
     repo = build_repo(team: @team)
     expected = {
       TeamRole::OWNER => OWNER, TeamRole::MANAGER => MANAGER, TeamRole::MAINTAINER => MAINTAINER,
-      TeamRole::DEVELOPER => DEVELOPER, TeamRole::MEMBER => MEMBER, TeamRole::CONTRACTOR => READ
+      TeamRole::DEVELOPER => DEVELOPER, TeamRole::MEMBER => MEMBER, TeamRole::CONTRACTOR => CONTRACTOR
     }
 
     expected.each do |ident, actions|
       assert_equal actions.sort, allowed_actions(@users.fetch(ident), repo, ACTIONS).sort, "#{ident} on a private team repo"
     end
     assert_empty allowed_actions(build_user, repo, ACTIONS), 'non-member on a private team repo'
+  end
+
+  # A wiki read bit without a repo read bit opens no wiki of a private team
+  # repo — the contractor, or a custom role of that shape; public repos are
+  # readable by everyone anyway
+  test 'reading a private wiki needs the repository, not just the wiki bit' do
+    wiki_reader = build_user.tap do |user|
+      join(user, @team, custom_role('general' => { 'wiki' => %w[read] }, 'global' => { 'wiki' => %w[read] }))
+    end
+
+    assert_not allowed?(wiki_reader, build_repo(team: @team), :read_wiki)
+    assert allowed?(wiki_reader, build_repo(team: @team, visibility: 'public'), :read_wiki)
+    assert_not allowed?(@users.fetch(TeamRole::CONTRACTOR), build_repo(team: @team), :read_wiki)
   end
 
   # Anyone signed in may read, comment and open pull requests; tickets and
@@ -81,7 +99,7 @@ class RepoPolicyTest < ActiveSupport::TestCase
       TeamRole::MAINTAINER => RepoMember::MAINTAINER,
       TeamRole::DEVELOPER => RepoMember::DEVELOPER,
       TeamRole::MEMBER => RepoMember::READER,
-      TeamRole::CONTRACTOR => RepoMember::READER
+      TeamRole::CONTRACTOR => 0 # no repo bit: not a repository member
     }
 
     expected.each do |ident, level|

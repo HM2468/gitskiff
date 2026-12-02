@@ -37,7 +37,8 @@ class TeamRole < ActiveRecord::Base
   before_destroy :prevent_system_role_destroy
 
   # Ladder order: owner 50 → manager 40 → maintainer 30 → developer 20 →
-  # member / contractor 10
+  # member 10; contractor derives no repository level (0), it is no repository
+  # member
   SYSTEM_IDENTS = %w[owner manager maintainer developer member contractor].freeze
 
   DEFAULT_IDENT = 'custom_role'
@@ -78,10 +79,10 @@ class TeamRole < ActiveRecord::Base
   DISPLAY_DESCRIPTIONS = {
     'owner'       => 'Has all permissions within the team. There is only one Owner per team.',
     'manager'     => 'Full read/write access to all team resources. Cannot promote members to Manager or Owner.',
-    'maintainer'  => 'Read/write access to all repositories and documents, plus review authority: may merge into protected branches (per branch protection), edit or close any pull request and manage branch protection rules. Cannot change other repository settings, manage members or perform team management operations.',
+    'maintainer'  => "Review authority over the team's repositories.",
     'developer'   => 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.',
     'member'      => 'Read/write access to documents and tickets. Read-only access to all repositories.',
-    'contractor'  => 'Read-only access to repositories, documents and tickets.'
+    'contractor'  => 'Read-only access to documents and tickets. No repository access.'
   }.freeze
 
   RESOURCE_NAMES = {

@@ -2,8 +2,13 @@ module RepoConcerns
   module Wiki
     extend ActiveSupport::Concern
     included do
+      # Reading the wiki of a private repository needs the repository itself:
+      # the team's wiki read bit alone (a contractor, or a custom role with a
+      # wiki bit and no repo bit) opens no wiki of a repository it cannot read
       def read_wiki!
         return true if @repo.visibility_public?
+
+        return false unless read!
 
         team_gate!(:read_wiki!, @repo.visibility) { repo_reporter? || repo_admin? }
       end

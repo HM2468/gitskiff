@@ -30,6 +30,23 @@ module TeamSettingsHelper
     t("teams.settings.roles.builtin.#{role.ident}.description", default: role.description.to_s)
   end
 
+  # The repository role a team role maps to (TeamRole#repo_access_level → a
+  # RepoMember level name), nil without repository access. The team owner owns
+  # every team repository, so the owner role maps to Owner rather than to the
+  # Admin its bits alone derive.
+  def team_role_repo_level(role)
+    return RepoMember::OWNER if role.ident == TeamRole::OWNER
+
+    role.repo_access_level
+  end
+
+  def team_role_repo_level_name(role)
+    level = team_role_repo_level(role)
+    return t('teams.settings.roles.repo_role_none') if level.zero?
+
+    t('teams.settings.roles.repo_role', role: t("repos.settings.members.access_levels.#{RepoMember.access_levels.key(level)}"))
+  end
+
   # Team template settings: ticket templates are addressed by ticket type,
   # the other kinds by name.
   def team_template_edit_target_path(team_ns, kind, ticket_type = nil)

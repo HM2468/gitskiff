@@ -56,14 +56,15 @@ module TeamBuiltinRoles
     roles = []
 
     # -------------------------------------------------------------------------
-    # contractor — read-only guest
+    # contractor — read-only guest: documents and tickets, no repository access
+    # (no repo bit at all, so the role derives level 0 and is no repository
+    # member; an explicit repo_members grant still applies)
     # -------------------------------------------------------------------------
     p1, p2 = 0, 0
     p1, p2 = apply_rule(:ticket,       p1, p2, user_actions: [ :read ], global_actions: [ :read ])
-    p1, p2 = apply_rule(:repo,         p1, p2, user_actions: [ :read ])
     p1, p2 = apply_rule(:wiki,         p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     p1, p2 = apply_rule(:sprint,       p1, p2, user_actions: [ :read ], global_actions: [ :read ])
-    roles << { name: 'Contractor', description: 'Read-only access to repositories, documents and tickets.',
+    roles << { name: 'Contractor', description: 'Read-only access to documents and tickets. No repository access.',
                ident: TeamRole::CONTRACTOR, system_default: true, permissions_1: p1, permissions_2: p2 }
 
     # -------------------------------------------------------------------------

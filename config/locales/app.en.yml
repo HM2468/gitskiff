@@ -2495,8 +2495,8 @@ en:
         description: 'Grant users direct access to this repository, including collaborators
           outside the team. Team members are not listed here — their access is mapped
           from their team role: owner/manager → Admin, maintainer → Maintainer, developer
-          → Developer, member/contractor → Reader. Manage them on the team members
-          page.'
+          → Developer, member → Reader, contractor → none. Manage them on the team
+          members page.'
         direct_title: Direct members
         empty: No direct members
         joined_at_column: Joined at
@@ -3210,18 +3210,15 @@ en:
           to team management.
         builtin:
           contractor:
-            description: Read-only access to repositories, documents and tickets.
+            description: Read-only access to documents and tickets. No repository
+              access.
             name: Contractor
           developer:
             description: Read/write access to all repositories and documents. Cannot
               perform team management operations.
             name: Developer
           maintainer:
-            description: 'Read/write access to all repositories and documents, plus
-              review authority: may merge into protected branches (per branch protection),
-              edit or close any pull request and manage branch protection rules. Cannot
-              change other repository settings, manage members or perform team management
-              operations.'
+            description: Review authority over the team's repositories.
             name: Maintainer
           manager:
             description: Full read/write access to all team resources and management.
@@ -3256,6 +3253,8 @@ en:
         new_role: New role
         readonly_hint: This is a system role and cannot be edited or deleted. Create
           a custom role if you need different permissions.
+        repo_role: Auto maps to the repository %{role} role
+        repo_role_none: No access to repositories
         resources:
           member: Members
           repo: Repositories

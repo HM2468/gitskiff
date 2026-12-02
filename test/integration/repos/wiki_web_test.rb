@@ -5,7 +5,8 @@ require_relative '../../test_helper'
 # The repo wiki Web pages: page tree, show / history, create, update (with
 # the stale-update conflict) and delete. In the team alice is a developer
 # and bob a member (both write the wiki: members get document write access),
-# carol a contractor (reads it); outsider is no member at all.
+# carol a contractor — no repository member, so refused like outsider, who
+# is no team member at all.
 class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team(
@@ -36,7 +37,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
 
   def test_members_read_the_page_tree_and_pages
     home
-    sign_in carol
+    sign_in bob
     get "#{base}/wiki"
     assert_response :success
     assert_includes response.body, home.name, 'the tree lists the page'
@@ -58,12 +59,16 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
     assert_includes response.body, I18n.t('wikis.sidebar.no_results')
   end
 
+  # A contractor is no repository member (no repo bit), exactly like a stranger
   def test_non_members_cannot_read_a_private_wiki
     home
-    sign_in outsider
-    get "#{base}/wiki/pages/#{home.id}"
-    assert_includes [ 403, 404 ], response.status
-    refute_includes response.body, 'itest wiki home'
+    [ carol, outsider ].each do |user|
+      sign_in user
+      get "#{base}/wiki/pages/#{home.id}"
+      assert_includes [ 403, 404 ], response.status, "#{user.username}: the private repo wiki is hidden"
+      refute_includes response.body, 'itest wiki home'
+      sign_out user
+    end
   end
 
   # --- writes ------------------------------------------------------------
@@ -158,25 +163,49 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
     assert_includes page_content(node), 'itest forced edit'
   end
 
+  # A reader — an outsider holding an explicit repo_members Reader grant, the
+  # only reader on a private team repo now that every builtin role with repo
+  # read also writes the wiki — is redirected with the no-permission flash
   def test_members_write_and_readers_cannot
     home
     sign_in bob
     create_page
 
-    sign_in carol
+    repo.repo_members.create!(user: outsider, access_level: :reader, invited_by: administrator)
+    sign_in outsider
     get "#{base}/wiki/new"
     assert_redirected_to "#{base}/wiki"
     assert_equal I18n.t('wikis.errors.no_permission'), flash[:alert]
 
     assert_no_difference -> { repo.wiki_space.wiki_nodes.count } do
-      post "#{base}/wiki/pages", params: { title: 'itest-carol', content: 'x' }
+      post "#{base}/wiki/pages", params: { title: 'itest-outsider', content: 'x' }
     end
     assert_redirected_to "#{base}/wiki"
 
-    put "#{base}/wiki/pages/#{home.id}", params: { wiki: { new_title: 'itest-carol', content: 'carol' } }
+    put "#{base}/wiki/pages/#{home.id}", params: { wiki: { new_title: 'itest-outsider', content: 'outsider' } }
     assert_redirected_to "#{base}/wiki"
     delete "#{base}/wiki/pages/#{home.id}"
     assert_redirected_to "#{base}/wiki"
+    assert_equal home.name, home.reload.name
+    assert_includes page_content(home), 'itest wiki home'
+  end
+
+  # A contractor is no repository member: every wiki page, read or write, is
+  # refused like for a stranger
+  def test_a_contractor_is_refused_every_wiki_page
+    home
+    sign_in carol
+
+    assert_no_difference -> { repo.wiki_space.wiki_nodes.count } do
+      get "#{base}/wiki/new"
+      assert_includes [ 403, 404 ], response.status
+      post "#{base}/wiki/pages", params: { title: 'itest-carol', content: 'x' }
+      assert_includes [ 403, 404 ], response.status
+    end
+    put "#{base}/wiki/pages/#{home.id}", params: { wiki: { new_title: 'itest-carol', content: 'carol' } }
+    assert_includes [ 403, 404 ], response.status
+    delete "#{base}/wiki/pages/#{home.id}"
+    assert_includes [ 403, 404 ], response.status
     assert_equal home.name, home.reload.name
     assert_includes page_content(home), 'itest wiki home'
   end
