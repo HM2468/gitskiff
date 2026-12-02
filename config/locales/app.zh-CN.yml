@@ -2879,7 +2879,7 @@ zh-CN:
             deploy_key: 管理部署密钥
             destroy: 删除仓库
             lfs: 管理 LFS 文件
-            merge_pr: 合并合并请求
+            maintain: 维护
             push: 推送代码
             read: 查看和拉取代码
             setting: 管理仓库设置与成员

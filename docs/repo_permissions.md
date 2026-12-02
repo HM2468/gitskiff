@@ -66,7 +66,7 @@ Who that is on a private team repository (pinned by `test/policies/repo_policy_t
 | member / contractor (builtin) | 10 | ✓ | — | — | — |
 | contractor with an explicit Developer grant | 20 | ✓ | ✓ | — | ✓ |
 | custom role: repo read only | 10 | ✓ | — | — | — |
-| custom role: repo read + push, global merge_pr | 30 | ✓ | ✓ | ✓ | ✓ |
+| custom role: repo read + push, global maintain | 30 | ✓ | ✓ | ✓ | ✓ |
 | custom role without any repo bit | 0 | — | — | — | — |
 
 On a public repository anyone signed in may read, comment and open pull
@@ -90,7 +90,7 @@ private team repository (read / open / edit / merge / close):
 | contractor with an explicit Developer grant | 20 | ✓ / ✓ / — / ✓ / — (through the grant fallback) | unchanged (now derived from the level) |
 | custom role: repo read, no pull request bit | 10 | **—** / — / — / — / — (could read the repo, 403 on its pull requests) | **✓** / — / — / — / — |
 | custom role: pull request read bit only, no repo read | 0 | **✓** / — / — / — / — (could read the pull requests of a repo it could not read) | **—** / — / — / — / — (level 0, the bit is ignored) |
-| custom role: no pull request bit, global merge_pr | 30 | **—** / **—** / ✓ / ✓ / ✓ | ✓ / ✓ / ✓ / ✓ / ✓ |
+| custom role: no pull request bit, global maintain | 30 | **—** / **—** / ✓ / ✓ / ✓ | ✓ / ✓ / ✓ / ✓ / ✓ |
 
 Behavior changes that came with the switch:
 
@@ -138,22 +138,24 @@ power:
 | Condition (permission bits) | Derived level |
 |---|---|
 | `global_setting_repo?` | Admin (40) |
-| `global_merge_pr_repo?` | Maintainer (30) |
+| `global_maintain_repo?` | Maintainer (30) |
 | `push_repo?` or `global_push_repo?` | Developer (20) |
 | `read_repo?` or `global_read_repo?` | Reader (10) |
 | none of the above | 0 (no access) |
 
 The team role repo bits (`TeamRoleRule`, `permissions_2[0–31]`, 16 local +
 16 global) are ordered along the same ladder: `read` (view + clone/pull —
-there is no separate pull bit), `push`, `merge_pr`, `setting`, `destroy`, plus
+there is no separate pull bit), `push`, `maintain`, `setting`, `destroy`, plus
 `create` (create repos in the team). Each has a local ("related to me") and a
-global ("all team repos") variant.
+global ("all team repos") variant. `maintain` is named after the level its
+global bit derives (Maintainer, 30: merging into / pushing protected branches
+and editing anyone's pull request); it was called `merge_pr` until 2026-12-02.
 
 Repo settings sub-pages carry their own bits so they can be granted without
 full repo `setting`: `webhook` (web hooks), `deploy_key` (deploy keys) and
 `lfs` (LFS files). `RepoPolicy#webhook!` / `#deploy_key!` / `#lfs!` check
 them the same way `#setting!` checks `setting` (global bit, or local bit +
-repo maintainer/admin). The repo header shows the settings entry when any of
+repo admin or owner — access level ≥ 40). The repo header shows the settings entry when any of
 the four is granted, and the settings sidebar lists only the permitted pages.
 Local bits 9–15 and global bits 25–31 are reserved for future repo settings.
 

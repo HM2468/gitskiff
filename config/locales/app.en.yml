@@ -3172,7 +3172,7 @@ en:
             deploy_key: Manage deploy keys
             destroy: Delete repositories
             lfs: Manage LFS files
-            merge_pr: Merge pull requests
+            maintain: Maintain
             push: Push code
             read: View and pull code
             setting: Manage repository settings and members

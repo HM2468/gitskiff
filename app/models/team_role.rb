@@ -85,8 +85,8 @@ class TeamRole < ActiveRecord::Base
       global_rules: { 'read' => 'View', 'create' => 'New', 'modify_attr' => 'Modify Attribute', 'modify_main' => 'Modify Content', 'destroy' => 'Delete' }
     },
     'repo' => {
-      rules: { 'read' => 'View and pull code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request', 'setting' => 'Manage (members, basic settings of repositories)', 'destroy' => 'Allow to delete repositories created by me', 'create' => 'New', 'webhook' => 'Manage web hooks', 'deploy_key' => 'Manage deploy keys', 'lfs' => 'Manage LFS files' },
-      global_rules: { 'read' => 'View and pull code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request', 'setting' => 'Manage (members, basic settings of repositories)', 'destroy' => 'Allow deleting any repository within team', 'create' => 'New', 'webhook' => 'Manage web hooks', 'deploy_key' => 'Manage deploy keys', 'lfs' => 'Manage LFS files' }
+      rules: { 'read' => 'View and pull code', 'push' => 'Push Code', 'maintain' => 'Maintain repositories', 'setting' => 'Manage (members, basic settings of repositories)', 'destroy' => 'Allow to delete repositories created by me', 'create' => 'New', 'webhook' => 'Manage web hooks', 'deploy_key' => 'Manage deploy keys', 'lfs' => 'Manage LFS files' },
+      global_rules: { 'read' => 'View and pull code', 'push' => 'Push Code', 'maintain' => 'Maintain repositories', 'setting' => 'Manage (members, basic settings of repositories)', 'destroy' => 'Allow deleting any repository within team', 'create' => 'New', 'webhook' => 'Manage web hooks', 'deploy_key' => 'Manage deploy keys', 'lfs' => 'Manage LFS files' }
     },
     'wiki' => {
       rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete', 'setting' => 'Permission settings' },
@@ -237,7 +237,7 @@ class TeamRole < ActiveRecord::Base
   # Full mapping table: docs/repo_permissions.md
   def repo_access_level
     return RepoMember::ADMIN      if global_setting_repo?
-    return RepoMember::MAINTAINER if global_merge_pr_repo?
+    return RepoMember::MAINTAINER if global_maintain_repo?
     return RepoMember::DEVELOPER  if push_repo? || global_push_repo?
     return RepoMember::READER     if read_repo? || global_read_repo?
 

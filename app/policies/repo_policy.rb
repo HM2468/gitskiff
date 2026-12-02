@@ -103,8 +103,8 @@ class RepoPolicy < ApplicationPolicy
   alias :admin_team_member! :setting!
 
   # Repo settings sub-pages with their own team bits (webhook_repo /
-  # deploy_key_repo / lfs_repo). Locally they follow the same maintainer /
-  # admin check as #setting!.
+  # deploy_key_repo / lfs_repo). Locally they follow the same check as
+  # #setting! (repo admin or owner).
   def webhook!
     setting_page!(:webhook_repo!)
   end

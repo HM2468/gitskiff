@@ -22,7 +22,7 @@ module TeamRoleRule
   #   [38–62] reserved
   #
   # permissions_2 — repo access + team management
-  #   [0–31]  repo          16 local + 16 global. Used: read, push, merge_pr,
+  #   [0–31]  repo          16 local + 16 global. Used: read, push, maintain,
   #                         setting, destroy, create, webhook, deploy_key,
   #                         lfs (local 0–8, global 16–24); 9–15 / 25–31
   #                         reserved for new repo settings. The first five
@@ -60,7 +60,7 @@ module TeamRoleRule
             rules: {
               read:       { value: 1 << 0 },
               push:       { value: 1 << 1 },
-              merge_pr:   { value: 1 << 2 },
+              maintain:   { value: 1 << 2 },
               setting:    { value: 1 << 3 },
               destroy:    { value: 1 << 4, rely: :setting },
               create:     { value: 1 << 5 },
@@ -74,7 +74,7 @@ module TeamRoleRule
             rules: {
               read:       { value: 1 << 16 },
               push:       { value: 1 << 17, rely: :read },
-              merge_pr:   { value: 1 << 18, rely: :read },
+              maintain:   { value: 1 << 18, rely: :read },
               setting:    { value: 1 << 19, rely: :read },
               destroy:    { value: 1 << 20, rely: [ :read, :setting ] },
               create:     { value: 1 << 21 },

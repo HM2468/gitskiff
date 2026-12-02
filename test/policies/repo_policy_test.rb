@@ -212,7 +212,7 @@ class RepoPolicyTest < ActiveSupport::TestCase
     repo = build_repo(team: @team)
     reader = build_user.tap { |user| join(user, @team, custom_role('general' => { 'repo' => %w[read] }, 'global' => { 'repo' => %w[read] })) }
     developer = build_user.tap { |user| join(user, @team, custom_role('general' => { 'repo' => %w[read push] }, 'global' => { 'repo' => %w[read push] })) }
-    maintainer = build_user.tap { |user| join(user, @team, custom_role('general' => { 'repo' => %w[read push] }, 'global' => { 'repo' => %w[read push merge_pr] })) }
+    maintainer = build_user.tap { |user| join(user, @team, custom_role('general' => { 'repo' => %w[read push] }, 'global' => { 'repo' => %w[read push maintain] })) }
     pr_actions = %i[read_pull_request create_pull_request update_pull_request merge_pull_request close_pull_request]
 
     assert_equal %i[read_pull_request], allowed_actions(reader, repo, pr_actions), 'Reader'
