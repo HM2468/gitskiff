@@ -7,11 +7,12 @@ require_relative '../../test_helper'
 # is private to the class so other lanes cannot change its memberships.
 class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:manager) { IntegrationTests::Fixtures.create_user('itest-role-manager') }
+  shared_fixture(:maintainer) { IntegrationTests::Fixtures.create_user('itest-role-maintainer') }
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team(
       'itest-role-matrix',
-      members: { manager => TeamRole::MANAGER, alice => TeamRole::DEVELOPER,
-                 bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
+      members: { manager => TeamRole::MANAGER, maintainer => TeamRole::MAINTAINER,
+                 alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
     )
   end
   shared_fixture(:repo) do
@@ -23,6 +24,7 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     {
       TeamRole::OWNER => administrator,
       TeamRole::MANAGER => manager,
+      TeamRole::MAINTAINER => maintainer,
       TeamRole::DEVELOPER => alice,
       TeamRole::MEMBER => bob,
       TeamRole::CONTRACTOR => carol
@@ -33,6 +35,7 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     expected = {
       TeamRole::OWNER => [ true, true, true, true, true ],
       TeamRole::MANAGER => [ true, true, true, true, true ],
+      TeamRole::MAINTAINER => [ true, true, true, true, false ],
       TeamRole::DEVELOPER => [ true, true, true, true, false ],
       TeamRole::MEMBER => [ true, false, false, true, false ],
       TeamRole::CONTRACTOR => [ true, false, false, false, false ]
@@ -51,9 +54,32 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     end
   end
 
+  # What sets the maintainer apart from the developer: editing / closing
+  # someone else's pull request (level 30), while every settings page stays
+  # closed (40)
+  def test_maintainer_edits_others_pull_requests_but_gets_no_settings
+    maintainer_user = maintainer
+    assert_equal RepoMember::MAINTAINER, maintainer_user.repo_access_level(repo)
+
+    [ maintainer_user, manager, administrator ].each do |user|
+      assert user.can?(:update_pull_request, repo), "#{user.username}: edit others' pull request"
+      assert user.can?(:close_pull_request, repo), "#{user.username}: close others' pull request"
+    end
+    [ alice, bob, carol ].each do |user|
+      assert_not user.can?(:update_pull_request, repo), "#{user.username}: edit others' pull request"
+      assert_not user.can?(:close_pull_request, repo), "#{user.username}: close others' pull request"
+    end
+
+    assert maintainer_user.can?(:release_update, repo), 'releases stay with Developer (setting_repo! gate)'
+    assert_not maintainer_user.can?(:setting, repo), 'repo settings stay with Admin'
+    assert_not maintainer_user.can?(:webhook, repo)
+    assert_not maintainer_user.can?(:deploy_key, repo)
+    assert_not maintainer_user.can?(:lfs, repo)
+  end
+
   def test_ticket_write_permission_matches_role_matrix
     issue_type = team.ticket_types.find_by!(type_name: 'issue')
-    allowed = [ TeamRole::OWNER, TeamRole::MANAGER, TeamRole::DEVELOPER, TeamRole::MEMBER ]
+    allowed = [ TeamRole::OWNER, TeamRole::MANAGER, TeamRole::MAINTAINER, TeamRole::DEVELOPER, TeamRole::MEMBER ]
 
     role_users.each do |ident, user|
       response = api_post("/teams/#{team.path}/tickets",

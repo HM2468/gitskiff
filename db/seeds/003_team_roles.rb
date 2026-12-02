@@ -1,4 +1,4 @@
-# Seeds / backfills the five shared system TeamRoles (team_id IS NULL).
+# Seeds / backfills the six shared system TeamRoles (team_id IS NULL).
 # Every team uses these rows; only custom roles are team-owned.
 #
 # permissions_1 / permissions_2 are sourced from TeamBuiltinRoles#builtin_roles
@@ -17,8 +17,11 @@ BUILTIN_ROLES = [
   { ident: 'manager',    name: 'Manager',
     permissions_1: 274876859391,         permissions_2: 1124864853213695,
     description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.' },
+  { ident: 'maintainer', name: 'Maintainer',
+    permissions_1: 274876858879,         permissions_2: 4295295019,
+    description: 'Read/write access to all repositories and documents, plus review authority: may merge into protected branches (per branch protection), edit or close any pull request and manage branch protection rules. Cannot change other repository settings, manage members or perform team management operations.' },
   { ident: 'developer',  name: 'Developer',
-    permissions_1: 274876858879,         permissions_2: 4295033327,
+    permissions_1: 274876858879,         permissions_2: 4295033323,
     description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.' },
   { ident: 'member',     name: 'Member',
     permissions_1: 55028220031,          permissions_2: 4295032833,

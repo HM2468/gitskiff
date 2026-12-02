@@ -94,7 +94,7 @@ module TeamBuiltinRoles
       user_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ],
       global_actions: [ :read, :create, :modify_attr, :modify_main ])
     p1, p2 = apply_rule(:repo, p1, p2,
-      user_actions: [ :read, :push, :maintain, :setting, :create, :webhook, :deploy_key, :lfs ],
+      user_actions: [ :read, :push, :setting, :create, :webhook, :deploy_key, :lfs ],
       global_actions: [ :read ])
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
@@ -105,6 +105,33 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:member, p1, p2, user_actions: [ :read ])
     roles << { name: 'Developer', description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.',
                ident: TeamRole::DEVELOPER, system_default: true, permissions_1: p1, permissions_2: p2 }
+
+    # -------------------------------------------------------------------------
+    # maintainer — developer access to every repository plus review authority:
+    # merges into protected branches (per branch protection), edits / closes
+    # any pull request, manages branch protection rules. No other repository
+    # settings, members or team management.
+    # The local setting bit is kept for the one gate that reads it below Admin:
+    # release management (RepoPolicy#release_update! goes through setting_repo!
+    # with a Developer block).
+    # -------------------------------------------------------------------------
+    p1, p2 = 0, 0
+    p1, p2 = apply_rule(:ticket, p1, p2,
+      user_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ],
+      global_actions: [ :read, :create, :modify_attr, :modify_main ])
+    p1, p2 = apply_rule(:repo, p1, p2,
+      user_actions: [ :read, :push, :setting, :create ],
+      global_actions: [ :read, :maintain ])
+    p1, p2 = apply_rule(:wiki, p1, p2,
+      user_actions: [ :read, :create, :update, :destroy, :setting ],
+      global_actions: [ :read, :create, :update, :destroy, :setting ])
+    p1, p2 = apply_rule(:sprint, p1, p2,
+      user_actions:   [ :read, :create, :update, :destroy ],
+      global_actions: [ :read, :create, :update, :destroy ])
+    p1, p2 = apply_rule(:member, p1, p2, user_actions: [ :read ])
+    roles << { name: TeamRole::DISPLAY_NAMES.fetch(TeamRole::MAINTAINER),
+               description: TeamRole::DISPLAY_DESCRIPTIONS.fetch(TeamRole::MAINTAINER),
+               ident: TeamRole::MAINTAINER, system_default: true, permissions_1: p1, permissions_2: p2 }
 
     # -------------------------------------------------------------------------
     # manager / owner — full access; only the owner may change member roles

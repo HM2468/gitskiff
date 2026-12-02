@@ -26,7 +26,10 @@ class RepoPolicyTest < ActiveSupport::TestCase
   # developer role maps to Developer (20)
   DEVELOPER = READ + %i[push_code release_update create_pull_request merge_pull_request
                         create_ticket update_ticket update_ticket_main write_wiki destroy_wiki]
-  # Opening pull requests and issues needs repo write access, which member /
+  # The maintainer role derives 30: the developer actions plus editing and
+  # closing others' pull requests — no settings, webhook, deploy keys or LFS
+  MAINTAINER = DEVELOPER + %i[update_pull_request close_pull_request]
+  # Opening pull requests and tickets needs repo write access, which member /
   # contractor (Reader) lack
   MEMBER = READ + %i[write_wiki]
 
@@ -35,7 +38,7 @@ class RepoPolicyTest < ActiveSupport::TestCase
     @team = build_team(owner: @owner)
     join(@owner, @team, TeamRole::OWNER)
     @users = { TeamRole::OWNER => @owner }
-    [ TeamRole::MANAGER, TeamRole::DEVELOPER, TeamRole::MEMBER, TeamRole::CONTRACTOR ].each do |ident|
+    [ TeamRole::MANAGER, TeamRole::MAINTAINER, TeamRole::DEVELOPER, TeamRole::MEMBER, TeamRole::CONTRACTOR ].each do |ident|
       @users[ident] = build_user.tap { |user| join(user, @team, ident) }
     end
   end
@@ -43,8 +46,8 @@ class RepoPolicyTest < ActiveSupport::TestCase
   test 'private team repo matrix' do
     repo = build_repo(team: @team)
     expected = {
-      TeamRole::OWNER => OWNER, TeamRole::MANAGER => MANAGER, TeamRole::DEVELOPER => DEVELOPER,
-      TeamRole::MEMBER => MEMBER, TeamRole::CONTRACTOR => READ
+      TeamRole::OWNER => OWNER, TeamRole::MANAGER => MANAGER, TeamRole::MAINTAINER => MAINTAINER,
+      TeamRole::DEVELOPER => DEVELOPER, TeamRole::MEMBER => MEMBER, TeamRole::CONTRACTOR => READ
     }
 
     expected.each do |ident, actions|
@@ -53,14 +56,15 @@ class RepoPolicyTest < ActiveSupport::TestCase
     assert_empty allowed_actions(build_user, repo, ACTIONS), 'non-member on a private team repo'
   end
 
-  # Anyone signed in may read, comment and open pull requests; issues and
+  # Anyone signed in may read, comment and open pull requests; tickets and
   # everything else still follow the role
   test 'public team repo matrix' do
     repo = build_repo(team: @team, visibility: 'public')
     public_contribution = READ + %i[create_pull_request]
     expected = {
-      TeamRole::OWNER => OWNER, TeamRole::MANAGER => MANAGER, TeamRole::DEVELOPER => DEVELOPER,
-      TeamRole::MEMBER => MEMBER + %i[create_pull_request], TeamRole::CONTRACTOR => public_contribution
+      TeamRole::OWNER => OWNER, TeamRole::MANAGER => MANAGER, TeamRole::MAINTAINER => MAINTAINER,
+      TeamRole::DEVELOPER => DEVELOPER, TeamRole::MEMBER => MEMBER + %i[create_pull_request],
+      TeamRole::CONTRACTOR => public_contribution
     }
 
     expected.each do |ident, actions|
@@ -74,6 +78,7 @@ class RepoPolicyTest < ActiveSupport::TestCase
     expected = {
       TeamRole::OWNER => RepoMember::OWNER, # the team owner owns the namespace
       TeamRole::MANAGER => RepoMember::ADMIN,
+      TeamRole::MAINTAINER => RepoMember::MAINTAINER,
       TeamRole::DEVELOPER => RepoMember::DEVELOPER,
       TeamRole::MEMBER => RepoMember::READER,
       TeamRole::CONTRACTOR => RepoMember::READER

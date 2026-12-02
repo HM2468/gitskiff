@@ -28,6 +28,13 @@ class TeamPolicyTest < ActiveSupport::TestCase
   EXPECTED = {
     TeamRole::OWNER => ACTIONS,
     TeamRole::MANAGER => ACTIONS - %i[change_role_member remove_team],
+    # The developer row plus the global maintain bit
+    TeamRole::MAINTAINER => %i[
+      member read_repo create_repo setting_repo read_ticket create_ticket update_ticket update_ticket_main
+      read_wiki create_wiki update_wiki destroy_wiki setting_wiki
+      read_sprint create_sprint update_sprint destroy_sprint read_member enter_repos_bulk_mode global_read_repo
+      global_maintain_repo
+    ],
     TeamRole::DEVELOPER => %i[
       member read_repo create_repo setting_repo read_ticket create_ticket update_ticket update_ticket_main
       read_wiki create_wiki update_wiki destroy_wiki setting_wiki

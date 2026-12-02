@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Team role settings. Builtin roles are per-team read-only copies created with
-# the team; only custom roles can be created, edited and deleted.
+# Team role settings. Builtin roles are shared read-only rows (team_id NULL)
+# shown with every team; only custom roles can be created, edited and deleted.
 class TeamRolesController < ApplicationController
   before_action :authenticate_user!
   before_action :find_team
@@ -11,7 +11,7 @@ class TeamRolesController < ApplicationController
   before_action :reject_system_role!, only: %i[update destroy]
 
   def index
-    @roles         = @team.available_roles.order(system_default: :desc, id: :asc)
+    @roles         = @team.available_roles.ladder_order
     @member_counts = @team.all_team_members.group(:role_id).count
   end
 

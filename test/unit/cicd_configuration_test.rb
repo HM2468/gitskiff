@@ -236,7 +236,7 @@ class CicdConfigurationTest < CicdUiTestCase
     p1, p2 = TeamRole.permissions_from_actions('admin' => { 'team_setting' => [ 'cicd' ] })
     assert_equal 0, p1
     assert_equal (1 << 49) | (1 << 40), p2
-    TeamRole.builtin_roles.select { |role| %w[developer member contractor].include?(role[:ident]) }.each do |role|
+    TeamRole.builtin_roles.select { |role| %w[maintainer developer member contractor].include?(role[:ident]) }.each do |role|
       assert_equal 0, role[:permissions_2] & (1 << 49)
     end
   end
@@ -258,13 +258,30 @@ class CicdConfigurationTest < CicdUiTestCase
     2.times do
       capture_io { Module.new.module_eval(File.read(seed_path), seed_path) }
       roles = connection.select_all('SELECT ident, permissions_2 FROM team_roles WHERE team_id IS NULL').to_a
-      assert_equal 5, roles.size
+      assert_equal 6, roles.size
       roles.each do |role|
         expected = %w[owner manager].include?(role['ident']) ? 1 << 49 : 0
         assert_equal expected, role['permissions_2'] & (1 << 49), role['ident']
       end
       custom = connection.select_one("SELECT permissions_1, permissions_2, system_default FROM team_roles WHERE team_id = #{@team.id}")
       assert_equal({ 'permissions_1' => 17, 'permissions_2' => 23, 'system_default' => false }, custom)
+    end
+  end
+
+  # The seed literals are a second copy of TeamBuiltinRoles#builtin_roles
+  # (the seed must not depend on the rule computation): keep them identical
+  def test_builtin_role_seed_literals_match_the_computed_roles
+    seed_path = File.expand_path('../../db/seeds/003_team_roles.rb', __dir__)
+    seed_module = Module.new
+    capture_io { seed_module.module_eval(File.read(seed_path), seed_path) }
+    seed_roles = seed_module.const_get(:BUILTIN_ROLES)
+    computed = TeamRole.builtin_roles.index_by { |role| role[:ident] }
+
+    assert_equal computed.keys.sort, seed_roles.map { |role| role[:ident] }.sort
+    seed_roles.each do |role|
+      assert_equal role.values_at(:name, :description, :permissions_1, :permissions_2),
+                   computed.fetch(role[:ident]).values_at(:name, :description, :permissions_1, :permissions_2),
+                   role[:ident]
     end
   end
 end

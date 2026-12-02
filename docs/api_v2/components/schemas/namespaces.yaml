@@ -57,8 +57,8 @@ TeamRole:
   properties:
     ident:
       type: string
-      description: System roles are `owner`, `manager`, `developer`, `member`
-        and `contractor`; custom team roles use `custom_role`
+      description: System roles are `owner`, `manager`, `maintainer`, `developer`,
+        `member` and `contractor`; custom team roles use `custom_role`
     name:
       type: string
       description: Display name

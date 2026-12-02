@@ -19,8 +19,9 @@
 #  idx_team_roles_team_name     (team_id,name)
 #
 
-# System roles (owner / manager / developer / member / contractor) are five
-# shared, read-only rows with team_id NULL. Custom roles belong to one team.
+# System roles (owner / manager / maintainer / developer / member / contractor)
+# are six shared, read-only rows with team_id NULL. Custom roles belong to one
+# team.
 class TeamRole < ActiveRecord::Base
   extend TeamBuiltinRoles
 
@@ -35,14 +36,17 @@ class TeamRole < ActiveRecord::Base
   before_update  :prevent_system_role_change
   before_destroy :prevent_system_role_destroy
 
-  SYSTEM_IDENTS = %w[owner manager developer member contractor].freeze
+  # Ladder order: owner 50 → manager 40 → maintainer 30 → developer 20 →
+  # member / contractor 10
+  SYSTEM_IDENTS = %w[owner manager maintainer developer member contractor].freeze
 
   DEFAULT_IDENT = 'custom_role'
-  OWNER      = 'owner'
-  MANAGER    = 'manager'
-  DEVELOPER  = 'developer'
-  MEMBER     = 'member'
-  CONTRACTOR = 'contractor'
+  OWNER       = 'owner'
+  MANAGER     = 'manager'
+  MAINTAINER  = 'maintainer'
+  DEVELOPER   = 'developer'
+  MEMBER      = 'member'
+  CONTRACTOR  = 'contractor'
 
   ADMIN_IDENTS = [ OWNER, MANAGER ].freeze
 
@@ -50,24 +54,34 @@ class TeamRole < ActiveRecord::Base
   # Shared system roles plus the team's own custom roles.
   scope :for_team, ->(team) { where(team_id: [ nil, team.id ]) }
 
+  # System roles in ladder order (SYSTEM_IDENTS), then custom roles by id:
+  # ids differ between a fresh install and one that ran the seed again later.
+  LADDER_ORDER = Arel.sql(
+    "CASE WHEN team_roles.team_id IS NULL THEN 0 ELSE 1 END, " \
+    "ARRAY_POSITION(ARRAY[#{SYSTEM_IDENTS.map { |ident| "'#{ident}'" }.join(', ')}], team_roles.ident), team_roles.id"
+  ).freeze
+  scope :ladder_order, -> { order(LADDER_ORDER) }
+
   def self.system(ident)
     system_roles.find_by!(ident:)
   end
 
   DISPLAY_NAMES = {
-    'owner'      => 'Owner',
-    'manager'    => 'Manager',
-    'developer'  => 'Developer',
-    'member'     => 'Member',
-    'contractor' => 'Contractor'
+    'owner'       => 'Owner',
+    'manager'     => 'Manager',
+    'maintainer'  => 'Maintainer',
+    'developer'   => 'Developer',
+    'member'      => 'Member',
+    'contractor'  => 'Contractor'
   }.freeze
 
   DISPLAY_DESCRIPTIONS = {
-    'owner'      => 'Has all permissions within the team. There is only one Owner per team.',
-    'manager'    => 'Full read/write access to all team resources. Cannot promote members to Manager or Owner.',
-    'developer'  => 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.',
-    'member'     => 'Read/write access to documents and tickets. Read-only access to all repositories.',
-    'contractor' => 'Read-only access to repositories, documents and tickets.'
+    'owner'       => 'Has all permissions within the team. There is only one Owner per team.',
+    'manager'     => 'Full read/write access to all team resources. Cannot promote members to Manager or Owner.',
+    'maintainer'  => 'Read/write access to all repositories and documents, plus review authority: may merge into protected branches (per branch protection), edit or close any pull request and manage branch protection rules. Cannot change other repository settings, manage members or perform team management operations.',
+    'developer'   => 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.',
+    'member'      => 'Read/write access to documents and tickets. Read-only access to all repositories.',
+    'contractor'  => 'Read-only access to repositories, documents and tickets.'
   }.freeze
 
   RESOURCE_NAMES = {
@@ -231,9 +245,9 @@ class TeamRole < ActiveRecord::Base
   # repo_members record, never from a team role.
   # ADMIN and MAINTAINER require the GLOBAL bits only — local bits mean
   # "related to me" and must not grant team-wide admin/merge power. As a
-  # result the builtin developer role (local merge bit only) maps to
-  # DEVELOPER: merging PRs / pushing protected branches on a specific repo
-  # requires an explicit repo_members promotion to maintainer.
+  # result the builtin developer role (push only) maps to DEVELOPER: pushing /
+  # merging into protected branches and editing others' pull requests need the
+  # builtin maintainer role or an explicit repo_members promotion.
   # Full mapping table: docs/repo_permissions.md
   def repo_access_level
     return RepoMember::ADMIN      if global_setting_repo?
@@ -497,7 +511,7 @@ class TeamRole < ActiveRecord::Base
     if self.system_default && target_role.system_default
       case ident
       when TeamRole::MANAGER
-        [ TeamRole::DEVELOPER, TeamRole::MEMBER, TeamRole::CONTRACTOR ].include?(target_role.ident)
+        [ TeamRole::MAINTAINER, TeamRole::DEVELOPER, TeamRole::MEMBER, TeamRole::CONTRACTOR ].include?(target_role.ident)
       when TeamRole::OWNER
         true
       else

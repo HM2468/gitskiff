@@ -9,10 +9,10 @@ Branch Protection policy tiers all resolve to it.
 
 | Role | access_level | Capabilities |
 |------|-------------|--------------|
-| Reader | 10 | clone/pull, browse code, read issues/PRs, comment |
-| Developer | 20 | + push non-protected branches, create branches/tags, open PRs, merge PRs into non-protected branches, create and edit issues |
+| Reader | 10 | clone/pull, browse code, read tickets/PRs, comment |
+| Developer | 20 | + push non-protected branches, create branches/tags, open PRs, merge PRs into non-protected branches, manage releases, create and edit tickets |
 | Maintainer | 30 | + edit and close others' PRs, push / merge into protected branches (subject to policy), manage branch protection |
-| Admin | 40 | + repo settings, manage members (grant up to Admin), change visibility, delete issues |
+| Admin | 40 | + repo settings, manage members (grant up to Admin), change visibility, delete tickets |
 | Owner | 50 | + transfer/delete repo, grant/revoke Owner |
 
 On team repos, team members answer through their team role first. Anyone
@@ -62,6 +62,7 @@ Who that is on a private team repository (pinned by `test/policies/repo_policy_t
 |---|---|---|---|---|---|
 | team owner (builtin, owns the namespace) | 50 | ✓ | ✓ | ✓ | ✓ |
 | manager (builtin) | 40 | ✓ | ✓ | ✓ | ✓ |
+| maintainer (builtin) | 30 | ✓ | ✓ | ✓ | ✓ |
 | developer (builtin) | 20 | ✓ | ✓ | — | ✓ |
 | member / contractor (builtin) | 10 | ✓ | — | — | — |
 | contractor with an explicit Developer grant | 20 | ✓ | ✓ | — | ✓ |
@@ -158,13 +159,18 @@ them the same way `#setting!` checks `setting` (global bit, or local bit +
 repo admin or owner — access level ≥ 40). The repo header shows the settings entry when any of
 the four is granted, and the settings sidebar lists only the permitted pages.
 Local bits 9–15 and global bits 25–31 are reserved for future repo settings.
+The local `setting` bit has one reader below Admin: `RepoPolicy#release_update!`
+asks `setting_repo!` with a Developer block, so on a private team repository
+release management needs the local `setting` bit besides Developer (20) — the
+developer and maintainer roles carry it.
 
 Resulting mapping for the builtin team roles:
 
 | Team role | Derived repo level | Rationale |
 |-----------|-------------------|-----------|
 | owner / manager | Admin (40) | Team leads must be able to manage every team repo (settings, members, branch protection) |
-| developer | Developer (20) | Only the local merge bit — merging into / pushing protected branches on a specific repo requires an explicit repo_members promotion to Maintainer (merging into a non-protected branch needs Developer, see "Pull request actions") |
+| maintainer | Maintainer (30) | The developer's repository bits plus the global maintain bit: merging into and pushing protected branches per branch protection, editing / closing any pull request, managing branch protection rules — no other settings, members or team management |
+| developer | Developer (20) | Push only — pushing / merging into protected branches and editing others' pull requests need the maintainer role or an explicit repo_members promotion to Maintainer (merging into a non-protected branch needs Developer, see "Pull request actions") |
 | member / contractor | Reader (10) | Read-only access |
 
 Owner (50) can NEVER be derived from a team role — ownership always requires

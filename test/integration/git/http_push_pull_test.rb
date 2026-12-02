@@ -103,16 +103,17 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
   # P5 B1: exercise team-role push rules through the real HTTP git gate. The
   # matrix runs here because RailsServer and its post-receive queue are owned
   # by the git lane alone.
-  def test_team_role_matrix_allows_push_for_owner_manager_and_developer
+  def test_team_role_matrix_allows_push_for_owner_manager_maintainer_and_developer
     manager = IntegrationTests::Fixtures.create_user('itest-push-manager')
+    maintainer = IntegrationTests::Fixtures.create_user('itest-push-maintainer')
     team = IntegrationTests::Fixtures.create_team(
       'itest-push-matrix',
-      members: { manager => TeamRole::MANAGER, alice => TeamRole::DEVELOPER,
-                 bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
+      members: { manager => TeamRole::MANAGER, maintainer => TeamRole::MAINTAINER,
+                 alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
     )
     matrix_repo = IntegrationTests::Fixtures.create_repo(team, path: 'push-matrix', user: administrator)
 
-    [ administrator, manager, alice ].each do |user|
+    [ administrator, manager, maintainer, alice ].each do |user|
       work = git_clone(matrix_repo, user:)
       git_commit(work, message: "itest push #{user.username}",
                        files: { "#{user.username}.md" => "#{user.username}\n" })

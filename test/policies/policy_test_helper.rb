@@ -15,7 +15,7 @@ module PolicyTestHelper
   # they exist only once it is loaded
   ApplicationPolicy
 
-  BUILTIN_IDENTS = [ TeamRole::OWNER, TeamRole::MANAGER, TeamRole::DEVELOPER,
+  BUILTIN_IDENTS = [ TeamRole::OWNER, TeamRole::MANAGER, TeamRole::MAINTAINER, TeamRole::DEVELOPER,
                      TeamRole::MEMBER, TeamRole::CONTRACTOR ].freeze
 
   def next_policy_id

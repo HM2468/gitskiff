@@ -8,8 +8,10 @@ module Teams
     include Pageable
 
     STATUSES   = %w[active blocked].freeze
-    # Admin roles first, then everyone else by join date.
-    ROLE_ORDER = Arel.sql("CASE team_roles.ident WHEN 'owner' THEN 0 WHEN 'manager' THEN 1 ELSE 2 END")
+    # Owner, manager and maintainer first, then everyone else by join date.
+    ROLE_ORDER = Arel.sql(
+      "CASE team_roles.ident WHEN 'owner' THEN 0 WHEN 'manager' THEN 1 WHEN 'maintainer' THEN 2 ELSE 3 END"
+    )
 
     def call
       members = filtered_members.page(page).per(per_page)
@@ -25,7 +27,7 @@ module Teams
     # Roles the current user may grant. Owner is never assignable here (it
     # follows team ownership); only the owner / super admins can grant manager.
     def assignable_roles
-      roles = team.available_roles.where.not(ident: TeamRole::OWNER).order(:id)
+      roles = team.available_roles.where.not(ident: TeamRole::OWNER).ladder_order
       roles = roles.where.not(ident: TeamRole::MANAGER) unless grants_manager?
       roles
     end
@@ -56,7 +58,7 @@ module Teams
         total:   role_counts.values.sum,
         active:  base_scope.where(active: true).count,
         blocked: base_scope.where(active: false).count,
-        roles:   team.available_roles.order(:id).map { |role| { role:, count: role_counts[role.id].to_i } }
+        roles:   team.available_roles.ladder_order.map { |role| { role:, count: role_counts[role.id].to_i } }
       }
     end
 

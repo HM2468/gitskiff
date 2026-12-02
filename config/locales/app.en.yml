@@ -2494,8 +2494,9 @@ en:
           from this repository?
         description: 'Grant users direct access to this repository, including collaborators
           outside the team. Team members are not listed here — their access is mapped
-          from their team role: owner/manager → Admin, developer → Developer, member
-          → Reader. Manage them on the team members page.'
+          from their team role: owner/manager → Admin, maintainer → Maintainer, developer
+          → Developer, member/contractor → Reader. Manage them on the team members
+          page.'
         direct_title: Direct members
         empty: No direct members
         joined_at_column: Joined at
@@ -3215,6 +3216,13 @@ en:
             description: Read/write access to all repositories and documents. Cannot
               perform team management operations.
             name: Developer
+          maintainer:
+            description: 'Read/write access to all repositories and documents, plus
+              review authority: may merge into protected branches (per branch protection),
+              edit or close any pull request and manage branch protection rules. Cannot
+              change other repository settings, manage members or perform team management
+              operations.'
+            name: Maintainer
           manager:
             description: Full read/write access to all team resources and management.
               Cannot promote members to Manager or Owner.

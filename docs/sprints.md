@@ -93,7 +93,7 @@ Rules that always apply:
 - **There is no `active → planned` transition.** An active sprint can only
   be completed or deleted.
 - **Lifecycle actions need `update_sprint`** on the team. Built-in roles:
-  Developer, Manager and Owner have it, Member and Contractor do not.
+  Maintainer, Developer, Manager and Owner have it, Member and Contractor do not.
 
 ### Complete
 
