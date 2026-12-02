@@ -9,7 +9,7 @@
 #
 #  id                 :integer          not null, primary key
 #  archived           :boolean          default(FALSE), not null
-#  bits               :integer          default(827), not null
+#  bits               :integer          default(19), not null
 #  come_from          :string
 #  default_branch     :string
 #  description        :text

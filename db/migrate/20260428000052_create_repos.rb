@@ -4,7 +4,7 @@ class CreateRepos < ActiveRecord::Migration[8.1]
   def change
     create_table "repos", id: :serial, comment: "Repositories" do |t|
       t.boolean "archived", default: false, null: false
-      t.integer "bits", default: 827, null: false
+      t.integer "bits", default: 19, null: false
       t.string "come_from"
       t.datetime "created_at", precision: nil
       t.integer "creator_id"
