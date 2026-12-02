@@ -2569,6 +2569,33 @@ en:
         path_placeholder: e.g. src/config.rb or config/
         save_success: Readonly path added.
         title: Readonly Files
+      roles:
+        held_by_many: Held by the team %{roles} roles.
+        held_by_none: No team role grants it; it can be granted directly on the members
+          page.
+        held_by_one: Held by the team %{role} role.
+        levels:
+          admin: 'Full read/write access to the repository and its management: settings,
+            members, branch protection rules, visibility.'
+          developer: 'Read/write access to the repository: push to unprotected branches,
+            create branches and tags, open pull requests and merge them into unprotected
+            branches, edit the wiki, manage releases. No repository management.'
+          maintainer: 'Review authority over the repository: edit and close other
+            members'' pull requests, and push or merge into protected branches (subject
+            to the branch protection rules).'
+          owner: All permissions on the repository, including transferring or deleting
+            it and granting the Owner role.
+          reader: 'Read-only access to the repository: browse and pull the code, read
+            the wiki, pull requests and tickets, and comment.'
+        levels_title: Repository roles
+        no_access_roles: 'Team roles without repository access: %{roles}.'
+        subtitle: Every member holds one of these roles in the repository. The higher
+          roles include everything the roles below them allow.
+        team_hint: 'Team members are not listed on the members page: each of them
+          acts in this repository by the role their team role translates into, and
+          a direct grant can only raise that role, never lower it. To change a team
+          member''s access, change their team role.'
+        title: Roles and permissions
       web_hooks:
         active_label: Active
         add: Add Web Hook

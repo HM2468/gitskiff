@@ -2337,6 +2337,21 @@ zh-CN:
         path_placeholder: 例如 src/config.rb 或 config/
         save_success: 只读路径已添加。
         title: 只读文件
+      roles:
+        held_by_many: 拥有此角色的团队角色：%{roles}。
+        held_by_none: 没有团队角色拥有此角色，可在成员管理页直接授予。
+        held_by_one: 拥有此角色的团队角色：%{role}。
+        levels:
+          admin: 可读写仓库全部内容并进行仓库管理：设置、成员、分支保护规则、可见性。
+          developer: 可读写仓库：向非保护分支推送、创建分支和标签、创建合并请求并合并到非保护分支、编辑维基、管理发行版。不能进行仓库管理。
+          maintainer: 对仓库拥有评审权：可以编辑和关闭其他成员的合并请求，以及向受保护分支推送或合并（仍受保护分支规则约束）。
+          owner: 拥有仓库的全部权限，包括转移、删除仓库以及授予所有者角色。
+          reader: 对仓库只读：可以浏览和拉取代码，查看维基、合并请求和工作项，并发表评论。
+        levels_title: 仓库角色
+        no_access_roles: 没有仓库访问权限的团队角色：%{roles}。
+        subtitle: 每位成员在仓库中拥有以下角色之一，上级角色包含下级角色的全部权限。
+        team_hint: 团队成员不在成员管理页中列出：他们在本仓库中的角色由团队角色折算而来，直接授权只会提高、不会降低这一角色。如需调整团队成员的仓库权限，请修改其团队角色。
+        title: 角色与权限
       web_hooks:
         active_label: 启用
         add: 添加 Web Hook

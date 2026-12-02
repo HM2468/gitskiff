@@ -9,16 +9,22 @@
   <div class="w-full">
     <main class="flex-1 min-w-0" data-controller="collapse">
 
-      <div class="flex items-center justify-between mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h2 class="page-title"><%= t('repos.settings.members.title') %></h2>
-        <button type="button"
-                data-action="click->collapse#toggle"
-                class="btn btn-primary btn-sm px-4">
-          <%= t('repos.settings.members.add') %>
-        </button>
+        <div class="flex flex-wrap items-center gap-3">
+          <%# The reference page: what each role grants, and the team-role mapping %>
+          <%= link_to repo_settings_roles_path(params[:namespace], params[:repo_path]),
+                class: 'btn btn-outline btn-sm px-4 gap-1.5' do %>
+            <%= remix_icon(:setting_roles, extra_class: 'text-base') %>
+            <%= t('repos.settings.roles.title') %>
+          <% end %>
+          <button type="button"
+                  data-action="click->collapse#toggle"
+                  class="btn btn-primary btn-sm px-4">
+            <%= t('repos.settings.members.add') %>
+          </button>
+        </div>
       </div>
-
-      <%= render 'shared/info_banner', message: t('repos.settings.members.description'), extra_class: 'mb-6' %>
 
       <%# Add member form %>
       <div data-collapse-target="panel"

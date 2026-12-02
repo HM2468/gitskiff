@@ -1,0 +1,75 @@
+<%# app/views/repo_settings/roles.html.erb %>
+<% content_for :title, t('repos.settings.roles.title') %>
+<% content_for :full_width_main, "1" %>
+
+<% members_path = repo_settings_members_path(params[:namespace], params[:repo_path]) %>
+<% team_roles  = @team_roles.to_a %>
+<%# Team roles grouped by the repository role they translate into (level 0 = none) %>
+<% roles_by_level = team_roles.group_by { |role| team_role_repo_level(role) } %>
+
+<div class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
+  <div class="w-full">
+    <main class="flex-1 min-w-0">
+
+      <div class="mb-6 flex flex-wrap items-center gap-3">
+        <div class="min-w-0 flex-1">
+          <h2 class="page-title mb-2"><%= t('repos.settings.roles.title') %></h2>
+          <p class="text-sm text-gray-500"><%= t('repos.settings.roles.subtitle') %></p>
+        </div>
+        <%= link_to members_path, class: 'btn btn-secondary btn-sm flex-shrink-0 gap-1.5' do %>
+          <%= remix_icon(:arrow_left, extra_class: 'text-sm') %>
+          <%= t('common.back') %>
+        <% end %>
+      </div>
+
+      <%# Repository roles, highest first: each includes the roles below it.
+          On a team repository every description ends with the team roles
+          that translate into it, so the mapping reads inside the role. %>
+      <section>
+        <h3 class="section-title mb-3"><%= t('repos.settings.roles.levels_title') %></h3>
+
+        <ul class="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
+          <% RepoMember.access_levels.sort_by { |_, level| -level }.each do |key, level| %>
+            <% mapped = roles_by_level.fetch(level, []) %>
+            <li class="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:gap-6">
+              <span class="w-28 flex-shrink-0 text-sm font-semibold text-gray-900">
+                <%= t("repos.settings.members.access_levels.#{key}") %>
+              </span>
+              <%# What the role allows, then on its own line which team roles hold it %>
+              <div class="min-w-0 flex-1 text-sm break-words">
+                <p class="text-gray-700"><%= t("repos.settings.roles.levels.#{key}") %></p>
+                <%# The mapping line stands out in one accent color whatever the role %>
+                <% if team_roles.any? %>
+                  <% if mapped.empty? %>
+                    <p class="mt-1 text-gray-400"><%= t('repos.settings.roles.held_by_none') %></p>
+                  <% else %>
+                    <p class="mt-1 text-amber-700">
+                      <% if mapped.one? %>
+                        <%= t('repos.settings.roles.held_by_one', role: team_role_display_name(mapped.first)) %>
+                      <% else %>
+                        <%= t('repos.settings.roles.held_by_many',
+                              roles: mapped.map { |role| team_role_display_name(role) }.to_sentence) %>
+                      <% end %>
+                    </p>
+                  <% end %>
+                <% end %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+
+        <% if team_roles.any? %>
+          <%# Team roles that translate into no repository role, then how team members act here %>
+          <% no_access_roles = roles_by_level.fetch(0, []).map { |role| team_role_display_name(role) } %>
+          <%= render 'shared/info_banner', full_width: true, extra_class: 'mt-4' do %>
+            <% if no_access_roles.any? %>
+              <p><%= t('repos.settings.roles.no_access_roles', roles: no_access_roles.to_sentence) %></p>
+            <% end %>
+            <p class="<%= 'mt-1' if no_access_roles.any? %>"><%= t('repos.settings.roles.team_hint') %></p>
+          <% end %>
+        <% end %>
+      </section>
+
+    </main>
+  </div>
+</div>

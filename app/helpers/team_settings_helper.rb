@@ -42,9 +42,18 @@ module TeamSettingsHelper
 
   def team_role_repo_level_name(role)
     level = team_role_repo_level(role)
+    return team_role_repo_level_label(role) if level.zero?
+
+    t('teams.settings.roles.repo_role', role: team_role_repo_level_label(role))
+  end
+
+  # Only the name of the repository role a team role maps to; a role without
+  # repository access reads "no access to repositories".
+  def team_role_repo_level_label(role)
+    level = team_role_repo_level(role)
     return t('teams.settings.roles.repo_role_none') if level.zero?
 
-    t('teams.settings.roles.repo_role', role: t("repos.settings.members.access_levels.#{RepoMember.access_levels.key(level)}"))
+    t("repos.settings.members.access_levels.#{RepoMember.access_levels.key(level)}")
   end
 
   # Team template settings: ticket templates are addressed by ticket type,

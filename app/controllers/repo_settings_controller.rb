@@ -50,6 +50,16 @@ class RepoSettingsController < RepoResourceController
     load_members_page
   end
 
+  # GET /:namespace/:repo_path/settings/members/roles
+  # The reference page behind the members page: what each repository role
+  # grants and, for a team repository, which role each team role translates
+  # into.
+  def roles
+    return unless @repo.team_scoped?
+
+    @team_roles = @repo.team.available_roles.ladder_order
+  end
+
   # GET /:namespace/:repo_path/settings/member_candidates
   # Candidate users for a new repo member at the given access_level.
   # Excludes existing repo members AND team members whose role already

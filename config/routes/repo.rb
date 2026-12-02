@@ -19,6 +19,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
       get    'features',      to: 'repo_settings#features',                as: :repo_settings_features
       patch  'features',      to: 'repo_settings#update_features',         as: :repo_settings_update_features
       get    'members',       to: 'repo_settings#members',                 as: :repo_settings_members
+      get    'members/roles', to: 'repo_settings#roles',                   as: :repo_settings_roles
       get    'member_candidates', to: 'repo_settings#member_candidates',   as: :repo_settings_member_candidates
       post   'members',       to: 'repo_settings#create_member',           as: :repo_settings_create_member
       delete 'members/:id',   to: 'repo_settings#destroy_member',          as: :repo_settings_destroy_member, constraints: { id: /\d+/ }
