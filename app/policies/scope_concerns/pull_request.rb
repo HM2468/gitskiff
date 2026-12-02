@@ -2,18 +2,11 @@ module ScopeConcerns
   module PullRequest
     extend ActiveSupport::Concern
     included do
+      # The team's pull requests in the repos the member reads — pull requests
+      # are repository content, so the scope follows the repo scope
+      # (resolve_repo_ids: the same rule as a single pull request check)
       def resolve_pull_requests
-        return team.pull_requests if member_role.global_read_pull_request?
-        return ::PullRequest.none unless member_role.read_pull_request?
         team.pull_requests.where(repo_id: resolve_repo_ids)
-      end
-
-      def resolve_repo_pull_requests(repo)
-        return repo.pull_requests if repo.visibility_public?
-        return ::PullRequest.none unless member_role
-        return repo.pull_requests if member_role.global_read_pull_request?
-        return ::PullRequest.none unless member_role.read_pull_request?
-        repo.pull_requests
       end
     end
   end

@@ -18,6 +18,11 @@ Branch Protection policy tiers all resolve to it.
 Pull requests: merging into a non-protected branch needs write access
 only — no team merge bit. Protected branches are decided by their branch
 protection policy. A PR's author may always edit and close their own PR.
+Every pull request action follows the access level alone
+(`RepoConcerns::PullRequest`): reading goes with reading the repo, opening
+needs Developer, editing / closing someone else's PR needs Maintainer. The
+team role has no pull request bits — `TeamPolicy` is not consulted, so the
+role's repo bits (through `repo_access_level`) are the only team input.
 
 On team repos, team members answer through their team role first. Anyone
 with an explicit `repo_members` grant — an outside collaborator who is not

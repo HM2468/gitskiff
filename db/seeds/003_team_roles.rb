@@ -12,19 +12,19 @@ puts "==> Seeding shared system TeamRoles..."
 
 BUILTIN_ROLES = [
   { ident: 'owner',      name: 'Owner',
-    permissions_1: 274877906943,         permissions_2: 1124933572690431,
+    permissions_1: 274876859391,         permissions_2: 1124933572690431,
     description: 'Has all permissions within the team. There is only one Owner per team.' },
   { ident: 'manager',    name: 'Manager',
-    permissions_1: 274877906943,         permissions_2: 1124864853213695,
+    permissions_1: 274876859391,         permissions_2: 1124864853213695,
     description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.' },
   { ident: 'developer',  name: 'Developer',
-    permissions_1: 274877365759,         permissions_2: 4295033327,
+    permissions_1: 274876858879,         permissions_2: 4295033327,
     description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.' },
   { ident: 'member',     name: 'Member',
-    permissions_1: 55028321407,          permissions_2: 4295032833,
+    permissions_1: 55028220031,          permissions_2: 4295032833,
     description: 'Read/write access to documents and tickets. Read-only access to all repositories.' },
   { ident: 'contractor', name: 'Contractor',
-    permissions_1: 18288247841,          permissions_2: 1,
+    permissions_1: 18288214049,          permissions_2: 1,
     description: 'Read-only access to repositories, documents and tickets.' }
 ].freeze
 

@@ -72,7 +72,6 @@ class TeamRole < ActiveRecord::Base
 
   RESOURCE_NAMES = {
     'member'       => 'Member Management',
-    'pull_request' => 'Pull Request',
     'repo'         => 'Repositories',
     'sprint'       => 'Sprint CRUD',
     'team_setting' => 'Team Settings',
@@ -84,10 +83,6 @@ class TeamRole < ActiveRecord::Base
     'ticket' => {
       rules: { 'read' => 'View', 'create' => 'New', 'modify_attr' => 'Modify Attribute', 'modify_main' => 'Modify Content', 'destroy' => 'Delete' },
       global_rules: { 'read' => 'View', 'create' => 'New', 'modify_attr' => 'Modify Attribute', 'modify_main' => 'Modify Content', 'destroy' => 'Delete' }
-    },
-    'pull_request' => {
-      rules: { 'read' => 'View', 'create' => 'New', 'modify' => 'Modify', 'merge' => 'Merge', 'close' => 'Closed' },
-      global_rules: { 'read' => 'View', 'create' => 'New', 'modify' => 'Modify', 'merge' => 'Merge', 'close' => 'Closed' }
     },
     'repo' => {
       rules: { 'read' => 'View and pull code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request', 'setting' => 'Manage (members, basic settings of repositories)', 'destroy' => 'Allow to delete repositories created by me', 'create' => 'New', 'webhook' => 'Manage web hooks', 'deploy_key' => 'Manage deploy keys', 'lfs' => 'Manage LFS files' },
@@ -189,8 +184,6 @@ class TeamRole < ActiveRecord::Base
     end
     @team_unactive_rules += %w[setting_repo global_setting_repo]
 
-    @team_unactive_rules += %w[read_pull_request global_read_pull_request close_pull_request global_close_pull_request merge_pull_request global_merge_pull_request]
-
     RULES[:resident_function][:resources].each do |resource, actions|
       actions[:rules].each do |action, value|
         @team_unactive_rules  << "#{action}_#{resource}"
@@ -232,11 +225,6 @@ class TeamRole < ActiveRecord::Base
       end
     end
   end
-
-  # merge_pull_request? has no direct bit — it maps to repo's merge_pr permission
-  # (git-level merge control), which is intentionally separate from PR workflow merge.
-  alias_method :merge_pull_request?, :merge_pr_repo?
-  alias_method :global_merge_pull_request?, :global_merge_pr_repo?
 
   # Converts this role's repo permission bits into a RepoMember access level.
   # Capped at ADMIN: ownership (RepoMember::OWNER) must come from an explicit

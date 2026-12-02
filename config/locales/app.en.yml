@@ -3167,12 +3167,6 @@ en:
             destroy: Remove members
             read: View members
             setting: Manage members (remarks, blocking, etc.)
-          pull_request:
-            close: Close
-            create: Create
-            merge: Merge
-            modify: Edit
-            read: View
           repo:
             create: Create repositories
             deploy_key: Manage deploy keys
@@ -3256,7 +3250,6 @@ en:
           a custom role if you need different permissions.
         resources:
           member: Members
-          pull_request: Pull requests
           repo: Repositories
           sprint: Sprints
           team_setting: Team settings

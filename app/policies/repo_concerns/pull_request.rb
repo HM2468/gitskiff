@@ -1,11 +1,14 @@
 module RepoConcerns
   module PullRequest
     extend ActiveSupport::Concern
+    # Pull request actions follow the repo access ladder (docs/repo_permissions.md):
+    # reading goes with reading the repository, opening and merging into an
+    # unprotected branch need Developer, editing / closing someone else's
+    # pull request needs Maintainer. The team role has no pull request bits;
+    # protected branches are decided by their protection policy.
     included do
       def read_pull_request!
-        return true if @repo.visibility_public?
-
-        team_gate!(:read_pull_request!, @repo.visibility) { repo_reporter? || is_owner! }
+        read_repo!
       end
 
       # Editing / closing someone's pull request: maintainer and above
@@ -18,12 +21,14 @@ module RepoConcerns
 
       alias :modify_pull_request! :update_pull_request!
 
-      def create_pull_request!(can_create = repo_developer?)
+      # Opening a pull request: developer and above. A public repository takes
+      # them from anyone signed in.
+      def create_pull_request!
         return false if @repo.archived?
         return false if @user.blank?
         return true if @repo.visibility_public?
 
-        team_gate!(:create_pull_request!, @repo.visibility) { is_owner? || can_create }
+        access_at_least?(RepoMember::DEVELOPER)
       end
 
       alias :write_pull_request! :create_pull_request!

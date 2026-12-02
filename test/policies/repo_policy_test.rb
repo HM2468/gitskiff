@@ -5,7 +5,9 @@ require_relative 'policy_test_helper'
 
 # RepoPolicy (with its ticket / pull request / wiki concerns): team repos per
 # builtin role and visibility, personal repos, and explicit repo_members
-# grants. Team repos ask TeamPolicy first and the repo access level second.
+# grants. Team repos ask TeamPolicy first and the repo access level second —
+# except pull requests, which follow the access level alone (there are no
+# team role pull request bits).
 class RepoPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
@@ -24,8 +26,9 @@ class RepoPolicyTest < ActiveSupport::TestCase
   # developer role maps to Developer (20)
   DEVELOPER = READ + %i[push_code release_update create_pull_request merge_pull_request
                         create_ticket update_ticket update_ticket_main write_wiki destroy_wiki]
-  # Issues need repo write access, which member / contractor (Reader) lack
-  MEMBER = READ + %i[create_pull_request write_wiki]
+  # Opening pull requests and issues needs repo write access, which member /
+  # contractor (Reader) lack
+  MEMBER = READ + %i[write_wiki]
 
   setup do
     @owner = build_user
@@ -57,7 +60,7 @@ class RepoPolicyTest < ActiveSupport::TestCase
     public_contribution = READ + %i[create_pull_request]
     expected = {
       TeamRole::OWNER => OWNER, TeamRole::MANAGER => MANAGER, TeamRole::DEVELOPER => DEVELOPER,
-      TeamRole::MEMBER => MEMBER, TeamRole::CONTRACTOR => public_contribution
+      TeamRole::MEMBER => MEMBER + %i[create_pull_request], TeamRole::CONTRACTOR => public_contribution
     }
 
     expected.each do |ident, actions|
@@ -199,7 +202,22 @@ class RepoPolicyTest < ActiveSupport::TestCase
 
     assert allowed?(contractor, repo, :push_code)
     assert allowed?(contractor, repo, :create_ticket)
+    assert allowed?(contractor, repo, :create_pull_request)
     assert allowed?(contractor, repo, :write_wiki)
+  end
+
+  # The team role has no pull request bits: a custom role reads, opens, merges,
+  # edits and closes pull requests by the repo level its bits derive, nothing else
+  test 'pull request actions follow the access level of a custom role' do
+    repo = build_repo(team: @team)
+    reader = build_user.tap { |user| join(user, @team, custom_role('general' => { 'repo' => %w[read] }, 'global' => { 'repo' => %w[read] })) }
+    developer = build_user.tap { |user| join(user, @team, custom_role('general' => { 'repo' => %w[read push] }, 'global' => { 'repo' => %w[read push] })) }
+    maintainer = build_user.tap { |user| join(user, @team, custom_role('general' => { 'repo' => %w[read push] }, 'global' => { 'repo' => %w[read push merge_pr] })) }
+    pr_actions = %i[read_pull_request create_pull_request update_pull_request merge_pull_request close_pull_request]
+
+    assert_equal %i[read_pull_request], allowed_actions(reader, repo, pr_actions), 'Reader'
+    assert_equal %i[read_pull_request create_pull_request merge_pull_request].sort, allowed_actions(developer, repo, pr_actions).sort, 'Developer'
+    assert_equal pr_actions.sort, allowed_actions(maintainer, repo, pr_actions).sort, 'Maintainer'
   end
 
   test 'a member locked by the team gets nothing, grant or not' do

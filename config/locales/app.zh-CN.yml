@@ -2874,12 +2874,6 @@ zh-CN:
             destroy: 移除成员
             read: 查看成员
             setting: 管理成员（备注、禁用等）
-          pull_request:
-            close: 关闭
-            create: 新建
-            merge: 合并
-            modify: 编辑
-            read: 查看
           repo:
             create: 新建仓库
             deploy_key: 管理部署密钥
@@ -2953,7 +2947,6 @@ zh-CN:
         readonly_hint: 这是系统角色，不能编辑或删除。如需不同的权限，请新建自定义角色。
         resources:
           member: 成员
-          pull_request: 合并请求
           repo: 仓库
           sprint: 迭代
           team_setting: 团队设置

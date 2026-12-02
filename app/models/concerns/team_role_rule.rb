@@ -14,7 +14,9 @@ module TeamRoleRule
   #
   # permissions_1 — team content access (general_function)
   #   [0–9]   ticket        5 + 5: read, create, modify_attr, modify_main, destroy
-  #   [10–19] pull_request  5 + 5: read, create, modify, merge, close
+  #   [10–19] reserved      formerly pull_request 5 + 5 — never read again:
+  #                         pull request actions follow the repo access level
+  #                         (RepoConcerns::PullRequest)
   #   [20–29] wiki          5 + 5: read, create, update, destroy, setting
   #   [30–37] sprint        4 + 4: read, create, update, destroy
   #   [38–62] reserved
@@ -40,7 +42,6 @@ module TeamRoleRule
 
   RESOURCE_OFFSETS = {
     ticket:       { col: :permissions_1, offset: 0  },
-    pull_request: { col: :permissions_1, offset: 10 },
     wiki:         { col: :permissions_1, offset: 20 },
     sprint:       { col: :permissions_1, offset: 30 },
 
@@ -102,27 +103,6 @@ module TeamRoleRule
               modify_attr: { value: 0b0010000000, rely: :read },
               modify_main: { value: 0b0100000000, rely: :read },
               destroy:     { value: 0b1000000000, rely: :read }
-            }
-          }
-        },
-        pull_request: {
-          switch: 'general.read',
-          general: {
-            rules: {
-              read:   { value: 0b00001 },
-              create: { value: 0b00010 },
-              modify: { value: 0b00100, rely: :read },
-              merge:  { value: 0b01000, rely: :read },
-              close:  { value: 0b10000, rely: :read }
-            }
-          },
-          global: {
-            rules: {
-              read:   { value: 0b0000100000 },
-              create: { value: 0b0001000000 },
-              modify: { value: 0b0010000000, rely: :read },
-              merge:  { value: 0b0100000000, rely: :read },
-              close:  { value: 0b1000000000, rely: :read }
             }
           }
         },

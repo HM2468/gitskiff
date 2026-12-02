@@ -50,30 +50,6 @@ class TeamPolicy < ApplicationPolicy
   end
 
   # ---------------------------------------------------------------------------
-  # Pull Request
-  # ---------------------------------------------------------------------------
-
-  def read_pull_request!(visible = 'private', &block)
-    read_rules(:read, :pull_request, visible, block)
-  end
-
-  def create_pull_request!(visible = 'private', &block)
-    write_rules(:create, :pull_request, visible, block)
-  end
-
-  def modify_pull_request!(visible = 'private', &block)
-    write_rules(:modify, :pull_request, visible, block)
-  end
-
-  def merge_pull_request!(visible = 'private', &block)
-    write_rules(:merge, :pull_request, visible, block)
-  end
-
-  def close_pull_request!(visible = 'private', &block)
-    write_rules(:close, :pull_request, visible, block)
-  end
-
-  # ---------------------------------------------------------------------------
   # Ticket
   # ---------------------------------------------------------------------------
 
@@ -170,14 +146,12 @@ class TeamPolicy < ApplicationPolicy
   # member_active? then delegate to the bitmask predicate:
   #
   #   global_<action>_<resource>! for every rule above plus the explicit
-  #   repo / pull_request / ticket methods (e.g. global_setting_repo!,
+  #   repo / ticket methods (e.g. global_setting_repo!,
   #   global_read_ticket!, global_admin_team!)
   # ---------------------------------------------------------------------------
 
   SKIP_GENERATE = %w[
     read_repo! create_repo! setting_repo! destroy_repo! push_repo!
-    read_pull_request! create_pull_request! modify_pull_request!
-    merge_pull_request! close_pull_request!
     read_ticket! create_ticket! modify_attr_ticket! modify_main_ticket! destroy_ticket!
   ].freeze
 

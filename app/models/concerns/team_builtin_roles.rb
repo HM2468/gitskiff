@@ -62,7 +62,6 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:ticket,       p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     p1, p2 = apply_rule(:repo,         p1, p2, user_actions: [ :read ])
     p1, p2 = apply_rule(:wiki,         p1, p2, user_actions: [ :read ], global_actions: [ :read ])
-    p1, p2 = apply_rule(:pull_request, p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     p1, p2 = apply_rule(:sprint,       p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     roles << { name: 'Contractor', description: 'Read-only access to repositories, documents and tickets.',
                ident: TeamRole::CONTRACTOR, system_default: true, permissions_1: p1, permissions_2: p2 }
@@ -80,9 +79,6 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update ])
-    p1, p2 = apply_rule(:pull_request, p1, p2,
-      user_actions: [ :read, :create ],
-      global_actions: [ :read, :create ])
     p1, p2 = apply_rule(:sprint, p1, p2,
       user_actions: [ :read, :create ],
       global_actions: [ :read, :create ])
@@ -103,9 +99,6 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
-    p1, p2 = apply_rule(:pull_request, p1, p2,
-      user_actions: [ :read, :create, :modify, :merge ],
-      global_actions: [ :read, :create, :modify, :merge ])
     p1, p2 = apply_rule(:sprint, p1, p2,
       user_actions:   [ :read, :create, :update, :destroy ],
       global_actions: [ :read, :create, :update, :destroy ])
