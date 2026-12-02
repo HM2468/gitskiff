@@ -2488,14 +2488,14 @@ en:
           developer: Developer
           maintainer: Maintainer
           owner: Owner
-          reader: Reader
+          reader: Viewer
         add: Add member
         confirm_remove_html: Are you sure you want to remove <em><strong>%{name}</strong></em>
           from this repository?
         description: 'Grant users direct access to this repository, including collaborators
           outside the team. Team members are not listed here — their access is mapped
           from their team role: owner/manager → Admin, maintainer → Maintainer, developer
-          → Developer, member → Reader, contractor → none. Manage them on the team
+          → Developer, member → Viewer, contractor → none. Manage them on the team
           members page.'
         direct_title: Direct members
         empty: No direct members

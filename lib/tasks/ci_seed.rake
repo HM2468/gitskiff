@@ -98,7 +98,7 @@ module CiSeed
     log "could not upload the avatar: #{e.class}: #{e.message}"
   end
 
-  # Read access to the team's repos: the member role (Reader) — contractors
+  # Read access to the team's repos: the member role (Viewer) — contractors
   # have no repository access. A membership an older ci:seed created as
   # contractor is moved to member; any other role is kept, since someone chose
   # it in the UI. A locked one is unlocked, since the bot needs it.

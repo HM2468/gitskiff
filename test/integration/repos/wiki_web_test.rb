@@ -163,7 +163,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
     assert_includes page_content(node), 'itest forced edit'
   end
 
-  # A reader — an outsider holding an explicit repo_members Reader grant, the
+  # A viewer — an outsider holding an explicit repo_members Viewer grant, the
   # only reader on a private team repo now that every builtin role with repo
   # read also writes the wiki — is redirected with the no-permission flash
   def test_members_write_and_readers_cannot

@@ -30,7 +30,7 @@ class RepoPolicyTest < ActiveSupport::TestCase
   # closing others' pull requests — no settings, webhook, deploy keys or LFS
   MAINTAINER = DEVELOPER + %i[update_pull_request close_pull_request]
   # Opening pull requests and tickets needs repo write access, which member
-  # (Reader) lacks
+  # (Viewer) lacks
   MEMBER = READ + %i[write_wiki]
   # The contractor role has no repo bit: on a private team repo it is no
   # repository member. Only the team's tickets bound to the repo stay readable
@@ -238,7 +238,7 @@ class RepoPolicyTest < ActiveSupport::TestCase
     maintainer = build_user.tap { |user| join(user, @team, custom_role('general' => { 'repo' => %w[read push] }, 'global' => { 'repo' => %w[read push maintain] })) }
     pr_actions = %i[read_pull_request create_pull_request update_pull_request merge_pull_request close_pull_request]
 
-    assert_equal %i[read_pull_request], allowed_actions(reader, repo, pr_actions), 'Reader'
+    assert_equal %i[read_pull_request], allowed_actions(reader, repo, pr_actions), 'Viewer'
     assert_equal %i[read_pull_request create_pull_request merge_pull_request].sort, allowed_actions(developer, repo, pr_actions).sort, 'Developer'
     assert_equal pr_actions.sort, allowed_actions(maintainer, repo, pr_actions).sort, 'Maintainer'
   end

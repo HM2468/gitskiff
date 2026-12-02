@@ -59,7 +59,7 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
     assert_not RepoPolicy.new(stranger, created.reload).read?, 'a former member no longer reads a private team repo'
   end
 
-  # A role that derives Reader (member: local read bit only) lists every
+  # A role that derives Viewer (member: local read bit only) lists every
   # team repo, as a single repo check lets it read each of them
   def test_a_reader_role_lists_every_team_repo
     team = IntegrationTests::Fixtures.create_team('itest-team-reader', members: { bob => TeamRole::MEMBER })

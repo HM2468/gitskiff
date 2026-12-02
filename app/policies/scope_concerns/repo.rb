@@ -3,7 +3,7 @@ module ScopeConcerns
     extend ActiveSupport::Concern
     included do
       # The team repos the member reads — the same rule as a single repo
-      # check (User#repo_access_level): a role that derives Reader or more
+      # check (User#repo_access_level): a role that derives Viewer or more
       # reads every team repo; otherwise the public ones and those the member
       # holds an explicit repo_members grant on
       def resolve_repo_ids

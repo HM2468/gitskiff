@@ -23,7 +23,7 @@ class RepoIssuesIntegrationTest < IntegrationTests::TestCase
   # Read fixture: a private demo-team repo with one issue by the token owner
   # and one by carol (developer) — the foreign-author case. Creating repo
   # issues needs repo write access (RepoConcerns::Issue), which dave (Member:
-  # Reader on team repos) lacks.
+  # Viewer on team repos) lacks.
   shared_fixture(:issue_board) do
     repo    = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-issues')
     own     = create_issue_via_api(repo, title: 'itest issue by alice')

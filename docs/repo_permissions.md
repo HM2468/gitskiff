@@ -9,11 +9,14 @@ Branch Protection policy tiers all resolve to it.
 
 | Role | access_level | Capabilities |
 |------|-------------|--------------|
-| Reader | 10 | clone/pull, browse code, read tickets/PRs, comment |
+| Viewer | 10 | clone/pull, browse code, read tickets/PRs, comment |
 | Developer | 20 | + push non-protected branches, create branches/tags, open PRs, merge PRs into non-protected branches, manage releases, create and edit tickets |
 | Maintainer | 30 | + edit and close others' PRs, push / merge into protected branches (subject to policy), manage branch protection |
 | Admin | 40 | + repo settings, manage members (grant up to Admin), change visibility, delete tickets |
 | Owner | 50 | + transfer/delete repo, grant/revoke Owner |
+
+The lowest level is shown as Viewer; its enum key and API value stay `reader`
+(`RepoMember::READER`).
 
 On team repos, team members answer through their team role first. Anyone
 with an explicit `repo_members` grant — an outside collaborator who is not
@@ -104,7 +107,7 @@ private team repository (read / open / edit / merge / close):
 
 Behavior changes that came with the switch:
 
-1. Member (Reader) can no longer open pull requests on private team
+1. Member (Viewer) can no longer open pull requests on private team
    repositories; public repositories are unchanged.
 2. A custom role cannot switch pull request reading / opening off on its
    own: reading pull requests goes with reading the repo, opening them with
@@ -150,7 +153,7 @@ power:
 | `global_setting_repo?` | Admin (40) |
 | `global_maintain_repo?` | Maintainer (30) |
 | `push_repo?` or `global_push_repo?` | Developer (20) |
-| `read_repo?` or `global_read_repo?` | Reader (10) |
+| `read_repo?` or `global_read_repo?` | Viewer (10) |
 | none of the above | 0 (no access) |
 
 The team role repo bits (`TeamRoleRule`, `permissions_2[0–31]`, 16 local +
@@ -180,7 +183,7 @@ Resulting mapping for the builtin team roles:
 | owner / manager | Admin (40) | Team leads must be able to manage every team repo (settings, members, branch protection) |
 | maintainer | Maintainer (30) | The developer's repository bits plus the global maintain bit — the repository Maintainer role (see "Access levels") on every team repo; no other settings, members or team management |
 | developer | Developer (20) | Push only — pushing / merging into protected branches and editing others' pull requests need the maintainer role or an explicit repo_members promotion to Maintainer (merging into a non-protected branch needs Developer, see "Pull request actions") |
-| member | Reader (10) | Read-only access |
+| member | Viewer (10) | Read-only access |
 | contractor | none (0) | Not a repository member: documents and tickets only; an explicit `repo_members` grant is the only way to give one repository access |
 
 Owner (50) can NEVER be derived from a team role — ownership always requires
