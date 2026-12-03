@@ -107,6 +107,7 @@ module Repos
       repository.expire_default_branch_cache
       repository.expire_size_cache
       repository.expire_exists_cache
+      repository.expire_emptiness_caches
       @repo.async_update_size
     end
   end
