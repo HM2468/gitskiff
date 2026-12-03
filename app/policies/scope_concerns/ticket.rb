@@ -7,12 +7,15 @@ module ScopeConcerns
       # the repository access level (resolve_repo_ids: Repo Viewer and above
       # reads every team repository, a public one or an explicit repo_members
       # grant the rest), one without a repository with the team role's ticket
-      # read bit. state: an active / deleted scope of Ticket.
+      # read bit — so a member without that bit still gets the tickets bound
+      # to the repositories their level opens, and only those. state: an
+      # active / deleted scope of Ticket.
       def resolve_tickets(state = :active)
         tickets = @team.tickets.public_send(state)
-        return tickets.where(repo_id: 0) unless ticket_reader?
+        in_repos = tickets.where(repo_id: resolve_repo_ids)
+        return in_repos unless ticket_reader?
 
-        tickets.where(repo_id: resolve_repo_ids).or(tickets.where(repo_id: 0))
+        in_repos.or(tickets.where(repo_id: 0))
       end
 
       # Of those, the ones the user is in: author, assignee or collaborator

@@ -112,6 +112,26 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
     assert_includes ids, public_bound.id
   end
 
+  # A role that holds a repository level but no ticket read bit lists the
+  # tickets bound to the repositories the level reads, never the unbound
+  # ones (those need the bit) — the same split as a single ticket
+  def test_a_member_without_the_ticket_read_bit_lists_the_bound_tickets_only
+    team = IntegrationTests::Fixtures.create_team('itest-team-no-ticket-bit')
+    role = team.team_roles.create!(name: "itest coder #{SecureRandom.hex(3)}", description: 'repositories only, no tickets',
+                                   permissions_1: 0, permissions_2: 0, repo_access_level: RepoMember::DEVELOPER)
+    team.team_members.create!(user_id: bob.id, role_id: role.id, active: true)
+    unbound = IntegrationTests::Fixtures.ticket(team:, user: administrator, title: 'itest unbound ticket')
+    private_repo = IntegrationTests::Fixtures.create_repo(team, path: "itest-team-no-bit-private-#{SecureRandom.hex(3)}",
+                                                           user: administrator)
+    bound = IntegrationTests::Fixtures.ticket(team:, user: administrator, title: 'itest bound ticket', repo_id: private_repo.id)
+
+    assert TicketPolicy.new(bob, bound).read?, 'read with the repository level'
+    assert_not TicketPolicy.new(bob, unbound).read?, 'the team ticket read bit is missing'
+    ids = TeamPolicy::Scope.new(bob, team.reload).resolve_tickets.ids
+    assert_includes ids, bound.id
+    assert_not_includes ids, unbound.id
+  end
+
   def test_transfer_changes_owner_and_preserves_the_previous_owner_as_manager
     team = IntegrationTests::Fixtures.create_team(
       'itest-team-transfer', members: { bob => TeamRole::MANAGER }

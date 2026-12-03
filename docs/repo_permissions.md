@@ -56,22 +56,50 @@ a team ticket without a repository follows the team role's ticket bits
 (`TeamPolicy`, docs/ticket_system.md) — the contractor, holding no
 repository role, still reads and files those.
 
-### Members and team roles
+### Team member and repository member at once: the higher level wins
 
-- **A direct grant only raises a team member's level, never lowers it.** On
-  the members page a team member can be granted any role above the one the
-  team role already gives them — a team Contractor can be made Repo Developer,
-  a team Owner cannot be made Repo Maintainer. To restrict a team member,
-  change the team role.
-- **A team member who holds both a team role and a repository membership acts
-  by the higher level** (`max`), so the two never conflict.
-- A team role without a repository level derives 0. The builtin contractor is
-  such a role: no repository member, and an explicit `repo_members` grant is
-  the only way to give it one repository's access.
-- An Admin grants repository members up to Repo Maintainer; an Owner grants
-  any level (`RepoMemberPolicy#within_grant_ceiling?`). Owner records
-  themselves follow "Owner records".
-- A member locked by the team gets nothing, grant or not.
+A user who is both a team member and a repository member acts by **the
+higher of the two levels** — the repository role of their team role and the
+role of their `repo_members` record never conflict, and nothing ever takes
+the lower one. That is what makes raising a team member possible: a team
+role hands out one repository role for *every* repository of the team, so
+to give a member more on *one* repository, add them on that repository's
+members page with a higher repository role. Adding them again with a higher
+role raises them in place (`RepoSettingsController#create_member`): a team
+Contractor can be made Repo Developer of one repository, a team Developer
+Repo Maintainer of another, and from then on they act by that level there
+and by the team role everywhere else.
+
+The rule is one function, `User#repo_access_level(repo)` — the maximum of
+the team role's level, the `repo_members` record and the public-visibility
+floor — and every check reads it, never the team role or the record alone:
+
+- every repository gate (`RepoPolicy#access_at_least?`) and the pull
+  request, wiki, ticket and comment gates built on it;
+- the team scopes: `TeamPolicy::Scope#resolve_repo_ids` (every team
+  repository at Repo Viewer and above; otherwise the public ones plus the
+  granted ones), `resolve_repos`, `resolve_pull_requests` and
+  `resolve_tickets` (the tickets bound to the readable repositories, plus
+  the unbound ones with the ticket read bit);
+- the activity feed (`Activities::ObjectScope`) and ticket attachments.
+
+What the record cannot do:
+
+- **Lower a team member.** A record at or below the team role's level is
+  rejected (`RepoMember#must_raise_team_derived_level`) and never offered
+  on the members page (`RepoSettingsController#member_candidates`). To
+  restrict a team member, change the team role.
+- **Raise a team-level action.** Creating a repository in the team, a
+  public one, the team settings and the like stay with the team role — a
+  record is about its repository only.
+- **Unlock a locked member.** A member locked by the team gets nothing,
+  grant or not.
+
+An Admin grants repository members up to Repo Maintainer, an Owner any
+level (`RepoMemberPolicy#within_grant_ceiling?`); Owner records themselves
+follow "Owner records". A team role without a repository level derives 0 —
+the builtin contractor: no repository member, and an explicit record is the
+only way to give it one repository's access.
 
 ## Implementation
 
@@ -80,12 +108,14 @@ repository role, still reads and files those.
 Team members act through their team role's level
 (`team_roles.repo_access_level`, `User#repo_access_level`). Anyone with an
 explicit `repo_members` grant — an outside collaborator who is not in the
-team, or a member granted more than their role gives — also acts by the
-granted repository role. Creating a repository in a team takes Repo Developer
-and above (`TeamPolicy#create_repo!`); creating a **public** one takes Repo
-Admin and above (`TeamPolicy#open_source!`, the level that
-`RepoPolicy#open_source!` asks to change an existing repository's
-visibility). In a personal namespace the visibility is the creator's choice.
+team, or a member granted more than their role gives — acts by the granted
+repository role; a user holding both acts by the higher of the two (see
+"Team member and repository member at once"). Creating a repository in a
+team takes Repo Developer and above (`TeamPolicy#create_repo!`); creating a
+**public** one takes Repo Admin and above (`TeamPolicy#open_source!`, the
+level that `RepoPolicy#open_source!` asks to change an existing
+repository's visibility). In a personal namespace the visibility is the
+creator's choice.
 
 Tickets follow these levels (`RepoConcerns::Issue`) — the issues of a
 personal repository and the team tickets bound to a team repository alike —
@@ -179,7 +209,9 @@ requests; the other actions still follow the level.
 
 Every ticket bound to a repository — a personal repository's issues and the
 team tickets linked to a team repository alike — follows the access level
-alone (`RepoConcerns::Issue` → `TicketPolicy`). The team role's ticket bits
+alone (`RepoConcerns::Issue` → `TicketPolicy`; the level is the higher of
+the team role's repository role and the member's `repo_members` record, see
+"Team member and repository member at once"). The team role's ticket bits
 decide only a team ticket without a repository (`TeamPolicy`,
 docs/ticket_system.md); until 2026-12-03 a bound team ticket answered
 through them too, and the repository only added readers. Listing follows the
@@ -207,9 +239,11 @@ Who that is on a private team repository (read / file / edit / delete / link):
 | member (builtin) | 10 | ✓ | — | — | — | — |
 | contractor (builtin) | 0 | — | — | — | — | — |
 | contractor with an explicit Developer grant | 20 | ✓ | ✓ | ✓ | own | — |
+| developer (builtin) raised to Maintainer by a record | 30 | ✓ | ✓ | ✓ | ✓ | ✓ |
 | custom role at Viewer level | 10 | ✓ | — | — | — | — |
 | custom role at Maintainer level | 30 | ✓ | ✓ | ✓ | ✓ | ✓ |
 | custom role without a repository level | 0 | — | — | — | — | — |
+| custom role without a repository level, explicit Viewer grant | 10 | ✓ | — | — | — | — |
 
 ### Why the team role has no pull request bits
 
@@ -266,7 +300,11 @@ effective_level = max(
 
 Direct `repo_members` records can only RAISE the level derived from team
 roles, never lower it (max semantics). To restrict a team member, adjust the
-team role itself.
+team role itself. Raising one is the members page's job: the candidate list
+offers a team member for the levels above their team role only, and adding
+an existing member again with a higher level updates the record
+(`RepoSettingsController#create_member` → `RepoMemberPolicy#update!`)
+instead of failing on the taken membership.
 
 ### The danger zone
 

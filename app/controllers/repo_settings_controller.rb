@@ -58,15 +58,17 @@ class RepoSettingsController < RepoResourceController
   end
 
   # GET /:namespace/:repo_path/settings/member_candidates
-  # Candidate users for a new repo member at the given access_level.
-  # Excludes existing repo members AND team members whose role already
-  # derives an equal or higher level (max semantics: such a grant would
-  # never take effect, so it must not be offered).
+  # Candidate users for a repo member at the given access_level. Excludes
+  # team members whose role already derives an equal or higher level (max
+  # semantics: such a grant would never take effect, so it must not be
+  # offered) and existing repo members already at that level or above; an
+  # existing member below it is offered — adding them again with the level
+  # raises them (create_member).
   def member_candidates
     level = RepoMember.access_levels[params[:access_level].to_s] || RepoMember::DEVELOPER
 
     users = User.active.select(:id, :name, :username, :avatar)
-                .where.not(id: @repo.repo_members.select(:user_id))
+                .where.not(id: @repo.repo_members.where('access_level >= ?', level).select(:user_id))
     users = users.where.not(id: @repo.creator_id) if @repo.creator_id.present?
 
     if @repo.team_scoped?
@@ -87,6 +89,11 @@ class RepoSettingsController < RepoResourceController
   end
 
   # POST /:namespace/:repo_path/settings/members
+  # Adds repository members; a user who is a member already is raised to the
+  # posted level instead (RepoMemberPolicy#update!: an Admin up to Repo
+  # Maintainer, an Owner any level; an Owner record is its owner's own). The
+  # team-derived level is the floor either way
+  # (RepoMember#must_raise_team_derived_level).
   def create_member
     user_ids = params[:user_ids].to_s.split(',').map(&:strip).reject(&:blank?).uniq
     target_users = User.active.where(id: user_ids).to_a
@@ -97,12 +104,10 @@ class RepoSettingsController < RepoResourceController
 
     errors = []
     target_users.each do |target_user|
-      member = @repo.repo_members.build(
-        user: target_user,
-        access_level: member_params[:access_level],
-        invited_by: current_user
-      )
-      return render_403 unless can?(current_user, :create, member)
+      member = @repo.repo_members.find_or_initialize_by(user: target_user)
+      member.access_level = member_params[:access_level]
+      member.invited_by = current_user unless member.persisted?
+      return render_403 unless can?(current_user, member.persisted? ? :update : :create, member)
 
       errors << "#{target_user.username}: #{member.errors.full_messages.first}" unless member.save
     end

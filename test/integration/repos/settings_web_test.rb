@@ -141,7 +141,22 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     assert_equal administrator.id, added.invited_by_id
 
     get settings_path('member_candidates'), params: { access_level: 'developer', q: outsider.username }
-    assert_empty response.parsed_body['items'], 'existing members are no longer offered'
+    assert_empty response.parsed_body['items'], 'existing members are no longer offered at their own level'
+
+    # A higher level offers the member again: adding them again with it
+    # raises them instead of failing on the taken membership
+    get settings_path('member_candidates'), params: { access_level: 'maintainer', q: outsider.username }
+    assert_equal [ outsider.id ], response.parsed_body['items'].map { |item| item['id'] }
+
+    post settings_path('members'), params: { user_ids: outsider.id.to_s, repo_member: { access_level: 'maintainer' } }
+    assert_redirected_to settings_path('members')
+    assert_equal I18n.t('repos.settings.members.save_success'), flash[:notice]
+    assert added.reload.level_maintainer?, 're-adding the member raises them'
+    assert_equal administrator.id, added.invited_by_id, 'the original grantor stays recorded'
+    assert_equal RepoMember::MAINTAINER, outsider.reload.repo_access_level(repo)
+
+    get settings_path('member_candidates'), params: { access_level: 'maintainer', q: outsider.username }
+    assert_empty response.parsed_body['items'], 'and they are no longer offered at that level'
 
     get settings_path('members')
     assert_includes response.body, outsider.username
@@ -162,6 +177,26 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     assert_redirected_to settings_path('members')
     assert_match developer.username, flash[:alert]
     refute repo.repo_members.exists?(user_id: developer.id)
+  end
+
+  # The members page is how a team member gets more than their team role
+  # gives on one repository: the developer (Repo Developer through the team
+  # role) is offered for Repo Maintainer on a repository of their own, and
+  # the grant is the level they act by there from then on
+  def test_adding_a_team_member_with_a_higher_role_raises_them
+    target = IntegrationTests::Fixtures.create_repo(team, path: 'repo-settings-raise', user: administrator)
+    settings = "/#{target.path_with_namespace}/settings"
+    sign_in administrator
+    assert_equal RepoMember::DEVELOPER, developer.repo_access_level(target)
+
+    get "#{settings}/member_candidates", params: { access_level: 'maintainer', q: developer.username }
+    assert_equal [ developer.id ], response.parsed_body['items'].map { |item| item['id'] }
+
+    post "#{settings}/members", params: { user_ids: developer.id.to_s, repo_member: { access_level: 'maintainer' } }
+    assert_redirected_to "#{settings}/members"
+    assert_equal I18n.t('repos.settings.members.save_success'), flash[:notice]
+    assert target.repo_members.find_by!(user_id: developer.id).level_maintainer?
+    assert_equal RepoMember::MAINTAINER, developer.reload.repo_access_level(target), 'the higher of team role and grant'
   end
 
   # Granting RepoMember::OWNER is owner-only (RepoMemberPolicy#create! ->
@@ -194,6 +229,10 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     assert_redirected_to members_path
     assert personal.repo_members.find_by!(user_id: maintainer_target.id).level_maintainer?,
            'an admin can grant up to maintainer'
+
+    post members_path, params: { user_ids: maintainer_target.id.to_s, repo_member: { access_level: 'admin' } }
+    assert_response :forbidden, 'an admin-level member cannot raise anybody to admin either'
+    assert personal.repo_members.find_by!(user_id: maintainer_target.id).level_maintainer?
 
     post members_path, params: { user_ids: denied_target.id.to_s, repo_member: { access_level: 'owner' } }
     assert_response :forbidden, 'an admin-level member cannot hand out ownership'
