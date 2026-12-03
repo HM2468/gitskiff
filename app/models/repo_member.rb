@@ -51,7 +51,11 @@ class RepoMember < ActiveRecord::Base
 
   private
 
+  # The last-owner guards keep a personal repository owned. A team
+  # repository's Owner comes from the team owner role, so its Owner records
+  # are plain grants that may go
   def keep_last_owner
+    return if repo&.team_scoped?
     # access_level_was is the enum label ("owner"), not the integer
     return unless access_level_changed? && self.class.access_levels[access_level_was] == OWNER
     return if other_owners_exist?
@@ -64,6 +68,7 @@ class RepoMember < ActiveRecord::Base
     # parent association cleanup. The last-owner guard applies to removing an
     # owner while the repo remains, not to deleting the repo itself.
     return if destroyed_by_association.present?
+    return if repo&.team_scoped?
     return unless level_owner?
     return if other_owners_exist?
 
@@ -77,8 +82,8 @@ class RepoMember < ActiveRecord::Base
 
   # Effective level is max(team-derived, repo member): a record at or below
   # the user's team-derived level would never take effect, so reject it.
-  # Owner records are exempt — they are the explicit ownership registry
-  # (creator auto-enrollment, transfers), not a permission bump.
+  # Owner records are exempt — granting Owner is the repository Owner's call
+  # and the team owner role already holds it.
   def must_raise_team_derived_level
     return if level_owner?
     return unless repo&.team_scoped? && user

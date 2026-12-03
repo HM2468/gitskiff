@@ -352,9 +352,19 @@ danger zone operations:
 
 ## Owner records
 
-- Repo creation (`Repo#after_create`, same transaction as the INSERT) builds
-  an Owner membership for the creator — a repo never exists without an owner.
-- The last Owner record of a repo cannot be deleted or demoted.
+- A **personal** repository is owned through a record: its creation
+  (`Repo#after_create`, same transaction as the INSERT) builds an Owner
+  membership for the creator, and its last Owner record cannot be deleted
+  or demoted — a personal repo never exists without an owner.
+- A **team** repository gets no creator record: the creator acts by their
+  team role like every member, and Repo Owner is the team owner role's. A
+  team Developer who creates a repository therefore pushes to it but cannot
+  make it public, delete, clear or transfer it — those stay with the team's
+  Admin / Owner roles, the same levels `TeamPolicy#open_source!` asks for a
+  new public repository. An Owner record on a team repository is a plain
+  grant (an Owner may give it to someone); it may be removed like any other,
+  and a member leaving the team loses it with the rest
+  (`Teams::MemberService#revoke_team_repo_grants`).
 - Granting / revoking Owner requires an existing Owner (`RepoMemberPolicy`);
   an Admin grants and changes any level up to Repo Maintainer.
 

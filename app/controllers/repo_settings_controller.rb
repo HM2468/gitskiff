@@ -68,7 +68,8 @@ class RepoSettingsController < RepoResourceController
 
     users = User.active.select(:id, :name, :username, :avatar)
                 .where.not(id: @repo.repo_members.where('access_level >= ?', level).select(:user_id))
-    users = users.where.not(id: @repo.creator_id) if @repo.creator_id.present?
+    # A personal repository's creator holds its Owner record already
+    users = users.where.not(id: @repo.creator_id) if @repo.creator_id.present? && !@repo.team_scoped?
 
     if @repo.team_scoped?
       covered_role_ids = @repo.team.available_roles.select { |role| role.repo_access_level >= level }.map(&:id)

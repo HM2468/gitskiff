@@ -26,17 +26,11 @@ module Teams
       def remove_user_to_team_resources(_team, _current_user, _invite_params)
       end
 
-      # A member leaving the team keeps no access to its repos: their
-      # repo_members grants go, and an Owner record passes to the team owner
-      # first, so no repo is left without an owner.
+      # A member leaving the team keeps no access to its repos: every
+      # repo_members grant goes, Owner records included — a team repository's
+      # Owner is the team owner role, so nothing has to be handed over
       def revoke_team_repo_grants(user, team)
-        RepoMember.where(user_id: user.id, repo_id: team.repos.select(:id)).find_each do |grant|
-          if grant.level_owner?
-            owner_grant = RepoMember.find_or_initialize_by(repo_id: grant.repo_id, user_id: team.owner_id)
-            owner_grant.update!(access_level: RepoMember::OWNER, invited_by_id: grant.invited_by_id)
-          end
-          grant.destroy!
-        end
+        RepoMember.where(user_id: user.id, repo_id: team.repos.select(:id)).find_each(&:destroy!)
       end
 
       def send_notification(from, to, team, target, transfer_type)

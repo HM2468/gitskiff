@@ -379,8 +379,12 @@ class Repo < ActiveRecord::Base
     end
   end
 
+  # A personal repository is owned through an Owner record of its creator.
+  # A team repository is not: everyone's level there comes from their team
+  # role (the team owner role holds Repo Owner), so a team Developer who
+  # creates one cannot make it public, delete, clear or transfer it
   def create_owner_membership
-    return if creator_id.blank?
+    return if creator_id.blank? || team_scoped?
 
     repo_members.create!(user_id: creator_id, access_level: RepoMember::OWNER)
   end

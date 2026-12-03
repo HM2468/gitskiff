@@ -36,6 +36,9 @@ class ReposIntegrationTest < IntegrationTests::TestCase
                                                          files: { 'docs/fixture.md' => "fixture doc\n" })
     IntegrationTests::Fixtures.branch(repo, name: 'itest-repos-side')
     IntegrationTests::Fixtures.release(repo, title: 'itest repos release')
+    # A team repo has no creator record: the members list shows explicit grants
+    repo.repo_members.create!(user: IntegrationTests::Fixtures.create_user('itest-repos-member'),
+                              access_level: :developer, invited_by: administrator)
     repo
   end
 
@@ -465,7 +468,7 @@ class ReposIntegrationTest < IntegrationTests::TestCase
 
     refute_empty resp.json
     assert(resp.json.all? { |m| m['repo_id'] == summary['id'] })
-    assert_includes resp.json.map { |m| m['access_level'] }, 'owner'
+    assert_includes resp.json.map { |m| m['access_level'] }, 'developer'
   end
 
   # --- Empty repo --------------------------------------------------------

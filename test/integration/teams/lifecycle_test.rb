@@ -40,23 +40,41 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
     refute TeamMember.exists?(member.id)
   end
 
-  # A member leaving the team keeps nothing on its repos: grants go, and the
-  # Owner record of a repo they created passes to the team owner
+  # Creating a team repository grants no Owner record: the creator acts by
+  # their team role, so a Developer pushes to it but cannot make it public,
+  # delete, clear or transfer it — the team owner role holds Repo Owner
+  def test_a_team_repo_creator_acts_by_their_team_role
+    team = IntegrationTests::Fixtures.create_team('itest-team-creator', members: { bob => TeamRole::DEVELOPER })
+    created = IntegrationTests::Fixtures.create_repo(team, path: 'itest-creator-repo', user: bob)
+
+    assert_empty created.repo_members, 'no creator record on a team repository'
+    assert_equal RepoMember::DEVELOPER, bob.repo_access_level(created)
+    policy = RepoPolicy.new(bob, created)
+    assert policy.push_code?
+    %i[update_visibility? destroy? clear? setting?].each { |action| refute policy.public_send(action), action }
+    assert RepoPolicy.new(User.find(team.owner_id), created).destroy?, 'the team owner role holds Repo Owner'
+
+    personal = IntegrationTests::Fixtures.create_repo(bob, path: 'itest-creator-personal', user: bob)
+    assert personal.repo_members.exists?(user_id: bob.id, access_level: RepoMember::OWNER),
+           'a personal repository is still owned through its creator record'
+  end
+
+  # A member leaving the team keeps nothing on its repos: every grant goes,
+  # Owner records included (the team owner role holds Repo Owner)
   def test_removing_a_member_revokes_their_team_repo_grants
     team = IntegrationTests::Fixtures.create_team('itest-team-revoke', members: { bob => TeamRole::DEVELOPER })
-    created = IntegrationTests::Fixtures.create_repo(team, path: 'itest-revoke-created', user: bob)
+    owned = IntegrationTests::Fixtures.create_repo(team, path: 'itest-revoke-owned', user: administrator)
+    owned.repo_members.create!(user: bob, access_level: :owner, invited_by: administrator)
     granted = IntegrationTests::Fixtures.create_repo(team, path: 'itest-revoke-granted', user: administrator)
     granted.repo_members.create!(user: bob, access_level: :maintainer, invited_by: administrator)
-    assert created.repo_members.exists?(user_id: bob.id, access_level: RepoMember::OWNER)
 
     delete "/#{team.path}/home/members/#{team.member(bob).id}"
     assert_response :redirect
 
-    refute RepoMember.exists?(user_id: bob.id, repo_id: [ created.id, granted.id ])
-    assert created.repo_members.exists?(user_id: team.owner_id, access_level: RepoMember::OWNER),
-           'the team owner takes over the Owner record'
+    refute RepoMember.exists?(user_id: bob.id, repo_id: [ owned.id, granted.id ])
+    refute owned.repo_members.owners.exists?, 'nothing is handed over: the team owner role is the Owner'
     stranger = User.find(bob.id)
-    assert_not RepoPolicy.new(stranger, created.reload).read?, 'a former member no longer reads a private team repo'
+    assert_not RepoPolicy.new(stranger, owned.reload).read?, 'a former member no longer reads a private team repo'
   end
 
   # A role holding Repo Viewer (member) lists every team repo, as a single
