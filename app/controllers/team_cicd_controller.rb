@@ -5,7 +5,6 @@
 # runs which job is set per repository, in its settings
 # (RepoCicdSettingsController); the edit page only lists them.
 class TeamCicdController < ApplicationController
-  before_action :authenticate_user!
   include TeamScoped
   before_action :authorize_configuration!
   before_action :load_integration, only: %i[edit update send_test deliveries redeliver]

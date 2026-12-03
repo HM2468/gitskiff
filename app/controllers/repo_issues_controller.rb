@@ -7,7 +7,6 @@
 # tickets bound to it: new and show redirect to the team ticket pages, the
 # other actions do not exist for it.
 class RepoIssuesController < RepoResourceController
-  before_action :authenticate_user!
   before_action :load_team
   before_action :redirect_team_repo, only: %i[new show]
   before_action :personal_repo_only!, except: %i[index new show]
@@ -210,7 +209,6 @@ class RepoIssuesController < RepoResourceController
     flash_key = resp.success? ? :notice : :alert
     redirect_to tab_path, flash_key => resp.message
   end
-
 
   def field_value_params
     raw = params[:ticket_field_values]

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class LocalesController < ApplicationController
-  before_action :authenticate_user!
-
   def update
     locale = params[:locale].to_s
     if Users::LocaleService::AVAILABLE_LOCALES.include?(locale)

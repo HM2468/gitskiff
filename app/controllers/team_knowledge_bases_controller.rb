@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class TeamKnowledgeBasesController < ApplicationController
-  before_action :authenticate_user!
-
   include TeamScoped
 
   before_action { @sidebar_tab = 'knowledge_base' }

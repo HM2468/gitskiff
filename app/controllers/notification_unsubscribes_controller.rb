@@ -5,6 +5,7 @@
 # List-Unsubscribe-Post requests from mail clients, which carry no CSRF token.
 class NotificationUnsubscribesController < ApplicationController
   skip_forgery_protection only: :create
+  skip_before_action :authenticate_user!
   before_action :resolve_token
   layout 'devise'
 

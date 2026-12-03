@@ -3,7 +3,6 @@
 # Activities / comments / attachments panel of a personal-repository issue
 # (a team ticket's panel is under the team, whether it is bound or not).
 class RepoIssueDiscussionsController < RepoResourceController
-  before_action :authenticate_user!
   # Panel frames are fragments, not page views
   skip_before_action :set_repo_nav_counts
   skip_after_action  :record_web_view

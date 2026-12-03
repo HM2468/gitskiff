@@ -6,7 +6,6 @@
 class AccessTokensController < ApplicationController
   layout 'profile_settings'
 
-  before_action :authenticate_user!
   before_action { @sidebar_tab = 'settings' }
 
   def index

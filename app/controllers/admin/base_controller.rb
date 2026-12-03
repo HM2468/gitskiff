@@ -11,7 +11,6 @@ module Admin
       self.admin_panel = key
     end
 
-    before_action :login_required
     before_action :require_admin_panel
 
     layout 'admin'

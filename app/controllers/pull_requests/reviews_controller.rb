@@ -6,7 +6,6 @@ module PullRequests
   # dismissing a standing verdict (the reviewer's own, or anyone's for a repo
   # admin). Reviews are appended, never rewritten (see PrReviewable).
   class ReviewsController < RepoResourceController
-    before_action :authenticate_user!
     before_action :load_pull_request
     before_action :authorize_review!, only: %i[accept reject neutral submit]
 

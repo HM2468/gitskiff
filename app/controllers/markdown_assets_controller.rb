@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class MarkdownAssetsController < ApplicationController
-  before_action :authenticate_user!
-
   MAX_SIZE = 25.megabytes
 
   # Only extensions the Markdown renderer can actually display: image tags

@@ -16,6 +16,7 @@ class ErrorsController < ApplicationController
   # or from a user still due to change their password.
   skip_forgery_protection
   skip_before_action :require_password_change
+  skip_before_action :authenticate_user!
 
   def show
     status = request.path_info.delete_prefix('/').to_i

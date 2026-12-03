@@ -9,7 +9,6 @@ class AuthorizedApplicationsController < ApplicationController
 
   include OauthApplicationsPage
 
-  before_action :authenticate_user!
   before_action { @sidebar_tab = 'settings' }
 
   def index

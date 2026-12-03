@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class TicketsController < ApplicationController
-  before_action :authenticate_user!
-
   # GET /tickets
   def index
     base_tickets = ::Tickets::ListService.new(current_user, { scope: 'cared-by-me', state: 'not_started' })

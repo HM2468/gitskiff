@@ -2,8 +2,6 @@
 
 # Activities / comments / attachments panel of a team ticket.
 class TeamTicketDiscussionsController < ApplicationController
-  before_action :authenticate_user!
-
   include TeamScoped
   include DiscussionActions
 

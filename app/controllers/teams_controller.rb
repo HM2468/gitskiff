@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class TeamsController < ApplicationController
-  before_action :authenticate_user!
   before_action :find_team, only: %i[show]
   before_action :authorize_team_member!, only: %i[show]
   before_action :authorize_team_creation!, only: %i[new create]

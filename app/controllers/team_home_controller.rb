@@ -7,8 +7,6 @@
 #   GET /:team/home/sprint_tickets  tickets of the active sprints, by phase
 #   GET /:team/home/trends          trend charts
 class TeamHomeController < ApplicationController
-  before_action :authenticate_user!
-
   include TeamScoped
 
   before_action { @sidebar_tab = 'home' }

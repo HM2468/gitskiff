@@ -2,8 +2,6 @@
 
 # Activities / comments / attachments panel of a team KB doc.
 class TeamKbDocDiscussionsController < ApplicationController
-  before_action :authenticate_user!
-
   include TeamScoped
   include DiscussionActions
 

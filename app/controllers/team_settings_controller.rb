@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class TeamSettingsController < ApplicationController
-  before_action :authenticate_user!
   before_action :find_team
   before_action :authorize_team_admin!, except: %i[danger_zone transfer destroy_team]
   before_action :authorize_danger_zone!, only: %i[danger_zone transfer destroy_team]

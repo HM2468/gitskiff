@@ -41,6 +41,7 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
 
   def test_profile_page_shows_the_user_and_their_teams
     team
+    sign_in stranger
     get "/profile/#{owner.username}"
     assert_response :success
     assert_includes response.body, owner.name
@@ -50,11 +51,13 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     assert_response :not_found
   end
 
-  def test_profile_email_is_shown_to_signed_in_users_only
+  # Like every page, a profile needs signing in; every signed-in user sees the email
+  def test_profile_pages_need_signing_in
     sign_out :user
-    get "/profile/#{owner.username}"
-    assert_response :success
-    refute_includes response.body, owner.email
+    [ '', '/events', '/contribution_calendar' ].each do |suffix|
+      get "/profile/#{owner.username}#{suffix}"
+      assert_redirected_to new_user_session_path
+    end
 
     sign_in stranger
     get "/profile/#{owner.username}"
@@ -66,9 +69,9 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     refute events[private_repo].public
 
     # viewer => sees the private repo event
-    { nil => false, stranger => false, teammate => true, owner => true }.each do |viewer, sees_private|
-      viewer ? sign_in(viewer) : sign_out(:user)
-      label = viewer&.username || 'anonymous'
+    { stranger => false, teammate => true, owner => true }.each do |viewer, sees_private|
+      sign_in viewer
+      label = viewer.username
       get "/profile/#{owner.username}/events", params: { limit: 50 }
       assert_response :success
       assert_includes response.body, public_repo.path, "#{label} sees the public repo event"
@@ -101,6 +104,7 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
         action: Event::CREATED, created_at: date.in_time_zone + 12.hours)
     end
 
+    sign_in stranger
     get "/profile/#{owner.username}/contribution_calendar"
     assert_response :success
     calendar = response.parsed_body

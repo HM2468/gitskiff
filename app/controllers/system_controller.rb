@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class SystemController < ApplicationController
-  before_action :authenticate_user!
-
   def users
     users = User.active.select(:id, :name, :username, :avatar)
     users = filter_users(users)

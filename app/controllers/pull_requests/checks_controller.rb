@@ -7,7 +7,6 @@ module PullRequests
   # broadcast, each request rendered for the viewer; rerun requires
   # repository write access.
   class ChecksController < RepoResourceController
-    before_action :authenticate_user!, only: :rerun
     before_action :load_pull_request
 
     # GET /:namespace/:repo_path/pull/:iid/checks

@@ -12,6 +12,10 @@ class ApplicationController < ActionController::Base
   end
 
   before_action :set_locale
+  # No page opens without signing in: Devise's own pages (sign in / up,
+  # password, confirmation) are the exception, and the few endpoints that
+  # carry their own credential skip it (unsubscribe tokens, error pages)
+  before_action :authenticate_user!, unless: :devise_controller?
   before_action :require_password_change
 
   helper_method :current_user, :logged_in?, :current_team, :current_namespace_kind,
@@ -72,16 +76,6 @@ class ApplicationController < ActionController::Base
 
   def logged_in?
     current_user.present?
-  end
-
-  def login_required
-    return if logged_in?
-    store_location
-    redirect_to new_user_session_path, alert: I18n.t('unauthenticated')
-  end
-
-  def store_location
-    session[:return_to] = request.original_url if request.get? && !request.xhr?
   end
 
   def render_403

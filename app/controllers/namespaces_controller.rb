@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class NamespacesController < ApplicationController
-  before_action :authenticate_user!
   before_action :set_namespace, only: :update
   before_action :authorize_namespace_owner!, only: :update
 
@@ -126,7 +125,6 @@ class NamespacesController < ApplicationController
 
     render_403
   end
-
 
   def namespace_params
     params.permit(:initial_branch)

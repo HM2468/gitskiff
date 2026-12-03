@@ -3,7 +3,6 @@
 class KeysController < ApplicationController
   layout 'profile_settings'
 
-  before_action :authenticate_user!
   before_action :find_key, only: [ :update, :destroy ]
   before_action { @sidebar_tab = 'settings' }
 

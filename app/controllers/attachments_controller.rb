@@ -13,7 +13,6 @@
 #
 # To support a new target, add an entry to TARGETS below.
 class AttachmentsController < ApplicationController
-  before_action :authenticate_user!
   before_action :load_target
 
   TARGETS = {

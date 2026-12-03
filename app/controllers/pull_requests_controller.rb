@@ -7,7 +7,6 @@ class PullRequestsController < ApplicationController
   # RepoResourceController's before_actions handle load_repo, auth, etc.
   # We swap the layout and run those hooks only when a repo is present.
   before_action :maybe_use_repo_context
-  before_action :authenticate_user!
 
   # GET /pull_requests
   # GET /:namespace/:repo_path/pulls
@@ -32,10 +31,7 @@ class PullRequestsController < ApplicationController
       render_404 and return
     end
 
-    unless @repo.visibility_public? || (current_user && can?(current_user, :read, @repo))
-      logged_in? ? render_403 : login_required
-      return
-    end
+    return render_403 unless can?(current_user, :read, @repo)
 
     @repository = @repo.repository
     @repo_open_pull_requests_count = @repo.pull_requests.opened.count

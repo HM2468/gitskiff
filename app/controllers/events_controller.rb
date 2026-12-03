@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class EventsController < ApplicationController
-  before_action :authenticate_user!
-
   # GET /events
   def index
     limit   = per_page_param(default: PAGE_SIZE_MD, max: 50)

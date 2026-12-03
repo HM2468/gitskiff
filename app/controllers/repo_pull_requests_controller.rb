@@ -5,7 +5,6 @@ class RepoPullRequestsController < RepoResourceController
   # Turbo Stream that updates the sidebar and the timeline in place (#update)
   SIDEBAR_FIELDS = %i[reviewer_ids label_ids related_ticket_ids].freeze
 
-  before_action :authenticate_user!, except: %i[show]
   before_action :load_pull_request, only: %i[show update merge close reopen toggle_draft]
 
   # GET /:namespace/:repo_path/pull/new

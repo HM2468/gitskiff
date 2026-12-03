@@ -3,7 +3,6 @@
 # Team role settings. Builtin roles are shared read-only rows (team_id NULL)
 # shown with every team; only custom roles can be created, edited and deleted.
 class TeamRolesController < ApplicationController
-  before_action :authenticate_user!
   before_action :find_team
   before_action :authorize_team_role!
   before_action { @sidebar_tab = 'settings'; @sub = 'roles' }

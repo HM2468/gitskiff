@@ -4,7 +4,6 @@
 # a TeamTemplate row is written only when the saved content differs from the
 # system template, and removed again when it matches or is reset.
 class TeamTemplatesController < ApplicationController
-  before_action :authenticate_user!
   before_action :find_team
   before_action :authorize_team_template!
   before_action { @sidebar_tab = 'settings'; @sub = 'templates' }

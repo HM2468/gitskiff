@@ -4,7 +4,6 @@ module PullRequests
   class CommentsController < RepoResourceController
     include CommentsHelper, DiffJsonHelper
 
-    before_action :authenticate_user!
     before_action :set_comment, only: %i[update destroy]
     before_action :load_target_pull_request, only: :create
 

@@ -8,7 +8,6 @@
 # events, branch filters, non-secret parameters and timeout. Repo admins
 # manage them; only team-owned repositories have CI/CD.
 class RepoCicdSettingsController < RepoResourceController
-  before_action :authenticate_user!
   before_action :authorize_admin_repo!
   before_action :require_team_cicd!
   before_action :load_binding, only: %i[edit update]

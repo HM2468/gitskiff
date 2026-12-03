@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class TicketTypesController < ApplicationController
-  before_action :authenticate_user!
   before_action :find_team
   before_action :authorize_team_admin!
   before_action { @sidebar_tab = 'settings' }

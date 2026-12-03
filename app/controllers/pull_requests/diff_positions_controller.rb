@@ -5,7 +5,6 @@ module PullRequests
   # the pull request (author, reviewer, or repo admin) may toggle this —
   # mirrors GitHub's "Resolve conversation" permission model.
   class DiffPositionsController < RepoResourceController
-    before_action :authenticate_user!
     before_action :set_diff_position
     before_action :authorize_modify!
 

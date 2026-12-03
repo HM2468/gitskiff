@@ -280,6 +280,9 @@ class ContributionProfileTest < ActionDispatch::IntegrationTest
     Event.create!(author: @user, repo: @repo, target: @repo, action: Event::CREATED, created_at: @time)
     Event.create!(author: @user, repo: @repo, target: @repo, action: Event::CLEARED, created_at: @time)
     Event.create!(author: @user, repo: @repo, target: @repo, action: Event::JOINED, created_at: @time)
+    # Profiles, like every page, need signing in (a confirmed account)
+    @user.confirm
+    sign_in @user
   end
 
   teardown do

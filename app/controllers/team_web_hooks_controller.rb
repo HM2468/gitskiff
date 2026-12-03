@@ -5,7 +5,6 @@
 class TeamWebHooksController < ApplicationController
   include WebHookSettings
 
-  before_action :authenticate_user!
   before_action :find_team
   before_action :authorize_team_webhook!
   before_action do

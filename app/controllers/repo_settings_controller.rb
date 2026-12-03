@@ -3,7 +3,6 @@
 class RepoSettingsController < RepoResourceController
   include WebHookSettings
 
-  before_action :authenticate_user!
   DEPLOY_KEY_ACTIONS = %i[deploy_keys create_deploy_key destroy_deploy_key toggle_deploy_key].freeze
   LFS_ACTIONS        = %i[lfs_files].freeze
 

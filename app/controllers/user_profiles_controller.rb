@@ -2,7 +2,6 @@
 
 class UserProfilesController < ApplicationController
   before_action :find_user
-  before_action :check_profile_visibility
 
   def show
     # Visible teams
@@ -60,11 +59,6 @@ class UserProfilesController < ApplicationController
     @user = User.find_by!(username: params[:username])
   rescue ActiveRecord::RecordNotFound
     render_404
-  end
-
-  def check_profile_visibility
-    # User profile visibility check
-    # Currently defaults to public
   end
 
   def visible_teams

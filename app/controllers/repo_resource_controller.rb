@@ -4,7 +4,6 @@ class RepoResourceController < ApplicationController
   before_action :load_repo
   before_action :load_repository
   after_action  :release_resource
-  before_action :check_content_review
   before_action :set_repo_nav_counts
   after_action  :record_web_view, if: -> { request.get? }
 
@@ -38,21 +37,11 @@ class RepoResourceController < ApplicationController
     end
 
     # 404, not 403: a private repo's existence is not revealed to non-members
-    unless @repo.visibility_public? || can?(current_user, :read, @repo)
-      logged_in? ? render_404 : login_required
-      nil
-    end
+    render_404 unless can?(current_user, :read, @repo)
   end
 
   def load_repository
     @repository = @repo&.repository
-  end
-
-  def check_content_review
-    return unless @repo
-    return if @repo.visibility_public?
-    return if logged_in?
-    render_403
   end
 
   def can_push_to_branch?(branch_name)

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class UploadsController < ApplicationController
-  before_action :login_required
-
   MAX_SIZE = 100.megabytes
 
   # POST /uploads/stage

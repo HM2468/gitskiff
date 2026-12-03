@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ImagesController < ApplicationController
-  skip_before_action :authenticate_user!, only: :download, raise: false
+  skip_before_action :authenticate_user!, only: :download
 
   def download
     filepath = params[:filepath].to_s

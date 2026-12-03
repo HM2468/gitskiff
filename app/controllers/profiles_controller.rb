@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class ProfilesController < ApplicationController
-  before_action :authenticate_user!
   before_action :set_email, only: [ :update_email_role, :resend_email, :destroy_email ]
   before_action { @sidebar_tab = 'settings' }
   layout :profile_layout

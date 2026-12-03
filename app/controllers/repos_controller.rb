@@ -5,11 +5,8 @@ class ReposController < RepoResourceController
 
   skip_before_action :load_repo,            only: NEW_ACTIONS
   skip_before_action :load_repository,      only: NEW_ACTIONS
-  skip_before_action :check_content_review, only: NEW_ACTIONS
   skip_before_action :set_repo_nav_counts,  only: NEW_ACTIONS
   skip_after_action  :release_resource,     only: NEW_ACTIONS
-
-  before_action :authenticate_user!, only: NEW_ACTIONS
 
   # GET /repos/check_path?namespace_path=xxx&path=yyy
   def check_path
