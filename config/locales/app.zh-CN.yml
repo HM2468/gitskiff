@@ -2368,34 +2368,35 @@ zh-CN:
             tickets: 工作项
             wiki: 维基
           legend:
-            own: 仅自己的——限于自己创建的内容；合并请求还须仍可阅读该仓库
-            reviewer: 作为评审人——仅在被指派为评审人、且合并请求处于打开状态并非自己创建时
+            any_level: 任意仓库角色，包括仓库拥有者
+            own: 限于自己创建的内容；合并请求还须仍可阅读该仓库
+            reviewer: 仅在被指派为评审人、且合并请求处于打开状态并非自己创建时
+            up_to_maintainer: 最高到仓库维护者，不能授予仓库管理者或仓库拥有者
           notes:
-            browse: 公开仓库任何人都可以阅读，无需登录。
             issue_read: 公开仓库任何人都可以阅读议题。
             pull_request_merge: 目标分支受保护时，由其保护规则决定。
             pull_request_open: 公开仓库任何已登录用户都可以。
             push: 包括默认分支，只受保护分支规则约束；已归档的仓库不能推送。
+            read: 包括代码、维基、发行版和合并请求；公开仓库任何人都可以阅读，无需登录。
             tickets: 工作项属于团队而非仓库：团队成员能对工作项做什么，取决于其团队角色的工作项权限，在每个仓库中都一样。仓库角色只是让直接成员可以阅读绑定到本仓库的工作项。
           rows:
             archive: 归档仓库
-            browse: 浏览和克隆代码
             clear: 清空仓库
             comment: 发表评论
-            comment_delete: 删除任何人的评论
+            comment_delete: 删除任意评论
             delete: 删除仓库
             issue_create: 创建议题
-            issue_delete: 删除任何人的议题
-            issue_edit: 编辑议题
+            issue_delete: 删除任意议题
+            issue_edit: 编辑任意议题
             issue_read: 阅读议题
-            members: 添加成员、修改成员角色
-            pull_request_dismiss: 撤销任何人的评审结果
-            pull_request_edit: 编辑或关闭任何人的合并请求
+            members: 管理成员
+            pull_request_dismiss: 撤销任意评审结果
+            pull_request_edit: 编辑或关闭任意合并请求
             pull_request_merge: 执行合并
             pull_request_open: 创建合并请求
             pull_request_review: 评审合并请求
             push: 推送分支和标签
-            read: 阅读维基、发行版和合并请求
+            read: 阅读仓库
             release_create: 创建发行版
             release_edit: 编辑或删除任意发行版
             settings_pages: 仓库设置

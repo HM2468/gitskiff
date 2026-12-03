@@ -2605,40 +2605,42 @@ en:
             tickets: Tickets
             wiki: Wiki
           legend:
-            own: Own — only the ones they created themselves; a pull request only
-              while they can still read the repository
-            reviewer: As reviewer — assigned reviewers only, on an open pull request
-              that is not their own
+            any_level: Any repository role, Repo Owner included
+            own: Only the ones they created themselves; a pull request only while
+              they can still read the repository
+            reviewer: Assigned reviewers only, on an open pull request that is not
+              their own
+            up_to_maintainer: Repo Maintainer at most — never Repo Admin or Repo Owner
           notes:
-            browse: Anyone can read a public repository, signed in or not.
             issue_read: Anyone can read the issues of a public repository.
             pull_request_merge: A protected target branch follows its protection rules.
             pull_request_open: Anyone signed in on a public repository.
             push: The default branch included; branch protection rules are the only
               constraint. Never on an archived repository.
+            read: Code, wiki, releases and pull requests. A public repository anyone
+              can read, signed in or not.
             tickets: 'Tickets belong to the team, not to the repository: what a team
               member may do with them follows the ticket permissions of their team
               role, the same in every repository. The repository role only lets direct
               members read the tickets bound to this repository.'
           rows:
             archive: Archive the repository
-            browse: Browse and clone the code
             clear: Clear the repository
-            comment: Comment
-            comment_delete: Delete anyone's comment
+            comment: Add comments
+            comment_delete: Delete any comment
             delete: Delete the repository
             issue_create: Create issues
-            issue_delete: Delete anyone's issue
-            issue_edit: Edit issues
+            issue_delete: Delete any issue
+            issue_edit: Edit any issue
             issue_read: Read issues
-            members: Add members and change their roles
-            pull_request_dismiss: Dismiss anyone's review verdict
-            pull_request_edit: Edit or close anyone's pull request
+            members: Manage members
+            pull_request_dismiss: Dismiss any review verdict
+            pull_request_edit: Edit or close any pull request
             pull_request_merge: Merge a pull request
             pull_request_open: Open a pull request
             pull_request_review: Review a pull request
             push: Push branches and tags
-            read: Read the wiki, releases and pull requests
+            read: Read the repository
             release_create: Create releases
             release_edit: Edit or delete any release
             settings_pages: Repository setting

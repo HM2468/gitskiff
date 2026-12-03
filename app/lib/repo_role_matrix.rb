@@ -18,9 +18,7 @@ module RepoRoleMatrix
 
   GROUPS = [
     { group: :browse, rows: [
-      { key: :browse,  cells: %i[yes yes yes yes yes no], note: :browse },
-      { key: :read,    cells: %i[yes yes yes yes yes no] },
-      { key: :comment, cells: %i[yes yes yes yes yes no] }
+      { key: :read, cells: %i[yes yes yes yes yes no], note: :read }
     ] },
     { group: :code, rows: [
       { key: :push, cells: %i[yes yes yes yes no no], note: :push }
@@ -32,6 +30,10 @@ module RepoRoleMatrix
       { key: :pull_request_edit,    cells: %i[yes yes yes own no no] },
       { key: :pull_request_dismiss, cells: %i[yes yes own own no no] }
     ] },
+    { group: :comments, rows: [
+      { key: :comment,        cells: %i[yes yes yes yes yes no] },
+      { key: :comment_delete, cells: %i[yes yes yes own no no] }
+    ] },
     { group: :wiki, rows: [
       { key: :wiki_create, cells: %i[yes yes yes yes no no] },
       { key: :wiki_edit,   cells: %i[yes yes yes own no no] }
@@ -42,9 +44,6 @@ module RepoRoleMatrix
     { group: :releases, rows: [
       { key: :release_create, cells: %i[yes yes yes yes no no] },
       { key: :release_edit,   cells: %i[yes yes yes own no no] }
-    ] },
-    { group: :comments, rows: [
-      { key: :comment_delete, cells: %i[yes yes yes own no no] }
     ] },
     { group: :settings, rows: [
       { key: :settings_pages, cells: %i[yes yes no no no no] },
