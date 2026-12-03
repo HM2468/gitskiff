@@ -201,6 +201,26 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
                  'the higher of team role and grant'
   end
 
+  # A grant the team role catches up with afterwards stays, without effect:
+  # the members page marks it as covered by the team role
+  def test_a_grant_covered_by_a_later_team_role_is_marked
+    raised = IntegrationTests::Fixtures.create_user('itest-rsw-covered')
+    covered_team = IntegrationTests::Fixtures.create_team('itest-rsw-covered', members: { raised => TeamRole::DEVELOPER })
+    target = IntegrationTests::Fixtures.create_repo(covered_team, path: 'repo-settings-covered', user: administrator)
+    target.repo_members.create!(user: raised, access_level: :maintainer, invited_by: administrator)
+    members_page = "/#{target.path_with_namespace}/settings/members"
+    sign_in administrator
+
+    get members_page
+    assert_select '[data-covered-by-team-role]', count: 0, message: 'a raising grant is in effect'
+
+    maintainer = covered_team.available_roles.find_by!(ident: TeamRole::MAINTAINER)
+    covered_team.member(raised).update!(role_id: maintainer.id)
+    get members_page
+    assert_select '[data-covered-by-team-role]', count: 1
+    assert_includes response.body, I18n.t('repos.settings.members.covered_by_team_role')
+  end
+
   # Granting RepoMember::OWNER is owner-only (RepoMemberPolicy#create! ->
   # grant_ownership?); an admin-level member manages members up to
   # maintainer (within_grant_ceiling?) but does not hand out ownership.

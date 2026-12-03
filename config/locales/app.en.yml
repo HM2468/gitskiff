@@ -2512,6 +2512,10 @@ en:
         add: Add member
         confirm_remove_html: Are you sure you want to remove <em><strong>%{name}</strong></em>
           from this repository?
+        covered_by_team_role: Covered by team role
+        covered_by_team_role_hint: Their team role already gives this level or higher,
+          so this record has no effect. Remove it; it takes effect again if the team
+          role is lowered.
         description: 'Grant users direct access to this repository, including collaborators
           outside the team. Team members are not listed here — each of them acts by
           the repository role their team role holds: Owner → Repo Owner, Manager →

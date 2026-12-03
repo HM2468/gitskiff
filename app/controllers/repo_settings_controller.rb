@@ -459,6 +459,15 @@ class RepoSettingsController < RepoResourceController
     # not just team members — repo members exist precisely to grant access
     # across team boundaries); existing members are excluded via exclude_ids.
     @repo_members = @repo.repo_members.includes(:user, :invited_by).order(access_level: :desc, created_at: :asc)
+    # Each member's team-derived level on a team repository: a record at or
+    # below it is covered by the team role (it stays in effect only if the
+    # role is lowered), so the page marks it
+    @team_levels = if @repo.team_scoped?
+                     TeamMember.where(team_id: @repo.team_id, user_id: @repo_members.map(&:user_id)).includes(:team_role)
+                               .to_h { |member| [ member.user_id, member.team_role&.repo_access_level.to_i ] }
+                   else
+                     {}
+                   end
   end
 
   def authorize_repo_setting!(action)

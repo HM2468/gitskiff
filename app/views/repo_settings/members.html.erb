@@ -65,8 +65,8 @@
         <% end %>
       </div>
 
-      <%# Direct members list — mutually exclusive with the add form
-          (always non-empty: at least the owner record exists) %>
+      <%# Direct members list — mutually exclusive with the add form. A team
+          repository may have none: its members act by their team roles %>
       <div data-collapse-target="placeholder">
       <h3 class="text-sm font-semibold text-gray-700 mb-3"><%= t('repos.settings.members.direct_title') %></h3>
       <% if @repo_members.any? %>
@@ -94,6 +94,16 @@
                 <% if member.level_owner? && member.invited_by_id.blank? %>
                   <span class="text-xs px-1.5 py-0.5 rounded-full font-medium bg-amber-100 text-amber-700 flex-shrink-0">
                     <%= t('repos.settings.members.source_creator') %>
+                  </span>
+                <% end %>
+                <%# Covered by the team role: the record has no effect now (remove it,
+                    or it takes effect again once the role is lowered) %>
+                <% if !member.level_owner? && @team_levels.fetch(member.user_id, 0) >= RepoMember.access_levels[member.access_level] %>
+                  <span class="tooltip-wrap flex-shrink-0" data-covered-by-team-role>
+                    <span class="text-xs px-1.5 py-0.5 rounded-full font-medium bg-gray-100 text-gray-600">
+                      <%= t('repos.settings.members.covered_by_team_role') %>
+                    </span>
+                    <span class="tooltip-tip tooltip-tip--below"><%= t('repos.settings.members.covered_by_team_role_hint') %></span>
                   </span>
                 <% end %>
               </div>

@@ -88,7 +88,10 @@ What the record cannot do:
 - **Lower a team member.** A record at or below the team role's level is
   rejected (`RepoMember#must_raise_team_derived_level`) and never offered
   on the members page (`RepoSettingsController#member_candidates`). To
-  restrict a team member, change the team role.
+  restrict a team member, change the team role. A grant the team role
+  catches up with later (the role raised to its level or above) stays,
+  without effect: the members page marks it *Covered by team role* and
+  offers only its removal; it takes effect again if the role is lowered.
 - **Raise a team-level action.** Creating a repository in the team, a
   public one, the team settings and the like stay with the team role — a
   record is about its repository only.
