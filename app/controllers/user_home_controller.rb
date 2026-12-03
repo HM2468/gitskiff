@@ -72,6 +72,18 @@ class UserHomeController < ApplicationController
     @api_spec = api_spec_for_tag(doc, @api_tag) if @api_tag
   end
 
+  # One page of the user manual (Manual), its landing page by default. The
+  # repository roles page takes the repository kind (team, or personal with
+  # its issues) and a role to highlight — the links from a repository pass
+  # the viewer's own
+  def manual
+    @manual_page = Manual.find(params[:doc].presence || Manual.default[:key])
+    return render_404 unless @manual_page
+
+    @repo_kind = params[:repo] == 'personal' ? 'personal' : 'team'
+    @highlight_role = params[:role] if RepoRoleMatrix.columns.any? { |key, _| key == params[:role] }
+  end
+
   private
 
   def home_list_params(*keys) = params.permit(*keys).to_h.symbolize_keys

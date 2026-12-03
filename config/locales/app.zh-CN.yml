@@ -526,6 +526,7 @@ zh-CN:
         tickets: 工作项
       user:
         api_docs: API 文档
+        manual: 手册
         notifications: 通知
         pull_requests: 合并请求
         repos: 仓库
@@ -1133,6 +1134,74 @@ zh-CN:
       visibility:
         private: 私有
         public: 公开
+  manual:
+    groups:
+      permissions: 权限
+    repo_roles:
+      kinds:
+        personal: 个人仓库
+        team: 团队仓库
+      matrix:
+        action: 操作
+        banner:
+          conditions: "「仅自己的」：只限自己创建的内容。「作为评审人」：只在被指派时，且不能评审自己的合并请求。"
+          protection: 受保护分支上的推送和合并由分支保护规则决定；已归档的仓库只读。
+          public_repo: 本表按私有仓库说明。公开仓库上，所有已登录用户还可以阅读、克隆、评论和创建合并请求。
+          source: 团队成员的仓库角色由其团队角色决定；在成员页单独添加的成员，取两者中较高的一个。「无权限」（例如团队角色「外包」）不授予任何权限。
+        cells:
+          allowed: 允许
+          any_level: 任意角色
+          not_allowed: 不允许
+          own: 仅自己的
+          reviewer: 作为评审人
+          up_to_maintainer: 最高到仓库维护者
+        groups:
+          code: 代码
+          comments: 评论
+          danger_zone: 危险操作
+          issues: 议题
+          pull_requests: 合并请求
+          releases: 发行版
+          settings: 设置
+          tickets: 工作项
+          wiki: 维基
+        legend:
+          any_level: 可授予任意角色，包括仓库拥有者
+          own: 只限自己创建的内容
+          reviewer: 只在被指派为评审人时，且不能评审自己的合并请求
+          up_to_maintainer: 最高授予仓库维护者；不能修改或移除仓库管理者
+        rows:
+          archive: 归档
+          clear: 清空
+          comment: 发表
+          comment_delete: 删除
+          delete: 删除
+          issue_create: 创建
+          issue_delete: 删除
+          issue_edit: 编辑
+          issue_read: 阅读
+          members: 管理成员
+          pull_request_dismiss: 撤销评审结果
+          pull_request_edit: 编辑或关闭
+          pull_request_merge: 合并
+          pull_request_open: 创建
+          pull_request_review: 评审
+          push: 推送分支和标签
+          read: 阅读和克隆
+          release_create: 创建
+          release_edit: 编辑或删除
+          settings_pages: 仓库设置
+          ticket_create: 创建
+          ticket_delete: 删除
+          ticket_edit: 编辑
+          ticket_read: 阅读
+          ticket_unlink: 关联仓库
+          transfer: 转让
+          visibility: 修改可见性
+          wiki_create: 创建页面
+          wiki_edit: 编辑或删除页面
+      title: 仓库角色
+      your_role: 高亮的一列是你在来源仓库中的角色：%{role}。
   markdown_assets:
     invalid_type: 仅支持 Markdown 预览可渲染的图片和视频格式。
     missing_file: 未提供文件。
@@ -2351,67 +2420,6 @@ zh-CN:
         path_placeholder: 例如 src/config.rb 或 config/
         save_success: 只读路径已添加。
         title: 只读文件
-      roles:
-        matrix:
-          action: 操作
-          banner:
-            conditions: "「仅自己的」：只限自己创建的内容。「作为评审人」：只在被指派时，且不能评审自己的合并请求。"
-            protection: 受保护分支上的推送和合并由分支保护规则决定；已归档的仓库只读。
-            public_repo: 本表按私有仓库说明。公开仓库上，所有已登录用户还可以阅读、克隆、评论和创建合并请求。
-            source: 团队成员的仓库角色由其团队角色决定；在成员页单独添加的成员，取两者中较高的一个。「无权限」（例如团队角色「外包」）不授予任何权限。
-          cells:
-            allowed: 允许
-            any_level: 任意角色
-            not_allowed: 不允许
-            own: 仅自己的
-            reviewer: 作为评审人
-            up_to_maintainer: 最高到仓库维护者
-          groups:
-            code: 代码
-            comments: 评论
-            danger_zone: 危险操作
-            issues: 议题
-            pull_requests: 合并请求
-            releases: 发行版
-            settings: 设置
-            tickets: 工作项
-            wiki: 维基
-          legend:
-            any_level: 可授予任意角色，包括仓库拥有者
-            own: 只限自己创建的内容
-            reviewer: 只在被指派为评审人时，且不能评审自己的合并请求
-            up_to_maintainer: 最高授予仓库维护者；不能修改或移除仓库管理者
-          rows:
-            archive: 归档
-            clear: 清空
-            comment: 发表
-            comment_delete: 删除
-            delete: 删除
-            issue_create: 创建
-            issue_delete: 删除
-            issue_edit: 编辑
-            issue_read: 阅读
-            members: 管理成员
-            pull_request_dismiss: 撤销评审结果
-            pull_request_edit: 编辑或关闭
-            pull_request_merge: 合并
-            pull_request_open: 创建
-            pull_request_review: 评审
-            push: 推送分支和标签
-            read: 阅读和克隆
-            release_create: 创建
-            release_edit: 编辑或删除
-            settings_pages: 仓库设置
-            ticket_create: 创建
-            ticket_delete: 删除
-            ticket_edit: 编辑
-            ticket_read: 阅读
-            ticket_unlink: 关联仓库
-            transfer: 转让
-            visibility: 修改可见性
-            wiki_create: 创建页面
-            wiki_edit: 编辑或删除页面
-        title: 角色与权限
       web_hooks:
         active_label: 启用
         add: 添加 Web Hook

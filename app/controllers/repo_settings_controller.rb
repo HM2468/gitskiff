@@ -6,7 +6,8 @@ class RepoSettingsController < RepoResourceController
   DEPLOY_KEY_ACTIONS = %i[deploy_keys create_deploy_key destroy_deploy_key toggle_deploy_key].freeze
   LFS_ACTIONS        = %i[lfs_files].freeze
 
-  before_action :authorize_admin_repo!, except: WEB_HOOK_ACTIONS + DEPLOY_KEY_ACTIONS + LFS_ACTIONS
+  # roles only redirects to the manual: whoever reads the repository may follow it
+  before_action :authorize_admin_repo!, except: WEB_HOOK_ACTIONS + DEPLOY_KEY_ACTIONS + LFS_ACTIONS + %i[roles]
   before_action -> { authorize_repo_setting!(:webhook) },    only: WEB_HOOK_ACTIONS
   before_action -> { authorize_repo_setting!(:deploy_key) }, only: DEPLOY_KEY_ACTIONS
   before_action -> { authorize_repo_setting!(:lfs) },        only: LFS_ACTIONS
@@ -50,10 +51,13 @@ class RepoSettingsController < RepoResourceController
   end
 
   # GET /:namespace/:repo_path/settings/members/roles
-  # The reference page behind the members page: the permission matrix of the
-  # repository roles (RepoRoleMatrix). Which team role holds which repository
-  # role is the team roles page's to show.
+  # The repository roles reference moved to the user manual: this repository's
+  # kind and the viewer's role in it pick the matrix and its highlighted column
   def roles
+    level = current_user.repo_access_level(@repo)
+    role = RepoMember.access_levels.key(level) unless level == RepoMember::NO_ACCESS
+    redirect_to user_home_manual_path(current_user.username, doc: 'repo_roles',
+                                      repo: ('personal' unless @repo.team_scoped?), role:)
   end
 
   # GET /:namespace/:repo_path/settings/member_candidates

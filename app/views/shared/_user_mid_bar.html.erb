@@ -87,6 +87,19 @@
       ] %>
       <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @api_tag || 'overview' %>
 
+    <% elsif mid_bar_scope == 'manual' && @manual_page %>
+      <%# The manual's table of contents: its groups and pages (Manual) %>
+      <% Manual::GROUPS.each do |group| %>
+        <section>
+          <h3 class="mb-1 px-3.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t("manual.groups.#{group[:group]}") %></h3>
+          <%= render 'shared/team_mid_bar_nav', active_sub: @manual_page[:key].to_s,
+                items: group[:pages].map { |page|
+                  { sub: page[:key].to_s, icon: page[:icon], label: t("manual.#{page[:key]}.title"),
+                    path: user_home_manual_path(user.username, doc: page[:key]) }
+                } %>
+        </section>
+      <% end %>
+
     <% end %>
   <% end %>
 </aside>

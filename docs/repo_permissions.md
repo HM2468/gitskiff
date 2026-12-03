@@ -34,7 +34,10 @@ one package and are not refined inside the team role. The team role page
 names the six tiers exactly like the repository roles page (both read
 `repos.settings.members.access_levels.*`); the fine-grained rules live with
 the repository role and are shown as a permission matrix on the repository
-roles page (`RepoRoleMatrix`, `repos.settings.roles.matrix.*`). The role
+roles page of the user manual (`/:username/home/manual/repo_roles`,
+`RepoRoleMatrix`, `manual.repo_roles.matrix.*`; the members page links to
+it through `settings/members/roles`, which passes the repository's kind and
+the viewer's role to highlight). The role
 form picks the tier from a dropdown of the six levels — posted as
 `team_role[repo_access_level]` and validated against
 `TeamRole::REPO_LEVELS`; a new role starts at No access.

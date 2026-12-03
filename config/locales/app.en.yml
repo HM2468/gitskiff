@@ -602,6 +602,7 @@ en:
         tickets: Tickets
       user:
         api_docs: API Docs
+        manual: Manual
         notifications: Notifications
         pull_requests: Pull Requests
         repos: Repositories
@@ -1231,6 +1232,81 @@ en:
       visibility:
         private: Private
         public: Public
+  manual:
+    groups:
+      permissions: Permissions
+    repo_roles:
+      kinds:
+        personal: Personal repository
+        team: Team repository
+      matrix:
+        action: Actions
+        banner:
+          conditions: 'Own: only what they created themselves. As reviewer: only when
+            assigned, and never on their own pull request.'
+          protection: Branch protection rules decide pushing and merging on protected
+            branches; an archived repository is read-only.
+          public_repo: The table describes a private repository. On a public one,
+            every signed-in user can also read, clone, comment and open pull requests.
+          source: Team members get the repository role their team role holds; anyone
+            added on the members page acts by the higher of the two. No access (the
+            Contractor team role, for example) allows nothing.
+        cells:
+          allowed: Allowed
+          any_level: Any role
+          not_allowed: Not allowed
+          own: Own
+          reviewer: As reviewer
+          up_to_maintainer: Up to Maintainer
+        groups:
+          code: Code
+          comments: Comments
+          danger_zone: Danger Zone
+          issues: Issues
+          pull_requests: Pull requests
+          releases: Releases
+          settings: Settings
+          tickets: Tickets
+          wiki: Wiki
+        legend:
+          any_level: Grants any role, Repo Owner included
+          own: Only what they created themselves
+          reviewer: Only as an assigned reviewer, never on their own pull request
+          up_to_maintainer: Grants up to Repo Maintainer; never changes or removes
+            a Repo Admin
+        rows:
+          archive: Archive
+          clear: Clear
+          comment: Add
+          comment_delete: Delete
+          delete: Delete
+          issue_create: Create
+          issue_delete: Delete
+          issue_edit: Edit
+          issue_read: Read
+          members: Manage members
+          pull_request_dismiss: Dismiss review verdicts
+          pull_request_edit: Edit or close
+          pull_request_merge: Merge
+          pull_request_open: Open
+          pull_request_review: Review
+          push: Push branches and tags
+          read: Read and clone
+          release_create: Create
+          release_edit: Edit or delete
+          settings_pages: Repository settings
+          ticket_create: Create
+          ticket_delete: Delete
+          ticket_edit: Edit
+          ticket_read: Read
+          ticket_unlink: Link to repository
+          transfer: Transfer
+          visibility: Change visibility
+          wiki_create: Create pages
+          wiki_edit: Edit or delete pages
+      title: Repository roles
+      your_role: 'The highlighted column is your role in the repository you came from:
+        %{role}.'
   markdown_assets:
     invalid_type: Only images and videos supported by the Markdown preview can be
       uploaded.
@@ -2593,73 +2669,6 @@ en:
         path_placeholder: e.g. src/config.rb or config/
         save_success: Readonly path added.
         title: Readonly Files
-      roles:
-        matrix:
-          action: Actions
-          banner:
-            conditions: 'Own: only what they created themselves. As reviewer: only
-              when assigned, and never on their own pull request.'
-            protection: Branch protection rules decide pushing and merging on protected
-              branches; an archived repository is read-only.
-            public_repo: The table describes a private repository. On a public one,
-              every signed-in user can also read, clone, comment and open pull requests.
-            source: Team members get the repository role their team role holds; anyone
-              added on the members page acts by the higher of the two. No access (the
-              Contractor team role, for example) allows nothing.
-          cells:
-            allowed: Allowed
-            any_level: Any role
-            not_allowed: Not allowed
-            own: Own
-            reviewer: As reviewer
-            up_to_maintainer: Up to Maintainer
-          groups:
-            code: Code
-            comments: Comments
-            danger_zone: Danger Zone
-            issues: Issues
-            pull_requests: Pull requests
-            releases: Releases
-            settings: Settings
-            tickets: Tickets
-            wiki: Wiki
-          legend:
-            any_level: Grants any role, Repo Owner included
-            own: Only what they created themselves
-            reviewer: Only as an assigned reviewer, never on their own pull request
-            up_to_maintainer: Grants up to Repo Maintainer; never changes or removes
-              a Repo Admin
-          rows:
-            archive: Archive
-            clear: Clear
-            comment: Add
-            comment_delete: Delete
-            delete: Delete
-            issue_create: Create
-            issue_delete: Delete
-            issue_edit: Edit
-            issue_read: Read
-            members: Manage members
-            pull_request_dismiss: Dismiss review verdicts
-            pull_request_edit: Edit or close
-            pull_request_merge: Merge
-            pull_request_open: Open
-            pull_request_review: Review
-            push: Push branches and tags
-            read: Read and clone
-            release_create: Create
-            release_edit: Edit or delete
-            settings_pages: Repository settings
-            ticket_create: Create
-            ticket_delete: Delete
-            ticket_edit: Edit
-            ticket_read: Read
-            ticket_unlink: Link to repository
-            transfer: Transfer
-            visibility: Change visibility
-            wiki_create: Create pages
-            wiki_edit: Edit or delete pages
-        title: Roles and permissions
       web_hooks:
         active_label: Active
         add: Add Web Hook

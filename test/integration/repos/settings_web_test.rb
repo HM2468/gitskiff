@@ -221,21 +221,45 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     assert_includes response.body, I18n.t('repos.settings.members.covered_by_team_role')
   end
 
-  # The roles reference page: the five repository roles as columns (No
-  # access is no role and has no column), the reading notes in one banner
-  # above the table, one cell per role in every row
-  def test_roles_page_lists_the_five_roles
-    sign_in administrator
-    get settings_path('members/roles')
+  # The repository roles reference lives in the user manual: the five
+  # repository roles as columns (No access is no role and has no column),
+  # the reading notes in one banner above the table, one cell per role in
+  # every row
+  def test_the_manual_lists_the_five_repository_roles
+    sign_in developer
+    get "/#{developer.username}/home/manual/repo_roles"
     assert_response :success
 
     headers = css_select('table thead th').map { |th| th.text.strip }.drop(1)
     assert_equal RepoRoleMatrix.columns.map { |key, _| I18n.t("repos.settings.members.access_levels.#{key}") }, headers
     refute_includes headers, I18n.t('repos.settings.members.access_levels.none')
-    assert_includes response.body, I18n.t('repos.settings.roles.matrix.banner.public_repo')
+    assert_includes response.body, I18n.t('manual.repo_roles.matrix.banner.public_repo')
+    assert_includes response.body, I18n.t('manual.repo_roles.matrix.groups.tickets')
     css_select('table tbody tr').reject { |tr| tr.at_css('th[scope="rowgroup"]') }.each do |tr|
       assert_equal 5, tr.css('td').size
     end
+    assert_select '[data-highlight-role]', count: 0
+
+    get "/#{developer.username}/home/manual"
+    assert_response :success, 'the first page is the landing page'
+    get "/#{developer.username}/home/manual/no-such-page"
+    assert_response :not_found
+
+    get "/#{developer.username}/home/manual/repo_roles", params: { repo: 'personal', role: 'developer' }
+    assert_includes response.body, I18n.t('manual.repo_roles.matrix.groups.issues')
+    assert_select '[data-highlight-role]', count: 1
+  end
+
+  # The old settings URL sends whoever reads the repository to the manual,
+  # with the repository's kind and their own role there
+  def test_the_old_roles_url_redirects_to_the_manual
+    sign_in developer
+    get settings_path('members/roles')
+    assert_redirected_to "/#{developer.username}/home/manual/repo_roles?role=developer"
+
+    personal = IntegrationTests::Fixtures.create_repo(developer, path: 'repo-settings-roles-personal', user: developer)
+    get "/#{personal.path_with_namespace}/settings/members/roles"
+    assert_redirected_to "/#{developer.username}/home/manual/repo_roles?repo=personal&role=owner"
   end
 
   # Granting RepoMember::OWNER is owner-only (RepoMemberPolicy#create! ->
