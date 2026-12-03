@@ -114,7 +114,7 @@ class TeamPolicyTest < ActiveSupport::TestCase
     _col, offset = TeamRoleRule.column_and_offset_for(:team_setting)
     general_bit = TeamRoleRule::RULES[:admin_function][:resources][:team_setting][:rules][:general][:value]
     without_switch = TeamRole.new(id: next_policy_id, name: 'no switch', permissions_2: general_bit << offset)
-    with_switch = custom_role('admin' => { 'team_setting' => %w[general] })
+    with_switch = custom_role({ 'admin' => { 'team_setting' => %w[general] } })
     user_without = build_user
     join(user_without, @team, without_switch)
     user_with = build_user
@@ -126,7 +126,7 @@ class TeamPolicyTest < ActiveSupport::TestCase
   end
 
   test 'a custom role grants exactly its checked actions' do
-    role = custom_role('general' => { 'ticket' => %w[read create] }, 'global' => { 'ticket' => %w[read] })
+    role = custom_role({ 'general' => { 'ticket' => %w[read create] }, 'global' => { 'ticket' => %w[read] } })
     user = build_user
     join(user, @team, role)
 

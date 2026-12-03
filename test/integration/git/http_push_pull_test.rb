@@ -109,7 +109,7 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
   # alone; the repository is its own, so the class repo's webhook never sees
   # these pushes.
   def test_team_role_matrix_allows_push_for_owner_manager_maintainer_and_developer
-    matrix_repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'push-matrix', user: administrator)
+    matrix_repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'push-matrix', user: alice)
 
     [ alice, bob, eve, carol, administrator ].each do |user|
       work = git_clone(matrix_repo, user:)

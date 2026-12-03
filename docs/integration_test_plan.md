@@ -250,9 +250,13 @@ manage (alice, bob) → review the repositories (eve, the maintainer) → write
 code (carol) → write tickets only (dave) → read only (jenkins); team
 authority stays inside the team (alice / bob), while `administrator` is only
 the instance super admin — admin-panel scenarios and the foreign teams it
-owns. A case that needs one of these roles signs in as that seeded member
-(the maintainer is `eve`) and builds a team of its own only for custom
-roles or totals over a whole team.
+owns. It reaches an existing demo-team repository as Repo Owner
+(`User#repo_access_level` answers Owner everywhere), but creating one is a
+team gate that needs an active membership (`TeamPolicy#create_repo!`): pass
+`user: alice` to `create_repo` for demo-team repositories. A case that
+needs one of these roles signs in as that seeded member (the maintainer is
+`eve`) and builds a team of its own only for custom roles or totals over a
+whole team.
 
 ## 4. Shared infrastructure — `test/support/integration/`
 

@@ -125,6 +125,7 @@ module IntegrationTests
 
     def alice         = IntegrationTests::Fixtures.alice
     def bob           = IntegrationTests::Fixtures.bob
+    def eve           = IntegrationTests::Fixtures.eve
     def carol         = IntegrationTests::Fixtures.carol
     def dave          = IntegrationTests::Fixtures.dave
     def jenkins       = IntegrationTests::Fixtures.jenkins

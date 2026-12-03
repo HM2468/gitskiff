@@ -101,15 +101,20 @@ class ActivitiesTest < ActiveSupport::TestCase
     record(Event::CREATED, target: raw_ticket(team:, repo_id: @repo.id))
     no_bits = { permissions_1: 0, permissions_2: 0 }
 
+    # The feed of a user's actions shows an event only when the author may
+    # see its target too (VisibleScope#resolve), so the author — no member
+    # of the raw-inserted team — reads the team's unbound tickets
+    TeamMember.create!(team:, user: @user, team_role: TeamRole.create!(team:, name: 'Feed author', permissions_1: 1, permissions_2: 0))
+
     developer = TeamRole.create!(team:, name: 'Feed developer', **no_bits, repo_access_level: RepoMember::DEVELOPER)
     membership = TeamMember.create!(team:, user: @viewer, team_role: developer)
     assert_equal 3, calendar(viewer: @viewer).call[:total],
                  'the repository, its pull request and the ticket bound to it, not the unbound one'
 
-    membership.update_column(:team_role_id, TeamRole.create!(team:, name: 'Feed contractor', permissions_1: 1, permissions_2: 0).id)
+    membership.update_column(:role_id, TeamRole.create!(team:, name: 'Feed contractor', permissions_1: 1, permissions_2: 0).id)
     assert_equal 1, calendar(viewer: @viewer).call[:total], 'the ticket read bit alone opens the unbound ticket, no repository'
 
-    membership.update_column(:team_role_id, TeamRole.create!(team:, name: 'Feed nothing', **no_bits).id)
+    membership.update_column(:role_id, TeamRole.create!(team:, name: 'Feed nothing', **no_bits).id)
     assert_equal 0, calendar(viewer: @viewer).call[:total]
   end
 

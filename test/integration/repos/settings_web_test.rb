@@ -196,7 +196,9 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     assert_redirected_to "#{settings}/members"
     assert_equal I18n.t('repos.settings.members.save_success'), flash[:notice]
     assert target.repo_members.find_by!(user_id: developer.id).level_maintainer?
-    assert_equal RepoMember::MAINTAINER, developer.reload.repo_access_level(target), 'the higher of team role and grant'
+    # A fresh instance: User#repo_access_level memoizes the level per instance
+    assert_equal RepoMember::MAINTAINER, User.find(developer.id).repo_access_level(target),
+                 'the higher of team role and grant'
   end
 
   # Granting RepoMember::OWNER is owner-only (RepoMemberPolicy#create! ->

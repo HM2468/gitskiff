@@ -5,7 +5,9 @@ require_relative 'policy_test_helper'
 
 # CommentPolicy: comments are read like their target, edited by their
 # author; a pull request comment is deleted by its author or Repo Maintainer
-# and above, a ticket comment also by whoever may delete the ticket.
+# and above, a comment on a personal repository's issue by the same rule
+# (ticket_policy_test.rb), a team ticket comment also by whoever may delete
+# the ticket.
 class CommentPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 

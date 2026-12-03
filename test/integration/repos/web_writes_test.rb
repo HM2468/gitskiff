@@ -7,10 +7,12 @@ require_relative '../../test_helper'
 # carol is a developer (Repo Developer: pushes, manages her own releases),
 # dave a member (Repo Viewer: read only), eve a maintainer (Repo
 # Maintainer: somebody else's releases too); administrator, the instance
-# super admin, holds Owner level everywhere and created the repository.
+# super admin, holds Owner level everywhere. Creating a repository in a
+# team takes an active membership (TeamPolicy#create_repo!), so alice, the
+# team owner, creates the class repository.
 class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:repo) do
-    IntegrationTests::Fixtures.create_repo(demo_team, path: 'repo-web-writes', user: administrator)
+    IntegrationTests::Fixtures.create_repo(demo_team, path: 'repo-web-writes', user: alice)
   end
 
   def base = "/#{repo.path_with_namespace}"

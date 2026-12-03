@@ -253,19 +253,27 @@ class TicketPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(owner, issue, :update), 'a personal issue is read-only with its archived repo'
   end
 
-  # Comment deletion goes through TicketPolicy#destroy!, so whoever may delete
-  # the issue (its author included) may delete its comments, like on team tickets
-  test 'repo issue: comments are deleted by their author or whoever deletes the issue' do
+  # Comment deletion on a personal-repository issue goes through
+  # RepoPolicy#destroy_comment! (CommentPolicy#repo_comment_target?), not
+  # TicketPolicy#destroy!: the comment's author, or Repo Maintainer and above.
+  # The issue author rule of destroy_ticket! covers the issue itself only —
+  # an author with read access deletes their issue, not somebody else's comment
+  # (docs/repo_permissions.md "Repository gates"); a team ticket's comments
+  # still answer through TicketPolicy, the ticket's author included
+  test 'repo issue: comments are deleted by their author or a repo maintainer, not by the issue author alone' do
     repo = build_repo(owner: build_user)
     author = build_user.tap { |user| grant(user, repo, :reader) }
     commenter = build_user.tap { |user| grant(user, repo, :reader) }
     bystander = build_user.tap { |user| grant(user, repo, :reader) }
+    maintainer = build_user.tap { |user| grant(user, repo, :maintainer) }
     admin = build_user.tap { |user| grant(user, repo, :admin) }
     issue = build_ticket(author:, repo:)
     comment = Comment.new(id: next_policy_id, target: issue, author: commenter)
 
     assert allowed?(commenter, comment, :destroy), 'comment author'
-    assert allowed?(author, comment, :destroy), 'issue author'
+    assert allowed?(author, issue, :destroy), 'the issue author deletes the issue'
+    assert_not allowed?(author, comment, :destroy), 'issue author with Repo Viewer'
+    assert allowed?(maintainer, comment, :destroy), 'Repo Maintainer'
     assert allowed?(admin, comment, :destroy), 'repo admin'
     assert_not allowed?(bystander, comment, :destroy)
   end

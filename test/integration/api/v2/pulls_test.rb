@@ -250,9 +250,11 @@ class PullsIntegrationTest < IntegrationTests::TestCase
 
     pull = PullRequest.find(a_pull['id'])
     assert_equal pull.pr_reviews.submitted.count, resp.header('x-total-count').to_i
+    # The board's reviewer has not reviewed: the API carries null, like the model
     verdicts = pull.review_verdicts
     detail['reviewers'].each do |reviewer|
-      assert_equal verdicts[reviewer.dig('user', 'id')], reviewer['verdict']
+      expected = verdicts[reviewer.dig('user', 'id')]
+      expected ? assert_equal(expected, reviewer['verdict']) : assert_nil(reviewer['verdict'])
     end
   end
 
@@ -382,6 +384,13 @@ class PullsIntegrationTest < IntegrationTests::TestCase
     end
   end
 
+  # { reviewer user_id => verdict } as the API detail lists the reviewers
+  def detail_reviewer_verdicts(pull)
+    resp = api_get("#{sandbox}/#{pull['iid']}")
+    assert_status 200, resp
+    resp.json['reviewers'].to_h { |reviewer| [ reviewer.dig('user', 'id'), reviewer['verdict'] ] }
+  end
+
   def test_assigned_reviewer_can_comment_approve_and_request_changes
     with_pull(reviewer_ids: [ bob.id ]) do |pull|
       url = "#{sandbox}/#{pull['iid']}/reviews"
@@ -393,6 +402,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
       summary = Comment.find_by!(repo_id: sandbox_repo.id, target: record, author: bob, body: 'I left a review note.')
       assert_equal summary.id, record.pr_reviews.find(comment.json['id']).root_comment_id
       assert_nil record.review_verdicts[bob.id], 'a comment is no verdict'
+      assert_nil detail_reviewer_verdicts(pull)[bob.id], 'the detail carries no verdict for a comment'
 
       approved = api_post(url, { event: 'approve' }, token: token_for(bob))
       assert_status 200, approved
@@ -401,11 +411,13 @@ class PullsIntegrationTest < IntegrationTests::TestCase
       refute approved.json['superseded']
       assert_equal record.diff_refs.head_sha, approved.json['review_head_sha']
       assert_equal 'approved', record.review_verdicts[bob.id]
+      assert_equal 'approved', detail_reviewer_verdicts(pull)[bob.id], 'the detail reviewers carry the verdict'
 
       changes = api_post(url, { event: 'request_changes', body: 'Please revise this.' }, token: token_for(bob))
       assert_status 200, changes
       assert_equal 'changes_requested', changes.json['state']
       assert record.blocking_reviewers.exists?(user_id: bob.id), 'request changes straight after approving'
+      assert_equal 'changes_requested', detail_reviewer_verdicts(pull)[bob.id]
 
       listed = api_get(url, per_page: 100)
       assert_matches_spec listed, :get, "#{PULL}/reviews"
@@ -507,7 +519,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   # A team ticket bound to the sandbox repo — the only kind its pull requests
   # may link (fixtures.ticket passes state_id / repo_id through to the service)
   def sandbox_ticket(title: 'itest linked ticket', **extra)
-    IntegrationTests::Fixtures.ticket(demo_team, title:, repo_id: sandbox_repo.id, **extra)
+    IntegrationTests::Fixtures.ticket(team: demo_team, title:, repo_id: sandbox_repo.id, **extra)
   end
 
   # A resolved state of the team's feature type (the type fixtures.ticket uses)
@@ -521,9 +533,10 @@ class PullsIntegrationTest < IntegrationTests::TestCase
     sandbox_repo.pull_requests.find_by!(iid: pull['iid'])
   end
 
-  # Web page of a team ticket under a repository of the demo team
-  def issue_page(repo, ticket)
-    "/#{team_path}/#{repo.path}/issues/#{ticket.id}"
+  # Web page of a team ticket: under its team whichever repository it is
+  # bound to (the repository is only the binding)
+  def ticket_page(ticket)
+    "/#{team_path}/tickets/#{ticket.id}"
   end
 
   # A team repository of its own for the "bound elsewhere" cases, so the read
@@ -548,7 +561,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
       assert_equal open.ident, row['ident']
       assert_equal open.title, row['title']
       assert_equal 'not_started', row['phase']
-      assert row['html_url'].end_with?(issue_page(sandbox_repo, open)), row['html_url']
+      assert row['html_url'].end_with?(ticket_page(open)), row['html_url']
       assert_equal 'resolved', resp.json['tickets'].last['phase']
     end
   end
@@ -587,8 +600,9 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   end
 
   # A linked ticket that was bound to another repository afterwards stays
-  # listed (under its new page) and accepted while it is linked — the user
-  # sees it and may remove it — but cannot be linked again once it is gone
+  # listed (its page stays the team's, whatever repository it is bound to)
+  # and accepted while it is linked — the user sees it and may remove it —
+  # but cannot be linked again once it is gone
   def test_linked_ticket_bound_to_another_repository_stays_until_unlinked
     ticket = sandbox_ticket
     with_pull(related_ticket_ids: [ ticket.id ]) do |pull|
@@ -600,7 +614,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
       detail = api_get(url)
       assert_status 200, detail
       assert_equal [ ticket.id ], detail.json['tickets'].map { |t| t['id'] }
-      assert detail.json['tickets'].first['html_url'].end_with?(issue_page(elsewhere_repo, ticket)), detail.body
+      assert detail.json['tickets'].first['html_url'].end_with?(ticket_page(ticket)), detail.body
 
       kept = api_patch(url, { related_ticket_ids: [ ticket.id ] })
       assert_status 200, kept
@@ -619,8 +633,8 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_linked_ticket_ids_validation
-    unbound = IntegrationTests::Fixtures.ticket(demo_team) # not bound to the repository
-    other   = IntegrationTests::Fixtures.ticket(demo_team, repo_id: elsewhere_repo.id)
+    unbound = IntegrationTests::Fixtures.ticket(team: demo_team) # not bound to the repository
+    other   = IntegrationTests::Fixtures.ticket(team: demo_team, repo_id: elsewhere_repo.id)
 
     # Create: an unknown id, a malformed list, a ticket bound to another
     # repository and an unbound team ticket are all refused
@@ -675,7 +689,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   # set sync of the visible tickets keeps it, and sending its id is refused
   # like any unknown id
   def test_link_to_a_private_ticket_is_hidden_and_kept
-    private_repo = IntegrationTests::Fixtures.create_repo(carol, path: 'itest-pulls-private')
+    private_repo = IntegrationTests::Fixtures.create_repo(carol, path: 'itest-pulls-private', user: carol)
     created = api_post("#{repo_url(private_repo.path_with_namespace)}/issues", { title: 'itest private issue' },
                        token: token_for(carol))
     assert_status 201, created

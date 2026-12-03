@@ -6,9 +6,12 @@ require_relative '../../test_helper'
 # through the policy layer plus the API / Web request boundaries. The demo
 # team holds every builtin role (DemoSeed::ROLES), so each case acts as the
 # seeded member of the role it checks; the repository and the pull request
-# are the class's own inside it.
+# are the class's own inside it. Creating a repository in a team takes an
+# active membership (TeamPolicy#create_repo!), so alice, the team owner,
+# creates them; administrator reaches the same repositories as the instance
+# super admin (User#repo_access_level answers Owner everywhere).
 class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
-  shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(demo_team, path: 'role-matrix', user: administrator) }
+  shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(demo_team, path: 'role-matrix', user: alice) }
   shared_fixture(:pull) { IntegrationTests::Fixtures.pull_request(repo, user: carol) }
 
   def role_users
@@ -73,7 +76,7 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     assert_includes visible, unbound.id
 
     public_repo = IntegrationTests::Fixtures.create_repo(demo_team, path: "itest-role-public-#{SecureRandom.hex(3)}",
-                                                          user: administrator, visibility: 'public')
+                                                          user: alice, visibility: 'public')
     assert jenkins.can?(:read, public_repo), "a public team repo reads like anyone's"
     public_ticket = IntegrationTests::Fixtures.ticket(team: demo_team, user: carol,
                                                        title: 'itest contractor public ticket', repo_id: public_repo.id)
@@ -178,7 +181,7 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
   # and archiving take Repo Admin and above, transferring, deleting and
   # clearing Repo Owner only — and an archived repository is never cleared
   def test_the_danger_zone_follows_the_repository_role
-    target = IntegrationTests::Fixtures.create_repo(demo_team, path: 'role-danger', user: administrator)
+    target = IntegrationTests::Fixtures.create_repo(demo_team, path: 'role-danger', user: alice)
     base = "/#{target.path_with_namespace}/settings"
     danger = "#{base}/danger"
     confirm = { confirm_name: target.path_with_namespace }

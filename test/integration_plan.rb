@@ -80,6 +80,7 @@ module IntegrationPlan
           integration/repos/settings_test.rb
           integration/repos/web_writes_test.rb
           integration/repos/web_edit_test.rb
+          integration/repos/clear_repo_test.rb
           integration/repos/wiki_web_test.rb
           integration/repos/insights_test.rb
           integration/knowledge_bases/discussions_test.rb
@@ -119,6 +120,7 @@ module IntegrationPlan
           models/ticket_ident_test.rb
           integration/team_sprints_crud_test.rb
           integration/sprints/planning_test.rb
+          integration/sprints/board_phase_test.rb
           integration/api/v2/sprints_test.rb
           integration/api/v2/knowledge_bases_test.rb
           integration/api/v2/attachments_test.rb
@@ -126,6 +128,7 @@ module IntegrationPlan
           integration/api/v2/namespaces_test.rb
           policies/application_policy_test.rb
           models/repo_member_test.rb
+          models/team_role_test.rb
           models/wiki_entry_test.rb
           models/kb_document_test.rb
           services/search/query_test.rb
@@ -149,6 +152,7 @@ module IntegrationPlan
           integration_plan_test.rb
           integration/teams/lifecycle_test.rb
           integration/teams/role_matrix_test.rb
+          integration/team_code_activity_test.rb
           integration/notifications/webhooks_test.rb
           integration/notifications/inbox_test.rb
           integration/mentions/candidates_test.rb
@@ -196,6 +200,7 @@ module IntegrationPlan
           unit/jsonb_fields_test.rb
           unit/demo_ticket_data_test.rb
           unit/demo_ticket_notifications_test.rb
+          unit/ticket_vocabulary_test.rb
           unit/markdown_rendering_test.rb
           unit/regex_test.rb
           unit/time_helper_test.rb

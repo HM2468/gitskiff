@@ -60,7 +60,7 @@ class CicdPagesIntegrationTest < IntegrationTests::TestCase
     assert_includes html, 'No result yet', 'a declared check without a run is listed as missing'
     assert_includes html, 'https://ci.example/job/18/console?selected-node=7'
     assert_includes html, '<strong>2</strong> failures', 'summaries go through the Markdown pipeline'
-    assert_includes html, '3 checks: 1 passed, 1 failed, 0 running, 1 without a result'
+    assert_includes html, I18n.t('cicd.summary', count: 3, passed: 1, failed: 1, running: 0, missing: 1)
     assert_includes html, 'Rerun failed'
 
     sign_in bob

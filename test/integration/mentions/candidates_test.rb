@@ -19,11 +19,14 @@ class MentionCandidatesIntegrationTest < IntegrationTests::TestCase
 
   def pull_path = repo_pull_request_mention_candidates_path(team_path, repo.path, pull.iid)
 
+  # A personal-repository issue: its ident is computed (type key + number,
+  # counted per repository), so the API's ident is resolved through
+  # Ticket.where_ident on the repository's issues
   def issue
     @issue ||= begin
       resp = api_post("#{repo_url(repo.path_with_namespace)}/issues", { title: "itest-mention-#{SecureRandom.hex(4)}" })
       assert_status 201, resp
-      repo.issues.find_by!(ident: resp.json['ident'])
+      repo.issues.where_ident(resp.json['ident']).sole
     end
   end
 

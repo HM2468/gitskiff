@@ -18,6 +18,24 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
 
   def team_base = "/teams/#{team_path}"
 
+  # The API never sets I18n.locale, so a request keeps whatever the last HTML
+  # request on this fiber left behind (ApplicationController#set_locale stores
+  # the signed-in user's locale fiber-locally); without a pin the type and
+  # state names baked into the event payload follow the lane's test order.
+  # The mails themselves are rendered in the recipient's stored locale
+  # (Dispatcher::Router), which the fresh users of this suite have as :en.
+  setup :pin_request_locale
+  teardown :restore_request_locale
+
+  def pin_request_locale
+    @previous_locale = I18n.locale
+    I18n.locale = :en
+  end
+
+  def restore_request_locale
+    I18n.locale = @previous_locale
+  end
+
   # The member the mails go to (never the actor)
   def recipient = bob
 
@@ -34,10 +52,13 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
     resp.json
   end
 
-  # Mails about one ticket: every ticket / comment subject names "#<ident>"
-  # (the digit guard keeps TEAM-1 from matching TEAM-12)
-  def mails_about(ident)
-    mails_to(recipient.email).select { |m| m.subject.match?(/##{Regexp.escape(ident)}(?!\d)/) }
+  # Mails about one ticket: every ticket / comment subject names the bare
+  # ident ("ISSUE-12" — the "#" was dropped from idents), as a reference of
+  # its own: the shared boundaries keep ISSUE-1 from matching ISSUE-12 or
+  # XISSUE-1. to: the mailbox, the recipient by default
+  def mails_about(ident, to: recipient.email)
+    pattern = /#{Gitskiff::Regex::TICKET_IDENT_REF_BEFORE}#{Regexp.escape(ident)}#{Gitskiff::Regex::TICKET_IDENT_REF_AFTER}/
+    mails_to(to).select { |m| m.subject.match?(pattern) }
   end
 
   # [site] subject prefix, HTML + text parts, a link to the resource,
@@ -59,7 +80,7 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
   def test_ticket_created_mails_the_assignee
     ticket = create_ticket_via_api(assignee_id: recipient.id)
 
-    mail = assert_mail_delivered(to: recipient.email, subject_includes: "##{ticket['ident']}")
+    mail = assert_mail_delivered(to: recipient.email, subject_includes: ticket['ident'])
     assert_includes mail.subject, ticket['title']
     assert_notification_mail(mail, ticket)
   end
@@ -69,7 +90,7 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
     resp = api_patch("#{team_base}/tickets/#{ticket['ident']}", { assignee_id: recipient.id })
     assert_status 200, resp
 
-    mail = assert_mail_delivered(to: recipient.email, subject_includes: "##{ticket['ident']}")
+    mail = assert_mail_delivered(to: recipient.email, subject_includes: ticket['ident'])
     assert_notification_mail(mail, ticket)
   end
 
@@ -92,7 +113,7 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
     ticket = create_ticket_via_api(assignee_id: recipient.id)
 
     refute_empty mails_about(ticket['ident']), 'the assignee was not mailed at all'
-    own = mails_to(alice.email).select { |m| m.subject.match?(/##{Regexp.escape(ticket['ident'])}(?!\d)/) }
+    own = mails_about(ticket['ident'], to: alice.email)
     assert_empty own, 'the actor was mailed about their own action'
   end
 
@@ -108,7 +129,7 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
                     { body: "@#{recipient.username} please take a look #{marker}" })
     assert_status 201, resp
 
-    mail = assert_mail_delivered(to: recipient.email, subject_includes: "##{issue['ident']}")
+    mail = assert_mail_delivered(to: recipient.email, subject_includes: issue['ident'])
     assert_includes mail.text_part.decoded, marker, 'mail does not quote the comment'
     assert_notification_mail(mail, issue)
   end
@@ -150,7 +171,7 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
   end
 
   def mention_mails(user, issue)
-    mails_to(user.email).select { |m| m.subject.match?(/##{Regexp.escape(issue['ident'])}(?!\d)/) }
+    mails_about(issue['ident'], to: user.email)
   end
 
   # The mentions of a new comment are frozen in its event and recorded; an edit
@@ -207,7 +228,7 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
   # GET only (the confirmation page): a POST would really unsubscribe
   def test_unsubscribe_link_opens_the_confirmation_page
     ticket = create_ticket_via_api(assignee_id: recipient.id)
-    mail = assert_mail_delivered(to: recipient.email, subject_includes: "##{ticket['ident']}")
+    mail = assert_mail_delivered(to: recipient.email, subject_includes: ticket['ident'])
     link = mail['List-Unsubscribe'].to_s.delete_prefix('<').delete_suffix('>')
 
     get URI(link).path
@@ -230,10 +251,10 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
       assert_status 201, resp
       resp.json
     end
-    about = ->(ticket) { mails_to(subscriber.email).select { |m| m.subject.match?(/##{Regexp.escape(ticket['ident'])}(?!\d)/) } }
+    about = ->(ticket) { mails_about(ticket['ident'], to: subscriber.email) }
 
     first = create.call(assignee_id: subscriber.id)
-    mail = assert_mail_delivered(to: subscriber.email, subject_includes: "##{first['ident']}")
+    mail = assert_mail_delivered(to: subscriber.email, subject_includes: first['ident'])
     path = URI(mail['List-Unsubscribe'].to_s.delete_prefix('<').delete_suffix('>')).path
 
     post path

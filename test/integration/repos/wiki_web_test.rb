@@ -10,7 +10,7 @@ require_relative '../../test_helper'
 # repository member, refused like outsider, who is no team member at all.
 class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:repo) do
-    IntegrationTests::Fixtures.create_repo(demo_team, path: 'repo-wiki-web', user: administrator)
+    IntegrationTests::Fixtures.create_repo(demo_team, path: 'repo-wiki-web', user: alice)
   end
   # A page every case can read; write cases only touch pages they create
   shared_fixture(:home) do
@@ -76,7 +76,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
   # on a repo that has never had a wiki page.
   def test_init_creates_the_wiki_space_and_home_page
     fresh = IntegrationTests::Fixtures.create_repo(demo_team, path: "repo-wiki-web-init-#{SecureRandom.hex(3)}",
-                                                          user: administrator)
+                                                          user: alice)
     assert_nil fresh.wiki_space
     fresh_base = "/#{fresh.path_with_namespace}"
 
@@ -168,7 +168,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
   def test_viewers_write_nothing_and_developers_edit_only_their_own_pages
     home
     other = IntegrationTests::Fixtures.wiki_page(repo, title: "itest-other-#{SecureRandom.hex(3)}",
-                                                 content: 'itest other page', user: administrator)
+                                                 content: 'itest other page', user: alice)
     viewer_grant = IntegrationTests::Fixtures.create_user('itest-wiki-viewer-grant')
     repo.repo_members.create!(user: viewer_grant, access_level: :reader, invited_by: administrator)
 

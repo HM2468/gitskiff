@@ -34,13 +34,18 @@ class PullRequestReviewVerdictsIntegrationTest < IntegrationTests::TestCase
     Repos::PullRequests::ReviewSubmitService.new(pull.repo, user, pull.reload).call(event:, body:, head_sha:)
   end
 
-  # A new commit on the source branch, then the push pipeline's diff reload
+  # A new commit on the source branch, then the refresh the push receipt
+  # schedules (PullRequest::UpdateJob → RefreshService): it moves the pull
+  # head first (fetch_ref!) and reloads the diffs after, so the verdicts are
+  # computed against the new head. ReloadDiffsService alone would compare the
+  # stale pull head and leave the approval counting.
   def push(pull)
-    IntegrationTests::Fixtures.commit(
+    old_head = pull.repo.repository.find_branch(pull.source_branch).target
+    new_head = IntegrationTests::Fixtures.commit(
       pull.repo, branch: pull.source_branch, user: alice, message: 'itest: new commit',
       files: [ { method: 'add', path: "itest/push-#{SecureRandom.hex(3)}.md", content: "pushed\n" } ]
     )
-    Repos::PullRequests::ReloadDiffsService.new(pull, alice.id).call
+    PullRequest::UpdateJob.perform_now(pull.repo_id, alice.id, old_head, new_head.id, "refs/heads/#{pull.source_branch}")
     pull.reload
   end
 
