@@ -2654,7 +2654,7 @@ en:
             ticket_delete: Delete
             ticket_edit: Edit
             ticket_read: Read
-            ticket_unlink: Link to or unlink from the repository
+            ticket_unlink: Link to repository
             transfer: Transfer
             visibility: Change visibility
             wiki_create: Create pages

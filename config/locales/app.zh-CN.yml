@@ -2406,7 +2406,7 @@ zh-CN:
             ticket_delete: 删除
             ticket_edit: 编辑
             ticket_read: 阅读
-            ticket_unlink: 关联或取消关联仓库
+            ticket_unlink: 关联仓库
             transfer: 转让
             visibility: 修改可见性
             wiki_create: 创建页面
