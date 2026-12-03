@@ -2347,19 +2347,62 @@ zh-CN:
         save_success: 只读路径已添加。
         title: 只读文件
       roles:
-        held_by_many: 拥有此角色的团队角色：%{roles}。
-        held_by_none: 没有团队角色拥有此角色，可在成员管理页直接授予。
-        held_by_one: 拥有此角色的团队角色：%{role}。
-        levels:
-          admin: 包含仓库维护者的全部权限，另可进入全部设置页——基本设置、成员管理（最高授予仓库维护者）、Webhook、部署公钥、LFS 文件、推送规则、保护分支——更改仓库可见性、归档仓库，并在没有保护规则时直接推送到默认分支。
-          denier: 没有仓库访问权限。不是仓库成员——私有仓库及其合并请求、维基均不可见，公开仓库与任何人一样可读；团队的工作项仍可读。
-          developer: 向非保护分支推送，创建分支和标签，创建并评审合并请求，创建维基页面并编辑自己创建的页面，创建发行版并编辑自己创建的发行版，删除任意标签。
-          maintainer: 包含仓库开发者的全部权限，另可编辑和关闭其他成员的合并请求、删除其评论、编辑任意维基页面和发行版，并向保护分支推送或合并（仍受保护分支规则约束）。
-          owner: 包含仓库管理者的全部权限，另可删除、清空、转移仓库，并在成员管理页授予仓库管理者和仓库拥有者。
-          reader: 浏览代码、维基、发行版、合并请求和工作项，并发表评论。
-        levels_title: 仓库角色
-        subtitle: 每位成员在仓库中拥有以下角色之一，上级角色包含下级角色的全部权限。
-        team_hint: 团队成员不在成员管理页中列出：他们在本仓库中的角色来自所持团队角色的仓库角色，直接授权只会提高、不会降低这一角色。如需调整团队成员的仓库权限，请修改其团队角色。
+        matrix:
+          action: 操作
+          cells:
+            allowed: 允许
+            any_level: 任意角色
+            not_allowed: 不允许
+            own: 仅自己的
+            reviewer: 作为评审人
+            up_to_maintainer: 最高到仓库维护者
+          groups:
+            browse: 浏览
+            code: 代码
+            comments: 评论
+            danger_zone: 危险操作
+            issues: 议题
+            pull_requests: 合并请求
+            releases: 发行版
+            settings: 设置
+            tickets: 工作项
+            wiki: 维基
+          legend:
+            own: 仅自己的——限于自己创建的内容；合并请求还须仍可阅读该仓库
+            reviewer: 作为评审人——仅在被指派为评审人、且合并请求处于打开状态并非自己创建时
+          notes:
+            browse: 公开仓库任何人都可以阅读，无需登录。
+            issue_read: 公开仓库任何人都可以阅读议题。
+            pull_request_merge: 目标分支受保护时，由其保护规则决定。
+            pull_request_open: 公开仓库任何已登录用户都可以。
+            push: 包括默认分支，只受保护分支规则约束；已归档的仓库不能推送。
+            tickets: 工作项属于团队而非仓库：团队成员能对工作项做什么，取决于其团队角色的工作项权限，在每个仓库中都一样。仓库角色只是让直接成员可以阅读绑定到本仓库的工作项。
+          rows:
+            archive: 归档仓库
+            browse: 浏览和克隆代码
+            clear: 清空仓库
+            comment: 发表评论
+            comment_delete: 删除任何人的评论
+            delete: 删除仓库
+            issue_create: 创建议题
+            issue_delete: 删除任何人的议题
+            issue_edit: 编辑议题
+            issue_read: 阅读议题
+            members: 添加成员、修改成员角色
+            pull_request_dismiss: 撤销任何人的评审结果
+            pull_request_edit: 编辑或关闭任何人的合并请求
+            pull_request_merge: 执行合并
+            pull_request_open: 创建合并请求
+            pull_request_review: 评审合并请求
+            push: 推送分支和标签
+            read: 阅读维基、发行版和合并请求
+            release_create: 创建发行版
+            release_edit: 编辑或删除任意发行版
+            settings_pages: 仓库设置
+            transfer: 转让仓库
+            visibility: 修改可见性
+            wiki_create: 创建维基页面
+            wiki_edit: 编辑或删除任意维基页面
         title: 角色与权限
       web_hooks:
         active_label: 启用

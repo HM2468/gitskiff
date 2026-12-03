@@ -2584,38 +2584,68 @@ en:
         save_success: Readonly path added.
         title: Readonly Files
       roles:
-        held_by_many: Held by the team %{roles} roles.
-        held_by_none: No team role grants it; it can be granted directly on the members
-          page.
-        held_by_one: Held by the team %{role} role.
-        levels:
-          admin: Everything of Repo Maintainer, plus every settings page — settings,
-            members (granting up to Repo Maintainer), webhooks, deploy keys, LFS files,
-            push rules, branch protection — changing the visibility and archiving
-            the repository, and pushing to the default branch when no protection rule
-            covers it.
-          denier: No repository access. Not a repository member — a private repository,
-            its pull requests and its wiki stay hidden, a public one reads like anyone's;
-            the team's tickets stay readable.
-          developer: Push to unprotected branches, create branches and tags, open
-            and review pull requests, create wiki pages and edit their own, create
-            releases and edit their own, delete any tag.
-          maintainer: Everything of Repo Developer, plus editing and closing other
-            members' pull requests, deleting their comments, editing every wiki page
-            and release, and merging into protected branches (subject to the branch
-            protection rules).
-          owner: Everything of Repo Admin, plus deleting, clearing and transferring
-            the repository, and granting Repo Admin and Repo Owner on the members
-            page.
-          reader: Read the code, the wiki, releases, pull requests and tickets, and
-            comment on them.
-        levels_title: Repository roles
-        subtitle: Every member holds one of these roles in the repository. The higher
-          roles include everything the roles below them allow.
-        team_hint: 'Team members are not listed on the members page: each of them
-          acts in this repository by the repository role their team role holds, and
-          a direct grant can only raise that role, never lower it. To change a team
-          member''s access, change their team role.'
+        matrix:
+          action: Actions
+          cells:
+            allowed: Allowed
+            any_level: Any role
+            not_allowed: Not allowed
+            own: Own
+            reviewer: As reviewer
+            up_to_maintainer: Up to Maintainer
+          groups:
+            browse: Browse
+            code: Code
+            comments: Comments
+            danger_zone: Danger Zone
+            issues: Issues
+            pull_requests: Pull requests
+            releases: Releases
+            settings: Settings
+            tickets: Tickets
+            wiki: Wiki
+          legend:
+            own: Own — only the ones they created themselves; a pull request only
+              while they can still read the repository
+            reviewer: As reviewer — assigned reviewers only, on an open pull request
+              that is not their own
+          notes:
+            browse: Anyone can read a public repository, signed in or not.
+            issue_read: Anyone can read the issues of a public repository.
+            pull_request_merge: A protected target branch follows its protection rules.
+            pull_request_open: Anyone signed in on a public repository.
+            push: The default branch included; branch protection rules are the only
+              constraint. Never on an archived repository.
+            tickets: 'Tickets belong to the team, not to the repository: what a team
+              member may do with them follows the ticket permissions of their team
+              role, the same in every repository. The repository role only lets direct
+              members read the tickets bound to this repository.'
+          rows:
+            archive: Archive the repository
+            browse: Browse and clone the code
+            clear: Clear the repository
+            comment: Comment
+            comment_delete: Delete anyone's comment
+            delete: Delete the repository
+            issue_create: Create issues
+            issue_delete: Delete anyone's issue
+            issue_edit: Edit issues
+            issue_read: Read issues
+            members: Add members and change their roles
+            pull_request_dismiss: Dismiss anyone's review verdict
+            pull_request_edit: Edit or close anyone's pull request
+            pull_request_merge: Merge a pull request
+            pull_request_open: Open a pull request
+            pull_request_review: Review a pull request
+            push: Push branches and tags
+            read: Read the wiki, releases and pull requests
+            release_create: Create releases
+            release_edit: Edit or delete any release
+            settings_pages: Repository setting
+            transfer: Transfer the repository
+            visibility: Change visibility
+            wiki_create: Create wiki pages
+            wiki_edit: Edit or delete any wiki page
         title: Roles and permissions
       web_hooks:
         active_label: Active

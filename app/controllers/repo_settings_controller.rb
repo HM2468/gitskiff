@@ -51,13 +51,10 @@ class RepoSettingsController < RepoResourceController
   end
 
   # GET /:namespace/:repo_path/settings/members/roles
-  # The reference page behind the members page: what each repository role
-  # grants and, for a team repository, which role each team role translates
-  # into.
+  # The reference page behind the members page: the permission matrix of the
+  # repository roles (RepoRoleMatrix). Which team role holds which repository
+  # role is the team roles page's to show.
   def roles
-    return unless @repo.team_scoped?
-
-    @team_roles = @repo.team.available_roles.ladder_order
   end
 
   # GET /:namespace/:repo_path/settings/member_candidates

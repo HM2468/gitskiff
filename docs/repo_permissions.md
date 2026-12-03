@@ -31,11 +31,12 @@ A team role grants repository access **as one of the six tiers, as a
 whole**: it picks a tier that applies to every repository of the team, never
 single actions — repository permissions are handed to the repository role in
 one package and are not refined inside the team role. The team role page
-names and describes the six tiers exactly like the repository roles page
-(both read `repos.settings.members.access_levels.*` and
-`repos.settings.roles.levels.*`); the fine-grained rules live with the
-repository role. The role form picks the tier from a dropdown of the six
-levels — posted as `team_role[repo_access_level]` and validated against
+names the six tiers exactly like the repository roles page (both read
+`repos.settings.members.access_levels.*`); the fine-grained rules live with
+the repository role and are shown as a permission matrix on the repository
+roles page (`RepoRoleMatrix`, `repos.settings.roles.matrix.*`). The role
+form picks the tier from a dropdown of the six levels — posted as
+`team_role[repo_access_level]` and validated against
 `TeamRole::REPO_LEVELS`; a new role starts at Repo Denier.
 
 The builtin team roles hold these repository roles:

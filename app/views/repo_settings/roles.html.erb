@@ -2,68 +2,91 @@
 <% content_for :title, t('repos.settings.roles.title') %>
 <% content_for :full_width_main, "1" %>
 
-<% members_path = repo_settings_members_path(params[:namespace], params[:repo_path]) %>
-<% team_roles  = @team_roles.to_a %>
-<%# Team roles grouped by the repository tier they hold (Repo Denier = 0) %>
-<% roles_by_level = team_roles.group_by { |role| team_role_repo_level(role) } %>
+<% columns = RepoRoleMatrix.columns %>
+<% colspan = columns.size + 1 %>
 
 <div class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
   <div class="w-full">
     <main class="flex-1 min-w-0">
 
-      <div class="mb-6 flex flex-wrap items-center gap-3">
-        <div class="min-w-0 flex-1">
-          <h2 class="page-title mb-2"><%= t('repos.settings.roles.title') %></h2>
-          <p class="text-sm text-gray-500"><%= t('repos.settings.roles.subtitle') %></p>
-        </div>
-        <%= link_to members_path, class: 'btn btn-secondary btn-sm flex-shrink-0 gap-1.5' do %>
+      <%# One row, no wrap: the title shrinks and breaks, the Back button stays
+          beside it at the row's center (the team role pages' header) %>
+      <div class="mb-6 flex items-center gap-3">
+        <h2 class="page-title min-w-0 break-words"><%= t('repos.settings.roles.title') %></h2>
+        <%= link_to repo_settings_members_path(params[:namespace], params[:repo_path]),
+              class: 'btn btn-secondary btn-sm ml-auto flex-shrink-0 gap-1.5' do %>
           <%= remix_icon(:arrow_left, extra_class: 'text-sm') %>
           <%= t('common.back') %>
         <% end %>
       </div>
 
-      <%# Repository roles, highest first: each includes the roles below it.
-          On a team repository every description ends with the team roles
-          that translate into it, so the mapping reads inside the role. %>
+      <%# The permission matrix (RepoRoleMatrix): the six repository roles as
+          columns, highest first, Repo Denier a dash in every row; the tickets
+          group is a team repository's, a personal repository gets its issues
+          instead. Which team role holds which repository role is the team
+          roles page's to show. %>
       <section>
-        <h3 class="section-title mb-3"><%= t('repos.settings.roles.levels_title') %></h3>
-
-        <ul class="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
-          <% RepoMember.access_levels.sort_by { |_, level| -level }.each do |key, level| %>
-            <% mapped = roles_by_level.fetch(level, []) %>
-            <li class="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:gap-6">
-              <span class="w-28 flex-shrink-0 text-sm font-semibold text-gray-900">
-                <%= t("repos.settings.members.access_levels.#{key}") %>
-              </span>
-              <%# What the role allows, then on its own line which team roles hold it %>
-              <div class="min-w-0 flex-1 text-sm break-words">
-                <p class="text-gray-700"><%= t("repos.settings.roles.levels.#{key}") %></p>
-                <%# The mapping line stands out in one accent color whatever the role %>
-                <% if team_roles.any? %>
-                  <% if mapped.empty? %>
-                    <p class="mt-1 text-gray-400"><%= t('repos.settings.roles.held_by_none') %></p>
-                  <% else %>
-                    <p class="mt-1 text-amber-700">
-                      <% if mapped.one? %>
-                        <%= t('repos.settings.roles.held_by_one', role: team_role_display_name(mapped.first)) %>
-                      <% else %>
-                        <%= t('repos.settings.roles.held_by_many',
-                              roles: mapped.map { |role| team_role_display_name(role) }.to_sentence) %>
-                      <% end %>
-                    </p>
-                  <% end %>
+        <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-gray-50">
+                <th scope="col" class="min-w-56 px-4 py-3 text-left font-semibold text-gray-900">
+                  <%= t('repos.settings.roles.matrix.action') %>
+                </th>
+                <% columns.each do |key, _level| %>
+                  <th scope="col" class="w-36 min-w-36 px-3 py-3 text-center font-semibold text-gray-900">
+                    <%= t("repos.settings.members.access_levels.#{key}") %>
+                  </th>
                 <% end %>
-              </div>
-            </li>
-          <% end %>
-        </ul>
+              </tr>
+            </thead>
 
-        <% if team_roles.any? %>
-          <%# How team members act here (the Repo Denier row above names the team roles without access) %>
-          <%= render 'shared/info_banner', full_width: true, extra_class: 'mt-4' do %>
-            <p><%= t('repos.settings.roles.team_hint') %></p>
-          <% end %>
-        <% end %>
+            <tbody class="divide-y divide-gray-100">
+              <% RepoRoleMatrix.groups(@repo.team_scoped?).each do |group| %>
+                <tr>
+                  <th scope="rowgroup" colspan="<%= colspan %>" class="bg-gray-50 px-4 py-2 text-left font-semibold text-gray-700">
+                    <%= t("repos.settings.roles.matrix.groups.#{group[:group]}") %>
+                  </th>
+                </tr>
+                <% if group[:rows] %>
+                  <% group[:rows].each do |row| %>
+                    <tr>
+                      <th scope="row" class="px-4 py-2.5 text-left font-normal text-gray-700">
+                        <span class="block"><%= t("repos.settings.roles.matrix.rows.#{row[:key]}") %></span>
+                        <%# The row's conditions sit under its label %>
+                        <% if row[:note] %>
+                          <span class="mt-0.5 block text-xs font-normal text-gray-500"><%= t("repos.settings.roles.matrix.notes.#{row[:note]}") %></span>
+                        <% end %>
+                      </th>
+                      <%# Cells are in column order (RepoRoleMatrix) %>
+                      <% row[:cells].each do |value| %>
+                        <td class="px-3 py-2.5 text-center"><%= repo_role_matrix_cell(value) %></td>
+                      <% end %>
+                    </tr>
+                  <% end %>
+                <% else %>
+                  <%# A group the repository role does not decide: one note spanning the table %>
+                  <tr>
+                    <td colspan="<%= colspan %>" class="px-4 py-3 text-gray-700">
+                      <%= t("repos.settings.roles.matrix.notes.#{group[:note]}") %>
+                    </td>
+                  </tr>
+                <% end %>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+        <%# How to read the cells %>
+        <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-gray-500">
+          <li class="inline-flex items-center gap-1">
+            <span class="text-(--color-primary)"><%= remix_icon(:check, extra_class: 'text-sm') %></span>
+            <%= t('repos.settings.roles.matrix.cells.allowed') %>
+          </li>
+          <li class="inline-flex items-center gap-1"><span class="text-gray-500">—</span><%= t('repos.settings.roles.matrix.cells.not_allowed') %></li>
+          <li><%= t('repos.settings.roles.matrix.legend.own') %></li>
+          <li><%= t('repos.settings.roles.matrix.legend.reviewer') %></li>
+        </ul>
       </section>
 
     </main>
