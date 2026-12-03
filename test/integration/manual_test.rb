@@ -1,0 +1,61 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+
+# The user manual (Manual): every page renders in both locales, the mid bar
+# lists them all, and an article reads the same in both — the same sections,
+# block types in the same order and table shapes — so neither language can
+# drift from the other.
+class ManualIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:reader) { IntegrationTests::Fixtures.create_user('itest-manual') }
+
+  teardown { Users::LocaleService.new(reader.id).set('en') }
+
+  def manual_path(doc = nil) = "/#{reader.username}/home/manual#{"/#{doc}" if doc}"
+
+  def test_every_page_renders_in_both_locales
+    sign_in reader
+    %w[en zh-CN].each do |locale|
+      Users::LocaleService.new(reader.id).set(locale)
+      Manual.pages.each do |page|
+        get manual_path(page[:key])
+        assert_response :success, "#{page[:key]} (#{locale})"
+        assert_includes response.body, I18n.t("manuals.#{page[:key]}.title", locale:)
+      end
+    end
+  end
+
+  def test_the_mid_bar_lists_every_page
+    sign_in reader
+    get manual_path
+    assert_response :success
+    Manual.pages.each do |page|
+      assert_select "nav.mid-bar-tabs a[href='#{manual_path(page[:key])}']", 1, "#{page[:key]} in the table of contents"
+    end
+    Manual::GROUPS.each { |group| assert_includes response.body, I18n.t("manuals.groups.#{group[:group]}") }
+  end
+
+  def test_articles_have_the_same_shape_in_both_locales
+    Manual.pages.reject { |page| page[:partial] }.each do |page|
+      en, zh = %i[en zh-CN].map { |locale| I18n.t("manuals.#{page[:key]}", locale:) }
+      assert en[:sections].present?, "#{page[:key]} has sections"
+      assert_equal shape(en), shape(zh), "#{page[:key]}: the Chinese article mirrors the English one"
+    end
+  end
+
+  private
+
+  # Per section the block types, a list's length and a table's column counts
+  def shape(article)
+    article[:sections].map do |section|
+      section[:blocks].map do |block|
+        type = (block.keys & Manual::ARTICLE_BLOCKS).sole
+        case type
+        when :ul    then [ type, block[:ul].size ]
+        when :table then [ type, block[:table][:head].size, block[:table][:rows].map(&:size) ]
+        else [ type ]
+        end
+      end
+    end
+  end
+end

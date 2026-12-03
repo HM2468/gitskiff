@@ -1,0 +1,53 @@
+<%# A manual article (Manual): title, intro and sections of blocks, all from
+    manuals.<key> in config/locales/manuals.*.yml. One block is a hash with
+    one of the Manual::ARTICLE_BLOCKS keys. %>
+<% article = t("manuals.#{@manual_page[:key]}") %>
+
+<div class="max-w-4xl">
+  <h2 class="page-title break-words"><%= article[:title] %></h2>
+  <% if article[:intro].present? %>
+    <p class="mt-2 text-sm leading-6 text-gray-600"><%= manual_inline(article[:intro]) %></p>
+  <% end %>
+
+  <% Array(article[:sections]).each_with_index do |section, index| %>
+    <section id="section-<%= index + 1 %>" class="mt-8 space-y-3">
+      <h3 class="section-title break-words"><%= section[:title] %></h3>
+      <% Array(section[:blocks]).each do |block| %>
+        <% if block.key?(:p) %>
+          <p class="text-sm leading-6 text-gray-700"><%= manual_inline(block[:p]) %></p>
+        <% elsif block.key?(:ul) %>
+          <ul class="list-disc space-y-1 pl-5 text-sm leading-6 text-gray-700">
+            <% Array(block[:ul]).each do |item| %>
+              <li><%= manual_inline(item) %></li>
+            <% end %>
+          </ul>
+        <% elsif block.key?(:table) %>
+          <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-gray-50">
+                  <% Array(block.dig(:table, :head)).each do |cell| %>
+                    <th scope="col" class="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500"><%= manual_inline(cell) %></th>
+                  <% end %>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                <% Array(block.dig(:table, :rows)).each do |row| %>
+                  <tr>
+                    <% Array(row).each_with_index do |cell, column| %>
+                      <td class="px-4 py-2.5 align-top leading-6 <%= column.zero? ? 'font-medium text-gray-900' : 'text-gray-700' %>"><%= manual_inline(cell) %></td>
+                    <% end %>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% elsif block.key?(:code) %>
+          <%= render 'shared/code_block', code: block[:code], label: block[:label].presence || 'text' %>
+        <% elsif block.key?(:note) %>
+          <%= render 'shared/info_banner', message: manual_inline(block[:note]), full_width: true %>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

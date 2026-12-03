@@ -114,6 +114,7 @@ module IntegrationPlan
           integration/repos/issues_web_test.rb
           integration/repos/settings_web_test.rb
           integration/accounts/home_pages_test.rb
+          integration/manual_test.rb
           integration/accounts/events_feed_test.rb
           integration/repos/code_pages_test.rb
           models/sprint_test.rb

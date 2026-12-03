@@ -1,8 +1,125 @@
 ---
 zh-CN:
   manuals:
+    branch_protection:
+      intro: 保护分支策略决定谁能向它覆盖的分支推送，以及谁能把合并请求合并进去。策略在仓库设置的<strong>保护分支</strong>页面管理（仓库管理者及以上）。
+      sections:
+      - title: 策略覆盖哪些分支
+        blocks:
+        - p: 策略用以下四种方式之一指定目标分支。一个分支被多条策略覆盖时，由最具体的目标决定：
+        - table:
+            head:
+            - 匹配类型
+            - 匹配
+            - 优先级
+            rows:
+            - - 精确匹配
+              - 一个分支名，例如 <code>main</code>
+              - 1，最高
+            - - 前缀匹配
+              - 以它开头的分支名，例如 <code>release/</code>
+              - 2，前缀越长越优先
+            - - Glob 匹配
+              - 通配模式，例如 <code>feature/*</code>
+              - 3，模式越具体越优先
+            - - 默认
+              - 所有分支
+              - 4，最低
+        - p: 例外指定单个分支：<strong>排除分支</strong>跳过本策略，继续匹配下一条策略；<strong>不保护分支</strong>保持不受保护；<strong>只读分支</strong>拒绝一切推送。
+      - title: 推送
+        blocks:
+        - table:
+            head:
+            - 推送权限
+            - 谁能推送
+            rows:
+            - - 无人
+              - 任何人都不能，只能通过合并请求进入该分支
+            - - 仓库所有者
+              - 仓库拥有者
+            - - 仓库管理员
+              - 仓库管理者及以上
+            - - 维护者
+              - 仓库维护者及以上
+            - - 开发者
+              - 仓库开发者及以上
+            - - 指定用户
+              - 只有策略中列出的用户
+        - p: 在网页上进行的合并和编辑，持有合并权限也可以通过。只读分支不接受任何改动。
+      - title: 合并合并请求
+        blocks:
+        - ul:
+          - "<strong>合并权限</strong>：档位与推送相同，但没有「无人」。"
+          - "<strong>所需审核人数</strong>：合并请求需要多少个批准（见<strong>合并请求评审</strong>）。"
+          - "<strong>要求状态检查通过</strong>：必须先通过的 CI 检查。"
+          - "<strong>要求所有讨论已解决</strong>：合并请求的所有讨论都必须先解决。"
+          - 目标是只读分支的合并请求不能合并。
+      title: 保护分支
+    bulk_pushes:
+      intro: 一次推送同时改动很多分支或标签（默认 10 个及以上）时，会作为一次批量推送处理，避免刷屏动态、通知和 webhook。
+      sections:
+      - title: 有哪些不同
+        blocks:
+        - table:
+            head:
+            - ''
+            - 改动 1–9 个分支和标签
+            - 10 个及以上
+            rows:
+            - - 分支和标签
+              - 正常更新
+              - 正常更新
+            - - 动态
+              - 每个分支或标签一条
+              - 一条汇总
+            - - 由动态产生的通知
+              - 每条动态一条
+              - 汇总一条
+            - - push webhook
+              - 发送
+              - 不发送
+            - - CI、合并请求刷新、统计
+              - 照常执行
+              - 照常执行，批量处理
+        - p: 保护分支和推送规则照常检查批量推送中的每个分支和标签。
+      - title: 阈值
+        blocks:
+        - p: 由系统管理员在<strong>系统设置 → 上限 → 批量推送 Ref 阈值</strong>中设置。
+      title: 批量推送
     groups:
+      code: 代码
+      integrations: 集成
       permissions: 权限
+      tickets: 工作项与迭代
+    pull_request_reviews:
+      intro: 评审结论根据提交的评审自动得出，没有人能手动设置，评审提交后也不会被修改。
+      sections:
+      - title: 谁来评审
+        blocks:
+        - ul:
+          - 只有被指派的评审人能批准或要求修改，合并请求的作者不能评审自己的合并请求，并且只能在合并请求打开时评审。评审需要仓库开发者及以上。
+          - 仓库 CODEOWNERS 规则匹配到的代码所有者会被自动指派为评审人，且不能被移除。
+      - title: 结论怎么计算
+        blocks:
+        - ul:
+          - 评审人的结论是他最近一次<strong>批准</strong>或<strong>要求修改</strong>。只发表评论的评审不改变结论：批准后再评论，仍然算批准。
+          - 被移除的评审人的评审仍留在时间线上，但不再计入。
+          - 开启<strong>新提交后需要重新评审</strong>（功能开关，默认关闭）时，结论只对给出时的提交有效：有新的推送后，所有评审人回到未评审。
+          - 评审期间如果有新提交，GitSkiff 会请你确认是否对最新提交给出结论。
+      - title: 撤销结论
+        blocks:
+        - p: 评审人可以撤销自己的结论，仓库管理者可以撤销任何人的结论。被撤销的评审仍留在时间线上，并标记为已撤销。
+      - title: 合并前需要满足
+        blocks:
+        - ul:
+          - 没有任何评审人保持「要求修改」：只要有一个，不论有多少批准都不能合并。
+          - 批准数达到目标分支保护策略要求的人数。
+          - 所有代码所有者评审人都已批准。
+          - 要求的状态检查已通过；策略要求时，所有讨论都已解决。
+          - 合并请求不是草稿，没有冲突，它依赖的合并请求都已合并。
+          - 执行合并的人持有目标分支的合并权限；未保护的分支需要仓库开发者。
+        - note: 开启重新评审时，批准必须针对正要合并的那个提交，所以合并前刚推送的新提交不能沿用旧的批准。
+      title: 合并请求评审
     repo_roles:
       kinds:
         personal: 个人仓库
@@ -68,3 +185,324 @@ zh-CN:
           wiki_edit: 编辑或删除页面
       title: 仓库角色
       your_role: 高亮的一列是你在来源仓库中的角色：%{role}。
+    sprints:
+      intro: 迭代把团队一段时间内的工作项组织在一起。只有拥有迭代权限的人点击<strong>开始</strong>、<strong>完成</strong>或<strong>重新打开</strong>时，迭代状态才会改变，日期本身不会改变状态。
+      sections:
+      - title: 状态
+        blocks:
+        - table:
+            head:
+            - 状态
+            - 如何进入
+            - 含义
+            rows:
+            - - 计划中
+              - 新建迭代
+              - 可以把工作项规划进来
+            - - 进行中
+              - "<strong>开始</strong>，或<strong>重新打开</strong>已完成的迭代"
+              - 正在进行；可以同时有多个进行中的迭代
+            - - 已完成
+              - "<strong>完成</strong>"
+              - 冻结：不能再加入工作项，也不再出现在规划页面
+        - p: 到了开始或结束日期不会发生任何变化：日期只用于列表排序和下面的截止日期。重新打开迭代不会把完成时结转出去的工作项带回来。
+      - title: 完成迭代
+        blocks:
+        - ul:
+          - 未完成的工作项（未开始或推进中）转入你选择的某个计划中的迭代，或回到待办列表。
+          - 已解决和已拒绝的工作项留在已完成的迭代中。
+      - title: 截止日期跟随迭代
+        blocks:
+        - ul:
+          - 工作项在一个有结束日期的迭代中时，它的截止日期就是迭代的结束日期（当天结束时），不能手动修改。
+          - 修改迭代的结束日期，会同步移动其中所有工作项的截止日期；晚于新截止日期的计划开始日期和实际开始日期会被清空。
+          - 工作项离开迭代（移回待办、迭代被删除、或完成时没有结转）后，保留原截止日期，并可以重新编辑。
+          - 没有结束日期的迭代不管理截止日期。
+      - title: 哪些工作项可以加入
+        blocks:
+        - p: 只有迭代所属团队的工作项；个人仓库的议题不能加入迭代，已完成的迭代也不接受新的工作项。
+      title: 迭代
+    team_roles:
+      intro: 团队成员不需要逐个加入团队的仓库：成员的团队角色对应一个仓库角色，作用于团队的全部仓库。
+      sections:
+      - title: 一个团队角色对应一个仓库角色
+        blocks:
+        - p: 每个团队角色对应<strong>仓库角色</strong>页面中的一个仓库角色。内置团队角色的对应关系：
+        - table:
+            head:
+            - 团队角色
+            - 仓库角色
+            rows:
+            - - 所有者
+              - 仓库拥有者
+            - - 管理员
+              - 仓库管理者
+            - - 技术负责人
+              - 仓库维护者
+            - - 开发者
+              - 仓库开发者
+            - - 成员
+              - 仓库浏览者
+            - - 外包
+              - 无权限
+        - p: 自定义团队角色可以在团队角色页面选择其中任意一个。
+      - title: 在单个仓库上给成员更高的权限
+        blocks:
+        - ul:
+          - 在仓库的成员页面，以更高的仓库角色添加这位团队成员。在这个仓库上，他取两者中较高的一个；在其他仓库上仍按团队角色。
+          - 单独授权只能提升：不高于团队角色所给级别的授权会被拒绝。要限制某位成员，请修改他的团队角色。
+          - 之后团队角色升到不低于授权的级别时，成员页会把这条授权标记为<strong>已被团队角色覆盖</strong>。此时它不生效；团队角色降级后会重新生效。
+          - 团队之外的人只能通过这种授权访问仓库。
+      - title: 谁能授予什么
+        blocks:
+        - ul:
+          - 仓库管理者最高授予仓库维护者，不能修改或移除其他仓库管理者的授权。
+          - 仓库拥有者可以授予任意角色，包括仓库拥有者。
+          - 每个人都可以移除自己的授权。
+      - title: 团队级操作只看团队角色
+        blocks:
+        - ul:
+          - 在团队中创建仓库，需要团队角色至少对应仓库开发者；创建公开仓库，需要至少对应仓库管理者。
+          - 创建团队仓库不会给创建者额外的权限：他仍按团队角色。删除、清空和转让团队仓库属于仓库拥有者，也就是团队的「所有者」角色。
+          - 单个仓库上的授权不会提升团队本身的任何操作权限。
+      - title: 成员变动时
+        blocks:
+        - ul:
+          - 被团队锁定的成员对团队仓库来说等同于陌生人：私有仓库上没有任何权限，公开仓库上只有所有已登录用户都有的权限，有授权也一样。
+          - 成员被移出团队后，失去在团队仓库上的全部授权。
+          - 把仓库转让给其他团队或个人时，仓库的全部成员都会被移除。转入团队后，所有人按团队角色；转为个人仓库后，由新的所有者拥有。
+      title: 团队角色与仓库权限
+    tickets:
+      intro: 团队的工作项属于团队。每个工作项有类型、状态和编号，可以关联到团队的某个仓库。
+      sections:
+      - title: 阶段与状态
+        blocks:
+        - p: 每种工作项类型都有一组由团队配置的状态。每个状态属于以下四个阶段之一，看板、列表和迭代结转都按阶段处理：
+        - table:
+            head:
+            - 阶段
+            - 含义
+            rows:
+            - - 未开始
+              - 还没开始
+            - - 推进中
+              - 正在处理
+            - - 已解决
+              - 已完成
+            - - 已拒绝
+              - 不做了，未完成就关闭
+      - title: 工作项编号
+        blocks:
+        - ul:
+          - 编号由类型的标识和数字组成，例如 <code>ISSUE-12</code>，按团队和类型计数（个人仓库的议题按仓库和类型计数）。
+          - 编号永不复用，工作项被彻底删除后也一样。
+          - 修改工作项的类型时，它会拿到新类型的下一个编号：ISSUE-3 可能变成 BUG-8。
+          - 在工作项搜索框中输入完整编号（例如 <code>ISSUE-12</code>）会直接找到该工作项；其他文字搜索标题和描述。
+      - title: 关联仓库
+        blocks:
+        - ul:
+          - 团队工作项可以关联团队的一个仓库。它仍是团队的工作项，页面和编号都不变；仓库的「工作项」标签页会列出它。
+          - 关联了仓库的工作项按仓库角色控制：能读仓库的人就能读它，仓库开发者可以编辑（见<strong>仓库角色</strong>）。
+          - 关联或取消关联仓库，需要在涉及的每个仓库上都是仓库维护者。
+          - 仓库归档后，关联它的工作项变为只读；没有关联仓库的工作项仍可编辑。
+      - title: 关联合并请求
+        blocks:
+        - p: 合并请求可以关联其仓库下所有未删除的工作项：在<strong>关联的工作项</strong>列表中选择，或在描述中写出编号（<code>ISSUE-12</code>）。
+      - title: 提交信息中的命令
+        blocks:
+        - p: 推送提交时，命令后面跟着的工作项编号或工作项链接会被处理：
+        - table:
+            head:
+            - 命令
+            - 效果
+            rows:
+            - - "<code>close</code> / <code>closes</code> / <code>fix</code> / <code>fixes</code>
+                / <code>resolve</code> / <code>resolves</code>"
+              - 把工作项移到第一个「已解决」状态（已经解决的只添加评论）
+            - - "<code>link</code> / <code>relate</code>"
+              - 把提交关联到工作项
+            - - "<code>comment</code> / <code>reply</code>"
+              - 把提交信息作为评论添加到工作项
+            - - "<code>state to</code> 或「状态变为」+ 状态名"
+              - 把工作项移到该状态
+        - code: |
+            Fix the login redirect
+
+            closes ISSUE-12, ISSUE-13
+            link BUG-3
+            ISSUE-14 state to In review
+          label: commit message
+        - ul:
+          - 命令作用于仓库所属团队的工作项（个人仓库：它的议题），推送到任何分支都会处理。
+          - 只有提交作者邮箱属于某个 GitSkiff 用户时才处理，改动记在该用户名下；每个提交只处理一次。
+          - 没有命令的编号不起作用，除非开启了<strong>从提交信息关联工作项</strong>（功能开关，仅团队仓库，默认关闭）：此时以 <code>[ISSUE-12]</code>
+            开头的提交信息会把提交关联到该工作项。
+      title: 工作项
+    webhooks:
+      intro: 发生订阅的事件时，webhook 会向配置的地址发送一个带 JSON 内容的 HTTP <code>POST</code> 请求。仓库 webhook
+        在仓库的<strong>设置 → Webhooks</strong> 中配置，团队 webhook 在团队设置中配置。
+      sections:
+      - title: 请求
+        blocks:
+        - code: |
+            POST <hook url>
+            Content-Type: application/json
+            X-Gitskiff-Event: pull_request.merged
+            X-Gitskiff-Delivery: 4812
+            X-Gitskiff-Timestamp: 1790000000
+            X-Gitskiff-Webhook-Version: 1
+            <auth header, if configured>
+            <custom headers, if configured>
+          label: http
+        - table:
+            head:
+            - 请求头
+            - 值
+            rows:
+            - - "<code>X-Gitskiff-Event</code>"
+              - 事件 key，与内容中的 <code>event</code> 相同
+            - - "<code>X-Gitskiff-Delivery</code>"
+              - 投递 id，与 <code>delivery_id</code> 相同；重新投递会得到新的 id
+            - - "<code>X-Gitskiff-Timestamp</code>"
+              - 本次尝试发出时的 Unix 秒数，每次重试都会变化
+            - - "<code>X-Gitskiff-Webhook-Version</code>"
+              - "<code>1</code>"
+        - ul:
+          - 这些请求头和标准请求头是保留的，认证头和自定义请求头不能使用它们。
+          - 收到任意 <code>2xx</code> 响应即投递成功，10 秒超时。解析到 localhost 或内网地址的 URL 会被拒绝。
+      - title: 请求内容
+        blocks:
+        - code: |
+            {
+              "event": "ticket.state_changed",
+              "action": "state_changed",
+              "event_id": 1203,
+              "delivery_id": 4812,
+              "occurred_at": "2026-09-30T02:15:00Z",
+              "test": false,
+              "sender": { "id": 7, "username": "ann", "name": "Ann", "avatar_url": "https://...", "url": "https://.../profile/ann" },
+              "team": { "id": 2, "name": "Acme", "path": "acme", "url": "https://.../acme" },
+              "repository": { "id": 3, "name": "App", "path": "app", "full_path": "acme/app", "full_name": "Acme / App",
+                              "private": true, "default_branch": "main", "description": null, "url": "https://.../acme/app" },
+              "object_type": "ticket",
+              "object": { "...": "..." },
+              "changes": { "state": { "from": { "id": 1, "name": "Open" }, "to": { "id": 2, "name": "Done" } } },
+              "details": {}
+            }
+          label: json
+        - table:
+            head:
+            - 字段
+            - 说明
+            rows:
+            - - "<code>event</code> / <code>action</code>"
+              - "<code>&lt;类别&gt;.&lt;动作&gt;</code>，以及第一个点之后的部分"
+            - - "<code>event_id</code>"
+              - 重试和重新投递时保持不变，可用于去重
+            - - "<code>delivery_id</code>"
+              - 每次投递唯一
+            - - "<code>occurred_at</code>"
+              - ISO 8601，UTC
+            - - "<code>test</code>"
+              - 用<strong>测试</strong>按钮发送时为 <code>true</code>
+            - - "<code>sender</code> / <code>team</code> / <code>repository</code>"
+              - 触发者、所属团队和仓库，没有时为 <code>null</code>
+            - - "<code>object_type</code> / <code>object</code>"
+              - "<code>ticket</code>、<code>pull_request</code>、<code>comment</code>、<code>push</code>、<code>release</code>
+                或 <code>sprint</code>，以及该对象；对象已不存在时为 <code>null</code>"
+            - - "<code>changes</code>"
+              - '改动内容 <code>{ 字段: { from, to } }</code>；未记录时为 <code>{}</code>'
+            - - "<code>details</code>"
+              - 事件特有的附加信息，其他情况为 <code>{}</code>
+        - ul:
+          - 所有 key 都一定存在，缺少的值为 <code>null</code>。版本 1 中可能新增 key，请忽略不认识的 key。
+          - 不会发送账号邮箱；内容中唯一的邮箱是推送中提交作者的邮箱。
+          - "<code>state_name</code> 等显示名称可能是任何语言，判断逻辑请使用 <code>id</code>。"
+      - title: 事件
+        blocks:
+        - p: 仓库 webhook 可以订阅：
+        - table:
+            head:
+            - 事件
+            - 对象
+            rows:
+            - - "<code>pull_request.created</code> / <code>reopened</code> / <code>closed</code>
+                / <code>merged</code>"
+              - 合并请求
+            - - "<code>pull_request.review_passed</code>、<code>pull_request.push_code</code>"
+              - 合并请求
+            - - "<code>repo.push_code</code>"
+              - 推送分支；<code>created</code> / <code>deleted</code> 表示新建或删除分支
+            - - "<code>repo.push_tag</code>"
+              - 推送标签
+            - - "<code>repo.comment</code>"
+              - 提交评论
+            - - "<code>repo.release_created</code>"
+              - 发行版
+        - p: 团队 webhook 订阅工作项、评论和迭代事件：<code>ticket.created</code>、<code>deleted</code>、<code>state_changed</code>、<code>type_changed</code>、<code>assigned</code>、<code>unassigned</code>、<code>collaborator_added</code>
+            / <code>removed</code>、<code>file_uploaded</code> / <code>deleted</code>、<code>comment.created</code>，以及
+            <code>sprint.created</code> / <code>started</code> / <code>finished</code>。
+        - note: 批量推送（见<strong>批量推送</strong>）不发送 push webhook。
+      - title: 认证
+        blocks:
+        - table:
+            head:
+            - 方式
+            - 发送
+            rows:
+            - - 无
+              - 不发送
+            - - Token
+              - '原样发送 <code>&lt;请求头名&gt;: &lt;密钥&gt;</code>，例如 <code>Authorization:
+                Bearer abc</code>'
+            - - HMAC
+              - "<code>&lt;请求头名&gt;: &lt;值模板&gt;</code>，其中 <code>{signature}</code>
+                是对渲染后的签名模板计算的 HMAC"
+        - p: HMAC 需要选择算法（<code>sha1</code>、<code>sha256</code>、<code>sha512</code>）、编码（<code>hex</code>、<code>base64</code>）、包含
+            <code>{body}</code> 的<strong>签名模板</strong>和包含 <code>{signature}</code>
+            的<strong>值模板</strong>。模板和自定义请求头的值可以使用 <code>{timestamp}</code>、<code>{delivery_id}</code>
+            和 <code>{event}</code>。默认值与 GitHub 一致：
+        - table:
+            head:
+            - 风格
+            - 请求头
+            - 签名模板
+            - 值模板
+            rows:
+            - - GitHub
+              - "<code>X-Hub-Signature-256</code>"
+              - "<code>{body}</code>"
+              - "<code>sha256={signature}</code>"
+            - - Stripe
+              - "<code>Stripe-Signature</code>"
+              - "<code>{timestamp}.{body}</code>"
+              - "<code>t={timestamp},v1={signature}</code>"
+            - - Slack
+              - "<code>X-Slack-Signature</code>"
+              - "<code>v0:{timestamp}:{body}</code>"
+              - "<code>v0={signature}</code>"
+      - title: 校验投递
+        blocks:
+        - p: 只对 <code>{body}</code> 签名能证明来源，但截获的请求可以被重放。请把时间戳也签进去（签名模板 <code>{timestamp}.{body}</code>），并在接收端：
+        - ul:
+          - 拒绝 <code>X-Gitskiff-Timestamp</code> 与当前时间相差超过约 5 分钟的请求；
+          - 对 <code>&lt;timestamp&gt;.&lt;原始内容&gt;</code> 重新计算 HMAC，并做常量时间比较；一定要用原始请求内容，不要用重新序列化的
+            JSON；
+          - 可以记录 <code>event_id</code> 用于去重。
+        - code: |
+            # Sign template "{timestamp}.{body}", value template "sha256={signature}"
+            ts   = request.headers['X-Gitskiff-Timestamp'].to_i
+            body = request.raw_post
+            halt 401 if (Time.now.to_i - ts).abs > 300
+            expected = 'sha256=' + OpenSSL::HMAC.hexdigest('SHA256', ENV['HOOK_SECRET'], "#{ts}.#{body}")
+            halt 401 unless ActiveSupport::SecurityUtils.secure_compare(expected, request.headers['X-Signature'].to_s)
+          label: ruby
+      - title: 重试、历史与自动停用
+        blocks:
+        - ul:
+          - 失败的尝试（非 <code>2xx</code>、超时或连接错误）最多重试 5 次，间隔逐渐变长，总共 6 次尝试。
+          - "<strong>投递记录</strong>页面列出每次投递及其尝试、请求和响应。<strong>重新投递</strong>会用新的 <code>delivery_id</code>
+            和相同的 <code>event_id</code> 再发一次。"
+          - '<strong>测试</strong>会发送所选类型最近一次真实事件，并带上 <code>"test": true</code>。'
+          - 连续 10 次投递在全部重试后仍失败，webhook 会被关闭并标记为<strong>已自动停用</strong>；任意一次投递成功或重新开启都会清零计数。
+      title: Webhooks

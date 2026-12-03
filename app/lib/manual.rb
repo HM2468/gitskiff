@@ -2,14 +2,40 @@
 
 # The user manual (/:username/home/manual/:doc, the Manual tile of the
 # personal namespace rail): reference pages in groups, which the mid bar
-# lists as the table of contents. A page is the partial manual/_<key>; the
-# first page is the manual's landing page.
+# lists as the table of contents; the first page is the landing page.
+#
+# A page is an article by default: its whole text — title, intro, sections
+# of blocks — lives under manuals.<key> in config/locales/manuals.*.yml and
+# manual/_article renders it (block types: ARTICLE_BLOCKS). A page that
+# needs its own markup (the roles matrix) sets `partial: true` and is
+# rendered from manual/_<key>.
 module Manual
   GROUPS = [
     { group: :permissions, pages: [
-      { key: :repo_roles, icon: :setting_roles }
+      { key: :repo_roles,        icon: :setting_roles, partial: true },
+      { key: :team_roles,        icon: :teams },
+      { key: :branch_protection, icon: :lock }
+    ] },
+    { group: :code, pages: [
+      { key: :pull_request_reviews, icon: :pr },
+      { key: :bulk_pushes,          icon: :upload }
+    ] },
+    { group: :tickets, pages: [
+      { key: :tickets, icon: :ticket },
+      { key: :sprints, icon: :calendar }
+    ] },
+    { group: :integrations, pages: [
+      { key: :webhooks, icon: :webhook }
     ] }
   ].freeze
+
+  # The block types of an article section, one key per block:
+  #   p     - a paragraph (inline <code> <strong> <em> <a href> <br>)
+  #   ul    - a bullet list of such strings
+  #   table - { head: [...], rows: [[...], ...] }, cells like a paragraph
+  #   code  - preformatted text, with an optional `label` (default text)
+  #   note  - a paragraph in an info banner
+  ARTICLE_BLOCKS = %i[p ul table code note].freeze
 
   def self.pages = GROUPS.flat_map { |group| group[:pages] }
 

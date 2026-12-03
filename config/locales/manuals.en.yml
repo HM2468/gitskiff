@@ -1,8 +1,154 @@
 ---
 en:
   manuals:
+    branch_protection:
+      intro: A branch protection policy decides who may push to the branches it covers
+        and who may merge pull requests into them. Policies are managed on the repository's
+        <strong>Branch Protection</strong> settings page (Repo Admin and above).
+      sections:
+      - title: Which branches a policy covers
+        blocks:
+        - p: 'A policy names its target branches in one of four ways. When several
+            policies cover a branch, the most specific target decides:'
+        - table:
+            head:
+            - Target type
+            - Matches
+            - Priority
+            rows:
+            - - Exact
+              - one branch name, e.g. <code>main</code>
+              - 1 — highest
+            - - Prefix
+              - names starting with it, e.g. <code>release/</code>
+              - 2 — the longer prefix first
+            - - Glob
+              - a pattern such as <code>feature/*</code>
+              - 3 — the more specific pattern first
+            - - Default
+              - every branch
+              - 4 — lowest
+        - p: 'Exceptions name single branches: an <strong>excluded</strong> branch
+            skips this policy and falls through to the next matching one; an <strong>unprotected</strong>
+            branch stays unprotected; a <strong>read-only</strong> branch rejects
+            every push.'
+      - title: Pushing
+        blocks:
+        - table:
+            head:
+            - Push permission
+            - Who may push
+            rows:
+            - - No one
+              - nobody — changes reach the branch through merged pull requests only
+            - - Owners
+              - Repo Owner
+            - - Admins
+              - Repo Admin and above
+            - - Maintainers
+              - Repo Maintainer and above
+            - - Developers
+              - Repo Developer and above
+            - - Selected users
+              - only the users listed in the policy
+        - p: A merge or an edit made in the web interface also passes with the merge
+            permission. A read-only branch accepts nothing.
+      - title: Merging pull requests
+        blocks:
+        - ul:
+          - "<strong>Merge permission</strong>: the same tiers as pushing, without
+            No one."
+          - "<strong>Required approvals</strong>: how many approving reviews a pull
+            request needs (see <strong>Pull request reviews</strong>)."
+          - "<strong>Require status checks</strong>: the CI checks that must pass
+            first."
+          - "<strong>Require all conversations to be resolved</strong>: every discussion
+            of the pull request must be resolved first."
+          - A pull request into a read-only branch cannot be merged.
+      title: Branch protection
+    bulk_pushes:
+      intro: A push that changes many branches or tags at once — 10 or more by default
+        — is handled as one bulk push, so it does not flood the activity feed, notifications
+        and webhooks.
+      sections:
+      - title: What changes
+        blocks:
+        - table:
+            head:
+            - ''
+            - 1–9 changed branches and tags
+            - 10 or more
+            rows:
+            - - Branches and tags
+              - updated
+              - updated
+            - - Activity feed
+              - one entry per branch or tag
+              - one summary entry
+            - - Notifications from the activity
+              - one per entry
+              - one for the summary
+            - - Push webhooks
+              - sent
+              - not sent
+            - - CI, pull request refresh, statistics
+              - run
+              - run, batched
+        - p: Branch protection and push rules check every branch and tag of a bulk
+            push as usual.
+      - title: The threshold
+        blocks:
+        - p: A system administrator sets it under <strong>System settings → Limits
+            → Bulk push ref threshold</strong>.
+      title: Bulk pushes
     groups:
+      code: Code
+      integrations: Integrations
       permissions: Permissions
+      tickets: Tickets and sprints
+    pull_request_reviews:
+      intro: Review verdicts are worked out from the reviews submitted; nobody sets
+        them by hand, and a review is never edited afterwards.
+      sections:
+      - title: Who reviews
+        blocks:
+        - ul:
+          - Only assigned reviewers approve or request changes — never the pull request's
+            author, and only while it is open. Reviewing takes Repo Developer or higher.
+          - Code owners matched by the repository's CODEOWNERS rules are assigned
+            automatically and cannot be removed.
+      - title: How a verdict counts
+        blocks:
+        - ul:
+          - 'A reviewer''s verdict is their latest <strong>Approve</strong> or <strong>Request
+            changes</strong>. A comment review changes nothing: commenting after approving
+            keeps the approval.'
+          - A removed reviewer's reviews stay in the timeline but no longer count.
+          - 'With <strong>Require re-review after new commits</strong> (Feature Toggles,
+            off by default) a verdict counts only for the commit it was given on:
+            a new push sends every reviewer back to not reviewed.'
+          - If new commits arrived while you were reviewing, Gitskiff asks you to
+            confirm your verdict for the current commit.
+      - title: Withdrawing a verdict
+        blocks:
+        - p: A reviewer may dismiss their own verdict; a Repo Admin may dismiss anyone's.
+            The review stays in the timeline, marked as dismissed.
+      - title: Before a pull request can be merged
+        blocks:
+        - ul:
+          - No assigned reviewer has a standing Request changes — one is enough to
+            block, however many approvals there are.
+          - The approvals reach the number the target branch's protection policy requires.
+          - Every code owner reviewer has approved.
+          - The required status checks have passed and, when the policy asks for it,
+            every conversation is resolved.
+          - The pull request is not a draft, has no conflicts and no unmerged pull
+            requests it depends on.
+          - The person merging holds the target branch's merge permission — Repo Developer
+            for an unprotected branch.
+        - note: With re-review on, the approvals must be for the very commit being
+            merged, so a push just before merging cannot ride on an older approval.
+      title: Pull request reviews
     repo_roles:
       kinds:
         personal: Personal repository
@@ -75,3 +221,397 @@ en:
       title: Repository roles
       your_role: 'The highlighted column is your role in the repository you came from:
         %{role}.'
+    sprints:
+      intro: A sprint groups a team's tickets for a period of time. Its status changes
+        only when someone with the sprint permission clicks <strong>Start</strong>,
+        <strong>Complete</strong> or <strong>Reopen</strong> — never because of a
+        date.
+      sections:
+      - title: Status
+        blocks:
+        - table:
+            head:
+            - Status
+            - Reached by
+            - What it means
+            rows:
+            - - Planned
+              - creating the sprint
+              - tickets can be planned into it
+            - - Active
+              - "<strong>Start</strong>, or <strong>Reopen</strong> a completed sprint"
+              - in progress; several sprints may be active at once
+            - - Completed
+              - "<strong>Complete</strong>"
+              - 'frozen: no ticket joins it, and it leaves the planning page'
+        - p: 'Reaching the start or end date changes nothing: the dates order the
+            lists and set the due dates below. Reopening a sprint does not bring back
+            the tickets that rolled over when it completed.'
+      - title: Completing a sprint
+        blocks:
+        - ul:
+          - Unfinished tickets (Not started or Progressing) move to a planned sprint
+            you choose, or back to the backlog.
+          - Resolved and rejected tickets stay in the completed sprint.
+      - title: Due dates follow the sprint
+        blocks:
+        - ul:
+          - While a ticket is in a sprint with an end date, its due date is the sprint's
+            end date (end of day) and cannot be edited.
+          - Changing the sprint's end date moves the due date of all its tickets;
+            planned or actual start dates after the new due date are cleared.
+          - Leaving the sprint — moved to the backlog, the sprint deleted, or completed
+            without rollover — keeps the due date and makes it editable again.
+          - A sprint without an end date leaves due dates alone.
+      - title: Which tickets may join
+        blocks:
+        - p: Only tickets of the sprint's team; a personal repository's issues never
+            join sprints, and a completed sprint takes no new tickets.
+      title: Sprints
+    team_roles:
+      intro: 'In a team nobody is added to its repositories one by one: a member''s
+        team role holds one repository role, and it applies to every repository of
+        the team.'
+      sections:
+      - title: One repository role per team role
+        blocks:
+        - p: 'Each team role holds one of the repository roles described on the <strong>Repository
+            roles</strong> page. The built-in team roles hold:'
+        - table:
+            head:
+            - Team role
+            - Repository role
+            rows:
+            - - Owner
+              - Repo Owner
+            - - Manager
+              - Repo Admin
+            - - Maintainer
+              - Repo Maintainer
+            - - Developer
+              - Repo Developer
+            - - Member
+              - Repo Viewer
+            - - Contractor
+              - No access
+        - p: A custom team role picks any of them on the team roles page.
+      - title: Giving one member more on one repository
+        blocks:
+        - ul:
+          - On a repository's members page, add the team member with a higher repository
+            role. There they act by the higher of the two; everywhere else by their
+            team role.
+          - 'A grant only raises: a role at or below the one the team role gives is
+            rejected. To restrict a member, change their team role.'
+          - When the team role later reaches the grant's level, the members page marks
+            the grant <strong>Covered by team role</strong>. It has no effect then,
+            and takes effect again if the team role is lowered.
+          - People outside the team get access to a repository through such a grant
+            only.
+      - title: Who may grant what
+        blocks:
+        - ul:
+          - A Repo Admin grants up to Repo Maintainer, and does not change or remove
+            a fellow Admin's grant.
+          - A Repo Owner grants any role, Repo Owner included.
+          - Everyone may remove their own grant.
+      - title: Team-level actions stay with the team role
+        blocks:
+        - ul:
+          - Creating a repository in the team takes a team role with Repo Developer
+            or higher; creating a public one takes Repo Admin or higher.
+          - 'Creating a team repository gives its creator nothing extra: they act
+            by their team role. Deleting, clearing and transferring it is Repo Owner''s
+            — the team Owner role.'
+          - A grant on one repository never raises an action of the team itself.
+      - title: When membership changes
+        blocks:
+        - ul:
+          - 'A member locked by the team is a stranger to its repositories: nothing
+            on a private one, and only what every signed-in user gets on a public
+            one — grant or not.'
+          - A member removed from the team loses every grant on the team's repositories.
+          - Transferring a repository to another team or person removes all its repository
+            members. In a team everyone then acts by their team role; a personal repository
+            is owned by its new owner.
+      title: Team roles and repository access
+    tickets:
+      intro: A team's tickets belong to the team. Each has a type, a state and a number,
+        and may be bound to one of the team's repositories.
+      sections:
+      - title: Phases and states
+        blocks:
+        - p: 'Every ticket type has a set of states the team configures. Each state
+            belongs to one of four phases, which drive the boards, the lists and the
+            sprint rollover:'
+        - table:
+            head:
+            - Phase
+            - Meaning
+            rows:
+            - - Not started
+              - not begun yet
+            - - Progressing
+              - being worked on
+            - - Resolved
+              - done
+            - - Rejected
+              - closed without being done
+      - title: Ticket numbers
+        blocks:
+        - ul:
+          - A ticket's number is its type's key and a number, such as <code>ISSUE-12</code>,
+            counted per team and type (per repository and type for a personal repository's
+            issues).
+          - A number is never reused, not even after a ticket is deleted for good.
+          - 'Changing a ticket''s type gives it the next number of the new type: ISSUE-3
+            may become BUG-8.'
+          - Typing a whole number such as <code>ISSUE-12</code> in the ticket search
+            box finds that ticket; other text searches titles and descriptions.
+      - title: Binding a ticket to a repository
+        blocks:
+        - ul:
+          - A team ticket may be bound to one repository of the team. It stays the
+            team's ticket — its page and number do not change — and the repository's
+            Tickets tab lists it.
+          - 'A bound ticket follows the repository''s roles: whoever reads the repository
+            reads the ticket, Repo Developer edits it (see <strong>Repository roles</strong>).'
+          - Binding a ticket to a repository, or unbinding it, takes Repo Maintainer
+            on every repository involved.
+          - An archived repository makes its bound tickets read-only; tickets without
+            a repository stay editable.
+      - title: Linking pull requests
+        blocks:
+        - p: A pull request links the active tickets bound to its repository — from
+            its <strong>Linked tickets</strong> list, or by naming them (<code>ISSUE-12</code>)
+            in its description.
+      - title: Commands in commit messages
+        blocks:
+        - p: 'A command followed by ticket numbers or ticket URLs acts on those tickets
+            when the commit is pushed:'
+        - table:
+            head:
+            - Command
+            - Effect
+            rows:
+            - - "<code>close</code> / <code>closes</code> / <code>fix</code> / <code>fixes</code>
+                / <code>resolve</code> / <code>resolves</code>"
+              - moves the ticket to its first resolved state (only comments if it
+                is resolved already)
+            - - "<code>link</code> / <code>relate</code>"
+              - links the commit to the ticket
+            - - "<code>comment</code> / <code>reply</code>"
+              - adds the commit message to the ticket as a comment
+            - - "<code>state to</code> + a state name"
+              - moves the ticket to that state
+        - code: |
+            Fix the login redirect
+
+            closes ISSUE-12, ISSUE-13
+            link BUG-3
+            ISSUE-14 state to In review
+          label: commit message
+        - ul:
+          - 'Commands act on the tickets of the repository''s team (a personal repository:
+            its issues), on whatever branch is pushed.'
+          - A commit counts only when its author email belongs to a Gitskiff user,
+            who is credited with the change; each commit is processed once.
+          - 'A ticket number without a command does nothing — unless <strong>Link
+            Tickets from Commit Messages</strong> (Feature Toggles, team repositories,
+            off by default) is on: then a message that starts with <code>[ISSUE-12]</code>
+            links the commit to that ticket.'
+      title: Tickets
+    webhooks:
+      intro: A webhook sends an HTTP <code>POST</code> with a JSON body to a URL whenever
+        a subscribed event happens. Repository webhooks are set up under <strong>Settings
+        → Webhooks</strong> of the repository, team webhooks in the team settings.
+      sections:
+      - title: The request
+        blocks:
+        - code: |
+            POST <hook url>
+            Content-Type: application/json
+            X-Gitskiff-Event: pull_request.merged
+            X-Gitskiff-Delivery: 4812
+            X-Gitskiff-Timestamp: 1790000000
+            X-Gitskiff-Webhook-Version: 1
+            <auth header, if configured>
+            <custom headers, if configured>
+          label: http
+        - table:
+            head:
+            - Header
+            - Value
+            rows:
+            - - "<code>X-Gitskiff-Event</code>"
+              - the event key, same as <code>event</code> in the body
+            - - "<code>X-Gitskiff-Delivery</code>"
+              - the delivery id, same as <code>delivery_id</code>; a redelivery gets
+                a new one
+            - - "<code>X-Gitskiff-Timestamp</code>"
+              - Unix seconds when this attempt was sent; changes on every retry
+            - - "<code>X-Gitskiff-Webhook-Version</code>"
+              - "<code>1</code>"
+        - ul:
+          - 'These and the standard headers are reserved: authentication and custom
+            headers cannot use them.'
+          - A delivery succeeds on any <code>2xx</code> answer and times out after
+            10 seconds. URLs that resolve to localhost or a private network are refused.
+      - title: The body
+        blocks:
+        - code: |
+            {
+              "event": "ticket.state_changed",
+              "action": "state_changed",
+              "event_id": 1203,
+              "delivery_id": 4812,
+              "occurred_at": "2026-09-30T02:15:00Z",
+              "test": false,
+              "sender": { "id": 7, "username": "ann", "name": "Ann", "avatar_url": "https://...", "url": "https://.../profile/ann" },
+              "team": { "id": 2, "name": "Acme", "path": "acme", "url": "https://.../acme" },
+              "repository": { "id": 3, "name": "App", "path": "app", "full_path": "acme/app", "full_name": "Acme / App",
+                              "private": true, "default_branch": "main", "description": null, "url": "https://.../acme/app" },
+              "object_type": "ticket",
+              "object": { "...": "..." },
+              "changes": { "state": { "from": { "id": 1, "name": "Open" }, "to": { "id": 2, "name": "Done" } } },
+              "details": {}
+            }
+          label: json
+        - table:
+            head:
+            - Field
+            - Notes
+            rows:
+            - - "<code>event</code> / <code>action</code>"
+              - "<code>&lt;category&gt;.&lt;action&gt;</code>, and the part after
+                the first dot"
+            - - "<code>event_id</code>"
+              - the same across retries and redeliveries — use it to drop duplicates
+            - - "<code>delivery_id</code>"
+              - unique per delivery
+            - - "<code>occurred_at</code>"
+              - ISO 8601, UTC
+            - - "<code>test</code>"
+              - "<code>true</code> for deliveries sent with the <strong>Test</strong>
+                button"
+            - - "<code>sender</code> / <code>team</code> / <code>repository</code>"
+              - who triggered it, its team and repository, or <code>null</code>
+            - - "<code>object_type</code> / <code>object</code>"
+              - "<code>ticket</code>, <code>pull_request</code>, <code>comment</code>,
+                <code>push</code>, <code>release</code> or <code>sprint</code>, and
+                that object; <code>null</code> when it no longer exists"
+            - - "<code>changes</code>"
+              - 'what changed, <code>{ field: { from, to } }</code>; <code>{}</code>
+                when not tracked'
+            - - "<code>details</code>"
+              - event-specific extras; <code>{}</code> otherwise
+        - ul:
+          - Every key is always present; a missing value is <code>null</code>. New
+            keys may appear within version 1 — ignore unknown keys.
+          - Account emails are never sent; the only emails in a body are the commit
+            author emails of a push.
+          - 'Display names such as <code>state_name</code> may be in any language:
+            use the <code>id</code>s for logic.'
+      - title: Events
+        blocks:
+        - p: 'Repository webhooks can subscribe to:'
+        - table:
+            head:
+            - Event
+            - Object
+            rows:
+            - - "<code>pull_request.created</code> / <code>reopened</code> / <code>closed</code>
+                / <code>merged</code>"
+              - pull request
+            - - "<code>pull_request.review_passed</code>, <code>pull_request.push_code</code>"
+              - pull request
+            - - "<code>repo.push_code</code>"
+              - push to a branch; <code>created</code> / <code>deleted</code> mark
+                a new or deleted branch
+            - - "<code>repo.push_tag</code>"
+              - push of a tag
+            - - "<code>repo.comment</code>"
+              - comment on a commit
+            - - "<code>repo.release_created</code>"
+              - release
+        - p: 'Team webhooks subscribe to the ticket, comment and sprint events: <code>ticket.created</code>,
+            <code>deleted</code>, <code>state_changed</code>, <code>type_changed</code>,
+            <code>assigned</code>, <code>unassigned</code>, <code>collaborator_added</code>
+            / <code>removed</code>, <code>file_uploaded</code> / <code>deleted</code>,
+            <code>comment.created</code> and <code>sprint.created</code> / <code>started</code>
+            / <code>finished</code>.'
+        - note: A bulk push (see <strong>Bulk pushes</strong>) sends no push webhooks.
+      - title: Authentication
+        blocks:
+        - table:
+            head:
+            - Mode
+            - Sends
+            rows:
+            - - None
+              - nothing
+            - - Token
+              - "<code>&lt;header name&gt;: &lt;secret&gt;</code> as it is, e.g. <code>Authorization:
+                Bearer abc</code>"
+            - - HMAC
+              - "<code>&lt;header name&gt;: &lt;value template&gt;</code>, where <code>{signature}</code>
+                is the HMAC of the rendered sign template"
+        - p: 'HMAC takes an algorithm (<code>sha1</code>, <code>sha256</code>, <code>sha512</code>),
+            an encoding (<code>hex</code>, <code>base64</code>), a <strong>sign template</strong>
+            containing <code>{body}</code> and a <strong>value template</strong> containing
+            <code>{signature}</code>. Templates and custom header values may use <code>{timestamp}</code>,
+            <code>{delivery_id}</code> and <code>{event}</code>. The defaults are
+            GitHub''s:'
+        - table:
+            head:
+            - Style
+            - Header
+            - Sign template
+            - Value template
+            rows:
+            - - GitHub
+              - "<code>X-Hub-Signature-256</code>"
+              - "<code>{body}</code>"
+              - "<code>sha256={signature}</code>"
+            - - Stripe
+              - "<code>Stripe-Signature</code>"
+              - "<code>{timestamp}.{body}</code>"
+              - "<code>t={timestamp},v1={signature}</code>"
+            - - Slack
+              - "<code>X-Slack-Signature</code>"
+              - "<code>v0:{timestamp}:{body}</code>"
+              - "<code>v0={signature}</code>"
+      - title: Verifying a delivery
+        blocks:
+        - p: 'Signing only <code>{body}</code> proves the sender but lets a captured
+            request be replayed. Sign the timestamp too (sign template <code>{timestamp}.{body}</code>)
+            and, on the receiving side:'
+        - ul:
+          - reject a request whose <code>X-Gitskiff-Timestamp</code> is more than
+            about 5 minutes away from now;
+          - recompute the HMAC over <code>&lt;timestamp&gt;.&lt;raw body&gt;</code>
+            and compare it in constant time — always over the raw body, never a re-serialized
+            JSON;
+          - optionally remember <code>event_id</code> to drop duplicates.
+        - code: |
+            # Sign template "{timestamp}.{body}", value template "sha256={signature}"
+            ts   = request.headers['X-Gitskiff-Timestamp'].to_i
+            body = request.raw_post
+            halt 401 if (Time.now.to_i - ts).abs > 300
+            expected = 'sha256=' + OpenSSL::HMAC.hexdigest('SHA256', ENV['HOOK_SECRET'], "#{ts}.#{body}")
+            halt 401 unless ActiveSupport::SecurityUtils.secure_compare(expected, request.headers['X-Signature'].to_s)
+          label: ruby
+      - title: Retries, history and auto-disable
+        blocks:
+        - ul:
+          - A failed attempt (not <code>2xx</code>, a timeout or a connection error)
+            is retried up to 5 times with growing delays — 6 attempts in all.
+          - The <strong>Deliveries</strong> page lists every delivery with its attempts,
+            request and response. <strong>Redeliver</strong> sends a copy with a new
+            <code>delivery_id</code> and the same <code>event_id</code>.
+          - '<strong>Test</strong> sends the latest real event of the chosen type
+            with <code>"test": true</code>.'
+          - After 10 deliveries in a row that failed every retry the webhook is switched
+            off and marked <strong>Auto-disabled</strong>; a successful delivery or
+            switching it on again resets the count.
+      title: Webhooks
