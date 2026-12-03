@@ -54,14 +54,14 @@ module TeamBuiltinRoles
 
   # The six shared system roles with their content bits (permissions_1 /
   # permissions_2) and their repository tier (repo_access_level, one RepoMember
-  # level; the contractor holds Repo Denier, 0). db/seeds/003_team_roles.rb
+  # level; the contractor holds No access, 0). db/seeds/003_team_roles.rb
   # repeats the computed values as literals — a unit test pins both together.
   def builtin_roles
     roles = []
 
     # -------------------------------------------------------------------------
     # contractor — read-only guest: documents and tickets, no repository access
-    # (Repo Denier, so no repository member; an explicit repo_members grant
+    # (No access, so no repository member; an explicit repo_members grant
     # still applies)
     # -------------------------------------------------------------------------
     p1, p2 = 0, 0
@@ -70,7 +70,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:sprint,       p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     roles << { name: 'Contractor', description: 'Read-only access to documents and tickets. No repository access.',
                ident: TeamRole::CONTRACTOR, system_default: true, permissions_1: p1, permissions_2: p2,
-               repo_access_level: RepoMember::DENIER }
+               repo_access_level: RepoMember::NO_ACCESS }
 
     # -------------------------------------------------------------------------
     # member — docs + tickets r/w, repos read-only (Repo Viewer)

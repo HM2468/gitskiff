@@ -2,7 +2,7 @@
 
 # The permission matrix of the repository roles reference page
 # (repo_settings/roles): the six repository roles as columns, highest first —
-# Repo Denier closes the table with a dash in every row — against their
+# No access closes the table with a dash in every row — against their
 # permissions in groups. A row's cells are in column order, one of :yes, :no
 # or a conditional value (:own, :reviewer, :up_to_maintainer, :any_level —
 # the legend under the matrix explains them); `note:` names the conditions
@@ -11,7 +11,7 @@
 # issues of a personal repository. Rules: docs/repo_permissions.md,
 # "Repository roles" and "Repository gates".
 module RepoRoleMatrix
-  # RepoMember levels as [enum key, level], highest first, Repo Denier last
+  # RepoMember levels as [enum key, level], highest first, No access last
   def self.columns
     RepoMember.access_levels.sort_by { |_, level| -level }
   end

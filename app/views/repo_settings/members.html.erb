@@ -3,11 +3,11 @@
 <% content_for :full_width_main, "1" %>
 
 <%# The operator's grant ceiling (RepoMemberPolicy#within_grant_ceiling?):
-    an Owner grants any level, an Admin up to Repo Maintainer. Repo Denier
+    an Owner grants any level, an Admin up to Repo Maintainer. No access
     is no access — a record never holds it, a member is removed instead %>
 <% is_repo_owner  = current_user.owns_repo?(@repo) %>
 <% grant_ceiling  = is_repo_owner ? RepoMember::OWNER : RepoMember::MAINTAINER %>
-<% assignable_levels = RepoMember.access_levels.select { |_, level| level > RepoMember::DENIER && level <= grant_ceiling }.keys %>
+<% assignable_levels = RepoMember.access_levels.select { |_, level| level > RepoMember::NO_ACCESS && level <= grant_ceiling }.keys %>
 
 <div class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
   <div class="w-full">

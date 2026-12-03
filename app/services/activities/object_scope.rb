@@ -13,7 +13,7 @@ module Activities
     # User#repo_access_level (Repo Viewer and above; a public repository reads
     # like anyone's): explicit repo_members grants, owned personal
     # repositories, and every team repository when the team role derives Repo
-    # Viewer or more. Repo Denier opens none of the team's repositories; the
+    # Viewer or more. No access opens none of the team's repositories; the
     # ones the member owns still read (the transitional owner fallback).
     def repos
       base = Repo.all
@@ -33,7 +33,7 @@ module Activities
         team_repos = base.where(team_id: member.team_id)
         own_team_repos = owned.where(team_id: member.team_id)
         readable = role.repo_access_level >= RepoMember::READER || @user.admin?
-        # Repo Denier opens none of the team's repositories; the ones the
+        # No access opens none of the team's repositories; the ones the
         # member owns still read (the transitional owner fallback)
         allowed = allowed.or(readable ? team_repos : own_team_repos)
       end

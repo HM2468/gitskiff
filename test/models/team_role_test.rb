@@ -31,7 +31,7 @@ class TeamRoleTest < ActiveSupport::TestCase
   end
 
   test 'the tier keys are the six API values' do
-    assert_equal 'denier', TeamRole.new(repo_access_level: RepoMember::DENIER).repo_access_level_key
+    assert_equal 'none', TeamRole.new(repo_access_level: RepoMember::NO_ACCESS).repo_access_level_key
     assert_equal 'owner', TeamRole.new(repo_access_level: RepoMember::OWNER).repo_access_level_key
   end
 

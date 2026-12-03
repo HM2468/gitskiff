@@ -5,7 +5,7 @@
 # TeamBuiltinRoles#builtin_roles and written here as literals so this seed has
 # no runtime dependency on the rule-computation logic. Owner and Manager
 # include CI/CD settings (bit 49). A role holds ONE repository role
-# (repo_access_level: Repo Owner 50 … Repo Viewer 10, Repo Denier 0); the low 32
+# (repo_access_level: Repo Owner 50 … Repo Viewer 10, No access 0); the low 32
 # bits of permissions_2 (the former repository bits) stay zero.
 # test/unit/cicd_configuration_test.rb pins these literals to the computed roles.
 #

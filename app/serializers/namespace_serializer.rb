@@ -2,7 +2,7 @@
 
 # A user or team namespace. `role` is the current user's team role (team
 # namespaces only) with the repository tier it holds (`repo_access_level`:
-# a RepoMember access_levels key, `denier` = Repo Denier, no access); pass
+# a RepoMember access_levels key, `none` = No access); pass
 # `team_roles: { team_id => TeamRole }` in params to avoid a per-row lookup.
 # The `detail` trait adds the team description and member count (preload
 # :team / :user).

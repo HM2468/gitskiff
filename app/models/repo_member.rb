@@ -17,10 +17,10 @@
 #  idx_repo_members_user               (user_id)
 #
 class RepoMember < ActiveRecord::Base
-  # The six repository tiers (docs/repo_permissions.md). Repo Denier is
+  # The six repository tiers (docs/repo_permissions.md). No access is
   # "no access": a team role holds it (the contractor), a repo_members record
   # never does — it is the absence of a record
-  DENIER     = 0
+  NO_ACCESS  = 0
   READER     = 10
   DEVELOPER  = 20
   MAINTAINER = 30
@@ -28,7 +28,7 @@ class RepoMember < ActiveRecord::Base
   OWNER      = 50
 
   enum :access_level, {
-    denier:     DENIER,
+    none:       NO_ACCESS,
     reader:     READER,
     developer:  DEVELOPER,
     maintainer: MAINTAINER,
@@ -95,9 +95,9 @@ class RepoMember < ActiveRecord::Base
     errors.add(:access_level, :invalid, message: 'is already covered by the user\'s team role')
   end
 
-  # A membership record grants access: Repo Denier (0) is never stored —
+  # A membership record grants access: No access (0) is never stored —
   # remove the member instead
   def must_grant_access
-    errors.add(:access_level, :invalid, message: 'cannot be Repo Denier: remove the member instead') if level_denier?
+    errors.add(:access_level, :invalid, message: 'cannot be No access: remove the member instead') if level_none?
   end
 end

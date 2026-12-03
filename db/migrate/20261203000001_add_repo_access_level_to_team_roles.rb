@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # A team role holds one repository tier: repo_access_level is one of the six
-# RepoMember levels (Repo Denier 0, Repo Viewer 10 … Repo Owner 50). It replaces the per-action
+# RepoMember levels (No access 0, Repo Viewer 10 … Repo Owner 50). It replaces the per-action
 # repository bits of permissions_2[0–31], which are retired here and must
 # never be reused.
 #

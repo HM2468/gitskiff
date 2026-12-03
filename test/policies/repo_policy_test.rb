@@ -268,7 +268,7 @@ class RepoPolicyTest < ActiveSupport::TestCase
     grant(locked, repo, :admin)
 
     assert_empty allowed_actions(locked, repo, ACTIONS)
-    assert_equal RepoMember::DENIER, locked.repo_access_level(repo)
+    assert_equal RepoMember::NO_ACCESS, locked.repo_access_level(repo)
 
     public_repo = build_repo(team: @team, visibility: 'public')
     grant(locked, public_repo, :admin)

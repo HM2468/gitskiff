@@ -8,11 +8,11 @@ under "Implementation" describes how the code applies them.
 
 ## Repository roles
 
-The six tiers are **Repo Denier** (0), **Repo Viewer** (10), **Repo
+The six tiers are **No access** (0, no role at all), **Repo Viewer** (10), **Repo
 Developer** (20), **Repo Maintainer** (30), **Repo Admin** (40) and **Repo
 Owner** (50) (`RepoMember.access_levels`). Below the five roles are called
 Viewer, Developer, Maintainer, Admin and Owner. Every role includes everything
-the roles below it allow. The enum keys and API values are `denier`,
+the roles below it allow. The enum keys and API values are `none`,
 `reader` (the Viewer's, kept from before), `developer`, `maintainer`, `admin`
 and `owner`.
 
@@ -23,7 +23,7 @@ and `owner`.
 | Repo Maintainer | 30 | Everything of Repo Developer. Edit, update and delete all content of the repository: wiki pages, tickets, pull requests, comments, tags, releases and the like. Link a team ticket to the repository or unlink it from it. Dismiss somebody else's review verdict. A pull request is closed, never deleted. |
 | Repo Developer | 20 | Everything of Repo Viewer. Push code, branches and tags — the default branch included; branch protection rules are the only constraint. Create wiki pages, tickets, pull requests, tags and releases; edit and delete the ones they created themselves (same exception: a pull request is closed). Comment on and review pull requests; merge into an unprotected branch. Linking or unlinking a team ticket is the Maintainer's. |
 | Repo Viewer | 10 | Open the repository pages and browse; clone and pull; read every repository resource: wiki pages, tickets, pull requests, tags, releases, comments — and comment on them. |
-| Repo Denier | 0 | No repository access: not a repository member. A private repository, its pull requests, its wiki and the tickets bound to it are hidden; a public repository reads like anyone's. Never stored as a `repo_members` record (`RepoMember#must_grant_access`) — a member is removed instead; the builtin team role contractor holds it. |
+| No access | 0 | No repository access: not a repository member. A private repository, its pull requests, its wiki and the tickets bound to it are hidden; a public repository reads like anyone's. Never stored as a `repo_members` record (`RepoMember#must_grant_access`) — a member is removed instead; the builtin team role contractor holds it. |
 
 ### A team role holds one repository role
 
@@ -37,7 +37,7 @@ the repository role and are shown as a permission matrix on the repository
 roles page (`RepoRoleMatrix`, `repos.settings.roles.matrix.*`). The role
 form picks the tier from a dropdown of the six levels — posted as
 `team_role[repo_access_level]` and validated against
-`TeamRole::REPO_LEVELS`; a new role starts at Repo Denier.
+`TeamRole::REPO_LEVELS`; a new role starts at No access.
 
 The builtin team roles hold these repository roles:
 
@@ -48,7 +48,7 @@ The builtin team roles hold these repository roles:
 | maintainer | Maintainer (30) |
 | developer | Developer (20) |
 | member | Viewer (10) |
-| contractor | Repo Denier (0) — not a repository member |
+| contractor | No access (0) — not a repository member |
 
 A custom role may pick any of the six tiers. The tickets bound to a team
 repository follow the level like every other resource (`RepoConcerns::Issue`);
@@ -163,7 +163,7 @@ filing a ticket into it is Developer's. A team ticket without a repository is
 the team's alone: its ticket bits decide (`TeamPolicy`), the repository level
 nothing.
 
-The contractor holds Repo Denier (0): the private repository, its pull requests and
+The contractor holds No access (0): the private repository, its pull requests and
 its wiki are hidden like from a stranger (`RepoPolicy#read_wiki!` needs the
 repository itself; the team's wiki read bit alone opens no wiki of a private
 repo), a public repository reads like anyone's, and an explicit `repo_members`

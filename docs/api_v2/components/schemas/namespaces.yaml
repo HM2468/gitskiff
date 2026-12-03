@@ -66,7 +66,7 @@ TeamRole:
     repo_access_level:
       type: string
       enum:
-      - denier
+      - none
       - reader
       - developer
       - maintainer
@@ -74,5 +74,5 @@ TeamRole:
       - owner
       description: The repository tier the team role holds in every team repository
         — Repo Viewer `reader`, Repo Developer, Repo Maintainer, Repo Admin, Repo
-        Owner (see docs/repo_permissions.md); `denier` is Repo Denier, no
-        repository access (the contractor's tier)
+        Owner (see docs/repo_permissions.md); `none` is No access, the
+        contractor's tier

@@ -145,14 +145,14 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
     assert_equal({ 'ident' => 'maintainer', 'name' => 'Maintainer', 'repo_access_level' => 'maintainer' }, resp.json['role'])
   end
 
-  # The contractor holds Repo Denier, the no-access tier: `denier`
-  def test_show_team_namespace_carries_the_contractor_denier_tier
+  # The contractor holds the No access tier: `none`
+  def test_show_team_namespace_carries_the_contractor_no_access_tier
     contractor = IntegrationTests::Fixtures.create_user('itest-ns-contractor')
     contractors_team = IntegrationTests::Fixtures.create_team('itest-ns-forbid', members: { contractor => TeamRole::CONTRACTOR })
 
     resp = api_get("/namespaces/#{contractors_team.path}", token: token_for(contractor))
     assert_status 200, resp
-    assert_equal({ 'ident' => 'contractor', 'name' => 'Contractor', 'repo_access_level' => 'denier' }, resp.json['role'])
+    assert_equal({ 'ident' => 'contractor', 'name' => 'Contractor', 'repo_access_level' => 'none' }, resp.json['role'])
   end
 
   def test_show_is_case_insensitive

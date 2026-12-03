@@ -31,7 +31,7 @@ module TeamSettingsHelper
   end
 
   # The repository tier a team role holds (TeamRole#repo_access_level, a
-  # RepoMember level; the builtin Contractor role holds Repo Denier, 0)
+  # RepoMember level; the builtin Contractor role holds No access, 0)
   def team_role_repo_level(role)
     role.repo_access_level
   end
@@ -40,7 +40,7 @@ module TeamSettingsHelper
     t('teams.settings.roles.repo_role', role: team_role_repo_level_label(role))
   end
 
-  # Only the name of the repository tier a team role holds, Repo Denier
+  # Only the name of the repository tier a team role holds, No access
   # included
   def team_role_repo_level_label(role)
     t("repos.settings.members.access_levels.#{RepoMember.access_levels.key(team_role_repo_level(role))}")

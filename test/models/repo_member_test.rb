@@ -3,14 +3,14 @@
 require 'test_helper'
 
 class RepoMemberTest < ActiveSupport::TestCase
-  # Repo Denier (0) is the lowest tier — the contractor's — but a membership
+  # No access (0) is the lowest tier — the contractor's — but a membership
   # record grants access: it is never stored, the member is removed instead
-  test 'a membership record never holds Repo Denier' do
-    assert_equal %w[denier reader developer maintainer admin owner], RepoMember.access_levels.keys
+  test 'a membership record never holds No access' do
+    assert_equal %w[none reader developer maintainer admin owner], RepoMember.access_levels.keys
 
-    member = RepoMember.new(repo_id: 990_001, user_id: 990_003, access_level: :denier)
+    member = RepoMember.new(repo_id: 990_001, user_id: 990_003, access_level: :none)
     assert_not member.valid?
-    assert_includes member.errors[:access_level], 'cannot be Repo Denier: remove the member instead'
+    assert_includes member.errors[:access_level], 'cannot be No access: remove the member instead'
   end
 
   # access_level_was is the enum label ("owner"); the guard compares levels

@@ -580,7 +580,7 @@ class User < ActiveRecord::Base
     # A member locked by the team is a stranger to its repositories: no role,
     # no grant — only what a public repository gives every signed-in user
     if repo.team_scoped? && locked_team_member?(repo.team)
-      return repo.visibility_public? ? RepoMember::READER : RepoMember::DENIER
+      return repo.visibility_public? ? RepoMember::READER : RepoMember::NO_ACCESS
     end
     return RepoMember::OWNER if admin?
     # Transitional fallback until owner backfill has proven stable; remove afterwards.

@@ -51,7 +51,7 @@ class TeamRole < ActiveRecord::Base
   ADMIN_IDENTS = [ OWNER, MANAGER ].freeze
 
   # The repository tiers a team role may hold — all six RepoMember levels,
-  # Repo Denier (0) included: the options of the role form's dropdown
+  # No access (0) included: the options of the role form's dropdown
   REPO_LEVELS = RepoMember.access_levels.values.freeze
 
   belongs_to :team, optional: true
@@ -191,7 +191,7 @@ class TeamRole < ActiveRecord::Base
     end
   end
 
-  # The repository tier as a RepoMember access_levels key (denier, reader,
+  # The repository tier as a RepoMember access_levels key (none, reader,
   # developer, maintainer, admin, owner) — the API v2 vocabulary
   def repo_access_level_key
     RepoMember.access_levels.key(repo_access_level.to_i)

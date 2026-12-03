@@ -2274,9 +2274,9 @@ zh-CN:
         access_level_label: 角色
         access_levels:
           admin: 仓库管理者
-          denier: 仓库不可见者
           developer: 仓库开发者
           maintainer: 仓库维护者
+          none: 无权限
           owner: 仓库拥有者
           reader: 仓库浏览者
         add: 添加成员
@@ -3016,7 +3016,7 @@ zh-CN:
         name_placeholder: 例如：测试工程师
         new_role: 新建角色
         readonly_hint: 这是系统角色，不能编辑或删除。如需不同的权限，请新建自定义角色。
-        repo_level_hint: 为全部团队仓库选择一个仓库层级；上级层级包含下级的全部权限，仓库不可见者不授予任何权限。
+        repo_level_hint: 为全部团队仓库选择一个仓库层级；上级层级包含下级的全部权限，「无权限」不授予任何权限。
         repo_level_label: 仓库角色
         repo_role: 仓库角色：%{role}
         resources:

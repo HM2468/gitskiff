@@ -2504,9 +2504,9 @@ en:
         access_level_label: Role
         access_levels:
           admin: Repo Admin
-          denier: Repo Denier
           developer: Repo Developer
           maintainer: Repo Maintainer
+          none: No access
           owner: Repo Owner
           reader: Repo Viewer
         add: Add member
@@ -3338,7 +3338,7 @@ en:
         readonly_hint: This is a system role and cannot be edited or deleted. Create
           a custom role if you need different permissions.
         repo_level_hint: One repository tier for every team repository; the higher
-          tiers include the lower ones, Repo Denier grants none.
+          tiers include the lower ones; No access grants none.
         repo_level_label: Repository role
         repo_role: 'Repository role: %{role}'
         resources:
