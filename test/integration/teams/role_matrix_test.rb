@@ -234,7 +234,8 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     assert_redirected_to "/#{target.path_with_namespace}"
     assert_equal I18n.t('repos.settings.danger.clear_success'), flash[:notice]
     assert Repo.exists?(target.id), 'clearing keeps the repository and its settings'
-    refute target.reload.repository.has_visible_content?, 'the history is gone'
+    target.reload.reload_repository # drop the Git repository memoized above
+    refute target.repository.has_visible_content?, 'the history is gone'
     assert_empty target.repository.branches
 
     delete danger, params: confirm

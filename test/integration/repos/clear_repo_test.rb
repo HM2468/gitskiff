@@ -72,7 +72,7 @@ class ReposClearIntegrationTest < IntegrationTests::TestCase
     # The activity log records the clear
     log = OperateLog.find_by(target: repo, state_type: OperateLogs::ActionCode::REPO_CLEAR)
     assert log, 'an operate log entry records the clear'
-    assert_equal administrator.id, log.operated_by_id
+    assert_equal administrator.id, log.user_id
     assert_equal 'repo_clear', OperateLogs::ActionCode.name_for(OperateLogs::ActionCode::REPO_CLEAR)
   end
 
