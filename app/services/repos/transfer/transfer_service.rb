@@ -31,6 +31,7 @@ module Repos
           repo.skip_path_format       = true
           repo.transfer_skip_validate = true
           repo.save!
+          reset_members(repo)
         end
 
         Events::Factory.transfer_repo(old_path_with_ns, repo, options.fetch(:user_id, actor_id))
@@ -45,7 +46,6 @@ module Repos
 
       def handle_repo_relations(repo, old_team_id = nil)
         handle_issue_relations(repo, old_team_id)
-        handle_member_relations(repo) if old_team_id.present? && repo.team_scoped?
       end
 
       def handle_repo_wiki_relations(repo)
@@ -96,10 +96,19 @@ module Repos
         issues.update_all(team_id: repo.team_id.to_i, sprint_id: 0, updated_at: Time.current)
       end
 
-      # Direct repo members whose access came via the old team keep their
-      # explicit repo_members rows; team-level implicit access changes with
-      # the namespace automatically. Nothing to migrate here today.
-      def handle_member_relations(repo); end
+      # Repository members are grants made in the namespace the repository
+      # leaves — raising team members above their old team role, ownership
+      # of the old personal owner — so every record goes, Owner records
+      # included (delete_all: the last-owner guard protects a repository that
+      # stays, not one changing hands). In a team everyone then acts by their
+      # team role; a personal repository is owned through its new owner's
+      # record (creator_id is the new owner, assign_team_and_kind).
+      def reset_members(repo)
+        repo.repo_members.delete_all
+        return if repo.team_scoped?
+
+        repo.repo_members.create!(user_id: repo.creator_id, access_level: RepoMember::OWNER)
+      end
     end
   end
 end

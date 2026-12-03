@@ -30,6 +30,37 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     assert_not Repo.uncached { Repo.exists?(repo.id) }
   end
 
+  # Repository members are grants of the namespace a repository leaves: a
+  # transfer drops every record. In a team everyone then acts by their team
+  # role; a personal repository is owned through its new owner's record
+  def test_transfer_resets_the_repository_members
+    team_a = IntegrationTests::Fixtures.create_team('itest-transfer-a')
+    team_b = IntegrationTests::Fixtures.create_team('itest-transfer-b')
+    outsider = IntegrationTests::Fixtures.create_user('itest-transfer-outsider')
+    service = Repos::Transfer::TransferService.new
+
+    # personal -> team: the old owner keeps no Owner record
+    repo = IntegrationTests::Fixtures.create_repo(bob, path: 'itest-transfer-members', user: bob)
+    repo.repo_members.create!(user: outsider, access_level: :developer, invited_by: bob)
+    service.transfer(repo, team_a, administrator.id)
+    assert_empty repo.reload.repo_members
+    refute RepoPolicy.new(bob, repo).destroy?, 'the former owner cannot delete it any more'
+    assert_equal 0, outsider.repo_access_level(repo)
+
+    # team -> team: grants made in team A do not follow it into team B
+    repo.repo_members.create!(user: outsider, access_level: :owner, invited_by: administrator)
+    service.transfer(repo, team_b, administrator.id)
+    assert_empty repo.reload.repo_members
+    refute RepoPolicy.new(User.find(outsider.id), repo).destroy?
+
+    # team -> personal: only the new owner's Owner record
+    repo.repo_members.create!(user: outsider, access_level: :developer, invited_by: administrator)
+    service.transfer(repo, carol, administrator.id)
+    repo.reload
+    assert_equal [ [ carol.id, 'owner' ] ], repo.repo_members.pluck(:user_id, :access_level)
+    assert RepoPolicy.new(carol, repo).destroy?
+  end
+
   def test_repo_import_forks_a_local_gitaly_repository
     source = IntegrationTests::Fixtures.create_repo(team, path: 'import-source',
                                                     files: { 'itest-source.md' => 'source content' },

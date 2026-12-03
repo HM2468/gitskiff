@@ -365,6 +365,13 @@ danger zone operations:
   grant (an Owner may give it to someone); it may be removed like any other,
   and a member leaving the team loses it with the rest
   (`Teams::MemberService#revoke_team_repo_grants`).
+- A **transfer** drops every repository member, Owner records included
+  (`Repos::Transfer::TransferService#reset_members`): the records are
+  grants of the namespace the repository leaves. In a team everyone then
+  acts by their team role; a personal repository gets its new owner's
+  Owner record. Nobody keeps access — or ownership — through the old
+  namespace, whichever way the repository moves (team ↔ team, team ↔
+  personal, personal → personal).
 - Granting / revoking Owner requires an existing Owner (`RepoMemberPolicy`);
   an Admin grants and changes any level up to Repo Maintainer.
 
