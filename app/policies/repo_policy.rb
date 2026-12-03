@@ -13,7 +13,6 @@ class RepoPolicy < ApplicationPolicy
     super
     @user = user
     @repo = repo
-    @team = repo.team if repo.try(:team_scoped?)
   end
 
   # Opening the repository, cloning and reading every resource: Repo Viewer
@@ -138,48 +137,11 @@ class RepoPolicy < ApplicationPolicy
 
   protected
 
-  # Repository gates on team CONTENT bits (today only the ticket read bit of
-  # RepoConcerns::Issue): personal repositories and explicit repo_members
-  # holders (outside collaborators, members granted more than their role)
-  # evaluate the block — the repository access level; team members get what
-  # their team role's bit allows.
-  #
-  # Pass visibility explicitly when the team method accepts it; omit or pass
-  # nil to call the team method with no positional argument.
-  #
-  # Usage:
-  #   team_gate!(:read_ticket!, @repo.visibility) { access_at_least?(RepoMember::READER) }
-  def team_gate!(team_method, visibility = :_default, &local_check)
-    return local_check.call unless team_namespace?
-    return true if team_member? && team_allows?(team_method, visibility, &local_check)
-
-    repo_grant? && local_check.call
-  end
-
-  def team_allows?(team_method, visibility, &local_check)
-    policy = Pundit.policy(@user, @team)
-    if visibility == :_default
-      policy.public_send(team_method, @repo.visibility, &local_check)
-    elsif visibility.nil?
-      policy.public_send(team_method, &local_check)
-    else
-      policy.public_send(team_method, visibility, &local_check)
-    end
-  end
-
   # The effective repository access level (User#repo_access_level)
   def access_at_least?(level)
     return false unless @user.is_a?(User)
 
     @user.repo_access_level(@repo) >= level
-  end
-
-  def team_member?
-    @user.is_a?(User) && @user.team_member(@team).present?
-  end
-
-  def repo_grant?
-    @user.is_a?(User) && @user.repo_member_level(@repo).positive?
   end
 
   def in_fetch
@@ -188,14 +150,5 @@ class RepoPolicy < ApplicationPolicy
 
   def wait_fetch
     @wait_fetch ||= !@repo.repository.has_visible_content? && @repo.in_fetch
-  end
-
-  private
-
-  # True only when @team is an actual Team namespace (not a personal Namespace).
-  # Personal namespaces have type=nil; delegating to TeamPolicy on them causes
-  # NamespacePolicy#method_missing to return false for every permission check.
-  def team_namespace?
-    @team.is_a?(Team)
   end
 end

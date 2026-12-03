@@ -82,11 +82,18 @@ class ApplicationPolicyTest < ActiveSupport::TestCase
   test 'the archive interceptor covers the write actions of tickets and comments' do
     archived = build_repo(team: @team, archived: true)
     ticket = build_ticket(author: @owner, team: @team, repo: archived)
+    comment = Comment.new(target: ticket, author: @owner)
 
     assert_raises(Pundit::InterceptorError) { Interceptors::RepoArchiveService.new(ticket, :update!).intercept! }
+    assert_raises(Pundit::InterceptorError) { Interceptors::RepoArchiveService.new(comment, :destroy!).intercept! }
     assert_nil Interceptors::RepoArchiveService.new(ticket, :read!).intercept!
     assert_nil Interceptors::RepoArchiveService.new(@repo, :push_code!).intercept!, 'repo is not archived'
     assert_not allowed?(@owner, ticket, :update)
     assert allowed?(@owner, ticket, :read)
+
+    # A team ticket without a repository is the team's: archiving freezes nothing of it
+    unbound = build_ticket(author: @owner, team: @team)
+    assert_nil Interceptors::RepoArchiveService.new(unbound, :update!).intercept!
+    assert_nil Interceptors::RepoArchiveService.new(Comment.new(target: unbound, author: @owner), :destroy!).intercept!
   end
 end

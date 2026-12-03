@@ -320,21 +320,30 @@ What a ticket **is** comes from `team_id`, never from `repo_id`
 | Personal-repository issue (`team_id` 0, `repo_issue` type) | the repository | the repository, always | `RepoIssuesController` / `POST …/issues` on a personal repository — required |
 
 Binding or unbinding a team ticket changes nothing but the binding: its page
-(the team ticket page), its permissions (`TicketPolicy` → `TeamPolicy`; the
-readers of the bound repository may read it too), its number, its place in
-the ticket tree and the team API all stay. A team repository's **Tickets**
-tab (`/:namespace/:repo/tickets`) lists the team tickets bound to it; their
-pages and actions are the team's. Deleting a team repository unbinds its
-tickets; deleting a personal repository deletes its issues.
+(the team ticket page), its number, its place in the ticket tree and the team
+API all stay. Its permissions do change with it (`TicketPolicy`): a **bound**
+team ticket follows the repository access level exactly like a personal
+repository's issue (`RepoConcerns::Issue`, docs/repo_permissions.md "Ticket
+actions") — read with Repo Viewer, file and edit with Repo Developer, delete
+with Repo Maintainer or as the author; an **unbound** team ticket follows the
+team role's ticket bits (`TeamPolicy`). Listing follows the same rule
+(`TeamPolicy::Scope#resolve_tickets`). A team repository's **Tickets** tab
+(`/:namespace/:repo/tickets`) lists the team tickets bound to it; their pages
+and actions stay the team's. Deleting a team repository unbinds its tickets;
+deleting a personal repository deletes its issues.
 
-Binding rules (`Tickets::UpdateService#valid_repo?`): the repository must be
-one of the team's and one the user may create tickets in
-(`can?(:create_ticket, repo)` — the same permission as creating a ticket
-there); the change needs `update_main` on the ticket. `0` clears the binding.
-Existing unbound tickets stay unbound until a user binds them — nothing
-backfills them. A team ticket's web page is always under the team's tickets,
-a personal-repository issue's under the repository's issues
-(`TicketRoutesHelper#ticket_page_path`, `SerializerHelpers#ticket_html_url`).
+Binding rules (`Tickets::UpdateService`): the repository must be one of the
+team's (`valid_repo?`), and linking or unlinking is Repo Maintainer's on
+every repository the change touches — the one left and the one joined
+(`can?(:bind_ticket, repo)`, `RepoPolicy#bind_ticket!`) — besides
+`update_main` on the ticket; filing a new ticket into a repository is Repo
+Developer's (`CreateService#can_create?`). `0` clears the binding. The detail
+page's **Repository** dropdown lists the repositories the user may link to,
+and stays a plain label for a binding they cannot change. Existing unbound
+tickets stay unbound until a user binds them — nothing backfills them. A team
+ticket's web page is always under the team's tickets, a personal-repository
+issue's under the repository's issues (`TicketRoutesHelper#ticket_page_path`,
+`SerializerHelpers#ticket_html_url`).
 
 ### Which tickets a pull request may link
 
@@ -345,10 +354,10 @@ commit messages and the API:
 
 - Scope: `repo.issues.active` — the tickets bound to the repository that are
   not in the recycle bin.
-- Who sees them: whoever may read the repository's tickets. Team members go
-  through their team role (`TeamPolicy::Scope#resolve_repo_issues`), everyone
-  else through `RepoPolicy#read_ticket?`; a public repository offers its
-  tickets to anyone, a private one to nobody without a user.
+- Who sees them: whoever may read the repository — the repository access
+  level, through `TeamPolicy::Scope#resolve_repo_issues` for team members
+  and `RepoPolicy#read_ticket?` for everyone else; a public repository offers
+  its tickets to anyone, a private one to nobody without a user.
 
 Explicit links (dropdown, `related_ticket_ids`) and implicit links (body /
 commit mentions, `PullRequestTickets#sync_related_tickets_from_body`) coexist

@@ -85,17 +85,31 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
     assert_includes ids, granted.id
   end
 
-  # A role that reads tickets locally only (no global bit) lists every team
-  # ticket — bound to a repository or not — as it may open each of them
+  # A role that reads tickets locally only (no global bit) and holds no
+  # repository level lists the team's unbound tickets, as it may open each of
+  # them; a ticket bound to a private repository follows the repository, one
+  # bound to a public repository reads like anyone's
   def test_a_local_ticket_reader_lists_unbound_tickets
     team = IntegrationTests::Fixtures.create_team('itest-team-tickets')
     role = team.team_roles.create!(name: "itest ticket reader #{SecureRandom.hex(3)}", description: 'tickets, local read',
                                    permissions_1: 0b1, permissions_2: 0)
     team.team_members.create!(user_id: bob.id, role_id: role.id, active: true)
     ticket = IntegrationTests::Fixtures.ticket(team:, user: administrator, title: 'itest unbound ticket')
+    private_repo = IntegrationTests::Fixtures.create_repo(team, path: "itest-team-tickets-private-#{SecureRandom.hex(3)}",
+                                                           user: administrator)
+    public_repo = IntegrationTests::Fixtures.create_repo(team, path: "itest-team-tickets-public-#{SecureRandom.hex(3)}",
+                                                          user: administrator, visibility: 'public')
+    bound = IntegrationTests::Fixtures.ticket(team:, user: administrator, title: 'itest bound ticket', repo_id: private_repo.id)
+    public_bound = IntegrationTests::Fixtures.ticket(team:, user: administrator, title: 'itest public bound ticket',
+                                                     repo_id: public_repo.id)
 
     assert TicketPolicy.new(bob, ticket).read?
     assert_includes TeamPolicy::Scope.new(bob, team.reload).resolve_tickets.ids, ticket.id
+    assert_not TicketPolicy.new(bob, bound).read?, 'a private repository the role does not read'
+    assert TicketPolicy.new(bob, public_bound).read?, 'a public repository reads like anyone\'s'
+    ids = TeamPolicy::Scope.new(bob, team.reload).resolve_tickets.ids
+    assert_not_includes ids, bound.id
+    assert_includes ids, public_bound.id
   end
 
   def test_transfer_changes_owner_and_preserves_the_previous_owner_as_manager

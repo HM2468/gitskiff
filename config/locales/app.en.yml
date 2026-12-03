@@ -2606,8 +2606,8 @@ en:
             wiki: Wiki
           legend:
             any_level: Any repository role, Repo Owner included
-            own: Only the ones they created themselves; a pull request only while
-              they can still read the repository
+            own: Only the ones they created themselves; a pull request or a ticket
+              only while they can still read the repository
             reviewer: Assigned reviewers only, on an open pull request that is not
               their own
             up_to_maintainer: Repo Maintainer at most — never Repo Admin or Repo Owner
@@ -2619,10 +2619,7 @@ en:
               constraint. Never on an archived repository.
             read: Code, wiki, releases and pull requests. A public repository anyone
               can read, signed in or not.
-            tickets: 'Tickets belong to the team, not to the repository: what a team
-              member may do with them follows the ticket permissions of their team
-              role, the same in every repository. The repository role only lets direct
-              members read the tickets bound to this repository.'
+            ticket_read: Anyone can read the tickets of a public repository.
           rows:
             archive: Archive the repository
             clear: Clear the repository
@@ -2644,6 +2641,11 @@ en:
             release_create: Create releases
             release_edit: Edit or delete any release
             settings_pages: Repository setting
+            ticket_create: Create tickets
+            ticket_delete: Delete any ticket
+            ticket_edit: Edit any ticket
+            ticket_read: Read tickets
+            ticket_unlink: Link or unlink the repository
             transfer: Transfer the repository
             visibility: Change visibility
             wiki_create: Create wiki pages

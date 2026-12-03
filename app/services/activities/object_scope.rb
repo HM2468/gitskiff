@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Activities
-  # SQL counterparts of RepoPolicy#team_gate!, TicketPolicy#read!, and
+  # SQL counterparts of User#repo_access_level, TicketPolicy#read!, and
   # WikiEntry#can_read?. Role predicates are evaluated per membership, not
   # per event/object; all object filtering stays in the database.
   class ObjectScope
@@ -9,11 +9,13 @@ module Activities
       @user = user
     end
 
-    # Repositories whose `resource` — :repo (code, pull requests, the wiki)
-    # or :ticket — the user may read. Repository resources follow the team
-    # role's repository level (Repo Viewer and above); tickets follow the team
-    # ticket read bit, a team ticket being the team's whatever the level.
-    def repos(resource)
+    # Repositories the user may read — the SQL counterpart of
+    # User#repo_access_level (Repo Viewer and above; a public repository reads
+    # like anyone's): explicit repo_members grants, owned personal
+    # repositories, and every team repository when the team role derives Repo
+    # Viewer or more. Repo Denier opens none of the team's repositories; the
+    # ones the member owns still read (the transitional owner fallback).
+    def repos
       base = Repo.all
       public_repos = base.visibility_public
       return public_repos unless @user
@@ -31,38 +33,29 @@ module Activities
         team_repos = base.where(team_id: member.team_id)
         own_team_repos = owned.where(team_id: member.team_id)
         readable = role.repo_access_level >= RepoMember::READER || @user.admin?
-        if resource == :ticket
-          if role.global_read_ticket?
-            allowed = allowed.or(team_repos)
-          elsif role.read_ticket?
-            allowed = allowed.or(readable ? team_repos : own_team_repos)
-          end
-        elsif readable
-          allowed = allowed.or(team_repos)
-        else
-          # Repo Denier opens none of the team's repositories;
-          # the ones the member owns still read (the transitional owner fallback)
-          allowed = allowed.or(own_team_repos)
-        end
+        # Repo Denier opens none of the team's repositories; the ones the
+        # member owns still read (the transitional owner fallback)
+        allowed = allowed.or(readable ? team_repos : own_team_repos)
       end
       # A repo grant may bypass a missing team role but never a team lock.
       blocked = TeamMember.where(user_id: @user.id, active: false).select(:team_id)
       public_repos.or(allowed.where.not(team_id: blocked))
     end
 
+    # The SQL counterpart of TicketPolicy#read!: a ticket bound to a readable
+    # repository — a personal repository's issues, team tickets linked to one
+    # — is read with the repository; a team ticket without a repository with
+    # the team role's ticket read bit
     def tickets
       base = Ticket.active
-      # Issues of readable repositories (personal ones, and team tickets bound
-      # to a readable repository), plus every ticket of a team whose role reads
-      # tickets — a team ticket belongs to its team, bound or not (TicketPolicy)
-      readable = base.where(repo_id: repos(:ticket).select(:id))
+      readable = base.where(repo_id: repos.select(:id))
       teams = memberships.select { |m| m.team_role&.read_ticket? || m.team_role&.global_read_ticket? }.map(&:team_id)
-      readable.or(base.where(team_id: teams))
+      readable.or(base.where(team_id: teams, repo_id: 0))
     end
 
     # A pull request is read with its repository
     def pull_requests
-      PullRequest.where(repo_id: repos(:repo).select(:id))
+      PullRequest.where(repo_id: repos.select(:id))
     end
 
     def wiki_entries
@@ -91,7 +84,7 @@ module Activities
       base.where(target_type: 'Ticket', target_id: tickets.select(:id))
         .or(base.where(target_type: 'PullRequest', target_id: pull_requests.select(:id)))
         .or(base.where(target_type: 'WikiEntry', target_id: wiki_entries.select(:id)))
-        .or(base.where(target_type: 'Commit', repo_id: repos(:repo).select(:id)))
+        .or(base.where(target_type: 'Commit', repo_id: repos.select(:id)))
     end
 
     private

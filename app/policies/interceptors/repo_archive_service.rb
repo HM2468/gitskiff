@@ -36,13 +36,16 @@ module Interceptors
 
     private
 
-    # A team ticket belongs to its team, so archiving the repository it is
-    # bound to freezes neither the ticket nor its comments; a personal
-    # repository's issues stay read-only with their repository
+    # A ticket bound to a repository — a personal repository's issues, a team
+    # ticket linked to one — is read-only with an archived repository, its
+    # comments too; a team ticket without a repository is the team's and
+    # archiving freezes nothing of it
     def archived_scope_repo(record)
       return record if record.is_a?(Repo)
-      return if record.is_a?(Ticket) && record.team_scoped?
-      return if record.is_a?(Comment) && record.target.is_a?(Ticket) && record.target.team_scoped?
+      return record.in_repo? ? record.repo : nil if record.is_a?(Ticket)
+      if record.is_a?(Comment) && record.target.is_a?(Ticket)
+        return record.target.in_repo? ? record.target.repo : nil
+      end
 
       record.try(:repo)
     end

@@ -7,8 +7,7 @@ require_relative 'policy_test_helper'
 # role ladder (docs/repo_permissions.md): team repos per builtin role and
 # visibility, personal repos, explicit repo_members grants. Every gate reads
 # User#repo_access_level — the team role's repository role, a grant, the
-# public floor — except reading the tickets of a team repo, which still asks
-# the team ticket read bit (a team ticket is the team's).
+# public floor — the tickets of a team repo included.
 class RepoPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
@@ -16,7 +15,7 @@ class RepoPolicyTest < ActiveSupport::TestCase
     read download_code push_code setting webhook deploy_key lfs admin_wiki manage
     open_source archive update_visibility destroy clear release_update
     read_pull_request create_pull_request update_pull_request merge_pull_request close_pull_request review
-    read_ticket create_ticket update_ticket update_ticket_main destroy_ticket
+    read_ticket create_ticket update_ticket update_ticket_main destroy_ticket bind_ticket
     read_wiki write_wiki update_wiki destroy_wiki create_comment destroy_comment
   ].freeze
 
@@ -27,9 +26,9 @@ class RepoPolicyTest < ActiveSupport::TestCase
   DEVELOPER = VIEWER + %i[push_code create_pull_request merge_pull_request review
                           create_ticket update_ticket update_ticket_main write_wiki].freeze
   # Repo Maintainer: other people's pull requests, comments, wiki pages,
-  # tickets and releases
+  # tickets (linking / unlinking included) and releases
   MAINTAINER = DEVELOPER + %i[destroy_comment update_pull_request close_pull_request
-                              update_wiki destroy_wiki release_update destroy_ticket].freeze
+                              update_wiki destroy_wiki release_update destroy_ticket bind_ticket].freeze
   # Repo Admin: every settings page, visibility, archive
   ADMIN = MAINTAINER + %i[setting webhook deploy_key lfs admin_wiki manage
                           open_source archive update_visibility].freeze
@@ -42,9 +41,8 @@ class RepoPolicyTest < ActiveSupport::TestCase
   # blocks below.
 
   # The contractor holds no repository role: on a private team repo it is no
-  # repository member and reads only the team's tickets bound to it — a ticket
-  # is the team's, not the repository's
-  CONTRACTOR = %i[read_ticket].freeze
+  # repository member, the tickets bound to it included
+  CONTRACTOR = [].freeze
 
   setup do
     @owner = build_user
@@ -71,9 +69,9 @@ class RepoPolicyTest < ActiveSupport::TestCase
     assert_empty allowed_actions(build_user, repo, ACTIONS), 'non-member on a private team repo'
   end
 
-  # A custom role has no repository bits: it acts by its repository role alone.
-  # Team tickets are the exception — reading them through the repository takes
-  # the team ticket read bit, whatever the level
+  # A custom role has no repository bits: it acts by its repository role
+  # alone, the tickets of the repository included — a ticket read bit adds
+  # nothing to them (TicketPolicy: only an unbound team ticket asks the bits)
   test 'a custom role acts by its repository role alone' do
     repo = build_repo(team: @team)
 
@@ -81,14 +79,13 @@ class RepoPolicyTest < ActiveSupport::TestCase
       RepoMember::MAINTAINER => MAINTAINER, RepoMember::ADMIN => ADMIN, RepoMember::OWNER => OWNER }.each do |level, expected|
       user = build_user
       join(user, @team, custom_role({}, repo_access_level: level))
-      expected_actions = expected - %i[read_ticket]
 
-      assert_equal expected_actions.sort, allowed_actions(user, repo, ACTIONS).sort, "repository role #{level}"
+      assert_equal expected.sort, allowed_actions(user, repo, ACTIONS).sort, "repository role #{level}"
     end
 
     ticket_reader = build_user
-    join(ticket_reader, @team, custom_role({ 'general' => { 'ticket' => %w[read] } }, repo_access_level: RepoMember::READER))
-    assert allowed?(ticket_reader, repo, :read_ticket), 'Viewer with the team ticket read bit'
+    join(ticket_reader, @team, custom_role({ 'general' => { 'ticket' => %w[read] }, 'global' => { 'ticket' => %w[read] } }))
+    assert_not allowed?(ticket_reader, repo, :read_ticket), 'the team ticket read bit alone opens no private repository'
   end
 
   # A knowledge base read bit without a repository role opens no wiki of a
@@ -311,14 +308,18 @@ class RepoPolicyTest < ActiveSupport::TestCase
     assert RepoPolicy.new(@users.fetch(TeamRole::MAINTAINER), repo).destroy_comment!, 'maintainer, any comment'
   end
 
-  # A member of the team without the team ticket read bit may still file a
-  # ticket from the repository page (Repo Developer); reading them needs the bit
-  test 'filing a ticket from the repository page needs Repo Developer only' do
+  # A member of the team without any team ticket bit files and reads the
+  # tickets of the repository through its repository role (Repo Developer);
+  # linking one stays Repo Maintainer's
+  test 'a member without the team ticket bits acts on the tickets by the repository role' do
     repo = build_repo(team: @team)
     user = build_user
     join(user, @team, custom_role({}, repo_access_level: RepoMember::DEVELOPER))
 
     assert allowed?(user, repo, :create_ticket)
-    assert_not allowed?(user, repo, :read_ticket)
+    assert allowed?(user, repo, :read_ticket)
+    assert allowed?(user, repo, :update_ticket)
+    assert_not allowed?(user, repo, :bind_ticket)
+    assert allowed?(@users.fetch(TeamRole::MAINTAINER), repo, :bind_ticket), 'Repo Maintainer links and unlinks'
   end
 end

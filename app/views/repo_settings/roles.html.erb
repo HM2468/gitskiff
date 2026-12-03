@@ -51,28 +51,19 @@
                     <%= t("repos.settings.roles.matrix.groups.#{group[:group]}") %>
                   </th>
                 </tr>
-                <% if group[:rows] %>
-                  <% group[:rows].each do |row| %>
-                    <tr class="hover:bg-gray-50">
-                      <th scope="row" class="px-4 py-2.5 text-left font-medium text-gray-800">
-                        <span class="block"><%= t("repos.settings.roles.matrix.rows.#{row[:key]}") %></span>
-                        <%# The row's conditions sit under its label %>
-                        <% if row[:note] %>
-                          <span class="mt-0.5 block text-xs font-normal text-gray-500"><%= t("repos.settings.roles.matrix.notes.#{row[:note]}") %></span>
-                        <% end %>
-                      </th>
-                      <%# Cells are in column order (RepoRoleMatrix) %>
-                      <% row[:cells].each do |value| %>
-                        <td class="px-1.5 py-2.5 text-center"><%= repo_role_matrix_cell(value) %></td>
+                <% group[:rows].each do |row| %>
+                  <tr class="hover:bg-gray-50">
+                    <th scope="row" class="px-4 py-2.5 text-left font-medium text-gray-800">
+                      <span class="block"><%= t("repos.settings.roles.matrix.rows.#{row[:key]}") %></span>
+                      <%# The row's conditions sit under its label %>
+                      <% if row[:note] %>
+                        <span class="mt-0.5 block text-xs font-normal text-gray-500"><%= t("repos.settings.roles.matrix.notes.#{row[:note]}") %></span>
                       <% end %>
-                    </tr>
-                  <% end %>
-                <% else %>
-                  <%# A group the repository role does not decide: one note spanning the table %>
-                  <tr>
-                    <td colspan="<%= colspan %>" class="px-4 py-3 text-gray-500">
-                      <%= t("repos.settings.roles.matrix.notes.#{group[:note]}") %>
-                    </td>
+                    </th>
+                    <%# Cells are in column order (RepoRoleMatrix) %>
+                    <% row[:cells].each do |value| %>
+                      <td class="px-1.5 py-2.5 text-center"><%= repo_role_matrix_cell(value) %></td>
+                    <% end %>
                   </tr>
                 <% end %>
               <% end %>

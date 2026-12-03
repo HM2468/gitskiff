@@ -85,10 +85,11 @@ class ActivitiesTest < ActiveSupport::TestCase
     assert_equal 0, calendar(viewer: @viewer).call[:total]
   end
 
-  # A team role's repository level opens the team's private repositories and
-  # their pull requests in the feed (Repo Viewer and above); the team's
-  # tickets follow the ticket read bit alone, whatever the level
-  test 'the feed follows the team role repository level, tickets their own bit' do
+  # A team role's repository level opens the team's private repositories,
+  # their pull requests and the tickets bound to them in the feed (Repo Viewer
+  # and above); the team's tickets without a repository follow the ticket read
+  # bit alone, whatever the level
+  test 'the feed follows the team role repository level, unbound tickets their own bit' do
     team = build_team
     @repo.update_columns(team_id: team.id, visibility: 'private')
     record(Event::CREATED, target: @repo)
@@ -97,14 +98,16 @@ class ActivitiesTest < ActiveSupport::TestCase
       created_at: NOW, updated_at: NOW } ]).rows.first.first
     record(Event::CREATED, target: PullRequest.find(pull_id))
     record(Event::CREATED, target: raw_ticket(team:))
+    record(Event::CREATED, target: raw_ticket(team:, repo_id: @repo.id))
     no_bits = { permissions_1: 0, permissions_2: 0 }
 
     developer = TeamRole.create!(team:, name: 'Feed developer', **no_bits, repo_access_level: RepoMember::DEVELOPER)
     membership = TeamMember.create!(team:, user: @viewer, team_role: developer)
-    assert_equal 2, calendar(viewer: @viewer).call[:total], 'the repository and its pull request, not the ticket'
+    assert_equal 3, calendar(viewer: @viewer).call[:total],
+                 'the repository, its pull request and the ticket bound to it, not the unbound one'
 
     membership.update_column(:team_role_id, TeamRole.create!(team:, name: 'Feed contractor', permissions_1: 1, permissions_2: 0).id)
-    assert_equal 1, calendar(viewer: @viewer).call[:total], 'the ticket read bit alone opens the team ticket, no repository'
+    assert_equal 1, calendar(viewer: @viewer).call[:total], 'the ticket read bit alone opens the unbound ticket, no repository'
 
     membership.update_column(:team_role_id, TeamRole.create!(team:, name: 'Feed nothing', **no_bits).id)
     assert_equal 0, calendar(viewer: @viewer).call[:total]
@@ -238,13 +241,14 @@ class ActivitiesTest < ActiveSupport::TestCase
       target_type: target&.class&.name, target_id: target&.id, created_at: at, updated_at: at } ])
   end
 
-  def raw_ticket(team: nil, at: Time.utc(2026, 11, 14, 2))
+  # repo_id: the repository a team ticket is bound to (none by default)
+  def raw_ticket(team: nil, repo_id: nil, at: Time.utc(2026, 11, 14, 2))
     states = TicketStateSet.create!(name: "States #{SecureRandom.hex(4)}")
     priorities = TicketPrioritySet.create!(name: "Priorities #{SecureRandom.hex(4)}")
     type = TicketType.insert_all!([ { name: 'Task', type_name: SecureRandom.hex(4), ident_key: SecureRandom.hex(4).upcase[0, 5],
       ticket_state_set_id: states.id, ticket_priority_set_id: priorities.id } ]).rows.first.first
     # insert_all skips the before_create hook, so the number is given explicitly
-    id = Ticket.insert_all!([ { repo_id: team ? 0 : @repo.id, team_id: team&.id || 0,
+    id = Ticket.insert_all!([ { repo_id: repo_id || (team ? 0 : @repo.id), team_id: team&.id || 0,
       author_id: @user.id, updated_by_id: @viewer.id, field_set_id: type, ident_iid: 1,
       created_at: at, updated_at: at } ]).rows.first.first
     Ticket.find(id)

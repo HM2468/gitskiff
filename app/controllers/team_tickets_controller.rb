@@ -69,13 +69,17 @@ class TeamTicketsController < ApplicationController
     @assignable_users = @ticket.can_assignee_users if @can_edit_members
     @selectable_sprints = @team.sprints.where.not(status: 'completed')
                                .order(Arel.sql("status = 'active' DESC"), Arel.sql('start_date ASC NULLS LAST'))
-    @ticket_repos = ticket_repo_options
-    # The repository dropdown lists the repositories the user may file tickets
-    # in; a binding the user cannot change is shown as a plain label, and an
-    # unreadable repository as a "private repository" placeholder.
-    @can_edit_repo       = @can_edit && @ticket_repos.any?
-    @ticket_repo         = @ticket.repo if @ticket.in_repo?
+    @ticket_repo = @ticket.repo if @ticket.in_repo?
     @ticket_repo_readable = @ticket_repo.blank? || can?(current_user, :read, @ticket_repo)
+    # The repository dropdown lists the repositories the user may link the
+    # ticket to (Repo Maintainer and above); a binding the user cannot change
+    # — linked already, and not theirs to unlink — is shown as a plain label,
+    # and an unreadable repository as a "private repository" placeholder.
+    @ticket_repos = ticket_repo_options(:bind_ticket)
+    @can_edit_repo = @can_edit && (@ticket.in_repo? ? can?(current_user, :bind_ticket, @ticket_repo) : @ticket_repos.any?)
+    # The repository the ticket is bound to now stays an option — archived or
+    # not — for whoever may unlink the ticket from it
+    @ticket_repos.unshift(@ticket_repo) if @can_edit_repo && @ticket_repos.exclude?(@ticket_repo)
     @linked_pull_requests, @private_pr_count = helpers.linked_pull_requests_for(@ticket, current_user)
   end
 
@@ -206,10 +210,13 @@ class TeamTicketsController < ApplicationController
 
   private
 
-  # Repositories a ticket of this team may be bound to: the team's active
-  # repositories the user may create tickets in, by display name.
-  def ticket_repo_options
-    @team.repos.where.not(archived: true).order(:name).select { |repo| can?(current_user, :create_ticket, repo) }
+  # Repositories a ticket of this team may be bound to — the team's active
+  # repositories the user holds `ability` for, by display name: :create_ticket
+  # on the new-ticket form (filing a ticket into a repository needs Repo
+  # Developer), :bind_ticket on a ticket's page (linking or unlinking one
+  # needs Repo Maintainer).
+  def ticket_repo_options(ability = :create_ticket)
+    @team.repos.where.not(archived: true).order(:name).select { |repo| can?(current_user, ability, repo) }
   end
 
   def render_membership_response(resp)

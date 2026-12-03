@@ -15,10 +15,11 @@ class TicketPolicy < ApplicationPolicy
     super
     @user = user
     @ticket = ticket
-    # A team ticket belongs to its team, bound to a repository or not; a
-    # personal-repository issue belongs to its repository
+    # A ticket bound to a repository — a personal repository's issues, a team
+    # ticket linked to one — answers through the repository; a team ticket
+    # without a repository through its team
     @team = ticket.team if ticket.team_scoped?
-    @repo = ticket.repo unless @team
+    @repo = ticket.in_repo? ? ticket.repo : nil
   end
 
   # ------------------------------------------------------------
@@ -30,16 +31,16 @@ class TicketPolicy < ApplicationPolicy
   }
   # ------------------------------------------------------------
 
-  # Team tickets answer through TeamPolicy with the participants as "related
-  # to me"; whoever may read the issues of the repository a team ticket is
-  # bound to may read it too (a public repository, its outside members).
-  # Personal-repository issues answer through RepoPolicy (RepoConcerns::Issue:
-  # write access to create / edit, admin access to delete).
+  # A bound ticket follows the repository access level (RepoConcerns::Issue):
+  # read with Repo Viewer, edit with Repo Developer, delete with Repo
+  # Maintainer or as the author while the repository still reads — a team
+  # ticket exactly like a personal repository's issue. An unbound team ticket
+  # answers through TeamPolicy with the participants as "related to me".
   def read!
-    if @team.present?
-      TeamPolicy.new(@user, @team).read_ticket? || bound_repo_readable?
-    elsif @repo.present?
-      RepoPolicy.new(@user, @repo).read_ticket!
+    if @repo.present?
+      RepoPolicy.new(@user, @repo).read_ticket?
+    elsif @team.present?
+      TeamPolicy.new(@user, @team).read_ticket?
     else
       false
     end
@@ -51,40 +52,40 @@ class TicketPolicy < ApplicationPolicy
   end
 
   def update!
-    if @team.present?
+    if @repo.present?
+      RepoPolicy.new(@user, @repo).update_ticket!
+    elsif @team.present?
       TeamPolicy.new(@user, @team).update_ticket! do
         participant?
       end
-    elsif @repo.present?
-      RepoPolicy.new(@user, @repo).update_ticket!
     else
       false
     end
   end
 
   def update_main!
-    if @team.present?
+    if @repo.present?
+      RepoPolicy.new(@user, @repo).update_ticket_main!
+    elsif @team.present?
       TeamPolicy.new(@user, @team).update_ticket_main! do
         participant?
       end
-    elsif @repo.present?
-      RepoPolicy.new(@user, @repo).update_ticket_main!
     else
       false
     end
   end
 
   def destroy!
-    if @team.present?
-      TeamPolicy.new(@user, @team).destroy_ticket! do
-        return true if owner?
-        block_given? ? yield : false
-      end
-    elsif @repo.present?
+    if @repo.present?
       # Repo maintainers, or the author while they can still read the repo; the
       # caller's block (CommentPolicy: the comment author) may grant it too
       RepoPolicy.new(@user, @repo).destroy_ticket! do
-        return true if repo_issue_author?
+        return true if owner? && RepoPolicy.new(@user, @repo).read_ticket?
+        block_given? ? yield : false
+      end
+    elsif @team.present?
+      TeamPolicy.new(@user, @team).destroy_ticket! do
+        return true if owner?
         block_given? ? yield : false
       end
     else
@@ -103,14 +104,5 @@ class TicketPolicy < ApplicationPolicy
 
   def owner?
     @user.present? && @user.id == @ticket.author_id
-  end
-
-  # The author of a personal-repository issue who still reads the repo
-  def repo_issue_author?
-    owner? && RepoPolicy.new(@user, @repo).read_ticket?
-  end
-
-  def bound_repo_readable?
-    @ticket.in_repo? && @ticket.repo.present? && RepoPolicy.new(@user, @ticket.repo).read_ticket?
   end
 end

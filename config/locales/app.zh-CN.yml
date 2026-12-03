@@ -2369,7 +2369,7 @@ zh-CN:
             wiki: 维基
           legend:
             any_level: 任意仓库角色，包括仓库拥有者
-            own: 限于自己创建的内容；合并请求还须仍可阅读该仓库
+            own: 限于自己创建的内容；合并请求和工作项还须仍可阅读该仓库
             reviewer: 仅在被指派为评审人、且合并请求处于打开状态并非自己创建时
             up_to_maintainer: 最高到仓库维护者，不能授予仓库管理者或仓库拥有者
           notes:
@@ -2378,7 +2378,7 @@ zh-CN:
             pull_request_open: 公开仓库任何已登录用户都可以。
             push: 包括默认分支，只受保护分支规则约束；已归档的仓库不能推送。
             read: 包括代码、维基、发行版和合并请求；公开仓库任何人都可以阅读，无需登录。
-            tickets: 工作项属于团队而非仓库：团队成员能对工作项做什么，取决于其团队角色的工作项权限，在每个仓库中都一样。仓库角色只是让直接成员可以阅读绑定到本仓库的工作项。
+            ticket_read: 公开仓库任何人都可以阅读工作项。
           rows:
             archive: 归档仓库
             clear: 清空仓库
@@ -2400,6 +2400,11 @@ zh-CN:
             release_create: 创建发行版
             release_edit: 编辑或删除任意发行版
             settings_pages: 仓库设置
+            ticket_create: 创建工作项
+            ticket_delete: 删除任意工作项
+            ticket_edit: 编辑任意工作项
+            ticket_read: 阅读工作项
+            ticket_unlink: 关联或取消关联仓库
             transfer: 转让仓库
             visibility: 修改可见性
             wiki_create: 创建维基页面

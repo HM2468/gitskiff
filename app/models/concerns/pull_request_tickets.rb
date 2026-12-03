@@ -8,10 +8,8 @@ module PullRequestTickets
     # tickets bound to it (tickets.repo_id), team and personal repositories
     # alike — a team ticket must be bound to the repository before it can be
     # linked. One rule covers every entry point (sidebar dropdown, body
-    # mentions, commit messages): whoever may read the repository's tickets
-    # sees all of them. Team members go through their team role; everyone
-    # else through the repository's read permission, which a public
-    # repository grants to anyone.
+    # mentions, commit messages): whoever may read the repository reads all
+    # of them, which a public repository grants to anyone.
     def linkable_tickets_for(repo, user = nil)
       scope = repo.issues.active
       return scope if repo.visibility_public?

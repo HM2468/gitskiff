@@ -60,24 +60,32 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     end
   end
 
-  # The contractor is no repository member: the team's tickets stay readable
-  # — a ticket is the team's, bound to the repository or not — while the
-  # private repository, its wiki and its pull requests do not; an explicit
+  # The contractor is no repository member: the private repository, its wiki,
+  # its pull requests and the tickets bound to it are hidden; an unbound team
+  # ticket stays readable through the team ticket read bit, and an explicit
   # repo_members grant is what gives repository access
   def test_a_contractor_is_no_repository_member
     assert_equal RepoMember::DENIER, carol.repo_access_level(repo)
     assert_equal 'denier', carol.repo_role(repo).repo_access_level_key, 'the contractor holds the no-access tier'
     assert_not_includes TeamPolicy::Scope.new(carol, team.reload).resolve_repos.ids, repo.id
-    assert RepoPolicy.new(carol, repo).read_ticket?
+    assert_not RepoPolicy.new(carol, repo).read_ticket?
     assert_not RepoPolicy.new(carol, repo).read_wiki?
     assert_not PullRequestPolicy.new(carol, pull).read?
 
-    ticket = IntegrationTests::Fixtures.ticket(team:, user: alice, title: 'itest contractor ticket', repo_id: repo.id)
-    assert TicketPolicy.new(carol, ticket).read?, 'a team ticket bound to the private repo'
+    bound = IntegrationTests::Fixtures.ticket(team:, user: alice, title: 'itest contractor bound ticket', repo_id: repo.id)
+    assert_not TicketPolicy.new(carol, bound).read?, 'a team ticket bound to the private repo follows the repo'
+    unbound = IntegrationTests::Fixtures.ticket(team:, user: alice, title: 'itest contractor unbound ticket')
+    assert TicketPolicy.new(carol, unbound).read?, 'a team ticket without a repository follows the team'
+    visible = TeamPolicy::Scope.new(carol, team.reload).resolve_tickets.ids
+    assert_not_includes visible, bound.id
+    assert_includes visible, unbound.id
 
     public_repo = IntegrationTests::Fixtures.create_repo(team, path: "itest-role-public-#{SecureRandom.hex(3)}",
                                                           user: administrator, visibility: 'public')
     assert carol.can?(:read, public_repo), "a public team repo reads like anyone's"
+    public_ticket = IntegrationTests::Fixtures.ticket(team:, user: alice, title: 'itest contractor public ticket',
+                                                      repo_id: public_repo.id)
+    assert TicketPolicy.new(carol, public_ticket).read?, 'a ticket bound to the public repo reads with it'
   end
 
   # What sets the maintainer apart from the developer: editing / closing

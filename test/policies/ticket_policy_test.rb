@@ -3,9 +3,10 @@
 require 'test_helper'
 require_relative 'policy_test_helper'
 
-# TicketPolicy: team tickets — bound to a repository or not — answer through
-# TeamPolicy with the ticket's participants as "related to me";
-# personal-repository issues through RepoPolicy.
+# TicketPolicy: a ticket bound to a repository — a personal repository's
+# issues, a team ticket linked to one — answers through RepoPolicy (the
+# repository access level); a team ticket without a repository through
+# TeamPolicy with the ticket's participants as "related to me".
 class TicketPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
@@ -14,6 +15,8 @@ class TicketPolicyTest < ActiveSupport::TestCase
     @team = build_team(owner: @owner)
     join(@owner, @team, TeamRole::OWNER)
     @manager = build_user.tap { |user| join(user, @team, TeamRole::MANAGER) }
+    @maintainer = build_user.tap { |user| join(user, @team, TeamRole::MAINTAINER) }
+    @developer = build_user.tap { |user| join(user, @team, TeamRole::DEVELOPER) }
     @author = build_user.tap { |user| join(user, @team, TeamRole::MEMBER) }
     @collaborator = build_user.tap { |user| join(user, @team, TeamRole::MEMBER) }
     @bystander = build_user.tap { |user| join(user, @team, TeamRole::MEMBER) }
@@ -76,32 +79,53 @@ class TicketPolicyTest < ActiveSupport::TestCase
     end
   end
 
+  # Reading a bound ticket follows the repository: whoever reads the
+  # repository reads it, a public repository anyone; the team role's ticket
+  # read bit adds nothing — the contractor, who reads every unbound ticket,
+  # reads no bound ticket of a private repository
   test 'repo ticket: reading follows the repo' do
     private_ticket = build_ticket(author: @author, team: @team, repo: build_repo(team: @team))
     public_ticket = build_ticket(author: @author, team: @team, repo: build_repo(team: @team, visibility: 'public'))
 
-    assert allowed?(@contractor, private_ticket, :read)
+    assert allowed?(@developer, private_ticket, :read), 'Repo Developer'
+    assert_not allowed?(@contractor, private_ticket, :read), 'the team ticket read bit alone'
+    assert allowed?(@contractor, build_ticket(author: @author, team: @team), :read), 'unbound: the team bit'
     assert_not allowed?(build_user, private_ticket, :read)
     assert allowed?(build_user, public_ticket, :read)
+    assert allowed?(@contractor, public_ticket, :read), 'public floor'
   end
 
-  # A team ticket bound to a repository still belongs to its team: it answers
-  # through TeamPolicy like any team ticket; the repository only adds readers
-  test 'team ticket bound to a repository: the team decides edits and deletes' do
-    [ build_repo(team: @team), build_repo(team: @team, visibility: 'public') ].each do |repo|
-      ticket = build_ticket(author: @author, team: @team, repo:, participants: [ @collaborator ])
+  # A team ticket bound to a repository follows the repository access level
+  # exactly like a personal issue (RepoConcerns::Issue): the team role's
+  # ticket bits and participation decide nothing — Repo Developer edits any
+  # bound ticket, a Repo Viewer who is the author or a participant does not,
+  # Repo Maintainer deletes any, the author their own
+  test 'team ticket bound to a repository: the repository level decides' do
+    repo = build_repo(team: @team)
+    ticket = build_ticket(author: @author, team: @team, repo:, participants: [ @collaborator ])
 
-      [ @author, @collaborator, @manager ].each do |user|
-        assert allowed?(user, ticket, :update), "#{user.username} updates, #{repo.visibility}"
-        assert allowed?(user, ticket, :update_main), "#{user.username} edits the content, #{repo.visibility}"
-      end
-      assert_not allowed?(@bystander, ticket, :update), "bystander, #{repo.visibility}"
-      assert allowed?(@author, ticket, :destroy), "author, #{repo.visibility}"
-      assert allowed?(@manager, ticket, :destroy), "manager, #{repo.visibility}"
-      assert_not allowed?(@collaborator, ticket, :destroy), "participant, #{repo.visibility}"
+    [ @owner, @manager, @maintainer, @developer ].each do |user|
+      assert allowed?(user, ticket, :read), "#{user.username} reads"
+      assert allowed?(user, ticket, :update), "#{user.username} updates"
+      assert allowed?(user, ticket, :update_main), "#{user.username} edits the content"
     end
+    [ @author, @collaborator, @bystander, @contractor ].each do |user|
+      assert_not allowed?(user, ticket, :update), "#{user.username} updates"
+      assert_not allowed?(user, ticket, :update_main), "#{user.username} edits the content"
+    end
+
+    [ @owner, @manager, @maintainer ].each do |user|
+      assert allowed?(user, ticket, :destroy), "#{user.username} deletes any"
+    end
+    assert allowed?(@author, ticket, :destroy), 'the author, with read access only'
+    assert_not allowed?(@developer, ticket, :destroy), 'Repo Developer, not the author'
+    assert_not allowed?(@collaborator, ticket, :destroy), 'a participant'
   end
 
+  # On a public repository the public floor (Repo Viewer) is what the bound
+  # ticket gives: anyone reads it, nobody outside the level edits it, and an
+  # author who is no team member any more deletes it like an outside author's
+  # personal issue
   test 'team ticket bound to a repository: readers of the repository read it, nothing more' do
     outsider = build_user
     public_ticket = build_ticket(author: @author, team: @team, repo: build_repo(team: @team, visibility: 'public'))
@@ -111,11 +135,13 @@ class TicketPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(outsider, public_ticket, :update)
     assert_not allowed?(outsider, public_ticket, :destroy)
     assert_not allowed?(outsider, private_ticket, :read), 'private repository'
+    assert_not allowed?(@contractor, private_ticket, :read), 'the team ticket read bit alone'
     assert_not allowed?(build_user, build_ticket(author: @author, team: @team), :read), 'unbound ticket'
 
     visitor = build_user
     visitor_ticket = build_ticket(author: visitor, team: @team, repo: build_repo(team: @team, visibility: 'public'))
-    assert_not allowed?(visitor, visitor_ticket, :destroy), 'a non-member author deletes nothing in the team'
+    assert allowed?(visitor, visitor_ticket, :destroy), 'an outside author on a public repository still reads it'
+    assert_not allowed?(visitor, build_ticket(author: visitor, team: @team), :destroy), 'an unbound team ticket is the team\'s'
   end
 
   # Personal-repository issues (RepoConcerns::Issue): editing needs Repo
@@ -193,19 +219,34 @@ class TicketPolicyTest < ActiveSupport::TestCase
     assert allowed?(repo.owner, issue, :destroy)
   end
 
+  # A member locked by the team holds no repository access (User#repo_access_level
+  # answers 0): no ticket bound to a private repository; a public one reads
+  # like anyone's, bound ticket included, and the author rule follows it
   test 'team ticket bound to a public repository: a locked member reads it, nothing more' do
     locked = build_user
     join(locked, @team, TeamRole::MANAGER, active: false)
-    ticket = build_ticket(author: locked, team: @team, repo: build_repo(team: @team, visibility: 'public'))
+    public_repo = build_repo(team: @team, visibility: 'public')
+    ticket = build_ticket(author: locked, team: @team, repo: public_repo)
 
     assert allowed?(locked, ticket, :read), 'public repo'
     assert_not allowed?(locked, ticket, :update)
-    assert_not allowed?(locked, ticket, :destroy)
+    assert allowed?(locked, ticket, :destroy), 'their own ticket, like any author who still reads the repository'
+    assert_not allowed?(locked, build_ticket(author: @author, team: @team, repo: public_repo), :destroy), "somebody else's"
+    assert_not allowed?(locked, build_ticket(author: locked, team: @team, repo: build_repo(team: @team)), :read), 'private repo'
   end
 
-  test 'archiving a repository freezes its personal issues, never the team tickets bound to it' do
-    team_ticket = build_ticket(author: @author, team: @team, repo: build_repo(team: @team, archived: true))
-    assert allowed?(@author, team_ticket, :update), 'a team ticket belongs to its team'
+  # Archiving a repository freezes the tickets bound to it — a team ticket
+  # like a personal issue — while a team ticket without a repository is the
+  # team's and stays writable
+  test 'archiving a repository freezes the tickets bound to it, never an unbound team ticket' do
+    archived = build_repo(team: @team, archived: true)
+    bound = build_ticket(author: @author, team: @team, repo: archived)
+    assert_not allowed?(@manager, bound, :update), 'a team ticket bound to an archived repository'
+    assert_not allowed?(@manager, bound, :destroy)
+    assert allowed?(@manager, bound, :read), 'it stays readable'
+
+    unbound = build_ticket(author: @author, team: @team)
+    assert allowed?(@author, unbound, :update), 'a team ticket without a repository is the team\'s'
 
     owner = build_user
     issue = build_ticket(author: owner, repo: build_repo(owner:, archived: true))

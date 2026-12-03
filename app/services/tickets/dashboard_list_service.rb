@@ -126,10 +126,10 @@ module Tickets
     end
 
     # Permission-filtered base scope, shared by every sub-filter below.
-    def base_scope
-      return TeamPolicy::Scope.new(current_user, team).resolve_tickets unless personal_repo?
+    def base_scope(state = :active)
+      return TeamPolicy::Scope.new(current_user, team).resolve_tickets(state) unless personal_repo?
 
-      can?(current_user, :read_ticket, personal_repo) ? ticket_scope.active : Ticket.none
+      can?(current_user, :read_ticket, personal_repo) ? ticket_scope.public_send(state) : Ticket.none
     end
 
     # params[:repo_id] narrows the list to one repo's issues.
@@ -140,7 +140,7 @@ module Tickets
 
     def scoped_by_sub_filter
       case sub
-      when 'recycle_bin' then ticket_scope.deleted.order(deleted_at: :desc)
+      when 'recycle_bin' then base_scope(:deleted).order(deleted_at: :desc)
       when 'my_tickets'  then base_scope.cared(current_user).order(updated_at: :desc)
       when 'assigned'    then base_scope.assigned(current_user).order(updated_at: :desc)
       when 'created'     then base_scope.authored(current_user).order(updated_at: :desc)

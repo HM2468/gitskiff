@@ -2,37 +2,38 @@ module ScopeConcerns
   module Ticket
     extend ActiveSupport::Concern
     included do
-      # A team ticket belongs to the team whether bound to a repository or not,
-      # so a role that reads tickets lists all of them — the same rule as a
-      # single ticket (TicketPolicy -> TeamPolicy#read_ticket!)
-      def resolve_tickets
-        return ::Ticket.none unless member_role && (member_role.read_ticket? || member_role.global_read_ticket?)
+      # The team's tickets the member may read — the same rule as a single
+      # ticket (TicketPolicy#read!): one bound to a repository is read with
+      # the repository access level (resolve_repo_ids: Repo Viewer and above
+      # reads every team repository, a public one or an explicit repo_members
+      # grant the rest), one without a repository with the team role's ticket
+      # read bit. state: an active / deleted scope of Ticket.
+      def resolve_tickets(state = :active)
+        tickets = @team.tickets.public_send(state)
+        return tickets.where(repo_id: 0) unless ticket_reader?
 
-        @team.tickets.active
+        tickets.where(repo_id: resolve_repo_ids).or(tickets.where(repo_id: 0))
       end
 
+      # Of those, the ones the user is in: author, assignee or collaborator
       def resolve_my_tickets
-        ticket_ids = @team.tickets.my_ticket_ids(user)
-        if member_role && (member_role.read_ticket? || member_role.global_read_ticket?)
-          @team.tickets.active.where(id: ticket_ids)
-        else
-          public_repo_ids = @team.repos.visibility_public.pluck(:id)
-          @team.tickets.active.where(id: ticket_ids, repo_id: public_repo_ids)
-        end
+        resolve_tickets.where(id: @team.tickets.my_ticket_ids(user))
       end
 
+      # The tickets bound to one repository of the team (the repository's
+      # Tickets tab, the tickets a pull request may link): whoever reads the
+      # repository reads them all
       def resolve_repo_issues(repo)
-        tickets = repo.issues.active
-        return tickets if repo.visibility_public? || (member_role && member_role.global_read_ticket?)
-        return ::Ticket.none unless member_role && member_role.read_ticket?
-        tickets
+        user.can_read_repo?(repo) ? repo.issues.active : ::Ticket.none
       end
 
-      def resolve_link_tickets(ticket, direction = '')
-        tickets = ticket.link_tickets.active
-        return tickets if member_role && member_role.global_read_ticket?
-        return ::Ticket.none unless member_role && member_role.read_ticket?
-        tickets
+      # The tickets linked to one ticket, the readable ones
+      def resolve_link_tickets(ticket, _direction = nil)
+        ticket.link_tickets.active.where(id: resolve_tickets.select(:id))
+      end
+
+      private def ticket_reader?
+        member_role && (member_role.read_ticket? || member_role.global_read_ticket?)
       end
     end
   end

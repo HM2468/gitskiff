@@ -86,8 +86,9 @@ module Tickets
       end
     end
 
-    # Repo issues need write access to their repo (RepoConcerns::Issue), team
-    # tickets the team's ticket bits. A repo_id outside the team creates nothing.
+    # Repo issues and team tickets bound to a repository need Repo Developer
+    # on it (RepoConcerns::Issue), a team ticket without a repository the
+    # team's create-ticket bit. A repo_id outside the team creates nothing.
     def can_create?
       return can?(current_user, :create_ticket, personal_repo) if personal_repo?
 

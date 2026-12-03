@@ -20,10 +20,10 @@ and `owner`.
 |------|-------------|-------|
 | Repo Owner | 50 | Everything of Repo Admin. Delete, clear and transfer the repository. Grant any repository role to other members, Owner records included. |
 | Repo Admin | 40 | Everything of Repo Maintainer. Every repository settings page — general settings, features, members and roles, webhooks, deploy keys, LFS files, push rules, branch protection, read-only files, danger zone — summarised as *repository settings*. Archive / unarchive the repository and change its visibility; create a public repository in a team. Grant repository members up to Repo Maintainer — never Repo Admin or Repo Owner. |
-| Repo Maintainer | 30 | Everything of Repo Developer. Edit, update and delete all content of the repository: wiki pages, tickets, pull requests, comments, tags, releases and the like. Dismiss somebody else's review verdict. A pull request is closed, never deleted; a team ticket linked to the repository is only unlinked from it, never deleted from here. |
-| Repo Developer | 20 | Everything of Repo Viewer. Push code, branches and tags — the default branch included; branch protection rules are the only constraint. Create wiki pages, tickets, pull requests, tags and releases; edit and delete the ones they created themselves (same exceptions: a pull request is closed, a linked ticket is unlinked). Comment on and review pull requests; merge into an unprotected branch. |
+| Repo Maintainer | 30 | Everything of Repo Developer. Edit, update and delete all content of the repository: wiki pages, tickets, pull requests, comments, tags, releases and the like. Link a team ticket to the repository or unlink it from it. Dismiss somebody else's review verdict. A pull request is closed, never deleted. |
+| Repo Developer | 20 | Everything of Repo Viewer. Push code, branches and tags — the default branch included; branch protection rules are the only constraint. Create wiki pages, tickets, pull requests, tags and releases; edit and delete the ones they created themselves (same exception: a pull request is closed). Comment on and review pull requests; merge into an unprotected branch. Linking or unlinking a team ticket is the Maintainer's. |
 | Repo Viewer | 10 | Open the repository pages and browse; clone and pull; read every repository resource: wiki pages, tickets, pull requests, tags, releases, comments — and comment on them. |
-| Repo Denier | 0 | No repository access: not a repository member. A private repository, its pull requests and its wiki are hidden; a public repository reads like anyone's; the team's tickets stay readable. Never stored as a `repo_members` record (`RepoMember#must_grant_access`) — a member is removed instead; the builtin team role contractor holds it. |
+| Repo Denier | 0 | No repository access: not a repository member. A private repository, its pull requests, its wiki and the tickets bound to it are hidden; a public repository reads like anyone's. Never stored as a `repo_members` record (`RepoMember#must_grant_access`) — a member is removed instead; the builtin team role contractor holds it. |
 
 ### A team role holds one repository role
 
@@ -50,13 +50,11 @@ The builtin team roles hold these repository roles:
 | member | Viewer (10) |
 | contractor | Repo Denier (0) — not a repository member |
 
-A custom role may pick any of the six tiers. Team tickets are the one thing a
-repository level does not give: reading the tickets of a team repository
-still asks the team ticket read bit (`RepoConcerns::Issue#read_ticket!`
-through `TeamPolicy#read_ticket!`), because a team ticket belongs to the
-team whether or not it is bound to a repository. Every builtin role carries
-that bit, so the contractor reads tickets with no repository role at all;
-a custom role without it reads no tickets, whatever its level.
+A custom role may pick any of the six tiers. The tickets bound to a team
+repository follow the level like every other resource (`RepoConcerns::Issue`);
+a team ticket without a repository follows the team role's ticket bits
+(`TeamPolicy`, docs/ticket_system.md) — the contractor, holding no
+repository role, still reads and files those.
 
 ### Members and team roles
 
@@ -89,20 +87,22 @@ Admin and above (`TeamPolicy#open_source!`, the level that
 `RepoPolicy#open_source!` asks to change an existing repository's
 visibility). In a personal namespace the visibility is the creator's choice.
 
-Personal-repository issues follow these levels (`RepoConcerns::Issue`),
-with one exception: the issue's author may delete it while they can still read the
-repo. Authorship grants no edit rights and participation none at all, and a
-public repo lets everyone read and comment but not open issues. Comment
-authors may still delete their own comments. Team tickets bound to a team
-repository follow the team (`TeamPolicy`); the repository only adds readers
-(whoever may read its issues may read them).
+Tickets follow these levels (`RepoConcerns::Issue`) — the issues of a
+personal repository and the team tickets bound to a team repository alike —
+with one exception: the ticket's author may delete it while they can still
+read the repo. Authorship grants no edit rights and participation none at
+all, and a public repo lets everyone read and comment but not open tickets.
+Comment authors may still delete their own comments. Linking a team ticket
+to the repository, or unlinking it, is Maintainer's (`RepoPolicy#bind_ticket!`);
+filing a ticket into it is Developer's. A team ticket without a repository is
+the team's alone: its ticket bits decide (`TeamPolicy`), the repository level
+nothing.
 
 The contractor holds Repo Denier (0): the private repository, its pull requests and
 its wiki are hidden like from a stranger (`RepoPolicy#read_wiki!` needs the
 repository itself; the team's wiki read bit alone opens no wiki of a private
-repo), the team's tickets bound to it stay readable, a public repository
-reads like anyone's, and an explicit `repo_members` grant applies as to any
-other member.
+repo), a public repository reads like anyone's, and an explicit `repo_members`
+grant applies as to any other member.
 
 Threshold mapping in `User` (app/models/user.rb):
 
@@ -123,7 +123,7 @@ author rules are the blocks the callers pass in.
 |---|---|---|
 | `read!`, `download_code!` | 10 | a public repository takes it from anyone |
 | `create_comment!` | 10 | — |
-| `read_ticket!` | 10 | through the team ticket read bit (see above) |
+| `read_ticket!` | 10 | a public repository takes it from anyone |
 | `read_wiki!` | 10 | — |
 | `read_pull_request!`, `create_pull_request!` | 10 / 20 | any signed-in user opens a pull request on a public repository |
 | `push_code!`, `create_branch!` | 20 | never on an archived repository; branch protection decides per branch |
@@ -135,7 +135,8 @@ author rules are the blocks the callers pass in.
 | `destroy_comment!` | 30 | or the comment's author |
 | `update_wiki!`, `destroy_wiki!` | 30 | or the page's creator with 20 |
 | `release_update!` | 30 | or the release's author with 20; creating a release is `push_code!` |
-| `destroy_ticket!` | 30 | or the issue's author (personal-repository issues) |
+| `destroy_ticket!` | 30 | or the ticket's author while they can still read the repository |
+| `bind_ticket!` (link a team ticket to the repository, unlink it) | 30 | on every repository the change touches |
 | `setting!` (and `webhook!`, `deploy_key!`, `lfs!`, `admin_wiki!`, members and roles) | 40 | — |
 | `archive!`, `update_visibility!`, `open_source!` | 40 | — |
 | `destroy!` (and transfer), `clear!` | 50 | — |
@@ -173,6 +174,42 @@ Who that is on a private team repository (pinned by `test/policies/repo_policy_t
 
 On a public repository anyone signed in may read, comment and open pull
 requests; the other actions still follow the level.
+
+### Ticket actions
+
+Every ticket bound to a repository — a personal repository's issues and the
+team tickets linked to a team repository alike — follows the access level
+alone (`RepoConcerns::Issue` → `TicketPolicy`). The team role's ticket bits
+decide only a team ticket without a repository (`TeamPolicy`,
+docs/ticket_system.md); until 2026-12-03 a bound team ticket answered
+through them too, and the repository only added readers. Listing follows the
+same rule (`TeamPolicy::Scope#resolve_tickets`, `Activities::ObjectScope`):
+a bound ticket is read with its repository, an unbound one with the team's
+read bit. An archived repository freezes the tickets bound to it like
+everything else; a team ticket without a repository stays writable.
+
+| Action | Who |
+|---|---|
+| Read a ticket, comment on it | whoever may read the repository; a public repository takes it from anyone |
+| File a ticket into the repository | Developer (20) |
+| Edit (attributes and content) | Developer (20) — participation grants nothing |
+| Delete (to the recycle bin, permanently, restore) | Maintainer (30), or the author while they can still read the repository |
+| Link a team ticket to the repository, unlink it | Maintainer (30) on every repository the change touches — the one left and the one joined |
+
+Who that is on a private team repository (read / file / edit / delete / link):
+
+| Who | Level | Read | File | Edit | Delete | Link |
+|---|---|---|---|---|---|---|
+| team owner (builtin) | 50 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| manager (builtin) | 40 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| maintainer (builtin) | 30 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| developer (builtin) | 20 | ✓ | ✓ | ✓ | own | — |
+| member (builtin) | 10 | ✓ | — | — | — | — |
+| contractor (builtin) | 0 | — | — | — | — | — |
+| contractor with an explicit Developer grant | 20 | ✓ | ✓ | ✓ | own | — |
+| custom role at Viewer level | 10 | ✓ | — | — | — | — |
+| custom role at Maintainer level | 30 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| custom role without a repository level | 0 | — | — | — | — | — |
 
 ### Why the team role has no pull request bits
 

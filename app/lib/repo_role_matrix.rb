@@ -6,10 +6,10 @@
 # permissions in groups. A row's cells are in column order, one of :yes, :no
 # or a conditional value (:own, :reviewer, :up_to_maintainer, :any_level —
 # the legend under the matrix explains them); `note:` names the conditions
-# shown under the label, and a group without rows is one note spanning the
-# table. `groups(team_scoped)` swaps the tickets group for the issues of a
-# personal repository. Rules: docs/repo_permissions.md, "Repository roles"
-# and "Repository gates".
+# shown under the label. `groups(team_scoped)` swaps the tickets group — a
+# team repository's tickets, bound to it or being linked to it — for the
+# issues of a personal repository. Rules: docs/repo_permissions.md,
+# "Repository roles" and "Repository gates".
 module RepoRoleMatrix
   # RepoMember levels as [enum key, level], highest first, Repo Denier last
   def self.columns
@@ -38,9 +38,17 @@ module RepoRoleMatrix
       { key: :wiki_create, cells: %i[yes yes yes yes no no] },
       { key: :wiki_edit,   cells: %i[yes yes yes own no no] }
     ] },
-    # Tickets belong to the team: the repository role decides nothing here
-    # (a team repository; a personal repository shows ISSUES_GROUP instead)
-    { group: :tickets, note: :tickets },
+    # The tickets of a team repository — the team tickets bound to it — follow
+    # the levels like every other resource (RepoConcerns::Issue), and linking
+    # or unlinking a ticket is Repo Maintainer's like deleting it. A personal
+    # repository shows ISSUES_GROUP instead.
+    { group: :tickets, rows: [
+      { key: :ticket_read,   cells: %i[yes yes yes yes yes no], note: :ticket_read },
+      { key: :ticket_create, cells: %i[yes yes yes yes no no] },
+      { key: :ticket_edit,   cells: %i[yes yes yes yes no no] },
+      { key: :ticket_delete, cells: %i[yes yes yes own no no] },
+      { key: :ticket_unlink, cells: %i[yes yes yes no no no] }
+    ] },
     { group: :releases, rows: [
       { key: :release_create, cells: %i[yes yes yes yes no no] },
       { key: :release_edit,   cells: %i[yes yes yes own no no] }
@@ -71,8 +79,8 @@ module RepoRoleMatrix
     ]
   }.freeze
 
-  # The groups for one repository: a team repository's tickets follow the
-  # team role (the note), a personal repository's issues follow the levels
+  # The groups for one repository: a team repository lists its tickets, a
+  # personal repository its issues (the same levels, nothing to link)
   def self.groups(team_scoped)
     team_scoped ? GROUPS : GROUPS.map { |group| group[:group] == :tickets ? ISSUES_GROUP : group }
   end

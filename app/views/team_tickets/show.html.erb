@@ -199,15 +199,10 @@
 
         <%# Repository binding: a bound ticket can be linked from the
             repository's pull requests. Not shown on the repo issue page (the
-            page is the binding); read-only when the viewer cannot rebind or
-            the bound repository is not readable. %>
+            page is the binding); a dropdown for whoever may link or unlink
+            (the controller lists the repositories), a plain label otherwise,
+            and an unreadable repository as a "private repository" placeholder. %>
         <% unless repo_ticket_context? %>
-          <% repo_options = @ticket_repos.dup %>
-          <%# Keep a bound repository selectable even when the viewer may not
-              file tickets in it, so they can still move the ticket elsewhere. %>
-          <% if @ticket_repo.present? && @ticket_repo_readable && repo_options.exclude?(@ticket_repo)
-               repo_options.unshift(@ticket_repo)
-             end %>
           <div class="mt-4">
             <label class="form-label"><%= t('tickets.form.repository') %></label>
             <% if @ticket_repo.present? && !@ticket_repo_readable %>
@@ -215,9 +210,9 @@
                 <%= remix_icon(:lock, extra_class: 'flex-shrink-0') %>
                 <span class="truncate"><%= t('tickets.form.private_repository') %></span>
               </div>
-            <% elsif @can_edit && repo_options.any? %>
+            <% elsif @can_edit_repo %>
               <%= render 'shared/repo_select_list',
-                    repos: repo_options, selected: @ticket.repo_id,
+                    repos: @ticket_repos, selected: @ticket.repo_id,
                     placeholder: t('tickets.form.no_repository'),
                     url: ticket_route(:update_repo, @ticket),
                     hint: (if @ticket_repo

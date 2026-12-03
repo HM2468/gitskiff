@@ -65,12 +65,25 @@ module Tickets
     end
 
     def can_update?(ticket, attrs)
+      # Linking or unlinking the repository is Repo Maintainer's (RepoPolicy#bind_ticket!)
+      return false if attrs.key?(:repo_id) && !can_bind?(ticket, attrs[:repo_id].to_i)
+
       needs_main = (attrs.keys.map(&:to_sym) & MAIN_ATTRS).any? || field_value_params.present?
       if needs_main
         can?(current_user, :update_main, ticket)
       else
         can?(current_user, :update, ticket)
       end
+    end
+
+    # A binding change is decided by every repository it touches: the one the
+    # ticket is bound to now and the one it moves to, both Repo Maintainer and
+    # above; naming the repository the ticket already has changes nothing
+    def can_bind?(ticket, repo_id)
+      repos = []
+      repos << ticket.repo if ticket.in_repo? && ticket.repo.present? && ticket.repo_id != repo_id
+      repos << team.repos.find_by(id: repo_id) if repo_id.positive?
+      repos.compact.all? { |repo| can?(current_user, :bind_ticket, repo) }
     end
 
     def valid_state?(ticket, state_id)
@@ -85,14 +98,10 @@ module Tickets
       sprint_scope.where.not(status: 'completed').exists?(id: sprint_id.to_i)
     end
 
-    # A ticket binds to one repository of its team at most, and only one the
-    # user may create tickets in — the same permission as creating a ticket
-    # there. Blank (0) clears the binding.
+    # A ticket binds to one repository of its team at most; blank (0) clears
+    # the binding. Who may change it is can_bind?'s to decide.
     def valid_repo?(repo_id)
-      return true if repo_id.zero?
-
-      repo = team.repos.find_by(id: repo_id)
-      repo.present? && can?(current_user, :create_ticket, repo)
+      repo_id.zero? || team.repos.exists?(id: repo_id)
     end
 
     def validate_field_values!(ticket)

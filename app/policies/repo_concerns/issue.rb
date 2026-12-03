@@ -1,17 +1,18 @@
 module RepoConcerns
-  # Repo issues. Reading follows the repo (Repo Viewer and above, plus the
-  # team ticket read bit through TeamPolicy#team_gate!); creating and editing
-  # (attributes and content) need Repo Developer, deleting Repo Maintainer —
-  # or, through TicketPolicy, being the issue's author. The level is
-  # User#repo_access_level: team role, explicit repo_members grant or
-  # ownership — never participation, and never public visibility alone.
+  # Tickets of a repository — the issues of a personal repository and the
+  # team tickets bound to a team repository alike — follow the repository
+  # access level alone (User#repo_access_level: the team role's repository
+  # role, an explicit repo_members grant or ownership — never participation,
+  # and never the team's ticket bits): reading needs Repo Viewer (a public
+  # repository takes it from anyone), creating and editing (attributes and
+  # content) Repo Developer, deleting and linking / unlinking Repo Maintainer.
   module Issue
     extend ActiveSupport::Concern
     included do
       def read_ticket!
         return true if @repo.visibility_public?
 
-        team_gate!(:read_ticket!, @repo.visibility) { access_at_least?(RepoMember::READER) }
+        access_at_least?(RepoMember::READER)
       end
 
       alias :ticket_read! :read_ticket!
@@ -24,7 +25,8 @@ module RepoConcerns
       alias :ticket_create!  :create_ticket!
 
       # Repo Maintainer and above; the caller's block may grant it too
-      # (TicketPolicy: the issue's author, CommentPolicy: a comment's author)
+      # (TicketPolicy: the ticket's author while they still read the
+      # repository, CommentPolicy: a comment's author)
       def destroy_ticket!
         access_at_least?(RepoMember::MAINTAINER) || (block_given? && yield)
       end
@@ -47,6 +49,13 @@ module RepoConcerns
 
       alias :ticket_update_main! :update_ticket_main!
       alias :modify_ticket_main! :update_ticket_main!
+
+      # Linking a team ticket to the repository, or unlinking it from it
+      # (Tickets::UpdateService); filing a ticket into the repository stays
+      # with create_ticket!
+      def bind_ticket!
+        access_at_least?(RepoMember::MAINTAINER)
+      end
     end
   end
 end

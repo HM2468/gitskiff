@@ -33,9 +33,9 @@ module Activities
       base = Event.where(origin: %w[user seed])
       base = base.where(author_id: @author.id) if @author
       base = base.where(team_id: @team.id) if @team
-      branches = [ base.where(action: Event::TAG_OR_PUSHED, target_type: nil, repo_id: objects.repos(:repo).select(:id)) ]
+      branches = [ base.where(action: Event::TAG_OR_PUSHED, target_type: nil, repo_id: objects.repos.select(:id)) ]
       targets = {
-        'Repo' => objects.repos(:repo), 'Ticket' => objects.tickets,
+        'Repo' => objects.repos, 'Ticket' => objects.tickets,
         'PullRequest' => objects.pull_requests, 'WikiEntry' => objects.wiki_entries,
         'Comment' => objects.comments
       }

@@ -252,6 +252,37 @@ class PullRequestTicketLinksIntegrationTest < IntegrationTests::TestCase
     end
   end
 
+  # Linking and unlinking is Repo Maintainer's on every repository the change
+  # touches (RepoPolicy#bind_ticket!); the level is max(team role, repo_members
+  # grant). carol is a team Developer; an explicit Maintainer grant on a
+  # repository of her own raises her there — she unlinks from it, but links
+  # nothing into `other_repo`, where she stays Developer: neither a fresh
+  # binding nor a move out of her repository
+  def test_update_repo_needs_repo_maintainer_on_every_repository_touched
+    granted = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-pr-links-granted')
+    granted.repo_members.create!(user: carol, access_level: :maintainer, invited_by: alice)
+    assert_equal RepoMember::MAINTAINER, carol.reload.repo_access_level(granted)
+    assert_equal RepoMember::DEVELOPER, carol.repo_access_level(other_repo)
+
+    sign_in carol
+    unbound = ticket
+    put team_ticket_update_repo_path(team_path, unbound.id), params: { ticket: { repo_id: other_repo.id } },
+                                                               headers: { 'Accept' => 'application/json' }
+    assert_response :forbidden
+    assert_equal 0, unbound.reload.repo_id
+
+    bound = ticket(repo: granted)
+    put team_ticket_update_repo_path(team_path, bound.id), params: { ticket: { repo_id: other_repo.id } },
+                                                             headers: { 'Accept' => 'application/json' }
+    assert_response :forbidden, 'moving the ticket joins other_repo, where she is no maintainer'
+    assert_equal granted.id, bound.reload.repo_id
+
+    put team_ticket_update_repo_path(team_path, bound.id), params: { ticket: { repo_id: 0 } },
+                                                             headers: { 'Accept' => 'application/json' }
+    assert_response :success, 'unlinks from the repository she is Maintainer of'
+    assert_equal 0, bound.reload.repo_id
+  end
+
   # --- Web sidebar update -------------------------------------------------------
 
   # The body the ticket_select Stimulus controller sends: form encoded,
