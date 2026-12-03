@@ -190,7 +190,7 @@ bin/rails db:seed
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `001_admin_user.rb`  | The super-admin account, unless one exists: `demo-admin` / `admin@gitskiff.com`, overridable with `ADMIN_USERNAME` / `ADMIN_EMAIL`. Initial password `gitskiff123` (`User::INITIAL_PASSWORD`), which must be changed at the first sign-in |
 | `002_ticket_data.rb` | Ticket presets: priorities, states, types, fields                                                                                                                                                                                            |
-| `003_team_roles.rb`  | The five shared system team roles                                                                                                                                                                                                            |
+| `003_team_roles.rb`  | The six shared system team roles (owner, manager, maintainer, developer, member, contractor)                                                                                                                                                |
 
 **Demo data** (`db/seeds/demo/`, not loaded by `db:seed`): a _Demo Team_ owned
 by `demo-alice`, five members covering every team role (`demo-alice` owner /
