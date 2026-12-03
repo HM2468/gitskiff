@@ -233,8 +233,8 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     headers = css_select('table thead th').map { |th| th.text.strip }.drop(1)
     assert_equal RepoRoleMatrix.columns.map { |key, _| I18n.t("repos.settings.members.access_levels.#{key}") }, headers
     refute_includes headers, I18n.t('repos.settings.members.access_levels.none')
-    assert_includes response.body, I18n.t('manual.repo_roles.matrix.banner.public_repo')
-    assert_includes response.body, I18n.t('manual.repo_roles.matrix.groups.tickets')
+    assert_includes response.body, I18n.t('manuals.repo_roles.matrix.banner.public_repo')
+    assert_includes response.body, I18n.t('manuals.repo_roles.matrix.groups.tickets')
     css_select('table tbody tr').reject { |tr| tr.at_css('th[scope="rowgroup"]') }.each do |tr|
       assert_equal 5, tr.css('td').size
     end
@@ -246,7 +246,7 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     assert_response :not_found
 
     get "/#{developer.username}/home/manual/repo_roles", params: { repo: 'personal', role: 'developer' }
-    assert_includes response.body, I18n.t('manual.repo_roles.matrix.groups.issues')
+    assert_includes response.body, I18n.t('manuals.repo_roles.matrix.groups.issues')
     assert_select '[data-highlight-role]', count: 1
   end
 

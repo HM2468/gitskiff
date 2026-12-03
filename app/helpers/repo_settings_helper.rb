@@ -8,7 +8,7 @@ module RepoSettingsHelper
   # for :yes, a dash for :no, a pill for a conditional value (RepoRoleMatrix)
   # whose legend sentence is its tooltip. Screen readers get the value's name.
   def repo_role_matrix_cell(value)
-    label = t("manual.repo_roles.matrix.cells.#{CELL_LABEL_KEYS.fetch(value, value)}")
+    label = t("manuals.repo_roles.matrix.cells.#{CELL_LABEL_KEYS.fetch(value, value)}")
 
     case value
     when :yes
@@ -19,7 +19,7 @@ module RepoSettingsHelper
     else
       tag.span(label,
                class: 'inline-flex max-w-full items-center whitespace-nowrap rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600',
-               title: t("manual.repo_roles.matrix.legend.#{value}"))
+               title: t("manuals.repo_roles.matrix.legend.#{value}"))
     end
   end
 end

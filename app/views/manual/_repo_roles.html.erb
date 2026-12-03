@@ -10,10 +10,10 @@
 <%# The title, then the repository kind as a segmented filter (the branch
     list tabs' btn-black / btn-outline pair); the filter keeps the role %>
 <div class="mb-6 flex flex-wrap items-center gap-3">
-  <h2 class="page-title min-w-0 flex-1 break-words"><%= t('manual.repo_roles.title') %></h2>
+  <h2 class="page-title min-w-0 flex-1 break-words"><%= t('manuals.repo_roles.title') %></h2>
   <div class="flex flex-wrap gap-2">
     <% %w[team personal].each do |kind| %>
-      <%= link_to t("manual.repo_roles.kinds.#{kind}"),
+      <%= link_to t("manuals.repo_roles.kinds.#{kind}"),
             user_home_manual_path(current_user.username, doc: 'repo_roles', repo: (kind if kind == 'personal'), role: @highlight_role),
             class: "btn btn-sm #{@repo_kind == kind ? 'btn-black' : 'btn-outline'}",
             aria: { current: (@repo_kind == kind ? 'page' : nil) } %>
@@ -27,10 +27,10 @@
 <%= render 'shared/info_banner', full_width: true, extra_class: 'mb-4' do %>
   <ul class="list-disc space-y-1 pl-4">
     <% if @highlight_role %>
-      <li data-highlight-role><%= t('manual.repo_roles.your_role', role: t("repos.settings.members.access_levels.#{@highlight_role}")) %></li>
+      <li data-highlight-role><%= t('manuals.repo_roles.your_role', role: t("repos.settings.members.access_levels.#{@highlight_role}")) %></li>
     <% end %>
     <% %i[source public_repo protection conditions].each do |point| %>
-      <li><%= t("manual.repo_roles.matrix.banner.#{point}") %></li>
+      <li><%= t("manuals.repo_roles.matrix.banner.#{point}") %></li>
     <% end %>
   </ul>
 <% end %>
@@ -49,7 +49,7 @@
       <thead>
         <tr class="bg-gray-50">
           <th scope="col" class="min-w-56 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-            <%= t('manual.repo_roles.matrix.action') %>
+            <%= t('manuals.repo_roles.matrix.action') %>
           </th>
           <% columns.each do |key, _level| %>
             <th scope="col" class="w-32 min-w-32 px-2 py-3 text-center font-semibold leading-tight text-gray-900 <%= highlight if key == @highlight_role %>">
@@ -66,14 +66,14 @@
                 class="border-t border-gray-200 bg-slate-50/70 px-4 pb-2 pt-3 text-left text-sm font-semibold <%= group[:group] == :danger_zone ? 'text-(--color-danger)' : 'text-gray-900' %>">
               <span class="inline-flex items-center gap-2">
                 <%= remix_icon(group[:icon], extra_class: "text-base #{group[:group] == :danger_zone ? '' : 'text-gray-500'}") %>
-                <%= t("manual.repo_roles.matrix.groups.#{group[:group]}") %>
+                <%= t("manuals.repo_roles.matrix.groups.#{group[:group]}") %>
               </span>
             </th>
           </tr>
           <% group[:rows].each do |row| %>
             <tr class="hover:bg-gray-50">
               <th scope="row" class="px-4 py-2.5 text-left font-medium text-gray-800">
-                <%= t("manual.repo_roles.matrix.rows.#{row[:key]}") %>
+                <%= t("manuals.repo_roles.matrix.rows.#{row[:key]}") %>
               </th>
               <%# Cells are in column order (RepoRoleMatrix) %>
               <% row[:cells].zip(columns).each do |value, (key, _level)| %>

@@ -35,7 +35,7 @@ names the six tiers exactly like the repository roles page (both read
 `repos.settings.members.access_levels.*`); the fine-grained rules live with
 the repository role and are shown as a permission matrix on the repository
 roles page of the user manual (`/:username/home/manual/repo_roles`,
-`RepoRoleMatrix`, `manual.repo_roles.matrix.*`; the members page links to
+`RepoRoleMatrix`, `manuals.repo_roles.matrix.*`; the members page links to
 it through `settings/members/roles`, which passes the repository's kind and
 the viewer's role to highlight). The role
 form picks the tier from a dropdown of the six levels — posted as
