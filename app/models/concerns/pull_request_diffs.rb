@@ -69,11 +69,9 @@ module PullRequestDiffs
   end
 
   def diff_refs
-    @diff_refs ||= if pr_info.try(:diff_refs_valid?)
-      pr_info.diff_refs
-                   else
-      repository_diff_refs
-                   end
+    return pr_info.diff_refs if pr_info&.diff_refs_valid?
+
+    @diff_refs ||= repository_diff_refs
   end
 
   def raw_diffs(options = {})

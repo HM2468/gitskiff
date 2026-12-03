@@ -55,8 +55,7 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
     get "/#{team.path}/tickets/new", params: { parent_id: 123 }
     assert_response :success
 
-    assert_select 'aside.w-24'
-    assert_select 'aside.w-64'
+    assert_select 'aside#gs-namespace-sidebar'
     assert_select 'main[data-controller~="ticket-form"]' do
       assert_select "form[action='/#{team.path}/tickets'][method='post']"
       assert_select 'section.flex-1 input.form-input-borderless[name="ticket[title]"]'

@@ -58,7 +58,7 @@ class ReposClearIntegrationTest < IntegrationTests::TestCase
     assert_empty Comment.where(repo_id: repo.id)
     assert_equal 0, repo.wiki_space.wiki_nodes.count, 'the wiki pages go'
     repo.wiki_space.wiki.reload_repository
-    refute repo.wiki_space.wiki.has_visible_content?, 'the wiki history is rebuilt empty'
+    refute repo.wiki_space.wiki.repository.has_visible_content?, 'the wiki history is rebuilt empty'
 
     # A team ticket is the team's: bound to the repository, the clear only unbinds it
     assert Ticket.exists?(ticket.id)
@@ -110,7 +110,8 @@ class ReposClearIntegrationTest < IntegrationTests::TestCase
   # them back, nothing is left half cleared
   def test_a_failure_rolls_the_records_back
     repo = filled_repository('clear-repo-rollback')
-    stub_singleton_method(OperateLogs::Writers, :record) { raise 'itest clear boom' }
+    stub_singleton_method(OperateLogs::Writers, :record) { |*| raise 'itest clear boom' }
+    writer_stubbed = true
 
     result = Repos::ClearService.new(repo, administrator).call
 
@@ -123,6 +124,6 @@ class ReposClearIntegrationTest < IntegrationTests::TestCase
     assert_equal 1, Comment.where(repo_id: repo.id).count
     assert_equal 1, repo.issues.where.not(repo_id: 0).count, 'the ticket stays bound'
   ensure
-    restore_singleton_method(OperateLogs::Writers, :record)
+    restore_singleton_method(OperateLogs::Writers, :record) if writer_stubbed
   end
 end

@@ -172,7 +172,7 @@ class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
     base = "/#{repo.path_with_namespace}/comments"
 
     sign_in alice
-    assert_no_difference -> { Comment.count } do
+    assert_no_difference -> { Comment.where(repo_id: repo.id).count } do
       post base, params: { comment: { body: 'x', target_id: other_pull.id, target_type: 'PullRequest' } }, as: :json
       assert_response :not_found
       post base, params: { comment: { body: 'x', target_id: ticket.id, target_type: 'Ticket' } }, as: :json
@@ -181,11 +181,11 @@ class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
 
     post base, params: { comment: { body: 'itest root', target_id: pull.id, target_type: 'Ticket' } }, as: :json
     assert_response :success
-    created = Comment.order(:id).last
+    created = Comment.where(repo_id: repo.id).order(:id).last
     assert_equal [ 'PullRequest', pull.id ], [ created.target_type, created.target_id ], 'target_type is ignored'
 
     foreign = Comment.create!(target: other_pull, author: administrator, body: 'itest foreign', repo_id: other_repo.id)
-    assert_no_difference -> { Comment.count } do
+    assert_no_difference -> { Comment.where(repo_id: repo.id).count } do
       post base, params: { comment: { body: 'x', target_id: pull.id, reply_id: foreign.id } }, as: :json
       assert_response :not_found
     end

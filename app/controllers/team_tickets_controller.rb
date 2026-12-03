@@ -79,7 +79,7 @@ class TeamTicketsController < ApplicationController
     @can_edit_repo = @can_edit && (@ticket.in_repo? ? can?(current_user, :bind_ticket, @ticket_repo) : @ticket_repos.any?)
     # The repository the ticket is bound to now stays an option — archived or
     # not — for whoever may unlink the ticket from it
-    @ticket_repos.unshift(@ticket_repo) if @can_edit_repo && @ticket_repos.exclude?(@ticket_repo)
+    @ticket_repos.unshift(@ticket_repo) if @can_edit_repo && @ticket_repo && @ticket_repos.exclude?(@ticket_repo)
     @linked_pull_requests, @private_pr_count = helpers.linked_pull_requests_for(@ticket, current_user)
   end
 

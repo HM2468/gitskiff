@@ -22,8 +22,8 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
     get "/#{team.path}/tickets/#{ticket.id}"
 
     assert_response :success
-    assert_select 'h1', text: 'Show me'
-    assert_select "span[class*='font-mono']", text: "##{ticket.ident}"
+    assert_select 'h1 > span', text: 'Show me'
+    assert_select "span[class*='font-mono']", text: ticket.ident
     assert_select "[data-controller*='ticket-state']"
   end
 
@@ -35,7 +35,7 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
     get "/#{team.path}/tickets/#{child.id}"
 
     assert_response :success
-    assert_select "a[href='#{team_ticket_show_path(team.path, parent.id)}']", text: "##{parent.ident}"
+    assert_select "a[href='#{team_ticket_show_path(team.path, parent.id)}']", text: parent.ident
   end
 
   test 'returns 404 for a nonexistent ticket id' do
@@ -53,7 +53,7 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller*='ticket-edit']"
     assert_select "[data-action='click->ticket-edit#editTitle']"
     assert_select "[data-action='click->ticket-edit#editDescription']"
-    assert_select "input[name='ticket[title]'][value='Editable']"
+    assert_select "textarea[name='ticket[title]']", text: 'Editable'
   end
 
   test 'syntax highlights fenced code in the ticket description' do

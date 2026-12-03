@@ -52,6 +52,7 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
       assert_response :internal_server_error
       assert_empty response.body
 
+      sign_in user
       get "/#{team.path}/home/tickets", headers: { 'Accept' => 'application/json' }
       assert_response :internal_server_error
     end

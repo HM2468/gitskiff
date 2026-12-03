@@ -147,10 +147,10 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
 
     assert running.reload.active?, 'the sprint that was already active is untouched'
 
-    # The dashboard hint names the active sprint that ends first
-    get "/#{team.path}/home"
+    # The sprint board can select either of the concurrently active sprints.
+    get "/#{team.path}/home/sprint_tickets", params: { sprint_id: planned.id }
     assert_response :success
-    assert_select "a[href='/#{team.path}/home/sprints'] p.truncate", text: planned.title
+    assert_select 'input[name="sprint_id"]', value: planned.id.to_s
   end
 
   test 'deletes a sprint and returns its tickets to the backlog' do

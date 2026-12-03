@@ -33,7 +33,7 @@ module Search
                             else
             [ Highlight.substring_line(entry.search_body, query.text), Highlight.mark_literal(entry.search_title, query.text) ]
                             end
-          { entry:, rank: entry.search_rank.to_f, headline:, title_html: (title if title.include?('<mark>')),
+          { entry:, rank: entry.search_rank.to_f, headline: headline.to_s, title_html: (title if title.include?('<mark>')),
             match: 'content' }
         end
         if page == 1

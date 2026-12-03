@@ -17,7 +17,7 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
 
   def test_search_finds_document_body_with_escaped_headline
     entry = doc('body-search')
-    entry.target.update!(body: '<script>quasar</script>')
+    entry.target.update!(body: 'quasar <script>alert(1)</script>')
     sign_in alice
     get "#{kb}/search", params: { q: 'quasar' }, as: :json
     assert_response :success
@@ -234,7 +234,7 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     delete "#{kb}/entries/#{entry.id}", as: :json
     assert_response :success
     parent.destroy!
-    entry.update!(deleted_path: nil)
+    entry.reload.update!(deleted_path: nil)
 
     put "#{kb}/entries/#{entry.id}/restore", as: :json
     assert_response :success

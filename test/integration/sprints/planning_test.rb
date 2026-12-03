@@ -20,7 +20,7 @@ class SprintPlanningIntegrationTest < IntegrationTests::TestCase
     sign_in alice
     get "/#{team.path}/sprints/planning", params: { q: ticket.title }
     assert_response :success
-    assert_select "#planning_backlog .planning-row[data-ticket-id='#{ticket.id}'] a span", text: ticket.title
+    assert_select "#planning_backlog .planning-row[data-ticket-id='#{ticket.id}'] a", text: ticket.title
 
     patch "/#{team.path}/sprints/move_tickets",
           params: { ticket_ids: [ ticket.id ], sprint_id: sprint.id }, as: :json

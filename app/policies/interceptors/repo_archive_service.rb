@@ -12,7 +12,6 @@ module Interceptors
       write_wiki! update_wiki! destroy_wiki! admin_wiki!
       create_issue! create_ticket! update_issue! update_ticket!
       destroy_issue! destroy_ticket! create_comment! destroy_comment!
-      clear!
     ].freeze
 
     ISSUE_WRITE_ACTIONS = %w[

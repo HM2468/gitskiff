@@ -94,7 +94,7 @@ class TeamKnowledgeBasesController < ApplicationController
   end
 
   def restore_entry
-    entry = @team.wiki_entries.only_deleted.find(params[:id])
+    entry = @team.wiki_entries.find(params[:id])
     entry_service.restore_entry(entry)
     render json: { message: t('knowledge_base.messages.restored') }
   rescue KnowledgeBases::DocFileError => e
@@ -105,7 +105,7 @@ class TeamKnowledgeBasesController < ApplicationController
   # a folder with everything recycled under it. Live entries are only ever
   # recycled from the Web.
   def purge_entry
-    entry = @team.wiki_entries.only_deleted.find(params[:id])
+    entry = @team.wiki_entries.find(params[:id])
     entry_service.purge!(entry)
     render json: { message: t('knowledge_base.messages.purged') }
   rescue KnowledgeBases::DocFileError => e

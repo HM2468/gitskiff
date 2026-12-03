@@ -53,15 +53,15 @@ class Search::Tickets::FullTextServiceTest < ActiveSupport::TestCase
     weak.update_columns(created_at: 2.days.ago)   # newer row, weaker match
     strong.update_columns(created_at: 3.days.ago)
     assert_equal [ strong.id, weak.id ], search('quasar').map(&:id), 'relevance by default'
-    by_age = search('quasar', visible_scope.order('tickets.created_at ASC'), explicit_sort: true)
+    by_age = search('quasar', visible_scope.order('tickets.created_at DESC'), explicit_sort: true)
     assert_equal [ weak.id, strong.id ], by_age.map(&:id)
   end
 
   test 'tickets outside the caller visibility stay hidden' do
-    public_repo  = IntegrationTests::Fixtures.create_repo(@team, path: 'fts-public', visibility: 'public')
+    public_repo  = IntegrationTests::Fixtures.create_repo(@team, path: 'fts-public', visibility: 'public', user: IntegrationTests::Fixtures.administrator)
     private_repo = IntegrationTests::Fixtures.create_repo(@team, path: 'fts-private')
-    visible = ticket(title: 'Quasar open', type_name: 'repo_issue', repo_id: public_repo.id)
-    hidden  = ticket(title: 'Quasar closed', type_name: 'repo_issue', repo_id: private_repo.id)
+    visible = ticket(title: 'Quasar open', type_name: 'issue', repo_id: public_repo.id)
+    hidden  = ticket(title: 'Quasar closed', type_name: 'issue', repo_id: private_repo.id)
 
     # The developer sees both — the snapshot indexes both repos' tickets
     assert_equal [ hidden.id, visible.id ].sort, search('quasar').map(&:id).sort

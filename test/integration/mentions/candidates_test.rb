@@ -10,6 +10,11 @@ class MentionCandidatesIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:ticket)   { IntegrationTests::Fixtures.ticket(title: 'itest mention ticket') }
   shared_fixture(:repo)     { IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-mention') }
   shared_fixture(:pull)     { IntegrationTests::Fixtures.pull_request(repo) }
+  shared_fixture(:personal_repo) do
+    IntegrationTests::Fixtures.create_repo(alice, path: 'itest-mention-issues', user: alice).tap do |personal|
+      personal.repo_members.create!(user: bob, access_level: :developer, invited_by: alice)
+    end
+  end
 
   def usernames(path, q: nil)
     get path, params: { q: }.compact, headers: { 'Accept' => 'application/json' }
@@ -24,9 +29,9 @@ class MentionCandidatesIntegrationTest < IntegrationTests::TestCase
   # Ticket.where_ident on the repository's issues
   def issue
     @issue ||= begin
-      resp = api_post("#{repo_url(repo.path_with_namespace)}/issues", { title: "itest-mention-#{SecureRandom.hex(4)}" })
+      resp = api_post("#{repo_url(personal_repo.path_with_namespace)}/issues", { title: "itest-mention-#{SecureRandom.hex(4)}" })
       assert_status 201, resp
-      repo.issues.where_ident(resp.json['ident']).sole
+      personal_repo.issues.where_ident(resp.json['ident']).sole
     end
   end
 
@@ -87,7 +92,7 @@ class MentionCandidatesIntegrationTest < IntegrationTests::TestCase
 
   def test_repo_issue_and_pull_request_candidates
     sign_in alice
-    issue_names = usernames(repo_issue_mention_candidates_path(team_path, repo.path, issue.id))
+    issue_names = usernames(repo_issue_mention_candidates_path(personal_repo.namespace.complete_path, personal_repo.path, issue.id))
     pull_names  = usernames(pull_path)
 
     [ issue_names, pull_names ].each do |names|

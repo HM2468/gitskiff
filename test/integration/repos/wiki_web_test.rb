@@ -220,7 +220,8 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
   # A contractor holds no repository role: every wiki page, read or write,
   # is refused like for a stranger
   def test_a_contractor_is_refused_every_wiki_page
-    home
+    original_name = home.name
+    original_content = page_content(home)
     sign_in jenkins
 
     assert_no_difference -> { repo.wiki_space.wiki_nodes.count } do
@@ -233,7 +234,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
     assert_includes [ 403, 404 ], response.status
     delete "#{base}/wiki/pages/#{home.id}"
     assert_includes [ 403, 404 ], response.status
-    assert_equal home.name, home.reload.name
-    assert_includes page_content(home), 'itest wiki home'
+    assert_equal original_name, home.reload.name
+    assert_equal original_content, page_content(home)
   end
 end

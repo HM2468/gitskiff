@@ -141,7 +141,8 @@ class TicketSettingsPagesIntegrationTest < IntegrationTests::TestCase
     preset_name = "itest used states #{SecureRandom.hex(3)}"
     post "#{settings}/ticket_state", params: { preset_name:, states: state_rows('itest') }
     set = team.ticket_state_sets.custom.find_by!(name: preset_name)
-    post "#{settings}/ticket_type", params: { type_name: "itest #{preset_name}", ticket_state_set_id: set.id }, as: :json
+    post "#{settings}/ticket_type",
+         params: { type_name: "itest #{preset_name}", ident_key: "T#{SecureRandom.hex(2).upcase}", ticket_state_set_id: set.id }, as: :json
     assert_response :success
 
     delete "#{settings}/ticket_state/#{set.id}"

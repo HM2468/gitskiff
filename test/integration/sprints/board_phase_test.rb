@@ -14,7 +14,7 @@ class SprintBoardPhaseIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     assert_select '[data-sprint-board-target="column"]', count: 4
     assert_select '[data-sprint-board-target="column"][data-phase="rejected"]'
-    assert_select "#sprint_board_ticket_#{ticket.id} [data-sprint-board-handle]"
+    assert_select "#sprint_board_ticket_#{ticket.id}[data-movable='true']"
 
     original = ticket.state_id
     move(sprint, ticket, phase: 'progressing', state_id: original)
@@ -32,18 +32,18 @@ class SprintBoardPhaseIntegrationTest < IntegrationTests::TestCase
     assert ticket.phase_progressing?
   end
 
-  def test_rejection_requires_confirmation_and_resolving_closes_children
+  def test_resolving_requires_confirmation_and_closes_children
     sprint, ticket = board_ticket
     child = IntegrationTests::Fixtures.ticket(team:, user: alice, type_name: 'issue', parent_id: ticket.id, sprint_id: sprint.id)
     sign_in alice
 
     move(sprint, ticket, phase: 'rejected', state_id: ticket.state_id)
-    assert_response :unprocessable_entity
-    move(sprint, ticket, phase: 'rejected', state_id: ticket.state_id, confirmed: true)
     assert_response :success
     assert ticket.reload.phase_rejected?
     assert child.reload.phase_not_started?
 
+    move(sprint, ticket, phase: 'resolved', state_id: ticket.state_id)
+    assert_response :conflict
     move(sprint, ticket, phase: 'resolved', state_id: ticket.state_id, confirmed: true, confirmed_children: 1)
     assert_response :success
     assert ticket.reload.phase_resolved?

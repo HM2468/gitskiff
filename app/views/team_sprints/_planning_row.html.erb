@@ -48,6 +48,9 @@
       </button>
     <% end %>
   </div>
+  <% if mark&.dig(:snippet).present? %>
+    <p class="mt-1 truncate text-xs text-gray-600"><%= mark[:snippet] %></p>
+  <% end %>
   <%# gray-600, not gray-500: the meta line sits on the glass and keeps
         >= 4.5:1 over every theme's input surface (shared.css). min-h-5 is the
         avatar's height, so an unassigned row is as tall. The avatar is the

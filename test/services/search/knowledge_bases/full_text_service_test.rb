@@ -35,7 +35,7 @@ class Search::KnowledgeBases::FullTextServiceTest < ActiveSupport::TestCase
   end
 
   test 'searches body, ranks title first and safely highlights' do
-    body = document('Guide', '<script>quasar</script>')
+    body = document('Guide', 'quasar <script>alert(1)</script>')
     title = document('Quasar')
     results = search('quasar')
     assert_equal [ title.wiki_entry.id, body.wiki_entry.id ], results.map { |r| r[:entry].id }
@@ -85,7 +85,7 @@ class Search::KnowledgeBases::FullTextServiceTest < ActiveSupport::TestCase
     p1, p2 = TeamRole.permissions_from_actions('general' => { 'wiki' => [ 'read' ] })
     role = @team.team_roles.create!(name: 'Search reader', permissions_1: p1, permissions_2: p2)
     @team.team_members.create!(user:, team_role: role, active: true)
-    service = Search::KnowledgeBases::FullTextService.new(team: @team, user:, q: 'quasar', per_page: 1)
+    service = Search::KnowledgeBases::FullTextService.new(team: Team.find(@team.id), user:, q: 'quasar', per_page: 1)
     assert_equal [ public_doc.wiki_entry.id ], service.call.map { |r| r[:entry].id }
     assert_not service.has_more
   end
