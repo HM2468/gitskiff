@@ -335,6 +335,125 @@ en:
             members. In a team everyone then acts by their team role; a personal repository
             is owned by its new owner.
       title: Team roles and repository access
+    ticket_states:
+      intro: A team decides which states its tickets move through. States come in
+        state presets, and every ticket type uses one preset. Both are set up in the
+        team settings (<strong>Ticket states</strong>, <strong>Ticket types</strong>,
+        <strong>Ticket priorities</strong>).
+      sections:
+      - title: States and phases
+        blocks:
+        - p: Every state belongs to one of the four phases — Not started, Progressing,
+            Resolved, Rejected (see <strong>Tickets</strong>). The phase drives the
+            boards, the sprint rollover and automatic closing; the state is the team's
+            own name for a step, shown on the ticket cards.
+        - ul:
+          - 'Moving a ticket by phase — dropping it on a sprint board column, closing
+            it from a commit or a pull request — puts it on that phase''s <strong>default</strong>
+            state: the first state of the phase in the preset.'
+          - Picking a state on the ticket page keeps exactly that state, and the phase
+            follows it.
+          - Resolving a ticket resolves its unfinished sub-tickets too.
+      - title: State presets
+        blocks:
+        - ul:
+          - 'Three presets are built in: <strong>Kanban</strong>, <strong>Scrum</strong>
+            and <strong>Linear</strong>. Activate as many as the team needs.'
+          - A custom preset has a name and its own states, each with a name, a phase,
+            a color and an icon. The order of the states is their order on the board,
+            and the first state of each phase is its default.
+          - Every preset needs at least one state in each of the four phases.
+      - title: Changing a preset
+        blocks:
+        - ul:
+          - A state used by tickets, or found in their history, cannot be removed
+            or moved to another phase. Renaming, recoloring and reordering it are
+            always possible.
+          - Reordering may change which state is a phase's default; tickets keep the
+            state they have.
+          - A preset used by the team or by a ticket type cannot be deleted.
+      - title: A ticket type's preset
+        blocks:
+        - ul:
+          - Each ticket type uses one of the team's active presets, chosen on the
+            <strong>Ticket types</strong> page.
+          - 'Switching a type to another preset leaves its tickets alone: each keeps
+            the state it has. New tickets and later state changes use the new preset.'
+      - title: Priorities
+        blocks:
+        - ul:
+          - 'The team picks one priority preset: <strong>Severity</strong>, <strong>P
+            Level</strong> or <strong>Urgency</strong>, which cannot be edited, or
+            a custom preset whose priorities run from low to high in the order listed.'
+          - A ticket type takes the team's priority preset when it is created; choosing
+            another preset later applies to the ticket types created afterwards.
+      title: Ticket states and priorities
+    ticket_types:
+      intro: 'Tickets are not all alike: each ticket type defines the fields its tickets
+        have. The title and description belong to every type; the other fields are
+        added per type and stored with each ticket. Types are set up in the team settings
+        under <strong>Ticket types</strong>.'
+      sections:
+      - title: System and custom types
+        blocks:
+        - ul:
+          - Every team has the system types <strong>Issue</strong>, <strong>Bug</strong>,
+            <strong>Feature</strong>, <strong>Vulnerability</strong> and <strong>Chore</strong>.
+            They can be hidden and given another state preset, but not renamed or
+            deleted.
+          - A custom type has a name, a color, a key and its own fields.
+          - A hidden type is no longer offered for new tickets; its tickets stay as
+            they are.
+      - title: The key
+        blocks:
+        - ul:
+          - 'The key prefixes the type''s ticket numbers: <code>BUG</code> gives <code>BUG-1</code>,
+            <code>BUG-2</code> and so on. It has 2 to 5 characters — an uppercase
+            letter, then uppercase letters or digits — and is unique within the team.'
+          - The key can be changed at any time, even when the type has tickets. All
+            its tickets then show the new key with their old numbers.
+      - title: Fields
+        blocks:
+        - p: 'Title and description are created for every type automatically and cannot
+            be edited or removed. A custom field has a name and one of these types:'
+        - table:
+            head:
+            - Field type
+            - Holds
+            rows:
+            - - Text
+              - a single line of text
+            - - Long text
+              - several lines of text
+            - - Number
+              - a number
+            - - Date
+              - a calendar day, the same in every time zone
+            - - Date & time
+              - a moment, shown in the viewer's time zone
+            - - Boolean
+              - yes or no
+            - - Single select
+              - one value from a list
+            - - Multi select
+              - several values from a list
+            - - URL
+              - a link
+            - - Relation
+              - a reference to other tickets
+        - ul:
+          - A field's type is fixed once it exists; its name can still change.
+          - The system fields of a system type cannot be removed.
+          - Removing a custom field removes its value from every ticket of the type.
+      - title: Once a type has tickets
+        blocks:
+        - p: A custom type that has tickets can no longer be changed — its name, color,
+            state preset, visibility and fields stay as they are — except for its
+            key, and it cannot be deleted. Plan the fields of a custom type before
+            creating its first ticket.
+        - note: 'System types stay editable while they have tickets: hiding them and
+            switching their state preset are always possible.'
+      title: Ticket types and fields
     tickets:
       intro: A team's tickets belong to the team. Each has a type, a state and a number,
         and may be bound to one of the team's repositories.

@@ -21,8 +21,10 @@ module Manual
       { key: :bulk_pushes,          icon: :upload }
     ] },
     { group: :tickets, pages: [
-      { key: :tickets, icon: :ticket },
-      { key: :sprints, icon: :calendar }
+      { key: :tickets,       icon: :ticket },
+      { key: :ticket_states, icon: :setting_states },
+      { key: :ticket_types,  icon: :setting_types },
+      { key: :sprints,       icon: :calendar }
     ] },
     { group: :integrations, pages: [
       { key: :webhooks, icon: :webhook }
