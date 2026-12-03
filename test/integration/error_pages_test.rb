@@ -27,6 +27,9 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
   teardown do
     Rails.application.env_config.merge!(@env_config)
     ActionController::Base.allow_forgery_protection = false
+    # The fixture user is demo-alice: the locale case must not leave her
+    # pages in Chinese for the classes that run after it in this process
+    Users::LocaleService.new(user.id).set('en')
   end
 
   test 'unknown routes render the 404 page for any method, JSON for JSON' do
