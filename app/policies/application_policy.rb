@@ -2,7 +2,6 @@
 
 class ApplicationPolicy
   class Pundit::OutOfTeam < StandardError; end
-  class Pundit::UnActiveTeamError < StandardError; end
   class Pundit::UnActiveMemberError < StandardError; end
 
   class Pundit::UserBlockedError < StandardError; end
@@ -82,7 +81,7 @@ class ApplicationPolicy
       force_method = method_name.to_s.sub(/\?$/, '!')
       begin
         !!call_checked(force_method)
-      rescue Pundit::OutOfTeam, Pundit::NotDefinedError, Pundit::NotAuthorizedError, Pundit::UnActiveMemberError, Pundit::UnActiveTeamError, Pundit::Error, Pundit::UserBlockedError, Pundit::RepoMembersOverFlow
+      rescue Pundit::OutOfTeam, Pundit::NotDefinedError, Pundit::NotAuthorizedError, Pundit::UnActiveMemberError, Pundit::Error, Pundit::UserBlockedError, Pundit::RepoMembersOverFlow
         false
       rescue => ex
         Gitskiff::PoliciesLogger.info "###application_policy_method_missing_rescue: #{ex.message}, caller: #{caller[0..8]}"
