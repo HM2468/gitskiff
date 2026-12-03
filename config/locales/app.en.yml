@@ -2596,6 +2596,16 @@ en:
       roles:
         matrix:
           action: Actions
+          banner:
+            conditions: 'Own: only what they created themselves. As reviewer: only
+              when assigned, and never on their own pull request.'
+            protection: Branch protection rules decide pushing and merging on protected
+              branches; an archived repository is read-only.
+            public_repo: The table describes a private repository. On a public one,
+              every signed-in user can also read, clone, comment and open pull requests.
+            source: Team members get the repository role their team role holds; anyone
+              added on the members page acts by the higher of the two. No access (the
+              Contractor team role, for example) allows nothing.
           cells:
             allowed: Allowed
             any_level: Any role
@@ -2604,7 +2614,6 @@ en:
             reviewer: As reviewer
             up_to_maintainer: Up to Maintainer
           groups:
-            browse: Browse
             code: Code
             comments: Comments
             danger_zone: Danger Zone
@@ -2615,51 +2624,41 @@ en:
             tickets: Tickets
             wiki: Wiki
           legend:
-            any_level: Any repository role, Repo Owner included
-            own: Only the ones they created themselves; a pull request or a ticket
-              only while they can still read the repository
-            reviewer: Assigned reviewers only, on an open pull request that is not
-              their own
-            up_to_maintainer: Repo Maintainer at most — never Repo Admin or Repo Owner
-          notes:
-            issue_read: Anyone can read the issues of a public repository.
-            pull_request_merge: A protected target branch follows its protection rules.
-            pull_request_open: Anyone signed in on a public repository.
-            push: The default branch included; branch protection rules are the only
-              constraint. Never on an archived repository.
-            read: Code, wiki, releases and pull requests. A public repository anyone
-              can read, signed in or not.
-            ticket_read: Anyone can read the tickets of a public repository.
+            any_level: Grants any role, Repo Owner included
+            own: Only what they created themselves
+            reviewer: Only as an assigned reviewer, never on their own pull request
+            up_to_maintainer: Grants up to Repo Maintainer; never changes or removes
+              a Repo Admin
           rows:
-            archive: Archive the repository
-            clear: Clear the repository
-            comment: Add comments
-            comment_delete: Delete any comment
-            delete: Delete the repository
-            issue_create: Create issues
-            issue_delete: Delete any issue
-            issue_edit: Edit any issue
-            issue_read: Read issues
+            archive: Archive
+            clear: Clear
+            comment: Add
+            comment_delete: Delete
+            delete: Delete
+            issue_create: Create
+            issue_delete: Delete
+            issue_edit: Edit
+            issue_read: Read
             members: Manage members
-            pull_request_dismiss: Dismiss any review verdict
-            pull_request_edit: Edit or close any pull request
-            pull_request_merge: Merge a pull request
-            pull_request_open: Open a pull request
-            pull_request_review: Review a pull request
+            pull_request_dismiss: Dismiss review verdicts
+            pull_request_edit: Edit or close
+            pull_request_merge: Merge
+            pull_request_open: Open
+            pull_request_review: Review
             push: Push branches and tags
-            read: Read the repository
-            release_create: Create releases
-            release_edit: Edit or delete any release
-            settings_pages: Repository setting
-            ticket_create: Create tickets
-            ticket_delete: Delete any ticket
-            ticket_edit: Edit any ticket
-            ticket_read: Read tickets
-            ticket_unlink: Link or unlink the repository
-            transfer: Transfer the repository
+            read: Read and clone
+            release_create: Create
+            release_edit: Edit or delete
+            settings_pages: Repository settings
+            ticket_create: Create
+            ticket_delete: Delete
+            ticket_edit: Edit
+            ticket_read: Read
+            ticket_unlink: Link to or unlink from the repository
+            transfer: Transfer
             visibility: Change visibility
-            wiki_create: Create wiki pages
-            wiki_edit: Edit or delete any wiki page
+            wiki_create: Create pages
+            wiki_edit: Edit or delete pages
         title: Roles and permissions
       web_hooks:
         active_label: Active

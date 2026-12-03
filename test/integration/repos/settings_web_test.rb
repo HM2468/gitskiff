@@ -221,6 +221,23 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     assert_includes response.body, I18n.t('repos.settings.members.covered_by_team_role')
   end
 
+  # The roles reference page: the five repository roles as columns (No
+  # access is no role and has no column), the reading notes in one banner
+  # above the table, one cell per role in every row
+  def test_roles_page_lists_the_five_roles
+    sign_in administrator
+    get settings_path('members/roles')
+    assert_response :success
+
+    headers = css_select('table thead th').map { |th| th.text.strip }.drop(1)
+    assert_equal RepoRoleMatrix.columns.map { |key, _| I18n.t("repos.settings.members.access_levels.#{key}") }, headers
+    refute_includes headers, I18n.t('repos.settings.members.access_levels.none')
+    assert_includes response.body, I18n.t('repos.settings.roles.matrix.banner.public_repo')
+    css_select('table tbody tr').reject { |tr| tr.at_css('th[scope="rowgroup"]') }.each do |tr|
+      assert_equal 5, tr.css('td').size
+    end
+  end
+
   # Granting RepoMember::OWNER is owner-only (RepoMemberPolicy#create! ->
   # grant_ownership?); an admin-level member manages members up to
   # maintainer (within_grant_ceiling?) but does not hand out ownership.

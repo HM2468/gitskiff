@@ -20,11 +20,22 @@
         <% end %>
       </div>
 
-      <%# The permission matrix (RepoRoleMatrix): the six repository roles as
-          columns, highest first, No access a dash in every row; the tickets
-          group is a team repository's, a personal repository gets its issues
-          instead. Which team role holds which repository role is the team
-          roles page's to show. %>
+      <%# How to read the matrix: where the roles come from, the private
+          repository the cells describe, and the conditional pills — said once
+          above the table instead of under single rows %>
+      <%= render 'shared/info_banner', full_width: true, extra_class: 'mb-4' do %>
+        <ul class="list-disc space-y-1 pl-4">
+          <% %i[source public_repo protection conditions].each do |point| %>
+            <li><%= t("repos.settings.roles.matrix.banner.#{point}") %></li>
+          <% end %>
+        </ul>
+      <% end %>
+
+      <%# The permission matrix (RepoRoleMatrix): the five repository roles as
+          columns, highest first (No access is no role and has no column); the
+          tickets group is a team repository's, a personal repository gets its
+          issues instead. Which team role holds which repository role is the
+          team roles page's to show. %>
       <%# The one gray band is the column header; a group is a caption row, so
           the groups do not stack into a pile of header clones. A conditional
           cell is a pill carrying its legend sentence as the tooltip. %>
@@ -54,11 +65,7 @@
                 <% group[:rows].each do |row| %>
                   <tr class="hover:bg-gray-50">
                     <th scope="row" class="px-4 py-2.5 text-left font-medium text-gray-800">
-                      <span class="block"><%= t("repos.settings.roles.matrix.rows.#{row[:key]}") %></span>
-                      <%# The row's conditions sit under its label %>
-                      <% if row[:note] %>
-                        <span class="mt-0.5 block text-xs font-normal text-gray-500"><%= t("repos.settings.roles.matrix.notes.#{row[:note]}") %></span>
-                      <% end %>
+                      <%= t("repos.settings.roles.matrix.rows.#{row[:key]}") %>
                     </th>
                     <%# Cells are in column order (RepoRoleMatrix) %>
                     <% row[:cells].each do |value| %>
@@ -71,20 +78,6 @@
           </table>
         </div>
 
-        <%# How to read the cells: a conditional value's pill, then its condition %>
-        <ul class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs text-gray-500">
-          <li class="inline-flex items-center gap-1">
-            <span class="text-(--color-primary)"><%= remix_icon(:check, extra_class: 'text-sm') %></span>
-            <%= t('repos.settings.roles.matrix.cells.allowed') %>
-          </li>
-          <li class="inline-flex items-center gap-1"><span class="text-gray-400">—</span><%= t('repos.settings.roles.matrix.cells.not_allowed') %></li>
-          <% %i[own reviewer up_to_maintainer any_level].each do |value| %>
-            <li class="inline-flex items-center gap-1.5">
-              <%= repo_role_matrix_cell(value) %>
-              <span><%= t("repos.settings.roles.matrix.legend.#{value}") %></span>
-            </li>
-          <% end %>
-        </ul>
       </section>
 
     </main>
