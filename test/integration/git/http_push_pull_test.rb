@@ -102,32 +102,28 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
            'contractor: clone of a private team repo was accepted'
   end
 
-  # P5 B1: exercise team-role push rules through the real HTTP git gate. The
-  # matrix runs here because RailsServer and its post-receive queue are owned
-  # by the git lane alone.
+  # P5 B1: exercise team-role push rules through the real HTTP git gate with
+  # the demo team's own owner / manager / maintainer / developer (alice, bob,
+  # eve, carol), viewer (dave) and contractor (jenkins). The matrix runs here
+  # because RailsServer and its post-receive queue are owned by the git lane
+  # alone; the repository is its own, so the class repo's webhook never sees
+  # these pushes.
   def test_team_role_matrix_allows_push_for_owner_manager_maintainer_and_developer
-    manager = IntegrationTests::Fixtures.create_user('itest-push-manager')
-    maintainer = IntegrationTests::Fixtures.create_user('itest-push-maintainer')
-    team = IntegrationTests::Fixtures.create_team(
-      'itest-push-matrix',
-      members: { manager => TeamRole::MANAGER, maintainer => TeamRole::MAINTAINER,
-                 alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
-    )
-    matrix_repo = IntegrationTests::Fixtures.create_repo(team, path: 'push-matrix', user: administrator)
+    matrix_repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'push-matrix', user: administrator)
 
-    [ administrator, manager, maintainer, alice ].each do |user|
+    [ alice, bob, eve, carol, administrator ].each do |user|
       work = git_clone(matrix_repo, user:)
       git_commit(work, message: "itest push #{user.username}",
                        files: { "#{user.username}.md" => "#{user.username}\n" })
       git_push(work)
     end
 
-    work = git_clone(matrix_repo, user: bob)
-    git_commit(work, message: 'itest denied push by demo-bob', files: { 'demo-bob-denied.md' => "demo-bob\n" })
+    work = git_clone(matrix_repo, user: dave)
+    git_commit(work, message: 'itest denied push by demo-dave', files: { 'demo-dave-denied.md' => "demo-dave\n" })
     git_push(work, expect: :failure)
 
-    # The contractor (carol) is no repository member: the clone itself is refused
-    refute git_clone_result(matrix_repo, user: carol).success?,
+    # The contractor (jenkins) is no repository member: the clone itself is refused
+    refute git_clone_result(matrix_repo, user: jenkins).success?,
            'contractor: clone of a private team repo was accepted'
   end
 

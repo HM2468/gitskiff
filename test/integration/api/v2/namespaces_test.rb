@@ -137,12 +137,10 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
   end
 
   # The builtin maintainer role is carried by its ident, display name and
-  # repository role (the RepoMember access_levels key)
+  # repository role (the RepoMember access_levels key) — eve holds it in the
+  # demo team
   def test_show_team_namespace_carries_the_builtin_maintainer_role
-    maintainer = IntegrationTests::Fixtures.create_user('itest-ns-maintainer')
-    maintainers_team = IntegrationTests::Fixtures.create_team('itest-ns-maint', members: { maintainer => TeamRole::MAINTAINER })
-
-    resp = api_get("/namespaces/#{maintainers_team.path}", token: token_for(maintainer))
+    resp = api_get("/namespaces/#{demo_team.path}", token: token_for(eve))
     assert_status 200, resp
     assert_equal({ 'ident' => 'maintainer', 'name' => 'Maintainer', 'repo_access_level' => 'maintainer' }, resp.json['role'])
   end

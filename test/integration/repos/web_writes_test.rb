@@ -3,21 +3,14 @@
 require_relative '../../test_helper'
 
 # Web-only repository writes with no API v2 equivalent: read-only file
-# rules, tag and release deletion, and webhook redelivery. In the team alice
-# is a developer (Repo Developer: pushes, manages her own releases), bob a
-# member (Repo Viewer: read only), dave a maintainer (Repo Maintainer:
-# somebody else's releases too); administrator owns the team and so
-# administers the repo.
+# rules, tag and release deletion, and webhook redelivery. In the demo team
+# carol is a developer (Repo Developer: pushes, manages her own releases),
+# dave a member (Repo Viewer: read only), eve a maintainer (Repo
+# Maintainer: somebody else's releases too); administrator, the instance
+# super admin, holds Owner level everywhere and created the repository.
 class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
-  shared_fixture(:maintainer) { IntegrationTests::Fixtures.create_user('itest-repo-web-maintainer') }
-  shared_fixture(:team) do
-    IntegrationTests::Fixtures.create_team(
-      'itest-repo-web',
-      members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, maintainer => TeamRole::MAINTAINER }
-    )
-  end
   shared_fixture(:repo) do
-    IntegrationTests::Fixtures.create_repo(team, path: 'repo-web-writes', user: administrator)
+    IntegrationTests::Fixtures.create_repo(demo_team, path: 'repo-web-writes', user: administrator)
   end
 
   def base = "/#{repo.path_with_namespace}"
@@ -52,7 +45,7 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_readonly_file_rules_need_repo_admin
-    sign_in alice
+    sign_in carol
     post "#{base}/settings/readonly_files", params: { branch: repo.default_branch, path: 'denied.txt' }
     assert_response :forbidden
     refute repo.readonly_items.exists?(path: 'denied.txt')
@@ -93,15 +86,15 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
   # --- tags and releases ---------------------------------------------------------
 
   def test_delete_a_tag_removes_its_release
-    release = IntegrationTests::Fixtures.release(repo, user: alice)
+    release = IntegrationTests::Fixtures.release(repo, user: carol)
     tag_name = release.tag_version
 
-    sign_in bob
+    sign_in dave
     delete "#{base}/tags/#{tag_name}"
     assert_response :forbidden
     assert find_tag(tag_name)
 
-    sign_in alice
+    sign_in carol
     delete "#{base}/tags/#{tag_name}"
     assert_redirected_to "#{base}/tags"
     assert_equal I18n.t('repos.tags.delete_success', name: tag_name), flash[:notice]
@@ -114,14 +107,14 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_delete_a_release
-    release = IntegrationTests::Fixtures.release(repo, user: alice, title: 'itest web release delete')
+    release = IntegrationTests::Fixtures.release(repo, user: carol, title: 'itest web release delete')
 
-    sign_in bob
+    sign_in dave
     delete "#{base}/releases/#{release.id}"
     assert_response :forbidden
     assert Release.exists?(release.id)
 
-    sign_in alice
+    sign_in carol
     delete "#{base}/releases/#{release.id}"
     assert_redirected_to "#{base}/releases"
     refute Release.exists?(release.id)
@@ -133,7 +126,7 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
   def test_create_and_edit_a_release_from_the_web_forms
     tag_name = "itest-web-release-#{SecureRandom.hex(3)}"
 
-    sign_in alice
+    sign_in carol
     get "#{base}/releases/new"
     assert_response :success
 
@@ -143,7 +136,8 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
     assert_redirected_to "#{base}/releases"
     assert_equal I18n.t('repos.releases.create_success', name: 'itest web release'), flash[:notice]
     release = repo.releases.find_by!(tag_version: tag_name)
-    assert_equal [ 'itest web release', 'itest notes', alice.id ], [ release.title, release.description, release.author_id ]
+    assert_equal [ 'itest web release', 'itest notes', carol.id ],
+                 [ release.title, release.description, release.author_id ]
     assert find_tag(tag_name), 'the release created its tag from the ref'
 
     post "#{base}/releases", params: { release: { tag_version: tag_name, ref: repo.default_branch, title: 'itest dup' } }
@@ -170,7 +164,7 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
   # back an AttachFile id; the release form then threads it through as
   # attach_id_array and Releases::CreateService links it to the new release.
   def test_release_attachment_upload_through_the_release_form
-    sign_in alice
+    sign_in carol
     post '/attachments', params: {
       file: upload_file('itest release notes', filename: 'itest-release.txt', content_type: 'text/plain'),
       target_type: 'Release', repo_path: repo.path_with_namespace
@@ -199,9 +193,9 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
   # deleting a release is for its author among developers, and for Repo
   # Maintainer and above
   def test_release_forms_follow_the_repository_role
-    release = IntegrationTests::Fixtures.release(repo, user: alice, title: 'itest web release reader')
+    release = IntegrationTests::Fixtures.release(repo, user: carol, title: 'itest web release reader')
 
-    sign_in bob
+    sign_in dave
     get "#{base}/releases/new"
     assert_response :forbidden
     post "#{base}/releases", params: { release: { tag_version: "itest-denied-#{SecureRandom.hex(3)}",
@@ -219,14 +213,14 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
   def test_deleting_somebody_elses_release_needs_maintainer
     release = IntegrationTests::Fixtures.release(repo, user: administrator, title: 'itest web release other')
 
-    sign_in alice
+    sign_in carol
     get "#{base}/releases/#{release.id}/edit"
     assert_response :forbidden, "Repo Developer: somebody else's release"
     delete "#{base}/releases/#{release.id}"
     assert_response :forbidden
     assert Release.exists?(release.id)
 
-    sign_in maintainer
+    sign_in eve
     get "#{base}/releases/#{release.id}/edit"
     assert_response :success
     delete "#{base}/releases/#{release.id}"
@@ -254,7 +248,7 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
     assert_response :redirect
     original = hook.deliveries.order(:id).last or flunk('the test event created a delivery')
 
-    sign_in alice
+    sign_in carol
     post "#{base}/settings/web_hooks/#{hook.id}/deliveries/#{original.id}/redeliver"
     assert_response :forbidden
     assert_equal 1, hook.deliveries.count

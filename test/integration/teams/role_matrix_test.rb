@@ -3,31 +3,22 @@
 require_relative '../../test_helper'
 
 # Role checks cover the same repo, pull request, ticket, and settings actions
-# through the policy layer plus the API / Web request boundaries. This team
-# is private to the class so other lanes cannot change its memberships.
+# through the policy layer plus the API / Web request boundaries. The demo
+# team holds every builtin role (DemoSeed::ROLES), so each case acts as the
+# seeded member of the role it checks; the repository and the pull request
+# are the class's own inside it.
 class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
-  shared_fixture(:manager) { IntegrationTests::Fixtures.create_user('itest-role-manager') }
-  shared_fixture(:maintainer) { IntegrationTests::Fixtures.create_user('itest-role-maintainer') }
-  shared_fixture(:team) do
-    IntegrationTests::Fixtures.create_team(
-      'itest-role-matrix',
-      members: { manager => TeamRole::MANAGER, maintainer => TeamRole::MAINTAINER,
-                 alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
-    )
-  end
-  shared_fixture(:repo) do
-    IntegrationTests::Fixtures.create_repo(team, path: 'role-matrix', user: administrator)
-  end
-  shared_fixture(:pull) { IntegrationTests::Fixtures.pull_request(repo, user: alice) }
+  shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(demo_team, path: 'role-matrix', user: administrator) }
+  shared_fixture(:pull) { IntegrationTests::Fixtures.pull_request(repo, user: carol) }
 
   def role_users
     {
-      TeamRole::OWNER => administrator,
-      TeamRole::MANAGER => manager,
-      TeamRole::MAINTAINER => maintainer,
-      TeamRole::DEVELOPER => alice,
-      TeamRole::MEMBER => bob,
-      TeamRole::CONTRACTOR => carol
+      TeamRole::OWNER => alice,
+      TeamRole::MANAGER => bob,
+      TeamRole::MAINTAINER => eve,
+      TeamRole::DEVELOPER => carol,
+      TeamRole::MEMBER => dave,
+      TeamRole::CONTRACTOR => jenkins
     }
   end
 
@@ -48,8 +39,8 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
       assert_equal repo_read, user.can?(:read, repo), "#{ident}: private repo read"
       assert_equal repo_write, user.can?(:push_code, repo), "#{ident}: repo write"
       assert_equal merge_pr, user.can?(:accept_pr, pull), "#{ident}: PR merge"
-      assert_equal create_ticket, user.can?(:create_ticket, team), "#{ident}: ticket write"
-      assert_equal settings, team.manageable_by?(user), "#{ident}: settings access"
+      assert_equal create_ticket, user.can?(:create_ticket, demo_team), "#{ident}: ticket write"
+      assert_equal settings, demo_team.manageable_by?(user), "#{ident}: settings access"
 
       response = api_get(repo_url(repo.path_with_namespace), token: token_for(user))
       if repo_read
@@ -65,41 +56,42 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
   # ticket stays readable through the team ticket read bit, and an explicit
   # repo_members grant is what gives repository access
   def test_a_contractor_is_no_repository_member
-    assert_equal RepoMember::DENIER, carol.repo_access_level(repo)
-    assert_equal 'denier', carol.repo_role(repo).repo_access_level_key, 'the contractor holds the no-access tier'
-    assert_not_includes TeamPolicy::Scope.new(carol, team.reload).resolve_repos.ids, repo.id
-    assert_not RepoPolicy.new(carol, repo).read_ticket?
-    assert_not RepoPolicy.new(carol, repo).read_wiki?
-    assert_not PullRequestPolicy.new(carol, pull).read?
+    assert_equal RepoMember::DENIER, jenkins.repo_access_level(repo)
+    assert_equal 'denier', jenkins.repo_role(repo).repo_access_level_key, 'the contractor holds the no-access tier'
+    assert_not_includes TeamPolicy::Scope.new(jenkins, demo_team.reload).resolve_repos.ids, repo.id
+    assert_not RepoPolicy.new(jenkins, repo).read_ticket?
+    assert_not RepoPolicy.new(jenkins, repo).read_wiki?
+    assert_not PullRequestPolicy.new(jenkins, pull).read?
 
-    bound = IntegrationTests::Fixtures.ticket(team:, user: alice, title: 'itest contractor bound ticket', repo_id: repo.id)
-    assert_not TicketPolicy.new(carol, bound).read?, 'a team ticket bound to the private repo follows the repo'
-    unbound = IntegrationTests::Fixtures.ticket(team:, user: alice, title: 'itest contractor unbound ticket')
-    assert TicketPolicy.new(carol, unbound).read?, 'a team ticket without a repository follows the team'
-    visible = TeamPolicy::Scope.new(carol, team.reload).resolve_tickets.ids
+    bound = IntegrationTests::Fixtures.ticket(team: demo_team, user: carol, title: 'itest contractor bound ticket',
+                                               repo_id: repo.id)
+    assert_not TicketPolicy.new(jenkins, bound).read?, 'a team ticket bound to the private repo follows the repo'
+    unbound = IntegrationTests::Fixtures.ticket(team: demo_team, user: carol, title: 'itest contractor unbound ticket')
+    assert TicketPolicy.new(jenkins, unbound).read?, 'a team ticket without a repository follows the team'
+    visible = TeamPolicy::Scope.new(jenkins, demo_team.reload).resolve_tickets.ids
     assert_not_includes visible, bound.id
     assert_includes visible, unbound.id
 
-    public_repo = IntegrationTests::Fixtures.create_repo(team, path: "itest-role-public-#{SecureRandom.hex(3)}",
+    public_repo = IntegrationTests::Fixtures.create_repo(demo_team, path: "itest-role-public-#{SecureRandom.hex(3)}",
                                                           user: administrator, visibility: 'public')
-    assert carol.can?(:read, public_repo), "a public team repo reads like anyone's"
-    public_ticket = IntegrationTests::Fixtures.ticket(team:, user: alice, title: 'itest contractor public ticket',
-                                                      repo_id: public_repo.id)
-    assert TicketPolicy.new(carol, public_ticket).read?, 'a ticket bound to the public repo reads with it'
+    assert jenkins.can?(:read, public_repo), "a public team repo reads like anyone's"
+    public_ticket = IntegrationTests::Fixtures.ticket(team: demo_team, user: carol,
+                                                       title: 'itest contractor public ticket', repo_id: public_repo.id)
+    assert TicketPolicy.new(jenkins, public_ticket).read?, 'a ticket bound to the public repo reads with it'
   end
 
   # What sets the maintainer apart from the developer: editing / closing
   # someone else's pull request (level 30), while every settings page stays
   # closed (40)
   def test_maintainer_edits_others_pull_requests_but_gets_no_settings
-    maintainer_user = maintainer
+    maintainer_user = eve
     assert_equal RepoMember::MAINTAINER, maintainer_user.repo_access_level(repo)
 
-    [ maintainer_user, manager, administrator ].each do |user|
+    [ maintainer_user, bob, administrator ].each do |user|
       assert user.can?(:update_pull_request, repo), "#{user.username}: edit others' pull request"
       assert user.can?(:close_pull_request, repo), "#{user.username}: close others' pull request"
     end
-    [ alice, bob, carol ].each do |user|
+    [ carol, dave, jenkins ].each do |user|
       assert_not user.can?(:update_pull_request, repo), "#{user.username}: edit others' pull request"
       assert_not user.can?(:close_pull_request, repo), "#{user.username}: close others' pull request"
     end
@@ -112,11 +104,11 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_ticket_write_permission_matches_role_matrix
-    issue_type = team.ticket_types.find_by!(type_name: 'issue')
+    issue_type = demo_team.ticket_types.find_by!(type_name: 'issue')
     allowed = [ TeamRole::OWNER, TeamRole::MANAGER, TeamRole::MAINTAINER, TeamRole::DEVELOPER, TeamRole::MEMBER ]
 
     role_users.each do |ident, user|
-      response = api_post("/teams/#{team.path}/tickets",
+      response = api_post("/teams/#{demo_team.path}/tickets",
                           { title: "itest #{ident} #{SecureRandom.hex(3)}", ticket_type_id: issue_type.id },
                           token: token_for(user))
       if allowed.include?(ident)
@@ -131,7 +123,7 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
   def test_team_settings_page_follows_settings_permission
     role_users.each do |ident, user|
       sign_in user
-      get "/#{team.path}/settings"
+      get "/#{demo_team.path}/settings"
       if [ TeamRole::OWNER, TeamRole::MANAGER ].include?(ident)
         assert_response :success, "#{ident} should manage team settings"
       else
@@ -147,37 +139,38 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
   # one takes Repo Admin and above (TeamPolicy#open_source!) — the Web form
   # answers with the validation, the API with 403
   def test_creating_a_team_repository_follows_the_repository_role
-    namespace_path = team.namespace.complete_path
+    namespace_path = demo_team.namespace.complete_path
 
-    member_form = { repo: { path: "itest-ladder-member-#{SecureRandom.hex(3)}", namespace_path:, visibility: 'private' } }
-    sign_in bob
+    member_form = { repo: { path: "itest-ladder-member-#{SecureRandom.hex(3)}", namespace_path:,
+                            visibility: 'private' } }
+    sign_in dave
     post '/repos', params: member_form
     assert_response :unprocessable_entity, 'Repo Viewer cannot create'
     assert_equal I18n.t('repos.errors.no_create_permission'), flash[:alert]
-    refute Repo.exists?(namespace_id: team.namespace.id, path: member_form[:repo][:path])
+    refute Repo.exists?(namespace_id: demo_team.namespace.id, path: member_form[:repo][:path])
 
     public_path = "itest-ladder-public-#{SecureRandom.hex(3)}"
     public_form = { repo: { path: public_path, namespace_path:, visibility: 'public' } }
-    sign_in alice
+    sign_in carol
     post '/repos', params: public_form
     assert_response :unprocessable_entity, 'Repo Developer cannot create a public one'
     assert_equal I18n.t('repos.errors.public_repo_not_allowed'), flash[:alert]
-    refute Repo.exists?(namespace_id: team.namespace.id, path: public_path)
+    refute Repo.exists?(namespace_id: demo_team.namespace.id, path: public_path)
 
-    sign_in manager
+    sign_in bob
     post '/repos', params: public_form
-    created = Repo.find_by!(namespace_id: team.namespace.id, path: public_path)
+    created = Repo.find_by!(namespace_id: demo_team.namespace.id, path: public_path)
     assert_redirected_to "/#{created.path_with_namespace}", 'Repo Admin creates a public one'
     assert created.visibility_public?
 
-    developer_token = token_for(alice)
-    assert_status 201, api_post("/namespaces/#{team.path}/repos", { path: "itest-ladder-api-#{SecureRandom.hex(4)}" },
-                                token: developer_token)
-    public_api = api_post("/namespaces/#{team.path}/repos",
+    developer_token = token_for(carol)
+    assert_status 201, api_post("/namespaces/#{demo_team.path}/repos",
+                                { path: "itest-ladder-api-#{SecureRandom.hex(4)}" }, token: developer_token)
+    public_api = api_post("/namespaces/#{demo_team.path}/repos",
                           { path: "itest-ladder-api-public-#{SecureRandom.hex(4)}", visibility: 'public' }, token: developer_token)
     assert_error public_api, 403, 'forbidden'
-    member_api = api_post("/namespaces/#{team.path}/repos", { path: "itest-ladder-api-member-#{SecureRandom.hex(4)}" },
-                          token: token_for(bob))
+    member_api = api_post("/namespaces/#{demo_team.path}/repos",
+                          { path: "itest-ladder-api-member-#{SecureRandom.hex(4)}" }, token: token_for(dave))
     assert_error member_api, 403, 'forbidden'
   end
 
@@ -185,12 +178,12 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
   # and archiving take Repo Admin and above, transferring, deleting and
   # clearing Repo Owner only — and an archived repository is never cleared
   def test_the_danger_zone_follows_the_repository_role
-    target = IntegrationTests::Fixtures.create_repo(team, path: 'role-danger', user: administrator)
+    target = IntegrationTests::Fixtures.create_repo(demo_team, path: 'role-danger', user: administrator)
     base = "/#{target.path_with_namespace}/settings"
     danger = "#{base}/danger"
     confirm = { confirm_name: target.path_with_namespace }
 
-    sign_in maintainer
+    sign_in eve
     get danger
     assert_response :forbidden, 'the danger zone needs Repo Admin'
     patch "#{base}/visibility", params: { repo: { visibility: 'public' } }
@@ -200,7 +193,7 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     assert target.reload.visibility_private?
     refute target.archived?
 
-    sign_in manager
+    sign_in bob
     get danger
     assert_response :success, 'Repo Admin opens the danger zone'
     patch "#{base}/visibility", params: { repo: { visibility: 'public' } }
@@ -209,7 +202,7 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     patch "#{base}/visibility", params: { repo: { visibility: 'private' } }
     assert_redirected_to danger
 
-    post "#{base}/transfer", params: confirm.merge(target_namespace: manager.namespace.complete_path)
+    post "#{base}/transfer", params: confirm.merge(target_namespace: bob.namespace.complete_path)
     assert_response :forbidden, 'transferring needs Repo Owner'
     delete danger, params: confirm
     assert_response :forbidden, 'deleting needs Repo Owner'
@@ -228,7 +221,7 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     assert_equal I18n.t('repos.settings.danger.clear_archived'), flash[:alert], 'an archived repository is not cleared'
     assert target.repository.has_visible_content?
 
-    sign_in manager
+    sign_in bob
     patch "#{base}/archive", params: { repo: { archived: '0' } }
     assert_redirected_to danger
     refute target.reload.archived?, 'Repo Admin unarchives'
@@ -253,18 +246,18 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     comments_path = "/#{repo.path_with_namespace}/comments"
     latest_note = -> { Comment.where(target: pull).order(:id).last }
 
-    sign_in bob
+    sign_in dave
     post comments_path, params: { comment: { target_id: pull.id, body: 'itest viewer note' } }, as: :json
     assert_response :success, 'Repo Viewer comments on a private team repository'
     viewer_note = latest_note.call
-    assert_equal [ bob.id, 'itest viewer note' ], [ viewer_note.author_id, viewer_note.body ]
+    assert_equal [ dave.id, 'itest viewer note' ], [ viewer_note.author_id, viewer_note.body ]
 
-    sign_in alice
+    sign_in carol
     delete "#{comments_path}/#{viewer_note.id}"
     assert_response :forbidden, 'the pull request author with Repo Developer deletes nobody else\'s comment'
     assert Comment.exists?(viewer_note.id)
 
-    sign_in maintainer
+    sign_in eve
     delete "#{comments_path}/#{viewer_note.id}"
     assert_response :success, 'Repo Maintainer deletes it'
     assert_not Comment.exists?(viewer_note.id)
@@ -272,9 +265,9 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     post comments_path, params: { comment: { target_id: pull.id, body: 'itest maintainer note' } }, as: :json
     assert_response :success
     own_note = latest_note.call
-    assert_equal maintainer.id, own_note.author_id
+    assert_equal eve.id, own_note.author_id
 
-    sign_in bob
+    sign_in dave
     delete "#{comments_path}/#{own_note.id}"
     assert_response :forbidden, 'Repo Viewer deletes nobody else\'s comment'
     assert Comment.exists?(own_note.id)
@@ -295,7 +288,7 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     admin_target = IntegrationTests::Fixtures.create_user('itest-ceiling-admin')
     owner_target = IntegrationTests::Fixtures.create_user('itest-ceiling-owner')
 
-    sign_in manager
+    sign_in bob
     post members_path, params: { user_ids: maintainer_target.id.to_s, repo_member: { access_level: 'maintainer' } }
     assert_redirected_to members_path
     assert repo.repo_members.find_by!(user_id: maintainer_target.id).level_maintainer?, 'an Admin grants Repo Maintainer'
@@ -315,6 +308,8 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
   # team_role[repo_access_level]; a level outside them is rejected, and a form
   # without the dropdown creates the role without repository access
   def test_the_role_form_stores_the_picked_repository_role
+    # A team of its own: the case leaves the roles it creates behind
+    team = IntegrationTests::Fixtures.create_team('itest-role-form')
     roles_path = "/#{team.path}/settings/roles"
     sign_in administrator
 

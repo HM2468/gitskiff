@@ -246,10 +246,13 @@ the existing team-role services inside the case, run the request, assert —
 TestCase's teardown restores the seeded roles (`restore_base_roles!`), since
 cases are non-transactional. Personal (person) namespace scenarios use
 `alice`'s personal namespace. The role ladder to keep in mind: own and
-manage (alice, bob) → write code (carol) → write tickets only (dave) →
-read only (jenkins); team authority stays inside the team (alice / bob),
-while `administrator` is only the instance super admin — admin-panel
-scenarios and the foreign teams it owns.
+manage (alice, bob) → review the repositories (eve, the maintainer) → write
+code (carol) → write tickets only (dave) → read only (jenkins); team
+authority stays inside the team (alice / bob), while `administrator` is only
+the instance super admin — admin-panel scenarios and the foreign teams it
+owns. A case that needs one of these roles signs in as that seeded member
+(the maintainer is `eve`) and builds a team of its own only for custom
+roles or totals over a whole team.
 
 ## 4. Shared infrastructure — `test/support/integration/`
 
@@ -296,8 +299,8 @@ Loaded automatically by the `test/support/**/*.rb` glob in
 
 ### `fixtures.rb` — `IntegrationTests::Fixtures` (just-in-time builders)
 
-Access to the base set: `alice / bob / carol / administrator / demo_team` /
-`foreign_team`. On-demand builders (principle 4):
+Access to the base set: `alice / bob / eve / carol / dave / jenkins /
+administrator / demo_team` / `foreign_team`. On-demand builders (principle 4):
 
 | Builder | Built via (verified signatures) | Notes |
 |---|---|---|

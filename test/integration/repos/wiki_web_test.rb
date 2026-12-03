@@ -3,21 +3,15 @@
 require_relative '../../test_helper'
 
 # The repo wiki Web pages: page tree, show / history, create, update (with
-# the stale-update conflict) and delete. In the team alice is a developer
-# (Repo Developer: creates pages, edits the pages she created), bob a member
-# (Repo Viewer: reads only), dave a maintainer (Repo Maintainer: edits and
-# deletes every page), carol a contractor — no repository member, refused
-# like outsider, who is no team member at all.
+# the stale-update conflict) and delete. In the demo team carol is a
+# developer (Repo Developer: creates pages, edits the pages she created),
+# dave a member (Repo Viewer: reads only), eve a maintainer (Repo
+# Maintainer: edits and deletes every page), jenkins a contractor — no
+# repository member, refused like outsider, who is no team member at all.
 class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
-  shared_fixture(:maintainer) { IntegrationTests::Fixtures.create_user('itest-wiki-maintainer') }
-  shared_fixture(:team) do
-    IntegrationTests::Fixtures.create_team(
-      'itest-wiki-web',
-      members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR,
-                 maintainer => TeamRole::MAINTAINER }
-    )
+  shared_fixture(:repo) do
+    IntegrationTests::Fixtures.create_repo(demo_team, path: 'repo-wiki-web', user: administrator)
   end
-  shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(team, path: 'repo-wiki-web', user: administrator) }
   # A page every case can read; write cases only touch pages they create
   shared_fixture(:home) do
     IntegrationTests::Fixtures.wiki_page(repo, title: "itest-home-#{SecureRandom.hex(3)}", content: 'itest wiki home')
@@ -26,7 +20,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
   def base = "/#{repo.path_with_namespace}"
   def outsider = @outsider ||= IntegrationTests::Fixtures.create_user('itest-wiki-outsider')
 
-  def page_content(node) = Repos::Wikis::WikiService.new(nil, alice, repo.reload.wiki_space, {})
+  def page_content(node) = Repos::Wikis::WikiService.new(nil, carol, repo.reload.wiki_space, {})
                                                     .page_result(WikiNode.find(node.id))[:rendered].to_s
 
   # Creates a page through the Web form and returns its node
@@ -41,7 +35,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
 
   def test_members_read_the_page_tree_and_pages
     home
-    sign_in bob
+    sign_in dave
     get "#{base}/wiki"
     assert_response :success
     assert_includes response.body, home.name, 'the tree lists the page'
@@ -66,7 +60,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
   # A contractor holds no repository role, exactly like a stranger
   def test_non_members_cannot_read_a_private_wiki
     home
-    [ carol, outsider ].each do |user|
+    [ jenkins, outsider ].each do |user|
       sign_in user
       get "#{base}/wiki/pages/#{home.id}"
       assert_includes [ 403, 404 ], response.status, "#{user.username}: the private repo wiki is hidden"
@@ -81,12 +75,12 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
   # "initialize the wiki" entry point: WikiSpace + bare git repo + Home.md,
   # on a repo that has never had a wiki page.
   def test_init_creates_the_wiki_space_and_home_page
-    fresh = IntegrationTests::Fixtures.create_repo(team, path: "repo-wiki-web-init-#{SecureRandom.hex(3)}",
+    fresh = IntegrationTests::Fixtures.create_repo(demo_team, path: "repo-wiki-web-init-#{SecureRandom.hex(3)}",
                                                           user: administrator)
     assert_nil fresh.wiki_space
     fresh_base = "/#{fresh.path_with_namespace}"
 
-    sign_in alice
+    sign_in carol
     post "#{fresh_base}/wiki/init"
     assert_redirected_to "#{fresh_base}/wiki"
     assert_equal I18n.t('wikis.init_success'), flash[:notice]
@@ -101,7 +95,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
 
   def test_view_a_specific_page_version
     home
-    sign_in alice
+    sign_in carol
     node = create_page(content: 'itest version one')
 
     put "#{base}/wiki/pages/#{node.id}", params: {
@@ -109,7 +103,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
     }
     assert_redirected_to "#{base}/wiki/pages/#{node.id}"
 
-    history = Repos::Wikis::WikiService.new(nil, alice, repo.reload.wiki_space, {})
+    history = Repos::Wikis::WikiService.new(nil, carol, repo.reload.wiki_space, {})
                                         .history_result(node.reload, page_num: 1, per_page: PageSizes::PAGE_SIZE_LG)
     original_sha = history[:commits].last.id
 
@@ -121,7 +115,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
 
   def test_create_update_and_delete_a_page
     home
-    sign_in alice
+    sign_in carol
     get "#{base}/wiki/new"
     assert_response :success
 
@@ -149,7 +143,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
 
   def test_stale_update_conflicts
     home
-    sign_in alice
+    sign_in carol
     node = create_page(content: 'itest base')
     stale = (node.last_updated_at - 3600).iso8601
 
@@ -167,8 +161,8 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
     assert_includes page_content(node), 'itest forced edit'
   end
 
-  # Repo Viewer writes nothing — neither bob (a member) nor an outsider
-  # holding an explicit Viewer grant; Repo Developer (alice) creates pages and
+  # Repo Viewer writes nothing — neither dave (a member) nor an outsider
+  # holding an explicit Viewer grant; Repo Developer (carol) creates pages and
   # edits the ones she created, but a page created by somebody else is edited
   # and deleted by Repo Maintainer and above only
   def test_viewers_write_nothing_and_developers_edit_only_their_own_pages
@@ -178,7 +172,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
     viewer_grant = IntegrationTests::Fixtures.create_user('itest-wiki-viewer-grant')
     repo.repo_members.create!(user: viewer_grant, access_level: :reader, invited_by: administrator)
 
-    [ bob, viewer_grant ].each do |reader|
+    [ dave, viewer_grant ].each do |reader|
       sign_in reader
       get "#{base}/wiki/new"
       assert_redirected_to "#{base}/wiki"
@@ -192,11 +186,11 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
       sign_out reader
     end
 
-    sign_in alice
+    sign_in carol
     create_page
-    assert_wiki_write_refused(other, alice) # a page created by somebody else
+    assert_wiki_write_refused(other, carol) # a page created by somebody else
 
-    sign_in maintainer
+    sign_in eve
     put "#{base}/wiki/pages/#{home.id}",
         params: { wiki: { new_title: home.name, content: 'itest maintainer edit',
                           last_edit_time: home.reload.last_updated_at.iso8601 } }
@@ -227,15 +221,15 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
   # is refused like for a stranger
   def test_a_contractor_is_refused_every_wiki_page
     home
-    sign_in carol
+    sign_in jenkins
 
     assert_no_difference -> { repo.wiki_space.wiki_nodes.count } do
       get "#{base}/wiki/new"
       assert_includes [ 403, 404 ], response.status
-      post "#{base}/wiki/pages", params: { title: 'itest-carol', content: 'x' }
+      post "#{base}/wiki/pages", params: { title: 'itest-jenkins', content: 'x' }
       assert_includes [ 403, 404 ], response.status
     end
-    put "#{base}/wiki/pages/#{home.id}", params: { wiki: { new_title: 'itest-carol', content: 'carol' } }
+    put "#{base}/wiki/pages/#{home.id}", params: { wiki: { new_title: 'itest-jenkins', content: 'jenkins' } }
     assert_includes [ 403, 404 ], response.status
     delete "#{base}/wiki/pages/#{home.id}"
     assert_includes [ 403, 404 ], response.status
