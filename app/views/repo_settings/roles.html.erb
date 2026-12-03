@@ -36,9 +36,11 @@
           tickets group is a team repository's, a personal repository gets its
           issues instead. Which team role holds which repository role is the
           team roles page's to show. %>
-      <%# The one gray band is the column header; a group is a caption row, so
-          the groups do not stack into a pile of header clones. A conditional
-          cell is a pill carrying its legend sentence as the tooltip. %>
+      <%# The column header is small uppercase on gray; a group is a tinted
+          caption row with its icon in body-size bold, so the eye finds the
+          groups first and never mistakes one for a header clone. The danger
+          zone's caption is in the danger color. A conditional cell is a pill
+          carrying its legend sentence as the tooltip. %>
       <section>
         <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
           <table class="w-full text-sm">
@@ -58,8 +60,12 @@
             <tbody class="divide-y divide-gray-100">
               <% RepoRoleMatrix.groups(@repo.team_scoped?).each do |group| %>
                 <tr>
-                  <th scope="rowgroup" colspan="<%= colspan %>" class="border-t border-gray-200 px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    <%= t("repos.settings.roles.matrix.groups.#{group[:group]}") %>
+                  <th scope="rowgroup" colspan="<%= colspan %>"
+                      class="border-t border-gray-200 bg-slate-50/70 px-4 pb-2 pt-3 text-left text-sm font-semibold <%= group[:group] == :danger_zone ? 'text-(--color-danger)' : 'text-gray-900' %>">
+                    <span class="inline-flex items-center gap-2">
+                      <%= remix_icon(group[:icon], extra_class: "text-base #{group[:group] == :danger_zone ? '' : 'text-gray-500'}") %>
+                      <%= t("repos.settings.roles.matrix.groups.#{group[:group]}") %>
+                    </span>
                   </th>
                 </tr>
                 <% group[:rows].each do |row| %>
