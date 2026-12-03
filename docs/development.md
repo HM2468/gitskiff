@@ -193,13 +193,13 @@ bin/rails db:seed
 | `003_team_roles.rb`  | The six shared system team roles (owner, manager, maintainer, developer, member, contractor)                                                                                                                                                |
 
 **Demo data** (`db/seeds/demo/`, not loaded by `db:seed`): a _Demo Team_ owned
-by `demo-alice`, five members covering every team role (`demo-alice` owner /
-`demo-bob` manager / `demo-carol` developer / `demo-dave` member /
-`demo-jenkins` contractor, initial password `gitskiff123`, changed at the
-first sign-in), _Demo sprint_ with one ticket per type and a few
-knowledge-base documents in folders. The content explains the features it
-uses and is ordinary data, small enough to edit or delete. Nothing it creates
-publishes events or sends notifications.
+by `demo-alice`, six members covering every team role (`demo-alice` owner /
+`demo-bob` manager / `demo-eve` maintainer / `demo-carol` developer /
+`demo-dave` member / `demo-jenkins` contractor, initial password
+`gitskiff123`, changed at the first sign-in), _Demo sprint_ with one ticket
+per type and a few knowledge-base documents in folders. The content explains
+the features it uses and is ordinary data, small enough to edit or delete.
+Nothing it creates publishes events or sends notifications.
 
 - New databases get it once: `db:migrate` ends with `seeder:install`
   (`lib/tasks/seeder/install.rake`), which also loads the seeds above. A

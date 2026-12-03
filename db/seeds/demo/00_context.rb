@@ -1,11 +1,11 @@
 # Shared lookups for the demo seeds (db/seeds/demo/*.rb).
 #
 # The demo content gives a fresh install something to look at: one team
-# owned by demo-alice, five demo members covering every team role, a running
+# owned by demo-alice, six demo members covering every team role, a running
 # sprint with one ticket per type, and a few knowledge-base documents. Every
 # item explains the feature it shows, so it doubles as an in-app tour.
 #
-# The sixth demo account is the super admin (db/seeds/001_admin_user.rb,
+# The seventh demo account is the super admin (db/seeds/001_admin_user.rb,
 # username "demo-admin" by default): it stays outside the demo team, so the
 # team tells its story with regular members only.
 #
@@ -28,6 +28,7 @@ unless defined?(DemoSeed)
     USERS = {
       'demo-alice'   => 'Alice',
       'demo-bob'     => 'Bob',
+      'demo-eve'     => 'Eve',
       'demo-carol'   => 'Carol',
       'demo-dave'    => 'Dave',
       'demo-jenkins' => 'Jenkins'
@@ -35,10 +36,12 @@ unless defined?(DemoSeed)
 
     # username => team role. The integration-test base set (db/seeds/test.rb)
     # reuses these very users and roles: alice owns the team, bob manages it,
-    # carol writes code, dave writes tickets, jenkins is read-only.
+    # eve reviews its repositories, carol writes code, dave writes tickets,
+    # jenkins is read-only.
     ROLES = {
       'demo-alice'   => TeamRole::OWNER,
       'demo-bob'     => TeamRole::MANAGER,
+      'demo-eve'     => TeamRole::MAINTAINER,
       'demo-carol'   => TeamRole::DEVELOPER,
       'demo-dave'    => TeamRole::MEMBER,
       'demo-jenkins' => TeamRole::CONTRACTOR

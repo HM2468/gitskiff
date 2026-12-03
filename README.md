@@ -250,7 +250,8 @@ which create the super-admin account:
 | `demo-admin` | `admin@gitskiff.com` | `gitskiff123` |
 
 The demo members created by `bin/rails seeder:demo` (`demo-alice`, `demo-bob`,
-`demo-carol`, `demo-dave`, `demo-jenkins`) use the same initial password.
+`demo-eve`, `demo-carol`, `demo-dave`, `demo-jenkins`) use the same initial
+password.
 
 > **Change the password at the first sign-in.** The initial password is public,
 > so every seeded account is forced to choose its own password before it can

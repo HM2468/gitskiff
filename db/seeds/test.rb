@@ -3,12 +3,12 @@
 # Base fixtures for the integration suites — see docs/integration_test_plan.md
 # §3. Loaded by db:seed in the test environment only: the base set is the
 # demo seed's own code (db/seeds/demo/00–02 — the demo team owned by
-# demo-alice, with demo-bob / demo-carol / demo-dave / demo-jenkins as
-# manager / developer / member / contractor), exactly what a fresh install
-# gets from seeder:install, plus the test-only extras below. The demo
-# content seeds (03 sprint + tickets, 04–05 knowledge base / avatars) are
-# NOT loaded: cases prepare their data just-in-time (plan §1.4) and count
-# what they created.
+# demo-alice, with demo-bob / demo-eve / demo-carol / demo-dave / demo-jenkins
+# as manager / maintainer / developer / member / contractor), exactly what a
+# fresh install gets from seeder:install, plus the test-only extras below.
+# The demo content seeds (03 sprint + tickets, 04–05 knowledge base /
+# avatars) are NOT loaded: cases prepare their data just-in-time (plan §1.4)
+# and count what they created.
 
 if Rails.env.test?
   puts '==> Seeding integration base fixtures (demo seeds 00-02 + test extras)...'

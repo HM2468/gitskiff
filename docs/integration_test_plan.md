@@ -216,12 +216,13 @@ the test database holds exactly the rows a fresh install gets from
 | `administrator` | `demo-admin`, super admin from seed 001 | — (not a member) | instance-level actor only: admin panel, foreign teams it owns |
 | `demo-alice` | `demo-alice@example.com` | owner | the primary actor: repos, branches, PRs, tickets, wiki — and the team owner |
 | `demo-bob` | `demo-bob@example.com` | manager | team-management authority below the owner |
+| `demo-eve` | `demo-eve@example.com` | maintainer | review authority: Repo Maintainer on every team repo (edits / closes any pull request, deletes comments), no settings or team management |
 | `demo-carol` | `demo-carol@example.com` | developer | code read-write: repos, branches, PRs, wiki |
 | `demo-dave` | `demo-dave@example.com` | member | tickets/documents read-write, repositories read-only |
 | `demo-jenkins` | `demo-jenkins@example.com` | contractor | tickets / documents read-only, no repository access — the least-privilege actor |
 
 - Team: path `demo-team` ("Demo Team"), owned by `demo-alice`, members =
-  all five demo users — created by db/seeds/demo/01_users.rb + 02_team.rb
+  all six demo users — created by db/seeds/demo/01_users.rb + 02_team.rb
   (`Teams::BaseService` namespace creation + owner membership; builtin team
   roles from seed 003, default labels included).
 - Test extras on top of the demo base — the parts db/seeds has no
@@ -235,8 +236,8 @@ the test database holds exactly the rows a fresh install gets from
 - The demo **content** seeds are NOT loaded (03 sprint + tickets, 04–05
   knowledge base / avatars): cases prepare their data just-in-time (§1.4)
   and count what they created.
-- The `alice` / `bob` / `carol` / `dave` / `jenkins` fixture helpers (§4)
-  return demo-alice / demo-bob / demo-carol / demo-dave / demo-jenkins;
+- The `alice` / `bob` / `eve` / `carol` / `dave` / `jenkins` fixture helpers (§4)
+  return demo-alice / demo-bob / demo-eve / demo-carol / demo-dave / demo-jenkins;
   `user_path` resolves to `demo-alice`.
 
 **How cases use them** (principle 3): the demo team is *the* team context.

@@ -11,9 +11,9 @@
    load the seed data (`db/seeds/001–006` + `db/seeds/test.rb`: the admin
    user, ticket presets, and the demo base reused from
    `db/seeds/demo/00–02` — the demo team owned by demo-alice, with
-   demo-bob / demo-carol / demo-dave / demo-jenkins as manager / developer /
-   member / contractor — plus the test extras, one OAuth app per user and
-   cleared `need_change_password` flags). After
+   demo-bob / demo-eve / demo-carol / demo-dave / demo-jenkins as manager /
+   maintainer / developer / member / contractor — plus the test extras, one
+   OAuth app per user and cleared `need_change_password` flags). After
    the run the
    database is **left in place**: integration cases are non-transactional,
    so every row they wrote stays for tracing and confirming results
