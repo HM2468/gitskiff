@@ -20,8 +20,12 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
     Tickets::CreateService.new(team, user, params).call
   end
 
+  # Other lanes write tickets of the same team concurrently, so counts look
+  # only at the fixture user's tickets (no other lane creates any as them)
+  def own_ticket_count = -> { team.tickets.where(author_id: user.id).count }
+
   test 'creates a team ticket with dynamic field values' do
-    assert_difference -> { team.tickets.count }, 1 do
+    assert_difference own_ticket_count, 1 do
       resp = call(
         ticket: { title: 'test create', description: 'hello', field_set_id: field_set.id },
         ticket_field_values: [ { field_id: deadline.id, value: '2026-09-01' } ]
@@ -300,7 +304,7 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
     sprint = sprint_with_end_date
     resp = nil
 
-    assert_no_difference -> { team.tickets.count } do
+    assert_no_difference own_ticket_count do
       resp = call(
         ticket: { title: 'test sprint deadline', field_set_id: field_set.id, sprint_id: sprint.id },
         ticket_field_values: [ { field_id: deadline.id, value: '2030-01-15' } ]
