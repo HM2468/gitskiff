@@ -1195,8 +1195,11 @@ module GitObject
       gitaly_ref_client.delete_refs(refs: ref_names) if ref_names.any?
     end
 
+    # "<hash>_<random>_<unix-time>": Gitaly's CleanupTrash reads the time after
+    # the last underscore; the random part keeps two removals of one
+    # repository within a second (clear, then delete) from colliding
     def trash_path
-      File.join('trash', "#{magic_path(gl_repo_path)}_#{Time.current.to_i}")
+      File.join('trash', "#{magic_path(gl_repo_path)}_#{SecureRandom.hex(4)}_#{Time.current.to_i}")
     end
   end
 end

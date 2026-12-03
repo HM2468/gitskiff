@@ -17,7 +17,8 @@ import (
 var trashSuffixes = []string{".del", ".trans"}
 
 // trashEntryTimestamp extracts the Unix timestamp embedded in a trash entry
-// name ("<hash>_<unix-time>.del"), or false when the name does not match.
+// name ("<hash>_<random>_<unix-time>.del", the time after the last
+// underscore), or false when the name does not match.
 func trashEntryTimestamp(name string) (time.Time, bool) {
 	for _, suffix := range trashSuffixes {
 		if !strings.HasSuffix(name, suffix) {
