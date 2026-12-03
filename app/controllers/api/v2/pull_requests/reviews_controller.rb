@@ -3,9 +3,10 @@
 # Submitted reviews of a pull request (PrReview rows, oldest first; reviews
 # are appended, never rewritten). Submitting reuses
 # Repos::PullRequests::ReviewSubmitService (same as the Web "Finish your
-# review" form): only an assigned reviewer other than the author may review
-# an open pull request (403 otherwise). commit_id is the head the review is
-# for; an older one answers 409 with the current head.
+# review" form): it needs Repo Developer on the repository (RepoPolicy#review!)
+# and only an assigned reviewer other than the author may review an open pull
+# request (403 otherwise). commit_id is the head the review is for; an older
+# one answers 409 with the current head.
 class Api::V2::PullRequests::ReviewsController < Api::V2::BaseController
   include Api::V2::RepoScoped
   include Api::V2::PullRequests::Scoped
@@ -27,6 +28,7 @@ class Api::V2::PullRequests::ReviewsController < Api::V2::BaseController
   # Answers the new review
   def create
     return invalid_enum(:event, EVENTS) unless EVENTS.include?(params[:event])
+    return forbidden unless RepoPolicy.new(current_user, @repo).review!
     return forbidden unless @pull_request.can_review?(current_user)
 
     result = ::Repos::PullRequests::ReviewSubmitService.new(@repo, current_user, @pull_request)

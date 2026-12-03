@@ -491,8 +491,9 @@
     description: |
       Changes only the fields that are sent. Moving the release to another
       `tag_version` creates that tag at `ref` when it does not exist (422 if
-      the tag already has a release). Needs push access to the repository
-      (403 otherwise).
+      the tag already has a release). Needs the repository role Repo
+      Maintainer or above, or Repo Developer as the release's author (403
+      otherwise).
     x-required-scope: repo:write
     parameters:
     - "$ref": "#/components/parameters/NamespacePath"

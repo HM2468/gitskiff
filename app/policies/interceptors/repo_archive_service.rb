@@ -9,10 +9,10 @@ module Interceptors
       update_pull_request! modify_pull_request!
       create_pull_request! write_pull_request!
       merge_pull_request! accept_pr! close_pull_request!
-      write_wiki! destroy_wiki! admin_wiki!
+      write_wiki! update_wiki! destroy_wiki! admin_wiki!
       create_issue! create_ticket! update_issue! update_ticket!
       destroy_issue! destroy_ticket! create_comment! destroy_comment!
-      gc! transfer! clear! change_namespace!
+      clear!
     ].freeze
 
     ISSUE_WRITE_ACTIONS = %w[

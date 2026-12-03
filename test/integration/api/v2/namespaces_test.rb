@@ -136,14 +136,25 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
     assert resp.json['web_url'].end_with?("/#{team_path}"), resp.json['web_url']
   end
 
-  # The builtin maintainer role is carried by its ident and display name
+  # The builtin maintainer role is carried by its ident, display name and
+  # repository role (the RepoMember access_levels key)
   def test_show_team_namespace_carries_the_builtin_maintainer_role
     maintainer = IntegrationTests::Fixtures.create_user('itest-ns-maintainer')
     maintainers_team = IntegrationTests::Fixtures.create_team('itest-ns-maint', members: { maintainer => TeamRole::MAINTAINER })
 
     resp = api_get("/namespaces/#{maintainers_team.path}", token: token_for(maintainer))
     assert_status 200, resp
-    assert_equal({ 'ident' => 'maintainer', 'name' => 'Maintainer' }, resp.json['role'])
+    assert_equal({ 'ident' => 'maintainer', 'name' => 'Maintainer', 'repo_access_level' => 'maintainer' }, resp.json['role'])
+  end
+
+  # The contractor holds Repo Denier, the no-access tier: `denier`
+  def test_show_team_namespace_carries_the_contractor_denier_tier
+    contractor = IntegrationTests::Fixtures.create_user('itest-ns-contractor')
+    contractors_team = IntegrationTests::Fixtures.create_team('itest-ns-forbid', members: { contractor => TeamRole::CONTRACTOR })
+
+    resp = api_get("/namespaces/#{contractors_team.path}", token: token_for(contractor))
+    assert_status 200, resp
+    assert_equal({ 'ident' => 'contractor', 'name' => 'Contractor', 'repo_access_level' => 'denier' }, resp.json['role'])
   end
 
   def test_show_is_case_insensitive

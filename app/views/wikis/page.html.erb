@@ -1,4 +1,7 @@
 <% content_for :full_width_main, "1" %>
+<%# Editing, renaming and deleting the page: Repo Maintainer and above, or
+    the page's creator with Repo Developer %>
+<% can_edit_page = @wiki_space.can?(:update, current_user) { @wiki_node.creator_id == current_user&.id } %>
 
 <div class="gs-page-container">
   <div class="flex gap-8">
@@ -11,7 +14,7 @@
           (about 20-character) width %>
       <div class="flex items-start justify-between mb-6 pb-4 border-b border-gray-200">
         <div class="min-w-0 flex-1">
-          <% if @wiki_space.can?(:write, current_user) %>
+          <% if can_edit_page %>
             <%# Inline title editor, the same UX as the pull request and ticket
                 headers (ticket-edit controller): the shared edit pencil enters
                 edit mode — the title text itself is not clickable — Enter or a
@@ -57,7 +60,7 @@
           </p>
         </div>
 
-        <% if @wiki_space.can?(:write, current_user) %>
+        <% if can_edit_page %>
           <div class="flex items-center gap-1 ml-4 flex-shrink-0">
             <%= link_to repo_wiki_edit_path(params[:namespace], params[:repo_path], @wiki_node.id),
                   class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>

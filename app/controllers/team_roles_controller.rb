@@ -21,7 +21,7 @@ class TeamRolesController < ApplicationController
 
   def create
     @role = @team.team_roles.new(role_params.merge(ident: TeamRole::DEFAULT_IDENT, system_default: false))
-    @role.permissions_1, @role.permissions_2 = TeamRole.permissions_from_actions(permission_params)
+    assign_permissions(@role)
     if @role.save
       redirect_to team_role_list_path(team_path), notice: t('teams.settings.roles.created')
     else
@@ -34,7 +34,7 @@ class TeamRolesController < ApplicationController
 
   def update
     @role.assign_attributes(role_params)
-    @role.permissions_1, @role.permissions_2 = TeamRole.permissions_from_actions(permission_params)
+    assign_permissions(@role)
     if @role.save
       redirect_to team_role_list_path(team_path), notice: t('teams.settings.roles.updated')
     else
@@ -60,8 +60,15 @@ class TeamRolesController < ApplicationController
 
   private
 
+  # The repository role is a plain attribute: the form's dropdown posts
+  # team_role[repo_access_level], one of TeamRole::REPO_LEVELS
   def role_params
-    params.require(:team_role).permit(:name, :description)
+    params.require(:team_role).permit(:name, :description, :repo_access_level)
+  end
+
+  # Content bits from the checkbox matrix
+  def assign_permissions(role)
+    role.permissions_1, role.permissions_2 = TeamRole.permissions_from_actions(permission_params)
   end
 
   # Nested checkbox groups: permissions[section][resource][] = action

@@ -38,9 +38,11 @@ class Api::V2::Repos::ReleasesController < Api::V2::BaseController
   end
 
   # PATCH /api/v2/namespaces/:namespace_path/repos/:repo_path/releases/:id
+  #   Repo Maintainer and above, or the release's author with Repo Developer
+  #   (RepoPolicy#release_update!, like the Web edit page)
   def update
     release = find_release
-    return unless authorize_repo!(:push_code)
+    return forbidden unless RepoPolicy.new(current_user, @repo).release_update!(release)
 
     attrs = release_attrs
     blank = %i[tag_version title description].select { |k| attrs.key?(k) && attrs[k].blank? }

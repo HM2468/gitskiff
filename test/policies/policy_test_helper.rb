@@ -29,11 +29,13 @@ module PolicyTestHelper
     TeamRole.new(attrs.merge(id: next_policy_id))
   end
 
-  # checked: { 'general' => { 'repo' => %w[read push] }, 'global' => {...},
-  # 'resident' => {...}, 'admin' => {...} } — TeamRole.permissions_from_actions
-  def custom_role(checked)
+  # checked: { 'general' => { 'ticket' => %w[read create] }, 'global' => {...},
+  # 'resident' => {...}, 'admin' => {...} } — TeamRole.permissions_from_actions.
+  # repo_access_level: the role's repository role (0 … 50)
+  def custom_role(checked, repo_access_level: 0)
     p1, p2 = TeamRole.permissions_from_actions(checked)
-    TeamRole.new(id: next_policy_id, name: 'itest custom', permissions_1: p1, permissions_2: p2)
+    TeamRole.new(id: next_policy_id, name: 'itest custom', permissions_1: p1, permissions_2: p2,
+                 repo_access_level:)
   end
 
   def build_user(super_admin: false, blocked: false, platform_admin: false)

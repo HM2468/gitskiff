@@ -57,6 +57,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
       patch  'visibility',             to: 'repo_settings#update_visibility',     as: :repo_settings_update_visibility
       patch  'archive',                to: 'repo_settings#update_archive',        as: :repo_settings_update_archive
       post   'transfer',               to: 'repo_settings#transfer_repo',         as: :repo_settings_transfer
+      post   'clear',                  to: 'repo_settings#clear_repo',            as: :repo_settings_clear
       delete 'danger',                 to: 'repo_settings#destroy_repo',          as: :repo_settings_destroy
     end
 

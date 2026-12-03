@@ -4,13 +4,15 @@ require_relative '../../test_helper'
 
 # Web-only pull request endpoints: the merge button, dismissing a review
 # (the reviewer's own, or anyone's for an admin), and resolving inline diff
-# threads. The team gives alice
-# developer rights (PR author) and bob plain member rights (reader only);
+# threads. The team gives alice developer rights (PR author), dave developer
+# rights too (the reviewer), and bob plain member rights (Repo Viewer);
 # administrator owns the team and so administers the repo.
 class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:reviewer) { IntegrationTests::Fixtures.create_user('itest-pr-web-reviewer') }
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team(
-      'itest-pr-web', members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER }
+      'itest-pr-web',
+      members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, reviewer => TeamRole::DEVELOPER }
     )
   end
   shared_fixture(:repo) do
@@ -82,25 +84,42 @@ class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_admin_dismisses_a_blocking_review_and_others_cannot
-    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, reviewers: [ bob ],
+    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, reviewers: [ reviewer ],
                                                          title: 'itest web review dismiss')
-    submit_review(pull, bob, 'request_changes')
-    assert_equal 'changes_requested', verdict(pull, bob)
+    submit_review(pull, reviewer, 'request_changes')
+    assert_equal 'changes_requested', verdict(pull, reviewer)
 
     sign_in alice
-    post "#{pr_path(pull)}/review/dismiss", params: { target_id: bob.id }
+    post "#{pr_path(pull)}/review/dismiss", params: { target_id: reviewer.id }
     assert_response :unprocessable_entity
     assert_equal I18n.t('repos.pull_requests.review.dismiss_permission'), response.parsed_body['message']
-    assert_equal 'changes_requested', verdict(pull, bob)
+    assert_equal 'changes_requested', verdict(pull, reviewer)
 
     sign_in administrator
-    post "#{pr_path(pull)}/review/dismiss", params: { target_id: bob.id }
+    post "#{pr_path(pull)}/review/dismiss", params: { target_id: reviewer.id }
     assert_response :success
-    assert_nil verdict(pull, bob)
+    assert_nil verdict(pull, reviewer)
     assert_equal administrator.id, pull.pr_reviews.order(:id).last.dismissed_by_id
 
-    post "#{pr_path(pull)}/review/dismiss", params: { target_id: bob.id }
+    post "#{pr_path(pull)}/review/dismiss", params: { target_id: reviewer.id }
     assert_response :unprocessable_entity, 'a dismissed review has nothing to dismiss'
+  end
+
+  # Submitting a review needs Repo Developer on top of being an assigned
+  # reviewer: a member (Repo Viewer) assigned as reviewer is refused
+  def test_a_viewer_assignee_cannot_review
+    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, reviewers: [ bob, reviewer ],
+                                                         title: 'itest web review viewer')
+
+    sign_in bob
+    post "#{pr_path(pull)}/review/accept"
+    assert_response :forbidden
+    assert_nil verdict(pull, bob)
+
+    sign_in reviewer
+    post "#{pr_path(pull)}/review/accept"
+    assert_response :success
+    assert_equal 'approved', verdict(pull, reviewer)
   end
 
   # --- diff threads ---------------------------------------------------------------

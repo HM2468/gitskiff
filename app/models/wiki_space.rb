@@ -39,9 +39,18 @@ class WikiSpace < ActiveRecord::Base
   def full_path = repo.path_with_namespace
   def all_public? = repo.visibility_public?
 
-  def can?(access, user)
+  # access: 'read' (Repo Viewer and above), 'write' — creating a page — (Repo
+  # Developer and above), 'update' / 'delete' — an existing page — (Repo
+  # Maintainer and above, or the page's creator with Repo Developer: the
+  # caller's block, given to RepoPolicy#update_wiki!)
+  def can?(access, user, &block)
     policy = RepoPolicy.new(user, repo)
-    access.to_s == 'read' ? policy.read_wiki? : policy.write_wiki?
+    case access.to_s
+    when 'read'   then policy.read_wiki?
+    when 'update' then policy.update_wiki!(&block)
+    when 'delete' then policy.destroy_wiki!(&block)
+    else               policy.write_wiki?
+    end
   end
 
   def self.init_for_repo(repo, creator_id: nil, params: {})

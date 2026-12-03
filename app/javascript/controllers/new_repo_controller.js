@@ -7,11 +7,16 @@ export default class extends Controller {
     "visibilityInput", "visibilityLabel",
     "gitignoreInput", "gitignoreLabel",
     "gitignoreSearch", "gitignoreList", "gitignoreItem",
+    "visibilityItem",
     "descInput", "descCount"
   ]
-  static values = { checkPathUrl: String }
+  static values = { checkPathUrl: String, openSourceNamespaces: Array }
 
   #debounceTimer = null
+
+  connect() {
+    this.#syncVisibilityOptions()
+  }
 
   // Sync repo name → path field until the path is manually edited.
   syncPath(e) {
@@ -67,12 +72,16 @@ export default class extends Controller {
     }
     clearTimeout(this.#debounceTimer)
     this.#checkPath()
+    this.#syncVisibilityOptions()
     this.#hideDropdown(btn)
   }
 
   // Select visibility
   selectVisibility(e) {
-    const item = e.currentTarget
+    this.#applyVisibility(e.currentTarget)
+  }
+
+  #applyVisibility(item) {
     const value = item.dataset.value
     this.visibilityInputTarget.value = value
     this.visibilityLabelTarget.textContent = item.querySelector("[data-visibility-label]")?.textContent.trim() || item.dataset.label || value
@@ -83,6 +92,20 @@ export default class extends Controller {
       el.querySelector(".check-icon")?.classList.toggle("invisible", !selected)
     })
     this.#hideDropdown(item)
+  }
+
+  // The public option is offered only under an owner that allows it
+  // (openSourceNamespaces: the personal namespace, a team with Repo Admin
+  // and above); a public choice under another owner falls back to private
+  #syncVisibilityOptions() {
+    const allowed = this.openSourceNamespacesValue.includes(this.namespacePathTarget.value.trim())
+    const publicItem = this.visibilityItemTargets.find((item) => item.dataset.value === "public")
+    if (publicItem) publicItem.classList.toggle("hidden", !allowed)
+
+    if (!allowed && this.visibilityInputTarget.value === "public") {
+      const privateItem = this.visibilityItemTargets.find((item) => item.dataset.value === "private")
+      if (privateItem) this.#applyVisibility(privateItem)
+    }
   }
 
   // Select .gitignore template

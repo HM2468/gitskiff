@@ -32,8 +32,8 @@
     summary: Create a wiki page
     description: >-
       Creates a top-level page (the repository wiki is flat) and commits it to the wiki
-      repository, initializing the wiki on first use. Needs wiki write permission
-      (403 otherwise). A duplicate title answers 422.
+      repository, initializing the wiki on first use. Needs the repository role Repo
+      Developer or above (403 otherwise). A duplicate title answers 422.
     x-required-scope: wiki:write
     parameters:
       - $ref: '#/components/parameters/NamespacePath'
@@ -101,7 +101,8 @@
       Renames and/or rewrites the page (keys not sent keep their value) as one wiki
       commit. Send the `last_updated_at` read with the page to detect concurrent edits:
       if the page changed since, the update answers 409 `conflict`; without it the
-      update overwrites. Folders answer 422.
+      update overwrites. Needs the repository role Repo Maintainer or above, or Repo
+      Developer as the page's creator (403 otherwise). Folders answer 422.
     x-required-scope: wiki:write
     parameters:
       - $ref: '#/components/parameters/NamespacePath'
@@ -134,8 +135,10 @@
     operationId: deleteWikiPage
     tags: [Repo wiki]
     summary: Delete a wiki page
-    description: Removes the page (or folder, with its children) from the wiki
-      repository as one commit.
+    description: >-
+      Removes the page (or folder, with its children) from the wiki repository as one
+      commit. Needs the repository role Repo Maintainer or above, or Repo Developer as
+      the page's creator (403 otherwise).
     x-required-scope: wiki:write
     parameters:
       - $ref: '#/components/parameters/NamespacePath'

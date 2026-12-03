@@ -1,8 +1,10 @@
-# Repo members. Admins manage the members below owner. Owner records are
-# ownership itself: granting it (creating an owner record, promoting to
-# owner) is an owner's transfer or a super admin's; changing or removing an
-# existing owner record is that owner's own transfer or a super admin's — no
-# admin, and no other owner, demotes an owner.
+# Repo members. An Admin (Repo Admin and above) manages the members below
+# Admin — granting up to Repo Maintainer — unless they own the repository: an
+# Owner grants any level. Owner records are ownership itself: granting it
+# (creating an owner record, promoting to owner) is an owner's transfer or a
+# super admin's; changing or removing an existing owner record is that
+# owner's own transfer or a super admin's — no admin, and no other owner,
+# demotes an owner.
 class RepoMemberPolicy < ApplicationPolicy
   attr_reader :user, :member
 
@@ -16,14 +18,14 @@ class RepoMemberPolicy < ApplicationPolicy
   def create!
     return grant_ownership? if owner_level?(member.access_level)
 
-    admin_of_repo?
+    admin_of_repo? && within_grant_ceiling?
   end
 
   def update!
     return own_owner_record? if stored_owner?
     return grant_ownership? if owner_level?(member.access_level)
 
-    admin_of_repo?
+    admin_of_repo? && within_grant_ceiling?
   end
 
   def destroy!
@@ -57,5 +59,12 @@ class RepoMemberPolicy < ApplicationPolicy
 
   def admin_of_repo?
     @user.present? && @user.can_admin_repo?(@repo)
+  end
+
+  # An Admin grants up to Repo Maintainer; the repository's Owner any level
+  def within_grant_ceiling?
+    return true if @user.owns_repo?(@repo)
+
+    (RepoMember.access_levels[member.access_level] || member.access_level.to_i) <= RepoMember::MAINTAINER
   end
 end

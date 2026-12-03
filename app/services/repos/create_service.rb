@@ -75,11 +75,13 @@ module Repos
       @repo.team_id = get_team_id(namespace) unless repo_attributes[:team_id].present?
     end
 
+    # A public team repository needs Repo Admin and above (TeamPolicy#open_source!);
+    # in a personal namespace the visibility is the creator's choice
     def validate_team_visibility
       return if @repo.team_id == 0
 
-      if @repo.visibility_public? && !can?(current_user, :open_source, @repo)
-        @repo.errors.add(:base, 'Only the repository owner can create public repositories')
+      if @repo.visibility_public? && !can?(current_user, :open_source, @repo.team)
+        @repo.errors.add(:base, I18n.t('repos.errors.public_repo_not_allowed'))
       end
     end
 

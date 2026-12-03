@@ -113,6 +113,7 @@ module OperateLogs
     REPO_ARCHIVE                   = 3004
     REPO_UNARCHIVE                 = 3005
     REPO_CHANGE_PATH               = 3006
+    REPO_CLEAR                     = 3007
 
     # 3010-3029: feature toggles
     REPO_TOGGLE_SQUASH             = 3010

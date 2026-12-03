@@ -9,6 +9,10 @@ module Activities
       @user = user
     end
 
+    # Repositories whose `resource` — :repo (code, pull requests, the wiki)
+    # or :ticket — the user may read. Repository resources follow the team
+    # role's repository level (Repo Viewer and above); tickets follow the team
+    # ticket read bit, a team ticket being the team's whatever the level.
     def repos(resource)
       base = Repo.all
       public_repos = base.visibility_public
@@ -23,12 +27,22 @@ module Activities
       memberships.each do |member|
         role = member.team_role
         next unless role
-        if role.public_send("global_read_#{resource}?")
-          allowed = allowed.or(base.where(team_id: member.team_id))
-        elsif role.public_send("read_#{resource}?")
-          team_repos = base.where(team_id: member.team_id)
-          readable = role.repo_access_level >= RepoMember::READER || @user.admin?
-          allowed = allowed.or(readable ? team_repos : owned.where(team_id: member.team_id))
+
+        team_repos = base.where(team_id: member.team_id)
+        own_team_repos = owned.where(team_id: member.team_id)
+        readable = role.repo_access_level >= RepoMember::READER || @user.admin?
+        if resource == :ticket
+          if role.global_read_ticket?
+            allowed = allowed.or(team_repos)
+          elsif role.read_ticket?
+            allowed = allowed.or(readable ? team_repos : own_team_repos)
+          end
+        elsif readable
+          allowed = allowed.or(team_repos)
+        else
+          # Repo Denier opens none of the team's repositories;
+          # the ones the member owns still read (the transitional owner fallback)
+          allowed = allowed.or(own_team_repos)
         end
       end
       # A repo grant may bypass a missing team role but never a team lock.
@@ -46,8 +60,9 @@ module Activities
       readable.or(base.where(team_id: teams))
     end
 
+    # A pull request is read with its repository
     def pull_requests
-      PullRequest.where(repo_id: repos(:pull_request).select(:id))
+      PullRequest.where(repo_id: repos(:repo).select(:id))
     end
 
     def wiki_entries

@@ -118,8 +118,8 @@ class TicketPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(visitor, visitor_ticket, :destroy), 'a non-member author deletes nothing in the team'
   end
 
-  # Personal-repository issues (RepoConcerns::Issue): editing needs repo write
-  # access, deleting repo admin access or authorship; participation grants nothing
+  # Personal-repository issues (RepoConcerns::Issue): editing needs Repo
+  # Developer, deleting Repo Maintainer or authorship; participation grants nothing
   test 'repo issue: write access edits any issue, read access none' do
     [ build_repo(owner: build_user), build_repo(owner: build_user, visibility: 'public') ].each do |repo|
       developer = build_user.tap { |user| grant(user, repo, :developer) }
@@ -138,18 +138,20 @@ class TicketPolicyTest < ActiveSupport::TestCase
     end
   end
 
-  test 'repo issue: repo admins and the author delete' do
+  test 'repo issue: repo maintainers and the author delete' do
     [ build_repo(owner: build_user), build_repo(owner: build_user, visibility: 'public') ].each do |repo|
       admin = build_user.tap { |user| grant(user, repo, :admin) }
+      maintainer = build_user.tap { |user| grant(user, repo, :maintainer) }
       developer = build_user.tap { |user| grant(user, repo, :developer) }
       author = build_user.tap { |user| grant(user, repo, :reader) }
       collaborator = build_user.tap { |user| grant(user, repo, :reader) }
       issue = build_ticket(author:, repo:, participants: [ collaborator ])
 
       assert allowed?(admin, issue, :destroy), "admin, #{repo.visibility}"
+      assert allowed?(maintainer, issue, :destroy), "maintainer, #{repo.visibility}"
       assert allowed?(repo.owner, issue, :destroy), "owner, #{repo.visibility}"
       assert allowed?(author, issue, :destroy), "author with read access only, #{repo.visibility}"
-      assert_not allowed?(developer, issue, :destroy), "write access, not the author, #{repo.visibility}"
+      assert_not allowed?(developer, issue, :destroy), "Repo Developer, not the author, #{repo.visibility}"
       assert_not allowed?(collaborator, issue, :destroy), "participant, #{repo.visibility}"
       assert_not allowed?(build_user, issue, :destroy), "outsider, #{repo.visibility}"
     end
@@ -186,6 +188,7 @@ class TicketPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(reader, issue, :update)
     assert allowed?(developer, issue, :update_main)
     assert_not allowed?(developer, issue, :destroy)
+    assert allowed?(build_user.tap { |user| grant(user, repo, :maintainer) }, issue, :destroy)
     assert allowed?(admin, issue, :destroy)
     assert allowed?(repo.owner, issue, :destroy)
   end

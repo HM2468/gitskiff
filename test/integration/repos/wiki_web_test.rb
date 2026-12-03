@@ -4,13 +4,17 @@ require_relative '../../test_helper'
 
 # The repo wiki Web pages: page tree, show / history, create, update (with
 # the stale-update conflict) and delete. In the team alice is a developer
-# and bob a member (both write the wiki: members get document write access),
-# carol a contractor — no repository member, so refused like outsider, who
-# is no team member at all.
+# (Repo Developer: creates pages, edits the pages she created), bob a member
+# (Repo Viewer: reads only), dave a maintainer (Repo Maintainer: edits and
+# deletes every page), carol a contractor — no repository member, refused
+# like outsider, who is no team member at all.
 class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:maintainer) { IntegrationTests::Fixtures.create_user('itest-wiki-maintainer') }
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team(
-      'itest-wiki-web', members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
+      'itest-wiki-web',
+      members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR,
+                 maintainer => TeamRole::MAINTAINER }
     )
   end
   shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(team, path: 'repo-wiki-web', user: administrator) }
@@ -59,7 +63,7 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
     assert_includes response.body, I18n.t('wikis.sidebar.no_results')
   end
 
-  # A contractor is no repository member (no repo bit), exactly like a stranger
+  # A contractor holds no repository role, exactly like a stranger
   def test_non_members_cannot_read_a_private_wiki
     home
     [ carol, outsider ].each do |user|
@@ -163,35 +167,64 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
     assert_includes page_content(node), 'itest forced edit'
   end
 
-  # A viewer — an outsider holding an explicit repo_members Viewer grant, the
-  # only reader on a private team repo now that every builtin role with repo
-  # read also writes the wiki — is redirected with the no-permission flash
-  def test_members_write_and_readers_cannot
+  # Repo Viewer writes nothing — neither bob (a member) nor an outsider
+  # holding an explicit Viewer grant; Repo Developer (alice) creates pages and
+  # edits the ones she created, but a page created by somebody else is edited
+  # and deleted by Repo Maintainer and above only
+  def test_viewers_write_nothing_and_developers_edit_only_their_own_pages
     home
-    sign_in bob
-    create_page
+    other = IntegrationTests::Fixtures.wiki_page(repo, title: "itest-other-#{SecureRandom.hex(3)}",
+                                                 content: 'itest other page', user: administrator)
+    viewer_grant = IntegrationTests::Fixtures.create_user('itest-wiki-viewer-grant')
+    repo.repo_members.create!(user: viewer_grant, access_level: :reader, invited_by: administrator)
 
-    repo.repo_members.create!(user: outsider, access_level: :reader, invited_by: administrator)
-    sign_in outsider
-    get "#{base}/wiki/new"
-    assert_redirected_to "#{base}/wiki"
-    assert_equal I18n.t('wikis.errors.no_permission'), flash[:alert]
+    [ bob, viewer_grant ].each do |reader|
+      sign_in reader
+      get "#{base}/wiki/new"
+      assert_redirected_to "#{base}/wiki"
+      assert_equal I18n.t('wikis.errors.no_permission'), flash[:alert], "#{reader.username}: new page"
 
-    assert_no_difference -> { repo.wiki_space.wiki_nodes.count } do
-      post "#{base}/wiki/pages", params: { title: 'itest-outsider', content: 'x' }
+      assert_no_difference -> { repo.wiki_space.wiki_nodes.count } do
+        post "#{base}/wiki/pages", params: { title: 'itest-reader', content: 'x' }
+      end
+      assert_redirected_to "#{base}/wiki"
+      assert_wiki_write_refused(home, reader)
+      sign_out reader
     end
-    assert_redirected_to "#{base}/wiki"
 
-    put "#{base}/wiki/pages/#{home.id}", params: { wiki: { new_title: 'itest-outsider', content: 'outsider' } }
+    sign_in alice
+    create_page
+    assert_wiki_write_refused(other, alice) # a page created by somebody else
+
+    sign_in maintainer
+    put "#{base}/wiki/pages/#{home.id}",
+        params: { wiki: { new_title: home.name, content: 'itest maintainer edit',
+                          last_edit_time: home.reload.last_updated_at.iso8601 } }
+    assert_redirected_to "#{base}/wiki/pages/#{home.id}"
+    assert_includes page_content(home), 'itest maintainer edit'
+
+    delete "#{base}/wiki/pages/#{other.id}"
     assert_redirected_to "#{base}/wiki"
-    delete "#{base}/wiki/pages/#{home.id}"
-    assert_redirected_to "#{base}/wiki"
-    assert_equal home.name, home.reload.name
-    assert_includes page_content(home), 'itest wiki home'
+    assert_equal I18n.t('wikis.delete_success'), flash[:notice]
+    refute WikiNode.exists?(other.id)
   end
 
-  # A contractor is no repository member: every wiki page, read or write, is
-  # refused like for a stranger
+  # Editing and deleting the page are refused for the signed-in user: back to
+  # the wiki with the no-permission flash, the page untouched
+  def assert_wiki_write_refused(node, user)
+    put "#{base}/wiki/pages/#{node.id}", params: { wiki: { new_title: node.name, content: 'itest refused' } }
+    assert_redirected_to "#{base}/wiki", "#{user.username}: edit"
+    assert_equal I18n.t('wikis.errors.no_permission'), flash[:alert], "#{user.username}: edit"
+
+    delete "#{base}/wiki/pages/#{node.id}"
+    assert_redirected_to "#{base}/wiki", "#{user.username}: delete"
+    assert_equal I18n.t('wikis.errors.no_permission'), flash[:alert], "#{user.username}: delete"
+    assert WikiNode.exists?(node.id)
+    refute_includes page_content(node), 'itest refused'
+  end
+
+  # A contractor holds no repository role: every wiki page, read or write,
+  # is refused like for a stranger
   def test_a_contractor_is_refused_every_wiki_page
     home
     sign_in carol

@@ -1,15 +1,13 @@
-<%# Settings mid-bar navigation %>
+<%# Settings mid-bar navigation. Every page is Repo Admin and above
+    (RepoPolicy#setting!), so one gate shows or hides the whole menu. %>
 <aside class="gs-sidebar-panel relative z-20 m-2 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6">
+  <% can_setting = can?(current_user, :setting, @repo) %>
+  <%# Job bindings: team repos only; the integrations themselves live in Team Settings %>
+  <% can_cicd    = can_setting && Cicd::RepositoryAccess.available? && Cicd::RepositoryAccess.team_owned?(@repo) %>
+
+  <% if can_setting %>
   <nav aria-label="<%= t('repos.settings.nav.basic') %>">
     <ul class="space-y-0.5">
-    <% can_setting    = can?(current_user, :setting, @repo) %>
-    <% can_lfs        = can?(current_user, :lfs, @repo) %>
-    <% can_deploy_key = can?(current_user, :deploy_key, @repo) %>
-    <% can_webhook    = can?(current_user, :webhook, @repo) %>
-    <%# Job bindings: team repos only; the integrations themselves live in Team Settings %>
-    <% can_cicd       = can_setting && Cicd::RepositoryAccess.available? && Cicd::RepositoryAccess.team_owned?(@repo) %>
-
-    <% if can_setting %>
     <%# Basic %>
     <li>
       <%= link_to repo_settings_basic_path(params[:namespace], params[:repo_path]),
@@ -46,17 +44,12 @@
       <% end %>
     </li>
 
-    <% end %>
-
-    <% if can_setting || can_lfs %>
     <li class="pt-3 pb-1">
       <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
         <%= t('repos.settings.nav.group_code') %>
       </p>
     </li>
-    <% end %>
 
-    <% if can_setting %>
     <%# Push Rules %>
     <li>
       <%= link_to repo_settings_push_rules_path(params[:namespace], params[:repo_path]),
@@ -84,9 +77,6 @@
       <% end %>
     </li>
 
-    <% end %>
-
-    <% if can_lfs %>
     <%# LFS Files %>
     <li>
       <%= link_to repo_settings_lfs_files_path(params[:namespace], params[:repo_path]),
@@ -96,17 +86,12 @@
       <% end %>
     </li>
 
-    <% end %>
-
-    <% if can_deploy_key || can_webhook || can_cicd %>
     <li class="pt-3 pb-1">
       <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
         <%= t('repos.settings.nav.group_integrations') %>
       </p>
     </li>
-    <% end %>
 
-    <% if can_deploy_key %>
     <%# Deploy Keys %>
     <li>
       <%= link_to repo_settings_deploy_keys_path(params[:namespace], params[:repo_path]),
@@ -115,9 +100,7 @@
         <%= t('repos.settings.nav.deploy_keys') %>
       <% end %>
     </li>
-    <% end %>
 
-    <% if can_cicd %>
     <%# CI/CD job bindings %>
     <li>
       <%= link_to repo_settings_cicd_path(params[:namespace], params[:repo_path]),
@@ -126,9 +109,7 @@
         <%= t('repos.settings.nav.cicd') %>
       <% end %>
     </li>
-    <% end %>
 
-    <% if can_webhook %>
     <%# Web Hooks %>
     <li>
       <%= link_to repo_settings_web_hooks_path(params[:namespace], params[:repo_path]),
@@ -137,8 +118,7 @@
         <%= t('repos.settings.nav.web_hooks') %>
       <% end %>
     </li>
-    <% end %>
-
     </ul>
   </nav>
+  <% end %>
 </aside>

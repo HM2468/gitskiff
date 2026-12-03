@@ -1835,6 +1835,8 @@ en:
       no_create_permission: You do not have permission to create a repository in this
         namespace.
       path_taken: Repository path already exists (case-insensitive).
+      public_repo_not_allowed: Creating a public repository in this team needs the
+        repository role Repo Admin or above.
     files:
       errors:
         branch_name_conflicts_with_tag: Branch name '%{branch}' conflicts with an
@@ -2379,6 +2381,16 @@ en:
         archive_desc: Mark this repository as archived and read-only.
         archive_success: Repository archived successfully.
         archive_title: Archive this repository
+        clear_archived: Unarchive the repository before clearing it.
+        clear_btn: Clear this repository
+        clear_desc: Delete all code, branches, tags, releases, pull requests and the
+          wiki. Settings and members stay.
+        clear_modal_desc_html: All code, branches, tags, releases, pull requests and
+          the wiki of <em><strong>%{path}</strong></em> will be deleted. This cannot
+          be undone.
+        clear_modal_title: Clear repository
+        clear_success: Repository cleared successfully.
+        clear_title: Clear this repository
         delete_btn: Delete this repository
         delete_repo: Delete this repository
         delete_success: Repository deleted successfully.
@@ -2485,19 +2497,20 @@ en:
       members:
         access_level_label: Role
         access_levels:
-          admin: Admin
-          developer: Developer
-          maintainer: Maintainer
-          owner: Owner
-          reader: Viewer
+          admin: Repo Admin
+          denier: Repo Denier
+          developer: Repo Developer
+          maintainer: Repo Maintainer
+          owner: Repo Owner
+          reader: Repo Viewer
         add: Add member
         confirm_remove_html: Are you sure you want to remove <em><strong>%{name}</strong></em>
           from this repository?
         description: 'Grant users direct access to this repository, including collaborators
-          outside the team. Team members are not listed here — their access is mapped
-          from their team role: owner/manager → Admin, maintainer → Maintainer, developer
-          → Developer, member → Viewer, contractor → none. Manage them on the team
-          members page.'
+          outside the team. Team members are not listed here — each of them acts by
+          the repository role their team role holds: Owner → Repo Owner, Manager →
+          Repo Admin, Maintainer → Repo Maintainer, Developer → Repo Developer, Member
+          → Repo Viewer, Contractor → none. Manage them on the team members page.'
         direct_title: Direct members
         empty: No direct members
         joined_at_column: Joined at
@@ -2576,24 +2589,31 @@ en:
           page.
         held_by_one: Held by the team %{role} role.
         levels:
-          admin: 'Full read/write access to the repository and its management: settings,
-            members, branch protection rules, visibility.'
-          developer: 'Read/write access to the repository: push to unprotected branches,
-            create branches and tags, open pull requests and merge them into unprotected
-            branches, edit the wiki, manage releases. No repository management.'
-          maintainer: 'Review authority over the repository: edit and close other
-            members'' pull requests, and push or merge into protected branches (subject
-            to the branch protection rules).'
-          owner: All permissions on the repository, including transferring or deleting
-            it and granting the Owner role.
-          reader: 'Read-only access to the repository: browse and pull the code, read
-            the wiki, pull requests and tickets, and comment.'
+          admin: Everything of Repo Maintainer, plus every settings page — settings,
+            members (granting up to Repo Maintainer), webhooks, deploy keys, LFS files,
+            push rules, branch protection — changing the visibility and archiving
+            the repository, and pushing to the default branch when no protection rule
+            covers it.
+          denier: No repository access. Not a repository member — a private repository,
+            its pull requests and its wiki stay hidden, a public one reads like anyone's;
+            the team's tickets stay readable.
+          developer: Push to unprotected branches, create branches and tags, open
+            and review pull requests, create wiki pages and edit their own, create
+            releases and edit their own, delete any tag.
+          maintainer: Everything of Repo Developer, plus editing and closing other
+            members' pull requests, deleting their comments, editing every wiki page
+            and release, and merging into protected branches (subject to the branch
+            protection rules).
+          owner: Everything of Repo Admin, plus deleting, clearing and transferring
+            the repository, and granting Repo Admin and Repo Owner on the members
+            page.
+          reader: Read the code, the wiki, releases, pull requests and tickets, and
+            comment on them.
         levels_title: Repository roles
-        no_access_roles: 'Team roles without repository access: %{roles}.'
         subtitle: Every member holds one of these roles in the repository. The higher
           roles include everything the roles below them allow.
         team_hint: 'Team members are not listed on the members page: each of them
-          acts in this repository by the role their team role translates into, and
+          acts in this repository by the repository role their team role holds, and
           a direct grant can only raise that role, never lower it. To change a team
           member''s access, change their team role.'
         title: Roles and permissions
@@ -3202,16 +3222,6 @@ en:
             destroy: Remove members
             read: View members
             setting: Manage members (remarks, blocking, etc.)
-          repo:
-            create: Create repositories
-            deploy_key: Manage deploy keys
-            destroy: Delete repositories
-            lfs: Manage LFS files
-            maintain: Maintain
-            push: Push code
-            read: View and pull code
-            setting: Manage repository settings and members
-            webhook: Manage webhooks
           sprint:
             create: Create
             destroy: Delete
@@ -3246,7 +3256,9 @@ en:
               perform team management operations.
             name: Developer
           maintainer:
-            description: Review authority over the team's repositories.
+            description: 'Review authority over the team''s repositories: edit and
+              close other members'' pull requests, delete their comments, edit every
+              wiki page and release. No repository settings or team management.'
             name: Maintainer
           manager:
             description: Full read/write access to all team resources and management.
@@ -3281,8 +3293,10 @@ en:
         new_role: New role
         readonly_hint: This is a system role and cannot be edited or deleted. Create
           a custom role if you need different permissions.
-        repo_role: Auto maps to the repository %{role} role
-        repo_role_none: No access to repositories
+        repo_level_hint: One repository tier for every team repository; the higher
+          tiers include the lower ones, Repo Denier grants none.
+        repo_level_label: Repository role
+        repo_role: 'Repository role: %{role}'
         resources:
           knowledge_base: Knowledge Base
           member: Members

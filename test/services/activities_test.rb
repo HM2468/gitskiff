@@ -85,6 +85,31 @@ class ActivitiesTest < ActiveSupport::TestCase
     assert_equal 0, calendar(viewer: @viewer).call[:total]
   end
 
+  # A team role's repository level opens the team's private repositories and
+  # their pull requests in the feed (Repo Viewer and above); the team's
+  # tickets follow the ticket read bit alone, whatever the level
+  test 'the feed follows the team role repository level, tickets their own bit' do
+    team = build_team
+    @repo.update_columns(team_id: team.id, visibility: 'private')
+    record(Event::CREATED, target: @repo)
+    pull_id = PullRequest.insert_all!([ { repo_id: @repo.id, team_id: team.id, author_id: @user.id, iid: 1,
+      title: 'feed pull request', source_branch: 'feature', target_branch: 'main',
+      created_at: NOW, updated_at: NOW } ]).rows.first.first
+    record(Event::CREATED, target: PullRequest.find(pull_id))
+    record(Event::CREATED, target: raw_ticket(team:))
+    no_bits = { permissions_1: 0, permissions_2: 0 }
+
+    developer = TeamRole.create!(team:, name: 'Feed developer', **no_bits, repo_access_level: RepoMember::DEVELOPER)
+    membership = TeamMember.create!(team:, user: @viewer, team_role: developer)
+    assert_equal 2, calendar(viewer: @viewer).call[:total], 'the repository and its pull request, not the ticket'
+
+    membership.update_column(:team_role_id, TeamRole.create!(team:, name: 'Feed contractor', permissions_1: 1, permissions_2: 0).id)
+    assert_equal 1, calendar(viewer: @viewer).call[:total], 'the ticket read bit alone opens the team ticket, no repository'
+
+    membership.update_column(:team_role_id, TeamRole.create!(team:, name: 'Feed nothing', **no_bits).id)
+    assert_equal 0, calendar(viewer: @viewer).call[:total]
+  end
+
   test 'quiet team ticket creation records one activity, with the original creator and no notification' do
     team = build_team
     role = TeamRole.create!(team:, name: 'Ticket reader', permissions_1: 1, permissions_2: 0)

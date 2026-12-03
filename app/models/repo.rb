@@ -423,17 +423,6 @@ class Repo < ActiveRecord::Base
     end
   end
 
-  def on_repo_after_clear
-    repository.expire_cache
-    repository.expire_tags_cache
-    repository.expire_branches_cache
-    repository.expire_default_branch_cache
-    repository.expire_size_cache
-    repository.expire_exists_cache
-
-    Events::Factory.clear_repo(self, operator.id)
-  end
-
   def repo_delete_cache
     usernames = team&.users&.pluck(:username) || []
     return if usernames.empty?

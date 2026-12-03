@@ -1,3 +1,7 @@
+# Every repository gate reads ONE number, the effective repository access
+# level (User#repo_access_level: the team role's repository role, an explicit
+# repo_members record, the public-repository floor — a member locked by the
+# team has none). Repository roles and gates: docs/repo_permissions.md.
 class RepoPolicy < ApplicationPolicy
   attr_reader :user, :repo
 
@@ -12,21 +16,17 @@ class RepoPolicy < ApplicationPolicy
     @team = repo.team if repo.try(:team_scoped?)
   end
 
-  def quit!
-    return false unless @user
-
-    !setting! && is_repo_member_not_admin?
-  end
-
+  # Opening the repository, cloning and reading every resource: Repo Viewer
+  # and above; a public repository takes it from anyone
   def read!
     return true if @repo.visibility_public?
 
-    team_gate!(:read_repo!, @repo.visibility) { repo_reporter? || repo_admin? }
+    access_at_least?(RepoMember::READER)
   end
 
   alias :read_repo! :read!
-  alias :read_comment! :read!
 
+  # Commenting goes with reading (Repo Viewer and above; anyone on a public repository)
   def create_comment!
     return false unless @user.kind_of?(User)
     read!
@@ -34,24 +34,32 @@ class RepoPolicy < ApplicationPolicy
 
   alias :write_comment! :create_comment!
 
+  # Deleting somebody else's comment: Repo Maintainer and above; the caller's
+  # block may grant it too (the comment's author)
   def destroy_comment!
-    destroy_access = -> { (repo_admin? || repo_master?) || (block_given? ? yield : false) }
-    return true if @repo.visibility_public? && destroy_access.call
-
-
-    team_gate!(:setting_repo!) { destroy_access.call }
+    access_at_least?(RepoMember::MAINTAINER) || (block_given? && yield)
   end
 
   alias :delete_comment! :destroy_comment!
 
-  def download_code!
-    return true if @repo.visibility_public?
+  # Submitting a review — approve, request changes, comment, the "Finish your
+  # review" form: Repo Developer and above (assigned reviewers only, on an
+  # open pull request not of their own — PrReviewable#can_review?). Dismissing
+  # somebody else's verdict stays with setting! (Repo Admin)
+  def review!
+    return false if @repo.archived?
 
-    team_gate!(:read_repo!, @repo.visibility) { repo_admin? || repo_viewer? }
+    access_at_least?(RepoMember::DEVELOPER)
   end
 
+  def download_code!
+    read!
+  end
+
+  # Repository administration tasks above the settings pages: readonly pull
+  # requests, deleting an issue that has other participants
   def manage!
-    repo_admin? || repo_master?
+    access_at_least?(RepoMember::ADMIN)
   end
 
   def manage_readonly_pull_request!
@@ -62,95 +70,67 @@ class RepoPolicy < ApplicationPolicy
     @repo.present? ? RepoPolicy.new(@user, @repo).manage! : false
   end
 
-  def release_update!
-    is_can_release = -> { repo_admin? || repo_developer? }
-    return true if @repo.visibility_public? && is_can_release.call
+  # Editing or deleting a release: Repo Maintainer and above, or its author
+  # with Repo Developer. Creating one stays with push_code! (Developer), and
+  # tags record no creator, so every Developer manages every tag.
+  def release_update!(release = nil)
+    return false if @repo.archived?
+    return access_at_least?(RepoMember::MAINTAINER) unless release
 
-
-    team_gate!(:setting_repo!, @repo.visibility) { is_can_release.call }
+    access_at_least?(RepoMember::MAINTAINER) ||
+      (access_at_least?(RepoMember::DEVELOPER) && release.author_id == @user&.id)
   end
 
   alias :write_release! :release_update!
 
+  # Deleting the repository (and transferring it): Repo Owner only
   def destroy!
-    if team_namespace?
-      Pundit.policy(@user, @team).destroy_repo! do
-        return true if repo_admin? || repo_creator?
-        block_given? ? yield : false
-      end
-    else
-      return true if repo_admin?
-      block_given? ? yield : false
-    end
+    access_at_least?(RepoMember::OWNER)
   end
 
   alias :remove_repo! :destroy!
 
-  def rename_repo!
-    repo_block!
-    destroy!
+  # Clearing the repository — every ref, release, pull request, wiki page and
+  # issue goes, settings and members stay: Repo Owner, like deleting it
+  def clear!
+    access_at_least?(RepoMember::OWNER)
   end
 
-  def change_namespace!
-    destroy!
+  # Archiving and unarchiving, changing the visibility: Repo Admin and above
+  def archive!
+    access_at_least?(RepoMember::ADMIN)
   end
 
+  def update_visibility!
+    access_at_least?(RepoMember::ADMIN)
+  end
+
+  # Creating a public repository in a team needs Repo Admin and above there
+  def open_source!
+    access_at_least?(RepoMember::ADMIN)
+  end
+
+  # Every repository settings page — general, features, members and roles,
+  # webhooks, deploy keys, LFS files, push rules, branch protection,
+  # read-only files: Repo Admin and above
   def setting!
-    base_setting!
+    access_at_least?(RepoMember::ADMIN)
   end
 
-  alias :admin_wiki!        :setting!
   alias :admin_team_member! :setting!
+  alias :webhook!           :setting!
+  alias :deploy_key!        :setting!
+  alias :lfs!               :setting!
 
-  # Repo settings sub-pages with their own team bits (webhook_repo /
-  # deploy_key_repo / lfs_repo). Locally they follow the same check as
-  # #setting! (repo admin or owner).
-  def webhook!
-    setting_page!(:webhook_repo!)
-  end
-
-  def deploy_key!
-    setting_page!(:deploy_key_repo!)
-  end
-
-  def lfs!
-    setting_page!(:lfs_repo!)
-  end
-
-  # Any settings page is reachable (shows the repo settings entry).
-  def any_setting!
-    setting! || webhook! || deploy_key! || lfs!
-  end
-
+  # Pushing code and tags, creating branches (the default branch included —
+  # branch protection rules are the only constraint): Repo Developer and above
   def push_code!
     return false if @repo.archived?
-    return true if @repo.visibility_public? && (repo_developer? || repo_admin?)
 
-
-    team_gate!(:push_repo!, @repo.visibility) { repo_developer? || repo_admin? }
+    access_at_least?(RepoMember::DEVELOPER)
   end
 
   alias :scan_code! :push_code!
-
-  # Visibility changes are reserved for the repo owner — no team role bit or
-  # repo grant gives this.
-  def open_source!
-    repo_admin?
-  end
-
-  def read_team_member!
-    return true if @repo.visibility_public?
-
-    team_gate!(:read_repo!, @repo.visibility) { repo_reporter? || repo_admin? }
-  end
-
-  def is_team_member!
-    return true if @repo.visibility_public? && repo_reporter?
-    return false if @user.present? && @user.super_admin? && !@user.can_read_repo?(@repo)
-
-
-    team_gate!(:global_setting_repo!, nil) { repo_reporter? || repo_admin? }
-  end
 
   def create_branch!
     push_code! && !in_fetch
@@ -158,21 +138,19 @@ class RepoPolicy < ApplicationPolicy
 
   protected
 
-  # Personal repos evaluate the block (the repo access level) directly. Team
-  # repos ask TeamPolicy for team members; whoever holds an explicit
-  # repo_members grant — an outside collaborator, or a member granted more
-  # than their role — also acts by the granted repo role, i.e. the block.
-  # A member locked by the team gets nothing, grant or not.
+  # Repository gates on team CONTENT bits (today only the ticket read bit of
+  # RepoConcerns::Issue): personal repositories and explicit repo_members
+  # holders (outside collaborators, members granted more than their role)
+  # evaluate the block — the repository access level; team members get what
+  # their team role's bit allows.
   #
   # Pass visibility explicitly when the team method accepts it; omit or pass
   # nil to call the team method with no positional argument.
   #
   # Usage:
-  #   team_gate!(:read_repo!, @repo.visibility) { repo_reporter? }
-  #   team_gate!(:push_repo!, @repo.visibility) { repo_developer? }
+  #   team_gate!(:read_ticket!, @repo.visibility) { access_at_least?(RepoMember::READER) }
   def team_gate!(team_method, visibility = :_default, &local_check)
     return local_check.call unless team_namespace?
-    return false if locked_team_member?
     return true if team_member? && team_allows?(team_method, visibility, &local_check)
 
     repo_grant? && local_check.call
@@ -189,21 +167,15 @@ class RepoPolicy < ApplicationPolicy
     end
   end
 
-  # The repo access level (team role, explicit grant, ownership); a member
-  # locked by the team has none
+  # The effective repository access level (User#repo_access_level)
   def access_at_least?(level)
     return false unless @user.is_a?(User)
-    return false if locked_team_member?
 
     @user.repo_access_level(@repo) >= level
   end
 
   def team_member?
     @user.is_a?(User) && @user.team_member(@team).present?
-  end
-
-  def locked_team_member?
-    team_namespace? && @user.is_a?(User) && @user.team_member(@team)&.active? == false
   end
 
   def repo_grant?
@@ -218,53 +190,7 @@ class RepoPolicy < ApplicationPolicy
     @wait_fetch ||= !@repo.repository.has_visible_content? && @repo.in_fetch
   end
 
-  def user_in_repo?
-    @user.present? && @user.can_read_repo?(@repo)
-  end
-
-  def repo_reporter?
-    @user.present? && @user.can_read_repo?(@repo)
-  end
-
-  alias :repo_viewer? :repo_reporter?
-
-  def repo_developer?
-    @user.present? && @user.can_write_repo?(@repo)
-  end
-
-  def repo_master?
-    @user.present? && @user.can_admin_repo?(@repo)
-  end
-
-  def repo_admin?
-    is_owner!
-  end
-
-  def repo_creator?
-    @user == @repo.creator
-  end
-
   private
-
-  def base_setting!
-    setting_page!(:setting_repo!)
-  end
-
-  def setting_page!(team_method)
-    return true if @repo.visibility_public? && (repo_master? || repo_admin?)
-
-    team_gate!(team_method) { repo_master? || repo_admin? }
-  end
-
-
-  def is_owner!
-    @repo.owner == @user
-  end
-
-  def is_repo_member_not_admin?
-    return false unless @user && @repo
-    @user.id != repo.creator_id && Pundit.policy(@user, @repo).is_team_member!
-  end
 
   # True only when @team is an actual Team namespace (not a personal Namespace).
   # Personal namespaces have type=nil; delegating to TeamPolicy on them causes

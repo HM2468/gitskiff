@@ -32,7 +32,7 @@ class ApplicationPolicyTest < ActiveSupport::TestCase
     locked = build_user
     join(locked, @team, TeamRole::OWNER, active: false)
 
-    assert_raises(Pundit::UnActiveMemberError) { TeamPolicy.new(locked, @team).read_repo! }
+    assert_raises(Pundit::UnActiveMemberError) { TeamPolicy.new(locked, @team).create_repo! }
     assert_not allowed?(locked, @repo, :read)
   end
 
@@ -41,7 +41,7 @@ class ApplicationPolicyTest < ActiveSupport::TestCase
     join(blocked, @team, TeamRole::OWNER)
     public_repo = build_repo(team: @team, visibility: 'public')
 
-    assert_not allowed?(blocked, @team, :read_repo)
+    assert_not allowed?(blocked, @team, :create_repo)
     assert_not allowed?(blocked, @repo, :read)
     assert_not allowed?(blocked, public_repo, :read)
   end
@@ -73,8 +73,8 @@ class ApplicationPolicyTest < ActiveSupport::TestCase
 
     assert allowed?(@owner, archived, :read)
     assert allowed?(@owner, archived, :read_pull_request)
-    %i[push_code create_pull_request merge_pull_request close_pull_request write_wiki destroy_wiki
-       create_ticket release_update].each do |action|
+    %i[push_code create_pull_request merge_pull_request close_pull_request update_pull_request review
+       write_wiki update_wiki destroy_wiki create_ticket release_update].each do |action|
       assert_not allowed?(@owner, archived, action), "#{action} on an archived repo"
     end
   end

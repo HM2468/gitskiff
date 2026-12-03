@@ -1,0 +1,22 @@
+<%# Repository tier of a team role: a dropdown with the six RepoMember
+    levels, lowest first — Repo Denier (0, no access; the contractor's
+    tier) up to Repo Owner (50). One tier for every team repository; the
+    higher tiers include the lower ones. It posts team_role[repo_access_level]
+    and the model validates it against TeamRole::REPO_LEVELS. System roles
+    show it as text.
+    locals:
+      role     - TeamRole whose repo_access_level is the selected option
+      readonly - true renders the role's tier as text (system roles)
+%>
+<div class="max-w-3xl">
+  <label class="form-label"><%= t('teams.settings.roles.repo_level_label') %></label>
+  <% if readonly %>
+    <p class="text-sm text-gray-700"><%= team_role_repo_level_label(role) %></p>
+  <% else %>
+    <% options = RepoMember.access_levels.sort_by { |_, level| level }
+                 .map { |key, level| [ t("repos.settings.members.access_levels.#{key}"), level ] } %>
+    <%= ui_select_dropdown name: 'team_role[repo_access_level]', id: 'team_role_repo_access_level',
+          options:, selected: role.repo_access_level %>
+  <% end %>
+  <p class="form-hint mt-1"><%= t('teams.settings.roles.repo_level_hint') %></p>
+</div>

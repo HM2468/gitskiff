@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 # Repo wiki. Same rules and services as the Web WikisController: reading
-# needs WikiSpace#can?(:read) (404 otherwise), writing needs the wiki feature
-# and write access (403). The first page created initializes the wiki. A repo
-# wiki is a flat list of pages (no folders).
+# needs Repo Viewer (404 otherwise), creating a page Repo Developer, editing
+# or deleting one Repo Maintainer or the page's creator with Repo Developer
+# (403 otherwise). The first page created initializes the wiki. A repo wiki
+# is a flat list of pages (no folders).
 class Api::V2::Repos::WikiPagesController < Api::V2::BaseController
   include Api::V2::RepoScoped
 
@@ -112,10 +113,20 @@ class Api::V2::Repos::WikiPagesController < Api::V2::BaseController
     not_found unless @node
   end
 
-  # Readable but not writable: 403
+  # Readable but not writable: 403. Creating a page needs Repo Developer;
+  # editing or deleting one Repo Maintainer, or the page's creator with Repo
+  # Developer (RepoConcerns::Wiki)
   def authorize_write!
-    allowed = @wiki_space ? @wiki_space.can?(:write, current_user) : RepoPolicy.new(current_user, @repo).write_wiki?
+    allowed = case action_name
+              when 'update'  then @wiki_space.can?(:update, current_user) { page_creator? }
+              when 'destroy' then @wiki_space.can?(:delete, current_user) { page_creator? }
+              else                @wiki_space ? @wiki_space.can?(:write, current_user) : RepoPolicy.new(current_user, @repo).write_wiki?
+              end
     forbidden unless allowed
+  end
+
+  def page_creator?
+    @node.present? && @node.creator_id == current_user.id
   end
 
   def wiki_service(service_params)

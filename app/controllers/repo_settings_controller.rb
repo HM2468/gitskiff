@@ -330,8 +330,10 @@ class RepoSettingsController < RepoResourceController
   # GET /:namespace/:repo_path/settings/danger
   def danger_zone; end
 
-  # PATCH /:namespace/:repo_path/settings/visibility
+  # PATCH /:namespace/:repo_path/settings/visibility — Repo Admin and above
   def update_visibility
+    return render_403 unless can?(current_user, :update_visibility, @repo)
+
     result = Repos::Settings::UpdateVisibilityService.new(@repo, current_user, visibility_params.to_h.symbolize_keys).call
     if result.success?
       flash[:notice] = t('repos.settings.danger.visibility_success')
@@ -341,8 +343,10 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
   end
 
-  # PATCH /:namespace/:repo_path/settings/archive
+  # PATCH /:namespace/:repo_path/settings/archive — Repo Admin and above
   def update_archive
+    return render_403 unless can?(current_user, :archive, @repo)
+
     result = Repos::Settings::UpdateArchiveService.new(@repo, current_user, archive_params.to_h.symbolize_keys).call
     archived = ActiveModel::Type::Boolean.new.cast(params.require(:repo)[:archived])
     if result.success?
@@ -389,12 +393,34 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
   end
 
-  # DELETE /:namespace/:repo_path/settings/danger (destroy repo)
+  # POST /:namespace/:repo_path/settings/clear — Repo Owner only; the
+  # repository comes back empty, its settings and members stay
+  def clear_repo
+    unless params[:confirm_name] == @repo.path_with_namespace
+      flash[:alert] = t('repos.settings.danger.name_mismatch')
+      return redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
+    end
+
+    return render_403 unless can?(current_user, :clear, @repo)
+
+    result = Repos::ClearService.new(@repo, current_user, request:).call
+    if result.success?
+      flash[:notice] = t('repos.settings.danger.clear_success')
+      redirect_to "/#{@repo.reload.path_with_namespace}"
+    else
+      flash[:alert] = result.message
+      redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
+    end
+  end
+
+  # DELETE /:namespace/:repo_path/settings/danger (destroy repo) — Repo Owner only
   def destroy_repo
     unless params[:confirm_name] == @repo.path_with_namespace
       flash[:alert] = t('repos.settings.danger.name_mismatch')
       return redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
     end
+
+    return render_403 unless can?(current_user, :destroy, @repo)
 
     namespace = @repo.namespace
     repo_list_path = namespace.team? ? team_home_repos_path(namespace: namespace.path) : user_home_repos_path(namespace: namespace.path)

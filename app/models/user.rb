@@ -384,7 +384,7 @@ class User < ActiveRecord::Base
 
   def all_admin_repos
     @all_admin_repos ||= begin
-      team_ids = team_members.includes(:team_role).filter_map { |m| m.team if m.team_role.global_setting_repo? }
+      team_ids = team_members.includes(:team_role).filter_map { |m| m.team if repo_admin_member?(m) }
       repo_ids = personal_repos.pluck(:id)
       repo_ids += Repo.where(team_id: team_ids).pluck('repos.id')
       Repo.where(id: repo_ids.flatten.uniq)
@@ -529,7 +529,7 @@ class User < ActiveRecord::Base
 
   def admin_team_repo_ids(team)
     @admin_team_repo_ids ||= {}
-    @admin_team_repo_ids[team.id] ||= if can?(:global_setting_repo, team)
+    @admin_team_repo_ids[team.id] ||= if repo_admin_member?(team_member(team))
       team.team_repo_ids
                                       else
       team.repos_by_user(self).pluck(:id)
@@ -543,7 +543,7 @@ class User < ActiveRecord::Base
   end
 
   # Effective repo access level: the single entry point for repo permission checks.
-  # max(team-role-derived level, explicit repo_members level, visibility floor).
+  # max(team-role level, explicit repo_members level, visibility floor).
   def repo_access_level(repo)
     @repo_access_level ||= {}
     @repo_access_level[repo.id] ||= compute_repo_access_level(repo)
@@ -577,17 +577,25 @@ class User < ActiveRecord::Base
   end
 
   def compute_repo_access_level(repo)
+    # A member locked by the team holds no access to its repositories, whatever
+    # the role, a grant or visibility would give
+    return 0 if repo.team_scoped? && locked_team_member?(repo.team)
     return RepoMember::OWNER if admin?
     # Transitional fallback until owner backfill has proven stable; remove afterwards.
     return RepoMember::OWNER if repo.owner == self
 
-    levels = [ 0 ]
-    levels << repo_member_level(repo)
-    levels << (repo_role(repo)&.repo_access_level || 0) if repo.team_scoped?
+    # No role for a non-member of the team (outside collaborators, visitors of a public repository)
+    levels = [ repo_member_level(repo) ]
+    levels << repo_role(repo)&.repo_access_level.to_i if repo.team_scoped?
     levels << RepoMember::READER if repo.visibility_public?
     levels.max
   end
   private :compute_repo_access_level
+
+  # True when the user is a member of the team but locked by it
+  def locked_team_member?(team)
+    team_member(team)&.active? == false
+  end
 
   # The explicit repo_members level (0 without a record)
   def repo_member_level(repo)
@@ -596,6 +604,12 @@ class User < ActiveRecord::Base
 
     RepoMember.access_levels[member.access_level]
   end
+
+  # An active team membership whose role holds Repo Admin or above
+  def repo_admin_member?(member)
+    member.present? && member.active? && member.team_role.repo_access_level.to_i >= RepoMember::ADMIN
+  end
+  private :repo_admin_member?
 
   def manage_deploy_key?(key)
     return false if key.blank? || key.system?

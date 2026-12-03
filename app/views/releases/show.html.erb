@@ -9,7 +9,7 @@
   <%# Back + actions header %>
   <div class="flex items-center justify-between mb-6">
     <%= render 'shared/back_button' %>
-    <% if @can_admin %>
+    <% if can_update_release?(@release) %>
       <div class="flex items-center gap-2">
         <%= link_to t('repos.releases.show.edit'),
               repo_edit_release_path(params[:namespace], params[:repo_path], @release.id),

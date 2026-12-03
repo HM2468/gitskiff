@@ -3,9 +3,10 @@
 require 'test_helper'
 require_relative 'policy_test_helper'
 
-# RepoMemberPolicy: admins manage the members below owner. Ownership is
-# granted by an owner or a super admin; an existing owner record changes only
-# by that owner's own hand or a super admin's.
+# RepoMemberPolicy: an Admin (Repo Admin and above) manages the members below
+# Admin — granting up to Repo Maintainer — while an Owner grants any level.
+# Ownership is granted by an owner or a super admin; an existing owner record
+# changes only by that owner's own hand or a super admin's.
 class RepoMemberPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
@@ -30,17 +31,26 @@ class RepoMemberPolicyTest < ActiveSupport::TestCase
     end
   end
 
-  test 'admins add members up to admin, maintainers none' do
-    %i[reader developer maintainer admin].each do |level|
+  # The grant ceiling: an Admin grants up to Repo Maintainer, an Owner any level
+  test 'admins add members up to maintainer, owners any level, maintainers none' do
+    %i[reader developer maintainer].each do |level|
       assert allowed?(@admin, new_member(level), :create), "admin adds #{level}"
+      assert allowed?(@repo_owner, new_member(level), :create), "owner adds #{level}"
       assert_not allowed?(@maintainer, new_member(level), :create), "maintainer adds #{level}"
     end
+    assert_not allowed?(@admin, new_member(:admin), :create), 'admin cannot hand out admin'
+    assert allowed?(@repo_owner, new_member(:admin), :create), 'owner adds admin'
   end
 
+  # The ceiling is the level being granted: an Admin lowers or raises within
+  # Repo Maintainer, and removes any record below owner
   test 'admins change and remove members below owner' do
-    assert allowed?(@admin, existing_member(:developer, :admin), :update)
-    assert allowed?(@admin, existing_member(:admin, :reader), :update)
+    assert allowed?(@admin, existing_member(:developer, :maintainer), :update)
+    assert_not allowed?(@admin, existing_member(:developer, :admin), :update), 'raising to admin is above the ceiling'
+    assert allowed?(@admin, existing_member(:admin, :reader), :update), 'lowering an admin is within the ceiling'
     assert allowed?(@admin, existing_member(:developer), :destroy)
+    assert allowed?(@admin, existing_member(:admin), :destroy)
+    assert allowed?(@repo_owner, existing_member(:developer, :admin), :update), 'owner raises to admin'
     assert_not allowed?(@maintainer, existing_member(:developer, :reader), :update)
     assert_not allowed?(@maintainer, existing_member(:developer), :destroy)
   end

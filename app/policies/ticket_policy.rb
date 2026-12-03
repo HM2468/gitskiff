@@ -81,7 +81,7 @@ class TicketPolicy < ApplicationPolicy
         block_given? ? yield : false
       end
     elsif @repo.present?
-      # Repo admins, or the author while they can still read the repo; the
+      # Repo maintainers, or the author while they can still read the repo; the
       # caller's block (CommentPolicy: the comment author) may grant it too
       RepoPolicy.new(@user, @repo).destroy_ticket! do
         return true if repo_issue_author?

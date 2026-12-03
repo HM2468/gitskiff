@@ -4,8 +4,8 @@ require 'test_helper'
 require_relative 'policy_test_helper'
 
 # CommentPolicy: comments are read like their target, edited by their
-# author; pull request comments are deleted only by their author, ticket
-# comments also by whoever may delete the ticket.
+# author; a pull request comment is deleted by its author or Repo Maintainer
+# and above, a ticket comment also by whoever may delete the ticket.
 class CommentPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
@@ -32,12 +32,14 @@ class CommentPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(@manager, comment, :update)
   end
 
-  test 'a pull request comment is deleted only by its author' do
+  test 'a pull request comment is deleted by its author, or by a repo maintainer' do
     comment = comment_on(build_pull_request(repo: @repo, author: @ticket_author))
+    maintainer = build_user.tap { |user| join(user, @team, TeamRole::MAINTAINER) }
 
-    assert allowed?(@commenter, comment, :destroy)
-    assert_not allowed?(@owner, comment, :destroy), 'not even the repo owner'
-    assert_not allowed?(@ticket_author, comment, :destroy), 'not the pull request author'
+    assert allowed?(@commenter, comment, :destroy), 'comment author'
+    assert allowed?(maintainer, comment, :destroy), 'Repo Maintainer deletes anybody\'s comment'
+    assert allowed?(@owner, comment, :destroy), 'the repo owner too'
+    assert_not allowed?(@ticket_author, comment, :destroy), 'the pull request author with Repo Viewer'
   end
 
   test 'a team ticket comment is deleted by its author, the ticket author or a global deleter' do

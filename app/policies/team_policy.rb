@@ -16,37 +16,27 @@ class TeamPolicy < ApplicationPolicy
 
   # ---------------------------------------------------------------------------
   # Repo
+  #
+  # A team role holds one repository role (TeamRole#repo_access_level); every
+  # repository gate on an existing repository reads that level through
+  # RepoPolicy. The team policy only decides which repositories a member may
+  # create in the team.
   # ---------------------------------------------------------------------------
 
-  def read_repo!(visible = 'private', &block)
-    read_rules(:read, :repo, visible, block)
-  end
-
-  def create_repo!(visible = 'private', &block)
-    write_rules(:create, :repo, visible, block)
-  end
-
-  def setting_repo!(visible = 'private', &block)
-    write_rules(:setting, :repo, visible, block)
-  end
-
-  def destroy_repo!
+  # Creating a repository in the team: an active member whose role holds
+  # Repo Developer or above
+  def create_repo!
     member_active!
-    return true if member_role && member_role.global_destroy_repo?
-    return false unless member_role && member_role.destroy_repo?
-    block_given? ? yield : false
+    return false unless member_role
+
+    member_role.repo_access_level >= RepoMember::DEVELOPER
   end
 
-  def push_repo!(visible = 'private')
-    unless visible == 'public'
-      team_active!
-      member_active!
-      return true if member && member_role.global_push_repo?
-      return false unless member && member_role.push_repo?
-    else
-      return true if member && member_role.global_push_repo?
-    end
-    block_given? ? yield : false
+  # Creating a PUBLIC repository in the team: the same Repo Admin and above
+  # that RepoPolicy#open_source! asks to change an existing repository's
+  # visibility. A personal repository is always the owner's choice.
+  def open_source!
+    create_repo! && member_role.repo_access_level >= RepoMember::ADMIN
   end
 
   # ---------------------------------------------------------------------------
@@ -115,10 +105,6 @@ class TeamPolicy < ApplicationPolicy
     team_owner?
   end
 
-  def enter_repos_bulk_mode!
-    member_role && member_role.can_enter_repos_bulk_mode
-  end
-
   # ---------------------------------------------------------------------------
   # Generated methods
   #
@@ -135,7 +121,6 @@ class TeamPolicy < ApplicationPolicy
   #   read_sprint!        create_sprint!      update_sprint!      destroy_sprint!
   #   read_member!        add_member_member!  destroy_member!
   #   setting_member!     change_role_member!
-  #   maintain_repo!      webhook_repo!       deploy_key_repo!    lfs_repo!
   #   general_team_setting!         ticket_type_team_setting!
   #   ticket_state_team_setting!    ticket_priority_team_setting!
   #   label_team_setting!           role_team_setting!
@@ -146,12 +131,10 @@ class TeamPolicy < ApplicationPolicy
   # member_active? then delegate to the bitmask predicate:
   #
   #   global_<action>_<resource>! for every rule above plus the explicit
-  #   repo / ticket methods (e.g. global_setting_repo!,
-  #   global_read_ticket!, global_admin_team!)
+  #   ticket methods (e.g. global_read_ticket!, global_admin_team!)
   # ---------------------------------------------------------------------------
 
   SKIP_GENERATE = %w[
-    read_repo! create_repo! setting_repo! destroy_repo! push_repo!
     read_ticket! create_ticket! modify_attr_ticket! modify_main_ticket! destroy_ticket!
   ].freeze
 

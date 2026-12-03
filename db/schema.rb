@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000009) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1100,6 +1100,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000009) do
     t.boolean "system_default", default: false
     t.integer "team_id"
     t.datetime "updated_at", precision: nil
+    t.integer "repo_access_level", default: 0, null: false
     t.index ["ident"], name: "idx_team_roles_system_ident", unique: true, where: "(team_id IS NULL)"
     t.index ["team_id", "name"], name: "idx_team_roles_team_name"
   end
@@ -1409,6 +1410,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000009) do
     t.index ["team_id", "state_id", "repo_id", "created_at"], name: "idx_tickets_team_state_id_repo_created"
   end
 
+  create_table "user7_merge_actions_20261202", force: :cascade do |t|
+    t.timestamptz "at", default: -> { "now()" }, null: false
+    t.text "action", null: false
+    t.text "detail"
+  end
+
+  create_table "user7_merge_rows_bak_20261202", force: :cascade do |t|
+    t.timestamptz "backed_up_at", default: -> { "now()" }, null: false
+    t.text "tbl", null: false
+    t.text "ref_col", null: false
+    t.jsonb "row_json", null: false
+  end
+
   create_table "user_pinned_repos", id: :serial, comment: "Pinned repositories for users", force: :cascade do |t|
     t.datetime "created_at", precision: nil
     t.integer "order", null: false
@@ -1447,6 +1461,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000009) do
     t.index ["name"], name: "idx_users_name"
     t.index ["reset_password_token"], name: "uq_users_reset_password_token", unique: true
     t.index ["username"], name: "idx_users_username"
+  end
+
+  create_table "users_merge_bak_20261202", id: false, force: :cascade do |t|
+    t.timestamptz "backed_up_at"
+    t.integer "id"
+    t.boolean "admin"
+    t.string "avatar"
+    t.datetime "confirmation_sent_at", precision: nil
+    t.string "confirmation_token", limit: 64
+    t.datetime "confirmed_at", precision: nil
+    t.datetime "created_at", precision: nil
+    t.string "email"
+    t.string "encrypted_password", limit: 80
+    t.integer "failed_attempts"
+    t.datetime "locked_at", precision: nil
+    t.string "motto"
+    t.string "name"
+    t.boolean "need_change_password"
+    t.datetime "remember_created_at", precision: nil
+    t.datetime "reset_password_sent_at", precision: nil
+    t.string "reset_password_token", limit: 64
+    t.integer "role"
+    t.integer "sign_in_count"
+    t.string "state", limit: 20
+    t.datetime "updated_at", precision: nil
+    t.string "username"
   end
 
   create_table "web_hooks", force: :cascade do |t|

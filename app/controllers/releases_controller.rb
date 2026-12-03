@@ -3,6 +3,7 @@
 class ReleasesController < RepoResourceController
   before_action :require_write_access, only: [ :new, :create, :edit, :update, :destroy ]
   before_action :load_release, only: [ :show, :edit, :update, :destroy ]
+  before_action :authorize_release_update!, only: [ :edit, :update, :destroy ]
 
   # GET /:namespace/:repo_path/releases
   def index
@@ -11,7 +12,7 @@ class ReleasesController < RepoResourceController
     paginated = Kaminari.paginate_array(all.to_a).page(@page).per(PAGE_SIZE_SM)
     @releases     = paginated
     @total_pages  = paginated.total_pages
-    @can_admin    = can?(current_user, :push_code, @repo)
+    @can_create   = can?(current_user, :push_code, @repo)
   end
 
   # GET /:namespace/:repo_path/releases/new
@@ -38,7 +39,6 @@ class ReleasesController < RepoResourceController
 
   # GET /:namespace/:repo_path/releases/:id
   def show
-    @can_admin = can?(current_user, :push_code, @repo)
   end
 
   # GET /:namespace/:repo_path/releases/:id/edit
@@ -87,5 +87,22 @@ class ReleasesController < RepoResourceController
 
   def require_write_access
     render_403 unless can?(current_user, :push_code, @repo)
+  end
+
+  # Editing or deleting a release: Repo Maintainer and above, or its author
+  # with Repo Developer (RepoPolicy#release_update!). Creating one needs
+  # push_code! only (require_write_access)
+  def authorize_release_update!
+    render_403 unless release_policy.release_update!(@release)
+  end
+
+  # The edit / delete controls of one release on the index and show pages
+  def can_update_release?(release)
+    release_policy.release_update!(release)
+  end
+  helper_method :can_update_release?
+
+  def release_policy
+    @release_policy ||= RepoPolicy.new(current_user, @repo)
   end
 end

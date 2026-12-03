@@ -1,4 +1,6 @@
-<%# Permission checkbox matrix for a team role.
+<%# Permission checkbox matrix for a team role: the repository role dropdown,
+    then the team content bits ("related to me" / "all team data" per action)
+    and team management.
     locals:
       role     - TeamRole whose bits drive the checked state
       readonly - true renders every checkbox disabled (system roles)
@@ -11,6 +13,9 @@
     <h3 class="section-title"><%= t('teams.settings.roles.content_section') %></h3>
     <p class="text-sm text-gray-500"><%= t('teams.settings.roles.content_section_hint') %></p>
   </div>
+
+  <%# Repositories are one role, not an action × scope table %>
+  <%= render 'team_roles/repo_level_field', role:, readonly: %>
 
   <%# Labels come from the resource's locale key (the knowledge base is the
       `wiki` resource in the bits, see TeamRoleRule.label_key) %>

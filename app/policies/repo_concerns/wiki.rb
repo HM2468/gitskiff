@@ -1,37 +1,43 @@
 module RepoConcerns
+  # The repository wiki follows the repository access ladder
+  # (docs/repo_permissions.md): Repo Viewer reads, Repo Developer creates
+  # pages and edits the pages they created (WikiNode#creator_id), Repo
+  # Maintainer edits every page, wiki settings are a repository settings page
+  # (Repo Admin). The team role's Knowledge Base bits play no part here.
   module Wiki
     extend ActiveSupport::Concern
     included do
-      # Reading the wiki of a private repository needs the repository itself:
-      # the team's wiki read bit alone (a contractor, or a custom role with a
-      # wiki bit and no repo bit) opens no wiki of a repository it cannot read
       def read_wiki!
-        return true if @repo.visibility_public?
-
-        return false unless read!
-
-        team_gate!(:read_wiki!, @repo.visibility) { repo_reporter? || repo_admin? }
+        read!
       end
 
+      # Creating a page: Repo Developer and above
       def write_wiki!
         return false if @repo.archived?
-        if team_namespace?
-          # Non-members write by their explicit repo grant (RepoPolicy#team_gate!)
-          team_gate!(:update_wiki!, @repo.visibility) { repo_admin? || repo_developer? }
-        else
-          return false if @repo.visibility == 'private' && !repo_reporter?
-          repo_admin? || repo_developer? || user_in_repo?
-        end
+
+        access_at_least?(RepoMember::DEVELOPER)
       end
 
+      # Editing a page: Repo Maintainer and above, or its creator (the
+      # caller's block) with Repo Developer
+      def update_wiki!
+        return false if @repo.archived?
+
+        access_at_least?(RepoMember::MAINTAINER) ||
+          (block_given? && access_at_least?(RepoMember::DEVELOPER) && yield)
+      end
+
+      # Deleting a page: the same rule as editing it
       def destroy_wiki!
         return false if @repo.archived?
-        team_gate!(:destroy_wiki!, @repo.visibility) { repo_admin? || repo_master? }
+
+        access_at_least?(RepoMember::MAINTAINER) ||
+          (block_given? && access_at_least?(RepoMember::DEVELOPER) && yield)
       end
 
+      # Wiki settings: a repository settings page
       def admin_wiki!
-        return false if @repo.archived?
-        team_gate!(:setting_wiki!, @repo.visibility) { repo_admin? || repo_master? }
+        setting!
       end
     end
   end

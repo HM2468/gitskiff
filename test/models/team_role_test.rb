@@ -2,20 +2,37 @@
 
 require 'test_helper'
 
-# The builtin team roles as seeded: the maintainer row derives the Maintainer
-# repo level (30), the system roles list in ladder order, and their names are
-# reserved against custom roles.
+# The builtin team roles as seeded: the maintainer row holds the Repo
+# Maintainer level (30), the repository role of a custom role is one of the
+# six dropdown options (none or a RepoMember level), and the system roles'
+# names are reserved against custom roles.
 class TeamRoleTest < ActiveSupport::TestCase
-  test 'the builtin maintainer role derives the Maintainer repo level' do
+  test 'the builtin maintainer role holds the Maintainer repo level' do
     role = TeamRole.system(TeamRole::MAINTAINER)
 
     assert role.system_default?
-    assert_equal 'Maintainer', role.to_text
-    assert role.global_maintain_repo?
-    assert role.push_repo?, 'pushing needs the local push bit (TeamPolicy#push_repo!)'
-    assert role.setting_repo?, 'release management goes through the setting_repo! gate'
-    assert_not role.global_setting_repo?
+    assert_equal 'Maintainer', role.name
     assert_equal RepoMember::MAINTAINER, role.repo_access_level
+    assert_equal 'maintainer', role.repo_access_level_key
+  end
+
+  # The role form's dropdown: no access (0) or one of the five repository
+  # roles; anything else is rejected
+  test 'the repository role is none or one of the five levels' do
+    assert_equal [ 0, 10, 20, 30, 40, 50 ], TeamRole::REPO_LEVELS
+    [ 0, 10, 20, 30, 40, 50 ].each do |level|
+      role = TeamRole.new(name: "Level #{level}", team_id: 0, repo_access_level: level)
+      role.valid?
+      assert_empty role.errors[:repo_access_level], "level #{level}"
+    end
+    role = TeamRole.new(name: 'Bogus', team_id: 0, repo_access_level: 25)
+    assert_not role.valid?
+    assert role.errors[:repo_access_level].any?
+  end
+
+  test 'the tier keys are the six API values' do
+    assert_equal 'denier', TeamRole.new(repo_access_level: RepoMember::DENIER).repo_access_level_key
+    assert_equal 'owner', TeamRole.new(repo_access_level: RepoMember::OWNER).repo_access_level_key
   end
 
   test 'the system roles are listed in ladder order' do

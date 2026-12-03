@@ -14,7 +14,8 @@
                 data: { controller: 'new-repo',
                         turbo: false,
                         debounce: true,
-                        'new-repo-check-path-url-value': repos_check_path } do |f| %>
+                        'new-repo-check-path-url-value': repos_check_path,
+                        'new-repo-open-source-namespaces-value': @open_source_paths.to_json } do |f| %>
 
     <%# Section 1: General  %>
     <div class="flex gap-6 mb-7">
@@ -131,9 +132,12 @@
             <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-80 p-1">
               <% %w[public private].each do |v| %>
                 <% selected = (@repo.visibility.presence || 'private') == v %>
+                <%# The public option shows only where the owner allows it
+                    (new-repo controller: Repo Admin and above in a team) %>
                 <button type="button"
                         class="<%= "#{dropdown_item_class} #{'selected' if selected}" %> w-full text-left whitespace-normal"
                         data-action="click->new-repo#selectVisibility"
+                        data-new-repo-target="visibilityItem"
                         data-value="<%= v %>">
                   <%= remix_icon(:repo, extra_class: 'text-gray-400 flex-shrink-0') %>
                   <span class="min-w-0 flex-1">

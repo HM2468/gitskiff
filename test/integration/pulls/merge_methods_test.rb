@@ -3,12 +3,13 @@
 require_relative '../../test_helper'
 
 # Exercise merge, squash, and rebase against integration Gitaly. The review
-# gate case uses an explicit branch policy and submits its approval through
-# the same API used by clients.
+# gate cases use an explicit branch policy and submit their approval through
+# the same API used by clients — by bob, a Repo Developer (reviewing needs
+# Repo Developer and above).
 class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team(
-      'itest-pr-merge', members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER }
+      'itest-pr-merge', members: { alice => TeamRole::DEVELOPER, bob => TeamRole::DEVELOPER }
     )
   end
   shared_fixture(:repo) do

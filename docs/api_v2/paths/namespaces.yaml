@@ -142,7 +142,9 @@
     summary: Create a repository
     description: Creates a repository owned by the namespace — the user's own
       namespace, or a team in which the user may create repositories (`403`
-      otherwise). Repositories cannot be deleted through the API.
+      otherwise; a team role with Repo Developer or above). A public
+      repository in a team needs Repo Admin or above (`403` otherwise).
+      Repositories cannot be deleted through the API.
     x-required-scope: repo:write
     parameters:
     - "$ref": "#/components/parameters/NamespacePath"

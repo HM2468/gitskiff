@@ -60,7 +60,8 @@ class Api::V2::NamespacesController < Api::V2::BaseController
   end
 
   # POST /api/v2/namespaces/:namespace_path/repos
-  # Same service and permission as the Web "new repository" form
+  # Same service and permission as the Web "new repository" form. A public
+  # repository in a team needs Repo Admin and above (TeamPolicy#open_source!)
   def create_repo
     return forbidden unless current_user.can?(:create_repo, @namespace)
 
@@ -69,6 +70,7 @@ class Api::V2::NamespacesController < Api::V2::BaseController
 
     visibility = params[:visibility].presence || 'private'
     return invalid_enum(:visibility, REPO_VISIBILITIES) if REPO_VISIBILITIES.exclude?(visibility)
+    return forbidden if visibility == 'public' && @namespace.team? && !current_user.can?(:open_source, @namespace.team)
 
     repo = ::Repos::CreateService.new(current_user, {
       repo:     { path:, name: params[:name].presence || path, description: params[:description],

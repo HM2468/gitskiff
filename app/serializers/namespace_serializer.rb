@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 # A user or team namespace. `role` is the current user's team role (team
-# namespaces only); pass `team_roles: { team_id => TeamRole }` in params to
-# avoid a per-row lookup. The `detail` trait adds the team description and
-# member count (preload :team / :user).
+# namespaces only) with the repository tier it holds (`repo_access_level`:
+# a RepoMember access_levels key, `denier` = Repo Denier, no access); pass
+# `team_roles: { team_id => TeamRole }` in params to avoid a per-row lookup.
+# The `detail` trait adds the team description and member count (preload
+# :team / :user).
 class NamespaceSerializer
   include Alba::Resource
 
@@ -18,7 +20,7 @@ class NamespaceSerializer
 
     roles = params[:team_roles]
     role = roles ? roles[o.team.id] : params[:current_user]&.team_role(o.team)
-    role && { ident: role.ident, name: role.to_text }
+    role && { ident: role.ident, name: role.name, repo_access_level: role.repo_access_level_key }
   end
 
   trait :detail do

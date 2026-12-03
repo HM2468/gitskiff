@@ -30,30 +30,20 @@ module TeamSettingsHelper
     t("teams.settings.roles.builtin.#{role.ident}.description", default: role.description.to_s)
   end
 
-  # The repository role a team role maps to (TeamRole#repo_access_level → a
-  # RepoMember level name), nil without repository access. The team owner owns
-  # every team repository, so the owner role maps to Owner rather than to the
-  # Admin its bits alone derive.
+  # The repository tier a team role holds (TeamRole#repo_access_level, a
+  # RepoMember level; the builtin Contractor role holds Repo Denier, 0)
   def team_role_repo_level(role)
-    return RepoMember::OWNER if role.ident == TeamRole::OWNER
-
     role.repo_access_level
   end
 
   def team_role_repo_level_name(role)
-    level = team_role_repo_level(role)
-    return team_role_repo_level_label(role) if level.zero?
-
     t('teams.settings.roles.repo_role', role: team_role_repo_level_label(role))
   end
 
-  # Only the name of the repository role a team role maps to; a role without
-  # repository access reads "no access to repositories".
+  # Only the name of the repository tier a team role holds, Repo Denier
+  # included
   def team_role_repo_level_label(role)
-    level = team_role_repo_level(role)
-    return t('teams.settings.roles.repo_role_none') if level.zero?
-
-    t("repos.settings.members.access_levels.#{RepoMember.access_levels.key(level)}")
+    t("repos.settings.members.access_levels.#{RepoMember.access_levels.key(team_role_repo_level(role))}")
   end
 
   # Team template settings: ticket templates are addressed by ticket type,

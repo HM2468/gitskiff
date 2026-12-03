@@ -175,15 +175,25 @@ class WikisController < RepoResourceController
     end
   end
 
+  # Creating a page: Repo Developer and above (a repository without a wiki
+  # yet answers through RepoPolicy). Editing or deleting one: Repo Maintainer
+  # and above, or its creator with Repo Developer (RepoConcerns::Wiki)
   def require_write_permission
-    allowed = if @wiki_space
-                @wiki_space.can?(:write, current_user)
+    allowed = case action_name
+              when 'edit', 'update', 'update_title'
+                @wiki_space.can?(:update, current_user) { page_creator? }
+              when 'delete_page'
+                @wiki_space.can?(:delete, current_user) { page_creator? }
               else
-                RepoPolicy.new(current_user, @repo).write_wiki?
+                @wiki_space ? @wiki_space.can?(:write, current_user) : RepoPolicy.new(current_user, @repo).write_wiki?
               end
     unless allowed
       redirect_to repo_wiki_path(params[:namespace], params[:repo_path]),
                   alert: t('wikis.errors.no_permission')
     end
+  end
+
+  def page_creator?
+    current_user && @wiki_node&.creator_id == current_user.id
   end
 end

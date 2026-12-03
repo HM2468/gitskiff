@@ -165,8 +165,8 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
   end
 
   # Granting RepoMember::OWNER is owner-only (RepoMemberPolicy#create! ->
-  # manage_level! -> owner_of_repo?); an admin-level member (repo_master?)
-  # can manage members up to maintainer/admin but not hand out ownership.
+  # grant_ownership?); an admin-level member manages members up to
+  # maintainer (within_grant_ceiling?) but does not hand out ownership.
   # Personal repos sidestep the team-gating on the settings pages, so the
   # creator (auto-enrolled as RepoMember::OWNER) and a merely-admin member
   # can be told apart cleanly.

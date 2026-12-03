@@ -246,7 +246,7 @@ class CicdConfigurationTest < CicdUiTestCase
     connection.execute(<<~SQL)
       CREATE TEMPORARY TABLE team_roles (
         id bigserial PRIMARY KEY, team_id bigint, ident text, name text, description text,
-        permissions_1 bigint, permissions_2 bigint, system_default boolean,
+        permissions_1 bigint, permissions_2 bigint, repo_access_level integer, system_default boolean,
         created_at timestamp, updated_at timestamp
       ) ON COMMIT DROP;
       CREATE UNIQUE INDEX ON team_roles (ident) WHERE team_id IS NULL;
@@ -257,12 +257,15 @@ class CicdConfigurationTest < CicdUiTestCase
 
     2.times do
       capture_io { Module.new.module_eval(File.read(seed_path), seed_path) }
-      roles = connection.select_all('SELECT ident, permissions_2 FROM team_roles WHERE team_id IS NULL').to_a
+      roles = connection.select_all('SELECT ident, permissions_2, repo_access_level FROM team_roles WHERE team_id IS NULL').to_a
       assert_equal 6, roles.size
       roles.each do |role|
         expected = %w[owner manager].include?(role['ident']) ? 1 << 49 : 0
         assert_equal expected, role['permissions_2'] & (1 << 49), role['ident']
+        assert_equal 0, role['permissions_2'] & 0xFFFFFFFF, "#{role['ident']}: repository bits retired"
       end
+      levels = roles.to_h { |role| [ role['ident'], role['repo_access_level'] ] }
+      assert_equal({ 'owner' => 50, 'manager' => 40, 'maintainer' => 30, 'developer' => 20, 'member' => 10, 'contractor' => 0 }, levels)
       custom = connection.select_one("SELECT permissions_1, permissions_2, system_default FROM team_roles WHERE team_id = #{@team.id}")
       assert_equal({ 'permissions_1' => 17, 'permissions_2' => 23, 'system_default' => false }, custom)
     end
@@ -279,9 +282,23 @@ class CicdConfigurationTest < CicdUiTestCase
 
     assert_equal computed.keys.sort, seed_roles.map { |role| role[:ident] }.sort
     seed_roles.each do |role|
-      assert_equal role.values_at(:name, :description, :permissions_1, :permissions_2),
-                   computed.fetch(role[:ident]).values_at(:name, :description, :permissions_1, :permissions_2),
+      assert_equal role.values_at(:name, :description, :permissions_1, :permissions_2, :repo_access_level),
+                   computed.fetch(role[:ident]).values_at(:name, :description, :permissions_1, :permissions_2, :repo_access_level),
                    role[:ident]
     end
+  end
+
+  def test_repository_level_is_stored_as_one_level_and_validated
+    assert_equal [ 0, 10, 20, 30, 40, 50 ], TeamRole::REPO_LEVELS
+
+    role = TeamRole.new(name: 'level', permissions_1: 0, permissions_2: 0, repo_access_level: 25)
+    assert_not role.valid?
+    assert role.errors[:repo_access_level].any?
+
+    # The repository level is not a bit resource: posted repo actions are ignored
+    p1, p2 = TeamRole.permissions_from_actions('general' => { 'repo' => %w[read push setting] })
+    assert_equal [ 0, 0 ], [ p1, p2 ]
+    assert_nil TeamRoleRule::RULES[:general_function][:resources][:repo]
+    assert_equal({ col: :permissions_2, offset: 0, retired: true }, TeamRoleRule::RESOURCE_OFFSETS[:repo])
   end
 end

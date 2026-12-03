@@ -4,7 +4,7 @@
 
 <% members_path = repo_settings_members_path(params[:namespace], params[:repo_path]) %>
 <% team_roles  = @team_roles.to_a %>
-<%# Team roles grouped by the repository role they translate into (level 0 = none) %>
+<%# Team roles grouped by the repository tier they hold (Repo Denier = 0) %>
 <% roles_by_level = team_roles.group_by { |role| team_role_repo_level(role) } %>
 
 <div class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
@@ -59,13 +59,9 @@
         </ul>
 
         <% if team_roles.any? %>
-          <%# Team roles that translate into no repository role, then how team members act here %>
-          <% no_access_roles = roles_by_level.fetch(0, []).map { |role| team_role_display_name(role) } %>
+          <%# How team members act here (the Repo Denier row above names the team roles without access) %>
           <%= render 'shared/info_banner', full_width: true, extra_class: 'mt-4' do %>
-            <% if no_access_roles.any? %>
-              <p><%= t('repos.settings.roles.no_access_roles', roles: no_access_roles.to_sentence) %></p>
-            <% end %>
-            <p class="<%= 'mt-1' if no_access_roles.any? %>"><%= t('repos.settings.roles.team_hint') %></p>
+            <p><%= t('repos.settings.roles.team_hint') %></p>
           <% end %>
         <% end %>
       </section>

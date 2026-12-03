@@ -215,10 +215,9 @@ class AttachFile < ActiveRecord::Base
     return true if attachable.is_a?(Ticket) && can?(user, :read_ticket, attachable)
     return attachable.can_read?(user) if attachable.is_a?(WikiEntry)
 
-    if repo.present? && repo.team_scoped?(team)
-      return true if repo.visibility_public?
-      return true if repo.visibility_private? && can?(user, :is_team_member, repo)
-    end
+    # A team-bound repository: reading it (a public one, or Repo Viewer and
+    # above) is enough
+    return true if repo.present? && repo.team_scoped?(team) && can?(user, :read, repo)
 
     return true if can?(user, :global_read_doc, team)
     return origin_node.can_read?(user) if node_id != 0 && origin_node.present?

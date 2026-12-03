@@ -3,19 +3,20 @@
 require 'test_helper'
 require_relative 'policy_test_helper'
 
-# TeamPolicy: team-level actions of the builtin roles, and how local
-# ("related to me") bits, global bits and the team-admin switch combine.
+# TeamPolicy: team-level actions of the builtin roles, how local ("related to
+# me") bits, global bits and the team-admin switch combine, and the two
+# repository gates a team has: creating repositories and public ones.
 class TeamPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
   ACTIONS = %i[
-    member read_repo create_repo setting_repo push_repo destroy_repo
+    member create_repo open_source
     read_ticket create_ticket update_ticket update_ticket_main destroy_ticket
     read_wiki create_wiki update_wiki destroy_wiki setting_wiki
     read_sprint create_sprint update_sprint destroy_sprint
     read_member add_member_member destroy_member setting_member change_role_member
     admin_team general_team_setting role_team_setting cicd_team_setting webhook_team_setting
-    remove_team enter_repos_bulk_mode global_read_repo global_setting_repo global_admin_team
+    remove_team global_admin_team
   ].freeze
 
   MANAGEMENT = %i[
@@ -24,27 +25,26 @@ class TeamPolicyTest < ActiveSupport::TestCase
   ].freeze
 
   # Without a block, a local bit alone answers false where the action is
-  # about someone else's data (update / destroy tickets, push, destroy repos)
+  # about someone else's data (update / destroy tickets). Creating a
+  # repository needs Repo Developer, a public one Repo Admin.
   EXPECTED = {
     TeamRole::OWNER => ACTIONS,
     TeamRole::MANAGER => ACTIONS - %i[change_role_member remove_team],
-    # The developer row plus the global maintain bit
     TeamRole::MAINTAINER => %i[
-      member read_repo create_repo setting_repo read_ticket create_ticket update_ticket update_ticket_main
+      member create_repo read_ticket create_ticket update_ticket update_ticket_main
       read_wiki create_wiki update_wiki destroy_wiki setting_wiki
-      read_sprint create_sprint update_sprint destroy_sprint read_member enter_repos_bulk_mode global_read_repo
-      global_maintain_repo
+      read_sprint create_sprint update_sprint destroy_sprint read_member
     ],
     TeamRole::DEVELOPER => %i[
-      member read_repo create_repo setting_repo read_ticket create_ticket update_ticket update_ticket_main
+      member create_repo read_ticket create_ticket update_ticket update_ticket_main
       read_wiki create_wiki update_wiki destroy_wiki setting_wiki
-      read_sprint create_sprint update_sprint destroy_sprint read_member enter_repos_bulk_mode global_read_repo
+      read_sprint create_sprint update_sprint destroy_sprint read_member
     ],
     TeamRole::MEMBER => %i[
-      member read_repo read_ticket create_ticket read_wiki create_wiki update_wiki setting_wiki
-      read_sprint create_sprint read_member global_read_repo
+      member read_ticket create_ticket read_wiki create_wiki update_wiki setting_wiki
+      read_sprint create_sprint read_member
     ],
-    # No repo bit at all: a contractor is no repository member
+    # No repository role: a contractor is no repository member
     TeamRole::CONTRACTOR => %i[member read_ticket read_wiki read_sprint]
   }.freeze
 
@@ -64,6 +64,19 @@ class TeamPolicyTest < ActiveSupport::TestCase
 
   test 'a non-member has no team access' do
     assert_empty allowed_actions(build_user, @team, ACTIONS)
+  end
+
+  # The repository gates read the role's repository level alone: Developer
+  # and above create repositories, Admin and above public ones
+  test 'creating repositories follows the repository role of the role' do
+    { 0 => [], RepoMember::READER => [], RepoMember::DEVELOPER => %i[create_repo],
+      RepoMember::MAINTAINER => %i[create_repo], RepoMember::ADMIN => %i[create_repo open_source],
+      RepoMember::OWNER => %i[create_repo open_source] }.each do |level, expected|
+      user = build_user
+      join(user, @team, custom_role({}, repo_access_level: level))
+
+      assert_equal expected, allowed_actions(user, @team, %i[create_repo open_source]), "level #{level}"
+    end
   end
 
   test 'only the owner may change roles or remove the team' do
@@ -95,16 +108,6 @@ class TeamPolicyTest < ActiveSupport::TestCase
 
     assert_not TeamPolicy.new(contractor, @team).destroy_ticket! { true }
     assert_not TeamPolicy.new(contractor, @team).create_wiki! { true }
-  end
-
-  test 'an action bit without its resource read switch grants nothing' do
-    _col, offset = TeamRoleRule.column_and_offset_for(:repo)
-    push_only = TeamRole.new(id: next_policy_id, name: 'push only',
-                             permissions_2: TeamRole.resource_rules[:repo][:push] << offset)
-    user = build_user
-    join(user, @team, push_only)
-
-    assert_not TeamPolicy.new(user, @team).push_repo! { true }
   end
 
   test 'team management bits need the team admin switch' do

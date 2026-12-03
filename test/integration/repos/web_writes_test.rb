@@ -4,12 +4,16 @@ require_relative '../../test_helper'
 
 # Web-only repository writes with no API v2 equivalent: read-only file
 # rules, tag and release deletion, and webhook redelivery. In the team alice
-# is a developer (push rights), bob a member (read only); administrator owns
-# the team and so administers the repo.
+# is a developer (Repo Developer: pushes, manages her own releases), bob a
+# member (Repo Viewer: read only), dave a maintainer (Repo Maintainer:
+# somebody else's releases too); administrator owns the team and so
+# administers the repo.
 class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:maintainer) { IntegrationTests::Fixtures.create_user('itest-repo-web-maintainer') }
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team(
-      'itest-repo-web', members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER }
+      'itest-repo-web',
+      members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, maintainer => TeamRole::MAINTAINER }
     )
   end
   shared_fixture(:repo) do
@@ -191,7 +195,10 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
     assert_includes response.body, 'itest-release.txt'
   end
 
-  def test_release_forms_need_push_access
+  # Creating a release and deleting any tag need Repo Developer; editing or
+  # deleting a release is for its author among developers, and for Repo
+  # Maintainer and above
+  def test_release_forms_follow_the_repository_role
     release = IntegrationTests::Fixtures.release(repo, user: alice, title: 'itest web release reader')
 
     sign_in bob
@@ -207,6 +214,24 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
     patch "#{base}/releases/#{release.id}", params: { release: { tag_version: release.tag_version, title: 'itest hijacked' } }
     assert_response :forbidden
     assert_equal 'itest web release reader', release.reload.title
+  end
+
+  def test_deleting_somebody_elses_release_needs_maintainer
+    release = IntegrationTests::Fixtures.release(repo, user: administrator, title: 'itest web release other')
+
+    sign_in alice
+    get "#{base}/releases/#{release.id}/edit"
+    assert_response :forbidden, "Repo Developer: somebody else's release"
+    delete "#{base}/releases/#{release.id}"
+    assert_response :forbidden
+    assert Release.exists?(release.id)
+
+    sign_in maintainer
+    get "#{base}/releases/#{release.id}/edit"
+    assert_response :success
+    delete "#{base}/releases/#{release.id}"
+    assert_redirected_to "#{base}/releases"
+    refute Release.exists?(release.id)
   end
 
   # --- webhook redelivery ---------------------------------------------------------

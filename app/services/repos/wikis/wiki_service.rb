@@ -49,10 +49,10 @@ module Repos
       def update
         wiki  = params[:wiki]
         raise ValidationError, 'Parameter Error' if wiki.nil?
-        raise ValidationError, 'You do not have permission to write to the document' unless wiki_space&.can?(:write, current_user)
 
         wiki_node = get_node_by_id(wiki[:sort_id])
         raise ValidationError, 'File has been deleted, please refresh and try again' if wiki_node.blank?
+        ensure_page_editable!(wiki_node, :update)
 
         new_title = wiki[:new_title].strip_emoji
         content   = wiki[:content].blank? ? CREATE_TOKEN : wiki[:content]
@@ -82,10 +82,9 @@ module Repos
       end
 
       def delete
-        raise ValidationError, 'You do not have permission to write to the document' unless wiki_space&.can?(:write, current_user)
-
         wiki_node = get_node_by_id(params[:sort_id])
         raise ValidationError, 'File has been changed, please refresh to get the latest content' if wiki_node.blank?
+        ensure_page_editable!(wiki_node, :delete)
 
         # node_type on the record is authoritative — no view currently sends
         # params[:is_file], so relying on it here always fell through to delete_dir.
@@ -179,6 +178,14 @@ module Repos
       end
 
       private
+
+      # Repo Maintainer and above edits or deletes any page; Repo Developer
+      # the pages they created (WikiSpace#can? → RepoConcerns::Wiki)
+      def ensure_page_editable!(wiki_node, access)
+        return if wiki_space&.can?(access, current_user) { wiki_node.creator_id == current_user&.id }
+
+        raise ValidationError, 'You do not have permission to write to the document'
+      end
 
       def collect_node_ids(wiki_node)
         ids = [ wiki_node.id ]

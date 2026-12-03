@@ -1,7 +1,7 @@
 <% content_for :full_width_main, "1" %>
 
 <% content_for :code_page_actions do %>
-  <% if @can_admin %>
+  <% if @can_create %>
     <%= link_to t('repos.releases.new_release'),
           repo_new_release_path(params[:namespace], params[:repo_path]),
           class: 'btn btn-primary btn-md rounded-md' %>
@@ -20,7 +20,7 @@
       <%= remix_icon(:release, extra_class: 'text-gray-300 text-7xl mb-6') %>
       <h3 class="text-xl font-semibold text-gray-700 mb-2"><%= t('repos.releases.empty_state.title') %></h3>
       <p class="text-sm text-gray-500 mb-6 max-w-md"><%= t('repos.releases.empty_state.description') %></p>
-      <% if @can_admin %>
+      <% if @can_create %>
         <%= link_to t('repos.releases.empty_state.cta'),
               repo_new_release_path(params[:namespace], params[:repo_path]),
               class: 'text-(--color-primary) hover:underline text-sm' %>
@@ -72,7 +72,7 @@
               <%= link_to release.title,
                     repo_release_path(params[:namespace], params[:repo_path], release.id),
                     class: 'font-semibold text-gray-900 hover:text-(--color-primary) hover:underline text-base truncate' %>
-              <% if @can_admin %>
+              <% if can_update_release?(release) %>
                 <div class="flex items-center gap-1 ml-3 flex-shrink-0">
                   <%= link_to repo_edit_release_path(params[:namespace], params[:repo_path], release.id),
                         class: 'btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap' do %>

@@ -1,6 +1,6 @@
 # Repo Permissions & Roles
 
-Repository access is a five-tier integer `access_level` (model `RepoMember`,
+Repository access is a six-tier integer `access_level` (model `RepoMember`,
 table `repo_members`). It is the single measurement unit for repository
 permissions across the whole system: team roles, direct repository members and
 Branch Protection tiers all resolve to it. The rules come first; everything
@@ -8,31 +8,54 @@ under "Implementation" describes how the code applies them.
 
 ## Repository roles
 
-The five repository roles are **Repo Viewer** (10), **Repo Developer** (20),
-**Repo Maintainer** (30), **Repo Admin** (40) and **Repo Owner** (50). Below
-they are called Viewer, Developer, Maintainer, Admin and Owner. Every role
-includes everything the roles below it allow. The lowest level's enum key and
-API value stay `reader` (`RepoMember::READER`).
+The six tiers are **Repo Denier** (0), **Repo Viewer** (10), **Repo
+Developer** (20), **Repo Maintainer** (30), **Repo Admin** (40) and **Repo
+Owner** (50) (`RepoMember.access_levels`). Below the five roles are called
+Viewer, Developer, Maintainer, Admin and Owner. Every role includes everything
+the roles below it allow. The enum keys and API values are `denier`,
+`reader` (the Viewer's, kept from before), `developer`, `maintainer`, `admin`
+and `owner`.
 
 | Role | access_level | Rules |
 |------|-------------|-------|
-| Repo Owner | 50 | Everything of Repo Admin. Delete, clear, transfer and archive the repository. Grant Repo Admin to other members. |
-| Repo Admin | 40 | Everything of Repo Maintainer. Every repository settings page — general settings, features, members and roles, webhooks, deploy keys, LFS files, push rules, branch protection, read-only files — summarised as *repository settings*. Push to the default branch when no branch protection rule restricts it. Cannot grant Repo Admin or Repo Owner. |
-| Repo Maintainer | 30 | Everything of Repo Developer. Edit, update and delete all content of the repository: wiki pages, tickets, pull requests, tags, releases and the like. A pull request is closed, never deleted; a ticket linked to the repository is only unlinked from it, never deleted from here. |
-| Repo Developer | 20 | Everything of Repo Viewer. Push code, branches and tags; create wiki pages, tickets, pull requests, tags and releases; edit and delete the ones they created themselves (same exceptions: a pull request is closed, a linked ticket is unlinked). Comment on and review pull requests. |
-| Repo Viewer | 10 | Open the repository pages and browse; clone and pull; read every repository resource: wiki pages, tickets, pull requests, tags, releases, comments. |
+| Repo Owner | 50 | Everything of Repo Admin. Delete, clear and transfer the repository. Grant any repository role to other members, Owner records included. |
+| Repo Admin | 40 | Everything of Repo Maintainer. Every repository settings page — general settings, features, members and roles, webhooks, deploy keys, LFS files, push rules, branch protection, read-only files, danger zone — summarised as *repository settings*. Archive / unarchive the repository and change its visibility; create a public repository in a team. Grant repository members up to Repo Maintainer — never Repo Admin or Repo Owner. |
+| Repo Maintainer | 30 | Everything of Repo Developer. Edit, update and delete all content of the repository: wiki pages, tickets, pull requests, comments, tags, releases and the like. Dismiss somebody else's review verdict. A pull request is closed, never deleted; a team ticket linked to the repository is only unlinked from it, never deleted from here. |
+| Repo Developer | 20 | Everything of Repo Viewer. Push code, branches and tags — the default branch included; branch protection rules are the only constraint. Create wiki pages, tickets, pull requests, tags and releases; edit and delete the ones they created themselves (same exceptions: a pull request is closed, a linked ticket is unlinked). Comment on and review pull requests; merge into an unprotected branch. |
+| Repo Viewer | 10 | Open the repository pages and browse; clone and pull; read every repository resource: wiki pages, tickets, pull requests, tags, releases, comments — and comment on them. |
+| Repo Denier | 0 | No repository access: not a repository member. A private repository, its pull requests and its wiki are hidden; a public repository reads like anyone's; the team's tickets stay readable. Never stored as a `repo_members` record (`RepoMember#must_grant_access`) — a member is removed instead; the builtin team role contractor holds it. |
 
 ### A team role holds one repository role
 
-A team role grants repository access **as one of the five roles, as a
-whole**: it picks a level that applies to every repository of the team, never
+A team role grants repository access **as one of the six tiers, as a
+whole**: it picks a tier that applies to every repository of the team, never
 single actions — repository permissions are handed to the repository role in
 one package and are not refined inside the team role. The team role page
-names and describes the five levels exactly like the repository roles page
+names and describes the six tiers exactly like the repository roles page
 (both read `repos.settings.members.access_levels.*` and
 `repos.settings.roles.levels.*`); the fine-grained rules live with the
-repository role. Checking a higher level on the team role page checks every
-lower level with it.
+repository role. The role form picks the tier from a dropdown of the six
+levels — posted as `team_role[repo_access_level]` and validated against
+`TeamRole::REPO_LEVELS`; a new role starts at Repo Denier.
+
+The builtin team roles hold these repository roles:
+
+| Team role | Repository role |
+|-----------|-----------------|
+| owner | Owner (50) |
+| manager | Admin (40) |
+| maintainer | Maintainer (30) |
+| developer | Developer (20) |
+| member | Viewer (10) |
+| contractor | Repo Denier (0) — not a repository member |
+
+A custom role may pick any of the six tiers. Team tickets are the one thing a
+repository level does not give: reading the tickets of a team repository
+still asks the team ticket read bit (`RepoConcerns::Issue#read_ticket!`
+through `TeamPolicy#read_ticket!`), because a team ticket belongs to the
+team whether or not it is bound to a repository. Every builtin role carries
+that bit, so the contractor reads tickets with no repository role at all;
+a custom role without it reads no tickets, whatever its level.
 
 ### Members and team roles
 
@@ -46,19 +69,24 @@ lower level with it.
 - A team role without a repository level derives 0. The builtin contractor is
   such a role: no repository member, and an explicit `repo_members` grant is
   the only way to give it one repository's access.
-- An Owner grants up to Repo Admin, an Admin up to Repo Maintainer; Owner
-  records themselves follow "Owner records".
+- An Admin grants repository members up to Repo Maintainer; an Owner grants
+  any level (`RepoMemberPolicy#within_grant_ceiling?`). Owner records
+  themselves follow "Owner records".
 - A member locked by the team gets nothing, grant or not.
 
 ## Implementation
 
 ### Team repositories
 
-Team members act through their team role's level. Anyone with an explicit
-`repo_members` grant — an outside collaborator who is not in the team, or a
-member granted more than their role gives — also acts by the granted
-repository role (`RepoPolicy#team_gate!`). Creating a public team repository
-needs the team owner (`RepoPolicy#open_source!`).
+Team members act through their team role's level
+(`team_roles.repo_access_level`, `User#repo_access_level`). Anyone with an
+explicit `repo_members` grant — an outside collaborator who is not in the
+team, or a member granted more than their role gives — also acts by the
+granted repository role. Creating a repository in a team takes Repo Developer
+and above (`TeamPolicy#create_repo!`); creating a **public** one takes Repo
+Admin and above (`TeamPolicy#open_source!`, the level that
+`RepoPolicy#open_source!` asks to change an existing repository's
+visibility). In a personal namespace the visibility is the creator's choice.
 
 Personal-repository issues follow these levels (`RepoConcerns::Issue`),
 with one exception: the issue's author may delete it while they can still read the
@@ -68,7 +96,7 @@ authors may still delete their own comments. Team tickets bound to a team
 repository follow the team (`TeamPolicy`); the repository only adds readers
 (whoever may read its issues may read them).
 
-The contractor derives level 0 — the private repository, its pull requests and
+The contractor holds Repo Denier (0): the private repository, its pull requests and
 its wiki are hidden like from a stranger (`RepoPolicy#read_wiki!` needs the
 repository itself; the team's wiki read bit alone opens no wiki of a private
 repo), the team's tickets bound to it stay readable, a public repository
@@ -85,6 +113,32 @@ can_admin_repo?  >= 40 (ADMIN)
 owns_repo?       >= 50 (OWNER)
 ```
 
+### Repository gates
+
+Every `RepoPolicy` gate reads the level alone (`access_at_least?`); the
+author rules are the blocks the callers pass in.
+
+| Gate | Level | Author rule |
+|---|---|---|
+| `read!`, `download_code!` | 10 | a public repository takes it from anyone |
+| `create_comment!` | 10 | — |
+| `read_ticket!` | 10 | through the team ticket read bit (see above) |
+| `read_wiki!` | 10 | — |
+| `read_pull_request!`, `create_pull_request!` | 10 / 20 | any signed-in user opens a pull request on a public repository |
+| `push_code!`, `create_branch!` | 20 | never on an archived repository; branch protection decides per branch |
+| `create_ticket!`, `update_ticket!`, `update_ticket_main!` | 20 | — |
+| `write_wiki!` (create a page) | 20 | — |
+| `merge_pull_request!` | 20 | a protected target branch leaves it to its branch protection policy |
+| `review!` | 20 | assigned reviewers only, on an open pull request not of their own (`PrReviewable#can_review?`); dismissing a verdict is `setting!` (40) |
+| `update_pull_request!`, `close_pull_request!` | 30 | or the author while they can still read the repository |
+| `destroy_comment!` | 30 | or the comment's author |
+| `update_wiki!`, `destroy_wiki!` | 30 | or the page's creator with 20 |
+| `release_update!` | 30 | or the release's author with 20; creating a release is `push_code!` |
+| `destroy_ticket!` | 30 | or the issue's author (personal-repository issues) |
+| `setting!` (and `webhook!`, `deploy_key!`, `lfs!`, `admin_wiki!`, members and roles) | 40 | — |
+| `archive!`, `update_visibility!`, `open_source!` | 40 | — |
+| `destroy!` (and transfer), `clear!` | 50 | — |
+
 ### Pull request actions
 
 Every pull request action follows the access level alone
@@ -94,28 +148,27 @@ level is the only team input.
 
 | Action | Who |
 |---|---|
-| Read a pull request, comment on it | whoever may read the repository (`read_repo!`); a public repository takes it from anyone |
+| Read a pull request, comment on it | whoever may read the repository; a public repository takes it from anyone |
 | Open a pull request | Developer (20); any signed-in user on a public repository |
+| Review — approve, request changes, comment, submit | Developer (20), assigned reviewers only on an open pull request not of their own; dismissing somebody else's verdict is Admin (40) |
 | Merge into a non-protected branch | Developer (20) — no team merge bit |
 | Merge into a protected branch | the branch protection policy decides (`PullRequestPolicy#merge!`); a read-only branch never |
 | Edit (title, description, labels, reviewers — open pull requests only), close / reopen / toggle draft | Maintainer (30), or the author while they can still read the repository |
 
-Who that is on a private team repository (pinned by `test/policies/repo_policy_test.rb`;
-until the ladder lands a custom role's level comes from its repo bits, see
-"Repository permissions of a team role today"):
+Who that is on a private team repository (pinned by `test/policies/repo_policy_test.rb`):
 
-| Who | Level | Read | Open | Edit / close others' | Merge (unprotected) |
-|---|---|---|---|---|---|
-| team owner (builtin, owns the namespace) | 50 | ✓ | ✓ | ✓ | ✓ |
-| manager (builtin) | 40 | ✓ | ✓ | ✓ | ✓ |
-| maintainer (builtin) | 30 | ✓ | ✓ | ✓ | ✓ |
-| developer (builtin) | 20 | ✓ | ✓ | — | ✓ |
-| member (builtin) | 10 | ✓ | — | — | — |
-| contractor (builtin) | 0 | — | — | — | — |
-| contractor with an explicit Developer grant | 20 | ✓ | ✓ | — | ✓ |
-| custom role at Viewer level (repo read only) | 10 | ✓ | — | — | — |
-| custom role at Maintainer level | 30 | ✓ | ✓ | ✓ | ✓ |
-| custom role without a repository level | 0 | — | — | — | — |
+| Who | Level | Read | Open | Review | Edit / close others' | Merge (unprotected) |
+|---|---|---|---|---|---|---|
+| team owner (builtin) | 50 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| manager (builtin) | 40 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| maintainer (builtin) | 30 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| developer (builtin) | 20 | ✓ | ✓ | ✓ | — | ✓ |
+| member (builtin) | 10 | ✓ | — | — | — | — |
+| contractor (builtin) | 0 | — | — | — | — | — |
+| contractor with an explicit Developer grant | 20 | ✓ | ✓ | ✓ | — | ✓ |
+| custom role at Viewer level | 10 | ✓ | — | — | — | — |
+| custom role at Maintainer level | 30 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| custom role without a repository level | 0 | — | — | — | — | — |
 
 On a public repository anyone signed in may read, comment and open pull
 requests; the other actions still follow the level.
@@ -170,6 +223,7 @@ effective_level = max(
 # Platform admins resolve to OWNER(50).
 # Transitional fallback: repo.owner == user also resolves to 50
 # (remove after the owner backfill has proven stable).
+# A member locked by the team (team_members.active = false) resolves to 0.
 ```
 
 Direct `repo_members` records can only RAISE the level derived from team
@@ -180,79 +234,23 @@ team role itself.
 
 The settings pages (general, features, members, roles, webhooks, deploy keys,
 LFS files, push rules, branch protection, read-only files, danger zone) open
-for the `setting` gate — Admin level or the team's setting bit. Under the
-rules above every settings page follows Repo Admin; delete, clear, transfer
-and archive are Repo Owner actions.
+for the `setting` gate — Repo Admin and above (`RepoPolicy#setting!`). The
+danger zone operations:
 
-| Operation | Gate today |
+| Operation | Gate |
 |---|---|
-| Change visibility, archive / unarchive | `setting` only (`RepoSettingsController` `authorize_admin_repo!`) |
-| Transfer to another namespace | the delete gate on the repository plus `create_repo` on the target namespace |
-| Delete | `RepoPolicy#destroy!`: team repositories ask the team's destroy bit and then `repo_admin? \|\| repo_creator?`; personal repositories `repo_admin?` only. An explicit Admin or Owner grant does not unlock deletion of a team repository. |
-
-There is no "clear the repository" operation; `clear!` is a name without a
-policy method or route.
-
-### Repository permissions of a team role today
-
-Until the ladder lands, a team role carries per-action repository bits and
-its level is derived from them; the paragraphs below describe that
-derivation. The ladder replaces the bits: the role stores its level directly
-(`TeamRole#repo_access_level`), the repository checkboxes of the role page
-become the five-level ladder, and the bits below are retired.
-
-`TeamRole#repo_access_level` derives the level from permission bits
-dynamically, so custom roles work too. ADMIN and MAINTAINER require the
-GLOBAL bits — local bits mean "related to me" and must not grant team-wide
-power:
-
-| Condition (permission bits) | Derived level |
-|---|---|
-| `global_setting_repo?` | Admin (40) |
-| `global_maintain_repo?` | Maintainer (30) |
-| `push_repo?` or `global_push_repo?` | Developer (20) |
-| `read_repo?` or `global_read_repo?` | Viewer (10) |
-| none of the above | 0 (no access) |
-
-The team role repo bits (`TeamRoleRule`, `permissions_2[0–31]`, 16 local +
-16 global) are ordered along the same ladder: `read` (view + clone/pull —
-there is no separate pull bit), `push`, `maintain`, `setting`, `destroy`, plus
-`create` (create repos in the team). Each has a local ("related to me") and a
-global ("all team repos") variant. `maintain` is named after the level its
-global bit derives (Maintainer, 30: merging into / pushing protected branches
-and editing anyone's pull request); it was called `merge_pr` until 2026-12-02.
-
-Repo settings sub-pages carry their own bits so they can be granted without
-full repo `setting`: `webhook` (web hooks), `deploy_key` (deploy keys) and
-`lfs` (LFS files). `RepoPolicy#webhook!` / `#deploy_key!` / `#lfs!` check
-them the same way `#setting!` checks `setting` (global bit, or local bit +
-repo admin or owner — access level ≥ 40). The repo header shows the settings entry when any of the
-four is granted, and the settings sidebar lists only the permitted pages.
-Local bits 9–15 and global bits 25–31 are reserved for future repo settings.
-The local `setting` bit has one reader below Admin: `RepoPolicy#release_update!`
-asks `setting_repo!` with a Developer block, so on a private team repository
-release management needs the local `setting` bit besides Developer (20) — the
-developer and maintainer roles carry it.
-
-Resulting mapping for the builtin team roles:
-
-| Team role | Derived repo level | Rationale |
-|-----------|-------------------|-----------|
-| owner / manager | Admin (40) | Team leads must be able to manage every team repo (settings, members, branch protection) |
-| maintainer | Maintainer (30) | The developer's repository bits plus the global maintain bit — the repository Maintainer role (see "Repository roles") on every team repo; no other settings, members or team management |
-| developer | Developer (20) | Push only — pushing / merging into protected branches and editing others' pull requests need the maintainer role or an explicit repo_members promotion to Maintainer (merging into a non-protected branch needs Developer, see "Pull request actions") |
-| member | Viewer (10) | Read-only access |
-| contractor | none (0) | Not a repository member: documents and tickets only; an explicit `repo_members` grant is the only way to give one repository access |
-
-Until the ladder lands, Owner (50) is never derived from a team role —
-ownership always requires an explicit `repo_members` record.
+| Change visibility, archive / unarchive | Repo Admin (`RepoPolicy#update_visibility!`, `#archive!`) |
+| Transfer to another namespace | Repo Owner (`RepoPolicy#destroy!`) plus `create_repo` on the target namespace |
+| Delete | Repo Owner (`RepoPolicy#destroy!`) — in a team the team Owner role; a Manager (Repo Admin) or an explicit Admin grant cannot delete |
+| Clear | Repo Owner (`RepoPolicy#clear!`): every ref, release, pull request (with its reviews, check runs and comments), wiki page and issue of the repository goes — a team ticket bound to the repository is only unbound; settings, members, webhooks, deploy keys, CI bindings, branch protection and the activity log stay. LFS objects are not purged (lfsd offers no delete API). An archived repository is unarchived first (`Repos::ClearService`). |
 
 ## Owner records
 
 - Repo creation (`Repo#after_create`, same transaction as the INSERT) builds
   an Owner membership for the creator — a repo never exists without an owner.
 - The last Owner record of a repo cannot be deleted or demoted.
-- Granting/revoking Owner requires an existing Owner (`RepoMemberPolicy`).
+- Granting / revoking Owner requires an existing Owner (`RepoMemberPolicy`);
+  an Admin grants and changes any level up to Repo Maintainer.
 
 ## Branch Protection tiers
 

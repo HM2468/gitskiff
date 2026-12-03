@@ -65,7 +65,9 @@ class RepoPullRequestsController < RepoResourceController
     @can_update = can?(current_user, :update, @pull_request)
     @can_edit   = can?(current_user, :edit, @pull_request)
     @can_merge  = can?(current_user, :accept_pr, @pull_request)
-    @can_review = @pull_request.can_review?(current_user)
+    # The review form: an assigned reviewer other than the author
+    # (PrReviewable#can_review?) with Repo Developer on the repository
+    @can_review = can?(current_user, :review, @repo) && @pull_request.can_review?(current_user)
     # The head this page shows: the review form submits for it (ReviewSubmitService)
     @review_head_sha = @pull_request.diff_refs&.head_sha
     @diff_view  = params[:view].presence&.to_sym == :split ? :split : :unified

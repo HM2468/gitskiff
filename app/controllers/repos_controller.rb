@@ -75,6 +75,13 @@ class ReposController < RepoResourceController
     selected_path = params.dig(:repo, :namespace_path).presence || params[:namespace_path]
     @selected_namespace = @namespaces.find { |ns| ns.complete_path == selected_path } || current_user.namespace
     @gitignore_options = Repos::GitignoreOptionsService.call
+    # Owners where the public visibility is offered: the personal namespace
+    # always, a team with Repo Admin and above (TeamPolicy#open_source!)
+    @open_source_paths = @namespaces.filter_map do |namespace|
+      next namespace.complete_path unless namespace.team?
+
+      namespace.complete_path if current_user.can?(:open_source, namespace.team)
+    end
   end
 
   def creatable_namespaces

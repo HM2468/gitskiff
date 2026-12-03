@@ -52,25 +52,6 @@ module RepoGitRepository
     tree && tree.has_readme?
   end
 
-  def clear_repo
-    repository.remove
-    repository.create_repository
-
-    clean_readonly_items
-
-    self.save
-
-    releases.destroy_all
-    pull_requests.destroy_all
-    branches.without_deleted.update_all(protection_state: 'none', protection_source: 'none')
-    branches.destroy_all
-    async_update_size
-
-    on_repo_after_clear
-
-    true
-  end
-
   def expire_repo_cache
     reload_repository
     return if repository.empty?

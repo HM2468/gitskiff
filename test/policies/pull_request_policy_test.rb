@@ -4,7 +4,8 @@ require 'test_helper'
 require_relative 'policy_test_helper'
 
 # PullRequestPolicy and DiffPositionPolicy: editing a pull request (author or
-# repo admin), merging by target branch protection, resolving review threads.
+# Repo Maintainer and above), merging by target branch protection, resolving
+# review threads.
 class PullRequestPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
@@ -18,13 +19,13 @@ class PullRequestPolicyTest < ActiveSupport::TestCase
     @repo = build_repo(team: @team)
   end
 
-  test 'the author or a repo admin edits the pull request' do
+  test 'the author or a repo maintainer edits the pull request' do
     pull = build_pull_request(repo: @repo, author: @member)
 
     assert allowed?(@member, pull, :update), 'author'
-    assert allowed?(@manager, pull, :update), 'repo admin'
+    assert allowed?(@manager, pull, :update), 'Repo Admin'
     assert allowed?(@owner, pull, :update), 'repo owner'
-    assert_not allowed?(@developer, pull, :update), 'team-wide modify bit is not enough'
+    assert_not allowed?(@developer, pull, :update), 'Repo Developer edits only their own'
     assert_not allowed?(build_user, pull, :update), 'non-member'
     assert_not allowed?(nil, pull, :update)
   end
@@ -78,7 +79,7 @@ class PullRequestPolicyTest < ActiveSupport::TestCase
 
     assert allowed?(reviewer, thread, :resolve), 'thread author'
     assert allowed?(@member, thread, :resolve), 'pull request author'
-    assert allowed?(@manager, thread, :resolve), 'repo admin'
+    assert allowed?(@manager, thread, :resolve), 'whoever edits the pull request (Repo Maintainer and above)'
     assert_not allowed?(other, thread, :resolve)
     assert_not allowed?(nil, thread, :resolve)
   end

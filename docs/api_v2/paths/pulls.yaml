@@ -443,9 +443,10 @@
       Same as the Web "Finish your review": adds a review. `approve` or
       `request_changes` becomes the current user's verdict (any earlier one
       is superseded), `comment` requires `body` and leaves the verdict as it
-      is. Only an assigned reviewer other than the author may review an open
-      pull request (403 otherwise). A verdict for an older `commit_id` answers
-      409 with the current head.
+      is. Needs the repository role Repo Developer or above, and only an
+      assigned reviewer other than the author may review an open pull request
+      (403 otherwise). A verdict for an older `commit_id` answers 409 with the
+      current head.
     x-required-scope: pull_request:write
     parameters:
       - $ref: '#/components/parameters/NamespacePath'

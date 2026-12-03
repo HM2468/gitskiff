@@ -39,10 +39,7 @@ class TeamMember < ActiveRecord::Base
   belongs_to :team_role, foreign_key: :role_id
   has_many :emails, primary_key: :user_id, foreign_key: :user_id
 
-  scope :members,                   -> { joins(:team_role).where('"team_roles".team_rule = 0') }
-  scope :members_without_contractors, -> { joins(:team_role).where('"team_roles".ident != :om and "team_roles".team_rule = 0', om: TeamRole::CONTRACTOR) }
   scope :contractor_members,        -> { joins(:team_role).where(team_roles: { ident: TeamRole::CONTRACTOR }) }
-  scope :all_admins,                -> { joins(:team_role).where('"team_roles".team_rule = 1') }
   scope :blocked_membres,           -> { where(active: false) }
 
   validate  :team_role_validate

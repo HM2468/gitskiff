@@ -8,6 +8,7 @@ module PullRequests
   class ReviewsController < RepoResourceController
     before_action :authenticate_user!
     before_action :load_pull_request
+    before_action :authorize_review!, only: %i[accept reject neutral submit]
 
     def accept
       render_result review_service.accept_check
@@ -35,6 +36,12 @@ module PullRequests
     end
 
     private
+
+    # Submitting a review is Repo Developer and above (RepoPolicy#review!);
+    # dismissing somebody else's verdict is the service's own check (Repo Admin)
+    def authorize_review!
+      render_403 unless can?(current_user, :review, @repo)
+    end
 
     def load_pull_request
       @pull_request = @repo.pull_requests.find_by!(iid: params[:iid])

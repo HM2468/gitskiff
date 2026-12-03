@@ -2,7 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["input", "submit", "dialog", "visibilityDialog",
-                    "transferDialog", "transferInput", "transferSubmit"]
+                    "transferDialog", "transferInput", "transferSubmit",
+                    "clearDialog", "clearInput", "clearSubmit"]
   static values  = { expected: String }
 
   open() {
@@ -35,5 +36,17 @@ export default class extends Controller {
 
   checkTransfer() {
     this.transferSubmitTarget.disabled = this.transferInputTarget.value !== this.expectedValue
+  }
+
+  openClear() {
+    this.clearDialogTarget.showModal()
+  }
+
+  closeClear() {
+    this.clearDialogTarget.close()
+  }
+
+  checkClear() {
+    this.clearSubmitTarget.disabled = this.clearInputTarget.value !== this.expectedValue
   }
 }
