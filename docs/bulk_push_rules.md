@@ -1,5 +1,7 @@
 # Bulk Push Product Rules
 
+> The user-facing rules of this document are also the user manual's `bulk_pushes` page (`/:username/home/manual/<page>`, text in `config/locales/manuals.*.yml`). A rule change updates both.
+
 Decision date: 2026-11-13.
 Status: implemented through Rails push receipts and post-receive jobs.
 See [Git hook business logic](git_hooks.md) for the complete lifecycle.

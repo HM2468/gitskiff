@@ -1,5 +1,7 @@
 # Repo Permissions & Roles
 
+> The user-facing rules of this document are also the user manual's `repo_roles`, `team_roles`, `branch_protection` pages (`/:username/home/manual/<page>`, text in `config/locales/manuals.*.yml`). A rule change updates both.
+
 Repository access is a six-tier integer `access_level` (model `RepoMember`,
 table `repo_members`). It is the single measurement unit for repository
 permissions across the whole system: team roles, direct repository members and

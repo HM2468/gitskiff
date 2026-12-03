@@ -1,5 +1,7 @@
 # Webhooks (Payload v1)
 
+> The user-facing rules of this document are also the user manual's `webhooks` page (`/:username/home/manual/<page>`, text in `config/locales/manuals.*.yml`). A rule change updates both.
+
 A webhook sends an HTTP `POST` with a JSON body to a configured URL whenever a subscribed event happens. Hooks are configured in **Repo → Settings → Web Hooks** (URL, authentication, custom headers, events, active). This document is the public contract of the request; internals of the pipeline are in [event_bus_design.md](event_bus_design.md).
 
 CI pipeline triggers use a separate contract (`check_run.requested`), configured

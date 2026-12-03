@@ -1,5 +1,7 @@
 # Pull request reviews
 
+> The user-facing rules of this document are also the user manual's `pull_request_reviews` page (`/:username/home/manual/<page>`, text in `config/locales/manuals.*.yml`). A rule change updates both.
+
 Review verdicts are **computed, never stored**. Two tables:
 
 | Table | Holds |
