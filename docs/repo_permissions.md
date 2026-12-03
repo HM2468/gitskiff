@@ -92,8 +92,9 @@ What the record cannot do:
 - **Raise a team-level action.** Creating a repository in the team, a
   public one, the team settings and the like stay with the team role — a
   record is about its repository only.
-- **Unlock a locked member.** A member locked by the team gets nothing,
-  grant or not.
+- **Unlock a locked member.** A member locked by the team is a stranger to
+  its repositories, grant or not: nothing on a private one, and on a public
+  one only what every signed-in user gets (Repo Viewer).
 
 An Admin grants repository members up to Repo Maintainer, an Owner any
 level (`RepoMemberPolicy#within_grant_ceiling?`); the ceiling holds both
@@ -327,7 +328,8 @@ effective_level = max(
 # Platform admins resolve to OWNER(50).
 # Transitional fallback: repo.owner == user also resolves to 50
 # (remove after the owner backfill has proven stable).
-# A member locked by the team (team_members.active = false) resolves to 0.
+# A member locked by the team (team_members.active = false) resolves to the
+# stranger's level: 10 on a public repo, else 0.
 ```
 
 Direct `repo_members` records can only RAISE the level derived from team

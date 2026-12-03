@@ -577,9 +577,11 @@ class User < ActiveRecord::Base
   end
 
   def compute_repo_access_level(repo)
-    # A member locked by the team holds no access to its repositories, whatever
-    # the role, a grant or visibility would give
-    return 0 if repo.team_scoped? && locked_team_member?(repo.team)
+    # A member locked by the team is a stranger to its repositories: no role,
+    # no grant — only what a public repository gives every signed-in user
+    if repo.team_scoped? && locked_team_member?(repo.team)
+      return repo.visibility_public? ? RepoMember::READER : RepoMember::DENIER
+    end
     return RepoMember::OWNER if admin?
     # Transitional fallback until owner backfill has proven stable; remove afterwards.
     return RepoMember::OWNER if repo.owner == self

@@ -259,13 +259,21 @@ class RepoPolicyTest < ActiveSupport::TestCase
     assert allowed?(contractor, repo, :write_wiki)
   end
 
-  test 'a member locked by the team gets nothing, grant or not' do
+  # A locked member is a stranger: nothing on a private repository, and on a
+  # public one exactly what any signed-in outsider gets
+  test 'a member locked by the team is a stranger, grant or not' do
     repo = build_repo(team: @team)
     locked = build_user
     join(locked, @team, TeamRole::MANAGER, active: false)
     grant(locked, repo, :admin)
 
     assert_empty allowed_actions(locked, repo, ACTIONS)
+    assert_equal RepoMember::DENIER, locked.repo_access_level(repo)
+
+    public_repo = build_repo(team: @team, visibility: 'public')
+    grant(locked, public_repo, :admin)
+    assert_equal RepoMember::READER, locked.repo_access_level(public_repo)
+    assert_equal allowed_actions(build_user, public_repo, ACTIONS), allowed_actions(locked, public_repo, ACTIONS)
   end
 
   # Releases: Repo Maintainer edits and deletes every release, a Repo Developer
