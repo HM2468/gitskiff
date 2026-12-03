@@ -34,7 +34,7 @@ class WikiEntryTicketRef < ActiveRecord::Base
   def create_operate_log(type)
     t      = ticket.presence || Ticket.find_by(id: ticket_id)
     actor  = updated_by.presence || t&.updated_by
-    action = type == :link ? OperateLogs::ActionCode::TICKET_LINK_WIKI : OperateLogs::ActionCode::TICKET_UNLINK_WIKI
+    action = type == :link ? OperateLogs::ActionCode::TICKET_LINK_KB_DOC : OperateLogs::ActionCode::TICKET_UNLINK_KB_DOC
     return unless t
 
     OperateLogs::Writers.record(t, user: actor, action:, after: wiki_entry)

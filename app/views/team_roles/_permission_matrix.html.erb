@@ -12,12 +12,15 @@
     <p class="text-sm text-gray-500"><%= t('teams.settings.roles.content_section_hint') %></p>
   </div>
 
+  <%# Labels come from the resource's locale key (the knowledge base is the
+      `wiki` resource in the bits, see TeamRoleRule.label_key) %>
   <% rules[:general_function][:resources].each do |resource, types| %>
+    <% label = TeamRoleRule.label_key(resource) %>
     <div class="border border-gray-200 rounded-lg overflow-hidden">
       <table class="w-full text-sm">
         <thead class="bg-gray-50 text-gray-600">
           <tr>
-            <th class="px-4 py-2 text-left font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{resource}") %></th>
+            <th class="px-4 py-2 text-left font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{label}") %></th>
             <th class="px-4 py-2 text-center font-medium w-40"><%= t('teams.settings.roles.scope_local') %></th>
             <th class="px-4 py-2 text-center font-medium w-40"><%= t('teams.settings.roles.scope_global') %></th>
           </tr>
@@ -26,17 +29,17 @@
           <% types[:general][:rules].each do |action, local_rule| %>
             <% global_rule = types[:global][:rules][action] %>
             <tr>
-              <td class="px-4 py-2 text-gray-700 break-words"><%= t("teams.settings.roles.actions.#{resource}.#{action}") %></td>
+              <td class="px-4 py-2 text-gray-700 break-words"><%= t("teams.settings.roles.actions.#{label}.#{action}") %></td>
               <td class="px-4 py-2 text-center">
                 <%= check_box_tag "permissions[general][#{resource}][]", action, role.validate(resource, local_rule[:value]),
                       id: nil, disabled: readonly, class: checkbox,
-                      aria: { label: "#{t("teams.settings.roles.actions.#{resource}.#{action}")} · #{t('teams.settings.roles.scope_local')}" } %>
+                      aria: { label: "#{t("teams.settings.roles.actions.#{label}.#{action}")} · #{t('teams.settings.roles.scope_local')}" } %>
               </td>
               <td class="px-4 py-2 text-center">
                 <% if global_rule %>
                   <%= check_box_tag "permissions[global][#{resource}][]", action, role.validate(resource, global_rule[:value]),
                         id: nil, disabled: readonly, class: checkbox,
-                        aria: { label: "#{t("teams.settings.roles.actions.#{resource}.#{action}")} · #{t('teams.settings.roles.scope_global')}" } %>
+                        aria: { label: "#{t("teams.settings.roles.actions.#{label}.#{action}")} · #{t('teams.settings.roles.scope_global')}" } %>
                 <% end %>
               </td>
             </tr>
@@ -57,15 +60,16 @@
                                 [ :admin,    rules[:admin_function][:resources][:member][:rules] ] ],
                       team_setting: [ [ :admin, rules[:admin_function][:resources][:team_setting][:rules] ] ] } %>
   <% admin_groups.each do |resource, sections| %>
+    <% label = TeamRoleRule.label_key(resource) %>
     <div class="border border-gray-200 rounded-lg overflow-hidden">
-      <div class="bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{resource}") %></div>
+      <div class="bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{label}") %></div>
       <div class="divide-y divide-gray-100">
         <% sections.each do |section, section_rules| %>
           <% section_rules.each do |action, rule| %>
             <label class="flex items-start gap-3 px-4 py-2 text-sm text-gray-700 <%= readonly ? '' : 'cursor-pointer' %>">
               <%= check_box_tag "permissions[#{section}][#{resource}][]", action, role.validate(resource, rule[:value]),
                     id: nil, disabled: readonly, class: "#{checkbox} mt-0.5 flex-shrink-0" %>
-              <span class="min-w-0 flex-1 break-words"><%= t("teams.settings.roles.actions.#{resource}.#{action}") %></span>
+              <span class="min-w-0 flex-1 break-words"><%= t("teams.settings.roles.actions.#{label}.#{action}") %></span>
             </label>
           <% end %>
         <% end %>

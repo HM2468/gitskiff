@@ -55,8 +55,8 @@ module TicketOperateLog
     copy_ticket:                  AC::TICKET_COPY,
     ticket_copied:                AC::TICKET_COPIED,
     create:                       AC::TICKET_CREATE,
-    link_wiki_entry:              AC::TICKET_LINK_WIKI,
-    unlink_wiki_entry:            AC::TICKET_UNLINK_WIKI,
+    link_kb_doc:                  AC::TICKET_LINK_KB_DOC,
+    unlink_kb_doc:                AC::TICKET_UNLINK_KB_DOC,
     chlink_ticket:                AC::TICKET_CHANGE_LINK_TICKET
   }.freeze
 

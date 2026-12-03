@@ -47,8 +47,8 @@ module OperateLogs
     TICKET_CHANGE_LINK_TICKET      = 1036
     TICKET_UPLOAD_ATTACH           = 1037
     TICKET_DELETE_ATTACH           = 1038
-    TICKET_LINK_WIKI               = 1039
-    TICKET_UNLINK_WIKI             = 1040
+    TICKET_LINK_KB_DOC             = 1039
+    TICKET_UNLINK_KB_DOC           = 1040
 
     # copy / lifecycle
     TICKET_COPY                    = 1041

@@ -626,17 +626,17 @@ zh-CN:
         ticket_create_html: 创建了工作项
         ticket_delete_attach_html: 删除了附件 <strong>%{after}</strong>
         ticket_link_commit_html: 关联了提交 <strong>%{after}</strong>
+        ticket_link_kb_doc_html: 关联了文档 <strong>%{after}</strong>
         ticket_link_pr_html: 关联了合并请求 <strong>!%{after}</strong>
         ticket_link_ticket_html: 关联了工作项 <strong>%{after}</strong>
-        ticket_link_wiki_html: 关联了文档 <strong>%{after}</strong>
         ticket_move_to_trash_html: 将工作项移入回收站
         ticket_recover_html: 从回收站恢复了工作项
         ticket_remove_collaborator_html: 移除了协作者 <strong>%{after}</strong>
         ticket_remove_custom_option_html: 从 %{attr} 中移除了 <strong>%{after}</strong>
         ticket_remove_label_html: 移除了标签 <strong>%{after}</strong>
+        ticket_unlink_kb_doc_html: 取消关联文档 <strong>%{after}</strong>
         ticket_unlink_pr_html: 取消关联合并请求 <strong>!%{after}</strong>
         ticket_unlink_ticket_html: 取消关联工作项 <strong>%{after}</strong>
-        ticket_unlink_wiki_html: 取消关联文档 <strong>%{after}</strong>
         ticket_upload_attach_html: 上传了附件 <strong>%{after}</strong>
       attrs:
         assignee: 负责人
@@ -883,7 +883,7 @@ zh-CN:
         spec:
           body: 完整的 OpenAPI 3.1 文档，可用于客户端代码生成等工具。
           title: OpenAPI 文档
-        subtitle: Gitskiff 中你可访问资源的 REST API：仓库、合并请求、工作项和维基。
+        subtitle: Gitskiff 中你可访问资源的 REST API：仓库、合并请求、工作项、维基和知识库。
         title: Gitskiff API v2
         token_hint_html: 调用任何 API 都需要个人访问令牌。请先在%{link}页面创建令牌，然后在各资源 tab 中点击 <strong>Authorize</strong>
           即可在线试用接口。
@@ -1351,7 +1351,7 @@ zh-CN:
       connect_body: 常见客户端的一行接入命令——完整指南包含配置步骤、OAuth 流程与故障排查。
       connect_title: 接入 agent
       edit_application: 编辑应用
-      flow_body_html: 本实例内置 Model Context Protocol 服务，AI agent 与编程助手可以借此操作你的仓库、工作项和百科。agent
+      flow_body_html: 本实例内置 Model Context Protocol 服务，AI agent 与编程助手可以借此操作你的仓库、工作项、维基和知识库。agent
         通过下方服务地址接入：大多数会自动自行注册（在授权页标记为未验证）；支持手动配置 OAuth 客户端的 agent 则改用你的 MCP 应用——client
         ID 与回调地址就显示在本页。无论哪种方式，所请求的权限都需你在授权页确认；自行注册的 agent 可随时在%{link}中撤销。
       flow_title: Agent 访问机制
@@ -2883,6 +2883,12 @@ zh-CN:
       profile_details: 团队信息
       roles:
         actions:
+          knowledge_base:
+            create: 新建
+            destroy: 删除
+            read: 查看
+            setting: 权限设置
+            update: 编辑
           member:
             add_member: 添加成员
             change_role: 修改成员角色
@@ -2920,12 +2926,6 @@ zh-CN:
             modify_attr: 修改属性
             modify_main: 修改标题和描述
             read: 查看
-          wiki:
-            create: 新建
-            destroy: 删除
-            read: 查看
-            setting: 权限设置
-            update: 编辑
         admin_section: 团队管理
         admin_section_hint: 勾选任一管理权限后，该角色即可进入团队管理。
         builtin:
@@ -2966,12 +2966,12 @@ zh-CN:
         repo_role: 在仓库中自动拥有%{role}角色
         repo_role_none: 没有仓库访问权限
         resources:
+          knowledge_base: 知识库
           member: 成员
           repo: 仓库
           sprint: 迭代
           team_setting: 团队设置
           ticket: 工作项
-          wiki: 维基
         scope_global: 全部团队数据
         scope_local: 与我相关
         subtitle: 系统角色不可编辑，可新建自定义角色来细化成员权限。

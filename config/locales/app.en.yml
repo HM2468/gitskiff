@@ -700,17 +700,17 @@ en:
         ticket_create_html: created this ticket
         ticket_delete_attach_html: deleted attachment <strong>%{after}</strong>
         ticket_link_commit_html: linked commit <strong>%{after}</strong>
+        ticket_link_kb_doc_html: linked document <strong>%{after}</strong>
         ticket_link_pr_html: linked pull request <strong>!%{after}</strong>
         ticket_link_ticket_html: linked ticket <strong>%{after}</strong>
-        ticket_link_wiki_html: linked document <strong>%{after}</strong>
         ticket_move_to_trash_html: moved this ticket to the recycle bin
         ticket_recover_html: restored this ticket from the recycle bin
         ticket_remove_collaborator_html: removed collaborator <strong>%{after}</strong>
         ticket_remove_custom_option_html: removed <strong>%{after}</strong> from %{attr}
         ticket_remove_label_html: removed label <strong>%{after}</strong>
+        ticket_unlink_kb_doc_html: unlinked document <strong>%{after}</strong>
         ticket_unlink_pr_html: unlinked pull request <strong>!%{after}</strong>
         ticket_unlink_ticket_html: unlinked ticket <strong>%{after}</strong>
-        ticket_unlink_wiki_html: unlinked document <strong>%{after}</strong>
         ticket_upload_attach_html: uploaded attachment <strong>%{after}</strong>
       attrs:
         assignee: assignee
@@ -969,7 +969,7 @@ en:
           body: The full OpenAPI 3.1 document, for client generators and other tools.
           title: OpenAPI document
         subtitle: 'REST API for the resources you can access in Gitskiff: repositories,
-          pull requests, tickets and wikis.'
+          pull requests, tickets, wikis and knowledge bases.'
         title: Gitskiff API v2
         token_hint_html: Every API request needs a personal access token. Create one
           on the %{link} page, then click <strong>Authorize</strong> on any resource
@@ -1323,7 +1323,7 @@ en:
       page_title: Personal access tokens
       resource_hints:
         attachment: Attachments of repo releases, repo issues, team tickets and team
-          wiki docs
+          knowledge base documents
         pull_request: Pull requests and their reviews
         repo: Repository content; read to clone and pull, write to push and upload
         team: Team resources such as sprints and knowledge bases
@@ -1484,12 +1484,13 @@ en:
       connect_title: Connecting an agent
       edit_application: Edit application
       flow_body_html: This instance runs a Model Context Protocol server, so AI agents
-        and coding assistants can work with your repositories, tickets and wikis.
-        Agents connect through the server URL below — most register themselves automatically
-        (marked unverified on the consent page); agents that let you enter OAuth client
-        details use your MCP application instead — its client ID and redirect URI
-        are shown on this page. Either way, you approve the requested scopes on the
-        consent page; self-registered agents can be revoked anytime under %{link}.
+        and coding assistants can work with your repositories, tickets, wikis and
+        knowledge bases. Agents connect through the server URL below — most register
+        themselves automatically (marked unverified on the consent page); agents that
+        let you enter OAuth client details use your MCP application instead — its
+        client ID and redirect URI are shown on this page. Either way, you approve
+        the requested scopes on the consent page; self-registered agents can be revoked
+        anytime under %{link}.
       flow_title: How agent access works
       manage_link: settings → applications
       page_subtitle: Let AI agents and coding assistants work with your data over
@@ -3189,6 +3190,12 @@ en:
       profile_details: Profile details
       roles:
         actions:
+          knowledge_base:
+            create: Create
+            destroy: Delete
+            read: View
+            setting: Manage permissions
+            update: Edit
           member:
             add_member: Add members
             change_role: Change member roles
@@ -3226,12 +3233,6 @@ en:
             modify_attr: Edit attributes
             modify_main: Edit title and description
             read: View
-          wiki:
-            create: Create
-            destroy: Delete
-            read: View
-            setting: Manage permissions
-            update: Edit
         admin_section: Team management
         admin_section_hint: Granting any management permission gives the role access
           to team management.
@@ -3283,12 +3284,12 @@ en:
         repo_role: Auto maps to the repository %{role} role
         repo_role_none: No access to repositories
         resources:
+          knowledge_base: Knowledge Base
           member: Members
           repo: Repositories
           sprint: Sprints
           team_setting: Team settings
           ticket: Tickets
-          wiki: Wiki
         scope_global: All team data
         scope_local: Related to me
         subtitle: System roles are read-only. Create custom roles to fine-tune what
