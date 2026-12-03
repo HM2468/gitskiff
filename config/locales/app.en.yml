@@ -176,6 +176,12 @@ en:
         title: Available keys
       reset: Restore default
       sections:
+        anonymous_git_access:
+          description: When on, public repositories can be cloned and pulled, and
+            their raw files downloaded, without credentials (CI, build scripts, Go
+            modules). Web pages always require signing in; a public repository is
+            open to every signed-in user.
+          title: Anonymous Git access
         cicd:
           description: Outbound CI/CD trigger webhooks. Public CI servers are always
             reachable; private-network ones only when listed here.

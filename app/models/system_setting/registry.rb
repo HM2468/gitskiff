@@ -100,6 +100,11 @@ class SystemSetting
 
     section :signup, toggle: true, default_enabled: -> { Settings.gitskiff.signup_enabled }
 
+    # Git clients without credentials (anonymous HTTP pulls, deploy keys, raw
+    # files) may pull public repositories (Repo#public_to?). Web pages always
+    # need signing in; a public repository is public to signed-in users.
+    section :anonymous_git_access, toggle: true, default_enabled: -> { Settings.gitskiff.anonymous_git_access_enabled }
+
     section :mail, toggle: true, default_enabled: -> { true } do
       field :from,                 :string,  required: true, default: -> { Settings.mailer.from }
       field :address,              :string,  required: true, default: -> { Settings.mailer.smtp.address }

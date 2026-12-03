@@ -16,9 +16,11 @@ class RepoPolicy < ApplicationPolicy
   end
 
   # Opening the repository, cloning and reading every resource: Repo Viewer
-  # and above; a public repository takes it from anyone
+  # and above; a public repository takes it from anyone it is public to
+  # (Repo#public_to?: git clients without credentials only with anonymous git
+  # access on)
   def read!
-    return true if @repo.visibility_public?
+    return true if @repo.public_to?(@user)
 
     access_at_least?(RepoMember::READER)
   end

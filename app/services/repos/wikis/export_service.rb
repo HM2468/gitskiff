@@ -67,7 +67,7 @@ module Repos
       end
 
       def can_export?
-        wiki_space.can?(:read, current_user) || wiki_space.all_public?
+        wiki_space.can?(:read, current_user) || wiki_space.public_to?(current_user)
       end
 
       private

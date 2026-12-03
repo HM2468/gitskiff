@@ -325,6 +325,15 @@ class Repo < ActiveRecord::Base
     visibility_private?
   end
 
+  # Whether the repository reads as public to this viewer: a public
+  # repository is open to every signed-in user, and to git clients without
+  # credentials (user nil: anonymous pulls, deploy keys, raw files) only
+  # while the anonymous_git_access system setting is on. Web pages never get
+  # here without a user (ApplicationController signs every visitor in).
+  def public_to?(user)
+    visibility_public? && (user.is_a?(User) || SystemSetting.enabled?(:anonymous_git_access))
+  end
+
   def public_validate
     return unless visibility_changed?
 

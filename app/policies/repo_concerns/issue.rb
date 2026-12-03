@@ -10,7 +10,7 @@ module RepoConcerns
     extend ActiveSupport::Concern
     included do
       def read_ticket!
-        return true if @repo.visibility_public?
+        return true if @repo.public_to?(@user)
 
         access_at_least?(RepoMember::READER)
       end

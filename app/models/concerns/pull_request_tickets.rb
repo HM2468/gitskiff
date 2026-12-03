@@ -12,7 +12,7 @@ module PullRequestTickets
     # of them, which a public repository grants to anyone.
     def linkable_tickets_for(repo, user = nil)
       scope = repo.issues.active
-      return scope if repo.visibility_public?
+      return scope if repo.public_to?(user)
       return Ticket.none if user.blank?
 
       team = repo.team

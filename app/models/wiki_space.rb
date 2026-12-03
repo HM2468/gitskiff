@@ -37,7 +37,7 @@ class WikiSpace < ActiveRecord::Base
   def root_git_path = ''
   def path_with_namespace = @path_with_namespace ||= "#{repo.path_with_namespace}.wiki"
   def full_path = repo.path_with_namespace
-  def all_public? = repo.visibility_public?
+  def public_to?(user) = repo.public_to?(user)
 
   # access: 'read' (Repo Viewer and above), 'write' — creating a page — (Repo
   # Developer and above), 'update' / 'delete' — an existing page — (Repo

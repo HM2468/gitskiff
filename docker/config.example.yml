@@ -27,6 +27,11 @@ x-config:
     host: &host git.example.com
     # https once nginx terminates TLS (see nginx/nginx.conf)
     protocol: &protocol https
+    # Whether git clients without credentials may clone public repositories
+    # and download their raw files (CI, build scripts, Go modules). Web pages
+    # always need signing in. Only the default: admins switch it at
+    # /admin/system_settings (Anonymous Git access).
+    anonymous_git_access: &anonymous_git_access "false"
 
   ports:
     # Host ports of the gateway (nginx): web, TLS, SSH (git over ssh)
@@ -133,6 +138,7 @@ services:
     environment:
       <<: [*site_env, *db_env, *redis_env]
       GITSKIFF_SSH_PORT: *ssh_port
+      GITSKIFF_ANONYMOUS_GIT_ACCESS: *anonymous_git_access
       DB_NAME: *db_name
       DB_POOL: *db_pool
       MINIO_ENDPOINT: *s3_endpoint

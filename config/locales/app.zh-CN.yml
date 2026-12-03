@@ -163,6 +163,9 @@ zh-CN:
         title: 可用的 key
       reset: 恢复默认
       sections:
+        anonymous_git_access:
+          description: 开启后，无需凭证即可克隆、拉取公开仓库并下载其中的原始文件（CI、构建脚本、Go modules 等）。网页始终需要登录；公开仓库对所有已登录用户开放。
+          title: 匿名 Git 访问
         cicd:
           description: CI/CD 出站触发 webhook。公网上的 CI 服务器总是可以访问；私网中的 CI 服务器只有列在这里才放行。
           fields:

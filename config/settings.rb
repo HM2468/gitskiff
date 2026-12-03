@@ -76,6 +76,7 @@ Settings.gitskiff.oauth['mcp_url'] = "#{Settings.gitskiff.url}/mcp" if Settings.
 Settings.gitskiff.oauth['dynamic_client_retention_days'] ||= 30
 Settings.gitskiff['user']       ||= 'git'
 Settings.gitskiff['signup_enabled'] ||= false
+Settings.gitskiff['anonymous_git_access_enabled'] = true if Settings.gitskiff['anonymous_git_access_enabled'].nil?
 Settings.gitskiff['username_changing_enabled'] = true if Settings.gitskiff['username_changing_enabled'].nil?
 Settings.gitskiff['git_remote_fetch_queue'] ||= 20
 Settings.gitskiff['git_local_fetch_queue']  ||= 20

@@ -103,7 +103,9 @@ module GitApi
         gl_repository: subject.gl_repository,
         address: rime_address,
         path: full_path,
-        is_public: subject.visibility_public?
+        # Cache-Control: public and the raw-domain redirect are for content
+        # visitors may read
+        is_public: subject.public_to?(nil)
       }
     end
   end

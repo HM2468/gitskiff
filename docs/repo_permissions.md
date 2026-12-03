@@ -101,6 +101,35 @@ follow "Owner records". A team role without a repository level derives 0 —
 the builtin contractor: no repository member, and an explicit record is the
 only way to give it one repository's access.
 
+### Public repositories and anonymous Git access
+
+`repos.visibility` is `private` or `public`. **No page opens without signing
+in** (`ApplicationController` runs Devise's `authenticate_user!` for every
+controller but Devise's own pages; only the unsubscribe-token page, the
+error pages and image downloads skip it). A public repository is public to
+the instance's **signed-in** users: every one of them is at least Repo
+Viewer on it (the visibility floor) — reads every resource, comments and
+opens pull requests — without being a team or repository member. On a team
+repository that is inner source: the whole company reads and contributes to
+it.
+
+Git clients **without credentials** — anonymous HTTP clone / pull, deploy
+keys, the raw-file service — pull a public repository only while the
+`anonymous_git_access` system setting is on (`/admin/system_settings`,
+`SystemSetting.enabled?(:anonymous_git_access)`); it serves CI, build
+scripts and Go modules that carry no token. Its default comes from
+`settings.yml` (`anonymous_git_access_enabled`, `GITSKIFF_ANONYMOUS_GIT_ACCESS`):
+on for development, tests and the demo, off in the customer deployment
+template (`docker/config.example.yml`).
+
+The one predicate is `Repo#public_to?(user)` (user nil = no credentials);
+every read path that opens a public repository without a level asks it,
+never `visibility_public?` alone: `RepoPolicy#read!` (and the ticket, pull
+request and wiki reads built on it), `GitApi::AccessService` (anonymous and
+deploy-key pulls), the raw service's `is_public` (public `Cache-Control`,
+the raw-domain redirect), `PullRequest.linkable_tickets_for` and the wiki
+exports.
+
 ## Implementation
 
 ### Team repositories
@@ -290,7 +319,8 @@ bits 10–19 for a new resource needs a data migration that zeroes them first.
 effective_level = max(
   team_level,           # the team role's repository level (0 for non-members / personal repos)
   repo_member_level,    # repo_members row, else 0
-  visibility_floor      # READER(10) for public repos, else 0
+  visibility_floor      # READER(10) for public repos, else 0 (signed-in users;
+                        # git without credentials only with anonymous Git access)
 )
 # Platform admins resolve to OWNER(50).
 # Transitional fallback: repo.owner == user also resolves to 50

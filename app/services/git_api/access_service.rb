@@ -125,8 +125,10 @@ module GitApi
       authorize_effective_user(users)
     end
 
+    # Only a repository public to visitors (Repo#public_to?: the
+    # anonymous_git_access system setting) is pulled without credentials
     def anonymous_handler
-      if push? || team_wiki? || !subject&.visibility_public?
+      if push? || team_wiki? || !subject&.public_to?(nil)
         raise_error!(MSG_UNAUTHORIZED, STATUS_UNAUTHORIZED)
       end
 
@@ -148,7 +150,8 @@ module GitApi
       validate_team!
       validate_subject_extend!
 
-      return success if subject.visibility_public?
+      # A deploy key is no user: it pulls a public repository as a visitor
+      return success if subject.public_to?(nil)
 
       deploy_key_repo = RepoKeyRef.find_by(repo_id: subject.id, deploy_key_id: key.id)
 

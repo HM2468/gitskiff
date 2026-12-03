@@ -248,7 +248,7 @@ module Wikis
     end
 
     def show_page
-      return unless wiki_info && wiki_info.can?(:read, current_user) || wiki_info.all_public?
+      return unless wiki_info && wiki_info.can?(:read, current_user) || wiki_info.public_to?(current_user)
       wiki_title = @params[:wiki_title]
       parent = @params[:parent]
       sort_id = @params[:sort_id]

@@ -145,7 +145,7 @@ module Wikis
     end
 
     def can_export?
-      wiki_info.can?(:read, current_user) || wiki_info.all_public?
+      wiki_info.can?(:read, current_user) || wiki_info.public_to?(current_user)
     end
   end
 end

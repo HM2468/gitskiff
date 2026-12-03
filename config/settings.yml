@@ -10,6 +10,11 @@ development: &development
     site_name: "gitskiff"
     email_from: 'gitskiff <no-reply@gitskiff.com>'
     signup_enabled: true
+    # Default of the anonymous_git_access system setting: git clients without
+    # credentials may clone public repositories and download their raw files
+    # (web pages always need signing in). The customer deployment template
+    # turns it off (docker/config.example.yml).
+    anonymous_git_access_enabled: <%= ENV.fetch('GITSKIFF_ANONYMOUS_GIT_ACCESS', 'true') == 'true' %>
     # In-app inbox retention, cleaned daily by EventBus::InboxCleanupJob
     inbox:
       read_retention_days: 90

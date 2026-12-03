@@ -31,6 +31,7 @@ module IntegrationPlan
           models/readonly_item_test.rb
           mailers/system_mail_interceptor_test.rb
           integration/admin/system_settings_test.rb
+          integration/admin/anonymous_git_access_test.rb
           integration/admin/panels_test.rb
           jobs/cleanup_jobs_test.rb
           integration/cicd/ci_seed_test.rb
