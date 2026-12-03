@@ -82,7 +82,7 @@
           <% owner_count = @repo_members.count(&:level_owner?) %>
           <% @repo_members.each do |member| %>
             <% locked_last_owner = !@repo.team_scoped? && member.level_owner? && owner_count <= 1 %>
-            <% editable = !locked_last_owner && (!member.level_owner? || is_repo_owner) %>
+            <% editable = !locked_last_owner && can?(current_user, :destroy, member) %>
             <div class="flex items-center gap-4 px-5 py-3 border-t border-gray-100 bg-white">
               <%# Avatar %>
               <%= render 'shared/avatar', subject: member.user, size: :md, link: false %>

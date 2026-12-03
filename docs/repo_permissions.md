@@ -96,7 +96,9 @@ What the record cannot do:
   grant or not.
 
 An Admin grants repository members up to Repo Maintainer, an Owner any
-level (`RepoMemberPolicy#within_grant_ceiling?`); Owner records themselves
+level (`RepoMemberPolicy#within_grant_ceiling?`); the ceiling holds both
+ways — an Admin changes or removes only records below Admin, an Admin
+record is the Owner's (or its holder's own, `#manages_stored_level?`); Owner records themselves
 follow "Owner records". A team role without a repository level derives 0 —
 the builtin contractor: no repository member, and an explicit record is the
 only way to give it one repository's access.
@@ -373,7 +375,8 @@ danger zone operations:
   namespace, whichever way the repository moves (team ↔ team, team ↔
   personal, personal → personal).
 - Granting / revoking Owner requires an existing Owner (`RepoMemberPolicy`);
-  an Admin grants and changes any level up to Repo Maintainer.
+  an Admin grants and changes any level up to Repo Maintainer, and never
+  changes or removes a fellow Admin's record.
 
 ## Branch Protection tiers
 
