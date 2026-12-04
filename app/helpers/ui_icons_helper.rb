@@ -9,7 +9,7 @@ module UiIconsHelper
     pr_draft:      'ri-git-pr-draft-line',
     code:          'ri-code-s-slash-line',
     cicd:          'ri-infinity-line',
-    api_docs:      'ri-code-box-line',
+    api_docs:      'ri-file-search-fill',
     wiki:          'ri-book-open-line',
     wiki_fill:     'ri-book-open-fill',
     insights:      'ri-bar-chart-line',
