@@ -21,7 +21,7 @@
               <% end %>
             </span>
             <% unless delivery.inbox_read? %>
-              <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-blue-500" aria-label="<%= t('inbox.unread') %>"></span>
+              <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-red-500" aria-label="<%= t('inbox.unread') %>"></span>
             <% end %>
           <% end %>
         </li>
