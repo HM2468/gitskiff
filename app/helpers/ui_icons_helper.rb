@@ -124,6 +124,7 @@ module UiIconsHelper
     link:          'ri-link',
     external_link: 'ri-external-link-line',
     guide:         'ri-book-marked-line',
+    manual:        'ri-booklet-fill',
     terminal:       'ri-terminal-box-line',
     webhook:       'ri-webhook-line',
     history:       'ri-history-line',

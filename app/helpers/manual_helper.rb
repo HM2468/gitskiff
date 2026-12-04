@@ -11,7 +11,7 @@ module ManualHelper
             target: '_blank', rel: 'noopener',
             class: "inline-flex items-center gap-1 text-sm text-(--color-primary) hover:underline #{extra_class}" do
       safe_join([
-        remix_icon(:guide, extra_class: 'text-base'),
+        remix_icon(:manual, extra_class: 'text-base'),
         tag.span(label || t("manuals.#{doc}.title")),
         remix_icon(:external_link, extra_class: 'text-xs')
       ])
