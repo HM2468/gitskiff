@@ -117,7 +117,30 @@
   /*  Terminal-style code block (shared/_code_block): commands and snippets
       to copy — empty repo setup, API and MCP examples. Dark in every theme,
       like a terminal; contrast >= 4.5:1 for all its text. */
-  .code-block { @apply min-w-0 rounded-lg bg-gray-900; }
+  /* The block is dark in every theme, so its highlighted code (lang:,
+     .highlight) reads the dark --syn-* palette — the VS Code Dark Modern
+     roles of the navy code view (themes.css), scoped to this surface */
+  .code-block {
+    @apply min-w-0 rounded-lg bg-gray-900;
+    --syn-text: #d4d4d4;
+    --syn-keyword: #569cd6;
+    --syn-function: #dcdcaa;
+    --syn-type: #4ec9b0;
+    --syn-constant: #569cd6;
+    --syn-number: #b5cea8;
+    --syn-string: #ce9178;
+    --syn-regexp: #e07a76;
+    --syn-attr: #9cdcfe;
+    --syn-variable: #9cdcfe;
+    --syn-tag: #569cd6;
+    --syn-comment: #7fb06a;
+    --syn-heading: #569cd6;
+    --syn-muted: #949ea8;
+    --syn-deleted-fg: #ffa198;
+    --syn-deleted-bg: rgb(248 81 73 / 0.15);
+    --syn-inserted-fg: #7ee787;
+    --syn-inserted-bg: rgb(63 185 80 / 0.15);
+  }
   .code-block-bar { @apply flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2; }
   .code-block-dot { @apply h-2.5 w-2.5 flex-shrink-0 rounded-full; }
   .code-block-dot--red { @apply bg-red-400; }

@@ -9,6 +9,8 @@
             .code-block-cmd (command), .code-block-arg (argument / URL) and
             .code-block-str (quoted string)
   Optional:
+    lang        - with code: highlight it as this language (Rouge, the same
+                  lexer lookup as Markdown fences; unknown names stay plain)
     label       - title bar label (default: 'bash')
     extra_class - classes on the outer block (layout only, e.g. mt-3)
 
@@ -34,6 +36,10 @@
     </div>
   </div>
   <div class="code-block-body">
-    <pre><code><%= local_assigns[:body] || local_assigns[:code] %></code></pre>
+    <% if local_assigns[:body].nil? && local_assigns[:lang].present? %>
+      <pre class="highlight"><code><%= highlighted_code(local_assigns[:code], local_assigns[:lang]) %></code></pre>
+    <% else %>
+      <pre><code><%= local_assigns[:body] || local_assigns[:code] %></code></pre>
+    <% end %>
   </div>
 </div>

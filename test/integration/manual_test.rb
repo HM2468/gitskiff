@@ -25,6 +25,27 @@ class ManualIntegrationTest < IntegrationTests::TestCase
     end
   end
 
+  # A code block highlights its language (the label: http / json / ruby);
+  # an unknown one, like a commit message, stays plain text
+  def test_code_blocks_are_highlighted_by_their_language
+    sign_in reader
+    get manual_path(:webhooks)
+    assert_select '.code-block pre.highlight', minimum: 3
+    assert_select '.code-block pre.highlight span.nl', minimum: 1, message: 'JSON keys are tokens'
+    assert_select '.code-block pre.highlight span.k', minimum: 1, message: 'Ruby keywords are tokens'
+
+    get manual_path(:tickets)
+    assert_select '.code-block pre.highlight', 1
+    assert_select '.code-block pre.highlight span.k', 0, 'a commit message has no keywords'
+
+    # An example the lexer cannot read shows as an error token (red): keep
+    # every example valid for its language
+    Manual.pages.each do |page|
+      get manual_path(page[:key])
+      assert_select '.code-block pre.highlight span.err', 0, "#{page[:key]}: a code example the lexer rejects"
+    end
+  end
+
   def test_the_mid_bar_lists_every_page
     sign_in reader
     get manual_path

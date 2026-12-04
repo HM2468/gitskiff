@@ -548,14 +548,14 @@ en:
       - title: The request
         blocks:
         - code: |
-            POST <hook url>
+            POST /hooks/gitskiff HTTP/1.1
+            Host: receiver.example.com
             Content-Type: application/json
             X-Gitskiff-Event: pull_request.merged
             X-Gitskiff-Delivery: 4812
             X-Gitskiff-Timestamp: 1790000000
             X-Gitskiff-Webhook-Version: 1
-            <auth header, if configured>
-            <custom headers, if configured>
+            X-Hub-Signature-256: sha256=6f1c…
           label: http
         - table:
             head:
@@ -572,6 +572,8 @@ en:
             - - "<code>X-Gitskiff-Webhook-Version</code>"
               - "<code>1</code>"
         - ul:
+          - 'The last header is an example HMAC signature (GitHub style): authentication
+            and custom headers are sent only when the webhook is configured with them.'
           - 'These and the standard headers are reserved: authentication and custom
             headers cannot use them.'
           - A delivery succeeds on any <code>2xx</code> answer and times out after

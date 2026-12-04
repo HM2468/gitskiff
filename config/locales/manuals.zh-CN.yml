@@ -430,14 +430,14 @@ zh-CN:
       - title: 请求
         blocks:
         - code: |
-            POST <hook url>
+            POST /hooks/gitskiff HTTP/1.1
+            Host: receiver.example.com
             Content-Type: application/json
             X-Gitskiff-Event: pull_request.merged
             X-Gitskiff-Delivery: 4812
             X-Gitskiff-Timestamp: 1790000000
             X-Gitskiff-Webhook-Version: 1
-            <auth header, if configured>
-            <custom headers, if configured>
+            X-Hub-Signature-256: sha256=6f1c…
           label: http
         - table:
             head:
@@ -453,6 +453,7 @@ zh-CN:
             - - "<code>X-Gitskiff-Webhook-Version</code>"
               - "<code>1</code>"
         - ul:
+          - 最后一行是 HMAC 签名头的示例（GitHub 风格）：只有为 webhook 配置了认证或自定义请求头时才会发送。
           - 这些请求头和标准请求头是保留的，认证头和自定义请求头不能使用它们。
           - 收到任意 <code>2xx</code> 响应即投递成功，10 秒超时。解析到 localhost 或内网地址的 URL 会被拒绝。
       - title: 请求内容

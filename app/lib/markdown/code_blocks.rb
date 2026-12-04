@@ -19,17 +19,17 @@ module Markdown
       end
     end
 
-    private
-
-    def formatter
-      @formatter ||= Rouge::Formatters::HTML.new
-    end
-
-    # Tags and aliases as typed ("c++", "shell-session"), else with "-" / " " as "_"
+    # Rouge lexer of a language name: tags and aliases as typed ("c++",
+    # "shell-session"), else with "-" / " " as "_", plain text for anything
+    # unknown. Shared with shared/code_block (CodeBlockHelper).
     def lexer_for(language)
       name = language.to_s.downcase
       found = Rouge::Lexer.find(name) || Rouge::Lexer.find(name.tr('- ', '__')) if name.present?
       (found || Rouge::Lexers::PlainText).new
+    end
+
+    def formatter
+      @formatter ||= Rouge::Formatters::HTML.new
     end
   end
 end

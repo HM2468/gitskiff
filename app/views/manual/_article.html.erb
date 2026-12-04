@@ -43,7 +43,8 @@
             </table>
           </div>
         <% elsif block.key?(:code) %>
-          <%= render 'shared/code_block', code: block[:code], label: block[:label].presence || 'text' %>
+          <%# The label names the language too: http / json / ruby highlight, others stay plain %>
+          <%= render 'shared/code_block', code: block[:code], label: block[:label].presence || 'text', lang: block[:label] %>
         <% elsif block.key?(:note) %>
           <%= render 'shared/info_banner', message: manual_inline(block[:note]), full_width: true %>
         <% end %>
