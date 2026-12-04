@@ -26,7 +26,7 @@ BUILTIN_ROLES = [
   { ident: 'maintainer', name: 'Maintainer',
     permissions_1: 274876858879,         permissions_2: 4294967296,
     repo_access_level: 30,
-    description: "Review authority over the team's repositories: edit and close other members' pull requests, delete their comments, edit every wiki page and release. No repository settings or team management." },
+    description: "Review authority over the team's repositories. No repository settings or team management." },
   { ident: 'developer',  name: 'Developer',
     permissions_1: 274876858879,         permissions_2: 4294967296,
     repo_access_level: 20,

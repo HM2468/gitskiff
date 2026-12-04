@@ -3239,9 +3239,8 @@ en:
               perform team management operations.
             name: Developer
           maintainer:
-            description: 'Review authority over the team''s repositories: edit and
-              close other members'' pull requests, delete their comments, edit every
-              wiki page and release. No repository settings or team management.'
+            description: Review authority over the team's repositories. No repository
+              settings or team management.
             name: Maintainer
           manager:
             description: Full read/write access to all team resources and management.
