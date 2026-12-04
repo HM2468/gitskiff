@@ -17,6 +17,19 @@ class TeamAdministrationIntegrationTest < IntegrationTests::TestCase
 
   # --- roles ---------------------------------------------------------------
 
+  # The role pages point at the product rules in the user manual, in a new
+  # tab: the list at team roles, the role form at repository roles
+  def test_role_pages_link_to_the_manual
+    team = new_team
+    manual = "/#{administrator.username}/home/manual"
+    get "/#{team.path}/settings/roles"
+    assert_response :success
+    assert_select "a[href='#{manual}/team_roles'][target='_blank'][rel='noopener']", 1
+    get "/#{team.path}/settings/roles/new"
+    assert_response :success
+    assert_select "a[href='#{manual}/repo_roles'][target='_blank'][rel='noopener']", 1
+  end
+
   def test_custom_role_create_update_and_delete
     team = new_team
     post "/#{team.path}/settings/roles", params: {

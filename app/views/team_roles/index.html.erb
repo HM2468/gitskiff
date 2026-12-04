@@ -6,6 +6,8 @@
     <div class="min-w-0">
       <h2 class="page-title mb-2"><%= t('teams.settings.roles.title') %></h2>
       <p class="text-sm text-gray-500"><%= t('teams.settings.roles.subtitle') %></p>
+      <%# The product rules behind team roles, in the user manual (new tab) %>
+      <%= manual_link_to :team_roles, extra_class: 'mt-2' %>
     </div>
     <%= link_to t('teams.settings.roles.new_role'), team_role_new_path(@team_ns), class: 'btn btn-secondary btn-md' %>
   </div>

@@ -17,7 +17,10 @@
         <h2 class="page-title"><%= t('repos.settings.members.title') %></h2>
         <div class="flex flex-wrap items-center gap-3">
           <%# The reference page: what each role grants, and the team-role mapping %>
+          <%# Through the redirect that passes this repository's kind and the
+              viewer's role; manual links open in a new tab (ManualHelper) %>
           <%= link_to repo_settings_roles_path(params[:namespace], params[:repo_path]),
+                target: '_blank', rel: 'noopener',
                 class: 'btn btn-outline btn-sm px-4 gap-1.5' do %>
             <%= remix_icon(:setting_roles, extra_class: 'text-base') %>
             <%= t('manuals.repo_roles.title') %>

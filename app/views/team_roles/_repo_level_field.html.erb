@@ -19,4 +19,6 @@
           options:, selected: role.repo_access_level %>
   <% end %>
   <p class="form-hint mt-1"><%= t('teams.settings.roles.repo_level_hint') %></p>
+  <%# What each tier allows: the repository roles page of the manual (new tab) %>
+  <%= manual_link_to :repo_roles, extra_class: 'mt-1' %>
 </div>
