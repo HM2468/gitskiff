@@ -76,7 +76,7 @@ module Admin
     private
 
     def code_repos
-      Repo.where(type: [ nil, '', 'Repo' ])
+      Repo.all
     end
 
     def filtered_repos

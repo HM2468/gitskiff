@@ -4,7 +4,7 @@ module Cicd
   # Shared capability, independent of the current user's read/action permission.
   class RepositoryAccess
     def self.team_owned?(repo)
-      repo && [ nil, '', 'Repo' ].include?(repo[:type]) && repo.team_id.to_i.positive? && repo.namespace&.team? &&
+      repo && repo.team_id.to_i.positive? && repo.namespace&.team? &&
         repo.namespace.entity_id == repo.team_id && Team.exists?(repo.team_id)
     end
 

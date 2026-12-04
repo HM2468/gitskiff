@@ -24,7 +24,6 @@
 #  pr_merge_option    :string           default("merge"), not null
 #  repo_size          :integer          default(0), not null
 #  storages           :string
-#  type               :string(64)
 #  visibility         :string(16)       default("public"), not null
 #  webhook_count      :integer          default(0), not null
 #  created_at         :datetime
@@ -44,21 +43,12 @@
 #  idx_repos_ns_created                              (namespace_id,created_at)
 #  idx_repos_path_ns_ci                              (namespace_id, lower((path)::text))
 #  idx_repos_team                                    (team_id)
-#  idx_repos_type                                    (type)
 #  uq_repos_ns_name_new                              (namespace_id,name_new) UNIQUE
 #  uq_repos_ns_path_new                              (namespace_id,path_new) UNIQUE
 #  uq_repos_path_ns                                  (path,namespace_id) UNIQUE
 #
 
 class Repo < ActiveRecord::Base
-  self.inheritance_column = :type
-
-  # Rails adds no type condition to the STI base class, so system repos such as
-  # KnowledgeBase would otherwise surface in every Repo query. Matching on the
-  # allowed types rather than excluding 'KnowledgeBase' keeps the legacy rows
-  # whose type is NULL, which a NOT IN comparison would silently drop.
-  default_scope { where(type: [ nil, 'Repo' ]) }
-
   serialize :lang_stats, coder: LangStatsCoder
 
   extend Gitskiff::PathAdapter

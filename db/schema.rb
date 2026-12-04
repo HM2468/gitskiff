@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1028,7 +1028,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
     t.integer "repo_size", default: 0, null: false
     t.string "storages"
     t.integer "team_id", default: 0, null: false
-    t.string "type", limit: 64
     t.datetime "updated_at", precision: nil
     t.string "visibility", limit: 16, default: "public", null: false
     t.integer "webhook_count", default: 0, null: false
@@ -1043,7 +1042,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
     t.index ["namespace_id"], name: "idx_repos_ns"
     t.index ["path", "namespace_id"], name: "uq_repos_path_ns", unique: true
     t.index ["team_id"], name: "idx_repos_team"
-    t.index ["type"], name: "idx_repos_type"
   end
 
   create_table "sprints", id: :serial, force: :cascade do |t|
