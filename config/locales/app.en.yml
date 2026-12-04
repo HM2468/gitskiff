@@ -3269,6 +3269,7 @@ en:
         edit_role: Edit role
         in_use_error: This role is still assigned to members. Change their role before
           deleting it.
+        manual_hint_html: For the details of each role, see %{link}.
         member_count: Members %{count}
         name: Role name
         name_placeholder: e.g. QA engineer

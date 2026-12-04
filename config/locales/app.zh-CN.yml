@@ -2954,6 +2954,7 @@ zh-CN:
         description_placeholder: 这个角色的用途
         edit_role: 编辑角色
         in_use_error: 仍有成员使用该角色，请先修改这些成员的角色再删除。
+        manual_hint_html: 角色详情请参考%{link}。
         member_count: 成员 %{count}
         name: 角色名称
         name_placeholder: 例如：测试工程师

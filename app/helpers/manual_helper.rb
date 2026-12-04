@@ -5,16 +5,17 @@ module ManualHelper
 
   # A link to a page of the current user's manual (Manual), always in a new
   # tab so the page being worked on stays open; the label defaults to the
-  # page's title. query: the page's own parameters (repo_roles: repo, role)
-  def manual_link_to(doc, label = nil, extra_class: nil, **query)
+  # page's title. query: the page's own parameters (repo_roles: repo, role);
+  # icon: false drops the leading manual icon when the link sits inside a sentence
+  def manual_link_to(doc, label = nil, extra_class: nil, icon: true, **query)
     link_to manual_path_for(doc, **query),
             target: '_blank', rel: 'noopener',
             class: "inline-flex items-center gap-1 text-sm text-(--color-primary) hover:underline #{extra_class}" do
       safe_join([
-        remix_icon(:manual, extra_class: 'text-base'),
+        (remix_icon(:manual, extra_class: 'text-base') if icon),
         tag.span(label || t("manuals.#{doc}.title")),
         remix_icon(:external_link, extra_class: 'text-xs')
-      ])
+      ].compact)
     end
   end
 
