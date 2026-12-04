@@ -93,6 +93,21 @@
         <span class="text-xs text-(--app-header-fg-faint) border border-(--app-header-badge-border) rounded px-1.5 py-0.5 ml-1 flex-shrink-0">
           <%= t("layouts.header.visibility.#{_repo.visibility}") %>
         </span>
+        <%# The viewer's role here, beside the visibility and in its look: it
+            opens the manual's roles page on this repository's kind with the
+            role highlighted (new tab). Below md only the icon shows; the
+            tooltip names the role. %>
+        <% if (_role = repo_role_key(_repo)) %>
+          <% _role_name = t("repos.settings.members.access_levels.#{_role}") %>
+          <%= link_to manual_path_for(:repo_roles, repo: ('personal' unless _repo.team_scoped?), role: _role),
+                target: '_blank', rel: 'noopener', data: { header_repo_role: _role },
+                aria: { label: t('layouts.header.repo_role', role: _role_name) },
+                class: 'tooltip-wrap inline-flex flex-shrink-0 items-center gap-1 rounded border border-(--app-header-badge-border) px-1.5 py-0.5 ml-1 text-xs text-(--app-header-fg-faint) hover:text-(--app-header-link-hover)' do %>
+            <%= remix_icon(:setting_roles, extra_class: 'text-xs') %>
+            <span class="hidden md:inline"><%= _role_name %></span>
+            <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.repo_role', role: _role_name) %></span>
+          <% end %>
+        <% end %>
       </div>
     <% end %>
 

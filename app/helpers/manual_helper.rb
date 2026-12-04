@@ -7,7 +7,7 @@ module ManualHelper
   # tab so the page being worked on stays open; the label defaults to the
   # page's title. query: the page's own parameters (repo_roles: repo, role)
   def manual_link_to(doc, label = nil, extra_class: nil, **query)
-    link_to user_home_manual_path(current_user.username, doc:, **query),
+    link_to manual_path_for(doc, **query),
             target: '_blank', rel: 'noopener',
             class: "inline-flex items-center gap-1 text-sm text-(--color-primary) hover:underline #{extra_class}" do
       safe_join([
@@ -16,6 +16,21 @@ module ManualHelper
         remix_icon(:external_link, extra_class: 'text-xs')
       ])
     end
+  end
+
+  # The current user's manual page; a link to it opens in a new tab
+  # (manual_link_to, or target: '_blank' where the link has its own look)
+  def manual_path_for(doc, **query)
+    user_home_manual_path(current_user.username, doc:, **query)
+  end
+
+  # The viewer's effective role on a repository (User#repo_access_level, the
+  # one every gate reads) as a RepoMember level key; nil without access
+  def repo_role_key(repo)
+    return unless current_user
+
+    level = current_user.repo_access_level(repo)
+    RepoMember.access_levels.key(level) unless level == RepoMember::NO_ACCESS
   end
 
   # Text of a manual article (config/locales/manuals.*.yml) with its few

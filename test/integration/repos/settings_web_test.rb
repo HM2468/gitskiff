@@ -250,6 +250,27 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     assert_select '[data-highlight-role]', count: 1
   end
 
+  # The header shows the viewer's role on the repository beside its
+  # visibility, linking to the manual's roles page with that role (new tab)
+  def test_the_header_shows_the_viewers_role
+    manual = ->(user, query) { "/#{user.username}/home/manual/repo_roles?#{query}" }
+
+    sign_in developer
+    get "/#{repo.path_with_namespace}"
+    assert_response :success
+    assert_select "a[data-header-repo-role='developer'][target='_blank'][href=?]", manual.(developer, 'role=developer'), count: 1
+    assert_includes response.body, I18n.t('repos.settings.members.access_levels.developer')
+
+    personal = IntegrationTests::Fixtures.create_repo(developer, path: 'repo-settings-header-role', user: developer)
+    get "/#{personal.path_with_namespace}"
+    assert_select "a[data-header-repo-role='owner'][href=?]", manual.(developer, 'repo=personal&role=owner'), count: 1
+
+    public_repo = IntegrationTests::Fixtures.create_repo(team, path: 'repo-settings-header-public', visibility: 'public', user: administrator)
+    sign_in outsider
+    get "/#{public_repo.path_with_namespace}"
+    assert_select "a[data-header-repo-role='reader']", 1, 'a stranger reads a public repository as a Viewer'
+  end
+
   # The old settings URL sends whoever reads the repository to the manual,
   # with the repository's kind and their own role there
   def test_the_old_roles_url_redirects_to_the_manual

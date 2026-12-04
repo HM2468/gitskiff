@@ -54,10 +54,8 @@ class RepoSettingsController < RepoResourceController
   # The repository roles reference moved to the user manual: this repository's
   # kind and the viewer's role in it pick the matrix and its highlighted column
   def roles
-    level = current_user.repo_access_level(@repo)
-    role = RepoMember.access_levels.key(level) unless level == RepoMember::NO_ACCESS
-    redirect_to user_home_manual_path(current_user.username, doc: 'repo_roles',
-                                      repo: ('personal' unless @repo.team_scoped?), role:)
+    redirect_to helpers.manual_path_for(:repo_roles, repo: ('personal' unless @repo.team_scoped?),
+                                                     role: helpers.repo_role_key(@repo))
   end
 
   # GET /:namespace/:repo_path/settings/member_candidates

@@ -1218,6 +1218,7 @@ en:
       loading: Loading…
       notifications: Notifications
       profile: Profile
+      repo_role: 'Your role in this repository: %{role} · see what it allows'
       settings: Settings
       sign_in: Sign in
       sign_out: Sign out
