@@ -8,6 +8,8 @@ require 'active_record'
 # A booted Rails suite (test/integration_plan.rb) already has the application
 # classes and their real configuration
 unless defined?(Rails.application) && Rails.application
+  # Cicd::Schema validates names with Gitskiff::Regex, which loads standalone
+  require_relative '../../lib/gitskiff/regex'
   %w[
     concerns/jsonb_fields concerns/jsonb_fields/schema concerns/cicd_record_validations
     concerns/check_lifecycle cicd checks cicd/schema checks/schema pull_requests/gate_rules

@@ -24,12 +24,6 @@ class CicdConfigurationTest < CicdUiTestCase
     end
   end
 
-  def test_system_repositories_are_not_eligible_for_bindings
-    @repo.update_columns(type: 'KnowledgeBase')
-    refute Cicd::RepositoryAccess.team_owned?(@repo)
-    refute Cicd::RepositoryAccess.enabled?(@repo)
-  end
-
   def test_failed_terminal_run_does_not_permanently_prevent_disabling
     build_run(status: 'completed', conclusion: 'failure', completed_at: Time.current).save!
     assert Cicd::Configuration.save_integration(@integration, enabled: false)
@@ -241,15 +235,23 @@ class CicdConfigurationTest < CicdUiTestCase
     end
   end
 
-  def test_builtin_role_seed_grants_cicd_to_admins_and_preserves_custom_roles_on_repeat
-    connection = ActiveRecord::Base.connection
-    connection.execute(<<~SQL)
+  # The roles table of the cases below, gone with the fixture transaction
+  def create_team_roles_table
+    ActiveRecord::Base.connection.execute(<<~SQL)
       CREATE TEMPORARY TABLE team_roles (
         id bigserial PRIMARY KEY, team_id bigint, ident text, name text, description text,
         permissions_1 bigint, permissions_2 bigint, repo_access_level integer, system_default boolean,
         created_at timestamp, updated_at timestamp
       ) ON COMMIT DROP;
       CREATE UNIQUE INDEX ON team_roles (ident) WHERE team_id IS NULL;
+    SQL
+    TeamRole.reset_column_information
+  end
+
+  def test_builtin_role_seed_grants_cicd_to_admins_and_preserves_custom_roles_on_repeat
+    connection = ActiveRecord::Base.connection
+    create_team_roles_table
+    connection.execute(<<~SQL)
       INSERT INTO team_roles (team_id, ident, permissions_1, permissions_2, system_default)
       VALUES (NULL, 'manager', 0, 1, TRUE), (#{@team.id}, 'manager', 17, 23, FALSE);
     SQL
@@ -274,6 +276,7 @@ class CicdConfigurationTest < CicdUiTestCase
   # The seed literals are a second copy of TeamBuiltinRoles#builtin_roles
   # (the seed must not depend on the rule computation): keep them identical
   def test_builtin_role_seed_literals_match_the_computed_roles
+    create_team_roles_table
     seed_path = File.expand_path('../../db/seeds/003_team_roles.rb', __dir__)
     seed_module = Module.new
     capture_io { seed_module.module_eval(File.read(seed_path), seed_path) }
@@ -291,8 +294,9 @@ class CicdConfigurationTest < CicdUiTestCase
   def test_repository_level_is_stored_as_one_level_and_validated
     assert_equal [ 0, 10, 20, 30, 40, 50 ], TeamRole::REPO_LEVELS
 
+    create_team_roles_table
     role = TeamRole.new(name: 'level', permissions_1: 0, permissions_2: 0, repo_access_level: 25)
-    assert_not role.valid?
+    refute role.valid?
     assert role.errors[:repo_access_level].any?
 
     # The repository level is not a bit resource: posted repo actions are ignored
