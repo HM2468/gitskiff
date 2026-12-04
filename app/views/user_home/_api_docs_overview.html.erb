@@ -3,19 +3,22 @@
                       class: 'font-medium text-(--color-primary) hover:text-(--color-primary-hover) hover:underline' %>
 <% base = "#{request.base_url}/api/v2" %>
 <% spec_url = "#{request.base_url}#{api_v2_openapi_path}" %>
-<%# Examples are literal HTTP snippets, not translatable text %>
+<%# Examples are literal snippets, not translatable text; lang highlights
+    them (shared/code_block) and names them in the title bar, so each must
+    stay valid for its lexer %>
 <% sections = [
-  { key: :authentication, icon: :key, example: <<~TXT },
+  { key: :authentication, icon: :key, lang: 'bash', example: <<~TXT },
     curl -H "Authorization: Bearer gsk_..." \\
          #{base}/user
   TXT
-  { key: :permissions, icon: :lock, example: <<~TXT },
+  { key: :permissions, icon: :lock, lang: 'yaml', example: <<~TXT },
     x-required-scope: repo:read
 
     repo:write  ⊇  repo:read
   TXT
-  { key: :errors, icon: :error_warning, example: <<~TXT },
+  { key: :errors, icon: :error_warning, lang: 'http', example: <<~TXT },
     HTTP/1.1 404 Not Found
+    Content-Type: application/json
 
     {
       "error": {
@@ -25,11 +28,11 @@
       }
     }
   TXT
-  { key: :pagination, icon: :list_ol, example: <<~TXT },
-    GET #{base}/namespaces/#{current_user.username}/repos?page=2&per_page=20
-
-    Link: <...?page=3&per_page=20>; rel="next",
-          <...?page=1&per_page=20>; rel="first"
+  { key: :pagination, icon: :list_ol, lang: 'http', example: <<~TXT },
+    HTTP/1.1 200 OK
+    Content-Type: application/json
+    Link: <#{base}/namespaces/#{current_user.username}/repos?page=3&per_page=20>; rel="next",
+          <#{base}/namespaces/#{current_user.username}/repos?page=1&per_page=20>; rel="first"
     X-Total-Count: 57
     X-Total-Pages: 3
   TXT
@@ -60,7 +63,8 @@
               <%= t("home.api_docs.overview.#{section[:key]}.body_html", link: pat_link) %>
             </p>
           </div>
-          <%= render 'shared/code_block', code: section[:example].chomp, extra_class: 'min-w-0 lg:col-span-3' %>
+          <%= render 'shared/code_block', code: section[:example].chomp, lang: section[:lang], label: section[:lang],
+                extra_class: 'min-w-0 lg:col-span-3' %>
         </div>
       </section>
     <% end %>

@@ -198,6 +198,10 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     page = Nokogiri::HTML(response.body)
     assert_empty page.css('[data-controller="api-docs"]'), 'the overview tab has no Swagger UI'
+    # Its four examples are highlighted by language, none rejected by its lexer
+    assert_equal 4, page.css('.code-block pre.highlight').size
+    assert_empty page.css('.code-block pre.highlight span.err'), 'an overview example its lexer rejects'
+    assert_equal %w[bash yaml http http], page.css('.code-block-label').map { |label| label.text.strip }
     doc['tags'].each do |t|
       refute_empty page.css(%(a[href="#{home}/api_docs?tag=#{t['name'].parameterize}"])), "no tab for #{t['name']}"
     end
