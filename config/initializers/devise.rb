@@ -220,7 +220,11 @@ Devise.setup do |config|
   # access, but formats like :xml or :json, should return 401.
   #
   # The "*/*" below is required to match Internet Explorer requests.
-  config.navigational_formats = [ :"*/*", '*/*', :html ]
+  # :turbo_stream is navigational too (Devise's default): Turbo sends it on
+  # form and data-turbo-method requests, sign out included, and follows the
+  # redirect with it, so an unauthenticated request has to redirect to sign in
+  # instead of answering a bare 401 that Turbo cannot render.
+  config.navigational_formats = [ :"*/*", '*/*', :html, :turbo_stream ]
 
   # The default HTTP method used to sign out a resource. Default is :delete.
   config.sign_out_via = :delete
