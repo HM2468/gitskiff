@@ -23,8 +23,8 @@ module Repos
       }
     end
 
-    private
-
+    # { total:, public:, private:, archived: } alone — for a list whose header
+    # filters by them without the rest of the overview
     def counts
       by_visibility = repos.group('repos.visibility').count
       {
@@ -34,6 +34,8 @@ module Repos
         archived: repos.archived.count
       }
     end
+
+    private
 
     # Repos grouped by primary language (first non-"Other" lang_stats entry),
     # most common first: [{ language:, color:, count: }]

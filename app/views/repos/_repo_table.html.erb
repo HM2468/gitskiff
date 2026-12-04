@@ -1,6 +1,9 @@
 <%# locals: repos (Kaminari collection), push_sparklines ({ repo_id => [daily push counts] }),
-    new_repo_url (optional; renders the "New" button when present) %>
-<% push_sparklines = local_assigns[:push_sparklines] || {} %>
+    new_repo_url (optional; renders the "New" button when present),
+    filter_counts (optional; { total:, public:, private:, archived: } of the unfiltered list —
+    renders the Visibility and Status filter dropdowns with them) %>
+<% push_sparklines = local_assigns[:push_sparklines] || {}
+   filter_counts   = local_assigns[:filter_counts] %>
 <% filter_params = request.query_parameters.slice('q', 'type', 'status', 'sort') %>
 <% filter_url = lambda do |changes|
      query = filter_params.merge(changes.stringify_keys).reject { |_key, value| value.blank? }
@@ -13,6 +16,20 @@
       <h2 class="section-title"><%= t('repos.list.title') %></h2>
       <span class="text-xs text-gray-500"><%= t('repos.list.total', count: repos.total_count) %></span>
     </div>
+
+    <% if filter_counts %>
+      <%= render 'repos/filter_dropdown', label: t('repos.list.filters.visibility'),
+            options: [ [ '', t('repos.list.visibility.all'), filter_counts[:total] ],
+                       [ 'public', t('repos.list.visibility.public'), filter_counts[:public] ],
+                       [ 'private', t('repos.list.visibility.private'), filter_counts[:private] ] ],
+            selected: params[:type].presence, placeholder: t('repos.list.visibility.all'),
+            url_for: ->(v) { filter_url.call(type: v, page: nil) } %>
+      <%= render 'repos/filter_dropdown', label: t('repos.list.filters.status'),
+            options: [ [ '', t('repos.list.status.active'), filter_counts[:total] - filter_counts[:archived] ],
+                       [ 'archived', t('repos.list.status.archived'), filter_counts[:archived] ] ],
+            selected: params[:status].presence, placeholder: t('repos.list.status.active'),
+            url_for: ->(v) { filter_url.call(status: v, page: nil) } %>
+    <% end %>
 
     <%= form_with url: request.path, method: :get, class: 'relative w-56', data: { controller: 'filter-search' } do |form| %>
       <% filter_params.except('q').each do |key, value| %><%= hidden_field_tag key, value %><% end %>

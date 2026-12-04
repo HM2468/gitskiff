@@ -7,7 +7,7 @@ class UserHomeController < ApplicationController
   helper_method :home_list_path
 
   def teams
-    @sub = params[:sub].presence || 'all'
+    @sub = params[:sub].presence_in(%w[owner member]) || 'all'
     @teams = case @sub
              when 'owner'  then current_user.teams.where(owner_id: current_user.id)
              when 'member' then current_user.teams.where.not(owner_id: current_user.id)
@@ -26,7 +26,8 @@ class UserHomeController < ApplicationController
     service = Repos::ListService.new(current_user, nil, params)
     @repos = service.call
     @push_sparklines = AccessLog.push_sparklines(@repos.map(&:id))
-    @repo_overview = Repos::OverviewService.new(service.base_scope).call
+    # For the list header's Visibility / Status dropdowns
+    @repo_counts = Repos::OverviewService.new(service.base_scope).counts
   end
 
   # PRs I created / am asked to review — same list as GET /api/v2/user/pull_requests

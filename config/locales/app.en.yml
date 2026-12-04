@@ -606,6 +606,7 @@ en:
         notifications: Notifications
         pull_requests: Pull Requests
         repos: Repositories
+        resources: My resources
         settings: Account Settings
         teams: Teams
         tickets: Tickets
@@ -1915,6 +1916,9 @@ en:
         updated: Updated
         visibility: Visibility
       empty: No repositories yet.
+      filters:
+        status: Status
+        visibility: Visibility
       new: New
       search_placeholder: Find a repository...
       sort:
@@ -1923,10 +1927,12 @@ en:
         pushed: Recently pushed
         updated: Recently updated
       status:
+        active: Active
         archived: Archived
       title: Repositories
       total: Total %{count}
       visibility:
+        all: All
         private: Private
         public: Public
     nav:

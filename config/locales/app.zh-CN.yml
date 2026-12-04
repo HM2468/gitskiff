@@ -530,6 +530,7 @@ zh-CN:
         notifications: 通知
         pull_requests: 合并请求
         repos: 仓库
+        resources: 我的资源
         settings: 账户设置
         teams: 团队
         tickets: 工作项
@@ -1742,6 +1743,9 @@ zh-CN:
         updated: 更新时间
         visibility: 可见性
       empty: 暂无仓库。
+      filters:
+        status: 状态
+        visibility: 可见性
       new: 新建
       search_placeholder: 搜索仓库...
       sort:
@@ -1750,10 +1754,12 @@ zh-CN:
         pushed: 最近推送
         updated: 最近更新
       status:
+        active: 未归档
         archived: 已归档
       title: 仓库
       total: 总计 %{count}
       visibility:
+        all: 全部
         private: 私有
         public: 公开
     nav:

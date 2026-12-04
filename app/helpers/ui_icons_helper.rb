@@ -3,6 +3,7 @@ module UiIconsHelper
     # navigation / repo
     repos:         'ri-git-repository-fill',
     repo:          'ri-git-repository-line',
+    resources:     'ri-stack-line',
     prs:           'ri-git-pull-request-fill',
     pr:            'ri-git-pull-request-line',
     pr_fill:       'ri-git-pull-request-fill',

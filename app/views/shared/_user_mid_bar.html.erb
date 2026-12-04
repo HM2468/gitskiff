@@ -35,43 +35,10 @@
     <% if mid_bar_scope == 'notifications' && @inbox %>
       <%= render 'inbox/mid_bar' %>
 
-    <% elsif mid_bar_scope == 'teams' %>
-      <% items = [
-        { sub: 'all',    label: t('users.mid_bar.teams.all'),    path: user_home_teams_path(user.username, sub: 'all') },
-        { sub: 'owner',  label: t('users.mid_bar.teams.owner'),  path: user_home_teams_path(user.username, sub: 'owner') },
-        { sub: 'member', label: t('users.mid_bar.teams.member'), path: user_home_teams_path(user.username, sub: 'member') },
-      ] %>
-      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all' %>
-
-    <% elsif mid_bar_scope == 'repos' %>
-      <%= render 'repos/overview', overview: @repo_overview if @repo_overview %>
-
-    <% elsif mid_bar_scope == 'pull_requests' && @filters %>
-      <%= render 'user_home/list_mid_bar', placeholder: t('users.mid_bar.pull_requests.search_placeholder'), groups: [
-            { title: t('users.mid_bar.sections.scope'), active: @scope,
-              items: [ [ 'created-by-me', :tickets_created ], [ 'review-by-me', :view ] ].map { |scope, icon|
-                { sub: scope, icon:, label: t("users.mid_bar.pull_requests.scopes.#{scope.underscore}"),
-                  path: home_list_path(scope:, status: nil) }
-              } },
-            { title: t('users.mid_bar.sections.status'), active: @status,
-              items: [ [ 'open', :pr ], [ 'merged', :prs ], [ 'closed', :close ], [ 'all', :list_ul ] ].map { |status, icon|
-                { sub: status, icon:, label: t("users.mid_bar.pull_requests.statuses.#{status}"),
-                  count: status == 'all' ? @counts.values.sum : @counts[status.to_sym], path: home_list_path(status:) }
-              } }
-          ] %>
-
-    <% elsif mid_bar_scope == 'tickets' && @filters %>
-      <%= render 'user_home/list_mid_bar', placeholder: t('users.mid_bar.tickets.search_placeholder'), groups: [
-            { title: t('users.mid_bar.sections.scope'), active: @scope,
-              items: [ [ 'created', :tickets_created ], [ 'collaborating', :people ] ].map { |scope, icon|
-                { sub: scope, icon:, label: t("users.mid_bar.tickets.scopes.#{scope}"), path: home_list_path(scope:, status: nil) }
-              } },
-            { title: t('users.mid_bar.sections.status'), active: @status,
-              items: [ [ 'unfinished', :ticket ], [ 'finished', :ticket_done ], [ 'all', :tickets_all ] ].map { |status, icon|
-                { sub: status, icon:, label: t("users.mid_bar.tickets.statuses.#{status}"),
-                  count: @status_counts[status], path: home_list_path(status:) }
-              } }
-          ] %>
+    <% elsif UserResources::TABS.include?(mid_bar_scope) %>
+      <%# The lists of the My resources tile: this navigation switches between
+          them; their filters are dropdowns in each list header %>
+      <%= render 'user_home/resources_nav', user: user, active: mid_bar_scope %>
 
     <% elsif mid_bar_scope == 'api_docs' && @api_tags %>
       <% tag_icons = { 'user' => :user, 'namespaces' => :namespace, 'repositories' => :repos, 'refs' => :branch, 'pull_requests' => :pr, 'repo_issues' => :issue, 'repo_wiki' => :wiki, 'tickets' => :ticket, 'knowledge_bases' => :kb_all, 'attachments' => :attachment } %>

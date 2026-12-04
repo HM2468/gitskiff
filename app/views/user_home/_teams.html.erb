@@ -1,9 +1,16 @@
 <%# The viewer's teams: cards with the team, the viewer's role in it and the
     member count (UserHomeController#teams: @my_memberships, @member_counts) %>
 <section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
-  <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
-    <h2 class="section-title"><%= t('home.dashboard.sidebar.teams') %></h2>
-    <span class="text-xs text-gray-500"><%= t('home.dashboard.teams.total', count: @teams.total_count) %></span>
+  <%# The header filter narrows the list to the teams the viewer created or
+      joined (UserHomeController#teams: @sub) %>
+  <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
+    <div class="flex items-baseline gap-2 mr-auto">
+      <h2 class="section-title"><%= t('home.dashboard.sidebar.teams') %></h2>
+      <span class="text-xs text-gray-500"><%= t('home.dashboard.teams.total', count: @teams.total_count) %></span>
+    </div>
+    <%= render 'repos/filter_dropdown',
+          options: %w[all owner member].map { |sub| [ sub, t("users.mid_bar.teams.#{sub}") ] },
+          selected: @sub, url_for: ->(value) { user_home_teams_path(current_user.username, sub: value) } %>
   </div>
 
   <% if @teams.any? %>

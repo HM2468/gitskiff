@@ -1,0 +1,18 @@
+<%#
+  The My resources navigation of the user mid bar: the four lists behind the
+  rail's My resources tile (UserResources::TABS).
+  locals:
+    user   - User whose lists these are
+    active - Key of the current list
+%>
+<% items = [
+  { sub: 'pull_requests', icon: :pr_fill, label: t('common.namespace_sidebar.user.pull_requests'),
+    path: user_home_pull_requests_path(user.username) },
+  { sub: 'tickets', icon_svg: :ticketfill, label: t('common.namespace_sidebar.user.tickets'),
+    path: user_home_tickets_path(user.username) },
+  { sub: 'repos', icon: :repos, label: t('common.namespace_sidebar.user.repos'),
+    path: user_home_repos_path(user.username) },
+  { sub: 'teams', icon: :team, label: t('common.namespace_sidebar.user.teams'),
+    path: user_home_teams_path(user.username) },
+] %>
+<%= render 'shared/team_mid_bar_nav', items: items, active_sub: active %>

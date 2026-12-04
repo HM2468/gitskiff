@@ -2,7 +2,8 @@
   locals:
     namespace_kind  - 'team' | 'user'
     namespace_path  - String, the :namespace param value
-    active_tab      - String, current active tab key (optional)
+    active_tab      - String, current active tab key (optional); an item with
+                      tabs: is selected on each of them
 %>
 
 <% if namespace_kind == 'team' %>
@@ -18,10 +19,9 @@
 <% else %>
   <% ns_items = [
     { tab: 'notifications',  icon: :notification,  label: t('common.namespace_sidebar.user.notifications'),   url: user_home_path(namespace_path) },
-    { tab: 'repos',          icon: :repos,          label: t('common.namespace_sidebar.user.repos'),          url: user_home_repos_path(namespace_path) },
-    { tab: 'pull_requests',  icon: :pr_fill,        label: t('common.namespace_sidebar.user.pull_requests'),  url: user_home_pull_requests_path(namespace_path) },
-    { tab: 'tickets',        icon: :ticket,         label: t('common.namespace_sidebar.user.tickets'),        url: user_home_tickets_path(namespace_path) },
-    { tab: 'teams',          icon: :team,           label: t('common.namespace_sidebar.user.teams'),          url: user_home_teams_path(namespace_path) },
+    # One tile for the pull request, ticket, repository and team lists (UserResources)
+    { tab: 'resources', tabs: UserResources::TABS, icon: :resources,
+      label: t('common.namespace_sidebar.user.resources'), url: user_home_pull_requests_path(namespace_path) },
     { tab: 'api_docs',       icon: :api_docs,       label: t('common.namespace_sidebar.user.api_docs'),       url: user_home_api_docs_path(namespace_path) },
     { tab: 'manual',         icon: :manual,          label: t('common.namespace_sidebar.user.manual'),         url: user_home_manual_path(namespace_path) },
     { tab: 'settings',       icon: :settings_fill,  label: t('common.namespace_sidebar.user.settings'),       url: user_home_settings_path(namespace_path) },
@@ -41,7 +41,7 @@
       fade %>
   <nav class="space-y-4 px-2">
     <% ns_items.each do |item| %>
-      <% is_active = active_tab == item[:tab] %>
+      <% is_active = active_tab == item[:tab] || Array(item[:tabs]).include?(active_tab) %>
       <% item_url = item[:url] %>
       <% if item_url %>
         <%= link_to item_url,
