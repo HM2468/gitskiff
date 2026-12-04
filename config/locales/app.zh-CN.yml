@@ -958,7 +958,7 @@ zh-CN:
         member_count:
           one: "%{count} 名成员"
           other: "%{count} 名成员"
-        total: 共 %{count} 个
+        total: '总计: %{count}'
       tickets:
         sort:
           default: 默认排序
@@ -3236,10 +3236,6 @@ zh-CN:
       sections:
         scope: 范围
         status: 状态
-      teams:
-        all: 全部团队
-        member: 我加入的
-        owner: 我创建的
       tickets:
         scopes:
           collaborating: 我协作的

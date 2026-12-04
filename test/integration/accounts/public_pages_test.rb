@@ -193,7 +193,7 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
 
   # --- user home -----------------------------------------------------------
 
-  def test_home_teams_lists_own_teams_by_role
+  def test_home_teams_lists_own_teams
     owned = IntegrationTests::Fixtures.create_team('itest-profile-owned')
     team
     sign_in owner
@@ -202,13 +202,6 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     assert_includes response.body, team.name
     refute_includes response.body, owned.name, 'teams the user is not in are not listed'
-
-    get "/#{owner.username}/home/teams", params: { sub: 'owner' }
-    assert_response :success
-    refute_includes response.body, team.name, 'a developer does not own the team'
-
-    get "/#{owner.username}/home/teams", params: { sub: 'member' }
-    assert_includes response.body, team.name
   end
 
   # Repo names listed in the repo table (the sidebar may name repos too)

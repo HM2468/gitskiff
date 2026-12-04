@@ -7,13 +7,7 @@ class UserHomeController < ApplicationController
   helper_method :home_list_path
 
   def teams
-    @sub = params[:sub].presence_in(%w[owner member]) || 'all'
-    @teams = case @sub
-             when 'owner'  then current_user.teams.where(owner_id: current_user.id)
-             when 'member' then current_user.teams.where.not(owner_id: current_user.id)
-             else               current_user.teams
-             end
-    @teams = @teams.reorder(updated_at: :desc).page(page_param).per(per_page_param)
+    @teams = current_user.teams.reorder(updated_at: :desc).page(page_param).per(per_page_param)
 
     # The cards show each team's member count and the viewer's own role in
     # it: one grouped count and one membership lookup for the whole page

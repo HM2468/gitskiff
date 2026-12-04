@@ -1048,7 +1048,7 @@ en:
         member_count:
           one: "%{count} member"
           other: "%{count} members"
-        total: "%{count} total"
+        total: 'Total: %{count}'
       tickets:
         sort:
           default: Default order
@@ -3568,10 +3568,6 @@ en:
       sections:
         scope: Scope
         status: Status
-      teams:
-        all: All Teams
-        member: Member
-        owner: Owner
       tickets:
         scopes:
           collaborating: Collaborating
