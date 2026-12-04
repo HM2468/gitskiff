@@ -1,18 +1,31 @@
+<%# The viewer's teams: cards with the team, the viewer's role in it and the
+    member count (UserHomeController#teams: @my_memberships, @member_counts) %>
 <section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
   <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
     <h2 class="section-title"><%= t('home.dashboard.sidebar.teams') %></h2>
-    <span class="text-xs text-gray-500"><%= @teams.total_count %> total</span>
+    <span class="text-xs text-gray-500"><%= t('home.dashboard.teams.total', count: @teams.total_count) %></span>
   </div>
 
   <% if @teams.any? %>
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 p-5">
       <% @teams.each do |team| %>
+        <% membership = @my_memberships[team.id] %>
         <%= link_to team_home_path(team.complete_path.presence || team.path),
-              class: 'border border-gray-200 rounded-lg p-4 hover:bg-gray-50 hover:border-blue-300 transition-colors flex items-center gap-3' do %>
-          <%= render 'shared/avatar', subject: team, size: :md %>
-          <div class="min-w-0">
-            <p class="text-sm font-medium text-gray-900 truncate"><%= team.name %></p>
-            <p class="text-xs text-gray-500 truncate">/<%= team.path %></p>
+              class: 'border border-gray-200 rounded-lg p-4 hover:bg-gray-50 hover:border-blue-300 transition-colors flex flex-col gap-3' do %>
+          <div class="flex items-center gap-3">
+            <%= render 'shared/avatar', subject: team, size: :md %>
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-gray-900 truncate" title="<%= team.name %>"><%= team.name %></p>
+              <p class="text-xs text-gray-500 truncate" title="/<%= team.path %>">/<%= team.path %></p>
+            </div>
+          </div>
+          <%# Role badge left, member count right; the count drops under a long role name %>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <%= team_role_badge(membership&.team_role) if membership %>
+            <span class="ml-auto inline-flex items-center gap-1 text-xs text-gray-500">
+              <%= remix_icon(:people, extra_class: 'text-sm') %>
+              <%= t('home.dashboard.teams.member_count', count: @member_counts.fetch(team.id, 0)) %>
+            </span>
           </div>
         <% end %>
       <% end %>

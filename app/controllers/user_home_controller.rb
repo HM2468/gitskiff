@@ -14,6 +14,12 @@ class UserHomeController < ApplicationController
              else               current_user.teams
              end
     @teams = @teams.reorder(updated_at: :desc).page(page_param).per(per_page_param)
+
+    # The cards show each team's member count and the viewer's own role in
+    # it: one grouped count and one membership lookup for the whole page
+    team_ids         = @teams.map(&:id)
+    @member_counts   = TeamMember.where(team_id: team_ids).group(:team_id).count
+    @my_memberships  = current_user.team_members.where(team_id: team_ids).includes(:team_role).index_by(&:team_id)
   end
 
   def repos

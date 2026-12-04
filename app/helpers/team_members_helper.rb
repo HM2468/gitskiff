@@ -15,7 +15,7 @@ module TeamMembersHelper
   def team_role_badge(role)
     return tag.span('-', class: 'text-gray-400') unless role
 
-    tag.span(role.name, class: "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset #{team_role_style(role).first}")
+    tag.span(team_role_display_name(role), class: "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset #{team_role_style(role).first}")
   end
 
   def team_role_dot_class(role)

@@ -1043,6 +1043,11 @@ en:
         pull_requests: Pull Requests
         teams: Teams
         tickets: Tickets
+      teams:
+        member_count:
+          one: "%{count} member"
+          other: "%{count} members"
+        total: "%{count} total"
       tickets:
         sort:
           default: Default order

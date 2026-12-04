@@ -953,6 +953,11 @@ zh-CN:
         pull_requests: 合并请求
         teams: 团队
         tickets: 工作项
+      teams:
+        member_count:
+          one: "%{count} 名成员"
+          other: "%{count} 名成员"
+        total: 共 %{count} 个
       tickets:
         sort:
           default: 默认排序
