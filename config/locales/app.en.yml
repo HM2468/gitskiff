@@ -1804,21 +1804,38 @@ en:
       unknown_date: Unknown date
       view_all_users: View commits for all users
     compare:
+      ahead: "%{count} ahead"
+      behind: "%{count} behind"
+      branches_ahead: Branches ahead of %{base}
       commits_heading: Commits %{count}
+      contained_desc: Compare lists the commits that are in the compare ref but not
+        in the base ref, so there is nothing to show in this direction. Swap the two
+        to see the commits that are in %{from} but not in %{to}.
+      contained_title: Every commit in %{to} is already in %{from}
       exit_fullscreen: Exit fullscreen
       files_changed: Files changed %{count}
       from_label: Base
       fullscreen: Fullscreen
-      identical: Refs are identical
-      identical_desc: "%{from} and %{to} point to the same commit — there is nothing
-        to compare."
       no_changes: No changes found
       no_changes_desc: There are no file differences between these two references.
+      no_suggestions: No other branch is ahead of %{base}. Pick any branch or tag
+        in the selectors above.
       pick_base: Switch base ref
       pick_compare: Switch compare ref
+      same_desc: Compare lists the commits that are in the compare ref but not in
+        the base ref, together with the file changes they introduce. Switch either
+        side to another branch or tag.
+      same_title: Both refs point to the same commit
       show_all_files: Show all files
       swap: Swap base and compare
       to_label: Compare
+      unchanged_desc:
+        one: "%{to} has %{count} commit that is not in %{from}, but it leaves the
+          file contents unchanged."
+        other: "%{to} has %{count} commits that are not in %{from}, but they leave
+          the file contents unchanged."
+      unchanged_title: No file changes in %{to} compared with %{from}
+      view_all_branches: View all branches
     contributors:
       commits_count: 'Commits: %{count}'
       no_contributors: No contributors found

@@ -167,7 +167,9 @@
       <%# Compare stats %>
       <div class="flex items-center gap-3 text-sm">
         <% if @commit_count %>
-          <% compare_base = repo_compare_path(params[:namespace], params[:repo_path], "#{@compare_branch}...#{@base_branch}") %>
+          <%# The compare page takes base...head (the source branch's changes
+              against the target), the same order as the PR's own diff %>
+          <% compare_base = repo_compare_path(params[:namespace], params[:repo_path], "#{@base_branch}...#{@compare_branch}") %>
           <%= link_to "#{compare_base}#tab=commits",
                       class: "btn btn-sm btn-tint tooltip-wrap" do %>
             <%= remix_icon(:commit, extra_class: 'text-sm flex-shrink-0') %>
@@ -190,7 +192,7 @@
               disabled: !@pull_request.can_be_created,
               class: 'btn btn-md btn-primary' %>
         <%= link_to t('common.cancel'),
-                    repo_compare_path(params[:namespace], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
+                    repo_compare_path(params[:namespace], params[:repo_path], "#{@base_branch}...#{@compare_branch}"),
                     class: "btn btn-md btn-secondary" %>
       </div>
     </div>

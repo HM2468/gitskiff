@@ -1,0 +1,33 @@
+<%# The compare page's landing: the two refs give nothing to show. Instead of
+    a dead end the card names the case at hand — the same commit, a compare
+    ref the base already contains, or commits that change no file — while
+    spelling out the direction of a comparison (the commits the compare ref
+    has and the base lacks), then offers starting points
+    (diffs/_compare_suggestions).
+    locals: compare (the Git::CompareService result), from, to (the two refs),
+    total_commits (commits in to that from lacks), suggestions, owner,
+    repo_path %>
+<%
+  if compare.same?
+    state_title       = t('repos.compare.same_title')
+    state_description = t('repos.compare.same_desc')
+  elsif total_commits.zero?
+    # An ancestor of the base: the compare ref has no commit the base lacks
+    state_title       = t('repos.compare.contained_title', from: from, to: to)
+    state_description = t('repos.compare.contained_desc', from: from, to: to)
+  else
+    # Commits the base lacks, but together they change no file
+    state_title       = t('repos.compare.unchanged_title', from: from, to: to)
+    state_description = t('repos.compare.unchanged_desc', from: from, to: to, count: total_commits)
+  end
+%>
+<%# The card spans the page's maximum width (diffs/compare); its padding
+    keeps the full-width branch list off the card's edge. %>
+<section class="rounded-xl border border-gray-200 bg-white px-6 shadow-sm sm:px-8">
+  <%= render 'shared/empty_state',
+         icon:       :compare,
+         icon_class: 'rounded-full bg-(--color-primary-subtle) text-(--color-primary) text-2xl',
+         title:      state_title,
+         description: state_description,
+         content:    capture { render 'diffs/compare_suggestions', suggestions: suggestions, base: from, owner: owner, repo_path: repo_path } %>
+</section>

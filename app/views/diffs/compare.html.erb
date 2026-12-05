@@ -4,6 +4,9 @@
 
 <% compare_base = "/#{params[:namespace]}/#{params[:repo_path]}/compare/" %>
 
+<%# The ref selectors read like the URL (base...head, the order
+    CompareService takes): the base ref on the left, the compared ref on the
+    right; the swap exchanges the two. %>
 <% content_for :code_page_actions do %>
   <%= render 'shared/ref_selector',
         branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
@@ -11,11 +14,12 @@
         current_ref:    @from,
         default_branch: @repo.default_branch,
         title:          t('repos.compare.pick_base'),
-        trigger_label:  t('repos.compare.to_label'),
+        trigger_label:  t('repos.compare.from_label'),
         url_template:   "#{compare_base}{ref}...#{ERB::Util.url_encode(@to)}" %>
 
   <%= link_to "#{compare_base}#{ERB::Util.url_encode(@to)}...#{ERB::Util.url_encode(@from)}",
-        class: 'btn btn-secondary tooltip-wrap w-8 h-8 p-0 rounded-full flex-shrink-0 border-0' do %>
+        class: 'btn-icon btn-icon-md btn-icon-outline tooltip-wrap flex-shrink-0',
+        aria: { label: t('repos.compare.swap') } do %>
     <%= remix_icon(:swap, extra_class: 'text-base') %>
     <span class="tooltip-tip tooltip-tip--below"><%= t('repos.compare.swap') %></span>
   <% end %>
@@ -26,7 +30,7 @@
         current_ref:    @to,
         default_branch: @repo.default_branch,
         title:          t('repos.compare.pick_compare'),
-        trigger_label:  t('repos.compare.from_label'),
+        trigger_label:  t('repos.compare.to_label'),
         url_template:   "#{compare_base}#{ERB::Util.url_encode(@from)}...{ref}",
         align:          :right %>
 
@@ -41,17 +45,20 @@
 <div class="px-6 pt-3 pb-6">
 
   <% if @compare.same? || @diff_files.empty? %>
-    <% if @compare.same? %>
-      <%= render 'shared/empty_state',
-                 icon: :compare,
-                 title: t('repos.compare.identical'),
-                 description: t('repos.compare.identical_desc', from: @from, to: @to) %>
-    <% else %>
-      <%= render 'shared/empty_state',
-                 icon: :compare,
-                 title: t('repos.compare.no_changes'),
-                 description: t('repos.compare.no_changes_desc') %>
-    <% end %>
+    <%# Nothing to show: the landing explains which ref lacks the other's
+        commits and offers the branches ahead of the base instead
+        (diffs/_compare_start). It takes the page's maximum width, like the
+        diff browser does when there is something to show. %>
+    <div class="mx-auto mt-6 max-w-7xl">
+      <%= render 'diffs/compare_start',
+            compare:       @compare,
+            from:          @from,
+            to:            @to,
+            total_commits: @total_commits,
+            suggestions:   @suggestions,
+            owner:         params[:namespace],
+            repo_path:     params[:repo_path] %>
+    </div>
 
   <% else %>
     <%= render 'shared/diffs/browser',

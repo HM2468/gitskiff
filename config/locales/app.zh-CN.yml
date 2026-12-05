@@ -1639,20 +1639,32 @@ zh-CN:
       unknown_date: 未知日期
       view_all_users: 查看所有用户的提交
     compare:
+      ahead: 领先 %{count}
+      behind: 落后 %{count}
+      branches_ahead: 领先 %{base} 的分支
       commits_heading: 提交 %{count}
+      contained_desc: 对比列出的是「对比」引用有、「基础」引用没有的提交，这个方向没有可显示的内容。互换两侧即可查看 %{from} 有而 %{to}
+        没有的提交。
+      contained_title: "%{to} 的提交已全部包含在 %{from} 中"
       exit_fullscreen: 退出全屏
       files_changed: 变更文件 %{count}
       from_label: 基础
       fullscreen: 全屏
-      identical: 引用相同
-      identical_desc: "%{from} 和 %{to} 指向同一个提交，无差异可对比。"
       no_changes: 没有变更
       no_changes_desc: 这两个引用之间没有文件差异。
-      pick_base: 切换基准点
-      pick_compare: 切换对比点
+      no_suggestions: 没有领先 %{base} 的其他分支。请在上方的选择器中选择任意分支或标签。
+      pick_base: 切换基础引用
+      pick_compare: 切换对比引用
+      same_desc: 对比列出的是「对比」引用有、「基础」引用没有的提交及其文件变更。将任一侧换成其他分支或标签即可开始对比。
+      same_title: 两侧引用指向同一个提交
       show_all_files: 显示全部文件
-      swap: 互换来源和目标
+      swap: 互换基础和对比
       to_label: 对比
+      unchanged_desc:
+        one: "%{to} 有 %{count} 个 %{from} 没有的提交，但没有改变文件内容。"
+        other: "%{to} 有 %{count} 个 %{from} 没有的提交，但没有改变文件内容。"
+      unchanged_title: "%{to} 相对 %{from} 没有文件变更"
+      view_all_branches: 查看所有分支
     contributors:
       commits_count: 提交数：%{count}
       no_contributors: 暂无贡献者

@@ -1,13 +1,13 @@
 <%# app/views/shared/_empty_state.html.erb %>
 <%# Usage: render 'shared/empty_state', title: t('common.empty_state.default_title'), icon: :inbox, icon_asset: 'icons/example.svg', description: '...', action_text: '...', action_path: new_xxx_path %>
-<%# Extras: hidden (start hidden), data (wrapper data attrs), button (pre-rendered action button), code_block (pre-rendered shared/code_block, usually extra_class: 'w-full' to span the description), notice (info banner text) %>
+<%# Extras: hidden (start hidden), data (wrapper data attrs), button (pre-rendered action button), code_block (pre-rendered shared/code_block, usually extra_class: 'w-full' to span the description), notice (info banner text), content (pre-rendered block under the description that spans the whole width while the description keeps a readable measure, e.g. a list of starting points), icon_class (classes replacing the icon wrapper's default text-5xl text-gray-300) %>
 <%= tag.div class: ['flex flex-col items-center justify-center py-16 text-center',
                     ('hidden' if local_assigns[:hidden])],
             data: local_assigns[:data] do %>
   <% if local_assigns[:icon_asset] %>
     <div class="mb-4 flex h-12 w-12 items-center justify-center text-gray-300"><%= inline_svg_asset(icon_asset, size: 48) %></div>
   <% elsif local_assigns[:icon] %>
-    <div class="mb-4 flex h-12 w-12 items-center justify-center text-5xl leading-none text-gray-300"><%= remix_icon(icon, extra_class: 'leading-none') %></div>
+    <div class="mb-4 flex h-12 w-12 items-center justify-center leading-none <%= local_assigns[:icon_class] || 'text-5xl text-gray-300' %>"><%= remix_icon(icon, extra_class: 'leading-none') %></div>
   <% else %>
     <svg class="mb-4 h-12 w-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -15,10 +15,12 @@
     </svg>
   <% end %>
   <h3 class="mb-1 text-base font-medium leading-6 text-gray-700"><%= local_assigns[:title] || t('common.empty_state.default_title') %></h3>
-  <%# Shrink-wrap description + code so the code block spans the description width. %>
-  <div class="w-fit max-w-full">
+  <%# Shrink-wrap description + code so the code block spans the description
+      width; with a content block the wrapper spans the whole width instead:
+      the description keeps a readable measure and the block fills the rest. %>
+  <div class="<%= local_assigns[:content] ? 'w-full' : 'w-fit max-w-full' %>">
     <% if local_assigns[:description] %>
-      <p class="text-sm text-gray-500 mb-4"><%= description %></p>
+      <p class="text-sm text-gray-500 mb-4 <%= 'mx-auto max-w-2xl' if local_assigns[:content] %>"><%= description %></p>
     <% end %>
     <% if local_assigns[:notice] %>
       <%= render 'shared/info_banner', message: notice, extra_class: 'mt-4 mb-4 text-left' %>
@@ -26,6 +28,9 @@
     <%# text-left: the wrapper centers everything; terminal lines stay flush left %>
     <% if local_assigns[:code_block] %>
       <div class="w-full text-left"><%= code_block %></div>
+    <% end %>
+    <% if local_assigns[:content] %>
+      <div class="w-full"><%= content %></div>
     <% end %>
   </div>
   <% if local_assigns[:action_text] && local_assigns[:action_path] %>
