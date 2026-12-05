@@ -16,6 +16,9 @@
         title:          t('repos.show.branch_switcher.switch_title'),
         trigger_class:  'flex h-(--control-height) items-center gap-1.5 text-sm font-medium form-input-borderless rounded-md px-3 min-w-36' %>
 
+  <%# Ref counts read as label then number (like a stat row), so the label is
+      a plain plural noun in every locale — no singular / plural agreement
+      and no measure word to translate around the number. %>
   <div class="flex items-center gap-4">
     <%= link_to repo_compare_path(params[:namespace], params[:repo_path], "#{ref}...#{ref}"),
           class: 'flex items-center gap-1 text-gray-700 hover:text-(--color-primary) hover:underline' do %>
@@ -25,26 +28,26 @@
     <%= link_to repo_commits_path(params[:namespace], params[:repo_path], ref: ref),
           class: 'flex items-center gap-1 text-gray-700 hover:text-(--color-primary) hover:underline' do %>
       <%= remix_icon(:commit, extra_class: 'text-gray-500') %>
-      <strong><%= summary[:commits_count] %></strong>
       <span class="text-gray-500"><%= t('repos.show.commits') %></span>
+      <strong><%= summary[:commits_count] %></strong>
     <% end %>
     <%= link_to repo_branches_path(params[:namespace], params[:repo_path]),
           class: 'flex items-center gap-1 text-gray-700 hover:text-(--color-primary) hover:underline' do %>
       <%= remix_icon(:branch, extra_class: 'text-gray-500') %>
-      <strong><%= summary[:branches_count] %></strong>
       <span class="text-gray-500"><%= t('repos.show.branches') %></span>
+      <strong><%= summary[:branches_count] %></strong>
     <% end %>
     <%= link_to repo_tags_path(params[:namespace], params[:repo_path]),
           class: 'flex items-center gap-1 text-gray-700 hover:text-(--color-primary) hover:underline' do %>
       <%= remix_icon(:tag, extra_class: 'text-gray-500') %>
-      <strong><%= summary[:tags_count] %></strong>
       <span class="text-gray-500"><%= t('repos.show.tags') %></span>
+      <strong><%= summary[:tags_count] %></strong>
     <% end %>
     <%= link_to repo_releases_path(params[:namespace], params[:repo_path]),
           class: 'flex items-center gap-1 text-gray-700 hover:text-(--color-primary) hover:underline' do %>
       <%= remix_icon(:release, extra_class: 'text-gray-500') %>
-      <strong><%= summary[:releases_count] %></strong>
       <span class="text-gray-500"><%= t('repos.show.releases') %></span>
+      <strong><%= summary[:releases_count] %></strong>
     <% end %>
   </div>
 
