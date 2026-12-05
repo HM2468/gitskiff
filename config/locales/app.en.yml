@@ -1910,13 +1910,17 @@ en:
       clear_search: Clear search
       columns:
         activity: Activity
+        my_role: My role
         name: Repository
         updated: Updated
         visibility: Visibility
       empty: No repositories yet.
       filters:
+        my_role: My role
         status: Status
         visibility: Visibility
+      my_role:
+        all: All roles
       new: New
       search_placeholder: Find a repository...
       sort:

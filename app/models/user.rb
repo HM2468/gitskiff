@@ -549,6 +549,18 @@ class User < ActiveRecord::Base
     @repo_access_level[repo.id] ||= compute_repo_access_level(repo)
   end
 
+  # The same level for many repositories at once ({ repo_id => level }) —
+  # list pages: the explicit grants are read in one query instead of one per
+  # repository.
+  def repo_access_levels(repos)
+    repos = repos.to_a
+    # pluck returns the enum key ("owner"); the rule below works on the integer
+    grants = RepoMember.where(user_id: id, repo_id: repos.map(&:id))
+                       .pluck(:repo_id, :access_level).to_h
+                       .transform_values { |level| RepoMember.access_levels.fetch(level) }
+    repos.to_h { |repo| [ repo.id, compute_repo_access_level(repo, grants[repo.id].to_i) ] }
+  end
+
   # True if the user can read the repo.
   def can_read_repo?(repo)
     return true if repo.visibility_public?
@@ -576,7 +588,9 @@ class User < ActiveRecord::Base
     repo_access_level(repo) >= RepoMember::OWNER
   end
 
-  def compute_repo_access_level(repo)
+  # member_level: the explicit repo_members level, already looked up (its
+  # own query when given a single repository)
+  def compute_repo_access_level(repo, member_level = repo_member_level(repo))
     # A member locked by the team is a stranger to its repositories: no role,
     # no grant — only what a public repository gives every signed-in user
     if repo.team_scoped? && locked_team_member?(repo.team)
@@ -584,15 +598,22 @@ class User < ActiveRecord::Base
     end
     return RepoMember::OWNER if admin?
     # Transitional fallback until owner backfill has proven stable; remove afterwards.
-    return RepoMember::OWNER if repo.owner == self
+    return RepoMember::OWNER if repo_owner_id(repo) == id
 
     # No role for a non-member of the team (outside collaborators, visitors of a public repository)
-    levels = [ repo_member_level(repo) ]
+    levels = [ member_level ]
     levels << repo_role(repo)&.repo_access_level.to_i if repo.team_scoped?
     levels << RepoMember::READER if repo.visibility_public?
     levels.max
   end
   private :compute_repo_access_level
+
+  # Repo#owner (the namespace owner, else the creator) by id — a list checks
+  # it per row, without loading the user
+  def repo_owner_id(repo)
+    repo.namespace ? repo.namespace.owner_id : repo.creator_id
+  end
+  private :repo_owner_id
 
   # True when the user is a member of the team but locked by it
   def locked_team_member?(team)

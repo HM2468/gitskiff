@@ -43,7 +43,7 @@ module TeamSettingsHelper
   # Only the name of the repository tier a team role holds, No access
   # included
   def team_role_repo_level_label(role)
-    t("repos.settings.members.access_levels.#{RepoMember.access_levels.key(team_role_repo_level(role))}")
+    repo_access_level_label(team_role_repo_level(role))
   end
 
   # Team template settings: ticket templates are addressed by ticket type,

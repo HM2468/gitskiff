@@ -4,11 +4,14 @@
     options     - Array of [value, label] or [value, label, count]
     selected    - Current value ('' / nil when unset)
     url_for     - Lambda(value) -> URL with that value applied
-    placeholder - Trigger label while no value is selected (optional)
+    placeholder - Trigger label while no value is selected (optional; without
+                  it the all option — the blank value — leaves the trigger at
+                  the filter's name, which means the same)
     label       - Filter name in front of the value on the trigger, e.g. "Status" (optional)
 %>
 <% current = options.find { |option| option.first.to_s == selected.to_s } %>
-<% value_text = current ? [ current[1], current[2] ].compact.join(' · ') : local_assigns[:placeholder] %>
+<% spell_out = current && (current.first.to_s.present? || local_assigns[:placeholder].present?) %>
+<% value_text = spell_out ? [ current[1], current[2] ].compact.join(' · ') : local_assigns[:placeholder] %>
 <div class="relative" data-controller="dropdown">
   <button type="button" class="form-input form-input-borderless flex min-w-32 items-center justify-between gap-2 cursor-pointer"
           data-action="click->dropdown#toggle">

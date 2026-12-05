@@ -29,6 +29,7 @@ module Repos
       repos = filter_by_query(repos)
       repos = filter_by_type(repos)
       repos = filter_by_status(repos)
+      repos = filter_by_role(repos)
       repos = sort(repos)
       repos.page(page).per(per_page)
     end
@@ -36,6 +37,13 @@ module Repos
     # Unfiltered, unpaginated repo scope (used for namespace-level overview stats).
     def base_scope
       @base_scope ||= namespace.is_a?(Team) ? load_team_repos(namespace) : personal_repos
+    end
+
+    # { repo_id => the viewer's effective RepoMember level } over the base
+    # scope — the team list's My role column, filter and option counts (the
+    # level is computed per repository, User#repo_access_levels)
+    def repo_roles
+      @repo_roles ||= current_user.repo_access_levels(base_scope.includes(:team, :namespace))
     end
 
     private
@@ -59,6 +67,15 @@ module Repos
       when 'archived' then repos.archived
       else repos
       end
+    end
+
+    # The viewer's role is not a column: keep the repositories holding the
+    # requested level (a RepoMember key, e.g. "maintainer")
+    def filter_by_role(repos)
+      level = RepoMember.access_levels[params[:role].to_s]
+      return repos unless level&.positive?
+
+      repos.where(id: repo_roles.select { |_id, held| held == level }.keys)
     end
 
     def sort(repos)

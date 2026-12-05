@@ -1737,13 +1737,17 @@ zh-CN:
       clear_search: 清除搜索
       columns:
         activity: 更新动态
+        my_role: 我的角色
         name: 仓库
         updated: 更新时间
         visibility: 可见性
       empty: 暂无仓库。
       filters:
+        my_role: 我的角色
         status: 状态
         visibility: 可见性
+      my_role:
+        all: 全部角色
       new: 新建
       search_placeholder: 搜索仓库...
       sort:

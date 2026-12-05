@@ -4,5 +4,5 @@
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <%= render 'repos/repo_table', repos: @repos, push_sparklines: @push_sparklines,
         new_repo_url: new_repo_path(namespace_path: current_user.namespace&.complete_path),
-        filter_counts: @repo_counts %>
+        visibility_counts: @repo_counts, status_counts: @repo_counts %>
 </main>

@@ -13,6 +13,26 @@ module ReposHelper
     repo.team_scoped? ? t('repos.nav.tickets') : t('repos.nav.issues')
   end
 
+  # Name of a repository access level (a RepoMember level integer, as
+  # User#repo_access_level and TeamRole#repo_access_level hold it)
+  def repo_access_level_label(level)
+    t("repos.settings.members.access_levels.#{RepoMember.access_levels.key(level)}")
+  end
+
+  # Options of the repo list's My role filter ([value, label, count]) out of
+  # { RepoMember level => count }: every repository first, then the roles the
+  # viewer holds, highest first. The level selected in the URL stays listed
+  # when no repository holds it any more, so the trigger keeps showing the
+  # active filter
+  def repo_role_filter_options(role_counts, selected: nil)
+    levels = (role_counts.keys | [ RepoMember.access_levels[selected.to_s] ]).compact
+                        .reject { |level| level <= RepoMember::NO_ACCESS }
+                        .sort_by { |level| -level }
+    every = [ '', t('repos.list.my_role.all'), role_counts.values.sum ]
+    held  = levels.map { |level| [ RepoMember.access_levels.key(level), repo_access_level_label(level), role_counts[level].to_i ] }
+    [ every, *held ]
+  end
+
   def repo_nav_tab_class(tab)
     active = case tab
              when :code          then %w[repos trees blobs branches commits tags diffs releases].include?(controller_name)
