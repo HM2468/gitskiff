@@ -25,9 +25,8 @@
     <% if local_assigns[:notice] %>
       <%= render 'shared/info_banner', message: notice, extra_class: 'mt-4 mb-4 text-left' %>
     <% end %>
-    <%# text-left: the wrapper centers everything; terminal lines stay flush left %>
     <% if local_assigns[:code_block] %>
-      <div class="w-full text-left"><%= code_block %></div>
+      <div class="w-full"><%= code_block %></div>
     <% end %>
     <% if local_assigns[:content] %>
       <div class="w-full"><%= content %></div>

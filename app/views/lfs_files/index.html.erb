@@ -114,12 +114,15 @@
         with the same command / string highlights. %>
     <% lfs_setup_script = capture do %><span class="code-block-cmd">git lfs install</span>
 <span class="code-block-cmd">git lfs track</span> <span class="code-block-str">"*.zip"</span>
-<span class="code-block-cmd">git add</span> .gitattributes<% end %>
+<span class="code-block-cmd">git add</span> <span class="code-block-arg">.gitattributes</span><% end %>
+    <%# Passed as content rather than code_block so the block gets its own
+        measure (max-w-2xl, about twice the description's width) instead of
+        shrinking to the description. %>
     <%= render 'shared/empty_state',
-          icon_asset: 'icons/git-lfs.svg',
+          icon_asset: 'icons/git-lfs-color.svg',
           title: t('repos.lfs_files.empty'),
           description: t('repos.lfs_files.empty_help'),
-          code_block: render('shared/code_block', body: lfs_setup_script, extra_class: 'w-full') %>
+          content: render('shared/code_block', body: lfs_setup_script, extra_class: 'mx-auto w-full max-w-2xl') %>
   <% end %>
 
 </div>

@@ -147,9 +147,13 @@
   .code-block-dot--amber { @apply bg-amber-400; }
   .code-block-dot--green { @apply bg-green-400; }
   .code-block-label { @apply ml-2 font-mono text-xs text-gray-400; }
-  .code-block-body { @apply overflow-x-auto rounded-b-lg px-4 py-3.5; }
+  /* text-left: the block may sit in a centered empty state; terminal
+     lines stay flush left whatever the surrounding alignment */
+  .code-block-body { @apply overflow-x-auto rounded-b-lg px-4 py-3.5 text-left; }
   .code-block-body pre { @apply m-0 font-mono text-code text-gray-200; white-space: pre; }
-  .code-block-cmd { @apply font-medium text-gray-50; }
+  /* Hand-marked snippet roles: command words take the function color so
+     they stand out from plain text and from sky arguments / green strings */
+  .code-block-cmd { @apply font-medium text-(--syn-function); }
   .code-block-arg { @apply text-sky-300; }
   .code-block-str { @apply text-green-300; }
 
