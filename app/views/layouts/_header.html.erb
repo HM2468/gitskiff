@@ -1,7 +1,11 @@
 <%# app/views/layouts/_header.html.erb %>
 <nav id="gs-header" class="gs-surface-bar sticky top-0 z-40 border-b">
   <%# .gs-header-grid (chrome.css) places the four slots: identity, context,
-      the repository tabs (repo pages) and the account controls. %>
+      the repository tabs (repo pages) and the controls — on repo pages the
+      repository's status chips, then the account controls. %>
+  <%# The repository of a repo page (the repo layout passes it): its breadcrumb
+      and tabs fill the context, its status chips open the controls. %>
+  <% _header_repo = local_assigns[:repo] if local_assigns[:repo]&.persisted? && local_assigns[:repo].namespace.present? %>
   <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> gs-header-grid">
     <% if current_namespace_kind.present? && current_user %>
       <%# On /:namespace/* pages — replace logo+brand with namespace switcher dropdown %>
@@ -26,7 +30,9 @@
                 data-action="click->dropdown#toggle click->namespace-switcher#load"
                 class="gs-header-control flex items-center gap-2 min-w-0 text-sm rounded-md px-2 py-1.5 transition-colors">
           <%= render 'layouts/header_namespace_avatar', subject: _ns_subject %>
-          <span class="text-base font-semibold leading-none text-(--app-header-fg) truncate max-w-40"><%= _ns_name %></span>
+          <%# A compact switcher label (text-sm): the page's own title — the
+              repository breadcrumb or the namespace tab label — leads. %>
+          <span class="text-sm font-semibold leading-none text-(--app-header-fg) truncate max-w-40"><%= _ns_name %></span>
           <%# Tooltip wraps only the caret so it shows when hovering the icon,
               not the whole trigger. Size + color come from .dropdown-caret. %>
           <span class="tooltip-wrap inline-flex">
@@ -55,8 +61,8 @@
       <% end %>
     <% end %>
 
-    <% if local_assigns[:repo]&.persisted? && local_assigns[:repo].namespace.present? %>
-      <% _repo = local_assigns[:repo] %>
+    <% if _header_repo %>
+      <% _repo = _header_repo %>
       <div class="gs-header-context flex items-center gap-1 text-base min-w-0">
         <% _ns = _repo.namespace
            _ns_path = _ns.kind == 'team' ? team_home_path(_ns.complete_path.presence || _ns.path)
@@ -92,32 +98,19 @@
             </div>
           </div>
         </div>
-        <span class="text-xs text-(--app-header-fg-faint) border border-(--app-header-badge-border) rounded px-1.5 py-0.5 ml-1 flex-shrink-0">
-          <%= t("layouts.header.visibility.#{_repo.visibility}") %>
-        </span>
-        <%# The viewer's role here, beside the visibility and in its look: it
-            opens the manual's roles page on this repository's kind with the
-            role highlighted (new tab). Below md only the icon shows; the
-            tooltip names the role. %>
-        <% if (_role = repo_role_key(_repo)) %>
-          <% _role_name = t("repos.settings.members.access_levels.#{_role}") %>
-          <%= link_to manual_path_for(:repo_roles, repo: ('personal' unless _repo.team_scoped?), role: _role),
-                target: '_blank', rel: 'noopener', data: { header_repo_role: _role },
-                aria: { label: t('layouts.header.repo_role', role: _role_name) },
-                class: 'tooltip-wrap inline-flex flex-shrink-0 items-center gap-1 rounded border border-(--app-header-badge-border) px-1.5 py-0.5 ml-1 text-xs text-(--app-header-fg-faint) hover:text-(--app-header-link-hover)' do %>
-            <%= remix_icon(:setting_roles, extra_class: 'text-xs') %>
-            <span class="hidden md:inline"><%= _role_name %></span>
-            <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.repo_role', role: _role_name) %></span>
-          <% end %>
-        <% end %>
       </div>
       <%# Repository tabs (Code / Tickets / Pull requests / Insights / Settings)
           take the rest of the bar; below xl they drop to a row of their own. %>
       <%= render 'repos/repo_header', repo: _repo %>
     <% end %>
 
-    <% if user_signed_in? %>
-      <div class="gs-header-controls flex items-center gap-1">
+    <div class="gs-header-controls flex items-center gap-1">
+      <%# The repository's status chips (its visibility, the viewer's role)
+          come before the account controls, on the right of the bar %>
+      <% if _header_repo %>
+        <%= render 'layouts/header_repo_meta', repo: _header_repo %>
+      <% end %>
+      <% if user_signed_in? %>
         <%# Inbox bell: unread badge + latest threads, live over Turbo Streams %>
         <%= turbo_stream_from current_user, :inbox %>
         <% bell_trigger = capture do %>
@@ -126,7 +119,7 @@
           <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.notifications') %></span>
         <% end %>
         <%= ui_dropdown(trigger_content: bell_trigger, align: :right, width: :lg,
-                        trigger_class: 'gs-header-control btn btn-ghost relative h-8 w-8 justify-center p-0 tooltip-wrap rounded-md',
+                        trigger_class: 'gs-header-control btn-icon btn-icon-md btn-icon-ghost relative tooltip-wrap',
                         menu_class: 'p-0 overflow-hidden') do %>
           <%= render 'inbox/recent_frame', user: current_user %>
         <% end %>
@@ -227,15 +220,15 @@
             <%= t('layouts.header.sign_out') %>
           <% end %>
         <% end %>
-      </div>
-    <% else %>
-      <div class="gs-header-controls flex items-center gap-3">
-        <%= ui_button t('layouts.header.sign_in'), variant: :secondary, href: new_user_session_path %>
-        <% if SystemSetting.enabled?(:signup) %>
-          <%= ui_button t('layouts.header.sign_up'), variant: :primary, href: new_user_registration_path %>
-        <% end %>
-      </div>
-    <% end %>
+      <% else %>
+        <div class="flex items-center gap-3">
+          <%= ui_button t('layouts.header.sign_in'), variant: :secondary, href: new_user_session_path %>
+          <% if SystemSetting.enabled?(:signup) %>
+            <%= ui_button t('layouts.header.sign_up'), variant: :primary, href: new_user_registration_path %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
   </div>
 
 </nav>

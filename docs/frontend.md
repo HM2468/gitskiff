@@ -37,7 +37,9 @@ document describes how the frontend is put together; it does not repeat them.
 
 Layout partials live next to them: `_header` (top bar, inbox badge, avatar
 menu), `_flash` (rendered into a fixed toast container), `_header_avatar`,
-`_header_namespace_avatar`.
+`_header_namespace_avatar`, and `_header_repo_meta` (the repository's
+visibility and the viewer's role as chips on the bar, before the account
+controls).
 
 ### The namespace shell
 

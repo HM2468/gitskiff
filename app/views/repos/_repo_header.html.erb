@@ -1,7 +1,9 @@
 <%# Repository tab navigation (Code / Tickets / Pull requests / Insights /
-    Settings), on the header bar after the breadcrumb (.gs-header-tabs) %>
-<nav id="gs-repo-header" class="gs-header-tabs flex items-stretch self-stretch gap-1 min-w-0 overflow-x-auto" aria-label="<%= t('repos.nav.aria_label') %>">
-  <ul class="flex items-stretch gap-1 text-sm">
+    Settings), on the header bar after the breadcrumb (.gs-header-tabs): one
+    row of pills the height of the bar's controls (repo.css .repo-nav-tab);
+    the list's py-2 is the air the pills' hit area spans %>
+<nav id="gs-repo-header" class="gs-header-tabs flex items-center min-w-0 overflow-x-auto" aria-label="<%= t('repos.nav.aria_label') %>">
+  <ul class="flex items-center gap-0.5 py-2 text-sm">
 
     <%# Code %>
     <li>

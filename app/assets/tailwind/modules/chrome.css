@@ -11,13 +11,14 @@
 }
 
 /*  Header grid — the bar's four slots: identity (namespace switcher or
-    brand), context (the namespace tab label or the repository breadcrumb
-    with its badges), the repository tabs (repo pages only) and the account
-    controls. From xl up all share one row, the tabs taking the room between
-    the breadcrumb and the controls; below it the tabs move to a row of their
-    own under the identity, where they read as before they moved into the
-    header. A page without tabs leaves that row empty, and an empty auto
-    track collapses. The first row is always --app-header-height. */
+    brand), context (the namespace tab label or the repository breadcrumb),
+    the repository tabs (repo pages only) and the controls (the account
+    controls, after the repository's status chips on repo pages). From xl up
+    all share one row, the tabs taking the room between the breadcrumb and
+    the controls; below it the tabs move to a row of their own under the
+    identity, where they read as before they moved into the header. A page
+    without tabs leaves that row empty, and an empty auto track collapses.
+    The first row is always --app-header-height. */
 .gs-header-grid {
   display: grid;
   align-items: center;
@@ -58,6 +59,42 @@
 /* Carets on the bar; carets inside its menus keep the global color */
 #gs-header i.dropdown-caret:not(.dropdown-menu i) {
   color: var(--app-header-control-fg);
+}
+
+/* Header chips: the repository's status labels on the bar — its visibility
+   and the viewer's role (layouts/_header_repo_meta). A quiet rounded label
+   in the bar's hover fill and control ink, smaller than the tabs and the
+   controls around it; no border, so it never reads as a button. The one
+   that links (the role opens the manual) takes the link color and the
+   control fill on hover. */
+#gs-header .gs-header-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.25rem;
+  padding-inline: 0.5rem;
+  border-radius: 9999px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--app-header-control-fg);
+  background-color: var(--app-header-hover-bg);
+  transition-property: color, background-color;
+  transition-duration: 150ms;
+}
+/* Icons hold one step above the 12px label so the glyphs keep presence. */
+#gs-header .gs-header-chip i {
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+#gs-header a.gs-header-chip:hover {
+  color: var(--app-header-link-hover);
+  background-color: var(--app-header-control-bg);
+}
+#gs-header a.gs-header-chip:focus-visible {
+  outline: 2px solid var(--btn-focus-ring);
+  outline-offset: 1px;
 }
 
 /* Folder icons and names (tokens in :root / theme blocks). A selected tree

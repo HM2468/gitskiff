@@ -1,0 +1,24 @@
+<%# app/views/layouts/_header_repo_meta.html.erb %>
+<%# Repository status chips on the header bar, before the account controls
+    (layouts/_header): the repository's visibility, and the viewer's role on
+    it — a link to the manual's roles page for this repository's kind with
+    the role highlighted (new tab). Both wear .gs-header-chip (chrome.css).
+    Below md only the role icon shows; the tooltip names the role.
+    locals: repo %>
+<div class="gs-header-meta flex items-center gap-1.5 mr-2 flex-shrink-0">
+  <span class="gs-header-chip">
+    <%= remix_icon(repo.visibility_private? ? :lock : :globe) %>
+    <span><%= t("layouts.header.visibility.#{repo.visibility}") %></span>
+  </span>
+  <% if (_role = repo_role_key(repo)) %>
+    <% _role_name = t("repos.settings.members.access_levels.#{_role}") %>
+    <%= link_to manual_path_for(:repo_roles, repo: ('personal' unless repo.team_scoped?), role: _role),
+          target: '_blank', rel: 'noopener', data: { header_repo_role: _role },
+          aria: { label: t('layouts.header.repo_role', role: _role_name) },
+          class: 'gs-header-chip tooltip-wrap' do %>
+      <%= remix_icon(:setting_roles) %>
+      <span class="hidden md:inline"><%= _role_name %></span>
+      <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.repo_role', role: _role_name) %></span>
+    <% end %>
+  <% end %>
+</div>
