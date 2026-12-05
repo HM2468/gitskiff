@@ -318,11 +318,16 @@ func serveUploadPresign(c flamego.Context, logger *logx.Logger, db *database.DB,
 func serveDownload(db *database.DB, backend storage.Backend) flamego.Handler {
 	return func(c flamego.Context, logger *logx.Logger) {
 		logger = logger.Scoped("download")
-		serveDownloadObject(c, logger, db, backend)
+		serveDownloadObject(c, logger, db, backend, "")
 	}
 }
 
-func serveDownloadObject(c flamego.Context, logger *logx.Logger, db *database.DB, backend storage.Backend) {
+// serveDownloadObject answers an object download: a Proxier backend streams
+// the body, a Presigner backend answers 307 with a presigned URL.
+// contentDisposition, when not empty, is the Content-Disposition of the
+// answer — the admin download names the file a browser saves, while the
+// LFS Batch API passes none because a git-lfs client only reads the body.
+func serveDownloadObject(c flamego.Context, logger *logx.Logger, db *database.DB, backend storage.Backend, contentDisposition string) {
 	ctx := c.Request().Context()
 
 	oid := c.Param("oid")
@@ -354,16 +359,16 @@ func serveDownloadObject(c flamego.Context, logger *logx.Logger, db *database.DB
 
 	switch b := backend.(type) {
 	case storage.Proxier:
-		serveDownloadProxy(c, logger, b, oid, objectURI, objectSize)
+		serveDownloadProxy(c, logger, b, oid, objectURI, objectSize, contentDisposition)
 	case storage.Presigner:
-		serveDownloadPresign(c, logger, b, oid, objectURI)
+		serveDownloadPresign(c, logger, b, oid, objectURI, contentDisposition)
 	default:
 		logger.ErrorContext(ctx, "Storage backend does not implement a known transfer mode", "type", fmt.Sprintf("%T", backend))
 		writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
 	}
 }
 
-func serveDownloadProxy(c flamego.Context, logger *logx.Logger, backend storage.Proxier, oid, uri string, size int64) {
+func serveDownloadProxy(c flamego.Context, logger *logx.Logger, backend storage.Proxier, oid, uri string, size int64, contentDisposition string) {
 	ctx := c.Request().Context()
 
 	rc, err := backend.Open(ctx, uri)
@@ -381,16 +386,27 @@ func serveDownloadProxy(c flamego.Context, logger *logx.Logger, backend storage.
 	w := c.ResponseWriter()
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
+	if contentDisposition != "" {
+		w.Header().Set("Content-Disposition", contentDisposition)
+	}
 	w.WriteHeader(http.StatusOK)
 	if _, err = io.Copy(w, rc); err != nil {
 		logger.ErrorContext(ctx, "Failed to stream object", "oid", oid, "error", err)
 	}
 }
 
-func serveDownloadPresign(c flamego.Context, logger *logx.Logger, backend storage.Presigner, oid, uri string) {
+func serveDownloadPresign(c flamego.Context, logger *logx.Logger, backend storage.Presigner, oid, uri, contentDisposition string) {
 	ctx := c.Request().Context()
 
-	url, err := backend.PresignGet(ctx, uri)
+	var (
+		url string
+		err error
+	)
+	if contentDisposition != "" {
+		url, err = backend.PresignGetAttachment(ctx, uri, contentDisposition)
+	} else {
+		url, err = backend.PresignGet(ctx, uri)
+	}
 	if err != nil {
 		logger.ErrorContext(ctx, "Failed to presign download", "oid", oid, "error", err)
 		writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))

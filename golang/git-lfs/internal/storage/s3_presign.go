@@ -149,14 +149,24 @@ func (b *S3PresignBackend) PresignPut(ctx context.Context, oid string, size int6
 // PresignGet returns a presigned GET URL. No headers are required: the URL
 // alone is sufficient for retrieval.
 func (b *S3PresignBackend) PresignGet(ctx context.Context, uri string) (string, error) {
+	return b.presignGet(ctx, uri, s3.GetObjectInput{})
+}
+
+// PresignGetAttachment is PresignGet with the Content-Disposition signed
+// into the URL as response-content-disposition: the object store answers the
+// GET with that header, so a browser saves the object under a file name.
+func (b *S3PresignBackend) PresignGetAttachment(ctx context.Context, uri, contentDisposition string) (string, error) {
+	return b.presignGet(ctx, uri, s3.GetObjectInput{ResponseContentDisposition: aws.String(contentDisposition)})
+}
+
+func (b *S3PresignBackend) presignGet(ctx context.Context, uri string, input s3.GetObjectInput) (string, error) {
 	key, err := b.keyFromURI(uri)
 	if err != nil {
 		return "", err
 	}
-	req, err := b.presignClient.PresignGetObject(ctx, &s3.GetObjectInput{
-		Bucket: aws.String(b.bucket),
-		Key:    aws.String(key),
-	}, func(o *s3.PresignOptions) {
+	input.Bucket = aws.String(b.bucket)
+	input.Key = aws.String(key)
+	req, err := b.presignClient.PresignGetObject(ctx, &input, func(o *s3.PresignOptions) {
 		o.Expires = presignURLTTL
 	})
 	if err != nil {

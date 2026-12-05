@@ -78,7 +78,7 @@ lfsd    auth: the internal HMAC signature only (X-Internal-* headers, Redis nonc
 | PUT | `/{owner}/{repo}/info/lfs/objects/{oid}` | Upload (proxied or 307 presigned), via http-gate |
 | POST | `/{owner}/{repo}/info/lfs/objects/verify` | Verify a presigned upload landed, via http-gate |
 | GET | `/internal/transfer/{owner}/{repo}?operation=upload\|download` | git-lfs-transfer session for ssh-gate (HTTP Upgrade) |
-| GET | `/admin/repos/{owner}/{repo}/objects[/{oid}]` | Object list / download for the Rails settings page |
+| GET | `/admin/repos/{owner}/{repo}/objects[/{oid}]` | Object list / download for the Rails LFS files page; the download takes `?filename=` and answers an attachment saved under that name (streamed, or 307 to a presigned URL carrying the disposition) |
 | GET | `/healthz` | Health check (DB ping), the only unsigned endpoint |
 
 Every endpoint but `/healthz` rejects requests without a valid internal

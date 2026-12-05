@@ -64,6 +64,10 @@ type Presigner interface {
 	PresignPut(ctx context.Context, oid string, size int64) (url string, headers map[string]string, err error)
 	// PresignGet returns a short-lived URL the client GETs from.
 	PresignGet(ctx context.Context, uri string) (url string, err error)
+	// PresignGetAttachment is PresignGet with the given Content-Disposition
+	// signed into the URL, so the object store itself tells a browser to save
+	// the object under a file name instead of the object key.
+	PresignGetAttachment(ctx context.Context, uri, contentDisposition string) (url string, err error)
 	// Head returns the size of the object. It returns ErrNotFound when no matching
 	// object exists.
 	Head(ctx context.Context, uri string) (size int64, err error)

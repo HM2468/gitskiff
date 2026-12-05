@@ -185,17 +185,22 @@ class BlobsController < RepoResourceController
     end
   end
 
-  # GET /:namespace/:repo_path/lfs/:oid/download
+  # GET /:namespace/:repo_path/lfs/:oid/download?filename=
+  # The file is named after the pointer's path on a branch, falling back to
+  # the oid. lfsd turns the name into the download's disposition: streamed
+  # bodies carry it, and a presigned object store has it signed into the URL
+  # it redirects to.
   def download_lfs
     oid = params[:oid].to_s
     return head :bad_request unless oid.match?(Gitskiff::Regex::SHA256_HEX)
 
-    response = Repos::LfsObjectsService.new(@repo).download(oid)
+    filename = File.basename(params[:filename].presence || oid)
+    response = Repos::LfsObjectsService.new(@repo).download(oid, filename:)
     if response.redirect? && response.headers['location'].present?
       redirect_to response.headers['location'], allow_other_host: true
     elsif response.code == 200
       send_data response.body,
-                filename: File.basename(params[:filename].presence || oid),
+                filename:,
                 type: response.headers['content-type'] || 'application/octet-stream',
                 disposition: 'attachment'
     else

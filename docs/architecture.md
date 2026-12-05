@@ -130,7 +130,7 @@ authority for who may do what; no Go service keeps its own permission data.
 | http-gate / ssh-gate / MCP / Gitaly / hooks → Rails `/api/v1/internal/*` | internal HMAC signature | signature, timestamp and nonce (`Api::V1::Internal::BaseController`) |
 | http-gate → lfsd (LFS Batch API) | internal HMAC signature | signature only — the gate already authorized the user |
 | ssh-gate → lfsd (`GET /internal/transfer`, HTTP Upgrade) | internal HMAC signature | signature only, then the connection switches to `git-lfs-transfer` |
-| Rails → lfsd (`/admin/repos/...`, LFS settings page) | internal HMAC signature | signature only — Rails checked repository-admin access |
+| Rails → lfsd (`/admin/repos/...`, LFS files page) | internal HMAC signature | signature only — Rails checked repository read access |
 | MCP → Rails `/api/v2` | the user's MCP token **plus** the internal HMAC signature | both: an MCP token is refused on `/api/v2` without the signature, so a leaked one is useless outside MCP |
 | Rails / gates / Sidekiq → Gitaly | Gitaly v2 auth token (HMAC over a timestamp, same secret) | token validity and age |
 | Git client → object storage (S3 / MinIO) | pre-signed URL handed out by lfsd in the batch response (or a 307) | the URL signature and expiry, nothing else |

@@ -33,9 +33,14 @@ module Repos
 
     # Fetches an object through lfsd's internal endpoint. For object stores the
     # response is a redirect to a short-lived signed URL; local storage returns
-    # the object body directly.
-    def download(oid)
+    # the object body directly. filename names the download: lfsd makes either
+    # answer an attachment saved under that name (on the object store the
+    # disposition is signed into the URL, since a redirect's own headers never
+    # reach the browser), so the file keeps its name instead of the oid.
+    def download(oid, filename: nil)
+      query = { filename: filename }.compact.to_query
       path = "/admin/repos/#{@repo.path_with_namespace.downcase}/objects/#{oid}"
+      path = "#{path}?#{query}" if query.present?
       Gitskiff::HttpRequest.request(:get, "#{admin_url}#{path}", headers: signed_headers(method: :get, path:), timeout: 30)
     end
 

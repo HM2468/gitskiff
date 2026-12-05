@@ -163,6 +163,44 @@ func TestS3PresignBackend_PresignGet(t *testing.T) {
 	})
 }
 
+func TestS3PresignBackend_PresignGetAttachment(t *testing.T) {
+	b, _ := newTestS3PresignBackend(t)
+
+	body := "hello attachment"
+	oid := sha256Hex(body)
+	uri := b.URI(oid)
+	_, err := b.client.PutObject(t.Context(), &s3.PutObjectInput{
+		Bucket: aws.String(testBucket),
+		Key:    aws.String(oid),
+		Body:   strings.NewReader(body),
+	})
+	require.NoError(t, err)
+
+	disposition := `attachment; filename="demo video.mp4"`
+	presignedURL, err := b.PresignGetAttachment(t.Context(), uri, disposition)
+	require.NoError(t, err)
+
+	// The name travels in the signed query, so the object store — not the
+	// redirect that points at it — is what tells the browser the file name.
+	parsed, err := url.Parse(presignedURL)
+	require.NoError(t, err)
+	assert.Equal(t, disposition, parsed.Query().Get("response-content-disposition"))
+
+	plainURL, err := b.PresignGet(t.Context(), uri)
+	require.NoError(t, err)
+	parsed, err = url.Parse(plainURL)
+	require.NoError(t, err)
+	assert.Empty(t, parsed.Query().Get("response-content-disposition"), "the plain URL carries no disposition")
+
+	resp, err := http.Get(presignedURL)
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode, "the signed query is accepted")
+	got, err := io.ReadAll(resp.Body)
+	require.NoError(t, err)
+	assert.Equal(t, body, string(got))
+}
+
 func TestS3PresignBackend_Head(t *testing.T) {
 	t.Run("missing returns ErrNotFound", func(t *testing.T) {
 		b, _ := newTestS3PresignBackend(t)

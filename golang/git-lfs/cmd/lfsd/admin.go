@@ -4,8 +4,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"mime"
 	"net/http"
+	"path"
 	"strconv"
+	"strings"
+	"unicode"
 
 	"github.com/flamego/flamego"
 
@@ -71,13 +75,41 @@ func verifyInternalSignature(secret string, store internalauth.NonceStore, signe
 	}
 }
 
-// serveAdminDownload lets the Rails settings UI download an object after
-// Rails has checked repository-admin access. The internal signature keeps
-// this endpoint unavailable to browsers and git-lfs clients directly.
+// serveAdminDownload lets the Rails LFS files page download an object after
+// Rails has checked repository access. The internal signature keeps this
+// endpoint unavailable to browsers and git-lfs clients directly. Rails may
+// name the file with ?filename=: the answer is then an attachment saved
+// under that name, so a browser does not fall back to the object key (the
+// oid) — with a presigned object store the name is signed into the URL,
+// since a redirect's own headers never reach the browser's download.
 func serveAdminDownload(db *database.DB, backend storage.Backend) flamego.Handler {
 	return func(c flamego.Context, logger *logx.Logger) {
-		serveDownloadObject(c, logger.Scoped("admin-download"), db, backend)
+		disposition := ""
+		if name := c.Query("filename"); name != "" {
+			disposition = attachmentDisposition(name, c.Param("oid"))
+		}
+		serveDownloadObject(c, logger.Scoped("admin-download"), db, backend, disposition)
 	}
+}
+
+// attachmentDisposition builds the Content-Disposition of an admin download
+// from the file name Rails asks for: its last path element, with control
+// characters and quotes (which have no place in a header value) replaced,
+// falling back to the oid when nothing is left. mime.FormatMediaType quotes
+// the name, or encodes it as filename* when it is not ASCII.
+func attachmentDisposition(name, oid string) string {
+	name = path.Base(strings.TrimSpace(name))
+	name = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || r == '"' || r == '\\' {
+			return '_'
+		}
+		return r
+	}, name)
+	name = strings.TrimSpace(name)
+	if name == "" || name == "." || name == ".." {
+		name = oid
+	}
+	return mime.FormatMediaType("attachment", map[string]string{"filename": name})
 }
 
 type adminListResponse struct {

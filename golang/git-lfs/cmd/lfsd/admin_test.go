@@ -93,3 +93,30 @@ func TestRequireInternalSignatureNoBodyStreamsObject(t *testing.T) {
 	_ = resp.Body.Close()
 	assert.Equal(t, http.StatusUnauthorized, resp.StatusCode, "an unsigned request is rejected")
 }
+
+func TestAttachmentDisposition(t *testing.T) {
+	const oid = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	cases := map[string]string{
+		"plain name":          "attachment; filename=video.mp4",
+		"last path element":   `attachment; filename="demo final.mp4"`,
+		"quotes and controls": "attachment; filename=evil___name.mp4",
+		"non-ASCII name":      "attachment; filename*=utf-8''%E8%A7%86%E9%A2%91.mp4",
+		"empty falls back":    "attachment; filename=" + oid,
+		"dot falls back":      "attachment; filename=" + oid,
+		"dotdot falls back":   "attachment; filename=" + oid,
+	}
+	inputs := map[string]string{
+		"plain name":          "video.mp4",
+		"last path element":   "docs/demo final.mp4",
+		"quotes and controls": "evil\"\r\nname.mp4",
+		"non-ASCII name":      "视频.mp4",
+		"empty falls back":    "",
+		"dot falls back":      ".",
+		"dotdot falls back":   "..",
+	}
+	for name, want := range cases {
+		t.Run(name, func(t *testing.T) {
+			assert.Equal(t, want, attachmentDisposition(inputs[name], oid))
+		})
+	}
+}
