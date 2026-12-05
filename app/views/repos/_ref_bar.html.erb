@@ -3,7 +3,9 @@
     then the add-file and clone actions. The pages render it above the Turbo
     frame, next to the file tree (which starts right under the header and is
     topped by the go-to-file search, repos/_file_search), so it stays put
-    while the content pane navigates.
+    while the content pane navigates. It folds away together with the header
+    while a page is read (collapsing_header_controller); the file view's
+    path row then carries the way back.
     locals: ref (the ref shown), summary (Repos::SummaryService#call) %>
 <div class="gs-repo-bar text-sm">
   <%# The switcher opens the chosen ref at the repository root: a file view
@@ -53,7 +55,6 @@
 
   <%# Right-side action buttons %>
   <div class="ml-auto flex items-center gap-2">
-
     <% if summary[:can_admin_file] %>
       <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
         <button data-action="click->dropdown#toggle" data-dropdown-target="trigger"

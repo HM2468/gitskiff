@@ -13,7 +13,11 @@
     <%= stylesheet_link_tag 'flatpickr.min', 'data-turbo-track': 'reload' %>
     <%= javascript_importmap_tags %>
   </head>
-  <body class="gs-app-ground" data-controller="markdown-diagrams markdown-code-blocks"
+  <%# collapsing-header (on the body): a content pane scrolling down folds
+      the header into its row while the page is read; the panes that drive it
+      are marked with its `scroller` target — the main content pane here, and
+      on the code pages the file list / the file view inside the frame %>
+  <body class="gs-app-ground" data-controller="markdown-diagrams markdown-code-blocks collapsing-header"
         data-markdown-diagrams-labels-value="<%= markdown_diagram_labels.to_json %>">
     <%= render 'shared/markdown_diagram_controls' %>
     <%= render 'shared/markdown_code_controls' %>
@@ -57,7 +61,8 @@
             <%= render 'insights/sidebar' %>
           <% end %>
 
-          <main class="gs-workspace-content <%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
+          <main class="gs-workspace-content <%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>"
+                data-collapsing-header-target="scroller">
             <%= yield %>
           </main>
         </div>

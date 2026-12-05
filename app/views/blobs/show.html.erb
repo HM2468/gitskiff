@@ -63,8 +63,10 @@
     <turbo-frame id="blob-content" target="_top" data-turbo-action="advance" data-blob-id="<%= @blob[:blob_id] %>"
                  class="flex-1 min-h-0 flex flex-col overflow-hidden">
 
-      <%# File path; the branch selector sits on the ref bar above this frame. %>
-      <div class="flex items-center gap-3 px-4 py-2 bg-white text-sm flex-wrap">
+      <%# File path; the branch selector sits on the ref bar above this frame.
+          The row keeps the back-to-top button's height whether the button is
+          shown or not, so nothing below it moves when the header folds. %>
+      <div class="flex items-center gap-3 px-4 py-2 min-h-(--control-height-sm) bg-white text-sm flex-wrap">
         <div class="flex min-w-0 items-center gap-1 flex-wrap">
           <% path_parts = @blob[:path].split('/') %>
           <% path_parts.each_with_index do |part, idx| %>
@@ -85,6 +87,14 @@
                 icon:        :file_copy,
                 icon_class:  'text-sm' %>
         </div>
+
+        <%# The way back while the header and the ref bar are folded
+            (collapsing_header_controller); hidden otherwise. %>
+        <button type="button" class="btn btn-sm btn-ghost ml-auto" hidden
+                data-collapsing-header-target="top" data-action="click->collapsing-header#toTop">
+          <%= remix_icon(:back_to_top) %>
+          <%= t('repos.show.back_to_top') %>
+        </button>
       </div>
 
       <%# The pane only frames the card and never scrolls, so its padding stays
@@ -95,9 +105,12 @@
       <%# data-blob-path: the file the tree marks as open after a frame load %>
       <div class="flex-1 min-h-0 px-4 pt-2 pb-4 flex flex-col overflow-hidden"
            data-repo-sidebar-target="mainTree" data-blob-path="<%= @blob[:path] %>">
-        <%# .code-theme: the theme's editor palette (code and Markdown files) %>
+        <%# .code-theme: the theme's editor palette (code and Markdown files).
+            The pane that scrolls — the code view's scroller below, or the
+            plain card itself — folds the header away while the file is read
+            (collapsing_header_controller). %>
         <div class="<%= code_view ? 'code-view code-theme' : "code-view-plain#{' code-theme' if @blob[:is_markup]}" %> flex-1 min-h-0"
-             <% if code_view %>data-controller="code-view"<% end %>>
+             <% if code_view %>data-controller="code-view"<% else %>data-collapsing-header-target="scroller"<% end %>>
 
         <%# File header bar: last commit, then size / language / lines and the file actions %>
         <div class="code-view-header px-4 py-1 flex items-center gap-3 text-xs">
@@ -165,7 +178,7 @@
 
         <% if code_view %>
           <%# Code highlighted server-side by Rouge (rows, gutter, indent data) %>
-          <div class="blob-code-view" data-code-view-target="scroller">
+          <div class="blob-code-view" data-code-view-target="scroller" data-collapsing-header-target="scroller">
             <div class="highlight">
               <%= @blob[:content]&.html_safe %>
             </div>

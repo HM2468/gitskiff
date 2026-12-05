@@ -136,8 +136,36 @@ body:has(> .gs-app-shell) {
   overflow: hidden;
   overscroll-behavior: none;
 }
+/*  Collapsing header (collapsing_header_controller, on the body of the
+    repository layout): while a page's content is being read, the header can
+    give its whole row back to the workspace — body.gs-header-collapsed. The
+    header keeps its box, so the menus and tooltips inside it are never
+    clipped, and is drawn out above the viewport by its own negative margin;
+    the shell, the flex item under it, grows into the room and its panes keep
+    their scroll position. The margin is the header's measured height (the
+    controller writes --gs-header-height; the repository tabs' row below xl
+    included) and moves together with the shell's edge. Sticky would hold the
+    header at the viewport's top edge against that margin, so in the shell
+    layouts it is only relatively positioned — the document never scrolls
+    there anyway. */
+body:has(> .gs-app-shell) {
+  /* The fold's motion, shared by the header and the repo ref bar */
+  --gs-fold: margin-top 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
 body:has(> .gs-app-shell) > #gs-header {
   flex: none;
+  position: relative;
+  /* chrome.css's theme fade, with the margin added: one transition list */
+  transition: var(--gs-fold), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+body.gs-header-collapsed > #gs-header {
+  margin-top: calc(-1 * var(--gs-header-height, var(--app-header-height)));
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(> .gs-app-shell) > #gs-header,
+  .gs-repo-bar {
+    transition: none;
+  }
 }
 body:has(> .gs-app-shell) > .gs-app-shell {
   flex: 1 1 0;
@@ -211,7 +239,10 @@ body:has(> .gs-app-shell) > .gs-app-shell {
     row: the control height plus its vertical padding and its bottom border,
     as high as the go-to-file search (repos/_file_search) takes at the top
     of the tree, so the two line up; narrower bars wrap instead of
-    clipping. */
+    clipping. Folded away together with the header while a page is read
+    (body.gs-header-collapsed, collapsing_header_controller): pulled above
+    the content pane's edge by its own negative margin, its measured height
+    written by the controller (--gs-repo-bar-height) — the pane clips it. */
 .gs-repo-bar {
   display: flex;
   flex-wrap: wrap;
@@ -221,6 +252,10 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   padding-inline: 1rem;
   background: var(--app-panel-bg);
   border-bottom: 1px solid var(--app-panel-border);
+  transition: var(--gs-fold, none);
+}
+body.gs-header-collapsed .gs-repo-bar {
+  margin-top: calc(-1 * var(--gs-repo-bar-height, 0px));
 }
 
 @media (max-width: 767px) {

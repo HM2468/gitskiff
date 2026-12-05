@@ -54,7 +54,10 @@ export default class extends Controller {
     // subtree), so every method below uses this cached reference instead.
     this._menuEl = this.menuTarget
     this._handleOtherOpen = this._handleOtherOpen.bind(this)
+    this._handleCloseAll = this._handleCloseAll.bind(this)
     document.addEventListener("dropdown:open", this._handleOtherOpen)
+    // Any page part may fold away under an open menu (the collapsing header)
+    document.addEventListener("dropdown:close-all", this._handleCloseAll)
 
     if (this.hoverValue) {
       this._hideTimer = null
@@ -94,6 +97,7 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("dropdown:open", this._handleOtherOpen)
+    document.removeEventListener("dropdown:close-all", this._handleCloseAll)
 
     if (this.hoverValue) {
       clearTimeout(this._hideTimer)
@@ -139,6 +143,11 @@ export default class extends Controller {
 
   _handleOtherOpen(event) {
     if (event.detail?.controller === this || this._menuEl.classList.contains("hidden")) return
+    this._close()
+  }
+
+  _handleCloseAll() {
+    if (this._menuEl.classList.contains("hidden")) return
     this._close()
   }
 

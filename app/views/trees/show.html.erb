@@ -86,8 +86,10 @@
                  class="flex-1 min-h-0 flex flex-col overflow-hidden">
 
       <%# Main content: file list. The ref bar above carries the branch
-          switcher, the ref counts and the actions. %>
+          switcher, the ref counts and the actions. The list is the pane whose
+          scrolling folds the header away (collapsing_header_controller). %>
       <div class="flex-1 px-4 py-4 overflow-auto" id="main-tree" data-repo-sidebar-target="mainTree"
+           data-collapsing-header-target="scroller"
            data-file-tree-i18n-just-now="<%= t('repos.time_ago.just_now') %>"
            data-file-tree-i18n-seconds-ago="<%= t('repos.time_ago.seconds_ago', count: '__count__') %>"
            data-file-tree-i18n-minutes-ago="<%= t('repos.time_ago.minutes_ago', count: '__count__') %>"

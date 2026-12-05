@@ -1665,7 +1665,7 @@ zh-CN:
         other: "%{to} 有 %{count} 个 %{from} 没有的「提交」，但没有改变文件内容。"
       unchanged_title: "%{to} 相对 %{from} 没有文件变更"
     contributors:
-      commits_count: 「提交」数：%{count}
+      commits_count: "「提交」数：%{count}"
       no_contributors: 暂无贡献者
       no_contributors_desc: 该分支尚无提交记录。
     empty:
@@ -2462,6 +2462,7 @@ zh-CN:
     show:
       add_file: 添加文件
       back_to_root: 回到根目录
+      back_to_top: 回到顶部
       branch_switcher:
         search_placeholder: 搜索分支/标签…
         switch_branches_title: 切换分支

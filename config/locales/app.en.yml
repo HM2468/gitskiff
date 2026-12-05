@@ -2720,6 +2720,7 @@ en:
     show:
       add_file: Add file
       back_to_root: Go to root
+      back_to_top: Back to top
       branch_switcher:
         search_placeholder: Find a branch/tag...
         switch_branches_title: Switch branches
