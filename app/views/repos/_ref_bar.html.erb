@@ -1,12 +1,13 @@
-<%# Ref bar — the row under the header on the code pages (file tree and file
-    view): branch / tag switcher, compare and the ref counts, then the
-    add-file and clone actions. The pages render it through content_for
-    :repo_ref_bar (layouts/repo), so it spans the file tree as well and stays
-    put while the content pane navigates in its Turbo frame.
+<%# Ref bar — the top row of the content pane on the code pages (file tree
+    and file view): the branch / tag switcher, compare and the ref counts,
+    then the add-file and clone actions. The pages render it above the Turbo
+    frame, next to the file tree (which starts right under the header and is
+    topped by the go-to-file search, repos/_file_search), so it stays put
+    while the content pane navigates.
     locals: ref (the ref shown), summary (Repos::SummaryService#call) %>
-<%# The switcher opens the chosen ref at the repository root: a file view is
-    content-addressed and would not exist under another ref. %>
 <div class="gs-repo-bar text-sm">
+  <%# The switcher opens the chosen ref at the repository root: a file view
+      is content-addressed and would not exist under another ref. %>
   <%= render 'shared/ref_selector',
         branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
         tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),

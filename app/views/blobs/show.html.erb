@@ -1,45 +1,24 @@
 <%# File content viewer %>
 <% content_for :full_width_main, "1" %>
 
-<%# The ref bar the layout renders above the file tree carries the branch
-    switcher, the ref counts and the actions, as on the directory view. %>
-<% content_for :repo_ref_bar do %>
-  <%= render 'repos/ref_bar', ref: @blob[:ref], summary: @summary %>
-<% end %>
-
 <%# The min-height only matters where the percentage height cannot resolve:
     below xl the repository tabs add a row to the header, and 3rem covers it
     with the header border and some slack, so the net never exceeds the room
     the panes really have. %>
-<div class="flex h-full" style="min-height: calc(100vh - var(--app-header-height) - var(--app-repo-bar-height) - 3rem);"
+<div class="flex h-full" style="min-height: calc(100vh - var(--app-header-height) - 3rem);"
      data-controller="repo-sidebar sidebar-resize"
      data-repo-sidebar-owner-value="<%= params[:namespace] %>"
      data-repo-sidebar-repo-value="<%= params[:repo_path] %>"
      data-repo-sidebar-ref-value="<%= @blob[:ref] %>"
      data-repo-sidebar-logs-base-value="<%= repo_logs_tree_path(params[:namespace], params[:repo_path], @blob[:ref]) %>"
-     data-repo-sidebar-files-search-url-value="<%= repo_files_search_path(params[:namespace], params[:repo_path]) %>"
-     data-repo-sidebar-i18n-no-files-value="<%= t('repos.show.go_to_file_no_results') %>"
      data-sidebar-resize-min-value="200"
      data-sidebar-resize-max-value="480">
 
-  <%# Left file tree panel (async expanded via JS, same structure as show page) %>
+  <%# Left file tree panel (async expanded via JS, same structure as the
+      tree page): starts right under the header; the go-to-file search tops
+      it and is as wide as the tree %>
   <aside class="w-72 flex-shrink-0 bg-white flex flex-col" data-sidebar-resize-target="sidebar">
-
-    <div class="px-3 py-2 relative"
-         data-repo-sidebar-target="fileSearch"
-         data-action="keydown->repo-sidebar#fileSearchKeydown">
-      <div class="flex h-(--control-height) items-center gap-2 form-input-borderless rounded-md px-3">
-        <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
-        <input type="text" placeholder="<%= t('repos.show.go_to_file') %>"
-               data-repo-sidebar-target="fileSearchInput"
-               data-action="input->repo-sidebar#fileSearchInput focus->repo-sidebar#fileSearchFocus"
-               class="flex-1 text-sm text-gray-600 placeholder-gray-400 bg-transparent outline-none min-w-0">
-
-      </div>
-      <div class="hidden absolute left-3 top-full mt-0 w-[576px] bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-96 overflow-y-auto"
-           data-repo-sidebar-target="fileSearchDropdown">
-      </div>
-    </div>
+    <%= render 'repos/file_search', ref: @blob[:ref] %>
 
     <div class="hidden px-2 py-1.5 bg-gray-50 flex items-center gap-0.5"
          data-repo-sidebar-target="navBar">
@@ -72,188 +51,192 @@
        title="<%= t('repos.show.resize_sidebar') %>"
        data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>
 
-  <%# Right content area — Turbo Frame so sidebar stays intact on file navigation %>
+  <%# Right content area — the ref bar, then a Turbo Frame so the sidebar
+      stays intact on file navigation %>
   <%# target="_top": links inside this frame navigate the full page by
       default — destinations (edit / tree / commit / raw) have no matching
       frame and would render "Content missing". Only sidebar file links
       opt back in via data-turbo-frame="blob-content" (repo_sidebar_controller). %>
-  <turbo-frame id="blob-content" target="_top" data-turbo-action="advance" data-blob-id="<%= @blob[:blob_id] %>"
-               class="flex-1 min-w-0 flex flex-col overflow-hidden">
+  <div class="flex-1 min-w-0 flex flex-col">
+    <%= render 'repos/ref_bar', ref: @blob[:ref], summary: @summary %>
 
-    <%# File path; the branch selector sits on the ref bar above the file
-        tree (layouts/repo). %>
-    <div class="flex items-center gap-3 px-4 py-2 bg-white text-sm flex-wrap">
-      <div class="flex min-w-0 items-center gap-1 flex-wrap">
-        <% path_parts = @blob[:path].split('/') %>
-        <% path_parts.each_with_index do |part, idx| %>
-          <% if idx > 0 %><span class="text-gray-400">/</span><% end %>
-          <% if idx < path_parts.length - 1 %>
-            <% partial_path = path_parts[0..idx].join('/') %>
-            <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
-               class="text-(--color-primary) hover:underline"><%= part %></a>
-          <% else %>
-            <span class="font-semibold text-gray-900"><%= part %></span>
+    <turbo-frame id="blob-content" target="_top" data-turbo-action="advance" data-blob-id="<%= @blob[:blob_id] %>"
+                 class="flex-1 min-h-0 flex flex-col overflow-hidden">
+
+      <%# File path; the branch selector sits on the ref bar above this frame. %>
+      <div class="flex items-center gap-3 px-4 py-2 bg-white text-sm flex-wrap">
+        <div class="flex min-w-0 items-center gap-1 flex-wrap">
+          <% path_parts = @blob[:path].split('/') %>
+          <% path_parts.each_with_index do |part, idx| %>
+            <% if idx > 0 %><span class="text-gray-400">/</span><% end %>
+            <% if idx < path_parts.length - 1 %>
+              <% partial_path = path_parts[0..idx].join('/') %>
+              <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
+                 class="text-(--color-primary) hover:underline"><%= part %></a>
+            <% else %>
+              <span class="font-semibold text-gray-900"><%= part %></span>
+            <% end %>
           <% end %>
-        <% end %>
-        <%= render 'shared/clipboard_btn',
-              text:        @blob[:path],
-              tooltip:     t('repos.blob.copy_path'),
-              copied_text: t('repos.blob.copied'),
-              btn_class:   'btn-icon btn-icon-sm btn-icon-ghost',
-              icon:        :file_copy,
-              icon_class:  'text-sm' %>
-      </div>
-    </div>
-
-    <%# The pane only frames the card and never scrolls, so its padding stays
-        blank: code files read like an editor (the card scrolls its own code,
-        horizontal scrollbar at the pane bottom), other files scroll inside
-        their card under the pinned header. %>
-    <% code_view = !@blob[:is_lfs] && !@blob[:too_large] && !@blob[:is_markup] && @blob[:file_type] == 'text' %>
-    <%# data-blob-path: the file the tree marks as open after a frame load %>
-    <div class="flex-1 min-h-0 px-4 pt-2 pb-4 flex flex-col overflow-hidden"
-         data-repo-sidebar-target="mainTree" data-blob-path="<%= @blob[:path] %>">
-      <%# .code-theme: the theme's editor palette (code and Markdown files) %>
-      <div class="<%= code_view ? 'code-view code-theme' : "code-view-plain#{' code-theme' if @blob[:is_markup]}" %> flex-1 min-h-0"
-           <% if code_view %>data-controller="code-view"<% end %>>
-
-      <%# File header bar: last commit, then size / language / lines and the file actions %>
-      <div class="code-view-header px-4 py-1 flex items-center gap-3 text-xs">
-        <% if (commit = @blob[:commit]) %>
-          <%= ui_image_avatar(commit[:author][:avatar_url], commit[:author][:name], size: :xs) %>
-          <span class="code-view-strong font-semibold"><%= commit[:author][:name] %></span>
-          <span class="truncate flex-1" title="<%= commit[:title] %>"><%= commit[:title] %></span>
-          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= commit[:id] %>"
-             class="code-view-sha font-mono hover:underline flex-shrink-0"><%= commit[:short_id] %></a>
-          <span class="flex-shrink-0 whitespace-nowrap"><%= local_time_tag(commit[:authored_date], format: :relative) %></span>
-        <% end %>
-
-        <div class="ml-auto flex items-center gap-1 flex-shrink-0">
-          <span class="mr-1 whitespace-nowrap">
-            <% if code_view && @blob[:line_count] %><%= t('repos.blob.line_count', count: @blob[:line_count]) %> · <% end %><% if code_view && @blob[:language_name] %><%= @blob[:language_name] %> · <% end %><%= number_to_human_size(@blob[:size]) %>
-          </span>
-
-          <% raw_url = "/#{params[:namespace]}/#{params[:repo_path]}/raw/#{@blob[:blob_id]}" %>
-
-          <% if code_view %>
-            <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap"
-                    data-code-view-target="wrapToggle" data-action="code-view#toggleWrap"
-                    aria-pressed="false" aria-label="<%= t('repos.blob.word_wrap') %>">
-              <%= remix_icon(:text_wrap) %>
-              <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.word_wrap') %></span>
-            </button>
-          <% end %>
-
           <%= render 'shared/clipboard_btn',
-                url:         raw_url,
-                tooltip:     t('repos.blob.copy_raw'),
+                text:        @blob[:path],
+                tooltip:     t('repos.blob.copy_path'),
                 copied_text: t('repos.blob.copied'),
                 btn_class:   'btn-icon btn-icon-sm btn-icon-ghost',
+                icon:        :file_copy,
                 icon_class:  'text-sm' %>
-
-          <% unless @blob[:is_lfs] %>
-            <a href="<%= raw_url %>" download="<%= @blob[:name] %>"
-               class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap" aria-label="<%= t('repos.blob.download_raw') %>">
-              <%= remix_icon(:download) %>
-              <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.download_raw') %></span>
-            </a>
-
-            <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/edit?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
-               class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap" aria-label="<%= t('repos.blob.edit_file') %>">
-              <%= remix_icon(:edit) %>
-              <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.edit_file') %></span>
-            </a>
-          <% end %>
-
-          <% if @blob[:is_text] && !@blob[:is_lfs] && @blob[:size] <= Repos::BlameService::MAX_BLAME_SIZE %>
-            <%= link_to repo_blame_path(params[:namespace], params[:repo_path], ref: @blob[:ref], path: @blob[:path]),
-                        class: 'btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap', aria: { label: t('repos.blob.blame') } do %>
-              <%= remix_icon(:file_blame) %>
-              <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.blame') %></span>
-            <% end %>
-          <% end %>
-
-          <a href="<%= raw_url %>"
-             class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap" aria-label="<%= t('repos.blob.view_raw') %>">
-            <%= remix_icon(:file_code) %>
-            <span class="tooltip-tip tooltip-tip--below tooltip-tip--left"><%= t('repos.blob.view_raw') %></span>
-          </a>
         </div>
       </div>
 
-      <% if code_view %>
-        <%# Code highlighted server-side by Rouge (rows, gutter, indent data) %>
-        <div class="blob-code-view" data-code-view-target="scroller">
-          <div class="highlight">
-            <%= @blob[:content]&.html_safe %>
+      <%# The pane only frames the card and never scrolls, so its padding stays
+          blank: code files read like an editor (the card scrolls its own code,
+          horizontal scrollbar at the pane bottom), other files scroll inside
+          their card under the pinned header. %>
+      <% code_view = !@blob[:is_lfs] && !@blob[:too_large] && !@blob[:is_markup] && @blob[:file_type] == 'text' %>
+      <%# data-blob-path: the file the tree marks as open after a frame load %>
+      <div class="flex-1 min-h-0 px-4 pt-2 pb-4 flex flex-col overflow-hidden"
+           data-repo-sidebar-target="mainTree" data-blob-path="<%= @blob[:path] %>">
+        <%# .code-theme: the theme's editor palette (code and Markdown files) %>
+        <div class="<%= code_view ? 'code-view code-theme' : "code-view-plain#{' code-theme' if @blob[:is_markup]}" %> flex-1 min-h-0"
+             <% if code_view %>data-controller="code-view"<% end %>>
+
+        <%# File header bar: last commit, then size / language / lines and the file actions %>
+        <div class="code-view-header px-4 py-1 flex items-center gap-3 text-xs">
+          <% if (commit = @blob[:commit]) %>
+            <%= ui_image_avatar(commit[:author][:avatar_url], commit[:author][:name], size: :xs) %>
+            <span class="code-view-strong font-semibold"><%= commit[:author][:name] %></span>
+            <span class="truncate flex-1" title="<%= commit[:title] %>"><%= commit[:title] %></span>
+            <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= commit[:id] %>"
+               class="code-view-sha font-mono hover:underline flex-shrink-0"><%= commit[:short_id] %></a>
+            <span class="flex-shrink-0 whitespace-nowrap"><%= local_time_tag(commit[:authored_date], format: :relative) %></span>
+          <% end %>
+
+          <div class="ml-auto flex items-center gap-1 flex-shrink-0">
+            <span class="mr-1 whitespace-nowrap">
+              <% if code_view && @blob[:line_count] %><%= t('repos.blob.line_count', count: @blob[:line_count]) %> · <% end %><% if code_view && @blob[:language_name] %><%= @blob[:language_name] %> · <% end %><%= number_to_human_size(@blob[:size]) %>
+            </span>
+
+            <% raw_url = "/#{params[:namespace]}/#{params[:repo_path]}/raw/#{@blob[:blob_id]}" %>
+
+            <% if code_view %>
+              <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap"
+                      data-code-view-target="wrapToggle" data-action="code-view#toggleWrap"
+                      aria-pressed="false" aria-label="<%= t('repos.blob.word_wrap') %>">
+                <%= remix_icon(:text_wrap) %>
+                <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.word_wrap') %></span>
+              </button>
+            <% end %>
+
+            <%= render 'shared/clipboard_btn',
+                  url:         raw_url,
+                  tooltip:     t('repos.blob.copy_raw'),
+                  copied_text: t('repos.blob.copied'),
+                  btn_class:   'btn-icon btn-icon-sm btn-icon-ghost',
+                  icon_class:  'text-sm' %>
+
+            <% unless @blob[:is_lfs] %>
+              <a href="<%= raw_url %>" download="<%= @blob[:name] %>"
+                 class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap" aria-label="<%= t('repos.blob.download_raw') %>">
+                <%= remix_icon(:download) %>
+                <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.download_raw') %></span>
+              </a>
+
+              <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/edit?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
+                 class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap" aria-label="<%= t('repos.blob.edit_file') %>">
+                <%= remix_icon(:edit) %>
+                <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.edit_file') %></span>
+              </a>
+            <% end %>
+
+            <% if @blob[:is_text] && !@blob[:is_lfs] && @blob[:size] <= Repos::BlameService::MAX_BLAME_SIZE %>
+              <%= link_to repo_blame_path(params[:namespace], params[:repo_path], ref: @blob[:ref], path: @blob[:path]),
+                          class: 'btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap', aria: { label: t('repos.blob.blame') } do %>
+                <%= remix_icon(:file_blame) %>
+                <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.blame') %></span>
+              <% end %>
+            <% end %>
+
+            <a href="<%= raw_url %>"
+               class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap" aria-label="<%= t('repos.blob.view_raw') %>">
+              <%= remix_icon(:file_code) %>
+              <span class="tooltip-tip tooltip-tip--below tooltip-tip--left"><%= t('repos.blob.view_raw') %></span>
+            </a>
           </div>
         </div>
-      <% else %>
-      <%# File content area %>
-      <div class="code-view-content">
 
-        <% if @blob[:is_lfs] %>
-          <div class="flex flex-col items-center justify-center px-6 py-10 text-center">
-            <div class="mb-3 text-gray-400">
-              <%= inline_svg_asset('icons/git-lfs.svg', size: 48) %>
-            </div>
-            <p class="text-sm text-gray-500"><%= t('repos.blob.lfs_stored') %></p>
-            <%= link_to repo_lfs_download_path(
-                  params[:namespace], params[:repo_path], @blob[:lfs_oid], filename: @blob[:name]
-                ),
-                  class: 'btn btn-md btn-ghost mt-3',
-                  title: t('repos.blob.download_lfs'),
-                  aria: { label: t('repos.blob.download_lfs') },
-                  data: { turbo: false },
-                  download: @blob[:name] do %>
-              <%= remix_icon(:download, extra_class: 'text-xl') %>
-              <span class="text-xs tabular-nums">(<%= number_to_human_size(@blob[:lfs_size], strip_insignificant_zeros: true) %>)</span>
-            <% end %>
-          </div>
-
-        <% elsif @blob[:too_large] %>
-          <div class="px-6 py-8 text-center text-gray-500 text-sm">
-            <%= remix_icon(:file_warning, extra_class: 'text-2xl mb-2 block text-gray-400') %>
-            <%= t('repos.blob.file_too_large', size: number_to_human_size(@blob[:size])) %>
-            <div class="mt-3">
-              <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
-                 class="text-(--color-primary) hover:underline"><%= t('repos.blob.file_too_large_download') %></a>
+        <% if code_view %>
+          <%# Code highlighted server-side by Rouge (rows, gutter, indent data) %>
+          <div class="blob-code-view" data-code-view-target="scroller">
+            <div class="highlight">
+              <%= @blob[:content]&.html_safe %>
             </div>
           </div>
-
-        <% elsif @blob[:file_type] == 'image' %>
-          <div class="flex items-center justify-center p-6 bg-[#f6f8fa]">
-            <img src="<%= @blob[:content] %>"
-                 alt="<%= @blob[:name] %>"
-                 class="max-w-full max-h-[70vh] rounded shadow-sm border border-gray-200">
-          </div>
-
-        <% elsif @blob[:file_type] == 'binary' %>
-          <div class="px-6 py-8 text-center text-gray-500 text-sm">
-            <%= remix_icon(:file_binary, extra_class: 'text-2xl mb-2 block text-gray-400') %>
-            <%= t('repos.blob.binary_file') %>
-            <div class="mt-3">
-              <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
-                 class="text-(--color-primary) hover:underline"><%= t('repos.blob.binary_download') %></a>
-            </div>
-          </div>
-
-        <% elsif @blob[:is_markup] %>
-          <%# Markup files (Markdown, AsciiDoc, etc.) rendered as HTML %>
-          <div class="px-4 py-6 prose max-w-none">
-            <%= @blob[:content]&.html_safe %>
-          </div>
-
         <% else %>
-          <div class="px-6 py-8 text-center text-gray-500 text-sm">
-            <%= t('repos.blob.unsupported') %>
-          </div>
-        <% end %>
+        <%# File content area %>
+        <div class="code-view-content">
 
+          <% if @blob[:is_lfs] %>
+            <div class="flex flex-col items-center justify-center px-6 py-10 text-center">
+              <div class="mb-3 text-gray-400">
+                <%= inline_svg_asset('icons/git-lfs.svg', size: 48) %>
+              </div>
+              <p class="text-sm text-gray-500"><%= t('repos.blob.lfs_stored') %></p>
+              <%= link_to repo_lfs_download_path(
+                    params[:namespace], params[:repo_path], @blob[:lfs_oid], filename: @blob[:name]
+                  ),
+                    class: 'btn btn-md btn-ghost mt-3',
+                    title: t('repos.blob.download_lfs'),
+                    aria: { label: t('repos.blob.download_lfs') },
+                    data: { turbo: false },
+                    download: @blob[:name] do %>
+                <%= remix_icon(:download, extra_class: 'text-xl') %>
+                <span class="text-xs tabular-nums">(<%= number_to_human_size(@blob[:lfs_size], strip_insignificant_zeros: true) %>)</span>
+              <% end %>
+            </div>
+
+          <% elsif @blob[:too_large] %>
+            <div class="px-6 py-8 text-center text-gray-500 text-sm">
+              <%= remix_icon(:file_warning, extra_class: 'text-2xl mb-2 block text-gray-400') %>
+              <%= t('repos.blob.file_too_large', size: number_to_human_size(@blob[:size])) %>
+              <div class="mt-3">
+                <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
+                   class="text-(--color-primary) hover:underline"><%= t('repos.blob.file_too_large_download') %></a>
+              </div>
+            </div>
+
+          <% elsif @blob[:file_type] == 'image' %>
+            <div class="flex items-center justify-center p-6 bg-[#f6f8fa]">
+              <img src="<%= @blob[:content] %>"
+                   alt="<%= @blob[:name] %>"
+                   class="max-w-full max-h-[70vh] rounded shadow-sm border border-gray-200">
+            </div>
+
+          <% elsif @blob[:file_type] == 'binary' %>
+            <div class="px-6 py-8 text-center text-gray-500 text-sm">
+              <%= remix_icon(:file_binary, extra_class: 'text-2xl mb-2 block text-gray-400') %>
+              <%= t('repos.blob.binary_file') %>
+              <div class="mt-3">
+                <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
+                   class="text-(--color-primary) hover:underline"><%= t('repos.blob.binary_download') %></a>
+              </div>
+            </div>
+
+          <% elsif @blob[:is_markup] %>
+            <%# Markup files (Markdown, AsciiDoc, etc.) rendered as HTML %>
+            <div class="px-4 py-6 prose max-w-none">
+              <%= @blob[:content]&.html_safe %>
+            </div>
+
+          <% else %>
+            <div class="px-6 py-8 text-center text-gray-500 text-sm">
+              <%= t('repos.blob.unsupported') %>
+            </div>
+          <% end %>
+
+        </div>
+        <% end %>
+        </div>
       </div>
-      <% end %>
-      </div>
-    </div>
-  </turbo-frame>
+    </turbo-frame>
+  </div>
 
 </div>

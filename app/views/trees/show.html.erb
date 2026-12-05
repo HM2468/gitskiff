@@ -1,48 +1,25 @@
 <%# Repository home: left file tree panel + main content area %>
 <% content_for :full_width_main, "1" %>
 
-<%# Branch switcher, ref counts and the add-file / clone actions are on the
-    ref bar the layout renders above the file tree. %>
-<% content_for :repo_ref_bar do %>
-  <%= render 'repos/ref_bar', ref: @tree[:ref], summary: @summary %>
-<% end %>
-
 <%# The min-height only matters where the percentage height cannot resolve:
     below xl the repository tabs add a row to the header, and 3rem covers it
     with the header border and some slack, so the net never exceeds the room
     the panes really have. %>
-<div class="flex h-full" style="min-height: calc(100vh - var(--app-header-height) - var(--app-repo-bar-height) - 3rem);"
+<div class="flex h-full" style="min-height: calc(100vh - var(--app-header-height) - 3rem);"
      data-controller="repo-sidebar sidebar-resize"
      data-repo-sidebar-owner-value="<%= params[:namespace] %>"
      data-repo-sidebar-repo-value="<%= params[:repo_path] %>"
      data-repo-sidebar-ref-value="<%= @tree[:ref] %>"
      data-repo-sidebar-logs-base-value="<%= repo_logs_tree_path(params[:namespace], params[:repo_path], @tree[:ref]) %>"
-     data-repo-sidebar-files-search-url-value="<%= repo_files_search_path(params[:namespace], params[:repo_path]) %>"
-     data-repo-sidebar-i18n-no-files-value="<%= t('repos.show.go_to_file_no_results') %>"
      data-sidebar-resize-min-value="200"
      data-sidebar-resize-max-value="480">
 
   <%# ══════════════════════════════════════════════════════════
-      Left file tree panel
+      Left file tree panel — starts right under the header; the go-to-file
+      search tops it and is as wide as the tree
   ══════════════════════════════════════════════════════════ %>
   <aside class="w-72 flex-shrink-0 bg-white flex flex-col" data-sidebar-resize-target="sidebar">
-
-    <%# Go to file search box %>
-    <div class="px-3 py-2 relative"
-         data-repo-sidebar-target="fileSearch"
-         data-action="keydown->repo-sidebar#fileSearchKeydown">
-      <div class="flex h-(--control-height) items-center gap-2 form-input-borderless rounded-md px-3">
-        <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
-        <input type="text" placeholder="<%= t('repos.show.go_to_file') %>"
-               data-repo-sidebar-target="fileSearchInput"
-               data-action="input->repo-sidebar#fileSearchInput focus->repo-sidebar#fileSearchFocus"
-               class="flex-1 text-sm text-gray-600 placeholder-gray-400 bg-transparent outline-none min-w-0">
-      </div>
-      <%# Search results dropdown %>
-      <div class="hidden absolute left-3 top-full mt-0 w-[576px] bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-96 overflow-y-auto"
-           data-repo-sidebar-target="fileSearchDropdown">
-      </div>
-    </div>
+    <%= render 'repos/file_search', ref: @tree[:ref] %>
 
     <%# Sidebar nav bar (shown when inside a subdirectory) %>
     <div class="hidden px-2 py-1.5 bg-gray-50 flex items-center gap-0.5"
@@ -99,117 +76,122 @@
        data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>
 
   <%# ══════════════════════════════════════════════════════════
-      Main content area
+      Main content area — the ref bar, then the Turbo Frame so the file tree
+      stays intact on file navigation
   ══════════════════════════════════════════════════════════ %>
-  <turbo-frame id="blob-content" target="_top" data-turbo-action="advance"
-               class="flex-1 min-w-0 flex flex-col overflow-hidden">
+  <div class="flex-1 min-w-0 flex flex-col">
+    <%= render 'repos/ref_bar', ref: @tree[:ref], summary: @summary %>
 
-    <%# Main content: file list. The ref bar above the file tree (layouts/repo)
-        carries the branch switcher, the ref counts and the actions. %>
-    <div class="flex-1 px-4 py-4 overflow-auto" id="main-tree" data-repo-sidebar-target="mainTree"
-         data-file-tree-i18n-just-now="<%= t('repos.time_ago.just_now') %>"
-         data-file-tree-i18n-seconds-ago="<%= t('repos.time_ago.seconds_ago', count: '__count__') %>"
-         data-file-tree-i18n-minutes-ago="<%= t('repos.time_ago.minutes_ago', count: '__count__') %>"
-         data-file-tree-i18n-hours-ago="<%= t('repos.time_ago.hours_ago', count: '__count__') %>"
-         data-file-tree-i18n-days-ago="<%= t('repos.time_ago.days_ago', count: '__count__') %>"
-         data-file-tree-i18n-months-ago="<%= t('repos.time_ago.months_ago', count: '__count__') %>"
-         data-file-tree-i18n-years-ago="<%= t('repos.time_ago.years_ago', count: '__count__') %>">
+    <turbo-frame id="blob-content" target="_top" data-turbo-action="advance"
+                 class="flex-1 min-h-0 flex flex-col overflow-hidden">
 
-      <% if @tree[:file_list_empty] %>
-        <div class="text-gray-400 text-center py-16"><%= t('repos.empty.title') %></div>
-      <% else %>
+      <%# Main content: file list. The ref bar above carries the branch
+          switcher, the ref counts and the actions. %>
+      <div class="flex-1 px-4 py-4 overflow-auto" id="main-tree" data-repo-sidebar-target="mainTree"
+           data-file-tree-i18n-just-now="<%= t('repos.time_ago.just_now') %>"
+           data-file-tree-i18n-seconds-ago="<%= t('repos.time_ago.seconds_ago', count: '__count__') %>"
+           data-file-tree-i18n-minutes-ago="<%= t('repos.time_ago.minutes_ago', count: '__count__') %>"
+           data-file-tree-i18n-hours-ago="<%= t('repos.time_ago.hours_ago', count: '__count__') %>"
+           data-file-tree-i18n-days-ago="<%= t('repos.time_ago.days_ago', count: '__count__') %>"
+           data-file-tree-i18n-months-ago="<%= t('repos.time_ago.months_ago', count: '__count__') %>"
+           data-file-tree-i18n-years-ago="<%= t('repos.time_ago.years_ago', count: '__count__') %>">
 
-        <%# File list table %>
-        <div class="border border-gray-200 rounded-md overflow-hidden text-sm mb-4"
-             data-controller="file-tree"
-             data-file-tree-url-value="<%= repo_logs_tree_path(params[:namespace], params[:repo_path], params[:ref_and_path] || @tree[:ref]) %>">
+        <% if @tree[:file_list_empty] %>
+          <div class="text-gray-400 text-center py-16"><%= t('repos.empty.title') %></div>
+        <% else %>
 
-          <%# Latest commit summary row %>
-          <% if (rc = @tree[:recent_commit]) %>
-            <div class="grid items-center px-4 py-1 bg-[#f6f8fa] border-b border-gray-200 text-xs"
-                 style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
-              <span>
-                <%= render 'shared/avatar',
-                      subject: OpenStruct.new(name: rc[:author][:name], avatar_url: rc[:author][:avatar_url].presence),
-                      size: :xs %>
-              </span>
-              <a class="font-semibold text-gray-900 hover:text-(--color-primary) hover:underline truncate cursor-pointer">
-                <%= rc[:author][:name] %>
-              </a>
-              <span class="text-gray-600 truncate"><%= rc[:title] %></span>
-              <div class="flex items-center gap-3 justify-end text-gray-500">
-                <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= rc[:id] %>"
-                   class="font-mono text-(--color-primary) hover:underline"><%= rc[:short_id] %></a>
-                <span class="whitespace-nowrap"><%= local_time_tag(rc[:authored_date], format: :relative) %></span>
+          <%# File list table %>
+          <div class="border border-gray-200 rounded-md overflow-hidden text-sm mb-4"
+               data-controller="file-tree"
+               data-file-tree-url-value="<%= repo_logs_tree_path(params[:namespace], params[:repo_path], params[:ref_and_path] || @tree[:ref]) %>">
+
+            <%# Latest commit summary row %>
+            <% if (rc = @tree[:recent_commit]) %>
+              <div class="grid items-center px-4 py-1 bg-[#f6f8fa] border-b border-gray-200 text-xs"
+                   style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
+                <span>
+                  <%= render 'shared/avatar',
+                        subject: OpenStruct.new(name: rc[:author][:name], avatar_url: rc[:author][:avatar_url].presence),
+                        size: :xs %>
+                </span>
+                <a class="font-semibold text-gray-900 hover:text-(--color-primary) hover:underline truncate cursor-pointer">
+                  <%= rc[:author][:name] %>
+                </a>
+                <span class="text-gray-600 truncate"><%= rc[:title] %></span>
+                <div class="flex items-center gap-3 justify-end text-gray-500">
+                  <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= rc[:id] %>"
+                     class="font-mono text-(--color-primary) hover:underline"><%= rc[:short_id] %></a>
+                  <span class="whitespace-nowrap"><%= local_time_tag(rc[:authored_date], format: :relative) %></span>
+                </div>
+              </div>
+            <% end %>
+
+            <%# Parent directory link %>
+            <% if @tree[:up_dir] %>
+              <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
+                   style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
+                <span class="text-gray-400"><%= remix_icon(:folder) %></span>
+                <%= link_to '..', repo_tree_path(params[:namespace], params[:repo_path],
+                      "#{@tree[:ref]}#{@tree[:up_dir_path].present? ? '/' + @tree[:up_dir_path] : ''}"),
+                      class: "text-(--color-primary) hover:underline" %>
+                <span></span><span></span>
+              </div>
+            <% end %>
+
+            <%# Folders %>
+            <% @tree.dig(:tree, :folders)&.each do |folder| %>
+              <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
+                   style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
+                   data-path="<%= folder[:raw_path] %>">
+                <span><%= remix_icon(:folder_fill, extra_class: 'repo-folder-icon') %></span>
+                <a data-action="click->repo-sidebar#navigateToFolder"
+                   data-path="<%= folder[:raw_path] %>"
+                   class="repo-folder-row-name hover:underline text-xs truncate cursor-pointer"><%= folder[:name] %></a>
+                <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
+                <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>
+              </div>
+            <% end %>
+
+            <%# Files %>
+            <% @tree.dig(:tree, :files)&.each do |file| %>
+              <div class="grid items-center px-4 py-2 border-b border-gray-200 last:border-b-0 hover:bg-[#f6f8fa] transition-colors"
+                   style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
+                   data-path="<%= file[:raw_path] %>">
+                <span class="text-gray-400"><%= remix_icon(:file) %></span>
+                <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= file[:blob_id] %>?ref=<%= ERB::Util.url_encode(@tree[:ref]) %>&path=<%= ERB::Util.url_encode(file[:raw_path]) %>"
+                   class="text-(--color-primary) hover:underline text-xs truncate"><%= file[:name] %></a>
+                <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
+                <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>
+              </div>
+            <% end %>
+
+          </div>
+
+          <%# README %>
+          <% if (readme = @tree[:readme]) %>
+            <div class="border border-gray-200 rounded-md overflow-hidden">
+              <div class="flex items-center gap-2 px-4 py-2.5 bg-[#f6f8fa] border-b border-gray-200 text-sm font-semibold text-gray-700">
+                <%= remix_icon(:file, extra_class: 'text-gray-500') %>
+                <%= readme[:name] %>
+              </div>
+              <div class="px-4 py-6 prose max-w-none bg-white">
+                <%= readme[:data]&.html_safe %>
               </div>
             </div>
-          <% end %>
-
-          <%# Parent directory link %>
-          <% if @tree[:up_dir] %>
-            <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
-                 style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
-              <span class="text-gray-400"><%= remix_icon(:folder) %></span>
-              <%= link_to '..', repo_tree_path(params[:namespace], params[:repo_path],
-                    "#{@tree[:ref]}#{@tree[:up_dir_path].present? ? '/' + @tree[:up_dir_path] : ''}"),
-                    class: "text-(--color-primary) hover:underline" %>
-              <span></span><span></span>
+          <% elsif @tree[:add_readme_tip] && @summary[:can_admin_file] %>
+            <div class="border border-gray-200 rounded-md bg-white px-4">
+              <%= render 'shared/empty_state', icon: :file,
+                    title: t('repos.show.no_readme'),
+                    description: t('repos.show.readme_description'),
+                    action_text: t('repos.show.create_readme'),
+                    action_path: repo_new_file_path(params[:namespace], params[:repo_path],
+                                                    ref: @tree[:ref], file_path: 'README.md') %>
             </div>
           <% end %>
 
-          <%# Folders %>
-          <% @tree.dig(:tree, :folders)&.each do |folder| %>
-            <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
-                 style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
-                 data-path="<%= folder[:raw_path] %>">
-              <span><%= remix_icon(:folder_fill, extra_class: 'repo-folder-icon') %></span>
-              <a data-action="click->repo-sidebar#navigateToFolder"
-                 data-path="<%= folder[:raw_path] %>"
-                 class="repo-folder-row-name hover:underline text-xs truncate cursor-pointer"><%= folder[:name] %></a>
-              <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
-              <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>
-            </div>
-          <% end %>
-
-          <%# Files %>
-          <% @tree.dig(:tree, :files)&.each do |file| %>
-            <div class="grid items-center px-4 py-2 border-b border-gray-200 last:border-b-0 hover:bg-[#f6f8fa] transition-colors"
-                 style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
-                 data-path="<%= file[:raw_path] %>">
-              <span class="text-gray-400"><%= remix_icon(:file) %></span>
-              <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= file[:blob_id] %>?ref=<%= ERB::Util.url_encode(@tree[:ref]) %>&path=<%= ERB::Util.url_encode(file[:raw_path]) %>"
-                 class="text-(--color-primary) hover:underline text-xs truncate"><%= file[:name] %></a>
-              <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
-              <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>
-            </div>
-          <% end %>
-
-        </div>
-
-        <%# README %>
-        <% if (readme = @tree[:readme]) %>
-          <div class="border border-gray-200 rounded-md overflow-hidden">
-            <div class="flex items-center gap-2 px-4 py-2.5 bg-[#f6f8fa] border-b border-gray-200 text-sm font-semibold text-gray-700">
-              <%= remix_icon(:file, extra_class: 'text-gray-500') %>
-              <%= readme[:name] %>
-            </div>
-            <div class="px-4 py-6 prose max-w-none bg-white">
-              <%= readme[:data]&.html_safe %>
-            </div>
-          </div>
-        <% elsif @tree[:add_readme_tip] && @summary[:can_admin_file] %>
-          <div class="border border-gray-200 rounded-md bg-white px-4">
-            <%= render 'shared/empty_state', icon: :file,
-                  title: t('repos.show.no_readme'),
-                  description: t('repos.show.readme_description'),
-                  action_text: t('repos.show.create_readme'),
-                  action_path: repo_new_file_path(params[:namespace], params[:repo_path],
-                                                  ref: @tree[:ref], file_path: 'README.md') %>
-          </div>
         <% end %>
-
-      <% end %>
-    </div>
-  </turbo-frame>
+      </div>
+    </turbo-frame>
+  </div>
 
 </div>

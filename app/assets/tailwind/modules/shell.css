@@ -201,21 +201,24 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   background: var(--app-panel-bg);
 }
 
-/*  Repo ref bar — the row under the header on the code pages (file tree and
-    file view; layouts/repo yields it, repos/_ref_bar fills it): branch
-    switcher, compare and the ref counts, then the add-file and clone
-    actions. It spans the file tree and the content pane, so it keeps the
-    content gutter and reads its surface from the panel tokens like the bars
-    around it. One row: the control height plus its vertical padding (the
-    code pages size themselves against --app-repo-bar-height, tokens.css);
-    narrower bars wrap instead of clipping. */
+/*  Repo ref bar — the top row of the content pane on the code pages (file
+    tree and file view; trees/show and blobs/show render repos/_ref_bar
+    above the Turbo frame, next to the file tree, which starts right under
+    the header): branch switcher, compare and the ref counts, then the
+    add-file and clone actions. Its inline padding is the content pane's own
+    gutter (the px-4 of the file list and the file view below it), and it
+    reads its surface from the panel tokens like the bars around it. One
+    row: the control height plus its vertical padding and its bottom border,
+    as high as the go-to-file search (repos/_file_search) takes at the top
+    of the tree, so the two line up; narrower bars wrap instead of
+    clipping. */
 .gs-repo-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
-  min-height: var(--app-repo-bar-height);
-  padding-inline: var(--app-content-padding);
+  min-height: calc(var(--control-height) + 1rem + 1px);
+  padding-inline: 1rem;
   background: var(--app-panel-bg);
   border-bottom: 1px solid var(--app-panel-border);
 }

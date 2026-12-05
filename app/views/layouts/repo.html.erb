@@ -31,12 +31,12 @@
               active_tab: 'repos' %>
       <% end %>
 
-      <%# The rows under the header span the settings mid-bar and the main
-          content: the code pages' ref bar (branch switcher, ref counts,
-          actions), then the code sub-pages' tab bar. %>
+      <%# The tab bar spans the settings mid-bar and the main content. The
+          code pages (file tree and file view) add nothing here: their file
+          tree starts right under the header and their ref bar tops the
+          content pane. %>
       <div class="gs-repo-workspace flex-1 min-w-0 flex flex-col overflow-hidden">
         <div class="flex-shrink-0">
-          <%= yield :repo_ref_bar %>
           <div class="max-w-[1280px] mx-auto">
             <%= yield :code_page_tabs_bar %>
           </div>

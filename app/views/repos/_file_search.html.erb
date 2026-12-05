@@ -1,0 +1,29 @@
+<%# Go to file — the top of the file tree on the code pages (trees/show and
+    blobs/show render it as the first child of the tree's aside): it is as
+    wide as the tree's rows (the same 4px side margins) and follows the
+    sidebar-resize handle. Its vertical spacing mirrors the ref bar next to
+    it (half the row gap above, half below), so both controls sit on one line.
+    Searches the files of the shown ref as the user types; the matches open
+    under the box (repo_file_search_controller).
+    locals: ref (the ref shown) %>
+<div class="relative px-1 pt-2 mb-2"
+     data-controller="repo-file-search"
+     data-repo-file-search-owner-value="<%= params[:namespace] %>"
+     data-repo-file-search-repo-value="<%= params[:repo_path] %>"
+     data-repo-file-search-ref-value="<%= ref %>"
+     data-repo-file-search-url-value="<%= repo_files_search_path(params[:namespace], params[:repo_path]) %>"
+     data-repo-file-search-i18n-no-files-value="<%= t('repos.show.go_to_file_no_results') %>">
+  <div class="search-box input-focus-within">
+    <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
+    <input type="text" placeholder="<%= t('repos.show.go_to_file') %>"
+           aria-label="<%= t('repos.show.go_to_file') %>"
+           autocomplete="off" spellcheck="false"
+           data-repo-file-search-target="input"
+           data-action="input->repo-file-search#input keydown->repo-file-search#keydown"
+           class="flex-1 text-sm text-gray-600 placeholder-gray-400 bg-transparent outline-none min-w-0">
+  </div>
+  <%# Wider than the tree: the list runs out over the content pane %>
+  <div class="hidden absolute left-1 top-full mt-1 w-[576px] bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-96 overflow-y-auto"
+       data-repo-file-search-target="dropdown">
+  </div>
+</div>

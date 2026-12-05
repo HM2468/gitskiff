@@ -2,23 +2,14 @@ import { avatarMarkup } from "lib/avatar"
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["sidebarTree", "mainTree", "navBar", "navPath",
-                    "fileSearch", "fileSearchInput", "fileSearchDropdown", "fileSearchKbd"]
-  static values  = { owner: String, repo: String, ref: String, logsBase: String,
-                     filesSearchUrl: String, i18nNoFiles: String }
+  static targets = ["sidebarTree", "mainTree", "navBar", "navPath"]
+  static values  = { owner: String, repo: String, ref: String, logsBase: String }
 
   connect() {
     this._pathStack    = []
     this._rootHtml     = this.sidebarTreeTarget.innerHTML
-    this._searchTimer  = null
-    this._searchActive = false
-    this._selectedIdx  = -1
 
-    this._boundDocClick  = this._onDocClick.bind(this)
-    this._boundDocKeydown = this._onDocKeydown.bind(this)
     this._boundFrameLoad = this._onBlobFrameLoad.bind(this)
-    document.addEventListener("click", this._boundDocClick)
-    document.addEventListener("keydown", this._boundDocKeydown)
     document.addEventListener("turbo:frame-load", this._boundFrameLoad)
     // Mark a file as open the moment it is clicked, before its frame loads
     this._boundTreeClick = this._onTreeClick.bind(this)
@@ -33,11 +24,8 @@ export default class extends Controller {
   }
 
   disconnect() {
-    document.removeEventListener("click", this._boundDocClick)
-    document.removeEventListener("keydown", this._boundDocKeydown)
     document.removeEventListener("turbo:frame-load", this._boundFrameLoad)
     this.sidebarTreeTarget.removeEventListener("click", this._boundTreeClick)
-    clearTimeout(this._searchTimer)
   }
 
   // Toggle sidebar folder open/closed on click
@@ -117,133 +105,6 @@ export default class extends Controller {
     this._updateNavBar(path)
   }
 
-  //  File search
-
-  fileSearchFocus() {
-    if (this.hasFileSearchKbdTarget) {
-      this.fileSearchKbdTarget.classList.add("hidden")
-    }
-  }
-
-  fileSearchInput(event) {
-    clearTimeout(this._searchTimer)
-    const q = event.target.value.trim()
-    if (!q) {
-      this._closeDropdown()
-      if (this.hasFileSearchKbdTarget) {
-        this.fileSearchKbdTarget.classList.remove("hidden")
-      }
-      return
-    }
-    this._searchTimer = setTimeout(() => this._runSearch(q), 200)
-  }
-
-  fileSearchKeydown(event) {
-    if (!this._searchActive) return
-    const items = this.fileSearchDropdownTarget.querySelectorAll("[data-file-result]")
-    if (!items.length) return
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault()
-      this._selectedIdx = Math.min(this._selectedIdx + 1, items.length - 1)
-      this._highlightResult(items)
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault()
-      this._selectedIdx = Math.max(this._selectedIdx - 1, 0)
-      this._highlightResult(items)
-    } else if (event.key === "Enter") {
-      event.preventDefault()
-      if (this._selectedIdx >= 0 && items[this._selectedIdx]) {
-        items[this._selectedIdx].click()
-      }
-    } else if (event.key === "Escape") {
-      this._closeDropdown()
-      this.fileSearchInputTarget.blur()
-    }
-  }
-
-  async _runSearch(query) {
-    if (!this.hasFilesSearchUrlValue) return
-    const url = `${this.filesSearchUrlValue}?ref=${encodeURIComponent(this.refValue)}&q=${encodeURIComponent(query)}`
-    try {
-      const resp = await fetch(url, { headers: { Accept: "application/json" } })
-      if (!resp.ok) return
-      const data = await resp.json()
-      this._renderSearchResults(data.files || [], query)
-    } catch(e) { /* ignore */ }
-  }
-
-  _renderSearchResults(files, query) {
-    const dropdown = this.fileSearchDropdownTarget
-    this._selectedIdx = -1
-
-    if (!files.length) {
-      dropdown.innerHTML = `<div class="px-4 py-3 text-sm text-gray-400">${this._esc(this.i18nNoFilesValue)}</div>`
-    } else {
-      dropdown.innerHTML = files.map(file => {
-        const isTree = file.type === "tree"
-        const path   = file.path
-        const parts  = path.split("/")
-        const name   = parts[parts.length - 1]
-        const dir    = parts.slice(0, -1).join("/")
-
-        // Highlight matched segments in dir and name separately
-        const nameHl = this._highlight(name, query)
-        const dirHl  = dir ? `<span class="text-gray-400">${this._highlight(dir, query)}/</span>` : ""
-        const icon   = isTree
-          ? `<i class="ri-folder-fill repo-folder-icon flex-shrink-0 text-sm"></i>`
-          : `<i class="ri-file-text-line text-gray-400 flex-shrink-0 text-sm"></i>`
-        const href = this._esc(isTree
-          ? `/${this.ownerValue}/${this.repoValue}/tree/${this.refValue}/${path}`
-          : this._blobUrl(file))
-
-        return `<a href="${href}"
-                   data-file-result
-                   class="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm">
-                  ${icon}
-                  <span class="truncate min-w-0">${dirHl}<span class="text-gray-900 font-semibold">${nameHl}</span></span>
-                </a>`
-      }).join("")
-    }
-
-    dropdown.classList.remove("hidden")
-    this._searchActive = true
-  }
-
-  _highlight(text, query) {
-    if (!query) return this._esc(text)
-    const safeQ = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-    let html = ""
-    let offset = 0
-    for (const match of text.matchAll(new RegExp(safeQ, "gi"))) {
-      html += this._esc(text.slice(offset, match.index))
-      html += `<mark>${this._esc(match[0])}</mark>`
-      offset = match.index + match[0].length
-    }
-    return html + this._esc(text.slice(offset))
-  }
-
-  _highlightResult(items) {
-    items.forEach((el, i) => {
-      el.classList.toggle("bg-blue-50", i === this._selectedIdx)
-    })
-    if (this._selectedIdx >= 0) {
-      items[this._selectedIdx].scrollIntoView({ block: "nearest" })
-    }
-  }
-
-  _closeDropdown() {
-    if (this.hasFileSearchDropdownTarget) {
-      this.fileSearchDropdownTarget.classList.add("hidden")
-      this.fileSearchDropdownTarget.innerHTML = ""
-    }
-    this._searchActive = false
-    this._selectedIdx  = -1
-    if (this.hasFileSearchKbdTarget) {
-      this.fileSearchKbdTarget.classList.remove("hidden")
-    }
-  }
-
   // The frame element keeps its original attributes across loads (Turbo
   // swaps only its content), so the open file is read from the new content.
   _onBlobFrameLoad(event) {
@@ -256,23 +117,6 @@ export default class extends Controller {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     const link = event.target.closest("a.repo-tree-file[data-turbo-frame]")
     if (link) this._selectTreeFile(link, { reveal: false })
-  }
-
-  _onDocClick(e) {
-    if (!this._searchActive) return
-    if (this.hasFileSearchTarget && this.fileSearchTarget.contains(e.target)) return
-    this._closeDropdown()
-  }
-
-  _onDocKeydown(e) {
-    if (e.key !== "t" && e.key !== "T") return
-    const tag = document.activeElement?.tagName
-    if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable) return
-    e.preventDefault()
-    if (this.hasFileSearchInputTarget) {
-      this.fileSearchInputTarget.focus()
-      this.fileSearchInputTarget.select()
-    }
   }
 
   // Navigate back to the root directory
