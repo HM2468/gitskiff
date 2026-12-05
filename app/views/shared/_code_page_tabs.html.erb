@@ -1,53 +1,61 @@
-<div class="flex items-center justify-between gap-4 flex-wrap px-10 py-3 border-b border-gray-200/60">
-  <nav class="flex items-center gap-4 text-sm">
+<%# The sub-tab bar of the secondary code pages, the navigation level under
+    the header's repository tabs (repos/_repo_header). Files is the way back
+    to the repository home and is never the open tab: the bar does not render
+    there, and it opens the home like the Code tab on the header does.
+    The bar stretches its children and the nav carries the vertical padding,
+    so every tab spans the bar's full height and the open tab's underline
+    (.code-page-tab-active, navigation.css) sits on the bar's hairline. %>
+<div class="flex items-stretch justify-between gap-x-4 gap-y-0 flex-wrap px-10 border-b border-gray-200/60">
+  <nav class="flex items-stretch gap-4 py-3">
     <% commits_active      = controller_name == 'commits' %>
     <% branches_active     = controller_name == 'branches' %>
     <% tags_active         = controller_name == 'tags' %>
     <% releases_active     = controller_name == 'releases' %>
     <% compare_active      = controller_name == 'diffs' %>
 
-    <%# The way back to the repository home (its file tree). The bar only
-        renders on the secondary code pages, so this tab is never the open
-        one; it opens the home like the Code tab on the header does. %>
-    <%= link_to repo_path(params[:namespace], params[:repo_path]),
-          class: 'flex items-center gap-1 text-gray-700 hover:text-(--color-primary) hover:underline' do %>
-      <%= remix_icon(:folder, extra_class: 'text-gray-500') %>
+    <%= link_to repo_path(params[:namespace], params[:repo_path]), class: 'code-page-tab' do %>
+      <%= remix_icon(:folder) %>
       <span><%= t('repos.show.files') %></span>
     <% end %>
 
     <%= link_to repo_compare_path(params[:namespace], params[:repo_path], "#{@repo.default_branch}...#{@repo.default_branch}"),
-          class: "flex items-center gap-1 hover:text-(--color-primary) hover:underline #{compare_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
-      <%= remix_icon(:compare, extra_class: compare_active ? 'text-gray-900' : 'text-gray-500') %>
+          class: "code-page-tab#{' code-page-tab-active' if compare_active}",
+          aria: { current: ('page' if compare_active) } do %>
+      <%= remix_icon(:compare) %>
       <span><%= t('repos.show.compare') %></span>
     <% end %>
 
     <%= link_to repo_commits_path(params[:namespace], params[:repo_path], ref: @repo.default_branch),
-          class: "flex items-center gap-1 hover:text-(--color-primary) hover:underline #{commits_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
-      <%= remix_icon(:commit, extra_class: commits_active ? 'text-gray-900' : 'text-gray-500') %>
+          class: "code-page-tab#{' code-page-tab-active' if commits_active}",
+          aria: { current: ('page' if commits_active) } do %>
+      <%= remix_icon(:commit) %>
       <span><%= t('repos.show.commits') %></span>
     <% end %>
 
     <%= link_to repo_branches_path(params[:namespace], params[:repo_path]),
-          class: "flex items-center gap-1 hover:text-(--color-primary) hover:underline #{branches_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
-      <%= remix_icon(:branch, extra_class: branches_active ? 'text-gray-900' : 'text-gray-500') %>
+          class: "code-page-tab#{' code-page-tab-active' if branches_active}",
+          aria: { current: ('page' if branches_active) } do %>
+      <%= remix_icon(:branch) %>
       <span><%= t('repos.show.branches') %></span>
     <% end %>
 
     <%= link_to repo_tags_path(params[:namespace], params[:repo_path]),
-          class: "flex items-center gap-1 hover:text-(--color-primary) hover:underline #{tags_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
-      <%= remix_icon(:tag, extra_class: tags_active ? 'text-gray-900' : 'text-gray-500') %>
+          class: "code-page-tab#{' code-page-tab-active' if tags_active}",
+          aria: { current: ('page' if tags_active) } do %>
+      <%= remix_icon(:tag) %>
       <span><%= t('repos.show.tags') %></span>
     <% end %>
 
     <%= link_to repo_releases_path(params[:namespace], params[:repo_path]),
-          class: "flex items-center gap-1 hover:text-(--color-primary) hover:underline #{releases_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
-      <%= remix_icon(:release, extra_class: releases_active ? 'text-gray-900' : 'text-gray-500') %>
+          class: "code-page-tab#{' code-page-tab-active' if releases_active}",
+          aria: { current: ('page' if releases_active) } do %>
+      <%= remix_icon(:release) %>
       <span><%= t('repos.show.releases') %></span>
     <% end %>
   </nav>
 
   <% if content_for?(:code_page_actions) %>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 py-3">
       <%= yield :code_page_actions %>
     </div>
   <% end %>

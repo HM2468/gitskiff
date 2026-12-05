@@ -1,5 +1,6 @@
 /*  Selectable navigation rows: the shared "currently selected" look,
-    mid-bar vertical tabs and their selected state. */
+    mid-bar vertical tabs and their selected state, and the code pages'
+    horizontal tab bar. */
 @layer components {
   /* Shared "currently selected" look for nav items, list filters, and any
      other selectable row — reuse this instead of ad hoc color combos so
@@ -43,6 +44,49 @@
     width: 0.25rem;
     border-radius: 9999px;
     background-color: var(--color-primary);
+  }
+
+  /*  Code page tabs: the horizontal bar over the compare / commits /
+      branches / tags / releases pages (shared/_code_page_tabs), the
+      navigation level under the header's pills (.repo-nav-tab, repo.css).
+      Inside the content the selected tab is an underline, not a pill: the
+      brand accent closes the open tab onto the bar's hairline, under darker
+      and heavier ink — the look of .tab-active (shared.css) and of the pull
+      request page's tabs. The indicator is always drawn and only changes
+      color, so nothing moves when a tab is hovered or selected. An idle tab
+      hovers to the selected ink over a soft gray indicator, a preview of
+      where the accent would land; the accent itself is kept for the open
+      tab. The icons inherit the label's color.
+      Each tab is stretched to the bar's full height — the bar aligns its
+      children with items-stretch and the nav carries the vertical padding —
+      so the indicator lands exactly on the border and the whole column above
+      a label is the hit area. */
+  .code-page-tab {
+    @apply relative flex items-center gap-1 whitespace-nowrap rounded-md text-sm text-gray-600 transition-colors duration-150;
+  }
+  .code-page-tab::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-0 h-0.5 bg-transparent transition-colors duration-150;
+  }
+  .code-page-tab:hover {
+    @apply text-gray-900;
+  }
+  .code-page-tab:hover::after {
+    @apply bg-gray-300;
+  }
+  /* With a :hover rule, so the accent survives a hovered open tab */
+  .code-page-tab-active,
+  .code-page-tab-active:hover {
+    @apply font-semibold text-gray-900;
+  }
+  .code-page-tab-active::after,
+  .code-page-tab-active:hover::after {
+    background-color: var(--color-accent);
+  }
+  /* Inset, so the outline stays inside the bar's row */
+  .code-page-tab:focus-visible {
+    outline: 2px solid var(--btn-focus-ring);
+    outline-offset: -2px;
   }
 }
 
