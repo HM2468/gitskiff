@@ -38,7 +38,7 @@ module Repos
     # disposition is signed into the URL, since a redirect's own headers never
     # reach the browser), so the file keeps its name instead of the oid.
     def download(oid, filename: nil)
-      query = { filename: filename }.compact.to_query
+      query = { filename: }.compact.to_query
       path = "/admin/repos/#{@repo.path_with_namespace.downcase}/objects/#{oid}"
       path = "#{path}?#{query}" if query.present?
       Gitskiff::HttpRequest.request(:get, "#{admin_url}#{path}", headers: signed_headers(method: :get, path:), timeout: 30)

@@ -194,7 +194,9 @@ class BlobsController < RepoResourceController
     oid = params[:oid].to_s
     return head :bad_request unless oid.match?(Gitskiff::Regex::SHA256_HEX)
 
-    filename = File.basename(params[:filename].presence || oid)
+    # A nested ?filename[]=… param is not a name: it falls back to the oid.
+    requested = params[:filename].is_a?(String) ? params[:filename] : ''
+    filename = File.basename(requested.presence || oid)
     response = Repos::LfsObjectsService.new(@repo).download(oid, filename:)
     if response.redirect? && response.headers['location'].present?
       redirect_to response.headers['location'], allow_other_host: true
