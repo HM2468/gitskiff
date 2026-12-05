@@ -106,6 +106,7 @@ class BlobsController < RepoResourceController
 
     @blob    = result.payload
     @summary = Repos::SummaryService.new(@repo, current_user, ref: @blob_ref || @repo.default_branch).call
+    @lfs_files_count = Repos::LfsObjectsService.new(@repo).pointer_count(@blob_ref || @repo.default_branch)
 
     respond_to do |fmt|
       fmt.html

@@ -68,6 +68,29 @@ module Repos
       end
     end
 
+    # Number of LFS pointer files on the ref's tree — the count beside the
+    # ref bar's LFS files entry, so it follows the branch switch. It comes
+    # from the git tree, not from lfsd: lfsd knows what the repository
+    # stores, not which branch a file is on. Only blobs of pointer size go
+    # through the pointer check, and the result is keyed by the commit id (a
+    # commit's tree never changes), expiring only to bound memory.
+    def pointer_count(ref)
+      return 0 if @repo.repository.empty?
+
+      commit_id = raw_repository.commit(ref)&.id
+      return 0 unless commit_id
+
+      Rails.cache.fetch([ 'repos', @repo.id, 'lfs_pointer_count', commit_id ], expires_in: 1.day) do
+        GitalyClient.allow_n_plus_1_calls do
+          candidates = raw_repository.ls_tree(ref, trees: false).select do |entry|
+            entry.type == :blob && GitObject::Blob.size_could_be_lfs?(entry.size.to_i)
+          end
+          pointer_by_blob_id = lfs_pointers_by_blob_id(candidates.map(&:id).uniq)
+          candidates.count { |entry| pointer_by_blob_id.key?(entry.id) }
+        end
+      end
+    end
+
     # Branch names in display order: default branch first, then the most
     # recently updated branches (excluding the default).
     def branch_order

@@ -6,7 +6,8 @@
     while the content pane navigates. It folds away together with the header
     while a page is read (collapsing_header_controller); the file view's
     path row then carries the way back.
-    locals: ref (the ref shown), summary (Repos::SummaryService#call) %>
+    locals: ref (the ref shown), summary (Repos::SummaryService#call),
+    lfs_files_count (Repos::LfsObjectsService#pointer_count for the ref) %>
 <div class="gs-repo-bar text-sm">
   <%# The switcher opens the chosen ref at the repository root: a file view
       is content-addressed and would not exist under another ref. %>
@@ -51,12 +52,14 @@
       <span class="text-gray-500"><%= t('repos.show.releases') %></span>
       <strong><%= summary[:releases_count] %></strong>
     <% end %>
-    <%# LFS files carry no count here: the objects live in lfsd, which the
-        ref bar must not wait for on every page view (the page shows it). %>
+    <%# The count is the pointer files on the ref shown (read from its git
+        tree, so it follows the branch switch); the page it links to lists
+        every object lfsd stores for the repository. %>
     <%= link_to repo_lfs_files_path(params[:namespace], params[:repo_path]),
           class: 'flex items-center gap-1 text-gray-700 hover:text-(--color-primary) hover:underline' do %>
       <%= inline_svg_asset('icons/git-lfs.svg', size: 12, extra_class: 'text-gray-500') %>
       <span class="text-gray-500"><%= t('repos.show.lfs_files') %></span>
+      <strong><%= lfs_files_count %></strong>
     <% end %>
   </div>
 

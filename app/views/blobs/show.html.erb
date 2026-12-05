@@ -58,7 +58,7 @@
       frame and would render "Content missing". Only sidebar file links
       opt back in via data-turbo-frame="blob-content" (repo_sidebar_controller). %>
   <div class="flex-1 min-w-0 flex flex-col">
-    <%= render 'repos/ref_bar', ref: @blob[:ref], summary: @summary %>
+    <%= render 'repos/ref_bar', ref: @blob[:ref], summary: @summary, lfs_files_count: @lfs_files_count %>
 
     <turbo-frame id="blob-content" target="_top" data-turbo-action="advance" data-blob-id="<%= @blob[:blob_id] %>"
                  class="flex-1 min-h-0 flex flex-col overflow-hidden">

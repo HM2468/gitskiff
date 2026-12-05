@@ -20,6 +20,8 @@ class TreesController < RepoResourceController
     end
 
     @tree = tree_result.payload
+    # Count beside the ref bar's LFS files entry, for the ref shown
+    @lfs_files_count = Repos::LfsObjectsService.new(@repo).pointer_count(tree_result.payload[:ref])
     respond_to do |fmt|
       fmt.html
       fmt.json { render json: tree_result.payload }
@@ -39,6 +41,7 @@ class TreesController < RepoResourceController
     end
     @tree = result.payload
     @summary = Repos::SummaryService.new(@repo, current_user, ref: result.payload[:ref]).call
+    @lfs_files_count = Repos::LfsObjectsService.new(@repo).pointer_count(result.payload[:ref])
     respond_to do |fmt|
       fmt.html { render :show }
       fmt.json { render json: result.payload }

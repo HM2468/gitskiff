@@ -80,7 +80,7 @@
       stays intact on file navigation
   ══════════════════════════════════════════════════════════ %>
   <div class="flex-1 min-w-0 flex flex-col">
-    <%= render 'repos/ref_bar', ref: @tree[:ref], summary: @summary %>
+    <%= render 'repos/ref_bar', ref: @tree[:ref], summary: @summary, lfs_files_count: @lfs_files_count %>
 
     <turbo-frame id="blob-content" target="_top" data-turbo-action="advance"
                  class="flex-1 min-h-0 flex flex-col overflow-hidden">
