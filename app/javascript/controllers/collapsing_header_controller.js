@@ -10,10 +10,10 @@ import { Controller } from "@hotwired/stimulus"
 // scroll follows its own top edge, so the lines being read stay where they
 // are and only the chrome moves. Whatever the scroll direction after that,
 // the bars stay folded: scrolling up only brings the pane back to its top.
-// They return on one more upward scroll there — a wheel gesture of its own,
-// an arrow / page-up / home key, a touch pull — or through the `top` target
-// (the file view's back-to-top button), shown while collapsed, which jumps to
-// the top as well.
+// They return on any further upward scroll there — one wheel tick, a
+// trackpad drag that is still going, an arrow / page-up / home key, a touch
+// pull — or through the `top` target (the file view's back-to-top button),
+// shown while collapsed, which jumps to the top as well.
 //
 // Not every scroll counts. The first scroll event of a pane (a #L anchor or
 // a frame load jumping into the file) and a jump longer than the pane is tall
@@ -21,7 +21,6 @@ import { Controller } from "@hotwired/stimulus"
 // again, like a page visit; so does the snapshot before caching
 // (turbo:before-cache), and a new body always starts expanded.
 const COLLAPSE_AFTER = 32 // px scrolled down before the header folds
-const GESTURE_GAP = 150 // ms of silence that tells two wheel gestures apart
 const PULL = 40 // px of a downward touch pull at the top
 const HOLD_STILL_MS = 450 // longer than the fold's transition in shell.css
 const COLLAPSED_CLASS = "gs-header-collapsed"
@@ -35,7 +34,6 @@ export default class extends Controller {
     this.collapsed = false
     this.active = null // the pane whose scrolling collapsed the header
     this.lastTop = new WeakMap() // pane → its scrollTop at the previous scroll event
-    this.lastWheelAt = 0
     this.touchY = null
     this.header = document.getElementById("gs-header")
     if (!this.header) return
@@ -89,12 +87,7 @@ export default class extends Controller {
   }
 
   onWheel = (event) => {
-    const now = performance.now()
-    const fresh = now - this.lastWheelAt > GESTURE_GAP
-    this.lastWheelAt = now
-    // The flick that reached the top is not the "once more": only a gesture
-    // of its own opens the header again
-    if (!this.collapsed || event.deltaY >= 0 || event.ctrlKey || !fresh) return
+    if (!this.collapsed || event.deltaY >= 0 || event.ctrlKey) return
     if (!this.atTop() || this.consumedAbove(event.target)) return
     this.setCollapsed(false)
   }
