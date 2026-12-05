@@ -23,7 +23,7 @@
     </div>
 
     <div id="gs-layout-body" class="gs-app-shell gs-workspace">
-      <%# Sidebar — sticks directly below header, unaffected by repo_header; every repo page belongs to the Repositories tab %>
+      <%# Sidebar — sticks directly below the header, whose bar carries the repository tabs; every repo page belongs to the Repositories tab %>
       <% if current_namespace_kind.present? %>
         <%= render 'shared/namespace_sidebar',
               namespace_kind: current_namespace_kind,
@@ -31,12 +31,12 @@
               active_tab: 'repos' %>
       <% end %>
 
-      <%# Repository navigation spans the settings mid-bar and main content. %>
+      <%# The rows under the header span the settings mid-bar and the main
+          content: the code pages' ref bar (branch switcher, ref counts,
+          actions), then the code sub-pages' tab bar. %>
       <div class="gs-repo-workspace flex-1 min-w-0 flex flex-col overflow-hidden">
         <div class="flex-shrink-0">
-          <% if @repo&.persisted? %>
-            <%= render 'repos/repo_header' %>
-          <% end %>
+          <%= yield :repo_ref_bar %>
           <div class="max-w-[1280px] mx-auto">
             <%= yield :code_page_tabs_bar %>
           </div>

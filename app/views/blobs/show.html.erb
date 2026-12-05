@@ -1,8 +1,17 @@
 <%# File content viewer %>
 <% content_for :full_width_main, "1" %>
 
+<%# The ref bar the layout renders above the file tree carries the branch
+    switcher, the ref counts and the actions, as on the directory view. %>
+<% content_for :repo_ref_bar do %>
+  <%= render 'repos/ref_bar', ref: @blob[:ref], summary: @summary %>
+<% end %>
 
-<div class="flex h-full" style="min-height: calc(100vh - var(--app-header-height) - 45px);"
+<%# The min-height only matters where the percentage height cannot resolve:
+    below xl the repository tabs add a row to the header, and 3rem covers it
+    with the header border and some slack, so the net never exceeds the room
+    the panes really have. %>
+<div class="flex h-full" style="min-height: calc(100vh - var(--app-header-height) - var(--app-repo-bar-height) - 3rem);"
      data-controller="repo-sidebar sidebar-resize"
      data-repo-sidebar-owner-value="<%= params[:namespace] %>"
      data-repo-sidebar-repo-value="<%= params[:repo_path] %>"
@@ -71,24 +80,9 @@
   <turbo-frame id="blob-content" target="_top" data-turbo-action="advance" data-blob-id="<%= @blob[:blob_id] %>"
                class="flex-1 min-w-0 flex flex-col overflow-hidden">
 
-    <%# Match the directory toolbar: branch selector first, then the file path. %>
+    <%# File path; the branch selector sits on the ref bar above the file
+        tree (layouts/repo). %>
     <div class="flex items-center gap-3 px-4 py-2 bg-white text-sm flex-wrap">
-      <%# Branch / tag switcher.
-          The current blob_id is content-addressed and won't exist under another
-          ref, so switching refs here navigates to the file's parent directory
-          listing on the new ref instead of trying to reuse the blob route. %>
-      <% blob_dir = File.dirname(@blob[:path].to_s) %>
-      <% blob_dir = '' if blob_dir == '.' %>
-      <% blob_dir_encoded = blob_dir.split('/').map { |seg| ERB::Util.url_encode(seg) }.join('/') %>
-      <%= render 'shared/ref_selector',
-            branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
-            tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
-            current_ref:    @blob[:ref],
-            default_branch: @summary[:default_branch],
-            title:          t('repos.show.branch_switcher.switch_title'),
-            trigger_class:  'flex h-(--control-height) items-center gap-1.5 text-sm font-medium form-input-borderless rounded-md px-3 min-w-36',
-            url_template:   "/#{params[:namespace]}/#{params[:repo_path]}/tree/{ref}#{"/#{blob_dir_encoded}" if blob_dir.present?}" %>
-
       <div class="flex min-w-0 items-center gap-1 flex-wrap">
         <% path_parts = @blob[:path].split('/') %>
         <% path_parts.each_with_index do |part, idx| %>

@@ -1,37 +1,69 @@
-/*  Repo top nav tabs — every tab carries the same 3px indicator rail
-    (transparent when idle) so activating a tab never shifts the label,
-    and the active orange (--color-accent, the brand accent) reads as a
-    deliberate accent against the white panel, not a hairline. */
+/*  Repo nav tabs — on the header bar after the breadcrumb (layouts/header
+    renders repos/_repo_header). Every tab carries the same 3px indicator
+    rail (transparent when idle) so activating a tab never shifts the label,
+    and the active orange (--color-accent, the brand accent) sits on the
+    header's bottom edge. As chrome, the tabs read the header's ink tokens
+    (tokens.css --app-header-*), like the rest of the bar. Below xl the tabs
+    have a row of their own under the identity (.gs-header-grid) and keep
+    their vertical padding; from xl up they span the whole bar (the li
+    stretches its link). The icons only fit from 2xl: below, the breadcrumb,
+    the tabs and the account controls share one row, which every locale's
+    labels only fill without them. */
 .repo-nav-tab {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.625rem 0.75rem;
   font-size: var(--text-sm);
   font-weight: 500;
-  color: #4b5563;
+  color: var(--app-header-control-fg);
   border-bottom: 3px solid transparent;
   white-space: nowrap;
   text-decoration: none;
   transition-property: color, border-color;
   transition-duration: 150ms;
 }
+#gs-repo-header li {
+  display: flex;
+  align-items: stretch;
+}
 /* Icons hold one step above the 14px label so the glyphs keep presence. */
 .repo-nav-tab i {
+  display: none;
   font-size: 1rem;
   line-height: 1;
 }
 .repo-nav-tab:hover {
-  color: #111827;
-  border-bottom-color: #d1d5db;
+  color: var(--app-header-fg);
+  border-bottom-color: var(--app-header-badge-border);
 }
 .repo-nav-tab-active {
   font-weight: 600;
-  color: #111827;
+  color: var(--app-header-fg);
   border-bottom-color: var(--color-accent);
 }
 .repo-nav-tab-active:hover {
   border-bottom-color: var(--color-accent);
+}
+/* Open pull request count on its tab */
+.repo-nav-tab-count {
+  padding: 0.125rem 0.375rem;
+  border-radius: 9999px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--app-header-control-fg);
+  background-color: var(--app-header-hover-bg);
+}
+@media (min-width: 80rem) {
+  .repo-nav-tab {
+    padding-block: 0;
+  }
+}
+@media (min-width: 96rem) {
+  .repo-nav-tab i {
+    display: inline-block;
+  }
 }
 
 /*  Repo settings sidebar */

@@ -1,6 +1,8 @@
 <%# app/views/layouts/_header.html.erb %>
 <nav id="gs-header" class="gs-surface-bar sticky top-0 z-40 border-b">
-  <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> flex items-center h-(--app-header-height)">
+  <%# .gs-header-grid (chrome.css) places the four slots: identity, context,
+      the repository tabs (repo pages) and the account controls. %>
+  <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> gs-header-grid">
     <% if current_namespace_kind.present? && current_user %>
       <%# On /:namespace/* pages — replace logo+brand with namespace switcher dropdown %>
       <% _ns_subject = current_namespace_kind == 'team' ? current_team : current_user %>
@@ -15,7 +17,7 @@
           center at 28px. The avatar center lands there too: px-6 (24) +
           button px-2 (8) + half the 32px slot (16) = 48px, hence -ml-5
           pulling the switcher 20px left. %>
-      <div class="-ml-5 flex items-center mr-4 min-w-0 leading-none relative flex-shrink-0"
+      <div class="gs-header-identity -ml-5 flex items-center min-w-0 leading-none relative flex-shrink-0"
            data-controller="dropdown namespace-switcher"
            data-dropdown-portal-value="true"
            data-dropdown-dir-value="7:30"
@@ -40,10 +42,10 @@
         </div>
       </div>
       <% if _tab_label.present? %>
-        <span class="text-lg font-bold text-(--app-header-fg) uppercase tracking-wide flex-shrink-0"><%= _tab_label %></span>
+        <span class="gs-header-context text-lg font-bold text-(--app-header-fg) uppercase tracking-wide flex-shrink-0"><%= _tab_label %></span>
       <% end %>
     <% else %>
-      <%= link_to (user_signed_in? ? dashboard_path_for : root_path), class: "flex items-center gap-2 mr-4 no-underline flex-shrink-0" do %>
+      <%= link_to (user_signed_in? ? dashboard_path_for : root_path), class: "gs-header-identity flex items-center gap-2 no-underline flex-shrink-0" do %>
         <span class="header-logo-container">
           <%= image_tag "logo-transparent.png", alt: "GitSkiff", class: "header-logo" %>
         </span>
@@ -55,7 +57,7 @@
 
     <% if local_assigns[:repo]&.persisted? && local_assigns[:repo].namespace.present? %>
       <% _repo = local_assigns[:repo] %>
-      <div class="flex items-center gap-1 text-base min-w-0 mr-4">
+      <div class="gs-header-context flex items-center gap-1 text-base min-w-0">
         <% _ns = _repo.namespace
            _ns_path = _ns.kind == 'team' ? team_home_path(_ns.complete_path.presence || _ns.path)
                                          : user_profile_path(_ns) %>
@@ -109,10 +111,13 @@
           <% end %>
         <% end %>
       </div>
+      <%# Repository tabs (Code / Tickets / Pull requests / Insights / Settings)
+          take the rest of the bar; below xl they drop to a row of their own. %>
+      <%= render 'repos/repo_header', repo: _repo %>
     <% end %>
 
     <% if user_signed_in? %>
-      <div class="flex items-center gap-1 ml-auto">
+      <div class="gs-header-controls flex items-center gap-1">
         <%# Inbox bell: unread badge + latest threads, live over Turbo Streams %>
         <%= turbo_stream_from current_user, :inbox %>
         <% bell_trigger = capture do %>
@@ -224,7 +229,7 @@
         <% end %>
       </div>
     <% else %>
-      <div class="flex items-center gap-3 ml-auto">
+      <div class="gs-header-controls flex items-center gap-3">
         <%= ui_button t('layouts.header.sign_in'), variant: :secondary, href: new_user_session_path %>
         <% if SystemSetting.enabled?(:signup) %>
           <%= ui_button t('layouts.header.sign_up'), variant: :primary, href: new_user_registration_path %>

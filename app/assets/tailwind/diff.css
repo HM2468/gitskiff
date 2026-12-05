@@ -370,11 +370,10 @@
   text-align: center;
 }
 
-/* Compare / PR-files fullscreen mode: hide ALL chrome (top nav, repo nav,
-   namespace sidebar, PR page head) — only the diff stats bar, file tree and
-   diff area remain. */
+/* Compare / PR-files fullscreen mode: hide ALL chrome (top nav, which
+   carries the repository tabs, namespace sidebar, PR page head) — only the
+   diff stats bar, file tree and diff area remain. */
 body.compare-fullscreen #gs-header,
-body.compare-fullscreen #gs-repo-header,
 body.compare-fullscreen #gs-namespace-sidebar,
 body.compare-fullscreen #gs-namespace-sidebar-placeholder,
 body.compare-fullscreen #pr-page-head {

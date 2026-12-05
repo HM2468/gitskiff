@@ -16,6 +16,10 @@
   --app-midbar-width: 15rem;
   --app-header-height: 3rem;
   --app-content-padding: clamp(1rem, 2.5vw, 2rem);
+  /* Repo ref bar under the header on the code pages (shell.css
+     .gs-repo-bar): the control height plus its vertical padding and its
+     bottom border */
+  --app-repo-bar-height: calc(var(--control-height) + 1rem + 1px);
   /* Neutral surfaces keep code and status colors visually stable. The whole
      chrome sits on the Primer gray ramp already used by the code surfaces
      (diff/repo css): canvas #f6f8fa, hover #eaeef2, border #d0d7de — one

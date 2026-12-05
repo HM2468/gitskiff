@@ -201,11 +201,23 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   background: var(--app-panel-bg);
 }
 
-#gs-repo-header {
+/*  Repo ref bar — the row under the header on the code pages (file tree and
+    file view; layouts/repo yields it, repos/_ref_bar fills it): branch
+    switcher, compare and the ref counts, then the add-file and clone
+    actions. It spans the file tree and the content pane, so it keeps the
+    content gutter and reads its surface from the panel tokens like the bars
+    around it. One row: the control height plus its vertical padding (the
+    code pages size themselves against --app-repo-bar-height, tokens.css);
+    narrower bars wrap instead of clipping. */
+.gs-repo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-height: var(--app-repo-bar-height);
+  padding-inline: var(--app-content-padding);
   background: var(--app-panel-bg);
   border-bottom: 1px solid var(--app-panel-border);
-  padding-inline: var(--app-content-padding);
-  overflow-x: auto;
 }
 
 @media (max-width: 767px) {

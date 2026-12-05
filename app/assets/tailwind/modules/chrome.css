@@ -10,6 +10,36 @@
   border-bottom: 1px solid var(--app-header-border);
 }
 
+/*  Header grid — the bar's four slots: identity (namespace switcher or
+    brand), context (the namespace tab label or the repository breadcrumb
+    with its badges), the repository tabs (repo pages only) and the account
+    controls. From xl up all share one row, the tabs taking the room between
+    the breadcrumb and the controls; below it the tabs move to a row of their
+    own under the identity, where they read as before they moved into the
+    header. A page without tabs leaves that row empty, and an empty auto
+    track collapses. The first row is always --app-header-height. */
+.gs-header-grid {
+  display: grid;
+  align-items: center;
+  column-gap: 1rem;
+  grid-template-rows: var(--app-header-height) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "identity context controls"
+    "tabs    tabs    tabs";
+}
+.gs-header-identity  { grid-area: identity; }
+.gs-header-context   { grid-area: context; }
+.gs-header-tabs      { grid-area: tabs; }
+.gs-header-controls { grid-area: controls; }
+@media (min-width: 80rem) {
+  .gs-header-grid {
+    grid-template-rows: var(--app-header-height);
+    grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-areas: "identity context tabs controls";
+  }
+}
+
 /* Header controls (namespace switcher, bell, "+"). Classic values equal
    .btn-ghost / bg-gray-200, so the default look is unchanged. */
 #gs-header .gs-header-control {
