@@ -1642,30 +1642,30 @@ zh-CN:
       ahead: 领先 %{count}
       behind: 落后 %{count}
       commits_heading: 提交 %{count}
-      contained_desc: 对比列出的是「对比」引用有、「基础」引用没有的提交，这个方向没有可显示的内容。互换两侧即可查看 %{from} 有而 %{to}
-        没有的提交。
+      contained_desc: 对比列出的是「对比」ref有、「基准」ref没有的提交，这个方向没有可显示的内容。互换两侧即可查看 %{from} 有而
+        %{to} 没有的提交。
       contained_title: "%{to} 的提交已全部包含在 %{from} 中"
       exit_fullscreen: 退出全屏
       files_changed: 变更文件 %{count}
-      from_label: 基础
+      from_label: 基准
       fullscreen: 全屏
       no_changes: 没有变更
-      no_changes_desc: 这两个引用之间没有文件差异。
-      no_suggestions: 没有领先 %{base} 的其他分支或标签。请在上方的选择器中选择。
-      pick_base: 切换基础引用
-      pick_compare: 切换对比引用
-      recent_refs: 最近更新的分支和标签，选一个与 %{base} 对比
-      same_desc: 对比列出的是「对比」引用有、「基础」引用没有的提交及其文件变更。将任一侧换成其他分支或标签即可开始对比。
-      same_title: 两侧引用指向同一个提交
+      no_changes_desc: 这两个「引用」之间没有文件差异。
+      no_suggestions: 没有领先 %{base} 的其他「引用」。请在上方的选择器中选择。
+      pick_base: 切换「基准引用」
+      pick_compare: 切换「对比引用」
+      recent_refs: 最近更新的「对比引用」，选一个与 %{base} 对比
+      same_desc: 对比列出的是「对比引用」有、「基准引用」没有的「提交」及其文件变更。将任一侧换成其他「引用」即可开始对比。
+      same_title: 两侧「引用」指向同一个提交
       show_all_files: 显示全部文件
-      swap: 互换基础和对比
+      swap: 互换「基准引用」和「对比引用」
       to_label: 对比
       unchanged_desc:
-        one: "%{to} 有 %{count} 个 %{from} 没有的提交，但没有改变文件内容。"
-        other: "%{to} 有 %{count} 个 %{from} 没有的提交，但没有改变文件内容。"
+        one: "%{to} 有 %{count} 个 %{from} 没有的「提交」，但没有改变文件内容。"
+        other: "%{to} 有 %{count} 个 %{from} 没有的「提交」，但没有改变文件内容。"
       unchanged_title: "%{to} 相对 %{from} 没有文件变更"
     contributors:
-      commits_count: 提交数：%{count}
+      commits_count: 「提交」数：%{count}
       no_contributors: 暂无贡献者
       no_contributors_desc: 该分支尚无提交记录。
     empty:

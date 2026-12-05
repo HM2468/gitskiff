@@ -1821,7 +1821,7 @@ en:
         selectors above.
       pick_base: Switch base ref
       pick_compare: Switch compare ref
-      recent_refs: Recently updated branches and tags — pick one to compare with %{base}
+      recent_refs: Recently updated refs — pick one to compare with %{base}
       same_desc: Compare lists the commits that are in the compare ref but not in
         the base ref, together with the file changes they introduce. Switch either
         side to another branch or tag.
