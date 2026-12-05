@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Repos
-  # Serves the repo settings "LFS files" page: object list from the lfsd
-  # admin API merged with file paths resolved from the git pointer blobs on
-  # each local branch.
+  # Serves the repository's "LFS files" page (LfsFilesController, a code
+  # page): object list from the lfsd admin API merged with file paths
+  # resolved from the git pointer blobs on each local branch.
   class LfsObjectsService
     POINTER_BATCH = 100
     # Only the most recently updated branches are scanned — full-tree pointer

@@ -1,6 +1,6 @@
 <%# Ref bar — the top row of the content pane on the code pages (file tree
-    and file view): the branch / tag switcher, compare and the ref counts,
-    then the add-file and clone actions. The pages render it above the Turbo
+    and file view): the branch / tag switcher, compare, the ref counts and
+    the LFS files entry, then the add-file and clone actions. The pages render it above the Turbo
     frame, next to the file tree (which starts right under the header and is
     topped by the go-to-file search, repos/_file_search), so it stays put
     while the content pane navigates. It folds away together with the header
@@ -50,6 +50,13 @@
       <%= remix_icon(:release, extra_class: 'text-gray-500') %>
       <span class="text-gray-500"><%= t('repos.show.releases') %></span>
       <strong><%= summary[:releases_count] %></strong>
+    <% end %>
+    <%# LFS files carry no count here: the objects live in lfsd, which the
+        ref bar must not wait for on every page view (the page shows it). %>
+    <%= link_to repo_lfs_files_path(params[:namespace], params[:repo_path]),
+          class: 'flex items-center gap-1 text-gray-700 hover:text-(--color-primary) hover:underline' do %>
+      <%= inline_svg_asset('icons/git-lfs.svg', size: 12, extra_class: 'text-gray-500') %>
+      <span class="text-gray-500"><%= t('repos.show.lfs_files') %></span>
     <% end %>
   </div>
 

@@ -1922,6 +1922,25 @@ en:
     issues:
       empty: No issues yet.
       new_issue: New issue
+    lfs_files:
+      actions: Actions
+      branch: Branches
+      branch_scan_limit:
+        one: Only the most recently updated branch is scanned for file paths; LFS
+          files on the other %{count} branches may be missing.
+        other: Only the %{count} most recently updated branches are scanned for file
+          paths; LFS files on older branches may be missing.
+      download: Download LFS file
+      empty: No LFS objects stored for this repository.
+      empty_help: Track large files with Git LFS, then commit and push as usual.
+      path_and_oid: File Path & LFS OID
+      path_not_on_branch: Not on the default branch
+      server_unavailable: The LFS server is unavailable. Please try again later.
+      show_more_branches: "+%{count}"
+      size: Size
+      title: LFS files
+      total_objects: Objects %{count}
+      uploaded_at: Uploaded At
     list:
       clear_search: Clear search
       columns:
@@ -2509,25 +2528,6 @@ en:
         toggle_failed_flash: Could not save the feature setting. Please try again.
         web_edit: Web Editor
         web_edit_hint: Allow editing files directly in the browser.
-      lfs_files:
-        actions: Actions
-        branch: Branches
-        branch_scan_limit:
-          one: Only the most recently updated branch is scanned for file paths; LFS
-            files on the other %{count} branches may be missing.
-          other: Only the %{count} most recently updated branches are scanned for
-            file paths; LFS files on older branches may be missing.
-        download: Download LFS file
-        empty: No LFS objects stored for this repository.
-        empty_help: Track large files with Git LFS, then commit and push as usual.
-        path_and_oid: File Path & LFS OID
-        path_not_on_branch: Not on the default branch
-        server_unavailable: The LFS server is unavailable. Please try again later.
-        show_more_branches: "+%{count}"
-        size: Size
-        title: LFS Files
-        total_objects: Objects %{count}
-        uploaded_at: Uploaded At
       members:
         access_level_label: Role
         access_levels:
@@ -2569,7 +2569,6 @@ en:
         features: Feature Toggles
         group_code: Code
         group_integrations: Integrations
-        lfs_files: LFS Files
         members: Members
         readonly_files: Readonly Files
         rules: Push Rules
@@ -2734,6 +2733,7 @@ en:
       go_to_file: Go to file
       go_to_file_no_results: No files found
       go_up: Go up one level
+      lfs_files: LFS files
       new_file: Create new file
       no_readme: Introduce your project
       readme_description: Add a README to explain what this project does and how to

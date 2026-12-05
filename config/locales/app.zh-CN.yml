@@ -1744,6 +1744,21 @@ zh-CN:
     issues:
       empty: 暂无 Issue。
       new_issue: 新建 Issue
+    lfs_files:
+      actions: 操作
+      branch: 分支
+      branch_scan_limit: 仅扫描最近更新的 %{count} 个分支解析文件路径，更早分支上的 LFS 文件可能未列出。
+      download: 下载 LFS 文件
+      empty: 本仓库暂无 LFS 对象。
+      empty_help: 使用 Git LFS 跟踪大文件，然后照常提交并推送。
+      path_and_oid: 文件路径 & LFS OID
+      path_not_on_branch: 不在默认分支上
+      server_unavailable: LFS 服务暂不可用，请稍后重试。
+      show_more_branches: "+%{count}"
+      size: 大小
+      title: LFS 文件
+      total_objects: 对象 %{count}
+      uploaded_at: 上传时间
     list:
       clear_search: 清除搜索
       columns:
@@ -2280,21 +2295,6 @@ zh-CN:
         toggle_failed_flash: 功能设置保存失败，请重试。
         web_edit: 在线编辑
         web_edit_hint: 允许直接在浏览器中编辑文件。
-      lfs_files:
-        actions: 操作
-        branch: 分支
-        branch_scan_limit: 仅扫描最近更新的 %{count} 个分支解析文件路径，更早分支上的 LFS 文件可能未列出。
-        download: 下载 LFS 文件
-        empty: 本仓库暂无 LFS 对象。
-        empty_help: 使用 Git LFS 跟踪大文件，然后照常提交并推送。
-        path_and_oid: 文件路径 & LFS OID
-        path_not_on_branch: 不在默认分支上
-        server_unavailable: LFS 服务暂不可用，请稍后重试。
-        show_more_branches: "+%{count}"
-        size: 大小
-        title: LFS 文件
-        total_objects: 对象 %{count}
-        uploaded_at: 上传时间
       members:
         access_level_label: 角色
         access_levels:
@@ -2330,7 +2330,6 @@ zh-CN:
         features: 功能开关
         group_code: 代码管理
         group_integrations: 集成
-        lfs_files: LFS 文件
         members: 成员管理
         readonly_files: 只读文件
         rules: 推送规则
@@ -2476,6 +2475,7 @@ zh-CN:
       go_to_file: 跳转到文件
       go_to_file_no_results: 未找到文件
       go_up: 回到上级
+      lfs_files: LFS 文件
       new_file: 新建文件
       no_readme: 为项目添加介绍
       readme_description: 添加 README，介绍项目用途、安装步骤和使用方法。

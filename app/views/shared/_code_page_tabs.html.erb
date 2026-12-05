@@ -12,6 +12,7 @@
     <% tags_active         = controller_name == 'tags' %>
     <% releases_active     = controller_name == 'releases' %>
     <% compare_active      = controller_name == 'diffs' %>
+    <% lfs_active          = controller_name == 'lfs_files' %>
 
     <%= link_to repo_path(params[:namespace], params[:repo_path]), class: 'code-page-tab' do %>
       <%= remix_icon(:folder) %>
@@ -51,6 +52,13 @@
           aria: { current: ('page' if releases_active) } do %>
       <%= remix_icon(:release) %>
       <span><%= t('repos.show.releases') %></span>
+    <% end %>
+
+    <%= link_to repo_lfs_files_path(params[:namespace], params[:repo_path]),
+          class: "code-page-tab#{' code-page-tab-active' if lfs_active}",
+          aria: { current: ('page' if lfs_active) } do %>
+      <%= inline_svg_asset('icons/git-lfs.svg', size: 12) %>
+      <span><%= t('repos.show.lfs_files') %></span>
     <% end %>
   </nav>
 

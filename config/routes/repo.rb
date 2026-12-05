@@ -52,7 +52,6 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
       get    'readonly_files',         to: 'repo_settings#readonly_files',        as: :repo_settings_readonly_files
       post   'readonly_files',         to: 'repo_settings#create_readonly_file',  as: :repo_settings_create_readonly_file
       delete 'readonly_files/:id',     to: 'repo_settings#destroy_readonly_file', as: :repo_settings_destroy_readonly_file, constraints: { id: /\d+/ }
-      get    'lfs_files',               to: 'repo_settings#lfs_files',             as: :repo_settings_lfs_files
       get    'danger',                 to: 'repo_settings#danger_zone',           as: :repo_settings_danger
       patch  'visibility',             to: 'repo_settings#update_visibility',     as: :repo_settings_update_visibility
       patch  'archive',                to: 'repo_settings#update_archive',        as: :repo_settings_update_archive
@@ -87,6 +86,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'releases/:id/edit',                to: 'releases#edit',        as: :repo_edit_release,      constraints: { id: /\d+/ }
     patch  'releases/:id',                     to: 'releases#update',      as: :repo_update_release,    constraints: { id: /\d+/ }
     delete 'releases/:id',                     to: 'releases#destroy',     as: :repo_delete_release,    constraints: { id: /\d+/ }
+    get    'lfs_files',                        to: 'lfs_files#index',       as: :repo_lfs_files
     get    'commit/:sha',                      to: 'commits#show',         as: :repo_commit,            constraints: { sha: /[0-9a-f]{4,64}/ }
     get    'commit_file',                      to: 'commits#file_content', as: :repo_commit_file
     get    'commits',                          to: 'commits#index',        as: :repo_commits

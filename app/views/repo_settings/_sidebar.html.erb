@@ -77,15 +77,6 @@
       <% end %>
     </li>
 
-    <%# LFS Files %>
-    <li>
-      <%= link_to repo_settings_lfs_files_path(params[:namespace], params[:repo_path]),
-            class: settings_nav_item_class(:lfs_files) do %>
-        <%= inline_svg_asset('icons/git-lfs.svg', size: 16) %>
-        <%= t('repos.settings.nav.lfs_files') %>
-      <% end %>
-    </li>
-
     <li class="pt-3 pb-1">
       <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
         <%= t('repos.settings.nav.group_integrations') %>

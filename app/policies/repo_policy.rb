@@ -112,8 +112,9 @@ class RepoPolicy < ApplicationPolicy
   end
 
   # Every repository settings page — general, features, members and roles,
-  # webhooks, deploy keys, LFS files, push rules, branch protection,
-  # read-only files: Repo Admin and above
+  # webhooks, deploy keys, push rules, branch protection, read-only files:
+  # Repo Admin and above. The LFS files list is not a settings page: it is a
+  # code page, open to everyone who can read the repository.
   def setting!
     access_at_least?(RepoMember::ADMIN)
   end
@@ -121,7 +122,6 @@ class RepoPolicy < ApplicationPolicy
   alias :admin_team_member! :setting!
   alias :webhook!           :setting!
   alias :deploy_key!        :setting!
-  alias :lfs!               :setting!
 
   # Pushing code and tags, creating branches (the default branch included —
   # branch protection rules are the only constraint): Repo Developer and above

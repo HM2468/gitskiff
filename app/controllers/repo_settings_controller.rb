@@ -4,13 +4,11 @@ class RepoSettingsController < RepoResourceController
   include WebHookSettings
 
   DEPLOY_KEY_ACTIONS = %i[deploy_keys create_deploy_key destroy_deploy_key toggle_deploy_key].freeze
-  LFS_ACTIONS        = %i[lfs_files].freeze
 
   # roles only redirects to the manual: whoever reads the repository may follow it
-  before_action :authorize_admin_repo!, except: WEB_HOOK_ACTIONS + DEPLOY_KEY_ACTIONS + LFS_ACTIONS + %i[roles]
+  before_action :authorize_admin_repo!, except: WEB_HOOK_ACTIONS + DEPLOY_KEY_ACTIONS + %i[roles]
   before_action -> { authorize_repo_setting!(:webhook) },    only: WEB_HOOK_ACTIONS
   before_action -> { authorize_repo_setting!(:deploy_key) }, only: DEPLOY_KEY_ACTIONS
-  before_action -> { authorize_repo_setting!(:lfs) },        only: LFS_ACTIONS
 
   # GET /:namespace/:repo_path/settings
   def show
@@ -271,31 +269,6 @@ class RepoSettingsController < RepoResourceController
   # GET /:namespace/:repo_path/settings/readonly_files
   def readonly_files
     @readonly_items = @repo.readonly_items.order(:branch, :path)
-  end
-
-  # GET /:namespace/:repo_path/settings/lfs_files
-  def lfs_files
-    @page = (params[:page] || 1).to_i
-    @page = 1 if @page < 1
-    per_page = PAGE_SIZE_MD
-
-    service = Repos::LfsObjectsService.new(@repo)
-    @lfs_data = service.list(page: @page, per_page:)
-    paths_by_oid = service.paths_by_oid
-    @paths_by_oid = @lfs_data['objects'].to_h { |o| [ o['oid'], paths_by_oid[o['oid']] || {} ] }
-    # Branch badges default to the default branch plus the two most
-    # recently updated branches; the rest expand via "show more".
-    @visible_branches = service.branch_order.first(3)
-    @branch_count = service.branch_count
-    @scan_limit = Repos::LfsObjectsService::MAX_SCANNED_BRANCHES
-  rescue Repos::LfsObjectsService::LfsServerUnavailable => e
-    Gitskiff::AppLogger.error("repo_settings#lfs_files: #{e.message}")
-    flash.now[:alert] = t('repos.settings.lfs_files.server_unavailable')
-    @lfs_data = { 'total' => 0, 'total_size' => 0, 'objects' => [] }
-    @paths_by_oid = {}
-    @visible_branches = []
-    @branch_count = 0
-    @scan_limit = Repos::LfsObjectsService::MAX_SCANNED_BRANCHES
   end
 
   # POST /:namespace/:repo_path/settings/readonly_files

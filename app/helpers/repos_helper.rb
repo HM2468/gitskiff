@@ -35,7 +35,7 @@ module ReposHelper
 
   def repo_nav_tab_class(tab)
     active = case tab
-             when :code          then %w[repos trees blobs branches commits tags diffs releases].include?(controller_name)
+             when :code          then %w[repos trees blobs branches commits tags diffs releases lfs_files].include?(controller_name)
              when :issues        then controller_name == 'repo_issues'
              when :compare       then controller_name == 'diffs'
              when :pull_requests then %w[pull_requests repo_pull_requests].include?(controller_name)
@@ -63,7 +63,6 @@ module ReposHelper
              when :danger        then action_name == 'danger_zone'
              when :rules         then action_name == 'push_rules'
              when :readonly_files then action_name == 'readonly_files'
-             when :lfs_files    then action_name == 'lfs_files'
              when :deploy_keys   then action_name == 'deploy_keys'
              when :web_hooks     then %w[web_hooks web_hook web_hook_deliveries].include?(action_name)
              when :cicd          then controller_name == 'repo_cicd_settings'

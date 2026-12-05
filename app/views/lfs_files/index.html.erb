@@ -1,0 +1,125 @@
+<%# app/views/lfs_files/index.html.erb %>
+<% content_for :title, t('repos.lfs_files.title') %>
+<% content_for :full_width_main, "1" %>
+
+<% content_for :code_page_tabs_bar do %>
+  <%= render 'shared/code_page_tabs' %>
+<% end %>
+
+<div class="gs-page-container pb-6" style="padding-top:0">
+
+  <% if @lfs_data['objects'].any? %>
+    <%# Total size and object count of the whole repository, not only this page.
+        The open tab above names the page, so the list needs no title of its own. %>
+    <div class="mb-4 flex items-baseline gap-2">
+      <span class="text-sm font-semibold text-gray-900">
+        <%= number_to_human_size(@lfs_data['total_size'].to_i, strip_insignificant_zeros: true) %>
+      </span>
+      <span class="text-xs text-gray-400">
+        <%= t('repos.lfs_files.total_objects', count: @lfs_data['total'].to_i) %>
+      </span>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div class="min-w-[1000px]">
+        <div class="grid grid-cols-[minmax(28rem,36rem)_minmax(13rem,1fr)_8rem_10rem_3.5rem] items-center border-b border-gray-200 bg-gray-50/80 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <div class="px-5 py-3"><%= t('repos.lfs_files.path_and_oid') %></div>
+          <div class="px-5 py-3"><%= t('repos.lfs_files.branch') %></div>
+          <div class="px-4 py-3"><%= t('repos.lfs_files.size') %></div>
+          <div class="px-4 py-3"><%= t('repos.lfs_files.uploaded_at') %></div>
+          <div class="px-3 py-3" aria-label="<%= t('repos.lfs_files.actions') %>"></div>
+        </div>
+        <div class="divide-y divide-gray-100">
+          <% @lfs_data['objects'].each do |object| %>
+            <% paths = @paths_by_oid[object['oid']] || {} %>
+            <div class="group grid min-h-20 grid-cols-[minmax(28rem,36rem)_minmax(13rem,1fr)_8rem_10rem_3.5rem] items-center transition-colors hover:bg-gray-50/70">
+              <div class="min-w-0 px-5 py-3.5">
+                <div class="w-[64ch] max-w-full font-mono text-xs">
+                  <% if paths.any? %>
+                    <% paths.each do |path, _branches| %>
+                      <div class="truncate font-sans text-sm font-medium leading-5 text-gray-800" title="<%= path %>"><%= path %></div>
+                    <% end %>
+                  <% else %>
+                    <div class="truncate font-sans text-sm font-normal leading-5 text-gray-400"><%= t('repos.lfs_files.path_not_on_branch') %></div>
+                  <% end %>
+                  <code class="mt-1 block truncate font-normal leading-4 text-gray-400" title="<%= object['oid'] %>"><%= object['oid'] %></code>
+                </div>
+              </div>
+              <div class="min-w-0 px-5 py-3.5">
+                <% paths.each do |_path, branches| %>
+                  <% next if branches.empty? %>
+                  <div class="flex flex-wrap items-center gap-1 py-0.5" data-controller="lfs-branch-badges">
+                    <% hidden_count = branches.count { |b| !@visible_branches.include?(b) } %>
+                    <% branches.each do |branch| %>
+                      <% visible = @visible_branches.include?(branch) %>
+                      <% color_classes = branch == @repo.default_branch ? 'bg-blue-50 text-(--color-primary)' : 'bg-gray-100 text-gray-500' %>
+                      <%= content_tag :span,
+                            class: [ 'inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-xs', color_classes, ('!hidden' unless visible) ],
+                            data: ({ lfs_branch_badges_target: 'extra' } unless visible) do %>
+                        <%= remix_icon(:branch, extra_class: 'text-xs') %>
+                        <span class="max-w-40 truncate" title="<%= branch %>"><%= branch %></span>
+                      <% end %>
+                    <% end %>
+                    <% if hidden_count.positive? %>
+                      <button type="button"
+                              class="text-xs text-gray-400 hover:text-gray-600 underline underline-offset-2"
+                              data-lfs-branch-badges-target="toggle"
+                              data-action="lfs-branch-badges#toggle">
+                        <%= t('repos.lfs_files.show_more_branches', count: hidden_count) %>
+                      </button>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+              <div class="px-4 py-3.5 text-left text-sm font-medium tabular-nums text-gray-700">
+                <%= number_to_human_size(object['size'].to_i, strip_insignificant_zeros: true) %>
+              </div>
+              <div class="px-4 py-3.5 text-left text-xs tabular-nums text-gray-400">
+                <% if object['created_at'].present? %>
+                  <%= local_time_tag(Time.zone.parse(object['created_at'].to_s), format: :short) || object['created_at'] %>
+                <% end %>
+              </div>
+              <div class="flex h-full items-center justify-start px-3">
+                <%= link_to repo_lfs_download_path(
+                      params[:namespace], params[:repo_path], object['oid'],
+                      filename: File.basename(paths.keys.first || object['oid'])
+                    ),
+                      class: 'btn-icon btn-icon-md btn-icon-ghost',
+                      data: { turbo: false },
+                      title: t('repos.lfs_files.download'),
+                      aria: { label: t('repos.lfs_files.download') } do %>
+                  <%= remix_icon(:download, extra_class: 'text-lg') %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <% if @branch_count > @scan_limit %>
+      <p class="mt-3 text-xs text-gray-400">
+        <%= t('repos.lfs_files.branch_scan_limit', count: @scan_limit) %>
+      </p>
+    <% end %>
+
+    <% total_pages = [(Float(@lfs_data['total'].to_i) / ApplicationController::PAGE_SIZE_MD).ceil, 1].max %>
+    <% if total_pages > 1 %>
+      <div class="mt-6">
+        <%= render 'shared/pagination', current_page: @page, total_pages: total_pages %>
+      </div>
+    <% end %>
+  <% else %>
+    <%# Same terminal code block as the empty-repository page (shared/_code_block),
+        with the same command / string highlights. %>
+    <% lfs_setup_script = capture do %><span class="code-block-cmd">git lfs install</span>
+<span class="code-block-cmd">git lfs track</span> <span class="code-block-str">"*.zip"</span>
+<span class="code-block-cmd">git add</span> .gitattributes<% end %>
+    <%= render 'shared/empty_state',
+          icon_asset: 'icons/git-lfs.svg',
+          title: t('repos.lfs_files.empty'),
+          description: t('repos.lfs_files.empty_help'),
+          code_block: render('shared/code_block', body: lfs_setup_script, extra_class: 'w-full') %>
+  <% end %>
+
+</div>

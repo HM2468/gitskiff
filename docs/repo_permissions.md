@@ -21,10 +21,10 @@ and `owner`.
 | Role | access_level | Rules |
 |------|-------------|-------|
 | Repo Owner | 50 | Everything of Repo Admin. Delete, clear and transfer the repository. Grant any repository role to other members, Owner records included. |
-| Repo Admin | 40 | Everything of Repo Maintainer. Every repository settings page — general settings, features, members and roles, webhooks, deploy keys, LFS files, push rules, branch protection, read-only files, danger zone — summarised as *repository settings*. Archive / unarchive the repository and change its visibility; create a public repository in a team. Grant repository members up to Repo Maintainer — never Repo Admin or Repo Owner. |
+| Repo Admin | 40 | Everything of Repo Maintainer. Every repository settings page — general settings, features, members and roles, webhooks, deploy keys, push rules, branch protection, read-only files, danger zone — summarised as *repository settings*. Archive / unarchive the repository and change its visibility; create a public repository in a team. Grant repository members up to Repo Maintainer — never Repo Admin or Repo Owner. |
 | Repo Maintainer | 30 | Everything of Repo Developer. Edit, update and delete all content of the repository: tickets, pull requests, comments, tags, releases and the like. Link a team ticket to the repository or unlink it from it. Dismiss somebody else's review verdict. A pull request is closed, never deleted. |
 | Repo Developer | 20 | Everything of Repo Viewer. Push code, branches and tags — the default branch included; branch protection rules are the only constraint. Create tickets, pull requests, tags and releases; edit and delete the ones they created themselves (same exception: a pull request is closed). Comment on and review pull requests; merge into an unprotected branch. Linking or unlinking a team ticket is the Maintainer's. |
-| Repo Viewer | 10 | Open the repository pages and browse; clone and pull; read every repository resource: tickets, pull requests, tags, releases, comments — and comment on them. |
+| Repo Viewer | 10 | Open the repository pages and browse; clone and pull; read every repository resource: tickets, pull requests, tags, releases, LFS files, comments — and comment on them. |
 | No access | 0 | No repository access: not a repository member. A private repository, its pull requests and the tickets bound to it are hidden; a public repository reads like anyone's. Never stored as a `repo_members` record (`RepoMember#must_grant_access`) — a member is removed instead; the builtin team role contractor holds it. |
 
 ### A team role holds one repository role
@@ -346,8 +346,11 @@ instead of failing on the taken membership.
 ### The danger zone
 
 The settings pages (general, features, members, roles, webhooks, deploy keys,
-LFS files, push rules, branch protection, read-only files, danger zone) open
+push rules, branch protection, read-only files, danger zone) open
 for the `setting` gate — Repo Admin and above (`RepoPolicy#setting!`). The
+LFS files list is not among them: it is a code page under the Code tab, open
+to everyone who can read the repository like the commits, branches, tags and
+releases pages. The
 danger zone operations:
 
 | Operation | Gate |

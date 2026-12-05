@@ -47,7 +47,7 @@
   }
 
   /*  Code page tabs: the horizontal bar over the compare / commits /
-      branches / tags / releases pages (shared/_code_page_tabs), the
+      branches / tags / releases / LFS files pages (shared/_code_page_tabs), the
       navigation level under the header's pills (.repo-nav-tab, repo.css).
       Inside the content the selected tab is an underline, not a pill: the
       brand accent closes the open tab onto the bar's hairline, under darker
