@@ -2713,6 +2713,7 @@ en:
       commits: Commits
       compare: Compare
       create_readme: Add README
+      files: Files
       go_to_file: Go to file
       go_to_file_no_results: No files found
       go_up: Go up one level

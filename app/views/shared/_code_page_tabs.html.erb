@@ -6,6 +6,15 @@
     <% releases_active     = controller_name == 'releases' %>
     <% compare_active      = controller_name == 'diffs' %>
 
+    <%# The way back to the repository home (its file tree). The bar only
+        renders on the secondary code pages, so this tab is never the open
+        one; it opens the home like the Code tab on the header does. %>
+    <%= link_to repo_path(params[:namespace], params[:repo_path]),
+          class: 'flex items-center gap-1 text-gray-700 hover:text-(--color-primary) hover:underline' do %>
+      <%= remix_icon(:folder, extra_class: 'text-gray-500') %>
+      <span><%= t('repos.show.files') %></span>
+    <% end %>
+
     <%= link_to repo_compare_path(params[:namespace], params[:repo_path], "#{@repo.default_branch}...#{@repo.default_branch}"),
           class: "flex items-center gap-1 hover:text-(--color-primary) hover:underline #{compare_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
       <%= remix_icon(:compare, extra_class: compare_active ? 'text-gray-900' : 'text-gray-500') %>
