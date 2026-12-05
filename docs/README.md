@@ -34,6 +34,8 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
   fields, typed value storage, immutable field identity, query rules.
 - [Sprints](sprints.md) — the status lifecycle (start / complete / reopen),
   completion rollover, planning page and ticket moves.
+- [Knowledge base storage](knowledge_base_storage.md) — PostgreSQL-backed
+  team documents: navigation, concurrency, the recycle bin, full-text search.
 - [CI/CD](cicd_design.md) — the webhook-based check loop (v8): triggers,
   per-run callbacks, PR checks, required-check merge gates.
 - [Jenkins CI](jenkins_ci.md) — the optional local Jenkins stack and the
