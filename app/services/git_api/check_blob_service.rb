@@ -36,8 +36,7 @@ module GitApi
       return success unless subject.raw_block?(
         commit_id: @commit_id,
         blob_oid: @blob_oid,
-        blob_path: @blob_path,
-        wiki_blob: wiki?
+        blob_path: @blob_path
       )
       raise_error!('', STATUS_BLOCK_RAW)
     end

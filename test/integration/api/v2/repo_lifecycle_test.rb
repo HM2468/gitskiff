@@ -2,27 +2,24 @@
 
 require_relative '../../../test_helper'
 
-# Integration: a repository created through the API, then every wiki and
-# issue endpoint exercised in it as one flow per resource. The default token
-# carries every scope, so the repo / wiki / ticket writes just run — no
-# write gate anymore.
+# Integration: a repository created through the API, then every issue
+# endpoint exercised in it as one flow per resource. The default token
+# carries every scope, so the repo / ticket writes just run — no write gate
+# anymore.
 #
-# - Wiki: in the personal sandbox repo ("<user>/itest-lifecycle-<hex>"),
-#   created through the API on first use.
-# - Issues: the same flow in the personal sandbox (built-in `repo_issue`
-#   type) and in the team sandbox repo ("<demo-team>/itest-lifecycle-<hex>",
+# - Issues: the flow in the personal sandbox (built-in `repo_issue` type)
+#   and in the team sandbox repo ("<demo-team>/itest-lifecycle-<hex>",
 #   the team's `issue` type).
 #
 # Every run starts from a fresh database (bin/test rebuilds
 # gitskiff_test), so the creation flow is deterministic: each sandbox path
 # is drawn once per run and shared by the cases of that run. The data of a
-# run is KEPT for inspection afterwards: pages, issues and comments are
-# named "itest-<timestamp>-<hex>". DELETE is exercised on separate
+# run is KEPT for inspection afterwards: issues and comments are named
+# "itest-<timestamp>-<hex>". DELETE is exercised on separate
 # "...-deleted" items only.
 class RepoLifecycleIntegrationTest < IntegrationTests::TestCase
   REPOS = '/namespaces/{namespace_path}/repos'
   R     = "#{REPOS}/{repo_path}"
-  PAGE  = "#{R}/wiki/pages/{sort_id}"
   ISSUE = "#{R}/issues/{ident}"
   NOTE  = "#{ISSUE}/comments/{id}"
 
@@ -48,67 +45,6 @@ class RepoLifecycleIntegrationTest < IntegrationTests::TestCase
     taken = api_post("/namespaces/#{user_path}/repos", { path: full_path.split('/', 2).last })
     assert_error taken, 422, 'validation_failed'
     assert taken.json.dig('error', 'details', 'path'), taken.body
-  end
-
-  def test_wiki_crud_in_personal_repo
-    base = "#{repo_url(personal_sandbox_repo)}/wiki"
-    title = itest_name
-
-    created = api_post("#{base}/pages", { title:, content: 'v1', message: 'itest: create' })
-    assert_status 201, created
-    assert_matches_spec created, :post, "#{R}/wiki/pages"
-    page = created.json
-    url = "#{base}/pages/#{page['id']}"
-    assert_equal [ title, 'v1' ], page.values_at('name', 'content')
-    assert_includes created.header('location').to_s, "/wiki/pages/#{page['id']}"
-
-    list = api_get("#{base}/pages")
-    assert_status 200, list
-    assert_matches_spec list, :get, "#{R}/wiki/pages"
-    assert_includes list.json.map { |p| p['id'] }, page['id']
-
-    shown = api_get(url)
-    assert_status 200, shown
-    assert_matches_spec shown, :get, PAGE
-    assert_equal 'v1', shown.json['content']
-
-    found = api_get("#{base}/search", q: title)
-    assert_status 200, found
-    assert_matches_spec found, :get, "#{R}/wiki/search"
-    assert_includes found.json.map { |p| p['id'] }, page['id']
-
-    edited = api_patch(url, { content: 'v2', last_updated_at: shown.json['last_updated_at'], message: 'itest: edit' })
-    assert_status 200, edited
-    assert_matches_spec edited, :patch, PAGE
-    assert_equal 'v2', edited.json['content']
-
-    history = api_get("#{url}/history")
-    assert_status 200, history
-    assert_paginated history
-    assert_matches_spec history, :get, "#{PAGE}/history"
-    assert_operator history.json.size, :>=, 2
-
-    first = history.json.last
-    version = api_get("#{url}/history/#{first['id']}")
-    assert_status 200, version
-    assert_matches_spec version, :get, "#{PAGE}/history/{sha}"
-    assert_equal 'v1', version.json['content'], 'the oldest version keeps the original content'
-
-    # History follows the current file path (like the Web wiki), so it is
-    # checked before the rename
-    renamed = api_patch(url, { title: "#{title}-renamed" })
-    assert_status 200, renamed
-    assert_equal [ "#{title}-renamed", 'v2' ], renamed.json.values_at('name', 'content')
-
-    throwaway = api_post("#{base}/pages", { title: "#{title}-deleted", content: 'to be deleted' })
-    assert_status 201, throwaway
-    throwaway_url = "#{base}/pages/#{throwaway.json['id']}"
-    deleted = api_delete(throwaway_url)
-    assert_equal 204, deleted.status
-    assert_matches_spec deleted, :delete, PAGE
-    assert_error api_get(throwaway_url), 404, 'not_found'
-    refute_includes api_get("#{base}/pages").json.map { |p| p['id'] }, throwaway.json['id']
-    assert_includes api_get("#{base}/pages").json.map { |p| p['id'] }, page['id'], 'the main page is kept'
   end
 
   def test_issue_crud_in_personal_repo

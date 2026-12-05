@@ -3,9 +3,9 @@
 require_relative '../../test_helper'
 
 # Repos::ClearService — the "Clear this repository" action of the danger
-# zone (Repo Owner only): every ref, release, pull request, wiki page and
-# issue of the repository goes, settings and members stay, a team ticket
-# bound to the repository is only unbound. Cases run the service directly;
+# zone (Repo Owner only): every ref, release, pull request and issue of the
+# repository goes, settings and members stay, a team ticket bound to the
+# repository is only unbound. Cases run the service directly;
 # the request boundary (403 by role, the archived guard) is in
 # teams/role_matrix_test.rb.
 class ReposClearIntegrationTest < IntegrationTests::TestCase
@@ -15,8 +15,8 @@ class ReposClearIntegrationTest < IntegrationTests::TestCase
   end
 
   # A repository with everything a clear removes: history (two branches, a
-  # tag), a release, a pull request with a comment, a wiki page, a bound team
-  # ticket — and what stays: a description, a repo_members grant
+  # tag), a release, a pull request with a comment, a bound team ticket — and
+  # what stays: a description, a repo_members grant
   def filled_repository(path = 'clear-repo')
     IntegrationTests::Fixtures.create_repo(team, path:, user: administrator,
                                            files: { 'docs/clear.md' => "clear me\n" }).tap do |repo|
@@ -28,7 +28,6 @@ class ReposClearIntegrationTest < IntegrationTests::TestCase
       IntegrationTests::Fixtures.release(repo, title: 'itest clear release', user: administrator)
       pull = IntegrationTests::Fixtures.pull_request(repo, user: developer, title: 'itest clear pull request')
       Comments::CreateService.new(repo, developer, comment: { body: 'itest clear comment', repo_id: repo.id, target: pull }).call
-      IntegrationTests::Fixtures.wiki_page(repo, title: 'clear-page', content: 'itest clear page', user: administrator)
       IntegrationTests::Fixtures.ticket(team:, user: developer, title: 'itest clear ticket', repo_id: repo.id)
       collaborator = IntegrationTests::Fixtures.create_user('itest-clear-collaborator')
       repo.repo_members.create!(user: collaborator, access_level: :developer, invited_by: administrator)
@@ -56,9 +55,6 @@ class ReposClearIntegrationTest < IntegrationTests::TestCase
     assert_empty repo.releases
     assert_empty repo.pull_requests
     assert_empty Comment.where(repo_id: repo.id)
-    assert_equal 0, repo.wiki_space.wiki_nodes.count, 'the wiki pages go'
-    repo.wiki_space.wiki.reload_repository
-    refute repo.wiki_space.wiki.repository.has_visible_content?, 'the wiki history is rebuilt empty'
 
     # A team ticket is the team's: bound to the repository, the clear only unbinds it
     assert Ticket.exists?(ticket.id)
@@ -88,7 +84,6 @@ class ReposClearIntegrationTest < IntegrationTests::TestCase
     assert_equal 1, repo.releases.count
     assert_equal 1, repo.pull_requests.count
     assert_equal 1, repo.issues.count
-    assert_equal 1, repo.wiki_space.wiki_nodes.count
     assert_not OperateLog.exists?(target: repo, state_type: OperateLogs::ActionCode::REPO_CLEAR)
   end
 

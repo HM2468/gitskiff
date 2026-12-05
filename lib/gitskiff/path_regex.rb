@@ -59,7 +59,6 @@ module Gitskiff
       tags
       tree
       upload_files
-      wiki
     ].freeze
 
     # Reserved sub-paths under /:namespace/

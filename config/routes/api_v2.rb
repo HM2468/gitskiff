@@ -145,15 +145,6 @@ namespace :api do
       post   'issues/:ident/comments',     to: 'repos/issue_comments#create'
       patch  'issues/:ident/comments/:id', to: 'repos/issue_comments#update', as: 'issue_comment'
       delete 'issues/:ident/comments/:id', to: 'repos/issue_comments#destroy'
-
-      get    'wiki/pages',                       to: 'repos/wiki_pages#index',   as: 'wiki_pages'
-      post   'wiki/pages',                       to: 'repos/wiki_pages#create'
-      get    'wiki/pages/:sort_id',              to: 'repos/wiki_pages#show',    as: 'wiki_page'
-      patch  'wiki/pages/:sort_id',              to: 'repos/wiki_pages#update'
-      delete 'wiki/pages/:sort_id',              to: 'repos/wiki_pages#destroy'
-      get    'wiki/pages/:sort_id/history',      to: 'repos/wiki_pages#history', as: 'wiki_page_history'
-      get    'wiki/pages/:sort_id/history/:sha', to: 'repos/wiki_pages#version', as: 'wiki_page_version'
-      get    'wiki/search',                      to: 'repos/wiki_pages#search',  as: 'wiki_search'
     end
 
     # Keep last: unknown paths answer the JSON not_found error

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class Repository::TransferJob < ApplicationJob
-  include WikiSync
   queue_as :repository_transfer
   sidekiq_options retry: 3
 
@@ -27,7 +26,6 @@ class Repository::TransferJob < ApplicationJob
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{@info.to_json}"
 
     transfer_repository
-    transfer_wiki
   end
 
   private
@@ -36,17 +34,6 @@ class Repository::TransferJob < ApplicationJob
   # transfer needs no storage move — only cache expiry.
   def transfer_repository
     repo.expire_repo_cache
-  rescue Exception => e
-    info = @info.merge(error: e.message)
-    Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{info.to_json}"
-    raise e
-  end
-
-  def transfer_wiki
-    return unless wiki_space = repo.wiki_space
-
-    wiki_space.wiki.reload_repository
-    sync_wiki_nodes(repo)
   rescue Exception => e
     info = @info.merge(error: e.message)
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{info.to_json}"

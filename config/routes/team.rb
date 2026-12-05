@@ -119,11 +119,11 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     delete  'templates/ticket/:ticket_type_id',    to: 'team_templates#destroy', as: :team_ticket_template_reset,
             defaults: { kind: 'ticket' }, constraints: { ticket_type_id: /\d+/ }
     get     'templates/:kind',                     to: 'team_templates#edit',    as: :team_template_edit,
-            constraints: { kind: /pull_request|repo_wiki|kb_doc/ }
+            constraints: { kind: /pull_request|kb_doc/ }
     put     'templates/:kind',                     to: 'team_templates#update',  as: :team_template_update,
-            constraints: { kind: /pull_request|repo_wiki|kb_doc/ }
+            constraints: { kind: /pull_request|kb_doc/ }
     delete  'templates/:kind',                     to: 'team_templates#destroy', as: :team_template_reset,
-            constraints: { kind: /pull_request|repo_wiki|kb_doc/ }
+            constraints: { kind: /pull_request|kb_doc/ }
     get     'labels',                       to: 'team_labels#index',                 as: :team_labels
     post    'labels',                       to: 'team_labels#create',                as: :team_labels_create
     put     'labels/:id',                   to: 'team_labels#update',                as: :team_label_update,  constraints: { id: /\d+/ }

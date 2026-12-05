@@ -1,7 +1,7 @@
 FileAttachment:
   type: object
-  description: A file attached to a repo release, repo issue, team ticket or team
-    wiki (knowledge base) doc
+  description: A file attached to a repo release, repo issue, team ticket or
+    knowledge base doc
   required:
   - id
   - name

@@ -12,8 +12,6 @@ class Repository::ImportJob < Repository::FetchJob
     user = User.find_by(id: user_id)
 
     fetch_repo
-    fetch_wiki
-
     Repos::Branches::SyncService.new(repo, user).call
   rescue => e
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e}. (#{repo&.path_with_namespace} import #{logger_url})"

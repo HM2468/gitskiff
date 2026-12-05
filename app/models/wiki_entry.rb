@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
 # WikiEntry — a node in the team-level document navigation tree. A node here
-# represents "a position in the team's docs," never a file/directory on disk —
-# that's WikiNode's job, scoped inside a single WikiSpace. Replaces DocNode.
-# Polymorphic via entry_type/target_id (was file_type/file_id).
+# represents "a position in the team's docs," never a file/directory on disk
+# (the knowledge base is database-backed; the table keeps its historical
+# name). Replaces DocNode. Polymorphic via entry_type/target_id (was
+# file_type/file_id).
 #
 # entry_type values:
 #   'Document'   — leaf pointing to a PostgreSQL-backed KbDocument
 #   'Folder'     — a purely organizational grouping node with no backing file
-#                  or directory (replaces DocDirectory); do not confuse with
-#                  WikiNode's node_type: 'directory', which is a real git tree.
+#                  or directory (replaces DocDirectory)
 #   'AttachFile' — attachment
 # == Schema Information
 #

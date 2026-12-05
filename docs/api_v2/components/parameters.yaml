@@ -86,13 +86,6 @@ IssueIdent:
   schema:
     type: string
     pattern: '^[A-Za-z][A-Za-z0-9]{1,4}-[0-9]+$'
-WikiSortId:
-  name: sort_id
-  in: path
-  required: true
-  description: Wiki page id (`id` in WikiPage)
-  schema:
-    type: integer
 PullIid:
   name: iid
   in: path

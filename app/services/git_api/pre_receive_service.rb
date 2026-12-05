@@ -7,8 +7,8 @@ module GitApi
       @tags = @params[:tags]
       @request = @params[:request]
       @protocol = @params[:protocol]
-      # /allowed resolves the exact Git subject, including a repo wiki whose
-      # path-based lookup would otherwise resolve to the code repository.
+      # /allowed already resolved the Git subject; its path-based lookup is
+      # skipped when it is given
       @subject = @params[:subject] if @params.key?(:subject)
     end
 
@@ -50,8 +50,6 @@ module GitApi
     end
 
     def validate_branches!
-      return unless subject.is_a?(Repo)
-      return if wiki?
       @branches.each { |branch_name| validate_branch!(branch_name) }
     end
 

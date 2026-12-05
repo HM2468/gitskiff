@@ -6,9 +6,8 @@
 class TeamTemplate < ActiveRecord::Base
   KIND_TICKET       = 'ticket'
   KIND_PULL_REQUEST = 'pull_request'
-  KIND_REPO_WIKI    = 'repo_wiki'
   KIND_KB_DOC       = 'kb_doc'
-  KINDS = [ KIND_TICKET, KIND_PULL_REQUEST, KIND_REPO_WIKI, KIND_KB_DOC ].freeze
+  KINDS = [ KIND_TICKET, KIND_PULL_REQUEST, KIND_KB_DOC ].freeze
   # Kinds addressed by name alone (tickets are addressed by ticket type).
   NAMED_KINDS = (KINDS - [ KIND_TICKET ]).freeze
   MAX_CONTENT_LENGTH = 64.kilobytes

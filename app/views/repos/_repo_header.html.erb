@@ -1,4 +1,4 @@
-<%# Repository tab navigation (Code / Issues / Pull requests / Wiki / Insights / Settings) %>
+<%# Repository tab navigation (Code / Issues / Pull requests / Insights / Settings) %>
 <nav id="gs-repo-header" class="border-b" aria-label="<%= t('repos.nav.aria_label') %>">
   <ul class="flex items-center gap-1 -mb-px text-sm">
 
@@ -31,15 +31,6 @@
             <%= @repo_open_pull_requests_count %>
           </span>
         <% end %>
-      <% end %>
-    </li>
-
-    <%# Wiki %>
-    <li>
-      <%= link_to repo_wiki_path(params[:namespace], params[:repo_path]),
-            class: repo_nav_tab_class(:wiki) do %>
-        <%= remix_icon(:wiki) %>
-        <%= t('repos.nav.wiki') %>
       <% end %>
     </li>
 

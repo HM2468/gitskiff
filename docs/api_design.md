@@ -41,7 +41,7 @@ ActionController::API
     └── Api::V2::BaseController  # version layer: serializer lookup, render helpers
         ├── Api::V2::UsersController, NamespacesController, ReposController, PullRequestsController
         ├── Api::V2::Repos::*          # branches, tags, commits, compare, releases, members,
-        │                              #   issues, issue comments, wiki pages, attachments
+        │                              #   issues, issue comments, attachments
         ├── Api::V2::PullRequests::*   # comments, reviews
         └── Api::V2::Teams::*          # tickets, ticket meta, sprints, knowledge base
 ```
@@ -58,7 +58,7 @@ Everything hangs off a namespace (a user or a team path), plus the token owner:
 /api/v2/user[/tickets|/pull_requests|/events]           token owner
 /api/v2/namespaces[/{namespace_path}[/repos]]           user + team namespaces
 /api/v2/namespaces/{namespace_path}/repos/{repo_path}/  repo content: tree, contents, refs,
-    branches, tags, commits, compare, releases, members, pulls, issues, wiki, attachments
+    branches, tags, commits, compare, releases, members, pulls, issues, attachments
 /api/v2/teams/{team_namespace}/                         team content: tickets, ticket meta,
     sprints, kb
 /api/v2/openapi.json                                    spec (public)
@@ -69,7 +69,7 @@ Everything hangs off a namespace (a user or a team path), plus the token owner:
 
 ### Scope of the API
 
-- **Exposed read/write**: resource content — repos (content, branches, tags, commits, releases), pull requests, tickets, repo issues and comments, wiki, team knowledge bases, sprints.
+- **Exposed read/write**: resource content — repos (content, branches, tags, commits, releases), pull requests, tickets, repo issues and comments, team knowledge bases, sprints.
 - **Read-only**: team configuration (ticket types, fields, states, priorities, labels), team members and repo members (each row carries its role).
 - **Web only**: team settings, repo settings, profile settings, member management (add / remove / block), repo deletion.
 - Ticket / KB `PATCH` and `DELETE` are author-only, and deletes are hard deletes.
@@ -181,7 +181,7 @@ docs/api_v2/
   components/parameters.yaml   name => parameter
   components/responses.yaml    Unauthorized / Forbidden / NotFound / ValidationFailed ...
   components/schemas/*.yaml    one file per resource area
-  paths/*.yaml                 one file per tag (user, namespaces, repos, pulls, repo_issues, repo_wiki, tickets, ...)
+  paths/*.yaml                 one file per tag (user, namespaces, repos, pulls, repo_issues, tickets, ...)
 ```
 
 - `OpenapiDocument` (`app/lib/openapi_document.rb`) merges the files into one OpenAPI 3.1 document, cached per version by source mtime. All `$ref`s are document-internal, so bundling is a plain merge; duplicate keys raise.
@@ -215,7 +215,7 @@ Integration test rules (target state — files are being converted, see [integra
 
 Checklist for every new or changed v2 endpoint (the sections above explain the mechanisms):
 
-- **Scope**: resource content is exposed for read/write — the current user, repos (content, branches, tags, commits, releases), pull requests, tickets, wiki, and team-level resources (knowledge bases, sprints, ...); team members and repo members are exposed read-only (see below). Configuration surfaces are **not** writable: team settings (ticket types / fields / states / priorities / labels are read-only), repo settings and profile settings stay Web-only.
+- **Scope**: resource content is exposed for read/write — the current user, repos (content, branches, tags, commits, releases), pull requests, tickets, and team-level resources (knowledge bases, sprints, ...); team members and repo members are exposed read-only (see below). Configuration surfaces are **not** writable: team settings (ticket types / fields / states / priorities / labels are read-only), repo settings and profile settings stay Web-only.
 - **Merging stays behind `Repos::PullRequests::MergeService`**: an API (or MCP) merge endpoint, if one is ever added, must call that service, which enforces branch protection, reviews and the CI/CD required-checks gate (`PullRequests::CheckGate`); never merge through Gitaly directly.
 - **Members are read-only**: team members and repo members can only be listed via the API, and every member row must include the member's role (team: the `team_roles` role; repo: `access_level`). Adding / removing / blocking members is **Web UI only** — never expose those as API endpoints.
 - **PAT resources**: each new resource family needs a PAT scope — add it to `PersonalAccessToken::RESOURCES` (+ `profiles.access_tokens.resources.*` / `resource_hints.*` locales) before declaring `requires_scope` for it. Team-level resources (knowledge bases, sprints, team members, ...) share one `team` scope (`team:read` / `team:write`); repo members fall under `repo`.

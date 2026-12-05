@@ -22,10 +22,10 @@ and `owner`.
 |------|-------------|-------|
 | Repo Owner | 50 | Everything of Repo Admin. Delete, clear and transfer the repository. Grant any repository role to other members, Owner records included. |
 | Repo Admin | 40 | Everything of Repo Maintainer. Every repository settings page — general settings, features, members and roles, webhooks, deploy keys, LFS files, push rules, branch protection, read-only files, danger zone — summarised as *repository settings*. Archive / unarchive the repository and change its visibility; create a public repository in a team. Grant repository members up to Repo Maintainer — never Repo Admin or Repo Owner. |
-| Repo Maintainer | 30 | Everything of Repo Developer. Edit, update and delete all content of the repository: wiki pages, tickets, pull requests, comments, tags, releases and the like. Link a team ticket to the repository or unlink it from it. Dismiss somebody else's review verdict. A pull request is closed, never deleted. |
-| Repo Developer | 20 | Everything of Repo Viewer. Push code, branches and tags — the default branch included; branch protection rules are the only constraint. Create wiki pages, tickets, pull requests, tags and releases; edit and delete the ones they created themselves (same exception: a pull request is closed). Comment on and review pull requests; merge into an unprotected branch. Linking or unlinking a team ticket is the Maintainer's. |
-| Repo Viewer | 10 | Open the repository pages and browse; clone and pull; read every repository resource: wiki pages, tickets, pull requests, tags, releases, comments — and comment on them. |
-| No access | 0 | No repository access: not a repository member. A private repository, its pull requests, its wiki and the tickets bound to it are hidden; a public repository reads like anyone's. Never stored as a `repo_members` record (`RepoMember#must_grant_access`) — a member is removed instead; the builtin team role contractor holds it. |
+| Repo Maintainer | 30 | Everything of Repo Developer. Edit, update and delete all content of the repository: tickets, pull requests, comments, tags, releases and the like. Link a team ticket to the repository or unlink it from it. Dismiss somebody else's review verdict. A pull request is closed, never deleted. |
+| Repo Developer | 20 | Everything of Repo Viewer. Push code, branches and tags — the default branch included; branch protection rules are the only constraint. Create tickets, pull requests, tags and releases; edit and delete the ones they created themselves (same exception: a pull request is closed). Comment on and review pull requests; merge into an unprotected branch. Linking or unlinking a team ticket is the Maintainer's. |
+| Repo Viewer | 10 | Open the repository pages and browse; clone and pull; read every repository resource: tickets, pull requests, tags, releases, comments — and comment on them. |
+| No access | 0 | No repository access: not a repository member. A private repository, its pull requests and the tickets bound to it are hidden; a public repository reads like anyone's. Never stored as a `repo_members` record (`RepoMember#must_grant_access`) — a member is removed instead; the builtin team role contractor holds it. |
 
 ### A team role holds one repository role
 
@@ -80,7 +80,7 @@ the team role's level, the `repo_members` record and the public-visibility
 floor — and every check reads it, never the team role or the record alone:
 
 - every repository gate (`RepoPolicy#access_at_least?`) and the pull
-  request, wiki, ticket and comment gates built on it;
+  request, ticket and comment gates built on it;
 - the team scopes: `TeamPolicy::Scope#resolve_repo_ids` (every team
   repository at Repo Viewer and above; otherwise the public ones plus the
   granted ones), `resolve_repos`, `resolve_pull_requests` and
@@ -135,11 +135,10 @@ template (`docker/config.example.yml`).
 
 The one predicate is `Repo#public_to?(user)` (user nil = no credentials);
 every read path that opens a public repository without a level asks it,
-never `visibility_public?` alone: `RepoPolicy#read!` (and the ticket, pull
-request and wiki reads built on it), `GitApi::AccessService` (anonymous and
+never `visibility_public?` alone: `RepoPolicy#read!` (and the ticket and pull
+request reads built on it), `GitApi::AccessService` (anonymous and
 deploy-key pulls), the raw service's `is_public` (public `Cache-Control`,
-the raw-domain redirect), `PullRequest.linkable_tickets_for` and the wiki
-exports.
+the raw-domain redirect) and `PullRequest.linkable_tickets_for`.
 
 ## Implementation
 
@@ -168,11 +167,10 @@ filing a ticket into it is Developer's. A team ticket without a repository is
 the team's alone: its ticket bits decide (`TeamPolicy`), the repository level
 nothing.
 
-The contractor holds No access (0): the private repository, its pull requests and
-its wiki are hidden like from a stranger (`RepoPolicy#read_wiki!` needs the
-repository itself; the team's wiki read bit alone opens no wiki of a private
-repo), a public repository reads like anyone's, and an explicit `repo_members`
-grant applies as to any other member.
+The contractor holds No access (0): the private repository and its pull
+requests are hidden like from a stranger (the team's knowledge base bits
+open no repository), a public repository reads like anyone's, and an
+explicit `repo_members` grant applies as to any other member.
 
 Threshold mapping in `User` (app/models/user.rb):
 
@@ -194,20 +192,17 @@ author rules are the blocks the callers pass in.
 | `read!`, `download_code!` | 10 | a public repository takes it from anyone |
 | `create_comment!` | 10 | — |
 | `read_ticket!` | 10 | a public repository takes it from anyone |
-| `read_wiki!` | 10 | — |
 | `read_pull_request!`, `create_pull_request!` | 10 / 20 | any signed-in user opens a pull request on a public repository |
 | `push_code!`, `create_branch!` | 20 | never on an archived repository; branch protection decides per branch |
 | `create_ticket!`, `update_ticket!`, `update_ticket_main!` | 20 | — |
-| `write_wiki!` (create a page) | 20 | — |
 | `merge_pull_request!` | 20 | a protected target branch leaves it to its branch protection policy |
 | `review!` | 20 | assigned reviewers only, on an open pull request not of their own (`PrReviewable#can_review?`); dismissing a verdict is `setting!` (40) |
 | `update_pull_request!`, `close_pull_request!` | 30 | or the author while they can still read the repository |
 | `destroy_comment!` | 30 | or the comment's author |
-| `update_wiki!`, `destroy_wiki!` | 30 | or the page's creator with 20 |
 | `release_update!` | 30 | or the release's author with 20; creating a release is `push_code!` |
 | `destroy_ticket!` | 30 | or the ticket's author while they can still read the repository |
 | `bind_ticket!` (link a team ticket to the repository, unlink it) | 30 | on every repository the change touches |
-| `setting!` (and `webhook!`, `deploy_key!`, `lfs!`, `admin_wiki!`, members and roles) | 40 | — |
+| `setting!` (and `webhook!`, `deploy_key!`, `lfs!`, members and roles) | 40 | — |
 | `archive!`, `update_visibility!`, `open_source!` | 40 | — |
 | `destroy!` (and transfer), `clear!` | 50 | — |
 
@@ -360,7 +355,7 @@ danger zone operations:
 | Change visibility, archive / unarchive | Repo Admin (`RepoPolicy#update_visibility!`, `#archive!`) |
 | Transfer to another namespace | Repo Owner (`RepoPolicy#destroy!`) plus `create_repo` on the target namespace |
 | Delete | Repo Owner (`RepoPolicy#destroy!`) — in a team the team Owner role; a Manager (Repo Admin) or an explicit Admin grant cannot delete |
-| Clear | Repo Owner (`RepoPolicy#clear!`): every ref, release, pull request (with its reviews, check runs and comments), wiki page and issue of the repository goes — a team ticket bound to the repository is only unbound; settings, members, webhooks, deploy keys, CI bindings, branch protection and the activity log stay. LFS objects are not purged (lfsd offers no delete API). An archived repository is unarchived first (`Repos::ClearService`). |
+| Clear | Repo Owner (`RepoPolicy#clear!`): every ref, release, pull request (with its reviews, check runs and comments) and issue of the repository goes — a team ticket bound to the repository is only unbound; settings, members, webhooks, deploy keys, CI bindings, branch protection and the activity log stay. LFS objects are not purged (lfsd offers no delete API). An archived repository is unarchived first (`Repos::ClearService`). |
 
 ## Owner records
 

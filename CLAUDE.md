@@ -150,9 +150,10 @@ Rules that always apply:
 Read [docs/knowledge_base_storage.md](docs/knowledge_base_storage.md) before
 changing team KB documents. Markdown lives in PostgreSQL `kb_documents`;
 `wiki_entries.entry_type = 'Document'` resolves to `KbDocument`. Entries
-own navigation, ACLs and recycling. Only repository wikis use `WikiSpace`,
-`WikiNode`, Gitaly and `Repos::Wikis::*`. Do not initialize hidden Git
-repositories for team documents.
+own navigation, ACLs and recycling. Do not initialize hidden Git
+repositories for team documents — Gitskiff has no repository wikis; the
+`wiki` naming of the KB layer (`WikiEntry`, the team `wiki` permission bits,
+the `:wiki` Markdown pipeline) is historical.
 
 Markdown Mermaid rendering uses the shared server pipeline, trusted-layout
 Stimulus integration and a locally bundled runtime. Read
@@ -284,7 +285,7 @@ Every pagination size in the app is owned by the `PageSizes` module (`app/lib/pa
 | `PAGE_SIZE_SM` | 5 | compact lists (releases, milestones, heavy rows like diffs) |
 | `PAGE_SIZE_MD` | 10 | medium-density lists (events, dashboard feeds) |
 | `PAGE_SIZE_ML` | 15 | roomy row lists (team members) |
-| `PAGE_SIZE_LG` | 20 | standard tables (tags, branches, wiki history) |
+| `PAGE_SIZE_LG` | 20 | standard tables (tags, branches) |
 | `PAGE_SIZE_XL` | 50 | large datasets (commits, contributors, search results) |
 | `PAGE_SIZE_MAX` | 100 | hard per-page ceiling (API / bulk endpoints) |
 

@@ -14,7 +14,6 @@ zh-CN:
         kinds:
           kb_doc: 知识库新文档
           pull_request: 合并请求描述
-          repo_wiki: 仓库维基新页面
           ticket: 工作项模板 · %{name}
         no_ticket_types: 暂无工作项类型
         reset: 恢复默认
@@ -84,18 +83,6 @@ zh-CN:
       3. 提交更改（`git commit -m '添加某功能'`）
       4. 推送到分支（`git push origin feature/my-feature`）
       5. 发起 Pull Request
-    repo_wiki: |
-      ## 概述
-
-      {本页介绍的内容}
-
-      ## 详细说明
-
-      {正文内容}
-
-      ## 相关链接
-
-      -
     ticket:
       bug: |
         ## 概述

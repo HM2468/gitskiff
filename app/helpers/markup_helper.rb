@@ -59,14 +59,6 @@ module MarkupHelper
     link_to_html(gfm_body.html_safe, url, html_options, true)
   end
 
-  def render_wiki_content(wiki_page)
-    if wiki_page.format == :markdown || wiki_page.format == :md
-      markup(wiki_page.filename, wiki_page.content, pipeline: :wiki)
-    else
-      wiki_page.content.html_safe
-    end
-  end
-
   # It solves a problem occurring with nested links (i.e.
   # "<a>outer text <a>gfm ref</a> more outer text</a>"). This will not be
   # interpreted as intended. Browsers will parse something like
@@ -102,7 +94,7 @@ module MarkupHelper
     fragment.to_html.html_safe
   end
 
-  # Wiki / knowledge-base pages (pipeline: :wiki), else a repository file whose
+  # Knowledge-base pages (pipeline: :wiki), else a repository file whose
   # relative links resolve against @repo / @ref / @path. See Markdown::Renderer.
   def markup(_filename, text, context = {})
     if context[:pipeline] == :wiki

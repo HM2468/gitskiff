@@ -4,7 +4,6 @@ module StoragesAndDiskPath
   extend ActiveSupport::Concern
 
   REPOSITORY_PATH_PREFIX = 'repos'
-  WIKIS_REPOSITORY_PATH_PREFIX = 'wikis'
   CODES_REPOSITORY_PATH_PREFIX = 'codes'
   TRASH_REPOSITORY_PATH_PREFIX = 'trash'
   POOL_PATH_PREFIX = 'pools'
@@ -25,7 +24,6 @@ module StoragesAndDiskPath
   def hashed_disk_path?
     disk_path&.start_with?(
       REPOSITORY_PATH_PREFIX,
-      WIKIS_REPOSITORY_PATH_PREFIX,
       CODES_REPOSITORY_PATH_PREFIX,
       TRASH_REPOSITORY_PATH_PREFIX,
       POOL_PATH_PREFIX)
@@ -34,7 +32,7 @@ module StoragesAndDiskPath
   # Disk path is used to build repository path on disk
   #
   # @return [String] combination of base_dir and the repository own name
-  # without `.git`, `.wiki.git`, or any other extension
+  # without `.git` or any other extension
   def hashed_disk_path
     "#{repository_prefix}/#{disk_hash[0..1]}/#{disk_hash[2..3]}/#{disk_hash}" if disk_hash
   end

@@ -12,7 +12,6 @@ module GitApi
 
     def initialize(subject, user, revisions)
       @subject, @user, @revisions = subject, user, revisions
-      @quota_subject = subject.is_a?(WikiSpace) ? subject.repo : subject
       @repository = GitObject::Repository.new(subject.storages, subject.disk_path, subject.gl_repository, subject.path_with_namespace)
       @commits = GitalyClient::CommitService.new(@repository)
       @deadline = monotonic_time + TIME_BUDGET
@@ -40,8 +39,8 @@ module GitApi
     def push_config
       return @push_config if defined?(@push_config)
 
-      config = @quota_subject.fetch_push_config_without_create
-      @push_config = config if config&.allow_invoke?(@quota_subject, @user)
+      config = @subject.fetch_push_config_without_create
+      @push_config = config if config&.allow_invoke?(@subject, @user)
     end
 
     def quarantine?
@@ -60,7 +59,7 @@ module GitApi
     end
 
     def validate_blobs!
-      limits = [ @quota_subject.single_file_limit ]
+      limits = [ @subject.single_file_limit ]
       limits << push_config.max_file_size if push_config&.restrict_file_size?
       # Both limits use MB, and zero means unlimited. Missing/invalid values
       # are configuration errors, never an implicit unlimited allowance.

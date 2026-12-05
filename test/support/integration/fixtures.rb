@@ -181,19 +181,7 @@ module IntegrationTests
       result.payload[:release]
     end
 
-    # ---- wiki / knowledge base ----------------------------------------------
-
-    # Creates a wiki page (initialising the repo wiki on first use) and
-    # returns the WikiNode.
-    def wiki_page(repo, title:, content: 'itest fixture page', user: nil)
-      user ||= alice
-      wiki_space = repo.wiki_space || Repos::Wikis::InitService.new(repo, user).init_wiki.first
-      raise 'IntegrationTests::Fixtures.wiki_page: wiki init failed' if wiki_space.nil?
-      repo.association(:wiki_space).reset
-
-      node, _page = Repos::Wikis::WikiService.new(nil, user, wiki_space, { title:, content: }).create
-      node
-    end
+    # ---- knowledge base -------------------------------------------------------
 
     # Team knowledge base: PostgreSQL documents and navigation folders.
     def kb_doc(team = nil, name:, user: nil)

@@ -16,7 +16,6 @@ en:
         kinds:
           kb_doc: New knowledge base document
           pull_request: Pull request description
-          repo_wiki: New repository wiki page
           ticket: Ticket template · %{name}
         no_ticket_types: No ticket types yet
         reset: Restore default
@@ -88,18 +87,6 @@ en:
       3. Commit your changes (`git commit -m 'Add my feature'`)
       4. Push to the branch (`git push origin feature/my-feature`)
       5. Open a Pull Request
-    repo_wiki: |
-      ## Overview
-
-      {What this page covers}
-
-      ## Details
-
-      {Main content}
-
-      ## See Also
-
-      -
     ticket:
       bug: |
         ## Summary

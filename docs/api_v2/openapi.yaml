@@ -4,7 +4,7 @@ info:
   version: '2.0'
   description: |
     REST API for the resources you can access in Gitskiff: repositories, pull
-    requests, tickets, wikis and team resources such as sprints.
+    requests, tickets and team resources such as sprints and knowledge bases.
 
     **Authentication** — send a personal access token in the `Authorization`
     header (`Authorization: Bearer gsk_...`). Create tokens under
@@ -38,8 +38,6 @@ tags:
     description: Pull requests, their commits, changes, comments and reviews
   - name: Repo issues
     description: Issues of a repository (team or personal) and their comments
-  - name: Repo wiki
-    description: Repository wiki pages
   - name: Tickets
     description: Team tickets and read-only ticket metadata
   - name: Sprints

@@ -4,7 +4,7 @@ import { showFlash } from "flash"
 const PENDING_FLASH_KEY = "gs-ticket-edit-pending-flash"
 
 // Inline title/description editing on the show pages (pull request, ticket,
-// sprint, wiki page, web hook): the shared edit pencil (shared/edit_btn)
+// sprint, web hook): the shared edit pencil (shared/edit_btn)
 // swaps the view block for its editable counterpart.
 //   - Title: clicking outside the field (or pressing Enter) saves it via a
 //     PUT and reloads to pick up any server-side rendering; Escape cancels.

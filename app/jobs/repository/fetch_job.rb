@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class Repository::FetchJob < ApplicationJob
-  include WikiSync
   queue_as :repository_fetch
   sidekiq_options retry: 0
 
@@ -9,13 +8,12 @@ class Repository::FetchJob < ApplicationJob
 
   LFS_ACTION_UPLOAD = 'upload'
 
-  def perform(repo_id, authenticated_url, with_wiki, user_id, prune = false)
+  def perform(repo_id, authenticated_url, user_id, prune = false)
     begin
       @repo = Repo.find(repo_id)
       @authenticated_url = authenticated_url.end_with?('.git') ? authenticated_url : "#{authenticated_url}.git"
 
       refs_changed = fetch_repo(prune:)
-      fetch_wiki if with_wiki
 
       user = User.find_by(id: user_id)
       Events::Factory.sync_repo(repo, user_id) if user.present? && repo.member?(user) && refs_changed
@@ -39,14 +37,6 @@ class Repository::FetchJob < ApplicationJob
     uri.to_s
   end
 
-  def wiki_url
-    @wiki_url ||= if authenticated_url.end_with?('.git')
-      authenticated_url.gsub(/\.git$/, '.wiki.git')
-                  else
-      authenticated_url + '.wiki.git'
-                  end
-  end
-
   def fetch_repo(prune: false)
     unless repo.repository.exists?
       repo.repository.create_repository
@@ -54,19 +44,5 @@ class Repository::FetchJob < ApplicationJob
     refs_changed = repo.repository.raw_repository.fetch_remote(authenticated_url, prune:, check_refs_changed: true).refs_changed
     repo.after_fetch_succeed(refs_changed:)
     refs_changed
-  end
-
-  def fetch_wiki
-    wiki_space = WikiSpace.init_for_repo(repo)
-    wiki_repository = wiki_space.wiki.repository
-    unless wiki_repository.exists?
-      wiki_repository.create_repository
-    end
-    wiki_repository.fetch_remote(wiki_url)
-
-    wiki_space.wiki.reload_repository
-    sync_wiki_nodes(repo)
-  rescue => e
-    Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e}. (#{repo&.path_with_namespace} fetch wiki #{logger_url})"
   end
 end

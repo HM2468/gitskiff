@@ -14,17 +14,7 @@ class Git::PostReceiveJob < ApplicationJob
       return receipt.update!(status: 'discarded', processed_at: Time.current, last_error: 'Repository deleted')
     end
     user = receipt.actor
-    if repo.is_a?(WikiSpace)
-      receipt.with_lock do
-        unless receipt.processed_at
-          receipt.reset_task_sequence!
-          receipt.defer_job(Git::SyncWikiPushJob, repo.id)
-          receipt.update!(cursor: receipt.updates.size, processed_at: Time.current, status: 'processed')
-        end
-      end
-    else
-      process_refs(receipt, repo, user)
-    end
+    process_refs(receipt, repo, user)
     receipt.tasks.where(completed_at: nil, enqueued_at: nil).find_each(&:enqueue!)
   rescue => error
     receipt&.update_columns(last_error: "#{error.class}: #{error.message}")

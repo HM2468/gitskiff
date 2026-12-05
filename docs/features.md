@@ -70,7 +70,7 @@ in API v2), `T` = a team.
 |---------|-----|--------|-------|--------|
 | Create repo (personal / team, README init) | `/repos/new`, `/repos/check_path` | `createNamespaceRepo` | `test/integration/api/v2/namespaces_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/integration/repos/settings_web_test.rb` (Web form, `check_path` incl. path format) | ✅ |
 | Import repo ([repo_import.md](repo_import.md)) | — (operator script) | — | `test/integration/repos/transfer_import_test.rb` (local Gitaly fork; remote URL `Repository::ImportJob` success / failure over http-gate; SSRF guard rejects local URLs), `test/services/repos/import_service_test.rb` (`ImportService` preflight) | ✅ |
-| Basic info, visibility, features (PR / wiki / squash), archive | `R/settings/basic`, `…/features`, `…/visibility`, `…/archive` | — | `test/integration/repos/settings_test.rb`, `test/integration/git/push_rules_test.rb` (archived repo rejects push) | ✅ |
+| Basic info, visibility, features (squash, rebase, read-only, web edit, …), archive | `R/settings/basic`, `…/features`, `…/visibility`, `…/archive` | — | `test/integration/repos/settings_test.rb`, `test/integration/git/push_rules_test.rb` (archived repo rejects push) | ✅ |
 | Transfer, old-path redirect, delete (Web only) | `R/settings/danger`, `R/settings/transfer` | — | `test/integration/repos/transfer_import_test.rb` | ✅ |
 | Members ([repo_permissions.md](repo_permissions.md)) | `R/settings/members` | `listRepoMembers` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/settings_web_test.rb` (Web add / remove, candidates) | ✅ |
 | Branch protection (rules, batch protect, toggle, approvals) | `R/settings/branch_protection` | — | `test/integration/repos/settings_test.rb` (batch protect), `test/integration/git/http_push_pull_test.rb` (push rejected), `test/integration/api/v1/internal/gitaly_test.rb`, `test/integration/pulls/merge_methods_test.rb`, `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, toggle, exceptions) | ✅ |
@@ -135,16 +135,7 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 | Assignee and collaborators | `R/issues/:id/assignee`, `…/collaborators` | `updateRepoIssue` | `test/integration/api/v2/repo_issues_test.rb`, `test/integration/repos/issues_web_test.rb` (Web endpoints) | ✅ |
 | Issue attachments | issue form | `listIssueAttachments`, `createIssueAttachment`, `getIssueAttachment`, `updateIssueAttachment`, `deleteIssueAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
 
-## 9. Repository wiki
-
-| Feature | Web | API v2 | Tests | Status |
-|---------|-----|--------|-------|--------|
-| Pages: tree, show, create, update (stale-update conflict), delete | `R/wiki`, `R/wiki/pages/*` | `listWikiPages`, `createWikiPage`, `getWikiPage`, `updateWikiPage`, `deleteWikiPage` | `test/integration/api/v2/repo_wiki_test.rb`, `test/integration/api/v2/wiki_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/services/gitskiff/wiki_test.rb`, `test/services/repos/wikis/validator_test.rb`, `test/integration/repos/wiki_web_test.rb` (Web pages, stale update, permissions) | ✅ |
-| Repository wiki history, export, Markdown import | Repository wiki | — | `test/integration/repos/wiki_versions_test.rb` | ✅ |
-| History, versions, export / import | `R/wiki/pages/:id/history` | `listWikiPageHistory`, `getWikiPageVersion` | `test/integration/api/v2/repo_wiki_test.rb`, `test/integration/api/v2/wiki_test.rb` | ✅ |
-| Search | `R/wiki/search` | `searchWikiPages` | `test/integration/api/v2/wiki_test.rb` | ✅ |
-
-## 10. Teams
+## 9. Teams
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
@@ -155,11 +146,11 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 | Custom roles | `T/settings/roles` | — | `test/integration/teams/administration_test.rb` | ✅ |
 | General settings: name, path, avatar | `T/settings` | — | `test/integration/teams/administration_test.rb`, `test/integration/teams/role_matrix_test.rb` | ✅ |
 | Labels | `T/settings/labels` | `listTeamLabels` | `test/integration/teams/administration_test.rb`, `test/integration/api/v2/tickets_test.rb`, `test/integration/tickets/tree_and_links_test.rb` | ✅ |
-| Templates (ticket / PR / wiki / KB doc) | `T/settings/templates` | — | `test/integration/teams/administration_test.rb` | ✅ |
+| Templates (ticket / PR / KB doc) | `T/settings/templates` | — | `test/integration/teams/administration_test.rb` | ✅ |
 | Team webhooks (CRUD, test, deliveries, redeliver) | `T/settings/web_hooks` | — | `test/integration/notifications/webhooks_test.rb`, `test/integration/teams/administration_test.rb` (redeliver) | ✅ |
 | Team home, team repositories page | `T/home`, `T/home/repos` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
 
-## 11. Tickets ([ticket_system.md](ticket_system.md))
+## 10. Tickets ([ticket_system.md](ticket_system.md))
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
@@ -174,7 +165,7 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 | Configuration: types, states, priorities | `T/settings/ticket_type`, `…/ticket_state`, `…/ticket_priority` | `listTeamTicketTypes`, `listTeamTicketStates`, `listTeamTicketPriorities` | `test/integration/tickets/config_test.rb`, `test/services/tickets/create_service_test.rb` (custom type), `test/integration/api/v2/tickets_test.rb`, `test/integration/tickets/settings_pages_test.rb` (Web settings pages) | ✅ |
 | Ticket attachments | ticket page | `listTicketAttachments`, `createTicketAttachment`, `getTicketAttachment`, `updateTicketAttachment`, `deleteTicketAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
 
-## 12. Sprints
+## 11. Sprints
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
@@ -182,7 +173,7 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 | Backlog planning, move tickets, reopen | `T/sprints/planning`, `T/sprints/move_tickets`, `T/sprints/:id/reopen` | — | `test/integration/sprints/planning_test.rb` | ✅ |
 | Ticket–sprint association: backlog scope, sprint-managed due dates ([rules](ticket_system.md#sprint-association)) | sprint switcher + read-only due date on `T/tickets/:id`; planning moves | `createTeamTicket` / `updateTeamTicket` (`sprint_id`), `updateSprint` (`end_date` cascade) | `test/models/ticket_test.rb`, `test/models/sprint_test.rb`, `test/integration/team_sprints_crud_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
 
-## 13. Knowledge base
+## 12. Knowledge base
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
@@ -193,7 +184,7 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 | Document discussions (flat thread, attachments) | `T/kb/docs/:id` discussions | — | `test/integration/knowledge_bases/discussions_test.rb` | ✅ |
 | Document attachments | doc page | `listKbDocAttachments`, `createKbDocAttachment`, `getKbDocAttachment`, `updateKbDocAttachment`, `deleteKbDocAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
 
-## 14. Notifications ([event_bus_design.md](event_bus_design.md))
+## 13. Notifications ([event_bus_design.md](event_bus_design.md))
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
@@ -205,7 +196,7 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 | IM channels (Feishu / Slack / WeCom / DingTalk) | — | — | — (no settings page yet) | ❌ |
 | Delivery / inbox retention cleanup jobs | — | — | `test/jobs/cleanup_jobs_test.rb` | ✅ |
 
-## 15. Git access and internal API
+## 14. Git access and internal API
 
 Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 
@@ -221,7 +212,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 | Subversion access (no gateway calls it yet) | `/api/v1/internal/authorize/subversion`, `…/subversion/route/*` | `test/integration/api/v1/internal/subversion_test.rb`; read-only `dirs` untested | ✅ |
 | Post-receive processing (durable receipts, bulk activities/hooks, per-ref effects, recovery, web writes) | `Git::PostReceiveJob`, `Git::PushTaskJob`, `Git::RecoverPushesJob` | `test/jobs/git/post_receive_job_test.rb`, `test/integration/git/post_receive_test.rb`, `test/integration/api/v1/internal/gitaly_test.rb` | ✅ |
 
-## 16. API v2 platform and AI agents
+## 15. API v2 platform and AI agents
 
 | Feature | Entry | Tests | Status |
 |---------|-------|-------|--------|
@@ -231,7 +222,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 | MCP-audience tokens refused by API v2 | API v2 | `test/integration/api/v2/mcp_tokens_test.rb` | ✅ |
 | Markdown attachments of a repo | `uploadRepoAttachment`, `deleteRepoAttachment` | `test/integration/api/v2/repos_test.rb` | ✅ |
 
-## 17. Administration
+## 16. Administration
 
 | Feature | Web | Tests | Status |
 |---------|-----|-------|--------|
@@ -241,7 +232,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 | Sidekiq dashboard | `/admin/sidekiq` | `test/integration/admin/sidekiq_test.rb` | ✅ |
 | Repository management: list / filter, archive, visibility, transfer (changes the owner), delete; panel bit `repositories`, typed-name confirmation for transfer and delete, danger operation log | `/admin/repos` | `test/integration/admin/repos_test.rb` | ✅ |
 
-## 18. Platform
+## 17. Platform
 
 | Feature | Entry | Tests | Status |
 |---------|-------|-------|--------|
@@ -250,7 +241,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 | Upload / orphan file cleanup jobs | `Files::*Job` | `test/jobs/cleanup_jobs_test.rb` | ✅ |
 | Test execution plan | `test/integration_plan.rb` | `test/integration_plan_test.rb` | ✅ |
 
-## 19. Go services
+## 18. Go services
 
 These have their own `go test` suites and are not run by `bin/test`
 (which exercises them end to end through the Git and LFS tests above).
@@ -266,7 +257,7 @@ These have their own `go test` suites and are not run by `bin/test`
 
 ---
 
-## 20. CI/CD ([cicd_design.md](cicd_design.md))
+## 19. CI/CD ([cicd_design.md](cicd_design.md))
 
 | Feature | Web / machine API v1 | API v2 | Tests | Status |
 | --- | --- | --- | --- | --- |
@@ -287,7 +278,7 @@ Most feature rows cover the main path and key permission cases. CI/CD runtime ac
 1. **Web pages, leftovers**: truly stale branches and the my-branches count.
 2. **Background jobs**: repo stats; contribution statistics.
 3. **Internal API**: the `discover_key` old / new lookup mismatch log.
-4. **Repo import leftovers**: import with credentials, wiki import; an end-to-end success through `Repos::CreateService` needs the approved-hosts allowlist ([repo_import.md](repo_import.md) item 4), since the SSRF guard rejects the test stack's loopback git host.
+4. **Repo import leftovers**: import with credentials; an end-to-end success through `Repos::CreateService` needs the approved-hosts allowlist ([repo_import.md](repo_import.md) item 4), since the SSRF guard rejects the test stack's loopback git host.
 5. Blocked by the feature gaps below: avatar removal, Web commits filtered by path, `cancel_import`, the `replacing_primary` entry point, enforcement of bypassers / strict status checks / code owner review.
 
 ### Feature gaps

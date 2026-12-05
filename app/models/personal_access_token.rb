@@ -77,11 +77,11 @@ class PersonalAccessToken < ActiveRecord::Base
       active.includes(:user).find_by(token_digest: digest(raw))
     end
 
-    # git over HTTP: the token must belong to the user and grant repo (wiki for
-    # *.wiki repositories) access, read to pull and write to push
-    def git_auth?(user, raw, write:, wiki: false)
+    # git over HTTP: the token must belong to the user and grant repo access,
+    # read to pull and write to push
+    def git_auth?(user, raw, write:)
       pat = authenticate(raw)
-      return false unless pat && pat.user_id == user.id && pat.allows?(wiki ? 'wiki' : 'repo', write ? 'write' : 'read')
+      return false unless pat && pat.user_id == user.id && pat.allows?('repo', write ? 'write' : 'read')
 
       pat.touch_last_used!
       true

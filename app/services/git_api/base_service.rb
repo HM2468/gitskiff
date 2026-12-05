@@ -59,11 +59,8 @@ module GitApi
     MSG_ENT_NOT_HTTP = "Pull/Push via HTTPS is forbidden due to team's security setting"
     MSG_INVALID_USERNAME = 'The token username invalid'
     MSG_DEPLOY_KEY_PUSH = 'DeployKey does not support push code'
-    MSG_DEPLOY_KEY_NOT_REPO = 'DeployKey only support access repo'
     MSG_DEPLOY_KEY_NOT_ENABLED = 'DeployKey not found from repo or not enabled'
     MSG_ACCESS_DENIED = 'Access denied'
-    MSG_ENT_WIKI_NOT_PUSH = 'Team wiki not support push'
-    MSG_ENT_WIKI_ONLY_ADMIN = 'Team wiki only support admin clone'
     MSG_INVALID_USER = 'Invalid user credentials'
     MSG_USER_BLOCKED = 'User is blocked'
     MSG_REJECT_PROTECTED_BRANCH = 'No permission to push this protected branch'
@@ -74,7 +71,7 @@ module GitApi
     MSG_RIME_NOT_ACTIVE = 'Rime is not active'
     MSG_RIME_FLIPPED_REJECT_PUSH = 'Rime is flipped, reject push'
 
-    OAUTH_TOKEN_MISSING_SCOPE = 'The access token does not grant the repo (wiki) scope this operation needs'
+    OAUTH_TOKEN_MISSING_SCOPE = 'The access token does not grant the repo scope this operation needs'
     OAUTH_TOKEN_INCORRECT = 'Incorrect username or password (access token)'
 
     def initialize(pwn, params = {})
@@ -85,21 +82,7 @@ module GitApi
 
     protected
     def subject
-      @subject ||= if team_wiki?
-                     nil # Team KB documents no longer expose a Git repository.
-                   elsif wiki?
-                     Repo.find_with_namespace(@pwn.gsub(/\.wiki$/, ''))
-                   else
-                     Repo.find_with_namespace(@pwn)
-                   end
-    end
-
-    def wiki?
-      @pwn.end_with?('.wiki')
-    end
-
-    def team_wiki?
-      @pwn.end_with?('.team.wiki')
+      @subject ||= Repo.find_with_namespace(@pwn)
     end
 
     def ssh?
@@ -115,12 +98,12 @@ module GitApi
     end
 
     # git-over-HTTP Basic Auth accepts either one of the user's personal access
-    # tokens (repo/wiki scope: read to pull, write to push) or their real
-    # account password in the password field.
+    # tokens (repo scope: read to pull, write to push) or their real account
+    # password in the password field.
     def passwd_auth?(user, password)
       return false if password.blank?
 
-      PersonalAccessToken.git_auth?(user, password, write: push?, wiki: wiki?) || user.valid_password?(password)
+      PersonalAccessToken.git_auth?(user, password, write: push?) || user.valid_password?(password)
     end
 
     # Overridden by services that can tell pull from push

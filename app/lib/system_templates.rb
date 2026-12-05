@@ -12,7 +12,6 @@ module SystemTemplates
   README = 'readme'
   KIND_KEYS = {
     'pull_request' => 'templates.pull_request',
-    'repo_wiki'    => 'templates.repo_wiki',
     'kb_doc'       => 'templates.kb_doc',
     README         => 'templates.readme'
   }.freeze

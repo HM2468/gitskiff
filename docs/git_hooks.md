@@ -165,11 +165,6 @@ commit work for contribution and signature processing, excluding the baseline
 and consuming commits in batches of 200. An ancestry execution failure is
 an error; it must not become a force-push flag.
 
-Wiki pushes follow their own subject/object database and backing-repo quotas.
-Their receipt schedules one `Git::SyncWikiPushJob` to invalidate the wiki
-list cache and synchronize pages, instead of creating code-repository branch
-activities. An unavailable wiki repository fails and can be retried.
-
 ## Bulk decisions: 10 or more refs
 
 Count changed user branches and tags together, across creation, update and
@@ -231,7 +226,7 @@ error and original record to stderr without changing authorization results.
 | Receipt preparation/ingestion and identity | `app/services/git/receive_push_service.rb`, `app/models/git_push_receipt.rb` |
 | Ref effects and bulk decisions | `app/jobs/git/post_receive_job.rb`, `app/services/git/push_service.rb` |
 | Durable tasks and recovery | `app/models/git_push_task.rb`, `app/jobs/git/{push_task,recover_pushes}_job.rb` |
-| Shared commit accounting and wiki synchronization | `app/jobs/git/{push_commits,sync_wiki_push}_job.rb` |
+| Shared commit accounting | `app/jobs/git/push_commits_job.rb` |
 | Custom hooks and read-only checks | `golang/git-hook/cmd/`, `golang/git-hook/internal/auth/result.go` |
 | Gitaly hook lifecycle and ancestry RPC | `golang/gitaly/internal/gitaly/hook/`, `golang/gitaly/internal/gitaly/service/commit/isancestor.go` |
 

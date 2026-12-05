@@ -453,9 +453,8 @@ module KnowledgeBases
       attach_file.wiki_entry
     end
 
-    # Team KB entries are only these types; anything else (e.g. legacy
-    # WikiSpace rows from the Gitaly-backed KB) can't be opened, so it is
-    # never listed.
+    # Team KB entries are only these types; anything else (a legacy entry type
+    # of the Gitaly-backed KB) can't be opened, so it is never listed.
     def filter_entry_type(entries, is_tile = false)
       entries = entries.where(entry_type: KB_ENTRY_TYPES)
       if params[:file_type].present? && KB_ENTRY_TYPES.include?(params[:file_type])

@@ -192,19 +192,6 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
     assert_match(/maximum file size/, JSON.parse(response.body)['message'])
   end
 
-  test 'allowed validates a repo wiki in its own object database' do
-    wiki = WikiSpace.create!(repo:, team: fixture_team, creator: user, name: 'wiki', path: 'allowed-test-wiki')
-    env = { GIT_OBJECT_DIRECTORY_RELATIVE: 'objects/incoming-wiki',
-            GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE: ['objects'] }
-    signed_post '/api/v1/internal/allowed', allowed_body.merge(gl_repository: wiki.gl_repository, env: env.to_json)
-    assert_response :success
-    assert_equal true, JSON.parse(response.body)['status']
-    repository = @object_requests.fetch(0).repository
-    assert_equal wiki.gl_repository, repository.gl_repository
-    assert_equal "#{wiki.disk_path}.git", repository.relative_path
-    assert_equal 'objects/incoming-wiki', repository.git_object_directory
-  end
-
   test 'allowed returns 503 and status false on RPC timeout or failure' do
     [GRPC::DeadlineExceeded, GRPC::Unavailable].each do |error_class|
       stub_singleton_method(GitalyClient, :call) { |*args, **| raise error_class.new('failed') }

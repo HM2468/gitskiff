@@ -1,7 +1,7 @@
 # Mermaid rendering
 
 GitSkiff recognizes fenced `mermaid` blocks in repository Markdown files and
-READMEs, Wiki/knowledge-base pages, descriptions and Markdown comments. The
+READMEs, knowledge-base pages, descriptions and Markdown comments. The
 Markdown editor preview uses the same server pipeline. Source remains readable
 without JavaScript and when loading, validation or rendering fails.
 

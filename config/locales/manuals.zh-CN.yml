@@ -147,7 +147,6 @@ zh-CN:
           releases: 发行版
           settings: 设置
           tickets: 工作项
-          wiki: 维基
         legend:
           any_level: 可授予任意角色，包括仓库拥有者
           own: 只限自己创建的内容
@@ -181,8 +180,6 @@ zh-CN:
           ticket_unlink: 关联仓库
           transfer: 转让
           visibility: 修改可见性
-          wiki_create: 创建页面
-          wiki_edit: 编辑或删除页面
       title: 仓库角色
       your_role: 高亮的一列是你在来源仓库中的角色：%{role}。
     sprints:

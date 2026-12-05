@@ -87,14 +87,11 @@ module GitApi
 
     def validate_subject!
       raise_error!(MSG_NOT_FOUND, STATUS_NOT_FOUND) if subject.nil?
-
-      return if team_wiki? || !wiki?
-      raise_error!(MSG_NOT_FOUND, STATUS_NOT_FOUND) if subject.wiki_space.nil?
     end
 
     # after auth
     def validate_subject_extend!
-      return unless subject.is_a?(Repo) && push?
+      return unless push?
       raise_error!("The Repository is garbage collecting, please wait a moment. see: #{Settings.gitskiff.url}/#{@pwn}/settings#git-gc") if subject&.try(:git_gc_locked?)
     end
 
@@ -128,7 +125,7 @@ module GitApi
     # Only a repository public to visitors (Repo#public_to?: the
     # anonymous_git_access system setting) is pulled without credentials
     def anonymous_handler
-      if push? || team_wiki? || !subject&.public_to?(nil)
+      if push? || !subject&.public_to?(nil)
         raise_error!(MSG_UNAUTHORIZED, STATUS_UNAUTHORIZED)
       end
 
@@ -146,7 +143,6 @@ module GitApi
       # system inside key
       return success if key.system?
 
-      raise_error!(MSG_DEPLOY_KEY_NOT_REPO) if wiki?
       validate_team!
       validate_subject_extend!
 
@@ -166,11 +162,11 @@ module GitApi
       users = find_by_login
       return users if users.present?
 
-      # OAuth access token as the password: needs repo (wiki for *.wiki
-      # repositories) scope, read to pull and write to push; MCP tokens don't count
+      # OAuth access token as the password: needs repo scope, read to pull and
+      # write to push; MCP tokens don't count
       oauth_access = OauthAccessToken.authenticate(@passwd)
       raise_error!(OAUTH_TOKEN_INCORRECT, STATUS_UNAUTHORIZED) unless oauth_access&.for_api?
-      raise_error!(OAUTH_TOKEN_MISSING_SCOPE) unless oauth_access.allows?(wiki? ? 'wiki' : 'repo', push? ? 'write' : 'read')
+      raise_error!(OAUTH_TOKEN_MISSING_SCOPE) unless oauth_access.allows?('repo', push? ? 'write' : 'read')
 
       user = oauth_access.user
       if user.username != @username && user.email != @username && @username != 'oauth2'
@@ -181,18 +177,8 @@ module GitApi
       [ user ]
     end
 
-    def authorize_team_wiki(users = [])
-      return unless team_wiki?
-      raise_error!(MSG_ENT_WIKI_NOT_PUSH) if push?
-      users.each do |user|
-        return success(user) if user&.super_admin?
-      end
-      raise_error!(MSG_ENT_WIKI_ONLY_ADMIN)
-    end
-
     def authorize_effective_user(users)
       validate_subject!
-      return authorize_team_wiki(users) if team_wiki?
       user = nil
       err_msg = nil
       users.each do |u|
@@ -214,7 +200,6 @@ module GitApi
     end
 
     def send_access_log(user = nil)
-      return unless subject.is_a?(Repo)
       return if user&.super_admin?
 
       access_type = if ssh?
@@ -226,20 +211,11 @@ module GitApi
     end
 
     def full_path
-      File.join(Gitskiff.config.gitskiff.repos_path, "#{wiki_subject&.disk_path || subject.disk_path}.git")
-    end
-
-    def repo_rime_id
-      !team_wiki? && wiki? ? "W#{subject.wiki_space&.id}" : "R#{subject.id}"
+      File.join(Gitskiff.config.gitskiff.repos_path, "#{subject.disk_path}.git")
     end
 
     def rime_id
-      case subject.class.to_s
-      when 'Repo'
-        repo_rime_id
-      else
-        "W#{subject.try(:id)}"
-      end
+      "R#{subject.id}"
     end
 
     def error(error_message)
@@ -270,15 +246,7 @@ module GitApi
     end
 
     def subject_storage
-      wiki_subject&.storages.presence || subject.storages
-    end
-
-    # The WikiSpace backing a `.wiki` request. For `.team.wiki` the subject
-    # already _is_ the WikiSpace; for a repo wiki it hangs off the Repo.
-    def wiki_subject
-      return nil unless wiki?
-
-      team_wiki? ? subject : subject.wiki_space
+      subject.storages
     end
 
     def rime_address
@@ -323,24 +291,19 @@ module GitApi
         path: full_path,
         rimeid: rime_id,
         gl_repository: subject.gl_repository,
-        dnffs: false
+        rid: subject.id,
+        dnffs: subject.forbid_force_push
       }
 
-      readonly_enable = false
-      res[:rrcl] = subject.try(:concurrence_quota) if subject.try(:concurrence_quota)
+      res[:rrcl] = subject.concurrence_quota if subject.concurrence_quota
 
       if user.present?
         res[:uid] = user.id
         res[:su] = true if user.super_admin?
       end
 
-      if subject.is_a?(Repo)
-        res[:rid] = subject.id
-        res[:dnffs] = subject.forbid_force_push
-        readonly_enable = subject.try(:readonly_enabled?)
-      end
-
       if push?
+        readonly_enable = subject.readonly_enabled?
         res[:roa] = readonly_enable
         res[:push_checks] = readonly_enable || has_push_config?(subject, user)
       end
@@ -351,8 +314,6 @@ module GitApi
     private
 
     def has_push_config?(subject, user)
-      return false unless subject.is_a?(Repo)
-
       config = subject.fetch_push_config_without_create
       return false if config.nil?
       config.push_checks_enabled?(subject, user)

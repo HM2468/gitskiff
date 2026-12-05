@@ -3,7 +3,7 @@
 require 'test_helper'
 require_relative 'policy_test_helper'
 
-# RepoPolicy (with its ticket / pull request / wiki concerns) on the repository
+# RepoPolicy (with its ticket / pull request concerns) on the repository
 # role ladder (docs/repo_permissions.md): team repos per builtin role and
 # visibility, personal repos, explicit repo_members grants. Every gate reads
 # User#repo_access_level — the team role's repository role, a grant, the
@@ -12,33 +12,31 @@ class RepoPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
   ACTIONS = %i[
-    read download_code push_code setting webhook deploy_key lfs admin_wiki manage
+    read download_code push_code setting webhook deploy_key lfs manage
     open_source archive update_visibility destroy clear release_update
     read_pull_request create_pull_request update_pull_request merge_pull_request close_pull_request review
     read_ticket create_ticket update_ticket update_ticket_main destroy_ticket bind_ticket
-    read_wiki write_wiki update_wiki destroy_wiki create_comment destroy_comment
+    create_comment destroy_comment
   ].freeze
 
   # Repo Viewer: reading everything, commenting
-  VIEWER = %i[read download_code read_pull_request read_ticket read_wiki create_comment].freeze
-  # Repo Developer: pushing, pull requests and reviews, tickets, creating wiki
-  # pages (editing / deleting their own pages answers through the block below)
+  VIEWER = %i[read download_code read_pull_request read_ticket create_comment].freeze
+  # Repo Developer: pushing, pull requests and reviews, tickets
   DEVELOPER = VIEWER + %i[push_code create_pull_request merge_pull_request review
-                          create_ticket update_ticket update_ticket_main write_wiki].freeze
-  # Repo Maintainer: other people's pull requests, comments, wiki pages,
-  # tickets (linking / unlinking included) and releases
+                          create_ticket update_ticket update_ticket_main].freeze
+  # Repo Maintainer: other people's pull requests, comments, tickets (linking
+  # / unlinking included) and releases
   MAINTAINER = DEVELOPER + %i[destroy_comment update_pull_request close_pull_request
-                              update_wiki destroy_wiki release_update destroy_ticket bind_ticket].freeze
+                              release_update destroy_ticket bind_ticket].freeze
   # Repo Admin: every settings page, visibility, archive
-  ADMIN = MAINTAINER + %i[setting webhook deploy_key lfs admin_wiki manage
+  ADMIN = MAINTAINER + %i[setting webhook deploy_key lfs manage
                           open_source archive update_visibility].freeze
   # Repo Owner: Admin plus deleting, transferring and clearing
   OWNER = ACTIONS
   MANAGER = ADMIN
 
-  # The matrices above take no block, so the author rules (own wiki page, own
-  # comment, own release) answer false there; they are tested with their
-  # blocks below.
+  # The matrices above take no block, so the author rules (own comment, own
+  # release) answer false there; they are tested with their blocks below.
 
   # The contractor holds no repository role: on a private team repo it is no
   # repository member, the tickets bound to it included
@@ -86,19 +84,6 @@ class RepoPolicyTest < ActiveSupport::TestCase
     ticket_reader = build_user
     join(ticket_reader, @team, custom_role({ 'general' => { 'ticket' => %w[read] }, 'global' => { 'ticket' => %w[read] } }))
     assert_not allowed?(ticket_reader, repo, :read_ticket), 'the team ticket read bit alone opens no private repository'
-  end
-
-  # A knowledge base read bit without a repository role opens no wiki of a
-  # private team repo — the contractor, or a custom role of that shape; public
-  # repos are readable by everyone anyway
-  test 'reading a private wiki needs the repository role, not just the team bit' do
-    wiki_reader = build_user.tap do |user|
-      join(user, @team, custom_role({ 'general' => { 'wiki' => %w[read] }, 'global' => { 'wiki' => %w[read] } }))
-    end
-
-    assert_not allowed?(wiki_reader, build_repo(team: @team), :read_wiki)
-    assert allowed?(wiki_reader, build_repo(team: @team, visibility: 'public'), :read_wiki)
-    assert_not allowed?(@users.fetch(TeamRole::CONTRACTOR), build_repo(team: @team), :read_wiki)
   end
 
   # Anyone signed in may read, comment and open pull requests; everything else
@@ -256,7 +241,6 @@ class RepoPolicyTest < ActiveSupport::TestCase
     assert allowed?(contractor, repo, :push_code)
     assert allowed?(contractor, repo, :create_ticket)
     assert allowed?(contractor, repo, :create_pull_request)
-    assert allowed?(contractor, repo, :write_wiki)
   end
 
   # A locked member is a stranger: nothing on a private repository, and on a
@@ -288,20 +272,6 @@ class RepoPolicyTest < ActiveSupport::TestCase
     assert RepoPolicy.new(@users.fetch(TeamRole::MAINTAINER), repo).release_update!(release.new(developer.id)), 'maintainer, any release'
     assert_not RepoPolicy.new(@users.fetch(TeamRole::MEMBER), repo).release_update!(release.new(@users.fetch(TeamRole::MEMBER).id)),
                'viewer, own release'
-  end
-
-  # Wiki pages: Repo Maintainer edits and deletes every page, a Repo Developer
-  # only the pages they created (WikiPolicy passes the creator block)
-  test 'editing a wiki page is for maintainers, or the creator among developers' do
-    repo = build_repo(team: @team)
-    developer = @users.fetch(TeamRole::DEVELOPER)
-
-    assert RepoPolicy.new(developer, repo).update_wiki! { true }, 'developer, own page'
-    assert_not RepoPolicy.new(developer, repo).update_wiki! { false }, "developer, somebody else's page"
-    assert RepoPolicy.new(developer, repo).destroy_wiki! { true }, 'developer, own page'
-    assert_not RepoPolicy.new(developer, repo).destroy_wiki! { false }, "developer, somebody else's page"
-    assert RepoPolicy.new(@users.fetch(TeamRole::MAINTAINER), repo).update_wiki! { false }, 'maintainer, any page'
-    assert_not RepoPolicy.new(@users.fetch(TeamRole::MEMBER), repo).update_wiki! { true }, 'viewer, own page'
   end
 
   # Comments: whoever reads may comment; deleting a comment is for Repo

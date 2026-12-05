@@ -105,19 +105,6 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'refs',                             to: 'trees#refs',           as: :repo_refs
     get    'tree/*ref_and_path',               to: 'trees#tree',           as: :repo_tree,              format: false
 
-    get    'wiki',                             to: 'wikis#show',           as: :repo_wiki
-    post   'wiki/init',                        to: 'wikis#init',           as: :repo_wiki_init_html
-    get    'wiki/new',                         to: 'wikis#new_page',       as: :repo_wiki_new
-    get    'wiki/pages/:sort_id/edit',         to: 'wikis#edit',           as: :repo_wiki_edit
-    get    'wiki/pages/:sort_id/history/:sha', to: 'wikis#version',        as: :repo_wiki_version
-    get    'wiki/pages/:sort_id/history',      to: 'wikis#history',        as: :repo_wiki_history
-    get    'wiki/pages/:sort_id',              to: 'wikis#page',           as: :repo_wiki_page
-    post   'wiki/pages',                       to: 'wikis#create',         as: :repo_wiki_create
-    put    'wiki/pages/:sort_id',              to: 'wikis#update',         as: :repo_wiki_update_page
-    patch  'wiki/pages/:sort_id/title',        to: 'wikis#update_title',   as: :repo_wiki_update_title
-    delete 'wiki/pages/:sort_id',              to: 'wikis#delete_page',    as: :repo_wiki_delete_page
-    get    'wiki/search',                      to: 'wikis#search',         as: :repo_wiki_search
-
     # Personal-repository issues (flat, owned by the repository). A team
     # repository's tab is /tickets: the team tickets bound to it, every other
     # page of them under the team (RepoIssuesController redirects).

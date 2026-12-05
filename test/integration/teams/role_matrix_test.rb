@@ -54,16 +54,15 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     end
   end
 
-  # The contractor is no repository member: the private repository, its wiki,
-  # its pull requests and the tickets bound to it are hidden; an unbound team
-  # ticket stays readable through the team ticket read bit, and an explicit
+  # The contractor is no repository member: the private repository, its pull
+  # requests and the tickets bound to it are hidden; an unbound team ticket
+  # stays readable through the team ticket read bit, and an explicit
   # repo_members grant is what gives repository access
   def test_a_contractor_is_no_repository_member
     assert_equal RepoMember::NO_ACCESS, jenkins.repo_access_level(repo)
     assert_equal 'none', jenkins.repo_role(repo).repo_access_level_key, 'the contractor holds the no-access tier'
     assert_not_includes TeamPolicy::Scope.new(jenkins, demo_team.reload).resolve_repos.ids, repo.id
     assert_not RepoPolicy.new(jenkins, repo).read_ticket?
-    assert_not RepoPolicy.new(jenkins, repo).read_wiki?
     assert_not PullRequestPolicy.new(jenkins, pull).read?
 
     bound = IntegrationTests::Fixtures.ticket(team: demo_team, user: carol, title: 'itest contractor bound ticket',

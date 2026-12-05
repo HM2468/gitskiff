@@ -55,7 +55,6 @@ module IntegrationPlan
           integration/git/post_receive_test.rb
           integration/nginx/routing_test.rb
           integration/api/v2/repo_lifecycle_test.rb
-          integration/api/v2/wiki_test.rb
           integration/repos/transfer_import_test.rb
           jobs/gpg_signature_jobs_test.rb
           integration/nginx/large_transfer_test.rb
@@ -63,8 +62,6 @@ module IntegrationPlan
         pulls: %w[
           integration/api/v2/pulls_test.rb
           integration/api/v2/repo_issues_test.rb
-          integration/api/v2/repo_wiki_test.rb
-          integration/repos/wiki_versions_test.rb
           integration/knowledge_bases/file_service_test.rb
           integration/knowledge_bases/entries_web_test.rb
           integration/pulls/web_review_merge_test.rb
@@ -82,7 +79,6 @@ module IntegrationPlan
           integration/repos/web_writes_test.rb
           integration/repos/web_edit_test.rb
           integration/repos/clear_repo_test.rb
-          integration/repos/wiki_web_test.rb
           integration/repos/insights_test.rb
           integration/knowledge_bases/discussions_test.rb
           integration/markdown_uploads_test.rb
@@ -186,8 +182,6 @@ module IntegrationPlan
           mailers/dispatcher/mailer_test.rb
           serializers/webhooks/v1/payload_test.rb
           lib/markdown/sanitizer_test.rb
-          services/gitskiff/wiki_test.rb
-          services/repos/wikis/validator_test.rb
           services/repos/import_service_test.rb
           integration/api/v2/users_test.rb
           integration/accounts/keys_test.rb

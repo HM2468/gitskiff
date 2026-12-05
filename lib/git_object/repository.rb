@@ -54,7 +54,7 @@ module GitObject
 
     # This initializer method is only used on the client side (the Rails app).
     # Gitaly-ruby uses a different initializer.
-    # gl_repository: repo-<id>, wiki_space-<id>
+    # gl_repository: repo-<id>
     # gl_repo_path: gitskiff/gitskiff
     def initialize(storage, relative_path, gl_repository = nil, gl_repo_path = nil)
       @storage = storage
@@ -1117,10 +1117,7 @@ module GitObject
 
     def target
       type, id = gl_repository.split('-')
-      @target ||= case type
-                  when 'repo'       then Repo.find_by(id:)
-                  when 'wiki_space' then WikiSpace.find_by(id:)
-                  end
+      @target ||= (Repo.find_by(id:) if type == 'repo')
     end
 
     private

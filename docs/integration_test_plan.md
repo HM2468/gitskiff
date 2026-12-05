@@ -214,10 +214,10 @@ the test database holds exactly the rows a fresh install gets from
 | Fixture | Identity | Role in demo team | Notes |
 |---|---|---|---|
 | `administrator` | `demo-admin`, super admin from seed 001 | — (not a member) | instance-level actor only: admin panel, foreign teams it owns |
-| `demo-alice` | `demo-alice@example.com` | owner | the primary actor: repos, branches, PRs, tickets, wiki — and the team owner |
+| `demo-alice` | `demo-alice@example.com` | owner | the primary actor: repos, branches, PRs, tickets — and the team owner |
 | `demo-bob` | `demo-bob@example.com` | manager | team-management authority below the owner |
 | `demo-eve` | `demo-eve@example.com` | maintainer | review authority: Repo Maintainer on every team repo (edits / closes any pull request, deletes comments), no settings or team management |
-| `demo-carol` | `demo-carol@example.com` | developer | code read-write: repos, branches, PRs, wiki |
+| `demo-carol` | `demo-carol@example.com` | developer | code read-write: repos, branches, PRs |
 | `demo-dave` | `demo-dave@example.com` | member | tickets/documents read-write, repositories read-only |
 | `demo-jenkins` | `demo-jenkins@example.com` | contractor | tickets / documents read-only, no repository access — the least-privilege actor |
 
@@ -314,7 +314,7 @@ administrator / demo_team` / `foreign_team`. On-demand builders (principle 4):
 | `tag(repo:, name:, target:)` | `repo.repository.add_tag(name, user, target, message)` — positional (app/models/repository.rb) | annotated tags |
 | `pull_request(repo:)` | `branch:` off the default + one `commit:` + the PR create service (locate `PullRequests::*Create*` during implementation) | replaces the out-of-band `API_E2E_PR_SOURCE_BRANCH` push |
 | `release(repo:, tag:)` | `Releases::CreateService` (app/services/releases/create_service.rb) | releases fixture |
-| `wiki_page(repo:, title:, content:)` / KB documents | existing wiki / knowledge-base services (git-backed through Gitaly) | deterministic, no more skip-if-missing |
+| `kb_doc(team:, name:)`, `kb_folder(team:, name:)` | `KnowledgeBases::SpaceService` / `KnowledgeBases::EntryService` (PostgreSQL-backed) | deterministic, no more skip-if-missing |
 | `oauth_client(user:)` | `OauthApplication.create!(confidential: false, dynamically_registered: true, …)` (pattern: test/integration/api/v2/mcp_tokens_test.rb:19) | MCP OAuth cases |
 | `role!(user:, :manager)` | team-role services | promote/demote per scenario, rollback restores |
 
@@ -388,7 +388,6 @@ call:
 | `repo_lifecycle_test.rb` | API-created sandboxes reused across runs | same API-driven creation on a fresh DB; `API_E2E_ALLOW_WRITE` gate removed |
 | `repo_issues_test.rb`, `tickets_test.rb`, `sprints_test.rb` | team/repo fixtures | `demo_team` + on-demand repos; ticket presets from seed 002 |
 | `knowledge_bases_test.rb` | team + foreign team | git-backed KB via the KB services |
-| `repo_wiki_test.rb` | wiki pages if present | `wiki_page` builder |
 | `attachments_test.rb` | repo + attachment | object storage: MinIO from `bin/dev`; skip only when MinIO is unreachable (see §7) |
 | `e2e_helper.rb` | — | **deleted** (replaced by `IntegrationTests::TestCase` etc.) |
 
@@ -451,7 +450,7 @@ call:
    renamed from "e2e" to "integration" (directories, `IntegrationTests`
    module, rake tasks, tmp paths, `GITALY_INTEGRATION_PORT`).
 3. Convert the remaining api/v2 files (repos/refs/pulls next — they prove
-   the Gitaly builders; then tickets/sprints/wiki/KB/lifecycle). Retire
+   the Gitaly builders; then tickets/sprints/KB/lifecycle). Retire
    `TicketCrudFixtures` (see §4).
 4. `mail_inbox.rb` + `notification_mails_test.rb`.
 5. `mcp/oauth_flow_test.rb`; drop the tool-call cases.

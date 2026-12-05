@@ -93,7 +93,7 @@ zh-CN:
       created_by_html: 由 %{name} 创建于 %{date}
       delete:
         button: 删除
-        desc: 删除仓库及其代码、议题、合并请求和维基，无法恢复。关联到该仓库的团队工作项会保留并解除关联。
+        desc: 删除仓库及其代码、议题和合并请求，无法恢复。关联到该仓库的团队工作项会保留并解除关联。
         title: 删除仓库
       empty_description: 没有符合筛选条件的仓库。
       empty_title: 没有仓库
@@ -538,8 +538,6 @@ zh-CN:
     no_results: 没有结果
     pagination:
       aria_label: 分页
-      next: 下一页
-      previous: 上一页
     retry: 重试
     review_by_me: 待我审查
     save: 保存
@@ -888,7 +886,7 @@ zh-CN:
         spec:
           body: 完整的 OpenAPI 3.1 文档，可用于客户端代码生成等工具。
           title: OpenAPI 文档
-        subtitle: Gitskiff 中你可访问资源的 REST API：仓库、合并请求、工作项、维基和知识库。
+        subtitle: Gitskiff 中你可访问资源的 REST API：仓库、合并请求、工作项和知识库。
         title: Gitskiff API v2
         token_hint_html: 调用任何 API 都需要个人访问令牌。请先在%{link}页面创建令牌，然后在各资源 tab 中点击 <strong>Authorize</strong>
           即可在线试用接口。
@@ -1235,7 +1233,7 @@ zh-CN:
         team: 迭代、知识库等团队级资源
         ticket: Ticket 及其评论
         user: 个人资料、所在团队与动态
-        wiki: 维基页面；写权限同时允许 push 维基仓库
+        wiki: 维基页面
       resources:
         attachment: 附件
         pull_request: Pull Request
@@ -1772,7 +1770,6 @@ zh-CN:
       settings: 设置
       tags: 标签
       tickets: 工作项
-      wiki: 维基
     new:
       add_gitignore: 添加 .gitignore
       add_gitignore_hint: ".gitignore 告诉 git 哪些文件不需要跟踪。"
@@ -2193,8 +2190,8 @@ zh-CN:
         archive_title: 归档该仓库
         clear_archived: 请先取消归档，再清空仓库。
         clear_btn: 清空该仓库
-        clear_desc: 删除全部代码、分支、标签、发布、合并请求和维基，保留仓库设置与成员。
-        clear_modal_desc_html: 将删除 <em><strong>%{path}</strong></em> 的全部代码、分支、标签、发布、合并请求和维基，此操作无法撤销。
+        clear_desc: 删除全部代码、分支、标签、发布和合并请求，保留仓库设置与成员。
+        clear_modal_desc_html: 将删除 <em><strong>%{path}</strong></em> 的全部代码、分支、标签、发布和合并请求，此操作无法撤销。
         clear_modal_title: 清空仓库
         clear_success: 仓库已成功清空。
         clear_title: 清空该仓库
@@ -2204,13 +2201,13 @@ zh-CN:
         delete_warning: 删除仓库后将无法恢复，请谨慎操作。
         modal_confirm_label_html: 请输入 %{path} 以确认：
         modal_desc_html: 此操作<strong>不可撤销</strong>。这将永久删除 <em><strong>%{path}</strong></em>
-          仓库及其维基、工作项、评论、包和所有相关数据。
+          仓库及其工作项、评论、包和所有相关数据。
         modal_title: 删除仓库
         name_mismatch: 仓库路径不匹配，请输入完整路径（owner/repo）后重试。
         title: 危险操作
         transfer_btn: 转让
         transfer_desc: 将该仓库转让给其他用户或团队。
-        transfer_modal_desc: 仓库的所有资源（代码、工作项、合并请求、维基、标签、Web Hook）将一并转移，此操作无法在此撤销。
+        transfer_modal_desc: 仓库的所有资源（代码、工作项、合并请求、标签、Web Hook）将一并转移，此操作无法在此撤销。
         transfer_modal_title: 转让仓库
         transfer_no_target_permission: 你没有在目标命名空间创建仓库的权限。
         transfer_same_namespace: 仓库已经属于该命名空间。
@@ -3218,7 +3215,6 @@ zh-CN:
         pull_requests: 合并请求
         refs: 引用
         repo_issues: 仓库议题
-        repo_wiki: 仓库维基
         repositories: 仓库
         sprints: 迭代
         tickets: 工作项
@@ -3260,10 +3256,6 @@ zh-CN:
       no_contributions: 暂无贡献记录
       teams: 团队
   wikis:
-    create_success: 页面创建成功。
-    delete_success: 页面删除成功。
-    edit:
-      title_html: 编辑 <em><strong>%{page}</strong></em>
     editor:
       bold: 加粗
       code: 代码
@@ -3280,49 +3272,3 @@ zh-CN:
       tab_write: 编辑
       task_list: 任务列表
       unordered_list: 无序列表
-    errors:
-      init_failed: 维基初始化失败，请重试。
-      no_permission: 您没有权限编辑此维基。
-      not_initialized: 维基尚未初始化。
-      unexpected_commit_failure: 发生未知错误，请稍后重试！
-      write_conflict: 该页面刚被其他修改更新，请重试。
-    form:
-      commit_message: 提交说明
-      commit_message_placeholder: 描述本次修改内容（可选）
-      page_title: 页面标题
-      page_title_placeholder: 请输入页面标题
-    history:
-      back_to_history: 返回历史记录
-      back_to_page: 返回页面
-      committed_at_html: "%{time}"
-      heading: "%{page} 的历史记录"
-      latest: 最新
-      no_message: "（无提交说明）"
-      no_revisions: 暂无历史记录。
-      page_info: 第 %{current} / %{total} 页
-      title: 历史记录
-      version_not_found: 未找到该版本。
-    init_success: 维基初始化成功。
-    new_page:
-      title: 新建页面
-    page:
-      confirm_delete: 确认删除此页面？
-      delete_title: 删除页面
-      edit: 编辑
-      edited_this_page: 编辑了此页面
-      on_date_html: 于 %{date}
-      revisions: 版本 %{count}
-    rename_commit_message: 将 "%{old}" 重命名为 "%{new}"
-    show:
-      create_new_wiki: 新建维基页面
-      welcome_desc: 维基是仓库中记录项目路线图、当前状态和技术文档的地方，大家可以协作共建。
-      welcome_title: 欢迎来到 %{repo} 的维基！
-    sidebar:
-      content_matches: 内容匹配
-      find_page: 搜索页面…
-      new_page: 新建页面
-      no_pages: 暂无页面。
-      no_results: 未找到匹配页面。
-      pages: 页面
-    title_update_success: 页面标题已更新。
-    update_success: 页面更新成功。

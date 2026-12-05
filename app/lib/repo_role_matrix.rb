@@ -36,10 +36,6 @@ module RepoRoleMatrix
       { key: :comment,        cells: %i[yes yes yes yes yes] },
       { key: :comment_delete, cells: %i[yes yes yes own own] }
     ] },
-    { group: :wiki, icon: :wiki, rows: [
-      { key: :wiki_create, cells: %i[yes yes yes yes no] },
-      { key: :wiki_edit,   cells: %i[yes yes yes own no] }
-    ] },
     # The tickets of a team repository — the team tickets bound to it — follow
     # the levels like every other resource (RepoConcerns::Issue), and linking
     # or unlinking a ticket is Repo Maintainer's. Its author deletes a ticket

@@ -48,13 +48,6 @@ module Repos
         handle_issue_relations(repo, old_team_id)
       end
 
-      def handle_repo_wiki_relations(repo)
-        wiki_space = repo.wiki_space
-        return unless wiki_space
-
-        wiki_space.update_columns(team_id: repo.team_id.to_i) if wiki_space.team_id != repo.team_id.to_i
-      end
-
       def grafting_issues_tree(repo, new_team = nil)
         issues = repo.issues
         return if issues.empty?

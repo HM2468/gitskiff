@@ -35,12 +35,8 @@
 
     <section>
       <h3 class="section-title mb-3"><%= t('teams.settings.templates.groups.docs') %></h3>
-      <div class="grid grid-cols-1 gap-4">
-        <%= render 'team_templates/row', kind: TeamTemplate::KIND_REPO_WIKI,
-              label: t('teams.settings.templates.kinds.repo_wiki'), icon: :wiki %>
-        <%= render 'team_templates/row', kind: TeamTemplate::KIND_KB_DOC,
-              label: t('teams.settings.templates.kinds.kb_doc'), icon: :kb_doc %>
-      </div>
+      <%= render 'team_templates/row', kind: TeamTemplate::KIND_KB_DOC,
+            label: t('teams.settings.templates.kinds.kb_doc'), icon: :kb_doc %>
     </section>
   </div>
 </main>

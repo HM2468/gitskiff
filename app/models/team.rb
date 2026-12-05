@@ -61,8 +61,7 @@ class Team < ActiveRecord::Base
   has_many :all_users,  class_name: 'User', through: :all_team_members, source: :user
   has_many :repos,      foreign_key: 'team_id'
   has_many :kb_documents, dependent: :delete_all
-  has_many :wiki_spaces,    foreign_key: 'team_id', dependent: :destroy
-  has_many :wiki_entries,   foreign_key: 'team_id', dependent: :destroy
+  has_many :wiki_entries,          foreign_key: 'team_id', dependent: :destroy
   has_many :wiki_entry_permissions, foreign_key: 'team_id', dependent: :destroy
   has_many :tickets,              dependent: :destroy
   has_many :sprints,              dependent: :destroy

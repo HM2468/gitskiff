@@ -4,12 +4,11 @@ module Repos
   # Clears a repository back to its empty state: every Git ref (branches,
   # tags) goes — the repository is rebuilt empty on its path — together with
   # the releases and their assets, the pull requests (reviews, check runs,
-  # comments), the repository wiki, the issues of a personal repository (a
-  # team ticket bound to the repository is only unbound), the uploaded files
-  # and the contributions. Settings, members, webhooks, deploy keys, CI
-  # bindings, branch protection, labels and the activity log stay; LFS
-  # objects are not purged (lfsd offers no delete API). Repo Owner only
-  # (RepoPolicy#clear!).
+  # comments), the issues of a personal repository (a team ticket bound to
+  # the repository is only unbound), the uploaded files and the
+  # contributions. Settings, members, webhooks, deploy keys, CI bindings,
+  # branch protection, labels and the activity log stay; LFS objects are not
+  # purged (lfsd offers no delete API). Repo Owner only (RepoPolicy#clear!).
   #
   # The database records go first, in one transaction; the Git repositories
   # are rebuilt afterwards. A failure between the two leaves the history in
@@ -36,7 +35,6 @@ module Repos
       end
 
       rebuild_git_repository(@repo.repository, @repo.initial_branch)
-      rebuild_wiki
       expire_caches
       Events::Factory.clear_repo(@repo, current_user.id)
 
@@ -83,19 +81,6 @@ module Repos
         Gitskiff::AppLogger.error("#{self.class.name}#rebuild_git_repository: #{e.message}; retrying create_repository")
         repository.create_repository(initial_branch)
       end
-    end
-
-    # The wiki's Git repository is rebuilt empty like the repository's own;
-    # its page records go with the old history
-    def rebuild_wiki
-      return unless (space = @repo.wiki_space)
-
-      space.wiki_nodes.delete_all
-      if space.wiki.exists?
-        space.wiki.repository.remove
-        space.wiki.create_repository
-      end
-      space.update!(last_updated_at: Time.current)
     end
 
     def expire_caches

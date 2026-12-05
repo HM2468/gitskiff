@@ -97,7 +97,6 @@ class KbDocumentTest < ActiveSupport::TestCase
   test 'new teams receive a saved database-backed sample without a hidden Git repository' do
     assert @team.kb_documents.where.not(content_saved_at: nil).exists?
     assert_empty Repo.where(team_id: @team.id), 'no repository backs the team knowledge base'
-    assert_empty @team.wiki_spaces
   end
 
   private

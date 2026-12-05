@@ -66,7 +66,7 @@ Team and user pages share one three-column frame:
   header (`repos/filter_dropdown`), not with mid bar links.
 - Repo pages keep the sidebar (tab "Repositories") and replace the mid bar with
   the repo header and code tabs (`content_for :code_page_tabs_bar`). Repo
-  settings, wiki and insights render their own mid bar in the same position.
+  settings and insights render their own mid bar in the same position.
 - Pages that need the full width set `content_for :full_width_main`; otherwise
   `<main>` gets the standard `.gs-page-container`.
 
@@ -85,7 +85,7 @@ area while the icon rail stays available on the left.
 ### View directories
 
 Views are grouped by controller (`team_tickets/`, `repo_pull_requests/`,
-`wikis/`, …). Partials used by more than one module go to `app/views/shared/`;
+`repos/`, …). Partials used by more than one module go to `app/views/shared/`;
 the catalog of shared components is CLAUDE.md §7. Diff rendering shared by
 commits, compare and pull requests lives in `shared/diffs/`.
 
@@ -184,7 +184,7 @@ the classes above (CLAUDE.md §8, §12).
   failed upload removes the placeholder.
 
 Used for pull request descriptions, comments and reviews, ticket
-descriptions, wiki pages, releases, team templates and knowledge base docs.
+descriptions, releases, team templates and knowledge base docs.
 
 ### File editor
 

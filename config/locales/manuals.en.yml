@@ -181,7 +181,6 @@ en:
           releases: Releases
           settings: Settings
           tickets: Tickets
-          wiki: Wiki
         legend:
           any_level: Grants any role, Repo Owner included
           own: Only what they created themselves
@@ -216,8 +215,6 @@ en:
           ticket_unlink: Link to repository
           transfer: Transfer
           visibility: Change visibility
-          wiki_create: Create pages
-          wiki_edit: Edit or delete pages
       title: Repository roles
       your_role: 'The highlighted column is your role in the repository you came from:
         %{role}.'

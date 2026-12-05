@@ -172,23 +172,20 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
     assert_equal 0, record.cursor
   end
 
-  test 'duplicate ref changes are rejected without truncation' do
-    assert_raises(ArgumentError) { GitPushReceipt.parse_changes(@changes * 2) }
+  # A wiki push receipt left over from before repository wikis were removed
+  # names a subject type that no longer exists
+  test 'a receipt of another subject type is discarded instead of retried' do
+    record = receipt(gl_repository: 'wiki_space-99999')
+
+    Git::PostReceiveJob.perform_now(record.id)
+
+    record.reload
+    assert_equal 'discarded', record.status
+    assert record.processed_at
+    assert_equal 0, record.cursor
   end
 
-  test 'accepted wiki push synchronizes without an anonymous permission check or stale list cache' do
-    reads = 0
-    git_wiki = Object.new
-    git_wiki.define_singleton_method(:exists?) { true }
-    git_wiki.define_singleton_method(:pages) { |*| reads += 1; [] }
-    wiki = Struct.new(:id, :wiki, :repo, :last_updated_at, :wiki_node_ids).new(-123, git_wiki, nil, Time.current, [])
-    wiki.define_singleton_method(:can?) { |*| false }
-    service = Repos::Wikis::ListService.new(nil, nil, wiki, {})
-    service.wikis
-    assert_equal 0, reads # ordinary callers still require read permission
-    with_stub(WikiSpace, :find, wiki) { Git::SyncWikiPushJob.perform_now(wiki.id) }
-    assert_equal 1, reads
-    with_stub(WikiSpace, :find, wiki) { Git::SyncWikiPushJob.perform_now(wiki.id) }
-    assert_equal 2, reads # each accepted push invalidates the previous cache
+  test 'duplicate ref changes are rejected without truncation' do
+    assert_raises(ArgumentError) { GitPushReceipt.parse_changes(@changes * 2) }
   end
 end

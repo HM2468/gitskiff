@@ -10,7 +10,7 @@ module PageSizes
   PAGE_SIZE_SM  = 5    # compact lists (releases, milestones, heavy rows like diffs)
   PAGE_SIZE_MD  = 10   # medium-density lists (events, dashboard feeds)
   PAGE_SIZE_ML  = 15   # roomy row lists (team members)
-  PAGE_SIZE_LG  = 20   # standard tables (tags, branches, wiki history)
+  PAGE_SIZE_LG  = 20   # standard tables (tags, branches)
   PAGE_SIZE_XL  = 50   # large datasets (commits, contributors, search results)
   PAGE_SIZE_MAX = 100  # hard per-page ceiling (API / bulk endpoints)
 

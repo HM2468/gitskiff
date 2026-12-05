@@ -4,9 +4,9 @@ require 'test_helper'
 require_relative 'policy_test_helper'
 
 # NamespacePolicy (personal namespaces answer for their owner, team
-# namespaces delegate to TeamPolicy) and the wiki policies (repo wikis
-# follow the repo, team knowledge bases the team's wiki bits with the
-# creator as "related to me").
+# namespaces delegate to TeamPolicy) and WikiEntryPolicy (team knowledge
+# base entries answer to the team's wiki bits with the creator as "related
+# to me").
 class NamespaceAndWikiPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
@@ -35,24 +35,6 @@ class NamespaceAndWikiPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(@member, namespace, :create_repo)
     assert allowed?(@member, namespace, :read_ticket)
     assert_not allowed?(build_user, namespace, :read_ticket)
-  end
-
-  # Repo Viewer reads a repository wiki, Repo Developer writes it, deleting
-  # the space is for Repo Maintainer; no knowledge base bit takes part
-  test 'a repo wiki follows the repo' do
-    repo = build_repo(team: @team)
-    space = WikiSpace.new(id: next_policy_id, team: @team, team_id: @team.id, repo:, repo_id: repo.id,
-                          creator_id: @owner.id)
-    space.define_singleton_method(:all_public?) { false }
-    maintainer = build_user.tap { |user| join(user, @team, TeamRole::MAINTAINER) }
-
-    assert allowed?(@member, space, :read), 'Repo Viewer'
-    assert_not allowed?(@contractor, space, :read), 'no repository role, whatever the knowledge base bits'
-    assert_not allowed?(@member, space, :update)
-    assert allowed?(@developer, space, :update), 'Repo Developer'
-    assert_not allowed?(@developer, space, :destroy)
-    assert allowed?(maintainer, space, :destroy), 'Repo Maintainer'
-    assert_not allowed?(build_user, space, :read)
   end
 
   test 'a wiki entry is managed through the team wiki bits with its creator as related' do

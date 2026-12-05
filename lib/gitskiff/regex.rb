@@ -153,8 +153,6 @@ module Gitskiff
     SENSITIVE_KEY       = /(?:authorization|cookie|password|credential|signature|(?:api[_-]?key|token|secret)\z)/i
     # The "{描述}" description placeholder of the README template
     README_DESCRIPTION_PLACEHOLDER = /\{([一-龥]|.|\n|\r)*?\}/
-    # The copy number of a page name ("Untitled (3)")
-    WIKI_COPY_NUMBER    = /(?<=\()\d+(?=\))/
     # A templates.ticket.<type_name> key segment
     TEMPLATE_TYPE_KEY   = /\A[a-z][a-z0-9_]*\z/i
 

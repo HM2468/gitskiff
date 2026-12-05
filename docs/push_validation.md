@@ -6,7 +6,7 @@ Gitaly calls `POST /api/v1/internal/allowed` before updating refs, for Git pushe
 
 ## Incoming objects
 
-The signed request's `env` contains `GIT_OBJECT_DIRECTORY_RELATIVE` and `GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE`. Request-scoped `GitObject::HookEnv` applies these to outgoing Gitaly repository descriptors. Repo wikis retain their own Git subject and object database; quotas come from the backing repo.
+The signed request's `env` contains `GIT_OBJECT_DIRECTORY_RELATIVE` and `GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE`. Request-scoped `GitObject::HookEnv` applies these to outgoing Gitaly repository descriptors.
 
 With quarantine, Rails uses `ListAllBlobs` and `list_new_commits(allow_quarantine: true)` / `ListAllCommits`, omitting alternate object directories while enumerating incoming objects. `CheckObjectsExist` against the main object database excludes objects already present, including resent objects. Its stream sends a repository header first, then revision messages; incomplete replies fail validation.
 
@@ -38,4 +38,4 @@ bin/test test/services/git_api/push_validation_service_test.rb \
   test/models/system_setting_test.rb
 ```
 
-Real Git/Gitaly tests cover highly compressible large loose/packed blobs, more than 100 commits, resent existing commits, annotated tags, non-object metadata, missing quarantine and large full commit messages. Service/endpoint tests cover more than 2000 blobs, rule variants, fractional/zero limits, RPC failures, incomplete replies, request isolation and wiki routing.
+Real Git/Gitaly tests cover highly compressible large loose/packed blobs, more than 100 commits, resent existing commits, annotated tags, non-object metadata, missing quarantine and large full commit messages. Service/endpoint tests cover more than 2000 blobs, rule variants, fractional/zero limits, RPC failures, incomplete replies and request isolation.

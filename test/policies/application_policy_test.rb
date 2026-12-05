@@ -74,7 +74,7 @@ class ApplicationPolicyTest < ActiveSupport::TestCase
     assert allowed?(@owner, archived, :read)
     assert allowed?(@owner, archived, :read_pull_request)
     %i[push_code create_pull_request merge_pull_request close_pull_request update_pull_request review
-       write_wiki update_wiki destroy_wiki create_ticket release_update].each do |action|
+       create_ticket release_update].each do |action|
       assert_not allowed?(@owner, archived, action), "#{action} on an archived repo"
     end
   end

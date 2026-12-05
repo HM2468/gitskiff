@@ -78,8 +78,8 @@ class Repo < ActiveRecord::Base
   include RepoReadonlyItems
   include RepoDeployKeys
 
-  # Tickets / issues, pull requests and the wiki are always on: they have no
-  # switch (20261201000007 packed the bits)
+  # Tickets / issues and pull requests are always on: they have no switch
+  # (20261201000007 packed the bits)
   bitfield :bits, 2 ** 0 => :squash_enabled,
                   2 ** 1 => :rebase_enabled,
                   2 ** 2 => :forbid_force_push,
@@ -109,7 +109,6 @@ class Repo < ActiveRecord::Base
   # service
   has_many :hooks,             class_name: 'WebHook',      dependent: :destroy
   has_many :notify_deliveries, class_name: 'NotifyDelivery', foreign_key: :repo_id, dependent: :destroy
-  has_one :wiki_space, foreign_key: 'repo_id', dependent: :destroy
   has_one :last_event, -> { order('events.created_at DESC') }, class_name: 'Event', foreign_key: 'repo_id'
   has_many :releases, dependent: :destroy
   has_many :user_pinned_repos, dependent: :destroy
@@ -289,17 +288,6 @@ class Repo < ActiveRecord::Base
     end
   end
 
-  def wiki_count
-    return 0 unless wiki = wiki_space&.wiki
-    return 0 unless wiki.exists?
-
-    Rails.cache.fetch([ 'wiki_count', self.id, wiki.commit.short_id ].join(':'), expires_in: 1.week) do
-      wiki.pages.select { |page| page.title != '.keep' }.count
-    end
-  rescue
-    0
-  end
-
   def send_move_instructions
     [ owner ].compact.each do |user|
       EventBus.publish(
@@ -385,10 +373,6 @@ class Repo < ActiveRecord::Base
     if saved_change_to_team_id?
       pull_requests.update_all(team_id:)
       Repos::Transfer::TransferService.new.handle_repo_relations(self, team_id_before_last_save)
-    end
-
-    if saved_change_to_path? || saved_change_to_namespace_id? || saved_change_to_team_id?
-      Repos::Transfer::TransferService.new.handle_repo_wiki_relations(self)
     end
 
     repo_record_path_history

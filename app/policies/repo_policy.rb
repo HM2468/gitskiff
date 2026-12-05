@@ -8,7 +8,6 @@ class RepoPolicy < ApplicationPolicy
 
   include RepoConcerns::Issue
   include RepoConcerns::PullRequest
-  include RepoConcerns::Wiki
 
   def initialize(user, repo)
     super
@@ -92,8 +91,8 @@ class RepoPolicy < ApplicationPolicy
 
   alias :remove_repo! :destroy!
 
-  # Clearing the repository — every ref, release, pull request, wiki page and
-  # issue goes, settings and members stay: Repo Owner, like deleting it
+  # Clearing the repository — every ref, release, pull request and issue goes,
+  # settings and members stay: Repo Owner, like deleting it
   def clear!
     access_at_least?(RepoMember::OWNER)
   end

@@ -1,5 +1,5 @@
-/*  The shared Markdown editor (wiki / comments / descriptions) and the
-    ticket description card that embeds it. */
+/*  The shared Markdown editor (comments / descriptions / knowledge base
+    documents) and the ticket description card that embeds it. */
 @layer components {
   /* Shared Markdown editor */
   .markdown-editor {

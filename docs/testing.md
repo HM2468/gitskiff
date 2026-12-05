@@ -73,7 +73,7 @@ Notification mail previews (every event template, rendered through the real pres
 
 ## API v2 integration tests
 
-`test/integration/api/v2/*_test.rb` exercise the API in-process against the rebuilt test database and validate every response against the bundled OpenAPI document. Data is built just-in-time per case through `IntegrationTests::Fixtures` (repos, commits, refs, PRs, releases, wiki, KB, tickets) on the seeded demo base — no `*_E2E_*` env configuration exists anymore ([plan](integration_test_plan.md)).
+`test/integration/api/v2/*_test.rb` exercise the API in-process against the rebuilt test database and validate every response against the bundled OpenAPI document. Data is built just-in-time per case through `IntegrationTests::Fixtures` (repos, commits, refs, PRs, releases, KB, tickets) on the seeded demo base — no `*_E2E_*` env configuration exists anymore ([plan](integration_test_plan.md)).
 
 ```bash
 bin/test test/integration/api/v2    # this directory (whole tree: bare bin/test)

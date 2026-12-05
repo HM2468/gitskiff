@@ -24,13 +24,14 @@ class GitPushReceipt < ActiveRecord::Base
   def user_updates = @user_updates ||= updates.select { |u| u['ref'].start_with?('refs/heads/', 'refs/tags/') }
   def bulk_push? = user_updates.size >= metadata.fetch('bulk_push_refs_threshold')
 
+  # Every receipt is a repository's; a leftover of another type (a wiki push
+  # from before repository wikis were removed) is not found, so the job
+  # discards it like the receipt of a deleted repository
   def subject
     type, subject_id = gl_repository.split('-', 2)
-    case type
-    when 'repo' then Repo.find(subject_id)
-    when 'wiki_space' then WikiSpace.find(subject_id)
-    else raise ArgumentError, 'Unknown repository type'
-    end
+    raise ActiveRecord::RecordNotFound, "Unknown repository type #{type.inspect}" unless type == 'repo'
+
+    Repo.find(subject_id)
   end
 
   def actor

@@ -84,17 +84,6 @@ module CommitsHelper
     }
   end
 
-  def commit_wiki_page(commit)
-    {
-      id: commit.id,
-      short_id: commit.short_id,
-      message: commit.safe_message,
-      author: commit_person_data(commit, avatar: true, size: 32, source: :author),
-      committer: commit_person_data(commit, avatar: true, size: 32, source: :committer),
-      authored_date: commit.authored_date
-    }
-  end
-
   protected
 
   # Private: Returns a link to a person. If the person has a matching user and

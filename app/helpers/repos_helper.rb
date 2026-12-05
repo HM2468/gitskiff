@@ -19,7 +19,6 @@ module ReposHelper
              when :issues        then controller_name == 'repo_issues'
              when :compare       then controller_name == 'diffs'
              when :pull_requests then %w[pull_requests repo_pull_requests].include?(controller_name)
-             when :wiki          then controller_name == 'wikis'
              when :insights      then controller_name == 'insights'
              when :cicd          then controller_name == 'repo_cicd'
              when :settings      then %w[repo_settings repo_cicd_settings].include?(controller_name)

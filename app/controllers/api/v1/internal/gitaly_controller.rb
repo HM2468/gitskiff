@@ -11,7 +11,7 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
 
   # POST /api/v1/internal/allowed
   # Body (from gitaly internal/gitlab/http_client.go allowedRequest):
-  #   gl_repository: "repo-<id>" | "wiki_space-<id>"
+  #   gl_repository: "repo-<id>"
   #   changes: lines of "<oldrev> <newrev> <refname>"
   #   protocol: "ssh" | "http" | "web"
   #   user_id / key_id / username: exactly one, split from GL_ID
@@ -90,14 +90,11 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
     env
   end
 
-  # gl_repository is "repo-<id>" or "wiki_space-<id>" (see
-  # StoragesAndDiskPath#gl_repository / WikiSpace#gl_repository).
+  # gl_repository is "repo-<id>" (StoragesAndDiskPath#gl_repository);
+  # anything else resolves to no subject
   def find_subject(gl_repository)
     type, id = gl_repository.to_s.split('-')
-    case type
-    when 'repo'       then Repo.find_by(id:)
-    when 'wiki_space' then WikiSpace.find_by(id:)
-    end
+    Repo.find_by(id:) if type == 'repo'
   end
 
   # changes is newline-separated "<oldrev> <newrev> <refname>". Returns
