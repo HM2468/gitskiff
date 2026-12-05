@@ -165,8 +165,19 @@ func (s *transferStore) Put(ctx context.Context, oid string, size int64, r io.Re
 		return transfer.NewError(http.StatusUnprocessableEntity, "%s", sizeErr.Error())
 	case errors.As(err, &hashErr):
 		return transfer.NewError(http.StatusUnprocessableEntity, "%s", hashErr.Error())
+	case errors.Is(err, storage.ErrBucketNotFound):
+		return s.bucketMissing(ctx, err)
 	}
 	return err
+}
+
+// bucketMissing logs the storage error and returns what the client is told:
+// a bucket nobody created is a configuration problem of the server, not a
+// fault of the request, so instead of "internal error" it gets a plain
+// message, with the 500 that it is.
+func (s *transferStore) bucketMissing(ctx context.Context, err error) error {
+	s.logger.ErrorContext(ctx, "Object storage bucket does not exist", "error", err)
+	return transfer.NewError(http.StatusInternalServerError, bucketMissingMessage)
 }
 
 func (s *transferStore) putProxy(ctx context.Context, backend storage.Proxier, oid string, size int64, r io.Reader) error {
@@ -223,7 +234,7 @@ func (s *transferStore) putPresign(ctx context.Context, backend storage.Presigne
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode/100 != 2 {
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
-		return errors.Newf("upload object: storage answered %d: %s", resp.StatusCode, body)
+		return storage.ResponseError("upload object", resp.StatusCode, body)
 	}
 	return nil
 }
@@ -245,6 +256,9 @@ func (s *transferStore) Verify(ctx context.Context, oid string, size int64) erro
 	case storage.Presigner:
 		uri := b.URI(oid)
 		headSize, err := b.Head(ctx, uri)
+		if errors.Is(err, storage.ErrBucketNotFound) {
+			return s.bucketMissing(ctx, err)
+		}
 		if errors.Is(err, storage.ErrNotFound) {
 			return transfer.NewError(http.StatusUnprocessableEntity, "object does not exist in storage")
 		}
@@ -304,8 +318,13 @@ func (s *transferStore) Get(ctx context.Context, oid string) (io.ReadCloser, int
 			return nil, 0, errors.Wrap(err, "download object")
 		}
 		if resp.StatusCode != http.StatusOK {
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
 			_ = resp.Body.Close()
-			return nil, 0, errors.Newf("download object: storage answered %d", resp.StatusCode)
+			err := storage.ResponseError("download object", resp.StatusCode, body)
+			if errors.Is(err, storage.ErrBucketNotFound) {
+				return nil, 0, s.bucketMissing(ctx, err)
+			}
+			return nil, 0, err
 		}
 		if resp.ContentLength >= 0 && resp.ContentLength != size {
 			_ = resp.Body.Close()

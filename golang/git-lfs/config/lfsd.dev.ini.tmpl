@@ -58,6 +58,9 @@ URL = ${REDIS_URL}
 ; directly between the git client and MinIO — the MINIO_ENDPOINT in .env
 ; must be reachable FROM THE CLIENT machine, not just from lfsd.
 ; PATH_STYLE is required by MinIO (it does not do bucket-subdomain routing).
+; The bucket must already exist: lfsd never creates it (the store may be any
+; S3 service, provisioned by its operator) and reports a missing one at
+; startup and on every upload. Here bin/rails setup:minio creates it.
 TYPE = s3-presign
 SCHEME = s3://
 BUCKET = gitskiff-lfs

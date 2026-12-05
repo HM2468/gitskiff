@@ -7,6 +7,7 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/cockroachdb/errors"
 	"github.com/flamego/flamego"
@@ -17,6 +18,7 @@ import (
 	"gitskiff.dev/lfsd/internal/database"
 	"gitskiff.dev/lfsd/internal/janitor"
 	"gitskiff.dev/lfsd/internal/logx"
+	"gitskiff.dev/lfsd/internal/storage"
 	"gitskiff.dev/lfsd/internal/strx"
 )
 
@@ -110,6 +112,9 @@ func main() {
 	routines.Go(func() {
 		janitor.New(db, config.Storage).Run(ctx, logger.Scoped("janitor"))
 	})
+	routines.Go(func() {
+		checkStorage(ctx, logger.Scoped("storage"), config.Storage)
+	})
 
 	logger.InfoContext(ctx, "Server ready",
 		"buildDate", buildDate, "buildCommit", buildCommit,
@@ -117,6 +122,46 @@ func main() {
 	)
 	if r := routines.WaitAndRecover(); r != nil {
 		logger.FatalContext(ctx, "Server panicked", "panic", r.Value, "stack", string(r.Stack))
+	}
+}
+
+const (
+	// storageCheckAttempts is how often the bucket is asked for before a
+	// store that never answered is given up on (the SDK retries a failing
+	// call itself, on top of this).
+	storageCheckAttempts = 3
+	// storageCheckBackoff doubles with every attempt: 1s, 2s.
+	storageCheckBackoff = time.Second
+)
+
+// checkStorage confirms once at boot that object storage holds the bucket the
+// backend is configured for: a presigning backend is only as good as that
+// bucket, and nobody creates it on lfsd's behalf — it may be any
+// S3-compatible service, provisioned by the operator. The answer goes to the
+// log and the server keeps running: object storage may still be starting (it
+// does under Procfile.dev, where everything boots at once), and a store that
+// is down must not take the rest down with it. An unreachable store is asked
+// again a few times; a missing bucket is a final answer.
+func checkStorage(ctx context.Context, logger *logx.Logger, backend storage.Backend) {
+	checker, ok := backend.(storage.BucketChecker)
+	if !ok {
+		return
+	}
+	for attempt := 1; ; attempt++ {
+		err := checker.CheckBucket(ctx)
+		switch {
+		case err == nil:
+			logger.InfoContext(ctx, "Storage bucket ready")
+			return
+		case errors.Is(err, storage.ErrBucketNotFound), attempt == storageCheckAttempts:
+			logger.ErrorContext(ctx, "Storage bucket check failed", "error", err)
+			return
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(storageCheckBackoff << (attempt - 1)):
+		}
 	}
 }
 

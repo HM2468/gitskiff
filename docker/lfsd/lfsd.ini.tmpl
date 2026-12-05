@@ -26,7 +26,10 @@ URL = ${REDIS_URL}
 
 [storage]
 ; s3-presign: object data goes straight between the client and S3, so
-; ENDPOINT must be reachable by git clients, not only by lfsd
+; ENDPOINT must be reachable by git clients, not only by lfsd.
+; The bucket must already exist: lfsd never creates it (the store may be
+; any S3 service, provisioned by its operator) and reports a missing one at
+; startup and on every upload.
 TYPE = s3-presign
 SCHEME = s3://
 BUCKET = gitskiff-lfs

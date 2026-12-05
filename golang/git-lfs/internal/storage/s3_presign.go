@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -24,11 +25,21 @@ import (
 // gap to budget for. Keep this short so a leaked URL has limited utility.
 const presignURLTTL = 60 * time.Second
 
+// noSuchBucketCode is how S3 services name a missing bucket in their error
+// documents.
+const noSuchBucketCode = "NoSuchBucket"
+
+// s3ErrorCodePattern finds the Code element of an S3 error document, whatever
+// element the service wraps the fields in.
+var s3ErrorCodePattern = regexp.MustCompile(`(?s)<Code>\s*(.*?)\s*</Code>`)
+
 var _ Presigner = (*S3PresignBackend)(nil)
+var _ BucketChecker = (*S3PresignBackend)(nil)
 
 type S3PresignBackend struct {
 	scheme        string
 	bucket        string
+	endpoint      string
 	client        *s3.Client
 	presignClient *s3.PresignClient
 }
@@ -73,13 +84,14 @@ func NewS3PresignBackend(scheme, bucket, accessKeyID, secretAccessKey, endpoint,
 		o.BaseEndpoint = aws.String(endpoint)
 		o.UsePathStyle = pathStyle
 	})
-	return newS3PresignBackendWithClient(client, scheme, bucket), nil
+	return newS3PresignBackendWithClient(client, scheme, bucket, endpoint), nil
 }
 
-func newS3PresignBackendWithClient(client *s3.Client, scheme, bucket string) *S3PresignBackend {
+func newS3PresignBackendWithClient(client *s3.Client, scheme, bucket, endpoint string) *S3PresignBackend {
 	return &S3PresignBackend{
 		scheme:        scheme,
 		bucket:        bucket,
+		endpoint:      endpoint,
 		client:        client,
 		presignClient: s3.NewPresignClient(client),
 	}
@@ -153,8 +165,27 @@ func (b *S3PresignBackend) PresignGet(ctx context.Context, uri string) (string, 
 	return req.URL, nil
 }
 
+// CheckBucket asks the service whether the configured bucket exists. A HEAD
+// answer carries no error document, so a missing bucket comes back as a
+// plain NotFound; it is reported as ErrBucketNotFound, naming the bucket and
+// the endpoint so the log says what is missing where.
+func (b *S3PresignBackend) CheckBucket(ctx context.Context) error {
+	_, err := b.client.HeadBucket(ctx, &s3.HeadBucketInput{
+		Bucket: aws.String(b.bucket),
+	})
+	if err == nil {
+		return nil
+	}
+	var notFound *s3types.NotFound
+	if errors.As(err, &notFound) {
+		return errors.Wrapf(ErrBucketNotFound, "bucket %q at %s: create it on the object store, or point BUCKET at an existing bucket", b.bucket, b.endpoint)
+	}
+	return errors.Wrapf(err, "check bucket %q at %s", b.bucket, b.endpoint)
+}
+
 // Head returns the object's size, or ErrNotFound if the object does not
-// exist. Used at verify time to confirm the client's presigned upload landed.
+// exist. A missing bucket is told apart as ErrBucketNotFound. Used at verify
+// time to confirm the client's presigned upload landed.
 func (b *S3PresignBackend) Head(ctx context.Context, uri string) (int64, error) {
 	key, err := b.keyFromURI(uri)
 	if err != nil {
@@ -167,6 +198,11 @@ func (b *S3PresignBackend) Head(ctx context.Context, uri string) (int64, error) 
 	if err != nil {
 		var notFound *s3types.NotFound
 		if errors.As(err, &notFound) {
+			// Without an error document a missing bucket reads exactly like
+			// a missing object; only the bucket itself can tell them apart.
+			if bucketErr := b.CheckBucket(ctx); bucketErr != nil {
+				return 0, bucketErr
+			}
 			return 0, errors.WithStack(ErrNotFound)
 		}
 		return 0, errors.Wrapf(err, "head object %q", key)
@@ -209,4 +245,26 @@ func (b *S3PresignBackend) keyFromURI(uri string) (string, error) {
 		return "", errors.Newf("uri %q references bucket %q but backend is configured for %q", uri, bucket, b.bucket)
 	}
 	return key, nil
+}
+
+// ResponseError turns a non-2xx answer from object storage into an error,
+// for requests sent to a presigned URL with a plain HTTP client: no SDK call
+// was made, so there is no error type to inspect, only the status and the S3
+// error document in the body. A missing bucket is reported as
+// ErrBucketNotFound; anything else keeps the status and the document.
+func ResponseError(operation string, status int, body []byte) error {
+	if s3ErrorCode(body) == noSuchBucketCode {
+		return errors.Wrapf(ErrBucketNotFound, "%s: storage answered %d", operation, status)
+	}
+	return errors.Newf("%s: storage answered %d: %s", operation, status, body)
+}
+
+// s3ErrorCode returns the Code of an S3 error document, or "" when the body
+// is not one.
+func s3ErrorCode(body []byte) string {
+	m := s3ErrorCodePattern.FindSubmatch(body)
+	if m == nil {
+		return ""
+	}
+	return string(m[1])
 }

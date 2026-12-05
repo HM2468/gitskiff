@@ -7,7 +7,14 @@ import (
 	"github.com/cockroachdb/errors"
 )
 
-var ErrNotFound = errors.New("storage: object not found")
+var (
+	ErrNotFound = errors.New("storage: object not found")
+	// ErrBucketNotFound is returned when the bucket configured for a backend
+	// does not exist on the object store. Nothing creates it on lfsd's
+	// behalf: the bucket belongs to whoever provisions the service, so it is
+	// reported instead — at boot and by the transfer that hits it.
+	ErrBucketNotFound = errors.New("storage: bucket does not exist")
+)
 
 // Backend is a storage backend. Implementations must also satisfy either Proxier
 // or Presigner.
@@ -60,4 +67,13 @@ type Presigner interface {
 	// Head returns the size of the object. It returns ErrNotFound when no matching
 	// object exists.
 	Head(ctx context.Context, uri string) (size int64, err error)
+}
+
+// BucketChecker is implemented by backends that keep their objects in a
+// container held by a remote service (an S3 bucket), which must exist before
+// any object can be stored in it.
+type BucketChecker interface {
+	// CheckBucket returns ErrBucketNotFound when the bucket does not exist,
+	// and any other failure of the check wrapped with its cause.
+	CheckBucket(ctx context.Context) error
 }

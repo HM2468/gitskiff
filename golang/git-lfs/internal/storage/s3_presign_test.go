@@ -35,6 +35,23 @@ func newTestS3PresignBackend(t *testing.T) (*S3PresignBackend, *httptest.Server)
 	mem := s3mem.New()
 	require.NoError(t, mem.CreateBucket(testBucket))
 
+	return newTestBackendAt(t, mem, testBucket)
+}
+
+// newTestBackendWithoutBucket returns a backend for a bucket the fake never
+// got: like an operator who has not provisioned it.
+func newTestBackendWithoutBucket(t *testing.T) *S3PresignBackend {
+	t.Helper()
+
+	b, _ := newTestBackendAt(t, s3mem.New(), "never-created")
+	return b
+}
+
+// newTestBackendAt serves the given fake storage and points a backend at the
+// given bucket, which it does not create.
+func newTestBackendAt(t *testing.T, mem gofakes3.Backend, bucket string) (*S3PresignBackend, *httptest.Server) {
+	t.Helper()
+
 	srv := httptest.NewServer(gofakes3.New(mem).Server())
 	t.Cleanup(srv.Close)
 
@@ -44,8 +61,10 @@ func newTestS3PresignBackend(t *testing.T) (*S3PresignBackend, *httptest.Server)
 	}, func(o *s3.Options) {
 		o.BaseEndpoint = aws.String(srv.URL)
 		o.UsePathStyle = true
+		// Keeps a closed server from being retried into a slow test
+		o.Retryer = aws.NopRetryer{}
 	})
-	return newS3PresignBackendWithClient(client, testS3Scheme, testBucket), srv
+	return newS3PresignBackendWithClient(client, testS3Scheme, bucket, srv.URL), srv
 }
 
 func TestS3PresignBackend_URI(t *testing.T) {
@@ -167,6 +186,66 @@ func TestS3PresignBackend_Head(t *testing.T) {
 		got, err := b.Head(t.Context(), b.URI(oid))
 		require.NoError(t, err)
 		assert.Equal(t, int64(len(body)), got)
+	})
+
+	t.Run("missing bucket is told apart from a missing object", func(t *testing.T) {
+		b := newTestBackendWithoutBucket(t)
+		_, err := b.Head(t.Context(), b.URI(sha256Hex("any")))
+		require.Error(t, err)
+		assert.True(t, errors.Is(err, ErrBucketNotFound), "expected ErrBucketNotFound, got %T: %v", err, err)
+		assert.False(t, errors.Is(err, ErrNotFound), "a missing bucket must not read as a missing object")
+	})
+}
+
+func TestS3PresignBackend_CheckBucket(t *testing.T) {
+	t.Run("existing bucket", func(t *testing.T) {
+		b, _ := newTestS3PresignBackend(t)
+		require.NoError(t, b.CheckBucket(t.Context()))
+	})
+
+	t.Run("missing bucket", func(t *testing.T) {
+		b, srv := newTestBackendAt(t, s3mem.New(), "never-created")
+		err := b.CheckBucket(t.Context())
+		require.Error(t, err)
+		assert.True(t, errors.Is(err, ErrBucketNotFound), "expected ErrBucketNotFound, got %T: %v", err, err)
+		// The log line must say what is missing where
+		assert.Contains(t, err.Error(), `"never-created"`)
+		assert.Contains(t, err.Error(), srv.URL)
+	})
+
+	t.Run("unreachable service is not a missing bucket", func(t *testing.T) {
+		b, srv := newTestBackendAt(t, s3mem.New(), testBucket)
+		srv.Close()
+		err := b.CheckBucket(t.Context())
+		require.Error(t, err)
+		assert.False(t, errors.Is(err, ErrBucketNotFound))
+	})
+}
+
+func TestResponseError(t *testing.T) {
+	// The document MinIO answers a request for a missing bucket with
+	noSuchBucket := []byte(`<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>NoSuchBucket</Code><Message>The specified bucket does not exist</Message><BucketName>gitskiff-lfs</BucketName></Error>`)
+
+	t.Run("missing bucket", func(t *testing.T) {
+		err := ResponseError("upload object", http.StatusNotFound, noSuchBucket)
+		require.Error(t, err)
+		assert.True(t, errors.Is(err, ErrBucketNotFound), "expected ErrBucketNotFound, got %T: %v", err, err)
+	})
+
+	t.Run("any other failure keeps status and document", func(t *testing.T) {
+		for name, body := range map[string][]byte{
+			"another error code": []byte(`<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>`),
+			"no error document":  []byte("upstream connect error"),
+			"empty body":         nil,
+		} {
+			t.Run(name, func(t *testing.T) {
+				err := ResponseError("upload object", http.StatusForbidden, body)
+				require.Error(t, err)
+				assert.False(t, errors.Is(err, ErrBucketNotFound))
+				assert.Contains(t, err.Error(), "upload object: storage answered 403")
+			})
+		}
 	})
 }
 

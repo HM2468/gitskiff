@@ -35,6 +35,12 @@ const (
 	// maxJSONRequestBytes caps JSON request bodies (batch, verify) to prevent
 	// authorized callers from exhausting memory with oversized payloads.
 	maxJSONRequestBytes = 10 << 20
+
+	// bucketMissingMessage is what clients are told when the storage bucket
+	// does not exist. It is a configuration problem of the server, not of
+	// the request, so it is reported plainly instead of as "internal error";
+	// the bucket and endpoint stay in the server log.
+	bucketMissingMessage = "object storage bucket does not exist"
 )
 
 type batchRequest struct {
@@ -454,6 +460,11 @@ func serveVerifyPresign(c flamego.Context, logger *logx.Logger, db *database.DB,
 	uri := backend.URI(req.OID)
 	headSize, err := backend.Head(ctx, uri)
 	if err != nil {
+		if errors.Is(err, storage.ErrBucketNotFound) {
+			logger.ErrorContext(ctx, "Object storage bucket does not exist", "error", err)
+			writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, bucketMissingMessage)
+			return
+		}
 		if errors.Is(err, storage.ErrNotFound) {
 			writeLFSError(c.ResponseWriter(), http.StatusUnprocessableEntity, "object does not exist in storage")
 			return
