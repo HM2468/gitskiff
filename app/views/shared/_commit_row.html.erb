@@ -1,15 +1,17 @@
 <%# One row of a commit list: the repository's commit history
     (commits/index), the PR Commits tab and the compare page's commits panel
     (diffs/compare_commits_page) all render it. The message is the first
-    line, clamped to one line — when it is cut, the card opens with the full
-    subject and body, as on the commit page (commits/show). Author and commit
-    time follow on the second line, in the commit page's time format. The
-    short sha and its copy button sit at the row's right edge, the merge
-    badge before them.
+    line, clamped to one line — whenever the row leaves part of the message
+    out (the subject is cut, or the commit has a body), the card opens with
+    the full subject and body, as on the commit page (commits/show). Author
+    and commit time follow on the second line, in the commit page's time
+    format. The short sha and its copy button sit at the row's right edge,
+    the merge badge before them.
     locals: commit (Commit), commit_users_by_email (Hash email → User),
     owner (String namespace), repo_path (String) %>
 <% sha = commit.id.to_s.strip %>
 <% subject, _sep, body = commit.safe_message.to_s.strip.partition("\n") %>
+<% has_body = body.strip.present? %>
 <% author_user = commit_users_by_email[commit.author_email] %>
 
 <div class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50">
@@ -20,13 +22,16 @@
 
   <div class="min-w-0 flex-1">
     <%# Suppressed until truncated-tooltip has measured the line: the card
-        opens only while the subject really is cut, and flips above when the
-        list's clipping container leaves no room below %>
-    <div class="tooltip-wrap tooltip-suppressed" data-controller="truncated-tooltip">
+        opens while the subject is cut, or — `more`, for a commit with a body
+        the row never shows — while hovering the subject at all; it flips
+        above when the list's clipping container leaves no room below. The
+        wrap hugs the subject (capped at the column) so that hover zone is
+        the text, not the rest of the line %>
+    <div class="tooltip-wrap tooltip-suppressed w-fit max-w-full" data-controller="truncated-tooltip" data-truncated-tooltip-more-value="<%= has_body %>">
       <p class="truncate text-sm font-medium text-gray-900" data-truncated-tooltip-target="text"><%= subject %></p>
       <div class="tooltip-card" role="tooltip" data-truncated-tooltip-target="card">
         <p class="tooltip-card-title"><%= subject %></p>
-        <% if body.strip.present? %>
+        <% if has_body %>
           <p class="tooltip-card-body"><%= body.strip %></p>
         <% end %>
       </div>

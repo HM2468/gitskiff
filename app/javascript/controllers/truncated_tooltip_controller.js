@@ -6,6 +6,12 @@ import { Controller } from '@hotwired/stimulus'
 // ResizeObserver measurement, so text that fits never opens the card and
 // reflow re-checks on the fly.
 //
+// The `more` value covers text the measurement cannot see: a target that
+// shows one part of the content while the card holds the rest (a commit
+// row's subject line against the card's subject and body). With
+// `data-truncated-tooltip-more-value="true"` the card opens although the
+// target does not overflow.
+//
 // With a `card` target the card is also placed on every check: it flips
 // above the text (`tooltip-card--above`) when there is no room below inside
 // the nearest clipping ancestor (`overflow: hidden` / `auto` / `scroll` pane),
@@ -19,6 +25,7 @@ import { Controller } from '@hotwired/stimulus'
 // lands on that nested wrap.
 export default class extends Controller {
   static targets = ['text', 'card']
+  static values = { more: Boolean }
 
   connect() {
     this.update = () => this._update()
@@ -39,7 +46,7 @@ export default class extends Controller {
 
   _update() {
     const el = this.textTarget
-    const clipped = el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth
+    const clipped = this.moreValue || el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth
     // Suppression goes to the wrap the card opens from: the controller
     // element, or the nested hover zone the card lives in
     const wrap = (this.hasCardTarget && this.cardTarget.closest('.tooltip-wrap')) || this.element
