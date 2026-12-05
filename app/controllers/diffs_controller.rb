@@ -24,8 +24,8 @@ class DiffsController < RepoResourceController
     # File tree always loads all files for the sidebar
     @all_diff_files = all_diff_files
 
-    # Nothing to show between the two refs: the landing offers the branches
-    # that do hold commits the base lacks instead
+    # Nothing to show between the two refs: the landing offers the refs that
+    # do hold commits the base lacks instead
     if @compare.same? || @diff_files.empty?
       @suggestions = Repos::CompareSuggestionsService.new(@repo, current_user, base: @from).call.payload[:suggestions]
     end

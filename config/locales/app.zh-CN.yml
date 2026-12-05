@@ -1641,7 +1641,6 @@ zh-CN:
     compare:
       ahead: 领先 %{count}
       behind: 落后 %{count}
-      branches_ahead: 领先 %{base} 的分支
       commits_heading: 提交 %{count}
       contained_desc: 对比列出的是「对比」引用有、「基础」引用没有的提交，这个方向没有可显示的内容。互换两侧即可查看 %{from} 有而 %{to}
         没有的提交。
@@ -1652,9 +1651,10 @@ zh-CN:
       fullscreen: 全屏
       no_changes: 没有变更
       no_changes_desc: 这两个引用之间没有文件差异。
-      no_suggestions: 没有领先 %{base} 的其他分支。请在上方的选择器中选择任意分支或标签。
+      no_suggestions: 没有领先 %{base} 的其他分支或标签。请在上方的选择器中选择。
       pick_base: 切换基础引用
       pick_compare: 切换对比引用
+      recent_refs: 最近更新的分支和标签，选一个与 %{base} 对比
       same_desc: 对比列出的是「对比」引用有、「基础」引用没有的提交及其文件变更。将任一侧换成其他分支或标签即可开始对比。
       same_title: 两侧引用指向同一个提交
       show_all_files: 显示全部文件
@@ -1664,7 +1664,6 @@ zh-CN:
         one: "%{to} 有 %{count} 个 %{from} 没有的提交，但没有改变文件内容。"
         other: "%{to} 有 %{count} 个 %{from} 没有的提交，但没有改变文件内容。"
       unchanged_title: "%{to} 相对 %{from} 没有文件变更"
-      view_all_branches: 查看所有分支
     contributors:
       commits_count: 提交数：%{count}
       no_contributors: 暂无贡献者

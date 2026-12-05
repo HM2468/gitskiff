@@ -1806,7 +1806,6 @@ en:
     compare:
       ahead: "%{count} ahead"
       behind: "%{count} behind"
-      branches_ahead: Branches ahead of %{base}
       commits_heading: Commits %{count}
       contained_desc: Compare lists the commits that are in the compare ref but not
         in the base ref, so there is nothing to show in this direction. Swap the two
@@ -1818,10 +1817,11 @@ en:
       fullscreen: Fullscreen
       no_changes: No changes found
       no_changes_desc: There are no file differences between these two references.
-      no_suggestions: No other branch is ahead of %{base}. Pick any branch or tag
-        in the selectors above.
+      no_suggestions: No other branch or tag is ahead of %{base}. Pick one in the
+        selectors above.
       pick_base: Switch base ref
       pick_compare: Switch compare ref
+      recent_refs: Recently updated branches and tags — pick one to compare with %{base}
       same_desc: Compare lists the commits that are in the compare ref but not in
         the base ref, together with the file changes they introduce. Switch either
         side to another branch or tag.
@@ -1835,7 +1835,6 @@ en:
         other: "%{to} has %{count} commits that are not in %{from}, but they leave
           the file contents unchanged."
       unchanged_title: No file changes in %{to} compared with %{from}
-      view_all_branches: View all branches
     contributors:
       commits_count: 'Commits: %{count}'
       no_contributors: No contributors found
