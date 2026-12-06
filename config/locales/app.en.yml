@@ -1222,7 +1222,9 @@ en:
       loading: Loading…
       notifications: Notifications
       profile: Profile
+      repo_load_failed: Failed to load repositories.
       repo_role: 'Your role in this repository: %{role} · see what it allows'
+      repo_search_placeholder: Search repositories…
       settings: Settings
       sign_in: Sign in
       sign_out: Sign out

@@ -74,26 +74,42 @@
         <% end %>
         <span class="text-(--app-header-fg-faint) flex-shrink-0">/</span>
         <%# Repo name links to the repo home; the caret opens the switcher
-            listing repos under this repo's namespace (lazy loaded). %>
+            listing the recently updated repos under this repo's namespace
+            (lazy loaded), narrowed by its search box. %>
         <div class="flex items-center min-w-0 relative"
              data-controller="dropdown repo-switcher"
              data-dropdown-portal-value="true"
              data-dropdown-dir-value="7:30"
-             data-repo-switcher-url-value="<%= namespace_repos_path(namespace_id: _ns.id, current: _repo.path) %>">
+             data-repo-switcher-url-value="<%= namespace_repos_path(namespace_id: _ns.id, current: _repo.path) %>"
+             data-repo-switcher-i18n-no-results-value="<%= t('common.no_results') %>"
+             data-repo-switcher-i18n-load-failed-value="<%= t('layouts.header.repo_load_failed') %>">
           <%= link_to repo_path(_ns.path, _repo.path), class: "font-semibold text-(--app-header-fg) hover:text-(--app-header-link-hover) hover:underline truncate max-w-48" do %>
             <%# Show the path segment used by the URL, not the display name %>
             <%= _repo.path %>
           <% end %>
           <button type="button"
                   data-action="click->dropdown#toggle click->repo-switcher#load"
+                  data-repo-switcher-target="trigger"
                   class="gs-header-control btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap ml-0.5"
                   aria-label="<%= t('layouts.header.switch_repository') %>">
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
             <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.switch_repository') %></span>
           </button>
-          <div data-dropdown-target="menu"
-               class="dropdown-menu left-0 hidden w-64 max-h-72 overflow-y-auto">
-            <div id="header-repo-list" data-repo-switcher-target="list" class="px-1 py-1">
+          <%# The search box stays put while the list under it scrolls. The
+              menu is portaled under <body> while open, which drops Stimulus
+              actions inside it: repo_switcher_controller wires the box by hand. %>
+          <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-64">
+            <div class="dropdown-filter">
+              <div class="relative">
+                <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
+                <input type="text"
+                       placeholder="<%= t('layouts.header.repo_search_placeholder') %>"
+                       aria-label="<%= t('layouts.header.repo_search_placeholder') %>"
+                       autocomplete="off"
+                       data-repo-switcher-target="search">
+              </div>
+            </div>
+            <div id="header-repo-list" data-repo-switcher-target="list" class="max-h-72 overflow-y-auto px-1 py-1">
               <div class="px-3 py-2 text-xs text-gray-400"><%= t('layouts.header.loading') %></div>
             </div>
           </div>

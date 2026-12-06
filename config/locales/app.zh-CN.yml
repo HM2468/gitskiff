@@ -1124,7 +1124,9 @@ zh-CN:
       loading: 加载中…
       notifications: 通知
       profile: 个人主页
+      repo_load_failed: 仓库加载失败。
       repo_role: 你在此仓库的角色：%{role} · 查看该角色的权限
+      repo_search_placeholder: 搜索仓库…
       settings: 设置
       sign_in: 登录
       sign_out: 退出

@@ -28,12 +28,17 @@ class NamespacesController < ApplicationController
     render json: { html:, namespaces: legacy_namespaces }
   end
 
-  # GET /namespaces/repos — repo switcher list for the repo header dropdown
+  # GET /namespaces/repos — repo switcher list for the repo header dropdown:
+  # the recently updated repositories of a namespace, or those matching the
+  # search query (name or path) when the switcher's search box is filled
   def repos
     namespace = Namespace.find(params[:namespace_id])
-    repos = switcher_repo_scope(namespace)
-                  .reorder(updated_at: :desc, id: :desc)
-                  .limit(PAGE_SIZE_XL)
+    repos = switcher_repo_scope(namespace).reorder(updated_at: :desc, id: :desc)
+    if (query = params[:q].to_s.strip).present?
+      pattern = "%#{Repo.sanitize_sql_like(query)}%"
+      repos = repos.where('repos.name ILIKE :q OR repos.path ILIKE :q', q: pattern)
+    end
+    repos = repos.limit(PAGE_SIZE_ML)
     html = render_to_string(
       partial: 'shared/repo_dropdown_list',
       locals: { repos:, selected_path: params[:current].to_s },
