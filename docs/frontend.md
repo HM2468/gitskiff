@@ -134,6 +134,8 @@ from `<meta name="confirm-labels">`, so they follow the page locale. Native
   `user_select`, `datepicker`, `uploader`, `flash`.
   Feature controllers are named after their feature (`pr_review`,
   `sprint_planning`, `kb_tree`, `ticket_field`, `web_hook_auth`, …).
+  `search_box` drives every search input (CLAUDE.md §19); its timings and
+  the reasoning behind them are in [Search boxes](search_box.md).
 
 ## Styling
 

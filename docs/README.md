@@ -60,6 +60,8 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
   contribution activity design.
 - [Mermaid rendering](mermaid_rendering.md) — the shared server pipeline,
   SVG sanitization and vendored runtime.
+- [Search boxes](search_box.md) — the one `search-box` controller: the two
+  pause values, why they are what they are, how to retune them.
 
 ## Git layer (Gitaly)
 
