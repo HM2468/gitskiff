@@ -3333,6 +3333,8 @@ en:
         deleted: Custom priority preset deleted.
         edit_custom_priorities: Edit custom priorities
         invalid_preset: Invalid priority preset.
+        manual_hint_html: The team uses one priority preset; a ticket type takes it
+          when it is created. For details, see %{link}.
         name_required: Priority name cannot be blank.
         new_custom_priorities: New custom priorities
         not_found: Custom priority preset not found.
@@ -3372,6 +3374,8 @@ en:
           use it as well.
         entry_state: Default
         invalid_preset: Invalid state preset.
+        manual_hint_html: Every state belongs to one of the four phases, and each
+          ticket type uses one of the team's active presets. For details, see %{link}.
         new_custom_states: New custom states
         not_found: Custom state preset not found.
         phase: Phase
@@ -3425,6 +3429,8 @@ en:
         ident_key: Key
         ident_key_count: "%{count} / 5"
         ident_key_placeholder: e.g. BUG
+        manual_hint_html: Each type defines the fields its tickets have; a custom
+          type can no longer be changed once it has tickets. For details, see %{link}.
         name_required: Ticket type name cannot be blank.
         name_taken: Ticket type name has already been used by this team.
         new_ticket_type: New ticket type
@@ -3450,6 +3456,8 @@ en:
       title: Team Settings
       updated: Team info updated.
       web_hooks:
+        manual_hint_html: A webhook sends a JSON <code>POST</code> to a URL on each
+          subscribed event. For the request format, events and signatures, see %{link}.
         notice: Team webhooks receive the team's ticket, comment and sprint events.
           Pull request and repository events are configured in each repository's webhook
           settings.

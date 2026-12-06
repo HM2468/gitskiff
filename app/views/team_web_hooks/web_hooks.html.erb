@@ -3,5 +3,6 @@
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <%= render 'web_hooks/manage', title: t('teams.settings.web_hooks.title'),
+                                 hint: t('teams.settings.web_hooks.manual_hint_html', link: manual_link_to(:webhooks, icon: false)),
                                  notice: t('teams.settings.web_hooks.notice') %>
 </main>

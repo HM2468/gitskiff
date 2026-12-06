@@ -3010,6 +3010,7 @@ zh-CN:
         deleted: 自定义优先级已删除。
         edit_custom_priorities: 编辑自定义优先级
         invalid_preset: 无效的优先级预设。
+        manual_hint_html: 团队使用一组优先级预设，工作项类型在创建时沿用它。详见%{link}。
         name_required: 优先级名称不能为空。
         new_custom_priorities: 自定义
         not_found: 自定义优先级不存在。
@@ -3046,6 +3047,7 @@ zh-CN:
         entry_hint: 工作项移到本阶段时会选用此状态，自动流转也使用它。
         entry_state: 默认
         invalid_preset: 无效的状态预设。
+        manual_hint_html: 每个状态都属于四个阶段之一，每个工作项类型使用团队已启用的一组预设。详见%{link}。
         new_custom_states: 新建自定义状态
         not_found: 未找到该自定义状态预设。
         phase: 阶段
@@ -3095,6 +3097,7 @@ zh-CN:
         ident_key: 标识键
         ident_key_count: "%{count} / 5"
         ident_key_placeholder: 例如 BUG
+        manual_hint_html: 每个类型定义其工作项包含的字段；自定义类型一旦有了工作项就不能再修改。详见%{link}。
         name_required: 工作项类型名称不能为空。
         name_taken: 该团队已存在同名工作项类型。
         new_ticket_type: 新建工作项类型
@@ -3119,6 +3122,7 @@ zh-CN:
       title: 团队设置
       updated: 团队信息已更新。
       web_hooks:
+        manual_hint_html: Web Hook 在每个订阅事件发生时向 URL 发送 JSON <code>POST</code> 请求。请求格式、事件与签名详见%{link}。
         notice: 团队 Web Hook 接收团队的工作项、评论、迭代事件。Pull Request 和仓库事件请在各仓库的 Web Hook 设置中配置。
         title: Web Hook
   ticket_field_value_types:

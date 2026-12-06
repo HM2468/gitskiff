@@ -1,9 +1,11 @@
 <%# Webhook list + new form, shared by repo and team settings (WebHookSettings).
     A hook is edited on its show page (web_hooks/_show).
-    locals: title, empty_description (optional), notice (optional, info banner in the empty state)
+    locals: title, hint (optional, a safe-HTML line shown as an info banner under
+              the title, e.g. the manual link), empty_description (optional), notice
+              (optional, info banner in the empty state)
     assigns: @web_hooks, @grouped_events %>
 <div data-controller="collapse">
-  <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+  <div class="flex flex-wrap items-start justify-between gap-4 <%= local_assigns[:hint] ? 'mb-4' : 'mb-6' %>">
     <div class="min-w-0 flex-1">
       <h2 class="page-title break-words"><%= title %></h2>
     </div>
@@ -15,6 +17,10 @@
       </button>
     <% end %>
   </div>
+
+  <% if local_assigns[:hint] %>
+    <%= render 'shared/info_banner', message: hint, full_width: true, extra_class: 'mb-6' %>
+  <% end %>
 
   <%# New form %>
   <div id="wh-form" data-collapse-target="panel"

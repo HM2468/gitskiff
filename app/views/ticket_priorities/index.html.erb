@@ -11,16 +11,19 @@
       data-team-ticket-priority-default-preset-name-value="<%= t('ticket_priority_presets.custom') %>"
       data-team-ticket-priority-save-label-value="<%= t('common.save') %>"
       data-team-ticket-priority-update-label-value="<%= t('common.save') %>">
-  <div class="mb-6 flex items-start justify-between gap-4">
-    <div>
-      <h2 class="page-title mb-2"><%= t('teams.settings.ticket_priority.title') %></h2>
-      <p class="text-sm text-gray-500"><%= t('teams.settings.ticket_priority.subtitle') %></p>
-    </div>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="page-title"><%= t('teams.settings.ticket_priority.title') %></h2>
     <%= ui_button t('teams.settings.ticket_priority.new_custom_priorities'),
           variant: :secondary,
           type: :button,
           data: { action: 'team-ticket-priority#openNewModal' } %>
   </div>
+
+  <%# What the page sets, and the rule behind it in the user manual (new tab) %>
+  <%= render 'shared/info_banner', full_width: true, extra_class: 'mb-6' do %>
+    <p><%= t('teams.settings.ticket_priority.subtitle') %></p>
+    <p class="mt-1"><%= t('teams.settings.ticket_priority.manual_hint_html', link: manual_link_to(:ticket_states, icon: false)) %></p>
+  <% end %>
 
   <%= form_with url: team_ticket_priority_create_path(team_path),
                 method: :post,
