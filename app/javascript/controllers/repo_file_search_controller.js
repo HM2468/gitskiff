@@ -2,19 +2,22 @@ import { Controller } from "@hotwired/stimulus"
 
 // "Go to file" box at the top of the repository file tree (repos/_file_search):
 // searches the files of the shown ref as the user types and lists the
-// matches under the box (arrow keys + Enter, Escape closes); a match opens
-// with a full navigation — a directory at its tree, a file at its blob. The
-// "t" key focuses the box anywhere outside an input. Its own controller so
-// the box stays a self-contained piece of the tree (repo-sidebar manages the
-// folder rows).
+// matches under the box (arrow keys + Enter pick one); a match opens with a
+// full navigation — a directory at its tree, a file at its blob. The "t" key
+// focuses the box anywhere outside an input. Its own controller so the box
+// stays a self-contained piece of the tree (repo-sidebar manages the folder
+// rows). The box itself is the shared one (search_box_controller): it
+// debounces the typing, announces each query as `search-box:search`, clears
+// itself on Escape (the empty query closes the results) and announces an
+// Escape in the empty box as `search-box:escape`.
 export default class extends Controller {
   static targets = ["input", "dropdown"]
   static values  = { owner: String, repo: String, ref: String, url: String, i18nNoFiles: String }
 
   connect() {
-    this._timer       = null
     this._active      = false
     this._selectedIdx = -1
+    this._request     = 0   // only the latest search may render
 
     this._boundDocClick   = this._onDocClick.bind(this)
     this._boundDocKeydown = this._onDocKeydown.bind(this)
@@ -25,17 +28,13 @@ export default class extends Controller {
   disconnect() {
     document.removeEventListener("click", this._boundDocClick)
     document.removeEventListener("keydown", this._boundDocKeydown)
-    clearTimeout(this._timer)
   }
 
-  input(event) {
-    clearTimeout(this._timer)
-    const q = event.target.value.trim()
-    if (!q) {
-      this._closeDropdown()
-      return
-    }
-    this._timer = setTimeout(() => this._runSearch(q), 200)
+  // search-box:search — an empty query closes the results
+  search(event) {
+    const q = event.detail.query
+    if (!q) return this._closeDropdown()
+    this._runSearch(q)
   }
 
   keydown(event) {
@@ -56,19 +55,24 @@ export default class extends Controller {
       if (this._selectedIdx >= 0 && items[this._selectedIdx]) {
         items[this._selectedIdx].click()
       }
-    } else if (event.key === "Escape") {
-      this._closeDropdown()
-      this.inputTarget.blur()
     }
+  }
+
+  // search-box:escape — Escape in an empty box leaves it
+  escape() {
+    this._closeDropdown()
+    this.inputTarget.blur()
   }
 
   async _runSearch(query) {
     if (!this.hasUrlValue) return
+    const request = ++this._request
     const url = `${this.urlValue}?ref=${encodeURIComponent(this.refValue)}&q=${encodeURIComponent(query)}`
     try {
       const resp = await fetch(url, { headers: { Accept: "application/json" } })
       if (!resp.ok) return
       const data = await resp.json()
+      if (request !== this._request) return
       this._renderSearchResults(data.files || [], query)
     } catch(e) { /* ignore */ }
   }
@@ -132,7 +136,9 @@ export default class extends Controller {
     }
   }
 
+  // Also drops a search still in flight: its results must not reopen the list
   _closeDropdown() {
+    this._request++
     if (this.hasDropdownTarget) {
       this.dropdownTarget.classList.add("hidden")
       this.dropdownTarget.innerHTML = ""

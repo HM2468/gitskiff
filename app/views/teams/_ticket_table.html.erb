@@ -25,14 +25,9 @@
       <% end %>
       <span class="mr-1 text-sm font-semibold text-gray-700"><%= t('teams.dashboard.tickets.search_label') %></span>
 
-      <%= form_with url: ticket_route(:list), method: :get, class: 'relative min-w-48 flex-1 sm:max-w-64', data: { controller: 'filter-search', filter_search_autosubmit_value: true, action: 'submit->filter-search#stop', testid: 'ticket-title-search' } do |form| %>
-        <% filter_params.except('q').each do |key, value| %><%= hidden_field_tag key, value %><% end %>
-        <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
-        <%= form.search_field :q, value: params[:q], class: 'form-input form-input-borderless pl-9 pr-9', placeholder: t('teams.dashboard.tickets.search_placeholder'), aria: { label: t('teams.dashboard.tickets.search_placeholder') }, data: { filter_search_target: 'input', action: 'input->filter-search#search' } %>
-        <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost absolute right-2 top-1/2 -translate-y-1/2 <%= 'hidden' if params[:q].blank? %>" aria-label="<%= t('teams.dashboard.tickets.clear_search') %>" data-filter-search-target="clear" data-action="filter-search#clear" data-testid="clear-title-search">
-          <%= remix_icon(:close, extra_class: 'text-sm') %>
-        </button>
-      <% end %>
+      <%= render 'shared/search_form', url: ticket_route(:list), hidden: filter_params.except('q'),
+            value: params[:q], placeholder: t('teams.dashboard.tickets.search_placeholder'),
+            class: 'min-w-48 flex-1 sm:max-w-64', testid: 'ticket-title-search', clear_testid: 'clear-title-search' %>
 
       <%# Repo issues are a single ticket type, so the type filter is team-only. %>
       <% unless repo_ticket_context? %>

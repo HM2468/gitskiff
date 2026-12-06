@@ -137,13 +137,11 @@
 
       <%# Files panel — file tree always fully loaded %>
       <div id="compare-panel-files" class="<%= 'hidden' if show_commits %> overflow-y-auto flex-1"
+           data-controller="diff-file-filter"
+           data-action="search-box:search->diff-file-filter#filter"
            data-compare-nav-target="filesPanel">
         <div class="px-3 py-2 border-b border-gray-100 flex-shrink-0">
-          <div class="flex items-center gap-1.5 border border-gray-200 rounded px-2 py-1 bg-gray-50">
-            <%= remix_icon(:search, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
-            <input type="text" placeholder="Filter files…" id="compare-file-filter"
-                   class="flex-1 text-xs text-gray-600 placeholder-gray-400 bg-transparent outline-none min-w-0">
-          </div>
+          <%= render 'shared/search_box', name: nil, placeholder: t('common.filter_files'), class: 'w-full' %>
         </div>
         <%
           diff_tree = {}
@@ -154,7 +152,7 @@
             node[parts.last] = df
           end
         %>
-        <div id="compare-file-list" class="py-1">
+        <div id="compare-file-list" class="py-1" data-diff-file-filter-target="list">
           <%= render 'diffs/file_tree_node', nodes: diff_tree, depth: 0 %>
         </div>
       </div>
@@ -241,25 +239,6 @@
     children.classList.toggle('hidden', !collapsed)
     arrow.style.transform = collapsed ? 'rotate(90deg)' : ''
   }
-
-  document.getElementById('compare-file-filter')?.addEventListener('input', function() {
-    const q = this.value.toLowerCase().trim()
-    if (!q) {
-      document.querySelectorAll('#compare-file-list .compare-file-dir, #compare-file-list a.compare-file-item').forEach(el => {
-        el.style.display = ''
-      })
-      return
-    }
-    // Show/hide file links; show parent dirs if any child matches
-    document.querySelectorAll('#compare-file-list a.compare-file-item').forEach(el => {
-      el.style.display = el.title?.toLowerCase().includes(q) || el.textContent.toLowerCase().includes(q) ? '' : 'none'
-    })
-    document.querySelectorAll('#compare-file-list .compare-file-dir').forEach(dir => {
-      const hasVisible = dir.querySelector('a.compare-file-item:not([style*="none"])')
-      dir.style.display = hasVisible ? '' : 'none'
-      if (hasVisible) dir.querySelector('.dir-children').classList.remove('hidden')
-    })
-  })
 
   <% if hash_tab %>
   // Auto-switch sidebar tab based on URL hash (#tab=commits or #tab=files)

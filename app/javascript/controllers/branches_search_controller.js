@@ -1,32 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Branches page search (repos/branches): the form carries a hidden `tab`
+// field. A query searches every tab at once ("all"); an empty box returns to
+// the tab the page was opened on. The search box (shared/_search_form) does
+// the debouncing, announces the query as `search-box:search` and submits the
+// form right after this ran.
 export default class extends Controller {
-  static targets = ["input", "tabField", "clearBtn"]
-
-  initialize() {
-    this._timer = null
-  }
-
-  switchTab() {
-    const hasValue = this.inputTarget.value.trim().length > 0
-    this.tabFieldTarget.value = hasValue ? "all" : "overview"
-    if (this.hasClearBtnTarget) {
-      this.clearBtnTarget.classList.toggle("hidden", !hasValue)
-    }
-    // Auto-submit with debounce, same pattern as Switch branches live filter
-    clearTimeout(this._timer)
-    this._timer = setTimeout(() => this.element.requestSubmit(), 300)
-  }
-
-  clear() {
-    clearTimeout(this._timer)
-    this.inputTarget.value = ""
-    this.tabFieldTarget.value = this.tabFieldTarget.defaultValue
-    this.clearBtnTarget.classList.add("hidden")
-    this.element.requestSubmit()
-  }
-
-  disconnect() {
-    clearTimeout(this._timer)
+  search(event) {
+    const tabField = this.element.querySelector('[name="tab"]')
+    tabField.value = event.detail.query ? "all" : tabField.defaultValue
   }
 }

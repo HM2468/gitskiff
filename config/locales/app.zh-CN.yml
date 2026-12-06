@@ -499,6 +499,7 @@ zh-CN:
     all: 全部
     back: 返回
     cancel: 取消
+    clear_search: 清除搜索
     confirm: 确认
     copied: 已复制
     copy: 复制
@@ -511,6 +512,7 @@ zh-CN:
     edit_title: 编辑标题
     empty_state:
       default_title: 暂无数据
+    filter_files: 筛选文件…
     forbidden: 你没有权限执行此操作
     load_failed: 加载失败，请刷新重试
     load_more: 加载更多
@@ -1762,7 +1764,6 @@ zh-CN:
       total_objects: 对象 %{count}
       uploaded_at: 上传时间
     list:
-      clear_search: 清除搜索
       columns:
         activity: 更新动态
         my_role: 我的角色
@@ -1811,6 +1812,7 @@ zh-CN:
       description_count: "%{count} / 350 字符"
       description_placeholder: 简短描述（可选）
       gitignore_none: 不使用 .gitignore
+      gitignore_search_placeholder: 搜索 .gitignore 模板…
       name: 仓库名称 *
       name_hint: 好的仓库名称简短易记。
       name_label: 仓库名称

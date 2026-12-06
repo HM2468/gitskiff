@@ -114,14 +114,21 @@ export default class extends Controller {
     this.gitignoreInputTarget.value = value
     this.gitignoreLabelTarget.textContent = value || e.currentTarget.textContent.trim()
     if (this.hasGitignoreSearchTarget) {
-      this.gitignoreSearchTarget.value = ""
-      this.filterGitignore({ currentTarget: this.gitignoreSearchTarget })
+      // The next opening lists every template again: the box is emptied
+      // without searching (search-box:reset, search_box_controller) and the
+      // filter is dropped with it
+      this.gitignoreSearchTarget.dispatchEvent(new CustomEvent("search-box:reset", { bubbles: true }))
+      this._gitignoreQuery = ""
+      this.filterGitignore()
     }
     this.#hideDropdown(e.currentTarget)
   }
 
-  filterGitignore(e) {
-    const query = e.currentTarget.value.trim().toLowerCase()
+  // search-box:search — the menu's search box (the shared one,
+  // search_box_controller) announced a query after its pause
+  filterGitignore(event) {
+    if (event) this._gitignoreQuery = event.detail.query.toLowerCase()
+    const query = this._gitignoreQuery || ""
     this.gitignoreItemTargets.forEach((item) => {
       const name = item.dataset.gitignoreName || item.textContent.trim().toLowerCase()
       item.classList.toggle("hidden", query && !name.includes(query))

@@ -5,7 +5,9 @@ import { showFlash } from "flash"
 // Ticket picker for a pull request's linked tickets. The candidates endpoint
 // (remoteUrl) lists the repository's linkable tickets — see
 // PullRequest.linkable_tickets_for — open ones first, finished ones last;
-// search queries it and scrolling to the bottom loads the next page.
+// the menu's search box (the shared one, search_box_controller, which
+// debounces and announces each query as `search-box:search`) queries it and
+// scrolling to the bottom loads the next page.
 //   mode "form": shared/ticket_select_list partial in the new-PR form. Multi
 //     select: the hidden input holds comma-separated ids, the trigger shows
 //     "ident title" chips with an × badge that removes one.
@@ -14,7 +16,7 @@ import { showFlash } from "flash"
 //     Turbo Stream reply replaces #pr_linked_ticket_rows and flashes. The ×
 //     of a linked row (unlink) sends the set without that id.
 export default class extends Controller {
-  static targets = ["input", "label", "search", "list"]
+  static targets = ["input", "label", "list"]
   static values = {
     mode: { type: String, default: "form" },
     url: { type: String, default: "" },
@@ -26,9 +28,9 @@ export default class extends Controller {
     linked: { type: Array, default: [] }
   }
 
-  #searchTimer = null
   #page = 1
   #query = ""
+  #request = 0
   #exhausted = false
   #loading = false
   #loaded = false
@@ -50,13 +52,9 @@ export default class extends Controller {
     if (!this.#loaded) this.#fetch(true)
   }
 
-  search() {
-    const query = this.searchTarget.value.trim()
-    clearTimeout(this.#searchTimer)
-    this.#searchTimer = setTimeout(() => {
-      this.#query = query
-      this.#fetch(true)
-    }, 300)
+  search(event) {
+    this.#query = event.detail.query
+    this.#fetch(true)
   }
 
   // Infinite scroll.
@@ -197,7 +195,9 @@ export default class extends Controller {
   }
 
   // Single entry point for every load — first page, search and scroll pages
-  // alike — so the current query is always carried along.
+  // alike — so the current query is always carried along. Only the latest
+  // request may render: a query sent while a slower one is still in flight
+  // wins.
   async #fetch(reset) {
     if (reset) {
       this.#page = 1
@@ -206,6 +206,7 @@ export default class extends Controller {
       this.listTarget.innerHTML = `<div class="px-3 py-2 text-xs text-gray-400">${this.listTarget.dataset.loadingText}</div>`
     }
     this.#loading = true
+    const request = ++this.#request
 
     const url = new URL(this.remoteUrlValue, window.location.origin)
     if (this.#query) url.searchParams.set("q", this.#query)
@@ -215,6 +216,7 @@ export default class extends Controller {
     try {
       const response = await fetch(url, { headers: { Accept: "application/json" } })
       const data = await response.json()
+      if (request !== this.#request) return
       const items = data.items || []
       // A short page means there is no next page (open tickets come before
       // the finished ones, so a page never ends early).
@@ -230,10 +232,11 @@ export default class extends Controller {
       }
       this.#loaded = true
     } catch {
+      if (request !== this.#request) return
       if (reset) this.listTarget.innerHTML = ""
       this.#exhausted = true
     } finally {
-      this.#loading = false
+      if (request === this.#request) this.#loading = false
     }
   }
 

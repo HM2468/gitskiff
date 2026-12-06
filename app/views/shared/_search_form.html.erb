@@ -1,0 +1,19 @@
+<%# A list page's search form: a GET form holding the search box and the
+    page's other query parameters, so a search keeps them. The search-box
+    controller sends it after a pause in typing and on Enter (CLAUDE.md §19).
+    locals: url (required), hidden (the other query parameters), name, value,
+    placeholder, label, class (the form's layout, e.g. 'w-56'), box_class,
+    testid (on the form), clear_testid, data (Stimulus attributes of the
+    form, e.g. controller: 'branches-search' or turbo_frame: 'tickets').
+    Every other local is optional: a partial local that was not passed does
+    not exist, so they are read through local_assigns. %>
+<% hidden = local_assigns[:hidden]
+   placeholder = local_assigns[:placeholder] %>
+<%= form_with url:, method: :get, local: true,
+      html: { class: local_assigns[:class] },
+      data: local_assigns.fetch(:data, {}).merge(local_assigns[:testid] ? { testid: local_assigns[:testid] } : {}) do %>
+  <% hidden&.each { |key, value| %><%= hidden_field_tag key, value %><% } %>
+  <%= render 'shared/search_box', name: local_assigns.fetch(:name, 'q'), value: local_assigns[:value],
+        placeholder:, label: local_assigns[:label], class: local_assigns[:box_class], submit: true,
+        clear_testid: local_assigns[:clear_testid] %>
+<% end %>

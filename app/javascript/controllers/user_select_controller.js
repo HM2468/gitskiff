@@ -6,12 +6,14 @@ import { Controller } from "@hotwired/stimulus"
 //     filters the DOM, no requests.
 //   - remote: `url` value set; search queries the endpoint (q + page) and
 //     scrolling to the bottom loads the next page.
+// The search box of the menu is the shared one (search_box_controller): it
+// debounces the typing and announces each query as `search-box:search`.
 // mode "single":   picks one user, closes on select, hidden input holds the id.
 // mode "multiple": toggles users; trigger shows avatar-only chips (name on
 //                  hover) with an X badge to deselect; hidden input holds
 //                  comma-separated ids.
 export default class extends Controller {
-  static targets = ["input", "label", "list", "search", "item"]
+  static targets = ["input", "label", "list", "item"]
   static values = {
     mode: { type: String, default: "single" },
     url: { type: String, default: "" },
@@ -26,9 +28,9 @@ export default class extends Controller {
     refreshParam: { type: String, default: "" }
   }
 
-  #searchTimer = null
   #page = 1
   #query = ""
+  #request = 0
   #exhausted = false
   #loading = false
   #loaded = false
@@ -70,8 +72,8 @@ export default class extends Controller {
     this.#fetch({ reset: true })
   }
 
-  search() {
-    const q = this.searchTarget.value.trim()
+  search(event) {
+    const q = event.detail.query
     if (!this.#remote) {
       const lq = q.toLowerCase()
       this.itemTargets.forEach(el => {
@@ -79,11 +81,8 @@ export default class extends Controller {
       })
       return
     }
-    clearTimeout(this.#searchTimer)
-    this.#searchTimer = setTimeout(() => {
-      this.#query = q
-      this.#fetch({ reset: true })
-    }, 250)
+    this.#query = q
+    this.#fetch({ reset: true })
   }
 
   // Infinite scroll (remote mode).
@@ -211,7 +210,8 @@ export default class extends Controller {
 
   // Single entry point for all remote loads — first page, search (q) and
   // infinite-scroll pages all go through here, so the current query is
-  // always carried on pagination requests.
+  // always carried on pagination requests. Only the latest request may
+  // render: a query sent while a slower one is still in flight wins.
   async #fetch({ reset }) {
     if (reset) {
       this.#page = 1
@@ -219,6 +219,7 @@ export default class extends Controller {
       this.listTarget.innerHTML = `<div class="px-3 py-2 text-xs text-gray-400">${this.listTarget.dataset.loadingText}</div>`
     }
     this.#loading = true
+    const request = ++this.#request
 
     const url = new URL(this.urlValue, window.location.origin)
     if (this.#query) url.searchParams.set("q", this.#query)
@@ -228,6 +229,7 @@ export default class extends Controller {
     try {
       const res = await fetch(url, { headers: { Accept: "application/json" } })
       const data = await res.json()
+      if (request !== this.#request) return
       const items = data.items || []
       // A short page means there is no next page — no extra empty request needed.
       if (items.length < this.perPageValue) this.#exhausted = true
@@ -242,10 +244,11 @@ export default class extends Controller {
       }
       this.#loaded = true
     } catch {
+      if (request !== this.#request) return
       if (reset) this.listTarget.innerHTML = ""
       this.#exhausted = true
     } finally {
-      this.#loading = false
+      if (request === this.#request) this.#loading = false
     }
   }
 

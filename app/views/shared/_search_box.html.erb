@@ -1,0 +1,28 @@
+<%# The search box (CLAUDE.md §19): the search-box controller searches after
+    a pause in typing and on Enter, and the clear button empties the box and
+    searches again. shared/_search_form wraps it in a GET form of its own; a
+    larger filter form renders it as one of its controls with submit: true
+    (the form must be GET — a box inside a POST form only announces its query
+    through `search-box:search`).
+    locals: name (the query parameter, "q" by default; nil for a box that is
+    only read in the browser), value, placeholder, label (aria label, the
+    placeholder by default), class (the box's width / layout), input (extra
+    options of the text field), submit, testid, clear_testid. Every local is
+    optional: a partial local that was not passed does not exist, so they are
+    read through local_assigns. %>
+<% name = local_assigns.fetch(:name, 'q')
+   value = local_assigns[:value]
+   placeholder = local_assigns[:placeholder] %>
+<div class="search-box input-focus-within <%= local_assigns[:class] %>"
+     data-controller="search-box"
+     <% if local_assigns[:submit] %>data-search-box-submit-value="true"<% end %><% if local_assigns[:testid] %> data-testid="<%= local_assigns[:testid] %>"<% end %>>
+  <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
+  <%# A box without a name gets no id: search_field_tag would give it an empty one %>
+  <%= search_field_tag name, value,
+        { placeholder:,
+          autocomplete: 'off',
+          aria: { label: local_assigns.fetch(:label, placeholder) },
+          class: 'flex-1 min-w-0 text-sm text-gray-600 placeholder-gray-400 bg-transparent outline-none',
+          data: { search_box_target: 'input' } }.merge(name ? {} : { id: nil }).deep_merge(local_assigns.fetch(:input, {})) %>
+  <%= render 'shared/search_clear_btn', value: local_assigns[:value], testid: local_assigns[:clear_testid] %>
+</div>

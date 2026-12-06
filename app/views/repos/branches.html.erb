@@ -13,30 +13,12 @@
 <div class="gs-page-container pb-6" style="padding-top:0">
 
   <% content_for :code_page_actions do %>
-    <%= form_with url: repo_branches_path(params[:namespace], params[:repo_path]),
-                  method: :get, local: true,
-                  data: { controller: 'branches-search' } do |f| %>
-      <%= f.hidden_field :tab, value: @tab,
-            data: { 'branches-search-target': 'tabField' } %>
-      <div class="search-box input-focus-within">
-        <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
-        <%= f.text_field :q, value: @search,
-              placeholder: t('repos.branches.search_placeholder'),
-              autocomplete: 'off',
-              class: 'text-sm text-gray-600 placeholder-gray-400 bg-transparent outline-none w-36',
-              data: {
-                action: 'input->branches-search#switchTab',
-                'branches-search-target': 'input'
-              } %>
-        <button type="button"
-                class="flex shrink-0 items-center text-gray-400 hover:text-gray-600 <%= 'hidden' if @search.blank? %>"
-                aria-label="<%= t('repos.list.clear_search') %>"
-                data-branches-search-target="clearBtn"
-                data-action="branches-search#clear">
-          <%= remix_icon(:close, extra_class: 'text-sm') %>
-        </button>
-      </div>
-    <% end %>
+    <%# The search form carries the tab: with a query every branch is
+        searched, without one the page returns to the tab it opened with
+        (branches_search_controller sets the hidden tab field). %>
+    <%= render 'shared/search_form', url: repo_branches_path(params[:namespace], params[:repo_path]),
+          hidden: { tab: @tab }, value: @search, placeholder: t('repos.branches.search_placeholder'),
+          box_class: 'w-48', data: { controller: 'branches-search' } %>
     <%= render 'repos/new_branch_modal' %>
   <% end %>
 

@@ -49,13 +49,17 @@
                       align: :right,
                       active: @author.present?,
                       trigger_class: ('pr-10' if @author.present?),
-                      menu_data: { controller: 'list-filter' }) do %>
-        <div class="dropdown-filter">
+                      menu_data: { controller: 'list-filter', action: 'search-box:search->list-filter#filter' }) do %>
+        <%# The box filters the list in the browser; it sits inside the GET
+            commits form, so it must not send it. %>
+        <div class="dropdown-filter" data-controller="search-box">
           <div class="relative">
             <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
-            <input type="text" placeholder="<%= t('repos.commits.find_user') %>"
-                   data-list-filter-target="input" data-action="input->list-filter#filter"
+            <input type="search" placeholder="<%= t('repos.commits.find_user') %>"
+                   aria-label="<%= t('repos.commits.find_user') %>"
+                   data-search-box-target="input"
                    autocomplete="off">
+            <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
           </div>
         </div>
         <ul class="max-h-56 overflow-y-auto divide-y divide-gray-50" data-list-filter-target="list">

@@ -14,6 +14,7 @@
     Defaults to the compact white pill used on code pages. %>
 <% trigger_class      ||= 'btn btn-md dropdown-trigger' %>
 <div class="relative" data-controller="ref-selector"
+     data-action="search-box:search->ref-selector#filter search-box:escape->ref-selector#close"
      data-ref-selector-branches-url-value="<%= branches_url %>"
      data-ref-selector-tags-url-value="<%= tags_enabled ? tags_url : '' %>"
      data-ref-selector-current-ref-value="<%= current_ref %>"
@@ -24,7 +25,6 @@
      data-ref-selector-i18n-no-results-value="<%= t('common.no_results') %>"
      data-ref-selector-i18n-load-failed-value="<%= t('common.load_failed') %>"
      data-ref-selector-i18n-switch-title-value="<%= title %>"
-     data-ref-selector-i18n-search-placeholder-value="<%= search_placeholder %>"
      data-ref-selector-i18n-branches-value="<%= t('repos.nav.branches') %>"
      data-ref-selector-i18n-tags-value="<%= t('repos.nav.tags') %>">
   <% if input_name %>
@@ -50,12 +50,17 @@
       </button>
     </div>
     <div class="px-3 py-2 border-b border-gray-200">
-      <div class="flex items-center gap-2 border border-blue-400 rounded-md px-3 py-1.5 ring-2 ring-blue-200">
+      <%# The shared search box (search-box controller) announces its query
+          to ref-selector#filter; its placeholder comes from the partial's
+          `search_placeholder` local. %>
+      <div class="flex items-center gap-2 border border-blue-400 rounded-md px-3 py-1.5 ring-2 ring-blue-200"
+           data-controller="search-box">
         <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-        <input type="text"
-               data-ref-selector-target="search"
-               data-action="input->ref-selector#filter"
+        <input type="search" placeholder="<%= search_placeholder %>" autocomplete="off"
+               aria-label="<%= search_placeholder %>"
+               data-search-box-target="input" data-ref-selector-target="search"
                class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
+        <%= render 'shared/search_clear_btn' %>
       </div>
     </div>
     <% if tags_enabled %>

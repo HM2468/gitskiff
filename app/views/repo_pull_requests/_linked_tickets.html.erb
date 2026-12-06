@@ -5,6 +5,7 @@
     only, so the menu stays open. Closed / merged PRs and viewers without edit
     permission get the plain list. %>
 <div class="relative border-t border-gray-100 pt-4" data-controller="dropdown ticket-select"
+     data-action="search-box:search->ticket-select#search"
      data-dropdown-dir-value="4:30"
      data-ticket-select-mode-value="sync"
      data-ticket-select-url-value="<%= repo_update_pull_request_path(params[:namespace], params[:repo_path], iid: @pull_request.iid) %>"
@@ -29,11 +30,15 @@
   <% if @can_edit %>
     <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-96 overflow-hidden">
       <div class="border-b border-gray-100 p-1">
-        <div class="relative">
+        <%# The shared search box (search-box controller) announces its query
+            to ticket-select#search. %>
+        <div class="relative" data-controller="search-box">
           <%= remix_icon(:search, extra_class: 'absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none') %>
           <input type="search" placeholder="<%= t('repos.pull_requests.show.sidebar.ticket_search') %>" autocomplete="off"
-                 class="form-input-borderless w-full rounded-md py-2 pl-8 pr-2 text-sm focus:outline-none"
-                 data-action="input->ticket-select#search" data-ticket-select-target="search">
+                 aria-label="<%= t('repos.pull_requests.show.sidebar.ticket_search') %>"
+                 class="form-input-borderless w-full rounded-md py-2 pl-8 pr-8 text-sm focus:outline-none"
+                 data-search-box-target="input">
+          <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
         </div>
       </div>
       <div class="max-h-80 overflow-y-auto py-1" data-ticket-select-target="list"

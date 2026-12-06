@@ -179,15 +179,21 @@
               <span data-new-repo-target="gitignoreLabel"><%= t('repos.new.gitignore_none') %></span>
               <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret ml-auto') %>
             </button>
-            <div data-dropdown-target="menu" class="dropdown-menu right-0 bottom-full mb-1 mt-0 hidden w-64 overflow-hidden">
-              <div class="dropdown-filter">
+            <%# The shared search box (search-box controller) filters the
+                templates in the browser (new-repo#filterGitignore); it sits
+                in the POST new-repository form, so it never submits it. %>
+            <div data-dropdown-target="menu" class="dropdown-menu right-0 bottom-full mb-1 mt-0 hidden w-64 overflow-hidden"
+                 data-action="search-box:search->new-repo#filterGitignore">
+              <div class="dropdown-filter" data-controller="search-box">
                 <div class="relative">
                   <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
                   <input type="search"
-                         placeholder="Search .gitignore"
+                         placeholder="<%= t('repos.new.gitignore_search_placeholder') %>"
+                         aria-label="<%= t('repos.new.gitignore_search_placeholder') %>"
                          autocomplete="off"
-                         data-action="input->new-repo#filterGitignore"
+                         data-search-box-target="input"
                          data-new-repo-target="gitignoreSearch">
+                  <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
                 </div>
               </div>
               <div class="max-h-64 overflow-y-auto py-1" data-new-repo-target="gitignoreList">

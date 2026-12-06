@@ -1,5 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Branch / tag selector (shared/_ref_selector). The panel's search box is the
+// shared one (search_box_controller): it debounces the typing and announces
+// each query as `search-box:search`; an Escape in the empty box arrives as
+// `search-box:escape` and closes the panel.
 export default class extends Controller {
   static targets = ["trigger", "panel", "label", "icon", "search", "list", "branchesTab", "tagsTab", "panelTitle", "hiddenInput"]
   static values  = {
@@ -13,7 +17,6 @@ export default class extends Controller {
     i18nNoResults:         String,
     i18nLoadFailed:        String,
     i18nSwitchTitle:       String,
-    i18nSearchPlaceholder: String,
     i18nBranches:          String,
     i18nTags:              String,
   }
@@ -21,9 +24,10 @@ export default class extends Controller {
   connect() {
     this._currentType = "branches"
     this._cache = {}
+    this._query = ""       // the query the box last announced
+    this._request = 0      // only the latest request may render
     document.addEventListener("click", this._onOutsideClick)
     if (this.hasPanelTitleTarget)  this.panelTitleTarget.textContent  = this.i18nSwitchTitleValue
-    if (this.hasSearchTarget)      this.searchTarget.placeholder      = this.i18nSearchPlaceholderValue
     if (this.hasBranchesTabTarget) this.branchesTabTarget.textContent = this.i18nBranchesValue
     if (this.hasTagsTabTarget)     this.tagsTabTarget.textContent     = this.i18nTagsValue
     this._detectRefType()
@@ -66,27 +70,33 @@ export default class extends Controller {
     }
   }
 
+  // Also the search-box:escape action (Escape in an empty box). The box is
+  // emptied without searching (search-box:reset, search_box_controller), so
+  // the next opening lists every ref again.
   close() {
     this.panelTarget.classList.add("hidden")
-    this.searchTarget.value = ""
+    this._query = ""
+    this.searchTarget.dispatchEvent(new CustomEvent("search-box:reset", { bubbles: true }))
   }
 
   async showBranches() {
     this._currentType = "branches"
     this.branchesTabTarget.classList.add("tab-active");    this.branchesTabTarget.classList.remove("tab-inactive")
     this.tagsTabTarget.classList.remove("tab-active");     this.tagsTabTarget.classList.add("tab-inactive")
-    await this._load("branches", this.searchTarget.value)
+    await this._load("branches", this._query)
   }
 
   async showTags() {
     this._currentType = "tags"
     this.tagsTabTarget.classList.add("tab-active");        this.tagsTabTarget.classList.remove("tab-inactive")
     this.branchesTabTarget.classList.remove("tab-active"); this.branchesTabTarget.classList.add("tab-inactive")
-    await this._load("tags", this.searchTarget.value)
+    await this._load("tags", this._query)
   }
 
-  async filter() {
-    await this._load(this._currentType, this.searchTarget.value)
+  // search-box:search — the box announced a query
+  async filter(event) {
+    this._query = event.detail.query
+    await this._load(this._currentType, this._query)
   }
 
   async _load(type, q = "") {
@@ -95,18 +105,23 @@ export default class extends Controller {
 
     const cacheKey = url.toString()
     let data = this._cache[cacheKey]
-    if (!data) {
-      this.listTarget.innerHTML = `<div class="px-4 py-6 text-sm text-gray-400 text-center">${this.i18nLoadingValue}</div>`
-      try {
-        const resp = await fetch(url, { headers: { Accept: "application/json" } })
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
-        data = await resp.json()
-        this._cache[cacheKey] = data
-      } catch(e) {
-        console.error("[ref-selector] fetch failed:", e, url.toString())
-        this.listTarget.innerHTML = `<div class="px-4 py-6 text-sm text-red-400 text-center">${this.i18nLoadFailedValue}</div>`
-        return
-      }
+    if (data) return this._render(data)
+
+    this.listTarget.innerHTML = `<div class="px-4 py-6 text-sm text-gray-400 text-center">${this.i18nLoadingValue}</div>`
+    // Only the latest request may render: a query sent while a slower one is
+    // still in flight wins
+    const request = ++this._request
+    try {
+      const resp = await fetch(url, { headers: { Accept: "application/json" } })
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      data = await resp.json()
+      this._cache[cacheKey] = data
+      if (request !== this._request) return
+    } catch(e) {
+      if (request !== this._request) return
+      console.error("[ref-selector] fetch failed:", e, url.toString())
+      this.listTarget.innerHTML = `<div class="px-4 py-6 text-sm text-red-400 text-center">${this.i18nLoadFailedValue}</div>`
+      return
     }
 
     this._render(data)

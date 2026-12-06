@@ -58,6 +58,14 @@ export default class extends Controller {
     document.addEventListener("dropdown:open", this._handleOtherOpen)
     // Any page part may fold away under an open menu (the collapsing header)
     document.addEventListener("dropdown:close-all", this._handleCloseAll)
+    // Escape in the menu's search box — an empty box announces it as
+    // `search-box:escape` (search_box_controller) — closes the menu and hands
+    // the focus back to its trigger
+    this._closeOnSearchEscape = () => {
+      this._close()
+      this.element.querySelector('[data-action*="dropdown#toggle"]')?.focus()
+    }
+    this._menuEl.addEventListener("search-box:escape", this._closeOnSearchEscape)
 
     if (this.hoverValue) {
       this._hideTimer = null
@@ -98,6 +106,7 @@ export default class extends Controller {
   disconnect() {
     document.removeEventListener("dropdown:open", this._handleOtherOpen)
     document.removeEventListener("dropdown:close-all", this._handleCloseAll)
+    this._menuEl.removeEventListener("search-box:escape", this._closeOnSearchEscape)
 
     if (this.hoverValue) {
       clearTimeout(this._hideTimer)

@@ -5,12 +5,21 @@ import { Controller } from "@hotwired/stimulus"
 // from outside via data-sprints-select-status-value to narrow by status);
 // picking an option updates the trigger label / hidden input (when present)
 // and dispatches a `sprints-select:change` event with { id, title, status }.
+// The query comes from the menu's search box, the shared one
+// (search_box_controller), as `search-box:search`.
 export default class extends Controller {
-  static targets = ["search", "option", "empty", "label", "input"]
+  static targets = ["option", "empty", "label", "input"]
   static values  = { status: { type: String, default: "" } }
 
-  filter() {
-    const query = this.hasSearchTarget ? this.searchTarget.value.trim().toLowerCase() : ""
+  connect() {
+    this._query = ""
+  }
+
+  // With an event (the box announced a query) it is taken over; without one
+  // (the status value changed) the last query is kept.
+  filter(event) {
+    if (event) this._query = event.detail.query.toLowerCase()
+    const query = this._query || ""
     let visible = 0
     this.optionTargets.forEach((option) => {
       // The clear option ("No sprint") is always available.

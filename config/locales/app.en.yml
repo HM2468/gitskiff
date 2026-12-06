@@ -575,6 +575,7 @@ en:
     all: All
     back: Back
     cancel: Cancel
+    clear_search: Clear search
     confirm: OK
     copied: Copied
     copy: Copy
@@ -587,6 +588,7 @@ en:
     edit_title: Edit title
     empty_state:
       default_title: No data
+    filter_files: Filter files…
     forbidden: You do not have permission to perform this action
     load_failed: Failed to load, please refresh
     load_more: Load more
@@ -1944,7 +1946,6 @@ en:
       total_objects: Objects %{count}
       uploaded_at: Uploaded At
     list:
-      clear_search: Clear search
       columns:
         activity: Activity
         my_role: My role
@@ -1993,6 +1994,7 @@ en:
       description_count: "%{count} / 350 characters"
       description_placeholder: Short description (optional)
       gitignore_none: No .gitignore
+      gitignore_search_placeholder: Search .gitignore templates…
       name: Repository name *
       name_hint: Great repository names are short and memorable.
       name_label: Repository name

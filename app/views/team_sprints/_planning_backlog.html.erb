@@ -5,21 +5,8 @@
 <% filter_params = request.query_parameters.slice('q', 'state_id', 'assignee_id') %>
 
 <div class="mb-4 flex flex-wrap items-center gap-2">
-  <%= form_with url: team_sprints_planning_path(team_path), method: :get,
-          class: 'relative min-w-40 flex-1', data: { controller: 'filter-search' } do |form| %>
-      <% filter_params.except('q').each do |key, value| %><%= hidden_field_tag key, value %><% end %>
-      <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
-      <%= form.search_field :q, value: params[:q],
-            class: 'form-input w-full pl-9 pr-9',
-            placeholder: t('teams.dashboard.tickets.search_placeholder'),
-            data: { filter_search_target: 'input', action: 'input->filter-search#sync' } %>
-      <button type="button"
-              class="btn-icon btn-icon-sm btn-icon-ghost absolute right-2 top-1/2 -translate-y-1/2 <%= 'hidden' if params[:q].blank? %>"
-              aria-label="<%= t('teams.dashboard.tickets.clear_search') %>"
-              data-filter-search-target="clear" data-action="filter-search#clear">
-        <%= remix_icon(:close, extra_class: 'text-sm leading-none') %>
-      </button>
-    <% end %>
+  <%= render 'shared/search_form', url: team_sprints_planning_path(team_path), hidden: filter_params.except('q'),
+        value: params[:q], placeholder: t('teams.dashboard.tickets.search_placeholder'), class: 'min-w-40 flex-1' %>
 
     <%# The backlog only holds unfinished tickets, so its state filter offers
         just those states, over every state set the team's ticket types use; a

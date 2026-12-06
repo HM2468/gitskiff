@@ -34,8 +34,9 @@
      <% if refresh_on.present? %>
      data-user-select-refresh-on-value="<%= refresh_on %>"
      data-user-select-refresh-param-value="<%= refresh_param %>"
-     data-action="change@window->user-select#externalChange"
-     <% end %>>
+     <% end %>
+     data-action="<%= [ ('change@window->user-select#externalChange' if refresh_on.present?),
+                        'search-box:search->user-select#search' ].compact.join(' ') %>">
   <input type="hidden" name="<%= input_name %>"
          value="<%= preselected.map { |u| u[:id] }.join(',') %>"
          data-user-select-target="input"
@@ -66,14 +67,17 @@
 
   <div data-dropdown-target="menu" class="dropdown-menu <%= local_assigns[:trigger] == :icon ? 'right-0' : 'left-0' %> hidden w-72 overflow-hidden">
     <div class="border-b border-gray-100 p-1">
-      <div class="relative">
+      <%# The shared search box (search-box controller) announces its query
+          to user-select#search. %>
+      <div class="relative" data-controller="search-box">
         <%= remix_icon(:search, extra_class: 'absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none') %>
         <input type="search"
                placeholder="<%= t('common.user_dropdown.search_placeholder') %>"
+               aria-label="<%= t('common.user_dropdown.search_placeholder') %>"
                autocomplete="off"
-               class="form-input-borderless w-full rounded-md py-2 pl-8 pr-2 text-sm focus:outline-none"
-               data-action="input->user-select#search"
-               data-user-select-target="search">
+               class="form-input-borderless w-full rounded-md py-2 pl-8 pr-8 text-sm focus:outline-none"
+               data-search-box-target="input">
+        <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
       </div>
     </div>
 

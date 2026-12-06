@@ -1,0 +1,13 @@
+<%# The clear button of a search box (CLAUDE.md §19): the search-box
+    controller shows it while the box has text, and clicking it empties the
+    box and searches again. In a flex box (shared/_search_box) it sits in
+    flow; inside a menu's filter row it floats over the input's right padding
+    (extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2').
+    locals: value (the box's text — it starts out invisible when blank),
+    extra_class, label (aria, default common.clear_search), testid %>
+<button type="button"
+        class="btn-icon btn-icon-sm btn-icon-ghost flex-shrink-0 <%= local_assigns[:extra_class] %> <%= 'invisible' if local_assigns.fetch(:value, '').blank? %>"
+        aria-label="<%= local_assigns.fetch(:label, t('common.clear_search')) %>"
+        data-search-box-target="clear"<% if local_assigns[:testid] %> data-testid="<%= local_assigns[:testid] %>"<% end %>>
+  <%= remix_icon(:close, extra_class: 'text-sm') %>
+</button>

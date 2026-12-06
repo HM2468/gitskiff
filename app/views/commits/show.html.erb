@@ -150,11 +150,11 @@
     <div id="commit-sidebar"
          class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white w-96"
          style="top: 176px; bottom: 0;"
+         data-controller="diff-file-filter"
+         data-action="search-box:search->diff-file-filter#filter"
          data-diff-view-target="fileTree" data-sidebar-resize-target="sidebar">
       <div class="diff-file-tree-search">
-        <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-        <input type="text" placeholder="Filter files…" id="commit-file-filter"
-               class="flex-1 text-xs text-gray-600 placeholder-gray-400 bg-transparent outline-none min-w-0">
+        <%= render 'shared/search_box', name: nil, placeholder: t('common.filter_files'), class: 'w-full' %>
       </div>
       <%
         def build_diff_tree_commit(paths_with_files)
@@ -169,7 +169,7 @@
         end
         commit_diff_tree = build_diff_tree_commit(@diff_files.map { |df| [df.file_path, df] })
       %>
-      <div id="commit-file-list" class="overflow-y-auto flex-1 py-1">
+      <div id="commit-file-list" class="overflow-y-auto flex-1 py-1" data-diff-file-filter-target="list">
         <%= render 'diffs/file_tree_node', nodes: commit_diff_tree, depth: 0 %>
       </div>
 
@@ -292,6 +292,8 @@
     window.dispatchEvent(new Event('resize'))
   }
 
+  // Folders of the file tree are toggled one at a time; filtering the tree by
+  // the search box above it is diff_file_filter_controller.
   function compareTreeToggleDir(btn) {
     const children = btn.nextElementSibling
     const arrow    = btn.querySelector('.dir-arrow')
@@ -299,24 +301,6 @@
     children.classList.toggle('hidden', !collapsed)
     arrow.style.transform = collapsed ? 'rotate(90deg)' : ''
   }
-
-  document.getElementById('commit-file-filter')?.addEventListener('input', function() {
-    const q = this.value.toLowerCase().trim()
-    if (!q) {
-      document.querySelectorAll('#commit-file-list .compare-file-dir, #commit-file-list a.compare-file-item').forEach(el => {
-        el.style.display = ''
-      })
-      return
-    }
-    document.querySelectorAll('#commit-file-list a.compare-file-item').forEach(el => {
-      el.style.display = el.title?.toLowerCase().includes(q) || el.textContent.toLowerCase().includes(q) ? '' : 'none'
-    })
-    document.querySelectorAll('#commit-file-list .compare-file-dir').forEach(dir => {
-      const hasVisible = dir.querySelector('a.compare-file-item:not([style*="none"])')
-      dir.style.display = hasVisible ? '' : 'none'
-      if (hasVisible) dir.querySelector('.dir-children').classList.remove('hidden')
-    })
-  })
 
   // Limit hover to the tooltip's horizontal footprint over the truncated preview.
   {

@@ -1,13 +1,17 @@
 <%# Tree pane search row + root-level nodes. Deeper levels are lazy-loaded
     as JSON and inserted by kb_tree_controller. Locals: entries, team_path %>
 <div class="border-b border-gray-100 px-3 py-2">
-  <div class="relative">
+  <%# The shared search box (search-box controller) announces its query to
+      kb-tree#search on the page's root element. %>
+  <div class="relative" data-controller="search-box">
     <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-gray-400') %>
     <input type="search"
-           class="form-input form-input-sm form-input-borderless w-full pl-8"
+           class="form-input form-input-sm form-input-borderless w-full pl-8 pr-9"
            placeholder="<%= t('knowledge_base.tree.search_placeholder') %>"
+           aria-label="<%= t('knowledge_base.tree.search_placeholder') %>"
            data-kb-tree-target="searchInput"
-           data-action="input->kb-tree#search">
+           data-search-box-target="input">
+    <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1 top-1/2 -translate-y-1/2' %>
   </div>
 </div>
 

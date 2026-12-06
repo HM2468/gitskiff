@@ -26,11 +26,8 @@
   <%= form_with url: admin_users_path, method: :get, local: true,
         class: 'flex flex-wrap items-center gap-3 mb-4',
         data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
-    <div class="search-box input-focus-within">
-      <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
-      <%= text_field_tag :q, @q, placeholder: t('admin.users.search_placeholder'),
-            class: 'text-sm text-gray-600 placeholder-gray-400 bg-transparent outline-none w-56' %>
-    </div>
+    <%= render 'shared/search_box', name: :q, value: @q, placeholder: t('admin.users.search_placeholder'),
+          class: 'w-72', submit: true %>
     <div class="w-44">
       <%= ui_select_dropdown name: 'state', selected: @state.to_s,
             options: [ [ t('admin.users.filters.all_states'), '' ],

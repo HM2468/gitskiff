@@ -8,23 +8,11 @@
   <%# Top bar  %>
   <div class="flex items-center gap-3 mb-4">
 
-    <%# Search / filter input %>
-    <%= form_with url: base_path, method: :get, local: true,
-                  class: 'flex-1 flex items-center gap-2' do |f| %>
-      <%= f.hidden_field :state,        value: @state %>
-      <%= f.hidden_field :author_id,    value: @filters[:author_id]    if @filters[:author_id].present? %>
-      <%= f.hidden_field :reviewer_id,  value: @filters[:reviewer_id]  if @filters[:reviewer_id].present? %>
-      <%= f.hidden_field :label_ids,    value: @filters[:label_ids]    if @filters[:label_ids].present? %>
-
-      <div class="flex-1 flex h-(--control-height) items-center gap-2 border border-gray-200 rounded-lg px-3 bg-white focus-within:ring-2 focus-within:ring-blue-500">
-        <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-        <%= f.text_field :search,
-              value: @filters[:search],
-              placeholder: t('repos.pull_requests.index.search_placeholder'),
-              class: 'flex-1 text-sm text-gray-700 placeholder-gray-400 bg-transparent outline-none',
-              autocomplete: 'off' %>
-      </div>
-    <% end %>
+    <%# Search / filter input: the search keeps the other filters %>
+    <%= render 'shared/search_form', url: base_path, name: :search, value: @filters[:search],
+          placeholder: t('repos.pull_requests.index.search_placeholder'), class: 'flex-1',
+          hidden: { state: @state, author_id: @filters[:author_id], reviewer_id: @filters[:reviewer_id],
+                    label_ids: @filters[:label_ids] }.compact %>
 
     <%# Labels link — team repos only (labels are managed in team settings) %>
     <% if @repo&.team_scoped? %>

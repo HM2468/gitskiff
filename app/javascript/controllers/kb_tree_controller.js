@@ -13,7 +13,6 @@ export default class extends Controller {
   static values  = { baseUrl: String }
 
   connect() {
-    this._searchTimer = null
     // "New doc / folder" triggers can live outside this element (the mid bar
     // button), so creation is picked up by document-level delegation.
     this._onCreateClick = (event) => {
@@ -29,7 +28,6 @@ export default class extends Controller {
   }
 
   disconnect() {
-    clearTimeout(this._searchTimer)
     document.removeEventListener("click", this._onCreateClick)
   }
 
@@ -426,16 +424,18 @@ export default class extends Controller {
 
   // -- search ------------------------------------------------------------------
 
-  search() {
-    clearTimeout(this._searchTimer)
-    const query = this.searchInputTarget.value.trim()
+  // search-box:search — the tree pane's search box (the shared one,
+  // search_box_controller) announced a query after its pause; an empty one
+  // brings the tree back
+  search(event) {
+    const query = event.detail.query
     if (!query) {
       this._searchQuery = null
       this.searchResultsTarget.classList.add("hidden")
       this.treeTarget.classList.remove("hidden")
       return
     }
-    this._searchTimer = setTimeout(() => this._runSearch(query), 250)
+    this._runSearch(query)
   }
 
   async _runSearch(query, page = 1) {

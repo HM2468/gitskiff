@@ -130,8 +130,8 @@ from `<meta name="confirm-labels">`, so they follow the page locale. Native
 - Server data is passed in as Stimulus values (`data-*-value`), URLs included
   — controllers do not hard-code routes.
 - Generic building blocks: `dropdown`, `select_dropdown`, `modal`, `tabs`,
-  `collapse`, `clipboard`, `auto_submit`,
-  `filter_search`, `user_select`, `datepicker`, `uploader`, `flash`.
+  `collapse`, `clipboard`, `auto_submit`, `search_box`,
+  `user_select`, `datepicker`, `uploader`, `flash`.
   Feature controllers are named after their feature (`pr_review`,
   `sprint_planning`, `kb_tree`, `ticket_field`, `web_hook_auth`, …).
 

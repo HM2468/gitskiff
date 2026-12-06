@@ -55,17 +55,21 @@
     </button>
   <% end %>
 
-  <div data-dropdown-target="menu" class="dropdown-menu hidden <%= menu_class %>">
+  <%# The shared search box (search-box controller) inside the menu announces
+      its query to sprints-select#filter. %>
+  <div data-dropdown-target="menu" class="dropdown-menu hidden <%= menu_class %>"
+       data-action="search-box:search->sprints-select#filter">
     <%# In-panel filter, not an inline control (CLAUDE.md §8): the input is
         inset with rounded corners so its focus ring stays inside the panel. %>
     <div class="border-b border-gray-100 p-1.5">
-      <div class="relative">
+      <div class="relative" data-controller="search-box">
         <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
-        <input type="text" placeholder="<%= t('common.sprints_select.search_placeholder') %>"
+        <input type="search" placeholder="<%= t('common.sprints_select.search_placeholder') %>"
+               aria-label="<%= t('common.sprints_select.search_placeholder') %>"
                autocomplete="off"
-               class="form-input-borderless w-full rounded-md py-[7px] pl-9 pr-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
-               data-sprints-select-target="search"
-               data-action="input->sprints-select#filter">
+               class="form-input-borderless w-full rounded-md py-[7px] pl-9 pr-9 text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
+               data-search-box-target="input">
+        <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
       </div>
     </div>
     <div class="max-h-72 overflow-y-auto">

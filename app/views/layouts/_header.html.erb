@@ -89,24 +89,28 @@
           <% end %>
           <button type="button"
                   data-action="click->dropdown#toggle click->repo-switcher#load"
-                  data-repo-switcher-target="trigger"
                   class="gs-header-control btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap ml-0.5"
                   aria-label="<%= t('layouts.header.switch_repository') %>">
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
             <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.switch_repository') %></span>
           </button>
           <%# The search box stays put while the list under it scrolls. The
-              menu is portaled under <body> while open, which drops Stimulus
-              actions inside it: repo_switcher_controller wires the box by hand. %>
+              shared search box (search-box controller) sits inside the menu,
+              so it travels along when the dropdown controller portals the
+              menu under <body> while open — which drops the Stimulus targets
+              and actions of everything inside it: repo_switcher_controller
+              caches the box and the list and wires the box by hand. %>
           <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-64">
-            <div class="dropdown-filter">
+            <div class="dropdown-filter" data-controller="search-box">
               <div class="relative">
                 <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
-                <input type="text"
+                <input type="search"
                        placeholder="<%= t('layouts.header.repo_search_placeholder') %>"
                        aria-label="<%= t('layouts.header.repo_search_placeholder') %>"
                        autocomplete="off"
+                       data-search-box-target="input"
                        data-repo-switcher-target="search">
+                <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
               </div>
             </div>
             <div id="header-repo-list" data-repo-switcher-target="list" class="max-h-72 overflow-y-auto px-1 py-1">

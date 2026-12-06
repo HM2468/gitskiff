@@ -166,13 +166,10 @@
     color: var(--input-disabled-fg);
     cursor: not-allowed;
   }
-  /* search modifier: use alongside .form-input + .form-input-{sm,lg} */
-  .form-search    { @apply rounded-md pl-9 pr-4; }
-  .form-search-sm { @apply pl-7 pr-3; }
-  .form-search-lg { @apply pl-10 pr-4; }
 
-  /* Search box wrapper: icon + input inside the same filled surface as
-     form-input; focus-within opens it to white with the shared ring */
+  /* Search box wrapper (shared/_search_box and shared/_search_form): icon,
+     input and clear button inside the same filled surface as form-input;
+     focus-within opens it to white with the shared ring */
   .search-box {
     @apply flex items-center gap-2 rounded-md px-3;
     border: 1px solid transparent;
@@ -230,9 +227,9 @@
   }
 }
 
-/* Hide the browser's clear button when the field has its own. */
-[data-filter-search-target~="input"]::-webkit-search-cancel-button,
-.search-with-clear::-webkit-search-cancel-button {
+/* Hide the browser's own clear button in the app's search boxes, which
+   render shared/_search_clear_btn instead. */
+[data-search-box-target~="input"]::-webkit-search-cancel-button {
   appearance: none;
 }
 
