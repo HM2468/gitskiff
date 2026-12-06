@@ -5,5 +5,5 @@
 # bar navigation (user_home/resources_nav). The keys are the UserHomeController
 # action names, in navigation order; the first is where the tile links.
 module UserResources
-  TABS = %w[pull_requests tickets repos teams].freeze
+  TABS = %w[repos pull_requests tickets teams].freeze
 end

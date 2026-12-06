@@ -5,13 +5,15 @@
     user   - User whose lists these are
     active - Key of the current list
 %>
+<%# In the order of UserResources::TABS: repositories first, where the rail
+    tile links %>
 <% items = [
+  { sub: 'repos', icon: :repos, label: t('common.namespace_sidebar.user.repos'),
+    path: user_home_repos_path(user.username) },
   { sub: 'pull_requests', icon: :pr_fill, label: t('common.namespace_sidebar.user.pull_requests'),
     path: user_home_pull_requests_path(user.username) },
   { sub: 'tickets', icon_svg: :ticketfill, label: t('common.namespace_sidebar.user.tickets'),
     path: user_home_tickets_path(user.username) },
-  { sub: 'repos', icon: :repos, label: t('common.namespace_sidebar.user.repos'),
-    path: user_home_repos_path(user.username) },
   { sub: 'teams', icon: :team, label: t('common.namespace_sidebar.user.teams'),
     path: user_home_teams_path(user.username) },
 ] %>

@@ -61,11 +61,12 @@ Team and user pages share one three-column frame:
   with `content_for :sidebar_tab`.
 - `shared/namespace_mid_bar` dispatches to `shared/team_mid_bar` or
   `shared/user_mid_bar`, which render the navigation of the active tab.
-- In the personal namespace one rail tile, My resources, holds the pull
-  request, ticket, repository and team lists (`UserResources::TABS`): the tile
-  is selected on each of them and `user_home/resources_nav` in the user mid
-  bar switches between them. The lists filter with dropdowns in their own
-  header (`repos/filter_dropdown`), not with mid bar links.
+- In the personal namespace one rail tile, My resources, holds the repository,
+  pull request, ticket and team lists (`UserResources::TABS`, in that order):
+  the tile is selected on each of them, opens the repositories and
+  `user_home/resources_nav` in the user mid bar switches between them. The
+  lists filter with dropdowns in their own header (`repos/filter_dropdown`),
+  not with mid bar links.
 - Repo pages keep the sidebar (tab "Repositories") and replace the mid bar with
   the repo header and code tabs (`content_for :code_page_tabs_bar`). Repo
   settings and insights render their own mid bar in the same position.
