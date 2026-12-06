@@ -48,6 +48,8 @@ class PersonalAccessToken < ActiveRecord::Base
 
   # Only set right after creation; never persisted
   attr_reader :raw_token
+  # Set by the seeds: no system.access_token_created email (seeds never notify)
+  attr_accessor :skip_notify
 
   normalizes :name, with: ->(v) { v.strip }
   normalizes :scopes, with: ->(v) { Array(v).compact_blank.map(&:to_s).uniq.sort }
@@ -128,6 +130,8 @@ class PersonalAccessToken < ActiveRecord::Base
   end
 
   def publish_created
+    return if skip_notify
+
     metadata = { 'user_id' => user_id, 'token_desc' => name, 'locale' => I18n.locale.to_s }
     EventBus.publish('system.access_token_created', actor: nil, subject: nil, metadata:)
   end
