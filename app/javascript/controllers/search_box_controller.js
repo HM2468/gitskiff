@@ -10,12 +10,18 @@ import { Controller } from "@hotwired/stimulus"
 // controller after the move; a controller of the menu's parent cannot).
 //
 // What a box does, everywhere the same:
-//   - typing searches 300 ms after the last keystroke; the same query is not
-//     searched twice in a row (queries are trimmed);
+//   - typing searches once the user pauses: 300 ms after the last keystroke
+//     when the results change in place (a list filtered in the browser, a
+//     picker fetching JSON), 500 ms when the box sends its form, since that
+//     navigates the page and a premature submit would cut a word in two. The
+//     same query is not searched twice in a row (queries are trimmed);
 //   - the query is announced on the input as `search-box:search`
-//     (detail.query) for whatever shows the results — a list filtered in the
-//     browser, a picker fetching JSON — and a box that submits a form
-//     (data-search-box-submit-value="true", a GET form only) sends it too;
+//     (detail.query) for whatever shows the results, and a box that submits a
+//     form (data-search-box-submit-value="true", a GET form only) sends it too;
+//   - a box that sends its form keeps the typing going across the navigation:
+//     Turbo replaces the page with the results, so the text typed while it
+//     loaded is copied into the new page's box, and the caret returns to it —
+//     with text typed meanwhile searched as soon as its own pause is over;
 //   - Enter searches at once (a query already on screen is sent again, as a
 //     refresh) and never submits a surrounding form implicitly; an Enter or
 //     Escape that only commits an IME composition is left to the input method;
@@ -25,6 +31,50 @@ import { Controller } from "@hotwired/stimulus"
 //   - page code that empties a box itself dispatches `search-box:reset` on
 //     the input (with `bubbles: true`): the box clears without searching.
 const SEARCH_DELAY = 300
+const FORM_SEARCH_DELAY = 500
+
+// The form box whose page is loading: the query it sent and when the user last
+// typed. Set when its form is submitted, completed by the turbo:before-render
+// listener below and consumed by the box that connects on the new page.
+let inFlight = null
+
+// Turbo swaps the whole page for the form's response: the text typed while it
+// was loading goes into the new page's box before the swap, with the caret's
+// place and whether the box still had the focus
+document.addEventListener("turbo:before-render", (event) => {
+  const pending = inFlight
+  if (!pending) return
+  const live  = boxInput(document.body, pending)
+  const fresh = live && boxInput(event.detail.newBody, pending)
+  // Only the page answering the sent query takes the typing — its box shows
+  // that query; a link followed meanwhile goes to a page of its own
+  if (!fresh || (fresh.getAttribute("value") || "").trim() !== pending.query) {
+    inFlight = null
+    return
+  }
+  fresh.value = live.value
+  pending.focused = document.activeElement === live
+  pending.start  = live.selectionStart
+  pending.end    = live.selectionEnd
+})
+
+// Returning to a history entry supersedes the pending page
+document.addEventListener("turbo:visit", (event) => {
+  if (event.detail.action === "restore") inFlight = null
+})
+
+// The search input inside root that sends the form with the pending action
+// and the pending query parameter
+function boxInput(root, pending) {
+  for (const input of root.querySelectorAll("input[data-search-box-target~='input']")) {
+    if (sendsForm(input, pending)) return input
+  }
+  return null
+}
+
+function sendsForm(input, pending) {
+  return input.getAttribute("name") === pending.name && input.form?.getAttribute("action") === pending.action
+}
 
 export default class extends Controller {
   static targets = ["input", "clear"]
@@ -32,16 +82,18 @@ export default class extends Controller {
 
   connect() {
     this._timer = null
-    // A box reconnected after a move (a portaled menu opened) starts from
-    // the text on screen
+    this._form = this._submitForm()
+    // A box reconnected after a move (a portaled menu opened) starts from the
+    // text on screen
     this._searched = this.query()
     this.element.addEventListener("input", this._onInput)
     this.element.addEventListener("compositionend", this._onCompositionEnd)
     this.element.addEventListener("click", this._onClick)
     this.element.addEventListener("search-box:reset", this._onReset)
     this.element.addEventListener("keydown", this._onKeydown)
-    if (this._submitForm()) this._submitForm().addEventListener("submit", this._onSubmit)
+    this._form?.addEventListener("submit", this._onSubmit)
     this.sync()
+    this._resumeTyping()
   }
 
   disconnect() {
@@ -51,7 +103,7 @@ export default class extends Controller {
     this.element.removeEventListener("click", this._onClick)
     this.element.removeEventListener("search-box:reset", this._onReset)
     this.element.removeEventListener("keydown", this._onKeydown)
-    this._submitForm()?.removeEventListener("submit", this._onSubmit)
+    this._form?.removeEventListener("submit", this._onSubmit)
   }
 
   // The clear button: empties the box, searches again with the empty query
@@ -92,7 +144,11 @@ export default class extends Controller {
     clearTimeout(this._timer)
     const query = this.query()
     if (query === this._searched) return
-    this._timer = setTimeout(() => { this._timer = null; this._search(query) }, SEARCH_DELAY)
+    this._typedAt = Date.now()
+    // Typed while this box's page is still loading: its pause is counted from
+    // here on the new page
+    if (this._pending) this._pending.typedAt = this._typedAt
+    this._timer = setTimeout(() => { this._timer = null; this._search(query) }, this._form ? FORM_SEARCH_DELAY : SEARCH_DELAY)
   }
 
   // Safari fires the last input of a composition before compositionend,
@@ -120,7 +176,7 @@ export default class extends Controller {
       event.preventDefault()
       clearTimeout(this._timer)
       this._timer = null
-      const form  = this._submitForm()
+      const form  = this._form
       const query = this.query()
       // Enter sends the form again when the query on screen is the one in
       // the box — a refresh — and searches at once when it is not
@@ -139,13 +195,48 @@ export default class extends Controller {
     }
   }
 
-  // A form sent by other means (a filter select, Enter elsewhere) carries
-  // the box's text: it counts as searched, and nothing more is scheduled
+  // A form sent by other means (a filter select, Enter elsewhere) carries the
+  // box's text: it counts as searched, and nothing more is scheduled
   _onSubmit = (event) => {
-    if (event.target !== this._submitForm()) return
+    if (event.target !== this._form) return
     clearTimeout(this._timer)
     this._timer = null
     this._searched = this.query()
+    this._pending = inFlight = {
+      action:  this._form.getAttribute("action"),
+      name:    this.inputTarget.getAttribute("name"),
+      query:   this._searched,
+      typedAt: this._typedAt
+    }
+  }
+
+  // The page of this box's own submit just rendered: the typing goes on where
+  // it was. The caret returns to the box when it was still there, and text
+  // typed while the page was loading is searched once its pause is over
+  _resumeTyping() {
+    const pending = inFlight
+    if (!pending || !this._isPendingBox(pending)) return
+    inFlight = null
+
+    // The results on screen are the ones of the query that was sent
+    this._searched = pending.query
+    if (pending.focused) {
+      this.inputTarget.focus()
+      if (typeof pending.start === "number") this.inputTarget.setSelectionRange(pending.start, pending.end)
+    }
+    if (this.query() === pending.query) return
+
+    clearTimeout(this._timer)
+    this._timer = setTimeout(
+      () => { this._timer = null; this._search(this.query()) },
+      Math.max(0, FORM_SEARCH_DELAY - (Date.now() - (pending.typedAt || 0)))
+    )
+  }
+
+  // Whether the box of the page that is loading is this one: the same form
+  // and the same query parameter
+  _isPendingBox(pending) {
+    return !!this._form && sendsForm(this.inputTarget, pending)
   }
 
   // Announces the query on the input for whatever shows the results, then
@@ -154,7 +245,7 @@ export default class extends Controller {
     if (query === this._searched) return
     this._searched = query
     this.inputTarget.dispatchEvent(new CustomEvent("search-box:search", { bubbles: true, detail: { query } }))
-    this._submitForm()?.requestSubmit()
+    this._form?.requestSubmit()
   }
 
   // The GET form a box with submit="true" sends. A POST form is never a
