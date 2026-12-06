@@ -26,7 +26,6 @@ class TeamHomeController < ApplicationController
                                              per_page: per_page_param(default: PAGE_SIZE_MD)).call
     @kind        = result.payload[:kind]
     @period      = result.payload[:period]
-    @kind_counts = result.payload[:kind_counts]
     @events      = serialize_feed(result.payload[:events])
     @prev_id     = result.payload[:prev_id]
     @has_more    = result.payload[:has_more]

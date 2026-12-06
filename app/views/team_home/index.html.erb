@@ -6,7 +6,8 @@
 
   <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
     <%# The feed reaches back over the chosen period at most; a change submits
-        the form at once, and the chips count within that period %>
+        the form at once. The chips carry no counts: a team's event totals
+        only grow and say nothing about the period shown %>
     <%= form_with url: team_home_path(@team.complete_path.presence || @team.path), method: :get,
           data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
       <%= hidden_field_tag :kind, @kind if @kind != 'all' %>
@@ -19,7 +20,7 @@
     <% end %>
     <%= render 'shared/filter_chips', label: t('teams.dashboard.activity.filter_label'),
           chips: Activities::TeamFeedService::KINDS.map { |kind|
-            { label: t("teams.dashboard.activity.kinds.#{kind}"), count: @kind_counts[kind], active: @kind == kind,
+            { label: t("teams.dashboard.activity.kinds.#{kind}"), active: @kind == kind,
               url: filter_url(kind: (kind unless kind == 'all')) }
           } %>
   </div>

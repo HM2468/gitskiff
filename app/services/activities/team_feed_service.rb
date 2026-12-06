@@ -32,7 +32,6 @@ module Activities
       success(payload: {
         kind:,
         period:,
-        kind_counts: KINDS.index_with { |value| kind_scope(scope, value).count },
         events:,
         has_more: rows.count > size,
         prev_id: events.last&.id
