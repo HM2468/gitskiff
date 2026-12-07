@@ -1,6 +1,6 @@
 <% pat_link = link_to t('home.api_docs.overview.pat_link'),
                       profile_access_tokens_path(namespace: current_user.username),
-                      class: 'font-medium text-(--color-primary) hover:text-(--color-primary-hover) hover:underline' %>
+                      class: 'font-medium text-(--app-tab-selected-fg) hover:underline' %>
 <% base = "#{request.base_url}/api/v2" %>
 <% spec_url = "#{request.base_url}#{api_v2_openapi_path}" %>
 <%# Examples are literal snippets, not translatable text; lang highlights
@@ -40,26 +40,26 @@
 
 <div class="space-y-6">
   <div>
-    <h1 class="text-2xl font-semibold tracking-tight text-gray-900"><%= t('home.api_docs.overview.title') %></h1>
-    <p class="mt-1.5 text-sm leading-6 text-gray-500"><%= t('home.api_docs.overview.subtitle') %></p>
+    <h1 class="text-2xl font-semibold tracking-tight text-(--app-header-fg)"><%= t('home.api_docs.overview.title') %></h1>
+    <p class="mt-1.5 text-sm leading-6 text-(--app-header-control-fg)"><%= t('home.api_docs.overview.subtitle') %></p>
   </div>
 
-  <%= render 'shared/info_banner', message: t('home.api_docs.overview.token_hint_html', link: pat_link) %>
+  <%= render 'shared/info_banner', extra_class: 'api-docs-info', message: t('home.api_docs.overview.token_hint_html', link: pat_link) %>
 
   <div class="space-y-4">
     <% sections.each do |section| %>
-      <section class="rounded-xl border border-gray-200 bg-white p-6">
+      <section class="rounded-xl border border-(--app-panel-border) bg-(--app-content-bg) p-6">
         <div class="grid gap-6 lg:grid-cols-5">
           <div class="min-w-0 lg:col-span-2">
             <div class="flex items-center gap-3">
-              <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50 text-(--color-primary)">
+              <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-(--app-tab-selected-bg) text-(--app-tab-selected-fg)">
                 <%= remix_icon(section[:icon], extra_class: 'text-base leading-none') %>
               </span>
               <h2 class="min-w-0 flex-1 break-words section-title">
                 <%= t("home.api_docs.overview.#{section[:key]}.title") %>
               </h2>
             </div>
-            <p class="api-docs-prose mt-3 text-sm leading-6 text-gray-600">
+            <p class="api-docs-prose mt-3 text-sm leading-6 text-(--app-header-control-fg)">
               <%= t("home.api_docs.overview.#{section[:key]}.body_html", link: pat_link) %>
             </p>
           </div>
@@ -69,18 +69,18 @@
       </section>
     <% end %>
 
-    <section class="rounded-xl border border-gray-200 bg-white p-6">
+    <section class="rounded-xl border border-(--app-panel-border) bg-(--app-content-bg) p-6">
       <div class="flex items-center gap-3">
-        <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50 text-(--color-primary)">
+        <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-(--app-tab-selected-bg) text-(--app-tab-selected-fg)">
           <%= remix_icon(:file_code, extra_class: 'text-base leading-none') %>
         </span>
         <h2 class="min-w-0 flex-1 break-words section-title"><%= t('home.api_docs.overview.spec.title') %></h2>
       </div>
-      <p class="mt-3 text-sm leading-6 text-gray-600"><%= t('home.api_docs.overview.spec.body') %></p>
-      <div class="mt-3 flex min-w-0 items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
+      <p class="mt-3 text-sm leading-6 text-(--app-header-control-fg)"><%= t('home.api_docs.overview.spec.body') %></p>
+      <div class="mt-3 flex min-w-0 items-center gap-2 rounded-lg border border-(--app-panel-border) bg-(--app-header-bg) px-3 py-2">
         <%= remix_icon(:link, extra_class: 'flex-shrink-0 text-gray-400') %>
         <%= link_to spec_url, api_v2_openapi_path, target: '_blank', rel: 'noopener',
-              title: spec_url, class: 'api-docs-mono min-w-0 truncate text-(--color-primary) hover:underline' %>
+              title: spec_url, class: 'api-docs-mono min-w-0 truncate text-(--app-tab-selected-fg) hover:underline' %>
       </div>
     </section>
   </div>

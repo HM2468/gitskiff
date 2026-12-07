@@ -5,6 +5,24 @@ import { Controller } from "@hotwired/stimulus"
 // once on first use
 let loader = null
 
+// Swagger's highlighter writes inline colors. CSS variables keep already
+// rendered examples in sync with the repository code palette on theme changes.
+const codePalette = {
+  hljs: { color: "var(--syn-text)", background: "var(--code-bg)" },
+  "hljs-attr": { color: "var(--syn-attr)" },
+  "hljs-string": { color: "var(--syn-string)" },
+  "hljs-number": { color: "var(--syn-number)" },
+  "hljs-literal": { color: "var(--syn-constant)" },
+  "hljs-keyword": { color: "var(--syn-keyword)" },
+  "hljs-built_in": { color: "var(--syn-function)" },
+  "hljs-variable": { color: "var(--syn-variable)" },
+  "hljs-comment": { color: "var(--syn-comment)" },
+}
+
+const codeThemePlugin = () => ({
+  rootInjects: { syntaxHighlighting: { styles: { gitskiff: codePalette } } },
+})
+
 function loadSwaggerUI(scriptUrl, styleUrl) {
   if (window.SwaggerUIBundle) return Promise.resolve()
   loader ||= new Promise((resolve, reject) => {
@@ -36,6 +54,8 @@ export default class extends Controller {
     window.SwaggerUIBundle({
       spec: this.specValue,
       domNode: this.element,
+      plugins: [codeThemePlugin],
+      syntaxHighlight: { activated: true, theme: "gitskiff" },
       deepLinking: true,
       // Components are shared across tags; hide the full schema list
       defaultModelsExpandDepth: -1,
