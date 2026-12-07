@@ -28,8 +28,8 @@ class ProfilesController < ApplicationController
   end
 
   # Posted by the avatar editor of the account settings page
-  # (shared/_avatar_editor): a turbo stream redraws the editor, the mid bar's
-  # avatar and the header; an HTML request gets a redirect.
+  # (shared/_avatar_editor): a turbo stream redraws the editor and the avatars
+  # of the header; an HTML request gets a redirect.
   def upload_avatar
     if params[:file].present?
       if current_user.upload_avatar(params[:file])
@@ -41,7 +41,6 @@ class ProfilesController < ApplicationController
                 partial: 'shared/avatar_editor',
                 locals: { subject: current_user, upload_url: profile_upload_avatar_path(namespace: current_user.username) }
               ),
-              turbo_stream.update('gs-midbar-avatar', partial: 'shared/avatar', locals: { subject: current_user, size: :xl }),
               turbo_stream.replace(
                 'header-current-user-avatar',
                 partial: 'layouts/header_avatar',

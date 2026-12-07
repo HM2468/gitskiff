@@ -9,17 +9,6 @@
 <aside id="gs-midbar" class="gs-sidebar-panel gs-midbar"
        data-midbar-flyout-target="flyout" data-sidebar-resize-target="sidebar">
   <div class="gs-midbar-scroll space-y-5">
-    <div class="flex flex-col items-center text-center">
-      <%# The avatar is edited on the general settings page (shared/_avatar_editor);
-          gs-midbar-avatar is redrawn after an upload (TeamSettingsController#upload_avatar) %>
-      <div id="gs-midbar-avatar" class="flex pb-3">
-        <%= render 'shared/avatar', subject: team, size: :xl %>
-      </div>
-      <% if team.description.present? %>
-        <p class="text-sm text-gray-500"><%= team.description %></p>
-      <% end %>
-    </div>
-
     <%# Team home: the tabs switch the main area; every tab is team data only %>
     <% if active_scope == 'home' %>
       <% items = [

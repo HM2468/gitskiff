@@ -32,8 +32,8 @@ class TeamSettingsController < ApplicationController
   end
 
   # Posted by the avatar editor of the general settings page
-  # (shared/_avatar_editor): a turbo stream redraws the editor, the mid bar's
-  # avatar and the header; an HTML request gets a redirect.
+  # (shared/_avatar_editor): a turbo stream redraws the editor and the
+  # namespace avatar of the header; an HTML request gets a redirect.
   def upload_avatar
     if params[:file].present? && @team.upload_avatar(params[:file])
       respond_to do |format|
@@ -44,7 +44,6 @@ class TeamSettingsController < ApplicationController
               partial: 'shared/avatar_editor',
               locals: { subject: @team, upload_url: team_settings_upload_avatar_path(params[:namespace]) }
             ),
-            turbo_stream.update('gs-midbar-avatar', partial: 'shared/avatar', locals: { subject: @team, size: :xl }),
             turbo_stream.replace(
               'header-namespace-avatar',
               partial: 'layouts/header_namespace_avatar',
