@@ -132,14 +132,19 @@
   /* Single global style for every dropdown TRIGGER caret: one size, one color.
      Apply via remix_icon(:chevron_down, extra_class: 'dropdown-caret ...').
      Call sites must not add their own text-size/color utilities — the
-     utilities layer would beat this class; the one sanctioned override is
-     text-white on filled triggers (.btn-primary). i-qualified so it outranks
-     the 1.4em glyph rules above (same specificity, later in this layer).
-     Collapse/expand chevrons are NOT dropdown carets — leave them alone. */
+     utilities layer would beat this class. Collapse/expand chevrons are NOT
+     dropdown carets — leave them alone. */
   i.dropdown-caret {
     color: var(--color-gray-600);
     font-size: var(--text-dropdown-caret);
     line-height: var(--text-dropdown-caret--line-height);
+  }
+  /* The caret of a filled button (primary, black, danger) takes the button's
+     own ink instead of the gray — white on the dark accents, the dark ink on
+     forest's green and charcoal's acid. A rule in this layer, so it follows
+     the theme where a text-white utility at the call site could not. */
+  .btn:is(.btn-primary, .btn-black, .btn-danger) i.dropdown-caret {
+    color: inherit;
   }
   /* Multi-line fields: the same filled flat base as .form-input (the
      deploy-keys public key box is the reference look); natural height. */
@@ -215,7 +220,13 @@
     transition: transform 0.2s;
   }
   .peer:checked ~ .switch-track { background-color: var(--control-accent); }
-  .peer:checked ~ .switch-track::after { transform: translateX(1rem); }
+  /* The checked knob takes the accent button's ink (white on every dark
+     accent, the dark ink on a light one — forest's green, charcoal's acid,
+     where a white knob would melt into the track) */
+  .peer:checked ~ .switch-track::after {
+    transform: translateX(1rem);
+    background-color: var(--btn-accent-fg);
+  }
   .peer:focus-visible ~ .switch-track {
     outline: 2px solid var(--btn-focus-ring);
     outline-offset: 1px;

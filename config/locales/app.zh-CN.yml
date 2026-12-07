@@ -1138,8 +1138,12 @@ zh-CN:
       theme: 主题
       themes:
         airy: 清爽浅蓝
+        charcoal: 炭黑
         classic: 经典
+        forest: 墨绿
         navy: 深海蓝
+        paper: 暖白
+        sage: 雾绿
       visibility:
         private: 私有
         public: 公开

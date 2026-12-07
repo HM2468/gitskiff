@@ -21,8 +21,9 @@
       prose        Markdown body (.prose) + Mermaid diagrams
       tokens       :root design tokens: colors, control heights, chrome /
                    button / folder / syntax / code / Markdown variables
-      themes       per-theme overrides (navy / airy) + the
-                   code-view palettes scoped to .code-theme
+      themes       per-theme overrides (airy / sage / paper / navy /
+                   forest / charcoal) + the code-view palettes scoped to
+                   .code-theme
       chrome       header bar, icon rail, page container, brand
       forms        inputs, textareas, search boxes, switches, pickers
       dropdown     dropdown trigger / menu / items + elevated surfaces

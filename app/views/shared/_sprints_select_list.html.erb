@@ -44,8 +44,7 @@
 
   <% if trigger == :button %>
     <button type="button" class="btn btn-primary btn-sm" data-action="click->dropdown#toggle">
-      <%# Filled .btn-primary trigger: white caret on the global size %>
-      <%= local_assigns[:trigger_label] %><%= remix_icon(:chevron_down, extra_class: 'ml-1 dropdown-caret text-white') %>
+      <%= local_assigns[:trigger_label] %><%= remix_icon(:chevron_down, extra_class: 'ml-1 dropdown-caret') %>
     </button>
   <% else %>
     <button type="button" class="<%= trigger_class %>" data-action="click->dropdown#toggle">

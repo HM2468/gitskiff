@@ -4,15 +4,25 @@
     tokens, the --input-* form-control family, the --tooltip-* tokens
     (short pill + long-text card) and the folder tokens, never other
     content components. Contrast of every pair is WCAG-checked:
-    text >= 4.5:1, rail icons >= 3:1. */
+    text >= 4.5:1, rail icons >= 3:1.
+
+    The light themes (airy, sage, paper) retint the surfaces and keep the
+    header white; navy darkens the icon rail only; forest and charcoal
+    darken the header bar too. Only those two touch the --app-header-*
+    tokens, and their dark bar needs three more things, all at the end of
+    this file: the brand colors inside #gs-header, the open repository tab
+    (an accent wash instead of the light selected tint) and the rail's dark
+    glass tiles. */
 
 /*  Code view palettes per theme, scoped to .code-theme (blobs/show cards of
     code and Markdown files, so image / binary pages and Markdown elsewhere
     keep the defaults): classic stays GitHub light, airy reads like
-    VS Code Light Modern, navy keeps the VS Code Dark Modern syntax
-    roles on the rail-navy surface (#0f2744, the icon-rail color)
-    instead of near black. Every syntax and text color has >= 4.5:1 on its
-    background. */
+    VS Code Light Modern, sage and paper keep the GitHub light roles and
+    only retint the light surfaces, navy keeps the VS Code Dark Modern
+    syntax roles on the rail-navy surface (#0f2744, the icon-rail color)
+    instead of near black, and the dark-header themes forest and charcoal
+    take the GitHub Dark roles on their own surfaces. Every syntax and text
+    color has >= 4.5:1 on its background. */
 html[data-theme="airy"] .code-theme {
   /* VS Code Light Modern syntax roles */
   --syn-text: #3b3b3b;
@@ -101,6 +111,129 @@ html[data-theme="navy"] .code-theme {
      invert — light pill, navy text; the dark pill would vanish on it */
   --tooltip-tip-bg: #ffffff;
   --tooltip-tip-fg: #0f2744;
+}
+html[data-theme="sage"] .code-theme {
+  /* GitHub light roles on the mist-green surfaces; the line numbers one step
+     darker than classic's so they clear 4.5:1 on the hover and selected
+     cells too, and the selected cell kept light enough for the active
+     line number (the primary blue) to do the same */
+  --code-gutter-fg: #5f6a74;
+  --md-border: #d3ded6;
+  --md-code-bg: #f1f5f2;
+  --md-table-border: #d3ded6;
+  --md-table-stripe: #f4f7f5;
+  --md-copy-hover-bg: #e6eee8;
+  --code-border: #d3ded6;
+  --code-gutter-border: #d3ded6;
+  --code-gutter-active-fg: var(--color-primary);
+  --code-line-hover-bg: #f3f7f4;
+  --code-line-selected-bg: #e6f4ea;
+  --code-indent-guide: #dde6df;
+  --code-header-bg: #f3f7f4;
+  --code-header-hover-bg: #e6eee8;
+}
+html[data-theme="paper"] .code-theme {
+  /* GitHub light roles on the warm surfaces (sage's note on the line
+     numbers and the selected cell applies) */
+  --code-gutter-fg: #5f6a74;
+  --md-border: #e9ded6;
+  --md-code-bg: #f8f0e9;
+  --md-table-border: #e9ded6;
+  --md-table-stripe: #fbf4ee;
+  --md-copy-hover-bg: #f3e9e2;
+  --code-border: #e9ded6;
+  --code-gutter-border: #e9ded6;
+  --code-gutter-active-fg: var(--color-primary);
+  --code-line-hover-bg: #faf3ed;
+  --code-line-selected-bg: #fbf0e6;
+  --code-indent-guide: #ede2da;
+  --code-header-bg: #faf2ec;
+  --code-header-hover-bg: #f3e9e2;
+}
+
+/*  Dark-header themes (forest, charcoal): the GitHub Dark syntax roles and
+    text colors, shared — each theme sets its own surfaces and the ink of its
+    inverted pill in the blocks below. */
+html[data-theme="forest"] .code-theme,
+html[data-theme="charcoal"] .code-theme {
+  --syn-text: #e0e0e0;
+  --syn-keyword: #ff7b72;
+  --syn-function: #d2a8ff;
+  --syn-type: #ffa657;
+  --syn-constant: #79c0ff;
+  --syn-number: #79c0ff;
+  --syn-string: #a5d6ff;
+  --syn-regexp: #7ee787;
+  --syn-attr: #79c0ff;
+  --syn-variable: #ffa657;
+  --syn-tag: #7ee787;
+  --syn-comment: #98a3ad;
+  --syn-heading: #d2a8ff;
+  --syn-muted: #98a3ad;
+  --syn-deleted-fg: #ffa198;
+  --syn-deleted-bg: rgb(248 81 73 / 0.15);
+  --syn-inserted-fg: #7ee787;
+  --syn-inserted-bg: rgb(63 185 80 / 0.15);
+  --md-text: #e0e0e0;
+  --md-heading: #f2f2f2;
+  --md-muted: #9d9d9d;
+  --md-link: #6cb6ff;
+  --md-code-fg: #e0e0e0;
+  --md-code-inline-bg: rgb(110 118 129 / 0.4);
+  --md-copy-fg: #9d9d9d;
+  --md-copy-hover-fg: #f2f2f2;
+  --code-gutter-active-fg: #f2f2f2;
+  --code-header-fg: #f2f2f2;
+  --code-header-fg-muted: #9d9d9d;
+  /* Pills inside the dark editor surface (blob toolbar, Markdown code-copy)
+     invert — light pill; the dark pill would vanish on it */
+  --tooltip-tip-bg: #ffffff;
+}
+html[data-theme="forest"] .code-theme {
+  /* Surfaces take the rail green (#062320); the header bar and the Markdown
+     code blocks sit one step lighter, table stripes and hover rows a step
+     further, and the selected line's number cell is the header's hover step */
+  --md-border: #1c4a41;
+  --md-code-bg: #082a25;
+  --md-table-border: #1c4a41;
+  --md-table-bg: #082a25;
+  --md-table-stripe: #0a302a;
+  --md-copy-hover-bg: #0e3a33;
+  --code-bg: #062320;
+  --code-border: #16443c;
+  --code-gutter-bg: #062320;
+  --code-gutter-fg: #8fa39b;
+  --code-gutter-border: #16443c;
+  --code-line-hover-bg: #0c322c;
+  --code-line-selected-bg: #0e3a33;
+  --code-indent-guide: #1c4a41;
+  --code-selection: #1d5a4a;
+  --code-header-bg: #082a25;
+  --code-header-hover-bg: #0e3a33;
+  --tooltip-tip-fg: #062320;
+}
+html[data-theme="charcoal"] .code-theme {
+  /* Surfaces take the charcoal (#0f0f0f); the header bar and the Markdown
+     code blocks sit on graphite, hover rows a step further, and the selected
+     line's number cell carries the rail's acid tint */
+  --md-border: #2c2c2c;
+  --md-code-bg: #1a1a1a;
+  --md-table-border: #2c2c2c;
+  --md-table-bg: #141414;
+  --md-table-stripe: #1a1a1a;
+  --md-copy-hover-bg: #262626;
+  --code-bg: #0f0f0f;
+  --code-border: #282828;
+  --code-gutter-bg: #0f0f0f;
+  --code-gutter-fg: #8c8c8c;
+  --code-gutter-border: #242424;
+  --code-line-hover-bg: #191919;
+  --code-line-selected-bg: #282c0e;
+  --code-indent-guide: #2a2a2a;
+  --code-selection: #4a5215;
+  --code-header-bg: #1c1c1c;
+  --code-header-hover-bg: #262626;
+  --tooltip-tip-fg: #0f0f0f;
 }
 
 html[data-theme="navy"] {
@@ -202,4 +335,241 @@ html[data-theme="airy"] {
   /* Tooltips: steel-blue pill (airy's cool family, clearly lighter than the
      charcoal classic pill) */
   --tooltip-tip-bg: #33517c;
+}
+
+html[data-theme="sage"] {
+  --repo-folder-icon: #4185df;
+  --kb-folder-icon: #c9741a;
+  --kb-folder-name: #1B412D;
+  /* Accent buttons, the tint counters and tooltips take the forest green;
+     neutral surfaces take the mist tint */
+  --btn-accent-bg: #1B412D;
+  --btn-accent-hover-bg: #153322;
+  --btn-black-bg: #1B412D;
+  --btn-black-hover-bg: #153322;
+  --btn-secondary-hover-bg: #f1f6f2;
+  --btn-outline-hover-bg: #f1f6f2;
+  --btn-subtle-bg: #e6eee8;
+  --btn-subtle-hover-bg: #d8e4dc;
+  --btn-tint-bg: #dcebe0;
+  --btn-tint-hover-bg: #cde0d4;
+  --btn-tint-fg: #1B412D;
+  --btn-ghost-hover-bg: #e6eee8;
+  --btn-icon-hover-bg: #e6eee8;
+  --input-bg: #e3ebe5;
+  --input-hover-bg: #d6e1da;
+  --input-focus-ring: #d7e9dc;
+  --input-disabled-bg: #f3f7f4;
+  --app-canvas-bg: #eef4f0;
+  --app-content-bg: #eef4f0;
+  --app-panel-border: #ccdacf;
+  --app-sidebar-bg: #dde7df;
+  --app-midbar-bg: #ffffff;
+  --app-nav-hover-bg: #e2ebe5;
+  /* The bright green (#47C86D) only tints the rail — it is 1.7:1 off the
+     light surfaces, so it never carries ink there; rail ink is the forest
+     green's dimmer cousin, the selected item the forest green itself */
+  --app-rail-tint: #47C86D;
+  --app-rail-fg: #3c6750;
+  --app-rail-hover-bg: rgb(255 255 255 / 0.8);
+  --app-rail-hover-fg: #1B412D;
+  --app-rail-selected-bg: color-mix(in srgb, #1B412D 12%, transparent);
+  --app-rail-selected-fg: #1B412D;
+  --tooltip-tip-bg: #1B412D;
+}
+
+html[data-theme="paper"] {
+  /* The ink is the accent, the selected rail item and the tooltip pill;
+     warm grays take the neutral surfaces. The canvas sits one step deeper
+     than the warm white so white cards still stand off it (the white itself
+     is only 1.05:1 off a card). Folder tokens stay classic */
+  --btn-accent-bg: #190300;
+  --btn-accent-hover-bg: #3b2a24;
+  --btn-black-bg: #190300;
+  --btn-black-hover-bg: #3b2a24;
+  --btn-secondary-hover-bg: #fbf3ed;
+  --btn-outline-hover-bg: #fbf3ed;
+  --btn-subtle-bg: #f3e9e2;
+  --btn-subtle-hover-bg: #eadcd2;
+  --btn-tint-bg: #f6ece5;
+  --btn-tint-hover-bg: #ecdfd5;
+  --btn-tint-fg: #190300;
+  --btn-ghost-hover-bg: #f3e9e2;
+  --btn-icon-hover-bg: #f3e9e2;
+  --input-bg: #f3e9e2;
+  --input-hover-bg: #eadcd2;
+  --input-focus-ring: #fbe4d6;
+  --input-disabled-bg: #fbf5f0;
+  --app-canvas-bg: #fbf2ea;
+  --app-content-bg: #fbf2ea;
+  --app-panel-border: #e8ddd5;
+  --app-sidebar-bg: #fff8f2;
+  --app-midbar-bg: #ffffff;
+  --app-nav-hover-bg: #f3e9e2;
+  --app-rail-tint: #190300;
+  --app-rail-fg: #685b54;
+  --app-rail-hover-bg: rgb(255 255 255 / 0.8);
+  --app-rail-hover-fg: #190300;
+  --app-rail-selected-bg: color-mix(in srgb, #190300 10%, transparent);
+  --app-rail-selected-fg: #190300;
+  --tooltip-tip-bg: #190300;
+}
+
+/*  Forest (deep green #062320, silver #B4B9B4, green #58B04B): a dark green
+    header bar and icon rail around the light content. The accent buttons
+    take the green with the deep green as their ink (white is only 3:1 off
+    it), and where the accent is ink on light ground (the secondary outline)
+    it takes the green's dark step (#2f7d3b). Header and rail ink is the
+    silver, links and the selected tile the light green step (#8fe07f — the
+    green itself is 3:1 off the deep green). */
+html[data-theme="forest"] {
+  --repo-folder-icon: #3a6ea5;
+  --repo-folder-row-name: #1c3a33;
+  --kb-folder-icon: #c2721b;
+  --kb-folder-name: #1c3a33;
+  --btn-accent-bg: #58B04B;
+  --btn-accent-hover-bg: #6cc25e;
+  --btn-accent-fg: #062320;
+  --btn-secondary-border: #2f7d3b;
+  --btn-secondary-fg: #2f7d3b;
+  --btn-secondary-hover-bg: #f3f7f5;
+  --btn-outline-hover-bg: #f3f7f5;
+  --btn-subtle-bg: #e6eee9;
+  --btn-subtle-hover-bg: #d8e4de;
+  --btn-tint-bg: #e1f0dc;
+  --btn-tint-hover-bg: #d1e8ca;
+  --btn-tint-fg: #1d5a26;
+  --btn-ghost-hover-bg: #e6eee9;
+  --btn-icon-hover-bg: #e6eee9;
+  --btn-black-bg: #062320;
+  --btn-black-hover-bg: #0e3a33;
+  --input-bg: #e4ece8;
+  --input-hover-bg: #d7e3dd;
+  --input-focus-ring: #d9eed3;
+  --input-disabled-bg: #f3f7f5;
+  --app-canvas-bg: #f4f8f6;
+  --app-content-bg: #f4f8f6;
+  --app-panel-border: #d6e0db;
+  --app-sidebar-bg: #062320;
+  --app-midbar-bg: #ffffff;
+  --app-nav-hover-bg: #e8efeb;
+  --app-rail-tint: #58B04B;
+  --app-rail-fg: rgb(180 185 180 / 0.8);
+  --app-rail-hover-bg: rgb(255 255 255 / 0.14);
+  --app-rail-hover-fg: #ffffff;
+  --app-rail-selected-bg: rgb(88 176 75 / 0.24);
+  --app-rail-selected-fg: #8fe07f;
+  /* Header bar: the rail green, silver ink; hover and control fills are the
+     green's lighter steps; the open repository tab's accent wash (the end
+     of this file) is mixed here, as a custom property, so a browser without
+     color-mix drops it instead of painting the tab in the solid ink */
+  --app-header-active-tab-bg: color-mix(in srgb, #8fe07f 18%, transparent);
+  --app-header-active-tab-edge: color-mix(in srgb, #8fe07f 45%, transparent);
+  --app-header-bg: #062320;
+  --app-header-border: #0b2f2a;
+  --app-header-fg: #f2f5f3;
+  --app-header-fg-muted: #b4b9b4;
+  --app-header-fg-faint: #84908a;
+  --app-header-link-hover: #8fe07f;
+  --app-header-control-fg: #c9d1cd;
+  --app-header-hover-bg: #0e3a33;
+  --app-header-control-bg: #16453c;
+  --app-header-control-hover-bg: #1b5247;
+  /* Tooltips: a green one step up from the bar (like navy's), lifted off
+     the dark chrome with a light green edge and a drop shadow */
+  --tooltip-tip-bg: #0e3a33;
+  --tooltip-tip-shadow: 0 0 0 1px #4f8c7d, 0 4px 12px rgb(2 12 10 / 0.4);
+}
+
+/*  Charcoal (charcoal #0F0F0F, graphite #282828, acid yellow-green #E1FD09):
+    the header bar and rail in charcoal, graphite steps for hover and control
+    fills, the acid for links and the selected tile. The accent buttons take
+    the acid with charcoal as their ink (white is 1.15:1 off it); where the
+    accent is ink on light ground (the secondary outline, the tint counters)
+    it takes the acid's olive step (#414c08). */
+html[data-theme="charcoal"] {
+  --repo-folder-icon: #3a6ea5;
+  --kb-folder-icon: #c2721b;
+  --btn-accent-bg: #e1fd09;
+  --btn-accent-hover-bg: #d4ec0c;
+  --btn-accent-fg: #0F0F0F;
+  --btn-secondary-border: #414c08;
+  --btn-secondary-fg: #414c08;
+  --btn-secondary-hover-bg: #f4f4f4;
+  --btn-outline-hover-bg: #f4f4f4;
+  --btn-subtle-bg: #ececec;
+  --btn-subtle-hover-bg: #e0e0e0;
+  --btn-tint-bg: #f4f8d6;
+  --btn-tint-hover-bg: #e9f1b8;
+  --btn-tint-fg: #414c08;
+  --btn-ghost-hover-bg: #ececec;
+  --btn-icon-hover-bg: #ececec;
+  --btn-black-bg: #0F0F0F;
+  --btn-black-hover-bg: #282828;
+  --input-bg: #ececec;
+  --input-hover-bg: #e1e1e1;
+  --input-focus-ring: #f0f5cd;
+  --input-disabled-bg: #f7f7f7;
+  --app-canvas-bg: #f6f6f6;
+  --app-content-bg: #f6f6f6;
+  --app-panel-border: #d8d8d8;
+  --app-sidebar-bg: #0F0F0F;
+  --app-midbar-bg: #ffffff;
+  --app-nav-hover-bg: #ececec;
+  --app-rail-tint: #E1FD09;
+  --app-rail-fg: rgb(255 255 255 / 0.72);
+  --app-rail-hover-bg: rgb(255 255 255 / 0.14);
+  --app-rail-hover-fg: #ffffff;
+  --app-rail-selected-bg: rgb(225 253 9 / 0.18);
+  --app-rail-selected-fg: #E1FD09;
+  /* Header bar: charcoal, light gray ink, the acid for links and the open
+     repository tab's accent wash (forest's comment above) */
+  --app-header-active-tab-bg: color-mix(in srgb, #E1FD09 18%, transparent);
+  --app-header-active-tab-edge: color-mix(in srgb, #E1FD09 45%, transparent);
+  --app-header-bg: #0F0F0F;
+  --app-header-border: #282828;
+  --app-header-fg: #f2f2f2;
+  --app-header-fg-muted: #b8b8b8;
+  --app-header-fg-faint: #8a8a8a;
+  --app-header-link-hover: #E1FD09;
+  --app-header-control-fg: #c4c4c4;
+  --app-header-hover-bg: #282828;
+  --app-header-control-bg: #333333;
+  --app-header-control-hover-bg: #404040;
+  /* Tooltips: the graphite step with a bright edge and a drop shadow —
+     the charcoal itself would read as a hole cut in the page */
+  --tooltip-tip-bg: #282828;
+  --tooltip-tip-shadow: 0 0 0 1px rgb(255 255 255 / 0.45), 0 4px 12px rgb(0 0 0 / 0.45);
+}
+
+/*  The rail's frosted-glass tiles on the forest and charcoal rails: the same
+    dark glass as navy's (rule above) */
+html[data-theme="forest"] #gs-namespace-sidebar .glass-card,
+html[data-theme="charcoal"] #gs-namespace-sidebar .glass-card {
+  --glass-bg: rgb(255 255 255 / 0.08);
+  --glass-top-edge: rgb(255 255 255 / 0.14);
+  --glass-frame: rgb(255 255 255 / 0.08);
+}
+
+/*  Dark header bars (forest, charcoal). The brand wordmark's blue is 1.6:1
+    off the dark bar, so inside the bar it takes light steps of its own two
+    colors — scoped like the inverted pills above: auth and landing pages
+    keep the brand on light ground. The open repository tab, which on a
+    light bar wears the shared selected tint, takes a wash of the theme's
+    accent in the header's link ink instead: the light tint would read as
+    a white blob on the dark bar, and the tint's blue count pill is only
+    3.2:1 off it. The wash and its hairline are the theme blocks' own
+    --app-header-active-tab-* variables. */
+html:is([data-theme="forest"], [data-theme="charcoal"]) #gs-header {
+  --brand-git-color: #6ea8ff;
+  --brand-skiff-gradient: linear-gradient(135deg, #6ea8ff 0%, #ff8a5c 100%);
+}
+html:is([data-theme="forest"], [data-theme="charcoal"]) #gs-header .repo-nav-tab-active,
+html:is([data-theme="forest"], [data-theme="charcoal"]) #gs-header .repo-nav-tab-active:hover {
+  color: var(--app-header-link-hover);
+  background-color: var(--app-header-active-tab-bg);
+  box-shadow: inset 0 0 0 1px var(--app-header-active-tab-edge);
+}
+html:is([data-theme="forest"], [data-theme="charcoal"]) #gs-header .repo-nav-tab-active .repo-nav-tab-count {
+  color: var(--app-header-link-hover);
 }

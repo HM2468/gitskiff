@@ -118,10 +118,11 @@ a.repo-tree-file.is-selected span { color: inherit; }
 /* Theme menu preview: a miniature of the chrome itself — header bar across
    the top, icon rail below it on the left, canvas on the right — the three
    surfaces a theme retunes, so each option previews its own look (navy =
-   dark rail, airy = blue cast, classic = neutral). 20px with a 27% header
-   and 36% rail keeps the zones readable; airy's ramp is nudged to its
-   selected blue so the cast still reads at this size next to classic's
-   neutral gray. */
+   dark rail, airy = blue cast, sage = mist green, paper = warm white,
+   forest and charcoal = dark rail and header, classic = neutral). 20px with
+   a 27% header and 36% rail keeps the zones readable; airy's ramp is nudged
+   to its selected blue so the cast still reads at this size next to
+   classic's neutral gray. */
 .theme-swatch {
   --swatch-header: #ffffff;
   flex-shrink: 0;
@@ -135,10 +136,15 @@ a.repo-tree-file.is-selected span { color: inherit; }
 }
 /* The rail swatch is the phase tint the rail gets (the rail tint mixed into
    the theme's rail tone, shell.css), so the preview matches what switching
-   to the theme shows; navy's tint is invisible on its navy */
+   to the theme shows; navy's tint is invisible on its navy; forest and
+   charcoal darken the header strip too */
 .theme-swatch[data-swatch="classic"] { --swatch-rail: color-mix(in srgb, var(--color-primary) 12%, #eef1f4); --swatch-canvas: #ffffff; }
 .theme-swatch[data-swatch="navy"]    { --swatch-rail: #0f2744; --swatch-canvas: #f4f7fb; }
 .theme-swatch[data-swatch="airy"]    { --swatch-rail: color-mix(in srgb, var(--color-primary) 12%, #e9effa); --swatch-canvas: #eef4fd; }
+.theme-swatch[data-swatch="sage"]    { --swatch-rail: color-mix(in srgb, #47C86D 12%, #dde7df); --swatch-canvas: #eef4f0; }
+.theme-swatch[data-swatch="paper"]   { --swatch-rail: color-mix(in srgb, #190300 12%, #fff8f2); --swatch-canvas: #fbf2ea; }
+.theme-swatch[data-swatch="forest"]   { --swatch-header: #062320; --swatch-rail: color-mix(in srgb, #58B04B 12%, #062320); --swatch-canvas: #f4f8f6; }
+.theme-swatch[data-swatch="charcoal"] { --swatch-header: #0f0f0f; --swatch-rail: color-mix(in srgb, #E1FD09 12%, #0f0f0f); --swatch-canvas: #f6f6f6; }
 
 /* Theme switches recolor the chrome smoothly */
 #gs-header,

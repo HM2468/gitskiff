@@ -55,10 +55,19 @@
   --brand-git-color: #1e3a6e;
   --brand-skiff-gradient: linear-gradient(135deg, #1e3a6e 0%, #e8440a 100%);
   /* Buttons (.btn-* / .btn-icon-* variants). Classic = the pre-theme look;
-     danger stays semantic (--color-danger) in every theme. */
+     danger stays semantic (--color-danger, --btn-danger-fg) in every theme.
+     --btn-accent-fg is the ink on the accent: a theme with a light accent
+     (forest, charcoal) makes it dark, and everything that sits on the accent
+     (the primary button, the checked switch's knob, a filled trigger's
+     caret) follows it — never a literal white. */
   --btn-accent-bg: var(--color-primary);
   --btn-accent-hover-bg: var(--color-primary-hover);
   --btn-accent-fg: #ffffff;
+  /* The accent as an outline and ink on light ground (btn-secondary): the
+     accent itself while it is dark enough to be text; forest's and
+     charcoal's light accents swap it for their dark ink step */
+  --btn-secondary-border: var(--btn-accent-bg);
+  --btn-secondary-fg: var(--btn-accent-bg);
   --btn-secondary-bg: #ffffff;
   --btn-secondary-hover-bg: var(--color-gray-50);
   --btn-outline-bg: #ffffff;
@@ -84,6 +93,9 @@
   --btn-icon-outline-hover-border: var(--color-gray-300);
   --btn-icon-outline-fg: var(--color-gray-600);
   --btn-icon-strong-fg: var(--color-gray-700);
+  /* Danger keeps its white ink in every theme (--btn-accent-fg goes dark on
+     forest's and charcoal's light accents; danger's red never does) */
+  --btn-danger-fg: #ffffff;
   --btn-danger-hover-bg: var(--color-red-50);
   --btn-danger-hover-border: var(--color-red-200);
   --btn-focus-ring: var(--color-primary);
@@ -167,9 +179,9 @@
   --md-copy-hover-bg: #eaeef2;
   /* Tooltips (modules/tooltips.css): one pill for short hints and
      long-text cards. The pill is dark over light ground in every theme; the
-     dark editor surface (.code-theme, navy) inverts it there via
-     themes.css, and the navy theme lifts it off its dark rail with
-     a light edge + shadow (none here). */
+     dark editor surface (.code-theme, the dark themes) inverts it there via
+     themes.css, and the dark-chrome themes (navy, forest, charcoal) lift it
+     off their dark bars with a light edge + shadow (none here). */
   --tooltip-tip-bg: var(--color-gray-900);
   --tooltip-tip-fg: #ffffff;
   --tooltip-tip-shadow: none;

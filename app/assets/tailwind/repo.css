@@ -7,7 +7,9 @@
     hue, so the open tab stands off the bar and from any hovered one (the
     underline, .tab-active in shared.css, stays with tabs inside the
     content). Idle and hover read the header's tokens (tokens.css
-    --app-header-*); the selected tint is semantic, the same in every theme.
+    --app-header-*); the selected tint is semantic, the same in every theme
+    but the dark header bars (forest, charcoal), where themes.css swaps it
+    for an accent wash.
     The list keeps a half-rem of air above and below the pills, and the hit
     area of each pill spans it, so the row is the same below xl — where the
     tabs have a row of their own under the identity (.gs-header-grid) — and
@@ -261,8 +263,9 @@
   border-radius: 6px 6px 0 0;
 }
 .code-view-header a.code-view-sha { color: var(--color-primary); }
-/* Navy's dark code header needs the lighter link (the md-link step) */
-html[data-theme="navy"] .code-view-header a.code-view-sha { color: #4daafc; }
+/* The dark code headers (navy, forest, charcoal) need the lighter link:
+   the palette's own md-link step (themes.css, scoped to .code-theme) */
+html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) .code-theme .code-view-header a.code-view-sha { color: var(--md-link); }
 .code-view-header .btn-icon[aria-pressed="true"] {
   color: var(--code-header-fg);
   background-color: var(--code-header-hover-bg);

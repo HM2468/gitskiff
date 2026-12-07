@@ -112,8 +112,7 @@
                         <%= 'disabled' unless mergeable %>
                         class="btn btn-md btn-primary btn-split-end"
                         data-action="click->dropdown#toggle">
-                  <%# Filled .btn-primary trigger: white caret (dimmed with the button when disabled) %>
-                  <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret text-white') %>
+                  <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
                 <div class="dropdown-menu left-0 top-full hidden dropdown-menu-w-lg" data-dropdown-target="menu">
                   <% merge_options.each do |label, value| %>

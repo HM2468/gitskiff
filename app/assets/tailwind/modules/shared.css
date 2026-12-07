@@ -19,7 +19,7 @@
       rail's ground (modules/shell.css). .phase-<phase> supplies
       --phase-color, or the surface sets its own. The tint is mixed into
       --tint-surface, the input surface unless a chrome surface sets its own
-      tone (the navy rail). --phase-ink is that hue darkened toward gray-900:
+      tone (the dark rails). --phase-ink is that hue darkened toward gray-900:
       at least 5:1 on the tint and on the count pill (the tint one step
       deeper) for every phase, in every theme */
   .phase-tint,
@@ -77,7 +77,7 @@
       corners the frame follows and a soft drop shadow. All edges are box
       shadows, so the card keeps its size and its text stays flush with the
       column header. A dark surface retints the glass through the --glass-*
-      variables set on the card (the navy rail, themes.css); the hover lift
+      variables set on the card (the dark rails, themes.css); the hover lift
       is drawn for light surfaces only. The padding stays in the markup
       (px-3.5 keeps the text flush with the band); the meta text (gray-600)
       keeps >= 4.5:1 on the glass in every theme */

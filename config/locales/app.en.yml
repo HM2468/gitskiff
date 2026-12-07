@@ -1236,8 +1236,12 @@ en:
       theme: Theme
       themes:
         airy: Airy blue
+        charcoal: Charcoal
         classic: Classic
+        forest: Forest green
         navy: Navy
+        paper: Paper white
+        sage: Sage green
       visibility:
         private: Private
         public: Public

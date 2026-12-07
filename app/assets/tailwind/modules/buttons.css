@@ -34,8 +34,8 @@
   .btn-primary:hover:not(:disabled) { background-color: var(--btn-accent-hover-bg); }
   .btn-secondary {
     background-color: var(--btn-secondary-bg);
-    border-color: var(--btn-accent-bg);
-    color: var(--btn-accent-bg);
+    border-color: var(--btn-secondary-border);
+    color: var(--btn-secondary-fg);
   }
   .btn-secondary:hover:not(:disabled) { background-color: var(--btn-secondary-hover-bg); }
   .btn-outline {
@@ -56,7 +56,7 @@
     color: var(--btn-black-fg);
   }
   .btn-black:hover:not(:disabled) { background-color: var(--btn-black-hover-bg); border-color: var(--btn-black-hover-bg); }
-  .btn-danger   { background-color: var(--color-danger); color: var(--btn-accent-fg); }
+  .btn-danger   { background-color: var(--color-danger); color: var(--btn-danger-fg); }
   .btn-danger:hover:not(:disabled) { background-color: var(--color-danger-hover); }
   .btn-danger-outline {
     background-color: var(--btn-secondary-bg);

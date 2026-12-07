@@ -8,8 +8,7 @@
           class="btn btn-<%= variant %> btn-<%= local_assigns.fetch(:size, :sm) %>"
           data-action="click->dropdown#toggle">
     <span><%= t('knowledge_base.tree.new') %></span>
-    <%# White caret on the primary variant; secondary keeps the default gray %>
-    <%= remix_icon(:chevron_down, extra_class: "dropdown-caret #{'text-white' if variant == :primary}") %>
+    <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
   </button>
   <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
     <button type="button" class="dropdown-item w-full text-left"

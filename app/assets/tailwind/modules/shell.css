@@ -191,8 +191,9 @@ body:has(> .gs-app-shell) > .gs-app-shell {
 /*  The icon rail is a phase tint (.phase-tint, shared.css): the rail tint
     color (--app-rail-tint, the primary) mixed into the theme's rail tone
     (--app-sidebar-bg), so the rail reads as one of the sprint board's
-    columns, with frosted-glass tiles for items. Dark rails (navy) keep
-    their tone — the tint mixes into it, and themes.css retints the glass. */
+    columns, with frosted-glass tiles for items. Dark rails (navy, forest,
+    charcoal) keep their tone — the tint mixes into it, and themes.css
+    retints the glass. */
 #gs-namespace-sidebar {
   --phase-color: var(--app-rail-tint);
   --tint-surface: var(--app-sidebar-bg);
