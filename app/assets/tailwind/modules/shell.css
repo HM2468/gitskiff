@@ -418,17 +418,13 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
   transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/*  The rows' icons and counts are a step quieter than their labels, the
-     captions of a section too; a hovered or selected row has them follow its
-     ink. An alert row (a count to act on) keeps the danger color while it is
-     idle. The ring is the selected ink: it is the one that clears the card
-     in every theme. */
-#gs-flyout-menu .flyout-menu-tab :is(.flyout-menu-tab-icon, .flyout-menu-tab-count),
-#gs-flyout-menu .flyout-menu-caption {
+/*  The rows' icons and counts are a step quieter than their labels; a hovered
+     or selected row has them follow its ink. An alert row (a count to act on)
+     keeps the danger color while it is idle. The ring is the selected ink: it
+     is the one that clears the card in every theme. The card holds rows only —
+     lists that used to be told apart by a caption are a gap apart. */
+#gs-flyout-menu .flyout-menu-tab :is(.flyout-menu-tab-icon, .flyout-menu-tab-count) {
   color: var(--app-flyout-menu-fg-muted);
-}
-#gs-flyout-menu .flyout-menu-meter {
-  background-color: color-mix(in srgb, var(--app-flyout-menu-fg) 10%, transparent);
 }
 #gs-flyout-menu .flyout-menu-tab.is-alert :is(.flyout-menu-tab-icon, .flyout-menu-tab-count) {
   color: var(--app-flyout-menu-danger);

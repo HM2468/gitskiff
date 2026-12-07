@@ -11,15 +11,14 @@
 
 <%= render 'shared/flyout_menu_nav', items: filter_items, active_sub: (active_repo.nil? ? @inbox.filter : nil) %>
 
+<%# The repositories with unread threads: a second list, a gap below the
+    filters; the caption it used to carry is the navigation's accessible name %>
 <% if @repo_counts.any? %>
-  <section>
-    <h3 class="flyout-menu-caption"><%= t('inbox.by_repo') %></h3>
-    <%= render 'shared/flyout_menu_nav', active_sub: active_repo,
-          items: @repo_counts.map { |repo, count|
-            key = repo ? repo.id.to_s : EventBus::InboxService::NO_REPO
-            { sub: key, icon: (repo ? :repo : :notification), count: count,
-              label: (repo ? repo.name_with_namespace : t('inbox.no_repo')),
-              path: user_home_path(current_user.username, **base_params, repo: key) }
-          } %>
-  </section>
+  <%= render 'shared/flyout_menu_nav', active_sub: active_repo, aria_label: t('inbox.by_repo'),
+        items: @repo_counts.map { |repo, count|
+          key = repo ? repo.id.to_s : EventBus::InboxService::NO_REPO
+          { sub: key, icon: (repo ? :repo : :notification), count: count,
+            label: (repo ? repo.name_with_namespace : t('inbox.no_repo')),
+            path: user_home_path(current_user.username, **base_params, repo: key) }
+        } %>
 <% end %>

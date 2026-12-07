@@ -128,12 +128,19 @@ selected wash, a lit top edge, a hairline frame), without an indicator pill;
 a hover lays the rail's hover wash over the row. Icons and counts are a
 muted step and follow the row's ink once it is hovered or selected; a row
 with something to act on (`alert:`) keeps the danger color while it is idle.
-Rows come from `shared/_flyout_menu_nav` (`flyout-menu-tab-icon`,
-`flyout-menu-tab-count`, `flyout-menu-caption`, `flyout-menu-meter` in
-`navigation.css` carry the colors — no color utility inside the menu). The
-side panels of the repository pages (settings, insights) are not the flyout
-menu: they keep their white look (`--app-side-panel-bg`) and their own
-markup.
+Rows come from `shared/_flyout_menu_nav` (`flyout-menu-tab-icon` and
+`flyout-menu-tab-count` in `navigation.css` carry the colors — no color
+utility inside the menu).
+
+**A layout menu holds tabs only.** No caption, group heading or any other
+text that is not a tab — in the flyout menu as in the side panels of the
+repository pages. Lists that were told apart by a caption sit a gap apart
+(the manual's groups, the inbox filters and its repositories, the members
+overview's status and role rows, the repository settings groups), and the
+caption's wording stays with the list as its navigation's accessible name
+(`aria_label:` of the partial). The side panels of the repository pages
+(settings, insights) are not the flyout menu: they keep their white look
+(`--app-side-panel-bg`) and their own markup.
 
 ### View directories
 

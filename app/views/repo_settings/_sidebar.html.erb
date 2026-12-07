@@ -1,5 +1,6 @@
 <%# Settings flyout-menu navigation. Every page is Repo Admin and above
-    (RepoPolicy#setting!), so one gate shows or hides the whole menu. %>
+    (RepoPolicy#setting!), so one gate shows or hides the whole menu. The menu
+    holds tabs only: the groups are told apart by a gap, not by a caption. %>
 <aside class="gs-sidebar-panel relative z-20 m-2 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6">
   <% can_setting = can?(current_user, :setting, @repo) %>
   <%# Job bindings: team repos only; the integrations themselves live in Team Settings %>
@@ -44,14 +45,9 @@
       <% end %>
     </li>
 
-    <li class="pt-3 pb-1">
-      <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
-        <%= t('repos.settings.nav.group_code') %>
-      </p>
-    </li>
-
-    <%# Push Rules %>
-    <li>
+    <%# Push Rules (the first row of the code group: a gap above keeps the
+        groups apart without a caption) %>
+    <li class="pt-3">
       <%= link_to repo_settings_push_rules_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:rules) do %>
         <%= svg_icon(:repo_push) %>
@@ -77,14 +73,8 @@
       <% end %>
     </li>
 
-    <li class="pt-3 pb-1">
-      <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
-        <%= t('repos.settings.nav.group_integrations') %>
-      </p>
-    </li>
-
-    <%# Deploy Keys %>
-    <li>
+    <%# Deploy Keys (the first row of the integrations group, a gap above) %>
+    <li class="pt-3">
       <%= link_to repo_settings_deploy_keys_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:deploy_keys) do %>
         <%= remix_icon(:key, extra_class: 'text-base') %>

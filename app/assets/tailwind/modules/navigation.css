@@ -51,8 +51,8 @@
       retints them from the --app-flyout-menu-* tokens, which follow the
       theme. The icon is muted until the row is hovered or selected; the count
       sits at the row's end; a row with something to act on (alert:) colors
-      both; a section's caption heads a list; the meter under a caption (the
-      members overview's role split) has a faint track of the menu's ink. */
+      both. A menu holds rows only — no caption or other text that is not a
+      tab (lists that used to be told apart by captions are a gap apart). */
   .flyout-menu-tab-icon {
     @apply flex w-5 flex-shrink-0 items-center justify-center text-center text-lg leading-none;
     color: var(--color-gray-400);
@@ -67,14 +67,6 @@
   .flyout-menu-tab.is-alert .flyout-menu-tab-count {
     color: var(--color-red-600);
     font-weight: 500;
-  }
-  .flyout-menu-caption {
-    @apply mb-2 text-xs font-semibold uppercase tracking-wide;
-    color: var(--color-gray-400);
-  }
-  .flyout-menu-meter {
-    @apply mb-3 flex h-2 w-full overflow-hidden rounded-full;
-    background-color: color-mix(in srgb, var(--color-gray-400) 25%, transparent);
   }
 
   /*  Code page tabs: the horizontal bar over the compare / commits /

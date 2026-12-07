@@ -2347,8 +2347,6 @@ zh-CN:
         danger_zone: 危险操作
         deploy_keys: 部署公钥
         features: 功能开关
-        group_code: 代码管理
-        group_integrations: 集成
         members: 成员管理
         readonly_files: 只读文件
         rules: 推送规则

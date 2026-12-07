@@ -2586,8 +2586,6 @@ en:
         danger_zone: Danger Zone
         deploy_keys: Deploy Keys
         features: Feature Toggles
-        group_code: Code
-        group_integrations: Integrations
         members: Members
         readonly_files: Readonly Files
         rules: Push Rules

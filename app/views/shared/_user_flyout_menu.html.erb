@@ -41,16 +41,16 @@
         <%= render 'shared/flyout_menu_nav', items: items, active_sub: @api_tag || 'overview' %>
 
       <% elsif flyout_menu_scope == 'manual' && @manual_page %>
-        <%# The manual's table of contents: its groups and pages (Manual) %>
+        <%# The manual's table of contents: its groups and pages (Manual). A
+            group is one list, a gap away from the next; its name is the
+            navigation's accessible name, not a caption %>
         <% Manual::GROUPS.each do |group| %>
-          <section>
-            <h3 class="flyout-menu-caption"><%= t("manuals.groups.#{group[:group]}") %></h3>
-            <%= render 'shared/flyout_menu_nav', active_sub: @manual_page[:key].to_s,
-                  items: group[:pages].map { |page|
-                    { sub: page[:key].to_s, icon: page[:icon], label: t("manuals.#{page[:key]}.title"),
-                      path: user_home_manual_path(user.username, doc: page[:key]) }
-                  } %>
-          </section>
+          <%= render 'shared/flyout_menu_nav', active_sub: @manual_page[:key].to_s,
+                aria_label: t("manuals.groups.#{group[:group]}"),
+                items: group[:pages].map { |page|
+                  { sub: page[:key].to_s, icon: page[:icon], label: t("manuals.#{page[:key]}.title"),
+                    path: user_home_manual_path(user.username, doc: page[:key]) }
+                } %>
         <% end %>
 
       <% end %>
