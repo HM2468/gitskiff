@@ -41,12 +41,16 @@ import { Controller } from "@hotwired/stimulus"
 //     namespace (the rail) and by the rail tile the row's navigation sits
 //     under (the lists of the My resources tile share one navigation), so
 //     another namespace, another navigation or a page loaded afresh never
-//     animates.
+//     animates;
+//   - as a flyout the menu is a card beside the selected rail tile, only as
+//     tall as its rows (place): it follows the tile, and moves up when its
+//     rows would run past the shell's bottom edge.
 const OPEN_DELAY = 80         // hover intent
 const CLOSE_DELAY = 250       // grace after the pointer leaves
 const SLIDE_MS = 220          // the highlights' glide (modules/shell.css)
 const VISIT_WINDOW = 10_000   // a glide only follows a Turbo visit of the last moments
 const STORAGE_KEY = "gitskiff:flyout-menu-slide"
+const CARD_MARGIN = 8         // the card's distance from the shell's top and bottom edges
 // The shell.css media query that makes the menu a flyout (the in-flow menu of
 // the other screens scrolls like any pane)
 const FLYOUT = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)")
@@ -116,6 +120,17 @@ export default class extends Controller {
     this.start(atOnce)
     if (this.pointerIn && !atOnce) this.openTimer = setTimeout(() => this.open(), OPEN_DELAY)
     this.remember()
+
+    // The card follows its rows: a menu widened or narrowed by its handle
+    // (its rows wrap), a shell that changes size, or a pointer type or width
+    // that turns the flyout on or off places it again
+    this.onResize = () => this.place()
+    if (typeof ResizeObserver === "function") {
+      this.observer = new ResizeObserver(this.onResize)
+      this.observer.observe(this.menu)
+      this.observer.observe(this.element)
+    }
+    FLYOUT.addEventListener("change", this.onResize)
   }
 
   disconnect() {
@@ -123,6 +138,8 @@ export default class extends Controller {
     menus.delete(this)
     this.clearTimers()
     clearTimeout(this.slideTimer)
+    this.observer?.disconnect()
+    FLYOUT.removeEventListener("change", this.onResize)
     this.element.removeEventListener("focusin", this.onFocusIn)
     this.element.removeEventListener("focusout", this.onFocusOut)
     this.element.removeEventListener("keydown", this.onKey)
@@ -176,6 +193,7 @@ export default class extends Controller {
   // they glide into place.
   start(atOnce) {
     carriedOpen = false
+    this.place()
     const glides = this.startHighlights(atOnce)
     this.element.classList.add("gs-flyout-menu-instant")
     // Also drops a stale open state of a page restored from Turbo's cache
@@ -191,8 +209,10 @@ export default class extends Controller {
       if (!menus.has(this)) return
       this.element.classList.remove("gs-flyout-menu-instant")
       glides.forEach((el) => el.style.setProperty("--gs-slide-from", "0px"))
+      if (this.cardGlides) this.menu.style.setProperty("--gs-card-slide-from", "0px")
       this.slideTimer = setTimeout(() => {
         glides.forEach((el) => el.style.removeProperty("--gs-slide-from"))
+        this.menu.style.removeProperty("--gs-card-slide-from")
       }, SLIDE_MS + 50)
     }))
   }
@@ -207,25 +227,64 @@ export default class extends Controller {
     // The menu's rows are keyed by the rail tile they sit under
     const navKey = railItem?.getAttribute("href")
     const glides = []
+    this.cardGlides = false
 
     for (const el of [ railItem, navItem ]) el?.style.removeProperty("--gs-slide-from")
+    this.menu.style.removeProperty("--gs-card-slide-from")
     // The rail glides on every page of the namespace ...
     if (railItem && previous.rail?.key === this.keyValue && Number.isFinite(previous.rail.top)) {
       const from = previous.rail.top - railItem.offsetTop
       if (from) { this.slide(railItem, from); glides.push(railItem) }
     }
     // ... the menu's row only when the menu is back at once: a menu that
-    // opens on a later hover starts still
+    // opens on a later hover starts still ...
     if (atOnce && navItem && previous.nav?.key === navKey &&
         previous.nav.index === navIndex && Number.isFinite(previous.nav.top)) {
       const from = previous.nav.top - navItem.offsetTop
       if (from) { this.slide(navItem, from); glides.push(navItem) }
     }
+    // ... and so does the card, from where the previous page's sat down to
+    // the tile of this page, together with the rail's highlight
+    if (atOnce && this.cardTop !== null && previous.card?.key === this.keyValue &&
+        Number.isFinite(previous.card.top)) {
+      const from = previous.card.top - this.cardTop
+      if (from) {
+        this.menu.style.setProperty("--gs-card-slide-from", `${from}px`)
+        this.cardGlides = true
+      }
+    }
     writeSlide({
       rail: { key: this.keyValue, top: railItem?.offsetTop },
-      nav: { key: navKey, index: navIndex, top: navItem?.offsetTop }
+      nav: { key: navKey, index: navIndex, top: navItem?.offsetTop },
+      card: { key: this.keyValue, top: this.cardTop }
     })
     return glides
+  }
+
+  // The card sits beside the selected rail tile, its first row level with
+  // the tile, and is only as tall as its rows (shell.css: an auto height and
+  // a max-height of the room its top leaves). A card whose rows would run
+  // past the shell's bottom edge moves up as far as it takes; one taller than
+  // the shell starts at the top and scrolls. The top is a custom property:
+  // only the flyout rules read it, the in-flow menu keeps its place.
+  place() {
+    this.cardTop = null
+    this.menu.style.removeProperty("--gs-flyout-top")
+    if (!FLYOUT.matches || !this.menu.isConnected) return
+
+    const tile = this.rail.querySelector(".gs-sidebar-link.is-selected")
+    const scroller = this.menu.firstElementChild
+    if (!tile || !scroller) return
+
+    const shell = this.element.getBoundingClientRect()
+    const card = this.menu.getBoundingClientRect()
+    // The rows at their natural length: the scroller's content plus the card's chrome
+    const rows = scroller.scrollHeight + this.menu.offsetHeight - scroller.offsetHeight
+    // From the card's top edge to where its first row starts
+    const lead = scroller.getBoundingClientRect().top - card.top + parseFloat(getComputedStyle(scroller).paddingTop)
+    const beside = tile.getBoundingClientRect().top - shell.top - lead
+    this.cardTop = Math.round(Math.max(CARD_MARGIN, Math.min(beside, shell.height - CARD_MARGIN - rows)))
+    this.menu.style.setProperty("--gs-flyout-top", `${this.cardTop}px`)
   }
 
   slide(el, from) {

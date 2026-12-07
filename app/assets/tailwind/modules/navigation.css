@@ -46,6 +46,37 @@
     background-color: var(--color-primary);
   }
 
+  /*  Parts of a flyout menu row (shared/_flyout_menu_nav), in the look they
+      have outside the namespace flyout menu — inside it modules/shell.css
+      retints them from the --app-flyout-menu-* tokens, which follow the
+      theme. The icon is muted until the row is hovered or selected; the count
+      sits at the row's end; a row with something to act on (alert:) colors
+      both; a section's caption heads a list; the meter under a caption (the
+      members overview's role split) has a faint track of the menu's ink. */
+  .flyout-menu-tab-icon {
+    @apply flex w-5 flex-shrink-0 items-center justify-center text-center text-lg leading-none;
+    color: var(--color-gray-400);
+  }
+  .flyout-menu-tab-count {
+    @apply flex-shrink-0 text-xs tabular-nums;
+    color: var(--color-gray-400);
+  }
+  .flyout-menu-tab.is-alert .flyout-menu-tab-icon {
+    color: var(--color-red-500);
+  }
+  .flyout-menu-tab.is-alert .flyout-menu-tab-count {
+    color: var(--color-red-600);
+    font-weight: 500;
+  }
+  .flyout-menu-caption {
+    @apply mb-2 text-xs font-semibold uppercase tracking-wide;
+    color: var(--color-gray-400);
+  }
+  .flyout-menu-meter {
+    @apply mb-3 flex h-2 w-full overflow-hidden rounded-full;
+    background-color: color-mix(in srgb, var(--color-gray-400) 25%, transparent);
+  }
+
   /*  Code page tabs: the horizontal bar over the compare / commits /
       branches / tags / releases / LFS files pages (shared/_code_page_tabs), the
       navigation level under the header's pills (.repo-nav-tab, repo.css).

@@ -51,10 +51,10 @@ flyout menu is a flyout of the rail:
 ├─────────┬────────────────────────────────────────────────────────┤
 │ sidebar │  main (yield)                                          │
 │ (rail)  │    ┌─────────────┐                                     │
-│         │    │ flyout menu │  (a card over the content, opened   │
-│         │    │ (per-tab    │   while the rail is hovered)        │
-│         │    │  nav)       │                                     │
-│         │    └─────────────┘                                     │
+│ [tile]──│──▶ │ flyout menu │  (a card over the content, beside   │
+│         │    │ (per-tab    │  the selected tile, as tall as its   │
+│         │    │  nav)       │  rows, opened while the rail is      │
+│         │    └─────────────┘  hovered)                            │
 └─────────┴────────────────────────────────────────────────────────┘
 ```
 
@@ -95,6 +95,12 @@ independent.
 shell, motion in `modules/shell.css` "Flyout menu"). With a fine pointer,
 from 768px up, the menu is an absolutely positioned card over the content's
 left edge — the content takes the full width and never reflows on a hover.
+It docks beside the selected rail tile (its first row level with the tile)
+and is only as tall as its rows: a card whose rows would run past the
+shell's bottom edge moves up as far as it takes, and one taller than the
+shell starts at the top and scrolls. The controller writes the top as
+`--gs-flyout-top` (only the flyout rules read it) and places the card again
+when the menu is resized, the shell changes size or the media query turns.
 The pointer coming onto the rail opens it after an 80 ms intent delay; it
 stays while the pointer or the keyboard focus is on the rail or on the menu,
 and folds 250 ms after both have left (Escape folds it at once). It carries
@@ -103,12 +109,31 @@ on the new page, without the motion. The selected rail tile and the menu's
 selected row draw their highlight on pseudo-elements, so it glides from the
 item the previous page had selected (`--gs-slide-from`, set by the controller;
 the previous position travels in sessionStorage, keyed by namespace and by
-the rail tile the navigation sits under). The selected tile's tooltip is
-dropped there — the menu is that tile's own panel and the page header names
-its section — while the other tiles keep theirs. Without a hover (touch) or
-below 768px none of this applies: the menu is the in-flow column again with
-every tooltip — below 768px stacked above the content with its own bounded
-scroll area, while the icon rail stays available on the left.
+the rail tile the navigation sits under), and the card itself glides from
+where the previous page's sat to the tile of the new page
+(`--gs-card-slide-from`). The selected tile's tooltip is dropped there — the
+menu is that tile's own panel and the page header names its section — while
+the other tiles keep theirs. Without a hover (touch) or below 768px none of
+this applies: the menu is the in-flow column again with every tooltip — below
+768px stacked above the content with its own bounded scroll area, while the
+icon rail stays available on the left.
+
+**The card wears the theme's rail.** Its ground is the rail's own — the rail
+tint mixed into the rail tone, light in the light themes and the theme's dark
+in navy, forest and charcoal — and its inks come from the `--app-flyout-menu-*`
+tokens (`tokens.css`, overridden per theme in `themes.css`): text ≥ 4.5:1 on
+the card, on the hover wash and on the selected tile in every theme. The
+selected row is a frosted-glass tile like the rail's own tiles (the rail's
+selected wash, a lit top edge, a hairline frame), without an indicator pill;
+a hover lays the rail's hover wash over the row. Icons and counts are a
+muted step and follow the row's ink once it is hovered or selected; a row
+with something to act on (`alert:`) keeps the danger color while it is idle.
+Rows come from `shared/_flyout_menu_nav` (`flyout-menu-tab-icon`,
+`flyout-menu-tab-count`, `flyout-menu-caption`, `flyout-menu-meter` in
+`navigation.css` carry the colors — no color utility inside the menu). The
+side panels of the repository pages (settings, insights) are not the flyout
+menu: they keep their white look (`--app-side-panel-bg`) and their own
+markup.
 
 ### View directories
 

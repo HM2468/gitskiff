@@ -267,7 +267,7 @@ html[data-theme="navy"] {
   --app-canvas-bg: #f4f7fb;
   --app-content-bg: #f4f7fb;
   --app-sidebar-bg: #0f2744;
-  --app-flyout-menu-bg: #ffffff;
+  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #eef2f7;
   /* The rail keeps its navy: the phase tint mixes into it, the glass tiles
      below are dark glass, and the hover / selected washes sit a step above
@@ -277,6 +277,15 @@ html[data-theme="navy"] {
   --app-rail-hover-fg: #ffffff;
   --app-rail-selected-bg: rgb(255 255 255 / 0.26);
   --app-rail-selected-fg: #ffffff;
+  /* The flyout menu is the rail's navy too, with a steel ink for its rows;
+     its hover and selected washes are the rail's (white, translucent) */
+  --app-flyout-menu-bg: #0f2744;
+  --app-flyout-menu-fg: #c9d6e8;
+  --app-flyout-menu-fg-muted: #9fb0c8;
+  --app-flyout-menu-fg-strong: #ffffff;
+  --app-flyout-menu-selected-fg: #ffffff;
+  --app-flyout-menu-border: rgb(255 255 255 / 0.14);
+  --app-flyout-menu-danger: var(--color-red-400);
   /* Tooltips: the pill takes the navy ramp's hover step (#1d3b5f, one step
      up from the rail navy — the deep #0f2744 reads as near black next to
      classic's charcoal pill). That step is only 1.3:1 off the rail / header
@@ -289,10 +298,12 @@ html[data-theme="navy"] {
 }
 
 /*  The rail's frosted-glass tiles (.glass-card, shared.css) on the navy
-    rail: dark glass — a faint light wash with a lit edge and a frame in
-    white. Scoped to the dark surface, like the code-theme pills above:
-    the light glass stays everywhere else. */
-html[data-theme="navy"] #gs-namespace-sidebar .glass-card {
+    rail, and the flyout menu's selected row on the same ground: dark glass —
+    a faint light wash with a lit edge and a frame in white. Scoped to the
+    dark surface, like the code-theme pills above: the light glass stays
+    everywhere else. */
+html[data-theme="navy"] #gs-namespace-sidebar .glass-card,
+html[data-theme="navy"] #gs-flyout-menu {
   --glass-bg: rgb(255 255 255 / 0.08);
   --glass-top-edge: rgb(255 255 255 / 0.14);
   --glass-frame: rgb(255 255 255 / 0.08);
@@ -325,13 +336,16 @@ html[data-theme="airy"] {
   --app-content-bg: #f5f8fd;
   --app-panel-border: #d8e1ee;
   --app-sidebar-bg: #e9effa;
-  --app-flyout-menu-bg: #ffffff;
+  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #edf2fa;
   --app-rail-fg: #57606a;
   /* Glass tiles (classic's note): translucent washes, airy's own blue for
      the selected one */
   --app-rail-hover-bg: rgb(255 255 255 / 0.8);
   --app-rail-selected-bg: color-mix(in srgb, #d3e3fd 75%, transparent);
+  /* The flyout menu takes the airy rail tone; the rest of its inks are
+     classic's */
+  --app-flyout-menu-bg: #e9effa;
   /* Tooltips: steel-blue pill (airy's cool family, clearly lighter than the
      charcoal classic pill) */
   --tooltip-tip-bg: #33517c;
@@ -364,7 +378,7 @@ html[data-theme="sage"] {
   --app-content-bg: #eef4f0;
   --app-panel-border: #ccdacf;
   --app-sidebar-bg: #dde7df;
-  --app-flyout-menu-bg: #ffffff;
+  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #e2ebe5;
   /* The bright green (#47C86D) only tints the rail — it is 1.7:1 off the
      light surfaces, so it never carries ink there; rail ink is the forest
@@ -375,6 +389,10 @@ html[data-theme="sage"] {
   --app-rail-hover-fg: #1B412D;
   --app-rail-selected-bg: color-mix(in srgb, #1B412D 12%, transparent);
   --app-rail-selected-fg: #1B412D;
+  /* The flyout menu takes the mist rail tone, and its selected row the
+     forest green's ink like the selected tile */
+  --app-flyout-menu-bg: #dde7df;
+  --app-flyout-menu-selected-fg: #1B412D;
   --tooltip-tip-bg: #1B412D;
 }
 
@@ -404,7 +422,7 @@ html[data-theme="paper"] {
   --app-content-bg: #fbf2ea;
   --app-panel-border: #e8ddd5;
   --app-sidebar-bg: #fff8f2;
-  --app-flyout-menu-bg: #ffffff;
+  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #f3e9e2;
   --app-rail-tint: #190300;
   --app-rail-fg: #685b54;
@@ -412,6 +430,10 @@ html[data-theme="paper"] {
   --app-rail-hover-fg: #190300;
   --app-rail-selected-bg: color-mix(in srgb, #190300 10%, transparent);
   --app-rail-selected-fg: #190300;
+  /* The flyout menu takes the warm rail tone, and its selected row the ink
+     like the selected tile */
+  --app-flyout-menu-bg: #fff8f2;
+  --app-flyout-menu-selected-fg: #190300;
   --tooltip-tip-bg: #190300;
 }
 
@@ -451,7 +473,7 @@ html[data-theme="forest"] {
   --app-content-bg: #f4f8f6;
   --app-panel-border: #d6e0db;
   --app-sidebar-bg: #062320;
-  --app-flyout-menu-bg: #ffffff;
+  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #e8efeb;
   --app-rail-tint: #58B04B;
   --app-rail-fg: rgb(180 185 180 / 0.8);
@@ -459,6 +481,15 @@ html[data-theme="forest"] {
   --app-rail-hover-fg: #ffffff;
   --app-rail-selected-bg: rgb(88 176 75 / 0.24);
   --app-rail-selected-fg: #8fe07f;
+  /* The flyout menu is the rail green too, silver ink for its rows and the
+     light green for its selected row, like the selected tile */
+  --app-flyout-menu-bg: #062320;
+  --app-flyout-menu-fg: #d5dcd6;
+  --app-flyout-menu-fg-muted: #b4b9b4;
+  --app-flyout-menu-fg-strong: #ffffff;
+  --app-flyout-menu-selected-fg: #8fe07f;
+  --app-flyout-menu-border: rgb(255 255 255 / 0.14);
+  --app-flyout-menu-danger: var(--color-red-400);
   /* Header bar: the rail green, silver ink; hover and control fills are the
      green's lighter steps; the open repository tab's accent wash (the end
      of this file) is mixed here, as a custom property, so a browser without
@@ -514,7 +545,7 @@ html[data-theme="charcoal"] {
   --app-content-bg: #f6f6f6;
   --app-panel-border: #d8d8d8;
   --app-sidebar-bg: #0F0F0F;
-  --app-flyout-menu-bg: #ffffff;
+  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #ececec;
   --app-rail-tint: #E1FD09;
   --app-rail-fg: rgb(255 255 255 / 0.72);
@@ -522,6 +553,15 @@ html[data-theme="charcoal"] {
   --app-rail-hover-fg: #ffffff;
   --app-rail-selected-bg: rgb(225 253 9 / 0.18);
   --app-rail-selected-fg: #E1FD09;
+  /* The flyout menu is the rail charcoal too, light gray ink for its rows
+     and the acid for its selected row, like the selected tile */
+  --app-flyout-menu-bg: #0F0F0F;
+  --app-flyout-menu-fg: #d4d4d4;
+  --app-flyout-menu-fg-muted: #a3a3a3;
+  --app-flyout-menu-fg-strong: #ffffff;
+  --app-flyout-menu-selected-fg: #E1FD09;
+  --app-flyout-menu-border: rgb(255 255 255 / 0.14);
+  --app-flyout-menu-danger: var(--color-red-400);
   /* Header bar: charcoal, light gray ink, the acid for links and the open
      repository tab's accent wash (forest's comment above) */
   --app-header-active-tab-bg: color-mix(in srgb, #E1FD09 18%, transparent);
@@ -542,10 +582,11 @@ html[data-theme="charcoal"] {
   --tooltip-tip-shadow: 0 0 0 1px rgb(255 255 255 / 0.45), 0 4px 12px rgb(0 0 0 / 0.45);
 }
 
-/*  The rail's frosted-glass tiles on the forest and charcoal rails: the same
-    dark glass as navy's (rule above) */
+/*  The rail's frosted-glass tiles on the forest and charcoal rails, and the
+    flyout menu's selected row: the same dark glass as navy's (rule above) */
 html[data-theme="forest"] #gs-namespace-sidebar .glass-card,
-html[data-theme="charcoal"] #gs-namespace-sidebar .glass-card {
+html[data-theme="charcoal"] #gs-namespace-sidebar .glass-card,
+html:is([data-theme="forest"], [data-theme="charcoal"]) #gs-flyout-menu {
   --glass-bg: rgb(255 255 255 / 0.08);
   --glass-top-edge: rgb(255 255 255 / 0.14);
   --glass-frame: rgb(255 255 255 / 0.08);

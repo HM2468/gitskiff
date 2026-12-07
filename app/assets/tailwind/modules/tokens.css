@@ -5,8 +5,8 @@
     the end holds the semantic colors and the shared control heights. */
 
 /*  App chrome (global)
-   The header (#gs-header) and the icon-rail sidebar (#gs-namespace-sidebar)
-   read their geometry and surface tones
+   The header (#gs-header), the icon-rail sidebar (#gs-namespace-sidebar) and
+   the flyout menu (#gs-flyout-menu) read their geometry and surface tones
    from these tokens so the whole app shifts together. Rules sit outside
    @layer on purpose: the markup still carries w-24 / bg-* utilities, and
    unlayered rules beat the utilities layer. */
@@ -20,14 +20,16 @@
      chrome sits on the Primer gray ramp already used by the code surfaces
      (diff/repo css): canvas #f6f8fa, hover #eaeef2, border #d0d7de — one
      cool-gray family, no slate cast mixing in. The icon rail reads one step
-     deeper than the flyout menu so it registers as chrome, not content. */
+     deeper than the content so it registers as chrome, not content; the side
+     panels (repository settings, insights) take the canvas tone. */
   --app-canvas-bg: #f6f8fa;
   --app-content-bg: #ffffff;
   --app-panel-bg: #ffffff;
   --app-panel-border: #d0d7de;
   --app-sidebar-bg: #eef1f4;
-  --app-flyout-menu-bg: #f6f8fa;
-  /* Flyout menu row hover (selected rows use the primary tint in every theme) */
+  --app-side-panel-bg: #f6f8fa;
+  /* Row hover of the side panels (selected rows there use the primary tint
+     in every theme). The namespace flyout menu has its own tokens below */
   --app-nav-hover-bg: #e8edf2;
   --app-nav-hover-fg: #1f2937;
   /* Icon rail (#gs-namespace-sidebar): a phase tint — the rail tint mixed
@@ -41,6 +43,24 @@
   --app-rail-hover-fg: var(--color-primary);
   --app-rail-selected-bg: color-mix(in srgb, var(--color-primary-subtle) 75%, transparent);
   --app-rail-selected-fg: var(--color-primary);
+  /* Flyout menu (#gs-flyout-menu): the rail's own ground — its tone with the
+     rail tint mixed in (modules/shell.css), light in the light themes and
+     the theme's dark in navy, forest and charcoal. Its rows, captions and
+     counts take these inks; the hover and selected washes are the rail's:
+     translucent over the card, with a lit top edge and a hairline frame the
+     selected row is a frosted-glass tile. Text >= 4.5:1 on the card, on the
+     hover wash and on the selected tile in every theme (the selected ink is
+     a step darker than the rail's in classic and airy, where the accent
+     itself is too light on the pale tint) */
+  --app-flyout-menu-bg: #eef1f4;
+  --app-flyout-menu-fg: var(--color-gray-800);
+  --app-flyout-menu-fg-muted: var(--color-gray-600);
+  --app-flyout-menu-fg-strong: var(--color-gray-900);
+  --app-flyout-menu-hover-bg: var(--app-rail-hover-bg);
+  --app-flyout-menu-selected-bg: var(--app-rail-selected-bg);
+  --app-flyout-menu-selected-fg: #0550ae;
+  --app-flyout-menu-border: var(--app-panel-border);
+  --app-flyout-menu-danger: var(--color-danger-hover);
   /* Header bar itself — never its dropdown menus, which stay light */
   --app-header-bg: var(--app-panel-bg);
   --app-header-border: var(--app-panel-border);

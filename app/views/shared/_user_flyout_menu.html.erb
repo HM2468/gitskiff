@@ -44,7 +44,7 @@
         <%# The manual's table of contents: its groups and pages (Manual) %>
         <% Manual::GROUPS.each do |group| %>
           <section>
-            <h3 class="mb-1 px-3.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t("manuals.groups.#{group[:group]}") %></h3>
+            <h3 class="flyout-menu-caption"><%= t("manuals.groups.#{group[:group]}") %></h3>
             <%= render 'shared/flyout_menu_nav', active_sub: @manual_page[:key].to_s,
                   items: group[:pages].map { |page|
                     { sub: page[:key].to_s, icon: page[:icon], label: t("manuals.#{page[:key]}.title"),

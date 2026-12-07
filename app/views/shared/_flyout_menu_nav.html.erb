@@ -3,36 +3,38 @@
     items        - Array of { sub:, label:, path:, icon: (optional remix key),
                               icon_asset: (optional SVG asset path, e.g. 'icons/sprint-agile.svg'),
                               icon_svg: (optional SVG_ICONS key, e.g. :ticketfill),
-                              count: (optional), alert: (optional, rose icon + count), new_tab: (optional) }
+                              dot_class: (optional color class of a dot in the icon's place),
+                              count: (optional), alert: (optional: icon and count in the danger color),
+                              new_tab: (optional) }
     active_sub   - Currently active sub value
 
   The section label (e.g. "TICKETS") is rendered once, in the header next to
   the namespace switcher (app/views/layouts/_header.html.erb) — not repeated
-  here.
+  here. The icon and the count take their colors from their classes
+  (modules/navigation.css; inside the flyout menu modules/shell.css retints
+  them from the theme's tokens), so no color utility is written here.
 %>
 <div>
   <nav class="flyout-menu-tabs" aria-label="<%= t('layouts.header.sections.navigation', default: 'Section navigation') %>">
     <% items.each do |item| %>
       <% active = item[:sub] == active_sub %>
       <%= link_to item[:path],
-            class: "flyout-menu-tab #{'selected-tab' if active}",
+            class: "flyout-menu-tab #{'selected-tab' if active} #{'is-alert' if item[:alert]}",
             target: ('_blank' if item[:new_tab]),
             rel: ('noopener' if item[:new_tab]),
             aria: { current: (active ? 'page' : nil) } do %>
         <% if item[:icon_asset] %>
-          <span class="flex w-5 flex-shrink-0 items-center justify-center text-gray-400">
-            <%= inline_svg_asset(item[:icon_asset], size: 16) %>
-          </span>
+          <span class="flyout-menu-tab-icon"><%= inline_svg_asset(item[:icon_asset], size: 16) %></span>
         <% elsif item[:icon_svg] %>
-          <span class="flex w-5 flex-shrink-0 items-center justify-center text-gray-400">
-            <%= svg_icon(item[:icon_svg], size: 16) %>
-          </span>
+          <span class="flyout-menu-tab-icon"><%= svg_icon(item[:icon_svg], size: 16) %></span>
+        <% elsif item[:dot_class] %>
+          <span class="flyout-menu-tab-icon"><span class="h-2.5 w-2.5 rounded-full <%= item[:dot_class] %>"></span></span>
         <% elsif item[:icon] %>
-          <%= remix_icon(item[:icon], extra_class: "w-5 flex-shrink-0 text-center text-lg leading-none #{item[:alert] ? 'text-red-500' : 'text-gray-400'}") %>
+          <%= remix_icon(item[:icon], extra_class: 'flyout-menu-tab-icon') %>
         <% end %>
         <span class="min-w-0 flex-1 break-words"><%= item[:label] %></span>
         <% if item.key?(:count) %>
-          <span class="flex-shrink-0 text-xs tabular-nums <%= item[:alert] ? 'font-medium text-red-600' : 'text-gray-400' %>"><%= item[:count] %></span>
+          <span class="flyout-menu-tab-count"><%= item[:count] %></span>
         <% end %>
       <% end %>
     <% end %>

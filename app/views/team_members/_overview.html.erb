@@ -1,39 +1,33 @@
 <%# Flyout-menu team member overview. locals: overview (Teams::MemberListService overview payload) %>
-<% # Status cards and role rows are filters on the member list; search is kept.
+<% # Status rows and role rows are filters on the member list; search is kept.
    keep_params = request.query_parameters.slice('q')
    current     = request.query_parameters.slice('role', 'status').compact_blank
    filter_link = lambda do |filters|
      query = keep_params.merge(filters).compact_blank
      query.empty? ? request.path : "#{request.path}?#{query.to_query}"
    end
-   status_cards = [
+   status_rows = [
      [ :total,   :people,       {} ],
      [ :active,  :check_circle, { 'status' => 'active' } ],
      [ :blocked, :user_blocked, { 'status' => 'blocked' } ]
    ]
    total = overview[:total] %>
 
-<div class="space-y-6 text-sm">
+<div class="space-y-5 text-sm">
   <section>
-    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('teams.members.overview.summary') %></h3>
-    <div class="space-y-2">
-      <% status_cards.each do |key, icon, filters| %>
-        <% active = current == filters %>
-        <%= link_to filter_link.call(filters),
-              class: "flex items-center gap-2 rounded-lg border px-3 py-2 transition-colors #{active ? 'border-sky-500 bg-sky-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'}",
-              aria: { current: (active ? 'true' : nil) } do %>
-          <%= remix_icon(icon, extra_class: active ? 'text-sky-600' : 'text-gray-400') %>
-          <span class="flex-1 truncate <%= active ? 'text-sky-700' : 'text-gray-600' %>"><%= t("teams.members.overview.#{key}") %></span>
-          <span class="text-base font-semibold <%= key == :blocked && overview[key].positive? ? 'text-red-600' : 'text-gray-900' %>"><%= overview[key] %></span>
-        <% end %>
-      <% end %>
-    </div>
+    <h3 class="flyout-menu-caption"><%= t('teams.members.overview.summary') %></h3>
+    <%= render 'shared/flyout_menu_nav',
+          active_sub: status_rows.find { |_key, _icon, filters| current == filters }&.first&.to_s,
+          items: status_rows.map { |key, icon, filters|
+            { sub: key.to_s, icon: icon, label: t("teams.members.overview.#{key}"), path: filter_link.call(filters),
+              count: overview[key], alert: (key == :blocked && overview[key].positive?) }
+          } %>
   </section>
 
   <section>
-    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('teams.members.overview.roles') %></h3>
+    <h3 class="flyout-menu-caption"><%= t('teams.members.overview.roles') %></h3>
     <% if total.positive? %>
-      <div class="mb-3 flex h-2 w-full overflow-hidden rounded-full bg-gray-100">
+      <div class="flyout-menu-meter">
         <% overview[:roles].each do |row| %>
           <% next if row[:count].zero? %>
           <span class="h-full <%= team_role_dot_class(row[:role]) %>" style="width: <%= (row[:count] * 100.0 / total).round(2) %>%"
@@ -41,20 +35,11 @@
         <% end %>
       </div>
     <% end %>
-    <ul class="space-y-0.5">
-      <% overview[:roles].each do |row| %>
-        <% filters = { 'role' => row[:role].id.to_s }
-           active  = current == filters %>
-        <li>
-          <%= link_to filter_link.call(filters),
-                class: "flex items-center gap-2 rounded-md px-2 py-1.5 #{active ? 'bg-sky-50 text-sky-700' : 'text-gray-700 hover:bg-gray-50'}",
-                aria: { current: (active ? 'true' : nil) } do %>
-            <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full <%= team_role_dot_class(row[:role]) %>"></span>
-            <span class="flex-1 truncate"><%= row[:role].name %></span>
-            <span class="text-xs <%= row[:count].zero? ? 'text-gray-300' : 'text-gray-500' %>"><%= row[:count] %></span>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
+    <%= render 'shared/flyout_menu_nav',
+          active_sub: (current.keys == [ 'role' ] ? current['role'] : nil),
+          items: overview[:roles].map { |row|
+            { sub: row[:role].id.to_s, dot_class: team_role_dot_class(row[:role]), label: row[:role].name,
+              count: row[:count], path: filter_link.call('role' => row[:role].id.to_s) }
+          } %>
   </section>
 </div>

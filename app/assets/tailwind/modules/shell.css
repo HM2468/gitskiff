@@ -22,12 +22,13 @@
    Scope these states to sidebars so other selected rows keep their styling.
    The icon rail is left out of the background rules: its ground is the
    phase tint (.phase-tint, shared.css) it carries, and an unlayered
-   background here would cover it. */
+   background here would cover it — the flyout menu, which has its own
+   ground further down, likewise. */
 .gs-sidebar-panel {
   border: 1px solid var(--app-panel-border);
   box-shadow: none;
 }
-.gs-sidebar-panel:not(#gs-namespace-sidebar) {
+.gs-sidebar-panel:not(#gs-namespace-sidebar):not(#gs-flyout-menu) {
   background: var(--app-panel-bg);
 }
 
@@ -110,9 +111,14 @@
 
 .gs-sidebar-panel .flyout-menu-tab:focus-visible,
 .gs-sidebar-panel .repo-settings-nav-item:focus-visible,
-.gs-sidebar-panel .gs-sidebar-item:focus-visible,
-#gs-namespace-sidebar .gs-sidebar-link:focus-visible {
+.gs-sidebar-panel .gs-sidebar-item:focus-visible {
   outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+/* The rail's ring is the selected tile's ink: the primary is too dark to
+   see on the dark rails */
+#gs-namespace-sidebar .gs-sidebar-link:focus-visible {
+  outline: 2px solid var(--app-rail-selected-fg);
   outline-offset: -2px;
 }
 
@@ -198,8 +204,9 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   padding: 24px 12px;
   overscroll-behavior-y: contain;
 }
-.gs-workspace > .gs-sidebar-panel:not(#gs-namespace-sidebar) {
-  background: var(--app-flyout-menu-bg);
+/* The side panels of the repository pages (settings, insights) */
+.gs-workspace > .gs-sidebar-panel:not(#gs-namespace-sidebar):not(#gs-flyout-menu) {
+  background: var(--app-side-panel-bg);
 }
 
 /*  The icon rail is a phase tint (.phase-tint, shared.css): the rail tint
@@ -211,6 +218,21 @@ body:has(> .gs-app-shell) > .gs-app-shell {
 #gs-namespace-sidebar {
   --phase-color: var(--app-rail-tint);
   --tint-surface: var(--app-sidebar-bg);
+}
+
+/*  The flyout menu has the rail's ground: the same phase tint, the rail tint
+    mixed into the rail tone (--app-flyout-menu-bg), so the card reads as
+    part of the rail in every theme — light in the light themes, the theme's
+    dark in navy, forest and charcoal. Its ink is the --app-flyout-menu-*
+    tokens (tokens.css), and it carries the glass variables its selected
+    row's tile reads (the dark rails retint them, themes.css). */
+#gs-flyout-menu {
+  --glass-top-edge: rgb(255 255 255 / 0.9);
+  --glass-frame: rgb(15 23 42 / 0.06);
+  color: var(--app-flyout-menu-fg);
+  border-color: var(--app-flyout-menu-border);
+  background-color: var(--app-flyout-menu-bg);
+  background-color: color-mix(in srgb, var(--app-rail-tint) 12%, var(--app-flyout-menu-bg));
 }
 .gs-workspace > #gs-namespace-sidebar {
   width: var(--app-sidebar-width);
@@ -348,43 +370,76 @@ body.gs-header-collapsed .gs-repo-bar {
   left: 4px; /* the 2px just inside the card's edge */
   width: 2px;
   border-radius: 2px;
-  background-color: var(--app-panel-border);
+  background-color: var(--app-flyout-menu-border);
   transition: background-color 0.15s ease;
 }
 .gs-flyout-menu-resize-handle:hover::before,
 body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
-  background-color: var(--color-primary);
+  background-color: var(--app-flyout-menu-selected-fg);
 }
 
-/*  The flyout menu's selected row: the tint on ::before and the indicator pill on
-    ::after, so both glide with the rail tile's highlight (the other sidebars
-    keep the plain .selected-tab::before pill). Without a glide these are the
-    plain selected look. */
+/*  The flyout menu's rows on the card's ground. A hover lays the rail's
+    hover wash over the row, and the selected row is a frosted-glass tile —
+    the same recipe as the rail's own tiles (.glass-card, shared.css): the
+    rail's selected wash on ::before, with a lit top edge and a hairline
+    frame, and no indicator pill. The tile is a pseudo-element so it glides
+    with the rail tile's highlight (--gs-slide-from, the controller); without
+    a glide it is the plain selected look. The other sidebars keep the plain
+    .selected-tab rules above. */
+#gs-flyout-menu .flyout-menu-tab {
+  color: var(--app-flyout-menu-fg);
+  border-radius: 8px;
+}
+#gs-flyout-menu .flyout-menu-tab:not(.selected-tab):hover {
+  background-color: var(--app-flyout-menu-hover-bg);
+  color: var(--app-flyout-menu-fg-strong);
+}
 #gs-flyout-menu .selected-tab,
 #gs-flyout-menu .selected-tab:hover {
   z-index: 1;
   background-color: transparent;
+  color: var(--app-flyout-menu-selected-fg);
 }
-#gs-flyout-menu .selected-tab::before,
-#gs-flyout-menu .selected-tab::after {
+#gs-flyout-menu .selected-tab::before {
   content: "";
   position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 8px;
+  background-color: var(--app-flyout-menu-selected-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-top-edge),
+    0 0 0 1px var(--glass-frame),
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 8px 20px -8px rgb(15 23 42 / 0.14);
   transform: translateY(var(--gs-slide-from, 0px));
   transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
 }
-#gs-flyout-menu .selected-tab::before {
-  inset: 0;
-  z-index: -1;
-  border-radius: 6px;
-  background-color: var(--color-primary-subtle);
+
+/*  The rows' icons and counts are a step quieter than their labels, the
+     captions of a section too; a hovered or selected row has them follow its
+     ink. An alert row (a count to act on) keeps the danger color while it is
+     idle. The ring is the selected ink: it is the one that clears the card
+     in every theme. */
+#gs-flyout-menu .flyout-menu-tab :is(.flyout-menu-tab-icon, .flyout-menu-tab-count),
+#gs-flyout-menu .flyout-menu-caption {
+  color: var(--app-flyout-menu-fg-muted);
 }
-#gs-flyout-menu .selected-tab::after {
-  top: 20%;
-  right: 0;
-  bottom: 20%;
-  width: 0.25rem;
-  border-radius: 9999px;
-  background-color: var(--color-primary);
+#gs-flyout-menu .flyout-menu-meter {
+  background-color: color-mix(in srgb, var(--app-flyout-menu-fg) 10%, transparent);
+}
+#gs-flyout-menu .flyout-menu-tab.is-alert :is(.flyout-menu-tab-icon, .flyout-menu-tab-count) {
+  color: var(--app-flyout-menu-danger);
+}
+#gs-flyout-menu .flyout-menu-tab:where(:hover, .selected-tab) :is(.flyout-menu-tab-icon, .flyout-menu-tab-count),
+#gs-flyout-menu .flyout-menu-tab:where(:hover, .selected-tab) :is(i, svg) {
+  color: inherit;
+}
+#gs-flyout-menu .flyout-menu-tab:focus-visible {
+  outline: 2px solid var(--app-flyout-menu-selected-fg);
+  outline-offset: -2px;
 }
 
 /*  While a page starts (two frames) and while the controller brings the menu
@@ -399,11 +454,11 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
 /*  Flyout menu (flyout_menu_controller). With a fine pointer, from 768px
     up, the menu leaves the layout: the shell keeps the icon rail and the
     content pane, which takes the full width, and the menu becomes a card
-    docked to the rail's right edge, shown while the pointer or the focus is
-    on the rail or on the menu. It covers the content's left edge instead of
-    pushing it, so a hover never reflows the page. Without a hover (touch) or
-    below 768px none of this applies: the menu stays the in-flow column it
-    always was. */
+    docked to the rail's right edge beside the selected tile — as tall as its
+    rows, no taller — shown while the pointer or the focus is on the rail or
+    on the menu. It covers the content's left edge instead of pushing it, so
+    a hover never reflows the page. Without a hover (touch) or below 768px
+    none of this applies: the menu stays the in-flow column it always was. */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .gs-workspace:has(> #gs-flyout-menu) {
     position: relative;
@@ -413,17 +468,24 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
     /* Under the rail (30), whose side tooltips stay on top; over the content
        panes (their sticky bars and menus, 20) */
     z-index: 29;
-    top: 8px;
-    bottom: 8px;
+    /* The top is the controller's (--gs-flyout-top: level with the selected
+       tile, moved up when the rows would run past the shell's bottom edge);
+       the card keeps 8px off the shell's top and bottom edges, and a menu
+       taller than that scrolls in its scroller */
+    top: var(--gs-flyout-top, 8px);
+    max-height: calc(100% - var(--gs-flyout-top, 8px) - 8px);
     left: calc(var(--app-sidebar-width) + 6px);
     width: var(--app-flyout-menu-width);
     max-width: none;
-    border: 1px solid var(--app-panel-border);
+    border: 1px solid var(--app-flyout-menu-border);
     border-radius: 12px;
     box-shadow: var(--dropdown-shadow);
     visibility: hidden;
     opacity: 0;
-    transform: translateX(-12px);
+    /* The slide-in is 12px off the rail. --gs-card-slide-from carries the
+       card from where the previous page's sat (the controller): back at once
+       under the pointer, it glides to its new tile with the rail's highlight */
+    transform: translate(-12px, var(--gs-card-slide-from, 0px));
     pointer-events: none;
     /* (the last three are chrome.css's theme fade, kept in the same list) */
     transition:
@@ -433,12 +495,12 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
       background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
   .gs-workspace > #gs-flyout-menu > .gs-flyout-menu-scroll {
-    padding: 20px 12px;
+    padding: 16px 12px;
   }
   .gs-workspace.gs-flyout-menu-open > #gs-flyout-menu {
     visibility: visible;
     opacity: 1;
-    transform: none;
+    transform: translate(0, var(--gs-card-slide-from, 0px));
     pointer-events: auto;
     transition:
       opacity 200ms cubic-bezier(0.2, 0, 0, 1),
@@ -487,8 +549,7 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
 }
 @media (prefers-reduced-motion: reduce) {
   #gs-namespace-sidebar .gs-sidebar-link.is-selected::before,
-  #gs-flyout-menu .selected-tab::before,
-  #gs-flyout-menu .selected-tab::after {
+  #gs-flyout-menu .selected-tab::before {
     transition: none;
   }
 }
