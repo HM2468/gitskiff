@@ -7,9 +7,7 @@
     hue, so the open tab stands off the bar and from any hovered one (the
     underline, .tab-active in shared.css, stays with tabs inside the
     content). Idle and hover read the header's tokens (tokens.css
-    --app-header-*); the selected tint is semantic, the same in every theme
-    but the dark header bars (forest, charcoal), where themes.css swaps it
-    for an accent wash.
+    --app-header-*); the selected tint is semantic, the same in every theme.
     The list keeps a half-rem of air above and below the pills, and the hit
     area of each pill spans it, so the row is the same below xl — where the
     tabs have a row of their own under the identity (.gs-header-grid) — and
