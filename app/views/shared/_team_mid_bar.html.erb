@@ -10,9 +10,11 @@
        data-midbar-flyout-target="flyout" data-sidebar-resize-target="sidebar">
   <div class="gs-midbar-scroll space-y-5">
     <div class="flex flex-col items-center text-center">
-      <%= render 'shared/team_mid_bar_avatar',
-          team: team,
-          show_avatar_upload: local_assigns[:show_avatar_upload] %>
+      <%# The avatar is edited on the general settings page (shared/_avatar_editor);
+          gs-midbar-avatar is redrawn after an upload (TeamSettingsController#upload_avatar) %>
+      <div id="gs-midbar-avatar" class="flex pb-3">
+        <%= render 'shared/avatar', subject: team, size: :xl %>
+      </div>
       <% if team.description.present? %>
         <p class="text-sm text-gray-500"><%= team.description %></p>
       <% end %>

@@ -36,13 +36,6 @@
             namespace_kind: current_namespace_kind,
             scope: 'settings' %>
 
-      <%= form_with url: profile_upload_avatar_path(namespace: current_user.username),
-            method: :post, multipart: true, id: "avatar-form", class: "hidden" do %>
-        <input id="avatar-upload" type="file" name="file"
-               accept="image/*"
-               onchange="document.getElementById('avatar-form').requestSubmit()">
-      <% end %>
-
       <%# Main content %>
       <div class="gs-workspace-content">
         <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">

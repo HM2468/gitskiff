@@ -6,21 +6,30 @@
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <h2 class="page-title mb-6"><%= t('teams.settings.general_title') %></h2>
 
-  <%# Profile details %>
+  <%# Profile details: the name and description form on the left, the avatar
+      with its upload control centered between the fields' edge and the card's
+      (below lg it stacks under the form) %>
   <div class="border border-gray-200 rounded-lg p-6 mb-6">
     <h3 class="text-base font-semibold text-gray-800 mb-4"><%= t('teams.settings.profile_details') %></h3>
-    <%= form_with url: team_settings_update_path(team_path), method: :put, data: { turbo: false } do |f| %>
-      <div class="space-y-4 max-w-3xl">
-        <%= ui_input(:name, f: f, label: t('teams.settings.name'),
-              value: @team.name,
-              hint: t('teams.settings.name_hint'), autocomplete: 'organization', extra_class: "maxlength-35 form-input-borderless") %>
-        <%# No f: here — ui_textarea drops :value on the form-builder branch %>
-        <%= ui_textarea(:description, label: t('teams.settings.description'),
-              value: @team.description,
-              hint: t('teams.settings.description_hint'), rows: 4, extra_class: "maxlength-100 form-input-borderless") %>
-        <%= ui_button t('common.save'), variant: :primary, type: :submit %>
+    <div class="grid gap-y-6 lg:grid-cols-[minmax(0,48rem)_minmax(max-content,1fr)]">
+      <%= form_with url: team_settings_update_path(team_path), method: :put, data: { turbo: false } do |f| %>
+        <div class="space-y-4 max-w-3xl">
+          <%= ui_input(:name, f: f, label: t('teams.settings.name'),
+                value: @team.name,
+                hint: t('teams.settings.name_hint'), autocomplete: 'organization', extra_class: "maxlength-35 form-input-borderless") %>
+          <%# No f: here — ui_textarea drops :value on the form-builder branch %>
+          <%= ui_textarea(:description, label: t('teams.settings.description'),
+                value: @team.description,
+                hint: t('teams.settings.description_hint'), rows: 4, extra_class: "maxlength-100 form-input-borderless") %>
+          <%= ui_button t('common.save'), variant: :primary, type: :submit %>
+        </div>
+      <% end %>
+      <%# No column gap: the second track starts at the fields' edge and the
+          avatar block is centered in it; its padding keeps a minimum distance %>
+      <div class="lg:justify-self-center lg:px-6">
+        <%= render 'shared/avatar_editor', subject: @team, upload_url: team_settings_upload_avatar_path(team_path) %>
       </div>
-    <% end %>
+    </div>
   </div>
 
   <%# Change team namespace %>

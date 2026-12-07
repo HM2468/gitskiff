@@ -14,31 +14,25 @@
 <aside id="gs-midbar" class="gs-sidebar-panel gs-midbar"
        data-midbar-flyout-target="flyout" data-sidebar-resize-target="sidebar">
   <div class="gs-midbar-scroll space-y-5">
-    <% if mid_bar_scope == 'settings' %>
-      <div class="flex flex-col items-center text-center">
-        <%= render 'profiles/settings_avatar', user: user %>
-        <h1 class="mt-3 text-lg font-bold">
-          <%= link_to user.name.presence || user.username,
-              user_profile_path(user),
-              target: "_blank",
-              class: "text-gray-900 hover:text-(--color-primary)" %>
-        </h1>
-        <p class="text-sm text-gray-500"><%= user.motto.presence %></p>
+    <div class="flex flex-col items-center text-center">
+      <%# The avatar is edited on the account settings page (shared/_avatar_editor);
+          gs-midbar-avatar is redrawn after an upload (ProfilesController#upload_avatar) %>
+      <div id="gs-midbar-avatar" class="flex">
+        <%= render 'shared/avatar', subject: user, size: :xl %>
       </div>
+      <h1 class="mt-3 text-lg font-bold">
+        <%= link_to user.name.presence || user.username,
+            user_profile_path(user),
+            target: "_blank",
+            class: "text-gray-900 hover:text-(--color-primary)" %>
+      </h1>
+      <p class="text-sm text-gray-500"><%= user.motto.presence %></p>
+    </div>
+
+    <% if mid_bar_scope == 'settings' %>
       <%= render 'profiles/settings_nav' %>
 
     <% else %>
-      <div class="flex flex-col items-center text-center">
-        <%= render 'shared/avatar', subject: user, size: :xl %>
-        <h1 class="mt-3 text-lg font-bold">
-          <%= link_to user.name.presence || user.username,
-              user_profile_path(user),
-              target: "_blank",
-              class: "text-gray-900 hover:text-(--color-primary)" %>
-        </h1>
-        <p class="text-sm text-gray-500"><%= user.motto.presence %></p>
-      </div>
-
       <% if mid_bar_scope == 'notifications' && @inbox %>
         <%= render 'inbox/mid_bar' %>
 

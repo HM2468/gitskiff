@@ -1,0 +1,27 @@
+<%#
+  An avatar with its upload control: the column at the right of the profile
+  details form on the settings general page of a team and of the user — the
+  picture, the Change avatar button under it, the accepted formats under
+  that. After an upload the endpoint replaces this block
+  (#settings-avatar-editor) and the other avatars of the page with a turbo
+  stream; a refused file comes back as a flash.
+  locals:
+    subject    - User or Team whose avatar is shown
+    upload_url - the avatar upload endpoint (POST, multipart, param `file`)
+%>
+<div id="settings-avatar-editor" class="flex flex-col items-center gap-3 text-center" data-controller="avatar-upload">
+  <%= render 'shared/avatar', subject: subject, size: :xl %>
+  <div>
+    <%= form_with url: upload_url, method: :post, multipart: true, class: "hidden",
+          data: { avatar_upload_target: "form" } do %>
+      <input type="file" name="file" accept="image/*"
+             data-avatar-upload-target="input" data-action="change->avatar-upload#upload">
+    <% end %>
+    <button type="button" class="<%= ui_button_class(:outline) %>" data-action="click->avatar-upload#pick">
+      <%= remix_icon(:upload) %>
+      <%= t('common.change_avatar') %>
+    </button>
+    <%# The formats and the size limit of Avatarizable::ALLOWED_CONTENT_TYPES / MAX_SIZE %>
+    <p class="form-hint"><%= t('common.avatar_hint') %></p>
+  </div>
+</div>

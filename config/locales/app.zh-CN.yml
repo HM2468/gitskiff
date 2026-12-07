@@ -10,8 +10,12 @@ zh-CN:
         author_email_suffix: 邮箱后缀
         commit_message_regex: 正则表达式
         max_file_size: 文件大小限制
+      team:
+        avatar: 头像
       ticket_type:
         ident_key: 工作项标识键
+      user:
+        avatar: 头像
       web_hook:
         auth_config: HMAC 设置
         auth_header: 请求头名称
@@ -58,6 +62,11 @@ zh-CN:
               invalid_json: 不是合法的 JSON：%{detail}
               not_an_object: 必须是 JSON 对象
               unknown_key: 未知的 key %{field}
+        team:
+          attributes:
+            avatar:
+              invalid: 不是有效的图片（PNG、JPG、GIF 或 WebP，最大 5 MB）
+              too_large: 不能超过 5 MB
         team_role:
           attributes:
             name:
@@ -74,6 +83,11 @@ zh-CN:
             ident_key:
               invalid: 必须为 2–5 个字符，以字母开头，只能使用大写字母和数字
               taken: 已被该团队的其他工作项类型使用
+        user:
+          attributes:
+            avatar:
+              invalid: 不是有效的图片（PNG、JPG、GIF 或 WebP，最大 5 MB）
+              too_large: 不能超过 5 MB
   admin:
     home:
       repositories_desc: 归档、修改可见性、转移或删除任意仓库。
@@ -497,8 +511,10 @@ zh-CN:
     view_log: 查看日志
   common:
     all: 全部
+    avatar_hint: PNG、JPG、GIF 或 WebP，最大 5 MB。
     back: 返回
     cancel: 取消
+    change_avatar: 更换头像
     clear_search: 清除搜索
     confirm: 确认
     copied: 已复制
@@ -1436,9 +1452,9 @@ zh-CN:
       title: 密码
       updated: 密码已更新，请使用新密码重新登录。
     show:
+      avatar_no_file: 请选择要上传的图片。
       avatar_updated: 头像已更新。
       avatar_upload_failed: 头像上传失败，请稍后再试。
-      edit: 编辑
       motto: 座右铭
       motto_hint: 一句话介绍你自己。
       name: 姓名

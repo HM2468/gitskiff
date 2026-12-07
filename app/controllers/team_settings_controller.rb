@@ -31,16 +31,20 @@ class TeamSettingsController < ApplicationController
     end
   end
 
+  # Posted by the avatar editor of the general settings page
+  # (shared/_avatar_editor): a turbo stream redraws the editor, the mid bar's
+  # avatar and the header; an HTML request gets a redirect.
   def upload_avatar
     if params[:file].present? && @team.upload_avatar(params[:file])
       respond_to do |format|
         format.turbo_stream do
           render turbo_stream: [
             turbo_stream.replace(
-              'team-mid-bar-avatar',
-              partial: 'shared/team_mid_bar_avatar',
-              locals: { team: @team, show_avatar_upload: true }
+              'settings-avatar-editor',
+              partial: 'shared/avatar_editor',
+              locals: { subject: @team, upload_url: team_settings_upload_avatar_path(params[:namespace]) }
             ),
+            turbo_stream.update('gs-midbar-avatar', partial: 'shared/avatar', locals: { subject: @team, size: :xl }),
             turbo_stream.replace(
               'header-namespace-avatar',
               partial: 'layouts/header_namespace_avatar',
@@ -51,7 +55,9 @@ class TeamSettingsController < ApplicationController
         format.html { redirect_to team_settings_path(params[:namespace]), notice: t('teams.settings.avatar_updated') }
       end
     else
-      redirect_to team_settings_path(params[:namespace]), alert: t('teams.settings.avatar_failed')
+      # A refused file says why (Avatarizable); anything else is the generic failure
+      redirect_to team_settings_path(params[:namespace]),
+                  alert: @team.errors.full_messages_for(:avatar).first || t('teams.settings.avatar_failed')
     end
   end
 

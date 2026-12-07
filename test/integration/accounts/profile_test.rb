@@ -126,10 +126,9 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
 
   # Avatarizable::MAX_SIZE (5 megabytes); content type is checked first, so an
   # oversized file still needs a recognized image content type to reach the
-  # size check. Not asserting on the exact flash text here: errors.add(:avatar,
-  # :too_large) has no activerecord/errors translation, so it currently
-  # renders as "Translation missing" (see report) — same gap as the
-  # :invalid content-type case above, which only asserts presence too.
+  # size check. The flash is the model's full error message
+  # (activerecord.errors.models.user.attributes.avatar.too_large), as for the
+  # :invalid content-type case above; both only assert presence here.
   def test_avatar_upload_rejects_a_file_over_the_size_limit
     user = signed_in_user('itest-avatar-big')
     oversized = 'x' * (Avatarizable::MAX_SIZE + 1)
