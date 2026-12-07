@@ -152,6 +152,11 @@ module UiComponentsHelper
     'dropdown-item'
   end
 
+  # Vertical navigation rows share the selected style across settings and flyout menus.
+  def vertical_tab_class(*classes, selected:)
+    class_names(*classes, 'selected-tab' => selected)
+  end
+
   # Returns the CSS class string for a button.
   # Useful when you need to apply button styles to a `link_to` or custom element.
   #

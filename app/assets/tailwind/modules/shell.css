@@ -97,12 +97,6 @@
   color: inherit;
 }
 
-.gs-sidebar-panel .selected-tab,
-.gs-sidebar-panel .selected-tab:hover {
-  background-color: var(--color-primary-subtle);
-  color: var(--color-primary);
-}
-
 .gs-sidebar-panel .selected-tab::before {
   left: auto;
   right: 0;
@@ -112,7 +106,7 @@
 .gs-sidebar-panel .flyout-menu-tab:focus-visible,
 .gs-sidebar-panel .repo-settings-nav-item:focus-visible,
 .gs-sidebar-panel .gs-sidebar-item:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--app-tab-selected-fg);
   outline-offset: -2px;
 }
 /* The rail's ring is the selected tile's ink: the primary is too dark to

@@ -28,8 +28,9 @@
   --app-panel-border: #d0d7de;
   --app-sidebar-bg: #eef1f4;
   --app-side-panel-bg: #f6f8fa;
-  /* Row hover of the side panels (selected rows there use the primary tint
-     in every theme). The namespace flyout menu has its own tokens below */
+  /* Tabs on light panels share the repository header's theme palette. */
+  --app-tab-selected-bg: var(--app-header-selected-bg);
+  --app-tab-selected-fg: var(--app-header-selected-fg);
   --app-nav-hover-bg: #e8edf2;
   --app-nav-hover-fg: #1f2937;
   /* Icon rail (#gs-namespace-sidebar): a phase tint — the rail tint mixed

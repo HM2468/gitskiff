@@ -18,8 +18,13 @@
     @apply rounded-md px-3 py-1.5 text-sm font-medium text-gray-500
            transition-colors hover:text-gray-900;
   }
+  .code-editor-tab.tab-active {
+    background-color: var(--app-tab-selected-bg);
+  }
   .markdown-editor-tab.is-active {
-    @apply bg-white font-semibold text-gray-900 shadow-sm;
+    @apply font-semibold shadow-sm;
+    color: var(--app-tab-selected-fg);
+    background-color: var(--app-tab-selected-bg);
   }
   .wiki-toolbar-btn {
     @apply inline-flex h-8 w-8 cursor-pointer select-none items-center justify-center

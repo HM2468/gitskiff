@@ -23,7 +23,7 @@
     <% items.each do |item| %>
       <% active = item[:sub] == active_sub %>
       <%= link_to item[:path],
-            class: "flyout-menu-tab #{'selected-tab' if active} #{'is-alert' if item[:alert]}",
+            class: vertical_tab_class('flyout-menu-tab', { 'is-alert' => item[:alert] }, selected: active),
             target: ('_blank' if item[:new_tab]),
             rel: ('noopener' if item[:new_tab]),
             aria: { current: (active ? 'page' : nil) } do %>

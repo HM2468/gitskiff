@@ -308,12 +308,7 @@ export default class extends Controller {
 
   _setTabActive(tab, active) {
     if (!tab) return
-    if (active) {
-      tab.classList.add("text-gray-900", "border-[#f97316]", "bg-white")
-      tab.classList.remove("text-gray-500", "border-transparent")
-    } else {
-      tab.classList.remove("text-gray-900", "border-[#f97316]", "bg-white")
-      tab.classList.add("text-gray-500", "border-transparent")
-    }
+    tab.classList.toggle("tab-active", active)
+    tab.classList.toggle("tab-inactive", !active)
   }
 }

@@ -36,15 +36,6 @@
       <% end %>
     </li>
 
-    <%# Danger Zone %>
-    <li>
-      <%= link_to repo_settings_danger_path(params[:namespace], params[:repo_path]),
-            class: settings_nav_item_class(:danger) do %>
-        <%= remix_icon(:error_warning, extra_class: 'text-base') %>
-        <%= t('repos.settings.nav.danger_zone') %>
-      <% end %>
-    </li>
-
     <%# Push Rules (the first row of the code group: a gap above keeps the
         groups apart without a caption) %>
     <li class="pt-3">
@@ -97,6 +88,15 @@
             class: settings_nav_item_class(:web_hooks) do %>
         <%= remix_icon(:webhook, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.web_hooks') %>
+      <% end %>
+    </li>
+
+    <%# Danger Zone %>
+    <li class="pt-3">
+      <%= link_to repo_settings_danger_path(params[:namespace], params[:repo_path]),
+            class: settings_nav_item_class(:danger) do %>
+        <%= remix_icon(:error_warning, extra_class: 'text-base') %>
+        <%= t('repos.settings.nav.danger_zone') %>
       <% end %>
     </li>
     </ul>

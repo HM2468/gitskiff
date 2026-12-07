@@ -4,9 +4,6 @@ module ReposHelper
   REPO_NAV_ACTIVE   = 'repo-nav-tab repo-nav-tab-active'
   REPO_NAV_INACTIVE = 'repo-nav-tab glass-card'
 
-  SETTINGS_NAV_ACTIVE   = 'repo-settings-nav-item selected-tab'
-  SETTINGS_NAV_INACTIVE = 'repo-settings-nav-item'
-
   # The ticket tab of a repository: Tickets for a team repository (its bound
   # team tickets), Issues for a personal one
   def repo_tickets_tab_label(repo)
@@ -67,7 +64,7 @@ module ReposHelper
              when :web_hooks     then %w[web_hooks web_hook web_hook_deliveries].include?(action_name)
              when :cicd          then controller_name == 'repo_cicd_settings'
              end
-    active ? SETTINGS_NAV_ACTIVE : SETTINGS_NAV_INACTIVE
+    vertical_tab_class('repo-settings-nav-item', selected: active)
   end
 
   # Renders a smooth SVG sparkline for an array of daily push counts.

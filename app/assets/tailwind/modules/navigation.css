@@ -32,8 +32,8 @@
   .selected-tab:hover {
     position: relative;
     font-weight: 600;
-    color: var(--color-primary);
-    background-color: var(--color-primary-subtle);
+    color: var(--app-tab-selected-fg);
+    background-color: var(--app-tab-selected-bg);
   }
   .selected-tab::before {
     content: "";
@@ -43,7 +43,7 @@
     bottom: 20%;
     width: 0.25rem;
     border-radius: 9999px;
-    background-color: var(--color-primary);
+    background-color: currentColor;
   }
 
   /*  Parts of a flyout menu row (shared/_flyout_menu_nav), in the look they
@@ -73,7 +73,7 @@
       branches / tags / releases / LFS files pages (shared/_code_page_tabs), the
       navigation level under the header's pills (.repo-nav-tab, repo.css).
       Inside the content the selected tab is an underline, not a pill: the
-      brand accent closes the open tab onto the bar's hairline, under darker
+      theme accent closes the open tab onto the bar's hairline, under darker
       and heavier ink — the look of .tab-active (shared.css) and of the pull
       request page's tabs. The indicator is always drawn and only changes
       color, so nothing moves when a tab is hovered or selected. An idle tab
@@ -100,11 +100,12 @@
   /* With a :hover rule, so the accent survives a hovered open tab */
   .code-page-tab-active,
   .code-page-tab-active:hover {
-    @apply font-semibold text-gray-900;
+    @apply font-semibold;
+    color: var(--app-tab-selected-fg);
   }
   .code-page-tab-active::after,
   .code-page-tab-active:hover::after {
-    background-color: var(--color-accent);
+    background-color: currentColor;
   }
   /* Inset, so the outline stays inside the bar's row */
   .code-page-tab:focus-visible {
@@ -120,8 +121,10 @@
 .dropdown-item.selected i,
 .dropdown-item.selected svg,
 .is-selected i,
-.is-selected svg,
-.selected-tab i,
-.selected-tab svg {
+.is-selected svg {
   color: var(--color-primary);
+}
+.selected-tab :is(i, svg, .flyout-menu-tab-icon, .flyout-menu-tab-count),
+.tab-active :is(i, svg) {
+  color: inherit;
 }

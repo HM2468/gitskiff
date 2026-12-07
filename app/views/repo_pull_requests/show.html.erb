@@ -94,26 +94,26 @@
   <div class="flex items-center gap-1 mb-3 border-b border-gray-200" data-controller="dropdown">
     <% tab_base = 'pr-tab-btn flex items-center gap-1.5 px-3 py-2 text-sm border-b-2 -mb-px transition-colors' %>
     <button onclick="prTabSwitch('conversation')" id="pr-tab-conversation"
-            class="<%= tab_base %> border-[#f97316] font-semibold text-gray-900">
+            class="<%= tab_base %> tab-active">
       <%= remix_icon(:comment, extra_class: 'text-base') %>
       <%= t('repos.pull_requests.show.tabs.conversation') %>
       <span class="text-xs bg-gray-100 rounded-full px-1.5" id="pr-conversation-count"><%= @pull_request.comment_count %></span>
     </button>
     <button onclick="prTabSwitch('commits')" id="pr-tab-commits"
-            class="<%= tab_base %> border-transparent font-medium text-gray-500 hover:text-gray-700">
+            class="<%= tab_base %> tab-inactive hover:text-gray-700">
       <%= remix_icon(:commit, extra_class: 'text-base') %>
       <%= t('repos.pull_requests.show.tabs.commits') %>
       <span class="text-xs bg-gray-100 rounded-full px-1.5"><%= @total_commits %></span>
     </button>
     <button onclick="prTabSwitch('files')" id="pr-tab-files"
-            class="<%= tab_base %> border-transparent font-medium text-gray-500 hover:text-gray-700">
+            class="<%= tab_base %> tab-inactive hover:text-gray-700">
       <%= remix_icon(:file_diff, extra_class: 'text-base') %>
       <%= t('repos.pull_requests.show.tabs.files') %>
       <span class="text-xs bg-gray-100 rounded-full px-1.5"><%= @total_diff_files %></span>
     </button>
     <% if @cicd_visible %>
       <button onclick="prTabSwitch('checks')" id="pr-tab-checks"
-              class="<%= tab_base %> border-transparent font-medium text-gray-500 hover:text-gray-700">
+              class="<%= tab_base %> tab-inactive hover:text-gray-700">
         <%= remix_icon(:cicd) %>
         <%= t('cicd.checks') %>
       </button>
@@ -342,12 +342,8 @@
       document.getElementById(`pr-panel-${key}`)?.classList.toggle('hidden', key !== tab)
       const btn = document.getElementById(`pr-tab-${key}`)
       if (!btn) return
-      btn.classList.toggle('border-[#f97316]', key === tab)
-      btn.classList.toggle('font-semibold', key === tab)
-      btn.classList.toggle('text-gray-900', key === tab)
-      btn.classList.toggle('border-transparent', key !== tab)
-      btn.classList.toggle('font-medium', key !== tab)
-      btn.classList.toggle('text-gray-500', key !== tab)
+      btn.classList.toggle('tab-active', key === tab)
+      btn.classList.toggle('tab-inactive', key !== tab)
     })
     // Header follows the active tab: full width on files, centered elsewhere
     const head = document.getElementById('pr-page-head')
