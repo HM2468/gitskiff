@@ -1,11 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 import { showFlash } from "flash"
 
-// Knowledge base pane: lazy-loading entry tree (mirrors the repo sidebar's
-// toggleFolder pattern), node hover actions (+ / …), content search, doc
-// opening into the kb_content turbo frame, and creation dialogs for
-// [data-kb-create] triggers anywhere on the page. The pane itself is
-// resized by the shared sidebar-resize controller (drag handle).
+// Knowledge base pane: the shared file tree (modules/file_tree.css — the
+// repository file tree's classes, the knowledge base's folder colors), a
+// lazy-loading entry tree (mirrors the repo sidebar's toggleFolder pattern),
+// node hover actions (+ / …), content search, doc opening into the kb_content
+// turbo frame, and creation dialogs for [data-kb-create] triggers anywhere
+// on the page. The pane itself is resized by the shared sidebar-resize
+// controller (drag handle).
 export default class extends Controller {
   static targets = ["tree", "searchInput", "searchResults", "node",
                     "createDialog", "createDialogTitle", "createDialogInput",
@@ -52,7 +54,7 @@ export default class extends Controller {
     this._openDocById(entryId)
     // Flat-list rows and search snippets reuse this action; keep the
     // matching tree/search node selected when one is on screen.
-    const node = this.element.querySelector(`.kb-node[data-entry-id="${entryId}"]`)
+    const node = this.element.querySelector(`.file-tree-row[data-entry-id="${entryId}"]`)
     if (node) this._highlight(node)
   }
 
@@ -90,8 +92,8 @@ export default class extends Controller {
     })
     if (children.length === 0) {
       const hint = document.createElement("div")
-      hint.className = "kb-node-empty-hint px-2 py-1 text-xs text-gray-400"
-      hint.style.paddingLeft = `${depth * 14 + 28}px`
+      hint.className = "file-tree-row file-tree-row--static file-tree-empty-hint text-xs text-gray-400"
+      hint.style.setProperty("--file-tree-depth", depth + 1)
       hint.dataset.childOf = node.dataset.entryId
       hint.textContent = this._t("empty_folder")
       node.after(hint)
@@ -105,7 +107,7 @@ export default class extends Controller {
     const depth = parseInt(node.dataset.depth, 10)
     let next = node.nextElementSibling
     while (next) {
-      const isHint = next.classList.contains("kb-node-empty-hint")
+      const isHint = next.classList.contains("file-tree-empty-hint")
       const nextDepth = isHint ? depth + 1 : parseInt(next.dataset.depth || "-1", 10)
       if (!isHint && (isNaN(nextDepth) || nextDepth <= depth)) break
       const toRemove = next
@@ -117,24 +119,29 @@ export default class extends Controller {
   // Folder open/closed is indicated by the icon itself (repo-tree style).
   _setOpen(node, open) {
     node.dataset.open = open
-    const icon = node.querySelector(".kb-node-icon i")
+    const icon = node.querySelector(".file-tree-icon")
     if (!icon || node.dataset.entryType !== "Folder") return
     icon.className = open
       ? icon.className.replace("ri-folder-fill", "ri-folder-open-fill")
       : icon.className.replace("ri-folder-open-fill", "ri-folder-fill")
   }
 
+  // The open document's row (the shared selected look of a file tree, as
+  // the open file's in the repository tree)
   _highlight(node) {
-    this.element.querySelectorAll(".kb-node.kb-selected").forEach((el) =>
-      el.classList.remove("kb-selected", "bg-(--color-primary-subtle)", "text-(--color-primary)", "font-medium"))
-    node.classList.add("kb-selected", "bg-(--color-primary-subtle)", "text-(--color-primary)", "font-medium")
+    this.element.querySelectorAll(".file-tree-row.is-selected").forEach((el) => {
+      el.classList.remove("is-selected")
+      el.removeAttribute("aria-current")
+    })
+    node.classList.add("is-selected")
+    node.setAttribute("aria-current", "page")
   }
 
   // Client-side node markup — must stay in sync with _tree_node.html.erb.
   _buildNode(entry, depth) {
     const el = document.createElement("div")
-    el.className = "kb-node group flex cursor-pointer select-none items-center gap-1 rounded px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
-    el.style.paddingLeft = `${depth * 14 + 8}px`
+    el.className = "file-tree-row group"
+    el.style.setProperty("--file-tree-depth", depth)
     el.dataset.kbTreeTarget = "node"
     el.dataset.entryId = entry.id
     el.dataset.entryType = entry.entry_type
@@ -147,22 +154,24 @@ export default class extends Controller {
 
     const isFolder = entry.entry_type === "Folder"
     const iconClass = isFolder ? "ri-folder-fill" : (entry.entry_type === "AttachFile" ? "ri-attachment-2" : "ri-file-text-line")
-    const iconColor = isFolder ? "kb-folder-icon" : "text-gray-400"
+    // The knowledge base's folder color (amber family); a document's icon
+    // keeps the file tree's neutral gray
+    const iconColor = isFolder ? " kb-folder-icon" : ""
     // "+" (add child) is folder-only: documents cannot hold children.
     const addBtn = isFolder
       ? '<button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openAddMenu"><i class="ri-add-line"></i></button>'
       : ""
     const actions = entry.can_write ? `
-      <span class="hidden flex-shrink-0 items-center gap-0.5 group-hover:flex kb-node-actions">
+      <span class="invisible flex h-5 flex-shrink-0 items-center gap-0.5 group-hover:visible">
         ${addBtn}
         <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openActionMenu"><i class="ri-more-2-fill"></i></button>
       </span>` : ""
 
     el.innerHTML = `
-      <span class="kb-node-icon flex-shrink-0 ${iconColor}"><i class="${iconClass}"></i></span>
-      <span class="kb-node-name min-w-0 flex-1 truncate${isFolder ? " kb-folder-name" : ""}"></span>
+      <i class="${iconClass} file-tree-icon${iconColor}"></i>
+      <span class="file-tree-name${isFolder ? " kb-folder-name" : ""}"></span>
       ${actions}`
-    el.querySelector(".kb-node-name").textContent = entry.name
+    el.querySelector(".file-tree-name").textContent = entry.name
     return el
   }
 
@@ -170,7 +179,7 @@ export default class extends Controller {
 
   openAddMenu(event) {
     event.stopPropagation()
-    const node = event.currentTarget.closest(".kb-node")
+    const node = event.currentTarget.closest(".file-tree-row")
     this._showMenu(event.currentTarget, [
       { label: this._t("new_doc"), action: () => this._createUnder(node, "space") },
       { label: this._t("new_folder"), action: () => this._createUnder(node, "folder") }
@@ -179,7 +188,7 @@ export default class extends Controller {
 
   openActionMenu(event) {
     event.stopPropagation()
-    const node = event.currentTarget.closest(".kb-node")
+    const node = event.currentTarget.closest(".file-tree-row")
     const items = [{ label: this._t("rename"), action: () => this._startRename(node) }]
     // Already at root — offering "move to root" would be a no-op.
     if (node.dataset.parentId !== "0") {
@@ -263,7 +272,7 @@ export default class extends Controller {
   }
 
   _startRename(node) {
-    const nameEl = node.querySelector(".kb-node-name")
+    const nameEl = node.querySelector(".file-tree-name")
     const input = document.createElement("input")
     input.type = "text"
     input.value = node.dataset.entryName
@@ -373,7 +382,7 @@ export default class extends Controller {
     let anchor = row
     template.content.querySelectorAll("[data-recycle-row]").forEach((child) => {
       child.dataset.depth = depth
-      child.style.paddingLeft = `${depth * 14 + 12}px`
+      child.style.setProperty("--file-tree-depth", depth)
       anchor.after(child)
       anchor = child
     })
@@ -481,7 +490,7 @@ export default class extends Controller {
       // so do their snippet and breadcrumb lines (same entry id).
       const node = this._buildNode(entry, 0)
       // Server-escaped title with its hits marked (title matches only).
-      if (entry.title_html) node.querySelector(".kb-node-name").innerHTML = entry.title_html
+      if (entry.title_html) node.querySelector(".file-tree-name").innerHTML = entry.title_html
       append(node)
       const clickToOpen = (el) => {
         el.dataset.entryId = entry.id

@@ -251,7 +251,10 @@ manifest of the design system, which lives in `app/assets/tailwind/modules/`
 - `themes.css` — per-theme overrides (`html[data-theme="…"]`) and the
   code-view palettes scoped to `.code-theme`.
 - The remaining modules hold the semantic classes views use instead of long
-  utility chains: `chrome.css` (header bar, icon rail, brand), `forms.css`
+  utility chains: `chrome.css` (header bar, icon rail, brand),
+  `file_tree.css` (`.file-tree*`: the file tree — the repository file tree
+  and the knowledge base's tree, only the folder colors differ),
+  `forms.css`
   (`.form-input*`, `.search-box`, switches), `dropdown.css` (`.dropdown-*`),
   `navigation.css` (`.is-selected`, `.flyout-menu-tab*`), `shared.css` (code
   block, tabs, `.pagination-btn*`), `buttons.css` (`.btn*`, `.btn-icon*`),

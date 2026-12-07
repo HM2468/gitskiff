@@ -1,12 +1,13 @@
-<%# Go to file — the top of the file tree on the code pages (trees/show and
-    blobs/show render it as the first child of the tree's aside): it is as
-    wide as the tree's rows (the same 4px side margins) and follows the
-    sidebar-resize handle. Its vertical spacing mirrors the ref bar next to
-    it (half the row gap above, half below), so both controls sit on one line.
-    Searches the files of the shown ref as the user types (the shared search
-    box, repo_file_search_controller); the matches open under the box.
+<%# Go to file — the search box at the top of the file tree on the code
+    pages (trees/show and blobs/show render it as the first child of the
+    tree's pane): the shared file-tree search row (.file-tree-search,
+    modules/file_tree.css — the knowledge base's tree tops with the same
+    row), as wide as the tree's rows and following the sidebar-resize
+    handle. Searches the files of the shown ref as the user types (the
+    shared search box, repo_file_search_controller); the matches open under
+    the box.
     locals: ref (the ref shown) %>
-<div class="relative px-1 pt-2 mb-2"
+<div class="file-tree-search"
      data-controller="repo-file-search"
      data-action="search-box:search->repo-file-search#search search-box:escape->repo-file-search#escape"
      data-repo-file-search-owner-value="<%= params[:namespace] %>"

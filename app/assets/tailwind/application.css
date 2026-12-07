@@ -25,6 +25,8 @@
                    forest / charcoal) + the code-view palettes scoped to
                    .code-theme
       chrome       header bar, icon rail, page container, brand
+      file_tree    the file tree: pane, search row, rows (the repository
+                   file tree and the knowledge base's tree)
       forms        inputs, textareas, search boxes, switches, pickers
       dropdown     dropdown trigger / menu / items + elevated surfaces
       navigation   is-selected rows, flyout-menu tabs, selected tabs
@@ -42,6 +44,7 @@
 @import "./modules/tokens.css";
 @import "./modules/themes.css";
 @import "./modules/chrome.css";
+@import "./modules/file_tree.css";
 @import "./modules/forms.css";
 @import "./modules/dropdown.css";
 @import "./modules/navigation.css";

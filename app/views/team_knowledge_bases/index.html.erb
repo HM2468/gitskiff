@@ -4,12 +4,12 @@
 
 <%# gs-workspace-flush: the tree pane sits flush against the flyout menu; each
     pane manages its own padding (the doc pane keeps its centered gutter).
-    sidebar-resize: drag handle like the repo file tree — with a smaller
-    min width (160 vs the repo tree's 200 and the diff tree's 240). %>
+    sidebar-resize: the drag handle and the limits of the repository file
+    tree; only the stored width is the knowledge base's own. %>
 <main class="gs-workspace-flush flex h-full w-full overflow-hidden"
       data-controller="kb-tree sidebar-resize"
       data-action="search-box:search->kb-tree#search"
-      data-sidebar-resize-min-value="160"
+      data-sidebar-resize-min-value="200"
       data-sidebar-resize-max-value="480"
       data-sidebar-resize-storage-key-value="gitskiff:kb-tree-width"
       data-kb-tree-base-url-value="<%= team_kb_search_path(team_path).sub(%r{/search\z}, '') %>"
@@ -49,9 +49,9 @@
       <% end %>
     </div>
   <% else %>
-    <%# --- Pane 3: tree (sub=all) or flat list (other subs), resizable --- %>
-    <aside class="flex w-72 flex-shrink-0 flex-col bg-white"
-           data-sidebar-resize-target="sidebar">
+    <%# --- Pane 3: tree (sub=all) or flat list (other subs), resizable — the
+        shared file tree pane (modules/file_tree.css) --- %>
+    <aside class="file-tree-pane" data-sidebar-resize-target="sidebar">
       <% if @sub == 'all' %>
         <%= render 'team_knowledge_bases/tree', entries: @root_entries, team_path: team_path %>
       <% else %>
@@ -61,12 +61,7 @@
       <% end %>
     </aside>
 
-    <%# Drag handle: resize the tree pane (double-click resets) %>
-    <div class="w-1.5 flex-shrink-0 cursor-col-resize bg-gray-100 hover:bg-blue-300 transition-colors touch-none"
-         role="separator" aria-orientation="vertical"
-         aria-label="<%= t('knowledge_base.tree.resize') %>"
-         title="<%= t('knowledge_base.tree.resize') %>"
-         data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>
+    <%= render 'shared/file_tree_resize_handle', label: t('knowledge_base.tree.resize') %>
 
     <%# --- Pane 4: content. The New action shares the breadcrumb row of the
         open document (_doc); the no-doc fallback below keeps it in the same

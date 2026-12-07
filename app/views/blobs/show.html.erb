@@ -17,7 +17,7 @@
   <%# Left file tree panel (async expanded via JS, same structure as the
       tree page): starts right under the header; the go-to-file search tops
       it and is as wide as the tree %>
-  <aside class="w-72 flex-shrink-0 bg-white flex flex-col" data-sidebar-resize-target="sidebar">
+  <aside class="file-tree-pane" data-sidebar-resize-target="sidebar">
     <%= render 'repos/file_search', ref: @blob[:ref] %>
 
     <div class="hidden px-2 py-1.5 bg-gray-50 flex items-center gap-0.5"
@@ -36,7 +36,7 @@
     </div>
 
     <%# Sidebar tree — loaded asynchronously, expanded to current file's directory %>
-    <div class="flex-1 overflow-y-auto py-1 text-sm" data-repo-sidebar-target="sidebarTree"
+    <div class="file-tree" data-repo-sidebar-target="sidebarTree"
          data-blob-path="<%= @blob[:path] %>"
          data-blob-id="<%= @blob[:blob_id] %>">
       <div class="px-3 py-4 text-xs text-gray-400 text-center"><%= t('common.loading') %></div>
@@ -45,11 +45,7 @@
   </aside>
 
   <%# Drag handle: resize the file tree panel (double-click resets) %>
-  <div class="w-1.5 flex-shrink-0 cursor-col-resize bg-gray-100 hover:bg-blue-300 transition-colors touch-none"
-       role="separator" aria-orientation="vertical"
-       aria-label="<%= t('repos.show.resize_sidebar') %>"
-       title="<%= t('repos.show.resize_sidebar') %>"
-       data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>
+  <%= render 'shared/file_tree_resize_handle', label: t('repos.show.resize_sidebar') %>
 
   <%# Right content area — the ref bar, then a Turbo Frame so the sidebar
       stays intact on file navigation %>

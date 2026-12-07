@@ -11,7 +11,9 @@
 <% recycle       = sub == 'recycle_bin' %>
 <% folder        = entry.entry_type == 'Folder' %>
 <% expandable    = recycle && folder && recycle_counts[entry.id].to_i.positive? %>
-<div class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 <%= 'cursor-pointer hover:bg-gray-100' if entry.entry_type == 'Document' || expandable %>"
+<%# The shared file-tree row (modules/file_tree.css); a row that opens
+    nothing is a static one %>
+<div class="file-tree-row <%= 'file-tree-row--static' unless entry.entry_type == 'Document' || expandable %>"
      <% if recycle %>
        data-recycle-row data-depth="0" data-open="false" data-entry-type="<%= entry.entry_type %>" data-entry-name="<%= entry.name %>"
      <% end %>
@@ -24,11 +26,10 @@
      <% elsif expandable %>
        data-action="click->kb-tree#toggleRecycleChildren"
      <% end %>>
-  <span class="kb-node-icon flex-shrink-0 <%= folder ? 'kb-folder-icon' : 'text-gray-400' %>">
-    <%= remix_icon(folder ? :folder_fill : (entry.entry_type == 'AttachFile' ? :kb_attachment : :kb_doc)) %>
-  </span>
+  <%= remix_icon(folder ? :folder_fill : (entry.entry_type == 'AttachFile' ? :kb_attachment : :kb_doc),
+        extra_class: "file-tree-icon #{'kb-folder-icon' if folder}") %>
   <span class="min-w-0 flex-1">
-    <span class="block truncate <%= 'kb-folder-name' if folder %>"><%= entry.name %></span>
+    <span class="file-tree-name <%= 'kb-folder-name' if folder %>"><%= entry.name %></span>
     <span class="block text-xs text-gray-400">
       <%= local_time_tag(recycle ? entry.deleted_at : entry.updated_at, format: :short) %>
     </span>

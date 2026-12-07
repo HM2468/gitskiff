@@ -1,30 +1,25 @@
-<%# Tree pane search row + root-level nodes. Deeper levels are lazy-loaded
-    as JSON and inserted by kb_tree_controller. Locals: entries, team_path %>
-<div class="border-b border-gray-100 px-3 py-2">
+<%# Tree pane: the search box on top, then the root-level rows. Deeper levels
+    are lazy-loaded as JSON and inserted by kb_tree_controller. The search row
+    and the rows are the shared file tree (modules/file_tree.css) — the
+    repository file tree's classes, with the knowledge base's folder colors.
+    Locals: entries, team_path %>
+<div class="file-tree-search">
   <%# The shared search box (search-box controller) announces its query to
       kb-tree#search on the page's root element. %>
-  <div class="relative" data-controller="search-box">
-    <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-gray-400') %>
-    <input type="search"
-           class="form-input form-input-sm form-input-borderless w-full pl-8 pr-9"
-           placeholder="<%= t('knowledge_base.tree.search_placeholder') %>"
-           aria-label="<%= t('knowledge_base.tree.search_placeholder') %>"
-           data-kb-tree-target="searchInput"
-           data-search-box-target="input">
-    <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1 top-1/2 -translate-y-1/2' %>
-  </div>
+  <%= render 'shared/search_box', name: nil, placeholder: t('knowledge_base.tree.search_placeholder'),
+        input: { data: { kb_tree_target: 'searchInput' } } %>
 </div>
 
 <%# Search results replace the tree while a query is active. %>
-<div class="hidden flex-1 overflow-y-auto py-1" data-kb-tree-target="searchResults"></div>
+<div class="file-tree hidden" data-kb-tree-target="searchResults"></div>
 
-<div class="flex-1 overflow-y-auto py-1" data-kb-tree-target="tree">
+<div class="file-tree" data-kb-tree-target="tree">
   <% parent_ids = @team.wiki_entries.without_deleted.where(parent_id: entries.map(&:id)).distinct.pluck(:parent_id).to_set %>
   <% entries.each do |entry| %>
     <%= render 'team_knowledge_bases/tree_node', entry: entry, depth: 0, team_path: team_path,
           has_children: parent_ids.include?(entry.id) %>
   <% end %>
   <% if entries.none? %>
-    <p class="px-4 py-6 text-center text-xs text-gray-400"><%= t('knowledge_base.tree.empty') %></p>
+    <p class="px-3 py-4 text-xs text-gray-400 text-center"><%= t('knowledge_base.tree.empty') %></p>
   <% end %>
 </div>

@@ -51,42 +51,7 @@ export default class extends Controller {
     item.dataset.open = "true"
     icon.className = icon.className.replace("ri-folder-fill", "ri-folder-open-fill")
 
-    const indent   = (depth + 1) * 12
-    const fragment = document.createDocumentFragment()
-
-    ;(data.tree?.folders || []).forEach(folder => {
-      const div = document.createElement("div")
-      div.className          = "sidebar-folder-item"
-      div.dataset.path       = folder.raw_path
-      div.dataset.depth      = depth + 1
-      div.dataset.parentPath = path
-      div.innerHTML = `
-        <a data-action="click->repo-sidebar#toggleFolder"
-           data-path="${this._esc(folder.raw_path)}"
-           class="flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer group"
-           style="padding-left: ${indent + 12}px;">
-          <i class="ri-folder-fill repo-folder-icon text-sm flex-shrink-0 sidebar-folder-icon"></i>
-          <span class="repo-folder-name truncate font-medium">${this._esc(folder.name)}</span>
-        </a>`
-      fragment.appendChild(div)
-    })
-
-    ;(data.tree?.files || []).forEach(file => {
-      const a = document.createElement("a")
-      a.href               = this._blobUrl(file)
-      a.dataset.blobId     = file.blob_id || ""
-      a.dataset.path       = file.raw_path || file.path || ""
-      a.dataset.parentPath = path
-      a.dataset.turboFrame = "blob-content"
-      a.className          = "repo-tree-file flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer sidebar-child-item"
-      a.style.paddingLeft  = `${indent + 12}px`
-      a.innerHTML = `
-        <i class="ri-file-text-line text-gray-400 text-sm flex-shrink-0"></i>
-        <span class="truncate font-medium text-gray-900">${this._esc(file.name)}</span>`
-      fragment.appendChild(a)
-    })
-
-    item.after(fragment)
+    item.after(this._childRows(data, depth + 1, path))
     this._renderMain(data, path)
   }
 
@@ -187,42 +152,7 @@ export default class extends Controller {
     const icon = item.querySelector(".sidebar-folder-icon")
     if (icon) icon.className = icon.className.replace("ri-folder-fill", "ri-folder-open-fill")
 
-    const indent   = (depth + 1) * 12
-    const fragment = document.createDocumentFragment()
-
-    ;(data.tree?.folders || []).forEach(folder => {
-      const div = document.createElement("div")
-      div.className          = "sidebar-folder-item"
-      div.dataset.path       = folder.raw_path
-      div.dataset.depth      = depth + 1
-      div.dataset.parentPath = folderPath
-      div.innerHTML = `
-        <a data-action="click->repo-sidebar#toggleFolder"
-           data-path="${this._esc(folder.raw_path)}"
-           class="flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer group"
-           style="padding-left: ${indent + 12}px;">
-          <i class="ri-folder-fill repo-folder-icon text-sm flex-shrink-0 sidebar-folder-icon"></i>
-          <span class="repo-folder-name truncate font-medium">${this._esc(folder.name)}</span>
-        </a>`
-      fragment.appendChild(div)
-    })
-
-    ;(data.tree?.files || []).forEach(file => {
-      const a = document.createElement("a")
-      a.href               = this._blobUrl(file)
-      a.dataset.blobId     = file.blob_id || ""
-      a.dataset.path       = file.raw_path || file.path || ""
-      a.dataset.parentPath = folderPath
-      a.dataset.turboFrame = "blob-content"
-      a.className          = "repo-tree-file flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer sidebar-child-item"
-      a.style.paddingLeft  = `${indent + 12}px`
-      a.innerHTML = `
-        <i class="ri-file-text-line text-gray-400 text-sm flex-shrink-0"></i>
-        <span class="truncate font-medium text-gray-900">${this._esc(file.name)}</span>`
-      fragment.appendChild(a)
-    })
-
-    item.after(fragment)
+    item.after(this._childRows(data, depth + 1, folderPath))
   }
 
   // Mark the open file in the tree, matched by path (files with identical
@@ -286,28 +216,65 @@ export default class extends Controller {
     return `${base}?${params}`
   }
 
+  // A folder's content as tree rows, one level under it: its folders, then
+  // its files — the rows trees/show renders for the root. Each carries the
+  // folder's path as its parent, which is what the collapse walk
+  // (_removeChildren) reads
+  _childRows(data, depth, parentPath) {
+    const fragment = document.createDocumentFragment()
+
+    ;(data.tree?.folders || []).forEach(folder => {
+      fragment.appendChild(this._folderItem(folder, depth, parentPath))
+    })
+
+    ;(data.tree?.files || []).forEach(file => {
+      fragment.appendChild(this._fileLink(file, depth, parentPath))
+    })
+    return fragment
+  }
+
+  // A folder row: the wrapper carries the path and depth the expand and the
+  // collapse rely on; its link is the row — the shared file-tree row
+  // (modules/file_tree.css), indented to its depth — and toggles the folder
+  _folderItem(folder, depth, parentPath) {
+    const div = document.createElement("div")
+    div.className     = "sidebar-folder-item"
+    div.dataset.path  = folder.raw_path
+    div.dataset.depth = depth
+    if (parentPath) div.dataset.parentPath = parentPath
+    div.innerHTML = `
+      <a data-action="click->repo-sidebar#toggleFolder"
+         data-path="${this._esc(folder.raw_path)}"
+         class="file-tree-row"
+         style="--file-tree-depth: ${depth}">
+        <i class="ri-folder-fill repo-folder-icon sidebar-folder-icon file-tree-icon"></i>
+        <span class="repo-folder-name file-tree-name">${this._esc(folder.name)}</span>
+      </a>`
+    return div
+  }
+
+  // A file row: opens the file in the blob frame; its blob id and path are
+  // how it is found again as the open file. A child of an open folder
+  // (sidebar-child-item) carries the parent path like the folders do
+  _fileLink(file, depth, parentPath) {
+    const a = document.createElement("a")
+    a.href               = this._blobUrl(file)
+    a.dataset.blobId     = file.blob_id || ""
+    a.dataset.path       = file.raw_path || file.path || ""
+    if (parentPath) a.dataset.parentPath = parentPath
+    a.dataset.turboFrame = "blob-content"
+    a.className          = "repo-tree-file file-tree-row" + (parentPath ? " sidebar-child-item" : "")
+    a.style.setProperty("--file-tree-depth", depth)
+    a.innerHTML = `
+      <i class="ri-file-text-line file-tree-icon"></i>
+      <span class="file-tree-name">${this._esc(file.name)}</span>`
+    return a
+  }
+
   _renderSidebar(data, currentPath) {
-    const folders = data.tree?.folders || []
-    const files   = data.tree?.files   || []
-    const html    = [
-      ...folders.map(folder => `
-        <div class="sidebar-folder-item" data-path="${this._esc(folder.raw_path)}" data-depth="0">
-          <a data-action="click->repo-sidebar#toggleFolder"
-             data-path="${this._esc(folder.raw_path)}"
-             class="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer group">
-            <i class="ri-folder-fill repo-folder-icon text-sm flex-shrink-0 sidebar-folder-icon"></i>
-            <span class="repo-folder-name truncate font-medium">${this._esc(folder.name)}</span>
-          </a>
-        </div>`),
-      ...files.map(file => `
-        <a href="${this._esc(this._blobUrl(file))}"
-           data-blob-id="${this._esc(file.blob_id || '')}"
-           data-path="${this._esc(file.raw_path || file.path || '')}"
-           data-turbo-frame="blob-content"
-           class="repo-tree-file flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer">
-          <i class="ri-file-text-line text-gray-400 text-sm flex-shrink-0"></i>
-          <span class="truncate font-medium text-gray-900">${this._esc(file.name)}</span>
-        </a>`)
+    const html = [
+      ...(data.tree?.folders || []).map(folder => this._folderItem(folder, 0).outerHTML),
+      ...(data.tree?.files || []).map(file => this._fileLink(file, 0).outerHTML)
     ].join("")
     this.sidebarTreeTarget.innerHTML = html
   }

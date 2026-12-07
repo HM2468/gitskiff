@@ -97,23 +97,15 @@
   outline-offset: 1px;
 }
 
-/* Folder icons and names (tokens in :root / theme blocks). A selected tree
-   row colors its whole content, so names inherit there. */
+/* Folder icons and names (tokens in :root / theme blocks), on the file
+   trees' rows (.file-tree-icon / .file-tree-name, modules/file_tree.css)
+   and in the listings. A selected tree row colors its whole content, so its
+   icon and name inherit there. */
 .repo-folder-icon     { color: var(--repo-folder-icon); }
 .repo-folder-name     { color: var(--repo-folder-name); }
 .repo-folder-row-name { color: var(--repo-folder-row-name); }
 .kb-folder-icon       { color: var(--kb-folder-icon); }
 .kb-folder-name       { color: var(--kb-folder-name); }
-.kb-selected .kb-folder-name { color: inherit; }
-
-/* The open file in the repo file tree (repo_sidebar_controller): the shared
-   selected tint; its name drops its own text color to follow the row */
-a.repo-tree-file.is-selected {
-  background-color: var(--color-primary-subtle);
-  color: var(--color-primary);
-  font-weight: 600;
-}
-a.repo-tree-file.is-selected span { color: inherit; }
 
 /* Theme menu preview: a miniature of the chrome itself — header bar across
    the top, icon rail below it on the left, canvas on the right — the three

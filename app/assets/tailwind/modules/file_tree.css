@@ -1,0 +1,76 @@
+/*  The file tree: the pane beside a page's content — a search box on top,
+    the tree's rows under it, the sidebar-resize handle (shared/
+    _file_tree_resize_handle) at its right edge. The repository file tree
+    (trees/show and blobs/show, deeper levels from repo_sidebar_controller)
+    and the knowledge base's tree (team_knowledge_bases, kb_tree_controller)
+    are the same tree: every class here serves both, and only the folder
+    colors differ — they come from the folder classes of chrome.css
+    (.repo-folder-* / .kb-folder-*, the theme's tokens) on a folder's icon
+    and name. A tree never carries row classes of its own.
+
+    The layout classes sit in the components layer, so the utilities a row
+    still carries (hidden, group, text-xs on a hint) win as usual. The
+    selected row's colors are outside the layer on purpose, as the folder
+    colors are: an open file or document recolors its icon and name over
+    them, and keeps its tint under the pointer. */
+@layer components {
+  /*  The pane. Its default width is the one sidebar-resize restores on a
+      double-click of the handle (a dragged width is written inline). */
+  .file-tree-pane {
+    @apply flex w-72 flex-shrink-0 flex-col bg-white;
+  }
+
+  /*  The search box on top of the pane (the shared search box): as wide as
+      the rows, with the same 4px side margins, so the two line up. */
+  .file-tree-search {
+    @apply relative px-1 pt-2 mb-2;
+  }
+
+  /*  The rows' list: the pane's scrolling part, at the body size — the tree
+      itself, the search results that replace it, a flat list. */
+  .file-tree {
+    @apply flex-1 overflow-y-auto py-1 text-sm;
+  }
+
+  /*  A row: the icon, the name, and what the page adds after them (the
+      knowledge base's hover actions). A level sits one step further in
+      than its parent: the row carries its depth in --file-tree-depth (a
+      style attribute) and the step is --file-tree-indent.
+      .file-tree-row--static: a row that opens nothing (a folder or an
+      attachment in a flat list) — no pointer, no hover wash. */
+  .file-tree-row {
+    --file-tree-indent: 12px;
+    @apply mx-1 flex cursor-pointer select-none items-center gap-2 rounded-sm py-2 pr-3;
+    padding-left: calc((var(--file-tree-depth, 0) + 1) * var(--file-tree-indent));
+  }
+  .file-tree-row:hover:not(.file-tree-row--static) {
+    @apply bg-gray-100;
+  }
+  .file-tree-row--static {
+    @apply cursor-default;
+  }
+
+  /*  The row's icon and name. A file's are the neutral grays; a folder's
+      add its folder class (repo-folder-icon / repo-folder-name,
+      kb-folder-icon / kb-folder-name) for the color. */
+  .file-tree-icon {
+    @apply flex-shrink-0 text-sm;
+    color: var(--color-gray-400);
+  }
+  .file-tree-name {
+    @apply block min-w-0 flex-1 truncate font-medium;
+    color: var(--color-gray-900);
+  }
+}
+
+/*  The open file / document of a tree (repo_sidebar_controller,
+    kb_tree_controller: is-selected, with aria-current): the shared selected
+    tint; its icon and name drop their own colors to follow the row. */
+.file-tree-row.is-selected {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+.file-tree-row.is-selected .file-tree-icon,
+.file-tree-row.is-selected .file-tree-name {
+  color: inherit;
+}

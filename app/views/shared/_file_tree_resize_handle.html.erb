@@ -1,0 +1,11 @@
+<%# The drag handle between a file tree pane (.file-tree-pane) and the
+    content beside it — the repository file tree (trees/show, blobs/show)
+    and the knowledge base's tree: sidebar-resize drags the pane's width, a
+    double-click restores its default. It sits in the flex row right after
+    the pane's aside.
+    locals: label (aria label and tooltip) %>
+<div class="w-1.5 flex-shrink-0 cursor-col-resize bg-gray-100 hover:bg-blue-300 transition-colors touch-none"
+     role="separator" aria-orientation="vertical"
+     aria-label="<%= label %>"
+     title="<%= label %>"
+     data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>

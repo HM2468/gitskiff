@@ -6,7 +6,8 @@
 <div class="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-700">
   <%= t("teams.flyout_menu.knowledge_base.#{sub}") %>
 </div>
-<div class="flex-1 overflow-y-auto py-1">
+<%# The rows are the shared file-tree rows (modules/file_tree.css) %>
+<div class="file-tree">
   <% if entries.any? %>
     <%= render partial: 'team_knowledge_bases/flat_row', collection: entries, as: :entry,
           locals: { sub:,
