@@ -499,16 +499,20 @@ html[data-theme="forest"] {
 
 /*  Charcoal (charcoal #0F0F0F, graphite #282828, acid yellow-green #E1FD09):
     the icon rail and flyout menu in charcoal, the acid for the selected
-    tile; the header bar stays light. The accent buttons take the acid with
-    charcoal as their ink (white is 1.15:1 off it); where the accent is ink
-    on light ground (the secondary outline, the tint counters) it takes the
-    acid's olive step (#414c08). */
+    tile; the header bar stays light. The accent buttons take the sidebar's
+    tinted charcoal with white ink (the acid itself is 1.15:1 off white);
+    the acid is ink on light ground only as its olive step (#414c08 — the
+    secondary outline, the tint counters). */
 html[data-theme="charcoal"] {
   --repo-folder-icon: #3a6ea5;
   --kb-folder-icon: #c2721b;
-  --btn-accent-bg: #e1fd09;
-  --btn-accent-hover-bg: #d4ec0c;
-  --btn-accent-fg: #0F0F0F;
+  /* Accent buttons take the sidebar's own color — the icon rail's charcoal
+     with the acid tint mixed in, the same 12% mix the rail wears
+     (.phase-tint, shared.css) — so the primary button, the checked switch
+     and the checkbox accent read as the rail; white ink on it (classic's),
+     hover the graphite step (#282828) under the same tint */
+  --btn-accent-bg: color-mix(in srgb, #E1FD09 12%, #0F0F0F);
+  --btn-accent-hover-bg: color-mix(in srgb, #E1FD09 12%, #282828);
   --btn-secondary-border: #414c08;
   --btn-secondary-fg: #414c08;
   --btn-secondary-hover-bg: #f4f4f4;

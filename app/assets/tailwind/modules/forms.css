@@ -141,8 +141,8 @@
   }
   /* The caret of a filled button (primary, black, danger) takes the button's
      own ink instead of the gray — white on the dark accents, the dark ink on
-     forest's green and charcoal's acid. A rule in this layer, so it follows
-     the theme where a text-white utility at the call site could not. */
+     forest's green. A rule in this layer, so it follows the theme where a
+     text-white utility at the call site could not. */
   .btn:is(.btn-primary, .btn-black, .btn-danger) i.dropdown-caret {
     color: inherit;
   }
@@ -221,8 +221,8 @@
   }
   .peer:checked ~ .switch-track { background-color: var(--control-accent); }
   /* The checked knob takes the accent button's ink (white on every dark
-     accent, the dark ink on a light one — forest's green, charcoal's acid,
-     where a white knob would melt into the track) */
+     accent, the dark ink on a light one — forest's green, where a white
+     knob would melt into the track) */
   .peer:checked ~ .switch-track::after {
     transform: translateX(1rem);
     background-color: var(--btn-accent-fg);

@@ -79,15 +79,16 @@
   /* Buttons (.btn-* / .btn-icon-* variants). Classic = the pre-theme look;
      danger stays semantic (--color-danger, --btn-danger-fg) in every theme.
      --btn-accent-fg is the ink on the accent: a theme with a light accent
-     (forest, charcoal) makes it dark, and everything that sits on the accent
-     (the primary button, the checked switch's knob, a filled trigger's
-     caret) follows it — never a literal white. */
+     (forest) makes it dark, and everything that sits on the accent (the
+     primary button, the checked switch's knob, a filled trigger's caret)
+     follows it — never a literal white. */
   --btn-accent-bg: var(--color-primary);
   --btn-accent-hover-bg: var(--color-primary-hover);
   --btn-accent-fg: #ffffff;
   /* The accent as an outline and ink on light ground (btn-secondary): the
-     accent itself while it is dark enough to be text; forest's and
-     charcoal's light accents swap it for their dark ink step */
+     accent itself while it is dark enough to be text; forest's light accent
+     swaps it for its dark ink step, and charcoal — whose accent is the
+     sidebar's charcoal — keeps the acid's olive step */
   --btn-secondary-border: var(--btn-accent-bg);
   --btn-secondary-fg: var(--btn-accent-bg);
   --btn-secondary-bg: #ffffff;
@@ -116,7 +117,7 @@
   --btn-icon-outline-fg: var(--color-gray-600);
   --btn-icon-strong-fg: var(--color-gray-700);
   /* Danger keeps its white ink in every theme (--btn-accent-fg goes dark on
-     forest's and charcoal's light accents; danger's red never does) */
+     forest's light accent; danger's red never does) */
   --btn-danger-fg: #ffffff;
   --btn-danger-hover-bg: var(--color-red-50);
   --btn-danger-hover-border: var(--color-red-200);
