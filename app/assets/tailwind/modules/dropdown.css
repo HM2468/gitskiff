@@ -1,5 +1,7 @@
 /*  Dropdowns: trigger buttons, floating panels, item rows — and the one
-    elevated surface every shared menu / floating list renders on. */
+    elevated surface every shared menu / floating list renders on. A menu may
+    instead open on the rail's ground (.dropdown-on-rail, the end of this
+    file): the flyout menu's card as a floating menu. */
 @layer components {
   /*  Dropdown */
 
@@ -28,11 +30,13 @@
   .dropdown-menu-w-lg  { @apply w-80; }
   .dropdown-menu-w-full { @apply w-full; } /* matches the trigger width */
 
-  /* Single item row inside the panel */
+  /* Single item row inside the panel. Its text is the --dropdown-fg ink
+     (the unlayered :root below), so a menu on another ground retints it */
   .dropdown-item {
-    @apply flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 whitespace-nowrap text-left;
+    @apply flex items-center gap-2 w-full px-3 py-2 text-sm whitespace-nowrap text-left;
     position: relative;
     padding-right: 1.25rem;
+    color: var(--dropdown-fg);
   }
   .dropdown-item:hover {
     font-weight: 600;
@@ -52,7 +56,18 @@
     bottom: 20%;
     width: 0.25rem;
     border-radius: 9999px;
-    background-color: var(--color-primary);
+    background-color: var(--dropdown-indicator);
+  }
+
+  /* A row's icon — dropdown-item-icon plus a size utility (text-lg, or
+     text-base for a submenu's chevron): a step quieter than its label
+     (--dropdown-fg-muted); a hovered or selected row has it take the accent
+     (navigation.css) or, on the rail's ground, the row's own ink. The color
+     lives in this class, not in a text-gray-* utility at the call site, so
+     it follows a menu that retints the palette — the utilities layer would
+     beat this class. */
+  .dropdown-item-icon {
+    color: var(--dropdown-fg-muted);
   }
 
   /* Panel header (small label above the list) */
@@ -75,6 +90,12 @@
     @apply border-t border-gray-100 px-3 py-2 text-center;
   }
 
+  /* The rule between two groups of rows */
+  .dropdown-divider {
+    margin-block: 0.25rem;
+    border-top: 1px solid var(--dropdown-divider);
+  }
+
   /* User-select chips: the X badge only shows while the dropdown is open
      (i.e. its menu is not .hidden), keeping the resting state clean.
      !important: the button also carries the `flex` utility, and the utilities
@@ -86,7 +107,11 @@
 
 /* One elevated surface for shared menus and independently positioned lists.
    Unlayered so legacy background/border/shadow utilities cannot dilute it.
-   Position, width, scrolling and portal stacking remain with each component. */
+   Position, width, scrolling and portal stacking remain with each component.
+   The variables are a menu's whole palette — its surface, the rows' hover
+   and selected washes, their inks and icons, the rules between the groups,
+   the selected row's color bar and the focus ring — so a menu on another
+   ground (.dropdown-on-rail, below) is retinted by variables alone. */
 :root {
   --dropdown-background: #ffffff;
   --dropdown-border: #b8c5d4;
@@ -94,6 +119,13 @@
                      0 4px 12px -4px rgb(15 23 42 / 0.14);
   --dropdown-hover: #f0f7ff;
   --dropdown-selected: var(--color-primary-subtle);
+  --dropdown-fg: var(--color-gray-700);
+  --dropdown-fg-muted: var(--color-gray-400);
+  --dropdown-hover-fg: var(--color-primary);
+  --dropdown-selected-fg: var(--color-primary-hover);
+  --dropdown-divider: var(--color-gray-100);
+  --dropdown-indicator: var(--color-primary);
+  --dropdown-focus-ring: var(--color-primary);
 }
 
 .dropdown-menu,
@@ -112,7 +144,7 @@
 .dropdown-item:not(:disabled):not([aria-disabled="true"]):hover,
 .dropdown-item:not(:disabled):not([aria-disabled="true"]):focus-visible {
   background-color: var(--dropdown-hover);
-  color: var(--color-primary);
+  color: var(--dropdown-hover-fg);
 }
 
 .dropdown-item.selected,
@@ -120,10 +152,77 @@
 .dropdown-item[aria-selected="true"],
 .dropdown-item[aria-selected="true"]:hover {
   background-color: var(--dropdown-selected);
-  color: var(--color-primary-hover);
+  color: var(--dropdown-selected-fg);
 }
 
 .dropdown-item:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--dropdown-focus-ring);
   outline-offset: -2px;
+}
+
+/*  A menu on the rail's ground: the header's account menu and its Language
+    and Theme panels (layouts/_header) — the flyout menu's card (shell.css)
+    as a floating menu, following the theme the way the rail and the card do.
+    The menu paints the card's ground and maps its palette onto the card's
+    --app-flyout-menu-* tokens (tokens.css): the card's ink, border and muted
+    icon step; a hovered row lays the rail's hover wash over the ground and
+    takes the card's strong ink; the selected row is the card's frosted-glass
+    tile — the rail's selected wash with a lit top edge and a hairline frame
+    (the glass variables, which the dark rails retint in themes.css) — with
+    the open tab's color bar on the tile's right edge. The rows are tiles
+    floating inside the panel (its inset), not bars flush with its edge, and
+    its markup carries no color utilities. Every other dropdown keeps the
+    light elevated surface. */
+.dropdown-on-rail {
+  --dropdown-background: var(--app-flyout-menu-ground);
+  --dropdown-border: var(--app-flyout-menu-border);
+  --dropdown-hover: var(--app-flyout-menu-hover-bg);
+  --dropdown-selected: var(--app-flyout-menu-selected-bg);
+  --dropdown-fg: var(--app-flyout-menu-fg);
+  --dropdown-fg-muted: var(--app-flyout-menu-fg-muted);
+  --dropdown-hover-fg: var(--app-flyout-menu-fg-strong);
+  --dropdown-selected-fg: var(--app-flyout-menu-selected-fg);
+  --dropdown-divider: var(--app-flyout-menu-border);
+  --dropdown-indicator: var(--app-flyout-menu-selected-fg);
+  --dropdown-focus-ring: var(--app-flyout-menu-selected-fg);
+  --glass-top-edge: rgb(255 255 255 / 0.9);
+  --glass-frame: rgb(15 23 42 / 0.06);
+  padding: 0.375rem;
+}
+.dropdown-on-rail .dropdown-item {
+  border-radius: 8px;
+}
+/*  A hovered or selected row has its icons follow its ink, as the card's rows
+    do — not the accent the rule in navigation.css gives the light menus */
+.dropdown-on-rail .dropdown-item:is(:hover, :focus-visible, .selected, [aria-selected="true"]) :is(.dropdown-item-icon, i, svg) {
+  color: inherit;
+}
+/*  The selected row: the tile on ::before, behind the row's text (the row is
+    its own stacking context), and the color bar at the tile's right edge
+    (::after — its geometry from .dropdown-item.selected::after in the
+    components layer). The tile keeps its look while the row is hovered or
+    focused. No backdrop blur: the panel is opaque, unlike the rail's glass */
+.dropdown-on-rail .dropdown-item:is(.selected, [aria-selected="true"]),
+.dropdown-on-rail .dropdown-item:is(.selected, [aria-selected="true"]):is(:hover, :focus-visible) {
+  z-index: 1;
+  background-color: transparent;
+  color: var(--dropdown-selected-fg);
+}
+.dropdown-on-rail .dropdown-item:is(.selected, [aria-selected="true"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 8px;
+  background-color: var(--dropdown-selected);
+  box-shadow:
+    inset 0 1px 0 var(--glass-top-edge),
+    0 0 0 1px var(--glass-frame),
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 8px 20px -8px rgb(15 23 42 / 0.14);
+}
+.dropdown-on-rail .dropdown-item:is(.selected, [aria-selected="true"])::after {
+  right: 0;
+  width: 3px;
+  background-color: var(--dropdown-indicator);
 }

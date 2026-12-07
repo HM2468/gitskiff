@@ -221,18 +221,19 @@ body:has(> .gs-app-shell) > .gs-app-shell {
 }
 
 /*  The flyout menu has the rail's ground: the same phase tint, the rail tint
-    mixed into the rail tone (--app-flyout-menu-bg), so the card reads as
-    part of the rail in every theme — light in the light themes, the theme's
-    dark in navy, forest and charcoal. Its ink is the --app-flyout-menu-*
-    tokens (tokens.css), and it carries the glass variables its selected
-    row's tile reads (the dark rails retint them, themes.css). */
+    mixed into the rail tone (--app-flyout-menu-ground, tokens.css), so the
+    card reads as part of the rail in every theme — light in the light
+    themes, the theme's dark in navy, forest and charcoal. Its ink is the
+    --app-flyout-menu-* tokens (tokens.css), and it carries the glass
+    variables its selected row's tile reads (the dark rails retint them,
+    themes.css). The header's account menu opens on the same ground
+    (.dropdown-on-rail, dropdown.css). */
 #gs-flyout-menu {
   --glass-top-edge: rgb(255 255 255 / 0.9);
   --glass-frame: rgb(15 23 42 / 0.06);
   color: var(--app-flyout-menu-fg);
   border-color: var(--app-flyout-menu-border);
-  background-color: var(--app-flyout-menu-bg);
-  background-color: color-mix(in srgb, var(--app-rail-tint) 12%, var(--app-flyout-menu-bg));
+  background-color: var(--app-flyout-menu-ground);
 }
 .gs-workspace > #gs-namespace-sidebar {
   width: var(--app-sidebar-width);

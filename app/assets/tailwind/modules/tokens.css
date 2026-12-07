@@ -43,16 +43,23 @@
   --app-rail-hover-fg: var(--color-primary);
   --app-rail-selected-bg: color-mix(in srgb, var(--color-primary-subtle) 75%, transparent);
   --app-rail-selected-fg: var(--color-primary);
-  /* Flyout menu (#gs-flyout-menu): the rail's own ground — its tone with the
-     rail tint mixed in (modules/shell.css), light in the light themes and
-     the theme's dark in navy, forest and charcoal. Its rows, captions and
-     counts take these inks; the hover and selected washes are the rail's:
-     translucent over the card, with a lit top edge and a hairline frame the
-     selected row is a frosted-glass tile. Text >= 4.5:1 on the card, on the
-     hover wash and on the selected tile in every theme (the selected ink is
-     a step darker than the rail's in classic and airy, where the accent
-     itself is too light on the pale tint) */
+  /* Flyout menu (#gs-flyout-menu): the rail's own ground — the menu's tone
+     with the rail tint mixed in (the ground token below, painted by
+     modules/shell.css), light in the light themes and the theme's dark in
+     navy, forest and charcoal. Its rows, captions and counts take these
+     inks; the hover and selected washes are the rail's: translucent over the
+     card, with a lit top edge and a hairline frame the selected row is a
+     frosted-glass tile. Text >= 4.5:1 on the card, on the hover wash and on
+     the selected tile in every theme (the selected ink is a step darker than
+     the rail's in classic and airy, where the accent itself is too light on
+     the pale tint). The dropdown menus that open on the same ground
+     (.dropdown-on-rail, modules/dropdown.css — the header's account menu)
+     read these tokens too */
   --app-flyout-menu-bg: #eef1f4;
+  /* The ground itself: the tone above with the rail tint mixed in at the
+     12% the rail wears (.phase-tint, shared.css) — the flyout menu's card
+     and the rail's dropdown menus paint it */
+  --app-flyout-menu-ground: color-mix(in srgb, var(--app-rail-tint) 12%, var(--app-flyout-menu-bg));
   --app-flyout-menu-fg: var(--color-gray-800);
   --app-flyout-menu-fg-muted: var(--color-gray-600);
   --app-flyout-menu-fg-strong: var(--color-gray-900);
@@ -62,8 +69,9 @@
   --app-flyout-menu-border: var(--app-panel-border);
   --app-flyout-menu-danger: var(--color-danger-hover);
   /* Header bar itself — the light bar in every theme, no theme block
-     overrides these (CLAUDE.md §15) — never its dropdown menus, which stay
-     light */
+     overrides these (CLAUDE.md §15). Its dropdown menus do not read them
+     either: they keep the light dropdown surface, except the account menu,
+     which opens on the rail's ground (.dropdown-on-rail) */
   --app-header-bg: var(--app-panel-bg);
   --app-header-border: var(--app-panel-border);
   --app-header-fg: var(--color-gray-900);

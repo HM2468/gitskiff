@@ -7,7 +7,9 @@
     text >= 4.5:1, rail icons >= 3:1.
 
     The light themes (airy, sage, paper) retint the light surfaces; navy,
-    forest and charcoal darken the icon rail and its flyout menu. The header
+    forest and charcoal darken the icon rail, its flyout menu and the account
+    menu that opens on the same ground (dropdown-on-rail, dropdown.css — it
+    reads the flyout menu's tokens and the dark-glass rules below). The header
     bar stays the light one in every theme (CLAUDE.md §15): no theme block
     overrides the --app-header-* tokens, which keep their :root values
     (tokens.css), and nothing scoped to #gs-header recolors the brand or the
@@ -299,12 +301,14 @@ html[data-theme="navy"] {
 }
 
 /*  The rail's frosted-glass tiles (.glass-card, shared.css) on the navy
-    rail, and the flyout menu's selected row on the same ground: dark glass —
-    a faint light wash with a lit edge and a frame in white. Scoped to the
-    dark surface, like the code-theme pills above: the light glass stays
+    rail, and the flyout menu's and the account menu's selected rows
+    (.dropdown-on-rail, dropdown.css) on the same ground: dark glass — a
+    faint light wash with a lit edge and a frame in white. Scoped to the dark
+    surface, like the code-theme pills above: the light glass stays
     everywhere else. */
 html[data-theme="navy"] #gs-namespace-sidebar .glass-card,
-html[data-theme="navy"] #gs-flyout-menu {
+html[data-theme="navy"] #gs-flyout-menu,
+html[data-theme="navy"] .dropdown-on-rail {
   --glass-bg: rgb(255 255 255 / 0.08);
   --glass-top-edge: rgb(255 255 255 / 0.14);
   --glass-frame: rgb(255 255 255 / 0.08);
@@ -558,10 +562,12 @@ html[data-theme="charcoal"] {
 }
 
 /*  The rail's frosted-glass tiles on the forest and charcoal rails, and the
-    flyout menu's selected row: the same dark glass as navy's (rule above) */
+    flyout menu's and the account menu's selected rows: the same dark glass
+    as navy's (rule above) */
 html[data-theme="forest"] #gs-namespace-sidebar .glass-card,
 html[data-theme="charcoal"] #gs-namespace-sidebar .glass-card,
-html:is([data-theme="forest"], [data-theme="charcoal"]) #gs-flyout-menu {
+html:is([data-theme="forest"], [data-theme="charcoal"]) #gs-flyout-menu,
+html:is([data-theme="forest"], [data-theme="charcoal"]) .dropdown-on-rail {
   --glass-bg: rgb(255 255 255 / 0.08);
   --glass-top-edge: rgb(255 255 255 / 0.14);
   --glass-frame: rgb(255 255 255 / 0.08);

@@ -172,30 +172,39 @@
         <% avatar_trigger = capture do %>
           <%= render 'layouts/header_avatar', user: current_user %>
         <% end %>
-        <%= ui_dropdown(trigger_content: avatar_trigger, align: :right, hover: true) do %>
+        <%# The account menu opens on the rail's ground (dropdown-on-rail,
+            modules/dropdown.css): the flyout menu's card as a floating menu —
+            its ground, inks, hover wash and selected tile come from the
+            --app-flyout-menu-* tokens, so like the flyout menu's rows it
+            carries no color utility: icons are dropdown-item-icon, the rules
+            dropdown-divider, and its panels take dropdown-on-rail too. %>
+        <%= ui_dropdown(trigger_content: avatar_trigger, align: :right, hover: true, menu_class: 'dropdown-on-rail') do %>
           <%= link_to user_profile_path(current_user), target: "_blank", class: dropdown_item_class do %>
-            <%= remix_icon(:user, extra_class: 'text-gray-400 text-lg') %>
+            <%= remix_icon(:user, extra_class: 'dropdown-item-icon text-lg') %>
             <%= t('layouts.header.profile') %>
           <% end %>
           <a href="<%= profile_account_path(namespace: current_user.username) %>" class="<%= dropdown_item_class %>">
-            <%= remix_icon(:settings, extra_class: 'text-gray-400 text-lg') %>
+            <%= remix_icon(:settings, extra_class: 'dropdown-item-icon text-lg') %>
             <%= t('layouts.header.settings') %>
           </a>
-          <div class="border-t border-gray-100 my-1"></div>
+          <div class="dropdown-divider"></div>
           <%# Language / Theme submenus (submenu_controller: hover intent, a close
               grace period and a sibling switch delay, so reaching the panel
               diagonally never drops it; click and keyboard toggle it too). The
-              panel wrapper's pr-1 / py-2 padding bridges the gap to the panel. %>
+              panel wrapper's pr-2.5 / py-2 padding bridges the gap to the panel
+              — 4px off the menu's edge, as before the menu's 6px inset — and
+              -translate-y-3.5 keeps the panel's first row level with its
+              trigger row (the wrapper's py-2, the panel's border and inset). %>
           <div class="relative" data-controller="locale submenu" data-locale-url-value="<%= update_locale_path %>">
             <button type="button" class="dropdown-item w-full text-left"
                     data-submenu-target="trigger" data-action="submenu#toggle keydown->submenu#triggerKey">
-              <%= remix_icon(:language, extra_class: 'text-gray-400 text-lg') %>
+              <%= remix_icon(:language, extra_class: 'dropdown-item-icon text-lg') %>
               <%= t('layouts.header.language') %>
-              <span class="ml-auto"><%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400 text-base') %></span>
+              <span class="ml-auto"><%= remix_icon(:chevron_right_s, extra_class: 'dropdown-item-icon text-base') %></span>
             </button>
-            <div class="hidden absolute right-full top-0 -translate-y-2 pr-1 py-2 z-40"
+            <div class="hidden absolute right-full top-0 -translate-y-3.5 pr-2.5 py-2 z-40"
                  data-submenu-target="panel" data-action="keydown->submenu#panelKey">
-              <div class="dropdown-surface rounded-lg overflow-hidden w-36" role="menu">
+              <div class="dropdown-surface dropdown-on-rail rounded-lg overflow-hidden w-36" role="menu">
                 <button type="button" role="menuitemradio" aria-checked="<%= I18n.locale == :"zh-CN" %>"
                         class="dropdown-item w-full text-left <%= 'selected' if I18n.locale == :"zh-CN" %>"
                         data-action="click->locale#switch"
@@ -214,13 +223,13 @@
           <div class="relative" data-controller="theme submenu" data-theme-url-value="<%= update_theme_path %>">
             <button type="button" class="dropdown-item w-full text-left"
                     data-submenu-target="trigger" data-action="submenu#toggle keydown->submenu#triggerKey">
-              <%= remix_icon(:theme, extra_class: 'text-gray-400 text-lg') %>
+              <%= remix_icon(:theme, extra_class: 'dropdown-item-icon text-lg') %>
               <%= t('layouts.header.theme') %>
-              <span class="ml-auto"><%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400 text-base') %></span>
+              <span class="ml-auto"><%= remix_icon(:chevron_right_s, extra_class: 'dropdown-item-icon text-base') %></span>
             </button>
-            <div class="hidden absolute right-full top-0 -translate-y-2 pr-1 py-2 z-40"
+            <div class="hidden absolute right-full top-0 -translate-y-3.5 pr-2.5 py-2 z-40"
                  data-submenu-target="panel" data-action="keydown->submenu#panelKey">
-              <div class="dropdown-surface rounded-lg overflow-hidden min-w-44" role="menu">
+              <div class="dropdown-surface dropdown-on-rail rounded-lg overflow-hidden min-w-44" role="menu">
                 <% Users::ThemeService::AVAILABLE_THEMES.each do |theme| %>
                   <button type="button" role="menuitemradio" aria-checked="<%= current_theme == theme %>"
                           class="dropdown-item w-full text-left <%= 'selected' if current_theme == theme %>"
@@ -234,9 +243,9 @@
               </div>
             </div>
           </div>
-          <div class="border-t border-gray-100 my-1"></div>
+          <div class="dropdown-divider"></div>
           <%= link_to destroy_user_session_path, data: { turbo_method: :delete }, class: dropdown_item_class do %>
-            <%= remix_icon(:sign_out, extra_class: 'text-gray-400 text-lg') %>
+            <%= remix_icon(:sign_out, extra_class: 'dropdown-item-icon text-lg') %>
             <%= t('layouts.header.sign_out') %>
           <% end %>
         <% end %>

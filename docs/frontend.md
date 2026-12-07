@@ -155,6 +155,20 @@ Rows come from `shared/_flyout_menu_nav` (`flyout-menu-tab-icon` and
 `flyout-menu-tab-count` in `navigation.css` carry the colors — no color
 utility inside the menu).
 
+**The header's account menu opens on the same ground.** The avatar menu and
+its Language / Theme panels (`layouts/_header`) carry `dropdown-on-rail`
+(`dropdown.css`): they are the card as a floating menu. The menu paints the
+card's ground (`--app-flyout-menu-ground`) and maps the dropdown palette
+(`--dropdown-*`: surface, hover and selected washes, inks, icons, rules, the
+selected row's color bar, the focus ring) onto the `--app-flyout-menu-*`
+tokens, so it follows every theme without tokens of its own; a hovered row
+lays the rail's hover wash over the ground, the selected row is the card's
+frosted tile with the color bar at its right edge, and its rows float inside
+the panel's 6px inset instead of running flush with its edge. Like the
+flyout menu's rows it carries no color utility — `dropdown-item-icon` for
+the icons, `dropdown-divider` for the rules. Every other dropdown keeps the
+light elevated surface.
+
 **A layout menu holds its title and its tabs only.** The flyout menu's title
 is its rail tile's wording, written once by `shared/_flyout_menu_panel`
 (`h2.section-title.gs-flyout-menu-title`: the section title's size and
