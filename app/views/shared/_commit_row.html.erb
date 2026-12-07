@@ -23,9 +23,13 @@
   <div class="min-w-0 flex-1">
     <%# Suppressed until truncated-tooltip has measured the line: the card
         opens while the subject is cut, or — `more`, for a commit with a body
-        the row never shows — while hovering the subject at all; it flips
-        above when the list's clipping container leaves no room below. The
-        wrap hugs the subject (capped at the column) so that hover zone is
+        the row never shows — while hovering the subject at all. The
+        controller also places the card inside the list's clipping pane: below
+        the row, above it when there is no room below, and when neither side
+        holds the message — a long body on a row near the pane's top or
+        bottom — on the side with more room, slid to the pane's edge (capped
+        to the pane's height and scrolling when it is taller than the pane).
+        The wrap hugs the subject (capped at the column) so that hover zone is
         the text, not the rest of the line %>
     <div class="tooltip-wrap tooltip-suppressed w-fit max-w-full" data-controller="truncated-tooltip" data-truncated-tooltip-more-value="<%= has_body %>">
       <p class="truncate text-sm font-medium text-gray-900" data-truncated-tooltip-target="text"><%= subject %></p>

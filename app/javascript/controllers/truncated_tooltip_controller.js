@@ -12,10 +12,13 @@ import { Controller } from '@hotwired/stimulus'
 // `data-truncated-tooltip-more-value="true"` the card opens although the
 // target does not overflow.
 //
-// With a `card` target the card is also placed on every check: it flips
-// above the text (`tooltip-card--above`) when there is no room below inside
-// the nearest clipping ancestor (`overflow: hidden` / `auto` / `scroll` pane),
-// where it would be cut off.
+// With a `card` target the card is also placed on every check, inside the
+// nearest clipping ancestor (`overflow: hidden` / `auto` / `scroll` pane),
+// where it would be cut off: below the text; above it (`tooltip-card--above`)
+// when there is no room below; and when neither side holds it, on the side
+// with more room, slid along (`--tooltip-card-shift`) so its edge meets the
+// pane's — it then covers the rows in between. A card taller than the pane
+// itself is capped to the pane's height and scrolls (`tooltip-card--scroll`).
 //
 // Markup: `data-controller="truncated-tooltip"` on the `.tooltip-wrap`
 // element, `data-truncated-tooltip-target="text"` on the clipped element,
@@ -23,18 +26,30 @@ import { Controller } from '@hotwired/stimulus'
 // The card may instead sit in a nested `.tooltip-wrap` inside the controller
 // element — a small hover zone rather than the whole text; suppression then
 // lands on that nested wrap.
+
+// The card's distance from the wrap it opens from (mt-1.5 / mb-1.5,
+// modules/tooltips.css), and the distance it keeps to the pane's edge once
+// it is slid against it
+const CARD_GAP = 6
+const CARD_EDGE = 4
+
 export default class extends Controller {
   static targets = ['text', 'card']
   static values = { more: Boolean }
 
   connect() {
     this.update = () => this._update()
+    // A pane that scrolls under a resting pointer carries the wrap — and the
+    // card with it — toward its edge. Scroll events do not bubble, but they
+    // capture: one listener re-places the card of the wrap under the pointer
+    this.onScroll = () => { if (this.element.matches(':hover')) this.update() }
     this.observer = new ResizeObserver(this.update)
     this.observer.observe(this.textTarget)
     if (this.hasCardTarget) this.observer.observe(this.cardTarget)
     // The card is measured where the pointer finds it: the page may have
     // scrolled since the last resize
     this.element.addEventListener('mouseenter', this.update)
+    document.addEventListener('scroll', this.onScroll, { capture: true, passive: true })
     this.update()
   }
 
@@ -42,6 +57,7 @@ export default class extends Controller {
     this.observer?.disconnect()
     this.observer = null
     this.element.removeEventListener('mouseenter', this.update)
+    document.removeEventListener('scroll', this.onScroll, true)
   }
 
   _update() {
@@ -51,14 +67,45 @@ export default class extends Controller {
     // element, or the nested hover zone the card lives in
     const wrap = (this.hasCardTarget && this.cardTarget.closest('.tooltip-wrap')) || this.element
     wrap.classList.toggle('tooltip-suppressed', !clipped)
-    if (!clipped || !this.hasCardTarget) return
+    if (clipped && this.hasCardTarget) this._place(this.cardTarget)
+  }
 
-    const card = this.cardTarget
+  _place(card) {
+    // Measured where the stylesheet puts it: below the wrap it opens from,
+    // neither capped nor slid
+    card.classList.remove('tooltip-card--above', 'tooltip-card--scroll')
+    card.style.removeProperty('--tooltip-card-max-height')
+    card.style.removeProperty('--tooltip-card-shift')
     const clip = this._clipAncestor()
     if (!clip) return
-    // The card sits mt-1.5 (6px) below the wrap when it is not flipped
-    const roomBelow = clip.getBoundingClientRect().bottom - this.element.getBoundingClientRect().bottom
-    card.classList.toggle('tooltip-card--above', roomBelow < card.offsetHeight + 6)
+
+    const clipRect = clip.getBoundingClientRect()
+    // The pane's inner box, inside its border: the room there is what counts
+    const paneTop = clipRect.top + clip.clientTop
+    const paneBottom = paneTop + clip.clientHeight
+    // The positioned wrap the card opens from (the controller element, or
+    // the nested hover zone the card lives in)
+    const anchorRect = (card.offsetParent || this.element).getBoundingClientRect()
+    const height = card.offsetHeight
+    const roomBelow = paneBottom - anchorRect.bottom - CARD_GAP
+    const roomAbove = anchorRect.top - paneTop - CARD_GAP
+    // Below when it fits there; else above when it fits there; else the side
+    // with more room, slid to the pane's edge below
+    const above = height > roomBelow && (height <= roomAbove || roomAbove > roomBelow)
+    card.classList.toggle('tooltip-card--above', above)
+
+    // Taller than the pane: capped to its inner height, scrolling
+    const innerHeight = clip.clientHeight - 2 * CARD_EDGE
+    const shownHeight = Math.min(height, innerHeight)
+    if (height > innerHeight) {
+      card.style.setProperty('--tooltip-card-max-height', `${innerHeight}px`)
+      card.classList.add('tooltip-card--scroll')
+    }
+    // The card runs past the pane's edge: slid back in, keeping CARD_EDGE
+    const overflow = above
+      ? paneTop + CARD_EDGE - (anchorRect.top - CARD_GAP - shownHeight)
+      : anchorRect.bottom + CARD_GAP + shownHeight - (paneBottom - CARD_EDGE)
+    if (overflow > 0) card.style.setProperty('--tooltip-card-shift', `${above ? overflow : -overflow}px`)
   }
 
   _clipAncestor() {

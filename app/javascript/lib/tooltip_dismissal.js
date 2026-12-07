@@ -7,6 +7,11 @@ function dismissHints(event) {
   if (event.type === "keydown" && !["Enter", " ", "Escape"].includes(event.key)) return
 
   document.querySelectorAll(hints).forEach(tip => {
+    // A card that scrolls takes the pointer itself (tooltip-card--scroll,
+    // modules/tooltips.css): pressing or dragging it is not an activation of
+    // what it covers, and hiding it would take its scrollbar from under the
+    // pointer
+    if (tip.classList.contains("tooltip-card--scroll") && tip.contains(event.target)) return
     const owner = tip.closest(".tooltip-wrap") || tip.closest(".group")
     if (!owner || !(owner.matches(":hover, :focus-within") || owner.contains(event.target))) return
 

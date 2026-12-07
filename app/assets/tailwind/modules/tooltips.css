@@ -4,9 +4,13 @@
     `tooltip-tip` child inside — one line, centered above the trigger.
     Long text (a commit message, a description): place a `tooltip-card`
     child instead — same pill, but it wraps at max-w-lg and sits below the
-    trigger, left-aligned (`--above` / `--right` to flip). Optional
-    structure for message-like content: a `tooltip-card-title` (subject)
-    plus a `tooltip-card-body` (rest). */
+    trigger, left-aligned (`--above` / `--right` to flip). Under
+    truncated-tooltip (a `card` target) the card is placed inside the
+    clipping pane it opens in: above when there is no room below, slid to
+    the pane's edge when neither side holds it (`--tooltip-card-shift`),
+    capped to the pane's height and scrolling when it is taller than the
+    pane (`--scroll`). Optional structure for message-like content: a
+    `tooltip-card-title` (subject) plus a `tooltip-card-body` (rest). */
 @layer components {
   .tooltip-wrap {
     @apply relative;
@@ -37,11 +41,13 @@
   }
   /* Long-text tooltip: the .tooltip-tip pill with wrapping and its own
      placement. A title+body pair is separated by a hairline in the pill's
-     own text color. */
+     own text color. The slide is truncated-tooltip's: a card that would run
+     past its clipping pane's edge is moved along its side, in px */
   .tooltip-card {
     @apply pointer-events-none absolute top-full left-0 z-50 mt-1.5
            w-max max-w-lg whitespace-pre-wrap rounded px-2 py-1 text-xs
            opacity-0 transition-opacity;
+    translate: 0 var(--tooltip-card-shift, 0px);
     background-color: var(--tooltip-tip-bg);
     color: var(--tooltip-tip-fg);
     box-shadow: var(--tooltip-tip-shadow);
@@ -54,6 +60,17 @@
   }
   .tooltip-card--right {
     @apply right-0 left-auto;
+  }
+  /* Set by truncated-tooltip when the card is taller than the pane it opens
+     in: capped to the pane's inner height, it scrolls inside the pill. It
+     takes the pointer while it does — the hover that opens it stays while
+     the pointer is on the card, so a wheel reaches it — and a wheel at its
+     end does not scroll the pane under it. */
+  .tooltip-card--scroll {
+    max-height: var(--tooltip-card-max-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
   }
   .tooltip-card-title {
     @apply font-semibold;
