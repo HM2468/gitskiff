@@ -1,6 +1,6 @@
 /*  Repo nav tabs — on the header bar after the breadcrumb (layouts/header
     renders repos/_repo_header). Each tab is a pill the height of the bar's
-    other controls (.btn, the bell): transparent when idle, the header hover
+    other controls (.btn, the bell): the rail's .glass-card when idle, the header hover
     fill on hover, and when active the flyout menu's selected look (shell.css,
     the flyout menu's rows on the card's ground): a frosted-glass tile in the
     header's selected wash and ink (--app-header-selected-*, tokens.css — the
@@ -28,7 +28,6 @@
   white-space: nowrap;
   text-decoration: none;
   color: var(--app-header-control-fg);
-  background-color: transparent;
   transition-property: color, background-color;
   transition-duration: 150ms;
 }
