@@ -52,9 +52,9 @@ flyout menu is a flyout of the rail:
 │ sidebar │  main (yield)                                          │
 │ (rail)  │    ┌─────────────┐                                     │
 │ [tile]──│──▶ │ flyout menu │  (a card over the content, beside   │
-│         │    │ (per-tab    │  the selected tile, as tall as its   │
-│         │    │  nav)       │  rows, opened while the rail is      │
-│         │    └─────────────┘  hovered)                            │
+│         │    │ (per-tab    │  the tile whose menu it shows, as   │
+│         │    │  nav)       │  tall as its rows, opened while the │
+│         │    └─────────────┘  rail is hovered)                   │
 └─────────┴────────────────────────────────────────────────────────┘
 ```
 
@@ -64,8 +64,18 @@ flyout menu is a flyout of the rail:
 - `shared/namespace_sidebar` renders the rail; the page selects its tab
   with `content_for :sidebar_tab`.
 - `shared/namespace_flyout_menu` dispatches to `shared/team_flyout_menu` or
-  `shared/user_flyout_menu`, which render the navigation of the active tab
-  inside `#gs-flyout-menu > .gs-flyout-menu-scroll`.
+  `shared/user_flyout_menu`, which render one layout menu per tile of the
+  rail — `render layout: 'shared/flyout_menu_panel'`: the tile's wording for
+  a title, the navigation inside `.gs-flyout-menu-scroll` — every panel keyed
+  to its tile by `data-flyout-menu-scope`. Every tile's menu is rendered on
+  every page of the namespace, so the pointer reads another tile's menu
+  without leaving the page: the page's own is the one in the layout, the
+  others are `hidden` until the pointer rests on their tile, and only the
+  page's own has a selected row. The rail and the menus share one list of
+  tiles (`namespace_rail_items`, `NamespaceShellHelper`), and the data of the
+  menus comes from `FlyoutMenus` (`app/lib/flyout_menus.rb`, one per request
+  through `flyout_menus` in a controller or view); a page that shows the same
+  counts itself reads them from there too.
 - In the personal namespace one rail tile, My resources, holds the repository,
   pull request, ticket and team lists (`UserResources::TABS`, in that order):
   the tile is selected on each of them, opens the repositories and
@@ -95,12 +105,13 @@ independent.
 shell, motion in `modules/shell.css` "Flyout menu"). With a fine pointer,
 from 768px up, the menu is an absolutely positioned card over the content's
 left edge — the content takes the full width and never reflows on a hover.
-It docks beside the selected rail tile (its first row level with the tile)
-and is only as tall as its rows: a card whose rows would run past the
-shell's bottom edge moves up as far as it takes, and one taller than the
-shell starts at the top and scrolls. The controller writes the top as
-`--gs-flyout-top` (only the flyout rules read it) and places the card again
-when the menu is resized, the shell changes size or the media query turns.
+It docks beside the tile whose menu it shows — the tile under the pointer,
+else the page's own — with its title level with the tile, and is only as
+tall as its rows: a card whose rows would run past the shell's bottom edge
+moves up as far as it takes, and one taller than the shell starts at the top
+and scrolls. The controller writes the top as `--gs-flyout-top` (only the
+flyout rules read it) and places the card again when the menu is resized, the
+shell changes size or the media query turns.
 The pointer coming onto the rail opens it after an 80 ms intent delay; it
 stays while the pointer or the keyboard focus is on the rail or on the menu,
 and folds 250 ms after both have left (Escape folds it at once). It carries
@@ -111,12 +122,23 @@ item the previous page had selected (`--gs-slide-from`, set by the controller;
 the previous position travels in sessionStorage, keyed by namespace and by
 the rail tile the navigation sits under), and the card itself glides from
 where the previous page's sat to the tile of the new page
-(`--gs-card-slide-from`). The selected tile's tooltip is dropped there — the
-menu is that tile's own panel and the page header names its section — while
-the other tiles keep theirs. Without a hover (touch) or below 768px none of
-this applies: the menu is the in-flow column again with every tooltip — below
-768px stacked above the content with its own bounded scroll area, while the
-icon rail stays available on the left.
+(`--gs-card-slide-from`).
+
+Every tile of the rail has its own menu, and as a flyout the card shows the
+one of the tile the pointer rests on — showing a menu is not navigating,
+clicking the tile still opens its page. Back on the rail's blank ground (the
+gaps between the tiles, below them) the card returns to the page's own menu
+once the pointer has rested there for 250 ms (`REST_DELAY`), so a sweep
+across the tiles never flashes it in the gaps; off the rail it keeps the menu
+it shows, the pointer being on its way to the card. Only the pointer switches
+the menus: the keyboard focus keeps the page's own, so Tab from the rail
+reaches its rows, and a folded menu is back at the page's own. The rail's
+tooltips are dropped there for every tile — the card names the tile it shows
+in its title — so no pill lands on the card's rows. Without a hover (touch)
+or below 768px none of this applies: the menu is the in-flow column again
+with the page's own menu and every tooltip — below 768px stacked above the
+content with its own bounded scroll area, while the icon rail stays available
+on the left.
 
 **The card wears the theme's rail.** Its ground is the rail's own — the rail
 tint mixed into the rail tone, light in the light themes and the theme's dark
@@ -124,17 +146,23 @@ in navy, forest and charcoal — and its inks come from the `--app-flyout-menu-*
 tokens (`tokens.css`, overridden per theme in `themes.css`): text ≥ 4.5:1 on
 the card, on the hover wash and on the selected tile in every theme. The
 selected row is a frosted-glass tile like the rail's own tiles (the rail's
-selected wash, a lit top edge, a hairline frame), without an indicator pill;
-a hover lays the rail's hover wash over the row. Icons and counts are a
-muted step and follow the row's ink once it is hovered or selected; a row
-with something to act on (`alert:`) keeps the danger color while it is idle.
+selected wash, a lit top edge, a hairline frame) with the open tab's color
+bar on the tile's right edge, in the selected ink; a hover lays the rail's
+hover wash over the row. Icons and counts are a muted step and follow the
+row's ink once it is hovered or selected; a row with something to act on
+(`alert:`) keeps the danger color while it is idle.
 Rows come from `shared/_flyout_menu_nav` (`flyout-menu-tab-icon` and
 `flyout-menu-tab-count` in `navigation.css` carry the colors — no color
 utility inside the menu).
 
-**A layout menu holds tabs only.** No caption, group heading or any other
-text that is not a tab — in the flyout menu as in the side panels of the
-repository pages. Lists that were told apart by a caption sit a gap apart
+**A layout menu holds its title and its tabs only.** The flyout menu's title
+is its rail tile's wording, written once by `shared/_flyout_menu_panel`
+(`h2.section-title.gs-flyout-menu-title`: the section title's size and
+weight — a step over the rows, under the page's title — in the menu's
+strongest ink, its left edge in line with the icons of the rows). Besides it
+no caption, group heading or any other text that is not a tab — in the flyout
+menu as in the side panels of the repository pages, which have no title.
+Lists that were told apart by a caption sit a gap apart
 (the manual's groups, the inbox filters and its repositories, the members
 overview's status and role rows, the repository settings groups), and the
 caption's wording stays with the list as its navigation's accessible name

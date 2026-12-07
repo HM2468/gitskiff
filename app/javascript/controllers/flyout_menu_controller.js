@@ -7,18 +7,36 @@ import { Controller } from "@hotwired/stimulus"
 // have both left them. It covers the content instead of pushing it, so a
 // hover never reflows the page.
 //
+// Every tile of the rail has its own layout menu, a panel of the menu keyed
+// like its tile (data-flyout-menu-scope; shared/_flyout_menu_panel). As a
+// flyout the card shows the menu of the tile under the pointer, docked beside
+// that tile with its title level with it — the tile's wording tooltip is
+// dropped there (shell.css), the title carries it. Back on the rail's blank
+// ground the card returns to the page's own menu once the pointer has rested
+// there; off the rail it keeps the menu it shows, the pointer being on its
+// way to the card. Showing a tile's menu is not navigating: clicking the tile
+// still opens its page. Only the pointer switches the menus — the focus keeps
+// the page's own, so Tab from the rail reaches its rows.
+//
 //   <div class="gs-workspace" data-controller="flyout-menu sidebar-resize"
 //        data-flyout-menu-key-value="team:acme">
-//     <aside id="gs-namespace-sidebar" data-flyout-menu-target="rail">…</aside>
+//     <aside id="gs-namespace-sidebar" data-flyout-menu-target="rail">
+//       <a class="gs-sidebar-link" data-flyout-menu-target="tile"
+//          data-flyout-menu-scope="tickets">…</a>
+//     </aside>
 //     <aside id="gs-flyout-menu" data-flyout-menu-target="menu"
-//            data-sidebar-resize-target="sidebar">…</aside>
+//            data-sidebar-resize-target="sidebar">
+//       <div class="gs-flyout-menu-panel" data-flyout-menu-target="panel"
+//            data-flyout-menu-scope="tickets" hidden>…</div>
+//     </aside>
 //     <div class="gs-workspace-content">…</div>
 //   </div>
 //
-// modules/shell.css ("Flyout menu") draws the menu and its motion, and keeps
-// it the in-flow column it always was without a fine pointer or below 768px —
-// there the menu is always visible and this controller only moves the
-// highlight.
+// The page's own menu is the panel the server left in the layout; the others
+// are hidden until the pointer rests on their tile. modules/shell.css ("Flyout
+// menu") draws the menu and its motion, and keeps it the in-flow column it
+// always was without a fine pointer or below 768px — there the page's own
+// menu is always visible and this controller only moves the highlight.
 //
 //   - hover intent: the menu opens OPEN_DELAY after the pointer comes onto
 //     the rail and folds CLOSE_DELAY after the pointer has left both the rail
@@ -42,11 +60,13 @@ import { Controller } from "@hotwired/stimulus"
 //     under (the lists of the My resources tile share one navigation), so
 //     another namespace, another navigation or a page loaded afresh never
 //     animates;
-//   - as a flyout the menu is a card beside the selected rail tile, only as
-//     tall as its rows (place): it follows the tile, and moves up when its
-//     rows would run past the shell's bottom edge.
+//   - as a flyout the menu is a card beside the tile whose menu it shows,
+//     only as tall as its rows (place): it follows the tile, and moves up when
+//     its rows would run past the shell's bottom edge.
 const OPEN_DELAY = 80         // hover intent
 const CLOSE_DELAY = 250       // grace after the pointer leaves
+const REST_DELAY = 250        // the pointer resting on the rail's blank ground
+                              // before the card returns to the page's own menu
 const SLIDE_MS = 220          // the highlights' glide (modules/shell.css)
 const VISIT_WINDOW = 10_000   // a glide only follows a Turbo visit of the last moments
 const STORAGE_KEY = "gitskiff:flyout-menu-slide"
@@ -96,7 +116,7 @@ document.addEventListener("turbo:render", () => {
 })
 
 export default class extends Controller {
-  static targets = ["rail", "menu"]
+  static targets = ["rail", "menu", "tile", "panel"]
   static values = { key: String }
 
   connect() {
@@ -104,6 +124,10 @@ export default class extends Controller {
 
     this.rail = this.railTarget
     this.menu = this.menuTarget
+    // The page's own menu is the panel the server left in the layout; the
+    // card starts out showing it
+    this.activePanel = this.panelTargets.find((panel) => !panel.hidden) || this.panelTargets[0]
+    this.shownPanel = null
     this.onFocusIn = (event) => { if (this.holds(event.target)) this.open() }
     this.onFocusOut = this.onFocusOut.bind(this)
     this.onKey = this.onKey.bind(this)
@@ -119,12 +143,15 @@ export default class extends Controller {
     const atOnce = carriedOpen && this.pointerIn
     this.start(atOnce)
     if (this.pointerIn && !atOnce) this.openTimer = setTimeout(() => this.open(), OPEN_DELAY)
+    // The pointer may already rest on another tile of the rail (the page was
+    // reached by the keyboard, or the pointer waited there): show its menu
+    this.follow(pointer.x, pointer.y)
     this.remember()
 
     // The card follows its rows: a menu widened or narrowed by its handle
-    // (its rows wrap), a shell that changes size, or a pointer type or width
-    // that turns the flyout on or off places it again
-    this.onResize = () => this.place()
+    // (its rows wrap) or a shell that changes size places it again; a pointer
+    // type or width that turns the flyout off returns the page's own menu
+    this.onResize = () => (FLYOUT.matches ? this.place() : this.show(this.activePanel))
     if (typeof ResizeObserver === "function") {
       this.observer = new ResizeObserver(this.onResize)
       this.observer.observe(this.menu)
@@ -157,8 +184,12 @@ export default class extends Controller {
     const was = this.pointerIn
     this.pointerIn = inside
     this.remember()
+    // A change of zone cancels what was pending; then the pointer's place
+    // says which menu the card shows — a pointer arriving on the rail's
+    // blank ground starts its rest there
+    if (inside !== was) this.clearTimers()
+    this.follow(x, y)
     if (inside === was) return
-    this.clearTimers()
     if (inside) {
       if (!this.isOpen) this.openTimer = setTimeout(() => this.open(), OPEN_DELAY)
     } else if (this.isOpen) {
@@ -185,6 +216,48 @@ export default class extends Controller {
     this.close()
   }
 
+  // Which menu the card shows follows the pointer while it is on the rail:
+  // the menu of the tile under it, at once. Back on the rail's blank ground —
+  // the gaps between the tiles, below them — the page's own menu, once the
+  // pointer has rested there: a sweep across the tiles never flashes it in
+  // the gaps. Off the rail the card keeps the menu it shows, and a pointer
+  // that moves again restarts the rest.
+  follow(x, y) {
+    clearTimeout(this.restTimer)
+    if (!FLYOUT.matches) return
+
+    const panel = this.panelOf(this.tileAt(x, y))
+    if (panel) {
+      this.show(panel)
+    } else if (within(this.rail, x, y) && this.shownPanel !== this.activePanel) {
+      this.restTimer = setTimeout(() => this.show(this.activePanel), REST_DELAY)
+    }
+  }
+
+  // Shows one tile's menu: the only panel in the layout (the rows of the
+  // others are out of the tab order), the card beside its tile
+  show(panel) {
+    if (!panel || panel === this.shownPanel) return
+    this.shownPanel = panel
+    for (const other of this.panelTargets) other.hidden = other !== panel
+    this.place()
+  }
+
+  // The rail tile whose ground holds a point, if any
+  tileAt(x, y) {
+    if (x < 0) return null
+    return this.tileTargets.find((tile) => within(tile, x, y)) || null
+  }
+
+  // A panel and its tile carry the same key
+  panelOf(tile) {
+    return this.panelTargets.find((panel) => panel.dataset.flyoutMenuScope === tile?.dataset.flyoutMenuScope) || null
+  }
+
+  tileOf(panel) {
+    return this.tileTargets.find((tile) => tile.dataset.flyoutMenuScope === panel?.dataset.flyoutMenuScope) || null
+  }
+
   // private
 
   // A page starts with the motion off (gs-flyout-menu-instant, for two
@@ -193,15 +266,16 @@ export default class extends Controller {
   // they glide into place.
   start(atOnce) {
     carriedOpen = false
-    this.place()
+    // Also drops a stale open state, and a stale panel, of a page restored
+    // from Turbo's cache: the page's own menu is the one shown
+    this.show(this.activePanel)
     const glides = this.startHighlights(atOnce)
     this.element.classList.add("gs-flyout-menu-instant")
-    // Also drops a stale open state of a page restored from Turbo's cache
     this.element.classList.toggle("gs-flyout-menu-open", atOnce)
     // A folded menu keeps its scroll position and a page starts at its top:
     // begin with the selected row in view (the manual's long contents)
     if (FLYOUT.matches) {
-      this.menu.querySelector("nav.flyout-menu-tabs .selected-tab")
+      this.activePanel?.querySelector("nav.flyout-menu-tabs .selected-tab")
         ?.scrollIntoView({ block: "nearest" })
     }
 
@@ -222,8 +296,9 @@ export default class extends Controller {
   startHighlights(atOnce) {
     const previous = Date.now() - visitStartedAt < VISIT_WINDOW ? readSlide() : {}
     const railItem = this.rail.querySelector(".gs-sidebar-link.is-selected")
-    const navItem = this.menu.querySelector("nav.flyout-menu-tabs .selected-tab")
-    const navIndex = navItem ? navsIn(this.menu).indexOf(navItem.closest("nav")) : -1
+    // Only the page's own menu has a selected row
+    const navItem = this.activePanel?.querySelector("nav.flyout-menu-tabs .selected-tab")
+    const navIndex = navItem ? navsIn(this.activePanel).indexOf(navItem.closest("nav")) : -1
     // The menu's rows are keyed by the rail tile they sit under
     const navKey = railItem?.getAttribute("href")
     const glides = []
@@ -261,28 +336,30 @@ export default class extends Controller {
     return glides
   }
 
-  // The card sits beside the selected rail tile, its first row level with
-  // the tile, and is only as tall as its rows (shell.css: an auto height and
-  // a max-height of the room its top leaves). A card whose rows would run
-  // past the shell's bottom edge moves up as far as it takes; one taller than
-  // the shell starts at the top and scrolls. The top is a custom property:
-  // only the flyout rules read it, the in-flow menu keeps its place.
+  // The card sits beside the tile whose menu it shows, the menu's title
+  // level with the tile, and is only as tall as its rows (shell.css: an auto
+  // height and a max-height of the room its top leaves). A card whose rows
+  // would run past the shell's bottom edge moves up as far as it takes; one
+  // taller than the shell starts at the top and scrolls. The top is a custom
+  // property: only the flyout rules read it, the in-flow menu keeps its place.
   place() {
     this.cardTop = null
     this.menu.style.removeProperty("--gs-flyout-top")
     if (!FLYOUT.matches || !this.menu.isConnected) return
 
-    const tile = this.rail.querySelector(".gs-sidebar-link.is-selected")
-    const scroller = this.menu.firstElementChild
-    if (!tile || !scroller) return
+    const tile = this.tileOf(this.shownPanel)
+    const scroller = this.shownPanel?.querySelector(".gs-flyout-menu-scroll")
+    const title = this.shownPanel?.querySelector(".gs-flyout-menu-title")
+    if (!tile || !scroller || !title) return
 
     const shell = this.element.getBoundingClientRect()
     const card = this.menu.getBoundingClientRect()
+    const tileRect = tile.getBoundingClientRect()
     // The rows at their natural length: the scroller's content plus the card's chrome
     const rows = scroller.scrollHeight + this.menu.offsetHeight - scroller.offsetHeight
-    // From the card's top edge to where its first row starts
-    const lead = scroller.getBoundingClientRect().top - card.top + parseFloat(getComputedStyle(scroller).paddingTop)
-    const beside = tile.getBoundingClientRect().top - shell.top - lead
+    // From the card's top edge to the title's middle
+    const lead = title.getBoundingClientRect().top - card.top + title.offsetHeight / 2
+    const beside = tileRect.top + tileRect.height / 2 - shell.top - lead
     this.cardTop = Math.round(Math.max(CARD_MARGIN, Math.min(beside, shell.height - CARD_MARGIN - rows)))
     this.menu.style.setProperty("--gs-flyout-top", `${this.cardTop}px`)
   }
@@ -294,15 +371,14 @@ export default class extends Controller {
   // Whether a point lies on the rail — and on the menu too while the menu is
   // open, or is about to reopen at once
   pointerOn(x, y, withMenu) {
-    const on = (el) => {
-      const rect = el.getBoundingClientRect()
-      return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom
-    }
-    return on(this.rail) || (withMenu && on(this.menu))
+    return within(this.rail, x, y) || (withMenu && within(this.menu, x, y))
   }
 
   open() {
-    this.clearTimers()
+    // Not the rest timer: a menu opening under a pointer that rests on the
+    // rail's blank ground still returns to the page's own menu (follow)
+    clearTimeout(this.openTimer)
+    clearTimeout(this.closeTimer)
     this.element.classList.add("gs-flyout-menu-open")
     this.remember()
   }
@@ -310,7 +386,9 @@ export default class extends Controller {
   close() {
     this.clearTimers()
     this.element.classList.remove("gs-flyout-menu-open")
-    // A folded menu is no part of the zone: take the pointer's last place again
+    // A folded menu shows the page's own menu again, and is no part of the
+    // zone: take the pointer's last place again
+    this.show(this.activePanel)
     this.pointerIn = this.pointerOn(pointer.x, pointer.y, false)
     this.remember()
   }
@@ -330,6 +408,7 @@ export default class extends Controller {
   clearTimers() {
     clearTimeout(this.openTimer)
     clearTimeout(this.closeTimer)
+    clearTimeout(this.restTimer)
   }
 
   // What the menu of the next page needs to know
@@ -351,8 +430,15 @@ export default class extends Controller {
   }
 }
 
-function navsIn(menu) {
-  return Array.from(menu.querySelectorAll("nav.flyout-menu-tabs"))
+function navsIn(panel) {
+  return Array.from(panel.querySelectorAll("nav.flyout-menu-tabs"))
+}
+
+// Whether a point lies within an element's box
+function within(el, x, y) {
+  if (!el || x < 0) return false
+  const rect = el.getBoundingClientRect()
+  return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom
 }
 
 function readSlide() {

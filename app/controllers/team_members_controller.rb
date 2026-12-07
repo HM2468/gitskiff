@@ -16,7 +16,7 @@ class TeamMembersController < ApplicationController
     payload = service.call.payload
     @members          = payload[:members]
     @last_active      = payload[:last_active]
-    @member_overview  = payload[:overview]
+    @member_overview  = flyout_menus.member_overview
     @permissions      = payload[:permissions]
     @assignable_roles = payload[:assignable_roles]
   end

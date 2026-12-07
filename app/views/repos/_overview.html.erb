@@ -1,12 +1,18 @@
-<%# The Repositories tab's flyout menu: the repo list's visibility and status
+<%# The Repositories tile's flyout menu: the repo list's visibility and status
     filters as one navigation, a row each with its count — the navigation of
-    the other tabs (shared/flyout_menu_nav).
-    locals: counts - Repos::OverviewService#counts %>
+    the other tiles (shared/flyout_menu_nav). The menu is rendered on every
+    page of the team — the pointer reads it from any of them — so a row links
+    to the repository list (list_path), never to the page it is drawn on, and
+    keeps the search and the sort order only on the list's own page.
+    locals:
+      counts    - Repos::OverviewService#counts
+      list_path - The repository list page the rows link to
+      active    - Whether the page is the repository list (a row is selected) %>
 <% # Each row sets type / status on the repo list while keeping the search
    # query and sort order; the row matching the list's own type / status is
    # the selected one
-   keep_params = request.query_parameters.slice('q', 'sort')
-   current     = request.query_parameters.slice('type', 'status').compact_blank
+   keep_params = active ? request.query_parameters.slice('q', 'sort') : {}
+   current     = active ? request.query_parameters.slice('type', 'status').compact_blank : {}
    filters     = {
      total:    {},
      public:   { 'type' => 'public' },
@@ -16,7 +22,7 @@
    items = [ [ :total, :repo ], [ :public, :globe ], [ :private, :lock ], [ :archived, :archive ] ].map do |key, icon|
      query = keep_params.merge(filters[key]).compact_blank
      { sub: key, icon: icon, label: t("repos.overview.counts.#{key}"), count: counts[key],
-       path: query.empty? ? request.path : "#{request.path}?#{query.to_query}" }
+       path: query.empty? ? list_path : "#{list_path}?#{query.to_query}" }
    end %>
 <%= render 'shared/flyout_menu_nav', items: items,
-      active_sub: filters.find { |_key, filter| filter == current }&.first %>
+      active_sub: (filters.find { |_key, filter| filter == current }&.first if active) %>

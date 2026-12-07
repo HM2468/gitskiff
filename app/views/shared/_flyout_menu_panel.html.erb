@@ -1,0 +1,18 @@
+<%#
+  One panel of the flyout menu (#gs-flyout-menu): the layout menu of one tile
+  of the icon rail (shared/namespace_sidebar), under the tile's wording for a
+  title. The block is the menu's rows.
+  locals:
+    tile   - The rail item (namespace_rail_items): its tab keys the panel to
+             its tile, its label is the title
+    active - Whether the tile is the page's own: that panel is in the layout,
+             the others are hidden until the pointer rests on their tile
+             (flyout_menu_controller)
+%>
+<div class="gs-flyout-menu-panel" data-flyout-menu-target="panel"
+     data-flyout-menu-scope="<%= tile[:tab] %>"<%= ' hidden' unless active %>>
+  <h2 class="gs-flyout-menu-title section-title"><%= tile[:label] %></h2>
+  <div class="gs-flyout-menu-scroll space-y-5">
+    <%= yield %>
+  </div>
+</div>

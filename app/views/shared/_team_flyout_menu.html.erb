@@ -1,77 +1,96 @@
+<%#
+  The team flyout menu (#gs-flyout-menu): one layout menu per tile of the
+  team's icon rail (shared/namespace_sidebar), each under its tile's wording
+  for a title. In the namespace layouts it is the flyout of the icon rail
+  (flyout_menu_controller, modules/shell.css "Flyout menu") and its width is
+  the sidebar-resize controller's. Every tile's menu is rendered on every page
+  of the team — the pointer reads another tile's menu without leaving the
+  page — so their counts come from FlyoutMenus (app/lib/flyout_menus.rb); the
+  page's own menu is in the layout, the others are hidden until the pointer
+  rests on their tile. Each panel scrolls on its .gs-flyout-menu-scroll, the
+  drag handle sits at the card's right edge.
+  locals:
+    team  - Team shown in the team namespace shell
+    scope - Current team namespace tab
+%>
 <% team_path = team.complete_path.presence || team.path %>
-<% active_scope = scope.to_s.presence || 'home' %>
+<% tiles     = namespace_rail_items('team', team_path, team: team) %>
+<%# The page's own menu: the tile its tab selects, as the rail selects it %>
+<% active_scope = namespace_rail_active_tab(tiles, scope) %>
 
-<%# The team flyout menu (#gs-flyout-menu): the navigation of the active rail tile. In
-    the namespace layouts it is the flyout of the icon rail
-    (flyout_menu_controller, modules/shell.css "Flyout menu") and its
-    width is the sidebar-resize controller's. It scrolls on the inner
-    .gs-flyout-menu-scroll, the drag handle sits at the card's right edge. %>
 <aside id="gs-flyout-menu" class="gs-sidebar-panel gs-flyout-menu"
        data-flyout-menu-target="menu" data-sidebar-resize-target="sidebar">
-  <div class="gs-flyout-menu-scroll space-y-5">
-    <%# Team home: the tabs switch the main area; every tab is team data only %>
-    <% if active_scope == 'home' %>
-      <% items = [
-        { sub: 'activity',       icon: :time_line,                     label: t('teams.flyout_menu.home.activity'),       path: team_home_path(team_path) },
-        { sub: 'pull_requests',  icon: :pr,                            label: t('teams.flyout_menu.home.pull_requests'),  path: team_home_pull_requests_path(team_path) },
-        { sub: 'sprint_tickets', icon_asset: 'icons/sprint-active.svg', label: t('teams.flyout_menu.home.sprint_tickets'), path: team_home_sprint_tickets_path(team_path) },
-        { sub: 'trends',         icon: :insights,                      label: t('teams.flyout_menu.home.trends'),         path: team_home_trends_path(team_path) },
-      ] %>
-      <%= render 'shared/flyout_menu_nav', items: items, active_sub: @home_tab %>
+  <% tiles.each do |tile| %>
+    <% active = tile[:tab] == active_scope %>
+    <%= render layout: 'shared/flyout_menu_panel', locals: { tile: tile, active: active } do %>
+      <%# Only the page's own menu has a selected row; the counts of the
+          menus that are not the page's are FlyoutMenus' %>
+      <% case tile[:tab] %>
+      <% when 'home' %>
+        <%# Team home: the tabs switch the main area; every tab is team data only %>
+        <% items = [
+          { sub: 'activity',       icon: :time_line,                     label: t('teams.flyout_menu.home.activity'),       path: team_home_path(team_path) },
+          { sub: 'pull_requests',  icon: :pr,                            label: t('teams.flyout_menu.home.pull_requests'),  path: team_home_pull_requests_path(team_path) },
+          { sub: 'sprint_tickets', icon_asset: 'icons/sprint-active.svg', label: t('teams.flyout_menu.home.sprint_tickets'), path: team_home_sprint_tickets_path(team_path) },
+          { sub: 'trends',         icon: :insights,                      label: t('teams.flyout_menu.home.trends'),         path: team_home_trends_path(team_path) },
+        ] %>
+        <%= render 'shared/flyout_menu_nav', items: items, active_sub: (@home_tab if active) %>
 
-    <% elsif active_scope == 'repos' %>
-      <%= render 'repos/overview', counts: @repo_counts if @repo_counts %>
+      <% when 'repos' %>
+        <% counts = flyout_menus.repo_counts %>
+        <%= render 'repos/overview', counts: counts, list_path: team_home_repos_path(team_path), active: active if counts %>
 
-    <% elsif active_scope == 'tickets' %>
-      <% items = [
-        { sub: 'all',         icon: :tickets_all,      label: t('teams.flyout_menu.tickets.all'),         path: team_home_tickets_path(team_path, sub: 'all') },
-        { sub: 'my_tickets',  icon: :tickets_mine,     label: t('teams.flyout_menu.tickets.my_tickets'),  path: team_home_tickets_path(team_path, sub: 'my_tickets') },
-        { sub: 'assigned',    icon: :tickets_assigned, label: t('teams.flyout_menu.tickets.assigned'),    path: team_home_tickets_path(team_path, sub: 'assigned') },
-        { sub: 'created',     icon: :tickets_created,  label: t('teams.flyout_menu.tickets.created'),     path: team_home_tickets_path(team_path, sub: 'created') },
-        { sub: 'recycle_bin', icon: :recycle_bin,      label: t('teams.flyout_menu.tickets.recycle_bin'), path: team_home_tickets_path(team_path, sub: 'recycle_bin') },
-      ] %>
-      <%= render 'shared/flyout_menu_nav', items: items, active_sub: @sub %>
+      <% when 'tickets' %>
+        <% items = [
+          { sub: 'all',         icon: :tickets_all,      label: t('teams.flyout_menu.tickets.all'),         path: team_home_tickets_path(team_path, sub: 'all') },
+          { sub: 'my_tickets',  icon: :tickets_mine,     label: t('teams.flyout_menu.tickets.my_tickets'),  path: team_home_tickets_path(team_path, sub: 'my_tickets') },
+          { sub: 'assigned',    icon: :tickets_assigned, label: t('teams.flyout_menu.tickets.assigned'),    path: team_home_tickets_path(team_path, sub: 'assigned') },
+          { sub: 'created',     icon: :tickets_created,  label: t('teams.flyout_menu.tickets.created'),     path: team_home_tickets_path(team_path, sub: 'created') },
+          { sub: 'recycle_bin', icon: :recycle_bin,      label: t('teams.flyout_menu.tickets.recycle_bin'), path: team_home_tickets_path(team_path, sub: 'recycle_bin') },
+        ] %>
+        <%= render 'shared/flyout_menu_nav', items: items, active_sub: (@sub if active) %>
 
-    <% elsif active_scope == 'knowledge_base' %>
-      <% items = [
-        { sub: 'all',              icon: :kb_all,      label: t('teams.flyout_menu.knowledge_base.all'),              path: team_home_knowledge_base_path(team_path) },
-        { sub: 'recently_updated', icon: :time_line,   label: t('teams.flyout_menu.knowledge_base.recently_updated'), path: team_home_knowledge_base_path(team_path, sub: 'recently_updated') },
-        { sub: 'my_docs',          icon: :kb_draft,    label: t('teams.flyout_menu.knowledge_base.my_docs'),          path: team_home_knowledge_base_path(team_path, sub: 'my_docs') },
-        { sub: 'recycle_bin',      icon: :recycle_bin, label: t('teams.flyout_menu.knowledge_base.recycle_bin'),      path: team_home_knowledge_base_path(team_path, sub: 'recycle_bin') },
-      ] %>
-      <%= render 'shared/flyout_menu_nav', items: items, active_sub: @sub.presence || params[:sub].presence || 'all' %>
+      <% when 'sprints' %>
+        <% items = [
+          { sub: 'all',       icon: :list_ul,                    label: t('teams.flyout_menu.sprints.all'),  path: team_home_sprints_path(team_path) },
+          { sub: 'active',    icon_asset: 'icons/sprint-active.svg', label: t('sprints.statuses.active'),    path: team_home_sprints_path(team_path, sub: 'active') },
+          { sub: 'planned',   icon: :sprint_planned,             label: t('sprints.statuses.planned'),   path: team_home_sprints_path(team_path, sub: 'planned') },
+          { sub: 'completed', icon: :check_circle,               label: t('sprints.statuses.completed'), path: team_home_sprints_path(team_path, sub: 'completed') },
+          { sub: 'planning',  icon: :sprint_planning,            label: t('teams.flyout_menu.sprints.planning'), path: team_sprints_planning_path(team_path) },
+        ] %>
+        <%= render 'shared/flyout_menu_nav', items: items, active_sub: (@sub.presence || 'all' if active) %>
 
-    <% elsif active_scope == 'sprints' %>
-      <% items = [
-        { sub: 'all',       icon: :list_ul,         label: t('teams.flyout_menu.sprints.all'),      path: team_home_sprints_path(team_path) },
-        { sub: 'active',    icon_asset: 'icons/sprint-active.svg', label: t('sprints.statuses.active'), path: team_home_sprints_path(team_path, sub: 'active') },
-        { sub: 'planned',   icon: :sprint_planned,  label: t('sprints.statuses.planned'),       path: team_home_sprints_path(team_path, sub: 'planned') },
-        { sub: 'completed', icon: :check_circle,    label: t('sprints.statuses.completed'),     path: team_home_sprints_path(team_path, sub: 'completed') },
-        { sub: 'planning',  icon: :sprint_planning, label: t('teams.flyout_menu.sprints.planning'), path: team_sprints_planning_path(team_path) },
-      ] %>
-      <%= render 'shared/flyout_menu_nav', items: items, active_sub: @sub.presence || 'all' %>
+      <% when 'knowledge_base' %>
+        <% items = [
+          { sub: 'all',              icon: :kb_all,      label: t('teams.flyout_menu.knowledge_base.all'),              path: team_home_knowledge_base_path(team_path) },
+          { sub: 'recently_updated', icon: :time_line,   label: t('teams.flyout_menu.knowledge_base.recently_updated'), path: team_home_knowledge_base_path(team_path, sub: 'recently_updated') },
+          { sub: 'my_docs',          icon: :kb_draft,    label: t('teams.flyout_menu.knowledge_base.my_docs'),          path: team_home_knowledge_base_path(team_path, sub: 'my_docs') },
+          { sub: 'recycle_bin',      icon: :recycle_bin, label: t('teams.flyout_menu.knowledge_base.recycle_bin'),      path: team_home_knowledge_base_path(team_path, sub: 'recycle_bin') },
+        ] %>
+        <%= render 'shared/flyout_menu_nav', items: items, active_sub: (@sub.presence || params[:sub].presence || 'all' if active) %>
 
-    <% elsif active_scope == 'members' %>
-      <%= render 'team_members/overview', overview: @member_overview if @member_overview %>
+      <% when 'members' %>
+        <%= render 'team_members/overview', overview: flyout_menus.member_overview,
+              list_path: team_home_members_path(team_path), active: active %>
 
-    <% elsif active_scope == 'settings' %>
-      <% scopes = team.setting_scopes_for(current_user) %>
-      <% items = [
-        ({ sub: 'general',           icon: :settings,           label: t('teams.flyout_menu.settings.general'),           path: team_setting_scope_path(team, :general) }     if scopes.include?(:general)),
-        ({ sub: 'roles',             icon: :setting_roles,      label: t('teams.flyout_menu.settings.roles'),             path: team_setting_scope_path(team, :role) }        if scopes.include?(:role)),
-        ({ sub: 'ticket_priorities', icon: :setting_priorities, label: t('teams.flyout_menu.settings.ticket_priorities'), path: team_setting_scope_path(team, :ticket_priority) } if scopes.include?(:ticket_priority)),
-        ({ sub: 'ticket_states',     icon: :setting_states,     label: t('teams.flyout_menu.settings.ticket_states'),     path: team_setting_scope_path(team, :ticket_state) } if scopes.include?(:ticket_state)),
-        ({ sub: 'ticket_types',      icon: :setting_types,      label: t('teams.flyout_menu.settings.ticket_types'),      path: team_setting_scope_path(team, :ticket_type) } if scopes.include?(:ticket_type)),
-        ({ sub: 'labels',            icon: :tag,                label: t('teams.flyout_menu.settings.labels'),            path: team_setting_scope_path(team, :label) }       if scopes.include?(:label)),
-        ({ sub: 'templates',         icon: :setting_templates,  label: t('teams.flyout_menu.settings.templates'),         path: team_setting_scope_path(team, :template) }    if scopes.include?(:template)),
-        ({ sub: 'web_hooks',         icon: :webhook,            label: t('teams.flyout_menu.settings.web_hooks'),         path: team_setting_scope_path(team, :webhook) }     if scopes.include?(:webhook)),
-        ({ sub: 'cicd',              icon: :cicd,               label: t('cicd.integrations'),                        path: team_setting_scope_path(team, :cicd) }        if scopes.include?(:cicd)),
-        ({ sub: 'danger_zone',       icon: :error_warning,      label: t('teams.flyout_menu.settings.danger_zone'),       path: team_settings_danger_zone_path(team_path) }   if team.danger_zone_allowed?(current_user)),
-      ].compact %>
-      <%= render 'shared/flyout_menu_nav', items: items, active_sub: @sub.presence || params[:sub].presence || 'general' %>
-
+      <% when 'settings' %>
+        <% scopes = team.setting_scopes_for(current_user) %>
+        <% items = [
+          ({ sub: 'general',           icon: :settings,           label: t('teams.flyout_menu.settings.general'),           path: team_setting_scope_path(team, :general) }     if scopes.include?(:general)),
+          ({ sub: 'roles',             icon: :setting_roles,      label: t('teams.flyout_menu.settings.roles'),             path: team_setting_scope_path(team, :role) }        if scopes.include?(:role)),
+          ({ sub: 'ticket_priorities', icon: :setting_priorities, label: t('teams.flyout_menu.settings.ticket_priorities'), path: team_setting_scope_path(team, :ticket_priority) } if scopes.include?(:ticket_priority)),
+          ({ sub: 'ticket_states',     icon: :setting_states,     label: t('teams.flyout_menu.settings.ticket_states'),     path: team_setting_scope_path(team, :ticket_state) } if scopes.include?(:ticket_state)),
+          ({ sub: 'ticket_types',      icon: :setting_types,      label: t('teams.flyout_menu.settings.ticket_types'),      path: team_setting_scope_path(team, :ticket_type) } if scopes.include?(:ticket_type)),
+          ({ sub: 'labels',            icon: :tag,                label: t('teams.flyout_menu.settings.labels'),            path: team_setting_scope_path(team, :label) }       if scopes.include?(:label)),
+          ({ sub: 'templates',         icon: :setting_templates,  label: t('teams.flyout_menu.settings.templates'),         path: team_setting_scope_path(team, :template) }    if scopes.include?(:template)),
+          ({ sub: 'web_hooks',         icon: :webhook,            label: t('teams.flyout_menu.settings.web_hooks'),         path: team_setting_scope_path(team, :webhook) }     if scopes.include?(:webhook)),
+          ({ sub: 'cicd',              icon: :cicd,               label: t('cicd.integrations'),                        path: team_setting_scope_path(team, :cicd) }        if scopes.include?(:cicd)),
+          ({ sub: 'danger_zone',       icon: :error_warning,      label: t('teams.flyout_menu.settings.danger_zone'),       path: team_settings_danger_zone_path(team_path) }   if team.danger_zone_allowed?(current_user)),
+        ].compact %>
+        <%= render 'shared/flyout_menu_nav', items: items, active_sub: (@sub.presence || params[:sub].presence || 'general' if active) %>
+      <% end %>
     <% end %>
-  </div>
+  <% end %>
 
   <%# Drag handle: resize the menu, as on the file trees (double-click resets) %>
   <div class="gs-flyout-menu-resize-handle" role="separator" aria-orientation="vertical"

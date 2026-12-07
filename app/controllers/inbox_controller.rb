@@ -11,8 +11,8 @@ class InboxController < ApplicationController
   def index
     @inbox = inbox_service
     @deliveries = @inbox.list.page(page_param).per(per_page_param(default: PAGE_SIZE_LG))
-    @filter_counts = @inbox.filter_counts
-    @repo_counts = @inbox.repo_counts
+    @filter_counts = flyout_menus.inbox.filter_counts
+    @repo_counts = flyout_menus.inbox.repo_counts
   end
 
   # Latest threads for the header bell dropdown (lazy turbo-frame)

@@ -1,21 +1,30 @@
-<%# Inbox filters for the user flyout menu; counts are unread threads %>
-<% base_params = inbox_list_params.slice(:unread)
-   active_repo = params[:repo].presence
-   filters     = [ [ 'all', :inbox ], [ 'mentions', :inbox_mention ], [ 'participating', :inbox_participating ] ]
-   filter_items = filters.map do |filter, icon|
-     count = @filter_counts[filter]
-     { sub: filter, icon: icon, label: t("inbox.filters.#{filter}"),
-       path: user_home_path(current_user.username, **base_params, filter: (filter unless filter == 'all')),
-       **(count.positive? ? { count: count } : {}) }
-   end %>
+<%# Inbox filters for the Notifications tile's flyout menu; counts are unread
+    threads. The menu is rendered on every page of the user — the pointer
+    reads it from any of them — so its inbox is FlyoutMenus' (the page's own
+    InboxService on the inbox page), and only there is a row selected.
+    locals:
+      inbox  - EventBus::InboxService under the request's filter, unread and
+               repository parameters
+      active - Whether the page is the inbox: its rows are the list's filters %>
+<% base_params = params[:unread].present? ? { unread: params[:unread] } : {} %>
+<% active_repo = (params[:repo].presence if active) %>
+<% filters     = [ [ 'all', :inbox ], [ 'mentions', :inbox_mention ], [ 'participating', :inbox_participating ] ] %>
+<% filter_counts = inbox.filter_counts %>
+<% filter_items = filters.map do |filter, icon|
+  count = filter_counts[filter]
+  { sub: filter, icon: icon, label: t("inbox.filters.#{filter}"),
+    path: user_home_path(current_user.username, **base_params, filter: (filter unless filter == 'all')),
+    **(count.positive? ? { count: count } : {}) }
+end %>
 
-<%= render 'shared/flyout_menu_nav', items: filter_items, active_sub: (active_repo.nil? ? @inbox.filter : nil) %>
+<%= render 'shared/flyout_menu_nav', items: filter_items, active_sub: (inbox.filter if active && active_repo.nil?) %>
 
 <%# The repositories with unread threads: a second list, a gap below the
     filters; the caption it used to carry is the navigation's accessible name %>
-<% if @repo_counts.any? %>
+<% repo_counts = inbox.repo_counts %>
+<% if repo_counts.any? %>
   <%= render 'shared/flyout_menu_nav', active_sub: active_repo, aria_label: t('inbox.by_repo'),
-        items: @repo_counts.map { |repo, count|
+        items: repo_counts.map { |repo, count|
           key = repo ? repo.id.to_s : EventBus::InboxService::NO_REPO
           { sub: key, icon: (repo ? :repo : :notification), count: count,
             label: (repo ? repo.name_with_namespace : t('inbox.no_repo')),

@@ -10,14 +10,13 @@
     aria_label   - (optional accessible name of the navigation; the shared
                    "Section navigation" when left out)
 
-  A menu holds its tabs and nothing else: no caption, group heading or other
-  text that is not a tab (a list of tabs that had a caption keeps the caption's
-  wording as its accessible name, aria_label). The section label (e.g.
-  "TICKETS") is rendered once, in the header next to the namespace switcher
-  (app/views/layouts/_header.html.erb) — not repeated here. The icon and the
-  count take their colors from their classes (modules/navigation.css; inside
-  the flyout menu modules/shell.css retints them from the theme's tokens), so
-  no color utility is written here.
+  Under its panel's title (the rail tile's wording,
+  shared/_flyout_menu_panel) a menu holds its tabs and nothing else: no
+  caption, group heading or other text that is not a tab (a list of tabs that
+  had a caption keeps the caption's wording as its accessible name,
+  aria_label). The icon and the count take their colors from their classes
+  (modules/navigation.css; inside the flyout menu modules/shell.css retints
+  them from the theme's tokens), so no color utility is written here.
 %>
 <div>
   <nav class="flyout-menu-tabs" aria-label="<%= local_assigns[:aria_label] || t('layouts.header.sections.navigation', default: 'Section navigation') %>">

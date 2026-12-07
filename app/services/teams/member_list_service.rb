@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module Teams
-  # Team member directory: filtered/paginated member list, flyout-menu overview
-  # (status and role counts) and the current user's member management
+  # Team member directory: filtered/paginated member list, the flyout menu's
+  # overview (status and role counts, #overview — read on every page of the
+  # team through FlyoutMenus) and the current user's member management
   # permissions.
   class MemberListService < Service::TeamBase
     include Pageable
@@ -18,10 +19,21 @@ module Teams
       success(payload: {
         members:,
         last_active: last_active(members),
-        overview:,
         permissions:,
         assignable_roles:
       })
+    end
+
+    # Status and role counts of the team's members, for the Members tile's menu
+    # (team_members/overview)
+    def overview
+      role_counts = base_scope.group(:role_id).count
+      {
+        total:   role_counts.values.sum,
+        active:  base_scope.where(active: true).count,
+        blocked: base_scope.where(active: false).count,
+        roles:   team.available_roles.ladder_order.map { |role| { role:, count: role_counts[role.id].to_i } }
+      }
     end
 
     # Roles the current user may grant. Owner is never assignable here (it
@@ -50,16 +62,6 @@ module Teams
         )
       end
       scope
-    end
-
-    def overview
-      role_counts = base_scope.group(:role_id).count
-      {
-        total:   role_counts.values.sum,
-        active:  base_scope.where(active: true).count,
-        blocked: base_scope.where(active: false).count,
-        roles:   team.available_roles.ladder_order.map { |role| { role:, count: role_counts[role.id].to_i } }
-      }
     end
 
     # Latest repo access per member on this page, across the team's repos.

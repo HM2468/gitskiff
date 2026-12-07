@@ -6,28 +6,7 @@
                       tabs: is selected on each of them
 %>
 
-<% if namespace_kind == 'team' %>
-  <% ns_items = [
-    { tab: 'home',            icon: :home_fill, label: t('common.namespace_sidebar.team.home'),          url: team_home_path(namespace_path) },
-    { tab: 'repos',           icon: :repos,     label: t('common.namespace_sidebar.team.repos'),          url: team_home_repos_path(namespace_path) },
-    { tab: 'tickets',         icon: :ticket,    label: t('common.namespace_sidebar.team.tickets'),        url: team_home_tickets_path(namespace_path) },
-    { tab: 'sprints',         icon: :sprint_agile, label: t('common.namespace_sidebar.team.sprints'),      url: team_home_sprints_path(namespace_path) },
-    { tab: 'knowledge_base',  icon: :wiki_fill, label: t('common.namespace_sidebar.team.knowledge_base'), url: team_home_knowledge_base_path(namespace_path) },
-    { tab: 'members',         icon: :teams,     label: t('common.namespace_sidebar.team.members'),        url: team_home_members_path(namespace_path) },
-    ({ tab: 'settings',       icon: :settings_fill, label: t('common.namespace_sidebar.team.settings'),   url: team_home_settings_path(namespace_path) } if current_team&.manageable_by?(current_user)),
-  ].compact %>
-<% else %>
-  <% ns_items = [
-    { tab: 'notifications',  icon: :notification,  label: t('common.namespace_sidebar.user.notifications'),   url: user_home_path(namespace_path) },
-    # One tile for the repository, pull request, ticket and team lists
-    # (UserResources); it opens the first of them, the repositories
-    { tab: 'resources', tabs: UserResources::TABS, icon: :resources,
-      label: t('common.namespace_sidebar.user.resources'), url: user_home_repos_path(namespace_path) },
-    { tab: 'api_docs',       icon: :api_docs,       label: t('common.namespace_sidebar.user.api_docs'),       url: user_home_api_docs_path(namespace_path) },
-    { tab: 'manual',         icon: :manual,          label: t('common.namespace_sidebar.user.manual'),         url: user_home_manual_path(namespace_path) },
-    { tab: 'settings',       icon: :settings_fill,  label: t('common.namespace_sidebar.user.settings'),       url: user_home_settings_path(namespace_path) },
-  ] %>
-<% end %>
+<% ns_items = namespace_rail_items(namespace_kind, namespace_path) %>
 
 <%# An in-flow column of the app shell, right under the header: the shell
     has the viewport's remaining height and only its content panes scroll,
@@ -38,18 +17,23 @@
     come from the --app-rail-* tokens (modules/tokens.css); the selected tint
     is the tile's ::before, the sliding highlight. In the namespace layouts
     the rail is also the flyout-menu target that opens the flyout menu
-    (flyout_menu_controller); elsewhere the attribute is inert. %>
+    (flyout_menu_controller), and every tile (data-flyout-menu-scope) is the
+    one its layout menu is keyed by; elsewhere the attributes are inert. A
+    tile's tooltip names it where there is no flyout menu and in the in-flow
+    column below 768px — as a flyout the menu carries the wording as its
+    title (modules/shell.css drops the pill there). %>
 <aside id="gs-namespace-sidebar" class="gs-sidebar-panel phase-tint" data-flyout-menu-target="rail">
   <%# A 16px gap between the tiles — wider than the 8px side gutter, so the
       glass tiles read as separate items and their shadows have room to
       fade %>
   <nav class="space-y-4 px-2">
     <% ns_items.each do |item| %>
-      <% is_active = active_tab == item[:tab] || Array(item[:tabs]).include?(active_tab) %>
+      <% is_active = namespace_rail_tile_selected?(item, active_tab) %>
       <% item_url = item[:url] %>
       <% if item_url %>
         <%= link_to item_url,
               aria: { label: item[:label], current: ('page' if is_active) },
+              data: { flyout_menu_target: 'tile', flyout_menu_scope: item[:tab] },
               class: "gs-sidebar-link glass-card group relative flex items-center justify-center text-xs font-medium #{'is-selected' if is_active}" do %>
           <%# Colors come from the --app-rail-* tokens (modules/tokens.css) %>
           <span class="flex h-7 w-7 items-center justify-center text-xl">
@@ -68,6 +52,7 @@
       <% else %>
         <button type="button"
                 aria-label="<%= item[:label] %>"
+                data-flyout-menu-target="tile" data-flyout-menu-scope="<%= item[:tab] %>"
                 class="gs-sidebar-link glass-card group relative flex w-full items-center justify-center text-xs font-medium">
           <span class="flex h-7 w-7 items-center justify-center text-xl">
             <%= remix_icon(item[:icon], extra_class: 'text-xl') %>

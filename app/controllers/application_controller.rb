@@ -19,7 +19,14 @@ class ApplicationController < ActionController::Base
   before_action :require_password_change
 
   helper_method :current_user, :logged_in?, :current_team, :current_namespace_kind,
-                :current_namespace_path, :dashboard_path_for, :viewer_time_zone, :current_theme
+                :current_namespace_path, :dashboard_path_for, :viewer_time_zone, :current_theme,
+                :flyout_menus
+
+  # The data of the layout menus the icon rail opens on hover (FlyoutMenus):
+  # one per request, also in the views
+  def flyout_menus
+    @flyout_menus ||= FlyoutMenus.new(current_user, current_team, params.to_unsafe_h)
+  end
 
   def current_namespace_kind
     request.env['gitskiff.namespace_kind']

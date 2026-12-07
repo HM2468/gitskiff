@@ -1,12 +1,19 @@
-<%# Flyout-menu team member overview. locals: overview (Teams::MemberListService overview payload) %>
-<% # Status rows and role rows are filters on the member list; search is kept.
-   # The menu holds tabs only: the two lists are a gap apart, and the caption
+<%# The Members tile's flyout menu: the member list's status and role filters.
+    The menu is rendered on every page of the team — the pointer reads it from
+    any of them — so a row links to the member list (list_path), never to the
+    page it is drawn on, and keeps the search and selects a row only on the
+    list's own page.
+    locals:
+      overview  - Teams::MemberListService#overview
+      list_path - The member list page the rows link to
+      active    - Whether the page is the member list (a row is selected) %>
+<% # The menu holds tabs only: the two lists are a gap apart, and the caption
    # each used to carry is the navigation's accessible name.
-   keep_params = request.query_parameters.slice('q')
-   current     = request.query_parameters.slice('role', 'status').compact_blank
+   keep_params = active ? request.query_parameters.slice('q') : {}
+   current     = active ? request.query_parameters.slice('role', 'status').compact_blank : {}
    filter_link = lambda do |filters|
      query = keep_params.merge(filters).compact_blank
-     query.empty? ? request.path : "#{request.path}?#{query.to_query}"
+     query.empty? ? list_path : "#{list_path}?#{query.to_query}"
    end
    status_rows = [
      [ :total,   :people,       {} ],
@@ -16,7 +23,7 @@
 
 <div class="space-y-5 text-sm">
   <%= render 'shared/flyout_menu_nav',
-        active_sub: status_rows.find { |_key, _icon, filters| current == filters }&.first&.to_s,
+        active_sub: (status_rows.find { |_key, _icon, filters| current == filters }&.first&.to_s if active),
         aria_label: t('teams.members.overview.summary'),
         items: status_rows.map { |key, icon, filters|
           { sub: key.to_s, icon: icon, label: t("teams.members.overview.#{key}"), path: filter_link.call(filters),
@@ -24,7 +31,7 @@
         } %>
 
   <%= render 'shared/flyout_menu_nav',
-        active_sub: (current.keys == [ 'role' ] ? current['role'] : nil),
+        active_sub: ((current.keys == [ 'role' ] ? current['role'] : nil) if active),
         aria_label: t('teams.members.overview.roles'),
         items: overview[:roles].map { |row|
           { sub: row[:role].id.to_s, dot_class: team_role_dot_class(row[:role]), label: row[:role].name,
