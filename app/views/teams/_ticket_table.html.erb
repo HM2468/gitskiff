@@ -15,7 +15,7 @@
 
   <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-testid="ticket-filters">
-      <% work_labels = { 'unfinished' => t('teams.dashboard.kpis.open_tickets'), 'overdue' => t('teams.dashboard.mid_bar.overdue') } %>
+      <% work_labels = { 'unfinished' => t('teams.dashboard.kpis.open_tickets'), 'overdue' => t('teams.dashboard.flyout_menu.overdue') } %>
       <% TicketAttributes::STATE_PHASES.each { |phase| work_labels[phase] = t("ticket_phases.#{phase}") } %>
       <% if !repo_ticket_context? && work_labels.key?(params[:work]) %>
         <%= link_to filter_url.call(work: nil), class: 'inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-700',

@@ -4,16 +4,16 @@
       the sort order; switching the scope returns to the default status %>
   <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
     <h2 class="mr-auto section-title"><%= t('home.dashboard.sidebar.tickets') %></h2>
-    <%= render 'repos/filter_dropdown', label: t('users.mid_bar.sections.scope'),
-          options: %w[created collaborating].map { |scope| [ scope, t("users.mid_bar.tickets.scopes.#{scope}") ] },
+    <%= render 'repos/filter_dropdown', label: t('users.flyout_menu.sections.scope'),
+          options: %w[created collaborating].map { |scope| [ scope, t("users.flyout_menu.tickets.scopes.#{scope}") ] },
           selected: @scope, url_for: ->(value) { home_list_path(scope: value, status: nil) } %>
-    <%= render 'repos/filter_dropdown', label: t('users.mid_bar.sections.status'),
+    <%= render 'repos/filter_dropdown', label: t('users.flyout_menu.sections.status'),
           options: %w[unfinished finished all].map { |status|
-            [ status, t("users.mid_bar.tickets.statuses.#{status}"), @status_counts[status] ]
+            [ status, t("users.flyout_menu.tickets.statuses.#{status}"), @status_counts[status] ]
           },
           selected: @status, url_for: ->(value) { home_list_path(status: value) } %>
     <div class="w-full sm:w-64">
-      <%= render 'user_home/list_search', filters: @filters, placeholder: t('users.mid_bar.tickets.search_placeholder') %>
+      <%= render 'user_home/list_search', filters: @filters, placeholder: t('users.flyout_menu.tickets.search_placeholder') %>
     </div>
     <%= render 'repos/filter_dropdown',
           options: [ '', *%w[recently_updated newest oldest high_priority] ].map { |value|

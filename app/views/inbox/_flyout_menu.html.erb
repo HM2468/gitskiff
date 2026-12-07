@@ -1,12 +1,12 @@
-<%# Inbox filters for the user mid bar; counts are unread threads %>
+<%# Inbox filters for the user flyout menu; counts are unread threads %>
 <% base_params = inbox_list_params.slice(:unread) %>
 <% active_repo = params[:repo].presence %>
 
-<nav class="mid-bar-tabs" aria-label="<%= t('inbox.title') %>">
+<nav class="flyout-menu-tabs" aria-label="<%= t('inbox.title') %>">
   <% [ [ 'all', :inbox ], [ 'mentions', :inbox_mention ], [ 'participating', :inbox_participating ] ].each do |filter, icon| %>
     <% active = active_repo.nil? && @inbox.filter == filter %>
     <%= link_to user_home_path(current_user.username, **base_params, filter: (filter unless filter == 'all')),
-          class: "mid-bar-tab #{'selected-tab' if active}", aria: { current: (active ? 'page' : nil) } do %>
+          class: "flyout-menu-tab #{'selected-tab' if active}", aria: { current: (active ? 'page' : nil) } do %>
       <%= remix_icon(icon, extra_class: 'w-5 flex-shrink-0 text-center text-lg leading-none text-gray-400') %>
       <span class="min-w-0 flex-1 break-words"><%= t("inbox.filters.#{filter}") %></span>
       <% count = @filter_counts[filter] %>

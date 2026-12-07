@@ -191,7 +191,7 @@ docs/api_v2/
 Authoring rules:
 
 - Any API change (route, param, response field, error, scope) **updates the YAML in the same change**.
-- Each operation: one `tags` entry (drives the docs mid bar), `x-required-scope` equal to the controller's `requires_scope`, all params with enum / default, and every error the action can return (`$ref` the shared responses).
+- Each operation: one `tags` entry (drives the docs flyout menu), `x-required-scope` equal to the controller's `requires_scope`, all params with enum / default, and every error the action can return (`$ref` the shared responses).
 - Path parameters are declared on **each operation**, never in a path-item-level `parameters:` block (Swagger UI try-it-out leaves those unfilled and sends the raw `{template}`); reusable ones live in `components/parameters.yaml` (`NamespacePath`, `RepoPath`, `PullIid`, `IssueIdent`, `CommentId`, ...).
 - `$ref` only document-internal (`#/components/...`); keys must be unique across files.
 - Schemas describe what the serializer actually emits — derive them from the serializer, not from the model.

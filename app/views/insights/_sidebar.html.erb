@@ -1,4 +1,4 @@
-<%# Insights mid-bar navigation %>
+<%# Insights flyout-menu navigation %>
 <% ns, rp = params[:namespace], params[:repo_path] %>
 <% items = [
   { sub: 'traffic',      icon: :traffic,  label: t('repos.insights.nav.traffic'),      path: repo_insights_path(ns, rp) },
@@ -7,5 +7,5 @@
   { sub: 'languages',    icon: :code,     label: t('repos.insights.nav.languages'),    path: repo_insights_languages_path(ns, rp) }
 ] %>
 <aside class="gs-sidebar-panel relative z-20 m-2 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6">
-  <%= render 'shared/team_mid_bar_nav', items:, active_sub: action_name %>
+  <%= render 'shared/flyout_menu_nav', items:, active_sub: action_name %>
 </aside>

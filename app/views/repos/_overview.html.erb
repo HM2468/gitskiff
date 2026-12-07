@@ -1,6 +1,6 @@
-<%# The Repositories tab's mid bar: the repo list's visibility and status
+<%# The Repositories tab's flyout menu: the repo list's visibility and status
     filters as one navigation, a row each with its count — the navigation of
-    the other tabs (shared/team_mid_bar_nav).
+    the other tabs (shared/flyout_menu_nav).
     locals: counts - Repos::OverviewService#counts %>
 <% # Each row sets type / status on the repo list while keeping the search
    # query and sort order; the row matching the list's own type / status is
@@ -18,5 +18,5 @@
      { sub: key, icon: icon, label: t("repos.overview.counts.#{key}"), count: counts[key],
        path: query.empty? ? request.path : "#{request.path}?#{query.to_query}" }
    end %>
-<%= render 'shared/team_mid_bar_nav', items: items,
+<%= render 'shared/flyout_menu_nav', items: items,
       active_sub: filters.find { |_key, filter| filter == current }&.first %>

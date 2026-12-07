@@ -18,4 +18,4 @@
                               profile_authorized_applications_path(namespace: ns)) %>
 <% active_sub = paths.find { |p| current == p } ||
      paths.select { |p| current.start_with?("#{p}/") }.max_by(&:length) %>
-<%= render 'shared/team_mid_bar_nav', items: items, active_sub: active_sub %>
+<%= render 'shared/flyout_menu_nav', items: items, active_sub: active_sub %>

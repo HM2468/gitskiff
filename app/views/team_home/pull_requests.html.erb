@@ -1,9 +1,9 @@
-<% content_for :title, "#{@team.name} · #{t('teams.mid_bar.home.pull_requests')}" %>
+<% content_for :title, "#{@team.name} · #{t('teams.flyout_menu.home.pull_requests')}" %>
 <% content_for :sidebar_tab, 'home' %>
 <% team_path = @team.complete_path.presence || @team.path %>
 
 <main class="mx-auto w-full max-w-7xl space-y-5 px-6 py-6 lg:px-8">
-  <h1 class="page-title"><%= t('teams.mid_bar.home.pull_requests') %></h1>
+  <h1 class="page-title"><%= t('teams.flyout_menu.home.pull_requests') %></h1>
 
   <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
     <%= render 'shared/filter_chips', label: t('teams.dashboard.pull_requests.filter_label'),

@@ -47,7 +47,7 @@ class EventBus::InboxService
     row
   end
 
-  # Unread counts for the mid bar tabs
+  # Unread counts for the flyout menu tabs
   def filter_counts
     unread = base.inbox_unread
     {

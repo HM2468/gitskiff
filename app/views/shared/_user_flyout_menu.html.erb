@@ -4,48 +4,48 @@
     scope - Current user namespace tab (scope param)
 %>
 
-<% mid_bar_scope = scope.to_s.presence || 'notifications' %>
+<% flyout_menu_scope = scope.to_s.presence || 'notifications' %>
 
-<%# The user mid bar (#gs-midbar): the navigation of the active rail tile. In
+<%# The user flyout menu (#gs-flyout-menu): the navigation of the active rail tile. In
     the namespace layouts it is the flyout of the icon rail
-    (midbar_flyout_controller, modules/shell.css "Mid-bar flyout") and its
+    (flyout_menu_controller, modules/shell.css "Flyout menu") and its
     width is the sidebar-resize controller's. It scrolls on the inner
-    .gs-midbar-scroll, the drag handle sits at the card's right edge. %>
-<aside id="gs-midbar" class="gs-sidebar-panel gs-midbar"
-       data-midbar-flyout-target="flyout" data-sidebar-resize-target="sidebar">
-  <div class="gs-midbar-scroll space-y-5">
-    <% if mid_bar_scope == 'settings' %>
+    .gs-flyout-menu-scroll, the drag handle sits at the card's right edge. %>
+<aside id="gs-flyout-menu" class="gs-sidebar-panel gs-flyout-menu"
+       data-flyout-menu-target="menu" data-sidebar-resize-target="sidebar">
+  <div class="gs-flyout-menu-scroll space-y-5">
+    <% if flyout_menu_scope == 'settings' %>
       <%= render 'profiles/settings_nav' %>
 
     <% else %>
-      <% if mid_bar_scope == 'notifications' && @inbox %>
-        <%= render 'inbox/mid_bar' %>
+      <% if flyout_menu_scope == 'notifications' && @inbox %>
+        <%= render 'inbox/flyout_menu' %>
 
-      <% elsif UserResources::TABS.include?(mid_bar_scope) %>
+      <% elsif UserResources::TABS.include?(flyout_menu_scope) %>
         <%# The lists of the My resources tile: this navigation switches between
             them; their filters are dropdowns in each list header %>
-        <%= render 'user_home/resources_nav', user: user, active: mid_bar_scope %>
+        <%= render 'user_home/resources_nav', user: user, active: flyout_menu_scope %>
 
-      <% elsif mid_bar_scope == 'api_docs' && @api_tags %>
+      <% elsif flyout_menu_scope == 'api_docs' && @api_tags %>
         <% tag_icons = { 'user' => :user, 'namespaces' => :namespace, 'repositories' => :repos, 'refs' => :branch, 'pull_requests' => :pr, 'repo_issues' => :issue, 'tickets' => :ticket, 'knowledge_bases' => :kb_all, 'attachments' => :attachment } %>
         <%# Same SVG as the team sidebar's sprints entry %>
         <% tag_icon_assets = { 'sprints' => 'icons/sprint-agile.svg' } %>
         <% items = [
-          { sub: 'overview', icon: :info, label: t('users.mid_bar.api_docs.overview'), path: user_home_api_docs_path(user.username) },
+          { sub: 'overview', icon: :info, label: t('users.flyout_menu.api_docs.overview'), path: user_home_api_docs_path(user.username) },
           *@api_tags.map do |tag|
             key = tag.parameterize.underscore
-            { sub: tag, icon: tag_icons.fetch(key, :file_code), icon_asset: tag_icon_assets[key], label: t("users.mid_bar.api_docs.#{key}"),
+            { sub: tag, icon: tag_icons.fetch(key, :file_code), icon_asset: tag_icon_assets[key], label: t("users.flyout_menu.api_docs.#{key}"),
               path: user_home_api_docs_path(user.username, tag: tag.parameterize) }
           end,
         ] %>
-        <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @api_tag || 'overview' %>
+        <%= render 'shared/flyout_menu_nav', items: items, active_sub: @api_tag || 'overview' %>
 
-      <% elsif mid_bar_scope == 'manual' && @manual_page %>
+      <% elsif flyout_menu_scope == 'manual' && @manual_page %>
         <%# The manual's table of contents: its groups and pages (Manual) %>
         <% Manual::GROUPS.each do |group| %>
           <section>
             <h3 class="mb-1 px-3.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t("manuals.groups.#{group[:group]}") %></h3>
-            <%= render 'shared/team_mid_bar_nav', active_sub: @manual_page[:key].to_s,
+            <%= render 'shared/flyout_menu_nav', active_sub: @manual_page[:key].to_s,
                   items: group[:pages].map { |page|
                     { sub: page[:key].to_s, icon: page[:icon], label: t("manuals.#{page[:key]}.title"),
                       path: user_home_manual_path(user.username, doc: page[:key]) }
@@ -57,8 +57,8 @@
     <% end %>
   </div>
 
-  <%# Drag handle: resize the bar, as on the file trees (double-click resets) %>
-  <div class="gs-midbar-resize-handle" role="separator" aria-orientation="vertical"
+  <%# Drag handle: resize the menu, as on the file trees (double-click resets) %>
+  <div class="gs-flyout-menu-resize-handle" role="separator" aria-orientation="vertical"
        aria-label="<%= t('common.resize_sidebar') %>"
        title="<%= t('common.resize_sidebar') %>"
        data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>

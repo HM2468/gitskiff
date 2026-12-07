@@ -35,7 +35,7 @@
               active_tab: 'repos' %>
       <% end %>
 
-      <%# The tab bar spans the settings mid-bar and the main content. The
+      <%# The tab bar spans the settings flyout menu and the main content. The
           code pages (file tree and file view) add nothing here: their file
           tree starts right under the header and their ref bar tops the
           content pane. %>
@@ -54,7 +54,7 @@
         <% end %>
 
         <div class="gs-workspace gs-repo-body flex-1">
-          <%# Repository settings use the same mid-bar position as namespace views. %>
+          <%# Repository settings use the same flyout menu position as namespace views. %>
           <% if %w[repo_settings repo_cicd_settings].include?(controller_name) %>
             <%= render 'repo_settings/sidebar' %>
           <% elsif controller_name == 'insights' %>

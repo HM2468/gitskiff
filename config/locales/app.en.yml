@@ -2956,10 +2956,10 @@ en:
         ticket_priorities: Open tickets by priority
         ticket_trend: Ticket trend
         workload: Member workload
+      flyout_menu:
+        overdue: Overdue tickets
       kpis:
         open_tickets: Open tickets
-      mid_bar:
-        overdue: Overdue tickets
       pull_requests:
         all_authors: All authors
         all_repositories: All repositories
@@ -3053,6 +3053,38 @@ en:
     dropdown:
       errors:
         invalid_type: Invalid search type. Supported types are user, repo, and group.
+    flyout_menu:
+      home:
+        activity: Team activity
+        pull_requests: Open PRs
+        sprint_tickets: Sprint tickets
+        trends: Trends
+      knowledge_base:
+        all: All Documents
+        desc: Keep team documents, decisions, and operating notes in one shared space.
+        my_docs: My Docs
+        recently_updated: Recently Updated
+        recycle_bin: Recycle Bin
+        title: Knowledge Base
+      settings:
+        danger_zone: Danger Zone
+        general: General
+        labels: PR labels
+        roles: Roles
+        templates: Templates
+        ticket_priorities: Ticket Priorities
+        ticket_states: Ticket States
+        ticket_types: Ticket Types
+        web_hooks: Webhooks
+      sprints:
+        all: All Sprints
+        planning: Backlog Planning
+      tickets:
+        all: All Tickets
+        assigned: Assigned to Me
+        created: Created by Me
+        my_tickets: My Tickets
+        recycle_bin: Recycle Bin
     members:
       actions:
         activate: Unblock member
@@ -3112,38 +3144,6 @@ en:
       title: Members
       total: Members %{count}
       you: You
-    mid_bar:
-      home:
-        activity: Team activity
-        pull_requests: Open PRs
-        sprint_tickets: Sprint tickets
-        trends: Trends
-      knowledge_base:
-        all: All Documents
-        desc: Keep team documents, decisions, and operating notes in one shared space.
-        my_docs: My Docs
-        recently_updated: Recently Updated
-        recycle_bin: Recycle Bin
-        title: Knowledge Base
-      settings:
-        danger_zone: Danger Zone
-        general: General
-        labels: PR labels
-        roles: Roles
-        templates: Templates
-        ticket_priorities: Ticket Priorities
-        ticket_states: Ticket States
-        ticket_types: Ticket Types
-        web_hooks: Webhooks
-      sprints:
-        all: All Sprints
-        planning: Backlog Planning
-      tickets:
-        all: All Tickets
-        assigned: Assigned to Me
-        created: Created by Me
-        my_tickets: My Tickets
-        recycle_bin: Recycle Bin
     new:
       created: Team created.
       description: Description
@@ -3585,7 +3585,7 @@ en:
       short: "%b %-d, %H:%M"
       with_seconds: "%b %-d, %Y %H:%M:%S"
   users:
-    mid_bar:
+    flyout_menu:
       api_docs:
         attachments: Attachments
         knowledge_bases: Knowledge Bases

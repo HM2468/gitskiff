@@ -13,7 +13,7 @@ export default class extends Controller {
   static values  = { baseUrl: String }
 
   connect() {
-    // "New doc / folder" triggers can live outside this element (the mid bar
+    // "New doc / folder" triggers can live outside this element (the flyout menu
     // button), so creation is picked up by document-level delegation.
     this._onCreateClick = (event) => {
       const trigger = event.target.closest("[data-kb-create]")

@@ -13,21 +13,21 @@
 :root {
   /* 56px rail: 40px icon buttons + 8px breathing room each side */
   --app-sidebar-width: 3.5rem;
-  --app-midbar-width: 15rem;
+  --app-flyout-menu-width: 15rem;
   --app-header-height: 3rem;
   --app-content-padding: clamp(1rem, 2.5vw, 2rem);
   /* Neutral surfaces keep code and status colors visually stable. The whole
      chrome sits on the Primer gray ramp already used by the code surfaces
      (diff/repo css): canvas #f6f8fa, hover #eaeef2, border #d0d7de — one
      cool-gray family, no slate cast mixing in. The icon rail reads one step
-     deeper than the mid bar so it registers as chrome, not content. */
+     deeper than the flyout menu so it registers as chrome, not content. */
   --app-canvas-bg: #f6f8fa;
   --app-content-bg: #ffffff;
   --app-panel-bg: #ffffff;
   --app-panel-border: #d0d7de;
   --app-sidebar-bg: #eef1f4;
-  --app-midbar-bg: #f6f8fa;
-  /* Mid bar row hover (selected rows use the primary tint in every theme) */
+  --app-flyout-menu-bg: #f6f8fa;
+  /* Flyout menu row hover (selected rows use the primary tint in every theme) */
   --app-nav-hover-bg: #e8edf2;
   --app-nav-hover-fg: #1f2937;
   /* Icon rail (#gs-namespace-sidebar): a phase tint — the rail tint mixed

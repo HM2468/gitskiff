@@ -1,4 +1,4 @@
-/*  The app shell: workspace layout (rail + mid bar + content), sidebar
+/*  The app shell: workspace layout (rail + flyout menu + content), sidebar
     panels and the narrow-screen fallback. Pages with a workspace never
     scroll as a document — see the Architecture Notes in CLAUDE.md. */
 @layer components {
@@ -31,7 +31,7 @@
   background: var(--app-panel-bg);
 }
 
-.gs-sidebar-panel .mid-bar-tabs {
+.gs-sidebar-panel .flyout-menu-tabs {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -41,7 +41,7 @@
   background: transparent;
 }
 
-.gs-sidebar-panel .mid-bar-tab,
+.gs-sidebar-panel .flyout-menu-tab,
 .gs-sidebar-panel .repo-settings-nav-item,
 .gs-sidebar-panel .gs-sidebar-item {
   border-top-width: 0;
@@ -54,7 +54,7 @@
   border-radius: 8px;
 }
 
-.gs-sidebar-panel .mid-bar-tab:not(.selected-tab):hover,
+.gs-sidebar-panel .flyout-menu-tab:not(.selected-tab):hover,
 .gs-sidebar-panel .repo-settings-nav-item:not(.selected-tab):hover,
 .gs-sidebar-panel .gs-sidebar-item:not(.selected-tab):hover {
   background-color: var(--app-nav-hover-bg);
@@ -108,7 +108,7 @@
   width: 3px;
 }
 
-.gs-sidebar-panel .mid-bar-tab:focus-visible,
+.gs-sidebar-panel .flyout-menu-tab:focus-visible,
 .gs-sidebar-panel .repo-settings-nav-item:focus-visible,
 .gs-sidebar-panel .gs-sidebar-item:focus-visible,
 #gs-namespace-sidebar .gs-sidebar-link:focus-visible {
@@ -134,7 +134,7 @@
 /*  App shell: a page with a workspace never scrolls as a document. The body
     is exactly the viewport, the header keeps its own height (border
     included) and the shell takes the rest, so the icon rail stays attached
-    under the header and only the content panes (mid bar, content, file
+    under the header and only the content panes (flyout menu, content, file
     tree) scroll inside it. No rubber-band either: an overscrolling page
     would drag the header away from the rail. The calc() height above is
     the fallback for browsers without :has(). */
@@ -188,8 +188,8 @@ body:has(> .gs-app-shell) > .gs-app-shell {
 }
 
 .gs-workspace > .gs-sidebar-panel {
-  width: var(--app-midbar-width);
-  max-width: var(--app-midbar-width);
+  width: var(--app-flyout-menu-width);
+  max-width: var(--app-flyout-menu-width);
   min-height: 0;
   margin: 0;
   border: 0;
@@ -199,7 +199,7 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   overscroll-behavior-y: contain;
 }
 .gs-workspace > .gs-sidebar-panel:not(#gs-namespace-sidebar) {
-  background: var(--app-midbar-bg);
+  background: var(--app-flyout-menu-bg);
 }
 
 /*  The icon rail is a phase tint (.phase-tint, shared.css): the rail tint
@@ -235,7 +235,7 @@ body:has(> .gs-app-shell) > .gs-app-shell {
 /*  Full-bleed workspace: a page root marked .gs-workspace-flush (a direct
     child of the content container, e.g. the knowledge base <main>) opts out
     of the content gutter — its panes manage their own inline padding, so
-    the first pane sits flush against the mid bar's border. */
+    the first pane sits flush against the flyout menu's border. */
 .gs-workspace-content > .gs-workspace-flush {
   padding-inline: 0;
 }
@@ -307,13 +307,14 @@ body.gs-header-collapsed .gs-repo-bar {
   }
 }
 
-/*  The mid bar of the namespace shells (#gs-midbar: shared/team_mid_bar and
-    shared/user_mid_bar, the flyout target of midbar_flyout_controller). Its
-    scrolling lives on the inner .gs-midbar-scroll and the padding with it, so
-    the resize handle at the card's right edge stays outside the scroll area
-    and never fights the scrollbar. The handle itself is the sidebar-resize
-    controller's, as on the file trees. */
-.gs-workspace > #gs-midbar {
+/*  The flyout menu of the namespace shells (#gs-flyout-menu:
+    shared/team_flyout_menu and shared/user_flyout_menu, the menu target of
+    flyout_menu_controller). Its scrolling lives on the inner
+    .gs-flyout-menu-scroll and the padding with it, so the resize handle at
+    the card's right edge stays outside the scroll area and never fights the
+    scrollbar. The handle itself is the sidebar-resize controller's, as on
+    the file trees. */
+.gs-workspace > #gs-flyout-menu {
   position: relative;
   z-index: 20;
   flex-shrink: 0;
@@ -321,7 +322,7 @@ body.gs-header-collapsed .gs-repo-bar {
   flex-direction: column;
   padding: 0;
 }
-#gs-midbar > .gs-midbar-scroll {
+#gs-flyout-menu > .gs-flyout-menu-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -329,7 +330,7 @@ body.gs-header-collapsed .gs-repo-bar {
   padding: 24px 12px;
 }
 
-.gs-midbar-resize-handle {
+.gs-flyout-menu-resize-handle {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -339,7 +340,7 @@ body.gs-header-collapsed .gs-repo-bar {
   cursor: col-resize;
   touch-action: none;
 }
-.gs-midbar-resize-handle::before {
+.gs-flyout-menu-resize-handle::before {
   content: "";
   position: absolute;
   top: 12px;
@@ -350,34 +351,34 @@ body.gs-header-collapsed .gs-repo-bar {
   background-color: var(--app-panel-border);
   transition: background-color 0.15s ease;
 }
-.gs-midbar-resize-handle:hover::before,
-body.sidebar-resizing .gs-midbar-resize-handle::before {
+.gs-flyout-menu-resize-handle:hover::before,
+body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
   background-color: var(--color-primary);
 }
 
-/*  The mid bar's selected row: the tint on ::before and the indicator pill on
+/*  The flyout menu's selected row: the tint on ::before and the indicator pill on
     ::after, so both glide with the rail tile's highlight (the other sidebars
     keep the plain .selected-tab::before pill). Without a glide these are the
     plain selected look. */
-#gs-midbar .selected-tab,
-#gs-midbar .selected-tab:hover {
+#gs-flyout-menu .selected-tab,
+#gs-flyout-menu .selected-tab:hover {
   z-index: 1;
   background-color: transparent;
 }
-#gs-midbar .selected-tab::before,
-#gs-midbar .selected-tab::after {
+#gs-flyout-menu .selected-tab::before,
+#gs-flyout-menu .selected-tab::after {
   content: "";
   position: absolute;
   transform: translateY(var(--gs-slide-from, 0px));
   transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
 }
-#gs-midbar .selected-tab::before {
+#gs-flyout-menu .selected-tab::before {
   inset: 0;
   z-index: -1;
   border-radius: 6px;
   background-color: var(--color-primary-subtle);
 }
-#gs-midbar .selected-tab::after {
+#gs-flyout-menu .selected-tab::after {
   top: 20%;
   right: 0;
   bottom: 20%;
@@ -386,28 +387,28 @@ body.sidebar-resizing .gs-midbar-resize-handle::before {
   background-color: var(--color-primary);
 }
 
-/*  While a page starts (two frames) and while the controller brings the bar
+/*  While a page starts (two frames) and while the controller brings the menu
     back at once, everything jumps instead of moving. The open-state rules
     below outrank a plain selector, hence !important. */
-.gs-workspace.gs-midbar-instant #gs-midbar,
-.gs-workspace.gs-midbar-instant #gs-midbar *,
-.gs-workspace.gs-midbar-instant .gs-sidebar-link::before {
+.gs-workspace.gs-flyout-menu-instant #gs-flyout-menu,
+.gs-workspace.gs-flyout-menu-instant #gs-flyout-menu *,
+.gs-workspace.gs-flyout-menu-instant .gs-sidebar-link::before {
   transition: none !important;
 }
 
-/*  Mid-bar flyout (midbar_flyout_controller). With a fine pointer, from 768px
-    up, the mid bar leaves the layout: the shell keeps the icon rail and the
-    content pane, which takes the full width, and the bar becomes a card
+/*  Flyout menu (flyout_menu_controller). With a fine pointer, from 768px
+    up, the menu leaves the layout: the shell keeps the icon rail and the
+    content pane, which takes the full width, and the menu becomes a card
     docked to the rail's right edge, shown while the pointer or the focus is
-    on the rail or on the bar. It covers the content's left edge instead of
+    on the rail or on the menu. It covers the content's left edge instead of
     pushing it, so a hover never reflows the page. Without a hover (touch) or
-    below 768px none of this applies: the bar stays the in-flow column it
+    below 768px none of this applies: the menu stays the in-flow column it
     always was. */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-  .gs-workspace:has(> #gs-midbar) {
+  .gs-workspace:has(> #gs-flyout-menu) {
     position: relative;
   }
-  .gs-workspace > #gs-midbar {
+  .gs-workspace > #gs-flyout-menu {
     position: absolute;
     /* Under the rail (30), whose side tooltips stay on top; over the content
        panes (their sticky bars and menus, 20) */
@@ -415,7 +416,7 @@ body.sidebar-resizing .gs-midbar-resize-handle::before {
     top: 8px;
     bottom: 8px;
     left: calc(var(--app-sidebar-width) + 6px);
-    width: var(--app-midbar-width);
+    width: var(--app-flyout-menu-width);
     max-width: none;
     border: 1px solid var(--app-panel-border);
     border-radius: 12px;
@@ -431,10 +432,10 @@ body.sidebar-resizing .gs-midbar-resize-handle::before {
       visibility 0s linear 120ms,
       background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
-  .gs-workspace > #gs-midbar > .gs-midbar-scroll {
+  .gs-workspace > #gs-flyout-menu > .gs-flyout-menu-scroll {
     padding: 20px 12px;
   }
-  .gs-workspace.gs-midbar-open > #gs-midbar {
+  .gs-workspace.gs-flyout-menu-open > #gs-flyout-menu {
     visibility: visible;
     opacity: 1;
     transform: none;
@@ -444,21 +445,21 @@ body.sidebar-resizing .gs-midbar-resize-handle::before {
       transform 200ms cubic-bezier(0.2, 0, 0, 1),
       background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
-  /* The selected tile's tooltip is dropped here: the bar is that tile's own
+  /* The selected tile's tooltip is dropped here: the menu is that tile's own
      panel and the page header names its section, so the pill would only land
      on the card's rows (the rail stacks above it). The other tiles keep
-     theirs — they name a section the bar is not showing. */
-  .gs-workspace:has(> #gs-midbar) #gs-namespace-sidebar .gs-sidebar-link.is-selected .tooltip-tip {
+     theirs — they name a section the menu is not showing. */
+  .gs-workspace:has(> #gs-flyout-menu) #gs-namespace-sidebar .gs-sidebar-link.is-selected .tooltip-tip {
     display: none;
   }
   /* The navigation rows' content follows a beat later, the first rows first
      (--gs-row; twelve rows are enough, a longer list goes without a delay) */
-  .gs-workspace > #gs-midbar .mid-bar-tab > * {
+  .gs-workspace > #gs-flyout-menu .flyout-menu-tab > * {
     opacity: 0;
     transform: translateX(-4px);
     transition: opacity 100ms ease-in, transform 100ms ease-in;
   }
-  .gs-workspace.gs-midbar-open > #gs-midbar .mid-bar-tab > * {
+  .gs-workspace.gs-flyout-menu-open > #gs-flyout-menu .flyout-menu-tab > * {
     opacity: 1;
     transform: none;
     transition:
@@ -466,52 +467,52 @@ body.sidebar-resizing .gs-midbar-resize-handle::before {
       transform 200ms cubic-bezier(0.2, 0, 0, 1);
     transition-delay: calc(30ms + var(--gs-row, 0) * 12ms);
   }
-  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(2) { --gs-row: 1; }
-  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(3) { --gs-row: 2; }
-  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(4) { --gs-row: 3; }
-  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(5) { --gs-row: 4; }
-  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(6) { --gs-row: 5; }
-  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(7) { --gs-row: 6; }
-  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(8) { --gs-row: 7; }
-  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(9) { --gs-row: 8; }
-  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(n + 10) { --gs-row: 8; }
+  .gs-workspace > #gs-flyout-menu .flyout-menu-tab:nth-child(2) { --gs-row: 1; }
+  .gs-workspace > #gs-flyout-menu .flyout-menu-tab:nth-child(3) { --gs-row: 2; }
+  .gs-workspace > #gs-flyout-menu .flyout-menu-tab:nth-child(4) { --gs-row: 3; }
+  .gs-workspace > #gs-flyout-menu .flyout-menu-tab:nth-child(5) { --gs-row: 4; }
+  .gs-workspace > #gs-flyout-menu .flyout-menu-tab:nth-child(6) { --gs-row: 5; }
+  .gs-workspace > #gs-flyout-menu .flyout-menu-tab:nth-child(7) { --gs-row: 6; }
+  .gs-workspace > #gs-flyout-menu .flyout-menu-tab:nth-child(8) { --gs-row: 7; }
+  .gs-workspace > #gs-flyout-menu .flyout-menu-tab:nth-child(9) { --gs-row: 8; }
+  .gs-workspace > #gs-flyout-menu .flyout-menu-tab:nth-child(n + 10) { --gs-row: 8; }
 }
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: reduce) {
-  .gs-workspace > #gs-midbar,
-  .gs-workspace.gs-midbar-open > #gs-midbar,
-  .gs-workspace > #gs-midbar .mid-bar-tab > *,
-  .gs-workspace.gs-midbar-open > #gs-midbar .mid-bar-tab > * {
+  .gs-workspace > #gs-flyout-menu,
+  .gs-workspace.gs-flyout-menu-open > #gs-flyout-menu,
+  .gs-workspace > #gs-flyout-menu .flyout-menu-tab > *,
+  .gs-workspace.gs-flyout-menu-open > #gs-flyout-menu .flyout-menu-tab > * {
     transition: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   #gs-namespace-sidebar .gs-sidebar-link.is-selected::before,
-  #gs-midbar .selected-tab::before,
-  #gs-midbar .selected-tab::after {
+  #gs-flyout-menu .selected-tab::before,
+  #gs-flyout-menu .selected-tab::after {
     transition: none;
   }
 }
 
 /*  The width stored for the flyout (sidebar-resize writes it inline) is the
-    flyout's alone: the in-flow bar keeps its column, and has no handle. */
+    flyout's alone: the in-flow menu keeps its column, and has no handle. */
 @media (hover: none), (pointer: coarse) {
-  .gs-workspace > #gs-midbar {
-    width: var(--app-midbar-width) !important;
+  .gs-workspace > #gs-flyout-menu {
+    width: var(--app-flyout-menu-width) !important;
   }
 }
 @media (hover: none), (pointer: coarse), (max-width: 767px) {
-  .gs-midbar-resize-handle {
+  .gs-flyout-menu-resize-handle {
     display: none;
   }
 }
 @media (max-width: 767px) {
   /* Stacked above the content (the grid above): its padding moves to the
      scroller and a stored flyout width never reaches it */
-  .gs-namespace-shell > .gs-sidebar-panel#gs-midbar {
+  .gs-namespace-shell > .gs-sidebar-panel#gs-flyout-menu {
     width: auto !important;
     padding: 0;
   }
-  #gs-midbar > .gs-midbar-scroll {
+  #gs-flyout-menu > .gs-flyout-menu-scroll {
     padding: 16px 12px;
   }
 }

@@ -6,10 +6,10 @@
 
 <% case namespace_kind %>
 <% when 'user' %>
-  <%= render 'shared/user_mid_bar',
+  <%= render 'shared/user_flyout_menu',
         user: current_user,
         scope: scope.presence %>
 <% when 'team' %>
   <% team = local_assigns[:team] || current_team %>
-  <%= render('shared/team_mid_bar', team: team, scope: scope.presence) if team.present? %>
+  <%= render('shared/team_flyout_menu', team: team, scope: scope.presence) if team.present? %>
 <% end %>

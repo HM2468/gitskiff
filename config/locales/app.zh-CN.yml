@@ -2668,10 +2668,10 @@ zh-CN:
         ticket_priorities: 未完成工作项优先级
         ticket_trend: 工作项趋势
         workload: 成员工作量
+      flyout_menu:
+        overdue: 逾期工作项
       kpis:
         open_tickets: 未完成工作项
-      mid_bar:
-        overdue: 逾期工作项
       pull_requests:
         all_authors: 全部作者
         all_repositories: 全部仓库
@@ -2759,6 +2759,38 @@ zh-CN:
     dropdown:
       errors:
         invalid_type: 无效的搜索类型，支持 user、repo、group。
+    flyout_menu:
+      home:
+        activity: 团队最近动态
+        pull_requests: 开启的 PR
+        sprint_tickets: 迭代中的工作项
+        trends: 趋势统计图
+      knowledge_base:
+        all: 全部文档
+        desc: 集中沉淀团队文档、决策记录和协作规范。
+        my_docs: 我的文档
+        recently_updated: 最近更新
+        recycle_bin: 回收站
+        title: 知识库
+      settings:
+        danger_zone: 危险操作
+        general: 基本设置
+        labels: PR 标签
+        roles: 角色权限
+        templates: 模板
+        ticket_priorities: 优先级配置
+        ticket_states: 状态配置
+        ticket_types: 类型配置
+        web_hooks: Web Hook
+      sprints:
+        all: 全部迭代
+        planning: 迭代规划
+      tickets:
+        all: 全部工作项
+        assigned: 指派我的
+        created: 我创建的
+        my_tickets: 我的工作项
+        recycle_bin: 回收站
     members:
       actions:
         activate: 解除禁用
@@ -2815,38 +2847,6 @@ zh-CN:
       title: 成员
       total: 成员 %{count}
       you: 我
-    mid_bar:
-      home:
-        activity: 团队最近动态
-        pull_requests: 开启的 PR
-        sprint_tickets: 迭代中的工作项
-        trends: 趋势统计图
-      knowledge_base:
-        all: 全部文档
-        desc: 集中沉淀团队文档、决策记录和协作规范。
-        my_docs: 我的文档
-        recently_updated: 最近更新
-        recycle_bin: 回收站
-        title: 知识库
-      settings:
-        danger_zone: 危险操作
-        general: 基本设置
-        labels: PR 标签
-        roles: 角色权限
-        templates: 模板
-        ticket_priorities: 优先级配置
-        ticket_states: 状态配置
-        ticket_types: 类型配置
-        web_hooks: Web Hook
-      sprints:
-        all: 全部迭代
-        planning: 迭代规划
-      tickets:
-        all: 全部工作项
-        assigned: 指派我的
-        created: 我创建的
-        my_tickets: 我的工作项
-        recycle_bin: 回收站
     new:
       created: 团队已创建。
       description: 简介
@@ -3246,7 +3246,7 @@ zh-CN:
       short: "%-m月%-d日 %H:%M"
       with_seconds: "%Y-%m-%d %H:%M:%S"
   users:
-    mid_bar:
+    flyout_menu:
       api_docs:
         attachments: 附件
         knowledge_bases: 知识库

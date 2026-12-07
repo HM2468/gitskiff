@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Repo Insights: one page per topic, switched via the insights mid bar.
+# Repo Insights: one page per topic, switched via the insights flyout menu.
 class InsightsController < RepoResourceController
   before_action :load_service
 

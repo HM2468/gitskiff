@@ -1,61 +1,64 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The mid bar of a namespace shell (layouts/application, layouts/profile_settings)
-// is a flyout of the icon rail, not a column of the layout: the pointer resting
-// on the rail — or the focus reaching the rail or the bar — opens the bar, and
-// it folds back once the pointer and the focus have both left them. It covers
-// the content instead of pushing it, so a hover never reflows the page.
+// The flyout menu of a namespace shell (layouts/application,
+// layouts/profile_settings) is a flyout of the icon rail, not a column of the
+// layout: the pointer resting on the rail — or the focus reaching the rail or
+// the menu — opens the menu, and it folds back once the pointer and the focus
+// have both left them. It covers the content instead of pushing it, so a
+// hover never reflows the page.
 //
-//   <div class="gs-workspace" data-controller="midbar-flyout sidebar-resize"
-//        data-midbar-flyout-key-value="team:acme">
-//     <aside id="gs-namespace-sidebar" data-midbar-flyout-target="rail">…</aside>
-//     <aside id="gs-midbar" data-midbar-flyout-target="flyout"
+//   <div class="gs-workspace" data-controller="flyout-menu sidebar-resize"
+//        data-flyout-menu-key-value="team:acme">
+//     <aside id="gs-namespace-sidebar" data-flyout-menu-target="rail">…</aside>
+//     <aside id="gs-flyout-menu" data-flyout-menu-target="menu"
 //            data-sidebar-resize-target="sidebar">…</aside>
 //     <div class="gs-workspace-content">…</div>
 //   </div>
 //
-// modules/shell.css ("Mid-bar flyout") draws the bar and its motion, and keeps
+// modules/shell.css ("Flyout menu") draws the menu and its motion, and keeps
 // it the in-flow column it always was without a fine pointer or below 768px —
-// there the bar is always visible and this controller only moves the highlight.
+// there the menu is always visible and this controller only moves the
+// highlight.
 //
-//   - hover intent: the bar opens OPEN_DELAY after the pointer comes onto the
-//     rail and folds CLOSE_DELAY after the pointer has left both the rail and
-//     the bar, so a pointer crossing the gap between them, or slipping out,
-//     never drops it. Once open, the bar itself keeps it open; only the rail
-//     opens a folded bar, so a pointer parked where the bar would appear never
-//     summons it;
-//   - the focus counts as presence: focusing anything in the rail or the bar
+//   - hover intent: the menu opens OPEN_DELAY after the pointer comes onto
+//     the rail and folds CLOSE_DELAY after the pointer has left both the rail
+//     and the menu, so a pointer crossing the gap between them, or slipping
+//     out, never drops it. Once open, the menu itself keeps it open; only the
+//     rail opens a folded menu, so a pointer parked where the menu would
+//     appear never summons it;
+//   - the focus counts as presence: focusing anything in the rail or the menu
 //     opens it, it stays while the focus is inside, and Escape folds it and
 //     returns the focus to the rail's selected item;
 //   - Turbo replaces the body on every visit, and the new body never sees the
 //     pointer arrive: the pointer's place is tracked from the document across
-//     the swap (the search box keeps its typing the same way), and a bar whose
-//     predecessor was open under the pointer opens at once, without the motion
-//     — it seems to stay put while the page changes under it;
+//     the swap (the search box keeps its typing the same way), and a menu
+//     whose predecessor was open under the pointer opens at once, without the
+//     motion — it seems to stay put while the page changes under it;
 //   - the selected highlights glide: the rail tile of the new page starts
-//     where the tile the previous page had selected sat, and the bar's
-//     selected row where that page's row sat when the bar is back at once. The
-//     previous positions are read from sessionStorage, keyed by the namespace
-//     (the rail) and by the rail tile the row's navigation sits under (the
-//     lists of the My resources tile share one navigation), so another
-//     namespace, another navigation or a page loaded afresh never animates.
+//     where the tile the previous page had selected sat, and the menu's
+//     selected row where that page's row sat when the menu is back at once.
+//     The previous positions are read from sessionStorage, keyed by the
+//     namespace (the rail) and by the rail tile the row's navigation sits
+//     under (the lists of the My resources tile share one navigation), so
+//     another namespace, another navigation or a page loaded afresh never
+//     animates.
 const OPEN_DELAY = 80         // hover intent
 const CLOSE_DELAY = 250       // grace after the pointer leaves
 const SLIDE_MS = 220          // the highlights' glide (modules/shell.css)
 const VISIT_WINDOW = 10_000   // a glide only follows a Turbo visit of the last moments
-const STORAGE_KEY = "gitskiff:midbar-slide"
-// The shell.css media query that makes the bar a flyout (the in-flow bar of
+const STORAGE_KEY = "gitskiff:flyout-menu-slide"
+// The shell.css media query that makes the menu a flyout (the in-flow menu of
 // the other screens scrolls like any pane)
 const FLYOUT = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)")
 
-// The bar of the page follows the pointer from the document
-const flyouts = new Set()
+// The menu of the page follows the pointer from the document
+const menus = new Set()
 const pointer = { x: -1, y: -1, type: null }
 
-// Whether the bar of the page just left was open under the pointer. The bar
-// that connects in the same Turbo render reads it once, and turbo:render drops
-// it right after, so a pointer merely parked where a bar would appear never
-// opens the bar of a later page.
+// Whether the menu of the page just left was open under the pointer. The menu
+// that connects in the same Turbo render reads it once, and turbo:render
+// drops it right after, so a pointer merely parked where a menu would appear
+// never opens the menu of a later page.
 let carriedOpen = false
 let visitStartedAt = 0
 
@@ -68,9 +71,9 @@ function track(event) {
   pointer.x = event.clientX
   pointer.y = event.clientY
   pointer.type = event.pointerType
-  for (const flyout of flyouts) flyout.pointerMoved(pointer.x, pointer.y)
+  for (const menu of menus) menu.pointerMoved(pointer.x, pointer.y)
   if (event.type === "pointerup" || event.type === "pointercancel") {
-    for (const flyout of flyouts) flyout.pointerReleased()
+    for (const menu of menus) menu.pointerReleased()
   }
 }
 
@@ -80,7 +83,7 @@ document.documentElement.addEventListener("mouseleave", () => {
   if (pointer.type === "touch") return
   pointer.x = -1
   pointer.y = -1
-  for (const flyout of flyouts) flyout.pointerMoved(pointer.x, pointer.y)
+  for (const menu of menus) menu.pointerMoved(pointer.x, pointer.y)
 })
 
 document.addEventListener("turbo:visit", () => { visitStartedAt = Date.now() })
@@ -89,23 +92,23 @@ document.addEventListener("turbo:render", () => {
 })
 
 export default class extends Controller {
-  static targets = ["rail", "flyout"]
+  static targets = ["rail", "menu"]
   static values = { key: String }
 
   connect() {
-    if (!this.hasRailTarget || !this.hasFlyoutTarget) return
+    if (!this.hasRailTarget || !this.hasMenuTarget) return
 
     this.rail = this.railTarget
-    this.flyout = this.flyoutTarget
+    this.menu = this.menuTarget
     this.onFocusIn = (event) => { if (this.holds(event.target)) this.open() }
     this.onFocusOut = this.onFocusOut.bind(this)
     this.onKey = this.onKey.bind(this)
     this.element.addEventListener("focusin", this.onFocusIn)
     this.element.addEventListener("focusout", this.onFocusOut)
     this.element.addEventListener("keydown", this.onKey)
-    flyouts.add(this)
+    menus.add(this)
 
-    // The pointer is wherever its last event left it: on the rail, the bar is
+    // The pointer is wherever its last event left it: on the rail, the menu is
     // due to open (at once when its predecessor was open, else after the
     // intent delay — a page reached by a click that landed before it opened)
     this.pointerIn = this.pointerOn(pointer.x, pointer.y, carriedOpen)
@@ -116,8 +119,8 @@ export default class extends Controller {
   }
 
   disconnect() {
-    if (!this.rail) return // the page rendered without the bar
-    flyouts.delete(this)
+    if (!this.rail) return // the page rendered without the menu
+    menus.delete(this)
     this.clearTimers()
     clearTimeout(this.slideTimer)
     this.element.removeEventListener("focusin", this.onFocusIn)
@@ -126,11 +129,11 @@ export default class extends Controller {
   }
 
   get isOpen() {
-    return this.element.classList.contains("gs-midbar-open")
+    return this.element.classList.contains("gs-flyout-menu-open")
   }
 
   // Every pointer event of the page lands here. The pointer coming onto the
-  // rail opens the bar after the intent delay; leaving the rail and the bar
+  // rail opens the menu after the intent delay; leaving the rail and the menu
   // folds it after the grace period — unless it is back before then.
   pointerMoved(x, y) {
     const inside = this.pointerOn(x, y, this.isOpen)
@@ -146,7 +149,7 @@ export default class extends Controller {
     }
   }
 
-  // The bar waited for this: a drag on its resize handle may take the pointer
+  // The menu waited for this: a drag on its resize handle may take the pointer
   // out of it (settle)
   pointerReleased() {
     if (!this.waitingForDrag) return
@@ -154,39 +157,39 @@ export default class extends Controller {
     if (!this.pointerIn && !this.focusInside()) this.close()
   }
 
-  // The focus is leaving the rail and the bar for good
+  // The focus is leaving the rail and the menu for good
   onFocusOut(event) {
     if (!this.holds(event.relatedTarget)) this.settle()
   }
 
   onKey(event) {
     if (event.key !== "Escape" || !this.isOpen) return
-    if (this.flyout.contains(event.target)) this.selectedRailItem()?.focus()
+    if (this.menu.contains(event.target)) this.selectedRailItem()?.focus()
     this.close()
   }
 
   // private
 
-  // A page starts with the motion off (gs-midbar-instant, for two frames): a
-  // bar that is back at once is open from the first paint and the highlights
-  // sit where the previous page's did; then the motion returns and they glide
-  // into place.
+  // A page starts with the motion off (gs-flyout-menu-instant, for two
+  // frames): a menu that is back at once is open from the first paint and the
+  // highlights sit where the previous page's did; then the motion returns and
+  // they glide into place.
   start(atOnce) {
     carriedOpen = false
     const glides = this.startHighlights(atOnce)
-    this.element.classList.add("gs-midbar-instant")
+    this.element.classList.add("gs-flyout-menu-instant")
     // Also drops a stale open state of a page restored from Turbo's cache
-    this.element.classList.toggle("gs-midbar-open", atOnce)
-    // A folded bar keeps its scroll position and a page starts at its top:
+    this.element.classList.toggle("gs-flyout-menu-open", atOnce)
+    // A folded menu keeps its scroll position and a page starts at its top:
     // begin with the selected row in view (the manual's long contents)
     if (FLYOUT.matches) {
-      this.flyout.querySelector("nav.mid-bar-tabs .selected-tab")
+      this.menu.querySelector("nav.flyout-menu-tabs .selected-tab")
         ?.scrollIntoView({ block: "nearest" })
     }
 
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (!flyouts.has(this)) return
-      this.element.classList.remove("gs-midbar-instant")
+      if (!menus.has(this)) return
+      this.element.classList.remove("gs-flyout-menu-instant")
       glides.forEach((el) => el.style.setProperty("--gs-slide-from", "0px"))
       this.slideTimer = setTimeout(() => {
         glides.forEach((el) => el.style.removeProperty("--gs-slide-from"))
@@ -199,9 +202,9 @@ export default class extends Controller {
   startHighlights(atOnce) {
     const previous = Date.now() - visitStartedAt < VISIT_WINDOW ? readSlide() : {}
     const railItem = this.rail.querySelector(".gs-sidebar-link.is-selected")
-    const navItem = this.flyout.querySelector("nav.mid-bar-tabs .selected-tab")
-    const navIndex = navItem ? navsIn(this.flyout).indexOf(navItem.closest("nav")) : -1
-    // The bar's rows are keyed by the rail tile they sit under
+    const navItem = this.menu.querySelector("nav.flyout-menu-tabs .selected-tab")
+    const navIndex = navItem ? navsIn(this.menu).indexOf(navItem.closest("nav")) : -1
+    // The menu's rows are keyed by the rail tile they sit under
     const navKey = railItem?.getAttribute("href")
     const glides = []
 
@@ -211,8 +214,8 @@ export default class extends Controller {
       const from = previous.rail.top - railItem.offsetTop
       if (from) { this.slide(railItem, from); glides.push(railItem) }
     }
-    // ... the bar's row only when the bar is back at once: a bar that opens on
-    // a later hover starts still
+    // ... the menu's row only when the menu is back at once: a menu that
+    // opens on a later hover starts still
     if (atOnce && navItem && previous.nav?.key === navKey &&
         previous.nav.index === navIndex && Number.isFinite(previous.nav.top)) {
       const from = previous.nav.top - navItem.offsetTop
@@ -229,35 +232,35 @@ export default class extends Controller {
     el.style.setProperty("--gs-slide-from", `${from}px`)
   }
 
-  // Whether a point lies on the rail — and on the bar too while the bar is
+  // Whether a point lies on the rail — and on the menu too while the menu is
   // open, or is about to reopen at once
-  pointerOn(x, y, withBar) {
+  pointerOn(x, y, withMenu) {
     const on = (el) => {
       const rect = el.getBoundingClientRect()
       return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom
     }
-    return on(this.rail) || (withBar && on(this.flyout))
+    return on(this.rail) || (withMenu && on(this.menu))
   }
 
   open() {
     this.clearTimers()
-    this.element.classList.add("gs-midbar-open")
+    this.element.classList.add("gs-flyout-menu-open")
     this.remember()
   }
 
   close() {
     this.clearTimers()
-    this.element.classList.remove("gs-midbar-open")
-    // A folded bar is no part of the zone: take the pointer's last place again
+    this.element.classList.remove("gs-flyout-menu-open")
+    // A folded menu is no part of the zone: take the pointer's last place again
     this.pointerIn = this.pointerOn(pointer.x, pointer.y, false)
     this.remember()
   }
 
-  // Folds the bar unless the pointer or the focus still holds it
+  // Folds the menu unless the pointer or the focus still holds it
   settle() {
     if (this.pointerIn || this.focusInside()) return
-    // A drag on the bar's resize handle may take the pointer out of the bar
-    // while it lasts: the bar waits for the release (pointerReleased)
+    // A drag on the menu's resize handle may take the pointer out of the menu
+    // while it lasts: the menu waits for the release (pointerReleased)
     if (document.body.classList.contains("sidebar-resizing")) {
       this.waitingForDrag = true
       return
@@ -270,13 +273,13 @@ export default class extends Controller {
     clearTimeout(this.closeTimer)
   }
 
-  // What the bar of the next page needs to know
+  // What the menu of the next page needs to know
   remember() {
     carriedOpen = this.isOpen && this.pointerIn
   }
 
   holds(node) {
-    return node instanceof Element && (this.rail.contains(node) || this.flyout.contains(node))
+    return node instanceof Element && (this.rail.contains(node) || this.menu.contains(node))
   }
 
   focusInside() {
@@ -289,8 +292,8 @@ export default class extends Controller {
   }
 }
 
-function navsIn(flyout) {
-  return Array.from(flyout.querySelectorAll("nav.mid-bar-tabs"))
+function navsIn(menu) {
+  return Array.from(menu.querySelectorAll("nav.flyout-menu-tabs"))
 }
 
 function readSlide() {

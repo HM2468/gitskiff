@@ -2,7 +2,7 @@
 
 module Repos
   # Counts of a namespace's repositories, for the repo list's header filters
-  # and for the Repositories tab's mid bar.
+  # and for the Repositories tab's flyout menu.
   class OverviewService
     attr_reader :repos
 

@@ -7,7 +7,7 @@
       pt-4 keeps the breadcrumb row close under the pane top (8-point grid). %>
   <div class="mx-auto flex min-h-full w-full max-w-6xl flex-col px-8 pt-4 pb-6">
     <nav class="mb-4 flex flex-wrap items-center gap-1.5 text-sm text-gray-500">
-      <%= link_to t('teams.mid_bar.knowledge_base.all'), team_home_knowledge_base_path(team_path),
+      <%= link_to t('teams.flyout_menu.knowledge_base.all'), team_home_knowledge_base_path(team_path),
             class: 'hover:text-(--color-primary)', data: { turbo_frame: '_top' } %>
       <% @breadcrumbs.each do |crumb| %>
         <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>

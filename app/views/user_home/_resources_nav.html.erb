@@ -1,5 +1,5 @@
 <%#
-  The My resources navigation of the user mid bar: the four lists behind the
+  The My resources navigation of the user flyout menu: the four lists behind the
   rail's My resources tile (UserResources::TABS).
   locals:
     user   - User whose lists these are
@@ -17,4 +17,4 @@
   { sub: 'teams', icon: :team, label: t('common.namespace_sidebar.user.teams'),
     path: user_home_teams_path(user.username) },
 ] %>
-<%= render 'shared/team_mid_bar_nav', items: items, active_sub: active %>
+<%= render 'shared/flyout_menu_nav', items: items, active_sub: active %>

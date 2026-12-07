@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Teams
-  # Team member directory: filtered/paginated member list, mid-bar overview
+  # Team member directory: filtered/paginated member list, flyout-menu overview
   # (status and role counts) and the current user's member management
   # permissions.
   class MemberListService < Service::TeamBase

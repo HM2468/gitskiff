@@ -2,7 +2,7 @@
 
 require 'test_helper'
 
-# The user manual (Manual): every page renders in both locales, the mid bar
+# The user manual (Manual): every page renders in both locales, the flyout menu
 # lists them all, and an article reads the same in both — the same sections,
 # block types in the same order and table shapes — so neither language can
 # drift from the other.
@@ -46,12 +46,12 @@ class ManualIntegrationTest < IntegrationTests::TestCase
     end
   end
 
-  def test_the_mid_bar_lists_every_page
+  def test_the_flyout_menu_lists_every_page
     sign_in reader
     get manual_path
     assert_response :success
     Manual.pages.each do |page|
-      assert_select "nav.mid-bar-tabs a[href='#{manual_path(page[:key])}']", 1, "#{page[:key]} in the table of contents"
+      assert_select "nav.flyout-menu-tabs a[href='#{manual_path(page[:key])}']", 1, "#{page[:key]} in the table of contents"
     end
     Manual::GROUPS.each { |group| assert_includes response.body, I18n.t("manuals.groups.#{group[:group]}") }
   end

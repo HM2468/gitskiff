@@ -11,11 +11,11 @@
   here.
 %>
 <div>
-  <nav class="mid-bar-tabs" aria-label="<%= t('layouts.header.sections.navigation', default: 'Section navigation') %>">
+  <nav class="flyout-menu-tabs" aria-label="<%= t('layouts.header.sections.navigation', default: 'Section navigation') %>">
     <% items.each do |item| %>
       <% active = item[:sub] == active_sub %>
       <%= link_to item[:path],
-            class: "mid-bar-tab #{'selected-tab' if active}",
+            class: "flyout-menu-tab #{'selected-tab' if active}",
             target: ('_blank' if item[:new_tab]),
             rel: ('noopener' if item[:new_tab]),
             aria: { current: (active ? 'page' : nil) } do %>

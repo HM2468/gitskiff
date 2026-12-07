@@ -27,9 +27,9 @@ document describes how the frontend is put together; it does not repeat them.
 
 | Layout | Used by | Structure |
 |--------|---------|-----------|
-| `application` | default: dashboards, team / user pages, inbox | header; namespace shell (icon rail + content, the mid bar as a flyout of the rail) when the URL is inside a namespace, otherwise a centered `<main>` |
-| `repo` | `RepoResourceController` and its subclasses; `PullRequestsController` when scoped to a repo | header, namespace sidebar, repo header + code tabs, optional mid bar, `<main>` |
-| `profile_settings` | profile, SSH keys, access tokens, authorized applications, notification settings | header, namespace sidebar, settings mid bar |
+| `application` | default: dashboards, team / user pages, inbox | header; namespace shell (icon rail + content, with the rail's flyout menu) when the URL is inside a namespace, otherwise a centered `<main>` |
+| `repo` | `RepoResourceController` and its subclasses; `PullRequestsController` when scoped to a repo | header, namespace sidebar, repo header + code tabs, optional flyout menu, `<main>` |
+| `profile_settings` | profile, SSH keys, access tokens, authorized applications, notification settings | header, namespace sidebar, settings flyout menu |
 | `admin` | `Admin::BaseController` | header, admin sidebar |
 | `devise` | sign in / sign up / password, unsubscribe landing | centered card, no header |
 | `error` | error pages | standalone |
@@ -43,18 +43,18 @@ controls).
 
 ### The namespace shell
 
-Team and user pages share one frame: an icon rail and the content pane, with
-the mid bar as a flyout of the rail:
+Team and user pages share one frame: an icon rail and the content pane; the
+flyout menu is a flyout of the rail:
 
 ```
-┌──────────────────────────── header ─────────────────────────────┐
+┌───────────────────────────── header ─────────────────────────────┐
 ├─────────┬────────────────────────────────────────────────────────┤
-│ sidebar │  main (yield)                                         │
-│ (rail)  │    ┌────────────┐                                     │
-│         │    │  mid bar   │  (a card over the content, opened    │
-│         │    │ (per-tab   │   while the rail is hovered)         │
-│         │    │  nav)      │                                     │
-│         │    └────────────┘                                     │
+│ sidebar │  main (yield)                                          │
+│ (rail)  │    ┌─────────────┐                                     │
+│         │    │ flyout menu │  (a card over the content, opened   │
+│         │    │ (per-tab    │   while the rail is hovered)        │
+│         │    │  nav)       │                                     │
+│         │    └─────────────┘                                     │
 └─────────┴────────────────────────────────────────────────────────┘
 ```
 
@@ -63,18 +63,19 @@ the mid bar as a flyout of the rail:
   (`current_namespace_kind`: `'team'` / `'user'` / nil).
 - `shared/namespace_sidebar` renders the rail; the page selects its tab
   with `content_for :sidebar_tab`.
-- `shared/namespace_mid_bar` dispatches to `shared/team_mid_bar` or
-  `shared/user_mid_bar`, which render the navigation of the active tab inside
-  `#gs-midbar > .gs-midbar-scroll`.
+- `shared/namespace_flyout_menu` dispatches to `shared/team_flyout_menu` or
+  `shared/user_flyout_menu`, which render the navigation of the active tab
+  inside `#gs-flyout-menu > .gs-flyout-menu-scroll`.
 - In the personal namespace one rail tile, My resources, holds the repository,
   pull request, ticket and team lists (`UserResources::TABS`, in that order):
   the tile is selected on each of them, opens the repositories and
-  `user_home/resources_nav` in the user mid bar switches between them. The
-  lists filter with dropdowns in their own header (`repos/filter_dropdown`),
-  not with mid bar links.
-- Repo pages keep the sidebar (tab "Repositories") and have no mid bar: the
-  repo header and code tabs take its place (`content_for :code_page_tabs_bar`).
-  Repo settings and insights render their own mid bar in the same position.
+  `user_home/resources_nav` in the user flyout menu switches between them.
+  The lists filter with dropdowns in their own header (`repos/filter_dropdown`),
+  not with flyout menu links.
+- Repo pages keep the sidebar (tab "Repositories") and have no flyout menu:
+  the repo header and code tabs take its place
+  (`content_for :code_page_tabs_bar`). Repo settings and insights render
+  their own flyout menu in the same position.
 - Pages that need the full width set `content_for :full_width_main`; otherwise
   `<main>` gets the standard `.gs-page-container`.
 
@@ -83,28 +84,29 @@ differs.
 
 The shell uses `.gs-app-shell` for the viewport height and `.gs-workspace`
 for shared column boundaries. The icon rail is `--app-sidebar-width` wide
-(56px); the mid bar is `--app-midbar-width` (240px), dragged at the handle on
-its right edge (`sidebar-resize`, stored per browser under
-`gitskiff:midbar-width`). `.gs-workspace-content` is the white, independently
-scrolling content area. `--app-content-padding` aligns content gutters across
-namespace and repository views. File-tree resizing remains independent.
+(56px); the flyout menu is `--app-flyout-menu-width` (240px), dragged at the
+handle on its right edge (`sidebar-resize`, stored per browser under
+`gitskiff:flyout-menu-width`). `.gs-workspace-content` is the white,
+independently scrolling content area. `--app-content-padding` aligns content
+gutters across namespace and repository views. File-tree resizing remains
+independent.
 
-**The mid bar is a flyout of the rail** (`midbar_flyout_controller` on the
-shell, motion in `modules/shell.css` "Mid-bar flyout"). With a fine pointer,
-from 768px up, the bar is an absolutely positioned card over the content's
+**The flyout menu opens from the rail** (`flyout_menu_controller` on the
+shell, motion in `modules/shell.css` "Flyout menu"). With a fine pointer,
+from 768px up, the menu is an absolutely positioned card over the content's
 left edge — the content takes the full width and never reflows on a hover.
 The pointer coming onto the rail opens it after an 80 ms intent delay; it
-stays while the pointer or the keyboard focus is on the rail or on the bar,
+stays while the pointer or the keyboard focus is on the rail or on the menu,
 and folds 250 ms after both have left (Escape folds it at once). It carries
-across Turbo visits: a bar that was open under the pointer reopens at once on
-the new page, without the motion. The selected rail tile and the bar's
+across Turbo visits: a menu that was open under the pointer reopens at once
+on the new page, without the motion. The selected rail tile and the menu's
 selected row draw their highlight on pseudo-elements, so it glides from the
 item the previous page had selected (`--gs-slide-from`, set by the controller;
 the previous position travels in sessionStorage, keyed by namespace and by
 the rail tile the navigation sits under). The selected tile's tooltip is
-dropped there — the bar is that tile's own panel and the page header names
+dropped there — the menu is that tile's own panel and the page header names
 its section — while the other tiles keep theirs. Without a hover (touch) or
-below 768px none of this applies: the bar is the in-flow column again with
+below 768px none of this applies: the menu is the in-flow column again with
 every tooltip — below 768px stacked above the content with its own bounded
 scroll area, while the icon rail stays available on the left.
 
@@ -177,7 +179,7 @@ manifest of the design system, which lives in `app/assets/tailwind/modules/`
 - The remaining modules hold the semantic classes views use instead of long
   utility chains: `chrome.css` (header bar, icon rail, brand), `forms.css`
   (`.form-input*`, `.search-box`, switches), `dropdown.css` (`.dropdown-*`),
-  `navigation.css` (`.is-selected`, `.mid-bar-tab*`), `shared.css` (code
+  `navigation.css` (`.is-selected`, `.flyout-menu-tab*`), `shared.css` (code
   block, tabs, `.pagination-btn*`), `buttons.css` (`.btn*`, `.btn-icon*`),
   `tooltips.css` (`.tooltip-*`), `editor.css` (`.markdown-editor*`),
   `shell.css` (the app shell), `base.css` (body globals) and `prose.css` —

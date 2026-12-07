@@ -73,9 +73,9 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     assert_status 200, api_patch("#{team_base}/tickets/#{ticket['ident']}", { state_id: other['id'] }, token: token_for(alice))
   end
 
-  # { status => count } of the mid bar status tabs
+  # { status => count } of the flyout menu status tabs
   def status_tab_counts
-    Nokogiri::HTML(response.body).css('a.mid-bar-tab').filter_map do |link|
+    Nokogiri::HTML(response.body).css('a.flyout-menu-tab').filter_map do |link|
       status = Rack::Utils.parse_query(URI(link['href']).query)['status'] or next
       [ status, link.css('span').last.text.to_i ]
     end.to_h

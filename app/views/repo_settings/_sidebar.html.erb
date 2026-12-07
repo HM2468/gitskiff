@@ -1,4 +1,4 @@
-<%# Settings mid-bar navigation. Every page is Repo Admin and above
+<%# Settings flyout-menu navigation. Every page is Repo Admin and above
     (RepoPolicy#setting!), so one gate shows or hides the whole menu. %>
 <aside class="gs-sidebar-panel relative z-20 m-2 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6">
   <% can_setting = can?(current_user, :setting, @repo) %>

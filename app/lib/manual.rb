@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The user manual (/:username/home/manual/:doc, the Manual tile of the
-# personal namespace rail): reference pages in groups, which the mid bar
+# personal namespace rail): reference pages in groups, which the flyout menu
 # lists as the table of contents; the first page is the landing page.
 #
 # A page is an article by default: its whole text — title, intro, sections

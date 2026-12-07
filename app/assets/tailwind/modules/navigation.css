@@ -1,5 +1,5 @@
 /*  Selectable navigation rows: the shared "currently selected" look,
-    mid-bar vertical tabs and their selected state, and the code pages'
+    flyout-menu vertical tabs and their selected state, and the code pages'
     horizontal tab bar. */
 @layer components {
   /* Shared "currently selected" look for nav items, list filters, and any
@@ -11,19 +11,19 @@
     background-color: var(--color-primary-subtle);
   }
 
-  /* Compact vertical tabs used by namespace mid bars. The containing border
+  /* Compact vertical tabs used by namespace flyout menus. The containing border
      and row dividers make the links read as one navigation control rather
      than a loose list, while the active inset keeps selection easy to scan. */
-  .mid-bar-tabs {
+  .flyout-menu-tabs {
     @apply overflow-hidden rounded-lg border border-gray-200 bg-white divide-y divide-gray-100;
   }
-  .mid-bar-tab {
+  .flyout-menu-tab {
     @apply relative flex min-h-11 items-center gap-3 px-3.5 py-2.5
            font-sans text-sm font-medium leading-5 tracking-tight text-gray-600
            transition-colors duration-150 hover:bg-gray-50 hover:text-gray-900;
   }
 
-  /* Selected state for mid-bar / sidebar tabs: highlighted row plus a
+  /* Selected state for flyout-menu / sidebar tabs: highlighted row plus a
      rounded indicator pill on the right edge with 20% vertical inset.
      The element needs position: relative (all tab classes set it).
      Declared after the tab base classes (and with a :hover rule) so the

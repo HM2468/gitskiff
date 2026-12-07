@@ -218,7 +218,7 @@ class Team < ActiveRecord::Base
     all_members.find { |m| m.user_id == user_id }
   end
 
-  # Team settings scopes, in mid-bar order. Each maps to one team_setting
+  # Team settings scopes, in flyout-menu order. Each maps to one team_setting
   # permission bit (TeamRoleRule), checked as `<scope>_team_setting`.
   # Member management is not a settings scope: it lives on the members tab
   # and is gated by the member admin bits.

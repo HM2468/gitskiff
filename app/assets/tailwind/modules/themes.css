@@ -1,6 +1,6 @@
 /*  Color themes (Users::ThemeService, <html data-theme>). The token values
     in tokens.css are "classic"; each theme below only overrides chrome
-    tokens — header, icon rail, mid bar, content canvas — the --btn-* button
+    tokens — header, icon rail, flyout menu, content canvas — the --btn-* button
     tokens, the --input-* form-control family, the --tooltip-* tokens
     (short pill + long-text card) and the folder tokens, never other
     content components. Contrast of every pair is WCAG-checked:
@@ -267,7 +267,7 @@ html[data-theme="navy"] {
   --app-canvas-bg: #f4f7fb;
   --app-content-bg: #f4f7fb;
   --app-sidebar-bg: #0f2744;
-  --app-midbar-bg: #ffffff;
+  --app-flyout-menu-bg: #ffffff;
   --app-nav-hover-bg: #eef2f7;
   /* The rail keeps its navy: the phase tint mixes into it, the glass tiles
      below are dark glass, and the hover / selected washes sit a step above
@@ -325,7 +325,7 @@ html[data-theme="airy"] {
   --app-content-bg: #f5f8fd;
   --app-panel-border: #d8e1ee;
   --app-sidebar-bg: #e9effa;
-  --app-midbar-bg: #ffffff;
+  --app-flyout-menu-bg: #ffffff;
   --app-nav-hover-bg: #edf2fa;
   --app-rail-fg: #57606a;
   /* Glass tiles (classic's note): translucent washes, airy's own blue for
@@ -364,7 +364,7 @@ html[data-theme="sage"] {
   --app-content-bg: #eef4f0;
   --app-panel-border: #ccdacf;
   --app-sidebar-bg: #dde7df;
-  --app-midbar-bg: #ffffff;
+  --app-flyout-menu-bg: #ffffff;
   --app-nav-hover-bg: #e2ebe5;
   /* The bright green (#47C86D) only tints the rail — it is 1.7:1 off the
      light surfaces, so it never carries ink there; rail ink is the forest
@@ -404,7 +404,7 @@ html[data-theme="paper"] {
   --app-content-bg: #fbf2ea;
   --app-panel-border: #e8ddd5;
   --app-sidebar-bg: #fff8f2;
-  --app-midbar-bg: #ffffff;
+  --app-flyout-menu-bg: #ffffff;
   --app-nav-hover-bg: #f3e9e2;
   --app-rail-tint: #190300;
   --app-rail-fg: #685b54;
@@ -451,7 +451,7 @@ html[data-theme="forest"] {
   --app-content-bg: #f4f8f6;
   --app-panel-border: #d6e0db;
   --app-sidebar-bg: #062320;
-  --app-midbar-bg: #ffffff;
+  --app-flyout-menu-bg: #ffffff;
   --app-nav-hover-bg: #e8efeb;
   --app-rail-tint: #58B04B;
   --app-rail-fg: rgb(180 185 180 / 0.8);
@@ -514,7 +514,7 @@ html[data-theme="charcoal"] {
   --app-content-bg: #f6f6f6;
   --app-panel-border: #d8d8d8;
   --app-sidebar-bg: #0F0F0F;
-  --app-midbar-bg: #ffffff;
+  --app-flyout-menu-bg: #ffffff;
   --app-nav-hover-bg: #ececec;
   --app-rail-tint: #E1FD09;
   --app-rail-fg: rgb(255 255 255 / 0.72);

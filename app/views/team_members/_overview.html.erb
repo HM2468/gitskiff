@@ -1,4 +1,4 @@
-<%# Mid-bar team member overview. locals: overview (Teams::MemberListService overview payload) %>
+<%# Flyout-menu team member overview. locals: overview (Teams::MemberListService overview payload) %>
 <% # Status cards and role rows are filters on the member list; search is kept.
    keep_params = request.query_parameters.slice('q')
    current     = request.query_parameters.slice('role', 'status').compact_blank

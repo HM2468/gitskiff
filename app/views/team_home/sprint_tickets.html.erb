@@ -1,4 +1,4 @@
-<% content_for :title, "#{@team.name} · #{t('teams.mid_bar.home.sprint_tickets')}" %>
+<% content_for :title, "#{@team.name} · #{t('teams.flyout_menu.home.sprint_tickets')}" %>
 <% content_for :sidebar_tab, 'home' %>
 <% team_path = @team.complete_path.presence || @team.path %>
 
@@ -6,7 +6,7 @@
     can take the height the title and the filter row leave below it and its
     columns become tall drop targets (sprint_board) %>
 <main class="mx-auto flex min-h-full w-full max-w-7xl flex-col space-y-5 px-6 py-6 lg:px-8">
-  <h1 class="page-title"><%= t('teams.mid_bar.home.sprint_tickets') %></h1>
+  <h1 class="page-title"><%= t('teams.flyout_menu.home.sprint_tickets') %></h1>
 
   <% if @sprint.nil? %>
     <%= render 'team_home/sprint_tickets_empty', team_path:, planned_sprints: @planned_sprints, can_update: @can_update %>

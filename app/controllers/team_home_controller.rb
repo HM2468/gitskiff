@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Team home — four tabs of team data, switched by the mid bar and each a
+# Team home — four tabs of team data, switched by the flyout menu and each a
 # drill-down into filtered lists or a single record:
 #   GET /:team/home                 activity stream
 #   GET /:team/home/pull_requests   open pull requests
@@ -10,7 +10,7 @@ class TeamHomeController < ApplicationController
   include TeamScoped
 
   before_action { @sidebar_tab = 'home' }
-  # The selected mid-bar tab (shared/team_mid_bar_nav)
+  # The selected flyout-menu tab (shared/flyout_menu_nav)
   before_action { @home_tab = action_name == 'index' ? 'activity' : action_name }
 
   rescue_from TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError do
