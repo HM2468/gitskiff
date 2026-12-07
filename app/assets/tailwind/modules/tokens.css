@@ -74,7 +74,13 @@
      muted and link inks a step, never the rail's dark color. Its dropdown
      menus do not read these either: they keep the light dropdown surface,
      except the account menu, which opens on the rail's ground
-     (.dropdown-on-rail) */
+     (.dropdown-on-rail). The open repository tab (repo.css
+    .repo-nav-tab-active) is the flyout menu's selected look on the bar: its
+    wash and ink, which classic and the light themes take from the flyout's
+    own tokens (a light card, like the bar). Navy, forest and charcoal —
+    whose flyout is dark with a light ink — keep the wash where it is not
+    white and give the light bar a dark ink of their hue in themes.css. Text
+    >= 4.5:1 on the tile and on the bar (the tab's count) in every theme */
   --app-header-bg: var(--app-panel-bg);
   --app-header-border: var(--app-panel-border);
   --app-header-fg: var(--color-gray-900);
@@ -85,6 +91,8 @@
   --app-header-hover-bg: var(--color-gray-100);
   --app-header-control-bg: var(--color-gray-200);
   --app-header-control-hover-bg: var(--color-gray-300);
+  --app-header-selected-bg: var(--app-flyout-menu-selected-bg);
+  --app-header-selected-fg: var(--app-flyout-menu-selected-fg);
   --brand-git-color: #1e3a6e;
   --brand-skiff-gradient: linear-gradient(135deg, #1e3a6e 0%, #e8440a 100%);
   /* Buttons (.btn-* / .btn-icon-* variants). Classic = the pre-theme look;

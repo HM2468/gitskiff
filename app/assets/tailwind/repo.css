@@ -1,13 +1,14 @@
 /*  Repo nav tabs — on the header bar after the breadcrumb (layouts/header
     renders repos/_repo_header). Each tab is a pill the height of the bar's
     other controls (.btn, the bell): transparent when idle, the header hover
-    fill on hover, and when active the app's shared selected look — the
-    primary tint and ink of .selected-tab (navigation.css), as every mid
-    bar and sidebar row under the header — closed by a hairline of the same
-    hue, so the open tab stands off the bar and from any hovered one (the
-    underline, .tab-active in shared.css, stays with tabs inside the
-    content). Idle and hover read the header's tokens (tokens.css
-    --app-header-*); the selected tint is semantic, the same in every theme.
+    fill on hover, and when active the flyout menu's selected look (shell.css,
+    the flyout menu's rows on the card's ground): a frosted-glass tile in the
+    header's selected wash and ink (--app-header-selected-*, tokens.css — the
+    flyout's own pair, so it follows the theme), with a lit top edge and a
+    hairline frame, so the open tab stands off the bar and from any hovered
+    one (the underline, .tab-active in shared.css, stays with tabs inside
+    the content). Idle and hover read the header's tokens (tokens.css
+    --app-header-*).
     The list keeps a half-rem of air above and below the pills, and the hit
     area of each pill spans it, so the row is the same below xl — where the
     tabs have a row of their own under the identity (.gs-header-grid) — and
@@ -53,10 +54,22 @@
 }
 .repo-nav-tab-active,
 .repo-nav-tab-active:hover {
+  /* The tile's lit top edge and hairline frame: the light glass of every
+     surface that wears one (shared.css .glass-card, shell.css #gs-flyout-menu).
+     The bar is light in every theme, so the dark rails' glass never gets here;
+     no backdrop blur either — the bar is opaque */
+  --glass-top-edge: rgb(255 255 255 / 0.9);
+  --glass-frame: rgb(15 23 42 / 0.06);
   font-weight: 600;
-  color: var(--color-primary);
-  background-color: var(--color-primary-subtle);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 28%, transparent);
+  color: var(--app-header-selected-fg);
+  background-color: var(--app-header-selected-bg);
+  /* The frame is inset, like the focus ring below: the nav clips at its
+     edges, and the row's first tab sits flush with the left one */
+  box-shadow:
+    inset 0 1px 0 var(--glass-top-edge),
+    inset 0 0 0 1px var(--glass-frame),
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 8px 20px -8px rgb(15 23 42 / 0.14);
 }
 /* Inset, so the outline survives the nav's overflow clipping */
 .repo-nav-tab:focus-visible {
@@ -80,7 +93,7 @@
   background-color: var(--app-header-bg);
 }
 .repo-nav-tab-active .repo-nav-tab-count {
-  color: var(--color-primary-hover);
+  color: var(--app-header-selected-fg);
 }
 @media (min-width: 96rem) {
   .repo-nav-tab i {

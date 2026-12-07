@@ -17,7 +17,11 @@
     deep for them: on sage it leaves the hover 1.03:1 off the bar), and
     darkens the muted and link inks a step, because gray-500 (4.0:1) and the
     primary blue (4.3:1) do not reach 4.5:1 on a tint. Nothing scoped to
-    #gs-header recolors the brand or the open repository tab. */
+    #gs-header recolors the brand. The open repository tab reads the header's
+    selected pair (--app-header-selected-*, tokens.css) — the flyout menu's
+    selected look, so it follows the theme: a light theme keeps the flyout's
+    own wash and ink, and navy, forest and charcoal, whose flyout is dark
+    with a light ink, give the light bar a dark ink of their hue. */
 
 /*  Code view palettes per theme, scoped to .code-theme (blobs/show cards of
     code and Markdown files, so image / binary pages and Markdown elsewhere
@@ -284,6 +288,11 @@ html[data-theme="navy"] {
   --app-header-control-hover-bg: #bfcedd;
   --app-header-fg-muted: var(--color-gray-600);
   --app-header-link-hover: var(--color-primary-hover);
+  /* The open repository tab: the rail navy is the accent, so it is the ink
+     on the light bar too, and — the flyout's wash is white, for its dark
+     card — the wash as well, at the 12% the light themes mix an ink at */
+  --app-header-selected-bg: color-mix(in srgb, #0f2744 12%, transparent);
+  --app-header-selected-fg: #0f2744;
   /* The rail keeps its navy: the phase tint mixes into it, the glass tiles
      below are dark glass, and the hover / selected washes sit a step above
      the tile's own wash so they still read on it */
@@ -530,6 +539,10 @@ html[data-theme="forest"] {
   --app-header-control-hover-bg: #bdd5c6;
   --app-header-fg-muted: var(--color-gray-600);
   --app-header-link-hover: var(--color-primary-hover);
+  /* The open repository tab keeps the flyout's wash (the rail's green) and
+     takes the green's dark step for ink on the light bar: #2f7d3b, the
+     secondary outline's, is only 3.6:1 on the green tile */
+  --app-header-selected-fg: #1d5a26;
   --app-rail-tint: #58B04B;
   --app-rail-fg: rgb(180 185 180 / 0.8);
   --app-rail-hover-bg: rgb(255 255 255 / 0.14);
@@ -599,6 +612,9 @@ html[data-theme="charcoal"] {
   --app-header-control-hover-bg: #cbcbcb;
   --app-header-fg-muted: var(--color-gray-600);
   --app-header-link-hover: var(--color-primary-hover);
+  /* The open repository tab keeps the flyout's wash (the acid) and takes
+     the acid's olive step for ink on the light bar, like the tint counters */
+  --app-header-selected-fg: #414c08;
   --app-rail-tint: #E1FD09;
   --app-rail-fg: rgb(255 255 255 / 0.72);
   --app-rail-hover-bg: rgb(255 255 255 / 0.14);
