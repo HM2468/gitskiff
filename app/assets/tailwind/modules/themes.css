@@ -1,20 +1,23 @@
 /*  Color themes (Users::ThemeService, <html data-theme>). The token values
     in tokens.css are "classic"; each theme below only overrides chrome
-    tokens — icon rail, flyout menu, content canvas, never the header — the
-    --btn-* button tokens, the --input-* form-control family, the --tooltip-*
-    tokens (short pill + long-text card) and the folder tokens, never other
-    content components. Contrast of every pair is WCAG-checked:
-    text >= 4.5:1, rail icons >= 3:1.
+    tokens — icon rail, flyout menu, content canvas, the header's light
+    tint — the --btn-* button tokens, the --input-* form-control family,
+    the --tooltip-* tokens (short pill + long-text card) and the folder
+    tokens, never other content components. Contrast of every pair is
+    WCAG-checked: text >= 4.5:1, rail icons >= 3:1.
 
     The light themes (airy, sage, paper) retint the light surfaces; navy,
     forest and charcoal darken the icon rail, its flyout menu and the account
     menu that opens on the same ground (dropdown-on-rail, dropdown.css — it
-    reads the flyout menu's tokens and the dark-glass rules below). The header
-    bar stays the light one in every theme (CLAUDE.md §15): no theme block
-    overrides the --app-header-* tokens, which keep their :root values
-    (tokens.css), and nothing scoped to #gs-header recolors the brand or the
-    open repository tab. A theme's color belongs to its rail, never to the
-    header. */
+    reads the flyout menu's tokens and the dark-glass rules below). The
+    header bar stays light in every theme (CLAUDE.md §15): a theme gives it
+    the lightest step of its own hue, never the rail's dark color — classic
+    keeps the white bar of tokens.css. Its block sets the ground, the border
+    and the hover / control fills one step apart (the rail's own tone is too
+    deep for them: on sage it leaves the hover 1.03:1 off the bar), and
+    darkens the muted and link inks a step, because gray-500 (4.0:1) and the
+    primary blue (4.3:1) do not reach 4.5:1 on a tint. Nothing scoped to
+    #gs-header recolors the brand or the open repository tab. */
 
 /*  Code view palettes per theme, scoped to .code-theme (blobs/show cards of
     code and Markdown files, so image / binary pages and Markdown elsewhere
@@ -271,6 +274,16 @@ html[data-theme="navy"] {
   --app-sidebar-bg: #0f2744;
   --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #eef2f7;
+  /* Header bar: the lightest step of the navy tint (the tint buttons' fill)
+     with the steps of its ramp under the pointer; the dark inks stay, a
+     step deeper for the muted and link ones (see the top of this file) */
+  --app-header-bg: #e8eef6;
+  --app-header-border: #c9d6e6;
+  --app-header-hover-bg: #d9e3ef;
+  --app-header-control-bg: #cddaea;
+  --app-header-control-hover-bg: #bfcedd;
+  --app-header-fg-muted: var(--color-gray-600);
+  --app-header-link-hover: var(--color-primary-hover);
   /* The rail keeps its navy: the phase tint mixes into it, the glass tiles
      below are dark glass, and the hover / selected washes sit a step above
      the tile's own wash so they still read on it */
@@ -294,8 +307,8 @@ html[data-theme="navy"] {
      the flyout menu's, so pills hanging off that dark chrome would melt
      into them; a light steel edge (7.3:1 on #0f2744) plus a soft drop
      shadow lifts the pill off any ground, dark rail or light canvas (the
-     header bar, light in this theme too). Long-text tooltips use the same
-     pill */
+     header bar, a light navy tint in this theme too). Long-text tooltips
+     use the same pill */
   --tooltip-tip-bg: #1d3b5f;
   --tooltip-tip-shadow: 0 0 0 1px #9fb6d4, 0 4px 12px rgb(8 18 32 / 0.25);
 }
@@ -343,6 +356,15 @@ html[data-theme="airy"] {
   --app-sidebar-bg: #e9effa;
   --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #edf2fa;
+  /* Header bar: the airy rail tone itself — airy is light enough that the
+     steps of its own ramp still read under the pointer */
+  --app-header-bg: #e9effa;
+  --app-header-border: #cddcf2;
+  --app-header-hover-bg: #dbe5f5;
+  --app-header-control-bg: #cddcf2;
+  --app-header-control-hover-bg: #bfd1ec;
+  --app-header-fg-muted: var(--color-gray-600);
+  --app-header-link-hover: var(--color-primary-hover);
   --app-rail-fg: #57606a;
   /* Glass tiles (classic's note): translucent washes, airy's own blue for
      the selected one */
@@ -385,6 +407,16 @@ html[data-theme="sage"] {
   --app-sidebar-bg: #dde7df;
   --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #e2ebe5;
+  /* Header bar: the lightest step of the mist tint (the subtle buttons'
+     fill), one step lighter than the rail tone so the hover and control
+     steps still read under the pointer */
+  --app-header-bg: #e6eee8;
+  --app-header-border: #ccdacf;
+  --app-header-hover-bg: #d8e4dc;
+  --app-header-control-bg: #cde0d4;
+  --app-header-control-hover-bg: #bfd6c7;
+  --app-header-fg-muted: var(--color-gray-600);
+  --app-header-link-hover: var(--color-primary-hover);
   /* The bright green (#47C86D) only tints the rail — it is 1.7:1 off the
      light surfaces, so it never carries ink there; rail ink is the forest
      green's dimmer cousin, the selected item the forest green itself */
@@ -429,6 +461,15 @@ html[data-theme="paper"] {
   --app-sidebar-bg: #fff8f2;
   --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #f3e9e2;
+  /* Header bar: the lightest step of the warm ramp (the subtle buttons'
+     fill), its own steps under the pointer */
+  --app-header-bg: #f3e9e2;
+  --app-header-border: #e0d2c8;
+  --app-header-hover-bg: #eadcd2;
+  --app-header-control-bg: #e0cfc2;
+  --app-header-control-hover-bg: #d8c6b8;
+  --app-header-fg-muted: var(--color-gray-600);
+  --app-header-link-hover: var(--color-primary-hover);
   --app-rail-tint: #190300;
   --app-rail-fg: #685b54;
   --app-rail-hover-bg: rgb(255 255 255 / 0.8);
@@ -443,12 +484,12 @@ html[data-theme="paper"] {
 }
 
 /*  Forest (deep green #062320, silver #B4B9B4, green #58B04B): a dark green
-    icon rail and flyout menu around the light content; the header bar stays
-    light. The accent buttons take the green with the deep green as their
-    ink (white is only 3:1 off it), and where the accent is ink on light
-    ground (the secondary outline) it takes the green's dark step (#2f7d3b).
-    Rail ink is the silver, the selected tile the light green step (#8fe07f
-    — the green itself is 3:1 off the deep green). */
+    icon rail and flyout menu around the light content; the header bar takes
+    the green's lightest tint. The accent buttons take the green with the
+    deep green as their ink (white is only 3:1 off it), and where the accent
+    is ink on light ground (the secondary outline) it takes the green's dark
+    step (#2f7d3b). Rail ink is the silver, the selected tile the light green
+    step (#8fe07f — the green itself is 3:1 off the deep green). */
 html[data-theme="forest"] {
   --repo-folder-icon: #3a6ea5;
   --repo-folder-row-name: #1c3a33;
@@ -480,6 +521,15 @@ html[data-theme="forest"] {
   --app-sidebar-bg: #062320;
   --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #e8efeb;
+  /* Header bar: the lightest step of the green's ramp (the subtle buttons'
+     fill), its own steps under the pointer */
+  --app-header-bg: #e6eee9;
+  --app-header-border: #c9d9d2;
+  --app-header-hover-bg: #d8e4de;
+  --app-header-control-bg: #cbe0d3;
+  --app-header-control-hover-bg: #bdd5c6;
+  --app-header-fg-muted: var(--color-gray-600);
+  --app-header-link-hover: var(--color-primary-hover);
   --app-rail-tint: #58B04B;
   --app-rail-fg: rgb(180 185 180 / 0.8);
   --app-rail-hover-bg: rgb(255 255 255 / 0.14);
@@ -503,10 +553,10 @@ html[data-theme="forest"] {
 
 /*  Charcoal (charcoal #0F0F0F, graphite #282828, acid yellow-green #E1FD09):
     the icon rail and flyout menu in charcoal, the acid for the selected
-    tile; the header bar stays light. The accent buttons take the sidebar's
-    tinted charcoal with white ink (the acid itself is 1.15:1 off white);
-    the acid is ink on light ground only as its olive step (#414c08 — the
-    secondary outline, the tint counters). */
+    tile; the header bar takes a light neutral tint. The accent buttons take
+    the sidebar's tinted charcoal with white ink (the acid itself is 1.15:1
+    off white); the acid is ink on light ground only as its olive step
+    (#414c08 — the secondary outline, the tint counters). */
 html[data-theme="charcoal"] {
   --repo-folder-icon: #3a6ea5;
   --kb-folder-icon: #c2721b;
@@ -540,6 +590,15 @@ html[data-theme="charcoal"] {
   --app-sidebar-bg: #0F0F0F;
   --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #ececec;
+  /* Header bar: the lightest step of the neutral ramp (the subtle buttons'
+     fill), its own steps under the pointer */
+  --app-header-bg: #ececec;
+  --app-header-border: #cfcfcf;
+  --app-header-hover-bg: #e0e0e0;
+  --app-header-control-bg: #d6d6d6;
+  --app-header-control-hover-bg: #cbcbcb;
+  --app-header-fg-muted: var(--color-gray-600);
+  --app-header-link-hover: var(--color-primary-hover);
   --app-rail-tint: #E1FD09;
   --app-rail-fg: rgb(255 255 255 / 0.72);
   --app-rail-hover-bg: rgb(255 255 255 / 0.14);

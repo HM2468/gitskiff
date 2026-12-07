@@ -68,10 +68,13 @@
   --app-flyout-menu-selected-fg: #0550ae;
   --app-flyout-menu-border: var(--app-panel-border);
   --app-flyout-menu-danger: var(--color-danger-hover);
-  /* Header bar itself — the light bar in every theme, no theme block
-     overrides these (CLAUDE.md §15). Its dropdown menus do not read them
-     either: they keep the light dropdown surface, except the account menu,
-     which opens on the rail's ground (.dropdown-on-rail) */
+  /* Header bar itself — light in every theme (CLAUDE.md §15): classic's
+     white bar here; a theme block in themes.css gives it the lightest step
+     of its hue (ground, border, hover and control fills) and darkens the
+     muted and link inks a step, never the rail's dark color. Its dropdown
+     menus do not read these either: they keep the light dropdown surface,
+     except the account menu, which opens on the rail's ground
+     (.dropdown-on-rail) */
   --app-header-bg: var(--app-panel-bg);
   --app-header-border: var(--app-panel-border);
   --app-header-fg: var(--color-gray-900);
