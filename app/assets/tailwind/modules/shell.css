@@ -74,8 +74,22 @@
   color: var(--app-rail-hover-fg);
 }
 #gs-namespace-sidebar .gs-sidebar-link.is-selected {
-  background-color: var(--app-rail-selected-bg);
+  /* Above the other tiles: the selected tint is the tile's ::before (the
+     sliding highlight further down) and it passes over them while it glides */
+  z-index: 1;
+  background-color: transparent;
   color: var(--app-rail-selected-fg);
+}
+#gs-namespace-sidebar .gs-sidebar-link.is-selected::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 8px;
+  background-color: var(--app-rail-selected-bg);
+  box-shadow: inset 0 1px 0 var(--glass-top-edge);
+  transform: translateY(var(--gs-slide-from, 0px));
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 #gs-namespace-sidebar .gs-sidebar-link i,
 #gs-namespace-sidebar .gs-sidebar-link svg {
@@ -290,5 +304,214 @@ body.gs-header-collapsed .gs-repo-bar {
     padding: 16px 12px;
     border-right: 0;
     border-bottom: 1px solid var(--app-panel-border);
+  }
+}
+
+/*  The mid bar of the namespace shells (#gs-midbar: shared/team_mid_bar and
+    shared/user_mid_bar, the flyout target of midbar_flyout_controller). Its
+    scrolling lives on the inner .gs-midbar-scroll and the padding with it, so
+    the resize handle at the card's right edge stays outside the scroll area
+    and never fights the scrollbar. The handle itself is the sidebar-resize
+    controller's, as on the file trees. */
+.gs-workspace > #gs-midbar {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+#gs-midbar > .gs-midbar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 24px 12px;
+}
+
+.gs-midbar-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -4px; /* straddles the card's edge */
+  z-index: 2;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.gs-midbar-resize-handle::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 4px; /* the 2px just inside the card's edge */
+  width: 2px;
+  border-radius: 2px;
+  background-color: var(--app-panel-border);
+  transition: background-color 0.15s ease;
+}
+.gs-midbar-resize-handle:hover::before,
+body.sidebar-resizing .gs-midbar-resize-handle::before {
+  background-color: var(--color-primary);
+}
+
+/*  The mid bar's selected row: the tint on ::before and the indicator pill on
+    ::after, so both glide with the rail tile's highlight (the other sidebars
+    keep the plain .selected-tab::before pill). Without a glide these are the
+    plain selected look. */
+#gs-midbar .selected-tab,
+#gs-midbar .selected-tab:hover {
+  z-index: 1;
+  background-color: transparent;
+}
+#gs-midbar .selected-tab::before,
+#gs-midbar .selected-tab::after {
+  content: "";
+  position: absolute;
+  transform: translateY(var(--gs-slide-from, 0px));
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+#gs-midbar .selected-tab::before {
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  background-color: var(--color-primary-subtle);
+}
+#gs-midbar .selected-tab::after {
+  top: 20%;
+  right: 0;
+  bottom: 20%;
+  width: 0.25rem;
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+}
+
+/*  While a page starts (two frames) and while the controller brings the bar
+    back at once, everything jumps instead of moving. The open-state rules
+    below outrank a plain selector, hence !important. */
+.gs-workspace.gs-midbar-instant #gs-midbar,
+.gs-workspace.gs-midbar-instant #gs-midbar *,
+.gs-workspace.gs-midbar-instant .gs-sidebar-link::before {
+  transition: none !important;
+}
+
+/*  Mid-bar flyout (midbar_flyout_controller). With a fine pointer, from 768px
+    up, the mid bar leaves the layout: the shell keeps the icon rail and the
+    content pane, which takes the full width, and the bar becomes a card
+    docked to the rail's right edge, shown while the pointer or the focus is
+    on the rail or on the bar. It covers the content's left edge instead of
+    pushing it, so a hover never reflows the page. Without a hover (touch) or
+    below 768px none of this applies: the bar stays the in-flow column it
+    always was. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .gs-workspace:has(> #gs-midbar) {
+    position: relative;
+  }
+  .gs-workspace > #gs-midbar {
+    position: absolute;
+    /* Under the rail (30), whose side tooltips stay on top; over the content
+       panes (their sticky bars and menus, 20) */
+    z-index: 29;
+    top: 8px;
+    bottom: 8px;
+    left: calc(var(--app-sidebar-width) + 6px);
+    width: var(--app-midbar-width);
+    max-width: none;
+    border: 1px solid var(--app-panel-border);
+    border-radius: 12px;
+    box-shadow: var(--dropdown-shadow);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(-12px);
+    pointer-events: none;
+    /* (the last three are chrome.css's theme fade, kept in the same list) */
+    transition:
+      opacity 120ms ease-in,
+      transform 120ms ease-in,
+      visibility 0s linear 120ms,
+      background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .gs-workspace > #gs-midbar > .gs-midbar-scroll {
+    padding: 20px 12px;
+  }
+  .gs-workspace.gs-midbar-open > #gs-midbar {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition:
+      opacity 200ms cubic-bezier(0.2, 0, 0, 1),
+      transform 200ms cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  /* The selected tile's tooltip is dropped here: the bar is that tile's own
+     panel and the page header names its section, so the pill would only land
+     on the card's rows (the rail stacks above it). The other tiles keep
+     theirs — they name a section the bar is not showing. */
+  .gs-workspace:has(> #gs-midbar) #gs-namespace-sidebar .gs-sidebar-link.is-selected .tooltip-tip {
+    display: none;
+  }
+  /* The navigation rows' content follows a beat later, the first rows first
+     (--gs-row; twelve rows are enough, a longer list goes without a delay) */
+  .gs-workspace > #gs-midbar .mid-bar-tab > * {
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 100ms ease-in, transform 100ms ease-in;
+  }
+  .gs-workspace.gs-midbar-open > #gs-midbar .mid-bar-tab > * {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms cubic-bezier(0.2, 0, 0, 1),
+      transform 200ms cubic-bezier(0.2, 0, 0, 1);
+    transition-delay: calc(30ms + var(--gs-row, 0) * 12ms);
+  }
+  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(2) { --gs-row: 1; }
+  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(3) { --gs-row: 2; }
+  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(4) { --gs-row: 3; }
+  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(5) { --gs-row: 4; }
+  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(6) { --gs-row: 5; }
+  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(7) { --gs-row: 6; }
+  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(8) { --gs-row: 7; }
+  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(9) { --gs-row: 8; }
+  .gs-workspace > #gs-midbar .mid-bar-tab:nth-child(n + 10) { --gs-row: 8; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: reduce) {
+  .gs-workspace > #gs-midbar,
+  .gs-workspace.gs-midbar-open > #gs-midbar,
+  .gs-workspace > #gs-midbar .mid-bar-tab > *,
+  .gs-workspace.gs-midbar-open > #gs-midbar .mid-bar-tab > * {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gs-namespace-sidebar .gs-sidebar-link.is-selected::before,
+  #gs-midbar .selected-tab::before,
+  #gs-midbar .selected-tab::after {
+    transition: none;
+  }
+}
+
+/*  The width stored for the flyout (sidebar-resize writes it inline) is the
+    flyout's alone: the in-flow bar keeps its column, and has no handle. */
+@media (hover: none), (pointer: coarse) {
+  .gs-workspace > #gs-midbar {
+    width: var(--app-midbar-width) !important;
+  }
+}
+@media (hover: none), (pointer: coarse), (max-width: 767px) {
+  .gs-midbar-resize-handle {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  /* Stacked above the content (the grid above): its padding moves to the
+     scroller and a stored flyout width never reaches it */
+  .gs-namespace-shell > .gs-sidebar-panel#gs-midbar {
+    width: auto !important;
+    padding: 0;
+  }
+  #gs-midbar > .gs-midbar-scroll {
+    padding: 16px 12px;
   }
 }

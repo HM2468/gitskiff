@@ -540,6 +540,7 @@ zh-CN:
     no_results: 没有结果
     pagination:
       aria_label: 分页
+    resize_sidebar: 拖拽调整宽度；双击恢复默认
     retry: 重试
     review_by_me: 待我审查
     save: 保存

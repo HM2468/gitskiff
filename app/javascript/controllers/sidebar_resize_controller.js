@@ -2,8 +2,9 @@
 // between min/max values (max also yields to half of the container so the
 // content pane is never squeezed out) and persisted in localStorage, shared
 // by the tree and blob pages (repo file tree) and by the diff pages
-// (compare / PR / commit file tree). Double-clicking the handle restores
-// the default width.
+// (compare / PR / commit file tree); the namespace mid bar (the flyout of
+// the icon rail, midbar_flyout_controller) uses it with its own storage key.
+// Double-clicking the handle restores the default width.
 //
 // The sidebar target is the pane being resized. Optional sync targets are
 // elements that must stay exactly as wide as the sidebar: the diff pages

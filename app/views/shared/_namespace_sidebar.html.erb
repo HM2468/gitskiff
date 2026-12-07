@@ -35,8 +35,11 @@
     phase tint (shared.css) — the look of a sprint board column header,
     in the primary color — and every item is a frosted-glass tile on it
     (.glass-card), like a ticket card on a column; hover and selected tints
-    come from the --app-rail-* tokens (modules/tokens.css). %>
-<aside id="gs-namespace-sidebar" class="gs-sidebar-panel phase-tint">
+    come from the --app-rail-* tokens (modules/tokens.css); the selected tint
+    is the tile's ::before, the sliding highlight. In the namespace layouts
+    the rail is also the midbar-flyout target that opens the mid bar
+    (midbar_flyout_controller); elsewhere the attribute is inert. %>
+<aside id="gs-namespace-sidebar" class="gs-sidebar-panel phase-tint" data-midbar-flyout-target="rail">
   <%# A 16px gap between the tiles — wider than the 8px side gutter, so the
       glass tiles read as separate items and their shadows have room to
       fade %>

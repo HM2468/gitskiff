@@ -24,7 +24,13 @@
       <%= render 'layouts/flash' %>
     </div>
     <% if current_namespace_kind.present? %>
-      <div class="gs-app-shell gs-namespace-shell gs-workspace">
+      <%# midbar-flyout: the mid bar is a flyout of the icon rail
+          (midbar_flyout_controller); sidebar-resize: the bar's width. The key
+          is the namespace, for the rail highlight's glide between its pages %>
+      <div class="gs-app-shell gs-namespace-shell gs-workspace"
+           data-controller="midbar-flyout sidebar-resize"
+           data-midbar-flyout-key-value="<%= current_namespace_kind %>:<%= current_namespace_path %>"
+           data-sidebar-resize-storage-key-value="gitskiff:midbar-width">
         <%= render 'shared/namespace_sidebar',
               namespace_kind: current_namespace_kind,
               namespace_path: current_namespace_path,

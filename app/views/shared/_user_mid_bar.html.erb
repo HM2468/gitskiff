@@ -6,67 +6,81 @@
 
 <% mid_bar_scope = scope.to_s.presence || 'notifications' %>
 
-<aside class="gs-sidebar-panel relative z-20 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6 space-y-5">
-  <% if mid_bar_scope == 'settings' %>
-    <div class="flex flex-col items-center text-center">
-      <%= render 'profiles/settings_avatar', user: user %>
-      <h1 class="mt-3 text-lg font-bold">
-        <%= link_to user.name.presence || user.username,
+<%# The user mid bar (#gs-midbar): the navigation of the active rail tile. In
+    the namespace layouts it is the flyout of the icon rail
+    (midbar_flyout_controller, modules/shell.css "Mid-bar flyout") and its
+    width is the sidebar-resize controller's. It scrolls on the inner
+    .gs-midbar-scroll, the drag handle sits at the card's right edge. %>
+<aside id="gs-midbar" class="gs-sidebar-panel gs-midbar"
+       data-midbar-flyout-target="flyout" data-sidebar-resize-target="sidebar">
+  <div class="gs-midbar-scroll space-y-5">
+    <% if mid_bar_scope == 'settings' %>
+      <div class="flex flex-col items-center text-center">
+        <%= render 'profiles/settings_avatar', user: user %>
+        <h1 class="mt-3 text-lg font-bold">
+          <%= link_to user.name.presence || user.username,
               user_profile_path(user),
               target: "_blank",
               class: "text-gray-900 hover:text-(--color-primary)" %>
-      </h1>
-      <p class="text-sm text-gray-500"><%= user.motto.presence %></p>
-    </div>
-    <%= render 'profiles/settings_nav' %>
+        </h1>
+        <p class="text-sm text-gray-500"><%= user.motto.presence %></p>
+      </div>
+      <%= render 'profiles/settings_nav' %>
 
-  <% else %>
-    <div class="flex flex-col items-center text-center">
-      <%= render 'shared/avatar', subject: user, size: :xl %>
-      <h1 class="mt-3 text-lg font-bold">
-        <%= link_to user.name.presence || user.username,
+    <% else %>
+      <div class="flex flex-col items-center text-center">
+        <%= render 'shared/avatar', subject: user, size: :xl %>
+        <h1 class="mt-3 text-lg font-bold">
+          <%= link_to user.name.presence || user.username,
               user_profile_path(user),
               target: "_blank",
               class: "text-gray-900 hover:text-(--color-primary)" %>
-      </h1>
-      <p class="text-sm text-gray-500"><%= user.motto.presence %></p>
-    </div>
+        </h1>
+        <p class="text-sm text-gray-500"><%= user.motto.presence %></p>
+      </div>
 
-    <% if mid_bar_scope == 'notifications' && @inbox %>
-      <%= render 'inbox/mid_bar' %>
+      <% if mid_bar_scope == 'notifications' && @inbox %>
+        <%= render 'inbox/mid_bar' %>
 
-    <% elsif UserResources::TABS.include?(mid_bar_scope) %>
-      <%# The lists of the My resources tile: this navigation switches between
-          them; their filters are dropdowns in each list header %>
-      <%= render 'user_home/resources_nav', user: user, active: mid_bar_scope %>
+      <% elsif UserResources::TABS.include?(mid_bar_scope) %>
+        <%# The lists of the My resources tile: this navigation switches between
+            them; their filters are dropdowns in each list header %>
+        <%= render 'user_home/resources_nav', user: user, active: mid_bar_scope %>
 
-    <% elsif mid_bar_scope == 'api_docs' && @api_tags %>
-      <% tag_icons = { 'user' => :user, 'namespaces' => :namespace, 'repositories' => :repos, 'refs' => :branch, 'pull_requests' => :pr, 'repo_issues' => :issue, 'tickets' => :ticket, 'knowledge_bases' => :kb_all, 'attachments' => :attachment } %>
-      <%# Same SVG as the team sidebar's sprints entry %>
-      <% tag_icon_assets = { 'sprints' => 'icons/sprint-agile.svg' } %>
-      <% items = [
-        { sub: 'overview', icon: :info, label: t('users.mid_bar.api_docs.overview'), path: user_home_api_docs_path(user.username) },
-        *@api_tags.map do |tag|
-          key = tag.parameterize.underscore
-          { sub: tag, icon: tag_icons.fetch(key, :file_code), icon_asset: tag_icon_assets[key], label: t("users.mid_bar.api_docs.#{key}"),
-            path: user_home_api_docs_path(user.username, tag: tag.parameterize) }
-        end,
-      ] %>
-      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @api_tag || 'overview' %>
+      <% elsif mid_bar_scope == 'api_docs' && @api_tags %>
+        <% tag_icons = { 'user' => :user, 'namespaces' => :namespace, 'repositories' => :repos, 'refs' => :branch, 'pull_requests' => :pr, 'repo_issues' => :issue, 'tickets' => :ticket, 'knowledge_bases' => :kb_all, 'attachments' => :attachment } %>
+        <%# Same SVG as the team sidebar's sprints entry %>
+        <% tag_icon_assets = { 'sprints' => 'icons/sprint-agile.svg' } %>
+        <% items = [
+          { sub: 'overview', icon: :info, label: t('users.mid_bar.api_docs.overview'), path: user_home_api_docs_path(user.username) },
+          *@api_tags.map do |tag|
+            key = tag.parameterize.underscore
+            { sub: tag, icon: tag_icons.fetch(key, :file_code), icon_asset: tag_icon_assets[key], label: t("users.mid_bar.api_docs.#{key}"),
+              path: user_home_api_docs_path(user.username, tag: tag.parameterize) }
+          end,
+        ] %>
+        <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @api_tag || 'overview' %>
 
-    <% elsif mid_bar_scope == 'manual' && @manual_page %>
-      <%# The manual's table of contents: its groups and pages (Manual) %>
-      <% Manual::GROUPS.each do |group| %>
-        <section>
-          <h3 class="mb-1 px-3.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t("manuals.groups.#{group[:group]}") %></h3>
-          <%= render 'shared/team_mid_bar_nav', active_sub: @manual_page[:key].to_s,
-                items: group[:pages].map { |page|
-                  { sub: page[:key].to_s, icon: page[:icon], label: t("manuals.#{page[:key]}.title"),
-                    path: user_home_manual_path(user.username, doc: page[:key]) }
-                } %>
-        </section>
+      <% elsif mid_bar_scope == 'manual' && @manual_page %>
+        <%# The manual's table of contents: its groups and pages (Manual) %>
+        <% Manual::GROUPS.each do |group| %>
+          <section>
+            <h3 class="mb-1 px-3.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t("manuals.groups.#{group[:group]}") %></h3>
+            <%= render 'shared/team_mid_bar_nav', active_sub: @manual_page[:key].to_s,
+                  items: group[:pages].map { |page|
+                    { sub: page[:key].to_s, icon: page[:icon], label: t("manuals.#{page[:key]}.title"),
+                      path: user_home_manual_path(user.username, doc: page[:key]) }
+                  } %>
+          </section>
+        <% end %>
+
       <% end %>
-
     <% end %>
-  <% end %>
+  </div>
+
+  <%# Drag handle: resize the bar, as on the file trees (double-click resets) %>
+  <div class="gs-midbar-resize-handle" role="separator" aria-orientation="vertical"
+       aria-label="<%= t('common.resize_sidebar') %>"
+       title="<%= t('common.resize_sidebar') %>"
+       data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>
 </aside>

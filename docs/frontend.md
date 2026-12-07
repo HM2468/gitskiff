@@ -27,7 +27,7 @@ document describes how the frontend is put together; it does not repeat them.
 
 | Layout | Used by | Structure |
 |--------|---------|-----------|
-| `application` | default: dashboards, team / user pages, inbox | header; three-column namespace shell when the URL is inside a namespace, otherwise a centered `<main>` |
+| `application` | default: dashboards, team / user pages, inbox | header; namespace shell (icon rail + content, the mid bar as a flyout of the rail) when the URL is inside a namespace, otherwise a centered `<main>` |
 | `repo` | `RepoResourceController` and its subclasses; `PullRequestsController` when scoped to a repo | header, namespace sidebar, repo header + code tabs, optional mid bar, `<main>` |
 | `profile_settings` | profile, SSH keys, access tokens, authorized applications, notification settings | header, namespace sidebar, settings mid bar |
 | `admin` | `Admin::BaseController` | header, admin sidebar |
@@ -43,33 +43,38 @@ controls).
 
 ### The namespace shell
 
-Team and user pages share one three-column frame:
+Team and user pages share one frame: an icon rail and the content pane, with
+the mid bar as a flyout of the rail:
 
 ```
 ┌──────────────────────────── header ─────────────────────────────┐
-├─────────┬──────────────┬────────────────────────────────────────┤
-│ sidebar │   mid bar    │  main                                  │
-│ (tabs)  │ (per-tab nav │  (yield)                               │
-│         │  and filters)│                                        │
-└─────────┴──────────────┴────────────────────────────────────────┘
+├─────────┬────────────────────────────────────────────────────────┤
+│ sidebar │  main (yield)                                         │
+│ (rail)  │    ┌────────────┐                                     │
+│         │    │  mid bar   │  (a card over the content, opened    │
+│         │    │ (per-tab   │   while the rail is hovered)         │
+│         │    │  nav)      │                                     │
+│         │    └────────────┘                                     │
+└─────────┴────────────────────────────────────────────────────────┘
 ```
 
 - `Gitskiff::NamespaceRouteConstraint` resolves the namespace in the URL and
   stores its kind in `request.env['gitskiff.namespace_kind']`
   (`current_namespace_kind`: `'team'` / `'user'` / nil).
-- `shared/namespace_sidebar` renders the tab column; the page selects its tab
+- `shared/namespace_sidebar` renders the rail; the page selects its tab
   with `content_for :sidebar_tab`.
 - `shared/namespace_mid_bar` dispatches to `shared/team_mid_bar` or
-  `shared/user_mid_bar`, which render the navigation of the active tab.
+  `shared/user_mid_bar`, which render the navigation of the active tab inside
+  `#gs-midbar > .gs-midbar-scroll`.
 - In the personal namespace one rail tile, My resources, holds the repository,
   pull request, ticket and team lists (`UserResources::TABS`, in that order):
   the tile is selected on each of them, opens the repositories and
   `user_home/resources_nav` in the user mid bar switches between them. The
   lists filter with dropdowns in their own header (`repos/filter_dropdown`),
   not with mid bar links.
-- Repo pages keep the sidebar (tab "Repositories") and replace the mid bar with
-  the repo header and code tabs (`content_for :code_page_tabs_bar`). Repo
-  settings and insights render their own mid bar in the same position.
+- Repo pages keep the sidebar (tab "Repositories") and have no mid bar: the
+  repo header and code tabs take its place (`content_for :code_page_tabs_bar`).
+  Repo settings and insights render their own mid bar in the same position.
 - Pages that need the full width set `content_for :full_width_main`; otherwise
   `<main>` gets the standard `.gs-page-container`.
 
@@ -77,13 +82,31 @@ Personal and team repos use the same views; only the namespace in the shell
 differs.
 
 The shell uses `.gs-app-shell` for the viewport height and `.gs-workspace`
-for shared column boundaries. The icon rail is 64px wide; contextual mid bars
-use `--app-midbar-width` (240px). Navigation panes have a neutral background
-and a right divider; `.gs-workspace-content` is the white, independently
+for shared column boundaries. The icon rail is `--app-sidebar-width` wide
+(56px); the mid bar is `--app-midbar-width` (240px), dragged at the handle on
+its right edge (`sidebar-resize`, stored per browser under
+`gitskiff:midbar-width`). `.gs-workspace-content` is the white, independently
 scrolling content area. `--app-content-padding` aligns content gutters across
 namespace and repository views. File-tree resizing remains independent.
-Below 768px, the mid bar stacks above the content with its own bounded scroll
-area while the icon rail stays available on the left.
+
+**The mid bar is a flyout of the rail** (`midbar_flyout_controller` on the
+shell, motion in `modules/shell.css` "Mid-bar flyout"). With a fine pointer,
+from 768px up, the bar is an absolutely positioned card over the content's
+left edge — the content takes the full width and never reflows on a hover.
+The pointer coming onto the rail opens it after an 80 ms intent delay; it
+stays while the pointer or the keyboard focus is on the rail or on the bar,
+and folds 250 ms after both have left (Escape folds it at once). It carries
+across Turbo visits: a bar that was open under the pointer reopens at once on
+the new page, without the motion. The selected rail tile and the bar's
+selected row draw their highlight on pseudo-elements, so it glides from the
+item the previous page had selected (`--gs-slide-from`, set by the controller;
+the previous position travels in sessionStorage, keyed by namespace and by
+the rail tile the navigation sits under). The selected tile's tooltip is
+dropped there — the bar is that tile's own panel and the page header names
+its section — while the other tiles keep theirs. Without a hover (touch) or
+below 768px none of this applies: the bar is the in-flow column again with
+every tooltip — below 768px stacked above the content with its own bounded
+scroll area, while the icon rail stays available on the left.
 
 ### View directories
 
