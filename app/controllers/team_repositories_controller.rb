@@ -12,7 +12,7 @@ class TeamRepositoriesController < ApplicationController
     # The list's My role column and filter: the viewer's effective level per repository
     @repo_roles  = service.repo_roles
     @role_counts = @repo_roles.values.tally
-    @repo_overview = Repos::OverviewService.new(service.base_scope).call
+    @repo_counts = Repos::OverviewService.new(service.base_scope).counts
   rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
     render_403
   end

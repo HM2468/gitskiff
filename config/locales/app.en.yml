@@ -2030,12 +2030,6 @@ en:
         private: Private
         public: Public
         total: Total
-      languages: Primary languages
-      most_active: Most active (30 days)
-      no_activity: No push activity in the last 30 days.
-      no_languages: No language data yet.
-      repo_count: Repositories %{count}
-      summary: Overview
     pull_requests:
       create:
         success: Pull request created successfully.

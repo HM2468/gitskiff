@@ -29,7 +29,7 @@
       <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @home_tab %>
 
     <% elsif active_scope == 'repos' %>
-      <%= render 'repos/overview', overview: @repo_overview if @repo_overview %>
+      <%= render 'repos/overview', counts: @repo_counts if @repo_counts %>
 
     <% elsif active_scope == 'tickets' %>
       <% items = [

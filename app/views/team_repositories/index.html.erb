@@ -3,6 +3,6 @@
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <%= render 'repos/repo_table', repos: @repos, push_sparklines: @push_sparklines,
-        roles: @repo_roles, role_counts: @role_counts, visibility_counts: @repo_overview[:counts],
+        roles: @repo_roles, role_counts: @role_counts, visibility_counts: @repo_counts,
         new_repo_url: (new_repo_path(namespace_path: @team.namespace.complete_path) if current_user.can?(:create_repo, @team.namespace)) %>
 </main>

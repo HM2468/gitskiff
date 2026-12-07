@@ -1848,12 +1848,6 @@ zh-CN:
         private: 私有
         public: 公开
         total: 全部
-      languages: 主语言分布
-      most_active: 近 30 天最活跃
-      no_activity: 近 30 天暂无推送。
-      no_languages: 暂无语言数据。
-      repo_count: 仓库 %{count}
-      summary: 概览
     pull_requests:
       create:
         success: 合并请求创建成功。

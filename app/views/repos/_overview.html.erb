@@ -1,76 +1,22 @@
-<%# Mid-bar namespace repo overview. locals: overview (Repos::OverviewService#call) %>
-<% counts    = overview[:counts]
-   languages = overview[:languages]
-   lang_sum  = languages.sum { |l| l[:count] }
-   # Each count card is a filter: it sets type/status on the repo list while
-   # keeping the search query and sort order.
+<%# The Repositories tab's mid bar: the repo list's visibility and status
+    filters as one navigation, a row each with its count — the navigation of
+    the other tabs (shared/team_mid_bar_nav).
+    locals: counts - Repos::OverviewService#counts %>
+<% # Each row sets type / status on the repo list while keeping the search
+   # query and sort order; the row matching the list's own type / status is
+   # the selected one
    keep_params = request.query_parameters.slice('q', 'sort')
    current     = request.query_parameters.slice('type', 'status').compact_blank
-   card_filters = {
+   filters     = {
      total:    {},
      public:   { 'type' => 'public' },
      private:  { 'type' => 'private' },
      archived: { 'status' => 'archived' }
-   } %>
-
-<div class="space-y-6 text-sm">
-  <section>
-    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('repos.overview.summary') %></h3>
-    <div class="grid grid-cols-2 gap-2">
-      <% [ [ :total, :repo ], [ :public, :globe ], [ :private, :lock ], [ :archived, :archive ] ].each do |key, icon| %>
-        <% query  = keep_params.merge(card_filters[key]).compact_blank
-           active = current == card_filters[key] %>
-        <%= link_to (query.empty? ? request.path : "#{request.path}?#{query.to_query}"),
-              class: "block rounded-lg border px-3 py-2 transition-colors #{active ? 'border-sky-500 bg-sky-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'}",
-              aria: { current: (active ? 'true' : nil) } do %>
-          <div class="flex items-center gap-1 text-xs <%= active ? 'text-sky-700' : 'text-gray-500' %>">
-            <%= remix_icon(icon, extra_class: active ? 'text-sky-600' : 'text-gray-400') %><%= t("repos.overview.counts.#{key}") %>
-          </div>
-          <div class="mt-0.5 text-lg font-semibold text-gray-900"><%= counts[key] %></div>
-        <% end %>
-      <% end %>
-    </div>
-  </section>
-
-  <section>
-    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('repos.overview.languages') %></h3>
-    <% if languages.any? %>
-      <div class="mb-3 flex h-2 w-full overflow-hidden rounded-full bg-gray-100">
-        <% languages.each do |l| %>
-          <span class="h-full" style="width: <%= (l[:count] * 100.0 / lang_sum).round(2) %>%; background-color: <%= l[:color] %>"
-                title="<%= l[:language] %> · <%= l[:count] %>"></span>
-        <% end %>
-      </div>
-      <ul class="space-y-1.5">
-        <% languages.first(6).each do |l| %>
-          <li class="flex items-center gap-2">
-            <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" style="background-color: <%= l[:color] %>"></span>
-            <span class="flex-1 truncate text-gray-700"><%= l[:language] %></span>
-            <span class="text-xs text-gray-400"><%= t('repos.overview.repo_count', count: l[:count]) %></span>
-          </li>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="text-xs text-gray-400"><%= t('repos.overview.no_languages') %></p>
-    <% end %>
-  </section>
-
-  <section>
-    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('repos.overview.most_active') %></h3>
-    <% if overview[:active_repos].any? %>
-      <ul class="space-y-1.5">
-        <% overview[:active_repos].each do |item| %>
-          <% repo = item[:repo] %>
-          <li class="flex items-center gap-2">
-            <%= remix_icon(:repo, extra_class: 'text-gray-400 flex-shrink-0') %>
-            <%= link_to repo.name.presence || repo.path, repo_path(repo.namespace.path, repo.path),
-                  class: 'flex-1 truncate text-gray-700 hover:text-(--color-primary)', title: repo.path_with_namespace %>
-            <span class="text-xs text-gray-400"><%= item[:count] %></span>
-          </li>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="text-xs text-gray-400"><%= t('repos.overview.no_activity') %></p>
-    <% end %>
-  </section>
-</div>
+   }
+   items = [ [ :total, :repo ], [ :public, :globe ], [ :private, :lock ], [ :archived, :archive ] ].map do |key, icon|
+     query = keep_params.merge(filters[key]).compact_blank
+     { sub: key, icon: icon, label: t("repos.overview.counts.#{key}"), count: counts[key],
+       path: query.empty? ? request.path : "#{request.path}?#{query.to_query}" }
+   end %>
+<%= render 'shared/team_mid_bar_nav', items: items,
+      active_sub: filters.find { |_key, filter| filter == current }&.first %>
