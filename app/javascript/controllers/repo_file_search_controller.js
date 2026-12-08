@@ -93,19 +93,19 @@ export default class extends Controller {
 
         // Highlight matched segments in dir and name separately
         const nameHl = this._highlight(name, query)
-        const dirHl  = dir ? `<span class="text-gray-400">${this._highlight(dir, query)}/</span>` : ""
+        const dirHl  = dir ? `<span class="opacity-75">${this._highlight(dir, query)}/</span>` : ""
         const icon   = isTree
           ? `<i class="ri-folder-fill repo-folder-icon flex-shrink-0 text-sm"></i>`
-          : `<i class="ri-file-text-line text-gray-400 flex-shrink-0 text-sm"></i>`
+          : `<i class="ri-file-text-line dropdown-item-icon flex-shrink-0 text-sm"></i>`
         const href = this._esc(isTree
           ? `/${this.ownerValue}/${this.repoValue}/tree/${this.refValue}/${path}`
           : this._blobUrl(file))
 
         return `<a href="${href}"
                    data-file-result
-                   class="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm">
+                   class="dropdown-item px-4 cursor-pointer">
                   ${icon}
-                  <span class="truncate min-w-0">${dirHl}<span class="text-gray-900 font-semibold">${nameHl}</span></span>
+                  <span class="truncate min-w-0">${dirHl}<span class="font-semibold">${nameHl}</span></span>
                 </a>`
       }).join("")
     }
@@ -129,7 +129,7 @@ export default class extends Controller {
 
   _highlightResult(items) {
     items.forEach((el, i) => {
-      el.classList.toggle("bg-blue-50", i === this._selectedIdx)
+      el.classList.toggle("selected", i === this._selectedIdx)
     })
     if (this._selectedIdx >= 0) {
       items[this._selectedIdx].scrollIntoView({ block: "nearest" })

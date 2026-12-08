@@ -51,6 +51,8 @@ export default class extends Controller {
     this.unifiedViewTargets.forEach(el => el.classList.toggle("hidden", !isUnified))
     this.splitViewTargets.forEach(el => el.classList.toggle("hidden", isUnified))
 
+    this.unifiedCheckTarget.closest(".dropdown-item").classList.toggle("selected", isUnified)
+    this.splitCheckTarget.closest(".dropdown-item").classList.toggle("selected", !isUnified)
     this.unifiedCheckTarget.classList.toggle("invisible", !isUnified)
     this.splitCheckTarget.classList.toggle("invisible", isUnified)
 

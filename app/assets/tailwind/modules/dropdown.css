@@ -43,12 +43,7 @@
     color: var(--color-primary);
     background-color: var(--color-primary-subtle);
   }
-  .dropdown-item.selected {
-    font-weight: 600;
-    color: var(--color-primary-hover);
-    background-color: var(--color-primary-subtle);
-  }
-  .dropdown-item.selected::after {
+  .dropdown-item:is(.selected, [aria-selected="true"], [aria-checked="true"])::after {
     content: "";
     position: absolute;
     top: 20%;
@@ -61,8 +56,7 @@
 
   /* A row's icon — dropdown-item-icon plus a size utility (text-lg, or
      text-base for a submenu's chevron): a step quieter than its label
-     (--dropdown-fg-muted); a hovered or selected row has it take the accent
-     (navigation.css) or, on the rail's ground, the row's own ink. The color
+     (--dropdown-fg-muted); a hovered or selected row uses the row's own ink. The color
      lives in this class, not in a text-gray-* utility at the call site, so
      it follows a menu that retints the palette — the utilities layer would
      beat this class. */
@@ -118,13 +112,13 @@
   --dropdown-shadow: 0 16px 40px -12px rgb(15 23 42 / 0.28),
                      0 4px 12px -4px rgb(15 23 42 / 0.14);
   --dropdown-hover: #f0f7ff;
-  --dropdown-selected: var(--color-primary-subtle);
+  --dropdown-selected: var(--app-tab-selected-bg);
   --dropdown-fg: var(--color-gray-700);
   --dropdown-fg-muted: var(--color-gray-400);
   --dropdown-hover-fg: var(--color-primary);
-  --dropdown-selected-fg: var(--color-primary-hover);
+  --dropdown-selected-fg: var(--app-tab-selected-fg);
   --dropdown-divider: var(--color-gray-100);
-  --dropdown-indicator: var(--color-primary);
+  --dropdown-indicator: var(--dropdown-selected-fg);
   --dropdown-focus-ring: var(--color-primary);
 }
 
@@ -141,16 +135,23 @@
   backdrop-filter: none;
 }
 
-.dropdown-item:not(:disabled):not([aria-disabled="true"]):hover,
-.dropdown-item:not(:disabled):not([aria-disabled="true"]):focus-visible {
+.dropdown-item:where(:not(:disabled, [aria-disabled="true"])):is(:hover, :focus-visible) {
   background-color: var(--dropdown-hover);
   color: var(--dropdown-hover-fg);
 }
 
-.dropdown-item.selected,
-.dropdown-item.selected:hover,
-.dropdown-item[aria-selected="true"],
-.dropdown-item[aria-selected="true"]:hover {
+.dropdown-item:is(.selected, [aria-selected="true"], [aria-checked="true"]) {
+  font-weight: 600;
+  background-color: var(--dropdown-selected);
+  color: var(--dropdown-selected-fg);
+}
+
+.dropdown-item:is(:hover, :focus-visible, .selected, [aria-selected="true"], [aria-checked="true"]) :is(.dropdown-item-icon, i, svg) {
+  color: inherit;
+}
+
+select option:checked,
+.cm-tooltip.cm-tooltip-autocomplete:not(.cm-tooltip-autocomplete-disabled) ul li[aria-selected="true"] {
   background-color: var(--dropdown-selected);
   color: var(--dropdown-selected-fg);
 }
@@ -192,23 +193,17 @@
 .dropdown-on-rail .dropdown-item {
   border-radius: 8px;
 }
-/*  A hovered or selected row has its icons follow its ink, as the card's rows
-    do — not the accent the rule in navigation.css gives the light menus */
-.dropdown-on-rail .dropdown-item:is(:hover, :focus-visible, .selected, [aria-selected="true"]) :is(.dropdown-item-icon, i, svg) {
-  color: inherit;
-}
 /*  The selected row: the tile on ::before, behind the row's text (the row is
     its own stacking context), and the color bar at the tile's right edge
-    (::after — its geometry from .dropdown-item.selected::after in the
+    (::after — its geometry from .dropdown-item::after in the
     components layer). The tile keeps its look while the row is hovered or
     focused. No backdrop blur: the panel is opaque, unlike the rail's glass */
-.dropdown-on-rail .dropdown-item:is(.selected, [aria-selected="true"]),
-.dropdown-on-rail .dropdown-item:is(.selected, [aria-selected="true"]):is(:hover, :focus-visible) {
+.dropdown-on-rail .dropdown-item:is(.selected, [aria-selected="true"], [aria-checked="true"]) {
   z-index: 1;
   background-color: transparent;
   color: var(--dropdown-selected-fg);
 }
-.dropdown-on-rail .dropdown-item:is(.selected, [aria-selected="true"])::before {
+.dropdown-on-rail .dropdown-item:is(.selected, [aria-selected="true"], [aria-checked="true"])::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -221,7 +216,7 @@
     0 1px 2px rgb(15 23 42 / 0.04),
     0 8px 20px -8px rgb(15 23 42 / 0.14);
 }
-.dropdown-on-rail .dropdown-item:is(.selected, [aria-selected="true"])::after {
+.dropdown-on-rail .dropdown-item:is(.selected, [aria-selected="true"], [aria-checked="true"])::after {
   right: 0;
   width: 3px;
   background-color: var(--dropdown-indicator);

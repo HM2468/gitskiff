@@ -89,10 +89,10 @@
                  ['oldest_created', t('repos.pull_requests.index.sort.oldest')]
                ].each do |value, label| %>
               <%= link_to url_for_filters(base_path, @filters, state: @state, sort: value),
-                    class: "flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-50" do %>
+                    class: class_names("dropdown-item justify-between py-1.5", selected: current_sort == value) do %>
                 <%= label %>
                 <% if current_sort == value %>
-                  <%= remix_icon(:check, extra_class: 'text-blue-500 text-sm ml-2') %>
+                  <%= remix_icon(:check, extra_class: 'text-sm ml-2') %>
                 <% end %>
               <% end %>
             <% end %>
