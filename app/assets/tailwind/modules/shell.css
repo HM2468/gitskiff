@@ -123,7 +123,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: var(--app-panel-bg);
+  background-color: var(--app-content-bg);
 }
 
 .gs-app-shell {
@@ -258,7 +258,7 @@ body:has(> .gs-app-shell) > .gs-app-shell {
 }
 
 .gs-repo-workspace {
-  background: var(--app-panel-bg);
+  background-color: var(--app-content-bg);
 }
 
 /*  Repo ref bar — the top row of the content pane on the code pages (file

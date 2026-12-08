@@ -146,6 +146,8 @@
 #gs-namespace-sidebar,
 #gs-namespace-sidebar .gs-sidebar-link,
 .gs-workspace > .gs-sidebar-panel,
+.gs-workspace,
+.gs-repo-workspace,
 .gs-workspace-content,
 .gs-app-ground {
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
@@ -155,6 +157,8 @@
   #gs-namespace-sidebar,
   #gs-namespace-sidebar .gs-sidebar-link,
   .gs-workspace > .gs-sidebar-panel,
+  .gs-workspace,
+  .gs-repo-workspace,
   .gs-workspace-content,
   .gs-app-ground {
     transition: none;
