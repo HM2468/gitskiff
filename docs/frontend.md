@@ -155,8 +155,9 @@ Rows come from `shared/_flyout_menu_nav` (`flyout-menu-tab-icon` and
 `flyout-menu-tab-count` in `navigation.css` carry the colors — no color
 utility inside the menu).
 
-**The header's account menu opens on the same ground.** The avatar menu and
-its Language / Theme panels (`layouts/_header`) carry `dropdown-on-rail`
+**The header's create and account menus open on the same ground.** The
+create (+) menu, the avatar menu and its Language / Theme panels
+(`layouts/_header`) carry `dropdown-on-rail`
 (`dropdown.css`): they are the card as a floating menu. The menu paints the
 card's ground (`--app-flyout-menu-ground`) and maps the dropdown palette
 (`--dropdown-*`: surface, hover and selected washes, inks, icons, rules, the

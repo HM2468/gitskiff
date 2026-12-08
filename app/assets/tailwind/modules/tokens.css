@@ -54,7 +54,8 @@
      the selected tile in every theme (the selected ink is a step darker than
      the rail's in classic and airy, where the accent itself is too light on
      the pale tint). The dropdown menus that open on the same ground
-     (.dropdown-on-rail, modules/dropdown.css — the header's account menu)
+     (.dropdown-on-rail, modules/dropdown.css — the header's create and
+     account menus)
      read these tokens too */
   --app-flyout-menu-bg: #eef1f4;
   /* The ground itself: the tone above with the rail tint mixed in at the
@@ -74,7 +75,7 @@
      of its hue (ground, border, hover and control fills) and darkens the
      muted and link inks a step, never the rail's dark color. Its dropdown
      menus do not read these either: they keep the light dropdown surface,
-     except the account menu, which opens on the rail's ground
+     except the create and account menus, which open on the rail's ground
      (.dropdown-on-rail). The open repository tab (repo.css
     .repo-nav-tab-active) is the flyout menu's selected look on the bar: its
     wash and ink, which classic and the light themes take from the flyout's

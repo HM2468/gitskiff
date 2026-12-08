@@ -148,27 +148,28 @@
                         menu_class: 'p-0 overflow-hidden') do %>
           <%= render 'inbox/recent_frame', user: current_user %>
         <% end %>
-        <%# Create new dropdown %>
+        <%# Create new dropdown — on the rail's ground like the account menu
+            below (dropdown-on-rail): no color utility on its rows. %>
         <% plus_trigger = capture do %>
           <%= remix_icon(:add_large, extra_class: 'text-base leading-none') %>
           <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
           <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.create_new') %></span>
         <% end %>
-        <%= ui_dropdown(trigger_content: plus_trigger, align: :right,
+        <%= ui_dropdown(trigger_content: plus_trigger, align: :right, menu_class: 'dropdown-on-rail',
                         trigger_class: 'gs-header-control gs-header-control-filled btn btn-ghost px-2 tooltip-wrap rounded-md') do %>
           <%= link_to new_repo_path, class: dropdown_item_class, target: '_blank', rel: 'noopener' do %>
-            <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg') %>
+            <%= remix_icon(:repo, extra_class: 'dropdown-item-icon text-lg') %>
             <%= t('layouts.header.create_menu.new_repository') %>
           <% end %>
           <% if Team.creatable_by?(current_user) %>
             <%= link_to new_teams_path, class: dropdown_item_class do %>
-              <%= remix_icon(:team_line, extra_class: 'text-gray-400 text-lg') %>
+              <%= remix_icon(:team_line, extra_class: 'dropdown-item-icon text-lg') %>
               <%= t('layouts.header.create_menu.new_team') %>
             <% end %>
           <% end %>
           <% if current_namespace_kind == 'team' && current_team.present? %>
             <%= link_to new_team_tickets_path(current_namespace_path), class: dropdown_item_class do %>
-              <%= remix_icon(:tickets_all, extra_class: 'text-gray-400 text-lg') %>
+              <%= remix_icon(:tickets_all, extra_class: 'dropdown-item-icon text-lg') %>
               <%= t('layouts.header.create_menu.new_ticket') %>
             <% end %>
           <% end %>

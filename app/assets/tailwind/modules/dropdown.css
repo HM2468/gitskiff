@@ -161,8 +161,8 @@ select option:checked,
   outline-offset: -2px;
 }
 
-/*  A menu on the rail's ground: the header's account menu and its Language
-    and Theme panels (layouts/_header) — the flyout menu's card (shell.css)
+/*  A menu on the rail's ground: the header's create menu, its account menu
+    and the account menu's Language and Theme panels (layouts/_header) — the flyout menu's card (shell.css)
     as a floating menu, following the theme the way the rail and the card do.
     The menu paints the card's ground and maps its palette onto the card's
     --app-flyout-menu-* tokens (tokens.css): the card's ink, border and muted
