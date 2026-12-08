@@ -80,10 +80,11 @@ const menus = new Set()
 const pointer = { x: -1, y: -1, type: null }
 
 // Whether the menu of the page just left was open under the pointer. The menu
-// that connects in the same Turbo render reads it once, and turbo:render
-// drops it right after, so a pointer merely parked where a menu would appear
-// never opens the menu of a later page.
-let carriedOpen = false
+// that connects in the same namespace consumes this snapshot after placing
+// its panel so hit testing uses the destination menu’s actual bounds.
+let carriedOpen = null
+let clickedLink = null
+const VISIT_KEY = "gitskiff:flyout-menu-visit"
 let visitStartedAt = 0
 
 document.addEventListener("pointermove", track, { passive: true })
@@ -111,9 +112,34 @@ document.documentElement.addEventListener("mouseleave", () => {
 })
 
 document.addEventListener("turbo:visit", () => { visitStartedAt = Date.now() })
-document.addEventListener("turbo:render", () => {
-  setTimeout(() => { carriedOpen = false }, 0)
+document.addEventListener("turbo:before-render", () => {
+  carriedOpen = [...menus].find(menu => menu.isOpen && menu.pointerIn)?.keyValue
 })
+
+// A full document navigation loses the pointer coordinates. Carry them only
+// to the same-tab destination the user clicked, once, within this namespace.
+document.addEventListener("click", event => {
+  const link = event.target.closest?.("a[href]")
+  clickedLink = !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
+    event.detail > 0 && (!link?.target || link.target === "_self") ? link : null
+})
+window.addEventListener("pagehide", () => {
+  const menu = [...menus].find(menu => menu.isOpen && menu.pointerIn && menu.holds(clickedLink))
+  if (!menu || !FLYOUT.matches) return
+  try {
+    sessionStorage.setItem(VISIT_KEY, JSON.stringify({
+      url: clickedLink.href, key: menu.keyValue, x: pointer.x, y: pointer.y, time: Date.now()
+    }))
+  } catch { /* Storage may be disabled. */ }
+})
+try {
+  const visit = JSON.parse(sessionStorage.getItem(VISIT_KEY))
+  sessionStorage.removeItem(VISIT_KEY)
+  if (visit?.url === location.href && Date.now() - visit.time < VISIT_WINDOW) {
+    carriedOpen = visit.key
+    Object.assign(pointer, { x: visit.x, y: visit.y, type: "mouse" })
+  }
+} catch { /* No saved visit. */ }
 
 export default class extends Controller {
   static targets = ["rail", "menu", "tile", "panel"]
@@ -139,14 +165,16 @@ export default class extends Controller {
     // The pointer is wherever its last event left it: on the rail, the menu is
     // due to open (at once when its predecessor was open, else after the
     // intent delay — a page reached by a click that landed before it opened)
-    this.pointerIn = this.pointerOn(pointer.x, pointer.y, carriedOpen)
-    const atOnce = carriedOpen && this.pointerIn
+    this.show(this.activePanel)
+    const continuing = FLYOUT.matches && carriedOpen === this.keyValue
+    if (continuing) this.element.classList.add("gs-flyout-menu-instant", "gs-flyout-menu-open")
+    this.pointerIn = this.pointerOn(pointer.x, pointer.y, continuing)
+    const atOnce = continuing && this.pointerIn
     this.start(atOnce)
     if (this.pointerIn && !atOnce) this.openTimer = setTimeout(() => this.open(), OPEN_DELAY)
     // The pointer may already rest on another tile of the rail (the page was
     // reached by the keyboard, or the pointer waited there): show its menu
     this.follow(pointer.x, pointer.y)
-    this.remember()
 
     // The card follows its rows: a menu widened or narrowed by its handle
     // (its rows wrap) or a shell that changes size places it again; a pointer
@@ -183,7 +211,6 @@ export default class extends Controller {
     const inside = this.pointerOn(x, y, this.isOpen)
     const was = this.pointerIn
     this.pointerIn = inside
-    this.remember()
     // A change of zone cancels what was pending; then the pointer's place
     // says which menu the card shows — a pointer arriving on the rail's
     // blank ground starts its rest there
@@ -265,7 +292,7 @@ export default class extends Controller {
   // highlights sit where the previous page's did; then the motion returns and
   // they glide into place.
   start(atOnce) {
-    carriedOpen = false
+    carriedOpen = null
     // Also drops a stale open state, and a stale panel, of a page restored
     // from Turbo's cache: the page's own menu is the one shown
     this.show(this.activePanel)
@@ -380,7 +407,6 @@ export default class extends Controller {
     clearTimeout(this.openTimer)
     clearTimeout(this.closeTimer)
     this.element.classList.add("gs-flyout-menu-open")
-    this.remember()
   }
 
   close() {
@@ -390,7 +416,6 @@ export default class extends Controller {
     // zone: take the pointer's last place again
     this.show(this.activePanel)
     this.pointerIn = this.pointerOn(pointer.x, pointer.y, false)
-    this.remember()
   }
 
   // Folds the menu unless the pointer or the focus still holds it
@@ -411,17 +436,12 @@ export default class extends Controller {
     clearTimeout(this.restTimer)
   }
 
-  // What the menu of the next page needs to know
-  remember() {
-    carriedOpen = this.isOpen && this.pointerIn
-  }
-
   holds(node) {
     return node instanceof Element && (this.rail.contains(node) || this.menu.contains(node))
   }
 
   focusInside() {
-    return this.holds(document.activeElement)
+    return this.holds(document.activeElement) && document.activeElement.matches(":focus-visible")
   }
 
   selectedRailItem() {
