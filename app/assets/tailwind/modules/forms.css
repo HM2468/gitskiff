@@ -271,6 +271,26 @@
   border-radius: 9999px;
 }
 
+.selection-card-active {
+  color: var(--app-tab-selected-fg);
+  background-color: var(--app-tab-selected-bg);
+  border-color: var(--app-tab-selected-fg);
+}
+
+.flatpickr-calendar .flatpickr-days .flatpickr-day:is(.selected, .startRange, .endRange) {
+  background: var(--app-tab-selected-bg);
+  border-color: var(--app-tab-selected-fg);
+  color: var(--app-tab-selected-fg);
+}
+.flatpickr-calendar .flatpickr-days .flatpickr-day.inRange {
+  background: var(--app-tab-selected-bg);
+  border-color: var(--app-tab-selected-bg);
+  box-shadow: -5px 0 0 var(--app-tab-selected-bg), 5px 0 0 var(--app-tab-selected-bg);
+}
+.flatpickr-calendar .flatpickr-day.startRange + .endRange:not(:nth-child(7n+1)) {
+  box-shadow: -10px 0 0 var(--app-tab-selected-bg);
+}
+
 /* Static flatpickr calendars (used inside the ticket dialog) render ABOVE
    the input so they are not clipped by the dialog's bottom edge. */
 .flatpickr-calendar.static {

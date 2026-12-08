@@ -7,8 +7,8 @@
      every "active" indicator in the app stays visually consistent. */
   .is-selected {
     font-weight: 600;
-    color: var(--color-primary);
-    background-color: var(--color-primary-subtle);
+    color: var(--app-tab-selected-fg);
+    background-color: var(--app-tab-selected-bg);
   }
 
   /* Compact vertical tabs used by namespace flyout menus. The containing border
@@ -117,7 +117,7 @@
 /* Keep selected navigation icons on the same accent as their rows. */
 .is-selected i,
 .is-selected svg {
-  color: var(--color-primary);
+  color: var(--app-tab-selected-fg);
 }
 .selected-tab :is(i, svg, .flyout-menu-tab-icon, .flyout-menu-tab-count),
 .tab-active :is(i, svg) {

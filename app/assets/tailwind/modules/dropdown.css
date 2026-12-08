@@ -17,8 +17,8 @@
   }
   .btn.dropdown-trigger:hover:not(:disabled) { background-color: var(--btn-outline-hover-bg); }
   .btn.dropdown-trigger.active {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
+    border-color: var(--dropdown-selected-fg);
+    color: var(--dropdown-selected-fg);
   }
 
   /* Floating panel */

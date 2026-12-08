@@ -46,10 +46,10 @@ const editorTheme = EditorView.theme({
   },
   "&.cm-focused": { outline: "none" },
   ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#0969da" },
-  ".cm-selectionBackground, ::selection": { background: "#c8dfff !important" },
+  ".cm-selectionBackground, ::selection": { background: "var(--app-tab-selected-bg) !important" },
   // Semi-transparent so it layers over (rather than occludes) the selection
   // highlight, which paints behind the line in .cm-selectionLayer.
-  ".cm-activeLine":   { background: "rgba(175, 184, 193, 0.15)" },
+  ".cm-activeLine":   { background: "color-mix(in srgb, var(--app-tab-selected-bg) 50%, transparent)" },
   ".cm-gutters":      { display: "none" },
   ".cm-line":         { padding: "0" },
   ".cm-scroller":     { overflowX: "hidden", overflowY: "auto" },

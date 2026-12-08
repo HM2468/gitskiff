@@ -26,11 +26,11 @@
         <div class="space-y-2">
           <% @teams.each do |team| %>
             <a href="<%= team_home_path(team.complete_path.presence || team.path) %>"
-               class="flex items-center gap-2 text-sm text-gray-600 hover:text-(--color-primary) <%= 'bg-blue-50' if @context_team == team %>">
+               class="flex items-center gap-2 text-sm <%= @context_team == team ? 'is-selected' : 'text-gray-600 hover:text-(--color-primary)' %>">
               <%= render 'shared/avatar', subject: team, size: :sm %>
               <span class="truncate"><%= team.name %></span>
               <% if @context_team == team %>
-                <span class="ml-auto text-xs text-(--color-primary)">✓</span>
+                <span class="ml-auto text-xs">✓</span>
               <% end %>
             </a>
           <% end %>

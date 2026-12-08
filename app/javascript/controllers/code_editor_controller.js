@@ -208,8 +208,8 @@ const editorTheme = EditorView.theme({
   },
   "&.cm-focused":  { outline: "none" },
   "&.cm-focused .cm-cursor": { borderLeftColor: "#0969da" },
-  ".cm-selectionBackground, ::selection": { background: "#c8dfff !important" },
-  ".cm-activeLine":    { background: "#f0f3f6" },
+  ".cm-selectionBackground, ::selection": { background: "var(--app-tab-selected-bg) !important" },
+  ".cm-activeLine":    { background: "color-mix(in srgb, var(--app-tab-selected-bg) 50%, transparent)" },
   ".cm-gutters":       {
     background:  "#f6f8fa",
     borderRight: "1px solid #d0d7de",

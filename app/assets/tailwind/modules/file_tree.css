@@ -67,8 +67,8 @@
     kb_tree_controller: is-selected, with aria-current): the shared selected
     tint; its icon and name drop their own colors to follow the row. */
 .file-tree-row.is-selected {
-  background-color: var(--color-primary-subtle);
-  color: var(--color-primary);
+  background-color: var(--app-tab-selected-bg);
+  color: var(--app-tab-selected-fg);
 }
 .file-tree-row.is-selected .file-tree-icon,
 .file-tree-row.is-selected .file-tree-name {
