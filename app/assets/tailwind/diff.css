@@ -361,6 +361,16 @@
   text-align: center;
 }
 
+/* Both sticky elements follow the same scrollport while the header folds. */
+#compare-sticky-bar {
+  top: var(--compare-pr-height, 0px);
+}
+#compare-sidebar {
+  --compare-sidebar-top: calc(var(--compare-pr-height, 0px) + var(--compare-toolbar-height, 0px));
+  top: var(--compare-sidebar-top);
+  height: max(0px, calc(var(--compare-pane-height, 100dvh) - var(--compare-sidebar-top)));
+}
+
 /* Compare / PR-files fullscreen mode: hide ALL chrome (top nav, which
    carries the repository tabs, namespace sidebar, PR page head) — only the
    diff stats bar, file tree and diff area remain. */

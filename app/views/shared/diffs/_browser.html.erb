@@ -23,15 +23,16 @@
   total_add = all_diff_files.sum(&:added_lines)
   total_del = all_diff_files.sum(&:removed_lines)
 %>
-<div data-controller="diff-view sidebar-resize"
+<div data-controller="diff-view sidebar-resize compare-nav"
+     data-compare-nav-diffs-url-value="<%= diffs_url %>"
      data-diff-view-view-value="<%= diff_view %>"
      data-sidebar-resize-min-value="240"
      data-sidebar-resize-max-value="560"
      data-sidebar-resize-storage-key-value="gitskiff:diff-file-tree-width">
 
   <%# Stats bar %>
-  <div id="compare-sticky-bar"
-       class="gs-surface-bar flex items-center gap-2 mb-3 text-sm text-gray-600 flex-wrap sticky border-b border-gray-200 py-2 -mx-6 px-6 z-10" style="top: var(--layout-sticky-bottom, 0)">
+  <div id="compare-sticky-bar" data-compare-nav-target="toolbar"
+       class="gs-surface-bar flex items-center gap-2 text-sm text-gray-600 flex-wrap sticky border-b border-gray-200 py-2 -mx-6 px-6 z-10">
     <button class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
             data-action="click->diff-view#toggleSidebar"
             data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
@@ -90,20 +91,9 @@
   </div>
 
   <%# Two-column layout %>
-  <div class="flex gap-4 items-start"
-       data-controller="compare-nav"
-       data-compare-nav-diffs-url-value="<%= diffs_url %>">
-
-    <%# Left sidebar placeholder — keeps the right column offset correct.
-        Width synced with the fixed sidebar (it also sets the sidebar's
-        static left offset), so it is a sidebar-resize sync target. %>
-    <div class="flex-shrink-0 w-96" aria-hidden="true"
-         data-diff-view-target="sidebarPlaceholder" data-sidebar-resize-target="sync"></div>
-
-    <%# Left sidebar: commits / files tab (fixed; default width w-96 = 384px) %>
+  <div class="flex gap-4 items-start">
     <div id="compare-sidebar"
-         class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white w-96"
-         style="top: 200px; bottom: 0;"
+         class="sticky flex w-96 shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white"
          data-diff-view-target="fileTree" data-sidebar-resize-target="sidebar">
 
       <% if show_commits %>
@@ -163,7 +153,7 @@
     </div>
 
     <%# Right: diff area %>
-    <div class="flex-1 min-w-0">
+    <div class="flex-1 min-w-0 pb-6">
 
       <%# Single-file view (shown when a file is selected from tree) %>
       <div id="compare-single-file" class="hidden" data-compare-nav-target="singleFile">
@@ -224,8 +214,6 @@
     document.getElementById('compare-fullscreen-tip').textContent = isFullscreen
       ? '<%= t('repos.compare.exit_fullscreen') %>'
       : '<%= t('repos.compare.fullscreen') %>'
-    // Chrome elements were shown/hidden — recompute sticky offsets and sidebar position
-    window.dispatchEvent(new Event('resize'))
   }
 
   function compareTreeToggleDir(btn) {
@@ -244,40 +232,4 @@
   }
   <% end %>
 
-  // Set --layout-sticky-bottom CSS var and position fixed sidebar.
-  // The page scrolls inside the layout's <main> (overflow-y-auto), so listen
-  // there; the sticky anchor is the PR page head (if present) or a legacy
-  // layout sticky bar.
-  {
-    const anchor   = document.getElementById('pr-page-head') || document.querySelector('div.sticky.top-14')
-    const statsBar = document.getElementById('compare-sticky-bar')
-    const sidebar  = document.getElementById('compare-sidebar')
-    const scroller = document.getElementById('compare-sticky-bar')?.closest('main') || document.querySelector('main.overflow-y-auto')
-
-    const update = () => {
-      const scrollerTop  = scroller ? scroller.getBoundingClientRect().top : 0
-      // hidden anchor (fullscreen mode) contributes no offset
-      const anchorVisible = anchor && anchor.offsetParent !== null
-      const anchorBottom = anchorVisible ? anchor.getBoundingClientRect().bottom : scrollerTop
-      // sticky offset is relative to the scroll container's box
-      document.documentElement.style.setProperty('--layout-sticky-bottom', Math.max(0, anchorBottom - scrollerTop) + 'px')
-
-      if (sidebar) {
-        let top = anchorBottom + 8
-        if (statsBar) {
-          const statsBottom = statsBar.getBoundingClientRect().bottom + 8
-          if (statsBottom > top) top = statsBottom
-        }
-        sidebar.style.top    = top + 'px'
-        sidebar.style.bottom = '0'
-      }
-    }
-
-    if (anchor)   new ResizeObserver(update).observe(anchor)
-    if (statsBar) new ResizeObserver(update).observe(statsBar)
-    scroller?.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update, { passive: true })
-    update()
-  }
 </script>

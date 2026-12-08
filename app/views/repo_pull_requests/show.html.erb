@@ -277,7 +277,7 @@
   </div>
 
   <%# ===== Files panel — shared diff browser (file tree + diffs) with review ===== %>
-  <div id="pr-panel-files" class="hidden px-6 pb-6"
+  <div id="pr-panel-files" class="hidden px-6"
        <% if logged_in? %>
        data-controller="pr-review"
        data-pr-review-url-value="<%= repo_comments_path(ns, rp) %>"
@@ -351,8 +351,6 @@
       head.classList.toggle('gs-page-container', tab !== 'files')
       head.classList.toggle('px-6', tab === 'files')
     }
-    // Reposition the diff browser's fixed sidebar, which initialised while hidden
-    if (tab === 'files') window.dispatchEvent(new Event('resize'))
   }
 
   {
