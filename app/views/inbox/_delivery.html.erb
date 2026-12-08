@@ -1,7 +1,7 @@
 <%# locals: delivery — one inbox thread row, mail-list style: avatar, subject, body preview %>
 <% read   = delivery.inbox_read? %>
 <% muted  = delivery.inbox_muted? %>
-<div id="<%= dom_id(delivery) %>" class="relative flex items-start gap-3 px-5 py-3 hover:bg-gray-50/80 <%= read ? 'bg-white' : 'bg-sky-50/50' %>">
+<div id="<%= dom_id(delivery) %>" class="relative flex items-start gap-3 px-5 py-3 hover:bg-gray-50">
   <%# Row-wide hit area opens the detail dialog; inner links sit above it (relative z-10) %>
   <%= link_to '', user_inbox_item_path(current_user.username, delivery, **inbox_list_params),
         class: 'absolute inset-0', data: { turbo_frame: 'inbox_detail', turbo_prefetch: false }, aria: { label: t('inbox.actions.view_detail') } %>

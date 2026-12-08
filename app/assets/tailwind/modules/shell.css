@@ -6,7 +6,7 @@
      view shares the neutral canvas, including sticky PR headings. */
   .gs-app-ground,
   .gs-app-ground-fixed {
-    background-color: var(--app-canvas-bg);
+    background-color: var(--app-content-bg);
     background-image: none;
   }
 

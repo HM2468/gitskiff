@@ -2,6 +2,11 @@
     pagination, the clone-URL protocol switch, ticket phase marks, the phase
     column and the frosted-glass card. */
 @layer components {
+  .gs-list-panel {
+    @apply overflow-hidden rounded-lg border border-gray-200;
+    background-color: var(--app-panel-bg);
+  }
+
   /*  Ticket phase (TicketPhasesHelper): the phase is a category, shown as
       its icon + label in the phase color; a ticket's state is the dot +
       title pill. .phase-<phase> sets the color, .phase-icon / .phase-fill

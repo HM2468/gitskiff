@@ -3,7 +3,7 @@
 <%# base_path is used for all filter/state links on this page %>
 <% base_path = @repo ? repo_pull_requests_path(params[:namespace], params[:repo_path]) : dashboard_pull_requests_path %>
 
-<div class="<%= @repo ? 'gs-page-container py-6' : 'gs-page-container py-6' %>">
+<div class="<%= 'gs-page-container' unless @repo %>">
 
   <%# Top bar  %>
   <div class="flex items-center gap-3 mb-4">
@@ -32,7 +32,7 @@
   </div>
 
   <%# Main panel  %>
-  <div class="border border-gray-200 rounded-lg bg-white overflow-hidden">
+  <div class="gs-list-panel">
 
     <%# State tabs + column filter dropdowns  %>
     <div class="flex items-center justify-between px-4 py-2.5 border-b border-gray-200 bg-gray-50 flex-wrap gap-y-2">
