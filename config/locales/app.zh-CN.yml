@@ -558,6 +558,7 @@ zh-CN:
       aria_label: 分页
     resize_sidebar: 拖拽调整宽度；双击恢复默认
     retry: 重试
+    clear_member_filter: 清除%{filter}筛选
     review_by_me: 待我审查
     save: 保存
     sprints_select:
@@ -2029,6 +2030,7 @@ zh-CN:
         merge_success: 合并请求合并成功。
         no_comments: 暂无评论。
         no_description: 暂无描述。
+        diff_preview_limited: "此差异已超出网页预览上限。预览包含 %{count} 个文件，其余变更请在本地用 Git 查看。"
         opened_by_html: "%{user} 创建于 %{time}"
         outdated: 已过期
         reopen: 重新打开

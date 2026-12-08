@@ -304,6 +304,9 @@
         <% end %>
       </div>
     <% end %>
+    <% if @diff_truncated %>
+      <p class="gs-surface-bar mb-3 rounded-lg border px-4 py-3 text-sm"><%= t('repos.pull_requests.show.diff_preview_limited', count: @preview_file_count) %></p>
+    <% end %>
     <% if @diff_files.any? %>
       <%# compare_diffs / file_content resolve branch refs, not SHAs — pass branch names %>
       <%= render 'shared/diffs/browser',
@@ -324,7 +327,7 @@
             hash_tab: false,
             show_back: false,
             review: logged_in? %>
-    <% else %>
+    <% elsif !@diff_truncated %>
       <%= render 'shared/empty_state',
                  icon: :compare,
                  title: t('repos.compare.no_changes'),

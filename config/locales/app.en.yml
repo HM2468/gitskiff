@@ -634,6 +634,7 @@ en:
       aria_label: Pagination
     resize_sidebar: Drag to resize; double-click to reset
     retry: Retry
+    clear_member_filter: Clear %{filter} filter
     review_by_me: Review requested
     save: Save
     sprints_select:
@@ -2222,6 +2223,7 @@ en:
         merge_success: Pull request merged successfully.
         no_comments: No comments yet.
         no_description: No description provided.
+        diff_preview_limited: "This diff exceeds the web preview limit. The preview includes %{count} files. Use Git locally to review the remaining changes."
         opened_by_html: "%{user} opened %{time}"
         outdated: Outdated
         reopen: Reopen

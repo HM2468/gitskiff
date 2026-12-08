@@ -149,7 +149,7 @@ module Seeder
     # author's name. A failed update leaves the pull request open, with the
     # service's message in its errors
     def open(pair, prepared)
-      pull_request = create_service_class.new(repo, pair.user, create_params(pair, prepared)).call
+      pull_request = Repos::PullRequests::CreateService.new(repo, pair.user, create_params(pair, prepared)).call
       return pull_request unless pull_request.persisted?
 
       # A fresh record: the one just created carries skip_labels, set by the
@@ -239,19 +239,5 @@ module Seeder
       Repos::PullRequests::UpdateService.new(repo, user, params).call(pull_request)
     end
 
-    # The demo keeps demo-dave a Member — he writes tickets and comments but
-    # does not open pull requests — yet the list wants his four like everyone
-    # else's, so that one check is waived here and nothing else; the pull
-    # request is his like any other, and updating one's own needs no waiver.
-    # Built on first use: this file loads without the application (test/unit).
-    def create_service_class
-      @create_service_class ||= Class.new(Repos::PullRequests::CreateService) do
-        private
-
-        def can?(object, action, subject)
-          action == :write_pull_request || super
-        end
-      end
-    end
   end
 end

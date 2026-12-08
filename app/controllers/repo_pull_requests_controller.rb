@@ -446,12 +446,22 @@ class RepoPullRequestsController < RepoResourceController
   end
 
   def load_pr_diffs
-    all_diff_files    = @pull_request.diffs(expanded: true).diff_files
-    @total_diff_files = all_diff_files.size
+    collection = @pull_request.diffs(expanded: true)
+    all_diff_files = collection.diff_files
+    @preview_file_count = all_diff_files.size
+    actual_count = collection.changed_file_count.to_i
+    @diff_truncated = collection.overflow? || actual_count > @preview_file_count
+    @total_diff_files = if actual_count > @preview_file_count
+                          actual_count
+                        elsif @diff_truncated
+                          "#{@preview_file_count}+"
+                        else
+                          @preview_file_count
+                        end
     @total_added      = all_diff_files.sum(&:added_lines)
     @total_removed    = all_diff_files.sum(&:removed_lines)
     @diff_files       = all_diff_files.first(PAGE_SIZE_SM)
-    @more_diffs       = @total_diff_files > PAGE_SIZE_SM
+    @more_diffs       = @preview_file_count > PAGE_SIZE_SM
     @all_diff_files   = all_diff_files
     @diff_from        = @pull_request.diff_refs.base_sha
     @diff_to          = @pull_request.diff_refs.head_sha

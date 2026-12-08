@@ -57,9 +57,10 @@ namespace :demo do
 
     # number => what the pair's pull request gets; a joined pair has none
     pending  = pairs.reject(&:existing)
+    blocked = pending.map(&:user).uniq.reject { |user| Pundit.policy(user, repo).write_pull_request? }
+    abort "Cannot open pull requests in #{repo_path}: #{blocked.map(&:username).join(', ')}" if blocked.any?
+
     prepared = pending.to_h { |pair| [ pair.number, seeder.prepare(pair) ] }
-    # One permission answer per author decides a line of the plan; false is an answer too
-    may_open = Hash.new { |hash, user| hash[user] = Pundit.policy(user, repo).write_pull_request? }
     puts "==> #{repo.path_with_namespace}: #{pairs.size} numbered pair(s), #{pairs.size - pending.size} already joined by a pull request"
     puts "==> reviewers, the authors who may review the repository: #{reviewers.map(&:username).join(', ')}"
     puts "==> second label, drawn from: #{labels.map(&:name).join(', ')}"
@@ -79,8 +80,7 @@ namespace :demo do
               else
                 "skip: #{pair.existing.state} !#{pair.existing.iid} joins the pair already"
               end
-      puts "==> ##{format('%02d', pair.number)} #{pair.user.username}: #{pair.source} → #{pair.target}: #{state}" \
-           "#{' (cannot open pull requests: waived for the demo)' unless may_open[pair.user]}"
+      puts "==> ##{format('%02d', pair.number)} #{pair.user.username}: #{pair.source} → #{pair.target}: #{state}"
     end
 
     if ENV['DRY_RUN'] == '1'

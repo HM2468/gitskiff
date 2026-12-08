@@ -116,15 +116,14 @@ Needs the dev stack (Gitaly); each opening publishes the same events as the
 web UI — `pull_request.created`, `pull_request.review_requested` per
 reviewer, `pull_request.reviewer_assigned`, `pull_request.label_updated` —
 so inbox rows and Mailpit mail follow. The application has no pull request
-deletion — there is no undo, hence `DRY_RUN=1`. Dave stays a Member, who
-cannot open pull requests; the task waives that one check for his four.
+deletion — there is no undo, hence `DRY_RUN=1`. Every author with a pending pair must have permission to open pull requests.
+The task checks all such authors before opening the first pair.
 
 Once a pull request is open, its author asks two of the other members for
 a review and adds a second label — through `UpdateService`, the updates the
 page's reviewer and label pickers send, so both appear in the pull
-request's activity under the author's name (updating one's own pull request
-needs no waiver). The reviewers are the authors who may review the
-repository — Repo Developer and above, so Dave is never asked — and never
+request's activity under the author's name. The reviewers are the authors who may review the
+repository — Repo Developer and above — and never
 the author of the pull request; each of an author's colleagues who may
 review gets the same number of their pull requests, give or take one. The
 second label is any of the team's other labels, never the pull request's
