@@ -38,7 +38,16 @@ export default class extends Controller {
   static values = { more: Boolean }
 
   connect() {
+    this.viewportCard = this.hasCardTarget && this.element.closest('[data-viewport-tooltips]') ? this.cardTarget : null
     this.update = () => this._update()
+    if (this.viewportCard) {
+      this.viewportCard.popover = 'manual'
+      this.hideCard = () => {
+        if (this.viewportCard.matches(':popover-open')) this.viewportCard.hidePopover()
+      }
+      this.element.addEventListener('mouseleave', this.hideCard)
+      window.addEventListener('resize', this.update)
+    }
     // A pane that scrolls under a resting pointer carries the wrap — and the
     // card with it — toward its edge. Scroll events do not bubble, but they
     // capture: one listener re-places the card of the wrap under the pointer
@@ -54,6 +63,12 @@ export default class extends Controller {
   }
 
   disconnect() {
+    if (this.viewportCard) {
+      this.element.removeEventListener('mouseleave', this.hideCard)
+      window.removeEventListener('resize', this.update)
+      this.hideCard()
+      this.viewportCard.removeAttribute('popover')
+    }
     this.observer?.disconnect()
     this.observer = null
     this.element.removeEventListener('mouseenter', this.update)
@@ -67,7 +82,33 @@ export default class extends Controller {
     // element, or the nested hover zone the card lives in
     const wrap = (this.hasCardTarget && this.cardTarget.closest('.tooltip-wrap')) || this.element
     wrap.classList.toggle('tooltip-suppressed', !clipped)
-    if (clipped && this.hasCardTarget) this._place(this.cardTarget)
+    if (this.viewportCard) {
+      if (clipped && wrap.matches(':hover') && wrap.isConnected) this._placeInViewport(this.viewportCard, wrap)
+      else this.hideCard()
+    } else if (clipped && this.hasCardTarget) {
+      this._place(this.cardTarget)
+    }
+  }
+
+  // A top-layer card can extend over the diff without clipping at the scroll pane.
+  _placeInViewport(card, wrap) {
+    const anchor = wrap.getBoundingClientRect()
+    const pane = this._clipAncestor()?.getBoundingClientRect()
+    if (pane && (anchor.bottom <= pane.top || anchor.top >= pane.bottom)) {
+      this.hideCard()
+      return
+    }
+    const viewport = document.documentElement
+    const left = Math.max(CARD_EDGE, anchor.left)
+    card.style.left = `${left}px`
+    card.style.setProperty('--tooltip-room-right', `${Math.max(0, viewport.clientWidth - left - CARD_EDGE)}px`)
+    if (!card.matches(':popover-open')) card.showPopover()
+    const below = Math.max(0, viewport.clientHeight - anchor.bottom - CARD_EDGE)
+    const above = Math.max(0, anchor.top - CARD_EDGE)
+    const opensAbove = card.scrollHeight > below && above > below
+    card.style.maxHeight = `${opensAbove ? above : below}px`
+    card.style.top = `${opensAbove ? anchor.top - card.offsetHeight : anchor.bottom}px`
+    card.classList.toggle('tooltip-card--scroll', card.scrollHeight > card.clientHeight)
   }
 
   _place(card) {

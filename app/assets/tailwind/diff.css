@@ -406,3 +406,17 @@ body.compare-fullscreen #compare-sticky-bar {
 .pr-review-add-btn:hover { background: var(--btn-accent-hover-bg); }
 
 .pr-review-form-row textarea { white-space: pre-wrap; }
+
+/* The top layer escapes the resizable sidebar's overflow clipping. */
+#compare-commits-list .tooltip-card[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(48rem, var(--tooltip-room-right));
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#compare-commits-list .tooltip-card-body {
+  white-space: pre-wrap;
+}
