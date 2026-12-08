@@ -3,7 +3,8 @@
    selected = @filters[key].presence
    filters = @filters.except(key, 'page')
    me = t(role == 'author' ? 'common.created_by_me' : 'common.review_by_me')
-   person = members&.find { |user| user.id.to_s == selected }
+   other_members = Array(members).reject { |user| user.id == current_user&.id }
+   person = other_members.find { |user| user.id.to_s == selected }
    value = if selected.nil?
              t('common.all')
            elsif person
@@ -22,14 +23,23 @@
       <%= render 'shared/search_box', name: nil, placeholder: t('repos.commits.find_user') %>
     </div>
   <% end %>
-  <%= link_to t('common.all'), url_for_filters(base_path, filters, state: @state),
-        class: class_names('dropdown-item', selected: selected.nil?) %>
-  <% if current_user %>
-    <%= link_to me, url_for_filters(base_path, filters, state: @state, key => current_user.id),
-          class: class_names('dropdown-item', selected: selected == current_user.id.to_s && !person) %>
+  <%= link_to url_for_filters(base_path, filters, state: @state),
+        class: class_names('dropdown-item', selected: selected.nil?) do %>
+    <%= remix_icon(:team_line, extra_class: "dropdown-item-icon flex size-5 shrink-0 items-center justify-center") %>
+    <span><%= t("common.all") %></span>
   <% end %>
   <ul class="max-h-56 overflow-y-auto" data-list-filter-target="list">
-    <% Array(members).each do |user| %>
+    <% if current_user %>
+      <li>
+        <%= link_to url_for_filters(base_path, filters, state: @state, key => current_user.id),
+              class: class_names("dropdown-item", selected: selected == current_user.id.to_s) do %>
+          <%= render "shared/avatar", subject: current_user, size: :xs %>
+          <span><%= me %></span>
+          <span class="sr-only"><%= current_user.display_name %> @<%= current_user.username %></span>
+        <% end %>
+      </li>
+    <% end %>
+    <% other_members.each do |user| %>
       <li>
         <%= link_to url_for_filters(base_path, filters, state: @state, key => user.id),
               class: class_names('dropdown-item', selected: selected == user.id.to_s) do %>
