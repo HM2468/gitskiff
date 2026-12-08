@@ -1,0 +1,5 @@
+<%# locals: (message:, extra_class: nil) %>
+<div role="note" class="flex max-w-[61.8%] items-start gap-2.5 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 <%= extra_class %>">
+  <%= remix_icon(:error_warning, extra_class: "mt-0.5 shrink-0 text-base text-yellow-700") %>
+  <p class="min-w-0 text-sm leading-relaxed text-yellow-950"><%= message %></p>
+</div>

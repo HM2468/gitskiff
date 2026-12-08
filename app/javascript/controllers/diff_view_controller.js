@@ -11,6 +11,14 @@ export default class extends Controller {
     }
   }
 
+  unifiedViewTargetConnected(element) {
+    element.classList.toggle("hidden", this.viewValue === "split")
+  }
+
+  splitViewTargetConnected(element) {
+    element.classList.toggle("hidden", this.viewValue !== "split")
+  }
+
   toggleSidebar() {
     if (!this.hasFileTreeTarget) return
     const collapsed = !this.sidebarCollapsedValue

@@ -24,6 +24,7 @@ export default class extends Controller {
 
   disconnect() {
     this.observer?.disconnect()
+    this.fileRequest?.abort()
   }
 
   // Called when a file link in the tree is clicked
@@ -33,6 +34,10 @@ export default class extends Controller {
     const path = event.currentTarget.dataset.filePath
     if (!path) return
 
+    this.fileRequest?.abort()
+    const request = new AbortController()
+    this.fileRequest = request
+
     // Show loading state
     const content = document.getElementById("compare-single-file-content")
     content.innerHTML = '<div class="py-8 text-center text-sm text-gray-400">Loading…</div>'
@@ -41,11 +46,12 @@ export default class extends Controller {
     try {
       const url = new URL(this.diffsUrlValue, location.href)
       url.searchParams.set("path", path)
-      const resp = await fetch(url, { headers: { Accept: "application/json" } })
+      const resp = await fetch(url, { signal: request.signal, headers: { Accept: "application/json" } })
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
       const data = await resp.json()
       content.innerHTML = data.html || ""
     } catch (_e) {
+      if (request.signal.aborted) return
       content.innerHTML = '<div class="py-8 text-center text-sm text-red-400">Failed to load diff.</div>'
     }
   }
@@ -53,6 +59,7 @@ export default class extends Controller {
   // "Show all files" button
   showAll(event) {
     event.preventDefault()
+    this.fileRequest?.abort()
     this._showAllFiles()
   }
 

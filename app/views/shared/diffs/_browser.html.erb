@@ -115,6 +115,7 @@
             </div>
             <% if more_commits %>
               <div data-compare-loader-target="sentinel" class="h-4"></div>
+          <button type="button" hidden data-compare-loader-target="retry" data-action="compare-loader#load" class="btn btn-sm btn-secondary"><%= t("common.retry") %></button>
             <% end %>
           <% else %>
             <p class="px-3 py-4 text-xs text-gray-400 text-center"><%= t('repos.commits.no_commits') %></p>
@@ -135,7 +136,7 @@
           all_diff_files.each do |df|
             parts = df.file_path.split('/')
             node = diff_tree
-            parts[0..-2].each { |part| node = (node[part] ||= {}) }
+            parts[0..-2].each { |part| node = (node["#{part}/"] ||= {}) }
             node[parts.last] = df
           end
         %>
@@ -171,6 +172,7 @@
       <div id="compare-all-files"
            data-compare-nav-target="allFiles"
            data-controller="compare-loader"
+           data-compare-loader-page-value="<%= local_assigns[:lazy_diffs] ? 1 : 2 %>"
            data-compare-loader-url-value="<%= diffs_url %>"
            data-compare-loader-has-more-value="<%= more_diffs %>"
            data-compare-loader-container-value="#compare-diff-list">

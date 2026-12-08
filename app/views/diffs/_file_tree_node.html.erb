@@ -5,7 +5,8 @@
 <% nodes.keys.sort_by { |k| [nodes[k].is_a?(Hash) ? 0 : 1, k] }.each do |name| %>
   <% child = nodes[name] %>
   <% if child.is_a?(Hash) %>
-    <%# Directory node %>
+    <%# Directory keys may include a slash when a deleted file has the same name. %>
+    <% name = name.delete_suffix("/") %>
     <div class="compare-file-dir" data-dir-name="<%= name %>">
       <button type="button"
               onclick="compareTreeToggleDir(this)"

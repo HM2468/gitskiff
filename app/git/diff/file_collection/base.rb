@@ -25,10 +25,6 @@ module Diff
         @repository = repo.repository
       end
 
-      def changed_file_count
-        diff_stats_collection&.count
-      end
-
       def diff_files
         @diff_files ||= @diffs.decorate! { |diff| decorate_diff!(diff) }
       end

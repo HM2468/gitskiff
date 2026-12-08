@@ -11,7 +11,7 @@ import { Controller } from "@hotwired/stimulus"
 // data-compare-loader-scroll-root-value — CSS selector of the scrollable root (optional;
 //                                         omit for page scroll, set for overflow containers)
 export default class extends Controller {
-  static targets = ["sentinel", "button"]
+  static targets = ["sentinel", "button", "retry"]
   static values  = {
     url:        String,
     page:       { type: Number, default: 2 },
@@ -52,7 +52,9 @@ export default class extends Controller {
   }
 
   async _loadNext() {
+    if (this._loading) return
     this._loading = true
+    if (this.hasRetryTarget) this.retryTarget.hidden = true
     const url = new URL(this.urlValue, location.href)
     url.searchParams.set("page", this.pageValue)
 
@@ -72,12 +74,15 @@ export default class extends Controller {
       if (!this.hasMoreValue) {
         if (this.hasSentinelTarget) this.sentinelTarget.remove()
         if (this.hasButtonTarget) this.buttonTarget.remove()
+      } else if (this.hasSentinelTarget) {
+        this._observer.unobserve(this.sentinelTarget)
+        this._observer.observe(this.sentinelTarget)
       } else if (this.hasButtonTarget) {
         this.buttonTarget.disabled = false
         this.buttonTarget.classList.remove("opacity-50", "pointer-events-none")
       }
     } catch (_e) {
-      // silently ignore — user can retry (scroll again, or click the button)
+      if (this.hasRetryTarget) this.retryTarget.hidden = false
       if (this.hasButtonTarget) {
         this.buttonTarget.disabled = false
         this.buttonTarget.classList.remove("opacity-50", "pointer-events-none")

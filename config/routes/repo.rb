@@ -97,6 +97,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'compare/*refs',                    to: 'diffs#compare',        as: :repo_compare,           format: false
     get    'diffs/file_content',               to: 'diffs#file_content',   as: :repo_diff_file_content
     get    'diffs/compare_commits',            to: 'diffs#compare_commits', as: :repo_compare_commits
+    get    'diffs/pull_preview',              to: 'diffs#pull_preview',  as: :repo_pull_diff_preview
     get    'diffs/compare_diffs',              to: 'diffs#compare_diffs',  as: :repo_compare_diffs
     get    'files/search',                     to: 'trees#files_search',   as: :repo_files_search
     get    'logs_tree/*ref_and_path',          to: 'trees#logs_tree',      as: :repo_logs_tree,         format: false

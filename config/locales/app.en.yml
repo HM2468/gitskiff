@@ -2223,7 +2223,8 @@ en:
         merge_success: Pull request merged successfully.
         no_comments: No comments yet.
         no_description: No description provided.
-        diff_preview_limited: "This diff exceeds the web preview limit. The preview includes %{count} files. Use Git locally to review the remaining changes."
+        diff_file_limited: "The change to %{path} exceeds the web preview limit. Use Git locally to review this file."
+        diff_directory_failed: "The file list could not be loaded. Reload the page to try again."
         opened_by_html: "%{user} opened %{time}"
         outdated: Outdated
         reopen: Reopen
