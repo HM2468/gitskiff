@@ -30,6 +30,18 @@ module RepoMembership
     end
   end
 
+  # Direct grants, the owner and users whose active team role grants repo access.
+  def member_users
+    direct = User.where(id: repo_members.select(:user_id)).or(User.where(id: owner&.id))
+    return direct unless team_scoped?
+
+    memberships = team.team_members
+    inherited = memberships.where(active: true).joins(:team_role)
+                           .where(team_roles: { repo_access_level: RepoMember::READER.. })
+    direct.or(User.where(id: inherited.select(:user_id)))
+          .where.not(id: memberships.where(active: false).where.not(user_id: nil).select(:user_id))
+  end
+
   def can_assignee_user_ids
     @can_assignee_user_ids ||= can_assignee_users.map(&:id)
   end

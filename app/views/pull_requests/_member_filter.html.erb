@@ -1,0 +1,43 @@
+<%# locals: (role:, base_path:, members:) %>
+<% key = "#{role}_id"
+   selected = @filters[key].presence
+   filters = @filters.except(key, 'page')
+   me = t(role == 'author' ? 'common.created_by_me' : 'common.review_by_me')
+   person = members&.find { |user| user.id.to_s == selected }
+   value = if selected.nil?
+             t('common.all')
+           elsif person
+             person.display_name
+           elsif current_user && selected == current_user.id.to_s
+             me
+           else
+             "##{selected}"
+           end
+   label = t("repos.pull_requests.index.filter.#{role}") %>
+<%= ui_dropdown label: members ? "#{label}: #{value}" : label, align: :right, active: selected.present?,
+      wrapper_data: { dropdown_portal_value: true, dropdown_dir_value: '4:30' },
+      menu_data: { controller: 'list-filter', action: 'search-box:search->list-filter#filter' } do %>
+  <% if members %>
+    <div class="p-2">
+      <%= render 'shared/search_box', name: nil, placeholder: t('repos.commits.find_user') %>
+    </div>
+  <% end %>
+  <%= link_to t('common.all'), url_for_filters(base_path, filters, state: @state),
+        class: class_names('dropdown-item', selected: selected.nil?) %>
+  <% if current_user %>
+    <%= link_to me, url_for_filters(base_path, filters, state: @state, key => current_user.id),
+          class: class_names('dropdown-item', selected: selected == current_user.id.to_s && !person) %>
+  <% end %>
+  <ul class="max-h-56 overflow-y-auto" data-list-filter-target="list">
+    <% Array(members).each do |user| %>
+      <li>
+        <%= link_to url_for_filters(base_path, filters, state: @state, key => user.id),
+              class: class_names('dropdown-item', selected: selected == user.id.to_s) do %>
+          <%= render 'shared/avatar', subject: user, size: :xs %>
+          <span class="truncate"><%= user.display_name %></span>
+          <span class="sr-only">@<%= user.username %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

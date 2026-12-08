@@ -68,41 +68,9 @@
       <%# Column filter dropdowns %>
       <div class="flex items-center gap-0.5 text-sm text-gray-600">
 
-        <%# Author %>
-        <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
-          <button type="button" class="btn btn-sm btn-ghost"
-                  data-action="click->dropdown#toggle">
-            <%= t('repos.pull_requests.index.filter.author') %>
-            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
-          </button>
-          <div class="hidden absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-1"
-               data-dropdown-target="menu">
-            <%= link_to t('common.all'),
-                  url_for_filters(base_path, @filters.except('author_id'), state: @state),
-                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters['author_id'].blank? ? 'font-semibold' : ''}" %>
-            <%= link_to t('common.created_by_me'),
-                  url_for_filters(base_path, @filters, state: @state, author_id: current_user.id),
-                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters['author_id'].to_s == current_user.id.to_s ? 'font-semibold' : ''}" %>
-          </div>
-        </div>
-
-        <%# Assignee %>
-        <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
-          <button type="button" class="btn btn-sm btn-ghost"
-                  data-action="click->dropdown#toggle">
-            <%= t('repos.pull_requests.index.filter.reviewer') %>
-            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
-          </button>
-          <div class="hidden absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-1"
-               data-dropdown-target="menu">
-            <%= link_to t('common.all'),
-                  url_for_filters(base_path, @filters.except('reviewer_id'), state: @state),
-                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters['reviewer_id'].blank? ? 'font-semibold' : ''}" %>
-            <%= link_to t('common.review_by_me'),
-                  url_for_filters(base_path, @filters, state: @state, reviewer_id: current_user.id),
-                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters['reviewer_id'].to_s == current_user.id.to_s ? 'font-semibold' : ''}" %>
-          </div>
-        </div>
+        <% %w[author reviewer].each do |role| %>
+          <%= render 'pull_requests/member_filter', role:, base_path:, members: @filter_members %>
+        <% end %>
 
         <%# Sort %>
         <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">

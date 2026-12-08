@@ -67,6 +67,8 @@ class PullRequestsController < ApplicationController
     @closed_count = counts[:closed_count]
     @filters      = index_params.to_h.compact_blank
 
+    @filter_members = @repo.member_users.order(:username).select(:id, :name, :username, :avatar).to_a if @repo
+
     render :index
   end
 
