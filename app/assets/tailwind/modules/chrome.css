@@ -31,6 +31,10 @@
 }
 .gs-header-identity  { grid-area: identity; }
 .gs-header-context   { grid-area: context; }
+.gs-header-path-label {
+  @apply text-base font-semibold leading-6;
+  color: var(--app-header-fg);
+}
 .gs-header-tabs      { grid-area: tabs; }
 .gs-header-controls { grid-area: controls; }
 @media (min-width: 80rem) {
