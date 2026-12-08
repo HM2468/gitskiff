@@ -1,0 +1,13 @@
+<%# locals: (message:, multiline: false, url: nil, text_class: nil) %>
+<% full_message = message.to_s.strip
+   subject, _, body = full_message.partition("\n")
+   body = body.strip %>
+<span class="commit-message tooltip-wrap tooltip-suppressed block w-fit min-w-0 max-w-full"
+      data-controller="truncated-tooltip" data-truncated-tooltip-more-value="<%= !multiline && body.present? %>">
+  <%= content_tag(url ? :a : :span, class: class_names(text_class, multiline ? 'line-clamp-2 whitespace-pre-wrap' : 'block truncate'),
+                  **(url ? { href: url } : {}), data: { truncated_tooltip_target: 'text' }) do %><span class="commit-message-ink"><%= multiline ? full_message : subject %></span><% end %>
+  <span class="tooltip-card" popover="manual" role="tooltip" data-truncated-tooltip-target="card">
+    <span class="tooltip-card-title block"><%= subject %></span>
+    <span class="tooltip-card-body block" <%= 'hidden' if body.empty? %>><%= body %></span>
+  </span>
+</span>

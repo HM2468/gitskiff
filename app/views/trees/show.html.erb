@@ -13,6 +13,7 @@
      data-repo-sidebar-logs-base-value="<%= repo_logs_tree_path(params[:namespace], params[:repo_path], @tree[:ref]) %>"
      data-sidebar-resize-min-value="200"
      data-sidebar-resize-max-value="480">
+  <template data-commit-message-template><%= render 'shared/commit_message', message: '' %></template>
 
   <%# ══════════════════════════════════════════════════════════
       Left file tree panel — starts right under the header; the go-to-file
@@ -120,7 +121,7 @@
                 <a class="font-semibold text-gray-900 hover:text-(--color-primary) hover:underline truncate cursor-pointer">
                   <%= rc[:author][:name] %>
                 </a>
-                <span class="text-gray-600 truncate"><%= rc[:title] %></span>
+                <%= render 'shared/commit_message', message: rc[:message].presence || rc[:title], text_class: 'text-gray-600' %>
                 <div class="flex items-center gap-3 justify-end text-gray-500">
                   <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= rc[:id] %>"
                      class="font-mono text-(--color-primary) hover:underline"><%= rc[:short_id] %></a>

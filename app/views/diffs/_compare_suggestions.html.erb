@@ -31,7 +31,7 @@
                 <% end %>
               </span>
               <% if pick[:message].present? %>
-                <span class="truncate min-w-0"><%= pick[:message] %></span>
+                <%= render 'shared/commit_message', message: pick[:message] %>
               <% end %>
             </span>
           </span>

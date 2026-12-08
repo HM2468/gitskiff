@@ -4,6 +4,9 @@ export default class extends Controller {
   static values = { url: String }
 
   connect() {
+    this.messageTemplate = this.element.closest('[data-controller~="repo-sidebar"]')?.querySelector('template[data-commit-message-template]')
+    const recent = this.element.querySelector('[data-recent-message]')
+    if (recent) this.showMessage(recent, recent.textContent)
     if (this.urlValue) this.loadBatch(0)
   }
 
@@ -31,9 +34,25 @@ export default class extends Controller {
       const msgEl  = row.querySelector(".logs-tree-commit")
       const timeEl = row.querySelector(".logs-tree-time")
 
-      if (msgEl)  msgEl.textContent  = commit.title || ""
+      if (msgEl) this.showMessage(msgEl, commit.message || commit.title || "")
       if (timeEl) timeEl.textContent = this.timeAgo(commit.authored_date)
     })
+  }
+
+  showMessage(cell, message) {
+    if (!this.messageTemplate) {
+      cell.textContent = message
+      return
+    }
+    const preview = this.messageTemplate.content.cloneNode(true)
+    const [title, ...lines] = message.trim().split("\n")
+    const body = preview.querySelector('.tooltip-card-body')
+    body.textContent = lines.join("\n").trim()
+    body.hidden = !body.textContent
+    preview.firstElementChild.dataset.truncatedTooltipMoreValue = String(!body.hidden)
+    preview.querySelector('.commit-message-ink').textContent = title
+    preview.querySelector('.tooltip-card-title').textContent = title
+    cell.replaceChildren(preview)
   }
 
   // Read i18n strings from the parent mainTree container (data-file-tree-i18n-* attributes)

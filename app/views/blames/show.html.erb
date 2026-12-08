@@ -48,9 +48,10 @@
               <% else %>
                 <%= ui_avatar(commit.author_name.to_s, size: :xs) %>
               <% end %>
-              <%= link_to commit.title, repo_commit_path(ns, rp, commit.id),
-                          class: 'min-w-0 flex-1 truncate text-gray-900 hover:text-(--color-primary) hover:underline',
-                          title: "#{commit.title} (#{commit.short_id}, #{commit.author_name})" %>
+              <div class="min-w-0 flex-1">
+                <%= render 'shared/commit_message', message: commit.safe_message, url: repo_commit_path(ns, rp, commit.id),
+                      text_class: 'text-gray-900 hover:text-(--color-primary) hover:underline' %>
+              </div>
               <%= local_time_tag(commit.authored_date, format: :relative, class: 'flex-shrink-0 whitespace-nowrap text-gray-400') %>
             </div>
             <div class="blame-line-numbers">

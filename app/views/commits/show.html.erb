@@ -58,16 +58,8 @@
       </div>
     </div>
     <%# Right col: commit message clamped to the left col's two rows; hover tooltip shows the full text %>
-    <% message = @commit.safe_message.to_s.strip %>
-    <% subject, _sep, body = message.partition("\n") %>
-    <div id="commit-message-wrap" class="tooltip-wrap tooltip-suppressed min-w-0 flex-auto basis-64">
-      <p id="commit-message" class="text-sm text-gray-900 whitespace-pre-wrap line-clamp-2"><%= message %></p>
-      <div class="tooltip-card" role="tooltip">
-        <p class="tooltip-card-title"><%= subject %></p>
-        <% if body.strip.present? %>
-          <p class="tooltip-card-body"><%= body.strip %></p>
-        <% end %>
-      </div>
+    <div class="min-w-0 flex-auto basis-64">
+      <%= render 'shared/commit_message', message: @commit.safe_message, multiline: true, text_class: 'text-sm text-gray-900' %>
     </div>
   </div>
 
@@ -300,32 +292,6 @@
     const collapsed = children.classList.contains('hidden')
     children.classList.toggle('hidden', !collapsed)
     arrow.style.transform = collapsed ? 'rotate(90deg)' : ''
-  }
-
-  // Limit hover to the tooltip's horizontal footprint over the truncated preview.
-  {
-    const messageWrap = document.getElementById('commit-message-wrap')
-    const message     = document.getElementById('commit-message')
-    const tooltip     = messageWrap?.querySelector('.tooltip-card')
-    if (message && tooltip) {
-      let pointerX
-      const updateMessageTooltip = () => {
-        const { left, right } = tooltip.getBoundingClientRect()
-        const withinTooltip = pointerX >= left && pointerX < right
-        messageWrap.classList.toggle('tooltip-suppressed', !withinTooltip || message.scrollHeight <= message.clientHeight)
-      }
-      messageWrap.addEventListener('pointermove', event => {
-        pointerX = event.clientX
-        updateMessageTooltip()
-      })
-      messageWrap.addEventListener('pointerleave', () => {
-        pointerX = undefined
-        updateMessageTooltip()
-      })
-      const observer = new ResizeObserver(updateMessageTooltip)
-      observer.observe(message)
-      observer.observe(tooltip)
-    }
   }
 
   // Block scope: Turbo re-runs this inline script on every visit, and

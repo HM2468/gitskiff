@@ -38,10 +38,9 @@ export default class extends Controller {
   static values = { more: Boolean }
 
   connect() {
-    this.viewportCard = this.hasCardTarget && this.element.closest('[data-viewport-tooltips]') ? this.cardTarget : null
+    this.viewportCard = this.hasCardTarget && this.cardTarget.hasAttribute('popover') ? this.cardTarget : null
     this.update = () => this._update()
     if (this.viewportCard) {
-      this.viewportCard.popover = 'manual'
       this.hideCard = () => {
         if (this.viewportCard.matches(':popover-open')) this.viewportCard.hidePopover()
       }
@@ -67,7 +66,6 @@ export default class extends Controller {
       this.element.removeEventListener('mouseleave', this.hideCard)
       window.removeEventListener('resize', this.update)
       this.hideCard()
-      this.viewportCard.removeAttribute('popover')
     }
     this.observer?.disconnect()
     this.observer = null
@@ -83,7 +81,8 @@ export default class extends Controller {
     const wrap = (this.hasCardTarget && this.cardTarget.closest('.tooltip-wrap')) || this.element
     wrap.classList.toggle('tooltip-suppressed', !clipped)
     if (this.viewportCard) {
-      if (clipped && wrap.matches(':hover') && wrap.isConnected) this._placeInViewport(this.viewportCard, wrap)
+      const overMessage = el.matches(':hover') || this.viewportCard.matches(':popover-open:hover')
+      if (clipped && overMessage && wrap.isConnected) this._placeInViewport(this.viewportCard, wrap)
       else this.hideCard()
     } else if (clipped && this.hasCardTarget) {
       this._place(this.cardTarget)

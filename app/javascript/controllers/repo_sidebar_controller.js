@@ -292,7 +292,7 @@ export default class extends Controller {
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
           <span>${avatar}</span>
           <a class="font-semibold text-gray-900 truncate">${this._esc(rc.author?.name||"")}</a>
-          <span class="text-gray-600 truncate">${this._esc(rc.title||"")}</span>
+          <span class="text-gray-600 min-w-0" data-recent-message>${this._esc(rc.message || rc.title || "")}</span>
           <div class="flex items-center gap-3 justify-end text-gray-500">
             <span class="font-mono text-(--color-primary)">${this._esc(rc.short_id||"")}</span>
           </div>

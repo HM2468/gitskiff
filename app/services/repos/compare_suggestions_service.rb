@@ -67,7 +67,7 @@ module Repos
       {
         name:           ref.name,
         kind:,
-        message:        commit.safe_message.lines.first&.strip,
+        message:        commit.safe_message.strip,
         committed_date: commit.committed_date,
         ahead:,
         behind:

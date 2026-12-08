@@ -109,3 +109,27 @@
   opacity: 0;
   transition: none;
 }
+
+/* Commit previews accept hits on their text only. Inline fragments keep the
+   blank part of a clamped second line outside the hover target. */
+.commit-message,
+.commit-message .line-clamp-2 {
+  pointer-events: none;
+}
+.commit-message .truncate,
+.commit-message-ink {
+  pointer-events: auto;
+}
+/* The top layer escapes the resizable sidebar's overflow clipping. */
+.commit-message .tooltip-card[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(48rem, var(--tooltip-room-right));
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.commit-message .tooltip-card-body {
+  white-space: pre-wrap;
+}

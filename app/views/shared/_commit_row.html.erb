@@ -10,8 +10,6 @@
     locals: commit (Commit), commit_users_by_email (Hash email → User),
     owner (String namespace), repo_path (String) %>
 <% sha = commit.id.to_s.strip %>
-<% subject, _sep, body = commit.safe_message.to_s.strip.partition("\n") %>
-<% has_body = body.strip.present? %>
 <% author_user = commit_users_by_email[commit.author_email] %>
 
 <div class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50">
@@ -21,25 +19,7 @@
         size: :sm, extra_class: 'w-6 h-6' %>
 
   <div class="min-w-0 flex-1">
-    <%# Suppressed until truncated-tooltip has measured the line: the card
-        opens while the subject is cut, or — `more`, for a commit with a body
-        the row never shows — while hovering the subject at all. The
-        controller also places the card inside the list's clipping pane: below
-        the row, above it when there is no room below, and when neither side
-        holds the message — a long body on a row near the pane's top or
-        bottom — on the side with more room, slid to the pane's edge (capped
-        to the pane's height and scrolling when it is taller than the pane).
-        The wrap hugs the subject (capped at the column) so that hover zone is
-        the text, not the rest of the line %>
-    <div class="tooltip-wrap tooltip-suppressed w-fit max-w-full" data-controller="truncated-tooltip" data-truncated-tooltip-more-value="<%= has_body %>">
-      <p class="truncate text-sm font-medium text-gray-900" data-truncated-tooltip-target="text"><%= subject %></p>
-      <div class="tooltip-card" role="tooltip" data-truncated-tooltip-target="card">
-        <p class="tooltip-card-title"><%= subject %></p>
-        <% if has_body %>
-          <p class="tooltip-card-body"><%= body.strip %></p>
-        <% end %>
-      </div>
-    </div>
+    <%= render 'shared/commit_message', message: commit.safe_message, text_class: 'text-sm font-medium text-gray-900' %>
     <p class="mt-0.5 truncate text-xs text-gray-500">
       <%= commit.author_name %>
       <% if commit.committed_date %>

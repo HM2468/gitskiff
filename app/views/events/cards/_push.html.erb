@@ -41,7 +41,7 @@
         <% else %>
           <span class="font-mono text-gray-400 mr-2 flex-shrink-0"><%= sha %></span>
         <% end %>
-        <span class="text-gray-600 truncate"><%= h(commit[:message].to_s.first(72)) %></span>
+        <%= render 'shared/commit_message', message: commit[:message], text_class: 'text-gray-600' %>
       </li>
     <% end %>
     <% if action[:commit_count].to_i > action[:commits].length %>

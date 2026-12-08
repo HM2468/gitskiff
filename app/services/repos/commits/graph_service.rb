@@ -50,7 +50,7 @@ module Repos
           lanes.pop while !lanes.empty? && lanes.last.nil?
 
           {
-            id: commit.id, parent_ids: commit.parent_ids, title: commit.title,
+            id: commit.id, parent_ids: commit.parent_ids, title: commit.title, message: commit.safe_message,
             author_name: commit.author_name, committed_at: commit.committed_date,
             lane:, incoming:, parent_lanes:
           }

@@ -22,8 +22,10 @@
       </a>
     </svg>
     <div class="flex items-center gap-3">
-      <%= link_to row[:title].presence || row[:id].first(7), commit_path,
-            title: row[:title], class: "max-w-xl truncate text-sm font-medium text-gray-900 hover:underline" %>
+      <div class="min-w-0 max-w-xl">
+        <%= render 'shared/commit_message', message: row[:message].presence || row[:title].presence || row[:id].first(7), url: commit_path,
+              text_class: 'text-sm font-medium text-gray-900 hover:underline' %>
+      </div>
       <span class="font-mono text-xs text-gray-500"><%= row[:id].first(7) %></span>
       <span class="text-xs text-gray-500"><%= row[:author_name] %></span>
       <% if row[:committed_at] %>
