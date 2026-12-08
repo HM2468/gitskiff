@@ -244,7 +244,7 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   scrollbar-gutter: stable;
 }
 
-.gs-workspace-content.gs-page-container,
+.gs-workspace-content > .gs-page-container,
 .gs-workspace-content > main {
   padding-inline: var(--app-content-padding);
 }
