@@ -47,7 +47,14 @@
           </div>
         </div>
       </div>
-      <% if _tab_label.present? %>
+      <% if !_header_repo && content_for?(:header_sidebar_label) %>
+        <div class="gs-header-context flex min-w-0 items-center gap-2 text-base font-semibold text-(--app-header-fg)">
+          <% [content_for(:header_sidebar_label), content_for(:header_flyout_label)].compact_blank.each do |label| %>
+            <span aria-hidden="true" class="text-(--app-header-fg-faint)">/</span>
+            <span class="truncate"><%= label %></span>
+          <% end %>
+        </div>
+      <% elsif _tab_label.present? %>
         <span class="gs-header-context text-lg font-bold text-(--app-header-fg) uppercase tracking-wide flex-shrink-0"><%= _tab_label %></span>
       <% end %>
     <% else %>

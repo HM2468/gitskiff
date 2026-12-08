@@ -22,6 +22,7 @@
   <nav class="flyout-menu-tabs" aria-label="<%= local_assigns[:aria_label] || t('layouts.header.sections.navigation', default: 'Section navigation') %>">
     <% items.each do |item| %>
       <% active = item[:sub] == active_sub %>
+      <% content_for :header_flyout_label, item[:label], flush: true if active %>
       <%= link_to item[:path],
             class: vertical_tab_class('flyout-menu-tab', { 'is-alert' => item[:alert] }, selected: active),
             target: ('_blank' if item[:new_tab]),

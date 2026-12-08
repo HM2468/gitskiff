@@ -9,6 +9,7 @@
              the others are hidden until the pointer rests on their tile
              (flyout_menu_controller)
 %>
+<% content_for :header_sidebar_label, tile[:label], flush: true if active %>
 <div class="gs-flyout-menu-panel" data-flyout-menu-target="panel"
      data-flyout-menu-scope="<%= tile[:tab] %>"<%= ' hidden' unless active %>>
   <h2 class="gs-flyout-menu-title section-title"><%= tile[:label] %></h2>

@@ -19,6 +19,9 @@
         data-markdown-diagrams-labels-value="<%= markdown_diagram_labels.to_json %>">
     <%= render 'shared/markdown_diagram_controls' %>
     <%= render 'shared/markdown_code_controls' %>
+    <% namespace_menu = render 'shared/namespace_flyout_menu',
+              namespace_kind: current_namespace_kind,
+              scope: content_for(:sidebar_tab).presence if current_namespace_kind.present? %>
     <%= render 'layouts/header', full_width: true, personal_context: current_namespace_kind == 'user' %>
     <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none" data-flash-container>
       <%= render 'layouts/flash' %>
@@ -35,9 +38,7 @@
               namespace_kind: current_namespace_kind,
               namespace_path: current_namespace_path,
               active_tab: content_for(:sidebar_tab).presence %>
-        <%= render 'shared/namespace_flyout_menu',
-              namespace_kind: current_namespace_kind,
-              scope: content_for(:sidebar_tab).presence %>
+        <%= namespace_menu %>
         <div class="gs-workspace-content">
           <%= yield %>
         </div>

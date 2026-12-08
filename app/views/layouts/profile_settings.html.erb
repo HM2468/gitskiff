@@ -13,6 +13,9 @@
     <%= yield :head %>
   </head>
   <body class="gs-app-ground">
+    <% namespace_menu = render 'shared/namespace_flyout_menu',
+            namespace_kind: current_namespace_kind,
+            scope: 'settings' if current_namespace_kind.present? %>
     <%= render 'layouts/header', full_width: true %>
     <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none" data-flash-container>
       <%= render 'layouts/flash' %>
@@ -32,9 +35,7 @@
               active_tab: 'settings' %>
       <% end %>
 
-      <%= render 'shared/namespace_flyout_menu',
-            namespace_kind: current_namespace_kind,
-            scope: 'settings' %>
+      <%= namespace_menu %>
 
       <%# Main content %>
       <div class="gs-workspace-content">
