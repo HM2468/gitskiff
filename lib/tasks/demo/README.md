@@ -93,3 +93,43 @@ public development settings and the existing Alice recording session. Its SQL
 session disabled index/bitmap scans because existing username text-index lookups
 on this machine miss rows that sequential scans return. No indexes or service
 configuration were modified.
+
+## Pull requests
+
+```sh
+bin/rails demo:create_pull_requests DRY_RUN=1   # the plan, nothing opened
+bin/rails demo:create_pull_requests
+```
+
+Opens one pull request per numbered branch pair on `demo-team/gitskiff`:
+`source-NN-<sha>` → `target-NN-<sha>`, four pairs per demo member in numbering
+order, so `#NN` is the pair NN on a repository without pull requests yet. The
+branches are pushed beforehand — they are real `main` commits, so every pair
+compares clean — and the task only reads them; the numbers in the two names
+are all that has to match. Each pull request gets the title, label and
+summary written for its number in `Seeder::DemoPullRequests::PULLS` (a number
+without an entry takes its newest commit's title), followed by its newest
+commits.
+
+Idempotent: a pair that already has a pull request, open or not, is skipped.
+Needs the dev stack (Gitaly); each opening publishes the same events as the
+web UI — `pull_request.created`, `pull_request.review_requested` per
+reviewer, `pull_request.reviewer_assigned`, `pull_request.label_updated` —
+so inbox rows and Mailpit mail follow. The application has no pull request
+deletion — there is no undo, hence `DRY_RUN=1`. Dave stays a Member, who
+cannot open pull requests; the task waives that one check for his four.
+
+Once a pull request is open, its author asks two of the other members for
+a review and adds a second label — through `UpdateService`, the updates the
+page's reviewer and label pickers send, so both appear in the pull
+request's activity under the author's name (updating one's own pull request
+needs no waiver). The reviewers are the authors who may review the
+repository — Repo Developer and above, so Dave is never asked — and never
+the author of the pull request; each of an author's colleagues who may
+review gets the same number of their pull requests, give or take one. The
+second label is any of the team's other labels, never the pull request's
+own. Both draws are seeded (by the author, by the source branch's name), so
+the dry run and the real run do the same.
+
+`DEMO_PR_REPO` names another `team/repository`; `DEMO_PR_USERS` lists the
+authors in another order (comma-separated, four pairs each).
