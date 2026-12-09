@@ -314,24 +314,72 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
   end
 
   # --- emails -----------------------------------------------------------------
-  # Email role rules: app/models/email.rb (prevent_role_email_destroy,
-  # replacing_primary / #confirm!).
+  # Email roles and verification: app/models/email.rb; the mail addresses they
+  # pick: User#security_email_address / #notification_email_address.
+
+  def add_verified_email(user, label)
+    user.emails.create!(email: "#{user.username}-#{label}@example.com", state: :active, confirmed_at: Time.current)
+  end
+
+  def add_pending_email(user, label)
+    user.emails.create!(email: "#{user.username}-#{label}@example.com", state: :pending)
+  end
+
+  def test_assigning_a_role_moves_only_that_role
+    user = signed_in_user('itest-email-assign')
+    primary = user.reload.primary_email
+    extra = add_verified_email(user, 'extra')
+
+    put settings_path(user, "emails/#{extra.id}/notification")
+    assert_redirected_to settings_path(user, 'emails')
+    assert_response :see_other
+    assert_equal [ :notification ], extra.reload.roles
+    assert_equal %i[primary commit security], primary.reload.roles, 'the other roles stay where they were'
+    assert_equal extra.email, user.reload.notification_email_address
+
+    put settings_path(user, "emails/#{extra.id}/primary")
+    assert_equal %i[primary notification], extra.reload.roles, 'primary no longer drags security along'
+    assert_equal extra.email, user.reload.email, 'the account address follows the primary role'
+    assert_equal primary.email, user.security_email_address
+  end
+
+  def test_role_cards_of_a_verified_email_are_buttons
+    user = signed_in_user('itest-email-cards')
+    extra = add_verified_email(user, 'cards')
+    pending = add_pending_email(user, 'cards-pending')
+
+    get settings_path(user, 'emails')
+    assert_response :success
+    %w[primary commit security notification].each do |role|
+      assert_select "form[action='#{settings_path(user, "emails/#{extra.id}/#{role}")}'] button.selection-card"
+      assert_select "form[action='#{settings_path(user, "emails/#{pending.id}/#{role}")}']", count: 0
+    end
+    assert_select "form[action='#{settings_path(user, "emails/#{extra.id}/primary")}'][data-turbo-confirm]"
+  end
+
+  def test_a_pending_email_cannot_take_a_role
+    user = signed_in_user('itest-email-pending-role')
+    pending = add_pending_email(user, 'pending')
+
+    put settings_path(user, "emails/#{pending.id}/commit")
+    assert_equal I18n.t('profiles.emails.errors.role_needs_verified'), flash[:alert]
+    assert_empty pending.reload.roles
+    assert user.reload.primary_email.commit?
+  end
 
   def test_destroy_email_refuses_a_role_holding_email
     user = signed_in_user('itest-email-role')
     primary = user.reload.primary_email
-    assert primary.primary? && primary.commit?, 'the seeded primary email holds every role'
 
     delete settings_path(user, "emails/#{primary.id}")
     assert_redirected_to settings_path(user, 'emails')
-    assert_includes flash[:alert], 'Before unbinding', 'a role-holding email cannot be unbound directly'
+    assert_equal I18n.t('profiles.emails.errors.remove_role_email'), flash[:alert]
     assert Email.exists?(primary.id), 'the role-holding email is never destroyed'
   end
 
   def test_destroy_email_removes_a_role_free_email
     user = signed_in_user('itest-email-free')
-    extra = user.emails.create!(email: "itest-email-free-extra-#{SecureRandom.hex(3)}@example.com",
-                                 state: :active, confirmed_at: Time.now)
+    extra = add_verified_email(user, 'free')
 
     delete settings_path(user, "emails/#{extra.id}")
     assert_redirected_to settings_path(user, 'emails')
@@ -339,27 +387,102 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
     refute Email.exists?(extra.id)
   end
 
-  # Email#confirm! (state: replacing_primary -> active): no web form can put
-  # an email in this state today (profiles#create_email always builds
-  # :pending), so the fixture builds the row directly and exercises the real
-  # confirm flow through the account-confirm endpoint.
-  def test_replacing_primary_email_confirm_replaces_the_old_primary
-    user = signed_in_user('itest-email-replace')
-    old_primary = user.reload.primary_email
-    assert old_primary.commit?, 'the seeded primary email also carries the commit role'
+  def test_confirm_without_a_token_matches_nothing
+    user = signed_in_user('itest-email-blank-token')
+    extra = add_verified_email(user, 'verified')
+    confirmed_at = extra.confirmed_at
 
-    new_email = user.emails.create!(email: "itest-email-replace-new-#{SecureRandom.hex(3)}@example.com",
-                                     state: :replacing_primary)
+    get '/login/account-confirm'
+    assert_equal I18n.t('profiles.emails.flash.invalid_confirmation'), flash[:alert]
+    assert_equal confirmed_at.to_i, extra.reload.confirmed_at.to_i, 'a verified email is not confirmed again'
+  end
 
-    get '/login/account-confirm', params: { confirmation_token: new_email.confirmation_token }
-    assert_redirected_to settings_path(user, 'emails')
-    assert_equal I18n.t('profiles.emails.flash.verified'), flash[:notice]
+  def test_confirm_verifies_a_pending_email
+    user = signed_in_user('itest-email-confirm')
+    pending = add_pending_email(user, 'confirm')
 
-    new_email.reload
-    assert new_email.active?
-    assert new_email.primary?
-    assert new_email.commit?, 'the commit role is inherited from the old primary'
-    refute Email.exists?(old_primary.id), 'the old primary email is destroyed once replaced'
-    assert_equal new_email.email, user.reload.email
+    get '/login/account-confirm', params: { confirmation_token: pending.confirmation_token }
+    assert_equal I18n.t('profiles.emails.flash.verified', email: pending.email), flash[:notice]
+    assert pending.reload.active?
+    assert_nil pending.confirmation_token
+  end
+
+  def test_an_expired_link_does_not_verify
+    user = signed_in_user('itest-email-expired')
+    pending = add_pending_email(user, 'expired')
+    pending.update_column(:confirmation_sent_at, (Devise.confirm_within + 1.hour).ago)
+
+    get '/login/account-confirm', params: { confirmation_token: pending.confirmation_token }
+    assert_equal I18n.t('profiles.emails.errors.link_expired'), flash[:alert]
+    assert Email.unscoped.find(pending.id).pending?
+  end
+
+  # Adding an address reserves nothing: the account that verifies it first gets it
+  def test_a_pending_email_does_not_block_its_owner
+    squatter = IntegrationTests::Fixtures.create_user('itest-email-squatter')
+    address  = "itest-email-owned-#{SecureRandom.hex(3)}@example.com"
+    squatted = squatter.emails.create!(email: address, state: :pending)
+
+    owner = signed_in_user('itest-email-owner')
+    post settings_path(owner, 'emails'), params: { email: address }
+    assert_equal I18n.t('profiles.emails.flash.created', email: address), flash[:notice]
+    owned = owner.emails.whole.find_by!(email: address)
+
+    get '/login/account-confirm', params: { confirmation_token: owned.confirmation_token }
+    assert owned.reload.active?
+
+    refute squatted.reload.confirm!, 'the address is taken once another account verified it'
+    assert_includes squatted.errors.full_messages, I18n.t('profiles.emails.errors.taken')
+    assert Email.unscoped.find(squatted.id).pending?
+  end
+
+  def test_resend_rotates_the_link_and_is_rate_limited
+    user = signed_in_user('itest-email-resend')
+    pending = add_pending_email(user, 'resend')
+    old_token = pending.confirmation_token
+
+    post settings_path(user, "emails/#{pending.id}/resend")
+    assert_equal I18n.t('profiles.emails.errors.resend_too_soon', seconds: Email::RESEND_INTERVAL.to_i), flash[:alert]
+
+    pending.update_column(:confirmation_sent_at, 2.minutes.ago)
+    post settings_path(user, "emails/#{pending.id}/resend")
+    assert_equal I18n.t('profiles.emails.flash.resent'), flash[:notice]
+    refute_equal old_token, pending.reload.confirmation_token, 'the old link stops working'
+
+    (Email::MAX_DAILY_SENDS - pending.daily_send_count).times do
+      Rails.cache.increment("email:send_count:#{pending.email}:#{Date.current}", 1)
+    end
+    pending.update_column(:confirmation_sent_at, 2.minutes.ago)
+    post settings_path(user, "emails/#{pending.id}/resend")
+    assert_equal I18n.t('profiles.emails.errors.daily_limit', count: Email::MAX_DAILY_SENDS), flash[:alert]
+  end
+
+  def test_mail_goes_to_the_role_addresses
+    user = IntegrationTests::Fixtures.create_user('itest-email-routes')
+    security = add_verified_email(user, 'security').tap { |email| email.assign_role!(:security) }
+    notification = add_verified_email(user, 'notification').tap { |email| email.assign_role!(:notification) }
+
+    channel = ->(key) do
+      delivery = Struct.new(:recipient, :payload).new(user.reload, {})
+      Dispatcher::Channels::Email.new(delivery).send(:addresses, Struct.new(:event_key).new(key))
+    end
+    assert_equal [ security.email ], channel.('system.ssh_key_added')
+    assert_equal [ notification.email ], channel.('system.team_created')
+    assert_equal [ notification.email ], channel.('ticket.assigned')
+
+    ActionMailer::Base.deliveries.clear
+    user.send_reset_password_instructions
+    assert_equal [ security.email ], ActionMailer::Base.deliveries.last.to, 'Devise security mail'
+  end
+
+  # restrict_push_own_commit accepts every verified address of the pusher
+  def test_commit_emails_cover_every_verified_email
+    user = IntegrationTests::Fixtures.create_user('itest-email-commit')
+    extra = add_verified_email(user, 'commit')
+    pending = add_pending_email(user, 'commit-pending')
+
+    assert_includes user.commit_emails, extra.email
+    assert_includes user.commit_emails, user.email
+    refute_includes user.commit_emails, pending.email
   end
 end

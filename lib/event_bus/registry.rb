@@ -39,10 +39,11 @@ module EventBus
       #   preference_key: the event whose notification preferences apply (default: this one);
       #                   such an event has no row of its own in the settings
       #   integrations:   false keeps the event out of team IM routes (also '*' ones)
+      #   security:       mailed to the recipient's security address, not the notification one
       def event(key, channels:, resolver:, optional: [], subject_class: nil, serializer: nil, user_subscribable: false,
-                preference_key: nil, integrations: true)
+                preference_key: nil, integrations: true, security: false)
         @events[key] = build(key, channels, optional, resolver, subject_class, serializer, user_subscribable,
-                             preference_key:, integrations:)
+                             preference_key:, integrations:, security:)
       end
 
       # webhook 'ticket.unassigned', 'ticket.deleted', ...
@@ -55,7 +56,7 @@ module EventBus
       private
 
       def build(key, channels, optional, resolver, subject_class, serializer, user_subscribable,
-                preference_key: nil, integrations: true)
+                preference_key: nil, integrations: true, security: false)
         available = (channels | optional).freeze
         locked    = (@locked & available).freeze
         preference_key ||= key
@@ -71,7 +72,8 @@ module EventBus
           user_configurable:  preference_key == key && ((available & USER_CHANNELS) - locked).any?,
           user_subscribable:,
           preference_key:,
-          integrations:
+          integrations:,
+          security:
         }.freeze
       end
     end
@@ -143,14 +145,14 @@ module EventBus
 
     # Account and security notices: the email cannot be switched off.
     define 'system', subject_class: nil, serializer: 'SystemSerializer', locked: %w[email] do
-      event 'system.ssh_key_added',               channels: %w[email],    resolver: 'SystemSshKeyAdded'
+      event 'system.ssh_key_added',               channels: %w[email],    resolver: 'SystemSshKeyAdded', security: true
       event 'system.namespace_path_changed',      channels: %w[email],    resolver: 'SystemNamespacePathChanged'
       event 'system.team_destroyed',              channels: %w[email],    resolver: 'SystemTeamDestroyed'
       event 'system.team_created',                channels: %w[email],    resolver: 'SystemTeamCreated'
       event 'system.email_binding',               channels: %w[email],    resolver: 'SystemEmailBinding'
-      event 'system.access_token_created',        channels: %w[email],    resolver: 'SystemAccessTokenCreated'
-      event 'system.oauth_app_authorized',        channels: %w[email],    resolver: 'SystemOauthAppAuthorized'
-      event 'system.user_password_reset',         channels: %w[email],    resolver: 'SystemUserPasswordReset'
+      event 'system.access_token_created',        channels: %w[email],    resolver: 'SystemAccessTokenCreated', security: true
+      event 'system.oauth_app_authorized',        channels: %w[email],    resolver: 'SystemOauthAppAuthorized', security: true
+      event 'system.user_password_reset',         channels: %w[email],    resolver: 'SystemUserPasswordReset', security: true
       event 'system.repo_moved',                  channels: %w[email],    resolver: 'SystemRepoMoved'
     end
 

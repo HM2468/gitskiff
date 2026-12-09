@@ -44,8 +44,10 @@ module Auth
       @opt[:old_email].nil? ? I18n.t('auth.email_verify.blank') : I18n.t('auth.email_verify.new_email_blank')
     end
 
+    # Only a verified address is taken: a pending one reserves nothing, or
+    # adding someone else's address would lock them out of it.
     def check_existence
-      exists = Email.whole.exists?(email: Email.normalize(@email))
+      exists = Email.exists?(email: Email.normalize(@email))
 
       if @opt[:check_exist].present?
         exists ? success : error(I18n.t('auth.email_verify.not_found'))
@@ -69,7 +71,3 @@ module Auth
     end
   end
 end
-
-# Backward-compatibility alias — Email model still calls EmailVerifyService.new(...).call.
-# Remove after that call site is updated.
-EmailVerifyService = Auth::EmailVerifyService

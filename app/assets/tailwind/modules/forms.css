@@ -271,6 +271,25 @@
   border-radius: 9999px;
 }
 
+/* A card that is one choice of a set (settings → Emails, the role cards): a
+   plain surface, washed on hover when it is a button; .selection-card-active
+   marks the chosen one. Its markup carries no color utilities. */
+.selection-card {
+  border: 1px solid var(--color-gray-200);
+  background-color: var(--color-white);
+  color: var(--color-gray-800);
+}
+button.selection-card {
+  cursor: pointer;
+}
+button.selection-card:hover {
+  background-color: var(--color-gray-50);
+}
+button.selection-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .selection-card-active {
   color: var(--app-tab-selected-fg);
   background-color: var(--app-tab-selected-bg);

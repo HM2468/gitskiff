@@ -34,12 +34,22 @@ module Dispatcher
       attr_reader :delivery
 
       # system.email_binding goes to the address being bound / unbound (and the
-      # account's primary address), as listed by Email#send_email_notify;
-      # every other event goes to the recipient
+      # account's security address), as listed by Email#send_email_notify;
+      # security events go to the recipient's security address, every other
+      # event to the notification address (the email roles, Email)
       def addresses(event)
-        return unless event.event_key == 'system.email_binding'
+        if event.event_key == 'system.email_binding'
+          return Array(delivery.payload.dig('metadata', 'email_addresses')).presence
+        end
 
-        Array(delivery.payload.dig('metadata', 'email_addresses')).presence
+        recipient = delivery.recipient
+        return unless recipient.respond_to?(:notification_email_address)
+
+        if EventBus::Registry.fetch(event.event_key)&.dig(:security)
+          [ recipient.security_email_address ]
+        else
+          [ recipient.notification_email_address ]
+        end
       end
 
       # Mails about one ticket / pull request share a thread, comments join the

@@ -7,7 +7,7 @@
 <div class="border border-gray-200 rounded-lg p-6 mb-6">
   <div class="flex items-start justify-between gap-6">
     <div class="min-w-0 flex-1">
-      <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('profiles.emails.addresses') %></h3>
+      <h3 class="section-title mb-1"><%= t('profiles.emails.addresses') %></h3>
       <p class="text-sm text-gray-500"><%= t('profiles.emails.limit_hint', count: email_limit) %></p>
     </div>
     <span class="text-xs font-medium text-gray-500 bg-gray-100 rounded-full px-2.5 py-1">
@@ -16,81 +16,94 @@
   </div>
 
   <% if email_count < email_limit %>
-    <%= form_with url: profile_create_email_path(namespace: current_user.username), method: :post, data: { turbo: false }, class: "mt-5" do |f| %>
+    <%= form_with url: profile_create_email_path(namespace: current_user.username), method: :post, class: "mt-5" do |f| %>
       <div class="flex items-end gap-3 max-w-xl">
         <div class="flex-1">
-          <%= ui_input(:email, f: f, type: :email, label: t('profiles.emails.add_label'), placeholder: "name@example.com",
-                extra_class: "form-input-borderless") %>
+          <%= ui_input(:email, f: f, type: :email, label: t('profiles.emails.add_label'), placeholder: "name@example.com") %>
         </div>
         <%= ui_button t('profiles.emails.add'), variant: :primary, type: :submit %>
       </div>
     <% end %>
   <% else %>
-    <div class="mt-5 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-      <%= t('profiles.emails.limit_reached') %>
-    </div>
+    <%= render 'shared/info_banner', message: t('profiles.emails.limit_reached'), full_width: true, extra_class: 'mt-5' %>
   <% end %>
 </div>
 
 <div class="space-y-3">
   <% @emails.each do |email| %>
-    <% active = email.active? || email.imported? %>
+    <% roles = email.roles %>
     <div class="border border-gray-200 rounded-lg p-5">
-      <div class="flex items-start justify-between gap-4">
+      <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-medium text-gray-900"><%= email.email %></span>
-            <% if active %>
+            <% if email.verified? %>
               <span class="text-xs font-medium text-green-700 bg-green-50 border border-green-200 rounded-full px-2 py-0.5"><%= t('profiles.emails.verified') %></span>
             <% else %>
               <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5"><%= t('profiles.emails.pending') %></span>
             <% end %>
           </div>
-          <% unless active %>
-            <p class="text-sm text-gray-500 mt-1"><%= t('profiles.emails.verify_hint') %></p>
+          <% unless email.verified? %>
+            <p class="text-sm text-gray-500 mt-1">
+              <%= email.confirmation_expired? ? t('profiles.emails.link_expired_hint')
+                                              : t('profiles.emails.verify_hint', count: Devise.confirm_within.in_days.to_i) %>
+            </p>
           <% end %>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <% unless active %>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <% unless email.verified? %>
             <%= button_to t('profiles.emails.resend'),
                   profile_resend_email_path(namespace: current_user.username, id: email.id),
-                  method: :post,
-                  form: { data: { turbo: false } },
-                  class: "text-sm text-gray-600 hover:text-gray-900" %>
+                  method: :post, class: ui_button_class(:outline, size: :sm) %>
           <% end %>
-          <%= button_to t('profiles.emails.remove'),
-                profile_destroy_email_path(namespace: current_user.username, id: email.id),
-                method: :delete,
-                form: { data: { turbo_confirm: t('profiles.emails.confirm_remove_html', email: email.email) } },
-                class: "text-sm text-red-600 hover:text-red-700" %>
+          <% if roles.empty? %>
+            <%= button_to t('profiles.emails.remove'),
+                  profile_destroy_email_path(namespace: current_user.username, id: email.id),
+                  method: :delete,
+                  form: { data: { turbo_confirm: t('profiles.emails.confirm_remove_html', email: email.email) } },
+                  class: ui_button_class(:"danger-outline", size: :sm) %>
+          <% else %>
+            <%# A role-holding address cannot be removed: its roles move first %>
+            <span class="tooltip-wrap">
+              <%= ui_button t('profiles.emails.remove'), variant: :"danger-outline", size: :sm, disabled: true %>
+              <span class="tooltip-tip tooltip-tip--left"><%= t('profiles.emails.remove_role_email_hint') %></span>
+            </span>
+          <% end %>
         </div>
       </div>
 
-      <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-        <% %w[primary commit security notification].each do |role| %>
-          <% enabled = email.public_send("#{role}?") %>
-          <div class="rounded-md border <%= enabled ? 'selection-card-active' : 'border-gray-200 bg-white' %> p-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <p class="break-words text-sm font-medium <%= enabled ? 'text-inherit' : 'text-gray-800' %>"><%= t("profiles.emails.roles.#{role}.label") %></p>
-                <p class="break-words text-xs text-gray-500 mt-0.5"><%= t("profiles.emails.roles.#{role}.hint") %></p>
-              </div>
-              <% if enabled %>
-                <span class="text-xs font-medium text-inherit shrink-0"><%= t('profiles.emails.current') %></span>
-              <% elsif active %>
-                <%= button_to t('profiles.emails.use'),
-                      profile_update_email_role_path(namespace: current_user.username, id: email.id, role: role),
-                      method: :put,
-                      form: { data: { turbo: false } },
-                      class: "text-xs font-medium text-(--color-primary) hover:text-(--color-primary-hover)" %>
-              <% else %>
-                <span class="text-xs text-gray-400 shrink-0"><%= t('profiles.emails.locked') %></span>
+      <% if email.verified? %>
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          <% Email::EMAIL_ROLES.each do |role| %>
+            <% card = capture do %>
+              <span class="flex items-start justify-between gap-3">
+                <span class="min-w-0 flex-1">
+                  <span class="block break-words text-sm font-medium"><%= t("profiles.emails.roles.#{role}.label") %></span>
+                  <span class="block break-words text-xs text-gray-500 mt-0.5"><%= t("profiles.emails.roles.#{role}.hint") %></span>
+                </span>
+                <span class="text-xs font-medium shrink-0">
+                  <%= roles.include?(role) ? t('profiles.emails.current') : t('profiles.emails.use') %>
+                </span>
+              </span>
+            <% end %>
+            <% if roles.include?(role) %>
+              <div class="selection-card selection-card-active rounded-md p-3"><%= card %></div>
+            <% else %>
+              <%# The whole card moves the role here; the primary address is the
+                  account's, so moving it asks first %>
+              <%= button_to profile_update_email_role_path(namespace: current_user.username, id: email.id, role:),
+                    method: :put,
+                    form: { class: 'contents',
+                            data: (role == :primary ? { turbo_confirm: t('profiles.emails.confirm_primary_html', email: email.email) } : {}) },
+                    class: 'selection-card w-full text-left rounded-md p-3',
+                    aria: { label: t('profiles.emails.assign_label', role: t("profiles.emails.roles.#{role}.label"), email: email.email) } do %>
+                <%= card %>
               <% end %>
-            </div>
-          </div>
-        <% end %>
-      </div>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
     </div>
   <% end %>
 </div>

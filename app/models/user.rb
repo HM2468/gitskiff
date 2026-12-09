@@ -411,16 +411,18 @@ class User < ActiveRecord::Base
     emails.commit.first
   end
 
-  def security_emails
-    emails.security
-  end
-
-  def notification_emails
-    emails.notification
-  end
-
   def primary_email_address
     primary_email&.email || email
+  end
+
+  # Password and security mail (Devise, the security system notices)
+  def security_email_address
+    emails.security.first&.email || primary_email_address
+  end
+
+  # Every other notification mail
+  def notification_email_address
+    emails.notification.first&.email || primary_email_address
   end
 
   def commit_email_address
@@ -439,9 +441,11 @@ class User < ActiveRecord::Base
     emails.where.not(confirmed_at: nil).exists?(email: normalized_email)
   end
 
+  # The addresses this user's own commits may carry: every verified one, not
+  # only the commit role's (that one only authors web commits)
   # @return Array<String>
   def commit_emails
-    emails.commit.pluck(:email).append(virtual_email).uniq
+    all_emails.append(virtual_email).uniq
   end
 
   def reload_namespace
@@ -714,6 +718,18 @@ class User < ActiveRecord::Base
 
   def cancellation_notify(opts = {})
     send_devise_notification(:cancellation_notify, opts)
+  end
+
+  # Devise mails about the password and the lock go to the security address;
+  # confirmation instructions stay on the address being confirmed.
+  SECURITY_MAILS = %i[reset_password_instructions password_change unlock_instructions].freeze
+
+  def send_devise_notification(notification, *args)
+    if SECURITY_MAILS.include?(notification)
+      opts = args.extract_options!
+      args << opts.merge(to: security_email_address)
+    end
+    super
   end
 
   private

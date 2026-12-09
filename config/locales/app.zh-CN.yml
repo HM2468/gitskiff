@@ -515,6 +515,7 @@ zh-CN:
     back: 返回
     cancel: 取消
     change_avatar: 更换头像
+    clear_member_filter: 清除%{filter}筛选
     clear_search: 清除搜索
     confirm: 确认
     copied: 已复制
@@ -558,7 +559,6 @@ zh-CN:
       aria_label: 分页
     resize_sidebar: 拖拽调整宽度；双击恢复默认
     retry: 重试
-    clear_member_filter: 清除%{filter}筛选
     review_by_me: 待我审查
     save: 保存
     sprints_select:
@@ -1301,40 +1301,56 @@ zh-CN:
       add: 添加
       add_label: 添加邮箱
       addresses: 邮箱地址
+      assign_label: 将 %{email} 设为%{role}
+      confirm_primary_html: 确定将 <em><strong>%{email}</strong></em> 设为主邮箱吗？它将成为账号的邮箱地址。
       confirm_remove_html: 确定要移除邮箱 <em><strong>%{email}</strong></em> 吗？
       current: 当前
+      errors:
+        already_added: 该邮箱已在你的账号中。
+        already_verified: 该邮箱已验证。
+        daily_limit: 每个地址每天最多发送 %{count} 封验证邮件，请明天再试。
+        immutable: 邮箱地址添加后不能修改。
+        link_expired: 验证链接已过期，请重新发送验证邮件获取新链接。
+        remove_role_email: 请先将此邮箱的用途转移到其他邮箱，再移除。
+        resend_too_soon: 请等待 %{seconds} 秒后再发送验证邮件。
+        role_needs_verified: 请先验证此邮箱，再为其分配用途。
+        role_taken: 已有其他邮箱是%{role}。
+        taken: 该邮箱已被其他账号验证。
       flash:
-        created: 验证邮件已发送，请完成验证后再使用该邮箱。
+        created: 验证邮件已发送到「%{email}」，请完成验证后再使用该邮箱。
         invalid_confirmation: 邮箱验证链接无效。
         removed: 邮箱已移除。
         resent: 验证邮件已重新发送。
         role_update_failed: 邮箱设置更新失败。
-        role_updated: 邮箱设置已更新。
-        verified: 邮箱验证成功。
+        role_updated: "%{role}已改为「%{email}」。"
+        verified: "「%{email}」验证成功。"
         verify_failed: 邮箱验证失败。
-      limit_hint: 最多可添加 %{count} 个邮箱地址，每个地址可承担一个或多个用途。
+      limit_hint: 最多可添加 %{count} 个邮箱地址。每种用途由一个已验证的邮箱承担，点击用途卡片即可转移到该邮箱。
       limit_reached: 邮箱数量已达上限。
-      locked: 不可用
+      link_expired_hint: 验证链接已过期，请重新发送验证邮件获取新链接。
       pending: 待验证
       remove: 移除
+      remove_role_email_hint: 请先将此邮箱的用途转移到其他邮箱，再移除。
       resend: 重新发送
       roles:
         commit:
-          hint: 用于网页端 Git 提交
+          hint: 网页端提交的作者邮箱
           label: 提交邮箱
         notification:
-          hint: 接收产品通知
+          hint: 接收通知
           label: 通知邮箱
         primary:
-          hint: 账号默认邮箱
+          hint: 账号的邮箱地址
           label: 主邮箱
         security:
-          hint: 接收密码与安全相关消息
+          hint: 接收密码与安全相关邮件
           label: 安全邮箱
       title: 邮箱
       use: 使用
       verified: 已验证
-      verify_hint: 请先验证此邮箱，才能为其分配账号用途。
+      verify_hint:
+        one: 请打开验证邮件中的链接完成验证，链接 %{count} 天内有效。
+        other: 请打开验证邮件中的链接完成验证，链接 %{count} 天内有效。
     initial_branch:
       default_title: 默认初始分支
       description: 在个人命名空间下新建仓库时，将使用此分支名作为默认分支。
@@ -2008,6 +2024,8 @@ zh-CN:
         confirm_delete_comment: 确定要删除这条评论吗？
         convert_draft: 转为草稿
         description_update_success: 合并请求描述已更新。
+        diff_directory_failed: 文件目录加载失败，请刷新页面重试。
+        diff_file_limited: "%{path} 的变更超出网页预览上限，请在本地用 Git 查看该文件。"
         hidden_context_lines: 还有 %{count} 行
         load_earlier: 加载更多
         mark_ready: 准备就绪
@@ -2030,8 +2048,6 @@ zh-CN:
         merge_success: 合并请求合并成功。
         no_comments: 暂无评论。
         no_description: 暂无描述。
-        diff_file_limited: "%{path} 的变更超出网页预览上限，请在本地用 Git 查看该文件。"
-        diff_directory_failed: "文件目录加载失败，请刷新页面重试。"
         opened_by_html: "%{user} 创建于 %{time}"
         outdated: 已过期
         reopen: 重新打开

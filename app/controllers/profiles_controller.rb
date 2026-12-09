@@ -89,22 +89,23 @@ class ProfilesController < ApplicationController
     email = current_user.emails.build(email: params[:email], state: :pending)
 
     if email.save
-      flash[:notice] = t('profiles.emails.flash.created')
+      flash[:notice] = t('profiles.emails.flash.created', email: email.email)
     else
       flash[:alert] = email.errors.full_messages.to_sentence
     end
 
-    redirect_to profile_emails_path(namespace: current_user.username)
+    redirect_to profile_emails_path(namespace: current_user.username), status: :see_other
   end
 
   def update_email_role
-    if @email.public_send("open_#{email_role}")
-      flash[:notice] = t('profiles.emails.flash.role_updated')
+    if @email.assign_role!(email_role)
+      flash[:notice] = t('profiles.emails.flash.role_updated',
+                         role: t("profiles.emails.roles.#{email_role}.label"), email: @email.email)
     else
       flash[:alert] = @email.errors.full_messages.to_sentence.presence || t('profiles.emails.flash.role_update_failed')
     end
 
-    redirect_to profile_emails_path(namespace: current_user.username)
+    redirect_to profile_emails_path(namespace: current_user.username), status: :see_other
   end
 
   def resend_email
@@ -114,7 +115,7 @@ class ProfilesController < ApplicationController
       flash[:alert] = @email.errors.full_messages.to_sentence
     end
 
-    redirect_to profile_emails_path(namespace: current_user.username)
+    redirect_to profile_emails_path(namespace: current_user.username), status: :see_other
   end
 
   def destroy_email
@@ -160,17 +161,18 @@ class ProfilesController < ApplicationController
   end
 
   def account_confirm
-    email = current_user.emails.whole.find_by(confirmation_token: params[:confirmation_token])
+    token = params[:confirmation_token].presence
+    email = token && current_user.emails.whole.find_by(confirmation_token: token)
 
     if email.blank?
       flash[:alert] = t('profiles.emails.flash.invalid_confirmation')
     elsif email.confirm!
-      flash[:notice] = t('profiles.emails.flash.verified')
+      flash[:notice] = t('profiles.emails.flash.verified', email: email.email)
     else
       flash[:alert] = email.errors.full_messages.to_sentence.presence || t('profiles.emails.flash.verify_failed')
     end
 
-    redirect_to profile_emails_path(namespace: current_user.username)
+    redirect_to profile_emails_path(namespace: current_user.username), status: :see_other
   end
 
   private
@@ -192,6 +194,6 @@ class ProfilesController < ApplicationController
   end
 
   def email_role
-    params[:role].to_s.presence_in(%w[primary commit security notification]) || raise(ActiveRecord::RecordNotFound)
+    params[:role].to_s.presence_in(Email::EMAIL_ROLES.map(&:to_s)) || raise(ActiveRecord::RecordNotFound)
   end
 end

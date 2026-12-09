@@ -24,24 +24,36 @@
 #  uq_emails_user_security       (user_id) UNIQUE WHERE (((bits & 4) <> 0) AND ((state)::text = ANY ((ARRAY['active'::character varying, 'imported'::character varying])::text[])))
 #
 
+# One address of a user. A pending address proves itself through the link of
+# its verification mail; only verified addresses (active, or imported for the
+# signup address) can log in, hold roles or block the address for others.
+# Each role is held by exactly one verified address (the uq_emails_user_*
+# indexes) and moves on its own: primary is the account address, commit the
+# author of web commits, security receives password and security mail,
+# notification the product notifications.
 class Email < ActiveRecord::Base
   include Bitfields
 
-  enum :state, { pending: 'pending', active: 'active', imported: 'imported', replacing_primary: 'replacing_primary' }
+  enum :state, { pending: 'pending', active: 'active', imported: 'imported' }
   bitfield :bits, 1 => :primary, 2 => :commit, 4 => :security, 8 => :notification
 
-  # Default bits for a newly imported email: all roles enabled (1|2|4|8).
-  INIT_BITS   = 0xF
-  EMAIL_ROLES = %i[ primary commit security notification ].freeze
+  # The first address of a new account holds every role (1|2|4|8).
+  INIT_BITS    = 0xF
+  EMAIL_ROLES  = %i[ primary commit security notification ].freeze
   MAX_PER_USER = 4
+  # Verification mails per address and day (adding plus resending), and the
+  # pause between two of them: the address may belong to someone else.
+  MAX_DAILY_SENDS = 5
+  RESEND_INTERVAL = 1.minute
 
   VIRTUAL       = '@noreply.gitskiff.com'.freeze
   ACTIVE_STATES = [ states[:active], states[:imported] ].freeze
 
   before_validation :normalize_email, on: :create
 
-  validates :user_id, presence: true, uniqueness: { scope: :email }, on: :create
-  validate  :limit_email_count, :validate_email_address, on: :create
+  validates :user_id, presence: true
+  validate  :validate_not_added, :limit_email_count, :validate_email_address, on: :create
+  validate  :limit_daily_sends, on: :create, if: :pending?
   validate  :validate_immutable_attributes, on: :update
   validate  :validate_role_state
   validate  :validate_unique_roles
@@ -49,167 +61,148 @@ class Email < ActiveRecord::Base
   belongs_to :user, inverse_of: :emails
 
   after_commit   :send_email_notify, :update_invalid_gpg_signatures
-  before_destroy :prevent_role_email_destroy
+  before_destroy :prevent_role_email_destroy, prepend: true
   before_update  :sync_primary_email_cache, :replace_user_virtual_email
   after_update   :sync_confirmed_user
   before_create  :init_confirmation_attributes
-  after_create   :add_today_count
+  after_create   :record_send, if: :pending?
 
-  scope :whole,          -> { unscope(where: :state).where(state: states.values) }
-  scope :without_state,  ->(*s) { unscope(where: :state).where.not(state: s.flatten.map { |st| states[st.to_s] }) }
-  scope :active_email, ->(email) { unscope(where: :state).where(email: normalize(email), state: states[:active]) }
+  scope :whole,         -> { unscope(where: :state).where(state: states.values) }
+  scope :without_state, ->(*s) { unscope(where: :state).where.not(state: s.flatten.map { |st| states[st.to_s] }) }
   default_scope { where(state: ACTIVE_STATES) }
 
   # bitfields gem generates: primary?, commit?, security?, notification? predicates,
   # primary=/commit=/security=/notification= setters, and
   # Email.primary / .commit / .security / .notification scopes.
 
-  # Setting primary also enables security + notification (and vice versa when clearing).
-  def set_primary(bool)
-    self.primary      = bool
-    self.security     = bool
-    self.notification = bool
-  end
-
-  def open_primary
-    open_roles!(:primary, :security, :notification)
-  end
-
-  def open_commit
-    open_roles!(:commit)
-  end
-
-  def open_security
-    open_roles!(:security)
-  end
-
-  def open_notification
-    open_roles!(:notification)
-  end
-
-  def close_primary!
-    close_roles!(:primary, :security, :notification)
-  end
-
-  def close_commit!
-    close_roles!(:commit)
-  end
-
-  def close_security!
-    close_roles!(:security)
-  end
-
-  def close_notification!
-    close_roles!(:notification)
-  end
-
-  # Public instance methods
-
-  def initialize(*args, &block)
-    @skip_send_confirmation_email = false
-    super
-  end
-
   def self.find_active_by_email(email)
     find_by(state: ACTIVE_STATES, email: normalize(email))
-  end
-
-  def self.display_email(email)
-    return email if email.blank?
-
-    prefix, separator, suffix = email.to_s.partition('@')
-    return email if separator.blank?
-
-    keep = [ prefix.size - 1, 4 ].min
-    "#{prefix[0, keep]}#{'*' * (prefix.size - keep)}@#{suffix}"
   end
 
   def self.normalize(email)
     email.to_s.strip.downcase
   end
 
-  def resend_email
-    if self.class.unscoped.active_email(email).exists?
-      errors.add(:email, 'This email is already linked')
-      false
-    else
-      @skip_send_confirmation_email = false
-      update_attribute(:confirmation_sent_at, Time.current)
-    end
+  def verified?
+    active? || imported?
   end
 
-  def confirm!
+  def roles
+    EMAIL_ROLES.select { |role| public_send("#{role}?") }
+  end
+
+  # Moves one role to this address; the address that held it gives it up.
+  # False (with errors) when this address cannot hold roles.
+  def assign_role!(role)
+    role = normalize_role(role)
+
     self.class.transaction do
-      is_replacing_primary = replacing_primary?
-      old_primary = user.primary_email if is_replacing_primary
-      inherit_commit = old_primary&.commit?
-
-      update!(state: :active, confirmed_at: Time.current.utc, confirmation_token: nil)
-
-      if is_replacing_primary
-        old_primary&.close_primary!
-        old_primary&.close_commit! if inherit_commit
-
-        set_primary(true)
-        self.commit = true if inherit_commit
-        save!
-
-        old_primary&.reload&.destroy!
-      end
+      sibling_emails.public_send(role).find_each { |email| email.release_role!(role) }
+      public_send("#{role}=", true)
+      save!
     end
     true
-  rescue => ex
-    Gitskiff::AppLogger.error "#{self.class.name}##{__method__}; #{ex.class}: #{ex.message}"
+  rescue ActiveRecord::RecordInvalid
     false
+  end
+
+  # A new link for a pending address: the old one stops working and the
+  # validity starts again. Limited per address, see MAX_DAILY_SENDS.
+  def resend_email
+    return fail_with(:already_verified) unless pending?
+    return fail_with(:taken) if taken_by_another_user?
+    return fail_with(:resend_too_soon, seconds: RESEND_INTERVAL.to_i) if confirmation_sent_at&.after?(RESEND_INTERVAL.ago)
+    return fail_with(:daily_limit, count: MAX_DAILY_SENDS) if daily_send_count >= MAX_DAILY_SENDS
+
+    self.confirmation_token   = SecureRandom.urlsafe_base64
+    self.confirmation_sent_at = Time.current
+    save.tap { |saved| record_send if saved }
+  end
+
+  # Verifies the address. A pending address needs a link that has not
+  # expired, and the address must not have been verified by another account
+  # meanwhile (adding an address does not reserve it).
+  def confirm!
+    return fail_with(:link_expired) if confirmation_expired?
+    return fail_with(:taken) if taken_by_another_user?
+
+    update(state: :active, confirmed_at: Time.current, confirmation_token: nil)
+  end
+
+  def confirmation_expired?
+    pending? && confirmation_sent_at.present? && confirmation_sent_at.before?(Devise.confirm_within.ago)
   end
 
   def skip_send_confirmation_email(bool)
     @skip_send_confirmation_email = !!bool
   end
 
-  def add_today_count
-    Rails.cache.increment(redis_key)
+  def daily_send_count
+    Rails.cache.read(send_count_key, raw: true).to_i
   end
 
-  def get_today_count
-    Rails.cache.read(redis_key, raw: true).to_i
-  end
+  protected
 
-  def redis_key
-    "email:send_count:#{email}:#{Date.current}"
+  # Called on the sibling that held a role (assign_role!), so not private
+  def release_role!(role)
+    public_send("#{role}=", false)
+    update_column(:bits, bits)
   end
 
   private
+
+  def fail_with(key, **options)
+    errors.add(:base, I18n.t("profiles.emails.errors.#{key}", **options))
+    false
+  end
+
+  def taken_by_another_user?
+    self.class.where(email:).where.not(user_id:).exists?
+  end
+
+  def record_send
+    Rails.cache.increment(send_count_key, 1, expires_in: 1.day)
+  end
+
+  def send_count_key
+    "email:send_count:#{email}:#{Date.current}"
+  end
 
   def normalize_email
     self.email = self.class.normalize(email)
   end
 
-  def limit_email_count
-    if user.emails.whole.size >= MAX_PER_USER
-      errors.add(:email, 'Email limit has been reached')
-    end
+  def validate_not_added
+    errors.add(:base, I18n.t('profiles.emails.errors.already_added')) if user&.emails&.whole&.exists?(email:)
+  end
 
-    if replacing_primary? && user.emails.where(state: :replacing_primary).exists?
-      errors.add(:email, 'Replacement email already exists')
-    end
+  def limit_email_count
+    return unless user && user.emails.whole.count >= MAX_PER_USER
+
+    errors.add(:base, I18n.t('profiles.emails.limit_reached'))
   end
 
   def validate_email_address
     result = Auth::EmailVerifyService.new(email).call
-    errors.add(:email, result.message) if result.error?
+    errors.add(:base, result.message) if result.error?
+  end
+
+  def limit_daily_sends
+    return if daily_send_count < MAX_DAILY_SENDS
+
+    errors.add(:base, I18n.t('profiles.emails.errors.daily_limit', count: MAX_DAILY_SENDS))
   end
 
   def validate_immutable_attributes
-    errors.add(:base,  'Cannot modify sensitive properties') if user_id_changed? || email_changed?
-    errors.add(:state, 'Cannot revert an active email to pending') if state_changed? && pending?
+    errors.add(:base, I18n.t('profiles.emails.errors.immutable')) if user_id_changed? || email_changed?
+    errors.add(:base, I18n.t('profiles.emails.errors.immutable')) if state_changed? && pending?
   end
 
   def validate_role_state
     return if bits.to_i.zero?
-    return if active? || imported? || user&.virtual_email?
+    return if verified? || user&.virtual_email?
 
-    errors.add(:bits, 'can only be assigned to active emails')
+    errors.add(:base, I18n.t('profiles.emails.errors.role_needs_verified'))
   end
 
   def validate_unique_roles
@@ -219,12 +212,12 @@ class Email < ActiveRecord::Base
       next unless public_send("#{role}?")
       next unless sibling_emails.public_send(role).exists?
 
-      errors.add(:bits, "#{role} email already exists")
+      errors.add(:base, I18n.t('profiles.emails.errors.role_taken', role: I18n.t("profiles.emails.roles.#{role}.label")))
     end
   end
 
   def init_confirmation_attributes
-    return if active? || imported?
+    return if verified?
 
     self.confirmation_token   = SecureRandom.urlsafe_base64
     self.confirmation_sent_at = Time.current
@@ -240,7 +233,7 @@ class Email < ActiveRecord::Base
 
     addresses = case action
                 when 'binding_email'                then [ email ]
-                when 'bound_email', 'unbound_email' then [ email, owner.email ].uniq
+                when 'bound_email', 'unbound_email' then [ email, owner.security_email_address ].uniq
                 end
 
     EventBus.publish(
@@ -257,7 +250,7 @@ class Email < ActiveRecord::Base
   end
 
   def derive_notify_action
-    if previous_changes.key?('confirmation_sent_at') && !active? && !@skip_send_confirmation_email
+    if previous_changes.key?('confirmation_sent_at') && !verified? && !@skip_send_confirmation_email
       'binding_email'
     elsif previous_changes.key?('confirmed_at')
       'bound_email'
@@ -277,10 +270,10 @@ class Email < ActiveRecord::Base
   end
 
   def prevent_role_email_destroy
-    return unless primary? || commit? || security? || notification?
+    return if roles.empty?
 
-    errors.add(:email, 'Before unbinding, please transfer the functionality of this email')
-    raise ActiveRecord::Rollback
+    errors.add(:base, I18n.t('profiles.emails.errors.remove_role_email'))
+    throw :abort
   end
 
   def update_invalid_gpg_signatures
@@ -296,44 +289,9 @@ class Email < ActiveRecord::Base
     user.update_column(:email, email)
   end
 
-  def open_roles!(*roles)
-    normalized_roles = normalize_roles(roles)
-
-    self.class.transaction do
-      close_roles_on_siblings!(normalized_roles)
-      normalized_roles.each { |role| public_send("#{role}=", true) }
-      save!
-    end
-
-    true
-  rescue ActiveRecord::RecordInvalid
-    # errors stay on the record for the caller (e.g. a role on a pending email)
-    false
-  end
-
-  def close_roles!(*roles)
-    normalized_roles = normalize_roles(roles)
-    return true if normalized_roles.none? { |role| public_send("#{role}?") }
-
-    normalized_roles.each { |role| public_send("#{role}=", false) }
-    update_column(:bits, bits)
-    true
-  end
-  # Called on sibling emails (close_roles_on_siblings!), so not private
-  protected :close_roles!
-
-  def close_roles_on_siblings!(roles)
-    roles.each do |role|
-      sibling_emails.public_send(role).find_each do |email|
-        email.close_roles!(role)
-      end
-    end
-  end
-
-  def normalize_roles(roles)
-    roles.flatten.map(&:to_sym).tap do |normalized_roles|
-      unknown_roles = normalized_roles - EMAIL_ROLES
-      raise ArgumentError, "Unknown email roles: #{unknown_roles.join(', ')}" if unknown_roles.present?
+  def normalize_role(role)
+    role.to_sym.tap do |normalized|
+      raise ArgumentError, "Unknown email role: #{role}" unless EMAIL_ROLES.include?(normalized)
     end
   end
 

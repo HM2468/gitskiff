@@ -591,6 +591,7 @@ en:
     back: Back
     cancel: Cancel
     change_avatar: Change avatar
+    clear_member_filter: Clear %{filter} filter
     clear_search: Clear search
     confirm: OK
     copied: Copied
@@ -634,7 +635,6 @@ en:
       aria_label: Pagination
     resize_sidebar: Drag to resize; double-click to reset
     retry: Retry
-    clear_member_filter: Clear %{filter} filter
     review_by_me: Review requested
     save: Save
     sprints_select:
@@ -1416,41 +1416,67 @@ en:
       add: Add
       add_label: Add email
       addresses: Email addresses
+      assign_label: Use %{email} as the %{role} email
+      confirm_primary_html: Make <em><strong>%{email}</strong></em> your primary email?
+        It becomes your account's address.
       confirm_remove_html: Are you sure you want to remove <em><strong>%{email}</strong></em>?
       current: Current
+      errors:
+        already_added: This email is already on your account.
+        already_verified: This email is already verified.
+        daily_limit: At most %{count} verification emails can be sent to an address
+          per day. Try again tomorrow.
+        immutable: An email address cannot be changed once added.
+        link_expired: The verification link has expired. Resend the verification email
+          to get a new one.
+        remove_role_email: Move this email's roles to another email before removing
+          it.
+        resend_too_soon: Wait %{seconds} seconds before sending another verification
+          email.
+        role_needs_verified: Verify this email before using it for a role.
+        role_taken: Another email already has the %{role} role.
+        taken: This email has been verified by another account.
       flash:
-        created: Verification email sent. Please verify it before using this address.
+        created: Verification email sent to “%{email}”. Verify it before using this
+          address.
         invalid_confirmation: Invalid email confirmation link.
         removed: Email removed.
         resent: Verification email resent.
         role_update_failed: Unable to update email settings.
-        role_updated: Email settings updated.
-        verified: Email verified.
+        role_updated: "%{role} email set to “%{email}”."
+        verified: "“%{email}” verified."
         verify_failed: Unable to verify email.
-      limit_hint: Add up to %{count} email addresses. Each address can be used for
-        one or more roles.
+      limit_hint: Add up to %{count} email addresses. Each role is held by one verified
+        address; click a role card to move it there.
       limit_reached: You have reached the email limit.
-      locked: Locked
+      link_expired_hint: The verification link has expired. Resend the verification
+        email to get a new one.
       pending: Pending
       remove: Remove
+      remove_role_email_hint: Move this email's roles to another email before removing
+        it.
       resend: Resend
       roles:
         commit:
-          hint: Used for web Git commits
+          hint: Author of commits made on the web
           label: Commit
         notification:
-          hint: Product notifications
+          hint: Receives notifications
           label: Notification
         primary:
-          hint: Default account email
+          hint: Your account's address
           label: Primary
         security:
-          hint: Password and security messages
+          hint: Receives password and security emails
           label: Security
       title: Emails
       use: Use
       verified: Verified
-      verify_hint: Verify this email before assigning it to account roles.
+      verify_hint:
+        one: Open the link in the verification email to verify this address. The link
+          is valid for %{count} day.
+        other: Open the link in the verification email to verify this address. The
+          link is valid for %{count} days.
     initial_branch:
       default_title: Default initial branch
       description: This branch name will be used as the default branch when you create
@@ -2196,6 +2222,10 @@ en:
         confirm_delete_comment: Are you sure you want to delete this comment?
         convert_draft: Convert to draft
         description_update_success: Pull request description updated.
+        diff_directory_failed: The file list could not be loaded. Reload the page
+          to try again.
+        diff_file_limited: The change to %{path} exceeds the web preview limit. Use
+          Git locally to review this file.
         hidden_context_lines:
           one: "+%{count} line"
           other: "+%{count} lines"
@@ -2223,8 +2253,6 @@ en:
         merge_success: Pull request merged successfully.
         no_comments: No comments yet.
         no_description: No description provided.
-        diff_file_limited: "The change to %{path} exceeds the web preview limit. Use Git locally to review this file."
-        diff_directory_failed: "The file list could not be loaded. Reload the page to try again."
         opened_by_html: "%{user} opened %{time}"
         outdated: Outdated
         reopen: Reopen

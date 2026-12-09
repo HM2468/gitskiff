@@ -150,7 +150,7 @@ define 'system', subject_class: nil, serializer: 'SystemSerializer', locked: %w[
 - `channels:` — enabled by default; `optional:` — off by default, users may opt in; `locked:` (per category) — user channels that cannot be switched off.
 - `webhook *keys` — webhook-only events (resolver `WebhookOnly`, the category's serializer).
 - `user_subscribable: true` — the event may be picked by custom webhooks.
-- `preference_key: '<event>'` — notification preferences (and the one-click unsubscribe) of that other event govern this one; the event has no row of its own in the settings matrix (`user_configurable` false). `integrations: false` — no team IM routes, `*` ones included.
+- `preference_key: '<event>'` — notification preferences (and the one-click unsubscribe) of that other event govern this one; the event has no row of its own in the settings matrix (`user_configurable` false). `integrations: false` — no team IM routes, `*` ones included. `security: true` — the email goes to the recipient's security address instead of the notification one (see Email below).
 - Per event: `category`, `i18n_key` (`event_bus.events.<key>`), `subject_class`, `resolver`, `serializer`, `default_channels`, `available_channels` (= channels ∪ optional), `locked_channels`, `user_configurable`, `user_subscribable`, `preference_key`, `integrations`.
 - Queries: `fetch!` / `fetch`, `preference_key`, `label`, `category_label`, `locked?`, `user_channels_for`, `user_configurable_keys`, `user_subscribable_keys`, `all_webhook_keys`, `grouped_for_ui(kind:)`, `USER_CHANNELS` (`database email`).
 
@@ -176,7 +176,7 @@ D = inbox, E = email, W = webhook; `E?` optional, `E🔒` locked; "−actor" = t
 | | `push_code`, `push_tag`, `comment` | W | – |
 | sprint | `created`, `started`, `finished` | W | – |
 | team | `member_added`, `member_removed`, `member_changed`, `member_role_changed` | D E | the affected member |
-| system | `ssh_key_added`, `namespace_path_changed`, `team_created`, `team_destroyed`, `email_binding`, `access_token_created`, `oauth_app_authorized`, `user_password_reset`, `repo_moved` | E🔒 | the account (team events: owners); actor **not** excluded. `email_binding` mails `metadata['email_addresses']` instead of the account address: the new address gets the confirmation link, bound / unbound notices go to that address and the primary one |
+| system | `ssh_key_added`, `namespace_path_changed`, `team_created`, `team_destroyed`, `email_binding`, `access_token_created`, `oauth_app_authorized`, `user_password_reset`, `repo_moved` | E🔒 | the account (team events: owners); actor **not** excluded. `email_binding` mails `metadata['email_addresses']` instead of the account address: the new address gets the confirmation link, bound / unbound notices go to that address and the account's security one. `ssh_key_added`, `access_token_created`, `oauth_app_authorized` and `user_password_reset` are `security: true` |
 
 Rules when adding an event: register it in the Registry, add a publish call (inside the business transaction is fine), a resolver in `lib/event_bus/recipients/` if it has user channels, and `event_bus.events.<key>` in both `en.yml` and `zh-CN.yml`. Every registered key must have a publisher and vice versa.
 
@@ -231,6 +231,7 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 
 - `ApplicationMailer` (`app/mailers/application_mailer.rb`): `default_url_options`, `from: Settings.mailer.from`, `SITE_NAME`, helpers. No delivery method — each environment sets it; SMTP settings are injected once by `config/initializers/action_mailer.rb` from `Settings.mailer.smtp`.
 - `Dispatcher::Mailer < ApplicationMailer`, layout `notification_mailer` (brand → card → footer with the settings link and, for unsubscribable events, the unsubscribe link).
+- Address (`Channels::Email#addresses`): the account's email roles decide it (`Email`, settings → Emails). A `security: true` event goes to `User#security_email_address`, every other event to `User#notification_email_address`; both fall back to the primary address. `system.email_binding` uses its `metadata['email_addresses']`. Devise's password and lock mails follow the security address too (`User#send_devise_notification`).
 - Template lookup (`resolve_template`): `events/<category>/<action>` → `events/<category>/default` → `event_notification`; a template only matches when **both** html and text exist. `TEMPLATE_ALIASES` maps legacy `pull_request.assigned` → `review_requested`.
 - Per-event templates in `app/views/dispatcher/mailer/events/` only choose the CTA and tone via `render 'card', cta:, tone:`; the body is always the Presenter's `body_md` (`_content` partial, shared with the inbox detail dialog). `system/default` uses `tone: :warning`, no CTA, plus a security notice.
 - Unsubscribable events get `List-Unsubscribe` + `List-Unsubscribe-Post: List-Unsubscribe=One-Click`; locked events get neither.

@@ -25,6 +25,9 @@ ignore_unused:
   - 'cicd.states.*'
   - 'cicd.api_token_secret'
   - 'cicd.webhook_secret'
+  # Email#fail_with (errors.#{key}) and the role cards (roles.#{role}.*)
+  - 'profiles.emails.errors.*'
+  - 'profiles.emails.roles.*'
   # Read through names computed from SystemSetting::Registry (section / field keys)
   - 'admin.system_settings.sections.*'
   # ActiveModel error types added by SystemSetting validation
