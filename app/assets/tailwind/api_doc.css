@@ -272,6 +272,19 @@
 .api-docs-swagger .swagger-ui .opblock .opblock-summary {
   padding-block: 0.75rem;
 }
+.api-docs-swagger .swagger-ui .opblock.is-open .opblock-summary {
+  background-color: var(--app-tab-selected-bg);
+}
+.api-docs-swagger .swagger-ui .opblock .opblock-summary-control {
+  background: transparent;
+}
+.api-docs-swagger .swagger-ui .opblock .opblock-summary-control:focus {
+  outline: none;
+}
+.api-docs-swagger .swagger-ui .opblock .opblock-summary:has(.opblock-summary-control:focus-visible) {
+  background-color: var(--app-tab-selected-bg);
+  box-shadow: inset 3px 0 var(--app-tab-selected-fg);
+}
 .api-docs-swagger .swagger-ui .opblock .opblock-section-header,
 .api-docs-swagger .swagger-ui .model-box {
   background-color: var(--app-header-bg);
