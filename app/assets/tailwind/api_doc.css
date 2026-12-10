@@ -397,8 +397,11 @@
   @apply flex justify-end gap-2 px-5 py-4;
 }
 .api-docs-swagger .swagger-ui .opblock-body pre.microlight {
-  @apply terminal-code-surface px-4 py-3.5 font-mono text-code font-normal;
+  @apply min-w-0 rounded-lg border border-(--code-border) bg-(--code-bg) px-4 py-3.5 font-mono text-code font-normal;
   color: var(--syn-text);
+}
+.api-docs-swagger .swagger-ui .opblock-body pre.microlight ::selection {
+  background-color: var(--code-selection);
 }
 .api-docs-swagger .swagger-ui .opblock-body pre.microlight code {
   font: inherit;
