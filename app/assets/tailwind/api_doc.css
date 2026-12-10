@@ -332,6 +332,15 @@
 .api-docs-swagger .swagger-ui .opblock .parameter__in {
   color: var(--app-header-control-fg);
 }
+.api-docs-swagger .swagger-ui .opblock .parameters-col_name :is(.parameter__type, .parameter__in) {
+  @apply inline p-0 font-mono text-xs font-normal not-italic text-(--app-header-control-fg);
+}
+.api-docs-swagger .swagger-ui .opblock .parameters-col_name .parameter__in {
+  margin-inline-start: 0.25rem;
+}
+.api-docs-swagger .swagger-ui .opblock .parameters-col_name .parameter__deprecated:empty {
+  display: none;
+}
 .api-docs-swagger .swagger-ui .opblock[class*="opblock-"] .tab-header .tab-item.active h4 span::after {
   background-color: var(--app-tab-selected-fg);
 }
@@ -402,6 +411,29 @@
 }
 .api-docs-swagger .swagger-ui .opblock-body pre.microlight code {
   font: inherit;
+}
+.api-docs-swagger .swagger-ui .api-docs-response-headers {
+  @apply relative max-w-full rounded-lg border border-(--code-border) bg-(--code-bg);
+}
+.api-docs-swagger .swagger-ui .api-docs-response-headers > h5 {
+  @apply m-0 flex items-center rounded-t-lg border-b border-(--code-border) bg-(--code-header-bg) px-4 pr-12 text-sm font-semibold text-(--code-header-fg);
+  min-height: var(--control-height);
+  font-family: inherit;
+}
+.api-docs-swagger .swagger-ui .api-docs-response-headers > pre.microlight {
+  @apply max-h-72 overflow-x-hidden overflow-y-auto rounded-none rounded-b-lg border-0;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.api-docs-swagger .swagger-ui .api-docs-response-headers > .copy-to-clipboard {
+  @apply absolute right-2;
+  top: calc((var(--control-height) - var(--control-height-sm)) / 2);
+  color: var(--code-header-fg-muted);
+}
+.api-docs-swagger .swagger-ui .api-docs-response-headers > .copy-to-clipboard:hover {
+  background-color: var(--code-header-hover-bg);
+  color: var(--code-header-fg);
 }
 .api-docs-swagger .swagger-ui .opblock :is(.markdown, .renderedMarkdown) :not(pre) > code {
   @apply rounded bg-(--app-tab-selected-bg) px-1 font-mono text-inline-code font-normal text-(--app-tab-selected-fg);

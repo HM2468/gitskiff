@@ -90,9 +90,11 @@ export default class extends Controller {
     // The servers bar renders after onComplete and may re-render later
     this.addBaseUrlCopy()
     this.enhanceFileInputs()
+    this.enhanceResponseHeaders()
     this.observer = new MutationObserver(() => {
       this.addBaseUrlCopy()
       this.enhanceFileInputs()
+      this.enhanceResponseHeaders()
     })
     this.observer.observe(this.element, { childList: true, subtree: true })
   }
@@ -111,18 +113,38 @@ export default class extends Controller {
       return
     }
 
+    const wrap = this.buildCopyButton()
+    wrap.dataset.clipboardTextValue = select.value
+    row.appendChild(wrap)
+  }
+
+  enhanceResponseHeaders() {
+    // Swagger renders this heading and pre together after each Execute.
+    this.element.querySelectorAll(".live-responses-table h5").forEach((heading) => {
+      const block = heading.parentElement
+      if (heading.textContent !== "Response headers" || !heading.nextElementSibling?.matches("pre.microlight")
+        || block.classList.contains("api-docs-response-headers")) return
+
+      block.classList.add("api-docs-response-headers")
+      const copy = this.buildCopyButton()
+      copy.dataset.clipboardSourceSelectorValue = "pre.microlight"
+      copy.dataset.clipboardSourceContainerValue = ".api-docs-response-headers"
+      copy.dataset.clipboardPreserveWhitespaceValue = "true"
+      block.appendChild(copy)
+    })
+  }
+
+  buildCopyButton() {
     const wrap = document.createElement("div")
     wrap.className = "copy-to-clipboard"
     wrap.dataset.controller = "clipboard"
-    wrap.dataset.clipboardTextValue = select.value
-
     const button = document.createElement("button")
     button.type = "button"
     button.title = this.copyTextValue
     button.setAttribute("aria-label", this.copyTextValue)
     button.dataset.action = "clipboard#copy"
     wrap.appendChild(button)
-    row.appendChild(wrap)
+    return wrap
   }
 
   // A native file input labels itself in the browser's language ("选择文件");
