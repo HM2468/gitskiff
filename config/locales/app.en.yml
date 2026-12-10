@@ -969,6 +969,7 @@ en:
       no_operations_hint: Endpoints for this group are planned and will be documented
         here once available.
       overview:
+        groups: API groups
         authentication:
           body_html: Send a personal access token in the <code>Authorization</code>
             header as a Bearer token. Create tokens on the %{link} page. Cookie sessions

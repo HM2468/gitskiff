@@ -21,6 +21,14 @@ const codePalette = {
 
 const gitSkiffSwaggerPlugin = () => ({
   rootInjects: { syntaxHighlighting: { styles: { gitskiff: codePalette } } },
+  statePlugins: {
+    layout: {
+      wrapActions: {
+        // The page already shows one tag. Only individual operations collapse.
+        show: (original) => (path, shown) => original(path, path?.[0] === "operations-tag" ? true : shown),
+      },
+    },
+  },
   wrapComponents: {
     contentType: (Original, { React }) => (props) => {
       const singleType = props.contentTypes?.size === 1
@@ -71,6 +79,7 @@ export default class extends Controller {
       plugins: [gitSkiffSwaggerPlugin],
       syntaxHighlight: { activated: true, theme: "gitskiff" },
       deepLinking: true,
+      docExpansion: "list",
       // Components are shared across tags; hide the full schema list
       defaultModelsExpandDepth: -1,
       persistAuthorization: true,

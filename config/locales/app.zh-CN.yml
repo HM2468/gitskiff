@@ -885,6 +885,7 @@ zh-CN:
       no_operations: 该分组暂无接口
       no_operations_hint: 该分组的接口正在规划中，开放后会在这里列出。
       overview:
+        groups: 接口分类
         authentication:
           body_html: 在 <code>Authorization</code> 请求头中以 Bearer 方式携带个人访问令牌。令牌在%{link}页面创建。不接受
             Cookie 会话和 <code>?access_token=</code>。

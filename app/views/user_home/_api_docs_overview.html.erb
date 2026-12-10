@@ -46,6 +46,25 @@
 
   <%= render 'shared/info_banner', extra_class: 'api-docs-info', message: t('home.api_docs.overview.token_hint_html', link: pat_link) %>
 
+  <section class="rounded-xl border border-(--app-panel-border) bg-(--app-content-bg) p-6">
+    <h2 class="section-title"><%= t('home.api_docs.overview.groups') %></h2>
+    <dl class="list-dividers mt-2">
+      <% api_tags.each do |tag| %>
+        <% slug = tag.fetch('name').parameterize %>
+        <div class="py-3">
+          <dt class="text-sm font-semibold">
+            <%= link_to t("users.flyout_menu.api_docs.#{slug.underscore}"),
+                  user_home_api_docs_path(params[:namespace], tag: slug),
+                  class: 'text-(--app-tab-selected-fg) hover:underline' %>
+          </dt>
+          <% if tag['description'].present? %>
+            <dd class="mt-1 text-sm text-(--app-header-control-fg)"><%= tag['description'] %></dd>
+          <% end %>
+        </div>
+      <% end %>
+    </dl>
+  </section>
+
   <div class="space-y-4">
     <% sections.each do |section| %>
       <section class="rounded-xl border border-(--app-panel-border) bg-(--app-content-bg) p-6">

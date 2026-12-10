@@ -204,6 +204,7 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     assert_equal %w[bash yaml http http], page.css('.code-block-label').map { |label| label.text.strip }
     doc['tags'].each do |t|
       refute_empty page.css(%(a[href="#{home}/api_docs?tag=#{t['name'].parameterize}"])), "no tab for #{t['name']}"
+      assert_includes page.css('dl dd').map(&:text), t['description'] if t['description'].present?
     end
 
     get "#{home}/api_docs", params: { tag: tag.parameterize }
@@ -215,6 +216,7 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
       item.each_value { |op| assert_includes op['tags'], tag }
     end
     assert_equal [ tag ], spec['tags'].map { |t| t['name'] }
+    refute spec['tags'].first.key?('description'), 'tag descriptions appear only on the Info tab'
     assert_equal "#{request.base_url}/api/v2", spec.dig('servers', 0, 'url')
 
     get "#{home}/api_docs", params: { tag: 'no-such-tag' }

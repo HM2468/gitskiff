@@ -11,6 +11,6 @@
          data-api-docs-script-url-value="<%= asset_path('swagger-ui/swagger-ui-bundle.js') %>"
          data-api-docs-style-url-value="<%= asset_path('swagger-ui/swagger-ui.css') %>"></div>
   <% else %>
-    <%= render 'user_home/api_docs_overview' %>
+    <%= render 'user_home/api_docs_overview', api_tags: @api_tags %>
   <% end %>
 </main>

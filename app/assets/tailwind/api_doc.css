@@ -177,6 +177,7 @@
 /* Tag section headers: app heading scale, muted description, light divider */
 .api-docs-swagger .swagger-ui .opblock-tag {
   @apply flex items-center gap-2 border-b border-(--app-panel-border) px-1 py-2.5 text-lg font-semibold text-(--app-header-fg);
+  cursor: default;
   font-family: inherit;
 }
 .api-docs-swagger .swagger-ui .opblock-tag:hover {
@@ -190,11 +191,7 @@
   font-family: inherit;
 }
 .api-docs-swagger .swagger-ui .opblock-tag .expand-operation {
-  @apply rounded-md p-1 text-(--btn-icon-outline-fg) hover:bg-(--btn-icon-hover-bg) hover:text-(--btn-icon-hover-fg);
-}
-.api-docs-swagger .swagger-ui .opblock-tag .expand-operation svg {
-  @apply h-4 w-4;
-  fill: currentColor;
+  display: none;
 }
 
 /* Copy buttons (operation path, curl): the app's copy icon (remix

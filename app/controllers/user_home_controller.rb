@@ -68,8 +68,8 @@ class UserHomeController < ApplicationController
   # Swagger UI tab per OpenAPI tag
   def api_docs
     doc = OpenapiDocument.fetch('v2')
-    @api_tags = doc['tags'].map { |tag| tag['name'] }
-    @api_tag = @api_tags.find { |name| name.parameterize == params[:tag] }
+    @api_tags = doc['tags']
+    @api_tag = @api_tags.find { |tag| tag['name'].parameterize == params[:tag] }&.fetch('name')
     @api_spec = api_spec_for_tag(doc, @api_tag) if @api_tag
   end
 
@@ -102,7 +102,7 @@ class UserHomeController < ApplicationController
       [ path, ops ] if ops.any?
     end
     doc.merge('paths' => paths.to_h,
-              'tags' => doc['tags'].select { |t| t['name'] == tag },
+              'tags' => doc['tags'].filter_map { |entry| entry.except('description') if entry['name'] == tag },
               'servers' => [ { 'url' => "#{request.base_url}/api/v2" } ])
   end
 end
