@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The user manual (/:username/home/manual/:doc, the Manual tile of the
+# The user manual (/manual/:doc, the Manual tile of the
 # personal namespace rail): reference pages in groups, which the flyout menu
 # lists as the table of contents; the first page is the landing page.
 #

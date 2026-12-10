@@ -11,7 +11,7 @@ class ManualIntegrationTest < IntegrationTests::TestCase
 
   teardown { Users::LocaleService.new(reader.id).set('en') }
 
-  def manual_path(doc = nil) = "/#{reader.username}/home/manual#{"/#{doc}" if doc}"
+  def manual_path(doc = nil) = "/manual#{"/#{doc}" if doc}"
 
   def test_every_page_renders_in_both_locales
     sign_in reader
@@ -54,6 +54,13 @@ class ManualIntegrationTest < IntegrationTests::TestCase
       assert_select "nav.flyout-menu-tabs a[href='#{manual_path(page[:key])}']", 1, "#{page[:key]} in the table of contents"
     end
     Manual::GROUPS.each { |group| assert_includes response.body, I18n.t("manuals.groups.#{group[:group]}") }
+  end
+
+  def test_legacy_manual_url_keeps_the_page_and_query
+    sign_in reader
+    get "/#{reader.username}/home/manual/repo_roles", params: { role: 'developer' }
+    assert_response :moved_permanently
+    assert_redirected_to '/manual/repo_roles?role=developer'
   end
 
   def test_articles_have_the_same_shape_in_both_locales

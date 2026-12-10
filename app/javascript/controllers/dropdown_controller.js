@@ -137,6 +137,7 @@ export default class extends Controller {
     // their original DOM position rather than merely being hidden in <body>.
     document.dispatchEvent(new CustomEvent("dropdown:open", { detail: { controller: this } }))
     this._menuEl.classList.remove("hidden")
+    this.element.querySelector('[data-action*="dropdown#toggle"][aria-expanded]')?.setAttribute("aria-expanded", "true")
 
     if (this.portalValue) {
       this._openPortal()
@@ -162,6 +163,7 @@ export default class extends Controller {
 
   _close() {
     this._menuEl.classList.add("hidden")
+    this.element.querySelector('[data-action*="dropdown#toggle"][aria-expanded]')?.setAttribute("aria-expanded", "false")
     // Submenus inside reset with their menu (submenu_controller)
     this._menuEl.dispatchEvent(new CustomEvent("dropdown:close"))
     if (this.portalValue) this._teardownPortal()

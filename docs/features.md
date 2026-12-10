@@ -54,7 +54,7 @@ in API v2), `T` = a team.
 | Activity feed (cursor paging, team scope) | `/:user/home` | `listUserEvents` | `test/integration/api/v2/users_test.rb` | ✅ |
 | My teams / my repos pages | `/:user/home/teams`, `/:user/home/repos` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
 | Inbox: threads, open marks read, mark all read, mute | `/:user/home`, `…/inbox/*` | — | `test/integration/notifications/inbox_test.rb` (create + mark read), `test/integration/accounts/home_pages_test.rb` (mute / unmute) | ✅ |
-| In-app API docs (Swagger UI) | `/:user/home/api_docs` | `GET /api/v2/openapi.json` | Spec content: `test/integration/api/v2/openapi_spec_test.rb`; page and per-tag embedded spec: `test/integration/accounts/home_pages_test.rb` (Swagger UI JS not covered) | ✅ |
+| In-app API docs (Swagger UI) | `/api_docs` | `GET /api/v2/openapi.json` | Spec content: `test/integration/api/v2/openapi_spec_test.rb`; page and per-tag embedded spec: `test/integration/accounts/home_pages_test.rb` (Swagger UI JS not covered) | ✅ |
 
 ## 3. Namespaces
 

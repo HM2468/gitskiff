@@ -3,7 +3,7 @@
 module ManualHelper
   MANUAL_INLINE_TAGS = %w[code strong em a br].freeze
 
-  # A link to a page of the current user's manual (Manual), always in a new
+  # A link to a page of the manual (Manual), always in a new
   # tab so the page being worked on stays open; the label defaults to the
   # page's title. query: the page's own parameters (repo_roles: repo, role);
   # icon: false drops the leading manual icon when the link sits inside a sentence
@@ -19,10 +19,10 @@ module ManualHelper
     end
   end
 
-  # The current user's manual page; a link to it opens in a new tab
+  # The manual page; a link to it opens in a new tab
   # (manual_link_to, or target: '_blank' where the link has its own look)
   def manual_path_for(doc, **query)
-    user_home_manual_path(current_user.username, doc:, **query)
+    manual_path(doc:, **query)
   end
 
   # The viewer's effective role on a repository (User#repo_access_level, the

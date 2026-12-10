@@ -409,7 +409,7 @@ Every button in the app — `<button>`, `button_to`, `f.submit`, `button_tag`, a
 
 ### 18. User manual — reference pages for users live in one place
 
-Explanations users read to understand the product — which role allows what, how a setting behaves, how to connect a tool — go into the user manual (`/:username/home/manual/:doc`, the Manual tile of the personal namespace rail), never into a settings page that only some users can open.
+Explanations users read to understand the product — which role allows what, how a setting behaves, how to connect a tool — go into the user manual (`/manual/:doc`, the Manual tile of the personal namespace rail), never into a settings page that only some users can open.
 
 - **Anatomy of a page**: pages are registered in `Manual` (`app/lib/manual.rb`, groups → pages, the flyout menu is the table of contents) and rendered from the partial `app/views/manual/_<key>.html.erb`. Texts live under `manuals.<key>.*` (the flyout menu's group names under `manuals.groups.*`) in `config/locales/manuals.{en,zh-CN}.yml` — one file per locale for the whole manual, routed there by `config/i18n-tasks.yml`; never put manual text into `app.*.yml`.
 - **A page that restates a developer document** in `docs/` (named in that document's header note) changes together with it: a rule change updates both.

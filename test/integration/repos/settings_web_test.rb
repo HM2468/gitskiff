@@ -227,7 +227,7 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
   # every row
   def test_the_manual_lists_the_five_repository_roles
     sign_in developer
-    get "/#{developer.username}/home/manual/repo_roles"
+    get "/manual/repo_roles"
     assert_response :success
 
     headers = css_select('table thead th').map { |th| th.text.strip }.drop(1)
@@ -240,12 +240,12 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     end
     assert_select '[data-highlight-role]', count: 0
 
-    get "/#{developer.username}/home/manual"
+    get "/manual"
     assert_response :success, 'the first page is the landing page'
-    get "/#{developer.username}/home/manual/no-such-page"
+    get "/manual/no-such-page"
     assert_response :not_found
 
-    get "/#{developer.username}/home/manual/repo_roles", params: { repo: 'personal', role: 'developer' }
+    get "/manual/repo_roles", params: { repo: 'personal', role: 'developer' }
     assert_includes response.body, I18n.t('manuals.repo_roles.matrix.groups.issues')
     assert_select '[data-highlight-role]', count: 1
   end
@@ -253,17 +253,17 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
   # The header shows the viewer's role on the repository beside its
   # visibility, linking to the manual's roles page with that role (new tab)
   def test_the_header_shows_the_viewers_role
-    manual = ->(user, query) { "/#{user.username}/home/manual/repo_roles?#{query}" }
+    manual = ->(query) { "/manual/repo_roles?#{query}" }
 
     sign_in developer
     get "/#{repo.path_with_namespace}"
     assert_response :success
-    assert_select "a[data-header-repo-role='developer'][target='_blank'][href=?]", manual.(developer, 'role=developer'), count: 1
+    assert_select "a[data-header-repo-role='developer'][target='_blank'][href=?]", manual.('role=developer'), count: 1
     assert_includes response.body, I18n.t('repos.settings.members.access_levels.developer')
 
     personal = IntegrationTests::Fixtures.create_repo(developer, path: 'repo-settings-header-role', user: developer)
     get "/#{personal.path_with_namespace}"
-    assert_select "a[data-header-repo-role='owner'][href=?]", manual.(developer, 'repo=personal&role=owner'), count: 1
+    assert_select "a[data-header-repo-role='owner'][href=?]", manual.('repo=personal&role=owner'), count: 1
 
     public_repo = IntegrationTests::Fixtures.create_repo(team, path: 'repo-settings-header-public', visibility: 'public', user: administrator)
     sign_in outsider
@@ -276,11 +276,11 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
   def test_the_old_roles_url_redirects_to_the_manual
     sign_in developer
     get settings_path('members/roles')
-    assert_redirected_to "/#{developer.username}/home/manual/repo_roles?role=developer"
+    assert_redirected_to "/manual/repo_roles?role=developer"
 
     personal = IntegrationTests::Fixtures.create_repo(developer, path: 'repo-settings-roles-personal', user: developer)
     get "/#{personal.path_with_namespace}/settings/members/roles"
-    assert_redirected_to "/#{developer.username}/home/manual/repo_roles?repo=personal&role=owner"
+    assert_redirected_to "/manual/repo_roles?repo=personal&role=owner"
   end
 
   # Granting RepoMember::OWNER is owner-only (RepoMemberPolicy#create! ->

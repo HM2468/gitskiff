@@ -10,6 +10,7 @@ module Gitskiff
     REGISTERED_TOP_LEVEL_ROUTES = %w[
       admin
       api
+      api_docs
       auth
       cancel
       dashboard
@@ -22,6 +23,7 @@ module Gitskiff
       locale
       login
       logout
+      manual
       oauth
       password
       preview

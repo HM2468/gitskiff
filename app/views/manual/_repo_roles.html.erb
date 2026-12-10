@@ -14,7 +14,7 @@
   <div class="flex flex-wrap gap-2">
     <% %w[team personal].each do |kind| %>
       <%= link_to t("manuals.repo_roles.kinds.#{kind}"),
-            user_home_manual_path(current_user.username, doc: 'repo_roles', repo: (kind if kind == 'personal'), role: @highlight_role),
+            manual_path(doc: 'repo_roles', repo: (kind if kind == 'personal'), role: @highlight_role),
             class: "btn btn-sm #{@repo_kind == kind ? 'btn-black' : 'btn-outline'}",
             aria: { current: (@repo_kind == kind ? 'page' : nil) } %>
     <% end %>

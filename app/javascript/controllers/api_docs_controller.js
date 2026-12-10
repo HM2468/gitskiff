@@ -30,6 +30,64 @@ const gitSkiffSwaggerPlugin = () => ({
     },
   },
   wrapComponents: {
+    Select: (Original, { React }) => {
+      function ParameterDropdown({ allowedValues, allowEmptyValue = true, disabled, value, onChange, className, title }) {
+        const trigger = React.useRef(null)
+        const [selected, setSelected] = React.useState(value ?? "")
+        React.useEffect(() => setSelected(value ?? ""), [value])
+
+        const options = Array.from(allowedValues, (entry) => [String(entry), String(entry)])
+        if (allowEmptyValue) options.unshift(["", "--"])
+        const selectedIndex = Math.max(0, options.findIndex(([key]) => key === String(selected)))
+        const close = () => {
+          document.dispatchEvent(new CustomEvent("dropdown:close-all"))
+          trigger.current?.focus()
+        }
+        const h = React.createElement
+
+        return h("div", {
+          className: "api-docs-parameter-dropdown relative inline-block max-w-full align-top",
+          "data-controller": "dropdown",
+          onKeyDown: (event) => {
+            if (event.key === "Escape" && trigger.current?.getAttribute("aria-expanded") === "true") {
+              event.stopPropagation()
+              close()
+            }
+          },
+        },
+        h("button", {
+          ref: trigger,
+          type: "button",
+          className: `form-input flex items-center justify-between gap-2 text-left ${className || ""}`,
+          disabled,
+          title,
+          "aria-expanded": false,
+          "aria-invalid": className === "invalid" || undefined,
+          "data-action": "click->dropdown#toggle",
+        },
+        h("span", { className: "min-w-0 truncate" }, options[selectedIndex]?.[1]),
+        h("i", { className: "ri-arrow-down-s-fill dropdown-caret shrink-0", "aria-hidden": true })),
+        h("div", {
+          className: "dropdown-menu dropdown-menu-w-sm left-0 top-full hidden max-h-64 overflow-y-auto",
+          "data-dropdown-target": "menu",
+        }, options.map(([key, label], index) => h("button", {
+          key: index,
+          type: "button",
+          className: index === selectedIndex ? "dropdown-item selected" : "dropdown-item",
+          disabled,
+          onClick: () => {
+            setSelected(key)
+            onChange?.(key)
+            close()
+          },
+        }, label))))
+      }
+
+      return (props) => React.createElement(
+        props.multiple || !props.allowedValues ? Original : ParameterDropdown,
+        props
+      )
+    },
     contentType: (Original, { React }) => (props) => {
       const singleType = props.contentTypes?.size === 1
       // Keep Swagger's content type component mounted so it still initializes

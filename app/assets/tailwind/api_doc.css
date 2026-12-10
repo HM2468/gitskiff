@@ -377,6 +377,13 @@
   background-image: none;
   min-width: 0;
 }
+.api-docs-swagger .swagger-ui .api-docs-parameter-dropdown button {
+  @apply text-sm;
+  font-family: inherit;
+}
+.api-docs-swagger .swagger-ui .api-docs-parameter-dropdown button[aria-invalid="true"] {
+  border-color: var(--input-error-border);
+}
 .api-docs-swagger .swagger-ui .opblock :is(input, textarea, select).invalid {
   border-color: var(--input-error-border);
 }

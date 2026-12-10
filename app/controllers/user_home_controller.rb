@@ -64,27 +64,6 @@ class UserHomeController < ApplicationController
     redirect_to profile_account_path(namespace: current_user.username)
   end
 
-  # API v2 docs: an overview tab (auth, errors, pagination) plus one
-  # Swagger UI tab per OpenAPI tag
-  def api_docs
-    doc = OpenapiDocument.fetch('v2')
-    @api_tags = doc['tags']
-    @api_tag = @api_tags.find { |tag| tag['name'].parameterize == params[:tag] }&.fetch('name')
-    @api_spec = api_spec_for_tag(doc, @api_tag) if @api_tag
-  end
-
-  # One page of the user manual (Manual), its landing page by default. The
-  # repository roles page takes the repository kind (team, or personal with
-  # its issues) and a role to highlight — the links from a repository pass
-  # the viewer's own
-  def manual
-    @manual_page = Manual.find(params[:doc].presence || Manual.default[:key])
-    return render_404 unless @manual_page
-
-    @repo_kind = params[:repo] == 'personal' ? 'personal' : 'team'
-    @highlight_role = params[:role] if RepoRoleMatrix.columns.any? { |key, _| key == params[:role] }
-  end
-
   private
 
   def home_list_params(*keys) = params.permit(*keys).to_h.symbolize_keys
@@ -93,16 +72,5 @@ class UserHomeController < ApplicationController
   def home_list_path(**changes)
     query = @filters.merge(changes).compact_blank
     query.empty? ? request.path : "#{request.path}?#{query.to_query}"
-  end
-
-  # Keeps only the operations of one tag; components stay whole so every $ref resolves
-  def api_spec_for_tag(doc, tag)
-    paths = doc['paths'].filter_map do |path, item|
-      ops = item.select { |_, op| op.is_a?(Hash) && op['tags']&.include?(tag) }
-      [ path, ops ] if ops.any?
-    end
-    doc.merge('paths' => paths.to_h,
-              'tags' => doc['tags'].filter_map { |entry| entry.except('description') if entry['name'] == tag },
-              'servers' => [ { 'url' => "#{request.base_url}/api/v2" } ])
   end
 end

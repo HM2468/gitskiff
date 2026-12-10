@@ -194,7 +194,7 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
           flunk('the OpenAPI document has a Pull requests tag')
     sign_in owner
 
-    get "#{home}/api_docs"
+    get "/api_docs"
     assert_response :success
     page = Nokogiri::HTML(response.body)
     assert_empty page.css('[data-controller="api-docs"]'), 'the overview tab has no Swagger UI'
@@ -203,11 +203,11 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     assert_empty page.css('.code-block pre.highlight span.err'), 'an overview example its lexer rejects'
     assert_equal %w[bash yaml http http], page.css('.code-block-label').map { |label| label.text.strip }
     doc['tags'].each do |t|
-      refute_empty page.css(%(a[href="#{home}/api_docs?tag=#{t['name'].parameterize}"])), "no tab for #{t['name']}"
+      refute_empty page.css(%(a[href="/api_docs?tag=#{t['name'].parameterize}"])), "no tab for #{t['name']}"
       assert_includes page.css('dl dd').map(&:text), t['description'] if t['description'].present?
     end
 
-    get "#{home}/api_docs", params: { tag: tag.parameterize }
+    get "/api_docs", params: { tag: tag.parameterize }
     assert_response :success
     spec = JSON.parse(Nokogiri::HTML(response.body).at_css('[data-controller="api-docs"]')['data-api-docs-spec-value'])
     expected = doc['paths'].select { |_, item| item.values.any? { |op| op.is_a?(Hash) && op['tags']&.include?(tag) } }.keys
@@ -219,9 +219,13 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     refute spec['tags'].first.key?('description'), 'tag descriptions appear only on the Info tab'
     assert_equal "#{request.base_url}/api/v2", spec.dig('servers', 0, 'url')
 
-    get "#{home}/api_docs", params: { tag: 'no-such-tag' }
+    get "/api_docs", params: { tag: 'no-such-tag' }
     assert_response :success
     assert_empty Nokogiri::HTML(response.body).css('[data-controller="api-docs"]'), 'an unknown tag falls back to the overview'
+
+    get "#{home}/api_docs", params: { tag: tag.parameterize }
+    assert_response :moved_permanently
+    assert_redirected_to "/api_docs?tag=#{tag.parameterize}"
   end
 
   # --- inbox mute ------------------------------------------------------------------

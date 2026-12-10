@@ -1,6 +1,6 @@
 # Ticket System — Dynamic Table Design
 
-> The user-facing rules of this document are also the user manual's `tickets`, `ticket_states`, `ticket_types` pages (`/:username/home/manual/<page>`, text in `config/locales/manuals.*.yml`). A rule change updates both.
+> The user-facing rules of this document are also the user manual's `tickets`, `ticket_states`, `ticket_types` pages (`/manual/<page>`, text in `config/locales/manuals.*.yml`). A rule change updates both.
 
 Ticket is the core **dynamic-schema model**. The `tickets` table holds only universal fields (title/description are field-backed via `cf_title`/`cf_description` + same-named accessors); per-type dynamic fields are defined in `ticket_types` → `fields` and stored in `field_values`.
 

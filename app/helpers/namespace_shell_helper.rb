@@ -28,8 +28,8 @@ module NamespaceShellHelper
         # (UserResources); it opens the first of them, the repositories
         { tab: 'resources', tabs: UserResources::TABS, icon: :resources,
           label: t('common.namespace_sidebar.user.resources'), url: user_home_repos_path(namespace_path) },
-        { tab: 'api_docs', icon: :api_docs, label: t('common.namespace_sidebar.user.api_docs'), url: user_home_api_docs_path(namespace_path) },
-        { tab: 'manual',   icon: :manual,  label: t('common.namespace_sidebar.user.manual'),   url: user_home_manual_path(namespace_path) },
+        { tab: 'api_docs', icon: :api_docs, label: t('common.namespace_sidebar.user.api_docs'), url: api_docs_path },
+        { tab: 'manual',   icon: :manual,  label: t('common.namespace_sidebar.user.manual'),   url: manual_path },
         { tab: 'settings', icon: :settings_fill, label: t('common.namespace_sidebar.user.settings'), url: user_home_settings_path(namespace_path) }
       ]
     else

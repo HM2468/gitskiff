@@ -23,6 +23,9 @@
   patch '/locale', to: 'locales#update', as: :update_locale
   patch '/theme',  to: 'themes#update',  as: :update_theme
 
+  get 'api_docs',      to: 'documentation#api_docs', as: :api_docs
+  get 'manual(/:doc)', to: 'documentation#manual',   as: :manual
+
   # Global user profile (unified user detail entry)
   scope 'profile' do
     get ':username',                       to: 'user_profiles#show',                   as: :user_profile

@@ -1,6 +1,6 @@
 # Sprints — status lifecycle and planning
 
-> The user-facing rules of this document are also the user manual's `sprints` page (`/:username/home/manual/<page>`, text in `config/locales/manuals.*.yml`). A rule change updates both.
+> The user-facing rules of this document are also the user manual's `sprints` page (`/manual/<page>`, text in `config/locales/manuals.*.yml`). A rule change updates both.
 
 A sprint is a team-owned time box (`sprints` table, `Sprint` model): a title,
 an optional goal, plan dates and a set of tickets. Teams work with sprints on
