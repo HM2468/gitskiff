@@ -24,7 +24,7 @@
   </div>
 
   <% if @tickets.any? %>
-    <ul class="divide-y divide-gray-100">
+    <ul class="list-dividers">
       <% @tickets.each do |ticket| %>
         <%= render 'user_home/ticket_row', ticket: %>
       <% end %>

@@ -213,12 +213,29 @@
    0 -> 5px, transition: all .5s), which slides it left; pin its box and only
    animate colors. The .opblock/.view-line-link chain outranks both of
    Swagger's rules, including the :hover one. */
-.api-docs-swagger .swagger-ui .opblock .opblock-summary .view-line-link.copy-to-clipboard {
-  @apply transition-colors;
-  top: 0;
+.api-docs-swagger .swagger-ui .opblock .opblock-summary > :is(.view-line-link.copy-to-clipboard, .authorization__btn, .opblock-control-arrow),
+.api-docs-swagger .swagger-ui .opblock .opblock-summary:hover > .view-line-link.copy-to-clipboard {
+  @apply inline-flex shrink-0 items-center justify-center rounded-md border-0 bg-transparent p-0 text-(--btn-icon-outline-fg) transition-colors hover:bg-(--btn-icon-hover-bg) hover:text-(--btn-icon-hover-fg);
   width: var(--control-height-sm);
   height: var(--control-height-sm);
-  margin: 0 0 0 0.25rem;
+  margin: 0 0 0 0.125rem;
+}
+.api-docs-swagger .swagger-ui .opblock .opblock-summary > .view-line-link.copy-to-clipboard {
+  top: 0;
+}
+.api-docs-swagger .swagger-ui .opblock .opblock-summary > :is(.authorization__btn, .opblock-control-arrow) svg {
+  width: 1rem;
+  height: 1rem;
+  color: inherit;
+  fill: currentColor;
+}
+.api-docs-swagger .swagger-ui .opblock .opblock-summary > .authorization__btn .unlocked {
+  opacity: 0.65;
+}
+@media (forced-colors: active) {
+  .api-docs-swagger .swagger-ui .opblock .opblock-summary > .authorization__btn .unlocked {
+    opacity: 1;
+  }
 }
 /* Custom file picker (api_docs_controller#enhanceFileInputs): the native
    input stays in the DOM for Swagger UI but is visually hidden */
@@ -240,10 +257,17 @@
   color: var(--app-tab-selected-fg);
 }
 
-/* Keep the method badge and outline from Swagger. The operation itself
-   sits on the app's tinted surface, with a stronger tint on its section bars. */
+/* Keep Swagger's method badge and use the app's tinted surfaces. */
 .api-docs-swagger .swagger-ui .opblock[class*="opblock-"] {
   background-color: var(--app-content-bg);
+  border: 0;
+  @apply list-divider;
+  border-radius: 0;
+  box-shadow: none;
+  margin-block: 0;
+}
+.api-docs-swagger .swagger-ui .opblock .opblock-summary {
+  padding-block: 0.75rem;
 }
 .api-docs-swagger .swagger-ui .opblock .opblock-section-header,
 .api-docs-swagger .swagger-ui .model-box {

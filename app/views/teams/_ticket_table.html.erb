@@ -182,7 +182,7 @@
             <th class="px-3 py-3 text-center whitespace-nowrap"><%= t('teams.dashboard.tickets.actions') %></th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100" data-controller="ticket-tree">
+        <tbody class="list-dividers" data-controller="ticket-tree">
           <%= render 'teams/ticket_rows', tickets: tickets, tree: local_assigns.fetch(:tree, true), highlights: @ticket_highlights %>
         </tbody>
       </table>

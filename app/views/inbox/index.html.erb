@@ -26,7 +26,7 @@
     </div>
 
     <% if @deliveries.any? %>
-      <div class="divide-y divide-gray-100">
+      <div class="list-dividers">
         <%= render partial: 'inbox/delivery', collection: @deliveries, as: :delivery %>
       </div>
     <% else %>

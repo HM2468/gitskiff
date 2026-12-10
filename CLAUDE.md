@@ -428,6 +428,14 @@ Every search or filter text input — a list page's search, the filter row of a 
 
 ---
 
+### 20. List dividers — use the shared theme-aware CSS
+
+Use `app/assets/tailwind/modules/list_dividers.css` for standard list and table separators, including API docs, commits, branches, tags, and LFS files. Both utilities use `--app-panel-border` so the line follows the active theme.
+
+- Use `list-dividers` on the list container or `tbody` for separators between direct child rows.
+- Use `list-divider` on a row or header that needs a bottom line. For third-party markup such as Swagger UI, apply it with `@apply list-divider` in the feature stylesheet. API docs use it on every operation, including the last one in each group.
+- Keep the divider width and color in the shared module. Use equal top and bottom padding to center row content between separators.
+
 ## Key Config Files
 
 | File | Purpose |

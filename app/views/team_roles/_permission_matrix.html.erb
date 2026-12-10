@@ -30,7 +30,7 @@
             <th class="px-4 py-2 text-center font-medium w-40"><%= t('teams.settings.roles.scope_global') %></th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100">
+        <tbody class="list-dividers">
           <% types[:general][:rules].each do |action, local_rule| %>
             <% global_rule = types[:global][:rules][action] %>
             <tr>
@@ -68,7 +68,7 @@
     <% label = TeamRoleRule.label_key(resource) %>
     <div class="border border-gray-200 rounded-lg overflow-hidden">
       <div class="bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{label}") %></div>
-      <div class="divide-y divide-gray-100">
+      <div class="list-dividers">
         <% sections.each do |section, section_rules| %>
           <% section_rules.each do |action, rule| %>
             <label class="flex items-start gap-3 px-4 py-2 text-sm text-gray-700 <%= readonly ? '' : 'cursor-pointer' %>">

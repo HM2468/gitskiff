@@ -45,7 +45,7 @@
             title: t('profiles.access_tokens.empty_title'),
             description: t('profiles.access_tokens.empty_description') %>
     <% else %>
-      <div class="divide-y divide-gray-100">
+      <div class="list-dividers">
         <% @tokens.each do |token| %>
           <div class="flex items-start gap-4 px-6 py-5 <%= 'opacity-60' unless token.active? %>">
             <%= remix_icon(:key, extra_class: 'shrink-0 pt-0.5 text-2xl text-gray-500') %>

@@ -109,7 +109,7 @@
         <p class="text-sm"><%= t('repos.pull_requests.index.empty') %></p>
       </div>
     <% else %>
-      <ul class="divide-y divide-gray-100">
+      <ul class="list-dividers">
         <% @prs.each do |pr| %>
           <%= render 'pull_requests/pr_row', pr:, show_repo: @repo.nil? %>
         <% end %>

@@ -36,7 +36,7 @@
           title: t('profiles.oauth_applications.empty_title'),
           description: t('profiles.oauth_applications.empty_description') %>
   <% else %>
-    <div class="divide-y divide-gray-100">
+    <div class="list-dividers">
       <% @applications.each do |app| %>
         <div class="flex flex-wrap items-start gap-4 px-6 py-5">
           <% if app.logo_url %>

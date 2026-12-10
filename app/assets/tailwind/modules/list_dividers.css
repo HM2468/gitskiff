@@ -1,0 +1,9 @@
+@utility list-divider {
+  border-block-end: 1px solid var(--app-panel-border);
+}
+
+@utility list-dividers {
+  & > :not(:last-child) {
+    @apply list-divider;
+  }
+}

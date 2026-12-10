@@ -106,7 +106,7 @@
              data-compare-loader-container-value="#compare-commits-list"
              data-compare-loader-scroll-root-value="#compare-panel-commits">
           <% if commits.any? %>
-            <div id="compare-commits-list" class="divide-y divide-gray-100">
+            <div id="compare-commits-list" class="list-dividers">
               <%= render 'diffs/compare_commits_page',
                          commits: commits,
                          commit_users_by_email: commit_users_by_email,

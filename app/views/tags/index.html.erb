@@ -29,11 +29,11 @@
       <% end %>
     </div>
   <% else %>
-    <div class="border border-gray-200 rounded-lg bg-white overflow-visible">
+    <div class="border border-gray-200 rounded-lg bg-white overflow-visible list-dividers">
 
 <% @tags.each do |tag| %>
         <% commit = tag.dereferenced_target %>
-        <div class="grid items-center px-4 py-3 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors text-sm"
+        <div class="grid items-center px-4 py-3 hover:bg-gray-50 transition-colors text-sm"
              style="grid-template-columns: 2fr 2fr 1fr 6rem;">
 
           <%# Tag name %>

@@ -62,7 +62,7 @@
             <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
           </div>
         </div>
-        <ul class="max-h-56 overflow-y-auto divide-y divide-gray-50" data-list-filter-target="list">
+        <ul class="max-h-56 overflow-y-auto list-dividers" data-list-filter-target="list">
           <% @contributors.each do |c| %>
             <li>
               <%= link_to url_for(request.query_parameters.merge(author: c[:name], page: nil).compact),
@@ -125,7 +125,7 @@
             <%= date ? t('repos.commits.commits_on', date: l(date, format: :long)) : t('repos.commits.unknown_date') %>
           </h2>
 
-          <div class="border border-gray-200 rounded-lg divide-y divide-gray-100 bg-white">
+          <div class="border border-gray-200 rounded-lg list-dividers bg-white">
             <% day_commits.each do |commit| %>
               <%= render 'shared/commit_row',
                     commit:,

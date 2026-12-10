@@ -35,7 +35,7 @@
             <% if can_manage %><th class="w-12 px-5 py-3"></th><% end %>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100">
+        <tbody class="list-dividers">
           <% members.each do |member| %>
             <% user      = member.user
                name      = user&.name.presence || user&.username

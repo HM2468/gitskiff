@@ -258,7 +258,7 @@
          data-compare-loader-has-more-value="<%= @more_commits %>"
          data-compare-loader-container-value="#pr-commits-list">
       <% if @commits.any? %>
-        <div id="pr-commits-list" class="divide-y divide-gray-100">
+        <div id="pr-commits-list" class="list-dividers">
           <%= render 'diffs/compare_commits_page',
                      commits: @commits,
                      commit_users_by_email: @commit_users_by_email,

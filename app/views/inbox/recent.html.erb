@@ -5,7 +5,7 @@
           class: 'text-xs text-(--color-primary) hover:underline', data: { turbo_frame: '_top' } %>
   </div>
   <% if @deliveries.any? %>
-    <ul class="divide-y divide-gray-100">
+    <ul class="list-dividers">
       <% @deliveries.each do |delivery| %>
         <li>
           <%= link_to user_inbox_item_path(current_user.username, delivery),

@@ -76,7 +76,7 @@
       <%# No empty state here: the card header with the "new key" button is
           the entry point; an empty tab stays a bare card %>
       <% if @keys.any? %>
-        <div class="divide-y divide-gray-100">
+        <div class="list-dividers">
           <% @keys.each do |key| %>
             <div class="flex items-start gap-4 px-6 py-5">
               <div class="flex flex-col items-center gap-1.5 pt-1 shrink-0">
@@ -150,7 +150,7 @@
 
       <%# Same rule as the SSH tab: bare card, no empty state %>
       <% if @gpg_keys.any? %>
-        <div class="divide-y divide-gray-100">
+        <div class="list-dividers">
           <% @gpg_keys.each do |gpg_key| %>
             <div class="flex items-start gap-4 px-6 py-5">
               <div class="flex flex-col items-center gap-1.5 pt-1 shrink-0">

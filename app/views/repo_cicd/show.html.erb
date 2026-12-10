@@ -23,7 +23,7 @@
   <% if @checks.empty? %>
     <p class="text-sm text-gray-500"><%= t('cicd.no_checks_in_run') %></p>
   <% else %>
-    <ul class="rounded-lg border border-gray-200 bg-white divide-y divide-gray-100">
+    <ul class="rounded-lg border border-gray-200 bg-white list-dividers">
       <% @checks.each do |check| %>
         <li class="px-4 py-3">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">

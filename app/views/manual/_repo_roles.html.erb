@@ -59,7 +59,7 @@
         </tr>
       </thead>
 
-      <tbody class="divide-y divide-gray-100">
+      <tbody class="list-dividers">
         <% RepoRoleMatrix.groups(@repo_kind == 'team').each do |group| %>
           <tr>
             <th scope="rowgroup" colspan="<%= colspan %>"

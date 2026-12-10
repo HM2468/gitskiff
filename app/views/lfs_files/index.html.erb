@@ -22,14 +22,14 @@
 
     <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
       <div class="min-w-[1000px]">
-        <div class="grid grid-cols-[minmax(28rem,36rem)_minmax(13rem,1fr)_8rem_10rem_3.5rem] items-center border-b border-gray-200 bg-gray-50/80 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+        <div class="grid grid-cols-[minmax(28rem,36rem)_minmax(13rem,1fr)_8rem_10rem_3.5rem] items-center list-divider bg-gray-50/80 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
           <div class="px-5 py-3"><%= t('repos.lfs_files.path_and_oid') %></div>
           <div class="px-5 py-3"><%= t('repos.lfs_files.branch') %></div>
           <div class="px-4 py-3"><%= t('repos.lfs_files.size') %></div>
           <div class="px-4 py-3"><%= t('repos.lfs_files.uploaded_at') %></div>
           <div class="px-3 py-3" aria-label="<%= t('repos.lfs_files.actions') %>"></div>
         </div>
-        <div class="divide-y divide-gray-100">
+        <div class="list-dividers">
           <% @lfs_data['objects'].each do |object| %>
             <% paths = @paths_by_oid[object['oid']] || {} %>
             <div class="group grid min-h-20 grid-cols-[minmax(28rem,36rem)_minmax(13rem,1fr)_8rem_10rem_3.5rem] items-center transition-colors hover:bg-gray-50/70">

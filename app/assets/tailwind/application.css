@@ -31,6 +31,7 @@
       dropdown     dropdown trigger / menu / items + elevated surfaces
       navigation   is-selected rows, flyout-menu tabs, selected tabs
       shared       code block, tabs, pagination, protocol switch
+      list_dividers themed separators for list rows
       buttons      the .btn / .btn-icon variant system
       tooltips     short tooltip tips + long-text tooltip cards
       editor       shared Markdown editor + ticket description card
@@ -49,6 +50,7 @@
 @import "./modules/dropdown.css";
 @import "./modules/navigation.css";
 @import "./modules/shared.css";
+@import "./modules/list_dividers.css";
 @import "./modules/buttons.css";
 @import "./modules/tooltips.css";
 @import "./modules/editor.css";
