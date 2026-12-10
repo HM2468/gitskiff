@@ -19,8 +19,22 @@ const codePalette = {
   "hljs-comment": { color: "var(--syn-comment)" },
 }
 
-const codeThemePlugin = () => ({
+const gitSkiffSwaggerPlugin = () => ({
   rootInjects: { syntaxHighlighting: { styles: { gitskiff: codePalette } } },
+  wrapComponents: {
+    contentType: (Original, { React }) => (props) => {
+      const singleType = props.contentTypes?.size === 1
+      // Keep Swagger's content type component mounted so it still initializes
+      // the request Content-Type and response Accept values.
+      return React.createElement(
+        React.Fragment,
+        null,
+        React.createElement("div", { hidden: singleType, className: singleType ? undefined : "contents" },
+          React.createElement(Original, props)),
+        singleType && React.createElement("span", { className: "api-docs-media-type" }, props.contentTypes.first())
+      )
+    },
+  },
 })
 
 function loadSwaggerUI(scriptUrl, styleUrl) {
@@ -54,7 +68,7 @@ export default class extends Controller {
     window.SwaggerUIBundle({
       spec: this.specValue,
       domNode: this.element,
-      plugins: [codeThemePlugin],
+      plugins: [gitSkiffSwaggerPlugin],
       syntaxHighlight: { activated: true, theme: "gitskiff" },
       deepLinking: true,
       // Components are shared across tags; hide the full schema list

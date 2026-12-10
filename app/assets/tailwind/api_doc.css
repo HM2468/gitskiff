@@ -279,6 +279,14 @@
 .api-docs-swagger .swagger-ui .model-box {
   background-color: var(--app-header-bg);
 }
+.api-docs-swagger .swagger-ui .opblock.is-open .opblock-summary,
+.api-docs-swagger .swagger-ui .opblock .opblock-section-header {
+  @apply list-divider shadow-none;
+}
+.api-docs-swagger .swagger-ui .opblock .opblock-section-header h4 {
+  @apply text-base font-semibold;
+  font-family: inherit;
+}
 .api-docs-swagger .swagger-ui .opblock .opblock-summary-path-description-wrapper {
   align-items: flex-start;
   flex-direction: column;
@@ -335,42 +343,66 @@
   color: var(--app-tab-selected-fg);
 }
 
-.api-docs-swagger .swagger-ui .opblock :is(input:not([type="file"], [type="checkbox"], [type="radio"]), textarea, select):not(:disabled, .invalid) {
-  background-color: var(--input-bg);
-  border: 1px solid var(--btn-outline-border);
-  color: var(--app-header-fg);
+.api-docs-swagger .swagger-ui .opblock :is(input:not([type="file"], [type="checkbox"], [type="radio"]), textarea, select) {
+  @apply filled-input;
+  max-width: min(100%, var(--input-max-width));
+  font-family: inherit;
+  box-shadow: none;
 }
-.api-docs-swagger .swagger-ui .opblock :is(input, textarea, select):not(:disabled, .invalid):focus-visible {
-  background-color: var(--input-focus-bg);
-  outline: 2px solid var(--btn-focus-ring);
-  outline-offset: 1px;
+.api-docs-swagger .swagger-ui .opblock :is(input:not([type="file"], [type="checkbox"], [type="radio"]), select):not([multiple]) {
+  height: var(--control-height);
+  padding-block: 0;
 }
-.api-docs-swagger .swagger-ui .opblock :is(input, textarea, select):disabled {
-  background-color: var(--input-disabled-bg);
-  color: var(--input-disabled-fg);
+.api-docs-swagger .swagger-ui .opblock select {
+  appearance: auto;
+  background-image: none;
+  min-width: 0;
 }
-.api-docs-swagger .swagger-ui .try-out__btn:not(.cancel),
-.api-docs-swagger .swagger-ui .btn-clear {
+.api-docs-swagger .swagger-ui .opblock :is(input, textarea, select).invalid {
+  border-color: var(--input-error-border);
+}
+.api-docs-swagger .swagger-ui .opblock :is(input, textarea, select).invalid:focus {
+  box-shadow: 0 0 0 3px var(--input-error-ring);
+}
+.api-docs-media-type {
+  @apply inline-block font-mono text-code text-(--app-header-control-fg);
+}
+.api-docs-swagger .swagger-ui .opblock .btn:is(.try-out__btn, .btn-clear) {
+  @apply button-base flex-none py-0 shadow-none;
   background-color: var(--btn-outline-bg);
   border-color: var(--btn-outline-border);
   color: var(--btn-outline-fg);
+  font-family: inherit;
 }
-.api-docs-swagger .swagger-ui .try-out__btn:not(.cancel):hover,
-.api-docs-swagger .swagger-ui .btn-clear:hover {
+.api-docs-swagger .swagger-ui .opblock .btn:is(.try-out__btn, .btn-clear):hover:not(:disabled) {
   background-color: var(--btn-outline-hover-bg);
 }
-.api-docs-swagger .swagger-ui .auth-wrapper .btn.authorize,
-.api-docs-swagger .swagger-ui .btn.execute {
+.api-docs-swagger .swagger-ui .auth-wrapper .btn.authorize {
   background-color: var(--btn-accent-bg);
   border-color: var(--btn-accent-bg);
   color: var(--btn-accent-fg);
 }
-.api-docs-swagger .swagger-ui .auth-wrapper .btn.authorize:hover,
-.api-docs-swagger .swagger-ui .btn.execute:hover {
+.api-docs-swagger .swagger-ui .auth-wrapper .btn.authorize:hover {
   background-color: var(--btn-accent-hover-bg);
 }
+.api-docs-swagger .swagger-ui .opblock .btn.execute {
+  @apply button-base button-primary w-auto flex-none py-0 shadow-none;
+  font-family: inherit;
+}
+.api-docs-swagger .swagger-ui .opblock .btn:is(.execute, .try-out__btn, .btn-clear):focus-visible {
+  outline: 2px solid var(--btn-focus-ring);
+  outline-offset: 1px;
+}
+.api-docs-swagger .swagger-ui .opblock :is(.execute-wrapper, .btn-group):has(> .btn.execute) {
+  @apply flex justify-end gap-2 px-5 py-4;
+}
 .api-docs-swagger .swagger-ui .opblock-body pre.microlight {
-  background-color: var(--code-bg);
+  @apply terminal-code-surface px-4 py-3.5 font-mono text-code font-normal;
   color: var(--syn-text);
-  box-shadow: inset 0 0 0 1px var(--code-border);
+}
+.api-docs-swagger .swagger-ui .opblock-body pre.microlight code {
+  font: inherit;
+}
+.api-docs-swagger .swagger-ui .opblock :is(.markdown, .renderedMarkdown) :not(pre) > code {
+  @apply rounded bg-(--app-tab-selected-bg) px-1 font-mono text-inline-code font-normal text-(--app-tab-selected-fg);
 }

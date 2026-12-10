@@ -3,6 +3,27 @@
     the --control-height-* tokens and colors from the --input-* family
     (tokens.css), never from view markup — so the whole input surface
     follows the theme. */
+@utility filled-input {
+  @apply rounded-md px-3 py-1.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none;
+  border: 1px solid transparent;
+  background-color: var(--input-bg);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: 150ms;
+
+  &:hover { background-color: var(--input-hover-bg); }
+  &:focus {
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+    background-color: var(--input-focus-bg);
+  }
+  &:disabled,
+  &:disabled:hover {
+    border-color: transparent;
+    background-color: var(--input-disabled-bg);
+    color: var(--input-disabled-fg);
+    cursor: not-allowed;
+  }
+}
+
 @layer components {
   /*  Form inputs — one base look everywhere: the filled flat surface
       (--input-bg, hover one step deeper, focus opens to the card white
@@ -10,29 +31,7 @@
       family, which themes.css retints per theme. Single-line heights
       come from the --control-height-* tokens (tokens.css), never from
       view markup; textareas keep their natural py-driven height. */
-  .form-input {
-    @apply w-full rounded-md px-3 py-1.5
-           text-sm text-gray-900 placeholder-gray-400
-           focus:outline-none;
-    border: 1px solid transparent;
-    background-color: var(--input-bg);
-    transition-property: color, background-color, border-color, box-shadow;
-    transition-duration: 150ms;
-  }
-  .form-input:hover {
-    background-color: var(--input-hover-bg);
-  }
-  .form-input:focus {
-    box-shadow: 0 0 0 3px var(--input-focus-ring);
-    background-color: var(--input-focus-bg);
-  }
-  .form-input:disabled,
-  .form-input:disabled:hover {
-    border-color: transparent;
-    background-color: var(--input-disabled-bg);
-    color: var(--input-disabled-fg);
-    cursor: not-allowed;
-  }
+  .form-input { @apply filled-input w-full; }
   .form-input-sm { @apply text-xs px-2.5 py-1.5; }
   .form-input-lg { @apply text-base px-4 py-2.5; }
   /* Unified control height: every single-line .form-input (input, select,
