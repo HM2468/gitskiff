@@ -19,6 +19,10 @@
 .api-docs-swagger .swagger-ui .information-container {
   display: none;
 }
+.api-docs-swagger .swagger-ui {
+  --api-method-deep: color-mix(in srgb, var(--btn-accent-bg) 55%, var(--btn-black-bg));
+  font-family: inherit;
+}
 /* After "Execute" the actual response is shown; hide the documented list of
    possible responses below it so mutually exclusive status codes don't
    appear side by side as if all were returned */
@@ -173,6 +177,7 @@
 /* Tag section headers: app heading scale, muted description, light divider */
 .api-docs-swagger .swagger-ui .opblock-tag {
   @apply flex items-center gap-2 border-b border-(--app-panel-border) px-1 py-2.5 text-lg font-semibold text-(--app-header-fg);
+  font-family: inherit;
 }
 .api-docs-swagger .swagger-ui .opblock-tag:hover {
   @apply bg-transparent;
@@ -182,6 +187,7 @@
 }
 .api-docs-swagger .swagger-ui .opblock-tag small {
   @apply min-w-0 flex-1 px-0 text-sm font-normal text-(--app-header-control-fg);
+  font-family: inherit;
 }
 .api-docs-swagger .swagger-ui .opblock-tag .expand-operation {
   @apply rounded-md p-1 text-(--btn-icon-outline-fg) hover:bg-(--btn-icon-hover-bg) hover:text-(--btn-icon-hover-fg);
@@ -257,7 +263,7 @@
   color: var(--app-tab-selected-fg);
 }
 
-/* Keep Swagger's method badge and use the app's tinted surfaces. */
+/* Use the app's tinted surfaces for operations and their detail sections. */
 .api-docs-swagger .swagger-ui .opblock[class*="opblock-"] {
   background-color: var(--app-content-bg);
   border: 0;
@@ -276,6 +282,41 @@
 .api-docs-swagger .swagger-ui .opblock .opblock-summary-path-description-wrapper {
   align-items: flex-start;
   flex-direction: column;
+}
+.api-docs-swagger .swagger-ui .opblock :is(.opblock-summary-path, .opblock-summary-path__deprecated) {
+  @apply text-sm font-bold;
+  font-family: inherit;
+}
+.api-docs-swagger .swagger-ui .opblock .opblock-summary-operation-id {
+  @apply font-mono text-code font-medium;
+}
+.api-docs-swagger .swagger-ui .opblock .opblock-summary-description {
+  @apply text-sm font-normal;
+  font-family: inherit;
+}
+.api-docs-swagger .swagger-ui .opblock .opblock-summary .opblock-summary-method {
+  @apply inline-flex shrink-0 items-center justify-center rounded-md border border-transparent px-3 py-0 text-xs font-medium;
+  height: var(--control-height-sm);
+  background-color: var(--api-method-bg, var(--btn-subtle-bg));
+  color: var(--api-method-fg, var(--btn-black-bg));
+  font-family: inherit;
+  text-shadow: none;
+}
+.api-docs-swagger .swagger-ui .opblock-get {
+  --api-method-bg: var(--btn-tint-bg);
+  --api-method-bg: color-mix(in srgb, var(--api-method-deep) 14%, var(--btn-tint-bg));
+}
+.api-docs-swagger .swagger-ui :is(.opblock-put, .opblock-patch) {
+  --api-method-bg: var(--app-panel-border);
+  --api-method-bg: color-mix(in srgb, var(--api-method-deep) 38%, var(--app-content-bg));
+}
+.api-docs-swagger .swagger-ui .opblock-post {
+  --api-method-bg: var(--api-method-deep);
+  --api-method-fg: var(--btn-black-fg);
+}
+.api-docs-swagger .swagger-ui .opblock-delete {
+  --api-method-bg: color-mix(in srgb, var(--color-danger) 88%, var(--api-method-deep));
+  --api-method-fg: var(--btn-danger-fg);
 }
 .api-docs-swagger .swagger-ui .opblock .opblock-summary-path,
 .api-docs-swagger .swagger-ui .opblock .opblock-section-header h4,
