@@ -23,9 +23,8 @@
     own wash and ink, and navy, forest and charcoal, whose flyout is dark
     with a light ink, give the light bar a dark ink of their hue. */
 
-/*  Code view palettes per theme, scoped to .code-theme (blobs/show cards of
-    code and Markdown files, so image / binary pages and Markdown elsewhere
-    keep the defaults): classic stays GitHub light, airy reads like
+/*  Code view palettes per theme, scoped to .code-theme (Blob code and
+    Markdown views and API docs). Classic stays GitHub light, airy reads like
     VS Code Light Modern, sage and paper keep the GitHub light roles and
     only retint the light surfaces, navy keeps the VS Code Dark Modern
     syntax roles on the rail-navy surface (#0f2744, the icon-rail color)
@@ -37,27 +36,29 @@ html[data-theme="airy"] .code-theme {
   --syn-text: #3b3b3b;
   --syn-keyword: #0000ff;
   --syn-function: #795e26;
-  --syn-type: #267f99;
+  --syn-type: #227087;
   --syn-constant: #0000ff;
-  --syn-number: #098658;
+  --syn-number: #08764e;
   --syn-string: #a31515;
   --syn-regexp: #811f3f;
-  --syn-attr: #e50000;
+  --syn-attr: #d00000;
   --syn-variable: #001080;
   --syn-tag: #800000;
   --syn-comment: #008000;
   --syn-heading: #0000ff;
-  --syn-muted: #6e7681;
-  --code-gutter-fg: #6e7681;
+  --syn-muted: #616a76;
+  --code-gutter-fg: #616a76;
   --md-border: #d8e1ee;
   --md-code-bg: #f2f6fc;
   --md-table-border: #d8e1ee;
   --md-table-stripe: #f5f8fd;
   --md-copy-hover-bg: #e8effa;
+  --code-bg: #f0f6ff;
+  --code-gutter-bg: var(--code-bg);
   --code-border: #d8e1ee;
   --code-gutter-border: #d8e1ee;
   --code-gutter-active-fg: var(--color-primary);
-  --code-line-hover-bg: #f3f7fd;
+  --code-line-hover-bg: #eaf2fd;
   --code-line-selected-bg: #e3edfd;
   --code-indent-guide: #dde6f3;
   --code-header-bg: #f5f8fd;
@@ -132,10 +133,12 @@ html[data-theme="sage"] .code-theme {
   --md-table-border: #d3ded6;
   --md-table-stripe: #f4f7f5;
   --md-copy-hover-bg: #e6eee8;
+  --code-bg: #f0f6f1;
+  --code-gutter-bg: var(--code-bg);
   --code-border: #d3ded6;
   --code-gutter-border: #d3ded6;
   --code-gutter-active-fg: var(--color-primary);
-  --code-line-hover-bg: #f3f7f4;
+  --code-line-hover-bg: #eaf2ec;
   --code-line-selected-bg: #e6f4ea;
   --code-indent-guide: #dde6df;
   --code-header-bg: #f3f7f4;
@@ -150,10 +153,12 @@ html[data-theme="paper"] .code-theme {
   --md-table-border: #e9ded6;
   --md-table-stripe: #fbf4ee;
   --md-copy-hover-bg: #f3e9e2;
+  --code-bg: #fcf3e9;
+  --code-gutter-bg: var(--code-bg);
   --code-border: #e9ded6;
   --code-gutter-border: #e9ded6;
   --code-gutter-active-fg: var(--color-primary);
-  --code-line-hover-bg: #faf3ed;
+  --code-line-hover-bg: #f8eee4;
   --code-line-selected-bg: #fbf0e6;
   --code-indent-guide: #ede2da;
   --code-header-bg: #faf2ec;

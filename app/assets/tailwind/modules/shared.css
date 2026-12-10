@@ -149,7 +149,19 @@
   /* The block is dark in every theme, so its highlighted code (lang:,
      .highlight) reads the dark --syn-* palette — the VS Code Dark Modern
      roles of the navy code view (themes.css), scoped to this surface */
-  .code-block { @apply terminal-code-surface; }
+  .code-block:not(.code-theme) { @apply terminal-code-surface; }
+  .code-block.code-theme {
+    @apply min-w-0 rounded-lg border border-(--code-border) bg-(--code-bg);
+    --btn-icon-fg: var(--code-header-fg-muted);
+    --btn-icon-hover-fg: var(--code-header-fg);
+    --btn-icon-hover-bg: var(--code-header-hover-bg);
+  }
+  .code-block.code-theme .code-block-bar {
+    @apply rounded-t-lg border-(--code-border) bg-(--code-header-bg);
+  }
+  .code-block.code-theme .code-block-label { color: var(--code-header-fg-muted); }
+  .code-block.code-theme .code-block-body pre { color: var(--syn-text); }
+  .code-block.code-theme .code-block-body ::selection { background-color: var(--code-selection); }
   .code-block-bar { @apply flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2; }
   .code-block-dot { @apply h-2.5 w-2.5 flex-shrink-0 rounded-full; }
   .code-block-dot--red { @apply bg-red-400; }
