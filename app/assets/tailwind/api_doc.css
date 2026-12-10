@@ -249,6 +249,10 @@
 .api-docs-swagger .swagger-ui .model-box {
   background-color: var(--app-header-bg);
 }
+.api-docs-swagger .swagger-ui .opblock .opblock-summary-path-description-wrapper {
+  align-items: flex-start;
+  flex-direction: column;
+}
 .api-docs-swagger .swagger-ui .opblock .opblock-summary-path,
 .api-docs-swagger .swagger-ui .opblock .opblock-section-header h4,
 .api-docs-swagger .swagger-ui .opblock .parameter__name {
