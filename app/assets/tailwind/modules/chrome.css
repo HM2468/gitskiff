@@ -179,6 +179,11 @@
   overflow: visible;
 }
 
+/* Repository pages have sticky content headers at the rail's usual layer. */
+#gs-layout-body > #gs-namespace-sidebar {
+  z-index: 31;
+}
+
 /*  While dragging the repo file-tree splitter (sidebar-resize controller):
     lock the cursor app-wide and suppress text selection until release. */
 body.sidebar-resizing {
