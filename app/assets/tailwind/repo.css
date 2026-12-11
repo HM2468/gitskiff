@@ -15,6 +15,12 @@
     from xl up, centered on the bar. The icons only fit from 2xl: below, the
     breadcrumb, the tabs and the account controls share one row, which every
     locale's labels only fill without them. */
+.repo-header-label,
+.repo-nav-tab {
+  @apply text-sm font-medium;
+  color: var(--app-header-control-fg);
+}
+
 .repo-nav-tab {
   position: relative;
   display: inline-flex;
@@ -23,11 +29,8 @@
   height: var(--control-height);
   padding: 0 0.625rem;
   border-radius: 0.375rem;
-  font-size: var(--text-sm);
-  font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
-  color: var(--app-header-control-fg);
   transition-property: color, background-color;
   transition-duration: 150ms;
 }
@@ -44,7 +47,7 @@
 /* Icons hold one step above the 14px label so the glyphs keep presence. */
 .repo-nav-tab i {
   display: none;
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1;
 }
 .repo-nav-tab:hover {

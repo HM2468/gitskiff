@@ -100,6 +100,7 @@ module UiIconsHelper
     arrow_right:   'ri-arrow-right-line',
     chevron_down:  'ri-arrow-down-s-fill',
     chevron_right_s: 'ri-arrow-right-s-line',
+    breadcrumb_separator: 'ri-arrow-right-double-line',
     chevron_left:  'ri-skip-left-line',
     chevron_right: 'ri-skip-right-line',
     # files
