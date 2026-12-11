@@ -38,7 +38,7 @@
   <% end %>
 
   <button type="button" class="form-input flex w-full items-center justify-between gap-2 text-left"
-          data-action="click->dropdown#toggle">
+          data-action="click->dropdown#toggle click->repo-select#open">
     <span class="inline-flex min-w-0 items-center gap-2 <%= 'text-gray-400' unless current %>"
           data-placeholder="<%= local_assigns[:placeholder] %>" data-repo-select-target="label">
       <%= remix_icon(:repo, extra_class: "text-gray-400 text-lg flex-shrink-0#{' hidden' unless current}",
@@ -48,18 +48,25 @@
     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
   </button>
 
-  <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full max-h-72 overflow-y-auto">
-    <button type="button"
-            class="dropdown-item w-full text-left <%= 'selected' unless current %>"
-            data-action="click->repo-select#select"
-            data-repo-id="0" data-repo-label="">
-      <span class="min-w-0 flex-1 truncate text-gray-500"><%= t('tickets.form.no_repository') %></span>
-    </button>
-    <%= render 'shared/repo_dropdown_list',
-               repos:,
-               mode: :button,
-               item_action: 'click->repo-select#select',
-               selected_path: current&.path %>
+  <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full">
+    <%= render layout: 'shared/repo_list', locals: {
+          search_data: { repo_select_target: 'search',
+                         action: 'search-box:search->repo-select#filter keydown.enter->repo-select#chooseFirst' },
+          list_data: { repo_select_target: 'list' }
+        } do %>
+      <button type="button"
+              class="dropdown-item w-full text-left <%= 'selected' unless current %>"
+              data-action="click->repo-select#select"
+              data-repo-id="0" data-repo-label="">
+        <span class="min-w-0 flex-1 truncate text-gray-500"><%= t('tickets.form.no_repository') %></span>
+      </button>
+      <%= render 'shared/repo_dropdown_list',
+                 repos:,
+                 mode: :button,
+                 item_action: 'click->repo-select#select',
+                 selected_path: current&.path %>
+      <p class="hidden px-3 py-2 text-xs text-gray-400" data-repo-select-target="noResults"><%= t('common.no_results') %></p>
+    <% end %>
   </div>
 
   <% if sync || hint_text.present? %>

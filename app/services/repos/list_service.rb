@@ -82,7 +82,7 @@ module Repos
       case params[:sort].to_s
       when 'name'   then repos.reorder('repos.name asc')
       when 'pushed' then repos.reorder('repos.last_push_at desc nulls last')
-      else               repos.reorder('repos.updated_at desc nulls last')
+      else               repos.recently_updated_first
       end
     end
 

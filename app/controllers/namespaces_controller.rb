@@ -33,7 +33,7 @@ class NamespacesController < ApplicationController
   # search query (name or path) when the switcher's search box is filled
   def repos
     namespace = Namespace.find(params[:namespace_id])
-    repos = switcher_repo_scope(namespace).reorder(updated_at: :desc, id: :desc)
+    repos = switcher_repo_scope(namespace).recently_updated_first
     if (query = params[:q].to_s.strip).present?
       pattern = "%#{Repo.sanitize_sql_like(query)}%"
       repos = repos.where('repos.name ILIKE :q OR repos.path ILIKE :q', q: pattern)

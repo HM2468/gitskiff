@@ -12,7 +12,7 @@ import { showFlash, renderMessageWithEmphasis } from "flash"
 //     re-rendered from `hintTemplate` ("%{repo}" → the bold-italic label), or
 //     `noneHint` while no repository is selected.
 export default class extends Controller {
-  static targets = ["label", "text", "icon", "input", "hint"]
+  static targets = ["label", "text", "icon", "input", "hint", "search", "list", "noResults"]
   static values = {
     url: { type: String, default: "" },
     failed: { type: String, default: "" },
@@ -27,6 +27,13 @@ export default class extends Controller {
   connect() {
     const current = this.#options().find((option) => option.classList.contains("selected"))
     if (current) this.#selected = { id: current.dataset.repoId, label: current.dataset.repoLabel }
+  }
+
+  open() {
+    if (this.listTarget.closest(".dropdown-menu").classList.contains("hidden")) return
+    this.searchTarget.dispatchEvent(new CustomEvent("search-box:reset", { bubbles: true }))
+    this.#filterOptions("")
+    this.searchTarget.focus()
   }
 
   select(event) {
@@ -44,6 +51,31 @@ export default class extends Controller {
     this.#sync(repoId, repoLabel)
   }
 
+  filter(event) {
+    this.#filterOptions(event.detail.query)
+  }
+
+  chooseFirst(event) {
+    if (event.isComposing) return
+    event.preventDefault()
+    this.#filterOptions(event.currentTarget.value)
+    if (event.currentTarget.value.trim()) {
+      this.#options().find(option => option.dataset.repoId !== "0" && !option.classList.contains("hidden"))?.click()
+    }
+  }
+
+  #filterOptions(value) {
+    const query = value.trim().toLowerCase()
+    let matches = 0
+    this.#options().forEach((option) => {
+      const matchesQuery = [option.dataset.repoLabel, option.title]
+        .some(text => text.toLowerCase().includes(query))
+      option.classList.toggle("hidden", !matchesQuery)
+      if (matchesQuery && option.dataset.repoId !== "0") matches++
+    })
+    this.noResultsTarget.classList.toggle("hidden", !query || matches > 0)
+    this.listTarget.scrollTop = 0
+  }
   #options() {
     return Array.from(this.element.querySelectorAll(".dropdown-item[data-repo-id]"))
   }

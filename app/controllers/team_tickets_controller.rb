@@ -73,11 +73,8 @@ class TeamTicketsController < ApplicationController
     # ticket to (Repo Maintainer and above); a binding the user cannot change
     # — linked already, and not theirs to unlink — is shown as a plain label,
     # and an unreadable repository as a "private repository" placeholder.
-    @ticket_repos = ticket_repo_options(:bind_ticket)
+    @ticket_repos = ticket_repo_options(:bind_ticket, current_repo: @ticket_repo)
     @can_edit_repo = @can_edit && (@ticket.in_repo? ? can?(current_user, :bind_ticket, @ticket_repo) : @ticket_repos.any?)
-    # The repository the ticket is bound to now stays an option — archived or
-    # not — for whoever may unlink the ticket from it
-    @ticket_repos.unshift(@ticket_repo) if @can_edit_repo && @ticket_repo && @ticket_repos.exclude?(@ticket_repo)
     @linked_pull_requests, @private_pr_count = helpers.linked_pull_requests_for(@ticket, current_user)
   end
 
@@ -213,8 +210,11 @@ class TeamTicketsController < ApplicationController
   # on the new-ticket form (filing a ticket into a repository needs Repo
   # Developer), :bind_ticket on a ticket's page (linking or unlinking one
   # needs Repo Maintainer).
-  def ticket_repo_options(ability = :create_ticket)
-    @team.repos.where.not(archived: true).order(:name).select { |repo| can?(current_user, ability, repo) }
+  def ticket_repo_options(ability = :create_ticket, current_repo: nil)
+    repos = @team.repos.where.not(archived: true)
+    # A linked repository stays available to users who can unlink it, even if archived.
+    repos = repos.or(Repo.where(id: current_repo.id)) if current_repo
+    repos.recently_updated_first.select { |repo| can?(current_user, ability, repo) }
   end
 
   def render_membership_response(resp)

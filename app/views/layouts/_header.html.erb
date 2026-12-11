@@ -106,21 +106,13 @@
               and actions of everything inside it: repo_switcher_controller
               caches the box and the list and wires the box by hand. %>
           <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-64">
-            <div class="dropdown-filter" data-controller="search-box">
-              <div class="relative">
-                <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
-                <input type="search"
-                       placeholder="<%= t('layouts.header.repo_search_placeholder') %>"
-                       aria-label="<%= t('layouts.header.repo_search_placeholder') %>"
-                       autocomplete="off"
-                       data-search-box-target="input"
-                       data-repo-switcher-target="search">
-                <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
-              </div>
-            </div>
-            <div id="header-repo-list" data-repo-switcher-target="list" class="max-h-72 overflow-y-auto px-1 py-1">
+            <%= render layout: 'shared/repo_list', locals: {
+                  search_data: { repo_switcher_target: 'search' },
+                  list_data: { repo_switcher_target: 'list' },
+                  list_id: 'header-repo-list'
+                } do %>
               <div class="px-3 py-2 text-xs text-gray-400"><%= t('layouts.header.loading') %></div>
-            </div>
+            <% end %>
           </div>
         </div>
       </div>

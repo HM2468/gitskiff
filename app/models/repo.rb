@@ -183,6 +183,7 @@ class Repo < ActiveRecord::Base
   scope :in_team, ->(team_id) { where(team_id:) }
   scope :archived, -> { where(archived: true) }
   scope :unarchived, -> { where(archived: false) }
+  scope :recently_updated_first, -> { reorder(arel_table[:updated_at].desc.nulls_last, arel_table[:id].desc) }
 
   # private on a team repo: visible to team members and repo members;
   # private on a personal repo: visible to the owner only.
