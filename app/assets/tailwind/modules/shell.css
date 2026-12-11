@@ -175,6 +175,12 @@ body:has(> .gs-app-shell) > #gs-header {
 body.gs-header-collapsed > #gs-header {
   margin-top: calc(-1 * var(--gs-header-height, var(--app-header-height)));
 }
+/*  The panes that drive the fold do not rubber-band: an upward scroll at the
+    top unfolds the header, and Safari's bounce from the same gesture would
+    carry the pane past its place and back while the header comes down. */
+[data-collapsing-header-target~="scroller"] {
+  overscroll-behavior-y: none;
+}
 @media (prefers-reduced-motion: reduce) {
   body:has(> .gs-app-shell) > #gs-header,
   .gs-repo-bar {
