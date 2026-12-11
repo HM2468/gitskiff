@@ -48,7 +48,7 @@
       <% if !_header_repo && content_for?(:header_sidebar_label) %>
         <div class="gs-header-context gs-header-path-label flex min-w-0 items-center gap-2">
           <% [content_for(:header_sidebar_label), content_for(:header_flyout_label)].compact_blank.each do |label| %>
-            <span aria-hidden="true" class="text-(--app-header-fg-faint)">/</span>
+            <i aria-hidden="true" class="ri-arrow-right-double-line shrink-0 text-base leading-none text-(--app-header-fg-faint)"></i>
             <span class="truncate"><%= label %></span>
           <% end %>
         </div>
