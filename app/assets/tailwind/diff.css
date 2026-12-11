@@ -138,15 +138,6 @@
   border-radius: 6px;
   margin-bottom: 1rem;
   background: #fff;
-  /* A PR or compare can hold hundreds of files: the ones off screen skip
-     layout and paint. Without this every frame of the header fold
-     (collapsing_header_controller resizes the pane) lays out the whole
-     diff and drops frames. The containment clips paint to the block, so
-     the clip margin keeps the header's tooltips and "Copied" label, which
-     reach past the block's edges. */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 480px;
-  overflow-clip-margin: 3rem;
 }
 .diff-file-header {
   display: flex;
