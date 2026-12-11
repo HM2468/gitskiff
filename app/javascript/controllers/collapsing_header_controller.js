@@ -20,9 +20,16 @@ import { Controller } from "@hotwired/stimulus"
 // only reset the baseline. A pane navigating in its frame expands the header
 // again, like a page visit; so does the snapshot before caching
 // (turbo:before-cache), and a new body always starts expanded.
+//
+// The folded header is inert, but toggling `inert` rebuilds the page's
+// accessibility tree, which takes a hundred milliseconds on a page as large
+// as a pull request's diff. That frame must not be one of the fold's, or the
+// fold skips most of its course: the header becomes inert once it has folded
+// away, and stops being inert a frame before it unfolds.
 const COLLAPSE_AFTER = 32 // px scrolled down before the header folds
 const PULL = 40 // px of a downward touch pull at the top
-const HOLD_STILL_MS = 450 // longer than the fold's transition in shell.css
+const FOLD_MS = 300 // the fold's transition in shell.css
+const HOLD_STILL_MS = 450 // longer than the fold's transition
 const COLLAPSED_CLASS = "gs-header-collapsed"
 const SCROLLER = "[data-collapsing-header-target~='scroller']"
 const FIELD = "input, textarea, select, [contenteditable], [role='textbox']"
@@ -56,6 +63,8 @@ export default class extends Controller {
   disconnect() {
     this.observer?.disconnect()
     cancelAnimationFrame(this.holdFrame)
+    cancelAnimationFrame(this.unfoldFrame)
+    clearTimeout(this.inertTimer)
     document.removeEventListener("scroll", this.onScroll, { capture: true })
     document.removeEventListener("wheel", this.onWheel, { capture: true })
     document.removeEventListener("keydown", this.onKeydown)
@@ -125,17 +134,29 @@ export default class extends Controller {
     if (event.target.querySelector?.(SCROLLER)) this.setCollapsed(false)
   }
 
-  onBeforeCache = () => this.setCollapsed(false)
+  // The snapshot is taken right away: no frame to wait for
+  onBeforeCache = () => this.setCollapsed(false, null, { now: true })
 
-  setCollapsed(collapsed, pane) {
+  setCollapsed(collapsed, pane, { now = false } = {}) {
     cancelAnimationFrame(this.holdFrame)
+    cancelAnimationFrame(this.unfoldFrame)
+    clearTimeout(this.inertTimer)
     if (pane) this.active = pane
     this.collapsed = collapsed
-    if (collapsed) this.measureRefBar()
-    this.element.classList.toggle(COLLAPSED_CLASS, collapsed)
-    this.header.toggleAttribute("inert", collapsed)
     if (this.hasTopTarget) this.topTarget.hidden = !collapsed
-    if (!collapsed) return
+    if (!collapsed) {
+      const inert = this.header.hasAttribute("inert")
+      this.header.removeAttribute("inert")
+      // Two frames: the accessibility update runs in the first one
+      if (now || !inert) this.element.classList.remove(COLLAPSED_CLASS)
+      else this.unfoldFrame = requestAnimationFrame(() => {
+        this.unfoldFrame = requestAnimationFrame(() => this.element.classList.remove(COLLAPSED_CLASS))
+      })
+      return
+    }
+    this.measureRefBar()
+    this.element.classList.add(COLLAPSED_CLASS)
+    this.inertTimer = setTimeout(() => this.header.setAttribute("inert", ""), FOLD_MS)
     this.measure()
     // A menu portaled out of the header would stay on screen without it
     document.dispatchEvent(new CustomEvent("dropdown:close-all"))

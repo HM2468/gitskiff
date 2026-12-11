@@ -361,14 +361,22 @@
   text-align: center;
 }
 
-/* Both sticky elements follow the same scrollport while the header folds. */
+/* Both sticky elements follow the same scrollport while the header folds.
+   The pane's height (compare_nav_controller) changes on every frame of that
+   fold: registered as not inherited, it restyles the sidebar alone, not
+   every row of its file tree. */
+@property --compare-pane-height {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
 #compare-sticky-bar {
   top: var(--compare-pr-height, 0px);
 }
 #compare-sidebar {
   --compare-sidebar-top: calc(var(--compare-pr-height, 0px) + var(--compare-toolbar-height, 0px));
   top: var(--compare-sidebar-top);
-  height: max(0px, calc(var(--compare-pane-height, 100dvh) - var(--compare-sidebar-top)));
+  height: max(0px, calc(var(--compare-pane-height) - var(--compare-sidebar-top)));
 }
 
 /* Compare / PR-files fullscreen mode: hide ALL chrome (top nav, which
