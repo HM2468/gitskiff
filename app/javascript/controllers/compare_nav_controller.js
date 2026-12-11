@@ -12,10 +12,20 @@ export default class extends Controller {
 
     // Sticky offsets are relative to the scrolling pane. Only sizes matter,
     // including when the folding repository header gives the pane more room.
+    // The pane's height changes on every frame of that fold, so the values
+    // go onto the two sticky elements that read them, never onto this root:
+    // a custom property set here would restyle every diff row each frame and
+    // drop frames of the fold (collapsing_header_controller).
+    const sidebar = this.element.querySelector("#compare-sidebar")
+    const set = (el, name, value) => {
+      if (el && el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value)
+    }
     const measure = () => {
-      this.element.style.setProperty("--compare-pane-height", `${pane.clientHeight}px`)
-      this.element.style.setProperty("--compare-pr-height", `${prHeader?.offsetHeight || 0}px`)
-      this.element.style.setProperty("--compare-toolbar-height", `${this.toolbarTarget.offsetHeight}px`)
+      const prHeight = `${prHeader?.offsetHeight || 0}px`
+      set(this.toolbarTarget, "--compare-pr-height", prHeight)
+      set(sidebar, "--compare-pr-height", prHeight)
+      set(sidebar, "--compare-toolbar-height", `${this.toolbarTarget.offsetHeight}px`)
+      set(sidebar, "--compare-pane-height", `${pane.clientHeight}px`)
     }
     this.observer = new ResizeObserver(measure)
     for (const el of [pane, this.toolbarTarget, prHeader].filter(Boolean)) this.observer.observe(el)
