@@ -11,6 +11,8 @@
       show_commits                — render the commits sidebar panel (default true)
       hash_tab                    — honor #tab=commits|files for the sidebar (default true)
       show_back                   — render the back button in the stats bar (default true)
+      sidebar_width_class         — default sidebar width utility (default w-96)
+      sidebar_storage_key         — key for the user's resized width
       review                      — enable inline review comment affordances (default false)
 %>
 <%
@@ -19,6 +21,8 @@
   hash_tab     = local_assigns.fetch(:hash_tab, true)
   show_back    = local_assigns.fetch(:show_back, true)
   review       = local_assigns.fetch(:review, false)
+  sidebar_width_class = local_assigns.fetch(:sidebar_width_class, 'w-96')
+  sidebar_storage_key = local_assigns.fetch(:sidebar_storage_key, 'gitskiff:diff-file-tree-width')
   default_panel = show_commits ? 'commits' : 'files'
   total_add = all_diff_files.sum(&:added_lines)
   total_del = all_diff_files.sum(&:removed_lines)
@@ -28,7 +32,7 @@
      data-diff-view-view-value="<%= diff_view %>"
      data-sidebar-resize-min-value="240"
      data-sidebar-resize-max-value="560"
-     data-sidebar-resize-storage-key-value="gitskiff:diff-file-tree-width">
+     data-sidebar-resize-storage-key-value="<%= sidebar_storage_key %>">
 
   <%# Stats bar %>
   <div id="compare-sticky-bar" data-compare-nav-target="toolbar"
@@ -93,7 +97,7 @@
   <%# Two-column layout %>
   <div class="flex gap-4 items-start">
     <div id="compare-sidebar"
-         class="sticky flex w-96 shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white"
+         class="sticky flex <%= sidebar_width_class %> shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white"
          data-diff-view-target="fileTree" data-sidebar-resize-target="sidebar">
 
       <% if show_commits %>

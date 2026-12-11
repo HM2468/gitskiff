@@ -323,6 +323,8 @@
             lazy_diffs: true,
             diffs_url: repo_pull_diff_preview_path(ns, rp, from: @pull_request.diff_refs.base_sha, to: @pull_request.diff_refs.head_sha, view: @diff_view),
             show_commits: false,
+            sidebar_width_class: 'w-100 max-w-2/5',
+            sidebar_storage_key: 'gitskiff:pr-diff-file-tree-width',
             hash_tab: false,
             show_back: false,
             review: logged_in? %>

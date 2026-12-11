@@ -2,8 +2,8 @@
 // between min/max values (max also yields to half of the container so the
 // content pane is never squeezed out) and persisted in localStorage, shared
 // by the tree and blob pages (repo file tree) and by the diff pages
-// (compare / PR / commit file tree); the namespace flyout menu (the flyout of
-// the icon rail, flyout_menu_controller) uses it with its own storage key.
+// (compare / commit file tree). Pull request diffs and the namespace flyout
+// menu each use a separate storage key.
 // Double-clicking the handle restores the default width.
 //
 // The sidebar target is the pane being resized. Optional sync targets are
@@ -82,7 +82,11 @@ export default class extends Controller {
   }
 
   clamp(width) {
-    const max = Math.min(this.maxValue, Math.floor(this.element.clientWidth / 2))
+    // A panel can connect while hidden, before it has a measurable width.
+    const availableWidth = this.element.clientWidth
+    const max = availableWidth > 0
+      ? Math.min(this.maxValue, Math.floor(availableWidth / 2))
+      : this.maxValue
     return Math.round(Math.max(this.minValue, Math.min(max, width)))
   }
 

@@ -79,7 +79,7 @@ export default class extends Controller {
     const top = pane.scrollTop
     const last = this.lastTop.get(pane)
     this.lastTop.set(pane, top)
-    if (last === undefined) return
+    if (last === undefined || this.collapsed) return
     const delta = top - last
     // Not downward, still at the top, or a jump rather than a reader's scroll
     if (delta <= 0 || top < COLLAPSE_AFTER || delta > pane.clientHeight) return
@@ -128,6 +128,7 @@ export default class extends Controller {
   onBeforeCache = () => this.setCollapsed(false)
 
   setCollapsed(collapsed, pane) {
+    cancelAnimationFrame(this.holdFrame)
     if (pane) this.active = pane
     this.collapsed = collapsed
     if (collapsed) this.measureRefBar()
