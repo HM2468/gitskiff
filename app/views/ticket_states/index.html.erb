@@ -30,7 +30,7 @@
       its own card, its name row and its four columns sit straight on the
       section, and the spacing does the grouping — a name sits closer to its
       columns than to the preset above %>
-  <div class="mb-6 rounded-lg border border-gray-200 bg-white p-6">
+  <div class="list-surface mb-6 rounded-lg border border-(--app-panel-border) p-6">
     <h3 class="section-title mb-1"><%= t('teams.settings.ticket_state.presets_title') %></h3>
     <p class="mb-4 text-sm text-gray-500"><%= t('teams.settings.ticket_state.presets_hint') %></p>
 
@@ -62,7 +62,7 @@
   </div>
 
   <% if @custom_preset_options.present? %>
-    <div class="mt-8 rounded-lg border border-gray-200 bg-white p-6">
+    <div class="list-surface mt-8 rounded-lg border border-(--app-panel-border) p-6">
       <h3 class="section-title mb-1"><%= t('teams.settings.ticket_state.custom_presets_title') %></h3>
       <p class="mb-4 text-sm text-gray-500"><%= t('teams.settings.ticket_state.custom_presets_hint') %></p>
 
