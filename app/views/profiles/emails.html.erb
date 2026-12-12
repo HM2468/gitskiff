@@ -4,7 +4,7 @@
 
 <h2 class="page-title mb-6"><%= t('profiles.emails.title') %></h2>
 
-<div class="glass-card rounded-lg p-6 mb-6">
+<div class="list-surface rounded-lg border border-(--app-panel-border) p-6 mb-6">
   <div class="flex items-start justify-between gap-6">
     <div class="min-w-0 flex-1">
       <h3 class="section-title mb-1"><%= t('profiles.emails.addresses') %></h3>
@@ -32,7 +32,7 @@
 <div class="space-y-3">
   <% @emails.each do |email| %>
     <% roles = email.roles %>
-    <div class="glass-card rounded-lg p-5">
+    <div class="list-surface rounded-lg border border-(--app-panel-border) p-5">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">

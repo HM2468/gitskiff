@@ -4,17 +4,17 @@
 <%# Profile details: the name and motto form on the left, the avatar with its
     upload control centered between the fields' edge and the card's (below lg
     it stacks under the form) %>
-<div class="border border-gray-200 rounded-lg p-6 mb-6">
+<div class="list-surface rounded-lg border border-(--app-panel-border) p-6 mb-6">
   <h3 class="text-base font-semibold text-gray-800 mb-4"><%= t('profiles.account.profile_details') %></h3>
   <div class="grid gap-y-6 lg:grid-cols-[minmax(0,48rem)_minmax(max-content,1fr)]">
     <%= form_with url: profile_update_path(namespace: current_user.username), method: :put, data: { turbo: false } do |f| %>
       <div class="space-y-4 max-w-3xl">
         <%= ui_input(:name, f: f, label: t('profiles.show.name'),
               value: current_user.name,
-              hint: t('profiles.show.name_hint'), extra_class: "maxlength-60 form-input-borderless") %>
+              hint: t('profiles.show.name_hint'), extra_class: "maxlength-60 glass-card") %>
         <%= ui_input(:motto, f: f, label: t('profiles.show.motto'),
               value: current_user.motto,
-              hint: t('profiles.show.motto_hint'), extra_class: "maxlength-100 form-input-borderless") %>
+              hint: t('profiles.show.motto_hint'), extra_class: "maxlength-100 glass-card") %>
         <%= ui_button t('common.save'), variant: :primary, type: :submit %>
       </div>
     <% end %>
@@ -28,20 +28,20 @@
 </div>
 
 <%# Change namespace (the username in URLs) %>
-<div class="border border-gray-200 rounded-lg p-6 mb-6">
+<div class="list-surface rounded-lg border border-(--app-panel-border) p-6 mb-6">
   <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('profiles.account.change_namespace') %></h3>
   <p class="text-sm text-gray-500 mb-4"><%= t('profiles.account.change_namespace_hint') %></p>
   <%= form_with url: profile_update_username_path(namespace: current_user.username), method: :put, data: { turbo: false } do |f| %>
     <div class="space-y-4 max-w-3xl">
       <%= ui_input(:username, label: t('profiles.account.new_namespace'), value: current_user.username,
-            extra_class: "form-input-borderless") %>
+            extra_class: "glass-card") %>
       <%= ui_button t('profiles.account.change_namespace'), variant: :primary, type: :submit %>
     </div>
   <% end %>
 </div>
 
 <%# Default initial branch for new personal repos (merged from its former tab) %>
-<div class="border border-gray-200 rounded-lg p-6 mb-6">
+<div class="list-surface rounded-lg border border-(--app-panel-border) p-6 mb-6">
   <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('profiles.initial_branch.default_title') %></h3>
   <p class="text-sm text-gray-500 mb-4"><%= t('profiles.initial_branch.description') %></p>
 
@@ -52,7 +52,7 @@
               label: t('profiles.initial_branch.label'),
               value: @namespace.initial_branch.presence || "main",
               hint: t('profiles.initial_branch.hint'),
-              extra_class: "form-input-borderless") %>
+              extra_class: "glass-card") %>
         <%= ui_button t('common.save'), variant: :primary, type: :submit %>
       </div>
     <% end %>

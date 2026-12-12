@@ -30,7 +30,7 @@
   </div>
 
   <section data-tabs-target="panel" data-tab="ssh" class="<%= 'hidden' unless @active_key_tab == 'ssh' %>">
-    <div data-controller="collapse" class="rounded-lg border border-gray-200 bg-white">
+    <div data-controller="collapse" class="rounded-lg border border-(--app-panel-border) list-surface">
       <div class="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-5">
         <div>
           <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.sshkeys.title') %></h2>
@@ -76,9 +76,9 @@
       <%# No empty state here: the card header with the "new key" button is
           the entry point; an empty tab stays a bare card %>
       <% if @keys.any? %>
-        <div class="list-dividers">
+        <div class="space-y-3 p-4">
           <% @keys.each do |key| %>
-            <div class="flex items-start gap-4 px-6 py-5">
+            <div class="glass-card flex items-start gap-4 rounded-lg px-6 py-5">
               <div class="flex flex-col items-center gap-1.5 pt-1 shrink-0">
                 <%= remix_icon('ri-key-2-line', extra_class: 'text-2xl text-gray-500') %>
                 <span class="rounded border border-gray-300 px-1.5 py-0.5 font-mono text-xs leading-none text-gray-500">SSH</span>
@@ -111,7 +111,7 @@
   </section>
 
   <section data-tabs-target="panel" data-tab="gpg" class="<%= 'hidden' unless @active_key_tab == 'gpg' %>">
-    <div data-controller="collapse" class="rounded-lg border border-gray-200 bg-white">
+    <div data-controller="collapse" class="rounded-lg border border-(--app-panel-border) list-surface">
       <div class="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-5">
         <div>
           <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.sshkeys.gpg_title') %></h2>
@@ -150,9 +150,9 @@
 
       <%# Same rule as the SSH tab: bare card, no empty state %>
       <% if @gpg_keys.any? %>
-        <div class="list-dividers">
+        <div class="space-y-3 p-4">
           <% @gpg_keys.each do |gpg_key| %>
-            <div class="flex items-start gap-4 px-6 py-5">
+            <div class="glass-card flex items-start gap-4 rounded-lg px-6 py-5">
               <div class="flex flex-col items-center gap-1.5 pt-1 shrink-0">
                 <%= remix_icon('ri-shield-keyhole-line', extra_class: 'text-2xl text-gray-500') %>
                 <span class="rounded border border-gray-300 px-1.5 py-0.5 font-mono text-xs leading-none text-gray-500">GPG</span>
