@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // The flyout menu of a namespace shell (layouts/application,
 // layouts/profile_settings) is a flyout of the icon rail, not a column of the
-// layout: the pointer resting on the rail — or the focus reaching the rail or
+// layout: the pointer resting on a tile or below the last tile — or the focus reaching the rail or
 // the menu — opens the menu, and it folds back once the pointer and the focus
 // have both left them. It covers the content instead of pushing it, so a
 // hover never reflows the page.
@@ -11,8 +11,8 @@ import { Controller } from "@hotwired/stimulus"
 // like its tile (data-flyout-menu-scope; shared/_flyout_menu_panel). As a
 // flyout the card shows the menu of the tile under the pointer, docked beside
 // that tile with its title level with it — the tile's wording tooltip is
-// dropped there (shell.css), the title carries it. Back on the rail's blank
-// ground the card returns to the page's own menu once the pointer has rested
+// dropped there (shell.css), the title carries it. Below the last tile the
+// card returns to the page's own menu once the pointer has rested
 // there; off the rail it keeps the menu it shows, the pointer being on its
 // way to the card. Showing a tile's menu is not navigating: clicking the tile
 // still opens its page. Only the pointer switches the menus — the focus keeps
@@ -38,8 +38,8 @@ import { Controller } from "@hotwired/stimulus"
 // always was without a fine pointer or below 768px — there the page's own
 // menu is always visible and this controller only moves the highlight.
 //
-//   - hover intent: the menu opens OPEN_DELAY after the pointer comes onto
-//     the rail and folds CLOSE_DELAY after the pointer has left both the rail
+//   - hover intent: the menu opens OPEN_DELAY after the pointer reaches a tile
+//     or the area below the last tile, and folds CLOSE_DELAY after it leaves those areas
 //     and the menu, so a pointer crossing the gap between them, or slipping
 //     out, never drops it. Once open, the menu itself keeps it open; only the
 //     rail opens a folded menu, so a pointer parked where the menu would
@@ -65,7 +65,7 @@ import { Controller } from "@hotwired/stimulus"
 //     its rows would run past the shell's bottom edge.
 const OPEN_DELAY = 80         // hover intent
 const CLOSE_DELAY = 250       // grace after the pointer leaves
-const REST_DELAY = 250        // the pointer resting on the rail's blank ground
+const REST_DELAY = 250        // the pointer resting below the last tile
                               // before the card returns to the page's own menu
 const SLIDE_MS = 220          // the highlights' glide (modules/shell.css)
 const VISIT_WINDOW = 10_000   // a glide only follows a Turbo visit of the last moments
@@ -205,15 +205,14 @@ export default class extends Controller {
   }
 
   // Every pointer event of the page lands here. The pointer coming onto the
-  // rail opens the menu after the intent delay; leaving the rail and the menu
+  // active hover area opens the menu after the intent delay; leaving it and the menu
   // folds it after the grace period — unless it is back before then.
   pointerMoved(x, y) {
     const inside = this.pointerOn(x, y, this.isOpen)
     const was = this.pointerIn
     this.pointerIn = inside
     // A change of zone cancels what was pending; then the pointer's place
-    // says which menu the card shows — a pointer arriving on the rail's
-    // blank ground starts its rest there
+    // says which menu the card shows.
     if (inside !== was) this.clearTimers()
     this.follow(x, y)
     if (inside === was) return
@@ -244,11 +243,7 @@ export default class extends Controller {
   }
 
   // Which menu the card shows follows the pointer while it is on the rail:
-  // the menu of the tile under it, at once. Back on the rail's blank ground —
-  // the gaps between the tiles, below them — the page's own menu, once the
-  // pointer has rested there: a sweep across the tiles never flashes it in
-  // the gaps. Off the rail the card keeps the menu it shows, and a pointer
-  // that moves again restarts the rest.
+  // the tile under it, or the page's own menu below the last tile.
   follow(x, y) {
     clearTimeout(this.restTimer)
     if (!FLYOUT.matches) return
@@ -256,8 +251,12 @@ export default class extends Controller {
     const panel = this.panelOf(this.tileAt(x, y))
     if (panel) {
       this.show(panel)
-    } else if (within(this.rail, x, y) && this.shownPanel !== this.activePanel) {
-      this.restTimer = setTimeout(() => this.show(this.activePanel), REST_DELAY)
+    } else if (this.belowLastTile(x, y) && this.shownPanel !== this.activePanel) {
+      if (this.isOpen) {
+        this.restTimer = setTimeout(() => this.show(this.activePanel), REST_DELAY)
+      } else {
+        this.show(this.activePanel)
+      }
     }
   }
 
@@ -274,6 +273,11 @@ export default class extends Controller {
   tileAt(x, y) {
     if (x < 0) return null
     return this.tileTargets.find((tile) => within(tile, x, y)) || null
+  }
+
+  belowLastTile(x, y) {
+    const lastTile = this.tileTargets.at(-1)
+    return lastTile && within(this.rail, x, y) && y > lastTile.getBoundingClientRect().bottom
   }
 
   // A panel and its tile carry the same key
@@ -395,15 +399,12 @@ export default class extends Controller {
     el.style.setProperty("--gs-slide-from", `${from}px`)
   }
 
-  // Whether a point lies on the rail — and on the menu too while the menu is
-  // open, or is about to reopen at once
+  // The menu itself keeps an open flyout reachable across the closing delay.
   pointerOn(x, y, withMenu) {
-    return within(this.rail, x, y) || (withMenu && within(this.menu, x, y))
+    return Boolean(this.tileAt(x, y) || this.belowLastTile(x, y) || (withMenu && within(this.menu, x, y)))
   }
 
   open() {
-    // Not the rest timer: a menu opening under a pointer that rests on the
-    // rail's blank ground still returns to the page's own menu (follow)
     clearTimeout(this.openTimer)
     clearTimeout(this.closeTimer)
     this.element.classList.add("gs-flyout-menu-open")
