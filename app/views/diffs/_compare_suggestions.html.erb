@@ -10,11 +10,11 @@
   <%# A quiet caption over the list. Its text starts at the rows' icons:
       the list's border plus the rows' padding. %>
   <h4 class="mb-2 pl-[15px] text-left text-xs text-gray-500"><%= t('repos.compare.recent_refs', base: base) %></h4>
-  <ul class="border border-gray-200 rounded-lg list-dividers bg-white text-left">
+  <ul class="list-surface list-dividers overflow-hidden rounded-lg border border-(--app-panel-border) text-left">
     <% suggestions.each do |pick| %>
       <li>
         <%= link_to repo_compare_path(owner, repo_path, "#{base}...#{pick[:name]}"),
-              class: 'flex items-start gap-3 px-3.5 py-2.5 hover:bg-gray-50' do %>
+              class: 'flex items-start gap-3 px-3.5 py-2.5 hover:bg-(--app-header-hover-bg)' do %>
           <%= remix_icon(pick[:kind] == 'tag' ? :tag : :branch, extra_class: 'mt-0.5 text-gray-400 flex-shrink-0') %>
           <%# Two lines, so a long ref name or message truncates instead of
               squeezing the stats; the time sits on the name's line. %>

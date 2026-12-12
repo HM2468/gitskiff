@@ -17,7 +17,8 @@
   /*  The pane. Its default width is the one sidebar-resize restores on a
       double-click of the handle (a dragged width is written inline). */
   .file-tree-pane {
-    @apply flex w-72 flex-shrink-0 flex-col bg-white;
+    @apply flex w-72 flex-shrink-0 flex-col;
+    background-color: var(--app-header-bg);
   }
 
   /*  The search box on top of the pane (the shared search box): as wide as
@@ -44,7 +45,7 @@
     padding-left: calc((var(--file-tree-depth, 0) + 1) * var(--file-tree-indent));
   }
   .file-tree-row:hover:not(.file-tree-row--static) {
-    @apply bg-gray-100;
+    background-color: var(--app-header-hover-bg);
   }
   .file-tree-row--static {
     @apply cursor-default;

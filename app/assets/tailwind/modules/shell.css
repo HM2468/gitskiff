@@ -281,6 +281,11 @@ body:has(> .gs-app-shell) > .gs-app-shell {
     (body.gs-header-collapsed, collapsing_header_controller): pulled above
     the content pane's edge by its own negative margin, its measured height
     written by the controller (--gs-repo-bar-height) — the pane clips it. */
+body:has(.gs-repo-bar) > #gs-header,
+body:has(.gs-repo-bar) #gs-namespace-sidebar {
+  background-color: var(--app-header-hover-bg);
+}
+
 .gs-repo-bar {
   display: flex;
   flex-wrap: wrap;
@@ -288,8 +293,8 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   gap: 0.5rem 0.75rem;
   min-height: calc(var(--control-height) + 1rem + 1px);
   padding-inline: 1rem;
-  background: var(--app-panel-bg);
-  border-bottom: 1px solid var(--app-panel-border);
+  background: var(--app-header-bg);
+  border-bottom: 1px solid var(--app-header-border);
   transition: var(--gs-fold, none);
 }
 body.gs-header-collapsed .gs-repo-bar {

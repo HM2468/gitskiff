@@ -65,10 +65,10 @@
           </div>
 
           <%# Right content column %>
-          <div class="flex-1 min-w-0 border border-gray-200 rounded-lg bg-white overflow-hidden">
+          <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg list-surface overflow-hidden">
 
             <%# Header %>
-            <div class="flex items-center justify-between px-5 py-3 bg-[#f6f8fa] border-b border-gray-200">
+            <div class="flex items-center justify-between px-5 py-3 list-header border-b border-(--app-panel-border)">
               <%= link_to release.title,
                     repo_release_path(params[:namespace], params[:repo_path], release.id),
                     class: 'font-semibold text-gray-900 hover:text-(--color-primary) hover:underline text-base truncate' %>
@@ -103,7 +103,7 @@
             <% end %>
 
             <%# Assets section %>
-            <div class="px-5 py-3 border-t border-gray-100">
+            <div class="px-5 py-3 border-t border-(--app-panel-border)">
               <p class="text-xs font-semibold text-gray-500 mb-2"><%= t('repos.releases.index.assets') %></p>
 
               <%# Attached files %>
