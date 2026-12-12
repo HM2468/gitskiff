@@ -11,7 +11,7 @@
       <button type="button"
               class="w-full flex items-center justify-center px-3 py-3 group"
               data-action="click->dropdown#toggle">
-        <span class="inline-flex items-center gap-1.5 rounded-md bg-gray-100 group-hover:bg-gray-200 px-2 py-1 transition-colors">
+        <span class="inline-flex items-center gap-1.5 glass-card group-hover:bg-(--app-header-hover-bg) px-2 py-1">
           <span data-ticket-members-target="assigneeLabel" class="inline-flex items-center">
             <% if ticket.assignee.present? %>
               <span class="tooltip-wrap inline-flex">
