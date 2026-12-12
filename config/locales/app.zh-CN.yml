@@ -540,7 +540,7 @@ zh-CN:
         knowledge_base: 知识库
         members: 成员
         repos: 仓库
-        settings: 团队设置
+        settings: 设置
         sprints: 迭代
         tickets: 工作项
       user:

@@ -1,6 +1,10 @@
 <% content_for :title, "#{@ticket.title} · #{(@repo&.name || @team.name)}" %>
 <% content_for :sidebar_tab, 'tickets' %>
 <% content_for(:full_width_main, 'true') if repo_ticket_context? %>
+<% unless repo_ticket_context? %>
+  <% content_for :header_sidebar_path, team_home_tickets_path(@team.complete_path.presence || @team.path) %>
+  <% content_for :header_detail_label, @ticket.ident %>
+<% end %>
 
 <% breadcrumb_tickets = @ancestors + [ @ticket ] %>
 

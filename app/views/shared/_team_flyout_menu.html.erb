@@ -87,6 +87,7 @@
           ({ sub: 'cicd',              icon: :cicd,               label: t('cicd.integrations'),                        path: team_setting_scope_path(team, :cicd) }        if scopes.include?(:cicd)),
           ({ sub: 'danger_zone',       icon: :error_warning,      label: t('teams.flyout_menu.settings.danger_zone'),       path: team_settings_danger_zone_path(team_path) }   if team.danger_zone_allowed?(current_user)),
         ].compact %>
+        <% content_for :header_sidebar_path, items.first[:path], flush: true if active && items.any? %>
         <%= render 'shared/flyout_menu_nav', items: items, active_sub: (@sub.presence || params[:sub].presence || 'general' if active) %>
       <% end %>
     <% end %>

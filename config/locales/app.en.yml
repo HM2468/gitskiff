@@ -616,7 +616,7 @@ en:
         knowledge_base: Knowledge Base
         members: Members
         repos: Repositories
-        settings: Team Settings
+        settings: Settings
         sprints: Sprints
         tickets: Tickets
       user:
