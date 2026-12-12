@@ -6,23 +6,7 @@ import "lib/debounce"
 import { syncTimeZoneCookie } from "lib/time_format"
 import { showFlash } from "flash"
 
-// When a fixed pagination bar is present, add matching padding-bottom to <main>
-// so the last list item is never hidden behind the bar.
-function reservePaginationSpace() {
-  const nav  = document.querySelector("[data-pagination]")
-  const main = document.querySelector("main")
-  if (!main) return
-
-  if (nav) {
-    main.style.paddingBottom = `${nav.offsetHeight}px`
-  } else {
-    main.style.paddingBottom = ""
-  }
-}
-
-document.addEventListener("turbo:load",   reservePaginationSpace)
 document.addEventListener("turbo:load",   syncTimeZoneCookie)
-document.addEventListener("turbo:render", reservePaginationSpace)
 
 // Morph refreshes (turbo_refreshes_with :morph) must not collapse a <details>
 // the user expanded: the server HTML never carries the "open" attribute.
