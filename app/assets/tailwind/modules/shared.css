@@ -199,7 +199,6 @@
   /*  Pagination */
   .pagination-bar {
     background-color: var(--app-header-bg);
-    border-block-start: 1px solid var(--app-list-divider);
   }
   .pagination-gap {
     color: var(--app-header-fg-muted);

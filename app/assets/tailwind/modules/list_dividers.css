@@ -19,7 +19,8 @@ html[data-theme="classic"] {
     border-block-start: 1px solid var(--app-list-divider);
   }
 
-  & > :not(:last-child) {
+  & > :not(:last-child),
+  &:is(tbody) > :last-child {
     border-block-end: 1px solid var(--app-list-divider);
   }
 }
