@@ -6,6 +6,6 @@
   { sub: 'activity',     icon: :feed,     label: t('repos.insights.nav.activity'),     path: repo_insights_activity_path(ns, rp) },
   { sub: 'languages',    icon: :code,     label: t('repos.insights.nav.languages'),    path: repo_insights_languages_path(ns, rp) }
 ] %>
-<aside class="gs-sidebar-panel relative z-20 m-2 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6">
+<aside class="gs-sidebar-panel glass-card relative z-20 m-2 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6">
   <%= render 'shared/flyout_menu_nav', items:, active_sub: action_name %>
 </aside>

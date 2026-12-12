@@ -6,14 +6,15 @@
 
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
     <%= render 'teams/stat_card', icon: :people, tone: 'sky', label: t('repos.insights.kpis.visitors'),
-          value: @kpis[:visitors], hint:, href: nil %>
+          value: @kpis[:visitors], hint:, href: nil, glass: true %>
     <%= render 'teams/stat_card', icon: :download, tone: 'emerald', label: t('repos.insights.kpis.pullers'),
-          value: @kpis[:pullers], hint:, href: nil %>
+          value: @kpis[:pullers], hint:, href: nil, glass: true %>
     <%= render 'teams/stat_card', icon: :upload, tone: 'violet', label: t('repos.insights.kpis.pushers'),
-          value: @kpis[:pushers], hint:, href: nil %>
+          value: @kpis[:pushers], hint:, href: nil, glass: true %>
   </div>
 
   <%= render 'team_home/chart_card',
+        glass: true,
         title: t('repos.insights.access_trend'),
         subtitle: t('repos.insights.access_trend_hint', count: Repos::InsightsService::ACCESS_DAYS),
         config: access_trend_chart(@access_trend),

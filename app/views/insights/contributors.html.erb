@@ -20,7 +20,7 @@
           title: t('repos.contributors.no_contributors'),
           description: t('repos.contributors.no_contributors_desc') %>
   <% else %>
-    <section class="rounded-lg border border-gray-200 bg-white p-5">
+    <section class="glass-card rounded-lg p-5">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
         <% @contributors.each do |c| %>
           <% user = @commit_users_by_email[c[:email]] %>

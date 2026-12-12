@@ -6,7 +6,8 @@
   'rose' => 'bg-red-50 text-red-700 border-red-100',
   'blue' => 'bg-blue-50 text-blue-700 border-blue-100'
 } %>
-<% card_classes = 'border border-gray-200 rounded-lg bg-white px-5 py-4 flex items-center justify-between gap-4 transition-colors' %>
+<% surface_classes = local_assigns[:glass] ? %q(glass-card) : %q(border border-gray-200 bg-white) %>
+<% card_classes = "#{surface_classes} rounded-lg px-5 py-4 flex items-center justify-between gap-4 transition-colors" %>
 <% icon_classes = "w-10 h-10 rounded-lg border flex items-center justify-center flex-shrink-0 #{tones.fetch(tone, tones['sky'])}" %>
 <% content = capture do %>
   <div class="min-w-0">

@@ -7,6 +7,7 @@
   <div class="grid flex-1 grid-rows-[1fr_auto_3fr] justify-items-center">
     <div class="row-start-2 w-full max-w-2xl">
       <%= render 'team_home/chart_card',
+            glass: true,
             title: t('repos.insights.languages'),
             subtitle: '',
             config: language_chart(@languages),
