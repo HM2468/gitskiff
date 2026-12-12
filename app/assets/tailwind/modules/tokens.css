@@ -26,6 +26,7 @@
   --app-content-bg: #ffffff;
   --app-panel-bg: #ffffff;
   --app-panel-border: #d0d7de;
+  --app-list-divider: color-mix(in srgb, var(--app-panel-border) 68%, var(--app-header-selected-fg));
   --app-sidebar-bg: #eef1f4;
   --app-side-panel-bg: #f6f8fa;
   /* Tabs on light panels share the repository header's theme palette. */

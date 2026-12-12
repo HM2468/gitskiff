@@ -11,11 +11,15 @@ html[data-theme="classic"] {
 }
 
 @utility list-divider {
-  border-block-end: 1px solid var(--app-panel-border);
+  border-block: 1px solid var(--app-list-divider);
 }
 
 @utility list-dividers {
+  & > :first-child {
+    border-block-start: 1px solid var(--app-list-divider);
+  }
+
   & > :not(:last-child) {
-    @apply list-divider;
+    border-block-end: 1px solid var(--app-list-divider);
   }
 }

@@ -35,14 +35,14 @@
   <div class="gs-list-panel">
 
     <%# State tabs + column filter dropdowns  %>
-    <div class="flex items-center justify-between px-4 py-2.5 border-b border-gray-200 bg-gray-50 flex-wrap gap-y-2">
+    <div class="flex items-center justify-between px-4 py-2.5 flex-wrap gap-y-2 <%= @repo ? %q(list-surface) : %q(bg-gray-50) %> <%= 'list-divider' if @prs.empty? %>">
 
       <%# State tabs %>
       <% count_badge_class = "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-100 px-1 text-xs tabular-nums" %>
-      <div class="flex items-center gap-5">
+      <div class="flex flex-wrap items-center <%= @repo ? %q(gap-1.5) : %q(gap-5) %>">
         <%= link_to url_for_filters(base_path, @filters, state: 'open'),
               aria: { label: t('repos.pull_requests.index.open_count', count: @open_count) },
-              class: "flex items-center gap-1.5 text-sm #{@state == 'open' ? 'text-(--app-tab-selected-fg) font-semibold' : 'font-medium text-gray-500 hover:text-gray-700'}" do %>
+              class: "flex items-center gap-1.5 text-sm #{%q(glass-card px-3 py-1.5) if @repo} #{@state == 'open' ? 'text-(--app-tab-selected-fg) font-semibold' : 'font-medium text-gray-500 hover:text-gray-700'}" do %>
           <%= remix_icon(:pr, extra_class: 'text-base text-green-600') %>
           <span><%= t('repos.pull_requests.index.open') %></span>
           <span class="<%= count_badge_class %>"><%= @open_count %></span>
@@ -50,7 +50,7 @@
 
         <%= link_to url_for_filters(base_path, @filters, state: 'merged'),
               aria: { label: t('repos.pull_requests.index.merged_count', count: @merged_count) },
-              class: "flex items-center gap-1.5 text-sm #{@state == 'merged' ? 'text-(--app-tab-selected-fg) font-semibold' : 'font-medium text-gray-500 hover:text-gray-700'}" do %>
+              class: "flex items-center gap-1.5 text-sm #{%q(glass-card px-3 py-1.5) if @repo} #{@state == 'merged' ? 'text-(--app-tab-selected-fg) font-semibold' : 'font-medium text-gray-500 hover:text-gray-700'}" do %>
           <%= remix_icon(:prs, extra_class: 'text-base text-purple-600') %>
           <span><%= t('repos.pull_requests.index.merged') %></span>
           <span class="<%= count_badge_class %>"><%= @merged_count %></span>
@@ -58,7 +58,7 @@
 
         <%= link_to url_for_filters(base_path, @filters, state: 'closed'),
               aria: { label: t('repos.pull_requests.index.closed_count', count: @closed_count) },
-              class: "flex items-center gap-1.5 text-sm #{@state == 'closed' ? 'text-(--app-tab-selected-fg) font-semibold' : 'font-medium text-gray-500 hover:text-gray-700'}" do %>
+              class: "flex items-center gap-1.5 text-sm #{%q(glass-card px-3 py-1.5) if @repo} #{@state == 'closed' ? 'text-(--app-tab-selected-fg) font-semibold' : 'font-medium text-gray-500 hover:text-gray-700'}" do %>
           <%= remix_icon(:pr_closed, extra_class: 'text-base text-red-500') %>
           <span><%= t('repos.pull_requests.index.closed') %></span>
           <span class="<%= count_badge_class %>"><%= @closed_count %></span>
