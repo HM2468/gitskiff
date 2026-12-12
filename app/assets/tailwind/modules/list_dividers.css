@@ -3,7 +3,11 @@
 }
 
 @utility list-surface {
-  background-color: var(--app-header-bg);
+  background-color: var(--app-list-bg, var(--app-header-bg));
+}
+
+html[data-theme="classic"] {
+  --app-list-bg: var(--color-slate-100);
 }
 
 @utility list-divider {

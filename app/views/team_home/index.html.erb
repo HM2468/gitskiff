@@ -36,7 +36,7 @@
         batch (prev_id cursor) as the events/list partial and inserts it above
         the button; the next cursor and the has-more flag come back in the
         X-Events-* headers %>
-    <section class="min-w-0 rounded-xl border border-(--app-panel-border) list-surface [html[data-theme=classic]_&]:bg-slate-100 p-5"
+    <section class="min-w-0 rounded-xl border border-(--app-panel-border) list-surface p-5"
              data-controller="events-feed"
              data-events-feed-url-value="<%= filter_url(prev_id: nil) %>"
              data-events-feed-prev-id-value="<%= @prev_id %>">
