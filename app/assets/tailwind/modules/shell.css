@@ -220,6 +220,11 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   --tint-surface: var(--app-sidebar-bg);
 }
 
+/* Navy uses the untinted rail color shown in the theme swatch. */
+html[data-theme="navy"] #gs-namespace-sidebar {
+  background-color: var(--app-sidebar-bg);
+}
+
 /*  The flyout menu has the rail's ground: the same phase tint, the rail tint
     mixed into the rail tone (--app-flyout-menu-ground, tokens.css), so the
     card reads as part of the rail in every theme — light in the light
@@ -281,9 +286,19 @@ body:has(> .gs-app-shell) > .gs-app-shell {
     (body.gs-header-collapsed, collapsing_header_controller): pulled above
     the content pane's edge by its own negative margin, its measured height
     written by the controller (--gs-repo-bar-height) — the pane clips it. */
-body:has(.gs-repo-bar) > #gs-header,
-body:has(.gs-repo-bar) #gs-namespace-sidebar {
+body:has(.gs-repo-bar) > #gs-header {
   background-color: var(--app-header-hover-bg);
+}
+
+/* On light themes, the repository rail uses the header's surface and inks. */
+html:not([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
+  body:has(.gs-repo-bar) #gs-namespace-sidebar {
+  background-color: var(--app-header-hover-bg);
+  --app-rail-fg: var(--app-header-fg);
+  --app-rail-hover-fg: var(--app-header-fg);
+  --app-rail-hover-bg: var(--app-header-control-bg);
+  --app-rail-selected-fg: var(--app-header-selected-fg);
+  --app-rail-selected-bg: var(--app-header-selected-bg);
 }
 
 .gs-repo-bar {

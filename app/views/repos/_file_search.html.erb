@@ -16,6 +16,7 @@
      data-repo-file-search-url-value="<%= repo_files_search_path(params[:namespace], params[:repo_path]) %>"
      data-repo-file-search-i18n-no-files-value="<%= t('repos.show.go_to_file_no_results') %>">
   <%= render 'shared/search_box', name: nil, placeholder: t('repos.show.go_to_file'),
+        class: 'glass-card',
         input: { spellcheck: false,
                  data: { repo_file_search_target: 'input', action: 'keydown->repo-file-search#keydown' } } %>
   <%# Wider than the tree: the list runs out over the content pane %>
