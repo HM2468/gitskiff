@@ -125,10 +125,8 @@ export default class extends Controller {
   setPresetCardSelected(card, selected) {
     if (!card) return
 
-    card.classList.toggle("selection-card-active", selected)
-    card.classList.toggle("border-gray-200", !selected)
-    card.classList.toggle("bg-white", !selected)
-    card.classList.toggle("hover:bg-gray-50", !selected)
+    card.classList.toggle("border-(--app-tab-selected-fg)", selected)
+    card.classList.toggle("border-transparent", !selected)
   }
 
   async persistPresetSelection(input, previousInput) {

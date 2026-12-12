@@ -4,7 +4,7 @@
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <h2 class="page-title"><%= t('teams.settings.roles.title') %></h2>
-    <%= link_to t('teams.settings.roles.new_role'), team_role_new_path(@team_ns), class: 'btn btn-secondary btn-md' %>
+    <%= link_to t('teams.settings.roles.new_role'), team_role_new_path(@team_ns), class: 'btn btn-primary btn-md' %>
   </div>
 
   <%# System roles are read-only; the product rules behind team roles are in
