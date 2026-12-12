@@ -1874,10 +1874,10 @@ zh-CN:
       visibility_label: 可见性
     overview:
       counts:
+        all: 全部
         archived: 已归档
         private: 私有
         public: 公开
-        total: 全部
     pull_requests:
       create:
         success: 合并请求创建成功。

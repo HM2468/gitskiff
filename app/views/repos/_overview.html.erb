@@ -21,7 +21,8 @@
    }
    items = [ [ :total, :repo ], [ :public, :globe ], [ :private, :lock ], [ :archived, :archive ] ].map do |key, icon|
      query = keep_params.merge(filters[key]).compact_blank
-     { sub: key, icon: icon, label: t("repos.overview.counts.#{key}"), count: counts[key],
+     label_key = key == :total ? :all : key
+     { sub: key, icon: icon, label: t("repos.overview.counts.#{label_key}"), count: counts[key],
        path: query.empty? ? list_path : "#{list_path}?#{query.to_query}" }
    end %>
 <%= render 'shared/flyout_menu_nav', items: items,

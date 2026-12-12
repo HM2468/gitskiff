@@ -2064,10 +2064,10 @@ en:
       visibility_label: Choose visibility
     overview:
       counts:
+        all: All
         archived: Archived
         private: Private
         public: Public
-        total: Total
     pull_requests:
       create:
         success: Pull request created successfully.
