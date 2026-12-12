@@ -2,56 +2,14 @@
 
 <div class="space-y-6">
   <div>
-    <h1 class="text-2xl font-semibold text-gray-900"><%= t('profiles.authorized_applications.page_title') %></h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl font-semibold text-gray-900"><%= t('profiles.authorized_applications.page_title') %></h1>
+      <%= link_to t('profiles.oauth_applications.new_application'),
+            profile_new_oauth_application_path(namespace: current_user.username),
+            class: ui_button_class('primary') %>
+    </div>
     <p class="mt-1 text-sm text-gray-500"><%= t('profiles.authorized_applications.page_subtitle') %></p>
   </div>
 
-  <%# OAuth applications you own: register a client, manage secret and scopes %>
   <%= render 'oauth_applications/managed' %>
-
-  <%# Applications you granted access to %>
-  <div class="rounded-lg border border-(--app-panel-border) list-surface">
-    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 px-6 py-5">
-      <div class="min-w-0 flex-1">
-        <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.authorized_applications.section_title') %></h2>
-        <p class="mt-1 text-sm text-gray-500"><%= t('profiles.authorized_applications.section_subtitle') %></p>
-      </div>
-    </div>
-
-    <% if @grants.empty? %>
-      <%= render 'shared/empty_state', icon: :apps,
-            title: t('profiles.authorized_applications.empty_title'),
-            description: t('profiles.authorized_applications.empty_description') %>
-    <% else %>
-      <div class="list-dividers">
-        <% @grants.each do |grant| %>
-          <% app = grant.application %>
-          <div class="flex items-start gap-4 px-6 py-5">
-            <%= remix_icon(:apps, extra_class: 'shrink-0 pt-0.5 text-2xl text-gray-500') %>
-            <div class="min-w-0 flex-1">
-              <p class="mb-1 truncate text-sm font-semibold text-gray-900" title="<%= app.name %>"><%= app.name %></p>
-              <div class="mb-1.5 flex flex-wrap gap-1.5">
-                <% oauth_scope_levels(grant.scopes).each do |resource, access| %>
-                  <span class="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700"><%= "#{resource}:#{access}" %></span>
-                <% end %>
-              </div>
-              <p class="text-xs text-gray-400">
-                <%= t('profiles.authorized_applications.authorized_on_html', date: local_time_tag(grant.authorized_at, format: :date_long)) %>
-                <span class="mx-1 text-gray-300">—</span>
-                <% last_used_text, last_used_color = key_last_used(grant.last_used_at) %>
-                <span class="<%= last_used_color %>"><%= last_used_text %></span>
-              </p>
-            </div>
-            <div class="shrink-0">
-              <%= button_to t('profiles.authorized_applications.revoke'),
-                    profile_revoke_authorized_application_path(namespace: current_user.username, id: app.id),
-                    method: :delete,
-                    form: { data: { turbo_confirm: t('profiles.authorized_applications.confirm_revoke_html', name: app.name) } },
-                    class: ui_button_class('danger-outline', size: :sm) %>
-            </div>
-          </div>
-        <% end %>
-      </div>
-    <% end %>
-  </div>
 </div>

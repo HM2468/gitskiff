@@ -1,6 +1,10 @@
   # k8s health check
   get '/healthz', to: proc { [ 200, {}, [ 'OK' ] ] }
 
+  get '/favicon.ico', to: proc {
+    [ 200, { 'content-type' => 'image/x-icon' }, [ Rails.root.join('app/assets/images/favicon.ico').binread ] ]
+  }
+
   unauthenticated do
     root to: 'home#index'
     get '/index', to: 'home#index', as: :index

@@ -1398,21 +1398,17 @@ en:
       profile_details: Profile details
       title: General
     authorized_applications:
+      authorized: Authorized
+      not_authorized: Not authorized
       authorized_on_html: Authorized %{date}
       confirm_revoke_html: Revoke access for <em><strong>%{name}</strong></em>? It
         will be signed out and has to be authorized again.
-      empty_description: Applications and AI agents you authorize with OAuth show
-        up here.
-      empty_title: No authorized applications
       not_found: Application not found
       page_subtitle: OAuth applications you own, and applications you granted access
         to your account.
       page_title: Applications
       revoke: Revoke
       revoked: Access for %{name} revoked
-      section_subtitle: Applications you allowed to access your account. Revoke access
-        you no longer need.
-      section_title: Authorized applications
     emails:
       add: Add
       add_label: Add email
@@ -1618,8 +1614,6 @@ en:
       scopes_hint: What the application may ask the authorizing user for.
       site_url: Application website
       site_url_placeholder: https://example.com
-      subtitle: Applications that sign in with Gitskiff OAuth
-      title: Your applications
       updated: Application updated
     password:
       change: Change password

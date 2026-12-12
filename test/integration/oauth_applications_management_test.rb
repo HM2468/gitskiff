@@ -24,6 +24,14 @@ class OauthApplicationsManagementTest < ActionDispatch::IntegrationTest
 
   def settings_path(rest = nil) = "/#{user.username}/settings#{"/#{rest}" if rest}"
 
+  test 'legacy OAuth applications URL redirects to the merged settings page' do
+    sign_in user
+
+    get settings_path('oauth_applications')
+
+    assert_redirected_to settings_path('applications')
+  end
+
   # Cases uploading a logo need the throwaway MinIO of the test stack
   def require_minio
     endpoint = Gitskiff.config.minio['endpoint'].to_s

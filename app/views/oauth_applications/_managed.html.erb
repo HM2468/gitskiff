@@ -1,8 +1,3 @@
-<%# Managed (owned) OAuth applications section of the applications settings
-    page: create entry (full page — the form is too tall for a dialog) plus
-    the list with edit / rotate / delete. Uses @applications and, after a
-    create / rotate, @raw_secret / @reveal_application for the one-time
-    secret banner. %>
 <% if @raw_secret.present? %>
   <div class="space-y-3 rounded-lg border border-green-200 bg-green-50 px-5 py-4"
        data-controller="flash"
@@ -20,63 +15,83 @@
   </div>
 <% end %>
 
-<div class="rounded-lg border border-gray-200 bg-white">
-  <div class="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 px-6 py-5">
-    <div class="min-w-0 flex-1">
-      <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.oauth_applications.title') %></h2>
-      <p class="mt-1 text-sm text-gray-500"><%= t('profiles.oauth_applications.subtitle') %></p>
-    </div>
-    <%= link_to t('profiles.oauth_applications.new_application'),
-          profile_new_oauth_application_path(namespace: current_user.username),
-          class: ui_button_class('primary') %>
-  </div>
+<% grants_by_app_id = @grants.index_by { |grant| grant.application.id }
+   managed_ids = @applications.map(&:id).to_set
+   applications = @applications.to_a | @grants.map(&:application) %>
 
-  <% if @applications.empty? %>
+<div class="glass-card rounded-lg">
+  <% if applications.empty? %>
     <%= render 'shared/empty_state', icon: :apps,
           title: t('profiles.oauth_applications.empty_title'),
           description: t('profiles.oauth_applications.empty_description') %>
   <% else %>
     <div class="list-dividers">
-      <% @applications.each do |app| %>
+      <% applications.each do |app| %>
+        <% managed = managed_ids.include?(app.id) %>
+        <% grant = grants_by_app_id[app.id] %>
         <div class="flex flex-wrap items-start gap-4 px-6 py-5">
-          <% if app.logo_url %>
+          <% if managed && app.logo_url %>
             <%= image_tag app.logo_url, size: '40x40', class: 'shrink-0 rounded-lg object-cover', alt: app.name %>
           <% else %>
             <%= remix_icon(:apps, extra_class: 'shrink-0 pt-0.5 text-2xl text-gray-400') %>
           <% end %>
           <div class="min-w-0 flex-1">
-            <div class="mb-1 flex flex-wrap items-center gap-2" data-controller="clipboard" data-clipboard-text-value="<%= app.uid %>">
+            <div class="mb-1 flex flex-wrap items-center gap-2" <% if managed %>data-controller="clipboard" data-clipboard-text-value="<%= app.uid %>"<% end %>>
               <p class="truncate text-sm font-semibold text-gray-900" title="<%= app.name %>"><%= app.name %></p>
-              <span class="font-mono text-xs text-gray-500"><%= app.uid %></span>
-              <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->clipboard#copy" title="<%= app.uid %>">
-                <%= remix_icon(:copy, extra_class: 'text-sm') %>
-              </button>
+              <span class="rounded-full px-2 py-0.5 text-xs font-medium <%= grant ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' %>">
+                <%= t(grant ? 'profiles.authorized_applications.authorized' : 'profiles.authorized_applications.not_authorized') %>
+              </span>
+              <% if managed %>
+                <span class="font-mono text-xs text-gray-500"><%= app.uid %></span>
+                <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->clipboard#copy" title="<%= app.uid %>">
+                  <%= remix_icon(:copy, extra_class: 'text-sm') %>
+                </button>
+              <% end %>
             </div>
             <div class="mb-1.5 flex flex-wrap gap-1.5">
-              <% oauth_scope_levels(app.scopes).each do |resource, access| %>
+              <% oauth_scope_levels(managed ? app.scopes : grant.scopes).each do |resource, access| %>
                 <span class="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700"><%= "#{resource}:#{access}" %></span>
               <% end %>
             </div>
-            <p class="text-xs text-gray-400">
-              <%= t('profiles.oauth_applications.created_on_html', date: local_time_tag(app.created_at, format: :date_long)) %>
-              <span class="mx-1 text-gray-300">—</span>
-              <%= app.redirect_uri.split.filter_map { |uri| oauth_redirect_host(uri) }.join(', ') %>
-            </p>
+            <% if managed %>
+              <p class="text-xs text-gray-400">
+                <%= t('profiles.oauth_applications.created_on_html', date: local_time_tag(app.created_at, format: :date_long)) %>
+                <span class="mx-1 text-gray-300">—</span>
+                <%= app.redirect_uri.split.filter_map { |uri| oauth_redirect_host(uri) }.join(', ') %>
+              </p>
+            <% end %>
+            <% if grant %>
+              <p class="text-xs text-gray-400">
+                <%= t('profiles.authorized_applications.authorized_on_html', date: local_time_tag(grant.authorized_at, format: :date_long)) %>
+                <span class="mx-1 text-gray-300">—</span>
+                <% last_used_text, last_used_color = key_last_used(grant.last_used_at) %>
+                <span class="<%= last_used_color %>"><%= last_used_text %></span>
+              </p>
+            <% end %>
           </div>
           <div class="flex shrink-0 flex-wrap items-center gap-2">
-            <%= link_to t('profiles.oauth_applications.edit'),
-                  profile_edit_oauth_application_path(namespace: current_user.username, id: app),
-                  class: ui_button_class('secondary', size: :sm) %>
-            <%= button_to t('profiles.oauth_applications.rotate_secret'),
-                  profile_rotate_oauth_application_secret_path(namespace: current_user.username, id: app),
-                  method: :post,
-                  form: { data: { turbo_confirm: t('profiles.oauth_applications.confirm_rotate_html', name: app.name) } },
-                  class: ui_button_class('secondary', size: :sm) %>
-            <%= button_to t('profiles.oauth_applications.delete'),
-                  profile_delete_oauth_application_path(namespace: current_user.username, id: app),
-                  method: :delete,
-                  form: { data: { turbo_confirm: t('profiles.oauth_applications.confirm_delete_html', name: app.name) } },
-                  class: ui_button_class('danger-outline', size: :sm) %>
+            <% if managed %>
+              <%= link_to t('profiles.oauth_applications.edit'),
+                    profile_edit_oauth_application_path(namespace: current_user.username, id: app),
+                    class: ui_button_class('secondary', size: :sm) %>
+              <%= button_to t('profiles.oauth_applications.rotate_secret'),
+                    profile_rotate_oauth_application_secret_path(namespace: current_user.username, id: app),
+                    method: :post,
+                    form: { data: { turbo_confirm: t('profiles.oauth_applications.confirm_rotate_html', name: app.name) } },
+                    class: ui_button_class('secondary', size: :sm) %>
+              <%= button_to t('profiles.oauth_applications.delete'),
+                    profile_delete_oauth_application_path(namespace: current_user.username, id: app),
+                    method: :delete,
+                    form: { data: { turbo_confirm: t('profiles.oauth_applications.confirm_delete_html', name: app.name) } },
+                    class: ui_button_class('danger-outline', size: :sm) %>
+            <% end %>
+            <% if grant %>
+              <%= button_to t('profiles.authorized_applications.revoke'),
+                    profile_revoke_authorized_application_path(namespace: current_user.username, id: app.id),
+                    method: :delete,
+                    form: { data: { turbo_confirm: t('profiles.authorized_applications.confirm_revoke_html', name: app.name) } },
+                    class: ui_button_class('danger-outline', size: :sm) %>
+            <% end %>
           </div>
         </div>
       <% end %>

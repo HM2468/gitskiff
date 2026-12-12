@@ -11,7 +11,7 @@
       <% @teams.each do |team| %>
         <% membership = @my_memberships[team.id] %>
         <%= link_to team_home_path(team.complete_path.presence || team.path),
-              class: 'border border-gray-200 rounded-lg p-4 hover:bg-gray-50 hover:border-blue-300 transition-colors flex flex-col gap-3' do %>
+              class: 'glass-card flex flex-col gap-3 rounded-lg p-4 hover:ring-1 hover:ring-(--app-panel-border)' do %>
           <div class="flex items-center gap-3">
             <%= render 'shared/avatar', subject: team, size: :md %>
             <div class="min-w-0">

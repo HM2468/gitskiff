@@ -1287,17 +1287,15 @@ zh-CN:
       profile_details: 个人资料
       title: 基本设置
     authorized_applications:
+      authorized: 已授权
+      not_authorized: 未授权
       authorized_on_html: 授权于 %{date}
       confirm_revoke_html: 确定撤销 <em><strong>%{name}</strong></em> 的访问权限吗？该应用需要重新授权才能继续使用。
-      empty_description: 通过 OAuth 授权的应用和 AI agent 会显示在这里。
-      empty_title: 暂无已授权应用
       not_found: 应用不存在
       page_subtitle: 你创建的 OAuth 应用，以及授权过的第三方应用。
       page_title: 应用
       revoke: 撤销
       revoked: 已撤销 %{name} 的访问权限
-      section_subtitle: 你允许访问账号的应用，不再使用的请及时撤销。
-      section_title: 已授权应用
     emails:
       add: 添加
       add_label: 添加邮箱
@@ -1457,8 +1455,6 @@ zh-CN:
       scopes_hint: 应用可以向授权用户申请的权限范围。
       site_url: 应用主页
       site_url_placeholder: https://example.com
-      subtitle: 通过 Gitskiff OAuth 登录的应用
-      title: 我的应用
       updated: 应用已更新
     password:
       change: 修改密码

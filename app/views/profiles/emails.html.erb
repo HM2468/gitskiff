@@ -4,7 +4,7 @@
 
 <h2 class="page-title mb-6"><%= t('profiles.emails.title') %></h2>
 
-<div class="border border-gray-200 rounded-lg p-6 mb-6">
+<div class="glass-card rounded-lg p-6 mb-6">
   <div class="flex items-start justify-between gap-6">
     <div class="min-w-0 flex-1">
       <h3 class="section-title mb-1"><%= t('profiles.emails.addresses') %></h3>
@@ -32,7 +32,7 @@
 <div class="space-y-3">
   <% @emails.each do |email| %>
     <% roles = email.roles %>
-    <div class="border border-gray-200 rounded-lg p-5">
+    <div class="glass-card rounded-lg p-5">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
@@ -88,7 +88,7 @@
               </span>
             <% end %>
             <% if roles.include?(role) %>
-              <div class="selection-card selection-card-active rounded-md p-3"><%= card %></div>
+              <div class="glass-card rounded-md border border-(--app-tab-selected-fg) p-3 text-(--app-tab-selected-fg)"><%= card %></div>
             <% else %>
               <%# The whole card moves the role here; the primary address is the
                   account's, so moving it asks first %>
@@ -96,7 +96,7 @@
                     method: :put,
                     form: { class: 'contents',
                             data: (role == :primary ? { turbo_confirm: t('profiles.emails.confirm_primary_html', email: email.email) } : {}) },
-                    class: 'selection-card w-full text-left rounded-md p-3',
+                    class: 'glass-card w-full rounded-md border border-transparent p-3 text-left hover:border-(--app-panel-border)',
                     aria: { label: t('profiles.emails.assign_label', role: t("profiles.emails.roles.#{role}.label"), email: email.email) } do %>
                 <%= card %>
               <% end %>

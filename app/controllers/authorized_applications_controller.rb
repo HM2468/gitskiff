@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
-# The applications settings page, /:namespace/settings/applications: managed
-# (owned) OAuth applications above, applications the user granted access to
-# below. Revoking a grant drops every token and pending authorization code of
+# The applications settings page lists owned OAuth applications and applications
+# the user granted access to. Revoking a grant drops every token and pending authorization code of
 # the application for this user.
 class AuthorizedApplicationsController < ApplicationController
   layout 'profile_settings'

@@ -54,6 +54,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
     # authorized third-party applications below. Create / edit are full pages —
     # the form (scope matrix + logo upload) is too tall for a dialog.
     get     'applications',                          to: 'authorized_applications#index',     as: :profile_authorized_applications
+    get     'oauth_applications',                    to: redirect('/%{namespace}/settings/applications', status: 302)
     delete  'applications/:id',                      to: 'authorized_applications#destroy',   as: :profile_revoke_authorized_application
     get     'oauth_applications/new',                to: 'oauth_applications#new',            as: :profile_new_oauth_application
     post    'oauth_applications/upload_logo',        to: 'oauth_applications#upload_logo',    as: :profile_upload_oauth_application_logo
