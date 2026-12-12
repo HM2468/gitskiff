@@ -230,13 +230,13 @@
                  data-submenu-target="panel" data-action="keydown->submenu#panelKey">
               <div class="dropdown-surface dropdown-on-rail rounded-lg overflow-hidden min-w-44" role="menu">
                 <% Users::ThemeService::AVAILABLE_THEMES.each do |theme| %>
+                  <% theme_label_key = theme == 'classic' ? 'gray_white' : theme %>
                   <button type="button" role="menuitemradio" aria-checked="<%= current_theme == theme %>"
                           class="dropdown-item w-full text-left <%= 'selected' if current_theme == theme %>"
                           data-theme-target="option"
                           data-action="click->theme#switch"
                           data-theme-param="<%= theme %>">
-                    <span class="theme-swatch" data-swatch="<%= theme %>" aria-hidden="true"></span>
-                    <span class="min-w-0 flex-1 break-words"><%= t("layouts.header.themes.#{theme}") %></span>
+                    <span class="min-w-0 flex-1 break-words"><%= t("layouts.header.themes.#{theme_label_key}") %></span>
                   </button>
                 <% end %>
               </div>

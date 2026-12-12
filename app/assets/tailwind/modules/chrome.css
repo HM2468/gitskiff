@@ -112,39 +112,6 @@
 .kb-folder-icon       { color: var(--kb-folder-icon); }
 .kb-folder-name       { color: var(--kb-folder-name); }
 
-/* Theme menu preview: a miniature of the chrome itself — header bar across
-   the top, icon rail below it on the left, canvas on the right — the three
-   surfaces a theme retunes, so each option previews its own look (navy =
-   dark rail, airy = blue cast, sage = mist green, paper = warm white,
-   forest and charcoal = their own dark rail, classic = neutral). 20px with
-   a 27% header and 36% rail keeps the zones readable; airy's ramp is nudged
-   to its selected blue so the cast still reads at this size next to
-   classic's neutral gray. */
-.theme-swatch {
-  --swatch-header: #ffffff;
-  flex-shrink: 0;
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 1px solid var(--color-gray-300);
-  border-radius: 5px;
-  background:
-    linear-gradient(var(--swatch-header) 0 27%, transparent 27%),
-    linear-gradient(90deg, var(--swatch-rail) 0 36%, var(--swatch-canvas) 36%);
-}
-/* The rail swatch is the phase tint the rail gets (the rail tint mixed into
-   the theme's rail tone, shell.css), so the preview matches what switching
-   to the theme shows; navy's tint is invisible on its navy. The header
-   strip is the theme's header ground (--app-header-bg of its block in
-   themes.css — two literals, kept in step by hand); classic's stays the
-   white default */
-.theme-swatch[data-swatch="classic"] { --swatch-rail: color-mix(in srgb, var(--color-primary) 12%, #eef1f4); --swatch-canvas: #ffffff; }
-.theme-swatch[data-swatch="navy"]    { --swatch-rail: #0f2744; --swatch-canvas: #f4f7fb; --swatch-header: #e8eef6; }
-.theme-swatch[data-swatch="airy"]    { --swatch-rail: color-mix(in srgb, var(--color-primary) 12%, #e9effa); --swatch-canvas: #eef4fd; --swatch-header: #e9effa; }
-.theme-swatch[data-swatch="sage"]    { --swatch-rail: color-mix(in srgb, #47C86D 12%, #dde7df); --swatch-canvas: #eef4f0; --swatch-header: #e6eee8; }
-.theme-swatch[data-swatch="paper"]   { --swatch-rail: color-mix(in srgb, #190300 12%, #fff8f2); --swatch-canvas: #fbf2ea; --swatch-header: #f3e9e2; }
-.theme-swatch[data-swatch="forest"]   { --swatch-rail: color-mix(in srgb, #58B04B 12%, #062320); --swatch-canvas: #f4f8f6; --swatch-header: #e6eee9; }
-.theme-swatch[data-swatch="charcoal"] { --swatch-rail: color-mix(in srgb, #E1FD09 12%, #0f0f0f); --swatch-canvas: #f6f6f6; --swatch-header: #ececec; }
-
 /* Theme switches recolor the chrome smoothly */
 #gs-header,
 #gs-namespace-sidebar,
