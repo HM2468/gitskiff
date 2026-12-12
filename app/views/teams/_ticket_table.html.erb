@@ -1,4 +1,4 @@
-<section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
+<section class="w-full border border-(--app-panel-border) rounded-lg list-surface overflow-hidden">
   <% filter_params = request.query_parameters.slice('sub', 'ticket_type_id', 'assignee_id', 'priority', 'state_id', 'q', 'work', LocalDay::PARAM.to_s) %>
   <% filter_url = lambda do |changes|
        query = filter_params.merge(changes.stringify_keys).reject { |_key, value| value.blank? }
@@ -172,7 +172,7 @@
           <col class="w-24">
           <col class="w-20">
         </colgroup>
-        <thead class="bg-gray-50 text-xs font-semibold text-gray-500">
+        <thead class="list-header text-xs font-semibold text-gray-500">
           <tr>
             <th class="pl-5 pr-3 py-3 text-left whitespace-nowrap"><%= t('teams.dashboard.tickets.ident') %></th>
             <th class="px-3 py-3 text-left"><%= t('teams.dashboard.tickets.subject') %></th>

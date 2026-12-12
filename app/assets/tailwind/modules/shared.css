@@ -27,8 +27,7 @@
 
 @layer components {
   .gs-list-panel {
-    @apply overflow-hidden rounded-lg border border-gray-200;
-    background-color: var(--app-panel-bg);
+    @apply list-surface overflow-hidden rounded-lg border border-(--app-panel-border);
   }
 
   /*  Ticket phase (TicketPhasesHelper): the phase is a category, shown as

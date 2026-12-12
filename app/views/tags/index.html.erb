@@ -29,7 +29,7 @@
       <% end %>
     </div>
   <% else %>
-    <div class="border border-gray-200 rounded-lg bg-white overflow-visible list-dividers">
+    <div class="border border-(--app-panel-border) rounded-lg list-surface overflow-visible list-dividers">
 
 <% @tags.each do |tag| %>
         <% commit = tag.dereferenced_target %>

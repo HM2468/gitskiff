@@ -12,7 +12,7 @@
 <% ticket_type = local_assigns[:ticket_type] %>
 <% record      = @customized[[ kind, ticket_type&.id ]] %>
 <% color       = local_assigns[:color] %>
-<div class="flex items-center gap-4 rounded-lg border border-gray-200 bg-white px-5 py-4">
+<div class="flex items-center gap-4 rounded-lg border border-(--app-panel-border) list-surface px-5 py-4">
   <%# The icon column of the ticket types page — 2.5rem wide, a 24px glyph
       in the type's color — so a type reads the same here as there. A kind
       without a color takes gray-500: the lightest gray that keeps 3:1 for

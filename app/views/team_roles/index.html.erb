@@ -18,7 +18,7 @@
   <div class="grid grid-cols-1 gap-4">
     <% @roles.each do |role| %>
       <% name = team_role_display_name(role) %>
-      <div class="flex items-center gap-4 rounded-lg border border-gray-200 bg-white px-5 py-4">
+      <div class="flex items-center gap-4 rounded-lg border border-(--app-panel-border) list-surface px-5 py-4">
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
             <%= link_to name, team_role_edit_path(@team_ns, role.id),

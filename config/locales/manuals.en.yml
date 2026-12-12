@@ -266,9 +266,9 @@ en:
             join sprints, and a completed sprint takes no new tickets.
       title: Sprints
     team_roles:
-      intro: 'In a team nobody is added to its repositories one by one: a member''s
-        team role holds one repository role, and it applies to every repository of
-        the team.'
+      intro: A team member automatically inherits the default repository role mapped
+        from their team role in every team repository. This establishes their minimum
+        access without creating a separate membership in each repository.
       sections:
       - title: One repository role per team role
         blocks:
@@ -298,8 +298,12 @@ en:
           - On a repository's members page, add the team member with a higher repository
             role. There they act by the higher of the two; everywhere else by their
             team role.
-          - 'A grant only raises: a role at or below the one the team role gives is
-            rejected. To restrict a member, change their team role.'
+          - A repository admin can grant a higher role on one repository within
+            their grant limits. Editing or removing that grant cannot reduce the
+            member's access below the role inherited from the team.
+          - For example, a team member who inherits Repo Viewer can be granted Repo
+            Developer on one repository. Removing that grant restores Repo Viewer
+            there, and the member remains Repo Viewer on the other team repositories.
           - When the team role later reaches the grant's level, the members page marks
             the grant <strong>Covered by team role</strong>. It has no effect then,
             and takes effect again if the team role is lowered.

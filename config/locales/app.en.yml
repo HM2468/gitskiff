@@ -3348,9 +3348,8 @@ en:
         new_role: New role
         readonly_hint: This is a system role and cannot be edited or deleted. Create
           a custom role if you need different permissions.
-        repo_level_hint: One repository tier for every team repository; the higher
-          tiers include the lower ones; No access grants none.
-        repo_level_label: Repository role
+        repo_level_hint_html: Members with this team role inherit this repository role as their minimum access, which repository admins can only raise on individual repositories (see %{link} for details).
+        repo_level_label: Default repository role
         repo_role: 'Repository role: %{role}'
         resources:
           knowledge_base: Knowledge Base

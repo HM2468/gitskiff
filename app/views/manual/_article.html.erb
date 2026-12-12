@@ -22,10 +22,10 @@
           <% end %>
         </ul>
       <% elsif block.key?(:table) %>
-        <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+        <div class="overflow-x-auto rounded-lg border border-(--app-panel-border) list-surface">
           <table class="w-full text-sm">
             <thead>
-              <tr class="bg-gray-50">
+              <tr class="list-header">
                 <% Array(block.dig(:table, :head)).each do |cell| %>
                   <th scope="col" class="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500"><%= manual_inline(cell) %></th>
                 <% end %>

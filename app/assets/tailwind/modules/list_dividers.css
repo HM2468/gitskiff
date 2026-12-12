@@ -1,3 +1,11 @@
+@utility list-header {
+  background-color: var(--app-header-hover-bg);
+}
+
+@utility list-surface {
+  background-color: var(--app-header-bg);
+}
+
 @utility list-divider {
   border-block-end: 1px solid var(--app-panel-border);
 }

@@ -1,5 +1,5 @@
 <%# locals: branches, show_default, default_branch_obj, open_prs_by_branch, branch_users_by_email, diverge_by_branch, owner, repo_path %>
-<div class="border border-gray-200 rounded-lg overflow-hidden bg-white">
+<div class="border border-(--app-panel-border) rounded-lg overflow-hidden list-surface">
   <table class="w-full text-sm table-fixed">
     <colgroup>
       <col class="w-[40%]">
@@ -9,7 +9,7 @@
       <col class="w-[10rem]">
       <col class="w-10">
     </colgroup>
-    <thead class="bg-gray-50 list-divider">
+    <thead class="list-header list-divider">
       <tr>
         <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wide"><%= t('repos.branches.table.branch') %></th>
         <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wide"><%= t('repos.branches.table.updated') %></th>

@@ -33,7 +33,7 @@
 <%# Event x channel matrix %>
 <section class="mb-6 overflow-x-auto rounded-lg border border-gray-200">
   <table class="w-full text-sm">
-    <thead class="bg-gray-50 text-left">
+    <thead class="list-header text-left">
       <tr class="border-b border-gray-200">
         <th class="px-4 py-2.5 font-semibold text-gray-900"><%= t('notification_settings.event') %></th>
         <% @settings.channels.each do |channel| %>
@@ -49,7 +49,7 @@
     </thead>
     <tbody>
       <% @settings.matrix.each do |category, events| %>
-        <tr class="border-b border-gray-100 bg-gray-50/60">
+        <tr class="border-b border-gray-100 list-header">
           <td colspan="<%= @settings.channels.size + 1 %>" class="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
             <%= EventBus::Registry.category_label(category) %>
           </td>

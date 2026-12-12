@@ -3017,8 +3017,8 @@ zh-CN:
         name_placeholder: 例如：测试工程师
         new_role: 新建角色
         readonly_hint: 这是系统角色，不能编辑或删除。如需不同的权限，请新建自定义角色。
-        repo_level_hint: 为全部团队仓库选择一个仓库层级；上级层级包含下级的全部权限，「无权限」不授予任何权限。
-        repo_level_label: 仓库角色
+        repo_level_hint_html: 拥有此团队角色的成员会自动继承此仓库角色作为权限下限，仓库管理者只能在单个仓库提升权限，详情请参阅%{link}。
+        repo_level_label: 默认仓库角色
         repo_role: 仓库角色：%{role}
         resources:
           knowledge_base: 知识库

@@ -5,7 +5,7 @@
    role_options  = assignable_roles.map { |role| [ role.name, role.id ] }
    can_manage    = permissions.values_at(:change_role, :setting, :destroy).any? %>
 
-<section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden"
+<section class="w-full border border-(--app-panel-border) rounded-lg list-surface overflow-hidden"
          data-controller="team-member-dialog">
   <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
     <div class="flex items-baseline gap-2 mr-auto">
@@ -25,7 +25,7 @@
   <% if members.any? %>
     <div class="overflow-x-auto">
       <table class="min-w-full text-sm">
-        <thead class="bg-gray-50 text-xs font-semibold text-gray-500">
+        <thead class="list-header text-xs font-semibold text-gray-500">
           <tr>
             <th class="px-5 py-3 text-left"><%= t('teams.members.columns.member') %></th>
             <th class="px-5 py-3 text-left"><%= t('teams.members.columns.role') %></th>

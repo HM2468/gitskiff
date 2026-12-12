@@ -19,7 +19,7 @@
   <% else %>
     <div class="space-y-3">
       <% @integrations.each do |integration| %>
-        <div class="rounded-lg border border-gray-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="rounded-lg border border-(--app-panel-border) list-surface p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <%= link_to integration.name, team_cicd_edit_path(params[:namespace], integration), class: 'font-medium text-sky-700 break-words hover:underline' %>
             <p class="text-sm text-gray-500"><%= t("cicd.providers.#{integration.provider}", default: integration.provider) %> · <%= cicd_enabled_label(integration.enabled?) %> · <%= t('cicd.repository_count', count: @binding_counts.fetch(integration.id, 0)) %></p>

@@ -8,14 +8,13 @@
 <% rules    = TeamRoleRule::RULES %>
 <% checkbox = 'w-4 h-4 rounded border-gray-300 text-(--color-primary) focus:ring-blue-500 disabled:opacity-60' %>
 
+<%= render 'team_roles/repo_level_field', role:, readonly: %>
+
 <section class="space-y-3">
   <div>
     <h3 class="section-title"><%= t('teams.settings.roles.content_section') %></h3>
-    <p class="text-sm text-gray-500"><%= t('teams.settings.roles.content_section_hint') %></p>
+    <p class="form-hint"><%= t('teams.settings.roles.content_section_hint') %></p>
   </div>
-
-  <%# Repositories are one role, not an action × scope table %>
-  <%= render 'team_roles/repo_level_field', role:, readonly: %>
 
   <%# Labels come from the resource's locale key (the knowledge base is the
       `wiki` resource in the bits, see TeamRoleRule.label_key) %>
@@ -23,7 +22,7 @@
     <% label = TeamRoleRule.label_key(resource) %>
     <div class="border border-gray-200 rounded-lg overflow-hidden">
       <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600">
+        <thead class="list-header text-gray-600">
           <tr>
             <th class="px-4 py-2 text-left font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{label}") %></th>
             <th class="px-4 py-2 text-center font-medium w-40"><%= t('teams.settings.roles.scope_local') %></th>
@@ -58,7 +57,7 @@
 <section class="space-y-3">
   <div>
     <h3 class="section-title"><%= t('teams.settings.roles.admin_section') %></h3>
-    <p class="text-sm text-gray-500"><%= t('teams.settings.roles.admin_section_hint') %></p>
+    <p class="form-hint"><%= t('teams.settings.roles.admin_section_hint') %></p>
   </div>
 
   <% admin_groups = { member: [ [ :resident, rules[:resident_function][:resources][:member][:rules] ],
@@ -67,7 +66,7 @@
   <% admin_groups.each do |resource, sections| %>
     <% label = TeamRoleRule.label_key(resource) %>
     <div class="border border-gray-200 rounded-lg overflow-hidden">
-      <div class="bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{label}") %></div>
+      <div class="list-header px-4 py-2 text-sm font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{label}") %></div>
       <div class="list-dividers">
         <% sections.each do |section, section_rules| %>
           <% section_rules.each do |action, rule| %>

@@ -10,6 +10,10 @@
 %>
 <div class="max-w-3xl">
   <label class="form-label"><%= t('teams.settings.roles.repo_level_label') %></label>
+  <p class="form-hint mb-2">
+    <%= t('teams.settings.roles.repo_level_hint_html',
+          link: manual_link_to(:team_roles, icon: false, extra_class: 'text-xs!')) %>
+  </p>
   <% if readonly %>
     <p class="text-sm text-gray-700"><%= team_role_repo_level_label(role) %></p>
   <% else %>
@@ -18,7 +22,4 @@
     <%= ui_select_dropdown name: 'team_role[repo_access_level]', id: 'team_role_repo_access_level',
           options:, selected: role.repo_access_level %>
   <% end %>
-  <p class="form-hint mt-1"><%= t('teams.settings.roles.repo_level_hint') %></p>
-  <%# What each tier allows: the repository roles page of the manual (new tab) %>
-  <%= manual_link_to :repo_roles, extra_class: 'mt-1' %>
 </div>

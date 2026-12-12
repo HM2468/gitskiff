@@ -48,7 +48,7 @@
     <% end %>
   </div>
   <% if @pull_requests.any? %>
-    <ul class="list-dividers rounded-lg border border-gray-200 bg-white">
+    <ul class="list-dividers rounded-lg border border-(--app-panel-border) list-surface">
       <%= render partial: 'pull_requests/pr_row', collection: @pull_requests, as: :pr,
             locals: { show_repo: true, turbo_frame: '_top' } %>
     </ul>

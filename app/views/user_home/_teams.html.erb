@@ -1,6 +1,6 @@
 <%# The viewer's teams: cards with the team, the viewer's role in it and the
     member count (UserHomeController#teams: @my_memberships, @member_counts) %>
-<section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
+<section class="w-full border border-(--app-panel-border) rounded-lg list-surface overflow-hidden">
   <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
     <h2 class="section-title"><%= t('home.dashboard.sidebar.teams') %></h2>
     <span class="text-xs text-gray-500"><%= t('home.dashboard.teams.total', count: @teams.total_count) %></span>
