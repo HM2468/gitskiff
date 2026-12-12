@@ -19,7 +19,7 @@
       <%= hidden_field_tag :per_page, params[:per_page] if params[:per_page].present? %>
       <div class="w-48">
         <%= ui_select_dropdown name: 'repo_id', selected: @pr_filters[:repo_id].to_s, width: :lg,
-              aria_label: t('teams.dashboard.pull_requests.repository'), trigger_extra_class: 'form-input-sm',
+              aria_label: t('teams.dashboard.pull_requests.repository'), trigger_extra_class: 'glass-card form-input-sm',
               options: [ [ t('teams.dashboard.pull_requests.all_repositories'), '' ],
                          *@repositories.map { |repo| [ repo.name, repo.id ] } ] %>
       </div>
@@ -37,7 +37,7 @@
              end
            end %>
         <%= ui_select_dropdown name: 'author_id', selected: @pr_filters[:author_id].to_s, width: :lg,
-              aria_label: t('teams.dashboard.pull_requests.author'), trigger_extra_class: 'form-input-sm',
+              aria_label: t('teams.dashboard.pull_requests.author'), trigger_extra_class: 'glass-card form-input-sm',
               option_html: author_option,
               options: [ [ t('teams.dashboard.pull_requests.all_authors'), '' ],
                          *@authors.map { |author| [ author.name.presence || author.username, author.id ] } ] %>

@@ -7,7 +7,7 @@
   <%= ui_input :ref, f: f, label: t('cicd.ref'), value: params[:ref] %>
   <div>
     <%= label_tag 'cicd-status-trigger', t('cicd.status'), class: 'form-label' %>
-    <%= ui_select_dropdown name: 'status', options: [[t('cicd.all_states'), '']] + CheckLifecycle::STATUSES.map { |state| [cicd_state(state), state] }, selected: params[:status], id: 'cicd-status', aria_label: t('cicd.status') %>
+    <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'status', options: [[t('cicd.all_states'), '']] + CheckLifecycle::STATUSES.map { |state| [cicd_state(state), state] }, selected: params[:status], id: 'cicd-status', aria_label: t('cicd.status') %>
   </div>
   <%= ui_button t('cicd.filter'), type: :submit, variant: :secondary %>
 <% end %>

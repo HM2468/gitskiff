@@ -13,7 +13,7 @@
 <% spell_out = current && (current.first.to_s.present? || local_assigns[:placeholder].present?) %>
 <% value_text = spell_out ? [ current[1], current[2] ].compact.join(' · ') : local_assigns[:placeholder] %>
 <div class="relative" data-controller="dropdown">
-  <button type="button" class="form-input form-input-borderless flex min-w-32 items-center justify-between gap-2 cursor-pointer"
+  <button type="button" class="form-input form-input-borderless glass-card flex min-w-32 items-center justify-between gap-2 cursor-pointer"
           data-action="click->dropdown#toggle">
     <span class="truncate"><%= [ local_assigns[:label], value_text ].compact.join(': ') %></span>
     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>

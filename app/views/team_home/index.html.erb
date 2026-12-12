@@ -14,7 +14,7 @@
       <%= hidden_field_tag :per_page, params[:per_page] if params[:per_page].present? %>
       <div class="w-40">
         <%= ui_select_dropdown name: 'period', selected: @period, width: :md,
-              aria_label: t('teams.dashboard.activity.period_label'), trigger_extra_class: 'form-input-sm',
+              aria_label: t('teams.dashboard.activity.period_label'), trigger_extra_class: 'glass-card form-input-sm',
               options: Activities::TeamFeedService::PERIODS.keys.map { |key| [ t("teams.dashboard.activity.periods.#{key}"), key ] } %>
       </div>
     <% end %>

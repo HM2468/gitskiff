@@ -9,19 +9,19 @@
         class: 'flex flex-wrap items-center gap-3 mb-4',
         data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
     <%= render 'shared/search_box', name: :q, value: @q, placeholder: t('admin.repos.search_placeholder'),
-          class: 'w-72', submit: true %>
+          class: 'w-72 glass-card', submit: true %>
     <div class="w-44">
-      <%= ui_select_dropdown name: 'visibility', selected: @visibility.to_s,
+      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'visibility', selected: @visibility.to_s,
             options: [ [ t('admin.repos.filters.all_visibilities'), '' ],
                        *Admin::ReposController::VISIBILITIES.map { |v| [ t("admin.repos.visibilities.#{v}"), v ] } ] %>
     </div>
     <div class="w-44">
-      <%= ui_select_dropdown name: 'state', selected: @state.to_s,
+      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'state', selected: @state.to_s,
             options: [ [ t('admin.repos.filters.all_states'), '' ],
                        *Admin::ReposController::STATES.map { |s| [ t("admin.repos.states.#{s}"), s ] } ] %>
     </div>
     <div class="w-44">
-      <%= ui_select_dropdown name: 'kind', selected: @kind.to_s,
+      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'kind', selected: @kind.to_s,
             options: [ [ t('admin.repos.filters.all_kinds'), '' ],
                        *Admin::ReposController::KINDS.map { |k| [ t("admin.repos.kinds.#{k}"), k ] } ] %>
     </div>

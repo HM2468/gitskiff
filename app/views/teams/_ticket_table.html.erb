@@ -32,7 +32,7 @@
       <%# Repo issues are a single ticket type, so the type filter is team-only. %>
       <% unless repo_ticket_context? %>
       <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:ticket_type_id].present? %>"
+        <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:ticket_type_id].present? %>"
                 data-action="click->dropdown#toggle" data-testid="ticket-type-filter">
           <span class="inline-flex min-w-0 items-center gap-2">
             <% if selected_ticket_type&.dig(:icon).present? %>
@@ -67,7 +67,7 @@
       <% end %>
 
       <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
+        <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
                 data-action="click->dropdown#toggle" data-testid="assignee-filter">
           <span class="truncate"><%= selected_member&.dig(:label) || (params[:assignee_id] == 'unassigned' ? t('teams.dashboard.tickets.unassigned') : t('teams.dashboard.tickets.all_assignees')) %></span>
           <% unless params[:assignee_id].present? %><%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %><% end %>
@@ -90,7 +90,7 @@
       </div>
 
       <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:priority].present? %>"
+        <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:priority].present? %>"
                 data-action="click->dropdown#toggle" data-testid="priority-filter">
           <span class="inline-flex min-w-0 items-center gap-2">
             <% if selected_priority %><span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= selected_priority[:color] %>"></span><% end %>
@@ -118,7 +118,7 @@
       </div>
 
       <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:state_id].present? %>"
+        <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:state_id].present? %>"
                 data-action="click->dropdown#toggle" data-testid="state-filter">
           <span class="inline-flex min-w-0 items-center gap-2">
             <% if selected_state %><span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= selected_state[:color] %>"></span><% end %>

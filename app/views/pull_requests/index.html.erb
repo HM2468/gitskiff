@@ -66,7 +66,7 @@
       </div>
 
       <%# Column filter dropdowns %>
-      <div class="flex items-center gap-0.5 text-sm text-gray-600">
+      <div class="flex items-center gap-1.5 text-sm text-gray-600">
 
         <% %w[author reviewer].each do |role| %>
           <%= render 'pull_requests/member_filter', role:, base_path:, members: @filter_members %>
@@ -74,7 +74,7 @@
 
         <%# Sort %>
         <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
-          <button type="button" class="btn btn-sm btn-ghost"
+          <button type="button" class="btn btn-sm dropdown-trigger glass-card"
                   data-action="click->dropdown#toggle">
             <%= t('repos.pull_requests.index.filter.sort') %>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>

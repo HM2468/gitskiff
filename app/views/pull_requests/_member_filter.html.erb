@@ -18,7 +18,7 @@
    label = t("repos.pull_requests.index.filter.#{role}") %>
 <div class="relative inline-flex items-center">
   <%= ui_dropdown label: members ? "#{label}: #{value}" : label, align: :right, active: selected.present?,
-        trigger_class: ("pr-10" if selected.present?),
+        trigger_class: "glass-card #{'pr-10' if selected.present?}",
         wrapper_data: { dropdown_portal_value: true, dropdown_dir_value: '4:30' },
         menu_data: { controller: 'list-filter', action: 'search-box:search->list-filter#filter' } do %>
     <% if members %>

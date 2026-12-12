@@ -27,14 +27,14 @@
         class: 'flex flex-wrap items-center gap-3 mb-4',
         data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
     <%= render 'shared/search_box', name: :q, value: @q, placeholder: t('admin.users.search_placeholder'),
-          class: 'w-72', submit: true %>
+          class: 'w-72 glass-card', submit: true %>
     <div class="w-44">
-      <%= ui_select_dropdown name: 'state', selected: @state.to_s,
+      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'state', selected: @state.to_s,
             options: [ [ t('admin.users.filters.all_states'), '' ],
                        *Admin::UsersController::STATES.map { |s| [ t("admin.users.states.#{s}"), s ] } ] %>
     </div>
     <div class="w-44">
-      <%= ui_select_dropdown name: 'role', selected: @role.to_s,
+      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'role', selected: @role.to_s,
             options: [ [ t('admin.users.filters.all_roles'), '' ],
                        *Admin::UsersController::ROLES.map { |r| [ t("admin.users.roles.#{r}"), r ] } ] %>
     </div>
