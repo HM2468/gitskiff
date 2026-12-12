@@ -3,6 +3,7 @@
     row of pills the height of the bar's controls (repo.css .repo-nav-tab);
     the list's py-2 is the air the pills' hit area spans %>
 <nav id="gs-repo-header" class="gs-header-tabs flex items-center min-w-0 overflow-x-auto" aria-label="<%= t('repos.nav.aria_label') %>">
+  <%= remix_icon(:breadcrumb_separator, extra_class: 'mr-3 hidden shrink-0 text-base leading-none text-(--app-header-fg-faint) xl:inline-block', aria: { hidden: true }) %>
   <ul class="flex items-center gap-0.5 py-2 text-sm">
 
     <%# Code %>

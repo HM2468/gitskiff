@@ -69,16 +69,14 @@
 
     <% if _header_repo %>
       <% _repo = _header_repo %>
-      <div class="gs-header-context repo-header-label flex h-(--control-height) min-w-0 items-center gap-1">
+      <div class="gs-header-context gs-header-path-label flex h-(--control-height) min-w-0 items-center gap-2">
         <% _ns = _repo.namespace
-           _ns_path = _ns.kind == 'team' ? team_home_path(_ns.complete_path.presence || _ns.path)
-                                         : user_profile_path(_ns) %>
-        <% _ns_target = _ns.kind == 'team' ? nil : '_blank' %>
-        <%= link_to _ns_path, target: _ns_target, class: "flex-shrink-0 hover:text-(--app-header-link-hover) hover:underline" do %>
-          <%# Breadcrumb segments mirror the URL: namespace path, not display name %>
-          <%= _ns.path %>
-        <% end %>
-        <span aria-hidden="true" class="text-(--app-header-fg-faint) flex-shrink-0">/</span>
+           _ns_path = _ns.complete_path.presence || _ns.path
+           _repo_list_path = _ns.kind == 'team' ? team_home_repos_path(_ns_path) : user_home_repos_path(_ns_path)
+           _repo_list_label = t("common.namespace_sidebar.#{_ns.kind == 'team' ? 'team' : 'user'}.repos") %>
+        <%= remix_icon(:breadcrumb_separator, extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
+        <%= link_to _repo_list_label, _repo_list_path, class: 'truncate hover:text-(--app-header-link-hover) hover:underline' %>
+        <%= remix_icon(:breadcrumb_separator, extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
         <%# Repo name links to the repo home; the caret opens the switcher
             listing the recently updated repos under this repo's namespace
             (lazy loaded), narrowed by its search box. %>
@@ -89,10 +87,8 @@
              data-repo-switcher-url-value="<%= namespace_repos_path(namespace_id: _ns.id, current: _repo.path) %>"
              data-repo-switcher-i18n-no-results-value="<%= t('common.no_results') %>"
              data-repo-switcher-i18n-load-failed-value="<%= t('layouts.header.repo_load_failed') %>">
-          <%= link_to repo_path(_ns.path, _repo.path), class: "max-w-48 truncate hover:text-(--app-header-link-hover) hover:underline" do %>
-            <%# Show the path segment used by the URL, not the display name %>
-            <%= _repo.path %>
-          <% end %>
+          <%= link_to "#{_ns_path}/#{_repo.path}", repo_path(_ns_path, _repo.path),
+                class: 'max-w-64 truncate hover:text-(--app-header-link-hover) hover:underline' %>
           <button type="button"
                   data-action="click->dropdown#toggle click->repo-switcher#load"
                   class="gs-header-control btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap ml-0.5"
