@@ -12,7 +12,7 @@
 
   <% if action[:type].present? %>
     <% repo = event[:event_repo] %>
-    <div class="rounded px-3 py-2.5 text-sm bg-gray-50 border border-gray-100">
+    <div class="glass-card px-3 py-2.5 text-sm">
       <% if repo %>
         <div class="text-xs text-gray-400 mb-1.5">
           <a href="<%= repo[:path] %>" class="text-blue-500 hover:underline">

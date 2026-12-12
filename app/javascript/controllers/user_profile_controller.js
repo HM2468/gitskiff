@@ -188,7 +188,7 @@ export default class extends Controller {
   }
 
   levelColor(count, max) {
-    if (count === 0) return "#ebedf0"
+    if (count === 0) return "var(--app-contribution-empty-bg)"
     const ratio = count / max
     if (ratio <= 0.25) return "#c6e48b"
     if (ratio <= 0.50) return "#7bc96f"

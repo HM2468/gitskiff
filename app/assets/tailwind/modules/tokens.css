@@ -86,6 +86,7 @@
   --app-header-bg: var(--app-panel-bg);
   --app-header-border: var(--app-panel-border);
   --app-header-fg: var(--color-gray-900);
+  --app-contribution-empty-bg: color-mix(in srgb, var(--app-header-fg) 18%, var(--app-header-bg));
   --app-header-fg-muted: var(--color-gray-500);
   --app-header-fg-faint: var(--color-gray-400);
   --app-header-link-hover: var(--color-primary);

@@ -5,10 +5,10 @@
   <div data-controller="user-profile"
         data-user-profile-username-value="<%= @user.username %>"
         data-user-profile-i18n-value="<%= user_profile_i18n_data %>"
-        class="w-full px-6 lg:px-8 py-6 bg-white flex gap-8 max-w-7xl mx-auto">
+        class="w-full px-6 lg:px-8 py-6 list-surface flex gap-8 max-w-7xl mx-auto">
 
   <%# ===== LEFT SIDEBAR ===== %>
-  <aside class="w-64 shrink-0 border-r border-gray-200 bg-white overflow-y-auto px-4 py-6 space-y-5">
+  <aside class="w-64 shrink-0 border-r border-(--app-panel-border) overflow-y-auto px-4 py-6 space-y-5">
     <%# Avatar + identity %>
     <div class="flex flex-col items-center text-center gap-1">
       <%= render 'shared/avatar', subject: @user, size: :xl %>
@@ -62,7 +62,7 @@
       <%# Legend %>
       <div class="flex items-center gap-1 mt-2 justify-end text-xs text-gray-400">
         <span><%= t('users.profile.contribution_less') %></span>
-        <% ['#ebedf0','#c6e48b','#7bc96f','#239a3b','#196127'].each do |color| %>
+        <% ['var(--app-contribution-empty-bg)','#c6e48b','#7bc96f','#239a3b','#196127'].each do |color| %>
           <span class="w-3 h-3 rounded-sm inline-block" style="background:<%= color %>;"></span>
         <% end %>
         <span><%= t('users.profile.contribution_more') %></span>
