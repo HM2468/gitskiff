@@ -30,9 +30,9 @@
 
         <%# Same card as the Push Rules page: switch in a white header row %>
         <% toggles.each_with_index do |item, index| %>
-          <section class="<%= index == toggles.size - 1 ? 'mb-8' : 'mb-6' %> border border-gray-200 rounded-lg overflow-hidden" data-feature-row
+          <section class="<%= index == toggles.size - 1 ? 'mb-8' : 'mb-6' %> glass-card rounded-lg overflow-hidden" data-feature-row
                    data-feature-name="<%= item[:label] %>">
-            <div class="flex items-center justify-between gap-4 px-5 py-4 bg-white">
+            <div class="flex items-center justify-between gap-4 px-5 py-4">
               <%# Text block capped at the golden ratio of the row width so long hints
                   wrap there instead of running up to the switch %>
               <div class="min-w-0 max-w-[61.8%]">

@@ -1,7 +1,7 @@
 <%# Settings flyout-menu navigation. Every page is Repo Admin and above
     (RepoPolicy#setting!), so one gate shows or hides the whole menu. The menu
     holds tabs only: the groups are told apart by a gap, not by a caption. %>
-<aside class="gs-sidebar-panel relative z-20 m-2 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6">
+<aside class="gs-sidebar-panel glass-card relative z-20 m-2 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6">
   <% can_setting = can?(current_user, :setting, @repo) %>
   <%# Job bindings: team repos only; the integrations themselves live in Team Settings %>
   <% can_cicd    = can_setting && Cicd::RepositoryAccess.available? && Cicd::RepositoryAccess.team_owned?(@repo) %>

@@ -24,11 +24,11 @@
    phase tint (.phase-tint, shared.css) it carries, and an unlayered
    background here would cover it — the flyout menu, which has its own
    ground further down, likewise. */
-.gs-sidebar-panel {
+.gs-sidebar-panel:not(.glass-card) {
   border: 1px solid var(--app-panel-border);
   box-shadow: none;
 }
-.gs-sidebar-panel:not(#gs-namespace-sidebar):not(#gs-flyout-menu) {
+.gs-sidebar-panel:not(#gs-namespace-sidebar, #gs-flyout-menu, .glass-card) {
   background: var(--app-panel-bg);
 }
 
@@ -56,7 +56,6 @@
 }
 
 .gs-sidebar-panel .flyout-menu-tab:not(.selected-tab):hover,
-.gs-sidebar-panel .repo-settings-nav-item:not(.selected-tab):hover,
 .gs-sidebar-panel .gs-sidebar-item:not(.selected-tab):hover {
   background-color: var(--app-nav-hover-bg);
   color: var(--app-nav-hover-fg);
@@ -205,7 +204,7 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   overscroll-behavior-y: contain;
 }
 /* The side panels of the repository pages (settings, insights) */
-.gs-workspace > .gs-sidebar-panel:not(#gs-namespace-sidebar):not(#gs-flyout-menu) {
+.gs-workspace > .gs-sidebar-panel:not(#gs-namespace-sidebar, #gs-flyout-menu, .glass-card) {
   background: var(--app-side-panel-bg);
 }
 

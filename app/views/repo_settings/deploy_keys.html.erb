@@ -24,7 +24,7 @@
 
       <%# Add form %>
       <div data-collapse-target="panel"
-           class="hidden border border-gray-200 rounded-lg p-5 mb-6">
+           class="hidden glass-card rounded-lg p-5 mb-6">
         <h3 class="text-sm font-semibold text-gray-700 mb-4"><%= t('repos.settings.deploy_keys.add') %></h3>
 
         <div class="mb-3">
@@ -71,10 +71,10 @@
       <div data-deploy-keys-target="list"
            <% if @deploy_keys.any? %>data-collapse-target="placeholder"<% end %>>
         <% if @deploy_keys.any? %>
-          <div class="border border-gray-200 rounded-lg overflow-hidden">
+          <div class="glass-card rounded-lg overflow-hidden">
             <% @deploy_keys.each_with_index do |ref, idx| %>
               <% dk = ref.deploy_key %>
-              <div class="flex items-start justify-between px-5 py-4 <%= idx > 0 ? 'border-t border-gray-100' : '' %> bg-white"
+              <div class="flex items-start justify-between px-5 py-4 <%= idx > 0 ? 'border-t border-gray-100' : '' %>"
                    data-deploy-key-id="<%= ref.id %>">
                 <div class="flex-1 min-w-0 mr-4">
                   <div class="flex items-center gap-2 mb-1">

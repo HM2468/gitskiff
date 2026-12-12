@@ -2,7 +2,7 @@
 <% target = binding.persisted? ? repo_settings_cicd_binding_path(params[:namespace], params[:repo_path], binding.id) : repo_settings_cicd_bindings_path(params[:namespace], params[:repo_path]) %>
 <% input_prefix = "binding-#{binding.id || 'new'}" %>
 <% submitted = binding.equal?(@binding) ? (@binding_inputs || {}) : {} %>
-<%= form_with url: target, method: binding.persisted? ? :patch : :post, scope: :binding, data: { turbo: false }, class: 'w-full rounded-lg border border-gray-200 bg-white p-6 space-y-5' do |f| %>
+<%= form_with url: target, method: binding.persisted? ? :patch : :post, scope: :binding, data: { turbo: false }, class: 'w-full glass-card rounded-lg p-6 space-y-5' do |f| %>
   <div>
     <%= label_tag "#{input_prefix}-integration-trigger", t('cicd.integration'), class: 'form-label' %>
     <%# Names only: endpoints and credentials stay in Team Settings %>

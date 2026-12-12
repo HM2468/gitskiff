@@ -1,7 +1,7 @@
 <% form_url = policy.persisted? ? repo_settings_update_branch_protection_path(params[:namespace], params[:repo_path], policy.id) : repo_settings_create_branch_protection_path(params[:namespace], params[:repo_path]) %>
 <% form_method = policy.persisted? ? :patch : :post %>
 
-<section class="border border-gray-200 rounded-lg bg-white"
+<section class="glass-card rounded-lg"
          data-controller="branch-protection">
   <div class="px-5 py-4 border-b border-gray-200">
     <h3 class="section-title">

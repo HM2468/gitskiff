@@ -113,11 +113,19 @@
   transition-duration: 150ms;
 }
 .repo-settings-nav-item:not(.selected-tab) {
-  color: #4b5563;
+  color: var(--app-flyout-menu-fg);
 }
 .repo-settings-nav-item:not(.selected-tab):hover {
-  background-color: #f9fafb;
-  color: #111827;
+  background-color: var(--app-flyout-menu-hover-bg);
+  color: var(--app-flyout-menu-fg-strong);
+}
+.repo-settings-nav-item.selected-tab,
+.repo-settings-nav-item.selected-tab:hover {
+  background-color: var(--app-flyout-menu-selected-bg);
+  color: var(--app-flyout-menu-selected-fg);
+}
+.repo-settings-nav-item.selected-tab::before {
+  background-color: var(--app-flyout-menu-selected-fg);
 }
 
 /*  Rouge syntax palette, mapped onto Rouge/pygments short token classes.
