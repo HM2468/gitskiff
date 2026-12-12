@@ -22,13 +22,15 @@
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
       <div class="xl:col-span-2">
         <%= render 'team_home/chart_card',
+              glass: true,
               title: t('teams.dashboard.charts.ticket_trend'),
               subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),
               config: ticket_trend_chart(@dashboard[:ticket_trend]),
               has_data: (@dashboard[:ticket_trend][:created] + @dashboard[:ticket_trend][:resolved]).any?(&:positive?) %>
       </div>
-      <%= render 'team_home/code_activity', activity: @dashboard[:code_activity] %>
+      <%= render 'team_home/code_activity', activity: @dashboard[:code_activity], glass: true %>
       <%= render 'team_home/chart_card',
+            glass: true,
             title: t('teams.dashboard.charts.pr_trend'),
             subtitle: t('teams.dashboard.charts.last_weeks', count: Teams::DashboardService::TREND_WEEKS),
             config: pr_trend_chart(@dashboard[:pr_trend]),

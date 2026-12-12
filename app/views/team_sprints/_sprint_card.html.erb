@@ -102,12 +102,12 @@
     </div>
 
     <dl class="mt-4 grid grid-cols-4 gap-2 text-center">
-      <div class="rounded-lg bg-gray-50 px-2 py-2">
+      <div class="glass-card rounded-lg px-2 py-2">
         <dd class="text-lg font-semibold text-gray-900"><%= total %></dd>
         <dt class="text-xs text-gray-500"><%= t('sprints.card.total') %></dt>
       </div>
       <% [ [ 'not_started', todo ], [ 'progressing', in_progress ], [ 'resolved', done ] ].each do |phase, value| %>
-        <div class="rounded-lg bg-gray-50 px-2 py-2">
+        <div class="glass-card rounded-lg px-2 py-2">
           <dd class="text-lg font-semibold text-gray-900"><%= value %></dd>
           <dt class="text-xs text-gray-500"><%= ticket_phase_tag(phase, extra_class: 'justify-center') %></dt>
         </div>

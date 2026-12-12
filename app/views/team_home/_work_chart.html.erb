@@ -1,4 +1,4 @@
-<section class="min-w-0 rounded-lg border border-gray-200 bg-white p-5">
+<section class="glass-card min-w-0 rounded-lg p-5">
   <h3 class="mb-3 text-sm font-semibold text-gray-900"><%= title %></h3>
   <% if rows.any? { |row| row[:count].positive? } %>
     <% maximum = rows.pluck(:count).max %>
