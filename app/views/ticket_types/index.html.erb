@@ -22,7 +22,7 @@
 
   <div class="grid grid-cols-1 gap-4">
     <% @type_options.each do |type| %>
-      <div class="rounded-lg border border-(--app-panel-border) list-surface px-5 py-4" data-feature-row>
+      <div class="glass-card rounded-lg px-5 py-4" data-feature-row>
         <div class="grid grid-cols-1 items-center gap-4 lg:grid-cols-[2.5rem_minmax(0,20rem)_minmax(0,1fr)_13rem_9rem_4rem_2.5rem_2.5rem]">
           <% if type[:icon].present? %>
             <span class="shrink-0 text-2xl leading-none" style="color: <%= type[:color] %>"><%= remix_icon(type[:icon].to_sym) %></span>
@@ -105,7 +105,7 @@
 
       <div class="grid grid-cols-1 gap-4">
         <% @custom_type_options.each do |custom_type| %>
-          <div class="rounded-lg border border-(--app-panel-border) list-surface px-5 py-4" data-feature-row>
+          <div class="glass-card rounded-lg px-5 py-4" data-feature-row>
             <div class="grid grid-cols-1 items-center gap-4 lg:grid-cols-[2.5rem_minmax(0,20rem)_minmax(0,1fr)_13rem_9rem_4rem_2.5rem_2.5rem]">
               <% if custom_type[:icon].present? %>
                 <span class="shrink-0 text-2xl leading-none" style="color: <%= custom_type[:color] %>"><%= remix_icon(custom_type[:icon].to_sym) %></span>

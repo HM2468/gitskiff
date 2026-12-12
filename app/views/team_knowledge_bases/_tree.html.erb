@@ -7,6 +7,7 @@
   <%# The shared search box (search-box controller) announces its query to
       kb-tree#search on the page's root element. %>
   <%= render 'shared/search_box', name: nil, placeholder: t('knowledge_base.tree.search_placeholder'),
+        class: 'glass-card',
         input: { data: { kb_tree_target: 'searchInput' } } %>
 </div>
 
