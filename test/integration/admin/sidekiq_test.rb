@@ -3,9 +3,7 @@
 require 'test_helper'
 
 module Admin
-  # /admin/sidekiq is mounted behind a routing constraint (config/routes/admin.rb):
-  # only a signed-in user holding the sidekiq panel bit reaches Sidekiq::Web,
-  # everyone else falls through to the 404 page.
+  # The admin shell and its embedded Sidekiq mount both require the panel bit.
   class SidekiqTest < ActionDispatch::IntegrationTest
     include Devise::Test::IntegrationHelpers
 
@@ -25,12 +23,14 @@ module Admin
       get '/admin/sidekiq'
 
       assert_response :success
-      assert_includes response.body, 'Sidekiq'
+      assert_select '#gs-header a[href="/admin"]', text: I18n.t('admin.title')
+      assert_select '#gs-header .gs-header-context span', text: 'Sidekiq'
+      assert_select 'iframe[src="/admin/sidekiq/console"][title="Sidekiq"]'
     end
 
     test 'a super admin opens the dashboard' do
       sign_in create_user('sidekiq-super', super_admin: true)
-      get '/admin/sidekiq/queues'
+      get '/admin/sidekiq/console/queues'
 
       assert_response :success
     end
@@ -39,6 +39,8 @@ module Admin
       sign_in create_user('sidekiq-users', panels: %i[users])
       get '/admin/sidekiq'
 
+      assert_response :not_found
+      get '/admin/sidekiq/console/queues'
       assert_response :not_found
     end
 

@@ -15,12 +15,12 @@ module Admin
       @member      = create_user('panels-member')
     end
 
-    test 'the dashboard lists only the granted panels, each in a new tab' do
+    test 'the dashboard links to granted panels in the current tab' do
       sign_in @users_admin
       get '/admin'
 
       assert_response :success
-      assert_select "a[href='/admin/users'][target='_blank']"
+      assert_select "a[href='/admin/users']:not([target])"
       assert_select "a[href='/admin/system_settings']", count: 0
       assert_select "a[href='/admin/sidekiq']", count: 0
     end
@@ -31,7 +31,7 @@ module Admin
       begin
         %w[zh-CN en zh-CN].each do |locale|
           preference.set(locale)
-          get '/admin/sidekiq', headers: { 'Accept-Language' => locale == 'en' ? 'zh-CN' : 'en' }
+          get '/admin/sidekiq/console', headers: { 'Accept-Language' => locale == 'en' ? 'zh-CN' : 'en' }
           follow_redirect! if response.redirect?
           assert_response :success
           assert_equal locale, response.headers['Content-Language']

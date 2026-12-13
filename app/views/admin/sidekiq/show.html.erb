@@ -1,0 +1,5 @@
+<% content_for :header_detail_label, 'Sidekiq' %>
+<% content_for :admin_full_bleed, 'true' %>
+
+<iframe src="<%= sidekiq_console_path %>" title="Sidekiq"
+        class="min-h-0 w-full flex-1 border-0"></iframe>

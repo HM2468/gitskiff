@@ -34,5 +34,6 @@ constraints admin_only do
 end
 
 constraints sidekiq_admin_only do
-  mount Sidekiq::Web, at: '/admin/sidekiq', as: :sidekiq
+  get '/admin/sidekiq', to: 'admin/sidekiq#show', as: :sidekiq
+  mount Sidekiq::Web, at: '/admin/sidekiq/console', as: :sidekiq_console
 end

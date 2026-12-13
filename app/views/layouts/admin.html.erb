@@ -11,16 +11,16 @@
     <%= stylesheet_link_tag 'remixicon', 'data-turbo-track': 'reload' %>
     <%= javascript_importmap_tags %>
   </head>
-  <body class="gs-app-ground">
+  <% full_bleed = content_for?(:admin_full_bleed) %>
+  <body class="gs-app-ground <%= 'flex h-dvh flex-col overflow-hidden' if full_bleed %>">
     <% content_for :header_sidebar_label, t('admin.title') %>
     <% content_for :header_sidebar_path, admin_root_path %>
-    <% content_for :header_detail_label, t("admin.#{controller_name}.title") unless controller_name == 'home' %>
+    <% content_for :header_detail_label, t("admin.#{controller_name}.title") unless controller_name == 'home' || content_for?(:header_detail_label) %>
     <%= render 'layouts/header', full_width: true %>
     <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none" data-flash-container>
       <%= render 'layouts/flash' %>
     </div>
-    <%# No sidebar: every panel opens from the dashboard in its own tab %>
-    <main class="min-w-0 p-8">
+    <main class="min-w-0 <%= full_bleed ? 'flex min-h-0 flex-1 flex-col' : 'p-8' %>">
       <%= yield %>
     </main>
   </body>

@@ -1,4 +1,4 @@
-<%# Only the panels the user holds a bit for (User::ADMIN_PANELS); each opens in a new tab %>
+<%# Show the panels available to the current admin. %>
 <% panels = {
      users:           { icon: :user, path: admin_users_path, title: t('admin.users.title') },
      system_settings: { icon: :settings, path: admin_system_settings_path, title: t('admin.system_settings.title') },
@@ -15,7 +15,7 @@
        visible_panels << :teams if current_user.super_admin? %>
     <% visible_panels.each do |key| %>
       <% panel = panels.fetch(key) %>
-      <%= link_to panel[:path], target: '_blank', rel: 'noopener',
+      <%= link_to panel[:path],
             class: 'flex items-start gap-4 p-5 bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-sm transition group' do %>
         <div class="mt-0.5 text-xl text-blue-500"><%= remix_icon(panel[:icon]) %></div>
         <div class="min-w-0 flex-1">
