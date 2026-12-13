@@ -31,7 +31,7 @@
     <input type="hidden" name="<%= input_name %>" value="<%= current_ref %>"
            data-ref-selector-target="hiddenInput" <%= input_data.map { |k, v| "data-#{k}=\"#{v}\"" }.join(' ').html_safe %>>
   <% end %>
-  <button type="button" data-action="click->ref-selector#toggle" data-ref-selector-target="trigger"
+  <button type="button" data-action="click->ref-selector#toggle" data-ref-selector-target="trigger" aria-expanded="false"
           class="<%= trigger_class %>">
     <%= remix_icon(:branch, extra_class: 'text-gray-500 flex-shrink-0', data: { 'ref-selector-target': 'icon' }) %>
     <% if trigger_label %>

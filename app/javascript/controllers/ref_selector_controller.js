@@ -63,6 +63,7 @@ export default class extends Controller {
   async toggle() {
     if (this.panelTarget.classList.contains("hidden")) {
       this.panelTarget.classList.remove("hidden")
+      this.triggerTarget.setAttribute("aria-expanded", "true")
       this.searchTarget.focus()
       await this._load("branches")
     } else {
@@ -75,6 +76,7 @@ export default class extends Controller {
   // the next opening lists every ref again.
   close() {
     this.panelTarget.classList.add("hidden")
+    this.triggerTarget.setAttribute("aria-expanded", "false")
     this._query = ""
     this.searchTarget.dispatchEvent(new CustomEvent("search-box:reset", { bubbles: true }))
   }
