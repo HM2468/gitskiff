@@ -45,24 +45,7 @@
           </div>
         </div>
       </div>
-      <% if !_header_repo && content_for?(:header_sidebar_label) %>
-        <div class="gs-header-context gs-header-path-label flex min-w-0 items-center gap-2">
-          <% _crumbs = [
-               [content_for(:header_sidebar_label), content_for(:header_sidebar_path)],
-               [content_for(:header_detail_label).presence || content_for(:header_flyout_label), nil]
-             ] %>
-          <% _crumbs.each do |label, path| %>
-            <% next if label.blank? %>
-            <%= remix_icon(:breadcrumb_separator,
-                  extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
-            <% if path.present? %>
-              <%= link_to label, path, class: 'truncate hover:text-(--app-header-link-hover) hover:underline' %>
-            <% else %>
-              <span class="truncate"><%= label %></span>
-            <% end %>
-          <% end %>
-        </div>
-      <% elsif _tab_label.present? %>
+      <% if _tab_label.present? && !content_for?(:header_sidebar_label) %>
         <span class="gs-header-context gs-header-path-label truncate"><%= _tab_label %></span>
       <% end %>
     <% else %>
@@ -74,6 +57,25 @@
           <span class="brand-git header-brand">Git</span><span class="brand-skiff header-brand">Skiff</span>
         </span>
       <% end %>
+    <% end %>
+
+    <% if !_header_repo && content_for?(:header_sidebar_label) %>
+      <div class="gs-header-context gs-header-path-label flex min-w-0 items-center gap-2">
+        <% _crumbs = [
+             [content_for(:header_sidebar_label), content_for(:header_sidebar_path)],
+             [content_for(:header_detail_label).presence || content_for(:header_flyout_label), nil]
+           ] %>
+        <% _crumbs.each do |label, path| %>
+          <% next if label.blank? %>
+          <%= remix_icon(:breadcrumb_separator,
+                extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
+          <% if path.present? %>
+            <%= link_to label, path, class: 'truncate hover:text-(--app-header-link-hover) hover:underline' %>
+          <% else %>
+            <span class="truncate"><%= label %></span>
+          <% end %>
+        <% end %>
+      </div>
     <% end %>
 
     <% if _header_repo %>
