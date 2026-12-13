@@ -633,6 +633,8 @@ en:
     no_results: No results
     pagination:
       aria_label: Pagination
+      next: Next page
+      previous: Previous page
     resize_sidebar: Drag to resize; double-click to reset
     retry: Retry
     review_by_me: Review requested

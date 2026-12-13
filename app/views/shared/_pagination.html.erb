@@ -21,17 +21,18 @@
 <% if total > 1 %>
   <% inline = local_assigns[:inline] %>
   <%= tag.div class: 'mx-auto w-full max-w-7xl', data: (inline ? {} : { controller: 'pagination-footer', action: 'resize@window->pagination-footer#align' }) do %>
-    <nav data-pagination data-pagination-footer-target="bar" class="<%= 'pagination-bar bottom-0 z-20' unless inline %> flex w-full items-center justify-center py-3" aria-label="<%= t('common.pagination.aria_label') %>">
-      <div class="inline-flex items-center gap-2">
+    <nav data-pagination data-pagination-footer-target="bar" class="<%= 'pagination-bar bottom-0 z-20' unless inline %> flex w-full items-center justify-center px-2 py-2" aria-label="<%= t('common.pagination.aria_label') %>">
+      <div class="pagination-controls">
 
         <%# Prev %>
         <% if current <= 1 %>
-          <span class="pagination-btn pagination-btn-disabled">
+          <span class="pagination-btn pagination-btn-disabled" aria-hidden="true">
             <%= remix_icon(:chevron_left) %>
           </span>
         <% else %>
-          <%= link_to url_for(extra.merge(page_key => current - 1)), class: "pagination-btn pagination-btn-default" do %>
-            <%= remix_icon(:chevron_left) %>
+          <%= link_to url_for(extra.merge(page_key => current - 1)), class: 'pagination-btn pagination-btn-default',
+                aria: { label: t('common.pagination.previous') } do %>
+            <%= remix_icon(:chevron_left, aria: { hidden: true }) %>
           <% end %>
         <% end %>
 
@@ -42,7 +43,7 @@
            last_p = nil %>
         <% pages.each do |p| %>
           <% if last_p && p > last_p + 1 %>
-            <span class="pagination-gap px-1 text-sm">…</span>
+            <span class="pagination-gap" aria-hidden="true">…</span>
           <% end %>
           <% if p == current %>
             <span class="pagination-btn pagination-btn-active" aria-current="page"><%= p %></span>
@@ -54,12 +55,13 @@
 
         <%# Next %>
         <% if current >= total %>
-          <span class="pagination-btn pagination-btn-disabled">
+          <span class="pagination-btn pagination-btn-disabled" aria-hidden="true">
             <%= remix_icon(:chevron_right) %>
           </span>
         <% else %>
-          <%= link_to url_for(extra.merge(page_key => current + 1)), class: "pagination-btn pagination-btn-default" do %>
-            <%= remix_icon(:chevron_right) %>
+          <%= link_to url_for(extra.merge(page_key => current + 1)), class: 'pagination-btn pagination-btn-default',
+                aria: { label: t('common.pagination.next') } do %>
+            <%= remix_icon(:chevron_right, aria: { hidden: true }) %>
           <% end %>
         <% end %>
 

@@ -198,24 +198,28 @@
 
   /*  Pagination */
   .pagination-bar {
-    background-color: var(--app-header-bg);
+    background-color: var(--app-content-bg);
+  }
+  .pagination-controls {
+    @apply flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border p-1;
+    border-color: var(--app-panel-border);
+    background-color: var(--app-list-bg, var(--app-header-bg));
   }
   .pagination-gap {
-    color: var(--app-header-fg-muted);
+    @apply px-0.5 text-sm;
+    color: var(--app-header-control-fg);
   }
   .pagination-btn {
-    @apply inline-flex min-w-8 items-center justify-center rounded-lg border px-3 py-1 text-sm tabular-nums;
-    border-color: var(--app-panel-border);
+    @apply inline-flex min-h-9 min-w-9 items-center justify-center rounded-md border border-transparent px-2 text-sm tabular-nums;
   }
   .pagination-btn-active {
-    @apply font-medium;
+    @apply font-semibold;
     color: var(--app-tab-selected-fg);
-    border-color: currentColor;
+    border-color: color-mix(in srgb, var(--app-tab-selected-fg) 28%, transparent);
     background-color: var(--app-tab-selected-bg);
   }
   .pagination-btn-default {
     color: var(--app-header-control-fg);
-    background-color: var(--app-content-bg);
   }
   .pagination-btn-default:hover {
     color: var(--app-header-fg);
@@ -223,12 +227,15 @@
   }
   .pagination-btn-default:focus-visible {
     outline: 2px solid var(--app-tab-selected-fg);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
   .pagination-btn-disabled {
     cursor: not-allowed;
     color: var(--input-disabled-fg);
-    background-color: var(--input-disabled-bg);
+  }
+  @media (pointer: coarse) {
+    .pagination-controls { @apply gap-2; }
+    .pagination-btn { @apply min-h-11 min-w-11; }
   }
 
   .gs-protocol-switch {
