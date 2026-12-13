@@ -95,6 +95,7 @@ en:
               too_large: is larger than 5 MB
   admin:
     home:
+      breadcrumb: Dashboard
       repositories_desc: Archive, change visibility, transfer or delete any repository.
       sidekiq_desc: Monitor background job queues and workers.
       subtitle: Manage infrastructure and background services.

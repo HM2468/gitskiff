@@ -1,3 +1,4 @@
+<% content_for :header_detail_label, t('admin.home.breadcrumb') %>
 <%# Show the panels available to the current admin. %>
 <% panels = {
      users:           { icon: :user, path: admin_users_path, title: t('admin.users.title') },
@@ -16,8 +17,8 @@
     <% visible_panels.each do |key| %>
       <% panel = panels.fetch(key) %>
       <%= link_to panel[:path],
-            class: 'flex items-start gap-4 p-5 bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-sm transition group' do %>
-        <div class="mt-0.5 text-xl text-blue-500"><%= remix_icon(panel[:icon]) %></div>
+            class: 'glass-card group flex items-start gap-4 rounded-xl p-5 hover:bg-(--app-header-hover-bg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--app-tab-selected-fg)' do %>
+        <div class="mt-0.5 text-xl text-(--app-tab-selected-fg)"><%= remix_icon(panel[:icon]) %></div>
         <div class="min-w-0 flex-1">
           <div class="font-medium text-gray-900 group-hover:text-(--color-primary) break-words"><%= panel[:title] %></div>
           <div class="text-sm text-gray-500 mt-0.5"><%= t("admin.home.#{key}_desc") %></div>

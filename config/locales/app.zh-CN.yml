@@ -90,6 +90,7 @@ zh-CN:
               too_large: 不能超过 5 MB
   admin:
     home:
+      breadcrumb: 控制台
       repositories_desc: 归档、修改可见性、转移或删除任意仓库。
       sidekiq_desc: 监控后台任务队列和 Worker 状态。
       subtitle: 管理基础设施和后台服务。
