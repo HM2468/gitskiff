@@ -22,6 +22,25 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
 
   def settings_path(action) = "/#{repo.path_with_namespace}/settings/#{action}"
 
+  def test_default_branch_update_survives_git_head_discovery
+    sign_in administrator
+    target = IntegrationTests::Fixtures.create_repo(team, path: 'default-branch-settings', user: administrator)
+    branch = 'feature/new-default'
+    IntegrationTests::Fixtures.branch(target, name: branch)
+    path = "/#{target.path_with_namespace}/settings/basic"
+
+    patch path, params: { repo: { default_branch: branch } }
+    assert_redirected_to path
+    assert_equal branch, target.repository.raw_repository.default_branch
+    assert_equal branch, target.reload.discover_default_branch
+    assert_equal branch, target.reload.stored_default_branch
+
+    patch path, params: { repo: { default_branch: 'missing-branch' } }
+    assert_response :unprocessable_entity
+    assert_equal branch, target.reload.stored_default_branch
+    assert_equal branch, target.repository.raw_repository.default_branch
+  end
+
   def check_path(namespace, path)
     get '/repos/check_path', params: { namespace_path: namespace.complete_path, path: }
     assert_response :success

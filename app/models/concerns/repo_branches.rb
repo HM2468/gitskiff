@@ -24,12 +24,13 @@ module RepoBranches
   def discover_default_branch
     return unless repository.exists?
 
-    branch_name = repository.default_branch
-    @default_branch = branch_name
-    return branch_name if stored_default_branch == branch_name
-
-    update_column(:default_branch, branch_name)
-    branch_name
+    self.class.transaction do
+      # Serialize the Git HEAD read with settings changes that lock this row.
+      persisted_branch = self.class.where(id: id).lock.pick(:default_branch)
+      branch_name = repository.raw_repository.default_branch
+      update_column(:default_branch, branch_name) unless persisted_branch == branch_name
+      @default_branch = branch_name
+    end
   end
 
   def initial_branch
@@ -42,11 +43,8 @@ module RepoBranches
 
     return branch_name if stored_default_branch == branch_name
 
-    raise ArgumentError, 'Branch name too long' if branch_name.length > 191
-
+    write_default_branch_head!(branch_name)
     update_column(:default_branch, branch_name)
-    @default_branch = branch_name
-    repository.set_default_branch(branch_name)
 
     after_update_default_branch
 
@@ -54,6 +52,13 @@ module RepoBranches
   rescue ArgumentError, GitObject::Repository::GitError, GitObject::Repository::NoRepository => e
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e}, #{path_with_namespace}"
     nil
+  end
+
+  def write_default_branch_head!(branch_name)
+    raise ArgumentError, 'Branch name too long' if branch_name.length > 191
+
+    repository.set_default_branch(branch_name)
+    @default_branch = branch_name
   end
 
   def sync_branch_to_db(current_user, branch_name = nil)

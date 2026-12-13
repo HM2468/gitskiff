@@ -7,18 +7,23 @@ module Repos
 
       def call
         attrs = params.slice(*PERMITTED).reject { |_, v| v.nil? }
+        attrs.delete(:default_branch) if attrs[:default_branch].blank?
         return error('No changes') if attrs.blank?
 
-        repo.assign_attributes(attrs)
-        return error(repo.errors.full_messages.join(', ')) unless repo.valid?
-
-        ActiveRecord::Base.transaction do
-          if attrs.key?(:default_branch) && repo.default_branch_changed? && repo.repository.exists?
-            repo.update_default_branch(attrs[:default_branch])
-          end
+        branch = attrs[:default_branch]
+        refresh_branch = false
+        repo.with_lock do
+          repo.assign_attributes(attrs)
           repo.save!
           write_change_logs
+
+          if branch.present?
+            git_repo = repo.repository
+            refresh_branch = repo.saved_change_to_default_branch? || git_repo.raw_repository.default_branch != branch
+            repo.write_default_branch_head!(branch) if refresh_branch
+          end
         end
+        repo.after_update_default_branch if refresh_branch
         success
       rescue => e
         error(e.message)
