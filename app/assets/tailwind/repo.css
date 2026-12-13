@@ -1,20 +1,29 @@
-/*  Repo nav tabs — on the header bar after the breadcrumb (layouts/header
-    renders repos/_repo_header). Each tab is a pill the height of the bar's
-    other controls (.btn, the bell): the rail's .glass-card when idle, the header hover
-    fill on hover, and when active the flyout menu's selected look (shell.css,
-    the flyout menu's rows on the card's ground): a frosted-glass tile in the
-    header's selected wash and ink (--app-header-selected-*, tokens.css — the
-    flyout's own pair, so it follows the theme), with a lit top edge and a
-    hairline frame, so the open tab stands off the bar and from any hovered
-    one (the underline, .tab-active in shared.css, stays with tabs inside
-    the content). Idle and hover read the header's tokens (tokens.css
-    --app-header-*).
-    The list keeps a half-rem of air above and below the pills, and the hit
-    area of each pill spans it, so the row is the same below xl — where the
-    tabs have a row of their own under the identity (.gs-header-grid) — and
-    from xl up, centered on the bar. The icons only fit from 2xl: below, the
-    breadcrumb, the tabs and the account controls share one row, which every
-    locale's labels only fill without them. */
+.repo-ref-link {
+  display: inline-flex;
+  min-height: var(--control-height);
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+  color: var(--app-header-control-fg);
+  text-underline-offset: 0.2em;
+}
+
+.repo-ref-link strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.repo-ref-link:hover {
+  color: var(--app-header-link-hover);
+  text-decoration: underline;
+}
+
+.repo-ref-link:focus-visible {
+  outline: 2px solid var(--btn-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Repository tabs use the header theme tokens. */
 .repo-nav-tab {
   @apply text-sm font-medium;
   color: var(--app-header-control-fg);
@@ -53,7 +62,10 @@
   font-size: var(--text-base);
   line-height: 1;
 }
-.repo-nav-tab:not(.repo-nav-tab-active):hover,
+.repo-nav-tab:not(.repo-nav-tab-active):hover {
+  color: var(--app-header-fg);
+  background-color: var(--app-header-hover-bg);
+}
 .repo-ref-control:hover,
 .file-tree-search[data-controller~="repo-file-search"] .search-box.glass-card:hover:not(:focus-within) {
   color: var(--app-header-fg);
@@ -75,11 +87,9 @@
   background-color: color-mix(in srgb, var(--app-header-selected-bg) 90%, var(--app-header-selected-fg));
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .repo-nav-tab:hover,
   .repo-ref-control:not([aria-expanded="true"]):hover {
     translate: 0 -2px;
   }
-  .repo-nav-tab:active,
   .repo-ref-control:active {
     translate: 0 1px;
     transition-duration: 70ms;

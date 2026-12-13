@@ -149,30 +149,13 @@ body:has(> .gs-app-shell) {
   overflow: hidden;
   overscroll-behavior: none;
 }
-/*  Collapsing header (collapsing_header_controller, on the body of the
-    repository layout): while a page's content is being read, the header can
-    give its whole row back to the workspace — body.gs-header-collapsed. The
-    header keeps its box, so the menus and tooltips inside it are never
-    clipped, and is drawn out above the viewport by its own negative margin;
-    the shell, the flex item under it, grows into the room and its panes keep
-    their scroll position. The margin is the header's measured height (the
-    controller writes --gs-header-height; the repository tabs' row below xl
-    included) and moves together with the shell's edge. Sticky would hold the
-    header at the viewport's top edge against that margin, so in the shell
-    layouts it is only relatively positioned — the document never scrolls
-    there anyway. */
+/* Repository navigation and the ref bar fold inside the content column. */
 body:has(> .gs-app-shell) {
-  /* The fold's motion, shared by the header and the repo ref bar */
   --gs-fold: margin-top 0.3s cubic-bezier(0.2, 0, 0, 1);
 }
 body:has(> .gs-app-shell) > #gs-header {
   flex: none;
   position: relative;
-  /* chrome.css's theme fade, with the margin added: one transition list */
-  transition: var(--gs-fold), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-body.gs-header-collapsed > #gs-header {
-  margin-top: calc(-1 * var(--gs-header-height, var(--app-header-height)));
 }
 /*  The panes that drive the fold do not rubber-band: an upward scroll at the
     top unfolds the header, and Safari's bounce from the same gesture would
@@ -181,7 +164,7 @@ body.gs-header-collapsed > #gs-header {
   overscroll-behavior-y: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  body:has(> .gs-app-shell) > #gs-header,
+  .gs-header-repo-row,
   .gs-repo-bar {
     transition: none;
   }
@@ -306,7 +289,7 @@ html:not([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
   align-items: center;
   gap: 0.5rem 0.75rem;
   min-height: calc(var(--control-height) + 1rem + 1px);
-  padding-inline: 1rem;
+  padding: 0.5rem 1rem;
   background: var(--app-header-bg);
   border-bottom: 1px solid var(--app-header-border);
   transition: var(--gs-fold, none);

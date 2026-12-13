@@ -1,8 +1,8 @@
 # encoding: utf-8
 
 module ReposHelper
-  REPO_NAV_ACTIVE   = 'repo-nav-tab repo-nav-tab-active'
-  REPO_NAV_INACTIVE = 'repo-nav-tab glass-card'
+  REPO_NAV_ACTIVE   = 'glass-card repo-nav-tab repo-nav-tab-active'
+  REPO_NAV_INACTIVE = 'glass-card repo-nav-tab'
 
   # The ticket tab of a repository: Tickets for a team repository (its bound
   # team tickets), Issues for a personal one
@@ -30,16 +30,28 @@ module ReposHelper
     [ every, *held ]
   end
 
+  def current_repo_nav_tab
+    case controller_name
+    when *%w[repos trees blobs branches commits tags diffs releases lfs_files] then :code
+    when 'repo_issues' then :issues
+    when 'pull_requests', 'repo_pull_requests' then :pull_requests
+    when 'insights' then :insights
+    when 'repo_cicd' then :cicd
+    when 'repo_settings', 'repo_cicd_settings' then :settings
+    end
+  end
+
+  def current_repo_nav_label(repo)
+    case current_repo_nav_tab
+    when :issues then repo_tickets_tab_label(repo)
+    when :cicd then t('cicd.title')
+    when nil then nil
+    else t("repos.nav.#{current_repo_nav_tab}")
+    end
+  end
+
   def repo_nav_tab_class(tab)
-    active = case tab
-             when :code          then %w[repos trees blobs branches commits tags diffs releases lfs_files].include?(controller_name)
-             when :issues        then controller_name == 'repo_issues'
-             when :compare       then controller_name == 'diffs'
-             when :pull_requests then %w[pull_requests repo_pull_requests].include?(controller_name)
-             when :insights      then controller_name == 'insights'
-             when :cicd          then controller_name == 'repo_cicd'
-             when :settings      then %w[repo_settings repo_cicd_settings].include?(controller_name)
-             end
+    active = tab == :compare ? controller_name == 'diffs' : tab == current_repo_nav_tab
     active ? REPO_NAV_ACTIVE : REPO_NAV_INACTIVE
   end
 

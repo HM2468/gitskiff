@@ -1,10 +1,6 @@
 <%# app/views/layouts/_header.html.erb %>
 <nav id="gs-header" class="gs-surface-bar sticky top-0 z-40 border-b">
-  <%# .gs-header-grid (chrome.css) places the four slots: identity, context,
-      the repository tabs (repo pages) and the controls — on repo pages the
-      repository's status chips, then the account controls. %>
-  <%# The repository of a repo page (the repo layout passes it): its breadcrumb
-      and tabs fill the context, its status chips open the controls. %>
+  <%# Global navigation and the repository breadcrumb. %>
   <% _header_repo = local_assigns[:repo] if local_assigns[:repo]&.persisted? && local_assigns[:repo].namespace.present? %>
   <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> gs-header-grid">
     <% if current_namespace_kind.present? && current_user %>
@@ -26,18 +22,34 @@
            data-dropdown-portal-value="true"
            data-dropdown-dir-value="7:30"
            data-namespace-switcher-url-value="<%= _ns_api_url %>">
-        <button type="button"
-                data-action="click->dropdown#toggle click->namespace-switcher#load"
-                class="gs-header-control flex items-center gap-2 min-w-0 text-sm rounded-md px-2 py-1.5 transition-colors">
-          <%= render 'layouts/header_namespace_avatar', subject: _ns_subject %>
-          <span class="gs-header-path-label truncate max-w-40"><%= _ns_name %></span>
-          <%# Tooltip wraps only the caret so it shows when hovering the icon,
-              not the whole trigger. Size + color come from .dropdown-caret. %>
-          <span class="tooltip-wrap inline-flex">
-            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
-            <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.switch_namespace') %></span>
-          </span>
-        </button>
+        <% if _header_repo %>
+          <% namespace = _header_repo.namespace
+             namespace_path = namespace.complete_path.presence || namespace.path
+             namespace_home = namespace.team? ? team_home_path(namespace_path) : user_home_path(namespace_path)
+             namespace_subject = namespace.team? ? namespace.team : namespace.user %>
+          <%= link_to namespace_home, class: 'gs-header-control flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 hover:underline' do %>
+            <%= render 'layouts/header_namespace_avatar', subject: namespace_subject %>
+            <span class="gs-header-path-label max-w-[min(10rem,22vw)] truncate"><%= namespace_subject&.name.presence || namespace.path %></span>
+          <% end %>
+          <button type="button" data-action="click->dropdown#toggle click->namespace-switcher#load"
+                  class="gs-header-control btn-icon btn-icon-sm btn-icon-ghost"
+                  aria-expanded="false" aria-label="<%= t('layouts.header.switch_namespace') %>">
+            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
+          </button>
+        <% else %>
+          <button type="button"
+                  data-action="click->dropdown#toggle click->namespace-switcher#load"
+                  class="gs-header-control flex items-center gap-2 min-w-0 text-sm rounded-md px-2 py-1.5 transition-colors">
+            <%= render 'layouts/header_namespace_avatar', subject: _ns_subject %>
+            <span class="gs-header-path-label truncate max-w-40"><%= _ns_name %></span>
+            <%# Tooltip wraps only the caret so it shows when hovering the icon,
+                not the whole trigger. Size + color come from .dropdown-caret. %>
+            <span class="tooltip-wrap inline-flex">
+              <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
+              <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.switch_namespace') %></span>
+            </span>
+          </button>
+        <% end %>
         <div data-dropdown-target="menu"
              class="dropdown-menu left-0 hidden w-56 max-h-72 overflow-y-auto">
           <div id="header-namespace-list" data-namespace-switcher-target="list" class="px-1 py-1">
@@ -45,7 +57,7 @@
           </div>
         </div>
       </div>
-      <% if _tab_label.present? && !content_for?(:header_sidebar_label) %>
+      <% if !_header_repo && _tab_label.present? && !content_for?(:header_sidebar_label) %>
         <span class="gs-header-context gs-header-path-label truncate"><%= _tab_label %></span>
       <% end %>
     <% else %>
@@ -86,23 +98,25 @@
            _repo_list_path = _ns.kind == 'team' ? team_home_repos_path(_ns_path) : user_home_repos_path(_ns_path)
            _repo_list_label = t("common.namespace_sidebar.#{_ns.kind == 'team' ? 'team' : 'user'}.repos") %>
         <%= remix_icon(:breadcrumb_separator, extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
-        <%= link_to _repo_list_label, _repo_list_path, class: 'truncate hover:text-(--app-header-link-hover) hover:underline' %>
+        <%= link_to _repo_list_label, _repo_list_path, class: 'max-w-[min(9rem,24vw)] truncate hover:text-(--app-header-link-hover) hover:underline' %>
         <%= remix_icon(:breadcrumb_separator, extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
         <%# Repo name links to the repo home; the caret opens the switcher
             listing the recently updated repos under this repo's namespace
             (lazy loaded), narrowed by its search box. %>
-        <div class="flex items-center min-w-0 relative"
+        <div class="relative flex min-w-0 items-center"
              data-controller="dropdown repo-switcher"
              data-dropdown-portal-value="true"
              data-dropdown-dir-value="7:30"
              data-repo-switcher-url-value="<%= namespace_repos_path(namespace_id: _ns.id, current: _repo.path) %>"
              data-repo-switcher-i18n-no-results-value="<%= t('common.no_results') %>"
              data-repo-switcher-i18n-load-failed-value="<%= t('layouts.header.repo_load_failed') %>">
-          <%= link_to "#{_ns_path}/#{_repo.path}", repo_path(_ns_path, _repo.path),
-                class: 'max-w-64 truncate hover:text-(--app-header-link-hover) hover:underline' %>
+          <%= link_to _repo.path, repo_path(_ns_path, _repo.path),
+                title: "#{_ns_path}/#{_repo.path}",
+                class: 'max-w-72 truncate hover:text-(--app-header-link-hover) hover:underline' %>
           <button type="button"
                   data-action="click->dropdown#toggle click->repo-switcher#load"
-                  class="gs-header-control btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap ml-0.5"
+                  class="gs-header-control btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap ml-0.5 shrink-0"
+                  aria-expanded="false"
                   aria-label="<%= t('layouts.header.switch_repository') %>">
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
             <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.switch_repository') %></span>
@@ -123,18 +137,14 @@
             <% end %>
           </div>
         </div>
+        <% if (section_label = current_repo_nav_label(_repo)) %>
+          <%= remix_icon(:breadcrumb_separator, extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
+          <span class="min-w-0 truncate text-(--app-header-control-fg)" aria-current="location" title="<%= section_label %>"><%= section_label %></span>
+        <% end %>
       </div>
-      <%# Repository tabs (Code / Tickets / Pull requests / Insights / Settings)
-          take the rest of the bar; below xl they drop to a row of their own. %>
-      <%= render 'repos/repo_header', repo: _repo %>
     <% end %>
 
     <div class="gs-header-controls flex items-center gap-1">
-      <%# The repository's status chips (its visibility, the viewer's role)
-          come before the account controls, on the right of the bar %>
-      <% if _header_repo %>
-        <%= render 'layouts/header_repo_meta', repo: _header_repo %>
-      <% end %>
       <% if user_signed_in? %>
         <%# Inbox bell: unread badge + latest threads, live over Turbo Streams %>
         <%= turbo_stream_from current_user, :inbox %>
@@ -265,5 +275,4 @@
       <% end %>
     </div>
   </div>
-
 </nav>

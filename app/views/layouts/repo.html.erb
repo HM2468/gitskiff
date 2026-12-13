@@ -40,6 +40,13 @@
           tree starts right under the header and their ref bar tops the
           content pane. %>
       <div class="gs-repo-workspace flex-1 min-w-0 flex flex-col overflow-hidden">
+        <% if @repo&.persisted? && @repo.namespace.present? %>
+          <div id="gs-repo-navigation" class="gs-header-repo-row flex shrink-0 items-center gap-2 px-4 sm:gap-3 sm:px-6">
+            <%= render 'repos/repo_header', repo: @repo %>
+            <%= render 'layouts/header_repo_meta', repo: @repo %>
+          </div>
+        <% end %>
+
         <div class="flex-shrink-0">
           <div class="max-w-[1280px] mx-auto">
             <%= yield :code_page_tabs_bar %>

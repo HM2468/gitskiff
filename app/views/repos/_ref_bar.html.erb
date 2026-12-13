@@ -22,8 +22,8 @@
   <%# Ref counts read as label then number (like a stat row), so the label is
       a plain plural noun in every locale — no singular / plural agreement
       and no measure word to translate around the number. %>
-  <% ref_link_class = 'repo-ref-control glass-card inline-flex h-(--control-height) items-center gap-1.5 whitespace-nowrap px-2.5 font-medium text-(--app-header-control-fg)' %>
-  <div class="flex flex-wrap items-center gap-1.5">
+  <% ref_link_class = 'repo-ref-link' %>
+  <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
     <%= link_to repo_compare_path(params[:namespace], params[:repo_path], "#{ref}...#{ref}"),
           class: ref_link_class do %>
       <%= remix_icon(:compare, extra_class: 'text-base') %>
