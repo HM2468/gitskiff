@@ -94,8 +94,16 @@ zh-CN:
       sidekiq_desc: 监控后台任务队列和 Worker 状态。
       subtitle: 管理基础设施和后台服务。
       system_settings_desc: 实例级配置，修改后即时生效，无需重启。
+      teams_desc: 查看团队、打开团队设置并转移所有权。
       title: 管理控制台
       users_desc: 创建账号、分配角色、封禁或删除用户。
+    teams:
+      change_owner: 更换所有者
+      confirm_owner: 确定将 %{name} 的所有权转移给 %{owner} 吗？
+      empty: 暂无团队
+      name: 团队名称
+      owner: 所有者
+      title: 团队
     repos:
       archive:
         button: 归档

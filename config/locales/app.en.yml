@@ -100,8 +100,16 @@ en:
       subtitle: Manage infrastructure and background services.
       system_settings_desc: Instance-wide settings that apply right away, no restart
         needed.
+      teams_desc: View teams, open team settings, and transfer ownership.
       title: Admin Dashboard
       users_desc: Create accounts, assign roles, block or remove users.
+    teams:
+      change_owner: Change owner
+      confirm_owner: Transfer ownership of %{name} to %{owner}?
+      empty: No teams yet
+      name: Team name
+      owner: Owner
+      title: Teams
     repos:
       archive:
         button: Archive

@@ -3,14 +3,17 @@
      users:           { icon: :user, path: admin_users_path, title: t('admin.users.title') },
      system_settings: { icon: :settings, path: admin_system_settings_path, title: t('admin.system_settings.title') },
      sidekiq:         { icon: :queue, path: sidekiq_path, title: 'Sidekiq' },
-     repositories:    { icon: :repo, path: admin_repos_path, title: t('admin.repos.title') }
+     repositories:    { icon: :repo, path: admin_repos_path, title: t('admin.repos.title') },
+     teams:           { icon: :teams, path: admin_teams_path, title: t('admin.teams.title') }
    } %>
 <div class="max-w-7xl mx-auto">
   <h1 class="page-title mb-1"><%= t('admin.home.title') %></h1>
   <p class="text-sm text-gray-500 mb-8"><%= t('admin.home.subtitle') %></p>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <% current_user.admin_panels.each do |key| %>
+    <% visible_panels = current_user.admin_panels
+       visible_panels << :teams if current_user.super_admin? %>
+    <% visible_panels.each do |key| %>
       <% panel = panels.fetch(key) %>
       <%= link_to panel[:path], target: '_blank', rel: 'noopener',
             class: 'flex items-start gap-4 p-5 bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-sm transition group' do %>
