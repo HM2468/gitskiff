@@ -12,9 +12,7 @@
   <p class="text-sm text-gray-500 mb-8"><%= t('admin.home.subtitle') %></p>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <% visible_panels = current_user.admin_panels
-       visible_panels << :teams if current_user.super_admin? %>
-    <% visible_panels.each do |key| %>
+    <% current_user.admin_panels.each do |key| %>
       <% panel = panels.fetch(key) %>
       <%= link_to panel[:path],
             class: 'glass-card group flex items-start gap-4 rounded-xl p-5 hover:bg-(--app-header-hover-bg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--app-tab-selected-fg)' do %>

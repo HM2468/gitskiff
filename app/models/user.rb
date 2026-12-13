@@ -53,7 +53,8 @@ class User < ActiveRecord::Base
     users:           0x10,
     system_settings: 0x20,
     sidekiq:         0x40,
-    repositories:    0x80
+    repositories:    0x80,
+    teams:           0x100
   }.freeze
   ADMIN_ROLE_BITS = ADMIN_PANELS.values.reduce(:|)
 
@@ -192,6 +193,13 @@ class User < ActiveRecord::Base
   end
 
   def admin_panels = ADMIN_PANELS.keys.select { admin_panel?(it) }
+
+  # Instance-wide team authority without a persisted membership or owner change.
+  def team_admin? = !blocked? && admin_panel?(:teams)
+
+  def accessible_teams
+    team_admin? ? Team.all : teams
+  end
 
   def can_create_team? = role & PERMISSIONS[:CREATE_TEAM] == PERMISSIONS[:CREATE_TEAM]
 
@@ -501,7 +509,7 @@ class User < ActiveRecord::Base
     team = Team.find_by(path: team) if team.is_a?(String)
     return false unless team.is_a?(Team)
 
-    team_member(team).present?
+    team_admin? || team_member(team).present?
   end
 
   def team_member(team)
@@ -510,6 +518,8 @@ class User < ActiveRecord::Base
   end
 
   def team_role(team)
+    return TeamRole.system(TeamRole::OWNER) if team && team_admin?
+
     team_member(team)&.team_role
   end
 
@@ -523,9 +533,9 @@ class User < ActiveRecord::Base
     return true if admin?
 
     member = team_member(team)
-    return false if member.blank?
+    return false if member.blank? && !team_admin?
 
-    role = member.team_role
+    role = team_role(team)
     return true if role.respond_to?(:"global_#{action}?") && role.send(:"global_#{action}?")
 
     role.send(:"#{action}?")
@@ -533,7 +543,7 @@ class User < ActiveRecord::Base
 
   def admin_team_repo_ids(team)
     @admin_team_repo_ids ||= {}
-    @admin_team_repo_ids[team.id] ||= if repo_admin_member?(team_member(team))
+    @admin_team_repo_ids[team.id] ||= if team_admin? || repo_admin_member?(team_member(team))
       team.team_repo_ids
                                       else
       team.repos_by_user(self).pluck(:id)
@@ -595,6 +605,8 @@ class User < ActiveRecord::Base
   # member_level: the explicit repo_members level, already looked up (its
   # own query when given a single repository)
   def compute_repo_access_level(repo, member_level = repo_member_level(repo))
+    return RepoMember::OWNER if repo.team_scoped? && team_admin?
+
     # A member locked by the team is a stranger to its repositories: no role,
     # no grant — only what a public repository gives every signed-in user
     if repo.team_scoped? && locked_team_member?(repo.team)

@@ -74,7 +74,9 @@ module RepoMembership
   end
 
   def can_link_issues(current_user)
-    team_scoped? && team&.has_member?(current_user) ? team.tickets.where(repo_id: [ 0, id ]) : issues
+    return issues unless team_scoped? && (current_user&.team_admin? || team&.has_member?(current_user))
+
+    team.tickets.where(repo_id: [ 0, id ])
   end
 
   def resource

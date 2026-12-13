@@ -19,7 +19,7 @@ module TeamScoped
   end
 
   def authorize_team_member!
-    return if @team.member(current_user)&.active? || current_user&.super_admin?
+    return if @team.member(current_user)&.active? || current_user&.team_admin?
     render_403
   end
 end

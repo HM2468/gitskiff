@@ -17,7 +17,7 @@ module Search
       def call
         return [] if query.mode == :none
         member = @user&.team_member(@team)
-        return [] unless @user&.super_admin? || (member&.active? && member.team_role)
+        return [] unless @user&.team_admin? || (member&.active? && member.team_role)
 
         @visible = TeamPolicy::Scope.new(@user, @team)
           .resolve_wiki_entries(@team.wiki_entries.without_deleted)

@@ -16,7 +16,7 @@ module PullRequestTickets
       return Ticket.none if user.blank?
 
       team = repo.team
-      if team.is_a?(Team) && (user.super_admin? || (user.team_member(team).try(:active?) && !user.blocked?))
+      if team.is_a?(Team) && (user.team_admin? || (user.team_member(team).try(:active?) && !user.blocked?))
         return TeamPolicy::Scope.new(user, team).resolve_repo_issues(repo)
       end
 

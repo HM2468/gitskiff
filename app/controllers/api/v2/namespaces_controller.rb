@@ -25,7 +25,7 @@ class Api::V2::NamespacesController < Api::V2::BaseController
     return invalid_enum(:kind, KINDS) if kind && KINDS.exclude?(kind)
 
     namespaces = Namespace.where(kind: 'user', entity_id: current_user.id)
-                          .or(Namespace.where(kind: 'team', entity_id: current_user.teams.select(:id)))
+                          .or(Namespace.where(kind: 'team', entity_id: current_user.accessible_teams.select(:id)))
     namespaces = namespaces.where(kind:) if kind
     namespaces = namespaces.includes(:user, :team)
                            .order(Arel.sql("CASE namespaces.kind WHEN 'user' THEN 0 ELSE 1 END"), :complete_path)
@@ -108,6 +108,8 @@ class Api::V2::NamespacesController < Api::V2::BaseController
 
   # team_id => the current user's TeamRole, one query for all rows
   def team_roles
+    return Hash.new(TeamRole.system(TeamRole::OWNER)) if current_user.team_admin?
+
     @team_roles ||= current_user.team_members.includes(:team_role).to_h { |m| [ m.team_id, m.team_role ] }
   end
 end

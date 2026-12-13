@@ -39,7 +39,8 @@ module Activities
       end
       # A repo grant may bypass a missing team role but never a team lock.
       blocked = TeamMember.where(user_id: @user.id, active: false).select(:team_id)
-      public_repos.or(allowed.where.not(team_id: blocked))
+      visible = public_repos.or(allowed.where.not(team_id: blocked))
+      @user.team_admin? ? visible.or(base.where(team_id: Team.select(:id))) : visible
     end
 
     # The SQL counterpart of TicketPolicy#read!: a ticket bound to a readable
@@ -49,7 +50,11 @@ module Activities
     def tickets
       base = Ticket.active
       readable = base.where(repo_id: repos.select(:id))
-      teams = memberships.select { |m| m.team_role&.read_ticket? || m.team_role&.global_read_ticket? }.map(&:team_id)
+      teams = if @user&.team_admin?
+                Team.select(:id)
+              else
+                memberships.select { |m| m.team_role&.read_ticket? || m.team_role&.global_read_ticket? }.map(&:team_id)
+              end
       readable.or(base.where(team_id: teams, repo_id: 0))
     end
 
@@ -62,7 +67,9 @@ module Activities
       base = WikiEntry.without_deleted.documents.where(target_id: KbDocument.select(:id))
       # KB pages/API require active team membership in addition to entry ACLs.
       return base.none unless @user
-      base = base.where(team_id: memberships.map(&:team_id)) unless @user.super_admin?
+      return base.where(team_id: Team.select(:id)) if @user.team_admin?
+
+      base = base.where(team_id: memberships.map(&:team_id))
       public_entries = base.where(public: [ WikiEntry::PUBLIC_READ, WikiEntry::PUBLIC_WRITE ])
 
       global_teams = memberships.select { |m| m.team_role&.global_read_wiki? }.map(&:team_id)

@@ -45,8 +45,8 @@ class TeamPolicy < ApplicationPolicy
 
   def read_ticket!(visible = 'private')
     member_active!
-    return true if member && member_role.global_read_ticket?
-    return false unless member && member_role.read_ticket?
+    return true if member_role&.global_read_ticket?
+    return false unless member_role&.read_ticket?
     block_given? ? yield : true
   end
 
@@ -84,11 +84,11 @@ class TeamPolicy < ApplicationPolicy
 
   def destroy_ticket!(visible = 'private')
     if visible == 'public'
-      return true if member && member_role.global_destroy_ticket?
+      return true if member_role&.global_destroy_ticket?
     else
       member_active!
-      return true if member && member_role.global_destroy_ticket?
-      return false unless member && member_role.destroy_ticket?
+      return true if member_role&.global_destroy_ticket?
+      return false unless member_role&.destroy_ticket?
     end
     block_given? ? yield : false
   end
@@ -171,7 +171,7 @@ class TeamPolicy < ApplicationPolicy
   protected
 
   def team_owner?
-    user.present? && user == team.owner
+    team.danger_zone_allowed?(user)
   end
 
   def member
@@ -180,10 +180,12 @@ class TeamPolicy < ApplicationPolicy
   end
 
   def member_role
-    member && member.team_role
+    user.team_role(team) if team && user
   end
 
   def member_active!
+    return true if team && user&.team_admin?
+
     raise Pundit::OutOfTeam.new('User has not joined the team!') if member.blank?
     raise Pundit::UnActiveMemberError.new('You have been locked by the team administrator and cannot access team resources') unless member.active?
     true
@@ -242,12 +244,8 @@ class TeamPolicy < ApplicationPolicy
       @user = user
       @team = team
 
-      @member_role = if user.super_admin?
-                       TeamRole.system(TeamRole::OWNER)
-                     else
-                       valid_member_role!
-                       user.team_member(team).team_role
-                     end
+      valid_member_role! unless team && user&.team_admin?
+      @member_role = user.team_role(team)
       raise ScopeError.new('Corresponding team role not found') unless member_role
     end
 

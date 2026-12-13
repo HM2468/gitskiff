@@ -100,8 +100,9 @@ zh-CN:
       users_desc: 创建账号、分配角色、封禁或删除用户。
     teams:
       change_owner: 更换所有者
-      confirm_owner: 确定将 %{name} 的所有权转移给 %{owner} 吗？
+      confirm_owner: 确定将 %{name} 的所有权转移给所选账号吗？
       empty: 暂无团队
+      invalid_owner: 请选择当前所有者以外的活跃账号。
       name: 团队名称
       owner: 所有者
       title: 团队
@@ -324,6 +325,7 @@ zh-CN:
         super_admin: 超级管理员
         system_settings: 管理系统设置
         team_creator: 可创建团队
+        teams: 以所有者权限管理所有团队
         users: 管理用户
       search_placeholder: 搜索用户名、昵称或邮箱
       signup:

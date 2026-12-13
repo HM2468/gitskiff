@@ -80,7 +80,7 @@ module Teams
     end
 
     def grants_manager?
-      current_user.super_admin? || current_user.id == team.owner_id
+      team.danger_zone_allowed?(current_user)
     end
   end
 end

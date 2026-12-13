@@ -2,10 +2,11 @@
 
 module Admin
   class TeamsController < BaseController
-    before_action :require_super_admin
+    panel :teams
+    before_action { render_404 unless current_user.team_admin? }
 
     def index
-      @teams = Team.includes(:owner, all_team_members: :user).order(:name, :id)
+      @teams = Team.includes(:owner).order(:name, :id)
                    .page(page_param).per(per_page_param(default: PAGE_SIZE_LG))
     end
 
@@ -14,7 +15,7 @@ module Admin
       return render_404 unless team
 
       new_owner = User.find_by(id: params.expect(:owner_id))
-      result = Teams::TransferService.new(team, current_user, new_owner).call
+      result = Teams::TransferService.new(team, current_user, new_owner, administrative: true).call
       return redirect_to(admin_teams_path(page: page_param), alert: result.message, status: :see_other) unless result.success?
 
       Gitskiff::DangerOperationLogger.info(
@@ -24,10 +25,5 @@ module Admin
                   notice: t('teams.settings.danger.transfer_success', name: new_owner.username)
     end
 
-    private
-
-    def require_super_admin
-      render_404 unless current_user&.super_admin?
-    end
   end
 end

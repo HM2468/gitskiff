@@ -106,8 +106,9 @@ en:
       users_desc: Create accounts, assign roles, block or remove users.
     teams:
       change_owner: Change owner
-      confirm_owner: Transfer ownership of %{name} to %{owner}?
+      confirm_owner: Transfer ownership of %{name} to the selected account?
       empty: No teams yet
+      invalid_owner: Choose an active account other than the current owner.
       name: Team name
       owner: Owner
       title: Teams
@@ -366,6 +367,7 @@ en:
         super_admin: Super admin
         system_settings: Manage system settings
         team_creator: Can create teams
+        teams: Manage all teams as Owner
         users: Manage users
       search_placeholder: Search username, name or email
       signup:

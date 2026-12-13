@@ -4,7 +4,7 @@
   <h1 class="page-title mb-4"><%= t('admin.teams.title') %></h1>
 
   <% if @teams.any? %>
-    <div class="gs-list-panel">
+    <div class="gs-list-panel overflow-visible">
       <table class="w-full text-left text-sm">
         <thead class="list-header">
           <tr>
@@ -14,9 +14,6 @@
         </thead>
         <tbody class="list-dividers">
           <% @teams.each do |team| %>
-            <% candidates = team.all_team_members.filter_map { |member|
-                 member.user if member.active? && member.user_id != team.owner_id && member.user&.active?
-               }.sort_by(&:username) %>
             <tr class="relative hover:bg-(--app-header-hover-bg)">
               <td class="px-5 py-3">
                 <%= link_to team_settings_path(team.complete_path.presence || team.path),
@@ -26,35 +23,19 @@
                 <% end %>
               </td>
               <td class="px-5 py-3">
-                <% owner = team.owner %>
-                <% owner_content = capture do %>
-                  <%= render 'shared/avatar', subject: owner, size: :xs, link: false %>
-                  <span class="truncate"><%= owner.name.presence || owner.username %></span>
-                <% end %>
-                <% if candidates.any? %>
-                  <div class="relative z-10 inline-flex" data-controller="dropdown"
-                       data-dropdown-portal-value="true" data-dropdown-dir-value="4:30">
-                    <button type="button" class="glass-card inline-flex max-w-full items-center gap-1.5 px-2 py-1 hover:bg-(--app-header-hover-bg)"
-                            data-action="click->dropdown#toggle" aria-expanded="false">
-                      <span class="sr-only"><%= t('admin.teams.change_owner') %></span>
-                      <%= owner_content %>
-                      <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret shrink-0', aria: { hidden: true }) %>
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-w-md hidden max-h-64 overflow-y-auto" data-dropdown-target="menu">
-                      <div class="dropdown-item selected" aria-current="true"><%= owner_content %></div>
-                      <% candidates.each do |user| %>
-                        <% name = user.name.presence || user.username %>
-                        <%= button_to owner_admin_team_path(team, page: @teams.current_page), method: :patch,
-                              params: { owner_id: user.id }, class: 'dropdown-item w-full text-left',
-                              form: { data: { turbo_confirm: t('admin.teams.confirm_owner', name: team.name, owner: name) } } do %>
-                          <%= render 'shared/avatar', subject: user, size: :xs, link: false %>
-                          <span class="min-w-0 truncate"><%= name %> <span class="text-gray-500">@<%= user.username %></span></span>
-                        <% end %>
-                      <% end %>
-                    </div>
+                <% owner = team.owner
+                   owner_name = owner.name.presence || owner.username
+                   selected_owner = { id: owner.id, name: owner_name, avatar_url: owner.avatar_url,
+                                      avatar_color: ui_avatar_color(owner_name) } %>
+                <%= form_with url: owner_admin_team_path(team, page: @teams.current_page), method: :patch,
+                      class: 'relative z-10 inline-flex flex-wrap items-center gap-2 focus-within:z-30',
+                      data: { turbo_confirm: t('admin.teams.confirm_owner', name: team.name) } do |form| %>
+                  <div class="w-44 max-w-full">
+                    <%= render 'shared/user_dropdown_list', input_name: 'owner_id',
+                          remote_url: system_users_path(exclude_ids: owner.id),
+                          preselected: [selected_owner], trigger_extra_class: 'glass-card' %>
                   </div>
-                <% else %>
-                  <span class="inline-flex items-center gap-1.5 px-2 py-1"><%= owner_content %></span>
+                  <%= form.submit t('admin.teams.change_owner'), class: ui_button_class(:primary, size: :sm) %>
                 <% end %>
               </td>
             </tr>

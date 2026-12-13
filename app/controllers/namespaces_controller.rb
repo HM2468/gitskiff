@@ -6,7 +6,7 @@ class NamespacesController < ApplicationController
 
   # GET /namespaces
   def index
-    namespaces = [ current_user ] + current_user.teams.order(updated_at: :desc).to_a
+    namespaces = [ current_user ] + current_user.accessible_teams.order(updated_at: :desc).to_a
     html = render_to_string(
       partial: 'shared/namespace_dropdown_list',
       locals: { namespaces:, mode: :link, avatar_size: :sm, selected_path: params[:current] },

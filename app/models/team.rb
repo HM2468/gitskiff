@@ -224,23 +224,23 @@ class Team < ActiveRecord::Base
   # and is gated by the member admin bits.
   SETTING_SCOPES = %i[general role ticket_priority ticket_state ticket_type label template webhook cicd].freeze
 
-  # Super admins may manage every scope; others need the team_setting bit.
+  # Teams panel admins have the Owner role across teams.
   def setting_scope_allowed?(user, scope)
     return false unless user
 
     return false if user.blocked?
-    return true if user.super_admin?
+    return true if user.team_admin?
     return true if scope.to_sym == :cicd && user.id == owner_id && member(user)&.active?
 
     user.can?(:"#{scope}_team_setting", self)
   end
 
-  # Danger zone (delete / transfer the team): the owner or a super admin
+  # Danger zone (delete / transfer the team): the owner or a Teams panel admin
   # only — never granted through a role, whatever its setting bits
   def danger_zone_allowed?(user)
     return false unless user
 
-    user.super_admin? || user.id == owner_id
+    !user.blocked? && (user.team_admin? || user.id == owner_id)
   end
 
   # Team settings scopes the user may manage.
