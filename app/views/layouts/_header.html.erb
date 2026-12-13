@@ -30,7 +30,7 @@
                 data-action="click->dropdown#toggle click->namespace-switcher#load"
                 class="gs-header-control flex items-center gap-2 min-w-0 text-sm rounded-md px-2 py-1.5 transition-colors">
           <%= render 'layouts/header_namespace_avatar', subject: _ns_subject %>
-          <span class="<%= _header_repo ? 'repo-header-label' : 'gs-header-path-label' %> truncate max-w-40"><%= _ns_name %></span>
+          <span class="gs-header-path-label truncate max-w-40"><%= _ns_name %></span>
           <%# Tooltip wraps only the caret so it shows when hovering the icon,
               not the whole trigger. Size + color come from .dropdown-caret. %>
           <span class="tooltip-wrap inline-flex">
