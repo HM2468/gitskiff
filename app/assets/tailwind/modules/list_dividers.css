@@ -15,12 +15,22 @@ html[data-theme="classic"] {
 }
 
 @utility list-dividers {
+  @media (hover: hover) {
+    & > :hover {
+      --list-divider-color: var(--app-list-divider-highlight);
+    }
+  }
+
+  & > :focus-within {
+    --list-divider-color: var(--app-list-divider-highlight);
+  }
+
   & > :first-child {
-    border-block-start: 1px solid var(--app-list-divider);
+    border-block-start: 1px solid var(--list-divider-color, var(--app-list-divider));
   }
 
   & > :not(:last-child),
   &:is(tbody) > :last-child {
-    border-block-end: 1px solid var(--app-list-divider);
+    border-block-end: 1px solid var(--list-divider-color, var(--app-list-divider));
   }
 }
