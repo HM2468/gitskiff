@@ -41,9 +41,13 @@ module Git
       create_push_event(options) unless pull_branch? || (options[:suppress_activity] && options[:suppress_hooks])
 
       @refs = classify_refs(options[:batch_refs])
+      current_branch_update = !options[:push_receipt] || !branch? || branch_update_current?
+      unless current_branch_update
+        refs.values_at(:add_branches, :modify_branches, :delete_branches).each(&:clear)
+      end
 
       expire_caches unless options[:skip_cache]
-      enqueue_pr_refresh(options)
+      enqueue_pr_refresh(options) if current_branch_update
       protect_new_branches
       cleanup_deleted_tags
       cleanup_deleted_branches
@@ -90,13 +94,11 @@ module Git
     end
 
     def last_push_commits
-      @last_push_commits ||= if @options.key?(:baseline_oids)
+      @last_push_commits ||= if (receipt = @options[:push_receipt])
                                 if GitObject.blank_ref?(newrev)
                                   []
                                 else
-                                  baseline = @options[:baseline_oids]
-                                  revisions = [newrev] + (baseline.any? ? ['--not'] + baseline : [])
-                                  GitalyClient::CommitService.new(repo.repository.raw_repository).list_commits(revisions)
+                                  receipt.commits_since_baseline(repo.repository.raw_repository, [newrev])
                                 end
                              elsif removing_branch?
                                 []
@@ -122,6 +124,13 @@ module Git
     def pull_branch?  = GitObject.pull_ref?(ref)
     def creating_branch? = branch? && GitObject.blank_ref?(oldrev)
     def removing_branch? = branch? && GitObject.blank_ref?(newrev)
+
+    # Receipts can be retried after a later push has changed or removed the ref.
+    # Keep the historical push event and CI trigger, but skip branch state changes.
+    def branch_update_current?
+      branch = repo.repository.find_branch(GitObject.branch_name(ref))
+      removing_branch? ? branch.nil? : branch&.target == newrev
+    end
 
     def update_to_branch?
       branch? && !GitObject.blank_ref?(oldrev) && !GitObject.blank_ref?(newrev)
@@ -265,7 +274,7 @@ module Git
       end
       refs[:delete_branches].each do |b|
         name = GitObject::Ref.extract_branch_name(b)
-        Branch.delete!(repo, name) if repo.branches.without_deleted.exists?(name:)
+        Branch.delete!(repo, name)
       end
     rescue StandardError => ex
       raise if @options[:push_receipt]

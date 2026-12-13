@@ -8,6 +8,13 @@ module Cicd
     queue_as :common
     sidekiq_options retry: 0
 
+    before_enqueue do
+      throw :abort unless Checks::Run.table_exists? && Checks::Run.pipelines.unfinished.exists?
+    rescue ActiveRecord::ConnectionNotEstablished => e
+      Gitskiff::AppLogger.warn "Cicd::TimeoutSweepJob enqueue skipped: #{e.class}: #{e.message}"
+      throw :abort
+    end
+
     # Delivered, but no callback at all
     QUEUE_TIMEOUT = 10.minutes
     # Never delivered, e.g. the dispatch job was lost; retries end after
@@ -17,6 +24,8 @@ module Cicd
     WRAP_UP_DELAY = 5.minutes
 
     def perform(now = Time.current)
+      return unless Checks::Run.table_exists?
+
       Checks::Run.pipelines.unfinished.includes(:integration_repo, :child_runs).find_each do |main|
         sweep(main, now)
       rescue StandardError => e

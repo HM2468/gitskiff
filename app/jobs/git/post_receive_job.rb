@@ -50,9 +50,11 @@ class Git::PostReceiveJob < ApplicationJob
           update = receipt.updates[receipt.cursor]
           receipt.reset_task_sequence!
           if update
+            # Check Git and update branch metadata in order across concurrent receipts.
+            repo.lock! if GitObject.branch_ref?(update['ref'])
             options = { push_receipt: receipt, skip_cache: true,
               suppress_activity: receipt.bulk_push?, suppress_hooks: receipt.bulk_push?,
-              baseline_oids: receipt.baseline_oids, ip: receipt.metadata['remote_ip'],
+              ip: receipt.metadata['remote_ip'],
               access_type: { 'ssh' => 'ssh_push', 'http' => 'http_push', 'smarthttp' => 'http_push', 'web' => 'web_push' }[receipt.metadata['protocol']] }
             Git::PushService.new.call(repo, user, update['oldrev'], update['newrev'], update['ref'], options)
             receipt.update!(cursor: receipt.cursor + 1, last_error: nil)

@@ -9,11 +9,13 @@ class Teams::AfterCreateService < Service::Base
 
   def initialize(team_id)
     @team_id = team_id
-    @team = Team.find(team_id)
-    @team_owner = @team.admin_user
+    @team = Team.find_by(id: team_id)
+    @team_owner = @team&.admin_user
   end
 
   def call
+    return unless team
+
     EventBus.publish(
       'system.team_created',
       actor:    nil,

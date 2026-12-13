@@ -160,8 +160,10 @@ class Branch < ActiveRecord::Base
     self.committed_date   = commit.committed_date
   end
 
-  def self.modify!(repo, name, commit_sha, _user_id)
-    branch = repo.branches.without_deleted.find_by!(name:)
+  def self.modify!(repo, name, commit_sha, user_id)
+    branch = repo.branches.without_deleted.find_by(name:)
+    return add_or_recovery_by!(repo, user_id, name, commit_sha) unless branch
+
     branch.commit_sha = commit_sha
     branch.deleted_at = nil
     branch.set_commit_info
@@ -170,7 +172,9 @@ class Branch < ActiveRecord::Base
   end
 
   def self.delete!(repo, name)
-    branch = repo.branches.without_deleted.find_by!(name:)
+    branch = repo.branches.without_deleted.find_by(name:)
+    return unless branch
+
     branch.deleted_at = Time.current
     branch.save!
     branch

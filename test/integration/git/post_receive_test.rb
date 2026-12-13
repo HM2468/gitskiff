@@ -76,8 +76,40 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
     assert callback('post_receive', payload)['reference_counter_decreased']
     receipt = GitPushReceipt.find_by!(push_id: payload[:push_id])
     receipt.update!(metadata: receipt.metadata.merge(limits)) if limits
+    yield receipt if block_given?
     Git::PostReceiveJob.perform_now(receipt.id)
     receipt.reload
+  end
+
+  test 'a pruned baseline object does not block receipt processing or commit work' do
+    tree = git('--git-dir', @bare, 'mktree')
+    tip = git('--git-dir', @bare, 'commit-tree', tree, '-p', @oid, '-m', 'Push after pruning')
+    record = receive("#{@oid} #{tip} refs/heads/main\n") do |receipt|
+      receipt.update!(baseline_oids: receipt.baseline_oids + ['f' * 40])
+    end
+
+    assert_equal 'processed', record.status
+    assert_equal 1, Event.find_by!(source_key: "push:#{record.id}:ref:refs/heads/main").commits_count
+    assert_nothing_raised { Git::PushCommitsJob.perform_now(record.id) }
+  end
+
+  test 'a branch update repairs a missing branch record and a stale receipt does not recreate it' do
+    tree = git('--git-dir', @bare, 'mktree')
+    tip = git('--git-dir', @bare, 'commit-tree', tree, '-p', @oid, '-m', 'Update main')
+    newer_tip = git('--git-dir', @bare, 'commit-tree', tree, '-p', tip, '-m', 'Advance main')
+
+    assert_not @repo.branches.without_deleted.exists?(name: 'main')
+    record = receive("#{@oid} #{tip} refs/heads/main\n")
+    assert_equal 'processed', record.status
+    assert_equal tip, @repo.branches.without_deleted.find_by!(name: 'main').commit_sha
+
+    ref = 'refs/heads/stale'
+    git('--git-dir', @bare, 'update-ref', ref, tip)
+    record = receive("#{tip} #{newer_tip} #{ref}\n") do
+      git('--git-dir', @bare, 'update-ref', '-d', ref)
+    end
+    assert_equal 'processed', record.status
+    assert_not @repo.branches.without_deleted.exists?(name: 'stale')
   end
 
   test 'one configurable bulk threshold controls activities and hooks and retains per-branch CI' do
