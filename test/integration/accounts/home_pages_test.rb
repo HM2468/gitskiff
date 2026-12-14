@@ -279,7 +279,7 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     assert_select '#gs-namespace-sidebar nav > a:first-child[data-flyout-menu-scope="workspaces"][aria-current="page"]'
     assert_select 'main a[href=?]', "#{home}/repos"
-    assert_select 'main a[href=?]', "/#{team.complete_path.presence || team.path}/home"
+    assert_select 'main a[href=?]', "/#{team.complete_path.presence || team.path}/activities"
   end
 
   def test_home_pages_are_private_to_their_owner

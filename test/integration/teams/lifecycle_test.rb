@@ -25,17 +25,17 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
            'the after-create job provisions the sample knowledge base space'
 
     developer = team.available_roles.find_by!(ident: TeamRole::DEVELOPER)
-    post "/#{team.path}/home/members", params: { role_id: developer.id, user_ids: bob.id }
+    post "/#{team.path}/members", params: { role_id: developer.id, user_ids: bob.id }
     assert_response :redirect
     member = team.reload.member(bob)
     assert_equal developer.id, member.role_id
 
     contractor = team.available_roles.find_by!(ident: TeamRole::CONTRACTOR)
-    patch "/#{team.path}/home/members/#{member.id}/role", params: { role_id: contractor.id }
+    patch "/#{team.path}/members/#{member.id}/role", params: { role_id: contractor.id }
     assert_response :redirect
     assert_equal contractor.id, member.reload.role_id
 
-    delete "/#{team.path}/home/members/#{member.id}"
+    delete "/#{team.path}/members/#{member.id}"
     assert_response :redirect
     refute TeamMember.exists?(member.id)
   end
@@ -68,7 +68,7 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
     granted = IntegrationTests::Fixtures.create_repo(team, path: 'itest-revoke-granted', user: administrator)
     granted.repo_members.create!(user: bob, access_level: :maintainer, invited_by: administrator)
 
-    delete "/#{team.path}/home/members/#{team.member(bob).id}"
+    delete "/#{team.path}/members/#{team.member(bob).id}"
     assert_response :redirect
 
     refute RepoMember.exists?(user_id: bob.id, repo_id: [ owned.id, granted.id ])

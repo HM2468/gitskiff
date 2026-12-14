@@ -25,6 +25,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
 
   # Team knowledge base — /:team/kb/*
   scope 'kb' do
+    get    '/',                    to: 'team_knowledge_bases#index',       as: :team_home_knowledge_base
     get    'entries/:id/children', to: 'team_knowledge_bases#children',      as: :team_kb_entry_children, constraints: { id: /\d+/ }
     post   'folders',              to: 'team_knowledge_bases#create_folder', as: :team_kb_folders
     post   'spaces',               to: 'team_knowledge_bases#create_space',  as: :team_kb_spaces
@@ -54,30 +55,25 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   patch  'sprints/:id',          to: 'team_sprints#update',       as: :team_sprint_update,   constraints: { id: /\d+/ }
   delete 'sprints/:id',          to: 'team_sprints#destroy',      as: :delete_team_sprint,   constraints: { id: /\d+/ }
 
-  # Team home routes — /:team/home/* (activity stream, open pull requests,
-  # sprint tickets, trends)
-  scope 'home' do
-    get    '/',                    to: 'team_home#index',                as: :team_home
-    get    'code_activity',        to: 'team_home#legacy_code_activity'
-    get    'pull_requests',        to: 'team_home#pull_requests',        as: :team_home_pull_requests
-    get    'sprint_tickets',       to: 'team_home#sprint_tickets',       as: :team_home_sprint_tickets
-    patch  'sprint_tickets/:id/phase', to: 'team_home#change_sprint_ticket_phase', as: :team_home_sprint_ticket_phase,
-          constraints: { id: /\d+/ }
-    get    'trends',               to: 'team_home#trends',               as: :team_home_trends
-    get    'repos',                to: 'team_repositories#index',        as: :team_home_repos
-    get    'tickets',              to: 'team_tickets#index',             as: :team_home_tickets
-    get    'knowledge_base',       to: 'team_knowledge_bases#index',     as: :team_home_knowledge_base
-    get    'sprints',              to: 'team_sprints#index',             as: :team_home_sprints
-    get    'members',              to: 'team_members#index',             as: :team_home_members
-    get    'members/candidates',   to: 'team_members#candidates',        as: :team_member_candidates
-    post   'members',              to: 'team_members#create',            as: :team_members_create
-    patch  'members/:id/role',     to: 'team_members#update_role',       as: :team_member_role,     constraints: { id: /\d+/ }
-    patch  'members/:id/remark',   to: 'team_members#update_remark',     as: :team_member_remark,   constraints: { id: /\d+/ }
-    post   'members/:id/block',    to: 'team_members#block',             as: :team_member_block,    constraints: { id: /\d+/ }
-    post   'members/:id/activate', to: 'team_members#activate',          as: :team_member_activate, constraints: { id: /\d+/ }
-    delete 'members/:id',          to: 'team_members#destroy',           as: :team_member_destroy,  constraints: { id: /\d+/ }
-    get    'settings',             to: 'team_settings#general',          as: :team_home_settings
-  end
+  get 'activities', to: 'team_home#index', as: :team_home
+
+  get    'activities/code_activity',        to: 'team_home#legacy_code_activity'
+  get    'pull_requests',        to: 'team_home#pull_requests',        as: :team_home_pull_requests
+  get    'sprint_tickets',       to: 'team_home#sprint_tickets',       as: :team_home_sprint_tickets
+  patch  'sprint_tickets/:id/phase', to: 'team_home#change_sprint_ticket_phase', as: :team_home_sprint_ticket_phase,
+        constraints: { id: /\d+/ }
+  get    'trends',               to: 'team_home#trends',               as: :team_home_trends
+  get    'repos',                to: 'team_repositories#index',        as: :team_home_repos
+  get    'tickets',              to: 'team_tickets#index',             as: :team_home_tickets
+  get    'sprints',              to: 'team_sprints#index',             as: :team_home_sprints
+  get    'members',              to: 'team_members#index',             as: :team_home_members
+  get    'members/candidates',   to: 'team_members#candidates',        as: :team_member_candidates
+  post   'members',              to: 'team_members#create',            as: :team_members_create
+  patch  'members/:id/role',     to: 'team_members#update_role',       as: :team_member_role,     constraints: { id: /\d+/ }
+  patch  'members/:id/remark',   to: 'team_members#update_remark',     as: :team_member_remark,   constraints: { id: /\d+/ }
+  post   'members/:id/block',    to: 'team_members#block',             as: :team_member_block,    constraints: { id: /\d+/ }
+  post   'members/:id/activate', to: 'team_members#activate',          as: :team_member_activate, constraints: { id: /\d+/ }
+  delete 'members/:id',          to: 'team_members#destroy',           as: :team_member_destroy,  constraints: { id: /\d+/ }
 
   # Team settings — /:team/settings/*
   scope 'settings' do

@@ -287,7 +287,7 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     end
     assert earlier.reload.deleted_at < parent.deleted_at, 'an item recycled earlier keeps its own time'
 
-    get "/#{team.path}/home/knowledge_base", params: { sub: 'recycle_bin' }
+    get "/#{team.path}/kb", params: { sub: 'recycle_bin' }
     assert_response :success
     assert_select 'span', text: parent.name, count: 1
     assert_select 'span', { text: leaf.name, count: 0 }, 'the folder is listed as one row'
@@ -336,7 +336,7 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     assert_equal [ parent.id, nil ], [ inside.reload.parent_id, inside.deleted_at ]
     assert sibling.reload.deleted_at.present?, 'the other content stays in the bin'
 
-    get "/#{team.path}/home/knowledge_base", params: { sub: 'recycle_bin' }
+    get "/#{team.path}/kb", params: { sub: 'recycle_bin' }
     assert_response :success
     assert_select 'span', text: sibling.name, count: 1
   end

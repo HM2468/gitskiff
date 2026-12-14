@@ -60,6 +60,10 @@ module Repos
 
       def validate_namespace!(repo, ns)
         raise TransferError, I18n.t('repos.transfer.errors.namespace_missing')     if ns.blank?
+        if (path_error = Repo.path_errors(repo.path, skip_format: true).first)
+          raise TransferError, path_error
+        end
+
         raise TransferError, I18n.t('repos.transfer.errors.path_taken')            if Repo.exists_same_path_with_namespace?(ns.id, repo.path)
         raise TransferError, I18n.t('repos.transfer.errors.name_taken')            if Repo.exists_same_path_with_name?(ns.id, repo.name)
       end

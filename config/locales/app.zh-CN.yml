@@ -2799,6 +2799,7 @@ zh-CN:
     flyout_menu:
       home:
         activity: 团队最近动态
+        activities: 动态
         pull_requests: 开启的 PR
         sprint_tickets: 迭代中的工作项
         trends: 趋势统计图

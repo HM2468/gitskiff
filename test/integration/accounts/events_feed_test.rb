@@ -49,11 +49,11 @@ class EventsFeedIntegrationTest < IntegrationTests::TestCase
     # The doc name is a visibly highlighted anchor deep-linking into the team
     # KB page (namespace = team complete_path), not the bare show_doc fragment
     anchor = '<a class="font-medium text-blue-500 hover:underline" ' \
-             "href=\"/#{team.to_param}/home/knowledge_base?doc=#{event.target_id}\">webhooks.md</a>"
+             "href=\"/#{team.to_param}/kb?doc=#{event.target_id}\">webhooks.md</a>"
     assert_includes response.body, anchor
 
     # …and the deep link opens the KB page with the doc loaded in its pane
-    get "/#{team.to_param}/home/knowledge_base", params: { doc: event.target_id }
+    get "/#{team.to_param}/kb", params: { doc: event.target_id }
     assert_response :success
     assert_includes response.body, "src=\"/#{team.to_param}/kb/docs/#{event.target_id}\""
   end

@@ -51,18 +51,18 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
 
   test '5xx answer with the bare status for the gateway pages' do
     with_failing_ticket_list do
-      get "/#{team.path}/home/tickets"
+      get "/#{team.path}/tickets"
       assert_response :internal_server_error
       assert_empty response.body
 
       sign_in user
-      get "/#{team.path}/home/tickets", headers: { 'Accept' => 'application/json' }
+      get "/#{team.path}/tickets", headers: { 'Accept' => 'application/json' }
       assert_response :internal_server_error
     end
   end
 
   test 'the user locale is mirrored into the cookie the gateway pages read' do
-    get "/#{team.path}/home/tickets"
+    get "/#{team.path}/tickets"
     assert_equal 'en', cookies[Users::LocaleService::COOKIE]
 
     patch '/locale', params: { locale: 'zh-CN' }

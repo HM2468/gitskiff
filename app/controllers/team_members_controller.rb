@@ -21,7 +21,7 @@ class TeamMembersController < ApplicationController
     @assignable_roles = payload[:assignable_roles]
   end
 
-  # GET /:namespace/home/members/candidates — active users not yet in the team.
+  # GET /:namespace/members/candidates — active users not yet in the team.
   def candidates
     users = User.active.select(:id, :name, :username, :avatar)
                 .where.not(id: @team.all_team_members.select(:user_id))

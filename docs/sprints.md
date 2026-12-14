@@ -4,9 +4,9 @@
 
 A sprint is a team-owned time box (`sprints` table, `Sprint` model): a title,
 an optional goal, plan dates and a set of tickets. Teams work with sprints on
-the team Sprints page (`/:team/home/sprints`), the Backlog Planning page
+the team Sprints page (`/:team/sprints`), the Backlog Planning page
 (`/:team/sprints/planning`), the phase board on the team home page
-(`/:team/home/sprint_tickets`) and the sprint switcher on a ticket. A
+(`/:team/sprint_tickets`) and the sprint switcher on a ticket. A
 sprint's status changes only when a team member starts, completes or
 reopens it on those pages — no job moves it on its own and no API exposes
 the transition.
@@ -89,7 +89,7 @@ Rules that always apply:
   back. Until that migration has run, the database still rejects a second
   active sprint. Code that needs one representative active sprint picks it
   deterministically: the team home sprint-tickets tab
-  (`/:team/home/sprint_tickets`) opens on the active sprint with the
+  (`/:team/sprint_tickets`) opens on the active sprint with the
   earliest `end_date`, the planning page preselects the first active sprint
   by `start_date`.
 - **There is no `active → planned` transition.** An active sprint can only
@@ -157,8 +157,8 @@ are active. No event is published: `EventBus::Registry` has no
 
 | Page | Route | Content |
 |------|-------|---------|
-| Sprints list | `/:team/home/sprints` | Flyout-menu filter `sub` = all / active / planned / completed, one card per sprint, the New sprint dialog. Cards are ordered active → planned → completed: active and planned by `start_date`, completed by `completed_at` newest first. |
-| Team home · Sprint tickets | `/:team/home/sprint_tickets` | Board of one active sprint at a time — the one ending first by default; the Sprint dropdown beside the filter chips lists the team's active sprints and switches the whole board to the chosen one (`sprint_id`; any other id falls back to the default): a progress header with the phase breakdown, then one column per phase, tickets highest priority first. Filter `filter` = all / overdue / unassigned. A ticket the viewer may update (`update_main`) is dragged between the phase columns — see [Phase moves](#phase-moves); moving tickets between sprints stays on the two pages below. With no active sprint it lists the planned sprints with **Start sprint** (needs `update_sprint`) and links to Backlog Planning and the list. |
+| Sprints list | `/:team/sprints` | Flyout-menu filter `sub` = all / active / planned / completed, one card per sprint, the New sprint dialog. Cards are ordered active → planned → completed: active and planned by `start_date`, completed by `completed_at` newest first. |
+| Team home · Sprint tickets | `/:team/sprint_tickets` | Board of one active sprint at a time — the one ending first by default; the Sprint dropdown beside the filter chips lists the team's active sprints and switches the whole board to the chosen one (`sprint_id`; any other id falls back to the default): a progress header with the phase breakdown, then one column per phase, tickets highest priority first. Filter `filter` = all / overdue / unassigned. A ticket the viewer may update (`update_main`) is dragged between the phase columns — see [Phase moves](#phase-moves); moving tickets between sprints stays on the two pages below. With no active sprint it lists the planned sprints with **Start sprint** (needs `update_sprint`) and links to Backlog Planning and the list. |
 | Sprint detail | `/:team/sprints/:id` | Header with every lifecycle action visible, progress strip, inline title, description and plan-date editors (a pencil next to the title, the description and the calendar icons enter them; Save / Cancel for the text, a picked date saves at once), the sprint's tickets with a "remove from sprint" row action. |
 | Backlog Planning | `/:team/sprints/planning` | Left pane: the backlog — unscheduled tickets in the `not_started` or `progressing` phase that the viewer may read — with search, state and assignee filters (the state filter offers only the unfinished states of the team's state sets, since the backlog never holds the others); a row is the title over a second line of three fixed left-aligned columns — the ident, the state and the assignee; a title or assignee name that does not fit is cut with an ellipsis and opens its tooltip card on hover — only when it is really cut, never for a text that fits. Right pane: one sprint block at a time (selector and status filter) over the team's non-completed sprints. |
 
@@ -190,7 +190,7 @@ see [Sprint-managed due date](ticket_system.md#sprint-managed-due-date).
 
 ### Phase moves
 
-`PATCH /:team/home/sprint_tickets/:id/phase` moves one ticket of the
+`PATCH /:team/sprint_tickets/:id/phase` moves one ticket of the
 selected active sprint to another column. Body: `sprint_id`, `state_id`
 (the state the card was rendered with — a stale value answers 409 and the
 board reloads), `phase`, and — for the one case that asks first — the

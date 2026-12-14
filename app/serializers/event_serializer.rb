@@ -104,7 +104,7 @@ class EventSerializer
       # to_param is the routed namespace segment (complete_path); team.path
       # breaks the link for nested teams, whose URL is /parent/child/…
       { type: 'knowledge_base', target: { title: entry&.name,
-        path: entry && "/#{entry.team.to_param}/home/knowledge_base?doc=#{entry.id}" } }
+        path: entry && "/#{entry.team.to_param}/kb?doc=#{entry.id}" } }
     else
       serialize_repo_event(event)
     end

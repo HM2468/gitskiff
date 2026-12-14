@@ -2,10 +2,10 @@
 
 # Team home — four tabs of team data, switched by the flyout menu and each a
 # drill-down into filtered lists or a single record:
-#   GET /:team/home                 activity stream
-#   GET /:team/home/pull_requests   open pull requests
-#   GET /:team/home/sprint_tickets  tickets of the active sprints, by phase
-#   GET /:team/home/trends          trend charts
+#   GET /:team/activities           activity stream
+#   GET /:team/pull_requests   open pull requests
+#   GET /:team/sprint_tickets  tickets of the active sprints, by phase
+#   GET /:team/trends          trend charts
 class TeamHomeController < ApplicationController
   include TeamScoped
 
@@ -17,7 +17,7 @@ class TeamHomeController < ApplicationController
     render_403
   end
 
-  # GET /:team/home — the first batch of the feed renders with the page;
+  # GET /:team/activities — the first batch of the feed renders with the page;
   # "Load more" (events-feed) fetches the following batches with the prev_id
   # cursor and receives the events/list partial
   def index
@@ -40,7 +40,7 @@ class TeamHomeController < ApplicationController
     render partial: 'events/list', layout: false
   end
 
-  # GET /:team/home/pull_requests
+  # GET /:team/pull_requests
   def pull_requests
     result = Teams::OpenPullRequestsService.new(@team, current_user,
                                                 params.permit(:chip, :repo_id, :author_id).to_h.symbolize_keys
@@ -53,7 +53,7 @@ class TeamHomeController < ApplicationController
     @authors       = result.payload[:authors]
   end
 
-  # GET /:team/home/sprint_tickets
+  # GET /:team/sprint_tickets
   def sprint_tickets
     result = Sprints::BoardService.new(@team, current_user,
                                        sprint_id: params[:sprint_id], filter: params[:filter], zone: viewer_time_zone).call
@@ -105,7 +105,7 @@ class TeamHomeController < ApplicationController
     render turbo_stream: streams
   end
 
-  # GET /:team/home/trends
+  # GET /:team/trends
   def trends
     @dashboard = Teams::DashboardService.new(current_user, @team, zone: viewer_time_zone).call
   end

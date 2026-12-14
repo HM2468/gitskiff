@@ -52,7 +52,7 @@ in API v2), `T` = a team.
 | My tickets (involved / assigned / created …, counts, namespace filter) | `/:user/home/tickets` | `listUserTickets` | `test/integration/api/v2/users_test.rb`, `test/integration/accounts/home_pages_test.rb` (Web: created / collaborating scopes; the namespace filter is API only) | ✅ |
 | My pull requests (scopes, review-by-me, counts) | `/:user/home/pull_requests` | `listUserPullRequests` | `test/integration/api/v2/users_test.rb`, `test/integration/accounts/home_pages_test.rb` (Web) | ✅ |
 | Activity feed (cursor paging, team scope) | `/:user/home` | `listUserEvents` | `test/integration/api/v2/users_test.rb` | ✅ |
-| My teams / my repos pages | `/:user/home/teams`, `/:user/home/repos` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
+| My teams / my repos pages | `/:user/workspaces`, `/:user/home/repos` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
 | Inbox: threads, open marks read, mark all read, mute | `/:user/home`, `…/inbox/*` | — | `test/integration/notifications/inbox_test.rb` (create + mark read), `test/integration/accounts/home_pages_test.rb` (mute / unmute) | ✅ |
 | In-app API docs (Swagger UI) | `/api_docs` | `GET /api/v2/openapi.json` | Spec content: `test/integration/api/v2/openapi_spec_test.rb`; page and per-tag embedded spec: `test/integration/accounts/home_pages_test.rb` (Swagger UI JS not covered) | ✅ |
 
@@ -140,15 +140,15 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
 | Create, transfer ownership, delete | `/teams/new`, `T/settings/danger_zone` | — | `test/integration/teams/lifecycle_test.rb` | ✅ |
-| Members: invite, change role, remove | `T/home/members` | — | `test/integration/teams/lifecycle_test.rb` | ✅ |
-| Members: block / activate, remark | `T/home/members/:id/*` | — | `test/integration/teams/administration_test.rb` | ✅ |
+| Members: invite, change role, remove | `T/members` | — | `test/integration/teams/lifecycle_test.rb` | ✅ |
+| Members: block / activate, remark | `T/members/:id/*` | — | `test/integration/teams/administration_test.rb` | ✅ |
 | Built-in role permission matrix | — | — | `test/integration/teams/role_matrix_test.rb`, `test/integration/git/http_push_pull_test.rb` | ✅ |
 | Custom roles | `T/settings/roles` | — | `test/integration/teams/administration_test.rb` | ✅ |
 | General settings: name, path, avatar | `T/settings` | — | `test/integration/teams/administration_test.rb`, `test/integration/teams/role_matrix_test.rb` | ✅ |
 | Labels | `T/settings/labels` | `listTeamLabels` | `test/integration/teams/administration_test.rb`, `test/integration/api/v2/tickets_test.rb`, `test/integration/tickets/tree_and_links_test.rb` | ✅ |
 | Templates (ticket / PR / KB doc) | `T/settings/templates` | — | `test/integration/teams/administration_test.rb` | ✅ |
 | Team webhooks (CRUD, test, deliveries, redeliver) | `T/settings/web_hooks` | — | `test/integration/notifications/webhooks_test.rb`, `test/integration/teams/administration_test.rb` (redeliver) | ✅ |
-| Team home, team repositories page | `T/home`, `T/home/repos` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
+| Team home, team repositories page | `T/activities`, `T/repos` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
 
 ## 10. Tickets ([ticket_system.md](ticket_system.md))
 
@@ -157,7 +157,7 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 | Create (full page, form meta, dynamic fields, defaults, parent schedule) | `T/tickets/new` | `createTeamTicket` | `test/integration/team_tickets_create_test.rb`, `test/services/tickets/create_service_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
 | Detail page, breadcrumb, custom fields | `T/tickets/:id` | `getTeamTicket` | `test/integration/team_tickets_show_test.rb`, `test/services/tickets/show_service_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
 | Update (inline edit, assignee, collaborators, field values) | `T/tickets/:id` | `updateTeamTicket` | `test/services/tickets/update_service_test.rb`, `test/integration/team_tickets_show_test.rb`, `test/integration/tickets/tree_and_links_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
-| List, filters, sort, saved views | `T/home/tickets` | `listTeamTickets` | `test/integration/team_tickets_filter_test.rb`, `test/integration/tickets/filters_test.rb`, `test/integration/tickets/config_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
+| List, filters, sort, saved views | `T/tickets` | `listTeamTickets` | `test/integration/team_tickets_filter_test.rb`, `test/integration/tickets/filters_test.rb`, `test/integration/tickets/config_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
 | Parent / child tree, links, labels | `T/tickets/:id/children` | `listTeamTicketChildren` | `test/integration/tickets/tree_and_links_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
 | Repository binding: one repository at most, the Repository dropdown of the new-ticket form and the ticket page; bound tickets can be linked from the repository's pull requests | `T/tickets/new`, `T/tickets/:id`, `PUT T/tickets/:id/repo` | — (Web only) | `test/integration/pulls/ticket_links_test.rb` (endpoint, binding rules) | ✅ |
 | Recycle bin: soft delete, recover subtree, hard delete | `T/tickets/:id/recycle_bin`, `…/recover` | `deleteTeamTicket` | `test/integration/tickets/recycle_bin_test.rb`, `test/services/tickets/destroy_service_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
@@ -169,7 +169,7 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| CRUD, start, complete ([lifecycle](sprints.md)) | `T/home/sprints`, `T/sprints/*` | `listSprints`, `createSprint`, `getSprint`, `updateSprint`, `deleteSprint` | `test/integration/team_sprints_crud_test.rb`, `test/integration/api/v2/sprints_test.rb`, `test/models/sprint_test.rb` | ✅ |
+| CRUD, start, complete ([lifecycle](sprints.md)) | `T/sprints`, `T/sprints/*` | `listSprints`, `createSprint`, `getSprint`, `updateSprint`, `deleteSprint` | `test/integration/team_sprints_crud_test.rb`, `test/integration/api/v2/sprints_test.rb`, `test/models/sprint_test.rb` | ✅ |
 | Backlog planning, move tickets, reopen | `T/sprints/planning`, `T/sprints/move_tickets`, `T/sprints/:id/reopen` | — | `test/integration/sprints/planning_test.rb` | ✅ |
 | Ticket–sprint association: backlog scope, sprint-managed due dates ([rules](ticket_system.md#sprint-association)) | sprint switcher + read-only due date on `T/tickets/:id`; planning moves | `createTeamTicket` / `updateTeamTicket` (`sprint_id`), `updateSprint` (`end_date` cascade) | `test/models/ticket_test.rb`, `test/models/sprint_test.rb`, `test/integration/team_sprints_crud_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
 
@@ -177,7 +177,7 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Entry tree, folders, documents | `T/home/knowledge_base`, `T/kb/entries/*`, `T/kb/folders`, `T/kb/spaces` | `listKbEntries`, `createKbFolder`, `updateKbFolder`, `deleteKbFolder` | `test/integration/api/v2/knowledge_bases_test.rb`, `test/integration/knowledge_bases/file_service_test.rb`, `test/integration/knowledge_bases/web_pages_test.rb` (Web tree, folders, documents) | ✅ |
+| Entry tree, folders, documents | `T/kb`, `T/kb/entries/*`, `T/kb/folders`, `T/kb/spaces` | `listKbEntries`, `createKbFolder`, `updateKbFolder`, `deleteKbFolder` | `test/integration/api/v2/knowledge_bases_test.rb`, `test/integration/knowledge_bases/file_service_test.rb`, `test/integration/knowledge_bases/web_pages_test.rb` (Web tree, folders, documents) | ✅ |
 | Documents: show, create, edit, delete | `T/kb/docs/:id` | `getKbDoc`, `createKbDoc`, `updateKbDoc`, `deleteKbDoc` | `test/integration/api/v2/knowledge_bases_test.rb`, `test/integration/knowledge_bases/web_pages_test.rb` (Web pages, drafts, stale-edit conflicts); `test/models/kb_document_test.rb` (PostgreSQL storage, search vector, limits, transactions) | ✅ |
 | Move, restore entries | `T/kb/entries/:id/move`, `…/restore` | — | `test/integration/knowledge_bases/entries_web_test.rb` | ✅ |
 | Search | `T/kb/search` | `searchKbEntries` | `test/integration/api/v2/knowledge_bases_test.rb` | ✅ |

@@ -3102,6 +3102,7 @@ en:
     flyout_menu:
       home:
         activity: Team activity
+        activities: Activities
         pull_requests: Open PRs
         sprint_tickets: Sprint tickets
         trends: Trends

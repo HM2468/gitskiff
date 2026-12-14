@@ -26,7 +26,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     patch "#{kb}/entries/#{doc.id}/move", params: { target_parent_id: folder.id }, as: :json
     assert_response :success
 
-    get "/#{team.path}/home/knowledge_base"
+    get "/#{team.path}/kb"
     assert_response :success
     assert_includes response.body, folder.name
 
@@ -195,7 +195,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     doc = IntegrationTests::Fixtures.kb_doc(team, name: unique('itest-kb-private'), user: alice)
 
     sign_in outsider
-    get "/#{team.path}/home/knowledge_base"
+    get "/#{team.path}/kb"
     assert_response :forbidden
     get "#{kb}/docs/#{doc.id}"
     assert_response :forbidden

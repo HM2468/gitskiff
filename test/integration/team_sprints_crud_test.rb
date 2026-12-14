@@ -16,7 +16,7 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
   setup { sign_in user }
 
   test 'renders the sprint list and the new-sprint dialog' do
-    get "/#{team.path}/home/sprints"
+    get "/#{team.path}/sprints"
     assert_response :success
     # The new-sprint entry is a modal button, not a link
     assert_select "button[data-action='click->modal#open']"
@@ -54,17 +54,17 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
 
     # The dashboard no longer deep-links into a sprint show page; the list
     # cards link into it through a stretched link covering the whole card.
-    get "/#{team.path}/home"
+    get "/#{team.path}/activities"
     assert_response :success
     assert_select "a[href='/#{team.path}/sprints/#{sprint.id}']", 0
-    get "/#{team.path}/home/sprints"
+    get "/#{team.path}/sprints"
     assert_response :success
     assert_select "a.after\\:inset-0[href='/#{team.path}/sprints/#{sprint.id}']"
 
     # started_at / completed_at are stamped by the aasm transitions, driven
     # by the dedicated lifecycle endpoints — not by PATCHing the status.
     post "/#{team.path}/sprints/#{sprint.id}/start"
-    assert_redirected_to "/#{team.path}/home/sprints"
+    assert_redirected_to "/#{team.path}/sprints"
     assert sprint.reload.started_at.present?
 
     get "/#{team.path}/sprints/#{sprint.id}"
@@ -94,7 +94,7 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     assert_select "form[action='/#{team.path}/sprints/move_tickets']"
 
     patch "/#{team.path}/sprints/move_tickets", params: { ticket_ids: [ticket.id], sprint_id: '' }
-    assert_redirected_to "/#{team.path}/home/sprints"
+    assert_redirected_to "/#{team.path}/sprints"
     assert_nil ticket.reload.sprint_id
 
     # The inline editors save via JSON PATCH (fetch from the sprint-edit
@@ -117,7 +117,7 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/#{team.path}/sprints/#{sprint.id}"
 
     post "/#{team.path}/sprints/#{sprint.id}/complete"
-    assert_redirected_to "/#{team.path}/home/sprints"
+    assert_redirected_to "/#{team.path}/sprints"
     assert sprint.reload.completed_at.present?
   end
 
@@ -131,24 +131,24 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
 
     # Both lifecycle actions are reachable from the list: Start is a card
     # button on planned sprints, Reopen a card-menu item on completed ones
-    get "/#{team.path}/home/sprints"
+    get "/#{team.path}/sprints"
     assert_response :success
     assert_select "form[action='/#{team.path}/sprints/#{planned.id}/start']"
     assert_select "form[action='/#{team.path}/sprints/#{finished.id}/reopen']"
 
     post "/#{team.path}/sprints/#{planned.id}/start"
-    assert_redirected_to "/#{team.path}/home/sprints"
+    assert_redirected_to "/#{team.path}/sprints"
     assert planned.reload.active?
 
     post "/#{team.path}/sprints/#{finished.id}/reopen"
-    assert_redirected_to "/#{team.path}/home/sprints"
+    assert_redirected_to "/#{team.path}/sprints"
     assert finished.reload.active?
     assert_nil finished.completed_at
 
     assert running.reload.active?, 'the sprint that was already active is untouched'
 
     # The sprint board can select either of the concurrently active sprints.
-    get "/#{team.path}/home/sprint_tickets", params: { sprint_id: planned.id }
+    get "/#{team.path}/sprint_tickets", params: { sprint_id: planned.id }
     assert_response :success
     assert_select 'input[name="sprint_id"]', value: planned.id.to_s
   end
@@ -162,7 +162,7 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
       delete "/#{team.path}/sprints/#{sprint.id}"
     end
 
-    assert_redirected_to "/#{team.path}/home/sprints"
+    assert_redirected_to "/#{team.path}/sprints"
     assert_nil ticket.reload.sprint_id
   end
 
@@ -186,7 +186,7 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
 
     # leaving the sprint keeps the due date (manual edits open up again)
     patch "/#{team.path}/sprints/move_tickets", params: { ticket_ids: [ticket.id], sprint_id: '' }
-    assert_redirected_to "/#{team.path}/home/sprints"
+    assert_redirected_to "/#{team.path}/sprints"
     assert_nil ticket.reload.sprint_id
     assert_equal Date.new(2032, 2, 28), ticket.reload.field_value_for('cf_deadline').value_dt.to_date
   end

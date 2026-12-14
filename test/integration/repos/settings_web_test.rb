@@ -59,6 +59,16 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
 
   # --- create-repo form ----------------------------------------------------------
 
+  def test_check_path_rejects_workspace_and_team_route_names
+    sign_in administrator
+
+    %w[activities code_activity kb knowledge_base members pull_requests repos settings
+       sprint_tickets sprints tickets trends workspaces].each do |path|
+      assert_equal({ 'available' => false, 'message' => "'#{path}' is a reserved name and cannot be used" },
+                   check_path(team.namespace, path))
+    end
+  end
+
   def test_check_path_reports_free_taken_and_blank_paths
     sign_in administrator
     namespace = team.namespace

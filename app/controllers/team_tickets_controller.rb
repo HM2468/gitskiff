@@ -5,7 +5,7 @@ class TeamTicketsController < ApplicationController
 
   before_action { @sidebar_tab = 'tickets' }
 
-  # GET /:namespace/home/tickets
+  # GET /:namespace/tickets
   def index
     @sub = params[:sub].presence || 'all'
     list_service = Tickets::DashboardListService.new(@team, current_user, params.merge(time_zone: viewer_time_zone))

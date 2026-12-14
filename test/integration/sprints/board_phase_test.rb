@@ -10,7 +10,7 @@ class SprintBoardPhaseIntegrationTest < IntegrationTests::TestCase
   def test_phase_move_uses_the_entry_state_and_rejects_stale_writes
     sprint, ticket = board_ticket
     sign_in alice
-    get "/#{team.path}/home/sprint_tickets", params: { sprint_id: sprint.id }
+    get "/#{team.path}/sprint_tickets", params: { sprint_id: sprint.id }
     assert_response :success
     assert_select '[data-sprint-board-target="column"]', count: 4
     assert_select '[data-sprint-board-target="column"][data-phase="rejected"]'
@@ -88,7 +88,7 @@ class SprintBoardPhaseIntegrationTest < IntegrationTests::TestCase
   end
 
   def move(sprint, ticket, **params)
-    patch "/#{team.path}/home/sprint_tickets/#{ticket.id}/phase",
+    patch "/#{team.path}/sprint_tickets/#{ticket.id}/phase",
           params: params.merge(sprint_id: sprint.id), as: :json,
           headers: { 'Accept' => 'text/vnd.turbo-stream.html, application/json' }
   end

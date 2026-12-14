@@ -144,8 +144,8 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     patch '/locale', params: { locale: 'zh-CN' }
     assert_response :ok
     assert_equal 'zh-CN', Users::LocaleService.new(user.id).get
-    get "/#{user.username}/home/teams"
-    assert_includes response.body, I18n.t('home.dashboard.no_teams', locale: 'zh-CN'), 'pages render in the stored locale'
+    get "/#{user.username}/workspaces"
+    assert_includes response.body, I18n.t('layouts.header.personal_workspace', locale: 'zh-CN'), 'pages render in the stored locale'
 
     patch '/locale', params: { locale: 'xx-YY' }
     assert_response :unprocessable_entity
@@ -166,7 +166,7 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     user = IntegrationTests::Fixtures.create_user('itest-theme')
     sign_in user
 
-    get "/#{user.username}/home/teams"
+    get "/#{user.username}/workspaces"
     assert_select 'html[data-theme="classic"]', 1, 'a user without a choice gets the default theme'
     Users::ThemeService::AVAILABLE_THEMES.each do |theme|
       assert_select "#gs-header button[data-action='click->theme#switch'][data-theme-param='#{theme}']", 1
@@ -176,7 +176,7 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     patch '/theme', params: { theme: 'navy' }
     assert_response :ok
     assert_equal 'navy', Users::ThemeService.new(user.id).get
-    get "/#{user.username}/home/teams"
+    get "/#{user.username}/workspaces"
     assert_select 'html[data-theme="navy"]', 1
     assert_select "#gs-header button.selected[data-theme-param='navy']", 1
 
@@ -198,7 +198,7 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     team
     sign_in owner
 
-    get "/#{owner.username}/home/teams"
+    get "/#{owner.username}/workspaces"
     assert_response :success
     assert_includes response.body, team.name
     refute_includes response.body, owned.name, 'teams the user is not in are not listed'
@@ -229,13 +229,13 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
 
   def test_home_pages_are_private_to_their_owner
     sign_in stranger
-    get "/#{owner.username}/home/teams"
+    get "/#{owner.username}/workspaces"
     assert_response :forbidden
     get "/#{owner.username}/home/repos"
     assert_response :forbidden
 
     sign_out :user
-    get "/#{owner.username}/home/teams"
+    get "/#{owner.username}/workspaces"
     assert_response :redirect
   end
 
@@ -246,17 +246,20 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     private_repo
     sign_in teammate
     get "/#{team.path}/home"
+    assert_response :not_found
+
+    get "/#{team.path}/activities", params: { period: '30' }
     assert_response :success
     assert_includes response.body, team.name
 
-    get "/#{team.path}/home/repos"
+    get "/#{team.path}/repos"
     assert_response :success
     assert_equal [ private_repo.name, public_repo.name ].sort, listed_repos.sort
 
     sign_in stranger
-    get "/#{team.path}/home"
+    get "/#{team.path}/activities"
     assert_response :forbidden
-    get "/#{team.path}/home/repos"
+    get "/#{team.path}/repos"
     assert_response :forbidden
   end
 end

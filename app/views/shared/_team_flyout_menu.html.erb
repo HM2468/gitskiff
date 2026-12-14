@@ -27,6 +27,10 @@
           menus that are not the page's are FlyoutMenus' %>
       <% case tile[:tab] %>
       <% when 'home' %>
+        <% if active %>
+          <% content_for :header_sidebar_label, t('teams.flyout_menu.home.activities'), flush: true %>
+          <% content_for :header_sidebar_path, team_home_path(team_path), flush: true %>
+        <% end %>
         <%# Team home: the tabs switch the main area; every tab is team data only %>
         <% items = [
           { sub: 'activity',       icon: :time_line,                     label: t('teams.flyout_menu.home.activity'),       path: team_home_path(team_path) },

@@ -8,7 +8,7 @@ module Gitskiff
   class TicketExtractor
     # "Link ISSUE-12,
     # link https://example.com/team/repo/tickets/BUG-3,
-    # close https://example.com/team/home/tickets?id=FEAT-4&a=b,
+    # close https://example.com/team/tickets?id=FEAT-4&a=b,
     # close QUEST-5,
     # comment CHORE-6"
     #

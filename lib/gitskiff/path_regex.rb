@@ -64,11 +64,14 @@ module Gitskiff
     ].freeze
 
     # Reserved sub-paths under /:namespace/
-    GROUP_ROUTES = %w[- dashboard home settings].freeze
+    GROUP_ROUTES = %w[
+      - activities code_activity dashboard home kb knowledge_base members
+      pull_requests repos settings sprint_tickets sprints tickets trends workspaces
+    ].freeze
 
-    ILLEGAL_REPO_PATH_WORDS    = REPO_WILDCARD_ROUTES
+    ILLEGAL_REPO_PATH_WORDS    = (REPO_WILDCARD_ROUTES | GROUP_ROUTES).freeze
     ILLEGAL_REPO_PATH_SUFFIXES = %w[.git .wiki .code .team].freeze
-    ILLEGAL_GROUP_PATH_WORDS   = (REPO_WILDCARD_ROUTES | GROUP_ROUTES).freeze
+    ILLEGAL_GROUP_PATH_WORDS   = ILLEGAL_REPO_PATH_WORDS
 
     # Words that cannot be used as a namespace or username
     RESERVED_NAMESPACE_PATHS = (TOP_LEVEL_ROUTES | REGISTERED_TOP_LEVEL_ROUTES).freeze

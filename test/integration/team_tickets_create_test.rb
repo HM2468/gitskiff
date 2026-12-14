@@ -17,7 +17,7 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
   end
 
   test 'tickets page links to the full new-ticket page without rendering a dialog' do
-    get "/#{team.path}/home/tickets"
+    get "/#{team.path}/tickets"
     assert_response :success
     assert_select "a[href='/#{team.path}/tickets/new']", text: /New ticket|新建工单/
     assert_select 'dialog[data-ticket-form-target="dialog"]', count: 0
@@ -25,7 +25,7 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
   end
 
   test 'header shows the new-ticket page link in a team namespace' do
-    get "/#{team.path}/home/tickets"
+    get "/#{team.path}/tickets"
     assert_response :success
 
     assert_select '#gs-header' do
@@ -64,7 +64,7 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
       assert_select 'aside[class*="lg:w-80"] [data-ticket-form-target="fields"]'
       assert_select 'aside[class*="lg:w-80"] button[type="submit"]', count: 0
       assert_select "input[name='ticket[parent_id]'][value='123']"
-      assert_select "a[href='/#{team.path}/home/tickets']", text: /Cancel|取消/
+      assert_select "a[href='/#{team.path}/tickets']", text: /Cancel|取消/
       assert_select 'dialog', count: 0
     end
   end

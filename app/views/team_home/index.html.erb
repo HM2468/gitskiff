@@ -1,5 +1,6 @@
 <% content_for :title, "#{@team.name} · #{t('teams.flyout_menu.home.activity')}" %>
 <% content_for :sidebar_tab, 'home' %>
+<% content_for :header_detail_label, t('teams.dashboard.activity.kinds.all'), flush: true %>
 
 <main class="mx-auto w-full max-w-7xl space-y-5 px-6 py-6 lg:px-8">
   <h1 class="page-title"><%= t('teams.flyout_menu.home.activity') %></h1>

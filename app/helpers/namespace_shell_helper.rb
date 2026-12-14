@@ -19,7 +19,7 @@ module NamespaceShellHelper
         { tab: 'knowledge_base', icon: :wiki_fill,     label: t('common.namespace_sidebar.team.knowledge_base'), url: team_home_knowledge_base_path(namespace_path) },
         { tab: 'members',        icon: :teams,         label: t('common.namespace_sidebar.team.members'),        url: team_home_members_path(namespace_path) },
         ({ tab: 'settings',      icon: :settings_fill, label: t('common.namespace_sidebar.team.settings'),
-           url: team_home_settings_path(namespace_path) } if team&.manageable_by?(user))
+           url: team_settings_path(namespace_path) } if team&.manageable_by?(user))
       ].compact
     when 'user'
       [

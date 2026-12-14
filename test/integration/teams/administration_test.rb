@@ -3,7 +3,7 @@
 require_relative '../../test_helper'
 require 'socket'
 
-# Web-only team administration under /:team/settings and /:team/home/members:
+# Web-only team administration under /:team/settings and /:team/members:
 # custom roles, templates, labels, basic info / path / avatar, member block /
 # activate / remark and webhook redelivery. Every case works on a team of
 # its own, created through the production service, so path changes and
@@ -209,24 +209,24 @@ class TeamAdministrationIntegrationTest < IntegrationTests::TestCase
     team = new_team(members: { bob => TeamRole::DEVELOPER })
     member = team.member(bob)
 
-    patch "/#{team.path}/home/members/#{member.id}/remark", params: { remark: 'itest backend' }
+    patch "/#{team.path}/members/#{member.id}/remark", params: { remark: 'itest backend' }
     assert_response :redirect
     assert_equal 'itest backend', member.reload.remark
 
-    patch "/#{team.path}/home/members/#{member.id}/remark", params: { remark: '  ' }
+    patch "/#{team.path}/members/#{member.id}/remark", params: { remark: '  ' }
     assert_nil member.reload.remark
 
-    post "/#{team.path}/home/members/#{member.id}/block"
+    post "/#{team.path}/members/#{member.id}/block"
     assert_response :redirect
     refute member.reload.active?
 
-    post "/#{team.path}/home/members/#{member.id}/activate"
+    post "/#{team.path}/members/#{member.id}/activate"
     assert_response :redirect
     assert member.reload.active?
 
     # The owner is never blocked
     owner = team.member(administrator)
-    post "/#{team.path}/home/members/#{owner.id}/block"
+    post "/#{team.path}/members/#{owner.id}/block"
     assert_response :redirect
     assert owner.reload.active?
   end
@@ -236,9 +236,9 @@ class TeamAdministrationIntegrationTest < IntegrationTests::TestCase
     member = team.member(carol)
     sign_in bob
 
-    post "/#{team.path}/home/members/#{member.id}/block"
+    post "/#{team.path}/members/#{member.id}/block"
     assert_response :forbidden
-    patch "/#{team.path}/home/members/#{member.id}/remark", params: { remark: 'itest' }
+    patch "/#{team.path}/members/#{member.id}/remark", params: { remark: 'itest' }
     assert_response :forbidden
     assert member.reload.active?
     refute_equal 'itest', member.remark
