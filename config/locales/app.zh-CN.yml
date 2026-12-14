@@ -328,9 +328,6 @@ zh-CN:
         teams: 以所有者权限管理所有团队
         users: 管理用户
       search_placeholder: 搜索用户名、昵称或邮箱
-      signup:
-        hint: 关闭后注册页不可访问，只能由超级管理员创建账号。
-        label: 允许用户自助注册
       states:
         active: 正常
         blocked: 已封禁

@@ -150,20 +150,21 @@
   transition-property: color, background-color;
   transition-duration: 150ms;
 }
+/* Settings navigation sits on a light glass panel in every theme. */
 .repo-settings-nav-item:not(.selected-tab) {
-  color: var(--app-flyout-menu-fg);
+  color: var(--app-header-fg);
 }
 .repo-settings-nav-item:not(.selected-tab):hover {
-  background-color: var(--app-flyout-menu-hover-bg);
-  color: var(--app-flyout-menu-fg-strong);
+  background-color: var(--app-nav-hover-bg);
+  color: var(--app-nav-hover-fg);
 }
 .repo-settings-nav-item.selected-tab,
 .repo-settings-nav-item.selected-tab:hover {
-  background-color: var(--app-flyout-menu-selected-bg);
-  color: var(--app-flyout-menu-selected-fg);
+  background-color: var(--app-header-selected-bg);
+  color: var(--app-header-selected-fg);
 }
 .repo-settings-nav-item.selected-tab::before {
-  background-color: var(--app-flyout-menu-selected-fg);
+  background-color: var(--app-header-selected-fg);
 }
 
 /*  Rouge syntax palette, mapped onto Rouge/pygments short token classes.

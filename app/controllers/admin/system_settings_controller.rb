@@ -23,7 +23,7 @@ module Admin
 
       if setting.save
         Rails.logger.info("[system_settings] #{@section.key} updated by #{current_user.username}: #{changed.join(', ')}")
-        redirect_to return_path, notice: t('admin.system_settings.flash.saved', section: section_title)
+        redirect_to admin_system_settings_path(key: @section.key), notice: t('admin.system_settings.flash.saved', section: section_title)
       else
         @record = setting
         render_invalid
@@ -100,8 +100,5 @@ module Admin
     def section_title = t("admin.system_settings.sections.#{@section.key}.title")
 
     # The sign-up switch on the user list posts here too and returns there
-    def return_path
-      params[:return_to] == 'users' ? admin_users_path : admin_system_settings_path(key: @section.key)
-    end
   end
 end

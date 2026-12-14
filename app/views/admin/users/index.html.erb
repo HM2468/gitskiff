@@ -7,21 +7,6 @@
     <% end %>
   </div>
 
-  <%# Self sign-up switch: shortcut to the signup section of the system settings,
-      shown to holders of that panel only %>
-  <% unless @signup_enabled.nil? %>
-  <%= form_with url: admin_system_setting_path(:signup), method: :patch, local: true,
-        class: 'flex items-start gap-4 bg-white border border-gray-200 rounded-lg p-4 mb-6',
-        data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
-    <div class="min-w-0 flex-1">
-      <p class="text-sm font-medium text-gray-900"><%= t('admin.users.signup.label') %></p>
-      <p class="form-hint"><%= t('admin.users.signup.hint') %></p>
-    </div>
-    <%= hidden_field_tag :return_to, 'users' %>
-    <%= render 'shared/switch', name: 'setting[enabled]', checked: @signup_enabled, label: t('admin.users.signup.label') %>
-  <% end %>
-  <% end %>
-
   <%# Filters %>
   <%= form_with url: admin_users_path, method: :get, local: true,
         class: 'flex flex-wrap items-center gap-3 mb-4',

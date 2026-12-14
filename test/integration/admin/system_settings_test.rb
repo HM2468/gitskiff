@@ -71,11 +71,11 @@ module Admin
       assert_equal stamp, row.reload.updated_at, 'invalid input must not save' if row
     end
 
-    test 'the user list sign-up switch returns to the user list' do
+    test 'the sign-up switch returns to its system settings section' do
       sign_in @admin
-      patch '/admin/system_settings/signup', params: { return_to: 'users', setting: { enabled: '0' } }
+      patch '/admin/system_settings/signup', params: { setting: { enabled: '0' } }
 
-      assert_redirected_to '/admin/users'
+      assert_redirected_to admin_system_settings_path(key: :signup)
       assert_equal false, SystemSetting.find_by!(key: 'signup').value['enabled']
     end
 

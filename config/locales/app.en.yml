@@ -370,10 +370,6 @@ en:
         teams: Manage all teams as Owner
         users: Manage users
       search_placeholder: Search username, name or email
-      signup:
-        hint: When off, the sign-up page is closed and only super admins can create
-          accounts.
-        label: Allow self sign-up
       states:
         active: Active
         blocked: Blocked
