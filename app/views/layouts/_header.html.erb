@@ -2,9 +2,25 @@
 <nav id="gs-header" class="gs-surface-bar sticky top-0 z-40 border-b">
   <%# Global navigation and the repository breadcrumb. %>
   <% _header_repo = local_assigns[:repo] if local_assigns[:repo]&.persisted? && local_assigns[:repo].namespace.present? %>
-  <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> gs-header-grid">
+  <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> gs-header-grid"
+       <% if response.status == 200 && user_signed_in? && (_header_repo || current_namespace_kind == 'team') %>
+         data-controller="navigation-visit"
+         data-navigation-visit-url-value="<%= recent_navigation_path %>"
+         <% if _header_repo %>data-navigation-visit-repo-id-value="<%= _header_repo.id %>"<% end %>
+         <% if current_namespace_kind == 'team' && current_team %>data-navigation-visit-team-id-value="<%= current_team.id %>"<% end %>
+       <% end %>>
+    <div class="gs-header-brand-group flex items-center gap-1">
+      <%= render 'layouts/header_navigation_menu' if user_signed_in? %>
+      <%= link_to (user_signed_in? ? dashboard_path_for : root_path), class: 'flex items-center gap-2 no-underline shrink-0' do %>
+        <span class="header-logo-container mr-0">
+          <%= image_tag "logo-transparent.png", alt: "", class: "header-logo" %>
+        </span>
+        <span class="flex items-baseline leading-none">
+          <span class="brand-git header-brand">Git</span><span class="brand-skiff header-brand">Skiff</span>
+        </span>
+      <% end %>
+    </div>
     <% if current_namespace_kind.present? && current_user %>
-      <%# On /:namespace/* pages — replace logo+brand with namespace switcher dropdown %>
       <% _ns_subject = current_namespace_kind == 'team' ? current_team : current_user %>
       <% _ns_name    = current_namespace_kind == 'team' ? current_team&.name : (current_user.name.presence || current_user.username) %>
       <% _ns_api_url = namespaces_list_path(current: current_namespace_path) %>
@@ -13,11 +29,7 @@
            scope = current_namespace_kind == 'team' ? 'common.namespace_sidebar.team' : 'common.namespace_sidebar.user'
            t("#{scope}.#{@sidebar_tab}", default: nil)
          end %>
-      <%# The rail is --app-sidebar-width wide (3.5rem = 56px), so its icons
-          center at 28px. The avatar center lands there too: px-6 (24) +
-          button px-2 (8) + half the 32px slot (16) = 48px, hence -ml-5
-          pulling the switcher 20px left. %>
-      <div class="gs-header-identity -ml-5 flex items-center min-w-0 leading-none relative flex-shrink-0"
+      <div class="gs-header-identity flex items-center min-w-0 leading-none relative flex-shrink-0"
            data-controller="dropdown namespace-switcher"
            data-dropdown-portal-value="true"
            data-dropdown-dir-value="7:30"
@@ -59,15 +71,6 @@
       </div>
       <% if !_header_repo && _tab_label.present? && !content_for?(:header_sidebar_label) %>
         <span class="gs-header-context gs-header-path-label truncate"><%= _tab_label %></span>
-      <% end %>
-    <% else %>
-      <%= link_to (user_signed_in? ? dashboard_path_for : root_path), class: "gs-header-identity flex items-center gap-2 no-underline flex-shrink-0" do %>
-        <span class="header-logo-container">
-          <%= image_tag "logo-transparent.png", alt: "GitSkiff", class: "header-logo" %>
-        </span>
-        <span class="flex items-baseline leading-none">
-          <span class="brand-git header-brand">Git</span><span class="brand-skiff header-brand">Skiff</span>
-        </span>
       <% end %>
     <% end %>
 

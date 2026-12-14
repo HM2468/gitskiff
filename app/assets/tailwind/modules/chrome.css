@@ -17,9 +17,23 @@
   column-gap: 1rem;
   grid-template-rows: var(--app-header-height);
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "identity context controls";
+  grid-template-areas: "brand context controls";
 }
+.gs-header-brand-group { grid-area: brand; }
 .gs-header-identity  { grid-area: identity; }
+.gs-header-grid:has(> .gs-header-identity) {
+  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
+  grid-template-areas: "brand identity context controls";
+}
+@media (max-width: 40rem) {
+  .gs-header-grid {
+    column-gap: 0.375rem;
+    padding-inline: 0.5rem;
+  }
+  .gs-header-identity .gs-header-path-label {
+    max-width: min(5rem, 16vw);
+  }
+}
 .gs-header-context   { grid-area: context; }
 .gs-header-path-label {
   @apply text-base font-semibold leading-6;

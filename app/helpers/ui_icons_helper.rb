@@ -1,6 +1,7 @@
 module UiIconsHelper
   REMIX_ICONS = {
     # navigation / repo
+    menu:          'ri-menu-fill',
     repos:         'ri-git-repository-fill',
     repo:          'ri-git-repository-line',
     resources:     'ri-apps-2-fill',

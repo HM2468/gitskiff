@@ -26,6 +26,7 @@
 
   patch '/locale', to: 'locales#update', as: :update_locale
   patch '/theme',  to: 'themes#update',  as: :update_theme
+  resource :recent_navigation, only: %i[show create], controller: 'recent_navigation'
 
   get 'api_docs',      to: 'documentation#api_docs', as: :api_docs
   get 'manual(/:doc)', to: 'documentation#manual',   as: :manual

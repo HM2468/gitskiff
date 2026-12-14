@@ -1252,6 +1252,14 @@ en:
       loading: Loading…
       notifications: Notifications
       profile: Profile
+      recent_navigation:
+        label: Recent repositories and teams
+        repositories:
+          title: Top repositories
+          search: Search recent repositories…
+        teams:
+          title: Top teams
+          search: Search recent teams…
       repo_load_failed: Failed to load repositories.
       repo_role: 'Your role in this repository: %{role} · see what it allows'
       repo_search_placeholder: Search repositories…

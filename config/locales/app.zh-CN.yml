@@ -1155,6 +1155,14 @@ zh-CN:
       loading: 加载中…
       notifications: 通知
       profile: 个人主页
+      recent_navigation:
+        label: 最近访问的仓库和团队
+        repositories:
+          title: 常用仓库
+          search: 搜索最近访问的仓库…
+        teams:
+          title: 常用团队
+          search: 搜索最近访问的团队…
       repo_load_failed: 仓库加载失败。
       repo_role: 你在此仓库的角色：%{role} · 查看该角色的权限
       repo_search_placeholder: 搜索仓库…
