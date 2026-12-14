@@ -1,5 +1,5 @@
 <%#
-  The My resources navigation of the user flyout menu: the four lists behind the
+  The My resources navigation of the user flyout menu: the three lists behind the
   rail's My resources tile (UserResources::TABS).
   locals:
     user   - User whose lists these are
@@ -14,7 +14,5 @@
     path: user_home_pull_requests_path(user.username) },
   { sub: 'tickets', icon_svg: :ticketfill, label: t('common.namespace_sidebar.user.tickets'),
     path: user_home_tickets_path(user.username) },
-  { sub: 'teams', icon: :team, label: t('common.namespace_sidebar.user.teams'),
-    path: user_home_teams_path(user.username) },
 ] %>
 <%= render 'shared/flyout_menu_nav', items: items, active_sub: active %>

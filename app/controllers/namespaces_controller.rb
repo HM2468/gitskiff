@@ -21,7 +21,7 @@ class NamespacesController < ApplicationController
         name:      namespace.name.presence || path,
         kind:,
         avatar:    render_to_string(partial: 'shared/avatar', locals: { subject: namespace, size: :sm }, formats: [ :html ]),
-        dashboard: kind == 'team' ? team_home_path(path) : user_home_path(path)
+        dashboard: kind == 'team' ? team_home_path(path) : user_workspaces_path(path)
       }
     end
 

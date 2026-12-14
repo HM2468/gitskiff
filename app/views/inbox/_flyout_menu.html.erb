@@ -13,7 +13,7 @@
 <% filter_items = filters.map do |filter, icon|
   count = filter_counts[filter]
   { sub: filter, icon: icon, label: t("inbox.filters.#{filter}"),
-    path: user_home_path(current_user.username, **base_params, filter: (filter unless filter == 'all')),
+    path: user_inbox_path(current_user.username, **base_params, filter: (filter unless filter == 'all')),
     **(count.positive? ? { count: count } : {}) }
 end %>
 
@@ -28,6 +28,6 @@ end %>
           key = repo ? repo.id.to_s : EventBus::InboxService::NO_REPO
           { sub: key, icon: (repo ? :repo : :notification), count: count,
             label: (repo ? repo.name_with_namespace : t('inbox.no_repo')),
-            path: user_home_path(current_user.username, **base_params, repo: key) }
+            path: user_inbox_path(current_user.username, **base_params, repo: key) }
         } %>
 <% end %>

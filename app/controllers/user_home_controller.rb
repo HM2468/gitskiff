@@ -7,6 +7,7 @@ class UserHomeController < ApplicationController
   helper_method :home_list_path
 
   def teams
+    @sidebar_tab = 'workspaces'
     @teams = current_user.teams.reorder(updated_at: :desc).page(page_param).per(per_page_param)
 
     # The cards show each team's member count and the viewer's own role in

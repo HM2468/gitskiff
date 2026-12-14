@@ -1,7 +1,7 @@
 <%= turbo_frame_tag 'inbox_recent' do %>
   <div class="flex items-center justify-between gap-2 border-b border-gray-100 px-4 py-2.5">
     <span class="min-w-0 flex-1 break-words text-sm font-semibold text-gray-900"><%= t('inbox.title') %></span>
-    <%= link_to t('inbox.view_all'), user_home_path(current_user.username),
+    <%= link_to t('inbox.view_all'), user_inbox_path(current_user.username),
           class: 'text-xs text-(--color-primary) hover:underline', data: { turbo_frame: '_top' } %>
   </div>
   <% if @deliveries.any? %>

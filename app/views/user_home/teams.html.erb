@@ -1,6 +1,43 @@
-<% title t('home.dashboard.title') %>
-<% content_for :sidebar_tab, 'teams' %>
+<% title t('layouts.header.workspaces') %>
+<% content_for :sidebar_tab, 'workspaces' %>
+<% content_for :header_breadcrumb_label, t('layouts.header.all_workspaces') %>
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
-  <%= render 'user_home/teams' %>
+  <h2 class="page-title mb-4"><%= t('layouts.header.workspaces') %></h2>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <% team_count = @teams.total_count %>
+    <% [current_user, *@teams].each do |workspace| %>
+      <% personal = workspace == current_user
+         label = workspace.name.presence || (personal ? current_user.username : workspace.path)
+         detail = "/#{personal ? current_user.username : workspace.path}"
+         path = personal ? user_home_repos_path(current_user.username) : team_home_path(workspace.complete_path.presence || workspace.path)
+         count_label = if personal
+           t('home.dashboard.teams.team_count', count: team_count)
+         else
+           t('home.dashboard.teams.member_count', count: @member_counts.fetch(workspace.id, 0))
+         end %>
+      <%= link_to path, class: 'glass-card flex min-w-0 flex-col gap-3 rounded-lg p-4 hover:ring-1 hover:ring-(--app-panel-border) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--btn-focus-ring)' do %>
+        <div class="flex items-center gap-3">
+          <%= render 'shared/avatar', subject: workspace, size: :md %>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-medium text-gray-900" title="<%= label %>"><%= label %></p>
+            <p class="truncate text-xs text-gray-600" title="<%= detail %>"><%= detail %></p>
+          </div>
+        </div>
+        <div class="mt-auto flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <% if personal %>
+            <span class="inline-flex items-center rounded-full bg-gray-50 px-2 py-0.5 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-200">
+              <%= t('layouts.header.personal_workspace') %>
+            </span>
+          <% else %>
+            <%= team_role_badge(@my_memberships[workspace.id]&.team_role) %>
+          <% end %>
+          <span class="ms-auto inline-flex items-center gap-1 text-xs text-gray-600">
+            <%= remix_icon(personal ? :team : :people, extra_class: 'text-sm', aria: { hidden: true }) %>
+            <%= count_label %>
+          </span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
 </main>

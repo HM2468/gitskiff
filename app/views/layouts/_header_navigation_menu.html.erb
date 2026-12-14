@@ -1,10 +1,10 @@
-<div class="relative" data-controller="dropdown">
+<div class="gs-header-menu relative" data-controller="dropdown">
   <button type="button" class="gs-header-control btn-icon btn-icon-md btn-icon-ghost"
           data-action="click->dropdown#toggle" aria-expanded="false" aria-controls="header_recent_navigation"
           aria-label="<%= t('layouts.header.recent_navigation.label') %>">
     <%= remix_icon(:menu, extra_class: 'text-lg leading-none', aria: { hidden: true }) %>
   </button>
-  <div class="dropdown-menu left-0 hidden w-80 max-w-[calc(100vw-3rem)] max-h-[70dvh] overflow-y-auto"
+  <div class="dropdown-menu left-0 top-full hidden w-80 max-w-[calc(100vw-3rem)] max-h-[70dvh] overflow-y-auto"
        data-dropdown-target="menu">
     <%= turbo_frame_tag 'header_recent_navigation', src: recent_navigation_path, loading: :lazy, target: '_top' do %>
       <p class="px-3 py-2 text-sm text-gray-500"><%= t('layouts.header.loading') %></p>

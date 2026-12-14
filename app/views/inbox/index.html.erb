@@ -9,7 +9,7 @@
       <h2 class="min-w-0 flex-1 break-words section-title"><%= t("inbox.filters.#{@inbox.filter}") %></h2>
       <div class="flex flex-wrap items-center gap-2">
         <% toggle_params = inbox_list_params.except(:page, :unread).merge(@inbox.unread? ? {} : { unread: 1 }) %>
-        <%= link_to user_home_path(current_user.username, **toggle_params),
+        <%= link_to user_inbox_path(current_user.username, **toggle_params),
               class: ui_button_class(@inbox.unread? ? :primary : :secondary, size: :sm) do %>
           <%= remix_icon(:inbox_unread) %>
           <span><%= t('inbox.unread_only') %></span>

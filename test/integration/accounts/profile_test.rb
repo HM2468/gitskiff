@@ -214,7 +214,7 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
     get settings_path(user)
     assert_redirected_to settings_path(user, 'password')
 
-    get "/#{user.username}/home"
+    get "/#{user.username}/workspaces"
     assert_redirected_to settings_path(user, 'password'), 'the redirect applies to any page, not just settings'
 
     # The change-password page itself stays reachable

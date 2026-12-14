@@ -987,7 +987,9 @@ zh-CN:
         member_count:
           one: "%{count} 名成员"
           other: "%{count} 名成员"
-        total: '总计: %{count}'
+        team_count:
+          one: "%{count} 个团队"
+          other: "%{count} 个团队"
       tickets:
         sort:
           default: 默认排序
@@ -1170,8 +1172,11 @@ zh-CN:
       sign_in: 登录
       sign_out: 退出
       sign_up: 注册
-      switch_namespace: 切换工作空间
       switch_repository: 切换仓库
+      workspaces: 工作空间
+      switch_namespace: "切换工作空间（当前：%{name}）"
+      all_workspaces: 全部工作空间
+      personal_workspace: 个人工作空间
       theme: 主题
       themes:
         airy: 清爽浅蓝

@@ -22,11 +22,13 @@
 .gs-header-brand-group { grid-area: brand; }
 .gs-header-identity  { grid-area: identity; }
 .gs-header-grid:has(> .gs-header-identity) {
+  column-gap: 0.625rem;
   grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
   grid-template-areas: "brand identity context controls";
 }
 @media (max-width: 40rem) {
-  .gs-header-grid {
+  .gs-header-grid,
+  .gs-header-grid:has(> .gs-header-identity) {
     column-gap: 0.375rem;
     padding-inline: 0.5rem;
   }
@@ -40,6 +42,16 @@
   color: var(--app-header-fg);
 }
 .gs-header-controls { grid-area: controls; }
+
+/* Center the menu trigger over the namespace rail. */
+body:has(> .gs-app-shell > #gs-namespace-sidebar) > #gs-header .gs-header-grid {
+  padding-inline-start: 0;
+}
+body:has(> .gs-app-shell > #gs-namespace-sidebar) > #gs-header .gs-header-menu {
+  display: flex;
+  justify-content: center;
+  inline-size: var(--app-sidebar-width);
+}
 
 /* The repository row occupies the content column beside the rail. */
 .gs-header-repo-row {

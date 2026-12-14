@@ -1076,7 +1076,9 @@ en:
         member_count:
           one: "%{count} member"
           other: "%{count} members"
-        total: 'Total: %{count}'
+        team_count:
+          one: "%{count} team"
+          other: "%{count} teams"
       tickets:
         sort:
           default: Default order
@@ -1267,8 +1269,11 @@ en:
       sign_in: Sign in
       sign_out: Sign out
       sign_up: Sign up
-      switch_namespace: Switch workspace
       switch_repository: Switch repository
+      workspaces: Workspaces
+      switch_namespace: "Switch workspace (current: %{name})"
+      all_workspaces: All workspaces
+      personal_workspace: Personal workspace
       theme: Theme
       themes:
         airy: Airy blue

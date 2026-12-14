@@ -1,8 +1,10 @@
 scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
-  # User home routes — /:username/home/*; the home root is the inbox
+  get 'workspaces', to: 'user_home#teams', as: :user_workspaces
+
+  # Other personal pages keep their existing home URLs.
   scope 'home' do
-    get   '/',              to: 'inbox#index',              as: :user_home
-    get   'teams',          to: 'user_home#teams',          as: :user_home_teams
+    get '/', to: redirect('/%{namespace}/workspaces')
+    get 'teams', to: redirect('/%{namespace}/workspaces')
     get   'repos',          to: 'user_home#repos',          as: :user_home_repos
     get   'pull_requests',  to: 'user_home#pull_requests',  as: :user_home_pull_requests
     get   'tickets',        to: 'user_home#tickets',        as: :user_home_tickets
@@ -11,6 +13,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
     get   'manual(/:doc)',  to: 'documentation#manual'
 
     scope 'inbox' do
+      get   '/',            to: 'inbox#index',              as: :user_inbox
       get   'recent',       to: 'inbox#recent',             as: :user_inbox_recent
       patch 'mark_read',    to: 'inbox#mark_read',          as: :user_inbox_mark_read
       patch ':id/mute',     to: 'inbox#mute',               as: :user_inbox_mute
@@ -20,8 +23,8 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
 
   # Legacy /:username/dashboard/* links
   get 'dashboard(/*rest)', to: redirect { |params, _|
-    rest = params[:rest].to_s.delete_prefix('notifications')
-    "/#{params[:namespace]}/home#{"/#{rest}" if rest.present?}"
+    rest = params[:rest].to_s.sub(%r{\Anotifications(?=/|\z)}, 'inbox')
+    rest.blank? || rest == 'teams' ? "/#{params[:namespace]}/workspaces" : "/#{params[:namespace]}/home/#{rest}"
   }
 
   # Profile management under /:namespace/settings/*

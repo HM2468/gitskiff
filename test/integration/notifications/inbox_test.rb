@@ -31,7 +31,7 @@ class InboxIntegrationTest < IntegrationTests::TestCase
     assert delivery.inbox_direct?, 'assignment is a direct inbox notification'
 
     sign_in recipient
-    get "/#{recipient.username}/home"
+    get "/#{recipient.username}/home/inbox"
     assert_response :success
     assert_includes response.body, ticket['title']
 

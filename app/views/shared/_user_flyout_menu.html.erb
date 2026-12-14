@@ -23,6 +23,12 @@
     <% active = tile[:tab] == active_scope %>
     <%= render layout: 'shared/flyout_menu_panel', locals: { tile: tile, active: active } do %>
       <% case tile[:tab] %>
+      <% when 'workspaces' %>
+        <%= render 'shared/flyout_menu_nav', items: [
+              { sub: 'personal', icon: :user, label: t('layouts.header.personal_workspace'), path: user_home_repos_path(user.username) },
+              { sub: 'teams', icon: :team, label: t('common.namespace_sidebar.user.teams'), path: user_workspaces_path(user.username) }
+            ], active_sub: ('teams' if active) %>
+
       <% when 'notifications' %>
         <%= render 'inbox/flyout_menu', inbox: flyout_menus.inbox, active: active %>
 

@@ -238,7 +238,7 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
 
     sign_in listener
     patch "/#{listener.username}/home/inbox/#{thread.id}/mute", params: { muted: '1' }
-    assert_redirected_to "/#{listener.username}/home"
+    assert_redirected_to "/#{listener.username}/home/inbox"
     assert thread.reload.inbox_muted?
     assert thread.inbox_read?, 'muting marks the thread read'
 
@@ -268,6 +268,19 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
   end
 
   # --- access ----------------------------------------------------------------------
+
+  def test_home_opens_workspaces_with_the_first_rail_item_selected
+    sign_in owner
+
+    get home
+    assert_redirected_to "/#{owner.username}/workspaces"
+    follow_redirect!
+
+    assert_response :success
+    assert_select '#gs-namespace-sidebar nav > a:first-child[data-flyout-menu-scope="workspaces"][aria-current="page"]'
+    assert_select 'main a[href=?]', "#{home}/repos"
+    assert_select 'main a[href=?]', "/#{team.complete_path.presence || team.path}/home"
+  end
 
   def test_home_pages_are_private_to_their_owner
     pages = %w[tickets pull_requests api_docs]

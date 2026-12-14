@@ -33,20 +33,20 @@ class InboxController < ApplicationController
     end
     return render layout: false if turbo_frame_request?
 
-    redirect_to helpers.inbox_target_path(@delivery) || user_home_path(current_user.username)
+    redirect_to helpers.inbox_target_path(@delivery) || user_inbox_path(current_user.username)
   end
 
   # ids: mark those rows; otherwise every unread row under the current filters
   def mark_read
     inbox_service.mark_read!(ids: params[:ids].presence)
     EventBus::InboxBroadcaster.changed(current_user)
-    redirect_to user_home_path(current_user.username, **inbox_list_params), status: :see_other
+    redirect_to user_inbox_path(current_user.username, **inbox_list_params), status: :see_other
   end
 
   def mute
     inbox_service.mute!(params[:id], ActiveModel::Type::Boolean.new.cast(params[:muted]))
     EventBus::InboxBroadcaster.changed(current_user)
-    redirect_to user_home_path(current_user.username, **inbox_list_params), status: :see_other
+    redirect_to user_inbox_path(current_user.username, **inbox_list_params), status: :see_other
   end
 
   private
