@@ -21,8 +21,6 @@ class UserHomeController < ApplicationController
     service = Repos::ListService.new(current_user, nil, params)
     @repos = service.call
     @push_sparklines = AccessLog.push_sparklines(@repos.map(&:id))
-    # For the list header's Visibility / Status dropdowns
-    @repo_counts = Repos::OverviewService.new(service.base_scope).counts
   end
 
   # PRs I created / am asked to review — same list as GET /api/v2/user/pull_requests

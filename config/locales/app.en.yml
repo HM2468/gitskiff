@@ -2019,7 +2019,7 @@ en:
       empty: No repositories yet.
       filters:
         my_role: My role
-        status: Status
+        status: Statuses
         visibility: Visibility
       my_role:
         all: All roles

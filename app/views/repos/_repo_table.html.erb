@@ -4,13 +4,13 @@
     new_repo_url (optional; renders the "New" button when present),
     visibility_counts (optional; { total:, public:, private: } of the unfiltered list —
     renders the Visibility filter dropdown),
-    status_counts (optional; { total:, archived: } — renders the Status filter dropdown),
+    show_status_filter (optional; enables the personal list's Visibility and Statuses filters),
     role_counts (optional; { RepoMember level => count } of the unfiltered list —
     renders the My role filter dropdown) %>
 <% push_sparklines   = local_assigns[:push_sparklines] || {}
    roles             = local_assigns[:roles]
    visibility_counts = local_assigns[:visibility_counts]
-   status_counts     = local_assigns[:status_counts]
+   show_status_filter = local_assigns[:show_status_filter]
    role_counts       = local_assigns[:role_counts] %>
 <% filter_params = request.query_parameters.slice('q', 'type', 'status', 'role', 'sort') %>
 <% filter_url = lambda do |changes|
@@ -19,34 +19,29 @@
    end %>
 
 <section class="w-full border border-(--app-panel-border) rounded-lg list-surface overflow-hidden">
-  <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
+  <div class="list-header px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
     <div class="flex items-baseline gap-2 mr-auto">
       <h2 class="section-title"><%= t('repos.list.title') %></h2>
       <span class="text-xs text-gray-500"><%= t('repos.list.total', count: repos.total_count) %></span>
     </div>
 
-    <%# The team list's filters read as their bare name while nothing is
-        chosen (that is "all") and follow the search; the personal list's show
-        the all option with its count and come before it. The all option
-        stays in every menu. %>
-    <% search = capture do %>
-      <%= render 'shared/search_form', url: request.path, hidden: filter_params.except('q'),
-            value: params[:q], placeholder: t('repos.list.search_placeholder'), class: 'w-56' %>
-    <% end %>
-    <%= search if role_counts %>
-    <% if visibility_counts %>
+    <%= render 'shared/search_form', url: request.path, hidden: filter_params.except('q'),
+          value: params[:q], placeholder: t('repos.list.search_placeholder'),
+          class: 'w-56' %>
+    <% if visibility_counts || show_status_filter %>
       <%= render 'repos/filter_dropdown', label: t('repos.list.filters.visibility'),
-            options: [ [ '', t('repos.list.visibility.all'), visibility_counts[:total] ],
-                       [ 'public', t('repos.list.visibility.public'), visibility_counts[:public] ],
-                       [ 'private', t('repos.list.visibility.private'), visibility_counts[:private] ] ],
-            selected: params[:type].presence, placeholder: (t('repos.list.visibility.all') unless role_counts),
+            options: [ [ '', t('repos.list.visibility.all'), visibility_counts&.fetch(:total) ],
+                       [ 'public', t('repos.list.visibility.public'), visibility_counts&.fetch(:public) ],
+                       [ 'private', t('repos.list.visibility.private'), visibility_counts&.fetch(:private) ] ],
+            selected: params[:type].presence,
             url_for: ->(v) { filter_url.call(type: v, page: nil) } %>
     <% end %>
-    <% if status_counts %>
+    <% if show_status_filter %>
       <%= render 'repos/filter_dropdown', label: t('repos.list.filters.status'),
-            options: [ [ '', t('repos.list.status.active'), status_counts[:total] - status_counts[:archived] ],
-                       [ 'archived', t('repos.list.status.archived'), status_counts[:archived] ] ],
-            selected: params[:status].presence, placeholder: t('repos.list.status.active'),
+            options: [ [ '', t('common.all') ],
+                       [ 'active', t('repos.list.status.active') ],
+                       [ 'archived', t('repos.list.status.archived') ] ],
+            selected: params[:status].presence,
             url_for: ->(v) { filter_url.call(status: v, page: nil) } %>
     <% end %>
     <% if role_counts %>
@@ -55,8 +50,6 @@
             selected: params[:role].presence,
             url_for: ->(v) { filter_url.call(role: v, page: nil) } %>
     <% end %>
-    <%= search unless role_counts %>
-
     <%= render 'repos/filter_dropdown',
           options: %w[updated pushed name].map { |v| [ v, t("repos.list.sort.#{v}") ] },
           selected: params[:sort], placeholder: t('repos.list.sort.placeholder'),
@@ -71,7 +64,7 @@
   <% if repos.any? %>
     <div class="overflow-x-auto">
       <table class="min-w-full text-sm">
-        <thead class="list-header text-xs font-semibold text-gray-500">
+        <thead class="list-surface text-xs font-semibold text-gray-500">
           <tr>
             <th class="px-5 py-3 text-left min-w-64"><%= t('repos.list.columns.name') %></th>
             <th class="px-5 py-3 text-left w-32"><%= t('repos.list.columns.visibility') %></th>
