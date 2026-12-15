@@ -9,21 +9,23 @@
         class: 'flex flex-wrap items-center gap-3 mb-4',
         data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
     <%= render 'shared/search_box', name: :q, value: @q, placeholder: t('admin.repos.search_placeholder'),
-          class: 'w-72 glass-card', submit: true %>
-    <div class="w-44">
-      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'visibility', filter_title: t('repos.list.filters.visibility'), selected: @visibility.to_s,
-            options: [ [ t('admin.repos.filters.all_visibilities'), '' ],
-                       *Admin::ReposController::VISIBILITIES.map { |v| [ t("admin.repos.visibilities.#{v}"), v ] } ] %>
-    </div>
-    <div class="w-44">
-      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'state', filter_title: t('common.filter_titles.state'), selected: @state.to_s,
-            options: [ [ t('admin.repos.filters.all_states'), '' ],
-                       *Admin::ReposController::STATES.map { |s| [ t("admin.repos.states.#{s}"), s ] } ] %>
-    </div>
-    <div class="w-44">
-      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'kind', filter_title: t('common.filter_titles.owner'), selected: @kind.to_s,
-            options: [ [ t('admin.repos.filters.all_kinds'), '' ],
-                       *Admin::ReposController::KINDS.map { |k| [ t("admin.repos.kinds.#{k}"), k ] } ] %>
+          class: 'w-72 max-w-full glass-card', submit: true %>
+    <div class="ml-auto flex max-w-full flex-wrap items-center gap-2">
+      <div class="w-44">
+        <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'visibility', filter_title: t('repos.list.filters.visibility'), selected: @visibility.to_s,
+              options: [ [ t('admin.repos.filters.all_visibilities'), '' ],
+                         *Admin::ReposController::VISIBILITIES.map { |v| [ t("admin.repos.visibilities.#{v}"), v ] } ] %>
+      </div>
+      <div class="w-44">
+        <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'state', filter_title: t('common.filter_titles.state'), selected: @state.to_s,
+              options: [ [ t('admin.repos.filters.all_states'), '' ],
+                         *Admin::ReposController::STATES.map { |s| [ t("admin.repos.states.#{s}"), s ] } ] %>
+      </div>
+      <div class="w-44">
+        <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'kind', filter_title: t('common.filter_titles.owner'), selected: @kind.to_s,
+              options: [ [ t('admin.repos.filters.all_kinds'), '' ],
+                         *Admin::ReposController::KINDS.map { |k| [ t("admin.repos.kinds.#{k}"), k ] } ] %>
+      </div>
     </div>
   <% end %>
 

@@ -66,7 +66,7 @@
       </div>
 
       <%# Column filter dropdowns %>
-      <div class="flex items-center gap-1.5 text-sm text-gray-600">
+      <div class="flex max-w-full flex-wrap items-center gap-1.5 text-sm text-gray-600">
 
         <% %w[author reviewer].each do |role| %>
           <%= render 'pull_requests/member_filter', role:, base_path:, members: @filter_members %>

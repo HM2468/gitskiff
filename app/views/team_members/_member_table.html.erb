@@ -7,7 +7,7 @@
 
 <section class="w-full border border-(--app-panel-border) rounded-lg list-surface overflow-hidden"
          data-controller="team-member-dialog">
-  <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
+  <div class="list-header px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
     <div class="flex items-baseline gap-2 mr-auto">
       <h2 class="section-title"><%= t('teams.members.title') %></h2>
       <span class="text-xs text-gray-500"><%= t('teams.members.total', count: members.total_count) %></span>
@@ -25,7 +25,7 @@
   <% if members.any? %>
     <div class="overflow-x-auto">
       <table class="min-w-full text-sm">
-        <thead class="list-header text-xs font-semibold text-gray-500">
+        <thead class="list-surface text-xs font-semibold text-gray-500">
           <tr>
             <th class="px-5 py-3 text-left"><%= t('teams.members.columns.member') %></th>
             <th class="px-5 py-3 text-left"><%= t('teams.members.columns.role') %></th>

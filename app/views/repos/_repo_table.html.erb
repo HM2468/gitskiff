@@ -28,32 +28,34 @@
     <%= render 'shared/search_form', url: request.path, hidden: filter_params.except('q'),
           value: params[:q], placeholder: t('repos.list.search_placeholder'),
           class: 'w-56' %>
-    <% if visibility_counts || show_status_filter %>
-      <%= render 'repos/filter_dropdown', label: t('repos.list.filters.visibility'),
-            options: [ [ '', t('repos.list.visibility.all'), visibility_counts&.fetch(:total) ],
-                       [ 'public', t('repos.list.visibility.public'), visibility_counts&.fetch(:public) ],
-                       [ 'private', t('repos.list.visibility.private'), visibility_counts&.fetch(:private) ] ],
-            selected: params[:type].presence,
-            url_for: ->(v) { filter_url.call(type: v, page: nil) } %>
-    <% end %>
-    <% if show_status_filter %>
-      <%= render 'repos/filter_dropdown', label: t('repos.list.filters.status'),
-            options: [ [ '', t('common.all') ],
-                       [ 'active', t('repos.list.status.active') ],
-                       [ 'archived', t('repos.list.status.archived') ] ],
-            selected: params[:status].presence,
-            url_for: ->(v) { filter_url.call(status: v, page: nil) } %>
-    <% end %>
-    <% if role_counts %>
-      <%= render 'repos/filter_dropdown', label: t('repos.list.filters.my_role'),
-            options: repo_role_filter_options(role_counts, selected: params[:role]),
-            selected: params[:role].presence,
-            url_for: ->(v) { filter_url.call(role: v, page: nil) } %>
-    <% end %>
-    <%= render 'repos/filter_dropdown', label: t('repos.list.sort.placeholder'),
-          options: %w[updated pushed name].map { |v| [ v, t("repos.list.sort.#{v}") ] },
-          selected: params[:sort],
-          url_for: ->(v) { filter_url.call(sort: v, page: nil) } %>
+    <div class="flex max-w-full flex-wrap items-center gap-2">
+      <% if visibility_counts || show_status_filter %>
+        <%= render 'repos/filter_dropdown', label: t('repos.list.filters.visibility'),
+              options: [ [ '', t('repos.list.visibility.all'), visibility_counts&.fetch(:total) ],
+                         [ 'public', t('repos.list.visibility.public'), visibility_counts&.fetch(:public) ],
+                         [ 'private', t('repos.list.visibility.private'), visibility_counts&.fetch(:private) ] ],
+              selected: params[:type].presence,
+              url_for: ->(v) { filter_url.call(type: v, page: nil) } %>
+      <% end %>
+      <% if show_status_filter %>
+        <%= render 'repos/filter_dropdown', label: t('repos.list.filters.status'),
+              options: [ [ '', t('common.all') ],
+                         [ 'active', t('repos.list.status.active') ],
+                         [ 'archived', t('repos.list.status.archived') ] ],
+              selected: params[:status].presence,
+              url_for: ->(v) { filter_url.call(status: v, page: nil) } %>
+      <% end %>
+      <% if role_counts %>
+        <%= render 'repos/filter_dropdown', label: t('repos.list.filters.my_role'),
+              options: repo_role_filter_options(role_counts, selected: params[:role]),
+              selected: params[:role].presence,
+              url_for: ->(v) { filter_url.call(role: v, page: nil) } %>
+      <% end %>
+      <%= render 'repos/filter_dropdown', label: t('repos.list.sort.placeholder'),
+            options: %w[updated pushed name].map { |v| [ v, t("repos.list.sort.#{v}") ] },
+            selected: params[:sort],
+            url_for: ->(v) { filter_url.call(sort: v, page: nil) } %>
+    </div>
     <% if local_assigns[:new_repo_url] %>
       <%= link_to new_repo_url, class: ui_button_class(:primary), target: '_blank', rel: 'noopener' do %>
         <%= remix_icon(:repo) %><span><%= t('repos.list.new') %></span>

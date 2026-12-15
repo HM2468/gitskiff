@@ -9,7 +9,7 @@
   <% priority_sets = filter_options.fetch(:priority_sets) %>
   <% state_sets = filter_options.fetch(:state_sets) %>
 
-  <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+  <div class="list-header px-5 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-testid="ticket-filters">
       <% work_labels = { 'unfinished' => t('teams.dashboard.kpis.open_tickets'), 'overdue' => t('teams.dashboard.flyout_menu.overdue') } %>
       <% TicketAttributes::STATE_PHASES.each { |phase| work_labels[phase] = t("ticket_phases.#{phase}") } %>
@@ -23,108 +23,110 @@
 
       <%= render 'shared/search_form', url: ticket_route(:list), hidden: filter_params.except('q'),
             value: params[:q], placeholder: t('teams.dashboard.tickets.search_placeholder'),
-            class: 'min-w-48 flex-1 sm:max-w-64', testid: 'ticket-title-search', clear_testid: 'clear-title-search' %>
+            class: 'w-56 max-w-full', testid: 'ticket-title-search', clear_testid: 'clear-title-search' %>
 
-      <%# Repo issues are a single ticket type, so the type filter is team-only. %>
-      <% unless repo_ticket_context? %>
-      <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:ticket_type_id].present? %>"
-                data-action="click->dropdown#toggle" aria-expanded="false" data-testid="ticket-type-filter">
-          <span class="truncate"><%= t('tickets.form.type') %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
-        </button>
-        <% if params[:ticket_type_id].present? %>
-          <%= link_to filter_url.call(ticket_type_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_ticket_type') }, data: { testid: 'clear-ticket-type-filter' } do %>
-            <%= remix_icon(:close, extra_class: 'text-sm') %>
-          <% end %>
-        <% end %>
-        <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
-          <%= link_to t('teams.dashboard.tickets.all_ticket_types'), filter_url.call(ticket_type_id: nil), class: "dropdown-item #{'selected' if params[:ticket_type_id].blank?}" %>
-          <% ticket_types.each do |item| %>
-            <%= link_to filter_url.call(ticket_type_id: item[:id]), class: "dropdown-item #{'selected' if item[:id].to_s == params[:ticket_type_id].to_s}" do %>
-              <% if item[:icon].present? %>
-                <span style="color: <%= item[:color] %>"><%= remix_icon(item[:icon].to_sym, extra_class: 'text-base flex-shrink-0') %></span>
-              <% else %>
-                <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
-              <% end %>
-              <span class="truncate"><%= item[:label] %></span>
+      <div class="ml-auto flex max-w-full flex-wrap items-center gap-2">
+        <%# Repo issues are a single ticket type, so the type filter is team-only. %>
+        <% unless repo_ticket_context? %>
+        <div class="relative" data-controller="dropdown">
+          <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:ticket_type_id].present? %>"
+                  data-action="click->dropdown#toggle" aria-expanded="false" data-testid="ticket-type-filter">
+            <span class="truncate"><%= t('tickets.form.type') %></span>
+            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
+          </button>
+          <% if params[:ticket_type_id].present? %>
+            <%= link_to filter_url.call(ticket_type_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_ticket_type') }, data: { testid: 'clear-ticket-type-filter' } do %>
+              <%= remix_icon(:close, extra_class: 'text-sm') %>
             <% end %>
           <% end %>
-        </div>
-      </div>
-
-      <% end %>
-
-      <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
-                data-action="click->dropdown#toggle" aria-expanded="false" data-testid="assignee-filter">
-          <span class="truncate"><%= t('tickets.form.assignee') %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
-        </button>
-        <% if params[:assignee_id].present? %>
-          <%= link_to filter_url.call(assignee_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_assignee') }, data: { testid: 'clear-assignee-filter' } do %>
-            <%= remix_icon(:close, extra_class: 'text-sm') %>
-          <% end %>
-        <% end %>
-        <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
-          <%= link_to t('teams.dashboard.tickets.all_assignees'), filter_url.call(assignee_id: nil), class: "dropdown-item #{'selected' if params[:assignee_id].blank?}" %>
-          <%= link_to t('teams.dashboard.tickets.unassigned'), filter_url.call(assignee_id: 'unassigned'), class: "dropdown-item #{'selected' if params[:assignee_id] == 'unassigned'}" %>
-          <% members.each do |item| %>
-            <%= link_to filter_url.call(assignee_id: item[:id]), class: "dropdown-item #{'selected' if item[:id].to_s == params[:assignee_id].to_s}" do %>
-              <%= render 'shared/avatar', subject: item[:user], size: :xs, link: false %>
-              <span class="truncate"><%= item[:label] %></span>
-            <% end %>
-          <% end %>
-        </div>
-      </div>
-
-      <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:priority].present? %>"
-                data-action="click->dropdown#toggle" aria-expanded="false" data-testid="priority-filter">
-          <span class="truncate"><%= t('tickets.form.priority') %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
-        </button>
-        <% if params[:priority].present? %>
-          <%= link_to filter_url.call(priority: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_priority') }, data: { testid: 'clear-priority-filter' } do %>
-            <%= remix_icon(:close, extra_class: 'text-sm') %>
-          <% end %>
-        <% end %>
-        <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
-          <%= link_to t('teams.dashboard.tickets.all_priorities'), filter_url.call(priority: nil), class: "dropdown-item #{'selected' if params[:priority].blank?}" %>
-          <% priority_sets.each do |set| %>
-            <div class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= set[:label] %></div>
-            <% set[:values].each do |item| %>
-              <%= link_to filter_url.call(priority: item[:value]), class: "dropdown-item #{'selected' if item[:value] == params[:priority].to_s}" do %>
-                <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
+          <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
+            <%= link_to t('teams.dashboard.tickets.all_ticket_types'), filter_url.call(ticket_type_id: nil), class: "dropdown-item #{'selected' if params[:ticket_type_id].blank?}" %>
+            <% ticket_types.each do |item| %>
+              <%= link_to filter_url.call(ticket_type_id: item[:id]), class: "dropdown-item #{'selected' if item[:id].to_s == params[:ticket_type_id].to_s}" do %>
+                <% if item[:icon].present? %>
+                  <span style="color: <%= item[:color] %>"><%= remix_icon(item[:icon].to_sym, extra_class: 'text-base flex-shrink-0') %></span>
+                <% else %>
+                  <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
+                <% end %>
                 <span class="truncate"><%= item[:label] %></span>
               <% end %>
             <% end %>
-          <% end %>
+          </div>
         </div>
-      </div>
 
-      <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:state_id].present? %>"
-                data-action="click->dropdown#toggle" aria-expanded="false" data-testid="state-filter">
-          <span class="truncate"><%= t('common.filter_titles.state') %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
-        </button>
-        <% if params[:state_id].present? %>
-          <%= link_to filter_url.call(state_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_state') }, data: { testid: 'clear-state-filter' } do %>
-            <%= remix_icon(:close, extra_class: 'text-sm') %>
-          <% end %>
         <% end %>
-        <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
-          <%= link_to t('teams.dashboard.tickets.all_states'), filter_url.call(state_id: nil), class: "dropdown-item #{'selected' if params[:state_id].blank?}" %>
-          <% state_sets.each do |set| %>
-            <div class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= set[:label] %></div>
-            <% set[:values].each do |item| %>
-              <%= link_to filter_url.call(state_id: item[:value]), class: "dropdown-item #{'selected' if item[:value] == params[:state_id].to_s}" do %>
-                <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
+
+        <div class="relative" data-controller="dropdown">
+          <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
+                  data-action="click->dropdown#toggle" aria-expanded="false" data-testid="assignee-filter">
+            <span class="truncate"><%= t('tickets.form.assignee') %></span>
+            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
+          </button>
+          <% if params[:assignee_id].present? %>
+            <%= link_to filter_url.call(assignee_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_assignee') }, data: { testid: 'clear-assignee-filter' } do %>
+              <%= remix_icon(:close, extra_class: 'text-sm') %>
+            <% end %>
+          <% end %>
+          <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
+            <%= link_to t('teams.dashboard.tickets.all_assignees'), filter_url.call(assignee_id: nil), class: "dropdown-item #{'selected' if params[:assignee_id].blank?}" %>
+            <%= link_to t('teams.dashboard.tickets.unassigned'), filter_url.call(assignee_id: 'unassigned'), class: "dropdown-item #{'selected' if params[:assignee_id] == 'unassigned'}" %>
+            <% members.each do |item| %>
+              <%= link_to filter_url.call(assignee_id: item[:id]), class: "dropdown-item #{'selected' if item[:id].to_s == params[:assignee_id].to_s}" do %>
+                <%= render 'shared/avatar', subject: item[:user], size: :xs, link: false %>
                 <span class="truncate"><%= item[:label] %></span>
               <% end %>
             <% end %>
+          </div>
+        </div>
+
+        <div class="relative" data-controller="dropdown">
+          <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:priority].present? %>"
+                  data-action="click->dropdown#toggle" aria-expanded="false" data-testid="priority-filter">
+            <span class="truncate"><%= t('tickets.form.priority') %></span>
+            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
+          </button>
+          <% if params[:priority].present? %>
+            <%= link_to filter_url.call(priority: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_priority') }, data: { testid: 'clear-priority-filter' } do %>
+              <%= remix_icon(:close, extra_class: 'text-sm') %>
+            <% end %>
           <% end %>
+          <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
+            <%= link_to t('teams.dashboard.tickets.all_priorities'), filter_url.call(priority: nil), class: "dropdown-item #{'selected' if params[:priority].blank?}" %>
+            <% priority_sets.each do |set| %>
+              <div class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= set[:label] %></div>
+              <% set[:values].each do |item| %>
+                <%= link_to filter_url.call(priority: item[:value]), class: "dropdown-item #{'selected' if item[:value] == params[:priority].to_s}" do %>
+                  <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
+                  <span class="truncate"><%= item[:label] %></span>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="relative" data-controller="dropdown">
+          <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:state_id].present? %>"
+                  data-action="click->dropdown#toggle" aria-expanded="false" data-testid="state-filter">
+            <span class="truncate"><%= t('common.filter_titles.state') %></span>
+            <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
+          </button>
+          <% if params[:state_id].present? %>
+            <%= link_to filter_url.call(state_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_state') }, data: { testid: 'clear-state-filter' } do %>
+              <%= remix_icon(:close, extra_class: 'text-sm') %>
+            <% end %>
+          <% end %>
+          <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
+            <%= link_to t('teams.dashboard.tickets.all_states'), filter_url.call(state_id: nil), class: "dropdown-item #{'selected' if params[:state_id].blank?}" %>
+            <% state_sets.each do |set| %>
+              <div class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= set[:label] %></div>
+              <% set[:values].each do |item| %>
+                <%= link_to filter_url.call(state_id: item[:value]), class: "dropdown-item #{'selected' if item[:value] == params[:state_id].to_s}" do %>
+                  <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
+                  <span class="truncate"><%= item[:label] %></span>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
         </div>
       </div>
 
@@ -155,7 +157,7 @@
           <col class="w-24">
           <col class="w-20">
         </colgroup>
-        <thead class="list-header text-xs font-semibold text-gray-500">
+        <thead class="list-surface text-xs font-semibold text-gray-500">
           <tr>
             <th class="pl-5 pr-3 py-3 text-left whitespace-nowrap"><%= t('teams.dashboard.tickets.ident') %></th>
             <th class="px-3 py-3 text-left"><%= t('teams.dashboard.tickets.subject') %></th>

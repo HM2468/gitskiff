@@ -8,10 +8,11 @@
   <%= render 'shared/search_form', url: team_sprints_planning_path(team_path), hidden: filter_params.except('q'),
         value: params[:q], placeholder: t('teams.dashboard.tickets.search_placeholder'), class: 'min-w-40 flex-1' %>
 
+  <div class="ml-auto flex max-w-full flex-wrap items-center gap-2">
     <%# The backlog only holds unfinished tickets, so its state filter offers
         just those states, over every state set the team's ticket types use; a
         title shared by several sets is told apart by the set's name. The
-        options carry the state color so the menu and the trigger show it %>
+        options carry the state color in the menu %>
     <% backlog_states = filter_options[:state_sets].flat_map { |set|
          set[:values].select { |state| TicketAttributes::UNFINISHED_PHASES.include?(state[:phase]) }
                      .map { |state| state.merge(set_label: set[:label]) } } %>
@@ -36,11 +37,12 @@
             option_html: state_option, input_data: { action: 'change->planning-filter#apply' } %>
     </div>
 
-  <% member_options = [[t('teams.dashboard.tickets.all_assignees'), ''], [t('tickets.form.unassigned'), 'unassigned']] +
-       filter_options[:members].map { |item| [item[:label], item[:id]] } %>
-  <div class="w-36 flex-shrink-0" data-controller="planning-filter" data-planning-filter-param-value="assignee_id">
-    <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'assignee_id', filter_title: t('tickets.form.assignee'), options: member_options, selected: params[:assignee_id],
-          input_data: { action: 'change->planning-filter#apply' } %>
+    <% member_options = [[t('teams.dashboard.tickets.all_assignees'), ''], [t('tickets.form.unassigned'), 'unassigned']] +
+         filter_options[:members].map { |item| [item[:label], item[:id]] } %>
+    <div class="w-36 flex-shrink-0" data-controller="planning-filter" data-planning-filter-param-value="assignee_id">
+      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'assignee_id', filter_title: t('tickets.form.assignee'), options: member_options, selected: params[:assignee_id],
+            input_data: { action: 'change->planning-filter#apply' } %>
+    </div>
   </div>
 </div>
 
