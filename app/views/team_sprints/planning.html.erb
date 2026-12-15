@@ -34,9 +34,11 @@
           Picking an option shows only that sprint block; all blocks stay in
           the DOM so switching keeps drag instances. The filter row renders
           even with zero sprints so the two panes stay visually aligned. %>
-      <div class="mb-4 flex flex-wrap items-center gap-2">
+      <div class="flex min-w-0 flex-1 flex-col rounded-lg border border-(--app-panel-border) list-surface">
+        <div class="list-header flex flex-wrap items-center gap-2 rounded-t-lg border-b border-(--app-panel-border) px-5 py-3">
           <%= render 'shared/sprints_select_list',
                 sprints: @sprints, selected_sprint: @selected_sprint,
+                borderless: true, trigger_extra_class: 'glass-card',
                 wrapper_class: 'min-w-40 flex-1',
                 wrapper_data: { sprint_planning_target: 'sprintSelect',
                                 action: 'sprints-select:change->sprint-planning#showSprint' } %>
@@ -50,20 +52,21 @@
           </div>
         </div>
 
-      <% if @sprints.any? %>
-        <div class="flex flex-1 flex-col">
-          <% @sprints.each do |sprint| %>
-            <%= render 'team_sprints/planning_sprint_group', sprint: sprint, team_path: team_path,
-                  can_move: @can_move, hidden: sprint.id != @selected_sprint&.id %>
-          <% end %>
-        </div>
-      <% else %>
-        <div class="flex flex-1 flex-col justify-center overflow-hidden rounded-lg border border-gray-200 bg-white">
-          <%= render 'shared/empty_state', icon_asset: 'icons/sprint-agile.svg',
-                title: t('sprints.planning.no_sprints'),
-                description: t('sprints.planning.no_sprints_hint') %>
-        </div>
-      <% end %>
+        <% if @sprints.any? %>
+          <div class="flex flex-1 flex-col">
+            <% @sprints.each do |sprint| %>
+              <%= render 'team_sprints/planning_sprint_group', sprint: sprint, team_path: team_path,
+                    can_move: @can_move, hidden: sprint.id != @selected_sprint&.id %>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="flex flex-1 flex-col justify-center overflow-hidden rounded-b-lg bg-(--input-bg)">
+            <%= render 'shared/empty_state', icon_asset: 'icons/sprint-agile.svg',
+                  title: t('sprints.planning.no_sprints'),
+                  description: t('sprints.planning.no_sprints_hint') %>
+          </div>
+        <% end %>
+      </div>
     </section>
   </div>
 </main>

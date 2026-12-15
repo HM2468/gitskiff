@@ -13,6 +13,7 @@
                         or :button (primary button showing trigger_label)
       trigger_label   - text for the :button trigger
       borderless      - true for a form-input-borderless :input trigger
+      trigger_extra_class - extra classes on the :input trigger
       placeholder     - grey label text when nothing is selected (:input trigger)
       allow_clear     - true appends a "clear" option (empty id) after the sprints
       clear_label     - text for the clear option (defaults to placeholder)
@@ -32,7 +33,8 @@
 <% menu_class      = local_assigns.fetch(:menu_class, 'left-0 w-full') %>
 <% trigger_class   = ['form-input', ('form-input-borderless' if local_assigns[:borderless]),
                       'flex w-full items-center justify-between gap-2',
-                      ('hover:bg-gray-50' unless local_assigns[:borderless])].compact.join(' ') %>
+                      ('hover:bg-gray-50' unless local_assigns[:borderless]),
+                      local_assigns[:trigger_extra_class]].compact.join(' ') %>
 
 <div class="relative <%= local_assigns[:wrapper_class] %>"
      data-controller="dropdown sprints-select <%= local_assigns[:extra_controllers] %>"

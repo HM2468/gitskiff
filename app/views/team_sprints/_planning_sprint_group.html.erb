@@ -4,7 +4,7 @@
 <% collapsed_limit = 15 %>
 <%# The block is a tinted surface (the input token, as the sprint board
     columns) that the frosted-glass rows sit on, with a 2px gutter all round %>
-<div class="flex flex-1 flex-col overflow-hidden rounded-lg border <%= sprint.active? ? 'border-blue-200' : 'border-gray-200' %> bg-(--input-bg) <%= 'hidden' if local_assigns[:hidden] %>"
+<div class="flex flex-1 flex-col overflow-hidden rounded-b-lg bg-(--input-bg) <%= 'hidden' if local_assigns[:hidden] %>"
      data-sprint-planning-target="sprintGroup" data-sprint-id="<%= sprint.id %>">
   <%# The block has no header of its own: the selector and the status filter
       above the pane already say which sprint this is and how it is doing.
