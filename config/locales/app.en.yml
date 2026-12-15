@@ -594,6 +594,10 @@ en:
     view_log: View log
   common:
     all: All
+    filter_titles:
+      owner: Owner
+      role: Role
+      state: State
     avatar_hint: PNG, JPG, GIF or WebP, up to 5 MB.
     back: Back
     cancel: Cancel
@@ -1825,6 +1829,7 @@ en:
       all_users: All users
       clear_author: Clear author filter
       clear_ref: Return to default branch
+      ref_filter: Branch or tag
       commits_on: Commits on %{date}
       committed_at_html: committed at %{time}
       errors:

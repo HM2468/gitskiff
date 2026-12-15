@@ -14,12 +14,12 @@
     <%= render 'shared/search_box', name: :q, value: @q, placeholder: t('admin.users.search_placeholder'),
           class: 'w-72 glass-card', submit: true %>
     <div class="w-44">
-      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'state', selected: @state.to_s,
+      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'state', filter_title: t('common.filter_titles.state'), selected: @state.to_s,
             options: [ [ t('admin.users.filters.all_states'), '' ],
                        *Admin::UsersController::STATES.map { |s| [ t("admin.users.states.#{s}"), s ] } ] %>
     </div>
     <div class="w-44">
-      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'role', selected: @role.to_s,
+      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'role', filter_title: t('common.filter_titles.role'), selected: @role.to_s,
             options: [ [ t('admin.users.filters.all_roles'), '' ],
                        *Admin::UsersController::ROLES.map { |r| [ t("admin.users.roles.#{r}"), r ] } ] %>
     </div>

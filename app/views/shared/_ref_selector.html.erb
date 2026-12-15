@@ -3,6 +3,7 @@
 <% search_placeholder ||= t('repos.show.branch_switcher.search_placeholder') %>
 <% url_template       ||= nil %>
 <% trigger_label      ||= nil %>
+<% filter_title       ||= nil %>
 <% input_name         ||= nil %>  <%# when set, selecting a ref updates a hidden input instead of navigating %>
 <% input_data         ||= {} %>   <%# extra data-* attributes for the hidden input %>
 <% panel_width        ||= "w-80" %>
@@ -37,7 +38,11 @@
     <% if trigger_label %>
       <span class="text-gray-500 text-xs flex-shrink-0"><%= trigger_label %>:</span>
     <% end %>
-    <span class="truncate max-w-32 font-mono" data-ref-selector-target="label"><%= current_ref %></span>
+    <% if filter_title %>
+      <span class="truncate"><%= filter_title %></span>
+    <% else %>
+      <span class="truncate max-w-32 font-mono" data-ref-selector-target="label"><%= current_ref %></span>
+    <% end %>
     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0 ml-auto') %>
   </button>
   <%# Dropdown panel %>

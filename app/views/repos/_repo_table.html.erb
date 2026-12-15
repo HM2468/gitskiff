@@ -50,9 +50,9 @@
             selected: params[:role].presence,
             url_for: ->(v) { filter_url.call(role: v, page: nil) } %>
     <% end %>
-    <%= render 'repos/filter_dropdown',
+    <%= render 'repos/filter_dropdown', label: t('repos.list.sort.placeholder'),
           options: %w[updated pushed name].map { |v| [ v, t("repos.list.sort.#{v}") ] },
-          selected: params[:sort], placeholder: t('repos.list.sort.placeholder'),
+          selected: params[:sort],
           url_for: ->(v) { filter_url.call(sort: v, page: nil) } %>
     <% if local_assigns[:new_repo_url] %>
       <%= link_to new_repo_url, class: ui_button_class(:primary), target: '_blank', rel: 'noopener' do %>

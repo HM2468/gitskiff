@@ -32,14 +32,14 @@
          end
        end %>
     <div class="w-36 flex-shrink-0" data-controller="planning-filter" data-planning-filter-param-value="state_id">
-      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'state_id', options: state_options, selected: params[:state_id],
+      <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'state_id', filter_title: t('common.filter_titles.state'), options: state_options, selected: params[:state_id],
             option_html: state_option, input_data: { action: 'change->planning-filter#apply' } %>
     </div>
 
   <% member_options = [[t('teams.dashboard.tickets.all_assignees'), ''], [t('tickets.form.unassigned'), 'unassigned']] +
        filter_options[:members].map { |item| [item[:label], item[:id]] } %>
   <div class="w-36 flex-shrink-0" data-controller="planning-filter" data-planning-filter-param-value="assignee_id">
-    <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'assignee_id', options: member_options, selected: params[:assignee_id],
+    <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'assignee_id', filter_title: t('tickets.form.assignee'), options: member_options, selected: params[:assignee_id],
           input_data: { action: 'change->planning-filter#apply' } %>
   </div>
 </div>

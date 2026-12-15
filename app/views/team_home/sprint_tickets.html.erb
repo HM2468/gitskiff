@@ -23,7 +23,7 @@
             data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
         <%= hidden_field_tag :filter, @filter if @filter != 'all' %>
         <div class="w-64">
-          <%= ui_select_dropdown name: 'sprint_id', selected: @sprint.id, width: :lg,
+          <%= ui_select_dropdown name: 'sprint_id', filter_title: t('teams.dashboard.sprint_tickets.sprint_label'), selected: @sprint.id, width: :lg,
                 aria_label: t('teams.dashboard.sprint_tickets.sprint_label'), trigger_extra_class: 'glass-card form-input-sm',
                 options: @sprints.map { |sprint| [ sprint.title, sprint.id ] } %>
         </div>

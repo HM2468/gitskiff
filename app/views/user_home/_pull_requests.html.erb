@@ -2,8 +2,9 @@
   <%# The filters are dropdowns in the header: scope, status (with the counts
       of the current scope), the title search (keeps the other filters) and
       the sort order; switching the scope returns to the default status %>
-  <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
+  <div class="list-header px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
     <h2 class="mr-auto section-title"><%= t('home.dashboard.sidebar.pull_requests') %></h2>
+    <%= render 'user_home/list_search', filters: @filters, placeholder: t('users.flyout_menu.pull_requests.search_placeholder') %>
     <%= render 'repos/filter_dropdown', label: t('users.flyout_menu.sections.scope'),
           options: %w[created-by-me review-by-me].map { |scope| [ scope, t("users.flyout_menu.pull_requests.scopes.#{scope.underscore}") ] },
           selected: @scope, url_for: ->(value) { home_list_path(scope: value, status: nil) } %>
@@ -13,13 +14,10 @@
               status == 'all' ? @counts.values.sum : @counts[status.to_sym] ]
           },
           selected: @status, url_for: ->(value) { home_list_path(status: value) } %>
-    <div class="w-full sm:w-64">
-      <%= render 'user_home/list_search', filters: @filters, placeholder: t('users.flyout_menu.pull_requests.search_placeholder') %>
-    </div>
-    <%= render 'repos/filter_dropdown',
+    <%= render 'repos/filter_dropdown', label: t('repos.list.sort.placeholder'),
           options: [ [ '', t('home.dashboard.pr.sort.default') ], [ 'updated_at desc', t('home.dashboard.pr.sort.recently_updated') ],
                      [ 'created_at desc', t('home.dashboard.pr.sort.newest') ], [ 'created_at asc', t('home.dashboard.pr.sort.oldest') ] ],
-          selected: @filters[:sort], placeholder: t('home.dashboard.pr.sort.default'),
+          selected: @filters[:sort],
           url_for: ->(value) { home_list_path(sort: value) } %>
   </div>
 

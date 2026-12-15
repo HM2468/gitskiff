@@ -18,14 +18,12 @@
       <%= hidden_field_tag :chip, @chip if @chip != 'all' %>
       <%= hidden_field_tag :per_page, params[:per_page] if params[:per_page].present? %>
       <div class="w-48">
-        <%= ui_select_dropdown name: 'repo_id', selected: @pr_filters[:repo_id].to_s, width: :lg,
+        <%= ui_select_dropdown name: 'repo_id', filter_title: t('teams.dashboard.pull_requests.repository'), selected: @pr_filters[:repo_id].to_s, width: :lg,
               aria_label: t('teams.dashboard.pull_requests.repository'), trigger_extra_class: 'glass-card form-input-sm',
               options: [ [ t('teams.dashboard.pull_requests.all_repositories'), '' ],
                          *@repositories.map { |repo| [ repo.name, repo.id ] } ] %>
       </div>
       <div class="w-48">
-        <%# Each author row is the avatar followed by the name; the trigger
-            shows the chosen author the same way %>
         <% authors_by_id = @authors.index_by(&:id)
            author_option = lambda do |_label, value|
              author = authors_by_id[value]
@@ -36,7 +34,7 @@
                concat tag.span(author.name.presence || author.username, class: 'min-w-0 truncate')
              end
            end %>
-        <%= ui_select_dropdown name: 'author_id', selected: @pr_filters[:author_id].to_s, width: :lg,
+        <%= ui_select_dropdown name: 'author_id', filter_title: t('teams.dashboard.pull_requests.author'), selected: @pr_filters[:author_id].to_s, width: :lg,
               aria_label: t('teams.dashboard.pull_requests.author'), trigger_extra_class: 'glass-card form-input-sm',
               option_html: author_option,
               options: [ [ t('teams.dashboard.pull_requests.all_authors'), '' ],

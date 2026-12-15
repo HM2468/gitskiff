@@ -5,19 +5,9 @@
    clear_path = url_for_filters(base_path, filters, state: @state)
    me = t(role == 'author' ? 'common.created_by_me' : 'common.review_by_me')
    other_members = Array(members).reject { |user| user.id == current_user&.id }
-   person = other_members.find { |user| user.id.to_s == selected }
-   value = if selected.nil?
-             t('common.all')
-           elsif person
-             person.display_name
-           elsif current_user && selected == current_user.id.to_s
-             me
-           else
-             "##{selected}"
-           end
    label = t("repos.pull_requests.index.filter.#{role}") %>
 <div class="relative inline-flex items-center">
-  <%= ui_dropdown label: members ? "#{label}: #{value}" : label, align: :right, active: selected.present?,
+  <%= ui_dropdown label: label, align: :right, active: selected.present?,
         trigger_class: "glass-card #{'pr-10' if selected.present?}",
         wrapper_data: { dropdown_portal_value: true, dropdown_dir_value: '4:30' },
         menu_data: { controller: 'list-filter', action: 'search-box:search->list-filter#filter' } do %>

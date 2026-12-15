@@ -101,9 +101,9 @@ module UiComponentsHelper
   # input_data: data attrs for the hidden input (targets/actions on value change)
   # borderless: legacy no-op — the form-input base is already the filled flat
   #             surface; kept so existing call sites keep working unchanged
-  def ui_select_dropdown(name:, options:, selected: nil, id: nil, width: :md, input_data: {}, borderless: false, trigger_extra_class: nil, aria_label: nil, option_html: nil)
+  def ui_select_dropdown(name:, options:, selected: nil, id: nil, width: :md, input_data: {}, borderless: false, trigger_extra_class: nil, aria_label: nil, option_html: nil, filter_title: nil)
     selected_pair = options.find { |_l, v| v.to_s == selected.to_s } || options.first
-    selected_html = option_html.call(*selected_pair) if option_html && selected_pair
+    selected_html = option_html.call(*selected_pair) if !filter_title && option_html && selected_pair
     width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg', full: 'dropdown-menu-w-full' }.fetch(width.to_sym, 'dropdown-menu-w-md')
     trigger_class = [ 'form-input', ('form-input-borderless' if borderless),
                       'flex items-center justify-between gap-2 text-left w-full', trigger_extra_class ].compact.join(' ')
@@ -111,10 +111,11 @@ module UiComponentsHelper
     tag.div(class: 'relative', data: { controller: 'dropdown select-dropdown' }) do
       concat hidden_field_tag(name, selected_pair&.last, id:, data: { select_dropdown_target: 'input' }.merge(input_data))
       concat(tag.button(type: 'button',
-                        id: ("#{id}-trigger" if id), aria: { label: aria_label },
+                        id: ("#{id}-trigger" if id), aria: { label: aria_label, expanded: 'false' },
                         class: trigger_class,
                         data: { action: 'click->dropdown#toggle' }) do
-        concat tag.span(selected_html || selected_pair&.first, class: 'truncate min-w-0', data: { select_dropdown_target: 'label' })
+        concat tag.span(filter_title || selected_html || selected_pair&.first, class: 'truncate min-w-0',
+                        data: { select_dropdown_target: ('label' unless filter_title) })
         concat remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0')
       end)
       concat(tag.div(class: "dropdown-menu left-0 hidden #{width_class}", data: { dropdown_target: 'menu' }) do

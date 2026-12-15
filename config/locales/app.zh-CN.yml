@@ -519,6 +519,10 @@ zh-CN:
     view_log: 查看日志
   common:
     all: 全部
+    filter_titles:
+      owner: 所有者
+      role: 角色
+      state: 状态
     avatar_hint: PNG、JPG、GIF 或 WebP，最大 5 MB。
     back: 返回
     cancel: 取消
@@ -1656,6 +1660,7 @@ zh-CN:
       all_users: 所有用户
       clear_author: 清除提交者筛选
       clear_ref: 返回默认分支
+      ref_filter: 分支或标签
       commits_on: "%{date} 的提交"
       committed_at_html: 提交于 %{time}
       errors:

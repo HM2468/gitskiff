@@ -1,3 +1,3 @@
 <%# locals: filters (current query hash), placeholder — title search that keeps the other filters %>
 <%= render 'shared/search_form', url: request.path, hidden: filters.except(:search, :page).compact_blank,
-      name: :search, value: filters[:search], placeholder:, class: 'w-full' %>
+      name: :search, value: filters[:search], placeholder:, class: 'w-56' %>
