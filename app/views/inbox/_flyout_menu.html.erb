@@ -12,7 +12,7 @@
 <% filter_counts = inbox.filter_counts %>
 <% filter_items = filters.map do |filter, icon|
   count = filter_counts[filter]
-  { sub: filter, icon: icon, label: t("inbox.filters.#{filter}"),
+  { sub: filter, icon: icon, label: t(filter == 'all' ? 'common.all' : "inbox.filters.#{filter}"),
     path: user_inbox_path(current_user.username, **base_params, filter: (filter unless filter == 'all')),
     **(count.positive? ? { count: count } : {}) }
 end %>

@@ -1137,7 +1137,6 @@ en:
         created_html: "%{actor} created %{target}"
         state_changed_html: "%{actor} changed the status of %{target} to %{state}"
     filters:
-      all: All notifications
       mentions: Mentions
       participating: Participating
     loading: Loading…

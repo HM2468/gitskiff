@@ -1047,7 +1047,6 @@ zh-CN:
         created_html: "%{actor} 新建了 %{target}"
         state_changed_html: "%{actor} 将 %{target} 的状态变更为 %{state}"
     filters:
-      all: 全部消息
       mentions: "@我的"
       participating: 我参与的
     loading: 加载中…
