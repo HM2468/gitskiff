@@ -548,7 +548,7 @@ zh-CN:
     loading: 加载中…
     namespace_sidebar:
       team:
-        home: 首页
+        overview: 概览
         knowledge_base: 知识库
         members: 成员
         repos: 仓库
@@ -2803,7 +2803,6 @@ zh-CN:
     flyout_menu:
       home:
         activity: 团队最近动态
-        activities: 动态
         pull_requests: 开启的 PR
         sprint_tickets: 迭代中的工作项
         trends: 趋势统计图

@@ -623,9 +623,9 @@ en:
     loading: Loading…
     namespace_sidebar:
       team:
-        home: Home
         knowledge_base: Knowledge Base
         members: Members
+        overview: Overview
         repos: Repositories
         settings: Settings
         sprints: Sprints
@@ -3106,7 +3106,6 @@ en:
     flyout_menu:
       home:
         activity: Team activity
-        activities: Activities
         pull_requests: Open PRs
         sprint_tickets: Sprint tickets
         trends: Trends

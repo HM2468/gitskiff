@@ -12,7 +12,7 @@ module NamespaceShellHelper
     case kind
     when 'team'
       [
-        { tab: 'home',           icon: :home_fill,     label: t('common.namespace_sidebar.team.home'),          url: team_home_path(namespace_path) },
+        { tab: 'home',           icon: :home_fill,     label: t('common.namespace_sidebar.team.overview'),      url: team_home_path(namespace_path) },
         { tab: 'repos',          icon: :repos,         label: t('common.namespace_sidebar.team.repos'),          url: team_home_repos_path(namespace_path) },
         { tab: 'tickets',        icon: :ticket,        label: t('common.namespace_sidebar.team.tickets'),        url: team_home_tickets_path(namespace_path) },
         { tab: 'sprints',        icon: :sprint_agile,  label: t('common.namespace_sidebar.team.sprints'),        url: team_home_sprints_path(namespace_path) },
