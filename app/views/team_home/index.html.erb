@@ -14,9 +14,9 @@
       <%= hidden_field_tag :kind, @kind if @kind != 'all' %>
       <%= hidden_field_tag :per_page, params[:per_page] if params[:per_page].present? %>
       <div class="w-40">
-        <%= ui_select_dropdown name: 'period', filter_title: t('teams.dashboard.activity.period_label'), selected: @period, width: :md,
+        <%= ui_select_dropdown name: 'period', selected: @period, width: :md,
               aria_label: t('teams.dashboard.activity.period_label'), trigger_extra_class: 'glass-card form-input-sm',
-              options: ([Activities::TeamFeedService::DEFAULT_PERIOD] | Activities::TeamFeedService::PERIODS.keys).map { |key| [ t("teams.dashboard.activity.periods.#{key}"), key ] } %>
+              options: Activities::TeamFeedService::PERIODS.keys.map { |key| [ t("teams.dashboard.activity.periods.#{key}"), key ] } %>
       </div>
     <% end %>
     <%= render 'shared/filter_chips', label: t('teams.dashboard.activity.filter_label'),
