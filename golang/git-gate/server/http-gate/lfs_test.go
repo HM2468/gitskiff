@@ -44,15 +44,25 @@ type lfsRequest struct {
 }
 
 // newLFSStack starts a fake Rails authorize API (alice may push, bob may
-// only pull, anonymous gets 401) and a fake lfsd that rejects unsigned
-// requests, then routes a gate at both.
+// only pull, anonymous gets 401, every answer names repository 456) and a
+// fake lfsd that rejects unsigned requests, then routes a gate at both.
 func newLFSStack(t *testing.T) (*httptest.Server, func() []lfsRequest) {
+	t.Helper()
+	return newLFSStackWithRID(t, 456)
+}
+
+// newLFSStackWithRID is newLFSStack with the repository id the fake Rails
+// answers with; nil leaves it out of the answer.
+func newLFSStackWithRID(t *testing.T, rid any) (*httptest.Server, func() []lfsRequest) {
 	t.Helper()
 
 	rails := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var ac auth.AccessContext
 		_ = json.NewDecoder(r.Body).Decode(&ac)
 		result := map[string]any{"result": 0, "path": "/repos/o/r.git", "address": "gitaly-1"}
+		if rid != nil {
+			result["rid"] = rid
+		}
 		switch {
 		case ac.Username == "":
 			result = map[string]any{"result": auth.Unauthorized, "message": "login required"}
@@ -142,7 +152,7 @@ func TestLFSBatchIsAuthorizedAndSigned(t *testing.T) {
 		t.Fatalf("alice upload batch: status = %d", resp.StatusCode)
 	}
 	reqs := got()
-	if len(reqs) != 1 || reqs[0].uri != "/o/r.git/info/lfs/objects/batch" || reqs[0].body != batch {
+	if len(reqs) != 1 || reqs[0].uri != "/internal/repos/456/o/r.git/info/lfs/objects/batch" || reqs[0].body != batch {
 		t.Fatalf("lfsd got %+v", reqs)
 	}
 	if !strings.HasPrefix(reqs[0].auth, "Basic ") {
@@ -180,7 +190,7 @@ func TestLFSObjectsStreamWithoutBodySignature(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("alice PUT: status = %d", resp.StatusCode)
 	}
-	if reqs := got(); len(reqs) != 1 || reqs[0].body != "object-bytes" {
+	if reqs := got(); len(reqs) != 1 || reqs[0].uri != "/internal/repos/456"+strings.TrimPrefix(objectURL, gate.URL) || reqs[0].body != "object-bytes" {
 		t.Fatalf("lfsd got %+v", reqs)
 	}
 
@@ -202,5 +212,23 @@ func TestLFSDisabledWithoutServer(t *testing.T) {
 	resp := doLFS(t, http.MethodPost, gate.URL+"/o/r.git/info/lfs/objects/batch", "alice", `{"operation":"download"}`)
 	if resp.StatusCode != http.StatusNotFound || resp.Header.Get("Content-Type") != lfsMediaType {
 		t.Errorf("status = %d, type = %q", resp.StatusCode, resp.Header.Get("Content-Type"))
+	}
+}
+
+// lfsd keys repositories by the id of the authorize answer; without one
+// the request cannot be forwarded and lfsd never sees it.
+func TestLFSRequiresRepositoryID(t *testing.T) {
+	for name, rid := range map[string]any{"missing": nil, "zero": 0, "negative": -1} {
+		t.Run(name, func(t *testing.T) {
+			gate, got := newLFSStackWithRID(t, rid)
+
+			resp := doLFS(t, http.MethodPost, gate.URL+"/o/r.git/info/lfs/objects/batch", "alice", `{"operation":"download"}`)
+			if resp.StatusCode != http.StatusBadGateway || resp.Header.Get("Content-Type") != lfsMediaType {
+				t.Errorf("status = %d, type = %q", resp.StatusCode, resp.Header.Get("Content-Type"))
+			}
+			if n := len(got()); n != 0 {
+				t.Errorf("lfsd saw %d requests, want 0", n)
+			}
+		})
 	}
 }

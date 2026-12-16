@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 
 	internalauth "gitskiff.dev/internalauth"
@@ -39,11 +40,17 @@ func (app *App) lfsTransfer(sess *Session) (int, error) {
 	sess.LogMsg.Pwn = authCtx.PathNode
 	sess.LogMsg.Operate = gate.StrCat("lfs-transfer-", operation)
 
-	if _, err := authorize(authCtx, sess); err != nil {
+	result, err := authorize(authCtx, sess)
+	if err != nil {
 		return statusNotice, fmt.Errorf("Auth error: %s", err.Error())
 	}
+	// The repository id of the answer names the repository to lfsd, which
+	// keys its links by it rather than by the client's owner/repo path.
+	if result.ProjectID <= 0 {
+		return statusNotice, errors.New("Auth error: authorize response carries no repository id")
+	}
 
-	conn, err := openLFSTransfer(sess, authCtx.PathNode, operation)
+	conn, err := openLFSTransfer(sess, result.ProjectID, operation)
 	if err != nil {
 		return statusNotice, fmt.Errorf("LFS server error: %s", err.Error())
 	}
@@ -62,9 +69,9 @@ func (app *App) lfsTransfer(sess *Session) (int, error) {
 }
 
 // openLFSTransfer asks lfsd to switch a connection to git-lfs-transfer for
-// the repository and returns the raw stream.
-func openLFSTransfer(sess *Session, pathNode, operation string) (io.ReadWriteCloser, error) {
-	endpoint := gate.StrCat(strings.TrimSuffix(config.LFS.Server, "/"), "/internal/transfer/", pathNode,
+// the authorized repository id and returns the raw stream.
+func openLFSTransfer(sess *Session, repoID int, operation string) (io.ReadWriteCloser, error) {
+	endpoint := gate.StrCat(strings.TrimSuffix(config.LFS.Server, "/"), "/internal/transfer/", strconv.Itoa(repoID),
 		"?operation=", url.QueryEscape(operation))
 	req, err := http.NewRequestWithContext(sess.sess.Context(), http.MethodGet, endpoint, nil)
 	if err != nil {

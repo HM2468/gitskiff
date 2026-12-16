@@ -70,9 +70,11 @@ gitgate/
 | POST | `/{owner}/{repo}/git-receive-pack` | `handleReceivePack` | Git push |
 | GET | `/{owner}/{repo}/repository/archive/{revision_with_format}` | `handleArchiveDownload` | Download archive (Basic auth) |
 | GET/HEAD | `/{owner}/{repo}/raw/{ref_with_path}` | `handleRaw` | Raw file content |
-| POST | `/{owner}/{repo}/info/lfs/objects/batch` | `handleLFSBatch` | Git LFS Batch API: authorizes by the body's `operation` (upload = push, download = clone), proxies to `lfs.server` with a body-covering internal signature |
+| POST | `/{owner}/{repo}/info/lfs/objects/batch` | `handleLFSBatch` | Git LFS Batch API: authorizes by the body's `operation` (upload = push, download = clone), proxies to `lfs.server/internal/repos/<rid>/<original path>` with a body-covering internal signature |
 | POST | `/{owner}/{repo}/info/lfs/objects/verify` | `handleLFSVerify` | LFS upload verify (push), signed with its body |
 | GET/PUT | `/{owner}/{repo}/info/lfs/objects/{oid}` | `handleLFSObject` | LFS object download (clone) / upload (push), streamed; signed without the body, lfsd redirects passed back to the client |
+
+Every LFS forward names the repository by the `rid` of the authorize answer (`/internal/repos/<rid>/…`): lfsd keys its object links by that id, so a rename or transfer changes nothing on its side. The client's owner/repo path after it only builds the hrefs; an answer without a positive `rid` is answered 502 and never forwarded.
 | GET | `/http-gate/status` | `handleStatus` | Health check |
 
 ### Middleware
@@ -92,7 +94,7 @@ gitgate/
 | `git-upload-pack <pwn>` | `uploadPack` | Clone/fetch |
 | `git-receive-pack <pwn>` | `receivePack` | Push |
 | `git-upload-archive <pwn>` | `uploadArchive` | Archive download |
-| `git-lfs-transfer <pwn> upload\|download` | `lfsTransfer` | Git LFS over SSH (git-lfs 3.0+): authorizes like push/clone, then pipes the session to lfsd over a signed HTTP Upgrade (`GET <lfs.server>/internal/transfer/<pwn>?operation=`) |
+| `git-lfs-transfer <pwn> upload\|download` | `lfsTransfer` | Git LFS over SSH (git-lfs 3.0+): authorizes like push/clone, then pipes the session to lfsd over a signed HTTP Upgrade (`GET <lfs.server>/internal/transfer/<rid>?operation=`, the `rid` of the authorize answer; without one the session is refused) |
 | `status <token>` | `handleStatus` | Health check |
 | _(no command)_ | `prompt` | SSH welcome message |
 
@@ -136,7 +138,7 @@ Both gates call a configurable `auth_server` over HTTP with an `internal_token`.
   "uid": 123,
   "address": "storage-node-hostname",
   "path": "/absolute/path/to/repo.git",
-  "rid": 456,
+  "rid": 456,         // repository id; names the repository to lfsd (LFS forwards only)
   "is_public": true,
   "href": "...",      // redirect URL (result=31)
   "ref": "main",      // for raw
@@ -201,6 +203,10 @@ Both servers use YAML config. Templates in `config/`:
 
 http-gate's `lfs.server` is lfsd's internal base URL (empty = LFS disabled,
 LFS routes answer 404); `lfs.token` signs the raw-file redirect for LFS
-pointers. lfsd itself is never routed by nginx.
+pointers. lfsd itself is never routed by nginx. Both gates forward LFS
+requests under the repository id of the authorize answer
+(`/internal/repos/<rid>/…`, `/internal/transfer/<rid>`), never under the
+client's path alone: lfsd keys object links by `repos.id`, which a team or
+repository rename does not change.
 
 `$APPDIR` in path values expands to the binary's directory.

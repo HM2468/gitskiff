@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -106,14 +107,25 @@ func (app *App) serveLFS(w http.ResponseWriter, r *http.Request, upload bool, bo
 		return
 	}
 
-	if _, status, err := authCtx.AuthWithCache(app.authCache); err != nil {
+	result, status, err := authCtx.AuthWithCache(app.authCache)
+	if err != nil {
 		lfsAuthFailure(w, authCtx, err, status)
+		return
+	}
+	// The repository id of the answer names the repository to lfsd, which
+	// keys its links by it rather than by the client's owner/repo path.
+	if result.ProjectID <= 0 {
+		authCtx.LogMsg.ResponseCode = http.StatusBadGateway
+		authCtx.LogMsg.ErrorMsg = "Auth error: authorize response carries no repository id"
+		logger.ErrorWithFormat(authCtx.LogMsg)
+		logger.AccessWithFormat(authCtx.LogMsg)
+		renderLFSError(w, "LFS server is unavailable", http.StatusBadGateway)
 		return
 	}
 
 	begin := time.Now()
 	logMsg := &authCtx.LogMsg
-	resp, err := forwardLFS(r, body)
+	resp, err := forwardLFS(r, body, result.ProjectID)
 	if err != nil {
 		logMsg.ResponseCode = http.StatusBadGateway
 		logMsg.ErrorMsg = gate.StrCat("LFS server error: ", err.Error())
@@ -144,11 +156,14 @@ func (app *App) serveLFS(w http.ResponseWriter, r *http.Request, upload bool, bo
 	logger.AccessWithFormat(*logMsg)
 }
 
-// forwardLFS sends the request to the same path on lfsd. The client's
-// headers (Authorization included: lfsd echoes it into the batch hrefs)
-// are kept; the X-Internal-* signature is what lfsd actually trusts.
-func forwardLFS(r *http.Request, body []byte) (*http.Response, error) {
-	target := gate.StrCat(strings.TrimSuffix(config.LFS.Server, "/"), r.URL.RequestURI())
+// forwardLFS sends the request to lfsd under the authorized repository's
+// id: the client's path (owner/repo) follows it and only builds the hrefs
+// lfsd hands back. The client's headers (Authorization included: lfsd
+// echoes it into the batch hrefs) are kept; the X-Internal-* signature
+// over method, path, body is what lfsd actually trusts, so the repository
+// the request is for is covered by it.
+func forwardLFS(r *http.Request, body []byte, repoID int) (*http.Response, error) {
+	target := gate.StrCat(strings.TrimSuffix(config.LFS.Server, "/"), "/internal/repos/", strconv.Itoa(repoID), r.URL.RequestURI())
 
 	var reqBody io.Reader = r.Body
 	contentLength := r.ContentLength
