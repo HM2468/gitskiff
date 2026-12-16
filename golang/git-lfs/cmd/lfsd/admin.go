@@ -11,6 +11,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/cockroachdb/errors"
 	"github.com/flamego/flamego"
 
 	internalauth "gitskiff.dev/internalauth"
@@ -125,11 +126,17 @@ type adminListedObject struct {
 }
 
 // serveAdminRepoObjects answers
-// GET /admin/repos/{owner}/{repo}/objects?limit=&offset= with the repo's
+// GET /admin/repos/{rid}/objects?limit=&offset= with the repository's
 // verified LFS objects, largest first.
 func serveAdminRepoObjects(db *database.DB) flamego.Handler {
 	return func(c flamego.Context, logger *logx.Logger) {
 		ctx := c.Request().Context()
+
+		repoID, err := repoIDFromContext(c)
+		if err != nil {
+			http.Error(c.ResponseWriter(), "invalid repository id", http.StatusBadRequest)
+			return
+		}
 
 		limit, err := strconv.Atoi(c.Query("limit"))
 		if err != nil || limit <= 0 {
@@ -143,10 +150,9 @@ func serveAdminRepoObjects(db *database.DB) flamego.Handler {
 			offset = 0
 		}
 
-		repo := repoNameFromContext(c)
-		objects, total, totalSize, err := db.ListRepoObjects(ctx, repo, limit, offset)
+		objects, total, totalSize, err := db.ListRepoObjects(ctx, repoID, limit, offset)
 		if err != nil {
-			logger.ErrorContext(ctx, "Failed to list repo objects", "repo", repo, "error", err)
+			logger.ErrorContext(ctx, "Failed to list repo objects", "repoID", repoID, "error", err)
 			http.Error(c.ResponseWriter(), http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
@@ -169,9 +175,179 @@ func serveAdminRepoObjects(db *database.DB) flamego.Handler {
 			})
 		}
 
-		c.ResponseWriter().Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(c.ResponseWriter()).Encode(out); err != nil {
-			logger.ErrorContext(ctx, "Failed to encode admin list response", "error", err)
+		writeAdminJSON(c, logger, out)
+	}
+}
+
+// writeAdminJSON answers an /admin request with v as JSON.
+func writeAdminJSON(c flamego.Context, logger *logx.Logger, v any) {
+	c.ResponseWriter().Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(c.ResponseWriter()).Encode(v); err != nil {
+		logger.ErrorContext(c.Request().Context(), "Failed to encode admin response", "error", err)
+	}
+}
+
+// serveAdminUnlinkRepo answers DELETE /admin/repos/{rid}/links, sent when
+// Rails deletes the repository: its links go, and the janitor then deletes
+// the objects no other repository has. Links are keyed by repository id,
+// so a repository created later under the same path starts with nothing.
+func serveAdminUnlinkRepo(db *database.DB) flamego.Handler {
+	return func(c flamego.Context, logger *logx.Logger) {
+		ctx := c.Request().Context()
+
+		repoID, err := repoIDFromContext(c)
+		if err != nil {
+			http.Error(c.ResponseWriter(), "invalid repository id", http.StatusBadRequest)
+			return
+		}
+		unlinked, err := db.UnlinkRepo(ctx, repoID)
+		if err != nil {
+			logger.ErrorContext(ctx, "Failed to unlink repository", "repoID", repoID, "error", err)
+			http.Error(c.ResponseWriter(), http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			return
+		}
+		writeAdminJSON(c, logger, map[string]int64{"unlinked": unlinked})
+	}
+}
+
+type adminRepoLinksResponse struct {
+	LegacyColumn bool                 `json:"legacy_column"`
+	LegacyLinks  int64                `json:"legacy_links"`
+	Unresolved   []database.NameCount `json:"unresolved"`
+	Repos        []database.IDCount   `json:"repos"`
+}
+
+// serveAdminRepoLinks answers GET /admin/repo-links with the state of the
+// repository-id backfill: whether the legacy owner/repo column still
+// exists, how many links are still keyed by it and under which names, and
+// the link count of every repository id.
+func serveAdminRepoLinks(db *database.DB) flamego.Handler {
+	return func(c flamego.Context, logger *logx.Logger) {
+		ctx := c.Request().Context()
+
+		legacyColumn, legacyLinks, unresolved, repos, err := db.LegacyRepoLinks(ctx)
+		if err != nil {
+			logger.ErrorContext(ctx, "Failed to read repository links", "error", err)
+			http.Error(c.ResponseWriter(), http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			return
+		}
+		if unresolved == nil {
+			unresolved = []database.NameCount{}
+		}
+		if repos == nil {
+			repos = []database.IDCount{}
+		}
+		writeAdminJSON(c, logger, adminRepoLinksResponse{
+			LegacyColumn: legacyColumn,
+			LegacyLinks:  legacyLinks,
+			Unresolved:   unresolved,
+			Repos:        repos,
+		})
+	}
+}
+
+type adminBackfillRequest struct {
+	// Map is owner/repo path -> repository id for the legacy links to move.
+	Map map[string]int64 `json:"map"`
+}
+
+type adminBackfillResponse struct {
+	Moved      int64                `json:"moved"`
+	Duplicates int64                `json:"duplicates"`
+	Recounted  int64                `json:"recounted"`
+	Unresolved []database.NameCount `json:"unresolved"`
+	// Skipped and Reason are set when there was nothing to backfill.
+	Skipped bool   `json:"skipped,omitempty"`
+	Reason  string `json:"reason,omitempty"`
+}
+
+// serveAdminBackfill answers POST /admin/repo-links/backfill with
+// {"map": {"owner/repo": rid}}: the legacy links of every name are moved
+// onto their repository id in one transaction, and the names still without
+// an id are reported. Without the legacy column there is nothing to do.
+func serveAdminBackfill(db *database.DB) flamego.Handler {
+	return func(c flamego.Context, logger *logx.Logger) {
+		ctx := c.Request().Context()
+
+		var req adminBackfillRequest
+		body := http.MaxBytesReader(c.ResponseWriter(), c.Request().Body().ReadCloser(), maxJSONRequestBytes)
+		defer func() { _ = body.Close() }()
+		if err := json.NewDecoder(body).Decode(&req); err != nil {
+			http.Error(c.ResponseWriter(), "invalid JSON body", http.StatusBadRequest)
+			return
+		}
+
+		legacyColumn, _, _, _, err := db.LegacyRepoLinks(ctx)
+		if err != nil {
+			logger.ErrorContext(ctx, "Failed to read repository links", "error", err)
+			http.Error(c.ResponseWriter(), http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			return
+		}
+		if !legacyColumn {
+			writeAdminJSON(c, logger, adminBackfillResponse{Skipped: true, Reason: "no legacy column"})
+			return
+		}
+
+		result, err := db.BackfillRepoIDs(ctx, req.Map)
+		if err != nil {
+			if errors.Is(err, database.ErrInvalidRepoMapping) {
+				http.Error(c.ResponseWriter(), err.Error(), http.StatusBadRequest)
+				return
+			}
+			logger.ErrorContext(ctx, "Failed to backfill repository ids", "error", err)
+			http.Error(c.ResponseWriter(), http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			return
+		}
+
+		_, _, unresolved, _, err := db.LegacyRepoLinks(ctx)
+		if err != nil {
+			logger.ErrorContext(ctx, "Failed to read repository links", "error", err)
+			http.Error(c.ResponseWriter(), http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			return
+		}
+		if unresolved == nil {
+			unresolved = []database.NameCount{}
+		}
+		writeAdminJSON(c, logger, adminBackfillResponse{
+			Moved:      result.Moved,
+			Duplicates: result.Duplicates,
+			Recounted:  result.Recounted,
+			Unresolved: unresolved,
+		})
+	}
+}
+
+type adminFinalizeResponse struct {
+	Dropped bool   `json:"dropped"`
+	// Remaining is the number of links still without a repository id, set
+	// on the 409 that refuses to finalize.
+	Remaining int64  `json:"remaining,omitempty"`
+	// Reason is set when there was nothing to finalize.
+	Reason string `json:"reason,omitempty"`
+}
+
+// serveAdminFinalize answers POST /admin/repo-links/finalize: once no
+// link without a repository id remains, repo_id becomes NOT NULL and the
+// legacy owner/repo column is dropped. While such links remain the answer
+// is 409 with their count, so the column is never dropped half-way.
+func serveAdminFinalize(db *database.DB) flamego.Handler {
+	return func(c flamego.Context, logger *logx.Logger) {
+		ctx := c.Request().Context()
+
+		dropped, remaining, err := db.FinalizeRepoIDs(ctx)
+		switch {
+		case errors.Is(err, database.ErrLegacyLinksRemain):
+			logger.WarnContext(ctx, "Refused to finalize repository ids: links without an id remain", "remaining", remaining)
+			c.ResponseWriter().Header().Set("Content-Type", "application/json")
+			c.ResponseWriter().WriteHeader(http.StatusConflict)
+			_ = json.NewEncoder(c.ResponseWriter()).Encode(adminFinalizeResponse{Remaining: remaining})
+		case err != nil:
+			logger.ErrorContext(ctx, "Failed to finalize repository ids", "error", err)
+			http.Error(c.ResponseWriter(), http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		case !dropped:
+			writeAdminJSON(c, logger, adminFinalizeResponse{Reason: "no legacy column"})
+		default:
+			writeAdminJSON(c, logger, adminFinalizeResponse{Dropped: true})
 		}
 	}
 }

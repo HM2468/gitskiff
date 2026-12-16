@@ -24,20 +24,21 @@ type Object struct {
 
 var ErrObjectNotFound = errors.New("database: object not found")
 
-// GetRepoObjectByOID fetches the verified Object linked to repoName by oid.
-// Pending (unverified) rows are excluded so unverified objects can never serve
-// as download sources. Returns ErrObjectNotFound when no row matches.
-func (d *DB) GetRepoObjectByOID(ctx context.Context, repoName, oid string) (*Object, error) {
+// GetRepoObjectByOID fetches the verified Object linked to the repository
+// repoID by oid. Pending (unverified) rows are excluded so unverified objects
+// can never serve as download sources. Returns ErrObjectNotFound when no row
+// matches.
+func (d *DB) GetRepoObjectByOID(ctx context.Context, repoID int64, oid string) (*Object, error) {
 	var object Object
 	err := d.db.WithContext(ctx).Raw(`
 SELECT objects.*
 FROM objects
 JOIN repo_objects ON repo_objects.object_id = objects.id
 WHERE
-	repo_objects.repo_name = @repoName
+	repo_objects.repo_id = @repoID
 AND objects.oid = @oid
 AND objects.verified_at IS NOT NULL`,
-		map[string]any{"repoName": repoName, "oid": oid},
+		map[string]any{"repoID": repoID, "oid": oid},
 	).Scan(&object).Error
 	if err != nil {
 		return nil, errors.Wrap(err, "select repo object by oid")
@@ -67,11 +68,11 @@ func (d *DB) GetObjectByOID(ctx context.Context, oid string) (*Object, error) {
 }
 
 // LinkObject is the storage.Proxier verify-equivalent path: bytes are already
-// stored, write a fully-populated (verified) objects row and link it to
-// repoName in one transaction. Returns the canonical object_uri (which may
-// differ from the just-uploaded URI if another concurrent upload won the
-// race, and caller MUST compare and clean up).
-func (d *DB) LinkObject(ctx context.Context, repoName, oid string, size int64, objectURI string) (storedURI string, err error) {
+// stored, write a fully-populated (verified) objects row and link it to the
+// repository repoID in one transaction. Returns the canonical object_uri
+// (which may differ from the just-uploaded URI if another concurrent upload
+// won the race, and caller MUST compare and clean up).
+func (d *DB) LinkObject(ctx context.Context, repoID int64, oid string, size int64, objectURI string) (storedURI string, err error) {
 	err = d.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var object Object
 		if err := tx.Raw(`
@@ -95,10 +96,10 @@ RETURNING *`,
 		}
 
 		res := tx.Exec(`
-INSERT INTO repo_objects (repo_name, object_id, created_at)
-VALUES (@repoName, @objectID, now())
-ON CONFLICT (repo_name, object_id) DO NOTHING`,
-			map[string]any{"repoName": repoName, "objectID": object.ID},
+INSERT INTO repo_objects (repo_id, object_id, created_at)
+VALUES (@repoID, @objectID, now())
+ON CONFLICT (repo_id, object_id) DO NOTHING`,
+			map[string]any{"repoID": repoID, "objectID": object.ID},
 		)
 		if res.Error != nil {
 			return errors.Wrap(res.Error, "upsert repo object")
@@ -135,11 +136,11 @@ ON CONFLICT (oid) DO NOTHING`,
 	return nil
 }
 
-// VerifyObject marks the pending object for oid as verified and links to the
-// given repository. Returns the canonical object_uri (which may differ from
-// the just-uploaded URI if another concurrent verify won the race, and caller
-// MUST compare and clean up).
-func (d *DB) VerifyObject(ctx context.Context, repoName, oid string, size int64, objectURI string) (storedURI string, err error) {
+// VerifyObject marks the pending object for oid as verified and links it to
+// the repository repoID. Returns the canonical object_uri (which may differ
+// from the just-uploaded URI if another concurrent verify won the race, and
+// caller MUST compare and clean up).
+func (d *DB) VerifyObject(ctx context.Context, repoID int64, oid string, size int64, objectURI string) (storedURI string, err error) {
 	err = d.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Exec(`
 UPDATE objects
@@ -169,10 +170,10 @@ WHERE oid = @oid AND verified_at IS NULL`,
 		}
 
 		res := tx.Exec(`
-INSERT INTO repo_objects (repo_name, object_id, created_at)
-VALUES (@repoName, @objectID, now())
-ON CONFLICT (repo_name, object_id) DO NOTHING`,
-			map[string]any{"repoName": repoName, "objectID": object.ID},
+INSERT INTO repo_objects (repo_id, object_id, created_at)
+VALUES (@repoID, @objectID, now())
+ON CONFLICT (repo_id, object_id) DO NOTHING`,
+			map[string]any{"repoID": repoID, "objectID": object.ID},
 		)
 		if res.Error != nil {
 			return errors.Wrap(res.Error, "upsert repo object")
@@ -218,9 +219,9 @@ WHERE oid = ANY(@oids) AND verified_at IS NOT NULL`,
 }
 
 // GetRepoObjectsByOIDs fetches verified Object rows for the given OIDs that are
-// linked to the repository. Results are keyed by OID, silently dropping missing
-// OIDs.
-func (d *DB) GetRepoObjectsByOIDs(ctx context.Context, repoName string, oids []string) (map[string]Object, error) {
+// linked to the repository repoID. Results are keyed by OID, silently dropping
+// missing OIDs.
+func (d *DB) GetRepoObjectsByOIDs(ctx context.Context, repoID int64, oids []string) (map[string]Object, error) {
 	if len(oids) == 0 {
 		return map[string]Object{}, nil
 	}
@@ -230,10 +231,10 @@ SELECT objects.*
 FROM objects
 JOIN repo_objects ON repo_objects.object_id = objects.id
 WHERE
-	repo_objects.repo_name = @repoName
+	repo_objects.repo_id = @repoID
 AND objects.oid = ANY(@oids)
 AND objects.verified_at IS NOT NULL`,
-		map[string]any{"repoName": repoName, "oids": pq.Array(oids)},
+		map[string]any{"repoID": repoID, "oids": pq.Array(oids)},
 	).Scan(&rows).Error
 	if err != nil {
 		return nil, errors.Wrap(err, "select repo objects by OIDs")
@@ -355,18 +356,18 @@ func formatPGInterval(d time.Duration) string {
 	return strconv.FormatFloat(d.Seconds(), 'f', 3, 64) + " seconds"
 }
 
-// ListRepoObjects returns one page of verified objects linked to repoName,
-// largest first, along with the total object count and total size in bytes
-// for the repo.
-func (d *DB) ListRepoObjects(ctx context.Context, repoName string, limit, offset int) (objects []Object, total int64, totalSize int64, err error) {
+// ListRepoObjects returns one page of verified objects linked to the
+// repository repoID, largest first, along with the total object count and
+// total size in bytes for the repo.
+func (d *DB) ListRepoObjects(ctx context.Context, repoID int64, limit, offset int) (objects []Object, total int64, totalSize int64, err error) {
 	err = d.db.WithContext(ctx).Raw(`
 SELECT count(*), COALESCE(sum(objects.size), 0)
 FROM objects
 JOIN repo_objects ON repo_objects.object_id = objects.id
 WHERE
-	repo_objects.repo_name = @repoName
+	repo_objects.repo_id = @repoID
 AND objects.verified_at IS NOT NULL`,
-		map[string]any{"repoName": repoName},
+		map[string]any{"repoID": repoID},
 	).Row().Scan(&total, &totalSize)
 	if err != nil {
 		return nil, 0, 0, errors.Wrap(err, "count repo objects")
@@ -377,11 +378,11 @@ SELECT objects.*
 FROM objects
 JOIN repo_objects ON repo_objects.object_id = objects.id
 WHERE
-	repo_objects.repo_name = @repoName
+	repo_objects.repo_id = @repoID
 AND objects.verified_at IS NOT NULL
 ORDER BY objects.size DESC, objects.oid
 LIMIT @limit OFFSET @offset`,
-		map[string]any{"repoName": repoName, "limit": limit, "offset": offset},
+		map[string]any{"repoID": repoID, "limit": limit, "offset": offset},
 	).Scan(&objects).Error
 	if err != nil {
 		return nil, 0, 0, errors.Wrap(err, "list repo objects")

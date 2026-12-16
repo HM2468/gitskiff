@@ -39,7 +39,7 @@ func TestMissingBucketIsReported(t *testing.T) {
 	oid := strings.Repeat("a", 64)
 
 	t.Run("SSH transfer verify-object", func(t *testing.T) {
-		store := &transferStore{backend: newBackendWithoutBucket(t), repoName: "owner/repo", logger: logx.NewNoopLogger()}
+		store := &transferStore{backend: newBackendWithoutBucket(t), repoID: 12, logger: logx.NewNoopLogger()}
 		err := store.Verify(t.Context(), oid, 5)
 
 		var e *transfer.Error
@@ -51,11 +51,11 @@ func TestMissingBucketIsReported(t *testing.T) {
 	t.Run("HTTP verify", func(t *testing.T) {
 		f := flamego.New()
 		f.Map(logx.NewNoopLogger())
-		f.Post("/{owner}/{repo}/info/lfs/objects/verify", serveVerify(nil, newBackendWithoutBucket(t)))
+		f.Post("/internal/repos/{rid}/{owner}/{repo}/info/lfs/objects/verify", serveVerify(nil, newBackendWithoutBucket(t)))
 		srv := httptest.NewServer(f)
 		defer srv.Close()
 
-		resp, err := http.Post(srv.URL+"/owner/repo/info/lfs/objects/verify", "application/json",
+		resp, err := http.Post(srv.URL+"/internal/repos/1/owner/repo/info/lfs/objects/verify", "application/json",
 			strings.NewReader(`{"oid":"`+oid+`","size":5}`))
 		require.NoError(t, err)
 		defer func() { _ = resp.Body.Close() }()

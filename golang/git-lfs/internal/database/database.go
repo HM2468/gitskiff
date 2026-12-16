@@ -28,6 +28,19 @@ type Config struct {
 	ConnMaxIdleTime int    `ini:"CONN_MAX_IDLE_TIME"`
 }
 
+// dsn is the connection string of the configuration.
+func (c Config) dsn() string {
+	return fmt.Sprintf(
+		"postgres://%s:%s@%s:%d/%s?sslmode=%s&application_name=lfsd",
+		url.QueryEscape(c.User),
+		url.QueryEscape(c.Password),
+		c.Host,
+		c.Port,
+		url.QueryEscape(c.Name),
+		c.SSLMode,
+	)
+}
+
 // tables is the list of all models used for auto-migration and test cleanup.
 // Child tables must come before parent tables so that forward-order deletes
 // respect foreign key constraints.
@@ -57,15 +70,7 @@ func (d *DB) Ping(ctx context.Context) error {
 
 // New opens a PostgreSQL connection via GORM and configures the connection pool.
 func New(ctx context.Context, logger *logx.Logger, cfg Config) (*DB, error) {
-	dsn := fmt.Sprintf(
-		"postgres://%s:%s@%s:%d/%s?sslmode=%s&application_name=lfsd",
-		url.QueryEscape(cfg.User),
-		url.QueryEscape(cfg.Password),
-		cfg.Host,
-		cfg.Port,
-		url.QueryEscape(cfg.Name),
-		cfg.SSLMode,
-	)
+	dsn := cfg.dsn()
 
 	// NOTE: Create GORM logger before adding generic connection details as it doesn't need it.
 	gormLogger := newGORMLogger(logger.Scoped("gorm"), 200*time.Millisecond)
@@ -106,6 +111,27 @@ func New(ctx context.Context, logger *logx.Logger, cfg Config) (*DB, error) {
 	}
 	if cfg.ConnMaxIdleTime > 0 {
 		sqlDB.SetConnMaxIdleTime(time.Duration(cfg.ConnMaxIdleTime) * time.Minute)
+	}
+
+	// A database from before repositories were keyed by id keeps its links
+	// keyed by the owner/repo path. Prepare that table for AutoMigrate: the
+	// id column is added nullable, because the old rows have no id yet
+	// (AutoMigrate would add it NOT NULL and fail on them), and the legacy
+	// column is made nullable, because new rows no longer write it. The
+	// Rails backfill task (bin/rails lfsd:backfill) then moves the old rows
+	// onto their ids and finalizes the column; until then every startup
+	// logs the reminder below. On a fresh database none of this exists.
+	migrator := gormDB.Migrator()
+	if migrator.HasColumn(repoObjectsTable, "repo_name") {
+		logger.InfoContext(ctx, "Repository links are still keyed by owner/repo path; run `bin/rails lfsd:backfill` in the Rails app")
+		if !migrator.HasColumn(repoObjectsTable, "repo_id") {
+			if err = gormDB.Exec(`ALTER TABLE repo_objects ADD COLUMN repo_id bigint`).Error; err != nil {
+				return nil, errors.Wrap(err, "add repo_id to legacy repo_objects")
+			}
+		}
+		if err = gormDB.Exec(`ALTER TABLE repo_objects ALTER COLUMN repo_name DROP NOT NULL`).Error; err != nil {
+			return nil, errors.Wrap(err, "relax legacy repo_name column")
+		}
 	}
 
 	logger.DebugContext(ctx, "Auto-migrating database tables")

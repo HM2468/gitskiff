@@ -23,11 +23,12 @@ import (
 // connection into a raw git-lfs-transfer stream.
 const upgradeProtocol = "git-lfs-transfer"
 
-// serveTransfer answers GET /internal/transfer/{owner}/{repo}?operation=
-// from ssh-gate. ssh-gate has already authorized the SSH user for the
-// operation (push_code for upload, download_code for download) and signed
-// the request with the internal token; lfsd then switches the connection to
-// the git-lfs-transfer protocol and ssh-gate pipes the SSH channel through.
+// serveTransfer answers GET /internal/transfer/{rid}?operation= from
+// ssh-gate. ssh-gate has already authorized the SSH user for the operation
+// (push_code for upload, download_code for download) against Rails, put
+// the repository id of that answer into the path and signed the request
+// with the internal token; lfsd then switches the connection to the
+// git-lfs-transfer protocol and ssh-gate pipes the SSH channel through.
 func serveTransfer(db *database.DB, backend storage.Backend, maxObjectSize int64) flamego.Handler {
 	return func(c flamego.Context, logger *logx.Logger) {
 		logger = logger.Scoped("transfer")
@@ -37,6 +38,11 @@ func serveTransfer(db *database.DB, backend storage.Backend, maxObjectSize int64
 		op := transfer.Operation(c.Query("operation"))
 		if op != transfer.OperationUpload && op != transfer.OperationDownload {
 			http.Error(w, `operation must be "upload" or "download"`, http.StatusBadRequest)
+			return
+		}
+		repoID, err := repoIDFromContext(c)
+		if err != nil {
+			http.Error(w, "invalid repository id", http.StatusBadRequest)
 			return
 		}
 		if !strings.EqualFold(req.Header.Get("Upgrade"), upgradeProtocol) {
@@ -63,8 +69,7 @@ func serveTransfer(db *database.DB, backend storage.Backend, maxObjectSize int64
 			return
 		}
 
-		repoName := repoNameFromContext(c)
-		store := &transferStore{db: db, backend: backend, maxObjectSize: maxObjectSize, repoName: repoName, logger: logger}
+		store := &transferStore{db: db, backend: backend, maxObjectSize: maxObjectSize, repoID: repoID, logger: logger}
 		// The hijacked request context is never canceled by the server, so
 		// the session runs until the client quits or the stream breaks.
 		// Reads go through rw.Reader, which may already hold buffered client
@@ -75,20 +80,20 @@ func serveTransfer(db *database.DB, backend storage.Backend, maxObjectSize int64
 			io.Writer
 		}{rw.Reader, conn}
 		if err := transfer.Serve(req.Context(), logger, stream, op, store); err != nil {
-			logger.WarnContext(req.Context(), "Transfer session ended with error", "repo", repoName, "operation", op, "error", err)
+			logger.WarnContext(req.Context(), "Transfer session ended with error", "repoID", repoID, "operation", op, "error", err)
 		}
 	}
 }
 
 // transferStore applies the same object rules as the HTTP batch API
-// (lfs.go) for one repository. With a presigning backend lfsd moves the
-// bytes to and from object storage itself, since SSH clients only talk to
-// lfsd.
+// (lfs.go) for one repository, the gitskiff repos.id ssh-gate authorized.
+// With a presigning backend lfsd moves the bytes to and from object
+// storage itself, since SSH clients only talk to lfsd.
 type transferStore struct {
 	db            *database.DB
 	backend       storage.Backend
 	maxObjectSize int64
-	repoName      string
+	repoID        int64
 	logger        *logx.Logger
 }
 
@@ -100,7 +105,7 @@ func (s *transferStore) Batch(ctx context.Context, op transfer.Operation, object
 
 	actions := make([]transfer.Action, len(objects))
 	if op == transfer.OperationDownload {
-		existing, err := s.db.GetRepoObjectsByOIDs(ctx, s.repoName, oids)
+		existing, err := s.db.GetRepoObjectsByOIDs(ctx, s.repoID, oids)
 		if err != nil {
 			return nil, errors.Wrap(err, "look up objects")
 		}
@@ -129,7 +134,7 @@ func (s *transferStore) Batch(ctx context.Context, op transfer.Operation, object
 			return nil, transfer.NewError(http.StatusRequestEntityTooLarge, "object %s size %d exceeds limit %d", o.OID, o.Size, s.maxObjectSize)
 		case ok && ptrx.Deref(obj.Size, -1) == o.Size:
 			// Cross-repo dedup, see serveBatch
-			if _, err := s.db.LinkObject(ctx, s.repoName, o.OID, o.Size, "ignored"); err != nil {
+			if _, err := s.db.LinkObject(ctx, s.repoID, o.OID, o.Size, "ignored"); err != nil {
 				return nil, errors.Wrapf(err, "link object %s", o.OID)
 			}
 			actions[i] = transfer.ActionNoop
@@ -185,7 +190,7 @@ func (s *transferStore) putProxy(ctx context.Context, backend storage.Proxier, o
 	if err != nil {
 		return errors.Wrap(err, "store object")
 	}
-	storedURI, err := s.db.LinkObject(ctx, s.repoName, oid, size, uri)
+	storedURI, err := s.db.LinkObject(ctx, s.repoID, oid, size, uri)
 	if err != nil {
 		return errors.Wrap(err, "link object")
 	}
@@ -242,7 +247,7 @@ func (s *transferStore) putPresign(ctx context.Context, backend storage.Presigne
 func (s *transferStore) Verify(ctx context.Context, oid string, size int64) error {
 	switch b := s.backend.(type) {
 	case storage.Proxier:
-		object, err := s.db.GetRepoObjectByOID(ctx, s.repoName, oid)
+		object, err := s.db.GetRepoObjectByOID(ctx, s.repoID, oid)
 		if errors.Is(err, database.ErrObjectNotFound) {
 			return transfer.NewError(http.StatusNotFound, "object does not exist")
 		}
@@ -268,7 +273,7 @@ func (s *transferStore) Verify(ctx context.Context, oid string, size int64) erro
 		if headSize != size {
 			return transfer.NewError(http.StatusUnprocessableEntity, "size mismatch")
 		}
-		storedURI, err := s.db.VerifyObject(ctx, s.repoName, oid, size, uri)
+		storedURI, err := s.db.VerifyObject(ctx, s.repoID, oid, size, uri)
 		if err != nil {
 			return errors.Wrap(err, "mark object verified")
 		}
@@ -284,7 +289,7 @@ func (s *transferStore) Verify(ctx context.Context, oid string, size int64) erro
 }
 
 func (s *transferStore) Get(ctx context.Context, oid string) (io.ReadCloser, int64, error) {
-	object, err := s.db.GetRepoObjectByOID(ctx, s.repoName, oid)
+	object, err := s.db.GetRepoObjectByOID(ctx, s.repoID, oid)
 	if errors.Is(err, database.ErrObjectNotFound) {
 		return nil, 0, transfer.NewError(http.StatusNotFound, "object does not exist")
 	}

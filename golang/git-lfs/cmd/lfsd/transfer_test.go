@@ -19,11 +19,11 @@ import (
 func TestServeTransferUpgradeAdvertisesCapabilities(t *testing.T) {
 	f := flamego.New()
 	f.Map(logx.NewNoopLogger())
-	f.Get("/internal/transfer/{owner}/{repo}", serveTransfer(nil, nil, 0))
+	f.Get("/internal/transfer/{rid}", serveTransfer(nil, nil, 0))
 	srv := httptest.NewServer(f)
 	defer srv.Close()
 
-	req, err := http.NewRequest(http.MethodGet, srv.URL+"/internal/transfer/owner/repo?operation=upload", nil)
+	req, err := http.NewRequest(http.MethodGet, srv.URL+"/internal/transfer/12?operation=upload", nil)
 	require.NoError(t, err)
 	req.Header.Set("Connection", "Upgrade")
 	req.Header.Set("Upgrade", upgradeProtocol)
@@ -54,12 +54,30 @@ func TestServeTransferUpgradeAdvertisesCapabilities(t *testing.T) {
 func TestServeTransferRequiresUpgrade(t *testing.T) {
 	f := flamego.New()
 	f.Map(logx.NewNoopLogger())
-	f.Get("/internal/transfer/{owner}/{repo}", serveTransfer(nil, nil, 0))
+	f.Get("/internal/transfer/{rid}", serveTransfer(nil, nil, 0))
 	srv := httptest.NewServer(f)
 	defer srv.Close()
 
-	resp, err := http.Get(srv.URL + "/internal/transfer/owner/repo?operation=upload")
+	resp, err := http.Get(srv.URL + "/internal/transfer/12?operation=upload")
 	require.NoError(t, err)
 	_ = resp.Body.Close()
 	assert.Equal(t, http.StatusUpgradeRequired, resp.StatusCode)
+}
+
+// The repository id ssh-gate put in the path identifies the repository;
+// anything but a positive integer is refused before the connection is
+// touched.
+func TestServeTransferRequiresRepositoryID(t *testing.T) {
+	f := flamego.New()
+	f.Map(logx.NewNoopLogger())
+	f.Get("/internal/transfer/{rid}", serveTransfer(nil, nil, 0))
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+
+	for _, rid := range []string{"owner", "0", "-1", "12x"} {
+		resp, err := http.Get(srv.URL + "/internal/transfer/" + rid + "?operation=upload")
+		require.NoError(t, err)
+		_ = resp.Body.Close()
+		assert.Equal(t, http.StatusBadRequest, resp.StatusCode, "rid %q", rid)
+	}
 }

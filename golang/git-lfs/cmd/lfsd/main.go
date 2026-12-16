@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -65,22 +66,32 @@ func main() {
 	signed := requireInternalSignature(config.Auth.InternalToken, nonceStore)
 	signedNoBody := requireInternalSignatureNoBody(config.Auth.InternalToken, nonceStore)
 
-	// Admin endpoints called by the gitskiff Rails app (repo settings pages).
-	f.Group("/admin/repos/{owner}/{repo}", func() {
+	// Admin endpoints called by the gitskiff Rails app: the repository's
+	// LFS files page, its deletion, and the backfill that moves links still
+	// keyed by an owner/repo path onto repository ids. A repository is
+	// named by its gitskiff repos.id, which no rename or transfer changes.
+	f.Group("/admin/repos/{rid}", func() {
 		f.Get("/objects", serveAdminRepoObjects(db))
 		f.Get("/objects/{oid}", serveAdminDownload(db, config.Storage))
+		f.Delete("/links", serveAdminUnlinkRepo(db))
 	}, signed)
+	f.Get("/admin/repo-links", signed, serveAdminRepoLinks(db))
+	f.Post("/admin/repo-links/backfill", signed, serveAdminBackfill(db))
+	f.Post("/admin/repo-links/finalize", signed, serveAdminFinalize(db))
 
-	// git-lfs-transfer sessions bridged by ssh-gate for SSH remotes.
-	f.Get("/internal/transfer/{owner}/{repo}",
+	// git-lfs-transfer sessions bridged by ssh-gate for SSH remotes; the
+	// repository id is the one ssh-gate authorized the session for.
+	f.Get("/internal/transfer/{rid}",
 		signed,
 		serveTransfer(db, config.Storage, config.Server.MaxObjectSize),
 	)
 
 	// LFS Batch API, proxied by http-gate after it authorized the client
-	// against Rails. Object bodies are streamed, so their signature leaves
-	// the body out (integrity comes from the oid and size).
-	f.Group("/{owner}/{repo}/info/lfs/objects", func() {
+	// against Rails: the repository id http-gate authorized comes first;
+	// the owner/repo path after it is the client's own URL, kept only for
+	// the hrefs. Object bodies are streamed, so their signature leaves the
+	// body out (integrity comes from the oid and size).
+	f.Group("/internal/repos/{rid}/{owner}/{repo}/info/lfs/objects", func() {
 		f.Post("/batch", signed, serveBatch(db, config.Server.ExternalURL, config.Server.MaxObjectSize))
 		f.Get("/{oid}", signedNoBody, serveDownload(db, config.Storage))
 		f.Put("/{oid}", signedNoBody, serveUpload(db, config.Storage, config.Server.MaxObjectSize))
@@ -165,9 +176,23 @@ func checkStorage(ctx context.Context, logger *logx.Logger, backend storage.Back
 	}
 }
 
-// repoNameFromContext builds the canonical "owner/name" repo path, stripping
-// the optional ".git" suffix git clients send.
-func repoNameFromContext(c flamego.Context) string {
+// repoIDFromContext reads the repository id from the {rid} route parameter:
+// the gitskiff repos.id that http-gate, ssh-gate or Rails put there once
+// they had authorized the request. It is the repository's one identity
+// here; the error says the value is not a positive integer.
+func repoIDFromContext(c flamego.Context) (int64, error) {
+	id, err := strconv.ParseInt(c.Param("rid"), 10, 64)
+	if err != nil || id <= 0 {
+		return 0, errors.Newf("invalid repository id %q", c.Param("rid"))
+	}
+	return id, nil
+}
+
+// hrefPathFromContext builds the canonical lowercase "owner/repo" path of
+// the request, stripping the optional ".git" suffix git clients send. It
+// goes into the hrefs of a batch response, which the client resolves
+// against its own remote URL; it never identifies the repository.
+func hrefPathFromContext(c flamego.Context) string {
 	repo := strings.TrimSuffix(c.Param("repo"), ".git")
 	return strings.ToLower(c.Param("owner") + "/" + repo)
 }

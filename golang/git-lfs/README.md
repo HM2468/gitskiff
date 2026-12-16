@@ -34,7 +34,10 @@ GitSkiff customizations on top of the upstream base:
   endpoint requires the internal HMAC signature
 - Pure-SSH transfer (`git-lfs-transfer`, git-lfs 3.0+) served over an
   HMAC-signed HTTP Upgrade from ssh-gate (`internal/transfer`)
-- HMAC-signed admin API for listing LFS objects (Rails admin pages)
+- HMAC-signed admin API for listing LFS objects (Rails LFS files page),
+  unlinking a deleted repository and backfilling legacy links
+- Repositories are keyed by the gitskiff `repos.id`, never by the
+  owner/repo path a client uses — a rename or transfer changes nothing
 - Database, janitor and storage backends (filesystem / S3 presign) adjusted
   for GitSkiff
 - Config reworked (`config/lfsd.dev.ini.tmpl`, new defaults in
@@ -54,17 +57,20 @@ git client (git-lfs)
   HTTP  http://gitskiff.test/<owner>/<repo>.git/info/lfs  (Basic: username + PAT/password)
         -> nginx location /info/lfs/ -> http-gate
         -> http-gate: credentials authorized like push / clone (POST /api/v1/internal/authorize/access;
-           batch: by its operation, PUT object / verify: push, GET object: clone)
-        -> same request, HMAC-signed, -> lfsd :3356
+           batch: by its operation, PUT object / verify: push, GET object: clone);
+           the answer carries the repository id (rid)
+        -> /internal/repos/<rid><original path>, HMAC-signed, -> lfsd :3356
   SSH   ssh git@host git-lfs-transfer <owner>/<repo> upload|download
         -> ssh-gate: key authorized like push / clone (POST /api/v1/internal/authorize/access)
-        -> HMAC-signed GET /internal/transfer/<owner>/<repo>?operation=, Upgrade: git-lfs-transfer
+        -> HMAC-signed GET /internal/transfer/<rid>?operation=, Upgrade: git-lfs-transfer
         -> lfsd speaks git-lfs-transfer over the upgraded stream
         v
 lfsd    auth: the internal HMAC signature only (X-Internal-* headers, Redis nonce
               store); batch / verify signatures cover the body, object
               PUT / GET ones don't (streamed; the oid and size pin the content)
-        meta: PostgreSQL (objects, repo_objects; global SHA-256 dedup)
+        repo: the gitskiff repos.id in the signed path ({rid}); the owner/repo
+              path after it is the client's own and only builds the hrefs
+        meta: PostgreSQL (objects, repo_objects keyed by repo_id; global SHA-256 dedup)
         data: filesystem or S3 presign
         janitor: sweeps orphaned and unreferenced objects every 30min
 ```
@@ -73,16 +79,39 @@ lfsd    auth: the internal HMAC signature only (X-Internal-* headers, Redis nonc
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| POST | `/{owner}/{repo}/info/lfs/objects/batch` | Batch API (upload/download planning), via http-gate |
-| GET | `/{owner}/{repo}/info/lfs/objects/{oid}` | Download (proxied or 307 presigned), via http-gate |
-| PUT | `/{owner}/{repo}/info/lfs/objects/{oid}` | Upload (proxied or 307 presigned), via http-gate |
-| POST | `/{owner}/{repo}/info/lfs/objects/verify` | Verify a presigned upload landed, via http-gate |
-| GET | `/internal/transfer/{owner}/{repo}?operation=upload\|download` | git-lfs-transfer session for ssh-gate (HTTP Upgrade) |
-| GET | `/admin/repos/{owner}/{repo}/objects[/{oid}]` | Object list / download for the Rails LFS files page; the download takes `?filename=` and answers an attachment saved under that name (streamed, or 307 to a presigned URL carrying the disposition) |
+| POST | `/internal/repos/{rid}/{owner}/{repo}/info/lfs/objects/batch` | Batch API (upload/download planning), via http-gate |
+| GET | `/internal/repos/{rid}/{owner}/{repo}/info/lfs/objects/{oid}` | Download (proxied or 307 presigned), via http-gate |
+| PUT | `/internal/repos/{rid}/{owner}/{repo}/info/lfs/objects/{oid}` | Upload (proxied or 307 presigned), via http-gate |
+| POST | `/internal/repos/{rid}/{owner}/{repo}/info/lfs/objects/verify` | Verify a presigned upload landed, via http-gate |
+| GET | `/internal/transfer/{rid}?operation=upload\|download` | git-lfs-transfer session for ssh-gate (HTTP Upgrade) |
+| GET | `/admin/repos/{rid}/objects[/{oid}]` | Object list / download for the Rails LFS files page; the download takes `?filename=` and answers an attachment saved under that name (streamed, or 307 to a presigned URL carrying the disposition) |
+| DELETE | `/admin/repos/{rid}/links` | Remove every link of a repository Rails deletes → `{"unlinked": N}`; the janitor then deletes the objects no other repository has |
+| GET | `/admin/repo-links` | State of the legacy-link backfill → `{"legacy_column", "legacy_links", "unresolved": [{"repo_name", "links"}], "repos": [{"repo_id", "links"}]}` |
+| POST | `/admin/repo-links/backfill` | Body `{"map": {"owner/repo": rid}}`: move the legacy links of each name onto its id in one transaction → `{"moved", "duplicates", "recounted", "unresolved"}`; 400 on an empty name or an id ≤ 0, `{"skipped": true, "reason": "no legacy column"}` once finalized |
+| POST | `/admin/repo-links/finalize` | Once no link lacks an id: make `repo_id` NOT NULL and drop the legacy column → `{"dropped": true}`; 409 with `{"remaining": N}` while links remain |
 | GET | `/healthz` | Health check (DB ping), the only unsigned endpoint |
 
-Every endpoint but `/healthz` rejects requests without a valid internal
-signature (401), so lfsd must not be exposed to clients directly.
+`{rid}` is the gitskiff `repos.id` the caller put there after authorizing
+the request (http-gate and ssh-gate from the Rails authorize answer, Rails
+itself on the admin endpoints); a value that is not a positive integer is
+answered 400. Every endpoint but `/healthz` rejects requests without a
+valid internal signature (401), so lfsd must not be exposed to clients
+directly.
+
+## Repository identity and the legacy backfill
+
+Links between objects and repositories (`repo_objects.repo_id`) are keyed
+by the gitskiff `repos.id`, so a team or repository rename, a namespace
+change or a transfer needs no synchronization here. Databases created
+before that (`repo_objects.repo_name`, an owner/repo path) are prepared at
+startup: `repo_id` is added nullable and `repo_name` is made nullable, so
+new links can be written while the old ones wait. The Rails task
+`bin/rails lfsd:backfill` then reads `/admin/repo-links`, moves the legacy
+links of each name onto its repository id (`/admin/repo-links/backfill`,
+in place and in one transaction so no object passes through
+`repo_count = 0` between statements — the janitor deletes such objects on
+sight) and finally drops the legacy column (`/admin/repo-links/finalize`).
+Until then every startup logs a reminder.
 
 Locks API is not implemented (over SSH, `list-lock` answers an empty list
 and `lock` / `unlock` answer 501).
@@ -127,5 +156,17 @@ rejected by the storage itself.
 ## Rails contract
 
 lfsd calls nothing on Rails. Rails calls lfsd's signed `/admin` endpoints
-(`Repos::LfsObjectsService`) for the repository LFS settings page; client
-authorization happens in the gates through `POST /api/v1/internal/authorize/access`.
+(`Lfsd::Client`: the LFS files page through `Repos::LfsObjectsService`, the
+backfill through `bin/rails lfsd:backfill`, repository deletion through
+`Lfsd::UnlinkRepoJob`), naming repositories by `repos.id`; client
+authorization happens in the gates through
+`POST /api/v1/internal/authorize/access`, whose answer carries the
+repository id the gates put into the signed path.
+
+The database tests under `internal/database/` drop and recreate the tables
+of the database named by `LFSD_TEST_DSN` (a keyword/value DSN whose
+`dbname` must contain `test`) and are skipped without it:
+
+```bash
+LFSD_TEST_DSN='host=127.0.0.1 port=5432 user=postgres password=... dbname=lfsd_test sslmode=disable' make test
+```

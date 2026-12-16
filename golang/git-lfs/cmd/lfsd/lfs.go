@@ -116,7 +116,12 @@ func serveBatch(db *database.DB, externalURL string, maxObjectSize int64) flameg
 			}
 		}
 
-		repoName := repoNameFromContext(c)
+		repoID, err := repoIDFromContext(c)
+		if err != nil {
+			writeLFSError(c.ResponseWriter(), http.StatusBadRequest, "invalid repository id")
+			return
+		}
+		hrefPath := hrefPathFromContext(c)
 
 		var authHeader map[string]string
 		if authz := c.Request().Header.Get("Authorization"); authz != "" {
@@ -128,13 +133,10 @@ func serveBatch(db *database.DB, externalURL string, maxObjectSize int64) flameg
 			oids[i] = o.OID
 		}
 
-		var (
-			existing map[string]database.Object
-			err      error
-		)
+		var existing map[string]database.Object
 		switch req.Operation {
 		case operationDownload:
-			existing, err = db.GetRepoObjectsByOIDs(ctx, repoName, oids)
+			existing, err = db.GetRepoObjectsByOIDs(ctx, repoID, oids)
 		case operationUpload:
 			existing, err = db.GetObjectsByOIDs(ctx, oids)
 		}
@@ -161,7 +163,7 @@ func serveBatch(db *database.DB, externalURL string, maxObjectSize int64) flameg
 					respObj.Error = &batchObjectError{Code: http.StatusUnprocessableEntity, Message: "OID exists with different size"}
 				default:
 					respObj.Actions = map[string]batchAction{
-						"download": {Href: objectHref(externalURL, repoName, in.OID), Header: authHeader},
+						"download": {Href: objectHref(externalURL, hrefPath, in.OID), Header: authHeader},
 					}
 				}
 			case operationUpload:
@@ -176,7 +178,7 @@ func serveBatch(db *database.DB, externalURL string, maxObjectSize int64) flameg
 					// the calling repo is linked so future downloads succeed.
 					// COALESCE in LinkObject's upsert preserves the existing
 					// object_uri, so the placeholder is never written.
-					if _, err := db.LinkObject(ctx, repoName, in.OID, in.Size, "ignored"); err != nil {
+					if _, err := db.LinkObject(ctx, repoID, in.OID, in.Size, "ignored"); err != nil {
 						logger.ErrorContext(ctx, "Failed to link repo to existing object", "oid", in.OID, "error", err)
 						respObj.Error = &batchObjectError{Code: http.StatusInternalServerError, Message: "failed to link object to repo"}
 					}
@@ -192,8 +194,8 @@ func serveBatch(db *database.DB, externalURL string, maxObjectSize int64) flameg
 					maps.Copy(uploadHeader, authHeader)
 					uploadHeader["x-amz-checksum-sha256"] = base64.StdEncoding.EncodeToString(rawOID)
 					respObj.Actions = map[string]batchAction{
-						"upload": {Href: objectHref(externalURL, repoName, in.OID), Header: uploadHeader},
-						"verify": {Href: verifyHref(externalURL, repoName), Header: authHeader},
+						"upload": {Href: objectHref(externalURL, hrefPath, in.OID), Header: uploadHeader},
+						"verify": {Href: verifyHref(externalURL, hrefPath), Header: authHeader},
 					}
 				}
 			}
@@ -228,9 +230,15 @@ func serveUpload(db *database.DB, backend storage.Backend, maxObjectSize int64) 
 			return
 		}
 
+		repoID, err := repoIDFromContext(c)
+		if err != nil {
+			writeLFSError(c.ResponseWriter(), http.StatusBadRequest, "invalid repository id")
+			return
+		}
+
 		switch b := backend.(type) {
 		case storage.Proxier:
-			serveUploadProxy(c, logger, db, b, oid, size)
+			serveUploadProxy(c, logger, db, b, oid, size, repoID)
 		case storage.Presigner:
 			serveUploadPresign(c, logger, db, b, oid, size)
 		default:
@@ -240,7 +248,7 @@ func serveUpload(db *database.DB, backend storage.Backend, maxObjectSize int64) 
 	}
 }
 
-func serveUploadProxy(c flamego.Context, logger *logx.Logger, db *database.DB, backend storage.Proxier, oid string, size int64) {
+func serveUploadProxy(c flamego.Context, logger *logx.Logger, db *database.DB, backend storage.Proxier, oid string, size, repoID int64) {
 	ctx := c.Request().Context()
 
 	body := c.Request().Body().ReadCloser()
@@ -264,8 +272,7 @@ func serveUploadProxy(c flamego.Context, logger *logx.Logger, db *database.DB, b
 		return
 	}
 
-	repoName := repoNameFromContext(c)
-	storedURI, err := db.LinkObject(ctx, repoName, oid, size, uri)
+	storedURI, err := db.LinkObject(ctx, repoID, oid, size, uri)
 	if err != nil {
 		logger.ErrorContext(ctx, "Failed to link object", "oid", oid, "error", err)
 		writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
@@ -336,8 +343,12 @@ func serveDownloadObject(c flamego.Context, logger *logx.Logger, db *database.DB
 		return
 	}
 
-	repoName := repoNameFromContext(c)
-	object, err := db.GetRepoObjectByOID(ctx, repoName, oid)
+	repoID, err := repoIDFromContext(c)
+	if err != nil {
+		writeLFSError(c.ResponseWriter(), http.StatusBadRequest, "invalid repository id")
+		return
+	}
+	object, err := db.GetRepoObjectByOID(ctx, repoID, oid)
 	if err != nil {
 		if errors.Is(err, database.ErrObjectNotFound) {
 			writeLFSError(c.ResponseWriter(), http.StatusNotFound, "object does not exist")
@@ -436,11 +447,17 @@ func serveVerify(db *database.DB, backend storage.Backend) flamego.Handler {
 			return
 		}
 
+		repoID, err := repoIDFromContext(c)
+		if err != nil {
+			writeLFSError(c.ResponseWriter(), http.StatusBadRequest, "invalid repository id")
+			return
+		}
+
 		switch b := backend.(type) {
 		case storage.Proxier:
-			serveVerifyProxy(c, logger, db, req)
+			serveVerifyProxy(c, logger, db, req, repoID)
 		case storage.Presigner:
-			serveVerifyPresign(c, logger, db, b, req)
+			serveVerifyPresign(c, logger, db, b, req, repoID)
 		default:
 			logger.ErrorContext(ctx, "Storage backend does not implement a known transfer mode", "type", fmt.Sprintf("%T", backend))
 			writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
@@ -448,11 +465,10 @@ func serveVerify(db *database.DB, backend storage.Backend) flamego.Handler {
 	}
 }
 
-func serveVerifyProxy(c flamego.Context, logger *logx.Logger, db *database.DB, req verifyRequest) {
+func serveVerifyProxy(c flamego.Context, logger *logx.Logger, db *database.DB, req verifyRequest, repoID int64) {
 	ctx := c.Request().Context()
 
-	repoName := repoNameFromContext(c)
-	object, err := db.GetRepoObjectByOID(ctx, repoName, req.OID)
+	object, err := db.GetRepoObjectByOID(ctx, repoID, req.OID)
 	if err != nil {
 		if errors.Is(err, database.ErrObjectNotFound) {
 			writeLFSError(c.ResponseWriter(), http.StatusNotFound, "object does not exist")
@@ -470,7 +486,7 @@ func serveVerifyProxy(c flamego.Context, logger *logx.Logger, db *database.DB, r
 	c.ResponseWriter().WriteHeader(http.StatusNoContent)
 }
 
-func serveVerifyPresign(c flamego.Context, logger *logx.Logger, db *database.DB, backend storage.Presigner, req verifyRequest) {
+func serveVerifyPresign(c flamego.Context, logger *logx.Logger, db *database.DB, backend storage.Presigner, req verifyRequest, repoID int64) {
 	ctx := c.Request().Context()
 
 	uri := backend.URI(req.OID)
@@ -496,8 +512,7 @@ func serveVerifyPresign(c flamego.Context, logger *logx.Logger, db *database.DB,
 		return
 	}
 
-	repoName := repoNameFromContext(c)
-	storedURI, err := db.VerifyObject(ctx, repoName, req.OID, req.Size, uri)
+	storedURI, err := db.VerifyObject(ctx, repoID, req.OID, req.Size, uri)
 	if err != nil {
 		logger.ErrorContext(ctx, "Failed to mark object verified", "oid", req.OID, "error", err)
 		writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
@@ -512,12 +527,15 @@ func serveVerifyPresign(c flamego.Context, logger *logx.Logger, db *database.DB,
 	c.ResponseWriter().WriteHeader(http.StatusNoContent)
 }
 
-func objectHref(externalURL, repoName, oid string) string {
-	return fmt.Sprintf("%s/%s/info/lfs/objects/%s", externalURL, repoName, oid)
+// objectHref and verifyHref build the hrefs of a batch response from the
+// client's own owner/repo path (hrefPath): the client resolves them against
+// its remote, and http-gate authorizes that request as a fresh one.
+func objectHref(externalURL, hrefPath, oid string) string {
+	return fmt.Sprintf("%s/%s/info/lfs/objects/%s", externalURL, hrefPath, oid)
 }
 
-func verifyHref(externalURL, repoName string) string {
-	return fmt.Sprintf("%s/%s/info/lfs/objects/verify", externalURL, repoName)
+func verifyHref(externalURL, hrefPath string) string {
+	return fmt.Sprintf("%s/%s/info/lfs/objects/verify", externalURL, hrefPath)
 }
 
 // writeLFSError writes an error response in the format required by the LFS
