@@ -406,6 +406,7 @@ class Repo < ActiveRecord::Base
       repo_record_path_history
     elsif transaction_include_any_action?([ :destroy ])
       Git::ApiJob.perform_later('delete_events_by_repo', id, Time.current.to_s)
+      Lfsd::UnlinkRepoJob.perform_later(id)
     elsif transaction_include_any_action?([ :create ])
       repo_create_statistics
     end

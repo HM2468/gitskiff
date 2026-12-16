@@ -19,7 +19,7 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     @lfs_repo ||= IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-git-repo', user: administrator)
   end
 
-  # Sizes as the settings page renders them
+  # Sizes as the LFS files page renders them
   def human_size(bytes) = ActiveSupport::NumberHelper.number_to_human_size(bytes, strip_insignificant_zeros: true)
 
   def with_private_key(comment)
@@ -64,13 +64,13 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     assert MinioClient.new.object_exists?("#{Gitskiff.config.minio.buckets['lfs']}/#{oid}")
 
     sign_in administrator
-    get "/#{lfs_repo.path_with_namespace}/settings/lfs_files"
+    get "/#{lfs_repo.path_with_namespace}/lfs_files"
     assert_response :success
     assert_includes response.body, oid
     assert_includes response.body, 'assets/data.bin'
 
     sign_in lfs_user
-    get "/#{lfs_repo.path_with_namespace}/settings/lfs_files"
+    get "/#{lfs_repo.path_with_namespace}/lfs_files"
     assert_response :forbidden
 
     second_repo = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-dedup-repo', user: lfs_user)
@@ -224,9 +224,9 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     end
   end
 
-  # The settings page joins lfsd's object list with the branches that still
+  # The LFS files page joins lfsd's object list with the branches that still
   # reference each object: badges per branch, sizes and the header total
-  def test_settings_page_lists_objects_with_their_paths_branches_and_sizes
+  def test_lfs_files_page_lists_objects_with_their_paths_branches_and_sizes
     repo = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-branches-repo', user: administrator)
     shared, feature_only, orphan = [ 2048, 3072, 1024 ].map { |size| SecureRandom.random_bytes(size) }
     oids = [ shared, feature_only, orphan ].map { |bytes| Digest::SHA256.hexdigest(bytes) }
@@ -243,11 +243,11 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     git_push(work, feature)
 
     sign_in administrator
-    get "/#{repo.path_with_namespace}/settings/lfs_files"
+    get "/#{repo.path_with_namespace}/lfs_files"
     assert_response :success
     page = Nokogiri::HTML(response.body)
     assert_includes page.text, human_size(6144)
-    assert_includes page.text, I18n.t('repos.settings.lfs_files.total_objects', count: 3)
+    assert_includes page.text, I18n.t('repos.lfs_files.total_objects', count: 3)
 
     row = ->(oid) { page.at_css("code[title='#{oid}']")&.ancestors('div.group')&.first or flunk("no row for #{oid}") }
     paths = ->(oid) { row.(oid).css('div[title]').map { |div| div['title'] } }
@@ -262,14 +262,14 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     assert_includes row.(oids[1]).text, human_size(3072)
 
     assert_empty badges.(oids[2])
-    assert_includes row.(oids[2]).text, I18n.t('repos.settings.lfs_files.path_not_on_branch')
+    assert_includes row.(oids[2]).text, I18n.t('repos.lfs_files.path_not_on_branch')
 
     sign_in lfs_user
-    get "/#{repo.path_with_namespace}/settings/lfs_files"
+    get "/#{repo.path_with_namespace}/lfs_files"
     assert_response :forbidden
   end
 
-  def test_settings_and_web_download_report_lfsd_outage_without_server_error
+  def test_lfs_files_page_and_web_download_report_lfsd_outage_without_server_error
     repo = lfs_repo
     unavailable = Object.new
     def unavailable.list(**)
@@ -282,14 +282,77 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     sign_in administrator
     stub_singleton_method(Repos::LfsObjectsService, :new) { |_repo| unavailable }
     begin
-      get "/#{repo.path_with_namespace}/settings/lfs_files"
+      get "/#{repo.path_with_namespace}/lfs_files"
       assert_response :success
-      assert_includes response.body, I18n.t('repos.settings.lfs_files.server_unavailable')
+      assert_includes response.body, I18n.t('repos.lfs_files.server_unavailable')
 
       get "/#{repo.path_with_namespace}/lfs/#{'a' * 64}/download"
       assert_response :bad_gateway
     ensure
       restore_singleton_method(Repos::LfsObjectsService, :new)
     end
+  end
+
+  # lfsd keys its links by repos.id: neither a team nor a repository rename
+  # changes what the list and a clone hand out. (Keyed by the owner/repo path,
+  # a renamed team orphaned every object of its repositories.)
+  def test_team_and_repository_renames_keep_the_objects_listed_and_downloadable
+    repo = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-rename-repo', user: administrator)
+    original = SecureRandom.random_bytes(4096)
+    oid = Digest::SHA256.hexdigest(original)
+    work = git_clone(repo, user: lfs_user, token: token_for(lfs_user, 'repo:write'))
+    git_lfs_track(work, '*.bin')
+    git_commit(work, message: 'itest lfs before the renames', files: { 'assets/rename.bin' => original })
+    git_push(work)
+    oids = -> { Repos::LfsObjectsService.new(repo.reload).list.fetch('objects').map { |object| object['oid'] } }
+    assert_equal [ oid ], oids.call
+
+    sign_in administrator
+    new_team_path = "#{lfs_team.path}-moved"
+    put "/#{lfs_team.path}/settings/update_path", params: { path: new_team_path }
+    assert_redirected_to "/#{new_team_path}/settings"
+
+    new_repo_path = 'itest-lfs-renamed-repo'
+    patch "/#{new_team_path}/#{repo.path}/settings/basic", params: { repo: { path: new_repo_path } }
+    assert_response :redirect
+    assert_equal "#{new_team_path}/#{new_repo_path}", repo.reload.path_with_namespace
+    assert_equal [ oid ], oids.call
+
+    get "/#{repo.path_with_namespace}/lfs_files"
+    assert_response :success
+    assert_includes response.body, oid
+
+    clone_dir = Dir.mktmpdir('gitskiff-itest-lfs-renamed-clone-')
+    (@working_copy_dirs ||= []) << clone_dir
+    cloned = run_git('clone', '--quiet', git_url(repo, user: lfs_user, token: token_for(lfs_user, 'repo:read')), clone_dir,
+                     env: { 'GIT_LFS_SKIP_SMUDGE' => '1' })
+    assert cloned.success?, "git clone failed:\n#{cloned.output}"
+    download = IntegrationTests::GitClient::WorkingCopy.new(dir: clone_dir, repo:, user: lfs_user)
+    git!(download, 'lfs', 'install', '--local')
+    git_lfs_pull(download)
+    assert_equal original, File.binread(File.join(clone_dir, 'assets/rename.bin'))
+  end
+
+  # Deleting a repository unlinks its objects in lfsd (Lfsd::UnlinkRepoJob);
+  # an object another repository still has stays
+  def test_deleting_a_repository_unlinks_its_objects_only
+    repo = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-destroy-repo', user: administrator)
+    keeper = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-keeper-repo', user: administrator)
+    original = SecureRandom.random_bytes(2048)
+    oid = Digest::SHA256.hexdigest(original)
+    [ repo, keeper ].each do |target|
+      work = git_clone(target, user: lfs_user, token: token_for(lfs_user, 'repo:write'))
+      git_lfs_track(work, '*.bin')
+      git_commit(work, message: 'itest lfs shared before destroy', files: { 'assets/shared.bin' => original })
+      git_push(work)
+    end
+    links = -> { Lfsd::Client.new.repo_links.fetch('repos').to_h { |entry| [ entry['repo_id'], entry['links'] ] } }
+    assert_equal({ repo.id => 1, keeper.id => 1 }, links.call.slice(repo.id, keeper.id))
+
+    result = Repos::DestroyService.new(repo, administrator).call
+    assert result.success?, result.message
+    assert_equal 0, links.call.fetch(repo.id, 0)
+    assert_equal 1, links.call.fetch(keeper.id)
+    assert_equal [ oid ], Repos::LfsObjectsService.new(keeper).list.fetch('objects').map { |object| object['oid'] }
   end
 end

@@ -183,6 +183,9 @@ module IntegrationPlan
           serializers/webhooks/v1/payload_test.rb
           lib/markdown/sanitizer_test.rb
           services/repos/import_service_test.rb
+          services/lfsd/client_test.rb
+          services/lfsd/backfill_service_test.rb
+          jobs/lfsd/unlink_repo_job_test.rb
           integration/api/v2/users_test.rb
           integration/accounts/keys_test.rb
           integration/accounts/auth_test.rb

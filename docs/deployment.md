@@ -385,6 +385,27 @@ Compare the existing `config.yml` with the new template, including the Rails
 `GITSKIFF_SSH_PORT: *ssh_port` mapping. Old operator files do not gain new
 environment mappings automatically.
 
+#### LFS links keyed by repository id (this release)
+
+lfsd used to key its object links by the `owner/repo` path, so a renamed
+team or repository orphaned its LFS objects. They are keyed by the gitskiff
+repository id now: the rails, git-gate and lfsd images of one build share
+`GITSKIFF_REVISION` and must be shipped together (an old gate forwards
+without the id in the signed path and the new lfsd answers `404`). lfsd
+prepares its table at startup and logs a reminder; nothing else happens by
+itself. Once the stack is up, run the backfill once in the Rails container:
+
+```bash
+docker/compose.sh prod exec -e DRY_RUN=1 rails bin/rails lfsd:backfill  # prints the plan, changes nothing
+docker/compose.sh prod exec rails bin/rails lfsd:backfill               # moves every name that still resolves to a repository
+docker/compose.sh prod exec -e LFS_BACKFILL_MAP=old-team/repo=<repos.id> rails bin/rails lfsd:backfill  # names a rename left unresolvable
+docker/compose.sh prod exec -e FINALIZE=1 rails bin/rails lfsd:backfill # drops the legacy column
+```
+
+The task is idempotent and reports repository ids that no longer exist
+(`PRUNE=1` removes their links); a fresh installation has nothing to migrate.
+Until `FINALIZE=1` succeeded, lfsd logs the reminder at every start.
+
 ### Persistent data
 
 Every persistent mount is a bind mount of a directory under `DATA_DIR`. There

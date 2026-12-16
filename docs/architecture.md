@@ -94,7 +94,7 @@ to `ssh-gate`. `lfsd` has no public route: only the gates and Rails reach it.
 | `http-gate` / `ssh-gate` | `golang/git-gate` | Git protocol gateways: authenticate and authorize each request through Rails, then stream `upload-pack` / `receive-pack` to Gitaly over gRPC; they also authorize Git LFS and forward it to lfsd (`http-gate`: the Batch API; `ssh-gate`: `git-lfs-transfer`, git-lfs 3.0+) |
 | Gitaly                   | `golang/gitaly`   | Git RPC server; owns repository storage and runs Git operations and the server-side hook lifecycle. |
 | pushguard hooks          | `golang/git-hook` | Custom authorization and read-only path checks; compatibility post-receive only drains stdin. Gitaly sends complete push changes to Rails, which owns receipts and ActiveJob delivery. |
-| `lfsd`                   | `golang/git-lfs`  | Git LFS batch / transfer API; metadata in PostgreSQL, objects on the filesystem or S3; trusts only HMAC-signed requests from the gates and Rails, never authorizes clients itself |
+| `lfsd`                   | `golang/git-lfs`  | Git LFS batch / transfer API; metadata in PostgreSQL (object links keyed by the gitskiff `repos.id`), objects on the filesystem or S3; trusts only HMAC-signed requests from the gates and Rails, never authorizes clients itself |
 | `gitskiff-mcp`           | `golang/mcp`      | MCP server for AI agents; an OAuth resource server; every tool call becomes a Rails `/api/v2` request on the user's behalf                                                                               |
 
 In the Docker deployment, Rails, Sidekiq, Gitaly and the gates run in one
@@ -128,9 +128,9 @@ authority for who may do what; no Go service keeps its own permission data.
 | AI agent → MCP | OAuth 2.1 access token bound to the MCP resource (RFC 8707) | Rails `POST /api/v1/internal/oauth/introspect` (cached in Redis), then `aud` and tool scopes |
 | MCP → Rails API v2 | short-lived API token from `POST /api/v1/internal/oauth/exchange` (RFC 8693, cached in memory) | same as any API v2 client: token scopes, then Pundit as the user; v2 never accepts MCP-audience tokens |
 | http-gate / ssh-gate / MCP / Gitaly / hooks → Rails `/api/v1/internal/*` | internal HMAC signature | signature, timestamp and nonce (`Api::V1::Internal::BaseController`) |
-| http-gate → lfsd (LFS Batch API) | internal HMAC signature | signature only — the gate already authorized the user |
-| ssh-gate → lfsd (`GET /internal/transfer`, HTTP Upgrade) | internal HMAC signature | signature only, then the connection switches to `git-lfs-transfer` |
-| Rails → lfsd (`/admin/repos/...`, LFS files page) | internal HMAC signature | signature only — Rails checked repository read access |
+| http-gate → lfsd (LFS Batch API under `/internal/repos/<repos.id>/…`) | internal HMAC signature | signature only — the gate already authorized the user; the repository id in the signed path is how lfsd is told the repository |
+| ssh-gate → lfsd (`GET /internal/transfer/<repos.id>`, HTTP Upgrade) | internal HMAC signature | signature only, then the connection switches to `git-lfs-transfer` |
+| Rails → lfsd (`/admin/repos/<repos.id>/...`: LFS files page, object download, unlinking on repository deletion; `/admin/repo-links…`: the legacy backfill) | internal HMAC signature | signature only — Rails checked repository read access |
 | MCP → Rails `/api/v2` | the user's MCP token **plus** the internal HMAC signature | both: an MCP token is refused on `/api/v2` without the signature, so a leaked one is useless outside MCP |
 | Rails / gates / Sidekiq → Gitaly | Gitaly v2 auth token (HMAC over a timestamp, same secret) | token validity and age |
 | Git client → object storage (S3 / MinIO) | pre-signed URL handed out by lfsd in the batch response (or a 307) | the URL signature and expiry, nothing else |
@@ -159,6 +159,11 @@ X-Internal-Signature: hex HMAC-SHA256(secret,
   the storage, via `x-amz-checksum-sha256`) checks.
 - Only `/healthz` on lfsd is unsigned. Anything that reaches lfsd without
   going through a gate (or Rails) gets `401`.
+- A repository is named to lfsd by its `repos.id`, in the signed path
+  (`/internal/repos/<rid>/…`, `/internal/transfer/<rid>`), and lfsd keys its
+  object links by that id: neither a team or repository rename nor a
+  transfer changes what the LFS files page lists or a clone hands out.
+  Deleting a repository unlinks its objects (`Lfsd::UnlinkRepoJob`).
 
 ### Why the gates authorize and the backends do not
 

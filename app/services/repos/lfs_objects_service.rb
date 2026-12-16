@@ -2,15 +2,16 @@
 
 module Repos
   # Serves the repository's "LFS files" page (LfsFilesController, a code
-  # page): object list from the lfsd admin API merged with file paths
-  # resolved from the git pointer blobs on each local branch.
+  # page): object list from the lfsd admin API — the repository named by
+  # its id — merged with file paths resolved from the git pointer blobs on
+  # each local branch.
   class LfsObjectsService
     POINTER_BATCH = 100
     # Only the most recently updated branches are scanned — full-tree pointer
     # resolution is O(branches × tree size), so stale branches are skipped.
     MAX_SCANNED_BRANCHES = 50
 
-    LfsServerUnavailable = Class.new(StandardError)
+    LfsServerUnavailable = Lfsd::LfsServerUnavailable
 
     def initialize(repo)
       @repo = repo
@@ -19,16 +20,7 @@ module Repos
     # One page of LFS objects stored for the repo.
     # Returns { 'total' =>, 'total_size' =>, 'objects' => [{oid, size, created_at}] }.
     def list(page: 1, per_page: 25)
-      query = { limit: per_page, offset: [ (page.to_i - 1) * per_page, 0 ].max }
-      path = "/admin/repos/#{@repo.path_with_namespace.downcase}/objects?#{query.to_query}"
-      response = Gitskiff::HttpRequest.request(
-        :get, "#{admin_url}#{path}", headers: signed_headers(method: :get, path:), timeout: 5
-      )
-      raise LfsServerUnavailable, "HTTP #{response.code}" unless response.success?
-
-      JSON.parse(response.body)
-    rescue StandardError => e
-      raise LfsServerUnavailable, e.message
+      lfsd.repo_objects(@repo.id, limit: per_page, offset: [ (page.to_i - 1) * per_page, 0 ].max)
     end
 
     # Fetches an object through lfsd's internal endpoint. For object stores the
@@ -38,10 +30,7 @@ module Repos
     # disposition is signed into the URL, since a redirect's own headers never
     # reach the browser), so the file keeps its name instead of the oid.
     def download(oid, filename: nil)
-      query = { filename: }.compact.to_query
-      path = "/admin/repos/#{@repo.path_with_namespace.downcase}/objects/#{oid}"
-      path = "#{path}?#{query}" if query.present?
-      Gitskiff::HttpRequest.request(:get, "#{admin_url}#{path}", headers: signed_headers(method: :get, path:), timeout: 30)
+      lfsd.object(@repo.id, oid, filename:)
     end
 
     # LFS oid -> { file path -> [branch names] } covering every scanned
@@ -125,12 +114,8 @@ module Repos
 
     private
 
-    def signed_headers(method:, path:)
-      Gitskiff::Auth::InternalSigner.sign_headers(internal_token, method:, path:)
-    end
-
-    def internal_token
-      ::Settings.gitskiff.internal_token
+    def lfsd
+      @lfsd ||= Lfsd::Client.new
     end
 
     # All blobs on the branch's tree, cached per branch tip so pushes only
@@ -163,12 +148,6 @@ module Repos
 
     def raw_repository
       @raw_repository ||= @repo.repository.raw_repository
-    end
-
-    def admin_url
-      # Qualify with :: — inside the Repos namespace a bare `Settings`
-      # resolves to Repos::Settings (the settings service namespace).
-      ::Settings.gitskiff.lfs_url.to_s.sub(%r{/\z}, '')
     end
   end
 end

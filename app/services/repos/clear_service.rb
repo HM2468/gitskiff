@@ -8,7 +8,9 @@ module Repos
   # the repository is only unbound), the uploaded files and the
   # contributions. Settings, members, webhooks, deploy keys, CI bindings,
   # branch protection, labels and the activity log stay; LFS objects are not
-  # purged (lfsd offers no delete API). Repo Owner only (RepoPolicy#clear!).
+  # purged either — they stay linked to the repository (keyed by its id in
+  # lfsd) and go when the repository is deleted (Lfsd::UnlinkRepoJob).
+  # Repo Owner only (RepoPolicy#clear!).
   #
   # The database records go first, in one transaction; the Git repositories
   # are rebuilt afterwards. A failure between the two leaves the history in

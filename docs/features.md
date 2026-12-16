@@ -78,7 +78,7 @@ in API v2), `T` = a team.
 | Deploy keys | `R/settings/deploy_keys` | — | `test/integration/git/lfs_test.rb` (SSH LFS download-only), `test/integration/repos/settings_web_test.rb` (Web add / toggle / remove) | ✅ |
 | Push rules | `R/settings/push_rules` | — | `test/integration/git/push_rules_test.rb` | ✅ |
 | Read-only files | `R/settings/readonly_files` | — | `test/integration/repos/web_writes_test.rb` (rules, Web edit and merge blocking) | ✅ |
-| LFS files list | `R/settings/lfs_files` | — | `test/integration/git/lfs_test.rb` (objects with paths / branches / sizes, admin only, lfsd outage handling) | ✅ |
+| LFS files list | `R/lfs_files` | — | `test/integration/git/lfs_test.rb` (objects with paths / branches / sizes, everyone who can read the repository, lfsd outage handling, links keyed by `repos.id` so team / repository renames keep them, deletion unlinks them) | ✅ |
 
 ## 5. Code browsing
 
@@ -204,7 +204,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 |---------|-------|-------|--------|
 | Smart HTTP clone / pull / push (PAT, anonymous public, role matrix, protected branches, non-fast-forward, tags, batch push) | http-gate | `test/integration/git/http_push_pull_test.rb` | ✅ |
 | SSH clone / push | ssh-gate | `test/integration/git/ssh_test.rb` | ✅ |
-| Git LFS (HTTP + SSH `git-lfs-transfer` push / clone, PATs, passwords, deploy keys, public repos, read-only refusals, unsigned requests to lfsd refused) | http-gate / ssh-gate → lfsd | `test/integration/git/lfs_test.rb` | ✅ |
+| Git LFS (HTTP + SSH `git-lfs-transfer` push / clone, PATs, passwords, deploy keys, public repos, read-only refusals, unsigned requests to lfsd refused, links keyed by `repos.id`: renames keep them and deleting a repository unlinks them) | http-gate / ssh-gate → lfsd | `test/integration/git/lfs_test.rb` | ✅ |
 | Gitaly hooks: allowed, pre / post receive | `/api/v1/internal/allowed`, `…/pre_receive`, `…/post_receive` | `test/integration/api/v1/internal/gitaly_test.rb` | ✅ |
 | Raw authorization, blob block check | `/api/v1/internal/authorize/raw`, `…/check-blob-block` | `test/integration/api/v1/internal/git_api_test.rb` | ✅ |
 | OAuth token introspection and exchange (MCP) | `/api/v1/internal/oauth/introspect`, `…/oauth/exchange` | `test/integration/api/v1/internal/oauth_test.rb` | ✅ |
@@ -248,9 +248,9 @@ These have their own `go test` suites and are not run by `bin/test`
 
 | Project | Role | Go test files |
 |---------|------|---------------|
-| `golang/git-gate` | HTTP / SSH gateways | 5 |
-| `golang/git-lfs` | lfsd | 9 |
-| `golang/mcp` | MCP server ([mcp_server.md](mcp_server.md)) | 4 |
+| `golang/git-gate` | HTTP / SSH gateways | 8 |
+| `golang/git-lfs` | lfsd | 11 |
+| `golang/mcp` | MCP server ([mcp_server.md](mcp_server.md)) | 5 |
 | `golang/auth` | shared request signing | 1 |
 | `golang/git-hook` | Gitaly hooks | 7 |
 | `golang/gitaly` | vendored Gitaly (upstream tests) | 491 |
