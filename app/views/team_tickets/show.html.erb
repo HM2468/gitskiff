@@ -60,7 +60,7 @@
             centre the 30px button on that line; the rest overflows
             visually. The tip opens toward the left so it stays over the
             card %>
-        <div class="ticket-description-card grow shrink-0 border border-b-0 border-gray-200 rounded-t-lg bg-white">
+        <div class="ticket-description-card grow shrink-0 border border-b-0 border-(--app-panel-border) rounded-t-lg list-surface">
           <div data-ticket-edit-target="descriptionView" class="min-h-[2rem] p-5">
             <%= render 'shared/edit_btn',
                   tooltip: t('common.edit_description'),
@@ -68,15 +68,8 @@
                   tooltip_extend: :left,
                   data: { action: 'click->ticket-edit#editDescription' } %>
             <% if @ticket.description.present? %>
-              <%# Opened from a searched list (?q=): mark the search hits in
-                  the rendered Markdown and scroll the first into view. %>
-              <div class="prose max-w-none text-sm"
-                   data-controller="<%= 'search-highlight' if @search_mark %>"
-                   data-search-highlight-terms-value="<%= @search_mark&.dig(:terms)&.to_json %>"
-                   data-search-highlight-joiners-value="<%= @search_mark&.dig(:joiners)&.to_json %>"
-                   data-search-highlight-text-value="<%= @search_mark&.dig(:text) %>">
-                <%= markup_s(@ticket.description, pipeline: :markdown).html_safe %>
-              </div>
+              <%= render 'shared/document_prose', html: markup_s(@ticket.description, pipeline: :markdown).html_safe,
+                    search_mark: @search_mark %>
             <% else %>
               <p class="text-sm text-gray-400"><%= t('teams.dashboard.tickets.show.no_description') %></p>
             <% end %>
@@ -96,11 +89,10 @@
           <h1 class="text-2xl font-semibold leading-snug text-gray-900 break-words"><%= @ticket.title %></h1>
         </div>
 
-        <div class="grow shrink-0 border border-b-0 border-gray-200 rounded-t-lg bg-white p-5">
+        <div class="grow shrink-0 border border-b-0 border-(--app-panel-border) rounded-t-lg list-surface p-5">
           <% if @ticket.description.present? %>
-            <div class="prose max-w-none text-sm">
-              <%= markup_s(@ticket.description, pipeline: :markdown).html_safe %>
-            </div>
+            <%= render 'shared/document_prose', html: markup_s(@ticket.description, pipeline: :markdown).html_safe,
+                  search_mark: nil %>
           <% else %>
             <p class="text-sm text-gray-400"><%= t('teams.dashboard.tickets.show.no_description') %></p>
           <% end %>
@@ -108,13 +100,13 @@
       <% end %>
 
       <div class="shrink-0 [&>div]:rounded-t-none">
-        <%= render 'discussions/panel', subject: @ticket %>
+        <%= render 'discussions/panel', subject: @ticket, themed: true %>
       </div>
     </section>
 
     <%# ===== RIGHT: state switcher + custom fields ===== %>
     <aside class="w-full lg:w-80 lg:flex-shrink-0 lg:self-start lg:sticky lg:top-0 space-y-6">
-      <div class="border border-gray-200 rounded-lg bg-white p-5">
+      <div class="ticket-details list-header rounded-lg border border-(--app-list-divider) p-5">
         <nav class="flex items-center gap-1.5 text-sm text-gray-500 flex-wrap mb-4">
           <% fs = @ticket.ticket_type %>
           <%= link_to ticket_route(:list), class: 'inline-flex items-center gap-1.5 hover:text-(--color-primary)' do %>

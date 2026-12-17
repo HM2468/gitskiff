@@ -110,6 +110,7 @@
       (px-3.5 keeps the text flush with the band); the meta text (gray-600)
       keeps >= 4.5:1 on the glass in every theme */
   .glass-card,
+  :where(.ticket-details) .form-input:where(:not(.dropdown-menu *)),
   .sprint-card {
     --glass-bg: rgb(255 255 255 / 0.55);
     --glass-top-edge: rgb(255 255 255 / 0.9);

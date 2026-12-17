@@ -76,17 +76,17 @@
   font-size: 1em;
 }
 
-#kb_content .prose table {
+.prose.document-prose table {
   --md-table-bg: var(--app-content-bg);
   --md-table-stripe: var(--app-nav-hover-bg);
   --md-table-border: var(--app-list-divider);
 }
 
-#kb_content .prose table thead > tr {
+.prose.document-prose table thead > tr {
   background-color: var(--app-header-hover-bg);
 }
 
-#kb_content .prose table thead > tr > th {
+.prose.document-prose table thead > tr > th {
   border-block-end-color: var(--app-list-divider-highlight);
 }
 

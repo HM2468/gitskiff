@@ -49,22 +49,14 @@
       </div>
 
       <% if @rendered.present? %>
-        <%= tag.div class: 'prose max-w-none text-sm', data: {
-              controller: ('search-highlight' if @search_mark),
-              search_highlight_terms_value: @search_mark&.dig(:terms)&.to_json,
-              search_highlight_joiners_value: @search_mark&.dig(:joiners)&.to_json,
-              search_highlight_text_value: @search_mark&.dig(:text),
-              search_highlight_include_code_value: true
-            } do %>
-          <%= @rendered.html_safe %>
-        <% end %>
+        <%= render 'shared/document_prose', html: @rendered.html_safe, search_mark: @search_mark %>
       <% else %>
         <p class="py-8 text-center text-sm text-gray-400"><%= t('knowledge_base.content.empty_doc') %></p>
       <% end %>
     </div>
 
     <div class="mt-auto pt-6">
-      <%= render 'discussions/panel', subject: @entry %>
+      <%= render 'discussions/panel', subject: @entry, themed: true %>
     </div>
   </div>
 <% end %>
