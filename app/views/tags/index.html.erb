@@ -74,12 +74,9 @@
             <% if @can_admin %>
               <%# Edit description — opens inline modal %>
               <div data-controller="modal">
-                <button type="button"
-                        class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap"
-                        data-action="click->modal#open">
-                  <%= remix_icon(:edit) %>
-                  <span class="tooltip-tip tooltip-tip--below tooltip-tip--left"><%= t('repos.tags.action_edit') %></span>
-                </button>
+                <%= render 'shared/edit_btn', tooltip: t('repos.tags.action_edit'),
+                      btn_class: 'btn-icon btn-icon-sm btn-icon-ghost', tooltip_extend: :left,
+                      data: { action: 'click->modal#open' } %>
 
                 <dialog data-modal-target="dialog"
                         data-action="click->modal#backdropClose"

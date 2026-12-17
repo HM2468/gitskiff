@@ -74,11 +74,8 @@
                     class: 'font-semibold text-gray-900 hover:text-(--color-primary) hover:underline text-base truncate' %>
               <% if can_update_release?(release) %>
                 <div class="flex items-center gap-1 ml-3 flex-shrink-0">
-                  <%= link_to repo_edit_release_path(params[:namespace], params[:repo_path], release.id),
-                        class: 'btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap' do %>
-                    <%= remix_icon(:edit) %>
-                    <span class="tooltip-tip"><%= t('repos.releases.index.edit') %></span>
-                  <% end %>
+                  <%= render 'shared/edit_btn', href: repo_edit_release_path(params[:namespace], params[:repo_path], release.id),
+                        tooltip: t('repos.releases.index.edit'), btn_class: 'btn-icon btn-icon-sm btn-icon-ghost', tooltip_above: true %>
 
                   <% confirm_payload = {
                     title: t('repos.releases.index.confirm_delete.title'),

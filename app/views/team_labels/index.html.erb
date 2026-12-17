@@ -61,12 +61,7 @@
                   style="--label-color: #<%= label.color %>"
                   title="<%= label.name %>"><%= label.name %></span>
             <div class="flex flex-shrink-0 items-center gap-1">
-              <span class="tooltip-wrap inline-flex">
-                <button type="button" class="btn-icon btn-icon-md btn-icon-ghost" data-action="click->modal#open">
-                  <%= remix_icon(:edit, extra_class: 'text-base') %>
-                </button>
-                <span class="tooltip-tip tooltip-tip--below"><%= t('common.edit') %></span>
-              </span>
+              <%= render 'shared/edit_btn', data: { action: 'click->modal#open' } %>
 
               <%= button_to team_label_destroy_path(team_path, label.id),
                     method: :delete,

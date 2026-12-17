@@ -57,9 +57,7 @@
                   <p class="mt-1 font-mono text-xs text-gray-500 break-words"><%= binding.check_keys.map { |key| binding.full_check_name(key) }.join(', ') %></p>
                 <% end %>
               </div>
-              <%= link_to remix_icon(:edit), edit_path,
-                    class: 'btn-icon btn-icon-sm btn-icon-ghost',
-                    title: t('common.edit'), 'aria-label': t('common.edit') %>
+              <%= render 'shared/edit_btn', href: edit_path, btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
             </div>
           </div>
         <% end %>

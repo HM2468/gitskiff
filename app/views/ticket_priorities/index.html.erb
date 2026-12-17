@@ -78,16 +78,11 @@
                 </div>
               </label>
               <div class="flex shrink-0 flex-col items-end gap-2">
-                <button type="button"
-                        class="btn-icon btn-icon-md btn-icon-strong-outline"
-                        data-action="team-ticket-priority#openEditModal"
-                        data-update-url="<%= team_ticket_priority_update_path(team_path, set_id) %>"
-                        data-encoded-priorities="<%= encoded_priority_payload %>"
-                        data-preset-name="<%= custom_preset[:name] %>"
-                        aria-label="Edit"
-                        title="Edit">
-                  <i class="ri-edit-line"></i>
-                </button>
+                <%= render 'shared/edit_btn', btn_class: 'btn-icon btn-icon-md btn-icon-strong-outline',
+                      data: { action: 'team-ticket-priority#openEditModal',
+                              update_url: team_ticket_priority_update_path(team_path, set_id),
+                              encoded_priorities: encoded_priority_payload,
+                              preset_name: custom_preset[:name] } %>
                 <div data-controller="modal"
                      data-team-ticket-priority-target="deleteButton"
                      class="<%= '!hidden' unless deletable %>">

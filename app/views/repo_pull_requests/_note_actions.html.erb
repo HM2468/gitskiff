@@ -4,10 +4,8 @@
 <% if can_modify || can_delete %>
   <span class="flex items-center">
     <% if can_modify %>
-      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" title="<%= t('common.edit') %>"
-              data-action="click->pr-note#startEdit">
-        <%= remix_icon(:edit) %>
-      </button>
+      <%= render 'shared/edit_btn', btn_class: 'btn-icon btn-icon-sm btn-icon-ghost',
+            data: { action: 'click->pr-note#startEdit' } %>
     <% end %>
     <% if can_delete %>
       <button type="button" class="btn-icon btn-icon-sm btn-icon-danger" title="<%= t('common.delete') %>"

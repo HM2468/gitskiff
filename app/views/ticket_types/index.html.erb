@@ -75,20 +75,15 @@
               <span class="switch-track"></span>
             </label>
           </div>
-          <button type="button"
-                  class="btn-icon btn-icon-lg btn-icon-outline shrink-0"
-                  data-action="team-ticket-type#openCustomEdit"
-                  data-type-id="<%= type[:id] %>"
-                  data-system-type="1"
-                  data-type-name="<%= type[:name] %>"
-                  data-ident-key="<%= type[:ident_key] %>"
-                  data-color="<%= type[:color] %>"
-                  data-state-set-id="<%= type[:ticket_state_set_id] %>"
-                  data-fields="<%= type[:fields].reject(&:core_field?).map { |f| { id: f.id, name: f.display_name, value_type: f.value_type } }.to_json %>"
-                  aria-label="<%= t('teams.settings.ticket_type.edit_custom') %>"
-                  title="<%= t('teams.settings.ticket_type.edit_custom') %>">
-            <%= remix_icon(:edit) %>
-          </button>
+          <%= render 'shared/edit_btn', tooltip: t('teams.settings.ticket_type.edit_custom'), btn_class: 'btn-icon btn-icon-lg btn-icon-outline shrink-0',
+                data: { action: 'team-ticket-type#openCustomEdit',
+                        type_id: type[:id],
+                        system_type: '1',
+                        type_name: type[:name],
+                        ident_key: type[:ident_key],
+                        color: type[:color],
+                        state_set_id: type[:ticket_state_set_id],
+                        fields: type[:fields].reject(&:core_field?).map { |f| { id: f.id, name: f.display_name, value_type: f.value_type } }.to_json } %>
           <div></div>
         </div>
         <template data-fields-template="<%= type[:id] %>">
@@ -158,19 +153,14 @@
                   <span class="switch-track"></span>
                 </label>
               </div>
-              <button type="button"
-                      class="btn-icon btn-icon-lg btn-icon-outline shrink-0"
-                      data-action="team-ticket-type#openCustomEdit"
-                      data-type-id="<%= custom_type[:id] %>"
-                      data-type-name="<%= custom_type[:name] %>"
-                      data-ident-key="<%= custom_type[:ident_key] %>"
-                      data-color="<%= custom_type[:color] %>"
-                      data-state-set-id="<%= custom_type[:ticket_state_set_id] %>"
-                      data-fields="<%= custom_type[:fields].reject(&:core_field?).map { |f| { id: f.id, name: f.display_name, value_type: f.value_type } }.to_json %>"
-                      aria-label="<%= t('teams.settings.ticket_type.edit_custom') %>"
-                      title="<%= t('teams.settings.ticket_type.edit_custom') %>">
-                <%= remix_icon(:edit) %>
-              </button>
+              <%= render 'shared/edit_btn', tooltip: t('teams.settings.ticket_type.edit_custom'), btn_class: 'btn-icon btn-icon-lg btn-icon-outline shrink-0',
+                    data: { action: 'team-ticket-type#openCustomEdit',
+                            type_id: custom_type[:id],
+                            type_name: custom_type[:name],
+                            ident_key: custom_type[:ident_key],
+                            color: custom_type[:color],
+                            state_set_id: custom_type[:ticket_state_set_id],
+                            fields: custom_type[:fields].reject(&:core_field?).map { |f| { id: f.id, name: f.display_name, value_type: f.value_type } }.to_json } %>
               <div data-controller="modal" class="shrink-0">
                 <button type="button"
                         class="btn-icon btn-icon-lg btn-icon-outline btn-icon-hover-danger"

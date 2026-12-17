@@ -55,12 +55,7 @@
             <span class="tooltip-tip tooltip-tip--below"><%= t('teams.settings.roles.view_role') %></span>
           </span>
         <% else %>
-          <span class="tooltip-wrap inline-flex">
-            <%= link_to team_role_edit_path(@team_ns, role.id), class: 'btn-icon btn-icon-md btn-icon-ghost' do %>
-              <%= remix_icon(:edit, extra_class: 'text-base') %>
-            <% end %>
-            <span class="tooltip-tip tooltip-tip--below"><%= t('common.edit') %></span>
-          </span>
+          <%= render 'shared/edit_btn', href: team_role_edit_path(@team_ns, role.id) %>
           <%= button_to team_role_destroy_path(@team_ns, role.id),
                 method: :delete,
                 class: 'btn-icon btn-icon-md btn-icon-danger',

@@ -76,16 +76,11 @@
             <div class="mb-3 flex items-center justify-between gap-4">
               <h4 class="min-w-0 break-words text-lg font-semibold text-gray-900"><%= custom_preset[:name] %></h4>
               <div class="flex shrink-0 items-center gap-2">
-                <button type="button"
-                        class="btn-icon btn-icon-md btn-icon-strong-outline"
-                        data-action="team-ticket-state#openEditModal"
-                        data-update-url="<%= team_ticket_state_update_path(team_path, set_id) %>"
-                        data-encoded-states="<%= encoded_state_payload %>"
-                        data-preset-name="<%= custom_preset[:name] %>"
-                        aria-label="Edit"
-                        title="Edit">
-                  <i class="ri-edit-line"></i>
-                </button>
+                <%= render 'shared/edit_btn', btn_class: 'btn-icon btn-icon-md btn-icon-strong-outline',
+                      data: { action: 'team-ticket-state#openEditModal',
+                              update_url: team_ticket_state_update_path(team_path, set_id),
+                              encoded_states: encoded_state_payload,
+                              preset_name: custom_preset[:name] } %>
                 <div data-controller="modal" class="<%= '!hidden' unless deletable %>">
                   <button type="button"
                           class="btn-icon btn-icon-md btn-icon-strong-outline"

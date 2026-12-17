@@ -61,9 +61,8 @@
           <%# Only super admins manage super admins (Admin::UsersController#protect_super_admin) %>
           <% if current_user.super_admin? || !user.super_admin? %>
           <div class="flex items-center gap-1">
-            <%= link_to edit_admin_user_path(user.id), class: 'btn-icon btn-icon-sm btn-icon-ghost', title: t('admin.users.edit') do %>
-              <%= remix_icon(:edit, extra_class: 'text-base') %>
-            <% end %>
+            <%= render 'shared/edit_btn', href: edit_admin_user_path(user.id), tooltip: t('admin.users.edit'),
+                  btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
             <% unless user == current_user %>
               <% if user.blocked? %>
                 <%= button_to activate_admin_user_path(user.id), method: :patch,

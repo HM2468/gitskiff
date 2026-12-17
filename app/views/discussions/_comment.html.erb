@@ -11,9 +11,8 @@
         <% end %>
         <div class="ml-auto flex items-center gap-1">
           <% if permissions.comment_editable?(comment) %>
-            <%= link_to remix_icon(:edit), discussion_path(subject, :edit_comment, comment.id),
-                        class: 'btn-icon btn-icon-sm btn-icon-ghost', title: t('common.edit'),
-                        aria: { label: t('common.edit') } %>
+            <%= render 'shared/edit_btn', href: discussion_path(subject, :edit_comment, comment.id),
+                        btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
           <% end %>
           <% if permissions.comment_deletable?(comment) %>
             <%= button_to discussion_path(subject, :comment, comment.id),

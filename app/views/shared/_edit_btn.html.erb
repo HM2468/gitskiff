@@ -1,5 +1,5 @@
 <%#
-  Icon-only edit button with a hover tooltip — the pencil counterpart of
+  Edit button with a hover tooltip — the pencil counterpart of
   shared/clipboard_btn: the same ghost chrome and tip, no behaviour of its
   own, so the caller wires it (a Stimulus action or an edit URL).
 
@@ -12,6 +12,7 @@
     extra_class   - Extra classes on the control   (layout only, e.g. 'ml-auto -my-2')
     icon          - Remix icon key                 (default: :edit)
     icon_class    - Extra class on the icon        (default: 'text-lg')
+    label         - Visible text beside the icon   (default: none)
     tooltip_above - Pop the tip upward instead of downward (default: false)
     tooltip_extend - Open the tip toward :left or :right instead of centering
                     it — for a control at a container's edge, where a centered
@@ -29,6 +30,7 @@
                      data: local_assigns[:data] } %>
 <% content = capture do %>
   <%= remix_icon(icon_key, extra_class: icon_class, aria: { hidden: true }) %>
+  <%= local_assigns[:label] %>
   <span class="tooltip-tip <%= 'tooltip-tip--below' unless tooltip_above %> <%= "tooltip-tip--#{tooltip_extend}" if tooltip_extend %>"><%= tooltip_text %></span>
 <% end %>
 <% if local_assigns[:href] %>

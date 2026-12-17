@@ -114,8 +114,7 @@
                 <% end %>
               </div>
               <div class="flex items-center gap-1">
-                <%= link_to remix_icon(:edit), web_hook_path_for(:show, hook),
-                      class: 'btn-icon btn-icon-sm btn-icon-ghost', title: t('common.edit') %>
+                <%= render 'shared/edit_btn', href: web_hook_path_for(:show, hook), btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
                 <%# Block form: without load_defaults, button_to(name, ...) renders an
                     <input type="submit"> whose value would show the icon markup as text %>
                 <%= button_to web_hook_path_for(:destroy, hook), method: :delete,

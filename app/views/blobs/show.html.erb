@@ -150,11 +150,9 @@
                 <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.download_raw') %></span>
               </a>
 
-              <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/edit?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
-                 class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap" aria-label="<%= t('repos.blob.edit_file') %>">
-                <%= remix_icon(:edit) %>
-                <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.edit_file') %></span>
-              </a>
+              <%= render 'shared/edit_btn',
+                    href: repo_blob_edit_path(params[:namespace], params[:repo_path], @blob[:blob_id], ref: @blob[:ref], path: @blob[:path]),
+                    tooltip: t('repos.blob.edit_file'), btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
             <% end %>
 
             <% if @blob[:is_text] && !@blob[:is_lfs] && @blob[:size] <= Repos::BlameService::MAX_BLAME_SIZE %>

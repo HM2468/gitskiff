@@ -30,10 +30,15 @@
         <label class="form-label" for="<%= config_id %>"><%= t('admin.system_settings.config') %></label>
         <p class="form-hint mb-2"><%= t('admin.system_settings.config_hint') %></p>
         <% unless editing %>
-          <div role="button" tabindex="0" title="<%= t('admin.system_settings.json.click_to_edit') %>"
-               class="group relative cursor-text rounded-md border border-gray-200 bg-white px-3 py-2 font-mono text-code leading-relaxed whitespace-pre-wrap hover:border-blue-300 focus:outline-none focus:border-blue-400"
-               data-json-config-target="preview"
-               data-action="click->json-config#edit keydown->json-config#editOnKey"><%= system_setting_json_preview(record) %><span class="absolute top-2 right-3 flex items-center gap-1 font-sans text-xs text-gray-400 group-hover:text-(--color-primary)"><%= remix_icon(:edit) %><%= t('admin.system_settings.json.click_to_edit') %></span></div>
+          <div class="group relative" data-json-config-target="preview">
+            <div role="button" tabindex="0" title="<%= t('admin.system_settings.json.click_to_edit') %>"
+                 class="cursor-text rounded-md border border-gray-200 bg-white px-3 py-2 font-mono text-code leading-relaxed whitespace-pre-wrap hover:border-blue-300 focus:outline-none focus:border-blue-400"
+                 data-action="click->json-config#edit keydown->json-config#editOnKey"><%= system_setting_json_preview(record) %></div>
+            <%= render 'shared/edit_btn', label: t('admin.system_settings.json.click_to_edit'),
+                  tooltip: t('admin.system_settings.json.click_to_edit'), icon_class: '',
+                  btn_class: 'absolute top-2 right-3 flex items-center gap-1 font-sans text-xs text-gray-400 group-hover:text-(--color-primary)',
+                  data: { action: 'click->json-config#edit' } %>
+          </div>
         <% end %>
         <%# JSON editor (CodeMirror); the textarea holds the submitted value %>
         <div class="border rounded-md bg-white py-2 <%= errors.any? ? 'border-red-400' : 'border-gray-200' %>"

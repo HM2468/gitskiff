@@ -20,12 +20,11 @@
         </button>
       <% end %>
       <% if show_remark %>
-        <button type="button" class="dropdown-item w-full text-left"
-                data-action="team-member-dialog#open" data-team-member-dialog-dialog-param="team-member-remark-dialog"
-                data-url="<%= team_member_remark_path(team_path, member.id) %>" data-name="<%= name %>"
-                data-remark="<%= member.remark %>">
-          <%= remix_icon(:edit, extra_class: 'mr-2 text-gray-400') %><%= t('teams.members.actions.edit_remark') %>
-        </button>
+        <%= render 'shared/edit_btn', label: t('teams.members.actions.edit_remark'),
+              tooltip: t('teams.members.actions.edit_remark'), btn_class: 'dropdown-item w-full text-left',
+              icon_class: 'mr-2 text-gray-400',
+              data: { action: 'team-member-dialog#open', team_member_dialog_dialog_param: 'team-member-remark-dialog',
+                      url: team_member_remark_path(team_path, member.id), name: name, remark: member.remark } %>
       <% end %>
       <% if show_block %>
         <% if member.active? %>

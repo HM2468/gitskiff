@@ -40,11 +40,7 @@
           </p>
         </div>
         <% if @can_edit %>
-          <%= link_to edit_team_kb_doc_path(team_path, @entry.id),
-                class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>
-            <%= remix_icon(:edit, extra_class: 'text-sm') %>
-            <span class="tooltip-tip tooltip-tip--below"><%= t('common.edit') %></span>
-          <% end %>
+          <%= render 'shared/edit_btn', href: edit_team_kb_doc_path(team_path, @entry.id) %>
         <% end %>
       </div>
 
