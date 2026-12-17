@@ -4,19 +4,19 @@
 <%= turbo_frame_tag 'header_recent_navigation', target: '_top' do %>
   <% { repositories: @repos, teams: @teams }.each do |kind, entries| %>
     <section class="px-2 py-2">
-      <h2 class="dropdown-header"><%= t("layouts.header.recent_navigation.#{kind}.title") %></h2>
+      <h2 class="px-3 py-1.5 text-xs font-semibold leading-5 text-gray-600"><%= t("layouts.header.recent_navigation.#{kind}.title") %></h2>
       <ul>
         <% entries.each do |entry| %>
           <li>
             <%= link_to entry.href, class: dropdown_item_class do %>
               <%= render 'shared/avatar', subject: entry.avatar, size: :sm, link: false %>
-              <span class="min-w-0 wrap-anywhere"><%= entry.label %></span>
+              <span class="min-w-0 whitespace-normal wrap-anywhere leading-5"><%= entry.label %></span>
             <% end %>
           </li>
         <% end %>
       </ul>
       <% if entries.empty? %>
-        <p class="px-2 py-2 text-sm text-gray-500"><%= t("layouts.header.recent_navigation.#{kind}.empty") %></p>
+        <p class="px-3 py-1.5 text-xs leading-5 text-gray-500"><%= t("layouts.header.recent_navigation.#{kind}.empty") %></p>
       <% end %>
     </section>
   <% end %>

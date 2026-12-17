@@ -1264,11 +1264,11 @@ en:
       recent_navigation:
         label: Recent repositories and teams
         repositories:
-          empty: Repositories you visit will show here.
-          title: Top repositories
+          empty: No recently visited repositories.
+          title: Recent repositories
         teams:
-          empty: Teams you visit will show here.
-          title: Top teams
+          empty: No recently visited teams.
+          title: Recent teams
       repo_load_failed: Failed to load repositories.
       repo_role: 'Your role in this repository: %{role} · see what it allows'
       repo_search_placeholder: Search repositories…

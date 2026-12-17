@@ -1167,11 +1167,11 @@ zh-CN:
       recent_navigation:
         label: 最近访问的仓库和团队
         repositories:
-          empty: 访问过的仓库会显示在这里。
-          title: 常用仓库
+          empty: 暂无最近访问的仓库。
+          title: 最近访问的仓库
         teams:
-          empty: 访问过的团队会显示在这里。
-          title: 常用团队
+          empty: 暂无最近访问的团队。
+          title: 最近访问的团队
       repo_load_failed: 仓库加载失败。
       repo_role: 你在此仓库的角色：%{role} · 查看该角色的权限
       repo_search_placeholder: 搜索仓库…
