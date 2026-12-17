@@ -1,32 +1,23 @@
+<%# The header's recent-navigation menu (RecentNavigation): the repositories
+    and teams the user visited last, most recent first, each row rendered
+    from the data kept in Redis with the visit. %>
 <%= turbo_frame_tag 'header_recent_navigation', target: '_top' do %>
   <% { repositories: @repos, teams: @teams }.each do |kind, entries| %>
-    <section class="px-2 py-2" data-controller="recent-navigation"
-             data-action="search-box:search->recent-navigation#filter">
+    <section class="px-2 py-2">
       <h2 class="dropdown-header"><%= t("layouts.header.recent_navigation.#{kind}.title") %></h2>
-      <%= render 'shared/search_box', name: nil, class: 'glass-card mx-1 mb-2',
-            placeholder: t("layouts.header.recent_navigation.#{kind}.search") %>
       <ul>
-        <% entries.each_with_index do |entry, index| %>
-          <% if kind == :repositories %>
-            <% label = entry.path_with_namespace
-               href = repo_path(entry.namespace.complete_path.presence || entry.namespace.path, entry.path)
-               avatar = entry.namespace.team? ? entry.namespace.team : entry.namespace.user %>
-          <% else %>
-            <% label = entry.name.presence || entry.path
-               href = team_home_path(entry.complete_path.presence || entry.path)
-               avatar = entry %>
-          <% end %>
-          <li data-recent-navigation-target="item" data-search="<%= "#{label} #{entry.name} #{entry.path}" %>" <%= 'hidden' if index >= 5 %>>
-            <%= link_to href, class: dropdown_item_class do %>
-              <%= render 'shared/avatar', subject: avatar, size: :sm, link: false if avatar %>
-              <span class="min-w-0 wrap-anywhere"><%= label %></span>
+        <% entries.each do |entry| %>
+          <li>
+            <%= link_to entry.href, class: dropdown_item_class do %>
+              <%= render 'shared/avatar', subject: entry.avatar, size: :sm, link: false %>
+              <span class="min-w-0 wrap-anywhere"><%= entry.label %></span>
             <% end %>
           </li>
         <% end %>
       </ul>
-      <p class="px-2 py-2 text-sm text-gray-500" data-recent-navigation-target="empty" <%= 'hidden' if entries.any? %>>
-        <%= t('common.no_results') %>
-      </p>
+      <% if entries.empty? %>
+        <p class="px-2 py-2 text-sm text-gray-500"><%= t("layouts.header.recent_navigation.#{kind}.empty") %></p>
+      <% end %>
     </section>
   <% end %>
 <% end %>
