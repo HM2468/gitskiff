@@ -39,7 +39,8 @@
            data-controller="dropdown namespace-switcher"
            data-dropdown-portal-value="true"
            data-dropdown-dir-value="7:30"
-           data-namespace-switcher-url-value="<%= namespaces_list_path(current: namespace_path) %>">
+           data-namespace-switcher-url-value="<%= namespaces_list_path(current: namespace_path) %>"
+           data-namespace-switcher-i18n-no-results-value="<%= t('common.no_results') %>">
         <button type="button" class="gs-header-control flex min-w-0 max-w-full items-center gap-1.5 rounded-md px-1.5 py-1"
                 data-action="click->dropdown#toggle click->namespace-switcher#load"
                 aria-expanded="false" aria-controls="header-namespace-list"
@@ -48,8 +49,19 @@
           <span class="gs-header-path-label max-w-[min(10rem,22vw)] truncate"><%= subject&.name.presence || namespace_path %></span>
           <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret shrink-0', aria: { hidden: true }) %>
         </button>
-        <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden max-h-72 w-56 overflow-y-auto">
-          <div id="header-namespace-list" data-namespace-switcher-target="list" class="px-1 py-1">
+        <%# Same width as the recent-navigation menu; the search box stays put
+            while the list under it scrolls. Both sit inside the menu, which
+            the dropdown controller moves under <body> in portal mode — that
+            drops the Stimulus targets and actions of everything inside it, so
+            namespace_switcher_controller caches the box and the list and wires
+            the box by hand; it narrows the loaded list in the browser. %>
+        <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-80 max-w-[calc(100vw-3rem)]">
+          <div class="px-2 pt-2">
+            <%= render 'shared/search_box', name: nil, class: 'glass-card mx-1 mb-2',
+                  placeholder: t('layouts.header.namespace_search_placeholder'),
+                  input: { data: { namespace_switcher_target: 'search' } } %>
+          </div>
+          <div id="header-namespace-list" data-namespace-switcher-target="list" class="max-h-72 overflow-y-auto px-1 py-1">
             <div class="px-3 py-2 text-xs text-gray-400"><%= t('layouts.header.loading') %></div>
           </div>
         </div>

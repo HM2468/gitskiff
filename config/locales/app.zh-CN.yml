@@ -98,14 +98,6 @@ zh-CN:
       teams_desc: 查看团队、打开团队设置并转移所有权。
       title: 管理控制台
       users_desc: 创建账号、分配角色、封禁或删除用户。
-    teams:
-      change_owner: 更换所有者
-      confirm_owner: 确定将 %{name} 的所有权转移给所选账号吗？
-      empty: 暂无团队
-      invalid_owner: 请选择当前所有者以外的活跃账号。
-      name: 团队名称
-      owner: 所有者
-      title: 团队
     repos:
       archive:
         button: 归档
@@ -274,6 +266,14 @@ zh-CN:
         sent: 测试邮件已发送至 %{email}。表单中的配置尚未保存。
         subject: "[%{site}] 测试邮件"
       title: 系统设置
+    teams:
+      change_owner: 更换所有者
+      confirm_owner: 确定将 %{name} 的所有权转移给所选账号吗？
+      empty: 暂无团队
+      invalid_owner: 请选择当前所有者以外的活跃账号。
+      name: 团队名称
+      owner: 所有者
+      title: 团队
     title: 管理后台
     users:
       activate: 解封
@@ -519,10 +519,6 @@ zh-CN:
     view_log: 查看日志
   common:
     all: 全部
-    filter_titles:
-      owner: 所有者
-      role: 角色
-      state: 状态
     avatar_hint: PNG、JPG、GIF 或 WebP，最大 5 MB。
     back: 返回
     cancel: 取消
@@ -542,15 +538,19 @@ zh-CN:
     empty_state:
       default_title: 暂无数据
     filter_files: 筛选文件…
+    filter_titles:
+      owner: 所有者
+      role: 角色
+      state: 状态
     forbidden: 你没有权限执行此操作
     load_failed: 加载失败，请刷新重试
     load_more: 加载更多
     loading: 加载中…
     namespace_sidebar:
       team:
-        overview: 概览
         knowledge_base: 知识库
         members: 成员
+        overview: 概览
         repos: 仓库
         settings: 设置
         sprints: 迭代
@@ -899,7 +899,6 @@ zh-CN:
       no_operations: 该分组暂无接口
       no_operations_hint: 该分组的接口正在规划中，开放后会在这里列出。
       overview:
-        groups: 接口分类
         authentication:
           body_html: 在 <code>Authorization</code> 请求头中以 Bearer 方式携带个人访问令牌。令牌在%{link}页面创建。不接受
             Cookie 会话和 <code>?access_token=</code>。
@@ -909,6 +908,7 @@ zh-CN:
             和可选的 <code>details</code>。无权读取的资源返回 <code>404</code>，不泄露资源是否存在；可读但无权修改的资源返回
             <code>403</code>。
           title: 错误
+        groups: 接口分类
         pagination:
           body_html: 列表接口接受 <code>page</code> 和 <code>per_page</code>（最大 100）参数，返回纯
             JSON 数组；总数和翻页链接在响应头中。
@@ -1151,6 +1151,7 @@ zh-CN:
       substring_hint: 中文及中英混合查询按连续子串匹配。
   layouts:
     header:
+      all_workspaces: 全部工作空间
       create_menu:
         new_repository: 新建仓库
         new_team: 新建团队
@@ -1158,16 +1159,18 @@ zh-CN:
       create_new: 新建...
       language: 语言
       loading: 加载中…
+      namespace_search_placeholder: 搜索团队…
       notifications: 通知
+      personal_workspace: 个人工作空间
       profile: 个人主页
       recent_navigation:
         label: 最近访问的仓库和团队
         repositories:
-          title: 常用仓库
           search: 搜索最近访问的仓库…
+          title: 常用仓库
         teams:
-          title: 常用团队
           search: 搜索最近访问的团队…
+          title: 常用团队
       repo_load_failed: 仓库加载失败。
       repo_role: 你在此仓库的角色：%{role} · 查看该角色的权限
       repo_search_placeholder: 搜索仓库…
@@ -1175,23 +1178,21 @@ zh-CN:
       sign_in: 登录
       sign_out: 退出
       sign_up: 注册
+      switch_namespace: 切换工作空间（当前：%{name}）
       switch_repository: 切换仓库
-      workspaces: 工作空间
-      switch_namespace: "切换工作空间（当前：%{name}）"
-      all_workspaces: 全部工作空间
-      personal_workspace: 个人工作空间
       theme: 主题
       themes:
         airy: 清爽浅蓝
         charcoal: 炭黑
-        gray_white: 灰白
         forest: 墨绿
+        gray_white: 灰白
         navy: 深海蓝
         paper: 暖白
         sage: 雾绿
       visibility:
         private: 私有
         public: 公开
+      workspaces: 工作空间
   markdown_assets:
     invalid_type: 仅支持 Markdown 预览可渲染的图片和视频格式。
     missing_file: 未提供文件。
@@ -1314,9 +1315,9 @@ zh-CN:
       title: 基本设置
     authorized_applications:
       authorized: 已授权
-      not_authorized: 未授权
       authorized_on_html: 授权于 %{date}
       confirm_revoke_html: 确定撤销 <em><strong>%{name}</strong></em> 的访问权限吗？该应用需要重新授权才能继续使用。
+      not_authorized: 未授权
       not_found: 应用不存在
       page_subtitle: 你创建的 OAuth 应用，以及授权过的第三方应用。
       page_title: 应用
@@ -1660,7 +1661,6 @@ zh-CN:
       all_users: 所有用户
       clear_author: 清除提交者筛选
       clear_ref: 返回默认分支
-      ref_filter: 分支或标签
       commits_on: "%{date} 的提交"
       committed_at_html: 提交于 %{time}
       errors:
@@ -1678,6 +1678,7 @@ zh-CN:
       merge: 合并
       no_commits: 没有找到提交记录
       no_commits_desc: 请尝试调整过滤条件。
+      ref_filter: 分支或标签
       show:
         added: 新增
         authored: 作者

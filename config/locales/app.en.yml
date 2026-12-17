@@ -104,14 +104,6 @@ en:
       teams_desc: View teams, open team settings, and transfer ownership.
       title: Admin Dashboard
       users_desc: Create accounts, assign roles, block or remove users.
-    teams:
-      change_owner: Change owner
-      confirm_owner: Transfer ownership of %{name} to the selected account?
-      empty: No teams yet
-      invalid_owner: Choose an active account other than the current owner.
-      name: Team name
-      owner: Owner
-      title: Teams
     repos:
       archive:
         button: Archive
@@ -308,6 +300,14 @@ en:
         sent: Test mail sent to %{email}. The settings in the form are not saved yet.
         subject: "[%{site}] Test mail"
       title: System settings
+    teams:
+      change_owner: Change owner
+      confirm_owner: Transfer ownership of %{name} to the selected account?
+      empty: No teams yet
+      invalid_owner: Choose an active account other than the current owner.
+      name: Team name
+      owner: Owner
+      title: Teams
     title: Admin
     users:
       activate: Unblock
@@ -594,10 +594,6 @@ en:
     view_log: View log
   common:
     all: All
-    filter_titles:
-      owner: Owner
-      role: Role
-      state: State
     avatar_hint: PNG, JPG, GIF or WebP, up to 5 MB.
     back: Back
     cancel: Cancel
@@ -617,6 +613,10 @@ en:
     empty_state:
       default_title: No data
     filter_files: Filter files…
+    filter_titles:
+      owner: Owner
+      role: Role
+      state: State
     forbidden: You do not have permission to perform this action
     load_failed: Failed to load, please refresh
     load_more: Load more
@@ -982,7 +982,6 @@ en:
       no_operations_hint: Endpoints for this group are planned and will be documented
         here once available.
       overview:
-        groups: API groups
         authentication:
           body_html: Send a personal access token in the <code>Authorization</code>
             header as a Bearer token. Create tokens on the %{link} page. Cookie sessions
@@ -994,6 +993,7 @@ en:
             Resources you cannot read answer <code>404</code>, so their existence
             is never leaked; readable resources you may not change answer <code>403</code>.
           title: Errors
+        groups: API groups
         pagination:
           body_html: List endpoints take <code>page</code> and <code>per_page</code>
             (max 100) and return a plain JSON array. Totals and page links come in
@@ -1248,6 +1248,7 @@ en:
       substring_hint: CJK queries match a literal substring.
   layouts:
     header:
+      all_workspaces: All workspaces
       create_menu:
         new_repository: New repository
         new_team: New team
@@ -1255,16 +1256,18 @@ en:
       create_new: Create new...
       language: Language
       loading: Loading…
+      namespace_search_placeholder: Search teams…
       notifications: Notifications
+      personal_workspace: Personal workspace
       profile: Profile
       recent_navigation:
         label: Recent repositories and teams
         repositories:
-          title: Top repositories
           search: Search recent repositories…
+          title: Top repositories
         teams:
-          title: Top teams
           search: Search recent teams…
+          title: Top teams
       repo_load_failed: Failed to load repositories.
       repo_role: 'Your role in this repository: %{role} · see what it allows'
       repo_search_placeholder: Search repositories…
@@ -1272,23 +1275,21 @@ en:
       sign_in: Sign in
       sign_out: Sign out
       sign_up: Sign up
+      switch_namespace: 'Switch workspace (current: %{name})'
       switch_repository: Switch repository
-      workspaces: Workspaces
-      switch_namespace: "Switch workspace (current: %{name})"
-      all_workspaces: All workspaces
-      personal_workspace: Personal workspace
       theme: Theme
       themes:
         airy: Airy blue
         charcoal: Charcoal
-        gray_white: Gray White
         forest: Forest green
+        gray_white: Gray White
         navy: Navy
         paper: Paper white
         sage: Sage green
       visibility:
         private: Private
         public: Public
+      workspaces: Workspaces
   markdown_assets:
     invalid_type: Only images and videos supported by the Markdown preview can be
       uploaded.
@@ -1424,10 +1425,10 @@ en:
       title: General
     authorized_applications:
       authorized: Authorized
-      not_authorized: Not authorized
       authorized_on_html: Authorized %{date}
       confirm_revoke_html: Revoke access for <em><strong>%{name}</strong></em>? It
         will be signed out and has to be authorized again.
+      not_authorized: Not authorized
       not_found: Application not found
       page_subtitle: OAuth applications you own, and applications you granted access
         to your account.
@@ -1829,7 +1830,6 @@ en:
       all_users: All users
       clear_author: Clear author filter
       clear_ref: Return to default branch
-      ref_filter: Branch or tag
       commits_on: Commits on %{date}
       committed_at_html: committed at %{time}
       errors:
@@ -1849,6 +1849,7 @@ en:
       merge: Merge
       no_commits: No commits found
       no_commits_desc: Try adjusting your filters.
+      ref_filter: Branch or tag
       show:
         added: added
         authored: authored
@@ -3368,7 +3369,9 @@ en:
         new_role: New role
         readonly_hint: This is a system role and cannot be edited or deleted. Create
           a custom role if you need different permissions.
-        repo_level_hint_html: Members with this team role inherit this repository role as their minimum access, which repository admins can only raise on individual repositories (see %{link} for details).
+        repo_level_hint_html: Members with this team role inherit this repository
+          role as their minimum access, which repository admins can only raise on
+          individual repositories (see %{link} for details).
         repo_level_label: Default repository role
         repo_role: 'Repository role: %{role}'
         resources:

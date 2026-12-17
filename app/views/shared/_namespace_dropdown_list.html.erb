@@ -63,7 +63,8 @@
             class="<%= item_classes %>"
             data-action="<%= item_action %>"
             data-namespace-path="<%= path %>"
-            data-namespace-name="<%= name %>">
+            data-namespace-name="<%= name %>"
+            data-search="<%= "#{name} #{path}" %>">
       <span class="flex-shrink-0" data-namespace-avatar>
         <%= render 'shared/avatar', subject:, size: avatar_size %>
       </span>
@@ -75,6 +76,7 @@
   <% else %>
     <a href="<%= dashboard %>"
        class="<%= item_classes %>"
+       data-search="<%= "#{name} #{path}" %>"
        <% if selected %>aria-current="page"<% end %>>
       <span class="flex-shrink-0">
         <%= render 'shared/avatar', subject:, size: avatar_size %>
