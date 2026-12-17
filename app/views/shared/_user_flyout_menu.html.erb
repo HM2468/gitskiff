@@ -29,7 +29,7 @@
             Workspaces page, which is the personal row's, selects that row.
             The search box narrows the rows in the browser (list-filter) %>
         <% entries = namespace_list_entries(flyout_menus.workspaces) %>
-        <div data-controller="list-filter" data-action="search-box:search->list-filter#filter">
+        <div data-controller="list-filter" data-list-filter-target="list" data-action="search-box:search->list-filter#filter">
           <%= render 'shared/search_box', name: nil, class: 'glass-card px-3.5 mb-2',
                 placeholder: t('layouts.header.workspace_search_placeholder') %>
           <%= render 'shared/flyout_menu_nav',
