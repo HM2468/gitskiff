@@ -486,6 +486,31 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
   outline-offset: -2px;
 }
 
+/*  The Workspaces menu's search box (the shared one on a glass card, as the
+    file tree's): its ink is the menu's — the text in the menu's ink, the
+    placeholder, the glyph and the clear button a step quieter — so the box
+    reads on the dark rails' cards as on the light ones. It keeps its glass
+    under the focus too: the focus ring alone says the box is open (the
+    forms' white focus surface would flash on a dark card). */
+#gs-flyout-menu .search-box {
+  color: var(--app-flyout-menu-fg);
+}
+#gs-flyout-menu .search-box input {
+  color: inherit;
+}
+#gs-flyout-menu .search-box input::placeholder,
+#gs-flyout-menu .search-box > i,
+#gs-flyout-menu .search-box .btn-icon {
+  color: var(--app-flyout-menu-fg-muted);
+}
+#gs-flyout-menu .search-box .btn-icon:hover:not(:disabled) {
+  color: var(--app-flyout-menu-fg-strong);
+  background-color: var(--app-flyout-menu-hover-bg);
+}
+#gs-flyout-menu .search-box.glass-card:focus-within {
+  background-color: var(--glass-bg);
+}
+
 /*  While a page starts (two frames) and while the controller brings the menu
     back at once, everything jumps instead of moving. The open-state rules
     below outrank a plain selector, hence !important. */

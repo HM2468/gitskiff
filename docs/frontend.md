@@ -153,7 +153,10 @@ row's ink once it is hovered or selected; a row with something to act on
 (`alert:`) keeps the danger color while it is idle.
 Rows come from `shared/_flyout_menu_nav` (`flyout-menu-tab-icon` and
 `flyout-menu-tab-count` in `navigation.css` carry the colors — no color
-utility inside the menu).
+utility inside the menu). A row may carry an `avatar:` (a User / Team
+picture in the icon's slot) and a `hint:` (a muted word where a count sits),
+and every row carries `data-search` — its label, or its `search:` — for a
+search box over the rows.
 
 **The header's create and account menus open on the same ground.** The
 create (+) menu, the avatar menu and its Language / Theme panels
@@ -176,7 +179,12 @@ is its rail tile's wording, written once by `shared/_flyout_menu_panel`
 weight — a step over the rows, under the page's title — in the menu's
 strongest ink, its left edge in line with the icons of the rows). Besides it
 no caption, group heading or any other text that is not a tab — in the flyout
-menu as in the side panels of the repository pages, which have no title.
+menu as in the side panels of the repository pages, which have no title. The
+one control besides rows is the search box of the user's Workspaces menu,
+which lists the header's namespace switcher (`FlyoutMenus#workspaces`,
+described by `namespace_list_entries` — the personal workspace first) and is
+narrowed in the browser by the box (`list-filter`); the box is the shared
+one on a glass card, its ink the menu's (`modules/shell.css`).
 Lists that were told apart by a caption sit a gap apart
 (the manual's groups, the inbox filters and its repositories, the members
 overview's status and role rows, the repository settings groups), and the

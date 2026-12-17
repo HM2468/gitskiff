@@ -54,7 +54,7 @@ class ProfilesController < ApplicationController
               turbo_stream.update(
                 'header-namespace-list',
                 partial: 'shared/namespace_dropdown_list',
-                locals: { namespaces: [ current_user ] + current_user.teams.order(updated_at: :desc).to_a }
+                locals: { namespaces: flyout_menus.workspaces }
               )
             ]
           end

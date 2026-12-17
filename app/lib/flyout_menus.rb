@@ -43,4 +43,11 @@ class FlyoutMenus
   def api_doc_tags
     @api_doc_tags ||= OpenapiDocument.fetch('v2')['tags'].map { |tag| tag['name'] }
   end
+
+  # The Workspaces tile's rows — the header's namespace switcher lists the same
+  # (NamespacesController#index): the viewer's own namespace first, then the
+  # teams they may open, most recently updated first
+  def workspaces
+    @workspaces ||= [ @user ] + @user.accessible_teams.order(updated_at: :desc).to_a
+  end
 end

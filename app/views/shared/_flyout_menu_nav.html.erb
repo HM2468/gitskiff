@@ -4,7 +4,10 @@
                               icon_asset: (optional SVG asset path, e.g. 'icons/sprint-agile.svg'),
                               icon_svg: (optional SVG_ICONS key, e.g. :ticketfill),
                               dot_class: (optional color class of a dot in the icon's place),
-                              count: (optional), alert: (optional: icon and count in the danger color),
+                              avatar: (optional User / Team whose picture takes the icon's place),
+                              count: (optional), hint: (optional muted word where a count sits),
+                              search: (optional what a list-filter matches the row by; the label),
+                              alert: (optional: icon and count in the danger color),
                               new_tab: (optional) }
     active_sub   - Currently active sub value
     aria_label   - (optional accessible name of the navigation; the shared
@@ -16,7 +19,9 @@
   had a caption keeps the caption's wording as its accessible name,
   aria_label). The icon and the count take their colors from their classes
   (modules/navigation.css; inside the flyout menu modules/shell.css retints
-  them from the theme's tokens), so no color utility is written here.
+  them from the theme's tokens), so no color utility is written here. Every
+  row carries data-search, so a search box over the rows (list-filter) can
+  narrow the list in the browser.
 %>
 <div>
   <nav class="flyout-menu-tabs" aria-label="<%= local_assigns[:aria_label] || t('layouts.header.sections.navigation', default: 'Section navigation') %>">
@@ -25,6 +30,7 @@
       <% content_for :header_flyout_label, item[:label], flush: true if active %>
       <%= link_to item[:path],
             class: vertical_tab_class('flyout-menu-tab', { 'is-alert' => item[:alert] }, selected: active),
+            data: { search: (item[:search] || item[:label]) },
             target: ('_blank' if item[:new_tab]),
             rel: ('noopener' if item[:new_tab]),
             aria: { current: (active ? 'page' : nil) } do %>
@@ -34,12 +40,14 @@
           <span class="flyout-menu-tab-icon"><%= svg_icon(item[:icon_svg], size: 16) %></span>
         <% elsif item[:dot_class] %>
           <span class="flyout-menu-tab-icon"><span class="h-2.5 w-2.5 rounded-full <%= item[:dot_class] %>"></span></span>
+        <% elsif item[:avatar] %>
+          <span class="flyout-menu-tab-icon"><%= render 'shared/avatar', subject: item[:avatar], size: :xs, link: false %></span>
         <% elsif item[:icon] %>
           <%= remix_icon(item[:icon], extra_class: 'flyout-menu-tab-icon') %>
         <% end %>
         <span class="min-w-0 flex-1 break-words"><%= item[:label] %></span>
-        <% if item.key?(:count) %>
-          <span class="flyout-menu-tab-count"><%= item[:count] %></span>
+        <% if item.key?(:count) || item[:hint] %>
+          <span class="flyout-menu-tab-count"><%= item.key?(:count) ? item[:count] : item[:hint] %></span>
         <% end %>
       <% end %>
     <% end %>

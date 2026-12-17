@@ -1160,6 +1160,7 @@ zh-CN:
       language: 语言
       loading: 加载中…
       namespace_search_placeholder: 搜索团队…
+      namespace_team_hint: 团队
       notifications: 通知
       personal_workspace: 个人工作空间
       profile: 个人主页
@@ -1192,6 +1193,7 @@ zh-CN:
       visibility:
         private: 私有
         public: 公开
+      workspace_search_placeholder: 搜索工作空间…
       workspaces: 工作空间
   markdown_assets:
     invalid_type: 仅支持 Markdown 预览可渲染的图片和视频格式。

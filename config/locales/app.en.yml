@@ -1257,6 +1257,7 @@ en:
       language: Language
       loading: Loading…
       namespace_search_placeholder: Search teams…
+      namespace_team_hint: team
       notifications: Notifications
       personal_workspace: Personal workspace
       profile: Profile
@@ -1289,6 +1290,7 @@ en:
       visibility:
         private: Private
         public: Public
+      workspace_search_placeholder: Search workspaces…
       workspaces: Workspaces
   markdown_assets:
     invalid_type: Only images and videos supported by the Markdown preview can be

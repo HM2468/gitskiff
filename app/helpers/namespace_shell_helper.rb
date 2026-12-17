@@ -3,7 +3,8 @@
 # The icon rail of the team and user shells (shared/namespace_sidebar) and
 # the flyout menu that opens from it (shared/*_flyout_menu) read one list of
 # tiles, so the menu holds exactly one layout menu per tile, under the tile's
-# wording.
+# wording. The lists of namespaces — the header's switcher, the user's
+# Workspaces menu — read one description of each namespace.
 module NamespaceShellHelper
   # A namespace's tiles, top to bottom: { tab: (the key of the tile and of its
   # menu), tabs: (the keys of the lists one tile groups), icon:, label:, url: }.
@@ -48,5 +49,59 @@ module NamespaceShellHelper
   # unknown tab
   def namespace_rail_active_tab(items, tab)
     (items.find { |item| namespace_rail_tile_selected?(item, tab) } || items.first)&.fetch(:tab)
+  end
+
+  # What the lists of namespaces show for each of them — the header's
+  # namespace switcher (shared/_namespace_dropdown_list) and the Workspaces
+  # menu of the user's flyout menu (shared/_user_flyout_menu), so the two list
+  # the same rows: { subject: (whose avatar the row carries: a Namespace is
+  # shown as its team or its user), kind: ('user' / 'team'), path:, name:,
+  # dashboard: (the page the row opens) }. A list that picks a path for a form
+  # (mode :button) names a namespace by its path.
+  def namespace_list_entries(namespaces, mode: :link)
+    namespaces.map do |namespace|
+      subject =
+        case namespace
+        when Namespace
+          namespace.team? ? namespace.team : namespace.user
+        else
+          namespace
+        end
+      kind =
+        case namespace
+        when Namespace
+          namespace.kind
+        when Team
+          'team'
+        else
+          'user'
+        end
+      path =
+        case namespace
+        when Namespace, Team
+          namespace.complete_path.presence || namespace.path
+        when User
+          namespace.username
+        else
+          namespace.to_s
+        end
+      name =
+        case namespace
+        when Namespace
+          if mode == :button
+            path
+          else
+            namespace.display_name.presence || namespace.name.presence || namespace.path
+          end
+        when Team
+          mode == :button ? path : namespace.name.presence || namespace.path
+        when User
+          mode == :button ? namespace.username : namespace.name.presence || namespace.username
+        else
+          path
+        end
+
+      { subject:, kind:, path:, name:, dashboard: kind == 'team' ? team_home_path(path) : user_workspaces_path(path) }
+    end
   end
 end

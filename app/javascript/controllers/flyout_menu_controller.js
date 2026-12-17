@@ -46,7 +46,8 @@ import { Controller } from "@hotwired/stimulus"
 //     appear never summons it;
 //   - the focus counts as presence: focusing anything in the rail or the menu
 //     opens it, it stays while the focus is inside, and Escape folds it and
-//     returns the focus to the rail's selected item;
+//     returns the focus to the rail's selected item — unless a text field in
+//     the menu has text, which keeps the first Escape for emptying it;
 //   - Turbo replaces the body on every visit, and the new body never sees the
 //     pointer arrive: the pointer's place is tracked from the document across
 //     the swap (the search box keeps its typing the same way), and a menu
@@ -238,6 +239,11 @@ export default class extends Controller {
 
   onKey(event) {
     if (event.key !== "Escape" || !this.isOpen) return
+    // A text field in the menu (the Workspaces menu's search box) takes the
+    // first Escape itself — it empties the field (search_box_controller); the
+    // next one, in the empty field, folds the menu
+    const field = event.target
+    if (field instanceof HTMLInputElement && this.menu.contains(field) && field.value) return
     if (this.menu.contains(event.target)) this.selectedRailItem()?.focus()
     this.close()
   }

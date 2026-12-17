@@ -1,4 +1,7 @@
-<%# Reusable namespace dropdown items.
+<%# Reusable namespace dropdown items: the header's namespace switcher, the
+    namespace picker of the new-repository form and of the profile. Each row
+    is described by namespace_list_entries (NamespaceShellHelper), which the
+    Workspaces menu of the user's flyout menu lists its rows by too.
     Locals:
       namespaces:   User/Team/Namespace collection
       mode:         :link or :button
@@ -6,57 +9,17 @@
       avatar_size:  :sm (match other dropdown lists; :xs available)
       selected_path: namespace path to mark as selected (optional)
 %>
-<% mode = local_assigns.fetch(:mode, :link).to_sym %>
-<% item_action = local_assigns[:item_action] %>
-<% avatar_size = local_assigns.fetch(:avatar_size, :sm) %>
-<% selected_path = local_assigns[:selected_path].to_s %>
+<% mode = local_assigns.fetch(:mode, :link).to_sym
+   item_action = local_assigns[:item_action]
+   avatar_size = local_assigns.fetch(:avatar_size, :sm)
+   selected_path = local_assigns[:selected_path].to_s %>
 
-<% namespaces.each do |namespace| %>
-  <% subject =
-       case namespace
-       when Namespace
-         namespace.team? ? namespace.team : namespace.user
-       else
-         namespace
-       end %>
-  <% kind =
-       case namespace
-       when Namespace
-         namespace.kind
-       when Team
-         'team'
-       else
-         'user'
-       end %>
-  <% path =
-       case namespace
-       when Namespace
-         namespace.complete_path.presence || namespace.path
-       when Team
-         namespace.complete_path.presence || namespace.path
-       when User
-         namespace.username
-       else
-         namespace.to_s
-       end %>
-  <% name =
-       case namespace
-       when Namespace
-         if mode == :button
-           namespace.complete_path.presence || namespace.path
-         else
-           namespace.display_name.presence || namespace.name.presence || namespace.path
-         end
-       when Team
-         mode == :button ? path : namespace.name.presence || namespace.path
-       when User
-         mode == :button ? namespace.username : namespace.name.presence || namespace.username
-       else
-         path
-       end %>
-  <% dashboard = kind == 'team' ? team_home_path(path) : user_workspaces_path(path) %>
-  <% selected = selected_path.present? && path.to_s == selected_path %>
-  <% item_classes = "#{dropdown_item_class} w-full text-left#{' selected' if selected}" %>
+<% namespace_list_entries(namespaces, mode: mode).each do |entry| %>
+  <% subject = entry[:subject]
+     path = entry[:path]
+     name = entry[:name]
+     selected = selected_path.present? && path.to_s == selected_path
+     item_classes = "#{dropdown_item_class} w-full text-left#{' selected' if selected}" %>
 
   <% if mode == :button %>
     <button type="button"
@@ -66,24 +29,24 @@
             data-namespace-name="<%= name %>"
             data-search="<%= "#{name} #{path}" %>">
       <span class="flex-shrink-0" data-namespace-avatar>
-        <%= render 'shared/avatar', subject:, size: avatar_size %>
+        <%= render 'shared/avatar', subject: subject, size: avatar_size %>
       </span>
       <span class="truncate" data-namespace-name><%= name %></span>
-      <% if kind == 'team' %>
-        <span class="ml-auto text-xs text-gray-400 flex-shrink-0">team</span>
+      <% if entry[:kind] == 'team' %>
+        <span class="ml-auto text-xs text-gray-400 flex-shrink-0"><%= t('layouts.header.namespace_team_hint') %></span>
       <% end %>
     </button>
   <% else %>
-    <a href="<%= dashboard %>"
+    <a href="<%= entry[:dashboard] %>"
        class="<%= item_classes %>"
        data-search="<%= "#{name} #{path}" %>"
        <% if selected %>aria-current="page"<% end %>>
       <span class="flex-shrink-0">
-        <%= render 'shared/avatar', subject:, size: avatar_size %>
+        <%= render 'shared/avatar', subject: subject, size: avatar_size %>
       </span>
       <span class="truncate"><%= name %></span>
-      <% if kind == 'team' %>
-        <span class="ml-auto text-xs text-gray-400 flex-shrink-0">team</span>
+      <% if entry[:kind] == 'team' %>
+        <span class="ml-auto text-xs text-gray-400 flex-shrink-0"><%= t('layouts.header.namespace_team_hint') %></span>
       <% end %>
     </a>
   <% end %>

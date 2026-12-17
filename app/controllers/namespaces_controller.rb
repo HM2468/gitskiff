@@ -4,9 +4,11 @@ class NamespacesController < ApplicationController
   before_action :set_namespace, only: :update
   before_action :authorize_namespace_owner!, only: :update
 
-  # GET /namespaces
+  # GET /namespaces — the header's namespace switcher list: the viewer's own
+  # namespace first, then their teams (FlyoutMenus#workspaces, the rows of the
+  # Workspaces menu too)
   def index
-    namespaces = [ current_user ] + current_user.accessible_teams.order(updated_at: :desc).to_a
+    namespaces = flyout_menus.workspaces
     html = render_to_string(
       partial: 'shared/namespace_dropdown_list',
       locals: { namespaces:, mode: :link, avatar_size: :sm, selected_path: params[:current] },
