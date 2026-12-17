@@ -51,7 +51,8 @@ html[data-theme="airy"] .code-theme {
   --md-border: #d8e1ee;
   --md-code-bg: #f2f6fc;
   --md-table-border: #d8e1ee;
-  --md-table-stripe: #f5f8fd;
+  --md-table-bg: var(--code-bg);
+  --md-table-stripe: var(--code-line-hover-bg);
   --md-copy-hover-bg: #e8effa;
   --code-bg: #f0f6ff;
   --code-gutter-bg: var(--code-bg);
@@ -131,7 +132,8 @@ html[data-theme="sage"] .code-theme {
   --md-border: #d3ded6;
   --md-code-bg: #f1f5f2;
   --md-table-border: #d3ded6;
-  --md-table-stripe: #f4f7f5;
+  --md-table-bg: var(--code-bg);
+  --md-table-stripe: var(--code-line-hover-bg);
   --md-copy-hover-bg: #e6eee8;
   --code-bg: #f0f6f1;
   --code-gutter-bg: var(--code-bg);
@@ -151,7 +153,8 @@ html[data-theme="paper"] .code-theme {
   --md-border: #e9ded6;
   --md-code-bg: #f8f0e9;
   --md-table-border: #e9ded6;
-  --md-table-stripe: #fbf4ee;
+  --md-table-bg: var(--code-bg);
+  --md-table-stripe: var(--code-line-hover-bg);
   --md-copy-hover-bg: #f3e9e2;
   --code-bg: #fcf3e9;
   --code-gutter-bg: var(--code-bg);
