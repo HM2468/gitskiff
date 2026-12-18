@@ -7,9 +7,7 @@
       overview  - Teams::MemberListService#overview
       list_path - The member list page the rows link to
       active    - Whether the page is the member list (a row is selected) %>
-<% # The menu holds tabs only: the two lists are a gap apart, and the caption
-   # each used to carry is the navigation's accessible name.
-   keep_params = active ? request.query_parameters.slice('q') : {}
+<% keep_params = active ? request.query_parameters.slice('q') : {}
    current     = active ? request.query_parameters.slice('role', 'status').compact_blank : {}
    filter_link = lambda do |filters|
      query = keep_params.merge(filters).compact_blank
@@ -21,20 +19,19 @@
      [ :blocked, :user_blocked, { 'status' => 'blocked' } ]
    ] %>
 
-<div class="space-y-5 text-sm">
-  <%= render 'shared/flyout_menu_nav',
-        active_sub: (status_rows.find { |_key, _icon, filters| current == filters }&.first&.to_s if active),
-        aria_label: t('teams.members.overview.summary'),
-        items: status_rows.map { |key, icon, filters|
-          { sub: key.to_s, icon: icon, label: t("teams.members.overview.#{key}"), path: filter_link.call(filters),
-            count: overview[key], alert: (key == :blocked && overview[key].positive?) }
-        } %>
-
-  <%= render 'shared/flyout_menu_nav',
-        active_sub: ((current.keys == [ 'role' ] ? current['role'] : nil) if active),
-        aria_label: t('teams.members.overview.roles'),
-        items: overview[:roles].map { |row|
-          { sub: row[:role].id.to_s, dot_class: team_role_dot_class(row[:role]), label: row[:role].name,
-            count: row[:count], path: filter_link.call('role' => row[:role].id.to_s) }
-        } %>
-</div>
+<% status_items = status_rows.map do |key, icon, filters|
+  { sub: key.to_s, icon: icon, label: t("teams.members.overview.#{key}"), path: filter_link.call(filters),
+    count: overview[key], alert: key == :blocked && overview[key].positive? }
+end %>
+<% role_items = overview[:roles].map do |row|
+  { sub: row[:role].id.to_s, dot_class: team_role_dot_class(row[:role]), label: row[:role].name,
+    count: row[:count], path: filter_link.call('role' => row[:role].id.to_s) }
+end %>
+<% active_sub = if active
+                  if current.keys == ['role']
+                    current['role']
+                  else
+                    status_rows.find { |_key, _icon, filters| current == filters }&.first&.to_s
+                  end
+                end %>
+<%= render 'shared/flyout_menu_nav', items: status_items + role_items, active_sub: active_sub %>

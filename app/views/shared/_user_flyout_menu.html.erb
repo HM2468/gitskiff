@@ -67,19 +67,12 @@
         <%= render 'shared/flyout_menu_nav', items: items, active_sub: (@api_tag || 'overview' if active) %>
 
       <% when 'manual' %>
-        <%# The manual's table of contents: its groups and pages (Manual). A
-            group is one list, a gap away from the next; its name is the
-            navigation's accessible name, not a caption. A row is selected on
-            the manual's pages only, where the page is known %>
         <% manual_page = (active && @manual_page) ? @manual_page[:key].to_s : nil %>
-        <% Manual::GROUPS.each do |group| %>
-          <%= render 'shared/flyout_menu_nav', active_sub: manual_page,
-                aria_label: t("manuals.groups.#{group[:group]}"),
-                items: group[:pages].map { |page|
-                  { sub: page[:key].to_s, icon: page[:icon], label: t("manuals.#{page[:key]}.title"),
-                    path: manual_path(doc: page[:key]) }
-                } %>
-        <% end %>
+        <%= render 'shared/flyout_menu_nav', active_sub: manual_page,
+              items: Manual.pages.map { |page|
+                { sub: page[:key].to_s, icon: page[:icon], label: t("manuals.#{page[:key]}.title"),
+                  path: manual_path(doc: page[:key]) }
+              } %>
 
       <% when 'settings' %>
         <%# The settings pages' navigation selects its row by the request path,

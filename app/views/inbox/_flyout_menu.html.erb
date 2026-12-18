@@ -17,17 +17,11 @@
     **(count.positive? ? { count: count } : {}) }
 end %>
 
-<%= render 'shared/flyout_menu_nav', items: filter_items, active_sub: (inbox.filter if active && active_repo.nil?) %>
-
-<%# The repositories with unread threads: a second list, a gap below the
-    filters; the caption it used to carry is the navigation's accessible name %>
-<% repo_counts = inbox.repo_counts %>
-<% if repo_counts.any? %>
-  <%= render 'shared/flyout_menu_nav', active_sub: active_repo, aria_label: t('inbox.by_repo'),
-        items: repo_counts.map { |repo, count|
-          key = repo ? repo.id.to_s : EventBus::InboxService::NO_REPO
-          { sub: key, icon: (repo ? :repo : :notification), count: count,
-            label: (repo ? repo.name_with_namespace : t('inbox.no_repo')),
-            path: user_inbox_path(current_user.username, **base_params, repo: key) }
-        } %>
-<% end %>
+<% repo_items = inbox.repo_counts.map do |repo, count|
+  key = repo ? repo.id.to_s : EventBus::InboxService::NO_REPO
+  { sub: key, icon: (repo ? :repo : :notification), count: count,
+    label: (repo ? repo.name_with_namespace : t('inbox.no_repo')),
+    path: user_inbox_path(current_user.username, **base_params, repo: key) }
+end %>
+<%= render 'shared/flyout_menu_nav', items: filter_items + repo_items,
+      active_sub: (active_repo || inbox.filter if active) %>
