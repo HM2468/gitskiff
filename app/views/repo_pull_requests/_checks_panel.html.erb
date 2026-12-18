@@ -13,8 +13,8 @@
     <% checks.groups.each do |group| %>
       <% job, main = group.job, group.main %>
       <% rerunnable = can_rerun && job.enabled? && job.integration.enabled? %>
-      <section class="rounded-lg border border-gray-200 bg-white" aria-labelledby="pr-checks-job-<%= job.id %>">
-        <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-gray-100 px-4 py-3">
+      <section class="rounded-lg border border-(--app-panel-border) list-surface" aria-labelledby="pr-checks-job-<%= job.id %>">
+        <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-(--app-list-divider) px-4 py-3">
           <%= cicd_state_icon(main) %>
           <div class="min-w-0 flex-1">
             <h3 id="pr-checks-job-<%= job.id %>" class="font-mono text-code font-semibold text-gray-900 break-words"><%= job.binding_key %></h3>

@@ -20,7 +20,7 @@
       <span class="font-mono text-xs text-gray-400"><%= t('repos.pull_requests.show.review_entry.reviewed_at', sha: review[:short_head_sha]) %></span>
     <% end %>
     <% if review[:superseded] %>
-      <span class="text-xs text-gray-400 border border-gray-200 rounded px-1.5 py-0.5"><%= t('repos.pull_requests.show.review_entry.superseded') %></span>
+      <span class="text-xs text-gray-400 border border-(--app-panel-border) rounded px-1.5 py-0.5"><%= t('repos.pull_requests.show.review_entry.superseded') %></span>
     <% end %>
     <span class="text-gray-400">&middot; <%= local_time_tag(Time.zone.at(review[:created_at]), format: :relative) %></span>
   </div>

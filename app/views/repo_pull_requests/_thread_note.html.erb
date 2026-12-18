@@ -7,7 +7,7 @@
 <% raw_created_at = note[:created_at] || note.dig(:data, :created_at) %>
 <% note_created_at = raw_created_at.respond_to?(:to_time) ? raw_created_at.to_time : Time.zone.at(raw_created_at.to_i) %>
 <% can_act = note[:update_path].present? && (note.dig(:operating, :can_modify) || note.dig(:operating, :can_delete)) %>
-<div class="border-t border-gray-100 px-4 py-3 flex items-start gap-2.5 group" id="note_<%= note[:id] %>"
+<div class="border-t border-(--app-list-divider) px-4 py-3 flex items-start gap-2.5 group" id="note_<%= note[:id] %>"
      <% if can_act %>
      data-controller="pr-note"
      data-pr-note-url-value="<%= note[:update_path] %>"
@@ -21,7 +21,7 @@
     <div class="flex items-center gap-2 text-xs mb-1">
       <span class="font-medium text-gray-900"><%= note_author[:name] %></span>
       <% if note[:repo_role].present? %>
-        <span class="text-gray-400 border border-gray-200 rounded px-1.5 py-0.5"><%= note[:repo_role] %></span>
+        <span class="text-gray-400 border border-(--app-panel-border) rounded px-1.5 py-0.5"><%= note[:repo_role] %></span>
       <% end %>
       <span class="text-gray-400">
         <%= t('repos.pull_requests.show.commented_at_html', time: local_time_tag(note_created_at, format: :relative)) %>

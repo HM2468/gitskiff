@@ -18,8 +18,8 @@
 
   <dialog data-pr-review-submit-target="dialog"
           data-action="click->pr-review-submit#backdropClose"
-          class="mx-auto mt-24 mb-auto rounded-xl border border-gray-200 shadow-xl backdrop:bg-black/40 w-full max-w-3xl p-0">
-    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+          class="mx-auto mt-24 mb-auto list-surface rounded-xl border border-(--app-panel-border) shadow-xl backdrop:bg-black/40 w-full max-w-3xl p-0">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-(--app-panel-border)">
       <h2 class="section-title"><%= t('repos.pull_requests.show.review.finish_title') %></h2>
       <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->pr-review-submit#close">
         <%= remix_icon(:close) %>
@@ -58,7 +58,7 @@
       </div>
     </div>
 
-    <div class="flex justify-end gap-3 px-5 py-4 bg-gray-50 border-t border-gray-200">
+    <div class="flex justify-end gap-3 px-5 py-4 list-header border-t border-(--app-panel-border)">
       <button type="button" class="btn btn-md btn-secondary" data-action="click->pr-review-submit#close">
         <%= t('common.cancel') %>
       </button>
@@ -72,7 +72,7 @@
   <%# New commits since this page loaded: confirm the review is for them %>
   <dialog data-pr-review-submit-target="staleDialog"
           data-action="click->pr-review-submit#backdropCloseStale"
-          class="m-auto rounded-2xl shadow-xl border border-gray-200 p-0 w-full max-w-sm text-left backdrop:bg-black/40">
+          class="m-auto list-surface rounded-2xl shadow-xl border border-(--app-panel-border) p-0 w-full max-w-sm text-left backdrop:bg-black/40">
     <div class="px-6 pt-6 pb-2">
       <h3 class="section-title mb-3"><%= t('repos.pull_requests.show.review.stale_title') %></h3>
       <p class="text-sm text-gray-700" data-pr-review-submit-target="staleMessage"></p>

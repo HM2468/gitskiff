@@ -12,7 +12,7 @@
 <% sha = commit.id.to_s.strip %>
 <% author_user = commit_users_by_email[commit.author_email] %>
 
-<div class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50">
+<div class="flex items-center gap-3 px-4 py-3 hover:bg-(--app-nav-hover-bg)">
   <%# Author avatar — the system user when the email matches, else the initial %>
   <%= render 'shared/avatar',
         subject: author_user || OpenStruct.new(name: commit.author_name, avatar_url: nil),

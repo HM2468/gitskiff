@@ -19,7 +19,7 @@
   <% can_resolve = item[:can_resolve] %>
   <% notes = Array(item[:comment]) %>
   <% root_note_id = notes.first&.dig(:id) || item[:diff_position_id] %>
-  <div class="border border-gray-200 rounded-lg overflow-hidden"
+  <div class="border border-(--app-panel-border) rounded-lg overflow-hidden list-surface"
        data-pr-note-thread
        data-controller="pr-resolve-thread"
        data-pr-resolve-thread-resolved-value="<%= item[:resolved_state] ? 'true' : 'false' %>"
@@ -27,7 +27,7 @@
        data-pr-resolve-thread-unresolve-url-value="<%= repo_unresolve_diff_position_path(ns, rp, id: item[:diff_position_id]) %>"
        data-pr-resolve-thread-resolved-by-template-value="<%= t('repos.pull_requests.show.resolved_by', name: '%{name}') %>">
     <%# File path header — collapses the whole thread body (code + notes + reply) %>
-    <div class="flex items-center gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-xs text-gray-500">
+    <div class="flex items-center gap-2 px-4 py-2 list-header border-b border-(--app-list-divider) text-xs text-gray-500">
       <button type="button" data-action="click->pr-resolve-thread#toggleCollapse" class="flex-shrink-0">
         <span data-pr-resolve-thread-target="collapseIcon" class="inline-block transition-transform"><%= remix_icon(:chevron_down, extra_class: 'text-sm') %></span>
       </button>
@@ -49,7 +49,7 @@
           last 4, GitHub-style, with a "+N lines" placeholder above. %>
       <% hidden_count, context_lines = diff_comment_context_lines(item[:content]) %>
       <% if context_lines.any? %>
-        <div class="overflow-x-auto border-b border-gray-100">
+        <div class="overflow-x-auto border-b border-(--app-list-divider)">
           <table class="diff-table">
             <tbody>
               <% if hidden_count > 0 %>
@@ -95,7 +95,7 @@
 
       <%# Resolve / unresolve — bottom-left, its own row %>
       <% if can_resolve || item[:resolved_state] %>
-        <div class="border-t border-gray-100 px-4 py-3 flex items-center gap-3">
+        <div class="border-t border-(--app-list-divider) px-4 py-3 flex items-center gap-3">
           <% if can_resolve %>
             <button type="button"
                     class="btn btn-sm btn-secondary <%= 'hidden' if item[:resolved_state] %>"

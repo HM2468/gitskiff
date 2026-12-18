@@ -2,7 +2,6 @@ import { Controller } from "@hotwired/stimulus"
 
 // Fold repository navigation and ref controls inside the content column.
 const COLLAPSE_AFTER = 32 // px scrolled down before the header folds
-const REVEAL_AFTER = 16 // px scrolled back up before the global header returns
 const PULL = 40 // px of a downward touch pull at the top
 const FOLD_MS = 300 // the fold's transition in shell.css
 const HOLD_STILL_MS = 450 // longer than the fold's transition
@@ -64,13 +63,7 @@ export default class extends Controller {
     const top = pane.scrollTop
     const last = this.lastTop.get(pane) ?? 0
     this.lastTop.set(pane, top)
-    if (this.collapsed) {
-      if (this.globalHeader && pane === this.active) {
-        this.peakTop = Math.max(this.peakTop, top)
-        if (top < last && (top <= 0 || this.peakTop - top >= REVEAL_AFTER)) this.setCollapsed(false)
-      }
-      return
-    }
+    if (this.collapsed) return
     const delta = top - last
     // Not downward, still at the top, or a jump rather than a reader's scroll
     if (delta <= 0 || top < COLLAPSE_AFTER || delta > pane.clientHeight) return
@@ -99,10 +92,13 @@ export default class extends Controller {
 
   onTouchMove = (event) => {
     if (this.touchY === null) return
-    const pull = event.touches[0].clientY - this.touchY
-    if (pull < PULL) return
+    const y = event.touches[0].clientY
+    if (!this.collapsed || !this.atTop() || this.consumedAbove(event.target) || y < this.touchY) {
+      this.touchY = y
+      return
+    }
+    if (y - this.touchY < PULL) return
     this.touchY = null // one pull, one decision
-    if (!this.collapsed || !this.atTop() || this.consumedAbove(event.target)) return
     this.setCollapsed(false)
   }
 
@@ -140,7 +136,6 @@ export default class extends Controller {
     this.measureRefBar()
     if (this.globalHeader) {
       this.element.style.setProperty("--gs-global-header-height", `${this.globalHeader.offsetHeight}px`)
-      this.peakTop = pane.scrollTop
     }
     this.element.classList.add(COLLAPSED_CLASS)
     this.inertTimer = setTimeout(() => {
@@ -173,7 +168,6 @@ export default class extends Controller {
       pane.scrollTop += top - last
       if (pane.scrollTop !== before) {
         this.lastTop.set(pane, pane.scrollTop)
-        if (this.globalHeader) this.peakTop += pane.scrollTop - before
       }
       rest = top === last ? rest + 1 : 0
       last = top

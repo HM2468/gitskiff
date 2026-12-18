@@ -1,5 +1,18 @@
 /*  The shared Markdown editor (comments / descriptions / knowledge base
     documents) and the ticket description card that embeds it. */
+.pr-detail .markdown-editor {
+  border-color: var(--app-panel-border);
+  background-color: var(--app-content-bg);
+}
+.pr-detail .markdown-editor-toolbar,
+.pr-detail .markdown-editor-tabs {
+  background-color: var(--app-header-bg);
+  border-color: var(--app-list-divider);
+}
+.pr-detail .markdown-editor :is(.cm-editor, [data-markdown-editor-target="previewPane"]) {
+  background-color: var(--app-content-bg);
+}
+
 @layer components {
   /* Shared Markdown editor */
   .markdown-editor {

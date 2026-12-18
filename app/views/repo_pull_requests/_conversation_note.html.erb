@@ -6,7 +6,7 @@
         subject: OpenStruct.new(name: author[:name].to_s, avatar_url: author[:avatar_url]),
         size: :sm, link: false %>
 
-  <div class="flex-1 min-w-0 border border-gray-200 rounded-lg overflow-hidden">
+  <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg overflow-hidden list-surface">
     <div class="group"
          <% if can_act %>
          data-controller="pr-note"
@@ -14,10 +14,10 @@
          data-pr-note-root-value="true"
          data-pr-note-confirm-value="<%= t('repos.pull_requests.show.confirm_delete_comment') %>"
          <% end %>>
-      <div class="flex items-center gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-xs">
+      <div class="flex items-center gap-2 px-4 py-2 list-header border-b border-(--app-list-divider) text-xs">
         <span class="font-medium text-gray-900"><%= author[:name] %></span>
         <% if note[:repo_role].present? %>
-          <span class="text-gray-400 border border-gray-200 rounded px-1.5 py-0.5"><%= note[:repo_role] %></span>
+          <span class="text-gray-400 border border-(--app-panel-border) rounded px-1.5 py-0.5"><%= note[:repo_role] %></span>
         <% end %>
         <span class="text-gray-400">
           <%= t('repos.pull_requests.show.commented_at_html', time: local_time_tag(Time.zone.at(note[:created_at].to_i), format: :relative)) %>
@@ -37,7 +37,7 @@
     <% Array(note[:descendants]).each do |reply| %>
       <% reply_author = reply[:author] || {} %>
       <% reply_can_act = reply[:update_path].present? && (reply.dig(:operating, :can_modify) || reply.dig(:operating, :can_delete)) %>
-      <div class="border-t border-gray-100 px-4 py-3 flex items-start gap-2.5 bg-gray-50/50 group"
+      <div class="border-t border-(--app-list-divider) px-4 py-3 flex items-start gap-2.5 bg-(--app-content-bg) group"
            id="note_<%= reply[:id] %>"
            <% if reply_can_act %>
            data-controller="pr-note"

@@ -3,7 +3,7 @@
 <%# Open PR with neither status banner nor actions for this user: render nothing %>
 <% return if !pull_request.merged? && !pull_request.closed? && !pull_request.draft? && !(@can_update || @can_merge) %>
 <%# no overflow-hidden here: it would clip the merge-type dropdown menu %>
-<div class="border border-gray-200 rounded-lg">
+<div class="border border-(--app-panel-border) rounded-lg">
   <% if pull_request.merged? %>
     <div class="flex items-center gap-3 px-4 py-3 bg-purple-50 rounded-lg">
       <%= remix_icon(:prs, extra_class: 'text-purple-600 text-xl flex-shrink-0') %>
@@ -32,7 +32,7 @@
     </div>
 
   <% elsif pull_request.draft? %>
-    <div class="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-lg">
+    <div class="flex items-center gap-3 px-4 py-3 list-header rounded-lg">
       <%= remix_icon(:pr_draft, extra_class: 'text-gray-400 text-xl flex-shrink-0') %>
       <p class="text-sm text-gray-600 flex-1"><%= t('repos.pull_requests.show.merge.draft_notice') %></p>
       <% if @can_update %>
@@ -54,7 +54,7 @@
     <% conflicted = pull_request.cannot_be_merged? %>
     <%# Merge-status banner is only for users who may edit the PR (repo admin+ or author) %>
     <% if @can_update %>
-    <div class="flex items-center gap-3 px-4 py-3 rounded-t-lg <%= mergeable ? 'bg-green-50' : (conflicted ? 'bg-orange-50' : 'bg-gray-50') %>">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-t-lg <%= mergeable ? 'bg-green-50' : (conflicted ? 'bg-orange-50' : 'list-header') %>">
       <% if mergeable %>
         <%= remix_icon(:check, extra_class: 'text-green-600 text-xl flex-shrink-0') %>
         <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.no_conflicts') %></p>
@@ -80,7 +80,7 @@
     <% end %>
 
     <% if gate_blocked %>
-      <ul class="px-4 py-3 space-y-1 border-t border-gray-100 text-sm" aria-label="<%= t('cicd.gate.blocking') %>">
+      <ul class="px-4 py-3 space-y-1 border-t border-(--app-list-divider) text-sm" aria-label="<%= t('cicd.gate.blocking') %>">
         <% @cicd_gate.blocking.each do |check| %>
           <li class="flex flex-wrap items-center gap-x-2">
             <%= cicd_state_icon(check.run) %>
@@ -92,7 +92,7 @@
     <% end %>
 
     <% if @can_merge || @can_update %>
-      <div class="flex items-center gap-2 px-4 py-3 bg-white <%= @can_update ? 'border-t border-gray-100 rounded-b-lg' : 'rounded-lg' %>">
+      <div class="flex items-center gap-2 px-4 py-3 list-surface <%= @can_update ? 'border-t border-(--app-list-divider) rounded-b-lg' : 'rounded-lg' %>">
         <% if @can_merge %>
           <% merge_options = [[t('repos.pull_requests.show.merge.submit_merge'), 'merge']] %>
           <% merge_options << [t('repos.pull_requests.show.merge.submit_squash'), 'squash'] if @repo.squash_enabled? %>
@@ -135,14 +135,14 @@
         <% if @can_update %>
           <%= button_to t('repos.pull_requests.show.close'),
                 repo_close_pull_request_path(ns, rp, iid: pull_request.iid),
-                method: :post, class: 'btn btn-md btn-danger-outline',
+                method: :post, class: 'btn btn-md glass-card text-(--color-danger) hover:bg-(--btn-danger-hover-bg)',
                 form_class: 'button_to ml-auto',
                 form: { data: { turbo_confirm: t('repos.pull_requests.show.confirm_close_html', title: pull_request.title) } } %>
         <% end %>
         <% if @can_update %>
           <%= button_to t('repos.pull_requests.show.convert_draft'),
                 repo_toggle_draft_pull_request_path(ns, rp, iid: pull_request.iid),
-                method: :post, class: 'btn btn-md btn-secondary', form_class: 'button_to' %>
+                method: :post, class: 'btn btn-md glass-card text-(--app-header-selected-fg) hover:bg-(--app-header-hover-bg)', form_class: 'button_to' %>
         <% end %>
       </div>
     <% end %>

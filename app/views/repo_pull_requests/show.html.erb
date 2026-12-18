@@ -4,7 +4,7 @@
 <% ns, rp = params[:namespace], params[:repo_path] %>
 <% pr_url = repo_pull_request_path(ns, rp, iid: @pull_request.iid) %>
 
-<div
+<div class="pr-detail"
      <% if @can_edit %>
      data-controller="ticket-edit"
      data-ticket-edit-url-value="<%= repo_update_pull_request_path(ns, rp, iid: @pull_request.iid) %>"
@@ -16,7 +16,7 @@
   <%# GitHub-style layout: everything is centered on the conversation/commits
       tabs; on the files tab the header + panel expand to the full width
       (prTabSwitch toggles #pr-page-head classes). %>
-  <div id="pr-page-head" class="gs-surface-bar gs-page-container !py-0 sticky top-0 z-30 border-b border-gray-200/60">
+  <div id="pr-page-head" class="gs-surface-bar gs-page-container !py-0 sticky top-0 z-30 border-b border-(--app-list-divider)">
 
   <%# ===== Header: title + state + branches ===== %>
   <div class="pt-3 pb-3">
@@ -91,7 +91,7 @@
   </div>
 
   <%# ===== Tabs: conversation / commits / files ===== %>
-  <div class="flex items-center gap-1 mb-3 border-b border-gray-200" data-controller="dropdown">
+  <div class="flex items-center gap-1 mb-3 border-b border-(--app-panel-border)" data-controller="dropdown">
     <% tab_base = 'pr-tab-btn flex items-center gap-1.5 px-3 py-2 text-sm border-b-2 -mb-px transition-colors' %>
     <button onclick="prTabSwitch('conversation')" id="pr-tab-conversation"
             class="<%= tab_base %> tab-active">
@@ -143,8 +143,8 @@
         <%# Description %>
         <div class="flex items-start gap-3">
           <%= render 'shared/avatar', subject: @pull_request.author, size: :sm, link: false %>
-          <div class="flex-1 min-w-0 border border-gray-200 rounded-lg overflow-hidden">
-            <div class="flex items-center gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-xs">
+          <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg overflow-hidden list-surface">
+            <div class="flex items-center gap-2 px-4 py-2 list-header border-b border-(--app-list-divider) text-xs">
               <span class="font-medium text-gray-900"><%= @pull_request.author&.name %></span>
               <span class="text-gray-400"><%= t('repos.pull_requests.show.commented_at_html', time: local_time_tag(@pull_request.created_at, format: :relative)) %></span>
               <% if @can_edit %>
@@ -208,7 +208,7 @@
 
         <%# Comment form %>
         <% if logged_in? %>
-          <div class="flex items-start gap-3 pt-2 border-t border-gray-200"
+          <div class="flex items-start gap-3 pt-2 border-t border-(--app-panel-border)"
                data-controller="pr-comment"
                data-pr-comment-url-value="<%= repo_comments_path(ns, rp) %>"
                data-pr-comment-target-id-value="<%= @pull_request.id %>">
@@ -252,7 +252,7 @@
     <%# Paged like the first page the controller rendered (PAGE_SIZE_ML), so
         "Load more" continues exactly where the list ends %>
     <% commits_url = repo_compare_commits_path(ns, rp, from: @pull_request.target_branch, to: @pull_request.source_branch, per_page: ApplicationController::PAGE_SIZE_ML) %>
-    <div class="border border-gray-200 rounded-lg overflow-hidden"
+    <div class="border border-(--app-panel-border) rounded-lg overflow-hidden list-surface"
          data-controller="compare-loader"
          data-compare-loader-url-value="<%= commits_url %>"
          data-compare-loader-has-more-value="<%= @more_commits %>"

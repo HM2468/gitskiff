@@ -61,7 +61,7 @@ export default class extends Controller {
       threadRow.className = "pr-review-thread-row"
       const cell = document.createElement("td")
       cell.colSpan = colCount
-      cell.className = "p-2 bg-gray-50/60"
+      cell.className = "p-2 bg-(--app-content-bg)"
       cell.appendChild(thread)
       thread.classList.remove("hidden")
       threadRow.appendChild(cell)
@@ -141,8 +141,8 @@ export default class extends Controller {
     const formRow = document.createElement("tr")
     formRow.className = "pr-review-form-row"
     formRow.innerHTML = `
-      <td colspan="${colCount}" class="p-2 bg-gray-50/60">
-        <div class="border border-gray-200 rounded-lg bg-white p-3">
+      <td colspan="${colCount}" class="p-2 bg-(--app-content-bg)">
+        <div class="border border-(--app-panel-border) rounded-lg list-surface p-3">
           <textarea class="form-input w-full !h-auto min-h-[72px] text-sm font-sans" rows="3"
                     placeholder="${this.placeholderValue}"></textarea>
           <div class="flex gap-2 mt-2">
@@ -220,7 +220,7 @@ export default class extends Controller {
     threadRow.className = "pr-review-thread-row"
     const cell = document.createElement("td")
     cell.colSpan = colCount
-    cell.className = "p-2 bg-gray-50/60"
+    cell.className = "p-2 bg-(--app-content-bg)"
     cell.appendChild(thread)
     threadRow.appendChild(cell)
     row.after(threadRow)
