@@ -102,11 +102,11 @@
       <%# data-blob-path: the file the tree marks as open after a frame load %>
       <div class="flex-1 min-h-0 px-4 pt-2 pb-4 flex flex-col overflow-hidden"
            data-repo-sidebar-target="mainTree" data-blob-path="<%= @blob[:path] %>">
-        <%# .code-theme: the theme's editor palette (code and Markdown files).
+        <%# .code-theme supplies the source editor palette.
             The pane that scrolls — the code view's scroller below, or the
             plain card itself — folds the header away while the file is read
             (collapsing_header_controller). %>
-        <div class="<%= code_view ? 'code-view code-theme' : "code-view-plain#{' code-theme' if @blob[:is_markup]}" %> flex-1 min-h-0"
+        <div class="<%= code_view ? 'code-view code-theme' : 'code-view-plain' %> flex-1 min-h-0"
              <% if code_view %>data-controller="code-view"<% else %>data-collapsing-header-target="scroller"<% end %>>
 
         <%# File header bar: last commit, then size / language / lines and the file actions %>
@@ -230,8 +230,8 @@
 
           <% elsif @blob[:is_markup] %>
             <%# Markup files (Markdown, AsciiDoc, etc.) rendered as HTML %>
-            <div class="px-4 py-6 prose max-w-none">
-              <%= @blob[:content]&.html_safe %>
+            <div class="list-surface p-8">
+              <%= render 'shared/document_prose', html: @blob[:content]&.html_safe, search_mark: nil %>
             </div>
 
           <% else %>

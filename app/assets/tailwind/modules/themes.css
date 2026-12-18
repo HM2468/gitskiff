@@ -220,11 +220,12 @@ html[data-theme="charcoal"] .code-theme {
 
 /* Sublime Text Mariana-inspired dark palette. */
 html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) {
-  --editor-code-bg: #303841;
+  --editor-code-dark-bg: #303841;
 }
 
 html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
   :is(.code-block, .code-sample, .markdown-diagram, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
+  --editor-code-bg: var(--editor-code-dark-bg);
   --editor-code-gutter-bg: #273039;
   --editor-code-border: #566573;
   --syn-text: #d8dee9;
@@ -312,7 +313,7 @@ html[data-theme="charcoal"] .code-theme {
 }
 
 html[data-theme="charcoal"] .code-view[data-controller~="code-view"] {
-  --code-bg: var(--editor-code-bg);
+  --code-bg: var(--editor-code-dark-bg);
   --code-gutter-bg: var(--code-bg);
   --code-gutter-fg: var(--syn-comment);
   --code-gutter-border: color-mix(in srgb, var(--code-bg) 80%, var(--syn-text));

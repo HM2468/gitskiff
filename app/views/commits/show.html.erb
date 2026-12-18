@@ -309,7 +309,9 @@
         commitSidebar.style.top    = Math.max(statsBottom + 8, scrollerTop) + 'px'
         commitSidebar.style.bottom = '0'
       }
-      new ResizeObserver(updateSidebarTop).observe(commitStatsBar)
+      const sidebarObserver = new ResizeObserver(updateSidebarTop)
+      sidebarObserver.observe(commitStatsBar)
+      if (scroller) sidebarObserver.observe(scroller)
       scroller?.addEventListener('scroll', updateSidebarTop, { passive: true })
       window.addEventListener('resize', updateSidebarTop, { passive: true })
       updateSidebarTop()

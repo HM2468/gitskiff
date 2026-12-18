@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Fold repository navigation and ref controls inside the content column.
 const COLLAPSE_AFTER = 32 // px scrolled down before the header folds
+const REVEAL_AFTER = 16 // px scrolled back up before the global header returns
 const PULL = 40 // px of a downward touch pull at the top
 const FOLD_MS = 300 // the fold's transition in shell.css
 const HOLD_STILL_MS = 450 // longer than the fold's transition
@@ -11,6 +12,7 @@ const FIELD = "input, textarea, select, [contenteditable], [role='textbox']"
 
 export default class extends Controller {
   static targets = ["top"]
+  static values = { global: Boolean }
 
   connect() {
     this.collapsed = false
@@ -18,6 +20,7 @@ export default class extends Controller {
     this.lastTop = new WeakMap() // pane → its scrollTop at the previous scroll event
     this.touchY = null
     this.navigation = document.getElementById("gs-repo-navigation")
+    this.globalHeader = this.globalValue ? document.getElementById("gs-header") : null
     if (!this.navigation) return
     this.observer = new ResizeObserver(() => this.measure())
     this.observer.observe(this.navigation)
@@ -59,9 +62,15 @@ export default class extends Controller {
     const pane = event.target
     if (!(pane instanceof Element) || !pane.matches(SCROLLER)) return
     const top = pane.scrollTop
-    const last = this.lastTop.get(pane)
+    const last = this.lastTop.get(pane) ?? 0
     this.lastTop.set(pane, top)
-    if (last === undefined || this.collapsed) return
+    if (this.collapsed) {
+      if (this.globalHeader && pane === this.active) {
+        this.peakTop = Math.max(this.peakTop, top)
+        if (top < last && (top <= 0 || this.peakTop - top >= REVEAL_AFTER)) this.setCollapsed(false)
+      }
+      return
+    }
     const delta = top - last
     // Not downward, still at the top, or a jump rather than a reader's scroll
     if (delta <= 0 || top < COLLAPSE_AFTER || delta > pane.clientHeight) return
@@ -116,10 +125,11 @@ export default class extends Controller {
     clearTimeout(this.inertTimer)
     if (pane) this.active = pane
     this.collapsed = collapsed
-    if (this.hasTopTarget) this.topTarget.hidden = !collapsed
+    for (const button of this.topTargets) button.hidden = !collapsed
     if (!collapsed) {
       const inert = this.navigation.hasAttribute("inert")
       this.navigation.removeAttribute("inert")
+      this.globalHeader?.removeAttribute("inert")
       // Two frames: the accessibility update runs in the first one
       if (now || !inert) this.element.classList.remove(COLLAPSED_CLASS)
       else this.unfoldFrame = requestAnimationFrame(() => {
@@ -128,8 +138,15 @@ export default class extends Controller {
       return
     }
     this.measureRefBar()
+    if (this.globalHeader) {
+      this.element.style.setProperty("--gs-global-header-height", `${this.globalHeader.offsetHeight}px`)
+      this.peakTop = pane.scrollTop
+    }
     this.element.classList.add(COLLAPSED_CLASS)
-    this.inertTimer = setTimeout(() => this.navigation.setAttribute("inert", ""), FOLD_MS)
+    this.inertTimer = setTimeout(() => {
+      this.navigation.setAttribute("inert", "")
+      this.globalHeader?.setAttribute("inert", "")
+    }, FOLD_MS)
     this.measure()
     // A menu portaled out of the header would stay on screen without it
     document.dispatchEvent(new CustomEvent("dropdown:close-all"))
@@ -152,7 +169,12 @@ export default class extends Controller {
     const until = performance.now() + HOLD_STILL_MS
     const step = () => {
       const top = pane.getBoundingClientRect().top
+      const before = pane.scrollTop
       pane.scrollTop += top - last
+      if (pane.scrollTop !== before) {
+        this.lastTop.set(pane, pane.scrollTop)
+        if (this.globalHeader) this.peakTop += pane.scrollTop - before
+      }
       rest = top === last ? rest + 1 : 0
       last = top
       if (rest < 2 && performance.now() < until) this.holdFrame = requestAnimationFrame(step)

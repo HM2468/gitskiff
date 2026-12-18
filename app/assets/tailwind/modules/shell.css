@@ -157,6 +157,12 @@ body:has(> .gs-app-shell) > #gs-header {
   flex: none;
   position: relative;
 }
+body[data-collapsing-header-global-value="true"] > #gs-header {
+  transition: var(--gs-fold, none);
+}
+body[data-collapsing-header-global-value="true"].gs-header-collapsed > #gs-header {
+  margin-top: calc(-1 * var(--gs-global-header-height, 0px));
+}
 /*  The panes that drive the fold do not rubber-band: an upward scroll at the
     top unfolds the header, and Safari's bounce from the same gesture would
     carry the pane past its place and back while the header comes down. */
@@ -165,7 +171,8 @@ body:has(> .gs-app-shell) > #gs-header {
 }
 @media (prefers-reduced-motion: reduce) {
   .gs-header-repo-row,
-  .gs-repo-bar {
+  .gs-repo-bar,
+  body[data-collapsing-header-global-value="true"] > #gs-header {
     transition: none;
   }
 }
