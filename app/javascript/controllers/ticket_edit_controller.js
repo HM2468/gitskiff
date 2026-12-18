@@ -23,6 +23,7 @@ export default class extends Controller {
     url: String,
     param: { type: String, default: "ticket" },
     method: { type: String, default: "put" },
+    titleField: { type: String, default: "title" },
     // model attribute that stores the description (ticket: description, PR: body)
     descriptionField: { type: String, default: "description" }
   }
@@ -115,7 +116,9 @@ export default class extends Controller {
     this._deactivate()
     // Unchanged: close without a request, and without the reload it causes
     if (value === this._titleOriginal) return
-    await this._put({ [`${this.paramValue}[title]`]: value })
+    const field = this.titleFieldValue
+    const key = this.paramValue ? `${this.paramValue}[${field}]` : field
+    await this._put({ [key]: value })
   }
 
   _descriptionInput() {
@@ -154,7 +157,7 @@ export default class extends Controller {
       const data = await resp.json().catch(() => ({}))
 
       if (!resp.ok) {
-        showFlash("alert", data.error || "Failed to update ticket.")
+        showFlash("alert", data.error || "Failed to save changes.")
         return
       }
 
@@ -164,7 +167,7 @@ export default class extends Controller {
       if (data.message) sessionStorage.setItem(PENDING_FLASH_KEY, data.message)
       window.location.reload()
     } catch {
-      showFlash("alert", "Failed to update ticket.")
+      showFlash("alert", "Failed to save changes.")
     }
   }
 }

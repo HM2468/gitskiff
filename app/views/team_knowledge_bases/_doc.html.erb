@@ -17,33 +17,44 @@
       <% end %>
       <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>
       <span class="text-gray-700"><%= @entry.name %></span>
-      <%# The New action shares the breadcrumb row (no dedicated toolbar);
-          flex-wrap drops it to its own line when the path is long %>
-      <% if @can_write %>
-        <span class="ml-auto flex-shrink-0">
+      <div class="ml-auto flex flex-wrap items-center justify-end gap-4">
+        <p class="text-xs text-gray-500">
+          <%= t('knowledge_base.content.last_updated_html', time: local_time_tag(@entry.updated_at, format: :short)) %>
+        </p>
+        <% if @can_write %>
           <%= render 'team_knowledge_bases/new_menu', team_path: team_path, parent_id: 0,
                 variant: :primary %>
-        </span>
-      <% end %>
+        <% end %>
+      </div>
     </nav>
 
     <% if @in_recycle_bin %>
       <%= render 'shared/info_banner', message: t('knowledge_base.content.in_recycle_bin'), extra_class: 'mb-4' %>
     <% end %>
-    <%# The document card wears the list surfaces' theme-following ground (list-surface) %>
-    <div class="rounded-lg border border-(--app-panel-border) list-surface p-8">
-      <div class="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
-        <div class="min-w-0">
-          <h1 class="text-2xl font-semibold leading-snug text-gray-900 break-words"><%= @entry.name %></h1>
-          <p class="mt-1 text-xs text-gray-400">
-            <%= t('knowledge_base.content.last_updated_html', time: local_time_tag(@entry.updated_at, format: :short)) %>
-          </p>
+    <% if @can_edit %>
+      <div class="mb-4" data-controller="ticket-edit"
+           data-ticket-edit-url-value="<%= team_kb_entry_path(team_path, @entry.id) %>"
+           data-ticket-edit-method-value="patch" data-ticket-edit-param-value="" data-ticket-edit-title-field-value="name">
+        <h1 class="flex items-end gap-2 break-words text-2xl font-semibold leading-snug text-gray-900"
+            data-ticket-edit-target="titleView">
+          <span class="min-w-0"><%= @entry.name %></span>
+          <%= render 'shared/edit_btn', tooltip: t('common.edit_title'), data: { action: 'click->ticket-edit#editTitle' } %>
+        </h1>
+        <div class="hidden" data-ticket-edit-target="titleEdit">
+          <%= text_area_tag :name, @entry.name, rows: 1, aria: { label: t('common.edit_title') },
+                class: 'form-input form-input-borderless w-full max-w-none !h-auto resize-none overflow-hidden text-2xl font-semibold leading-snug',
+                data: { action: 'input->ticket-edit#autoResize keydown.enter->ticket-edit#submitTitle keydown.esc->ticket-edit#cancelTitle' } %>
         </div>
-        <% if @can_edit %>
-          <%= render 'shared/edit_btn', href: edit_team_kb_doc_path(team_path, @entry.id) %>
-        <% end %>
       </div>
+    <% else %>
+      <h1 class="mb-4 break-words text-2xl font-semibold leading-snug text-gray-900"><%= @entry.name %></h1>
+    <% end %>
 
+    <div class="rounded-lg border border-(--app-panel-border) list-surface p-8">
+      <% if @can_edit %>
+        <%= render 'shared/edit_btn', href: edit_team_kb_doc_path(team_path, @entry.id),
+              tooltip: t('common.edit_description'), extra_class: 'float-right -mt-1 -mb-2 ml-3', tooltip_extend: :left %>
+      <% end %>
       <% if @rendered.present? %>
         <%= render 'shared/document_prose', html: @rendered.html_safe, search_mark: @search_mark %>
       <% else %>
