@@ -14,6 +14,9 @@ export default class extends Controller {
                     "confirmDialog", "confirmDialogTitle", "confirmDialogMessage", "confirmDialogConfirm"]
   static values  = { baseUrl: String }
 
+  _childLoads = new WeakMap()
+  _breadcrumbRequest = 0
+
   connect() {
     // "New doc / folder" triggers can live outside this element (the flyout menu
     // button), so creation is picked up by document-level delegation.
@@ -34,6 +37,65 @@ export default class extends Controller {
   }
 
   // -- tree: expand / collapse / open -----------------------------------------
+
+  navigateBreadcrumb(event) {
+    if (!this.hasTreeTarget || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    event.preventDefault()
+    const link = event.currentTarget
+    const entryId = link.dataset.treeEntry
+    const request = ++this._breadcrumbRequest
+    this.searchInputTarget.dispatchEvent(new Event("search-box:reset", { bubbles: true }))
+    this._showTree()
+
+    if (entryId === "root") {
+      this._childLoads = new WeakMap()
+      this.treeTarget.querySelectorAll('[data-depth="0"][data-open="true"]').forEach((node) => {
+        this._removeChildren(node)
+        this._setOpen(node, false)
+      })
+      this.treeTarget.scrollTop = 0
+      return
+    }
+
+    const path = Array.from(link.closest("nav").querySelectorAll("[data-tree-entry]"))
+      .map((crumb) => crumb.dataset.treeEntry)
+      .filter((id) => id !== "root")
+    return this._revealBreadcrumb(path.slice(0, path.indexOf(entryId) + 1), request)
+  }
+
+  restoreBreadcrumb(event) {
+    if (event.target.id !== "kb_content" || !this.hasTreeTarget) return
+    const url = new URL(window.location.href)
+    const entryId = url.searchParams.get("tree_entry")
+    if (!entryId) return
+
+    const link = Array.from(event.target.querySelectorAll("[data-tree-entry]"))
+      .find((crumb) => crumb.dataset.treeEntry === entryId)
+    url.searchParams.delete("tree_entry")
+    history.replaceState(history.state, "", url)
+    link?.click()
+  }
+
+  async _revealBreadcrumb(path, request) {
+    let node
+    for (const id of path) {
+      if (request !== this._breadcrumbRequest) return
+      node = this.treeTarget.querySelector(`[data-entry-id="${CSS.escape(id)}"]`)
+      if (!node) return
+      if (node.dataset.entryType === "Folder") await this._expandChildren(node)
+    }
+    if (!node?.isConnected || request !== this._breadcrumbRequest) return
+    if (node.dataset.entryType === "Document") {
+      this._highlight(node)
+      const tree = this.treeTarget
+      const row = node.getBoundingClientRect()
+      const viewport = tree.getBoundingClientRect()
+      tree.scrollTop += row.top - viewport.top - tree.clientTop - (tree.clientHeight - row.height) / 2
+    } else {
+      node.scrollIntoView({ block: "nearest" })
+    }
+  }
 
   async nodeClick(event) {
     if (event.target.closest("button")) return
@@ -78,11 +140,25 @@ export default class extends Controller {
       return
     }
 
+    await this._expandChildren(node)
+  }
+
+  _expandChildren(node) {
+    if (node.dataset.open === "true") return
+    const loads = this._childLoads
+    if (!loads.has(node)) {
+      loads.set(node, this._loadChildren(node, loads).finally(() => loads.delete(node)))
+    }
+    return loads.get(node)
+  }
+
+  async _loadChildren(node, loads) {
     const resp = await fetch(`${this.baseUrlValue}/entries/${node.dataset.entryId}/children`,
                              { headers: { "Accept": "application/json" } })
     if (!resp.ok) return
 
     const children = await resp.json()
+    if (!node.isConnected || loads !== this._childLoads) return
     const depth = parseInt(node.dataset.depth, 10) + 1
     let anchor = node
     children.forEach((child) => {
@@ -439,12 +515,16 @@ export default class extends Controller {
   search(event) {
     const query = event.detail.query
     if (!query) {
-      this._searchQuery = null
-      this.searchResultsTarget.classList.add("hidden")
-      this.treeTarget.classList.remove("hidden")
+      this._showTree()
       return
     }
     this._runSearch(query)
+  }
+
+  _showTree() {
+    this._searchQuery = null
+    this.searchResultsTarget.classList.add("hidden")
+    this.treeTarget.classList.remove("hidden")
   }
 
   async _runSearch(query, page = 1) {
