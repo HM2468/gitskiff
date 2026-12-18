@@ -423,7 +423,7 @@
   @apply flex justify-end gap-2 px-5 py-4;
 }
 .api-docs-swagger .swagger-ui .opblock-body pre.microlight {
-  @apply min-w-0 rounded-lg border border-(--code-border) bg-(--code-bg) px-4 py-3.5 font-mono text-code font-normal;
+  @apply min-w-0 rounded-lg border border-(--editor-code-border) bg-(--editor-code-bg) px-4 py-3.5 font-mono text-code font-normal;
   color: var(--syn-text);
 }
 .api-docs-swagger .swagger-ui .opblock-body pre.microlight ::selection {
@@ -433,10 +433,10 @@
   font: inherit;
 }
 .api-docs-swagger .swagger-ui .api-docs-response-headers {
-  @apply relative max-w-full rounded-lg border border-(--code-border) bg-(--code-bg);
+  @apply relative max-w-full rounded-lg border border-(--editor-code-border) bg-(--editor-code-bg);
 }
 .api-docs-swagger .swagger-ui .api-docs-response-headers > h5 {
-  @apply m-0 flex items-center rounded-t-lg border-b border-(--code-border) bg-(--code-header-bg) px-4 pr-12 text-sm font-semibold text-(--code-header-fg);
+  @apply m-0 flex items-center rounded-t-lg border-b border-(--editor-code-border) bg-(--editor-code-gutter-bg) px-4 pr-12 text-sm font-semibold text-(--syn-text);
   min-height: var(--control-height);
   font-family: inherit;
 }

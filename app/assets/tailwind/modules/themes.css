@@ -191,6 +191,61 @@ html[data-theme="charcoal"] .code-theme {
   --syn-deleted-bg: rgb(248 81 73 / 0.15);
   --syn-inserted-fg: #7ee787;
   --syn-inserted-bg: rgb(63 185 80 / 0.15);
+}
+
+/* Sublime Text Breakers-inspired light palette for Markdown and CodeMirror. */
+:is(.code-block, .code-sample, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
+  --editor-code-bg: #fafafa;
+  --editor-code-gutter-bg: #edf1f5;
+  --editor-code-border: #cbd3dd;
+  --syn-text: #303841;
+  --syn-keyword: #943f85;
+  --syn-function: #266c87;
+  --syn-type: #8a5520;
+  --syn-constant: #875425;
+  --syn-number: #875425;
+  --syn-string: #486c37;
+  --syn-regexp: #486c37;
+  --syn-attr: #266c87;
+  --syn-variable: #303841;
+  --syn-tag: #943f85;
+  --syn-comment: #606d7a;
+  --syn-heading: #266c87;
+  --syn-muted: #606d7a;
+  --syn-deleted-fg: #a03750;
+  --syn-deleted-bg: #fbe7eb;
+  --syn-inserted-fg: #486c37;
+  --syn-inserted-bg: #e6f1e2;
+}
+
+/* Sublime Text Mariana-inspired dark palette. */
+html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
+  :is(.code-block, .code-sample, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
+  --editor-code-bg: #303841;
+  --editor-code-gutter-bg: #273039;
+  --editor-code-border: #566573;
+  --syn-text: #d8dee9;
+  --syn-keyword: #c594c5;
+  --syn-function: #6699cc;
+  --syn-type: #fac863;
+  --syn-constant: #f99157;
+  --syn-number: #f99157;
+  --syn-string: #99c794;
+  --syn-regexp: #99c794;
+  --syn-attr: #5fb3b3;
+  --syn-variable: #d8dee9;
+  --syn-tag: #ec5f67;
+  --syn-comment: #a6b4c4;
+  --syn-heading: #6699cc;
+  --syn-muted: #a6b4c4;
+  --syn-deleted-fg: #f99da2;
+  --syn-deleted-bg: rgb(236 95 103 / 0.15);
+  --syn-inserted-fg: #99c794;
+  --syn-inserted-bg: rgb(153 199 148 / 0.15);
+}
+
+html[data-theme="forest"] .code-theme,
+html[data-theme="charcoal"] .code-theme {
   --md-text: #e0e0e0;
   --md-heading: #f2f2f2;
   --md-muted: #9d9d9d;

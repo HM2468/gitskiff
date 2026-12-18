@@ -6,9 +6,9 @@ import { Controller } from "@hotwired/stimulus"
 let loader = null
 
 // Swagger's highlighter writes inline colors. CSS variables keep already
-// rendered examples in sync with the repository code palette on theme changes.
+// rendered examples in sync with the shared code palette on theme changes.
 const codePalette = {
-  hljs: { color: "var(--syn-text)", background: "var(--code-bg)" },
+  hljs: { color: "var(--syn-text)", background: "var(--editor-code-bg)" },
   "hljs-attr": { color: "var(--syn-attr)" },
   "hljs-string": { color: "var(--syn-string)" },
   "hljs-number": { color: "var(--syn-number)" },

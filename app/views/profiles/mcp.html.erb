@@ -90,7 +90,7 @@
         <div>
           <p class="mb-1 text-xs font-medium text-gray-500"><%= t('profiles.oauth_applications.client_id') %></p>
           <div class="relative min-w-0">
-            <pre class="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 p-3 pr-12 font-mono text-code text-gray-800"><code><%= @mcp_application.uid %></code></pre>
+            <pre class="code-sample overflow-x-auto rounded-lg border p-3 pr-12 font-mono text-code"><code><%= @mcp_application.uid %></code></pre>
             <div class="absolute top-1.5 right-1.5">
               <%= render 'shared/clipboard_btn', text: @mcp_application.uid %>
             </div>
@@ -99,7 +99,7 @@
         <div>
           <p class="mb-1 text-xs font-medium text-gray-500"><%= t('profiles.oauth_applications.redirect_uri') %></p>
           <div class="relative min-w-0">
-            <pre class="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 p-3 pr-12 font-mono text-code text-gray-800"><code><%= @mcp_application.redirect_uri.split.first %></code></pre>
+            <pre class="code-sample overflow-x-auto rounded-lg border p-3 pr-12 font-mono text-code"><code><%= @mcp_application.redirect_uri.split.first %></code></pre>
             <div class="absolute top-1.5 right-1.5">
               <%= render 'shared/clipboard_btn', text: @mcp_application.redirect_uri.split.first %>
             </div>

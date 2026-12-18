@@ -76,6 +76,16 @@
   font-size: 1em;
 }
 
+.prose :is(.markdown-code-block, pre:not(.markdown-code-block > pre)) {
+  --markdown-code-background: var(--editor-code-bg);
+  --md-copy-fg: var(--syn-comment);
+  --md-copy-hover-fg: var(--syn-text);
+  --md-copy-hover-bg: var(--editor-code-gutter-bg);
+  color: var(--syn-text);
+  outline: 1px solid var(--editor-code-border);
+  outline-offset: -1px;
+}
+
 .prose.document-prose table {
   --md-table-bg: var(--app-content-bg);
   --md-table-stripe: var(--app-nav-hover-bg);

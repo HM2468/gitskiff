@@ -172,9 +172,10 @@
   --repo-folder-row-name: var(--color-gray-700);     /* directory listing */
   --kb-folder-icon: var(--color-amber-500);
   --kb-folder-name: var(--color-gray-700);
-  /* Syntax roles of the Rouge palette (.highlight rules in repo.css). These
-     defaults — GitHub light — are what Markdown code blocks, diffs and
-     blame always use; only the code view (.code-view) retunes them. */
+}
+
+/* GitHub Light syntax defaults for repository code views. */
+:root {
   --syn-text: #24292f;
   --syn-keyword: #cf222e;
   --syn-function: #6639ba;
@@ -193,6 +194,9 @@
   --syn-deleted-bg: #ffebe9;
   --syn-inserted-fg: #116329;
   --syn-inserted-bg: #dafbe1;
+}
+
+:root {
   /* Code view (blobs/show, repo.css "Code view"): editor surface, gutter,
      line states, indent guides and the file header bar */
   --code-bg: #ffffff;
@@ -215,7 +219,7 @@
   --md-muted: #6e7781;
   --md-link: var(--color-primary);
   --md-border: #d0d7de;
-  --md-code-bg: #f1f3f5;
+  --md-code-bg: #ffffff;
   --md-code-fg: #24292f;
   --md-code-inline-bg: rgb(175 184 193 / 0.2);
   --md-table-border: #d1d9e0;

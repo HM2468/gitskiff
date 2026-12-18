@@ -1,5 +1,5 @@
 <%#
-  Terminal-style code block: a dark window with a title bar (traffic-light
+  Code block with a title bar (traffic-light
   dots, a label, a copy button) over a horizontally scrolling <pre>. Styles
   are the .code-block* classes in modules/shared.css.
 
@@ -12,7 +12,6 @@
     lang        - with code: highlight it as this language (Rouge, the same
                   lexer lookup as Markdown fences; unknown names stay plain)
     label       - title bar label (default: 'bash')
-    themed      - use the Blob file viewer's theme palette
     extra_class - classes on the outer block (layout only, e.g. mt-3)
 
   The copy button copies the rendered <pre> text, so live edits inside
@@ -20,8 +19,7 @@
   No overflow-hidden on the window: the copy button's tooltip pops above
   its edge; the scroll area rounds its own bottom corners instead.
 %>
-<% themed = local_assigns[:themed] %>
-<div class="<%= class_names('code-block', local_assigns[:extra_class], 'code-theme': themed) %>">
+<div class="<%= class_names('code-block', local_assigns[:extra_class]) %>">
   <div class="code-block-bar">
     <span class="code-block-dot code-block-dot--red" aria-hidden="true"></span>
     <span class="code-block-dot code-block-dot--amber" aria-hidden="true"></span>
@@ -32,7 +30,7 @@
       <%= render 'shared/clipboard_btn',
             source_selector: 'pre',
             source_container: '.code-block',
-            btn_class: "btn-icon btn-icon-sm #{themed ? 'btn-icon-ghost' : 'btn-icon-on-dark'} -my-2",
+            btn_class: 'btn-icon btn-icon-sm btn-icon-ghost -my-2',
             icon: :copy, icon_class: 'text-sm', preserve_whitespace: true, success_icon: true,
             tooltip_above: true %>
     </div>

@@ -1,30 +1,6 @@
 /*  Shared one-off components: the terminal-style code block, filter tabs,
     pagination, the clone-URL protocol switch, ticket phase marks, the phase
     column and the frosted-glass card. */
-@utility terminal-code-surface {
-  @apply min-w-0 rounded-lg;
-  --code-bg: var(--color-gray-900);
-  background-color: var(--code-bg);
-  --syn-text: #d4d4d4;
-  --syn-keyword: #569cd6;
-  --syn-function: #dcdcaa;
-  --syn-type: #4ec9b0;
-  --syn-constant: #569cd6;
-  --syn-number: #b5cea8;
-  --syn-string: #ce9178;
-  --syn-regexp: #e07a76;
-  --syn-attr: #9cdcfe;
-  --syn-variable: #9cdcfe;
-  --syn-tag: #569cd6;
-  --syn-comment: #7fb06a;
-  --syn-heading: #569cd6;
-  --syn-muted: #949ea8;
-  --syn-deleted-fg: #ffa198;
-  --syn-deleted-bg: rgb(248 81 73 / 0.15);
-  --syn-inserted-fg: #7ee787;
-  --syn-inserted-bg: rgb(63 185 80 / 0.15);
-}
-
 @layer components {
   .gs-list-panel {
     @apply list-surface overflow-hidden rounded-lg border border-(--app-panel-border);
@@ -143,40 +119,37 @@
       0 12px 24px -10px rgb(15 23 42 / 0.22);
   }
 
-  /*  Terminal-style code block (shared/_code_block): commands and snippets
-      to copy — empty repo setup, API and MCP examples. Dark in every theme,
-      like a terminal; contrast >= 4.5:1 for all its text. */
-  /* The block is dark in every theme, so its highlighted code (lang:,
-     .highlight) reads the dark --syn-* palette — the VS Code Dark Modern
-     roles of the navy code view (themes.css), scoped to this surface */
-  .code-block:not(.code-theme) { @apply terminal-code-surface; }
-  .code-block.code-theme {
-    @apply min-w-0 rounded-lg border border-(--code-border) bg-(--code-bg);
-    --btn-icon-fg: var(--code-header-fg-muted);
-    --btn-icon-hover-fg: var(--code-header-fg);
-    --btn-icon-hover-bg: var(--code-header-hover-bg);
+  /* Shared code samples use the same editor palette as Markdown fences. */
+  .code-block, .code-sample {
+    border-color: var(--editor-code-border);
+    background-color: var(--editor-code-bg);
+    color: var(--syn-text);
   }
-  .code-block.code-theme .code-block-bar {
-    @apply rounded-t-lg border-(--code-border) bg-(--code-header-bg);
+  .code-block {
+    @apply min-w-0 rounded-lg border;
+    --btn-icon-fg: var(--syn-comment);
+    --btn-icon-hover-fg: var(--syn-text);
+    --btn-icon-hover-bg: var(--editor-code-border);
   }
-  .code-block.code-theme .code-block-label { color: var(--code-header-fg-muted); }
-  .code-block.code-theme .code-block-body pre { color: var(--syn-text); }
-  .code-block.code-theme .code-block-body ::selection { background-color: var(--code-selection); }
-  .code-block-bar { @apply flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2; }
+  .code-block-bar {
+    @apply flex items-center gap-1.5 rounded-t-lg border-b px-3.5 py-2;
+    border-color: var(--editor-code-border);
+    background-color: var(--editor-code-gutter-bg);
+  }
   .code-block-dot { @apply h-2.5 w-2.5 flex-shrink-0 rounded-full; }
   .code-block-dot--red { @apply bg-red-400; }
   .code-block-dot--amber { @apply bg-amber-400; }
   .code-block-dot--green { @apply bg-green-400; }
-  .code-block-label { @apply ml-2 font-mono text-xs text-gray-400; }
+  .code-block-label { @apply ml-2 font-mono text-xs; color: var(--syn-comment); }
   /* text-left: the block may sit in a centered empty state; terminal
      lines stay flush left whatever the surrounding alignment */
   .code-block-body { @apply overflow-x-auto rounded-b-lg px-4 py-3.5 text-left; }
-  .code-block-body pre { @apply m-0 font-mono text-code text-gray-200; white-space: pre; }
+  .code-block-body pre { @apply m-0 font-mono text-code; white-space: pre; }
   /* Hand-marked snippet roles: command words take the function color so
      they stand out from plain text and from sky arguments / green strings */
   .code-block-cmd { @apply font-medium text-(--syn-function); }
-  .code-block-arg { @apply text-sky-300; }
-  .code-block-str { @apply text-green-300; }
+  .code-block-arg { @apply text-(--syn-attr); }
+  .code-block-str { @apply text-(--syn-string); }
 
   /*  Label pill (team labels, color-driven badge): the entity color drives a
       soft tinted badge — tinted ground, hairline edge and ink of the same

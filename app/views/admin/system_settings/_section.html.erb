@@ -32,7 +32,7 @@
         <% unless editing %>
           <div class="group relative" data-json-config-target="preview">
             <div role="button" tabindex="0" title="<%= t('admin.system_settings.json.click_to_edit') %>"
-                 class="cursor-text rounded-md border border-gray-200 bg-white px-3 py-2 font-mono text-code leading-relaxed whitespace-pre-wrap hover:border-blue-300 focus:outline-none focus:border-blue-400"
+                 class="code-sample cursor-text rounded-md border px-3 py-2 font-mono text-code leading-relaxed whitespace-pre-wrap hover:border-blue-300 focus:outline-none focus:border-blue-400"
                  data-action="click->json-config#edit keydown->json-config#editOnKey"><%= system_setting_json_preview(record) %></div>
             <%= render 'shared/edit_btn', label: t('admin.system_settings.json.click_to_edit'),
                   tooltip: t('admin.system_settings.json.click_to_edit'), icon_class: '',
