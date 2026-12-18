@@ -54,6 +54,7 @@ module Markdown
       attributes: {
         all:          %w[class title lang dir align aria-hidden aria-label],
         'a'          => %w[href id rel target data-username data-footnote-ref data-footnote-backref],
+        'pre'        => %w[data-code-language],
         'img'        => %w[src alt width height],
         'video'      => %w[src controls],
         'audio'      => %w[src controls],

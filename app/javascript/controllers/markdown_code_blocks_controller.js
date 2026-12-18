@@ -7,8 +7,8 @@ export default class extends Controller {
   connect() {
     this.controls = new Map()
     this.observer = new MutationObserver(mutations => {
-      for (const [pre, record] of this.controls) {
-        if (!this.element.contains(pre) || record.control.parentElement !== pre.parentElement) this.remove(pre)
+      for (const [pre, header] of this.controls) {
+        if (!this.element.contains(pre) || header.parentElement !== pre.parentElement) this.remove(pre)
       }
       for (const mutation of mutations) {
         for (const node of mutation.addedNodes) {
@@ -35,23 +35,15 @@ export default class extends Controller {
     if (node.matches(SELECTOR)) blocks.unshift(node)
     for (const pre of blocks) {
       if (this.controls.has(pre)) continue
-      const control = template.content.firstElementChild.cloneNode(true)
-      const events = new AbortController()
-      control.classList.add("markdown-code-copy")
-      control.dataset.clipboardTextValue = pre.textContent
-      // Capture supplies the latest source before the shared clipboard action.
-      control.addEventListener("click", () => {
-        control.dataset.clipboardTextValue = pre.textContent
-      }, { capture: true, signal: events.signal })
-      pre.after(control)
-      this.controls.set(pre, { control, events })
+      const header = template.content.firstElementChild.cloneNode(true)
+      header.querySelector(".code-block-label").textContent = pre.dataset.codeLanguage || "text"
+      pre.before(header)
+      this.controls.set(pre, header)
     }
   }
 
   remove(pre) {
-    const record = this.controls.get(pre)
-    record.events.abort()
-    record.control.remove()
+    this.controls.get(pre).remove()
     this.controls.delete(pre)
   }
 

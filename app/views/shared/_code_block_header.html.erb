@@ -1,0 +1,13 @@
+<%# locals: (label:, source_container:) %>
+<div class="code-block-bar">
+  <span class="code-block-dot code-block-dot--red" aria-hidden="true"></span>
+  <span class="code-block-dot code-block-dot--amber" aria-hidden="true"></span>
+  <span class="code-block-dot code-block-dot--green" aria-hidden="true"></span>
+  <span class="code-block-label"><%= label %></span>
+  <div class="ml-auto">
+    <%= render 'shared/clipboard_btn', source_selector: 'pre', source_container: source_container,
+          btn_class: 'btn-icon btn-icon-sm btn-icon-ghost -my-2',
+          icon: :copy, icon_class: 'text-sm', preserve_whitespace: true, success_icon: true,
+          tooltip_above: true %>
+  </div>
+</div>

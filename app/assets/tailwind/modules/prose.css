@@ -78,10 +78,10 @@
 
 .prose :is(.markdown-code-block, pre:not(.markdown-code-block > pre)) {
   --markdown-code-background: var(--editor-code-bg);
-  --md-copy-fg: var(--syn-comment);
-  --md-copy-hover-fg: var(--syn-text);
-  --md-copy-hover-bg: var(--editor-code-gutter-bg);
   color: var(--syn-text);
+}
+
+.prose pre:not(.markdown-code-block > pre) {
   outline: 1px solid var(--editor-code-border);
   outline-offset: -1px;
 }
@@ -149,12 +149,12 @@
 
 /* Mermaid is rendered outside <pre>, preserving ordinary code-block styles. */
 .prose .markdown-diagram { width: 100%; min-width: 0; max-width: 100%; margin: 0 0 1em; }
-.markdown-diagram-toolbar { position: absolute; right: 12px; bottom: 12px; z-index: 1; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 8%); cursor: default; touch-action: manipulation; }
-.markdown-diagram-toolbar .markdown-diagram-scale { min-width: 5ch; padding-inline: 4px; color: #4b5563; font-size: var(--text-code); font-variant-numeric: tabular-nums; font-weight: 400; }
-.markdown-diagram-toolbar .btn-icon { color: #6b7280; }
+.markdown-diagram-toolbar { position: absolute; right: 12px; bottom: 12px; z-index: 1; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--editor-code-border); border-radius: 8px; background: var(--editor-code-gutter-bg); box-shadow: 0 2px 8px rgb(0 0 0 / 8%); cursor: default; touch-action: manipulation; }
+.markdown-diagram-toolbar .markdown-diagram-scale { min-width: 5ch; padding-inline: 4px; color: var(--syn-text); font-size: var(--text-code); font-variant-numeric: tabular-nums; font-weight: 400; }
+.markdown-diagram-toolbar .btn-icon { color: var(--syn-comment); }
 .markdown-diagram-toolbar button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
-.markdown-diagram-control-divider { width: 1px; height: 16px; margin-inline: 3px; background: #e5e7eb; }
-.markdown-diagram-viewport { position: relative; width: 100%; height: 320px; overflow: hidden; background: white; border: 1px solid #d0d7de; border-radius: 6px; cursor: grab; touch-action: none; user-select: none; }
+.markdown-diagram-control-divider { width: 1px; height: 16px; margin-inline: 3px; background: var(--editor-code-border); }
+.markdown-diagram-viewport { position: relative; width: 100%; height: 320px; overflow: hidden; background: var(--editor-code-bg); border: 1px solid var(--editor-code-border); border-radius: 6px; cursor: grab; touch-action: none; user-select: none; }
 .markdown-diagram-viewport.is-panning { cursor: grabbing; }
 .markdown-diagram-viewport:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .markdown-diagram-viewport > svg { display: block; width: 100%; max-width: 100%; height: 100%; font-family: inherit; }

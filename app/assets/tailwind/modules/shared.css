@@ -120,12 +120,12 @@
   }
 
   /* Shared code samples use the same editor palette as Markdown fences. */
-  .code-block, .code-sample {
+  .code-block, .markdown-code-block, .code-sample {
     border-color: var(--editor-code-border);
     background-color: var(--editor-code-bg);
     color: var(--syn-text);
   }
-  .code-block {
+  .code-block, .markdown-code-block {
     @apply min-w-0 rounded-lg border;
     --btn-icon-fg: var(--syn-comment);
     --btn-icon-hover-fg: var(--syn-text);

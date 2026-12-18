@@ -218,8 +218,6 @@
 .markdown-code-block {
   position: relative;
   min-width: 0;
-  border: 0;
-  border-radius: 6px;
   margin-bottom: 1em;
   font-family: var(--font-mono);
   font-size: var(--text-code-block);
@@ -227,10 +225,9 @@
 .prose .markdown-code-block > pre {
   margin: 0;
   padding: 16px;
-  padding-right: 52px;
   overflow-x: auto;
   border: 0;
-  border-radius: 6px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   font-family: inherit;
   font-size: inherit;
   line-height: 1.45;
@@ -239,37 +236,6 @@
   word-break: normal;
   tab-size: 4;
 }
-.markdown-code-copy {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  opacity: 0.65;
-  transition: opacity 0.15s;
-}
-.markdown-code-block:hover > .markdown-code-copy,
-.markdown-code-block:focus-within > .markdown-code-copy,
-.markdown-code-copy:has([data-clipboard-target="successIcon"]:not([hidden])) { opacity: 1; }
-.markdown-code-copy .btn-icon {
-  color: var(--md-copy-fg);
-  background: var(--markdown-code-background);
-}
-.markdown-code-copy .btn-icon:hover { color: var(--md-copy-hover-fg); background: var(--md-copy-hover-bg); }
-.markdown-code-copy .btn-icon:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.markdown-code-copy [data-clipboard-target="successIcon"] { color: var(--color-success); }
-.markdown-code-copy .tooltip-tip,
-.markdown-code-copy [data-clipboard-target="label"] {
-  top: 50%;
-  right: calc(100% + 8px);
-  bottom: auto;
-  left: auto;
-  margin: 0;
-  translate: none;
-  transform: translateY(-50%);
-}
-@media (hover: none) {
-  .markdown-code-copy { opacity: 1; }
-}
-
 /*  Code view (blobs/show, editor previews) — VS Code style reading: one
     row per line (Rouge::Formatters::GitskiffHTML), a gutter that stays put
     while the code scrolls sideways, full-width hover and selected-line

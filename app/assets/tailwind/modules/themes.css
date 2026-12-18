@@ -194,7 +194,7 @@ html[data-theme="charcoal"] .code-theme {
 }
 
 /* Sublime Text Breakers-inspired light palette for Markdown and CodeMirror. */
-:is(.code-block, .code-sample, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
+:is(.code-block, .code-sample, .markdown-diagram, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
   --editor-code-bg: #fafafa;
   --editor-code-gutter-bg: #edf1f5;
   --editor-code-border: #cbd3dd;
@@ -220,7 +220,7 @@ html[data-theme="charcoal"] .code-theme {
 
 /* Sublime Text Mariana-inspired dark palette. */
 html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
-  :is(.code-block, .code-sample, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
+  :is(.code-block, .code-sample, .markdown-diagram, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
   --editor-code-bg: #303841;
   --editor-code-gutter-bg: #273039;
   --editor-code-border: #566573;

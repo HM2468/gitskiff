@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { renderDiagram, validateSource, MAX_DIAGRAMS } from "lib/mermaid_renderer"
+import { diagramTheme, renderDiagram, validateSource, MAX_DIAGRAMS } from "lib/mermaid_renderer"
 import { attachDiagramViewport } from "lib/diagram_viewport"
 
 const SELECTOR = ".prose pre.markdown-mermaid-source"
@@ -29,6 +29,18 @@ export default class extends Controller {
       }
     })
     this.observer.observe(this.element, { childList: true, characterData: true, subtree: true })
+    let theme = diagramTheme()
+    this.themeObserver = new MutationObserver(() => {
+      const nextTheme = diagramTheme()
+      if (theme === nextTheme) return
+      theme = nextTheme
+      if (this.stopped) return
+      for (const [pre, record] of this.records) {
+        if (record.state === "complete" || record.state === "rendering") this.restore(pre)
+      }
+      this.discover(this.element)
+    })
+    this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
     this.beforeCache = () => this.stop()
     this.resume = () => {
       if (!this.stopped) return
@@ -122,6 +134,7 @@ export default class extends Controller {
 
   disconnect() {
     this.stop()
+    this.themeObserver.disconnect()
     document.removeEventListener("turbo:before-cache", this.beforeCache)
     document.removeEventListener("turbo:load", this.resume)
   }

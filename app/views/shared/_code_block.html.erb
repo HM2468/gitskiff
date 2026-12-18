@@ -20,21 +20,7 @@
   its edge; the scroll area rounds its own bottom corners instead.
 %>
 <div class="<%= class_names('code-block', local_assigns[:extra_class]) %>">
-  <div class="code-block-bar">
-    <span class="code-block-dot code-block-dot--red" aria-hidden="true"></span>
-    <span class="code-block-dot code-block-dot--amber" aria-hidden="true"></span>
-    <span class="code-block-dot code-block-dot--green" aria-hidden="true"></span>
-    <span class="code-block-label"><%= local_assigns.fetch(:label, 'bash') %></span>
-    <%# -my-2 keeps the bar slim (dots-height) with a full-size button %>
-    <div class="ml-auto">
-      <%= render 'shared/clipboard_btn',
-            source_selector: 'pre',
-            source_container: '.code-block',
-            btn_class: 'btn-icon btn-icon-sm btn-icon-ghost -my-2',
-            icon: :copy, icon_class: 'text-sm', preserve_whitespace: true, success_icon: true,
-            tooltip_above: true %>
-    </div>
-  </div>
+  <%= render 'shared/code_block_header', label: local_assigns.fetch(:label, 'bash'), source_container: '.code-block' %>
   <div class="code-block-body">
     <% if local_assigns[:body].nil? && local_assigns[:lang].present? %>
       <pre class="highlight"><code><%= highlighted_code(local_assigns[:code], local_assigns[:lang]) %></code></pre>

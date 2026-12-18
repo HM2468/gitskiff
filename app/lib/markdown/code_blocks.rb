@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'cgi'
+
 module Markdown
   # Fenced code blocks are highlighted with Rouge; token classes share the
   # .highlight styles of the code view (repo.css)
@@ -14,8 +16,9 @@ module Markdown
           code.content = code.text
           next
         end
-        tokens = lexer_for(pre['lang']).lex(code.text.chomp)
-        pre.replace(%(<div class="highlight markdown-code-block"><pre>#{formatter.format(tokens)}</pre></div>))
+        language = pre['lang'].to_s.strip
+        tokens = lexer_for(language).lex(code.text.chomp)
+        pre.replace(%(<div class="highlight markdown-code-block"><pre data-code-language="#{CGI.escapeHTML(language)}">#{formatter.format(tokens)}</pre></div>))
       end
     end
 

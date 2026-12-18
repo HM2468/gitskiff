@@ -4,6 +4,11 @@ export const MAX_DIAGRAMS = 10
 let dependencies
 let queue = Promise.resolve()
 let sequence = 0
+let activeTheme
+
+export function diagramTheme() {
+  return ["navy", "forest", "charcoal"].includes(document.documentElement.dataset.theme) ? "dark" : "default"
+}
 
 export class DiagramError extends Error {
   constructor(reason) { super(reason); this.reason = reason }
@@ -25,20 +30,7 @@ export function validateSource(source) {
 
 async function loadDependencies() {
   if (!dependencies) {
-    dependencies = import("mermaid-local").then(({ mermaid, DOMPurify }) => {
-      mermaid.initialize({
-        startOnLoad: false,
-        securityLevel: "strict",
-        htmlLabels: false,
-        flowchart: { htmlLabels: false },
-        theme: "default",
-        fontFamily: getComputedStyle(document.body).fontFamily,
-        maxTextSize: MAX_SOURCE_BYTES,
-        maxEdges: 300,
-        suppressErrorRendering: true,
-      })
-      return { mermaid, DOMPurify }
-    }).catch(() => {
+    dependencies = import("mermaid-local").catch(() => {
       dependencies = null
       throw new DiagramError("load")
     })
@@ -102,10 +94,10 @@ export function sanitizeSVG(svg, id, DOMPurify) {
   // lines show through the glyphs. An opaque padded box masks the line beneath
   // both single-line and multiline labels without changing graph coordinates.
   for (const background of root.querySelectorAll(".edgeLabel rect")) {
-    background.style.setProperty("fill", "#fff", "important")
+    background.style.setProperty("fill", "var(--editor-code-bg)", "important")
     background.style.setProperty("fill-opacity", "1", "important")
     background.style.setProperty("opacity", "1", "important")
-    background.style.setProperty("stroke", "#fff", "important")
+    background.style.setProperty("stroke", "var(--editor-code-bg)", "important")
     background.style.setProperty("stroke-width", "4px", "important")
     background.style.setProperty("stroke-linejoin", "round", "important")
     background.setAttribute("rx", "2")
@@ -124,6 +116,21 @@ export function renderDiagram(source, isCurrent) {
     if (!isCurrent()) return null
     const { mermaid, DOMPurify } = await loadDependencies()
     if (!isCurrent()) return null
+    const theme = diagramTheme()
+    if (activeTheme !== theme) {
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        htmlLabels: false,
+        flowchart: { htmlLabels: false },
+        theme,
+        fontFamily: getComputedStyle(document.body).fontFamily,
+        maxTextSize: MAX_SOURCE_BYTES,
+        maxEdges: 300,
+        suppressErrorRendering: true,
+      })
+      activeTheme = theme
+    }
     const id = `gs-mermaid-${++sequence}`
     const staging = document.createElement("div")
     staging.className = "markdown-mermaid-staging"
