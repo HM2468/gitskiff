@@ -63,7 +63,7 @@
       <%# File path; the branch selector sits on the ref bar above this frame.
           The row keeps the back-to-top button's height whether the button is
           shown or not, so nothing below it moves when the header folds. %>
-      <div class="flex items-center gap-3 px-4 py-2 min-h-(--control-height-sm) bg-white text-sm flex-wrap">
+      <div class="flex items-center gap-3 px-4 py-2 min-h-(--control-height-sm) bg-(--app-content-bg) text-sm flex-wrap">
         <div class="flex min-w-0 items-center gap-1 flex-wrap">
           <% path_parts = @blob[:path].split('/') %>
           <% path_parts.each_with_index do |part, idx| %>

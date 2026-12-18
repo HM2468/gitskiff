@@ -219,9 +219,12 @@ html[data-theme="charcoal"] .code-theme {
 }
 
 /* Sublime Text Mariana-inspired dark palette. */
+html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) {
+  --editor-code-bg: #303841;
+}
+
 html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
   :is(.code-block, .code-sample, .markdown-diagram, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
-  --editor-code-bg: #303841;
   --editor-code-gutter-bg: #273039;
   --editor-code-border: #566573;
   --syn-text: #d8dee9;
@@ -306,6 +309,14 @@ html[data-theme="charcoal"] .code-theme {
   --code-header-bg: #1c1c1c;
   --code-header-hover-bg: #262626;
   --tooltip-tip-fg: #0f0f0f;
+}
+
+html[data-theme="charcoal"] .code-view[data-controller~="code-view"] {
+  --code-bg: var(--editor-code-bg);
+  --code-gutter-bg: var(--code-bg);
+  --code-gutter-fg: var(--syn-comment);
+  --code-gutter-border: color-mix(in srgb, var(--code-bg) 80%, var(--syn-text));
+  --code-line-hover-bg: color-mix(in srgb, var(--code-bg) 92%, var(--syn-text));
 }
 
 html[data-theme="navy"] {
