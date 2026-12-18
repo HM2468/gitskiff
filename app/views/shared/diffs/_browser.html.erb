@@ -97,7 +97,7 @@
   <%# Two-column layout %>
   <div class="flex gap-4 items-start">
     <div id="compare-sidebar"
-         class="sticky flex <%= sidebar_width_class %> shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white"
+         class="sticky flex <%= sidebar_width_class %> shrink-0 flex-col overflow-hidden rounded-lg border border-(--app-list-divider) list-surface"
          data-diff-view-target="fileTree" data-sidebar-resize-target="sidebar">
 
       <% if show_commits %>

@@ -44,7 +44,7 @@
 
 <div class="px-6 pt-3">
 
-  <% if @compare.same? || @diff_files.empty? %>
+  <% if @compare.same? || @all_diff_files.empty? %>
     <%# Nothing to show: the landing explains which ref lacks the other's
         commits and offers the branches ahead of the base instead
         (diffs/_compare_start). It takes the page's maximum width, like the
@@ -71,10 +71,11 @@
           total_commits: @total_commits,
           more_commits: @more_commits,
           commits_url: repo_compare_commits_path(params[:namespace], params[:repo_path], from: @from, to: @to, straight: @straight),
-          diff_files: @diff_files,
+          diff_files: [],
+          lazy_diffs: true,
           all_diff_files: @all_diff_files,
           total_diff_files: @total_diff_files,
-          more_diffs: @more_diffs,
-          diffs_url: repo_compare_diffs_path(params[:namespace], params[:repo_path], from: @from, to: @to, straight: @straight, view: @diff_view) %>
+          more_diffs: true,
+          diffs_url: repo_compare_diffs_path(params[:namespace], params[:repo_path], from: @diff_refs.base_sha, to: @diff_refs.head_sha, straight: true, view: @diff_view) %>
   <% end %>
 </div>

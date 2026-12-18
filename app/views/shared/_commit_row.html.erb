@@ -36,10 +36,10 @@
   <% end %>
 
   <%# SHA chip + copy %>
-  <div class="flex flex-shrink-0 items-center gap-1">
+  <div class="commit-sha-control flex flex-shrink-0 items-center gap-1">
     <%= link_to repo_commit_path(owner, repo_path, sha),
           target: '_blank', rel: 'noopener',
-          class: 'text-xs font-mono text-(--color-primary) bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded' do %>
+          class: 'commit-sha-chip glass-card hover:underline' do %>
       <%= commit.short_id %>
     <% end %>
     <%= render 'shared/clipboard_btn',

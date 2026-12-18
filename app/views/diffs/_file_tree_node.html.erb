@@ -10,7 +10,7 @@
     <div class="compare-file-dir" data-dir-name="<%= name %>">
       <button type="button"
               onclick="compareTreeToggleDir(this)"
-              class="compare-file-item w-full flex items-center py-1 text-xs text-gray-700 hover:bg-gray-50 transition-colors pr-3"
+              class="compare-file-item w-full flex items-center py-1 text-xs text-gray-700 hover:bg-(--app-nav-hover-bg) transition-colors pr-3"
               style="padding-left: <%= 12 + indent %>px">
         <span class="dir-arrow inline-flex items-center justify-center w-4 h-4 flex-shrink-0 transition-transform duration-150" style="transform: rotate(90deg)">
           <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400 text-xs') %>
@@ -29,7 +29,7 @@
     <% df = child %>
     <% anchor = "diff-#{df.file_path.gsub('/', '-').gsub('.', '_')}" %>
     <a href="#<%= anchor %>"
-       class="compare-file-item flex items-center py-1 text-xs text-gray-700 hover:bg-gray-50 hover:text-(--color-primary) transition-colors pr-3"
+       class="compare-file-item flex items-center py-1 text-xs text-gray-700 hover:bg-(--app-nav-hover-bg) hover:text-(--color-primary) transition-colors pr-3"
        style="padding-left: <%= 12 + indent %>px"
        title="<%= df.file_path %>"
        data-file-path="<%= df.file_path %>"

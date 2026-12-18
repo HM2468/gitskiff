@@ -16,17 +16,13 @@ class DiffsController < RepoResourceController
     emails = @commits.map(&:author_email).uniq
     @commit_users_by_email = User.where(email: emails).index_by(&:email)
 
-    all_diff_files  = @compare.diffs(expanded: true).diff_files
-    @total_diff_files = all_diff_files.size
-    @diff_files     = all_diff_files.first(PAGE_SIZE_SM)
-    @more_diffs     = @total_diff_files > PAGE_SIZE_SM
-
-    # File tree always loads all files for the sidebar
-    @all_diff_files = all_diff_files
+    @diff_refs = @compare.diff_refs
+    @all_diff_files = compare_preview(@diff_refs).entries
+    @total_diff_files = @all_diff_files.size
 
     # Nothing to show between the two refs: the landing offers the refs that
     # do hold commits the base lacks instead
-    if @compare.same? || @diff_files.empty?
+    if @compare.same? || @all_diff_files.empty?
       @suggestions = Repos::CompareSuggestionsService.new(@repo, current_user, base: @from).call.payload[:suggestions]
     end
   end
@@ -60,36 +56,8 @@ class DiffsController < RepoResourceController
   # Optional: path= to fetch a single file diff
   def compare_diffs
     from, to, straight = parse_compare_refs_from_params
-    diff_view = parse_diff_view
-    compare   = Git::CompareService.new(@repo).call(from, to, straight:)
-
-    review = params[:review] == '1'
-
-    if (path = params[:path].presence)
-      file = compare.diffs(expanded: true).diff_files.find { |f| f.file_path == path }
-      return render json: { error: 'not found' }, status: :not_found unless file
-
-      return render json: {
-        html: render_to_string(partial: 'diffs/compare_diff_files', formats: [ :html ],
-                               locals: { diff_files: [ file ], from:, to:,
-                                         diff_view:, review:,
-                                         owner: params[:namespace], repo_path: params[:repo_path] })
-      }
-    end
-
-    page      = page_param
-    all_files = compare.diffs(expanded: true).diff_files
-    files     = all_files.drop((page - 1) * PAGE_SIZE_SM).first(PAGE_SIZE_SM)
-    has_more  = all_files.size > page * PAGE_SIZE_SM
-
-    render json: {
-      html:     render_to_string(partial: 'diffs/compare_diff_files', formats: [ :html ],
-                                 locals: { diff_files: files, from:, to:,
-                                           diff_view:, review:,
-                                           owner: params[:namespace], repo_path: params[:repo_path] }),
-      has_more:,
-      next_page: page + 1
-    }
+    refs = Git::CompareService.new(@repo).call(from, to, straight:).diff_refs
+    render_diff_preview(compare_preview(refs), base: refs.base_sha, head: refs.head_sha, review: params[:review] == '1')
   end
 
   # page is the one-based index of the next file. A byte-limited response
@@ -98,8 +66,33 @@ class DiffsController < RepoResourceController
     base, head = params[:from], params[:to]
     return head(:bad_request) unless [base, head].all? { |sha| sha.to_s.match?(/\A[0-9a-f]{40}\z/) }
 
-    @diff_view = parse_diff_view
     preview = Repos::PullRequests::DiffPreview.new(@repo, base, head)
+    render_diff_preview(preview, base:, head:, review: logged_in?)
+  end
+
+  # GET /:namespace/:repo_path/diffs/file_content
+  # Unified expand-full-file endpoint for both commit diffs and compare diffs.
+  # Params: path, view, and one of:
+  #   - sha (commit diff)
+  #   - from + to (compare diff)
+  def file_content
+    path = params[:path].presence
+    return render json: { error: 'missing params' }, status: :bad_request unless path
+
+    diff_file, blob = resolve_diff_file(path)
+    return unless diff_file && blob
+
+    render json: Git::DiffExpansionService.new(diff_file, blob).call
+  end
+
+  private
+
+  def compare_preview(refs)
+    Repos::PullRequests::DiffPreview.new(@repo, refs.base_sha, refs.head_sha)
+  end
+
+  def render_diff_preview(preview, base:, head:, review:)
+    @diff_view = parse_diff_view
     entries = preview.entries
     index = page_param - 1
     path = params[:path].presence
@@ -125,7 +118,7 @@ class DiffsController < RepoResourceController
       fragment = if file
                    render_to_string(partial: 'diffs/compare_diff_files', formats: [:html],
                                     locals: { diff_files: [file], from: base, to: head, diff_view: @diff_view,
-                                              owner: params[:namespace], repo_path: params[:repo_path], review: logged_in?, paged_preview: true })
+                                              owner: params[:namespace], repo_path: params[:repo_path], review:, paged_preview: true })
                  end
       next_page = index + consumed + 2
       candidate = { html: payload[:html] + fragment.to_s, has_more: !path && next_page <= entries.size, next_page: }
@@ -140,23 +133,6 @@ class DiffsController < RepoResourceController
     end
     render json: payload
   end
-
-  # GET /:namespace/:repo_path/diffs/file_content
-  # Unified expand-full-file endpoint for both commit diffs and compare diffs.
-  # Params: path, view, and one of:
-  #   - sha (commit diff)
-  #   - from + to (compare diff)
-  def file_content
-    path = params[:path].presence
-    return render json: { error: 'missing params' }, status: :bad_request unless path
-
-    diff_file, blob = resolve_diff_file(path)
-    return unless diff_file && blob
-
-    render json: Git::DiffExpansionService.new(diff_file, blob).call
-  end
-
-  private
 
   def render_expanded_preview(file, path)
     limited = { error: t('repos.pull_requests.show.diff_file_limited', path:) }

@@ -18,7 +18,7 @@
       are marked with its `scroller` target — the main content pane here, and
       on the code pages the file list / the file view inside the frame %>
   <body class="gs-app-ground" data-controller="markdown-diagrams markdown-code-blocks collapsing-header"
-        data-collapsing-header-global-value="<%= (action_name == 'show' && %w[blobs commits].include?(controller_name)) || (controller_name == 'diffs' && action_name == 'compare') %>"
+        data-collapsing-header-global-value="<%= (action_name == 'show' && %w[blobs commits repo_pull_requests].include?(controller_name)) || (controller_name == 'diffs' && action_name == 'compare') %>"
         data-markdown-diagrams-labels-value="<%= markdown_diagram_labels.to_json %>">
     <%= render 'shared/markdown_diagram_controls' %>
     <%= render 'shared/markdown_code_controls' %>

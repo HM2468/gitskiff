@@ -268,6 +268,30 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
 
   # --- compare / diffs -------------------------------------------------------------
 
+  def test_compare_loads_files_beyond_the_initial_patch_limit
+    branch = 'large-compare'
+    files = (1..205).map do |number|
+      { method: 'add', path: format('large/file-%03d.txt', number), content: "file #{number} body\n" }
+    end
+    IntegrationTests::Fixtures.commit(repo, branch:, user: administrator,
+                                            message: 'itest: add 205 compare files', files:)
+
+    sign_in bob
+    get "#{base}/compare/#{main}...#{branch}"
+    assert_response :success
+    assert_select '#compare-panel-files [data-file-path]', count: 205
+    assert_select '#compare-diff-list .diff-file-block', count: 0
+
+    get "#{base}/diffs/compare_diffs", params: { from: main, to: branch, page: 201 }
+    assert_response :success
+    assert_includes response.parsed_body['html'], 'large/file-205.txt'
+    refute response.parsed_body['has_more']
+
+    get "#{base}/diffs/compare_diffs", params: { from: main, to: branch, path: 'large/file-205.txt' }
+    assert_response :success
+    assert_includes response.parsed_body['html'], 'file 205 body'
+  end
+
   def test_compare_page_and_paged_endpoints
     sign_in bob
     get "#{base}/compare/#{main}...#{FEATURE}"

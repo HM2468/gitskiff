@@ -40,21 +40,11 @@
           <span class="commit-verified-badge"><%= t('repos.commits.show.verified') %></span>
         <% end %>
       </div>
-      <div class="flex items-center gap-1.5">
-        <span class="commit-sha-chip min-w-0 wrap-anywhere"><%= @commit.sha %></span>
-        <span class="relative" data-controller="clipboard" data-clipboard-text-value="<%= @commit.sha %>">
-          <button class="text-gray-400 hover:text-gray-700 tooltip-wrap"
-                  data-action="click->clipboard#copy">
-            <%= remix_icon(:copy, extra_class: 'text-sm') %>
-            <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.copy_sha') %></span>
-          </button>
-          <span data-clipboard-target="label"
-                class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
-                       whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
-                       opacity-0 transition-opacity duration-150 z-50">
-            <%= t('repos.commits.show.copied_sha') %>
-          </span>
-        </span>
+      <div class="commit-sha-control flex items-center gap-1.5">
+        <span class="commit-sha-chip glass-card min-w-0 wrap-anywhere"><%= @commit.sha %></span>
+        <%= render 'shared/clipboard_btn', text: @commit.sha,
+              tooltip: t('repos.commits.show.copy_sha'), copied_text: t('repos.commits.show.copied_sha'),
+              btn_class: 'btn-icon btn-icon-sm btn-icon-ghost', icon: :copy, icon_class: 'text-sm' %>
       </div>
     </div>
     <%# Right col: commit message clamped to the left col's two rows; hover tooltip shows the full text %>
@@ -140,7 +130,7 @@
 
     <%# Left file tree (fixed; default width w-96 = 384px) %>
     <div id="commit-sidebar"
-         class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white w-96"
+         class="fixed flex flex-col border border-(--app-list-divider) rounded-lg overflow-hidden list-surface w-96"
          style="top: 176px; bottom: 0;"
          data-controller="diff-file-filter"
          data-action="search-box:search->diff-file-filter#filter"
