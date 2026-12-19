@@ -1,4 +1,12 @@
 <%# locals: (action:, event:) %>
-<% if action[:target] %>
-  <%= link_to action[:target][:title], action[:target][:path], class: 'font-medium text-blue-500 hover:underline' %>
-<% end %>
+<% target = action[:target] %>
+<div class="flex min-w-0 items-baseline gap-3 py-2 text-sm text-gray-700" data-event-id="<%= event[:id] %>">
+  <div class="flex min-w-0 flex-1 items-baseline gap-2">
+    <span class="shrink-0"><%= raw action[:action_text] %></span>
+    <% if target&.dig(:path).present? && target[:title].present? %>
+      <%= link_to target[:title], target[:path], title: target[:title],
+            class: 'min-w-0 truncate font-medium text-(--app-header-selected-fg) hover:underline focus-visible:underline' %>
+    <% end %>
+  </div>
+  <%= local_time_tag(event[:created_at], format: :relative, class: 'shrink-0 text-xs text-gray-400') %>
+</div>

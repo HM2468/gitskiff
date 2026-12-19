@@ -2,6 +2,9 @@
 <% action = event[:event_action] %>
 <% return unless action %>
 
+<% if action[:type] == 'knowledge_base' %>
+  <%= render 'events/cards/knowledge_base', action: action, event: event %>
+<% else %>
 <div class="mb-3" data-event-id="<%= event[:id] %>">
   <div class="text-sm text-gray-500 mb-1 leading-relaxed">
     <span class="text-gray-700"><%= raw action[:action_text] %></span>
@@ -24,3 +27,4 @@
     </div>
   <% end %>
 </div>
+<% end %>
