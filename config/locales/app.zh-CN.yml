@@ -67,6 +67,9 @@ zh-CN:
             avatar:
               invalid: 不是有效的图片（PNG、JPG、GIF 或 WebP，最大 5 MB）
               too_large: 不能超过 5 MB
+            path:
+              invalid_format: 只能包含字母、数字、"_"、"-" 和 "."，且必须以字母开头
+              reserved: 是保留字，不能用作团队命名空间
         team_role:
           attributes:
             name:
@@ -643,7 +646,6 @@ zh-CN:
         title: 登录
   discussions:
     activities:
-      document_renamed: 重命名了此文档
       actions:
         kb_doc_create_html: 创建了文档
         kb_doc_delete_attach_html: 删除了附件 <strong>%{after}</strong>
@@ -691,6 +693,7 @@ zh-CN:
         title: 标题
         top_level: 置顶
         type: 类型
+      document_renamed: 重命名了此文档
       generic:
         change_html: 将 %{attr} 从 <strong>%{before}</strong> 修改为 <strong>%{after}</strong>
         clear_html: 清空了 %{attr}
@@ -950,6 +953,8 @@ zh-CN:
         collapse: 收起
         commented: 发表了评论
         commented_on: 发表了 %{type} 评论
+        document_name_after: 新标题
+        document_name_before: 原标题
         expand: 展开
         no_events: 暂无动态
         pr:
@@ -964,8 +969,6 @@ zh-CN:
         push_to: 推送代码到
         pushed_code: 推送了代码
         renamed_document: 重命名了文档
-        document_name_before: 原标题
-        document_name_after: 新标题
         target_label:
           knowledge_base: 文档
           note: 一条评论
@@ -1070,8 +1073,8 @@ zh-CN:
       empty_doc: 这篇文档还是空的，点击编辑开始撰写。
       in_recycle_bin: 该文档在回收站中，恢复后才能进行修改。
       last_updated_html: 最后更新于 %{time}
-      root: 根目录
       pick_a_doc_hint: 从左侧目录树中选择文档开始阅读。
+      root: 根目录
       welcome_features:
         activity:
           description: 每篇文档都会记录创建、编辑、评论等动态。
@@ -2055,6 +2058,7 @@ zh-CN:
         confirm_close_html: 确定要关闭 <em><strong>%{title}</strong></em> 吗？
         confirm_delete_comment: 确定要删除这条评论吗？
         convert_draft: 转为草稿
+        created_event_html: "%{user} 于 %{time} 创建了此合并请求"
         description_update_success: 合并请求描述已更新。
         diff_directory_failed: 文件目录加载失败，请刷新页面重试。
         diff_file_limited: "%{path} 的变更超出网页预览上限，请在本地用 Git 查看该文件。"
@@ -2081,7 +2085,6 @@ zh-CN:
         no_comments: 暂无评论。
         no_description: 暂无描述。
         opened_by_html: "%{user} 创建于 %{time}"
-        created_event_html: "%{user} 于 %{time} 创建了此合并请求"
         outdated: 已过期
         reopen: 重新打开
         reopen_success: 合并请求已重新打开。

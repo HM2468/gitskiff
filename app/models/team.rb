@@ -92,6 +92,13 @@ class Team < ActiveRecord::Base
   validates :name,          presence: true, length: { within: 1..35 },
             if: -> { new_record? || name_changed? }
   validates :path,          presence: true, uniqueness: true
+  # The mirrored namespace row is saved with its own validations
+  # (sync_namespace_path), so a team path keeps to a namespace's rules; a
+  # refused one is an error of the team rather than an exception from that row
+  validates :path, exclusion: { in: Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS, message: :reserved },
+            format: { with: Gitskiff::Regex::NAMESPACE_PATH, message: :invalid_format },
+            if: -> { path_changed? }
+  validate :namespace_path_free, if: -> { path_changed? }
   validates :complete_path, presence: true, uniqueness: true
   validates :default_locale,
             inclusion: { in: Users::LocaleService::AVAILABLE_LOCALES }, allow_nil: true
@@ -349,8 +356,20 @@ class Team < ActiveRecord::Base
     self.complete_path = path if complete_path.blank?
   end
 
+  # Saved as any namespace is, callbacks included, as a username change saves
+  # its user's namespace: the previous path goes into the path histories
+  # (Namespace::PathHistoryJob), so the old address of every repository keeps
+  # resolving — for git and for the repository pages — and the repository
+  # owners are told. update_columns skipped all of that and left the old
+  # address a 404.
   def sync_namespace_path
-    namespace&.update_columns(path:, complete_path:)
+    namespace&.update!(path:, complete_path:)
+  end
+
+  # A namespace address is unique over every namespace, a user's included
+  # (Routable), where the team's own uniqueness checks only see teams
+  def namespace_path_free
+    errors.add(:path, :taken) if Namespace.path_taken?(path)
   end
 
   # Copies the 3 system state presets (Kanban/Scrum/Linear) into rows owned by

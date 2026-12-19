@@ -70,8 +70,10 @@ class Namespace < ActiveRecord::Base
   end
 
   before_create :on_namespace_before_create
-  after_update :handle_path_change, if: :path_changed?
-  after_update :invalidate_route_constraint_cache, if: :path_changed?
+  # Rails 8.1 applies a save's changes before the after_update callbacks run,
+  # so a changed path is read from the saved changes there, never with path_changed?
+  after_update :handle_path_change, if: :saved_change_to_path?
+  after_update :invalidate_route_constraint_cache, if: :saved_change_to_path?
   after_destroy :invalidate_route_constraint_cache
   after_create :on_namespace_after_create
   after_destroy :on_namespace_after_destroy
@@ -133,14 +135,16 @@ class Namespace < ActiveRecord::Base
 
 
   def handle_path_change
-    Gitskiff::AppLogger.info "ChangeUsername:was - #{path_was} - now - #{path}"
+    # path_was already holds the new path here (see the callback)
+    previous_path = path_before_last_save
+    Gitskiff::AppLogger.info "ChangeUsername:was - #{previous_path} - now - #{path}"
     begin
       notify_repo_owners_of_path_change unless skip_mailer
     rescue => e
-      Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e} - #{path_was} - now - #{path}"
+      Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e} - #{previous_path} - now - #{path}"
       false
     ensure
-      Rails.cache.write("namespace_retains_#{path_was.downcase}", '1', expires_in: 10.minutes)
+      Rails.cache.write("namespace_retains_#{previous_path.downcase}", '1', expires_in: 10.minutes)
       Rails.cache.write("limit_namespace_frq_#{path.downcase}", '1', expires_in: 2.hours) if team?
     end
   end

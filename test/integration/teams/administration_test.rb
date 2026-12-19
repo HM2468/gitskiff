@@ -203,6 +203,39 @@ class TeamAdministrationIntegrationTest < IntegrationTests::TestCase
     assert_equal avatar, team.reload.avatar_url
   end
 
+  # A renamed team keeps its old address: the rename records the path history
+  # of the namespace and of every repository, so the old repository paths keep
+  # resolving — the lookup behind git access and the repository pages — as they
+  # do after a username change
+  def test_renamed_team_keeps_its_old_repository_paths
+    team = new_team
+    old_path = team.path
+    repo = IntegrationTests::Fixtures.create_repo(team, path: 'itest-old-address', user: administrator)
+
+    put "/#{old_path}/settings/update_path", params: { path: "#{old_path}-moved" }
+    assert_redirected_to "/#{old_path}-moved/settings"
+
+    assert_equal [ old_path, "#{old_path}-moved" ].sort,
+                 ResourcePathHistories::NamespacePathHistory.where(namespace_id: team.namespace_id).pluck(:used_path).sort
+    assert_equal repo.id, Repo.find_with_namespace("#{old_path}/#{repo.path}")&.id, 'the old address resolves through the path histories'
+    assert_equal repo.id, Repo.find_with_namespace("#{old_path}-moved/#{repo.path}")&.id
+  end
+
+  # A path the namespace rules refuse — a reserved word, a malformed one, one a
+  # user's namespace already has — is refused by the form with its reason; the
+  # team and its namespace row keep their path
+  def test_team_path_change_refuses_a_reserved_or_malformed_path
+    team = new_team
+
+    [ 'admin', 'bad path', bob.username ].each do |path|
+      put "/#{team.path}/settings/update_path", params: { path: }
+      assert_redirected_to "/#{team.path}/settings"
+      assert_predicate flash[:alert], :present?, "#{path} is refused"
+      assert_equal team.path, team.reload.path
+      assert_equal team.path, team.namespace.reload.path
+    end
+  end
+
   # --- members ---------------------------------------------------------------
 
   def test_member_block_activate_and_remark
