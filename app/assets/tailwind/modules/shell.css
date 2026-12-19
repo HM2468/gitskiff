@@ -86,8 +86,10 @@
   inset: 0;
   z-index: -1;
   border-radius: 8px;
-  background-color: var(--app-rail-selected-bg);
-  box-shadow: inset 0 1px 0 var(--glass-top-edge);
+  background-color: color-mix(in srgb, var(--app-rail-selected-bg) 88%, var(--app-rail-selected-fg));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--app-rail-selected-fg) 78%, transparent),
+    inset 0 1px 0 var(--glass-top-edge);
   transform: translateY(var(--gs-slide-from, 0px));
   transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
 }
