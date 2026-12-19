@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { sidebarTransition } from "controllers/sidebar_selection_controller"
 
 // The flyout menu of a namespace shell (layouts/application,
 // layouts/profile_settings) is a flyout of the icon rail, not a column of the
@@ -114,7 +115,8 @@ document.documentElement.addEventListener("mouseleave", () => {
 
 document.addEventListener("turbo:visit", () => { visitStartedAt = Date.now() })
 document.addEventListener("turbo:before-render", () => {
-  carriedOpen = [...menus].find(menu => menu.isOpen && menu.pointerIn)?.keyValue
+  const menu = [...menus].find(menu => !menu.preview)
+  if (menu) carriedOpen = menu.isOpen && menu.pointerIn ? menu.keyValue : null
 })
 
 // A full document navigation loses the pointer coordinates. Carry them only
@@ -125,11 +127,11 @@ document.addEventListener("click", event => {
     event.detail > 0 && (!link?.target || link.target === "_self") ? link : null
 })
 window.addEventListener("pagehide", () => {
-  const menu = [...menus].find(menu => menu.isOpen && menu.pointerIn && menu.holds(clickedLink))
+  const menu = [...menus].find(menu => menu.pointerIn && menu.holds(clickedLink))
   if (!menu || !FLYOUT.matches) return
   try {
     sessionStorage.setItem(VISIT_KEY, JSON.stringify({
-      url: clickedLink.href, key: menu.keyValue, x: pointer.x, y: pointer.y, time: Date.now()
+      url: clickedLink.href, key: menu.keyValue, open: menu.isOpen, x: pointer.x, y: pointer.y, time: Date.now()
     }))
   } catch { /* Storage may be disabled. */ }
 })
@@ -137,7 +139,7 @@ try {
   const visit = JSON.parse(sessionStorage.getItem(VISIT_KEY))
   sessionStorage.removeItem(VISIT_KEY)
   if (visit?.url === location.href && Date.now() - visit.time < VISIT_WINDOW) {
-    carriedOpen = visit.key
+    carriedOpen = visit.open ? visit.key : null
     Object.assign(pointer, { x: visit.x, y: visit.y, type: "mouse" })
   }
 } catch { /* No saved visit. */ }
@@ -151,6 +153,9 @@ export default class extends Controller {
 
     this.rail = this.railTarget
     this.menu = this.menuTarget
+    const { preview, distance, readyAt } = sidebarTransition(this.rail)
+    this.preview = preview
+    this.railReadyAt = readyAt
     // The page's own menu is the panel the server left in the layout; the
     // card starts out showing it
     this.activePanel = this.panelTargets.find((panel) => !panel.hidden) || null
@@ -172,12 +177,14 @@ export default class extends Controller {
     // due to open (at once when its predecessor was open, else after the
     // intent delay — a page reached by a click that landed before it opened)
     this.show(this.activePanel)
-    const continuing = FLYOUT.matches && carriedOpen === this.keyValue
+    const continuing = FLYOUT.matches && !preview && !distance && carriedOpen === this.keyValue
     if (continuing) this.element.classList.add("gs-flyout-menu-instant", "gs-flyout-menu-open")
     this.pointerIn = this.pointerOn(pointer.x, pointer.y, continuing)
     const atOnce = continuing && this.pointerIn
     this.start(atOnce)
-    if (this.pointerIn && !atOnce) this.openTimer = setTimeout(() => this.open(), OPEN_DELAY)
+    if (!preview && this.pointerIn && !atOnce) {
+      this.openTimer = setTimeout(() => this.open(), OPEN_DELAY)
+    }
     // The pointer may already rest on another tile of the rail (the page was
     // reached by the keyboard, or the pointer waited there): show its menu
     this.follow(pointer.x, pointer.y)
@@ -307,7 +314,7 @@ export default class extends Controller {
   // highlights sit where the previous page's did; then the motion returns and
   // they glide into place.
   start(atOnce) {
-    carriedOpen = null
+    if (!this.preview) carriedOpen = null
     // Also drops a stale open state, and a stale panel, of a page restored
     // from Turbo's cache: the page's own menu is the one shown
     this.show(this.activePanel)
@@ -346,15 +353,9 @@ export default class extends Controller {
     const glides = []
     this.cardGlides = false
 
-    for (const el of [ railItem, navItem ]) el?.style.removeProperty("--gs-slide-from")
+    navItem?.style.removeProperty("--gs-slide-from")
     this.menu.style.removeProperty("--gs-card-slide-from")
-    // The rail glides on every page of the namespace ...
-    if (railItem && previous.rail?.key === this.keyValue && Number.isFinite(previous.rail.top)) {
-      const from = previous.rail.top - railItem.offsetTop
-      if (from) { this.slide(railItem, from); glides.push(railItem) }
-    }
-    // ... the menu's row only when the menu is back at once: a menu that
-    // opens on a later hover starts still ...
+    // A menu that opens on a later hover starts still.
     if (atOnce && navItem && previous.nav?.key === navKey &&
         previous.nav.index === navIndex && Number.isFinite(previous.nav.top)) {
       const from = previous.nav.top - navItem.offsetTop
@@ -370,8 +371,7 @@ export default class extends Controller {
         this.cardGlides = true
       }
     }
-    writeSlide({
-      rail: { key: this.keyValue, top: railItem?.offsetTop },
+    if (!this.preview) writeSlide({
       nav: { key: navKey, index: navIndex, top: navItem?.offsetTop },
       card: { key: this.keyValue, top: this.cardTop }
     })
@@ -418,6 +418,14 @@ export default class extends Controller {
   open() {
     clearTimeout(this.openTimer)
     clearTimeout(this.closeTimer)
+    if (this.preview) return
+    const remaining = this.railReadyAt - performance.now()
+    if (remaining > 0) {
+      this.openTimer = setTimeout(() => {
+        if (this.pointerIn || this.focusInside()) this.open()
+      }, remaining)
+      return
+    }
     this.element.classList.add("gs-flyout-menu-open")
   }
 

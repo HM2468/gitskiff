@@ -22,7 +22,8 @@
     tile's tooltip names it where there is no flyout menu and in the in-flow
     column below 768px — as a flyout the menu carries the wording as its
     title (modules/shell.css drops the pill there). %>
-<aside id="gs-namespace-sidebar" class="gs-sidebar-panel phase-tint" data-flyout-menu-target="rail">
+<aside id="gs-namespace-sidebar" class="gs-sidebar-panel phase-tint" data-flyout-menu-target="rail"
+       data-controller="sidebar-selection" data-sidebar-selection-key-value="<%= "#{namespace_kind}:#{namespace_path}" %>">
   <%# A 16px gap between the tiles — wider than the 8px side gutter, so the
       glass tiles read as separate items and their shadows have room to
       fade %>
