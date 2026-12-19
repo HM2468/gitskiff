@@ -110,6 +110,19 @@ export function sanitizeSVG(svg, id, DOMPurify) {
   return root
 }
 
+async function sequenceSource(mermaid, source) {
+  if (!/^\s*sequenceDiagram[ \t]*\r?\n/i.test(source)) return source
+
+  // Mermaid treats semicolons as statement separators. Keep valid compact
+  // diagrams as written and retry invalid prose labels with escaped punctuation.
+  const escaped = source.replace(
+    /^([ \t]*(?:[\w.-]+--?>>?[+-]?[\w.-]+|Note[ \t]+(?:over|(?:left|right) of)[ \t]+[\w., -]+)[ \t]*:)([^\r\n]*)/gim,
+    (_, prefix, label) => prefix + label.replace(/#\w+;|;(?=[ \t]+\S)/g, token => token === ";" ? "#59;" : token)
+  )
+  if (escaped === source || await mermaid.parse(source, { suppressErrors: true })) return source
+  return escaped
+}
+
 export function renderDiagram(source, isCurrent) {
   const task = queue.then(async () => {
     validateSource(source)
@@ -137,7 +150,9 @@ export function renderDiagram(source, isCurrent) {
     staging.setAttribute("aria-hidden", "true")
     document.body.append(staging)
     try {
-      const { svg } = await mermaid.render(id, source, staging)
+      const renderSource = await sequenceSource(mermaid, source)
+      if (!isCurrent()) return null
+      const { svg } = await mermaid.render(id, renderSource, staging)
       if (!isCurrent()) return null
       return sanitizeSVG(svg, id, DOMPurify)
     } catch (error) {
