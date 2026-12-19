@@ -63,9 +63,8 @@
 
     <%= render 'shared/file_tree_resize_handle', label: t('knowledge_base.tree.resize') %>
 
-    <%# --- Pane 4: content. The New action shares the breadcrumb row of the
-        open document (_doc); the no-doc fallback below keeps it in the same
-        top-right spot. block h-full: the document pane fills the section. %>
+    <%# Pane 4: the document pane fills the section. The no-document view
+        puts its New action at the top right. %>
     <section class="min-w-0 flex-1 overflow-y-auto">
       <%= turbo_frame_tag 'kb_content', src: (@open_doc ? team_kb_doc_path(team_path, @open_doc.id) : nil),
             class: 'block h-full' do %>

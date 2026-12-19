@@ -608,6 +608,7 @@ en:
       all_time: All time
     delete: Delete
     edit: Edit
+    edit_content: Edit content
     edit_description: Edit description
     edit_title: Edit title
     empty_state:
@@ -718,6 +719,7 @@ en:
         title: Sign in
   discussions:
     activities:
+      document_renamed: renamed this document
       actions:
         kb_doc_create_html: created this document
         kb_doc_delete_attach_html: deleted attachment <strong>%{after}</strong>

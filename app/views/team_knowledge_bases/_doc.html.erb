@@ -3,10 +3,9 @@
 <% team_path = @team.complete_path.presence || @team.path %>
 <%= turbo_frame_tag 'kb_content', class: 'block h-full' do %>
   <%# flex-col + the panel's mt-auto: a short document keeps the activity
-      panel at the bottom of the pane, a long one pushes it below the text.
-      pt-4 keeps the breadcrumb row close under the pane top (8-point grid). %>
-  <div class="mx-auto flex min-h-full w-full max-w-6xl flex-col px-8 pt-4 pb-6">
-    <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+      panel at the bottom of the pane, a long one pushes it below the text. %>
+  <div class="mx-auto flex min-h-full w-full max-w-6xl flex-col px-8 pb-6">
+    <div class="sticky top-0 z-20 mb-2 flex items-center gap-4 bg-(--app-content-bg) pt-4 pb-2">
       <nav class="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-gray-500">
         <%= link_to t('teams.flyout_menu.knowledge_base.all'),
               team_home_knowledge_base_path(team_path, doc: (@entry.id unless @in_recycle_bin)),
@@ -29,15 +28,10 @@
                 data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: @entry.id } %>
         <% end %>
       </nav>
-      <div class="flex shrink-0 flex-wrap items-center justify-end gap-4">
-        <p class="text-xs text-gray-500">
-          <%= t('knowledge_base.content.last_updated_html', time: local_time_tag(@entry.updated_at, format: :short)) %>
-        </p>
-        <% if @can_write %>
-          <%= render 'team_knowledge_bases/new_menu', team_path: team_path, parent_id: 0,
-                variant: :primary %>
-        <% end %>
-      </div>
+      <% if @can_edit %>
+        <%= render 'shared/edit_btn', href: edit_team_kb_doc_path(team_path, @entry.id),
+              tooltip: t('common.edit_content'), tooltip_extend: :left %>
+      <% end %>
     </div>
 
     <% if @in_recycle_bin %>
@@ -63,10 +57,6 @@
     <% end %>
 
     <div class="rounded-lg border border-(--app-panel-border) list-surface p-5">
-      <% if @can_edit %>
-        <%= render 'shared/edit_btn', href: edit_team_kb_doc_path(team_path, @entry.id),
-              tooltip: t('common.edit_description'), extra_class: 'float-right -mt-1 -mb-2 ml-3', tooltip_extend: :left %>
-      <% end %>
       <% if @rendered.present? %>
         <%= render 'shared/document_prose', html: @rendered.html_safe, search_mark: @search_mark %>
       <% else %>

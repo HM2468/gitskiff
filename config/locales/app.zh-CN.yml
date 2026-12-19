@@ -533,6 +533,7 @@ zh-CN:
       all_time: 全部时间
     delete: 删除
     edit: 编辑
+    edit_content: 编辑正文
     edit_description: 编辑描述
     edit_title: 编辑标题
     empty_state:
@@ -643,6 +644,7 @@ zh-CN:
         title: 登录
   discussions:
     activities:
+      document_renamed: 重命名了此文档
       actions:
         kb_doc_create_html: 创建了文档
         kb_doc_delete_attach_html: 删除了附件 <strong>%{after}</strong>
