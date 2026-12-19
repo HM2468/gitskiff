@@ -6,28 +6,30 @@
       panel at the bottom of the pane, a long one pushes it below the text.
       pt-4 keeps the breadcrumb row close under the pane top (8-point grid). %>
   <div class="mx-auto flex min-h-full w-full max-w-6xl flex-col px-8 pt-4 pb-6">
-    <nav class="mb-4 flex flex-wrap items-center gap-1.5 text-sm text-gray-500">
-      <%= link_to t('teams.flyout_menu.knowledge_base.all'),
-            team_home_knowledge_base_path(team_path, doc: (@entry.id unless @in_recycle_bin)),
-            class: 'hover:text-(--color-primary)',
-            data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: 'root' } %>
-      <% @breadcrumbs.each do |crumb| %>
-        <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>
-        <%= link_to team_home_knowledge_base_path(team_path, doc: @entry.id, tree_entry: crumb[:id]),
-              class: 'inline-flex items-center gap-1 hover:text-(--color-primary)',
-              data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: crumb[:id] } do %>
-          <%= remix_icon(:kb_folder, extra_class: 'kb-folder-icon') %><%= crumb[:name] %>
+    <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+      <nav class="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-gray-500">
+        <%= link_to t('teams.flyout_menu.knowledge_base.all'),
+              team_home_knowledge_base_path(team_path, doc: (@entry.id unless @in_recycle_bin)),
+              class: 'shrink-0 hover:text-(--color-primary)',
+              data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: 'root' } %>
+        <% @breadcrumbs.each do |crumb| %>
+          <%= remix_icon(:chevron_right_s, extra_class: 'shrink-0 text-gray-400') %>
+          <%= link_to team_home_knowledge_base_path(team_path, doc: @entry.id, tree_entry: crumb[:id]),
+                class: 'inline-flex min-w-0 items-center gap-1 hover:text-(--color-primary)',
+                data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: crumb[:id] } do %>
+            <%= remix_icon(:kb_folder, extra_class: 'kb-folder-icon shrink-0') %><span class="truncate" title="<%= crumb[:name] %>"><%= crumb[:name] %></span>
+          <% end %>
         <% end %>
-      <% end %>
-      <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>
-      <% if @in_recycle_bin %>
-        <span class="text-gray-700"><%= @entry.name %></span>
-      <% else %>
-        <%= link_to @entry.name, team_home_knowledge_base_path(team_path, doc: @entry.id, tree_entry: @entry.id),
-              class: 'text-gray-700 hover:text-(--color-primary)', aria: { current: 'page' },
-              data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: @entry.id } %>
-      <% end %>
-      <div class="ml-auto flex flex-wrap items-center justify-end gap-4">
+        <%= remix_icon(:chevron_right_s, extra_class: 'shrink-0 text-gray-400') %>
+        <% if @in_recycle_bin %>
+          <span class="min-w-0 truncate text-gray-700" title="<%= @entry.name %>"><%= @entry.name %></span>
+        <% else %>
+          <%= link_to @entry.name, team_home_knowledge_base_path(team_path, doc: @entry.id, tree_entry: @entry.id),
+                title: @entry.name, class: 'min-w-0 truncate text-gray-700 hover:text-(--color-primary)', aria: { current: 'page' },
+                data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: @entry.id } %>
+        <% end %>
+      </nav>
+      <div class="flex shrink-0 flex-wrap items-center justify-end gap-4">
         <p class="text-xs text-gray-500">
           <%= t('knowledge_base.content.last_updated_html', time: local_time_tag(@entry.updated_at, format: :short)) %>
         </p>
@@ -36,7 +38,7 @@
                 variant: :primary %>
         <% end %>
       </div>
-    </nav>
+    </div>
 
     <% if @in_recycle_bin %>
       <%= render 'shared/info_banner', message: t('knowledge_base.content.in_recycle_bin'), extra_class: 'mb-4' %>
@@ -45,10 +47,10 @@
       <div class="mb-4" data-controller="ticket-edit"
            data-ticket-edit-url-value="<%= team_kb_entry_path(team_path, @entry.id) %>"
            data-ticket-edit-method-value="patch" data-ticket-edit-param-value="" data-ticket-edit-title-field-value="name">
-        <h1 class="flex items-end gap-2 break-words text-2xl font-semibold leading-snug text-gray-900"
+        <h1 class="wrap-anywhere text-2xl font-semibold leading-snug text-gray-900"
             data-ticket-edit-target="titleView">
-          <span class="min-w-0"><%= @entry.name %></span>
-          <%= render 'shared/edit_btn', tooltip: t('common.edit_title'), data: { action: 'click->ticket-edit#editTitle' } %>
+          <%= @entry.name %>
+          <%= render 'shared/edit_btn', tooltip: t('common.edit_title'), extra_class: 'ml-1 align-middle', data: { action: 'click->ticket-edit#editTitle' } %>
         </h1>
         <div class="hidden" data-ticket-edit-target="titleEdit">
           <%= text_area_tag :name, @entry.name, rows: 1, aria: { label: t('common.edit_title') },
@@ -57,7 +59,7 @@
         </div>
       </div>
     <% else %>
-      <h1 class="mb-4 break-words text-2xl font-semibold leading-snug text-gray-900"><%= @entry.name %></h1>
+      <h1 class="mb-4 wrap-anywhere text-2xl font-semibold leading-snug text-gray-900"><%= @entry.name %></h1>
     <% end %>
 
     <div class="rounded-lg border border-(--app-panel-border) list-surface p-5">
