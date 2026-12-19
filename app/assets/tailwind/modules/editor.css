@@ -65,6 +65,22 @@
     @apply flex-1;
   }
 
+  .kb-title-input {
+    max-height: calc(2lh + 0.5rem + 2px);
+  }
+  .kb-title-ellipsis .tooltip-tip {
+    left: var(--kb-title-tooltip-left, 0);
+    translate: none;
+    width: max-content;
+    max-width: min(32rem, 65vw);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-weight: normal;
+  }
+  .kb-title-ellipsis:focus-visible .tooltip-tip {
+    opacity: 1;
+  }
+
   /* CodeMirror editor validation error state */
   .cm-error.cm-editor {
     border-color: #ef4444 !important;

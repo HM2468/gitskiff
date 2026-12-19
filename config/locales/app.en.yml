@@ -1158,6 +1158,7 @@ en:
       empty_doc: This document is empty. Click Edit to add content.
       in_recycle_bin: This document is in the recycle bin. Restore it to make changes.
       last_updated_html: Last updated %{time}
+      root: Root
       pick_a_doc_hint: Pick a document from the tree on the left to read it here.
       welcome_features:
         activity:

@@ -62,7 +62,7 @@ export default class extends Controller {
     const el = this.titleEditTarget.querySelector("textarea")
     if (!el) return
     el.style.height = "auto"
-    el.style.height = `${el.scrollHeight}px`
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`
   }
 
   // Enter inside the title textarea saves instead of inserting a newline.

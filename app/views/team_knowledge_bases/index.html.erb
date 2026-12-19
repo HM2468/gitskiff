@@ -65,7 +65,7 @@
 
     <%# Pane 4: the document pane fills the section. The no-document view
         puts its New action at the top right. %>
-    <section class="min-w-0 flex-1 overflow-y-auto">
+    <section class="min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
       <%= turbo_frame_tag 'kb_content', src: (@open_doc ? team_kb_doc_path(team_path, @open_doc.id) : nil),
             class: 'block h-full' do %>
         <% unless @open_doc %>

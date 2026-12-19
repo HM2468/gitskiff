@@ -7,18 +7,20 @@
   <div class="mx-auto flex min-h-full w-full max-w-6xl flex-col px-8 pb-6">
     <div class="sticky top-0 z-20 mb-2 flex items-center gap-4 bg-(--app-content-bg) pt-4 pb-2">
       <nav class="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-gray-500">
-        <%= link_to t('teams.flyout_menu.knowledge_base.all'),
-              team_home_knowledge_base_path(team_path, doc: (@entry.id unless @in_recycle_bin)),
-              class: 'shrink-0 hover:text-(--color-primary)',
-              data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: 'root' } %>
-        <% @breadcrumbs.each do |crumb| %>
-          <%= remix_icon(:chevron_right_s, extra_class: 'shrink-0 text-gray-400') %>
-          <%= link_to team_home_knowledge_base_path(team_path, doc: @entry.id, tree_entry: crumb[:id]),
-                class: 'inline-flex min-w-0 items-center gap-1 hover:text-(--color-primary)',
-                data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: crumb[:id] } do %>
-            <%= remix_icon(:kb_folder, extra_class: 'kb-folder-icon shrink-0') %><span class="truncate" title="<%= crumb[:name] %>"><%= crumb[:name] %></span>
+        <div class="flex max-w-[calc(100%-2rem)] shrink-0 items-center gap-1.5 overflow-hidden">
+          <%= link_to t('knowledge_base.content.root'),
+                team_home_knowledge_base_path(team_path, doc: (@entry.id unless @in_recycle_bin)),
+                class: 'shrink-0 hover:text-(--color-primary)',
+                data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: 'root' } %>
+          <% @breadcrumbs.each do |crumb| %>
+            <%= remix_icon(:chevron_right_s, extra_class: 'shrink-0 text-gray-400') %>
+            <%= link_to team_home_knowledge_base_path(team_path, doc: @entry.id, tree_entry: crumb[:id]),
+                  class: 'inline-flex min-w-0 items-center gap-1 hover:text-(--color-primary)',
+                  data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: crumb[:id] } do %>
+              <%= remix_icon(:kb_folder, extra_class: 'kb-folder-icon shrink-0') %><span class="truncate" title="<%= crumb[:name] %>"><%= crumb[:name] %></span>
+            <% end %>
           <% end %>
-        <% end %>
+        </div>
         <%= remix_icon(:chevron_right_s, extra_class: 'shrink-0 text-gray-400') %>
         <% if @in_recycle_bin %>
           <span class="min-w-0 truncate text-gray-700" title="<%= @entry.name %>"><%= @entry.name %></span>
@@ -37,26 +39,33 @@
     <% if @in_recycle_bin %>
       <%= render 'shared/info_banner', message: t('knowledge_base.content.in_recycle_bin'), extra_class: 'mb-4' %>
     <% end %>
-    <% if @can_edit %>
-      <div class="mb-4" data-controller="ticket-edit"
+    <div class="mb-4"
+         <% if @can_edit %>
+           data-controller="ticket-edit"
            data-ticket-edit-url-value="<%= team_kb_entry_path(team_path, @entry.id) %>"
-           data-ticket-edit-method-value="patch" data-ticket-edit-param-value="" data-ticket-edit-title-field-value="name">
-        <h1 class="wrap-anywhere text-2xl font-semibold leading-snug text-gray-900"
-            data-ticket-edit-target="titleView">
-          <%= @entry.name %>
+           data-ticket-edit-method-value="patch" data-ticket-edit-param-value="" data-ticket-edit-title-field-value="name"
+         <% end %>>
+      <h1 class="wrap-anywhere text-2xl font-semibold leading-snug text-gray-900"
+          data-controller="kb-document-title" data-kb-document-title-full-value="<%= @entry.name %>"
+          data-ticket-edit-target="titleView">
+        <span aria-label="<%= @entry.name %>" data-kb-document-title-target="text"><%= @entry.name %></span><span hidden
+              class="kb-title-ellipsis tooltip-wrap whitespace-nowrap" tabindex="0"
+              data-action="mouseenter->kb-document-title#positionTooltip focus->kb-document-title#positionTooltip"
+              data-kb-document-title-target="ellipsis">…<span class="tooltip-tip" data-kb-document-title-target="tooltip"><%= @entry.name %></span></span>
+        <% if @can_edit %>
           <%= render 'shared/edit_btn', tooltip: t('common.edit_title'), extra_class: 'ml-1 align-middle', data: { action: 'click->ticket-edit#editTitle' } %>
-        </h1>
+        <% end %>
+      </h1>
+      <% if @can_edit %>
         <div class="hidden" data-ticket-edit-target="titleEdit">
           <%= text_area_tag :name, @entry.name, rows: 1, aria: { label: t('common.edit_title') },
-                class: 'form-input form-input-borderless w-full max-w-none !h-auto resize-none overflow-hidden text-2xl font-semibold leading-snug',
+                class: 'kb-title-input form-input form-input-borderless block w-full max-w-none resize-none overflow-y-auto wrap-anywhere py-1 text-2xl font-semibold leading-snug',
                 data: { action: 'input->ticket-edit#autoResize keydown.enter->ticket-edit#submitTitle keydown.esc->ticket-edit#cancelTitle' } %>
         </div>
-      </div>
-    <% else %>
-      <h1 class="mb-4 wrap-anywhere text-2xl font-semibold leading-snug text-gray-900"><%= @entry.name %></h1>
-    <% end %>
+      <% end %>
+    </div>
 
-    <div class="rounded-lg border border-(--app-panel-border) list-surface p-5">
+    <div class="rounded-lg border border-(--app-panel-border) list-surface p-5 wrap-anywhere">
       <% if @rendered.present? %>
         <%= render 'shared/document_prose', html: @rendered.html_safe, search_mark: @search_mark %>
       <% else %>
