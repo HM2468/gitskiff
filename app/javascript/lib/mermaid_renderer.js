@@ -23,7 +23,8 @@ export function validateSource(source) {
   }
   // Reject resource-bearing and custom CSS syntax before Mermaid measures its
   // temporary SVG. Cleaning only the final SVG would be too late to stop fetches.
-  if (/(?:https?|ftp|data|javascript|file|blob):|\/\/|url\s*\(|@import|<\s*(?:img|image|iframe|script|style)\b|\b(?:img|icon)\s*:|\\|(?:^|[;\n])\s*(?:classDef|linkStyle|style)\b/i.test(source)) {
+  // CSS functions require an adjacent parenthesis. Labels can say "URL (signed)".
+  if (/(?:https?|ftp|data|javascript|file|blob):|\/\/|url\(|@import|<\s*(?:img|image|iframe|script|style)\b|\b(?:img|icon)\s*:|\\|(?:^|[;\n])\s*(?:classDef|linkStyle|style)\b/i.test(source)) {
     throw new DiagramError("unsupported")
   }
 }

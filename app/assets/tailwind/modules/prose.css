@@ -77,8 +77,11 @@
   font-size: 1em;
 }
 
-.prose :is(.markdown-code-block, pre:not(.markdown-code-block > pre)) {
+.prose :is(.markdown-code-block, pre:not(.markdown-code-block > pre), .markdown-diagram) {
   --markdown-code-background: var(--editor-code-bg);
+}
+
+.prose :is(.markdown-code-block, pre:not(.markdown-code-block > pre)) {
   color: var(--syn-text);
 }
 
@@ -155,10 +158,11 @@
 .markdown-diagram-toolbar .btn-icon { color: var(--syn-comment); }
 .markdown-diagram-toolbar button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
 .markdown-diagram-control-divider { width: 1px; height: 16px; margin-inline: 3px; background: var(--editor-code-border); }
-.markdown-diagram-viewport { position: relative; width: 100%; height: 320px; overflow: hidden; background: var(--editor-code-bg); border: 1px solid var(--editor-code-border); border-radius: 6px; cursor: grab; touch-action: none; user-select: none; }
+.markdown-diagram-viewport { position: relative; width: 100%; height: 320px; overflow: hidden; background: var(--markdown-code-background, var(--editor-code-bg)); border: 1px solid var(--editor-code-border); border-radius: 6px; cursor: grab; touch-action: none; user-select: none; }
 .markdown-diagram-viewport.is-panning { cursor: grabbing; }
 .markdown-diagram-viewport:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.markdown-diagram-viewport > svg { display: block; width: 100%; max-width: 100%; height: 100%; font-family: inherit; }
+/* Use the viewport color across the canvas, including inside the SVG. */
+.markdown-diagram-viewport > svg { background: transparent !important; display: block; width: 100%; max-width: 100%; height: 100%; font-family: inherit; }
 .prose .markdown-diagram details { margin: 0.5em 0 0; }
 .prose .markdown-diagram summary { font-size: var(--text-prose); }
 .prose .markdown-diagram-error { color: #9a3412; font-size: var(--text-prose); }
