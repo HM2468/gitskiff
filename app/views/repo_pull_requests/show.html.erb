@@ -112,10 +112,6 @@
         <div class="flex items-start gap-3">
           <%= render 'shared/avatar', subject: @pull_request.author, size: :sm, link: false %>
           <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg overflow-hidden list-surface">
-            <div class="flex items-center gap-2 px-4 py-2 list-header border-b border-(--app-list-divider) text-xs">
-              <span class="font-medium text-gray-900"><%= @pull_request.author&.name %></span>
-              <span class="text-gray-400"><%= t('repos.pull_requests.show.commented_at_html', time: local_time_tag(@pull_request.created_at, format: :relative)) %></span>
-            </div>
             <% if @can_edit %>
               <div data-ticket-edit-target="descriptionView">
                 <%= render 'shared/markdown_edit_bar', data: { action: 'click->ticket-edit#editDescription' } %>

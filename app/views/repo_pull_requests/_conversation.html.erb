@@ -4,28 +4,29 @@
     write are added to its end — the list is chronological — and the empty
     hint (#pr_conversation_empty) is dropped. %>
 <% ns, rp = params[:namespace], params[:repo_path] %>
-<% if items.blank? && older_count.zero? && !pull_request.opened? %>
-  <%# Once the PR is merged/closed, the merge box below already states the
-      outcome — an empty-timeline hint here would be redundant noise. %>
-<% else %>
-  <div class="space-y-4"
+<div
        data-controller="pr-conversation-earlier"
        data-pr-conversation-earlier-url-value="<%= repo_pull_request_conversations_earlier_path(ns, rp, iid: pull_request.iid) %>">
-    <% if older_count.positive? && before_id.present? %>
-      <%= render 'shared/load_more',
-                 text: t('repos.pull_requests.show.load_earlier'),
-                 direction: :up,
-                 data: {
-                   pr_conversation_earlier_target: 'button',
-                   pr_conversation_earlier_before_id_value: before_id,
-                   action: 'click->pr-conversation-earlier#load'
-                 } %>
-    <% end %>
-    <div id="pr_conversation_items" data-pr-conversation-earlier-target="items">
-      <%= render 'repo_pull_requests/conversation_items', items:, pull_request: %>
-      <% if items.blank? && older_count.zero? %>
-        <p id="pr_conversation_empty" class="text-sm text-gray-400 py-6 text-center"><%= t('repos.pull_requests.show.no_comments') %></p>
-      <% end %>
-    </div>
+  <div class="flex items-center gap-2 px-4 py-1 text-sm text-gray-500">
+    <%= remix_icon(:pr, extra_class: 'text-base flex-shrink-0', aria: { hidden: true }) %>
+    <span><%= t('repos.pull_requests.show.created_event_html',
+                user: tag.span(pull_request.author&.name.presence || pull_request.author&.username || t('discussions.activities.system'), class: 'font-medium text-gray-700'),
+                time: local_time_tag(pull_request.created_at, format: :relative)) %></span>
   </div>
-<% end %>
+  <% if older_count.positive? && before_id.present? %>
+    <%= render 'shared/load_more',
+               text: t('repos.pull_requests.show.load_earlier'),
+               direction: :up, extra_class: 'my-2',
+               data: {
+                 pr_conversation_earlier_target: 'button',
+                 pr_conversation_earlier_before_id_value: before_id,
+                 action: 'click->pr-conversation-earlier#load'
+               } %>
+  <% end %>
+  <div id="pr_conversation_items" data-pr-conversation-earlier-target="items">
+    <%= render 'repo_pull_requests/conversation_items', items:, pull_request: %>
+    <% if items.blank? && older_count.zero? && pull_request.opened? %>
+      <p id="pr_conversation_empty" class="text-sm text-gray-400 py-6 text-center"><%= t('repos.pull_requests.show.no_comments') %></p>
+    <% end %>
+  </div>
+</div>

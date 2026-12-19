@@ -2078,6 +2078,7 @@ zh-CN:
         no_comments: 暂无评论。
         no_description: 暂无描述。
         opened_by_html: "%{user} 创建于 %{time}"
+        created_event_html: "%{user} 于 %{time} 创建了此合并请求"
         outdated: 已过期
         reopen: 重新打开
         reopen_success: 合并请求已重新打开。
