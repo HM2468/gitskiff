@@ -60,7 +60,7 @@
       <h1 class="mb-4 break-words text-2xl font-semibold leading-snug text-gray-900"><%= @entry.name %></h1>
     <% end %>
 
-    <div class="rounded-lg border border-(--app-panel-border) list-surface p-8">
+    <div class="rounded-lg border border-(--app-panel-border) list-surface p-5">
       <% if @can_edit %>
         <%= render 'shared/edit_btn', href: edit_team_kb_doc_path(team_path, @entry.id),
               tooltip: t('common.edit_description'), extra_class: 'float-right -mt-1 -mb-2 ml-3', tooltip_extend: :left %>
