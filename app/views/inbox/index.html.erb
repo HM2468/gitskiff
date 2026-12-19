@@ -6,7 +6,7 @@
 <main class="gs-page-container w-full">
   <section class="gs-list-panel">
     <div class="list-header flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-      <h2 class="min-w-0 flex-1 break-words section-title"><%= t(@inbox.filter == 'all' ? 'common.all' : "inbox.filters.#{@inbox.filter}") %></h2>
+      <%= render 'inbox/filters', inbox: @inbox, filter_counts: @filter_counts, repo_counts: @repo_counts %>
       <div class="flex flex-wrap items-center gap-2">
         <% toggle_params = inbox_list_params.except(:page, :unread).merge(@inbox.unread? ? {} : { unread: 1 }) %>
         <% filter_style = @inbox.unread? ? 'bg-(--app-tab-selected-bg) text-(--app-tab-selected-fg)' : 'text-(--app-header-control-fg) hover:bg-(--app-header-hover-bg)' %>

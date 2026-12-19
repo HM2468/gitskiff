@@ -1,18 +1,25 @@
 <% title t('layouts.header.workspaces') %>
 <% content_for :sidebar_tab, 'workspaces' %>
-<% content_for :header_breadcrumb_label, t('layouts.header.all_workspaces') %>
+<% content_for :header_sidebar_label, t('layouts.header.workspaces') %>
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
-  <h2 class="page-title mb-4"><%= t('layouts.header.workspaces') %></h2>
+  <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="page-title"><%= t('layouts.header.workspaces') %></h2>
+    <%= render 'shared/search_form', url: user_workspaces_path(current_user.username),
+          value: @workspace_query, placeholder: t('layouts.header.workspace_search_placeholder'),
+          class: 'w-full sm:w-64' %>
+  </header>
+  <% if !@show_personal_workspace && @teams.empty? %>
+    <%= render 'shared/empty_state', icon: :search, title: t('common.no_results') %>
+  <% end %>
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-    <% team_count = @teams.total_count %>
-    <% [current_user, *@teams].each do |workspace| %>
+    <% [(@show_personal_workspace ? current_user : nil), *@teams].compact.each do |workspace| %>
       <% personal = workspace == current_user
          label = workspace.name.presence || (personal ? current_user.username : workspace.path)
          detail = "/#{personal ? current_user.username : workspace.path}"
          path = personal ? user_home_repos_path(current_user.username) : team_home_path(workspace.complete_path.presence || workspace.path)
          count_label = if personal
-           t('home.dashboard.teams.team_count', count: team_count)
+           t('home.dashboard.teams.team_count', count: @workspace_team_count)
          else
            t('home.dashboard.teams.member_count', count: @member_counts.fetch(workspace.id, 0))
          end %>
@@ -40,4 +47,5 @@
       <% end %>
     <% end %>
   </div>
+  <%= render 'shared/pagination', collection: @teams, options: { q: @workspace_query.presence }.compact %>
 </main>

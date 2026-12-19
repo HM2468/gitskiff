@@ -1,0 +1,28 @@
+<%# locals: (inbox:, filter_counts:, repo_counts:) %>
+<% base_params = params[:unread].present? ? { unread: params[:unread] } : {} %>
+<% active_filter = params[:repo].presence || inbox.filter %>
+<% filters     = [ [ 'all', :inbox ], [ 'mentions', :inbox_mention ], [ 'participating', :inbox_participating ] ] %>
+<% filter_items = filters.map do |filter, icon|
+  count = filter_counts[filter]
+  { sub: filter, icon: icon, label: t(filter == 'all' ? 'common.all' : "inbox.filters.#{filter}"),
+    path: user_inbox_path(current_user.username, **base_params, filter: (filter unless filter == 'all')),
+    **(count.positive? ? { count: count } : {}) }
+end %>
+
+<% repo_items = repo_counts.map do |repo, count|
+  key = repo ? repo.id.to_s : EventBus::InboxService::NO_REPO
+  { sub: key, icon: (repo ? :repo : :notification), count: count,
+    label: (repo ? repo.name_with_namespace : t('inbox.no_repo')),
+    path: user_inbox_path(current_user.username, **base_params, repo: key) }
+end %>
+<nav class="flex min-w-0 flex-1 flex-wrap items-center gap-2" aria-label="<%= t('inbox.title') %>">
+  <% (filter_items + repo_items).each do |item| %>
+    <% selected = item[:sub] == active_filter %>
+    <% colors = selected ? 'bg-(--app-tab-selected-bg) text-(--app-tab-selected-fg)' : 'text-(--app-header-control-fg) hover:bg-(--app-header-hover-bg)' %>
+    <%= link_to item[:path], class: "btn btn-sm glass-card min-w-0 max-w-full #{colors}", aria: { current: ('page' if selected) } do %>
+      <%= remix_icon(item[:icon], aria: { hidden: true }) %>
+      <span class="truncate"><%= item[:label] %></span>
+      <% if item[:count].present? %><span class="tabular-nums"><%= item[:count] %></span><% end %>
+    <% end %>
+  <% end %>
+</nav>

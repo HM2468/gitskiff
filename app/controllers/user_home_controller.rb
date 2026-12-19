@@ -8,7 +8,18 @@ class UserHomeController < ApplicationController
 
   def teams
     @sidebar_tab = 'workspaces'
-    @teams = current_user.teams.reorder(updated_at: :desc).page(page_param).per(per_page_param)
+    @workspace_query = params[:q].to_s.strip
+    teams = current_user.teams
+    @show_personal_workspace = true
+    if @workspace_query.present?
+      name = "%#{Team.sanitize_sql_like(@workspace_query)}%"
+      path = "%#{Team.sanitize_sql_like(@workspace_query.delete_prefix('/'))}%"
+      teams = teams.where('teams.name ILIKE :name OR teams.complete_path ILIKE :path OR teams.path ILIKE :path', name:, path:)
+      @show_personal_workspace = current_user.name.to_s.downcase.include?(@workspace_query.downcase) ||
+                                 "/#{current_user.username}".downcase.include?(@workspace_query.downcase)
+    end
+    @teams = teams.reorder(updated_at: :desc).page(page_param).per(per_page_param)
+    @workspace_team_count = @workspace_query.present? ? current_user.teams.count : @teams.total_count if @show_personal_workspace
 
     # The cards show each team's member count and the viewer's own role in
     # it: one grouped count and one membership lookup for the whole page

@@ -9,7 +9,11 @@
         <% entries.each do |entry| %>
           <li>
             <%= link_to entry.href, class: dropdown_item_class do %>
-              <%= render 'shared/avatar', subject: entry.avatar, size: :sm, link: false %>
+              <% if kind == :repositories %>
+                <%= remix_icon(:repo, extra_class: 'dropdown-item-icon flex h-5 w-5 shrink-0 items-center justify-center', aria: { hidden: true }) %>
+              <% else %>
+                <%= render 'shared/avatar', subject: entry.avatar, size: :sm, link: false %>
+              <% end %>
               <span class="min-w-0 whitespace-normal wrap-anywhere leading-5"><%= entry.label %></span>
             <% end %>
           </li>

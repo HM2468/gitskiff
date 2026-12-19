@@ -153,9 +153,14 @@ export default class extends Controller {
     this.menu = this.menuTarget
     // The page's own menu is the panel the server left in the layout; the
     // card starts out showing it
-    this.activePanel = this.panelTargets.find((panel) => !panel.hidden) || this.panelTargets[0]
+    this.activePanel = this.panelTargets.find((panel) => !panel.hidden) || null
     this.shownPanel = null
-    this.onFocusIn = (event) => { if (this.holds(event.target)) this.open() }
+    this.onFocusIn = (event) => {
+      if (!this.holds(event.target)) return
+      const panel = this.panelOf(event.target.closest("[data-flyout-menu-scope]"))
+      if (panel && FLYOUT.matches) this.show(panel)
+      this.open()
+    }
     this.onFocusOut = this.onFocusOut.bind(this)
     this.onKey = this.onKey.bind(this)
     this.element.addEventListener("focusin", this.onFocusIn)
@@ -269,7 +274,7 @@ export default class extends Controller {
   // Shows one tile's menu: the only panel in the layout (the rows of the
   // others are out of the tab order), the card beside its tile
   show(panel) {
-    if (!panel || panel === this.shownPanel) return
+    if (panel === this.shownPanel) return
     this.shownPanel = panel
     for (const other of this.panelTargets) other.hidden = other !== panel
     this.place()
@@ -407,7 +412,7 @@ export default class extends Controller {
 
   // The menu itself keeps an open flyout reachable across the closing delay.
   pointerOn(x, y, withMenu) {
-    return Boolean(this.tileAt(x, y) || this.belowLastTile(x, y) || (withMenu && within(this.menu, x, y)))
+    return Boolean(this.tileAt(x, y) || (this.activePanel && this.belowLastTile(x, y)) || (withMenu && within(this.menu, x, y)))
   }
 
   open() {
@@ -444,7 +449,8 @@ export default class extends Controller {
   }
 
   holds(node) {
-    return node instanceof Element && (this.rail.contains(node) || this.menu.contains(node))
+    return node instanceof Element && (this.menu.contains(node) ||
+      (this.rail.contains(node) && !node.closest("[data-flyout-menu-tooltip-only]")))
   }
 
   focusInside() {

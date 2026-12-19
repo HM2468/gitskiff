@@ -20,32 +20,10 @@
 <aside id="gs-flyout-menu" class="gs-sidebar-panel gs-flyout-menu"
        data-flyout-menu-target="menu" data-sidebar-resize-target="sidebar">
   <% tiles.each do |tile| %>
+    <% next if tile[:tooltip_only] %>
     <% active = tile[:tab] == active_scope %>
     <%= render layout: 'shared/flyout_menu_panel', locals: { tile: tile, active: active } do %>
       <% case tile[:tab] %>
-      <% when 'workspaces' %>
-        <%# The header's namespace list (shared/_namespace_dropdown_list) as
-            rows: the viewer's own namespace first, then their teams — the
-            Workspaces page, which is the personal row's, selects that row.
-            The search box narrows the rows in the browser (list-filter) %>
-        <% entries = namespace_list_entries(flyout_menus.workspaces) %>
-        <div data-controller="list-filter" data-list-filter-target="list" data-action="search-box:search->list-filter#filter">
-          <%= render 'shared/search_box', name: nil, class: 'glass-card px-3.5 mb-2',
-                placeholder: t('layouts.header.workspace_search_placeholder') %>
-          <%= render 'shared/flyout_menu_nav',
-                items: entries.map { |entry|
-                  { sub: entry[:path], label: entry[:name], avatar: entry[:subject], path: entry[:dashboard],
-                    search: "#{entry[:name]} #{entry[:path]}",
-                    hint: (t('layouts.header.namespace_team_hint') if entry[:kind] == 'team') }
-                },
-                active_sub: (user.username if active),
-                aria_label: t('layouts.header.workspaces') %>
-          <p class="px-3.5 py-2 text-sm text-(--app-flyout-menu-fg-muted)" data-list-filter-target="empty" hidden><%= t('common.no_results') %></p>
-        </div>
-
-      <% when 'notifications' %>
-        <%= render 'inbox/flyout_menu', inbox: flyout_menus.inbox, active: active %>
-
       <% when 'resources' %>
         <%# The lists of the My resources tile: this navigation switches between
             them; their filters are dropdowns in each list header. The page's

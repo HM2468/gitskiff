@@ -33,7 +33,7 @@
       <% if item_url %>
         <%= link_to item_url,
               aria: { label: item[:label], current: ('page' if is_active) },
-              data: { flyout_menu_target: 'tile', flyout_menu_scope: item[:tab] },
+              data: (item[:tooltip_only] ? { flyout_menu_tooltip_only: true } : { flyout_menu_target: 'tile', flyout_menu_scope: item[:tab] }),
               class: "gs-sidebar-link glass-card group relative flex items-center justify-center text-xs font-medium #{'is-selected' if is_active}" do %>
           <%# Colors come from the --app-rail-* tokens (modules/tokens.css) %>
           <span class="flex h-7 w-7 items-center justify-center text-xl">

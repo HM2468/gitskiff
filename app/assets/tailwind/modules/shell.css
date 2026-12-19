@@ -97,6 +97,9 @@
 #gs-namespace-sidebar .gs-sidebar-link svg {
   color: inherit;
 }
+#gs-namespace-sidebar [data-flyout-menu-tooltip-only]:focus-visible .tooltip-tip {
+  opacity: 1;
+}
 
 .gs-sidebar-panel .selected-tab::before {
   left: auto;
@@ -369,6 +372,9 @@ body.gs-header-collapsed .gs-repo-bar {
 #gs-flyout-menu > .gs-flyout-menu-panel[hidden] {
   display: none;
 }
+.gs-workspace > #gs-flyout-menu:not(:has(> .gs-flyout-menu-panel:not([hidden]))) {
+  display: none;
+}
 /*  The title is the rail tile's wording — a heading whose left edge lines
     up with the icons of the rows below: the scroller's 12px, a row's 14px
     (px-3.5) and the 1px by which a row's 18px glyph sits inside its 20px
@@ -603,7 +609,7 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
      from the rail would only land on the card's rows (the rail stacks above
      it). Where there is no flyout — the in-flow column, the repository
      pages' rail — the tiles keep their tooltips. */
-  .gs-workspace:has(> #gs-flyout-menu) #gs-namespace-sidebar .gs-sidebar-link .tooltip-tip {
+  .gs-workspace:has(> #gs-flyout-menu) #gs-namespace-sidebar .gs-sidebar-link:not([data-flyout-menu-tooltip-only]) .tooltip-tip {
     display: none;
   }
   /* The navigation rows' content follows a beat later, the first rows first

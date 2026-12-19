@@ -24,8 +24,8 @@ module NamespaceShellHelper
       ].compact
     when 'user'
       [
-        { tab: 'workspaces', icon: :workspaces, label: t('layouts.header.workspaces'), url: user_workspaces_path(namespace_path) },
-        { tab: 'notifications', icon: :notification, label: t('common.namespace_sidebar.user.notifications'), url: user_inbox_path(namespace_path) },
+        { tab: 'workspaces', tooltip_only: true, icon: :workspaces, label: t('layouts.header.workspaces'), url: user_workspaces_path(namespace_path) },
+        { tab: 'notifications', tooltip_only: true, icon: :notification, label: t('common.namespace_sidebar.user.notifications'), url: user_inbox_path(namespace_path) },
         # One tile for the repository, pull request and ticket lists
         # (UserResources); it opens the first of them, the repositories
         { tab: 'resources', tabs: UserResources::TABS, icon: :resources,
