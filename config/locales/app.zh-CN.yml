@@ -963,6 +963,9 @@ zh-CN:
           total_commits: 提交 %{count}
         push_to: 推送代码到
         pushed_code: 推送了代码
+        renamed_document: 重命名了文档
+        document_name_before: 原标题
+        document_name_after: 新标题
         target_label:
           knowledge_base: 文档
           note: 一条评论

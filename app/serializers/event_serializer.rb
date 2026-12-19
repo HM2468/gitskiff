@@ -103,8 +103,10 @@ class EventSerializer
       # fragment (layout: false) — linking there renders the pane standalone.
       # to_param is the routed namespace segment (complete_path); team.path
       # breaks the link for nested teams, whose URL is /parent/child/…
+      rename = event.data[:document_rename] if event.data.is_a?(Hash)
       { type: 'knowledge_base', target: { title: entry&.name,
-        path: entry && "/#{entry.team.to_param}/kb?doc=#{entry.id}" } }
+        path: entry && "/#{entry.team.to_param}/kb?doc=#{entry.id}" },
+        **(rename ? { rename: } : {}) }
     else
       serialize_repo_event(event)
     end

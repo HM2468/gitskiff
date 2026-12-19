@@ -122,11 +122,7 @@ class TeamHomeController < ApplicationController
 
   private
 
-  # The events/list partial reads serialized hashes, dated in the viewer's zone
   def serialize_feed(events)
-    events = Event.preload_data(events, [ :target, :team, :event_data_obj, :author, repo: :namespace ])
-    EventSerializer.new(events, params: { current_user: }).as_json.map(&:deep_symbolize_keys).each do |event|
-      event[:created_at] = event[:created_at].to_time.in_time_zone(viewer_time_zone).iso8601
-    end
+    Activities::FeedPresenter.call(events, current_user:, zone: viewer_time_zone)
   end
 end

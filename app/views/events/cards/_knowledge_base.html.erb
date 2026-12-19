@@ -1,12 +1,19 @@
 <%# locals: (action:, event:) %>
 <% target = action[:target] %>
-<div class="flex min-w-0 items-baseline gap-3 py-2 text-sm text-gray-700" data-event-id="<%= event[:id] %>">
-  <div class="flex min-w-0 flex-1 items-baseline gap-2">
-    <span class="shrink-0"><%= raw action[:action_text] %></span>
-    <% if target&.dig(:path).present? && target[:title].present? %>
-      <%= link_to target[:title], target[:path], title: target[:title],
-            class: 'min-w-0 truncate font-medium text-(--app-header-selected-fg) hover:underline focus-visible:underline' %>
-    <% end %>
-  </div>
-  <%= local_time_tag(event[:created_at], format: :relative, class: 'shrink-0 text-xs text-gray-400') %>
-</div>
+<% if (rename = action[:rename]) %>
+  <dl class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+    <dt class="text-xs text-gray-500"><%= t('home.dashboard.feed.document_name_before') %></dt>
+    <dd class="truncate text-gray-700" title="<%= rename[:before] %>"><%= rename[:before] %></dd>
+    <dt class="text-xs text-gray-500"><%= t('home.dashboard.feed.document_name_after') %></dt>
+    <dd class="min-w-0">
+      <% if target&.dig(:path).present? %>
+        <%= link_to rename[:after], target[:path], title: rename[:after], class: "block truncate font-medium text-(--color-primary) hover:underline" %>
+      <% else %>
+        <span class="block truncate" title="<%= rename[:after] %>"><%= rename[:after] %></span>
+      <% end %>
+    </dd>
+  </dl>
+<% elsif target&.dig(:title).present? %>
+  <%= link_to target[:title], target[:path], title: target[:title],
+        class: "block truncate font-medium text-(--color-primary) hover:underline" %>
+<% end %>

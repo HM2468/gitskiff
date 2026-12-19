@@ -97,7 +97,7 @@ module Events
       Gitskiff::AppLogger.error("#{name}::#{__method__} raised #{ex}")
     end
 
-    def build_activity_event(record, status, uid = nil, title = nil, origin: nil, silent: false, created_at: nil)
+    def build_activity_event(record, status, uid = nil, title = nil, origin: nil, silent: false, created_at: nil, data: nil)
       uid ||= status == Event::CREATED || record.is_a?(Comment) ? record.try(:author_id) : record.try(:updated_by_id)
       uid ||= record.try(:creator_id)
       return if uid.nil?
@@ -122,6 +122,7 @@ module Events
         title:, origin:, source_key:,
         created_at: created_at || Time.current
       )
+      event.data = data
       event.options = { silent: silent || !!record.try(:skip_notify) }
       Event.transaction(requires_new: true) { event.save! }
       event

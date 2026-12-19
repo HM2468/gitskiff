@@ -20,16 +20,7 @@ class UserProfilesController < ApplicationController
     events_scope = visible_events.recent_id
     events_scope = calendar.on_day(params[:date]).recent_id if params[:date].present?
     events_scope = events_scope.where('events.id < ?', prev_id.to_i) if prev_id.present?
-    events = events_scope.limit(limit)
-    events = Event.preload_data(
-      events,
-      [ :target, :team, :event_data_obj, :author, repo: :namespace ]
-    )
-
-    @events = EventSerializer.new(
-      events, params: { current_user: }
-    ).as_json.map(&:deep_symbolize_keys)
-    @events.each { |event| event[:created_at] = event[:created_at].to_time.in_time_zone(calendar.timezone).iso8601 }
+    @events = Activities::FeedPresenter.call(events_scope.limit(limit), current_user:, zone: calendar.timezone)
 
     response.set_header('X-Events-Prev-Id', @events.last&.dig(:id).to_s)
     response.set_header('X-Events-Has-More', (@events.length >= limit).to_s)

@@ -1052,6 +1052,9 @@ en:
           total_commits: Commits %{count}
         push_to: Pushed code to
         pushed_code: Pushed code
+        renamed_document: renamed document
+        document_name_before: From
+        document_name_after: To
         target_label:
           knowledge_base: document
           note: a comment

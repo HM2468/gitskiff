@@ -29,7 +29,10 @@ module KnowledgeBases
                when OperateLogs::ActionCode::KB_DOC_MOVE_TO_TRASH then Event::DESTROYED
                else Event::UPDATED
                end
-      Events::Factory.create_activity(wiki_entry, action, current_user.id)
+      data = if code == OperateLogs::ActionCode::KB_DOC_RENAME
+               { document_rename: { before: opts[:before_change_value], after: opts[:after_change_value] } }
+             end
+      Events::Factory.create_activity(wiki_entry, action, current_user.id, data:)
     end
 
     # Name of a parent folder for the move log; nil is the KB root (the
