@@ -5,7 +5,7 @@ module UiIconsHelper
     repos:         'ri-git-repository-fill',
     repo:          'ri-git-repository-line',
     resources:     'ri-apps-2-fill',
-    workspaces:    'ri-layout-grid-fill',
+    workspaces:    'ri-dashboard-fill',
     prs:           'ri-git-pull-request-fill',
     pr:            'ri-git-pull-request-line',
     pr_fill:       'ri-git-pull-request-fill',
