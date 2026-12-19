@@ -9,6 +9,7 @@
   max-width: 65ch;
 }
 .prose.max-w-none { max-width: none; }
+.prose.document-prose { overflow-wrap: anywhere; }
 
 .prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
   font-weight: 600;

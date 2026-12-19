@@ -11,8 +11,7 @@
         <% end %>
         <div class="ml-auto flex items-center gap-1">
           <% if permissions.comment_editable?(comment) %>
-            <%= render 'shared/edit_btn', href: discussion_path(subject, :edit_comment, comment.id),
-                        btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
+            <%= render 'shared/markdown_edit_action', href: discussion_path(subject, :edit_comment, comment.id) %>
           <% end %>
           <% if permissions.comment_deletable?(comment) %>
             <%= button_to discussion_path(subject, :comment, comment.id),

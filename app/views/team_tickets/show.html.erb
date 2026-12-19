@@ -16,7 +16,7 @@
     <section> below scrolls internally, so its scrollbar sits at the
     section's own right edge instead. Unset below lg (mobile keeps the
     normal single-column page scroll). %>
-<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 <%= repo_ticket_context? ? 'lg:h-full' : 'lg:h-[calc(100vh-var(--app-header-height))]' %> lg:overflow-hidden"
+<main class="mx-auto w-full max-w-7xl overflow-x-clip px-6 lg:px-8 py-6 <%= repo_ticket_context? ? 'lg:h-full' : 'lg:h-[calc(100vh-var(--app-header-height))]' %> lg:overflow-hidden"
       <% if @can_edit %>
       data-controller="ticket-edit"
       data-ticket-edit-url-value="<%= ticket_route(:update, @ticket) %>"
@@ -25,35 +25,24 @@
     <%# ===== LEFT: title / description / activity ===== %>
     <%# Short descriptions grow to meet the discussion panel; long descriptions
         retain their natural height and scroll together with the panel. %>
-    <section class="flex-1 min-w-0 flex flex-col lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+    <section class="flex-1 min-w-0 flex flex-col lg:h-full lg:min-h-0 lg:overflow-x-hidden lg:overflow-y-auto lg:pr-1">
       <div class="mb-6 shrink-0">
         <%= render 'shared/document_title', title: @ticket.title, editable: @can_edit, input_name: 'ticket[title]',
               placeholder: t('teams.dashboard.tickets.show.title_placeholder') %>
       </div>
 
       <% if @can_edit %>
-        <%# The body itself is not clickable. The pencil sits on the first
-            line of the body, flush right — the title's spot — rather than in
-            a header bar of its own: it floats, so the first line of the
-            Markdown (a heading or a paragraph) keeps room for it and wraps,
-            and the lines below run the full width again. Its float box is
-            cut to one text line (20px) by the negative margins, which also
-            centre the 30px button on that line; the rest overflows
-            visually. The tip opens toward the left so it stays over the
-            card %>
         <div class="ticket-description-card grow shrink-0 border border-b-0 border-(--app-panel-border) rounded-t-lg list-surface">
-          <div data-ticket-edit-target="descriptionView" class="min-h-[2rem] p-5">
-            <%= render 'shared/edit_btn',
-                  tooltip: t('common.edit_description'),
-                  extra_class: 'float-right -mt-1 -mb-2 ml-3',
-                  tooltip_extend: :left,
-                  data: { action: 'click->ticket-edit#editDescription' } %>
-            <% if @ticket.description.present? %>
-              <%= render 'shared/document_prose', html: markup_s(@ticket.description, pipeline: :markdown).html_safe,
-                    search_mark: @search_mark %>
-            <% else %>
-              <p class="text-sm text-gray-400"><%= t('teams.dashboard.tickets.show.no_description') %></p>
-            <% end %>
+          <div data-ticket-edit-target="descriptionView">
+            <%= render 'shared/markdown_edit_bar', data: { action: 'click->ticket-edit#editDescription' } %>
+            <div class="min-h-[2rem] p-5">
+              <% if @ticket.description.present? %>
+                <%= render 'shared/document_prose', html: markup_s(@ticket.description, pipeline: :markdown).html_safe,
+                      search_mark: @search_mark %>
+              <% else %>
+                <p class="text-sm text-gray-400"><%= t('teams.dashboard.tickets.show.no_description') %></p>
+              <% end %>
+            </div>
           </div>
           <div data-ticket-edit-target="descriptionEdit" class="ticket-description-edit hidden">
             <%= render 'shared/markdown_editor', content: @ticket.description.to_s, input_name: 'ticket[description]' %>

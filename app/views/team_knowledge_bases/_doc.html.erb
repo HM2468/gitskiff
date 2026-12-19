@@ -30,10 +30,6 @@
                 data: { turbo_frame: '_top', action: 'kb-tree#navigateBreadcrumb', tree_entry: @entry.id } %>
         <% end %>
       </nav>
-      <% if @can_edit %>
-        <%= render 'shared/edit_btn', href: edit_team_kb_doc_path(team_path, @entry.id),
-              tooltip: t('common.edit_content'), tooltip_extend: :left %>
-      <% end %>
     </div>
 
     <% if @in_recycle_bin %>
@@ -48,12 +44,17 @@
       <%= render 'shared/document_title', title: @entry.name, editable: @can_edit, input_name: :name %>
     </div>
 
-    <div class="rounded-lg border border-(--app-panel-border) list-surface p-5 wrap-anywhere">
-      <% if @rendered.present? %>
-        <%= render 'shared/document_prose', html: @rendered.html_safe, search_mark: @search_mark %>
-      <% else %>
-        <p class="py-8 text-center text-sm text-gray-400"><%= t('knowledge_base.content.empty_doc') %></p>
+    <div class="rounded-lg border border-(--app-panel-border) list-surface wrap-anywhere">
+      <% if @can_edit %>
+        <%= render 'shared/markdown_edit_bar', href: edit_team_kb_doc_path(team_path, @entry.id) %>
       <% end %>
+      <div class="p-5">
+        <% if @rendered.present? %>
+          <%= render 'shared/document_prose', html: @rendered.html_safe, search_mark: @search_mark %>
+        <% else %>
+          <p class="py-8 text-center text-sm text-gray-400"><%= t('knowledge_base.content.empty_doc') %></p>
+        <% end %>
+      </div>
     </div>
 
     <div class="mt-auto pt-6">

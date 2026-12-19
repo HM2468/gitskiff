@@ -115,29 +115,19 @@
             <div class="flex items-center gap-2 px-4 py-2 list-header border-b border-(--app-list-divider) text-xs">
               <span class="font-medium text-gray-900"><%= @pull_request.author&.name %></span>
               <span class="text-gray-400"><%= t('repos.pull_requests.show.commented_at_html', time: local_time_tag(@pull_request.created_at, format: :relative)) %></span>
-              <% if @can_edit %>
-                <%# Opens the description editor. The box clips (overflow-hidden)
-                    anything outside it: the tip opens downward, not above the
-                    header, and toward the left so its right edge stays inside.
-                    -my-2 keeps the md icon button from growing this text-xs
-                    header %>
-                <%= render 'shared/edit_btn',
-                      tooltip: t('common.edit_description'),
-                      extra_class: 'ml-auto -my-2 flex-shrink-0',
-                      tooltip_extend: :left,
-                      data: { action: 'click->ticket-edit#editDescription' } %>
-              <% end %>
             </div>
             <% if @can_edit %>
-              <%# Activated by the edit icon of the box header, not by clicking the body %>
-              <div data-ticket-edit-target="descriptionView" class="px-4 py-3 min-h-[3rem]">
-                <% if @pull_request.body.present? %>
-                  <div class="prose prose-sm max-w-none text-sm">
-                    <%= markup_s(@pull_request.body, pipeline: :markdown).html_safe %>
-                  </div>
-                <% else %>
-                  <p class="text-sm text-gray-400"><%= t('repos.pull_requests.show.no_description') %></p>
-                <% end %>
+              <div data-ticket-edit-target="descriptionView">
+                <%= render 'shared/markdown_edit_bar', data: { action: 'click->ticket-edit#editDescription' } %>
+                <div class="px-4 py-3 min-h-[3rem]">
+                  <% if @pull_request.body.present? %>
+                    <div class="prose prose-sm max-w-none text-sm">
+                      <%= markup_s(@pull_request.body, pipeline: :markdown).html_safe %>
+                    </div>
+                  <% else %>
+                    <p class="text-sm text-gray-400"><%= t('repos.pull_requests.show.no_description') %></p>
+                  <% end %>
+                </div>
               </div>
               <div data-ticket-edit-target="descriptionEdit" class="hidden px-4 py-3">
                 <%= render 'shared/markdown_editor',

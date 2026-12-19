@@ -150,9 +150,13 @@
                 <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.download_raw') %></span>
               </a>
 
-              <%= render 'shared/edit_btn',
-                    href: repo_blob_edit_path(params[:namespace], params[:repo_path], @blob[:blob_id], ref: @blob[:ref], path: @blob[:path]),
-                    tooltip: t('repos.blob.edit_file'), btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
+              <% edit_path = repo_blob_edit_path(params[:namespace], params[:repo_path], @blob[:blob_id], ref: @blob[:ref], path: @blob[:path]) %>
+              <% if @blob[:is_markup] %>
+                <%= render 'shared/markdown_edit_action', href: edit_path %>
+              <% else %>
+                <%= render 'shared/edit_btn', href: edit_path,
+                      tooltip: t('repos.blob.edit_file'), btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
+              <% end %>
             <% end %>
 
             <% if @blob[:is_text] && !@blob[:is_lfs] && @blob[:size] <= Repos::BlameService::MAX_BLAME_SIZE %>

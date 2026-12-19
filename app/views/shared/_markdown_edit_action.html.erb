@@ -1,0 +1,5 @@
+<%# locals: (href: nil, data: {}, extra_class: nil) %>
+<%= ui_button variant: :ghost, size: :sm, href: href, data: data, extra_class: extra_class do %>
+  <%= remix_icon(:edit, aria: { hidden: true }) %>
+  <span><%= t('common.edit') %></span>
+<% end %>
