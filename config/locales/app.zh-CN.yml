@@ -1675,9 +1675,9 @@ zh-CN:
       find_user: 搜索用户…
       graph:
         invalid_cursor: 这一页提交图已不可用，请刷新页面后重试。
-        list: 列表
+        list: 列表视图
         ref_not_found: 分支或标签不存在。
-        title: 提交图
+        title: 提交图视图
         view: 提交历史视图
       merge: 合并
       no_commits: 没有找到提交记录

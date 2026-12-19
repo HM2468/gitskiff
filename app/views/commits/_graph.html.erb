@@ -4,7 +4,7 @@
   <section data-controller="commit-graph"
            data-commit-graph-url-value="<%= repo_commits_path(params[:namespace], params[:repo_path], ref: graph[:ref], view: 'graph') %>"
            data-commit-graph-cursor-value="<%= graph[:next_cursor] %>">
-    <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+    <div class="overflow-x-auto rounded-lg border border-(--app-list-divider) list-surface">
       <ol class="grid min-w-max grid-cols-[auto_1fr] gap-x-3" data-commit-graph-target="rows">
         <%= render 'commits/graph_rows', rows: graph[:commits] %>
       </ol>

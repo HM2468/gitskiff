@@ -12,7 +12,7 @@
     <nav aria-label="<%= t('repos.commits.graph.view') %>">
       <% list_label = t('repos.commits.graph.list')
          graph_label = t('repos.commits.graph.title') %>
-      <%= ui_dropdown(label: t('repos.commits.graph.view'), align: :right, width: :sm, trigger_class: 'glass-card') do %>
+      <%= ui_dropdown(label: (@graph_view ? graph_label : list_label), align: :right, width: :sm, trigger_class: 'glass-card') do %>
         <%= link_to list_label, repo_commits_path(params[:namespace], params[:repo_path], ref: @ref),
               class: "dropdown-item #{'selected' unless @graph_view}",
               aria: { current: ('page' unless @graph_view) } %>

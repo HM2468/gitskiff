@@ -1846,9 +1846,9 @@ en:
       graph:
         invalid_cursor: This page of the commit graph is no longer available. Reload
           the graph to start again.
-        list: List
+        list: List view
         ref_not_found: Branch or tag does not exist.
-        title: Graph
+        title: Graph view
         view: Commit history view
       merge: Merge
       no_commits: No commits found

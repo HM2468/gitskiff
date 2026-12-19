@@ -5,7 +5,7 @@
      lane = row[:lane]
      center = x.call(lane)
      width = ([lane] + row[:incoming] + row[:parent_lanes]).max * 16 + 24 %>
-  <li class="col-span-2 grid h-12 grid-cols-subgrid items-center gap-3 pr-4 hover:bg-gray-50">
+  <li class="col-span-2 grid h-12 grid-cols-subgrid items-center gap-3 pr-4 hover:bg-(--app-nav-hover-bg)">
     <svg width="<%= width %>" height="48" class="shrink-0" aria-hidden="true">
       <% row[:incoming].each do |index| %>
         <line x1="<%= x.call(index) %>" x2="<%= x.call(index) %>" y1="0" y2="<%= index == lane ? 24 : 48 %>"
@@ -24,12 +24,12 @@
     <div class="flex items-center gap-3">
       <div class="min-w-0 max-w-xl">
         <%= render 'shared/commit_message', message: row[:message].presence || row[:title].presence || row[:id].first(7), url: commit_path,
-              text_class: 'text-sm font-medium text-gray-900 hover:underline' %>
+              text_class: 'text-sm font-medium text-(--app-header-fg) hover:underline' %>
       </div>
-      <span class="font-mono text-xs text-gray-500"><%= row[:id].first(7) %></span>
-      <span class="text-xs text-gray-500"><%= row[:author_name] %></span>
+      <span class="font-mono text-xs text-(--app-header-control-fg)"><%= row[:id].first(7) %></span>
+      <span class="text-xs text-(--app-header-control-fg)"><%= row[:author_name] %></span>
       <% if row[:committed_at] %>
-        <span class="text-xs text-gray-500"><%= local_time_tag(row[:committed_at], format: :relative) %></span>
+        <span class="text-xs text-(--app-header-control-fg)"><%= local_time_tag(row[:committed_at], format: :relative) %></span>
       <% end %>
     </div>
   </li>
