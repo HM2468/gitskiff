@@ -76,6 +76,10 @@ module DiscussionsHelper
                                                      default: t('discussions.activities.unknown'))
   end
 
+  def discussion_rename_titles(log)
+    { before: activity_value(log, :before), after: activity_value(log, :after) }
+  end
+
   private
 
   def linked_commit_html(value)

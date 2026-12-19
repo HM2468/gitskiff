@@ -1,18 +1,7 @@
 <%# locals: (action:, event:) %>
 <% target = action[:target] %>
 <% if (rename = action[:rename]) %>
-  <dl class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
-    <dt class="text-xs text-gray-500"><%= t('home.dashboard.feed.document_name_before') %></dt>
-    <dd class="truncate text-gray-700" title="<%= rename[:before] %>"><%= rename[:before] %></dd>
-    <dt class="text-xs text-gray-500"><%= t('home.dashboard.feed.document_name_after') %></dt>
-    <dd class="min-w-0">
-      <% if target&.dig(:path).present? %>
-        <%= link_to rename[:after], target[:path], title: rename[:after], class: "block truncate font-medium text-(--color-primary) hover:underline" %>
-      <% else %>
-        <span class="block truncate" title="<%= rename[:after] %>"><%= rename[:after] %></span>
-      <% end %>
-    </dd>
-  </dl>
+  <%= render 'shared/document_rename_details', rename: rename, href: target&.dig(:path) %>
 <% elsif target&.dig(:title).present? %>
   <%= link_to target[:title], target[:path], title: target[:title],
         class: "block truncate font-medium text-(--color-primary) hover:underline" %>

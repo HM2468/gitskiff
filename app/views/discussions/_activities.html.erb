@@ -10,7 +10,9 @@
         <% if OperateLogs::ActionCode.name_for(log.state_type).to_s == 'kb_doc_rename' %>
           <details>
             <summary class="cursor-pointer"><%= actor %> <%= t('discussions.activities.document_renamed') %></summary>
-            <p class="mt-1 pl-4 wrap-anywhere text-xs"><%= discussion_activity_html(log, fields) %></p>
+            <div class="glass-card mt-2 px-3 py-2.5">
+              <%= render 'shared/document_rename_details', rename: discussion_rename_titles(log) %>
+            </div>
           </details>
         <% else %>
           <%= actor %>

@@ -1,0 +1,13 @@
+<%# locals: (rename:, href: nil) %>
+<dl class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+  <dt class="text-xs text-gray-500"><%= t('home.dashboard.feed.document_name_before') %></dt>
+  <dd class="truncate text-gray-700" title="<%= rename[:before] %>"><%= rename[:before] %></dd>
+  <dt class="text-xs text-gray-500"><%= t('home.dashboard.feed.document_name_after') %></dt>
+  <dd class="min-w-0">
+    <% if href.present? %>
+      <%= link_to rename[:after], href, title: rename[:after], class: "block truncate font-medium text-(--color-primary) hover:underline" %>
+    <% else %>
+      <span class="block truncate" title="<%= rename[:after] %>"><%= rename[:after] %></span>
+    <% end %>
+  </dd>
+</dl>
