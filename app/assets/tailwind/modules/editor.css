@@ -1,35 +1,23 @@
 /*  The shared Markdown editor (comments / descriptions / knowledge base
     documents) and the ticket description card that embeds it. */
-.pr-detail .markdown-editor {
-  border-color: var(--app-panel-border);
-  background-color: var(--app-content-bg);
-}
-.pr-detail .markdown-editor-toolbar,
-.pr-detail .markdown-editor-tabs {
-  background-color: var(--app-header-bg);
-  border-color: var(--app-list-divider);
-}
-.pr-detail .markdown-editor :is(.cm-editor, [data-markdown-editor-target="previewPane"]) {
-  background-color: var(--app-content-bg);
-}
-
 @layer components {
   /* Shared Markdown editor */
   .markdown-editor {
-    @apply overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm
-           transition duration-150 focus-within:border-blue-400 focus-within:ring-2
-           focus-within:ring-blue-100;
+    @apply overflow-hidden rounded-xl border border-(--app-panel-border) bg-(--app-content-bg) shadow-sm
+           transition duration-150 focus-within:border-(--app-list-divider-highlight)
+           focus-within:ring-2 focus-within:ring-(--input-focus-ring);
   }
   .markdown-editor-toolbar {
-    @apply flex flex-wrap items-center justify-between gap-2 border-b border-gray-100
-           bg-white px-3 py-2;
+    @apply flex flex-wrap items-center justify-between gap-2 border-b border-(--app-list-divider)
+           bg-(--app-header-bg) px-3 py-2;
   }
   .markdown-editor-tabs {
-    @apply inline-flex items-center rounded-lg bg-gray-100 p-1;
+    @apply inline-flex items-center rounded-lg bg-(--app-content-bg) p-1;
   }
   .markdown-editor-tab {
-    @apply rounded-md px-3 py-1.5 text-sm font-medium text-gray-500
-           transition-colors hover:text-gray-900;
+    @apply rounded-md px-3 py-1.5 text-sm font-medium text-(--app-header-control-fg)
+           transition-colors hover:text-(--app-header-fg) focus-visible:ring-2
+           focus-visible:ring-(--input-focus-ring);
   }
   .code-editor-tab.tab-active {
     background-color: var(--app-tab-selected-bg);
@@ -41,9 +29,9 @@
   }
   .wiki-toolbar-btn {
     @apply inline-flex h-8 w-8 cursor-pointer select-none items-center justify-center
-           rounded-md text-sm text-gray-500 transition-colors hover:bg-gray-100
-           hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2
-           focus-visible:ring-blue-200 active:bg-gray-200;
+           rounded-md text-sm text-(--app-header-control-fg) transition-colors hover:bg-(--app-header-hover-bg)
+           hover:text-(--app-header-fg) focus-visible:outline-none focus-visible:ring-2
+           focus-visible:ring-(--input-focus-ring) active:bg-(--app-header-control-bg);
   }
 
   /* Ticket editing fills the description card, keeping actions by the tabs.
@@ -63,7 +51,7 @@
     @apply ring-0;
   }
   .ticket-description-actions {
-    @apply border-t border-gray-100 px-5 py-3;
+    @apply border-t border-(--app-list-divider) px-5 py-3;
   }
   .ticket-description-edit .markdown-editor,
   .ticket-description-edit [data-markdown-editor-target="editorMount"] {

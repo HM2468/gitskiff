@@ -4,7 +4,7 @@
 <% ns, rp = params[:namespace], params[:repo_path] %>
 <% pr_url = repo_pull_request_path(ns, rp, iid: @pull_request.iid) %>
 
-<div class="pr-detail"
+<div
      <% if @can_edit %>
      data-controller="ticket-edit"
      data-ticket-edit-url-value="<%= repo_update_pull_request_path(ns, rp, iid: @pull_request.iid) %>"

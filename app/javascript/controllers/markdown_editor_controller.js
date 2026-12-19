@@ -17,35 +17,35 @@ const UPLOADABLE_MIME_TYPES = [
 ]
 
 const markdownHighlight = HighlightStyle.define([
-  { tag: tags.heading1,   fontSize: "1.4em", fontWeight: "700", color: "#1f2328" },
-  { tag: tags.heading2,   fontSize: "1.2em", fontWeight: "700", color: "#1f2328" },
-  { tag: tags.heading3,   fontSize: "1.1em", fontWeight: "600", color: "#1f2328" },
-  { tag: tags.heading4,   fontWeight: "600", color: "#1f2328" },
+  { tag: tags.heading1,   fontSize: "1.4em", fontWeight: "700", color: "var(--app-header-fg)" },
+  { tag: tags.heading2,   fontSize: "1.2em", fontWeight: "700", color: "var(--app-header-fg)" },
+  { tag: tags.heading3,   fontSize: "1.1em", fontWeight: "600", color: "var(--app-header-fg)" },
+  { tag: tags.heading4,   fontWeight: "600", color: "var(--app-header-fg)" },
   { tag: tags.strong,     fontWeight: "700" },
   { tag: tags.emphasis,   fontStyle: "italic" },
-  { tag: tags.link,       color: "#0969da", textDecoration: "underline" },
-  { tag: tags.url,        color: "#0969da" },
-  { tag: tags.monospace,  fontFamily: "ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace", color: "#24292f", background: "rgba(175, 184, 193, 0.2)", borderRadius: "4px", padding: "0 2px" },
-  { tag: tags.quote,      color: "#6e7781", fontStyle: "italic" },
-  { tag: tags.processingInstruction, color: "#cf222e" },
-  { tag: tags.comment,    color: "#6e7781" },
+  { tag: tags.link,       color: "var(--color-primary)", textDecoration: "underline" },
+  { tag: tags.url,        color: "var(--color-primary)" },
+  { tag: tags.monospace,  fontFamily: "ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace", color: "var(--md-code-fg)", background: "var(--md-code-inline-bg)", borderRadius: "4px", padding: "0 2px" },
+  { tag: tags.quote,      color: "var(--app-header-control-fg)", fontStyle: "italic" },
+  { tag: tags.processingInstruction, color: "var(--color-danger)" },
+  { tag: tags.comment,    color: "var(--app-header-control-fg)" },
 ])
 
 const editorTheme = EditorView.theme({
   "&": {
     fontSize:     "14px",
     fontFamily:   "ui-sans-serif, system-ui, -apple-system, sans-serif",
-    background:   "#ffffff",
+    background:   "var(--app-content-bg)",
   },
   ".cm-content": {
     padding:    "12px 16px",
     lineHeight: "1.6",
     // Overridable per instance via --md-editor-min-height on .markdown-editor
     minHeight:  "var(--md-editor-min-height, 320px)",
-    caretColor: "#0969da",
+    caretColor: "var(--color-primary)",
   },
   "&.cm-focused": { outline: "none" },
-  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#0969da" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--color-primary)" },
   ".cm-selectionBackground, ::selection": { background: "var(--app-tab-selected-bg) !important" },
   // Semi-transparent so it layers over (rather than occludes) the selection
   // highlight, which paints behind the line in .cm-selectionLayer.
