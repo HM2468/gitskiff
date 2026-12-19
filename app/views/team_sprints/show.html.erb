@@ -27,43 +27,12 @@
           title editor's w-full input spans it instead of the input's own
           intrinsic (about 20-character) width %>
       <div class="min-w-0 flex-1">
-        <% if editable %>
-          <%# Inline title editor, the same UX as the pull request and ticket
-              headers (ticket-edit controller): the shared edit pencil enters
-              edit mode — the title text itself is not clickable — Enter or a
-              click outside saves, Escape cancels, and an unchanged title
-              closes without a request. The pencil sits between the title and
-              the status badge it belongs to %>
-          <div data-controller="ticket-edit"
-               data-ticket-edit-url-value="<%= team_sprint_update_path(team_path, @sprint) %>"
-               data-ticket-edit-param-value="sprint"
-               data-ticket-edit-method-value="patch">
-            <div data-ticket-edit-target="titleView" class="flex flex-wrap items-center gap-2">
-              <h1 class="text-2xl font-semibold text-gray-900"><%= @sprint.title %></h1>
-              <%= render 'shared/edit_btn',
-                    tooltip: t('common.edit_title'),
-                    data: { action: 'click->ticket-edit#editTitle' } %>
-              <%= sprint_status_badge(@sprint) %>
-            </div>
-            <%# The input is the borderless input surface (form-input-borderless)
-                at the heading's size — not .form-input, whose pinned control
-                height would clip text-2xl — so the title keeps its size as it
-                turns into an input. The 12px inset matches the description
-                editor's, so both edit fields start their text at the same x %>
-            <div data-ticket-edit-target="titleEdit" class="hidden">
-              <input type="text" name="sprint[title]" value="<%= @sprint.title %>"
-                     class="form-input-borderless w-full rounded-md px-3 text-2xl font-semibold text-gray-900 placeholder-gray-400 focus:outline-none"
-                     placeholder="<%= t('sprints.placeholders.title') %>"
-                     aria-label="<%= t('sprints.fields.title') %>"
-                     data-action="keydown.enter->ticket-edit#submitTitle keydown.esc->ticket-edit#cancelTitle">
-            </div>
-          </div>
-        <% else %>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-2xl font-semibold text-gray-900"><%= @sprint.title %></h1>
-            <%= sprint_status_badge(@sprint) %>
-          </div>
-        <% end %>
+        <div <% if editable %>data-controller="ticket-edit"
+              data-ticket-edit-url-value="<%= team_sprint_update_path(team_path, @sprint) %>"
+              data-ticket-edit-param-value="sprint" data-ticket-edit-method-value="patch"<% end %>>
+          <%= render 'shared/document_title', title: @sprint.title, editable: editable, input_name: 'sprint[title]',
+                placeholder: t('sprints.placeholders.title'), suffix: sprint_status_badge(@sprint) %>
+        </div>
         <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
           <% if editable %>
             <%# Each plan date is its own slot: the calendar icon is the

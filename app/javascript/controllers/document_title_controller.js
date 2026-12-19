@@ -17,17 +17,27 @@ export default class extends Controller {
   positionTooltip() {
     const tooltip = this.tooltipTarget
     const anchor = this.ellipsisTarget.getBoundingClientRect()
-    const pane = this.element.closest("#kb_content")?.parentElement.getBoundingClientRect()
     const gap = 8
-    const left = Math.max(0, pane?.left ?? 0) + gap
-    const right = Math.min(window.innerWidth, pane?.right ?? window.innerWidth) - gap
+    let left = gap
+    let right = window.innerWidth - gap
+    let top = 0
+    for (let parent = this.element.parentElement; parent; parent = parent.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(parent)
+      if (overflowX === "visible" && overflowY === "visible") continue
+      const bounds = parent.getBoundingClientRect()
+      if (overflowX !== "visible") {
+        left = Math.max(left, bounds.left + gap)
+        right = Math.min(right, bounds.right - gap)
+      }
+      if (overflowY !== "visible") top = Math.max(top, bounds.top)
+    }
     tooltip.style.maxWidth = `min(32rem, ${right - left}px)`
     const width = tooltip.offsetWidth
     const center = anchor.left + anchor.width / 2
     const position = Math.max(left, Math.min(center - width / 2, right - width))
-    tooltip.style.setProperty("--kb-title-tooltip-left", `${position - anchor.left}px`)
+    tooltip.style.setProperty("--document-title-tooltip-left", `${position - anchor.left}px`)
     tooltip.classList.toggle("tooltip-tip--below",
-      anchor.top - tooltip.offsetHeight - gap < Math.max(0, pane?.top ?? 0))
+      anchor.top - tooltip.offsetHeight - gap < top)
   }
 
   fit() {

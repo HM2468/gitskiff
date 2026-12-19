@@ -20,43 +20,11 @@
 
   <%# ===== Header: title + state + branches ===== %>
   <div class="pt-3 pb-3">
-    <%# GitHub-style header: the iid and the edit pencil are inline content
-        of the heading, right after the title's last word, and the block
-        mirrors the conversation layout (column + sidebar) so a long title
-        ends where the description does. The title is never clamped — a
-        clamp is a block, so it would either push the iid to the column's
-        right edge or cut it with an overflowing last line — it shows in
-        full, like on GitHub %>
     <div class="flex items-start gap-6">
       <div class="min-w-0 flex-1">
-        <div data-ticket-edit-target="titleView">
-          <h1 class="text-2xl font-semibold leading-snug text-gray-900">
-            <%= @pull_request.title %>
-            <%# inline-flex so the group sits on the title's baseline and the
-                pencil centers on the iid instead of standing on the baseline %>
-            <span class="inline-flex items-center gap-1.5">
-              <span class="font-normal text-gray-400">!<%= @pull_request.iid %></span>
-              <%# Activated by the pencil only, not by clicking the title. Its tip
-                  opens downward: the sticky head is clipped above %>
-              <% if @can_edit %>
-                <%= render 'shared/edit_btn',
-                      tooltip: t('common.edit_title'),
-                      data: { action: 'click->ticket-edit#editTitle' } %>
-              <% end %>
-            </span>
-          </h1>
-        </div>
-        <% if @can_edit %>
-          <div data-ticket-edit-target="titleEdit" class="hidden">
-            <%# A textarea that grows with its content: a long title wraps
-                instead of clipping in a single-line input. Enter saves, so
-                a title never gets a newline %>
-            <textarea rows="1" name="pull_request[title]"
-                      data-action="input->ticket-edit#autoResize keydown.enter->ticket-edit#submitTitle keydown.esc->ticket-edit#cancelTitle"
-                      class="form-input form-input-borderless w-full max-w-none !h-auto resize-none overflow-hidden text-2xl font-semibold leading-snug"
-                      placeholder="<%= t('repos.pull_requests.new.title_placeholder') %>"><%= @pull_request.title %></textarea>
-          </div>
-        <% end %>
+        <%= render 'shared/document_title', title: @pull_request.title, editable: @can_edit, input_name: 'pull_request[title]',
+              placeholder: t('repos.pull_requests.new.title_placeholder'),
+              suffix: tag.span("!#{@pull_request.iid}", class: 'ml-1 font-normal text-gray-400') %>
       </div>
       <%# Spacer as wide as the sidebar, hidden below lg like it %>
       <div class="hidden lg:block w-64 flex-shrink-0" aria-hidden="true"></div>

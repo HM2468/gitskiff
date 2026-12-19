@@ -1,0 +1,20 @@
+<%# locals: (title:, editable:, input_name: nil, placeholder: nil, suffix: nil) %>
+<h1 class="wrap-anywhere text-2xl font-semibold leading-snug text-gray-900"
+    data-controller="document-title" data-document-title-full-value="<%= title %>"
+    data-ticket-edit-target="titleView">
+  <span aria-label="<%= title %>" data-document-title-target="text"><%= title %></span><span hidden
+        class="document-title-ellipsis tooltip-wrap whitespace-nowrap" tabindex="0"
+        data-action="mouseenter->document-title#positionTooltip focus->document-title#positionTooltip"
+        data-document-title-target="ellipsis">…<span class="tooltip-tip" data-document-title-target="tooltip"><%= title %></span></span>
+  <% if editable %>
+    <%= render 'shared/edit_btn', tooltip: t('common.edit_title'), extra_class: 'ml-1 align-middle', data: { action: 'click->ticket-edit#editTitle' } %>
+  <% end %>
+  <%= suffix %>
+</h1>
+<% if editable %>
+  <div class="hidden" data-ticket-edit-target="titleEdit">
+    <%= text_area_tag input_name, title, rows: 1, placeholder: placeholder, aria: { label: t('common.edit_title') },
+          class: 'document-title-input form-input form-input-borderless block w-full max-w-none resize-none overflow-y-auto wrap-anywhere py-1 text-2xl font-semibold leading-snug',
+          data: { action: 'input->ticket-edit#autoResize keydown.enter->ticket-edit#submitTitle keydown.esc->ticket-edit#cancelTitle' } %>
+  </div>
+<% end %>

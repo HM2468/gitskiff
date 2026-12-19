@@ -26,31 +26,12 @@
     <%# Short descriptions grow to meet the discussion panel; long descriptions
         retain their natural height and scroll together with the panel. %>
     <section class="flex-1 min-w-0 flex flex-col lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
-      <% if @can_edit %>
-        <div class="mb-6 shrink-0">
-          <%# Same trigger as the pull request header: the shared pencil is the
-              only way into edit mode (the title text is not clickable) and
-              sits at the end of the last line (items-end). The editor is an
-              auto-growing textarea (ticket-edit#autoResize) — Enter saves,
-              Escape cancels — so a long title wraps instead of clipping.
-              .form-input alone pins single-line control height, hence !h-auto;
-              max-w-none lifts its 48rem cap to the full column %>
-          <div data-ticket-edit-target="titleView">
-            <h1 class="flex items-end gap-2 text-2xl font-semibold leading-snug text-gray-900 break-words">
-              <span class="min-w-0"><%= @ticket.title %></span>
-              <%= render 'shared/edit_btn',
-                    tooltip: t('common.edit_title'),
-                    data: { action: 'click->ticket-edit#editTitle' } %>
-            </h1>
-          </div>
-          <div data-ticket-edit-target="titleEdit" class="hidden">
-            <textarea rows="1" name="ticket[title]"
-                      data-action="input->ticket-edit#autoResize keydown.enter->ticket-edit#submitTitle keydown.esc->ticket-edit#cancelTitle"
-                      class="form-input form-input-borderless w-full max-w-none !h-auto resize-none overflow-hidden text-2xl font-semibold leading-snug"
-                      placeholder="<%= t('teams.dashboard.tickets.show.title_placeholder') %>"><%= @ticket.title %></textarea>
-          </div>
-        </div>
+      <div class="mb-6 shrink-0">
+        <%= render 'shared/document_title', title: @ticket.title, editable: @can_edit, input_name: 'ticket[title]',
+              placeholder: t('teams.dashboard.tickets.show.title_placeholder') %>
+      </div>
 
+      <% if @can_edit %>
         <%# The body itself is not clickable. The pencil sits on the first
             line of the body, flush right — the title's spot — rather than in
             a header bar of its own: it floats, so the first line of the
@@ -85,10 +66,6 @@
           </div>
         </div>
       <% else %>
-        <div class="mb-6 shrink-0">
-          <h1 class="text-2xl font-semibold leading-snug text-gray-900 break-words"><%= @ticket.title %></h1>
-        </div>
-
         <div class="grow shrink-0 border border-b-0 border-(--app-panel-border) rounded-t-lg list-surface p-5">
           <% if @ticket.description.present? %>
             <%= render 'shared/document_prose', html: markup_s(@ticket.description, pipeline: :markdown).html_safe,
