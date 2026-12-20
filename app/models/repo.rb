@@ -131,7 +131,7 @@ class Repo < ActiveRecord::Base
   has_many :readonly_items, dependent: :destroy
   has_many :pr_reviews, dependent: :destroy
   has_many :pr_reviewers, class_name: 'PrReviewer'
-  has_many :path_histories, class_name: 'ResourcePathHistories::RepoPathHistory'
+  has_many :path_histories, class_name: 'RepoPathHistory', dependent: :delete_all
   has_one :latest_release, -> { order(:release_type).order(id: :desc) },
           class_name: 'Release', foreign_key: :repo_id, dependent: :destroy
   has_many :branches, dependent: :destroy
@@ -153,6 +153,10 @@ class Repo < ActiveRecord::Base
   validates :path, presence: true
   validates_uniqueness_of :name, scope: :namespace_id, if: -> { name_changed? || namespace_id_changed? }
   validates_uniqueness_of :path, scope: :namespace_id, if: -> { path_changed? || namespace_id_changed? }
+  # A former address another repository of the namespace still holds
+  # (RepoPathHistory) is taken like a current one — on a rename and on a
+  # transfer into a namespace where the path is such an alias
+  validate :path_free_of_aliases, if: -> { path_changed? || namespace_id_changed? }
   validates :import_url, allow_blank: true,
             url: {
               format: URI.regexp(%w[http https git]),
@@ -171,7 +175,7 @@ class Repo < ActiveRecord::Base
   # Same-transaction as the repo INSERT: a repo must never exist without an owner membership.
   after_create :create_owner_membership
   after_update :on_repo_after_update
-  after_update :invalidate_route_constraint_cache, if: -> { path_changed? || namespace_id_changed? }
+  after_update :invalidate_route_constraint_cache, if: -> { saved_change_to_path? || saved_change_to_namespace_id? }
   after_destroy :on_repo_after_destroy
   after_destroy :invalidate_route_constraint_cache
   after_commit :on_repo_commit
@@ -337,6 +341,10 @@ class Repo < ActiveRecord::Base
     self.class.path_errors(value, skip_format: skip_path_format).each { |message| errors.add(attribute, message) }
   end
 
+  def path_free_of_aliases
+    errors.add(:path, 'has already been taken') if RepoPathHistory.taken?(namespace_id, path.to_s, except_repo_id: id)
+  end
+
 
   def fetch_push_config
     push_config || create_push_config
@@ -376,10 +384,25 @@ class Repo < ActiveRecord::Base
       Repos::Transfer::TransferService.new.handle_repo_relations(self, team_id_before_last_save)
     end
 
-    repo_record_path_history
+    record_path_change
     repo_delete_cache
 
     repo_delete_raw_cache_file if saved_change_to_visibility? && !visibility_public?
+  end
+
+  # Inside the saving transaction (after_update): a path rename leaves the
+  # old path as an alias in the namespace, a namespace change is a transfer
+  # — the old address went with the permissions, so the aliases are dropped
+  # and a save that does both is a transfer. The rows are deleted with the
+  # repository (dependent: :delete_all). See docs/path_history.md.
+  def record_path_change
+    return unless saved_change_to_path? || saved_change_to_namespace_id?
+
+    if saved_change_to_namespace_id?
+      path_histories.delete_all
+    else
+      RepoPathHistory.record_rename(self, path_before_last_save, path)
+    end
   end
 
   def on_repo_after_destroy
@@ -392,7 +415,6 @@ class Repo < ActiveRecord::Base
     Events::Factory.destroy_repo(self, operator.id) if operator.present?
     Rails.logger.info("Repo \"#{name_with_namespace}\" was removed")
     NotifyDelivery.where(channel: 'database', repo_id: id).delete_all
-    ResourcePathHistories::RepoPathHistory.disable_repo(id, namespace&.path, path, true) rescue Gitskiff::AppLogger.warn 'Recording repo path history unsuccessful when deleting repo.'
   end
 
   def on_repo_commit
@@ -402,8 +424,6 @@ class Repo < ActiveRecord::Base
         send_move_instructions
         after_namespace_id = prev_changes[:namespace_id][1] rescue nil
       end
-
-      repo_record_path_history
     elsif transaction_include_any_action?([ :destroy ])
       Git::ApiJob.perform_later('delete_events_by_repo', id, Time.current.to_s)
       Lfsd::UnlinkRepoJob.perform_later(id)

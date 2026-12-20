@@ -90,100 +90,41 @@ module RepoPathNamespace
     "#{self.name}: #{self.description}"
   end
 
-  def repo_record_path_history
-    return unless ResourcePathHistories::RepoPathHistory.redirect_enabled_for_repo?(id)
-
-    history_paths = repo_set_history_paths
-    ResourcePathHistories::RepoPathHistory.record_repo_paths(history_paths)
-  rescue => e
-    Gitskiff::AppLogger.warn "Recording repo path history unsuccessful. #{e.message}"
-  end
-
-  def repo_set_history_paths
-    prev_changes = previous_changes.with_indifferent_access
-    previous_space_path = repo_prev_space_path(prev_changes)
-    previous_repo_path_val = repo_prev_repo_path(prev_changes)
-
-    history_paths = []
-    if previous_space_path.present? && previous_repo_path_val.present?
-      history_paths << { repo_id: id, belongs_namespace_path: previous_space_path, used_path: previous_repo_path_val }
-      history_paths << { repo_id: id, belongs_namespace_path: namespace.path, used_path: path }
-    elsif previous_space_path.present?
-      history_paths << { repo_id: id, belongs_namespace_path: previous_space_path, used_path: path }
-      history_paths << { repo_id: id, belongs_namespace_path: namespace.path, used_path: path }
-    elsif previous_repo_path_val.present?
-      history_paths << { repo_id: id, belongs_namespace_path: namespace.path, used_path: previous_repo_path_val }
-      history_paths << { repo_id: id, belongs_namespace_path: namespace.path, used_path: path }
-    end
-    history_paths
-  end
-
-  def repo_prev_repo_path(prev_changes)
-    return '' if prev_changes.nil? || !prev_changes.has_key?(:path)
-    previous_path = prev_changes[:path]&.first
-    current_path = prev_changes[:path]&.last
-    (previous_path.present? && previous_path != current_path) ? previous_path : ''
-  end
-
-  def repo_prev_space_path(prev_changes)
-    return '' if prev_changes.nil? || !prev_changes.has_key?(:namespace_id)
-    previous_space_id = prev_changes[:namespace_id]&.first&.to_i
-    space_id = prev_changes[:namespace_id]&.last&.to_i
-    return Namespace.find_by(id: previous_space_id)&.path if previous_space_id > 0 && previous_space_id != space_id
-    ''
-  end
-
   module ClassMethods
     def find_by_id(id)
       find_by(id: id.to_i)
     end
 
+    # The repository at a full path — its current address or a former one:
+    # the namespace is resolved first (its current path, or a former one
+    # through NsPathHistory), then the repository by path inside it, then
+    # through RepoPathHistory for a path the repository has left. Four
+    # indexed queries at most, no cache (docs/path_history.md).
     def find_with_namespace(repo_full_path)
       return nil if repo_full_path.blank?
-      if repo_full_path.include?('/')
-        repo_full_path = repo_full_path.tr('+', '.')
-        repo_full_path = repo_full_path.split('/')
-
-        repo_path = repo_full_path.pop
-        namespace_full_path = repo_full_path.join('/')
-        find_repo_with_history(namespace_full_path, repo_path, 0)
-      else
-        where(path: repo_full_path, namespace_id: nil).last
+      unless repo_full_path.include?('/')
+        return where(path: repo_full_path, namespace_id: nil).last
       end
+
+      segments = repo_full_path.tr('+', '.').split('/')
+      find_repo_with_history(segments[0..-2].join('/'), segments.last)
     end
 
-    def has_repo_namespace?(space_path, repo_path, namespace)
-      return true if space_path.present? && namespace&.complete_path&.downcase == space_path&.downcase
-
-      ResourcePathHistories::RepoPathHistory.valid_history_repo_path?(space_path, repo_path)
-    end
-
-    def find_repo_with_history(namespace_path, repo_path, invoke_count)
-      return nil if invoke_count > 1
-      invoke_count = invoke_count + 1
-
+    def find_repo_with_history(namespace_path, repo_path)
       namespace = Namespace.find_by_path(namespace_path)
       return nil unless namespace
 
-      return nil unless has_repo_namespace?(namespace_path, repo_path, namespace)
-
-      repo = find_by(namespace_id: namespace.id, path: repo_path)
-      return repo unless repo.nil?
-
-      repo_history_path = ResourcePathHistories::RepoPathHistory.get_real_path_by_history(namespace_path, repo_path)
-      return nil unless ResourcePathHistories::RepoPathHistory.valid_repo_history?(repo_history_path)
-
-      reloaded_repo_path = repo_history_path[:used_path]
-      repo = find_by(namespace_id: namespace.id, path: reloaded_repo_path)
-      return repo if repo.present?
-
-      reloaded_space_path = repo_history_path[:belongs_namespace_path]
-      find_repo_with_history(reloaded_space_path, reloaded_repo_path, invoke_count)
+      find_by(namespace_id: namespace.id, path: repo_path) ||
+        RepoPathHistory.repo_for(namespace.id, repo_path)
     end
 
+    # A repository address is taken by a repository's current path or by a
+    # former one its owner still holds as an alias
     def exists_same_path_with_namespace?(namespace_id, path)
       return if path.blank?
-      exists?([ 'namespace_id = ? and path_new = ?', namespace_id, path.to_s ])
+
+      exists?([ 'namespace_id = ? and path_new = ?', namespace_id, path.to_s ]) ||
+        RepoPathHistory.taken?(namespace_id, path.to_s)
     end
 
     def exists_same_path_with_name?(namespace_id, name)
@@ -193,7 +134,9 @@ module RepoPathNamespace
 
     def can_update_path_with_namespace?(namespace_id, path, repo_id)
       return if path.blank?
-      where('namespace_id = ? and path_new = ?', namespace_id, path.to_s).where.not(id: repo_id.to_i).exists?
+
+      where('namespace_id = ? and path_new = ?', namespace_id, path.to_s).where.not(id: repo_id.to_i).exists? ||
+        RepoPathHistory.taken?(namespace_id, path.to_s, except_repo_id: repo_id.to_i)
     end
 
     def can_update_path_with_name?(namespace_id, name, repo_id)

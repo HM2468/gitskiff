@@ -20,22 +20,6 @@ module CacheKey
     "user:#{id}:gpg_keys"
   end
 
-  def repo_path_history(space_path, repo_path)
-    "path_history:repo:#{space_path}:#{repo_path}".downcase
-  end
-
-  def repo_path_history_by_id(repo_id)
-    "path_history:repo_id:#{repo_id}"
-  end
-
-  def namespace_path_history(space_path)
-    "path_history:namespace:#{space_path}".downcase
-  end
-
-  def namespace_path_history_by_id(space_id)
-    "path_history:namespace_id:#{space_id}"
-  end
-
   def ticket_collaborators(ticket_id)
     "ticket:#{ticket_id}:collaborators"
   end

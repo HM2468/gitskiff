@@ -357,19 +357,21 @@ class Team < ActiveRecord::Base
   end
 
   # Saved as any namespace is, callbacks included, as a username change saves
-  # its user's namespace: the previous path goes into the path histories
-  # (Namespace::PathHistoryJob), so the old address of every repository keeps
-  # resolving — for git and for the repository pages — and the repository
-  # owners are told. update_columns skipped all of that and left the old
-  # address a 404.
+  # its user's namespace: the previous path goes into namespace_path_histories
+  # (NsPathHistory.record_rename), so the old address of every repository
+  # keeps resolving for git — the namespace is found first, the repositories
+  # follow from its id — and the repository owners are told. update_columns
+  # skipped all of that and left the old address a 404.
   def sync_namespace_path
     namespace&.update!(path:, complete_path:)
   end
 
   # A namespace address is unique over every namespace, a user's included
-  # (Routable), where the team's own uniqueness checks only see teams
+  # (Routable), current or former, where the team's own uniqueness checks
+  # only see teams; the team's own former paths are left out, so a team may
+  # take one back
   def namespace_path_free
-    errors.add(:path, :taken) if Namespace.path_taken?(path)
+    errors.add(:path, :taken) if Namespace.path_taken?(path, namespace_id: namespace&.id)
   end
 
   # Copies the 3 system state presets (Kanban/Scrum/Linear) into rows owned by

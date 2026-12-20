@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -536,14 +536,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000002) do
   create_table "namespace_path_histories", id: :serial, force: :cascade do |t|
     t.datetime "applied_time", precision: nil, null: false
     t.datetime "created_at", precision: nil, null: false
-    t.boolean "deleted", default: false, null: false
-    t.boolean "disabled", default: false, null: false
     t.integer "namespace_id", default: 0, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.string "used_path", default: "", null: false
-    t.index ["namespace_id", "applied_time"], name: "idx_nph_on_space_id_and_time"
-    t.index ["used_path", "applied_time"], name: "idx_nph_on_used_path_and_time"
-    t.index ["used_path", "namespace_id"], name: "uq_nph_on_used_path_and_namespace_id", unique: true
+    t.index "lower((used_path)::text)", name: "uq_nph_on_used_path", unique: true
+    t.index ["namespace_id"], name: "idx_nph_on_namespace_id"
   end
 
   create_table "namespaces", id: :serial, comment: "Namespaces", force: :cascade do |t|
@@ -973,16 +970,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_000002) do
 
   create_table "repo_path_histories", id: :serial, force: :cascade do |t|
     t.datetime "applied_time", precision: nil, null: false
-    t.string "belongs_namespace_path", default: "", null: false
     t.datetime "created_at", precision: nil, null: false
-    t.boolean "deleted", default: false, null: false
-    t.boolean "disabled", default: false, null: false
     t.integer "repo_id", default: 0, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.string "used_path", default: "", null: false
-    t.index ["belongs_namespace_path", "used_path", "repo_id"], name: "uq_rph_on_bnspath_and_upath_and_rid", unique: true
-    t.index ["repo_id", "applied_time"], name: "idx_rph_on_repo_id_and_time"
-    t.index ["used_path", "applied_time"], name: "idx_pph_on_upath_and_time"
+    t.integer "namespace_id", default: 0, null: false
+    t.index "namespace_id, lower((used_path)::text)", name: "uq_rph_on_namespace_id_and_used_path", unique: true
+    t.index ["repo_id"], name: "idx_rph_on_repo_id"
   end
 
   create_table "repo_push_configs", id: :serial, force: :cascade do |t|

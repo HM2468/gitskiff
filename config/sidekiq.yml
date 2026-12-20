@@ -29,7 +29,6 @@
 - [ migrate_tickets, 2 ]
 - [ destroy_user, 2 ]
 - [ fetch_remote_repo, 2 ]
-- [ path_history, 2 ]
 - [ code_owner_check, 1 ]
 - [ create_gpg_signature, 1 ]
 - [ invalid_gpg_signature_update, 1 ]

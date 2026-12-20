@@ -203,10 +203,10 @@ class TeamAdministrationIntegrationTest < IntegrationTests::TestCase
     assert_equal avatar, team.reload.avatar_url
   end
 
-  # A renamed team keeps its old address: the rename records the path history
-  # of the namespace and of every repository, so the old repository paths keep
-  # resolving — the lookup behind git access and the repository pages — as they
-  # do after a username change
+  # A renamed team keeps its old address: the rename records one namespace
+  # path history and none for the repositories — the namespace is resolved
+  # first and the repositories follow from its id — so every old repository
+  # path keeps resolving for git, as it does after a username change
   def test_renamed_team_keeps_its_old_repository_paths
     team = new_team
     old_path = team.path
@@ -215,8 +215,8 @@ class TeamAdministrationIntegrationTest < IntegrationTests::TestCase
     put "/#{old_path}/settings/update_path", params: { path: "#{old_path}-moved" }
     assert_redirected_to "/#{old_path}-moved/settings"
 
-    assert_equal [ old_path, "#{old_path}-moved" ].sort,
-                 ResourcePathHistories::NamespacePathHistory.where(namespace_id: team.namespace_id).pluck(:used_path).sort
+    assert_equal [ old_path ], NsPathHistory.where(namespace_id: team.namespace_id).pluck(:used_path)
+    assert_empty RepoPathHistory.where(repo_id: repo.id), 'a namespace rename writes no repository path history'
     assert_equal repo.id, Repo.find_with_namespace("#{old_path}/#{repo.path}")&.id, 'the old address resolves through the path histories'
     assert_equal repo.id, Repo.find_with_namespace("#{old_path}-moved/#{repo.path}")&.id
   end

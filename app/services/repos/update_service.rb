@@ -48,7 +48,7 @@ module Repos
 
         can_update_path_with_namespace = Repo.can_update_path_with_namespace?(repo.namespace_id, params[:repo][:path], repo.id) && repo.path_changed?
         if can_update_path_with_namespace
-          raise 'An identical address repository already exists (case insensitive)'
+          raise 'An identical address repository already exists (case insensitive, a former address of another repository included)'
         end
 
         can_update_path_with_name = Repo.can_update_path_with_name?(repo.namespace_id, params[:repo][:name], repo.id) && repo.name_changed?

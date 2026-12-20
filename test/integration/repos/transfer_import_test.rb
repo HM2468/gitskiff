@@ -8,7 +8,10 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
 
   setup { sign_in administrator }
 
-  def test_transfer_keeps_old_path_redirect_and_delete_removes_repo
+  # A transfer is a new address, not a rename (docs/path_history.md): nothing
+  # is recorded, the old address no longer resolves and its page is not
+  # found; deleting removes the repository
+  def test_transfer_drops_the_old_address_and_delete_removes_repo
     repo = IntegrationTests::Fixtures.create_repo(team, path: 'transfer-me', user: administrator)
     old_path = repo.path_with_namespace
     target = target_team.namespace
@@ -19,9 +22,18 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     assert_response :redirect
     assert_equal target.id, repo.reload.namespace_id
     assert_equal target_team.id, repo.team_id
-    get "/#{old_path}"
-    assert_response :moved_permanently
-    assert_includes response.headers['Location'], repo.path_with_namespace
+    assert_nil Repo.find_with_namespace(old_path), 'the old address is gone'
+    assert_empty RepoPathHistory.where(repo_id: repo.id)
+
+    # No route takes an address that is no repository's (the route constraints
+    # match current paths only), which the test environment raises instead of
+    # answering 404
+    begin
+      get "/#{old_path}"
+      assert_response :not_found, 'the old address is not redirected to the new one'
+    rescue ActionController::RoutingError
+      nil
+    end
 
     current_path = repo.path_with_namespace
     delete "/#{current_path}/settings/danger", params: { confirm_name: current_path }

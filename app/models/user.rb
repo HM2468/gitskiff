@@ -352,14 +352,11 @@ class User < ActiveRecord::Base
       identity.include?('+') ? find_by(id: identity.split('+').first) : find_by(username: identity)
     end
 
-    # Resolves username, falling back to historical path redirects.
+    # Resolves a username, falling back to a former one: a renamed user's
+    # namespace keeps the old path as an alias (NsPathHistory), and the
+    # username is that namespace's path
     def find_by_username(username)
-      user = find_by(username:)
-      return user if user.present?
-
-      reloaded_name = ResourcePathHistories::NamespacePathHistory.get_current_path_by_history(username)
-      username = reloaded_name if reloaded_name.present?
-      find_by(username:)
+      find_by(username:) || Namespace.find_by_path(username, kind: 'user')&.user
     end
 
     # A username anywhere, else a remark or display name within team only:
@@ -797,8 +794,10 @@ class User < ActiveRecord::Base
     end
   end
 
+  # The namespace's own former paths are left out, so a user may take a
+  # former username back
   def namespace_uniq
-    errors.add(:username, 'has already been taken') if Namespace.path_taken?(username)
+    errors.add(:username, 'has already been taken') if Namespace.path_taken?(username, namespace_id: namespace_without_cache&.id)
   end
 
   def email_valid

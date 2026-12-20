@@ -56,6 +56,8 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
 - [Push Event Delivery](post_receive.md) — post-receive processing through
   Rails.
 - [Repo Import](repo_import.md) — repository import status and flows.
+- [Path History](path_history.md) — how old namespace and repository
+  addresses keep resolving: one row per rename, the namespace first.
 - [Profile collaboration activity](contributions.md) — the profile
   contribution activity design.
 - [Mermaid rendering](mermaid_rendering.md) — the shared server pipeline,

@@ -48,7 +48,7 @@ class Namespace < ActiveRecord::Base
 
   has_many :repos
   has_many :namespace_repos, foreign_key: 'namespace_id', class_name: 'Repo'
-  has_many :path_histories, class_name: 'ResourcePathHistories::NamespacePathHistory'
+  has_many :path_histories, class_name: 'NsPathHistory', dependent: :delete_all
   belongs_to :owner, class_name: 'User'
   belongs_to :user, foreign_key: :entity_id, primary_key: :id,
              class_name: 'User', optional: true
@@ -73,6 +73,7 @@ class Namespace < ActiveRecord::Base
   # Rails 8.1 applies a save's changes before the after_update callbacks run,
   # so a changed path is read from the saved changes there, never with path_changed?
   after_update :handle_path_change, if: :saved_change_to_path?
+  after_update :record_path_rename, if: :saved_change_to_path?
   after_update :invalidate_route_constraint_cache, if: :saved_change_to_path?
   after_destroy :invalidate_route_constraint_cache
   after_create :on_namespace_after_create
@@ -87,17 +88,26 @@ class Namespace < ActiveRecord::Base
     path_existed: 4
   }
 
-  def self.find_by_path(path)
-    namespace = find_by(complete_path: path)
-    return namespace if namespace.present?
+  # The namespace at `path` — its current one, or a former one it still
+  # answers to through NsPathHistory (docs/path_history.md). Case-insensitive,
+  # like idx_namespaces_complete_path_ci and the route constraints.
+  def self.find_by_path(path, kind: nil)
+    return if path.blank?
 
-    reloaded_path = ResourcePathHistories::NamespacePathHistory.get_current_path_by_history(path)
-    path = reloaded_path if reloaded_path.present?
-    find_by(complete_path: path)
+    scope = kind ? where(kind:) : all
+    scope.find_by('lower(complete_path) = ?', path.downcase) ||
+      scope.find_by(id: NsPathHistory.namespace_id_by_path(path))
   end
 
-  def self.path_taken?(path)
-    where('lower(complete_path) = ?', path.downcase).exists?
+  # Whether `path` is a namespace address: the current path of a namespace,
+  # or a former one its owner still holds as an alias. The namespace with id
+  # `namespace_id` is left out, so it may take one of its own former paths back.
+  def self.path_taken?(path, namespace_id: nil)
+    return false if path.blank?
+
+    scope = where('lower(complete_path) = ?', path.downcase)
+    scope = scope.where.not(id: namespace_id) if namespace_id
+    scope.exists? || NsPathHistory.taken?(path, namespace_id:)
   end
 
   def validate_path_stricter
@@ -116,7 +126,7 @@ class Namespace < ActiveRecord::Base
     (team? ? team&.complete_name : nil) || complete_name || display_name
   end
 
-  def self.validate_route_path(path, path_was = nil)
+  def self.validate_route_path(path)
     return [ false, 'Address cannot be empty', PATH_ERROR_CODE[:path_blank] ] if path.blank?
     return [ false, 'Address only supports 2 to 35 characters', PATH_ERROR_CODE[:path_length] ] if (2..35).exclude?(path.length)
     return [ false, 'The address only allows letters, numbers, underscores (_), hyphens (-), at least 2 characters long, must start with a letter, and cannot end with a special character.', PATH_ERROR_CODE[:path_format] ] if Gitskiff::Regex::FRONT_PATH !~ path
@@ -124,10 +134,6 @@ class Namespace < ActiveRecord::Base
        Namespace.path_taken?(path) ||
       Rails.cache.read("namespace_retains_#{path.downcase}") == '1'
       return [ false, 'Address already exists', PATH_ERROR_CODE[:path_existed] ]
-    end
-    if path_was.present? && Rails.cache.read("limit_namespace_frq_#{path_was.downcase}") == '1'
-      return [ false, 'The team namespace can be modified again after two hours' ]
-
     end
 
     [ true, 'Address valid', PATH_ERROR_CODE[:valid_path] ]
@@ -143,9 +149,6 @@ class Namespace < ActiveRecord::Base
     rescue => e
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e} - #{previous_path} - now - #{path}"
       false
-    ensure
-      Rails.cache.write("namespace_retains_#{previous_path.downcase}", '1', expires_in: 10.minutes)
-      Rails.cache.write("limit_namespace_frq_#{path.downcase}", '1', expires_in: 2.hours) if team?
     end
   end
 
@@ -165,17 +168,15 @@ class Namespace < ActiveRecord::Base
     [ Gitskiff.config.gitskiff.url, to_param ].join('/')
   end
 
-  def save_path_history(previous_path)
-    begin
-      ActiveRecord::Base.transaction do
-        ResourcePathHistories::NamespacePathHistory.save_space_path(self, previous_path)
-        ResourcePathHistories::RepoPathHistory.save_space_repos_paths(self, previous_path) unless self.repos.empty?
-      end
-    rescue => e
-    end
-  end
-
   private
+
+  # Inside the saving transaction (after_update), so the old address resolves
+  # the moment the rename is committed and a failed write rolls the rename
+  # back: one row for the path the namespace left, whatever it holds. The old
+  # address of every repository follows from the namespace alone.
+  def record_path_rename
+    NsPathHistory.record_rename(self, path_before_last_save, path)
+  end
 
   def invalidate_route_constraint_cache
     old_key = (path_before_last_save || path).downcase
@@ -210,11 +211,14 @@ class Namespace < ActiveRecord::Base
       end
     end
 
+    # The path is free once the namespace is gone; it is held briefly so a
+    # new namespace cannot take it in the moment of the destroy
+    Rails.cache.write("namespace_retains_#{path.downcase}", '1', expires_in: 10.minutes)
+
     repos.destroy_all
   end
 
   def on_namespace_commit
-    prev_changes = previous_changes
     if transaction_include_any_action?([ :destroy ])
       EventBus.publish(
         'system.team_destroyed',
@@ -222,26 +226,6 @@ class Namespace < ActiveRecord::Base
         subject:  nil,
         metadata: { 'owner_id' => owner_id, 'team_id' => id, 'team_name' => name }
       ) if team? && !skip_destroy_notification
-    end
-
-    record_path_history_async(prev_changes)
-  end
-
-  def record_path_history_async(prev_changes)
-    record_option = commit_action
-    Namespace::PathHistoryJob.perform_later(:record_path_history, id, prev_changes, path, record_option) unless record_option.blank?
-  rescue => e
-  end
-
-  def commit_action
-    if transaction_include_any_action?([ :destroy ])
-      :destroy
-    elsif transaction_include_any_action?([ :update ])
-      :update
-    elsif transaction_include_any_action?([ :create ])
-      :create
-    else
-      ''
     end
   end
 
