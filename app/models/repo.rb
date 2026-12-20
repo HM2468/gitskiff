@@ -22,7 +22,7 @@
 #  path               :string
 #  path_new           :string
 #  pr_merge_option    :string           default("merge"), not null
-#  repo_size          :integer          default(0), not null
+#  repo_size          :bigint           default(0), not null
 #  storages           :string
 #  visibility         :string(16)       default("public"), not null
 #  webhook_count      :integer          default(0), not null

@@ -55,3 +55,11 @@ clean_git_trash:
   class: "Git::TrashCleanupJob"
   queue: common
   active_job: true
+
+# Weekly, between the nightly jobs: counts the size of the repositories
+# pushed to in the last week (RepoSizeStats)
+recount_repo_sizes:
+  cron: "20 3 * * 0"
+  class: "Repo::SizeStatsWeeklyJob"
+  queue: common
+  active_job: true

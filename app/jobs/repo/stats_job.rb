@@ -13,13 +13,7 @@ class Repo::StatsJob < ApplicationJob
   def count_repo_size(repo_id)
     return unless repo = Repo.find_by(id: repo_id)
 
-    count_repo_size_sync(repo)
-  end
-
-  # repo_size is the on-disk size in kibibytes, as Gitaly reports it
-  def count_repo_size_sync(repo)
-    size = repo.repository.size
-    repo.update_column(:repo_size, size)
+    repo.recount_size
   end
 
   def lang_stats(repo_id)

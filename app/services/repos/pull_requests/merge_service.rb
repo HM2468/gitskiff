@@ -22,7 +22,6 @@ module Repos
         validate_review_requirement!
         pull_request.merge_method = params[:merge_type]
         perform_merge!
-        repo.async_update_size
         success
       rescue Service::ValidationError => ex
         error(ex.message)

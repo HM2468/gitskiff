@@ -1,3 +1,8 @@
+# repo_size is the on-disk size of the repository in KiB, a reference value:
+# counting it is a `du` over the whole repository directory (Gitaly
+# RepositorySize), too expensive for every push. A repository is counted
+# when it is imported, first pushed, cleared or garbage collected (through
+# async_update_size), and otherwise once a week by Repo::SizeStatsWeeklyJob.
 module RepoSizeStats
   extend ActiveSupport::Concern
 
@@ -5,8 +10,9 @@ module RepoSizeStats
     "repo_lang_stats_key_#{id}"
   end
 
-  def repo_size_without_recount
-    repo_size
+  # Counts the size now and writes it to repo_size
+  def recount_size
+    update_column(:repo_size, repository.size)
   end
 
   def update_lang_stats

@@ -39,13 +39,6 @@ module GitalyClient
       response.size
     end
 
-    def get_object_directory_size
-      request = Gitaly::GetObjectDirectorySizeRequest.new(repository: @gitaly_repo)
-      response = GitalyClient.call(@storage, :repository_service, :get_object_directory_size, request, timeout: GitalyClient.medium_timeout)
-
-      response.size
-    end
-
     # rubocop: disable Metrics/ParameterLists
     # The "remote" parameter is going away soonish anyway, at which point the
     # Rubocop warning can be enabled again.

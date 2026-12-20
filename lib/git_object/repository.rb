@@ -293,11 +293,6 @@ module GitObject
       gitaly_repository_client.repository_size
     end
 
-    # Return git object directory size in bytes
-    def object_directory_size
-      gitaly_repository_client.get_object_directory_size.to_f * 1024
-    end
-
     def authors(ref)
       wrapped_gitaly_errors do
         gitaly_commit_client.get_info_by_short_log(ref, :author)
