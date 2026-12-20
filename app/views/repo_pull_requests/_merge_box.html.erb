@@ -135,14 +135,14 @@
         <% if @can_update %>
           <%= button_to t('repos.pull_requests.show.close'),
                 repo_close_pull_request_path(ns, rp, iid: pull_request.iid),
-                method: :post, class: 'btn btn-md glass-card text-(--color-danger) hover:bg-(--btn-danger-hover-bg)',
+                method: :post, class: 'btn btn-md btn-glass btn-glass-danger',
                 form_class: 'button_to ml-auto',
                 form: { data: { turbo_confirm: t('repos.pull_requests.show.confirm_close_html', title: pull_request.title) } } %>
         <% end %>
         <% if @can_update %>
           <%= button_to t('repos.pull_requests.show.convert_draft'),
                 repo_toggle_draft_pull_request_path(ns, rp, iid: pull_request.iid),
-                method: :post, class: 'btn btn-md glass-card text-(--app-header-selected-fg) hover:bg-(--app-header-hover-bg)', form_class: 'button_to' %>
+                method: :post, class: 'btn btn-md btn-glass btn-glass-accent', form_class: 'button_to' %>
         <% end %>
       </div>
     <% end %>

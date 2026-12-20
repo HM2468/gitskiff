@@ -1,11 +1,12 @@
-<%# A segmented filter row with a theme tint on the active glass card.
+<%# A segmented filter row of glass chips, the active one on the header's
+    selected tile (btn-glass-selected).
     locals:
       chips - Array of { label:, url:, count: (optional), active: (optional) }
       label - accessible name of the group %>
 <nav class="flex flex-wrap items-center gap-1" aria-label="<%= label %>">
   <% chips.each do |chip| %>
     <% active = chip[:active] %>
-    <%= link_to chip[:url], class: "btn btn-sm glass-card #{active ? 'bg-(--app-tab-selected-bg) text-(--app-tab-selected-fg)' : 'text-(--app-header-control-fg) hover:bg-(--app-header-hover-bg)'}",
+    <%= link_to chip[:url], class: "btn btn-sm btn-glass #{'btn-glass-selected' if active}",
           aria: { current: (active ? 'page' : nil) } do %>
       <span><%= chip[:label] %></span>
       <% if chip.key?(:count) %>

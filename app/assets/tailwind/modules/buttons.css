@@ -37,6 +37,8 @@
         tint           accent tint (inline counters linking to a view)
         ghost          no chrome until hover
         black          strongest neutral (selected filter tab)
+        glass          frosted-glass chip on a glass ground (filter rows;
+                       -selected / -danger / -accent modifiers)
         danger / danger-outline   destructive actions */
   .btn-primary { @apply button-primary; }
   .btn-secondary {
@@ -71,6 +73,25 @@
     border-color: currentColor;
   }
   .btn-danger-outline:hover:not(:disabled) { background-color: var(--btn-danger-hover-bg); color: var(--color-danger-hover); }
+  /*  btn-glass: a filter chip on a glass ground (the inbox filter row, the
+      segmented filter row, the merge box's secondary actions). The
+      frosted-glass surface comes from the .glass-card recipe (shared.css
+      lists .btn-glass beside it); the colors — the header bar's control
+      ink and hover wash, its selected tile for the active chip — are the
+      --btn-glass-* tokens, aliases of the header's, so the chips follow
+      every theme like the bar. Modifiers: btn-glass-selected (the active
+      chip), btn-glass-danger (destructive: danger ink, danger hover wash),
+      btn-glass-accent (the selected ink on the idle glass). */
+  .btn-glass { color: var(--btn-glass-fg); }
+  .btn-glass:hover:not(:disabled) { background-color: var(--btn-glass-hover-bg); }
+  .btn-glass-accent { color: var(--btn-glass-selected-fg); }
+  .btn-glass-danger { color: var(--color-danger); }
+  .btn-glass-danger:hover:not(:disabled) { background-color: var(--btn-danger-hover-bg); }
+  .btn-glass-selected,
+  .btn-glass-selected:hover:not(:disabled) {
+    background-color: var(--btn-glass-selected-bg);
+    color: var(--btn-glass-selected-fg);
+  }
 
   /*  Split button: the arrow segment after a .btn whose right corners are
       squared; a translucent divider works on every filled variant. */

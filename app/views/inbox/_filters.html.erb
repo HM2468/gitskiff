@@ -18,10 +18,9 @@ end %>
 <nav class="flex min-w-0 flex-1 flex-wrap items-center gap-2" aria-label="<%= t('inbox.title') %>">
   <% (filter_items + repo_items).each do |item| %>
     <% selected = item[:sub] == active_filter %>
-    <% colors = selected ? 'bg-(--app-tab-selected-bg) text-(--app-tab-selected-fg)' : 'text-(--app-header-control-fg) hover:bg-(--app-header-hover-bg)' %>
-    <%= link_to item[:path], class: "btn btn-sm glass-card min-w-0 max-w-full #{colors}", aria: { current: ('page' if selected) } do %>
+    <%= link_to item[:path], class: "btn btn-sm btn-glass min-w-0 max-w-full #{'btn-glass-selected' if selected}", aria: { current: ('page' if selected) } do %>
       <%= remix_icon(item[:icon], aria: { hidden: true }) %>
-      <span class="truncate"><%= item[:label] %></span>
+      <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
       <% if item[:count].present? %><span class="tabular-nums"><%= item[:count] %></span><% end %>
     <% end %>
   <% end %>

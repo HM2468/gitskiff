@@ -384,6 +384,7 @@ Every button in the app — `<button>`, `button_to`, `f.submit`, `button_tag`, a
   | `btn-tint` | accent tint: inline counters that link to a view ("3 commits") |
   | `btn-ghost` | no chrome until hover: low-emphasis and dropdown triggers in toolbars |
   | `btn-black` | strongest neutral: the selected tab of a segmented filter |
+  | `btn-glass` | a filter chip on a glass ground (the inbox and shared filter rows, the merge box's secondary actions): the `glass-card` surface with the header bar's control ink and hover wash; modifiers `btn-glass-selected` (the active chip, on the header's selected tile), `btn-glass-danger` (destructive), `btn-glass-accent` (the selected ink) |
   | `btn-danger` / `btn-danger-outline` | destructive actions (filled for the confirming step) |
 
   Split buttons: the arrow segment adds `btn-split-end`; a filled trigger's caret is a bare `dropdown-caret` — it inherits the button's ink (the `forms.css` rule for primary / black / danger). Never add `text-white` to a caret or anything else on an accent surface: forest's accent takes a dark `--btn-accent-fg`, and only the tokens follow the theme.
