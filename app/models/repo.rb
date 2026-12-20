@@ -126,7 +126,6 @@ class Repo < ActiveRecord::Base
   has_many :gpg_signatures, dependent: :delete_all
   has_many :labels, dependent: :destroy
   has_many :attach_files, foreign_key: 'repo_id', dependent: :destroy
-  has_many :repo_contributions, dependent: :delete_all
   has_many :readonly_items, dependent: :destroy
   has_many :pr_reviews, dependent: :destroy
   has_many :pr_reviewers, class_name: 'PrReviewer'

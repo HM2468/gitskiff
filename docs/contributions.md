@@ -33,7 +33,8 @@ the filter. The activity list paginates normally.
 
 ## Rollout
 
-1. Run `bin/rails db:migrate`. This drops the old `contributions` table.
+1. Run `bin/rails db:migrate`. This drops the old `contributions` table and
+   the unused `repo_contributions` table.
 2. Verify calendar counts against daily details with different viewers.
 
 There is no historical contribution data to preserve. No backfill or old
@@ -46,7 +47,9 @@ active. Event history is independent of notification retention; no new event
 cleanup policy or daily counter cache is introduced.
 
 The old `contributions` table, model, statistics job, parsing helpers and
-backfill task are removed. `Git::ProcessCommitMessagesJob` retains
+backfill task are removed. So is `repo_contributions` (`RepoContribution`), a
+per-repository contribution-ranking table from the same era that nothing has
+written or read since the calendar moved to events. `Git::ProcessCommitMessagesJob` retains
 commit-author attribution for ticket
 commands and PR references; its business checkpoints live separately from
 the calendar. GPG processing and repository Insights remain unchanged.

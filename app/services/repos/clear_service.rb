@@ -68,7 +68,6 @@ module Repos
       @repo.branches.without_deleted.update_all(protection_state: 'none', protection_source: 'none')
       @repo.branches.destroy_all
       @repo.gpg_signatures.delete_all
-      @repo.repo_contributions.delete_all
     end
 
     # RemoveRepository moves the old history to the storage trash (purged
