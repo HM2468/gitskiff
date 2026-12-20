@@ -1,7 +1,9 @@
-# Development config for http-gate, rendered by the Procfile.dev "http-gate"
-# entry at startup: envsubst < this template > http-gate.yml, then the binary
-# starts with -c http-gate.yml --stdlog. Variables come from .env and are
-# re-rendered on every bin/dev start.
+# Development config for a natively built http-gate: envsubst < this template
+# > http-gate.yml, the binary starts with -c http-gate.yml --stdlog. bin/test
+# renders it for the integration stack (bin/render-integration-http-gate),
+# bin/render-dev-configs for a run by hand. bin/dev runs the gate from the
+# git-gate image instead, whose entrypoint renders
+# docker/git-gate/http-gate.yml.tmpl with the container values.
 #
 # Editing note: envsubst runs unfiltered here, so it substitutes EVERY
 # dollar-prefixed variable it encounters — including inside comments. Keep

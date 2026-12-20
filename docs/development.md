@@ -1,7 +1,6 @@
 # Local Development
 
-This is the native `bin/dev` workflow. To start **all services in containers**
-without installing Ruby, Go, PostgreSQL, or Redis locally, use
+This is the native `bin/dev` workflow: Rails, Sidekiq and the Tailwind watcher run on the host, the Go services (Gitaly, the git gateways, lfsd, MCP) in their production images, so the stack exercises the same Linux binaries and entrypoints as a deployment. To start **all services in containers** without installing Ruby, PostgreSQL or Redis locally, use
 [Docker development](docker_development.md) instead. The two modes have
 separate data/settings and must not run on the same host ports simultaneously.
 
@@ -13,7 +12,7 @@ Secrets are never written here. Each one names its source: a generator command, 
 
 | Mode                | Command                                                                                                           | Use it for                                                                                 | Guide                                                                        |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| Native development  | `bin/dev`                                                                                                         | Day-to-day coding with reloading                                                           | this page                                                                    |
+| Native development  | `bin/dev`                                                                                                         | Day-to-day coding with reloading (Rails native, Go services in their production images)  | this page                                                                    |
 | Container dev stack | `docker/compose.sh dev up -d`                                                                                     | Running every service in containers without local toolchains; checking the packaged images | [docker_development.md](docker_development.md)                               |
 | Local test run      | `bin/test`                                                                                                        | All unit + integration tests on a rebuilt `gitskiff_test`                                  | [Testing](#testing)                                                          |
 | Optional Jenkins CI | `docker/compose.sh ci up -d` (next to `bin/dev`) or `docker/compose.sh dev --ci up -d` (with the container stack) | Running the checks in an isolated Jenkins; CI/CD integration work                          | [Optional: Jenkins CI](#optional-jenkins-ci), [jenkins_ci.md](jenkins_ci.md) |
@@ -27,12 +26,12 @@ Once the one-time setup below is done, day-to-day development is three commands:
 
 ```shell
 bundle install        # after pulling gem changes
-golang/build-all.sh   # after pulling Go changes; preflights the toolchain
+bin/dev-go build      # after pulling Go changes; builds the four :dev images
 bin/rails db:migrate  # after pulling migrations
 bin/dev               # starts everything; open http://gitskiff.test
 ```
 
-`bin/dev` (foreman) starts the whole stack — Rails, Sidekiq, Gitaly, the Go gateways, LFS, MCP, MinIO, Mailpit and the dev nginx — and re-renders every service config from the `.tmpl` templates on each start. It does **not** compile anything: the Go binaries under `golang/*/_build/` must be built first ([Go services](#5-go-services)) and rebuilt after pulling Go changes, the same way `bundle install` covers the Ruby side. Production deployment (Docker) is a separate flow: [deployment.md](deployment.md).
+`bin/dev` (foreman) starts the whole stack — Rails, Sidekiq and the Tailwind watcher natively; Gitaly, the Go gateways, LFS, MCP, MinIO, Mailpit and the dev nginx as containers — and re-renders every service config from the `.tmpl` templates on each start (the Go ones inside their image entrypoints). It does **not** build anything: the Go images `gitskiff/<service>:dev` must be built first with `bin/dev-go build` ([Go services](#5-go-services)) and rebuilt after pulling Go changes, the same way `bundle install` covers the Ruby side; `bin/dev` refuses to start while one is missing. Only `bin/test` still runs natively built Go binaries ([Testing](#testing)). Production deployment (Docker) is a separate flow: [deployment.md](deployment.md).
 
 ## Prerequisites
 
@@ -44,7 +43,8 @@ brew services start postgresql@18
 brew services start redis
 ```
 
-- `gettext` provides `envsubst`, which renders the Go service configs at startup.
+- `gcc`, `cmake`, `zstd` and `go` are only needed by `bin/test`, whose integration stack runs the natively built Go binaries; `bin/dev` runs the Go services from images and needs none of them.
+- `gettext` provides `envsubst`, which renders the gitaly config of the test stack (`Procfile.test`) and of `bin/render-dev-configs`.
 - `go` must be 1.26+.
 - `mkcert` is only needed for optional [Local HTTPS](#local-https).
 
@@ -67,7 +67,7 @@ Install Go 1.26+ from https://go.dev/dl/. Only install mkcert if you opt in to [
 
 - **Ruby 4.0.10** through RVM: `rvm install 4.0.10 && rvm use 4.0.10`.
 - **git-lfs 3.0+** (`brew install git-lfs` / `apt-get install git-lfs`): LFS over SSH uses only the pure-SSH `git-lfs-transfer` protocol.
-- **Docker**: OrbStack or Docker Desktop on macOS. It runs the MinIO, Mailpit and nginx processes of `bin/dev`.
+- **Docker**: OrbStack or Docker Desktop on macOS. It runs the Go services of `bin/dev` (Gitaly, the git gateways, lfsd, MCP — from the images `bin/dev-go build` makes) as well as its MinIO, Mailpit and nginx processes.
 - **Host ports** that must be free: 80, 443, 22 and 2222 (nginx; 443 is reserved for optional HTTPS and has no listener by default), 3000–3002, 3005 and 3356 (Rails and the Go services), 9000/9001 (MinIO), 1025/8025 (Mailpit), 9999 (Gitaly).
   - Port 22 clashes with macOS Remote Login (sshd). Either turn Remote Login off, or use port 2222 only and drop `-p 22:22` from `Procfile.dev`.
 
@@ -106,20 +106,19 @@ cp config/environments/development.rb.example config/environments/development.rb
 | Group             | Variables                                                                                           | What to set                                                                                                                                                                                                                                                                                                   |
 | ----------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Database          | `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `DB_NAME_TEST`                       | Your local PostgreSQL role. A Homebrew install's superuser is usually your macOS username with an empty password. `DB_PASSWORD` is also rendered into `gitaly.toml`                                                                                                                                           |
-| Redis             | `REDIS_URL`                                                                                         | `redis://localhost:6379`. Rails, Sidekiq, the post-receive hook and lfsd share it                                                                                                                                                                                                                             |
+| Redis             | `REDIS_URL`                                                                                         | `redis://localhost:6379`. Rails, Sidekiq, the post-receive hook, lfsd and the MCP server share it; `bin/dev-go` hands its port and password to the lfsd and mcp containers, which dial the host through `host.docker.internal`                                                                              |
 | Puma              | `PORT`, `WEB_CONCURRENCY`, `RAILS_MAX_THREADS`, `PIDFILE`, `PUMA_STATE`                             | Keep the defaults                                                                                                                                                                                                                                                                                             |
-| Paths             | `GITSKIFF_REPOS_PATH`, `GITALY_STORAGE_PATH`                                                        | **The same absolute directory** for both, e.g. `~/work/data/repositories` written out in full                                                                                                                                                                                                                 |
+| Paths             | `GITSKIFF_REPOS_PATH`                                                                               | An absolute directory, e.g. `~/work/data/repositories` written out in full: Rails builds repository paths from it, the gates strip it, and `bin/dev-go` mounts it into the gitaly container at that same path                                                                                                 |
 |                   | `MINIO_DATA_PATH`                                                                                   | Any absolute directory, the MinIO data volume                                                                                                                                                                                                                                                                 |
-|                   | `GITALY_BIN_DIR`                                                                                    | `<repo>/golang/gitaly/_build/bin`                                                                                                                                                                                                                                                                             |
-|                   | `GITALY_LOG_DIR`                                                                                    | `<repo>/golang/gitaly/logs`                                                                                                                                                                                                                                                                                   |
-|                   | `GITSKIFF_HOOK_DIR`                                                                                 | `<repo>/golang/git-hook/_build`                                                                                                                                                                                                                                                                               |
-|                   | `GITALY_GIT_BIN_PATH`                                                                               | Output of `which git`                                                                                                                                                                                                                                                                                         |
+|                   | `GITALY_BIN_DIR`                                                                                    | `bin/test` only (its native gitaly): `<repo>/golang/gitaly/_build/bin`                                                                                                                                                                                                                                       |
+|                   | `GITALY_LOG_DIR`                                                                                    | `<repo>/golang/gitaly/logs`; mounted into the gitaly container, the git-hook logs landing under `hooks/`                                                                                                                                                                                                      |
+|                   | `GITALY_GIT_BIN_PATH`                                                                               | `bin/test` only: output of `which git`                                                                                                                                                                                                                                                                        |
 | Host              | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`                                                                | `gitskiff.test` and `http` (default, no certificate needed), see [Local hostname](#local-hostname-gitskifftest). `GITSKIFF_HOST` takes an optional `:port` suffix; `GITSKIFF_PROTOCOL` must be `http` or `https` (boot fails on anything else). For Claude MCP testing, opt in to [Local HTTPS](#local-https) |
-| Gitaly            | `GITALY_LISTEN_ADDR`, `GITALY_STORAGE_NAME`, `GITSKIFF_RAILS_URL`                                   | Keep the defaults (`0.0.0.0:9999`, `127.0.0.1`, `http://localhost:3000`)                                                                                                                                                                                                                                      |
-| Internal secret   | `GITSKIFF_INTERNAL_TOKEN`                                                                           | Any random string, e.g. `openssl rand -hex 32`. Rails, Gitaly, both gates, the hooks and lfsd all read it from `.env`: the templates are re-rendered on every `bin/dev` start, so there is nothing to copy around. A stale rendered config shows up as 401s from `/api/v1/internal/*`                         |
+| Gitaly            | `GITALY_STORAGE_NAME`, `GITSKIFF_RAILS_URL`                                                           | Keep the defaults (`gitaly-1`, `http://localhost:3000`): `bin/dev-go` uses the storage name as the gitaly container's network alias, while the Rails URL is only for natively built binaries — the Go containers call Rails through the dev nginx as `http://<GITSKIFF_HOST>` (development Rails admits that host name only) |
+| Internal secret   | `GITSKIFF_INTERNAL_TOKEN`                                                                           | Any random string, e.g. `openssl rand -hex 32`. Rails, Gitaly, both gates, the hooks, lfsd and MCP all read it from `.env` (the Go containers through `bin/dev-go`): the templates are re-rendered on every `bin/dev` start, so there is nothing to copy around. A stale rendered config shows up as 401s from `/api/v1/internal/*` |
 | LFS               | `GITSKIFF_LFS_URL`                                                                                  | `http://127.0.0.1:3356`                                                                                                                                                                                                                                                                                       |
 | SMTP              | `SMTP_*`                                                                                            | Keep the defaults: `localhost:1025`, which is Mailpit, no auth                                                                                                                                                                                                                                                |
-| MinIO             | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_REGION`                            | Keep the defaults. `minioadmin` / `minioadmin` matches the root user that `Procfile.dev` starts MinIO with                                                                                                                                                                                                    |
+| MinIO             | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_REGION`                            | Keep the defaults. `minioadmin` / `minioadmin` matches the root user that `Procfile.dev` starts MinIO with. Rails uses the endpoint as is; `bin/dev-go` gives the lfsd container `http://<GITSKIFF_HOST>:<port of MINIO_ENDPOINT>` instead, which git clients must reach too (presigned LFS URLs)                           |
 | Record encryption | `ACTIVE_RECORD_ENCRYPTION_*`                                                                        | **Required for webhooks**: `WebHook` encrypts `url`, `auth_secret` and `custom_headers`. Generate with `bin/rails db:encryption:init` and paste the three values. Don't change them later, or existing webhooks can't be decrypted                                                                            |
 | RSA keys          | `ASK_UUID_PUBLIC_KEY`, `ASK_GITSKIFF_PUBLIC_KEY`, `ASK_POLICY_PRIVATE_KEY`, `ASK_POLICY_PUBLIC_KEY` | Feed `config/access_secret_key.yml` for RSA-signed requests (`Auth::RsaService`). The placeholders are enough for normal development. To get real values, generate a pair (see below)                                                                                                                         |
 | Auto-generated    | `SECRET_KEY_BASE`, `GITSKIFF_INTERNAL_TOKEN`, `ACTIVE_RECORD_ENCRYPTION_*`, `SSH_GATE_STATUS_TOKEN` | Optional: any left unset in `.env` are filled by `bin/gen-secrets` from stable files under `tmp/secrets/` — the `bin/dev` / `bin/test` counterpart of `docker/secrets/init.sh`. Delete `tmp/secrets/` only if you accept invalidating whatever those keys signed or encrypted                                 |
@@ -139,27 +138,19 @@ mkdir -p "$GITSKIFF_REPOS_PATH" "$MINIO_DATA_PATH" "$GITALY_LOG_DIR"
 
 ### 5. Go services
 
-Build all five once, and again after pulling Go changes. Each one writes into its own `_build/`:
+`bin/dev` runs the Go services — gitaly (with the git hooks), http-gate and ssh-gate (one container, as in a deployment), lfsd and mcp — from their production images, built from `docker/Dockerfile.gitaly` and `docker/Dockerfile.golang`: the same images `docker/compose.sh dev` uses, so the development stack exercises the same Linux binaries, entrypoints and config templates as a deployment instead of macOS builds (GNU and BSD tools differ — `du` for one — and every difference would otherwise need a platform fork in the Go sources). Build the four images once, and again after pulling Go changes:
 
 ```shell
-golang/build-all.sh            # everything, with a toolchain / proxy preflight
-golang/build-all.sh gitaly mcp # a subset
+bin/dev-go build              # gitaly, git-gate, lfsd, mcp: the docker/build-dev.sh bake invocation
+bin/dev-go build gitaly mcp   # a subset
+bin/dev-go check              # what bin/dev runs before foreman: all four :dev images present?
 ```
 
-The script checks the toolchain first (go ≥ 1.26, make, git, a C compiler, cmake) and probes the Go module proxy, with hints for `GOPROXY` / `HTTPS_PROXY` when it is unreachable. Without it, the per-component commands are:
-
-```shell
-(cd golang/gitaly   && make)                     # gitaly + helpers  -> _build/bin
-(cd golang/git-gate && make build)               # http-gate, ssh-gate -> _build/bin
-(cd golang/git-lfs  && make build)               # lfsd -> _build/bin
-(cd golang/mcp      && make build)               # gitskiff-mcp -> _build/bin
-(cd golang/git-hook && make build && make hookd PREFIX=_build && mkdir -p _build/logs _build/config)
-```
-
-- **git-hook** fetches and builds libgit2 (cmake) on first build.
-- **`make hookd`** creates the `<hook>.d/<hook>` symlinks that Gitaly's `custom_hooks_dir` expects.
-- **Rendered configs** (`gitaly.toml`, `http-gate.yml`, `ssh-gate.yml`, `lfsd.ini`, `mcp.yml`, `git-hook/_build/config/*.yml`) are generated from the `*.tmpl` files by `bin/render-dev-configs` and `Procfile.dev` on every start. They are gitignored. Edit the templates, never the outputs.
-- **ssh-gate's dev host key** is committed, so clients see the same host key on every dev machine.
+- Images are built **by hand only** — nothing compares sources to images. After editing anything under `golang/` or `docker/{gitaly,git-gate,lfsd,mcp}/`, run `bin/dev-go build <service>` and restart `bin/dev`; `bin/dev` refuses to start while an image is missing and names the command to run.
+- Each `bin/dev` start recreates the four containers (`gitskiff-dev-gitaly`, `gitskiff-dev-git-gate`, `gitskiff-dev-lfsd`, `gitskiff-dev-mcp`, on the `gitskiff-dev` network), so a rebuilt image or a changed `.env` always takes effect and no `docker rm` is ever needed.
+- The image entrypoints render the service configs from the production templates in `docker/{gitaly,git-gate,lfsd,mcp}/` on every start, with the development values `bin/dev-go` passes as environment. The host repositories directory (`GITSKIFF_REPOS_PATH`) is mounted into the gitaly container at its own path, so Rails, the gates and gitaly agree on every repository path without translation; the containers reach PostgreSQL, Redis and MinIO on the host through `host.docker.internal`, the Rails internal API through the dev nginx as `http://gitskiff.test` (development Rails admits that host name only — `config.hosts` — so a direct `host.docker.internal:3000` would be blocked), and each other by name (`gitaly-1`, `lfsd`) on the `gitskiff-dev` network, exactly as under compose.
+- The first gitaly build takes minutes (libgit2 via cmake + cgo). Apple Silicon builds `linux/arm64`, already a GNU userland; `DOCKER_DEFAULT_PLATFORM=linux/amd64` matches production's architecture but runs under emulation.
+- **`bin/test` still runs natively built binaries** ([Testing](#testing)): build them with `golang/build-all.sh` (toolchain / proxy preflight included; per component, `make` in `golang/gitaly`, `make build` in `golang/git-gate`, `golang/git-lfs`, `golang/mcp`, and `make build && make hookd PREFIX=_build && mkdir -p _build/logs _build/config` in `golang/git-hook`, which fetches and builds libgit2 on first build). `bin/render-dev-configs` renders the configs of such a native tree for running a Go service by hand outside both stacks; the test stack renders its own (`bin/render-integration-*`).
 
 ### 6. Host machine
 
@@ -234,23 +225,22 @@ Next steps you can take from the UI:
 bin/dev
 ```
 
-`bin/dev` installs foreman if it is missing, then starts everything in `Procfile.dev`:
+`bin/dev` checks that the four Go `:dev` images exist (`bin/dev-go check`), installs foreman if it is missing, then starts everything in `Procfile.dev`:
 
-| Process     | Port                                          | What                                                                                           |
-| ----------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `web`       | 3000                                          | Rails (puma), bound to `0.0.0.0`                                                               |
-| `css`       | –                                             | Tailwind watcher                                                                               |
-| `worker`    | –                                             | Sidekiq. Queues: `post_receive`, `mailer`, `system_hook`, `repo_web_hook`, `common`, `default` |
-| `gitaly`    | 9999                                          | Git storage (gRPC). Renders its config and the hook configs first                              |
-| `http-gate` | 3001                                          | Git smart HTTP                                                                                 |
-| `ssh-gate`  | 3002                                          | Git SSH                                                                                        |
-| `lfs`       | 3356                                          | LFS server                                                                                     |
-| `mcp`       | 3005                                          | MCP server for AI agents                                                                       |
-| `minio`     | 9000, console 127.0.0.1:9001                  | Object storage (LFS, attachments, avatars). Console login `minioadmin` / `minioadmin`          |
-| `mailpit`   | 127.0.0.1:1025 SMTP, http://localhost:8025 UI | Catches every dev mail. Kept in memory only                                                    |
-| `nginx`     | 80, 443, 22, 2222                             | Entry point for `http://gitskiff.test` and git SSH; 443 reserved for optional HTTPS            |
+| Process    | Port                                           | What                                                                                                                      |
+| ---------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `web`      | 3000                                           | Rails (puma), bound to `0.0.0.0`                                                                                          |
+| `css`      | –                                              | Tailwind watcher                                                                                                          |
+| `worker`   | –                                              | Sidekiq. Queues: `post_receive`, `mailer`, `system_hook`, `repo_web_hook`, `common`, `default`                            |
+| `gitaly`   | 9999                                           | Git storage (gRPC): container `gitskiff-dev-gitaly` (`gitskiff/gitaly:dev`); its entrypoint renders the config and the hook configs. Network alias `gitaly-1`, how the gates dial it |
+| `git-gate` | 3001 → container 8806, 3002 → container 2222   | Git smart HTTP and git SSH: one container `gitskiff-dev-git-gate` (`gitskiff/git-gate:dev`), both gates as in a deployment |
+| `lfs`      | 3356                                           | LFS server: container `gitskiff-dev-lfsd` (`gitskiff/lfsd:dev`); network alias `lfsd`, where http-gate signs LFS requests on to |
+| `mcp`      | 3005                                           | MCP server for AI agents: container `gitskiff-dev-mcp` (`gitskiff/mcp:dev`)                                               |
+| `minio`    | 9000, console 127.0.0.1:9001                   | Object storage (LFS, attachments, avatars). Console login `minioadmin` / `minioadmin`                                     |
+| `mailpit`  | 127.0.0.1:1025 SMTP, http://localhost:8025 UI  | Catches every dev mail. Kept in memory only                                                                               |
+| `nginx`    | 80, 443, 22, 2222                              | Entry point for `http://gitskiff.test` and git SSH; 443 reserved for optional HTTPS                                       |
 
-If one process exits, foreman stops all of them. The fix is to restart `bin/dev`.
+If one process exits, foreman stops all of them. The fix is to restart `bin/dev`. The four Go processes are `docker run` in the foreground (`bin/dev-go <service>`): Ctrl+C stops the containers and `--rm` removes them; the next start creates new ones from the current images and `.env`.
 
 ## Testing
 
@@ -276,7 +266,7 @@ bin/test --name=/events/                             # minitest args pass throug
 | `minio`             | 127.0.0.1:9100, console 9101      | Throwaway `--rm` container (never the `bin/dev` one); the test process overrides `MINIO_ENDPOINT` to it. Buckets are created on demand                                                                                                                                                                                                                                                                                          |
 | `test`              | –                                 | `RAILS_ENV=test bin/rails integration:db && bin/rails test ${TEST_ARGS}` — configured by [config/environments/test.rb](environments/test.rb)                                                                                                                                                                                                                                                                                    |
 
-Prerequisites: Redis reachable (fail-fast), the gitaly binary (`golang/build-all.sh`) and the git-hook binaries (`make -C golang/git-hook`) built once. `bin/test` rebuilds the http-gate itself whenever its Go sources are newer than the binary. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset. Docker must be running (minio and nginx are containers). `test/integration/nginx/large_transfer_test.rb` pushes objects above nginx's 100 MB body cap; set `INTEGRATION_LARGE_TRANSFERS=0` to skip it locally.
+Prerequisites: Redis reachable (fail-fast), the natively built gitaly binary (`golang/build-all.sh`) and git-hook binaries (`make -C golang/git-hook`) built once — the test stack does not use the `:dev` images `bin/dev` runs. `bin/test` rebuilds the http-gate itself whenever its Go sources are newer than the binary. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset. Docker must be running (minio and nginx are containers). `test/integration/nginx/large_transfer_test.rb` pushes objects above nginx's 100 MB body cap; set `INTEGRATION_LARGE_TRANSFERS=0` to skip it locally.
 
 To run the same checks in an isolated Jenkins, see [Optional: Jenkins CI](#optional-jenkins-ci).
 
@@ -370,6 +360,8 @@ gitskiff-nginx container               (Procfile.dev "nginx", docker/nginx/ + en
   └─ stream :22 (host :22 and :2222)   → host.docker.internal:3002  ssh-gate
 ```
 
+The Go containers (`gitaly`, `git-gate`, `lfsd`, `mcp`) call back into Rails the same way — `http://gitskiff.test/api/v1/internal/…` through this nginx, the name mapped to the host by `--add-host` in `bin/dev-go` — because development Rails admits its own host name only (`config.hosts`); they reach each other directly on the `gitskiff-dev` network (`gitaly-1:9999`, `lfsd:3356`).
+
 The setup lives in four places: the host's `/etc/hosts`, `Procfile.dev`, the dev nginx config, and `config/environments/development.rb`.
 
 ### 1. Host machine: `/etc/hosts`
@@ -382,7 +374,7 @@ One-time manual entries:
 ```
 
 - The browser and git clients both resolve the name here, so clone URLs and LFS hrefs work from the terminal too.
-- `gitaly-1` is the storage name the Docker stack uses (`GITALY_STORAGE_NAME` = the gitaly service hostname, see `docker/compose.yml`). Callers dial the storage name as a hostname on port 9999, so mapping it to loopback lets a local `bin/dev` (or a local database whose `new_namespace_list` / repository storages already say `gitaly-1`) reach the local gitaly without editing the data.
+- `gitaly-1` is the storage name the Docker stack uses (`GITALY_STORAGE_NAME` = the gitaly service hostname, see `docker/compose.yml`). Callers dial the storage name as a hostname on port 9999, so mapping it to loopback lets the native Rails and Sidekiq of a local `bin/dev` (or a local database whose `new_namespace_list` / repository storages already say `gitaly-1`) reach the local gitaly on its published loopback port without editing the data; the gate containers resolve the same name on the `gitskiff-dev` network, where it is the gitaly container's alias, exactly as under compose.
 - No certificate setup is needed. Ports 80 and 443 must be free (443 is reserved for optional HTTPS; under OrbStack / Docker Desktop the owner shows as the Docker app) and Docker / OrbStack must be running.
 
 ### 2. `Procfile.dev`
@@ -414,7 +406,7 @@ docker run --rm --name gitskiff-nginx \
 - **`--add-host`**: maps `host.docker.internal` to the host. Linux / WSL2 needs this; Docker Desktop and OrbStack provide the name natively, and the flag is harmless there.
 - **Volumes**: the config is mounted read-only. After editing it, validate and reload nginx (`docker exec gitskiff-nginx nginx -t && docker exec gitskiff-nginx nginx -s reload`) or restart the container; restarting `bin/dev` alone reuses a running container without reloading it.
 
-The upstream processes come from the same file: `http-gate` (:3001), `ssh-gate` (:3002), `lfs` (:3356), `mcp` (:3005).
+The upstream processes come from the same file: `http-gate` (:3001) and `ssh-gate` (:3002) in one `git-gate` container, `lfs` (:3356), `mcp` (:3005) — each a `bin/dev-go <service>` entry, a `docker run` of the `:dev` image on the `gitskiff-dev` network with `--add-host=host.docker.internal:host-gateway` and `--add-host=gitskiff.test:host-gateway`. The latter is how the services reach the Rails internal API: through this nginx as `http://gitskiff.test`, the one host name development Rails admits (`config.hosts`, [4. `config/environments/development.rb`](#4-configenvironmentsdevelopmentrb)), the same way the Jenkins stack reaches `bin/dev`.
 
 ### 3. nginx config: `docker/nginx/`
 
@@ -489,16 +481,16 @@ None of these are needed for routing, but they decide which links Rails and the 
   - webhook payload URLs (`lib/event_bus/serializers/entities/base.rb`);
   - inbox link checks;
   - clone URLs;
-  - the OAuth issuer and the MCP resource URL (`OauthResources`); `golang/mcp/config/mcp.dev.yml.tmpl` builds the same URLs from `GITSKIFF_PROTOCOL` and `GITSKIFF_HOST`.
+  - the OAuth issuer and the MCP resource URL (`OauthResources`); the mcp container's entrypoint renders `docker/mcp/mcp.yml.tmpl` with the same URLs from `GITSKIFF_PROTOCOL` and `GITSKIFF_HOST`, which `bin/dev-go` passes in.
 
 **`Settings.gitskiff.hosts`** (derived by `config/settings.rb`; dev default: `gitskiff.test`, `localhost:3000`, `gitskiff.test:3000`)
 
 - Every host(:port) form the app answers on: the bare host covers the nginx vhost, the `:3000` entries cover direct puma access.
 - Used for Markdown reference links (`Markdown::ExternalLinks`), own-host clone-URL rewriting (`RepoPathNamespace::HOSTS_URL_PREFIX`) and URL-blocker internal-web exemptions (`Gitskiff::UrlBlocker`).
 
-**`golang/git-lfs/config/lfsd.dev.ini.tmpl` `EXTERNAL_URL`**
+**lfsd `EXTERNAL_URL`** (`docker/lfsd/lfsd.ini.tmpl`, rendered by the lfsd container's entrypoint from `GITSKIFF_PROTOCOL` and `GITSKIFF_HOST`)
 
-- Holds a literal `http://gitskiff.test` (the public http-gate route, not lfsd itself); it is not derived from `GITSKIFF_HOST`. This matches the default HTTP entry point and remains HTTP when opting in to HTTPS. (SSH remotes do not use it: ssh-gate reaches lfsd directly through `lfs.server` in `ssh-gate.dev.yml.tmpl`.)
+- The public http-gate route (nginx routes `/info/lfs/` to http-gate, which signs the request on to lfsd), not lfsd itself. It follows `GITSKIFF_PROTOCOL`, so it turns https when opting in to HTTPS. (SSH remotes do not use it: ssh-gate reaches lfsd directly through `lfs.server` in the gate template, as `http://lfsd:3356` on the `gitskiff-dev` network.) The native template `golang/git-lfs/config/lfsd.dev.ini.tmpl` keeps a literal `http://gitskiff.test` for running a natively built lfsd by hand only.
 
 `http://localhost:3000` still reaches Rails directly, bypassing nginx. Pages work there, but git over HTTP and LFS don't (those paths only exist in nginx), and generated links still point at `gitskiff.test`.
 
@@ -509,8 +501,7 @@ Change all of these together, then restart `bin/dev`:
 | Where                                             | What                                                                                                                                       |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/etc/hosts`                                      | the mapped name                                                                                                                            |
-| `.env`                                            | `GITSKIFF_HOST` (the Rails host allowlist, ActionCable origins, clone URLs and every generated link derive from it — nothing else to edit) |
-| `lfsd.dev.ini.tmpl`                               | literal `http://gitskiff.test`                                                                                                             |
+| `.env`                                            | `GITSKIFF_HOST` (the Rails host allowlist, ActionCable origins, clone URLs and every generated link derive from it; the Go containers get it from `bin/dev-go` — nothing else to edit) |
 | `docker/nginx/dev/tls.conf` (optional HTTPS only) | certificate and key filenames for the new hostname                                                                                         |
 | `docker/nginx/dev/certs/` (optional HTTPS only)   | generate a new certificate with mkcert; renaming the old certificate does not change its names                                             |
 | Git remotes and client configuration              | update local clone URLs, host-specific Git CA configuration, and SSH host aliases                                                          |
@@ -599,9 +590,9 @@ HTTP does not require a CA or disabling Git's certificate verification.
 ### What changes with `GITSKIFF_PROTOCOL=https`
 
 - Every URL Rails hands out is https: links, mails, webhooks, clone URLs, the OAuth issuer and endpoints, and the MCP resource `https://gitskiff.test/mcp`.
-- gitskiff-mcp's `public_url` and `authorization_server` follow (rendered from `.env` on start).
+- gitskiff-mcp's `public_url` and `authorization_server` follow (rendered by the mcp container's entrypoint from the values `bin/dev-go` passes on start).
 - OAuth tokens are bound to the resource URL. Tokens issued under http stop working for MCP; clients sign in again.
-- lfsd and ssh-gate still hand out `http://gitskiff.test` LFS hrefs (see [Other places the hostname appears](#other-places-the-hostname-appears)).
+- lfsd's `EXTERNAL_URL` follows too, but the LFS object hrefs it hands out are presigned MinIO URLs on `http://gitskiff.test:9000` — plain HTTP either way in dev — and ssh-gate reaches lfsd as `http://lfsd:3356` inside the docker network (see [Other places the hostname appears](#other-places-the-hostname-appears)).
 
 ### Clients that don't read the keychain
 

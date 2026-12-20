@@ -493,7 +493,7 @@ or introduce runtime CDN dependencies for diagrams.
 
 ## Local Development
 
-There are two independent local workflows: native `bin/dev` ([docs/development.md](docs/development.md)) and the complete Docker stack (`docker/build-dev.sh`, `docker/compose.sh dev up -d`; [docs/docker_development.md](docs/docker_development.md)). Docker dev starts every service, not just dependencies for native processes. Customer deployments use `docker/compose.sh prod` with external infrastructure by default. Never start either stack to validate changes automatically: existing container entrypoints run migrations. Use `config` validation or the standalone Compose configuration tests instead.
+There are two independent local workflows: `bin/dev` ([docs/development.md](docs/development.md)) and the complete Docker stack (`docker/build-dev.sh`, `docker/compose.sh dev up -d`; [docs/docker_development.md](docs/docker_development.md)). `bin/dev` runs Rails, Sidekiq and the Tailwind watch natively and the Go services — Gitaly, the git gates, lfsd, MCP — in their production images (`gitskiff/<service>:dev`, built by hand with `bin/dev-go build`, the same Linux binaries and entrypoints as a deployment; macOS builds differ in GNU vs BSD tools and are no longer what `bin/dev` runs). The Docker stack starts every service in containers. Only `bin/test` still runs natively built Go binaries (`golang/build-all.sh`). Customer deployments use `docker/compose.sh prod` with external infrastructure by default. Never start either stack to validate changes automatically: existing container entrypoints run migrations. Use `config` validation or the standalone Compose configuration tests instead.
 
 The local default URL is `http://gitskiff.test` (hosts entry, no certificate required); HTTPS with mkcert is optional for Claude MCP testing. `gitskiff.com` is the project demo domain. Customer deployments configure their own canonical domain; see [docs/deployment.md](docs/deployment.md#customer-domains-and-the-demo-environment). Read [docs/development.md](docs/development.md) for matching Rails/ActionCable, optional nginx TLS, Git/LFS, and MCP configuration. Do not hardcode the demo domain for customer deployments or replace deployed URLs/product email identities when editing local host settings.
 
@@ -502,8 +502,9 @@ bundle install
 bin/rails db:create db:schema:load   # db:migrate runs seeder:install on a fresh database (§4)
 bin/rails db:seed                    # every file in db/seeds/, in order (ticket presets included)
 bin/rails seeder:install             # demo team / tickets / knowledge base, once per database (seeder:demo to add them later by hand)
-bin/dev                              # foreman (Procfile.dev): Rails, Sidekiq, the Tailwind watch, Gitaly,
-                                     #   http-gate / ssh-gate, lfsd, MCP, MinIO, Mailpit, nginx (Jenkins with bin/dev --ci)
+bin/dev-go build                     # the Go :dev images bin/dev runs (gitaly, git-gate, lfsd, mcp); again after Go changes
+bin/dev                              # foreman (Procfile.dev): Rails, Sidekiq, the Tailwind watch native; Gitaly,
+                                     #   http-gate / ssh-gate, lfsd, MCP, MinIO, Mailpit, nginx in containers (Jenkins with bin/dev --ci)
 ```
 
 Without `bin/dev`, the minimum is `bundle exec rails s` plus `bundle exec sidekiq` in a second terminal. Queue weights are in `config/sidekiq.yml`; the recurring jobs in `config/sidekiq_cron.yml`.

@@ -176,9 +176,12 @@ Prepare once (details in [docs/development.md](docs/development.md)):
   gates), 3005 (MCP), 3356 (LFS), 9999 (Gitaly), 9000 / 9001 (MinIO),
   1025 / 8025 (Mailpit), plus 5432 / 6379 for your local PostgreSQL and Redis.
 - **Docker images**: `nginx:alpine`, `minio/minio`, `axllent/mailpit` (pulled
-  on first start).
-- **Toolchains**: Ruby 4.0.10 (RVM) and **Go 1.26+** — `golang/build-all.sh`
-  verifies the Go version before building (see
+  on first start), plus the four Go images `bin/dev-go build` makes from this
+  checkout (`gitaly`, `git-gate`, `lfsd`, `mcp`) — the same production images
+  the Docker stack uses, so the Go services run as Linux binaries here too.
+- **Toolchains**: Ruby 4.0.10 (RVM). Go 1.26+ is needed only for `bin/test`,
+  whose integration stack runs natively built binaries (`golang/build-all.sh`
+  verifies the Go version before building; see
   [docs/architecture.md](docs/architecture.md) "Go services").
 - **Root `.env`**: `cp .env.example.dev .env` and fill in the database role and
   secrets, plus the one-time `/etc/hosts` setup. Use `GITSKIFF_PROTOCOL=http`;
@@ -188,16 +191,17 @@ Then:
 
 ```shell
 bundle install          # Ruby dependencies
-golang/build-all.sh     # Go binaries: preflights go >= 1.26, make, cmake and
-                        # the module proxy, then builds all five services
+bin/dev-go build        # Go images: gitaly, git-gate, lfsd, mcp (the first
+                        # gitaly build takes a few minutes)
 bin/rails db:migrate
 bin/dev                 # then open http://gitskiff.test
 ```
 
-`bin/dev` (foreman) starts the whole stack — Rails, Sidekiq, Gitaly, the Go
-gateways, LFS, MCP, MinIO, Mailpit and a dev nginx — and renders every service
-config from the `.tmpl` templates on each start. Rerun `bundle install` /
-`golang/build-all.sh` after pulling gem / Go changes.
+`bin/dev` (foreman) starts the whole stack — Rails, Sidekiq and the Tailwind
+watch natively; Gitaly, the Go gateways, LFS, MCP, MinIO, Mailpit and a dev
+nginx in containers — and renders every service config from the `.tmpl`
+templates on each start. Rerun `bundle install` / `bin/dev-go build <service>`
+after pulling gem / Go changes.
 
 For Claude MCP clients that require HTTPS, explicitly enable
 [Local HTTPS](docs/development.md#local-https).

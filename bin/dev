@@ -13,6 +13,16 @@ export PORT="${PORT:-3000}"
 export RUBY_DEBUG_OPEN="true"
 export RUBY_DEBUG_LAZY="true"
 
+# The Go services of Procfile.dev run from the :dev images (bin/dev-go build);
+# refuse to start while one is missing instead of failing inside foreman
+bin/dev-go check
+
+# Create the shared secret files once, here: the Procfile lines eval
+# bin/gen-secrets concurrently, and on a fresh tmp/secrets/ two of them could
+# otherwise generate different values for the same key. The output is dropped
+# on purpose — the lines still take a value set in .env over the file
+bin/gen-secrets >/dev/null
+
 # Refuse to start a second instance: its services would all fail on port
 # conflicts. exec keeps this shell's PID for foreman, so the pid file holds
 # the foreman PID. A stale file (process gone) is simply overwritten.

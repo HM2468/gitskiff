@@ -1,0 +1,206 @@
+#!/usr/bin/env bash
+# Runs the Go services of Procfile.dev — gitaly, git-gate (http-gate and
+# ssh-gate in one container, as in a deployment), lfsd and mcp — in their
+# production images, so the development stack exercises the same Linux
+# binaries, entrypoints and config templates as a deployment instead of macOS
+# builds (GNU and BSD tools differ, du for one). Rails, Sidekiq and the
+# Tailwind watch stay native: the containers reach PostgreSQL, Redis and MinIO
+# through host.docker.internal, the Rails internal API through the dev nginx
+# as http://<GITSKIFF_HOST>, and each other over the gitskiff-dev network,
+# where the gates dial the storage name gitaly-1 and lfsd by name exactly as
+# they do under compose.
+#
+#   bin/dev-go build [service...]   build the :dev images (all four by default)
+#                                   with the docker/build-dev.sh bake invocation
+#   bin/dev-go check                exit 1 when a :dev image is missing (bin/dev
+#                                   runs this before foreman)
+#   bin/dev-go <service>            run one service in the foreground from its
+#                                   image entrypoint (the Procfile.dev entries)
+#
+# Images are built by hand — nothing here compares sources to images: after
+# editing Go sources run "bin/dev-go build <service>", then restart bin/dev.
+# Every start removes the previous container first, so a rebuilt image or a
+# changed .env always takes effect. Under foreman the .env values are in the
+# environment already; run by hand, load them first (set -a; . ./.env; set +a).
+set -Eeuo pipefail
+
+cd "$(dirname "$0")/.."
+
+services="gitaly git-gate lfsd mcp"
+network=gitskiff-dev
+host_gateway=host.docker.internal
+
+usage() {
+  cat <<'EOF'
+usage: bin/dev-go build [service...]   build the :dev images (default: all four)
+       bin/dev-go check                exit 1 when a :dev image is missing
+       bin/dev-go <service>            run gitaly, git-gate, lfsd or mcp in the foreground
+EOF
+}
+
+image_of() { echo "gitskiff/$1:dev"; }
+
+# Resolves the selection: the arguments, or every service
+pick() {
+  selected=()
+  if [ $# -eq 0 ]; then set -- $services; fi
+  for svc in "$@"; do
+    case "$svc" in
+      gitaly|git-gate|lfsd|mcp) selected+=("$svc") ;;
+      *) echo "unknown service '$svc' (gitaly, git-gate, lfsd, mcp)" >&2; exit 1 ;;
+    esac
+  done
+}
+
+require_docker() {
+  docker info >/dev/null 2>&1 ||
+    { echo "Docker is not running: the Go services of bin/dev run in containers." >&2; exit 1; }
+}
+
+check() {
+  require_docker
+  pick "$@"
+  missing=0
+  for svc in "${selected[@]}"; do
+    docker image inspect "$(image_of "$svc")" >/dev/null 2>&1 && continue
+    echo "$(image_of "$svc") is missing: run bin/dev-go build $svc (bin/dev-go build for all), then restart bin/dev" >&2
+    missing=1
+  done
+  [ "$missing" -eq 0 ] || exit 1
+}
+
+build() {
+  require_docker
+  pick "$@"
+  # The bake variable must be exactly seven hex digits (--short=7 grows longer
+  # on an ambiguous prefix)
+  revision=$(git rev-parse HEAD | cut -c1-7)
+  # Same invocation as docker/build-dev.sh, limited to the selected targets;
+  # go-base is a named context of every Go image and builds with them
+  args=()
+  for svc in "${selected[@]}"; do args+=(--set "$svc.tags=$(image_of "$svc")"); done
+  args+=(--set "go-base.tags=gitskiff/go-base:dev")
+  echo "Building ${selected[*]} (revision $revision)"
+  GITSKIFF_REVISION="$revision" exec docker buildx bake -f docker/docker-bake.hcl --load "${args[@]}" "${selected[@]}"
+}
+
+abs() { case $1 in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
+
+run() {
+  svc=$1
+  check "$svc"
+  eval "$(bin/gen-secrets)"
+  : "${GITSKIFF_INTERNAL_TOKEN:?}" "${SSH_GATE_STATUS_TOKEN:?}"
+
+  name="gitskiff-dev-$svc"
+  GITSKIFF_HOST=${GITSKIFF_HOST:-gitskiff.test}
+  GITSKIFF_PROTOCOL=${GITSKIFF_PROTOCOL:-http}
+  # GITSKIFF_HOST may carry a ":port" suffix
+  app_host=${GITSKIFF_HOST%%:*}
+  # The services call the Rails internal API through the dev nginx, as the
+  # public host: development Rails admits its own host name only (config.hosts
+  # in development.rb), so a direct "host.docker.internal:3000" would be
+  # answered with "Blocked hosts". Plain http on the nginx port works with
+  # GITSKIFF_PROTOCOL=https too, which keeps HTTP enabled
+  rails_url="http://$GITSKIFF_HOST"
+  # REDIS_URL is redis://[:password@]host[:port][/db]; the containers always
+  # dial the host's Redis, so only port and password are kept
+  redis=${REDIS_URL:-redis://localhost:6379}
+  redis=${redis#*://}; redis=${redis%%/*}
+  redis_password=${redis%%@*}
+  if [ "$redis_password" = "$redis" ]; then redis_password=; else redis_password=${redis_password#:}; fi
+  redis_port=${redis##*:}
+  if [[ ! $redis_port =~ ^[0-9]+$ ]]; then redis_port=6379; fi
+
+  # The network the gates use to dial gitaly-1 and lfsd by name; the Procfile
+  # entries start at once, so a concurrent creation failing is fine
+  docker network create "$network" >/dev/null 2>&1 || true
+  # Drop a leftover of a previous run (a killed bin/dev leaves its containers
+  # behind), so the current image and env always apply
+  docker rm -f "$name" >/dev/null 2>&1 || true
+
+  # The secrets come from the environment (bin/gen-secrets above), as they do
+  # from the secrets volume of a deployment. The public host name resolves to
+  # the host inside the containers: the dev nginx answers on it, and lfsd
+  # hands the same name to git clients in presigned URLs
+  common=(--network "$network" --add-host="$host_gateway:host-gateway" --add-host="$app_host:host-gateway"
+    -e GITSKIFF_INTERNAL_TOKEN -e SSH_GATE_STATUS_TOKEN)
+
+  case "$svc" in
+    gitaly)
+      storage_name=${GITALY_STORAGE_NAME:-gitaly-1}
+      repos=$(abs "${GITSKIFF_REPOS_PATH:?set GITSKIFF_REPOS_PATH in .env}")
+      log_dir=$(abs "${GITALY_LOG_DIR:-golang/gitaly/logs}")
+      mkdir -p "$log_dir/hooks"
+      # The host repositories directory is mounted at its own path: Rails
+      # builds absolute repository paths from GITSKIFF_REPOS_PATH, the gates
+      # strip the same prefix and gitaly resolves it under its storage path,
+      # so all three agree without any translation. The hook binaries and
+      # their configs come from the image; the logs land where they always did.
+      # Only the native Rails and Sidekiq dial the published port, through the
+      # /etc/hosts entry of the storage name on loopback
+      exec docker run --rm --name "$name" "${common[@]}" \
+        --network-alias "$storage_name" -p 127.0.0.1:9999:9999 \
+        -v "$repos:$repos" \
+        -v "$log_dir:/opt/gitskiff/gitaly/logs" \
+        -v "$log_dir/hooks:/opt/gitskiff/git-hook/logs" \
+        -e GITALY_STORAGE_NAME="$storage_name" -e GITALY_STORAGE_PATH="$repos" \
+        -e GITSKIFF_RAILS_URL="$rails_url" \
+        "$(image_of gitaly)" ;;
+    git-gate)
+      repos=$(abs "${GITSKIFF_REPOS_PATH:?set GITSKIFF_REPOS_PATH in .env}")
+      # The dev SSH host key lives where the native gate kept it (gitignored);
+      # the entrypoint generates none while the file exists, so the key is
+      # stable across restarts
+      key=golang/git-gate/config/ssh_host_ed25519_key
+      if [ ! -f "$key" ]; then
+        echo "generating the dev SSH host key $key"
+        ssh-keygen -q -t ed25519 -N '' -C gitskiff-dev -f "$key"
+      fi
+      # The host ports stay 3001 / 3002 (docker/nginx/dev upstreams); inside
+      # the container the gates listen on the production ports
+      exec docker run --rm --name "$name" "${common[@]}" \
+        -p 3001:8806 -p 3002:2222 \
+        -v "$PWD/$key:/opt/gitskiff/gate/keys/ssh_host_ed25519_key:ro" \
+        -e GITSKIFF_RAILS_URL="$rails_url" \
+        -e GITSKIFF_HOST="$GITSKIFF_HOST" -e GITSKIFF_PROTOCOL="$GITSKIFF_PROTOCOL" \
+        -e GITSKIFF_REPO_PREFIX="${repos%/}/" \
+        "$(image_of git-gate)" ;;
+    lfsd)
+      # lfsd dials the S3 endpoint itself and hands the same host to git
+      # clients in presigned URLs, so it must resolve on both sides: the
+      # public hostname does (the /etc/hosts entry of local dev, and the
+      # host-gateway mapping every container gets above)
+      minio_port=${MINIO_ENDPOINT:-http://localhost:9000}
+      minio_port=${minio_port##*:}
+      if [[ ! $minio_port =~ ^[0-9]+$ ]]; then minio_port=9000; fi
+      endpoint=${LFS_S3_PUBLIC_ENDPOINT:-http://$app_host:$minio_port}
+      exec docker run --rm --name "$name" "${common[@]}" \
+        --network-alias lfsd -p 3356:3356 \
+        -e GITSKIFF_HOST="$GITSKIFF_HOST" -e GITSKIFF_PROTOCOL="$GITSKIFF_PROTOCOL" \
+        -e DB_HOST="$host_gateway" -e DB_PORT="${DB_PORT:-5432}" \
+        -e LFS_DB_NAME="${LFS_DB_NAME:-gitskiff_lfs}" -e DB_USERNAME="${DB_USERNAME:-postgres}" \
+        -e DB_PASSWORD="${DB_PASSWORD:?set DB_PASSWORD in .env}" \
+        -e REDIS_HOST="$host_gateway" -e REDIS_PORT="$redis_port" -e REDIS_PASSWORD="$redis_password" \
+        -e S3_ACCESS_KEY="${MINIO_ACCESS_KEY:?set MINIO_ACCESS_KEY in .env}" \
+        -e S3_SECRET_KEY="${MINIO_SECRET_KEY:?set MINIO_SECRET_KEY in .env}" \
+        -e S3_PUBLIC_ENDPOINT="$endpoint" \
+        "$(image_of lfsd)" ;;
+    mcp)
+      exec docker run --rm --name "$name" "${common[@]}" \
+        -p 3005:3005 \
+        -e GITSKIFF_HOST="$GITSKIFF_HOST" -e GITSKIFF_PROTOCOL="$GITSKIFF_PROTOCOL" \
+        -e GITSKIFF_RAILS_URL="$rails_url" \
+        -e REDIS_HOST="$host_gateway" -e REDIS_PORT="$redis_port" -e REDIS_PASSWORD="$redis_password" \
+        "$(image_of mcp)" ;;
+  esac
+}
+
+case "${1:-}" in
+  build) shift; build "$@" ;;
+  check) shift; check "$@" ;;
+  gitaly|git-gate|lfsd|mcp)
+    if [ $# -ne 1 ]; then usage >&2; exit 1; fi
+    run "$1" ;;
+  *) usage >&2; exit 1 ;;
+esac

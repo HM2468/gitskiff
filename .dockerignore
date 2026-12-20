@@ -27,6 +27,7 @@ docker/config.yml
 Procfile.dev
 # Development scripts (bin/rails, bin/rake, bin/bundle, bin/importmap stay)
 bin/dev
+bin/dev-go
 bin/dev-container
 bin/render-dev-configs
 script/

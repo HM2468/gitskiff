@@ -1,7 +1,9 @@
-# Development config for lfsd, rendered by the Procfile.dev "lfs" entry at
-# startup: envsubst < this template > lfsd.ini, then the binary starts with
-# LFSD_CONFIG_PATH=golang/git-lfs/config/lfsd.ini. Variables come from .env
-# and are re-rendered on every bin/dev start.
+# Development config for a natively built lfsd: envsubst < this template >
+# lfsd.ini, the binary starts with
+# LFSD_CONFIG_PATH=golang/git-lfs/config/lfsd.ini (bin/render-dev-configs
+# renders it for a run by hand). bin/dev runs lfsd from the lfsd image
+# instead, whose entrypoint renders docker/lfsd/lfsd.ini.tmpl with the
+# container values.
 #
 # Editing note: envsubst runs unfiltered here, so it substitutes EVERY
 # dollar-prefixed variable it encounters — including inside comments. Keep

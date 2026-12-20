@@ -1,7 +1,9 @@
-# Development config for ssh-gate, rendered by the Procfile.dev "ssh-gate"
-# entry at startup: envsubst < this template > ssh-gate.yml, then the binary
-# starts with -c ssh-gate.yml --stdlog. Variables come from .env and are
-# re-rendered on every bin/dev start.
+# Development config for a natively built ssh-gate: envsubst < this template
+# > ssh-gate.yml, the binary starts with -c ssh-gate.yml --stdlog. bin/test
+# renders it for the integration stack (bin/render-integration-ssh-gate),
+# bin/render-dev-configs for a run by hand. bin/dev runs the gate from the
+# git-gate image instead, whose entrypoint renders
+# docker/git-gate/ssh-gate.yml.tmpl with the container values.
 #
 # Editing note: envsubst runs unfiltered here, so it substitutes EVERY
 # dollar-prefixed variable it encounters — including inside comments. Keep

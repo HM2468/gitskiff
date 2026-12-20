@@ -1,6 +1,8 @@
-# Development config for gitaly, rendered by bin/render-dev-configs (called
-# from the Procfile.dev "gitaly" entry) via envsubst; variables come from
-# .env. Re-rendered on every bin/dev start.
+# Config for gitaly, rendered with envsubst: by the gitaly image entrypoint
+# (docker/gitaly/entrypoint.sh — bin/dev runs that image, so every bin/dev
+# start re-renders it) and, for the natively built binaries, by
+# bin/render-dev-configs and Procfile.test. Variables come from the
+# environment (.env for bin/dev and bin/test, container env for the image).
 #
 # Editing note: envsubst runs unfiltered here, so it substitutes EVERY
 # dollar-prefixed variable it encounters — including inside comments. Keep
@@ -17,9 +19,9 @@ bin_dir = "${GITALY_BIN_DIR}"
 # gRPC listen address. The gates dial tcp://<storage-name>:<port>: Rails
 # returns GITALY_STORAGE_NAME as the storage address in authorize responses
 # and the gates append their own grpc.port (9999). The port here therefore
-# MUST match grpc.port in golang/git-gate/config/*.dev.yml.tmpl. Binding all
-# interfaces is not strictly required (the gates run on the host), but is
-# harmless and keeps the config portable.
+# MUST match grpc.port in golang/git-gate/config/*.dev.yml.tmpl. Bind all
+# interfaces: under bin/dev the gates run in containers and reach gitaly over
+# the docker network.
 listen_addr = "${GITALY_LISTEN_ADDR}"
 
 [auth]
@@ -44,7 +46,8 @@ catfile_cache_size = 32
 name = "${GITALY_STORAGE_NAME}"
 # On-disk root under which repo .git directories live. MUST be the same
 # directory as GITSKIFF_REPOS_PATH: Rails computes absolute repo paths from
-# that variable and gitaly must be able to resolve them locally.
+# that variable and gitaly must be able to resolve them locally (bin/dev-go
+# mounts the host directory at that same path into the container).
 path = "${GITALY_STORAGE_PATH}"
 
 [gitlab]
@@ -61,8 +64,10 @@ secret = "${GITSKIFF_INTERNAL_TOKEN}"
 # Custom git hook root. gitaly executes <custom_hooks_dir>/<hook>.d/<hook>
 # for each hook name (see internal/gitaly/hook/custom.go), resolving the
 # directory PER PUSH — hook changes take effect without restarting gitaly.
-# Point this at git-hook/_build and create the layout once from
-# golang/git-hook:
+# In the gitaly image this is /opt/gitskiff/git-hook, laid out by the build,
+# with the configs rendered by the entrypoint from docker/gitaly/hooks/ (so
+# a hook change needs bin/dev-go build gitaly). For a native run point it at
+# git-hook/_build and create the layout once from golang/git-hook:
 #   make hookd PREFIX=_build && mkdir -p _build/logs
 # (hookd creates <hook>.d/<hook> symlinks to ../bin/<hook>; the hooks write
 # their logs to APPDIR/logs = _build/logs and read their config from

@@ -3,9 +3,12 @@
 This starts **every service in containers**: Rails/Puma/Sidekiq, Gitaly,
 Git HTTP/SSH gates, LFS, MCP, nginx, PostgreSQL, Redis, MinIO, and Mailpit.
 It is an alternative to [native development](development.md), not a set of
-dependencies to run alongside `bin/dev`. Only Docker with Compose v2+ and
-Buildx, Git, and a shell are required; Ruby/Go/PostgreSQL/Redis installations
-on the host are unnecessary. Do not start both modes on the same ports.
+dependencies to run alongside `bin/dev` — the two modes share the Go images
+(`bin/dev` runs Gitaly, the gates, LFS and MCP from the same `:dev` images,
+with Rails and Sidekiq native), but their containers bind the same host ports.
+Only Docker with Compose v2+ and Buildx, Git, and a shell are required;
+Ruby/Go/PostgreSQL/Redis installations on the host are unnecessary. Do not
+start both modes on the same ports.
 
 ## First start
 
@@ -41,7 +44,8 @@ The images contain the complete application and compiled assets, using the
 packaged Rails production runtime in both container modes. `compose.dev.yml`
 means a local deployment with bundled infrastructure and development defaults;
 it does not enable Rails source reloading. For source edits, rebuild the images
-and recreate services, or use `bin/dev` for the faster source-development loop.
+and recreate services, or use `bin/dev` for the faster source-development loop
+(Rails reloads there; Go changes still need `bin/dev-go build <service>`).
 
 ## Local endpoints
 
@@ -78,12 +82,17 @@ port. If customizing the mapping, update the advertised setting too.
 - Optional `.env.dev` keys are `DATA_DIR` (required if that file exists),
   `DB_PASSWORD`, and `S3_SECRET_KEY`. Do not reuse production data or credentials.
 - The Compose project is `gitskiff-dev`; native development is managed
-  separately by `bin/dev`. Stop the other mode before switching.
+  separately by `bin/dev`, whose Go containers are `gitskiff-dev-<service>`
+  (compose's are `gitskiff-dev-<service>-1`). Both modes bind the same host
+  ports: stop the other mode before switching.
 
 Dev builds use the `:dev` image tags and allow a dirty working tree; they
 never update release tags or any `.env` file. All toolchains run in Docker
 build stages. First builds download dependencies and take longer; later
-builds reuse Docker's cache.
+builds reuse Docker's cache. `bin/dev-go build [service...]` builds the four
+Go images (`gitaly`, `git-gate`, `lfsd`, `mcp`) with the same bake
+invocation, one at a time or all together — what `bin/dev` needs before its
+first start.
 
 ## Common operations
 

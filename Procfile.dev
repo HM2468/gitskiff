@@ -16,23 +16,25 @@ css:    tail -f /dev/null | bin/rails tailwindcss:watch
 # Sidekiq worker for all background queues (post_receive, mailer, ...).
 worker: eval "$(bin/gen-secrets)" && bundle exec sidekiq
 
-# Gitaly git storage daemon. bin/render-dev-configs regenerates gitaly.toml
-# and the git-hook configs from the *.tmpl files before exec — see the
-# header comment there for the render pipeline.
-gitaly: eval "$(bin/gen-secrets)" && bin/render-dev-configs && exec golang/gitaly/_build/bin/gitaly golang/gitaly/gitaly.toml
-# HTTP git smart-protocol gate (nginx /<owner>/<repo> routes here). Config
-# re-rendered from the .tmpl on every start; --stdlog logs to stdout.
-http-gate: eval "$(bin/gen-secrets)" && envsubst < golang/git-gate/config/http-gate.dev.yml.tmpl > golang/git-gate/config/http-gate.yml && exec golang/git-gate/_build/bin/http-gate -c golang/git-gate/config/http-gate.yml --stdlog
-# SSH git gate (nginx stream module on :22/:2222 routes here). Same
-# render-then-exec pattern as http-gate.
-ssh-gate: eval "$(bin/gen-secrets)" && envsubst < golang/git-gate/config/ssh-gate.dev.yml.tmpl > golang/git-gate/config/ssh-gate.yml && exec golang/git-gate/_build/bin/ssh-gate -c golang/git-gate/config/ssh-gate.yml --stdlog
-# LFS server (nginx /info/lfs/ -> http-gate -> here; SSH via ssh-gate). Same render-then-exec pattern.
-lfs:     eval "$(bin/gen-secrets)" && envsubst < golang/git-lfs/config/lfsd.dev.ini.tmpl > golang/git-lfs/config/lfsd.ini && LFSD_CONFIG_PATH=golang/git-lfs/config/lfsd.ini exec golang/git-lfs/_build/bin/lfsd
-# MCP server for AI agents (nginx /mcp routes here). Same render-then-exec
-# pattern; build it first with make -C golang/mcp. GITSKIFF_PROTOCOL
-# defaults to http so a missing .env line renders valid URLs instead of
-# "://host" (which the binary rejects at startup).
-mcp:     eval "$(bin/gen-secrets)" && GITSKIFF_PROTOCOL="${GITSKIFF_PROTOCOL:-http}" envsubst < golang/mcp/config/mcp.dev.yml.tmpl > golang/mcp/config/mcp.yml && exec golang/mcp/_build/bin/gitskiff-mcp -c golang/mcp/config/mcp.yml
+# The Go services run in their production images (gitskiff/<service>:dev,
+# built from docker/Dockerfile.gitaly / Dockerfile.golang) through bin/dev-go:
+# the same Linux binaries, entrypoints and config templates as a deployment,
+# reached by native Rails, Sidekiq and the nginx container on the same host
+# ports as before. Build the images once with bin/dev-go build and again after
+# Go changes; bin/dev refuses to start while one is missing. Each container is
+# recreated on every start, so no docker rm is ever needed.
+# Gitaly git storage daemon (host port 9999; Rails dials it as gitaly-1). Its
+# logs are written to GITALY_LOG_DIR, the git-hook logs to the hooks/ subdir.
+gitaly:   bin/dev-go gitaly
+# HTTP git smart-protocol gate (nginx /<owner>/<repo> routes to host port
+# 3001) and SSH git gate (nginx stream module on :22/:2222 routes to host port
+# 3002), one container running both as the git-gate image does in production.
+git-gate: bin/dev-go git-gate
+# LFS server (nginx /info/lfs/ -> git-gate -> here as lfsd:3356 on the
+# gitskiff-dev network; host port 3356 for Rails).
+lfs:      bin/dev-go lfsd
+# MCP server for AI agents (nginx /mcp routes to host port 3005).
+mcp:      bin/dev-go mcp
 
 # MinIO object storage for LFS objects. bin/dev-container keeps bin/dev
 # idempotent: an already-running container (fixed name) is reused and its

@@ -261,7 +261,7 @@ MCP tokens are bound to the MCP resource, and `/api/v2` never accepts them, sign
 
 ### Go side (done)
 
-`golang/mcp` (module `gitskiff.dev/mcp`, binary `gitskiff-mcp`); see its [README](../golang/mcp/README.md) for configuration and [CLAUDE.md](../golang/mcp/CLAUDE.md) for conventions. In development it runs from `Procfile.dev` on port 3005 behind the dev nginx.
+`golang/mcp` (module `gitskiff.dev/mcp`, binary `gitskiff-mcp`); see its [README](../golang/mcp/README.md) for configuration and [CLAUDE.md](../golang/mcp/CLAUDE.md) for conventions. In development it runs from `Procfile.dev` on port 3005 behind the dev nginx, as the mcp image (`bin/dev-go build mcp`).
 
 Tools and their scopes (each tool maps to one `/api/v2` endpoint and needs that endpoint's `requires_scope`):
 

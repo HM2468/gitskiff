@@ -230,7 +230,11 @@ golang/lint.sh         # gofmt + go vet + golangci-lint for every module
 Each module also builds on its own (`make` / `make build` inside it) and has
 its own `_build/` output, gitignored. Docker images are built from the same
 sources with the shared `gitskiff/go-base` toolchain image
-(`docker/Dockerfile.go-base`); see [deployment.md](deployment.md).
+(`docker/Dockerfile.go-base`); see [deployment.md](deployment.md). `bin/dev`
+runs the Go services from those images (`bin/dev-go build`, the same `:dev`
+images as the Docker stack) rather than from the native builds, which only
+`bin/test` runs — so the development stack sees the same Linux userland as a
+deployment.
 
 ## Stack
 

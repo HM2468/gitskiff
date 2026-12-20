@@ -28,8 +28,11 @@ _build/bin/gitskiff-mcp -c config/mcp.yml
 _build/bin/gitskiff-mcp -v                    # version info
 ```
 
-In development `bin/dev` runs it on port 3005 (Procfile.dev `mcp`), rendering
-`config/mcp.dev.yml.tmpl` from `.env` on every start. nginx forwards `/mcp`
+In development `bin/dev` runs it on port 3005 (Procfile.dev `mcp`) from the
+mcp image built by `bin/dev-go build mcp` (see
+[docs/development.md](../../docs/development.md#5-go-services)); the image
+entrypoint renders `docker/mcp/mcp.yml.tmpl` from the values `bin/dev-go`
+passes on every start. nginx forwards `/mcp`
 and `/.well-known/oauth-protected-resource/mcp` to it.
 
 The default development endpoint is `http://gitskiff.test/mcp`.

@@ -1,6 +1,8 @@
-# Development config for the pre-receive git hook (pushguard), rendered by
-# bin/render-dev-configs (called from the Procfile.dev "gitaly" entry) into
-# golang/git-hook/_build/config/pre-receive.yml.
+# Development config for the pre-receive git hook (pushguard) of a natively
+# built hook tree, rendered by bin/render-dev-configs into
+# golang/git-hook/_build/config/pre-receive.yml. bin/dev runs the hooks from
+# the gitaly image, whose entrypoint renders docker/gitaly/hooks/*.yml.tmpl
+# instead; bin/render-integration-hooks sed's this file for the test stack.
 #
 # Unlike the gate/gitaly/lfsd templates, envsubst here substitutes ONLY
 # GITSKIFF_INTERNAL_TOKEN (explicit variable filter), so APPDIR placeholders
