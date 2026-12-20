@@ -15,11 +15,15 @@ secret SSH_GATE_STATUS_TOKEN ssh_gate_status_token
 : "${GITSKIFF_INTERNAL_TOKEN:?shared internal-API secret}"
 export GITSKIFF_URL="${GITSKIFF_PROTOCOL:-http}://${GITSKIFF_HOST:?public host of the app, e.g. gitskiff.com}"
 export SSH_GATE_STATUS_TOKEN="${SSH_GATE_STATUS_TOKEN:-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')}"
+# Absolute path Rails prefixes to every repository path, which the gates strip
+# before calling gitaly: the gitaly storage path unless the repositories live
+# elsewhere (bin/dev mounts the host directory at its own path)
+export GITSKIFF_REPO_PREFIX="${GITSKIFF_REPO_PREFIX:-/home/git/repositories/}"
 
 cd /opt/gitskiff/gate
 for name in http-gate ssh-gate; do
   if [ ! -f "config/$name.yml" ]; then
-    envsubst '$GITSKIFF_RAILS_URL $GITSKIFF_INTERNAL_TOKEN $GITSKIFF_URL $SSH_GATE_STATUS_TOKEN' \
+    envsubst '$GITSKIFF_RAILS_URL $GITSKIFF_INTERNAL_TOKEN $GITSKIFF_URL $SSH_GATE_STATUS_TOKEN $GITSKIFF_REPO_PREFIX' \
       < "templates/$name.yml.tmpl" > "config/$name.yml"
   fi
 done

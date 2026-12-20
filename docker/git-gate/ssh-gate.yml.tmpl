@@ -27,7 +27,10 @@ grpc:
   port: 9999
   # Unit: second
   timeout: 900
-  repo_prefix: "/home/git/repositories/"
+  # GITALY_STORAGE_PATH in the gitaly image, plus the trailing slash;
+  # GITSKIFF_REPO_PREFIX overrides it (bin/dev mounts the host repositories
+  # directory at its own path)
+  repo_prefix: "${GITSKIFF_REPO_PREFIX}"
   praefect:
     enabled: false
     host: []
