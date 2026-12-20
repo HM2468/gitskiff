@@ -20,10 +20,20 @@ module RepoInsightsHelper
     issues:     '#f59e0b'
   }.freeze
 
-  # The repository's size on disk, as the size page shows it (repo_size is
+  # The repository's size on disk, in the unit that reads best: whole KB
+  # under a mebibyte, otherwise MB or GB with one decimal (repo_size is
   # stored in KiB, RepoSizeStats); the flash of the recount says it too
   def repo_size_text(repo)
-    number_to_human_size(repo.repo_size.kilobytes, strip_insignificant_zeros: true)
+    kib = repo.repo_size
+    return "#{kib} KB" if kib < 1024
+
+    value = kib / 1024.0
+    unit = 'MB'
+    if value.round(1) >= 1024
+      value /= 1024
+      unit = 'GB'
+    end
+    "#{number_with_precision(value, precision: 1, strip_insignificant_zeros: true)} #{unit}"
   end
 
   def access_trend_chart(trend)
