@@ -7,6 +7,7 @@
     asks to confirm reviewing the new head (ReviewSubmitService). %>
 <% ns, rp = params[:namespace], params[:repo_path] %>
 <div data-controller="pr-review-submit"
+     data-pr-review-submit-submit-failed-message-value="<%= t('common.errors.review_submit_failed') %>"
      data-pr-review-submit-url-value="<%= repo_pull_request_review_submit_path(ns, rp, iid: pull_request.iid) %>"
      data-pr-review-submit-head-sha-value="<%= head_sha %>"
      data-pr-review-submit-compare-url-value="<%= repo_compare_path(ns, rp, '__FROM__...__TO__') %>">
@@ -21,7 +22,7 @@
           class="mx-auto mt-24 mb-auto list-surface rounded-xl border border-(--app-panel-border) shadow-xl backdrop:bg-black/40 w-full max-w-3xl p-0">
     <div class="flex items-center justify-between px-5 py-4 border-b border-(--app-panel-border)">
       <h2 class="section-title"><%= t('repos.pull_requests.show.review.finish_title') %></h2>
-      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->pr-review-submit#close">
+      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->pr-review-submit#close" aria-label="<%= t('common.close') %>">
         <%= remix_icon(:close) %>
       </button>
     </div>

@@ -7,6 +7,7 @@
 <div
      <% if @can_edit %>
      data-controller="ticket-edit"
+     data-ticket-edit-save-failed-message-value="<%= t('common.errors.save_changes_failed') %>"
      data-ticket-edit-url-value="<%= repo_update_pull_request_path(ns, rp, iid: @pull_request.iid) %>"
      data-ticket-edit-param-value="pull_request"
      data-ticket-edit-method-value="patch"
@@ -164,6 +165,7 @@
         <% if logged_in? %>
           <div class="flex items-start gap-3 pt-2 border-t border-(--app-panel-border)"
                data-controller="pr-comment"
+               data-pr-comment-post-failed-message-value="<%= t('common.errors.comment_post_failed') %>"
                data-pr-comment-url-value="<%= repo_comments_path(ns, rp) %>"
                data-pr-comment-target-id-value="<%= @pull_request.id %>">
             <%= render 'shared/avatar', subject: current_user, size: :sm, link: false %>
@@ -234,6 +236,7 @@
   <div id="pr-panel-files" class="hidden px-6"
        <% if logged_in? %>
        data-controller="pr-review"
+       data-pr-review-post-failed-message-value="<%= t('common.errors.comment_post_failed') %>"
        data-pr-review-url-value="<%= repo_comments_path(ns, rp) %>"
        data-pr-review-target-id-value="<%= @pull_request.id %>"
        data-pr-review-base-sha-value="<%= @pull_request.diff_refs.base_sha %>"

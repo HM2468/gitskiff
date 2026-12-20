@@ -42,6 +42,7 @@
     <%# Editor card %>
     <div class="flex flex-col border border-gray-200 rounded-md overflow-hidden flex-1 min-h-0"
          data-controller="code-editor"
+         data-code-editor-preview-failed-message-value="<%= t('common.errors.preview_failed') %>"
          data-code-editor-language-value="<%= @blob[:language].to_s %>"
          data-code-editor-filename-value="<%= @blob[:name] %>"
          data-code-editor-preview-url-value="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/preview">

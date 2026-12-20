@@ -8,7 +8,8 @@ import { showFlash } from "flash"
 export default class extends Controller {
   static values = {
     dismissUrl: String,
-    targetId: Number
+    targetId: Number,
+    failedMessage: String
   }
 
   dismiss(event) { this.#post(this.dismissUrlValue, event, { target_id: this.targetIdValue }) }
@@ -32,14 +33,14 @@ export default class extends Controller {
       const data = await resp.json().catch(() => ({}))
 
       if (!resp.ok || data.status === false) {
-        showFlash("alert", data.message || "Action failed.")
+        showFlash("alert", data.message || this.failedMessageValue)
         button.disabled = false
         return
       }
 
       window.location.reload()
     } catch {
-      showFlash("alert", "Action failed.")
+      showFlash("alert", this.failedMessageValue)
       button.disabled = false
     }
   }

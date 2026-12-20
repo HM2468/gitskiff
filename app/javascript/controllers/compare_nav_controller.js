@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Handles file-tree → single-file diff navigation on the compare page.
 export default class extends Controller {
   static targets = ["toolbar", "filesPanel", "singleFile", "allFiles"]
-  static values  = { diffsUrl: String }
+  static values  = { diffsUrl: String, loadFailedMessage: String }
 
   connect() {
     const pane = this.element.closest(".gs-workspace-content")
@@ -62,7 +62,7 @@ export default class extends Controller {
       content.innerHTML = data.html || ""
     } catch (_e) {
       if (request.signal.aborted) return
-      content.innerHTML = '<div class="py-8 text-center text-sm text-red-400">Failed to load diff.</div>'
+      content.innerHTML = `<div class="py-8 text-center text-sm text-red-400">${this.loadFailedMessageValue}</div>`
     }
   }
 

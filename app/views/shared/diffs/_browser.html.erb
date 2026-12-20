@@ -28,6 +28,7 @@
   total_del = all_diff_files.sum(&:removed_lines)
 %>
 <div data-controller="diff-view sidebar-resize compare-nav"
+     data-compare-nav-load-failed-message-value="<%= t('common.errors.diff_load_failed') %>"
      data-compare-nav-diffs-url-value="<%= diffs_url %>"
      data-diff-view-view-value="<%= diff_view %>"
      data-sidebar-resize-min-value="240"

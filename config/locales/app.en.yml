@@ -604,18 +604,43 @@ en:
     change_avatar: Change avatar
     clear_member_filter: Clear %{filter} filter
     clear_search: Clear search
+    close: Close
     confirm: OK
     copied: Copied
     copy: Copy
     created_by_me: Created by me
     date_range:
       all_time: All time
+      clear: Clear dates
     delete: Delete
     edit: Edit
     edit_description: Edit description
     edit_title: Edit title
     empty_state:
       default_title: No data
+    errors:
+      action_failed: Action failed.
+      activity_load_failed: Failed to load activity
+      comment_delete_failed: Failed to delete comment.
+      comment_post_failed: Failed to post comment.
+      comment_update_failed: Failed to update comment.
+      create_failed: Create failed
+      diff_load_failed: Failed to load diff.
+      field_update_failed: Failed to update ticket field.
+      move_tickets_failed: Failed to move tickets.
+      namespaces_load_failed: Failed to load namespaces.
+      network_error: Network error. Please try again.
+      preview_failed: Preview failed
+      readonly_path_add_failed: Failed to add readonly path.
+      reply_post_failed: Failed to post reply.
+      review_submit_failed: Failed to submit review.
+      save_changes_failed: Failed to save changes.
+      save_failed: Save failed.
+      sprint_edit_failed: Failed to update sprint.
+      sprint_update_failed: Failed to update ticket sprint.
+      state_update_failed: Failed to update ticket state.
+      ticket_priority_update_failed: Failed to update the ticket priority.
+      ticket_update_failed: Failed to update ticket.
     filter_files: Filter files…
     filter_titles:
       owner: Owner
@@ -659,6 +684,7 @@ en:
       search_placeholder: Search sprints…
     uploader:
       hint: Drop files here or click to upload
+      remove: Remove file
     user_dropdown:
       loading: Loading users...
       no_results: No users found.
@@ -2594,7 +2620,6 @@ en:
         visibility_current_private: This repository is currently private.
         visibility_current_public: This repository is currently public.
         visibility_modal_title: Change repository visibility
-        visibility_save: Save
         visibility_success: Repository visibility updated.
         visibility_title: Change repository visibility
       deploy_keys:
@@ -2604,13 +2629,18 @@ en:
         description: Deploy keys are SSH keys that grant read-only (or read-write)
           access to this repository without requiring a user account.
         empty: No deploy keys configured.
+        enable_write_access: Enable write access
         enabled: Write enabled
         enabled_label: Allow write access
         errors:
+          add_failed: Failed to add the deploy key.
           duplicate: This key has already been added.
+          required: Title and public key are required.
         key_label: Public Key
         key_placeholder: Begins with ssh-rsa, ssh-ed25519, ecdsa-sha2-nistp256…
         read_only: Read only
+        remove_key: Remove deploy key
+        switch_to_read_only: Switch to read-only
         title: Deploy Keys
         title_label: Title
         title_placeholder: e.g. CI Server

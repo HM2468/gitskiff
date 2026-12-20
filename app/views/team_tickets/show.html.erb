@@ -19,6 +19,7 @@
 <main class="mx-auto w-full max-w-7xl overflow-x-clip px-6 lg:px-8 py-6 <%= repo_ticket_context? ? 'lg:h-full' : 'lg:h-[calc(100vh-var(--app-header-height))]' %> lg:overflow-hidden"
       <% if @can_edit %>
       data-controller="ticket-edit"
+      data-ticket-edit-save-failed-message-value="<%= t('common.errors.save_changes_failed') %>"
       data-ticket-edit-url-value="<%= ticket_route(:update, @ticket) %>"
       <% end %>>
   <div class="flex flex-col lg:flex-row gap-6 lg:h-full lg:min-h-0">
@@ -102,13 +103,15 @@
                 wrapper_class: 'mb-4',
                 extra_controllers: 'ticket-sprint',
                 wrapper_data: { ticket_sprint_url_value: ticket_route(:update, @ticket),
+                                ticket_sprint_failed_message_value: t('common.errors.sprint_update_failed'),
                                 action: 'sprints-select:change->ticket-sprint#select' } %>
         <% end %>
 
         <label class="form-label"><%= t('tickets.form.priority') %></label>
         <% ticket_priorities = @ticket.ticket_type&.ticket_priorities&.order(:level) || [] %>
         <% current_priority = ticket_priorities.find { |p| p.level == @ticket.priority_id } %>
-        <div class="relative" data-controller="dropdown ticket-priority" data-ticket-priority-url-value="<%= ticket_route(:update, @ticket) %>">
+        <div class="relative" data-controller="dropdown ticket-priority" data-ticket-priority-url-value="<%= ticket_route(:update, @ticket) %>"
+             data-ticket-priority-failed-message-value="<%= t('common.errors.ticket_priority_update_failed') %>">
           <button type="button"
                   class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                   data-action="click->dropdown#toggle">
@@ -134,7 +137,8 @@
 
         <div class="mt-4">
           <label class="form-label"><%= t('teams.dashboard.tickets.state') %></label>
-          <div class="relative" data-controller="dropdown ticket-state" data-ticket-state-url-value="<%= ticket_route(:update, @ticket) %>">
+          <div class="relative" data-controller="dropdown ticket-state" data-ticket-state-url-value="<%= ticket_route(:update, @ticket) %>"
+               data-ticket-state-failed-message-value="<%= t('common.errors.state_update_failed') %>">
             <button type="button"
                     class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                     data-action="click->dropdown#toggle">
@@ -170,7 +174,7 @@
             <% if @ticket_repo.present? && !@ticket_repo_readable %>
               <div class="form-input flex items-center gap-2 text-gray-500">
                 <%= remix_icon(:lock, extra_class: 'flex-shrink-0') %>
-                <span class="truncate"><%= t('tickets.form.private_repository') %></span>
+                <span class="truncate" title="<%= t('tickets.form.private_repository') %>"><%= t('tickets.form.private_repository') %></span>
               </div>
             <% elsif @can_edit_repo %>
               <%= render 'shared/repo_select_list',
@@ -188,9 +192,9 @@
               <div class="form-input flex items-center gap-2 <%= 'text-gray-400' unless @ticket_repo %>">
                 <% if @ticket_repo %>
                   <%= remix_icon(:repo, extra_class: 'flex-shrink-0 text-gray-500') %>
-                  <span class="truncate"><%= @ticket_repo.name %></span>
+                  <span class="truncate" title="<%= @ticket_repo.name %>"><%= @ticket_repo.name %></span>
                 <% else %>
-                  <span class="truncate"><%= t('tickets.form.no_repository') %></span>
+                  <span class="truncate" title="<%= t('tickets.form.no_repository') %>"><%= t('tickets.form.no_repository') %></span>
                 <% end %>
               </div>
             <% end %>
@@ -198,6 +202,7 @@
         <% end %>
 
         <div data-controller="ticket-members"
+             data-ticket-members-failed-message-value="<%= t('common.errors.ticket_update_failed') %>"
              data-ticket-members-assignee-url-value="<%= ticket_route(:update_assignee, @ticket) %>"
              data-ticket-members-collaborators-url-value="<%= ticket_route(:update_collaborators, @ticket) %>">
           <div class="mt-4">
@@ -310,6 +315,7 @@
               <dd class="text-gray-900 min-w-0 break-words flex-1">
                 <% if @can_edit && !deadline_managed %>
                   <div data-controller="ticket-field"
+                       data-ticket-field-failed-message-value="<%= t('common.errors.field_update_failed') %>"
                        data-ticket-field-url-value="<%= ticket_route(:update, @ticket) %>"
                        data-ticket-field-field-id-value="<%= field.id %>"
                        data-action="change->ticket-field#save">

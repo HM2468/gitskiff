@@ -5,7 +5,8 @@ export default class extends Controller {
   static targets = ["branchSelect", "pathInput", "errorMsg", "list", "emptyState"]
   static values  = {
     createUrl: String, deleteUrlPrefix: String, saveSuccess: String, deleteSuccess: String,
-    deleteConfirmTitle: String, deleteConfirmMessageTemplate: String, confirmLabel: String, cancelLabel: String
+    deleteConfirmTitle: String, deleteConfirmMessageTemplate: String, confirmLabel: String, cancelLabel: String,
+    errorRequired: String, addFailedMessage: String, networkErrorMessage: String
   }
 
   async add(event) {
@@ -21,7 +22,7 @@ export default class extends Controller {
 
     if (!branch || !path) {
       if (!isSilentBlur) {
-        this._showError(this.element.dataset.errorRequired || "Branch and path are required.")
+        this._showError(this.errorRequiredValue)
       }
       return
     }
@@ -43,7 +44,7 @@ export default class extends Controller {
       const data = await resp.json()
 
       if (!resp.ok) {
-        this._showError(data.error || "Failed to add readonly path.")
+        this._showError(data.error || this.addFailedMessageValue)
         return
       }
 
@@ -57,7 +58,7 @@ export default class extends Controller {
       this._hideEmptyState()
       showFlash("notice", this.saveSuccessValue)
     } catch {
-      this._showError("Network error. Please try again.")
+      this._showError(this.networkErrorMessageValue)
     }
   }
 

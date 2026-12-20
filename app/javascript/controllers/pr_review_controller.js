@@ -19,7 +19,8 @@ export default class extends Controller {
     placeholder: String,
     submitLabel: String,
     cancelLabel: String,
-    mentionUrl: String    // mention_candidates endpoint for the @mention autocomplete
+    mentionUrl: String,   // mention_candidates endpoint for the @mention autocomplete
+    postFailedMessage: String
   }
 
   connect() {
@@ -195,14 +196,14 @@ export default class extends Controller {
       const json = await resp.json().catch(() => ({}))
 
       if (!resp.ok || json.error) {
-        showFlash("alert", Array.isArray(json.error) ? json.error.join(", ") : (json.error || "Failed to post comment."))
+        showFlash("alert", Array.isArray(json.error) ? json.error.join(", ") : (json.error || this.postFailedMessageValue))
         return
       }
 
       formRow.remove()
       if (json.thread_html) this._insertThread(json.thread_html, row)
     } catch {
-      showFlash("alert", "Failed to post comment.")
+      showFlash("alert", this.postFailedMessageValue)
     }
   }
 

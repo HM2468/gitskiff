@@ -4,12 +4,13 @@
 <%= turbo_frame_tag 'kb_content' do %>
   <div class="mx-auto w-full max-w-6xl px-8 pt-4 pb-6"
        data-controller="kb-doc-edit"
+       data-kb-doc-edit-save-failed-message-value="<%= t('common.errors.save_failed') %>"
        data-kb-doc-edit-lock-version-value="<%= @lock_version %>"
        data-kb-doc-edit-url-value="<%= team_kb_doc_path(team_path, @entry.id) %>"
        data-kb-doc-edit-show-url-value="<%= team_kb_doc_path(team_path, @entry.id) %>">
     <%# Same ground as the rendered document (_doc): the list surfaces' theme-following color %>
     <div class="rounded-lg border border-(--app-panel-border) list-surface p-6">
-      <h1 class="mb-4 min-w-0 truncate page-title"><%= @entry.name %></h1>
+      <h1 class="mb-4 min-w-0 truncate page-title" title="<%= @entry.name %>"><%= @entry.name %></h1>
 
       <% if @draft_restored %>
         <%= render 'shared/info_banner', message: t('knowledge_base.editor.draft_restored'), extra_class: 'mb-4' %>

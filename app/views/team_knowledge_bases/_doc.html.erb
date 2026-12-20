@@ -38,6 +38,7 @@
     <div class="mb-4"
          <% if @can_edit %>
            data-controller="ticket-edit"
+           data-ticket-edit-save-failed-message-value="<%= t('common.errors.save_changes_failed') %>"
            data-ticket-edit-url-value="<%= team_kb_entry_path(team_path, @entry.id) %>"
            data-ticket-edit-method-value="patch" data-ticket-edit-param-value="" data-ticket-edit-title-field-value="name"
          <% end %>>

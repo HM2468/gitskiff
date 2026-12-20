@@ -6,7 +6,7 @@ import { showFlash } from "flash"
 // sprint_id (blank clears the assignment). Label/selection updates are
 // handled by the shared controller.
 export default class extends Controller {
-  static values = { url: String }
+  static values = { url: String, failedMessage: String }
 
   async select(event) {
     const sprintId = event.detail.id || ""
@@ -27,7 +27,7 @@ export default class extends Controller {
     const data = await resp.json().catch(() => ({}))
 
     if (!resp.ok) {
-      showFlash("alert", data.error || "Failed to update ticket sprint.")
+      showFlash("alert", data.error || this.failedMessageValue)
       return
     }
 

@@ -10,7 +10,7 @@ import { showFlash } from "flash"
 // resulting id set).
 export default class extends Controller {
   static targets = ["assigneeLabel", "assigneeMenu", "collaboratorLabel", "collaboratorMenu"]
-  static values  = { assigneeUrl: String, collaboratorsUrl: String }
+  static values  = { assigneeUrl: String, collaboratorsUrl: String, failedMessage: String }
 
   static instanceCount = 0
   static instances = new Map()
@@ -175,7 +175,7 @@ export default class extends Controller {
     const data = await resp.json().catch(() => ({}))
 
     if (!resp.ok) {
-      showFlash("alert", data.error || "Failed to update ticket.")
+      showFlash("alert", data.error || this.failedMessageValue)
       return null
     }
 

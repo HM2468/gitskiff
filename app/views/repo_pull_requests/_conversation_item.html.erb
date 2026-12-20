@@ -22,6 +22,7 @@
   <div class="border border-(--app-panel-border) rounded-lg overflow-hidden list-surface"
        data-pr-note-thread
        data-controller="pr-resolve-thread"
+       data-pr-resolve-thread-failed-message-value="<%= t('common.errors.action_failed') %>"
        data-pr-resolve-thread-resolved-value="<%= item[:resolved_state] ? 'true' : 'false' %>"
        data-pr-resolve-thread-resolve-url-value="<%= repo_resolve_diff_position_path(ns, rp, id: item[:diff_position_id]) %>"
        data-pr-resolve-thread-unresolve-url-value="<%= repo_unresolve_diff_position_path(ns, rp, id: item[:diff_position_id]) %>"
@@ -32,7 +33,7 @@
         <span data-pr-resolve-thread-target="collapseIcon" class="inline-block transition-transform"><%= remix_icon(:chevron_down, extra_class: 'text-sm') %></span>
       </button>
       <%= remix_icon(:file_diff, extra_class: 'text-sm') %>
-      <span class="font-mono truncate"><%= item.dig(:position, :new_path) || item.dig(:position, :old_path) %></span>
+      <span class="font-mono truncate" title="<%= item.dig(:position, :new_path) || item.dig(:position, :old_path) %>"><%= item.dig(:position, :new_path) || item.dig(:position, :old_path) %></span>
       <% if (line = item.dig(:position, :new_line) || item.dig(:position, :old_line)) %>
         <span class="text-gray-400">:<%= line %></span>
       <% end %>

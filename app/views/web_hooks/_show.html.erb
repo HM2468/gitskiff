@@ -18,6 +18,7 @@
       the shared ticket-edit UX. Spans the full width like the cards below;
       the URL shares its padding so the text lines up. %>
   <div data-controller="ticket-edit" data-ticket-edit-url-value="<%= update_url %>"
+       data-ticket-edit-save-failed-message-value="<%= t('common.errors.save_changes_failed') %>"
        data-ticket-edit-param-value="web_hook" data-ticket-edit-method-value="patch">
     <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle"
          class="cursor-text rounded-md border border-transparent px-3 py-1 hover:bg-gray-100">

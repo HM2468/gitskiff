@@ -8,7 +8,7 @@ let ticketStateInstanceCount = 0
 
 export default class extends Controller {
   static targets = ["label", "dot"]
-  static values  = { url: String }
+  static values  = { url: String, failedMessage: String }
 
   connect() {
     // Assign unique ID to this instance. Portal mode moves the menu to
@@ -62,7 +62,7 @@ export default class extends Controller {
     const data = await resp.json().catch(() => ({}))
 
     if (!resp.ok) {
-      showFlash("alert", data.error || "Failed to update ticket state.")
+      showFlash("alert", data.error || this.failedMessageValue)
       return
     }
 
@@ -101,7 +101,7 @@ export default class extends Controller {
     const data = await resp.json().catch(() => ({}))
 
     if (!resp.ok) {
-      showFlash("alert", data.error || "Failed to update ticket state.")
+      showFlash("alert", data.error || this.failedMessageValue)
       return
     }
 

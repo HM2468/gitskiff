@@ -10,7 +10,7 @@ import { showFlash } from "flash"
 // server cascades replies via dependent: :destroy.
 export default class extends Controller {
   static targets = ["body", "form", "input"]
-  static values = { url: String, root: Boolean, confirm: String }
+  static values = { url: String, root: Boolean, confirm: String, updateFailedMessage: String, deleteFailedMessage: String }
 
   startEdit() {
     this.bodyTarget.classList.add("hidden")
@@ -42,14 +42,14 @@ export default class extends Controller {
       const data = await resp.json().catch(() => ({}))
 
       if (!resp.ok || data.error) {
-        showFlash("alert", Array.isArray(data.error) ? data.error.join(", ") : (data.error || "Failed to update comment."))
+        showFlash("alert", Array.isArray(data.error) ? data.error.join(", ") : (data.error || this.updateFailedMessageValue))
         return
       }
 
       this.bodyTarget.innerHTML = data.data?.note_html || ""
       this.cancelEdit()
     } catch {
-      showFlash("alert", "Failed to update comment.")
+      showFlash("alert", this.updateFailedMessageValue)
     }
   }
 
@@ -59,7 +59,7 @@ export default class extends Controller {
     try {
       const resp = await fetch(this.urlValue, { method: "DELETE", headers: this.#headers() })
       if (!resp.ok) {
-        showFlash("alert", "Failed to delete comment.")
+        showFlash("alert", this.deleteFailedMessageValue)
         return
       }
 
@@ -72,7 +72,7 @@ export default class extends Controller {
       const removable = this.rootValue ? (this.element.closest("[data-pr-note-thread]") || this.element) : this.element
       removable.remove()
     } catch {
-      showFlash("alert", "Failed to delete comment.")
+      showFlash("alert", this.deleteFailedMessageValue)
     }
   }
 

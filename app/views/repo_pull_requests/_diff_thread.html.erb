@@ -12,6 +12,7 @@
      data-new-line="<%= item.dig(:position, :new_line) %>"
      data-old-line="<%= item.dig(:position, :old_line) %>"
      data-controller="pr-resolve-thread"
+     data-pr-resolve-thread-failed-message-value="<%= t('common.errors.action_failed') %>"
      data-pr-resolve-thread-resolved-value="<%= item[:resolved_state] ? 'true' : 'false' %>"
      data-pr-resolve-thread-resolve-url-value="<%= repo_resolve_diff_position_path(ns, rp, id: item[:diff_position_id]) %>"
      data-pr-resolve-thread-unresolve-url-value="<%= repo_unresolve_diff_position_path(ns, rp, id: item[:diff_position_id]) %>"

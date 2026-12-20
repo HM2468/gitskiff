@@ -67,13 +67,13 @@ export default class extends Controller {
     fetch(url, { headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" } })
       .then(r => r.json())
       .then(calendar => this.renderHeatmap(calendar))
-      .catch(() => { this.heatmapTarget.innerHTML = `<span class="text-red-400">Failed to load</span>` })
+      .catch(() => { this.heatmapTarget.innerHTML = `<span class="text-red-400">${this.esc(this.i18n.load_failed ?? "")}</span>` })
   }
 
   renderHeatmap({ from, to, timezone, contributions }) {
     this.timezone = timezone
     if (!from || !to) {
-      this.heatmapTarget.innerHTML = `<p class="text-gray-400 text-sm">${this.esc(this.i18n.no_contributions ?? "No contributions")}</p>`
+      this.heatmapTarget.innerHTML = `<p class="text-gray-400 text-sm">${this.esc(this.i18n.no_contributions ?? "")}</p>`
       return
     }
     this.year = Number(to.slice(0, 4))
@@ -289,7 +289,7 @@ export default class extends Controller {
         }
       })
       .catch(() => {
-        if (replace) this.eventsTarget.innerHTML = `<p class="text-red-400 text-sm text-center py-8">Failed to load activity</p>`
+        if (replace) this.eventsTarget.innerHTML = `<p class="text-red-400 text-sm text-center py-8">${this.esc(this.i18n.activity_load_failed ?? "")}</p>`
       })
   }
 

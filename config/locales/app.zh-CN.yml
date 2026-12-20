@@ -528,18 +528,43 @@ zh-CN:
     change_avatar: 更换头像
     clear_member_filter: 清除%{filter}筛选
     clear_search: 清除搜索
+    close: 关闭
     confirm: 确认
     copied: 已复制
     copy: 复制
     created_by_me: 我创建的
     date_range:
       all_time: 全部时间
+      clear: 清除日期
     delete: 删除
     edit: 编辑
     edit_description: 编辑描述
     edit_title: 编辑标题
     empty_state:
       default_title: 暂无数据
+    errors:
+      action_failed: 操作失败。
+      activity_load_failed: 加载动态失败
+      comment_delete_failed: 删除评论失败。
+      comment_post_failed: 发表评论失败。
+      comment_update_failed: 更新评论失败。
+      create_failed: 创建失败
+      diff_load_failed: 加载差异失败。
+      field_update_failed: 更新工作项字段失败。
+      move_tickets_failed: 移动工作项失败。
+      namespaces_load_failed: 加载命名空间失败。
+      network_error: 网络错误，请重试。
+      preview_failed: 预览失败
+      readonly_path_add_failed: 添加只读路径失败。
+      reply_post_failed: 发表回复失败。
+      review_submit_failed: 提交评审失败。
+      save_changes_failed: 保存更改失败。
+      save_failed: 保存失败。
+      sprint_edit_failed: 更新迭代失败。
+      sprint_update_failed: 更新工作项迭代失败。
+      state_update_failed: 更新工作项状态失败。
+      ticket_priority_update_failed: 更新工作项优先级失败。
+      ticket_update_failed: 更新工作项失败。
     filter_files: 筛选文件…
     filter_titles:
       owner: 所有者
@@ -583,6 +608,7 @@ zh-CN:
       search_placeholder: 搜索迭代…
     uploader:
       hint: 将文件拖放到此处或点击上传
+      remove: 移除文件
     user_dropdown:
       loading: 正在加载用户...
       no_results: 未找到用户。
@@ -2349,7 +2375,6 @@ zh-CN:
         visibility_current_private: 该仓库当前为私有状态。
         visibility_current_public: 该仓库当前为公开状态。
         visibility_modal_title: 修改仓库可见性
-        visibility_save: 保存
         visibility_success: 仓库可见性已更新。
         visibility_title: 修改仓库可见性
       deploy_keys:
@@ -2358,13 +2383,18 @@ zh-CN:
         delete_confirm: 移除该部署密钥？
         description: 部署密钥是 SSH 密钥，无需用户账号即可授予对该仓库的只读（或读写）访问权限。
         empty: 暂未配置部署密钥。
+        enable_write_access: 开启写入权限
         enabled: 可写
         enabled_label: 允许写入
         errors:
+          add_failed: 添加部署密钥失败。
           duplicate: 该密钥已被添加。
+          required: 标题和公钥为必填项。
         key_label: 公钥
         key_placeholder: 以 ssh-rsa、ssh-ed25519、ecdsa-sha2-nistp256 等开头
         read_only: 只读
+        remove_key: 移除部署密钥
+        switch_to_read_only: 切换为只读
         title: 部署密钥
         title_label: 标题
         title_placeholder: 例如：CI 服务器

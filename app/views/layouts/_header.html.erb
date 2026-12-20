@@ -37,6 +37,7 @@
          tab_label = t("common.namespace_sidebar.#{kind}.#{@sidebar_tab}", default: nil) if @sidebar_tab.present? %>
       <div class="gs-header-identity relative min-w-0"
            data-controller="dropdown namespace-switcher"
+           data-namespace-switcher-i18n-load-failed-value="<%= t('common.errors.namespaces_load_failed') %>"
            data-dropdown-portal-value="true"
            data-dropdown-dir-value="7:30"
            data-namespace-switcher-url-value="<%= namespaces_list_path(current: namespace_path) %>"
@@ -46,7 +47,7 @@
                 aria-expanded="false" aria-controls="header-namespace-list"
                 aria-label="<%= t('layouts.header.switch_namespace', name: subject&.name.presence || namespace_path) %>">
           <%= render 'layouts/header_namespace_avatar', subject: subject if subject %>
-          <span class="gs-header-path-label max-w-[min(10rem,22vw)] truncate"><%= subject&.name.presence || namespace_path %></span>
+          <span class="gs-header-path-label max-w-[min(10rem,22vw)] truncate" title="<%= subject&.name.presence || namespace_path %>"><%= subject&.name.presence || namespace_path %></span>
           <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret shrink-0', aria: { hidden: true }) %>
         </button>
         <%# Same width as the recent-navigation menu; the search box stays put
@@ -69,7 +70,7 @@
       <% if !_header_repo && tab_label.present? && !content_for?(:header_sidebar_label) %>
         <div class="gs-header-context gs-header-path-label flex min-w-0 items-center gap-2">
           <%= remix_icon(:breadcrumb_separator, extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
-          <span class="truncate"><%= tab_label %></span>
+          <span class="truncate" title="<%= tab_label %>"><%= tab_label %></span>
         </div>
       <% end %>
     <% end %>
@@ -89,9 +90,9 @@
           <%= remix_icon(:breadcrumb_separator,
                 extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
           <% if path.present? %>
-            <%= link_to label, path, class: 'truncate hover:text-(--app-header-link-hover) hover:underline' %>
+            <%= link_to label, path, class: 'truncate hover:text-(--app-header-link-hover) hover:underline', title: label %>
           <% else %>
-            <span class="truncate"><%= label %></span>
+            <span class="truncate" title="<%= label %>"><%= label %></span>
           <% end %>
         <% end %>
       </div>

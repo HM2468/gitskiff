@@ -9,7 +9,7 @@ import { showFlash } from "flash"
 // again for that head (which the server compares once more).
 export default class extends Controller {
   static targets = ["dialog", "event", "submit", "staleDialog", "staleMessage", "staleCompare"]
-  static values = { url: String, headSha: String, compareUrl: String }
+  static values = { url: String, headSha: String, compareUrl: String, submitFailedMessage: String }
 
   #body() {
     return this.element.querySelector('textarea[name="review[body]"]')?.value?.trim() || ""
@@ -70,14 +70,14 @@ export default class extends Controller {
         return
       }
       if (!resp.ok || data.status === false) {
-        showFlash("alert", data.message || "Failed to submit review.")
+        showFlash("alert", data.message || this.submitFailedMessageValue)
         this.submitTarget.disabled = false
         return
       }
 
       window.location.reload()
     } catch {
-      showFlash("alert", "Failed to submit review.")
+      showFlash("alert", this.submitFailedMessageValue)
       this.submitTarget.disabled = false
     }
   }

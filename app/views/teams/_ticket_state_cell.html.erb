@@ -4,13 +4,14 @@
       ticket    - the Ticket record
 %>
 <div class="relative" data-controller="dropdown ticket-state" data-dropdown-portal-value="true" data-dropdown-dir-value="6"
-     data-ticket-state-url-value="<%= ticket_route(:update, ticket) %>">
+     data-ticket-state-url-value="<%= ticket_route(:update, ticket) %>"
+     data-ticket-state-failed-message-value="<%= t('common.errors.state_update_failed') %>">
   <button type="button"
           class="w-full flex items-center px-3 py-3 text-left group"
           data-action="click->dropdown#toggle">
     <span class="w-full flex items-center gap-2 min-w-0 glass-card group-hover:bg-(--app-header-hover-bg) px-2 py-1">
       <span class="h-5 w-5 rounded-full flex-shrink-0" data-ticket-state-target="dot" style="background-color: <%= ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>
-      <span class="truncate flex-1" data-ticket-state-target="label"><%= ticket.ticket_state&.display_title %></span>
+      <span class="truncate flex-1" title="<%= ticket.ticket_state&.display_title %>" data-ticket-state-target="label"><%= ticket.ticket_state&.display_title %></span>
       <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
     </span>
   </button>

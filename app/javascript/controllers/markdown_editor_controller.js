@@ -58,7 +58,7 @@ const editorTheme = EditorView.theme({
 export default class extends Controller {
   static targets = ["input", "editorMount", "writeTab", "previewTab", "previewPane"]
   // mentionUrl: the target's mention_candidates endpoint; set only on comment editors
-  static values  = { content: String, previewUrl: String, uploadUrl: String, mentionUrl: String }
+  static values  = { content: String, previewUrl: String, uploadUrl: String, mentionUrl: String, previewFailedMessage: String }
 
   connect() {
     this.inputTarget.style.display = "none"
@@ -139,7 +139,7 @@ export default class extends Controller {
       this.previewPaneTarget.innerHTML = html
     } catch {
       if (request.signal.aborted || this._previewRequest !== request || !this.element.isConnected) return
-      this.previewPaneTarget.innerHTML = '<span class="text-red-500 text-sm">Preview failed</span>'
+      this.previewPaneTarget.innerHTML = `<span class="text-red-500 text-sm">${this.previewFailedMessageValue}</span>`
     }
   }
 

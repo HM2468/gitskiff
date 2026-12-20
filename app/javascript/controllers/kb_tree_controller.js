@@ -629,7 +629,7 @@ export default class extends Controller {
     })
     const data = await resp.json().catch(() => ({}))
     if (!resp.ok) {
-      showFlash("alert", data.error || "Operation failed.")
+      showFlash("alert", data.error || this._t("operation_failed"))
       return null
     }
     return data

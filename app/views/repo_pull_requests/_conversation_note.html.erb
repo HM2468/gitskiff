@@ -10,6 +10,8 @@
     <div class="group"
          <% if can_act %>
          data-controller="pr-note"
+         data-pr-note-update-failed-message-value="<%= t('common.errors.comment_update_failed') %>"
+         data-pr-note-delete-failed-message-value="<%= t('common.errors.comment_delete_failed') %>"
          data-pr-note-url-value="<%= note[:update_path] %>"
          data-pr-note-root-value="true"
          data-pr-note-confirm-value="<%= t('repos.pull_requests.show.confirm_delete_comment') %>"
@@ -41,6 +43,8 @@
            id="note_<%= reply[:id] %>"
            <% if reply_can_act %>
            data-controller="pr-note"
+           data-pr-note-update-failed-message-value="<%= t('common.errors.comment_update_failed') %>"
+           data-pr-note-delete-failed-message-value="<%= t('common.errors.comment_delete_failed') %>"
            data-pr-note-url-value="<%= reply[:update_path] %>"
            data-pr-note-root-value="false"
            data-pr-note-confirm-value="<%= t('repos.pull_requests.show.confirm_delete_comment') %>"

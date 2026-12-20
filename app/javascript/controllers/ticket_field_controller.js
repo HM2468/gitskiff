@@ -9,7 +9,7 @@ import { showFlash } from "flash"
 // triggers an immediate PUT of just this field's value, mirroring the
 // inline state/assignee/collaborator pickers elsewhere on the page.
 export default class extends Controller {
-  static values = { url: String, fieldId: String }
+  static values = { url: String, fieldId: String, failedMessage: String }
 
   async save(event) {
     const input = event.target
@@ -35,7 +35,7 @@ export default class extends Controller {
     const data = await resp.json().catch(() => ({}))
 
     if (!resp.ok) {
-      showFlash("alert", data.error || "Failed to update ticket field.")
+      showFlash("alert", data.error || this.failedMessageValue)
       return
     }
 

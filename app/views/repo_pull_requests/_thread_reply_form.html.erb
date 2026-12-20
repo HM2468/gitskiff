@@ -2,6 +2,7 @@
 <% ns, rp = params[:namespace], params[:repo_path] %>
 <div class="border-t border-gray-100 px-4 py-3 flex items-start gap-2.5"
      data-controller="pr-thread-reply"
+     data-pr-thread-reply-post-failed-message-value="<%= t('common.errors.reply_post_failed') %>"
      data-pr-thread-reply-url-value="<%= repo_comments_path(ns, rp) %>"
      data-pr-thread-reply-target-id-value="<%= @pull_request.id %>"
      data-pr-thread-reply-reply-id-value="<%= reply_to_id %>">

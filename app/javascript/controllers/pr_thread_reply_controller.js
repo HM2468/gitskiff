@@ -8,7 +8,7 @@ import { showFlash } from "flash"
 // page reload needed.
 export default class extends Controller {
   static targets = ["input", "actions"]
-  static values = { url: String, targetId: Number, replyId: Number }
+  static values = { url: String, targetId: Number, replyId: Number, postFailedMessage: String }
 
   autoResize() {
     const el = this.inputTarget
@@ -49,7 +49,7 @@ export default class extends Controller {
       const data = await resp.json().catch(() => ({}))
 
       if (!resp.ok || data.error) {
-        showFlash("alert", Array.isArray(data.error) ? data.error.join(", ") : (data.error || "Failed to post reply."))
+        showFlash("alert", Array.isArray(data.error) ? data.error.join(", ") : (data.error || this.postFailedMessageValue))
         return
       }
 
@@ -58,7 +58,7 @@ export default class extends Controller {
       }
       this.cancel()
     } catch {
-      showFlash("alert", "Failed to post reply.")
+      showFlash("alert", this.postFailedMessageValue)
     }
   }
 }

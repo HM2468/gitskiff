@@ -6,7 +6,7 @@ import { showFlash } from "flash"
 // (conversation HTML is produced server-side by ConversationService).
 export default class extends Controller {
   static targets = ["submit"]
-  static values = { url: String, targetId: Number }
+  static values = { url: String, targetId: Number, postFailedMessage: String }
 
   connect() {
     this.refreshSubmitState()
@@ -47,13 +47,13 @@ export default class extends Controller {
       const data = await resp.json().catch(() => ({}))
 
       if (!resp.ok || data.error) {
-        showFlash("alert", Array.isArray(data.error) ? data.error.join(", ") : (data.error || "Failed to post comment."))
+        showFlash("alert", Array.isArray(data.error) ? data.error.join(", ") : (data.error || this.postFailedMessageValue))
         return
       }
 
       window.location.reload()
     } catch {
-      showFlash("alert", "Failed to post comment.")
+      showFlash("alert", this.postFailedMessageValue)
     }
   }
 }

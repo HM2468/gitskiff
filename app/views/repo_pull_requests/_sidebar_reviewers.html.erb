@@ -42,11 +42,12 @@
             <% if standing %>title="<%= t('repos.pull_requests.show.sidebar.reviewed_at', sha: standing.short_head_sha) %>"<% end %>
             <% if can_dismiss %>
             data-controller="pr-review-action"
+            data-pr-review-action-failed-message-value="<%= t('common.errors.action_failed') %>"
             data-pr-review-action-dismiss-url-value="<%= repo_pull_request_review_dismiss_path(ns, rp, iid: @pull_request.iid) %>"
             data-pr-review-action-target-id-value="<%= reviewer.user_id %>"
             <% end %>>
           <%= render 'shared/avatar', subject: reviewer.user, size: :xs, link: false %>
-          <span class="text-gray-700 truncate"><%= reviewer.user&.name %></span>
+          <span class="text-gray-700 truncate" title="<%= reviewer.user&.name %>"><%= reviewer.user&.name %></span>
           <span class="ml-auto flex items-center gap-1">
             <% if can_dismiss %>
               <button type="button"

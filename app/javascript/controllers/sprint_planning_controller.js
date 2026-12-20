@@ -8,7 +8,7 @@ import { showFlash } from "flash"
 // filters/pagination state survives.
 export default class extends Controller {
   static targets = ["backlog", "sprintList", "sprintGroup", "sprintSelect"]
-  static values  = { moveUrl: String, canMove: Boolean }
+  static values  = { moveUrl: String, canMove: Boolean, moveFailedMessage: String }
 
   initialize() {
     this.sortables = new Map()
@@ -126,7 +126,7 @@ export default class extends Controller {
 
     const data = await resp.json().catch(() => ({}))
     if (!resp.ok) {
-      showFlash("alert", data.error || "Failed to move tickets.")
+      showFlash("alert", data.error || this.moveFailedMessageValue)
       return null
     }
     return data

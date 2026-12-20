@@ -6,7 +6,8 @@ export default class extends Controller {
     url: String,
     savedTemplate: String,
     enabledTemplate: String,
-    disabledTemplate: String
+    disabledTemplate: String,
+    networkErrorMessage: String
   }
 
   toggleSection(event) {
@@ -57,7 +58,7 @@ export default class extends Controller {
         showFlash("alert", data.error)
       }
     } catch {
-      showFlash("alert", "Network error. Please try again.")
+      showFlash("alert", this.networkErrorMessageValue)
     }
   }
 

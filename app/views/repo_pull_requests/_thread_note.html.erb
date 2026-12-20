@@ -10,6 +10,8 @@
 <div class="border-t border-(--app-list-divider) px-4 py-3 flex items-start gap-2.5 group" id="note_<%= note[:id] %>"
      <% if can_act %>
      data-controller="pr-note"
+     data-pr-note-update-failed-message-value="<%= t('common.errors.comment_update_failed') %>"
+     data-pr-note-delete-failed-message-value="<%= t('common.errors.comment_delete_failed') %>"
      data-pr-note-url-value="<%= note[:update_path] %>"
      data-pr-note-root-value="<%= note[:root_node] ? 'true' : 'false' %>"
      data-pr-note-confirm-value="<%= t('repos.pull_requests.show.confirm_delete_comment') %>"

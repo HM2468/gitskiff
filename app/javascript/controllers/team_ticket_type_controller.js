@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
+import { showFlash } from "flash"
 
 export default class extends Controller {
   static targets = ["dialog", "form", "row", "rows", "template", "fieldsDialog", "fieldsTitle", "fieldsBody", "typeDialogTitle", "typeDialogHint", "typeDialogSubmit", "identKeyInput", "identKeyCount"]
-  static values = { urlTemplate: String }
+  static values = { urlTemplate: String, saveFailedMessage: String }
 
   connect() {
     this.positionDialog = this.positionDialog.bind(this)
@@ -208,7 +209,7 @@ export default class extends Controller {
       if (!resp.ok || data.error) {
         submitBtn.disabled = false
         submitBtn.innerHTML = original
-        alert(data.error || "Save failed")
+        showFlash("alert", data.error || this.saveFailedMessageValue)
         return
       }
 
@@ -217,7 +218,7 @@ export default class extends Controller {
     } catch {
       submitBtn.disabled = false
       submitBtn.innerHTML = original
-      alert("Save failed")
+      showFlash("alert", this.saveFailedMessageValue)
     }
   }
 

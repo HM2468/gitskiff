@@ -17,7 +17,8 @@ export default class extends Controller {
     unresolveUrl: String,
     // e.g. "Resolved by %{name}" — %{name} is swapped in client-side once we
     // know who just resolved it (see #applyState).
-    resolvedByTemplate: String
+    resolvedByTemplate: String,
+    failedMessage: String
   }
 
   // Re-synced on every connect (not just on first render) because Turbo
@@ -51,14 +52,14 @@ export default class extends Controller {
       const data = await resp.json().catch(() => ({}))
 
       if (!resp.ok) {
-        showFlash("alert", data.message || "Action failed.")
+        showFlash("alert", data.message || this.failedMessageValue)
         button.disabled = false
         return
       }
 
       this.#applyState(data.resolved_state, data.resolved_user)
     } catch {
-      showFlash("alert", "Action failed.")
+      showFlash("alert", this.failedMessageValue)
       button.disabled = false
     }
   }

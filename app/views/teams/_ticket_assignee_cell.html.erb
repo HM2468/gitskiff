@@ -5,6 +5,7 @@
 %>
 <% can_edit_members = can?(current_user, :modify_ticket, ticket) %>
 <div data-controller="ticket-members"
+     data-ticket-members-failed-message-value="<%= t('common.errors.ticket_update_failed') %>"
      data-ticket-members-assignee-url-value="<%= ticket_route(:update_assignee, ticket) %>">
   <% if can_edit_members %>
     <div class="relative" data-controller="dropdown" data-dropdown-portal-value="true" data-dropdown-dir-value="4:30">

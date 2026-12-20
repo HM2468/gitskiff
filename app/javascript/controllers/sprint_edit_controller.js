@@ -16,7 +16,7 @@ const PENDING_FLASH_KEY = "gs-sprint-edit-pending-flash"
 // the editor opened closes without a request.
 export default class extends Controller {
   static targets = ["descriptionView", "descriptionEdit"]
-  static values = { url: String }
+  static values = { url: String, failedMessage: String }
 
   connect() {
     const pending = sessionStorage.getItem(PENDING_FLASH_KEY)
@@ -85,7 +85,7 @@ export default class extends Controller {
       this._stashFlash(resp.ok ? "notice" : "alert", resp.ok ? data.message : data.error)
       window.location.reload()
     } catch {
-      this._stashFlash("alert", "Failed to update sprint.")
+      this._stashFlash("alert", this.failedMessageValue)
       window.location.reload()
     }
   }

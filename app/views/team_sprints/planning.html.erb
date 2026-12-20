@@ -2,8 +2,9 @@
 <% content_for :sidebar_tab, 'sprints' %>
 <% team_path = @team.complete_path.presence || @team.path %>
 
-<main class="mx-auto w-full max-w-[110rem] px-6 lg:px-8 py-6"
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6"
       data-controller="sprint-planning"
+      data-sprint-planning-move-failed-message-value="<%= t('common.errors.move_tickets_failed') %>"
       data-sprint-planning-move-url-value="<%= move_tickets_team_sprints_path(team_path) %>"
       data-sprint-planning-can-move-value="<%= @can_move %>">
   <%# Both panes stretch to the bottom of the viewport regardless of row

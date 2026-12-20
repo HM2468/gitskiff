@@ -2,7 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["titleInput", "keyInput", "enabledInput", "errorMsg", "list", "emptyState"]
-  static values  = { createUrl: String, deletePrefix: String, togglePrefix: String }
+  static values  = { createUrl: String, deletePrefix: String, togglePrefix: String,
+    requiredMessage: String, addFailedMessage: String,
+    enabledLabel: String, readOnlyLabel: String, addedAtLabel: String,
+    switchToReadOnlyLabel: String, enableWriteAccessLabel: String, removeKeyLabel: String }
 
   async add() {
     this._clearError()
@@ -11,7 +14,7 @@ export default class extends Controller {
     const enabled = this.enabledInputTarget.checked
 
     if (!title || !key) {
-      this._showError("Title and public key are required.")
+      this._showError(this.requiredMessageValue)
       return
     }
 
@@ -24,7 +27,7 @@ export default class extends Controller {
     const data = await resp.json()
 
     if (!resp.ok) {
-      this._showError(data.error || "Failed to add deploy key.")
+      this._showError(data.error || this.addFailedMessageValue)
       return
     }
 
@@ -66,10 +69,10 @@ export default class extends Controller {
     const badge = row?.querySelector("[data-badge]") || row?.querySelector("span.rounded-full")
     if (badge) {
       if (data.enabled) {
-        badge.textContent = "Write enabled"
+        badge.textContent = this.enabledLabelValue
         badge.className = badge.className.replace("bg-gray-100 text-gray-500", "bg-green-100 text-green-700")
       } else {
-        badge.textContent = "Read only"
+        badge.textContent = this.readOnlyLabelValue
         badge.className = badge.className.replace("bg-green-100 text-green-700", "bg-gray-100 text-gray-500")
       }
     }
@@ -78,8 +81,9 @@ export default class extends Controller {
 
   _insertItem(item) {
     const enabledClass  = item.enabled ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
-    const enabledLabel  = item.enabled ? "Write enabled" : "Read only"
+    const enabledLabel  = item.enabled ? this.enabledLabelValue : this.readOnlyLabelValue
     const lockIcon      = item.enabled ? "ri-lock-line" : "ri-lock-unlock-line"
+    const addedAtLabel  = this.addedAtLabelValue
 
     // Ensure list container exists
     let container = this.listTarget.querySelector(".border.border-gray-200.rounded-lg")
@@ -103,20 +107,24 @@ export default class extends Controller {
           </span>
         </div>
         <code class="text-xs text-gray-500 break-all">${this._esc(item.fingerprint)}</code>
-        <p class="text-xs text-gray-400 mt-0.5">Added: <time datetime="${this._esc(item.created_at)}" data-controller="local-time" data-local-time-format-value="date">${this._esc(item.created_at)}</time></p>
+        <p class="text-xs text-gray-400 mt-0.5">${this._esc(addedAtLabel)}: <time datetime="${this._esc(item.created_at)}" data-controller="local-time" data-local-time-format-value="date">${this._esc(item.created_at)}</time></p>
       </div>
       <div class="flex items-center gap-2 flex-shrink-0">
         <button type="button"
                 data-action="click->deploy-keys#toggleEnabled"
                 data-ref-id="${item.id}"
                 data-enabled="${item.enabled}"
-                class="btn-icon btn-icon-sm btn-icon-outline">
+                class="btn-icon btn-icon-sm btn-icon-outline"
+                title="${this._esc(item.enabled ? this.switchToReadOnlyLabelValue : this.enableWriteAccessLabelValue)}"
+                aria-label="${this._esc(item.enabled ? this.switchToReadOnlyLabelValue : this.enableWriteAccessLabelValue)}">
           <i class="${lockIcon}"></i>
         </button>
         <button type="button"
                 data-action="click->deploy-keys#remove"
                 data-ref-id="${item.id}"
-                class="btn-icon btn-icon-sm btn-icon-ghost btn-icon-hover-danger">
+                class="btn-icon btn-icon-sm btn-icon-ghost btn-icon-hover-danger"
+                title="${this._esc(this.removeKeyLabelValue)}"
+                aria-label="${this._esc(this.removeKeyLabelValue)}">
           <i class="ri-delete-bin-line"></i>
         </button>
       </div>

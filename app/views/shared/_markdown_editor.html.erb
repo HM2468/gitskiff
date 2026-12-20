@@ -11,6 +11,7 @@
 <div class="markdown-editor"
      <% if local_assigns[:min_height].present? %>style="--md-editor-min-height: <%= local_assigns[:min_height] %>"<% end %>
      data-controller="markdown-editor"
+     data-markdown-editor-preview-failed-message-value="<%= t('common.errors.preview_failed') %>"
      data-markdown-editor-content-value="<%= h(content.to_s) %>"
      data-markdown-editor-preview-url-value="<%= markdown_preview_path %>"
      data-markdown-editor-upload-url-value="<%= markdown_assets_path %>"

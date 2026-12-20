@@ -12,6 +12,7 @@
       </div>
 
       <div data-controller="push-rules"
+           data-push-rules-network-error-message-value="<%= t('common.errors.network_error') %>"
            data-push-rules-url-value="<%= repo_settings_update_push_rules_path(params[:namespace], params[:repo_path]) %>"
            data-push-rules-saved-template-value="<%= t('repos.settings.push_rules.rule_saved_flash', rule: '%{rule}') %>"
            data-push-rules-enabled-template-value="<%= t('repos.settings.push_rules.rule_enabled_flash', rule: '%{rule}') %>"

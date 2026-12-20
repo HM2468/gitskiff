@@ -25,7 +25,8 @@ export default class extends Controller {
     method: { type: String, default: "put" },
     titleField: { type: String, default: "title" },
     // model attribute that stores the description (ticket: description, PR: body)
-    descriptionField: { type: String, default: "description" }
+    descriptionField: { type: String, default: "description" },
+    saveFailedMessage: String
   }
 
   connect() {
@@ -157,7 +158,7 @@ export default class extends Controller {
       const data = await resp.json().catch(() => ({}))
 
       if (!resp.ok) {
-        showFlash("alert", data.error || "Failed to save changes.")
+        showFlash("alert", data.error || this.saveFailedMessageValue)
         return
       }
 
@@ -167,7 +168,7 @@ export default class extends Controller {
       if (data.message) sessionStorage.setItem(PENDING_FLASH_KEY, data.message)
       window.location.reload()
     } catch {
-      showFlash("alert", "Failed to save changes.")
+      showFlash("alert", this.saveFailedMessageValue)
     }
   }
 }

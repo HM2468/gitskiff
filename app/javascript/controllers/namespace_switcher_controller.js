@@ -13,7 +13,8 @@ export default class extends Controller {
   static targets = ["list", "search"]
   static values  = {
     url:           { type: String, default: "" },
-    i18nNoResults: { type: String, default: "" }
+    i18nNoResults: { type: String, default: "" },
+    i18nLoadFailed: { type: String, default: "" }
   }
 
   connect() {
@@ -81,7 +82,7 @@ export default class extends Controller {
       // A query typed while the list was loading narrows it now
       this.filter(this._searchEl.value)
     } catch (error) {
-      this._listEl.innerHTML = '<div class="px-3 py-2 text-xs text-red-500">Failed to load namespaces.</div>'
+      this._listEl.innerHTML = `<div class="px-3 py-2 text-xs text-red-500">${this.i18nLoadFailedValue}</div>`
       console.error(error)
     } finally {
       this._loading = false

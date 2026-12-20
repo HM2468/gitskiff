@@ -78,8 +78,8 @@ Turbo.config.forms.confirm = (message) => {
 
     const meta = document.querySelector('meta[name="confirm-labels"]')
     const labels = meta ? JSON.parse(meta.content) : {}
-    dialog.querySelector("#gs-confirm-cancel").textContent = labels.cancel || "Cancel"
-    dialog.querySelector("#gs-confirm-ok").textContent     = labels.ok     || "OK"
+    dialog.querySelector("#gs-confirm-cancel").textContent = labels.cancel ?? ""
+    dialog.querySelector("#gs-confirm-ok").textContent     = labels.ok     ?? ""
 
     backdrop.appendChild(dialog)
     document.body.appendChild(backdrop)

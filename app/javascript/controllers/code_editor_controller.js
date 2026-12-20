@@ -227,7 +227,7 @@ const editorTheme = EditorView.theme({
 
 export default class extends Controller {
   static targets = ["input", "editorMount", "previewPane", "writeTab", "previewTab"]
-  static values  = { language: String, previewUrl: String, autofocus: Boolean }
+  static values  = { language: String, previewUrl: String, autofocus: Boolean, previewFailedMessage: String }
 
   async connect() {
     this.inputTarget.style.display = "none"
@@ -303,7 +303,7 @@ export default class extends Controller {
       })
       this.previewPaneTarget.innerHTML = await resp.text()
     } catch {
-      this.previewPaneTarget.innerHTML = '<span class="text-red-500 text-sm px-4 py-3 block">Preview failed</span>'
+      this.previewPaneTarget.innerHTML = `<span class="text-red-500 text-sm px-4 py-3 block">${this.previewFailedMessageValue}</span>`
     }
   }
 

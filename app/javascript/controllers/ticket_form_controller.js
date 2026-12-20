@@ -12,7 +12,7 @@ export default class extends Controller {
     "collaboratorLabel", "collaboratorMenu", "collaboratorInputs",
     "error", "submitBtn", "datePickerTemplate", "descriptionEditor"
   ]
-  static values = { url: String, metaUrl: String }
+  static values = { url: String, metaUrl: String, createFailedMessage: String }
 
   connect() {
     this.meta = null
@@ -70,7 +70,10 @@ export default class extends Controller {
     if (!type) return
 
     // The type dropdown is absent when the server locks the type
-    if (this.hasTypeLabelTarget) this.typeLabelTarget.textContent = type.name
+    if (this.hasTypeLabelTarget) {
+      this.typeLabelTarget.textContent = type.name
+      this.typeLabelTarget.title = type.name
+    }
     if (this.hasTypeIconTarget) this.typeIconTarget.innerHTML = this.typeBadgeMarkup(type)
     this.fieldSetIdTarget.value = type.id
 
@@ -398,14 +401,14 @@ export default class extends Controller {
 
       const data = await resp.json().catch(() => ({}))
       if (!resp.ok) {
-        this.showError(data.error || "Create failed")
+        this.showError(data.error || this.createFailedMessageValue)
         return
       }
 
       created = true
       window.location.assign(data.url)
     } catch {
-      this.showError("Create failed")
+      this.showError(this.createFailedMessageValue)
     } finally {
       if (!created) {
         this.submitting = false

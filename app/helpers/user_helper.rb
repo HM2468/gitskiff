@@ -40,6 +40,8 @@ module UserHelper
   def user_profile_i18n_data
     html_escape(feed_i18n_hash.merge(
       no_contributions:    t('users.profile.no_contributions'),
+      load_failed:         t('common.load_failed'),
+      activity_load_failed: t('common.errors.activity_load_failed'),
       no_activity:         t('users.profile.no_activity'),
       loading:             t('users.profile.loading'),
       less:                t('users.profile.contribution_less'),
