@@ -77,7 +77,7 @@ class PullRequestSerializer
     attribute(:labels) do |o|
       o.labels.map { |l| { id: l.id, name: l.name, color: l.color, description: l.description } }
     end
-    attribute(:reviewers) { |o| ReviewerSerializer.new(o.pr_reviewers.to_a, params: { verdicts: o.review_verdicts }).to_h }
+    attribute(:reviewers) { |o| ReviewerSerializer.new(o.pr_reviewers, params: { verdicts: o.review_verdicts }).to_h }
     # Linked tickets the viewer may read (PullRequest#readable_related_tickets);
     # preload related_tickets with repo: :namespace, ticket_state and team
     attribute(:tickets) do |o|
