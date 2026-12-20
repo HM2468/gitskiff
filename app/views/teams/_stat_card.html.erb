@@ -1,3 +1,5 @@
+<%# size: :lg renders the hero variant for a metric that is the page's subject:
+    the badge above the figure, a larger value and roomier padding %>
 <% tones = {
   'sky' => 'bg-sky-50 text-sky-700 border-sky-100',
   'emerald' => 'bg-green-50 text-green-700 border-green-100',
@@ -6,15 +8,16 @@
   'rose' => 'bg-red-50 text-red-700 border-red-100',
   'blue' => 'bg-blue-50 text-blue-700 border-blue-100'
 } %>
+<% large = local_assigns[:size].to_s == 'lg' %>
 <% surface_classes = local_assigns[:glass] ? %q(glass-card) : %q(border border-gray-200 bg-white) %>
-<% card_classes = "#{surface_classes} rounded-lg px-5 py-4 flex items-center justify-between gap-4 transition-colors" %>
-<% icon_classes = "w-10 h-10 rounded-lg border flex items-center justify-center flex-shrink-0 #{tones.fetch(tone, tones['sky'])}" %>
+<% card_classes = "#{surface_classes} rounded-lg #{large ? 'p-6 flex flex-col gap-4' : 'px-5 py-4 flex items-center justify-between gap-4'} transition-colors" %>
+<% icon_classes = "#{large ? 'w-14 h-14 rounded-xl order-first' : 'w-10 h-10 rounded-lg'} border flex items-center justify-center flex-shrink-0 #{tones.fetch(tone, tones['sky'])}" %>
 <% content = capture do %>
   <div class="min-w-0">
     <p class="text-sm font-medium text-gray-500"><%= label %></p>
-    <p class="mt-1 text-2xl font-semibold text-gray-900"><%= value %></p>
+    <p class="<%= large ? 'mt-1 text-4xl font-semibold tracking-tight text-gray-900' : 'mt-1 text-2xl font-semibold text-gray-900' %>"><%= value %></p>
     <% if local_assigns[:hint].present? %>
-      <p class="mt-0.5 text-xs text-gray-500"><%= hint %></p>
+      <p class="<%= large ? 'mt-1 text-sm text-gray-500' : 'mt-0.5 text-xs text-gray-500' %>"><%= hint %></p>
     <% end %>
   </div>
   <span class="<%= icon_classes %>">
@@ -23,7 +26,7 @@
     <% elsif icon.to_sym == :sprint_agile %>
       <%= inline_svg_asset('icons/sprint-agile.svg', size: 28) %>
     <% else %>
-      <%= remix_icon(icon, extra_class: 'text-xl') %>
+      <%= remix_icon(icon, extra_class: large ? 'text-2xl' : 'text-xl') %>
     <% end %>
   </span>
 <% end %>

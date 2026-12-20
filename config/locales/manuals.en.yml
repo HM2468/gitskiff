@@ -299,9 +299,9 @@ en:
           - On a repository's members page, add the team member with a higher repository
             role. There they act by the higher of the two; everywhere else by their
             team role.
-          - A repository admin can grant a higher role on one repository within
-            their grant limits. Editing or removing that grant cannot reduce the
-            member's access below the role inherited from the team.
+          - A repository admin can grant a higher role on one repository within their
+            grant limits. Editing or removing that grant cannot reduce the member's
+            access below the role inherited from the team.
           - For example, a team member who inherits Repo Viewer can be granted Repo
             Developer on one repository. Removing that grant restores Repo Viewer
             there, and the member remains Repo Viewer on the other team repositories.

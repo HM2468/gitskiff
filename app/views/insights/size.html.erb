@@ -3,18 +3,45 @@
 <%# The size is a stored reference value (RepoSizeStats): counted weekly for the
     repositories pushed to, after an import, a clear or a garbage collection;
     a Repo Admin can count it now %>
+<% facts = [
+      { icon: :check,     tone: 'bg-green-50 text-green-700', title: t('repos.insights.size.included'), text: t('repos.insights.size.included_text') },
+      { icon: :close,     tone: 'bg-gray-100 text-gray-500',  title: t('repos.insights.size.excluded'), text: t('repos.insights.size.excluded_text') },
+      { icon: :time_line, tone: 'bg-gray-100 text-gray-500',  title: t('repos.insights.size.counted'),  text: t('repos.insights.size.counted_text') }
+    ] %>
 <div class="space-y-6 pb-6">
-  <h1 class="text-lg font-semibold text-gray-900"><%= t('repos.insights.nav.size') %></h1>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-lg font-semibold text-gray-900"><%= t('repos.insights.nav.size') %></h1>
 
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-    <%= render 'teams/stat_card', icon: :hard_drive, tone: 'blue', label: t('repos.insights.size.label'),
-          value: repo_size_text(@repo), hint: t('repos.insights.size.hint'), href: nil, glass: true %>
+    <% if can?(current_user, :setting, @repo) %>
+      <%# The recount runs the du in the request; data-debounce keeps the button
+          locked with its spinner until the response arrives %>
+      <%= button_to repo_insights_recount_size_path(params[:namespace], params[:repo_path]),
+            class: 'btn btn-md btn-outline', form: { data: { debounce: true } } do %>
+        <%= remix_icon(:repeat) %>
+        <span><%= t('repos.insights.size.recount') %></span>
+      <% end %>
+    <% end %>
   </div>
 
-  <p class="text-sm text-gray-500"><%= t('repos.insights.size.note') %></p>
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <%= render 'teams/stat_card', icon: :repo_size, tone: 'blue', size: :lg, label: t('repos.insights.size.label'),
+          value: repo_size_text(@repo), hint: t('repos.insights.size.hint'), href: nil, glass: true %>
 
-  <% if can?(current_user, :setting, @repo) %>
-    <%= button_to t('repos.insights.size.recount'), repo_insights_recount_size_path(params[:namespace], params[:repo_path]),
-          class: 'btn btn-md btn-outline' %>
-  <% end %>
+    <section class="min-w-0 rounded-lg glass-card p-6 lg:col-span-2">
+      <h2 class="text-sm font-semibold text-gray-900"><%= t('repos.insights.size.about') %></h2>
+      <dl class="mt-4 space-y-4">
+        <% facts.each do |fact| %>
+          <div class="flex items-start gap-3">
+            <span class="<%= fact[:tone] %> flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full">
+              <%= remix_icon(fact[:icon], extra_class: 'text-sm') %>
+            </span>
+            <div class="min-w-0">
+              <dt class="text-sm font-medium text-gray-900"><%= fact[:title] %></dt>
+              <dd class="mt-0.5 text-sm text-gray-500"><%= fact[:text] %></dd>
+            </div>
+          </div>
+        <% end %>
+      </dl>
+    </section>
+  </div>
 </div>

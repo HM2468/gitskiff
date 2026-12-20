@@ -1846,9 +1846,15 @@ zh-CN:
         size: 仓库体积
         traffic: 访问统计
       size:
-        hint: 含 Git 对象和引用，不含 Git LFS 存储的文件
+        about: 统计说明
+        counted: 统计时机
+        counted_text: 每周对上周有 push 的仓库统计一次，导入、清空和 GC 之后也会统计。
+        excluded: 不包含
+        excluded_text: Git LFS 存储的文件
+        hint: 参考值，定期更新
+        included: 包含
+        included_text: Git 对象和引用
         label: 磁盘占用
-        note: 参考值。每周对上周有 push 的仓库统计一次，导入、清空和 GC 之后也会统计。
         recount: 重新统计
         recounted: 仓库体积已更新：%{size}
     issues:

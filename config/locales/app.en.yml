@@ -2032,10 +2032,16 @@ en:
         size: Repository size
         traffic: Traffic
       size:
-        hint: Git objects and refs; the files stored with Git LFS are not included
+        about: About this value
+        counted: Counted
+        counted_text: Once a week for the repositories pushed to in the last week,
+          and after an import, a clear or a garbage collection.
+        excluded: Not included
+        excluded_text: Files stored with Git LFS
+        hint: A reference value, refreshed periodically
+        included: Included
+        included_text: Git objects and refs
         label: Size on disk
-        note: A reference value, counted once a week for the repositories pushed to
-          in the last week, and after an import, a clear or a garbage collection.
         recount: Recount
         recounted: 'Repository size updated: %{size}'
     issues:
