@@ -155,7 +155,7 @@ class SystemSetting
     section :limits do
       field :bulk_push_refs_threshold, :integer, required: true, range: 1..100_000, default: -> { 10 }
       field :repo_import_daily_limit, :integer, required: true, range: 1..100_000,
-                                                default: -> { Settings.gitskiff.git_remote_fetch_queue }
+                                                default: -> { Settings.gitskiff.repo_import_daily_limit }
       field :repo_concurrency_quota,  :integer, required: true, range: 1..1000,
                                                 default: -> { Settings.gitskiff.repo_concurrency_quota }
     end

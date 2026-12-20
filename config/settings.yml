@@ -36,8 +36,9 @@ development: &development
       trash_retention_days: 30
     gitignore_path: <%= Rails.root.join('vendor/gitignore') %>
 
-    git_remote_fetch_queue: 500
-    git_local_fetch_queue: 500
+    # Repositories one user may import per day (runtime-editable in admin →
+    # System settings → Limits)
+    repo_import_daily_limit: 500
     # Per-user concurrent git-operation limit, handed to the gates through
     # the authorize API (runtime-editable in admin → System settings → Limits)
     repo_concurrency_quota: 5
