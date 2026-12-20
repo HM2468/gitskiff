@@ -40,7 +40,7 @@ class CommitsController < RepoResourceController
     return graph if @graph_view
 
     @ref        = params[:ref].presence || @repo.default_branch
-    @page       = (params[:page] || 1).to_i
+    @page       = page_param
     per_page    = PAGE_SIZE_XL
     @author     = params[:author].presence
     @since      = params[:since].presence

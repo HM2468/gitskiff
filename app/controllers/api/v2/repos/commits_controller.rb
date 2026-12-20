@@ -21,7 +21,7 @@ class Api::V2::Repos::CommitsController < Api::V2::BaseController
 
   # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/commits?ref=&path=&author=&since=&until=
   def index
-    page     = [ params[:page].to_i, DEFAULT_PAGE ].max
+    page     = page_number(params[:page])
     per_page = clamp_per_page(params[:per_page], default: PAGE_SIZE_LG)
     result   = Repos::Commits::ListService.new(
       @repo, current_user,

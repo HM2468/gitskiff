@@ -6,7 +6,7 @@ class TagsController < RepoResourceController
   # GET /:namespace/:repo_path/tags
   def index
     @search  = params[:q].presence
-    @page    = (params[:page] || 1).to_i
+    @page    = page_param
     per_page = PAGE_SIZE_LG
 
     all_tags = Repos::Tags::ListService.new(@repo, current_user, search: @search).call.payload[:tags]

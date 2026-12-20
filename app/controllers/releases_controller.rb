@@ -7,7 +7,7 @@ class ReleasesController < RepoResourceController
 
   # GET /:namespace/:repo_path/releases
   def index
-    @page     = (params[:page] || 1).to_i
+    @page     = page_param
     all       = @repo.releases.order(id: :desc)
     paginated = Kaminari.paginate_array(all.to_a).page(@page).per(PAGE_SIZE_SM)
     @releases     = paginated

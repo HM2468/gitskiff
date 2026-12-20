@@ -27,4 +27,13 @@ module PageSizes
   end
   module_function :clamp_per_page
   public :clamp_per_page
+
+  # The one-based page number of a raw request value: absent, zero or
+  # negative → DEFAULT_PAGE (Pageable#page, ApplicationController#page_param
+  # and the API controllers, which do not inherit it, all read through this).
+  def page_number(raw)
+    [ raw.to_i, DEFAULT_PAGE ].max
+  end
+  module_function :page_number
+  public :page_number
 end

@@ -5,7 +5,7 @@ class BranchesController < RepoResourceController
   def index
     @tab    = params[:tab].presence_in(%w[overview yours active stale all]) || 'overview'
     @search = params[:q].presence
-    @page   = (params[:page] || 1).to_i
+    @page   = page_param
     per_page = PAGE_SIZE_LG
 
     finder   = Gitskiff::BranchesQueryService.new(@repo.repository, { search: @search, sort: 'updated_desc' })

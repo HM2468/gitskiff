@@ -87,7 +87,7 @@ class Api::BaseController < ActionController::API
 
   def paginate(records)
     records = Kaminari.paginate_array(records) if records.is_a?(Array)
-    page    = [ params[:page].to_i, DEFAULT_PAGE ].max
+    page    = page_number(params[:page])
     records = records.page(page).per(clamp_per_page(params[:per_page], default: PAGE_SIZE_LG))
     set_pagination_headers(records)
     records

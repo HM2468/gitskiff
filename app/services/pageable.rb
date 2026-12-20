@@ -22,7 +22,7 @@ module Pageable
   MAX_PER_PAGE     = PAGE_SIZE_MAX
 
   def page
-    [ params[:page].to_i, DEFAULT_PAGE ].max
+    page_number(params[:page])
   end
 
   def per_page

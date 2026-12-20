@@ -24,7 +24,7 @@ class Api::V2::Repos::BranchesController < Api::V2::BaseController
       scope:,
       search:   params[:q].to_s.strip.presence,
       sort:,
-      page:     [ params[:page].to_i, DEFAULT_PAGE ].max,
+      page:     page_number(params[:page]),
       per_page: clamp_per_page(params[:per_page], default: PAGE_SIZE_LG)
     )
 
