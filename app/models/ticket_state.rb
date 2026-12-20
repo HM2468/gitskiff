@@ -29,7 +29,8 @@ class TicketState < ActiveRecord::Base
 
   # The ticket phase this state maps to. The value, the i18n key
   # (ticket_phases.*) and the English label are the same word; prefix: gives
-  # phase_resolved? / TicketState.phase_resolved, validate: turns an unknown
+  # the phase_resolved? predicate and the TicketState.phase_resolved scope
+  # (a value is TicketState.phases[:resolved]), validate: turns an unknown
   # value into a validation error.
   enum :phase, TicketAttributes::STATE_PHASES.index_with(&:itself), prefix: :phase, validate: true
   validates :color, presence: true

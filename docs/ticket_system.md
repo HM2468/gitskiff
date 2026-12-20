@@ -169,8 +169,10 @@ phase has one name everywhere — value, i18n key and English label:
 | `resolved` | Resolved | 已解决 | Done (PR / commit auto-close lands here) |
 | `rejected` | Rejected | 已拒绝 | Ended without being done (canceled, not planned) |
 
-- `TicketState` declares `enum :phase, …, prefix: :phase`: `state.phase_resolved?`,
-  `TicketState.phase_resolved`. `Ticket` delegates the value (`ticket.phase`)
+- `TicketState` declares `enum :phase, …, prefix: :phase`: the predicate
+  `state.phase_resolved?` and the scope `TicketState.phase_resolved`, which is
+  a relation — `TicketState.phase_*` never returns a value; a single value is
+  `TicketState.phases[:resolved]`. `Ticket` delegates the value (`ticket.phase`)
   and the predicates (`ticket.phase_resolved?`) and has the matching scopes
   (`Ticket.phase_resolved`, plus `not_finished` = `not_started` +
   `progressing`). The lists are `TicketAttributes::STATE_PHASES`,

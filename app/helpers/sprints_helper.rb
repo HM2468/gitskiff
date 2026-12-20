@@ -37,9 +37,11 @@ module SprintsHelper
   end
 
   # The phases of the progress bar's segments, left to right, and the three
-  # the legend counts next to it (rejected shows in the bar only)
-  SPRINT_BAR_PHASES    = [ TicketState.phase_resolved, TicketState.phase_progressing, TicketState.phase_not_started, TicketState.phase_rejected ].freeze
-  SPRINT_LEGEND_PHASES = TicketAttributes::STATE_PHASES.excluding(TicketState.phase_rejected).freeze
+  # the legend counts next to it (rejected shows in the bar only). A phase
+  # value is read from the enum (TicketState.phases[:resolved]) — the
+  # TicketState.phase_* methods are scopes.
+  SPRINT_BAR_PHASES    = TicketState.phases.values_at(:resolved, :progressing, :not_started, :rejected).freeze
+  SPRINT_LEGEND_PHASES = TicketAttributes::STATE_PHASES.excluding(TicketState.phases[:rejected]).freeze
 
   # The progress of a sprint from its per-phase ticket counts ({ phase =>
   # count }): the counts keyed by phase, their total, the finished share

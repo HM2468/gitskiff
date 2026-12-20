@@ -56,7 +56,7 @@ module Seeder
       subjects.each_with_index do |(source, title), index|
         next if @team.tickets.any? { |ticket| ticket.title == title }
         entry = imported.fetch(source)
-        phase = index.even? ? TicketState.phase_not_started : TicketState.phase_progressing
+        phase = index.even? ? TicketState.phases[:not_started] : TicketState.phases[:progressing]
         ticket = @team.tickets.new(
           title:, ticket_type: type, state_id: type.ticket_states.find_by!(phase:).id,
           **ticket_data.attributes(title:, phase:, sprint:),
