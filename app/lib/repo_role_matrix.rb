@@ -60,6 +60,7 @@ module RepoRoleMatrix
     { group: :danger_zone, icon: :error_warning, rows: [
       { key: :visibility, cells: %i[yes yes no no no] },
       { key: :archive,    cells: %i[yes yes no no no] },
+      { key: :git_gc,     cells: %i[yes yes no no no] },
       { key: :transfer,   cells: %i[yes no no no no] },
       { key: :clear,      cells: %i[yes no no no no] },
       { key: :delete,     cells: %i[yes no no no no] }

@@ -2534,6 +2534,29 @@ en:
         delete_success: Repository deleted successfully.
         delete_warning: Once you delete a repository, there is no going back. Please
           be certain.
+        gc_btn: Run garbage collection
+        gc_cancel_btn: Release lock
+        gc_cancel_confirm_html: Release the garbage collection lock of <em><strong>%{path}</strong></em>?
+          Pushes, merges and web file edits are allowed again at once, whether or
+          not the collection has finished.
+        gc_cancel_too_early: Garbage collection has been running for less than 5 minutes;
+          its lock can be released after that.
+        gc_cancelled: The garbage collection lock was released. Pushes, merges and
+          web file edits are allowed again.
+        gc_confirm_html: Run garbage collection on <em><strong>%{path}</strong></em>?
+          Pushes, merges and web file edits are blocked until it finishes.
+        gc_desc: Repack the repository and remove the objects nothing points to, to
+          shrink its disk usage and speed up clones.
+        gc_in_progress: Garbage collection is already running.
+        gc_no_permission: You do not have permission to run garbage collection on
+          this repository.
+        gc_not_running: Garbage collection is not running.
+        gc_running_btn: Running…
+        gc_running_desc_html: Garbage collection is running (started %{time}). Pushes,
+          merges and web file edits are blocked until it finishes.
+        gc_started: Garbage collection started. Pushes, merges and web file edits
+          are blocked until it finishes.
+        gc_title: Garbage collection
         modal_confirm_label_html: 'Please type %{path} to confirm:'
         modal_desc_html: This action <strong>cannot</strong> be undone. This will
           permanently delete the <em><strong>%{path}</strong></em> repository, issues,

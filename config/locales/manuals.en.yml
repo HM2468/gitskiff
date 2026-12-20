@@ -193,6 +193,7 @@ en:
           comment: Add
           comment_delete: Delete
           delete: Delete
+          git_gc: Garbage collection
           issue_create: Create
           issue_delete: Delete
           issue_edit: Edit

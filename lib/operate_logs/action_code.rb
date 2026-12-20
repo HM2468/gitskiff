@@ -105,7 +105,7 @@ module OperateLogs
 
     # Repo action codes (3000-3999)
 
-    # 3000-3009: basic settings
+    # 3000-3007: basic settings and the danger zone
     REPO_CHANGE_NAME               = 3000
     REPO_CHANGE_DESCRIPTION        = 3001
     REPO_CHANGE_DEFAULT_BRANCH     = 3002
@@ -114,6 +114,10 @@ module OperateLogs
     REPO_UNARCHIVE                 = 3005
     REPO_CHANGE_PATH               = 3006
     REPO_CLEAR                     = 3007
+
+    # 3008-3009: garbage collection (the danger zone)
+    REPO_GIT_GC                    = 3008
+    REPO_GIT_GC_CANCEL             = 3009
 
     # 3010-3029: feature toggles
     REPO_TOGGLE_SQUASH             = 3010

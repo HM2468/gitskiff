@@ -2303,6 +2303,21 @@ zh-CN:
         delete_repo: 删除该仓库
         delete_success: 仓库已成功删除。
         delete_warning: 删除仓库后将无法恢复，请谨慎操作。
+        gc_btn: 执行仓库 GC
+        gc_cancel_btn: 解除锁定
+        gc_cancel_confirm_html: 解除 <em><strong>%{path}</strong></em> 的仓库 GC 锁定？无论
+          GC 是否结束，推送、合并和网页端文件编辑都将立即恢复。
+        gc_cancel_too_early: 仓库 GC 运行不足 5 分钟，5 分钟后才能解除锁定。
+        gc_cancelled: 仓库 GC 锁定已解除，推送、合并和网页端文件编辑已恢复。
+        gc_confirm_html: 对 <em><strong>%{path}</strong></em> 执行仓库 GC？GC 完成前将暂停推送、合并和网页端文件编辑。
+        gc_desc: 重新打包仓库对象并清理不再被引用的对象，缩小磁盘占用、加快克隆。
+        gc_in_progress: 仓库 GC 正在执行中。
+        gc_no_permission: 你没有在该仓库执行 GC 的权限。
+        gc_not_running: 当前没有正在执行的仓库 GC。
+        gc_running_btn: 执行中…
+        gc_running_desc_html: 仓库 GC 正在执行（%{time} 开始），完成前将暂停推送、合并和网页端文件编辑。
+        gc_started: 仓库 GC 已开始，完成前将暂停推送、合并和网页端文件编辑。
+        gc_title: 仓库 GC
         modal_confirm_label_html: 请输入 %{path} 以确认：
         modal_desc_html: 此操作<strong>不可撤销</strong>。这将永久删除 <em><strong>%{path}</strong></em>
           仓库及其工作项、评论、包和所有相关数据。

@@ -334,6 +334,34 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
   end
 
+  # POST /:namespace/:repo_path/settings/gc — Repo Admin and above; the
+  # collection runs in Repository::GarbageCollectJob behind the GC lock
+  def run_git_gc
+    return render_403 unless can?(current_user, :git_gc, @repo)
+
+    result = Repos::GitGc::StartService.new(@repo, current_user).call
+    if result.success?
+      flash[:notice] = t('repos.settings.danger.gc_started')
+    else
+      flash[:alert] = result.message
+    end
+    redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
+  end
+
+  # DELETE /:namespace/:repo_path/settings/gc — releases the GC lock of a
+  # stuck run; Repo Admin and above
+  def cancel_git_gc
+    return render_403 unless can?(current_user, :git_gc, @repo)
+
+    result = Repos::GitGc::CancelService.new(@repo, current_user).call
+    if result.success?
+      flash[:notice] = t('repos.settings.danger.gc_cancelled')
+    else
+      flash[:alert] = result.message
+    end
+    redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
+  end
+
   # POST /:namespace/:repo_path/settings/transfer
   def transfer_repo
     unless params[:confirm_name] == @repo.path_with_namespace

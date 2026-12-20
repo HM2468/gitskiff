@@ -106,6 +106,11 @@ class RepoPolicy < ApplicationPolicy
     access_at_least?(RepoMember::ADMIN)
   end
 
+  # Garbage collection from the danger zone: Repo Admin and above
+  def git_gc!
+    access_at_least?(RepoMember::ADMIN)
+  end
+
   # Creating a public repository in a team needs Repo Admin and above there
   def open_source!
     access_at_least?(RepoMember::ADMIN)

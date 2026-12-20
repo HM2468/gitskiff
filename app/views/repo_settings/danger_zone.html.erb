@@ -2,12 +2,15 @@
 <% content_for :title, t('repos.settings.danger.title') %>
 <% content_for :full_width_main, "1" %>
 
-<%# Each action shows at its repository role: visibility and archive need Repo
-    Admin, transfer, clear and delete Repo Owner (RepoPolicy) %>
+<%# Each action shows at its repository role: visibility, archive and garbage
+    collection need Repo Admin, transfer, clear and delete Repo Owner (RepoPolicy) %>
 <% can_change_visibility = can?(current_user, :update_visibility, @repo) %>
 <% can_archive           = can?(current_user, :archive, @repo) %>
+<% can_git_gc            = can?(current_user, :git_gc, @repo) %>
 <% can_transfer          = can?(current_user, :destroy, @repo) %>
 <% can_clear             = can?(current_user, :clear, @repo) %>
+<%# The push gate's refusal message links to this row (GitApi::AccessService) %>
+<% git_gc_locked = @repo.git_gc_locked? %>
 
 <div class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
   <div class="w-full">
@@ -77,6 +80,48 @@
                   method: :patch,
                   params: { repo: { archived: !@repo.archived? } },
                   class: 'flex-shrink-0 btn btn-md btn-danger-outline' %>
+          </div>
+        <% end %>
+
+        <%# Garbage collection — pushes, merges and file edits wait while it runs %>
+        <% if can_git_gc %>
+          <% gc_confirm = { title: t('repos.settings.danger.gc_title'),
+                            body:  t('repos.settings.danger.gc_confirm_html', path: @repo.path_with_namespace) }.to_json %>
+          <% gc_cancel_confirm = { title: t('repos.settings.danger.gc_cancel_btn'),
+                                   body:  t('repos.settings.danger.gc_cancel_confirm_html', path: @repo.path_with_namespace) }.to_json %>
+          <div id="git-gc" class="flex items-center justify-between px-5 py-4 gap-4">
+            <div>
+              <p class="text-sm font-semibold text-gray-900">
+                <%= t('repos.settings.danger.gc_title') %>
+              </p>
+              <p class="text-sm text-gray-600 mt-0.5">
+                <% if git_gc_locked %>
+                  <%= t('repos.settings.danger.gc_running_desc_html', time: local_time_tag(@repo.git_gc_created_at, format: :relative)) %>
+                <% else %>
+                  <%= t('repos.settings.danger.gc_desc') %>
+                <% end %>
+              </p>
+            </div>
+            <% if git_gc_locked %>
+              <div class="flex flex-shrink-0 gap-2">
+                <button type="button" class="btn btn-md btn-danger-outline" disabled>
+                  <%= t('repos.settings.danger.gc_running_btn') %>
+                </button>
+                <% if @repo.allowed_cancel_git_gc %>
+                  <%= button_to t('repos.settings.danger.gc_cancel_btn'),
+                        repo_settings_cancel_git_gc_path(params[:namespace], params[:repo_path]),
+                        method: :delete,
+                        class: 'btn btn-md btn-danger-outline',
+                        form: { data: { turbo_confirm: gc_cancel_confirm } } %>
+                <% end %>
+              </div>
+            <% else %>
+              <%= button_to t('repos.settings.danger.gc_btn'),
+                    repo_settings_git_gc_path(params[:namespace], params[:repo_path]),
+                    method: :post,
+                    class: 'flex-shrink-0 btn btn-md btn-danger-outline',
+                    form: { data: { turbo_confirm: gc_confirm } } %>
+            <% end %>
           </div>
         <% end %>
 
