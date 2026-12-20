@@ -25,7 +25,6 @@
 class Comment < ActiveRecord::Base
   include Gitskiff::Routes.url_helpers
   include PrCommentConversable
-  include DiffPositionRootCommentCache
 
   # NOTE: no enum here — target_type backs the polymorphic :target association,
   # and an enum accessor would return the key ("pull_request") instead of the
@@ -63,7 +62,6 @@ class Comment < ActiveRecord::Base
   after_update  :on_comment_after_update
   after_destroy :on_comment_after_destroy
   after_commit  :on_comment_commit
-  after_commit  :expired_collaborators_cache
   after_commit  :clear_pr_review, on: :destroy
 
   validates :author_id, presence: true
@@ -245,10 +243,6 @@ class Comment < ActiveRecord::Base
 
   def body_bytesize
     errors.add(:body, :too_long, count: MAX_BODY) if body.try(:bytesize).to_i > MAX_BODY
-  end
-
-  def expired_collaborators_cache
-    Rails.cache.delete(CacheKey.ticket_collaborators(target_id)) if for_ticket?
   end
 
   def team

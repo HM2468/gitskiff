@@ -55,7 +55,6 @@ module RepoGitRepository
   def expire_repo_cache
     reload_repository
     return if repository.empty?
-    repository.expire_cache
     repository.expire_tags_cache
     repository.expire_branches_cache
     repository.expire_exists_cache

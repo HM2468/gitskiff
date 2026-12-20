@@ -270,11 +270,6 @@ class Repository
     end
   end
 
-  def block_tree!(commit_id, path, result, sensitive_word = nil)
-    Rails.cache.set("tree_check_word_#{self.repo.id}:#{commit_id.first(7)}:#{path}", sensitive_word) if sensitive_word.present?
-    @block_blob_write ||= Rails.cache.hset("tree_check_#{self.repo.id}", "#{commit_id.first(7)}:#{path}", result)
-  end
-
   # @param sha [Commit, String, GitObject::Commit]
   # @param path [String, nil]
   # @param recursive [Boolean]
@@ -479,21 +474,8 @@ class Repository
     value
   end
 
-  def expire_cache(ref = nil)
-    keys = []
-    keys << cache_key(:size)
-
-    Rails.cache.delete_multi(Array(keys))
-  end
-
   def expire_tags_cache
     Rails.cache.delete_multi(Array(cache_key(:tag_names)))
-    # Rails.cache.delete_matched("views/#{cache_key('@tags_view@')}*")
-    # Rails.cache.delete_matched("views/#{cache_key('@ref_switch@')}*")
-  end
-
-  def expire_size_cache
-    Rails.cache.delete_multi(Array(cache_key(:size)))
   end
 
   def expire_branches_cache

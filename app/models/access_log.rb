@@ -70,12 +70,9 @@ class AccessLog < ActiveRecord::Base
       }
 
       if !user&.super_admin? || repo.member?(user)
-        # Cache is a cheap first-level dedup; the unique index makes
-        # create_or_find_by the hard guarantee of one row per day.
-        Rails.cache.fetch("access_log:#{params.values.join('-')}", expires_in: 1.day) do
-          create_or_find_by(params)
-          true
-        end
+        # One row per (repo, access type, user, day): the unique index makes
+        # a repeated access on the same day a no-op.
+        insert_all([ params ], unique_by: :idx_access_log_repo_type_year_month_day_user)
       end
     end
   end

@@ -63,12 +63,11 @@ class AttachFile < ActiveRecord::Base
   scope :with_repos,          ->(repo_ids) { where(repo_id: repo_ids) }
   scope :recent,              -> { order(created_at: :desc) }
 
-  after_save   :expire_count_cache, :sync_to_wiki_entry
+  after_save   :sync_to_wiki_entry
   after_create { create_attachable_operate_log(:upload) }
 
   after_commit on: :destroy do |attach_file|
     MinioClient.new.delete(attach_file.remote_file_name) if attach_file.remote_file_name.present?
-    Rails.cache.delete_multi([ "#{attach_file.repo_id}_attach_files_count" ])
     attach_file.create_attachable_operate_log(:delete)
   end
 
@@ -262,12 +261,6 @@ class AttachFile < ActiveRecord::Base
     end
 
     sync_node_file_versions
-  end
-
-  def expire_count_cache
-    return unless saved_change_to_repo_id?
-
-    Rails.cache.delete_multi([ "#{repo_id}_attach_files_count", "#{repo_id_before_last_save}_attach_files_count" ])
   end
 
   def repo_id_not_null

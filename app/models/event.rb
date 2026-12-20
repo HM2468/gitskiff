@@ -320,23 +320,6 @@ class Event < ActiveRecord::Base
     repo_id.to_i > 0 && repo
   end
 
-  def expire_cache
-    return unless author
-    users = [ author ]
-    users << target if user?
-
-    keys = I18n.available_locales.flat_map do |l|
-      users.flat_map do |u|
-        [
-          "views/user-community-sidebar-#{u.username}-#{l}",
-          "views/user-community-sidebar-#{u.username}-#{l}-public"
-        ]
-      end
-    end
-
-    Rails.cache.delete_multi(Array(keys)) if keys.any?
-  end
-
   def fresh_team_last_event_date
     return if team_id == 0
     team = Team.find_by(id: team_id)
@@ -365,8 +348,6 @@ class Event < ActiveRecord::Base
       repo.update(attrs) if attrs.any?
     end
 
-    expire_cache
-    update_last_push_event if push?
     persist_push_notification if options&.[](:push_receipt)
   end
 
@@ -391,25 +372,5 @@ class Event < ActiveRecord::Base
           metadata: { suppress_push_hooks: !!options&.[](:suppress_hooks), skip_ci: !!options&.[](:skip_ci) })
       end
     end
-  end
-
-  def update_last_push_event
-    author.cache_recent_push(id) if show_last_push_widget? && !already_has_pull_request?
-  end
-
-  def already_has_pull_request?
-    return false if repo.blank?
-    PullRequest.where(
-      repo_id: repo.id,
-      source_branch: ref_name,
-      state: [ 'opened', 'merged' ]
-    ).where(
-      'state = ? OR (state = ? AND closed_at > ?)',
-      'opened', 'merged', created_at
-    ).exists?
-  end
-
-  def show_last_push_widget?
-    !merged_push? && last_push_to_non_root? && !rm_ref? && repo.present?
   end
 end

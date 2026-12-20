@@ -18,7 +18,6 @@ class ActivitiesTest < ActiveSupport::TestCase
 
   teardown do
     Repo.set_callback(:commit, :after, :on_repo_commit)
-    Release.set_callback(:commit, :after, :expire_latest_release_key)
   end
 
   test 'calendar counts facts once on the actor and platform date' do
@@ -287,7 +286,6 @@ class ContributionProfileTest < ActionDispatch::IntegrationTest
 
   teardown do
     Repo.set_callback(:commit, :after, :on_repo_commit)
-    Release.set_callback(:commit, :after, :expire_latest_release_key)
     SystemSetting.reset_cache
   end
 

@@ -66,10 +66,6 @@ class Ticket < ActiveRecord::Base
   include TicketCollaboratorSync
   include TicketOperateLog
 
-  COUNT_HASH_KEY        = '@ticket_count_hash@:'
-  COUNT_GROUP_HASH_KEY  = '@group_ticket_count_hash@:'
-  COUNT_GROUP_TICKETS   = '@group_tickets_count@:'
-
   DEFAULT_SORT = 20
 
   MAX_CREATE_TICKET_COUNT = 20
@@ -122,7 +118,6 @@ class Ticket < ActiveRecord::Base
 
   after_create :sync_core_field_values, prepend: true
   after_update :sync_core_field_values, prepend: true
-  after_commit :expire_cache_for_repo
 
   validates :description, length: { maximum: 65535, message: :ticket_text_is_to_long }
 
@@ -622,18 +617,6 @@ class Ticket < ActiveRecord::Base
     update(assignee_id: 0) if user.id == assignee_id
   end
 
-  # Counter key helper used by Redis daily counters
-  def incr_or_init_redis_key_everyday(key, day_num = 1.day)
-    return if source == 'system-team'
-
-    if Rails.cache.fetch(key)
-      Rails.cache.incr(key)
-    else
-      ex_at = (Date.current.to_time + day_num).to_i - Time.current.to_i
-      Rails.cache.setex(key, ex_at, 1)
-    end
-  end
-
   # ---------------------------------------------------------------------------
   # Validations
   # ---------------------------------------------------------------------------
@@ -723,9 +706,7 @@ class Ticket < ActiveRecord::Base
   def contain_action_other_than_the_creator?
     current_user = Gitskiff::SafeRequestStore.store[:current_user]
     if repo.present? && !(current_user && can?(current_user, :manage, repo))
-      return Rails.cache.fetch(CacheKey.ticket_collaborators(id), expires_in: 1.day) do
-        comments.where.not(author_id:).exists? || operate_logs.where.not(user_id: author_id).exists?
-      end
+      return comments.where.not(author_id:).exists? || operate_logs.where.not(user_id: author_id).exists?
     end
 
     ticket_collaborators.exists? ||
@@ -763,10 +744,6 @@ class Ticket < ActiveRecord::Base
   end
 
   private
-
-  def expire_cache_for_repo
-    repo.expire_count_cache(RepoCounterCache::OPENED_ISSUES_KEY) if repo.present?
-  end
 
   # ---------------------------------------------------------------------------
   # Callbacks — before_create
@@ -824,8 +801,6 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def on_ticket_after_create
-    invalidate_count_caches
-
     create_activity_event(Event::CREATED, nil, state_display_message)
   end
 
@@ -834,9 +809,6 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def on_ticket_after_update
-    keys = count_cache_keys + [ "@ticket_assignee@:#{id}", "@ticket_milestone@:#{id}" ]
-    Rails.cache.delete_multi(keys)
-
     comments.update_all(repo_id:) if saved_change_to_repo_id?
 
     handle_state_change if saved_change_to_state_id?
@@ -895,9 +867,6 @@ class Ticket < ActiveRecord::Base
   end
 
   def on_ticket_after_destroy
-    keys = count_cache_keys + [ "@ticket_assignee@:#{id}", "@ticket_milestone@:#{id}" ]
-    Rails.cache.delete_multi(keys)
-
     NotifyDelivery.joins(:notify_event).where(notify_events: { subject_type: 'Ticket', subject_id: id }).delete_all
   end
 
@@ -1003,17 +972,5 @@ class Ticket < ActiveRecord::Base
 
   def persist_cannot_modify_attrs
     # cannot_modify_attrs column removed; no-op
-  end
-
-  def invalidate_count_caches
-    Rails.cache.delete_multi(count_cache_keys)
-  end
-
-  def count_cache_keys
-    [
-      "#{COUNT_HASH_KEY}#{repo_id}",
-      "#{COUNT_GROUP_HASH_KEY}#{try(:repo).try(:namespace_id)}",
-      "#{COUNT_GROUP_TICKETS}#{try(:repo).try(:namespace_id)}"
-    ]
   end
 end

@@ -663,27 +663,6 @@ class User < ActiveRecord::Base
     display_name
   end
 
-  LAST_PUSH_EVENT_CACHE_KEY = 'LAST_PUSH_EVENT_CACHE_KEY'
-
-  def last_push_event_cache_key
-    "#{LAST_PUSH_EVENT_CACHE_KEY}_#{id}"
-  end
-
-  def recent_push
-    event_id = Rails.cache.read(last_push_event_cache_key)
-    Event.find_by_id(event_id.to_i) if event_id.present?
-  rescue
-    nil
-  end
-
-  def cache_recent_push(event_id)
-    Rails.cache.write(last_push_event_cache_key, event_id.to_s, expires_in: 1.hour) if event_id.present?
-  end
-
-  def gpg_cache_key
-    CacheKey.user_gpg_keys(id)
-  end
-
   def update_invalid_gpg_signatures
     gpg_keys.each(&:update_invalid_gpg_signatures)
   end

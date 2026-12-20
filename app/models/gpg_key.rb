@@ -52,7 +52,6 @@ class GpgKey < ActiveRecord::Base
 
   before_validation :extract_fingerprint, :extract_primary_keyid
   after_commit :update_invalid_gpg_signatures, on: :create
-  after_commit :refresh_cache, on: %i[create destroy]
   after_create :generate_subkeys
 
   def primary_keyid
@@ -137,9 +136,5 @@ class GpgKey < ActiveRecord::Base
     gpg_subkeys[primary_keyid] && gpg_subkeys[primary_keyid].each do |subkey_data|
       subkeys.create!(keyid: subkey_data[:keyid], fingerprint: subkey_data[:fingerprint])
     end
-  end
-
-  def refresh_cache
-    Rails.cache.delete(user.gpg_cache_key)
   end
 end

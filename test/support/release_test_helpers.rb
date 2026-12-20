@@ -8,7 +8,6 @@ module ReleaseTestHelpers
   # creates a @user and @repo for use in tests.
   def setup_release_test_context
     Repo.skip_callback(:commit, :after, :on_repo_commit)
-    Release.skip_callback(:commit, :after, :expire_latest_release_key)
 
     @user = User.create!(
       username:              "test_user_#{SecureRandom.hex(4)}",
@@ -31,7 +30,6 @@ module ReleaseTestHelpers
   # Restores callbacks and deletes all records created by setup_release_test_context.
   def teardown_release_test_context
     Repo.set_callback(:commit, :after, :on_repo_commit)
-    Release.set_callback(:commit, :after, :expire_latest_release_key)
 
     if @repo
       AttachFile.where(repo_id: @repo.id).each(&:delete)

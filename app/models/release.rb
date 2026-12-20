@@ -46,19 +46,10 @@ class Release < ActiveRecord::Base
     if self.send(:transaction_include_any_action?, [ :create ])
       EventBus.publish('repo.release_created', actor: author, subject: self, team: repo&.team)
     end
-    unless self.send(:transaction_include_any_action?, [ :update ])
-      self.expire_release_count_cache
-    end
   end
-
-  after_commit :expire_latest_release_key
 
   IS_PRERELEASE = '1'
   NOT_PRERELEASE = '0'
-
-  def expire_release_count_cache
-    Rails.cache.delete([ repo.id, '@count@', :releases ].join(':'))
-  end
 
   def is_prerelease?
     release_type == IS_PRERELEASE
@@ -81,10 +72,6 @@ class Release < ActiveRecord::Base
   end
 
   private
-
-  def expire_latest_release_key
-    Rails.cache.delete(CacheKey.repo_latest_release(repo_id))
-  end
 
   def collect_attach_files_for_cleanup
     afs = attach_files.where.not(remote_file_name: [ nil, '' ])

@@ -44,7 +44,6 @@ class OperateLog < ActiveRecord::Base
   belongs_to :after_change, polymorphic: true, foreign_type: :change_type, foreign_key: :after_change_id
   belongs_to :through, polymorphic: true
   belongs_to :user
-  after_commit :expired_collaborators_cache
   after_commit :create_pr_conversation, on: :create, if: -> { target_type == 'PullRequest' }
 
   scope :latest, -> { order('id desc') }
@@ -176,11 +175,7 @@ class OperateLog < ActiveRecord::Base
         log_keys = %i[target_id target_type state_type change_type user_id after_change_id
                       before_change_value before_change_id after_change_value
                       through_type through_id metadata ticket_field_id]
-        logs = log_params.map do |log|
-          log = log.select { |k, _| k.in?(log_keys) }
-          Rails.cache.delete(CacheKey.ticket_collaborators(log[:target_id])) if log[:target_type] == 'Ticket'
-          log
-        end
+        logs = log_params.map { |log| log.select { |k, _| k.in?(log_keys) } }
         insert_rows(logs)
       rescue StandardError => e
         Gitskiff::AppLogger.error("OperateLog.batch_insert error: #{e.message}")
@@ -219,9 +214,5 @@ class OperateLog < ActiveRecord::Base
     return false if resource.blank?
     action = "read_#{resource.class.name.downcase}".to_sym
     can?(current_user, action, resource)
-  end
-
-  def expired_collaborators_cache
-    Rails.cache.delete(CacheKey.ticket_collaborators(target_id)) if target_type == 'Ticket'
   end
 end

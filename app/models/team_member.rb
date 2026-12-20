@@ -140,11 +140,6 @@ class TeamMember < ActiveRecord::Base
     nil
   end
 
-  def add_team_introduction
-    Rails.cache.set("add_team_introduction_#{self.user_id}:#{self.team_id}", true)
-  end
-
-
   class << self
     def active_member(user)
       members = TeamMember.where(user_id: user.id, active: false, block_status: 'password_expired')

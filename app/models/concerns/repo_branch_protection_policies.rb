@@ -62,12 +62,6 @@ module RepoBranchProtectionPolicies
     User.where(id: default_policy_members(branch_name).pluck(:user_id))
   end
 
-  def default_reviewers_with_cache
-    Gitskiff::CacheHelper.cache_model_by_ids(CacheKey.repo_default_reviewers(id), User) do
-      default_reviewers.ids
-    end
-  end
-
   # Update reviewer members for the default policy and sync min_pr_reviewers.
   def update_reviewer(reviewers, review_num)
     policy = default_branch_protection_policy || create_default_branch_protection_policy
@@ -87,8 +81,6 @@ module RepoBranchProtectionPolicies
       policy.update!(required_approval_count: review_num)
       self.update!(min_pr_reviewers: review_num)
     end
-
-    Rails.cache.delete(CacheKey.repo_default_reviewers(id))
   rescue StandardError => e
     Gitskiff::AppLogger.error "Update reviewer error[#{id}]: #{e.message}"
   end

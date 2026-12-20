@@ -1,6 +1,4 @@
 module Routable
-  GroupLevelTooDeepError = Class.new(StandardError)
-
   extend ActiveSupport::Concern
   included do
     before_validation :prepare_route
@@ -19,43 +17,6 @@ module Routable
 
     scope :inside_path, ->(path) { where('"namespaces".complete_path LIKE ?', "#{sanitize_sql_like(path)}/%") }
     scope :list_search, ->(query) { where('namespaces.name LIKE :query', query: "%#{query.strip}%") }
-  end
-
-  def parent_ids_set
-    Rails.cache.fetch("namespace_parents_#{complete_path}_2") do
-      res   = []
-      p     = self.parent
-      index = 1
-      res << [ index, self.parent_id ]
-      search_time = 0
-      while p.parent_id != 0
-        search_time += 1
-        raise GroupLevelTooDeepError if search_time > ::Namespace.number_of_ancestors_allowed
-        index += 1
-        res << [ index, p.parent_id ]
-        p = p.parent
-      end
-      res
-    end
-  end
-
-  def parent_ids
-    parent_ids_set.sort { |a, b| a.first <=> b.first }.map(&:last)
-  end
-
-  # parent_ids may be stale (a parent was just deleted); retry once
-  def parents
-    tries = 0
-    begin
-      Namespace.find(parent_ids).sort { |a, b| a.id <=> b.id }
-    rescue ::ActiveRecord::RecordNotFound
-      (tries += 1) < 2 ? retry : raise
-    end
-  end
-
-  def names
-    parent_paths = parents.map(&:display_name)
-    parent_paths << self.display_name
   end
 
   def build_complete_path

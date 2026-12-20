@@ -88,11 +88,9 @@ module Repos
     def expire_caches
       @repo.reload_repository
       repository = @repo.repository
-      repository.expire_cache
       repository.expire_tags_cache
       repository.expire_branches_cache
       repository.expire_default_branch_cache
-      repository.expire_size_cache
       repository.expire_exists_cache
       repository.expire_emptiness_caches
       @repo.async_update_size

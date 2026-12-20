@@ -1,10 +1,6 @@
 module RepoSizeStats
   extend ActiveSupport::Concern
 
-  def count_repo_size_key
-    "count_repo_size_key_#{id}"
-  end
-
   def repo_lang_stats_key
     "repo_lang_stats_key_#{id}"
   end

@@ -9,9 +9,8 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
 
   def setup
     setup_release_test_context
-    # The anonymous after_commit block (NotificationWorker + expire_release_count_cache)
-    # stays because expire_release_count_cache only touches Rails.cache — harmless in test.
-    # We only suppress the named callback that hits the Redis cache key lookup.
+    # The anonymous after_commit block stays: on create it only publishes
+    # repo.release_created through the EventBus.
     stub_gitaly
     stub_event_class
     stub_workers

@@ -72,14 +72,6 @@ module PullRequestCallbacks
     elsif transaction_include_any_action?([ :update ])
       dispatch_state_change_events
     end
-
-    if previous_changes.has_key?('state')
-      keys = [
-        CacheKey.pr_active_count(repo_id),
-        "#{Ticket::COUNT_GROUP_TICKETS}#{repo.namespace_id}"
-      ]
-      Rails.cache.delete_multi(keys)
-    end
   end
 
   def dispatch_state_change_events

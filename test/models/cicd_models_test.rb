@@ -17,7 +17,6 @@ class CicdModelsTest < ActiveSupport::TestCase
   teardown do
     # The enclosing test transaction removes records; restore only the callbacks.
     Repo.set_callback(:commit, :after, :on_repo_commit)
-    Release.set_callback(:commit, :after, :expire_latest_release_key)
   end
 
   test 'one integration supports several jobs for the same repository, sharing a trigger path' do

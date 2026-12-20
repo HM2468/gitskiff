@@ -65,7 +65,6 @@ class Branch < ActiveRecord::Base
   scope :can_not_write,           -> { without_deleted.where.not(protection_state: 'none') }
 
   after_commit :expire_limit_exceeded_cache
-  after_commit :expire_protection_cache
 
   # Protection helpers
 
@@ -184,9 +183,5 @@ class Branch < ActiveRecord::Base
 
   def expire_limit_exceeded_cache
     Rails.cache.delete(CacheKey.branch_name_limit(repo_id))
-  end
-
-  def expire_protection_cache
-    Rails.cache.delete(CacheKey.repo_protected_branches(repo_id)) if protection_state_previously_changed?
   end
 end

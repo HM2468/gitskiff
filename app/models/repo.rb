@@ -61,7 +61,6 @@ class Repo < ActiveRecord::Base
   include Gitskiff::Utils::StrongMemoize
   include Gitskiff::Routes.url_helpers
   include PunditCan
-  include RepoCounterCache
   include Bitfields
 
   # Functional concern modules
@@ -288,9 +287,7 @@ class Repo < ActiveRecord::Base
   end
 
   def releases_count
-    @releases_count ||= Rails.cache.fetch([ self.id, '@count@', :releases ].join(':')) do
-      self.releases.count
-    end
+    releases.count
   end
 
   def send_move_instructions
@@ -385,7 +382,6 @@ class Repo < ActiveRecord::Base
     end
 
     record_path_change
-    repo_delete_cache
 
     repo_delete_raw_cache_file if saved_change_to_visibility? && !visibility_public?
   end
@@ -410,7 +406,6 @@ class Repo < ActiveRecord::Base
 
     repository.remove
     repo_delete_raw_cache_file
-    repo_delete_cache
 
     Events::Factory.destroy_repo(self, operator.id) if operator.present?
     Rails.logger.info("Repo \"#{name_with_namespace}\" was removed")
@@ -432,20 +427,6 @@ class Repo < ActiveRecord::Base
     end
   end
 
-  def repo_delete_cache
-    usernames = team&.users&.pluck(:username) || []
-    return if usernames.empty?
-    keys = I18n.available_locales.flat_map do |l|
-      usernames.flat_map do |username|
-        [
-          "views/user-community-sidebar-#{username}-#{l}",
-          "views/user-community-sidebar-#{username}-#{l}-public"
-        ]
-      end
-    end
-    Rails.cache.delete_multi(keys)
-  end
-
   def repo_delete_raw_cache_file
     raw_path = "#{Gitskiff.config.gitskiff.raw_cache_path}/#{path_with_namespace}"
     FileUtils.rm_rf(raw_path) if Dir.exist?(raw_path)
@@ -464,8 +445,6 @@ class Repo < ActiveRecord::Base
   def repo_create_statistics
     ActiveRecord::Base.transaction do
       Events::Factory.create_repo(self, creator_id)
-
-      repo_delete_cache
 
       Rails.logger.info("#{owner.name} created a new repo \"#{name_with_namespace}\"")
     end

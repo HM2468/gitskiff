@@ -38,16 +38,14 @@ module PullRequestMerge
   def pr_blocks_merged?
     return true unless ref_pr_exists?
 
-    ref_pull_requests_state_with_cache[:merged_count] == ref_pull_requests_state_with_cache[:total_count]
+    ref_pull_requests_state[:merged_count] == ref_pull_requests_state[:total_count]
   end
 
   def ref_pull_request_ids
-    @ref_pull_request_ids ||= Rails.cache.fetch(CacheKey.pr_ref_ids(id), expires_in: 1.day) do
-      ref_pull_requests.order(id: :desc).ids
-    end
+    @ref_pull_request_ids ||= ref_pull_requests.order(id: :desc).ids
   end
 
-  def ref_pull_requests_state_with_cache
+  def ref_pull_requests_state
     total_count = ref_pull_request_ids.size
     state_counts = PullRequest.find(ref_pull_request_ids).map(&:state).tally
     {

@@ -35,7 +35,6 @@ module Seeder
       TicketCollaborator.insert_all(ids.map { |id| { ticket_id: ticket.id, user_id: id, created_at: now, updated_at: now } },
                                     unique_by: :uq_ticket_collab_ticket_user)
       ticket.ticket_collaborators.reset
-      Rails.cache.delete(CacheKey.ticket_collaborators(ticket.id))
     end
 
     # Explicit preparation also upgrades an existing demo dataset. Ordinary
@@ -45,11 +44,8 @@ module Seeder
       # Title is backed by ticket_field_values, not a tickets.title column.
       @team.tickets.to_a.select { |ticket| DemoTicketDescriptions::DETAILS.key?(ticket.title) }.each do |ticket|
         attrs = attributes(title: ticket.title, phase: ticket.ticket_state.phase, sprint:)
-        Rails.cache.delete_multi(ticket.send(:count_cache_keys))
         ticket.update_columns(author_id: attrs[:author].id, updated_by_id: attrs[:updated_by].id,
                               assignee_id: attrs[:assignee_id], sprint_id: attrs[:sprint_id])
-        Rails.cache.delete_multi(ticket.send(:count_cache_keys))
-        Rails.cache.delete_multi([ "@ticket_assignee@:#{ticket.id}", "@ticket_milestone@:#{ticket.id}" ])
         seed_collaborators(ticket)
       end
     end

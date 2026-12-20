@@ -47,7 +47,6 @@ module Repos
         commit = repository.commit(newrev)
         return error_response(400, I18n.t('repos.files.errors.commit_failed')) unless commit
 
-        repository.expire_cache(branch.name)
         { status: :success, data: { commit: ::Commit.new(commit), new_branch: } }
       rescue ConflictError => ex
         error_response(409, ex.message)

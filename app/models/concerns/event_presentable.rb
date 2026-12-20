@@ -48,10 +48,6 @@ module EventPresentable
     false
   end
 
-  def merged_push?
-    options.is_a?(Hash) && 'merged_push' == options[:detail_action].to_s
-  end
-
   def membership_changed?
     joined? || left? || kick_out? || be_left? || transfer?
   end
@@ -176,10 +172,6 @@ module EventPresentable
 
   def push_with_commits?
     md_ref? && commits && commits.any? && commit_from && commit_to
-  end
-
-  def last_push_to_non_root?
-    branch? && repo && repo.default_branch != branch_name
   end
 
   # Target type predicates

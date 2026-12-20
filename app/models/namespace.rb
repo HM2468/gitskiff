@@ -35,12 +35,6 @@ class Namespace < ActiveRecord::Base
 
   enum :kind, { user: 'user', team: 'team' }, prefix: false
 
-  MAX_ANCESTORS = Gitskiff::PathRegex::MAX_NAMESPACE_ANCESTORS
-
-  def self.number_of_ancestors_allowed
-    MAX_ANCESTORS
-  end
-
   attr_accessor :skip_mailer, :skip_destroy_notification
 
   belongs_to :parent, class_name: 'Namespace'
@@ -76,7 +70,6 @@ class Namespace < ActiveRecord::Base
   after_update :record_path_rename, if: :saved_change_to_path?
   after_update :invalidate_route_constraint_cache, if: :saved_change_to_path?
   after_destroy :invalidate_route_constraint_cache
-  after_create :on_namespace_after_create
   after_destroy :on_namespace_after_destroy
   after_commit :on_namespace_commit
 
@@ -194,23 +187,7 @@ class Namespace < ActiveRecord::Base
     self.address ||= Setting.get_random_new_namespace_route
   end
 
-  def on_namespace_after_create
-    if team?
-      if Rails.cache.exist?('admin_teams_list_key')
-        value = Rails.cache.read('admin_teams_list_key')
-        Rails.cache.write('admin_teams_list_key', value.to_i + 1)
-      end
-    end
-  end
-
   def on_namespace_after_destroy
-    if team?
-      if Rails.cache.exist?('admin_teams_list_key')
-        value = Rails.cache.read('admin_teams_list_key')
-        Rails.cache.write('admin_teams_list_key', value.to_i - 1)
-      end
-    end
-
     # The path is free once the namespace is gone; it is held briefly so a
     # new namespace cannot take it in the moment of the destroy
     Rails.cache.write("namespace_retains_#{path.downcase}", '1', expires_in: 10.minutes)

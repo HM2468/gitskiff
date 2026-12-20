@@ -259,10 +259,6 @@ module Tickets
 
     private
 
-    def delete_cache(keys)
-      Rails.cache.delete_multi(Array(keys))
-    end
-
     def sort_way_fields(sort_key = %w[name created_at updated_at last_push_at closed_at])
       sort_direction = %w[asc desc ASC DESC]
       if sort_key.include?(params[:sort]) && sort_direction.include?(params[:direction])
@@ -320,12 +316,6 @@ module Tickets
     def after_ticket_delete(ticket)
       msg = 'The current ticket has multiple participants and you cannot delete this ticket. If you need to delete it, please contact the repository author or administrator.'
       raise RecycleBinServiceError.new(msg) if ticket.contain_action_other_than_the_creator? && !current_user.super_admin?
-
-      keys = [ "#{Ticket::COUNT_HASH_KEY}#{ticket.repo_id}" ]
-      keys << "#{Ticket::COUNT_GROUP_TICKETS}#{ticket.try(:repo).try(:namespace_id)}"
-      keys << "@ticket_assignee@:#{ticket.id}"
-      keys << "@ticket_milestone@:#{ticket.id}"
-      delete_cache keys
 
       creat_operate_log(ticket, OperateLog::MOVE_TO_TRASH)
     end

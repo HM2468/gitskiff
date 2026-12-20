@@ -180,7 +180,6 @@ class BranchProtectionPolicy < ActiveRecord::Base
         branch.set_to_normal if branch.protection_source_policy?
       end
     end
-    Rails.cache.delete(CacheKey.repo_protected_branches(repo_id))
   rescue => e
     Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_branch_protection_states error: #{e.message}")
   end

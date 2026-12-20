@@ -131,7 +131,6 @@ module RepoImport
 
     update_default_branch
     update_lang_stats
-    repository.expire_cache
     repository.expire_tags_cache
     repository.expire_branches_cache
     repository.expire_exists_cache
