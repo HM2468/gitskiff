@@ -89,6 +89,7 @@ export default class extends Controller {
     this.labelTarget.classList.toggle("text-gray-400", none)
     if (this.hasIconTarget) this.iconTarget.classList.toggle("hidden", none)
     this.textTarget.textContent = none ? this.labelTarget.dataset.placeholder || "" : label
+    this.textTarget.title = none ? "" : label
   }
 
   #renderHint(label) {

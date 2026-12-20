@@ -27,7 +27,10 @@ export default class extends Controller {
     }
 
     const label = this.element.querySelector("[data-select-option-label]")
-    if (label) label.textContent = item.textContent.trim()
+    if (label) {
+      label.textContent = item.textContent.trim()
+      label.title = label.textContent
+    }
 
     const menu = item.closest("[data-dropdown-target='menu']")
     if (menu) {

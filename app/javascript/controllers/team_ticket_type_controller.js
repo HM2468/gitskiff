@@ -126,7 +126,10 @@ export default class extends Controller {
     const stateWrapper = stateHidden?.closest("[data-controller='select-option']")
     stateHidden.value = btn.dataset.stateSetId || ""
     const stateItem = stateWrapper?.querySelector(`.dropdown-item[data-value="${btn.dataset.stateSetId}"]`)
-    if (stateItem) stateWrapper.querySelector("[data-select-option-label]").textContent = stateItem.textContent.trim()
+    if (stateItem) {
+      const label = stateWrapper.querySelector("[data-select-option-label]")
+      label.textContent = label.title = stateItem.textContent.trim()
+    }
 
     let fields = []
     try { fields = JSON.parse(btn.dataset.fields || "[]") } catch {}
@@ -319,7 +322,10 @@ export default class extends Controller {
     if (hidden && valueType) {
       hidden.value = valueType
       const item = row.querySelector(`.dropdown-item[data-value="${valueType}"]`)
-      if (item) row.querySelector("[data-select-option-label]").textContent = item.textContent.trim()
+      if (item) {
+        const label = row.querySelector("[data-select-option-label]")
+        label.textContent = label.title = item.textContent.trim()
+      }
     }
 
     this.rowsTarget.appendChild(fragment)

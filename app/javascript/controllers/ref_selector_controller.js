@@ -173,7 +173,10 @@ export default class extends Controller {
     const btn = e.target.closest("[data-ref]")
     if (!btn) return
     const ref = btn.dataset.ref
-    if (this.hasLabelTarget) this.labelTarget.textContent = ref
+    if (this.hasLabelTarget) {
+      this.labelTarget.textContent = ref
+      this.labelTarget.title = ref
+    }
     this.currentRefValue = ref
     if (this.hasIconTarget) {
       const isBranch = this._currentType === "branches"

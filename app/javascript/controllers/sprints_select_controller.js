@@ -41,6 +41,9 @@ export default class extends Controller {
     this.optionTargets.forEach((el) => el.classList.toggle("selected", el === option))
     if (this.hasLabelTarget) {
       this.labelTarget.textContent = option.dataset.title
+      // The server renders a title only for a pre-selected sprint: the
+      // placeholder ("no sprint") row carries none.
+      this.labelTarget.title = option.dataset.id ? option.dataset.title : ""
       this.labelTarget.classList.toggle("text-gray-400", !option.dataset.id)
     }
     if (this.hasInputTarget) {

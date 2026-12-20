@@ -65,6 +65,7 @@ export default class extends Controller {
     this.namespacePathTarget.value = btn.dataset.namespacePath
     if (this.hasNamespaceLabelTarget) {
       this.namespaceLabelTarget.textContent = btn.dataset.namespaceName
+      this.namespaceLabelTarget.title = btn.dataset.namespaceName
     }
     if (this.hasNamespaceAvatarTarget) {
       const avatar = btn.querySelector("[data-namespace-avatar]")
