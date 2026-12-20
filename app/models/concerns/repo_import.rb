@@ -25,8 +25,10 @@ module RepoImport
     Rails.cache.increment(repo_fetch_times_key)
   end
 
+  # The retry counter is a RedisCacheStore counter (raw integer, written by
+  # increment), so it is read back with read_counter
   def fetch_times
-    Rails.cache.read(repo_fetch_times_key).to_i
+    Rails.cache.read_counter(repo_fetch_times_key)
   end
 
   def fetch_jid
@@ -85,7 +87,8 @@ module RepoImport
 
   def repo_fetch_key_cache(url, jid = nil)
     Rails.cache.write(repo_fetch_key, url, expires_in: GitalyClient.max_timeout)
-    Rails.cache.write(repo_fetch_times_key, 0, expires_in: GitalyClient.max_timeout)
+    # raw: a serialized entry could not be incremented (INCRBY fails on it)
+    Rails.cache.write(repo_fetch_times_key, 0, expires_in: GitalyClient.max_timeout, raw: true)
     Rails.cache.write(repo_fetch_jid_key, jid, expires_in: GitalyClient.max_timeout) if jid
   end
 

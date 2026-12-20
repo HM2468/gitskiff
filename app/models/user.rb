@@ -675,27 +675,6 @@ class User < ActiveRecord::Base
     emails.present?
   end
 
-  def remote_fetch_queue
-    @remote_fetch_queue ||= Rails.cache.read(fetch_queue_key(:remote)).to_i
-  end
-
-  def local_fetch_queue
-    @local_fetch_queue ||= Rails.cache.read(fetch_queue_key(:local)).to_i
-  end
-
-  def inc_remote_fetch_queue = Rails.cache.increment(fetch_queue_key(:remote))
-  def inc_local_fetch_queue  = Rails.cache.increment(fetch_queue_key(:local))
-
-  def dec_remote_fetch_queue
-    key = fetch_queue_key(:remote)
-    Rails.cache.decrement(key) > 0 || Rails.cache.delete_multi(Array(key))
-  end
-
-  def dec_local_fetch_queue
-    key = fetch_queue_key(:local)
-    Rails.cache.decrement(key) > 0 || Rails.cache.delete_multi(Array(key))
-  end
-
   def reset_password_to_default
     update!({
       password:              Settings.gitskiff.default_password,
@@ -761,10 +740,6 @@ class User < ActiveRecord::Base
   def after_remove
     previous_state = aasm.from_state.to_s
     User::DestroyJob.set(wait: 1.second).perform_later(id, previous_state)
-  end
-
-  def fetch_queue_key(kind)
-    "#{kind}_fetch_queue_#{id}_#{Time.current.to_fs(:date_consec)}"
   end
 
   def generate_password

@@ -117,7 +117,6 @@ module Repos
         jid = Repository::ImportJob.perform_later(@repo.id, authenticated_url, current_user.id).job_id
       end
       @repo.repo_fetch_key_cache(url, jid)
-      current_user.inc_remote_fetch_queue
     end
 
     def create_git_repo_with_retry!
