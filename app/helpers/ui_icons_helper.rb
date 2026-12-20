@@ -123,6 +123,7 @@ module UiIconsHelper
     home:          'ri-home-3-line',
     home_fill:     'ri-home-3-fill',
     hard_drive:    'ri-hard-drive-line',
+    repo_size:     'ri-folder-cloud-line',
     queue:          'ri-stack-line',
     # misc
     markdown:      'ri-markdown-line',
