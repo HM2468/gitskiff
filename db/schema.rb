@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -926,24 +926,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_000001) do
     t.integer "zip_attach_file_id"
     t.index ["author_id"], name: "idx_releases_author"
     t.index ["repo_id"], name: "idx_releases_repo"
-  end
-
-  create_table "repo_contributions", id: :serial, force: :cascade do |t|
-    t.float "code_percent", limit: 24, null: false
-    t.float "code_rank", limit: 24, null: false
-    t.float "composite_percent", limit: 24, null: false
-    t.float "composite_rank", limit: 24, null: false
-    t.datetime "created_at", precision: nil
-    t.float "dev_percent", limit: 24, null: false
-    t.float "dev_rank", limit: 24, null: false
-    t.float "maintenance_percent", limit: 24, null: false
-    t.float "maintenance_rank", limit: 24, null: false
-    t.bigint "repo_id", null: false
-    t.datetime "updated_at", precision: nil
-    t.date "updated_date", null: false
-    t.bigint "user_id", null: false
-    t.index ["repo_id", "updated_date", "user_id"], name: "uq_repo_contrib_repo_updated_date_user", unique: true
-    t.index ["repo_id", "user_id", "updated_date"], name: "idx_repo_contrib_repo_user_updated_date"
   end
 
   create_table "repo_key_refs", id: :serial, comment: "Deploy key - repository mappings", force: :cascade do |t|
