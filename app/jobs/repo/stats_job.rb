@@ -16,6 +16,7 @@ class Repo::StatsJob < ApplicationJob
     count_repo_size_sync(repo)
   end
 
+  # repo_size is the on-disk size in kibibytes, as Gitaly reports it
   def count_repo_size_sync(repo)
     size = repo.repository.size
     repo.update_column(:repo_size, size)

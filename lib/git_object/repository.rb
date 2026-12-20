@@ -287,11 +287,10 @@ module GitObject
       Rails.root.join('tmp', 'repositories', relative_path, file_path).to_s
     end
 
-    # Return repo size in megabytes
+    # Return repo size in kibibytes, the unit Gitaly reports (du -sk over the
+    # whole repository directory); repos.repo_size stores it as is
     def size
-      size = gitaly_repository_client.repository_size
-
-      (size.to_f / 1024).round(2)
+      gitaly_repository_client.repository_size
     end
 
     # Return git object directory size in bytes
