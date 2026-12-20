@@ -24,11 +24,9 @@ module CommentsHelper
   end
 
   def render_comment_html(comment)
-    if !comment.is_private?
-      view_context.markup_s(comment.body, pipeline: :comment, repo: comment.repo, note: comment)
-    else
-      view_context.markup_s(comment.body, pipeline: :comment, repo: comment.repo, note: comment, cache_key: CacheKey.note_markdown(comment))
-    end
+    options = { pipeline: :comment, repo: comment.repo, note: comment }
+    options[:cache_key] = comment.markdown_cache_key(current_user) if comment.is_private?
+    view_context.markup_s(comment.body, **options)
   end
 
   def basic_comment_template(comment)

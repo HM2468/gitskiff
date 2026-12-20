@@ -64,8 +64,6 @@ class Branch < ActiveRecord::Base
   scope :sort_stale,              -> { without_deleted.stale.order(committed_date: :asc) }
   scope :can_not_write,           -> { without_deleted.where.not(protection_state: 'none') }
 
-  after_commit :expire_limit_exceeded_cache
-
   # Protection helpers
 
   def effective_policy
@@ -179,9 +177,30 @@ class Branch < ActiveRecord::Base
     branch
   end
 
-  private
+  # Sync lock: Branch::SyncJob and Repos::Branches::SyncService run under it,
+  # so a repository's branches are never synced by two of them at once. It
+  # expires by itself should the holder die.
+  SYNC_LOCK_TTL = 1.hour
 
-  def expire_limit_exceeded_cache
-    Rails.cache.delete(CacheKey.branch_name_limit(repo_id))
+  def self.sync_locked?(repo_id)
+    Rails.cache.exist?(sync_lock_key(repo_id))
   end
+
+  # Runs the block as the repository's only branch sync and returns what it
+  # returns; false without running it when another sync holds the lock. The
+  # write is a SET NX, so two callers starting together cannot both take it.
+  def self.with_sync_lock(repo_id)
+    key      = sync_lock_key(repo_id)
+    acquired = Rails.cache.write(key, true, expires_in: SYNC_LOCK_TTL, unless_exist: true)
+    return false unless acquired
+
+    yield
+  ensure
+    Rails.cache.delete(key) if acquired
+  end
+
+  def self.sync_lock_key(repo_id)
+    "branch_sync_lock:#{repo_id}"
+  end
+  private_class_method :sync_lock_key
 end

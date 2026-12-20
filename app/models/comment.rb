@@ -126,6 +126,14 @@ class Comment < ActiveRecord::Base
     repo&.team_internal?
   end
 
+  # Key of the rendered body in the Rails cache (Markdown::Renderer's cache_key
+  # option). The rendering depends on who reads it — @mentions show team
+  # members their remark, ticket references link for team members only
+  # (Markdown::References) — so the viewer is part of the key.
+  def markdown_cache_key(viewer)
+    [ cache_key, viewer&.id ]
+  end
+
   def discussion_id
     @discussion_id ||= [ :discussion, target_type.try(:underscore), target_id || commit_id ].join('-').to_sym
   end

@@ -4,39 +4,33 @@ class Branch::SyncJob < ApplicationJob
   queue_as :branch
   sidekiq_options retry: 0
 
+  # Push events read per query while looking up who created a branch
+  EVENT_PAGE_SIZE = 500
+
   def perform(repo_id)
-    return unless (repo = Repo.find_by(id: repo_id))
-    return if Rails.cache.read(CacheKey.branch_sync_lock(repo_id))
+    repo = Repo.find_by(id: repo_id)
+    return if repo.nil? || repo.empty_repo?
 
-    Rails.cache.write(CacheKey.branch_sync_lock(repo_id), true, expires_in: 1.hours)
+    # Skipped while another sync runs for the repository (Branch.with_sync_lock)
+    Branch.with_sync_lock(repo.id) { sync(repo) }
+  rescue => ex
+    # use sentry here
+  end
 
-    return if repo.empty_repo?
+  private
 
-    branch_count = repo.repository.branch_count
-    repo_branch_count = repo.branches.without_deleted.count
-    return if branch_count == repo_branch_count
+  def sync(repo)
+    return if repo.repository.branch_count == repo.branches.without_deleted.count
 
-    branches = Branch.clean_invalid_branches(repo)
-
-    limit_exceeded = false
-    branches.each do |raw_branch|
-      branch_name = raw_branch.name
-      if branch_name.size > GitObject::Branch::NAME_MAX_LENGTH
-        limit_exceeded = true
-        Gitskiff::AppLogger.warn "Branch::SyncJob:perform branch name limit exceeded ,repo_id: #{repo.id} path: #{repo.to_param} branch_name: #{branch_name}}"
+    Branch.clean_invalid_branches(repo).each do |raw_branch|
+      if raw_branch.name.bytesize > GitObject::Branch::NAME_MAX_LENGTH
+        Gitskiff::AppLogger.warn "Branch::SyncJob:perform branch name limit exceeded, repo_id: #{repo.id} path: #{repo.to_param} branch_name: #{raw_branch.name}"
         next
       end
 
       handle_branch(repo, raw_branch)
     end
-    Rails.cache.write(CacheKey.branch_name_limit(repo.id), true, expires_in: 1.week) if limit_exceeded
-  rescue => ex
-    # use sentry here
-  ensure
-    Rails.cache.delete(CacheKey.branch_sync_lock(repo_id))
   end
-
-  private
 
   def handle_branch(repo, raw_branch)
     branch_name = raw_branch.name
@@ -48,26 +42,37 @@ class Branch::SyncJob < ApplicationJob
     # use sentry here
   end
 
+  # [created_at, author_id] of the push that created the branch, from the
+  # repository's push events newest first; nil once they run out.
   def find_create_author_info(repo, branch_name)
-    batch_size = 500
-    last_id = event_last_id + 1
+    before_id = event_last_id + 1
     loop do
-      events, is_break, events_last_id = Rails.cache.fetch(CacheKey.branch_sync_events(repo.id, last_id), expires_in: 1.hours) do
-        events = Event.includes(:event_data_obj).where(repo_id: repo.id, action: Event::PUSHED).where('id < ?', last_id).order(id: :desc).limit(batch_size)
-        events_last_id = events.last&.id
-        is_break = events.length < batch_size
-        events.filter! { |event| event.created_branch? }
-        event_data = {}
-        events.each { |event| event_data[event.branch_name] = [ event.created_at, event.author_id ] }
-        [ event_data, is_break, events_last_id ]
-      end
-      return events[branch_name] if events.key?(branch_name)
-      break if is_break
-      last_id = events_last_id
+      creations, exhausted, before_id = creations_before(repo, before_id)
+      return creations[branch_name] if creations.key?(branch_name)
+      break if exhausted
     end
   end
 
+  # Fixed for the run: pushes landing meanwhile do not shift the page boundaries
   def event_last_id
-    @event_last_id ||= Event.last.id
+    @event_last_id ||= Event.maximum(:id).to_i
+  end
+
+  # One page of push events older than before_id, as
+  # [ { branch name => [ created_at, author_id ] }, exhausted?, id of the
+  # page's oldest event]. Pages are memoized for the run: every branch walks
+  # the same events, so each page is read once.
+  def creations_before(repo, before_id)
+    @creations_before ||= {}
+    @creations_before[before_id] ||= begin
+      events = Event.includes(:event_data_obj)
+                    .where(repo_id: repo.id, action: Event::PUSHED)
+                    .where('id < ?', before_id)
+                    .order(id: :desc)
+                    .limit(EVENT_PAGE_SIZE)
+                    .to_a
+      creations = events.select(&:created_branch?).to_h { |event| [ event.branch_name, [ event.created_at, event.author_id ] ] }
+      [ creations, events.size < EVENT_PAGE_SIZE, events.last&.id ]
+    end
   end
 end

@@ -130,7 +130,7 @@ module Repos
           "#{self.class.name}: count mismatch on repo #{repo.id} " \
           "(sql=#{sql_branch_count}, git=#{git_branch_count})"
         )
-        Branch::SyncJob.perform_later(repo.id) unless Rails.cache.read(CacheKey.branch_sync_lock(repo.id))
+        Branch::SyncJob.perform_later(repo.id) unless Branch.sync_locked?(repo.id)
       end
 
       def counts_diverge?
