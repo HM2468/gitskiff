@@ -3,15 +3,11 @@
 <% team_path = @team.complete_path.presence || @team.path %>
 <%# Phase-based stats with the same definitions as the list-page sprint
     cards (segmented progress bar, per-phase counts) %>
-<% phases      = @phase_counts
-   total       = phases.values.sum
-   done        = phases['resolved'].to_i
-   in_progress = phases['progressing'].to_i
-   todo        = phases['not_started'].to_i
-   rejected    = phases['rejected'].to_i
-   percent     = total.zero? ? 0 : ((done + rejected) * 100.0 / total).round
+<% stats       = sprint_phase_stats(@phase_counts)
+   total       = stats[:total]
+   percent     = stats[:percent]
    duration    = (@sprint.end_date - @sprint.start_date).to_i + 1 if @sprint.start_date && @sprint.end_date
-   segments    = [ [ done, 'resolved' ], [ in_progress, 'progressing' ], [ todo, 'not_started' ], [ rejected, 'rejected' ] ]
+   segments    = stats[:segments]
    # Completed sprint data is frozen — no inline editing then
    editable    = @can_update && !@sprint.completed? %>
 <%# Detail page: flat header with every action visible (no list-card
@@ -20,14 +16,14 @@
     the shared ticket-edit controller, the rest via sprint-edit — there is
     no standalone edit page. %>
 <main class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8 <%= 'pb-20' if @tickets.total_pages > 1 %>"
-      <% if editable %>data-controller="sprint-edit" data-sprint-edit-url-value="<%= team_sprint_update_path(team_path, @sprint) %>"<% end %>>
+      <% if editable %>data-controller="sprint-edit" data-sprint-edit-url-value="<%= team_sprint_update_path(team_path, @sprint) %>" data-sprint-edit-failed-message-value="<%= t('common.errors.sprint_edit_failed') %>"<% end %>>
   <header class="mb-6">
     <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
       <%# flex-1: the column takes the room the actions leave, so the inline
           title editor's w-full input spans it instead of the input's own
           intrinsic (about 20-character) width %>
       <div class="min-w-0 flex-1">
-        <div <% if editable %>data-controller="ticket-edit"
+        <div <% if editable %>data-controller="ticket-edit" data-ticket-edit-save-failed-message-value="<%= t('common.errors.save_changes_failed') %>"
               data-ticket-edit-url-value="<%= team_sprint_update_path(team_path, @sprint) %>"
               data-ticket-edit-param-value="sprint" data-ticket-edit-method-value="patch"<% end %>>
           <%= render 'shared/document_title', title: @sprint.title, editable: editable, input_name: 'sprint[title]',
@@ -175,7 +171,7 @@
     </div>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
       <span><span class="text-sm font-semibold text-gray-900"><%= total %></span> <%= t('sprints.card.total') %></span>
-      <% [ [ 'not_started', todo ], [ 'progressing', in_progress ], [ 'resolved', done ] ].each do |phase, value| %>
+      <% stats[:legend].each do |phase, value| %>
         <span class="inline-flex items-center gap-1"><span class="text-sm font-semibold text-gray-900"><%= value %></span> <%= ticket_phase_tag(phase) %></span>
       <% end %>
     </div>

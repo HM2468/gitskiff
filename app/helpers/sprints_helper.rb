@@ -35,4 +35,27 @@ module SprintsHelper
       end
     content_tag :span, text, class: "font-medium #{classes}"
   end
+
+  # The phases of the progress bar's segments, left to right, and the three
+  # the legend counts next to it (rejected shows in the bar only)
+  SPRINT_BAR_PHASES    = [ TicketState.phase_resolved, TicketState.phase_progressing, TicketState.phase_not_started, TicketState.phase_rejected ].freeze
+  SPRINT_LEGEND_PHASES = TicketAttributes::STATE_PHASES.excluding(TicketState.phase_rejected).freeze
+
+  # The progress of a sprint from its per-phase ticket counts ({ phase =>
+  # count }): the counts keyed by phase, their total, the finished share
+  # (resolved + rejected) in percent, the bar's [count, phase] segments and
+  # the legend's [phase, count] pairs — one computation for the list cards,
+  # the detail page and the board's summary.
+  def sprint_phase_stats(phase_counts)
+    counts   = TicketAttributes::STATE_PHASES.index_with { |phase| phase_counts[phase].to_i }
+    total    = counts.values.sum
+    finished = TicketAttributes::FINISHED_PHASES.sum { |phase| counts[phase] }
+    {
+      counts:,
+      total:,
+      percent: total.zero? ? 0 : (finished * 100.0 / total).round,
+      segments: SPRINT_BAR_PHASES.map { |phase| [ counts[phase], phase ] },
+      legend: SPRINT_LEGEND_PHASES.map { |phase| [ phase, counts[phase] ] }
+    }
+  end
 end

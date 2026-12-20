@@ -2,14 +2,11 @@
     link on the title); the description's hover layer sits at z-10 above
     it, and interactive controls (menu, Start) in z-20 layers above that.
     Locals: sprint, team_path, phases ({ phase => ticket count }), planned_sprints, can_update, can_destroy %>
-<% total       = phases.values.sum
-   done        = phases['resolved'].to_i
-   in_progress = phases['progressing'].to_i
-   todo        = phases['not_started'].to_i
-   rejected    = phases['rejected'].to_i
-   percent     = total.zero? ? 0 : ((done + rejected) * 100.0 / total).round
+<% stats       = sprint_phase_stats(phases)
+   total       = stats[:total]
+   percent     = stats[:percent]
    duration    = (sprint.end_date - sprint.start_date).to_i + 1 if sprint.start_date && sprint.end_date
-   segments    = [ [ done, 'resolved' ], [ in_progress, 'progressing' ], [ todo, 'not_started' ], [ rejected, 'rejected' ] ]
+   segments    = stats[:segments]
    show_start  = can_update && sprint.planned? %>
 
 <article class="relative flex flex-col rounded-xl border list-surface transition-shadow hover:shadow-md <%= sprint.active? ? 'border-sky-200 ring-1 ring-sky-100' : 'border-(--app-panel-border)' %>">
@@ -106,7 +103,7 @@
         <dd class="text-lg font-semibold text-gray-900"><%= total %></dd>
         <dt class="text-xs text-gray-500"><%= t('sprints.card.total') %></dt>
       </div>
-      <% [ [ 'not_started', todo ], [ 'progressing', in_progress ], [ 'resolved', done ] ].each do |phase, value| %>
+      <% stats[:legend].each do |phase, value| %>
         <div class="glass-card rounded-lg px-2 py-2">
           <dd class="text-lg font-semibold text-gray-900"><%= value %></dd>
           <dt class="text-xs text-gray-500"><%= ticket_phase_tag(phase, extra_class: 'justify-center') %></dt>

@@ -2,14 +2,11 @@
     start date with the days left, completion) over the progress bar. Replaced by
     the phase move (Turbo Stream) — keep the id.
     Locals: sprint, team_path, phase_counts. %>
-<% total       = phase_counts.values.sum
-   done        = phase_counts['resolved'].to_i
-   in_progress = phase_counts['progressing'].to_i
-   todo        = phase_counts['not_started'].to_i
-   rejected    = phase_counts['rejected'].to_i
-   percent     = total.zero? ? 0 : ((done + rejected) * 100.0 / total).round
+<% stats       = sprint_phase_stats(phase_counts)
+   total       = stats[:total]
+   percent     = stats[:percent]
    # Bar segments share the phase colors (--phase-*) of the column headers
-   segments    = [ [ done, 'resolved' ], [ in_progress, 'progressing' ], [ todo, 'not_started' ], [ rejected, 'rejected' ] ] %>
+   segments    = stats[:segments] %>
 
 <section id="sprint_board_progress" class="glass-card space-y-2.5 rounded-xl px-5 py-4">
   <div class="flex flex-wrap items-center gap-x-6 gap-y-2">

@@ -39,7 +39,7 @@
           <%# gray-600 is the lightest gray that keeps 4.5:1 on the column
               surface in every theme %>
           <p class="pointer-events-none absolute inset-x-0 top-5 px-3 text-center text-sm text-gray-600 <%= 'hidden' if column[:tickets].any? %>" data-empty-phase>
-            <%= t("teams.dashboard.sprint_tickets.phase_move.#{phase == 'rejected' ? 'drop_rejected' : 'drop_ticket'}") %>
+            <%= t("teams.dashboard.sprint_tickets.phase_move.#{phase == TicketState.phase_rejected ? 'drop_rejected' : 'drop_ticket'}") %>
           </p>
           <ul class="phase-column-list min-h-20 flex-1"
               data-sprint-board-target="column" data-phase="<%= phase %>">
