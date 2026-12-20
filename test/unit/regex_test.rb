@@ -71,6 +71,15 @@ class RegexTest < Minitest::Test
     assert_nil 'ISSUES'.match(prefix), 'longer than any key'
   end
 
+  def test_ticket_priority_filter
+    # The team ticket lists' priority filter is "<priority set id>:<level>", whole
+    filter = Gitskiff::Regex::TICKET_PRIORITY_FILTER
+    assert_equal %w[3 2], '3:2'.match(filter).captures
+    %w[3 3: 3:x :2 3:2:1 a:2].each { |value| refute_match filter, value }
+    refute_match filter, '3:2 '
+    refute_match filter, "3:2\n"
+  end
+
   def test_commit_message_ticket_references
     message = 'close ISSUE-1, https://example.com/team/repo/tickets/BUG-3 and fix-ISSUE-9'
     assert_equal %w[ISSUE-1 BUG-3], message.scan(Gitskiff::Regex::COMMIT_TICKET_REFERENCE).flatten

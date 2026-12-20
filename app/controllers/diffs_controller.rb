@@ -64,7 +64,7 @@ class DiffsController < RepoResourceController
   # can consume fewer files than the usual batch.
   def pull_preview
     base, head = params[:from], params[:to]
-    return head(:bad_request) unless [base, head].all? { |sha| sha.to_s.match?(/\A[0-9a-f]{40}\z/) }
+    return head(:bad_request) unless [base, head].all? { |sha| sha.to_s.match?(Gitskiff::Regex::SHA1_OID) }
 
     preview = Repos::PullRequests::DiffPreview.new(@repo, base, head)
     render_diff_preview(preview, base:, head:, review: logged_in?)

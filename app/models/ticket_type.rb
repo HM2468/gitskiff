@@ -126,7 +126,7 @@ class TicketType < ActiveRecord::Base
   alias_method :i18n_title, :display_name
 
   def first_not_started_state_id
-    entry_state('not_started')&.id
+    entry_state(TicketState.phase_not_started)&.id
   end
 
   def entry_state(phase) = ticket_state_set&.entry_state(phase)

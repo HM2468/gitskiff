@@ -15,7 +15,7 @@ module Seeder
       owner = @users.fetch(USERNAMES[index % USERNAMES.size])
       {
         author: owner, updated_by: owner, assignee_id: owner.id,
-        sprint_id: phase == 'not_started' ? nil : sprint&.id, skip_notify: true
+        sprint_id: phase == TicketState.phase_not_started ? nil : sprint&.id, skip_notify: true
       }
     end
 

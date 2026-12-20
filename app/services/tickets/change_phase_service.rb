@@ -27,7 +27,7 @@ module Tickets
         next failure(:invalid_phase, 422) unless target
         # Only resolving with unfinished children asks first: they are
         # resolved with the ticket, so the board confirms with their count
-        children = phase == 'resolved' ? ticket.descendants.not_finished.ids : []
+        children = phase == TicketState.phase_resolved ? ticket.descendants.not_finished.ids : []
         if children.any?
           next failure(:conflict, 409) unless params[:confirmed] == true &&
                                              children.size == params[:confirmed_children].to_i

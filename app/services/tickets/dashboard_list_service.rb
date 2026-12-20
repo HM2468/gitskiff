@@ -98,12 +98,11 @@ module Tickets
         SQL
       end
 
-      match = params[:priority].to_s.match(/\A(\d+):(\d+)\z/)
+      match = params[:priority].to_s.match(Gitskiff::Regex::TICKET_PRIORITY_FILTER)
       return tickets unless match
 
-      set_id, level = match.captures.map(&:to_i)
       tickets.joins(:ticket_type)
-             .where(ticket_types: { ticket_priority_set_id: set_id }, priority_id: level)
+             .where(ticket_types: { ticket_priority_set_id: match[:set_id] }, priority_id: match[:level])
     end
 
     def filter_state(tickets)

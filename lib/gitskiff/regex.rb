@@ -63,6 +63,9 @@ module Gitskiff
     TICKET_IDENT_REF_BEFORE = '(?<![\p{Word}@.\/#!&:\-])'
     TICKET_IDENT_REF_AFTER  = '(?![\p{Word}\-])'
     TICKET_IDENT_REFERENCE  = /#{TICKET_IDENT_REF_BEFORE}#{TICKET_IDENT}#{TICKET_IDENT_REF_AFTER}/
+    # A priority filter value of the team ticket lists, "<ticket_priority_set_id>:<level>"
+    # (Teams::DashboardService#ticket_priorities builds it, Tickets::DashboardListService reads it)
+    TICKET_PRIORITY_FILTER = /\A(?<set_id>\d+):(?<level>\d+)\z/
 
     # Commit message commands (Gitskiff::TicketExtractor): an optional command
     # word, the ticket references it applies to, and an optional
