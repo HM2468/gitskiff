@@ -39,12 +39,13 @@
           <%# Tag name %>
           <div class="flex items-center gap-2 min-w-0">
             <%= remix_icon(:tag, extra_class: 'text-(--color-primary) flex-shrink-0') %>
-            <span class="font-semibold text-(--color-primary) truncate"><%= tag.name %></span>
+            <span class="font-semibold text-(--color-primary) truncate" title="<%= tag.name %>"><%= tag.name %></span>
           </div>
 
           <%# Message (first line of annotation) %>
-          <span class="text-gray-600 truncate pr-4">
-            <%= tag.message&.lines&.first&.strip.presence || '' %>
+          <% tag_message = tag.message&.lines&.first&.strip.presence || '' %>
+          <span class="text-gray-600 truncate pr-4" title="<%= tag_message %>">
+            <%= tag_message %>
           </span>
 
           <%# Commit info %>
@@ -87,7 +88,7 @@
                       <h2 class="section-title">
                         <%= t('repos.tags.edit_modal.title', name: tag.name) %>
                       </h2>
-                      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->modal#close">
+                      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->modal#close" aria-label="<%= t('common.close') %>">
                         <%= remix_icon(:close, extra_class: 'text-xl leading-none') %>
                       </button>
                     </div>

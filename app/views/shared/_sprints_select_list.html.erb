@@ -51,6 +51,7 @@
   <% else %>
     <button type="button" class="<%= trigger_class %>" data-action="click->dropdown#toggle">
       <span class="truncate <%= 'text-gray-400' if selected_sprint.blank? %>"
+            <% if selected_sprint %>title="<%= selected_sprint.title %>"<% end %>
             data-sprints-select-target="label"><%= selected_sprint&.title || placeholder %></span>
       <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
     </button>
@@ -82,7 +83,7 @@
                 data-id="<%= sprint.id %>"
                 data-title="<%= sprint.title %>"
                 data-status="<%= sprint.status %>">
-          <span class="min-w-0 flex-1 truncate"><%= sprint.title %></span>
+          <span class="min-w-0 flex-1 truncate" title="<%= sprint.title %>"><%= sprint.title %></span>
           <%= sprint_status_badge(sprint) %>
         </button>
       <% end %>

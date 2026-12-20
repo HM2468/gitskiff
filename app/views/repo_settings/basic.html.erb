@@ -40,8 +40,9 @@
           <p class="form-hint -mt-1 mb-1.5"><%= t('repos.settings.basic.path_hint') %></p>
           <div class="form-input-borderless flex h-(--control-height) items-stretch overflow-hidden rounded-md">
             <span class="inline-flex min-w-0 max-w-1/2 items-center border-e border-(--app-panel-border) px-3 text-sm text-gray-500 select-none">
-              <span class="truncate">
-                <%= "#{request.host}/#{@repo.namespace.path}/" %>
+              <% path_prefix = "#{request.host}/#{@repo.namespace.path}/" %>
+              <span class="truncate" title="<%= path_prefix %>">
+                <%= path_prefix %>
               </span>
             </span>
             <%= f.text_field :path,

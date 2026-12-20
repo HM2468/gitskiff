@@ -18,7 +18,7 @@
         <span class="inline-flex items-center justify-center w-4 h-4 flex-shrink-0 ml-1">
           <%= remix_icon(:folder_fill, extra_class: 'repo-folder-icon text-sm') %>
         </span>
-        <span class="truncate font-medium ml-1"><%= name %></span>
+        <span class="truncate font-medium ml-1" title="<%= name %>"><%= name %></span>
       </button>
       <div class="dir-children">
         <%= render 'diffs/file_tree_node', nodes: child, depth: depth + 1 %>
@@ -44,7 +44,7 @@
           <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm') %>
         <% end %>
       </span>
-      <span class="truncate flex-1 ml-1"><%= name %></span>
+      <span class="truncate flex-1 ml-1" title="<%= name %>"><%= name %></span>
       <span class="flex-shrink-0 text-xs font-medium ml-2">
         <% if df.added_lines > 0 %><span class="text-green-600">+<%= df.added_lines %></span><% end %>
         <% if df.removed_lines > 0 %><span class="text-red-400 ml-0.5">-<%= df.removed_lines %></span><% end %>

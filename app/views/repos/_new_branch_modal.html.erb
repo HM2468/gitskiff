@@ -16,7 +16,8 @@
         <h2 class="section-title"><%= t('repos.branches.modal.title') %></h2>
         <button type="button"
                 class="btn-icon btn-icon-sm btn-icon-ghost"
-                data-action="click->modal#close">
+                data-action="click->modal#close"
+                aria-label="<%= t('common.close') %>">
           <%= remix_icon(:close, extra_class: 'text-xl leading-none') %>
         </button>
       </div>

@@ -353,6 +353,7 @@ export default class extends Controller {
   _updateNavBar(path) {
     const parts = path.split("/")
     this.navPathTarget.textContent = "/" + parts[parts.length - 1]
+    this.navPathTarget.title = path
     this.navBarTarget.classList.remove("hidden")
   }
 

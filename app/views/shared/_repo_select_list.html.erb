@@ -43,7 +43,7 @@
           data-placeholder="<%= local_assigns[:placeholder] %>" data-repo-select-target="label">
       <%= remix_icon(:repo, extra_class: "text-gray-400 text-lg flex-shrink-0#{' hidden' unless current}",
                      data: { 'repo-select-target': 'icon' }) %>
-      <span class="truncate" data-repo-select-target="text"><%= current ? current.name : local_assigns[:placeholder] %></span>
+      <span class="truncate" data-repo-select-target="text" title="<%= current ? current.name : local_assigns[:placeholder] %>"><%= current ? current.name : local_assigns[:placeholder] %></span>
     </span>
     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
   </button>
@@ -58,7 +58,7 @@
               class="dropdown-item w-full text-left <%= 'selected' unless current %>"
               data-action="click->repo-select#select"
               data-repo-id="0" data-repo-label="">
-        <span class="min-w-0 flex-1 truncate text-gray-500"><%= t('tickets.form.no_repository') %></span>
+        <span class="min-w-0 flex-1 text-gray-500"><%= t('tickets.form.no_repository') %></span>
       </button>
       <%= render 'shared/repo_dropdown_list',
                  repos:,

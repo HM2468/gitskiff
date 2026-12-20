@@ -30,7 +30,7 @@
                       data-id="<%= l[:id] %>" data-name="<%= l[:name] %>" data-color="<%= l[:color] %>"
                       data-action="click->label-select#toggle">
                 <span class="w-3 h-3 rounded-full flex-shrink-0" style="background-color: #<%= l[:color] %>"></span>
-                <span class="truncate"><%= l[:name] %></span>
+                <span class="truncate" title="<%= l[:name] %>"><%= l[:name] %></span>
               </button>
             <% end %>
           <% else %>

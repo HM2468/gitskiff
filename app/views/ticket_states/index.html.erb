@@ -85,9 +85,9 @@
                   <button type="button"
                           class="btn-icon btn-icon-md btn-icon-strong-outline"
                           data-action="click->modal#open"
-                          aria-label="Delete"
-                          title="Delete">
-                    <i class="ri-delete-bin-line"></i>
+                          aria-label="<%= t('common.delete') %>"
+                          title="<%= t('common.delete') %>">
+                    <%= remix_icon(:delete) %>
                   </button>
                   <%= render 'shared/second_confirm',
                         title:          t('teams.settings.ticket_state.delete_title'),
@@ -125,7 +125,7 @@
                 class="btn-icon btn-icon-sm btn-icon-ghost"
                 data-action="team-ticket-state#closeModal"
                 aria-label="<%= t('common.cancel') %>">
-          <i class="ri-close-line text-2xl"></i>
+          <%= remix_icon(:close, extra_class: 'text-2xl') %>
         </button>
       </div>
 
@@ -201,7 +201,7 @@
                       class="btn-icon btn-icon-lg btn-icon-ghost btn-icon-hover-danger mb-0.5"
                       data-action="team-ticket-state#removeRow"
                       aria-label="<%= t('teams.settings.ticket_state.remove_state') %>">
-                <i class="ri-delete-bin-line"></i>
+                <%= remix_icon(:delete) %>
               </button>
             </div>
           <% end %>
@@ -251,7 +251,7 @@
                     class="btn-icon btn-icon-lg btn-icon-ghost btn-icon-hover-danger mb-0.5"
                     data-action="team-ticket-state#removeRow"
                     aria-label="<%= t('teams.settings.ticket_state.remove_state') %>">
-              <i class="ri-delete-bin-line"></i>
+              <%= remix_icon(:delete) %>
             </button>
           </div>
         </template>

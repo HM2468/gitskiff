@@ -10,7 +10,7 @@
 <div class="relative" data-controller="dropdown">
   <button type="button" class="form-input form-input-borderless glass-card flex min-w-32 items-center justify-between gap-2 cursor-pointer"
           aria-expanded="false" data-action="click->dropdown#toggle">
-    <span class="truncate"><%= label %></span>
+    <span class="truncate" title="<%= label %>"><%= label %></span>
     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
   </button>
   <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm right-0 top-full mt-1 hidden">

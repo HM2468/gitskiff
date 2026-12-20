@@ -31,7 +31,7 @@
         <div class="relative" data-controller="dropdown">
           <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:ticket_type_id].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="ticket-type-filter">
-            <span class="truncate"><%= t('tickets.form.type') %></span>
+            <span class="truncate" title="<%= t('tickets.form.type') %>"><%= t('tickets.form.type') %></span>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
           </button>
           <% if params[:ticket_type_id].present? %>
@@ -48,7 +48,7 @@
                 <% else %>
                   <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
                 <% end %>
-                <span class="truncate"><%= item[:label] %></span>
+                <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
               <% end %>
             <% end %>
           </div>
@@ -59,7 +59,7 @@
         <div class="relative" data-controller="dropdown">
           <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="assignee-filter">
-            <span class="truncate"><%= t('tickets.form.assignee') %></span>
+            <span class="truncate" title="<%= t('tickets.form.assignee') %>"><%= t('tickets.form.assignee') %></span>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
           </button>
           <% if params[:assignee_id].present? %>
@@ -73,7 +73,7 @@
             <% members.each do |item| %>
               <%= link_to filter_url.call(assignee_id: item[:id]), class: "dropdown-item #{'selected' if item[:id].to_s == params[:assignee_id].to_s}" do %>
                 <%= render 'shared/avatar', subject: item[:user], size: :xs, link: false %>
-                <span class="truncate"><%= item[:label] %></span>
+                <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
               <% end %>
             <% end %>
           </div>
@@ -82,7 +82,7 @@
         <div class="relative" data-controller="dropdown">
           <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:priority].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="priority-filter">
-            <span class="truncate"><%= t('tickets.form.priority') %></span>
+            <span class="truncate" title="<%= t('tickets.form.priority') %>"><%= t('tickets.form.priority') %></span>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
           </button>
           <% if params[:priority].present? %>
@@ -97,7 +97,7 @@
               <% set[:values].each do |item| %>
                 <%= link_to filter_url.call(priority: item[:value]), class: "dropdown-item #{'selected' if item[:value] == params[:priority].to_s}" do %>
                   <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
-                  <span class="truncate"><%= item[:label] %></span>
+                  <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
                 <% end %>
               <% end %>
             <% end %>
@@ -107,7 +107,7 @@
         <div class="relative" data-controller="dropdown">
           <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:state_id].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="state-filter">
-            <span class="truncate"><%= t('common.filter_titles.state') %></span>
+            <span class="truncate" title="<%= t('common.filter_titles.state') %>"><%= t('common.filter_titles.state') %></span>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
           </button>
           <% if params[:state_id].present? %>
@@ -122,7 +122,7 @@
               <% set[:values].each do |item| %>
                 <%= link_to filter_url.call(state_id: item[:value]), class: "dropdown-item #{'selected' if item[:value] == params[:state_id].to_s}" do %>
                   <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
-                  <span class="truncate"><%= item[:label] %></span>
+                  <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
                 <% end %>
               <% end %>
             <% end %>

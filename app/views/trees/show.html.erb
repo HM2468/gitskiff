@@ -118,7 +118,7 @@
                         subject: OpenStruct.new(name: rc[:author][:name], avatar_url: rc[:author][:avatar_url].presence),
                         size: :xs %>
                 </span>
-                <a class="font-semibold text-gray-900 hover:text-(--color-primary) hover:underline truncate cursor-pointer">
+                <a class="font-semibold text-gray-900 hover:text-(--color-primary) hover:underline truncate cursor-pointer" title="<%= rc[:author][:name] %>">
                   <%= rc[:author][:name] %>
                 </a>
                 <%= render 'shared/commit_message', message: rc[:message].presence || rc[:title], text_class: 'text-gray-600' %>
@@ -150,7 +150,7 @@
                 <span><%= remix_icon(:folder_fill, extra_class: 'repo-folder-icon') %></span>
                 <a data-action="click->repo-sidebar#navigateToFolder"
                    data-path="<%= folder[:raw_path] %>"
-                   class="repo-folder-row-name hover:underline text-xs truncate cursor-pointer"><%= folder[:name] %></a>
+                   class="repo-folder-row-name hover:underline text-xs truncate cursor-pointer" title="<%= folder[:name] %>"><%= folder[:name] %></a>
                 <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
                 <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>
               </div>
@@ -163,7 +163,7 @@
                    data-path="<%= file[:raw_path] %>">
                 <span class="text-gray-400"><%= remix_icon(:file) %></span>
                 <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= file[:blob_id] %>?ref=<%= ERB::Util.url_encode(@tree[:ref]) %>&path=<%= ERB::Util.url_encode(file[:raw_path]) %>"
-                   class="text-(--color-primary) hover:underline text-xs truncate"><%= file[:name] %></a>
+                   class="text-(--color-primary) hover:underline text-xs truncate" title="<%= file[:name] %>"><%= file[:name] %></a>
                 <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
                 <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>
               </div>

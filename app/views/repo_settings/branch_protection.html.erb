@@ -38,7 +38,7 @@
               <div class="px-5 py-4 flex items-start justify-between gap-4">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <p class="text-sm font-semibold text-gray-900 truncate"><%= policy.name %></p>
+                    <p class="text-sm font-semibold text-gray-900 truncate" title="<%= policy.name %>"><%= policy.name %></p>
                     <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium <%= policy.state_active? ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' %>">
                       <%= t("repos.settings.branch_protection.states.#{policy.state}") %>
                     </span>

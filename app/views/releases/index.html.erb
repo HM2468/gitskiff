@@ -107,7 +107,7 @@
               <% release.attach_files.each do |af| %>
                 <div class="flex items-center gap-2 py-1 text-sm">
                   <%= remix_icon(:attachment, extra_class: 'text-gray-400 flex-shrink-0') %>
-                  <a href="<%= af.download_url %>" class="text-(--color-primary) hover:underline truncate flex-1">
+                  <a href="<%= af.download_url %>" title="<%= af.name %>" class="text-(--color-primary) hover:underline truncate flex-1">
                     <%= af.name %>
                   </a>
                   <span class="text-xs text-gray-400 flex-shrink-0">

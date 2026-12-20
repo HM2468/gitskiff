@@ -28,7 +28,7 @@
             <a href="<%= team_home_path(team.complete_path.presence || team.path) %>"
                class="flex items-center gap-2 text-sm <%= @context_team == team ? 'is-selected' : 'text-gray-600 hover:text-(--color-primary)' %>">
               <%= render 'shared/avatar', subject: team, size: :sm %>
-              <span class="truncate"><%= team.name %></span>
+              <span class="truncate" title="<%= team.name %>"><%= team.name %></span>
               <% if @context_team == team %>
                 <span class="ml-auto text-xs">✓</span>
               <% end %>

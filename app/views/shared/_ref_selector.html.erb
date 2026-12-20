@@ -39,9 +39,9 @@
       <span class="text-gray-500 text-xs flex-shrink-0"><%= trigger_label %>:</span>
     <% end %>
     <% if filter_title %>
-      <span class="truncate"><%= filter_title %></span>
+      <span class="truncate" title="<%= filter_title %>"><%= filter_title %></span>
     <% else %>
-      <span class="truncate max-w-32 font-mono" data-ref-selector-target="label"><%= current_ref %></span>
+      <span class="truncate max-w-32 font-mono" data-ref-selector-target="label" title="<%= current_ref %>"><%= current_ref %></span>
     <% end %>
     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0 ml-auto') %>
   </button>
@@ -50,7 +50,7 @@
        class="hidden absolute <%= align == :right ? 'right-0' : 'left-0' %> top-full mt-1 <%= panel_width %> bg-white border border-gray-200 rounded-xl shadow-xl z-50">
     <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200">
       <span class="text-sm font-semibold text-gray-900" data-ref-selector-target="panelTitle"></span>
-      <button type="button" data-action="click->ref-selector#close" class="text-gray-400 hover:text-gray-600">
+      <button type="button" data-action="click->ref-selector#close" class="text-gray-400 hover:text-gray-600" aria-label="<%= t('common.close') %>">
         <%= remix_icon(:close, extra_class: 'text-lg') %>
       </button>
     </div>

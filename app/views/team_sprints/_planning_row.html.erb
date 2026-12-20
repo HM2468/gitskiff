@@ -42,6 +42,7 @@
       <button type="button"
               class="planning-remove btn-icon btn-icon-sm btn-icon-ghost flex-shrink-0 opacity-0 group-hover/row:opacity-100 <%= 'hidden' if mode == :backlog %>"
               title="<%= t('sprints.planning.remove_from_sprint') %>"
+              aria-label="<%= t('sprints.planning.remove_from_sprint') %>"
               data-action="sprint-planning#removeOne"
               data-ticket-id="<%= ticket.id %>">
         <%= remix_icon(:close) %>
@@ -49,7 +50,7 @@
     <% end %>
   </div>
   <% if mark&.dig(:snippet).present? %>
-    <p class="mt-1 truncate text-xs text-gray-600"><%= mark[:snippet] %></p>
+    <p class="mt-1 truncate text-xs text-gray-600" title="<%= strip_tags(mark[:snippet].to_s) %>"><%= mark[:snippet] %></p>
   <% end %>
   <%# gray-600, not gray-500: the meta line sits on the glass and keeps
         >= 4.5:1 over every theme's input surface (shared.css). min-h-5 is the
@@ -62,12 +63,12 @@
       No grid gap: the first two cells keep a 12px right padding instead,
       so the three shares fill the card without overflowing it %>
   <div class="mt-1 grid min-h-5 grid-cols-[15%_70%_15%] items-center text-xs text-gray-600">
-    <span class="truncate pr-3 font-mono"><%= ticket.ident %></span>
+    <span class="truncate pr-3 font-mono" title="<%= ticket.ident %>"><%= ticket.ident %></span>
     <%# The state circle is one step smaller than the assignee avatar (18px vs
         20px): a solid color disk reads bigger than a photo of the same size %>
     <span class="flex min-w-0 items-center gap-1.5 pr-3">
       <span class="h-4.5 w-4.5 flex-shrink-0 rounded-full" style="background-color: <%= state&.color.presence || '#8C92A4' %>"></span>
-      <span class="truncate"><%= state&.display_title %></span>
+      <span class="truncate" title="<%= state&.display_title %>"><%= state&.display_title %></span>
     </span>
     <div class="tooltip-wrap tooltip-suppressed flex min-w-0 items-center gap-1" data-controller="truncated-tooltip">
       <% if assignee %>

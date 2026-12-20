@@ -75,7 +75,7 @@
                 <%= render 'shared/avatar',
                       subject: user || OpenStruct.new(name: c[:name], avatar_url: nil),
                       size: :sm, extra_class: 'w-5 h-5' %>
-                <span class="truncate"><%= c[:name] %></span>
+                <span class="truncate" title="<%= c[:name] %>"><%= c[:name] %></span>
               <% end %>
             </li>
           <% end %>

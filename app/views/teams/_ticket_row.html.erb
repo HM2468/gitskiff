@@ -41,11 +41,11 @@
   </td>
   <td class="p-0 max-w-0">
     <%= link_to ticket_href, class: 'block px-3 py-3' do %>
-      <span class="block truncate font-medium text-gray-900 hover:text-(--color-primary)"><%= mark&.dig(:title) ? mark[:title].html_safe : ticket.title %></span>
+      <span class="block truncate font-medium text-gray-900 hover:text-(--color-primary)" title="<%= ticket.title %>"><%= mark&.dig(:title) ? mark[:title].html_safe : ticket.title %></span>
       <%# Search snippet: one marked line from the description when the
           match lives there. %>
       <% if mark && mark[:snippet] %>
-        <span class="block truncate text-xs text-gray-600"><%= mark[:snippet].html_safe %></span>
+        <span class="block truncate text-xs text-gray-600" title="<%= strip_tags(mark[:snippet].to_s) %>"><%= mark[:snippet].html_safe %></span>
       <% end %>
     <% end %>
   </td>

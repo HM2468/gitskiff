@@ -31,7 +31,7 @@
       <span class="flex-shrink-0" data-namespace-avatar>
         <%= render 'shared/avatar', subject: subject, size: avatar_size %>
       </span>
-      <span class="truncate" data-namespace-name><%= name %></span>
+      <span class="truncate" data-namespace-name title="<%= name %>"><%= name %></span>
       <% if entry[:kind] == 'team' %>
         <span class="ml-auto text-xs text-gray-400 flex-shrink-0"><%= t('layouts.header.namespace_team_hint') %></span>
       <% end %>
@@ -44,7 +44,7 @@
       <span class="flex-shrink-0">
         <%= render 'shared/avatar', subject: subject, size: avatar_size %>
       </span>
-      <span class="truncate"><%= name %></span>
+      <span class="truncate" title="<%= name %>"><%= name %></span>
       <% if entry[:kind] == 'team' %>
         <span class="ml-auto text-xs text-gray-400 flex-shrink-0"><%= t('layouts.header.namespace_team_hint') %></span>
       <% end %>

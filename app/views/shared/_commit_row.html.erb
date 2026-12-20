@@ -20,7 +20,7 @@
 
   <div class="min-w-0 flex-1">
     <%= render 'shared/commit_message', message: commit.safe_message, text_class: 'text-sm font-medium text-gray-900' %>
-    <p class="mt-0.5 truncate text-xs text-gray-500">
+    <p class="mt-0.5 truncate text-xs text-gray-500" title="<%= commit.author_name %>">
       <%= commit.author_name %>
       <% if commit.committed_date %>
         <%= t('repos.commits.committed_at_html', time: local_time_tag(commit.committed_date, format: :with_seconds)) %>

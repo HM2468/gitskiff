@@ -11,10 +11,10 @@
 <% icon_classes = "w-10 h-10 rounded-lg border flex items-center justify-center flex-shrink-0 #{tones.fetch(tone, tones['sky'])}" %>
 <% content = capture do %>
   <div class="min-w-0">
-    <p class="text-sm font-medium text-gray-500 truncate"><%= label %></p>
+    <p class="text-sm font-medium text-gray-500"><%= label %></p>
     <p class="mt-1 text-2xl font-semibold text-gray-900"><%= value %></p>
     <% if local_assigns[:hint].present? %>
-      <p class="mt-0.5 text-xs text-gray-500 truncate"><%= hint %></p>
+      <p class="mt-0.5 text-xs text-gray-500"><%= hint %></p>
     <% end %>
   </div>
   <span class="<%= icon_classes %>">

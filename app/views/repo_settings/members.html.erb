@@ -92,8 +92,8 @@
 
               <%# Name %>
               <div class="flex-1 min-w-0 flex items-center gap-2">
-                <span class="text-sm font-semibold text-gray-900 truncate"><%= member.user.name %></span>
-                <span class="text-xs text-gray-400 truncate">@<%= member.user.username %></span>
+                <span class="text-sm font-semibold text-gray-900 truncate" title="<%= member.user.name %>"><%= member.user.name %></span>
+                <span class="text-xs text-gray-400 truncate" title="<%= "@#{member.user.username}" %>">@<%= member.user.username %></span>
                 <% if member.level_owner? && member.invited_by_id.blank? %>
                   <span class="text-xs px-1.5 py-0.5 rounded-full font-medium bg-amber-100 text-amber-700 flex-shrink-0">
                     <%= t('repos.settings.members.source_creator') %>

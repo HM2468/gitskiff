@@ -5,6 +5,7 @@
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6"
       data-controller="team-ticket-type"
+      data-team-ticket-type-save-failed-message-value="<%= t('common.errors.save_failed') %>"
       data-team-ticket-type-url-template-value="<%= team_ticket_type_update_path(team_path, ':id') %>">
   <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <h2 class="page-title"><%= t('teams.settings.ticket_type.system_types_title') %></h2>
@@ -29,7 +30,7 @@
           <% else %>
             <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= type[:color] %>"></span>
           <% end %>
-          <div class="min-w-0 truncate text-lg font-semibold text-gray-900"><%= type[:name] %></div>
+          <div class="min-w-0 truncate text-lg font-semibold text-gray-900" title="<%= type[:name] %>"><%= type[:name] %></div>
           <div class="hidden lg:block"></div>
           <div class="flex items-center gap-2 text-xs font-medium text-gray-500">
             <span class="shrink-0"><%= t('teams.settings.ticket_type.state_set') %></span>
@@ -41,7 +42,7 @@
                 <button type="button"
                         class="form-input form-input-borderless flex w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
                         data-action="click->dropdown#toggle">
-                  <span class="truncate" data-select-option-label><%= type[:ticket_state_set_name] %></span>
+                  <span class="truncate" data-select-option-label title="<%= type[:ticket_state_set_name] %>"><%= type[:ticket_state_set_name] %></span>
                   <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
                 <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
@@ -107,7 +108,7 @@
               <% else %>
                 <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= custom_type[:color] %>"></span>
               <% end %>
-              <div class="min-w-0 truncate text-lg font-semibold text-gray-900"><%= custom_type[:name] %></div>
+              <div class="min-w-0 truncate text-lg font-semibold text-gray-900" title="<%= custom_type[:name] %>"><%= custom_type[:name] %></div>
               <div class="hidden lg:block"></div>
               <div class="flex items-center gap-2 text-xs font-medium text-gray-500">
                 <span class="shrink-0"><%= t('teams.settings.ticket_type.state_set') %></span>
@@ -119,7 +120,7 @@
                     <button type="button"
                             class="form-input form-input-borderless flex w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
                             data-action="click->dropdown#toggle">
-                      <span class="truncate" data-select-option-label><%= custom_type[:ticket_state_set_name] %></span>
+                      <span class="truncate" data-select-option-label title="<%= custom_type[:ticket_state_set_name] %>"><%= custom_type[:ticket_state_set_name] %></span>
                       <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                     </button>
                     <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
@@ -166,7 +167,7 @@
                         class="btn-icon btn-icon-lg btn-icon-outline btn-icon-hover-danger"
                         data-action="click->modal#open"
                         aria-label="<%= t('common.delete') %>" title="<%= t('common.delete') %>">
-                  <i class="ri-delete-bin-line"></i>
+                  <%= remix_icon(:delete) %>
                 </button>
                 <%= render 'shared/second_confirm',
                       title:          t('teams.settings.ticket_type.delete_title'),
@@ -210,7 +211,7 @@
                 class="btn-icon btn-icon-sm btn-icon-ghost"
                 data-action="team-ticket-type#closeModal"
                 aria-label="<%= t('common.cancel') %>">
-          <i class="ri-close-line text-2xl"></i>
+          <%= remix_icon(:close, extra_class: 'text-2xl') %>
         </button>
       </div>
 
@@ -336,7 +337,7 @@
                     class="btn-icon btn-icon-lg btn-icon-ghost btn-icon-hover-danger mb-0.5"
                     data-action="team-ticket-type#removeField"
                     aria-label="<%= t('teams.settings.ticket_type.remove_field') %>">
-              <i class="ri-delete-bin-line"></i>
+              <%= remix_icon(:delete) %>
             </button>
           </div>
         </template>
@@ -364,7 +365,7 @@
                 class="btn-icon btn-icon-sm btn-icon-ghost"
                 data-action="team-ticket-type#closeFieldsModal"
                 aria-label="<%= t('common.cancel') %>">
-          <i class="ri-close-line text-2xl"></i>
+          <%= remix_icon(:close, extra_class: 'text-2xl') %>
         </button>
       </div>
 

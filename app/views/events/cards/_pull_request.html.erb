@@ -25,21 +25,21 @@
     <% if src && tgt %>
       <div class="flex items-center gap-1 mt-1 flex-wrap">
         <% if src[:link] %>
-          <a href="<%= src[:link] %>" class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded hover:bg-gray-200 max-w-[120px] truncate inline-block">
+          <a href="<%= src[:link] %>" class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded hover:bg-gray-200 max-w-[120px] truncate inline-block" title="<%= src[:name] %>">
             <%= h(src[:name]) %>
           </a>
         <% else %>
-          <span class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded max-w-[120px] truncate inline-block">
+          <span class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded max-w-[120px] truncate inline-block" title="<%= src[:name] %>">
             <%= h(src[:name]) %>
           </span>
         <% end %>
         <%= remix_icon(:arrow_right, extra_class: 'text-gray-300 text-xs') %>
         <% if tgt[:link] %>
-          <a href="<%= tgt[:link] %>" class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded hover:bg-gray-200 max-w-[120px] truncate inline-block">
+          <a href="<%= tgt[:link] %>" class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded hover:bg-gray-200 max-w-[120px] truncate inline-block" title="<%= tgt[:name] %>">
             <%= h(tgt[:name]) %>
           </a>
         <% else %>
-          <span class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded max-w-[120px] truncate inline-block">
+          <span class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded max-w-[120px] truncate inline-block" title="<%= tgt[:name] %>">
             <%= h(tgt[:name]) %>
           </span>
         <% end %>

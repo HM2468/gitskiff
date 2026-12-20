@@ -37,7 +37,7 @@
           <%= link_to url_for_filters(base_path, filters, state: @state, key => user.id),
                 class: class_names('dropdown-item', selected: selected == user.id.to_s) do %>
             <%= render 'shared/avatar', subject: user, size: :xs %>
-            <span class="truncate"><%= user.display_name %></span>
+            <span class="truncate" title="<%= user.display_name %>"><%= user.display_name %></span>
             <span class="sr-only">@<%= user.username %></span>
           <% end %>
         </li>

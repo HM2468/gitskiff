@@ -28,7 +28,7 @@
       <% existing.each do |af| %>
         <div class="flex items-center gap-2 px-4 py-2.5 text-sm" data-attach-id="<%= af.id %>">
           <%= remix_icon(:attachment, extra_class: 'text-gray-400 flex-shrink-0') %>
-          <a href="<%= af.download_url %>" class="flex-1 truncate text-(--color-primary) hover:underline">
+          <a href="<%= af.download_url %>" title="<%= af.name %>" class="flex-1 truncate text-(--color-primary) hover:underline">
             <%= af.name %>
           </a>
           <span class="text-xs text-gray-400 flex-shrink-0">
@@ -36,7 +36,8 @@
           </span>
           <button type="button"
                   data-action="click->uploader#removeFile"
-                  class="btn-icon btn-icon-sm btn-icon-danger flex-shrink-0">
+                  class="btn-icon btn-icon-sm btn-icon-danger flex-shrink-0"
+                  aria-label="<%= t('common.uploader.remove') %>">
             <%= remix_icon(:close, extra_class: 'text-sm') %>
           </button>
           <input type="hidden" name="<%= field_name %>" value="<%= af.id %>" data-attach-hidden-id="<%= af.id %>">

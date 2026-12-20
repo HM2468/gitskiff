@@ -1,17 +1,15 @@
 <%# Create / edit an account. locals: user %>
 <% self_edit = user.persisted? && user == current_user %>
-<%# Text inputs take half the form width; the page keeps the admin width %>
-<% input_width = 'md:w-1/2' %>
 <%# Roles are assigned by super admins only (Admin::UsersController#role_params) %>
 <% edit_roles = !self_edit && current_user.super_admin? %>
 <%= form_with model: user, scope: :user, url: user.persisted? ? admin_user_path(user.id) : admin_users_path,
       local: true, data: { turbo: false },
       class: 'bg-white border border-gray-200 rounded-lg p-6 space-y-5' do |f| %>
   <%= ui_input(:username, f:, label: t('admin.users.form.username'), required: true,
-        hint: t('admin.users.form.username_hint'), error: user.errors[:username].first, extra_class: input_width,
+        hint: t('admin.users.form.username_hint'), error: user.errors[:username].first,
         autocomplete: 'off') %>
   <%= ui_input(:name, f:, label: t('admin.users.form.name'),
-        hint: t('admin.users.form.name_hint'), error: user.errors[:name].first, extra_class: input_width) %>
+        hint: t('admin.users.form.name_hint'), error: user.errors[:name].first) %>
 
   <% if user.persisted? %>
     <div>
@@ -21,7 +19,7 @@
     </div>
   <% else %>
     <%= ui_input(:email, f:, type: :email, label: t('admin.users.form.email'), required: true,
-          error: user.errors[:email].first, extra_class: input_width) %>
+          error: user.errors[:email].first) %>
   <% end %>
 
   <% if self_edit %>
@@ -30,7 +28,7 @@
     <%= ui_input(:password, f:, type: :password, required: user.new_record?,
           label: user.persisted? ? t('admin.users.form.new_password') : t('admin.users.form.password'),
           hint: user.persisted? ? t('admin.users.form.new_password_hint') : t('admin.users.form.password_hint'),
-          error: user.errors[:password].first, autocomplete: 'new-password', extra_class: input_width) %>
+          error: user.errors[:password].first, autocomplete: 'new-password') %>
 
   <% end %>
 

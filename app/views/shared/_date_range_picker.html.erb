@@ -51,7 +51,8 @@
     <button type="button"
             class="ml-0.5 text-gray-400 hover:text-gray-600 pointer-events-auto"
             data-datepicker-target="resetButton"
-            data-action="click->datepicker#reset">
+            data-action="click->datepicker#reset"
+            aria-label="<%= t('common.date_range.clear') %>">
       <%= remix_icon(:close, extra_class: 'text-sm') %>
     </button>
   <% end %>

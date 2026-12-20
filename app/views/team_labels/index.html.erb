@@ -21,7 +21,7 @@
         <%= form_with url: team_labels_create_path(team_path), method: :post, local: true do |f| %>
           <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-xl bg-white">
             <h2 class="section-title"><%= t('teams.settings.labels.new_label') %></h2>
-            <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->modal#close">
+            <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->modal#close" aria-label="<%= t('common.close') %>">
               <%= remix_icon(:close, extra_class: 'text-xl leading-none') %>
             </button>
           </div>
@@ -83,7 +83,7 @@
             <%= form_with url: team_label_update_path(team_path, label.id), method: :put, local: true do |f| %>
               <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-xl bg-white">
                 <h2 class="section-title"><%= t('teams.settings.labels.edit_label') %></h2>
-                <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->modal#close">
+                <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->modal#close" aria-label="<%= t('common.close') %>">
                   <%= remix_icon(:close, extra_class: 'text-xl leading-none') %>
                 </button>
               </div>

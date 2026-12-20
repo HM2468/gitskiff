@@ -4,7 +4,7 @@
   <%= form_with url: '#', method: :patch, local: true do %>
     <div class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-4">
       <h2 class="section-title"><%= t('teams.members.remark_dialog.title') %></h2>
-      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="team-member-dialog#close">
+      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="team-member-dialog#close" aria-label="<%= t('common.close') %>">
         <%= remix_icon(:close) %>
       </button>
     </div>

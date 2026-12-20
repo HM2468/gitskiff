@@ -80,7 +80,7 @@
       <% @release.attach_files.each do |af| %>
         <div class="flex items-center gap-2 py-2 text-sm border-b border-(--app-panel-border) last:border-0">
           <%= remix_icon(:attachment, extra_class: 'text-gray-400 flex-shrink-0') %>
-          <a href="<%= af.download_url %>" class="flex-1 truncate text-(--color-primary) hover:underline">
+          <a href="<%= af.download_url %>" title="<%= af.name %>" class="flex-1 truncate text-(--color-primary) hover:underline">
             <%= af.name %>
           </a>
           <% if af.size %>

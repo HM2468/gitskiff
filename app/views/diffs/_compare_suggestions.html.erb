@@ -20,7 +20,7 @@
               squeezing the stats; the time sits on the name's line. %>
           <span class="min-w-0 flex-1">
             <span class="flex items-baseline gap-3 min-w-0">
-              <span class="font-mono text-sm font-medium text-(--color-primary) truncate min-w-0"><%= pick[:name] %></span>
+              <span class="font-mono text-sm font-medium text-(--color-primary) truncate min-w-0" title="<%= pick[:name] %>"><%= pick[:name] %></span>
               <span class="ml-auto text-xs text-gray-400 whitespace-nowrap flex-shrink-0"><%= local_time_tag(pick[:committed_date], format: :relative) %></span>
             </span>
             <span class="flex items-center gap-2 min-w-0 text-xs text-gray-500">
