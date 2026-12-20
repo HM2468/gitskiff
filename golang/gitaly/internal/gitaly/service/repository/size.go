@@ -3,7 +3,6 @@ package repository
 import (
 	"bytes"
 	"context"
-	"fmt"
 	"io"
 	"strconv"
 
@@ -36,7 +35,9 @@ func (s *server) RepositorySize(ctx context.Context, in *gitalypb.RepositorySize
 		if err != nil {
 			return nil, err
 		}
-		size = s.getPathSize(ctx, path)
+		if size, err = s.getPathSize(ctx, path); err != nil {
+			return nil, err
+		}
 	}
 
 	return &gitalypb.RepositorySizeResponse{Size: size}, nil
@@ -54,42 +55,50 @@ func (s *server) GetObjectDirectorySize(ctx context.Context, in *gitalypb.GetObj
 		return nil, err
 	}
 
-	return &gitalypb.GetObjectDirectorySizeResponse{Size: s.getPathSize(ctx, path)}, nil
+	size, err := s.getPathSize(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+
+	return &gitalypb.GetObjectDirectorySizeResponse{Size: size}, nil
 }
 
-func (s *server) getPathSize(ctx context.Context, path string) int64 {
-	// Skip git temp packs; sizes read during background work may be off
-	cmd, err := command.New(ctx, s.logger,
-		[]string{"du", "-sk", "--exclude=tmp_pack_*", path},
-		command.WithSetupStdout(),
-	)
+// getPathSize returns the size of the file or directory at path in kibibytes,
+// as counted by du(1). Git's temporary packfiles are skipped so that a size
+// read while background work runs is not off. A du that fails is an error, not
+// a size of zero: callers store the value, and zero would read as an empty
+// repository.
+func (s *server) getPathSize(ctx context.Context, path string) (int64, error) {
+	cmd, err := command.New(ctx, s.logger, duSizeArgs(path), command.WithSetupStdout())
 	if err != nil {
-		s.logger.WithError(err).WarnContext(ctx, "ignoring du command error")
-		return 0
+		return 0, structerr.NewInternal("%w", err)
 	}
 
 	sizeLine, err := io.ReadAll(cmd)
 	if err != nil {
-		s.logger.WithError(err).WarnContext(ctx, "ignoring command read error")
-		return 0
+		return 0, structerr.NewInternal("%w", err)
 	}
 
 	if err := cmd.Wait(); err != nil {
-		s.logger.WithError(err).WarnContext(ctx, "ignoring du wait error")
-		return 0
+		return 0, structerr.NewInternal("%w", err)
 	}
 
 	sizeParts := bytes.Split(sizeLine, []byte("\t"))
 	if len(sizeParts) != 2 {
-		s.logger.WarnContext(ctx, fmt.Sprintf("ignoring du malformed output: %q", sizeLine))
-		return 0
+		return 0, structerr.NewInternal("du malformed output: %q", sizeLine)
 	}
 
 	size, err := strconv.ParseInt(string(sizeParts[0]), 10, 0)
 	if err != nil {
-		s.logger.WithError(err).WarnContext(ctx, "ignoring parsing size error")
-		return 0
+		return 0, structerr.NewInternal("parsing du size: %w", err)
 	}
 
-	return size
+	return size, nil
+}
+
+// duSizeArgs returns the command line that counts path in kibibytes with
+// du(1), skipping the temporary packfiles.
+func duSizeArgs(path string) []string {
+	exclude := duExcludeArgs("tmp_pack_*")
+	return append(append([]string{"du", "-sk"}, exclude...), path)
 }

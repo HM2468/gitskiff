@@ -1,7 +1,10 @@
 package repository
 
 import (
+	"bytes"
 	"context"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -18,6 +21,26 @@ import (
 // We assume that the combined size of the Git objects in the test
 // repository, even in optimally packed state, is greater than this.
 const testRepoMinSizeKB = 10000
+
+// getPathSize runs du(1) with the platform's exclude syntax (BSD du on macOS
+// rejects --exclude): a failing du is an error, and the temporary packfiles
+// are not counted.
+func TestGetPathSize(t *testing.T) {
+	t.Parallel()
+
+	// 100 KiB of objects and as much again in a temporary packfile
+	dir := t.TempDir()
+	for _, name := range []string{"objects.pack", "tmp_pack_foo"} {
+		require.NoError(t, os.WriteFile(filepath.Join(dir, name), bytes.Repeat([]byte{0}, 100*1024), 0o644))
+	}
+
+	size, err := (&server{logger: testhelper.NewLogger(t)}).getPathSize(testhelper.Context(t), dir)
+	require.NoError(t, err)
+	// The directory entry may be counted on some platforms; the packfile is 100 KiB on
+	// every filesystem's blocks, the temporary one included were it not skipped
+	require.GreaterOrEqual(t, size, int64(100))
+	require.Less(t, size, int64(150))
+}
 
 func TestRepositorySize_SuccessfulRequest(t *testing.T) {
 	t.Parallel()
