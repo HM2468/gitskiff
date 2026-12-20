@@ -323,8 +323,9 @@ always last. Code views and diffs are highlighted by
 
 ## i18n
 
-Every user-facing string is `t(...)` with keys in both `en.yml` and
-`zh-CN.yml` (CLAUDE.md §2). The locale is a per-user setting
+Every user-facing string is `t(...)` with keys in both `app.en.yml` and
+`app.zh-CN.yml` (CLAUDE.md §2; the locale files are split per top-level key,
+see `config/i18n-tasks.yml`). The locale is a per-user setting
 (`ApplicationController#set_locale`); `locale_controller.js` switches it and
 reloads. JavaScript gets translated text from the server — through values,
 meta tags or rendered markup — never from string literals in JS.

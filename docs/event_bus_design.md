@@ -178,7 +178,7 @@ D = inbox, E = email, W = webhook; `E?` optional, `E🔒` locked; "−actor" = t
 | team | `member_added`, `member_removed`, `member_changed`, `member_role_changed` | D E | the affected member |
 | system | `ssh_key_added`, `namespace_path_changed`, `team_created`, `team_destroyed`, `email_binding`, `access_token_created`, `oauth_app_authorized`, `user_password_reset`, `repo_moved` | E🔒 | the account (team events: owners); actor **not** excluded. `email_binding` mails `metadata['email_addresses']` instead of the account address: the new address gets the confirmation link, bound / unbound notices go to that address and the account's security one. `ssh_key_added`, `access_token_created`, `oauth_app_authorized` and `user_password_reset` are `security: true` |
 
-Rules when adding an event: register it in the Registry, add a publish call (inside the business transaction is fine), a resolver in `lib/event_bus/recipients/` if it has user channels, and `event_bus.events.<key>` in both `en.yml` and `zh-CN.yml`. Every registered key must have a publisher and vice versa.
+Rules when adding an event: register it in the Registry, add a publish call (inside the business transaction is fine), a resolver in `lib/event_bus/recipients/` if it has user channels, and `event_bus.events.<key>` in both `app.en.yml` and `app.zh-CN.yml` (`kb_notifications.*.yml` for the knowledge-base events — `config/i18n-tasks.yml` routes each key family to its file). Every registered key must have a publisher and vice versa.
 
 ### Recipients
 

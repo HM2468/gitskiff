@@ -4,14 +4,16 @@ Git hosting platform, independently developed by its author, providing repositor
 
 **Main branch**: main
 
+**Documentation**: [docs/README.md](docs/README.md) indexes every developer document; [docs/architecture.md](docs/architecture.md) is the component overview and [docs/frontend.md](docs/frontend.md) the explanatory companion of the frontend rules below (§7–§21).
+
 ---
 
 ## Stack
 
 | Layer | Technology |
 |-------|-----------|
-| Language | Ruby **4.0.10** (RVM) |
-| Go (golang/*) | Go **1.26**+ — minimum for all four projects (gitaly, git-gate, git-hook, git-lfs); docker builds use `gitskiff/go-base` (`docker/Dockerfile.go-base`: debian:trixie-slim + Go tarball, `GO_VERSION`) |
+| Language | Ruby **4.0.10** (`.ruby-version`; rbenv here — `RBENV_VERSION=4.0.10 rbenv exec bundle exec …`) |
+| Go (golang/*) | Go **1.26** — every module pins `go 1.26.11` (auth, common, git-gate, git-hook, git-lfs, gitaly, mcp); docker builds use `gitskiff/go-base` (`docker/Dockerfile.go-base`: debian:trixie-slim + Go tarball, `GO_VERSION`) |
 | Framework | Rails **8.1.4.1** |
 | Database | PostgreSQL 18 |
 | Cache / Queue | Redis + Sidekiq + sidekiq-cron |
@@ -29,39 +31,47 @@ Git hosting platform, independently developed by its author, providing repositor
 
 ```
 app/
-  controllers/      # Rails controllers (30 root-level files)
-    api/v2/         # REST API v2 controllers (8 files)
+  controllers/      # Rails controllers
+    api/v2/         # REST API v2 controllers
     admin/          # Admin-panel controllers
     profiles/       # User profile controllers
-  models/           # ActiveRecord models (132 files)
-  services/         # Service objects (278 files, recursive)
-  jobs/             # Sidekiq jobs (62 files)
-  serializers/      # Alba serializers (12 files)
-  policies/         # Pundit policies (26 files)
-  helpers/          # View helpers (ui_icons_helper.rb etc.)
-  views/            # ERB templates (frontend rewrite in progress)
-  javascript/       # JS entrypoint + Stimulus controllers
+  models/           # ActiveRecord models
+  services/         # Service objects, nested by feature (Service::Base in services/infra/base.rb)
+  jobs/             # Sidekiq jobs
+  serializers/      # Alba serializers (API v2, webhooks/v1)
+  policies/         # Pundit policies
+  helpers/          # View helpers (ui_icons_helper.rb, ui_components_helper.rb …)
+  views/            # ERB templates grouped by controller; shared components in views/shared/ (§7)
+  javascript/
     application.js  # Turbo setup, custom confirm dialog
-    controllers/    # Stimulus controllers
-    events/         # Custom event helpers
+    flash.js        # The shared flash renderer (§6 "Flash messages")
+    controllers/    # Stimulus controllers (controllers/index.js eager-loads them)
+    lib/            # Controller-independent helpers (debounce, mention picker, mermaid renderer, time_format …)
   mailers/
   validators/
 config/
-  routes.rb         # Draws 9 sub-files from config/routes/
-  routes/           # admin.rb, api.rb, auth.rb, misc.rb, notification.rb,
-                    #   profile.rb, repo.rb, team.rb, user.rb
-  settings.yml      # Main app config (top-level key: gitskiff:)
+  routes.rb         # Draws 8 sub-files from config/routes/
+  routes/           # api_v2.rb, api_v1.rb, auth.rb, misc.rb, admin.rb, team.rb, user.rb, repo.rb
+  settings.yml      # Main app config (gitskiff: key under each environment)
   importmap.rb      # JS package pins (CodeMirror 6, flatpickr, Stimulus, Turbo)
-  locales/
-    en.yml          # English translations
-    zh-CN.yml       # Simplified Chinese translations
+  locales/          # Split per top-level key; config/i18n-tasks.yml routes each key to its file
+    app.en.yml / app.zh-CN.yml      # application strings (§2)
+    templates.*.yml                 # the team description templates (README, pull request, ticket, KB document)
+    kb_notifications.*.yml          # knowledge-base notification and inbox texts
+    manuals.*.yml                   # the user manual (§18)
 db/
-  schema.rb         # 76 tables, version: 2026_09_26_000003
+  schema.rb         # see Database
   migrate/
-  seeds/
-    001_repo_tag.rb
-    team_roles.rb
-    002_ticket_data.rb  # Idempotent seed: priorities / states / field sets / fields
+  seeds/            # Idempotent, loaded in order by db:seed
+    001_admin_user.rb           # the super-admin account
+    002_ticket_data.rb          # priorities / states / field sets / fields
+    003_team_roles.rb           # the system team roles
+    004_system_settings.rb      # one empty row per settings section
+    005_ci_bot_user.rb          # the CI bot account
+    006_mcp_oauth_applications.rb  # one MCP OAuth application per account
+    demo/                       # demo team / tickets / knowledge base — `bin/rails seeder:demo`, not db:seed;
+                                #   `seeder:install` (presets + demo, once per database) is hooked onto db:migrate
+    test.rb                     # the integration suites' base set (test environment only)
 docker/
   compose.yml       # Shared application services
   compose.dev.yml   # Full local container stack, including PG/Redis/MinIO/Mailpit
@@ -69,13 +79,17 @@ docker/
   compose.infra.yml # Optional production/demo PG/Redis/MinIO
   compose.ci.yml    # Optional Jenkins CI stack (compose.sh dev --ci / ci); docs/jenkins_ci.md
   compose.sh        # Explicit dev/prod entrypoint
+  docker-bake.hcl   # Image build graph (group `web` = rails + gateway)
   Dockerfile.rails  # Rails image + gateway image (nginx with the same build's assets)
-  Dockerfile.golang # Builds gitaly / gitgate / hook
-  rails/            # production.rb, puma.rb, entrypoint.sh
-  nginx/            # Reverse-proxy + SSH stream config
-  golang/           # Go binaries and config
+  Dockerfile.golang # git-gate (http-gate / ssh-gate), lfsd and mcp images; gitaly, jenkins and
+                    #   the CI image have their own Dockerfile.<name>
+  rails/            # entrypoint.sh, production.rb, puma.rb
+  nginx/            # Reverse-proxy + SSH stream config, the static error pages
   postgres/         # init.sh
-  readme.md         # Docker ops manual
+  git-gate/ gitaly/ lfsd/ mcp/ jenkins/ minio/ secrets/   # per-service config templates and entrypoints
+docs/               # Developer docs; README.md is the index, features.md the feature → test map (§22)
+integrations/jenkins/   # Shared Library of the CI/CD integration; the root Jenkinsfile is Gitskiff's own checks
+golang/             # auth, common, git-gate, git-hook, git-lfs, gitaly, mcp
 ```
 
 ---
@@ -94,7 +108,7 @@ development:
   pool:     $DB_POOL          # default: 5
 ```
 
-Schema version: `2026_09_26_000003` — **76 tables**.
+Schema version: `2026_12_20_000003` — **87 tables**. `bin/test` re-dumps `db/schema.rb` from the migrated test database; never hand-edit it.
 
 ---
 
@@ -167,7 +181,9 @@ together with the rails image (bake group `web`); ship them as a pair.
 All code comments (`#`, `//`, `<%#`) must be written in English. Chinese is never allowed in source file comments. This applies to the ENTIRE repository — `app/`, `lib/`, `config/`, `db/`, `golang/` (all Go projects), `docker/`, scripts, Makefiles, and config templates. Documentation files (`*.md`) written for developers must also use English. When writing or editing any comment, always use English regardless of the surrounding context (even when nearby comments or docs are in Chinese).
 
 ### 2. Frontend text — i18n required
-No hardcoded user-facing strings. Always use `t('key')` / `I18n.t('key')`. Add keys to **both** `config/locales/en.yml` and `config/locales/zh-CN.yml`.
+No hardcoded user-facing strings. Always use `t('key')` / `I18n.t('key')`. Add keys to **both** `config/locales/app.en.yml` and `config/locales/app.zh-CN.yml` (the locale files are split per top-level key — `templates.*`, `kb_notifications.*`, `manuals.*` beside `app.*`; `config/i18n-tasks.yml` lists every file for reading and routes each key family to its file on write, so put a key in the file its family lives in, never in a new file).
+
+**JavaScript has no i18n mechanism of its own.** A Stimulus controller never holds a user-facing literal: the mount point passes the text in as a value — `<div data-controller="x" data-x-failed-message-value="<%= t('common.errors.save_failed') %>">` with `failedMessage: String` on the controller — so the string stays in the locale files like every other one. The fallback texts of a failed request live under `common.errors.*` (reuse a key there before adding one); a controller with many texts takes one hash value (`user_profile_controller` reads `user_profile_i18n_data` from `user_helper`, `kb_tree_controller` its `data-kb-i18n-*` attributes). The confirm dialog's Cancel / OK come from the `<meta name="confirm-labels">` tag that every layout renders (application, repo, admin, profile_settings — a new layout renders it too). A notice raised in the browser is shown with `showFlash(type, message)` from `app/javascript/flash.js` into the shared flash container — never `alert()` (§9).
 
 After any change to locale files under `config/locales/`, always run:
 
@@ -189,7 +205,7 @@ Never hardcode `<i class="ri-*">` in views. Always:
 4. Check for an existing semantically-similar key before adding a new one.
 
 ### 4. Migrations — never auto-run
-Only generate migration files. The user runs `rails db:migrate` manually. Never run it automatically.
+Only generate migration files. The user runs `rails db:migrate` manually. Never run it automatically. (Outside the test environment `db:migrate` ends in `seeder:install`, which seeds a still-empty database with the demo content — `lib/tasks/seeder/install.rake`.)
 
 ### 5. Alba serializers
 - `include Alba::Resource`
@@ -201,7 +217,7 @@ Never wrap the operation object in quotes (`"%{name}"` / `「%{name}」`) in con
 
 1. Put the markup in the locale value, and name the key with an `_html` suffix so Rails marks it html-safe and auto-escapes interpolated values:
    ```yaml
-   # en.yml / zh-CN.yml
+   # app.en.yml / app.zh-CN.yml
    confirm_delete_html: Are you sure you want to delete <em><strong>%{name}</strong></em>?
    ```
 2. In views, pass the raw value — do NOT pre-escape with `ERB::Util.html_escape` (double-escaping bug) and do NOT wrap it with markup helpers:
@@ -260,7 +276,7 @@ Classes already wired to these variables: `.btn` (+ `.btn-{sm,md,lg}`), `.btn-ic
 
 Rules:
 - **Never** put `h-8` / `h-9` / `h-10` / `py-*` on any inline control in a view. Height comes from the class (`.btn`, `.form-input`, `.search-box`); adjust size with the `sm`/`md`/`lg` variants only.
-- Dropdown trigger buttons must use `form-input` or `btn btn-md dropdown-trigger` — never hand-roll `border + px-* + py-*` triggers. Every `.form-input` / `.form-textarea` carries the one base look: the filled flat surface (idle `#eef1f4`, hover `#e4e9ef`, focus opens to white with the shared 3px ring — `modules/forms.css`). `form-input-borderless` is a legacy no-op next to `form-input`; it remains only for non-input control surfaces (wrapper divs around a bare inner input, dropdown trigger rows).
+- Dropdown trigger buttons must use `form-input` or `btn btn-md dropdown-trigger` — never hand-roll `border + px-* + py-*` triggers. Every `.form-input` / `.form-textarea` carries the one base look: the filled flat surface (idle `#eef1f4`, hover `#e4e9ef`, focus opens to white with the shared 3px ring — the `--input-*` tokens of §15, values in `modules/tokens.css`, rules in `modules/forms.css`). `form-input-borderless` is a legacy no-op next to `form-input`; it remains only for non-input control surfaces (wrapper divs around a bare inner input, dropdown trigger rows).
 - If a one-off container must match control height and no class fits, use the arbitrary-value utility `h-(--control-height)` — still driven by the same variable.
 - Filter/search inputs **inside** dropdown panels (`.dropdown-filter`, user-select panel search) are not inline controls — leave their own sizing alone.
 - To retune heights app-wide, change the three variables — nothing else.
@@ -300,7 +316,7 @@ Rules:
 
 Layouts are often eyeballed in Chinese, where labels are 2–4 characters. The same label in English is typically 2–3× wider, and German / Russian can be wider still (e.g. "Sprint planning" / "Планирование спринта" vs 迭代规划). Every UI text slot must survive the longest likely translation:
 
-- **Narrow containers** (flyout menu `w-64`, sidebars, dropdown menus, table cells): never place more than **two** text-bearing boxes side by side; put action links, filter cards and nav items **one per row**, full width (icon + label + optional count/chevron).
+- **Narrow containers** (the flyout menu, `--app-flyout-menu-width` = 15rem and draggable; sidebars, dropdown menus, table cells): never place more than **two** text-bearing boxes side by side; put action links, filter cards and nav items **one per row**, full width (icon + label + optional count/chevron).
 - **Labels must not silently truncate**: UI labels (buttons, nav items, headings, card titles) wrap (`min-w-0 flex-1 break-words`) rather than `truncate`. Reserve `truncate` for user-supplied data (names, titles, paths) and always add a `title=` tooltip there.
 - **Line breaking is global**: `body { overflow-wrap: break-word }` in `app/assets/tailwind/modules/base.css` wraps text at spaces and breaks only over-long words / URLs. Never add `break-all` to prose (names, descriptions, emails, links) — it splits ordinary words mid-word; it is only for spaceless strings (fingerprints, hashes).
 - **Buttons and badges**: no fixed widths (`w-24` etc.) on anything that contains text; let them size to content (`.btn` padding) and allow the row to wrap (`flex-wrap`).
@@ -309,7 +325,7 @@ Layouts are often eyeballed in Chinese, where labels are 2–4 characters. The s
 
 ### 12. Typography — every font size and family lives in `modules/typography.css`
 
-All font sizes and families are defined once in `app/assets/tailwind/modules/typography.css`; everything else (views, helpers, JS templates, `repo.css` / `diff.css` / `api_doc.css`, the other modules) only references them. CSS structure: `app/assets/tailwind/application.css` is a pure import manifest — the design system lives in `app/assets/tailwind/modules/` (typography, base, prose, tokens, themes, chrome, file_tree, forms, dropdown, navigation, shared, buttons, tooltips, editor, shell), and import order is the cascade order of the compiled sheet.
+All font sizes and families are defined once in `app/assets/tailwind/modules/typography.css`; everything else (views, helpers, JS templates, `repo.css` / `diff.css` / `api_doc.css`, the other modules) only references them. CSS structure: `app/assets/tailwind/application.css` is a pure import manifest — the design system lives in `app/assets/tailwind/modules/` (typography, base, prose, tokens, themes, chrome, file_tree, forms, dropdown, navigation, shared, list_dividers, buttons, tooltips, editor, shell), and import order is the cascade order of the compiled sheet.
 
 - **Tokens** — the `@theme` block: `--font-mono`, plus custom sizes on top of the default Tailwind scale (`text-xs` 12px, `text-sm` 14px, `text-base` 16px, `text-xl` 20px …):
 
@@ -317,6 +333,8 @@ All font sizes and families are defined once in `app/assets/tailwind/modules/typ
   |-----------------|------|---------|
   | `text-2xs` | 10px | glyphs inside tiny fixed-size shapes only: counter badges, avatar initials, 16px help circles, chart axis labels |
   | `text-code` | 13px | code: diffs, blame, file views, code tables |
+  | `text-code-block` | 14px | Markdown code blocks (`.markdown-code-block`) |
+  | `text-dropdown-caret` | 19.6px | the dropdown trigger caret (`i.dropdown-caret`) |
   | `text-inline-code` | 0.85em | inline code / code blocks relative to surrounding text |
   | `text-prose` | 15px | Markdown body (`.prose`) |
   | `text-display` / `text-display-lg` | 40px / 88px | brand wordmark (auth / landing page), error codes |
@@ -390,7 +408,7 @@ Every button in the app — `<button>`, `button_to`, `f.submit`, `button_tag`, a
   Split buttons: the arrow segment adds `btn-split-end`; a filled trigger's caret is a bare `dropdown-caret` — it inherits the button's ink (the `forms.css` rule for primary / black / danger). Never add `text-white` to a caret or anything else on an accent surface: forest's accent takes a dark `--btn-accent-fg`, and only the tokens follow the theme.
 - **Icon variants**: `btn-icon-ghost` (default: copy, edit, menu, and every dialog / modal close button as `btn-icon btn-icon-sm btn-icon-ghost`), `btn-icon-on-dark` (dark terminal-style blocks), `btn-icon-outline` (bordered, beside form rows), `btn-icon-strong-outline` (dark bordered add / reorder controls), `btn-icon-danger` (destructive). Modifier `btn-icon-hover-danger` keeps a remove / delete button quiet until hovered. Icon-only buttons always have an `aria-label` (and usually a tooltip).
 - **Never on a button**: color utilities (`bg-*`, `text-*`, `border-*`, `hover:*`, `focus:ring-*`), inline `style` colors, a hand-rolled `rounded` + `px-*` + `py-*` combination, or a per-file CSS rule with its own hex values. Third-party widgets restyled in CSS (e.g. Swagger's dialog buttons) read the `--btn-*` tokens too.
-- **States are built in**: disabled → `disabled` attribute (opacity + not-allowed cursor; hover is suppressed), keep the same variant — never swap in gray classes for a disabled look. Focus shows a `:focus-visible` outline from the shared rule — never remove it. A pending submit shows the `[data-submitting]` spinner (`data-debounce` forms, `lib/debounce.js`).
+- **States are built in**: disabled → `disabled` attribute (opacity + not-allowed cursor; hover is suppressed), keep the same variant — never swap in gray classes for a disabled look. Focus shows a `:focus-visible` outline from the shared rule — never remove it. A pending submit shows the `[data-submitting]` spinner (`data-debounce` forms, `app/javascript/lib/debounce.js`).
 - **Missing a look?** Add a variant — the rule in `modules/buttons.css`, its `--btn-*` tokens in `modules/tokens.css` (`:root`) and `modules/themes.css` with values for every theme, a line in the tables above and in the `ui_button` doc comment — instead of styling a single button.
 - **Exempt systems** (keep their own classes, don't migrate): `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn`, the Markdown code-block / diagram toolbars on code surfaces, and header bar controls (`.gs-header-control`, §15).
 
@@ -418,16 +436,17 @@ Every search or filter text input — a list page's search, the filter row of a 
 - **Markup**: `render 'shared/search_form', url:, hidden:, …` for a list page (a GET form carrying the page's other query parameters, so a search keeps them); `render 'shared/search_box', name:, value:, placeholder:, submit:` for the box alone — `submit: true` only when the box sits in a GET form it should send (the new-repository form's .gitignore filter is inside a POST form: its box only announces its query); `name: nil` for a box that is only read in the browser. A dropdown menu or picker panel with its own filter row (`.dropdown-filter`) mounts the controller on that row (`data-controller="search-box"`, the input as `data-search-box-target="input"`) and renders `shared/_search_clear_btn` beside the input: the controller travels with the menu when the `dropdown` controller portals it under `<body>`, which drops the targets and actions of any controller outside it.
 - **Behavior**: a query is searched once the user pauses — 300 ms after the last keystroke when the results change in place (a picker, a list filtered in the browser), 500 ms when the box sends its form, because that navigates the page and a premature submit cuts a word in two (trimmed; the same query is not searched twice) — and announced on the input as `search-box:search` (`event.detail.query`, bubbles). A box that sends its form keeps the typing going across that navigation: Turbo replaces the page, so the controller copies the text typed while it was loading into the new page's box (`turbo:before-render`) and the connecting box takes the focus and the caret back, searching the newer text once its own pause is over; a link followed meanwhile or a history restoration drops it. Enter searches at once and never submits a surrounding form implicitly; the clear button and Escape in a box with text empty the box, search again and keep the focus; Escape in an empty box is announced as `search-box:escape` (the shared `dropdown` controller closes its menu on it). Page code that empties a box itself dispatches `search-box:reset` (`bubbles: true`) on the input: the box clears without searching. An IME composition is never cut short.
 - **Consumers show results only**: a controller that filters or fetches takes `search(event)` and reads `event.detail.query` — `data-action="search-box:search->my-controller#search"` on an ancestor inside the same scope, or a listener wired by hand on the input when the consumer sits outside a portaled menu (`repo_switcher_controller`). It keeps no timer and no `search` target; a fetching consumer drops stale responses (a request counter). `auto-submit` forms ignore the box's `change` event — the box sends its own form.
-- Not search boxes (they keep their own code): the @-mention picker (`lib/mention_picker.js`, an autocomplete popover) and CodeMirror's search panel.
+- Not search boxes (they keep their own code): the @-mention picker (`app/javascript/lib/mention_picker.js`, an autocomplete popover) and CodeMirror's search panel.
 
 ---
 
 ### 20. List dividers — use the shared theme-aware CSS
 
-Use `app/assets/tailwind/modules/list_dividers.css` for standard list and table separators, including API docs, commits, branches, tags, and LFS files. Both utilities use `--app-panel-border` so the line follows the active theme.
+Use `app/assets/tailwind/modules/list_dividers.css` for standard list and table separators, including API docs, commits, branches, tags, and LFS files. Both utilities draw the line in `--app-list-divider` (derived from `--app-panel-border` in `tokens.css`) so the line follows the active theme; the hovered / focused row takes `--app-list-divider-highlight`.
 
 - Use `list-dividers` on the list container or `tbody` for separators between direct child rows.
 - Use `list-divider` on a row or header that needs a bottom line. For third-party markup such as Swagger UI, apply it with `@apply list-divider` in the feature stylesheet. API docs use it on every operation, including the last one in each group.
+- `list-header` (a table header's band, `--app-header-hover-bg`) and `list-surface` (the list's ground) live in the same module.
 - Keep the divider width and color in the shared module. Use equal top and bottom padding to center row content between separators.
 
 ### 21. Markdown rendering and editing
@@ -455,6 +474,10 @@ markers, SVG sanitization, Turbo lifecycle or vendored dependencies. Do not
 allow user Markdown to set controllers, loosen the HTML sanitizer for SVG,
 or introduce runtime CDN dependencies for diagrams.
 
+### 22. Feature map — `docs/features.md` stays in step
+
+[docs/features.md](docs/features.md) maps every user-facing feature to its entry points (Web routes, API v2 `operationId`s) and the test files that cover it, with a status mark and a TODO list of coverage and feature gaps. `bin/rails features:check` keeps it honest: every `test/**/*_test.rb` named there must exist, every file of `test/integration_plan.rb` must be named there, and every API v2 `operationId` must appear there in backticks. Update the file in the same change that adds or renames a feature, an API operation or a test file, and run the check before committing; a new test file goes into the plan (`test/integration_plan.rb`) and into the map together.
+
 ## Key Config Files
 
 | File | Purpose |
@@ -463,7 +486,8 @@ or introduce runtime CDN dependencies for diagrams.
 | `system_settings` table | Runtime settings edited at `/admin/system_settings`, applied without restart (mail / SMTP, sign-up, site name, retention, limits). One row per section, seeded with `value = {}` by `db/seeds/004_system_settings.rb` (empty value / missing key = settings.yml / .env default): `key` + `value` jsonb (switch under `enabled`, config keys validated against `SystemSetting::Registry` (`app/models/system_setting/registry.rb`), which declares typed fields with settings.yml defaults). Keys ending in `_secret` are stored encrypted and only re-encrypted when changed; never add columns for a new setting; read via `SystemSetting.enabled?(:key)` / `SystemSetting.get(:key, :field)`, never `Settings.*` for those values. Boot-time config (host, secrets, infrastructure) stays in settings.yml / ENV |
 | `.env.example.dev` | Native local-dev ENV template — copy to the root `.env` (never read in production). Production uses `docker/.env.example.prod` → `docker/.env` + `docker/config.yml` |
 | `config/access_secret_key.yml` | API auth key |
-| `config/redis.sidekiq.yml` | Redis connection |
+| `config/sidekiq.yml` | Sidekiq queues and weights (`post_receive` / `git_hook` 10, `notification` 8, `common` 3, `default` 1 …) — a job's `queue_as` must name a queue listed here, or it never runs |
+| `config/sidekiq_cron.yml` | The recurring jobs (every entry an ActiveJob with `active_job: true`); loaded on Sidekiq startup by `config/initializers/3_sidekiq.rb`, which also takes the Redis URL from `REDIS_URL` |
 
 ---
 
@@ -475,14 +499,14 @@ The local default URL is `http://gitskiff.test` (hosts entry, no certificate req
 
 ```bash
 bundle install
-rails db:create && rails db:schema:load
-rails runner db/seeds/002_ticket_data.rb   # load ticket system presets
-rails s
-# separate terminal:
-bundle exec sidekiq
+bin/rails db:create db:schema:load   # db:migrate runs seeder:install on a fresh database (§4)
+bin/rails db:seed                    # every file in db/seeds/, in order (ticket presets included)
+bin/rails seeder:install             # demo team / tickets / knowledge base, once per database (seeder:demo to add them later by hand)
+bin/dev                              # foreman (Procfile.dev): Rails, Sidekiq, the Tailwind watch, Gitaly,
+                                     #   http-gate / ssh-gate, lfsd, MCP, MinIO, Mailpit, nginx (Jenkins with bin/dev --ci)
 ```
 
-Sidekiq queues: `post_receive`, `mailer`, `system_hook`, `repo_web_hook`, `common`, `default`
+Without `bin/dev`, the minimum is `bundle exec rails s` plus `bundle exec sidekiq` in a second terminal. Queue weights are in `config/sidekiq.yml`; the recurring jobs in `config/sidekiq_cron.yml`.
 
 Local dev login for manual UI testing: the seeded accounts in [docs/development.md](docs/development.md), or a personal account recorded in the git-ignored `CLAUDE.local.md`.
 **Never change any local account's password or credentials** (e.g. via `update_columns(encrypted_password: ...)` or similar) — always reuse the existing credentials.
@@ -498,5 +522,5 @@ Local dev login for manual UI testing: the seeded accounts in [docs/development.
 - **PR reviews**: verdicts are computed from append-only `pr_reviews` rows, never stored; `pr_reviewers` is only the assignment. Never add a stored result or rewrite a review — read [docs/pull_request_reviews.md](docs/pull_request_reviews.md) before changing reviews, the review gate or the `outdate_pr_rereview` toggle.
 - **Path history**: an old namespace or repository address is an alias of the same id, never a second row — one `namespace_path_histories` row per namespace rename (`NsPathHistory`), one `repo_path_histories` row per repository path rename (`RepoPathHistory`), written inside the saving transaction (`after_update`, `saved_change_to_*?`); a transfer records nothing and drops the repository's aliases, a destroy deletes the rows. `Repo.find_with_namespace` resolves the namespace first (current path, else alias), then the repository by `namespace_id` (current path, else alias); the Rails route constraints still match current paths only, so old addresses resolve for git, not for pages. An address still owned by someone is refused before the save (`Namespace.path_taken?`, `Repo.exists_same_path_with_namespace?` / `can_update_path_with_namespace?`, the `path_free_of_aliases` validation), never taken over — no `disabled` flags, no cascades, no cache, no job. Read [docs/path_history.md](docs/path_history.md) before changing renames, transfers, `NsPathHistory` / `RepoPathHistory`, `Namespace.find_by_path` / `User.find_by_username` or `Repo.find_with_namespace`.
 - **Error pages**: 4xx are rendered by Rails (`render_403` / `render_404`, or `ErrorsController` as `config.exceptions_app` for escaped exceptions, any method, HTML or JSON). 5xx are never rendered by Rails in production: it answers with the bare status and the gateway serves the static pages in `docker/nginx/errors/` (`nginx/prod/error_pages.conf`; `/api/` is never intercepted). Development shows the Rails debug page. Details: [docker/frontend-assets.md](docker/frontend-assets.md#6-error-pages)
-- **No CI config** in the repo currently
+- **Own CI**: the root `Jenkinsfile` is Gitskiff's own checks for the optional Jenkins stack (`docker/compose.ci.yml`, `docker/Dockerfile.ci`; [docs/jenkins_ci.md](docs/jenkins_ci.md)). The CI/CD job `ci` that `bin/rails ci:seed` creates triggers it; each stage is one check, reports through the Shared Library into the PR checks tab and the merge gate. Started by hand it runs every check and reports nothing. There is no other CI config (no GitHub Actions / GitLab CI), and the file is owned by CODEOWNERS.
 - **No `description_json`** on tickets — Markdown editor only, no JSON rich-text structure
