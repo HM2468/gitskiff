@@ -20,6 +20,12 @@ module RepoInsightsHelper
     issues:     '#f59e0b'
   }.freeze
 
+  # The repository's size on disk, as the size page shows it (repo_size is
+  # stored in KiB, RepoSizeStats); the flash of the recount says it too
+  def repo_size_text(repo)
+    number_to_human_size(repo.repo_size.kilobytes, strip_insignificant_zeros: true)
+  end
+
   def access_trend_chart(trend)
     {
       type: 'line',

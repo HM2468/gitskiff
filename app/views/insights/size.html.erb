@@ -1,0 +1,20 @@
+<% content_for :title, "#{@repo.name} · #{t('repos.insights.nav.size')}" %>
+
+<%# The size is a stored reference value (RepoSizeStats): counted weekly for the
+    repositories pushed to, after an import, a clear or a garbage collection;
+    a Repo Admin can count it now %>
+<div class="space-y-6 pb-6">
+  <h1 class="text-lg font-semibold text-gray-900"><%= t('repos.insights.nav.size') %></h1>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <%= render 'teams/stat_card', icon: :hard_drive, tone: 'blue', label: t('repos.insights.size.label'),
+          value: repo_size_text(@repo), hint: t('repos.insights.size.hint'), href: nil, glass: true %>
+  </div>
+
+  <p class="text-sm text-gray-500"><%= t('repos.insights.size.note') %></p>
+
+  <% if can?(current_user, :setting, @repo) %>
+    <%= button_to t('repos.insights.size.recount'), repo_insights_recount_size_path(params[:namespace], params[:repo_path]),
+          class: 'btn btn-md btn-outline' %>
+  <% end %>
+</div>

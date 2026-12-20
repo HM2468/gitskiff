@@ -1817,7 +1817,14 @@ zh-CN:
         activity: 成员活动
         contributors: 贡献者
         languages: 编程语言
+        size: 仓库体积
         traffic: 访问统计
+      size:
+        hint: 含 Git 对象和引用，不含 Git LFS 存储的文件
+        label: 磁盘占用
+        note: 参考值。每周对上周有 push 的仓库统计一次，导入、清空和 GC 之后也会统计。
+        recount: 重新统计
+        recounted: 仓库体积已更新：%{size}
     issues:
       empty: 暂无 Issue。
       new_issue: 新建 Issue

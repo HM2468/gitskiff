@@ -3,6 +3,7 @@
 # Repo Insights: one page per topic, switched via the insights flyout menu.
 class InsightsController < RepoResourceController
   before_action :load_service
+  before_action :authorize_admin_repo!, only: :recount_size
 
   # GET /:namespace/:repo_path/insights
   def traffic
@@ -27,6 +28,22 @@ class InsightsController < RepoResourceController
   # GET /:namespace/:repo_path/insights/languages
   def languages
     @languages = @service.languages
+  end
+
+  # GET /:namespace/:repo_path/insights/size — the size on disk is a stored
+  # reference value (RepoSizeStats), counted weekly and on demand; the page
+  # is every reader's, the recount Repo Admin's
+  def size; end
+
+  # POST /:namespace/:repo_path/insights/size/recount
+  def recount_size
+    result = Repos::RecountSizeService.new(@repo, current_user).call
+    if result.success?
+      flash[:notice] = t('repos.insights.size.recounted', size: helpers.repo_size_text(@repo))
+    else
+      flash[:alert] = result.message
+    end
+    redirect_to repo_insights_size_path(params[:namespace], params[:repo_path])
   end
 
   private

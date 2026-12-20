@@ -2003,7 +2003,15 @@ en:
         activity: Member activity
         contributors: Contributors
         languages: Languages
+        size: Repository size
         traffic: Traffic
+      size:
+        hint: Git objects and refs; the files stored with Git LFS are not included
+        label: Size on disk
+        note: A reference value, counted once a week for the repositories pushed to
+          in the last week, and after an import, a clear or a garbage collection.
+        recount: Recount
+        recounted: 'Repository size updated: %{size}'
     issues:
       empty: No issues yet.
       new_issue: New issue

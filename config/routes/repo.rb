@@ -96,6 +96,8 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'insights/contributors',            to: 'insights#contributors', as: :repo_insights_contributors
     get    'insights/activity',                to: 'insights#activity',     as: :repo_insights_activity
     get    'insights/languages',               to: 'insights#languages',    as: :repo_insights_languages
+    get    'insights/size',                    to: 'insights#size',         as: :repo_insights_size
+    post   'insights/size/recount',            to: 'insights#recount_size', as: :repo_insights_recount_size
     get    'compare/*refs',                    to: 'diffs#compare',        as: :repo_compare,           format: false
     get    'diffs/file_content',               to: 'diffs#file_content',   as: :repo_diff_file_content
     get    'diffs/compare_commits',            to: 'diffs#compare_commits', as: :repo_compare_commits

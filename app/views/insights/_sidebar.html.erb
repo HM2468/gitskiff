@@ -1,10 +1,11 @@
 <%# Insights flyout-menu navigation %>
 <% ns, rp = params[:namespace], params[:repo_path] %>
 <% items = [
-  { sub: 'traffic',      icon: :traffic,  label: t('repos.insights.nav.traffic'),      path: repo_insights_path(ns, rp) },
-  { sub: 'contributors', icon: :people,   label: t('repos.insights.nav.contributors'), path: repo_insights_contributors_path(ns, rp) },
-  { sub: 'activity',     icon: :feed,     label: t('repos.insights.nav.activity'),     path: repo_insights_activity_path(ns, rp) },
-  { sub: 'languages',    icon: :code,     label: t('repos.insights.nav.languages'),    path: repo_insights_languages_path(ns, rp) }
+  { sub: 'traffic',      icon: :traffic,    label: t('repos.insights.nav.traffic'),      path: repo_insights_path(ns, rp) },
+  { sub: 'contributors', icon: :people,     label: t('repos.insights.nav.contributors'), path: repo_insights_contributors_path(ns, rp) },
+  { sub: 'activity',     icon: :feed,       label: t('repos.insights.nav.activity'),     path: repo_insights_activity_path(ns, rp) },
+  { sub: 'languages',    icon: :code,       label: t('repos.insights.nav.languages'),    path: repo_insights_languages_path(ns, rp) },
+  { sub: 'size',         icon: :hard_drive, label: t('repos.insights.nav.size'),         path: repo_insights_size_path(ns, rp) }
 ] %>
 <aside class="gs-sidebar-panel glass-card relative z-20 m-2 w-64 max-w-64 flex-shrink-0 overflow-y-auto rounded-xl px-4 py-6">
   <%= render 'shared/flyout_menu_nav', items:, active_sub: action_name %>
