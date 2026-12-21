@@ -347,15 +347,19 @@ GitSkiff is **source-available** under the
 OSI-approved open-source license: you may not use GitSkiff to build a product
 or service that competes with it.
 
-| Use                                                                        | Allowed |
-| -------------------------------------------------------------------------- | ------- |
-| Self-host GitSkiff for yourself, your team or your company, free of charge | Yes     |
-| Use it internally to develop your own (even commercial) products           | Yes     |
-| Modify the code and share it, including public forks                       | Yes     |
-| Sell GitSkiff or a modified version, or bundle it into a paid product      | No      |
-| Offer GitSkiff or a modified version as a hosted service, paid or free     | No      |
+| Use | License terms |
+| --- | --- |
+| Self-host GitSkiff for yourself, your team, or your company | Permitted |
+| Use GitSkiff internally to develop commercial products | Permitted |
+| Modify and share GitSkiff, including public forks | Permitted for non-competing purposes, subject to the license and notice requirements |
+| Provide a competing Git hosting or code collaboration product or service, whether paid or free | Requires separate permission |
 
-For commercial licensing beyond these terms, contact the author.
+For commercial licensing or questions about customer deployments, managed
+hosting, or product integrations, contact the author:
+
+- WeChat: `lucky__neo`
+- Telegram: [@lucky_neo2468](https://t.me/lucky_neo2468)
+- WhatsApp: [+44 7563 898893](https://wa.me/447563898893)
 
 Third-party components (the GitLab CE-derived modules, Gitaly,
 git-lfs-server and vendored files) keep their original licenses; see
