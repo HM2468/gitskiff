@@ -58,7 +58,6 @@ Doorkeeper.configure do
                   'repo:read', 'repo:write',
                   'pull_request:read', 'pull_request:write',
                   'ticket:read', 'ticket:write',
-                  'wiki:read', 'wiki:write',
                   'team:read', 'team:write',
                   'attachment:read', 'attachment:write'
   enforce_configured_scopes

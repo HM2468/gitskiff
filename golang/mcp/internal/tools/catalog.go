@@ -421,42 +421,6 @@ type TeamPageInput struct {
 	Paging
 }
 
-type WikiPageRef struct {
-	RepoRef
-	ID int `json:"id" in:"path" jsonschema:"wiki page id (id in list_wiki_pages)"`
-}
-
-type WikiPageHistoryInput struct {
-	WikiPageRef
-	Paging
-}
-
-type GetWikiPageVersionInput struct {
-	WikiPageRef
-	SHA string `json:"sha" in:"path" jsonschema:"commit SHA from list_wiki_page_history"`
-}
-
-type SearchWikiInput struct {
-	RepoRef
-	Q string `json:"q" jsonschema:"search keyword"`
-	Paging
-}
-
-type CreateWikiPageInput struct {
-	RepoRef
-	Title   string `json:"title" jsonschema:"page name; must not contain '/'"`
-	Content string `json:"content,omitempty" jsonschema:"page content in Markdown"`
-	Message string `json:"message,omitempty" jsonschema:"commit message"`
-}
-
-type UpdateWikiPageInput struct {
-	WikiPageRef
-	Title         *string `json:"title,omitempty" jsonschema:"new page name (renames the page)"`
-	Content       *string `json:"content,omitempty" jsonschema:"new content in Markdown; replaces the current one"`
-	Message       string  `json:"message,omitempty" jsonschema:"commit message"`
-	LastUpdatedAt string  `json:"last_updated_at,omitempty" jsonschema:"last_updated_at from the last read; the update fails with 409 if the page changed since"`
-}
-
 type ListSprintsInput struct {
 	TeamRef
 	Status string `json:"status,omitempty" jsonschema:"all (default), active, planned or completed"`
@@ -519,7 +483,6 @@ const (
 	issueBase  = repoBase + "/issues/{ident}"
 	teamBase   = "/teams/{team}"
 	ticketBase = teamBase + "/tickets/{ident}"
-	wikiBase   = repoBase + "/wiki/pages/{id}"
 	sprintBase = teamBase + "/sprints/{id}"
 
 	get   = http.MethodGet
@@ -656,22 +619,6 @@ func catalog() []entry {
 			Description: "Updates a repository issue; only the given fields change."}),
 		tool[EditIssueCommentInput](Spec{Name: "edit_issue_comment", Title: "Edit issue comment", Method: patch, Path: issueBase + "/comments/{id}", Scope: "ticket:write",
 			Description: "Replaces the text of one of the current user's issue comments."}),
-
-		// Repository wiki
-		tool[RepoRef](Spec{Name: "list_wiki_pages", Title: "List wiki pages", Method: get, Path: repoBase + "/wiki/pages", Scope: "wiki:read",
-			Description: "Returns the page tree of the repository wiki."}),
-		tool[WikiPageRef](Spec{Name: "get_wiki_page", Title: "Read wiki page", Method: get, Path: wikiBase, Scope: "wiki:read",
-			Description: "Returns a wiki page with its Markdown content."}),
-		tool[SearchWikiInput](Spec{Name: "search_wiki", Title: "Search wiki", Method: get, Path: repoBase + "/wiki/search", Scope: "wiki:read",
-			Description: "Searches the pages of the repository wiki."}),
-		tool[WikiPageHistoryInput](Spec{Name: "list_wiki_page_history", Title: "List wiki page versions", Method: get, Path: wikiBase + "/history", Scope: "wiki:read",
-			Description: "Lists the versions of a wiki page, newest first."}),
-		tool[GetWikiPageVersionInput](Spec{Name: "get_wiki_page_version", Title: "Read wiki page version", Method: get, Path: wikiBase + "/history/{sha}", Scope: "wiki:read",
-			Description: "Returns a wiki page as it was at a version from list_wiki_page_history."}),
-		tool[CreateWikiPageInput](Spec{Name: "create_wiki_page", Title: "Create wiki page", Method: post, Path: repoBase + "/wiki/pages", Scope: "wiki:write",
-			Description: "Creates a page in the repository wiki."}),
-		tool[UpdateWikiPageInput](Spec{Name: "update_wiki_page", Title: "Update wiki page", Method: patch, Path: wikiBase, Scope: "wiki:write",
-			Description: "Renames a wiki page or replaces its content. Pass last_updated_at from get_wiki_page to avoid overwriting someone else's change."}),
 
 		// Team sprints
 		tool[ListSprintsInput](Spec{Name: "list_sprints", Title: "List sprints", Method: get, Path: teamBase + "/sprints", Scope: "team:read",

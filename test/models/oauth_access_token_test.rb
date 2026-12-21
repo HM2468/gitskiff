@@ -23,6 +23,6 @@ class OauthAccessTokenTest < ActiveSupport::TestCase
     assert token.allows?('repo', 'read')
     assert token.allows?('ticket', 'read')
     assert_not token.allows?('ticket', 'write')
-    assert_not token.allows?('wiki', 'read')
+    assert_not token.allows?('team', 'read')
   end
 end

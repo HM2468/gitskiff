@@ -1431,7 +1431,6 @@ en:
         team: Team resources such as sprints and knowledge bases
         ticket: Tickets and their comments
         user: Your profile, teams and activity
-        wiki: Wiki pages
       resources:
         attachment: Attachments
         pull_request: Pull requests
@@ -1439,7 +1438,6 @@ en:
         team: Team resources
         ticket: Tickets
         user: Profile
-        wiki: Wiki
       revoke: Revoke
       revoked: Token revoked
       revoked_on_html: Revoked %{date}
@@ -1608,13 +1606,13 @@ en:
       connect_title: Connecting an agent
       edit_application: Edit application
       flow_body_html: This instance runs a Model Context Protocol server, so AI agents
-        and coding assistants can work with your repositories, tickets, wikis and
-        knowledge bases. Agents connect through the server URL below — most register
-        themselves automatically (marked unverified on the consent page); agents that
-        let you enter OAuth client details use your MCP application instead — its
-        client ID and redirect URI are shown on this page. Either way, you approve
-        the requested scopes on the consent page; self-registered agents can be revoked
-        anytime under %{link}.
+        and coding assistants can work with your repositories, tickets and knowledge
+        bases. Agents connect through the server URL below — most register themselves
+        automatically (marked unverified on the consent page); agents that let you
+        enter OAuth client details use your MCP application instead — its client ID
+        and redirect URI are shown on this page. Either way, you approve the requested
+        scopes on the consent page; self-registered agents can be revoked anytime
+        under %{link}.
       flow_title: How agent access works
       manage_link: settings → applications
       page_subtitle: Let AI agents and coding assistants work with your data over

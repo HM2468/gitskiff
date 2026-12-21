@@ -1323,7 +1323,6 @@ zh-CN:
         team: 迭代、知识库等团队级资源
         ticket: Ticket 及其评论
         user: 个人资料、所在团队与动态
-        wiki: 维基页面
       resources:
         attachment: 附件
         pull_request: Pull Request
@@ -1331,7 +1330,6 @@ zh-CN:
         team: 团队资源
         ticket: Ticket
         user: 个人资料
-        wiki: 维基
       revoke: 吊销
       revoked: 令牌已吊销
       revoked_on_html: 已于 %{date} 吊销
@@ -1464,7 +1462,7 @@ zh-CN:
       connect_body: 常见客户端的一行接入命令——完整指南包含配置步骤、OAuth 流程与故障排查。
       connect_title: 接入 agent
       edit_application: 编辑应用
-      flow_body_html: 本实例内置 Model Context Protocol 服务，AI agent 与编程助手可以借此操作你的仓库、工作项、维基和知识库。agent
+      flow_body_html: 本实例内置 Model Context Protocol 服务，AI agent 与编程助手可以借此操作你的仓库、工作项和知识库。agent
         通过下方服务地址接入：大多数会自动自行注册（在授权页标记为未验证）；支持手动配置 OAuth 客户端的 agent 则改用你的 MCP 应用——client
         ID 与回调地址就显示在本页。无论哪种方式，所请求的权限都需你在授权页确认；自行注册的 agent 可随时在%{link}中撤销。
       flow_title: Agent 访问机制

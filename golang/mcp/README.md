@@ -131,8 +131,6 @@ endpoint and needs that endpoint's scope; write scopes imply read.
 | | `create_team_ticket`, `update_team_ticket` | `ticket:write` |
 | Repository issues | `list_repo_issues`, `get_repo_issue`, `list_issue_comments` | `ticket:read` |
 | | `create_repo_issue`, `comment_on_issue`, `update_repo_issue`, `edit_issue_comment` | `ticket:write` |
-| Wiki | `list_wiki_pages`, `get_wiki_page`, `search_wiki`, `list_wiki_page_history`, `get_wiki_page_version` | `wiki:read` |
-| | `create_wiki_page`, `update_wiki_page` | `wiki:write` |
 | Sprints | `list_sprints`, `get_sprint` | `team:read` |
 | | `create_sprint`, `update_sprint` | `team:write` |
 | Knowledge base | `list_kb_entries`, `search_kb`, `get_kb_doc` | `team:read` |
