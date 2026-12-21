@@ -44,9 +44,11 @@ pipeline {
 | Step | Behavior |
 | --- | --- |
 | `start()` | Reads `GITSKIFF_PAYLOAD`, refuses triggers older than 5 minutes, reports the pipeline `in_progress` with `JOB_NAME#BUILD_NUMBER` and `BUILD_URL`. Called implicitly by the other steps; returns whether the build reports |
+| `active()` | Whether this build reports to Gitskiff (false when started by hand, without a trigger) |
 | `requested(key)` | Whether the trigger asked for the check (always true without a trigger) |
 | `check(key, [buildResult: 'FAILURE']) { ... }` | Skips unrequested checks; otherwise reports `in_progress`, runs the body with `GITSKIFF_PAYLOAD` emptied, reports `success`, or `failure` with the error message as summary (marking stage and build failed and continuing, like `catchError`), or `cancelled` on abort |
 | `finish()` | Maps `currentBuild.currentResult` (SUCCESS → success, UNSTABLE → warning, FAILURE → failure, ABORTED → cancelled, NOT_BUILT → skipped) and reports the pipeline `completed`; checks never reported become `cancelled` in Gitskiff |
+| `report(body)` | One callback with the given JSON body (`status` / `conclusion` / …), the primitive the other steps use |
 | `headSha()`, `checkout(credentialsId)` | The trigger's commit, and a checkout of it from the payload's clone URL |
 
 Callbacks never fail the build: a lost one is covered by Gitskiff's timeouts, and a `404` (run already finished)

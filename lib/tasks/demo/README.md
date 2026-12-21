@@ -1,98 +1,67 @@
 # Demo recording data
 
-One command prepares everything, in dependency order:
+Three tasks for the demo-video pipeline. The driver lives in the separate
+`demo-video-gen` checkout, which documents the whole flow (its
+`docs/demo-env.md` and `docs/gitskiff_data/pull-requests.md`). The demo
+content itself — the demo team with its six members, a sprint, tickets and
+knowledge-base documents — is not made here: it comes from
+`bin/rails seeder:demo` (`app/lib/seeder/demo_*.rb`, `db/seeds/demo/`),
+which the first `db:migrate` runs once on a new database. The tasks only add
+what a recording needs on top of it.
+
+| Task | Adds | Needs |
+|------|------|-------|
+| `demo:create_pat` | a personal access token per demo account | the database |
+| `demo:create_ssh_key` | an SSH public key on a demo user | the database; the SSH gate for the self-check |
+| `demo:create_pull_requests` | twenty pull requests on `demo-team/gitskiff` | the dev stack (Gitaly) |
+
+Every task is idempotent, aborts with a message when its data is missing,
+and resets nothing.
+
+## Personal access tokens
 
 ```sh
-bin/rails demo:prepare
+bin/rails demo:create_pat
 ```
 
-It runs `demo:create_pat`, `demo:create_ssh_key`, `demo:import_docs` and
-`demo:prepare_tickets` in that order. Every step is idempotent — already
-present data is reused or skipped — so it can be re-run at any time and after
-a from-scratch rebuild. The credential steps only need the database;
-`demo:import_docs` additionally needs the running app server and Gitaly.
+Runs for every seeded account: the super admin
+(`db/seeds/001_admin_user.rb`) and the six demo-team members
+(`DemoSeed::USERS`). The demo user seed (`db/seeds/demo/01_users.rb`) already
+creates these tokens in development; the task repeats the same step when the
+raw value was lost (the database keeps a digest only, so the token is
+replaced) and for the other environments. A token that is still valid is
+reused instead — `DEMO_ALICE_PAT`, else the value in `tmp/pat_<user>`. The
+raw values are written to `tmp/pat_<user>` (git-ignored) for the
+demo-video-gen scripts to read; the task prints them masked only. The reuse
+rule is `Seeder::DemoPat` (`app/lib/seeder/demo_pat.rb`).
 
-## Steps
+| Variable | Meaning | Default |
+|----------|---------|---------|
+| `PAT_NAME` | Token name; a timestamp suffix is appended on collision | `demo-video-gen` |
+| `PAT_SCOPES` | Comma-separated scopes from `PersonalAccessToken::RESOURCES` × `ACCESS_LEVELS` | `repo:write` |
+| `PAT_EXPIRY_DAYS` | `never`, `30`, `90` or `365` | `never` |
+| `DEMO_ALICE_PAT` | An earlier token, checked for reuse before creating one | — |
 
-With the normal local application configuration loaded and Rails/Gitaly running:
+## SSH key
 
 ```sh
-bin/rails demo:import_docs
+SSH_PUB_KEY=~/.ssh/id_ed25519.pub bin/rails demo:create_ssh_key
 ```
 
-This explicit task supplements the quiet install seeds. It imports every file
-under `docs/` into `demo-team` → Knowledge base → `gitskiff-docs`, preserving
-subdirectories. Alice creates all documents. Non-Markdown text is shown in a
-code block; repeated basenames gain a source-directory suffix because the KB
-shares a Git repository. Existing saved documents are not overwritten.
+Registers the public key with a demo user so the demo can clone and push over
+SSH. The same key already on the user is a no-op; a key owned by another user
+aborts (sha256 fingerprints are unique). Creation goes through the model, so
+the fingerprint and the `system.ssh_key_added` event match the web profile,
+and ssh-gate looks the fingerprint up live — the key works at once, no
+restart. The task ends with a non-fatal `ssh -T` self-check against
+`GITSKIFF_HOST`.
 
-Six documentation-review tickets supplement the five installation tickets.
-Alice, Bob, Carol and Dave own 3 / 3 / 3 / 2 tickets respectively, and each
-ticket's author is its assignee. Each ticket has one or two collaborators
-selected from the other three people. The random selection is seeded by the
-title, making reruns reproducible. Jenkins is never assigned or added as a
-collaborator. Todo tickets have no sprint and appear in the backlog; the
-other states belong to Demo sprint.
-
-Bob, Carol and Dave add two distinct comments to each ticket, mentioning
-`@demo-alice`: 22 comments produce 22 Alice notification threads. There are
-no seeded knowledge-base comments. Ticket events use normal recipient
-resolution and inbox dispatch, but this explicit preparation creates only
-database deliveries, never email, webhook or IM deliveries.
-
-To prepare the existing eleven tickets without reimporting documents:
-
-```sh
-bin/rails demo:prepare_tickets
-```
-
-Ticket creation contributes to the author's profile heatmap even when quiet
-seeds suppress notifications, including tickets without a repository. The
-creation path records the activity directly; no contribution backfill task is
-needed.
-
-Both this task and `demo:import_docs` reconcile ownership, collaborators and
-sprint membership of the eleven known demo titles. They also remove the exact
-knowledge-base review comments generated by the old importer and their
-notifications; other comments are preserved. Documents and ticket descriptions
-are not overwritten. No database reset is required. Other unrelated inbox rows
-are preserved, so the account's overall notification count can exceed 22.
-
-All eleven sample tickets now have roughly 400 English words, including
-topic-specific walkthroughs, review checklists and acceptance criteria. Both
-the five installation tickets and the six imported-document tickets use
-`Seeder::DemoTicketDescriptions`.
-
-Installation seeds preserve existing tickets, so `demo:prepare_tickets` also
-expands short descriptions (formerly the separate `demo:refresh_ticket_descriptions`
-task): only the eleven known demo titles in `demo-team`, retaining their
-original introduction and document links. Descriptions already containing 200
-or more words are left alone. This does not reset data, change assignments or
-states, or send notifications; repeated execution skips expanded descriptions.
-
-The explicit preparation runs database delivery synchronously. Re-running
-it reuses existing folders, documents, seeded comments and tickets; it neither
-resets the database nor changes existing read/unread status. Interrupted event
-delivery can be resumed without duplicating comments.
-
-If the recording process has an Alice session but not the running server's
-Gitaly configuration, it can use the existing local web server for Git writes:
-
-```sh
-DEMO_BROWSER_STATE=../demo-video-gen/output/state/getting-started/browser.json \
-  DEMO_IMPORT_URL=http://gitskiff.test bin/rails demo:import_docs
-```
-
-The task still needs a connection to that same local database. It only accepts
-local HTTP hosts for the web backend. Keep browser state private; no credentials
-are written into task output. The seeded team KB repository must already exist.
-
-For the current restricted agent session, `.env` is deliberately not loaded.
-The task was run against the confirmed local `gitskiff_rails` database with
-public development settings and the existing Alice recording session. Its SQL
-session disabled index/bitmap scans because existing username text-index lookups
-on this machine miss rows that sequential scans return. No indexes or service
-configuration were modified.
+| Variable | Meaning | Default |
+|----------|---------|---------|
+| `GS_USER` | User receiving the key | `demo-alice` |
+| `SSH_PUB_KEY` | The public key line itself, or the path of a `*.pub` file — the reliable form: pasting a 500+ character line has corrupted the key before | — (required) |
+| `SSH_KEY_TITLE` | Key title | the key's comment |
+| `SKIP_SSH_CHECK` | `1` skips the `ssh -T` self-check | — |
 
 ## Pull requests
 
@@ -102,33 +71,41 @@ bin/rails demo:create_pull_requests
 ```
 
 Opens one pull request per numbered branch pair on `demo-team/gitskiff`:
-`source-NN-<sha>` → `target-NN-<sha>`, four pairs per demo member in numbering
-order, so `#NN` is the pair NN on a repository without pull requests yet. The
-branches are pushed beforehand — they are real `main` commits, so every pair
-compares clean — and the task only reads them; the numbers in the two names
-are all that has to match. Each pull request gets the title, label and
-summary written for its number in `Seeder::DemoPullRequests::PULLS` (a number
-without an entry takes its newest commit's title), followed by its newest
-commits.
+`source-NN-<sha>` → `target-NN-<sha>`, four pairs per demo member in
+numbering order, so `#NN` is the pair NN on a repository without pull
+requests yet. The branches are pushed beforehand — they are real `main`
+commits, so every pair compares clean — and the task only reads them; the
+numbers in the two names are all that has to match. Each pull request gets
+the title, label and summary written for its number in
+`Seeder::DemoPullRequests::PULLS` (a number without an entry takes its
+newest commit's title), followed by its newest commits.
+
+Once a pull request is open, its author asks two of the other members for a
+review and adds a second label — through `UpdateService`, the updates the
+page's reviewer and label pickers send, so both appear in the pull request's
+activity under the author's name. The reviewers are the authors who may
+review the repository — Repo Developer and above — and never the author of
+the pull request; each of an author's colleagues who may review gets the
+same number of their pull requests, give or take one. The second label is
+any of the team's other labels, never the pull request's own. Both draws are
+seeded (by the author, by the source branch's name), so the dry run and the
+real run do the same.
 
 Idempotent: a pair that already has a pull request, open or not, is skipped.
 Needs the dev stack (Gitaly); each opening publishes the same events as the
 web UI — `pull_request.created`, `pull_request.review_requested` per
 reviewer, `pull_request.reviewer_assigned`, `pull_request.label_updated` —
 so inbox rows and Mailpit mail follow. The application has no pull request
-deletion — there is no undo, hence `DRY_RUN=1`. Every author with a pending pair must have permission to open pull requests.
-The task checks all such authors before opening the first pair.
+deletion — there is no undo, hence `DRY_RUN=1`. Every author with a pending
+pair must have permission to open pull requests; the task checks all such
+authors before opening the first pair.
 
-Once a pull request is open, its author asks two of the other members for
-a review and adds a second label — through `UpdateService`, the updates the
-page's reviewer and label pickers send, so both appear in the pull
-request's activity under the author's name. The reviewers are the authors who may review the
-repository — Repo Developer and above — and never
-the author of the pull request; each of an author's colleagues who may
-review gets the same number of their pull requests, give or take one. The
-second label is any of the team's other labels, never the pull request's
-own. Both draws are seeded (by the author, by the source branch's name), so
-the dry run and the real run do the same.
+| Variable | Meaning | Default |
+|----------|---------|---------|
+| `DRY_RUN` | `1` prints the plan and opens nothing | — |
+| `DEMO_PR_REPO` | Another `team/repository` | `demo-team/gitskiff` |
+| `DEMO_PR_USERS` | The authors in another order, comma-separated, four pairs each | `demo-dave,demo-carol,demo-bob,demo-eve,demo-alice` |
 
-`DEMO_PR_REPO` names another `team/repository`; `DEMO_PR_USERS` lists the
-authors in another order (comma-separated, four pairs each).
+The planning half is `Seeder::DemoPullRequests`
+(`app/lib/seeder/demo_pull_requests.rb`), covered by
+`test/unit/demo_pull_requests_test.rb`.
