@@ -459,6 +459,9 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
   color: var(--app-flyout-menu-fg);
   border-radius: 8px;
 }
+#gs-flyout-menu .flyout-menu-tabs {
+  gap: 0;
+}
 #gs-flyout-menu .flyout-menu-tabs > .flyout-menu-tab {
   border-block-start: 1px solid var(--app-list-divider);
   border-image: linear-gradient(var(--app-list-divider), var(--app-list-divider)) 1;
