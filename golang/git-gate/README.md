@@ -6,14 +6,16 @@ GitGate is a **Git access gateway**: the layer between git clients and the Git s
 flowchart LR
     C[git client] -- "HTTP smart protocol" --> H[http-gate]
     C -- "SSH" --> S[ssh-gate]
-    H -- authorize / route --> A[(Auth Server)]
+    H -- authorize / route --> A[Gitskiff Rails<br/>internal API]
     S -- authorize / route --> A
     H -- "gRPC (git data stream)" --> G[(Gitaly<br/>git storage service)]
     S -- "gRPC (git data stream)" --> G
+    H -- "LFS batch / objects (HMAC)" --> L[lfsd]
+    S -- "git-lfs-transfer (HMAC)" --> L
     H -. optional cache .-> R[(Redis)]
 ```
 
-Modeled on gitlab-shell and aimed at **self-hosted deployments**: the module is named `gitgate`, a purely local module with no dependency on any remote repository.
+Modeled on gitlab-shell and aimed at **self-hosted deployments**: the module is named `gitgate`, a purely local module with no dependency on any remote repository. In Gitskiff the auth server is the Rails application: every gate request is authorized by `POST /api/v1/internal/authorize/*`, which also names the Gitaly storage and the repository path.
 
 ## Features
 
@@ -31,7 +33,7 @@ Modeled on gitlab-shell and aimed at **self-hosted deployments**: the module is 
 
 ## Build
 
-Requires Go 1.26+.
+Requires Go 1.26.11 (the `go` directive of `go.mod`, the minimum of every `golang/` module).
 
 ```bash
 # Build everything (output in _build/bin/)
@@ -50,12 +52,19 @@ make install PREFIX=/usr/local
 
 `CGO_ENABLED=0` is on by default, producing fully static binaries on Linux.
 
+## Running in Gitskiff
+
+- **`bin/dev`** runs both gates from the `gitskiff/git-gate:dev` image (`docker/Dockerfile.golang`, built by `bin/dev-go build git-gate`): one container, `http-gate` on 8806 and `ssh-gate` on 2222, published as host ports 3001 and 3002 for the dev nginx. `docker/git-gate/entrypoint.sh` renders `docker/git-gate/http-gate.yml.tmpl` and `ssh-gate.yml.tmpl` on every start, so a Go change needs `bin/dev-go build git-gate` and a restart of `bin/dev`. See [docs/development.md](../../docs/development.md#5-go-services).
+- **`bin/test`** builds the binaries natively (`golang/build-all.sh git-gate`) and starts them from `Procfile.test` with the configs `bin/render-integration-http-gate` / `bin/render-integration-ssh-gate` render from `config/*.dev.yml.tmpl`; they authorize against the in-process Rails of the test run. See [docs/testing.md](../../docs/testing.md).
+- **A deployment** runs the same image behind the `gitskiff/gateway` nginx (`docker/compose.yml` service `git-gate`): the entrypoint renders the templates with the site's environment (`GITSKIFF_RAILS_URL`, `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`, `GITSKIFF_INTERNAL_TOKEN`, … from `docker/.env` / `docker/config.yml`). See [docs/deployment.md](../../docs/deployment.md).
+
 ## Configuration
 
 Both services use YAML config; templates are in [`config/`](config/):
 
-- `http-gate.yml.example`
-- `ssh-gate.yml.example`
+- `http-gate.yml.example`, `ssh-gate.yml.example` — the documented reference (what `make install` copies)
+- `http-gate.dev.yml.tmpl`, `ssh-gate.dev.yml.tmpl` — a natively built gate in development and in the test stack (`bin/render-dev-configs`, `bin/render-integration-*`)
+- `docker/git-gate/*.yml.tmpl` — the image, rendered by its entrypoint
 
 By default the config is read from `config/` in the binary's directory; use `-c` to give a path. `$APPDIR` in the config expands to the binary's directory.
 
@@ -64,10 +73,12 @@ Key settings:
 | Setting | Description |
 |------|------|
 | `app.address` | Listen address (required; the templates use `0.0.0.0:8806` for http-gate and `0.0.0.0:22` for ssh-gate) |
-| `app.auth_server` | Auth server URL (required) |
+| `app.auth_server` | Auth server URL (required): the Gitskiff Rails application |
 | `app.internal_token` | Secret for calling the auth server's internal API |
 | `grpc.port` | Gitaly gRPC port; gRPC auth signs with `app.internal_token` (= gitaly `[auth] token`) |
 | `auth_cache.mode` | Redis authorization cache: `""` (off) / `normal` / `sentinel` / `cluster` |
+| `lfs.server` | http-gate: lfsd's internal base URL for the LFS Batch API and object proxying; empty disables LFS over HTTPS (the LFS routes answer 404) |
+| `lfs.token` | http-gate: signs the raw-file redirect for LFS pointers |
 | `host_keys` | ssh-gate host key list |
 
 ## Running
@@ -83,14 +94,17 @@ Key settings:
 #   --stdlog        log to stdout (ignored in daemon mode)
 ```
 
+Health checks: `GET /http-gate/status` (http-gate) and the SSH command `status <token>` (ssh-gate).
+
 ## Upstream dependencies
 
 | Dependency | Purpose |
 |------|------|
-| [Gitaly](https://gitlab.com/gitlab-org/gitaly) | Git storage backend (gRPC); the component that actually reads and writes git data |
-| Auth Server | Your own auth service: authorizes git operations, resolves public keys, issues LFS tokens (internal API contract in [CLAUDE.md](CLAUDE.md)) |
+| [Gitaly](../gitaly) | Git storage backend (gRPC); the component that actually reads and writes git data — the Gitskiff fork at `../gitaly` |
+| Gitskiff Rails | The auth server: authorizes git operations, resolves public keys, issues LFS tokens. Endpoints and request / response fields are listed in [CLAUDE.md](CLAUDE.md); the contract between the components is in [docs/architecture.md](../../docs/architecture.md#authentication-between-components) |
+| [lfsd](../git-lfs) | The Git LFS server the gates forward LFS requests to, HMAC-signed |
 
-The Gitaly client code (protobuf stubs, client pool / dial, streamio) is imported from the local gitaly module (`gitskiff.dev/gitaly/v15`, `replace => ../gitaly` in `go.mod`); `internal/gitalyssh/` holds the SSH session proxying on top of it.
+The Gitaly client code (protobuf stubs, client pool / dial, streamio) is imported from the local gitaly module (`gitskiff.dev/gitaly/v15`, `replace => ../gitaly` in `go.mod`); `internal/gitalyssh/` holds the SSH session proxying on top of it. The HMAC signing of the LFS forwards uses `gitskiff.dev/internalauth` (`../auth`).
 
 ## Layout
 

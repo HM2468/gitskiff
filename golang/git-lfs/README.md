@@ -118,14 +118,25 @@ and `lock` / `unlock` answer 501).
 
 ## Build and run
 
-Requires Go 1.26+ (same minimum as every project under `golang/`).
-Requires PostgreSQL — it is the only supported database (single gorm
-postgres driver, no fallback).
+Requires Go 1.26.11 (the `go` directive of `go.mod`, the minimum of every
+project under `golang/`). Requires PostgreSQL — it is the only supported
+database (single gorm postgres driver, no fallback).
 
 ```bash
 make build    # -> _build/bin/lfsd
 make test
+make lint
 ```
+
+## Running in GitSkiff
+
+- **`bin/dev`** runs lfsd from the `gitskiff/lfsd:dev` image (`docker/Dockerfile.golang`, built by `bin/dev-go build lfsd`) as the container `gitskiff-dev-lfsd`, host port 3356, network alias `lfsd` — the address http-gate and ssh-gate sign LFS requests on to. `docker/lfsd/entrypoint.sh` renders `lfsd.ini` from `docker/lfsd/lfsd.ini.tmpl` on every start, so a Go change needs `bin/dev-go build lfsd` and a restart of `bin/dev`. See [docs/development.md](../../docs/development.md#5-go-services).
+- **`bin/test`** builds the binary natively (`golang/build-all.sh lfsd`) and starts it from `Procfile.test` with the config `bin/render-integration-lfsd` renders from `config/lfsd.dev.ini.tmpl` — the batch hrefs point at the integration nginx and http-gate, as in production. See [docs/testing.md](../../docs/testing.md).
+- **A deployment** runs the same image as the `lfsd` service of `docker/compose.yml`: the entrypoint renders the template with the site's environment (`GITSKIFF_HOST`, `DB_*`, `LFS_DB_NAME`, `S3_*`, `GITSKIFF_INTERNAL_TOKEN`, … from `docker/.env` / `docker/config.yml`). See [docs/deployment.md](../../docs/deployment.md).
+
+The templates, one per place lfsd runs: `config/lfsd.dev.ini.tmpl` (a natively built lfsd — `envsubst` it into `config/lfsd.ini`, which is git-ignored, for a run by hand; `bin/render-integration-lfsd` renders the test stack's copy) and `docker/lfsd/lfsd.ini.tmpl` (the image).
+
+## Configuration
 
 Run with `LFSD_CONFIG_PATH` pointing at an INI override (defaults embedded in
 `internal/embed/config.ini`; `${VAR}` values expand from the environment):

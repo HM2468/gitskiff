@@ -33,7 +33,16 @@ GitSkiff customizations on top of the upstream base:
 Internal code style stays close to upstream so upstream fixes can still be
 merged. See [CLAUDE.md](CLAUDE.md) for the full list of GitSkiff-specific
 changes. The rest of this README is the upstream text, except the version
-requirements under [Installation](#installation).
+requirements under [Installation](#installation) and the link under
+[Contributing](#contributing).
+
+### Running in GitSkiff
+
+- **`bin/dev`** runs this fork as the `gitskiff/gitaly:dev` image (`docker/Dockerfile.gitaly`, built by `bin/dev-go build gitaly`), which builds gitaly and [git-hook](../git-hook/README.md) together — both need the git CLI — with the executables `gitaly`, `praefect`, `gitaly-hooks`, `gitaly-ssh`, `gitaly-gpg` and `gitaly-lfs-smudge`, installed under `/opt/gitskiff/gitaly`; the image takes git from Debian trixie (2.47) instead of building the bundled one. `docker/gitaly/entrypoint.sh` renders `gitaly.toml` from [`gitaly.toml.tmpl`](gitaly.toml.tmpl) on every start, so a Go change needs `bin/dev-go build gitaly` and a restart of `bin/dev`. See [docs/development.md](../../docs/development.md#5-go-services).
+- **`bin/test`** builds the binaries natively (`golang/build-all.sh gitaly`) and starts gitaly from `Procfile.test` with the same template. See [docs/testing.md](../../docs/testing.md).
+- **A deployment** runs the same image as the `gitaly` service of `docker/compose.yml`; the `praefect` binary in it is for the multi-host HA topology, which the single-host compose stack does not set up ([Gitaly HA](../../docs/gitaly_ha.md)). See [docs/deployment.md](../../docs/deployment.md).
+
+Why Gitaly shells out to the git CLI instead of libgit2 (the gitaly-ruby removal above): [Gitaly and the git CLI](../../docs/gitaly_git_cli.md); the ported upstream changes are listed in [doc/upstream_sync.md](doc/upstream_sync.md).
 
 Gitaly is a Git [RPC](https://en.wikipedia.org/wiki/Remote_procedure_call)
 service for handling all the Git calls made by GitLab.
@@ -59,7 +68,7 @@ We are building features according to our [roadmap][roadmap].
 
 Most users won't install Gitaly on its own. It is already included in [your GitLab installation](https://about.gitlab.com/install/).
 
-Gitaly requires Go 1.26 (the minimum for all GitSkiff `golang/` projects).
+Gitaly requires Go 1.26.11 (the `go` directive of `go.mod`, the minimum for all GitSkiff `golang/` projects).
 Run `make` to compile the executables required by Gitaly.
 
 Gitaly uses `git`. The bundled Git built by the Makefile is `v2.50.0` by default
@@ -73,7 +82,7 @@ The administration and reference guide is [documented in the GitLab project](htt
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and a [list of quick win issues](https://gitlab.com/gitlab-org/gitaly/-/issues/?sort=due_date&state=opened&label_name%5B%5D=quick%20win&first_page_size=20).
+See upstream's [CONTRIBUTING.md](https://gitlab.com/gitlab-org/gitaly/-/blob/master/CONTRIBUTING.md) (the fork does not ship it; GitSkiff changes follow the repository's [CLAUDE.md](../../CLAUDE.md)) and a [list of quick win issues](https://gitlab.com/gitlab-org/gitaly/-/issues/?sort=due_date&state=opened&label_name%5B%5D=quick%20win&first_page_size=20).
 
 ## Name
 

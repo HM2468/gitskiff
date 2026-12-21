@@ -2,9 +2,17 @@
 
 Git server-side hooks, providing push validation for the Gitskiff code hosting platform.
 
-**Build requirements**: Go 1.26.2+ (see `go.mod`); the first `make build` statically compiles libgit2 from source (requires cmake/gcc/pkg-config).
+**Build requirements**: Go 1.26.11 (the `go` directive of `go.mod`, the minimum of every `golang/` module); the first `make build` statically compiles libgit2 v1.3.0 from source (requires cmake / gcc / pkg-config).
 
-The three hooks are invoked by the git server (receive-pack/update) during a push. They obtain push context from environment variables (`GL_ID`/`GL_PWN`/`APP_SESSION`/`GIT_QUARANTINE_PATH`/`ENABLE_PUSH_CHECKS`), and fetch repository policy via HTTP calls to the authorization service.
+Gitaly runs the three hooks on every push (`git receive-pack` executes them as the repository's custom hooks). They obtain push context from environment variables (`GL_ID` / `GL_PWN` / `APP_SESSION` / `GIT_QUARANTINE_PATH` / `ENABLE_PUSH_CHECKS`), and fetch repository policy via HTTP calls to the Rails internal API.
+
+## Running in Gitskiff
+
+- **`bin/dev`** runs the hooks inside the `gitskiff/gitaly:dev` image. `docker/Dockerfile.gitaly` builds gitaly and git-hook together (both need the git CLI, the hooks a static libgit2) and installs the hook tree at `/opt/gitskiff/git-hook` (`bin/`, `<hook>.d/` symlinks, `config/`, `templates/`, `logs/`); Gitaly runs `pre-receive.d/pre-receive` and `update.d/update` as its custom hooks. The image entrypoint (`docker/gitaly/entrypoint.sh`) renders `config/<hook>.yml` from `docker/gitaly/hooks/<hook>.yml.tmpl` with `GITSKIFF_RAILS_URL` and `GITSKIFF_INTERNAL_TOKEN`, so a change under `golang/git-hook` needs `bin/dev-go build gitaly` and a restart of `bin/dev`. The hook logs are written to the `hooks/` subdirectory of `GITALY_LOG_DIR`. See [docs/development.md](../../docs/development.md#5-go-services).
+- **`bin/test`** builds the binaries natively (`golang/build-all.sh git-hook`) and assembles a hook tree under `tmp/integration_hooks/` with `bin/render-integration-hooks`, whose `pre-receive` / `update` configs (from `config/<hook>.dev.yml.tmpl`) point `auth_server` at the internal-API stub of the test run. See [docs/testing.md](../../docs/testing.md).
+- **A deployment** runs the same image: the templates are rendered with the site's environment (`docker/.env` / `docker/config.yml`). See [docs/deployment.md](../../docs/deployment.md).
+
+A native `make install` produces the same layout under `<prefix>/`; see [Build instructions](./docs/development-guide.md).
 
 ## pre-receive
 
@@ -17,7 +25,7 @@ Gitaly's platform hook calls Rails `POST /api/v1/internal/allowed` before this c
 > `Push trace ID #{APP_SESSION}`
 
 ### Permission check
-- Calls the authorization service `POST /api/v1/internal/authorize/hook`, with the request carrying: all pushed branches/tags, creation/deletion classification, user ID/key ID, app_session
+- Calls the Rails internal API `POST /api/v1/internal/authorize/hook`, with the request carrying: all pushed branches/tags, creation/deletion classification, user ID/key ID, app_session
 - **Protected branches**: only admins may push
 - **Read-only branches**: no one may push
 - Authorization failure → the entire push is rejected
@@ -57,21 +65,41 @@ The executable is a compatibility no-op that drains stdin. Gitaly sends the
 complete successful changes to Rails `/post_receive`; Rails persists one receipt
 and enqueues one standard ActiveJob per push. There is no Redis configuration,
 manual Sidekiq encoding, APP_SESSION dedup lock or branch-limit truncation here.
-See [Rails delivery and recovery](../../docs/post_receive.md).
+See [Push event delivery](../../docs/post_receive.md).
 
 ## Cross-cutting mechanisms (validation hooks)
 
 - **Shared skeleton** (`internal/hookbase`): `-v/--version`, `-h/--help` argument handling, startup banner, unified config loading (yaml + `${APPDIR}` path expansion), unified run wrapper (deferred write of access/error logs, recording GLID, repo path, app_session, exit code, duration)
 - **Logging**: separate access/error logs with UTC timestamps, unified format with hook name included, can share the same file; default paths are `${APPDIR}/logs/hook-access.log` and `hook-error.log`. Failed writes report the error and original record to stderr; this diagnostic fallback does not change the hook's authorization result.
 - **Version injection**: at `make` build time, VERSION/BUILDTIME/BUILDCOMMIT/GOVERSION are injected via ldflags, visible via `-v`; `AGENT` (e.g. `update 1.1.23`) is used as the User-Agent for calls to the authorization service
-- **Directory layout**: binaries live under `<prefix>/bin`, runtime config under `<prefix>/config/<hook>.yml`; `make install` only copies `.example` templates. Generate actual config explicitly as described in the build instructions. APPDIR is derived from the executable's location.
+- **Directory layout**: binaries live under `<prefix>/bin`, runtime config under `<prefix>/config/<hook>.yml`; `make install` only copies `.example` templates. Generate actual config explicitly as described in the build instructions. APPDIR is derived from the executable's location (the parent of its `bin/` directory).
+
+## Configuration
+
+Both validation hooks read `config/<hook>.yml` next to their binaries (yaml; `${APPDIR}` expands as above). Templates, one set per place the hooks run:
+
+- `pre-receive.yml.example`, `update.yml.example` — the documented reference (what `make install` copies; never run with the example token)
+- `pre-receive.dev.yml.tmpl`, `update.dev.yml.tmpl` — a natively built hook tree in development and in the test stack (`bin/render-dev-configs`, `bin/render-integration-hooks`)
+- `docker/gitaly/hooks/<hook>.yml.tmpl` — the gitaly image, rendered by its entrypoint
+
+| Setting | Description |
+|------|------|
+| `app.logo` | Brand name of the pre-receive banner (default `GITSKIFF`) |
+| `app.auth_server` | Base URL of the Rails internal API (required) |
+| `app.auth_timeout` | Timeout of one authorization call; at least `1s`, shipped default `10s` |
+| `app.internal_token` | Secret for the internal API (`GITSKIFF_INTERNAL_TOKEN`) |
+| `log.access` / `log.error` | Access / error log files, default `${APPDIR}/logs/hook-access.log` and `hook-error.log` |
+
+post-receive needs no configuration. Details: [Configuration guide](./docs/config.md).
 
 ## Development & Deployment
-- [Build instructions](./docs/development-guide.md)
+
+- [Build instructions](./docs/development-guide.md) — the native build and the `<hook>.d` layout
 - [Configuration guide](./docs/config.md)
+- [Pitfalls of timeout handling](./docs/timeout.md)
+- The business rules the hooks hand off to, on the Rails side: [Git hooks](../../docs/git_hooks.md), [Git hook hardening](../../docs/git_hook_hardening.md), [Push event delivery](../../docs/post_receive.md)
 
 ## Technical details
-- **[Pitfalls of timeout handling](./docs/timeout.md)**
 - File-size and commit validation use Gitaly RPCs from Rails; update still uses libgit2 for read-only paths.
 
 ## Tech stack

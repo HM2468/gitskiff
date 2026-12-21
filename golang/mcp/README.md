@@ -19,6 +19,9 @@ agent ──POST /mcp, Bearer gso_...──▶ nginx ──▶ gitskiff-mcp ─�
 
 ## Build and run
 
+Requires Go 1.26.11 (the `go` directive of `go.mod`, the minimum of every
+`golang/` module).
+
 ```bash
 make build                                    # -> _build/bin/gitskiff-mcp
 make test                                     # Go unit tests
@@ -29,11 +32,17 @@ _build/bin/gitskiff-mcp -v                    # version info
 ```
 
 In development `bin/dev` runs it on port 3005 (Procfile.dev `mcp`) from the
-mcp image built by `bin/dev-go build mcp` (see
+`gitskiff/mcp:dev` image (`docker/Dockerfile.golang`, built by
+`bin/dev-go build mcp`; see
 [docs/development.md](../../docs/development.md#5-go-services)); the image
-entrypoint renders `docker/mcp/mcp.yml.tmpl` from the values `bin/dev-go`
-passes on every start. nginx forwards `/mcp`
-and `/.well-known/oauth-protected-resource/mcp` to it.
+entrypoint renders `config/mcp.yml` from `docker/mcp/mcp.yml.tmpl` with the
+values `bin/dev-go` passes on every start, so a Go change needs
+`bin/dev-go build mcp` and a restart of `bin/dev`. nginx forwards `/mcp`
+and `/.well-known/oauth-protected-resource/mcp` to it. A deployment runs
+the same image as the `mcp` service of `docker/compose.yml`
+([docs/deployment.md](../../docs/deployment.md)). `bin/test` builds the
+binary natively (`golang/build-all.sh mcp`) but the test stack does not
+start it: the Rails-side tests below run in process.
 
 The default development endpoint is `http://gitskiff.test/mcp`.
 Claude Code requires an HTTPS token endpoint for this hostname. For Claude
@@ -51,8 +60,16 @@ certificate; ordinary local development uses HTTP without a certificate.
 The agent discovers the authorization server from the 401 challenge,
 registers itself (dynamic client registration) and opens the consent page.
 
-End-to-end tests against the running stack (OAuth flow, sessions, tools):
-`bin/test test/integration/mcp` from the repository root, see
+The Go unit tests (`make test`) cover the server end to end against a fake
+Rails. On the Rails side the MCP-facing OAuth surface — discovery from the
+401 challenge, dynamic client registration, the code + PKCE exchange, the
+token exchange and its audience rules — is covered in process by
+`test/integration/oauth_discovery_test.rb`,
+`test/integration/oauth_authorization_flow_test.rb`,
+`test/integration/api/v1/internal/oauth_test.rb` and
+`test/integration/api/v2/mcp_tokens_test.rb` (`bin/test`); there is no
+JSON-RPC tool-call suite, since every tool call is an API v2 request the
+api suite already covers. See
 [docs/testing.md](../../docs/testing.md#mcp-server-integration-tests).
 
 ## Endpoints
@@ -139,5 +156,6 @@ internal/oauth/     token verifier: signed introspection + Redis cache
 internal/gitskiff/  /api/v2 client: token exchange + cache, errors, pagination
 internal/tools/     tool catalog and the input -> request mapping
 internal/server/    http.Handler: MCP endpoint, bearer middleware, metadata, /healthz
-config/             mcp.yml.example (production), mcp.dev.yml.tmpl (bin/dev)
+config/             mcp.yml.example (the reference), mcp.dev.yml.tmpl (a natively built server run by hand;
+                    the image renders docker/mcp/mcp.yml.tmpl instead)
 ```
