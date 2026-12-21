@@ -45,22 +45,16 @@ makes that safe for an AI agent is part of the project:
 - **AI agents as users too** — the MCP server lets agents work on code,
   tickets, sprints and documents with the user's own permissions.
 
-### When the hosted free tier runs out
+### Self-hosted LFS and CI
 
-Teams with large artifacts — game assets, ML models, PCB layouts — are the
-first to outgrow a hosted plan: LFS storage and bandwidth are metered by the
-gigabyte, build minutes by the month, and every clone of a fat repository
-spends quota. Self-hosting GitSkiff replaces that recurring bill with one
-fixed-cost server:
-
-- **LFS at storage cost** — large files go to your own S3 / MinIO bucket
-  through the built-in LFS server; no per-GB quota, no metered bandwidth.
-- **Build minutes nobody counts** — CI runs on your own executors; GitSkiff
-  signs the trigger webhook and enforces the results as merge gates, but the
-  builds are yours, at full speed.
-- **Everything stays on your hardware** — repositories, tickets, sprints,
-  docs and LFS objects on machines you own, starting at a ~4 GB host
-  ([hardware](docs/hardware.md)) and scaling with Praefect later.
+- **Git LFS** — GitSkiff includes a Git LFS server that stores large files,
+  such as game assets, ML models, and PCB layouts, in an S3-compatible bucket
+  you configure. Use a self-hosted MinIO instance or a managed storage provider.
+  Storage and transfer costs depend on the backend and network you choose.
+- **CI** — Builds run on executors you configure, such as Jenkins. GitSkiff
+  signs webhook triggers, reports check results on pull requests, and can
+  require checks to pass before merging. Build capacity and costs depend on
+  your executors. [CI/CD setup](docs/cicd_design.md)
 
 ### Compared with GitHub, Gitea and GitLab
 
