@@ -236,6 +236,12 @@ The demo members (`demo-alice`, `demo-bob`, `demo-eve`, `demo-carol`,
 > reachable by anyone else. `ADMIN_USERNAME` / `ADMIN_EMAIL` override the admin
 > username and email.
 
+### System administration
+
+Sign in with a system administrator account and open `/admin` on your
+GitSkiff web host. See [System administration](docs/system_administration.md)
+for available panels and access requirements.
+
 ### Git client requirements
 
 Git LFS needs **git-lfs 3.0 or newer** on the client. Over SSH remotes

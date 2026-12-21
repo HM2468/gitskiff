@@ -15,6 +15,8 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
   credentials, rebuilds, HTTPS/MCP considerations.
 - [Production Deployment](deployment.md) — customer domains, TLS,
   configuration, upgrades, `compose.prod.yml` / `compose.infra.yml`.
+- [System administration](system_administration.md) — the `/admin` dashboard,
+  access requirements, and available panels.
 - [Hardware Requirements](hardware.md) — minimum and recommended sizing,
   measured memory footprint, scaling with Praefect.
 - [Frontend assets in the Docker runtime](../docker/frontend-assets.md) —
