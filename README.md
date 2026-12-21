@@ -91,44 +91,6 @@ works. See also [Product Scope](#product-scope).
 
 ---
 
-## Engineering Highlights
-
-- **Clear service boundaries** — Rails owns the product and every permission
-  decision; Go services own the Git SSH/HTTP gateways, LFS, server-side hooks
-  and MCP; Gitaly is the only component that touches repositories. The Go
-  services call Rails through an HMAC-signed internal API that never accepts
-  user tokens. → [Architecture](docs/architecture.md)
-- **Server-side push policies** — pushguard hooks, run by `git receive-pack`,
-  enforce protected and read-only refs, commit and path rules and large-object
-  limits, then hand post-receive events to Sidekiq.
-  → [Architecture](docs/architecture.md)
-- **Dynamic-schema ticket system** — per-type fields with typed value storage,
-  immutable field identity and preloading rules for list queries.
-  → [Ticket system](docs/ticket_system.md)
-- **One event bus for every notification** — a declared event registry,
-  recipient fan-out, presenters and per-channel delivery (inbox, email,
-  webhooks), with the webhook body kept as a versioned public contract.
-  → [Event bus](docs/event_bus_design.md), [Webhooks v1](docs/webhooks.md)
-- **CI checks with external executors** — signed webhook triggers, per-check
-  callbacks, live PR results, reruns and required-check merge gates.
-  → [CI/CD](docs/cicd_design.md), [Jenkins setup](docs/jenkins_ci.md)
-- **Spec-checked public API** — a hand-written OpenAPI spec for REST API v2,
-  checked against the routes and required scopes, and validated by its own
-  end-to-end suite; personal access tokens and an OAuth 2.1 server. → [API design](docs/api_design.md), [Testing](docs/testing.md)
-- **AI agents as first-class clients** — a Go MCP server acting as an OAuth
-  resource server; every tool call becomes an API v2 request with the user's
-  own permissions. → [MCP server](docs/mcp_server.md)
-- **One permission scale** — a six-tier access level that team roles, direct
-  repo members, visibility and branch protection all resolve to, through a
-  single memoized entry point. → [Repo permissions](docs/repo_permissions.md)
-- **Operational depth** — why Gitaly drives the git CLI, Praefect HA, and a
-  Docker deployment of self-built images of about 1.2 GB with measured memory
-  sizing. → [Gitaly and git CLI](docs/gitaly_git_cli.md),
-  [Gitaly HA](docs/gitaly_ha.md), [Hardware](docs/hardware.md),
-  [Deployment](docs/deployment.md)
-
----
-
 ## Architecture
 
 ```mermaid
@@ -159,8 +121,14 @@ flowchart LR
     lfsd --> data
 ```
 
-The detailed diagram, component table and stack are in
-[docs/architecture.md](docs/architecture.md).
+- **Service boundaries** — Rails makes permission decisions, and Gitaly
+  performs Git repository operations. [Architecture](docs/architecture.md)
+- **Repository governance** — Server-side hooks enforce push policies, and
+  required CI checks can block pull request merges. [Git hooks](docs/git_hooks.md)
+  · [CI/CD](docs/cicd_design.md)
+- **Integrations** — Use REST API v2 for automation, webhooks for event
+  delivery, and MCP for AI agents. [REST API](docs/api_design.md)
+  · [Webhooks](docs/webhooks.md) · [MCP](docs/mcp_server.md)
 
 ---
 
