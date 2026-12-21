@@ -8,7 +8,7 @@ pushguard is developed in go, and brings in libgit2 via static compilation
 # Base dependencies
 |No.|Name|Version|
 |:-:|:-|:-|
-|1|go|1.26.2 or above (see go.mod)|
+|1|go|1.26.11 or above (the `go` directive of go.mod)|
 |2|gcc|9 or above|
 |3|make|~|
 |4|cmake|~|

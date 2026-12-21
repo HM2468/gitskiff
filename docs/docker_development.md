@@ -36,9 +36,10 @@ the default HTTP setup is not sufficient for those clients.
 The Rails entrypoint applies migrations and install seeds when the operator
 starts the stack. This is existing container behavior, not a separate manual
 host dependency. Agents must not start the stack automatically as a validation
-step. Empty databases get `hm` / `gitskiff123`; change the password
-at first sign-in. MinIO buckets and image/avatar read policies are created by
-the idempotent `minio-setup` container before Rails/LFS start.
+step. Empty databases get the seeded super admin `demo-admin` / `gitskiff123`;
+change the password at first sign-in. MinIO buckets and image/avatar read
+policies are created by the idempotent `minio-setup` container before
+Rails/LFS start.
 
 The images contain the complete application and compiled assets, using the
 packaged Rails production runtime in both container modes. `compose.dev.yml`

@@ -1,8 +1,8 @@
-# Development config for a natively built gitskiff-mcp, rendered by
-# bin/render-dev-configs for a run by hand: envsubst < this template >
-# mcp.yml, the binary starts with -c mcp.yml. bin/dev runs the server from
-# the mcp image instead, whose entrypoint renders docker/mcp/mcp.yml.tmpl
-# with the container values.
+# Development config for a natively built gitskiff-mcp, rendered by hand for
+# a run by hand (bin/render-dev-configs does not render it): envsubst <
+# this template > mcp.yml, the binary starts with -c mcp.yml. bin/dev runs
+# the server from the mcp image instead, whose entrypoint renders
+# docker/mcp/mcp.yml.tmpl with the container values.
 #
 # Editing note: envsubst runs unfiltered here, so it substitutes EVERY
 # dollar-prefixed variable it encounters — including inside comments. Keep

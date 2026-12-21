@@ -65,7 +65,7 @@ Install Go 1.26+ from https://go.dev/dl/. Only install mkcert if you opt in to [
 
 ### Both
 
-- **Ruby 4.0.10** through RVM: `rvm install 4.0.10 && rvm use 4.0.10`.
+- **Ruby 4.0.10** through rbenv (`.ruby-version` pins it): `rbenv install 4.0.10`.
 - **git-lfs 3.0+** (`brew install git-lfs` / `apt-get install git-lfs`): LFS over SSH uses only the pure-SSH `git-lfs-transfer` protocol.
 - **Docker**: OrbStack or Docker Desktop on macOS. It runs the Go services of `bin/dev` (Gitaly, the git gateways, lfsd, MCP — from the images `bin/dev-go build` makes) as well as its MinIO, Mailpit and nginx processes.
 - **Host ports** that must be free: 80, 443, 22 and 2222 (nginx; 443 is reserved for optional HTTPS and has no listener by default), 3000–3002, 3005 and 3356 (Rails and the Go services), 9000/9001 (MinIO), 1025/8025 (Mailpit), 9999 (Gitaly).
@@ -197,13 +197,16 @@ Nothing it creates publishes events or sends notifications.
   marker in `ar_internal_metadata` keeps it from running again; databases
   that already have a team are only marked. Not hooked in the test
   environment, and `db:schema:load` alone never runs it.
-- The knowledge-base documents are git-backed and need the app server (Gitaly
-  hooks call its internal API), so they are left pending and written by a
-  background thread once Puma boots (`Seeder::DemoKnowledgeBase`, Puma
-  `after_booted`), retrying until Gitaly is up. No Sidekiq needed.
+- The knowledge-base documents are database-backed (PostgreSQL, see
+  [knowledge_base_storage.md](knowledge_base_storage.md)), but they are written
+  in the same step as the demo avatars (MinIO) and the empty demo repository
+  (Gitaly), which need the app server, Gitaly and MinIO running — so the whole
+  step is left pending and run by a background thread once Puma boots
+  (`Seeder::DemoKnowledgeBase`, Puma `after_booted`), retrying until they are
+  up. No Sidekiq needed.
 - By hand: `bin/rails seeder:demo` (idempotent; needs the seeds above); its
-  documents follow on the next app start, or right away with
-  `bin/rails seeder:demo_kb` while the app server and Gitaly run.
+  documents, avatars and repository follow on the next app start, or right
+  away with `bin/rails seeder:demo_kb` while `bin/dev` runs.
 
 ### 9. First start
 
@@ -212,7 +215,7 @@ bin/dev
 bin/rails setup:minio     # once, in a second terminal while bin/dev runs: creates the MinIO buckets and their policies
 ```
 
-Open http://gitskiff.test, sign in as `hm` and register your own user.
+Open http://gitskiff.test and sign in as `demo-admin` (password `gitskiff123`, changed at the first sign-in), or register your own user.
 
 Next steps you can take from the UI:
 
@@ -505,12 +508,12 @@ Change all of these together, then restart `bin/dev`:
 | `docker/nginx/dev/tls.conf` (optional HTTPS only) | certificate and key filenames for the new hostname                                                                                         |
 | `docker/nginx/dev/certs/` (optional HTTPS only)   | generate a new certificate with mkcert; renaming the old certificate does not change its names                                             |
 | Git remotes and client configuration              | update local clone URLs, host-specific Git CA configuration, and SSH host aliases                                                          |
-| MCP clients and MCP integration settings          | update the server/resource URL and `MCP_E2E_BASE_URL`; sign in again because OAuth tokens are resource-bound                               |
+| MCP clients                                      | update the server/resource URL; sign in again because OAuth tokens are resource-bound                                                     |
 
 When migrating an existing checkout from the demo domain to the local one:
 
 1. Replace the loopback `gitskiff.com` mapping in `/etc/hosts` with `gitskiff.test`. Keep the demo name out of local hosts overrides.
-2. Set `GITSKIFF_HOST=gitskiff.test` and `GITSKIFF_PROTOCOL=http` in the local `.env`; if configured, set `MCP_E2E_BASE_URL=http://gitskiff.test`. Only use HTTPS and CA settings when explicitly opting in. The Rails host allowlist, ActionCable origins and every generated URL derive from these values — nothing else to align.
+2. Set `GITSKIFF_HOST=gitskiff.test` and `GITSKIFF_PROTOCOL=http` in the local `.env`. Only use HTTPS and CA settings when explicitly opting in. The Rails host allowlist, ActionCable origins and every generated URL derive from these values — nothing else to align.
 3. Update existing local Git remotes (for example, `git remote set-url origin git@gitskiff.test:owner/repo.git`) and MCP client URLs. Existing seed/admin email identities do not need to change.
 4. Stop `bin/dev`, then start it again to render the gate/LFS/MCP configurations. If the development nginx container is already running, reload it with `docker exec gitskiff-nginx nginx -t && docker exec gitskiff-nginx nginx -s reload`; `bin/dev-container` reuses the existing container.
 5. Sign in to the website and authorize MCP clients again. Use a DIRECT proxy rule for `gitskiff.test`; leave public-domain traffic on its normal route.
@@ -574,9 +577,9 @@ Set `GITSKIFF_PROTOCOL=http` in your local `.env` and remove the optional
 `docker/nginx/dev/tls.conf` if you created it. Restart `bin/dev` and reload
 nginx as above; `bin/dev-container` reuses an already-running container.
 Generated Rails and MCP URLs then use HTTP. If you set `GITSKIFF_MCP_URL`
-explicitly, clear it or change it to `http://gitskiff.test/mcp`. Update
-`MCP_E2E_BASE_URL` too if configured. Reauthorize MCP clients after changing
-their resource URL; Claude Code testing requires opting back in to HTTPS.
+explicitly, clear it or change it to `http://gitskiff.test/mcp`. Reauthorize
+MCP clients after changing their resource URL; Claude Code testing requires
+opting back in to HTTPS.
 
 Existing Git remotes keep their saved URL. In the local clone you are pushing:
 
@@ -602,7 +605,6 @@ Tools with their own CA bundle need the mkcert root CA explicitly. `$(mkcert -CA
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Claude Code (and other Node-based MCP clients)    | Start it with `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude`, or export the variable in your shell profile. It takes a single file: if it already points at another CA (e.g. a corporate proxy CA), concatenate both into one bundle and point it there. Register the server as `claude mcp add -s user --transport http gitskiff https://gitskiff.test/mcp` |
 | git (Homebrew / OpenSSL builds)                   | `git config --global http."https://gitskiff.test/".sslCAInfo "$(mkcert -CAROOT)/rootCA.pem"`; scoped to this host, other remotes keep the system CAs                                                                                                                                                                                                                      |
-| MCP integration (`bin/test test/integration/mcp`) | `MCP_E2E_BASE_URL=https://gitskiff.test` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env`                                                                                                                                                                                                                                                                                |
 | Ruby / curl scripts in general                    | `SSL_CERT_FILE` / `--cacert` with the same file                                                                                                                                                                                                                                                                                                                           |
 
 ### Troubleshooting

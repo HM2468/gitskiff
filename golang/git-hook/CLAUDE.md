@@ -31,7 +31,7 @@ cmd/<hook>/          # The three git hooks, entry point + business logic in the 
 internal/
   hookbase/          # Shared skeleton: -v/-h args, banner, yaml config loading, ${APPDIR} expansion, unified run log wrapper
   hookcontext/       # Builds the hook context from environment variables (GL_ID/GL_PWN/APP_SESSION/storage name/quarantine path, etc.) and stdin
-  auth/              # Calls the authorization service (/api/v3/internal/*), parses push policy
+  auth/              # Calls the authorization service (/api/v1/internal/*), parses push policy
   debug/             # Build-tag (DEBUG) gated diagnostic output, with ANSI colors
   log/               # Unified-format access/error logging, AppDir() (install directory derivation and ${APPDIR} expansion)
 config/              # Example yaml config for each hook, generated from .example after install

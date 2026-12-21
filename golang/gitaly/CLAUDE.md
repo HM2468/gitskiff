@@ -133,7 +133,7 @@ Praefect is **production-only** — local dev does not run it (`Procfile.dev` ha
 - `gitaly-servers` gRPC metadata header (remote_storage) in `lib/gitaly_client.rb` — used by cross-storage RPCs (`fetch_internal`, `create_fork`, `resolve_conflicts`, `user_rebase_remote`, ...)
 
 **gate gateway touchpoints:**
-- `docker/golang/gate/config/http-gate.yml` / `ssh-gate.yml` have `praefect:` config blocks — gate proxies to praefect in production when enabled
+- `docker/git-gate/http-gate.yml.tmpl` / `ssh-gate.yml.tmpl` (rendered by `docker/git-gate/entrypoint.sh`; the native copies are `golang/git-gate/config/<gate>.yml` and the `*.dev.yml.tmpl` beside it) still carry a `praefect:` block (`enabled`, `host`), but nothing reads it: git-gate has no Praefect routing (`internal/proxy/config.go` has no such field). The gate dials `<storage name>:<grpc.port>`, the storage the Rails authorization names (`GrpcAddress(result.Address, ...)` in both servers), so it reaches Praefect only when that name resolves to a Praefect host — the shipped templates leave the block disabled
 
 ### Hook Architecture
 

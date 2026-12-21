@@ -63,6 +63,7 @@ in API v2), `T` = a team.
 | List / show namespaces (own user + teams, roles, case-insensitive) | `/namespaces` | `listNamespaces`, `getNamespace` | `test/integration/api/v2/namespaces_test.rb` | ✅ |
 | Repos of a namespace (visibility, sort, search, foreign namespaces hidden) | team / user home | `listNamespaceRepos` | `test/integration/api/v2/namespaces_test.rb` | ✅ |
 | Path availability, namespace update, user search | `/namespaces/:available`, `/namespaces/:id/update`, `/system/users` | — | `test/integration/namespaces/web_test.rb`; namespace dropdown JSON (`GET /namespaces`) untested | ✅ |
+| Path history of a namespace ([path_history.md](path_history.md)): a team path or username change keeps the old addresses resolving for git, renaming back drops the alias it takes over, an address still owned is refused, a destroyed owner releases its addresses | `T/settings` (path), `/:user/settings` (username) | — | `test/integration/path_history_test.rb` | ✅ |
 
 ## 4. Repositories: lifecycle and settings
 
@@ -71,7 +72,7 @@ in API v2), `T` = a team.
 | Create repo (personal / team, README init) | `/repos/new`, `/repos/check_path` | `createNamespaceRepo` | `test/integration/api/v2/namespaces_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/integration/repos/settings_web_test.rb` (Web form, `check_path` incl. path format) | ✅ |
 | Import repo ([repo_import.md](repo_import.md)) | — (operator script) | — | `test/integration/repos/transfer_import_test.rb` (local Gitaly fork; remote URL `Repository::ImportJob` success / failure over http-gate; SSRF guard rejects local URLs), `test/services/repos/import_service_test.rb` (`ImportService` preflight) | ✅ |
 | Basic info, visibility, features (squash, rebase, read-only, web edit, …), archive | `R/settings/basic`, `…/features`, `…/visibility`, `…/archive` | — | `test/integration/repos/settings_test.rb`, `test/integration/git/push_rules_test.rb` (archived repo rejects push) | ✅ |
-| Transfer, old-path redirect, delete (Web only) | `R/settings/danger`, `R/settings/transfer` | — | `test/integration/repos/transfer_import_test.rb` | ✅ |
+| Transfer, old-path redirect, delete (Web only) | `R/settings/danger`, `R/settings/transfer` | — | `test/integration/repos/transfer_import_test.rb`, `test/integration/path_history_test.rb` (repository rename keeps the old address for git; a transfer drops the repository's aliases and is refused onto an old one) | ✅ |
 | Members ([repo_permissions.md](repo_permissions.md)) | `R/settings/members` | `listRepoMembers` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/settings_web_test.rb` (Web add / remove, candidates) | ✅ |
 | Branch protection (rules, batch protect, toggle, approvals) | `R/settings/branch_protection` | — | `test/integration/repos/settings_test.rb` (batch protect), `test/integration/git/http_push_pull_test.rb` (push rejected), `test/integration/api/v1/internal/gitaly_test.rb`, `test/integration/pulls/merge_methods_test.rb`, `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, toggle, exceptions) | ✅ |
 | Repo webhooks (CRUD, test, deliveries, redeliver) | `R/settings/web_hooks` | — | `test/integration/git/http_push_pull_test.rb` (push event delivered), `test/integration/repos/web_writes_test.rb` (redeliver), `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, test event, deliveries) | ✅ |
@@ -231,6 +232,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 | User management: create, edit, block, activate, delete | `/admin/users` | `test/integration/admin/panels_test.rb` (role assignment), `test/integration/admin/users_test.rb` | ✅ |
 | Sidekiq dashboard | `/admin/sidekiq` | `test/integration/admin/sidekiq_test.rb` | ✅ |
 | Repository management: list / filter, archive, visibility, transfer (changes the owner), delete; panel bit `repositories`, typed-name confirmation for transfer and delete, danger operation log | `/admin/repos` | `test/integration/admin/repos_test.rb` | ✅ |
+| Team management: list, open a team's settings, transfer its ownership (the former owner becomes manager); panel bit `teams`, which also carries the owner's access to team repositories only | `/admin/teams` | `test/integration/admin/teams_test.rb` | ✅ |
 
 ## 17. Platform
 
@@ -240,6 +242,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 | Outbound URL blocking (SSRF) | `Gitskiff::UrlBlocker` | `test/lib/gitskiff/url_blocker_test.rb` | ✅ |
 | Upload / orphan file cleanup jobs | `Files::*Job` | `test/jobs/cleanup_jobs_test.rb` | ✅ |
 | Test execution plan | `test/integration_plan.rb` | `test/integration_plan_test.rb` | ✅ |
+| Demo recording data: `demo:create_pull_requests` (twenty PRs from the `target-NN` / `source-NN` branches, two reviewers who may review and never the author, a second label; [lib/tasks/demo/README.md](../lib/tasks/demo/README.md)) | `bin/rails demo:create_pull_requests` | `test/unit/demo_pull_requests_test.rb` | ✅ |
 
 ## 18. Go services
 

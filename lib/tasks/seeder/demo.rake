@@ -21,8 +21,9 @@ namespace :seeder do
       %w[00_context 01_users 02_team 03_sprint_tickets].each { |name| load dir.join("#{name}.rb") }
     end
 
-    # Git-backed documents and the demo repository need Gitaly (documents also
-    # the app server), avatars need MinIO: all written after Puma boots
+    # The documents, avatars and demo repository are written after Puma boots:
+    # the app server runs the seeds, Gitaly creates the repository, MinIO
+    # takes the avatars (the documents themselves are database-backed)
     Seeder::DemoKnowledgeBase.mark_pending!
     puts '==> Demo knowledge base, avatars and repository pending: written once the app server is up (needs Gitaly and MinIO)'
   end

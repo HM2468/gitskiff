@@ -2,14 +2,17 @@
 
 This is the single plan for the integration test layer of GitSkiff: how
 the test database is built, what base data exists, and how every test case
-prepares its own data. The three suites — API v2 (`test/integration/api/v2/`),
-MCP (`test/integration/mcp/`) and notification mail
+prepares its own data. The integration suites — API v2
+(`test/integration/api/v2/`), MCP OAuth (the `test/integration/oauth_*_test.rb`
+files, `test/integration/api/v2/mcp_tokens_test.rb` and
+`test/integration/api/v1/internal/oauth_test.rb`) and notification mail
 (`test/integration/mail/`) — plus any future integration test follow the
 same rules, and all of them run through the standard `bin/rails test`
 command on the `Procfile.test` stack (see §2).
 
-Naming: everything is "integration" — the suites live in
-`test/integration/{api/v2,mail,mcp}/`, the shared code in
+Naming: everything is "integration" — the suites live under
+`test/integration/` (the API in `api/v2/`, the mail cases in `mail/`, the
+OAuth cases beside them), the shared code in
 `test/support/integration/` (module `IntegrationTests`), the stack manifest
 is `Procfile.test` (started by `bin/test`), the DB preparation
 is the `integration:db` rake task.
@@ -391,19 +394,23 @@ call:
 | `attachments_test.rb` | repo + attachment | object storage: MinIO from `bin/dev`; skip only when MinIO is unreachable (see §7) |
 | `e2e_helper.rb` | — | **deleted** (replaced by `IntegrationTests::TestCase` etc.) |
 
-### MCP — `test/integration/mcp/`
+### MCP — formerly `test/integration/mcp/`
 
-- `mcp_e2e_helper.rb` **deleted**. OAuth cases move to
-  `oauth_flow_test.rb` as `IntegrationTests::TestCase`: 401 `WWW-Authenticate` discovery,
-  RFC 7591 dynamic registration (`POST /oauth/register`), authorize + PKCE
-  S256 + consent (Devise `sign_in` replaces the scraped `/login` form), token
-  issuance bound to the MCP resource, refresh, PAT rejection.
-  Reference implementations already exist
-  (`test/integration/oauth_authorization_flow_test.rb`,
-  `api/v2/mcp_tokens_test.rb`, `api/v1/internal/oauth_test.rb`).
+- `mcp_e2e_helper.rb` **deleted**; the directory is gone. Its OAuth cases are
+  in-process cases now, each on the real Rails app: 401 `WWW-Authenticate`
+  discovery, RFC 7591 dynamic registration (`POST /oauth/register`) and tokens
+  bound to the requested resource in `test/integration/oauth_discovery_test.rb`;
+  authorize + PKCE S256 + consent (Devise `sign_in` replaces the scraped
+  `/login` form), the code exchange, refresh rotation and revocation in
+  `test/integration/oauth_authorization_flow_test.rb`; the OAuth applications
+  settings page in `test/integration/oauth_applications_management_test.rb`;
+  MCP-audience tokens refused by API v2 in
+  `test/integration/api/v2/mcp_tokens_test.rb`; the internal introspect and
+  exchange endpoints in `test/integration/api/v1/internal/oauth_test.rb`.
 - **JSON-RPC tool-call cases are dropped**: `/mcp` is served by the Go
   binary behind nginx, not Rails, and every tool call is an API v2 request
-  already covered by the api suite.
+  already covered by the api suite; the Go unit tests (`make -C golang/mcp
+  test`) cover the server end to end against a fake Rails.
 
 ### Mail — `test/integration/mail/`
 
@@ -453,7 +460,9 @@ call:
    the Gitaly builders; then tickets/sprints/KB/lifecycle). Retire
    `TicketCrudFixtures` (see §4).
 4. `mail_inbox.rb` + `notification_mails_test.rb`.
-5. `mcp/oauth_flow_test.rb`; drop the tool-call cases.
+5. The MCP OAuth cases as the root-level `test/integration/oauth_*_test.rb`
+   files (§5; there never was an `mcp/oauth_flow_test.rb`); drop the
+   tool-call cases.
 6. Delete the old helpers, `.env.example` block; relax the rate limit.
 7. Update `docs/testing.md`, `docs/api_design.md`, `docs/development.md`,
    `CLAUDE.md`; fold this plan's final state into `docs/testing.md`.

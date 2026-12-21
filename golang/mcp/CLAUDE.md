@@ -135,6 +135,11 @@ English only, like the rest of the repository.
 - `internal/tools`: input → request mapping, scope logic, catalog
   consistency.
 - `internal/config`: the example file and the rendered dev template parse.
-- `test/integration/mcp/` (repository root, Ruby): the real stack through nginx,
-  `bin/test test/integration/mcp`. Extend it when a change affects the OAuth flow,
-  sessions or how tools reach Rails.
+- The MCP-facing OAuth surface on the Rails side (repository root, Ruby):
+  `test/integration/oauth_discovery_test.rb`, `oauth_authorization_flow_test.rb`,
+  `oauth_applications_management_test.rb`, `api/v2/mcp_tokens_test.rb` and
+  `api/v1/internal/oauth_test.rb` cover discovery, dynamic registration, the
+  authorize + PKCE flow, token exchange and introspection in process
+  (`bin/test`). There is no JSON-RPC tool-call suite: `make test` here is what
+  covers tool calls. Extend the Ruby files when a change affects the OAuth flow
+  or sessions, the Go tests when it changes how tools reach Rails.

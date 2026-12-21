@@ -88,6 +88,7 @@ module IntegrationPlan
           services/users/theme_service_test.rb
           integration/admin/users_test.rb
           integration/admin/repos_test.rb
+          integration/admin/teams_test.rb
           integration/repos/refs_pages_test.rb
         ],
         tickets: %w[
@@ -191,6 +192,7 @@ module IntegrationPlan
           integration/accounts/auth_test.rb
           integration/accounts/profile_test.rb
           integration/teams/administration_test.rb
+          integration/path_history_test.rb
           integration/knowledge_bases/web_pages_test.rb
           integration/repos/protection_hooks_web_test.rb
           integration/api/v1/internal/subversion_test.rb
@@ -199,6 +201,7 @@ module IntegrationPlan
           unit/jsonb_fields_test.rb
           unit/demo_ticket_data_test.rb
           unit/demo_ticket_notifications_test.rb
+          unit/demo_pull_requests_test.rb
           unit/ticket_vocabulary_test.rb
           unit/markdown_rendering_test.rb
           unit/regex_test.rb
