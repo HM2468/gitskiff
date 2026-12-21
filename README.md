@@ -29,7 +29,7 @@ makes that safe for an AI agent is part of the project:
   heights, migrations), and each subsystem has a design document to read
   before touching it ([API](docs/api_design.md), [tickets](docs/ticket_system.md),
   [event bus](docs/event_bus_design.md), [permissions](docs/repo_permissions.md)).
-- **Checks, not just docs** — `bin/test` runs ~700 tests on the
+- **Checks, not just docs** — `bin/test` runs about 1,200 tests on the
   real stack (Gitaly, both gates, lfsd, MinIO, real `git` and `git-lfs`
   clients); `api:docs:check` keeps the OpenAPI spec in step with the routes;
   `features:check` maps every feature to the tests that cover it
@@ -70,10 +70,10 @@ fixed-cost server:
 | Meant to be modified    | yes: conventions, design docs and checks written for agents | no — settings only | possible, but a fork drifts from a fast-moving upstream | impractical beyond configuration |
 | Issue tracking          | typed tickets: per-type custom fields, states, priorities, parent / child tree | issues, labels, Projects | issues, labels, milestones, project boards | issues; epics, iterations, custom fields in paid tiers |
 | Sprints / backlog       | built in | Projects iteration fields | — | iterations in paid tiers |
-| Knowledge base          | team KB: folder tree, spaces, versions, discussions | wikis per repository | per-repository wiki | wikis per project / group |
+| Knowledge base          | team KB: folder tree, per-entry permissions, discussions, recycle bin, full-text search | wikis per repository | per-repository wiki | wikis per project / group |
 | Large files (LFS)       | built-in LFS server into your own S3 / MinIO — storage at cost, unmetered | metered storage and bandwidth; 1 GB free, then paid data packs | self-hosted LFS storage | self-hosted object storage |
 | Push policies           | pushguard: protected and read-only refs, commit, path and large-object rules | protected branches, rulesets | protected branches | push rules in paid tiers |
-| Custom roles            | five-tier access scale, custom team roles | five repository roles; custom in Enterprise | fixed roles | custom roles in Ultimate |
+| Custom roles            | six-tier access scale, custom team roles | five repository roles; custom in Enterprise | fixed roles | custom roles in Ultimate |
 | AI agent access         | built-in MCP server, OAuth 2.1 resource server | official MCP server | separate MCP project | newer, tier-dependent |
 | Repository storage      | Gitaly, HA with Praefect | managed hosting | local disk, single process | Gitaly, HA with Praefect |
 | CI/CD | signed webhook triggers, required-check merge gates; executors are your own hardware, no minute metering | Actions: monthly free minutes for private repos, metered beyond; self-hosted runners possible | Actions | built-in pipelines and runners |
@@ -118,7 +118,7 @@ works. See also [Product Scope](#product-scope).
 - **AI agents as first-class clients** — a Go MCP server acting as an OAuth
   resource server; every tool call becomes an API v2 request with the user's
   own permissions. → [MCP server](docs/mcp_server.md)
-- **One permission scale** — a five-tier access level that team roles, direct
+- **One permission scale** — a six-tier access level that team roles, direct
   repo members, visibility and branch protection all resolve to, through a
   single memoized entry point. → [Repo permissions](docs/repo_permissions.md)
 - **Operational depth** — why Gitaly drives the git CLI, Praefect HA, and a
@@ -179,8 +179,9 @@ Prepare once (details in [docs/development.md](docs/development.md)):
   on first start), plus the four Go images `bin/dev-go build` makes from this
   checkout (`gitaly`, `git-gate`, `lfsd`, `mcp`) — the same production images
   the Docker stack uses, so the Go services run as Linux binaries here too.
-- **Toolchains**: Ruby 4.0.10 (RVM). Go 1.26+ is needed only for `bin/test`,
-  whose integration stack runs natively built binaries (`golang/build-all.sh`
+- **Toolchains**: Ruby 4.0.10 (rbenv, `.ruby-version`). Go 1.26.11 (the `go`
+  directive of every `golang/*/go.mod`) is needed only for `bin/test`, whose
+  integration stack runs natively built binaries (`golang/build-all.sh`
   verifies the Go version before building; see
   [docs/architecture.md](docs/architecture.md) "Go services").
 - **Root `.env`**: `cp .env.example.dev .env` and fill in the database role and
@@ -190,18 +191,25 @@ Prepare once (details in [docs/development.md](docs/development.md)):
 Then:
 
 ```shell
-bundle install          # Ruby dependencies
-bin/dev-go build        # Go images: gitaly, git-gate, lfsd, mcp (the first
-                        # gitaly build takes a few minutes)
-bin/rails db:migrate
-bin/dev                 # then open http://gitskiff.test
+bundle install                      # Ruby dependencies
+bin/dev-go build                    # Go images: gitaly, git-gate, lfsd, mcp (the first
+                                    # gitaly build takes a few minutes)
+bin/rails db:create db:schema:load  # the schema, from db/schema.rb
+bin/rails db:seed                   # the preset seeds (db/seeds/)
+bin/rails db:migrate                # ends with seeder:install on a new database:
+                                    # the demo team, users, sprint, tickets, knowledge base
+bin/dev                             # then open http://gitskiff.test
+bin/rails setup:minio               # once, in a second terminal while bin/dev
+                                    # runs: the MinIO buckets and their policies
 ```
 
 `bin/dev` (foreman) starts the whole stack — Rails, Sidekiq and the Tailwind
 watch natively; Gitaly, the Go gateways, LFS, MCP, MinIO, Mailpit and a dev
-nginx in containers — and renders every service config from the `.tmpl`
-templates on each start. Rerun `bundle install` / `bin/dev-go build <service>`
-after pulling gem / Go changes.
+nginx in containers — and re-renders every service config from the `.tmpl`
+templates on each start (the Go ones inside their image entrypoints). It
+builds nothing itself: rerun `bundle install` / `bin/dev-go build <service>`
+after pulling gem / Go changes; `bin/dev` refuses to start while a Go image
+is missing.
 
 For Claude MCP clients that require HTTPS, explicitly enable
 [Local HTTPS](docs/development.md#local-https).
@@ -246,16 +254,19 @@ PostgreSQL/Redis/MinIO require `compose.infra.yml` explicitly. See
 
 ### Seeded accounts
 
-On an empty database the migrations run the install seeds (`seeder:install`),
-which create the super-admin account:
+On a new database the first `bin/rails db:migrate` ends with `seeder:install`:
+the preset seeds (`db/seeds/`), which create the super-admin account, and then
+the demo data (`seeder:demo`: the demo team with six members, a sprint,
+tickets and knowledge-base documents). The demo content explains the features
+it uses and is ordinary data, small enough to edit or delete; an existing
+database only gets it by hand, with `bin/rails seeder:demo`.
 
 | Username | Email | Initial password |
 |----------|-------|------------------|
 | `demo-admin` | `admin@gitskiff.com` | `gitskiff123` |
 
-The demo members created by `bin/rails seeder:demo` (`demo-alice`, `demo-bob`,
-`demo-eve`, `demo-carol`, `demo-dave`, `demo-jenkins`) use the same initial
-password.
+The demo members (`demo-alice`, `demo-bob`, `demo-eve`, `demo-carol`,
+`demo-dave`, `demo-jenkins`) use the same initial password.
 
 > **Change the password at the first sign-in.** The initial password is public,
 > so every seeded account is forced to choose its own password before it can
@@ -322,6 +333,8 @@ The essentials; every other document is indexed in
 | Local development with Docker               | [docs/docker_development.md](docs/docker_development.md)       |
 | Production deployment                       | [docs/deployment.md](docs/deployment.md)                       |
 | Hardware requirements                       | [docs/hardware.md](docs/hardware.md)                           |
+| API v2 design and the OpenAPI spec          | [docs/api_design.md](docs/api_design.md)                       |
+| Testing (`bin/test`)                        | [docs/testing.md](docs/testing.md)                             |
 | Coding conventions                          | [CLAUDE.md](CLAUDE.md)                                         |
 | **More documentation** (full index)         | [docs/README.md](docs/README.md)                               |
 

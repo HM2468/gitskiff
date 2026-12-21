@@ -17,6 +17,9 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
   configuration, upgrades, `compose.prod.yml` / `compose.infra.yml`.
 - [Hardware Requirements](hardware.md) — minimum and recommended sizing,
   measured memory footprint, scaling with Praefect.
+- [Frontend assets in the Docker runtime](../docker/frontend-assets.md) —
+  how CSS, fonts and JavaScript are compiled once into the `rails` and
+  `gateway` images, and the static error pages nginx serves.
 
 ## Architecture and product
 
@@ -24,7 +27,9 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
   authentication between components, the full stack.
 - [Features and test coverage](features.md) — every feature mapped to the
   tests that cover it, kept in step by `features:check`.
-- [Frontend](frontend.md) — Hotwire, layouts, editor, assets, icons.
+- [Frontend](frontend.md) — Hotwire, layouts, editor, assets, icons; the
+  vendored packages and their upgrade procedure are in
+  [vendor/javascript/README.md](../vendor/javascript/README.md).
 - [Origins and Attribution](attribution.md) — per-component upstream
   derivation and licenses.
 
@@ -39,13 +44,17 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
 - [CI/CD](cicd_design.md) — the webhook-based check loop (v8): triggers,
   per-run callbacks, PR checks, required-check merge gates.
 - [Jenkins CI](jenkins_ci.md) — the optional local Jenkins stack and the
-  end-to-end verification checklist.
+  end-to-end verification checklist; the Jenkins-side library is documented
+  in [integrations/jenkins/shared-library/README.md](../integrations/jenkins/shared-library/README.md).
+- [Pull request reviews](pull_request_reviews.md) — verdicts computed from
+  append-only review rows, the review gate (required approvals, code owners),
+  writing and dismissing reviews.
 - [Event Bus](event_bus_design.md) — one pipeline for every notification:
   registry, fan-out, presenters, channels.
 - [Webhooks](webhooks.md) — the public payload v1 receiver contract.
 - [MCP Server](mcp_server.md) — technology selection, OAuth 2.1 resource
   server, tool surface.
-- [Repo Permissions](repo_permissions.md) — the five-tier access scale,
+- [Repo Permissions](repo_permissions.md) — the six-tier access scale,
   team roles, visibility, branch protection.
 - [Push Validation](push_validation.md) — the Rails `/allowed` flow behind
   every push.
@@ -65,6 +74,25 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
 - [Search boxes](search_box.md) — the one `search-box` controller: the two
   pause values, why they are what they are, how to retune them.
 
+## Go services
+
+Each service module under `golang/` has its own README (build, configuration,
+endpoints); the two shared libraries — `auth` (`gitskiff.dev/internalauth`,
+the HMAC signing and verification of the internal API every service uses,
+with its Redis nonce store) and `common` (`common/redis`, the Redis client
+behind that nonce store, lfsd and mcp) — are documented by their package
+comments. The design decisions live in the documents above.
+
+- [git-gate](../golang/git-gate/README.md) — `http-gate` and `ssh-gate`, the
+  Git HTTP and SSH gateways that authorize against Rails and forward to
+  Gitaly and lfsd.
+- [git-hook (pushguard)](../golang/git-hook/README.md) — the server-side
+  `pre-receive` / `update` / `post-receive` hooks Gitaly runs on a push.
+- [lfsd](../golang/git-lfs/README.md) — the Git LFS server behind the gates.
+- [gitskiff-mcp](../golang/mcp/README.md) — the MCP server agents connect to.
+- [Gitaly fork notes](../golang/gitaly/README.md) — what GitSkiff changes on
+  top of upstream Gitaly; the design documents below explain why.
+
 ## Git layer (Gitaly)
 
 - [Gitaly and the git CLI](gitaly_git_cli.md) — why Gitaly shells out to
@@ -80,8 +108,9 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
 - [API design](api_design.md) — architecture and rules for the public
   REST API v2 and the HMAC-signed internal machine API.
 - [OpenAPI specification](api_v2/openapi.yaml) — the hand-written spec for
-  API v2, checked against the routes by `api:docs:check`.
-- [Testing](testing.md) — unit, API v2 / MCP / mail integration suites and
-  `bin/test`.
+  API v2: the root document plus `api_v2/paths/` (one file per tag) and
+  `api_v2/components/`, checked against the routes by `api:docs:check`.
+- [Testing](testing.md) — how `bin/test` runs the stack, and the API v2,
+  MCP OAuth and notification mail integration suites.
 - [Integration test plan](integration_test_plan.md) — one convention for
   integration cases and data.
