@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if (( $# < 4 )); then
+  echo "Usage: bash bin/rewrite-commit-emails SOURCE NEW_MIRROR GITHUB_NOREPLY OLD_EMAIL [OLD_EMAIL ...]" >&2
+  exit 2
+fi
+
+source_repo=$1
+mirror=$2
+noreply=$3
+shift 3
+
+if [[ ! $noreply =~ ^[[:alnum:]_+.-]+@users\.noreply\.github\.com$ ]]; then
+  echo "Use the exact noreply address from GitHub Settings → Emails." >&2
+  exit 2
+fi
+if [[ -e $mirror || -L $mirror ]]; then
+  echo "The output path must not exist." >&2
+  exit 2
+fi
+git filter-repo --version >/dev/null
+
+mailmap=$(mktemp "${TMPDIR:-/tmp}/gitskiff-mailmap.XXXXXX")
+trap 'rm -f -- "$mailmap"' EXIT
+for old_email in "$@"; do
+  if [[ ! $old_email =~ ^[^[:space:]\<\>@]+@[^[:space:]\<\>@]+$ || $old_email == "$noreply" ]]; then
+    echo "Pass each existing email as a separate argument." >&2
+    exit 2
+  fi
+  printf '<%s> <%s>\n' "$noreply" "$old_email" >> "$mailmap"
+done
+
+git clone --mirror --no-local -- "$source_repo" "$mirror"
+git -C "$mirror" filter-repo --mailmap "$mailmap"
+
+emails=$(git -C "$mirror" log --all --format='%ae%n%ce' | sort -fu)
+for old_email in "$@"; do
+  if printf '%s\n' "$emails" | grep -Fxi -- "$old_email" >/dev/null; then
+    echo "Verification failed: an old commit email remains in the mirror." >&2
+    exit 1
+  fi
+  if [[ -n $(git -C "$mirror" log --all -1 --format=%h --fixed-strings --regexp-ignore-case --grep="$old_email") ]]; then
+    echo "An old email still appears in a commit message. Review the mirror before publishing." >&2
+    exit 1
+  fi
+done
+
+printf 'Rewritten mirror: %s\nOriginal repository unchanged.\n' "$mirror"
