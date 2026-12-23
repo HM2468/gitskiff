@@ -167,16 +167,18 @@ class PullRequest < ActiveRecord::Base
     end
   end
 
+  # The mergeability verdict. Conflicts::ResolveService moves a resolvable
+  # pull request to resolving while its resolution job runs; the refresh after
+  # the resolution (a failed one included) goes back through unchecked.
   aasm :merge_status, column: :merge_status, whiny_transitions: false do
     state :unchecked, initial: true
     state :can_be_merged
     state :cannot_be_merged
     state :can_be_resolve
     state :resolving
-    state :resolved_timeout
 
     event :mark_as_unchecked do
-      transitions from: [ :can_be_merged, :cannot_be_merged, :can_be_resolve, :resolving, :resolved_timeout ], to: :unchecked
+      transitions from: [ :can_be_merged, :cannot_be_merged, :can_be_resolve, :resolving ], to: :unchecked
     end
 
     event :mark_as_mergeable do
@@ -193,10 +195,6 @@ class PullRequest < ActiveRecord::Base
 
     event :mark_as_resolving do
       transitions from: :can_be_resolve, to: :resolving
-    end
-
-    event :mark_as_resolved_timeout do
-      transitions from: :resolving, to: :resolved_timeout
     end
   end
 
@@ -529,10 +527,6 @@ class PullRequest < ActiveRecord::Base
   # ---------------------------------------------------------------------------
   # Instance methods — mergeability
   # ---------------------------------------------------------------------------
-
-  def need_check_mergeability?
-    unchecked? || resolving?
-  end
 
   def check_mergeability(recheck: false)
     mark_as_mergeable! if merged? && unchecked?

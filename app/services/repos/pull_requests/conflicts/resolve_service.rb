@@ -16,7 +16,7 @@ module Repos
         def call
           super
 
-          pull_request.mark_as_resolving
+          pull_request.mark_as_resolving!
           PullRequest::ManageJob.perform_later(:resolve_conflicts, pull_request.id,
                                            user_id: current_user.id, parameters: options)
           { pull_request_url: repo_pull_request_url(
@@ -32,8 +32,11 @@ module Repos
             source_branch: pull_request.source_branch,
             target_branch: pull_request.target_branch
           )
+          reload_after_resolution
         rescue => ex
-          pull_request.mark_as_resolved_timeout
+          # The conflicts are still there: back to unchecked, which the next
+          # read (the page or the API) checks again
+          pull_request.mark_as_unchecked!
           Gitskiff::AppLogger.error("#{self.class.name}#resolve_conflicts: #{ex.class}: #{ex.message}")
         end
 
@@ -46,6 +49,16 @@ module Repos
         end
 
         private
+
+        # Gitaly moves the source branch without running its hooks, so the pull
+        # request is refreshed here the way a push to the source branch would
+        # refresh it: diffs, the mergeability check (resolving → unchecked →
+        # the verdict), ticket links, the activity and the webhook
+        def reload_after_resolution
+          return pull_request.reload_code unless current_user
+
+          Repos::PullRequests::ReloadDiffsService.new(pull_request, current_user.id).call
+        end
 
         def validate_not_stale!
           raise_error t('pull_request.conflict.stale_list') if diff_refs.head_sha != options[:lastest_sha]

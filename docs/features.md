@@ -119,7 +119,7 @@ in API v2), `T` = a team.
 | Resolve / unresolve diff threads | `R/diff_positions/:id/*` | — | `test/integration/pulls/web_review_merge_test.rb` | ✅ |
 | Reviews: approve, request changes, neutral, reset, dismiss | `R/pull/:iid/review/*` | `listPullRequestReviews`, `submitPullRequestReview` | `test/integration/api/v2/pulls_test.rb`, `test/integration/pulls/merge_methods_test.rb`, `test/integration/pulls/web_review_merge_test.rb` (reset / dismiss) | ✅ |
 | Merge: merge commit, squash, rebase; approval and code-owner gates (Web only) | `R/pull/:iid/merge` | — | `test/integration/pulls/merge_methods_test.rb`, `test/integration/pulls/web_review_merge_test.rb` (Web endpoint, permission, disabled method), `test/services/repos/code_owners/check_service_test.rb` (the per-PR check lock: skipped while held, TTL, released by its own run only) | ✅ |
-| Conflicts: list, load file content, resolve online | `R/pull/:iid` | — | `test/integration/pulls/conflicts_test.rb` | ✅ |
+| Conflicts: list, load file content, resolve online | `R/pull/:iid` | — | `test/integration/pulls/conflicts_test.rb` (also the `merge_status` moves: `can_be_resolve` → `resolving` → the fresh verdict after the resolution; a failed resolution → `unchecked`) | ✅ |
 | Refresh on push, close when the source branch is deleted | — | — | `test/integration/git/http_push_pull_test.rb` | ✅ |
 
 ## 8. Repository issues
