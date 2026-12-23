@@ -187,6 +187,7 @@ module IntegrationPlan
           serializers/webhooks/v1/payload_test.rb
           lib/markdown/sanitizer_test.rb
           services/repos/import_service_test.rb
+          models/repo_import_test.rb
           services/lfsd/client_test.rb
           services/lfsd/backfill_service_test.rb
           jobs/lfsd/unlink_repo_job_test.rb

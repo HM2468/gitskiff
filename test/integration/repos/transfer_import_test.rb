@@ -147,7 +147,7 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     perform_remote_import(imported, git_url(source))
 
     imported = Repo.find(imported.id)
-    assert_equal 'account_error', imported.fetch_error_message
+    assert_equal 'account_error', imported.import_error
     assert_equal 4, imported.import_state[:state], imported.import_state.inspect
     assert_match(/account permissions/, imported.import_state[:message])
     assert imported.repository.empty?, 'nothing was fetched'
@@ -171,13 +171,13 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     restore_singleton_method(Gitskiff::UrlBlocker, :resolved_address!)
   end
 
-  # An empty repo carrying the import URL and the fetch keys, the state
-  # Repos::CreateService#import_repository leaves before the job runs
+  # An empty repo carrying the import URL and a waiting import entry, the
+  # state Repos::CreateService#import_repository leaves before the job runs
   def start_remote_import(path, url)
     IntegrationTests::GitClient.ensure_stack!
     repo = IntegrationTests::Fixtures.create_repo(team, path:, user: administrator, readme: false)
     repo.update_column(:import_url, url)
-    repo.repo_fetch_key_cache(url, "itest-#{SecureRandom.hex(4)}")
+    repo.start_import(jid: "itest-#{SecureRandom.hex(4)}")
     Repo.find(repo.id)
   end
 end

@@ -70,7 +70,7 @@ in API v2), `T` = a team.
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
 | Create repo (personal / team, README init) | `/repos/new`, `/repos/check_path` | `createNamespaceRepo` | `test/integration/api/v2/namespaces_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/integration/repos/settings_web_test.rb` (Web form, `check_path` incl. path format) | ✅ |
-| Import repo ([repo_import.md](repo_import.md)) | — (operator script) | — | `test/integration/repos/transfer_import_test.rb` (local Gitaly fork; remote URL `Repository::ImportJob` success / failure over http-gate; SSRF guard rejects local URLs), `test/services/repos/import_service_test.rb` (`ImportService` preflight) | ✅ |
+| Import repo ([repo_import.md](repo_import.md)) | — (operator script) | — | `test/integration/repos/transfer_import_test.rb` (local Gitaly fork; remote URL `Repository::ImportJob` success / failure over http-gate; SSRF guard rejects local URLs), `test/models/repo_import_test.rb` (the import's cache entry: transitions, `in_fetch`, `import_state`), `test/services/repos/import_service_test.rb` (`ImportService` preflight) | ✅ |
 | Basic info, visibility, features (squash, rebase, read-only, web edit, …), archive | `R/settings/basic`, `…/features`, `…/visibility`, `…/archive` | — | `test/integration/repos/settings_test.rb`, `test/integration/git/push_rules_test.rb` (archived repo rejects push) | ✅ |
 | Transfer, old-path redirect, delete (Web only) | `R/settings/danger`, `R/settings/transfer` | — | `test/integration/repos/transfer_import_test.rb`, `test/integration/path_history_test.rb` (repository rename keeps the old address for git; a transfer drops the repository's aliases and is refused onto an old one) | ✅ |
 | Members ([repo_permissions.md](repo_permissions.md)) | `R/settings/members` | `listRepoMembers` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/settings_web_test.rb` (Web add / remove, candidates) | ✅ |
@@ -283,14 +283,13 @@ Most feature rows cover the main path and key permission cases. CI/CD runtime ac
 2. **Background jobs**: repo stats; contribution statistics.
 3. **Internal API**: the `discover_key` old / new lookup mismatch log.
 4. **Repo import leftovers**: import with credentials; an end-to-end success through `Repos::CreateService` needs the approved-hosts allowlist ([repo_import.md](repo_import.md) item 4), since the SSRF guard rejects the test stack's loopback git host.
-5. Blocked by the feature gaps below: avatar removal, Web commits filtered by path, `cancel_import`, the `replacing_primary` entry point, enforcement of bypassers / strict status checks / code owner review.
+5. Blocked by the feature gaps below: avatar removal, Web commits filtered by path, the `replacing_primary` entry point, enforcement of bypassers / strict status checks / code owner review.
 
 ### Feature gaps
 
 - IM notification channels: settings page, request signing, rich formats (see [event_bus_design.md](event_bus_design.md)).
 - Branch protection settings that are stored but never enforced: `bypasser` members, `strict_status_checks` / legacy `required_status_check_contexts`, `require_code_owner_review` (code owners follow the global `Setting.access_codeowner?` switch instead).
 - The Web commits page (`CommitsController#index`) ignores `path`, although `Repos::Commits::ListService` supports it (API v2 uses it).
-- `Repo#cancel_import` looks for the job in a `remote_fetch` queue that no job uses, so it never cancels anything.
 - Avatar: there is no Web action to remove an avatar, and upload errors (too large / invalid type) flash a missing-translation message instead of the existing `profiles.show.avatar_*` strings.
 - The `replacing_primary` email state has no entry point: `create_email` always creates `pending` emails, so only `Email#confirm!`'s handling of that state is reachable.
 - Product decisions still open (found while writing tests, unchanged):

@@ -12,6 +12,7 @@ class Repository::FetchJob < ApplicationJob
     begin
       @repo = Repo.find(repo_id)
       @authenticated_url = authenticated_url.end_with?('.git') ? authenticated_url : "#{authenticated_url}.git"
+      repo.import_started!
 
       refs_changed = fetch_repo(prune:)
 

@@ -51,7 +51,7 @@ The backend has partial import plumbing. The intended product scope is a backend
 - `Repo#import_url` is validated and included in daily import-limit checks.
 - `Repos::CreateService` branches into repository import when `import_url` is present. It uses `Repository::ImportInternalJob` for a recognized, authorized Gitskiff repository, or queues `Repository::ImportJob` for a remote Git source.
 - The remote import job fetches the repository and synchronizes branches. Importing issues, pull requests, comments, reviews, and other platform data is not implemented as part of this flow.
-- `RepoImport` stores fetch bookkeeping in the cache and calculates waiting, in-progress, completed, and failed states. Repository and branch policies use fetch state to restrict some operations while content is being fetched.
+- `RepoImport` keeps the state of one import in a single cache entry per repository (`repo_import:<id>`: status, attempts, job id, error code) and moves it only through named transitions: `start_import` (queued, `waiting`) → `import_started!` (`in_progress`) → `after_fetch_succeed` (`completed`) / `after_fetch_failed` (`failed`, with the error code); a forbidden source URL is `fail_import!` before anything is queued. `import_state` reports the four states for an operator script (once the entry has expired, the repository row decides); repository and branch policies refuse pushes and branch changes while the import is `waiting` or `in_progress` (`in_fetch`). `cancel_import` removes a still-queued job and a repository that never received a push.
 - `Repos::ImportService` contains URL and credential preflight checks, including messages for private repositories and common connection failures.
 
 ### Current access paths and intended scope
@@ -83,7 +83,7 @@ As a result, imports can currently be started only by code that invokes the serv
 ## Code map
 
 - `app/models/repo.rb` — `import_url` field validation.
-- `app/models/concerns/repo_import.rb` — import bookkeeping and state calculation.
+- `app/models/concerns/repo_import.rb` — the import's state entry and its transitions.
 - `app/services/repos/create_service.rb` — import dispatch and daily limit.
 - `app/services/repos/import_service.rb` — remote URL preflight.
 - `app/jobs/repository/import_job.rb` — remote Git import job.

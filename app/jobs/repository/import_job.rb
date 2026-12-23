@@ -9,6 +9,7 @@ class Repository::ImportJob < Repository::FetchJob
   def perform(repo_id, authenticated_url, user_id)
     @repo = Repo.find(repo_id)
     @authenticated_url = authenticated_url
+    repo.import_started!
     user = User.find_by(id: user_id)
 
     fetch_repo

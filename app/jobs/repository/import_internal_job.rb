@@ -9,6 +9,7 @@ class Repository::ImportInternalJob < ApplicationJob
   def perform(repo_id, source_repo_id, user_id)
     return unless @repo = Repo.find_by(id: repo_id)
     return unless @source_repo = Repo.find_by(id: source_repo_id)
+    repo.import_started!
     user = User.find_by(id: user_id)
 
     import_repository

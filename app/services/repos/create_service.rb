@@ -111,12 +111,12 @@ module Repos
       if source_repo && can?(current_user, :download_code, source_repo)
         jid = Repository::ImportInternalJob.perform_later(@repo.id, source_repo.id, current_user.id).job_id
       else
-        return @repo.set_fetch_error_message('host_error') if Gitskiff::UrlBlocker.forbidden_fetch_url?(url)
+        return @repo.fail_import!('host_error') if Gitskiff::UrlBlocker.forbidden_fetch_url?(url)
 
         authenticated_url = Gitskiff::HttpRequest.format_url(url, params[:user_sync_code], params[:password_sync_code])
         jid = Repository::ImportJob.perform_later(@repo.id, authenticated_url, current_user.id).job_id
       end
-      @repo.repo_fetch_key_cache(url, jid)
+      @repo.start_import(jid:)
     end
 
     def create_git_repo_with_retry!
