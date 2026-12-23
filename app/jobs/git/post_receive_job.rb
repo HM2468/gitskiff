@@ -11,7 +11,7 @@ class Git::PostReceiveJob < ApplicationJob
     rescue ActiveRecord::RecordNotFound
       # Deleted before its push was processed: nothing is left to update,
       # and recovery must stop re-enqueueing the receipt.
-      return receipt.update!(status: 'discarded', processed_at: Time.current, last_error: 'Repository deleted')
+      return receipt.discard!('Repository deleted')
     end
     user = receipt.actor
     process_refs(receipt, repo, user)
@@ -44,7 +44,7 @@ class Git::PostReceiveJob < ApplicationJob
     # Checkpoint each ref together with its DB effects and durable child jobs.
     loop do
       done = receipt.with_lock do
-        if receipt.processed_at
+        if receipt.processed?
           true
         else
           update = receipt.updates[receipt.cursor]
@@ -61,7 +61,7 @@ class Git::PostReceiveJob < ApplicationJob
             false
           else
             receipt.defer_job(Git::PushCommitsJob, receipt.id)
-            receipt.update!(processed_at: Time.current, status: 'processed', last_error: nil)
+            receipt.mark_processed!
             true
           end
         end

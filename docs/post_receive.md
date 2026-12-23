@@ -18,8 +18,9 @@ find introduced commits even after refs have moved: it must not use
 `--not --all` against the already updated repository. Only target OIDs are
 stored; commit history is not traversed during receipt preparation.
 
-`/post_receive` stores the actual successful changes without a ref limit,
-then calls `Git::PostReceiveJob.perform_later(receipt.id)` once for that push.
+`/post_receive` stores the actual successful changes without a ref limit
+(`mark_pending!`), then calls `Git::PostReceiveJob.perform_later(receipt.id)`
+once for that push (`enqueue!`).
 The configured ActiveJob adapter owns the Sidekiq serialization and enqueue
 command. Partial rejection is represented by the successful subset received
 from Gitaly, not by the earlier proposed changes.
@@ -59,17 +60,27 @@ along with the true total. New branches reusing existing history have none.
 
 `Git::RecoverPushesJob` runs every minute, re-enqueuing pending receipts and
 unfinished tasks whose last enqueue is absent or more than ten minutes old.
-A receipt still `prepared` after an hour (`PREPARED_TIMEOUT`) is marked
-`discarded`: its post-receive callback never arrived, and nothing records
-which refs, if any, succeeded, so it is never replayed.
-`status: processed` / `processed_at` means ref processing and durable task
-creation finished; it does not mean all child tasks have completed. Check
-`receipt.tasks.where(completed_at: nil)` for outstanding work. A receipt whose
-repository was deleted before processing — or whose subject type no longer
-exists — ends as `status: discarded` and is not re-enqueued.
-`Git::PushReceiptCleanupJob` runs daily and deletes the ended receipts —
-`processed`, `discarded`, `missing_pre_receive` — with their tasks once they
-are 30 days old (`RETENTION`); pending and prepared receipts stay.
+A receipt still `prepared` after an hour (`PREPARED_TIMEOUT`) is discarded
+(`GitPushReceipt.discard_prepared_older_than!`): its post-receive callback
+never arrived, and nothing records which refs, if any, succeeded, so it is
+never replayed.
+`status: processed` / `processed_at` (`mark_processed!`) means ref processing
+and durable task creation finished; it does not mean all child tasks have
+completed. Check `receipt.tasks.where(completed_at: nil)` for outstanding work.
+A receipt whose repository was deleted before processing — or whose subject
+type no longer exists — ends as `status: discarded` (`discard!`) and is not
+re-enqueued. `Git::PushReceiptCleanupJob` runs daily and deletes the ended
+receipts (`GitPushReceipt::ENDED_STATUSES`: `processed`, `discarded`,
+`missing_pre_receive`) with their tasks once they are 30 days old
+(`RETENTION`); pending and prepared receipts stay.
+
+The status is moved only through the model's named transitions —
+`mark_pending!`, `enqueue!`, `mark_processed!`, `discard!`,
+`mark_missing_pre_receive` and the class-level
+`discard_prepared_older_than!` — never an `update(status:)` from a job or a
+service; the vocabulary is `GitPushReceipt::STATUSES`. The recovery and
+cleanup jobs read the status (the `pending` and `ended` scopes), not
+`processed_at`.
 For a specific failed receipt, inspect and retry from a Rails console:
 
 ```ruby

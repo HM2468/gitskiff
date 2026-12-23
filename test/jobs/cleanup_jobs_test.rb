@@ -115,7 +115,7 @@ class CleanupJobsTest < IntegrationTests::TestCase
   def test_push_receipt_cleanup_drops_ended_receipts_with_their_tasks_past_retention
     old = (Git::PushReceiptCleanupJob::RETENTION + 1.day).ago
     fresh = (Git::PushReceiptCleanupJob::RETENTION - 1.day).ago
-    ended = %w[processed discarded missing_pre_receive].map { |status| push_receipt(status, created_at: old) }
+    ended = GitPushReceipt::ENDED_STATUSES.map { |status| push_receipt(status, created_at: old) }
     ended.each { |record| record.tasks.create!(task_key: 'itest:1', payload: {}) }
     live = %w[pending prepared].map { |status| push_receipt(status, created_at: old) }
     kept = push_receipt('processed', created_at: fresh)

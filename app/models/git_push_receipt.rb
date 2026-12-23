@@ -1,8 +1,49 @@
 # frozen_string_literal: true
 
+# One push, from /allowed to the last ref effect. The status is the push
+# pipeline's state machine; every move is one of the named transitions below
+# (mark_pending!, enqueue!, mark_processed!, discard! and the class-level
+# sweep) — never an `update(status:)` from a job or a service:
+#
+#   prepared   /allowed took the pre-write baseline (the row is created here)
+#     → pending        /post_receive stored the successful changes: mark_pending!
+#     → discarded      no post-receive within RecoverPushesJob::PREPARED_TIMEOUT:
+#                      discard_prepared_older_than!
+#   pending    Git::PostReceiveJob works through the refs (cursor); recovery
+#              re-enqueues a pending receipt whose job never ran
+#     → processed      the last ref is done: mark_processed!
+#     → discarded      the repository is gone: discard!
+#   missing_pre_receive   /post_receive found no prepared row (ReceivePushService
+#                     creates the row that way): kept for investigation, never
+#                     processed
+#
+# processed, discarded and missing_pre_receive are final (ended?): recovery
+# leaves them alone and Git::PushReceiptCleanupJob deletes them after its
+# RETENTION. pending is the only status recovery re-enqueues.
 class GitPushReceipt < ActiveRecord::Base
+  STATUSES = %w[prepared pending processed discarded missing_pre_receive].freeze
+  ENDED_STATUSES = %w[processed discarded missing_pre_receive].freeze
+
   has_many :tasks, class_name: 'GitPushTask', dependent: :destroy
   validates :push_id, :gl_repository, presence: true
+  validates :status, inclusion: { in: STATUSES }
+
+  scope :prepared, -> { where(status: 'prepared') }
+  scope :pending, -> { where(status: 'pending') }
+  scope :ended, -> { where(status: ENDED_STATUSES) }
+
+  # Discards every receipt still prepared whose push is older than age ago:
+  # Git::RecoverPushesJob's sweep, one statement for any number of rows
+  def self.discard_prepared_older_than!(age, reason:)
+    prepared.where(created_at: ...age.ago)
+            .update_all(status: 'discarded', processed_at: Time.current, last_error: reason, updated_at: Time.current)
+  end
+
+  def prepared? = status == 'prepared'
+  def pending? = status == 'pending'
+  def processed? = status == 'processed'
+  def missing_pre_receive? = status == 'missing_pre_receive'
+  def ended? = ENDED_STATUSES.include?(status)
 
   def self.parse_changes(changes)
     seen = Set.new
@@ -51,7 +92,7 @@ class GitPushReceipt < ActiveRecord::Base
     client = GitalyClient::CommitService.new(repository)
     baseline = baseline_oids.dup
     begin
-      client.list_commits(baseline.empty? ? tips : tips + ['--not'] + baseline)
+      client.list_commits(baseline.empty? ? tips : tips + [ '--not' ] + baseline)
     rescue GRPC::Internal => error
       missing_oid = error.details[/\bbad object ([0-9a-f]{40})\b/, 1]
       # An unreachable snapshot ref can be pruned while a receipt waits.
@@ -61,6 +102,37 @@ class GitPushReceipt < ActiveRecord::Base
       Rails.logger.warn("Push receipt #{id}: baseline object #{missing_oid} is unavailable")
       retry
     end
+  end
+
+  # /post_receive without the prepared row (ReceivePushService creates it):
+  # the changes are kept for investigation, never processed. A missing
+  # pre-write snapshot is an explicit error for the new protocol, never a
+  # fallback that silently invents commit history. Sets the attributes of a
+  # new record; the caller saves it
+  def mark_missing_pre_receive(gl_repository:, raw_changes:, identifier:)
+    self.attributes = { gl_repository:, raw_changes:, identifier:, status: 'missing_pre_receive',
+                        last_error: 'Missing pre-receive snapshot' }
+  end
+
+  # /post_receive: the successful changes are stored and the receipt is ready
+  # to be enqueued. A repeated callback of a receipt that is already pending
+  # (or ended) is not a move: ReceivePushService checks it against the stored
+  # changes instead
+  def mark_pending!(changes:, identifier:, metadata:)
+    raise ArgumentError, "Push receipt #{id} is #{status}, not prepared" unless prepared?
+
+    update!(identifier:, raw_changes: changes, status: 'pending', metadata:)
+  end
+
+  # PostReceiveJob finished the last ref: ref processing and durable child-task
+  # creation are complete (the child tasks may still be queued or running)
+  def mark_processed!
+    update!(status: 'processed', processed_at: Time.current, last_error: nil)
+  end
+
+  # The receipt ends without being processed; reason stays on last_error
+  def discard!(reason)
+    update!(status: 'discarded', processed_at: Time.current, last_error: reason)
   end
 
   # Capture jobs in the same DB transaction as the ref checkpoint. Queue
@@ -75,6 +147,8 @@ class GitPushReceipt < ActiveRecord::Base
     @task_sequence = 0
   end
 
+  # Hands the receipt to Git::PostReceiveJob; the enqueue timestamp is what
+  # recovery reads to re-enqueue a receipt whose job never ran
   def enqueue!
     job = Git::PostReceiveJob.perform_later(id)
     raise IOError, 'Post-receive enqueue was aborted' unless job && job.successfully_enqueued?

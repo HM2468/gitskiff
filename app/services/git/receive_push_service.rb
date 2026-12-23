@@ -25,19 +25,14 @@ module Git
       GitPushReceipt.parse_changes(body.fetch('changes'))
       raise ArgumentError, 'Missing push ID' if body['push_id'].blank?
       receipt = GitPushReceipt.find_or_create_by!(push_id: body['push_id']) do |record|
-        record.gl_repository = body.fetch('gl_repository')
-        # Missing the pre-write snapshot is an explicit error for the new
-        # protocol, never a fallback that silently invents commit history.
-        record.raw_changes = body.fetch('changes')
-        record.identifier = body.fetch('identifier')
-        record.last_error = 'Missing pre-receive snapshot'
-        record.status = 'missing_pre_receive'
+        record.mark_missing_pre_receive(gl_repository: body.fetch('gl_repository'), raw_changes: body.fetch('changes'),
+                                         identifier: body.fetch('identifier'))
       end
       receipt.with_lock do
         raise ArgumentError, 'Push repository mismatch' if receipt.gl_repository != body['gl_repository']
-        raise ArgumentError, 'Missing pre-receive snapshot' if receipt.status == 'missing_pre_receive'
-        if receipt.status == 'prepared'
-          receipt.update!(identifier: body.fetch('identifier'), raw_changes: body.fetch('changes'), status: 'pending', metadata: {
+        raise ArgumentError, 'Missing pre-receive snapshot' if receipt.missing_pre_receive?
+        if receipt.prepared?
+          receipt.mark_pending!(changes: body.fetch('changes'), identifier: body.fetch('identifier'), metadata: {
             'protocol' => body['protocol'], 'remote_ip' => body['remote_ip'],
             'storage_name' => body['storage_name'], 'push_options' => body['push_options'] || [],
             'bulk_push_refs_threshold' => SystemSetting.get(:limits, :bulk_push_refs_threshold)
@@ -46,7 +41,7 @@ module Git
           raise ArgumentError, 'Push ID reused with different changes'
         end
       end
-      receipt.enqueue! unless receipt.processed_at
+      receipt.enqueue! unless receipt.ended?
       receipt
     end
   end

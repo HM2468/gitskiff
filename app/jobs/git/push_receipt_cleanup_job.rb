@@ -12,7 +12,6 @@ module Git
 
     RETENTION = 30.days
     BATCH_SIZE = 1000
-    FINAL_STATUSES = %w[processed discarded missing_pre_receive].freeze
 
     before_enqueue do
       throw :abort unless GitPushReceipt.table_exists? && expired_receipts.exists?
@@ -36,7 +35,7 @@ module Git
     private
 
     def expired_receipts
-      GitPushReceipt.where(status: FINAL_STATUSES).where(created_at: ...RETENTION.ago)
+      GitPushReceipt.ended.where(created_at: ...RETENTION.ago)
     end
   end
 end
