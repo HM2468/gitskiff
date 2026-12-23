@@ -3,12 +3,13 @@
 require 'test_helper'
 
 # Retention / cleanup jobs: EventBus::DeliveryCleanupJob, EventBus::InboxCleanupJob,
-# Git::TrashCleanupJob, Files::CleanOrphansJob, Files::CleanupUploadsJob,
-# Files::DestroyAttachmentsJob.
+# Git::TrashCleanupJob, Git::PushReceiptCleanupJob, Files::CleanOrphansJob,
+# Files::CleanupUploadsJob, Files::DestroyAttachmentsJob.
 # They delete globally, so the file runs in the settings stage (alone); each
 # case still builds rows of its own and asserts only on those. Ages are set
 # relative to the effective SystemSetting :retention values, one day past or
-# one day short of the threshold. The Files jobs talk to the stack's MinIO.
+# one day short of the threshold (PushReceiptCleanupJob has no setting: its
+# RETENTION constant). The Files jobs talk to the stack's MinIO.
 class CleanupJobsTest < IntegrationTests::TestCase
   def retention(field) = SystemSetting.get(:retention, field)
 
@@ -101,6 +102,29 @@ class CleanupJobsTest < IntegrationTests::TestCase
     assert File.directory?(junk), 'unparseable entry is left for an operator'
   ensure
     FileUtils.rm_rf([ expired, fresh, junk ].compact)
+  end
+
+  # ---- Git::PushReceiptCleanupJob -----------------------------------------
+
+  # A receipt of no repository: the job only looks at status and age
+  def push_receipt(status, created_at:)
+    GitPushReceipt.create!(push_id: SecureRandom.uuid, gl_repository: "repo-itest-cleanup-#{SecureRandom.hex(4)}",
+                           identifier: 'user-itest', raw_changes: '', status:, created_at:, processed_at: created_at)
+  end
+
+  def test_push_receipt_cleanup_drops_ended_receipts_with_their_tasks_past_retention
+    old = (Git::PushReceiptCleanupJob::RETENTION + 1.day).ago
+    fresh = (Git::PushReceiptCleanupJob::RETENTION - 1.day).ago
+    ended = %w[processed discarded missing_pre_receive].map { |status| push_receipt(status, created_at: old) }
+    ended.each { |record| record.tasks.create!(task_key: 'itest:1', payload: {}) }
+    live = %w[pending prepared].map { |status| push_receipt(status, created_at: old) }
+    kept = push_receipt('processed', created_at: fresh)
+
+    Git::PushReceiptCleanupJob.perform_now
+
+    assert_empty GitPushReceipt.where(id: ended.map(&:id))
+    assert_empty GitPushTask.where(git_push_receipt_id: ended.map(&:id))
+    assert_equal (live + [ kept ]).map(&:id).sort, GitPushReceipt.where(id: (live + [ kept ]).map(&:id)).pluck(:id).sort
   end
 
   # ---- Files jobs (MinIO) ------------------------------------------------

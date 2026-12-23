@@ -59,11 +59,17 @@ along with the true total. New branches reusing existing history have none.
 
 `Git::RecoverPushesJob` runs every minute, re-enqueuing pending receipts and
 unfinished tasks whose last enqueue is absent or more than ten minutes old.
+A receipt still `prepared` after an hour (`PREPARED_TIMEOUT`) is marked
+`discarded`: its post-receive callback never arrived, and nothing records
+which refs, if any, succeeded, so it is never replayed.
 `status: processed` / `processed_at` means ref processing and durable task
 creation finished; it does not mean all child tasks have completed. Check
 `receipt.tasks.where(completed_at: nil)` for outstanding work. A receipt whose
 repository was deleted before processing — or whose subject type no longer
 exists — ends as `status: discarded` and is not re-enqueued.
+`Git::PushReceiptCleanupJob` runs daily and deletes the ended receipts —
+`processed`, `discarded`, `missing_pre_receive` — with their tasks once they
+are 30 days old (`RETENTION`); pending and prepared receipts stay.
 For a specific failed receipt, inspect and retry from a Rails console:
 
 ```ruby

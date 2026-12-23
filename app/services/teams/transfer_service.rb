@@ -31,7 +31,7 @@ module Teams
 
         previous_owner_id = team.owner_id
         member ||= team.all_team_members.build(user: recipient)
-        member.assign_attributes(active: true, block_status: nil, block_message: nil) if @administrative
+        member.assign_attributes(active: true, block_message: nil) if @administrative
         member.update!(role_id: TeamRole.system(TeamRole::OWNER).id)
         team.update_columns(owner_id: recipient.id, updated_at: Time.current)
         team.namespace&.update_columns(owner_id: recipient.id, updated_at: Time.current)

@@ -535,6 +535,9 @@ en:
         - ul:
           - 'Commands act on the tickets of the repository''s team (a personal repository:
             its issues), on whatever branch is pushed.'
+          - "<code>state to</code> names a state of the ticket's own type (the names
+            of its State dropdown), and the author must be allowed to edit the ticket;
+            otherwise the command does nothing."
           - A commit counts only when its author email belongs to a Gitskiff user,
             who is credited with the change; each commit is processed once.
           - 'A ticket number without a command does nothing — unless <strong>Link

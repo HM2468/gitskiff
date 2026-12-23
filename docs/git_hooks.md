@@ -151,6 +151,7 @@ storage, push options and the current bulk push threshold. It checks that
 | `pending` | Actual successful changes persisted; ref processing can be enqueued, running or waiting for recovery. |
 | `processed` | Ref processing and durable child-task creation completed. Child tasks may still be queued/running. |
 | `missing_pre_receive` | Post-receive data retained without a matching baseline. Requires investigation; no guessed history or automatic normal processing. |
+| `discarded` | Ended without processing: the repository (or subject type) is gone, or no post-receive callback arrived within an hour of the pre-receive snapshot (`Git::RecoverPushesJob`). Not re-enqueued. |
 
 For a code repository, the job refreshes repository-wide caches/default
 branch discovery once and records a repository size-refresh task. It then

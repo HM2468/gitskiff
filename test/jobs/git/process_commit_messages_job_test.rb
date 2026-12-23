@@ -45,6 +45,51 @@ class Git::ProcessCommitMessagesJobTest < ActiveSupport::TestCase
     target = @ticket.ticket_type.ticket_states.where.not(id: @ticket.state_id).first
     push("#{@ticket.ident} state to #{target.display_title}", enabled: false)
     assert_equal target.id, @ticket.reload.state_id
+    assert_equal @user.id, @ticket.updated_by_id, 'the pusher is credited with the move'
+  end
+
+  # The team holds a copy of every preset, so a title only another preset has
+  # is recognised as a command; it is not a state of the ticket's type and is
+  # never written onto the ticket
+  test '"state to" leaves the ticket alone when only another state set has that title' do
+    own_set = @ticket.ticket_type.ticket_state_set
+    own_titles = own_set.ticket_states.map(&:display_title)
+    foreign = @team.ticket_states.detect { |state| state.ticket_state_set_id != own_set.id && !own_titles.include?(state.display_title) }
+    assert foreign, 'the team copies the other presets'
+    before = @ticket.state_id
+
+    push("#{@ticket.ident} state to #{foreign.display_title}", enabled: false)
+
+    assert_equal before, @ticket.reload.state_id
+  end
+
+  test '"state to" is refused when the pusher may not edit the ticket' do
+    outsider = IntegrationTests::Fixtures.create_user('itest-commit-outsider')
+    target = @ticket.ticket_type.ticket_states.where.not(id: @ticket.state_id).first
+    before = @ticket.state_id
+
+    push("#{@ticket.ident} state to #{target.display_title}", enabled: false, user: outsider)
+
+    assert_equal before, @ticket.reload.state_id
+  end
+
+  # A personal repository's issues take the states of the repo_issue type,
+  # not the team presets': Closed is a command, Done (a preset's title) is not
+  test 'a personal repository issue moves to the states of its own type' do
+    personal = IntegrationTests::Fixtures.create_repo(@user, path: 'commit-cmd', user: @user)
+    issue_type = TicketType.personal_repo_issue.first
+    created = Tickets::CreateService.new(NullTeam::INSTANCE, @user, { repo: personal,
+      ticket: { title: 'Commit command target', field_set_id: issue_type.id, repo_id: personal.id } }).call
+    assert created.success?, created.message
+    issue = created.payload[:ticket]
+    closed = issue.ticket_type.ticket_states.find(&:phase_resolved?)
+
+    @repo = personal
+    push("#{issue.ident} state to #{I18n.t('ticket_states.done')}", enabled: false)
+    assert_equal issue_type.first_not_started_state_id, issue.reload.state_id, 'a preset title is no command here'
+
+    push("#{issue.ident} state to #{closed.display_title}", enabled: false)
+    assert_equal closed.id, issue.reload.state_id
   end
 
   test 'state titles are matched literally' do
@@ -55,11 +100,11 @@ class Git::ProcessCommitMessagesJobTest < ActiveSupport::TestCase
 
   private
 
-  def push(message, enabled: true)
+  def push(message, enabled: true, user: @user)
     @repo.commit_ticket_link_enabled = enabled
     job = Git::ProcessCommitMessagesJob.new
     job.instance_variable_set(:@repo, @repo)
-    job.send(:process_commit_messages_tickets, @user, Commit.new(SecureRandom.hex(20), message))
+    job.send(:process_commit_messages_tickets, user, Commit.new(SecureRandom.hex(20), message))
   end
 
   def linked_commits

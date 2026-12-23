@@ -731,6 +731,15 @@ class Ticket < ActiveRecord::Base
     update(state_id: first_resolved_state_id, updated_by_id: current_user.id)
   end
 
+  # "state to <title>": the pusher moves the ticket the way the State dropdown
+  # does — Tickets::UpdateService decides the pusher's permission and that the
+  # state is the ticket's type's own — never by writing a state onto the row.
+  # Returns the service's response; a refused move is logged, the push is done
+  def change_state_by_commit(current_user, state, repo)
+    Tickets::UpdateService.new(team, current_user, { id:, repo:, ticket: { state_id: state.id } }).call
+                          .tap { |result| Rails.logger.info("Commit state change on #{ident} refused: #{result.message}") if result.error? }
+  end
+
   def comment_by_commit(current_user, commit_id, message, repo_id)
     Comment.create_commit_reference_comment(self, current_user, commit_id, message, repo_id)
   end

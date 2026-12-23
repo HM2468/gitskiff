@@ -6,8 +6,6 @@
 #  active        :boolean          default(TRUE)
 #  auth_source   :integer          default(0)
 #  block_message :string
-#  block_status  :string
-#  expired_at    :datetime
 #  insert_type   :integer          default(0), not null
 #  intro         :text
 #  remark        :string
@@ -19,19 +17,11 @@
 #
 # Indexes
 #
-#  idx_team_members_expired_at_auth_source  (expired_at,auth_source)
 #  idx_team_members_team_role_id            (team_id,role_id)
 #  idx_team_members_user                    (user_id)
 #
 
 class TeamMember < ActiveRecord::Base
-  enum :block_status, {
-    admin_blocked:            'admin_blocked',
-    password_expired:         'password_expired',
-    login_attempts_exceeded:  'login_attempts_exceeded',
-    suspicious_login:         'suspicious_login'
-  }, prefix: :blocked_by, allow_nil: true
-
   attr_accessor :update_by, :updated_by_id
 
   belongs_to :user
@@ -75,10 +65,12 @@ class TeamMember < ActiveRecord::Base
     !active?
   end
 
-  def block!(current_user, status = nil, msg = nil)
+  # A blocked member is simply inactive — no block reason is recorded.
+  # msg, when given, is the message shown with the blocked badge
+  def block!(current_user, msg = nil)
     return false if self.user_id == team.owner_id
     self.block
-    self.update(block_message: msg, block_status: status) if status.present? && msg.present?
+    self.update(block_message: msg) if msg.present?
     user = self.user
     EventBus.publish('team.member_changed',
       actor:    current_user,
@@ -91,7 +83,7 @@ class TeamMember < ActiveRecord::Base
   def activate!(current_user)
     self.activate
     user = self.user
-    self.update(block_message: nil, block_status: nil)
+    self.update(block_message: nil)
     EventBus.publish('team.member_changed',
       actor:    current_user,
       subject:  team,
@@ -138,15 +130,5 @@ class TeamMember < ActiveRecord::Base
 
   def set_admin
     nil
-  end
-
-  class << self
-    def active_member(user)
-      members = TeamMember.where(user_id: user.id, active: false, block_status: 'password_expired')
-      members.each do |member|
-        member.activate
-        member.update(block_message: nil, block_status: nil)
-      end
-    end
   end
 end

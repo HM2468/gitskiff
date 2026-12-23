@@ -72,10 +72,13 @@ class Git::ProcessCommitMessagesJob < ApplicationJob
           ticket.link_to_commit(user, commit.id, repo.id)
         when /^state_to_/
           # TicketExtractor matched the display title (a system state's title
-          # is its translation)
+          # is its translation) among every state set the scope has — a team's
+          # copies of the other presets included — so the ticket's own type
+          # decides whether it has a state of that title; the move itself is
+          # the State dropdown's (permission and membership included)
           state_title = key.sub('state_to_', '')
-          ticket_state = ticket_states.find { |state| state.display_title == state_title }
-          ticket.update(state_id: ticket_state.id, updated_by_id: user.id) if ticket_state
+          ticket_state = ticket.ticket_type&.ticket_states&.find { |state| state.display_title == state_title }
+          ticket.change_state_by_commit(user, ticket_state, repo) if ticket_state
         end
       end
     end

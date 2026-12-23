@@ -43,9 +43,10 @@ class TicketState < ActiveRecord::Base
   scope :for_set,  ->(set) { where(ticket_state_set: set).order(:serial) }
   scope :for_team, ->(t) { joins(:ticket_state_set).where(ticket_state_sets: { team_id: t }).order(:serial) }
 
-  # Fallback for tickets outside any team, which have no state set of their own.
+  # The states of the tickets outside every team — personal-repository
+  # issues, whose one type (TicketType.personal_repo_issue) carries this set
   def self.default_states
-    for_set(TicketAttributes::STATE_KANBAN)
+    for_set(TicketType.personal_repo_issue.pick(:ticket_state_set_id))
   end
 
   def display_title(locale = I18n.locale)

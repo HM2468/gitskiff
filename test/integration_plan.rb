@@ -70,6 +70,7 @@ module IntegrationPlan
           integration/pulls/web_pages_test.rb
           integration/pulls/ticket_links_test.rb
           integration/pulls/state_transitions_test.rb
+          services/repos/code_owners/check_service_test.rb
           integration/namespaces/web_test.rb
         ],
         code: %w[

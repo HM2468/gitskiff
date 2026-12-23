@@ -70,6 +70,23 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
     assert_not_nil record.reload.enqueued_at
   end
 
+  # /allowed prepared the receipt, /post_receive never came: past its hour
+  # (Git::RecoverPushesJob::PREPARED_TIMEOUT) it ends as discarded instead of
+  # staying prepared forever; a younger one may still get its callback
+  test 'a receipt still prepared after an hour is discarded, a fresh one is left alone' do
+    stale = receipt('', status: 'prepared', created_at: Git::RecoverPushesJob::PREPARED_TIMEOUT.ago - 1.minute)
+    fresh = receipt('', status: 'prepared', created_at: 1.minute.ago)
+
+    Git::RecoverPushesJob.perform_now
+
+    assert_equal 'discarded', stale.reload.status
+    assert stale.processed_at
+    assert_match(/post-receive/i, stale.last_error)
+    assert_equal 'prepared', fresh.reload.status
+    assert_nil fresh.processed_at
+    assert_empty ActiveJob::Base.queue_adapter.enqueued_jobs.select { |job| job[:job] == Git::PostReceiveJob }
+  end
+
   test 'aborted enqueue is a failure, not a successful acknowledgement' do
     record = receipt('', status: 'prepared')
     with_stub(Git::PostReceiveJob, :perform_later, false) do
