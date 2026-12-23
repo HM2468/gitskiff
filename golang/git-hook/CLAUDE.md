@@ -30,7 +30,7 @@ GOPROXY=https://goproxy.cn,direct go vet -tags "static,system_libgit2" ./...
 cmd/<hook>/          # The three git hooks, entry point + business logic in the same directory: pre-receive / update / post-receive
 internal/
   hookbase/          # Shared skeleton: -v/-h args, banner, yaml config loading, ${APPDIR} expansion, unified run log wrapper
-  hookcontext/       # Builds the hook context from environment variables (GL_ID/GL_PWN/APP_SESSION/storage name/quarantine path, etc.) and stdin
+  hookcontext/       # Builds the hook context from environment variables (GL_ID/GL_PWN/APP_SESSION/storage name, etc.) and stdin
   auth/              # Calls the authorization service (/api/v1/internal/*), parses push policy
   debug/             # Build-tag (DEBUG) gated diagnostic output, with ANSI colors
   log/               # Unified-format access/error logging, AppDir() (install directory derivation and ${APPDIR} expansion)
@@ -39,7 +39,7 @@ config/              # Example yaml config for each hook, generated from .exampl
 
 ## Key conventions
 
-- **Runtime environment variables**: hooks are driven by the git server (receive-pack) via environment variables such as `key-<id>`/`user-<id>` (GL_ID), GL_PWN, APP_SESSION, ENABLE_PUSH_CHECKS, etc.; these must be injected manually when testing. The storage name is read from `APP_STORAGE_NAME` (injected by gitaly, falling back to the legacy name `GIT_STORAGE_NAME`); the quarantine location is resolved from `GIT_OBJECT_DIRECTORY` first (gitaly layout, absolute path), falling back to `GIT_QUARANTINE_PATH` (native git quarantine, located at `<repo>/objects/<dir>`)
+- **Runtime environment variables**: hooks are driven by the git server (receive-pack) via environment variables such as `key-<id>`/`user-<id>` (GL_ID), GL_PWN, APP_SESSION, ENABLE_PUSH_CHECKS, etc.; these must be injected manually when testing. The storage name is read from `APP_STORAGE_NAME` (injected by gitaly, falling back to the legacy name `GIT_STORAGE_NAME`). The hooks never locate the quarantine directory themselves: the object checks run in Rails (`docs/push_validation.md`) with the quarantine Gitaly passes it
 - **APPDIR mechanism**: config and log paths are expanded via `${APPDIR}`; `utils.AppDir()` takes the directory containing the executable (or its parent if under bin/), preserving the `<prefix>/bin` + `<prefix>/config` layout in container deployments
 - **Protocol fields are a cross-system contract**: renaming fields in the authorization request/response JSON or the sidekiq event payload affects the server side and must be kept in sync with it
 

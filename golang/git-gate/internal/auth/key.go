@@ -29,8 +29,7 @@ type PublicKey struct {
 	Key         string `json:"key,omitempty"`
 	UID         int64  `json:"uid,omitempty"`
 	ID          int64  `json:"id"`
-	Type        int    `json:"type,omitempty"`    // type 1 deploy key
-	Expired     bool   `json:"expired,omitempty"` // is the key expired?
+	Type        int    `json:"type,omitempty"` // type 1 deploy key
 }
 
 // DecodePublicKey builds a PublicKeyContext from a presented SSH key.

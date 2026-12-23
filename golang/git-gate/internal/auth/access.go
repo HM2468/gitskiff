@@ -52,26 +52,23 @@ type AccessContext struct {
 
 // AccessResult is the auth server's response to an authorize request.
 type AccessResult struct {
-	Result                   int      `json:"result"`
-	UID                      int      `json:"uid,omitempty"`
-	Address                  string   `json:"address"`
-	Path                     string   `json:"path"` // repository absolute path
-	ProjectID                int      `json:"rid"`
-	GlRepository             string   `json:"gl_repository,omitempty"`
-	RawIsPublic              bool     `json:"is_public"`
-	RawIsVisible             bool     `json:"is_visible"`
-	Href                     string   `json:"href"`
-	Ref                      string   `json:"ref"`
-	FilePath                 string   `json:"file_path"`
-	Message                  string   `json:"message,omitempty"`
-	DenyNonFastForwards      bool     `json:"dnffs"`
-	PushChecks               bool     `json:"push_checks,omitempty"` // update hook push checks enabled
-	Writing                  bool     `json:"writing,omitempty"`     // read/write split: being written?
-	Super                    bool     `json:"su,omitempty"`          // super user
-	Emails                   string   `json:"emails,omitempty"`      // block email exposure
-	IsReadOnlyFeatureEnabled bool     `json:"roa,omitempty"`         // enable dir readonly feature
-	HiddenRefs               []string `json:"hidden_refs,omitempty"`
-	IsPrivate                bool     `json:"is_private,omitempty"`
+	Result              int      `json:"result"`
+	UID                 int      `json:"uid,omitempty"`
+	Address             string   `json:"address"`
+	Path                string   `json:"path"` // repository absolute path
+	ProjectID           int      `json:"rid"`
+	GlRepository        string   `json:"gl_repository,omitempty"`
+	RawIsPublic         bool     `json:"is_public"`
+	RawIsVisible        bool     `json:"is_visible"`
+	Href                string   `json:"href"`
+	Ref                 string   `json:"ref"`
+	FilePath            string   `json:"file_path"`
+	Message             string   `json:"message,omitempty"`
+	DenyNonFastForwards bool     `json:"dnffs"`
+	PushChecks          bool     `json:"push_checks,omitempty"` // update hook push checks enabled
+	Emails              string   `json:"emails,omitempty"`      // block email exposure
+	HiddenRefs          []string `json:"hidden_refs,omitempty"`
+	IsPrivate           bool     `json:"is_private,omitempty"`
 }
 
 // ParseAuth extracts client-identifying headers from an HTTP request:
