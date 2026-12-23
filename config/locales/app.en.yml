@@ -1926,8 +1926,6 @@ en:
       fullscreen: Fullscreen
       no_changes: No changes found
       no_changes_desc: There are no file differences between these two references.
-      no_suggestions: No other branch or tag is ahead of %{base}. Pick one in the
-        selectors above.
       pick_base: Switch base ref
       pick_compare: Switch compare ref
       recent_refs: Recently updated refs — pick one to compare with %{base}

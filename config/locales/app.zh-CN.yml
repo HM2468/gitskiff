@@ -1752,7 +1752,6 @@ zh-CN:
       fullscreen: 全屏
       no_changes: 没有变更
       no_changes_desc: 这两个「引用」之间没有文件差异。
-      no_suggestions: 没有领先 %{base} 的其他「引用」。请在上方的选择器中选择。
       pick_base: 切换「基准引用」
       pick_compare: 切换「对比引用」
       recent_refs: 最近更新的「对比引用」，选一个与 %{base} 对比

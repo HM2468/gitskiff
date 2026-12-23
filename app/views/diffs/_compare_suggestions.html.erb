@@ -1,42 +1,38 @@
 <%# The starting points of the compare landing (diffs/_compare_start): the
-    most recently updated branches and tags that hold commits the base lacks,
+    most recently updated branches and tags with file changes on the compare side,
     newest first. Each row is a ready-made comparison of the base with that
     ref on the compare side; ahead / behind count the commits the ref has
     that the base lacks and vice versa.
     locals: suggestions (Repos::CompareSuggestionsService), base, owner, repo_path %>
-<% if suggestions.empty? %>
-  <p class="text-sm text-gray-500"><%= t('repos.compare.no_suggestions', base: base) %></p>
-<% else %>
-  <%# A quiet caption over the list. Its text starts at the rows' icons:
-      the list's border plus the rows' padding. %>
-  <h4 class="mb-2 pl-[15px] text-left text-xs text-gray-500"><%= t('repos.compare.recent_refs', base: base) %></h4>
-  <ul class="list-surface list-dividers overflow-hidden rounded-lg border border-(--app-panel-border) text-left">
-    <% suggestions.each do |pick| %>
-      <li>
-        <%= link_to repo_compare_path(owner, repo_path, "#{base}...#{pick[:name]}"),
-              class: 'flex items-start gap-3 px-3.5 py-2.5 hover:bg-(--app-header-hover-bg)' do %>
-          <%= remix_icon(pick[:kind] == 'tag' ? :tag : :branch, extra_class: 'mt-0.5 text-gray-400 flex-shrink-0') %>
-          <%# Two lines, so a long ref name or message truncates instead of
-              squeezing the stats; the time sits on the name's line. %>
-          <span class="min-w-0 flex-1">
-            <span class="flex items-baseline gap-3 min-w-0">
-              <span class="font-mono text-sm font-medium text-(--color-primary) truncate min-w-0" title="<%= pick[:name] %>"><%= pick[:name] %></span>
-              <span class="ml-auto text-xs text-gray-400 whitespace-nowrap flex-shrink-0"><%= local_time_tag(pick[:committed_date], format: :relative) %></span>
-            </span>
-            <span class="flex items-center gap-2 min-w-0 text-xs text-gray-500">
-              <span class="flex items-center gap-2 whitespace-nowrap flex-shrink-0">
-                <span class="font-medium text-(--color-success)"><%= t('repos.compare.ahead', count: pick[:ahead]) %></span>
-                <% if pick[:behind].positive? %>
-                  <span class="font-medium text-(--color-warning)"><%= t('repos.compare.behind', count: pick[:behind]) %></span>
-                <% end %>
-              </span>
-              <% if pick[:message].present? %>
-                <%= render 'shared/commit_message', message: pick[:message] %>
+<%# A quiet caption over the list. Its text starts at the rows' icons:
+    the list's border plus the rows' padding. %>
+<h4 class="mb-2 pl-[15px] text-left text-xs text-gray-500"><%= t('repos.compare.recent_refs', base: base) %></h4>
+<ul class="list-surface list-dividers overflow-hidden rounded-lg border border-(--app-panel-border) text-left">
+  <% suggestions.each do |pick| %>
+    <li>
+      <%= link_to repo_compare_path(owner, repo_path, "#{base}...#{pick[:name]}"),
+            class: 'flex items-start gap-3 px-3.5 py-2.5 hover:bg-(--app-header-hover-bg)' do %>
+        <%= remix_icon(pick[:kind] == 'tag' ? :tag : :branch, extra_class: 'mt-0.5 text-gray-400 flex-shrink-0') %>
+        <%# Two lines, so a long ref name or message truncates instead of
+            squeezing the stats; the time sits on the name's line. %>
+        <span class="min-w-0 flex-1">
+          <span class="flex items-baseline gap-3 min-w-0">
+            <span class="font-mono text-sm font-medium text-(--color-primary) truncate min-w-0" title="<%= pick[:name] %>"><%= pick[:name] %></span>
+            <span class="ml-auto text-xs text-gray-400 whitespace-nowrap flex-shrink-0"><%= local_time_tag(pick[:committed_date], format: :relative) %></span>
+          </span>
+          <span class="flex items-center gap-2 min-w-0 text-xs text-gray-500">
+            <span class="flex items-center gap-2 whitespace-nowrap flex-shrink-0">
+              <span class="font-medium text-(--color-success)"><%= t('repos.compare.ahead', count: pick[:ahead]) %></span>
+              <% if pick[:behind].positive? %>
+                <span class="font-medium text-(--color-warning)"><%= t('repos.compare.behind', count: pick[:behind]) %></span>
               <% end %>
             </span>
+            <% if pick[:message].present? %>
+              <%= render 'shared/commit_message', message: pick[:message] %>
+            <% end %>
           </span>
-        <% end %>
-      </li>
-    <% end %>
-  </ul>
-<% end %>
+        </span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

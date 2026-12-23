@@ -2,7 +2,7 @@
 
 module Repos
   # Refs worth comparing with a base ref: the most recently updated branches
-  # and tags that have commits the base does not have. The compare page
+  # and tags with commits and file changes on the compare side. The compare page
   # offers them as starting points when its two refs give nothing to show.
   #
   # Usage:
@@ -35,7 +35,7 @@ module Repos
     end
 
     # The most recently updated branches and tags other than the base, newest
-    # first. Only these are probed: each probe is one commit count
+    # first. Only these are probed for commits and file changes.
     def candidates
       (recent(branches, 'branch') + recent(tags, 'tag'))
         .sort_by { |ref, _| -ref.dereferenced_target.committed_date.to_i }
@@ -57,12 +57,15 @@ module Repos
       repository.tags
     end
 
-    # nil when there is nothing to show against the base: the ref points at
-    # the base commit or is fully contained in it
+    # Use the same merge-base-to-head comparison as the suggestion link.
     def suggestion(ref, kind, base_sha)
       commit = ref.dereferenced_target
       behind, ahead = repository.diverging_commit_counts(base_sha, commit.id)
       return unless ahead.positive?
+
+      raw_repository = repository.raw_repository
+      diff_base = behind.zero? ? base_sha : raw_repository.merge_base(base_sha, commit.id)
+      return if diff_base.blank? || raw_repository.diff_deltas(diff_base, commit.id).empty?
 
       {
         name:           ref.name,

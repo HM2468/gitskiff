@@ -20,6 +20,12 @@
     state_title       = t('repos.compare.unchanged_title', from: from, to: to)
     state_description = t('repos.compare.unchanged_desc', from: from, to: to, count: total_commits)
   end
+
+  if suggestions.present?
+    suggestion_content = capture do
+      render 'diffs/compare_suggestions', suggestions: suggestions, base: from, owner: owner, repo_path: repo_path
+    end
+  end
 %>
 <%# The card spans the page's maximum width (diffs/compare); its padding
     keeps the full-width branch list off the card's edge. %>
@@ -29,5 +35,5 @@
          icon_class: 'rounded-full bg-(--color-primary-subtle) text-(--color-primary) text-2xl',
          title:      state_title,
          description: state_description,
-         content:    capture { render 'diffs/compare_suggestions', suggestions: suggestions, base: from, owner: owner, repo_path: repo_path } %>
+         content:    suggestion_content %>
 </section>

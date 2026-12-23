@@ -21,7 +21,7 @@ class DiffsController < RepoResourceController
     @total_diff_files = @all_diff_files.size
 
     # Nothing to show between the two refs: the landing offers the refs that
-    # do hold commits the base lacks instead
+    # have file changes on the compare side
     if @compare.same? || @all_diff_files.empty?
       @suggestions = Repos::CompareSuggestionsService.new(@repo, current_user, base: @from).call.payload[:suggestions]
     end
