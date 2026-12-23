@@ -5,7 +5,6 @@ module PullRequestCallbacks
 
   included do
     before_save  :normalize_fields
-    before_save  :sync_state_int
     after_create :record_create_activity
     after_save   :process_labels_and_changes
     after_update :log_title_and_body_changes
@@ -19,10 +18,6 @@ module PullRequestCallbacks
     self.title    &&= self[:title]&.strip_4bytes
     self.body     &&= body.strip_4bytes
     self.team_id  = repo.team_id
-  end
-
-  def sync_state_int
-    self.state_int = PullRequest::STATE_INT[state] if state_changed?
   end
 
   def record_create_activity

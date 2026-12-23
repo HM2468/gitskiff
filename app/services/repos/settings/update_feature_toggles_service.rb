@@ -48,7 +48,7 @@ module Repos
       # requests: on, reviews of an older head stop counting; off, they count
       # again. Their cached check_state follows (like a protection policy change).
       def refresh_open_pull_requests
-        repo.pull_requests.active.find_each(&:sync_check_state!)
+        repo.pull_requests.opened.find_each(&:sync_check_state!)
       rescue => e
         Gitskiff::AppLogger.error("#{self.class.name}#refresh_open_pull_requests error: #{e.message}")
       end

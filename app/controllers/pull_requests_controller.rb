@@ -56,7 +56,7 @@ class PullRequestsController < ApplicationController
     scope = case @state
             when 'closed' then base.closed
             when 'merged' then base.merged
-            else               base.active
+            else               base.opened
             end
 
     @prs          = scope.distinct

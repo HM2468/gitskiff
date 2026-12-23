@@ -126,7 +126,7 @@ module Teams
       weeks  = trend_weeks
       opened = pull_requests.where(created_at: weeks.first..)
                             .group(local_week_sql('pull_requests.created_at')).count
-      merged = pull_requests.where(state_int: PullRequest::STATE_INT[:merged], closed_at: weeks.first..)
+      merged = pull_requests.merged.where(closed_at: weeks.first..)
                             .group(local_week_sql('pull_requests.closed_at')).count
       {
         labels: weeks.map { |w| w.strftime(CHART_DATE_FORMAT) },

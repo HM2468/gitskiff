@@ -48,7 +48,7 @@ module Repos
                                                .group(:user_id).distinct.count(Arel.sql('(year, month, day)'))
       prs = repo.pull_requests.where(author_id: ids, created_at: since..)
       prs_opened = prs.group(:author_id).count
-      prs_merged = prs.where(state_int: PullRequest::STATE_INT[:merged]).group(:author_id).count
+      prs_merged = prs.merged.group(:author_id).count
       issues = repo.issues.active.where(author_id: ids, created_at: since..).group(:author_id).count
 
       rows = members.map do |user|

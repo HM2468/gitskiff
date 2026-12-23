@@ -15,6 +15,16 @@ module Gitskiff
       END
     SQL
 
+    # A pull request list without a sort shows the open ones first, then the
+    # merged, then the closed (the rank the state column carries by name).
+    STATE_SORT_SQL = <<~SQL.squish
+      CASE "pull_requests"."state"
+        WHEN 'opened' THEN 1
+        WHEN 'merged' THEN 2
+        ELSE 3
+      END
+    SQL
+
     attr_accessor :items, :params, :total_count, :open_count,
                   :merged_count, :close_count, :need_count
 
@@ -44,13 +54,9 @@ module Gitskiff
       end
     end
 
-    def pull_requests_sort(pull_requests, condition, is_all_tag_merged_at = '')
+    def pull_requests_sort(pull_requests, condition)
       pulls = if condition.blank?
-                pull_requests.except(:order).order('pull_requests.state_int desc, pull_requests.created_at desc')
-              elsif is_all_tag_merged_at == 'all' && [ 'merged_at desc', 'merged_at asc' ].include?(condition)
-                sort = condition.split(' ')[1] rescue 'desc'
-                condition = "(state_int = #{PullRequest::STATE_INT[:merged]}) desc, created_at #{sort}"
-                pull_requests.except(:order).order(condition)
+                pull_requests.except(:order).order(Arel.sql("#{STATE_SORT_SQL} asc, pull_requests.created_at desc"))
               else
                 condition = [ 'created_at desc', 'created_at', 'created_at asc', 'closed_at asc', 'closed_at desc',
                              'closed_at', 'merged_at desc', 'merged_at asc', 'updated_at desc', 'updated_at asc'

@@ -3,9 +3,10 @@
 require_relative '../../test_helper'
 
 # Pull request state moves with no endpoint of their own: the push-time diff
-# reload that closes a pull request whose target branch is gone, and the
-# state_event an update may name. Both are exercised in-process against real
-# branches.
+# reload that closes a pull request whose target branch is gone, the
+# state_event an update may name, and the state column as the one record the
+# scopes and the tab counts read (a reopened pull request is an open one). All
+# exercised in-process against real branches.
 class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team('itest-pr-states', members: { alice => TeamRole::DEVELOPER })
@@ -73,5 +74,37 @@ class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
 
     assert update.call('reopen').success?
     assert_predicate pull.reload, :opened?
+  end
+
+  # The state column is the one record of the state: there is no `reopened`
+  # state (a reopened pull request is `opened`) and no integer mirror, so the
+  # scopes, the tab counts and the list order read it alone
+  def test_the_scopes_the_tab_counts_and_the_list_order_read_the_state_column_alone
+    kept_open = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest stays open')
+    reopened  = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest reopened')
+    closed    = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest closed')
+    merged    = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest merged')
+
+    assert Repos::PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(merged).success?
+    close  = ->(pull) { Repos::PullRequests::UpdateService.new(repo, alice, { state_event: 'close' }).call(pull) }
+    reopen = ->(pull) { Repos::PullRequests::UpdateService.new(repo, alice, { state_event: 'reopen' }).call(pull.reload) }
+    assert close.call(closed).success?
+    assert close.call(reopened).success?
+    assert reopen.call(reopened).success?
+    assert_predicate reopened.reload, :opened?
+
+    assert_equal %w[opened merged closed opened], PullRequest.find([ kept_open.id, merged.id, closed.id, reopened.id ]).map(&:state)
+    assert_equal [ kept_open.id, reopened.id ].sort, repo.pull_requests.opened.order(:id).ids
+    assert_equal [ closed.id ], repo.pull_requests.closed.ids
+    assert_equal [ merged.id ], repo.pull_requests.merged.ids
+    refute_respond_to PullRequest, :reopened
+
+    assert_equal({ opened_count: 2, merged_count: 1, closed_count: 1, total_count: 4 },
+                 PullRequest.counts_by_state(repo.pull_requests))
+
+    # Without a sort the list shows the open ones first, then merged, then closed
+    listed = Gitskiff::FilterService.new(repo.pull_requests, { state: 'all' }, 'pull_request', alice).call
+    assert_equal [ kept_open.id, reopened.id ].sort, listed.first(2).map(&:id).sort
+    assert_equal [ merged.id, closed.id ], listed.last(2).map(&:id)
   end
 end

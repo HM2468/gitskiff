@@ -14,7 +14,6 @@
 #  comment_count    :integer          default(0)
 #  source_branch    :string(255)      not null
 #  state            :string
-#  state_int        :integer
 #  target_branch    :string(255)      not null
 #  title            :string
 #  created_at       :datetime
@@ -31,17 +30,16 @@
 #  idx_pr_created                      (created_at)
 #  idx_pr_repo_author                  (repo_id,author_id)
 #  idx_pr_repo_created                 (repo_id,created_at)
-#  idx_pr_repo_merge_commit_sha_state  (repo_id,merge_commit_sha,state_int)
+#  idx_pr_repo_merge_commit_sha_state  (repo_id,merge_commit_sha,state)
 #  idx_pr_repo_src_branch              (repo_id,source_branch)
-#  idx_pr_repo_state_closed_at         (repo_id,state_int,closed_at)
-#  idx_pr_repo_state_created           (repo_id,state_int,created_at)
+#  idx_pr_repo_state_closed_at         (repo_id,state,closed_at)
+#  idx_pr_repo_state_created           (repo_id,state,created_at)
 #  idx_pr_repo_state_src_branch        (repo_id,state,source_branch)
 #  idx_pr_repo_state_tgt_branch        (repo_id,state,target_branch)
-#  idx_pr_repo_state_tgt_branch_id     (repo_id,state_int,target_branch,id)
 #  idx_pr_repo_updated                 (repo_id,updated_at)
 #  idx_pr_team_repo                    (team_id,repo_id)
 #  idx_pr_team_src_branch              (team_id,source_branch)
-#  idx_pr_team_state_created           (team_id,state_int,created_at)
+#  idx_pr_team_state_created           (team_id,state,created_at)
 #  idx_pr_team_state_repo              (team_id,state,repo_id)
 #  idx_pr_team_tgt_branch              (team_id,target_branch)
 #  uq_pr_repo_iid                      (repo_id,iid) UNIQUE
@@ -74,13 +72,6 @@ class PullRequest < ActiveRecord::Base
   # head commit was pushed directly to the target branch.
   # Value kept as 'commit_merge' for compatibility with existing log rows.
   AUTO_MERGE = 'commit_merge'.freeze
-
-  STATE_INT = {
-    opened:   40,
-    reopened: 30,
-    merged:   20,
-    closed:   10
-  }.with_indifferent_access
 
   # ---------------------------------------------------------------------------
   # Bitfields
@@ -148,18 +139,21 @@ class PullRequest < ActiveRecord::Base
   # State machines
   # ---------------------------------------------------------------------------
 
+  # The state column is the one record of it (no integer mirror): a reopened
+  # pull request is an open one — reopen writes `opened`, and the reopen
+  # itself is the event `pull_request.reopened` and the REOPENED operate log.
+  # Everything that asks for the open pull requests reads `opened` / `opened?`.
   aasm column: :state, whiny_transitions: false do
     state :opened, initial: true
-    state :reopened
     state :closed
     state :merged
 
     event :close, after: :after_close do
-      transitions from: [ :reopened, :opened ], to: :closed
+      transitions from: :opened, to: :closed
     end
 
     event :merge, after: :after_merge do
-      transitions from: [ :reopened, :opened ], to: :merged
+      transitions from: :opened, to: :merged
     end
 
     event :reopen do
@@ -235,11 +229,9 @@ class PullRequest < ActiveRecord::Base
   # Scopes
   # ---------------------------------------------------------------------------
 
-  scope :opened,       -> { where(state_int: STATE_INT[:opened]) }
-  scope :reopened,     -> { where(state_int: STATE_INT[:reopened]) }
-  scope :merged,       -> { where(state_int: STATE_INT[:merged]) }
-  scope :closed,       -> { where(state_int: STATE_INT[:closed]) }
-  scope :active,       -> { where(state_int: [ STATE_INT[:opened], STATE_INT[:reopened] ]) }
+  scope :opened,       -> { where(state: 'opened') }
+  scope :merged,       -> { where(state: 'merged') }
+  scope :closed,       -> { where(state: 'closed') }
   scope :authored,     ->(user) { where(author_id: user) }
   scope :by_branch,    ->(branch) { where('source_branch LIKE :b OR target_branch LIKE :b', b: branch) }
   scope :with_states,  ->(*states) { where(state: states.flatten.map(&:to_s)) }
@@ -318,11 +310,11 @@ class PullRequest < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   class << self
-    # State tab counts for a PR relation (reopened counts as opened).
+    # State tab counts for a PR relation
     def counts_by_state(pull_requests)
       group_count = pull_requests.reorder(nil).group(:state).count
       counts = {
-        opened_count: group_count['opened'].to_i + group_count['reopened'].to_i,
+        opened_count: group_count['opened'].to_i,
         merged_count: group_count['merged'].to_i,
         closed_count: group_count['closed'].to_i
       }
@@ -369,7 +361,7 @@ class PullRequest < ActiveRecord::Base
     end
 
     def close_with_branch_and_repo_id(branch, repo_id, user)
-      prs = PullRequest.where(state: 'opened', repo_id:).where('target_branch = :branch OR source_branch = :branch', branch:)
+      prs = PullRequest.opened.where(repo_id:).where('target_branch = :branch OR source_branch = :branch', branch:)
       prs.each do |pr|
         pr.updated_by_id = user.try(:id)
         pr.close!
@@ -395,11 +387,6 @@ class PullRequest < ActiveRecord::Base
 
   def saved?
     id && persisted?
-  end
-
-  # Override AASM-generated opened? to also treat reopened as opened
-  def opened?
-    state == 'opened' || state == 'reopened'
   end
 
   def team_id

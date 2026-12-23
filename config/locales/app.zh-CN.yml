@@ -869,7 +869,6 @@ zh-CN:
         closed: 已关闭
         merged: 已合并
         opened: 开启
-        reopened: 开启
       pull_request:
         closed: "%{actor} 关闭了 PR %{ref}"
         created: "%{actor} 新建了 PR %{ref}"

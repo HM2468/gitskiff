@@ -187,7 +187,7 @@ class BranchProtectionPolicy < ActiveRecord::Base
   # updated, toggled, or destroyed — their cached check_state is
   # snapshots and would otherwise keep the stale requirement.
   def sync_open_pull_requests
-    repo.pull_requests.active.find_each(&:refresh_check_state!)
+    repo.pull_requests.opened.find_each(&:refresh_check_state!)
   rescue => e
     Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_open_pull_requests error: #{e.message}")
   end

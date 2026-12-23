@@ -12,7 +12,8 @@ PullRequest:
       type: string
     state:
       type: string
-      enum: [opened, reopened, closed, merged]
+      enum: [opened, closed, merged]
+      description: A reopened pull request is `opened` again
     is_opened:
       type: boolean
     is_merged:

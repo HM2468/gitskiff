@@ -949,7 +949,6 @@ en:
         closed: Closed
         merged: Merged
         opened: Open
-        reopened: Open
       pull_request:
         closed: "%{actor} closed PR %{ref}"
         created: "%{actor} opened PR %{ref}"
