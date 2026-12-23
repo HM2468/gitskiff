@@ -16,7 +16,6 @@
 #  last_error      :text
 #  payload         :jsonb            not null
 #  recipient_type  :string
-#  scheduled_at    :datetime
 #  status          :integer          default("pending"), not null
 #  target_type     :string
 #  created_at      :datetime         not null
@@ -33,7 +32,6 @@
 #  idx_notify_delivery_channel         (channel)
 #  idx_notify_delivery_event           (notify_event_id)
 #  idx_notify_delivery_rcpt_type_rcpt  (recipient_type,recipient_id)
-#  idx_notify_delivery_scheduled_at    (scheduled_at)
 #  idx_notify_delivery_status          (status)
 #  idx_notify_delivery_ttype_tid       (target_type,target_id)
 #  uq_notify_delivery_idempotency_key  (idempotency_key) UNIQUE
@@ -57,7 +55,6 @@ class NotifyDelivery < ActiveRecord::Base
 
   scope :by_channel,   ->(ch) { where(channel: ch) }
   scope :for_event,    ->(event) { where(notify_event_id: event.id) }
-  scope :pending_send, -> { pending.where('scheduled_at IS NULL OR scheduled_at <= ?', Time.current) }
 
   scope :database_inbox,          ->(user) { delivered.where(channel: 'database', recipient: user) }
   scope :inbox_unread,            -> { where(inbox_read: false) }

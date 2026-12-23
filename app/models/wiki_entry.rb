@@ -24,7 +24,6 @@
 #  password                                                            :string
 #  public                                                              :integer          default(0)
 #  sort                                                                :integer          default(0)
-#  status                                                              :integer          default(0)
 #  created_at                                                          :datetime         not null
 #  updated_at                                                          :datetime         not null
 #  creator_id                                                          :integer          default(0)

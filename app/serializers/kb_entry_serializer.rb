@@ -9,6 +9,7 @@ class KbEntrySerializer
 
   attributes :id, :name
   attribute(:type) { |o| TYPES[o.entry_type] }
+  # is_top is reserved for pinning: nothing writes it yet, it only stays in the API contract
   attributes :parent_id, :is_top
 
   attribute(:creator) do |o|

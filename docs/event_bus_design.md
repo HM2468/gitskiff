@@ -64,7 +64,7 @@ Written by `Fanout`, updated by `DeliveryJob` / channels, read by the inbox.
 | `idempotency_key` | Unique: `"<event_id>-<channel>-<user\|webhook\|route>-<id>"` |
 | `payload` | The serialized event payload (copied from the event's single serialization) |
 | `status` | `pending` / `processing` / `delivered` / `failed` / `skipped` |
-| `attempts_count`, `last_error`, `delivered_at`, `scheduled_at` | Delivery bookkeeping (`last_error` also records skip reasons) |
+| `attempts_count`, `last_error`, `delivered_at` | Delivery bookkeeping (`last_error` also records skip reasons) |
 | `repo_id` | Copied from the event; inbox "by repo" grouping |
 | `inbox_mention` | Inbox only: recipient was @mentioned (drives the "Mentions" tab) |
 | `inbox_direct` | Inbox only: recipient was mentioned / assignee / reviewer (drives "Participating") |

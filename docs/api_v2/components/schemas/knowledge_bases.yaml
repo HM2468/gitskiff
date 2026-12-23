@@ -16,7 +16,8 @@ KbEntry:
       description: Id of the containing folder; 0 at the root
     is_top:
       type: [boolean, 'null']
-      description: Pinned to the top of its folder
+      description: Reserved for pinning to the top of its folder; nothing
+        pins yet, so it is always false
     creator:
       oneOf:
         - $ref: '#/components/schemas/UserSummary'
