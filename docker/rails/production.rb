@@ -16,6 +16,12 @@ Gitskiff::Application.configure do
     expires_in: 15.days
   }
 
+  # Dedicated Redis handle for the git gc lock and the rime state (RepoGitGc,
+  # GitApi::AccessService#rime_info). Required: push authorization
+  # (RepoGitGc#git_gc_locked?) raises without it, as development.rb and
+  # test.rb say of their own.
+  config.redis_cratos = Redis.new(url: ENV.fetch('REDIS_URL', 'redis://redis:6379/0'))
+
   # Puma serves static files; nginx handles /assets/ directly via named volume
   config.public_file_server.enabled = true
   config.public_file_server.headers = { 'Cache-Control' => 'public, max-age=31536000, immutable' }
