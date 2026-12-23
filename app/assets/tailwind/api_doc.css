@@ -174,9 +174,9 @@
   fill: currentColor;
 }
 
-/* Tag section headers: app heading scale, muted description, light divider */
+/* The first operation's list divider separates it from the tag heading. */
 .api-docs-swagger .swagger-ui .opblock-tag {
-  @apply flex items-center gap-2 border-b border-(--app-panel-border) px-1 py-2.5 text-lg font-semibold text-(--app-header-fg);
+  @apply flex items-center gap-2 border-b-0 px-1 py-2.5 text-lg font-semibold text-(--app-header-fg);
   cursor: default;
   font-family: inherit;
 }
