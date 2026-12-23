@@ -150,6 +150,24 @@ class AdminUsersIntegrationTest < IntegrationTests::TestCase
     assert_response :success
   end
 
+  # AASM refuses the move without a word (whiny_transitions: false); the
+  # panel says so instead of announcing a change that did not happen
+  def test_block_and_activate_report_a_refused_move
+    user = new_user('itest-admin-refused')
+    sign_in administrator
+
+    patch "/admin/users/#{user.id}/activate"
+    assert_redirected_to '/admin/users'
+    assert_equal I18n.t('admin.users.flash.activate_failed', name: user.username), flash[:alert]
+    assert user.reload.active?
+
+    user.block!
+    patch "/admin/users/#{user.id}/block"
+    assert_redirected_to '/admin/users'
+    assert_equal I18n.t('admin.users.flash.block_failed', name: user.username), flash[:alert]
+    assert user.reload.blocked?
+  end
+
   def test_an_admin_cannot_block_or_remove_themselves
     admin = new_user('itest-admin-self')
     admin.assign_admin_roles(super_admin: false, can_create_team: false, panels: %i[users])

@@ -142,9 +142,9 @@ module RepoImport
     set_forbid_force_push
   end
 
-  def after_fetch_failed(message, times = 3)
-    return if fetch_times < times
-
+  # The fetch jobs do not retry (sidekiq_options retry: 0), so the first
+  # failure is final: it records the reason and clears the fetch state.
+  def after_fetch_failed(message)
     set_fetch_error_message(message)
     del_fetch
   end

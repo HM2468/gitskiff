@@ -21,7 +21,7 @@ class Repository::ImportInternalJob < ApplicationJob
       error: { name: e.class.name, message: e.message }
     }
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{info.to_json}"
-    repo.after_fetch_failed(e.message, 0)
+    repo.after_fetch_failed(e.message)
   end
 
   private

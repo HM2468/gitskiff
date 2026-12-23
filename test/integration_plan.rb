@@ -69,6 +69,7 @@ module IntegrationPlan
           integration/accounts/public_pages_test.rb
           integration/pulls/web_pages_test.rb
           integration/pulls/ticket_links_test.rb
+          integration/pulls/state_transitions_test.rb
           integration/namespaces/web_test.rb
         ],
         code: %w[

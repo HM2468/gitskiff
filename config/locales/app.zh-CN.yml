@@ -292,7 +292,9 @@ zh-CN:
         all_roles: 全部角色
         all_states: 全部状态
       flash:
+        activate_failed: 无法解封用户 %{name}。
         activated: 用户 %{name} 已解封。
+        block_failed: 无法封禁用户 %{name}。
         blocked: 用户 %{name} 已封禁。
         created: 用户 %{name} 已创建。
         owns_team: "%{name} 是团队所有者，请先将团队转让给其他人再删除该用户。"
@@ -1960,6 +1962,7 @@ zh-CN:
         cannot_cancel_code_owner: 不能取消 Code Owner 的审核任务。
         code_owner_checking: Code Owner 审核进行中，无法合并。
         duplicate: 已存在相同分支的 Pull Request：%{url}
+        invalid_state_event: state_event 只能是 close 或 reopen，且必须是该 Pull Request 当前状态允许的操作。
         merge_already_done: 该 Pull Request 已被合并或关闭。
         merge_blocked_prs: 存在未处理的 Pull Request 依赖项。
         merge_draft: 草稿 Pull Request 无法合并。

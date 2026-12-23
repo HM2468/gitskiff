@@ -49,7 +49,12 @@ module Repos
         Gitskiff::AppLogger.info(
           "#{self.class.name}: closing PR #{@pull_request.repo.path_with_namespace}##{@pull_request.iid} — branch gone"
         )
-        @pull_request.update(state_event: 'close')
+        # Closed by the pusher, the way a branch deletion closes its pull
+        # requests (PullRequest.close_with_branch_and_repo_id); the state
+        # moves through the AASM event, which after_close needs for its
+        # notification and activity
+        @pull_request.updated_by_id = @current_user_id
+        @pull_request.close!
       end
 
       def sync_ticket_links

@@ -66,11 +66,21 @@ module Admin
     end
 
     def block
+      # block! returns false without a word on a state that cannot be blocked
+      # (blocked or removed already)
+      unless @user.may_block?
+        return redirect_back_or_to admin_users_path, alert: t('admin.users.flash.block_failed', name: @user.username)
+      end
+
       @user.block!
       redirect_back_or_to admin_users_path, notice: t('admin.users.flash.blocked', name: @user.username)
     end
 
     def activate
+      unless @user.may_activate?
+        return redirect_back_or_to admin_users_path, alert: t('admin.users.flash.activate_failed', name: @user.username)
+      end
+
       @user.activate!
       redirect_back_or_to admin_users_path, notice: t('admin.users.flash.activated', name: @user.username)
     end

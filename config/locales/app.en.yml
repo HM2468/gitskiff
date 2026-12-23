@@ -330,7 +330,9 @@ en:
         all_roles: All roles
         all_states: All states
       flash:
+        activate_failed: User %{name} cannot be unblocked.
         activated: User %{name} unblocked.
+        block_failed: User %{name} cannot be blocked.
         blocked: User %{name} blocked.
         created: User %{name} created.
         owns_team: "%{name} owns a team. Transfer the team to another owner before
@@ -2150,6 +2152,8 @@ en:
         cannot_cancel_code_owner: You cannot cancel a Code Owner review assignment.
         code_owner_checking: Cannot merge while a code owner review is in progress.
         duplicate: 'A Pull Request with the same branches already exists: %{url}'
+        invalid_state_event: state_event must be close or reopen, and a move allowed
+          from the pull request's current state.
         merge_already_done: This Pull Request has already been merged or closed.
         merge_blocked_prs: There are unresolved Pull Request dependencies.
         merge_draft: Cannot merge a draft Pull Request.

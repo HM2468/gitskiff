@@ -15,6 +15,9 @@ module Repos
         title body label_names state_event
         prune_branch close_related_ticket
       ].freeze
+      # The events a caller may name in state_event. Merging is the merge
+      # action's job, never a side effect of an update.
+      STATE_EVENTS = %i[close reopen].freeze
 
       def call(pull_request)
         @pull_request = pull_request
@@ -23,7 +26,15 @@ module Repos
         return error(I18n.t('errors.forbidden'))       unless can?(current_user, :update, pull_request)
 
         attrs = build_attrs
-        state_event = attrs.delete(:state_event).presence
+        # a string, whatever the caller passed (ReopenService names a symbol)
+        state_event = attrs.delete(:state_event).presence&.to_s
+        # fire! returns false without a word on an unknown event or a move the
+        # current state does not allow, and the update would report success
+        # with the state unchanged
+        if state_event.present? && !fireable?(pull_request, state_event.to_sym)
+          return error(I18n.t('repos.pull_requests.errors.invalid_state_event'))
+        end
+
         apply_squash_option
         handle_target_branch_change
 
@@ -53,6 +64,12 @@ module Repos
       end
 
       private
+
+      # state_event must be one of STATE_EVENTS and a move the pull request
+      # allows from its current state (AASM's may_<event>?)
+      def fireable?(pull_request, event)
+        STATE_EVENTS.include?(event) && pull_request.public_send("may_#{event}?")
+      end
 
       def build_attrs
         attrs = params.slice(*PERMITTED_PARAMS)

@@ -21,7 +21,7 @@ class Repository::FetchJob < ApplicationJob
       Repos::Branches::SyncService.new(repo, user).call
     rescue => e
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e}. (#{repo&.path_with_namespace} fetch #{logger_url})"
-      repo.after_fetch_failed(e.message, 0)
+      repo.after_fetch_failed(e.message)
     end
   end
 
