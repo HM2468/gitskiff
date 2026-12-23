@@ -6,7 +6,7 @@ module Cicd
   # items its child checks by key. Any invalid field rejects the whole
   # callback, so nothing is applied partially. Unknown fields are ignored.
   class CallbackPayload
-    STATUSES = %w[in_progress completed].freeze
+    STATUSES = [ CheckLifecycle::IN_PROGRESS, CheckLifecycle::COMPLETED ].freeze
     MAX_SUMMARY = 65_535
     MAX_EXTERNAL_ID = 512
     MAX_URL = 2048
@@ -56,9 +56,9 @@ module Cicd
     def update(item, path)
       status = string(item, 'status', path) { |value| STATUSES.include?(value) }
       conclusion = string(item, 'conclusion', path) { |value| CheckLifecycle::CONCLUSIONS.include?(value) }
-      if status == 'completed' && conclusion.nil?
+      if status == CheckLifecycle::COMPLETED && conclusion.nil?
         error("#{path}.conclusion", 'is required when completed')
-      elsif conclusion && status != 'completed'
+      elsif conclusion && status != CheckLifecycle::COMPLETED
         error("#{path}.conclusion", 'is only allowed when completed')
       end
       Update.new(status:, conclusion:, details_url: string(item, 'details_url', path) { |value| link?(value) },

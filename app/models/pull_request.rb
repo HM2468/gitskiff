@@ -255,13 +255,13 @@ class PullRequest < ActiveRecord::Base
   # the pr_info column (PullRequest#head_sha falls back to Git); results
   # never carry over from an older commit.
   scope :checks_failed, -> {
-    left_joins(:pr_info).where(<<~SQL.squish, passing: Checks::Run::PASSING_CONCLUSIONS)
+    left_joins(:pr_info).where(<<~SQL.squish, passing: Checks::Run::PASSING_CONCLUSIONS, completed: CheckLifecycle::COMPLETED)
       EXISTS (
         SELECT 1 FROM check_runs
         WHERE check_runs.repo_id = pull_requests.repo_id
           AND check_runs.head_sha = pr_infos.head_commit_sha
           AND check_runs.kind = 'check'
-          AND check_runs.status = 'completed'
+          AND check_runs.status = :completed
           AND check_runs.conclusion NOT IN (:passing)
           AND check_runs.id = (
             SELECT latest.id FROM check_runs latest

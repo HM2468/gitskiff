@@ -31,8 +31,8 @@ module Cicd
       checks = groups.flat_map(&:checks)
       runs = checks.map(&:run)
       Summary.new(total: checks.size, passed: runs.count { |run| run&.passed? },
-                  failed: runs.count { |run| run && run.status == 'completed' && !run.passed? },
-                  running: runs.count { |run| run && run.status != 'completed' }, missing: runs.count(&:nil?))
+                  failed: runs.count { |run| run && run.status == CheckLifecycle::COMPLETED && !run.passed? },
+                  running: runs.count { |run| run && run.status != CheckLifecycle::COMPLETED }, missing: runs.count(&:nil?))
     end
 
     def any? = groups.any?

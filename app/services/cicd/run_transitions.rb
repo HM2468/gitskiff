@@ -43,11 +43,11 @@ module Cicd
 
         main_result = advance(main, payload.main, now) ? 'applied' : 'ignored'
         changed = main_result == 'applied' || checks.values.any? { |result| result != 'ignored' }
-        if main.status == 'queued' && by_name.each_value.any? { |run| run.status != 'queued' }
-          main.update!(status: 'in_progress', started_at: now)
+        if main.status == CheckLifecycle::QUEUED && by_name.each_value.any? { |run| run.status != CheckLifecycle::QUEUED }
+          main.update!(status: CheckLifecycle::IN_PROGRESS, started_at: now)
           changed = true
         end
-        close_unreported!(main, by_name.values, now) if main.status == 'completed'
+        close_unreported!(main, by_name.values, now) if main.status == CheckLifecycle::COMPLETED
         main.last_callback_at = now
         main.save!
         results = { run: main_result, checks: }
@@ -65,9 +65,9 @@ module Cicd
         main, children = lock_family(main)
         now = Time.current
         [ main, *children ].each do |run|
-          next if run.status == 'completed'
+          next if run.status == CheckLifecycle::COMPLETED
 
-          run.assign_attributes(status: 'completed', conclusion:, completed_at: now)
+          run.assign_attributes(status: CheckLifecycle::COMPLETED, conclusion:, completed_at: now)
           run.reason = reason
           run.save!
         end
@@ -82,9 +82,9 @@ module Cicd
     def complete!(main)
       ActiveRecord::Base.transaction do
         main, children = lock_family(main)
-        next if main.status == 'completed' || children.any? { |run| run.status != 'completed' }
+        next if main.status == CheckLifecycle::COMPLETED || children.any? { |run| run.status != CheckLifecycle::COMPLETED }
 
-        main.assign_attributes(status: 'completed', completed_at: Time.current,
+        main.assign_attributes(status: CheckLifecycle::COMPLETED, completed_at: Time.current,
                                conclusion: children.all?(&:passed?) ? 'success' : 'failure')
         main.reason = 'not_reported'
         main.save!
@@ -115,17 +115,17 @@ module Cicd
 
     # One run, one update: metadata while unfinished, then forward only
     def advance(run, update, now)
-      return false if update.nil? || run.status == 'completed'
+      return false if update.nil? || run.status == CheckLifecycle::COMPLETED
 
       run.details_url = update.details_url if update.details_url
       run.summary = update.summary if update.summary
       run.external_id = update.external_id if update.external_id
       case update.status
-      when 'in_progress'
-        run.status = 'in_progress' if run.status != 'in_progress'
+      when CheckLifecycle::IN_PROGRESS
+        run.status = CheckLifecycle::IN_PROGRESS if run.status != CheckLifecycle::IN_PROGRESS
         run.started_at ||= now
-      when 'completed'
-        run.assign_attributes(status: 'completed', conclusion: update.conclusion, completed_at: now)
+      when CheckLifecycle::COMPLETED
+        run.assign_attributes(status: CheckLifecycle::COMPLETED, conclusion: update.conclusion, completed_at: now)
         run.started_at ||= now
       end
       return false unless run.changed?
@@ -138,9 +138,9 @@ module Cicd
     # do not pass (docs/cicd_design.md 6.2)
     def close_unreported!(main, children, now)
       children.each do |run|
-        next if run.status == 'completed'
+        next if run.status == CheckLifecycle::COMPLETED
 
-        run.assign_attributes(status: 'completed', conclusion: 'cancelled', completed_at: now)
+        run.assign_attributes(status: CheckLifecycle::COMPLETED, conclusion: 'cancelled', completed_at: now)
         run.reason = 'not_reported'
         run.save!
       end
@@ -161,7 +161,7 @@ module Cicd
                           pull_request_id: main.pull_request_id, triggered_by_id: main.triggered_by_id,
                           source_key: main.source_key, head_sha: main.head_sha, base_sha: main.base_sha, ref: main.ref,
                           execution_created_at: now, parent_run: main, check_key: name, name: job.check_label(key),
-                          kind: 'check', status: 'queued', attempt:, idempotency_key: "#{main.idempotency_key}:check:#{key}")
+                          kind: 'check', status: CheckLifecycle::QUEUED, attempt:, idempotency_key: "#{main.idempotency_key}:check:#{key}")
     end
 
     private_class_method :lock_family, :advance, :close_unreported!, :revoke!, :create_check!

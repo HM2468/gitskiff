@@ -3,7 +3,12 @@
 module CheckLifecycle
   extend ActiveSupport::Concern
 
-  STATUSES = %w[queued in_progress completed].freeze
+  # A run's life, forward only: created QUEUED, RUNNING from the first
+  # callback, COMPLETED with its conclusion (docs/cicd_design.md 6.2)
+  QUEUED      = 'queued'
+  IN_PROGRESS = 'in_progress'
+  COMPLETED   = 'completed'
+  STATUSES    = [ QUEUED, IN_PROGRESS, COMPLETED ].freeze
   CONCLUSIONS = %w[success failure neutral warning cancelled skipped timed_out action_required error].freeze
 
   included do
@@ -16,14 +21,14 @@ module CheckLifecycle
   private
 
   def validate_conclusion_lifecycle
-    if status == 'completed'
+    if status == COMPLETED
       errors.add(:conclusion, :blank) if conclusion.nil?
     elsif conclusion.present?
       errors.add(:conclusion, :invalid)
     end
     return unless persisted?
 
-    if status_in_database == 'completed' && (status != status_in_database || conclusion != conclusion_in_database)
+    if status_in_database == COMPLETED && (status != status_in_database || conclusion != conclusion_in_database)
       errors.add(:status, :invalid)
     end
   end

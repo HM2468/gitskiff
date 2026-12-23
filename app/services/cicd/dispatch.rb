@@ -36,7 +36,7 @@ module Cicd
     end
 
     def deliver_run(main, attempt:, manual: false)
-      return if main.status == 'completed' || main.callback_token.nil?
+      return if main.status == CheckLifecycle::COMPLETED || main.callback_token.nil?
       # A scheduled retry after a manual redelivery already got through
       return if attempt > 1 && !manual && main.dispatched_at
 

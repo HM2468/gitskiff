@@ -49,7 +49,7 @@ module Checks
     validates :base_sha, format: { with: Gitskiff::Regex::GIT_OID }, allow_nil: true
     validates :kind, inclusion: { in: KINDS }
     validates :execution_created_at, presence: true
-    validates :completed_at, presence: true, if: -> { status == 'completed' }
+    validates :completed_at, presence: true, if: -> { status == CheckLifecycle::COMPLETED }
     validates :ref, length: { maximum: 255 }, allow_nil: true
     validates :idempotency_key, uniqueness: { scope: [ :repo_id, :source_key ] }, allow_nil: true
     validates :callback_token_digest, format: { with: Gitskiff::Regex::SHA256_HEX }, allow_nil: true
@@ -60,7 +60,7 @@ module Checks
     scope :latest_first, -> { order(execution_created_at: :desc, attempt: :desc, id: :desc) }
     scope :pipelines, -> { where(kind: 'pipeline') }
     scope :child_checks, -> { where(kind: 'check') }
-    scope :unfinished, -> { where.not(status: 'completed') }
+    scope :unfinished, -> { where.not(status: CheckLifecycle::COMPLETED) }
 
     # The callback token of a main run is not stored: it is derived from a
     # random salt kept in detail, so every (re)delivery of the trigger can send
@@ -87,7 +87,7 @@ module Checks
       self.callback_token_digest = nil
     end
 
-    def passed? = status == 'completed' && PASSING_CONCLUSIONS.include?(conclusion)
+    def passed? = status == CheckLifecycle::COMPLETED && PASSING_CONCLUSIONS.include?(conclusion)
 
     private
 

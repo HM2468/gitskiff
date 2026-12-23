@@ -24,7 +24,7 @@ module Cicd
     end
 
     def self.busy?(scope)
-      scope.where.not(status: 'completed').exists?
+      scope.where.not(status: CheckLifecycle::COMPLETED).exists?
     end
   end
 end

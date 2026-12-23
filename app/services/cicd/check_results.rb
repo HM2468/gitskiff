@@ -23,7 +23,7 @@ module Cicd
       results = latest(repo_id: job.repo_id, head_sha:, names: job.check_keys.map { |key| job.full_check_name(key) })
       job.check_keys.reject do |key|
         run = results[job.full_check_name(key)]
-        run && (run.status != 'completed' || run.passed?)
+        run && (run.status != CheckLifecycle::COMPLETED || run.passed?)
       end
     end
   end

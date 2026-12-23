@@ -50,7 +50,7 @@ module PullRequests
 
     def check(name, run, declared)
       state = if !declared.include?(name) || run.nil? then :missing
-              elsif run.status != 'completed' then :pending
+              elsif run.status != CheckLifecycle::COMPLETED then :pending
               elsif run.passed? then :passed
               else :failed
               end

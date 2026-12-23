@@ -53,12 +53,12 @@ module Cicd
 
     def wrap_up?(main, now)
       children = main.child_runs
-      children.any? && children.all? { |run| run.status == 'completed' } &&
+      children.any? && children.all? { |run| run.status == CheckLifecycle::COMPLETED } &&
         children.map(&:completed_at).max < now - WRAP_UP_DELAY
     end
 
     def no_response?(main, now)
-      return false unless main.status == 'queued' && main.last_callback_at.nil?
+      return false unless main.status == CheckLifecycle::QUEUED && main.last_callback_at.nil?
 
       main.dispatched_at ? main.dispatched_at < now - QUEUE_TIMEOUT : main.execution_created_at < now - UNDELIVERED_TIMEOUT
     end

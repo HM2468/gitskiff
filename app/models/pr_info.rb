@@ -36,6 +36,12 @@ class PrInfo < ActiveRecord::Base
   VIEWED_FILE_IDENTITY = :new_path
   PER_PAGE_COMMIT_COUNT = 50
 
+  # What set_diffs recorded (nil until the diffs were loaded): the diffs
+  # themselves, or that there were too many of them to collect
+  COLLECTED = 'collected'
+  OVERFLOW  = 'overflow'
+  STATES    = [ COLLECTED, OVERFLOW ].freeze
+
   belongs_to :pull_request, touch: true, inverse_of: :pr_info
 
   before_update :refresh_viewed_diff_files
@@ -88,7 +94,7 @@ class PrInfo < ActiveRecord::Base
     if state.nil?
       (st_diffs || []).size >= Commit.max_diff_options[:max_files]
     else
-      state == 'overflow'
+      state == OVERFLOW
     end
   end
 
@@ -162,8 +168,7 @@ class PrInfo < ActiveRecord::Base
     self.st_diffs = diff_collection.map(&:to_hash)
     self.real_size = diff_collection.real_size
 
-    self.state = :collected
-    self.state = :overflow if diff_collection.overflow?
+    self.state = diff_collection.overflow? ? OVERFLOW : COLLECTED
   end
 
   def set_changed_line

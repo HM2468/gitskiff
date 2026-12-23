@@ -70,7 +70,7 @@ module Cicd
     def identity(now)
       { repo_id: @job.repo_id, integration_id: @job.integration_id, integration_repo: @job, pull_request: @pull_request,
         triggered_by: @triggered_by, source_key: @source_key, head_sha: @head_sha, base_sha: @base_sha, ref: @ref,
-        execution_created_at: now, status: 'queued' }
+        execution_created_at: now, status: CheckLifecycle::QUEUED }
     end
 
     # Per commit and check name, so a single-check rerun only bumps that check
