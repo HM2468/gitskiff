@@ -24,8 +24,6 @@ module Cicd
       errors.add(:repo_id, :invalid) if persisted? && repo_id_in_database && repo_id != repo_id_in_database
     end
 
-    scope :retryable, -> { where(state: 'failed').where('next_retry_at IS NULL OR next_retry_at <= ?', Time.current) }
-
     # The integration page's delivery log reloads its frame (no markup is
     # broadcast; see Cicd::RunTransitions.broadcast)
     after_commit do
