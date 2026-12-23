@@ -26,10 +26,6 @@ module TicketAttributes
     validates :author, presence: true
     validates :title, presence: { message: 'Title cannot be empty' }, length: { maximum: 191 }
 
-    scope :opened, -> { with_state(:opened) }
-    scope :closed, -> { with_state(:closed) }
-    scope :started, -> { with_state(:started) }
-    scope :approved, -> { with_state(:approved) }
     scope :of_user_team, ->(team) { where(repo_id: team.repo_ids, assignee_id: team.member_ids) }
     scope :assigned, ->(u) { where(assignee_id: u.id) }
     scope :recent, -> { order('created_at DESC') }

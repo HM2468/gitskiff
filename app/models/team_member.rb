@@ -30,7 +30,6 @@ class TeamMember < ActiveRecord::Base
   has_many :emails, primary_key: :user_id, foreign_key: :user_id
 
   scope :contractor_members,        -> { joins(:team_role).where(team_roles: { ident: TeamRole::CONTRACTOR }) }
-  scope :blocked_membres,           -> { where(active: false) }
 
   validate  :team_role_validate
   validates :user_id, :team_id, presence: true
