@@ -1636,7 +1636,8 @@ zh-CN:
     branches:
       confirm_delete:
         confirm: 删除
-        message_html: 确定要删除分支 <em><strong>%{name}</strong></em> 吗？此操作无法撤销。
+        message_html: 确定要删除分支 <em><strong>%{name}</strong></em> 吗？此操作无法撤销，以该分支为源分支或目标分支的未关闭
+          Pull Request 也会一并关闭。
         title: 删除分支
       copied: 已复制
       copy_sha: 复制 SHA

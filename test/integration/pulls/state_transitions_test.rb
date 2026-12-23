@@ -3,10 +3,11 @@
 require_relative '../../test_helper'
 
 # Pull request state moves with no endpoint of their own: the push-time diff
-# reload that closes a pull request whose target branch is gone, the
-# state_event an update may name, and the state column as the one record the
-# scopes and the tab counts read (a reopened pull request is an open one). All
-# exercised in-process against real branches.
+# reload that closes a pull request whose target branch is gone, the close a
+# branch deletion brings about (DeleteService), the state_event an update may
+# name, and the state column as the one record the scopes and the tab counts
+# read (a reopened pull request is an open one). All exercised in-process
+# against real branches.
 class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team('itest-pr-states', members: { alice => TeamRole::DEVELOPER })
@@ -33,11 +34,11 @@ class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
     pull = pull_on_own_target('itest target gone')
     assert pull.persisted?, pull.errors.full_messages.to_sentence
 
-    # The Branches page and the API delete through DeleteService, which only
-    # marks the branch gone: the pull request stays open until something
-    # reloads its diffs
-    deleted = Repos::Branches::DeleteService.new(repo, alice, branch_name: pull.target_branch).call
-    assert deleted.success?, deleted.message
+    # The ref can be gone without the pull request having been closed with it
+    # (a deletion whose cascade failed, a ref removed outside Gitskiff): the
+    # pull request stays open until something reloads its diffs
+    repo.repository.rm_branch(pull.target_branch, user: alice)
+    refute repo.repository.branch_exists?(pull.target_branch)
     assert_predicate pull.reload, :opened?
 
     Repos::PullRequests::ReloadDiffsService.new(pull, alice.id).call
@@ -46,6 +47,27 @@ class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
     assert_predicate pull, :closed?, 'the pull request is closed, not raised on'
     assert_predicate pull.closed_at, :present?
     assert_equal alice.id, pull.updated_by_id, 'the pusher is recorded as the one who closed it'
+  end
+
+  # Every way of deleting a branch closes the open pull requests hanging on
+  # it: the Branches page and the API through DeleteService, like a push that
+  # removes the ref and the merge box's delete-source-branch
+  def test_deleting_a_branch_closes_the_open_pull_requests_on_it
+    as_target = pull_on_own_target('itest target deleted')
+    as_source = Repos::PullRequests::CreateService.new(repo, alice, { title: 'itest source deleted',
+                                                                       source_branch: as_target.source_branch, target_branch: repo.default_branch }).call
+    assert as_source.persisted?, as_source.errors.full_messages.to_sentence
+    untouched = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest untouched')
+    delete = ->(name) { Repos::Branches::DeleteService.new(repo, alice, branch_name: name).call }
+
+    assert delete.call(as_target.target_branch).success?
+    assert_predicate as_target.reload, :closed?, 'the one targeting the branch is closed'
+    assert_equal alice.id, as_target.updated_by_id, 'the deleter is recorded as the one who closed it'
+    assert_predicate as_source.reload, :opened?, 'the other one keeps its source branch for now'
+
+    assert delete.call(as_target.source_branch).success?
+    assert_predicate as_source.reload, :closed?, 'the one sourcing from the branch is closed'
+    assert_predicate untouched.reload, :opened?, 'a pull request on other branches is left alone'
   end
 
   def test_a_reload_keeps_a_pull_request_open_while_its_target_branch_exists

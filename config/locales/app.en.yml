@@ -1801,7 +1801,7 @@ en:
       confirm_delete:
         confirm: Delete
         message_html: Are you sure you want to delete branch <em><strong>%{name}</strong></em>
-          ? This action cannot be undone.
+          ? This action cannot be undone, and open pull requests on it are closed.
         title: Delete branch
       copied: Copied
       copy_sha: Copy SHA

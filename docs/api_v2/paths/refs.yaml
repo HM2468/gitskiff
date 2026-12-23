@@ -218,8 +218,9 @@
     - Refs
     summary: Delete a branch
     description: |
-      Deletes the branch. Needs push access to the repository (403
-      otherwise). The default branch and protected branches cannot be
+      Deletes the branch and closes the open pull requests that have it as
+      their source or target branch. Needs push access to the repository
+      (403 otherwise). The default branch and protected branches cannot be
       deleted (422).
     x-required-scope: repo:write
     parameters:

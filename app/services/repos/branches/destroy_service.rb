@@ -2,15 +2,21 @@
 
 module Repos
   module Branches
-    # Full branch teardown: removes the git ref and cascades to related records.
+    # Tears a branch down after a merge — the merge box's delete-source-branch.
     #
-    # Cascade effects (all best-effort, logged on failure):
-    #   - Resets the branch protection to 'none'
+    # Removes the git ref and cascades to the records hanging on the branch:
+    #   - Resets the branch protection to 'none' (a protected source branch
+    #     may go when the user may push it; a read-only one is refused)
     #   - Soft-deletes the Branch database row
-    #   - Closes open pull requests targeting this branch
+    #   - Closes the open pull requests that have the branch as source or
+    #     target — what every branch deletion does, the Branches page and
+    #     the API through DeleteService included
     #   - Clears readonly items under the branch
-    #   - Updates the repo's default branch if needed
-    #   - Fires a ref-removal event
+    #   - Updates the repo's default branch when the branch was it
+    #
+    # The row and the pull requests are best-effort and logged on failure: the
+    # ref is gone by then. What sets this service apart from DeleteService is
+    # the protection reset and the default branch move; see there.
     #
     # Usage:
     #   result = Repos::Branches::DestroyService.new(
