@@ -175,6 +175,7 @@ module IntegrationPlan
           integration/api/v1/internal/oauth_test.rb
           integration/api/v1/internal/gitaly_test.rb
           models/git_push_receipt_test.rb
+          models/branch_test.rb
           jobs/git/post_receive_job_test.rb
           jobs/git/process_commit_messages_job_test.rb
           services/tickets/commit_prefix_linker_test.rb

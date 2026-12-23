@@ -179,7 +179,10 @@ class Branch < ActiveRecord::Base
 
   # Sync lock: Branch::SyncJob and Repos::Branches::SyncService run under it,
   # so a repository's branches are never synced by two of them at once. It
-  # expires by itself should the holder die.
+  # expires by itself should the holder die, and it carries the token of the
+  # sync that took it: one that ran past the TTL finds the lock taken by its
+  # successor and leaves it alone (the token release of the git gc lock,
+  # RepoGitGc, on the cache store instead of a raw Redis handle).
   SYNC_LOCK_TTL = 1.hour
 
   def self.sync_locked?(repo_id)
@@ -191,12 +194,16 @@ class Branch < ActiveRecord::Base
   # write is a SET NX, so two callers starting together cannot both take it.
   def self.with_sync_lock(repo_id)
     key      = sync_lock_key(repo_id)
-    acquired = Rails.cache.write(key, true, expires_in: SYNC_LOCK_TTL, unless_exist: true)
+    token    = SecureRandom.hex(16)
+    acquired = Rails.cache.write(key, token, expires_in: SYNC_LOCK_TTL, unless_exist: true)
     return false unless acquired
 
     yield
   ensure
-    Rails.cache.delete(key) if acquired
+    # Only the holder releases, and only its own lock: the value is compared
+    # first, so a sync whose lock expired under it does not delete the one
+    # taken since
+    Rails.cache.delete(key) if acquired && Rails.cache.read(key) == token
   end
 
   def self.sync_lock_key(repo_id)

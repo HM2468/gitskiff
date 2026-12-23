@@ -100,7 +100,7 @@ in API v2), `T` = a team.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Branches: list, create, rename, delete | `R/branches` | `listRepoBranches`, `createRepoBranch`, `getRepoBranch`, `renameRepoBranch`, `deleteRepoBranch` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`, `test/integration/repos/refs_pages_test.rb` (Web list, ahead / behind, create, delete; rename is API only) | ✅ |
+| Branches: list, create, rename, delete | `R/branches` | `listRepoBranches`, `createRepoBranch`, `getRepoBranch`, `renameRepoBranch`, `deleteRepoBranch` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`, `test/integration/repos/refs_pages_test.rb` (Web list, ahead / behind, create, delete; rename is API only), `test/models/branch_test.rb` (the branch-sync lock: one sync at a time, released by its holder only) | ✅ |
 | Restore a deleted branch | `R/branches` | — | `test/integration/repos/settings_test.rb` | ✅ |
 | Tags: list, create, update message, delete (Web only), archive download | `R/tags` | `listRepoTags`, `createRepoTag`, `getRepoTag`, `updateRepoTag` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`, `test/integration/repos/web_writes_test.rb` (Web delete), `test/integration/repos/refs_pages_test.rb` (Web list / form, zip and tar.gz archives, upload failure, 404 for outsiders) | ✅ |
 | Releases: list, create, edit, delete (Web only) | `R/releases` | `listRepoReleases`, `createRepoRelease`, `getRepoRelease`, `updateRepoRelease` | `test/integration/api/v2/refs_test.rb`, `test/services/releases_create_service_test.rb`, `test/integration/repos/web_writes_test.rb` (Web create / edit / delete) | ✅ |
