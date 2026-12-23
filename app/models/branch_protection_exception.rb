@@ -49,10 +49,10 @@ class BranchProtectionException < ActiveRecord::Base
     self.repo_id ||= policy&.repo_id
   end
 
+  # The branch rows follow the policy's exceptions; sync_repository carries the
+  # whole policy (and hands a failed sync to Repo::SyncBranchProtectionJob)
   def trigger_policy_sync
-    policy.sync_branch_protection_states
-  rescue => e
-    Gitskiff::AppLogger.error("BranchProtectionException#trigger_policy_sync error: #{e.message}")
+    policy&.sync_repository
   end
 
   def branch_name_must_be_exact

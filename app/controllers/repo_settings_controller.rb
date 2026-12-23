@@ -172,11 +172,11 @@ class RepoSettingsController < RepoResourceController
 
   # PATCH /:namespace/:repo_path/settings/branch_protection/:id/state
   # Lightweight state-only toggle from the policy list (does not touch
-  # targets/exceptions/members like the full update does).
+  # targets/exceptions/members like the full update does): the switch posts
+  # state=active (checked) or state=disabled (the hidden twin).
   def toggle_branch_protection_state
     policy = find_branch_protection_policy
-    state = params[:state] == 'active' ? 'active' : 'disabled'
-    policy.update!(state:)
+    params[:state] == 'active' ? policy.activate! : policy.disable!
 
     flash[:notice] = t('repos.settings.branch_protection.save_success')
     redirect_to repo_settings_branch_protection_path(params[:namespace], params[:repo_path])

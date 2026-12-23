@@ -69,10 +69,10 @@ class BranchProtectionTarget < ActiveRecord::Base
 
   private
 
+  # The branch rows follow the policy's targets; sync_repository carries the
+  # whole policy (and hands a failed sync to Repo::SyncBranchProtectionJob)
   def trigger_policy_sync
-    policy.sync_branch_protection_states
-  rescue => e
-    Gitskiff::AppLogger.error("BranchProtectionTarget#trigger_policy_sync error: #{e.message}")
+    policy&.sync_repository
   end
 
   def set_repo_from_policy

@@ -47,6 +47,11 @@ class BranchProtectionPolicy < ActiveRecord::Base
   has_many :exceptions, class_name: 'BranchProtectionException',    foreign_key: :policy_id, dependent: :destroy
   has_many :members,   class_name: 'BranchProtectionPolicyMember',  foreign_key: :policy_id, dependent: :destroy
 
+  # active: the policy matches its targets (resolve_for / protection_state_for
+  # read active_policies only). disabled: it protects nothing while it keeps
+  # its targets, exceptions and members; activating it protects them again.
+  # The moves are activate! / disable! below — the enum's own state_active! /
+  # state_disabled! are the same update under another name, use the moves.
   enum :state, {
     active:   'active',
     disabled: 'disabled'
@@ -76,11 +81,25 @@ class BranchProtectionPolicy < ActiveRecord::Base
   # but are no longer read.
   validates :name, presence: true, length: { maximum: 255 }
   validates :required_approval_count, numericality: { greater_than_or_equal_to: 0 }
+  # The enum refuses a value outside the vocabulary on assignment; this one
+  # refuses a missing one (the settings form posts the state with every save)
+  validates :state, presence: true
 
   scope :active_policies, -> { state_active }
 
-  after_commit :sync_branch_protection_states
-  after_commit :sync_open_pull_requests
+  after_commit :sync_repository
+
+  # The two moves of the state. The settings page's switch (the state-only
+  # toggle) is the one caller; the full form assigns the state with the other
+  # attributes. Each save carries the policy to the branch rows and the open
+  # pull requests (sync_repository).
+  def activate!
+    update!(state: :active)
+  end
+
+  def disable!
+    update!(state: :disabled)
+  end
 
   # Find the effective policy for a given branch name using priority resolution:
   # exact > prefix (longest first) > glob (by specificity) > default.
@@ -164,14 +183,25 @@ class BranchProtectionPolicy < ActiveRecord::Base
     end
   end
 
-  # After any create/update/destroy, re-evaluate protection_state for all repo branches.
-  # Branches that now match an active policy → protected (policy source).
-  # Branches that no longer match any policy and were policy-sourced → none.
-  def sync_branch_protection_states
+  # Carries the policies of a repository to its rows: every branch row's
+  # protection_state is re-derived from the active policies, and the open
+  # pull requests' cached check_state follows a changed requirement. Written
+  # by the after_commit of every saved policy and repeated by
+  # Repo::SyncBranchProtectionJob; idempotent — only rows that differ are
+  # written.
+  def self.sync_repository(repo)
+    sync_branch_protection_states(repo)
+    sync_open_pull_requests(repo)
+  end
+
+  # Branches that now match an active policy → protected / readonly (policy
+  # source). Branches that no longer match any policy and were policy-sourced
+  # → none. A branch a user protected by hand is left alone.
+  def self.sync_branch_protection_states(repo)
     repo.branches.without_deleted.each do |branch|
       next if branch.protection_source_manual?
 
-      case BranchProtectionPolicy.protection_state_for(repo, branch.name)
+      case protection_state_for(repo, branch.name)
       when 'protected'
         branch.set_protected_by_policy unless branch.protection_protected? && branch.protection_source_policy?
       when 'readonly'
@@ -180,16 +210,24 @@ class BranchProtectionPolicy < ActiveRecord::Base
         branch.set_to_normal if branch.protection_source_policy?
       end
     end
-  rescue => e
-    Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_branch_protection_states error: #{e.message}")
   end
 
-  # updated, toggled, or destroyed — their cached check_state is
-  # snapshots and would otherwise keep the stale requirement.
-  def sync_open_pull_requests
+  # The open pull requests' check_state snapshots the requirement; a policy
+  # changed, toggled or destroyed would otherwise leave it stale.
+  def self.sync_open_pull_requests(repo)
     repo.pull_requests.opened.find_each(&:refresh_check_state!)
+  end
+
+  # After any create / update / destroy of a policy (a toggle included), carry
+  # the change to the branch rows and the open pull requests — in the request,
+  # so the settings page shows the result at once. When that fails, the rows
+  # are not left stale until the next policy change: the job repeats the sync
+  # with Sidekiq's retries behind it.
+  def sync_repository
+    self.class.sync_repository(repo)
   rescue => e
-    Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_open_pull_requests error: #{e.message}")
+    Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_repository error: #{e.message}")
+    Repo::SyncBranchProtectionJob.perform_later(repo_id)
   end
 
   private
