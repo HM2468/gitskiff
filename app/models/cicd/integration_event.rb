@@ -4,7 +4,7 @@ module Cicd
   class IntegrationEvent < ActiveRecord::Base
     include JsonbFields
 
-    STATES = %w[received processing processed ignored failed].freeze
+    STATES = %w[processing processed ignored failed].freeze
 
     belongs_to :integration, class_name: 'Cicd::Integration', inverse_of: :integration_events
     belongs_to :repo, optional: true

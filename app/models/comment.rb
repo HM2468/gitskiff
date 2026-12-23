@@ -259,16 +259,9 @@ class Comment < ActiveRecord::Base
     @team
   end
 
+  # Deleting the summary takes the review with it; every review is a submitted
+  # one, so its inline comments never live on as a pending draft
   def clear_pr_review
-    return unless for_pr_review?
-
-    if root?
-      pr_review&.destroy
-    else
-      review = pr_review
-      return unless review&.state_draft?
-
-      review.root_comment.destroy if Comment.where(pr_review_id: review.id).count == 1
-    end
+    pr_review&.destroy if for_pr_review? && root?
   end
 end

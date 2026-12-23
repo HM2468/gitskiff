@@ -6,7 +6,7 @@
 #  dismissed_by_id :integer
 #  review_head_sha :string
 #  root_comment_id :integer
-#  state           :string           default("draft"), not null
+#  state           :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  author_id       :integer          not null
@@ -29,9 +29,7 @@ class PrReview < ActiveRecord::Base
   # the latest approved / changes_requested / dismissed row counts, commented
   # rows are plain remarks. A dismissal (by the reviewer or a repo admin) is
   # a row of its own: author_id = the reviewer, dismissed_by_id = who did it.
-  # draft is reserved for pending inline comments (not written yet).
   enum :state, {
-    draft:             'draft',
     commented:         'commented',
     approved:          'approved',
     changes_requested: 'changes_requested',
@@ -60,12 +58,6 @@ class PrReview < ActiveRecord::Base
   after_commit :destroy_pr_conversation, on: :destroy
   after_create :update_pr_comment_count
 
-  def self.draft_comment_ids(pull_request, exclude_user = nil)
-    drafts = pull_request.pr_reviews.state_draft
-    drafts = drafts.where.not(author_id: exclude_user.id) if exclude_user.present?
-    Comment.where(pr_review_id: drafts.select(:id)).pluck(:id)
-  end
-
   # Ids of each author's latest verdict row (approved / changes_requested /
   # dismissed); an earlier verdict row of the same author is superseded.
   def self.latest_verdict_ids(pull_request_id)
@@ -91,7 +83,8 @@ class PrReview < ActiveRecord::Base
     PrConversation.find_by(resource_object_type: 'PrReview', resource_object_id: id)&.destroy
   end
 
-  # Inline comments of a (future) pending review count once it is submitted
+  # The review's inline comments count towards the pull request's comment
+  # count and get their activity entries with the review
   def update_pr_comment_count
     count = comments.count
     return if count.zero? || pull_request.blank?

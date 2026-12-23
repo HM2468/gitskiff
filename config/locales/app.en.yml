@@ -445,7 +445,6 @@ en:
       ignored: Ignored
       processed: Processed
       processing: Processing
-      received: Received
     directions:
       in: Received
       out: Sent
@@ -576,7 +575,6 @@ en:
       skipped: Skipped
       success: Passed
       timed_out: Timed out
-      waiting: Waiting
       warning: Warning
     status: Execution status
     summary: Checks %{count} · Passed %{passed} · Failed %{failed} · Running %{running}

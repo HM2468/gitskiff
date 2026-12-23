@@ -7,7 +7,7 @@ Review verdicts are **computed, never stored**. Two tables:
 | Table | Holds |
 |---|---|
 | `pr_reviewers` | Who reviews a pull request (PR × reviewer). A code owner duty (`code_owner_duties.pr_reviewer_id`) hangs off the row. No verdict, no creator rows — the creator is `pull_requests.author_id`. |
-| `pr_reviews` | One row per submitted review, only ever appended: `author_id`, `state` (`approved` / `changes_requested` / `commented` / `dismissed`; `draft` is reserved for pending inline comments), `review_head_sha` (the head it was given for), `root_comment_id` (the summary, a regular PR comment), `dismissed_by_id` (dismissed rows). |
+| `pr_reviews` | One row per submitted review, only ever appended: `author_id`, `state` (`approved` / `changes_requested` / `commented` / `dismissed` — there is no draft state; a review exists once it is submitted), `review_head_sha` (the head it was given for), `root_comment_id` (the summary, a regular PR comment), `dismissed_by_id` (dismissed rows). |
 
 ## The verdict
 

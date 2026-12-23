@@ -3,7 +3,7 @@
 module CheckLifecycle
   extend ActiveSupport::Concern
 
-  STATUSES = %w[queued waiting in_progress completed].freeze
+  STATUSES = %w[queued in_progress completed].freeze
   CONCLUSIONS = %w[success failure neutral warning cancelled skipped timed_out action_required error].freeze
 
   included do

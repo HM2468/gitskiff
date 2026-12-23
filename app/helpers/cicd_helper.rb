@@ -40,7 +40,7 @@ module CicdHelper
   def cicd_run_state(run) = cicd_state(run.status == 'completed' ? run.conclusion : run.status)
 
   CICD_STATE_ICONS = {
-    'queued' => [ :time_line, 'text-gray-400' ], 'waiting' => [ :time_line, 'text-gray-400' ],
+    'queued' => [ :time_line, 'text-gray-400' ],
     'in_progress' => [ :check_running, 'text-amber-500 animate-spin' ],
     'success' => [ :check_circle, 'text-green-600' ], 'warning' => [ :error_warning, 'text-amber-500' ],
     'neutral' => [ :check_neutral, 'text-gray-500' ], 'skipped' => [ :check_neutral, 'text-gray-400' ],
