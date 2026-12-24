@@ -339,8 +339,6 @@ module Tickets
       ticket.label_ticket_refs&.destroy_all
       ticket.ticket_links&.destroy_all
 
-      ticket.ticket_collections&.destroy_all
-
       ticket.field_values&.destroy_all
     end
 

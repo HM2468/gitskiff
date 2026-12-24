@@ -5,7 +5,7 @@ require_relative '../../test_helper'
 class TicketConfigurationIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:team) { IntegrationTests::Fixtures.create_team('itest-ticket-config') }
 
-  def test_custom_state_and_priority_sets_and_saved_ticket_view
+  def test_custom_state_and_priority_sets
     issue_type = team.ticket_types.find_by!(type_name: 'issue')
     ticket = IntegrationTests::Fixtures.ticket(team:, user: administrator, type_name: 'issue')
     original_state_id = ticket.state_id
@@ -36,21 +36,5 @@ class TicketConfigurationIntegrationTest < IntegrationTests::TestCase
     priorities.create!
     assert_equal team.ticket_priority_sets.custom.order(:id).last.id, team.reload.ticket_priority_set_id
     assert_equal [ 'itest low', 'itest high' ], team.effective_priorities.map(&:name)
-
-    view_service = TicketViews::CreateService.new(team, administrator, 'TicketView', 'ticket')
-    view_service.skip_sync = true
-    view = view_service.call(
-      title: "itest saved view #{SecureRandom.hex(3)}", visibility: 'private', type_category: 0,
-      display_type: TicketView::LIST, mode: TicketView::TREE,
-      sort_field: 'created_at', sort_direction: TicketView::DESC,
-      filter_conditions: [ { property: TicketViewCondition::TICKET_CREATED_BY_ME } ]
-    ).payload
-    assert view.persisted?
-
-    original_title = view.title
-    update_service = TicketViews::UpdateService.new(team, administrator, 'ticket', view)
-    update_service.skip_sync = true
-    update_service.call(title: "#{original_title} edited", type_category: 0)
-    assert_equal "#{original_title} edited", view.reload.title
   end
 end

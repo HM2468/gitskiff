@@ -141,8 +141,6 @@ module Tickets
         condition = "tickets.priority_id #{sort_way}, tickets.state_id DESC, tickets.created_at DESC"
       elsif sort_key.present? && sort_key.in?(Ticket.column_names)
         condition = "\"tickets\".\"state_id\" DESC, \"tickets\".#{sort_key} #{sort_way}, \"tickets\".\"created_at\" DESC"
-      elsif params[:scope].to_s == 'my-favorite'
-        condition = 'ticket_collections.created_at desc'
       else
         condition = '"tickets"."state_id" DESC, "tickets".priority_id DESC, "tickets"."created_at" DESC'
       end
@@ -238,8 +236,6 @@ module Tickets
 
       tickets = filter_by_ticket_field_set_type(tickets) if params[:ticket_field_set_type].present?
 
-      tickets = filter_by_custom_condition(belongs_to, tickets, params[:custom_conditions]) if params[:custom_conditions].present? && belongs_to.is_a?(Team)
-
       if destination == 'community'
         tickets = sort_for_community(tickets)
       else
@@ -284,8 +280,6 @@ module Tickets
         tickets = tickets.where(id: my_ticket_ids)
       when 'no-assigned'
         tickets.no_assigned
-      when 'my-favorite'
-        tickets.joins(:ticket_collections).where('ticket_collections.user_id = ?', current_user.id)
       else
         tickets
       end
@@ -437,101 +431,6 @@ module Tickets
     def ticket_state_ids
       ticket_state_ids = params[:ticket_state_ids].presence || params[:ticket_state_id]
       ticket_state_ids == 'all' ? [] : ticket_state_ids
-    end
-
-    def filter_by_custom_condition(team, tickets, custom_conditions)
-      ticket_ids = tickets&.pluck(:id)
-      return tickets if custom_conditions.blank? || ticket_ids.blank?
-
-      fv_base = TicketFieldValue.where(ticket_id: ticket_ids)
-      filtered_ticket_ids = []
-
-      custom_conditions.each_with_index do |condition, index|
-        field_id      = condition[:ticket_field_id].to_i
-        field_type    = condition[:ticket_field_type].to_s
-        comparator    = condition[:comparator]
-        value         = condition[:value]
-        fv            = fv_base.where(field_id:)
-
-        filtered_ticket_ids[index] =
-          case comparator
-          when TicketViewCondition::CONTAINS
-            case field_type
-            when 'user'
-              ids = value.is_a?(Array) ? value.map(&:to_i) : value.to_s.split(',').map(&:to_i)
-              fv.where(value_int: ids).pluck(:ticket_id)
-            when 'multi_enum'
-              ids = value.is_a?(Array) ? value.map(&:to_i) : value.to_s.split(',').map(&:to_i)
-              fv.where('value_ints && ?', ids).pluck(:ticket_id).uniq
-            when 'text', 'textarea'
-              fv.where('value_text LIKE ?', "%#{value}%").pluck(:ticket_id)
-            end
-          when TicketViewCondition::NOT_CONTAIN
-            case field_type
-            when 'multi_enum'
-              ids = value.is_a?(Array) ? value.map(&:to_i) : value.to_s.split(',').map(&:to_i)
-              fv.where('NOT (value_ints && ?)', ids).pluck(:ticket_id).uniq
-            when 'text', 'textarea'
-              fv.where('value_text NOT LIKE ?', "%#{value}%").pluck(:ticket_id)
-            end
-          when TicketViewCondition::LESS_THAN
-            t = (Time.zone.parse(value.to_s) rescue nil)
-            case field_type
-            when 'number' then fv.where('value_num < ?', value.to_f).pluck(:ticket_id)
-            when 'date', 'datetime' then t ? fv.where('value_dt < ?', t).pluck(:ticket_id) : []
-            end
-          when TicketViewCondition::GREATER_THAN
-            t = (Time.zone.parse(value.to_s) rescue nil)
-            case field_type
-            when 'number' then fv.where('value_num > ?', value.to_f).pluck(:ticket_id)
-            when 'date', 'datetime' then t ? fv.where('value_dt > ?', t).pluck(:ticket_id) : []
-            end
-          when TicketViewCondition::GREATER_THAN_OR_EQUAL
-            t = (Time.zone.parse(value.to_s) rescue nil)
-            case field_type
-            when 'number' then fv.where('value_num >= ?', value.to_f).pluck(:ticket_id)
-            when 'date', 'datetime' then t ? fv.where('value_dt >= ?', t).pluck(:ticket_id) : []
-            end
-          when TicketViewCondition::LESS_THAN_OR_EQUAL
-            t = (Time.zone.parse(value.to_s) rescue nil)
-            case field_type
-            when 'number' then fv.where('value_num <= ?', value.to_f).pluck(:ticket_id)
-            when 'date', 'datetime' then t ? fv.where('value_dt <= ?', t).pluck(:ticket_id) : []
-            end
-          when TicketViewCondition::EQUAL
-            case field_type
-            when 'enum', 'relation' then fv.where(value_int: value.to_i).pluck(:ticket_id)
-            when 'boolean' then fv.where(value_bool: ActiveModel::Type::Boolean.new.cast(value)).pluck(:ticket_id)
-            when 'date', 'datetime'
-              t = Time.zone.parse(value.to_s) rescue nil
-              t ? fv.where(value_dt: t.beginning_of_day..t.end_of_day).pluck(:ticket_id) : []
-            end
-          when TicketViewCondition::NOT_EQUAL
-            case field_type
-            when 'enum' then fv.where.not(value_int: value.to_i).pluck(:ticket_id)
-            end
-          when TicketViewCondition::BETWEEN
-            case field_type
-            when 'date', 'datetime'
-              parts = value.to_s.split('-', 2)
-              b = Time.zone.parse(parts[0].to_s) rescue nil
-              a = Time.zone.parse(parts[1].to_s) rescue nil
-              b && a ? fv.where('value_dt >= ? AND value_dt <= ?', b, a).pluck(:ticket_id) : []
-            when 'number'
-              parts = value.to_s.split('-', 2).map(&:to_f)
-              b, a  = parts.minmax
-              fv.where('value_num >= ? AND value_num <= ?', b, a).pluck(:ticket_id)
-            end
-          end
-
-        return ::Ticket.none unless filtered_ticket_ids[index].present?
-      end
-
-      return tickets unless filtered_ticket_ids.present?
-
-      valid_ticket_ids = filtered_ticket_ids.first
-      (1...filtered_ticket_ids.size).each { |i| valid_ticket_ids &= filtered_ticket_ids[i] }
-      tickets.where(id: valid_ticket_ids.uniq)
     end
 
     def field_value_join_sql(field_key, value_alias, join_type: 'LEFT JOIN')

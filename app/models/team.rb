@@ -82,7 +82,6 @@ class Team < ActiveRecord::Base
   has_many :pull_requests
   has_many :credentials,  -> { where(target_type: 'Team') }, foreign_key: 'target_id'
   has_many :trigger
-  has_many :ticket_views
   has_many :case_modules
   has_many :ticket_fields, through: :ticket_types
   has_many :oauth_applications, foreign_key: 'team_id'
@@ -328,10 +327,6 @@ class Team < ActiveRecord::Base
 
   def admin_repos_by_user(current_user)
     repos.where(id: current_user.admin_team_repo_ids(self))
-  end
-
-  def all_ticket_views
-    TicketView.where(team_id: [ 0, id ])
   end
 
   def has_ticket_migrating?

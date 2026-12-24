@@ -90,8 +90,6 @@ module Teams
       TicketStateSet.where(id: state_set_ids).delete_all
       TicketPriority.where(ticket_priority_set_id: priority_set_ids).delete_all
       TicketPrioritySet.where(id: priority_set_ids).delete_all
-      team.ticket_views.destroy_all
-      TicketViewSetting.where(team_id: team.id).delete_all
     end
 
     # Rows without a dependent on Team; the rest (roles, sprints, events,

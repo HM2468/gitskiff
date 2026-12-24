@@ -99,8 +99,6 @@ class Ticket < ActiveRecord::Base
   has_many :label_ticket_refs,  class_name: 'LabelTicketRef', foreign_key: 'ticket_id', dependent: :delete_all
   has_many :labels,         through: :label_ticket_refs, class_name: 'Label', source: :label
 
-  has_many :ticket_collections,  dependent: :delete_all
-
   belongs_to :ticket_type, class_name: 'TicketType', foreign_key: :field_set_id, optional: true
   alias_attribute :type_id, :field_set_id
   belongs_to :ticket_state, foreign_key: :state_id
@@ -360,11 +358,6 @@ class Ticket < ActiveRecord::Base
 
   def recover!
     update_column(:deleted_at, nil)
-  end
-
-  def star_by?(user)
-    return false unless user
-    TicketCollection.exists?(ticket_id: id, user_id: user.id)
   end
 
   # ---------------------------------------------------------------------------
