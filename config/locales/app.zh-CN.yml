@@ -346,13 +346,6 @@ zh-CN:
       new_email_blank: 新邮箱不能为空
       not_found: 邮箱不存在
       same_as_old: 新旧邮箱不能相同
-    rsa:
-      decrypt_failed: RSA 私钥解密失败
-      encrypt_failed: RSA 公钥加密失败
-      key_generation_failed: RSA 密钥生成失败
-      missing_app_key: 缺少 app_key
-      no_permission: 应用无访问权限
-      signature_mismatch: 请求签名验证失败
   cicd:
     add_binding: 新建任务
     add_integration: 添加集成

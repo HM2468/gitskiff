@@ -110,7 +110,6 @@ class Repo < ActiveRecord::Base
   has_many :notify_deliveries, class_name: 'NotifyDelivery', foreign_key: :repo_id, dependent: :destroy
   has_one :last_event, -> { order('events.created_at DESC') }, class_name: 'Event', foreign_key: 'repo_id'
   has_many :releases, dependent: :destroy
-  has_many :user_pinned_repos, dependent: :destroy
   has_many :events
   has_many :access_logs, dependent: :delete_all
   has_many :pull_requests, dependent: :destroy

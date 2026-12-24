@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -27,17 +27,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000002) do
     t.index ["repo_id", "access_type", "created_at", "user_id"], name: "idx_access_log_repo_type_created_user"
     t.index ["repo_id", "access_type", "year", "month", "day", "user_id"], name: "idx_access_log_repo_type_year_month_day_user", unique: true
     t.index ["team_id", "created_at", "access_type"], name: "idx_access_log_team_created_type"
-  end
-
-  create_table "access_secret_keys", id: :serial, comment: "API authentication secret keys", force: :cascade do |t|
-    t.string "app_key", null: false
-    t.datetime "created_at", precision: nil
-    t.integer "failed_count", default: 0
-    t.text "private_key"
-    t.text "public_key"
-    t.integer "succeed_count", default: 0
-    t.datetime "updated_at", precision: nil
-    t.index ["app_key"], name: "uq_access_key_app_key", unique: true
   end
 
   create_table "attach_files", id: :serial, comment: "Attachments", force: :cascade do |t|
@@ -1407,16 +1396,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000002) do
     t.text "tbl", null: false
     t.text "ref_col", null: false
     t.jsonb "row_json", null: false
-  end
-
-  create_table "user_pinned_repos", id: :serial, comment: "Pinned repositories for users", force: :cascade do |t|
-    t.datetime "created_at", precision: nil
-    t.integer "order", null: false
-    t.integer "repo_id", null: false
-    t.datetime "updated_at", precision: nil
-    t.integer "user_id", null: false
-    t.index ["repo_id", "user_id"], name: "uq_user_pin_repo_repo_user", unique: true
-    t.index ["user_id", "order"], name: "idx_user_pin_repo_user_order"
   end
 
   create_table "users", id: :serial, comment: "Users", force: :cascade do |t|

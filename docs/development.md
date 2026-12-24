@@ -95,7 +95,6 @@ cp config/environments/development.rb.example config/environments/development.rb
 | `config/environments/test.rb`                          | yes        | Committed — the test environment is shared infrastructure (the integration suites depend on its gitaly storage branch and `redis_cratos`), not per-machine config |
 | `config/database.yml`                                  | yes        | Reads `DB_*` from `.env`                                                                                                                                          |
 | `config/settings.yml`                                  | yes        | Main app config under `gitskiff:`. Secrets come from ENV                                                                                                          |
-| `config/access_secret_key.yml`                         | yes        | RSA key slots, filled from the `ASK_*` variables in `.env`                                                                                                        |
 
 `bin/dev` loads `.env` through foreman. A plain `bin/rails …` loads it through dotenv. Restart `bin/dev` after editing `.env`.
 
@@ -120,14 +119,7 @@ cp config/environments/development.rb.example config/environments/development.rb
 | SMTP              | `SMTP_*`                                                                                            | Keep the defaults: `localhost:1025`, which is Mailpit, no auth                                                                                                                                                                                                                                                |
 | MinIO             | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_REGION`                            | Keep the defaults. `minioadmin` / `minioadmin` matches the root user that `Procfile.dev` starts MinIO with. Rails uses the endpoint as is; `bin/dev-go` gives the lfsd container `http://<GITSKIFF_HOST>:<port of MINIO_ENDPOINT>` instead, which git clients must reach too (presigned LFS URLs)                           |
 | Record encryption | `ACTIVE_RECORD_ENCRYPTION_*`                                                                        | **Required for webhooks**: `WebHook` encrypts `url`, `auth_secret` and `custom_headers`. Generate with `bin/rails db:encryption:init` and paste the three values. Don't change them later, or existing webhooks can't be decrypted                                                                            |
-| RSA keys          | `ASK_UUID_PUBLIC_KEY`, `ASK_GITSKIFF_PUBLIC_KEY`, `ASK_POLICY_PRIVATE_KEY`, `ASK_POLICY_PUBLIC_KEY` | Feed `config/access_secret_key.yml` for RSA-signed requests (`Auth::RsaService`). The placeholders are enough for normal development. To get real values, generate a pair (see below)                                                                                                                         |
 | Auto-generated    | `SECRET_KEY_BASE`, `GITSKIFF_INTERNAL_TOKEN`, `ACTIVE_RECORD_ENCRYPTION_*`, `SSH_GATE_STATUS_TOKEN` | Optional: any left unset in `.env` are filled by `bin/gen-secrets` from stable files under `tmp/secrets/` — the `bin/dev` / `bin/test` counterpart of `docker/secrets/init.sh`. Delete `tmp/secrets/` only if you accept invalidating whatever those keys signed or encrypted                                 |
-
-RSA key pair in the format `access_secret_key.yml` expects (Base64 of the PEM, like `Auth::RsaService#create_kes`):
-
-```shell
-bin/rails runner 'k = OpenSSL::PKey::RSA.generate(2048); puts "PRIVATE=#{Base64.strict_encode64(k.to_pem)}"; puts "PUBLIC=#{Base64.strict_encode64(k.public_key.to_pem)}"'
-```
 
 ### 4. Local directories
 

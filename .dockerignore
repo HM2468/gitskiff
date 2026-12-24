@@ -66,7 +66,6 @@ CLAUDE.md
 
 # Keys / secrets that must never enter an image
 keys/
-config/access_secret_key.yml
 config/watchdog.yml
 
 # Asset build artifacts — compiled fresh during docker build (the Tailwind

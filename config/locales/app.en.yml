@@ -390,13 +390,6 @@ en:
       new_email_blank: New email cannot be empty
       not_found: Email does not exist
       same_as_old: Emails cannot be the same
-    rsa:
-      decrypt_failed: RSA private key decryption failed
-      encrypt_failed: RSA public key encryption failed
-      key_generation_failed: RSA key generation failed
-      missing_app_key: App key is required
-      no_permission: App has no permission
-      signature_mismatch: Request signature verification failed
   cicd:
     add_binding: New job
     add_integration: Add integration
