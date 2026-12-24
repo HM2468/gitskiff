@@ -87,5 +87,5 @@ func CreateObjectPool(
 		require.NoError(tb, err)
 	}
 
-	return poolProto, filepath.Join(storage.Path, getReplicaPath(tb, ctx, conn, poolProto.GetRepository()))
+	return poolProto, filepath.Join(storage.Path, poolProto.GetRepository().GetRelativePath())
 }

@@ -242,7 +242,6 @@ help:
 build: ${GITALY_EXECUTABLES}
 
 gitaly:            GO_BUILD_TAGS = ${SERVER_BUILD_TAGS}
-praefect:          GO_BUILD_TAGS = ${SERVER_BUILD_TAGS}
 
 .PHONY: ${GITALY_EXECUTABLES}
 ${GITALY_EXECUTABLES}:
@@ -316,11 +315,6 @@ test-go: prepare-tests
 bench: TEST_OPTIONS := ${TEST_OPTIONS} -bench=. -run=^$
 bench: ${BENCHMARK_REPO} test-go
 
-.PHONY: test-with-praefect
-## Run Go tests with Praefect.
-test-with-praefect: prepare-tests
-	${Q}GITALY_TEST_WITH_PRAEFECT=YesPlease $(call run_go_tests)
-
 .PHONY: race-go
 ## Run Go tests with race detection enabled.
 race-go: TEST_OPTIONS := ${TEST_OPTIONS} -race
@@ -388,7 +382,6 @@ proto: ${PROTOC} ${PROTOC_GEN_GO} ${PROTOC_GEN_GO_GRPC}
 	@ # this part is related to the generation of sources from testing proto files
 	${PROTOC} ${SHARED_PROTOC_OPTS} -I ${SOURCE_DIR}/internal --go_out=${SOURCE_DIR}/internal --go-grpc_out=${SOURCE_DIR}/internal ${SOURCE_DIR}/internal/grpc/proxy/testdata/test.proto
 	${PROTOC} ${SHARED_PROTOC_OPTS} -I ${SOURCE_DIR}/proto -I ${SOURCE_DIR}/internal -I ${PROTOC_INSTALL_DIR}/include --go_out=${SOURCE_DIR}/internal --go-grpc_out=${SOURCE_DIR}/internal \
-		${SOURCE_DIR}/internal/praefect/mock/mock.proto \
 		${SOURCE_DIR}/internal/grpc/middleware/cache/testdata/stream.proto \
 		${SOURCE_DIR}/internal/grpc/middleware/maintenancehandler/testdata/test.proto \
 		${SOURCE_DIR}/internal/helper/chunk/testdata/test.proto \
@@ -409,11 +402,6 @@ no-changes:
 .PHONY: no-proto-changes
 no-proto-changes: | ${BUILD_DIR}
 	${Q}${GIT} diff --exit-code -- '*.pb.go'
-
-.PHONY: dump-database-schema
-## Dump the clean database schema of Praefect into a file.
-dump-database-schema: build
-	${Q}"${SOURCE_DIR}"/_support/generate-praefect-schema >"${SOURCE_DIR}"/_support/praefect-schema.sql
 
 .PHONY: upgrade-module
 upgrade-module:

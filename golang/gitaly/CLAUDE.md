@@ -7,15 +7,15 @@
 - **Version**: 15.202504.1
 - **Module path**: `gitskiff.dev/gitaly/v15`
 - **Install path**: `/opt/gitskiff/gitaly` (vs upstream `/opt/gitlab/gitaly`)
-- **Two main binaries**: `gitaly` (core server) and `praefect` (HA reverse proxy)
+- **Binaries**: `gitaly` (core server) and the helpers it spawns (`gitaly-hooks`, `gitaly-ssh`, `gitaly-gpg`, `gitaly-lfs-smudge`)
 
 ## Repository Layout
 
 ```
-cmd/                    # Binary entry points (gitaly, praefect, gitaly-hooks, gitaly-ssh, ...)
+cmd/                    # Binary entry points (gitaly, gitaly-hooks, gitaly-ssh, ...)
 proto/                  # Protobuf definitions + generated Go stubs (proto/go/gitalypb/)
 internal/
-  cli/                  # CLI entry logic
+  cli/gitaly/           # CLI entry logic
   git/                  # Core Git abstractions (CommandFactory, localrepo, catfile, gitpipe)
   gitaly/
     config/             # Config types and TOML loading
@@ -25,7 +25,6 @@ internal/
     service/setup/      # Service registration (register.go)
     storage/            # Locator and storage abstractions
     transaction/        # Transaction (voting) manager
-  praefect/             # HA reverse proxy logic + PostgreSQL datastore
   grpc/                 # gRPC infrastructure (backchannel, sidechannel, proxy, middleware)
   featureflag/          # Feature flag system (via gRPC metadata)
   structerr/            # Structured gRPC errors with typed metadata
@@ -101,43 +100,25 @@ Auth → Per-RPC concurrency limiters → OpenTracing → Maintenance guard → 
 ### Protobuf Annotations
 
 Every RPC proto method has `op_type`:
-- `ACCESSOR` — read-only, can route to any replica
-- `MUTATOR` — must go to primary (triggers replication)
-- `MAINTENANCE` — maintenance, not counted for replication
+- `ACCESSOR` — read-only
+- `MUTATOR` — writes (invalidates the disk cache)
+- `MAINTENANCE` — maintenance
 
 And `scope`: `REPOSITORY`, `STORAGE`, or `PARTITION`.
 
-These drive Praefect's routing and replication logic (parsed by `internal/grpc/protoregistry`).
+These are parsed by `internal/grpc/protoregistry` (cache invalidation, maintenance guard).
 
-### Praefect (HA Proxy)
+### No Praefect (removed)
 
-- Routes ACCESSOR RPCs to secondaries (read scaling), MUTATOR RPCs to primary
-- Two-phase commit via `reference-transaction` hooks calling back to Praefect
-- PostgreSQL datastore tracks repository generations and replication jobs
-- Reconciler detects and schedules replication of inconsistent replicas
+GitSkiff removed Praefect (Gitaly Cluster) from this fork: `cmd/praefect`, `internal/praefect/`, `internal/cli/praefect/`, `cmd/gitaly-wrapper`, the `PraefectInfoService` proto and its Go / Ruby stubs, the Praefect PostgreSQL database, the test-suite Praefect proxy (`GITALY_TEST_WITH_PRAEFECT`) and the Rails `PraefectInfoService` client. A gitaly node is protected by RAID and backups and capacity grows by adding shards — see `docs/deployment.md` "Scaling gitaly". Do not reintroduce Praefect without a new design.
 
-### Praefect Configuration & Deployment (IMPORTANT: used in production)
+What stays on purpose: the transaction-voting path (`internal/gitaly/transaction`, `internal/transaction/voting`, `internal/grpc/backchannel`, the `reference-transaction` hook in `gitaly-hooks`) is wired into every mutator; without a transaction in the request metadata it is a no-op. The proto `op_type` / `scope` annotations stay too: `internal/grpc/protoregistry` drives the cache invalidator and the maintenance guard with them. `internal/gitaly/storage` keeps the `@cluster/...` replica and pool path helpers: the object-pool path check (`storage.IsPoolRepository`) and the tests still use them.
 
-Praefect is **production-only** — local dev does not run it (`Procfile.dev` has no praefect entry; gitaly is reached directly). Never delete praefect/transaction/backchannel code because it looks unused locally.
-
-**Gitaly-side touchpoints:**
-- `scripts/praefect-entrypoint.sh` — Docker entrypoint, execs `/app/bin/praefect`
-- `config.praefect.toml.example`, `logrotate.praefect` — config template & log rotation
-- `internal/cli/praefect/`, `internal/praefect/` — binary logic (PostgreSQL datastore, replicator, coordinator, transactions)
-- `internal/praefect/replicator.go` imports `service/repository`; `internal/praefect/delete_object_pool.go` imports `service/objectpool` + `internal/git/objectpool` — these service packages must stay for the praefect build
-- Transaction voting: `internal/gitaly/transaction` (manager), `internal/transaction/voting`, `internal/grpc/backchannel` (Yamux transport), and `gitaly-hooks` (`reference-transaction` hook) are all load-bearing for HA consistency
-
-**Rails-side touchpoints (context):**
-- `ha_enabled?` / `storage_name_primary?` in `app/models/concerns/repo_git_repository.rb` — HA detected by storage name suffix `praefect-pub-gitskiff`
-- `lib/gitaly_client/praefect_info_service.rb` — `repository_replicas`, `get_repository_metadata`
-- `gitaly-servers` gRPC metadata header (remote_storage) in `lib/gitaly_client.rb` — used by cross-storage RPCs (`fetch_internal`, `create_fork`, `resolve_conflicts`, `user_rebase_remote`, ...)
-
-**gate gateway touchpoints:**
-- `docker/git-gate/http-gate.yml.tmpl` / `ssh-gate.yml.tmpl` (rendered by `docker/git-gate/entrypoint.sh`; the native copies are `golang/git-gate/config/<gate>.yml` and the `*.dev.yml.tmpl` beside it) still carry a `praefect:` block (`enabled`, `host`), but nothing reads it: git-gate has no Praefect routing (`internal/proxy/config.go` has no such field). The gate dials `<storage name>:<grpc.port>`, the storage the Rails authorization names (`GrpcAddress(result.Address, ...)` in both servers), so it reaches Praefect only when that name resolves to a Praefect host — the shipped templates leave the block disabled
+The `gitaly-servers` gRPC metadata header (remote_storage) in `lib/gitaly_client.rb` is not Praefect: cross-storage RPCs (`fetch_internal`, `create_fork`, `resolve_conflicts`, `user_rebase_remote`, ...) use it to reach another gitaly shard.
 
 ### Hook Architecture
 
-`gitaly-hooks` binary is injected as `core.hooksPath`. It connects back to Gitaly via Unix socket and invokes `HookService` RPCs. The `reference-transaction` hook participates in distributed transaction voting when Praefect is in use.
+`gitaly-hooks` binary is injected as `core.hooksPath`. It connects back to Gitaly via Unix socket and invokes `HookService` RPCs. The `reference-transaction` hook casts transaction votes only when a request carries a transaction (none do without Praefect).
 
 ## GitSkiff-Specific Changes
 
@@ -176,7 +157,7 @@ Defined as structs in `internal/featureflag/ff_*.go`. Passed via gRPC metadata h
 ## Notable Design Patterns
 
 - **GitPipe**: lazy iterator pipelines for memory-efficient streaming of large Git result sets
-- **Backchannel**: Yamux multiplexing for server→client gRPC callbacks (used by Praefect transaction voting)
+- **Backchannel**: Yamux multiplexing for server→client gRPC callbacks (transaction voting callbacks)
 - **Sidechannel**: high-bandwidth Yamux stream for bulk packfile data (`PostUploadPackWithSidechannel`)
 - **Disk cache**: response cache for ACCESSOR RPCs, invalidated on MUTATOR RPCs
 - **Tableflip**: zero-downtime binary upgrades via SIGHUP + fd transfer
@@ -208,11 +189,9 @@ Defined as structs in `internal/featureflag/ff_*.go`. Passed via gRPC metadata h
 ## Existing Documentation
 
 - `doc/DESIGN.md` — original design rationale
-- `doc/virtual_storage.md` — Praefect data model
 - `doc/hooks.md` — hook architecture
 - `doc/sidechannel.md` — Yamux sidechannel protocol
 - `doc/object_pools.md` — fork deduplication design
 - `doc/cgroups.md` — cgroup isolation configuration
 - `doc/observability.md` — logging, Prometheus, Sentry
-- `doc/design_ha.md` — high-availability design
 - `proto/README.md` — protobuf conventions and RPC annotations

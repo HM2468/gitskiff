@@ -24,13 +24,13 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service/ref"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service/remote"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service/ssh"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
 	"gitskiff.dev/gitaly/v15/internal/gitlab"
 	"gitskiff.dev/gitaly/v15/internal/grpc/backchannel"
 	"gitskiff.dev/gitaly/v15/internal/grpc/client"
 	"gitskiff.dev/gitaly/v15/internal/grpc/middleware/limithandler"
 	"gitskiff.dev/gitaly/v15/internal/helper/text"
-	"gitskiff.dev/gitaly/v15/internal/praefect/praefectutil"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
@@ -106,7 +106,7 @@ func TestCreateFork_successful(t *testing.T) {
 			if !tt.secure {
 				// Only the insecure test cases run through Praefect, so we only rewrite the path
 				// in that case.
-				replicaPath = gittest.GetReplicaPath(t, ctx, cfg, forkedRepo)
+				replicaPath = forkedRepo.GetRelativePath()
 			}
 
 			forkedRepoPath := filepath.Join(cfg.Storages[0].Path, replicaPath)
@@ -162,7 +162,7 @@ func TestCreateFork_refs(t *testing.T) {
 	storagePath, err := config.NewLocator(cfg).GetStorageByName(targetRepo.GetStorageName())
 	require.NoError(t, err)
 
-	targetRepoPath := filepath.Join(storagePath, gittest.GetReplicaPath(t, ctx, cfg, targetRepo))
+	targetRepoPath := filepath.Join(storagePath, targetRepo.GetRelativePath())
 
 	require.Equal(t,
 		[]string{
@@ -225,7 +225,7 @@ func TestCreateFork_targetExists(t *testing.T) {
 				// assign in order to ensure this repository creation conflicts even with Praefect in front of it.
 				// As the source repository created in the setup is the first one, this would get the repository
 				// ID 2.
-				RelativePath: praefectutil.DeriveReplicaPath(2),
+				RelativePath: storage.DeriveReplicaPath(2),
 				StorageName:  repo.StorageName,
 			}
 

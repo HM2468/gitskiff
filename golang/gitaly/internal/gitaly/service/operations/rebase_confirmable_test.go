@@ -200,7 +200,6 @@ func testUserRebaseConfirmableTransaction(t *testing.T, ctx context.Context) {
 	ctx, cfg, client := setupOperationsServiceWithoutRepo(
 		t, ctx,
 		// Praefect would intercept our call and inject its own transaction.
-		testserver.WithDisablePraefect(),
 		testserver.WithTransactionManager(txManager),
 	)
 	cfg.Gitlab.URL = setupAndStartGitlabServer(t, gittest.GlID, "project-1", cfg)

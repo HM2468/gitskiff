@@ -44,11 +44,6 @@ func BuildGitalySSH(tb testing.TB, cfg config.Cfg) string {
 	return buildGitalyCommand(tb, cfg, "gitaly-ssh")
 }
 
-// BuildPraefect builds the praefect command and installs it into the binary directory.
-func BuildPraefect(tb testing.TB, cfg config.Cfg) string {
-	return buildGitalyCommand(tb, cfg, "praefect")
-}
-
 // buildGitalyCommand builds an executable and places it in the correct directory depending
 // whether it is packed in the production build or not.
 func buildGitalyCommand(tb testing.TB, cfg config.Cfg, executableName string) string {

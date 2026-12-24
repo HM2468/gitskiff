@@ -102,7 +102,7 @@ In the Docker deployment, Rails, Sidekiq, Gitaly and the gates run in one
 `:2222` and `ssh-gate` on `:3002`). See [deployment.md](deployment.md).
 
 Related design notes: [why Gitaly shells out to the git CLI](gitaly_git_cli.md),
-[Gitaly HA with Praefect](gitaly_ha.md), [MCP server](mcp_server.md),
+[MCP server](mcp_server.md),
 [API design](api_design.md).
 
 For the complete push lifecycle, validation, read-only paths, bulk decisions

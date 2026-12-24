@@ -163,10 +163,6 @@ func TestRestoreRepository(t *testing.T) {
 			},
 			expectedErr: func() error {
 				errorMessage := "restore repository: repository: repository not set"
-				if testhelper.IsPraefectEnabled() {
-					errorMessage = "repository not set"
-				}
-
 				return structerr.NewInvalidArgument("%s", errorMessage)
 			}(),
 		},

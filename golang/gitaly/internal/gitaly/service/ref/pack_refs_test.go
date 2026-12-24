@@ -82,11 +82,6 @@ func testPackRefsInvalidRequest(t *testing.T, ctx context.Context) {
 
 	cfg, client := setupRefServiceWithoutRepo(t)
 
-	praefectErr := `mutator call: route repository mutator: get repository id: repository "default"/"bar" not found`
-	if featureflag.MaintenanceOperationRouting.IsEnabled(ctx) {
-		praefectErr = `routing repository maintenance: getting repository metadata: repository not found`
-	}
-
 	tests := []struct {
 		repo *gitalypb.Repository
 		err  error
@@ -95,7 +90,7 @@ func testPackRefsInvalidRequest(t *testing.T, ctx context.Context) {
 		{
 			desc: "nil repo",
 			repo: nil,
-			err:  structerr.NewInvalidArgument("%s", gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
+			err:  structerr.NewInvalidArgument("%s", "empty Repository"),
 		},
 		{
 			desc: "invalid storage name",
@@ -106,10 +101,7 @@ func testPackRefsInvalidRequest(t *testing.T, ctx context.Context) {
 			desc: "non-existing repo",
 			repo: &gitalypb.Repository{StorageName: cfg.Storages[0].Name, RelativePath: "bar"},
 			err: structerr.NewNotFound(
-				"%s", gitalyOrPraefect(
-					storage.ErrRepositoryNotFound.Error(),
-					praefectErr,
-				),
+				"%s", storage.ErrRepositoryNotFound.Error(),
 			),
 		},
 	}

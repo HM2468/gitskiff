@@ -61,7 +61,7 @@ func TestReplicateRepository(t *testing.T) {
 	testcfg.BuildGitalyHooks(t, cfg)
 	testcfg.BuildGitalySSH(t, cfg)
 
-	serverSocketPath := runRepositoryServerWithConfig(t, cfg, testserver.WithDisablePraefect())
+	serverSocketPath := runRepositoryServerWithConfig(t, cfg)
 	cfg.SocketPath = serverSocketPath
 
 	client := newRepositoryClient(t, cfg, serverSocketPath)
@@ -124,7 +124,7 @@ func TestReplicateRepositoryTransactional(t *testing.T) {
 	testcfg.BuildGitalyHooks(t, cfg)
 	testcfg.BuildGitalySSH(t, cfg)
 
-	serverSocketPath := runRepositoryServerWithConfig(t, cfg, testserver.WithDisablePraefect())
+	serverSocketPath := runRepositoryServerWithConfig(t, cfg)
 	cfg.SocketPath = serverSocketPath
 
 	sourceRepo, sourceRepoPath := gittest.CloneRepo(t, cfg, cfg.Storages[0])
@@ -329,7 +329,7 @@ func TestReplicateRepository_BadRepository(t *testing.T) {
 			testcfg.BuildGitalyHooks(t, cfg)
 			testcfg.BuildGitalySSH(t, cfg)
 
-			serverSocketPath := runRepositoryServerWithConfig(t, cfg, testserver.WithDisablePraefect())
+			serverSocketPath := runRepositoryServerWithConfig(t, cfg)
 			cfg.SocketPath = serverSocketPath
 
 			client := newRepositoryClient(t, cfg, serverSocketPath)
@@ -385,7 +385,7 @@ func TestReplicateRepository_FailedFetchInternalRemote(t *testing.T) {
 
 	// Our test setup does not allow for Praefects with multiple storages. We thus have to
 	// disable Praefect here.
-	cfg.SocketPath = runRepositoryServerWithConfig(t, cfg, testserver.WithDisablePraefect())
+	cfg.SocketPath = runRepositoryServerWithConfig(t, cfg)
 
 	targetRepo, _ := gittest.InitRepo(t, cfg, cfg.Storages[1])
 
@@ -467,7 +467,7 @@ func TestFetchInternalRemote_successful(t *testing.T) {
 	remoteAddr := testserver.RunGitalyServer(t, remoteCfg, func(srv *grpc.Server, deps *service.Dependencies) {
 		gitalypb.RegisterSSHServiceServer(srv, ssh.NewServer(deps))
 		gitalypb.RegisterRefServiceServer(srv, ref.NewServer(deps))
-	}, testserver.WithDisablePraefect())
+	})
 
 	localCfg, localRepoProto, localRepoPath := testcfg.BuildWithRepo(t)
 	localRepo := localrepo.NewTestRepo(t, localCfg, localRepoProto)
@@ -491,7 +491,7 @@ func TestFetchInternalRemote_successful(t *testing.T) {
 			referenceTransactionHookCalled++
 			return nil
 		}),
-	), testserver.WithDisablePraefect())
+	))
 
 	ctx, err := storage.InjectGitalyServers(ctx, remoteRepo.GetStorageName(), remoteAddr, remoteCfg.Auth.Token)
 	require.NoError(t, err)

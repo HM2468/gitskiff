@@ -60,21 +60,6 @@ module RepoGitRepository
     repository.expire_exists_cache
   end
 
-  def storage_name_primary?(storage_name: nil)
-    return false if storage_name.blank?
-    return true if storage_name == storages
-
-    metadata = repository.metadata rescue nil
-    return false if metadata.blank?
-    return false if metadata.primary.blank?
-
-    metadata.primary == storage_name
-  end
-
-  def ha_enabled?
-    storages.end_with?('praefect-pub-gitskiff')
-  end
-
   def legacy_storages
     namespace.address
   end

@@ -339,7 +339,7 @@ func TestFindCommitWithCache(t *testing.T) {
 	// get a list of revisions
 
 	gitCmdFactory := gittest.NewCommandFactory(t, cfg)
-	logCmd, err := gitCmdFactory.New(ctx, gittest.RewrittenRepository(t, ctx, cfg, repo),
+	logCmd, err := gitCmdFactory.New(ctx, repo,
 		gitcmd.Command{Name: "log", Flags: []gitcmd.Option{gitcmd.Flag{Name: "--format=format:%H"}}},
 		gitcmd.WithSetupStdout())
 	require.NoError(t, err)

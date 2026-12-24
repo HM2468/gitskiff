@@ -143,11 +143,6 @@ func testOptimizeRepositoryValidation(t *testing.T, ctx context.Context) {
 
 	_, repo, _, client := setupRepositoryService(ctx, t)
 
-	praefectErr := `mutator call: route repository mutator: get repository id: repository "default"/"path/not/exist" not found`
-	if featureflag.MaintenanceOperationRouting.IsEnabled(ctx) {
-		praefectErr = `routing repository maintenance: getting repository metadata: repository not found`
-	}
-
 	testCases := []struct {
 		desc string
 		repo *gitalypb.Repository
@@ -156,7 +151,7 @@ func testOptimizeRepositoryValidation(t *testing.T, ctx context.Context) {
 		{
 			desc: "empty repository",
 			repo: nil,
-			exp:  structerr.NewInvalidArgument("%s", gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
+			exp:  structerr.NewInvalidArgument("%s", "empty Repository"),
 		},
 		{
 			desc: "invalid repository storage",
@@ -167,10 +162,7 @@ func testOptimizeRepositoryValidation(t *testing.T, ctx context.Context) {
 			desc: "invalid repository path",
 			repo: &gitalypb.Repository{StorageName: repo.GetStorageName(), RelativePath: "path/not/exist"},
 			exp: structerr.NewNotFound(
-				"%s", gitalyOrPraefect(
-					storage.ErrRepositoryNotFound.Error(),
-					praefectErr,
-				),
+				"%s", storage.ErrRepositoryNotFound.Error(),
 			),
 		},
 	}

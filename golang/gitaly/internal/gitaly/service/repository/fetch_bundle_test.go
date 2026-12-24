@@ -81,7 +81,7 @@ func TestServer_FetchBundle_transaction(t *testing.T) {
 	addr := testserver.RunGitalyServer(t, cfg, func(srv *grpc.Server, deps *service.Dependencies) {
 		gitalypb.RegisterRepositoryServiceServer(srv, NewServer(deps))
 		gitalypb.RegisterHookServiceServer(srv, hook.NewServer(deps))
-	}, testserver.WithHookManager(hookManager), testserver.WithDisablePraefect())
+	}, testserver.WithHookManager(hookManager))
 
 	client := newRepositoryClient(t, cfg, addr)
 

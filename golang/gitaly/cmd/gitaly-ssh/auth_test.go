@@ -38,7 +38,7 @@ func TestConnectivity(t *testing.T) {
 
 	runGitaly := func(t testing.TB, cfg config.Cfg) string {
 		t.Helper()
-		return testserver.RunGitalyServer(t, cfg, setup.RegisterAll, testserver.WithDisablePraefect())
+		return testserver.RunGitalyServer(t, cfg, setup.RegisterAll)
 	}
 
 	testCases := []struct {

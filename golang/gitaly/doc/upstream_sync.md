@@ -664,6 +664,6 @@ version-sized batches starting at v15.1.
 
 This document supersedes the dated pre-port audit and port ledger; their history
 remains in Git and the source Joplin note. The
-[Git CLI design](../../../docs/gitaly_git_cli.md) and
-[Praefect HA design](../../../docs/gitaly_ha.md) cover separate subjects and
-remain applicable.
+[Git CLI design](../../../docs/gitaly_git_cli.md) covers a separate subject and
+remains applicable. Praefect (Gitaly Cluster) has been removed from the fork, so
+upstream Praefect changes are not applicable.

@@ -34,11 +34,7 @@ func testPruneUnreachableObjects(t *testing.T, ctx context.Context) {
 
 	t.Run("missing repository", func(t *testing.T) {
 		_, err := client.PruneUnreachableObjects(ctx, &gitalypb.PruneUnreachableObjectsRequest{})
-		if testhelper.IsPraefectEnabled() {
-			testhelper.RequireGrpcError(t, structerr.NewInvalidArgument("repo scoped: empty Repository"), err)
-		} else {
-			testhelper.RequireGrpcError(t, structerr.NewInvalidArgument("missing repository"), err)
-		}
+		testhelper.RequireGrpcError(t, structerr.NewInvalidArgument("missing repository"), err)
 	})
 
 	t.Run("relative path points to removed repository", func(t *testing.T) {

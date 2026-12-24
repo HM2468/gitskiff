@@ -25,7 +25,7 @@ func TestGitalyServerInfo(t *testing.T) {
 
 	cfg.Storages = append(cfg.Storages, config.Storage{Name: "broken", Path: "/does/not/exist"})
 
-	addr := runServer(t, cfg, testserver.WithDisablePraefect())
+	addr := runServer(t, cfg)
 
 	client := newServerClient(t, addr)
 	ctx := testhelper.Context(t)

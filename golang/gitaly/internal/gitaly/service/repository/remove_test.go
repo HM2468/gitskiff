@@ -9,7 +9,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
-	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
@@ -54,7 +53,7 @@ func TestRemoveRepository_locking(t *testing.T) {
 	ctx := testhelper.Context(t)
 
 	// Praefect does not acquire a lock on repository deletion so disable the test case for Praefect.
-	_, repo, repoPath, client := setupRepositoryService(ctx, t, testserver.WithDisablePraefect())
+	_, repo, repoPath, client := setupRepositoryService(ctx, t)
 
 	// Simulate a concurrent RPC holding the repository lock.
 	lockPath := repoPath + ".lock"

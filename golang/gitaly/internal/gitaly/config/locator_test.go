@@ -1,7 +1,6 @@
 package config_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -26,10 +25,7 @@ func TestConfigLocator_ValidateRepository(t *testing.T) {
 	cfg.SocketPath = testserver.RunGitalyServer(t, cfg, setup.RegisterAll)
 	locator := config.NewLocator(cfg)
 
-	repo, repoPath := gittest.CreateRepository(t, ctx, cfg)
-	if testhelper.IsPraefectEnabled() {
-		repo.RelativePath = strings.TrimPrefix(repoPath, cfg.Storages[0].Path)
-	}
+	repo, _ := gittest.CreateRepository(t, ctx, cfg)
 
 	for _, tc := range []struct {
 		desc   string

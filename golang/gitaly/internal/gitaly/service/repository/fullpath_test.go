@@ -72,10 +72,6 @@ func TestSetFullPath(t *testing.T) {
 		require.Nil(t, response)
 
 		expectedErr := "rpc error: code = NotFound desc = setting config: repository not found"
-		if testhelper.IsPraefectEnabled() {
-			expectedErr = `rpc error: code = NotFound desc = mutator call: route repository mutator: get repository id: repository "default"/"/path/to/repo.git" not found`
-		}
-
 		require.EqualError(t, err, expectedErr)
 	})
 

@@ -51,15 +51,14 @@ x-config:
     # libpq sslmode: disable / require / verify-full; managed databases
     # usually need require
     sslmode: &db_sslmode require
-    # Rails and git-lfs databases; Praefect (gitaly HA, not deployed) uses
-    # the third. The tables come from each component's own migrations.
+    # Rails and git-lfs databases. The tables come from each component's
+    # own migrations.
     # The Rails name matches config/database.yml's production default
     # (gitskiff_prod). Stacks created before the rename may still run on
     # gitskiff_rails — keep your git-ignored config.yml value, or rename:
     #   ALTER DATABASE gitskiff_rails RENAME TO gitskiff_prod;
     name: &db_name gitskiff_prod
     lfs_name: &lfs_db_name gitskiff_lfs
-    praefect_name: &praefect_db_name gitskiff_praefect
 
   redis:
     # Customer Redis: Rails uses DB 0, lfsd DB 1. REDIS_PASSWORD is in .env.
@@ -128,7 +127,6 @@ services:
       # Read by postgres/init.sh
       DB_NAME: *db_name
       LFS_DB_NAME: *lfs_db_name
-      PRAEFECT_DB_NAME: *praefect_db_name
 
   minio:
     environment:

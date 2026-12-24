@@ -1002,10 +1002,6 @@ module GitObject
         self, our_commit_oid, their_commit_oid, our_label:, their_label:)
     end
 
-    def praefect_info_client
-      @praefect_info_client ||= GitalyClient::PraefectInfoService.new(self)
-    end
-
     def branch_names_contains_sha(sha)
       gitaly_ref_client.branch_names_contains_sha(sha)
     end
@@ -1073,18 +1069,6 @@ module GitObject
       gitaly_repository_client.calculate_checksum
     rescue GRPC::NotFound
       raise NoRepository # Guard against data races.
-    end
-
-    def replicas
-      wrapped_gitaly_errors do
-        praefect_info_client.replicas
-      end
-    end
-
-    def metadata
-      wrapped_gitaly_errors do
-        praefect_info_client.metadata
-      end
     end
 
     def force_push?(oldrev, newrev)

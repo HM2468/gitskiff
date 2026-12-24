@@ -158,11 +158,6 @@ func TestNewProtoRegistry_IsInterceptedMethod(t *testing.T) {
 			"ServerInfo",
 			"DiskStatistics",
 		},
-		"PraefectInfoService": {
-			"RepositoryReplicas",
-			"DatalossCheck",
-			"SetAuthoritativeStorage",
-		},
 		"RefTransaction": {
 			"VoteTransaction",
 			"StopTransaction",

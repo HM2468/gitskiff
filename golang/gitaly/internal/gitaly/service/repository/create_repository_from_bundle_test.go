@@ -14,10 +14,10 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
 	"gitskiff.dev/gitaly/v15/internal/grpc/metadata"
 	"gitskiff.dev/gitaly/v15/internal/helper/text"
-	"gitskiff.dev/gitaly/v15/internal/praefect/praefectutil"
 	"gitskiff.dev/gitaly/v15/internal/tempdir"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
@@ -81,7 +81,7 @@ func TestCreateRepositoryFromBundle_successful(t *testing.T) {
 	require.NoError(t, err)
 
 	importedRepo := localrepo.NewTestRepo(t, cfg, importedRepoProto)
-	importedRepoPath, err := locator.GetPath(gittest.RewrittenRepository(t, ctx, cfg, importedRepoProto))
+	importedRepoPath, err := locator.GetPath(importedRepoProto)
 	require.NoError(t, err)
 	defer func() { require.NoError(t, os.RemoveAll(importedRepoPath)) }()
 
@@ -228,7 +228,7 @@ func TestCreateRepositoryFromBundle_existingRepository(t *testing.T) {
 	// we'll use the next replica path Praefect will assign in order to ensure this repository creation conflicts even
 	// with Praefect in front of it.
 	repo, _ := gittest.CloneRepo(t, cfg, cfg.Storages[0], gittest.CloneRepoOpts{
-		RelativePath: praefectutil.DeriveReplicaPath(1),
+		RelativePath: storage.DeriveReplicaPath(1),
 	})
 
 	stream, err := client.CreateRepositoryFromBundle(ctx)

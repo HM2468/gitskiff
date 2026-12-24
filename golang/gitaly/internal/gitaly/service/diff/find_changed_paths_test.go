@@ -9,7 +9,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
-	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
@@ -149,7 +148,7 @@ func TestFindChangedPathsRequest_initialCommit(t *testing.T) {
 
 func TestFindChangedPathsRequest_failing(t *testing.T) {
 	ctx := testhelper.Context(t)
-	cfg, repo, _, client := setupDiffService(ctx, t, testserver.WithDisablePraefect())
+	cfg, repo, _, client := setupDiffService(ctx, t)
 
 	tests := []struct {
 		desc    string

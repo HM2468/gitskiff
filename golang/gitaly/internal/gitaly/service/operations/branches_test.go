@@ -126,7 +126,7 @@ func TestUserCreateBranchWithTransaction(t *testing.T) {
 		gitalypb.RegisterHookServiceServer(srv, hook.NewServer(deps))
 		// Praefect proxy execution disabled as praefect runs only on the UNIX socket, but
 		// the test requires a TCP listening address.
-	}, testserver.WithDisablePraefect())
+	})
 
 	testcases := []struct {
 		desc    string

@@ -57,10 +57,6 @@ func TestManager_Create(t *testing.T) {
 		{
 			desc: "Local manager",
 			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator) *backup.Manager {
-				if testhelper.IsPraefectEnabled() {
-					tb.Skip("local backup manager expects to operate on the local filesystem so cannot operate through praefect")
-				}
-
 				storageLocator := config.NewLocator(cfg)
 				gitCmdFactory := gittest.NewCommandFactory(tb, cfg)
 				catfileCache := catfile.NewCache(cfg)
@@ -296,10 +292,6 @@ func TestManager_Create_incremental(t *testing.T) {
 		{
 			desc: "Local manager",
 			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator) *backup.Manager {
-				if testhelper.IsPraefectEnabled() {
-					tb.Skip("local backup manager expects to operate on the local filesystem so cannot operate through praefect")
-				}
-
 				storageLocator := config.NewLocator(cfg)
 				gitCmdFactory := gittest.NewCommandFactory(tb, cfg)
 				catfileCache := catfile.NewCache(cfg)
@@ -438,10 +430,6 @@ func TestManager_Restore_latest(t *testing.T) {
 		{
 			desc: "Local manager",
 			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator, logger log.Logger) *backup.Manager {
-				if testhelper.IsPraefectEnabled() {
-					tb.Skip("local backup manager expects to operate on the local filesystem so cannot operate through praefect")
-				}
-
 				storageLocator := config.NewLocator(cfg)
 				gitCmdFactory := gittest.NewCommandFactory(tb, cfg)
 				catfileCache := catfile.NewCache(cfg)
@@ -789,7 +777,7 @@ custom_hooks_path = '%[2]s/%[3]s/002.custom_hooks.tar'
 						// Restore has to use the rewritten path as the relative path due to the test creating
 						// the repository through Praefect. In order to get to the correct disk paths, we need
 						// to get the replica path of the rewritten repository.
-						repoPath := filepath.Join(cfg.Storages[0].Path, gittest.GetReplicaPath(t, ctx, cfg, repo))
+						repoPath := filepath.Join(cfg.Storages[0].Path, repo.GetRelativePath())
 						for _, p := range tc.expectedPaths {
 							require.FileExists(t, filepath.Join(repoPath, p))
 						}
@@ -827,10 +815,6 @@ func TestManager_Restore_specific(t *testing.T) {
 		{
 			desc: "Local manager",
 			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator, logger log.Logger) *backup.Manager {
-				if testhelper.IsPraefectEnabled() {
-					tb.Skip("local backup manager expects to operate on the local filesystem so cannot operate through praefect")
-				}
-
 				storageLocator := config.NewLocator(cfg)
 				gitCmdFactory := gittest.NewCommandFactory(tb, cfg)
 				catfileCache := catfile.NewCache(cfg)
@@ -1083,7 +1067,7 @@ custom_hooks_path = 'custom_hooks.tar'
 						// Restore has to use the rewritten path as the relative path due to the test creating
 						// the repository through Praefect. In order to get to the correct disk paths, we need
 						// to get the replica path of the rewritten repository.
-						repoPath := filepath.Join(cfg.Storages[0].Path, gittest.GetReplicaPath(t, ctx, cfg, repo))
+						repoPath := filepath.Join(cfg.Storages[0].Path, repo.GetRelativePath())
 
 						for _, p := range tc.expectedPaths {
 							require.FileExists(t, filepath.Join(repoPath, p))
@@ -1091,7 +1075,7 @@ custom_hooks_path = 'custom_hooks.tar'
 					}
 
 					if len(tc.expectedHeadReference) > 0 {
-						repoPath := filepath.Join(cfg.Storages[0].Path, gittest.GetReplicaPath(t, ctx, cfg, repo))
+						repoPath := filepath.Join(cfg.Storages[0].Path, repo.GetRelativePath())
 
 						ref := gittest.GetSymbolicRef(t, cfg, repoPath, "HEAD")
 						require.Equal(t, tc.expectedHeadReference, git.ReferenceName(ref.Target))

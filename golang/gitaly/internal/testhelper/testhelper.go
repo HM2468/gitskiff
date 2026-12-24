@@ -43,20 +43,6 @@ const (
 	DefaultStorageName = "default"
 )
 
-// IsPraefectEnabled returns whether this testing run is done with Praefect in front of the Gitaly.
-func IsPraefectEnabled() bool {
-	_, enabled := os.LookupEnv("GITALY_TEST_WITH_PRAEFECT")
-	return enabled
-}
-
-// SkipWithPraefect skips the test if it is being executed with Praefect in front
-// of the Gitaly.
-func SkipWithPraefect(t testing.TB, reason string) {
-	if IsPraefectEnabled() {
-		t.Skipf(reason)
-	}
-}
-
 // MustReadFile returns the content of a file or fails at once.
 func MustReadFile(t testing.TB, filename string) []byte {
 	t.Helper()
@@ -425,15 +411,6 @@ func GenerateCerts(t *testing.T) (string, string) {
 	)
 
 	return certFile.Name(), keyFile.Name()
-}
-
-// GitalyOrPraefect returns either the Gitaly- or Praefect-specific object depending on whether
-// tests are running with Praefect as a proxy or not.
-func GitalyOrPraefect[Type any](gitaly, praefect Type) Type {
-	if IsPraefectEnabled() {
-		return praefect
-	}
-	return gitaly
 }
 
 // pkgPath is used to determine the package path using reflection.

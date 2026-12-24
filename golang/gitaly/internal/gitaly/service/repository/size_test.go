@@ -126,7 +126,7 @@ func testGetObjectDirectorySizeQuarantine(t *testing.T, ctx context.Context) {
 			Seed: gittest.SeedGitLabTest,
 		})
 
-		quarantine, err := quarantine.New(ctx, gittest.RewrittenRepository(t, ctx, cfg, repo), locator)
+		quarantine, err := quarantine.New(ctx, repo, locator)
 		require.NoError(t, err)
 
 		// quarantine.New in Gitaly would receive an already rewritten repository. Gitaly would then calculate
@@ -153,13 +153,13 @@ func testGetObjectDirectorySizeQuarantine(t *testing.T, ctx context.Context) {
 		repo1, _ := gittest.CreateRepository(t, ctx, cfg, gittest.CreateRepositoryConfig{
 			Seed: gittest.SeedGitLabTest,
 		})
-		quarantine1, err := quarantine.New(ctx, gittest.RewrittenRepository(t, ctx, cfg, repo1), locator)
+		quarantine1, err := quarantine.New(ctx, repo1, locator)
 		require.NoError(t, err)
 
 		repo2, _ := gittest.CreateRepository(t, ctx, cfg, gittest.CreateRepositoryConfig{
 			Seed: gittest.SeedGitLabTest,
 		})
-		quarantine2, err := quarantine.New(ctx, gittest.RewrittenRepository(t, ctx, cfg, repo2), locator)
+		quarantine2, err := quarantine.New(ctx, repo2, locator)
 		require.NoError(t, err)
 
 		// We swap out the the object directories of both quarantines. So while both are

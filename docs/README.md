@@ -18,7 +18,7 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
 - [System administration](system_administration.md) — the `/admin` dashboard,
   access requirements, and available panels.
 - [Hardware Requirements](hardware.md) — minimum and recommended sizing,
-  measured memory footprint, scaling with Praefect.
+  measured memory footprint.
 - [Frontend assets in the Docker runtime](../docker/frontend-assets.md) —
   how CSS, fonts and JavaScript are compiled once into the `rails` and
   `gateway` images, and the static error pages nginx serves.
@@ -99,8 +99,6 @@ comments. The design decisions live in the documents above.
 
 - [Gitaly and the git CLI](gitaly_git_cli.md) — why Gitaly shells out to
   the git CLI instead of linking libgit2.
-- [Gitaly HA with Praefect](gitaly_ha.md) — HA topology, transactional
-  voting, replication.
 - [Upstream synchronization](../golang/gitaly/doc/upstream_sync.md) — the
   ledger of ported upstream Gitaly changes and their verification (lives in
   the fork's own `doc/` directory).

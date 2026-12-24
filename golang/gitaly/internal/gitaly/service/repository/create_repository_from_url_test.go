@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
-	"gitskiff.dev/gitaly/v15/internal/praefect/praefectutil"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
@@ -48,7 +48,7 @@ func TestCreateRepositoryFromURL_successful(t *testing.T) {
 	_, err := client.CreateRepositoryFromURL(ctx, req)
 	require.NoError(t, err)
 
-	importedRepoPath := filepath.Join(cfg.Storages[0].Path, gittest.GetReplicaPath(t, ctx, cfg, importedRepo))
+	importedRepoPath := filepath.Join(cfg.Storages[0].Path, importedRepo.GetRelativePath())
 
 	gittest.Exec(t, cfg, "-C", importedRepoPath, "fsck")
 
@@ -91,7 +91,7 @@ func TestCreateRepositoryFromURL_successfulWithOptionalParameters(t *testing.T) 
 	_, err := client.CreateRepositoryFromURL(ctx, req)
 	require.NoError(t, err)
 
-	importedRepoPath := filepath.Join(cfg.Storages[0].Path, gittest.GetReplicaPath(t, ctx, cfg, importedRepo))
+	importedRepoPath := filepath.Join(cfg.Storages[0].Path, importedRepo.GetRelativePath())
 
 	gittest.Exec(t, cfg, "-C", importedRepoPath, "fsck")
 
@@ -129,7 +129,7 @@ func TestCreateRepositoryFromURL_existingTarget(t *testing.T) {
 			cfg, client := setupRepositoryServiceWithoutRepo(t)
 
 			importedRepo := &gitalypb.Repository{
-				RelativePath: praefectutil.DeriveReplicaPath(1),
+				RelativePath: storage.DeriveReplicaPath(1),
 				StorageName:  cfg.Storages[0].Name,
 			}
 			importedRepoPath := filepath.Join(cfg.Storages[0].Path, importedRepo.GetRelativePath())

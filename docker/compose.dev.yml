@@ -98,7 +98,6 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-gitskiff-dev}
       DB_NAME: gitskiff_dev
       LFS_DB_NAME: gitskiff_lfs
-      PRAEFECT_DB_NAME: gitskiff_praefect
     volumes:
       - ${DATA_DIR}/postgres18:/var/lib/postgresql
       - ./postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro

@@ -283,7 +283,7 @@ func TestListAllBlobs(t *testing.T) {
 	ctx := testhelper.Context(t)
 	cfg, repo, _, client := setup(ctx, t)
 
-	quarantine, err := quarantine.New(ctx, gittest.RewrittenRepository(t, ctx, cfg, repo), config.NewLocator(cfg))
+	quarantine, err := quarantine.New(ctx, repo, config.NewLocator(cfg))
 	require.NoError(t, err)
 
 	// quarantine.New in Gitaly would receive an already rewritten repository. Gitaly would then calculate

@@ -80,13 +80,7 @@ func TestFailedUploadArchiveRequestDueToValidationError(t *testing.T) {
 		{
 			Desc: "Data exists on first request",
 			Req:  &gitalypb.SSHUploadArchiveRequest{Repository: &gitalypb.Repository{StorageName: cfg.Storages[0].Name, RelativePath: "path/to/repo"}, Stdin: []byte("Fail")},
-			Code: func() codes.Code {
-				if testhelper.IsPraefectEnabled() {
-					return codes.NotFound
-				}
-
-				return codes.InvalidArgument
-			}(),
+			Code: codes.InvalidArgument,
 		},
 	}
 

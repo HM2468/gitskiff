@@ -18,14 +18,10 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git"
 	"gitskiff.dev/gitaly/v15/internal/git/catfile"
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
-	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/helper/perm"
 	"gitskiff.dev/gitaly/v15/internal/log"
-	"gitskiff.dev/gitaly/v15/internal/testhelper"
-	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
-	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 // Repo represents a local Git repository.
@@ -77,15 +73,6 @@ func New(logger log.Logger, locator storage.Locator, gitCmdFactory gitcmd.Comman
 // dependencies ad-hoc from the given config.
 func NewTestRepo(t testing.TB, cfg config.Cfg, repo storage.Repository, factoryOpts ...gitcmd.ExecCommandFactoryOption) *Repo {
 	t.Helper()
-
-	if cfg.SocketPath != testcfg.UnconfiguredSocketPath {
-		repo = gittest.RewrittenRepository(t, testhelper.Context(t), cfg, &gitalypb.Repository{
-			StorageName:                   repo.GetStorageName(),
-			RelativePath:                  repo.GetRelativePath(),
-			GitObjectDirectory:            repo.GetGitObjectDirectory(),
-			GitAlternateObjectDirectories: repo.GetGitAlternateObjectDirectories(),
-		})
-	}
 
 	//nolint:forbidigo // We can't use the testhelper package here given that this is production code, so we can't
 	//use `teshelper.NewDiscardingLogEntry()`.

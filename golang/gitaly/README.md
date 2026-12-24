@@ -38,9 +38,9 @@ requirements under [Installation](#installation) and the link under
 
 ### Running in GitSkiff
 
-- **`bin/dev`** runs this fork as the `gitskiff/gitaly:dev` image (`docker/Dockerfile.gitaly`, built by `bin/dev-go build gitaly`), which builds gitaly and [git-hook](../git-hook/README.md) together — both need the git CLI — with the executables `gitaly`, `praefect`, `gitaly-hooks`, `gitaly-ssh`, `gitaly-gpg` and `gitaly-lfs-smudge`, installed under `/opt/gitskiff/gitaly`; the image takes git from Debian trixie (2.47) instead of building the bundled one. `docker/gitaly/entrypoint.sh` renders `gitaly.toml` from [`gitaly.toml.tmpl`](gitaly.toml.tmpl) on every start, so a Go change needs `bin/dev-go build gitaly` and a restart of `bin/dev`. See [docs/development.md](../../docs/development.md#5-go-services).
+- **`bin/dev`** runs this fork as the `gitskiff/gitaly:dev` image (`docker/Dockerfile.gitaly`, built by `bin/dev-go build gitaly`), which builds gitaly and [git-hook](../git-hook/README.md) together — both need the git CLI — with the executables `gitaly`, `gitaly-hooks`, `gitaly-ssh`, `gitaly-gpg` and `gitaly-lfs-smudge`, installed under `/opt/gitskiff/gitaly`; the image takes git from Debian trixie (2.47) instead of building the bundled one. `docker/gitaly/entrypoint.sh` renders `gitaly.toml` from [`gitaly.toml.tmpl`](gitaly.toml.tmpl) on every start, so a Go change needs `bin/dev-go build gitaly` and a restart of `bin/dev`. See [docs/development.md](../../docs/development.md#5-go-services).
 - **`bin/test`** builds the binaries natively (`golang/build-all.sh gitaly`) and starts gitaly from `Procfile.test` with the same template. See [docs/testing.md](../../docs/testing.md).
-- **A deployment** runs the same image as the `gitaly` service of `docker/compose.yml`; the `praefect` binary in it is for the multi-host HA topology, which the single-host compose stack does not set up ([Gitaly HA](../../docs/gitaly_ha.md)). See [docs/deployment.md](../../docs/deployment.md).
+- **A deployment** runs the same image as the `gitaly` service of `docker/compose.yml`. This fork has no Praefect: a node is protected by RAID and backups, and capacity grows by adding shards ([Scaling gitaly](../../docs/deployment.md#scaling-gitaly)). See [docs/deployment.md](../../docs/deployment.md).
 
 Why Gitaly shells out to the git CLI instead of libgit2 (the gitaly-ruby removal above): [Gitaly and the git CLI](../../docs/gitaly_git_cli.md); the ported upstream changes are listed in [doc/upstream_sync.md](doc/upstream_sync.md).
 
@@ -99,10 +99,7 @@ and design of Gitaly, including a list of known Gitaly consumers.
 
 ## High Availability
 
-Gitaly offers a High Availability solution known as Gitaly Cluster ([product documentation](https://docs.gitlab.com/ee/administration/gitaly/)).
-
-- In its current iteration, client traffic goes through [Praefect](https://docs.gitlab.com/ee/administration/gitaly/praefect.html), which then replicates data to multiple Gitaly servers, and stores state in a PostgreSQL database (see [Design](#design) above).
-- We are working on a new distributed replication solution referred to as Raft, notably removing the need for Praefect and its database, and offering stricter consistency guarantees. See this [epic](https://gitlab.com/groups/gitlab-org/-/epics/8903) for details on the new design and its progress.
+Upstream Gitaly offers a High Availability solution known as Gitaly Cluster ([product documentation](https://docs.gitlab.com/ee/administration/gitaly/)). GitSkiff removed it from this fork (the Praefect proxy, its PostgreSQL database and its tooling): see [Scaling gitaly](../../docs/deployment.md#scaling-gitaly) for how a GitSkiff node is protected and scaled.
 
 ## Further reading
 

@@ -12,7 +12,6 @@ The reference guide is documented in <https://docs.gitlab.com/ee/administration/
 
 ## Developing Gitaly
 
-- Praefect uses SQL. To create a new SQL migration see [sql_migrations.md](sql_migrations.md)
 - For Gitaly hooks documentation, see [Gitaly hooks documentation](hooks.md)
 - To configure an environment for developing Gitaly on Kubernetes, see the
   [Gitaly on GKE Template](https://gitlab.com/gitlab-com/infra-standards/project-templates/gitaly-on-gke-template) repository.
@@ -22,9 +21,10 @@ The reference guide is documented in <https://docs.gitlab.com/ee/administration/
 ## Gitaly Cluster
 
 Gitaly does not replicate any data. If a Gitaly server goes down, any of its
-clients can't read or write to the repositories stored on that server. This
-means that Gitaly is not highly available. How this will be solved is described
-[in the HA design document](design_ha.md)
+clients can't read or write to the repositories stored on that server. This fork
+has no Praefect (Gitaly Cluster); see
+[Scaling gitaly](../../../docs/deployment.md#scaling-gitaly) for how a node is
+protected and scaled.
 
 ## Technical explanations
 

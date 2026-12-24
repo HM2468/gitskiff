@@ -3,7 +3,7 @@
 # which git receive-pack runs as gitaly's custom hooks. Both projects are
 # built here because they need git (and git-hook a static libgit2).
 #
-#   /opt/gitskiff/gitaly/bin       gitaly, praefect, gitaly-hooks, ... (bin_dir)
+#   /opt/gitskiff/gitaly/bin       gitaly, gitaly-hooks, ... (bin_dir)
 #   /opt/gitskiff/gitaly/logs      gitaly logs
 #   /opt/gitskiff/git-hook         bin/, <hook>.d/ symlinks, config/, templates/, logs/
 #   /home/git/repositories         storage path (mount a volume)
@@ -38,17 +38,16 @@ COPY golang/common common
 FROM base AS build-gitaly
 ARG GITSKIFF_REVISION=unknown
 COPY golang/gitaly gitaly
-# Only the executables the server runs: gitaly and praefect, plus the helpers
-# gitaly spawns from bin_dir (gitaly-hooks: git hooks, gitaly-ssh: fetches
-# between storages, gitaly-gpg: commit signing, gitaly-lfs-smudge: archives).
-# gitaly-backup / -blackbox / -debug / -wrapper are operator tools, not built.
+# The gitaly server plus the helpers it spawns from bin_dir (gitaly-hooks:
+# git hooks, gitaly-ssh: fetches between storages, gitaly-gpg: commit
+# signing, gitaly-lfs-smudge: archives).
 # Installed stripped (install -s): the DWARF data and symbol table are ~30% of
 # each binary; Go stack traces come from pclntab and keep names and lines.
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/root/go/pkg/mod \
     set -eux; \
     make -C gitaly build GITALY_COMMITID=${GITSKIFF_REVISION} \
-      GITALY_EXECUTABLES="gitaly praefect gitaly-hooks gitaly-ssh gitaly-gpg gitaly-lfs-smudge"; \
+      GITALY_EXECUTABLES="gitaly gitaly-hooks gitaly-ssh gitaly-gpg gitaly-lfs-smudge"; \
     mkdir -p /out/bin; \
     find gitaly/_build/bin -maxdepth 1 -type f -perm -u+x -exec install -s {} /out/bin/ \; ; \
     cp gitaly/gitaly.toml.tmpl /out/

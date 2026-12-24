@@ -69,7 +69,7 @@ makes that safe for an AI agent is part of the project:
 | Push policies           | pushguard: protected and read-only refs, commit, path and large-object rules | protected branches, rulesets | protected branches | push rules in paid tiers |
 | Custom roles            | six-tier access scale, custom team roles | five repository roles; custom in Enterprise | fixed roles | custom roles in Ultimate |
 | AI agent access         | built-in MCP server, OAuth 2.1 resource server | official MCP server | separate MCP project | newer, tier-dependent |
-| Repository storage      | Gitaly, HA with Praefect | managed hosting | local disk, single process | Gitaly, HA with Praefect |
+| Repository storage      | Gitaly, sharded nodes on RAID with backups | managed hosting | local disk, single process | Gitaly, HA with Praefect |
 | CI/CD | signed webhook triggers, required-check merge gates; executors are your own hardware, no minute metering | Actions: monthly free minutes for private repos, metered beyond; self-hosted runners possible | Actions | built-in pipelines and runners |
 | Package registry | — | Packages | packages | built in |
 | Footprint               | ~4 GB minimum ([hardware](docs/hardware.md)) | — (hosted) | lightest: one binary | heaviest |
@@ -263,8 +263,8 @@ outgrow a hosted plan's LFS quota and free build minutes. Ticket types,
 fields, states and team templates adapt to each team's own workflow.
 
 There is no built-in limit on the number of users or teams: the stateless
-Rails, Sidekiq and Go services scale out horizontally, and Gitaly scales with
-Praefect ([Gitaly HA](docs/gitaly_ha.md)), so the capacity of an instance —
+Rails, Sidekiq and Go services scale out horizontally, and Gitaly scales by
+adding shards ([Scaling gitaly](docs/deployment.md#scaling-gitaly)), so the capacity of an instance —
 from a single team to thousands of concurrent users — is set by the hardware
 it runs on ([hardware requirements](docs/hardware.md)).
 

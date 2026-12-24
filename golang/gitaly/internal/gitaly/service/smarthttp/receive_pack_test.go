@@ -93,7 +93,7 @@ func testSuccessfulReceivePackRequest(t *testing.T) {
 
 	// Compare the repository up front so that we can use require.Equal for
 	// the remaining values.
-	testhelper.ProtoEqual(t, gittest.RewrittenRepository(t, ctx, cfg, repo), payload.Repo)
+	testhelper.ProtoEqual(t, repo, payload.Repo)
 	payload.Repo = nil
 
 	// If running tests with Praefect, then the transaction would be set, but we have no way of
@@ -386,13 +386,7 @@ func TestFailedReceivePackRequestDueToValidationError(t *testing.T) {
 				},
 				GlId: "",
 			},
-			code: func() codes.Code {
-				if testhelper.IsPraefectEnabled() {
-					return codes.NotFound
-				}
-
-				return codes.InvalidArgument
-			}(),
+			code: codes.InvalidArgument,
 		},
 		{
 			desc: "Data exists on first request",
@@ -404,13 +398,7 @@ func TestFailedReceivePackRequestDueToValidationError(t *testing.T) {
 				GlId: "user-123",
 				Data: []byte("Fail"),
 			},
-			code: func() codes.Code {
-				if testhelper.IsPraefectEnabled() {
-					return codes.NotFound
-				}
-
-				return codes.InvalidArgument
-			}(),
+			code: codes.InvalidArgument,
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
@@ -751,7 +739,7 @@ func TestPostReceiveWithReferenceTransactionHook(t *testing.T) {
 	addr := testserver.RunGitalyServer(t, cfg, func(srv *grpc.Server, deps *service.Dependencies) {
 		gitalypb.RegisterSmartHTTPServiceServer(srv, NewServer(deps))
 		gitalypb.RegisterHookServiceServer(srv, hook.NewServer(deps))
-	}, testserver.WithDisablePraefect())
+	})
 	ctx := testhelper.Context(t)
 
 	ctx, err := txinfo.InjectTransaction(ctx, 1234, "primary", true)

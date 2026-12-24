@@ -15,7 +15,6 @@ var GitalyProtos = []string{
 	"lint.proto",
 	"objectpool.proto",
 	"operations.proto",
-	"praefect.proto",
 	"ref.proto",
 	"remote.proto",
 	"repository.proto",

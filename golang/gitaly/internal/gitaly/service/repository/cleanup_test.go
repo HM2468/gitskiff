@@ -172,11 +172,6 @@ func testCleanupInvalidRequest(t *testing.T, ctx context.Context) {
 
 	cfg, client := setupRepositoryServiceWithoutRepo(t)
 
-	praefectErr := `mutator call: route repository mutator: get repository id: repository "default"/"so/me/some.git" not found`
-	if featureflag.MaintenanceOperationRouting.IsEnabled(ctx) {
-		praefectErr = `routing repository maintenance: getting repository metadata: repository not found`
-	}
-
 	for _, tc := range []struct {
 		desc string
 		in   *gitalypb.Repository
@@ -184,7 +179,7 @@ func testCleanupInvalidRequest(t *testing.T, ctx context.Context) {
 	}{
 		{
 			desc: "no repository provided",
-			err:  structerr.NewInvalidArgument("%s", gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
+			err:  structerr.NewInvalidArgument("%s", "empty Repository"),
 		},
 		{
 			desc: "storage doesn't exist",
@@ -195,10 +190,7 @@ func testCleanupInvalidRequest(t *testing.T, ctx context.Context) {
 			desc: "relative path doesn't exist",
 			in:   &gitalypb.Repository{StorageName: cfg.Storages[0].Name, RelativePath: "so/me/some.git"},
 			err: structerr.NewNotFound(
-				"%s", gitalyOrPraefect(
-					storage.NewRepositoryNotFoundError(cfg.Storages[0].Name, "so/me/some.git").Error(),
-					praefectErr,
-				),
+				"%s", storage.NewRepositoryNotFoundError(cfg.Storages[0].Name, "so/me/some.git").Error(),
 			),
 		},
 	} {

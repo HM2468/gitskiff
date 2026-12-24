@@ -15,8 +15,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/git/housekeeping"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
-	"gitskiff.dev/gitaly/v15/internal/gitaly/config/auth"
-	gitalylog "gitskiff.dev/gitaly/v15/internal/gitaly/config/log"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/hook"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/hook/updateref"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/server"
@@ -28,10 +26,8 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/grpc/client"
 	"gitskiff.dev/gitaly/v15/internal/grpc/middleware/limithandler"
 	"gitskiff.dev/gitaly/v15/internal/log"
-	praefectconfig "gitskiff.dev/gitaly/v15/internal/praefect/config"
 	"gitskiff.dev/gitaly/v15/internal/streamcache"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
-	"gitskiff.dev/gitaly/v15/internal/testhelper/testdb"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/health"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
@@ -45,74 +41,29 @@ func RunGitalyServer(t testing.TB, cfg config.Cfg, registrar func(srv *grpc.Serv
 	return StartGitalyServer(t, cfg, registrar, opts...).Address()
 }
 
-// StartGitalyServer creates and runs gitaly (and praefect as a proxy) server.
+// StartGitalyServer creates and runs a gitaly server.
 func StartGitalyServer(t testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, deps *service.Dependencies), opts ...GitalyServerOpt) GitalyServer {
-	gitalySrv, gitalyAddr, disablePraefect := runGitaly(t, cfg, registrar, opts...)
+	gitalySrv, gitalyAddr := runGitaly(t, cfg, registrar, opts...)
 
-	if !testhelper.IsPraefectEnabled() || disablePraefect {
-		return GitalyServer{
-			shutdown: gitalySrv.Stop,
-			address:  gitalyAddr,
-		}
-	}
-
-	praefectServer := runPraefectProxy(t, cfg, gitalyAddr)
 	return GitalyServer{
-		shutdown: func() {
-			praefectServer.Shutdown()
-			gitalySrv.Stop()
-		},
-		address: praefectServer.Address(),
+		shutdown: gitalySrv.Stop,
+		address:  gitalyAddr,
 	}
-}
-
-func runPraefectProxy(t testing.TB, gitalyCfg config.Cfg, gitalyAddr string) PraefectServer {
-	return StartPraefect(t, praefectconfig.Config{
-		SocketPath: testhelper.GetTemporaryGitalySocketFileName(t),
-		Auth: auth.Config{
-			Token: gitalyCfg.Auth.Token,
-		},
-		DB: testdb.GetConfig(t, testdb.New(t).Name),
-		Failover: praefectconfig.Failover{
-			Enabled:          true,
-			ElectionStrategy: praefectconfig.ElectionStrategyLocal,
-		},
-		Replication: praefectconfig.DefaultReplicationConfig(),
-		Logging: gitalylog.Config{
-			Format: "json",
-			Level:  "panic",
-		},
-		VirtualStorages: []*praefectconfig.VirtualStorage{
-			{
-				// Only single storage will be served by the Praefect instance. We
-				// can't include more as it is invalid to use same address for
-				// different storages.
-				Name: gitalyCfg.Storages[0].Name,
-				Nodes: []*praefectconfig.Node{
-					{
-						Storage: gitalyCfg.Storages[0].Name,
-						Address: gitalyAddr,
-						Token:   gitalyCfg.Auth.Token,
-					},
-				},
-			},
-		},
-	})
 }
 
 // GitalyServer is a helper that carries additional info and
-// functionality about gitaly (+praefect) server.
+// functionality about a gitaly server.
 type GitalyServer struct {
 	shutdown func()
 	address  string
 }
 
-// Shutdown terminates running gitaly (+praefect) server.
+// Shutdown terminates the running gitaly server.
 func (gs GitalyServer) Shutdown() {
 	gs.shutdown()
 }
 
-// Address returns address of the running gitaly (or praefect) service.
+// Address returns address of the running gitaly service.
 func (gs GitalyServer) Address() string {
 	return gs.address
 }
@@ -140,7 +91,7 @@ func waitHealthy(t testing.TB, addr string, authToken string) {
 	require.Equal(t, healthpb.HealthCheckResponse_SERVING, resp.Status, "server not yet ready to serve")
 }
 
-func runGitaly(t testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, deps *service.Dependencies), opts ...GitalyServerOpt) (*grpc.Server, string, bool) {
+func runGitaly(t testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, deps *service.Dependencies), opts ...GitalyServerOpt) (*grpc.Server, string) {
 	t.Helper()
 
 	var gsd gitalyServerDeps
@@ -217,19 +168,18 @@ func runGitaly(t testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, de
 
 	waitHealthy(t, addr, cfg.Auth.Token)
 
-	return externalServer, addr, gsd.disablePraefect
+	return externalServer, addr
 }
 
 func registerHealthServerIfNotRegistered(srv *grpc.Server) {
 	if _, found := srv.GetServiceInfo()["grpc.health.v1.Health"]; !found {
 		// we should register health service as it is used for the health checks
-		// praefect service executes periodically (and on the bootstrap step)
+		// clients execute periodically
 		healthpb.RegisterHealthServer(srv, health.NewServer())
 	}
 }
 
 type gitalyServerDeps struct {
-	disablePraefect     bool
 	logger              log.Logger
 	conns               *client.Pool
 	locator             storage.Locator
@@ -384,14 +334,6 @@ func WithHookManager(hookMgr hook.Manager) GitalyServerOpt {
 func WithTransactionManager(txMgr transaction.Manager) GitalyServerOpt {
 	return func(deps gitalyServerDeps) gitalyServerDeps {
 		deps.txMgr = txMgr
-		return deps
-	}
-}
-
-// WithDisablePraefect disables setup and usage of the praefect as a proxy before the gitaly service.
-func WithDisablePraefect() GitalyServerOpt {
-	return func(deps gitalyServerDeps) gitalyServerDeps {
-		deps.disablePraefect = true
 		return deps
 	}
 }

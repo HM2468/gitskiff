@@ -13,7 +13,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
-	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
@@ -22,7 +21,7 @@ func TestLink(t *testing.T) {
 
 	ctx := testhelper.Context(t)
 
-	cfg, repo, _, _, client := setup(t, ctx, testserver.WithDisablePraefect())
+	cfg, repo, _, _, client := setup(t, ctx)
 
 	localRepo := localrepo.NewTestRepo(t, cfg, repo)
 	poolProto, _, poolPath := createObjectPool(t, ctx, cfg, repo)

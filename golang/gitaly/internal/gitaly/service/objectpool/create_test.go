@@ -15,7 +15,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
-	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
@@ -55,7 +54,7 @@ func TestCreate(t *testing.T) {
 		&gitalypb.ObjectPool{
 			Repository: &gitalypb.Repository{
 				StorageName:  cfg.Storages[0].Name,
-				RelativePath: gittest.GetReplicaPath(t, ctx, cfg, poolProto.GetRepository()),
+				RelativePath: poolProto.GetRepository().GetRelativePath(),
 			},
 		},
 	)
@@ -80,7 +79,7 @@ func TestCreate_unsuccessful(t *testing.T) {
 	t.Parallel()
 
 	ctx := testhelper.Context(t)
-	cfg, repo, _, _, client := setup(t, ctx, testserver.WithDisablePraefect())
+	cfg, repo, _, _, client := setup(t, ctx)
 
 	// Precreate a stale lock for a valid object pool path so that we can verify that the lock
 	// gets honored as expected.

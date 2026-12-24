@@ -10,7 +10,6 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"gitlab.com/gitlab-org/labkit/correlation"
 	gitalyauth "gitskiff.dev/gitaly/v15/auth"
-	"gitskiff.dev/gitaly/v15/internal/praefect/datastore"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
@@ -56,6 +55,9 @@ const UserIDKey = "user_id"
 
 // UsernameKey is the key used in ctx_tags to store the username
 const UsernameKey = "username"
+
+// CorrelationIDKey is the key used in ctx_tags to store the correlation ID
+const CorrelationIDKey = "correlation_id"
 
 // Unknown client and feature. Matches the prometheus grpc unknown value
 const unknownValue = "unknown"
@@ -141,7 +143,7 @@ func addMetadataTags(ctx context.Context, grpcMethodType string) metadataTags {
 	// This is a stop-gap approach to logging correlation_ids
 	correlationID := correlation.ExtractFromContext(ctx)
 	if correlationID != "" {
-		tags.Set(datastore.CorrelationIDKey, correlationID)
+		tags.Set(CorrelationIDKey, correlationID)
 	}
 
 	return metaTags

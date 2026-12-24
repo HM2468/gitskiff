@@ -415,7 +415,7 @@ func testInfoRefsUploadPackCache(t *testing.T) {
 	}
 
 	assertNormalResponse(gitalyServer.Address())
-	rewrittenRequest := &gitalypb.InfoRefsRequest{Repository: gittest.RewrittenRepository(t, ctx, cfg, repo)}
+	rewrittenRequest := &gitalypb.InfoRefsRequest{Repository: repo}
 	require.FileExists(t, pathToCachedResponse(t, ctx, cache, rewrittenRequest))
 
 	replacedContents := []string{

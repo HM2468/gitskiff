@@ -251,6 +251,6 @@ func runTransactionServer(t *testing.T, cfg config.Cfg) (*testTransactionServer,
 	cfg.ListenAddr = "localhost:0" // pushes gRPC to listen on the TCP address
 	addr := testserver.RunGitalyServer(t, cfg, func(srv *grpc.Server, deps *service.Dependencies) {
 		gitalypb.RegisterRefTransactionServer(srv, transactionServer)
-	}, testserver.WithDisablePraefect())
+	})
 	return transactionServer, addr
 }

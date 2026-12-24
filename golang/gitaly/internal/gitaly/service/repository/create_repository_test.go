@@ -12,10 +12,10 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config/auth"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
 	"gitskiff.dev/gitaly/v15/internal/grpc/metadata"
 	"gitskiff.dev/gitaly/v15/internal/helper/text"
-	"gitskiff.dev/gitaly/v15/internal/praefect/praefectutil"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
@@ -61,7 +61,7 @@ func TestCreateRepository_successful(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	repoDir := filepath.Join(cfg.Storages[0].Path, gittest.GetReplicaPath(t, ctx, cfg, repo))
+	repoDir := filepath.Join(cfg.Storages[0].Path, repo.GetRelativePath())
 
 	require.NoError(t, unix.Access(repoDir, unix.R_OK))
 	require.NoError(t, unix.Access(repoDir, unix.W_OK))
@@ -119,7 +119,7 @@ func TestCreateRepository_withDefaultBranch(t *testing.T) {
 				require.Contains(t, err.Error(), tc.expectedErrString)
 			} else {
 				require.NoError(t, err)
-				repoPath := filepath.Join(cfg.Storages[0].Path, gittest.GetReplicaPath(t, ctx, cfg, repo))
+				repoPath := filepath.Join(cfg.Storages[0].Path, repo.GetRelativePath())
 				symRef := text.ChompBytes(gittest.Exec(
 					t,
 					cfg,
@@ -205,7 +205,7 @@ func TestCreateRepository_failure(t *testing.T) {
 	// This tests what happens if a file already exists at the path of the repository. In order to have
 	// the test working with Praefect, we use the relative path to ensure the directory conflicts with
 	// the repository as Praefect would create it.
-	replicaPath := praefectutil.DeriveReplicaPath(1)
+	replicaPath := storage.DeriveReplicaPath(1)
 	storagePath := cfg.Storages[0].Path
 	fullPath := filepath.Join(storagePath, replicaPath)
 
@@ -267,7 +267,7 @@ func TestCreateRepository_transactional(t *testing.T) {
 		_, err = client.CreateRepository(ctx, &gitalypb.CreateRepositoryRequest{Repository: repo})
 		require.NoError(t, err)
 
-		require.DirExists(t, filepath.Join(cfg.Storages[0].Path, gittest.GetReplicaPath(t, ctx, cfg, repo)))
+		require.DirExists(t, filepath.Join(cfg.Storages[0].Path, repo.GetRelativePath()))
 		require.Equal(t, 2, len(txManager.Votes()), "expected transactional vote")
 	})
 
@@ -278,7 +278,7 @@ func TestCreateRepository_transactional(t *testing.T) {
 		// we'll use the next replica path Praefect will assign in order to ensure this repository creation conflicts even
 		// with Praefect in front of it.
 		repo, _ := gittest.CloneRepo(t, cfg, cfg.Storages[0], gittest.CloneRepoOpts{
-			RelativePath: praefectutil.DeriveReplicaPath(2),
+			RelativePath: storage.DeriveReplicaPath(2),
 		})
 
 		_, err = client.CreateRepository(ctx, &gitalypb.CreateRepositoryRequest{
@@ -299,7 +299,7 @@ func TestCreateRepository_idempotent(t *testing.T) {
 		// This creates the first repository on the server. As this test can run with Praefect in front of it,
 		// we'll use the next replica path Praefect will assign in order to ensure this repository creation
 		// conflicts even with Praefect in front of it.
-		RelativePath: praefectutil.DeriveReplicaPath(1),
+		RelativePath: storage.DeriveReplicaPath(1),
 	}
 	gittest.CloneRepo(t, cfg, cfg.Storages[0], gittest.CloneRepoOpts{
 		RelativePath: repo.RelativePath,

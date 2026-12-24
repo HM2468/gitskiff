@@ -14,7 +14,6 @@ import (
 	gitalyauth "gitskiff.dev/gitaly/v15/auth"
 	"gitskiff.dev/gitaly/v15/internal/git"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
-	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode"
 	"gitskiff.dev/gitaly/v15/internal/grpc/client"
 	"gitskiff.dev/gitaly/v15/internal/helper/text"
@@ -97,7 +96,7 @@ type CreateRepositoryConfig struct {
 	Seed string
 	// SkipCreationViaService skips creation of the repository by calling the respective RPC call.
 	// In general, this should not be skipped so that we end up in a state that is consistent
-	// and expected by both Gitaly and Praefect. It may be required though when testing at a
+	// and expected by Gitaly. It may be required though when testing at a
 	// level where there are no gRPC services available.
 	SkipCreationViaService bool
 	// ObjectFormat overrides the object format used by the repository.
@@ -198,7 +197,7 @@ func CreateRepository(tb testing.TB, ctx context.Context, cfg config.Cfg, config
 			require.NoError(tb, err)
 		})
 
-		repoPath = filepath.Join(storage.Path, getReplicaPath(tb, ctx, conn, repository))
+		repoPath = filepath.Join(storage.Path, repository.GetRelativePath())
 	} else {
 		repoPath = filepath.Join(storage.Path, repository.GetRelativePath())
 
@@ -222,46 +221,6 @@ func CreateRepository(tb testing.TB, ctx context.Context, cfg config.Cfg, config
 	clonedRepo := proto.Clone(repository).(*gitalypb.Repository)
 
 	return clonedRepo, repoPath
-}
-
-// GetReplicaPath retrieves the repository's replica path if the test has been
-// run with Praefect in front of it. This is necessary if the test creates a repository
-// through Praefect and peeks into the filesystem afterwards. Conn should be pointing to
-// Praefect.
-func GetReplicaPath(tb testing.TB, ctx context.Context, cfg config.Cfg, repo storage.Repository) string {
-	conn := dialService(tb, ctx, cfg)
-	defer conn.Close()
-
-	return getReplicaPath(tb, ctx, conn, repo)
-}
-
-func getReplicaPath(tb testing.TB, ctx context.Context, conn *grpc.ClientConn, repo storage.Repository) string {
-	metadata, err := gitalypb.NewPraefectInfoServiceClient(conn).GetRepositoryMetadata(
-		ctx, &gitalypb.GetRepositoryMetadataRequest{
-			Query: &gitalypb.GetRepositoryMetadataRequest_Path_{
-				Path: &gitalypb.GetRepositoryMetadataRequest_Path{
-					VirtualStorage: repo.GetStorageName(),
-					RelativePath:   repo.GetRelativePath(),
-				},
-			},
-		})
-	if status, ok := status.FromError(err); ok && status.Code() == codes.Unimplemented && status.Message() == "unknown service gitaly.PraefectInfoService" {
-		// The repository is stored at relative path if the test is running without Praefect in front.
-		return repo.GetRelativePath()
-	}
-	require.NoError(tb, err)
-
-	return metadata.GetReplicaPath()
-}
-
-// RewrittenRepository returns the repository as it would be received by a Gitaly after being rewritten by Praefect.
-// This should be used when the repository is being accessed through the filesystem to ensure the access path is
-// correct. If the test is not running with Praefect in front, it returns the an unaltered copy of repository.
-func RewrittenRepository(tb testing.TB, ctx context.Context, cfg config.Cfg, repository *gitalypb.Repository) *gitalypb.Repository {
-	// Don't modify the original repository.
-	rewritten := proto.Clone(repository).(*gitalypb.Repository)
-	rewritten.RelativePath = GetReplicaPath(tb, ctx, cfg, repository)
-	return rewritten
 }
 
 // InitRepoOpts contains options for InitRepo.

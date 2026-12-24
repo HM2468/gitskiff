@@ -13,7 +13,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
-	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -133,7 +132,7 @@ func TestFetchIntoObjectPool_Failure(t *testing.T) {
 	t.Parallel()
 
 	ctx := testhelper.Context(t)
-	cfg, repo, _, _, client := setup(t, ctx, testserver.WithDisablePraefect())
+	cfg, repo, _, _, client := setup(t, ctx)
 	poolProto, _, _ := createObjectPool(t, ctx, cfg, repo)
 
 	poolWithDifferentStorage := proto.Clone(poolProto).(*gitalypb.ObjectPool)

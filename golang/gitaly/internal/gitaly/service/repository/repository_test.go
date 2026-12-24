@@ -9,7 +9,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
-	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc/codes"
 )
@@ -21,7 +20,7 @@ func TestRepositoryExists(t *testing.T) {
 
 	require.NoError(t, os.RemoveAll(cfg.Storages[2].Path), "third storage needs to be invalid")
 
-	serverSocketPath := runRepositoryServerWithConfig(t, cfg, testserver.WithDisablePraefect())
+	serverSocketPath := runRepositoryServerWithConfig(t, cfg)
 
 	repo, _ := gittest.CloneRepo(t, cfg, cfg.Storages[0])
 

@@ -190,7 +190,7 @@ flowchart LR
 | `gitaly-<n>` | `gitskiff/gitaly` | `gitaly`, with `git-hook` as its custom hooks | repositories (volume) | add storage nodes, see [Scaling gitaly](#scaling-gitaly) |
 | `lfsd` | `gitskiff/lfsd` | `lfsd` | none with the S3 backend | replicas |
 | `mcp` | `gitskiff/mcp` | `gitskiff-mcp` | none | replicas |
-| `postgres` | `postgres:18-alpine` | PostgreSQL (Rails, git-lfs and Praefect databases) | data volume | managed database / replicas |
+| `postgres` | `postgres:18-alpine` | PostgreSQL (Rails and git-lfs databases) | data volume | managed database / replicas |
 | `redis` | `redis:alpine` | Redis (cache, Sidekiq queues, gate auth cache) | AOF volume | single |
 | `minio` | `minio/minio` | S3-compatible object storage | data volume | drop it when using AWS S3 or another S3 service |
 
@@ -212,8 +212,7 @@ customer-managed by default; optional containers require `compose.infra.yml`.
   `[auth] token` is rendered from `GITSKIFF_INTERNAL_TOKEN`; Rails and git-gate
   sign every RPC with the same secret (`v2` token: HMAC-SHA256 over a
   timestamp, valid for 30 seconds). There is no separate gitaly token — give
-  every gitaly, git-gate and rails container the same `GITSKIFF_INTERNAL_TOKEN`
-  (and Praefect's `[auth] token`, when used).
+  every gitaly, git-gate and rails container the same `GITSKIFF_INTERNAL_TOKEN`.
 - **Storage name = gitaly hostname.** Rails returns the storage name as the
   address in authorize responses and git-gate dials `<storage-name>:9999`, so
   name each gitaly service after its storage (service `gitaly-1`, storage
@@ -229,23 +228,31 @@ customer-managed by default; optional containers require `compose.infra.yml`.
 
 Gitaly is stateful: each node owns the repositories on its own disk. Extra
 replicas of one node behind a load balancer do not work, and sharing one
-repositories volume across nodes (NFS) is not supported.
+repositories volume across nodes (NFS) is not supported. Gitskiff runs no
+repository replication: a node is protected by its disks and its backups,
+and capacity grows by adding nodes.
 
+- **One node first.** A single gitaly serves a small or medium team; give it
+  fast local disks and raise CPU and memory before adding nodes
+  ([hardware requirements](hardware.md)).
+- **Disk failure: RAID.** Put `${DATA_DIR}/repositories` on RAID 1/10 (or a
+  mirrored ZFS pool). A failed disk is then invisible to the application.
+- **Server loss, deletion, force-push: backups.** Copy the repositories
+  directory to another machine or object storage on a schedule, from a
+  filesystem snapshot (ZFS, LVM, Btrfs) so every repository is copied in a
+  consistent state; without snapshots, stop `gitaly-1` for the copy. Back it
+  up together with the databases and `secrets/` ([Persistent
+  data](#persistent-data)), and rehearse a restore onto a second host. The
+  restore target is a warm standby: point the stack at it and start it when
+  the primary host is lost (the recovery point is the last backup).
 - **Capacity: add shards.** Start a new `gitaly-<n>` container with its own
   repositories volume, `GITALY_STORAGE_NAME` = its hostname and its own entry
   in `config.yml` (copy the `gitaly-1` one). Add it to the
   storages new namespaces are placed on, at runtime from a Rails console:
   `Setting.set_new_namespace_route(%w[gitaly-1 gitaly-2])`. A namespace's
   repos stay on the storage picked when the namespace was created
-  (`repos.storages`); existing repos are not moved.
-- **Redundancy: Praefect.** For HA, put Praefect (built from `golang/gitaly`,
-  needs its own PostgreSQL database) in front of a group of gitaly nodes; it
-  replicates every repository across the group and routes reads to replicas.
-  It only pays off with the nodes on separate servers. **This compose stack
-  runs on one host, so don't set it up here**: use one gitaly, RAID and
-  backups. Its database is already created by `postgres/init.sh`. When to use
-  it, configuration, what already works and what is still to build:
-  [gitaly_ha.md](gitaly_ha.md).
+  (`repos.storages`); existing repos are not moved. Each shard is protected
+  like the first one: its own RAID and backups.
 
 ## Compose
 
@@ -357,7 +364,7 @@ operator env file.
 The bundled database uses PostgreSQL 18. Its bind mount is
 `${DATA_DIR}/postgres18:/var/lib/postgresql`, with database files in
 `18/docker` inside that directory. Existing PG 14 deployments must back up
-and migrate all databases (Rails, LFS, and Praefect) with dump/restore or
+and migrate all databases (Rails and LFS) with dump/restore or
 `pg_upgrade` before switching over. Stop application writes during the final
 backup and restore, update `config.yml`'s service name and `database.host`
 from `postgres14` to `postgres18`, and restore into the new PG 18 instance.
@@ -417,7 +424,7 @@ included: without it the encrypted columns cannot be read.
 |---|---|---|
 | `repositories/` | gitaly-1 | Git repositories |
 | `minio/` | minio | Object storage: attachments, LFS objects, avatars, images |
-| `postgres18/` | postgres18 | Rails, git-lfs and Praefect databases (bundled PostgreSQL only) |
+| `postgres18/` | postgres18 | Rails and git-lfs databases (bundled PostgreSQL only) |
 | `redis/` | redis | AOF: Sidekiq queues, runtime settings (`new_namespace_list`) |
 | `secrets/` | init-secrets | Generated internal secrets, see [Secrets](#secrets) |
 | `gate-keys/` | git-gate | SSH host key |
@@ -465,8 +472,7 @@ Rails. See [docker/frontend-assets.md](../docker/frontend-assets.md#6-error-page
   and reset the new-namespace list if it was edited at runtime
   (`Setting.new_namespace_list`, kept in Redis). New namespaces default to
   `GITALY_STORAGE_NAME` (`gitaly-1`).
-- `postgres/init.sh` (creates the `DB_NAME`, `LFS_DB_NAME` and
-  `PRAEFECT_DB_NAME` databases)
+- `postgres/init.sh` (creates the `DB_NAME` and `LFS_DB_NAME` databases)
   runs automatically only on an empty data directory. It is idempotent, so on
   an existing one run it by hand to add a missing database:
   `./compose.sh prod --infra --profile postgres exec postgres18 /docker-entrypoint-initdb.d/init.sh`
@@ -555,7 +561,7 @@ docker pull nginx:alpine
 | Dockerfile | Images | Contents |
 |---|---|---|
 | `Dockerfile.rails` | `gitskiff/rails`, `gitskiff/gateway` | target `rails`: Rails app + Sidekiq on `ruby:4.0.10-slim-trixie`, no git (repositories only through gitaly gRPC); target `gateway`: `nginx:alpine` plus the same build's precompiled, precompressed frontend assets. Built together (bake group `web`) |
-| `Dockerfile.gitaly` | `gitskiff/gitaly` | gitaly, praefect and the helpers gitaly spawns (gitaly-hooks / -ssh / -gpg / -lfs-smudge), git and git-hook (built here because both need git), on `debian:trixie-slim` |
+| `Dockerfile.gitaly` | `gitskiff/gitaly` | gitaly and the helpers it spawns (gitaly-hooks / -ssh / -gpg / -lfs-smudge), git and git-hook (built here because both need git), on `debian:trixie-slim` |
 | `Dockerfile.golang` | `gitskiff/git-gate`, `gitskiff/lfsd`, `gitskiff/mcp` | one target per service, static binaries on `debian:trixie-slim` |
 | `Dockerfile.go-base` | `gitskiff/go-base` | build stage only: the Go toolchain both Go Dockerfiles start `FROM` |
 
@@ -618,9 +624,8 @@ git comes from Debian, installed with apt in the gitaly image only: gitaly
 needs git 2.47.0 or newer (`golang/gitaly/internal/git/version.go`), which
 trixie has (2.47.x, bookworm only 2.39). Debian security updates reach git
 with a rebuild. The gitaly build stage adds build-essential, cmake and git
-(to fetch the libgit2 source for git-hook) on top of go-base. Only gitaly,
-praefect and the helpers gitaly spawns are built; the operator tools
-(gitaly-backup, -blackbox, -debug, -wrapper) are not. The rails image has no
+(to fetch the libgit2 source for git-hook) on top of go-base. Only gitaly
+and the helpers it spawns are built. The rails image has no
 git at all: Rails never runs the git CLI, it talks to gitaly over gRPC.
 
 ## Runtime configuration

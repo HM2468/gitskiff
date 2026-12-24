@@ -298,7 +298,7 @@ func addPackFiles(
 
 func TestMidxRepack_validationChecks(t *testing.T) {
 	t.Parallel()
-	cfg, client := setupRepositoryServiceWithoutRepo(t, testserver.WithDisablePraefect())
+	cfg, client := setupRepositoryServiceWithoutRepo(t)
 	ctx := testhelper.Context(t)
 
 	for _, tc := range []struct {

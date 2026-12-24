@@ -176,10 +176,6 @@ func TestRepo_FetchInternal(t *testing.T) {
 		require.IsType(t, err, localrepo.FetchFailedError{})
 
 		expectedMsg := "repository not found"
-		if testhelper.IsPraefectEnabled() {
-			expectedMsg = `repository \"default\"/\"does/not/exist\" not found`
-		}
-
 		require.Contains(t, err.Error(), expectedMsg)
 	})
 

@@ -58,12 +58,6 @@ grpc:
   # must be the same directory as GITSKIFF_REPOS_PATH. Also used to scrub
   # storage paths out of client-facing error messages.
   repo_prefix: "${GITSKIFF_REPOS_PATH}/"
-  praefect:
-    # Praefect (HA gitaly cluster) is production-only; dev talks to the
-    # single local gitaly directly. See golang/gitaly/CLAUDE.md.
-    enabled: false
-    host:
-      - "127.0.0.1"
 
 # Unused with --stdlog (the Procfile runs the gate in the foreground,
 # logging to stdout). appctl does not create missing directories, so paths

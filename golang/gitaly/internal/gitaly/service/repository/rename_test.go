@@ -11,7 +11,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
-	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc/codes"
 )
@@ -21,7 +20,7 @@ func TestRenameRepository_success(t *testing.T) {
 	ctx := testhelper.Context(t)
 
 	// Praefect does not move repositories on the disk so this test case is not run with Praefect.
-	cfg, repo, _, client := setupRepositoryService(ctx, t, testserver.WithDisablePraefect())
+	cfg, repo, _, client := setupRepositoryService(ctx, t)
 
 	const targetPath = "a-new-location"
 	_, err := client.RenameRepository(ctx, &gitalypb.RenameRepositoryRequest{
@@ -54,7 +53,7 @@ func TestRenameRepository_DestinationExists(t *testing.T) {
 	_, err = client.CreateRepository(ctx, &gitalypb.CreateRepositoryRequest{Repository: renamedRepo})
 	require.NoError(t, err)
 
-	destinationRepoPath := filepath.Join(cfg.Storages[0].Path, gittest.GetReplicaPath(t, ctx, cfg, existingDestinationRepo))
+	destinationRepoPath := filepath.Join(cfg.Storages[0].Path, existingDestinationRepo.GetRelativePath())
 	commitID := gittest.WriteCommit(t, cfg, destinationRepoPath, gittest.WithParents())
 
 	_, err = client.RenameRepository(ctx, &gitalypb.RenameRepositoryRequest{
@@ -69,8 +68,6 @@ func TestRenameRepository_DestinationExists(t *testing.T) {
 
 func TestRenameRepository_invalidRequest(t *testing.T) {
 	// Prafect applies renames to metadata even on failed requests, which fails this test.
-	testhelper.SkipWithPraefect(t, "https://gitlab.com/gitlab-org/gitaly/-/issues/4003")
-
 	t.Parallel()
 	ctx := testhelper.Context(t)
 
@@ -84,7 +81,7 @@ func TestRenameRepository_invalidRequest(t *testing.T) {
 		{
 			desc: "empty repository",
 			req:  &gitalypb.RenameRepositoryRequest{Repository: nil, RelativePath: "/tmp/abc"},
-			exp:  structerr.NewInvalidArgument("%s", gitalyOrPraefect("empty Repository", "repo scoped: empty Repository")),
+			exp:  structerr.NewInvalidArgument("%s", "empty Repository"),
 		},
 		{
 			desc: "empty destination relative path",

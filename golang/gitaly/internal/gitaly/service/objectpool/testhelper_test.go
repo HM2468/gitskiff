@@ -125,7 +125,7 @@ func createObjectPool(
 		&gitalypb.ObjectPool{
 			Repository: &gitalypb.Repository{
 				StorageName:  cfg.Storages[0].Name,
-				RelativePath: gittest.GetReplicaPath(tb, ctx, cfg, poolProto.GetRepository()),
+				RelativePath: poolProto.GetRepository().GetRelativePath(),
 			},
 		},
 	)

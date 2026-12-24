@@ -15,7 +15,7 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/archive"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
-	"gitskiff.dev/gitaly/v15/internal/praefect/praefectutil"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
@@ -113,7 +113,7 @@ func TestCreateRepositoryFromSnapshot_success(t *testing.T) {
 	require.NoError(t, err)
 	testhelper.ProtoEqual(t, rsp, &gitalypb.CreateRepositoryFromSnapshotResponse{})
 
-	repoAbsolutePath := filepath.Join(cfg.Storages[0].Path, gittest.GetReplicaPath(t, ctx, cfg, repo))
+	repoAbsolutePath := filepath.Join(cfg.Storages[0].Path, repo.GetRelativePath())
 	require.DirExists(t, repoAbsolutePath)
 	for _, entry := range entries {
 		if strings.HasSuffix(entry, "/") {
@@ -137,7 +137,7 @@ func TestCreateRepositoryFromSnapshot_repositoryExists(t *testing.T) {
 	// we'll use the next replica path Praefect will assign in order to ensure this repository creation
 	// conflicts even with Praefect in front of it.
 	repo, _ := gittest.CloneRepo(t, cfg, cfg.Storages[0], gittest.CloneRepoOpts{
-		RelativePath: praefectutil.DeriveReplicaPath(1),
+		RelativePath: storage.DeriveReplicaPath(1),
 	})
 
 	req := &gitalypb.CreateRepositoryFromSnapshotRequest{Repository: repo}

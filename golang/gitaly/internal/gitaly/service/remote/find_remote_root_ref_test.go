@@ -11,7 +11,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
-	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -80,7 +79,7 @@ func TestFindRemoteRootRefFailedDueToValidation(t *testing.T) {
 	ctx := testhelper.Context(t)
 	// We're running tests with Praefect disabled given that we don't want to exercise
 	// Praefect's validation, but Gitaly's.
-	_, repo, _, client := setupRemoteService(ctx, t, testserver.WithDisablePraefect())
+	_, repo, _, client := setupRemoteService(ctx, t)
 
 	invalidRepo := &gitalypb.Repository{StorageName: "fake", RelativePath: "path"}
 
