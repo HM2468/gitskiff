@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -477,6 +477,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_000005) do
     t.virtual "search_document", type: :tsvector, as: "(setweight(to_tsvector('english'::regconfig, (title)::text), 'A'::\"char\") || setweight(to_tsvector('english'::regconfig, \"left\"(body, 262144)), 'B'::\"char\"))", stored: true
     t.index ["search_document"], name: "index_kb_documents_on_search_document", using: :gin
     t.index ["team_id"], name: "index_kb_documents_on_team_id"
+  end
+
+  create_table "kb_entries", force: :cascade do |t|
+    t.datetime "created_at", precision: nil, null: false
+    t.integer "creator_id", default: 0
+    t.datetime "deleted_at", precision: nil
+    t.string "entry_type", null: false, comment: "polymorphic type: 'Document' | 'Folder' | 'AttachFile'"
+    t.boolean "is_top", default: false
+    t.string "name", null: false
+    t.integer "parent_id", default: 0, null: false
+    t.string "password"
+    t.integer "public", default: 0
+    t.integer "repo_id", default: 0
+    t.integer "sort", default: 0
+    t.integer "target_id", default: 0, null: false, comment: "polymorphic FK to entry_type record"
+    t.integer "team_id", default: 0, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.text "deleted_path"
+    t.index ["entry_type", "target_id"], name: "idx_kb_entry_entry_type_tid"
+    t.index ["team_id", "entry_type", "target_id"], name: "idx_kb_entry_team_entry_type_tid"
+  end
+
+  create_table "kb_entry_permissions", force: :cascade do |t|
+    t.string "access_level", default: "none"
+    t.datetime "created_at", precision: nil, null: false
+    t.integer "entry_id", null: false, comment: "FK -> kb_entries"
+    t.integer "target_id"
+    t.string "target_type"
+    t.integer "team_id", default: 0, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["entry_id", "target_type", "target_id"], name: "idx_kb_perm_entry_id_ttype_tid"
+    t.index ["target_type", "target_id"], name: "idx_kb_perm_ttype_tid"
+    t.index ["team_id", "entry_id"], name: "idx_kb_perm_team_entry_id"
   end
 
   create_table "keys", id: :serial, comment: "SSH public keys", force: :cascade do |t|
@@ -1467,49 +1500,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_000005) do
     t.index ["hook_type"], name: "idx_web_hooks_hook_type"
     t.index ["repo_id"], name: "idx_web_hooks_repo"
     t.index ["team_id"], name: "idx_web_hooks_team"
-  end
-
-  create_table "wiki_entries", force: :cascade do |t|
-    t.datetime "created_at", precision: nil, null: false
-    t.integer "creator_id", default: 0
-    t.datetime "deleted_at", precision: nil
-    t.string "entry_type", null: false, comment: "polymorphic type: 'WikiSpace' | 'Folder' | 'AttachFile'"
-    t.boolean "is_top", default: false
-    t.string "name", null: false
-    t.integer "parent_id", default: 0, null: false
-    t.string "password"
-    t.integer "public", default: 0
-    t.integer "repo_id", default: 0
-    t.integer "sort", default: 0
-    t.integer "target_id", default: 0, null: false, comment: "polymorphic FK to entry_type record"
-    t.integer "team_id", default: 0, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.text "deleted_path"
-    t.index ["entry_type", "target_id"], name: "idx_wiki_entry_entry_type_tid"
-    t.index ["team_id", "entry_type", "target_id"], name: "idx_wiki_entry_team_entry_type_tid"
-  end
-
-  create_table "wiki_entry_permissions", force: :cascade do |t|
-    t.string "access_level", default: "none"
-    t.datetime "created_at", precision: nil, null: false
-    t.integer "entry_id", null: false, comment: "FK -> wiki_entries"
-    t.integer "target_id"
-    t.string "target_type"
-    t.integer "team_id", default: 0, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["entry_id", "target_type", "target_id"], name: "idx_wiki_perm_entry_id_ttype_tid"
-    t.index ["target_type", "target_id"], name: "idx_wiki_perm_ttype_tid"
-    t.index ["team_id", "entry_id"], name: "idx_wiki_perm_team_entry_id"
-  end
-
-  create_table "wiki_entry_ticket_refs", force: :cascade do |t|
-    t.datetime "created_at", precision: nil, null: false
-    t.integer "entry_id", null: false, comment: "FK -> wiki_entries"
-    t.integer "team_id", null: false
-    t.integer "ticket_id", null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["entry_id"], name: "idx_wiki_entry_ticket_entry_id"
-    t.index ["ticket_id", "entry_id"], name: "uq_wiki_entry_ticket_ticket_entry_id", unique: true
   end
 
   add_foreign_key "branch_protection_exceptions", "branch_protection_policies", column: "policy_id"
