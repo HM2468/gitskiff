@@ -17,8 +17,7 @@ module TeamRoleRule
   #                         pull request actions follow the repo access level
   #                         (RepoConcerns::PullRequest)
   #   [20–29] kb            5 + 5: read, create, update, destroy, setting
-  #                         (the team knowledge base; named `wiki` until the
-  #                         KbEntry / KbEntryPermission rename)
+  #                         (the team knowledge base)
   #   [30–37] sprint        4 + 4: read, create, update, destroy
   #   [38–62] reserved
   #

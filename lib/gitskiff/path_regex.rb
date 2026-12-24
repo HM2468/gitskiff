@@ -70,7 +70,7 @@ module Gitskiff
     ].freeze
 
     ILLEGAL_REPO_PATH_WORDS    = (REPO_WILDCARD_ROUTES | GROUP_ROUTES).freeze
-    ILLEGAL_REPO_PATH_SUFFIXES = %w[.git .wiki .code .team].freeze
+    ILLEGAL_REPO_PATH_SUFFIXES = %w[.git .code .team].freeze
     ILLEGAL_GROUP_PATH_WORDS   = ILLEGAL_REPO_PATH_WORDS
 
     # Words that cannot be used as a namespace or username

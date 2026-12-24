@@ -17,7 +17,7 @@ module NamespaceShellHelper
         { tab: 'repos',          icon: :repos,         label: t('common.namespace_sidebar.team.repos'),          url: team_home_repos_path(namespace_path) },
         { tab: 'tickets',        icon: :ticket,        label: t('common.namespace_sidebar.team.tickets'),        url: team_home_tickets_path(namespace_path) },
         { tab: 'sprints',        icon: :sprint_agile,  label: t('common.namespace_sidebar.team.sprints'),        url: team_home_sprints_path(namespace_path) },
-        { tab: 'knowledge_base', icon: :wiki_fill,     label: t('common.namespace_sidebar.team.knowledge_base'), url: team_home_knowledge_base_path(namespace_path) },
+        { tab: 'knowledge_base', icon: :kb_fill,        label: t('common.namespace_sidebar.team.knowledge_base'), url: team_home_knowledge_base_path(namespace_path) },
         { tab: 'members',        icon: :teams,         label: t('common.namespace_sidebar.team.members'),        url: team_home_members_path(namespace_path) },
         ({ tab: 'settings',      icon: :settings_fill, label: t('common.namespace_sidebar.team.settings'),
            url: team_settings_path(namespace_path) } if team&.manageable_by?(user))

@@ -94,10 +94,10 @@ module MarkupHelper
     fragment.to_html.html_safe
   end
 
-  # Knowledge-base pages (pipeline: :wiki), else a repository file whose
+  # Knowledge-base pages (pipeline: :kb), else a repository file whose
   # relative links resolve against @repo / @ref / @path. See Markdown::Renderer.
   def markup(_filename, text, context = {})
-    if context[:pipeline] == :wiki
+    if context[:pipeline] == :kb
       Markdown::Renderer.document(text, context)
     else
       context.reverse_merge!(repo: @repo, ref: @ref, path: @path, blob: !!@blob)

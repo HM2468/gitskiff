@@ -23,7 +23,7 @@ class Teams::AfterCreateService < Service::Base
       metadata: { 'owner_id' => team.owner_id, 'team_id' => team.id }
     )
     create_default_labels
-    create_demo_wiki
+    create_sample_kb_document
     Teams::SetupDefaultsService.new(team).call
   end
 
@@ -36,7 +36,7 @@ class Teams::AfterCreateService < Service::Base
     end
   end
 
-  def create_demo_wiki
+  def create_sample_kb_document
     params = { name: I18n.t('knowledge_base.sample_space_name') }
     KnowledgeBases::SpaceService.new(team, team_owner, params).create_sample_document
   end

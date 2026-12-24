@@ -10,7 +10,7 @@ module KnowledgeBases
     def show(entry)
       ensure_read!(entry)
       document = resolve_doc(entry)
-      { entry:, document:, rendered: markup('document.md', document.body, pipeline: :wiki) }
+      { entry:, document:, rendered: markup('document.md', document.body, pipeline: :kb) }
     end
 
     def source(entry)

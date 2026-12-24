@@ -674,7 +674,7 @@ RepoCreate:
     path:
       type: string
       minLength: 1
-      description: URL path, unique within the namespace; 2–191 letters, digits, `-`, `_` or `.` (not starting with `-` / `_`, not ending with `.git` / `.wiki`)
+      description: URL path, unique within the namespace; 2–191 letters, digits, `-`, `_` or `.` (not starting with `-` / `_`, not ending with `.git` / `.code` / `.team`)
     name:
       type: string
       description: Display name; defaults to `path`

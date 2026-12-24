@@ -3,8 +3,7 @@
 # KbEntry — a node in the team-level document navigation tree. A node here
 # represents "a position in the team's docs," never a file/directory on disk
 # (the knowledge base is database-backed). Replaces DocNode. Polymorphic via
-# entry_type/target_id (was file_type/file_id). Named WikiEntry /
-# wiki_entries until 20261224000002.
+# entry_type/target_id (was file_type/file_id).
 #
 # entry_type values:
 #   'Document'   — leaf pointing to a PostgreSQL-backed KbDocument

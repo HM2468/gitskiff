@@ -19,9 +19,10 @@ successful save, including when the first saved body is empty.
 Team documents have no Git history and no clone/push, import or export
 interface; attachments keep their existing storage and entry associations.
 
-Tickets and documents are not linked. The `wiki_entry_ticket_refs` table
-of the first wiki never had a writer and was dropped (`20261224000001`);
-do not reintroduce a ticket ↔ document link without a new design.
+Tickets and documents are not linked. The ticket-reference table of the
+first knowledge-base design never had a writer and was dropped
+(`20261224000001`); do not reintroduce a ticket ↔ document link without a
+new design.
 
 ## Concurrency
 

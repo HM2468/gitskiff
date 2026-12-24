@@ -189,10 +189,10 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
     assert_equal 0, record.cursor
   end
 
-  # A wiki push receipt left over from before repository wikis were removed
-  # names a subject type that no longer exists
+  # A push receipt left over from a removed feature names a subject type
+  # that no longer exists
   test 'a receipt of another subject type is discarded instead of retried' do
-    record = receipt(gl_repository: 'wiki_space-99999')
+    record = receipt(gl_repository: 'legacy-99999')
 
     Git::PostReceiveJob.perform_now(record.id)
 

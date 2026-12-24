@@ -26,44 +26,44 @@
               data-markdown-editor-target="writeTab"
               data-action="click->markdown-editor#showWrite"
               class="markdown-editor-tab is-active">
-        <%= t('wikis.editor.tab_write') %>
+        <%= t('markdown_editor.tab_write') %>
       </button>
       <button type="button"
               data-markdown-editor-target="previewTab"
               data-action="click->markdown-editor#showPreview"
               class="markdown-editor-tab">
-        <%= t('wikis.editor.tab_preview') %>
+        <%= t('markdown_editor.tab_preview') %>
       </button>
     </div>
 
     <%# Toolbar buttons %>
     <div class="flex flex-wrap items-center justify-end gap-1">
-      <button type="button" data-action="click->markdown-editor#heading"       class="wiki-toolbar-btn" title="<%= t('wikis.editor.heading') %>"><span class="text-xs font-bold">h1</span></button>
-      <button type="button" data-action="click->markdown-editor#heading2"      class="wiki-toolbar-btn" title="h2"><span class="text-xs font-bold">h2</span></button>
-      <button type="button" data-action="click->markdown-editor#heading3"      class="wiki-toolbar-btn" title="h3"><span class="text-xs font-bold">h3</span></button>
+      <button type="button" data-action="click->markdown-editor#heading"       class="markdown-editor-toolbar-btn" title="<%= t('markdown_editor.heading') %>"><span class="text-xs font-bold">h1</span></button>
+      <button type="button" data-action="click->markdown-editor#heading2"      class="markdown-editor-toolbar-btn" title="h2"><span class="text-xs font-bold">h2</span></button>
+      <button type="button" data-action="click->markdown-editor#heading3"      class="markdown-editor-toolbar-btn" title="h3"><span class="text-xs font-bold">h3</span></button>
       <div class="h-4 w-px bg-(--app-list-divider) mx-1"></div>
-      <button type="button" data-action="click->markdown-editor#link"          class="wiki-toolbar-btn" title="<%= t('wikis.editor.link') %>"><%= remix_icon(:link, extra_class: 'text-sm') %></button>
-      <button type="button" data-action="click->markdown-editor#image"         class="wiki-toolbar-btn" title="<%= t('wikis.editor.image') %>"><%= remix_icon(:image, extra_class: 'text-sm') %></button>
+      <button type="button" data-action="click->markdown-editor#link"          class="markdown-editor-toolbar-btn" title="<%= t('markdown_editor.link') %>"><%= remix_icon(:link, extra_class: 'text-sm') %></button>
+      <button type="button" data-action="click->markdown-editor#image"         class="markdown-editor-toolbar-btn" title="<%= t('markdown_editor.image') %>"><%= remix_icon(:image, extra_class: 'text-sm') %></button>
       <div class="h-4 w-px bg-(--app-list-divider) mx-1"></div>
-      <button type="button" data-action="click->markdown-editor#bold"          class="wiki-toolbar-btn font-bold text-sm"  title="<%= t('wikis.editor.bold') %>">B</button>
-      <button type="button" data-action="click->markdown-editor#italic"        class="wiki-toolbar-btn italic text-sm"     title="<%= t('wikis.editor.italic') %>"><i>i</i></button>
-      <button type="button" data-action="click->markdown-editor#code"          class="wiki-toolbar-btn font-mono text-xs"  title="<%= t('wikis.editor.code') %>">&lt;/&gt;</button>
+      <button type="button" data-action="click->markdown-editor#bold"          class="markdown-editor-toolbar-btn font-bold text-sm"  title="<%= t('markdown_editor.bold') %>">B</button>
+      <button type="button" data-action="click->markdown-editor#italic"        class="markdown-editor-toolbar-btn italic text-sm"     title="<%= t('markdown_editor.italic') %>"><i>i</i></button>
+      <button type="button" data-action="click->markdown-editor#code"          class="markdown-editor-toolbar-btn font-mono text-xs"  title="<%= t('markdown_editor.code') %>">&lt;/&gt;</button>
       <div class="h-4 w-px bg-(--app-list-divider) mx-1"></div>
-      <button type="button" data-action="click->markdown-editor#unorderedList" class="wiki-toolbar-btn" title="<%= t('wikis.editor.unordered_list') %>"><%= remix_icon(:list_ul, extra_class: 'text-sm') %></button>
-      <button type="button" data-action="click->markdown-editor#orderedList"   class="wiki-toolbar-btn" title="<%= t('wikis.editor.ordered_list') %>"><%= remix_icon(:list_ol, extra_class: 'text-sm') %></button>
-      <button type="button" data-action="click->markdown-editor#taskList"      class="wiki-toolbar-btn" title="<%= t('wikis.editor.task_list') %>"><%= remix_icon(:checkbox, extra_class: 'text-sm') %></button>
+      <button type="button" data-action="click->markdown-editor#unorderedList" class="markdown-editor-toolbar-btn" title="<%= t('markdown_editor.unordered_list') %>"><%= remix_icon(:list_ul, extra_class: 'text-sm') %></button>
+      <button type="button" data-action="click->markdown-editor#orderedList"   class="markdown-editor-toolbar-btn" title="<%= t('markdown_editor.ordered_list') %>"><%= remix_icon(:list_ol, extra_class: 'text-sm') %></button>
+      <button type="button" data-action="click->markdown-editor#taskList"      class="markdown-editor-toolbar-btn" title="<%= t('markdown_editor.task_list') %>"><%= remix_icon(:checkbox, extra_class: 'text-sm') %></button>
       <div class="h-4 w-px bg-(--app-list-divider) mx-1"></div>
-      <button type="button" data-action="click->markdown-editor#hr"            class="wiki-toolbar-btn text-base leading-none" title="<%= t('wikis.editor.hr') %>">—</button>
+      <button type="button" data-action="click->markdown-editor#hr"            class="markdown-editor-toolbar-btn text-base leading-none" title="<%= t('markdown_editor.hr') %>">—</button>
       <%# Mention picker — only where the target offers mention candidates
           (the same condition as the typing autocomplete) %>
       <% if local_assigns[:mention_url].present? %>
         <div class="h-4 w-px bg-(--app-list-divider) mx-1"></div>
         <button type="button"
                 data-action="click->markdown-editor#mention"
-                data-mention-placeholder="<%= t('wikis.editor.mention_search_placeholder') %>"
-                data-mention-no-results="<%= t('wikis.editor.mention_no_results') %>"
-                class="wiki-toolbar-btn"
-                title="<%= t('wikis.editor.mention') %>">
+                data-mention-placeholder="<%= t('markdown_editor.mention_search_placeholder') %>"
+                data-mention-no-results="<%= t('markdown_editor.mention_no_results') %>"
+                class="markdown-editor-toolbar-btn"
+                title="<%= t('markdown_editor.mention') %>">
           <%= remix_icon(:mention, extra_class: 'text-sm') %>
         </button>
       <% end %>

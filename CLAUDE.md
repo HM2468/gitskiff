@@ -166,8 +166,10 @@ changing team KB documents. Markdown lives in PostgreSQL `kb_documents`;
 `kb_entries.entry_type = 'Document'` resolves to `KbDocument`. Entries
 own navigation, ACLs and recycling. Do not initialize hidden Git
 repositories for team documents — Gitskiff has no repository wikis. The
-KB layer is named `kb` throughout (the `kb` permission resource and its
-`*_kb!` policy methods); the `:wiki` Markdown pipeline name is historical.
+KB layer is named `kb` throughout — the `kb` permission resource and its
+`*_kb!` policy methods, the `:kb` Markdown pipeline, the `kb_fill` icon —
+and no `wiki` name is introduced for it again (the shared Markdown
+editor's toolbar texts are `markdown_editor.*`, named after the editor).
 
 Every frontend dependency — CSS, fonts, JavaScript — is vendored
 (`vendor/assets/`, `vendor/javascript/`) so private-network deployments
@@ -255,7 +257,7 @@ Before writing any form control or common UI element, check `app/views/shared/` 
 | Avatar | `render 'shared/avatar', subject:, size:, link:` |
 | Avatar with its upload control (the general settings page of a team and of the user: the column at the right of the Profile details form) | `render 'shared/avatar_editor', subject:, upload_url:` — the avatar with the Change avatar button and the format hint stacked under it (`avatar_upload_controller` opens the picker and submits the chosen file). It lives on the settings page only, never in the flyout menu (a hover flyout, which shows no avatar); the upload endpoint's turbo stream replaces `#settings-avatar-editor` and redraws the header's avatars |
 | Any button (`<button>`, `button_to`, or a `link_to` styled as a button) | `.btn` + `.btn-{sm,md,lg}` + one variant, or the `ui_button` / `ui_button_class` helper — full rules and the variant list in §16. Never hand-roll `border` + `px-*` + `py-*` + `rounded-*` on a button — that's how button heights drift out of sync across pages. `.btn` always reserves a 1px transparent border, so bordered and borderless variants render at the same height. |
-| Icon-only square button (copy/edit/delete/download/close triggers) | `.btn-icon` + `.btn-icon-{sm,md,lg}` + one icon variant (§16). Exempt: `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn` — those are intentionally separate systems, don't migrate them to `.btn-icon`. |
+| Icon-only square button (copy/edit/delete/download/close triggers) | `.btn-icon` + `.btn-icon-{sm,md,lg}` + one icon variant (§16). Exempt: `markdown-editor-toolbar-btn`, `pagination-btn`, `diff-file-action-btn` — those are intentionally separate systems, don't migrate them to `.btn-icon`. |
 | Copy icon with "Copied" feedback | `render 'shared/clipboard_btn', text: (or url:)` — tooltip, copied label and icon size come from the partial; never hand-roll a copy `<button>` + `tooltip-tip`. |
 | Edit pencil with a tooltip | `render 'shared/edit_btn', tooltip:, data: { action: }` — the pencil counterpart of `shared/clipboard_btn` (md ghost button, `text-lg` icon); `href:` renders a link instead, `extra_class:` for layout only, `tooltip_extend: :left | :right` when the control sits at an `overflow-hidden` container's edge (a centered tip would be clipped). Pass the full wording as `tooltip:` (e.g. "Edit description"), it is the `aria-label` too. |
 | Save / Cancel actions | One canonical pair of keys: submit `t('common.save')`, cancel `t('common.cancel')` — generic UI wording always reuses the existing `common.*` keys (don't reinvent the wheel, never mint per-page save/cancel duplicates). **Dialogs**: bottom footer right-aligned, `[Cancel btn-secondary btn-md]` `[Save btn-primary btn-md]`, `flex justify-end gap-3` (canonical footer: `flex justify-end gap-3 px-6 py-4 border-t border-gray-100`). **Page forms** (full pages + inline collapse forms): bottom row left-aligned (`flex flex-wrap gap-3`), `[Save btn-primary btn-md]` `[Cancel btn-secondary btn-md]`. Create and edit both say Save — no create/edit label switching. Verb submits keep their verb (Send test, Add members, Generate token, Commit, Transfer, Delete, Change namespace, Submit review, Save draft…) but follow the position rules. Inline comment/reply edit rows keep their own compact btn-sm sizing. |
@@ -410,7 +412,7 @@ Every button in the app — `<button>`, `button_to`, `f.submit`, `button_tag`, a
 - **Never on a button**: color utilities (`bg-*`, `text-*`, `border-*`, `hover:*`, `focus:ring-*`), inline `style` colors, a hand-rolled `rounded` + `px-*` + `py-*` combination, or a per-file CSS rule with its own hex values. Third-party widgets restyled in CSS (e.g. Swagger's dialog buttons) read the `--btn-*` tokens too.
 - **States are built in**: disabled → `disabled` attribute (opacity + not-allowed cursor; hover is suppressed), keep the same variant — never swap in gray classes for a disabled look. Focus shows a `:focus-visible` outline from the shared rule — never remove it. A pending submit shows the `[data-submitting]` spinner (`data-debounce` forms, `app/javascript/lib/debounce.js`).
 - **Missing a look?** Add a variant — the rule in `modules/buttons.css`, its `--btn-*` tokens in `modules/tokens.css` (`:root`) and `modules/themes.css` with values for every theme, a line in the tables above and in the `ui_button` doc comment — instead of styling a single button.
-- **Exempt systems** (keep their own classes, don't migrate): `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn`, the Markdown code-block / diagram toolbars on code surfaces, and header bar controls (`.gs-header-control`, §15).
+- **Exempt systems** (keep their own classes, don't migrate): `markdown-editor-toolbar-btn`, `pagination-btn`, `diff-file-action-btn`, the Markdown code-block / diagram toolbars on code surfaces, and header bar controls (`.gs-header-control`, §15).
 
 ### 17. Regular expressions — non-trivial patterns live in `lib/gitskiff/regex.rb`
 

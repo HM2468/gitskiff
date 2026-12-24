@@ -1344,6 +1344,22 @@ en:
       is shown below.
     zoom_in: Zoom in
     zoom_out: Zoom out
+  markdown_editor:
+    bold: Bold
+    code: Code
+    heading: Heading 1
+    hr: Horizontal rule
+    image: Image
+    italic: Italic
+    link: Link
+    mention: Mention someone
+    mention_no_results: No matching users
+    mention_search_placeholder: Search by name, username or email
+    ordered_list: Ordered list
+    tab_preview: Preview
+    tab_write: Edit
+    task_list: Task list
+    unordered_list: Unordered list
   notification_settings:
     channels:
       database: In-app inbox
@@ -3760,20 +3776,3 @@ en:
       no_activity: No activity yet
       no_contributions: No contributions yet
       teams: Teams
-  wikis:
-    editor:
-      bold: Bold
-      code: Code
-      heading: Heading 1
-      hr: Horizontal rule
-      image: Image
-      italic: Italic
-      link: Link
-      mention: Mention someone
-      mention_no_results: No matching users
-      mention_search_placeholder: Search by name, username or email
-      ordered_list: Ordered list
-      tab_preview: Preview
-      tab_write: Edit
-      task_list: Task list
-      unordered_list: Unordered list

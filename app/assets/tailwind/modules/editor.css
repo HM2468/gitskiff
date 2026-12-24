@@ -27,7 +27,7 @@
     color: var(--app-tab-selected-fg);
     background-color: var(--app-tab-selected-bg);
   }
-  .wiki-toolbar-btn {
+  .markdown-editor-toolbar-btn {
     @apply inline-flex h-8 w-8 cursor-pointer select-none items-center justify-center
            rounded-md text-sm text-(--app-header-control-fg) transition-colors hover:bg-(--app-header-hover-bg)
            hover:text-(--app-header-fg) focus-visible:outline-none focus-visible:ring-2

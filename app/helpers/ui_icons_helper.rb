@@ -14,7 +14,7 @@ module UiIconsHelper
     code:          'ri-code-s-slash-line',
     cicd:          'ri-infinity-line',
     api_docs:      'ri-code-box-fill',
-    wiki_fill:     'ri-book-open-fill',
+    kb_fill:        'ri-book-open-fill',
     insights:      'ri-bar-chart-line',
     traffic:       'ri-line-chart-line',
     branch:        'ri-git-branch-line',

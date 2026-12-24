@@ -39,12 +39,12 @@
     <%# Whole KB empty: tree + content panes collapse into one big empty state. %>
     <div class="flex flex-1 flex-col justify-center">
       <% if @can_write %>
-        <%= render 'shared/empty_state', icon: :wiki_fill,
+        <%= render 'shared/empty_state', icon: :kb_fill,
               title: t('knowledge_base.empty.title'),
               description: t('knowledge_base.empty.description'),
               button: capture { render('team_knowledge_bases/new_menu', team_path: team_path, parent_id: 0, variant: :primary) } %>
       <% else %>
-        <%= render 'shared/empty_state', icon: :wiki_fill,
+        <%= render 'shared/empty_state', icon: :kb_fill,
               title: t('knowledge_base.empty.title'),
               description: t('knowledge_base.empty.description') %>
       <% end %>
