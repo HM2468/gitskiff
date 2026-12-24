@@ -73,7 +73,7 @@ module Seeder
     end
 
     def folder(name, parent_id)
-      @team.wiki_entries.without_deleted.folders.find_by(name:, parent_id:) ||
+      @team.kb_entries.without_deleted.folders.find_by(name:, parent_id:) ||
         KnowledgeBases::EntryService.new(@team, @alice).create_folder(name:, parent_id:)
     end
 
@@ -82,9 +82,9 @@ module Seeder
       name = file.basename.to_s
       name = "#{name} — #{File.dirname(source).tr('/', '-')}" if @seen_names.include?(name)
       @seen_names << file.basename.to_s
-      entry = @team.wiki_entries.without_deleted.documents.find_by(name:, parent_id: parent.id)
+      entry = @team.kb_entries.without_deleted.documents.find_by(name:, parent_id: parent.id)
       entry ||= KnowledgeBases::SpaceService.new(@team, @alice)
-        .create_document!(name:, parent_id: parent.id).wiki_entry
+        .create_document!(name:, parent_id: parent.id).kb_entry
       raise "Existing document #{entry.name} is not Alice's; refusing to change its author" unless entry.creator_id == @alice.id
       service = KnowledgeBases::DocService.new(@team, @alice)
       unless entry.target.content_saved_at

@@ -62,7 +62,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     name = unique('itest-kb-folder')
     post "#{kb}/folders", params: { name:, parent_id: 0 }, as: :json
     assert_response :success
-    folder = team.wiki_entries.find(entry_id)
+    folder = team.kb_entries.find(entry_id)
     assert_equal [ 'Folder', name, alice.id ], [ folder.entry_type, folder.name, folder.creator_id ]
 
     post "#{kb}/folders", params: { name:, parent_id: 0 }, as: :json
@@ -76,7 +76,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
 
     post "#{kb}/folders", params: { name: unique('itest-kb-child'), parent_id: folder.id }, as: :json
     assert_response :success
-    child = team.wiki_entries.find(entry_id)
+    child = team.kb_entries.find(entry_id)
     assert_equal folder.id, child.parent_id
 
     delete "#{kb}/entries/#{folder.id}", as: :json
@@ -95,7 +95,7 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     name = unique('itest-kb-doc')
     post "#{kb}/spaces", params: { name:, parent_id: 0 }, as: :json
     assert_response :success
-    entry = team.wiki_entries.find(entry_id)
+    entry = team.kb_entries.find(entry_id)
     assert_equal [ 'Document', name ], [ entry.entry_type, entry.name ]
 
     get "#{kb}/docs/#{entry.id}/edit"
@@ -201,6 +201,6 @@ class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
     assert_response :forbidden
     post "#{kb}/folders", params: { name: 'itest-outsider-folder', parent_id: 0 }, as: :json
     assert_response :forbidden
-    refute team.wiki_entries.exists?(name: 'itest-outsider-folder')
+    refute team.kb_entries.exists?(name: 'itest-outsider-folder')
   end
 end

@@ -10,9 +10,9 @@ module KnowledgeBases
 
       KbDocument.transaction do
         document = @team.kb_documents.create!(title: name, creator: current_user)
-        entry = @team.wiki_entries.create!(
+        entry = @team.kb_entries.create!(
           name:, parent_id:, entry_type: 'Document', target_id: document.id,
-          public: WikiEntry::INTERNAL, creator_id: current_user.id, repo_id: 0
+          public: KbEntry::INTERNAL, creator_id: current_user.id, repo_id: 0
         )
         record_activity(entry, OperateLogs::ActionCode::KB_DOC_CREATE)
         document
@@ -24,7 +24,7 @@ module KnowledgeBases
     def create_sample_document
       KbDocument.transaction do
         document = create_document!(name: params[:name], parent_id: params[:parent_id])
-        DocService.new(@team, current_user).update(document.wiki_entry,
+        DocService.new(@team, current_user).update(document.kb_entry,
           content: I18n.t('knowledge_base.sample_document_body'))
         document
       end

@@ -16,14 +16,14 @@ docs    = KnowledgeBases::DocService.new(team, alice)
 
 folder = lambda do |name, parent = nil|
   parent_id = parent&.id.to_i
-  team.wiki_entries.without_deleted.folders.find_by(name:, parent_id:) ||
+  team.kb_entries.without_deleted.folders.find_by(name:, parent_id:) ||
     entries.create_folder(name:, parent_id:)
 end
 
 document = lambda do |name, parent, content|
   parent_id = parent&.id.to_i
-  entry = team.wiki_entries.without_deleted.documents.find_by(name:, parent_id:) ||
-          spaces.create_document!(name:, parent_id:).wiki_entry
+  entry = team.kb_entries.without_deleted.documents.find_by(name:, parent_id:) ||
+          spaces.create_document!(name:, parent_id:).kb_entry
   return entry if entry.target.content_saved_at
 
   docs.update(entry, content:)
@@ -118,4 +118,4 @@ document.call('How we run sprints', engineering, <<~MD)
   Sprints to see the page described above.
 MD
 
-DemoSeed.log "knowledge base ready (#{team.wiki_entries.without_deleted.count} entries)"
+DemoSeed.log "knowledge base ready (#{team.kb_entries.without_deleted.count} entries)"

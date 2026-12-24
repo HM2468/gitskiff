@@ -231,7 +231,7 @@ class TeamPolicy < ApplicationPolicy
 
   class Scope
     attr_reader :user, :team, :member_role
-    include ScopeConcerns::WikiEntry
+    include ScopeConcerns::KbEntry
     include ScopeConcerns::Ticket
     include ScopeConcerns::Repo
     include ScopeConcerns::PullRequest

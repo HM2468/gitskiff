@@ -36,7 +36,7 @@
     <% if recycle %>
       <%# Where it was deleted from, and for a folder how much is in it: it
           is restored as a whole, its content is shown on expand %>
-      <% location = entry.deleted_path_ancestors.join(WikiEntry::PATH_SEPARATOR)
+      <% location = entry.deleted_path_ancestors.join(KbEntry::PATH_SEPARATOR)
          location_text = location.present? ? t('knowledge_base.flat.original_location', path: location) : t('knowledge_base.flat.original_location_root') %>
       <span class="block truncate text-xs text-gray-400" title="<%= location_text %>">
         <%= location_text %>

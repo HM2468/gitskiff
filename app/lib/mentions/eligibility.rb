@@ -38,7 +38,7 @@ module Mentions
 
     # The given (already active) users that can read the target, in order
     def readable(users)
-      if @target.is_a?(WikiEntry)
+      if @target.is_a?(KbEntry)
         return [] if @target.deleted? || !@target.document? || @target.need_password?
 
         return users.select { |user| @target.can_read?(user) }

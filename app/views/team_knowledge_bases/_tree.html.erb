@@ -15,7 +15,7 @@
 <div class="file-tree hidden" data-kb-tree-target="searchResults"></div>
 
 <div class="file-tree pb-6" data-kb-tree-target="tree">
-  <% parent_ids = @team.wiki_entries.without_deleted.where(parent_id: entries.map(&:id)).distinct.pluck(:parent_id).to_set %>
+  <% parent_ids = @team.kb_entries.without_deleted.where(parent_id: entries.map(&:id)).distinct.pluck(:parent_id).to_set %>
   <% entries.each do |entry| %>
     <%= render 'team_knowledge_bases/tree_node', entry: entry, depth: 0, team_path: team_path,
           has_children: parent_ids.include?(entry.id) %>

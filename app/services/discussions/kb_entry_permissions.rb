@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Discussions
-  class WikiEntryPermissions < Permissions
+  class KbEntryPermissions < Permissions
     def readable?
       subject.can_read?(user)
     end

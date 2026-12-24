@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
-# WikiEntry — a node in the team-level document navigation tree. A node here
+# KbEntry — a node in the team-level document navigation tree. A node here
 # represents "a position in the team's docs," never a file/directory on disk
-# (the knowledge base is database-backed; the table keeps its historical
-# name). Replaces DocNode. Polymorphic via entry_type/target_id (was
-# file_type/file_id).
+# (the knowledge base is database-backed). Replaces DocNode. Polymorphic via
+# entry_type/target_id (was file_type/file_id). Named WikiEntry /
+# wiki_entries until 20261224000002; the team permission bits and the policy
+# methods still say wiki.
 #
 # entry_type values:
 #   'Document'   — leaf pointing to a PostgreSQL-backed KbDocument
@@ -13,7 +14,7 @@
 #   'AttachFile' — attachment
 # == Schema Information
 #
-# Table name: wiki_entries
+# Table name: kb_entries
 #
 #  id                                                                  :bigint(8)        not null, primary key
 #  deleted_at                                                          :datetime
@@ -34,10 +35,10 @@
 #
 # Indexes
 #
-#  idx_wiki_entry_entry_type_tid       (entry_type,target_id)
-#  idx_wiki_entry_team_entry_type_tid  (team_id,entry_type,target_id)
+#  idx_kb_entry_entry_type_tid      (entry_type,target_id)
+#  idx_kb_entry_team_entry_type_tid (team_id,entry_type,target_id)
 #
-class WikiEntry < ActiveRecord::Base
+class KbEntry < ActiveRecord::Base
   # constants
 
   NO_AUTH_AND_NO_AUTH   = 11
@@ -79,9 +80,9 @@ class WikiEntry < ActiveRecord::Base
              foreign_key: :target_id, foreign_type: :entry_type
   belongs_to :team
   belongs_to :creator, class_name: 'User', foreign_key: :creator_id
-  belongs_to :parent,  class_name: 'WikiEntry', foreign_key: :parent_id, optional: true
+  belongs_to :parent,  class_name: 'KbEntry', foreign_key: :parent_id, optional: true
 
-  has_many :wiki_entry_permissions, foreign_key: :entry_id, dependent: :destroy
+  has_many :kb_entry_permissions, foreign_key: :entry_id, dependent: :destroy
 
   # Doc discussion panel: comments, attachments and the activity log
   has_many :comments,     as: :target,     dependent: :destroy
@@ -127,7 +128,7 @@ class WikiEntry < ActiveRecord::Base
   # password helpers
 
   def need_password?         = password.present?
-  def password_key(user)     = "wiki_entry_password_#{id}_#{user.id}"
+  def password_key(user)     = "kb_entry_password_#{id}_#{user.id}"
 
   def password_validate?(raw)
     password == Digest::SHA1.hexdigest(raw)
@@ -142,7 +143,7 @@ class WikiEntry < ActiveRecord::Base
     names = [ name ]
     cursor = parent_id
     while cursor != 0
-      parent = WikiEntry.find_by(id: cursor)
+      parent = KbEntry.find_by(id: cursor)
       break if parent.blank?
 
       names.unshift(parent.name)
@@ -166,7 +167,7 @@ class WikiEntry < ActiveRecord::Base
   def public_auth? = PUBLIC_AUTHS.include?(self.public)
 
   # can_read? / can_write?. The team's global wiki bits open every entry of
-  # the team, like TeamPolicy::Scope#resolve_wiki_entries does for the lists.
+  # the team, like TeamPolicy::Scope#resolve_kb_entries does for the lists.
   [ 'read', 'write' ].each do |method|
     define_method "can_#{method}?" do |user|
       if method == 'read'
@@ -184,10 +185,10 @@ class WikiEntry < ActiveRecord::Base
   end
 
   def get_permission_for(user)
-    perm = wiki_entry_permissions.user_permissions(user).first
+    perm = kb_entry_permissions.user_permissions(user).first
     return perm if perm.present?
 
-    repo_perm = wiki_entry_permissions.repo_permissions(user).first
+    repo_perm = kb_entry_permissions.repo_permissions(user).first
     return repo_perm if repo_perm.present?
 
     access_level = 'none'
@@ -195,16 +196,16 @@ class WikiEntry < ActiveRecord::Base
     if WRITE_AUTHS.include?(self.public) && team.present? && user.in_the_team?(team)
       access_level = 'write'
     end
-    wiki_entry_permissions.new(access_level:)
+    kb_entry_permissions.new(access_level:)
   end
 
   def related_access_to(subject, access_level = 'read')
     return if subject.blank?
-    perm = wiki_entry_permissions
+    perm = kb_entry_permissions
              .where(target_type: subject.class.name, target_id: subject.id)
              .first
     if perm.blank?
-      wiki_entry_permissions.create(
+      kb_entry_permissions.create(
         target_type: subject.class.name, target_id: subject.id,
         access_level:, team_id:
       )
@@ -234,7 +235,7 @@ class WikiEntry < ActiveRecord::Base
     current_parent_id = parent_id
     loop do
       break if current_parent_id.zero?
-      entry = WikiEntry.find_by(id: current_parent_id)
+      entry = KbEntry.find_by(id: current_parent_id)
       break if entry.blank?
       path << entry.name
       current_parent_id = entry.parent_id
@@ -252,10 +253,10 @@ class WikiEntry < ActiveRecord::Base
 
   def inherit_parent_permissions
     return if parent_id.zero?
-    team.wiki_entry_permissions.where(entry_id: parent_id).each do |perm|
+    team.kb_entry_permissions.where(entry_id: parent_id).each do |perm|
       param = { target_type: perm.target_type, target_id: perm.target_id }
-      next if wiki_entry_permissions.where(param).exists?
-      wiki_entry_permissions.create(param.merge(access_level: perm.access_level, team_id:))
+      next if kb_entry_permissions.where(param).exists?
+      kb_entry_permissions.create(param.merge(access_level: perm.access_level, team_id:))
     end
   end
 end

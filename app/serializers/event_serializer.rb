@@ -96,7 +96,7 @@ class EventSerializer
       serialize_ticket_event(event)
     elsif event.pull_request?
       serialize_pull_request_event(event)
-    elsif event.target_type == 'WikiEntry'
+    elsif event.target_type == 'KbEntry'
       entry = event.target
       # Deep link into the team KB page, which loads the doc into its content
       # pane (?doc= → index @open_doc). team_kb_doc itself is a bare turbo-frame

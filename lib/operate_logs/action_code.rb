@@ -127,7 +127,7 @@ module OperateLogs
     REPO_TOGGLE_PR_REREVIEW        = 3020
     REPO_TOGGLE_COMMIT_TICKET_LINK = 3021
 
-    # KB doc (WikiEntry) action codes (4000-4099)
+    # KB doc (KbEntry) action codes (4000-4099)
 
     KB_DOC_CREATE                  = 4000
     KB_DOC_UPDATE_CONTENT          = 4001

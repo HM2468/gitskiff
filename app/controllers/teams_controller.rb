@@ -45,7 +45,7 @@ class TeamsController < ApplicationController
     @tickets = policy_scope.resolve_tickets.includes(:ticket_state, :repo, :assignee).order(updated_at: :desc)
 
     @stats = {
-      knowledge_base: @team.wiki_entries.without_deleted.exists? ? 1 : 0,
+      knowledge_base: @team.kb_entries.without_deleted.exists? ? 1 : 0,
       repos: @repos.unscope(:order).count,
       sprints: team_sprints_count,
       tickets: @tickets.unscope(:order).count,

@@ -2,7 +2,7 @@ module OperateLogs
   module Writers
     # KB doc activity: plain before/after snapshots (names, folder names) or
     # an attached record (AttachFile) passed as :after.
-    class WikiEntryWriter < BaseWriter
+    class KbEntryWriter < BaseWriter
       private
 
       def build_columns

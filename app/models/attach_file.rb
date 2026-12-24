@@ -48,8 +48,8 @@ class AttachFile < ActiveRecord::Base
   belongs_to :team
   belongs_to :user
   belongs_to :attachable, polymorphic: true
-  belongs_to :origin_node, class_name: 'WikiEntry', foreign_key: 'node_id', optional: true
-  has_one    :wiki_entry, as: :target, foreign_key: :target_id, foreign_type: :entry_type, dependent: :destroy
+  belongs_to :origin_node, class_name: 'KbEntry', foreign_key: 'node_id', optional: true
+  has_one    :kb_entry, as: :target, foreign_key: :target_id, foreign_type: :entry_type, dependent: :destroy
 
 
   validates :name, length: { maximum: 180 }
@@ -63,7 +63,7 @@ class AttachFile < ActiveRecord::Base
   scope :with_repos,          ->(repo_ids) { where(repo_id: repo_ids) }
   scope :recent,              -> { order(created_at: :desc) }
 
-  after_save   :sync_to_wiki_entry
+  after_save   :sync_to_kb_entry
   after_create { create_attachable_operate_log(:upload) }
 
   after_commit on: :destroy do |attach_file|
@@ -212,7 +212,7 @@ class AttachFile < ActiveRecord::Base
 
   def authorize_download_file?(user, team = nil)
     return true if attachable.is_a?(Ticket) && can?(user, :read_ticket, attachable)
-    return attachable.can_read?(user) if attachable.is_a?(WikiEntry)
+    return attachable.can_read?(user) if attachable.is_a?(KbEntry)
 
     # A team-bound repository: reading it (a public one, or Repo Viewer and
     # above) is enough
@@ -220,7 +220,7 @@ class AttachFile < ActiveRecord::Base
 
     return true if can?(user, :global_read_doc, team)
     return origin_node.can_read?(user) if node_id != 0 && origin_node.present?
-    return wiki_entry.can_read?(user) if wiki_entry.present?
+    return kb_entry.can_read?(user) if kb_entry.present?
 
     false
   end
@@ -229,7 +229,7 @@ class AttachFile < ActiveRecord::Base
   # updated_by when set (the deleter), the uploader otherwise.
   # @param action [:upload, :delete]
   def create_attachable_operate_log(action)
-    return unless attachable_type.in?(%w[Ticket WikiEntry])
+    return unless attachable_type.in?(%w[Ticket KbEntry])
     # The owner is being destroyed together with its attachments
     return if destroyed_by_association.present?
 
@@ -237,7 +237,7 @@ class AttachFile < ActiveRecord::Base
     return if resolved_attachable.blank?
 
     actor = updated_by || user
-    if resolved_attachable.is_a?(WikiEntry)
+    if resolved_attachable.is_a?(KbEntry)
       code = action == :upload ? OperateLogs::ActionCode::KB_DOC_UPLOAD_ATTACH : OperateLogs::ActionCode::KB_DOC_DELETE_ATTACH
       OperateLogs::Writers.record(resolved_attachable, user: actor, action: code, after: self)
       return
@@ -252,12 +252,12 @@ class AttachFile < ActiveRecord::Base
 
   private
 
-  def sync_to_wiki_entry
+  def sync_to_kb_entry
     return if team.blank? || attachable_type.present?
 
-    if wiki_entry.present?
-      wiki_entry.update(name:) if name != wiki_entry.name
-      wiki_entry.related_access_to(repo) if repo_id_changed?
+    if kb_entry.present?
+      kb_entry.update(name:) if name != kb_entry.name
+      kb_entry.related_access_to(repo) if repo_id_changed?
     end
 
     sync_node_file_versions
@@ -294,11 +294,11 @@ class AttachFile < ActiveRecord::Base
   end
 
   def sync_node_file_versions
-    return if version.blank? || node_id == 0 || wiki_entry.blank?
+    return if version.blank? || node_id == 0 || kb_entry.blank?
 
-    file_id = wiki_entry.file_id
-    wiki_entry.file_versions.where.not(id: file_id).update_all(repo_id:) if repo_id_changed?
-    wiki_entry.file_versions.where.not(id: file_id).update_all(name:)    if name_changed?
+    file_id = kb_entry.file_id
+    kb_entry.file_versions.where.not(id: file_id).update_all(repo_id:) if repo_id_changed?
+    kb_entry.file_versions.where.not(id: file_id).update_all(name:)    if name_changed?
   end
 
   def size_helper(bytes)

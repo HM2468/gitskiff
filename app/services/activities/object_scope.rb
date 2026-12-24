@@ -2,7 +2,7 @@
 
 module Activities
   # SQL counterparts of User#repo_access_level, TicketPolicy#read!, and
-  # WikiEntry#can_read?. Role predicates are evaluated per membership, not
+  # KbEntry#can_read?. Role predicates are evaluated per membership, not
   # per event/object; all object filtering stays in the database.
   class ObjectScope
     def initialize(user)
@@ -63,25 +63,25 @@ module Activities
       PullRequest.where(repo_id: repos.select(:id))
     end
 
-    def wiki_entries
-      base = WikiEntry.without_deleted.documents.where(target_id: KbDocument.select(:id))
+    def kb_entries
+      base = KbEntry.without_deleted.documents.where(target_id: KbDocument.select(:id))
       # KB pages/API require active team membership in addition to entry ACLs.
       return base.none unless @user
       return base.where(team_id: Team.select(:id)) if @user.team_admin?
 
       base = base.where(team_id: memberships.map(&:team_id))
-      public_entries = base.where(public: [ WikiEntry::PUBLIC_READ, WikiEntry::PUBLIC_WRITE ])
+      public_entries = base.where(public: [ KbEntry::PUBLIC_READ, KbEntry::PUBLIC_WRITE ])
 
       global_teams = memberships.select { |m| m.team_role&.global_read_wiki? }.map(&:team_id)
-      direct = WikiEntryPermission.where(target_type: 'User', target_id: @user.id)
-      direct_first = direct.where('wiki_entry_permissions.id = (SELECT MIN(wp.id) FROM wiki_entry_permissions wp WHERE wp.entry_id = wiki_entry_permissions.entry_id AND wp.target_type = ? AND wp.target_id = ?)', 'User', @user.id)
+      direct = KbEntryPermission.where(target_type: 'User', target_id: @user.id)
+      direct_first = direct.where('kb_entry_permissions.id = (SELECT MIN(wp.id) FROM kb_entry_permissions wp WHERE wp.entry_id = kb_entry_permissions.entry_id AND wp.target_type = ? AND wp.target_id = ?)', 'User', @user.id)
       owned_repos = Repo.where(creator_id: @user.id).select(:id)
-      repo_permissions = WikiEntryPermission.where(target_type: 'Repo', target_id: owned_repos)
+      repo_permissions = KbEntryPermission.where(target_type: 'Repo', target_id: owned_repos)
       # User-specific permissions take priority; repo permissions use the
-      # first matching grant, as WikiEntry#get_permission_for does.
-      repo_first = repo_permissions.where('wiki_entry_permissions.id = (SELECT MIN(wp.id) FROM wiki_entry_permissions wp WHERE wp.entry_id = wiki_entry_permissions.entry_id AND wp.target_type = ? AND wp.target_id IN (?))', 'Repo', owned_repos)
+      # first matching grant, as KbEntry#get_permission_for does.
+      repo_first = repo_permissions.where('kb_entry_permissions.id = (SELECT MIN(wp.id) FROM kb_entry_permissions wp WHERE wp.entry_id = kb_entry_permissions.entry_id AND wp.target_type = ? AND wp.target_id IN (?))', 'Repo', owned_repos)
       repo_allowed = repo_first.access_read.where.not(entry_id: direct.select(:entry_id)).select(:entry_id)
-      fallback = base.where(public: WikiEntry::READ_AUTHS).where.not(id: direct.select(:entry_id)).where.not(id: repo_permissions.select(:entry_id))
+      fallback = base.where(public: KbEntry::READ_AUTHS).where.not(id: direct.select(:entry_id)).where.not(id: repo_permissions.select(:entry_id))
       public_entries.or(base.where(creator_id: @user.id)).or(base.where(team_id: global_teams))
         .or(base.where(id: direct_first.access_read.select(:entry_id))).or(base.where(id: repo_allowed)).or(fallback)
     end
@@ -90,7 +90,7 @@ module Activities
       base = Comment.all
       base.where(target_type: 'Ticket', target_id: tickets.select(:id))
         .or(base.where(target_type: 'PullRequest', target_id: pull_requests.select(:id)))
-        .or(base.where(target_type: 'WikiEntry', target_id: wiki_entries.select(:id)))
+        .or(base.where(target_type: 'KbEntry', target_id: kb_entries.select(:id)))
         .or(base.where(target_type: 'Commit', repo_id: repos.select(:id)))
     end
 

@@ -188,7 +188,7 @@ module IntegrationTests
       team ||= demo_team
       user ||= alice
       space = KnowledgeBases::SpaceService.new(team, user, {}).create_document!(name:, parent_id: 0)
-      space.wiki_entry
+      space.kb_entry
     end
 
     def kb_folder(team = nil, name:, user: nil)

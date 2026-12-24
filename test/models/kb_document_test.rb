@@ -11,13 +11,13 @@ class KbDocumentTest < ActiveSupport::TestCase
     @service = KnowledgeBases::DocService.new(@team, @user)
     @document = KnowledgeBases::SpaceService.new(@team, @user)
       .create_document!(name: "Storage #{SecureRandom.hex(4)}", parent_id: 0)
-    @entry = @document.wiki_entry
+    @entry = @document.kb_entry
   end
 
   test 'Document resolves to KbDocument through the entry polymorphic association' do
     assert_equal 'Document', @entry.entry_type
     assert_instance_of KbDocument, @entry.reload.target
-    assert_equal @entry.id, @document.reload.wiki_entry.id
+    assert_equal @entry.id, @document.reload.kb_entry.id
     assert_equal @team.id, @entry.target.team_id
     assert_nil @document.content_saved_at
   end
@@ -90,7 +90,7 @@ class KbDocumentTest < ActiveSupport::TestCase
     entries.restore_entry(@entry)
     assert_not @entry.reload.deleted?
     entries.hard_destroy!(@entry)
-    assert_not WikiEntry.exists?(@entry.id)
+    assert_not KbEntry.exists?(@entry.id)
     assert_not KbDocument.exists?(@document.id)
   end
 

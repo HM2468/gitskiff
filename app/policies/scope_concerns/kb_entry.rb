@@ -1,25 +1,25 @@
 # frozen_string_literal: true
 
 module ScopeConcerns
-  module WikiEntry
+  module KbEntry
     extend ActiveSupport::Concern
     included do
-      def resolve_wiki_entries(entries = nil)
-        entries ||= @team.wiki_entries
+      def resolve_kb_entries(entries = nil)
+        entries ||= @team.kb_entries
         return entries if member_role.global_read_wiki?
-        return ::WikiEntry.none unless member_role&.read_wiki?
-        wiki_entries_auth_filter(entries)
+        return ::KbEntry.none unless member_role&.read_wiki?
+        kb_entries_auth_filter(entries)
       end
 
       private
 
-      def wiki_entries_auth_filter(entries)
+      def kb_entries_auth_filter(entries)
         allowed_ids = entries.select { |e| e.creator_id == user.id }.map(&:id)
 
         entries.each do |entry|
           next if allowed_ids.include?(entry.id)
 
-          @all_entry_perms ||= team.wiki_entry_permissions
+          @all_entry_perms ||= team.kb_entry_permissions
                                    .order('target_type desc')
                                    .group_by(&:entry_id)
           perms = @all_entry_perms[entry.id]
@@ -28,11 +28,11 @@ module ScopeConcerns
             perm = pick_permission_by_priority(perms)
             if perm.present? && perm.access_level.in?(%w[read write])
               allowed_ids << entry.id
-            elsif perm.blank? && ::WikiEntry::READ_AUTHS.include?(entry.public)
+            elsif perm.blank? && ::KbEntry::READ_AUTHS.include?(entry.public)
               allowed_ids << entry.id
             end
           else
-            allowed_ids << entry.id if ::WikiEntry::READ_AUTHS.include?(entry.public)
+            allowed_ids << entry.id if ::KbEntry::READ_AUTHS.include?(entry.public)
           end
         end
 

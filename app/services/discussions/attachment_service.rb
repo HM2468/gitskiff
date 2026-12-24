@@ -3,7 +3,7 @@
 module Discussions
   # Attachments (AttachFile with attachable = subject) of a ticket or KB doc.
   #
-  #   svc = Discussions::AttachmentService.new(wiki_entry, current_user, params)
+  #   svc = Discussions::AttachmentService.new(kb_entry, current_user, params)
   #   svc.list / svc.create / svc.destroy(attach_file_id)
   class AttachmentService < BaseService
     def list

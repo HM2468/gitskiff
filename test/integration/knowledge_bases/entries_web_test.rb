@@ -135,7 +135,7 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
 
     put "#{kb}/entries/#{entry.id}/restore", as: :json
     assert_response :success
-    rebuilt = team.wiki_entries.find(entry.reload.parent_id)
+    rebuilt = team.kb_entries.find(entry.reload.parent_id)
     assert_equal [ 'Folder', parent_name, 0, alice.id ], [ rebuilt.entry_type, rebuilt.name, rebuilt.parent_id, rebuilt.creator_id ]
     assert_nil entry.deleted_at
   end
@@ -184,7 +184,7 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     assert_nil old.deleted_at, 'its own folder is back'
     assert_match(/\A#{Regexp.escape(newer.name)}_restore_\d+\z/, old.name)
     assert_equal old.id, entry.reload.parent_id
-    assert_equal [ newer.name, 0 ], [ newer.reload.name, team.wiki_entries.without_deleted.where(parent_id: newer.id).count ], 'the namesake stays as it is'
+    assert_equal [ newer.name, 0 ], [ newer.reload.name, team.kb_entries.without_deleted.where(parent_id: newer.id).count ], 'the namesake stays as it is'
   end
 
   # Restoring the inner folder first (with its own batch) brings the outer
@@ -353,7 +353,7 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
     delete "#{kb}/entries/#{entry.id}/purge", as: :json
     assert_response :success
     assert_equal I18n.t('knowledge_base.messages.purged'), response.parsed_body['message']
-    refute team.wiki_entries.exists?(entry.id)
+    refute team.kb_entries.exists?(entry.id)
     refute KbDocument.exists?(document_id)
   end
 
@@ -375,7 +375,7 @@ class KnowledgeBaseEntriesWebIntegrationTest < IntegrationTests::TestCase
 
     delete "#{kb}/entries/#{parent.id}/purge", as: :json
     assert_response :success
-    refute team.wiki_entries.where(id: [ parent.id, earlier.id, leaf.id ]).exists?
+    refute team.kb_entries.where(id: [ parent.id, earlier.id, leaf.id ]).exists?
     refute KbDocument.where(id: [ earlier.target_id, leaf.target_id ]).exists?
   end
 

@@ -3,11 +3,11 @@
 require 'test_helper'
 require_relative '../policies/policy_test_helper'
 
-# WikiEntry#can_read? / #can_write? for team knowledge
+# KbEntry#can_read? / #can_write? for team knowledge
 # bases: the team's global wiki bits open every entry, private ones included
-# (the same rule as TeamPolicy::Scope#resolve_wiki_entries for the lists);
+# (the same rule as TeamPolicy::Scope#resolve_kb_entries for the lists);
 # the entry's own level and grants decide for everyone else.
-class WikiEntryTest < ActiveSupport::TestCase
+class KbEntryTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
   setup do
@@ -19,8 +19,8 @@ class WikiEntryTest < ActiveSupport::TestCase
     @contractor = build_user.tap { |user| join(user, @team, TeamRole::CONTRACTOR) }
   end
 
-  def entry(level = WikiEntry::NO_AUTH_AND_NO_AUTH)
-    WikiEntry.new(id: next_policy_id, team: @team, team_id: @team.id, creator_id: @creator.id,
+  def entry(level = KbEntry::NO_AUTH_AND_NO_AUTH)
+    KbEntry.new(id: next_policy_id, team: @team, team_id: @team.id, creator_id: @creator.id,
                   entry_type: 'Folder', name: 'itest entry', public: level)
   end
 
@@ -39,9 +39,9 @@ class WikiEntryTest < ActiveSupport::TestCase
 
     assert_not entry.can_read?(outsider)
     assert_not entry.can_read?(nil)
-    assert entry(WikiEntry::PUBLIC_READ).can_read?(outsider)
-    assert entry(WikiEntry::PUBLIC_READ).can_read?(nil)
-    assert_not entry(WikiEntry::PUBLIC_READ).can_write?(outsider)
+    assert entry(KbEntry::PUBLIC_READ).can_read?(outsider)
+    assert entry(KbEntry::PUBLIC_READ).can_read?(nil)
+    assert_not entry(KbEntry::PUBLIC_READ).can_write?(outsider)
   end
 
   test 'a member locked by the team loses the global wiki bits' do

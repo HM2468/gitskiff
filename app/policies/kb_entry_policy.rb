@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-class WikiEntryPolicy < ApplicationPolicy
-  attr_reader :user, :wiki_entry, :team
+class KbEntryPolicy < ApplicationPolicy
+  attr_reader :user, :kb_entry, :team
 
-  def initialize(user, wiki_entry)
+  def initialize(user, kb_entry)
     @user        = user
-    @wiki_entry  = wiki_entry
-    @team        = wiki_entry.team
+    @kb_entry    = kb_entry
+    @team        = kb_entry.team
   end
 
   def update!
@@ -27,6 +27,6 @@ class WikiEntryPolicy < ApplicationPolicy
   private
 
   def is_owner?
-    user.present? && user.id == wiki_entry.creator_id
+    user.present? && user.id == kb_entry.creator_id
   end
 end

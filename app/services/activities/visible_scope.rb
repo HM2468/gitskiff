@@ -13,7 +13,7 @@ module Activities
       'Ticket' => [ Event::CREATED, Event::CHANGED_STATE, Event::DESTROYED ],
       'PullRequest' => [ Event::CREATED, Event::CLOSED, Event::REOPENED, Event::MERGED ],
       'Comment' => [ Event::COMMENTED ],
-      'WikiEntry' => [ Event::CREATED, Event::UPDATED, Event::DESTROYED ]
+      'KbEntry' => [ Event::CREATED, Event::UPDATED, Event::DESTROYED ]
     }.freeze
 
     def initialize(viewer, author: nil, team: nil)
@@ -36,7 +36,7 @@ module Activities
       branches = [ base.where(action: Event::TAG_OR_PUSHED, target_type: nil, repo_id: objects.repos.select(:id)) ]
       targets = {
         'Repo' => objects.repos, 'Ticket' => objects.tickets,
-        'PullRequest' => objects.pull_requests, 'WikiEntry' => objects.wiki_entries,
+        'PullRequest' => objects.pull_requests, 'KbEntry' => objects.kb_entries,
         'Comment' => objects.comments
       }
       targets.each do |type, relation|

@@ -10,7 +10,7 @@ module Activities
   class TeamFeedService < Service::TeamBase
     KINDS = %w[all push pull_request ticket knowledge_base].freeze
     # The record a kind is about; a comment on it counts towards that kind
-    KIND_TARGETS = { 'pull_request' => 'PullRequest', 'ticket' => 'Ticket', 'knowledge_base' => 'WikiEntry' }.freeze
+    KIND_TARGETS = { 'pull_request' => 'PullRequest', 'ticket' => 'Ticket', 'knowledge_base' => 'KbEntry' }.freeze
     # How far back the feed reaches, by period param: a rolling window ending
     # now. One year is the most a feed can cover; the default (missing or
     # unknown param) is the last 15 days, so there is no unbounded feed.

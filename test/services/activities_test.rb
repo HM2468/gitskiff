@@ -163,19 +163,19 @@ class ActivitiesTest < ActiveSupport::TestCase
     TeamMember.create!(team:, user: @user, team_role: role)
     viewer_membership = TeamMember.create!(team:, user: @viewer, team_role: role)
     space_id = KbDocument.insert_all!([ { team_id: team.id, title: 'doc' } ]).rows.first.first
-    entry_id = WikiEntry.insert_all!([ { team_id: team.id, creator_id: @user.id, entry_type: 'Document',
-      target_id: space_id, name: 'Doc', public: WikiEntry::PRIVATE } ]).rows.first.first
-    entry = WikiEntry.find(entry_id)
+    entry_id = KbEntry.insert_all!([ { team_id: team.id, creator_id: @user.id, entry_type: 'Document',
+      target_id: space_id, name: 'Doc', public: KbEntry::PRIVATE } ]).rows.first.first
+    entry = KbEntry.find(entry_id)
     record(Event::CREATED, target: entry)
     assert_equal 0, calendar.call[:total]
     assert_equal 1, calendar(viewer: @user).call[:total]
-    perm = WikiEntryPermission.create!(entry_id:, target_type: 'User', target_id: @viewer.id, access_level: 'read')
+    perm = KbEntryPermission.create!(entry_id:, target_type: 'User', target_id: @viewer.id, access_level: 'read')
     assert_equal 1, calendar(viewer: @viewer).call[:total]
     perm.update!(access_level: 'none')
     assert_equal 0, calendar(viewer: @viewer).call[:total]
-    WikiEntryPermission.create!(entry_id:, target_type: 'User', target_id: @viewer.id, access_level: 'read')
+    KbEntryPermission.create!(entry_id:, target_type: 'User', target_id: @viewer.id, access_level: 'read')
     assert_equal 0, calendar(viewer: @viewer).call[:total], 'the first explicit ACL keeps priority over duplicate grants'
-    entry.update_column(:public, WikiEntry::PUBLIC_READ)
+    entry.update_column(:public, KbEntry::PUBLIC_READ)
     assert_equal 0, calendar.call[:total], 'KB routes are not available to anonymous viewers'
     assert_equal 1, calendar(viewer: @viewer).call[:total]
     viewer_membership.update_column(:active, false)

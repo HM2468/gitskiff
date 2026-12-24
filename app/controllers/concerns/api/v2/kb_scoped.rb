@@ -6,7 +6,7 @@
 module Api::V2::KbScoped
   extend ActiveSupport::Concern
 
-  # API entry type => WikiEntry#entry_type
+  # API entry type => KbEntry#entry_type
   ENTRY_TYPES = { 'folder' => 'Folder', 'doc' => 'Document', 'attachment' => 'AttachFile' }.freeze
 
   # Malformed body / query value (message = the param name)
@@ -28,10 +28,10 @@ module Api::V2::KbScoped
 
   # Live entry of the given type (nil = any) visible to the user, else 404
   def readable_entry!(id, entry_type = nil)
-    entries = @team.wiki_entries.without_deleted
+    entries = @team.kb_entries.without_deleted
     entries = entries.where(entry_type:) if entry_type
     entry = entries.find(id)
-    visible = TeamPolicy::Scope.new(current_user, @team).resolve_wiki_entries(entries.where(id: entry.id)).any?
+    visible = TeamPolicy::Scope.new(current_user, @team).resolve_kb_entries(entries.where(id: entry.id)).any?
     raise ActiveRecord::RecordNotFound unless visible && entry.has_read_auth?(current_user)
 
     entry
@@ -63,7 +63,7 @@ module Api::V2::KbScoped
   def rename_and_move!(entry)
     ensure_creator!(entry)
     parent_id = target_parent_id if params.key?(:parent_id)
-    WikiEntry.transaction do
+    KbEntry.transaction do
       entry = entry_service.move_entry(entry, target_parent_id: parent_id) if params.key?(:parent_id)
       entry = entry_service(name: params[:name]).update_entry(entry) if params.key?(:name)
     end

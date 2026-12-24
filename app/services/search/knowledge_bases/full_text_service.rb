@@ -20,9 +20,9 @@ module Search
         return [] unless @user&.team_admin? || (member&.active? && member.team_role)
 
         @visible = TeamPolicy::Scope.new(@user, @team)
-          .resolve_wiki_entries(@team.wiki_entries.without_deleted)
+          .resolve_kb_entries(@team.kb_entries.without_deleted)
         documents = document_matches.limit(per_page + 1).offset((page - 1) * per_page)
-        rows = WikiEntry.find_by_sql(headline_sql(documents.to_sql))
+        rows = KbEntry.find_by_sql(headline_sql(documents.to_sql))
         @has_more = rows.length > per_page
         rows = rows.first(per_page)
         # One phrase pattern for the whole page, over every fragment's words.
@@ -38,7 +38,7 @@ module Search
         end
         if page == 1
           @visible.where(entry_type: %w[Folder AttachFile])
-            .where('wiki_entries.name ILIKE ?', query.pattern)
+            .where('kb_entries.name ILIKE ?', query.pattern)
             .order(:name, :id).limit(PAGE_SIZE_SM).each do |entry|
               results << { entry:, rank: 0.0, headline: '', match: 'name' }
             end
@@ -50,16 +50,16 @@ module Search
       private
 
       def document_matches
-        scope = WikiEntry.where(id: @visible.select(:id), entry_type: 'Document')
-          .joins('JOIN kb_documents d ON d.id = wiki_entries.target_id')
+        scope = KbEntry.where(id: @visible.select(:id), entry_type: 'Document')
+          .joins('JOIN kb_documents d ON d.id = kb_entries.target_id')
           .where('d.team_id = ?', @team.id)
         if query.mode == :fulltext
           scope.where("d.search_document @@ #{tsquery}")
-            .select("wiki_entries.*, ts_rank_cd(d.search_document, #{tsquery}, 32) AS search_rank, d.updated_at AS search_updated_at")
+            .select("kb_entries.*, ts_rank_cd(d.search_document, #{tsquery}, 32) AS search_rank, d.updated_at AS search_updated_at")
             .order(Arel.sql('search_rank DESC, d.updated_at DESC, d.id DESC'))
         else
           scope.where('d.title ILIKE :pat OR left(d.body, 262144) ILIKE :pat', pat: query.pattern)
-            .select('wiki_entries.*, 0.0 AS search_rank, d.updated_at AS search_updated_at')
+            .select('kb_entries.*, 0.0 AS search_rank, d.updated_at AS search_updated_at')
             .order(Arel.sql('d.updated_at DESC, d.id DESC'))
         end
       end
@@ -91,7 +91,7 @@ module Search
       def preload_metadata(results)
         entries = results.map { |r| r[:entry] }
         ActiveRecord::Associations::Preloader.new(records: entries, associations: :creator).call
-        parents = @team.wiki_entries.without_deleted.where(parent_id: entries.map(&:id)).distinct.pluck(:parent_id).to_set
+        parents = @team.kb_entries.without_deleted.where(parent_id: entries.map(&:id)).distinct.pluck(:parent_id).to_set
         folders = @visible.folders.index_by(&:id)
         results.each do |result|
           entry = result[:entry]

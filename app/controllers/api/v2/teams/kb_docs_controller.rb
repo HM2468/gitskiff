@@ -17,10 +17,10 @@ class Api::V2::Teams::KbDocsController < Api::V2::BaseController
   # POST /api/v2/teams/:team_namespace/kb/docs
   def create
     doc = nil
-    WikiEntry.transaction do
+    KbEntry.transaction do
       document = KnowledgeBases::SpaceService.new(@team, current_user)
         .create_document!(name: params[:name], parent_id: target_parent_id)
-      doc = document.wiki_entry
+      doc = document.kb_entry
       doc_service.update(doc, content: params[:content].to_s) if params.key?(:content)
     end
 
@@ -32,7 +32,7 @@ class Api::V2::Teams::KbDocsController < Api::V2::BaseController
   def update
     doc = readable_entry!(params[:id], 'Document')
     # A failed content save rolls the rename / move back
-    WikiEntry.transaction do
+    KbEntry.transaction do
       ensure_creator!(doc)
       document = @team.kb_documents.lock.find(doc.target_id)
       if params.key?(:lock_version)

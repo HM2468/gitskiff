@@ -3,7 +3,7 @@ module OperateLogs
     QUERY_MAP = {
       'Ticket'      => -> { OperateLogs::Queries::TicketQuery },
       'PullRequest' => -> { OperateLogs::Queries::PrQuery },
-      'WikiEntry'   => -> { OperateLogs::Queries::WikiEntryQuery }
+      'KbEntry'     => -> { OperateLogs::Queries::KbEntryQuery }
     }.freeze
 
     # Single entry point for all operate log queries.
@@ -22,7 +22,7 @@ module OperateLogs
       case target_type
       when 'Ticket'      then :ticket
       when 'PullRequest' then :pr
-      when 'WikiEntry'   then :wiki_entry
+      when 'KbEntry'    then :kb_entry
       end
     end
   end

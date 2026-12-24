@@ -36,7 +36,7 @@ module EventBus
       def target_ref(compact: false)
         title = subject['target_title']
         case subject['target_type']
-        when 'WikiEntry'
+        when 'KbEntry'
           t('note.kb_doc', title: title)
         when 'PullRequest'
           compact || title.blank? ? "PR #{pr_ref(subject['target_iid'])}" : "PR #{title}"

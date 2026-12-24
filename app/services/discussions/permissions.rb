@@ -2,7 +2,7 @@
 
 module Discussions
   # Per-subject rules for the activities / comments / attachments panel.
-  # Subjects: Ticket (team tickets and repo issues) and WikiEntry (KB docs).
+  # Subjects: Ticket (team tickets and repo issues) and KbEntry (KB docs).
   class Permissions
     include PunditCan
 
@@ -10,8 +10,8 @@ module Discussions
 
     def self.for(subject, user)
       case subject
-      when Ticket    then TicketPermissions.new(subject, user)
-      when WikiEntry then WikiEntryPermissions.new(subject, user)
+      when Ticket  then TicketPermissions.new(subject, user)
+      when KbEntry then KbEntryPermissions.new(subject, user)
       else raise ArgumentError, "Unsupported discussion subject: #{subject.class.name}"
       end
     end

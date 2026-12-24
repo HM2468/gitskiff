@@ -130,7 +130,7 @@ module IntegrationPlan
           policies/application_policy_test.rb
           models/repo_member_test.rb
           models/team_role_test.rb
-          models/wiki_entry_test.rb
+          models/kb_entry_test.rb
           models/kb_document_test.rb
           services/search/query_test.rb
           services/search/highlight_test.rb

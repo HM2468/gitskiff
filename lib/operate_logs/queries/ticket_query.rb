@@ -1,6 +1,6 @@
 module OperateLogs
   module Queries
-    # Also the base of WikiEntryQuery: both read the target's own operate_logs.
+    # Also the base of KbEntryQuery: both read the target's own operate_logs.
     class TicketQuery
       ALLOWED_SORTS = %w[id created_at].freeze
       DEFAULT_LIMIT = 50

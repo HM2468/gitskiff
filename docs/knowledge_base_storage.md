@@ -5,7 +5,7 @@ Team KB documents live in PostgreSQL; no hidden Git repository is involved.
 ## Content and navigation
 
 `kb_documents` stores Markdown, title, author/editor, first-save timestamp,
-and an optimistic locking version. `wiki_entries` owns the tree, ACLs,
+and an optimistic locking version. `kb_entries` owns the tree, ACLs,
 recycle bin, pinning, names and attachments. A document entry has
 `entry_type = 'Document'` and `target_id = kb_documents.id`; the explicit
 polymorphic mapping resolves it to `KbDocument`.

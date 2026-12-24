@@ -6,7 +6,7 @@ module OperateLogs
       'Ticket'      => -> { OperateLogs::Writers::TicketWriter },
       'PullRequest' => -> { OperateLogs::Writers::PrWriter },
       'Repo'        => -> { OperateLogs::Writers::RepoWriter },
-      'WikiEntry'   => -> { OperateLogs::Writers::WikiEntryWriter }
+      'KbEntry'     => -> { OperateLogs::Writers::KbEntryWriter }
     }.freeze
 
     # Single entry point for all operate log writes.

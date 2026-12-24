@@ -17,7 +17,7 @@ module DiscussionsHelper
   def discussion_path(subject, name, *ids, **query)
     prefix, args =
       case subject
-      when WikiEntry then [ 'team_kb_doc', [ params[:namespace] ] ]
+      when KbEntry then [ 'team_kb_doc', [ params[:namespace] ] ]
       when Ticket
         repo_ticket_context? ? [ 'repo_issue', [ params[:namespace], params[:repo_path] ] ] : [ 'team_ticket', [ params[:namespace] ] ]
       else raise ArgumentError, "Unsupported discussion subject: #{subject.class.name}"

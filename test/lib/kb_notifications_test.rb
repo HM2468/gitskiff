@@ -4,7 +4,7 @@ require 'test_helper'
 
 class KbNotificationsTest < ActiveSupport::TestCase
   def doc(**attrs)
-    WikiEntry.new(entry_type: 'Document', name: 'architecture.md', **attrs)
+    KbEntry.new(entry_type: 'Document', name: 'architecture.md', **attrs)
   end
 
   test 'KB mention eligibility checks document access and rejects protected or deleted documents' do
@@ -33,7 +33,7 @@ class KbNotificationsTest < ActiveSupport::TestCase
   test 'KB notifications present the document title instead of a commit fallback' do
     payload = {
       'event' => 'kb.comment_created', 'actor' => { 'name' => 'Bob' },
-      'subject' => { 'target_type' => 'WikiEntry', 'target_title' => 'architecture.md',
+      'subject' => { 'target_type' => 'KbEntry', 'target_title' => 'architecture.md',
                      'body' => '@demo-alice please review the deployment notes.',
                      'url' => 'http://gitskiff.test/demo-team/kb/docs/42#comment_7' }
     }

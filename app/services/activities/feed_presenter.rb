@@ -15,11 +15,11 @@ module Activities
     # Older events have no snapshot. Only use a log when it can be matched
     # unambiguously to the same document and author immediately before the event.
     private_class_method def self.legacy_document_renames(events)
-      updates = events.select { |event| event.target_type == 'WikiEntry' && event.action == Event::UPDATED }
+      updates = events.select { |event| event.target_type == 'KbEntry' && event.action == Event::UPDATED }
       return {} if updates.empty?
 
       first, last = updates.map(&:created_at).minmax
-      logs = OperateLog.where(target_type: 'WikiEntry', target_id: updates.map(&:target_id),
+      logs = OperateLog.where(target_type: 'KbEntry', target_id: updates.map(&:target_id),
                               user_id: updates.map(&:author_id), created_at: (first - 1.second)..last)
                        .group_by { |log| [log.target_id, log.user_id] }
       updates.each_with_object({}) do |event, renames|

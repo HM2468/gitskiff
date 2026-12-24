@@ -182,13 +182,13 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
     with_entry(:folders) do |folder, _|
       doc = api_post("#{base}/docs", { name: itest_name, parent_id: folder['id'] })
       assert_status 201, doc
-      entry      = demo_team.wiki_entries.find(doc.json['id'])
+      entry      = demo_team.kb_entries.find(doc.json['id'])
       document_id = entry.target_id
       KnowledgeBases::EntryService.new(demo_team, alice).delete_document_entry(entry)
       assert entry.reload.deleted_at.present?, 'the document sits in the recycle bin'
 
       assert_equal 204, api_delete("#{base}/folders/#{folder['id']}").status
-      refute demo_team.wiki_entries.exists?(entry.id), 'the recycled document is purged with its folder'
+      refute demo_team.kb_entries.exists?(entry.id), 'the recycled document is purged with its folder'
       refute KbDocument.exists?(document_id), 'document content included'
     end
   end
@@ -243,7 +243,7 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
     invalid = api_post("#{base}/docs", { name:, content: 'x' * (KbDocument::MAX_BODY_BYTES + 1) })
     assert_error invalid, 422, 'validation_failed'
     assert_matches_spec invalid, :post, DOCS
-    assert_not demo_team.wiki_entries.exists?(name:)
+    assert_not demo_team.kb_entries.exists?(name:)
     assert_not demo_team.kb_documents.exists?(title: name)
   end
 

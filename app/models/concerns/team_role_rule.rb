@@ -166,7 +166,7 @@ module TeamRoleRule
   # Locale key of a resource's labels in the permission matrix
   # (teams.settings.roles.resources / .actions). The knowledge base is the
   # `wiki` resource in the bit layout and in the generated TeamPolicy methods
-  # (WikiEntry, wiki_entries), but the interface never calls it a wiki: a wiki
+  # (KbEntry, kb_entries), but the interface never calls it a wiki: a wiki
   # is a repository's document area.
   LABEL_KEYS = { wiki: 'knowledge_base' }.freeze
 

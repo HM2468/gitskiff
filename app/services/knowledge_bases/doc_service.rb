@@ -69,7 +69,7 @@ module KnowledgeBases
     end
 
     def draft_entry_ids
-      @team.wiki_entries.without_deleted.documents
+      @team.kb_entries.without_deleted.documents
         .where(creator_id: current_user.id, target_id: @team.kb_documents.where(content_saved_at: nil).select(:id))
         .filter_map { |entry| entry.id if Rails.cache.exist?(draft_key(entry)) }
     end

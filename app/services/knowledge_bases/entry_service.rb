@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
 module KnowledgeBases
-  # Manages the WikiEntry tree (folders, documents, attachments) within a team KB.
+  # Manages the KbEntry tree (folders, documents, attachments) within a team KB.
   # Entry-level metadata is independent of document content storage.
   class EntryService < BaseService
     KB_ENTRY_TYPES = %w[Document Folder AttachFile].freeze
 
     def get_entries
       if params[:directory].present? && params[:directory].to_i > 0
-        parent_entry = @team.wiki_entries.find_by(id: params[:directory])
-        return WikiEntry.none if parent_entry.present? && !parent_entry.has_read_auth?(current_user)
+        parent_entry = @team.kb_entries.find_by(id: params[:directory])
+        return KbEntry.none if parent_entry.present? && !parent_entry.has_read_auth?(current_user)
       end
 
       scope   = params[:scope]
-      entries = TeamPolicy::Scope.new(current_user, @team).resolve_wiki_entries
+      entries = TeamPolicy::Scope.new(current_user, @team).resolve_kb_entries
 
       entries = scope == 'recycle' ? entries.only_deleted : entries.without_deleted
       entries = entries.where(parent_id: params[:directory].to_i) if scope == 'root' || params[:directory].present?
@@ -24,15 +24,15 @@ module KnowledgeBases
         case scope
         when 'create_by_me'
           entries = entries.where(entry_type: %w[Document AttachFile])
-                           .where('wiki_entries.creator_id = ?', current_user.id)
+                           .where('kb_entries.creator_id = ?', current_user.id)
         when 'my_collection'
           node_ids = current_user.file_collections.where(team_id: @team.id).pluck(:node_id)
-          entries  = @team.wiki_entries.where(id: node_ids)
+          entries  = @team.kb_entries.where(id: node_ids)
         when 'attach_file'
           entries = entries.attach_files
-          entries = entries.where('wiki_entries.name LIKE ?', "%#{params[:search]}%") if params[:search].present?
+          entries = entries.where('kb_entries.name LIKE ?', "%#{params[:search]}%") if params[:search].present?
         when 'recycle'
-          entries = @team.wiki_entries
+          entries = @team.kb_entries
           entries = entries.where(parent_id: params[:directory]) if params[:directory].present?
           entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_wiki, @team)
           entries = entries.only_deleted
@@ -45,14 +45,14 @@ module KnowledgeBases
 
     def level(with_deleted: false)
       if params[:parent_id].present? && params[:parent_id].to_i > 0
-        parent_entry = @team.wiki_entries.find_by(id: params[:parent_id])
-        return WikiEntry.none if parent_entry.present? && !parent_entry.has_read_auth?(current_user)
+        parent_entry = @team.kb_entries.find_by(id: params[:parent_id])
+        return KbEntry.none if parent_entry.present? && !parent_entry.has_read_auth?(current_user)
       end
 
-      entries = @team.wiki_entries
+      entries = @team.kb_entries
       entries = with_deleted ? entries.only_deleted : entries.without_deleted
       entries = entries.where(parent_id: params[:parent_id].to_i)
-      entries = TeamPolicy::Scope.new(current_user, @team).resolve_wiki_entries(entries)
+      entries = TeamPolicy::Scope.new(current_user, @team).resolve_kb_entries(entries)
       entries = filter_entry_type(entries)
       entries_sort_filter(entries)
     end
@@ -68,50 +68,50 @@ module KnowledgeBases
       entries_sort_filter(entries)
     end
 
-    def update_entry(wiki_entry)
-      unless wiki_entry.can_write?(current_user)
+    def update_entry(kb_entry)
+      unless kb_entry.can_write?(current_user)
         raise PermissionError, 'You do not have permission to write to the document'
       end
-      if wiki_entry.attach_file? && params[:attach_file].present?
-        return update_attach_file(wiki_entry)
+      if kb_entry.attach_file? && params[:attach_file].present?
+        return update_attach_file(kb_entry)
       end
       raise DocFileError, 'Name cannot be blank' if params[:name].blank?
 
-      if !wiki_entry.attach_file? && @team.wiki_entries
-           .where(name: params[:name], entry_type: wiki_entry.entry_type, parent_id: wiki_entry.parent_id)
-           .where.not(id: wiki_entry.id).exists?
+      if !kb_entry.attach_file? && @team.kb_entries
+           .where(name: params[:name], entry_type: kb_entry.entry_type, parent_id: kb_entry.parent_id)
+           .where.not(id: kb_entry.id).exists?
         raise DocFileError, 'A file with the same name already exists in this directory'
       end
 
-      WikiEntry.transaction do
-        @team.kb_documents.lock.find(wiki_entry.target_id) if wiki_entry.document?
-        old_name = wiki_entry.name
-        unless wiki_entry.update(name: params[:name])
+      KbEntry.transaction do
+        @team.kb_documents.lock.find(kb_entry.target_id) if kb_entry.document?
+        old_name = kb_entry.name
+        unless kb_entry.update(name: params[:name])
           raise DocFileError, 'A file with the same name already exists in this directory'
         end
-        if wiki_entry.saved_change_to_name?
-          record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_RENAME,
-                          before_change_value: old_name, after_change_value: wiki_entry.name)
+        if kb_entry.saved_change_to_name?
+          record_activity(kb_entry, OperateLogs::ActionCode::KB_DOC_RENAME,
+                          before_change_value: old_name, after_change_value: kb_entry.name)
         end
       end
 
-      wiki_entry
+      kb_entry
     rescue ActiveRecord::RecordNotUnique
       raise DocFileError, 'A file with the same name already exists in this directory'
     end
 
-    def delete_attach_file(wiki_entry)
-      raise DocFileError, 'You do not have permission to write to the document' unless can?(current_user, :destroy, wiki_entry)
-      wiki_entry.target.destroy
+    def delete_attach_file(kb_entry)
+      raise DocFileError, 'You do not have permission to write to the document' unless can?(current_user, :destroy, kb_entry)
+      kb_entry.target.destroy
     end
 
-    def delete_document_entry(wiki_entry)
-      raise DocFileError, 'Invalid File' unless wiki_entry.document? && wiki_entry.target
-      raise DocFileError, 'You do not have permission to write to the document' unless can?(current_user, :destroy, wiki_entry)
+    def delete_document_entry(kb_entry)
+      raise DocFileError, 'Invalid File' unless kb_entry.document? && kb_entry.target
+      raise DocFileError, 'You do not have permission to write to the document' unless can?(current_user, :destroy, kb_entry)
 
-      WikiEntry.transaction do
-        wiki_entry.move_to_recycle
-        record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_MOVE_TO_TRASH)
+      KbEntry.transaction do
+        kb_entry.move_to_recycle
+        record_activity(kb_entry, OperateLogs::ActionCode::KB_DOC_MOVE_TO_TRASH)
       end
     end
 
@@ -126,7 +126,7 @@ module KnowledgeBases
       subtree = subtree_of(folder)
       paths   = path_map(subtree)
       recycled_at = Time.current
-      WikiEntry.transaction do
+      KbEntry.transaction do
         subtree.each do |entry|
           next unless entry.deleted_at.nil?
 
@@ -142,19 +142,19 @@ module KnowledgeBases
     # under one goes with it, so no recycled row outlives its folder. A
     # document drops its entry and content together in one database
     # transaction, an attachment its file.
-    def hard_destroy!(wiki_entry)
-      unless wiki_entry.creator_id == current_user.id
+    def hard_destroy!(kb_entry)
+      unless kb_entry.creator_id == current_user.id
         raise PermissionError, 'Only the creator can delete this entry'
       end
 
-      case wiki_entry.entry_type
+      case kb_entry.entry_type
       when 'Folder'
-        if @team.wiki_entries.without_deleted.where(parent_id: wiki_entry.id).exists?
+        if @team.kb_entries.without_deleted.where(parent_id: kb_entry.id).exists?
           raise DocFileError, 'Folder is not empty'
         end
-        WikiEntry.transaction { purge_subtree(wiki_entry) }
+        KbEntry.transaction { purge_subtree(kb_entry) }
       when 'Document'
-        WikiEntry.transaction { permanently_destroy(wiki_entry) }
+        KbEntry.transaction { permanently_destroy(kb_entry) }
       else
         raise DocFileError, 'Attachments cannot be deleted here'
       end
@@ -165,11 +165,11 @@ module KnowledgeBases
     # permission as deleting or restoring the entry on the Web (hard_destroy!
     # is stricter: creator only) and a recycled entry — live entries are
     # only ever recycled here.
-    def purge!(wiki_entry)
-      raise DocFileError, 'You do not have permission to delete this entry' unless can?(current_user, :destroy, wiki_entry)
-      raise DocFileError, 'Only recycled entries are deleted for good' unless wiki_entry.deleted?
+    def purge!(kb_entry)
+      raise DocFileError, 'You do not have permission to delete this entry' unless can?(current_user, :destroy, kb_entry)
+      raise DocFileError, 'Only recycled entries are deleted for good' unless kb_entry.deleted?
 
-      WikiEntry.transaction { purge_subtree(wiki_entry) }
+      KbEntry.transaction { purge_subtree(kb_entry) }
     end
 
     def create_folder(name:, parent_id:)
@@ -177,12 +177,12 @@ module KnowledgeBases
       ensure_write_on_parent!(parent_id)
       raise DocFileError, 'Folder name cannot be blank' if name.blank?
 
-      if @team.wiki_entries.without_deleted
+      if @team.kb_entries.without_deleted
               .where(name:, entry_type: 'Folder', parent_id:).exists?
         raise DocFileError, 'A file with the same name already exists in this directory'
       end
 
-      @team.wiki_entries.create!(
+      @team.kb_entries.create!(
         name:, entry_type: 'Folder', parent_id:,
         creator_id: current_user.id, repo_id: 0
       )
@@ -190,25 +190,25 @@ module KnowledgeBases
       raise DocFileError, 'A file with the same name already exists in this directory'
     end
 
-    def move_entry(wiki_entry, target_parent_id:)
+    def move_entry(kb_entry, target_parent_id:)
       target_parent_id = target_parent_id.to_i
-      raise PermissionError, 'You do not have permission to move this entry' unless can?(current_user, :destroy, wiki_entry)
-      return wiki_entry if wiki_entry.parent_id == target_parent_id
+      raise PermissionError, 'You do not have permission to move this entry' unless can?(current_user, :destroy, kb_entry)
+      return kb_entry if kb_entry.parent_id == target_parent_id
 
       ensure_write_on_parent!(target_parent_id)
-      validate_move_target!(wiki_entry, target_parent_id)
+      validate_move_target!(kb_entry, target_parent_id)
 
-      if @team.wiki_entries.without_deleted
-              .where(name: wiki_entry.name, entry_type: wiki_entry.entry_type, parent_id: target_parent_id)
-              .where.not(id: wiki_entry.id).exists?
+      if @team.kb_entries.without_deleted
+              .where(name: kb_entry.name, entry_type: kb_entry.entry_type, parent_id: target_parent_id)
+              .where.not(id: kb_entry.id).exists?
         raise DocFileError, 'A file with the same name already exists in this directory'
       end
 
-      before_folder = folder_label(wiki_entry.parent_id)
-      wiki_entry.update!(parent_id: target_parent_id)
-      record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_MOVE,
+      before_folder = folder_label(kb_entry.parent_id)
+      kb_entry.update!(parent_id: target_parent_id)
+      record_activity(kb_entry, OperateLogs::ActionCode::KB_DOC_MOVE,
                       before_change_value: before_folder, after_change_value: folder_label(target_parent_id))
-      wiki_entry
+      kb_entry
     end
 
     # Restores a recycled entry where it was — the recorded path is the
@@ -221,12 +221,12 @@ module KnowledgeBases
     # item recycled on its own earlier stays in the recycle bin. A clash
     # with a live sibling renames the restored entry (folder included) with
     # a _restore_<timestamp> suffix.
-    def restore_entry(wiki_entry)
-      raise DocFileError, 'You do not have permission to restore this entry' unless can?(current_user, :destroy, wiki_entry)
-      return wiki_entry unless wiki_entry.deleted?
+    def restore_entry(kb_entry)
+      raise DocFileError, 'You do not have permission to restore this entry' unless can?(current_user, :destroy, kb_entry)
+      return kb_entry unless kb_entry.deleted?
 
-      WikiEntry.transaction { restore_with_subtree(wiki_entry, Time.current) }
-      wiki_entry
+      KbEntry.transaction { restore_with_subtree(kb_entry, Time.current) }
+      kb_entry
     end
 
     # Recycled descendants per recycled folder in `entries` — the recycle bin
@@ -252,7 +252,7 @@ module KnowledgeBases
     def breadcrumb_data(parent_id)
       breadcrumbs = []
       loop do
-        entry = @team.wiki_entries.folders.find_by(id: parent_id)
+        entry = @team.kb_entries.folders.find_by(id: parent_id)
         break if entry.blank?
         breadcrumbs << entry
         parent_id = entry.parent_id
@@ -262,7 +262,7 @@ module KnowledgeBases
     end
 
     def recent_edit_list
-      entries = TeamPolicy::Scope.new(current_user, @team).resolve_wiki_entries
+      entries = TeamPolicy::Scope.new(current_user, @team).resolve_kb_entries
       entries = entries.without_deleted
       entries = filter_entry_type(entries, true)
 
@@ -271,7 +271,7 @@ module KnowledgeBases
     end
 
     def recent_document_list
-      entries = TeamPolicy::Scope.new(current_user, @team).resolve_wiki_entries
+      entries = TeamPolicy::Scope.new(current_user, @team).resolve_kb_entries
       entries.documents.without_deleted.order(updated_at: :desc)
     end
 
@@ -279,13 +279,13 @@ module KnowledgeBases
       entry_ids = []
       access_levels = %w[read write]
 
-      entry_ids += @team.wiki_entry_permissions
+      entry_ids += @team.kb_entry_permissions
                         .where(target_type: 'User', target_id: current_user.id, access_level: access_levels)
                         .pluck(:entry_id).uniq
 
-      return WikiEntry.none if entry_ids.blank?
+      return KbEntry.none if entry_ids.blank?
 
-      entries = WikiEntry.where(id: entry_ids)
+      entries = KbEntry.where(id: entry_ids)
       entries = filter_entry_type(entries)
       entries = entries.where('name LIKE ?', "%#{params[:search]}%") if params[:search].present?
       entries_sort_filter(entries)
@@ -300,7 +300,7 @@ module KnowledgeBases
       subtree = [ entry ]
       level   = [ entry ]
       until level.empty?
-        level = @team.wiki_entries.where(parent_id: level.map(&:id)).order(:id).to_a
+        level = @team.kb_entries.where(parent_id: level.map(&:id)).order(:id).to_a
         subtree.concat(level)
       end
       subtree
@@ -311,7 +311,7 @@ module KnowledgeBases
     def path_map(subtree)
       paths = { subtree.first.id => subtree.first.recycle_path }
       subtree.drop(1).each do |entry|
-        paths[entry.id] = [ paths[entry.parent_id], entry.name ].join(WikiEntry::PATH_SEPARATOR)
+        paths[entry.id] = [ paths[entry.parent_id], entry.name ].join(KbEntry::PATH_SEPARATOR)
       end
       paths
     end
@@ -349,7 +349,7 @@ module KnowledgeBases
     def restore_parent_for(entry, at)
       return 0 if entry.parent_id.zero?
 
-      parent = @team.wiki_entries.find_by(id: entry.parent_id)
+      parent = @team.kb_entries.find_by(id: entry.parent_id)
       if parent && (parent.deleted_at.nil? || can?(current_user, :destroy, parent))
         restore_row(parent, at) if parent.deleted?
         return parent.id
@@ -366,22 +366,22 @@ module KnowledgeBases
     # else — missing, or recycled by someone the user cannot restore for —
     # is created anew.
     def restore_ancestor(name, parent_id, at)
-      live = @team.wiki_entries.folders.without_deleted.find_by(name:, parent_id:)
+      live = @team.kb_entries.folders.without_deleted.find_by(name:, parent_id:)
       return live.id if live
 
-      folder = @team.wiki_entries.folders.only_deleted.where(name:, parent_id:).order(:id).find { |f| can?(current_user, :destroy, f) }
+      folder = @team.kb_entries.folders.only_deleted.where(name:, parent_id:).order(:id).find { |f| can?(current_user, :destroy, f) }
       if folder
         restore_row(folder, at)
         return folder.id
       end
 
-      @team.wiki_entries.create!(name:, entry_type: 'Folder', parent_id:, creator_id: current_user.id, repo_id: 0).id
+      @team.kb_entries.create!(name:, entry_type: 'Folder', parent_id:, creator_id: current_user.id, repo_id: 0).id
     end
 
     # Every recycled row the user may see in the bin: their own, or the whole
     # team's with the team-wide wiki read permission.
     def recycled_scope
-      entries = @team.wiki_entries.only_deleted
+      entries = @team.kb_entries.only_deleted
       entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_wiki, @team)
       entries
     end
@@ -403,7 +403,7 @@ module KnowledgeBases
     end
 
     def restore_name_taken?(name, entry, parent_id)
-      @team.wiki_entries.without_deleted.where(name:, entry_type: entry.entry_type, parent_id:).where.not(id: entry.id).exists?
+      @team.kb_entries.without_deleted.where(name:, entry_type: entry.entry_type, parent_id:).where.not(id: entry.id).exists?
     end
 
     # Everything under the entry, deepest first — recycled rows included —
@@ -428,29 +428,29 @@ module KnowledgeBases
     end
 
     # A node must never be moved into itself or any of its descendants.
-    def validate_move_target!(wiki_entry, target_parent_id)
-      raise DocFileError, 'Cannot move an entry into itself' if wiki_entry.id == target_parent_id
+    def validate_move_target!(kb_entry, target_parent_id)
+      raise DocFileError, 'Cannot move an entry into itself' if kb_entry.id == target_parent_id
 
       cursor = target_parent_id
       until cursor.zero?
-        raise DocFileError, 'Cannot move an entry into its own subtree' if cursor == wiki_entry.id
+        raise DocFileError, 'Cannot move an entry into its own subtree' if cursor == kb_entry.id
 
-        cursor = @team.wiki_entries.where(id: cursor).pick(:parent_id).to_i
+        cursor = @team.kb_entries.where(id: cursor).pick(:parent_id).to_i
       end
     end
 
-    def update_attach_file(wiki_entry)
-      attach_file   = wiki_entry.target
+    def update_attach_file(kb_entry)
+      attach_file   = kb_entry.target
       update_params = params[:attach_file].slice(:name, :repo_id, :parent_id)
       parent_id     = update_params.delete(:parent_id).to_i
 
-      unless wiki_entry.update(name: update_params[:name], parent_id:)
+      unless kb_entry.update(name: update_params[:name], parent_id:)
         raise DocFileError, 'A file with the same name already exists in this directory'
       end
 
       attach_file.updated_by = current_user
       attach_file.update(update_params)
-      attach_file.wiki_entry
+      attach_file.kb_entry
     end
 
     # Team KB entries are only these types; anything else (a legacy entry type
@@ -477,13 +477,13 @@ module KnowledgeBases
 
       if params[:sort].present? && params[:direction].present? && filter_values.include?(params[:direction]) &&
          filter_keys.include?(params[:sort])
-        entries = entries.order("wiki_entries.#{params[:sort]} #{params[:direction]}")
+        entries = entries.order("kb_entries.#{params[:sort]} #{params[:direction]}")
       else
         case params[:scope]
         when 'root', 'recycle'
-          entries = entries.order(Arel.sql("wiki_entries.is_top DESC, CASE WHEN wiki_entries.entry_type = 'Folder' THEN 0 WHEN wiki_entries.entry_type = 'Document' THEN 1 ELSE 2 END, wiki_entries.name ASC, wiki_entries.updated_at DESC"))
+          entries = entries.order(Arel.sql("kb_entries.is_top DESC, CASE WHEN kb_entries.entry_type = 'Folder' THEN 0 WHEN kb_entries.entry_type = 'Document' THEN 1 ELSE 2 END, kb_entries.name ASC, kb_entries.updated_at DESC"))
         else
-          entries = entries.order('wiki_entries.is_top DESC, wiki_entries.updated_at DESC')
+          entries = entries.order('kb_entries.is_top DESC, kb_entries.updated_at DESC')
         end
       end
       entries

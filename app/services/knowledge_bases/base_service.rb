@@ -20,10 +20,10 @@ module KnowledgeBases
 
     # Activity log of a KB doc (shown in its discussion panel); folders and
     # attachments keep none.
-    def record_activity(wiki_entry, code, **opts)
-      return unless wiki_entry&.document?
+    def record_activity(kb_entry, code, **opts)
+      return unless kb_entry&.document?
 
-      OperateLogs::Writers.record(wiki_entry, user: current_user, action: code, **opts)
+      OperateLogs::Writers.record(kb_entry, user: current_user, action: code, **opts)
       action = case code
                when OperateLogs::ActionCode::KB_DOC_CREATE then Event::CREATED
                when OperateLogs::ActionCode::KB_DOC_MOVE_TO_TRASH then Event::DESTROYED
@@ -32,7 +32,7 @@ module KnowledgeBases
       data = if code == OperateLogs::ActionCode::KB_DOC_RENAME
                { document_rename: { before: opts[:before_change_value], after: opts[:after_change_value] } }
              end
-      Events::Factory.create_activity(wiki_entry, action, current_user.id, data:)
+      Events::Factory.create_activity(kb_entry, action, current_user.id, data:)
     end
 
     # Name of a parent folder for the move log; nil is the KB root (the
@@ -40,7 +40,7 @@ module KnowledgeBases
     def folder_label(parent_id)
       return if parent_id.to_i.zero?
 
-      @team.wiki_entries.find_by(id: parent_id)&.name
+      @team.kb_entries.find_by(id: parent_id)&.name
     end
 
     # Root entries need the team-wide create permission; otherwise the parent
@@ -53,7 +53,7 @@ module KnowledgeBases
         return
       end
 
-      parent = @team.wiki_entries.without_deleted.folders.find_by(id: parent_id)
+      parent = @team.kb_entries.without_deleted.folders.find_by(id: parent_id)
       raise DocFileError, 'Target folder not found' if parent.blank?
       unless parent.can_write?(current_user)
         raise PermissionError, 'You do not have permission to write to the document'

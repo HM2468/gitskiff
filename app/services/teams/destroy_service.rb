@@ -16,7 +16,7 @@ module Teams
       {
         repos:      team.repos.count,
         tickets:    team.tickets.active.count,
-        kb_entries: team.wiki_entries.without_deleted.count
+        kb_entries: team.kb_entries.without_deleted.count
       }.select { |_, count| count.positive? }
     end
 
@@ -62,14 +62,14 @@ module Teams
         ticket.skip_notify = true
         ticket.destroy!
       end
-      team.wiki_entries.find_each(&:destroy!)
+      team.kb_entries.find_each(&:destroy!)
       team.kb_documents.delete_all
     end
 
     # delete_all skips TeamMember's after_destroy: no team.member_removed
     # event per member for a team that is going away
     def purge_members
-      team.wiki_entry_permissions.delete_all
+      team.kb_entry_permissions.delete_all
       team.all_team_members.delete_all
     end
 

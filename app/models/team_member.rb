@@ -43,7 +43,7 @@ class TeamMember < ActiveRecord::Base
   after_commit :add_access_log, on: :update
 
   after_destroy do
-    team.wiki_entry_permissions.where(target_type: 'User', target_id: user_id).destroy_all
+    team.kb_entry_permissions.where(target_type: 'User', target_id: user_id).destroy_all
 
     EventBus.publish('team.member_removed',
       actor:    update_by,

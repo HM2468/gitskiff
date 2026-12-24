@@ -24,7 +24,7 @@ class TeamKnowledgeBasesController < ApplicationController
       @recycle_counts  = entry_service.recycle_item_counts(@flat_entries)
     end
 
-    @kb_empty = @team.wiki_entries.without_deleted.none?
+    @kb_empty = @team.kb_entries.without_deleted.none?
     @open_doc = find_readable_entry(params[:doc]) if params[:doc].present?
   end
 
@@ -39,7 +39,7 @@ class TeamKnowledgeBasesController < ApplicationController
     end
 
     entries = entry_service(parent_id: params[:id]).level
-    @entries_with_children = @team.wiki_entries.without_deleted.where(parent_id: entries.map(&:id)).distinct.pluck(:parent_id).to_set
+    @entries_with_children = @team.kb_entries.without_deleted.where(parent_id: entries.map(&:id)).distinct.pluck(:parent_id).to_set
     render json: entries.map { |entry| entry_json(entry) }
   end
 
@@ -53,7 +53,7 @@ class TeamKnowledgeBasesController < ApplicationController
   def create_space
     document = KnowledgeBases::SpaceService.new(@team, current_user)
       .create_document!(name: params[:name], parent_id: params[:parent_id])
-    render json: { message: t('knowledge_base.messages.doc_created'), entry: entry_json(document.wiki_entry) }
+    render json: { message: t('knowledge_base.messages.doc_created'), entry: entry_json(document.kb_entry) }
   rescue KnowledgeBases::DocFileError, ActiveRecord::RecordInvalid => e
     render json: { error: e.message }, status: 422
   end
@@ -92,7 +92,7 @@ class TeamKnowledgeBasesController < ApplicationController
   end
 
   def restore_entry
-    entry = @team.wiki_entries.find(params[:id])
+    entry = @team.kb_entries.find(params[:id])
     entry_service.restore_entry(entry)
     render json: { message: t('knowledge_base.messages.restored') }
   rescue KnowledgeBases::DocFileError => e
@@ -103,7 +103,7 @@ class TeamKnowledgeBasesController < ApplicationController
   # a folder with everything recycled under it. Live entries are only ever
   # recycled from the Web.
   def purge_entry
-    entry = @team.wiki_entries.find(params[:id])
+    entry = @team.kb_entries.find(params[:id])
     entry_service.purge!(entry)
     render json: { message: t('knowledge_base.messages.purged') }
   rescue KnowledgeBases::DocFileError => e
@@ -126,7 +126,7 @@ class TeamKnowledgeBasesController < ApplicationController
   # Recycled docs stay previewable (read-only); every mutation path elsewhere
   # scopes to without_deleted, so this is view-only by construction.
   def show_doc
-    entry = @team.wiki_entries.documents.find(params[:id])
+    entry = @team.kb_entries.documents.find(params[:id])
     result = doc_service.show(entry)
     @entry = result[:entry]
     @rendered = result[:rendered]
@@ -141,7 +141,7 @@ class TeamKnowledgeBasesController < ApplicationController
   end
 
   def edit_doc
-    entry = @team.wiki_entries.without_deleted.documents.find(params[:id])
+    entry = @team.kb_entries.without_deleted.documents.find(params[:id])
     result = doc_service.edit(entry)
     @entry = result[:entry]
     @content = result[:content]
@@ -154,7 +154,7 @@ class TeamKnowledgeBasesController < ApplicationController
   end
 
   def update_doc
-    entry = @team.wiki_entries.without_deleted.documents.find(params[:id])
+    entry = @team.kb_entries.without_deleted.documents.find(params[:id])
     if params[:draft].present?
       doc_service.save_draft(entry, content: params[:content])
       render json: { message: t('knowledge_base.messages.draft_saved') }
@@ -186,7 +186,7 @@ class TeamKnowledgeBasesController < ApplicationController
   end
 
   def find_writable_entry!
-    entry = @team.wiki_entries.without_deleted.find(params[:id])
+    entry = @team.kb_entries.without_deleted.find(params[:id])
     unless entry.can_write?(current_user)
       raise KnowledgeBases::DocFileError, 'You do not have permission to write to the document'
     end
@@ -194,7 +194,7 @@ class TeamKnowledgeBasesController < ApplicationController
   end
 
   def find_readable_entry(id)
-    entry = @team.wiki_entries.without_deleted.documents.find_by(id:)
+    entry = @team.kb_entries.without_deleted.documents.find_by(id:)
     entry if entry&.can_read?(current_user)
   end
 
@@ -204,7 +204,7 @@ class TeamKnowledgeBasesController < ApplicationController
       name: entry.name,
       entry_type: entry.entry_type,
       parent_id: entry.parent_id,
-      has_children: has_children.nil? ? (@entries_with_children ? @entries_with_children.include?(entry.id) : @team.wiki_entries.without_deleted.where(parent_id: entry.id).exists?) : has_children,
+      has_children: has_children.nil? ? (@entries_with_children ? @entries_with_children.include?(entry.id) : @team.kb_entries.without_deleted.where(parent_id: entry.id).exists?) : has_children,
       can_write: entry.can_write?(current_user)
     }
   end

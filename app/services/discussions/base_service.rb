@@ -2,7 +2,7 @@
 
 module Discussions
   # Shared base of the activities / comments / attachments panel services.
-  # Works on any subject Discussions::Permissions supports (Ticket, WikiEntry).
+  # Works on any subject Discussions::Permissions supports (Ticket, KbEntry).
   #
   # Lists are newest first and paged by an id cursor: params[:before_id] is the
   # id of the last row already shown, params[:per_page] the page size.

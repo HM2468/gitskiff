@@ -7,7 +7,7 @@ require_relative '../../test_helper'
 # EventPresentable::ACTION_NAME_MAP used to blank the verb lookup key, and
 # I18n resolved "…action_verb." to the whole verb subtree — dumping the raw
 # locale hash into the feed instead of a human sentence. KB doc edits
-# (Event::UPDATED on a WikiEntry, KnowledgeBases::BaseService#record_activity)
+# (Event::UPDATED on a KbEntry, KnowledgeBases::BaseService#record_activity)
 # are the case that hit it in production.
 class EventsFeedIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:owner) { IntegrationTests::Fixtures.create_user('itest-feed') }
@@ -19,7 +19,7 @@ class EventsFeedIntegrationTest < IntegrationTests::TestCase
   # A KB doc entry plus its UPDATED event, as a doc edit publishes it
   shared_fixture(:doc_event) do
     document = KbDocument.create!(team:, title: 'webhooks.md', creator: owner)
-    entry = WikiEntry.create!(team:, name: 'webhooks.md', entry_type: 'Document', target: document, creator: owner)
+    entry = KbEntry.create!(team:, name: 'webhooks.md', entry_type: 'Document', target: document, creator: owner)
     Events::Factory.create_activity(entry, Event::UPDATED, owner.id)
   end
 
