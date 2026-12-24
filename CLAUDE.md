@@ -108,7 +108,7 @@ development:
   pool:     $DB_POOL          # default: 5
 ```
 
-Schema version: `2026_12_20_000003` — **87 tables**. `bin/test` re-dumps `db/schema.rb` from the migrated test database; never hand-edit it.
+Schema version: `2026_12_23_000005` — **86 tables**. `bin/test` re-dumps `db/schema.rb` from the migrated test database; never hand-edit it.
 
 ---
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -206,7 +206,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.check_constraint "source_key IS NULL OR btrim(source_key::text) <> ''::text", name: "ck_check_runs_source_key_not_blank"
     t.check_constraint "status::text <> 'completed'::text OR completed_at IS NOT NULL", name: "ck_check_runs_completed_at"
     t.check_constraint "status::text = 'completed'::text AND conclusion IS NOT NULL OR status::text <> 'completed'::text AND conclusion IS NULL", name: "ck_check_runs_conclusion_lifecycle"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'waiting'::character varying::text, 'in_progress'::character varying::text, 'completed'::character varying::text])", name: "ck_check_runs_status"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'in_progress'::character varying, 'completed'::character varying]::text[])", name: "ck_check_runs_status"
   end
 
   create_table "cicd_integration_events", force: :cascade do |t|
@@ -214,7 +214,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.bigint "repo_id"
     t.string "direction", limit: 8, null: false
     t.string "delivery_id", limit: 255
-    t.string "state", limit: 16, default: "received", null: false
+    t.string "state", limit: 16, null: false
     t.integer "attempts", default: 0, null: false
     t.datetime "next_retry_at"
     t.datetime "processed_at"
@@ -225,13 +225,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.index ["integration_id", "created_at"], name: "index_cicd_integration_events_on_integration_id_and_created_at"
     t.index ["integration_id", "direction", "delivery_id"], name: "uq_cicd_event_delivery", unique: true, where: "(delivery_id IS NOT NULL)"
     t.index ["repo_id"], name: "index_cicd_integration_events_on_repo_id"
-    t.index ["state", "next_retry_at"], name: "idx_cicd_event_retry", where: "((state)::text = 'failed'::text)"
     t.check_constraint "attempts >= 0", name: "ck_cicd_integration_events_attempts"
     t.check_constraint "delivery_id IS NULL OR btrim(delivery_id::text) <> ''::text", name: "ck_cicd_integration_events_delivery_id_not_blank"
     t.check_constraint "direction::text = ANY (ARRAY['in'::character varying::text, 'out'::character varying::text])", name: "ck_cicd_integration_events_direction"
     t.check_constraint "jsonb_typeof(request) = 'object'::text", name: "ck_cicd_integration_events_request_object"
     t.check_constraint "jsonb_typeof(result) = 'object'::text", name: "ck_cicd_integration_events_result_object"
-    t.check_constraint "state::text = ANY (ARRAY['received'::character varying::text, 'processing'::character varying::text, 'processed'::character varying::text, 'ignored'::character varying::text, 'failed'::character varying::text])", name: "ck_cicd_integration_events_state"
+    t.check_constraint "state::text = ANY (ARRAY['processing'::character varying, 'processed'::character varying, 'ignored'::character varying, 'failed'::character varying]::text[])", name: "ck_cicd_integration_events_state"
   end
 
   create_table "cicd_integration_repos", force: :cascade do |t|
@@ -582,7 +581,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.bigint "recipient_id"
     t.string "recipient_type"
     t.bigint "repo_id"
-    t.datetime "scheduled_at"
     t.integer "status", default: 0, null: false
     t.bigint "target_id"
     t.string "target_type"
@@ -593,7 +591,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.index ["recipient_id", "inbox_mention", "inbox_read", "updated_at"], name: "idx_nd_inbox", where: "((channel)::text = 'database'::text)"
     t.index ["recipient_id", "repo_id", "inbox_read"], name: "idx_nd_repo", where: "((channel)::text = 'database'::text)"
     t.index ["recipient_type", "recipient_id"], name: "idx_notify_delivery_rcpt_type_rcpt"
-    t.index ["scheduled_at"], name: "idx_notify_delivery_scheduled_at"
     t.index ["status"], name: "idx_notify_delivery_status"
     t.index ["target_type", "target_id"], name: "idx_notify_delivery_ttype_tid"
   end
@@ -781,19 +778,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.index ["user_id"], name: "idx_pats_user"
   end
 
-  create_table "phones", id: :serial, comment: "User phone numbers", force: :cascade do |t|
-    t.string "captcha", limit: 20
-    t.datetime "created_at", precision: nil
-    t.datetime "expire_time", precision: nil
-    t.string "from", limit: 20
-    t.string "phone", limit: 20, null: false
-    t.integer "state", default: 0
-    t.datetime "updated_at", precision: nil
-    t.integer "user_id"
-    t.index ["phone", "state"], name: "idx_phones_phone_state"
-    t.index ["user_id"], name: "idx_phones_user"
-  end
-
   create_table "pr_blocks", id: :serial, force: :cascade do |t|
     t.datetime "created_at", precision: nil, null: false
     t.integer "pull_request_id"
@@ -850,7 +834,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.integer "pull_request_id", null: false
     t.integer "repo_id", null: false
     t.integer "root_comment_id"
-    t.string "state", default: "draft", null: false
+    t.string "state", null: false
     t.integer "team_id", default: 0, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.string "review_head_sha"
@@ -876,7 +860,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.integer "revert_id", default: 0, null: false
     t.string "source_branch", limit: 255, null: false
     t.string "state"
-    t.integer "state_int"
     t.string "target_branch", limit: 255, null: false
     t.integer "team_id", default: 0, null: false
     t.string "title"
@@ -887,18 +870,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.index ["repo_id", "author_id"], name: "idx_pr_repo_author"
     t.index ["repo_id", "created_at"], name: "idx_pr_repo_created"
     t.index ["repo_id", "iid"], name: "uq_pr_repo_iid", unique: true
-    t.index ["repo_id", "merge_commit_sha", "state_int"], name: "idx_pr_repo_merge_commit_sha_state"
+    t.index ["repo_id", "merge_commit_sha", "state"], name: "idx_pr_repo_merge_commit_sha_state"
     t.index ["repo_id", "source_branch"], name: "idx_pr_repo_src_branch"
+    t.index ["repo_id", "state", "closed_at"], name: "idx_pr_repo_state_closed_at"
+    t.index ["repo_id", "state", "created_at"], name: "idx_pr_repo_state_created"
     t.index ["repo_id", "state", "source_branch"], name: "idx_pr_repo_state_src_branch"
     t.index ["repo_id", "state", "target_branch"], name: "idx_pr_repo_state_tgt_branch"
-    t.index ["repo_id", "state_int", "closed_at"], name: "idx_pr_repo_state_closed_at"
-    t.index ["repo_id", "state_int", "created_at"], name: "idx_pr_repo_state_created"
-    t.index ["repo_id", "state_int", "target_branch", "id"], name: "idx_pr_repo_state_tgt_branch_id"
     t.index ["repo_id", "updated_at"], name: "idx_pr_repo_updated"
     t.index ["team_id", "repo_id"], name: "idx_pr_team_repo"
     t.index ["team_id", "source_branch"], name: "idx_pr_team_src_branch"
+    t.index ["team_id", "state", "created_at"], name: "idx_pr_team_state_created"
     t.index ["team_id", "state", "repo_id"], name: "idx_pr_team_state_repo"
-    t.index ["team_id", "state_int", "created_at"], name: "idx_pr_team_state_created"
     t.index ["team_id", "target_branch"], name: "idx_pr_team_tgt_branch"
   end
 
@@ -1049,9 +1031,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.boolean "active", default: true
     t.integer "auth_source", default: 0
     t.string "block_message"
-    t.string "block_status"
     t.datetime "created_at", precision: nil
-    t.datetime "expired_at", precision: nil
     t.integer "insert_type", default: 0, null: false
     t.text "intro"
     t.string "remark"
@@ -1059,7 +1039,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.integer "team_id"
     t.datetime "updated_at", precision: nil
     t.integer "user_id"
-    t.index ["expired_at", "auth_source"], name: "idx_team_members_expired_at_auth_source"
     t.index ["team_id", "role_id"], name: "idx_team_members_team_role_id"
     t.index ["user_id"], name: "idx_team_members_user"
   end
@@ -1502,7 +1481,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.integer "public", default: 0
     t.integer "repo_id", default: 0
     t.integer "sort", default: 0
-    t.integer "status", default: 0
     t.integer "target_id", default: 0, null: false, comment: "polymorphic FK to entry_type record"
     t.integer "team_id", default: 0, null: false
     t.datetime "updated_at", precision: nil, null: false
