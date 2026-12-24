@@ -52,7 +52,7 @@ module Markdown
       end
     end
 
-    # Wiki and knowledge-base pages, descriptions
+    # Knowledge-base pages and descriptions
     def document(text, context = {})
       cached(context[:cache_key]) { render(normalize(text), context, DOCUMENT_STEPS) }
     end

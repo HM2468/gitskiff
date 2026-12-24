@@ -5,9 +5,9 @@ require_relative 'policy_test_helper'
 
 # NamespacePolicy (personal namespaces answer for their owner, team
 # namespaces delegate to TeamPolicy) and KbEntryPolicy (team knowledge
-# base entries answer to the team's wiki bits with the creator as "related
+# base entries answer to the team's kb bits with the creator as "related
 # to me").
-class NamespaceAndWikiPolicyTest < ActiveSupport::TestCase
+class NamespaceAndKbPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
   setup do
@@ -37,7 +37,7 @@ class NamespaceAndWikiPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(build_user, namespace, :read_ticket)
   end
 
-  test 'a wiki entry is managed through the team wiki bits with its creator as related' do
+  test 'an entry is managed through the team kb bits with its creator as related' do
     entry = KbEntry.new(id: next_policy_id, team: @team, team_id: @team.id, creator_id: @member.id)
     other_member = build_user.tap { |user| join(user, @team, TeamRole::MEMBER) }
 

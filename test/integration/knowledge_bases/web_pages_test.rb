@@ -5,8 +5,8 @@ require_relative '../../test_helper'
 # Knowledge base Web pages: the tree page, folder / space (document) create,
 # rename and delete, and the document view / edit / save panes. Moving and
 # restoring entries are covered by entries_web_test.rb. In the team alice is
-# a developer and writes the entries; bob is a member with global wiki
-# read/write, carol a read-only contractor; outsider is in no team.
+# a developer and writes the entries; bob is a member with global knowledge
+# base read/write, carol a read-only contractor; outsider is in no team.
 class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:team) do
     IntegrationTests::Fixtures.create_team(

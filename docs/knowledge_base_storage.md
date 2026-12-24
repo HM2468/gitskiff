@@ -76,10 +76,11 @@ for good (`purge!`, behind a confirm): the entry with its content — a
 document its attachments too — and a folder with everything recycled under
 it, whatever batch. It needs the same permission as the Web delete and
 restore, and only takes recycled entries. A user sees their own recycled
-entries unless they hold the team-wide wiki read permission; the counts and
-the expand follow the same rule. API v2 never recycles: `hard_destroy!`
-refuses a folder with live children and otherwise destroys the folder with
-everything recycled under it (entries, document content, attachment files).
+entries unless they hold the team-wide knowledge base read permission
+(`global_read_kb?`); the counts and the expand follow the same rule. API v2
+never recycles: `hard_destroy!` refuses a folder with live children and
+otherwise destroys the folder with everything recycled under it (entries,
+document content, attachment files).
 
 ## Full-text search
 

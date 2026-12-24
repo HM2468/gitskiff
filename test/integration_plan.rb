@@ -147,7 +147,7 @@ module IntegrationPlan
           policies/branch_policy_test.rb
           policies/repo_member_policy_test.rb
           policies/comment_policy_test.rb
-          policies/namespace_and_wiki_policy_test.rb
+          policies/namespace_and_kb_policy_test.rb
         ],
         misc: %w[
           integration_plan_test.rb

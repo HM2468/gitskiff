@@ -17,7 +17,7 @@
   </div>
 
   <%# Labels come from the resource's locale key (the knowledge base is the
-      `wiki` resource in the bits, see TeamRoleRule.label_key) %>
+      `kb` resource, labelled under `knowledge_base`, see TeamRoleRule.label_key) %>
   <% rules[:general_function][:resources].each do |resource, types| %>
     <% label = TeamRoleRule.label_key(resource) %>
     <div class="border border-gray-200 rounded-lg overflow-hidden">

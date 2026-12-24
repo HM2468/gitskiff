@@ -9,7 +9,7 @@ class TeamKnowledgeBasesController < ApplicationController
 
   def index
     @sub = SUB_SCOPES.include?(params[:sub].to_s) ? params[:sub].to_s : 'all'
-    @can_write = can?(current_user, :global_create_wiki, @team)
+    @can_write = can?(current_user, :global_create_kb, @team)
 
     case @sub
     when 'all'
@@ -134,7 +134,7 @@ class TeamKnowledgeBasesController < ApplicationController
     @in_recycle_bin = entry.deleted_at.present?
     @breadcrumbs = @in_recycle_bin ? [] : entry_service.breadcrumb_data(entry.parent_id)
     @can_edit = !@in_recycle_bin && entry.can_write?(current_user)
-    @can_write = can?(current_user, :global_create_wiki, @team)
+    @can_write = can?(current_user, :global_create_kb, @team)
     render partial: 'team_knowledge_bases/doc', layout: false
   rescue KnowledgeBases::DocFileError
     render_403

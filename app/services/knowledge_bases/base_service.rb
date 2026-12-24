@@ -47,7 +47,7 @@ module KnowledgeBases
     # must be a live, writable folder (documents are leaves).
     def ensure_write_on_parent!(parent_id)
       if parent_id.zero?
-        unless can?(current_user, :global_create_wiki, @team)
+        unless can?(current_user, :global_create_kb, @team)
           raise PermissionError, 'You do not have permission to write to the document'
         end
         return

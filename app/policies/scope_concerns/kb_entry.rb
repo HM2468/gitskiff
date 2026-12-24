@@ -6,8 +6,8 @@ module ScopeConcerns
     included do
       def resolve_kb_entries(entries = nil)
         entries ||= @team.kb_entries
-        return entries if member_role.global_read_wiki?
-        return ::KbEntry.none unless member_role&.read_wiki?
+        return entries if member_role.global_read_kb?
+        return ::KbEntry.none unless member_role&.read_kb?
         kb_entries_auth_filter(entries)
       end
 

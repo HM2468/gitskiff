@@ -157,9 +157,9 @@ class ActivitiesTest < ActiveSupport::TestCase
     assert_equal 'system', Event.where(target_type: 'Comment').order(:id).last.origin
   end
 
-  test 'wiki visibility, explicit permission priority and soft deletion are reflected in SQL' do
+  test 'knowledge base visibility, explicit permission priority and soft deletion are reflected in SQL' do
     team = build_team
-    role = TeamRole.create!(team:, name: 'Wiki member', permissions_1: 0, permissions_2: 0)
+    role = TeamRole.create!(team:, name: 'KB member', permissions_1: 0, permissions_2: 0)
     TeamMember.create!(team:, user: @user, team_role: role)
     viewer_membership = TeamMember.create!(team:, user: @viewer, team_role: role)
     space_id = KbDocument.insert_all!([ { team_id: team.id, title: 'doc' } ]).rows.first.first

@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module KnowledgeBases
-  # Team documents are database-backed; only repository wikis use Git.
+  # Team documents are database-backed; nothing of the knowledge base is
+  # stored in Git.
   class DocService < BaseService
     include MarkupHelper
     DRAFT_TTL = 1.week

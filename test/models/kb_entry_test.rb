@@ -4,7 +4,7 @@ require 'test_helper'
 require_relative '../policies/policy_test_helper'
 
 # KbEntry#can_read? / #can_write? for team knowledge
-# bases: the team's global wiki bits open every entry, private ones included
+# bases: the team's global kb bits open every entry, private ones included
 # (the same rule as TeamPolicy::Scope#resolve_kb_entries for the lists);
 # the entry's own level and grants decide for everyone else.
 class KbEntryTest < ActiveSupport::TestCase
@@ -24,13 +24,13 @@ class KbEntryTest < ActiveSupport::TestCase
                   entry_type: 'Folder', name: 'itest entry', public: level)
   end
 
-  test 'a private entry opens to the global wiki bits' do
+  test 'a private entry opens to the global kb bits' do
     private_entry = entry
 
-    assert private_entry.can_read?(@member), 'global wiki read'
-    assert private_entry.can_write?(@member), 'global wiki update'
-    assert private_entry.can_read?(@contractor), 'global wiki read'
-    assert_not private_entry.can_write?(@contractor), 'no wiki update bit'
+    assert private_entry.can_read?(@member), 'global kb read'
+    assert private_entry.can_write?(@member), 'global kb update'
+    assert private_entry.can_read?(@contractor), 'global kb read'
+    assert_not private_entry.can_write?(@contractor), 'no kb update bit'
     assert private_entry.can_write?(@creator), 'creator'
   end
 
@@ -44,7 +44,7 @@ class KbEntryTest < ActiveSupport::TestCase
     assert_not entry(KbEntry::PUBLIC_READ).can_write?(outsider)
   end
 
-  test 'a member locked by the team loses the global wiki bits' do
+  test 'a member locked by the team loses the global kb bits' do
     locked = build_user
     join(locked, @team, TeamRole::MANAGER, active: false)
 

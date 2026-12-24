@@ -11,7 +11,7 @@ module Seeder
       @alice = User.find_by!(username: 'demo-alice')
       @reviewers = User.where(username: %w[demo-bob demo-carol demo-dave]).order(:username).to_a
       raise 'Seed all three demo reviewers first' unless @reviewers.size == 3
-      raise 'Alice must be able to create team documents' unless TeamPolicy.new(@alice, @team).global_create_wiki?
+      raise 'Alice must be able to create team documents' unless TeamPolicy.new(@alice, @team).global_create_kb?
 
       connection = ActiveRecord::Base.connection
       raise 'Another docs import is running' unless connection.get_advisory_lock(LOCK_ID)

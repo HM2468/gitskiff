@@ -72,7 +72,7 @@ module Activities
       base = base.where(team_id: memberships.map(&:team_id))
       public_entries = base.where(public: [ KbEntry::PUBLIC_READ, KbEntry::PUBLIC_WRITE ])
 
-      global_teams = memberships.select { |m| m.team_role&.global_read_wiki? }.map(&:team_id)
+      global_teams = memberships.select { |m| m.team_role&.global_read_kb? }.map(&:team_id)
       direct = KbEntryPermission.where(target_type: 'User', target_id: @user.id)
       direct_first = direct.where('kb_entry_permissions.id = (SELECT MIN(wp.id) FROM kb_entry_permissions wp WHERE wp.entry_id = kb_entry_permissions.entry_id AND wp.target_type = ? AND wp.target_id = ?)', 'User', @user.id)
       owned_repos = Repo.where(creator_id: @user.id).select(:id)

@@ -10,17 +10,17 @@ class KbEntryPolicy < ApplicationPolicy
   end
 
   def update!
-    return Pundit.policy(user, team).update_wiki! { is_owner? } if team.present?
+    return Pundit.policy(user, team).update_kb! { is_owner? } if team.present?
     false
   end
 
   def destroy!
-    return Pundit.policy(user, team).destroy_wiki! { is_owner? } if team.present?
+    return Pundit.policy(user, team).destroy_kb! { is_owner? } if team.present?
     false
   end
 
   def setting_auth!
-    return Pundit.policy(user, team).setting_wiki! { is_owner? } if team.present?
+    return Pundit.policy(user, team).setting_kb! { is_owner? } if team.present?
     false
   end
 

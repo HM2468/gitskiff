@@ -16,7 +16,9 @@ module TeamRoleRule
   #   [10–19] reserved      formerly pull_request 5 + 5 — never read again:
   #                         pull request actions follow the repo access level
   #                         (RepoConcerns::PullRequest)
-  #   [20–29] wiki          5 + 5: read, create, update, destroy, setting
+  #   [20–29] kb            5 + 5: read, create, update, destroy, setting
+  #                         (the team knowledge base; named `wiki` until the
+  #                         KbEntry / KbEntryPermission rename)
   #   [30–37] sprint        4 + 4: read, create, update, destroy
   #   [38–62] reserved
   #
@@ -39,7 +41,7 @@ module TeamRoleRule
 
   RESOURCE_OFFSETS = {
     ticket:       { col: :permissions_1, offset: 0  },
-    wiki:         { col: :permissions_1, offset: 20 },
+    kb:           { col: :permissions_1, offset: 20 },
     sprint:       { col: :permissions_1, offset: 30 },
 
     # Retired: permissions_2[0–31] held the per-action repository bits until
@@ -75,7 +77,7 @@ module TeamRoleRule
             }
           }
         },
-        wiki: {
+        kb: {
           switch: 'general.read',
           general: {
             rules: {
@@ -165,10 +167,9 @@ module TeamRoleRule
 
   # Locale key of a resource's labels in the permission matrix
   # (teams.settings.roles.resources / .actions). The knowledge base is the
-  # `wiki` resource in the bit layout and in the generated TeamPolicy methods
-  # (KbEntry, kb_entries), but the interface never calls it a wiki: a wiki
-  # is a repository's document area.
-  LABEL_KEYS = { wiki: 'knowledge_base' }.freeze
+  # `kb` resource in the bit layout and in the generated TeamPolicy methods;
+  # its labels live under the interface's own word for it.
+  LABEL_KEYS = { kb: 'knowledge_base' }.freeze
 
   def self.label_key(resource)
     LABEL_KEYS.fetch(resource.to_sym, resource)

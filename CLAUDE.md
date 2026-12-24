@@ -165,9 +165,9 @@ Read [docs/knowledge_base_storage.md](docs/knowledge_base_storage.md) before
 changing team KB documents. Markdown lives in PostgreSQL `kb_documents`;
 `kb_entries.entry_type = 'Document'` resolves to `KbDocument`. Entries
 own navigation, ACLs and recycling. Do not initialize hidden Git
-repositories for team documents — Gitskiff has no repository wikis; the
-`wiki` naming of the KB layer (the team `wiki` permission bits, the `*_wiki!`
-policy methods, the `:wiki` Markdown pipeline) is historical.
+repositories for team documents — Gitskiff has no repository wikis. The
+KB layer is named `kb` throughout (the `kb` permission resource and its
+`*_kb!` policy methods); the `:wiki` Markdown pipeline name is historical.
 
 Every frontend dependency — CSS, fonts, JavaScript — is vendored
 (`vendor/assets/`, `vendor/javascript/`) so private-network deployments

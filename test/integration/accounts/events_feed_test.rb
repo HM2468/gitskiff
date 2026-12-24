@@ -29,7 +29,7 @@ class EventsFeedIntegrationTest < IntegrationTests::TestCase
     Event.where(target_type: 'PullRequest', target_id: pr.id).order(:id).last
   end
 
-  def test_updated_wiki_doc_renders_a_verb_not_the_locale_subtree
+  def test_updated_kb_doc_renders_a_verb_not_the_locale_subtree
     doc_event
     sign_in owner
 
@@ -39,7 +39,7 @@ class EventsFeedIntegrationTest < IntegrationTests::TestCase
     refute_includes response.body, '{be_left:'
   end
 
-  def test_wiki_doc_card_links_to_the_doc_with_a_highlighted_anchor
+  def test_kb_doc_card_links_to_the_doc_with_a_highlighted_anchor
     event = doc_event
     sign_in owner
 

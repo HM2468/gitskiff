@@ -20,7 +20,7 @@ class AdminTeamsIntegrationTest < IntegrationTests::TestCase
     get '/admin/teams'
     assert_response :success
     assert admin.can?(:create_ticket, team)
-    assert admin.can?(:global_read_wiki, team)
+    assert admin.can?(:global_read_kb, team)
     assert_select "a[href='#{settings_path}']", text: team.name
     get settings_path
     assert_response :success

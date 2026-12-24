@@ -116,8 +116,8 @@ class TeamPolicy < ApplicationPolicy
   # Local (non-global) methods generated — all delegate to read_rules /
   # write_rules / destroy_rules:
   #
-  #   read_wiki!          create_wiki!        update_wiki!
-  #   destroy_wiki!       setting_wiki!
+  #   read_kb!            create_kb!          update_kb!
+  #   destroy_kb!         setting_kb!
   #   read_sprint!        create_sprint!      update_sprint!      destroy_sprint!
   #   read_member!        add_member_member!  destroy_member!
   #   setting_member!     change_role_member!

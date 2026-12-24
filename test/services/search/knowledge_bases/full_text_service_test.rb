@@ -82,7 +82,7 @@ class Search::KnowledgeBases::FullTextServiceTest < ActiveSupport::TestCase
     private_doc.kb_entry.update!(public: KbEntry::NO_AUTH_AND_NO_AUTH)
     public_doc = document('Guide', 'quasar')
     user = IntegrationTests::Fixtures.create_user('itest-search-reader')
-    p1, p2 = TeamRole.permissions_from_actions('general' => { 'wiki' => [ 'read' ] })
+    p1, p2 = TeamRole.permissions_from_actions('general' => { 'kb' => [ 'read' ] })
     role = @team.team_roles.create!(name: 'Search reader', permissions_1: p1, permissions_2: p2)
     @team.team_members.create!(user:, team_role: role, active: true)
     service = Search::KnowledgeBases::FullTextService.new(team: Team.find(@team.id), user:, q: 'quasar', per_page: 1)

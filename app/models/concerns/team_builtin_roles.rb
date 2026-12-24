@@ -66,7 +66,7 @@ module TeamBuiltinRoles
     # -------------------------------------------------------------------------
     p1, p2 = 0, 0
     p1, p2 = apply_rule(:ticket,       p1, p2, user_actions: [ :read ], global_actions: [ :read ])
-    p1, p2 = apply_rule(:wiki,         p1, p2, user_actions: [ :read ], global_actions: [ :read ])
+    p1, p2 = apply_rule(:kb,            p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     p1, p2 = apply_rule(:sprint,       p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     roles << { name: 'Contractor', description: 'Read-only access to documents and tickets. No repository access.',
                ident: TeamRole::CONTRACTOR, system_default: true, permissions_1: p1, permissions_2: p2,
@@ -79,7 +79,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:ticket, p1, p2,
       user_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ],
       global_actions: [ :read, :create ])
-    p1, p2 = apply_rule(:wiki, p1, p2,
+    p1, p2 = apply_rule(:kb, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update ])
     p1, p2 = apply_rule(:sprint, p1, p2,
@@ -98,7 +98,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:ticket, p1, p2,
       user_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ],
       global_actions: [ :read, :create, :modify_attr, :modify_main ])
-    p1, p2 = apply_rule(:wiki, p1, p2,
+    p1, p2 = apply_rule(:kb, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
     p1, p2 = apply_rule(:sprint, p1, p2,
@@ -112,14 +112,15 @@ module TeamBuiltinRoles
     # -------------------------------------------------------------------------
     # maintainer — developer access to every repository plus review authority
     # (Repo Maintainer): merges into protected branches (per branch
-    # protection), edits / closes any pull request, edits every wiki page and
-    # release. No repository settings, members or team management.
+    # protection), edits / closes any pull request, edits every knowledge
+    # base document and release. No repository settings, members or team
+    # management.
     # -------------------------------------------------------------------------
     p1, p2 = 0, 0
     p1, p2 = apply_rule(:ticket, p1, p2,
       user_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ],
       global_actions: [ :read, :create, :modify_attr, :modify_main ])
-    p1, p2 = apply_rule(:wiki, p1, p2,
+    p1, p2 = apply_rule(:kb, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
     p1, p2 = apply_rule(:sprint, p1, p2,
@@ -127,7 +128,7 @@ module TeamBuiltinRoles
       global_actions: [ :read, :create, :update, :destroy ])
     p1, p2 = apply_rule(:member, p1, p2, user_actions: [ :read ])
     roles << { name: 'Maintainer',
-               description: "Review authority over the team's repositories: edit and close other members' pull requests, delete their comments, edit every wiki page and release. No repository settings or team management.",
+               description: "Review authority over the team's repositories: edit and close other members' pull requests, delete their comments, edit every knowledge base document and release. No repository settings or team management.",
                ident: TeamRole::MAINTAINER, system_default: true, permissions_1: p1, permissions_2: p2,
                repo_access_level: RepoMember::MAINTAINER }
 

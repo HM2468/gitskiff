@@ -247,9 +247,9 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
     assert_not demo_team.kb_documents.exists?(title: name)
   end
 
-  # Global wiki read makes both folders and documents visible to members,
-  # including entries created by bob. API writes still require the creator,
-  # so both kinds reach the write guard and answer 403.
+  # Global knowledge base read makes both folders and documents visible to
+  # members, including entries created by bob. API writes still require the
+  # creator, so both kinds reach the write guard and answer 403.
   # The empty body changes nothing even if the check regressed; DELETE is
   # not probed on real data.
   def test_update_foreign_entry_is_forbidden

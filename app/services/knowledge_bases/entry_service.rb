@@ -34,7 +34,7 @@ module KnowledgeBases
         when 'recycle'
           entries = @team.kb_entries
           entries = entries.where(parent_id: params[:directory]) if params[:directory].present?
-          entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_wiki, @team)
+          entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_kb, @team)
           entries = entries.only_deleted
           entries = filter_by_recycle(entries) if params[:directory].to_i.zero?
         end
@@ -379,10 +379,10 @@ module KnowledgeBases
     end
 
     # Every recycled row the user may see in the bin: their own, or the whole
-    # team's with the team-wide wiki read permission.
+    # team's with the team-wide knowledge base read permission.
     def recycled_scope
       entries = @team.kb_entries.only_deleted
-      entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_wiki, @team)
+      entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_kb, @team)
       entries
     end
 

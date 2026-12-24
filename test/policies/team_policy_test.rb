@@ -12,7 +12,7 @@ class TeamPolicyTest < ActiveSupport::TestCase
   ACTIONS = %i[
     member create_repo open_source
     read_ticket create_ticket update_ticket update_ticket_main destroy_ticket
-    read_wiki create_wiki update_wiki destroy_wiki setting_wiki
+    read_kb create_kb update_kb destroy_kb setting_kb
     read_sprint create_sprint update_sprint destroy_sprint
     read_member add_member_member destroy_member setting_member change_role_member
     admin_team general_team_setting role_team_setting cicd_team_setting webhook_team_setting
@@ -32,20 +32,20 @@ class TeamPolicyTest < ActiveSupport::TestCase
     TeamRole::MANAGER => ACTIONS - %i[change_role_member remove_team],
     TeamRole::MAINTAINER => %i[
       member create_repo read_ticket create_ticket update_ticket update_ticket_main
-      read_wiki create_wiki update_wiki destroy_wiki setting_wiki
+      read_kb create_kb update_kb destroy_kb setting_kb
       read_sprint create_sprint update_sprint destroy_sprint read_member
     ],
     TeamRole::DEVELOPER => %i[
       member create_repo read_ticket create_ticket update_ticket update_ticket_main
-      read_wiki create_wiki update_wiki destroy_wiki setting_wiki
+      read_kb create_kb update_kb destroy_kb setting_kb
       read_sprint create_sprint update_sprint destroy_sprint read_member
     ],
     TeamRole::MEMBER => %i[
-      member read_ticket create_ticket read_wiki create_wiki update_wiki setting_wiki
+      member read_ticket create_ticket read_kb create_kb update_kb setting_kb
       read_sprint create_sprint read_member
     ],
     # No repository role: a contractor is no repository member
-    TeamRole::CONTRACTOR => %i[member read_ticket read_wiki read_sprint]
+    TeamRole::CONTRACTOR => %i[member read_ticket read_kb read_sprint]
   }.freeze
 
   setup do
@@ -107,7 +107,7 @@ class TeamPolicyTest < ActiveSupport::TestCase
     join(contractor, @team, TeamRole::CONTRACTOR)
 
     assert_not TeamPolicy.new(contractor, @team).destroy_ticket! { true }
-    assert_not TeamPolicy.new(contractor, @team).create_wiki! { true }
+    assert_not TeamPolicy.new(contractor, @team).create_kb! { true }
   end
 
   test 'team management bits need the team admin switch' do

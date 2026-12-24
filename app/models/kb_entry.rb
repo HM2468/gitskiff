@@ -4,8 +4,7 @@
 # represents "a position in the team's docs," never a file/directory on disk
 # (the knowledge base is database-backed). Replaces DocNode. Polymorphic via
 # entry_type/target_id (was file_type/file_id). Named WikiEntry /
-# wiki_entries until 20261224000002; the team permission bits and the policy
-# methods still say wiki.
+# wiki_entries until 20261224000002.
 #
 # entry_type values:
 #   'Document'   — leaf pointing to a PostgreSQL-backed KbDocument
@@ -166,15 +165,16 @@ class KbEntry < ActiveRecord::Base
   def public_name = PUBLIC_NAMES[self.public] || 'Private'
   def public_auth? = PUBLIC_AUTHS.include?(self.public)
 
-  # can_read? / can_write?. The team's global wiki bits open every entry of
-  # the team, like TeamPolicy::Scope#resolve_kb_entries does for the lists.
+  # can_read? / can_write?. The team's global kb bits (global_read_kb? /
+  # global_update_kb?) open every entry of the team, like
+  # TeamPolicy::Scope#resolve_kb_entries does for the lists.
   [ 'read', 'write' ].each do |method|
     define_method "can_#{method}?" do |user|
       if method == 'read'
         return true if [ PUBLIC_READ, PUBLIC_WRITE ].include?(self.public)
-        return true if team.present? && TeamPolicy.new(user, team).global_read_wiki?
+        return true if team.present? && TeamPolicy.new(user, team).global_read_kb?
       else
-        return true if team.present? && TeamPolicy.new(user, team).global_update_wiki?
+        return true if team.present? && TeamPolicy.new(user, team).global_update_kb?
       end
       return false if user.blank?
       return true  if creator_id == user.id
