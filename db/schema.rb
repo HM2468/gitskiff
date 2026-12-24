@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1130,15 +1130,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000003) do
     t.index ["user_id"], name: "idx_ticket_collab_user"
   end
 
-  create_table "ticket_collections", id: :serial, force: :cascade do |t|
-    t.datetime "created_at", precision: nil
-    t.integer "ticket_id", default: 0
-    t.datetime "updated_at", precision: nil
-    t.integer "user_id", default: 0
-    t.index ["ticket_id", "user_id"], name: "uq_ticket_collect_ticket_user", unique: true
-    t.index ["user_id"], name: "idx_ticket_collect_user"
-  end
-
   create_table "ticket_field_values", comment: "Ticket custom field values", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "field_id", null: false
@@ -1298,49 +1289,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000003) do
     t.index ["ticket_priority_set_id"], name: "idx_field_sets_priority_set"
     t.index ["ticket_state_set_id"], name: "idx_field_sets_state_set"
     t.index ["type_name"], name: "idx_field_sets_system_ticket_type", unique: true, where: "(team_id IS NULL)"
-  end
-
-  create_table "ticket_view_conditions", force: :cascade do |t|
-    t.string "comparator"
-    t.datetime "created_at", null: false
-    t.integer "field_id", default: 0
-    t.string "field_type", default: ""
-    t.string "logic", default: "and", null: false
-    t.string "property", null: false
-    t.integer "ticket_view_id", null: false
-    t.datetime "updated_at", null: false
-    t.string "value"
-    t.index ["ticket_view_id", "property", "comparator", "value", "field_id"], name: "idx_tvc_uniqueness", unique: true
-    t.index ["ticket_view_id"], name: "idx_ticket_view_cond_view"
-  end
-
-  create_table "ticket_view_settings", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.boolean "hidden", default: false, null: false
-    t.integer "sort", default: 0, null: false
-    t.integer "team_id", null: false
-    t.integer "ticket_view_id", null: false
-    t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
-    t.index ["ticket_view_id"], name: "idx_ticket_view_setting_view"
-    t.index ["user_id", "team_id"], name: "idx_ticket_view_setting_user_team"
-  end
-
-  create_table "ticket_views", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.integer "creator_id", null: false
-    t.integer "custom_field_id", default: 0
-    t.string "display_type"
-    t.string "mode"
-    t.string "sort_direction"
-    t.string "sort_field"
-    t.integer "team_id", null: false
-    t.string "title", null: false
-    t.integer "type_category", default: 0, null: false
-    t.datetime "updated_at", null: false
-    t.string "visibility", default: "private", null: false
-    t.index ["creator_id"], name: "idx_ticket_views_creator"
-    t.index ["team_id", "type_category", "visibility"], name: "idx_ticket_views_team_cat_visibility"
   end
 
   create_table "tickets", id: :serial, comment: "Issues", force: :cascade do |t|
