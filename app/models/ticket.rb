@@ -101,8 +101,6 @@ class Ticket < ActiveRecord::Base
 
   has_many :ticket_collections,  dependent: :delete_all
 
-  has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
-
   belongs_to :ticket_type, class_name: 'TicketType', foreign_key: :field_set_id, optional: true
   alias_attribute :type_id, :field_set_id
   belongs_to :ticket_state, foreign_key: :state_id

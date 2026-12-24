@@ -769,7 +769,6 @@ en:
         ticket_create_html: created this ticket
         ticket_delete_attach_html: deleted attachment <strong>%{after}</strong>
         ticket_link_commit_html: linked commit <strong>%{after}</strong>
-        ticket_link_kb_doc_html: linked document <strong>%{after}</strong>
         ticket_link_pr_html: linked pull request <strong>!%{after}</strong>
         ticket_link_ticket_html: linked ticket <strong>%{after}</strong>
         ticket_move_to_trash_html: moved this ticket to the recycle bin
@@ -777,7 +776,6 @@ en:
         ticket_remove_collaborator_html: removed collaborator <strong>%{after}</strong>
         ticket_remove_custom_option_html: removed <strong>%{after}</strong> from %{attr}
         ticket_remove_label_html: removed label <strong>%{after}</strong>
-        ticket_unlink_kb_doc_html: unlinked document <strong>%{after}</strong>
         ticket_unlink_pr_html: unlinked pull request <strong>!%{after}</strong>
         ticket_unlink_ticket_html: unlinked ticket <strong>%{after}</strong>
         ticket_upload_attach_html: uploaded attachment <strong>%{after}</strong>

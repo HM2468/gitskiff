@@ -55,15 +55,13 @@ module TicketOperateLog
     copy_ticket:                  AC::TICKET_COPY,
     ticket_copied:                AC::TICKET_COPIED,
     create:                       AC::TICKET_CREATE,
-    link_kb_doc:                  AC::TICKET_LINK_KB_DOC,
-    unlink_kb_doc:                AC::TICKET_UNLINK_KB_DOC,
     chlink_ticket:                AC::TICKET_CHANGE_LINK_TICKET
   }.freeze
 
   ATTRIBUTES    = %w[top_level branch plan_started_at deadline started_at finished_at
                      title description].freeze
   BELONGS_TO    = %w[assignee_id state_id type_id repo_id parent_id sprint_id priority_id].freeze
-  MANY_TO_MANY  = %w[label pull_request collaborator commit ticket wiki_entry].freeze
+  MANY_TO_MANY  = %w[label pull_request collaborator commit ticket].freeze
   HAS_MANY      = %w[attach_file].freeze
   TICKET_FIELD  = (ATTRIBUTES + BELONGS_TO).freeze
   STATE_TYPE_HIDE = [

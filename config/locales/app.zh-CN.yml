@@ -692,7 +692,6 @@ zh-CN:
         ticket_create_html: 创建了工作项
         ticket_delete_attach_html: 删除了附件 <strong>%{after}</strong>
         ticket_link_commit_html: 关联了提交 <strong>%{after}</strong>
-        ticket_link_kb_doc_html: 关联了文档 <strong>%{after}</strong>
         ticket_link_pr_html: 关联了合并请求 <strong>!%{after}</strong>
         ticket_link_ticket_html: 关联了工作项 <strong>%{after}</strong>
         ticket_move_to_trash_html: 将工作项移入回收站
@@ -700,7 +699,6 @@ zh-CN:
         ticket_remove_collaborator_html: 移除了协作者 <strong>%{after}</strong>
         ticket_remove_custom_option_html: 从 %{attr} 中移除了 <strong>%{after}</strong>
         ticket_remove_label_html: 移除了标签 <strong>%{after}</strong>
-        ticket_unlink_kb_doc_html: 取消关联文档 <strong>%{after}</strong>
         ticket_unlink_pr_html: 取消关联合并请求 <strong>!%{after}</strong>
         ticket_unlink_ticket_html: 取消关联工作项 <strong>%{after}</strong>
         ticket_upload_attach_html: 上传了附件 <strong>%{after}</strong>

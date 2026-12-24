@@ -47,8 +47,7 @@ module OperateLogs
     TICKET_CHANGE_LINK_TICKET      = 1036
     TICKET_UPLOAD_ATTACH           = 1037
     TICKET_DELETE_ATTACH           = 1038
-    TICKET_LINK_KB_DOC             = 1039
-    TICKET_UNLINK_KB_DOC           = 1040
+    # 1039 / 1040 were the ticket ↔ knowledge base document link, removed with its table
 
     # copy / lifecycle
     TICKET_COPY                    = 1041

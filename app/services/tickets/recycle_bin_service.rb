@@ -341,7 +341,6 @@ module Tickets
 
       ticket.ticket_collections&.destroy_all
 
-      ticket.wiki_entry_ticket_refs&.destroy_all
       ticket.field_values&.destroy_all
     end
 

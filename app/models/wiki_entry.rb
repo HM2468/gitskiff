@@ -82,7 +82,6 @@ class WikiEntry < ActiveRecord::Base
   belongs_to :parent,  class_name: 'WikiEntry', foreign_key: :parent_id, optional: true
 
   has_many :wiki_entry_permissions, foreign_key: :entry_id, dependent: :destroy
-  has_many :wiki_entry_ticket_refs, foreign_key: :entry_id, dependent: :destroy
 
   # Doc discussion panel: comments, attachments and the activity log
   has_many :comments,     as: :target,     dependent: :destroy
