@@ -2,9 +2,10 @@
 
 # Repository wikis were removed: team documentation is the knowledge base,
 # repository documentation lives in the repository. This drops the page
-# index and the space records. The wiki Git storage is not touched here —
-# `rails gitaly:trash_repo_wikis` moves it into every storage's trash,
-# where Gitaly's trash cleanup purges it after the retention window.
+# index and the space records. The wiki Git storage (<storage>/wikis) is
+# not touched here — an operator removes that directory by hand, e.g. by
+# moving it into the storage's trash, where Gitaly's trash cleanup purges
+# it after the retention window.
 class RemoveRepoWikis < ActiveRecord::Migration[8.1]
   def change
     drop_table :wiki_nodes do |t|

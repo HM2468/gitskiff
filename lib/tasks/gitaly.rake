@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'open3'
-require 'securerandom'
 
 # One-off cleanup shipped with the attr.tree = HEAD switch: Gitaly no longer
 # writes, reads or replicates $GIT_DIR/info/attributes (the ApplyGitattributes
@@ -85,45 +84,5 @@ namespace :gitaly do
     end
 
     puts "done: #{unset} gitconfig(s) cleaned"
-  end
-
-  # One-off cleanup shipped with the removal of repository wikis: Rails no
-  # longer writes <storage>/wikis (the hidden Git repository behind every
-  # repository wiki), and nothing removes what earlier deployments left
-  # behind — Gitaly's housekeeping only knows the repositories Rails still
-  # addresses. This task moves that directory into the storage trash under
-  # a name the CleanupTrash sweep of Git::TrashCleanupJob purges after the
-  # regular retention window ("<name>_<unix-time>.del").
-  #
-  # Same locality rules as remove_info_attributes: storages that are not a
-  # local directory of the Rails process (Praefect nodes) need the same
-  # move done by an operator. Idempotent — storages without a wikis/
-  # directory are skipped. Run it after the remove_repo_wikis migration.
-  desc 'Move the leftover repository wiki storage on the local storages into their trash'
-  task trash_repo_wikis: :environment do
-    moved = 0
-    roots = []
-
-    storages = Gitskiff.config.repositories&.storages
-    roots.concat(storages.values.filter_map { |storage| storage['path'].presence }) if storages
-    roots << Gitskiff.config.gitskiff.repos_path if Gitskiff.config.gitskiff.repos_path.present?
-
-    roots.uniq.each do |path|
-      root = Pathname.new(path)
-      puts "scanning #{root}"
-      next unless root.directory?
-
-      wikis = root.join('wikis')
-      next unless wikis.directory?
-
-      trash = root.join('trash')
-      trash.mkdir unless trash.directory?
-      target = trash.join("repo_wikis_#{SecureRandom.hex(4)}_#{Time.current.to_i}.del")
-      File.rename(wikis, target)
-      moved += 1
-      puts "moved #{wikis} to #{target}"
-    end
-
-    puts "done: #{moved} wiki storage directory/directories moved to trash"
   end
 end

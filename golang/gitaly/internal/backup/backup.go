@@ -400,12 +400,11 @@ func (mgr *Manager) restoreFromBundle(ctx context.Context, repo Repository, back
 }
 
 func repositorySkipped(ctx context.Context, repo Repository, alwaysCreate bool, cause error) error {
-	// For compatibility with existing backups we need to make sure the
-	// repository exists even if there's no bundle for project
-	// repositories (not wiki or snippet repositories).  Gitaly does
-	// not know which repository is which type so here we accept a
-	// parameter to tell us to employ this behaviour. Since the
-	// repository has already been created, we simply skip cleaning up.
+	// For compatibility with existing backups a repository may need to
+	// exist even if there's no bundle for it. Gitaly does not know
+	// whether the caller wants this, so it accepts a parameter to tell
+	// us to employ this behaviour. Since the repository has already
+	// been created, we simply skip cleaning up.
 	if alwaysCreate {
 		return nil
 	}
