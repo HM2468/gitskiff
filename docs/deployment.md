@@ -230,7 +230,8 @@ Gitaly is stateful: each node owns the repositories on its own disk. Extra
 replicas of one node behind a load balancer do not work, and sharing one
 repositories volume across nodes (NFS) is not supported. Gitskiff runs no
 repository replication: a node is protected by its disks and its backups,
-and capacity grows by adding nodes.
+and capacity grows by adding nodes. Why this model, and what it was weighed
+against: [repository_ha.md](repository_ha.md).
 
 - **One node first.** A single gitaly serves a small or medium team; give it
   fast local disks and raise CPU and memory before adding nodes

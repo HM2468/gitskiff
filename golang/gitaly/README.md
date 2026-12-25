@@ -99,7 +99,7 @@ and design of Gitaly, including a list of known Gitaly consumers.
 
 ## High Availability
 
-Upstream Gitaly offers a High Availability solution known as Gitaly Cluster ([product documentation](https://docs.gitlab.com/ee/administration/gitaly/)). GitSkiff removed it from this fork (the Praefect proxy, its PostgreSQL database and its tooling): see [Scaling gitaly](../../docs/deployment.md#scaling-gitaly) for how a GitSkiff node is protected and scaled.
+Upstream Gitaly offers a High Availability solution known as Gitaly Cluster ([product documentation](https://docs.gitlab.com/ee/administration/gitaly/)). GitSkiff removed it from this fork (the Praefect proxy, its PostgreSQL database and its tooling): [Repository storage availability](../../docs/repository_ha.md) explains why, and [Scaling gitaly](../../docs/deployment.md#scaling-gitaly) how a GitSkiff node is protected and scaled.
 
 ## Further reading
 

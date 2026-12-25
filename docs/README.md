@@ -99,6 +99,9 @@ comments. The design decisions live in the documents above.
 
 - [Gitaly and the git CLI](gitaly_git_cli.md) — why Gitaly shells out to
   the git CLI instead of linking libgit2.
+- [Repository storage availability](repository_ha.md) — why Gitskiff protects
+  one Gitaly node with RAID and backups instead of replicating repositories,
+  and how GitLab, GitHub, Gerrit, Gitea and Bitbucket compare.
 - [Upstream synchronization](../golang/gitaly/doc/upstream_sync.md) — the
   ledger of ported upstream Gitaly changes and their verification (lives in
   the fork's own `doc/` directory).
