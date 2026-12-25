@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitskiff.dev/gitaly/v15/internal/featureflag"
@@ -598,4 +599,23 @@ func TestGarbageCollectCommitGraphsWithPrunedObjects(t *testing.T) {
 
 	// ... and it does.
 	gittest.Exec(t, cfg, "-C", repoPath, "commit-graph", "verify")
+}
+
+func mustCountObjectLog(t testing.TB, entries ...*logrus.Entry) {
+	t.Helper()
+
+	const key = "count_objects"
+	for _, entry := range entries {
+		if entry.Message == "git repo statistic" {
+			require.Contains(t, entry.Data, "grpc.request.glProjectPath")
+			require.Contains(t, entry.Data, "grpc.request.glRepository")
+			require.Contains(t, entry.Data, key, "statistics not found")
+
+			objectStats, ok := entry.Data[key].(map[string]interface{})
+			require.True(t, ok, "expected count_objects to be a map")
+			require.Contains(t, objectStats, "count")
+			return
+		}
+	}
+	require.FailNow(t, "no info about statistics")
 }

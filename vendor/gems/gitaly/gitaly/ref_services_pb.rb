@@ -75,16 +75,10 @@ module Gitaly
       # always preceding one or more messages containing the tag message contents. This is repeated for
       # all tags in the response.
       rpc :GetTagMessages, ::Gitaly::GetTagMessagesRequest, stream(::Gitaly::GetTagMessagesResponse)
-      # PackRefs is deprecated in favor of OptimizeRepository.
-      rpc :PackRefs, ::Gitaly::PackRefsRequest, ::Gitaly::PackRefsResponse
       # ListRefs returns a stream of all references in the repository. By default, pseudo-revisions like HEAD
       # will not be returned by this RPC. Any symbolic references will be resolved to the object ID it is
       # pointing at.
       rpc :ListRefs, ::Gitaly::ListRefsRequest, stream(::Gitaly::ListRefsResponse)
-      # FindRefsByOID returns an array of fully qualified reference names that point to an object ID.
-      # It returns nothing if the object ID doesn't exist, or doesn't point to
-      # any branches or tags. Prefixes can be also be used as the object ID.
-      rpc :FindRefsByOID, ::Gitaly::FindRefsByOIDRequest, ::Gitaly::FindRefsByOIDResponse
     end
 
     Stub = Service.rpc_stub_class

@@ -33,9 +33,7 @@ const (
 	RefService_ListTagNamesContainingCommit_FullMethodName    = "/gitaly.RefService/ListTagNamesContainingCommit"
 	RefService_GetTagSignatures_FullMethodName                = "/gitaly.RefService/GetTagSignatures"
 	RefService_GetTagMessages_FullMethodName                  = "/gitaly.RefService/GetTagMessages"
-	RefService_PackRefs_FullMethodName                        = "/gitaly.RefService/PackRefs"
 	RefService_ListRefs_FullMethodName                        = "/gitaly.RefService/ListRefs"
-	RefService_FindRefsByOID_FullMethodName                   = "/gitaly.RefService/FindRefsByOID"
 )
 
 // RefServiceClient is the client API for RefService service.
@@ -102,17 +100,10 @@ type RefServiceClient interface {
 	// always preceding one or more messages containing the tag message contents. This is repeated for
 	// all tags in the response.
 	GetTagMessages(ctx context.Context, in *GetTagMessagesRequest, opts ...grpc.CallOption) (RefService_GetTagMessagesClient, error)
-	// Deprecated: Do not use.
-	// PackRefs is deprecated in favor of OptimizeRepository.
-	PackRefs(ctx context.Context, in *PackRefsRequest, opts ...grpc.CallOption) (*PackRefsResponse, error)
 	// ListRefs returns a stream of all references in the repository. By default, pseudo-revisions like HEAD
 	// will not be returned by this RPC. Any symbolic references will be resolved to the object ID it is
 	// pointing at.
 	ListRefs(ctx context.Context, in *ListRefsRequest, opts ...grpc.CallOption) (RefService_ListRefsClient, error)
-	// FindRefsByOID returns an array of fully qualified reference names that point to an object ID.
-	// It returns nothing if the object ID doesn't exist, or doesn't point to
-	// any branches or tags. Prefixes can be also be used as the object ID.
-	FindRefsByOID(ctx context.Context, in *FindRefsByOIDRequest, opts ...grpc.CallOption) (*FindRefsByOIDResponse, error)
 }
 
 type refServiceClient struct {
@@ -458,16 +449,6 @@ func (x *refServiceGetTagMessagesClient) Recv() (*GetTagMessagesResponse, error)
 	return m, nil
 }
 
-// Deprecated: Do not use.
-func (c *refServiceClient) PackRefs(ctx context.Context, in *PackRefsRequest, opts ...grpc.CallOption) (*PackRefsResponse, error) {
-	out := new(PackRefsResponse)
-	err := c.cc.Invoke(ctx, RefService_PackRefs_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *refServiceClient) ListRefs(ctx context.Context, in *ListRefsRequest, opts ...grpc.CallOption) (RefService_ListRefsClient, error) {
 	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[9], RefService_ListRefs_FullMethodName, opts...)
 	if err != nil {
@@ -498,15 +479,6 @@ func (x *refServiceListRefsClient) Recv() (*ListRefsResponse, error) {
 		return nil, err
 	}
 	return m, nil
-}
-
-func (c *refServiceClient) FindRefsByOID(ctx context.Context, in *FindRefsByOIDRequest, opts ...grpc.CallOption) (*FindRefsByOIDResponse, error) {
-	out := new(FindRefsByOIDResponse)
-	err := c.cc.Invoke(ctx, RefService_FindRefsByOID_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 // RefServiceServer is the server API for RefService service.
@@ -573,17 +545,10 @@ type RefServiceServer interface {
 	// always preceding one or more messages containing the tag message contents. This is repeated for
 	// all tags in the response.
 	GetTagMessages(*GetTagMessagesRequest, RefService_GetTagMessagesServer) error
-	// Deprecated: Do not use.
-	// PackRefs is deprecated in favor of OptimizeRepository.
-	PackRefs(context.Context, *PackRefsRequest) (*PackRefsResponse, error)
 	// ListRefs returns a stream of all references in the repository. By default, pseudo-revisions like HEAD
 	// will not be returned by this RPC. Any symbolic references will be resolved to the object ID it is
 	// pointing at.
 	ListRefs(*ListRefsRequest, RefService_ListRefsServer) error
-	// FindRefsByOID returns an array of fully qualified reference names that point to an object ID.
-	// It returns nothing if the object ID doesn't exist, or doesn't point to
-	// any branches or tags. Prefixes can be also be used as the object ID.
-	FindRefsByOID(context.Context, *FindRefsByOIDRequest) (*FindRefsByOIDResponse, error)
 	mustEmbedUnimplementedRefServiceServer()
 }
 
@@ -633,14 +598,8 @@ func (UnimplementedRefServiceServer) GetTagSignatures(*GetTagSignaturesRequest, 
 func (UnimplementedRefServiceServer) GetTagMessages(*GetTagMessagesRequest, RefService_GetTagMessagesServer) error {
 	return status.Errorf(codes.Unimplemented, "method GetTagMessages not implemented")
 }
-func (UnimplementedRefServiceServer) PackRefs(context.Context, *PackRefsRequest) (*PackRefsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method PackRefs not implemented")
-}
 func (UnimplementedRefServiceServer) ListRefs(*ListRefsRequest, RefService_ListRefsServer) error {
 	return status.Errorf(codes.Unimplemented, "method ListRefs not implemented")
-}
-func (UnimplementedRefServiceServer) FindRefsByOID(context.Context, *FindRefsByOIDRequest) (*FindRefsByOIDResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method FindRefsByOID not implemented")
 }
 func (UnimplementedRefServiceServer) mustEmbedUnimplementedRefServiceServer() {}
 
@@ -939,24 +898,6 @@ func (x *refServiceGetTagMessagesServer) Send(m *GetTagMessagesResponse) error {
 	return x.ServerStream.SendMsg(m)
 }
 
-func _RefService_PackRefs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PackRefsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RefServiceServer).PackRefs(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RefService_PackRefs_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RefServiceServer).PackRefs(ctx, req.(*PackRefsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _RefService_ListRefs_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(ListRefsRequest)
 	if err := stream.RecvMsg(m); err != nil {
@@ -976,24 +917,6 @@ type refServiceListRefsServer struct {
 
 func (x *refServiceListRefsServer) Send(m *ListRefsResponse) error {
 	return x.ServerStream.SendMsg(m)
-}
-
-func _RefService_FindRefsByOID_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(FindRefsByOIDRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RefServiceServer).FindRefsByOID(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RefService_FindRefsByOID_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RefServiceServer).FindRefsByOID(ctx, req.(*FindRefsByOIDRequest))
-	}
-	return interceptor(ctx, in, info, handler)
 }
 
 // RefService_ServiceDesc is the grpc.ServiceDesc for RefService service.
@@ -1022,14 +945,6 @@ var RefService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteRefs",
 			Handler:    _RefService_DeleteRefs_Handler,
-		},
-		{
-			MethodName: "PackRefs",
-			Handler:    _RefService_PackRefs_Handler,
-		},
-		{
-			MethodName: "FindRefsByOID",
-			Handler:    _RefService_FindRefsByOID_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

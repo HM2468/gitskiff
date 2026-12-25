@@ -21,15 +21,7 @@ module Gitaly
       # detailed information about the size of various sub-structures you should instead use the
       # repositoryInfo RPC.
       rpc :RepositorySize, ::Gitaly::RepositorySizeRequest, ::Gitaly::RepositorySizeResponse
-      # RepackIncremental is deprecated in favor of OptimizeRepository.
-      rpc :RepackIncremental, ::Gitaly::RepackIncrementalRequest, ::Gitaly::RepackIncrementalResponse
-      # RepackFull is deprecated in favor of OptimizeRepository.
-      rpc :RepackFull, ::Gitaly::RepackFullRequest, ::Gitaly::RepackFullResponse
-      # MidxRepack is deprecated in favor of OptimizeRepository.
-      rpc :MidxRepack, ::Gitaly::MidxRepackRequest, ::Gitaly::MidxRepackResponse
       rpc :GarbageCollect, ::Gitaly::GarbageCollectRequest, ::Gitaly::GarbageCollectResponse
-      # WriteCommitGraph is deprecated in favor of OptimizeRepository.
-      rpc :WriteCommitGraph, ::Gitaly::WriteCommitGraphRequest, ::Gitaly::WriteCommitGraphResponse
       # ObjectFormat determines the object format that is being used by the repository.
       rpc :ObjectFormat, ::Gitaly::ObjectFormatRequest, ::Gitaly::ObjectFormatResponse
       # FetchRemote fetches references from a remote repository into the local
@@ -37,7 +29,6 @@ module Gitaly
       # request options provided.
       rpc :FetchRemote, ::Gitaly::FetchRemoteRequest, ::Gitaly::FetchRemoteResponse
       rpc :FetchInternal, ::Gitaly::FetchInternalRequest, ::Gitaly::FetchInternalResponse
-      rpc :SnapshotFetch, ::Gitaly::SnapshotFetchRequest, ::Gitaly::SnapshotFetchResponse
       # CreateRepository creates a new empty repository.
       rpc :CreateRepository, ::Gitaly::CreateRepositoryRequest, ::Gitaly::CreateRepositoryResponse
       # GetArchive produces and returns an archive of a repository.
@@ -77,31 +68,11 @@ module Gitaly
       # refs will be mirrored to the target repository with the refspec
       # "+refs/*:refs/*" and refs that do not exist in the bundle will be removed.
       rpc :FetchBundle, stream(::Gitaly::FetchBundleRequest), ::Gitaly::FetchBundleResponse
-      # CreateRepositoryFromBundle creates a Git repository at the specified storage and path, if it
-      # does not already exist, from the provided Git bundle.
-      rpc :CreateRepositoryFromBundle, stream(::Gitaly::CreateRepositoryFromBundleRequest), ::Gitaly::CreateRepositoryFromBundleResponse
-      # GetConfig reads the target repository's gitconfig and streams its contents
-      # back. Returns a NotFound error in case no gitconfig was found.
-      rpc :GetConfig, ::Gitaly::GetConfigRequest, stream(::Gitaly::GetConfigResponse)
-      rpc :SetSvnUuidToConfig, ::Gitaly::SetSvnUuidToConfigRequest, ::Gitaly::SetSvnUuidToConfigResponse
-      # FindLicense looks in the given repository and attempts to detect all the
-      # details about the license used in the repository.
-      rpc :FindLicense, ::Gitaly::FindLicenseRequest, ::Gitaly::FindLicenseResponse
       # CalculateChecksum returns a checksum of the repository by hashing its references. Refs
       # outside of well-known namespaces are not considered when computing the checksum.
       rpc :CalculateChecksum, ::Gitaly::CalculateChecksumRequest, ::Gitaly::CalculateChecksumResponse
       # Cleanup is deprecated in favor of OptimizeRepository.
       rpc :Cleanup, ::Gitaly::CleanupRequest, ::Gitaly::CleanupResponse
-      # GetSnapshot returns a snapshot of the repository. A snapshot comprises all Git references
-      # and objects required to recreate the state of a repository at a point in time.
-      rpc :GetSnapshot, ::Gitaly::GetSnapshotRequest, stream(::Gitaly::GetSnapshotResponse)
-      # CreateRepositoryFromSnapshot creates a new repository based on a snapshot created with
-      # the GetSnapshot RPC. The snapshot is fetched via HTTP.
-      #
-      # Due to the inherent structure of the TAR format, it's challenging to definitively verify
-      # if a provided TAR file is complete or truncated/malformed. While basic integrity checks
-      # are performed, users should ensure the completeness and integrity of their TAR files.
-      rpc :CreateRepositoryFromSnapshot, ::Gitaly::CreateRepositoryFromSnapshotRequest, ::Gitaly::CreateRepositoryFromSnapshotResponse
       # GetRawChanges returns metadata in raw format on the changes between two revisions.
       rpc :GetRawChanges, ::Gitaly::GetRawChangesRequest, stream(::Gitaly::GetRawChangesResponse)
       # SearchFilesByContent searches files in the repository using the provided grep pattern.
@@ -110,24 +81,14 @@ module Gitaly
       # SearchFilesByName searches files in the repository based on its name and an
       # optional filter.
       rpc :SearchFilesByName, ::Gitaly::SearchFilesByNameRequest, stream(::Gitaly::SearchFilesByNameResponse)
-      # RestoreCustomHooks sets the git hooks for a repository. The hooks are sent
-      # in a tar archive containing a `custom_hooks` directory. This directory is
-      # ultimately extracted to the repository.
-      rpc :RestoreCustomHooks, stream(::Gitaly::RestoreCustomHooksRequest), ::Gitaly::RestoreCustomHooksResponse
       # SetCustomHooks sets the git hooks for a repository. The hooks are sent in a
       # tar archive containing a `custom_hooks` directory (i.e. the response from the
       # GetCustomHooksResponse RPC. This directory will be extracted into the repository.
       rpc :SetCustomHooks, stream(::Gitaly::SetCustomHooksRequest), ::Gitaly::SetCustomHooksResponse
-      # BackupCustomHooks fetches the git hooks for a repository. The hooks are
-      # sent in a tar archive containing a `custom_hooks` directory. If no hooks
-      # are present in the repository, the response will have no data.
-      rpc :BackupCustomHooks, ::Gitaly::BackupCustomHooksRequest, stream(::Gitaly::BackupCustomHooksResponse)
       # GetCustomHooks fetches the git hooks for a repository. The hooks are sent
       # in a tar archive containing a `custom_hooks` directory. If no hooks are
       # present in the repository, the response will have no data.
       rpc :GetCustomHooks, ::Gitaly::GetCustomHooksRequest, stream(::Gitaly::GetCustomHooksResponse)
-      # GetObjectDirectorySize returns the size in kibibytes of the object directory of a repository.
-      rpc :GetObjectDirectorySize, ::Gitaly::GetObjectDirectorySizeRequest, ::Gitaly::GetObjectDirectorySizeResponse
       # RemoveRepository will move the repository to `+gitaly/tmp/<relative_path>_removed` and
       # eventually remove it. This ensures that even on networked filesystems the
       # data is actually removed even if there's someone still handling the data.
@@ -144,18 +105,6 @@ module Gitaly
       # repository's size. This RPC call is designed as a black-box such that
       # Gitaly has complete control of the on-disk state of repositories.
       rpc :OptimizeRepository, ::Gitaly::OptimizeRepositoryRequest, ::Gitaly::OptimizeRepositoryResponse
-      # PruneUnreachableObjects will prune all objects which aren't reachable from
-      # the repository's current set of references. Because pruning can only
-      # happen for objects which aren't packed, you are required to first run
-      # OptimizeRepository to explode any unreachable objects into loose objects.
-      #
-      # Furthermore, this RPC call has a grace period of 30 minutes: any
-      # unreachable loose objects must not have been accessed or modified in the
-      # last 30 minutes. This is a hard requirement to avoid repository corruption.
-      #
-      # to make proper use of this RPC you thus need to call OptimizeRepository,
-      # wait 30 minutes, and then call PruneUnreachableObjects.
-      rpc :PruneUnreachableObjects, ::Gitaly::PruneUnreachableObjectsRequest, ::Gitaly::PruneUnreachableObjectsResponse
       # BackupRepository creates a full or incremental backup streamed directly to
       # object-storage. The backup is created synchronously. The destination must
       # be configured in config.backup.go_cloud_url

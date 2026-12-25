@@ -19,53 +19,38 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	RepositoryService_RepositoryExists_FullMethodName             = "/gitaly.RepositoryService/RepositoryExists"
-	RepositoryService_RepositorySize_FullMethodName               = "/gitaly.RepositoryService/RepositorySize"
-	RepositoryService_RepackIncremental_FullMethodName            = "/gitaly.RepositoryService/RepackIncremental"
-	RepositoryService_RepackFull_FullMethodName                   = "/gitaly.RepositoryService/RepackFull"
-	RepositoryService_MidxRepack_FullMethodName                   = "/gitaly.RepositoryService/MidxRepack"
-	RepositoryService_GarbageCollect_FullMethodName               = "/gitaly.RepositoryService/GarbageCollect"
-	RepositoryService_WriteCommitGraph_FullMethodName             = "/gitaly.RepositoryService/WriteCommitGraph"
-	RepositoryService_ObjectFormat_FullMethodName                 = "/gitaly.RepositoryService/ObjectFormat"
-	RepositoryService_FetchRemote_FullMethodName                  = "/gitaly.RepositoryService/FetchRemote"
-	RepositoryService_FetchInternal_FullMethodName                = "/gitaly.RepositoryService/FetchInternal"
-	RepositoryService_SnapshotFetch_FullMethodName                = "/gitaly.RepositoryService/SnapshotFetch"
-	RepositoryService_CreateRepository_FullMethodName             = "/gitaly.RepositoryService/CreateRepository"
-	RepositoryService_GetArchive_FullMethodName                   = "/gitaly.RepositoryService/GetArchive"
-	RepositoryService_HasLocalBranches_FullMethodName             = "/gitaly.RepositoryService/HasLocalBranches"
-	RepositoryService_FetchSourceBranch_FullMethodName            = "/gitaly.RepositoryService/FetchSourceBranch"
-	RepositoryService_Fsck_FullMethodName                         = "/gitaly.RepositoryService/Fsck"
-	RepositoryService_WriteRef_FullMethodName                     = "/gitaly.RepositoryService/WriteRef"
-	RepositoryService_FindMergeBase_FullMethodName                = "/gitaly.RepositoryService/FindMergeBase"
-	RepositoryService_CreateFork_FullMethodName                   = "/gitaly.RepositoryService/CreateFork"
-	RepositoryService_CreateRepositoryFromURL_FullMethodName      = "/gitaly.RepositoryService/CreateRepositoryFromURL"
-	RepositoryService_CreateBundle_FullMethodName                 = "/gitaly.RepositoryService/CreateBundle"
-	RepositoryService_CreateBundleFromRefList_FullMethodName      = "/gitaly.RepositoryService/CreateBundleFromRefList"
-	RepositoryService_FetchBundle_FullMethodName                  = "/gitaly.RepositoryService/FetchBundle"
-	RepositoryService_CreateRepositoryFromBundle_FullMethodName   = "/gitaly.RepositoryService/CreateRepositoryFromBundle"
-	RepositoryService_GetConfig_FullMethodName                    = "/gitaly.RepositoryService/GetConfig"
-	RepositoryService_SetSvnUuidToConfig_FullMethodName           = "/gitaly.RepositoryService/SetSvnUuidToConfig"
-	RepositoryService_FindLicense_FullMethodName                  = "/gitaly.RepositoryService/FindLicense"
-	RepositoryService_CalculateChecksum_FullMethodName            = "/gitaly.RepositoryService/CalculateChecksum"
-	RepositoryService_Cleanup_FullMethodName                      = "/gitaly.RepositoryService/Cleanup"
-	RepositoryService_GetSnapshot_FullMethodName                  = "/gitaly.RepositoryService/GetSnapshot"
-	RepositoryService_CreateRepositoryFromSnapshot_FullMethodName = "/gitaly.RepositoryService/CreateRepositoryFromSnapshot"
-	RepositoryService_GetRawChanges_FullMethodName                = "/gitaly.RepositoryService/GetRawChanges"
-	RepositoryService_SearchFilesByContent_FullMethodName         = "/gitaly.RepositoryService/SearchFilesByContent"
-	RepositoryService_SearchFilesByName_FullMethodName            = "/gitaly.RepositoryService/SearchFilesByName"
-	RepositoryService_RestoreCustomHooks_FullMethodName           = "/gitaly.RepositoryService/RestoreCustomHooks"
-	RepositoryService_SetCustomHooks_FullMethodName               = "/gitaly.RepositoryService/SetCustomHooks"
-	RepositoryService_BackupCustomHooks_FullMethodName            = "/gitaly.RepositoryService/BackupCustomHooks"
-	RepositoryService_GetCustomHooks_FullMethodName               = "/gitaly.RepositoryService/GetCustomHooks"
-	RepositoryService_GetObjectDirectorySize_FullMethodName       = "/gitaly.RepositoryService/GetObjectDirectorySize"
-	RepositoryService_RemoveRepository_FullMethodName             = "/gitaly.RepositoryService/RemoveRepository"
-	RepositoryService_RenameRepository_FullMethodName             = "/gitaly.RepositoryService/RenameRepository"
-	RepositoryService_CleanupTrash_FullMethodName                 = "/gitaly.RepositoryService/CleanupTrash"
-	RepositoryService_OptimizeRepository_FullMethodName           = "/gitaly.RepositoryService/OptimizeRepository"
-	RepositoryService_PruneUnreachableObjects_FullMethodName      = "/gitaly.RepositoryService/PruneUnreachableObjects"
-	RepositoryService_BackupRepository_FullMethodName             = "/gitaly.RepositoryService/BackupRepository"
-	RepositoryService_RestoreRepository_FullMethodName            = "/gitaly.RepositoryService/RestoreRepository"
-	RepositoryService_SetFullPath_FullMethodName                  = "/gitaly.RepositoryService/SetFullPath"
+	RepositoryService_RepositoryExists_FullMethodName        = "/gitaly.RepositoryService/RepositoryExists"
+	RepositoryService_RepositorySize_FullMethodName          = "/gitaly.RepositoryService/RepositorySize"
+	RepositoryService_GarbageCollect_FullMethodName          = "/gitaly.RepositoryService/GarbageCollect"
+	RepositoryService_ObjectFormat_FullMethodName            = "/gitaly.RepositoryService/ObjectFormat"
+	RepositoryService_FetchRemote_FullMethodName             = "/gitaly.RepositoryService/FetchRemote"
+	RepositoryService_FetchInternal_FullMethodName           = "/gitaly.RepositoryService/FetchInternal"
+	RepositoryService_CreateRepository_FullMethodName        = "/gitaly.RepositoryService/CreateRepository"
+	RepositoryService_GetArchive_FullMethodName              = "/gitaly.RepositoryService/GetArchive"
+	RepositoryService_HasLocalBranches_FullMethodName        = "/gitaly.RepositoryService/HasLocalBranches"
+	RepositoryService_FetchSourceBranch_FullMethodName       = "/gitaly.RepositoryService/FetchSourceBranch"
+	RepositoryService_Fsck_FullMethodName                    = "/gitaly.RepositoryService/Fsck"
+	RepositoryService_WriteRef_FullMethodName                = "/gitaly.RepositoryService/WriteRef"
+	RepositoryService_FindMergeBase_FullMethodName           = "/gitaly.RepositoryService/FindMergeBase"
+	RepositoryService_CreateFork_FullMethodName              = "/gitaly.RepositoryService/CreateFork"
+	RepositoryService_CreateRepositoryFromURL_FullMethodName = "/gitaly.RepositoryService/CreateRepositoryFromURL"
+	RepositoryService_CreateBundle_FullMethodName            = "/gitaly.RepositoryService/CreateBundle"
+	RepositoryService_CreateBundleFromRefList_FullMethodName = "/gitaly.RepositoryService/CreateBundleFromRefList"
+	RepositoryService_FetchBundle_FullMethodName             = "/gitaly.RepositoryService/FetchBundle"
+	RepositoryService_CalculateChecksum_FullMethodName       = "/gitaly.RepositoryService/CalculateChecksum"
+	RepositoryService_Cleanup_FullMethodName                 = "/gitaly.RepositoryService/Cleanup"
+	RepositoryService_GetRawChanges_FullMethodName           = "/gitaly.RepositoryService/GetRawChanges"
+	RepositoryService_SearchFilesByContent_FullMethodName    = "/gitaly.RepositoryService/SearchFilesByContent"
+	RepositoryService_SearchFilesByName_FullMethodName       = "/gitaly.RepositoryService/SearchFilesByName"
+	RepositoryService_SetCustomHooks_FullMethodName          = "/gitaly.RepositoryService/SetCustomHooks"
+	RepositoryService_GetCustomHooks_FullMethodName          = "/gitaly.RepositoryService/GetCustomHooks"
+	RepositoryService_RemoveRepository_FullMethodName        = "/gitaly.RepositoryService/RemoveRepository"
+	RepositoryService_RenameRepository_FullMethodName        = "/gitaly.RepositoryService/RenameRepository"
+	RepositoryService_CleanupTrash_FullMethodName            = "/gitaly.RepositoryService/CleanupTrash"
+	RepositoryService_OptimizeRepository_FullMethodName      = "/gitaly.RepositoryService/OptimizeRepository"
+	RepositoryService_BackupRepository_FullMethodName        = "/gitaly.RepositoryService/BackupRepository"
+	RepositoryService_RestoreRepository_FullMethodName       = "/gitaly.RepositoryService/RestoreRepository"
+	RepositoryService_SetFullPath_FullMethodName             = "/gitaly.RepositoryService/SetFullPath"
 )
 
 // RepositoryServiceClient is the client API for RepositoryService service.
@@ -78,19 +63,7 @@ type RepositoryServiceClient interface {
 	// detailed information about the size of various sub-structures you should instead use the
 	// repositoryInfo RPC.
 	RepositorySize(ctx context.Context, in *RepositorySizeRequest, opts ...grpc.CallOption) (*RepositorySizeResponse, error)
-	// Deprecated: Do not use.
-	// RepackIncremental is deprecated in favor of OptimizeRepository.
-	RepackIncremental(ctx context.Context, in *RepackIncrementalRequest, opts ...grpc.CallOption) (*RepackIncrementalResponse, error)
-	// Deprecated: Do not use.
-	// RepackFull is deprecated in favor of OptimizeRepository.
-	RepackFull(ctx context.Context, in *RepackFullRequest, opts ...grpc.CallOption) (*RepackFullResponse, error)
-	// Deprecated: Do not use.
-	// MidxRepack is deprecated in favor of OptimizeRepository.
-	MidxRepack(ctx context.Context, in *MidxRepackRequest, opts ...grpc.CallOption) (*MidxRepackResponse, error)
 	GarbageCollect(ctx context.Context, in *GarbageCollectRequest, opts ...grpc.CallOption) (*GarbageCollectResponse, error)
-	// Deprecated: Do not use.
-	// WriteCommitGraph is deprecated in favor of OptimizeRepository.
-	WriteCommitGraph(ctx context.Context, in *WriteCommitGraphRequest, opts ...grpc.CallOption) (*WriteCommitGraphResponse, error)
 	// ObjectFormat determines the object format that is being used by the repository.
 	ObjectFormat(ctx context.Context, in *ObjectFormatRequest, opts ...grpc.CallOption) (*ObjectFormatResponse, error)
 	// FetchRemote fetches references from a remote repository into the local
@@ -98,7 +71,6 @@ type RepositoryServiceClient interface {
 	// request options provided.
 	FetchRemote(ctx context.Context, in *FetchRemoteRequest, opts ...grpc.CallOption) (*FetchRemoteResponse, error)
 	FetchInternal(ctx context.Context, in *FetchInternalRequest, opts ...grpc.CallOption) (*FetchInternalResponse, error)
-	SnapshotFetch(ctx context.Context, in *SnapshotFetchRequest, opts ...grpc.CallOption) (*SnapshotFetchResponse, error)
 	// CreateRepository creates a new empty repository.
 	CreateRepository(ctx context.Context, in *CreateRepositoryRequest, opts ...grpc.CallOption) (*CreateRepositoryResponse, error)
 	// GetArchive produces and returns an archive of a repository.
@@ -138,32 +110,12 @@ type RepositoryServiceClient interface {
 	// refs will be mirrored to the target repository with the refspec
 	// "+refs/*:refs/*" and refs that do not exist in the bundle will be removed.
 	FetchBundle(ctx context.Context, opts ...grpc.CallOption) (RepositoryService_FetchBundleClient, error)
-	// CreateRepositoryFromBundle creates a Git repository at the specified storage and path, if it
-	// does not already exist, from the provided Git bundle.
-	CreateRepositoryFromBundle(ctx context.Context, opts ...grpc.CallOption) (RepositoryService_CreateRepositoryFromBundleClient, error)
-	// GetConfig reads the target repository's gitconfig and streams its contents
-	// back. Returns a NotFound error in case no gitconfig was found.
-	GetConfig(ctx context.Context, in *GetConfigRequest, opts ...grpc.CallOption) (RepositoryService_GetConfigClient, error)
-	SetSvnUuidToConfig(ctx context.Context, in *SetSvnUuidToConfigRequest, opts ...grpc.CallOption) (*SetSvnUuidToConfigResponse, error)
-	// FindLicense looks in the given repository and attempts to detect all the
-	// details about the license used in the repository.
-	FindLicense(ctx context.Context, in *FindLicenseRequest, opts ...grpc.CallOption) (*FindLicenseResponse, error)
 	// CalculateChecksum returns a checksum of the repository by hashing its references. Refs
 	// outside of well-known namespaces are not considered when computing the checksum.
 	CalculateChecksum(ctx context.Context, in *CalculateChecksumRequest, opts ...grpc.CallOption) (*CalculateChecksumResponse, error)
 	// Deprecated: Do not use.
 	// Cleanup is deprecated in favor of OptimizeRepository.
 	Cleanup(ctx context.Context, in *CleanupRequest, opts ...grpc.CallOption) (*CleanupResponse, error)
-	// GetSnapshot returns a snapshot of the repository. A snapshot comprises all Git references
-	// and objects required to recreate the state of a repository at a point in time.
-	GetSnapshot(ctx context.Context, in *GetSnapshotRequest, opts ...grpc.CallOption) (RepositoryService_GetSnapshotClient, error)
-	// CreateRepositoryFromSnapshot creates a new repository based on a snapshot created with
-	// the GetSnapshot RPC. The snapshot is fetched via HTTP.
-	//
-	// Due to the inherent structure of the TAR format, it's challenging to definitively verify
-	// if a provided TAR file is complete or truncated/malformed. While basic integrity checks
-	// are performed, users should ensure the completeness and integrity of their TAR files.
-	CreateRepositoryFromSnapshot(ctx context.Context, in *CreateRepositoryFromSnapshotRequest, opts ...grpc.CallOption) (*CreateRepositoryFromSnapshotResponse, error)
 	// GetRawChanges returns metadata in raw format on the changes between two revisions.
 	GetRawChanges(ctx context.Context, in *GetRawChangesRequest, opts ...grpc.CallOption) (RepositoryService_GetRawChangesClient, error)
 	// SearchFilesByContent searches files in the repository using the provided grep pattern.
@@ -172,24 +124,14 @@ type RepositoryServiceClient interface {
 	// SearchFilesByName searches files in the repository based on its name and an
 	// optional filter.
 	SearchFilesByName(ctx context.Context, in *SearchFilesByNameRequest, opts ...grpc.CallOption) (RepositoryService_SearchFilesByNameClient, error)
-	// RestoreCustomHooks sets the git hooks for a repository. The hooks are sent
-	// in a tar archive containing a `custom_hooks` directory. This directory is
-	// ultimately extracted to the repository.
-	RestoreCustomHooks(ctx context.Context, opts ...grpc.CallOption) (RepositoryService_RestoreCustomHooksClient, error)
 	// SetCustomHooks sets the git hooks for a repository. The hooks are sent in a
 	// tar archive containing a `custom_hooks` directory (i.e. the response from the
 	// GetCustomHooksResponse RPC. This directory will be extracted into the repository.
 	SetCustomHooks(ctx context.Context, opts ...grpc.CallOption) (RepositoryService_SetCustomHooksClient, error)
-	// BackupCustomHooks fetches the git hooks for a repository. The hooks are
-	// sent in a tar archive containing a `custom_hooks` directory. If no hooks
-	// are present in the repository, the response will have no data.
-	BackupCustomHooks(ctx context.Context, in *BackupCustomHooksRequest, opts ...grpc.CallOption) (RepositoryService_BackupCustomHooksClient, error)
 	// GetCustomHooks fetches the git hooks for a repository. The hooks are sent
 	// in a tar archive containing a `custom_hooks` directory. If no hooks are
 	// present in the repository, the response will have no data.
 	GetCustomHooks(ctx context.Context, in *GetCustomHooksRequest, opts ...grpc.CallOption) (RepositoryService_GetCustomHooksClient, error)
-	// GetObjectDirectorySize returns the size in kibibytes of the object directory of a repository.
-	GetObjectDirectorySize(ctx context.Context, in *GetObjectDirectorySizeRequest, opts ...grpc.CallOption) (*GetObjectDirectorySizeResponse, error)
 	// RemoveRepository will move the repository to `+gitaly/tmp/<relative_path>_removed` and
 	// eventually remove it. This ensures that even on networked filesystems the
 	// data is actually removed even if there's someone still handling the data.
@@ -206,18 +148,6 @@ type RepositoryServiceClient interface {
 	// repository's size. This RPC call is designed as a black-box such that
 	// Gitaly has complete control of the on-disk state of repositories.
 	OptimizeRepository(ctx context.Context, in *OptimizeRepositoryRequest, opts ...grpc.CallOption) (*OptimizeRepositoryResponse, error)
-	// PruneUnreachableObjects will prune all objects which aren't reachable from
-	// the repository's current set of references. Because pruning can only
-	// happen for objects which aren't packed, you are required to first run
-	// OptimizeRepository to explode any unreachable objects into loose objects.
-	//
-	// Furthermore, this RPC call has a grace period of 30 minutes: any
-	// unreachable loose objects must not have been accessed or modified in the
-	// last 30 minutes. This is a hard requirement to avoid repository corruption.
-	//
-	// to make proper use of this RPC you thus need to call OptimizeRepository,
-	// wait 30 minutes, and then call PruneUnreachableObjects.
-	PruneUnreachableObjects(ctx context.Context, in *PruneUnreachableObjectsRequest, opts ...grpc.CallOption) (*PruneUnreachableObjectsResponse, error)
 	// BackupRepository creates a full or incremental backup streamed directly to
 	// object-storage. The backup is created synchronously. The destination must
 	// be configured in config.backup.go_cloud_url
@@ -259,49 +189,9 @@ func (c *repositoryServiceClient) RepositorySize(ctx context.Context, in *Reposi
 	return out, nil
 }
 
-// Deprecated: Do not use.
-func (c *repositoryServiceClient) RepackIncremental(ctx context.Context, in *RepackIncrementalRequest, opts ...grpc.CallOption) (*RepackIncrementalResponse, error) {
-	out := new(RepackIncrementalResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_RepackIncremental_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// Deprecated: Do not use.
-func (c *repositoryServiceClient) RepackFull(ctx context.Context, in *RepackFullRequest, opts ...grpc.CallOption) (*RepackFullResponse, error) {
-	out := new(RepackFullResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_RepackFull_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// Deprecated: Do not use.
-func (c *repositoryServiceClient) MidxRepack(ctx context.Context, in *MidxRepackRequest, opts ...grpc.CallOption) (*MidxRepackResponse, error) {
-	out := new(MidxRepackResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_MidxRepack_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *repositoryServiceClient) GarbageCollect(ctx context.Context, in *GarbageCollectRequest, opts ...grpc.CallOption) (*GarbageCollectResponse, error) {
 	out := new(GarbageCollectResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_GarbageCollect_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// Deprecated: Do not use.
-func (c *repositoryServiceClient) WriteCommitGraph(ctx context.Context, in *WriteCommitGraphRequest, opts ...grpc.CallOption) (*WriteCommitGraphResponse, error) {
-	out := new(WriteCommitGraphResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_WriteCommitGraph_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -329,15 +219,6 @@ func (c *repositoryServiceClient) FetchRemote(ctx context.Context, in *FetchRemo
 func (c *repositoryServiceClient) FetchInternal(ctx context.Context, in *FetchInternalRequest, opts ...grpc.CallOption) (*FetchInternalResponse, error) {
 	out := new(FetchInternalResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_FetchInternal_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *repositoryServiceClient) SnapshotFetch(ctx context.Context, in *SnapshotFetchRequest, opts ...grpc.CallOption) (*SnapshotFetchResponse, error) {
-	out := new(SnapshotFetchResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_SnapshotFetch_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -545,90 +426,6 @@ func (x *repositoryServiceFetchBundleClient) CloseAndRecv() (*FetchBundleRespons
 	return m, nil
 }
 
-func (c *repositoryServiceClient) CreateRepositoryFromBundle(ctx context.Context, opts ...grpc.CallOption) (RepositoryService_CreateRepositoryFromBundleClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[4], RepositoryService_CreateRepositoryFromBundle_FullMethodName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &repositoryServiceCreateRepositoryFromBundleClient{stream}
-	return x, nil
-}
-
-type RepositoryService_CreateRepositoryFromBundleClient interface {
-	Send(*CreateRepositoryFromBundleRequest) error
-	CloseAndRecv() (*CreateRepositoryFromBundleResponse, error)
-	grpc.ClientStream
-}
-
-type repositoryServiceCreateRepositoryFromBundleClient struct {
-	grpc.ClientStream
-}
-
-func (x *repositoryServiceCreateRepositoryFromBundleClient) Send(m *CreateRepositoryFromBundleRequest) error {
-	return x.ClientStream.SendMsg(m)
-}
-
-func (x *repositoryServiceCreateRepositoryFromBundleClient) CloseAndRecv() (*CreateRepositoryFromBundleResponse, error) {
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	m := new(CreateRepositoryFromBundleResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
-func (c *repositoryServiceClient) GetConfig(ctx context.Context, in *GetConfigRequest, opts ...grpc.CallOption) (RepositoryService_GetConfigClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[5], RepositoryService_GetConfig_FullMethodName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &repositoryServiceGetConfigClient{stream}
-	if err := x.ClientStream.SendMsg(in); err != nil {
-		return nil, err
-	}
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	return x, nil
-}
-
-type RepositoryService_GetConfigClient interface {
-	Recv() (*GetConfigResponse, error)
-	grpc.ClientStream
-}
-
-type repositoryServiceGetConfigClient struct {
-	grpc.ClientStream
-}
-
-func (x *repositoryServiceGetConfigClient) Recv() (*GetConfigResponse, error) {
-	m := new(GetConfigResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
-func (c *repositoryServiceClient) SetSvnUuidToConfig(ctx context.Context, in *SetSvnUuidToConfigRequest, opts ...grpc.CallOption) (*SetSvnUuidToConfigResponse, error) {
-	out := new(SetSvnUuidToConfigResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_SetSvnUuidToConfig_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *repositoryServiceClient) FindLicense(ctx context.Context, in *FindLicenseRequest, opts ...grpc.CallOption) (*FindLicenseResponse, error) {
-	out := new(FindLicenseResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_FindLicense_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *repositoryServiceClient) CalculateChecksum(ctx context.Context, in *CalculateChecksumRequest, opts ...grpc.CallOption) (*CalculateChecksumResponse, error) {
 	out := new(CalculateChecksumResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_CalculateChecksum_FullMethodName, in, out, opts...)
@@ -648,49 +445,8 @@ func (c *repositoryServiceClient) Cleanup(ctx context.Context, in *CleanupReques
 	return out, nil
 }
 
-func (c *repositoryServiceClient) GetSnapshot(ctx context.Context, in *GetSnapshotRequest, opts ...grpc.CallOption) (RepositoryService_GetSnapshotClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[6], RepositoryService_GetSnapshot_FullMethodName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &repositoryServiceGetSnapshotClient{stream}
-	if err := x.ClientStream.SendMsg(in); err != nil {
-		return nil, err
-	}
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	return x, nil
-}
-
-type RepositoryService_GetSnapshotClient interface {
-	Recv() (*GetSnapshotResponse, error)
-	grpc.ClientStream
-}
-
-type repositoryServiceGetSnapshotClient struct {
-	grpc.ClientStream
-}
-
-func (x *repositoryServiceGetSnapshotClient) Recv() (*GetSnapshotResponse, error) {
-	m := new(GetSnapshotResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
-func (c *repositoryServiceClient) CreateRepositoryFromSnapshot(ctx context.Context, in *CreateRepositoryFromSnapshotRequest, opts ...grpc.CallOption) (*CreateRepositoryFromSnapshotResponse, error) {
-	out := new(CreateRepositoryFromSnapshotResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_CreateRepositoryFromSnapshot_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *repositoryServiceClient) GetRawChanges(ctx context.Context, in *GetRawChangesRequest, opts ...grpc.CallOption) (RepositoryService_GetRawChangesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[7], RepositoryService_GetRawChanges_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[4], RepositoryService_GetRawChanges_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -722,7 +478,7 @@ func (x *repositoryServiceGetRawChangesClient) Recv() (*GetRawChangesResponse, e
 }
 
 func (c *repositoryServiceClient) SearchFilesByContent(ctx context.Context, in *SearchFilesByContentRequest, opts ...grpc.CallOption) (RepositoryService_SearchFilesByContentClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[8], RepositoryService_SearchFilesByContent_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[5], RepositoryService_SearchFilesByContent_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -754,7 +510,7 @@ func (x *repositoryServiceSearchFilesByContentClient) Recv() (*SearchFilesByCont
 }
 
 func (c *repositoryServiceClient) SearchFilesByName(ctx context.Context, in *SearchFilesByNameRequest, opts ...grpc.CallOption) (RepositoryService_SearchFilesByNameClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[9], RepositoryService_SearchFilesByName_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[6], RepositoryService_SearchFilesByName_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -785,42 +541,8 @@ func (x *repositoryServiceSearchFilesByNameClient) Recv() (*SearchFilesByNameRes
 	return m, nil
 }
 
-func (c *repositoryServiceClient) RestoreCustomHooks(ctx context.Context, opts ...grpc.CallOption) (RepositoryService_RestoreCustomHooksClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[10], RepositoryService_RestoreCustomHooks_FullMethodName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &repositoryServiceRestoreCustomHooksClient{stream}
-	return x, nil
-}
-
-type RepositoryService_RestoreCustomHooksClient interface {
-	Send(*RestoreCustomHooksRequest) error
-	CloseAndRecv() (*RestoreCustomHooksResponse, error)
-	grpc.ClientStream
-}
-
-type repositoryServiceRestoreCustomHooksClient struct {
-	grpc.ClientStream
-}
-
-func (x *repositoryServiceRestoreCustomHooksClient) Send(m *RestoreCustomHooksRequest) error {
-	return x.ClientStream.SendMsg(m)
-}
-
-func (x *repositoryServiceRestoreCustomHooksClient) CloseAndRecv() (*RestoreCustomHooksResponse, error) {
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	m := new(RestoreCustomHooksResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
 func (c *repositoryServiceClient) SetCustomHooks(ctx context.Context, opts ...grpc.CallOption) (RepositoryService_SetCustomHooksClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[11], RepositoryService_SetCustomHooks_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[7], RepositoryService_SetCustomHooks_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -853,40 +575,8 @@ func (x *repositoryServiceSetCustomHooksClient) CloseAndRecv() (*SetCustomHooksR
 	return m, nil
 }
 
-func (c *repositoryServiceClient) BackupCustomHooks(ctx context.Context, in *BackupCustomHooksRequest, opts ...grpc.CallOption) (RepositoryService_BackupCustomHooksClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[12], RepositoryService_BackupCustomHooks_FullMethodName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &repositoryServiceBackupCustomHooksClient{stream}
-	if err := x.ClientStream.SendMsg(in); err != nil {
-		return nil, err
-	}
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	return x, nil
-}
-
-type RepositoryService_BackupCustomHooksClient interface {
-	Recv() (*BackupCustomHooksResponse, error)
-	grpc.ClientStream
-}
-
-type repositoryServiceBackupCustomHooksClient struct {
-	grpc.ClientStream
-}
-
-func (x *repositoryServiceBackupCustomHooksClient) Recv() (*BackupCustomHooksResponse, error) {
-	m := new(BackupCustomHooksResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
 func (c *repositoryServiceClient) GetCustomHooks(ctx context.Context, in *GetCustomHooksRequest, opts ...grpc.CallOption) (RepositoryService_GetCustomHooksClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[13], RepositoryService_GetCustomHooks_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[8], RepositoryService_GetCustomHooks_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -917,15 +607,6 @@ func (x *repositoryServiceGetCustomHooksClient) Recv() (*GetCustomHooksResponse,
 	return m, nil
 }
 
-func (c *repositoryServiceClient) GetObjectDirectorySize(ctx context.Context, in *GetObjectDirectorySizeRequest, opts ...grpc.CallOption) (*GetObjectDirectorySizeResponse, error) {
-	out := new(GetObjectDirectorySizeResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_GetObjectDirectorySize_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *repositoryServiceClient) RemoveRepository(ctx context.Context, in *RemoveRepositoryRequest, opts ...grpc.CallOption) (*RemoveRepositoryResponse, error) {
 	out := new(RemoveRepositoryResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_RemoveRepository_FullMethodName, in, out, opts...)
@@ -945,7 +626,7 @@ func (c *repositoryServiceClient) RenameRepository(ctx context.Context, in *Rena
 }
 
 func (c *repositoryServiceClient) CleanupTrash(ctx context.Context, in *CleanupTrashRequest, opts ...grpc.CallOption) (RepositoryService_CleanupTrashClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[14], RepositoryService_CleanupTrash_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[9], RepositoryService_CleanupTrash_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -979,15 +660,6 @@ func (x *repositoryServiceCleanupTrashClient) Recv() (*CleanupTrashResponse, err
 func (c *repositoryServiceClient) OptimizeRepository(ctx context.Context, in *OptimizeRepositoryRequest, opts ...grpc.CallOption) (*OptimizeRepositoryResponse, error) {
 	out := new(OptimizeRepositoryResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_OptimizeRepository_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *repositoryServiceClient) PruneUnreachableObjects(ctx context.Context, in *PruneUnreachableObjectsRequest, opts ...grpc.CallOption) (*PruneUnreachableObjectsResponse, error) {
-	out := new(PruneUnreachableObjectsResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_PruneUnreachableObjects_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1031,19 +703,7 @@ type RepositoryServiceServer interface {
 	// detailed information about the size of various sub-structures you should instead use the
 	// repositoryInfo RPC.
 	RepositorySize(context.Context, *RepositorySizeRequest) (*RepositorySizeResponse, error)
-	// Deprecated: Do not use.
-	// RepackIncremental is deprecated in favor of OptimizeRepository.
-	RepackIncremental(context.Context, *RepackIncrementalRequest) (*RepackIncrementalResponse, error)
-	// Deprecated: Do not use.
-	// RepackFull is deprecated in favor of OptimizeRepository.
-	RepackFull(context.Context, *RepackFullRequest) (*RepackFullResponse, error)
-	// Deprecated: Do not use.
-	// MidxRepack is deprecated in favor of OptimizeRepository.
-	MidxRepack(context.Context, *MidxRepackRequest) (*MidxRepackResponse, error)
 	GarbageCollect(context.Context, *GarbageCollectRequest) (*GarbageCollectResponse, error)
-	// Deprecated: Do not use.
-	// WriteCommitGraph is deprecated in favor of OptimizeRepository.
-	WriteCommitGraph(context.Context, *WriteCommitGraphRequest) (*WriteCommitGraphResponse, error)
 	// ObjectFormat determines the object format that is being used by the repository.
 	ObjectFormat(context.Context, *ObjectFormatRequest) (*ObjectFormatResponse, error)
 	// FetchRemote fetches references from a remote repository into the local
@@ -1051,7 +711,6 @@ type RepositoryServiceServer interface {
 	// request options provided.
 	FetchRemote(context.Context, *FetchRemoteRequest) (*FetchRemoteResponse, error)
 	FetchInternal(context.Context, *FetchInternalRequest) (*FetchInternalResponse, error)
-	SnapshotFetch(context.Context, *SnapshotFetchRequest) (*SnapshotFetchResponse, error)
 	// CreateRepository creates a new empty repository.
 	CreateRepository(context.Context, *CreateRepositoryRequest) (*CreateRepositoryResponse, error)
 	// GetArchive produces and returns an archive of a repository.
@@ -1091,32 +750,12 @@ type RepositoryServiceServer interface {
 	// refs will be mirrored to the target repository with the refspec
 	// "+refs/*:refs/*" and refs that do not exist in the bundle will be removed.
 	FetchBundle(RepositoryService_FetchBundleServer) error
-	// CreateRepositoryFromBundle creates a Git repository at the specified storage and path, if it
-	// does not already exist, from the provided Git bundle.
-	CreateRepositoryFromBundle(RepositoryService_CreateRepositoryFromBundleServer) error
-	// GetConfig reads the target repository's gitconfig and streams its contents
-	// back. Returns a NotFound error in case no gitconfig was found.
-	GetConfig(*GetConfigRequest, RepositoryService_GetConfigServer) error
-	SetSvnUuidToConfig(context.Context, *SetSvnUuidToConfigRequest) (*SetSvnUuidToConfigResponse, error)
-	// FindLicense looks in the given repository and attempts to detect all the
-	// details about the license used in the repository.
-	FindLicense(context.Context, *FindLicenseRequest) (*FindLicenseResponse, error)
 	// CalculateChecksum returns a checksum of the repository by hashing its references. Refs
 	// outside of well-known namespaces are not considered when computing the checksum.
 	CalculateChecksum(context.Context, *CalculateChecksumRequest) (*CalculateChecksumResponse, error)
 	// Deprecated: Do not use.
 	// Cleanup is deprecated in favor of OptimizeRepository.
 	Cleanup(context.Context, *CleanupRequest) (*CleanupResponse, error)
-	// GetSnapshot returns a snapshot of the repository. A snapshot comprises all Git references
-	// and objects required to recreate the state of a repository at a point in time.
-	GetSnapshot(*GetSnapshotRequest, RepositoryService_GetSnapshotServer) error
-	// CreateRepositoryFromSnapshot creates a new repository based on a snapshot created with
-	// the GetSnapshot RPC. The snapshot is fetched via HTTP.
-	//
-	// Due to the inherent structure of the TAR format, it's challenging to definitively verify
-	// if a provided TAR file is complete or truncated/malformed. While basic integrity checks
-	// are performed, users should ensure the completeness and integrity of their TAR files.
-	CreateRepositoryFromSnapshot(context.Context, *CreateRepositoryFromSnapshotRequest) (*CreateRepositoryFromSnapshotResponse, error)
 	// GetRawChanges returns metadata in raw format on the changes between two revisions.
 	GetRawChanges(*GetRawChangesRequest, RepositoryService_GetRawChangesServer) error
 	// SearchFilesByContent searches files in the repository using the provided grep pattern.
@@ -1125,24 +764,14 @@ type RepositoryServiceServer interface {
 	// SearchFilesByName searches files in the repository based on its name and an
 	// optional filter.
 	SearchFilesByName(*SearchFilesByNameRequest, RepositoryService_SearchFilesByNameServer) error
-	// RestoreCustomHooks sets the git hooks for a repository. The hooks are sent
-	// in a tar archive containing a `custom_hooks` directory. This directory is
-	// ultimately extracted to the repository.
-	RestoreCustomHooks(RepositoryService_RestoreCustomHooksServer) error
 	// SetCustomHooks sets the git hooks for a repository. The hooks are sent in a
 	// tar archive containing a `custom_hooks` directory (i.e. the response from the
 	// GetCustomHooksResponse RPC. This directory will be extracted into the repository.
 	SetCustomHooks(RepositoryService_SetCustomHooksServer) error
-	// BackupCustomHooks fetches the git hooks for a repository. The hooks are
-	// sent in a tar archive containing a `custom_hooks` directory. If no hooks
-	// are present in the repository, the response will have no data.
-	BackupCustomHooks(*BackupCustomHooksRequest, RepositoryService_BackupCustomHooksServer) error
 	// GetCustomHooks fetches the git hooks for a repository. The hooks are sent
 	// in a tar archive containing a `custom_hooks` directory. If no hooks are
 	// present in the repository, the response will have no data.
 	GetCustomHooks(*GetCustomHooksRequest, RepositoryService_GetCustomHooksServer) error
-	// GetObjectDirectorySize returns the size in kibibytes of the object directory of a repository.
-	GetObjectDirectorySize(context.Context, *GetObjectDirectorySizeRequest) (*GetObjectDirectorySizeResponse, error)
 	// RemoveRepository will move the repository to `+gitaly/tmp/<relative_path>_removed` and
 	// eventually remove it. This ensures that even on networked filesystems the
 	// data is actually removed even if there's someone still handling the data.
@@ -1159,18 +788,6 @@ type RepositoryServiceServer interface {
 	// repository's size. This RPC call is designed as a black-box such that
 	// Gitaly has complete control of the on-disk state of repositories.
 	OptimizeRepository(context.Context, *OptimizeRepositoryRequest) (*OptimizeRepositoryResponse, error)
-	// PruneUnreachableObjects will prune all objects which aren't reachable from
-	// the repository's current set of references. Because pruning can only
-	// happen for objects which aren't packed, you are required to first run
-	// OptimizeRepository to explode any unreachable objects into loose objects.
-	//
-	// Furthermore, this RPC call has a grace period of 30 minutes: any
-	// unreachable loose objects must not have been accessed or modified in the
-	// last 30 minutes. This is a hard requirement to avoid repository corruption.
-	//
-	// to make proper use of this RPC you thus need to call OptimizeRepository,
-	// wait 30 minutes, and then call PruneUnreachableObjects.
-	PruneUnreachableObjects(context.Context, *PruneUnreachableObjectsRequest) (*PruneUnreachableObjectsResponse, error)
 	// BackupRepository creates a full or incremental backup streamed directly to
 	// object-storage. The backup is created synchronously. The destination must
 	// be configured in config.backup.go_cloud_url
@@ -1197,20 +814,8 @@ func (UnimplementedRepositoryServiceServer) RepositoryExists(context.Context, *R
 func (UnimplementedRepositoryServiceServer) RepositorySize(context.Context, *RepositorySizeRequest) (*RepositorySizeResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RepositorySize not implemented")
 }
-func (UnimplementedRepositoryServiceServer) RepackIncremental(context.Context, *RepackIncrementalRequest) (*RepackIncrementalResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method RepackIncremental not implemented")
-}
-func (UnimplementedRepositoryServiceServer) RepackFull(context.Context, *RepackFullRequest) (*RepackFullResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method RepackFull not implemented")
-}
-func (UnimplementedRepositoryServiceServer) MidxRepack(context.Context, *MidxRepackRequest) (*MidxRepackResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method MidxRepack not implemented")
-}
 func (UnimplementedRepositoryServiceServer) GarbageCollect(context.Context, *GarbageCollectRequest) (*GarbageCollectResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GarbageCollect not implemented")
-}
-func (UnimplementedRepositoryServiceServer) WriteCommitGraph(context.Context, *WriteCommitGraphRequest) (*WriteCommitGraphResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method WriteCommitGraph not implemented")
 }
 func (UnimplementedRepositoryServiceServer) ObjectFormat(context.Context, *ObjectFormatRequest) (*ObjectFormatResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ObjectFormat not implemented")
@@ -1220,9 +825,6 @@ func (UnimplementedRepositoryServiceServer) FetchRemote(context.Context, *FetchR
 }
 func (UnimplementedRepositoryServiceServer) FetchInternal(context.Context, *FetchInternalRequest) (*FetchInternalResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FetchInternal not implemented")
-}
-func (UnimplementedRepositoryServiceServer) SnapshotFetch(context.Context, *SnapshotFetchRequest) (*SnapshotFetchResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SnapshotFetch not implemented")
 }
 func (UnimplementedRepositoryServiceServer) CreateRepository(context.Context, *CreateRepositoryRequest) (*CreateRepositoryResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateRepository not implemented")
@@ -1260,29 +862,11 @@ func (UnimplementedRepositoryServiceServer) CreateBundleFromRefList(RepositorySe
 func (UnimplementedRepositoryServiceServer) FetchBundle(RepositoryService_FetchBundleServer) error {
 	return status.Errorf(codes.Unimplemented, "method FetchBundle not implemented")
 }
-func (UnimplementedRepositoryServiceServer) CreateRepositoryFromBundle(RepositoryService_CreateRepositoryFromBundleServer) error {
-	return status.Errorf(codes.Unimplemented, "method CreateRepositoryFromBundle not implemented")
-}
-func (UnimplementedRepositoryServiceServer) GetConfig(*GetConfigRequest, RepositoryService_GetConfigServer) error {
-	return status.Errorf(codes.Unimplemented, "method GetConfig not implemented")
-}
-func (UnimplementedRepositoryServiceServer) SetSvnUuidToConfig(context.Context, *SetSvnUuidToConfigRequest) (*SetSvnUuidToConfigResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetSvnUuidToConfig not implemented")
-}
-func (UnimplementedRepositoryServiceServer) FindLicense(context.Context, *FindLicenseRequest) (*FindLicenseResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method FindLicense not implemented")
-}
 func (UnimplementedRepositoryServiceServer) CalculateChecksum(context.Context, *CalculateChecksumRequest) (*CalculateChecksumResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CalculateChecksum not implemented")
 }
 func (UnimplementedRepositoryServiceServer) Cleanup(context.Context, *CleanupRequest) (*CleanupResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Cleanup not implemented")
-}
-func (UnimplementedRepositoryServiceServer) GetSnapshot(*GetSnapshotRequest, RepositoryService_GetSnapshotServer) error {
-	return status.Errorf(codes.Unimplemented, "method GetSnapshot not implemented")
-}
-func (UnimplementedRepositoryServiceServer) CreateRepositoryFromSnapshot(context.Context, *CreateRepositoryFromSnapshotRequest) (*CreateRepositoryFromSnapshotResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method CreateRepositoryFromSnapshot not implemented")
 }
 func (UnimplementedRepositoryServiceServer) GetRawChanges(*GetRawChangesRequest, RepositoryService_GetRawChangesServer) error {
 	return status.Errorf(codes.Unimplemented, "method GetRawChanges not implemented")
@@ -1293,20 +877,11 @@ func (UnimplementedRepositoryServiceServer) SearchFilesByContent(*SearchFilesByC
 func (UnimplementedRepositoryServiceServer) SearchFilesByName(*SearchFilesByNameRequest, RepositoryService_SearchFilesByNameServer) error {
 	return status.Errorf(codes.Unimplemented, "method SearchFilesByName not implemented")
 }
-func (UnimplementedRepositoryServiceServer) RestoreCustomHooks(RepositoryService_RestoreCustomHooksServer) error {
-	return status.Errorf(codes.Unimplemented, "method RestoreCustomHooks not implemented")
-}
 func (UnimplementedRepositoryServiceServer) SetCustomHooks(RepositoryService_SetCustomHooksServer) error {
 	return status.Errorf(codes.Unimplemented, "method SetCustomHooks not implemented")
 }
-func (UnimplementedRepositoryServiceServer) BackupCustomHooks(*BackupCustomHooksRequest, RepositoryService_BackupCustomHooksServer) error {
-	return status.Errorf(codes.Unimplemented, "method BackupCustomHooks not implemented")
-}
 func (UnimplementedRepositoryServiceServer) GetCustomHooks(*GetCustomHooksRequest, RepositoryService_GetCustomHooksServer) error {
 	return status.Errorf(codes.Unimplemented, "method GetCustomHooks not implemented")
-}
-func (UnimplementedRepositoryServiceServer) GetObjectDirectorySize(context.Context, *GetObjectDirectorySizeRequest) (*GetObjectDirectorySizeResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetObjectDirectorySize not implemented")
 }
 func (UnimplementedRepositoryServiceServer) RemoveRepository(context.Context, *RemoveRepositoryRequest) (*RemoveRepositoryResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RemoveRepository not implemented")
@@ -1319,9 +894,6 @@ func (UnimplementedRepositoryServiceServer) CleanupTrash(*CleanupTrashRequest, R
 }
 func (UnimplementedRepositoryServiceServer) OptimizeRepository(context.Context, *OptimizeRepositoryRequest) (*OptimizeRepositoryResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method OptimizeRepository not implemented")
-}
-func (UnimplementedRepositoryServiceServer) PruneUnreachableObjects(context.Context, *PruneUnreachableObjectsRequest) (*PruneUnreachableObjectsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method PruneUnreachableObjects not implemented")
 }
 func (UnimplementedRepositoryServiceServer) BackupRepository(context.Context, *BackupRepositoryRequest) (*BackupRepositoryResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method BackupRepository not implemented")
@@ -1381,60 +953,6 @@ func _RepositoryService_RepositorySize_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
-func _RepositoryService_RepackIncremental_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RepackIncrementalRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).RepackIncremental(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_RepackIncremental_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).RepackIncremental(ctx, req.(*RepackIncrementalRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _RepositoryService_RepackFull_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RepackFullRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).RepackFull(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_RepackFull_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).RepackFull(ctx, req.(*RepackFullRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _RepositoryService_MidxRepack_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(MidxRepackRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).MidxRepack(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_MidxRepack_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).MidxRepack(ctx, req.(*MidxRepackRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _RepositoryService_GarbageCollect_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GarbageCollectRequest)
 	if err := dec(in); err != nil {
@@ -1449,24 +967,6 @@ func _RepositoryService_GarbageCollect_Handler(srv interface{}, ctx context.Cont
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RepositoryServiceServer).GarbageCollect(ctx, req.(*GarbageCollectRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _RepositoryService_WriteCommitGraph_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(WriteCommitGraphRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).WriteCommitGraph(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_WriteCommitGraph_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).WriteCommitGraph(ctx, req.(*WriteCommitGraphRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1521,24 +1021,6 @@ func _RepositoryService_FetchInternal_Handler(srv interface{}, ctx context.Conte
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RepositoryServiceServer).FetchInternal(ctx, req.(*FetchInternalRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _RepositoryService_SnapshotFetch_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SnapshotFetchRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).SnapshotFetch(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_SnapshotFetch_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).SnapshotFetch(ctx, req.(*SnapshotFetchRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1781,89 +1263,6 @@ func (x *repositoryServiceFetchBundleServer) Recv() (*FetchBundleRequest, error)
 	return m, nil
 }
 
-func _RepositoryService_CreateRepositoryFromBundle_Handler(srv interface{}, stream grpc.ServerStream) error {
-	return srv.(RepositoryServiceServer).CreateRepositoryFromBundle(&repositoryServiceCreateRepositoryFromBundleServer{stream})
-}
-
-type RepositoryService_CreateRepositoryFromBundleServer interface {
-	SendAndClose(*CreateRepositoryFromBundleResponse) error
-	Recv() (*CreateRepositoryFromBundleRequest, error)
-	grpc.ServerStream
-}
-
-type repositoryServiceCreateRepositoryFromBundleServer struct {
-	grpc.ServerStream
-}
-
-func (x *repositoryServiceCreateRepositoryFromBundleServer) SendAndClose(m *CreateRepositoryFromBundleResponse) error {
-	return x.ServerStream.SendMsg(m)
-}
-
-func (x *repositoryServiceCreateRepositoryFromBundleServer) Recv() (*CreateRepositoryFromBundleRequest, error) {
-	m := new(CreateRepositoryFromBundleRequest)
-	if err := x.ServerStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
-func _RepositoryService_GetConfig_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(GetConfigRequest)
-	if err := stream.RecvMsg(m); err != nil {
-		return err
-	}
-	return srv.(RepositoryServiceServer).GetConfig(m, &repositoryServiceGetConfigServer{stream})
-}
-
-type RepositoryService_GetConfigServer interface {
-	Send(*GetConfigResponse) error
-	grpc.ServerStream
-}
-
-type repositoryServiceGetConfigServer struct {
-	grpc.ServerStream
-}
-
-func (x *repositoryServiceGetConfigServer) Send(m *GetConfigResponse) error {
-	return x.ServerStream.SendMsg(m)
-}
-
-func _RepositoryService_SetSvnUuidToConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetSvnUuidToConfigRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).SetSvnUuidToConfig(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_SetSvnUuidToConfig_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).SetSvnUuidToConfig(ctx, req.(*SetSvnUuidToConfigRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _RepositoryService_FindLicense_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(FindLicenseRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).FindLicense(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_FindLicense_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).FindLicense(ctx, req.(*FindLicenseRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _RepositoryService_CalculateChecksum_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CalculateChecksumRequest)
 	if err := dec(in); err != nil {
@@ -1896,45 +1295,6 @@ func _RepositoryService_Cleanup_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RepositoryServiceServer).Cleanup(ctx, req.(*CleanupRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _RepositoryService_GetSnapshot_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(GetSnapshotRequest)
-	if err := stream.RecvMsg(m); err != nil {
-		return err
-	}
-	return srv.(RepositoryServiceServer).GetSnapshot(m, &repositoryServiceGetSnapshotServer{stream})
-}
-
-type RepositoryService_GetSnapshotServer interface {
-	Send(*GetSnapshotResponse) error
-	grpc.ServerStream
-}
-
-type repositoryServiceGetSnapshotServer struct {
-	grpc.ServerStream
-}
-
-func (x *repositoryServiceGetSnapshotServer) Send(m *GetSnapshotResponse) error {
-	return x.ServerStream.SendMsg(m)
-}
-
-func _RepositoryService_CreateRepositoryFromSnapshot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateRepositoryFromSnapshotRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).CreateRepositoryFromSnapshot(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_CreateRepositoryFromSnapshot_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).CreateRepositoryFromSnapshot(ctx, req.(*CreateRepositoryFromSnapshotRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2002,32 +1362,6 @@ func (x *repositoryServiceSearchFilesByNameServer) Send(m *SearchFilesByNameResp
 	return x.ServerStream.SendMsg(m)
 }
 
-func _RepositoryService_RestoreCustomHooks_Handler(srv interface{}, stream grpc.ServerStream) error {
-	return srv.(RepositoryServiceServer).RestoreCustomHooks(&repositoryServiceRestoreCustomHooksServer{stream})
-}
-
-type RepositoryService_RestoreCustomHooksServer interface {
-	SendAndClose(*RestoreCustomHooksResponse) error
-	Recv() (*RestoreCustomHooksRequest, error)
-	grpc.ServerStream
-}
-
-type repositoryServiceRestoreCustomHooksServer struct {
-	grpc.ServerStream
-}
-
-func (x *repositoryServiceRestoreCustomHooksServer) SendAndClose(m *RestoreCustomHooksResponse) error {
-	return x.ServerStream.SendMsg(m)
-}
-
-func (x *repositoryServiceRestoreCustomHooksServer) Recv() (*RestoreCustomHooksRequest, error) {
-	m := new(RestoreCustomHooksRequest)
-	if err := x.ServerStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
 func _RepositoryService_SetCustomHooks_Handler(srv interface{}, stream grpc.ServerStream) error {
 	return srv.(RepositoryServiceServer).SetCustomHooks(&repositoryServiceSetCustomHooksServer{stream})
 }
@@ -2054,27 +1388,6 @@ func (x *repositoryServiceSetCustomHooksServer) Recv() (*SetCustomHooksRequest, 
 	return m, nil
 }
 
-func _RepositoryService_BackupCustomHooks_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(BackupCustomHooksRequest)
-	if err := stream.RecvMsg(m); err != nil {
-		return err
-	}
-	return srv.(RepositoryServiceServer).BackupCustomHooks(m, &repositoryServiceBackupCustomHooksServer{stream})
-}
-
-type RepositoryService_BackupCustomHooksServer interface {
-	Send(*BackupCustomHooksResponse) error
-	grpc.ServerStream
-}
-
-type repositoryServiceBackupCustomHooksServer struct {
-	grpc.ServerStream
-}
-
-func (x *repositoryServiceBackupCustomHooksServer) Send(m *BackupCustomHooksResponse) error {
-	return x.ServerStream.SendMsg(m)
-}
-
 func _RepositoryService_GetCustomHooks_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(GetCustomHooksRequest)
 	if err := stream.RecvMsg(m); err != nil {
@@ -2094,24 +1407,6 @@ type repositoryServiceGetCustomHooksServer struct {
 
 func (x *repositoryServiceGetCustomHooksServer) Send(m *GetCustomHooksResponse) error {
 	return x.ServerStream.SendMsg(m)
-}
-
-func _RepositoryService_GetObjectDirectorySize_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetObjectDirectorySizeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).GetObjectDirectorySize(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_GetObjectDirectorySize_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).GetObjectDirectorySize(ctx, req.(*GetObjectDirectorySizeRequest))
-	}
-	return interceptor(ctx, in, info, handler)
 }
 
 func _RepositoryService_RemoveRepository_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -2189,24 +1484,6 @@ func _RepositoryService_OptimizeRepository_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
-func _RepositoryService_PruneUnreachableObjects_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PruneUnreachableObjectsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).PruneUnreachableObjects(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_PruneUnreachableObjects_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).PruneUnreachableObjects(ctx, req.(*PruneUnreachableObjectsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _RepositoryService_BackupRepository_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(BackupRepositoryRequest)
 	if err := dec(in); err != nil {
@@ -2277,24 +1554,8 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _RepositoryService_RepositorySize_Handler,
 		},
 		{
-			MethodName: "RepackIncremental",
-			Handler:    _RepositoryService_RepackIncremental_Handler,
-		},
-		{
-			MethodName: "RepackFull",
-			Handler:    _RepositoryService_RepackFull_Handler,
-		},
-		{
-			MethodName: "MidxRepack",
-			Handler:    _RepositoryService_MidxRepack_Handler,
-		},
-		{
 			MethodName: "GarbageCollect",
 			Handler:    _RepositoryService_GarbageCollect_Handler,
-		},
-		{
-			MethodName: "WriteCommitGraph",
-			Handler:    _RepositoryService_WriteCommitGraph_Handler,
 		},
 		{
 			MethodName: "ObjectFormat",
@@ -2307,10 +1568,6 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FetchInternal",
 			Handler:    _RepositoryService_FetchInternal_Handler,
-		},
-		{
-			MethodName: "SnapshotFetch",
-			Handler:    _RepositoryService_SnapshotFetch_Handler,
 		},
 		{
 			MethodName: "CreateRepository",
@@ -2345,28 +1602,12 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _RepositoryService_CreateRepositoryFromURL_Handler,
 		},
 		{
-			MethodName: "SetSvnUuidToConfig",
-			Handler:    _RepositoryService_SetSvnUuidToConfig_Handler,
-		},
-		{
-			MethodName: "FindLicense",
-			Handler:    _RepositoryService_FindLicense_Handler,
-		},
-		{
 			MethodName: "CalculateChecksum",
 			Handler:    _RepositoryService_CalculateChecksum_Handler,
 		},
 		{
 			MethodName: "Cleanup",
 			Handler:    _RepositoryService_Cleanup_Handler,
-		},
-		{
-			MethodName: "CreateRepositoryFromSnapshot",
-			Handler:    _RepositoryService_CreateRepositoryFromSnapshot_Handler,
-		},
-		{
-			MethodName: "GetObjectDirectorySize",
-			Handler:    _RepositoryService_GetObjectDirectorySize_Handler,
 		},
 		{
 			MethodName: "RemoveRepository",
@@ -2379,10 +1620,6 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "OptimizeRepository",
 			Handler:    _RepositoryService_OptimizeRepository_Handler,
-		},
-		{
-			MethodName: "PruneUnreachableObjects",
-			Handler:    _RepositoryService_PruneUnreachableObjects_Handler,
 		},
 		{
 			MethodName: "BackupRepository",
@@ -2420,21 +1657,6 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 			ClientStreams: true,
 		},
 		{
-			StreamName:    "CreateRepositoryFromBundle",
-			Handler:       _RepositoryService_CreateRepositoryFromBundle_Handler,
-			ClientStreams: true,
-		},
-		{
-			StreamName:    "GetConfig",
-			Handler:       _RepositoryService_GetConfig_Handler,
-			ServerStreams: true,
-		},
-		{
-			StreamName:    "GetSnapshot",
-			Handler:       _RepositoryService_GetSnapshot_Handler,
-			ServerStreams: true,
-		},
-		{
 			StreamName:    "GetRawChanges",
 			Handler:       _RepositoryService_GetRawChanges_Handler,
 			ServerStreams: true,
@@ -2450,19 +1672,9 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 			ServerStreams: true,
 		},
 		{
-			StreamName:    "RestoreCustomHooks",
-			Handler:       _RepositoryService_RestoreCustomHooks_Handler,
-			ClientStreams: true,
-		},
-		{
 			StreamName:    "SetCustomHooks",
 			Handler:       _RepositoryService_SetCustomHooks_Handler,
 			ClientStreams: true,
-		},
-		{
-			StreamName:    "BackupCustomHooks",
-			Handler:       _RepositoryService_BackupCustomHooks_Handler,
-			ServerStreams: true,
 		},
 		{
 			StreamName:    "GetCustomHooks",

@@ -155,8 +155,7 @@ func Create(
 		case filepath.Join(newRepoDir.Path(), "objects"):
 			return fs.SkipDir
 		// FETCH_HEAD refers to the remote we're fetching from. This URL may not be
-		// deterministic, e.g. when fetching from a temporary file like we do in
-		// CreateRepositoryFromBundle.
+		// deterministic, e.g. when fetching from a temporary file.
 		case filepath.Join(newRepoDir.Path(), "FETCH_HEAD"):
 			return nil
 		}

@@ -141,27 +141,10 @@ service RefService {
     };
   }
 
-  // PackRefs is deprecated in favor of OptimizeRepository.
-  rpc PackRefs(PackRefsRequest) returns (PackRefsResponse) {
-    option deprecated = true;
-    option (op_type) = {
-      op: MAINTENANCE
-    };
-  }
-
   // ListRefs returns a stream of all references in the repository. By default, pseudo-revisions like HEAD
   // will not be returned by this RPC. Any symbolic references will be resolved to the object ID it is
   // pointing at.
   rpc ListRefs(ListRefsRequest) returns (stream ListRefsResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
-  // FindRefsByOID returns an array of fully qualified reference names that point to an object ID.
-  // It returns nothing if the object ID doesn't exist, or doesn't point to
-  // any branches or tags. Prefixes can be also be used as the object ID.
-  rpc FindRefsByOID(FindRefsByOIDRequest) returns (FindRefsByOIDResponse) {
     option (op_type) = {
       op: ACCESSOR
     };
@@ -554,16 +537,6 @@ message FindAllRemoteBranchesResponse {
   repeated Branch branches = 1;
 }
 
-message PackRefsRequest {
-  Repository repository = 1 [(target_repository)=true];
-
-  // DEPRECATED: https://gitlab.com/gitlab-org/gitaly/-/issues/3997
-  reserved 2;
-  reserved "all_refs";
-}
-
-message PackRefsResponse{}
-
 // ListRefsRequest is a request for the ListRefs RPC.
 message ListRefsRequest {
   // SortBy defines the field to sort on and its direction.
@@ -615,25 +588,3 @@ message ListRefsResponse{
   repeated Reference references = 1;
 }
 
-// FindRefsByOIDRequest is a request for the FindRefsByOID RPC.
-message FindRefsByOIDRequest {
-  // repository is the repository in which references will be looked for.
-  Repository repository = 1 [(target_repository)=true];
-  // oid is an object ID to find references for.
-  string oid = 2;
-  // ref_patterns can be one of branch name, tag name or fully qualified ref name.
-  // Providing more than one pattern will yield refs that match any of the given patterns.
-  // If left empty, defaults to "refs/heads/" and "refs/tags/"
-  repeated string ref_patterns = 3;
-  // sort_field determines the sort order of the resulting refs.
-  // If left empty, defaults to "refname" (lexicographic refname order)
-  string sort_field = 4;
-  // limit limits the amount of results returned. 0 means no limit.
-  uint32 limit = 5;
-}
-
-// FindRefsByOIDResponse is a response for the FindRefsByOID RPC.
-message FindRefsByOIDResponse {
-  // refs is the set of fully-qualified references which have been found.
-  repeated string refs = 1;
-}

@@ -873,19 +873,6 @@ module GitObject
       end
     end
 
-    def create_from_bundle(bundle_path)
-      # It's important to check that the linked-to file is actually a valid
-      # .bundle file as it is passed to `git clone`, which may otherwise
-      # interpret it as a pointer to another repository
-      ::GitObject::BundleFile.check!(bundle_path)
-
-      gitaly_repository_client.create_from_bundle(bundle_path)
-    end
-
-    def create_from_snapshot(url, auth)
-      gitaly_repository_client.create_from_snapshot(url, auth)
-    end
-
     def rebase_remote(user, branch:, branch_sha:, remote_repository:, remote_branch:, push_options: [], &block)
       wrapped_gitaly_errors do
         gitaly_operation_client.rebase_remote(

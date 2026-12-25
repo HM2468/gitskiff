@@ -61,33 +61,6 @@ func TestSetCustomHooksRequest_success(t *testing.T) {
 				return writer, closeFunc
 			},
 		},
-		{
-			desc: "RestoreCustomHooks",
-			streamWriter: func(t *testing.T, ctx context.Context, repo *gitalypb.Repository, client gitalypb.RepositoryServiceClient) (io.Writer, func()) {
-
-				//nolint:staticcheck
-				stream, err := client.RestoreCustomHooks(ctx)
-				require.NoError(t, err)
-
-				request := &gitalypb.RestoreCustomHooksRequest{Repository: repo}
-				writer := streamio.NewWriter(func(p []byte) error {
-					request.Data = p
-					if err := stream.Send(request); err != nil {
-						return err
-					}
-
-					request = &gitalypb.RestoreCustomHooksRequest{}
-					return nil
-				})
-
-				closeFunc := func() {
-					_, err = stream.CloseAndRecv()
-					require.NoError(t, err)
-				}
-
-				return writer, closeFunc
-			},
-		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
 			cfg := testcfg.Build(t)
@@ -152,19 +125,6 @@ func TestSetCustomHooks_failedValidation(t *testing.T) {
 				return err
 			},
 		},
-		{
-			desc: "RestoreCustomHooks",
-			streamSender: func(t *testing.T, ctx context.Context, client gitalypb.RepositoryServiceClient) error {
-				//nolint:staticcheck
-				stream, err := client.RestoreCustomHooks(ctx)
-				require.NoError(t, err)
-
-				require.NoError(t, stream.Send(&gitalypb.RestoreCustomHooksRequest{}))
-
-				_, err = stream.CloseAndRecv()
-				return err
-			},
-		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
 			_, _, _, client := setupRepositoryService(ctx, t)
@@ -173,38 +133,6 @@ func TestSetCustomHooks_failedValidation(t *testing.T) {
 			testhelper.RequireGrpcError(t, structerr.NewInvalidArgument("%w", storage.ErrRepositoryNotSet), err)
 		})
 	}
-}
-
-func TestSuccessfullRestoreCustomHooksRequest(t *testing.T) {
-	t.Parallel()
-
-	ctx := testhelper.Context(t)
-	_, repo, repoPath, client := setupRepositoryService(ctx, t)
-
-	stream, err := client.RestoreCustomHooks(ctx)
-	require.NoError(t, err)
-
-	request := &gitalypb.RestoreCustomHooksRequest{Repository: repo}
-	writer := streamio.NewWriter(func(p []byte) error {
-		request.Data = p
-		if err := stream.Send(request); err != nil {
-			return err
-		}
-
-		request = &gitalypb.RestoreCustomHooksRequest{}
-		return nil
-	})
-
-	file, err := os.Open("testdata/custom_hooks.tar")
-	require.NoError(t, err)
-	defer file.Close()
-
-	_, err = io.Copy(writer, file)
-	require.NoError(t, err)
-	_, err = stream.CloseAndRecv()
-	require.NoError(t, err)
-
-	require.FileExists(t, filepath.Join(repoPath, "custom_hooks", "pre-push.sample"))
 }
 
 func TestSetCustomHooks_corruptTar(t *testing.T) {
@@ -241,32 +169,6 @@ func TestSetCustomHooks_corruptTar(t *testing.T) {
 				return writer, closeFunc
 			},
 		},
-		{
-			desc: "RestoreCustomHooks",
-			streamWriter: func(t *testing.T, ctx context.Context, repo *gitalypb.Repository, client gitalypb.RepositoryServiceClient) (io.Writer, func() error) {
-				//nolint:staticcheck
-				stream, err := client.RestoreCustomHooks(ctx)
-				require.NoError(t, err)
-
-				request := &gitalypb.RestoreCustomHooksRequest{Repository: repo}
-				writer := streamio.NewWriter(func(p []byte) error {
-					request.Data = p
-					if err := stream.Send(request); err != nil {
-						return err
-					}
-
-					request = &gitalypb.RestoreCustomHooksRequest{}
-					return nil
-				})
-
-				closeFunc := func() error {
-					_, err = stream.CloseAndRecv()
-					return err
-				}
-
-				return writer, closeFunc
-			},
-		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
 			cfg, _, _, client := setupRepositoryService(ctx, t)
@@ -285,52 +187,6 @@ func TestSetCustomHooks_corruptTar(t *testing.T) {
 			testhelper.RequireGrpcCode(t, err, codes.Internal)
 		})
 	}
-}
-
-func TestFailedRestoreCustomHooksDueToValidations(t *testing.T) {
-	t.Parallel()
-	_, client := setupRepositoryServiceWithoutRepo(t)
-	ctx := testhelper.Context(t)
-
-	stream, err := client.RestoreCustomHooks(ctx)
-	require.NoError(t, err)
-
-	require.NoError(t, stream.Send(&gitalypb.RestoreCustomHooksRequest{}))
-
-	_, err = stream.CloseAndRecv()
-	testhelper.RequireGrpcCode(t, err, codes.InvalidArgument)
-}
-
-func TestFailedRestoreCustomHooksDueToBadTar(t *testing.T) {
-	t.Parallel()
-
-	ctx := testhelper.Context(t)
-	_, repo, _, client := setupRepositoryService(ctx, t)
-
-	stream, err := client.RestoreCustomHooks(ctx)
-
-	require.NoError(t, err)
-
-	request := &gitalypb.RestoreCustomHooksRequest{Repository: repo}
-	writer := streamio.NewWriter(func(p []byte) error {
-		request.Data = p
-		if err := stream.Send(request); err != nil {
-			return err
-		}
-
-		request = &gitalypb.RestoreCustomHooksRequest{}
-		return nil
-	})
-
-	file, err := os.Open("testdata/corrupted_hooks.tar")
-	require.NoError(t, err)
-	defer file.Close()
-
-	_, err = io.Copy(writer, file)
-	require.NoError(t, err)
-	_, err = stream.CloseAndRecv()
-
-	testhelper.RequireGrpcCode(t, err, codes.Internal)
 }
 
 type testFile struct {

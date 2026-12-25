@@ -4,8 +4,6 @@ module GitalyClient
   class RepositoryService
     include Gitskiff::EncodingHelper
 
-    MAX_MSG_SIZE = 128.kilobytes
-
     def initialize(repository)
       @repository = repository
       @gitaly_repo = repository.gitaly_repository
@@ -195,49 +193,6 @@ module GitalyClient
       )
     end
 
-    def backup_custom_hooks(save_path)
-      gitaly_fetch_stream_to_file(
-        save_path,
-        :backup_custom_hooks,
-        Gitaly::BackupCustomHooksRequest,
-        GitalyClient.default_timeout
-      )
-    end
-
-    def create_from_bundle(bundle_path)
-      gitaly_repo_stream_request(
-        bundle_path,
-        :create_repository_from_bundle,
-        Gitaly::CreateRepositoryFromBundleRequest,
-        GitalyClient.long_timeout
-      )
-    end
-
-    def restore_custom_hooks(custom_hooks_path)
-      gitaly_repo_stream_request(
-        custom_hooks_path,
-        :restore_custom_hooks,
-        Gitaly::RestoreCustomHooksRequest,
-        GitalyClient.default_timeout
-      )
-    end
-
-    def create_from_snapshot(http_url, http_auth)
-      request = Gitaly::CreateRepositoryFromSnapshotRequest.new(
-        repository: @gitaly_repo,
-        http_url:,
-        http_auth:
-      )
-
-      GitalyClient.call(
-        @storage,
-        :repository_service,
-        :create_repository_from_snapshot,
-        request,
-        timeout: GitalyClient.long_timeout
-      )
-    end
-
     def write_ref(ref_path, ref, old_ref)
       request = Gitaly::WriteRefRequest.new(
         repository: @gitaly_repo,
@@ -352,28 +307,6 @@ module GitalyClient
       end
       # If the file is empty means that we received an empty stream, we delete the file
       FileUtils.rm(save_path) if File.zero?(save_path)
-    end
-
-    def gitaly_repo_stream_request(file_path, rpc_name, request_class, timeout)
-      request = request_class.new(repository: @gitaly_repo)
-      enum = Enumerator.new do |y|
-        File.open(file_path, 'rb') do |f|
-          while data = f.read(MAX_MSG_SIZE)
-            request.data = data
-
-            y.yield request
-            request = request_class.new
-          end
-        end
-      end
-
-      GitalyClient.call(
-        @storage,
-        :repository_service,
-        rpc_name,
-        enum,
-        timeout:
-      )
     end
 
     def archive_format(format)

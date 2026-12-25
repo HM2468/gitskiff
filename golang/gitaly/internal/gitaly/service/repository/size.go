@@ -43,26 +43,6 @@ func (s *server) RepositorySize(ctx context.Context, in *gitalypb.RepositorySize
 	return &gitalypb.RepositorySizeResponse{Size: size}, nil
 }
 
-func (s *server) GetObjectDirectorySize(ctx context.Context, in *gitalypb.GetObjectDirectorySizeRequest) (*gitalypb.GetObjectDirectorySizeResponse, error) {
-	repository := in.GetRepository()
-	if err := s.locator.ValidateRepository(repository); err != nil {
-		return nil, structerr.NewInvalidArgument("%w", err)
-	}
-	repo := s.localrepo(repository)
-
-	path, err := repo.ObjectDirectoryPath()
-	if err != nil {
-		return nil, err
-	}
-
-	size, err := s.getPathSize(ctx, path)
-	if err != nil {
-		return nil, err
-	}
-
-	return &gitalypb.GetObjectDirectorySizeResponse{Size: size}, nil
-}
-
 // getPathSize returns the size of the file or directory at path in kibibytes,
 // as counted by du(1). Git's temporary packfiles are skipped so that a size
 // read while background work runs is not off. A du that fails is an error, not

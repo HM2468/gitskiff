@@ -26,39 +26,7 @@ service RepositoryService {
     };
   }
 
-  // RepackIncremental is deprecated in favor of OptimizeRepository.
-  rpc RepackIncremental(RepackIncrementalRequest) returns (RepackIncrementalResponse) {
-    option deprecated = true;
-    option (op_type) = {
-      op: MAINTENANCE
-    };
-  }
-
-  // RepackFull is deprecated in favor of OptimizeRepository.
-  rpc RepackFull(RepackFullRequest) returns (RepackFullResponse) {
-    option deprecated = true;
-    option (op_type) = {
-      op: MAINTENANCE
-    };
-  }
-
-  // MidxRepack is deprecated in favor of OptimizeRepository.
-  rpc MidxRepack(MidxRepackRequest) returns (MidxRepackResponse) {
-    option deprecated = true;
-    option (op_type) = {
-      op: MAINTENANCE
-    };
-  }
-
   rpc GarbageCollect(GarbageCollectRequest) returns (GarbageCollectResponse) {
-    option (op_type) = {
-      op: MAINTENANCE
-    };
-  }
-
-  // WriteCommitGraph is deprecated in favor of OptimizeRepository.
-  rpc WriteCommitGraph(WriteCommitGraphRequest) returns (WriteCommitGraphResponse) {
-    option deprecated = true;
     option (op_type) = {
       op: MAINTENANCE
     };
@@ -85,12 +53,6 @@ service RepositoryService {
       op: MUTATOR
     };
   }
-
-  rpc SnapshotFetch(SnapshotFetchRequest) returns (SnapshotFetchResponse) {
-    option (op_type) = {
-      op: MUTATOR
-    };
-  };
 
   // CreateRepository creates a new empty repository.
   rpc CreateRepository(CreateRepositoryRequest) returns (CreateRepositoryResponse) {
@@ -191,36 +153,6 @@ service RepositoryService {
     };
   }
 
-  // CreateRepositoryFromBundle creates a Git repository at the specified storage and path, if it
-  // does not already exist, from the provided Git bundle.
-  rpc CreateRepositoryFromBundle(stream CreateRepositoryFromBundleRequest) returns (CreateRepositoryFromBundleResponse) {
-    option (op_type) = {
-      op: MUTATOR
-    };
-  }
-
-  // GetConfig reads the target repository's gitconfig and streams its contents
-  // back. Returns a NotFound error in case no gitconfig was found.
-  rpc GetConfig(GetConfigRequest) returns (stream GetConfigResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
-  rpc SetSvnUuidToConfig(SetSvnUuidToConfigRequest) returns(SetSvnUuidToConfigResponse) {
-    option (op_type) = {
-      op: MUTATOR
-    };
-  }
-
-  // FindLicense looks in the given repository and attempts to detect all the
-  // details about the license used in the repository.
-  rpc FindLicense(FindLicenseRequest) returns (FindLicenseResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
   // CalculateChecksum returns a checksum of the repository by hashing its references. Refs
   // outside of well-known namespaces are not considered when computing the checksum.
   rpc CalculateChecksum(CalculateChecksumRequest) returns (CalculateChecksumResponse) {
@@ -234,26 +166,6 @@ service RepositoryService {
     option deprecated = true;
     option (op_type) = {
       op: MAINTENANCE
-    };
-  }
-
-  // GetSnapshot returns a snapshot of the repository. A snapshot comprises all Git references
-  // and objects required to recreate the state of a repository at a point in time.
-  rpc GetSnapshot(GetSnapshotRequest) returns (stream GetSnapshotResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
-  // CreateRepositoryFromSnapshot creates a new repository based on a snapshot created with
-  // the GetSnapshot RPC. The snapshot is fetched via HTTP.
-  //
-  // Due to the inherent structure of the TAR format, it's challenging to definitively verify
-  // if a provided TAR file is complete or truncated/malformed. While basic integrity checks
-  // are performed, users should ensure the completeness and integrity of their TAR files.
-  rpc CreateRepositoryFromSnapshot(CreateRepositoryFromSnapshotRequest) returns (CreateRepositoryFromSnapshotResponse) {
-    option (op_type) = {
-      op: MUTATOR
     };
   }
 
@@ -280,15 +192,6 @@ service RepositoryService {
     };
   }
 
-  // RestoreCustomHooks sets the git hooks for a repository. The hooks are sent
-  // in a tar archive containing a `custom_hooks` directory. This directory is
-  // ultimately extracted to the repository.
-  rpc RestoreCustomHooks(stream RestoreCustomHooksRequest) returns (RestoreCustomHooksResponse) {
-    option (op_type) = {
-      op: MUTATOR
-    };
-  }
-
   // SetCustomHooks sets the git hooks for a repository. The hooks are sent in a
   // tar archive containing a `custom_hooks` directory (i.e. the response from the
   // GetCustomHooksResponse RPC. This directory will be extracted into the repository.
@@ -298,26 +201,10 @@ service RepositoryService {
     };
   }
 
-  // BackupCustomHooks fetches the git hooks for a repository. The hooks are
-  // sent in a tar archive containing a `custom_hooks` directory. If no hooks
-  // are present in the repository, the response will have no data.
-  rpc BackupCustomHooks(BackupCustomHooksRequest) returns (stream BackupCustomHooksResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
   // GetCustomHooks fetches the git hooks for a repository. The hooks are sent
   // in a tar archive containing a `custom_hooks` directory. If no hooks are
   // present in the repository, the response will have no data.
   rpc GetCustomHooks(GetCustomHooksRequest) returns (stream GetCustomHooksResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
-  // GetObjectDirectorySize returns the size in kibibytes of the object directory of a repository.
-  rpc GetObjectDirectorySize(GetObjectDirectorySizeRequest) returns (GetObjectDirectorySizeResponse) {
     option (op_type) = {
       op: ACCESSOR
     };
@@ -355,23 +242,6 @@ service RepositoryService {
   // repository's size. This RPC call is designed as a black-box such that
   // Gitaly has complete control of the on-disk state of repositories.
   rpc OptimizeRepository(OptimizeRepositoryRequest) returns (OptimizeRepositoryResponse) {
-    option (op_type)  = {
-      op: MAINTENANCE
-    };
-  }
-
-  // PruneUnreachableObjects will prune all objects which aren't reachable from
-  // the repository's current set of references. Because pruning can only
-  // happen for objects which aren't packed, you are required to first run
-  // OptimizeRepository to explode any unreachable objects into loose objects.
-  //
-  // Furthermore, this RPC call has a grace period of 30 minutes: any
-  // unreachable loose objects must not have been accessed or modified in the
-  // last 30 minutes. This is a hard requirement to avoid repository corruption.
-  //
-  // to make proper use of this RPC you thus need to call OptimizeRepository,
-  // wait 30 minutes, and then call PruneUnreachableObjects.
-  rpc PruneUnreachableObjects(PruneUnreachableObjectsRequest) returns (PruneUnreachableObjectsResponse) {
     option (op_type)  = {
       op: MAINTENANCE
     };
@@ -432,28 +302,6 @@ message RepositorySizeResponse {
   int64 size = 1;
 }
 
-message RepackIncrementalRequest {
-  Repository repository = 1 [(target_repository)=true];
-}
-
-message RepackIncrementalResponse {
-}
-
-message RepackFullRequest {
-  Repository repository = 1 [(target_repository)=true];
-  bool create_bitmap = 2;
-}
-
-message RepackFullResponse {
-}
-
-message MidxRepackRequest {
-  Repository repository = 1 [(target_repository)=true];
-}
-
-message MidxRepackResponse {
-}
-
 message GarbageCollectRequest {
   Repository repository = 1 [(target_repository)=true];
   bool create_bitmap = 2;
@@ -466,20 +314,6 @@ message GarbageCollectRequest {
 }
 
 message GarbageCollectResponse {}
-
-message WriteCommitGraphRequest {
-  enum SplitStrategy {
-    // SizeMultiple requires to use '--split --size-multiple=4' strategy to create/update commit graph.
-    // https://git-scm.com/docs/git-commit-graph#Documentation/git-commit-graph.txt-emwriteem
-    // It is a default, there is no need to explicitly set it in the request.
-    SizeMultiple = 0;
-  }
-  Repository repository = 1 [(target_repository)=true];
-  // SplitStrategy is a strategy used to create/update commit graph.
-  SplitStrategy splitStrategy = 2;
-}
-
-message WriteCommitGraphResponse {}
 
 message CleanupRequest {
   Repository repository = 1 [(target_repository)=true];
@@ -604,22 +438,6 @@ message FetchInternalResponse {
 
   reserved "tags_changed";
   reserved 1;
-}
-
-message SnapshotFetchRequest {
-
-  Repository repository = 1 [(target_repository)=true];
-
-  Repository source_repository = 2;
-
-  string prune_expire = 3;
-}
-
-message SnapshotFetchResponse {
-
-    int32 backtime = 1;
-
-    repeated int32 backtimes = 2;
 }
 
 // CreateRepositoryRequest is a request for the CreateRepository RPC.
@@ -851,35 +669,6 @@ message CreateBundleFromRefListResponse {
   bytes data = 1;
 }
 
-// GetConfigRequest is a request for the GetConfig RPC.
-message GetConfigRequest {
-  // repository is the repository from which the configuration should be read
-  // from.
-  Repository repository = 1 [(target_repository)=true];
-}
-
-// GetConfigResponse is a response for the GetConfig RPC.
-message GetConfigResponse {
-  // data contains contents of the gitconfig.
-  bytes data = 1;
-}
-
-message SetSvnUuidToConfigRequest {
-  Repository repository = 1 [(target_repository)=true];
-}
-
-message SetSvnUuidToConfigResponse {
-  string message = 1;
-}
-
-// RestoreCustomHooksRequest ...
-message RestoreCustomHooksRequest {
-  // repository ...
-  Repository repository = 1 [(target_repository)=true];
-  // data ...
-  bytes data = 2;
-}
-
 // SetCustomHooksRequest is a request for the SetCustomHooks RPC.
 message SetCustomHooksRequest {
   // repository is the repo to set the custom hooks in. The storage_name and relative_path
@@ -889,18 +678,8 @@ message SetCustomHooksRequest {
   bytes data = 2;
 }
 
-// RestoreCustomHooksResponse ...
-message RestoreCustomHooksResponse {
-}
-
 // SetCustomHooksResponse is a response for the SetCustomHooks RPC.
 message SetCustomHooksResponse {
-}
-
-// BackupCustomHooksRequest ...
-message BackupCustomHooksRequest {
-  // repository ...
-  Repository repository = 1 [(target_repository)=true];
 }
 
 // GetCustomHooksRequest is a request for the GetCustomHooks RPC.
@@ -910,67 +689,10 @@ message GetCustomHooksRequest {
   Repository repository = 1 [(target_repository)=true];
 }
 
-// BackupCustomHooksResponse ...
-message BackupCustomHooksResponse {
-  // data ...
-  bytes data = 1;
-}
-
 // GetCustomHooksResponse is a response for the GetCustomHooks RPC.
 message GetCustomHooksResponse {
   // data is the tarball containing the `custom_hooks` directory.
   bytes data = 1;
-}
-
-// CreateRepositoryFromBundleRequest is a request for the CreateRepositoryFromBundle RPC.
-message CreateRepositoryFromBundleRequest {
-  // repository is the repository to be created from the Git bundle. Repository should only be
-  // present in the first message of the stream.
-  Repository repository = 1 [(target_repository)=true];
-  // data contains bytes of the Git bundle file being streamed.
-  bytes data = 2;
-}
-
-// CreateRepositoryFromBundleResponse is a response for the CreateRepositoryFromBundle RPC.
-message CreateRepositoryFromBundleResponse {
-}
-
-// FindLicenseRequest asks to detect the license for the given repository.
-message FindLicenseRequest {
-  // repository is repository where to detect the license.
-  Repository repository = 1 [(target_repository)=true];
-}
-
-// FindLicenseResponse contains the result of detecting the license used in the repository.
-// If there is nothing that looks like a license file, the empty response is returned.
-// If there is something that looks like a license, but that license can't be found in the
-// list of known licenses, we return a pre-defined response with "Other" license.
-message FindLicenseResponse {
-  string key = 1;
-  string title = 2;
-  string spdx_id = 3;
-  string path = 4;
-
-  message License {
-    // license_short_name is the license unique SPDX identifier or a short name.
-    // It is always returned lower-cased.
-    string license_short_name = 1;
-    // license_name is the license full name.
-    string license_name = 2;
-    // license_url is a URL to the license on the internet.
-    string license_url = 3;
-    // license_path is a path to the file that contains the text of the license.
-    // When a LICENSE file is found containing the filename of another file,
-    // that filename will be returned, for example "mit.txt".
-    string license_path = 4;
-    // license_nickname is a shortened full name for better readability.
-    // It exists only for a small set of licenses and an empty value is returned in most cases.
-    string license_nickname = 5;
-    // license_confidence is the license confidence.
-    float license_confidence = 6;
-  }
-
-  repeated License licenses = 5;
 }
 
 // CalculateChecksumRequest is a request for the CalculateChecksum RPC.
@@ -984,38 +706,6 @@ message CalculateChecksumRequest {
 message CalculateChecksumResponse {
   // checksum is the checksum of the repo's references.
   string checksum = 1;
-}
-
-// GetSnapshotRequest is a request for the GetSnapshot RPC.
-message GetSnapshotRequest {
-  // repository is the repository to snapshot. The storage_name and relative_path
-  // attributes must be provided.
-  Repository repository = 1 [(target_repository)=true];
-}
-
-// GetSnapshotResponse is a response for the GetSnapshot RPC.
-message GetSnapshotResponse {
-  // data is the snapshot of the repo compressed as a TAR archive.
-  bytes data = 1;
-}
-
-// CreateRepositoryFromSnapshotRequest is a request for the CreateRepositoryFromSnapshot RPC.
-message CreateRepositoryFromSnapshotRequest {
-  // repository indicates where the new repo should be created. The storage_name and
-  // relative_path attributes must be provided.
-  Repository repository = 1 [(target_repository)=true];
-  // http_url is the full URL of the location of the snapshot TAR.
-  string http_url = 2;
-  // http_auth is the value of the Authorization header to send to http_url.
-  string http_auth = 3;
-  // HttpHost is the hostname of the remote snapshot. Use this when the
-  // URL hostname has already been resolved to an IP address to prevent DNS
-  // rebinding.
-  string http_host = 4;
-}
-
-// CreateRepositoryFromSnapshotResponse is a response for the CreateRepositoryFromSnapshot RPC.
-message CreateRepositoryFromSnapshotResponse {
 }
 
 // GetRawChangesRequest is a request for the GetRawChanges RPC.
@@ -1171,19 +861,6 @@ message Remote {
   reserved "name";
 }
 
-// GetObjectDirectorySizeRequest is a request for the GetObjectDirectorySize RPC.
-message GetObjectDirectorySizeRequest {
-  // repository is the repo to query. The storage_name and relative_path attributes
-  // must be provided.
-  Repository repository = 1 [(target_repository)=true];
-}
-
-// GetObjectDirectorySizeResponse is a response for the GetObjectDirectorySize RPC.
-message GetObjectDirectorySizeResponse {
-  // size is the object directory size in kibibytes.
-  int64 size = 1;
-}
-
 // RemoveRepositoryRequest is a request for the RemoveRepository RPC.
 message RemoveRepositoryRequest {
   // repository is the repo to remove. The storage_name and relative_path attributes
@@ -1223,19 +900,6 @@ message OptimizeRepositoryRequest {
 
 // OptimizeRepositoryResponse is a response for the OptimizeRepository RPC.
 message OptimizeRepositoryResponse {
-}
-
-// PruneUnreachableObjectsRequest is a request for the PruneUnreachableObjects
-// RPC call.
-message PruneUnreachableObjectsRequest {
-  // repository is the repo to prune. The storage_name and relative_path
-  // attributes must be provided.
-  Repository repository = 1 [(target_repository)=true];
-}
-
-// PruneUnreachableObjectsResponse is a response for the
-// PruneUnreachableObjects RPC call.
-message PruneUnreachableObjectsResponse {
 }
 
 // BackupRepositoryRequest is a request for the BackupRepository RPC.
