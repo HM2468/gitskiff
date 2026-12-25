@@ -3,8 +3,9 @@
 module Repos
   module PullRequests
     # Flat, oldest-first list of every comment on a pull request: conversation
-    # comments, inline diff comments and their replies. Other users' draft
-    # review comments are hidden, same as the Web conversation.
+    # comments, inline diff comments and their replies. A review is created
+    # submitted (there is no draft state), so the list hides nothing from
+    # anyone; current_user only stays in the signature for the callers.
     #
     # Usage:
     #   comments = Repos::PullRequests::CommentListService.new(pull_request, current_user).call
@@ -15,10 +16,7 @@ module Repos
       end
 
       def call
-        scope = Comment.where(target: @pull_request)
-        draft_ids = PrReview.draft_comment_ids(@pull_request, @current_user)
-        scope = scope.where.not(id: draft_ids) if draft_ids.any?
-        scope.includes(:author, diff_position: :resolved_user).fresh
+        Comment.where(target: @pull_request).includes(:author, diff_position: :resolved_user).fresh
       end
     end
   end

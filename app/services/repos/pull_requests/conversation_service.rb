@@ -38,8 +38,6 @@ module Repos
         @repo         = pull_request.repo
         @view_context = view_context
         @team         = @repo&.team
-
-        @draft_review_comment_ids = PrReview.draft_comment_ids(pull_request, current_user)
       end
 
       # Diff-position threads (always in full) + the most recent `limit`
@@ -78,14 +76,13 @@ module Repos
 
       private
 
-      # Notes, operate logs and submitted reviews. A review's summary is a
-      # regular comment with its own conversation row; it is shown inside the
-      # review entry, so that row is left out here (draft reviews too).
+      # Notes, operate logs and reviews. A review's summary is a regular
+      # comment with its own conversation row; it is shown inside the review
+      # entry, so that row is left out here.
       def visible_conversations
         reviews = @pull_request.pr_reviews
         hidden = @pull_request.conversations
                               .where(resource_object_type: 'Comment', resource_object_id: reviews.where.not(root_comment_id: nil).select(:root_comment_id))
-                              .or(@pull_request.conversations.where(resource_object_type: 'PrReview', resource_object_id: reviews.state_draft.select(:id)))
         @pull_request.conversations.where(resource_object_type: %w[Comment OperateLog PrReview]).where.not(id: hidden.select(:id))
       end
 
@@ -97,10 +94,9 @@ module Repos
           diff_position = diff_positions_by_id[conversation.resource_object_id]
           next if diff_position.nil?
 
-          # Comments attached to a PrReview (pr_review_id present: pending
-          # inline comments, not written yet) belong to their review, not to
-          # the plain diff-position rendering.
-          visible_comments = diff_position.comments.reject { |c| c.for_pr_review? || @draft_review_comment_ids.include?(c.id) }
+          # Comments attached to a PrReview (pr_review_id present) belong to
+          # their review, not to the plain diff-position rendering.
+          visible_comments = diff_position.comments.reject(&:for_pr_review?)
           root_comments = pr_root_comments(visible_comments)
           next if root_comments.empty?
 
@@ -124,11 +120,10 @@ module Repos
           case conversation.resource_object_type
           when 'Comment'
             root, replies = comments_by_id[conversation.resource_object_id]
-            next if root.nil? || @draft_review_comment_ids.include?(root.id)
+            next if root.nil?
 
             entry = as_pr_conversion_comment(root)
-            entry[:descendants] = replies.reject { |c| @draft_review_comment_ids.include?(c.id) }
-                                          .map { |c| as_pr_conversion_comment(c) }
+            entry[:descendants] = replies.map { |c| as_pr_conversion_comment(c) }
             entry
           when 'OperateLog'
             log = operate_logs_by_id[conversation.resource_object_id]
