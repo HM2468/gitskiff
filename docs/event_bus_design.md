@@ -130,7 +130,7 @@ Rows left `pending` by an earlier failed fan-out are re-dispatched when the job 
 
 ### Listeners
 
-`EventBus::Listeners::JOBS` (`lib/event_bus/listeners.rb`) maps event keys to domain jobs that get the `NotifyEvent` id after the publishing transaction commits. They are consumers of the same domain event next to Fanout, not channels: nothing they do reaches inboxes, mail, webhooks or IM, and they never need recipients or presenters. Every listed key must be declared in the Registry (checked by `test/integration/cicd/trigger_test.rb`); each job sets `enqueue_after_transaction_commit = true`. Current listener: `Cicd::TriggerJob` on `pull_request.created`, `pull_request.reopened`, `pull_request.push_code` and `repo.push_code` (CI/CD triggers, `docs/cicd_design.md` 7.1). The three pull request events carry `metadata.head_sha`, the commit the event was published for.
+`EventBus::Listeners::JOBS` (`lib/event_bus/listeners.rb`) maps event keys to domain jobs that get the `NotifyEvent` id after the publishing transaction commits. They are consumers of the same domain event next to Fanout, not channels: nothing they do reaches inboxes, mail, webhooks or IM, and they never need recipients or presenters. Every listed key must be declared in the Registry (checked by `test/integration/cicd/trigger_test.rb`); each job sets `enqueue_after_transaction_commit = true`. Current listeners: `Cicd::TriggerJob` on `pull_request.created`, `pull_request.reopened`, `pull_request.push_code` and `repo.push_code` (CI/CD triggers, `docs/cicd_design.md` 7.1); `Git::MarkRepoChangedJob` on `repo.push_code` and `repo.push_tag` (the repository backup schedule, `RepoBackup#changed_at`, [repository_ha.md](repository_ha.md)). The three pull request events carry `metadata.head_sha`, the commit the event was published for.
 
 ### Registry
 
@@ -154,7 +154,7 @@ define 'system', subject_class: nil, serializer: 'SystemSerializer', locked: %w[
 - Per event: `category`, `i18n_key` (`event_bus.events.<key>`), `subject_class`, `resolver`, `serializer`, `default_channels`, `available_channels` (= channels ∪ optional), `locked_channels`, `user_configurable`, `user_subscribable`, `preference_key`, `integrations`.
 - Queries: `fetch!` / `fetch`, `preference_key`, `label`, `category_label`, `locked?`, `user_channels_for`, `user_configurable_keys`, `user_subscribable_keys`, `all_webhook_keys`, `grouped_for_ui(kind:)`, `USER_CHANNELS` (`database email`).
 
-### Event catalog (46 events)
+### Event catalog (47 events)
 
 D = inbox, E = email, W = webhook; `E?` optional, `E🔒` locked; "−actor" = the actor is excluded.
 
@@ -176,7 +176,7 @@ D = inbox, E = email, W = webhook; `E?` optional, `E🔒` locked; "−actor" = t
 | | `push_code`, `push_tag`, `comment` | W | – |
 | sprint | `created`, `started`, `finished` | W | – |
 | team | `member_added`, `member_removed`, `member_changed`, `member_role_changed` | D E | the affected member |
-| system | `ssh_key_added`, `namespace_path_changed`, `team_created`, `team_destroyed`, `email_binding`, `access_token_created`, `oauth_app_authorized`, `user_password_reset`, `repo_moved` | E🔒 | the account (team events: owners); actor **not** excluded. `email_binding` mails `metadata['email_addresses']` instead of the account address: the new address gets the confirmation link, bound / unbound notices go to that address and the account's security one. `ssh_key_added`, `access_token_created`, `oauth_app_authorized` and `user_password_reset` are `security: true` |
+| system | `ssh_key_added`, `namespace_path_changed`, `team_created`, `team_destroyed`, `email_binding`, `access_token_created`, `oauth_app_authorized`, `user_password_reset`, `repo_moved`, `repo_backup_verify_failed` | E🔒 | the account (team events: owners; `repo_backup_verify_failed`: the super admins, from the weekly backup restore drill); actor **not** excluded. `email_binding` mails `metadata['email_addresses']` instead of the account address: the new address gets the confirmation link, bound / unbound notices go to that address and the account's security one. `ssh_key_added`, `access_token_created`, `oauth_app_authorized` and `user_password_reset` are `security: true` |
 
 Rules when adding an event: register it in the Registry, add a publish call (inside the business transaction is fine), a resolver in `lib/event_bus/recipients/` if it has user channels, and `event_bus.events.<key>` in both `app.en.yml` and `app.zh-CN.yml` (`kb_notifications.*.yml` for the knowledge-base events — `config/i18n-tasks.yml` routes each key family to its file). Every registered key must have a publisher and vice versa.
 

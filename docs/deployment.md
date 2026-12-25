@@ -246,6 +246,26 @@ against: [repository_ha.md](repository_ha.md).
   data](#persistent-data)), and rehearse a restore onto a second host. The
   restore target is a warm standby: point the stack at it and start it when
   the primary host is lost (the recovery point is the last backup).
+- **Per-repository backups: gitaly server-side backups.** Set
+  `repository_backup.url` / `access_key` in `config.yml` and
+  `GITALY_BACKUP_SECRET_KEY` in `.env` to a bucket on another machine or
+  cloud storage, then switch on *Admin > System settings > Repository backup*
+  and set its `time_zone` to the server's local zone. Backups run only in the
+  nightly window (01:00–06:00 local time by default) and only for
+  repositories pushed to since their last backup: the full-backup day
+  (Sunday) takes full backups and keeps only that chain, the other days take
+  increments. Run `bin/rails gitaly:backup:mark_all` once when enabling them
+  on an existing instance, so the first night takes a full backup of every
+  repository. Never put an expiry rule on the bucket: deleting single files
+  breaks a chain. These backups hold Git data only (refs, objects, HEAD,
+  custom hooks) and complement the snapshot above; restore one repository
+  with `bin/rails gitaly:restore[namespace/repo]`, all with
+  `bin/rails gitaly:restore`. After a disaster: restore PostgreSQL,
+  `secrets/` and the object storage first, start gitaly on an empty
+  repositories volume with the same `repository_backup.url`, then run
+  `bin/rails gitaly:restore`. Repositories and the database are not taken
+  at the same moment: take the nightly database dump after the backup
+  window.
 - **Capacity: add shards.** Start a new `gitaly-<n>` container with its own
   repositories volume, `GITALY_STORAGE_NAME` = its hostname and its own entry
   in `config.yml` (copy the `gitaly-1` one). Add it to the
