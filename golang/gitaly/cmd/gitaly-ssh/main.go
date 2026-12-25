@@ -8,10 +8,10 @@ import (
 	"strconv"
 	"strings"
 
-	"gitlab.com/gitlab-org/labkit/tracing"
 	gitalyauth "gitskiff.dev/gitaly/v15/auth"
 	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"gitskiff.dev/gitaly/v15/internal/grpc/sidechannel"
+	"gitskiff.dev/gitaly/v15/internal/helper/env"
 	"gitskiff.dev/gitaly/v15/internal/log"
 	"google.golang.org/grpc"
 )
@@ -85,12 +85,7 @@ func main() {
 }
 
 func (cmd gitalySSHCommand) run(logger log.Logger) (_ int, returnedErr error) {
-	// Configure distributed tracing
-	closer := tracing.Initialize(tracing.WithServiceName("gitaly-ssh"))
-	defer closer.Close()
-
-	ctx, finished := tracing.ExtractFromEnv(context.Background())
-	defer finished()
+	ctx := env.ContextWithCorrelationFromEnv(context.Background())
 
 	if cmd.featureFlags != "" {
 		for _, flagPair := range strings.Split(cmd.featureFlags, ",") {

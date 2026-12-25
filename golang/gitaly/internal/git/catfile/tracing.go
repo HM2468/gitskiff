@@ -1,33 +1,23 @@
 package catfile
 
 import (
-	"context"
 	"sync"
 
-	"github.com/opentracing/opentracing-go"
 	"github.com/prometheus/client_golang/prometheus"
 )
 
 type trace struct {
-	span    opentracing.Span
 	counter *prometheus.CounterVec
 
 	requestsLock sync.Mutex
 	requests     map[string]int
 }
 
-// startTrace starts a new tracing span and updates metrics according to how many requests have been
-// done during that trace. The caller must call `finish()` on the resulting after it's deemed to be
+// startTrace starts counting the requests of one reader session and updates metrics with the counts
+// once the session is done. The caller must call `finish()` on the resulting after it's deemed to be
 // done such that metrics get recorded correctly.
-func startTrace(
-	ctx context.Context,
-	counter *prometheus.CounterVec,
-	methodName string,
-) *trace {
-	span, _ := opentracing.StartSpanFromContext(ctx, methodName)
-
+func startTrace(counter *prometheus.CounterVec) *trace {
 	trace := &trace{
-		span:    span,
 		counter: counter,
 		requests: map[string]int{
 			"blob":   0,
@@ -56,11 +46,9 @@ func (t *trace) finish() {
 			continue
 		}
 
-		t.span.SetTag(requestType, requestCount)
 		if t.counter != nil {
 			t.counter.WithLabelValues(requestType).Add(float64(requestCount))
 		}
 	}
 
-	t.span.Finish()
 }

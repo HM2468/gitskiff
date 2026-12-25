@@ -8,7 +8,6 @@ import (
 	"os"
 	"sync/atomic"
 
-	"github.com/opentracing/opentracing-go"
 	"github.com/prometheus/client_golang/prometheus"
 	"gitskiff.dev/gitaly/v15/internal/command"
 	"gitskiff.dev/gitaly/v15/internal/git"
@@ -62,8 +61,6 @@ func newObjectReader(
 	repo gitcmd.RepositoryExecutor,
 	counter *prometheus.CounterVec,
 ) (*objectReader, error) {
-	span, ctx := opentracing.StartSpanFromContext(ctx, "catfile.ObjectReader")
-
 	batchCmd, err := repo.Exec(ctx,
 		gitcmd.Command{
 			Name: "cat-file",
@@ -93,7 +90,6 @@ func newObjectReader(
 	go func() {
 		<-ctx.Done()
 		objectReader.close()
-		span.Finish()
 	}()
 
 	return objectReader, nil
@@ -115,12 +111,12 @@ func (o *objectReader) isDirty() bool {
 	return o.queue.isDirty()
 }
 
-func (o *objectReader) objectQueue(ctx context.Context, tracedMethod string) (*requestQueue, func(), error) {
+func (o *objectReader) objectQueue(ctx context.Context) (*requestQueue, func(), error) {
 	if !atomic.CompareAndSwapInt32(&o.queueInUse, 0, 1) {
 		return nil, nil, fmt.Errorf("object queue already in use")
 	}
 
-	trace := startTrace(ctx, o.counter, tracedMethod)
+	trace := startTrace(o.counter)
 	o.queue.trace = trace
 
 	return &o.queue, func() {
@@ -130,7 +126,7 @@ func (o *objectReader) objectQueue(ctx context.Context, tracedMethod string) (*r
 }
 
 func (o *objectReader) Object(ctx context.Context, revision git.Revision) (*Object, error) {
-	queue, finish, err := o.objectQueue(ctx, "catfile.Object")
+	queue, finish, err := o.objectQueue(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -153,7 +149,7 @@ func (o *objectReader) Object(ctx context.Context, revision git.Revision) (*Obje
 }
 
 func (o *objectReader) ObjectQueue(ctx context.Context) (ObjectQueue, func(), error) {
-	queue, finish, err := o.objectQueue(ctx, "catfile.ObjectQueue")
+	queue, finish, err := o.objectQueue(ctx)
 	if err != nil {
 		return nil, nil, err
 	}

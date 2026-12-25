@@ -93,7 +93,7 @@ Key `Cfg` struct fields:
 
 ### Interceptor Chain Order (important)
 
-Auth → Per-RPC concurrency limiters → OpenTracing → Maintenance guard → Cache invalidator → Panic handler
+Auth → Per-RPC concurrency limiters → Maintenance guard → Cache invalidator → Panic handler
 
 ### Protobuf Annotations
 

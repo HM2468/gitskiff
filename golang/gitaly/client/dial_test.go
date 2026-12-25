@@ -11,14 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/opentracing/opentracing-go"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/uber/jaeger-client-go"
 	"gitlab.com/gitlab-org/labkit/correlation"
 	grpccorrelation "gitlab.com/gitlab-org/labkit/correlation/grpc"
-	grpctracing "gitlab.com/gitlab-org/labkit/tracing/grpc"
 	gitalyauth "gitskiff.dev/gitaly/v15/auth"
 	proxytestdata "gitskiff.dev/gitaly/v15/internal/grpc/proxy/testdata"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
@@ -344,171 +341,6 @@ func TestDial_Correlation(t *testing.T) {
 
 		_, err = stream.Recv()
 		require.NoError(t, err)
-	})
-}
-
-func TestDial_Tracing(t *testing.T) {
-	serverSocketPath := testhelper.GetTemporaryGitalySocketFileName(t)
-
-	listener, err := net.Listen("unix", serverSocketPath)
-	require.NoError(t, err)
-
-	clientSendClosed := make(chan struct{})
-
-	// This is our test service. All it does is to create additional spans
-	// which should in the end be visible when collecting all registered
-	// spans.
-	grpcServer := grpc.NewServer(
-		grpc.UnaryInterceptor(grpctracing.UnaryServerTracingInterceptor()),
-		grpc.StreamInterceptor(grpctracing.StreamServerTracingInterceptor()),
-	)
-	svc := &testSvc{
-		PingMethod: func(ctx context.Context, r *proxytestdata.PingRequest) (*proxytestdata.PingResponse, error) {
-			span, _ := opentracing.StartSpanFromContext(ctx, "nested-span")
-			defer span.Finish()
-			span.LogKV("was", "called")
-			return &proxytestdata.PingResponse{}, nil
-		},
-		PingStreamMethod: func(stream proxytestdata.TestService_PingStreamServer) error {
-			// synchronize the client has returned from CloseSend as the client span finishing
-			// races with sending the stream close to the server
-			select {
-			case <-clientSendClosed:
-			case <-stream.Context().Done():
-				return stream.Context().Err()
-			}
-
-			span, _ := opentracing.StartSpanFromContext(stream.Context(), "nested-span")
-			defer span.Finish()
-			span.LogKV("was", "called")
-			return nil
-		},
-	}
-	proxytestdata.RegisterTestServiceServer(grpcServer, svc)
-
-	go func() { require.NoError(t, grpcServer.Serve(listener)) }()
-	defer grpcServer.Stop()
-	ctx := testhelper.Context(t)
-
-	t.Run("unary", func(t *testing.T) {
-		reporter := jaeger.NewInMemoryReporter()
-		tracer, tracerCloser := jaeger.NewTracer("", jaeger.NewConstSampler(true), reporter)
-		defer tracerCloser.Close()
-
-		defer func(old opentracing.Tracer) { opentracing.SetGlobalTracer(old) }(opentracing.GlobalTracer())
-		opentracing.SetGlobalTracer(tracer)
-
-		// This needs to be run after setting up the global tracer as it will cause us to
-		// create the span when executing the RPC call further down below.
-		cc, err := DialContext(ctx, "unix://"+serverSocketPath, nil)
-		require.NoError(t, err)
-		defer cc.Close()
-
-		// We set up a "main" span here, which is going to be what the
-		// other spans inherit from. In order to check whether baggage
-		// works correctly, we also set up a "stub" baggage item which
-		// should be inherited to child contexts.
-		span := tracer.StartSpan("unary-check")
-		span = span.SetBaggageItem("service", "stub")
-		ctx := opentracing.ContextWithSpan(ctx, span)
-
-		// We're now invoking the unary RPC with the span injected into
-		// the context. This should create a span that's nested into
-		// the "stream-check" span.
-		_, err = proxytestdata.NewTestServiceClient(cc).Ping(ctx, &proxytestdata.PingRequest{})
-		require.NoError(t, err)
-
-		span.Finish()
-
-		spans := reporter.GetSpans()
-		require.Len(t, spans, 3)
-
-		for i, expectedSpan := range []struct {
-			baggage   string
-			operation string
-		}{
-			// This is the first span we expect, which is the
-			// "health" span which we've manually created inside of
-			// PingMethod.
-			{baggage: "", operation: "nested-span"},
-			// This span is the RPC call to TestService/Ping. It
-			// inherits the "unary-check" we set up and thus has
-			// baggage.
-			{baggage: "stub", operation: "/mwitkow.testproto.TestService/Ping"},
-			// And this finally is the outermost span which we
-			// manually set up before the RPC call.
-			{baggage: "stub", operation: "unary-check"},
-		} {
-			assert.IsType(t, spans[i], &jaeger.Span{})
-			span := spans[i].(*jaeger.Span)
-
-			assert.Equal(t, expectedSpan.baggage, span.BaggageItem("service"), "wrong baggage item for span %d", i)
-			assert.Equal(t, expectedSpan.operation, span.OperationName(), "wrong operation name for span %d", i)
-		}
-	})
-
-	t.Run("stream", func(t *testing.T) {
-		reporter := jaeger.NewInMemoryReporter()
-		tracer, tracerCloser := jaeger.NewTracer("", jaeger.NewConstSampler(true), reporter)
-		defer tracerCloser.Close()
-
-		defer func(old opentracing.Tracer) { opentracing.SetGlobalTracer(old) }(opentracing.GlobalTracer())
-		opentracing.SetGlobalTracer(tracer)
-
-		// This needs to be run after setting up the global tracer as it will cause us to
-		// create the span when executing the RPC call further down below.
-		cc, err := DialContext(ctx, "unix://"+serverSocketPath, nil)
-		require.NoError(t, err)
-		defer cc.Close()
-
-		// We set up a "main" span here, which is going to be what the other spans inherit
-		// from. In order to check whether baggage works correctly, we also set up a "stub"
-		// baggage item which should be inherited to child contexts.
-		span := tracer.StartSpan("stream-check")
-		span = span.SetBaggageItem("service", "stub")
-		ctx := opentracing.ContextWithSpan(ctx, span)
-
-		// We're now invoking the streaming RPC with the span injected into the context.
-		// This should create a span that's nested into the "stream-check" span.
-		stream, err := proxytestdata.NewTestServiceClient(cc).PingStream(ctx)
-		require.NoError(t, err)
-		require.NoError(t, stream.CloseSend())
-		close(clientSendClosed)
-
-		// wait for the server to finish its spans and close the stream
-		resp, err := stream.Recv()
-		require.Equal(t, err, io.EOF)
-		require.Nil(t, resp)
-
-		span.Finish()
-
-		spans := reporter.GetSpans()
-		require.Len(t, spans, 3)
-
-		for i, expectedSpan := range []struct {
-			baggage   string
-			operation string
-		}{
-			// This span is the RPC call to TestService/Ping.
-			{baggage: "stub", operation: "/mwitkow.testproto.TestService/PingStream"},
-			// This is the second span we expect, which is the "nested-span" span which
-			// we've manually created inside of PingMethod. This is different than for
-			// unary RPCs: given that one can send multiple messages to the RPC, we may
-			// see multiple such "nested-span"s being created. And the PingStream span
-			// will only be finalized last.
-			{baggage: "", operation: "nested-span"},
-			// And this finally is the outermost span which we
-			// manually set up before the RPC call.
-			{baggage: "stub", operation: "stream-check"},
-		} {
-			if !assert.IsType(t, spans[i], &jaeger.Span{}) {
-				continue
-			}
-
-			span := spans[i].(*jaeger.Span)
-			assert.Equal(t, expectedSpan.baggage, span.BaggageItem("service"), "wrong baggage item for span %d", i)
-			assert.Equal(t, expectedSpan.operation, span.OperationName(), "wrong operation name for span %d", i)
-		}
 	})
 }
 

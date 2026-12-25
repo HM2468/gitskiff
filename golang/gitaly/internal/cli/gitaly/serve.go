@@ -11,7 +11,6 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/urfave/cli/v2"
 	"gitlab.com/gitlab-org/labkit/monitoring"
-	labkittracing "gitlab.com/gitlab-org/labkit/tracing"
 	"gitskiff.dev/gitaly/v15/internal/backup"
 	"gitskiff.dev/gitaly/v15/internal/bootstrap"
 	"gitskiff.dev/gitaly/v15/internal/bootstrap/starter"
@@ -123,7 +122,6 @@ func configure(configPath string) (config.Cfg, log.Logger, error) {
 
 	sentry.ConfigureSentry(logger, version.GetVersion(), sentry.Config(cfg.Logging.Sentry))
 	cfg.Prometheus.Configure(logger)
-	labkittracing.Initialize(labkittracing.WithServiceName("gitaly"))
 
 	return cfg, logger, nil
 }

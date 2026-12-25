@@ -11,10 +11,10 @@ import (
 
 	"github.com/git-lfs/git-lfs/v3/lfs"
 	"gitlab.com/gitlab-org/labkit/log"
-	"gitlab.com/gitlab-org/labkit/tracing"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config/prometheus"
 	"gitskiff.dev/gitaly/v15/internal/gitlab"
+	"gitskiff.dev/gitaly/v15/internal/helper/env"
 	gitalylog "gitskiff.dev/gitaly/v15/internal/log"
 )
 
@@ -38,11 +38,8 @@ func initLogging(p configProvider) (io.Closer, error) {
 }
 
 func smudge(to io.Writer, from io.Reader, cfgProvider configProvider) error {
-	// Since the environment is sanitized at the moment, we're only
-	// using this to extract the correlation ID. The finished() call
-	// to clean up the tracing will be a NOP here.
-	ctx, finished := tracing.ExtractFromEnv(context.Background())
-	defer finished()
+	// The correlation ID ties the filter's logs to the RPC that spawned git.
+	ctx := env.ContextWithCorrelationFromEnv(context.Background())
 
 	output, err := handleSmudge(ctx, to, from, cfgProvider)
 	if err != nil {

@@ -15,13 +15,12 @@ import (
 
 	"github.com/grpc-ecosystem/go-grpc-middleware/logging/logrus/ctxlogrus"
 	grpcmwtags "github.com/grpc-ecosystem/go-grpc-middleware/tags"
-	"github.com/opentracing/opentracing-go"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/sirupsen/logrus"
-	labkittracing "gitlab.com/gitlab-org/labkit/tracing"
 	"gitskiff.dev/gitaly/v15/internal/command/commandcounter"
 	"gitskiff.dev/gitaly/v15/internal/featureflag"
+	"gitskiff.dev/gitaly/v15/internal/helper/env"
 	"gitskiff.dev/gitaly/v15/internal/log"
 )
 
@@ -114,10 +113,6 @@ var (
 		"ENABLE_PUSH_CHECKS",
 		"GIT_QUARANTINE_PATH",
 	}
-
-	// envInjector is responsible for injecting environment variables required for tracing into
-	// the child process.
-	envInjector = labkittracing.NewEnvInjector()
 )
 
 const (
@@ -145,8 +140,6 @@ type Command struct {
 	waitOnce        sync.Once
 	teardownOnce    sync.Once
 	processExitedCh chan struct{}
-
-	span opentracing.Span
 
 	metricsCmd    string
 	metricsSubCmd string
@@ -248,12 +241,6 @@ func New(ctx context.Context, logger log.Logger, nameAndArgs []string, opts ...O
 		opt(&cfg)
 	}
 
-	span, ctx := opentracing.StartSpanFromContext(
-		ctx,
-		nameAndArgs[0],
-		opentracing.Tag{Key: "args", Value: strings.Join(nameAndArgs[1:], " ")},
-	)
-
 	putToken, err := getSpawnToken(ctx)
 	if err != nil {
 		return nil, err
@@ -276,7 +263,6 @@ func New(ctx context.Context, logger log.Logger, nameAndArgs []string, opts ...O
 		cmd:             cmd,
 		startTime:       time.Now(),
 		context:         ctx,
-		span:            span,
 		cmdGitVersion:   cfg.gitVersion,
 		processExitedCh: make(chan struct{}),
 	}
@@ -287,8 +273,8 @@ func New(ctx context.Context, logger log.Logger, nameAndArgs []string, opts ...O
 	cmd.Env = AllowedEnvironment(os.Environ())
 	// Append environment variables explicitly requested by the caller.
 	cmd.Env = append(cmd.Env, cfg.environment...)
-	// And finally inject environment variables required for tracing into the command.
-	cmd.Env = envInjector(ctx, cmd.Env)
+	// And finally pass the correlation ID on, so the command's own logs can be tied to the RPC.
+	cmd.Env = env.AppendCorrelationID(ctx, cmd.Env)
 
 	// Start the command in its own process group (nice for signalling)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
@@ -547,23 +533,6 @@ func (c *Command) logProcessComplete() {
 		}
 	}
 
-	c.span.LogKV(
-		"pid", cmd.ProcessState.Pid(),
-		"exit_code", exitCode,
-		"system_time_ms", int(systemTime.Seconds()*1000),
-		"user_time_ms", int(userTime.Seconds()*1000),
-		"real_time_ms", int(realTime.Seconds()*1000),
-	)
-	if ok {
-		c.span.LogKV(
-			"maxrss", rusage.Maxrss,
-			"inblock", rusage.Inblock,
-			"oublock", rusage.Oublock,
-			"minflt", rusage.Minflt,
-			"majflt", rusage.Majflt,
-		)
-	}
-	c.span.Finish()
 }
 
 func methodFromContext(ctx context.Context) (service string, method string) {

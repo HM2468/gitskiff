@@ -8,7 +8,6 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/opentracing/opentracing-go"
 	"github.com/prometheus/client_golang/prometheus"
 	"gitskiff.dev/gitaly/v15/internal/command"
 	"gitskiff.dev/gitaly/v15/internal/git"
@@ -164,8 +163,6 @@ func newObjectInfoReader(
 	repo gitcmd.RepositoryExecutor,
 	counter *prometheus.CounterVec,
 ) (*objectInfoReader, error) {
-	span, ctx := opentracing.StartSpanFromContext(ctx, "catfile.ObjectInfoReader")
-
 	batchCmd, err := repo.Exec(ctx,
 		gitcmd.Command{
 			Name: "cat-file",
@@ -195,7 +192,6 @@ func newObjectInfoReader(
 		<-ctx.Done()
 		// This is crucial to prevent leaking file descriptors.
 		objectInfoReader.close()
-		span.Finish()
 	}()
 
 	return objectInfoReader, nil
@@ -217,12 +213,12 @@ func (o *objectInfoReader) isDirty() bool {
 	return o.queue.isDirty()
 }
 
-func (o *objectInfoReader) infoQueue(ctx context.Context, tracedMethod string) (*requestQueue, func(), error) {
+func (o *objectInfoReader) infoQueue(ctx context.Context) (*requestQueue, func(), error) {
 	if !atomic.CompareAndSwapInt32(&o.queueInUse, 0, 1) {
 		return nil, nil, fmt.Errorf("object info queue already in use")
 	}
 
-	trace := startTrace(ctx, o.counter, tracedMethod)
+	trace := startTrace(o.counter)
 	o.queue.trace = trace
 
 	return &o.queue, func() {
@@ -232,7 +228,7 @@ func (o *objectInfoReader) infoQueue(ctx context.Context, tracedMethod string) (
 }
 
 func (o *objectInfoReader) Info(ctx context.Context, revision git.Revision) (*ObjectInfo, error) {
-	queue, cleanup, err := o.infoQueue(ctx, "catfile.Info")
+	queue, cleanup, err := o.infoQueue(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -255,7 +251,7 @@ func (o *objectInfoReader) Info(ctx context.Context, revision git.Revision) (*Ob
 }
 
 func (o *objectInfoReader) InfoQueue(ctx context.Context) (ObjectInfoQueue, func(), error) {
-	queue, cleanup, err := o.infoQueue(ctx, "catfile.InfoQueue")
+	queue, cleanup, err := o.infoQueue(ctx)
 	if err != nil {
 		return nil, nil, err
 	}

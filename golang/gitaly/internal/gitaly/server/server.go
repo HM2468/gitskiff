@@ -11,7 +11,6 @@ import (
 	grpcprometheus "github.com/grpc-ecosystem/go-grpc-prometheus"
 	log "github.com/sirupsen/logrus"
 	grpccorrelation "gitlab.com/gitlab-org/labkit/correlation/grpc"
-	grpctracing "gitlab.com/gitlab-org/labkit/tracing/grpc"
 	diskcache "gitskiff.dev/gitaly/v15/internal/cache"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/server/auth"
@@ -136,7 +135,6 @@ func New(
 	}
 
 	streamServerInterceptors = append(streamServerInterceptors,
-		grpctracing.StreamServerTracingInterceptor(),
 		maintenancehandler.StreamInterceptor(protoregistry.GitalyProtoPreregistered),
 		cache.StreamInvalidator(cacheInvalidator, protoregistry.GitalyProtoPreregistered),
 		// Panic handler should remain last so that application panics will be

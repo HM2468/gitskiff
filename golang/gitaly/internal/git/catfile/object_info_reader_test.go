@@ -191,7 +191,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
@@ -207,7 +207,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
@@ -228,7 +228,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
@@ -247,7 +247,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
@@ -259,7 +259,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
@@ -278,7 +278,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
@@ -298,7 +298,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
@@ -312,7 +312,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
@@ -327,7 +327,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
@@ -350,17 +350,17 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		_, cleanup, err := reader.infoQueue(ctx, "trace")
+		_, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
-		_, _, err = reader.infoQueue(ctx, "trace")
+		_, _, err = reader.infoQueue(ctx)
 		require.Equal(t, errors.New("object info queue already in use"), err)
 
 		// After calling cleanup we should be able to create an object queue again.
 		cleanup()
 
-		_, cleanup, err = reader.infoQueue(ctx, "trace")
+		_, cleanup, err = reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 	})
@@ -369,7 +369,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
@@ -395,7 +395,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 
@@ -411,7 +411,7 @@ func TestObjectInfoReader_queue(t *testing.T) {
 		reader, err := newObjectInfoReader(ctx, newRepoExecutor(t, cfg, repoProto), nil)
 		require.NoError(t, err)
 
-		queue, cleanup, err := reader.infoQueue(ctx, "trace")
+		queue, cleanup, err := reader.infoQueue(ctx)
 		require.NoError(t, err)
 		defer cleanup()
 

@@ -51,7 +51,7 @@ type requestQueue struct {
 	currentObject     *Object
 	currentObjectLock sync.Mutex
 
-	// trace is the current tracing span.
+	// trace counts the requests of the current reader session.
 	trace *trace
 }
 

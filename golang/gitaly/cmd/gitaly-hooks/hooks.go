@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 
-	labkittracing "gitlab.com/gitlab-org/labkit/tracing"
 	gitalyauth "gitskiff.dev/gitaly/v15/auth"
 	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
@@ -63,11 +62,8 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	// Since the environment is sanitized at the moment, we're only
-	// using this to extract the correlation ID. The finished() call
-	// to clean up the tracing will be a NOP here.
-	ctx, finished := labkittracing.ExtractFromEnv(ctx)
-	defer finished()
+	// The correlation ID ties the hook's logs to the RPC that spawned it.
+	ctx = env.ContextWithCorrelationFromEnv(ctx)
 
 	logger := gitalylog.NewHookLogger()
 

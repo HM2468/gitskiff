@@ -9,7 +9,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/opentracing/opentracing-go"
 	"github.com/prometheus/client_golang/prometheus"
 	"gitlab.com/gitlab-org/labkit/correlation"
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
@@ -252,7 +251,6 @@ func (c *ProcessCache) getOrCreateProcess(
 		// We have to decorrelate the process from the current context given that it
 		// may potentially be reused across different RPC calls.
 		ctx = correlation.ContextWithCorrelation(ctx, "")
-		ctx = opentracing.ContextWithSpan(ctx, nil)
 	}
 
 	batch, err := create(ctx)
