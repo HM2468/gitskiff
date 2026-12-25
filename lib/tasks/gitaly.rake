@@ -138,7 +138,13 @@ namespace :gitaly do
       result = nil
       locked = RepoBackups::Lock.with(repo.id) do |lock|
         lock.renew!
-        result = GitalyClient::RepositoryService.new(repo.repository.raw_repository).restore_backup
+        # A skipped restore (no backup) removes the repository it was called
+        # for unless always_create is set: an existing repository keeps it and
+        # is never touched; a missing one (after a disaster) goes without it,
+        # so the missing backup is reported instead of "restored". The storage
+        # is asked directly: a cached exists? may predate a lost storage
+        raw = repo.repository.raw_repository
+        result = GitalyClient::RepositoryService.new(raw).restore_backup(always_create: raw.exists?)
       end
       puts "#{repo.path_with_namespace}: #{locked ? (result == :skipped ? 'no backup' : 'restored') : 'busy, skipped'}"
     rescue GRPC::BadStatus => e

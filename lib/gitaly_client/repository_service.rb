@@ -222,8 +222,9 @@ module GitalyClient
     # Server-side backups (gitaly's [backup] config). A repository's backups
     # live under its own path: the vanity repository is the repository
     # itself. A large repository's full backup takes long, hence the maximum
-    # timeout. Returns :skipped when there was nothing to back up (an empty
-    # repository), else the response.
+    # timeout. Returns :skipped when the repository does not exist on its
+    # storage (an empty repository is backed up like any other), else the
+    # response.
     def backup(backup_id:, incremental:)
       request = Gitaly::BackupRepositoryRequest.new(repository: @gitaly_repo, vanity_repository: @gitaly_repo,
                                                     backup_id:, incremental:)
@@ -236,7 +237,10 @@ module GitalyClient
 
     # Restores this repository from the latest backup of vanity (default:
     # this repository); a backup ID restores that one. Returns :skipped when
-    # there is no backup.
+    # there is no backup. On a skip gitaly removes this repository unless
+    # always_create is set — keep it on for a repository that exists; with it
+    # on, a missing backup of an existing repository is not reported (the
+    # call succeeds without restoring anything).
     def restore_backup(vanity: @gitaly_repo, backup_id: '', always_create: true)
       request = Gitaly::RestoreRepositoryRequest.new(repository: @gitaly_repo, vanity_repository: vanity,
                                                      backup_id:, always_create:)
@@ -308,8 +312,8 @@ module GitalyClient
 
     private
 
-    # The SkippedError detail of BackupRepository / RestoreRepository: nothing
-    # to back up, or no backup to restore
+    # The SkippedError detail of BackupRepository / RestoreRepository: no
+    # repository to back up, or no backup to restore
     def skipped_backup?(error)
       Array(error.to_rpc_status&.details).any? { |detail| detail.type_url.end_with?('.SkippedError') }
     end
