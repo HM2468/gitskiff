@@ -66,8 +66,13 @@ services:
     image: gitskiff/gitaly:dev
     environment:
       <<: *redis
+      # Repository backups into the dev MinIO (minio-setup creates the bucket)
+      GITALY_BACKUP_URL: "s3://gitskiff-gitaly-backups?endpoint=http://minio:9000&use_path_style=true"
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-gitskiff-dev-storage}
     depends_on:
       redis: { condition: service_healthy }
+      minio-setup: { condition: service_completed_successfully }
 
   git-gate:
     image: gitskiff/git-gate:dev

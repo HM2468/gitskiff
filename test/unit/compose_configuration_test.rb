@@ -98,6 +98,24 @@ class ComposeConfigurationTest < Minitest::Test
     end
   end
 
+  def test_dev_gitaly_backs_up_repositories_into_the_dev_minio
+    FileUtils.rm(File.join(@dir, 'config.yml'))
+    gitaly = config('dev').fetch('services').fetch('gitaly-1')
+    assert_equal 's3://gitskiff-gitaly-backups?endpoint=http://minio:9000&use_path_style=true',
+                 gitaly.dig('environment', 'GITALY_BACKUP_URL')
+    assert_equal 'minioadmin', gitaly.dig('environment', 'AWS_ACCESS_KEY_ID')
+    assert_equal 'fixture-storage', gitaly.dig('environment', 'AWS_SECRET_ACCESS_KEY')
+    assert_equal 'service_completed_successfully', gitaly.dig('depends_on', 'minio-setup', 'condition')
+  end
+
+  def test_prod_repository_backups_are_off_until_configured
+    @env['GITALY_BACKUP_SECRET_KEY'] = 'fixture-backup'
+    environment = config('prod').fetch('services').fetch('gitaly-1').fetch('environment')
+    assert_equal '', environment.fetch('GITALY_BACKUP_URL')
+    assert_equal '', environment.fetch('AWS_ACCESS_KEY_ID')
+    assert_equal 'fixture-backup', environment.fetch('AWS_SECRET_ACCESS_KEY')
+  end
+
   def test_gateway_image_carries_the_assets_of_the_same_version
     config = config('prod')
     services = config.fetch('services')

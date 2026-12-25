@@ -24,6 +24,14 @@ namespace :setup do
       puts "bucket ready (public):  #{buckets[key]}"
     end
 
+    # The bucket bin/dev's gitaly writes repository backups to. Development
+    # only: a deployment keeps its backups on another machine, never in the
+    # MinIO next to it (docker/config.example.yml repository_backup).
+    if Rails.env.development?
+      client.ensure_bucket('gitskiff-gitaly-backups')
+      puts 'bucket ready (private): gitskiff-gitaly-backups'
+    end
+
     puts 'Done.'
   end
 end

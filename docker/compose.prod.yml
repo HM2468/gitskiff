@@ -30,6 +30,7 @@ services:
     extends: { file: config.yml, service: gitaly-1 }
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      AWS_SECRET_ACCESS_KEY: ${GITALY_BACKUP_SECRET_KEY:-}
 
   git-gate:
     <<: *runtime

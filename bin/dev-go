@@ -139,6 +139,13 @@ run() {
       # their configs come from the image; the logs land where they always did.
       # Only the native Rails and Sidekiq dial the published port, through the
       # /etc/hosts entry of the storage name on loopback
+      # Repository backups go to the dev MinIO through the host gateway
+      # (bin/rails setup:minio creates the bucket); GITALY_BACKUP_URL in .env
+      # overrides the URL, an empty value disables backups
+      minio_port=${MINIO_ENDPOINT:-http://localhost:9000}
+      minio_port=${minio_port##*:}
+      if [[ ! $minio_port =~ ^[0-9]+$ ]]; then minio_port=9000; fi
+      backup_url=${GITALY_BACKUP_URL-s3://gitskiff-gitaly-backups?endpoint=http://$host_gateway:$minio_port&use_path_style=true}
       exec docker run --rm --name "$name" "${common[@]}" \
         --network-alias "$storage_name" -p 127.0.0.1:9999:9999 \
         -v "$repos:$repos" \
@@ -146,6 +153,8 @@ run() {
         -v "$log_dir/hooks:/opt/gitskiff/git-hook/logs" \
         -e GITALY_STORAGE_NAME="$storage_name" -e GITALY_STORAGE_PATH="$repos" \
         -e GITSKIFF_RAILS_URL="$rails_url" \
+        -e GITALY_BACKUP_URL="$backup_url" \
+        -e AWS_ACCESS_KEY_ID="${MINIO_ACCESS_KEY:-}" -e AWS_SECRET_ACCESS_KEY="${MINIO_SECRET_KEY:-}" \
         "$(image_of gitaly)" ;;
     git-gate)
       repos=$(abs "${GITSKIFF_REPOS_PATH:?set GITSKIFF_REPOS_PATH in .env}")

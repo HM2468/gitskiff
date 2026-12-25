@@ -85,3 +85,28 @@ level = "info"
 # same revision within max_age are served without re-running git archive.
 enabled = true
 max_age = "12h"
+
+# Server-side backups. The [backup] section itself is appended by the image
+# entrypoint when GITALY_BACKUP_URL is set (docker/gitaly/entrypoint.sh).
+# Rails runs one backup step per repository at a time under a per-repository
+# lock and bounds the parallelism per storage (repo_backup system settings);
+# these limits are the safety net: a second call for the same repository
+# queues behind the running one instead of racing it, and gives up after the
+# wait instead of piling up.
+[[concurrency]]
+rpc = "/gitaly.RepositoryService/BackupRepository"
+max_per_repo = 1
+max_queue_size = 10
+max_queue_wait = "10m"
+
+[[concurrency]]
+rpc = "/gitaly.RepositoryService/RestoreRepository"
+max_per_repo = 1
+max_queue_size = 10
+max_queue_wait = "10m"
+
+[[concurrency]]
+rpc = "/gitaly.RepositoryService/PruneRepositoryBackups"
+max_per_repo = 1
+max_queue_size = 10
+max_queue_wait = "10m"

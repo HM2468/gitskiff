@@ -8,7 +8,7 @@
 #
 # Not here:
 # - passwords: docker/.env (DB_PASSWORD, REDIS_PASSWORD, S3_SECRET_KEY,
-#   SMTP_PASSWORD), together with the compose-level settings (image version,
+#   SMTP_PASSWORD, GITALY_BACKUP_SECRET_KEY), together with the compose-level settings (image version,
 #   DATA_DIR, bundled services);
 # - internal secrets (internal API token, secret_key_base, encryption keys):
 #   generated into ${DATA_DIR}/secrets on first start, never configured;
@@ -75,6 +75,20 @@ x-config:
     public_endpoint: &s3_public_endpoint https://objects.example.com
     region: &s3_region us-east-1
     access_key: &s3_access_key replace-with-storage-access-key
+
+  repository_backup:
+    # Server-side repository backups (gitaly BackupRepository, scheduled by
+    # Rails under Admin > System settings > Repository backup). gocloud URL of
+    # a bucket on ANOTHER machine or cloud storage; empty disables them.
+    #   MinIO / S3-compatible: s3://<bucket>?endpoint=https://backup.example.com&use_path_style=true
+    #   AWS S3:                s3://<bucket>?region=<region>
+    # The endpoint needs its scheme. A storage that rejects the SDK's CRC32
+    # checksums also takes request_checksum_calculation=when_required. Never
+    # put an expiry (lifecycle) rule on this bucket: deleting single files
+    # breaks a backup chain; Gitskiff prunes old chains itself.
+    # GITALY_BACKUP_SECRET_KEY is in .env.
+    url: &backup_url ""
+    access_key: &backup_access_key ""
 
   mail:
     from: &mailer_from GitSkiff <no-reply@example.com>
@@ -156,6 +170,8 @@ services:
   gitaly-1:
     environment:
       <<: *redis_env
+      GITALY_BACKUP_URL: *backup_url
+      AWS_ACCESS_KEY_ID: *backup_access_key
 
   git-gate:
     environment:

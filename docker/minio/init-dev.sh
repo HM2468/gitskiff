@@ -12,7 +12,7 @@ until mc alias set local http://minio:9000 minioadmin "$MINIO_ROOT_PASSWORD" >/d
   sleep 2
 done
 
-for bucket in attachments code lfs images avatars; do
+for bucket in attachments code lfs images avatars gitaly-backups; do
   mc mb --ignore-existing "local/gitskiff-$bucket"
 done
 for bucket in images avatars; do
