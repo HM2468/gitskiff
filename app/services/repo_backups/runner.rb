@@ -58,6 +58,13 @@ module RepoBackups
                                      message: 'repository changed without a push event; taking a full backup' })
       backup.assign_attributes(changed_at: @now, checked_at: @now)
       run(backup, :full)
+    rescue GRPC::BadStatus, GitObject::Repository::InvalidRepository => e
+      # The check could not run, which says nothing about the chain: counted as
+      # today's check (the window stops offering the repository), the last
+      # backup status stays
+      backup.update!(checked_at: @now, last_error: e.message.to_s.truncate(2000))
+      Gitskiff::StorageLogger.error({ method: 'repo_backup_check', repo_id: @repo.id, error: e.message })
+      nil
     end
 
     def run(backup, step)

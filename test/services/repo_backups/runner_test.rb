@@ -7,7 +7,7 @@ require 'test_helper'
 class RepoBackups::RunnerTest < ActiveSupport::TestCase
   class FakeClient
     attr_reader :calls
-    attr_accessor :checksum, :backup_result, :backup_error
+    attr_accessor :checksum, :checksum_error, :backup_result, :backup_error
 
     def initialize
       @calls = []
@@ -15,7 +15,12 @@ class RepoBackups::RunnerTest < ActiveSupport::TestCase
       @backup_result = Object.new
     end
 
-    def calculate_checksum = (@calls << [ :checksum ]) && checksum
+    def calculate_checksum
+      @calls << [ :checksum ]
+      raise checksum_error if checksum_error
+
+      checksum
+    end
 
     def backup(backup_id:, incremental:)
       @calls << [ :backup, backup_id, incremental ]
@@ -116,5 +121,21 @@ class RepoBackups::RunnerTest < ActiveSupport::TestCase
     @client.calls.clear
     assert_nil run_step(mode: 'check', at: @sunday + 2.minutes)
     assert_equal [ [ :checksum ] ], @client.calls
+  end
+
+  # A check that cannot run must not come back every ten minutes of the
+  # window, nor say anything about the chain
+  test 'a failing checksum check counts as today\'s check and leaves the chain alone' do
+    RepoBackup.mark_changed(@repo, at: @sunday - 1.hour)
+    run_step(at: @sunday)
+    @client.checksum_error = GRPC::Internal.new('gitaly unreachable')
+
+    assert_nil run_step(mode: 'check', at: @sunday + 1.minute)
+
+    assert_equal 'ok', backup.last_status
+    refute backup.pending_full
+    assert_equal (@sunday + 1.minute).to_i, backup.checked_at.to_i
+    assert_includes backup.last_error, 'gitaly unreachable'
+    assert_empty RepoBackups::Planner.new(schedule, now: @sunday + 2.minutes).unchecked.where(id: @repo.id)
   end
 end

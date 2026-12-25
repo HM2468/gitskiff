@@ -36,6 +36,13 @@ module Git
     # configured keeps the row, to try again once they are.
     def purge_backups(retention_seconds)
       RepoBackup.where(repo_deleted_at: ...retention_seconds.seconds.ago).find_each do |backup|
+        # Never backed up (deleted before its first backup, or while backups
+        # were off): there is nothing in the storage, and no storage to ask
+        if backup.backup_storage.nil?
+          backup.destroy!
+          next
+        end
+
         RepoBackups::Lock.with(backup.repo_id) do |lock|
           lock.renew!
           GitalyClient::RepositoryService.new(backup.git_repository).delete_all_backups
