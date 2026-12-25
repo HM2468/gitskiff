@@ -49,7 +49,6 @@ doc/                    # Design documents
 | `ssh` | Git SSH (upload-pack/receive-pack) |
 | `blob` | Blob contents, list blobs |
 | `diff` | Diffs between commits |
-| `objectpool` | Object pool management (fork dedup via alternates) |
 | `hook` | Execute pre/post-receive hooks |
 | `remote` | Fetch/push to remotes |
 
@@ -62,7 +61,6 @@ All registered in `internal/gitaly/service/setup/register.go`.
 - **`catfile.Cache`** — pool of long-lived `git cat-file --batch` processes (keyed per repo+session)
 - **`gitpipe`** — lazy pipeline framework: `revlist → ls-tree → catfile-info → catfile-object`
 - **`housekeeping`** — maintenance (stale data cleanup, pack optimization)
-- **`objectpool`** — fork deduplication via Git alternates
 - **`quarantine`** — object quarantine directory for push operations
 
 ### Key Types (`internal/git/`)
@@ -90,7 +88,7 @@ Key `Cfg` struct fields:
 1. TOML config loaded → validate
 2. All subsystems initialized (cgroups, git factory, catfile cache, hook manager, etc.)
 3. `grpc.Server` built with ~15 interceptors (auth, per-RPC concurrency, logging, cache invalidation, panic handler)
-4. 16 gRPC services registered
+4. 12 gRPC services registered (plus health and reflection)
 5. On RPC: validate → create `localrepo.Repo` → use catfile/gitpipe → stream response
 
 ### Interceptor Chain Order (important)
@@ -112,9 +110,17 @@ These are parsed by `internal/grpc/protoregistry` (cache invalidation, maintenan
 
 GitSkiff removed Praefect (Gitaly Cluster) from this fork: `cmd/praefect`, `internal/praefect/`, `internal/cli/praefect/`, `cmd/gitaly-wrapper`, the `PraefectInfoService` proto and its Go / Ruby stubs, the Praefect PostgreSQL database, the test-suite Praefect proxy (`GITALY_TEST_WITH_PRAEFECT`) and the Rails `PraefectInfoService` client. A gitaly node is protected by RAID and backups and capacity grows by adding shards — see `docs/deployment.md` "Scaling gitaly". Do not reintroduce Praefect without a new design.
 
-What stays on purpose: the transaction-voting path (`internal/gitaly/transaction`, `internal/transaction/voting`, `internal/grpc/backchannel`, the `reference-transaction` hook in `gitaly-hooks`) is wired into every mutator; without a transaction in the request metadata it is a no-op. The proto `op_type` / `scope` annotations stay too: `internal/grpc/protoregistry` drives the cache invalidator and the maintenance guard with them. `internal/gitaly/storage` keeps the `@cluster/...` replica and pool path helpers: the object-pool path check (`storage.IsPoolRepository`) and the tests still use them.
+What stays on purpose: the transaction-voting path (`internal/gitaly/transaction`, `internal/transaction/voting`, `internal/grpc/backchannel`, the `reference-transaction` hook in `gitaly-hooks`) is wired into every mutator; without a transaction in the request metadata it is a no-op. The proto `op_type` / `scope` annotations stay too: `internal/grpc/protoregistry` drives the cache invalidator and the maintenance guard with them. `internal/gitaly/storage` keeps the `@cluster/...` replica and pool path helpers: housekeeping's pool-path check (`storage.IsPoolRepository`) and the tests still use them.
 
 The `gitaly-servers` gRPC metadata header (remote_storage) in `lib/gitaly_client.rb` is not Praefect: cross-storage RPCs (`fetch_internal`, `create_fork`, `resolve_conflicts`, `user_rebase_remote`, ...) use it to reach another gitaly shard.
+
+### Removed services and RPCs
+
+Besides Praefect, GitSkiff removed every service and RPC that nothing called — not Rails, not the Go services, not gitaly itself over gRPC: the ObjectPool, Cleanup and InternalGitaly services (with `internal/git/objectpool`; there is no fork deduplication), `ReplicateRepository`, the maintenance RPCs `RepackIncremental` / `RepackFull` / `MidxRepack` / `WriteCommitGraph` / `PruneUnreachableObjects` / `PackRefs` (Rails calls `OptimizeRepository` and `GarbageCollect`; the housekeeping implementations stay), `GetSnapshot` / `SnapshotFetch` / `CreateRepositoryFromSnapshot`, `CreateRepositoryFromBundle`, `FindLicense`, `GetObjectDirectorySize`, `SetSvnUuidToConfig`, `GetConfig`, `FindRefsByOID`, `ClockSynced` and the deprecated `BackupCustomHooks` / `RestoreCustomHooks` aliases. Before removing another RPC, check all three caller kinds (grep the Ruby snake_case name with acronyms kept whole — `get_lfs_pointers`, `user_ff_branch` — and `gitalypb.New*Client` uses in gitaly).
+
+**Kept on purpose — gitaly's built-in backup**: `internal/backup`, `BackupRepository` / `RestoreRepository`, the `[backup]` config, and the RPCs its remote mode calls (`CreateBundle`, `CreateBundleFromRefList`, `FetchBundle`, `GetCustomHooks` / `SetCustomHooks`, `ObjectFormat`, `ListRefs`, `UpdateReferences`, `WriteRef`, `DeleteRefs`, `FindDefaultBranchName`, `CreateRepository`, `RemoveRepository`). They have no caller yet; do not remove them as unused.
+
+Regenerating stubs after a proto change: `make proto` (Go) and `script/gitaly-generate-ruby-proto` (Ruby, needs `grpc_tools_ruby_protoc`). The protoc of the `grpc-tools` gem produces the same Go output as the pinned v3.19.6 apart from the version header.
 
 ### Hook Architecture
 
@@ -191,7 +197,6 @@ Defined as structs in `internal/featureflag/ff_*.go`. Passed via gRPC metadata h
 - `doc/DESIGN.md` — original design rationale
 - `doc/hooks.md` — hook architecture
 - `doc/sidechannel.md` — Yamux sidechannel protocol
-- `doc/object_pools.md` — fork deduplication design
 - `doc/cgroups.md` — cgroup isolation configuration
 - `doc/observability.md` — logging, Prometheus, Sentry
 - `proto/README.md` — protobuf conventions and RPC annotations

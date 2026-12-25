@@ -30,5 +30,4 @@ protected and scaled.
 
 - [`gitaly-ssh`](../cmd/gitaly-ssh/README.md)
 - [Git object quarantine during Git push](object_quarantine.md)
-- [Object Pools](object_pools.md)
 - [Sidechannel protocol](sidechannel.md)

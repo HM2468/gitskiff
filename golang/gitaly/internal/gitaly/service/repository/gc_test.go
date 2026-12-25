@@ -11,7 +11,6 @@ import (
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/git/stats"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
@@ -30,8 +29,7 @@ var (
 )
 
 func TestGarbageCollectCommitGraph(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testGarbageCollectCommitGraph)
+	testGarbageCollectCommitGraph(t, testhelper.Context(t))
 }
 
 func testGarbageCollectCommitGraph(t *testing.T, ctx context.Context) {
@@ -49,8 +47,7 @@ func testGarbageCollectCommitGraph(t *testing.T, ctx context.Context) {
 }
 
 func TestGarbageCollectSuccess(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testGarbageCollectSuccess)
+	testGarbageCollectSuccess(t, testhelper.Context(t))
 }
 
 func testGarbageCollectSuccess(t *testing.T, ctx context.Context) {
@@ -106,8 +103,7 @@ func testGarbageCollectSuccess(t *testing.T, ctx context.Context) {
 }
 
 func TestGarbageCollectWithPrune(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testGarbageCollectWithPrune)
+	testGarbageCollectWithPrune(t, testhelper.Context(t))
 }
 
 func testGarbageCollectWithPrune(t *testing.T, ctx context.Context) {
@@ -159,8 +155,7 @@ func testGarbageCollectWithPrune(t *testing.T, ctx context.Context) {
 }
 
 func TestGarbageCollectLogStatistics(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testGarbageCollectLogStatistics)
+	testGarbageCollectLogStatistics(t, testhelper.Context(t))
 }
 
 func testGarbageCollectLogStatistics(t *testing.T, ctx context.Context) {
@@ -178,8 +173,7 @@ func testGarbageCollectLogStatistics(t *testing.T, ctx context.Context) {
 }
 
 func TestGarbageCollectDeletesRefsLocks(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testGarbageCollectDeletesRefsLocks)
+	testGarbageCollectDeletesRefsLocks(t, testhelper.Context(t))
 }
 
 func testGarbageCollectDeletesRefsLocks(t *testing.T, ctx context.Context) {
@@ -224,8 +218,7 @@ func testGarbageCollectDeletesRefsLocks(t *testing.T, ctx context.Context) {
 }
 
 func TestGarbageCollectDeletesPackedRefsLock(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testGarbageCollectDeletesPackedRefsLock)
+	testGarbageCollectDeletesPackedRefsLock(t, testhelper.Context(t))
 }
 
 func testGarbageCollectDeletesPackedRefsLock(t *testing.T, ctx context.Context) {
@@ -295,8 +288,7 @@ func testGarbageCollectDeletesPackedRefsLock(t *testing.T, ctx context.Context) 
 }
 
 func TestGarbageCollectDeletesFileLocks(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testGarbageCollectDeletesFileLocks)
+	testGarbageCollectDeletesFileLocks(t, testhelper.Context(t))
 }
 
 func testGarbageCollectDeletesFileLocks(t *testing.T, ctx context.Context) {
@@ -349,8 +341,7 @@ func testGarbageCollectDeletesFileLocks(t *testing.T, ctx context.Context) {
 }
 
 func TestGarbageCollectDeletesPackedRefsNew(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testGarbageCollectDeletesPackedRefsNew)
+	testGarbageCollectDeletesPackedRefsNew(t, testhelper.Context(t))
 }
 
 func testGarbageCollectDeletesPackedRefsNew(t *testing.T, ctx context.Context) {
@@ -408,8 +399,7 @@ func testGarbageCollectDeletesPackedRefsNew(t *testing.T, ctx context.Context) {
 }
 
 func TestGarbageCollectFailure(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testGarbageCollectFailure)
+	testGarbageCollectFailure(t, testhelper.Context(t))
 }
 
 func testGarbageCollectFailure(t *testing.T, ctx context.Context) {
@@ -447,8 +437,7 @@ func testGarbageCollectFailure(t *testing.T, ctx context.Context) {
 }
 
 func TestCleanupInvalidKeepAroundRefs(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testCleanupInvalidKeepAroundRefs)
+	testCleanupInvalidKeepAroundRefs(t, testhelper.Context(t))
 }
 
 func testCleanupInvalidKeepAroundRefs(t *testing.T, ctx context.Context) {
@@ -546,8 +535,7 @@ func mustCreateFileWithTimes(t testing.TB, path string, mTime time.Time) {
 }
 
 func TestGarbageCollectDeltaIslands(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testGarbageCollectDeltaIslands)
+	testGarbageCollectDeltaIslands(t, testhelper.Context(t))
 }
 
 func testGarbageCollectDeltaIslands(t *testing.T, ctx context.Context) {

@@ -9,7 +9,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
@@ -24,8 +23,7 @@ const (
 // TODO: replace emulated rebase RPC with actual
 // https://gitlab.com/gitlab-org/gitaly/issues/1750
 func TestCleanupDeletesStaleWorktrees(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testCleanupDeletesStaleWorktrees)
+	testCleanupDeletesStaleWorktrees(t, testhelper.Context(t))
 }
 
 func testCleanupDeletesStaleWorktrees(t *testing.T, ctx context.Context) {
@@ -90,8 +88,7 @@ func testCleanupDeletesStaleWorktrees(t *testing.T, ctx context.Context) {
 }
 
 func TestCleanupDeletesOrphanedWorktrees(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testCleanupDeletesOrphanedWorktrees)
+	testCleanupDeletesOrphanedWorktrees(t, testhelper.Context(t))
 }
 
 func testCleanupDeletesOrphanedWorktrees(t *testing.T, ctx context.Context) {
@@ -118,8 +115,7 @@ func testCleanupDeletesOrphanedWorktrees(t *testing.T, ctx context.Context) {
 // TODO: replace emulated rebase RPC with actual
 // https://gitlab.com/gitlab-org/gitaly/issues/1750
 func TestCleanupDisconnectedWorktrees(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testCleanupDisconnectedWorktrees)
+	testCleanupDisconnectedWorktrees(t, testhelper.Context(t))
 }
 
 func testCleanupDisconnectedWorktrees(t *testing.T, ctx context.Context) {
@@ -163,8 +159,7 @@ func testCleanupDisconnectedWorktrees(t *testing.T, ctx context.Context) {
 }
 
 func TestCleanup_invalidRequest(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testCleanupInvalidRequest)
+	testCleanupInvalidRequest(t, testhelper.Context(t))
 }
 
 func testCleanupInvalidRequest(t *testing.T, ctx context.Context) {

@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"gitskiff.dev/gitaly/v15/internal/git"
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/git/stats"
@@ -21,8 +20,7 @@ import (
 )
 
 func TestOptimizeRepository(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testOptimizeRepository)
+	testOptimizeRepository(t, testhelper.Context(t))
 }
 
 func testOptimizeRepository(t *testing.T, ctx context.Context) {
@@ -134,8 +132,7 @@ func testOptimizeRepository(t *testing.T, ctx context.Context) {
 }
 
 func TestOptimizeRepositoryValidation(t *testing.T) {
-	t.Parallel()
-	testhelper.NewFeatureSets(featureflag.MaintenanceOperationRouting).Run(t, testOptimizeRepositoryValidation)
+	testOptimizeRepositoryValidation(t, testhelper.Context(t))
 }
 
 func testOptimizeRepositoryValidation(t *testing.T, ctx context.Context) {

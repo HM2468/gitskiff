@@ -19,8 +19,9 @@
 # (golang/gitaly/internal/git/version.go), bookworm only has 2.39.
 
 # Stage: shared Go toolchain (Dockerfile.go-base) + what these two builds add:
-# build-essential: cgo (git2go); cmake + pkg-config: git-hook builds a static
-# libgit2 from source; git: fetches that source (build stage only)
+# build-essential + cmake + pkg-config: git-hook builds a static libgit2 from
+# source (gitaly itself has no cgo); git: fetches that source (build stage
+# only)
 FROM gitskiff/go-base AS base
 
 RUN apt-get update && \
