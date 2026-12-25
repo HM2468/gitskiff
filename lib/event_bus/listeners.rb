@@ -17,10 +17,17 @@ module EventBus
 
     module_function
 
-    def jobs_for(event_key) = JOBS.fetch(event_key, []).map(&:constantize)
+    # skip_ci (a push receipt's event: its CI comes from Cicd::PushTriggerJob,
+    # one run per push instead of one per ref's event) drops the CI listener
+    # only; the other listeners do not run CI and still get the event
+    def jobs_for(event_key, skip_ci: false)
+      jobs = JOBS.fetch(event_key, [])
+      jobs -= %w[Cicd::TriggerJob] if skip_ci
+      jobs.map(&:constantize)
+    end
 
     def enqueue(event)
-      jobs_for(event.event_key).each { |job| job.perform_later(event.id) }
+      jobs_for(event.event_key, skip_ci: event.metadata['skip_ci']).each { |job| job.perform_later(event.id) }
     end
   end
 end

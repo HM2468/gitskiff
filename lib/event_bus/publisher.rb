@@ -46,9 +46,8 @@ module EventBus
       receipt ||= GitPushReceipt.find(@metadata[:push_receipt_id]) if @metadata[:push_receipt_id]
       if receipt
         receipt.defer_job(EventBus::FanoutJob, event.id)
-        unless event.metadata['skip_ci']
-          EventBus::Listeners.jobs_for(event.event_key).each { |job| receipt.defer_job(job, event.id) }
-        end
+        EventBus::Listeners.jobs_for(event.event_key, skip_ci: event.metadata['skip_ci'])
+                           .each { |job| receipt.defer_job(job, event.id) }
       else
         EventBus::FanoutJob.perform_later(event.id)
         EventBus::Listeners.enqueue(event)

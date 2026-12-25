@@ -16,6 +16,13 @@ class Git::MarkRepoChangedJobTest < ActiveSupport::TestCase
     assert_equal %w[repo.push_code repo.push_tag], marking.sort
   end
 
+  # Every push event of a receipt carries skip_ci (its CI comes from
+  # Cicd::PushTriggerJob): it must not take the marking listener with it
+  test 'skip_ci drops the CI listener only' do
+    assert_equal [ Cicd::TriggerJob, Git::MarkRepoChangedJob ], EventBus::Listeners.jobs_for('repo.push_code')
+    assert_equal [ Git::MarkRepoChangedJob ], EventBus::Listeners.jobs_for('repo.push_code', skip_ci: true)
+  end
+
   test 'the event of a push records the change once per repository' do
     event = NotifyEvent.create!(event_key: 'repo.push_code', repo_id: @repo.id, occurred_at: Time.current)
     2.times { Git::MarkRepoChangedJob.perform_now(event.id) }

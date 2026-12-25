@@ -36,6 +36,10 @@ class Git::PostReceiveJob < ApplicationJob
             created_at: receipt.created_at, source_key: "push:#{receipt.id}:bulk",
             data: { bulk_push: true, ref_count: receipt.user_updates.size, total_commits_count: 0,
                     before: nil, after: nil, ref: nil, commits: [] }, options: { push_receipt: receipt })
+          # A bulk push publishes no repo.push_code (one summary event, no push
+          # notifications), so Git::MarkRepoChangedJob never runs for it: the
+          # backup schedule is marked here
+          RepoBackup.mark_changed(repo)
         end
         receipt.update!(initialized: true)
       end

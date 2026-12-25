@@ -164,6 +164,8 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
     assert_not_nil task.reload.completed_at
   end
 
+  # skip_ci drops the CI listener only (a push's CI comes from
+  # Cicd::PushTriggerJob); the backup mark is a listener like any other
   test 'receipt event and notification jobs persist inside the ref transaction' do
     record = receipt
     @repo.define_singleton_method(:default_branch) { "main" }
@@ -174,8 +176,26 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
         options: { push_receipt: record, skip_ci: true, suppress_hooks: true })
       assert_equal 'refs/heads/main', Event.find(event.id).event_data[:ref]
       assert_equal 1, NotifyEvent.where(subject: event).count
-      assert_equal ['EventBus::FanoutJob'], record.tasks.map { |t| t.payload['job_class'] }
+      assert_equal ['EventBus::FanoutJob', 'Git::MarkRepoChangedJob'], record.tasks.map { |t| t.payload['job_class'] }
     end
+  end
+
+  # A bulk push publishes no repo.push_code (one summary event, no push
+  # notifications), so Git::MarkRepoChangedJob never runs for it: the job
+  # marks the backup schedule itself
+  test 'a bulk push marks the repository for the backup schedule' do
+    bulk = (1..10).map { |i| "#{'0' * 40} #{'b' * 40} refs/heads/b#{i}\n" }.join
+    record = receipt(bulk)
+    processor = Object.new
+    processor.define_singleton_method(:call) { |*| }
+    with_stub(Git::PushService, :new, ->(*) { processor }) do
+      Git::PostReceiveJob.perform_now(record.id)
+    end
+
+    assert_equal 'processed', record.reload.status
+    assert_not_nil RepoBackup.find_by(repo_id: @repo.id)&.changed_at
+  ensure
+    RepoBackup.where(repo_id: @repo.id).delete_all
   end
 
   test 'a push to a deleted repository is discarded instead of retried' do
