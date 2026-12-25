@@ -1,7 +1,6 @@
 package fieldextractors
 
 import (
-	"strings"
 
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
@@ -60,11 +59,6 @@ func FieldExtractor(fullMethod string, req interface{}) map[string]interface{} {
 		result = make(map[string]interface{})
 	}
 
-	switch {
-	case strings.HasPrefix(fullMethod, "/gitaly.ObjectPoolService/"):
-		addObjectPool(req, result)
-	}
-
 	if r, ok := req.(gateBaseRequest); ok {
 		result["AppSession"] = r.GetAppSession()
 	}
@@ -72,33 +66,4 @@ func FieldExtractor(fullMethod string, req interface{}) map[string]interface{} {
 	result["fullMethod"] = fullMethod
 
 	return result
-}
-
-type objectPoolRequest interface {
-	GetObjectPool() *gitalypb.ObjectPool
-}
-
-func addObjectPool(req interface{}, tags map[string]interface{}) {
-	oReq, ok := req.(objectPoolRequest)
-	if !ok {
-		return
-	}
-
-	pool := oReq.GetObjectPool()
-	if pool == nil {
-		return
-	}
-
-	repo := pool.GetRepository()
-	if repo == nil {
-		return
-	}
-
-	for k, v := range map[string]string{
-		"pool.storage":           repo.StorageName,
-		"pool.relativePath":      repo.RelativePath,
-		"pool.sourceProjectPath": repo.GlProjectPath,
-	} {
-		tags[k] = v
-	}
 }

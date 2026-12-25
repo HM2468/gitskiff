@@ -5,7 +5,6 @@ package gitaly;
 option go_package = "gitskiff.dev/gitaly/v15/proto/go/gitalypb";
 
 import "google/protobuf/timestamp.proto";
-import "lint.proto";
 
 // ObjectType ...
 enum ObjectType {
@@ -174,12 +173,6 @@ message User {
   // timezone is the timezone as configured by the user in the web interface. This
   // timezone may be used when new commits are created via RPC calls.
   string timezone = 5;
-}
-
-// ObjectPool ...
-message ObjectPool {
-  // repository ...
-  Repository repository = 1 [(gitaly.repository)=true];
 }
 
 // PaginationParameter controls pagination within RPCs.

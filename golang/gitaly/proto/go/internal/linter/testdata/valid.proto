@@ -28,8 +28,13 @@ message ValidStorageNestedRequest{
   ValidStorageRequest inner_message = 1;
 }
 
+// ValidNestedShared wraps a repository the way the removed gitaly.ObjectPool did.
+message ValidNestedShared {
+  gitaly.Repository repository = 1 [(gitaly.repository)=true];
+}
+
 message ValidNestedSharedRequest {
-  gitaly.ObjectPool nested_target_repo = 1 [(gitaly.target_repository)=true];
+  ValidNestedShared nested_target_repo = 1 [(gitaly.target_repository)=true];
 }
 
 message ValidInnerNestedRequest {

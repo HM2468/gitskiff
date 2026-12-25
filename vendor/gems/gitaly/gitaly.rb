@@ -5,8 +5,6 @@ require 'gitaly/version'
 
 require 'gitaly/blob_services_pb'
 
-require 'gitaly/cleanup_services_pb'
-
 require 'gitaly/commit_services_pb'
 
 require 'gitaly/conflicts_services_pb'
@@ -14,10 +12,6 @@ require 'gitaly/conflicts_services_pb'
 require 'gitaly/diff_services_pb'
 
 require 'gitaly/hook_services_pb'
-
-require 'gitaly/internal_services_pb'
-
-require 'gitaly/objectpool_services_pb'
 
 require 'gitaly/operations_services_pb'
 

@@ -256,31 +256,6 @@ func TestInfoRefsReceivePack_successful(t *testing.T) {
 	})
 }
 
-func TestInfoRefsReceivePack_hiddenRefs(t *testing.T) {
-	t.Parallel()
-
-	ctx := testhelper.Context(t)
-	cfg := testcfg.Build(t)
-
-	testcfg.BuildGitalyHooks(t, cfg)
-
-	cfg.SocketPath = runSmartHTTPServer(t, cfg)
-
-	repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
-	gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
-
-	_, poolPath := gittest.CreateObjectPool(t, ctx, cfg, repoProto, gittest.CreateObjectPoolConfig{
-		LinkRepositoryToObjectPool: true,
-	})
-	commitID := gittest.WriteCommit(t, cfg, poolPath, gittest.WithBranch(t.Name()))
-
-	response, err := makeInfoRefsReceivePackRequest(t, ctx, cfg.SocketPath, cfg.Auth.Token, &gitalypb.InfoRefsRequest{
-		Repository: repoProto,
-	})
-	require.NoError(t, err)
-	require.NotContains(t, string(response), commitID+" .have")
-}
-
 func TestInfoRefsReceivePack_validate(t *testing.T) {
 	t.Parallel()
 	ctx := testhelper.Context(t)

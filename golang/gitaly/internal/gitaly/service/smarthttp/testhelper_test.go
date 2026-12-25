@@ -9,7 +9,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service"
 	hookservice "gitskiff.dev/gitaly/v15/internal/gitaly/service/hook"
-	"gitskiff.dev/gitaly/v15/internal/gitaly/service/objectpool"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service/repository"
 	"gitskiff.dev/gitaly/v15/internal/grpc/backchannel"
 	"gitskiff.dev/gitaly/v15/internal/grpc/client"
@@ -32,7 +31,6 @@ func startSmartHTTPServerWithOptions(t *testing.T, cfg config.Cfg, opts []Server
 	return testserver.StartGitalyServer(t, cfg, func(srv *grpc.Server, deps *service.Dependencies) {
 		gitalypb.RegisterSmartHTTPServiceServer(srv, NewServer(deps, opts...))
 		gitalypb.RegisterRepositoryServiceServer(srv, repository.NewServer(deps))
-		gitalypb.RegisterObjectPoolServiceServer(srv, objectpool.NewServer(deps))
 		gitalypb.RegisterHookServiceServer(srv, hookservice.NewServer(deps))
 	}, serverOpts...)
 }

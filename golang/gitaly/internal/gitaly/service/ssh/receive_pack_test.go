@@ -28,7 +28,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/internal/transaction/txinfo"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
-	"gitskiff.dev/gitaly/v15/streamio"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/encoding/protojson"
 )
@@ -287,43 +286,6 @@ func testReceivePackPushHookFailureWithCustomHook(t *testing.T) {
 	require.Contains(t, string(slurpErr), "(pre-receive hook declined)")
 
 	require.NotContains(t, string(slurpErr), "final transactional vote: transaction was stopped")
-}
-
-func TestObjectPoolRefAdvertisementHidingSSH(t *testing.T) {
-	t.Parallel()
-
-	ctx := testhelper.Context(t)
-	cfg := testcfg.Build(t)
-	cfg.SocketPath = runSSHServer(t, cfg)
-
-	testcfg.BuildGitalyHooks(t, cfg)
-
-	repoProto, _ := gittest.CreateRepository(t, ctx, cfg)
-
-	client := newSSHClient(t, cfg.SocketPath)
-
-	stream, err := client.SSHReceivePack(ctx)
-	require.NoError(t, err)
-
-	_, poolPath := gittest.CreateObjectPool(t, ctx, cfg, repoProto, gittest.CreateObjectPoolConfig{
-		LinkRepositoryToObjectPool: true,
-	})
-	commitID := gittest.WriteCommit(t, cfg, poolPath, gittest.WithBranch(t.Name()))
-
-	// First request
-	require.NoError(t, stream.Send(&gitalypb.SSHReceivePackRequest{Repository: repoProto, GlId: "user-123"}))
-	require.NoError(t, stream.Send(&gitalypb.SSHReceivePackRequest{Stdin: []byte("0000")}))
-	require.NoError(t, stream.CloseSend())
-
-	r := streamio.NewReader(func() ([]byte, error) {
-		msg, err := stream.Recv()
-		return msg.GetStdout(), err
-	})
-
-	var b bytes.Buffer
-	_, err = io.Copy(&b, r)
-	require.NoError(t, err)
-	require.NotContains(t, b.String(), commitID+" .have")
 }
 
 func testReceivePackTransactional(t *testing.T) {

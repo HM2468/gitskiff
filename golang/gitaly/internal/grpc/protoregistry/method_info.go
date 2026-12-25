@@ -143,13 +143,6 @@ func (mi MethodInfo) getRepo(msg proto.Message, extensionType protoreflect.Exten
 	switch fieldMsg := field.value.Message().Interface().(type) {
 	case *gitalypb.Repository:
 		return fieldMsg, nil
-	case *gitalypb.ObjectPool:
-		repo := fieldMsg.GetRepository()
-		if repo == nil {
-			return nil, ErrRepositoryFieldNotFound
-		}
-
-		return repo, nil
 	default:
 		return nil, fmt.Errorf("repository message has unexpected type %T", fieldMsg)
 	}

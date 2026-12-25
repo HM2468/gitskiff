@@ -16,9 +16,6 @@ func TestNewProtoRegistry(t *testing.T) {
 			"GetBlobs":       OpAccessor,
 			"GetLFSPointers": OpAccessor,
 		},
-		"CleanupService": {
-			"ApplyBfgObjectMapStream": OpMutator,
-		},
 		"CommitService": {
 			"CommitIsAncestor":         OpAccessor,
 			"CommitLanguages":          OpAccessor,
@@ -47,13 +44,6 @@ func TestNewProtoRegistry(t *testing.T) {
 			"DiffStats":   OpAccessor,
 			"RawDiff":     OpAccessor,
 			"RawPatch":    OpAccessor,
-		},
-		"ObjectPoolService": {
-			"CreateObjectPool":           OpMutator,
-			"DeleteObjectPool":           OpMutator,
-			"DisconnectGitAlternates":    OpMutator,
-			"LinkRepositoryToObjectPool": OpMutator,
-			"ReduplicateRepository":      OpMutator,
 		},
 		"OperationService": {
 			"UserApplyPatch":      OpMutator,

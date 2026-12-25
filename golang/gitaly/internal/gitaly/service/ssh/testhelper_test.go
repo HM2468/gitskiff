@@ -8,7 +8,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service"
 	hookservice "gitskiff.dev/gitaly/v15/internal/gitaly/service/hook"
-	"gitskiff.dev/gitaly/v15/internal/gitaly/service/objectpool"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service/repository"
 	"gitskiff.dev/gitaly/v15/internal/grpc/sidechannel"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
@@ -31,7 +30,6 @@ func runSSHServerWithOptions(t *testing.T, cfg config.Cfg, opts []ServerOpt, ser
 		gitalypb.RegisterSSHServiceServer(srv, NewServer(deps, opts...))
 		gitalypb.RegisterHookServiceServer(srv, hookservice.NewServer(deps))
 		gitalypb.RegisterRepositoryServiceServer(srv, repository.NewServer(deps))
-		gitalypb.RegisterObjectPoolServiceServer(srv, objectpool.NewServer(deps))
 	}, serverOpts...)
 }
 

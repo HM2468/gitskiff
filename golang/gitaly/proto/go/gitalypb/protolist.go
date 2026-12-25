@@ -5,15 +5,12 @@ package gitalypb
 // GitalyProtos is a list of gitaly protobuf files
 var GitalyProtos = []string{
 	"blob.proto",
-	"cleanup.proto",
 	"commit.proto",
 	"conflicts.proto",
 	"diff.proto",
 	"errors.proto",
 	"hook.proto",
-	"internal.proto",
 	"lint.proto",
-	"objectpool.proto",
 	"operations.proto",
 	"ref.proto",
 	"remote.proto",
