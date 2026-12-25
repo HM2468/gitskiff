@@ -53,6 +53,7 @@ module IntegrationPlan
           integration/git/push_rules_test.rb
           integration/git/push_validation_objects_test.rb
           integration/git/post_receive_test.rb
+          integration/git/repo_backup_test.rb
           integration/nginx/routing_test.rb
           integration/api/v2/repo_lifecycle_test.rb
           integration/repos/transfer_import_test.rb
@@ -180,6 +181,10 @@ module IntegrationPlan
           jobs/git/process_commit_messages_job_test.rb
           jobs/git/mark_repo_changed_job_test.rb
           jobs/git/trash_cleanup_job_test.rb
+          jobs/git/backup_repository_job_test.rb
+          jobs/git/backup_repositories_job_test.rb
+          services/repo_backups/lock_test.rb
+          services/repo_backups/slots_test.rb
           services/repo_backups/planner_test.rb
           services/repo_backups/runner_test.rb
           services/repo_backups/verifier_test.rb
