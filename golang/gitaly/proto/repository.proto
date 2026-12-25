@@ -348,20 +348,6 @@ service RepositoryService {
     };
   }
 
-  // ReplicateRepository replicates data from a source repository to target repository. On the
-  // target repository, this operation ensures synchronization of the following components:
-  //
-  // - Git config
-  // - Git attributes
-  // - Custom Git hooks,
-  // - References and objects
-  // - (Optional) Object deduplication network membership
-  rpc ReplicateRepository(ReplicateRepositoryRequest) returns (ReplicateRepositoryResponse) {
-    option (op_type)  = {
-      op: MUTATOR
-    };
-  }
-
   // OptimizeRepository performs all maintenance tasks in a repository to keep
   // it in an efficient state. It cleans up stale data, repacks objects,
   // updates auxiliary caches like commit-graphs and packs references. The
@@ -1227,20 +1213,6 @@ message CleanupTrashRequest {
 message CleanupTrashResponse {
   // relative_path of one removed trash entry.
   string relative_path = 1;
-}
-
-// ReplicateRepositoryRequest is a request for the ReplicateRepository RPC.
-message ReplicateRepositoryRequest {
-  // repository is the target repository that the RPC replicates to.
-  Repository repository = 1 [(target_repository)=true];
-  // source is the source repository that the RPC replicates from. This repository can sit on a
-  // different storage node. The information for how to connect to this storage node needs to be
-  // injected into the gRPC context by the caller by setting the `gitaly-servers` metadata.
-  Repository source = 2;
-}
-
-// ReplicateRepositoryResponse is a response for the ReplicateRepository RPC.
-message ReplicateRepositoryResponse{
 }
 
 // OptimizeRepositoryRequest is a request for the OptimizeRepository RPC.

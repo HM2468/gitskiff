@@ -61,7 +61,6 @@ const (
 	RepositoryService_RemoveRepository_FullMethodName             = "/gitaly.RepositoryService/RemoveRepository"
 	RepositoryService_RenameRepository_FullMethodName             = "/gitaly.RepositoryService/RenameRepository"
 	RepositoryService_CleanupTrash_FullMethodName                 = "/gitaly.RepositoryService/CleanupTrash"
-	RepositoryService_ReplicateRepository_FullMethodName          = "/gitaly.RepositoryService/ReplicateRepository"
 	RepositoryService_OptimizeRepository_FullMethodName           = "/gitaly.RepositoryService/OptimizeRepository"
 	RepositoryService_PruneUnreachableObjects_FullMethodName      = "/gitaly.RepositoryService/PruneUnreachableObjects"
 	RepositoryService_BackupRepository_FullMethodName             = "/gitaly.RepositoryService/BackupRepository"
@@ -200,15 +199,6 @@ type RepositoryServiceClient interface {
 	// trash holds repositories renamed there on deletion; this fork-specific
 	// RPC lets Rails run the retention sweep as a scheduled job.
 	CleanupTrash(ctx context.Context, in *CleanupTrashRequest, opts ...grpc.CallOption) (RepositoryService_CleanupTrashClient, error)
-	// ReplicateRepository replicates data from a source repository to target repository. On the
-	// target repository, this operation ensures synchronization of the following components:
-	//
-	// - Git config
-	// - Git attributes
-	// - Custom Git hooks,
-	// - References and objects
-	// - (Optional) Object deduplication network membership
-	ReplicateRepository(ctx context.Context, in *ReplicateRepositoryRequest, opts ...grpc.CallOption) (*ReplicateRepositoryResponse, error)
 	// OptimizeRepository performs all maintenance tasks in a repository to keep
 	// it in an efficient state. It cleans up stale data, repacks objects,
 	// updates auxiliary caches like commit-graphs and packs references. The
@@ -986,15 +976,6 @@ func (x *repositoryServiceCleanupTrashClient) Recv() (*CleanupTrashResponse, err
 	return m, nil
 }
 
-func (c *repositoryServiceClient) ReplicateRepository(ctx context.Context, in *ReplicateRepositoryRequest, opts ...grpc.CallOption) (*ReplicateRepositoryResponse, error) {
-	out := new(ReplicateRepositoryResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_ReplicateRepository_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *repositoryServiceClient) OptimizeRepository(ctx context.Context, in *OptimizeRepositoryRequest, opts ...grpc.CallOption) (*OptimizeRepositoryResponse, error) {
 	out := new(OptimizeRepositoryResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_OptimizeRepository_FullMethodName, in, out, opts...)
@@ -1171,15 +1152,6 @@ type RepositoryServiceServer interface {
 	// trash holds repositories renamed there on deletion; this fork-specific
 	// RPC lets Rails run the retention sweep as a scheduled job.
 	CleanupTrash(*CleanupTrashRequest, RepositoryService_CleanupTrashServer) error
-	// ReplicateRepository replicates data from a source repository to target repository. On the
-	// target repository, this operation ensures synchronization of the following components:
-	//
-	// - Git config
-	// - Git attributes
-	// - Custom Git hooks,
-	// - References and objects
-	// - (Optional) Object deduplication network membership
-	ReplicateRepository(context.Context, *ReplicateRepositoryRequest) (*ReplicateRepositoryResponse, error)
 	// OptimizeRepository performs all maintenance tasks in a repository to keep
 	// it in an efficient state. It cleans up stale data, repacks objects,
 	// updates auxiliary caches like commit-graphs and packs references. The
@@ -1344,9 +1316,6 @@ func (UnimplementedRepositoryServiceServer) RenameRepository(context.Context, *R
 }
 func (UnimplementedRepositoryServiceServer) CleanupTrash(*CleanupTrashRequest, RepositoryService_CleanupTrashServer) error {
 	return status.Errorf(codes.Unimplemented, "method CleanupTrash not implemented")
-}
-func (UnimplementedRepositoryServiceServer) ReplicateRepository(context.Context, *ReplicateRepositoryRequest) (*ReplicateRepositoryResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ReplicateRepository not implemented")
 }
 func (UnimplementedRepositoryServiceServer) OptimizeRepository(context.Context, *OptimizeRepositoryRequest) (*OptimizeRepositoryResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method OptimizeRepository not implemented")
@@ -2202,24 +2171,6 @@ func (x *repositoryServiceCleanupTrashServer) Send(m *CleanupTrashResponse) erro
 	return x.ServerStream.SendMsg(m)
 }
 
-func _RepositoryService_ReplicateRepository_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ReplicateRepositoryRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).ReplicateRepository(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_ReplicateRepository_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).ReplicateRepository(ctx, req.(*ReplicateRepositoryRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _RepositoryService_OptimizeRepository_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(OptimizeRepositoryRequest)
 	if err := dec(in); err != nil {
@@ -2424,10 +2375,6 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RenameRepository",
 			Handler:    _RepositoryService_RenameRepository_Handler,
-		},
-		{
-			MethodName: "ReplicateRepository",
-			Handler:    _RepositoryService_ReplicateRepository_Handler,
 		},
 		{
 			MethodName: "OptimizeRepository",

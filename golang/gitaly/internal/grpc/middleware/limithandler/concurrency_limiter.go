@@ -251,18 +251,5 @@ func WithConcurrencyLimiters(cfg config.Cfg, middleware *LimiterMiddleware) {
 		)
 	}
 
-	// Set default for ReplicateRepository.
-	replicateRepositoryFullMethod := "/gitaly.RepositoryService/ReplicateRepository"
-	if _, ok := result[replicateRepositoryFullMethod]; !ok {
-		result[replicateRepositoryFullMethod] = NewConcurrencyLimiter(
-			1,
-			0,
-			func() helper.Ticker {
-				return helper.NewManualTicker()
-			},
-			newPromMonitor("gitaly", replicateRepositoryFullMethod, queuedMetric,
-				inProgressMetric, acquiringSecondsMetric, middleware.requestsDroppedMetric))
-	}
-
 	middleware.methodLimiters = result
 }

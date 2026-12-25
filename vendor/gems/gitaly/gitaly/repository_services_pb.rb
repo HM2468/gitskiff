@@ -137,15 +137,6 @@ module Gitaly
       # trash holds repositories renamed there on deletion; this fork-specific
       # RPC lets Rails run the retention sweep as a scheduled job.
       rpc :CleanupTrash, ::Gitaly::CleanupTrashRequest, stream(::Gitaly::CleanupTrashResponse)
-      # ReplicateRepository replicates data from a source repository to target repository. On the
-      # target repository, this operation ensures synchronization of the following components:
-      #
-      # - Git config
-      # - Git attributes
-      # - Custom Git hooks,
-      # - References and objects
-      # - (Optional) Object deduplication network membership
-      rpc :ReplicateRepository, ::Gitaly::ReplicateRepositoryRequest, ::Gitaly::ReplicateRepositoryResponse
       # OptimizeRepository performs all maintenance tasks in a repository to keep
       # it in an efficient state. It cleans up stale data, repacks objects,
       # updates auxiliary caches like commit-graphs and packs references. The
