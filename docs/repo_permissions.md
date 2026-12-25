@@ -202,7 +202,7 @@ author rules are the blocks the callers pass in.
 | `release_update!` | 30 | or the release's author with 20; creating a release is `push_code!` |
 | `destroy_ticket!` | 30 | or the ticket's author while they can still read the repository |
 | `bind_ticket!` (link a team ticket to the repository, unlink it) | 30 | on every repository the change touches |
-| `setting!` (and `webhook!`, `deploy_key!`, `lfs!`, members and roles) | 40 | — |
+| `setting!` (and `webhook!`, `deploy_key!`, members and roles) | 40 | — |
 | `archive!`, `update_visibility!`, `git_gc!`, `open_source!` | 40 | — |
 | `destroy!` (and transfer), `clear!` | 50 | — |
 

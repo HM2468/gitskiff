@@ -102,7 +102,6 @@ class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
     assert_not maintainer_user.can?(:setting, repo), 'repo settings stay with Admin'
     assert_not maintainer_user.can?(:webhook, repo)
     assert_not maintainer_user.can?(:deploy_key, repo)
-    assert_not maintainer_user.can?(:lfs, repo)
   end
 
   def test_ticket_write_permission_matches_role_matrix

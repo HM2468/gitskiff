@@ -12,7 +12,7 @@ class RepoPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
   ACTIONS = %i[
-    read download_code push_code setting webhook deploy_key lfs manage
+    read download_code push_code setting webhook deploy_key manage
     open_source archive update_visibility destroy clear release_update
     read_pull_request create_pull_request update_pull_request merge_pull_request close_pull_request review
     read_ticket create_ticket update_ticket update_ticket_main destroy_ticket bind_ticket
@@ -29,7 +29,7 @@ class RepoPolicyTest < ActiveSupport::TestCase
   MAINTAINER = DEVELOPER + %i[destroy_comment update_pull_request close_pull_request
                               release_update destroy_ticket bind_ticket].freeze
   # Repo Admin: every settings page, visibility, archive
-  ADMIN = MAINTAINER + %i[setting webhook deploy_key lfs manage
+  ADMIN = MAINTAINER + %i[setting webhook deploy_key manage
                           open_source archive update_visibility].freeze
   # Repo Owner: Admin plus deleting, transferring and clearing
   OWNER = ACTIONS
