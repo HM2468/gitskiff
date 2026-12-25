@@ -154,7 +154,13 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    test-only `repositories.storages` entry in `config/settings.yml`
    (`tcp://127.0.0.1:9998`) — `GitalyClient.address` has a test-env branch
    exactly for this. The storage directory is wiped on every run (the DB is
-   rebuilt too; gitaly resolves paths per RPC, no restart needed).
+   rebuilt too; gitaly resolves paths per RPC, no restart needed). The
+   rendered config ends with a `[backup]` section — the one the image
+   entrypoint adds from `GITALY_BACKUP_URL` — pointing at a file sink,
+   `tmp/integration_backups` (wiped with the storage), so
+   `integration/git/repo_backup_test.rb` runs the backup / restore cycle
+   against this gitaly without MinIO; the cases skip when a gitaly without
+   the section is what answers.
 3. **Throwaway minio** (`minio`, loopback 9100/9101) — its own `--rm`
    container, never the `bin/dev` one; the test process overrides
    `MINIO_ENDPOINT` to it. The LFS bucket is ensured before lfsd starts;
