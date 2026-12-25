@@ -178,6 +178,11 @@ module IntegrationPlan
           models/branch_test.rb
           jobs/git/post_receive_job_test.rb
           jobs/git/process_commit_messages_job_test.rb
+          jobs/git/mark_repo_changed_job_test.rb
+          jobs/git/trash_cleanup_job_test.rb
+          services/repo_backups/planner_test.rb
+          services/repo_backups/runner_test.rb
+          services/repo_backups/verifier_test.rb
           services/tickets/commit_prefix_linker_test.rb
           services/git_api/push_validation_service_test.rb
           integration/api/v1/internal/ssh_test.rb
@@ -213,6 +218,7 @@ module IntegrationPlan
           unit/time_helper_test.rb
           unit/local_day_test.rb
           unit/compose_configuration_test.rb
+          unit/repo_backups_schedule_test.rb
           unit/sidekiq_cron_config_test.rb
           unit/cicd_schema_test.rb
           unit/cicd_configuration_test.rb
