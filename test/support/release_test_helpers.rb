@@ -81,6 +81,29 @@ module ReleaseTestHelpers
     nil
   end
 
+  # Stands in for the queue at a job's boundary: job_class.perform_later(*args)
+  # is recorded instead of handed to a queue adapter, so nothing is queued, let
+  # alone run asynchronously, and no adapter is swapped. Returns the array the
+  # calls land in — the arguments of each, in order — for the case to assert on
+  # what the code under test queued. The stand-in answers an accepted push as
+  # ActiveJob does, a job whose successfully_enqueued? is true, which callers
+  # reading the enqueue back rely on (GitPushReceipt#enqueue!);
+  # restore_singleton_method(job_class, :perform_later) in the teardown puts
+  # the real method back.
+  def capture_enqueues(job_class)
+    handed = []
+    stub_singleton_method(job_class, :perform_later) do |*args|
+      handed << args
+      EnqueuedJob.new(args)
+    end
+    handed
+  end
+
+  # The accepted push capture_enqueues answers with
+  EnqueuedJob = Struct.new(:args) do
+    def successfully_enqueued? = true
+  end
+
   private
 
   def backup_name(method_name)

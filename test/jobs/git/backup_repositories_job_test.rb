@@ -12,8 +12,9 @@ class Git::BackupRepositoriesJobTest < ActiveSupport::TestCase
   setup do
     require_cratos_redis!
     setup_release_test_context
-    @adapter = ActiveJob::Base.queue_adapter
-    ActiveJob::Base.queue_adapter = :test
+    # What the ticks hand to the two jobs, in place of a queue
+    @handed = capture_enqueues(Git::BackupRepositoryJob)
+    @drills = capture_enqueues(Git::VerifyRepoBackupsJob)
     # Sunday 2026-12-27 and the Monday after, 02:00 UTC: inside the 1–6 window
     @sunday = ActiveSupport::TimeZone['UTC'].local(2026, 12, 27, 2)
     @monday = @sunday + 1.day
@@ -35,17 +36,14 @@ class Git::BackupRepositoriesJobTest < ActiveSupport::TestCase
   end
 
   teardown do
+    restore_singleton_method(Git::VerifyRepoBackupsJob, :perform_later)
+    restore_singleton_method(Git::BackupRepositoryJob, :perform_later)
     restore_singleton_method(SystemSetting, :get)
     restore_singleton_method(SystemSetting, :enabled?)
     restore_singleton_method(RepoBackups::Schedule, :current)
     # The full-backup day's checks reach every repository of the database:
     # give back the slots the ticks took for them on their real storages
-    ActiveJob::Base.queue_adapter.enqueued_jobs.each do |job|
-      next unless job[:job] == Git::BackupRepositoryJob
-
-      cratos_redis.zrem(RepoBackups::Slots.key(job[:args][2]), job[:args][0].to_s)
-    end
-    ActiveJob::Base.queue_adapter = @adapter if @adapter
+    @handed.each { |repo_id, _mode, storage, _scheduled| cratos_redis.zrem(RepoBackups::Slots.key(storage), repo_id.to_s) }
     RepoBackup.where(repo_id: [ @repo.id, *@extra.map(&:id) ]).delete_all
     Repo.where(id: @extra.map(&:id)).delete_all
     cratos_redis.del(RepoBackups::Slots.key(@storage))
@@ -58,17 +56,11 @@ class Git::BackupRepositoriesJobTest < ActiveSupport::TestCase
     travel_to(at) { Git::BackupRepositoriesJob.perform_now }
   end
 
-  # The Git::BackupRepositoryJob queued for the given repositories so far:
+  # The Git::BackupRepositoryJob pushes for the given repositories so far:
   # [ repo id, mode, storage, scheduled ] in queueing order
   def queued_for(*repos)
     ids = repos.map(&:id)
-    ActiveJob::Base.queue_adapter.enqueued_jobs.filter_map do |job|
-      job[:args] if job[:job] == Git::BackupRepositoryJob && ids.include?(job[:args].first)
-    end
-  end
-
-  def drills
-    ActiveJob::Base.queue_adapter.enqueued_jobs.count { |job| job[:job] == Git::VerifyRepoBackupsJob }
+    @handed.filter_map { |args| args if ids.include?(args.first) }
   end
 
   # The Redis key that marks the Monday's restore drill as queued
@@ -90,7 +82,8 @@ class Git::BackupRepositoriesJobTest < ActiveSupport::TestCase
     @settings[:enabled] = true
     tick(@monday + 9.hours)
 
-    assert_empty ActiveJob::Base.queue_adapter.enqueued_jobs
+    assert_empty @handed
+    assert_empty @drills
   end
 
   test 'a tick queues the due repositories up to the free slots of their storage, pending full backups first' do
@@ -154,12 +147,12 @@ class Git::BackupRepositoriesJobTest < ActiveSupport::TestCase
     tick(@monday)
     tick(@monday + 10.minutes)
 
-    assert_equal 1, drills
+    assert_equal 1, @drills.size
   end
 
   test 'the restore drill is not queued on the full-backup day' do
     tick(@sunday)
 
-    assert_equal 0, drills
+    assert_empty @drills
   end
 end

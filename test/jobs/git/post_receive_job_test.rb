@@ -6,17 +6,14 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
   self.use_transactional_tests = true
 
   setup do
-    @adapter = ActiveJob::Base.queue_adapter
-    @push_adapter = Git::PostReceiveJob.queue_adapter
-    ActiveJob::Base.queue_adapter = :test
-    Git::PostReceiveJob.queue_adapter = ActiveJob::Base.queue_adapter
     setup_release_test_context
+    # What the cases hand to Git::PostReceiveJob, in place of a queue
+    @handed = capture_enqueues(Git::PostReceiveJob)
     @changes = "#{'a' * 40} #{'b' * 40} refs/heads/main\n"
   end
 
   teardown do
-    Git::PostReceiveJob.queue_adapter = @push_adapter if @push_adapter
-    ActiveJob::Base.queue_adapter = @adapter
+    restore_singleton_method(Git::PostReceiveJob, :perform_later)
     teardown_release_test_context
   end
 
@@ -48,9 +45,8 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
     }) { Git::ReceivePushService.call(payload) }
     assert_equal 51, record.reload.updates.size
     assert_equal 25, record.metadata.fetch('bulk_push_refs_threshold')
-    jobs = ActiveJob::Base.queue_adapter.enqueued_jobs.select { |j| j[:job] == Git::PostReceiveJob }
-    assert_equal 1, jobs.size
-    assert_equal [record.id], jobs.first[:args]
+    # One job for the push, not one per ref
+    assert_equal [ [ record.id ] ], @handed
     with_stub(SystemSetting, :get, 100) do
       Git::ReceivePushService.call(payload)
       assert_equal 25, record.reload.metadata.fetch('bulk_push_refs_threshold')
@@ -86,9 +82,7 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
     assert_nil fresh.processed_at
     # The sweep re-enqueues every pending receipt of the database, other
     # lanes' included; what matters is that neither of these two was queued
-    requeued = ActiveJob::Base.queue_adapter.enqueued_jobs.select do |job|
-      job[:job] == Git::PostReceiveJob && [ stale.id, fresh.id ].include?(job[:args].first)
-    end
+    requeued = @handed.select { |args| [ stale.id, fresh.id ].include?(args.first) }
     assert_empty requeued
   end
 
