@@ -13,7 +13,8 @@ module RepoBackups
 
     # RepoBackups that need a backup step today: pending full backups, then
     # first backups, then the full-backup day's chains with changes, or the
-    # other days' changes since the last backup
+    # other days' changes since the last backup; a repository moved to another
+    # storage is due whatever the day and its changes
     def due
       scope = RepoBackup.active.where.not(changed_at: nil)
                         .where('last_attempt_at IS NULL OR last_attempt_at < ?', @day_start)
@@ -23,7 +24,10 @@ module RepoBackups
                 else
                   scope.where('latest_at IS NULL OR changed_at > latest_at')
                 end
-      scope.where(pending_full: true).or(changed)
+      # Its chain was taken from the old storage: the full backup from the new
+      # one replaces it, so a moved repository is offered until it succeeded
+      moved = scope.where('repo_backups.backup_storage IS NOT NULL AND repo_backups.backup_storage != repos.storages')
+      scope.where(pending_full: true).or(changed).or(moved)
            .order(Arel.sql('pending_full DESC, base_backup_id IS NOT NULL, changed_at'))
     end
 
