@@ -404,6 +404,8 @@ class Repo < ActiveRecord::Base
 
     repository.remove
     repo_delete_raw_cache_file
+    # The backups stay until the trash retention is over (Git::TrashCleanupJob)
+    RepoBackup.mark_repo_deleted(id)
 
     Events::Factory.destroy_repo(self, operator.id) if operator.present?
     Rails.logger.info("Repo \"#{name_with_namespace}\" was removed")

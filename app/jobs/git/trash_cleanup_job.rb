@@ -25,6 +25,25 @@ module Git
         removed = response.each.map(&:relative_path)
         Gitskiff::StorageLogger.info({ storage:, method: 'cleanup_trash', removed_count: removed.size, removed: })
       end
+
+      purge_backups(retention_seconds)
+    end
+
+    private
+
+    # Deletes the backups of repositories deleted longer than the trash
+    # retention ago, when their trash went too. A storage without backups
+    # configured keeps the row, to try again once they are.
+    def purge_backups(retention_seconds)
+      RepoBackup.where(repo_deleted_at: ...retention_seconds.seconds.ago).find_each do |backup|
+        RepoBackups::Lock.with(backup.repo_id) do |lock|
+          lock.renew!
+          GitalyClient::RepositoryService.new(backup.git_repository).delete_all_backups
+          backup.destroy!
+        end
+      rescue GRPC::BadStatus => e
+        Gitskiff::StorageLogger.error({ method: 'purge_repo_backups', repo_id: backup.repo_id, error: e.message })
+      end
     end
   end
 end

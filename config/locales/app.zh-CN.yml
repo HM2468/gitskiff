@@ -244,6 +244,20 @@ zh-CN:
             openssl_verify_mode: 仅在服务器使用自签名证书时关闭校验。
             tls: 直接使用 SSL/TLS 连接（通常是 465 端口）。
           title: 邮件
+        repo_backup:
+          description: 将 Git 仓库以服务端备份的方式写入为 gitaly 配置的对象存储（GITALY_BACKUP_URL）。只在服务器当地时间的夜间窗口内执行，且只备份上次备份之后有过推送的仓库；全量日做全量备份，其余日期做增量备份。
+          fields:
+            concurrency_per_storage: 每个 Gitaly 存储同时进行的备份数
+            full_backup_wday: 全量备份日（0 = 周日 … 6 = 周六）
+            max_chain_days: 补做错过的全量备份前，备份链的最长天数
+            time_zone: 时间窗口的时区（IANA 名称）
+            verify_sample_size: 每周恢复演练抽取的仓库数
+            window_end_hour: 窗口结束（当地时间，小时）
+            window_start_hour: 窗口开始（当地时间，小时）
+          hints:
+            time_zone: 服务端统一运行在 UTC；请设为服务器所在地的时区，例如 Asia/Shanghai，使窗口落在当地夜间的空闲时段。时区无法识别时不会执行备份。
+            window_end_hour: 窗口结束时仍在进行的备份会执行完；结束小时早于开始小时表示跨过午夜。
+          title: 仓库备份
         retention:
           description: 通知相关数据的保留时长，超期后由每日清理任务删除。
           fields:
@@ -818,6 +832,7 @@ zh-CN:
         email_binding: 邮箱绑定
         namespace_path_changed: 命名空间路径变更
         oauth_app_authorized: 授权第三方应用
+        repo_backup_verify_failed: 仓库备份恢复演练失败
         repo_moved: 仓库转移
         ssh_key_added: 添加 SSH 密钥
         team_created: 团队创建
@@ -885,6 +900,7 @@ zh-CN:
         email_binding_unbound: 邮箱 %{email} 已从你的账号解绑
         namespace_path_changed: 命名空间路径已变更
         oauth_app_authorized: 已授权应用访问你的账号：%{app}
+        repo_backup_verify_failed: 恢复演练未能还原 %{repo} 的备份
         repo_moved: 仓库已迁移
         ssh_key_added: 新增 SSH Key：%{title}
         team_created: 团队 %{team} 已创建

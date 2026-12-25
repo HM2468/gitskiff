@@ -17,6 +17,7 @@
 - [ team, 4 ]
 - [ git_api, 3 ]
 - [ git_gc_user_trigger, 2 ]
+- [ repository_backup, 1 ]
 - [ destroy_user, 2 ]
 - [ code_owner_check, 1 ]
 - [ create_gpg_signature, 1 ]

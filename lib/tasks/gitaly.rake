@@ -85,4 +85,64 @@ namespace :gitaly do
 
     puts "done: #{unset} gitconfig(s) cleaned"
   end
+  # Repository backups (docs/repository_ha.md, RepoBackups). These run now,
+  # whatever the backup window says, each repository under its backup lock.
+  namespace :backup do
+    desc 'Mark every non-empty repository as changed, so the next window backs it up (first enable)'
+    task mark_all: :environment do
+      marked = 0
+      Repo.find_each do |repo|
+        next if repo.empty_repo?
+
+        RepoBackup.mark_changed(repo)
+        marked += 1
+      end
+      puts "done: #{marked} repositories marked"
+    end
+
+    desc 'Restore-drill a sample of backups into scratch repositories: gitaly:backup:verify[3]'
+    task :verify, [ :sample_size ] => :environment do |_t, args|
+      sample = args[:sample_size].presence&.to_i || SystemSetting.get(:repo_backup, :verify_sample_size)
+      RepoBackups::Verifier.new(sample_size: sample).call.each do |repo_id, ok|
+        puts "#{ok ? 'ok    ' : 'FAILED'} repo #{repo_id}"
+      end
+    end
+  end
+
+  desc 'Back up the changed repositories now: gitaly:backup[auto|full|incremental]'
+  task :backup, [ :mode ] => :environment do |_t, args|
+    mode = args[:mode].presence || 'auto'
+    abort "unknown mode #{mode}" unless %w[auto full incremental].include?(mode)
+
+    scope = RepoBackup.active.where.not(changed_at: nil).joins(:repo)
+    scope.find_each do |backup|
+      repo = Repo.find_by(id: backup.repo_id)
+      next unless repo
+
+      step = nil
+      locked = RepoBackups::Lock.with(repo.id) do |lock|
+        step = RepoBackups::Runner.new(repo, lock:, mode:).call
+      end
+      puts "#{repo.path_with_namespace}: #{locked ? step || 'nothing to do' : 'busy, skipped'}"
+    end
+  end
+
+  desc 'Restore repositories from their latest backup: gitaly:restore[namespace/repo], all without an argument'
+  task :restore, [ :path ] => :environment do |_t, args|
+    repos = if args[:path].present?
+              Array(Repo.find_with_namespace(args[:path])).presence || abort("no repository #{args[:path]}")
+            else
+              Repo.all.find_each
+            end
+    repos.each do |repo|
+      result = nil
+      locked = RepoBackups::Lock.with(repo.id) do |lock|
+        lock.renew!
+        result = GitalyClient::RepositoryService.new(repo.repository.raw_repository).restore_backup
+      end
+      puts "#{repo.path_with_namespace}: #{locked ? (result == :skipped ? 'no backup' : 'restored') : 'busy, skipped'}"
+    rescue GRPC::BadStatus => e
+      puts "#{repo.path_with_namespace}: FAILED #{e.message}"
+    end
+  end
 end

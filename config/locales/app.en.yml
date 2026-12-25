@@ -274,6 +274,28 @@ en:
               certificate.
             tls: Connect over implicit SSL/TLS (usually port 465).
           title: Mail
+        repo_backup:
+          description: Server-side backups of the Git repositories into the object
+            storage configured for gitaly (GITALY_BACKUP_URL). They run only in a
+            nightly window of the server's local time and only for repositories pushed
+            to since their last backup; the full-backup day takes full backups, the
+            other days increments.
+          fields:
+            concurrency_per_storage: Backups at once per Gitaly storage
+            full_backup_wday: Full-backup day (0 = Sunday … 6 = Saturday)
+            max_chain_days: Longest chain before a missed full backup is caught up
+              (days)
+            time_zone: Time zone of the window (IANA name)
+            verify_sample_size: Repositories in the weekly restore drill
+            window_end_hour: Window end (hour, local time)
+            window_start_hour: Window start (hour, local time)
+          hints:
+            time_zone: The server runs in UTC; set the zone of the server's location,
+              for example Asia/Shanghai, so the window falls on its idle night hours.
+              An unknown zone keeps backups from running.
+            window_end_hour: A backup already running when the window ends finishes;
+              an end hour before the start hour wraps past midnight.
+          title: Repository backup
         retention:
           description: How long notification data is kept before the daily cleanup
             jobs delete it.
@@ -898,6 +920,7 @@ en:
         email_binding: Email binding
         namespace_path_changed: Namespace path changed
         oauth_app_authorized: Third-party application authorized
+        repo_backup_verify_failed: Repository backup restore drill failed
         repo_moved: Repository transferred
         ssh_key_added: SSH key added
         team_created: Team created
@@ -968,6 +991,8 @@ en:
         email_binding_unbound: Email address %{email} was removed from your account
         namespace_path_changed: Namespace path changed
         oauth_app_authorized: 'Application authorized to access your account: %{app}'
+        repo_backup_verify_failed: The backup of %{repo} could not be restored in
+          the restore drill
         repo_moved: Repository was moved
         ssh_key_added: 'New SSH key added: %{title}'
         team_created: Team %{team} was created

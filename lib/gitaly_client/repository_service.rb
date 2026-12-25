@@ -219,6 +219,51 @@ module GitalyClient
       nil
     end
 
+    # Server-side backups (gitaly's [backup] config). A repository's backups
+    # live under its own path: the vanity repository is the repository
+    # itself. A large repository's full backup takes long, hence the maximum
+    # timeout. Returns :skipped when there was nothing to back up (an empty
+    # repository), else the response.
+    def backup(backup_id:, incremental:)
+      request = Gitaly::BackupRepositoryRequest.new(repository: @gitaly_repo, vanity_repository: @gitaly_repo,
+                                                    backup_id:, incremental:)
+      GitalyClient.call(@storage, :repository_service, :backup_repository, request, timeout: GitalyClient.max_timeout)
+    rescue GRPC::FailedPrecondition => e
+      raise unless skipped_backup?(e)
+
+      :skipped
+    end
+
+    # Restores this repository from the latest backup of vanity (default:
+    # this repository); a backup ID restores that one. Returns :skipped when
+    # there is no backup.
+    def restore_backup(vanity: @gitaly_repo, backup_id: '', always_create: true)
+      request = Gitaly::RestoreRepositoryRequest.new(repository: @gitaly_repo, vanity_repository: vanity,
+                                                     backup_id:, always_create:)
+      GitalyClient.call(@storage, :repository_service, :restore_repository, request, timeout: GitalyClient.max_timeout)
+    rescue GRPC::FailedPrecondition => e
+      raise unless skipped_backup?(e)
+
+      :skipped
+    end
+
+    # Keeps the backup chain of the full backup keep_backup_id, which must be
+    # the latest backup, and deletes every other backup of the repository
+    def prune_backups(keep_backup_id:)
+      request = Gitaly::PruneRepositoryBackupsRequest.new(repository: @gitaly_repo, vanity_repository: @gitaly_repo,
+                                                          keep_backup_id:)
+      GitalyClient.call(@storage, :repository_service, :prune_repository_backups, request,
+                        timeout: GitalyClient.max_timeout)
+    end
+
+    # Deletes every backup of the repository, which need not exist any more
+    def delete_all_backups
+      request = Gitaly::PruneRepositoryBackupsRequest.new(repository: @gitaly_repo, vanity_repository: @gitaly_repo,
+                                                          delete_all: true)
+      GitalyClient.call(@storage, :repository_service, :prune_repository_backups, request,
+                        timeout: GitalyClient.max_timeout)
+    end
+
     def calculate_checksum
       request  = Gitaly::CalculateChecksumRequest.new(repository: @gitaly_repo)
       response = GitalyClient.call(@storage, :repository_service, :calculate_checksum, request, timeout: GitalyClient.fast_timeout)
@@ -262,6 +307,12 @@ module GitalyClient
     end
 
     private
+
+    # The SkippedError detail of BackupRepository / RestoreRepository: nothing
+    # to back up, or no backup to restore
+    def skipped_backup?(error)
+      Array(error.to_rpc_status&.details).any? { |detail| detail.type_url.end_with?('.SkippedError') }
+    end
 
     def search_results_from_response(gitaly_response, options = {})
       limit = options[:limit]

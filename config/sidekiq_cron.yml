@@ -69,3 +69,12 @@ recount_repo_sizes:
   class: "Repo::SizeStatsWeeklyJob"
   queue: common
   active_job: true
+
+# Every ten minutes: the repository backup window's scheduler. It only works
+# inside the window of the repo_backup system settings (local time of their
+# time_zone) and while backups are switched on (Git::BackupRepositoriesJob)
+backup_repositories:
+  cron: "*/10 * * * *"
+  class: "Git::BackupRepositoriesJob"
+  queue: repository_backup
+  active_job: true

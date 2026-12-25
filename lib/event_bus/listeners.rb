@@ -10,7 +10,9 @@ module EventBus
       'pull_request.created'   => %w[Cicd::TriggerJob],
       'pull_request.reopened'  => %w[Cicd::TriggerJob],
       'pull_request.push_code' => %w[Cicd::TriggerJob],
-      'repo.push_code'         => %w[Cicd::TriggerJob]
+      # Git::MarkRepoChangedJob: the repository backup schedule (RepoBackup)
+      'repo.push_code'         => %w[Cicd::TriggerJob Git::MarkRepoChangedJob],
+      'repo.push_tag'          => %w[Git::MarkRepoChangedJob]
     }.freeze
 
     module_function

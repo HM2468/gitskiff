@@ -16,6 +16,7 @@ module EventBus
         when 'system.oauth_app_authorized'         then t('system.oauth_app_authorized', app: metadata['app_name'])
         when 'system.user_password_reset'          then t('system.user_password_reset')
         when 'system.repo_moved'                   then t('system.repo_moved')
+        when 'system.repo_backup_verify_failed'    then t('system.repo_backup_verify_failed', repo: metadata['repo'])
         else event_key
         end
       end

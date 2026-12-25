@@ -154,6 +154,7 @@ module EventBus
       event 'system.oauth_app_authorized',        channels: %w[email],    resolver: 'SystemOauthAppAuthorized', security: true
       event 'system.user_password_reset',         channels: %w[email],    resolver: 'SystemUserPasswordReset', security: true
       event 'system.repo_moved',                  channels: %w[email],    resolver: 'SystemRepoMoved'
+      event 'system.repo_backup_verify_failed',   channels: %w[email],    resolver: 'SystemRepoBackupVerifyFailed'
     end
 
     EVENTS = @events.freeze

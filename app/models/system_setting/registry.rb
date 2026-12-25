@@ -159,5 +159,19 @@ class SystemSetting
       field :repo_concurrency_quota,  :integer, required: true, range: 1..1000,
                                                 default: -> { Settings.gitskiff.repo_concurrency_quota }
     end
+
+    # Server-side repository backups (RepoBackups::Schedule): when they run and
+    # how many at once. Where they go is gitaly's [backup] config
+    # (GITALY_BACKUP_URL), fixed at boot. The window and the full-backup day
+    # are the local time of time_zone (an IANA name); the server runs in UTC.
+    section :repo_backup, toggle: true, default_enabled: -> { false } do
+      field :time_zone,               :string,  required: true, default: -> { 'UTC' }
+      field :window_start_hour,       :integer, required: true, range: 0..23, default: -> { 1 }
+      field :window_end_hour,         :integer, required: true, range: 0..23, default: -> { 6 }
+      field :full_backup_wday,        :integer, required: true, range: 0..6,  default: -> { 0 }
+      field :max_chain_days,          :integer, required: true, range: 1..365, default: -> { 7 }
+      field :concurrency_per_storage, :integer, required: true, range: 1..32, default: -> { 2 }
+      field :verify_sample_size,      :integer, required: true, range: 0..100, default: -> { 3 }
+    end
   end
 end
