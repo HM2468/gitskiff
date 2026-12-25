@@ -15,7 +15,6 @@ import (
 	"gocloud.dev/blob/fileblob"
 	"gocloud.dev/blob/gcsblob"
 	"gocloud.dev/blob/memblob"
-	"gocloud.dev/blob/s3blob"
 	"gocloud.dev/gcerrors"
 )
 
@@ -37,7 +36,9 @@ func ResolveSink(ctx context.Context, uri string) (Sink, error) {
 	}
 
 	switch scheme {
-	case s3blob.Scheme, azureblob.Scheme, gcsblob.Scheme, memblob.Scheme:
+	case s3Scheme:
+		return newS3Sink(ctx, parsed)
+	case azureblob.Scheme, gcsblob.Scheme, memblob.Scheme:
 		return newStorageServiceSink(ctx, uri)
 	case fileblob.Scheme, "":
 		// fileblob.OpenBucket requires a bare path without 'file://'.

@@ -23,4 +23,17 @@ done
 
 mkdir -p "$GITSKIFF_HOOK_DIR/logs"
 envsubst < /opt/gitskiff/gitaly/gitaly.toml.tmpl > /opt/gitskiff/gitaly/gitaly.toml
+
+# Server-side backups (BackupRepository / RestoreRepository) are enabled by
+# GITALY_BACKUP_URL, e.g. s3://<bucket>?endpoint=http://minio:9000&use_path_style=true
+# for MinIO or s3://<bucket>?region=eu-west-1 for AWS S3 (parameters:
+# golang/gitaly/internal/backup/sink_s3.go). S3 credentials come from
+# AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY. Unset: no [backup] section.
+if [ -n "${GITALY_BACKUP_URL:-}" ]; then
+  case "$GITALY_BACKUP_URL" in
+    *'"'* | *'\'*) echo "GITALY_BACKUP_URL must not contain quotes or backslashes" >&2; exit 1 ;;
+  esac
+  printf '\n[backup]\ngo_cloud_url = "%s"\nlayout = "%s"\n' \
+    "$GITALY_BACKUP_URL" "${GITALY_BACKUP_LAYOUT:-pointer}" >> /opt/gitskiff/gitaly/gitaly.toml
+fi
 exec /opt/gitskiff/gitaly/bin/gitaly /opt/gitskiff/gitaly/gitaly.toml

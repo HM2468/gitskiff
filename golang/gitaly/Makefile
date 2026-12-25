@@ -65,7 +65,7 @@ GITALY_PACKAGE    := $(shell go list -m 2>/dev/null || echo unknown)
 GITALY_VERSION    ?= $(shell cat ${SOURCE_DIR}/VERSION 2>/dev/null || echo unknown)
 GITALY_COMMITID   := $(shell ${GIT} rev-parse --short HEAD || echo unknown)
 GO_LDFLAGS        := -X ${GITALY_PACKAGE}/internal/version.version=${GITALY_VERSION} -X ${GITALY_PACKAGE}/internal/version.commitID=${GITALY_COMMITID}
-SERVER_BUILD_TAGS := tracer_static,tracer_static_jaeger,tracer_static_stackdriver,continuous_profiler_stackdriver
+SERVER_BUILD_TAGS := tracer_static,tracer_static_jaeger,continuous_profiler_stackdriver
 
 ifeq (${FIPS_MODE}, 1)
     SERVER_BUILD_TAGS := ${SERVER_BUILD_TAGS},boringcrypto
