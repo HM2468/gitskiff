@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -930,6 +930,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000004) do
     t.integer "zip_attach_file_id"
     t.index ["author_id"], name: "idx_releases_author"
     t.index ["repo_id"], name: "idx_releases_repo"
+  end
+
+  create_table "repo_backups", force: :cascade do |t|
+    t.bigint "repo_id", null: false
+    t.string "disk_path", null: false
+    t.string "backup_storage"
+    t.string "base_backup_id"
+    t.datetime "base_created_at"
+    t.string "latest_backup_id"
+    t.datetime "latest_at"
+    t.integer "steps", default: 0, null: false
+    t.datetime "changed_at"
+    t.string "backed_up_checksum"
+    t.boolean "pending_full", default: false, null: false
+    t.string "last_status"
+    t.text "last_error"
+    t.datetime "last_attempt_at"
+    t.datetime "checked_at"
+    t.datetime "last_pruned_at"
+    t.datetime "verified_at"
+    t.boolean "verified_ok"
+    t.datetime "repo_deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["changed_at"], name: "index_repo_backups_on_changed_at"
+    t.index ["pending_full"], name: "index_repo_backups_on_pending_full", where: "pending_full"
+    t.index ["repo_deleted_at"], name: "index_repo_backups_on_repo_deleted_at", where: "(repo_deleted_at IS NOT NULL)"
+    t.index ["repo_id"], name: "index_repo_backups_on_repo_id", unique: true
   end
 
   create_table "repo_key_refs", id: :serial, comment: "Deploy key - repository mappings", force: :cascade do |t|
