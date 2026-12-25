@@ -113,6 +113,13 @@ module Gitaly
       # The repository is restored synchronously. The source object-storage must
       # be configured in config.backup.go_cloud_url
       rpc :RestoreRepository, ::Gitaly::RestoreRepositoryRequest, ::Gitaly::RestoreRepositoryResponse
+      # PruneRepositoryBackups deletes the server-side backups of a repository
+      # that are no longer needed. With keep_backup_id it keeps the chain that
+      # starts with that full backup, which must be the latest one, and deletes
+      # everything else; with delete_all it deletes every backup of the
+      # repository. Exactly one of the two must be set. The repository itself is
+      # not touched and need not exist. The backup layout must be "pointer".
+      rpc :PruneRepositoryBackups, ::Gitaly::PruneRepositoryBackupsRequest, ::Gitaly::PruneRepositoryBackupsResponse
       # SetFullPath writes the "gitlab.fullpath" configuration into the
       # repository's gitconfig. This is mainly to help debugging purposes in case
       # an admin inspects the repository's gitconfig such that he can easily see

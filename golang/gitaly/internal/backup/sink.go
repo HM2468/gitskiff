@@ -2,6 +2,7 @@ package backup
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/url"
@@ -151,4 +152,32 @@ func (s *StorageServiceSink) SignedURL(ctx context.Context, relativePath string,
 // false if it does not exist, or an error.
 func (s *StorageServiceSink) Exists(ctx context.Context, relativePath string) (bool, error) {
 	return s.bucket.Exists(ctx, relativePath)
+}
+
+// List returns the blobs whose path starts with prefix.
+func (s *StorageServiceSink) List(ctx context.Context, prefix string) ([]SinkObject, error) {
+	var objects []SinkObject
+	iter := s.bucket.List(&blob.ListOptions{Prefix: prefix})
+	for {
+		obj, err := iter.Next(ctx)
+		if errors.Is(err, io.EOF) {
+			return objects, nil
+		}
+		if err != nil {
+			return nil, fmt.Errorf("storage service sink: list %q: %w", prefix, err)
+		}
+		if obj.IsDir {
+			continue
+		}
+		objects = append(objects, SinkObject{Path: obj.Key, Size: obj.Size})
+	}
+}
+
+// Delete removes the blob at relativePath. Deleting a blob that does not exist
+// is not an error.
+func (s *StorageServiceSink) Delete(ctx context.Context, relativePath string) error {
+	if err := s.bucket.Delete(ctx, relativePath); err != nil && gcerrors.Code(err) != gcerrors.NotFound {
+		return fmt.Errorf("storage service sink: delete %q: %w", relativePath, err)
+	}
+	return nil
 }

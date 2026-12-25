@@ -50,6 +50,7 @@ const (
 	RepositoryService_OptimizeRepository_FullMethodName      = "/gitaly.RepositoryService/OptimizeRepository"
 	RepositoryService_BackupRepository_FullMethodName        = "/gitaly.RepositoryService/BackupRepository"
 	RepositoryService_RestoreRepository_FullMethodName       = "/gitaly.RepositoryService/RestoreRepository"
+	RepositoryService_PruneRepositoryBackups_FullMethodName  = "/gitaly.RepositoryService/PruneRepositoryBackups"
 	RepositoryService_SetFullPath_FullMethodName             = "/gitaly.RepositoryService/SetFullPath"
 )
 
@@ -156,6 +157,13 @@ type RepositoryServiceClient interface {
 	// The repository is restored synchronously. The source object-storage must
 	// be configured in config.backup.go_cloud_url
 	RestoreRepository(ctx context.Context, in *RestoreRepositoryRequest, opts ...grpc.CallOption) (*RestoreRepositoryResponse, error)
+	// PruneRepositoryBackups deletes the server-side backups of a repository
+	// that are no longer needed. With keep_backup_id it keeps the chain that
+	// starts with that full backup, which must be the latest one, and deletes
+	// everything else; with delete_all it deletes every backup of the
+	// repository. Exactly one of the two must be set. The repository itself is
+	// not touched and need not exist. The backup layout must be "pointer".
+	PruneRepositoryBackups(ctx context.Context, in *PruneRepositoryBackupsRequest, opts ...grpc.CallOption) (*PruneRepositoryBackupsResponse, error)
 	// SetFullPath writes the "gitlab.fullpath" configuration into the
 	// repository's gitconfig. This is mainly to help debugging purposes in case
 	// an admin inspects the repository's gitconfig such that he can easily see
@@ -684,6 +692,15 @@ func (c *repositoryServiceClient) RestoreRepository(ctx context.Context, in *Res
 	return out, nil
 }
 
+func (c *repositoryServiceClient) PruneRepositoryBackups(ctx context.Context, in *PruneRepositoryBackupsRequest, opts ...grpc.CallOption) (*PruneRepositoryBackupsResponse, error) {
+	out := new(PruneRepositoryBackupsResponse)
+	err := c.cc.Invoke(ctx, RepositoryService_PruneRepositoryBackups_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *repositoryServiceClient) SetFullPath(ctx context.Context, in *SetFullPathRequest, opts ...grpc.CallOption) (*SetFullPathResponse, error) {
 	out := new(SetFullPathResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_SetFullPath_FullMethodName, in, out, opts...)
@@ -796,6 +813,13 @@ type RepositoryServiceServer interface {
 	// The repository is restored synchronously. The source object-storage must
 	// be configured in config.backup.go_cloud_url
 	RestoreRepository(context.Context, *RestoreRepositoryRequest) (*RestoreRepositoryResponse, error)
+	// PruneRepositoryBackups deletes the server-side backups of a repository
+	// that are no longer needed. With keep_backup_id it keeps the chain that
+	// starts with that full backup, which must be the latest one, and deletes
+	// everything else; with delete_all it deletes every backup of the
+	// repository. Exactly one of the two must be set. The repository itself is
+	// not touched and need not exist. The backup layout must be "pointer".
+	PruneRepositoryBackups(context.Context, *PruneRepositoryBackupsRequest) (*PruneRepositoryBackupsResponse, error)
 	// SetFullPath writes the "gitlab.fullpath" configuration into the
 	// repository's gitconfig. This is mainly to help debugging purposes in case
 	// an admin inspects the repository's gitconfig such that he can easily see
@@ -900,6 +924,9 @@ func (UnimplementedRepositoryServiceServer) BackupRepository(context.Context, *B
 }
 func (UnimplementedRepositoryServiceServer) RestoreRepository(context.Context, *RestoreRepositoryRequest) (*RestoreRepositoryResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RestoreRepository not implemented")
+}
+func (UnimplementedRepositoryServiceServer) PruneRepositoryBackups(context.Context, *PruneRepositoryBackupsRequest) (*PruneRepositoryBackupsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PruneRepositoryBackups not implemented")
 }
 func (UnimplementedRepositoryServiceServer) SetFullPath(context.Context, *SetFullPathRequest) (*SetFullPathResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SetFullPath not implemented")
@@ -1520,6 +1547,24 @@ func _RepositoryService_RestoreRepository_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RepositoryService_PruneRepositoryBackups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PruneRepositoryBackupsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RepositoryServiceServer).PruneRepositoryBackups(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RepositoryService_PruneRepositoryBackups_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RepositoryServiceServer).PruneRepositoryBackups(ctx, req.(*PruneRepositoryBackupsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _RepositoryService_SetFullPath_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SetFullPathRequest)
 	if err := dec(in); err != nil {
@@ -1628,6 +1673,10 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RestoreRepository",
 			Handler:    _RepositoryService_RestoreRepository_Handler,
+		},
+		{
+			MethodName: "PruneRepositoryBackups",
+			Handler:    _RepositoryService_PruneRepositoryBackups_Handler,
 		},
 		{
 			MethodName: "SetFullPath",

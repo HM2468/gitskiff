@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
+	"gocloud.dev/blob"
 )
 
 // fakeS3 is a minimal path-style S3 server: enough of PutObject, GetObject, HeadObject and the
@@ -58,6 +60,10 @@ func (f *fakeS3) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	prefix := "/" + f.bucket + "/"
+	if r.URL.Path == "/"+f.bucket {
+		// Bucket-level requests such as ListObjectsV2.
+		r.URL.Path = prefix
+	}
 	if !strings.HasPrefix(r.URL.Path, prefix) {
 		// Not path-style: the bucket would be in the host name.
 		http.Error(w, "bucket missing in path "+r.URL.Path, http.StatusBadRequest)
@@ -114,6 +120,23 @@ func (f *fakeS3) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case r.Method == http.MethodDelete && query.Has("uploadId"):
 		delete(f.uploads, query.Get("uploadId"))
 		f.aborted++
+		w.WriteHeader(http.StatusNoContent)
+	case r.Method == http.MethodGet && key == "" && query.Get("list-type") == "2":
+		var keys []string
+		for k := range f.objects {
+			if strings.HasPrefix(k, query.Get("prefix")) {
+				keys = append(keys, k)
+			}
+		}
+		sort.Strings(keys)
+		w.Header().Set("Content-Type", "application/xml")
+		fmt.Fprintf(w, `<ListBucketResult><Name>%s</Name><Prefix>%s</Prefix><KeyCount>%d</KeyCount><IsTruncated>false</IsTruncated>`, f.bucket, query.Get("prefix"), len(keys))
+		for _, k := range keys {
+			fmt.Fprintf(w, `<Contents><Key>%s</Key><LastModified>2026-01-01T00:00:00Z</LastModified><Size>%d</Size></Contents>`, k, len(f.objects[k]))
+		}
+		fmt.Fprint(w, `</ListBucketResult>`)
+	case r.Method == http.MethodDelete:
+		delete(f.objects, key)
 		w.WriteHeader(http.StatusNoContent)
 	case r.Method == http.MethodPut:
 		f.objects[key] = body
@@ -339,4 +362,152 @@ func slicesOf(data []byte, size int) func(func([]byte) bool) {
 			data = data[n:]
 		}
 	}
+}
+
+func TestStorageServiceSink_listAndDelete(t *testing.T) {
+	setS3TestCredentials(t)
+	ctx := testhelper.Context(t)
+	_, srv := newFakeS3(t, "backups")
+
+	for desc, uri := range map[string]string{
+		"fileblob": testhelper.TempDir(t),
+		"s3":       s3TestURL(srv, "backups"),
+	} {
+		t.Run(desc, func(t *testing.T) {
+			sink, err := ResolveSink(ctx, uri)
+			require.NoError(t, err)
+			defer testhelper.MustClose(t, sink)
+
+			for relativePath, data := range map[string]string{
+				"repo/full/001.bundle": "bundle",
+				"repo/full/001.refs":   "refs",
+				"repo/LATEST":          "full",
+				"repo-2/LATEST":        "other",
+			} {
+				w, err := sink.GetWriter(ctx, relativePath)
+				require.NoError(t, err)
+				_, err = io.WriteString(w, data)
+				require.NoError(t, err)
+				require.NoError(t, w.Close())
+			}
+
+			objects, err := sink.List(ctx, "repo/")
+			require.NoError(t, err)
+			sort.Slice(objects, func(i, j int) bool { return objects[i].Path < objects[j].Path })
+			require.Equal(t, []SinkObject{
+				{Path: "repo/LATEST", Size: 4},
+				{Path: "repo/full/001.bundle", Size: 6},
+				{Path: "repo/full/001.refs", Size: 4},
+			}, objects)
+
+			require.NoError(t, sink.Delete(ctx, "repo/full/001.bundle"))
+			// Deleting what is already gone is not an error.
+			require.NoError(t, sink.Delete(ctx, "repo/full/001.bundle"))
+
+			exists, err := sink.Exists(ctx, "repo/full/001.bundle")
+			require.NoError(t, err)
+			require.False(t, exists)
+
+			objects, err = sink.List(ctx, "repo-2/")
+			require.NoError(t, err)
+			require.Equal(t, []SinkObject{{Path: "repo-2/LATEST", Size: 5}}, objects)
+		})
+	}
+}
+
+// realS3URL returns the S3 URL of an S3-compatible storage to test against,
+// with a prefix of its own that is emptied when the test ends, or skips the
+// test. Set GITALY_TEST_S3_URL to an existing bucket, for the local MinIO:
+//
+//	GITALY_TEST_S3_URL='s3://gitskiff-gitaly-backups?endpoint=http://localhost:9000&use_path_style=true' \
+//	AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... go test ./internal/backup/ -run RealS3
+func realS3URL(t *testing.T) string {
+	t.Helper()
+
+	uri := os.Getenv("GITALY_TEST_S3_URL")
+	if uri == "" {
+		t.Skip("GITALY_TEST_S3_URL is not set")
+	}
+	disableS3KeepAlives(t)
+	u, err := url.Parse(uri)
+	require.NoError(t, err)
+	q := u.Query()
+	q.Set("prefix", fmt.Sprintf("gitaly-test-%d/", time.Now().UnixNano()))
+	u.RawQuery = q.Encode()
+
+	t.Cleanup(func() {
+		ctx := context.Background()
+		sink, err := ResolveSink(ctx, u.String())
+		require.NoError(t, err)
+		defer testhelper.MustClose(t, sink)
+		objects, err := sink.List(ctx, "")
+		require.NoError(t, err)
+		for _, obj := range objects {
+			require.NoError(t, sink.Delete(ctx, obj.Path))
+		}
+	})
+
+	return u.String()
+}
+
+func TestStorageServiceSink_RealS3(t *testing.T) {
+	ctx := testhelper.Context(t)
+	sink, err := ResolveSink(ctx, realS3URL(t))
+	require.NoError(t, err)
+	defer testhelper.MustClose(t, sink)
+
+	small := []byte("small backup")
+	// Larger than the uploader's 8 MiB parts, so it goes through a multipart upload.
+	large := bytes.Repeat([]byte("0123456789abcdef"), 20*1024*1024/16)
+
+	for relativePath, data := range map[string][]byte{"repo/small.bundle": small, "repo/large.bundle": large} {
+		w, err := sink.GetWriter(ctx, relativePath)
+		require.NoError(t, err)
+		_, err = w.Write(data)
+		require.NoError(t, err)
+		require.NoError(t, w.Close())
+
+		r, err := sink.GetReader(ctx, relativePath)
+		require.NoError(t, err)
+		got, err := io.ReadAll(r)
+		require.NoError(t, err)
+		require.NoError(t, r.Close())
+		require.Equal(t, data, got)
+	}
+
+	objects, err := sink.List(ctx, "repo/")
+	require.NoError(t, err)
+	require.Len(t, objects, 2)
+
+	signed, err := sink.SignedURL(ctx, "repo/small.bundle", time.Minute)
+	require.NoError(t, err)
+	resp, err := http.Get(signed)
+	require.NoError(t, err)
+	got, err := io.ReadAll(resp.Body)
+	require.NoError(t, err)
+	require.NoError(t, resp.Body.Close())
+	require.Equal(t, http.StatusOK, resp.StatusCode, string(got))
+	require.Equal(t, small, got)
+
+	_, err = sink.GetReader(ctx, "repo/missing.bundle")
+	require.ErrorIs(t, err, ErrDoesntExist)
+
+	require.NoError(t, sink.Delete(ctx, "repo/large.bundle"))
+	exists, err := sink.Exists(ctx, "repo/large.bundle")
+	require.NoError(t, err)
+	require.False(t, exists)
+}
+
+// disableS3KeepAlives makes the S3 buckets opened during the test close each
+// connection after its request, so the package's goroutine leak check does not
+// trip over keep-alive connections to a real S3 endpoint. The AWS SDK clones
+// the transport it is configured with, so idle connections could not be
+// closed afterwards.
+func disableS3KeepAlives(t *testing.T) {
+	blob.DefaultURLMux().SetOptions(&blob.URLOpenerOptions{
+		ConfigureHTTPTransport: func(_ string, transport *http.Transport) {
+			transport.DisableKeepAlives = true
+		},
+	})
+	t.Cleanup(func() { blob.DefaultURLMux().SetOptions(nil) })
 }

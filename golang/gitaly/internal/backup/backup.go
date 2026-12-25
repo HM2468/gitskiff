@@ -64,6 +64,19 @@ type Sink interface {
 	SignedURL(ctx context.Context, relativePath string, expiry time.Duration) (string, error)
 	// Exists returns true if a blob exists at relativePath.
 	Exists(ctx context.Context, relativePath string) (bool, error)
+	// List returns the blobs whose path starts with prefix.
+	List(ctx context.Context, prefix string) ([]SinkObject, error)
+	// Delete removes the blob at relativePath. Deleting a blob that does not
+	// exist is not an error.
+	Delete(ctx context.Context, relativePath string) error
+}
+
+// SinkObject is a blob returned by Sink.List.
+type SinkObject struct {
+	// Path is the path of the blob relative to the sink.
+	Path string
+	// Size is the size of the blob in bytes.
+	Size int64
 }
 
 // Backup represents all the information needed to restore a backup for a repository

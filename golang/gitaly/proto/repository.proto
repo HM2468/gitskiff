@@ -266,6 +266,18 @@ service RepositoryService {
     };
   }
 
+  // PruneRepositoryBackups deletes the server-side backups of a repository
+  // that are no longer needed. With keep_backup_id it keeps the chain that
+  // starts with that full backup, which must be the latest one, and deletes
+  // everything else; with delete_all it deletes every backup of the
+  // repository. Exactly one of the two must be set. The repository itself is
+  // not touched and need not exist. The backup layout must be "pointer".
+  rpc PruneRepositoryBackups(PruneRepositoryBackupsRequest) returns (PruneRepositoryBackupsResponse) {
+    option (op_type) = {
+      op: MAINTENANCE
+    };
+  }
+
   // SetFullPath writes the "gitlab.fullpath" configuration into the
   // repository's gitconfig. This is mainly to help debugging purposes in case
   // an admin inspects the repository's gitconfig such that he can easily see
@@ -941,6 +953,28 @@ message RestoreRepositoryResponse {
   // SkippedError is returned when the repository restore has been skipped.
   message SkippedError {
   }
+}
+
+// PruneRepositoryBackupsRequest is a request for the PruneRepositoryBackups RPC.
+message PruneRepositoryBackupsRequest {
+  // repository is the repository whose backups are pruned.
+  Repository repository = 1 [(target_repository)=true];
+  // vanity_repository is used to determine the backup path, as in
+  // BackupRepository. Defaults to repository.
+  Repository vanity_repository = 2;
+  // keep_backup_id is the ID of the full backup whose chain is kept. It must
+  // be the latest backup of the repository.
+  string keep_backup_id = 3;
+  // delete_all deletes every backup of the repository.
+  bool delete_all = 4;
+}
+
+// PruneRepositoryBackupsResponse is a response for the PruneRepositoryBackups RPC.
+message PruneRepositoryBackupsResponse {
+  // deleted_objects is the number of deleted backup files.
+  int64 deleted_objects = 1;
+  // deleted_bytes is the total size of the deleted backup files.
+  int64 deleted_bytes = 2;
 }
 
 // SetFullPathRequest is a request for the SetFullPath RPC.

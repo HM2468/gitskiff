@@ -96,6 +96,7 @@ func TestNewProtoRegistry(t *testing.T) {
 			"GetRawChanges":           OpAccessor,
 			"HasLocalBranches":        OpAccessor,
 			"OptimizeRepository":      OpMaintenance,
+			"PruneRepositoryBackups":  OpMaintenance,
 			"RepositoryExists":        OpAccessor,
 			"RepositorySize":          OpAccessor,
 			"SearchFilesByContent":    OpAccessor,
