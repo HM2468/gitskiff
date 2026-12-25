@@ -33,6 +33,9 @@ var (
 	// ErrDoesntExist means that the data was not found.
 	ErrDoesntExist = errors.New("doesn't exist")
 
+	// errNoRefs means that the latest step of a backup lists no refs.
+	errNoRefs = errors.New("no refs in backup")
+
 	backupLatency = promauto.NewHistogramVec(
 		prometheus.HistogramOpts{
 			Name: "gitaly_backup_latency_seconds",
@@ -330,6 +333,17 @@ func (mgr *Manager) Restore(ctx context.Context, req *RestoreRequest) error {
 		if err := mgr.restoreFromBundle(ctx, repo, backup, req.AlwaysCreate); err != nil {
 			return fmt.Errorf("manager: restore from bundle: %w", err)
 		}
+
+		// Fetching the bundles only adds and moves refs: refs that a later
+		// increment no longer had (deleted branches and tags) would survive.
+		// Reset the refs to those of the latest step, as restoreFromRefs does
+		// for an existing repository; HEAD was already set when the
+		// repository was created. A backup without refs (an empty
+		// repository) has nothing to reset.
+		if err := mgr.resetToLatestRefs(ctx, repo, backup); err != nil &&
+			!errors.Is(err, errNoRefs) && !errors.Is(err, ErrDoesntExist) {
+			return fmt.Errorf("manager: reset refs after bundle restore: %w", err)
+		}
 	}
 
 	// Restore custom hooks. Each custom hooks archive contains the entirety of the hooks, so
@@ -339,18 +353,8 @@ func (mgr *Manager) Restore(ctx context.Context, req *RestoreRequest) error {
 }
 
 func (mgr *Manager) restoreFromRefs(ctx context.Context, repo Repository, backup *Backup) error {
-	latestStep := backup.Steps[len(backup.Steps)-1]
-	refs, err := mgr.readRefs(ctx, latestStep.RefPath)
-	if err != nil {
-		return fmt.Errorf("read refs from backup: %w", err)
-	}
-	if len(refs) == 0 {
-		return errors.New("no refs in backup")
-	}
-
-	// Reset all refs except for HEAD.
-	if err := repo.ResetRefs(ctx, refs); err != nil {
-		return fmt.Errorf("reset refs: %w", err)
+	if err := mgr.resetToLatestRefs(ctx, repo, backup); err != nil {
+		return err
 	}
 
 	// Explicitly reset HEAD to the default branch tracked by the manifest if available. In a
@@ -361,6 +365,24 @@ func (mgr *Manager) restoreFromRefs(ctx context.Context, repo Repository, backup
 	}
 
 	return repo.SetHeadReference(ctx, headRef)
+}
+
+// resetToLatestRefs resets all refs except HEAD to those listed by the latest
+// step of the backup.
+func (mgr *Manager) resetToLatestRefs(ctx context.Context, repo Repository, backup *Backup) error {
+	latestStep := backup.Steps[len(backup.Steps)-1]
+	refs, err := mgr.readRefs(ctx, latestStep.RefPath)
+	if err != nil {
+		return fmt.Errorf("read refs from backup: %w", err)
+	}
+	if len(refs) == 0 {
+		return errNoRefs
+	}
+
+	if err := repo.ResetRefs(ctx, refs); err != nil {
+		return fmt.Errorf("reset refs: %w", err)
+	}
+	return nil
 }
 
 func (mgr *Manager) restoreFromBundle(ctx context.Context, repo Repository, backup *Backup, alwaysCreate bool) error {

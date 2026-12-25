@@ -176,4 +176,3 @@ func TestGetCustomHooks_validate(t *testing.T) {
 		})
 	}
 }
-
