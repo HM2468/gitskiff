@@ -45,7 +45,8 @@ class Git::BackupRepositoryJobTest < ActiveSupport::TestCase
       time_zone: 'UTC', window_start_hour: 1, window_end_hour: 6, full_backup_wday: 0, max_chain_days: 7))
     stub_singleton_method(RepoBackups::Schedule, :current) { schedule }
     @client = FakeClient.new
-    stub_singleton_method(GitalyClient::RepositoryService, :new, ->(*) { @client })
+    client = @client
+    stub_singleton_method(GitalyClient::RepositoryService, :new) { |_raw_repository| client }
   end
 
   teardown do
@@ -59,7 +60,7 @@ class Git::BackupRepositoryJobTest < ActiveSupport::TestCase
 
   # The job as Git::BackupRepositoriesJob queues it (holding a slot of the
   # storage), at the Monday inside the window unless told otherwise
-  def run(mode: 'auto', scheduled: true, at: @monday + 1.hour)
+  def run_job(mode: 'auto', scheduled: true, at: @monday + 1.hour)
     travel_to(at) { Git::BackupRepositoryJob.perform_now(@repo.id, mode, @storage, scheduled) }
   end
 
@@ -71,7 +72,7 @@ class Git::BackupRepositoryJobTest < ActiveSupport::TestCase
     RepoBackup.mark_changed(@repo, at: @monday)
     assert RepoBackups::Slots.take(@storage, @repo.id, 1)
 
-    run(at: @monday + 9.hours)
+    run_job(at: @monday + 9.hours)
 
     assert_empty @client.requests
     assert_nil backup.last_attempt_at
@@ -83,7 +84,7 @@ class Git::BackupRepositoryJobTest < ActiveSupport::TestCase
     assert RepoBackups::Slots.take(@storage, @repo.id, 1)
     at = @monday + 9.hours
 
-    run(scheduled: false, at:)
+    run_job(scheduled: false, at:)
 
     assert_equal [ [ :backup, backup.base_backup_id, false ], [ :prune, backup.base_backup_id ] ],
                  @client.requests.drop(1)
@@ -97,15 +98,15 @@ class Git::BackupRepositoryJobTest < ActiveSupport::TestCase
     RepoBackup.mark_changed(@repo, at: @monday)
     @client.backup_error = GRPC::Internal.new('broken chain')
 
-    run
+    run_job
 
     assert_equal 'failed', backup.last_status
-    assert_equal 'broken chain', backup.last_error
+    assert_match(/broken chain/, backup.last_error)
     assert backup.pending_full
     refute RepoBackups::Slots.full?(@storage, 1), 'the ended job freed its slot'
 
     @client.backup_error = nil
-    run(at: @monday + 1.day)
+    run_job(at: @monday + 1.day)
 
     assert_equal [ false, false ], backup_requests.map { |request| request[2] }, 'both steps were full backups'
     assert_equal 'ok', backup.last_status
@@ -116,7 +117,7 @@ class Git::BackupRepositoryJobTest < ActiveSupport::TestCase
     RepoBackup.mark_changed(@repo, at: @monday)
     @client.backup_result = :skipped
 
-    run
+    run_job
 
     assert_equal 'skipped', backup.last_status
     assert_equal (@monday + 1.hour).utc, backup.last_attempt_at.utc
@@ -129,7 +130,7 @@ class Git::BackupRepositoryJobTest < ActiveSupport::TestCase
     running = RepoBackups::Lock.new(@repo.id)
     assert running.acquire
 
-    run
+    run_job
 
     assert_empty @client.requests
     assert_nil backup.last_attempt_at

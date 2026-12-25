@@ -39,7 +39,8 @@ class RepoBackups::SlotsTest < ActiveSupport::TestCase
   end
 
   test 'the slot of a job that died expires with the lock TTL' do
-    died = 2.hours.ago
+    # A job that took its slot one TTL ago and never released it
+    died = RepoBackups::Lock::TTL.seconds.ago
     assert RepoBackups::Slots.take(@storage, 1, 1, now: died)
     assert RepoBackups::Slots.full?(@storage, 1, now: died)
 

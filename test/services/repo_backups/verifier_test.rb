@@ -38,12 +38,14 @@ class RepoBackups::VerifierTest < ActiveSupport::TestCase
                    namespace_id: @user.namespace.id, creator_id: @user.id, visibility: 'public')
     end
     @clients = Hash.new { |clients, repository| clients[repository] = FakeClient.new }
-    stub_singleton_method(GitalyClient::RepositoryService, :new, ->(repository) { @clients[repository] })
+    clients = @clients
+    stub_singleton_method(GitalyClient::RepositoryService, :new) { |repository| clients[repository] }
     lock = Object.new
     lock.define_singleton_method(:renew!) { true }
     stub_singleton_method(RepoBackups::Lock, :with) { |_repo_id, &block| block.call(lock); true }
     @published = []
-    stub_singleton_method(EventBus, :publish) { |key, **options| @published << [ key, options[:metadata] ] }
+    published = @published
+    stub_singleton_method(EventBus, :publish) { |key, **options| published << [ key, options[:metadata] ] }
   end
 
   teardown do

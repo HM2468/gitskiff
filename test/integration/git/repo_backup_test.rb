@@ -70,9 +70,16 @@ class RepoBackupIntegrationTest < ActiveSupport::TestCase
   def backup_row(repo) = RepoBackup.find_by!(repo_id: repo.id)
 
   # Git::BackupRepositoryJob by hand (the gitaly:backup way: no slot, no
-  # window) at a fixed time, so that every step gets its own backup ID
-  def backup_step(repo, mode, at)
-    travel_to(at) { Git::BackupRepositoryJob.perform_now(repo.id, mode, nil, false) }
+  # window). The backup ID is the second the step starts in, so a step waits
+  # for the next second boundary and every step gets its own ID — on the
+  # real clock. Never travel_to around real work in the git lane: the
+  # in-process Rails app that answers every lane's hook callbacks runs in
+  # this process, and a frozen clock makes it reject their timestamps
+  # (InternalSignature: "Timestamp out of range").
+  def backup_step(repo, mode)
+    second = Time.current.to_i
+    sleep(0.05) while Time.current.to_i == second
+    Git::BackupRepositoryJob.perform_now(repo.id, mode, nil, false)
     row = backup_row(repo)
     if row.last_status == 'failed' && row.last_error&.include?('not configured')
       skip 'the integration gitaly runs without a backup sink (the [backup] section Procfile.test renders)'
@@ -154,7 +161,7 @@ class RepoBackupIntegrationTest < ActiveSupport::TestCase
     repo = create_repo
     drain_push_events(repo)
 
-    full = backup_step(repo, 'auto', @monday)
+    full = backup_step(repo, 'auto')
     assert_equal 'ok', full.last_status, full.last_error
     assert_equal full.base_backup_id, full.latest_backup_id
     assert_equal 1, full.steps
@@ -164,7 +171,7 @@ class RepoBackupIntegrationTest < ActiveSupport::TestCase
 
     commit_file(repo, 'more.md', "more\n")
     drain_push_events(repo)
-    increment = backup_step(repo, 'incremental', @monday + 1.day)
+    increment = backup_step(repo, 'incremental')
     assert_equal 'ok', increment.last_status, increment.last_error
     assert_equal full.base_backup_id, increment.base_backup_id
     assert_equal 2, increment.steps
@@ -177,14 +184,14 @@ class RepoBackupIntegrationTest < ActiveSupport::TestCase
   test 'a second full backup replaces the chain, and deleting every backup leaves nothing to restore' do
     repo = create_repo
     drain_push_events(repo)
-    full = backup_step(repo, 'full', @monday)
+    full = backup_step(repo, 'full')
     assert_equal 'ok', full.last_status, full.last_error
     commit_file(repo, 'more.md', "more\n")
     drain_push_events(repo)
-    increment = backup_step(repo, 'incremental', @monday + 1.day)
+    increment = backup_step(repo, 'incremental')
     assert_equal 'ok', increment.last_status, increment.last_error
 
-    second = backup_step(repo, 'full', @monday + 7.days)
+    second = backup_step(repo, 'full')
     assert_equal 'ok', second.last_status, second.last_error
     assert_equal second.latest_backup_id, second.base_backup_id
     assert_equal 1, second.steps

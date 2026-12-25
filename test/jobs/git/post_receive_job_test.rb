@@ -84,7 +84,12 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
     assert_match(/post-receive/i, stale.last_error)
     assert_equal 'prepared', fresh.reload.status
     assert_nil fresh.processed_at
-    assert_empty ActiveJob::Base.queue_adapter.enqueued_jobs.select { |job| job[:job] == Git::PostReceiveJob }
+    # The sweep re-enqueues every pending receipt of the database, other
+    # lanes' included; what matters is that neither of these two was queued
+    requeued = ActiveJob::Base.queue_adapter.enqueued_jobs.select do |job|
+      job[:job] == Git::PostReceiveJob && [ stale.id, fresh.id ].include?(job[:args].first)
+    end
+    assert_empty requeued
   end
 
   test 'aborted enqueue is a failure, not a successful acknowledgement' do
@@ -185,7 +190,9 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
   # marks the backup schedule itself
   test 'a bulk push marks the repository for the backup schedule' do
     bulk = (1..10).map { |i| "#{'0' * 40} #{'b' * 40} refs/heads/b#{i}\n" }.join
-    record = receipt(bulk)
+    # /post_receive creates the receipt uninitialized: the summary event and
+    # the mark are written by the job's first pass
+    record = receipt(bulk, initialized: false)
     processor = Object.new
     processor.define_singleton_method(:call) { |*| }
     with_stub(Git::PushService, :new, ->(*) { processor }) do

@@ -51,7 +51,11 @@ module ReleaseTestHelpers
 
   # define_singleton_method + a backup of the original, so
   # restore_singleton_method can put the real implementation back no matter
-  # where it was defined.
+  # where it was defined. The body runs with klass as its self — a block of
+  # define_singleton_method is a method body — so the test's instance
+  # variables and methods are not reachable in it: capture what it needs in a
+  # local first (`fake = FakeClient.new; stub_singleton_method(X, :new) { fake }`)
+  # and give it a splat or the right arity for the call's arguments.
   def stub_singleton_method(klass, method_name, &body)
     backup = backup_name(method_name)
     singleton = klass.singleton_class

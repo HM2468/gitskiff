@@ -19,16 +19,18 @@ class Git::BackupRepositoriesJobTest < ActiveSupport::TestCase
     @monday = @sunday + 1.day
     @schedule = RepoBackups::Schedule.new(RepoBackups::Schedule::Config.new(
       time_zone: 'UTC', window_start_hour: 1, window_end_hour: 6, full_backup_wday: 0, max_chain_days: 7))
-    @capacity = 1
-    @enabled = true
+    # What the case answers for the repo_backup settings, read by the job
+    @settings = { enabled: true, capacity: 1 }
     @extra = []
     # The case's repositories sit on a storage of their own, so no other
     # repository's slot is counted and no real slot is taken
     @storage = "itest-backup-tick-#{SecureRandom.hex(4)}"
     Repo.where(id: @repo.id).update_all(storages: @storage)
-    stub_singleton_method(RepoBackups::Schedule, :current) { @schedule }
-    stub_singleton_method(SystemSetting, :enabled?) { |key| key == :repo_backup && @enabled }
-    stub_singleton_method(SystemSetting, :get) { |_section, field| field == :concurrency_per_storage ? @capacity : nil }
+    schedule = @schedule
+    settings = @settings
+    stub_singleton_method(RepoBackups::Schedule, :current) { schedule }
+    stub_singleton_method(SystemSetting, :enabled?) { |key| key == :repo_backup && settings[:enabled] }
+    stub_singleton_method(SystemSetting, :get) { |_section, field| field == :concurrency_per_storage ? settings[:capacity] : nil }
     cratos_redis.del(drill_key)
   end
 
@@ -83,9 +85,9 @@ class Git::BackupRepositoriesJobTest < ActiveSupport::TestCase
   test 'nothing is queued while backups are switched off, nor outside the window' do
     RepoBackup.mark_changed(@repo, at: @monday)
 
-    @enabled = false
+    @settings[:enabled] = false
     tick(@monday)
-    @enabled = true
+    @settings[:enabled] = true
     tick(@monday + 9.hours)
 
     assert_empty ActiveJob::Base.queue_adapter.enqueued_jobs
@@ -97,7 +99,7 @@ class Git::BackupRepositoriesJobTest < ActiveSupport::TestCase
     RepoBackup.mark_changed(plain, at: @monday - 2.hours)
     RepoBackup.mark_changed(pending, at: @monday - 1.hour)
     RepoBackup.where(repo_id: pending.id).update_all(pending_full: true)
-    @capacity = 1
+    @settings[:capacity] = 1
 
     tick(@monday)
 
@@ -126,7 +128,7 @@ class Git::BackupRepositoriesJobTest < ActiveSupport::TestCase
     RepoBackup.mark_changed(first, at: @monday - 2.hours)
     RepoBackup.mark_changed(second, at: @monday - 1.hour)
     RepoBackup.mark_changed(other, at: @monday)
-    @capacity = 1
+    @settings[:capacity] = 1
 
     tick(@monday)
 

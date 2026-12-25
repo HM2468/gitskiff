@@ -72,11 +72,13 @@ class RepoBackups::LockTest < ActiveSupport::TestCase
     # What Redis does when the TTL runs out
     cratos_redis.del(key)
 
-    assert RepoBackups::Lock.with(REPO_ID) do |lock|
+    # (assert would take the block itself: bind it to Lock.with first)
+    taken = RepoBackups::Lock.with(REPO_ID) do |lock|
       refute old.renew!
       assert_equal 0, old.release
       assert lock.renew!
       true
     end
+    assert taken
   end
 end
