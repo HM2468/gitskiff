@@ -11,6 +11,7 @@ import (
 
 	"cloud.google.com/go/storage"
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/container"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/stretchr/testify/require"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
@@ -37,6 +38,7 @@ func TestResolveSink(t *testing.T) {
 	var (
 		azureBucket    *container.Client
 		gcsBucket      *storage.Client
+		s3Bucket       *s3.Client
 		fileblobBucket os.FileInfo
 	)
 
@@ -68,10 +70,8 @@ func TestResolveSink(t *testing.T) {
 				"AWS_SECRET_ACCESS_KEY": "test",
 				"AWS_REGION":            "us-east-1",
 			},
-			path: "s3://bucket",
-			verify: func(t *testing.T, sink Sink) {
-				require.IsType(t, &S3Sink{}, sink)
-			},
+			path:   "s3://bucket",
+			verify: isStorageServiceSink(&s3Bucket),
 		},
 		{
 			desc: "Google Cloud Storage",

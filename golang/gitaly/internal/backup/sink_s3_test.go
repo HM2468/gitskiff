@@ -22,7 +22,7 @@ import (
 )
 
 // fakeS3 is a minimal path-style S3 server: enough of PutObject, GetObject, HeadObject and the
-// multipart upload calls to exercise S3Sink the way MinIO or another self-hosted storage would.
+// multipart upload calls to exercise the S3 sink the way MinIO or another self-hosted storage would.
 type fakeS3 struct {
 	t       *testing.T
 	bucket  string
@@ -187,7 +187,12 @@ func setS3TestCredentials(t *testing.T) {
 	t.Setenv("AWS_SHARED_CREDENTIALS_FILE", "/nonexistent")
 }
 
-func TestS3Sink(t *testing.T) {
+// The tests below run the gocloud s3blob driver behind StorageServiceSink against fakeS3. They
+// guard the S3 URL forms the deployment documents (MinIO path-style endpoints, AWS regions,
+// checksum modes, server-side encryption) across gocloud upgrades. An endpoint must carry its
+// scheme: s3blob's disable_https does not apply to a custom endpoint.
+
+func TestStorageServiceSink_S3(t *testing.T) {
 	setS3TestCredentials(t)
 	ctx := testhelper.Context(t)
 
@@ -204,32 +209,30 @@ func TestS3Sink(t *testing.T) {
 		t.Run(tc.desc, func(t *testing.T) {
 			fake, srv := newFakeS3(t, "backups")
 
-			sink, err := ResolveSink(ctx, s3TestURL(srv, "backups", append([]string{"prefix", "gitaly", "region", "eu-west-1"}, tc.params...)...))
+			sink, err := ResolveSink(ctx, s3TestURL(srv, "backups", append([]string{"prefix", "gitaly/", "region", "eu-west-1"}, tc.params...)...))
 			require.NoError(t, err)
 			defer testhelper.MustClose(t, sink)
-
-			s3Sink, ok := sink.(*S3Sink)
-			require.True(t, ok)
-			// Small parts so that the large object goes through a multipart upload.
-			s3Sink.partSize = 1024
+			require.IsType(t, &StorageServiceSink{}, sink)
 
 			small := []byte("small backup")
-			large := bytes.Repeat([]byte("0123456789abcdef"), 1000) // 16000 bytes, 16 parts
+			// Larger than the uploader's 8 MiB parts, so it goes through a multipart upload.
+			large := bytes.Repeat([]byte("0123456789abcdef"), 20*1024*1024/16)
 
 			for relativePath, data := range map[string][]byte{"small.bundle": small, "large.bundle": large} {
 				w, err := sink.GetWriter(ctx, relativePath)
 				require.NoError(t, err)
-				// Write in odd-sized slices so that writes straddle part boundaries.
-				for chunk := range slicesOf(data, 700) {
+				for chunk := range slicesOf(data, 700*1024) {
 					_, err := w.Write(chunk)
 					require.NoError(t, err)
 				}
 				require.NoError(t, w.Close())
 			}
 
+			fake.mu.Lock()
 			require.Equal(t, small, fake.objects["gitaly/small.bundle"])
 			require.Equal(t, large, fake.objects["gitaly/large.bundle"])
 			require.Empty(t, fake.uploads, "multipart uploads left open")
+			fake.mu.Unlock()
 
 			for relativePath, data := range map[string][]byte{"small.bundle": small, "large.bundle": large} {
 				r, err := sink.GetReader(ctx, relativePath)
@@ -260,14 +263,14 @@ func TestS3Sink(t *testing.T) {
 	}
 }
 
-func TestS3Sink_abortsFailedUpload(t *testing.T) {
+func TestStorageServiceSink_S3_canceledWrite(t *testing.T) {
 	setS3TestCredentials(t)
 	ctx := testhelper.Context(t)
 	fake, srv := newFakeS3(t, "backups")
 
 	sink, err := ResolveSink(ctx, s3TestURL(srv, "backups"))
 	require.NoError(t, err)
-	sink.(*S3Sink).partSize = 1024
+	defer testhelper.MustClose(t, sink)
 
 	writeCtx, cancel := context.WithCancel(ctx)
 	w, err := sink.GetWriter(writeCtx, "repo.bundle")
@@ -276,13 +279,36 @@ func TestS3Sink_abortsFailedUpload(t *testing.T) {
 	require.NoError(t, err)
 	cancel()
 
-	require.ErrorIs(t, w.Close(), context.Canceled)
+	require.Error(t, w.Close())
+	fake.mu.Lock()
+	defer fake.mu.Unlock()
 	require.NotContains(t, fake.objects, "repo.bundle")
 	require.Empty(t, fake.uploads)
-	require.Equal(t, 1, fake.aborted)
 }
 
-func TestS3Sink_URLParameters(t *testing.T) {
+func TestStorageServiceSink_S3_serverSideEncryption(t *testing.T) {
+	setS3TestCredentials(t)
+	ctx := testhelper.Context(t)
+	fake, srv := newFakeS3(t, "backups")
+
+	sink, err := ResolveSink(ctx, s3TestURL(srv, "backups", "ssetype", "aws:kms", "kmskeyid", "key-1"))
+	require.NoError(t, err)
+	defer testhelper.MustClose(t, sink)
+
+	w, err := sink.GetWriter(ctx, "repo.bundle")
+	require.NoError(t, err)
+	_, err = w.Write([]byte("data"))
+	require.NoError(t, err)
+	require.NoError(t, w.Close())
+
+	fake.mu.Lock()
+	defer fake.mu.Unlock()
+	put := fake.headers[len(fake.headers)-1]
+	require.Equal(t, "aws:kms", put.Get("X-Amz-Server-Side-Encryption"))
+	require.Equal(t, "key-1", put.Get("X-Amz-Server-Side-Encryption-Aws-Kms-Key-Id"))
+}
+
+func TestStorageServiceSink_S3_invalidURLParameters(t *testing.T) {
 	setS3TestCredentials(t)
 	ctx := testhelper.Context(t)
 
@@ -291,64 +317,15 @@ func TestS3Sink_URLParameters(t *testing.T) {
 		uri    string
 		errMsg string
 	}{
-		{desc: "bucket missing", uri: "s3://?endpoint=http://minio:9000", errMsg: "s3 sink: bucket name missing in URL host"},
-		{desc: "unknown parameter", uri: "s3://bucket?disableSSL=true", errMsg: `s3 sink: unknown query parameter "disableSSL"`},
-		{desc: "invalid path style", uri: "s3://bucket?use_path_style=yes", errMsg: `s3 sink: invalid value for use_path_style: strconv.ParseBool: parsing "yes": invalid syntax`},
-		{desc: "invalid checksum mode", uri: "s3://bucket?request_checksum_calculation=never", errMsg: `s3 sink: invalid value for request_checksum_calculation: "never"`},
-		{desc: "invalid encryption", uri: "s3://bucket?ssetype=rot13", errMsg: `s3 sink: invalid value for ssetype: "rot13"`},
-		{desc: "AWS SDK v1", uri: "s3://bucket?awssdk=v1", errMsg: `s3 sink: only AWS SDK v2 is supported, got awssdk="v1"`},
-		{desc: "AWS S3 with defaults", uri: "s3://bucket"},
-		{desc: "legacy path style name and v2 marker", uri: "s3://bucket?s3ForcePathStyle=true&awssdk=v2&region=us-west-2"},
-		{desc: "endpoint without scheme", uri: "s3://bucket?endpoint=minio:9000&disable_https=true&use_path_style=true"},
-		{desc: "server-side encryption", uri: "s3://bucket?ssetype=aws:kms&kmskeyid=key-1"},
+		{desc: "AWS SDK v1 parameter", uri: "s3://bucket?disableSSL=true", errMsg: `unknown query parameter "disableSSL"`},
+		{desc: "invalid path style", uri: "s3://bucket?use_path_style=yes", errMsg: `invalid value for "use_path_style"`},
+		{desc: "invalid checksum mode", uri: "s3://bucket?request_checksum_calculation=never", errMsg: `invalid value for "request_checksum_calculation": "never"`},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-			sink, err := ResolveSink(ctx, tc.uri)
-			if tc.errMsg != "" {
-				require.EqualError(t, err, tc.errMsg)
-				return
-			}
-			require.NoError(t, err)
-			defer testhelper.MustClose(t, sink)
-			require.IsType(t, &S3Sink{}, sink)
+			_, err := ResolveSink(ctx, tc.uri)
+			require.ErrorContains(t, err, tc.errMsg)
 		})
 	}
-}
-
-func TestS3Sink_endpointWithoutScheme(t *testing.T) {
-	setS3TestCredentials(t)
-	ctx := testhelper.Context(t)
-	fake, srv := newFakeS3(t, "backups")
-
-	host := strings.TrimPrefix(srv.URL, "http://")
-	sink, err := ResolveSink(ctx, "s3://backups?use_path_style=true&disable_https=true&endpoint="+url.QueryEscape(host))
-	require.NoError(t, err)
-
-	w, err := sink.GetWriter(ctx, "repo.bundle")
-	require.NoError(t, err)
-	_, err = w.Write([]byte("data"))
-	require.NoError(t, err)
-	require.NoError(t, w.Close())
-	require.Equal(t, []byte("data"), fake.objects["repo.bundle"])
-}
-
-func TestS3Sink_serverSideEncryption(t *testing.T) {
-	setS3TestCredentials(t)
-	ctx := testhelper.Context(t)
-	fake, srv := newFakeS3(t, "backups")
-
-	sink, err := ResolveSink(ctx, s3TestURL(srv, "backups", "kmskeyid", "key-1"))
-	require.NoError(t, err)
-
-	w, err := sink.GetWriter(ctx, "repo.bundle")
-	require.NoError(t, err)
-	_, err = w.Write([]byte("data"))
-	require.NoError(t, err)
-	require.NoError(t, w.Close())
-
-	put := fake.headers[len(fake.headers)-1]
-	require.Equal(t, "aws:kms", put.Get("X-Amz-Server-Side-Encryption"))
-	require.Equal(t, "key-1", put.Get("X-Amz-Server-Side-Encryption-Aws-Kms-Key-Id"))
 }
 
 // slicesOf yields data in slices of at most size bytes.

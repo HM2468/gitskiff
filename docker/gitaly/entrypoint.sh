@@ -26,9 +26,10 @@ envsubst < /opt/gitskiff/gitaly/gitaly.toml.tmpl > /opt/gitskiff/gitaly/gitaly.t
 
 # Server-side backups (BackupRepository / RestoreRepository) are enabled by
 # GITALY_BACKUP_URL, e.g. s3://<bucket>?endpoint=http://minio:9000&use_path_style=true
-# for MinIO or s3://<bucket>?region=eu-west-1 for AWS S3 (parameters:
-# golang/gitaly/internal/backup/sink_s3.go). S3 credentials come from
-# AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY. Unset: no [backup] section.
+# for MinIO (the endpoint needs its scheme) or s3://<bucket>?region=eu-west-1
+# for AWS S3; parameters: https://pkg.go.dev/gocloud.dev/blob/s3blob#URLOpener.
+# S3 credentials come from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY.
+# Unset: no [backup] section.
 if [ -n "${GITALY_BACKUP_URL:-}" ]; then
   case "$GITALY_BACKUP_URL" in
     *'"'* | *'\'*) echo "GITALY_BACKUP_URL must not contain quotes or backslashes" >&2; exit 1 ;;
