@@ -11,8 +11,8 @@ module RepoBackups
   # only backed up when a push changed it (RepoBackup#changed_at):
   #
   #   no chain yet                                full
-  #   pending_full (Sunday's did not complete,
-  #   or an increment failed)                     full
+  #   pending_full (the last step, full or
+  #   increment, failed)                          full
   #   moved to another storage                    full
   #   full-backup day, changed since the chain    full
   #   chain older than max_chain_days, changed    full (a missed full-backup day)
