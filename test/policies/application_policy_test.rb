@@ -46,14 +46,22 @@ class ApplicationPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(blocked, public_repo, :read)
   end
 
-  # No policy short-circuits for super admins: outside a team they get no team
-  # or repo access through the policies
-  test 'a super admin has no policy shortcut' do
+  # A super admin holds the teams admin panel, which is instance-wide team
+  # authority: with no membership row and no owner change they act as every
+  # team's owner (User#team_role answers the system OWNER role for a team
+  # admin, Team#danger_zone_allowed? lets one remove the team). The authority
+  # is the panel's, not the role bit's: a blocked super admin is a stranger.
+  test 'a super admin acts as every team owner without a membership' do
     super_admin = build_user(super_admin: true)
 
-    assert_not allowed?(super_admin, @team, :read_ticket)
-    assert_not allowed?(super_admin, @team, :remove_team)
-    assert_not allowed?(super_admin, @repo, :read)
+    assert_equal TeamRole::OWNER, super_admin.team_role(@team).ident
+    assert allowed?(super_admin, @team, :read_ticket)
+    assert allowed?(super_admin, @team, :remove_team)
+    assert allowed?(super_admin, @repo, :read)
+
+    blocked_admin = build_user(super_admin: true, blocked: true)
+    assert_not allowed?(blocked_admin, @team, :read_ticket)
+    assert_not allowed?(blocked_admin, @repo, :read)
   end
 
   # PunditCan#can! enters through call_checked: the same guards raise instead
