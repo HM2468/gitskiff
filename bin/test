@@ -64,6 +64,18 @@ if [ ! -x "$lfs_bin" ] ||
   make -C golang/git-lfs build >/dev/null || exit 1
 fi
 
+# The integration Gitaly likewise: its RPCs arrive with the Rails client that
+# calls them (a server older than lib/gitaly_client answers "unknown method"
+# to every new RPC), so it is rebuilt when its sources are newer than the
+# binary. _build holds vendored sources of its own (protobuf's examples),
+# which say nothing about the server.
+gitaly_bin=golang/gitaly/_build/bin/gitaly
+if [ ! -x "$gitaly_bin" ] ||
+   [ -n "$(find golang/gitaly -name '*.go' -not -path '*/_build/*' -newer "$gitaly_bin" 2>/dev/null | head -1)" ]; then
+  echo "Building Gitaly..."
+  make -C golang/gitaly build >/dev/null || exit 1
+fi
+
 mkdir -p tmp
 rm -f tmp/integration_lfsd.start tmp/integration_ssh_host_ed25519_key tmp/integration_ssh_host_ed25519_key.pub
 
