@@ -115,10 +115,10 @@
         <h2 class="section-title mb-5"><%= t('repos.new.section_configuration') %></h2>
 
         <%# Visibility %>
-        <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
+        <div class="flex items-center justify-between border border-(--app-panel-border) bg-(--app-header-hover-bg) rounded-lg px-4 py-3">
           <div>
             <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.visibility_label') %> <span class="text-red-500">*</span></p>
-            <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.new.visibility_hint') %></p>
+            <p class="text-xs text-gray-600 mt-0.5"><%= t('repos.new.visibility_hint') %></p>
           </div>
           <% trigger = capture do %>
             <button type="button"
@@ -162,10 +162,10 @@
         </div>
 
         <%# Add README toggle %>
-        <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
+        <div class="flex items-center justify-between border border-(--app-panel-border) bg-(--app-header-hover-bg) rounded-lg px-4 py-3">
           <div>
             <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.add_readme') %></p>
-            <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.new.add_readme_hint') %></p>
+            <p class="text-xs text-gray-600 mt-0.5"><%= t('repos.new.add_readme_hint') %></p>
           </div>
           <label class="relative inline-flex items-center cursor-pointer flex-shrink-0 group">
             <input type="checkbox" name="readme" value="1" class="sr-only peer">
@@ -174,10 +174,10 @@
         </div>
 
         <%# Add .gitignore %>
-        <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
+        <div class="flex items-center justify-between border border-(--app-panel-border) bg-(--app-header-hover-bg) rounded-lg px-4 py-3">
           <div>
             <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.add_gitignore') %></p>
-            <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.new.add_gitignore_hint') %></p>
+            <p class="text-xs text-gray-600 mt-0.5"><%= t('repos.new.add_gitignore_hint') %></p>
           </div>
           <% trigger = capture do %>
             <button type="button"
