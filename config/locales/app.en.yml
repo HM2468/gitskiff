@@ -858,6 +858,7 @@ en:
       description: The page you're looking for doesn't exist or has been removed.
       title: Page Not Found
     back_to_home: Back to home
+    bad_request: The request is invalid.
     forbidden: You do not have permission to access this resource.
     go_to_login: Go to login
     invalid_permission: 'Invalid permission check: %{user} action ''%{action}'' on
@@ -1111,7 +1112,6 @@ en:
           hours_ago: "%{n} hours ago"
           just_now: just now
           minutes_ago: "%{n} minutes ago"
-      no_teams: You haven't joined any teams yet
       opened_by: opened by %{author}
       pr:
         sort:
@@ -1123,7 +1123,6 @@ en:
         no_pull_requests: No pull requests
         no_tickets: No tickets
         pull_requests: Pull Requests
-        teams: Teams
         tickets: Tickets
       teams:
         member_count:
@@ -1204,7 +1203,6 @@ en:
     content:
       empty_doc: This document is empty. Click Edit to add content.
       in_recycle_bin: This document is in the recycle bin. Restore it to make changes.
-      last_updated_html: Last updated %{time}
       pick_a_doc_hint: Pick a document from the tree on the left to read it here.
       root: Root
       welcome_features:
@@ -1298,7 +1296,6 @@ en:
       substring_hint: CJK queries match a literal substring.
   layouts:
     header:
-      all_workspaces: All workspaces
       create_menu:
         new_repository: New repository
         new_team: New team
@@ -1322,6 +1319,8 @@ en:
       repo_load_failed: Failed to load repositories.
       repo_role: 'Your role in this repository: %{role} · see what it allows'
       repo_search_placeholder: Search repositories…
+      sections:
+        navigation: Section navigation
       settings: Settings
       sign_in: Sign in
       sign_out: Sign out
@@ -1571,6 +1570,7 @@ en:
       description: This branch name will be used as the default branch when you create
         new repositories in your personal namespace.
       hint: 'Examples: main, master, trunk'
+      label: Initial branch
       namespace_missing: Personal namespace not found.
       updated: Initial branch updated.
     mcp:
@@ -1767,6 +1767,7 @@ en:
         keys that you do not recognize.
       tabs_label: Key types
       title: SSH keys
+      updated: SSH key was successfully updated.
   pull_request:
     conflict:
       forbidden_handle: You are not allowed to resolve these conflicts.
@@ -1957,7 +1958,6 @@ en:
         verified: Verified
         view_file: View file
       unknown_date: Unknown date
-      view_all_users: View commits for all users
     compare:
       ahead: "%{count} ahead"
       behind: "%{count} behind"
@@ -2210,6 +2210,8 @@ en:
         no_write_permission: You do not have permission to create a Pull Request.
         not_closed: This pull request is not closed and cannot be reopened.
         pr_disabled: Pull Request is not enabled for this repository.
+        readonly_items_modified: This pull request changes read-only files and cannot
+          be merged.
         required_checks: 'Required checks have not passed: %{checks}.'
         reviewers_required: Reviewers must be selected for this pull request.
         same_branch: Source branch and target branch must be different.

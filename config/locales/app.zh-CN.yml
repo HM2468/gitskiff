@@ -772,6 +772,7 @@ zh-CN:
       description: 您访问的页面已被移除或不存在。
       title: 页面不存在
     back_to_home: 返回首页
+    bad_request: 请求无效。
     forbidden: 您没有权限访问该资源。
     go_to_login: 去登录
     invalid_permission: 无效的权限检查：%{user} 对 %{subject} 执行 '%{action}'
@@ -1012,7 +1013,6 @@ zh-CN:
           hours_ago: "%{n} 小时前"
           just_now: 刚刚
           minutes_ago: "%{n} 分钟前"
-      no_teams: 您还未加入任何团队
       opened_by: "%{author} 创建"
       pr:
         sort:
@@ -1024,7 +1024,6 @@ zh-CN:
         no_pull_requests: 暂无合并请求
         no_tickets: 暂无工作项
         pull_requests: 合并请求
-        teams: 团队
         tickets: 工作项
       teams:
         member_count:
@@ -1104,7 +1103,6 @@ zh-CN:
     content:
       empty_doc: 这篇文档还是空的，点击编辑开始撰写。
       in_recycle_bin: 该文档在回收站中，恢复后才能进行修改。
-      last_updated_html: 最后更新于 %{time}
       pick_a_doc_hint: 从左侧目录树中选择文档开始阅读。
       root: 根目录
       welcome_features:
@@ -1191,7 +1189,6 @@ zh-CN:
       substring_hint: 中文及中英混合查询按连续子串匹配。
   layouts:
     header:
-      all_workspaces: 全部工作空间
       create_menu:
         new_repository: 新建仓库
         new_team: 新建团队
@@ -1215,6 +1212,8 @@ zh-CN:
       repo_load_failed: 仓库加载失败。
       repo_role: 你在此仓库的角色：%{role} · 查看该角色的权限
       repo_search_placeholder: 搜索仓库…
+      sections:
+        navigation: 分区导航
       settings: 设置
       sign_in: 登录
       sign_out: 退出
@@ -1437,6 +1436,7 @@ zh-CN:
       default_title: 默认初始分支
       description: 在个人命名空间下新建仓库时，将使用此分支名作为默认分支。
       hint: 例如：main、master、trunk
+      label: 初始分支
       namespace_missing: 未找到个人命名空间。
       updated: 默认分支已更新。
     mcp:
@@ -1595,6 +1595,7 @@ zh-CN:
       subtitle: 以下是与您账户关联的 SSH 密钥列表，请删除任何您不认识的密钥。
       tabs_label: 密钥类型
       title: SSH 密钥
+      updated: SSH 密钥已更新
   pull_request:
     conflict:
       forbidden_handle: 您没有权限解决这些冲突。
@@ -1775,7 +1776,6 @@ zh-CN:
         verified: 已验证
         view_file: 查看文件
       unknown_date: 未知日期
-      view_all_users: 查看所有用户的提交
     compare:
       ahead: 领先 %{count}
       behind: 落后 %{count}
@@ -2009,6 +2009,7 @@ zh-CN:
         no_write_permission: 您没有权限创建 Pull Request。
         not_closed: 该 Pull Request 未关闭，无法重新打开。
         pr_disabled: 该仓库未开启 Pull Request 功能。
+        readonly_items_modified: 该合并请求修改了只读文件，无法合并。
         required_checks: 必需检查未通过：%{checks}。
         reviewers_required: 必须选择审核人。
         same_branch: 来源分支与目标分支不能相同。

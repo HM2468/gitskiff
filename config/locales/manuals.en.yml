@@ -101,11 +101,6 @@ en:
         - p: A system administrator sets it under <strong>System settings → Limits
             → Bulk push ref threshold</strong>.
       title: Bulk pushes
-    groups:
-      code: Code
-      integrations: Integrations
-      permissions: Permissions
-      tickets: Tickets and sprints
     pull_request_reviews:
       intro: Review verdicts are worked out from the reviews submitted; nobody sets
         them by hand, and a review is never edited afterwards.

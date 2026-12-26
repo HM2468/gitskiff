@@ -53,7 +53,6 @@ module UserHelper
       longest_streak:      t('users.profile.longest_streak'),
       current_streak:      t('users.profile.current_streak'),
       days:                t('users.profile.days'),
-      times:               t('users.profile.times'),
     ).to_json)
   end
 end

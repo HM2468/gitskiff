@@ -24,7 +24,7 @@
   narrow the list in the browser.
 %>
 <div>
-  <nav class="flyout-menu-tabs" aria-label="<%= local_assigns[:aria_label] || t('layouts.header.sections.navigation', default: 'Section navigation') %>">
+  <nav class="flyout-menu-tabs" aria-label="<%= local_assigns[:aria_label] || t('layouts.header.sections.navigation') %>">
     <% items.each do |item| %>
       <% active = item[:sub] == active_sub %>
       <% content_for :header_flyout_label, item[:label], flush: true if active %>

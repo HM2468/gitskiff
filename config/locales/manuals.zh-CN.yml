@@ -86,11 +86,6 @@ zh-CN:
         blocks:
         - p: 由系统管理员在<strong>系统设置 → 上限 → 批量推送 Ref 阈值</strong>中设置。
       title: 批量推送
-    groups:
-      code: 代码
-      integrations: 集成
-      permissions: 权限
-      tickets: 工作项与迭代
     pull_request_reviews:
       intro: 评审结论根据提交的评审自动得出，没有人能手动设置，评审提交后也不会被修改。
       sections:

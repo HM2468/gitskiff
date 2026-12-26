@@ -20,7 +20,20 @@ data:
     - [ 'manuals.*', 'config/locales/manuals.%{locale}.yml' ]
     - config/locales/app.%{locale}.yml
 
+ignore_missing:
+  # Provided by the rails-i18n gem, which i18n-tasks does not read (user_helper heatmap months)
+  - 'date.abbr_month_names'
+
 ignore_unused:
+  # manual/_article reads a page's whole hash (manuals.#{key}), intro and sections included
+  - 'manuals.*.{intro,sections}'
+  # Teams::TransferService picks the key by who is transferring
+  - 'admin.teams.invalid_owner'
+  - 'teams.settings.danger.transfer_invalid_target'
+  # pull_requests/_member_filter picks the "me" label by role
+  - 'common.{created_by_me,review_by_me}'
+  # oauth_applications/_managed picks the label by grant
+  - 'profiles.authorized_applications.{authorized,not_authorized}'
   # Repos::CodeSearchService#failure builds the key from the reason
   - 'repos.code_search.errors.*'
   # Computed CI/CD lifecycle labels and declared integration secret fields.
