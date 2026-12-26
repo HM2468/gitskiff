@@ -43,6 +43,7 @@ in API v2), `T` = a team.
 | User deletion (anonymization) | admin | — | `test/integration/accounts/keys_test.rb` (`User::DestroyJob`) | ✅ |
 | Public profile, events, contribution calendar | `/profile/:username` (+ `/events`, `/contribution_calendar`, `/contribution_years`) | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
 | UI locale switch | `PATCH /locale` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
+| Page templates print no comment text | all pages | — | `test/unit/view_comment_test.rb` | ✅ |
 
 ## 2. User home
 

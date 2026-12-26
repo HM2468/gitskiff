@@ -219,6 +219,7 @@ module IntegrationPlan
           unit/demo_ticket_notifications_test.rb
           unit/demo_pull_requests_test.rb
           unit/ticket_vocabulary_test.rb
+          unit/view_comment_test.rb
           unit/markdown_rendering_test.rb
           unit/regex_test.rb
           unit/time_helper_test.rb

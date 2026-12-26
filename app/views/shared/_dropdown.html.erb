@@ -1,13 +1,10 @@
 <%# The one dropdown shell of the app: the `dropdown` controller's wrapper,
     the trigger and the floating panel, with the shared filter row on top
-    when the menu is searchable. Every dropdown renders through it:
-
-      <%% trigger = capture do %>
-        <button type="button" data-action="click->dropdown#toggle">…</button>
-      <%% end %>
-      <%%= render layout: 'shared/dropdown', locals: { trigger: trigger, menu_class: 'left-0 w-44' } do %>
-        …rows (.dropdown-item)
-      <%% end %>
+    when the menu is searchable. Every dropdown renders through it, as a
+    layout: capture the trigger button (its action is
+    click->dropdown#toggle), then render layout 'shared/dropdown' with the
+    locals below and the .dropdown-item rows as the block. No ERB tags in
+    this comment: the first closing tag would end it and print the rest.
 
     Locals:
       trigger:       the captured markup before the panel (the trigger button)
