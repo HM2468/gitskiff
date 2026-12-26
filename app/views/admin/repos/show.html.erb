@@ -23,6 +23,8 @@
     <% end %>
   </div>
 
+  <%= render 'backup' %>
+
   <div class="border border-red-300 rounded-lg divide-y divide-red-200 bg-white">
     <%# Visibility %>
     <div class="flex flex-wrap items-center justify-between px-5 py-4 gap-4">
@@ -87,6 +89,22 @@
       <div class="flex flex-wrap justify-end gap-3">
         <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#closeTransfer"><%= t('common.cancel') %></button>
         <button type="submit" class="btn btn-md btn-danger" disabled data-delete-confirm-target="transferSubmit"><%= t('admin.repos.transfer.button') %></button>
+      </div>
+    <% end %>
+  </dialog>
+
+  <%# Restore dialog %>
+  <dialog data-delete-confirm-target="restoreDialog"
+          class="m-auto h-fit w-full max-w-md rounded-xl border border-gray-200 shadow-xl p-6 backdrop:bg-black/40">
+    <h3 class="section-title mb-2"><%= t('admin.repos.backup.restore_title') %></h3>
+    <p class="text-sm text-gray-600 mb-4"><%= t('admin.repos.backup.restore_warning') %></p>
+    <%= form_with url: restore_admin_repo_path(@repo.id), method: :post do %>
+      <p class="form-label"><%= t('admin.repos.confirm_label_html', path: @repo.path_with_namespace) %></p>
+      <input type="text" name="confirm_name" class="form-input mb-4" placeholder="<%= @repo.path_with_namespace %>"
+             autocomplete="off" data-delete-confirm-target="restoreInput" data-action="input->delete-confirm#checkRestore" />
+      <div class="flex flex-wrap justify-end gap-3">
+        <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#closeRestore"><%= t('common.cancel') %></button>
+        <button type="submit" class="btn btn-md btn-danger" disabled data-delete-confirm-target="restoreSubmit"><%= t('admin.repos.backup.restore') %></button>
       </div>
     <% end %>
   </dialog>

@@ -1,0 +1,34 @@
+<%# Manual backup and restore (RepoBackups::ManualRun); the restore dialog is in show %>
+<div class="border border-gray-200 rounded-lg bg-white flex flex-wrap items-center justify-between px-5 py-4 gap-4 mb-6">
+  <div class="min-w-0 flex-1">
+    <p class="text-sm font-semibold text-gray-900"><%= t('admin.repos.backup.title') %></p>
+    <p class="text-sm text-gray-600 mt-0.5"><%= t('admin.repos.backup.desc') %></p>
+    <p class="text-sm text-gray-600 mt-2">
+      <% if @backup&.latest_at %>
+        <%= t('admin.repos.backup.last_backup_html', time: local_time_tag(@backup.latest_at, format: :default),
+                                                     full: local_time_tag(@backup.base_created_at, format: :default)) %>
+      <% else %>
+        <%= t('admin.repos.backup.never') %>
+      <% end %>
+    </p>
+    <% if @backup&.last_status == 'failed' %>
+      <p class="text-sm text-(--color-danger) mt-1 break-words"><%= t('admin.repos.backup.last_error', error: @backup.last_error) %></p>
+    <% end %>
+    <% if @backup_busy %>
+      <p class="text-sm text-gray-900 mt-1"><%= t('admin.repos.backup.busy') %></p>
+    <% elsif @manual_run && %w[done failed].include?(@manual_run.state) %>
+      <p class="text-sm text-gray-600 mt-1 break-words">
+        <%= t("admin.repos.backup.runs.#{@manual_run.action}_#{@manual_run.state}_html",
+              time: local_time_tag(@manual_run.at, format: :default), error: @manual_run.error) %>
+      </p>
+    <% end %>
+  </div>
+  <div class="flex flex-wrap gap-3">
+    <%= button_to t('admin.repos.backup.run'), backup_admin_repo_path(@repo.id), method: :post,
+          class: 'btn btn-md btn-secondary', disabled: @backup_busy %>
+    <button type="button" class="btn btn-md btn-danger-outline" data-action="click->delete-confirm#openRestore"
+            <%= 'disabled' if @backup_busy || !@backup&.latest_backup_id %>>
+      <%= t('admin.repos.backup.restore') %>
+    </button>
+  </div>
+</div>

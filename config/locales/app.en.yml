@@ -115,6 +115,26 @@ en:
         desc: 'Make it read-only: no pushes, issues or pull request changes.'
         title: Archive repository
       back: All repositories
+      backup:
+        busy: A backup or restore of this repository is queued or running. Reload
+          the page to see the result.
+        desc: A manual backup adds an increment to the current chain, and takes a
+          full backup when there is none or the last step failed.
+        last_backup_html: 'Last backup: %{time} (full backup: %{full})'
+        last_error: 'Last backup error: %{error}'
+        never: This repository has not been backed up.
+        restore: Restore from backup
+        restore_title: Restore repository
+        restore_warning: Branches and tags are reset to the latest backup. Commits,
+          branches and tags pushed after it are lost. Ask everyone to stop pushing
+          until the restore has finished.
+        run: Back up now
+        runs:
+          backup_done_html: Manual backup finished %{time}.
+          backup_failed_html: 'Manual backup failed %{time}: %{error}'
+          restore_done_html: Restore finished %{time}.
+          restore_failed_html: 'Restore failed %{time}: %{error}'
+        title: Repository backup
       confirm_label_html: 'Type <code>%{path}</code> to confirm:'
       created_by_html: created by %{name} on %{date}
       delete:
@@ -130,7 +150,11 @@ en:
         all_visibilities: All visibilities
       flash:
         archived: "%{name} archived."
+        backup_busy: A backup or restore of %{name} is already queued or running.
+        backup_queued: Backup of %{name} queued.
         deleted: "%{name} deleted."
+        no_backup: There is no backup to restore from.
+        restore_queued: Restore of %{name} queued.
         same_namespace: The repository is already in this namespace.
         transferred: "%{name} transferred to %{target}."
         unarchived: "%{name} unarchived."

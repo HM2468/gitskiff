@@ -103,4 +103,62 @@ class AdminReposIntegrationTest < IntegrationTests::TestCase
     assert_redirected_to '/admin/repos'
     refute Repo.exists?(repo.id)
   end
+
+  def test_manual_backup_is_queued_once
+    repo = new_repo
+    sign_in panel_admin(:repositories)
+    handed = capture_enqueues(Git::ManualRepoBackupJob)
+    admin_page = "/admin/repos/#{repo.id}"
+
+    post "#{admin_page}/backup"
+    assert_redirected_to admin_page
+    assert_equal I18n.t('admin.repos.flash.backup_queued', name: repo.path_with_namespace), flash[:notice]
+    assert_equal [ [ repo.id, 'backup' ] ], handed.map { |args| args.first(2) }
+
+    post "#{admin_page}/backup"
+    assert_equal I18n.t('admin.repos.flash.backup_busy', name: repo.path_with_namespace), flash[:alert]
+    assert_equal 1, handed.size
+
+    get admin_page
+    assert_select "form[action='#{admin_page}/backup'] button[disabled]"
+  ensure
+    restore_singleton_method(Git::ManualRepoBackupJob, :perform_later)
+    Gitskiff::Application.config.redis_cratos.del(RepoBackups::Lock.key(repo.id), RepoBackups::ManualRun.key(repo.id))
+  end
+
+  def test_restore_needs_the_typed_name_and_a_backup
+    repo = new_repo
+    sign_in panel_admin(:repositories)
+    handed = capture_enqueues(Git::ManualRepoBackupJob)
+    admin_page = "/admin/repos/#{repo.id}"
+
+    post "#{admin_page}/restore", params: { confirm_name: 'wrong' }
+    assert_equal I18n.t('repos.settings.danger.name_mismatch'), flash[:alert]
+
+    post "#{admin_page}/restore", params: { confirm_name: repo.path_with_namespace }
+    assert_equal I18n.t('admin.repos.flash.no_backup'), flash[:alert]
+    assert_empty handed
+
+    RepoBackup.create!(repo_id: repo.id, disk_path: repo.disk_path, latest_backup_id: 'b', latest_at: Time.current,
+                       base_backup_id: 'b', base_created_at: Time.current, last_status: 'ok')
+    post "#{admin_page}/restore", params: { confirm_name: repo.path_with_namespace }
+    assert_equal I18n.t('admin.repos.flash.restore_queued', name: repo.path_with_namespace), flash[:notice]
+    assert_equal [ [ repo.id, 'restore' ] ], handed.map { |args| args.first(2) }
+  ensure
+    restore_singleton_method(Git::ManualRepoBackupJob, :perform_later)
+    RepoBackup.where(repo_id: repo.id).delete_all
+    Gitskiff::Application.config.redis_cratos.del(RepoBackups::Lock.key(repo.id), RepoBackups::ManualRun.key(repo.id))
+  end
+
+  def test_a_queued_scheduled_backup_refuses_a_manual_one
+    repo = new_repo
+    sign_in panel_admin(:repositories)
+    assert RepoBackups::Slots.take(repo.storages, repo.id, 100)
+
+    post "/admin/repos/#{repo.id}/backup"
+    assert_equal I18n.t('admin.repos.flash.backup_busy', name: repo.path_with_namespace), flash[:alert]
+    refute RepoBackups::Lock.held?(repo.id)
+  ensure
+    RepoBackups::Slots.release(repo.storages, repo.id)
+  end
 end

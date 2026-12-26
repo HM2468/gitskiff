@@ -108,6 +108,22 @@ zh-CN:
         desc: 设为只读：不能推送，不能修改议题和合并请求。
         title: 归档仓库
       back: 全部仓库
+      backup:
+        busy: 该仓库有备份或恢复任务正在排队或执行，请稍后刷新页面查看结果。
+        desc: 手动备份在当前备份链上追加一个增量；没有备份链或上一次备份失败时做全量备份。
+        last_backup_html: 最近备份：%{time}（全量备份：%{full}）
+        last_error: 最近一次备份错误：%{error}
+        never: 该仓库还没有备份。
+        restore: 从备份恢复
+        restore_title: 恢复仓库
+        restore_warning: 分支和标签将重置为最近一次备份的状态，之后推送的提交、分支和标签会丢失。恢复完成前请让所有人停止推送。
+        run: 立即备份
+        runs:
+          backup_done_html: 手动备份已于 %{time} 完成。
+          backup_failed_html: 手动备份于 %{time} 失败：%{error}
+          restore_done_html: 恢复已于 %{time} 完成。
+          restore_failed_html: 恢复于 %{time} 失败：%{error}
+        title: 仓库备份
       confirm_label_html: 输入 <code>%{path}</code> 以确认：
       created_by_html: 由 %{name} 创建于 %{date}
       delete:
@@ -122,7 +138,11 @@ zh-CN:
         all_visibilities: 全部可见性
       flash:
         archived: 已归档 %{name}。
+        backup_busy: "%{name} 已有备份或恢复任务在排队或执行。"
+        backup_queued: "%{name} 的备份已加入队列。"
         deleted: 已删除 %{name}。
+        no_backup: 没有可用于恢复的备份。
+        restore_queued: "%{name} 的恢复已加入队列。"
         same_namespace: 仓库已在该命名空间下。
         transferred: 已将 %{name} 转移到 %{target}。
         unarchived: 已取消归档 %{name}。

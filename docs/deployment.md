@@ -260,7 +260,8 @@ against: [repository_ha.md](repository_ha.md).
   breaks a chain. These backups hold Git data only (refs, objects, HEAD,
   custom hooks) and complement the snapshot above; restore one repository
   with `bin/rails gitaly:restore[namespace/repo]`, all with
-  `bin/rails gitaly:restore`. After a disaster: restore PostgreSQL,
+  `bin/rails gitaly:restore`. An admin can also back up or restore one
+  repository on *Admin > Repositories*. After a disaster: restore PostgreSQL,
   `secrets/` and the object storage first, start gitaly on an empty
   repositories volume with the same `repository_backup.url`, then run
   `bin/rails gitaly:restore`. Repositories and the database are not taken

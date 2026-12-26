@@ -21,6 +21,8 @@ constraints admin_only do
         patch :visibility
         patch :archive
         post :transfer
+        post :backup
+        post :restore
       end
     end
     resources :teams, only: :index do

@@ -42,9 +42,15 @@ module RepoBackups
 
     def self.key(repo_id) = "repo-backup:#{repo_id}"
 
-    def initialize(repo_id)
+    def self.held?(repo_id) = Gitskiff::Application.config.redis_cratos.exists?(key(repo_id))
+
+    attr_reader :token
+
+    # A token takes over a lock acquired elsewhere: a manual run acquires it
+    # in the request and hands it to its job, which renews and releases it
+    def initialize(repo_id, token: SecureRandom.hex(16))
       @key = self.class.key(repo_id)
-      @token = SecureRandom.hex(16)
+      @token = token
     end
 
     def acquire = !!redis.set(@key, @token, ex: TTL, nx: true)

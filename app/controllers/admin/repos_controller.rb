@@ -6,7 +6,8 @@ module Admin
   # transfer and delete them here, whoever owns them: the panel bit is the
   # permission, so the repo policies are not asked. Transfer is also how a
   # repo changes owner: the owner of the target namespace owns it afterwards.
-  # Every change is written to the danger operation log.
+  # Admins also back a repository up or restore it from its latest backup
+  # (RepoBackups::ManualRun). Every change is written to the danger operation log.
   class ReposController < BaseController
     panel :repositories
 
@@ -26,6 +27,22 @@ module Admin
     end
 
     def show
+      @backup = RepoBackup.find_by(repo_id: @repo.id)
+      @backup_busy = RepoBackups::ManualRun.busy?(@repo)
+      @manual_run = RepoBackups::ManualRun.status(@repo.id)
+    end
+
+    def backup
+      start_manual_run('backup')
+    end
+
+    def restore
+      return name_mismatch unless params[:confirm_name] == @repo.path_with_namespace
+      unless RepoBackup.find_by(repo_id: @repo.id)&.latest_backup_id
+        return redirect_to(admin_repo_path(@repo.id), alert: t('admin.repos.flash.no_backup'))
+      end
+
+      start_manual_run('restore')
     end
 
     def visibility
@@ -93,6 +110,16 @@ module Admin
 
     def set_repo
       @repo = code_repos.find_by(id: params[:id]) || render_404
+    end
+
+    def start_manual_run(action)
+      name = @repo.path_with_namespace
+      unless RepoBackups::ManualRun.start(@repo, action, user: current_user)
+        return redirect_to(admin_repo_path(@repo.id), alert: t('admin.repos.flash.backup_busy', name:))
+      end
+
+      log "starts a manual #{action} of #{name}"
+      redirect_to admin_repo_path(@repo.id), notice: t("admin.repos.flash.#{action}_queued", name:)
     end
 
     def name_mismatch

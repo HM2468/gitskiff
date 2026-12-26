@@ -201,4 +201,39 @@ class RepoBackupIntegrationTest < ActiveSupport::TestCase
     GitalyClient::RepositoryService.new(repo.repository.raw_repository).delete_all_backups
     assert_equal :skipped, restore_step(repo, second.base_backup_id)
   end
+
+  # RepoBackups::ManualRun as the admin panel starts it, its job run by hand
+  def manual_run(repo, action)
+    second = Time.current.to_i
+    sleep(0.05) while Time.current.to_i == second
+    handed = capture_enqueues(Git::ManualRepoBackupJob)
+    assert RepoBackups::ManualRun.start(repo, action, user: @user)
+    assert RepoBackups::Lock.held?(repo.id), 'the queued run holds the lock'
+    Git::ManualRepoBackupJob.perform_now(*handed.sole)
+    refute RepoBackups::Lock.held?(repo.id)
+    RepoBackups::ManualRun.status(repo.id)
+  ensure
+    restore_singleton_method(Git::ManualRepoBackupJob, :perform_later)
+  end
+
+  test 'a manual backup and restore reset the branches to the backed up state' do
+    repo = create_repo
+    drain_push_events(repo)
+    head = -> { repo.repository.raw_repository.find_branch(repo.default_branch).dereferenced_target.id }
+
+    run = manual_run(repo, 'backup')
+    skip 'the integration gitaly runs without a backup sink' if run.error&.include?('not configured')
+    assert_equal 'done', run.state, run.error
+    backed_up = head.call
+
+    commit_file(repo, 'later.md', "later\n")
+    refute_equal backed_up, head.call
+
+    run = manual_run(repo, 'restore')
+    assert_equal 'done', run.state, run.error
+    assert_equal backed_up, head.call
+    assert_equal backed_up, repo.branches.find_by!(name: repo.default_branch).commit_sha
+  ensure
+    Gitskiff::Application.config.redis_cratos.del(RepoBackups::ManualRun.key(repo.id)) if repo
+  end
 end

@@ -25,6 +25,12 @@ module RepoBackups
 
     def release(storage, repo_id) = redis.zrem(key(storage), repo_id.to_s)
 
+    # Whether a scheduled job of repo_id is queued or running
+    def held?(storage, repo_id, now: Time.current)
+      expires_at = redis.zscore(key(storage), repo_id.to_s)
+      !expires_at.nil? && expires_at > now.to_i
+    end
+
     def full?(storage, capacity, now: Time.current)
       redis.zremrangebyscore(key(storage), '-inf', now.to_i)
       redis.zcard(key(storage)) >= capacity
