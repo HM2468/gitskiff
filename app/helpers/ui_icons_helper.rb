@@ -113,6 +113,7 @@ module UiIconsHelper
     file_binary:   'ri-file-binary-line',
     file_warning:  'ri-file-warning-line',
     file_search:   'ri-file-search-line',
+    code_search:   'ri-menu-search-line',
     file_copy:     'ri-file-copy-line',
     file_add:      'ri-file-add-line',
     file_diff:     'ri-file-list-2-line',
