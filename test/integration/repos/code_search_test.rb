@@ -45,21 +45,21 @@ class RepoCodeSearchIntegrationTest < IntegrationTests::TestCase
     search 'needle'
     assert_response :success
     assert_select 'section', false
-    assert_select 'input[type=radio][name=ignore_case][value="0"][checked]'
+    assert_select 'input[type=checkbox][name=case_sensitive][checked]'
 
-    search 'needle', ignore_case: '1'
+    search 'needle', case_sensitive: '0'
     assert_response :success
     assert_select 'section mark', 'Needle'
-    assert_select 'input[type=radio][name=ignore_case][value="1"][checked]'
+    assert_select 'input[type=checkbox][name=case_sensitive]:not([checked])'
   end
 
   def test_the_ref_dropdown_keeps_the_query_and_the_case_option
     sign_in bob
 
-    search 'needle', ignore_case: '1'
+    search 'needle', case_sensitive: '0'
     assert_select '[data-controller=ref-selector]' do |selectors|
       template = selectors.first['data-ref-selector-url-template-value']
-      assert_equal "/#{repo.path_with_namespace}/search?ignore_case=1&q=needle&ref={ref}", template
+      assert_equal "/#{repo.path_with_namespace}/search?case_sensitive=0&q=needle&ref={ref}", template
     end
   end
 

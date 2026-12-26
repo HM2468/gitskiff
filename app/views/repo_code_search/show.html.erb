@@ -12,16 +12,16 @@
   <%# One row: the ref, the query, the case option. Switching the ref keeps the
       query and the option. %>
   <% search_path = repo_code_search_path(params[:namespace], params[:repo_path],
-                                         { q: @query.presence, ignore_case: ('1' if @ignore_case) }.compact) %>
-  <% case_options = capture do %>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1" role="radiogroup" aria-label="<%= t('repos.code_search.case_option') %>">
-      <% { '0' => t('repos.code_search.match_case'), '1' => t('repos.code_search.ignore_case') }.each do |value, text| %>
-        <label class="flex items-center gap-1.5 text-sm text-gray-700">
-          <%= radio_button_tag :ignore_case, value, @ignore_case == (value == '1'), data: { action: 'change->auto-submit#submit' } %>
-          <%= text %>
-        </label>
-      <% end %>
-    </div>
+                                         { q: @query.presence, case_sensitive: ('0' unless @case_sensitive) }.compact) %>
+  <%# The hidden "0" is what an unchecked switch sends; the label holds the
+      switch and its text, so either one toggles it %>
+  <% case_switch = capture do %>
+    <%= hidden_field_tag :case_sensitive, '0', id: nil %>
+    <label class="relative inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+      <%= check_box_tag :case_sensitive, '1', @case_sensitive, class: 'peer sr-only', data: { action: 'change->auto-submit#submit' } %>
+      <span class="switch-track"></span>
+      <%= t('repos.code_search.case_sensitive') %>
+    </label>
   <% end %>
   <div class="flex flex-wrap items-center gap-3">
     <%= render 'shared/ref_selector',
@@ -31,7 +31,7 @@
           url_template: "#{search_path}#{search_path.include?('?') ? '&' : '?'}ref={ref}",
           trigger_class: 'btn btn-md btn-glass' %>
     <%= render 'shared/search_form', url: repo_code_search_path(params[:namespace], params[:repo_path]),
-          hidden: { ref: @ref }, value: @query, manual: true, controls: case_options,
+          hidden: { ref: @ref }, value: @query, manual: true, controls: case_switch,
           class: 'flex min-w-64 flex-1 flex-wrap items-center gap-3', box_class: 'min-w-64 max-w-2xl flex-1',
           data: { controller: 'auto-submit' },
           placeholder: t('repos.code_search.placeholder') %>
@@ -67,7 +67,7 @@
               <% hunk.each do |line| %>
                 <div class="flex <%= 'bg-amber-50' if line[:match] %>">
                   <span class="w-14 shrink-0 select-none pr-3 text-right text-gray-400"><%= line[:number] %></span>
-                  <code class="whitespace-pre pr-3"><%= line[:match] ? code_search_line(line[:content], @query, ignore_case: @ignore_case) : line[:content].truncate(300) %></code>
+                  <code class="whitespace-pre pr-3"><%= line[:match] ? code_search_line(line[:content], @query, ignore_case: !@case_sensitive) : line[:content].truncate(300) %></code>
                 </div>
               <% end %>
             </div>

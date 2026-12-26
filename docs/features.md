@@ -91,7 +91,7 @@ in API v2), `T` = a team.
 | Directory tree, latest commit per entry | `R/tree/*`, `R/logs_tree/*` | `getRepoTree`, `getRepoLogsTree` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/code_pages_test.rb` (Web) | ✅ |
 | Ref switcher, file search | `R/refs`, `R/files/search` | `listRepoRefs`, `searchRepoFiles` | `test/integration/api/v2/refs_test.rb`, `test/integration/api/v2/repos_test.rb` | ✅ |
 | File view, raw, LFS download | `R/blob/:id`, `R/raw/:id`, `R/lfs/:oid/download` | `getRepoContents` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/blame_test.rb` (blob page renders), `test/integration/git/lfs_test.rb`, `test/integration/repos/code_pages_test.rb` (raw text / binary bytes) | ✅ |
-| Code search in one repository (git-grep, no index, Web only; bounded: 5 running site-wide, one per user, 5 s, 100 matches) | `R/search?ref=&q=&ignore_case=` | — | `test/integration/repos/code_search_test.rb` | ✅ |
+| Code search in one repository (git-grep, no index, Web only; bounded: 5 running site-wide, one per user, 5 s, 100 matches) | `R/search?ref=&q=&case_sensitive=` | — | `test/integration/repos/code_search_test.rb` | ✅ |
 | Blame | `R/blame?ref=&path=` | `getRepoBlame` | `test/integration/repos/blame_test.rb` | ✅ |
 | Edit files on the Web: new, edit, preview, upload | `R/new_file`, `R/blob/:id/edit`, `R/upload_files` | `createRepoCommit` | `test/integration/api/v2/repos_test.rb` (commit API), `test/integration/repos/web_edit_test.rb` (forms, preview, stale edit, push rights, protected branch) | ✅ |
 | Commit list and detail | `R/commits`, `R/commit/:sha`, `R/commit_file` | `listRepoCommits`, `getRepoCommit` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/code_pages_test.rb` (Web) | ✅ |
