@@ -134,18 +134,20 @@ class AccountKeysIntegrationTest < IntegrationTests::TestCase
     assert_not email.reload.commit?
 
     get "/login/account-confirm?confirmation_token=#{email.confirmation_token}"
-    assert_equal I18n.t('profiles.emails.flash.verified'), flash[:notice]
+    assert_equal I18n.t('profiles.emails.flash.verified', email: address), flash[:notice]
     assert email.reload.active?
 
     put "/#{user.username}/settings/emails/#{email.id}/commit"
-    assert_equal I18n.t('profiles.emails.flash.role_updated'), flash[:notice]
+    assert_equal I18n.t('profiles.emails.flash.role_updated',
+                        role: I18n.t('profiles.emails.roles.commit.label'), email: address), flash[:notice]
     assert email.reload.commit?
     assert_not primary.reload.commit?, 'a role has one owner'
 
     put "/#{user.username}/settings/emails/#{email.id}/primary"
     assert email.reload.primary?
-    assert email.security? && email.notification?, 'primary brings security and notification'
+    assert_not email.security? || email.notification?, 'primary moves on its own'
     assert_not primary.reload.primary?
+    assert primary.security? && primary.notification?, 'the other roles stay where they were'
     assert_equal address, user.reload.email
 
     put "/#{user.username}/settings/emails/#{email.id}/bogus"
@@ -173,12 +175,15 @@ class AccountKeysIntegrationTest < IntegrationTests::TestCase
     assert_redirected_to "/#{user.username}/settings/emails"
     assert_equal I18n.t('profiles.emails.flash.resent'), flash[:notice]
     assert_in_delta Time.current, email.reload.confirmation_sent_at, 1.minute
-    assert_equal 2, mails_to(address).size, 'resend mails the link again'
+    assert_equal 2, mails_to(address).size, 'resend mails a new link'
+    stale_link = confirm_link
+    confirm_link = "/login/account-confirm?confirmation_token=#{email.confirmation_token}"
+    refute_equal stale_link, confirm_link, 'the old link stops working'
     assert_includes last_mail_to(address).text_part.decoded, confirm_link
 
     # Confirming tells both the new and the primary address, without a link
     get confirm_link
-    assert_equal I18n.t('profiles.emails.flash.verified'), flash[:notice]
+    assert_equal I18n.t('profiles.emails.flash.verified', email: address), flash[:notice]
     bound = assert_mail_delivered(to: user.email, subject_includes: address)
     assert_equal [ address, user.email ].sort, bound.to.sort
     refute_includes bound.text_part.decoded, 'account-confirm'

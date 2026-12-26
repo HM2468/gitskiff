@@ -18,7 +18,7 @@ class TeamAdministrationIntegrationTest < IntegrationTests::TestCase
   # --- roles ---------------------------------------------------------------
 
   # The role pages point at the product rules in the user manual, in a new
-  # tab: the list at team roles, the role form at repository roles
+  # tab: the list and the role form's repository role hint at team roles
   def test_role_pages_link_to_the_manual
     team = new_team
     manual = "/manual"
@@ -27,7 +27,7 @@ class TeamAdministrationIntegrationTest < IntegrationTests::TestCase
     assert_select "a[href='#{manual}/team_roles'][target='_blank'][rel='noopener']", 1
     get "/#{team.path}/settings/roles/new"
     assert_response :success
-    assert_select "a[href='#{manual}/repo_roles'][target='_blank'][rel='noopener']", 1
+    assert_select "a[href='#{manual}/team_roles'][target='_blank'][rel='noopener']", 1
   end
 
   def test_custom_role_create_update_and_delete
@@ -215,7 +215,7 @@ class TeamAdministrationIntegrationTest < IntegrationTests::TestCase
     put "/#{old_path}/settings/update_path", params: { path: "#{old_path}-moved" }
     assert_redirected_to "/#{old_path}-moved/settings"
 
-    assert_equal [ old_path ], NsPathHistory.where(namespace_id: team.namespace_id).pluck(:used_path)
+    assert_equal [ old_path ], NsPathHistory.where(namespace_id: team.namespace.id).pluck(:used_path)
     assert_empty RepoPathHistory.where(repo_id: repo.id), 'a namespace rename writes no repository path history'
     assert_equal repo.id, Repo.find_with_namespace("#{old_path}/#{repo.path}")&.id, 'the old address resolves through the path histories'
     assert_equal repo.id, Repo.find_with_namespace("#{old_path}-moved/#{repo.path}")&.id

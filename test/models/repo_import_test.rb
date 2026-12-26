@@ -51,6 +51,7 @@ class RepoImportTest < ActiveSupport::TestCase
     record.import_started!
     assert_equal 2, record.import_entry['attempts'], 'a re-delivered job is one more attempt'
 
+    Rails.cache.delete(record.import_cache_key)
     bare = repo
     bare.import_started!
     assert_equal 'in_progress', bare.import_status, 'an entry that expired while the job waited is written anew'

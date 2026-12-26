@@ -31,11 +31,9 @@ class PathHistoryIntegrationTest < IntegrationTests::TestCase
   end
 
   # No route takes an address that is no repository's (the route constraints
-  # match current paths only), which the test environment raises instead of
-  # answering 404
+  # match current paths only), so it answers 404
   def assert_page_not_found(path)
-    assert_raises(ActionController::RoutingError) { get path }
-  rescue Minitest::Assertion
+    get path
     assert_response :not_found
   end
 
@@ -49,15 +47,16 @@ class PathHistoryIntegrationTest < IntegrationTests::TestCase
     rename_team(team, "#{old_path}-moved")
     assert_redirected_to "/#{old_path}-moved/settings"
 
-    assert_equal [ old_path ], NsPathHistory.where(namespace_id: team.reload.namespace_id).pluck(:used_path),
+    assert_equal [ old_path ], NsPathHistory.where(namespace_id: team.reload.namespace.id).pluck(:used_path),
                  'one row for the path the namespace left'
     assert_empty RepoPathHistory.where(repo_id: repo.id), 'a namespace rename writes no repository row'
     assert old_address_resolves?(repo, "#{old_path}/#{repo.path}"), 'the old namespace address resolves'
     assert old_address_resolves?(repo, "#{old_path}-moved/#{repo.path}"), 'so does the new one'
 
-    # A repository created after the rename never had the old address
+    # The alias stands for the namespace, not for the repositories it held at
+    # the rename: one created afterwards answers to the old path as well
     created_later = IntegrationTests::Fixtures.create_repo(team, path: 'ph-created-later', user: administrator)
-    assert_nil Repo.find_with_namespace("#{old_path}/#{created_later.path}")
+    assert old_address_resolves?(created_later, "#{old_path}/#{created_later.path}")
     assert old_address_resolves?(created_later, "#{old_path}-moved/#{created_later.path}")
   end
 
@@ -68,7 +67,7 @@ class PathHistoryIntegrationTest < IntegrationTests::TestCase
     rename_team(team.reload, first_path)
     assert_redirected_to "/#{first_path}/settings"
 
-    assert_equal [ "#{first_path}-moved" ], NsPathHistory.where(namespace_id: team.namespace_id).pluck(:used_path),
+    assert_equal [ "#{first_path}-moved" ], NsPathHistory.where(namespace_id: team.namespace.id).pluck(:used_path),
                  'the first path is current again; the one it left is the alias'
     assert_equal team.id, Namespace.find_by_path(first_path, kind: 'team')&.entity_id
   end
@@ -96,7 +95,7 @@ class PathHistoryIntegrationTest < IntegrationTests::TestCase
     assert_redirected_to "/#{other.path}/settings"
     assert_predicate flash[:alert], :present?
     assert_equal other.path, other.reload.path, 'the rename is refused'
-    assert_empty NsPathHistory.where(namespace_id: other.namespace_id)
+    assert_empty NsPathHistory.where(namespace_id: other.namespace.id)
   end
 
   # A renamed user keeps its old address: one row on the user's namespace, the
@@ -147,7 +146,7 @@ class PathHistoryIntegrationTest < IntegrationTests::TestCase
 
     row = RepoPathHistory.find_by(repo_id: repo.id)
     assert_equal [ old_path ], [ row&.used_path ], 'one row for the path the repository left'
-    assert_equal team.namespace_id, row.namespace_id, 'keyed by the namespace id'
+    assert_equal team.namespace.id, row.namespace_id, 'keyed by the namespace id'
     assert old_address_resolves?(repo, "#{team.path}/#{old_path}"), 'the old address resolves'
     assert old_address_resolves?(repo, "#{team.path}/ph-renamed"), 'so does the new one'
 
@@ -189,7 +188,7 @@ class PathHistoryIntegrationTest < IntegrationTests::TestCase
       repo: { name: old_path, path: old_path, namespace_path: team.path, visibility: 'private' }, readme: 1
     }).create
     assert created.errors.added?(:path, I18n.t('repos.errors.path_taken')), created.errors.full_messages.to_sentence
-    assert_not Repo.exists?(namespace_id: team.namespace_id, path: old_path)
+    assert_not Repo.exists?(namespace_id: team.namespace.id, path: old_path)
 
     rename_repo(other, old_path)
     assert_response :unprocessable_entity
@@ -211,13 +210,13 @@ class PathHistoryIntegrationTest < IntegrationTests::TestCase
 
     transfer_repo(repo, target.namespace)
     assert_response :redirect
-    assert_equal target.namespace_id, repo.reload.namespace_id
+    assert_equal target.namespace.id, repo.reload.namespace_id
 
     assert_empty RepoPathHistory.where(repo_id: repo.id)
     assert_nil Repo.find_with_namespace(old_address), 'the old address is gone'
     assert_nil Repo.find_with_namespace(alias_address), 'and so is the earlier alias'
     assert old_address_resolves?(repo, "#{target.path}/ph-moved"), 'the new address resolves'
-    assert_page_not_found(old_address)
+    assert_page_not_found("/#{old_address}")
   end
 
   # A transfer into a namespace where the path is another repository's alias
@@ -232,7 +231,7 @@ class PathHistoryIntegrationTest < IntegrationTests::TestCase
     transfer_repo(repo, target.namespace)
     assert_redirected_to "/#{repo.path_with_namespace}/settings/danger"
     assert_equal I18n.t('repos.transfer.errors.path_taken'), flash[:alert]
-    assert_equal team.namespace_id, repo.reload.namespace_id, 'the repository did not move'
+    assert_equal team.namespace.id, repo.reload.namespace_id, 'the repository did not move'
   end
 
   # A destroyed owner releases its addresses: the rows go with it and the
@@ -243,7 +242,7 @@ class PathHistoryIntegrationTest < IntegrationTests::TestCase
     rename_team(team, "#{old_path}-moved")
     repo = IntegrationTests::Fixtures.create_repo(team, path: 'ph-doomed', user: administrator)
     rename_repo(repo, 'ph-doomed-renamed')
-    namespace_id = team.namespace_id
+    namespace_id = team.namespace.id
     repo.reload
 
     delete "/#{repo.path_with_namespace}/settings/danger", params: { confirm_name: repo.path_with_namespace }

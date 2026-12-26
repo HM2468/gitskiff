@@ -33,7 +33,7 @@ module Users
 
       filter = Gitskiff::FilterService.new(pull_requests, params.slice(*FILTER_KEYS).merge(status:), 'pull_request')
       filter.need_count = with_counts
-      pull_requests = filter.call.distinct
+      pull_requests = filter.call
       if with_counts
         @counts = { open: filter.open_count.to_i, merged: filter.merged_count.to_i, closed: filter.close_count.to_i }
       end

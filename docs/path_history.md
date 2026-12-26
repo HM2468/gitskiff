@@ -66,7 +66,7 @@ Team `demo-team` (namespace 8) is renamed to `panda-team`; it holds `gitskiff` (
 |---------|--------|------------|--------|
 | `panda-team/gitskiff` | current path | step 3 | repo 2 |
 | `demo-team/gitskiff` | alias row `(8, "demo-team")` | step 3 | repo 2 |
-| `demo-team/new-repo` (created after the rename) | alias row | steps 3 and 4 miss | nil — it never had that address |
+| `demo-team/new-repo` (created after the rename) | alias row | step 3 | `new-repo` — the alias stands for the namespace, whatever it holds now |
 | `demo-team/gitskiff` after repo 2 is renamed to `gsk` | alias row | step 3 misses `gitskiff`; step 4 finds `(2, 8, "gitskiff")` | repo 2 |
 | `panda-team/gitskiff` after repo 2 is transferred to `alice` | current path | steps 3 and 4 miss (its rows were deleted) | nil — new address `alice/gsk` only |
 

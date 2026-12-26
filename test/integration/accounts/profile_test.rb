@@ -351,7 +351,7 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
     get settings_path(user, 'emails')
     assert_response :success
     %w[primary commit security notification].each do |role|
-      assert_select "form[action='#{settings_path(user, "emails/#{extra.id}/#{role}")}'] button.selection-card"
+      assert_select "form[action='#{settings_path(user, "emails/#{extra.id}/#{role}")}'] button.glass-card"
       assert_select "form[action='#{settings_path(user, "emails/#{pending.id}/#{role}")}']", count: 0
     end
     assert_select "form[action='#{settings_path(user, "emails/#{extra.id}/primary")}'][data-turbo-confirm]"

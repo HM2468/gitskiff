@@ -31,7 +31,7 @@ class PullRequestConflictsIntegrationTest < IntegrationTests::TestCase
     blob = Repos::PullRequests::Conflicts::BlobService.new(alice, pull, path: conflict.dig(:ours, :path)).call
     assert_equal "source version\n", blob.dig(:ours, :data)
     assert_includes blob.dig(:conflicts, :data), 'source version'
-    assert_includes blob.dig(:conflicts, :data), 'target version'
+    assert_includes blob.dig(:conflicts, :data), "target version of #{source}"
 
     resolved = Repos::PullRequests::Conflicts::ResolveService.new(
       alice, pull,
@@ -109,7 +109,7 @@ class PullRequestConflictsIntegrationTest < IntegrationTests::TestCase
                                             files: [ { method: 'update', path:, content: "source version\n" } ],
                                             message: 'itest: source conflict', user: alice)
     IntegrationTests::Fixtures.commit(repo, branch: repo.default_branch,
-                                            files: [ { method: 'update', path:, content: "target version\n" } ],
+                                            files: [ { method: 'update', path:, content: "target version of #{source}\n" } ],
                                             message: 'itest: target conflict', user: alice)
     pull = Repos::PullRequests::CreateService.new(repo, alice,
                                                   { title: 'itest conflict', source_branch: source,

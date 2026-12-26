@@ -52,9 +52,11 @@ module Repos
 
         # Gitaly moves the source branch without running its hooks, so the pull
         # request is refreshed here the way a push to the source branch would
-        # refresh it: diffs, the mergeability check (resolving → unchecked →
-        # the verdict), ticket links, the activity and the webhook
+        # refresh it: its head ref first (diffs and the check read it), then the
+        # diffs, the mergeability check (resolving → unchecked → the verdict),
+        # ticket links, the activity and the webhook
         def reload_after_resolution
+          pull_request.fetch_ref!
           return pull_request.reload_code unless current_user
 
           Repos::PullRequests::ReloadDiffsService.new(pull_request, current_user.id).call
