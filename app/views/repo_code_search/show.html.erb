@@ -19,8 +19,8 @@
     <%= hidden_field_tag :case_sensitive, '0', id: nil %>
     <label class="relative inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700">
       <%= check_box_tag :case_sensitive, '1', @case_sensitive, class: 'peer sr-only', data: { action: 'change->auto-submit#submit' } %>
-      <span class="switch-track"></span>
       <%= t('repos.code_search.case_sensitive') %>
+      <span class="switch-track"></span>
     </label>
   <% end %>
   <div class="flex flex-wrap items-center gap-3">
