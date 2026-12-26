@@ -172,6 +172,9 @@
      (accent-color below). Follows the accent buttons in every theme. */
   --control-accent: var(--btn-accent-bg);
   --switch-off-bg: var(--color-gray-200);
+  /* The off switch's outline and knob: >= 3:1 on white and on every theme's
+     deeper tint */
+  --switch-off-edge: var(--color-gray-500);
   /* Folders in trees and listings (.repo-folder-* / .kb-folder-*). Repo
      folders read as code (blue), knowledge-base folders as documents
      (amber); themes retune both families, never merge them. */
