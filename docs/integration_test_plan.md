@@ -289,7 +289,15 @@ Loaded automatically by the `test/support/**/*.rb` glob in
   pointer to `bin/test` instead of failing on
   connection-refused.
 - `Sidekiq::Testing.inline!` — EventBus fanout and mail delivery run
-  synchronously inside the request.
+  synchronously inside the request. The one exception is
+  `Git::PostReceiveJob`: a hook callback must return before its push is
+  processed, so what the callbacks hand to it is recorded at `perform_later`
+  (`capture_enqueues`, `test/support/release_test_helpers.rb`) instead of
+  being queued or run, and the git client runs the receipts by hand
+  (`perform_push_events!`, reading them back from the database). Jobs a
+  request hands over through `set(...).perform_later` are taken the same
+  way by `capture_configured_enqueues`; no case swaps the queue adapter or
+  reads `enqueued_jobs`.
 - **Request surface — deliberately shaped like the old `ApiE2E::Client` so
   converting the 12 files stays mechanical** (a wrapped
   `Response(status:, headers:, body:, json:)` with `.header(name)`, `json`

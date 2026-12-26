@@ -89,7 +89,11 @@ module ReleaseTestHelpers
   # ActiveJob does, a job whose successfully_enqueued? is true, which callers
   # reading the enqueue back rely on (GitPushReceipt#enqueue!);
   # restore_singleton_method(job_class, :perform_later) in the teardown puts
-  # the real method back.
+  # the real method back. One capture per job class at a time: a second one
+  # over the first records into its own array only until it is restored, and
+  # the real method is back from then on. A job the code hands over as
+  # job_class.set(...).perform_later never reaches the class method —
+  # capture_configured_enqueues takes those.
   def capture_enqueues(job_class)
     handed = []
     stub_singleton_method(job_class, :perform_later) do |*args|
@@ -102,6 +106,30 @@ module ReleaseTestHelpers
   # The accepted push capture_enqueues answers with
   EnqueuedJob = Struct.new(:args) do
     def successfully_enqueued? = true
+  end
+
+  # capture_enqueues for a job the code hands over as
+  # job_class.set(...).perform_later (Files::CleanupUploadsJob's
+  # set(wait: TTL), User::DestroyJob, Cicd::DispatchJob,
+  # EventBus::InboxBroadcastJob): ActiveJob::ConfiguredJob#perform_later
+  # builds the job and enqueues it itself, so the call never reaches the
+  # class method perform_later. job_class.set answers a stand-in whose
+  # perform_later records the arguments the same way, and the scheduling
+  # code around it (register's Redis bookkeeping) runs for real;
+  # restore_singleton_method(job_class, :set) in the teardown puts the real
+  # method back.
+  def capture_configured_enqueues(job_class)
+    handed = []
+    stub_singleton_method(job_class, :set) { |*| Configured.new(handed) }
+    handed
+  end
+
+  # The configured job capture_configured_enqueues answers job_class.set with
+  Configured = Struct.new(:handed) do
+    def perform_later(*args)
+      handed << args
+      EnqueuedJob.new(args)
+    end
   end
 
   private

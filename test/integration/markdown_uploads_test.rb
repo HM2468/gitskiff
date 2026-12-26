@@ -45,15 +45,19 @@ class MarkdownUploadsIntegrationTest < IntegrationTests::TestCase
 
   def test_stage_upload_to_a_repo
     sign_in alice
-    # Inline Sidekiq would run the 1-hour cleanup of the staged file at once
-    Sidekiq::Testing.fake! do
-      post '/uploads/stage', params: { file: text_upload, repo_path: repo.path_with_namespace }
-    end
+    # Staging schedules Files::CleanupUploadsJob an hour out, through
+    # set(wait:).perform_later — the lane's inline Sidekiq would run the
+    # cleanup at once. What the request hands over is recorded instead
+    scheduled = capture_configured_enqueues(Files::CleanupUploadsJob)
+    post '/uploads/stage', params: { file: text_upload, repo_path: repo.path_with_namespace }
     assert_response :created
     body = response.parsed_body
     assert_equal [ 'itest.txt', 'itest upload'.bytesize ], body.values_at('name', 'size')
     attach = AttachFile.find(body['id'])
     assert_equal [ repo.id, alice.id ], [ attach.repo_id, attach.user_id ]
+    assert_equal [ [ alice.id, 'Repo', repo.id ] ], scheduled
+  ensure
+    restore_singleton_method(Files::CleanupUploadsJob, :set)
   end
 
   def test_stage_upload_rejections

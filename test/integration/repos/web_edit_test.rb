@@ -176,19 +176,22 @@ class RepoWebEditIntegrationTest < IntegrationTests::TestCase
     get "#{base}/upload_files"
     assert_response :success
 
-    # Inline Sidekiq would run the cleanup of the staged files at once
-    Sidekiq::Testing.fake! do
-      ids = %w[a b].map do |name|
-        post '/uploads/stage', params: { file: upload_file("upload #{name}\n", filename: "itest-#{name}.txt",
-                                                                               content_type: 'text/plain'),
-                                         repo_path: repo.path_with_namespace }
-        assert_response :created
-        response.parsed_body['id']
-      end
-
-      post "#{base}/upload_files", params: { attach_file_ids: ids, branch_name: branch,
-                                             commit_message: 'itest: upload via web' }
+    # Staging schedules Files::CleanupUploadsJob an hour out, through
+    # set(wait:).perform_later — the lane's inline Sidekiq would run the
+    # cleanup before the files are committed. What the requests hand over is
+    # recorded instead: one cleanup for the whole staging session
+    scheduled = capture_configured_enqueues(Files::CleanupUploadsJob)
+    ids = %w[a b].map do |name|
+      post '/uploads/stage', params: { file: upload_file("upload #{name}\n", filename: "itest-#{name}.txt",
+                                                             content_type: 'text/plain'),
+                                       repo_path: repo.path_with_namespace }
+      assert_response :created
+      response.parsed_body['id']
     end
+    assert_equal [ [ alice.id, 'Repo', repo.id ] ], scheduled
+
+    post "#{base}/upload_files", params: { attach_file_ids: ids, branch_name: branch,
+                                           commit_message: 'itest: upload via web' }
     assert_redirected_to base
     assert_equal I18n.t('repos.blob.upload_success', count: 2), flash[:notice]
     assert_equal [ "upload a\n", "upload b\n" ], %w[a b].map { |n| file_at(branch, "itest-#{n}.txt") }
@@ -197,5 +200,7 @@ class RepoWebEditIntegrationTest < IntegrationTests::TestCase
     post "#{base}/upload_files", params: { branch_name: branch }
     assert_response :unprocessable_entity
     assert_equal I18n.t('repos.blob.upload_no_files'), flash[:alert]
+  ensure
+    restore_singleton_method(Files::CleanupUploadsJob, :set)
   end
 end
