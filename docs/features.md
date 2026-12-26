@@ -79,6 +79,7 @@ in API v2), `T` = a team.
 | Deploy keys | `R/settings/deploy_keys` | — | `test/integration/git/lfs_test.rb` (SSH LFS download-only), `test/integration/repos/settings_web_test.rb` (Web add / toggle / remove) | ✅ |
 | Push rules | `R/settings/push_rules` | — | `test/integration/git/push_rules_test.rb` | ✅ |
 | Read-only files | `R/settings/readonly_files` | — | `test/integration/repos/web_writes_test.rb` (rules, Web edit and merge blocking) | ✅ |
+| Push refused when it adds an LFS pointer whose object was not uploaded to the repository | git push, Web writes | — | `test/integration/git/lfs_test.rb`, `test/services/git_api/push_validation_service_test.rb` | ✅ |
 | LFS files list | `R/lfs_files` | — | `test/integration/git/lfs_test.rb` (objects with paths / branches / sizes, everyone who can read the repository, lfsd outage handling, links keyed by `repos.id` so team / repository renames keep them, deletion unlinks them) | ✅ |
 
 ## 5. Code browsing

@@ -48,6 +48,9 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
     render json: { status: false, message: 'Push validation timed out' }, status: :service_unavailable
   rescue GitApi::PushValidationService::Rejected => error
     render json: { status: false, message: error.message }
+  rescue Lfsd::LfsServerUnavailable => error
+    Rails.logger.error("Push validation failed: #{error.class}: #{error.message}")
+    render json: { status: false, message: 'Unable to validate LFS objects' }, status: :service_unavailable
   rescue JSON::ParserError, ArgumentError => error
     render json: { status: false, message: error.message }, status: :bad_request
   rescue GRPC::BadStatus, IOError => error

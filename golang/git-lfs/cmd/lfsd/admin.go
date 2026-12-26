@@ -23,6 +23,8 @@ import (
 const (
 	adminListDefaultLimit = 25
 	adminListMaxLimit     = 100
+	// adminMissingMaxOIDs bounds one missing-objects request.
+	adminMissingMaxOIDs = 1000
 )
 
 // requireInternalSignature guards every lfsd endpoint except /healthz:
@@ -175,6 +177,62 @@ func serveAdminRepoObjects(db *database.DB) flamego.Handler {
 			})
 		}
 
+		writeAdminJSON(c, logger, out)
+	}
+}
+
+type adminMissingRequest struct {
+	OIDs []string `json:"oids"`
+}
+
+type adminMissingResponse struct {
+	Missing []string `json:"missing"`
+}
+
+// serveAdminMissingObjects answers POST /admin/repos/{rid}/objects/missing
+// with {"oids": [...]}: those without a verified object linked to the
+// repository. Rails asks before accepting a push that adds LFS pointers.
+func serveAdminMissingObjects(db *database.DB) flamego.Handler {
+	return func(c flamego.Context, logger *logx.Logger) {
+		ctx := c.Request().Context()
+
+		repoID, err := repoIDFromContext(c)
+		if err != nil {
+			http.Error(c.ResponseWriter(), "invalid repository id", http.StatusBadRequest)
+			return
+		}
+
+		var req adminMissingRequest
+		body := http.MaxBytesReader(c.ResponseWriter(), c.Request().Body().ReadCloser(), maxJSONRequestBytes)
+		defer func() { _ = body.Close() }()
+		if err := json.NewDecoder(body).Decode(&req); err != nil {
+			http.Error(c.ResponseWriter(), "invalid JSON body", http.StatusBadRequest)
+			return
+		}
+		if len(req.OIDs) > adminMissingMaxOIDs {
+			http.Error(c.ResponseWriter(), "too many oids", http.StatusBadRequest)
+			return
+		}
+		for _, oid := range req.OIDs {
+			if !oidPattern.MatchString(oid) {
+				http.Error(c.ResponseWriter(), "invalid oid", http.StatusBadRequest)
+				return
+			}
+		}
+
+		existing, err := db.GetRepoObjectsByOIDs(ctx, repoID, req.OIDs)
+		if err != nil {
+			logger.ErrorContext(ctx, "Failed to look up repo objects", "repoID", repoID, "error", err)
+			http.Error(c.ResponseWriter(), http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			return
+		}
+
+		out := adminMissingResponse{Missing: []string{}}
+		for _, oid := range req.OIDs {
+			if _, ok := existing[oid]; !ok {
+				out.Missing = append(out.Missing, oid)
+			}
+		}
 		writeAdminJSON(c, logger, out)
 	}
 }

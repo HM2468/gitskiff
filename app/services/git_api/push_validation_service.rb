@@ -8,6 +8,8 @@ module GitApi
     DeadlineExceeded = Class.new(StandardError)
     TIME_BUDGET = 50
     BATCH_SIZE = 200
+    # Missing LFS objects named in the rejection
+    LISTED_OIDS = 5
     BlobMetadata = Struct.new(:id, :size)
 
     def initialize(subject, user, revisions)
@@ -22,6 +24,7 @@ module GitApi
 
       validate_blobs!
       validate_commits! if push_config && commit_rules?
+      validate_lfs_objects!
       remaining_time
     end
 
@@ -93,6 +96,24 @@ module GitApi
       each_new_object(objects) do |blob|
         raise Rejected, "Blob #{blob.id} exceeds the maximum file size of #{limit} MB (#{blob.size} bytes)"
       end
+    end
+
+    # A pointer whose object was never uploaded (pushed past the git-lfs hook)
+    # would only fail at checkout, for everyone else.
+    def validate_lfs_objects!
+      blobs = GitalyClient::BlobService.new(@repository).new_lfs_pointers(@revisions, timeout: remaining_time)
+      oids = []
+      each_new_object(blobs.select(&:lfs_pointer?)) { |blob| oids << blob.lfs_oid }
+      return if oids.empty?
+
+      client = Lfsd::Client.new
+      missing = oids.uniq.each_slice(BATCH_SIZE).flat_map do |batch|
+        client.missing_objects(@subject.id, batch, timeout: [ remaining_time, Lfsd::Client::TIMEOUT ].min)
+      end
+      return if missing.empty?
+
+      raise Rejected, "#{missing.size} LFS object(s) were not uploaded: #{missing.first(LISTED_OIDS).join(', ')}" \
+                      "#{', …' if missing.size > LISTED_OIDS}. Run `git lfs push --all <remote>` and push again."
     end
 
     def commit_rules?

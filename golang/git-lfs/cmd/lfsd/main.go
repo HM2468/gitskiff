@@ -72,6 +72,7 @@ func main() {
 	// named by its gitskiff repos.id, which no rename or transfer changes.
 	f.Group("/admin/repos/{rid}", func() {
 		f.Get("/objects", serveAdminRepoObjects(db))
+		f.Post("/objects/missing", serveAdminMissingObjects(db))
 		f.Get("/objects/{oid}", serveAdminDownload(db, config.Storage))
 		f.Delete("/links", serveAdminUnlinkRepo(db))
 	}, signed)

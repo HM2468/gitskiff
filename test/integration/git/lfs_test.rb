@@ -169,6 +169,23 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
                                                          port: lfs_port, prefix: "/internal/repos/#{lfs_repo.id}").code
   end
 
+  # Pushing past the git-lfs hook leaves a pointer without its object: the push
+  # is refused until the object is uploaded
+  def test_push_of_a_pointer_without_its_object_is_rejected
+    token = token_for(lfs_user, 'repo:write')
+    work = git_clone(lfs_repo, user: lfs_user, token:)
+    git_lfs_track(work, '*.bin')
+    git_commit(work, message: 'itest lfs missing object', files: { 'missing.bin' => SecureRandom.random_bytes(4096) })
+
+    rejected = git(work, 'push', '--no-verify', 'origin', 'HEAD')
+    refute rejected.success?, 'a push without the LFS object must be rejected'
+    assert_includes rejected.output, 'LFS object(s) were not uploaded'
+
+    assert git(work, 'lfs', 'push', '--all', 'origin').success?
+    accepted = git(work, 'push', '--no-verify', 'origin', 'HEAD')
+    assert accepted.success?, accepted.output
+  end
+
   # A read-only PAT can pull LFS objects through real git-lfs but not push them
   def test_https_read_only_token_cannot_push_lfs_objects
     repo = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-https-readonly-repo', user: lfs_user)

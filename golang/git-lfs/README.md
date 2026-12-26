@@ -85,6 +85,7 @@ lfsd    auth: the internal HMAC signature only (X-Internal-* headers, Redis nonc
 | POST | `/internal/repos/{rid}/{owner}/{repo}/info/lfs/objects/verify` | Verify a presigned upload landed, via http-gate |
 | GET | `/internal/transfer/{rid}?operation=upload\|download` | git-lfs-transfer session for ssh-gate (HTTP Upgrade) |
 | GET | `/admin/repos/{rid}/objects[/{oid}]` | Object list / download for the Rails LFS files page; the download takes `?filename=` and answers an attachment saved under that name (streamed, or 307 to a presigned URL carrying the disposition) |
+| POST | `/admin/repos/{rid}/objects/missing` | Body `{"oids": [...]}` (at most 1000) → `{"missing": [...]}`: those without a verified object linked to the repository. Rails asks before accepting a push that adds LFS pointers |
 | DELETE | `/admin/repos/{rid}/links` | Remove every link of a repository Rails deletes → `{"unlinked": N}`; the janitor then deletes the objects no other repository has |
 | GET | `/admin/repo-links` | State of the legacy-link backfill → `{"legacy_column", "legacy_links", "unresolved": [{"repo_name", "links"}], "repos": [{"repo_id", "links"}]}` |
 | POST | `/admin/repo-links/backfill` | Body `{"map": {"owner/repo": rid}}`: move the legacy links of each name onto its id in one transaction → `{"moved", "duplicates", "recounted", "unresolved"}`; 400 on an empty name or an id ≤ 0, `{"skipped": true, "reason": "no legacy column"}` once finalized |

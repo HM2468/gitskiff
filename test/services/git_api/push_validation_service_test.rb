@@ -3,7 +3,7 @@
 require 'test_helper'
 
 class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
-  Subject = Struct.new(:storages, :disk_path, :gl_repository, :path_with_namespace,
+  Subject = Struct.new(:id, :storages, :disk_path, :gl_repository, :path_with_namespace,
                        :single_file_limit, :fetch_push_config_without_create)
   UserEmails = Struct.new(:commit_emails)
 
@@ -11,12 +11,13 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
     Gitskiff::SafeRequestStore.begin!
     @config = RepoPushConfig.new
     @config.define_singleton_method(:allow_invoke?) { |*| true }
-    @subject = Subject.new('gitaly-1', 'validation-test', 'repo-123', 'alice/test', 1, @config)
+    @subject = Subject.new(123, 'gitaly-1', 'validation-test', 'repo-123', 'alice/test', 1, @config)
     @user = UserEmails.new([ 'alice@example.com' ])
     @calls = []
     @existing = []
     @blobs = []
     @commits = []
+    @lfs_pointers = []
     test = self
     stub_singleton_method(GitalyClient, :call) do |_storage, _service, rpc, request, **options|
       test.rpc(rpc, request, options)
@@ -37,6 +38,8 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
     case rpc
     when :list_all_blobs, :list_blobs
       [ Struct.new(:blobs).new(@blobs) ].each
+    when :list_all_lfs_pointers, :list_lfs_pointers
+      [ Struct.new(:lfs_pointers).new(@lfs_pointers) ].each
     when :list_all_commits, :list_commits
       [ Struct.new(:commits).new(@commits) ].each
     when :check_objects_exist
@@ -145,6 +148,66 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
     restore_singleton_method(User, :find_by_commit_email)
   end
 
+  def lfs_pointer(oid, id: 'd' * 40)
+    data = "version https://git-lfs.github.com/spec/v1\noid sha256:#{oid}\nsize 12\n"
+    Gitaly::LFSPointer.new(oid: id, size: data.bytesize, data:)
+  end
+
+  def stub_lfsd(missing: [], error: nil)
+    asked = @asked = []
+    stub_singleton_method(Lfsd::Client, :new) do
+      client = Object.new
+      client.define_singleton_method(:missing_objects) do |repo_id, oids, **|
+        raise error if error
+
+        asked << [ repo_id, oids ]
+        oids & missing
+      end
+      client
+    end
+  end
+
+  test 'rejects new LFS pointers whose objects were not uploaded' do
+    present, absent = 'a' * 64, 'b' * 64
+    @lfs_pointers = [ lfs_pointer(present), lfs_pointer(absent, id: 'e' * 40) ]
+    stub_lfsd(missing: [ absent ])
+
+    error = assert_raises(GitApi::PushValidationService::Rejected) { validate! }
+    assert_match absent, error.message
+    assert_no_match present, error.message
+    assert_equal [ [ 123, [ present, absent ] ] ], @asked
+    assert_equal [ 'a' * 40, '--not', '--all' ], @calls.last[1].revisions.to_a
+
+    stub_lfsd
+    validate!
+  ensure
+    restore_singleton_method(Lfsd::Client, :new)
+  end
+
+  test 'scans the quarantine for pointers and skips objects the repository already has' do
+    quarantine!
+    @subject.single_file_limit = 0
+    @lfs_pointers = [ lfs_pointer('b' * 64) ]
+    @existing = [ 'd' * 40 ]
+    stub_lfsd(missing: [ 'b' * 64 ])
+
+    validate!
+    assert_empty @asked
+    request = @calls.find { |rpc, *| rpc == :list_all_lfs_pointers }[1]
+    assert_empty request.repository.git_alternate_object_directories
+  ensure
+    restore_singleton_method(Lfsd::Client, :new)
+  end
+
+  test 'an unreachable lfsd never passes a push with pointers' do
+    @lfs_pointers = [ lfs_pointer('b' * 64) ]
+    stub_lfsd(error: Lfsd::LfsServerUnavailable.new('down'))
+
+    assert_raises(Lfsd::LfsServerUnavailable) { validate! }
+  ensure
+    restore_singleton_method(Lfsd::Client, :new)
+  end
+
   test 'uses the stricter size limit and preserves fractional MB' do
     @subject.single_file_limit = 0.5
     @blobs = [ blob('b' * 40, 0.5.megabytes.to_i) ]
@@ -161,7 +224,8 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
   test 'zero means unlimited and deletions introduce no objects' do
     @subject.single_file_limit = 0
     validate!
-    assert_empty @calls
+    assert_equal [ :list_lfs_pointers ], @calls.map(&:first), 'only the LFS check, no size check'
+    @calls.clear
     @subject.single_file_limit = 1
     validate!([])
     assert_empty @calls

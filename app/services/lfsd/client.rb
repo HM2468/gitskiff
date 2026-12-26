@@ -38,6 +38,12 @@ module Lfsd
       request(:get, path, timeout: DOWNLOAD_TIMEOUT)
     end
 
+    # The oids, at most 1000, without a verified object linked to the
+    # repository.
+    def missing_objects(repo_id, oids, timeout: TIMEOUT)
+      post_json("/admin/repos/#{repo_id}/objects/missing", { oids: }, timeout:).fetch('missing')
+    end
+
     # Removes every link of the repository — it is being deleted; lfsd's
     # janitor then deletes the objects no other repository has. Returns the
     # number of links removed.
@@ -79,8 +85,8 @@ module Lfsd
       parse(request(:get, path))
     end
 
-    def post_json(path, body)
-      parse(request(:post, path, body: body.to_json, headers: { 'Content-Type' => 'application/json' }))
+    def post_json(path, body, timeout: TIMEOUT)
+      parse(request(:post, path, body: body.to_json, headers: { 'Content-Type' => 'application/json' }, timeout:))
     end
 
     def parse(response)

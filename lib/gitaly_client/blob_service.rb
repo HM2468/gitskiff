@@ -96,23 +96,11 @@ module GitalyClient
       map_blob_types(response)
     end
 
-    def get_new_lfs_pointers(revisions, limit, not_in, dynamic_timeout = nil)
-      request, rpc = create_new_lfs_pointers_request(revisions, limit, not_in)
-
-      timeout =
-        if dynamic_timeout
-          [ dynamic_timeout, GitalyClient.medium_timeout ].min
-        else
-          GitalyClient.medium_timeout
-        end
-
-      response = GitalyClient.call(
-        @gitaly_repo.storage_name,
-        :blob_service,
-        rpc,
-        request,
-        timeout:
-      )
+    # The LFS pointers a push introduces: everything in the quarantine while
+    # there is one, else what revisions reach and no ref does yet.
+    def new_lfs_pointers(revisions, timeout:)
+      request, rpc = create_new_lfs_pointers_request(revisions)
+      response = GitalyClient.call(@gitaly_repo.storage_name, :blob_service, rpc, request, timeout:)
       map_lfs_pointers(response)
     end
 
@@ -129,7 +117,7 @@ module GitalyClient
 
     private
 
-    def create_new_lfs_pointers_request(revisions, limit, not_in)
+    def create_new_lfs_pointers_request(revisions)
       # If the check happens for a change which is using a quarantine
       # environment for incoming objects, then we can avoid doing the
       # necessary graph walk to detect only new LFS pointers and instead scan
@@ -139,24 +127,13 @@ module GitalyClient
         repository = @gitaly_repo.dup
         repository.git_alternate_object_directories = Google::Protobuf::RepeatedField.new(:string)
 
-        request = Gitaly::ListAllLFSPointersRequest.new(
-          repository:,
-          limit: limit || 0
-        )
+        request = Gitaly::ListAllLFSPointersRequest.new(repository:)
 
         [ request, :list_all_lfs_pointers ]
       else
-        revisions = Array.wrap(revisions)
-        revisions += if not_in.nil? || not_in == :all
-                       [ '--not', '--all' ]
-                     else
-                       not_in.prepend '--not'
-                     end
-
         request = Gitaly::ListLFSPointersRequest.new(
           repository: @gitaly_repo,
-          limit: limit || 0,
-          revisions: revisions.map { |rev| encode_binary(rev) }
+          revisions: (Array.wrap(revisions) + %w[--not --all]).map { |rev| encode_binary(rev) }
         )
 
         [ request, :list_lfs_pointers ]

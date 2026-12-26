@@ -134,6 +134,7 @@ func TestRoutesRequireRepositoryID(t *testing.T) {
 	f.Group("/admin/repos/{rid}", func() {
 		f.Get("/objects", serveAdminRepoObjects(nil))
 		f.Delete("/links", serveAdminUnlinkRepo(nil))
+		f.Post("/objects/missing", serveAdminMissingObjects(nil))
 	}, signed)
 	f.Get("/internal/transfer/{rid}", serveTransfer(nil, nil, 0))
 	f.Group("/internal/repos/{rid}/{owner}/{repo}/info/lfs/objects", func() {
@@ -149,6 +150,7 @@ func TestRoutesRequireRepositoryID(t *testing.T) {
 		{http.MethodGet, "/admin/repos/owner/objects", true},
 		{http.MethodGet, "/admin/repos/0/objects", true},
 		{http.MethodDelete, "/admin/repos/-1/links", true},
+		{http.MethodPost, "/admin/repos/0/objects/missing", true},
 		{http.MethodGet, "/internal/transfer/12x?operation=upload", false},
 		{http.MethodPost, "/internal/repos/x/owner/repo/info/lfs/objects/batch", false},
 		{http.MethodPost, "/internal/repos/0/owner/repo/info/lfs/objects/batch", false},
