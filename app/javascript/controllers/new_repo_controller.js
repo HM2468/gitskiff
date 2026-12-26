@@ -53,7 +53,7 @@ export default class extends Controller {
       const res = await fetch(url, { headers: { Accept: "application/json" } })
       const data = await res.json()
       feedback.textContent = data.message
-      feedback.className = `text-xs mt-1 ${data.available ? "text-green-600" : "text-red-600"}`
+      feedback.className = `text-xs mt-1 ${data.available ? "text-green-700" : "text-red-700"}`
     } catch {
       feedback.textContent = ""
     }

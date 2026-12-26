@@ -23,86 +23,88 @@
       <div class="flex-1">
         <h2 class="section-title mb-5"><%= t('repos.new.section_general') %></h2>
 
-        <%# Repository name %>
-        <div>
-          <label class="form-label"><%= t('repos.new.name_label') %> <span class="text-red-500">*</span></label>
-          <%= f.text_field :name,
-                value: @repo.name,
-                placeholder: t('repos.new.name_placeholder'),
-                required: true,
-                autocomplete: 'off',
-                data: { action: 'input->new-repo#syncPath', 'new-repo-target': 'nameInput' },
-                class: "form-input #{@repo.errors[:name].any? ? 'form-input-error' : ''}" %>
-        </div>
-
-        <% if @repo.errors[:name].any? %>
-          <p class="form-error-msg mt-1"><%= @repo.errors[:name].first %></p>
-        <% end %>
-        <p class="text-xs text-gray-400 mt-1"><%= t('repos.new.name_hint') %></p>
-
-        <%# Owner / path row %>
-        <div class="flex items-end gap-2 mt-5 mb-1">
-          <%# Owner dropdown %>
-          <div class="w-52 flex-shrink-0">
-            <label class="form-label"><%= t('repos.new.owner') %></label>
-            <% trigger = capture do %>
-              <button type="button"
-                      data-action="click->dropdown#toggle"
-                      class="btn btn-md btn-glass justify-start gap-2 w-full">
-                <span data-new-repo-target="namespaceAvatar">
-                  <%= render 'shared/avatar', subject: (@selected_namespace&.team? ? @selected_namespace.team : current_user), size: :sm, extra_class: 'w-5 h-5' %>
-                </span>
-                <span class="min-w-0 truncate" data-new-repo-target="namespaceLabel" title="<%= @selected_namespace&.complete_path || current_user.username %>"><%= @selected_namespace&.complete_path || current_user.username %></span>
-                <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret ml-auto') %>
-              </button>
-            <% end %>
-            <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
-                  dir: '7:30',
-                  menu_class: 'left-0 w-56' } do %>
-              <%= render 'shared/namespace_dropdown_list',
-                           namespaces: @namespaces,
-                           mode: :button,
-                           item_action: 'click->new-repo#selectNamespace',
-                           avatar_size: :sm,
-                           selected_path: @selected_namespace&.complete_path %>
-            <% end %>
-            <%= f.hidden_field :namespace_path, value: @selected_namespace&.complete_path,
-                                               data: { 'new-repo-target': 'namespacePath' } %>
-          </div>
-
-          <span class="text-gray-400 text-xl mb-2">/</span>
-
-          <%# Repository path %>
-          <div class="flex-1">
-            <label class="form-label"><%= t('repos.new.path') %> <span class="text-red-500">*</span></label>
-            <%= f.text_field :path,
-                  value: @repo.path,
-                  placeholder: t('repos.new.path_placeholder'),
+        <div class="tinted-card">
+          <%# Repository name %>
+          <div>
+            <label class="form-label"><%= t('repos.new.name_label') %> <span class="text-red-500">*</span></label>
+            <%= f.text_field :name,
+                  value: @repo.name,
+                  placeholder: t('repos.new.name_placeholder'),
                   required: true,
                   autocomplete: 'off',
-                  data: { action: 'input->new-repo#markPathTouched input->new-repo#debouncedCheckPath', 'new-repo-target': 'pathInput' },
-                  class: "form-input #{@repo.errors[:path].any? ? 'form-input-error' : ''}" %>
+                  data: { action: 'input->new-repo#syncPath', 'new-repo-target': 'nameInput' },
+                  class: "form-input #{@repo.errors[:name].any? ? 'form-input-error' : ''}" %>
           </div>
-        </div>
 
-        <% if @repo.errors[:path].any? %>
-          <p class="form-error-msg mt-1"><%= @repo.errors[:path].first %></p>
-        <% end %>
-        <p class="text-xs mt-1" data-new-repo-target="pathFeedback"></p>
-        <p class="text-xs text-gray-400 mt-1"><%= t('repos.new.path_hint') %></p>
+          <% if @repo.errors[:name].any? %>
+            <p class="form-error-msg mt-1"><%= @repo.errors[:name].first %></p>
+          <% end %>
+          <p class="text-xs text-gray-600 mt-1"><%= t('repos.new.name_hint') %></p>
 
-        <%# Description %>
-        <div class="mt-5">
-          <label class="form-label"><%= t('repos.new.description') %></label>
-          <%= f.text_area :description,
-                rows: 2,
-                maxlength: 350,
-                placeholder: t('repos.new.description_placeholder'),
-                data: { action: 'input->new-repo#countDesc', 'new-repo-target': 'descInput' },
-                class: 'form-textarea' %>
-          <p class="text-xs text-gray-400 mt-1" data-new-repo-target="descCount">
-            <%= t('repos.new.description_count', count: @repo.description.to_s.length) %>
-          </p>
+          <%# Owner / path row %>
+          <div class="flex items-end gap-2 mt-5 mb-1">
+            <%# Owner dropdown %>
+            <div class="w-52 flex-shrink-0">
+              <label class="form-label"><%= t('repos.new.owner') %></label>
+              <% trigger = capture do %>
+                <button type="button"
+                        data-action="click->dropdown#toggle"
+                        class="btn btn-md btn-glass justify-start gap-2 w-full">
+                  <span data-new-repo-target="namespaceAvatar">
+                    <%= render 'shared/avatar', subject: (@selected_namespace&.team? ? @selected_namespace.team : current_user), size: :sm, extra_class: 'w-5 h-5' %>
+                  </span>
+                  <span class="min-w-0 truncate" data-new-repo-target="namespaceLabel" title="<%= @selected_namespace&.complete_path || current_user.username %>"><%= @selected_namespace&.complete_path || current_user.username %></span>
+                  <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret ml-auto') %>
+                </button>
+              <% end %>
+              <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                    dir: '7:30',
+                    menu_class: 'left-0 w-56' } do %>
+                <%= render 'shared/namespace_dropdown_list',
+                             namespaces: @namespaces,
+                             mode: :button,
+                             item_action: 'click->new-repo#selectNamespace',
+                             avatar_size: :sm,
+                             selected_path: @selected_namespace&.complete_path %>
+              <% end %>
+              <%= f.hidden_field :namespace_path, value: @selected_namespace&.complete_path,
+                                                 data: { 'new-repo-target': 'namespacePath' } %>
+            </div>
+
+            <span class="text-gray-600 text-xl mb-2">/</span>
+
+            <%# Repository path %>
+            <div class="flex-1">
+              <label class="form-label"><%= t('repos.new.path') %> <span class="text-red-500">*</span></label>
+              <%= f.text_field :path,
+                    value: @repo.path,
+                    placeholder: t('repos.new.path_placeholder'),
+                    required: true,
+                    autocomplete: 'off',
+                    data: { action: 'input->new-repo#markPathTouched input->new-repo#debouncedCheckPath', 'new-repo-target': 'pathInput' },
+                    class: "form-input #{@repo.errors[:path].any? ? 'form-input-error' : ''}" %>
+            </div>
+          </div>
+
+          <% if @repo.errors[:path].any? %>
+            <p class="form-error-msg mt-1"><%= @repo.errors[:path].first %></p>
+          <% end %>
+          <p class="text-xs mt-1" data-new-repo-target="pathFeedback"></p>
+          <p class="text-xs text-gray-600 mt-1"><%= t('repos.new.path_hint') %></p>
+
+          <%# Description %>
+          <div class="mt-5">
+            <label class="form-label"><%= t('repos.new.description') %></label>
+            <%= f.text_area :description,
+                  rows: 2,
+                  maxlength: 350,
+                  placeholder: t('repos.new.description_placeholder'),
+                  data: { action: 'input->new-repo#countDesc', 'new-repo-target': 'descInput' },
+                  class: 'form-textarea' %>
+            <p class="text-xs text-gray-600 mt-1" data-new-repo-target="descCount">
+              <%= t('repos.new.description_count', count: @repo.description.to_s.length) %>
+            </p>
+          </div>
         </div>
 
       </div>
@@ -115,7 +117,7 @@
         <h2 class="section-title mb-5"><%= t('repos.new.section_configuration') %></h2>
 
         <%# Visibility %>
-        <div class="flex items-center justify-between border border-(--app-panel-border) bg-(--app-header-hover-bg) rounded-lg px-4 py-3">
+        <div class="tinted-card flex items-center justify-between">
           <div>
             <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.visibility_label') %> <span class="text-red-500">*</span></p>
             <p class="text-xs text-gray-600 mt-0.5"><%= t('repos.new.visibility_hint') %></p>
@@ -162,7 +164,7 @@
         </div>
 
         <%# Add README toggle %>
-        <div class="flex items-center justify-between border border-(--app-panel-border) bg-(--app-header-hover-bg) rounded-lg px-4 py-3">
+        <div class="tinted-card flex items-center justify-between">
           <div>
             <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.add_readme') %></p>
             <p class="text-xs text-gray-600 mt-0.5"><%= t('repos.new.add_readme_hint') %></p>
@@ -174,7 +176,7 @@
         </div>
 
         <%# Add .gitignore %>
-        <div class="flex items-center justify-between border border-(--app-panel-border) bg-(--app-header-hover-bg) rounded-lg px-4 py-3">
+        <div class="tinted-card flex items-center justify-between">
           <div>
             <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.add_gitignore') %></p>
             <p class="text-xs text-gray-600 mt-0.5"><%= t('repos.new.add_gitignore_hint') %></p>
