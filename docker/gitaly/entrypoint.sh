@@ -37,4 +37,14 @@ if [ -n "${GITALY_BACKUP_URL:-}" ]; then
   printf '\n[backup]\ngo_cloud_url = "%s"\nlayout = "%s"\n' \
     "$GITALY_BACKUP_URL" "${GITALY_BACKUP_LAYOUT:-pointer}" >> /opt/gitskiff/gitaly/gitaly.toml
 fi
+# The daily repository maintenance starts at 12:00 UTC by default;
+# GITALY_MAINTENANCE_START_HOUR (0-23, UTC) moves it outside working hours.
+if [ -n "${GITALY_MAINTENANCE_START_HOUR:-}" ]; then
+  case "$GITALY_MAINTENANCE_START_HOUR" in
+    [0-9] | 1[0-9] | 2[0-3]) ;;
+    *) echo "GITALY_MAINTENANCE_START_HOUR must be an hour from 0 to 23" >&2; exit 1 ;;
+  esac
+  printf '\n[daily_maintenance]\nstart_hour = %s\nstart_minute = 0\nduration = "10m"\nstorages = ["%s"]\n' \
+    "$GITALY_MAINTENANCE_START_HOUR" "$GITALY_STORAGE_NAME" >> /opt/gitskiff/gitaly/gitaly.toml
+fi
 exec /opt/gitskiff/gitaly/bin/gitaly /opt/gitskiff/gitaly/gitaly.toml

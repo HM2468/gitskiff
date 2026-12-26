@@ -154,6 +154,7 @@ run() {
         -e GITALY_STORAGE_NAME="$storage_name" -e GITALY_STORAGE_PATH="$repos" \
         -e GITSKIFF_RAILS_URL="$rails_url" \
         -e GITALY_BACKUP_URL="$backup_url" \
+        -e GITALY_MAINTENANCE_START_HOUR="${GITALY_MAINTENANCE_START_HOUR:-}" \
         -e AWS_ACCESS_KEY_ID="${MINIO_ACCESS_KEY:-}" -e AWS_SECRET_ACCESS_KEY="${MINIO_SECRET_KEY:-}" \
         "$(image_of gitaly)" ;;
     git-gate)

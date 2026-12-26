@@ -88,6 +88,8 @@ class ComposeConfigurationTest < Minitest::Test
     services = config('prod').fetch('services')
     assert_equal APPLICATIONS.sort, services.keys.sort
     assert_equal 'db.example.com', services.dig('rails', 'environment', 'DB_HOST')
+    assert_equal 'Asia/Shanghai', services.dig('rails', 'environment', 'GITSKIFF_CRON_TIME_ZONE')
+    assert_equal '18', services.dig('gitaly-1', 'environment', 'GITALY_MAINTENANCE_START_HOUR')
     assert_equal 'smtp.example.com', services.dig('rails', 'environment', 'SMTP_ADDRESS')
     assert_equal 'git.example.com', services.dig('mcp', 'environment', 'GITSKIFF_HOST')
     assert_equal '2222', services.dig('rails', 'environment', 'GITSKIFF_SSH_PORT')

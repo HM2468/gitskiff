@@ -1,3 +1,6 @@
+# Times of day are local to GITSKIFF_CRON_TIME_ZONE (Gitskiff::CronTimeZone
+# appends it to each expression); write them without a zone here.
+#
 # Every entry below schedules an ActiveJob (ApplicationJob) subclass and
 # MUST declare `active_job: true`. sidekiq-cron stores the flag verbatim and
 # only re-detects the job type while the class loads; if a boot happens

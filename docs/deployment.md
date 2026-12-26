@@ -224,6 +224,23 @@ customer-managed by default; optional containers require `compose.infra.yml`.
   host directory (`${DATA_DIR}/gate-keys` in compose) and share the same keys
   across git-gate replicas, or clients see a host key change.
 
+## Maintenance schedule
+
+Times are stored and shown in UTC whatever the host's zone, but background
+maintenance should run while your users are away. Set both under
+`x-config.schedule` in `config.yml`:
+
+- `cron_time_zone` (`GITSKIFF_CRON_TIME_ZONE`): the IANA zone the daily and
+  weekly jobs are scheduled in (cleanups from 03:00), and the default zone of
+  the repository backup window. Unset means UTC; a misspelled name stops
+  Rails at boot. Setting `TZ` on the image does nothing: Rails always runs in
+  UTC.
+- `gitaly_maintenance_start_hour` (`GITALY_MAINTENANCE_START_HOUR`): the
+  hour, **in UTC**, of gitaly's daily repository maintenance. Unset means
+  12:00 UTC. Set it on every gitaly service.
+
+Restart the containers after a change.
+
 ## Scaling gitaly
 
 Gitaly is stateful: each node owns the repositories on its own disk. Extra
@@ -250,7 +267,8 @@ against: [repository_ha.md](repository_ha.md).
   `repository_backup.url` / `access_key` in `config.yml` and
   `GITALY_BACKUP_SECRET_KEY` in `.env` to a bucket on another machine or
   cloud storage, then switch on *Admin > System settings > Repository backup*
-  and set its `time_zone` to the server's local zone. Backups run only in the
+  and check its `time_zone` (defaults to the [maintenance
+  schedule](#maintenance-schedule)'s). Backups run only in the
   nightly window (01:00–06:00 local time by default) and only for
   repositories pushed to since their last backup: the full-backup day
   (Sunday) takes full backups and keeps only that chain, the other days take

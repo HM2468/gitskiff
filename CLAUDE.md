@@ -374,6 +374,7 @@ Page containers globally use Tailwind's `max-w-7xl` for their maximum width. Do 
 - Day-boundary logic (today / this week / per-day or per-week grouping) uses `viewer_time_zone` (browser zone from the `tz` cookie, UTC fallback), not `Time.zone`.
 - Calendar dates — ticket date / datetime fields (date-only pickers) and sprint start / end — are never converted between zones: ticket fields store the day at its UTC midnight (compare with `LocalDay.day_range`), read them with `.to_date`.
 - No browser (mail, notifications, exports): show UTC and label it.
+- When background jobs run is the one local-time setting: `GITSKIFF_CRON_TIME_ZONE` (`Gitskiff::CronTimeZone`) is appended to the `config/sidekiq_cron.yml` expressions and defaults the backup window's zone. Nothing else reads it — `config.time_zone` and `ENV['TZ']` stay UTC.
 
 ### 15. Color themes — chrome and button colors come from tokens only
 

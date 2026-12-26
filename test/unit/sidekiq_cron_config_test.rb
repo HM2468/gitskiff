@@ -30,4 +30,29 @@ class SidekiqCronConfigTest < ActiveSupport::TestCase
              'instead of pushing a raw payload that dies on jid= and retries for days'
     end
   end
+
+  test 'the schedule runs in GITSKIFF_CRON_TIME_ZONE, UTC when unset' do
+    schedule = { 'nightly' => { 'cron' => '0 3 * * *', 'class' => 'X' } }
+    after = Time.utc(2026, 12, 26, 12)
+    next_run = lambda do |zone|
+      with_cron_time_zone(zone) do
+        cron = Gitskiff::CronTimeZone.apply(schedule).dig('nightly', 'cron')
+        Fugit.do_parse_cronish(cron).next_time(after).to_t.utc
+      end
+    end
+
+    assert_equal Time.utc(2026, 12, 26, 19), next_run.call('Asia/Shanghai')
+    assert_equal Time.utc(2026, 12, 27, 3), next_run.call(nil)
+    assert_raises(TZInfo::InvalidTimezoneIdentifier) { next_run.call('Asia/Shangai') }
+  end
+
+  private
+
+  def with_cron_time_zone(zone)
+    previous = ENV[Gitskiff::CronTimeZone::ENV_KEY]
+    ENV[Gitskiff::CronTimeZone::ENV_KEY] = zone
+    yield
+  ensure
+    ENV[Gitskiff::CronTimeZone::ENV_KEY] = previous
+  end
 end

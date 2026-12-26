@@ -45,6 +45,7 @@ services:
       DB_NAME: gitskiff_dev
       GITSKIFF_SSH_PORT: "2222"
       DB_POOL: "10"
+      GITSKIFF_CRON_TIME_ZONE: ${GITSKIFF_CRON_TIME_ZONE:-UTC}
       MINIO_ENDPOINT: http://storage.gitskiff.test:9000
       MINIO_ACCESS_KEY: minioadmin
       MINIO_SECRET_KEY: ${S3_SECRET_KEY:-gitskiff-dev-storage}

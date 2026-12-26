@@ -16,6 +16,8 @@ require 'gitskiff/active_model'
 # which runs before lib/ can be autoloaded
 require 'gitskiff/middleware/request_store'
 require 'gitskiff/middleware/request_context'
+# Read by config/initializers/3_sidekiq.rb, for the same reason
+require 'gitskiff/cron_time_zone'
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -34,6 +36,8 @@ module Gitskiff
       # Zeitwerk cannot autoload them. Both are required explicitly above.
       Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/string.rb'))
       Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/active_model.rb'))
+      # Required above: an initializer must not autoload a reloadable constant
+      Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/cron_time_zone.rb'))
 
       # Teach Zeitwerk the acronyms and directory-to-constant mappings.
       # ip.rb => IP, gitskiff_html.rb => GitskiffHTML (lib/rouge/formatters, code

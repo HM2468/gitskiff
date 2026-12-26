@@ -58,11 +58,13 @@ Sidekiq.configure_client do |config|
 end
 
 schedule_file = Rails.root.join('config/sidekiq_cron.yml')
+# A misspelled zone stops every process at boot, not just the scheduler
+Gitskiff::CronTimeZone.name
 
 Sidekiq.configure_server do |config|
   config.on(:startup) do
     if schedule_file.exist?
-      Sidekiq::Cron::Job.load_from_hash(YAML.load_file(schedule_file))
+      Sidekiq::Cron::Job.load_from_hash(Gitskiff::CronTimeZone.apply(YAML.load_file(schedule_file)))
     end
   end
 end
