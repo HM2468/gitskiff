@@ -1381,8 +1381,7 @@ en:
     load: Diagram resources could not be loaded. Source is shown below.
     reset: Fit to view
     source: View source
-    unsupported: External resources and custom diagram styles are disabled. Source
-      is shown below.
+    unsupported: Diagrams cannot load external resources. Source is shown below.
     zoom_in: Zoom in
     zoom_out: Zoom out
   markdown_editor:

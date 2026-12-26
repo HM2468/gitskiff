@@ -98,6 +98,7 @@ in API v2), `T` = a team.
 | Compare refs | `R/compare/*`, `R/diffs/*` | `compareRepoRefs` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/code_pages_test.rb` (Web compare and diff endpoints) | ✅ |
 | Insights: traffic, contributors, activity, languages | `R/insights/*` | — | `test/integration/repos/insights_test.rb` | ✅ |
 | Markdown rendering, sanitizing, code highlighting | everywhere | — | `test/lib/markdown/sanitizer_test.rb`, `test/integration/team_tickets_show_test.rb` | ✅ |
+| Mermaid diagrams in Markdown ([mermaid_rendering.md](mermaid_rendering.md)): drawn in the browser, styles included, external resources refused | Markdown bodies | — | `test/unit/markdown_rendering_test.rb`, `test/unit/mermaid_source_test.rb` | ✅ |
 
 ## 6. Branches, tags and releases
 

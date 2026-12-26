@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { diagramTheme, renderDiagram, validateSource, MAX_DIAGRAMS } from "lib/mermaid_renderer"
+import { diagramTheme, renderDiagram, prepareSource, MAX_DIAGRAMS } from "lib/mermaid_renderer"
 import { attachDiagramViewport } from "lib/diagram_viewport"
 
 const SELECTOR = ".prose pre.markdown-mermaid-source"
@@ -62,7 +62,7 @@ export default class extends Controller {
       const record = { source: pre.textContent, state: "waiting" }
       this.records.set(pre, record)
       try {
-        validateSource(record.source)
+        prepareSource(record.source)
         if (this.records.size > MAX_DIAGRAMS) throw { reason: "limit" }
         this.intersection.observe(pre)
         this.resize.observe(pre)

@@ -77,14 +77,19 @@ source again without retaining generated SVG in the snapshot.
 - Mermaid initializes with `securityLevel: strict`, `htmlLabels: false`,
   `startOnLoad: false` and suppressed error diagrams. Application typography
   supplies the font family. No user callbacks are bound.
-- Per-diagram configuration directives and Mermaid YAML front matter are
-  rejected. This does not change repository Markdown front-matter handling.
-- This first version also rejects resource URLs, image/icon input, custom
-  `classDef`, `style` and `linkStyle` declarations, CSS URLs/imports and
-  backslash escapes. Such blocks remain visible as source with an explanation.
-  This conservative restriction is intentional: Mermaid temporarily mounts
-  markup for layout measurement, so cleaning only the final SVG would not
-  prevent earlier resource requests. Ordinary `<br/>` labels remain supported.
+- Mermaid YAML front matter and `%%{…}%%` directives are removed before
+  rendering (a front matter `title` goes with it): the diagram renders with
+  the application's settings. This does not change repository Markdown
+  front-matter handling.
+- `classDef`, `style`, `linkStyle`, `:::` and URL-like label text render.
+  Only what could make the browser fetch a resource is refused, before
+  Mermaid mounts anything: CSS `url()` / `image-set()` / `@import`, HTML and
+  Markdown images, image / icon node shapes, C4 sprites and sequence actor
+  `properties`. Style statements additionally refuse escapes, braces, `@`,
+  `<` and `//`. Ordinary `<br/>` labels remain supported.
+- `prepareSource` is the one filter; `test/unit/mermaid_source_test.rb` runs
+  it under Node. A diagram that is wrongly refused gets a case there.
+- The SVG stylesheet keeps `!important`, which `classDef` colors depend on.
 - Generated SVG cannot retain links, images, foreignObject, scripts, event
   handlers or animation tags. CSS declarations use a presentation-property
   allowlist; stylesheet selectors must belong to the generated SVG ID.

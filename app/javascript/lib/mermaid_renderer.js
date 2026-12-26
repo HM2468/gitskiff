@@ -14,19 +14,39 @@ export class DiagramError extends Error {
   constructor(reason) { super(reason); this.reason = reason }
 }
 
-export function validateSource(source) {
+// Mermaid mounts its markup to measure it, so whatever could make the browser
+// fetch a resource is refused before rendering; cleaning the final SVG would be
+// too late. Text that merely looks like a URL is only drawn, and is allowed.
+const RESOURCE_SYNTAX = new RegExp([
+  String.raw`url\(`, String.raw`@import`, String.raw`image-set\(`,
+  String.raw`<\s*(?:img|image|iframe|script|style|link|object|embed|video|audio|source|picture|input|svg)\b`,
+  String.raw`!\[`, // Markdown image in a label
+  String.raw`@\{[^}]*\b(?:img|icon)\s*:`, // image and icon node shapes
+  String.raw`\$sprite`, // C4 image
+  String.raw`(?:^|[;\n])\s*(?:properties|details)\b`, // sequence actor images
+].join("|"), "i")
+
+// Statements whose text becomes CSS. CSS can hide a fetch behind escapes or
+// break out of its rule, so these are held to plain declarations.
+const STYLE_STATEMENT = /(?:^|[;\n])[ \t]*(?:classDef|linkStyle|style|UpdateElementStyle|UpdateRelStyle|UpdateLayoutConfig)\b[^\n]*/gi
+const UNSAFE_IN_STYLE = /[\\{}<@]|\/\/|(?:image|src|expression)\s*\(/i
+
+// Front matter and %%{...}%% directives configure Mermaid itself. They are
+// dropped, not refused: the diagram renders with the application's settings.
+const FRONT_MATTER = /^\s*---[ \t]*\r?\n[\s\S]*?\r?\n[ \t]*---[ \t]*(?:\r?\n|$)/
+const DIRECTIVE = /%%\s*\{[\s\S]*?\}\s*%%/g
+
+// The source to hand to Mermaid, or a DiagramError saying why not
+export function prepareSource(source) {
   if (new TextEncoder().encode(source).length > MAX_SOURCE_BYTES) throw new DiagramError("limit")
-  if (!source.trim()) throw new DiagramError("invalid")
-  // Mermaid permits directives inside comments and YAML configuration up front.
-  if (/%%\s*\{/.test(source) || /^\s*(?:\uFEFF)?---(?:\r?\n|$)/.test(source)) {
-    throw new DiagramError("configuration")
-  }
-  // Reject resource-bearing and custom CSS syntax before Mermaid measures its
-  // temporary SVG. Cleaning only the final SVG would be too late to stop fetches.
-  // CSS functions require an adjacent parenthesis. Labels can say "URL (signed)".
-  if (/(?:https?|ftp|data|javascript|file|blob):|\/\/|url\(|@import|<\s*(?:img|image|iframe|script|style)\b|\b(?:img|icon)\s*:|\\|(?:^|[;\n])\s*(?:classDef|linkStyle|style)\b/i.test(source)) {
+  const prepared = source.replace(/^\uFEFF/, "").replace(FRONT_MATTER, "").replace(DIRECTIVE, "")
+  if (!prepared.trim()) throw new DiagramError("invalid")
+  if (/%%\s*\{/.test(prepared)) throw new DiagramError("configuration")
+  const styles = prepared.match(STYLE_STATEMENT) || []
+  if (RESOURCE_SYNTAX.test(prepared) || styles.some(statement => UNSAFE_IN_STYLE.test(statement))) {
     throw new DiagramError("unsupported")
   }
+  return prepared
 }
 
 async function loadDependencies() {
@@ -61,7 +81,9 @@ function cleanDeclarations(style) {
   const clean = []
   for (const property of style) {
     const value = style.getPropertyValue(property)
-    if (STYLE_PROPERTIES.has(property) && safeValue(value)) clean.push(`${property}:${value}`)
+    // classDef colors are !important rules: without it the theme's win
+    const priority = style.getPropertyPriority(property) ? " !important" : ""
+    if (STYLE_PROPERTIES.has(property) && safeValue(value)) clean.push(`${property}:${value}${priority}`)
   }
   return clean.join(";")
 }
@@ -87,7 +109,7 @@ export function sanitizeSVG(svg, id, DOMPurify) {
     sheet.replaceSync(style.textContent)
     style.textContent = [...sheet.cssRules].filter(rule =>
       rule.type === CSSRule.STYLE_RULE && rule.selectorText.split(",").every(selector =>
-        new RegExp(`^#${id}(?:[\\s.:>+~\\[#]|$)`).test(selector.trim()) && !/[\\<>]/.test(selector)
+        new RegExp(`^#${id}(?:[\\s.:>+~\\[#]|$)`).test(selector.trim()) && !/[\\<]/.test(selector)
       )
     ).map(rule => `${rule.selectorText}{${cleanDeclarations(rule.style)}}`).join("\n")
   }
@@ -126,7 +148,7 @@ async function sequenceSource(mermaid, source) {
 
 export function renderDiagram(source, isCurrent) {
   const task = queue.then(async () => {
-    validateSource(source)
+    const prepared = prepareSource(source)
     if (!isCurrent()) return null
     const { mermaid, DOMPurify } = await loadDependencies()
     if (!isCurrent()) return null
@@ -151,7 +173,7 @@ export function renderDiagram(source, isCurrent) {
     staging.setAttribute("aria-hidden", "true")
     document.body.append(staging)
     try {
-      const renderSource = await sequenceSource(mermaid, source)
+      const renderSource = await sequenceSource(mermaid, prepared)
       if (!isCurrent()) return null
       const { svg } = await mermaid.render(id, renderSource, staging)
       if (!isCurrent()) return null

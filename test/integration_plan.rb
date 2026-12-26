@@ -221,6 +221,7 @@ module IntegrationPlan
           unit/ticket_vocabulary_test.rb
           unit/view_comment_test.rb
           unit/markdown_rendering_test.rb
+          unit/mermaid_source_test.rb
           unit/regex_test.rb
           unit/time_helper_test.rb
           unit/local_day_test.rb
