@@ -118,11 +118,13 @@
   --dropdown-border: #b8c5d4;
   --dropdown-shadow: 0 16px 40px -12px rgb(15 23 42 / 0.28),
                      0 4px 12px -4px rgb(15 23 42 / 0.14);
-  --dropdown-hover: #f0f7ff;
+  /* The hovered row wears the theme's hue: the header's hover wash, lifted
+     toward white so the link ink keeps >= 4.5:1 on it in every theme */
+  --dropdown-hover: color-mix(in srgb, var(--app-header-hover-bg) 75%, white);
   --dropdown-selected: var(--app-tab-selected-bg);
   --dropdown-fg: var(--color-gray-700);
   --dropdown-fg-muted: var(--color-gray-400);
-  --dropdown-hover-fg: var(--color-primary);
+  --dropdown-hover-fg: var(--app-header-link-hover);
   --dropdown-selected-fg: var(--app-tab-selected-fg);
   --dropdown-divider: var(--color-gray-100);
   --dropdown-indicator: var(--dropdown-selected-fg);
