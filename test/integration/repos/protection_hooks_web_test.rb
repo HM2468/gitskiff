@@ -120,15 +120,14 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
     post "#{base}/branch_protection", params: { branch_protection_policy: policy_params(prefix) }
     policy = repo.branch_protection_policies.find_by!(name: "itest #{prefix}")
 
-    handed = []
-    stub_singleton_method(Repo::SyncBranchProtectionJob, :perform_later) { |repo_id| handed << repo_id }
+    handed = capture_enqueues(Repo::SyncBranchProtectionJob)
     stub_singleton_method(BranchProtectionPolicy, :sync_open_pull_requests) { |_repo| raise IOError, 'sync down' }
     patch "#{base}/branch_protection/#{policy.id}/state", params: { state: 'disabled' }
 
     assert_redirected_to "#{base}/branch_protection"
     assert_predicate policy.reload, :state_disabled?
     assert_equal 'none', state_of("#{prefix}/1.0"), 'the branch rows were synced before the failure'
-    assert_equal [ repo.id ], handed
+    assert_equal [ [ repo.id ] ], handed
   ensure
     restore_singleton_method(BranchProtectionPolicy, :sync_open_pull_requests)
     restore_singleton_method(Repo::SyncBranchProtectionJob, :perform_later)

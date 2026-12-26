@@ -13,7 +13,8 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     # repo.release_created through the EventBus.
     stub_gitaly
     stub_event_class
-    stub_workers
+    # What the cases hand to Release::ArchiveJob, in place of a queue
+    @archived = capture_enqueues(Release::ArchiveJob)
     stub_minio_available
   end
 
@@ -37,10 +38,6 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     @repo.repository.define_singleton_method(:add_tag)      { |*_| fake_tag }
     @repo.repository.define_singleton_method(:branch_names) { [] }
     @repo.repository.define_singleton_method(:tag_names)    { [] }
-  end
-
-  def stub_workers
-    Release::ArchiveJob.define_singleton_method(:perform_later) { |*_| nil }
   end
 
   def stub_minio_available
@@ -205,22 +202,17 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   # ---------------------------------------------------------------------------
 
   test 'enqueues Release::ArchiveJob with correct release id when MinIO is available' do
-    enqueued_id = nil
-    Release::ArchiveJob.define_singleton_method(:perform_later) { |id| enqueued_id = id }
-
     result = create_service.call
 
-    assert_equal result.payload[:release].id, enqueued_id
+    assert_equal [ [ result.payload[:release].id ] ], @archived
   end
 
   test 'does not enqueue Release::ArchiveJob when MinIO is unavailable' do
-    enqueued = false
-    Release::ArchiveJob.define_singleton_method(:perform_later) { |*_| enqueued = true }
     stub_minio_unavailable
 
     create_service.call
 
-    assert_not enqueued
+    assert_empty @archived
   end
 
   # ---------------------------------------------------------------------------

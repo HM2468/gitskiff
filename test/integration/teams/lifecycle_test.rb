@@ -164,12 +164,14 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_empty_team_can_be_deleted_from_the_danger_zone
-    # The async after-create job would add a sample KB document, which is a
-    # real deletion blocker. Hold that job for this empty-team lifecycle case.
-    stub_singleton_method(Team::ManageJob, :perform_later) { |_action, *_args| nil }
+    # The after-create job would add a sample KB document, which is a real
+    # deletion blocker. Hold that job for this empty-team lifecycle case:
+    # what the route hands to it is recorded instead of run.
+    handed = capture_enqueues(Team::ManageJob)
     team = create_team_via_web
     restore_singleton_method(Team::ManageJob, :perform_later)
 
+    assert_equal [ [ 'after_create_team', team.id ] ], handed
     assert_empty Teams::DestroyService.blockers(team)
     delete "/#{team.path}/settings/danger_zone", params: { confirm_name: team.path }
 
