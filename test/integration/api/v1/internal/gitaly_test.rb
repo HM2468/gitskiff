@@ -218,10 +218,8 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
   end
 
   test 'post_receive persists full changes and enqueues one standard job' do
-    adapter = ActiveJob::Base.queue_adapter
-    push_adapter = Git::PostReceiveJob.queue_adapter
-    ActiveJob::Base.queue_adapter = :test
-    Git::PostReceiveJob.queue_adapter = ActiveJob::Base.queue_adapter
+    # What the endpoint hands to Git::PostReceiveJob, in place of a queue
+    handed = capture_enqueues(Git::PostReceiveJob)
     receipt = GitPushReceipt.create!(push_id: SecureRandom.uuid, gl_repository: repo.gl_repository)
     signed_post '/api/v1/internal/post_receive', {
       push_id: receipt.push_id,
@@ -235,10 +233,9 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
     assert_equal true, body['reference_counter_decreased']
     assert_equal [], body['messages']
     assert_equal 1, receipt.reload.updates.size
-    assert_equal 1, ActiveJob::Base.queue_adapter.enqueued_jobs.count { |job| job[:job] == Git::PostReceiveJob }
+    assert_equal [ [ receipt.id ] ], handed
   ensure
-    Git::PostReceiveJob.queue_adapter = push_adapter
-    ActiveJob::Base.queue_adapter = adapter
+    restore_singleton_method(Git::PostReceiveJob, :perform_later)
   end
 
   test 'post_receive returns 503 and retains changes when enqueue fails' do

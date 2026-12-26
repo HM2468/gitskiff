@@ -14,12 +14,11 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
     rescue Errno::ECONNREFUSED
       skip 'integration Gitaly is not running'
     end
-    @adapter = ActiveJob::Base.queue_adapter
-    @push_adapter = Git::PostReceiveJob.queue_adapter
-    ActiveJob::Base.queue_adapter = :test
-    Git::PostReceiveJob.queue_adapter = ActiveJob::Base.queue_adapter
     IntegrationTests::RailsServer.ensure_running!
     setup_release_test_context
+    # What the hook callbacks hand to Git::PostReceiveJob, in place of a
+    # queue: the callback must return before the case runs the receipt
+    @handed = capture_enqueues(Git::PostReceiveJob)
     @bare = File.join(Settings.gitskiff.repos_path, "#{@repo.disk_path}.git")
     FileUtils.mkdir_p(@bare)
     git('init', '--bare', '--initial-branch=main', @bare)
@@ -30,8 +29,7 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
   end
 
   teardown do
-    Git::PostReceiveJob.queue_adapter = @push_adapter if @push_adapter
-    ActiveJob::Base.queue_adapter = @adapter if @adapter
+    restore_singleton_method(Git::PostReceiveJob, :perform_later)
     teardown_release_test_context if @user
   end
 
@@ -202,7 +200,7 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
     assert_includes receipt.baseline_oids, @oid
     assert_equal ['refs/heads/from-web'], receipt.updates.map { |u| u['ref'] }
     # Other lanes' web writes reach the same Rails server, so count this receipt's job only
-    assert_equal 1, ActiveJob::Base.queue_adapter.enqueued_jobs.count { |j| j[:job] == Git::PostReceiveJob && j[:args] == [ receipt.id ] }
+    assert_equal 1, @handed.count { |args| args == [ receipt.id ] }
     2.times { Git::PostReceiveJob.perform_now(receipt.id) }
     events = Event.where(repo: @repo, action: Event::PUSHED)
     assert_equal 1, events.count

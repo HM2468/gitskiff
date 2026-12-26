@@ -18,14 +18,12 @@ class RepoBackupIntegrationTest < ActiveSupport::TestCase
       skip 'integration Gitaly is not running'
     end
     require_cratos_redis!
-    @adapter = ActiveJob::Base.queue_adapter
-    @push_adapter = Git::PostReceiveJob.queue_adapter
-    ActiveJob::Base.queue_adapter = :test
-    Git::PostReceiveJob.queue_adapter = ActiveJob::Base.queue_adapter
     # Web writes leave receipts only while the in-process Rails app answers
-    # the hooks' callbacks
+    # the hooks' callbacks; what they hand to Git::PostReceiveJob is recorded
+    # in place of a queue and drain_push_events runs the receipts by hand
     IntegrationTests::RailsServer.ensure_running!
     setup_release_test_context
+    capture_enqueues(Git::PostReceiveJob)
     @repos = []
     # Sunday 2026-12-27 and the Monday after, 02:00 UTC
     @sunday = ActiveSupport::TimeZone['UTC'].local(2026, 12, 27, 2)
@@ -35,8 +33,7 @@ class RepoBackupIntegrationTest < ActiveSupport::TestCase
   end
 
   teardown do
-    Git::PostReceiveJob.queue_adapter = @push_adapter if @push_adapter
-    ActiveJob::Base.queue_adapter = @adapter if @adapter
+    restore_singleton_method(Git::PostReceiveJob, :perform_later)
     RepoBackup.where(repo_id: @repos.map(&:id)).delete_all if @user
     Repo.where(id: @repos.map(&:id)).delete_all if @user
     teardown_release_test_context if @user
