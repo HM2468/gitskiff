@@ -18,7 +18,6 @@ module UiIconsHelper
     insights:      'ri-bar-chart-line',
     traffic:       'ri-line-chart-line',
     branch:        'ri-git-branch-line',
-    compare:       'ri-contrast-fill',
     commit:        'ri-git-commit-line',
     repo_commits:  'ri-git-repository-commits-line',
     tag:           'ri-price-tag-3-line',
@@ -222,7 +221,15 @@ module UiIconsHelper
     end
   end
 
+  # Keys drawn from our own SVG file instead of the icon font
+  SVG_ASSET_ICONS = { compare: 'icons/compare.svg' }.freeze
+
   def remix_icon(key, extra_class: '', **html_attrs)
+    # 1em: sized and colored by the surrounding text, like a font glyph
+    if (asset = SVG_ASSET_ICONS[key.to_sym])
+      return inline_svg_asset(asset, size: '1em', extra_class:, **html_attrs)
+    end
+
     icon_class = REMIX_ICONS.fetch(key.to_sym, key.to_s)
     classes = [ icon_class, extra_class ].reject(&:blank?).join(' ')
     content_tag(:i, '', class: classes, **html_attrs)
