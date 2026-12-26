@@ -10,12 +10,12 @@
   </div>
 
   <%# Card %>
-  <div style="background: #fff; border-radius: 1.5rem; padding: 2rem 2.5rem 2.5rem;">
+  <div class="auth-card">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.75rem;">
       <h1 class="auth-title" style="margin: 0;">
         <%= t(".title") %>
       </h1>
-      <p class="text-sm" style="color: #6b7280; margin: 0; text-align: right; line-height: 1.6;">
+      <p class="text-sm" style="color: var(--color-gray-600); margin: 0; text-align: right; line-height: 1.6;">
         <%= t(".have_account") %><br>
         <%= link_to t(".sign_in_link"), new_user_session_path, style: "color: #111; font-weight: 700; text-decoration: underline;" %>
       </p>
@@ -59,9 +59,9 @@
 
       <%= f.submit t(".submit"), class: 'btn btn-primary btn-lg w-full mb-4' %>
 
-      <p class="text-xs" style="color: #9ca3af; text-align: center; margin: 0;">
+      <p class="text-xs" style="color: var(--color-gray-600); text-align: center; margin: 0;">
         <%= t(".terms_prefix") %>
-        <%= link_to t(".terms_link"), "#", style: "color: #9ca3af; text-decoration: underline;" %>.
+        <%= link_to t(".terms_link"), "#", style: "color: var(--color-gray-600); text-decoration: underline;" %>.
       </p>
     <% end %>
   </div>

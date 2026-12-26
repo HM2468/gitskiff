@@ -90,6 +90,7 @@
   .glass-card,
   .btn-glass,
   :where(.ticket-details) .form-input:where(:not(.dropdown-menu *)),
+  :where(.auth-card) .form-input,
   .sprint-card {
     --glass-bg: rgb(255 255 255 / 0.55);
     --glass-top-edge: rgb(255 255 255 / 0.9);

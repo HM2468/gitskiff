@@ -202,6 +202,17 @@
     --input-hover-bg: #ffffff;
   }
 
+  /*  The card of the sign-in, sign-up and password pages, on the theme's
+      deeper tint. Its fields wear the frosted glass (shared.css) and turn
+      brighter, not deeper, under the pointer */
+  .auth-card {
+    border: 1px solid var(--app-panel-border);
+    border-radius: 1.5rem;
+    padding: 2rem 2.5rem 2.5rem;
+    background-color: var(--app-header-hover-bg);
+    --input-hover-bg: rgb(255 255 255 / 0.8);
+  }
+
   /*  On/off switch (shared/_switch and inline toggles): a visually hidden
       `peer sr-only` checkbox followed by <span class="switch-track">. Size
       and knob travel are fixed here; the "on" color is the theme's

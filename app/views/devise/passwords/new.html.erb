@@ -10,11 +10,11 @@
   </div>
 
   <%# Card %>
-  <div style="background: #fff; border-radius: 1.5rem; padding: 2rem 2.5rem 2.5rem;">
+  <div class="auth-card">
     <h1 class="auth-title" style="margin: 0 0 0.375rem;">
       <%= t(".title") %>
     </h1>
-    <p class="text-sm" style="color: #6b7280; margin: 0 0 1.75rem;">
+    <p class="text-sm" style="color: var(--color-gray-600); margin: 0 0 1.75rem;">
       <%= t(".subtitle") %>
     </p>
 
@@ -32,7 +32,7 @@
 
       <%= f.submit t(".submit"), class: 'btn btn-primary btn-lg w-full mb-4' %>
 
-      <%= link_to t(".back_to_sign_in"), new_user_session_path, class: "text-sm", style: "display: block; text-align: center; color: #6b7280; text-decoration: none;" %>
+      <%= link_to t(".back_to_sign_in"), new_user_session_path, class: "text-sm", style: "display: block; text-align: center; color: var(--color-gray-600); text-decoration: none;" %>
     <% end %>
   </div>
 </div>
