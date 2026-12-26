@@ -330,19 +330,25 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
   # block; raising the setting renders the same file at once.
   def test_too_large_diff_names_the_patch_limit_and_follows_the_setting
     branch = 'large-diff'
-    content = (1..12_000).map { |i| "generated line #{i}\n" }.join
+    # Few long lines: over the patch limit, yet small enough rendered to stay
+    # under the preview's response budget (DiffPreview::RESPONSE_BYTES)
+    content = (1..500).map { |i| "generated line #{i} #{'x' * 500}\n" }.join
     assert_operator content.bytesize, :>, GitObject::Diff::DEFAULT_MAX_PATCH_BYTES
     assert_operator content.bytesize, :<, GitObject::Diff::MAX_PATCH_BYTES_UPPER_BOUND
     IntegrationTests::Fixtures.commit(repo, branch:, user: administrator, message: 'itest: add large file',
                                             files: [ { method: 'add', path: 'large.txt', content: } ])
     sign_in bob
+    patch_of_large = lambda do
+      get "#{base}/diffs/compare_diffs", params: { from: main, to: branch, path: 'large.txt' }
+      assert_response :success
+      response.parsed_body['html']
+    end
 
-    get "#{base}/compare/#{main}...#{branch}"
-    assert_response :success
-    assert_includes response.body, '200 KB'
-    assert_includes response.body, 'max_patch_bytes'
-    assert_includes response.body, I18n.t('repos.commits.show.view_file')
-    refute_includes response.body, 'generated line 1', 'no patch body is rendered'
+    html = patch_of_large.call
+    assert_includes html, '200 KB'
+    assert_includes html, 'max_patch_bytes'
+    assert_includes html, I18n.t('repos.commits.show.view_file')
+    refute_includes html, 'generated line 1', 'no patch body is rendered'
 
     get "#{base}/commit/#{head_commit(branch).id}"
     assert_response :success
@@ -356,10 +362,9 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
       setting.value = { 'max_patch_bytes' => GitObject::Diff::MAX_PATCH_BYTES_UPPER_BOUND }
       setting.save!(validate: false)
       SystemSetting.reset_cache
-      get "#{base}/compare/#{main}...#{branch}"
-      assert_response :success
-      assert_includes response.body, 'generated line 1', 'a raised limit applies without a restart'
-      refute_includes response.body, 'max_patch_bytes'
+      html = patch_of_large.call
+      assert_includes html, 'generated line 1', 'a raised limit applies without a restart'
+      refute_includes html, 'max_patch_bytes'
     ensure
       if original.nil?
         SystemSetting.where(key: 'diff_settings').delete_all

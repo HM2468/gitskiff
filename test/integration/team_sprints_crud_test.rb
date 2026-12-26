@@ -69,7 +69,7 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
 
     get "/#{team.path}/sprints/#{sprint.id}"
     assert_response :success
-    assert_select 'h1', text: sprint.title
+    assert_select 'h1 [data-document-title-target="text"]', text: sprint.title
     # The active sprint's lifecycle actions are visible buttons in the
     # page header — Complete opens the rollover dialog directly
     assert_select "button[data-action='click->modal#open']"

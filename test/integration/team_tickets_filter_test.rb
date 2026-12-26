@@ -48,7 +48,7 @@ class TeamTicketsFilterTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select '[data-testid="clear-ticket-type-filter"] i.ri-close-line'
-    assert_select '[data-testid="ticket-type-filter"] i.ri-issues-line'
+    assert_select '[data-controller="dropdown"] .dropdown-menu a.dropdown-item.selected i.ri-issues-line'
     assert_select '[data-testid="clear-assignee-filter"] i.ri-close-line'
     assert_select '[data-testid="clear-priority-filter"] i.ri-close-line'
     assert_select '[data-testid="clear-state-filter"] i.ri-close-line'

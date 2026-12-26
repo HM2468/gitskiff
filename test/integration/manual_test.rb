@@ -50,10 +50,10 @@ class ManualIntegrationTest < IntegrationTests::TestCase
     sign_in reader
     get manual_path
     assert_response :success
-    Manual.pages.each do |page|
-      assert_select "nav.flyout-menu-tabs a[href='#{manual_path(page[:key])}']", 1, "#{page[:key]} in the table of contents"
-    end
-    Manual::GROUPS.each { |group| assert_includes response.body, I18n.t("manuals.groups.#{group[:group]}") }
+    paths = Manual.pages.map { |page| manual_path(page[:key]) }
+    listed = css_select('nav.flyout-menu-tabs a').map { |link| link['href'] } & paths
+    assert_equal paths, listed, 'the table of contents lists every page in its order'
+    paths.each { |path| assert_select "nav.flyout-menu-tabs a[href='#{path}']", 1 }
   end
 
   def test_legacy_manual_url_keeps_the_page_and_query

@@ -73,11 +73,13 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     assert_status 200, api_patch("#{team_base}/tickets/#{ticket['ident']}", { state_id: other['id'] }, token: token_for(alice))
   end
 
-  # { status => count } of the flyout menu status tabs
-  def status_tab_counts
-    Nokogiri::HTML(response.body).css('a.flyout-menu-tab').filter_map do |link|
-      status = Rack::Utils.parse_query(URI(link['href']).query)['status'] or next
-      [ status, link.css('span').last.text.to_i ]
+  # { status => count } of the status filter's options, the ones with a count
+  def status_filter_counts
+    Nokogiri::HTML(response.body).css('main a.dropdown-item').filter_map do |link|
+      label, count = link.css('span')
+      next unless label && count
+
+      [ Rack::Utils.parse_query(URI(link['href']).query).fetch('status'), count.text.to_i ]
     end.to_h
   end
 
@@ -95,7 +97,7 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     get "#{home}/tickets"
     assert_response :success
     assert_lists [ mine_open ], [ mine_closed, assigned, other ]
-    assert_equal({ 'unfinished' => 1, 'finished' => 1, 'all' => 2 }, status_tab_counts)
+    assert_equal({ 'unfinished' => 1, 'finished' => 1, 'all' => 2 }, status_filter_counts)
 
     get "#{home}/tickets", params: { status: 'finished' }
     assert_lists [ mine_closed ], [ mine_open, assigned, other ]
@@ -106,7 +108,7 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     get "#{home}/tickets", params: { scope: 'collaborating' }
     assert_response :success
     assert_lists [ assigned ], [ mine_open, mine_closed, other ]
-    assert_equal({ 'unfinished' => 1, 'finished' => 0, 'all' => 1 }, status_tab_counts)
+    assert_equal({ 'unfinished' => 1, 'finished' => 0, 'all' => 1 }, status_filter_counts)
 
     get "#{home}/tickets", params: { scope: 'involved' }
     assert_response :not_found, 'the Web page offers created / collaborating only'
@@ -146,7 +148,7 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     get "#{home}/pull_requests"
     assert_response :success
     assert_lists [ mine_open ], [ mine_closed, review, other ]
-    assert_equal({ 'open' => 1, 'merged' => 0, 'closed' => 1, 'all' => 2 }, status_tab_counts)
+    assert_equal({ 'open' => 1, 'merged' => 0, 'closed' => 1, 'all' => 2 }, status_filter_counts)
 
     get "#{home}/pull_requests", params: { status: 'closed' }
     assert_lists [ mine_closed ], [ mine_open, review, other ]
@@ -157,7 +159,7 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     get "#{home}/pull_requests", params: { scope: 'review-by-me' }
     assert_response :success
     assert_lists [ review ], [ mine_open, mine_closed, other ]
-    assert_equal({ 'open' => 1, 'merged' => 0, 'closed' => 0, 'all' => 1 }, status_tab_counts)
+    assert_equal({ 'open' => 1, 'merged' => 0, 'closed' => 0, 'all' => 1 }, status_filter_counts)
 
     get "#{home}/pull_requests", params: { scope: 'assigned' }
     assert_response :not_found
@@ -201,7 +203,7 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     # Its four examples are highlighted by language, none rejected by its lexer
     assert_equal 4, page.css('.code-block pre.highlight').size
     assert_empty page.css('.code-block pre.highlight span.err'), 'an overview example its lexer rejects'
-    assert_equal %w[bash yaml http http], page.css('.code-block-label').map { |label| label.text.strip }
+    assert_equal %w[bash yaml http http], page.css('.code-block .code-block-label').map { |label| label.text.strip }
     doc['tags'].each do |t|
       refute_empty page.css(%(a[href="/api_docs?tag=#{t['name'].parameterize}"])), "no tab for #{t['name']}"
       assert_includes page.css('dl dd').map(&:text), t['description'] if t['description'].present?
@@ -277,13 +279,16 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     follow_redirect!
 
     assert_response :success
-    assert_select '#gs-namespace-sidebar nav > a:first-child[data-flyout-menu-scope="workspaces"][aria-current="page"]'
+    assert_select '#gs-namespace-sidebar nav > a:first-child[data-flyout-menu-tooltip-only][aria-current="page"][href=?]',
+                  "/#{owner.username}/workspaces"
     assert_select 'main a[href=?]', "#{home}/repos"
     assert_select 'main a[href=?]', "/#{team.complete_path.presence || team.path}/activities"
   end
 
   def test_home_pages_are_private_to_their_owner
-    pages = %w[tickets pull_requests api_docs]
+    pages = %w[tickets pull_requests]
+    get '/api_docs'
+    assert_redirected_to '/login', 'api_docs needs a login'
     pages.each do |page|
       get "#{home}/#{page}"
       assert_redirected_to '/login', "#{page} needs a login"
@@ -294,6 +299,9 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
       get "#{home}/#{page}"
       assert_response :forbidden, "#{page} of another user"
     end
+    get "#{home}/api_docs"
+    assert_response :moved_permanently
+    assert_redirected_to '/api_docs', 'the old address leads to the viewer\'s own API docs'
     get '/no-such-user-itest/home/tickets'
     assert_response :not_found
   end

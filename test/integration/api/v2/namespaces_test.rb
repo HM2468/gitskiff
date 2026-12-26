@@ -21,6 +21,17 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
 
   def team_path = team.path
 
+  # Every page of GET /namespaces: alice is a member of other classes' teams
+  # too, so the first page need not hold this class's one
+  def all_namespaces(**params)
+    (1..).each_with_object([]) do |page, rows|
+      resp = api_get('/namespaces', per_page: PageSizes::PAGE_SIZE_MAX, page:, **params)
+      assert_status 200, resp
+      rows.concat(resp.json)
+      break rows unless resp.header('link').to_s.include?('rel="next"')
+    end
+  end
+
   # Built before any request: the /namespaces cases expect it listed
   setup { team }
 
@@ -60,7 +71,7 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
     assert_paginated resp
     assert_matches_spec resp, :get, '/namespaces'
 
-    first, *teams = resp.json
+    first, *teams = all_namespaces
     assert_equal({ 'kind' => 'user', 'path' => user_path, 'role' => nil }, first.slice('kind', 'path', 'role'))
     assert_includes teams.map { |n| n['path'] }, team_path
     teams.each do |ns|
@@ -80,7 +91,7 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
     assert_status 200, teams
     assert_matches_spec teams, :get, '/namespaces'
     assert(teams.json.all? { |n| n['kind'] == 'team' })
-    assert_includes teams.json.map { |n| n['path'] }, team_path
+    assert_includes all_namespaces(kind: 'team').map { |n| n['path'] }, team_path
   end
 
   def test_index_paginates
@@ -124,7 +135,7 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_show_team_namespace_with_detail
-    listed = api_get('/namespaces', kind: 'team').json.find { |n| n['path'] == team_path }
+    listed = all_namespaces(kind: 'team').find { |n| n['path'] == team_path }
 
     resp = api_get("/namespaces/#{team_path}")
     assert_status 200, resp
