@@ -83,7 +83,12 @@
       chip), btn-glass-danger (destructive: danger ink, danger hover wash),
       btn-glass-accent (the selected ink on the idle glass). */
   .btn-glass { color: var(--btn-glass-fg); }
-  .btn-glass:hover:not(:disabled) { background-color: var(--btn-glass-hover-bg); }
+  /*  Hover drops the glass's lit top edge: on the darker wash the white
+      line reads as a gap above the highlight */
+  .btn-glass:hover:not(:disabled) {
+    --glass-top-edge: transparent;
+    background-color: var(--btn-glass-hover-bg);
+  }
   .btn-glass-accent { color: var(--btn-glass-selected-fg); }
   .btn-glass-danger { color: var(--color-danger); }
   .btn-glass-danger:hover:not(:disabled) { background-color: var(--btn-danger-hover-bg); }
