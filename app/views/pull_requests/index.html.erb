@@ -73,31 +73,32 @@
         <% end %>
 
         <%# Sort %>
-        <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
+        <% trigger = capture do %>
           <button type="button" class="btn btn-sm dropdown-trigger glass-card"
                   data-action="click->dropdown#toggle">
             <%= t('repos.pull_requests.index.filter.sort') %>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
           </button>
-          <div class="hidden absolute right-0 mt-1 w-52 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-1"
-               data-dropdown-target="menu">
-            <%# Values match Repos::PullRequests::ListService; newest is the default %>
-            <% current_sort = @filters['sort'].presence || 'newest_created' %>
-            <% [
+        <% end %>
+        <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+              dir: '4:30',
+              menu_class: 'right-0 w-52 py-1' } do %>
+          <%# Values match Repos::PullRequests::ListService; newest is the default %>
+          <% current_sort = @filters['sort'].presence || 'newest_created' %>
+          <% [
                  ['newest_created', t('repos.pull_requests.index.sort.newest')],
                  ['latest_updated', t('repos.pull_requests.index.sort.recently_updated')],
                  ['oldest_created', t('repos.pull_requests.index.sort.oldest')]
                ].each do |value, label| %>
-              <%= link_to url_for_filters(base_path, @filters, state: @state, sort: value),
+            <%= link_to url_for_filters(base_path, @filters, state: @state, sort: value),
                     class: class_names("dropdown-item justify-between py-1.5", selected: current_sort == value) do %>
-                <%= label %>
-                <% if current_sort == value %>
-                  <%= remix_icon(:check, extra_class: 'text-sm ml-2') %>
-                <% end %>
+              <%= label %>
+              <% if current_sort == value %>
+                <%= remix_icon(:check, extra_class: 'text-sm ml-2') %>
               <% end %>
             <% end %>
-          </div>
-        </div>
+          <% end %>
+        <% end %>
 
       </div>
     </div>

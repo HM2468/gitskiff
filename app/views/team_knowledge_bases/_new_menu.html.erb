@@ -3,21 +3,22 @@
     size (:sm/:md, default :sm).
     Items carry data-kb-create — kb_tree_controller picks them up by
     document-level delegation (see its _onCreateClick). %>
-<div class="relative" data-controller="dropdown">
+<% trigger = capture do %>
   <button type="button"
           class="btn btn-<%= variant %> btn-<%= local_assigns.fetch(:size, :sm) %>"
           data-action="click->dropdown#toggle">
     <span><%= t('knowledge_base.tree.new') %></span>
     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
   </button>
-  <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
-    <button type="button" class="dropdown-item w-full text-left"
-            data-kb-create="space" data-parent-id="<%= parent_id %>">
-      <%= remix_icon(:kb_doc, extra_class: 'text-gray-400') %><%= t('knowledge_base.tree.new_doc') %>
-    </button>
-    <button type="button" class="dropdown-item w-full text-left"
-            data-kb-create="folder" data-parent-id="<%= parent_id %>">
-      <%= remix_icon(:kb_folder, extra_class: 'kb-folder-icon') %><%= t('knowledge_base.tree.new_folder') %>
-    </button>
-  </div>
-</div>
+<% end %>
+<%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+      menu_class: 'right-0 w-44' } do %>
+  <button type="button" class="dropdown-item w-full text-left"
+          data-kb-create="space" data-parent-id="<%= parent_id %>">
+    <%= remix_icon(:kb_doc, extra_class: 'text-gray-400') %><%= t('knowledge_base.tree.new_doc') %>
+  </button>
+  <button type="button" class="dropdown-item w-full text-left"
+          data-kb-create="folder" data-parent-id="<%= parent_id %>">
+    <%= remix_icon(:kb_folder, extra_class: 'kb-folder-icon') %><%= t('knowledge_base.tree.new_folder') %>
+  </button>
+<% end %>

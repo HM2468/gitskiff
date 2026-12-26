@@ -36,9 +36,7 @@
                       ('hover:bg-gray-50' unless local_assigns[:borderless]),
                       local_assigns[:trigger_extra_class]].compact.join(' ') %>
 
-<div class="relative <%= local_assigns[:wrapper_class] %>"
-     data-controller="dropdown sprints-select <%= local_assigns[:extra_controllers] %>"
-     <%= tag.attributes(data: local_assigns.fetch(:wrapper_data, {})) %>>
+<% trigger_markup = capture do %>
   <% if local_assigns[:input_name] %>
     <input type="hidden" name="<%= local_assigns[:input_name] %>"
            value="<%= selected_sprint&.id %>" data-sprints-select-target="input">
@@ -56,51 +54,40 @@
       <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
     </button>
   <% end %>
-
-  <%# The shared search box (search-box controller) inside the menu announces
-      its query to sprints-select#filter. %>
-  <div data-dropdown-target="menu" class="dropdown-menu hidden <%= menu_class %>"
-       data-action="search-box:search->sprints-select#filter">
-    <%# In-panel filter, not an inline control (CLAUDE.md §8): the input is
-        inset with rounded corners so its focus ring stays inside the panel. %>
-    <div class="border-b border-gray-100 p-1.5">
-      <div class="relative" data-controller="search-box">
-        <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
-        <input type="search" placeholder="<%= t('common.sprints_select.search_placeholder') %>"
-               aria-label="<%= t('common.sprints_select.search_placeholder') %>"
-               autocomplete="off"
-               class="form-input-borderless w-full rounded-md py-[7px] pl-9 pr-9 text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
-               data-search-box-target="input">
-        <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
-      </div>
-    </div>
-    <div class="max-h-72 overflow-y-auto">
-      <% sprints.each do |sprint| %>
-        <button type="button"
-                class="dropdown-item w-full text-left <%= 'selected' if sprint.id == selected_sprint&.id %>"
-                data-sprints-select-target="option"
-                data-action="sprints-select#select"
-                data-id="<%= sprint.id %>"
-                data-title="<%= sprint.title %>"
-                data-status="<%= sprint.status %>">
-          <span class="min-w-0 flex-1 truncate" title="<%= sprint.title %>"><%= sprint.title %></span>
-          <%= sprint_status_badge(sprint) %>
-        </button>
-      <% end %>
-      <% if local_assigns[:allow_clear] %>
-        <button type="button"
-                class="dropdown-item w-full text-left text-gray-500 <%= 'selected' if selected_sprint.blank? %>"
-                data-sprints-select-target="option"
-                data-action="sprints-select#select"
-                data-id=""
-                data-title="<%= placeholder %>"
-                data-clear="true">
-          <%= clear_label %>
-        </button>
-      <% end %>
-      <div class="hidden px-4 py-3 text-center text-xs text-gray-400" data-sprints-select-target="empty">
-        <%= t('common.sprints_select.no_matching') %>
-      </div>
+<% end %>
+<%= render layout: 'shared/dropdown', locals: { trigger: trigger_markup,
+      wrapper_class: class_names('relative', local_assigns[:wrapper_class]),
+      controllers: [ 'sprints-select', local_assigns[:extra_controllers] ].compact_blank.join(' '),
+      data: local_assigns.fetch(:wrapper_data, {}),
+      menu_class: menu_class,
+      menu_data: { action: 'search-box:search->sprints-select#filter' },
+      search: { placeholder: t('common.sprints_select.search_placeholder') } } do %>
+  <div class="max-h-72 overflow-y-auto">
+    <% sprints.each do |sprint| %>
+      <button type="button"
+              class="dropdown-item w-full text-left <%= 'selected' if sprint.id == selected_sprint&.id %>"
+              data-sprints-select-target="option"
+              data-action="sprints-select#select"
+              data-id="<%= sprint.id %>"
+              data-title="<%= sprint.title %>"
+              data-status="<%= sprint.status %>">
+        <span class="min-w-0 flex-1 truncate" title="<%= sprint.title %>"><%= sprint.title %></span>
+        <%= sprint_status_badge(sprint) %>
+      </button>
+    <% end %>
+    <% if local_assigns[:allow_clear] %>
+      <button type="button"
+              class="dropdown-item w-full text-left text-gray-500 <%= 'selected' if selected_sprint.blank? %>"
+              data-sprints-select-target="option"
+              data-action="sprints-select#select"
+              data-id=""
+              data-title="<%= placeholder %>"
+              data-clear="true">
+        <%= clear_label %>
+      </button>
+    <% end %>
+    <div class="hidden px-4 py-3 text-center text-xs text-gray-400" data-sprints-select-target="empty">
+      <%= t('common.sprints_select.no_matching') %>
     </div>
   </div>
-</div>
+<% end %>

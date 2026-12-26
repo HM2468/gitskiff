@@ -170,24 +170,26 @@
               </div>
               <div data-controller="select-option" data-select-option-field-value="phase">
                 <label class="form-label"><%= t('teams.settings.ticket_state.phase') %></label>
-                <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
+                <% trigger = capture do %>
                   <button type="button"
                           class="form-input form-input-borderless flex w-full items-center justify-between gap-2"
                           data-action="click->dropdown#toggle">
                     <span data-select-option-label><%= t("ticket_phases.#{state.phase}") %></span>
                     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                   </button>
-                  <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-44">
-                    <% @phases.each do |phase| %>
-                      <button type="button"
-                              class="dropdown-item <%= 'selected' if state.phase == phase %>"
-                              data-value="<%= phase %>"
-                              data-action="select-option#select">
-                        <%= t("ticket_phases.#{phase}") %>
-                      </button>
-                    <% end %>
-                  </div>
-                </div>
+                <% end %>
+                <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                      dir: '7:30',
+                      menu_class: 'left-0 w-44' } do %>
+                  <% @phases.each do |phase| %>
+                    <button type="button"
+                            class="dropdown-item <%= 'selected' if state.phase == phase %>"
+                            data-value="<%= phase %>"
+                            data-action="select-option#select">
+                      <%= t("ticket_phases.#{phase}") %>
+                    </button>
+                  <% end %>
+                <% end %>
                 <%= hidden_field_tag "states[#{index}][phase]", state.phase, data: { field: 'phase' } %>
               </div>
               <div class="text-center">
@@ -220,24 +222,26 @@
             </div>
             <div data-controller="select-option" data-select-option-field-value="phase">
               <label class="form-label"><%= t('teams.settings.ticket_state.phase') %></label>
-              <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
+              <% trigger = capture do %>
                 <button type="button"
                         class="form-input form-input-borderless flex w-full items-center justify-between gap-2"
                         data-action="click->dropdown#toggle">
                   <span data-select-option-label><%= t("ticket_phases.#{@phases.first}") %></span>
                   <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
-                <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-44">
-                  <% @phases.each do |phase| %>
-                    <button type="button"
-                            class="dropdown-item <%= 'selected' if phase == @phases.first %>"
-                            data-value="<%= phase %>"
-                            data-action="select-option#select">
-                      <%= t("ticket_phases.#{phase}") %>
-                    </button>
-                  <% end %>
-                </div>
-              </div>
+              <% end %>
+              <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                    dir: '7:30',
+                    menu_class: 'left-0 w-44' } do %>
+                <% @phases.each do |phase| %>
+                  <button type="button"
+                          class="dropdown-item <%= 'selected' if phase == @phases.first %>"
+                          data-value="<%= phase %>"
+                          data-action="select-option#select">
+                    <%= t("ticket_phases.#{phase}") %>
+                  </button>
+                <% end %>
+              <% end %>
               <input type="hidden" value="<%= @phases.first %>" data-field="phase">
             </div>
             <div class="text-center">

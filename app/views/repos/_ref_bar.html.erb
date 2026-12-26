@@ -74,68 +74,71 @@
   <%# Right-side action buttons %>
   <div class="ml-auto flex items-center gap-2">
     <% if summary[:can_admin_file] %>
-      <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
+      <% trigger = capture do %>
         <button data-action="click->dropdown#toggle" data-dropdown-target="trigger"
                 class="btn btn-md btn-outline">
           <%= t('repos.show.add_file') %>
           <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
         </button>
-        <div data-dropdown-target="menu" class="hidden absolute right-0 mt-1 w-40 bg-white border border-gray-200 rounded-xl shadow-lg z-50 py-1">
-          <%= link_to repo_new_file_path(params[:namespace], params[:repo_path]),
-                      class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" do %>
-            <%= remix_icon(:add) %><%= t('repos.show.new_file') %>
-          <% end %>
-          <%= link_to repo_upload_files_path(params[:namespace], params[:repo_path]),
-                      class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" do %>
-            <%= remix_icon(:upload) %><%= t('repos.show.upload_file') %>
-          <% end %>
-        </div>
-      </div>
+      <% end %>
+      <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+            dir: '4:30',
+            menu_class: 'right-0 w-40 py-1' } do %>
+        <%= link_to repo_new_file_path(params[:namespace], params[:repo_path]),
+                      class: 'dropdown-item' do %>
+          <%= remix_icon(:add) %><%= t('repos.show.new_file') %>
+        <% end %>
+        <%= link_to repo_upload_files_path(params[:namespace], params[:repo_path]),
+                      class: 'dropdown-item' do %>
+          <%= remix_icon(:upload) %><%= t('repos.show.upload_file') %>
+        <% end %>
+      <% end %>
     <% end %>
 
     <%# Code clone dropdown: the HTTPS / SSH switch and the one live URL of
         the empty-repository page (empty-setup controller) on a panel wide
         enough for the whole address — the URL is what the user came for,
         so it wraps instead of truncating. %>
-    <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
+    <% trigger = capture do %>
       <button data-action="click->dropdown#toggle" data-dropdown-target="trigger"
               class="btn btn-md btn-primary">
         <%= remix_icon(:code) %>
         <%= t('repos.show.clone') %>
         <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
       </button>
-      <div data-dropdown-target="menu"
-           class="hidden absolute right-0 mt-1 w-[30rem] max-w-[calc(100vw-2rem)] bg-white border border-gray-200 rounded-xl shadow-lg z-50">
-        <p class="dropdown-header"><%= t('repos.show.clone') %></p>
-        <div class="js-clone p-3 space-y-3"
-             data-controller="empty-setup"
-             data-empty-setup-https-url-value="<%= summary[:https_url] %>"
-             data-empty-setup-ssh-url-value="<%= summary[:ssh_url] %>">
-          <div class="gs-protocol-switch" role="group" aria-label="<%= t('repos.empty.protocol') %>">
-            <button type="button" aria-pressed="true" class="btn gs-protocol-option"
-                    data-empty-setup-target="httpsTab"
-                    data-action="empty-setup#selectHttps"><%= t('repos.empty.https') %></button>
-            <button type="button" aria-pressed="false" class="btn gs-protocol-option"
-                    data-empty-setup-target="sshTab"
-                    data-action="empty-setup#selectSsh"><%= t('repos.empty.ssh') %></button>
-          </div>
-          <%# Same URL box as the empty-repository page: a click selects the
+    <% end %>
+    <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+          dir: '4:30',
+          menu_class: 'right-0 w-[30rem] max-w-[calc(100vw-2rem)]' } do %>
+      <p class="dropdown-header"><%= t('repos.show.clone') %></p>
+      <div class="js-clone p-3 space-y-3"
+           data-controller="empty-setup"
+           data-empty-setup-https-url-value="<%= summary[:https_url] %>"
+           data-empty-setup-ssh-url-value="<%= summary[:ssh_url] %>">
+        <div class="gs-protocol-switch" role="group" aria-label="<%= t('repos.empty.protocol') %>">
+          <button type="button" aria-pressed="true" class="btn gs-protocol-option"
+                  data-empty-setup-target="httpsTab"
+                  data-action="empty-setup#selectHttps"><%= t('repos.empty.https') %></button>
+          <button type="button" aria-pressed="false" class="btn gs-protocol-option"
+                  data-empty-setup-target="sshTab"
+                  data-action="empty-setup#selectSsh"><%= t('repos.empty.ssh') %></button>
+        </div>
+        <%# Same URL box as the empty-repository page: a click selects the
               whole address, the copy button reads the live text. %>
-          <div class="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 pl-3 pr-1.5 py-1">
-            <code data-empty-setup-target="url"
-                  class="min-w-0 flex-1 select-all break-all font-mono text-code text-gray-900"><%= summary[:https_url] %></code>
-            <%= render 'shared/clipboard_btn',
+        <div class="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 pl-3 pr-1.5 py-1">
+          <code data-empty-setup-target="url"
+                class="min-w-0 flex-1 select-all break-all font-mono text-code text-gray-900"><%= summary[:https_url] %></code>
+          <%= render 'shared/clipboard_btn',
                        source_selector: '[data-empty-setup-target="url"]',
                        source_container: '.js-clone',
                        btn_class: 'btn-icon btn-icon-sm btn-icon-ghost',
                        icon: :copy, icon_class: 'text-sm', success_icon: true,
                        tooltip_above: true %>
-          </div>
-          <p class="text-xs text-gray-500" data-empty-setup-target="httpsHint"><%= t('repos.empty.https_hint') %></p>
-          <p class="text-xs text-gray-500" data-empty-setup-target="sshHint" hidden><%= t('repos.empty.ssh_hint') %></p>
         </div>
+        <p class="text-xs text-gray-500" data-empty-setup-target="httpsHint"><%= t('repos.empty.https_hint') %></p>
+        <p class="text-xs text-gray-500" data-empty-setup-target="sshHint" hidden><%= t('repos.empty.ssh_hint') %></p>
       </div>
-    </div>
+    <% end %>
 
   </div>
 </div>

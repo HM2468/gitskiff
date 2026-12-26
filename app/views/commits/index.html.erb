@@ -53,16 +53,7 @@
                       menu_data: { controller: 'list-filter', action: 'search-box:search->list-filter#filter' }) do %>
         <%# The box filters the list in the browser; it sits inside the GET
             commits form, so it must not send it. %>
-        <div class="dropdown-filter" data-controller="search-box">
-          <div class="relative">
-            <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
-            <input type="search" placeholder="<%= t('repos.commits.find_user') %>"
-                   aria-label="<%= t('repos.commits.find_user') %>"
-                   data-search-box-target="input"
-                   autocomplete="off">
-            <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
-          </div>
-        </div>
+        <%= render 'shared/dropdown_search', placeholder: t('repos.commits.find_user') %>
         <%= link_to t('repos.commits.all_users'),
               url_for(request.query_parameters.except('author', 'page')),
               class: class_names('dropdown-item', selected: @author.blank?) %>

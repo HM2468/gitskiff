@@ -27,11 +27,7 @@
 <%# The hint names the repository in bold italic, like flash messages do. %>
 <% hint_text = local_assigns[:hint].to_s %>
 
-<div class="relative" data-controller="dropdown repo-select"
-     data-repo-select-url-value="<%= local_assigns[:url] %>"
-     data-repo-select-failed-value="<%= t('tickets.form.repository_update_failed') %>"
-     data-repo-select-hint-template-value="<%= hint_template %>"
-     data-repo-select-none-hint-value="<%= none_hint %>">
+<% trigger = capture do %>
   <% if local_assigns[:input_name] %>
     <input type="hidden" name="<%= local_assigns[:input_name] %>"
            value="<%= selected %>" data-repo-select-target="input">
@@ -47,29 +43,33 @@
     </span>
     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
   </button>
-
-  <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full">
-    <%= render layout: 'shared/repo_list', locals: {
+<% end %>
+<% after = capture do %>
+  <% if sync || hint_text.present? %>
+    <p class="form-hint mt-1.5" data-repo-select-target="hint"><%= flash_message_content(hint_text) %></p>
+  <% end %>
+<% end %>
+<%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+      after: after,
+      controllers: 'repo-select',
+      data: { 'repo-select-url-value': "#{local_assigns[:url]}", 'repo-select-failed-value': t('tickets.form.repository_update_failed'), 'repo-select-hint-template-value': "#{hint_template}", 'repo-select-none-hint-value': "#{none_hint}" },
+      menu_class: 'left-0 w-full' } do %>
+  <%= render layout: 'shared/repo_list', locals: {
           search_data: { repo_select_target: 'search',
                          action: 'search-box:search->repo-select#filter keydown.enter->repo-select#chooseFirst' },
           list_data: { repo_select_target: 'list' }
         } do %>
-      <button type="button"
-              class="dropdown-item w-full text-left <%= 'selected' unless current %>"
-              data-action="click->repo-select#select"
-              data-repo-id="0" data-repo-label="">
-        <span class="min-w-0 flex-1 text-gray-500"><%= t('tickets.form.no_repository') %></span>
-      </button>
-      <%= render 'shared/repo_dropdown_list',
+    <button type="button"
+            class="dropdown-item w-full text-left <%= 'selected' unless current %>"
+            data-action="click->repo-select#select"
+            data-repo-id="0" data-repo-label="">
+      <span class="min-w-0 flex-1 text-gray-500"><%= t('tickets.form.no_repository') %></span>
+    </button>
+    <%= render 'shared/repo_dropdown_list',
                  repos:,
                  mode: :button,
                  item_action: 'click->repo-select#select',
                  selected_path: current&.path %>
-      <p class="hidden px-3 py-2 text-xs text-gray-400" data-repo-select-target="noResults"><%= t('common.no_results') %></p>
-    <% end %>
-  </div>
-
-  <% if sync || hint_text.present? %>
-    <p class="form-hint mt-1.5" data-repo-select-target="hint"><%= flash_message_content(hint_text) %></p>
+    <p class="hidden px-3 py-2 text-xs text-gray-400" data-repo-select-target="noResults"><%= t('common.no_results') %></p>
   <% end %>
-</div>
+<% end %>

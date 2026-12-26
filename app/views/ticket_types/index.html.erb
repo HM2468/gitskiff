@@ -38,24 +38,26 @@
                  data-state-set-select
                  data-type-id="<%= type[:id] %>"
                  data-previous-value="<%= type[:ticket_state_set_id] %>">
-              <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
+              <% trigger = capture do %>
                 <button type="button"
                         class="form-input form-input-borderless flex w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
                         data-action="click->dropdown#toggle">
                   <span class="truncate" data-select-option-label title="<%= type[:ticket_state_set_name] %>"><%= type[:ticket_state_set_name] %></span>
                   <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
-                <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
-                  <% @state_set_options.each do |set| %>
-                    <button type="button"
-                            class="dropdown-item <%= 'selected' if set[:id].to_s == type[:ticket_state_set_id].to_s %>"
-                            data-value="<%= set[:id] %>"
-                            data-action="select-option#select team-ticket-type#updateStateSet">
-                      <%= set[:name] %>
-                    </button>
-                  <% end %>
-                </div>
-              </div>
+              <% end %>
+              <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                    dir: '4:30',
+                    menu_class: 'right-0 w-44' } do %>
+                <% @state_set_options.each do |set| %>
+                  <button type="button"
+                          class="dropdown-item <%= 'selected' if set[:id].to_s == type[:ticket_state_set_id].to_s %>"
+                          data-value="<%= set[:id] %>"
+                          data-action="select-option#select team-ticket-type#updateStateSet">
+                    <%= set[:name] %>
+                  </button>
+                <% end %>
+              <% end %>
             </div>
           </div>
           <button type="button"
@@ -116,24 +118,26 @@
                      data-state-set-select
                      data-type-id="<%= custom_type[:id] %>"
                      data-previous-value="<%= custom_type[:ticket_state_set_id] %>">
-                  <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
+                  <% trigger = capture do %>
                     <button type="button"
                             class="form-input form-input-borderless flex w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
                             data-action="click->dropdown#toggle">
                       <span class="truncate" data-select-option-label title="<%= custom_type[:ticket_state_set_name] %>"><%= custom_type[:ticket_state_set_name] %></span>
                       <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                     </button>
-                    <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
-                      <% @state_set_options.each do |set| %>
-                        <button type="button"
-                                class="dropdown-item <%= 'selected' if set[:id].to_s == custom_type[:ticket_state_set_id].to_s %>"
-                                data-value="<%= set[:id] %>"
-                                data-action="select-option#select team-ticket-type#updateStateSet">
-                          <%= set[:name] %>
-                        </button>
-                      <% end %>
-                    </div>
-                  </div>
+                  <% end %>
+                  <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                        dir: '4:30',
+                        menu_class: 'right-0 w-44' } do %>
+                    <% @state_set_options.each do |set| %>
+                      <button type="button"
+                              class="dropdown-item <%= 'selected' if set[:id].to_s == custom_type[:ticket_state_set_id].to_s %>"
+                              data-value="<%= set[:id] %>"
+                              data-action="select-option#select team-ticket-type#updateStateSet">
+                        <%= set[:name] %>
+                      </button>
+                    <% end %>
+                  <% end %>
                 </div>
               </div>
               <button type="button"
@@ -263,24 +267,26 @@
 
           <div class="md:col-span-2" data-controller="select-option">
             <label class="form-label"><%= t('teams.settings.ticket_type.state_set') %></label>
-            <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
+            <% trigger = capture do %>
               <button type="button"
                       class="form-input form-input-borderless flex w-full items-center justify-between gap-2"
                       data-action="click->dropdown#toggle">
                 <span data-select-option-label><%= @state_set_options.first[:name] %></span>
                 <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
               </button>
-              <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full">
-                <% @state_set_options.each do |set| %>
-                  <button type="button"
-                          class="dropdown-item <%= 'selected' if set[:id] == @state_set_options.first[:id] %>"
-                          data-value="<%= set[:id] %>"
-                          data-action="select-option#select">
-                    <%= set[:name] %>
-                  </button>
-                <% end %>
-              </div>
-            </div>
+            <% end %>
+            <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                  dir: '7:30',
+                  menu_class: 'left-0 w-full' } do %>
+              <% @state_set_options.each do |set| %>
+                <button type="button"
+                        class="dropdown-item <%= 'selected' if set[:id] == @state_set_options.first[:id] %>"
+                        data-value="<%= set[:id] %>"
+                        data-action="select-option#select">
+                  <%= set[:name] %>
+                </button>
+              <% end %>
+            <% end %>
             <input type="hidden" name="ticket_state_set_id" value="<%= @state_set_options.first[:id] %>">
           </div>
           <div>
@@ -313,24 +319,26 @@
             </div>
             <div data-controller="select-option" data-select-option-field-value="value_type">
               <label class="form-label"><%= t('teams.settings.ticket_type.field_value_type') %></label>
-              <div class="relative" data-controller="dropdown" data-dropdown-dir-value="1:30">
+              <% trigger = capture do %>
                 <button type="button"
                         class="form-input form-input-borderless flex w-full items-center justify-between gap-2"
                         data-action="click->dropdown#toggle">
                   <span data-select-option-label><%= t("ticket_field_value_types.#{@value_types.first}") %></span>
                   <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
-                <div data-dropdown-target="menu" class="dropdown-menu bottom-full mb-1 right-0 hidden max-h-60 w-44 overflow-y-auto">
-                  <% @value_types.each do |value_type| %>
-                    <button type="button"
-                            class="dropdown-item <%= 'selected' if value_type == @value_types.first %>"
-                            data-value="<%= value_type %>"
-                            data-action="select-option#select">
-                      <%= t("ticket_field_value_types.#{value_type}") %>
-                    </button>
-                  <% end %>
-                </div>
-              </div>
+              <% end %>
+              <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                    dir: '1:30',
+                    menu_class: 'bottom-full mb-1 right-0 max-h-60 w-44 overflow-y-auto' } do %>
+                <% @value_types.each do |value_type| %>
+                  <button type="button"
+                          class="dropdown-item <%= 'selected' if value_type == @value_types.first %>"
+                          data-value="<%= value_type %>"
+                          data-action="select-option#select">
+                    <%= t("ticket_field_value_types.#{value_type}") %>
+                  </button>
+                <% end %>
+              <% end %>
               <input type="hidden" value="<%= @value_types.first %>" data-field="value_type">
             </div>
             <button type="button"

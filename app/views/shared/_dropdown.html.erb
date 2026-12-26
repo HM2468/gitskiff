@@ -1,0 +1,38 @@
+<%# The one dropdown shell of the app: the `dropdown` controller's wrapper,
+    the trigger and the floating panel, with the shared filter row on top
+    when the menu is searchable. Every dropdown renders through it:
+
+      <%% trigger = capture do %>
+        <button type="button" data-action="click->dropdown#toggle">…</button>
+      <%% end %>
+      <%%= render layout: 'shared/dropdown', locals: { trigger: trigger, menu_class: 'left-0 w-44' } do %>
+        …rows (.dropdown-item)
+      <%% end %>
+
+    Locals:
+      trigger:       the captured markup before the panel (the trigger button)
+      after:         captured markup after the panel (hidden inputs), optional
+      menu_class:    the panel's alignment and width classes
+      search:        a hash of shared/_dropdown_search locals, for a filter row
+                     on top of the panel; optional
+      wrapper_class: classes of the wrapper, 'relative' by default
+      controllers:   Stimulus controllers beside `dropdown`
+      dir:, portal:  the dropdown controller's placement values
+      data:, html:   further data-* and plain attributes of the wrapper
+      menu_data:, menu_html: the same of the panel
+%>
+<% data = { controller: [ 'dropdown', local_assigns[:controllers] ].compact_blank.join(' ') }
+   data[:dropdown_dir_value] = local_assigns[:dir] if local_assigns[:dir]
+   data[:dropdown_portal_value] = 'true' if local_assigns[:portal]
+   data.merge!(local_assigns.fetch(:data, {}))
+   menu_data = { dropdown_target: 'menu' }.merge(local_assigns.fetch(:menu_data, {})) %>
+<%= tag.div(**local_assigns.fetch(:html, {}), class: local_assigns.fetch(:wrapper_class, 'relative'), data: data) do %>
+  <%= trigger %>
+  <%= tag.div(**local_assigns.fetch(:menu_html, {}), class: class_names('dropdown-menu', local_assigns[:menu_class], 'hidden'), data: menu_data) do %>
+    <% if local_assigns[:search] %>
+      <%= render 'shared/dropdown_search', **local_assigns[:search] %>
+    <% end %>
+    <%= yield %>
+  <% end %>
+  <%= local_assigns[:after] %>
+<% end %>

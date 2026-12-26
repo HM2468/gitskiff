@@ -64,23 +64,17 @@ module UiComponentsHelper
     # child of one takes its static position from align-items (vertically
     # centered), not from the flow — without this the menu floats up over the
     # trigger instead of popping out below it.
-    panel_classes = [ 'dropdown-menu', align_class, width_class, 'top-full', ('hidden'), menu_class ].compact.join(' ')
-    menu_div = tag.div(class: panel_classes,
-                       data: { dropdown_target: 'menu' }.merge(menu_data)) do
-      block ? capture(&block) : ''.html_safe
-    end
-
     # flex, not block: the trigger is an inline-level box, so in a block
     # wrapper it rides the text baseline and the strut's descent adds phantom
     # height below it (the header avatar sat visibly low in the bar). As a
     # flex item the trigger keeps its own height; items-center stops a
     # stretched wrapper (flex-1 in a row) from stretching the trigger.
-    outer_classes = [ 'relative flex items-center', wrapper_class ].compact.join(' ')
-    outer_data = { controller: 'dropdown' }.merge(hover ? { dropdown_hover_value: true } : {}).merge(wrapper_data)
-    tag.div(class: outer_classes, data: outer_data) do
-      concat(trigger)
-      concat(menu_div)
-    end
+    render(layout: 'shared/dropdown',
+           locals: { trigger:,
+                     wrapper_class: [ 'relative flex items-center', wrapper_class ].compact.join(' '),
+                     data: (hover ? { dropdown_hover_value: true } : {}).merge(wrapper_data),
+                     menu_class: [ align_class, width_class, 'top-full', menu_class ].compact.join(' '),
+                     menu_data: }) { block ? capture(&block) : ''.html_safe }
   end
 
   # Form select rendered as a dropdown menu (shared dropdown styling) backed
@@ -108,28 +102,28 @@ module UiComponentsHelper
     trigger_class = [ 'form-input', ('form-input-borderless' if borderless),
                       'flex items-center justify-between gap-2 text-left w-full', trigger_extra_class ].compact.join(' ')
 
-    tag.div(class: 'relative', data: { controller: 'dropdown select-dropdown' }) do
-      concat hidden_field_tag(name, selected_pair&.last, id:, data: { select_dropdown_target: 'input' }.merge(input_data))
-      concat(tag.button(type: 'button',
+    hidden = hidden_field_tag(name, selected_pair&.last, id:, data: { select_dropdown_target: 'input' }.merge(input_data))
+    button = tag.button(type: 'button',
                         id: ("#{id}-trigger" if id), aria: { label: aria_label, expanded: 'false' },
                         class: trigger_class,
                         data: { action: 'click->dropdown#toggle' }) do
-        concat tag.span(filter_title || selected_html || selected_pair&.first, class: 'truncate min-w-0',
-                        data: { select_dropdown_target: ('label' unless filter_title) })
-        concat remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0')
-      end)
-      concat(tag.div(class: "dropdown-menu left-0 hidden #{width_class}", data: { dropdown_target: 'menu' }) do
-        safe_join(options.map do |label, value|
-          # Rich content sits in a marked node so the trigger copies exactly
-          # that (hand-rolled menus put extra nodes next to their label)
-          content = option_html&.call(label, value)
-          tag.button((tag.span(content, data: { select_dropdown_label: true }) if content) || label, type: 'button',
-                     class: [ 'dropdown-item w-full', ('selected' if value.to_s == selected_pair&.last.to_s) ].compact.join(' '),
-                     data: { select_dropdown_target: 'option', value:, label:,
-                             action: 'click->select-dropdown#select' })
-        end)
-      end)
+      concat tag.span(filter_title || selected_html || selected_pair&.first, class: 'truncate min-w-0',
+                      data: { select_dropdown_target: ('label' unless filter_title) })
+      concat remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0')
     end
+    rows = options.map do |label, value|
+      # Rich content sits in a marked node so the trigger copies exactly
+      # that (hand-rolled menus put extra nodes next to their label)
+      content = option_html&.call(label, value)
+      tag.button((tag.span(content, data: { select_dropdown_label: true }) if content) || label, type: 'button',
+                 class: [ 'dropdown-item w-full', ('selected' if value.to_s == selected_pair&.last.to_s) ].compact.join(' '),
+                 data: { select_dropdown_target: 'option', value:, label:,
+                         action: 'click->select-dropdown#select' })
+    end
+    render(layout: 'shared/dropdown',
+           locals: { trigger: safe_join([ hidden, button ]),
+                     controllers: 'select-dropdown',
+                     menu_class: "left-0 #{width_class}" }) { safe_join(rows) }
   end
 
   # Returns [text, css_color_class] for a key's last-used timestamp.

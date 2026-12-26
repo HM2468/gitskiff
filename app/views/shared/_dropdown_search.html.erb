@@ -1,0 +1,18 @@
+<%# The filter row of a searchable dropdown menu (CLAUDE.md §19): the shared
+    search box, which announces its query as `search-box:search`. The row
+    carries its own search-box controller so it keeps working in a menu the
+    dropdown controller moves under <body>. Rendered by shared/_dropdown
+    (`search:`) and by the other panels that hold one.
+    locals:
+      placeholder - also the input's aria-label
+      data        - data-* attributes of the input (the consumer's target)
+%>
+<div class="dropdown-filter" data-controller="search-box">
+  <div class="relative">
+    <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
+    <%= tag.input type: 'search', placeholder: placeholder, autocomplete: 'off',
+          aria: { label: placeholder },
+          data: { search_box_target: 'input' }.merge(local_assigns.fetch(:data, {})) %>
+    <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
+  </div>
+</div>

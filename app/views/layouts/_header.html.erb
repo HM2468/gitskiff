@@ -35,13 +35,7 @@
            @user.is_a?(User) && @user.username == namespace_path ? @user : current_user
          end
          tab_label = t("common.namespace_sidebar.#{kind}.#{@sidebar_tab}", default: nil) if @sidebar_tab.present? %>
-      <div class="gs-header-identity relative min-w-0"
-           data-controller="dropdown namespace-switcher"
-           data-namespace-switcher-i18n-load-failed-value="<%= t('common.errors.namespaces_load_failed') %>"
-           data-dropdown-portal-value="true"
-           data-dropdown-dir-value="7:30"
-           data-namespace-switcher-url-value="<%= namespaces_list_path(current: namespace_path) %>"
-           data-namespace-switcher-i18n-no-results-value="<%= t('common.no_results') %>">
+      <% trigger = capture do %>
         <button type="button" class="gs-header-control flex min-w-0 max-w-full items-center gap-1.5 rounded-md px-1.5 py-1"
                 data-action="click->dropdown#toggle click->namespace-switcher#load"
                 aria-expanded="false" aria-controls="header-namespace-list"
@@ -56,17 +50,20 @@
             drops the Stimulus targets and actions of everything inside it, so
             namespace_switcher_controller caches the box and the list and wires
             the box by hand; it narrows the loaded list in the browser. %>
-        <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-80 max-w-[calc(100vw-3rem)]">
-          <div class="px-2 pt-2">
-            <%= render 'shared/search_box', name: nil, class: 'glass-card mx-1 mb-2',
-                  placeholder: t('layouts.header.namespace_search_placeholder'),
-                  input: { data: { namespace_switcher_target: 'search' } } %>
-          </div>
-          <div id="header-namespace-list" data-namespace-switcher-target="list" class="max-h-72 overflow-y-auto px-1 py-1">
-            <div class="px-3 py-2 text-xs text-gray-400"><%= t('layouts.header.loading') %></div>
-          </div>
+      <% end %>
+      <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+            wrapper_class: 'gs-header-identity relative min-w-0',
+            controllers: 'namespace-switcher',
+            portal: true,
+            dir: '7:30',
+            data: { 'namespace-switcher-i18n-load-failed-value': t('common.errors.namespaces_load_failed'), 'namespace-switcher-url-value': namespaces_list_path(current: namespace_path), 'namespace-switcher-i18n-no-results-value': t('common.no_results') },
+            menu_class: 'left-0 w-80 max-w-[calc(100vw-3rem)]' } do %>
+        <%= render 'shared/dropdown_search', placeholder: t('layouts.header.namespace_search_placeholder'),
+              data: { namespace_switcher_target: 'search' } %>
+        <div id="header-namespace-list" data-namespace-switcher-target="list" class="max-h-72 overflow-y-auto px-1 py-1">
+          <div class="px-3 py-2 text-xs text-gray-400"><%= t('layouts.header.loading') %></div>
         </div>
-      </div>
+      <% end %>
       <% if !_header_repo && tab_label.present? && !content_for?(:header_sidebar_label) %>
         <div class="gs-header-context gs-header-path-label flex min-w-0 items-center gap-2">
           <%= remix_icon(:breadcrumb_separator, extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
@@ -111,13 +108,7 @@
         <%# Repo name links to the repo home; the caret opens the switcher
             listing the recently updated repos under this repo's namespace
             (lazy loaded), narrowed by its search box. %>
-        <div class="relative flex min-w-0 items-center"
-             data-controller="dropdown repo-switcher"
-             data-dropdown-portal-value="true"
-             data-dropdown-dir-value="7:30"
-             data-repo-switcher-url-value="<%= namespace_repos_path(namespace_id: _ns.id, current: _repo.path) %>"
-             data-repo-switcher-i18n-no-results-value="<%= t('common.no_results') %>"
-             data-repo-switcher-i18n-load-failed-value="<%= t('layouts.header.repo_load_failed') %>">
+        <% trigger = capture do %>
           <%= link_to _repo.path, repo_path(_ns_path, _repo.path),
                 title: "#{_ns_path}/#{_repo.path}",
                 class: 'max-w-72 truncate hover:text-(--app-header-link-hover) hover:underline' %>
@@ -135,16 +126,22 @@
               menu under <body> while open — which drops the Stimulus targets
               and actions of everything inside it: repo_switcher_controller
               caches the box and the list and wires the box by hand. %>
-          <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-64">
-            <%= render layout: 'shared/repo_list', locals: {
+        <% end %>
+        <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+              wrapper_class: 'relative flex min-w-0 items-center',
+              controllers: 'repo-switcher',
+              portal: true,
+              dir: '7:30',
+              data: { 'repo-switcher-url-value': namespace_repos_path(namespace_id: _ns.id, current: _repo.path), 'repo-switcher-i18n-no-results-value': t('common.no_results'), 'repo-switcher-i18n-load-failed-value': t('layouts.header.repo_load_failed') },
+              menu_class: 'left-0 w-64' } do %>
+          <%= render layout: 'shared/repo_list', locals: {
                   search_data: { repo_switcher_target: 'search' },
                   list_data: { repo_switcher_target: 'list' },
                   list_id: 'header-repo-list'
                 } do %>
-              <div class="px-3 py-2 text-xs text-gray-400"><%= t('layouts.header.loading') %></div>
-            <% end %>
-          </div>
-        </div>
+            <div class="px-3 py-2 text-xs text-gray-400"><%= t('layouts.header.loading') %></div>
+          <% end %>
+        <% end %>
         <% if (section_label = current_repo_nav_label(_repo)) %>
           <%= remix_icon(:breadcrumb_separator, extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
           <span class="min-w-0 truncate text-(--app-header-control-fg)" aria-current="location" title="<%= section_label %>"><%= section_label %></span>

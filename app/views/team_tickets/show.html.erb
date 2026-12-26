@@ -110,8 +110,7 @@
         <label class="form-label"><%= t('tickets.form.priority') %></label>
         <% ticket_priorities = @ticket.ticket_type&.ticket_priorities&.order(:level) || [] %>
         <% current_priority = ticket_priorities.find { |p| p.level == @ticket.priority_id } %>
-        <div class="relative" data-controller="dropdown ticket-priority" data-ticket-priority-url-value="<%= ticket_route(:update, @ticket) %>"
-             data-ticket-priority-failed-message-value="<%= t('common.errors.ticket_priority_update_failed') %>">
+        <% trigger = capture do %>
           <button type="button"
                   class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                   data-action="click->dropdown#toggle">
@@ -121,24 +120,26 @@
             </span>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
           </button>
-          <div data-dropdown-target="menu" class="dropdown-menu left-0 w-full hidden">
-            <% ticket_priorities.each do |priority| %>
-              <button type="button"
-                      class="dropdown-item w-full text-left <%= 'selected' if priority.level == @ticket.priority_id %>"
-                      data-action="ticket-priority#select"
-                      data-priority-level="<%= priority.level %>"
-                      data-color="<%= priority.color %>">
-                <span class="h-5 w-5 rounded-full flex-shrink-0" style="background-color: <%= priority.color %>"></span>
-                <%= priority.display_name %>
-              </button>
-            <% end %>
-          </div>
-        </div>
+        <% end %>
+        <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+              controllers: 'ticket-priority',
+              data: { 'ticket-priority-url-value': "#{ticket_route(:update, @ticket)}", 'ticket-priority-failed-message-value': t('common.errors.ticket_priority_update_failed') },
+              menu_class: 'left-0 w-full' } do %>
+          <% ticket_priorities.each do |priority| %>
+            <button type="button"
+                    class="dropdown-item w-full text-left <%= 'selected' if priority.level == @ticket.priority_id %>"
+                    data-action="ticket-priority#select"
+                    data-priority-level="<%= priority.level %>"
+                    data-color="<%= priority.color %>">
+              <span class="h-5 w-5 rounded-full flex-shrink-0" style="background-color: <%= priority.color %>"></span>
+              <%= priority.display_name %>
+            </button>
+          <% end %>
+        <% end %>
 
         <div class="mt-4">
           <label class="form-label"><%= t('teams.dashboard.tickets.state') %></label>
-          <div class="relative" data-controller="dropdown ticket-state" data-ticket-state-url-value="<%= ticket_route(:update, @ticket) %>"
-               data-ticket-state-failed-message-value="<%= t('common.errors.state_update_failed') %>">
+          <% trigger = capture do %>
             <button type="button"
                     class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                     data-action="click->dropdown#toggle">
@@ -148,19 +149,22 @@
               </span>
               <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
             </button>
-            <div data-dropdown-target="menu" class="dropdown-menu left-0 w-full hidden">
-              <% (@ticket.ticket_type&.ticket_states || []).each do |state| %>
-                <button type="button"
-                        class="dropdown-item w-full text-left <%= 'selected' if state.id == @ticket.state_id %>"
-                        data-action="ticket-state#select"
-                        data-state-id="<%= state.id %>"
-                        data-color="<%= state.color %>">
-                  <span class="h-5 w-5 rounded-full flex-shrink-0" style="background-color: <%= state.color %>"></span>
-                  <%= state.display_title %>
-                </button>
-              <% end %>
-            </div>
-          </div>
+          <% end %>
+          <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                controllers: 'ticket-state',
+                data: { 'ticket-state-url-value': "#{ticket_route(:update, @ticket)}", 'ticket-state-failed-message-value': t('common.errors.state_update_failed') },
+                menu_class: 'left-0 w-full' } do %>
+            <% (@ticket.ticket_type&.ticket_states || []).each do |state| %>
+              <button type="button"
+                      class="dropdown-item w-full text-left <%= 'selected' if state.id == @ticket.state_id %>"
+                      data-action="ticket-state#select"
+                      data-state-id="<%= state.id %>"
+                      data-color="<%= state.color %>">
+                <span class="h-5 w-5 rounded-full flex-shrink-0" style="background-color: <%= state.color %>"></span>
+                <%= state.display_title %>
+              </button>
+            <% end %>
+          <% end %>
         </div>
 
         <%# Repository binding: a bound ticket can be linked from the
@@ -208,7 +212,7 @@
           <div class="mt-4">
             <label class="form-label"><%= t('tickets.form.assignee') %></label>
             <% if @can_edit_members %>
-              <div class="relative" data-controller="dropdown">
+              <% trigger = capture do %>
                 <button type="button"
                         class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                         data-action="click->dropdown#toggle">
@@ -224,25 +228,27 @@
                   </span>
                   <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
-                <div data-dropdown-target="menu" data-ticket-members-target="assigneeMenu" class="dropdown-menu left-0 w-full hidden">
+              <% end %>
+              <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                    menu_class: 'left-0 w-full',
+                    menu_data: { 'ticket-members-target': 'assigneeMenu' } } do %>
+                <button type="button"
+                        class="dropdown-item w-full text-left <%= 'selected' if @ticket.assignee_id.to_i == 0 %>"
+                        data-action="ticket-members#selectAssignee"
+                        data-user-id="">
+                  <span class="text-gray-400"><%= t('tickets.form.unassigned') %></span>
+                </button>
+                <% ((@assignable_users || []) - @ticket.collaborators).each do |user| %>
                   <button type="button"
-                          class="dropdown-item w-full text-left <%= 'selected' if @ticket.assignee_id.to_i == 0 %>"
+                          class="dropdown-item w-full text-left <%= 'selected' if user.id == @ticket.assignee_id %>"
                           data-action="ticket-members#selectAssignee"
-                          data-user-id="">
-                    <span class="text-gray-400"><%= t('tickets.form.unassigned') %></span>
+                          data-user-id="<%= user.id %>"
+                          data-user-label="<%= user.name.presence || user.username %>">
+                    <span data-avatar class="inline-flex flex-shrink-0"><%= ui_image_avatar(user.avatar_url, user.name.presence || user.username, size: :xs) %></span>
+                    <%= user.name.presence || user.username %>
                   </button>
-                  <% ((@assignable_users || []) - @ticket.collaborators).each do |user| %>
-                    <button type="button"
-                            class="dropdown-item w-full text-left <%= 'selected' if user.id == @ticket.assignee_id %>"
-                            data-action="ticket-members#selectAssignee"
-                            data-user-id="<%= user.id %>"
-                            data-user-label="<%= user.name.presence || user.username %>">
-                      <span data-avatar class="inline-flex flex-shrink-0"><%= ui_image_avatar(user.avatar_url, user.name.presence || user.username, size: :xs) %></span>
-                      <%= user.name.presence || user.username %>
-                    </button>
-                  <% end %>
-                </div>
-              </div>
+                <% end %>
+              <% end %>
             <% elsif @ticket.assignee.present? %>
               <div class="flex items-center gap-2 text-sm text-gray-900">
                 <%= render 'shared/avatar', subject: @ticket.assignee, size: :xs %>
@@ -256,7 +262,7 @@
           <div class="mt-4">
             <label class="form-label"><%= t('tickets.form.collaborators') %></label>
             <% if @can_edit_members %>
-              <div class="relative" data-controller="dropdown">
+              <% trigger = capture do %>
                 <button type="button"
                         class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                         data-action="click->dropdown#toggle">
@@ -275,19 +281,21 @@
                   </span>
                   <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
                 </button>
-                <div data-dropdown-target="menu" data-ticket-members-target="collaboratorMenu" class="dropdown-menu left-0 w-full hidden">
-                  <% (@assignable_users || []).reject { |user| user.id == @ticket.assignee_id }.each do |user| %>
-                    <button type="button"
-                            class="dropdown-item w-full text-left <%= 'selected' if @ticket.collaborators.include?(user) %>"
-                            data-action="ticket-members#toggleCollaborator"
-                            data-user-id="<%= user.id %>"
-                            data-user-label="<%= user.name.presence || user.username %>">
-                      <span data-avatar class="inline-flex flex-shrink-0"><%= ui_image_avatar(user.avatar_url, user.name.presence || user.username, size: :xs) %></span>
-                      <%= user.name.presence || user.username %>
-                    </button>
-                  <% end %>
-                </div>
-              </div>
+              <% end %>
+              <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                    menu_class: 'left-0 w-full',
+                    menu_data: { 'ticket-members-target': 'collaboratorMenu' } } do %>
+                <% (@assignable_users || []).reject { |user| user.id == @ticket.assignee_id }.each do |user| %>
+                  <button type="button"
+                          class="dropdown-item w-full text-left <%= 'selected' if @ticket.collaborators.include?(user) %>"
+                          data-action="ticket-members#toggleCollaborator"
+                          data-user-id="<%= user.id %>"
+                          data-user-label="<%= user.name.presence || user.username %>">
+                    <span data-avatar class="inline-flex flex-shrink-0"><%= ui_image_avatar(user.avatar_url, user.name.presence || user.username, size: :xs) %></span>
+                    <%= user.name.presence || user.username %>
+                  </button>
+                <% end %>
+              <% end %>
             <% elsif @ticket.collaborators.any? %>
               <div class="flex items-center gap-1.5">
                 <% @ticket.collaborators.each do |user| %>

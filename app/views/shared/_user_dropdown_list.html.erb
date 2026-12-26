@@ -25,18 +25,15 @@
 <% refresh_on    = local_assigns[:refresh_on] %>
 <% refresh_param = local_assigns[:refresh_param] %>
 
-<div class="relative" data-controller="dropdown user-select"
-     data-dropdown-dir-value="4:30"
-     data-user-select-mode-value="<%= mode %>"
-     data-user-select-url-value="<%= remote_url %>"
-     data-user-select-per-page-value="<%= ApplicationController::PAGE_SIZE_LG %>"
-     data-user-select-preselected-value="<%= preselected.to_json %>"
-     <% if refresh_on.present? %>
-     data-user-select-refresh-on-value="<%= refresh_on %>"
-     data-user-select-refresh-param-value="<%= refresh_param %>"
-     <% end %>
-     data-action="<%= [ ('change@window->user-select#externalChange' if refresh_on.present?),
-                        'search-box:search->user-select#search' ].compact.join(' ') %>">
+<% data = { 'user-select-mode-value': mode, 'user-select-url-value': remote_url.to_s,
+            'user-select-per-page-value': ApplicationController::PAGE_SIZE_LG.to_s,
+            'user-select-preselected-value': preselected.to_json,
+            action: [ ('change@window->user-select#externalChange' if refresh_on.present?),
+                      'search-box:search->user-select#search' ].compact.join(' ') }
+   if refresh_on.present?
+     data.merge!('user-select-refresh-on-value': refresh_on, 'user-select-refresh-param-value': refresh_param.to_s)
+   end %>
+<% trigger = capture do %>
   <input type="hidden" name="<%= input_name %>"
          value="<%= preselected.map { |u| u[:id] }.join(',') %>"
          data-user-select-target="input"
@@ -64,49 +61,38 @@
       <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
     </button>
   <% end %>
-
-  <div data-dropdown-target="menu" class="dropdown-menu <%= local_assigns[:trigger] == :icon ? 'right-0' : 'left-0' %> hidden w-72 overflow-hidden">
-    <div class="border-b border-gray-100 p-1">
-      <%# The shared search box (search-box controller) announces its query
-          to user-select#search. %>
-      <div class="relative" data-controller="search-box">
-        <%= remix_icon(:search, extra_class: 'absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none') %>
-        <input type="search"
-               placeholder="<%= t('common.user_dropdown.search_placeholder') %>"
-               aria-label="<%= t('common.user_dropdown.search_placeholder') %>"
-               autocomplete="off"
-               class="form-input-borderless w-full rounded-md py-2 pl-8 pr-8 text-sm focus:outline-none"
-               data-search-box-target="input">
-        <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
-      </div>
-    </div>
-
-    <div class="max-h-64 overflow-y-auto py-1"
-         data-user-select-target="list"
-         data-action="scroll->user-select#scroll"
-         data-loading-text="<%= t('common.user_dropdown.loading') %>"
-         data-empty-text="<%= t('common.user_dropdown.no_results') %>">
-      <% users.each do |u| %>
-        <button type="button"
-                class="dropdown-item w-full text-left"
-                data-action="click->user-select#select"
-                data-user-select-target="item"
-                data-user-id="<%= u[:id] %>"
-                data-user-name="<%= u[:name] %>"
-                data-avatar-url="<%= u[:avatar_url] %>"
-                data-avatar-color="<%= ui_avatar_color(u[:name]) %>">
-          <span class="flex-shrink-0">
-            <% if u[:avatar_url].present? %>
-              <img src="<%= u[:avatar_url] %>" alt="<%= u[:name] %>" class="w-6 h-6 rounded-full object-cover flex-shrink-0"
-                   onerror="var f=this.nextElementSibling;f.classList.remove('hidden');this.replaceWith(f)">
-              <span class="hidden"><%= ui_avatar(u[:name], size: :sm) %></span>
-            <% else %>
-              <%= ui_avatar(u[:name], size: :sm) %>
-            <% end %>
-          </span>
-          <span class="truncate font-medium" title="<%= u[:name] %>"><%= u[:name] %></span>
-        </button>
-      <% end %>
-    </div>
+<% end %>
+<%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+      controllers: 'user-select',
+      dir: '4:30',
+      data: data,
+      menu_class: "#{local_assigns[:trigger] == :icon ? 'right-0' : 'left-0'} w-72 overflow-hidden",
+      search: { placeholder: t('common.user_dropdown.search_placeholder') } } do %>
+  <div class="max-h-64 overflow-y-auto py-1"
+       data-user-select-target="list"
+       data-action="scroll->user-select#scroll"
+       data-loading-text="<%= t('common.user_dropdown.loading') %>"
+       data-empty-text="<%= t('common.user_dropdown.no_results') %>">
+    <% users.each do |u| %>
+      <button type="button"
+              class="dropdown-item w-full text-left"
+              data-action="click->user-select#select"
+              data-user-select-target="item"
+              data-user-id="<%= u[:id] %>"
+              data-user-name="<%= u[:name] %>"
+              data-avatar-url="<%= u[:avatar_url] %>"
+              data-avatar-color="<%= ui_avatar_color(u[:name]) %>">
+        <span class="flex-shrink-0">
+          <% if u[:avatar_url].present? %>
+            <img src="<%= u[:avatar_url] %>" alt="<%= u[:name] %>" class="w-6 h-6 rounded-full object-cover flex-shrink-0"
+                 onerror="var f=this.nextElementSibling;f.classList.remove('hidden');this.replaceWith(f)">
+            <span class="hidden"><%= ui_avatar(u[:name], size: :sm) %></span>
+          <% else %>
+            <%= ui_avatar(u[:name], size: :sm) %>
+          <% end %>
+        </span>
+        <span class="truncate font-medium" title="<%= u[:name] %>"><%= u[:name] %></span>
+      </button>
+    <% end %>
   </div>
-</div>
+<% end %>

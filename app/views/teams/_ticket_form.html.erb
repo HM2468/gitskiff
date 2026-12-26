@@ -51,7 +51,7 @@
         <% unless type_locked %>
         <div>
           <label class="form-label"><%= t('tickets.form.type') %></label>
-          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
+          <% trigger = capture do %>
             <button type="button"
                     class="form-input form-input-borderless flex items-center justify-between gap-2 font-medium text-gray-800"
                     data-action="dropdown#toggle">
@@ -61,9 +61,12 @@
               </span>
               <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
             </button>
-            <div data-dropdown-target="menu" data-ticket-form-target="typeMenu"
-                 class="dropdown-menu left-0 hidden max-h-60 w-full overflow-y-auto"></div>
-          </div>
+          <% end %>
+          <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                dir: '7:30',
+                menu_class: 'left-0 max-h-60 w-full overflow-y-auto',
+                menu_data: { 'ticket-form-target': 'typeMenu' } } do %>
+          <% end %>
         </div>
         <% end %>
 
@@ -83,7 +86,7 @@
 
         <div class="<%= 'mt-4' unless type_locked && !show_repos %>">
           <label class="form-label"><%= t('tickets.form.priority') %></label>
-          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
+          <% trigger = capture do %>
             <button type="button"
                     class="form-input form-input-borderless flex items-center justify-between gap-2 text-gray-800"
                     data-action="dropdown#toggle">
@@ -93,9 +96,12 @@
               </span>
               <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
             </button>
-            <div data-dropdown-target="menu" data-ticket-form-target="priorityMenu"
-                 class="dropdown-menu left-0 hidden max-h-60 w-full overflow-y-auto"></div>
-          </div>
+          <% end %>
+          <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                dir: '7:30',
+                menu_class: 'left-0 max-h-60 w-full overflow-y-auto',
+                menu_data: { 'ticket-form-target': 'priorityMenu' } } do %>
+          <% end %>
         </div>
 
         <%# Personal-repo issues have no sprints (@selectable_sprints is nil) %>
@@ -113,7 +119,7 @@
 
         <div class="mt-4">
           <label class="form-label"><%= t('tickets.form.assignee') %></label>
-          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
+          <% trigger = capture do %>
             <button type="button"
                     class="form-input form-input-borderless flex items-center justify-between gap-2 text-gray-800"
                     data-action="dropdown#toggle">
@@ -122,14 +128,17 @@
               </span>
               <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
             </button>
-            <div data-dropdown-target="menu" data-ticket-form-target="assigneeMenu"
-                 class="dropdown-menu left-0 hidden max-h-60 w-full overflow-y-auto"></div>
-          </div>
+          <% end %>
+          <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                dir: '7:30',
+                menu_class: 'left-0 max-h-60 w-full overflow-y-auto',
+                menu_data: { 'ticket-form-target': 'assigneeMenu' } } do %>
+          <% end %>
         </div>
 
         <div class="mt-4">
           <label class="form-label"><%= t('tickets.form.collaborators') %></label>
-          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
+          <% trigger = capture do %>
             <button type="button"
                     class="form-input form-input-borderless flex items-center justify-between gap-2 text-gray-800"
                     data-action="dropdown#toggle">
@@ -140,10 +149,16 @@
               </span>
               <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
             </button>
-            <div data-dropdown-target="menu" data-ticket-form-target="collaboratorMenu"
-                 class="dropdown-menu left-0 hidden max-h-60 w-full overflow-y-auto"></div>
+          <% end %>
+          <% after = capture do %>
             <div data-ticket-form-target="collaboratorInputs"></div>
-          </div>
+          <% end %>
+          <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                after: after,
+                dir: '7:30',
+                menu_class: 'left-0 max-h-60 w-full overflow-y-auto',
+                menu_data: { 'ticket-form-target': 'collaboratorMenu' } } do %>
+          <% end %>
         </div>
 
         <h2 class="mb-3 mt-6 text-sm font-semibold text-gray-700"><%= t('teams.dashboard.tickets.show.details') %></h2>

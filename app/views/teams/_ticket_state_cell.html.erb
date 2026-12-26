@@ -3,9 +3,7 @@
     locals:
       ticket    - the Ticket record
 %>
-<div class="relative" data-controller="dropdown ticket-state" data-dropdown-portal-value="true" data-dropdown-dir-value="6"
-     data-ticket-state-url-value="<%= ticket_route(:update, ticket) %>"
-     data-ticket-state-failed-message-value="<%= t('common.errors.state_update_failed') %>">
+<% trigger = capture do %>
   <button type="button"
           class="w-full flex items-center px-3 py-3 text-left group"
           data-action="click->dropdown#toggle">
@@ -15,16 +13,21 @@
       <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
     </span>
   </button>
-  <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm hidden">
-    <% (ticket.ticket_type&.ticket_states || []).each do |state| %>
-      <button type="button"
-              class="dropdown-item w-full text-left <%= 'selected' if state.id == ticket.state_id %>"
-              data-ticket-state-id="<%= state.id %>"
-              data-state-color="<%= state.color %>"
-              data-action="ticket-state#select">
-        <span class="h-5 w-5 rounded-full flex-shrink-0" style="background-color: <%= state.color %>"></span>
-        <%= state.display_title %>
-      </button>
-    <% end %>
-  </div>
-</div>
+<% end %>
+<%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+      controllers: 'ticket-state',
+      portal: true,
+      dir: '6',
+      data: { 'ticket-state-url-value': "#{ticket_route(:update, ticket)}", 'ticket-state-failed-message-value': t('common.errors.state_update_failed') },
+      menu_class: 'dropdown-menu-w-sm' } do %>
+  <% (ticket.ticket_type&.ticket_states || []).each do |state| %>
+    <button type="button"
+            class="dropdown-item w-full text-left <%= 'selected' if state.id == ticket.state_id %>"
+            data-ticket-state-id="<%= state.id %>"
+            data-state-color="<%= state.color %>"
+            data-action="ticket-state#select">
+      <span class="h-5 w-5 rounded-full flex-shrink-0" style="background-color: <%= state.color %>"></span>
+      <%= state.display_title %>
+    </button>
+  <% end %>
+<% end %>

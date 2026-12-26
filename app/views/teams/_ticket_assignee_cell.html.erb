@@ -8,7 +8,7 @@
      data-ticket-members-failed-message-value="<%= t('common.errors.ticket_update_failed') %>"
      data-ticket-members-assignee-url-value="<%= ticket_route(:update_assignee, ticket) %>">
   <% if can_edit_members %>
-    <div class="relative" data-controller="dropdown" data-dropdown-portal-value="true" data-dropdown-dir-value="4:30">
+    <% trigger = capture do %>
       <button type="button"
               class="w-full flex items-center justify-center px-3 py-3 group"
               data-action="click->dropdown#toggle">
@@ -26,25 +26,29 @@
           <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
         </span>
       </button>
-      <div data-dropdown-target="menu" data-ticket-members-target="assigneeMenu" class="dropdown-menu dropdown-menu-w-sm hidden">
+    <% end %>
+    <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+          portal: true,
+          dir: '4:30',
+          menu_class: 'dropdown-menu-w-sm',
+          menu_data: { 'ticket-members-target': 'assigneeMenu' } } do %>
+      <button type="button"
+              class="dropdown-item w-full text-left <%= 'selected' if ticket.assignee_id.to_i == 0 %>"
+              data-list-assignee-user-id=""
+              data-action="ticket-members#selectAssignee">
+        <span class="text-gray-400"><%= t('tickets.form.unassigned') %></span>
+      </button>
+      <% ticket.can_assignee_users.each do |user| %>
         <button type="button"
-                class="dropdown-item w-full text-left <%= 'selected' if ticket.assignee_id.to_i == 0 %>"
-                data-list-assignee-user-id=""
+                class="dropdown-item w-full text-left <%= 'selected' if user.id == ticket.assignee_id %>"
+                data-list-assignee-user-id="<%= user.id %>"
+                data-user-label="<%= user.name.presence || user.username %>"
                 data-action="ticket-members#selectAssignee">
-          <span class="text-gray-400"><%= t('tickets.form.unassigned') %></span>
+          <%= render 'shared/avatar', subject: user, size: :xs, link: false %>
+          <%= user.name.presence || user.username %>
         </button>
-        <% ticket.can_assignee_users.each do |user| %>
-          <button type="button"
-                  class="dropdown-item w-full text-left <%= 'selected' if user.id == ticket.assignee_id %>"
-                  data-list-assignee-user-id="<%= user.id %>"
-                  data-user-label="<%= user.name.presence || user.username %>"
-                  data-action="ticket-members#selectAssignee">
-            <%= render 'shared/avatar', subject: user, size: :xs, link: false %>
-            <%= user.name.presence || user.username %>
-          </button>
-        <% end %>
-      </div>
-    </div>
+      <% end %>
+    <% end %>
   <% elsif ticket.assignee.present? %>
     <div class="flex items-center justify-center px-3 py-3">
       <%= render 'shared/avatar', subject: ticket.assignee, size: :xs %>

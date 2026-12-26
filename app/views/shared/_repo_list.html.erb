@@ -1,15 +1,5 @@
 <%# locals: (search_data:, list_data:, list_id: nil) %>
-<div class="dropdown-filter" data-controller="search-box">
-  <div class="relative">
-    <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
-    <%= tag.input type: 'search',
-          placeholder: t('layouts.header.repo_search_placeholder'),
-          aria: { label: t('layouts.header.repo_search_placeholder') },
-          autocomplete: 'off',
-          data: { search_box_target: 'input' }.merge(search_data) %>
-    <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
-  </div>
-</div>
+<%= render 'shared/dropdown_search', placeholder: t('layouts.header.repo_search_placeholder'), data: search_data %>
 <%= tag.div id: list_id, data: list_data, class: 'max-h-72 overflow-y-auto px-1 py-1' do %>
   <%= yield %>
 <% end %>

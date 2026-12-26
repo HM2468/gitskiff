@@ -47,27 +47,16 @@
   </button>
   <%# Dropdown panel %>
   <div data-ref-selector-target="panel"
-       class="hidden absolute <%= align == :right ? 'right-0' : 'left-0' %> top-full mt-1 <%= panel_width %> bg-white border border-gray-200 rounded-xl shadow-xl z-50">
+       class="dropdown-menu hidden <%= align == :right ? 'right-0' : 'left-0' %> top-full <%= panel_width %>">
     <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200">
       <span class="text-sm font-semibold text-gray-900" data-ref-selector-target="panelTitle"></span>
       <button type="button" data-action="click->ref-selector#close" class="text-gray-400 hover:text-gray-600" aria-label="<%= t('common.close') %>">
         <%= remix_icon(:close, extra_class: 'text-lg') %>
       </button>
     </div>
-    <div class="px-3 py-2 border-b border-gray-200">
-      <%# The shared search box (search-box controller) announces its query
-          to ref-selector#filter; its placeholder comes from the partial's
-          `search_placeholder` local. %>
-      <div class="flex items-center gap-2 border border-blue-400 rounded-md px-3 py-1.5 ring-2 ring-blue-200"
-           data-controller="search-box">
-        <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-        <input type="search" placeholder="<%= search_placeholder %>" autocomplete="off"
-               aria-label="<%= search_placeholder %>"
-               data-search-box-target="input" data-ref-selector-target="search"
-               class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
-        <%= render 'shared/search_clear_btn' %>
-      </div>
-    </div>
+    <%# The query goes to ref-selector#filter; the placeholder comes from the
+        partial's `search_placeholder` local. %>
+    <%= render 'shared/dropdown_search', placeholder: search_placeholder, data: { ref_selector_target: 'search' } %>
     <% if tags_enabled %>
       <div class="flex border-b border-gray-200">
         <button type="button" data-action="click->ref-selector#showBranches" data-ref-selector-target="branchesTab"

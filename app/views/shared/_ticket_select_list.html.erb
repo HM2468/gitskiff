@@ -14,13 +14,7 @@
 <% preselected = local_assigns[:preselected] || [] %>
 <% placeholder = local_assigns[:placeholder] || t('repos.pull_requests.new.ticket_placeholder') %>
 
-<div class="relative" data-controller="dropdown ticket-select"
-     data-action="search-box:search->ticket-select#search"
-     data-dropdown-dir-value="7:30"
-     data-ticket-select-mode-value="form"
-     data-ticket-select-remote-url-value="<%= remote_url %>"
-     data-ticket-select-per-page-value="<%= local_assigns.fetch(:per_page, ApplicationController::PAGE_SIZE_MD) %>"
-     data-ticket-select-preselected-value="<%= preselected.to_json %>">
+<% trigger = capture do %>
   <input type="hidden" name="<%= input_name %>"
          value="<%= preselected.map { |ticket| ticket[:id] }.join(',') %>"
          data-ticket-select-target="input">
@@ -34,26 +28,17 @@
           data-ticket-select-target="label"></span>
     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
   </button>
-
-  <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full overflow-hidden">
-    <div class="border-b border-gray-100 p-1">
-      <%# The shared search box (search-box controller) announces its query
-          to ticket-select#search. %>
-      <div class="relative" data-controller="search-box">
-        <%= remix_icon(:search, extra_class: 'absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none') %>
-        <input type="search" placeholder="<%= t('repos.pull_requests.new.ticket_search') %>" autocomplete="off"
-               aria-label="<%= t('repos.pull_requests.new.ticket_search') %>"
-               class="form-input-borderless w-full rounded-md py-2 pl-8 pr-8 text-sm focus:outline-none"
-               data-search-box-target="input">
-        <%= render 'shared/search_clear_btn', extra_class: 'absolute right-1.5 top-1/2 -translate-y-1/2' %>
-      </div>
-    </div>
-
-    <div class="max-h-80 overflow-y-auto py-1" data-ticket-select-target="list"
-         data-action="scroll->ticket-select#scroll"
-         data-loading-text="<%= t('common.user_dropdown.loading') %>"
-         data-empty-text="<%= t('repos.pull_requests.new.no_ticket_matches') %>"
-         data-no-repo-tickets-text="<%= t('repos.pull_requests.new.no_repo_tickets') %>"
-         data-finished-label="<%= t('repos.pull_requests.new.finished_tickets') %>"></div>
-  </div>
-</div>
+<% end %>
+<%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+      controllers: 'ticket-select',
+      dir: '7:30',
+      data: { action: 'search-box:search->ticket-select#search', 'ticket-select-mode-value': 'form', 'ticket-select-remote-url-value': "#{remote_url}", 'ticket-select-per-page-value': "#{local_assigns.fetch(:per_page, ApplicationController::PAGE_SIZE_MD)}", 'ticket-select-preselected-value': "#{preselected.to_json}" },
+      menu_class: 'left-0 w-full overflow-hidden',
+      search: { placeholder: t('repos.pull_requests.new.ticket_search') } } do %>
+  <div class="max-h-80 overflow-y-auto py-1" data-ticket-select-target="list"
+       data-action="scroll->ticket-select#scroll"
+       data-loading-text="<%= t('common.user_dropdown.loading') %>"
+       data-empty-text="<%= t('repos.pull_requests.new.no_ticket_matches') %>"
+       data-no-repo-tickets-text="<%= t('repos.pull_requests.new.no_repo_tickets') %>"
+       data-finished-label="<%= t('repos.pull_requests.new.finished_tickets') %>"></div>
+<% end %>

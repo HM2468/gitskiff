@@ -77,25 +77,27 @@
           <span class="tooltip-tip tooltip-tip--below" id="compare-fullscreen-tip"><%= t('repos.compare.fullscreen') %></span>
         </button>
         <%# Settings (layout dropdown) %>
-        <div class="relative flex-shrink-0" data-controller="dropdown">
+        <% trigger = capture do %>
           <button class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap"
                   data-action="click->dropdown#toggle">
             <%= remix_icon(:settings, extra_class: 'text-lg') %>
             <span class="tooltip-tip tooltip-tip--below tooltip-tip--right"><%= t('repos.commits.show.layout') %></span>
           </button>
-          <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden dropdown-menu-w-sm py-1">
-            <button type="button" class="dropdown-item"
-                    data-action="click->diff-view#selectUnified">
-              <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0', data: { diff_view_target: 'unifiedCheck' }) %>
-              <%= t('repos.commits.show.unified') %>
-            </button>
-            <button type="button" class="dropdown-item"
-                    data-action="click->diff-view#selectSplit">
-              <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0 invisible', data: { diff_view_target: 'splitCheck' }) %>
-              <%= t('repos.commits.show.split') %>
-            </button>
-          </div>
-        </div>
+        <% end %>
+        <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+              wrapper_class: 'relative flex-shrink-0',
+              menu_class: 'left-0 dropdown-menu-w-sm py-1' } do %>
+          <button type="button" class="dropdown-item"
+                  data-action="click->diff-view#selectUnified">
+            <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0', data: { diff_view_target: 'unifiedCheck' }) %>
+            <%= t('repos.commits.show.unified') %>
+          </button>
+          <button type="button" class="dropdown-item"
+                  data-action="click->diff-view#selectSplit">
+            <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0 invisible', data: { diff_view_target: 'splitCheck' }) %>
+            <%= t('repos.commits.show.split') %>
+          </button>
+        <% end %>
         <%# Files changed %>
         <span class="text-gray-300">·</span>
         <span class="font-medium text-gray-700"><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>

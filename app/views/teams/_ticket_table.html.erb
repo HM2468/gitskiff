@@ -28,7 +28,7 @@
       <div class="ml-auto flex max-w-full flex-wrap items-center gap-2">
         <%# Repo issues are a single ticket type, so the type filter is team-only. %>
         <% unless repo_ticket_context? %>
-        <div class="relative" data-controller="dropdown">
+        <% trigger = capture do %>
           <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:ticket_type_id].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="ticket-type-filter">
             <span class="truncate" title="<%= t('tickets.form.type') %>"><%= t('tickets.form.type') %></span>
@@ -39,24 +39,25 @@
               <%= remix_icon(:close, extra_class: 'text-sm') %>
             <% end %>
           <% end %>
-          <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
-            <%= link_to t('teams.dashboard.tickets.all_ticket_types'), filter_url.call(ticket_type_id: nil), class: "dropdown-item #{'selected' if params[:ticket_type_id].blank?}" %>
-            <% ticket_types.each do |item| %>
-              <%= link_to filter_url.call(ticket_type_id: item[:id]), class: "dropdown-item #{'selected' if item[:id].to_s == params[:ticket_type_id].to_s}" do %>
-                <% if item[:icon].present? %>
-                  <span style="color: <%= item[:color] %>"><%= remix_icon(item[:icon].to_sym, extra_class: 'text-base flex-shrink-0') %></span>
-                <% else %>
-                  <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
-                <% end %>
-                <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
+        <% end %>
+        <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+              menu_class: 'dropdown-menu-w-sm left-0 top-full mt-1' } do %>
+          <%= link_to t('teams.dashboard.tickets.all_ticket_types'), filter_url.call(ticket_type_id: nil), class: "dropdown-item #{'selected' if params[:ticket_type_id].blank?}" %>
+          <% ticket_types.each do |item| %>
+            <%= link_to filter_url.call(ticket_type_id: item[:id]), class: "dropdown-item #{'selected' if item[:id].to_s == params[:ticket_type_id].to_s}" do %>
+              <% if item[:icon].present? %>
+                <span style="color: <%= item[:color] %>"><%= remix_icon(item[:icon].to_sym, extra_class: 'text-base flex-shrink-0') %></span>
+              <% else %>
+                <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
               <% end %>
+              <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
             <% end %>
-          </div>
-        </div>
+          <% end %>
+        <% end %>
 
         <% end %>
 
-        <div class="relative" data-controller="dropdown">
+        <% trigger = capture do %>
           <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="assignee-filter">
             <span class="truncate" title="<%= t('tickets.form.assignee') %>"><%= t('tickets.form.assignee') %></span>
@@ -67,19 +68,20 @@
               <%= remix_icon(:close, extra_class: 'text-sm') %>
             <% end %>
           <% end %>
-          <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
-            <%= link_to t('teams.dashboard.tickets.all_assignees'), filter_url.call(assignee_id: nil), class: "dropdown-item #{'selected' if params[:assignee_id].blank?}" %>
-            <%= link_to t('teams.dashboard.tickets.unassigned'), filter_url.call(assignee_id: 'unassigned'), class: "dropdown-item #{'selected' if params[:assignee_id] == 'unassigned'}" %>
-            <% members.each do |item| %>
-              <%= link_to filter_url.call(assignee_id: item[:id]), class: "dropdown-item #{'selected' if item[:id].to_s == params[:assignee_id].to_s}" do %>
-                <%= render 'shared/avatar', subject: item[:user], size: :xs, link: false %>
-                <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
-              <% end %>
+        <% end %>
+        <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+              menu_class: 'dropdown-menu-w-sm left-0 top-full mt-1' } do %>
+          <%= link_to t('teams.dashboard.tickets.all_assignees'), filter_url.call(assignee_id: nil), class: "dropdown-item #{'selected' if params[:assignee_id].blank?}" %>
+          <%= link_to t('teams.dashboard.tickets.unassigned'), filter_url.call(assignee_id: 'unassigned'), class: "dropdown-item #{'selected' if params[:assignee_id] == 'unassigned'}" %>
+          <% members.each do |item| %>
+            <%= link_to filter_url.call(assignee_id: item[:id]), class: "dropdown-item #{'selected' if item[:id].to_s == params[:assignee_id].to_s}" do %>
+              <%= render 'shared/avatar', subject: item[:user], size: :xs, link: false %>
+              <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
             <% end %>
-          </div>
-        </div>
+          <% end %>
+        <% end %>
 
-        <div class="relative" data-controller="dropdown">
+        <% trigger = capture do %>
           <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:priority].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="priority-filter">
             <span class="truncate" title="<%= t('tickets.form.priority') %>"><%= t('tickets.form.priority') %></span>
@@ -90,21 +92,22 @@
               <%= remix_icon(:close, extra_class: 'text-sm') %>
             <% end %>
           <% end %>
-          <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
-            <%= link_to t('teams.dashboard.tickets.all_priorities'), filter_url.call(priority: nil), class: "dropdown-item #{'selected' if params[:priority].blank?}" %>
-            <% priority_sets.each do |set| %>
-              <div class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= set[:label] %></div>
-              <% set[:values].each do |item| %>
-                <%= link_to filter_url.call(priority: item[:value]), class: "dropdown-item #{'selected' if item[:value] == params[:priority].to_s}" do %>
-                  <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
-                  <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
-                <% end %>
+        <% end %>
+        <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+              menu_class: 'dropdown-menu-w-sm left-0 top-full mt-1' } do %>
+          <%= link_to t('teams.dashboard.tickets.all_priorities'), filter_url.call(priority: nil), class: "dropdown-item #{'selected' if params[:priority].blank?}" %>
+          <% priority_sets.each do |set| %>
+            <div class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= set[:label] %></div>
+            <% set[:values].each do |item| %>
+              <%= link_to filter_url.call(priority: item[:value]), class: "dropdown-item #{'selected' if item[:value] == params[:priority].to_s}" do %>
+                <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
+                <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
               <% end %>
             <% end %>
-          </div>
-        </div>
+          <% end %>
+        <% end %>
 
-        <div class="relative" data-controller="dropdown">
+        <% trigger = capture do %>
           <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:state_id].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="state-filter">
             <span class="truncate" title="<%= t('common.filter_titles.state') %>"><%= t('common.filter_titles.state') %></span>
@@ -115,19 +118,20 @@
               <%= remix_icon(:close, extra_class: 'text-sm') %>
             <% end %>
           <% end %>
-          <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm left-0 top-full mt-1 hidden">
-            <%= link_to t('teams.dashboard.tickets.all_states'), filter_url.call(state_id: nil), class: "dropdown-item #{'selected' if params[:state_id].blank?}" %>
-            <% state_sets.each do |set| %>
-              <div class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= set[:label] %></div>
-              <% set[:values].each do |item| %>
-                <%= link_to filter_url.call(state_id: item[:value]), class: "dropdown-item #{'selected' if item[:value] == params[:state_id].to_s}" do %>
-                  <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
-                  <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
-                <% end %>
+        <% end %>
+        <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+              menu_class: 'dropdown-menu-w-sm left-0 top-full mt-1' } do %>
+          <%= link_to t('teams.dashboard.tickets.all_states'), filter_url.call(state_id: nil), class: "dropdown-item #{'selected' if params[:state_id].blank?}" %>
+          <% state_sets.each do |set| %>
+            <div class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= set[:label] %></div>
+            <% set[:values].each do |item| %>
+              <%= link_to filter_url.call(state_id: item[:value]), class: "dropdown-item #{'selected' if item[:value] == params[:state_id].to_s}" do %>
+                <span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= item[:color] %>"></span>
+                <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
               <% end %>
             <% end %>
-          </div>
-        </div>
+          <% end %>
+        <% end %>
       </div>
 
     </div>
