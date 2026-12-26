@@ -16,7 +16,8 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
     @object_requests = []
     requests = @object_requests
     stub_singleton_method(GitalyClient, :call) do |*args, **|
-      next [].each if args[2] == :list_refs
+      # The refs, and the LFS pointers a push adds: none
+      next [].each if %i[list_refs list_lfs_pointers list_all_lfs_pointers].include?(args[2])
       raise "Unexpected RPC #{args[2]}" unless %i[list_blobs list_all_blobs].include?(args[2])
       requests << args[3]
       [].each

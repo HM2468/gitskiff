@@ -120,7 +120,7 @@ class AdminReposIntegrationTest < IntegrationTests::TestCase
     assert_equal 1, handed.size
 
     get admin_page
-    assert_select "form[action='#{admin_page}/backup'] button[disabled]"
+    assert_select "form[action='#{admin_page}/backup'] input[type=submit][disabled]"
   ensure
     restore_singleton_method(Git::ManualRepoBackupJob, :perform_later)
     Gitskiff::Application.config.redis_cratos.del(RepoBackups::Lock.key(repo.id), RepoBackups::ManualRun.key(repo.id))
