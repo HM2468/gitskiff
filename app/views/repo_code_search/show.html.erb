@@ -7,7 +7,10 @@
 <% end %>
 
 <div class="gs-page-container space-y-4 pb-6">
-  <h2 class="page-title"><%= t('repos.code_search.title') %></h2>
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h2 class="page-title"><%= t('repos.code_search.title') %></h2>
+    <p class="form-hint"><%= t('repos.code_search.hint', min: Repos::CodeSearchService::MIN_QUERY_LENGTH) %></p>
+  </div>
 
   <%# One row: the ref, the query, the case option. Switching the ref keeps the
       query and the option. %>
@@ -36,7 +39,6 @@
           data: { controller: 'auto-submit' },
           placeholder: t('repos.code_search.placeholder') %>
   </div>
-  <p class="form-hint"><%= t('repos.code_search.hint', min: Repos::CodeSearchService::MIN_QUERY_LENGTH) %></p>
 
   <% if @error %>
     <p class="form-error-msg" role="alert"><%= @error %></p>
