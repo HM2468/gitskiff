@@ -5,13 +5,20 @@ require 'test_helper'
 class KbDocumentTest < ActiveSupport::TestCase
   setup do
     @user = IntegrationTests::Fixtures.administrator
-    Sidekiq::Testing.inline! do
-      @team = IntegrationTests::Fixtures.create_team('itest-kb-storage')
-    end
+    # Creating a team hands it to Team::ManageJob for the after-create work
+    # (the sample knowledge-base document among it): the job runs by hand,
+    # not through a queue
+    handed = capture_enqueues(Team::ManageJob)
+    @team = IntegrationTests::Fixtures.create_team('itest-kb-storage')
+    handed.each { |action, team_id| Team::ManageJob.perform_now(action, team_id) }
     @service = KnowledgeBases::DocService.new(@team, @user)
     @document = KnowledgeBases::SpaceService.new(@team, @user)
       .create_document!(name: "Storage #{SecureRandom.hex(4)}", parent_id: 0)
     @entry = @document.kb_entry
+  end
+
+  teardown do
+    restore_singleton_method(Team::ManageJob, :perform_later)
   end
 
   test 'Document resolves to KbDocument through the entry polymorphic association' do
