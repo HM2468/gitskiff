@@ -167,11 +167,11 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     sign_in user
 
     get "/#{user.username}/workspaces"
-    assert_select 'html[data-theme="classic"]', 1, 'a user without a choice gets the default theme'
+    assert_select 'html[data-theme="paper"]', 1, 'a user without a choice gets the default theme'
     Users::ThemeService::AVAILABLE_THEMES.each do |theme|
       assert_select "#gs-header button[data-action='click->theme#switch'][data-theme-param='#{theme}']", 1
     end
-    assert_select "#gs-header button.selected[data-theme-param='classic']", 1
+    assert_select "#gs-header button.selected[data-theme-param='paper']", 1
 
     patch '/theme', params: { theme: 'navy' }
     assert_response :ok
@@ -188,7 +188,7 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     patch '/theme', params: { theme: 'frame' }
     assert_response :redirect, 'anonymous visitors are sent to log in'
     get '/login'
-    assert_select 'html[data-theme="classic"]', 1, 'guests see the default theme'
+    assert_select 'html[data-theme="paper"]', 1, 'guests see the default theme'
   end
 
   # --- user home -----------------------------------------------------------

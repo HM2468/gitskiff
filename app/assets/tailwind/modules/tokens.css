@@ -1,6 +1,6 @@
 /*  Design tokens — every CSS custom property the app styles read.
     The unlayered :root below holds the chrome / button / input / folder /
-    syntax / code / Markdown variables ("classic", the default look);
+    syntax / code / Markdown variables ("classic"; the default theme is Users::ThemeService::DEFAULT_THEME);
     themes.css overrides them per theme. The @layer components :root at
     the end holds the semantic colors and the shared control heights. */
 

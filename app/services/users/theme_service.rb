@@ -13,8 +13,9 @@ module Users
   class ThemeService
     REDIS_KEY_PREFIX = 'user-theme'
     TTL              = 7.days
-    DEFAULT_THEME    = 'classic'
-    AVAILABLE_THEMES = %w[classic airy sage paper navy forest charcoal].freeze
+    DEFAULT_THEME    = 'paper'
+    # In the order the Theme menu lists them, the default first
+    AVAILABLE_THEMES = %w[paper classic airy sage navy forest charcoal].freeze
 
     def initialize(user_id)
       @user_id = user_id

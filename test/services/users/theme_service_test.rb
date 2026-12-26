@@ -13,21 +13,21 @@ class Users::ThemeServiceTest < ActiveSupport::TestCase
   end
 
   test 'without a stored choice the default theme is returned' do
-    assert_equal 'classic', Users::ThemeService.new(@user_id).get
+    assert_equal 'paper', Users::ThemeService.new(@user_id).get
   end
 
   test 'a stored theme is read back per user' do
     Users::ThemeService.new(@user_id).set('navy')
 
     assert_equal 'navy', Users::ThemeService.new(@user_id).get
-    assert_equal 'classic', Users::ThemeService.new(@other_id).get
+    assert_equal 'paper', Users::ThemeService.new(@other_id).get
   end
 
   test 'unknown values fall back to the default on write and on read' do
     Users::ThemeService.new(@user_id).set('neon')
-    assert_equal 'classic', Users::ThemeService.new(@user_id).get
+    assert_equal 'paper', Users::ThemeService.new(@user_id).get
 
     Rails.cache.write("#{Users::ThemeService::REDIS_KEY_PREFIX}:#{@user_id}", 'stale-theme')
-    assert_equal 'classic', Users::ThemeService.new(@user_id).get
+    assert_equal 'paper', Users::ThemeService.new(@user_id).get
   end
 end

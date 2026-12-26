@@ -256,7 +256,7 @@ manifest of the design system, which lives in `app/assets/tailwind/modules/`
   `.section-title`, `.form-label`, …).
 - `tokens.css` — `:root` design tokens: semantic colors, the control heights
   `--control-height{-sm,,-lg}`, and the chrome / button / folder / syntax /
-  code / Markdown variables ("classic", the default look).
+  code / Markdown variables ("classic"; the default theme is `paper`).
 - `themes.css` — per-theme overrides (`html[data-theme="…"]`) and the
   code-view palettes scoped to `.code-theme`.
 - The remaining modules hold the semantic classes views use instead of long
