@@ -107,6 +107,16 @@
     transition-property: color, background-color, box-shadow;
     transition-duration: 150ms;
   }
+  /*  A glass control deepens under the pointer, where the lit top edge
+      reads as a gap between the frame and the highlight: hover drops it
+      (.btn-glass does the same in buttons.css). The last two are the ticket
+      table's cells, whose glass follows the hovered button around it */
+  :where(.btn, .form-input, .search-box).glass-card:hover,
+  .repo-ref-control.glass-card:hover,
+  :where(.ticket-details, .auth-card) .form-input:hover,
+  .group:hover > .glass-card {
+    --glass-top-edge: transparent;
+  }
   /*  A sprint-card is a link or a list row: hover brightens it a step.
       backdrop-filter makes every card a stacking context, which would keep
       a long-title tooltip (tooltips.css) under the cards after it, so a
