@@ -2960,8 +2960,8 @@ type SearchFilesByContentRequest struct {
 
 	// repository is the repo to search. The storage_name and relative_path attributes must be provided.
 	Repository *Repository `protobuf:"bytes,1,opt,name=repository,proto3" json:"repository,omitempty"`
-	// query is the grep pattern to use. Queries are case-insensitive and are compatible
-	// with Perl regexp syntax.
+	// query is the single-line string to search for. It is matched literally and
+	// case-insensitively.
 	Query string `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
 	// ref is the reference to limit the search scope by, for example a commit or
 	// branch name.

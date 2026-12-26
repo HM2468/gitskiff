@@ -117,6 +117,7 @@ module IntegrationPlan
           integration/manual_test.rb
           integration/accounts/events_feed_test.rb
           integration/repos/code_pages_test.rb
+          integration/repos/code_search_test.rb
           models/sprint_test.rb
           models/ticket_test.rb
           models/ticket_ident_test.rb

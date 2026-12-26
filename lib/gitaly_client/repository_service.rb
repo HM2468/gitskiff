@@ -287,10 +287,10 @@ module GitalyClient
       GitalyClient.call(@storage, :repository_service, :search_files_by_name, request, timeout: GitalyClient.fast_timeout).flat_map(&:files)
     end
 
-    def search_files_by_content(ref, query, options = {})
+    def search_files_by_content(ref, query, timeout:)
       request = Gitaly::SearchFilesByContentRequest.new(repository: @gitaly_repo, ref:, query:)
-      response = GitalyClient.call(@storage, :repository_service, :search_files_by_content, request, timeout: GitalyClient.default_timeout)
-      search_results_from_response(response, options)
+      response = GitalyClient.call(@storage, :repository_service, :search_files_by_content, request, timeout:)
+      search_results_from_response(response)
     end
 
     def search_files_by_regexp(ref, filter)
@@ -318,24 +318,19 @@ module GitalyClient
       Array(error.to_rpc_status&.details).any? { |detail| detail.type_url.end_with?('.SkippedError') }
     end
 
-    def search_results_from_response(gitaly_response, options = {})
-      limit = options[:limit]
-
+    # One string per hunk, joined from the chunks it was streamed in
+    def search_results_from_response(gitaly_response)
       matches = []
-      matches_count = 0
       current_match = +''
 
       gitaly_response.each do |message|
         next if message.nil?
-
-        break if limit && matches_count >= limit
 
         current_match << message.match_data
 
         if message.end_of_match
           matches << current_match
           current_match = +''
-          matches_count += 1
         end
       end
 

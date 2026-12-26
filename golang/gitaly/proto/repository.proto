@@ -176,8 +176,9 @@ service RepositoryService {
     };
   }
 
-  // SearchFilesByContent searches files in the repository using the provided grep pattern.
+  // SearchFilesByContent searches files in the repository for a fixed string.
   // For each result, the matched line is returned along with the two previous and next lines.
+  // The server stops after 100 matched lines or 500 lines in total.
   rpc SearchFilesByContent(SearchFilesByContentRequest) returns (stream SearchFilesByContentResponse) {
     option (op_type) = {
       op: ACCESSOR
@@ -815,8 +816,8 @@ message SearchFilesByNameResponse {
 message SearchFilesByContentRequest {
   // repository is the repo to search. The storage_name and relative_path attributes must be provided.
   Repository repository = 1 [(target_repository)=true];
-  // query is the grep pattern to use. Queries are case-insensitive and are compatible
-  // with Perl regexp syntax.
+  // query is the single-line string to search for. It is matched literally and
+  // case-insensitively.
   string query = 2;
   // ref is the reference to limit the search scope by, for example a commit or
   // branch name.

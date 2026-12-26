@@ -110,3 +110,11 @@ rpc = "/gitaly.RepositoryService/PruneRepositoryBackups"
 max_per_repo = 1
 max_queue_size = 10
 max_queue_wait = "10m"
+
+# Code search is bounded site-wide by Rails (Repos::CodeSearchLimiter); this is
+# the safety net per repository.
+[[concurrency]]
+rpc = "/gitaly.RepositoryService/SearchFilesByContent"
+max_per_repo = 5
+max_queue_size = 5
+max_queue_wait = "1s"

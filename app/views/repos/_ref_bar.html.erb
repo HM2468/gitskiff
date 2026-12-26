@@ -29,6 +29,13 @@
       <%= remix_icon(:compare, extra_class: 'text-base') %>
       <span><%= t('repos.show.compare') %></span>
     <% end %>
+    <% if can?(current_user, :download_code, @repo) %>
+      <%= link_to repo_code_search_path(params[:namespace], params[:repo_path], ref: ref),
+            class: ref_link_class do %>
+        <%= remix_icon(:file_search, extra_class: 'text-base') %>
+        <span><%= t('repos.show.search_code') %></span>
+      <% end %>
+    <% end %>
     <%= link_to repo_commits_path(params[:namespace], params[:repo_path], ref: ref),
           class: ref_link_class do %>
       <%= remix_icon(:commit, extra_class: 'text-base') %>

@@ -1714,6 +1714,20 @@ zh-CN:
         overview: 概览
         stale: 不活跃
         yours: 我的
+    code_search:
+      errors:
+        failed: 搜索失败，请稍后再试。
+        invalid_query: 请输入 %{min} 到 %{max} 个字符的单行内容。
+        ref_not_found: 找不到该分支、标签或提交。
+        site_busy: 当前搜索过多，请稍后再试。
+        timeout: 搜索超时，已停止。请输入更具体的内容。
+        user_busy: 你的上一次搜索仍在进行，请稍后再试。
+      hint: 按原样匹配输入的文本，忽略大小写。至少 %{min} 个字符。
+      no_results: 没有匹配的行
+      placeholder: 搜索文件内容，按回车开始
+      summary: 匹配行数：%{lines} · 文件数：%{files}
+      title: 代码搜索
+      truncated: 只显示了前面的结果。请输入更具体的内容查看其余部分。
     commits:
       all_users: 所有用户
       clear_author: 清除提交者筛选
@@ -2632,6 +2646,7 @@ zh-CN:
       readme_description: 添加 README，介绍项目用途、安装步骤和使用方法。
       releases: 发行版
       resize_sidebar: 拖拽调整文件树宽度；双击恢复默认
+      search_code: 搜索代码
       tags: 标签
       upload_file: 上传文件
     submodules:

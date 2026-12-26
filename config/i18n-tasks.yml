@@ -21,6 +21,8 @@ data:
     - config/locales/app.%{locale}.yml
 
 ignore_unused:
+  # Repos::CodeSearchService#failure builds the key from the reason
+  - 'repos.code_search.errors.*'
   # Computed CI/CD lifecycle labels and declared integration secret fields.
   - 'cicd.states.*'
   - 'cicd.api_token_secret'

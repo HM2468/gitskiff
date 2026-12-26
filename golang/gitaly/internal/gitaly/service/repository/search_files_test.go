@@ -125,11 +125,12 @@ func TestSearchFilesByContent(t *testing.T) {
 			desc: "multiple matching files with multiple matching lines",
 			request: &gitalypb.SearchFilesByContentRequest{
 				Repository: repoProto,
-				Query:      "[ac]-[16]",
+				Query:      "-",
 				Ref:        []byte("branch"),
 			},
 			expectedMatches: []string{
 				generateMatch("branch", "a", 1, 6, prefixedLine("a")),
+				generateMatch("branch", "b", 1, 6, prefixedLine("b")),
 				generateMatch("branch", "dir/c", 1, 6, prefixedLine("c")),
 			},
 		},
@@ -143,15 +144,22 @@ func TestSearchFilesByContent(t *testing.T) {
 			expectedMatches: nil,
 		},
 		{
-			desc: "with regexp limiter only recognized by pcre",
+			desc: "regular expression is matched literally",
 			request: &gitalypb.SearchFilesByContentRequest{
 				Repository: repoProto,
-				Query:      "(*LIMIT_MATCH=1)a",
+				Query:      "[ac]-[16]",
 				Ref:        []byte("branch"),
 			},
-			expectedMatches: []string{
-				generateMatch("branch", "a", 1, 6, prefixedLine("a")),
+			expectedMatches: nil,
+		},
+		{
+			desc: "multi-line query",
+			request: &gitalypb.SearchFilesByContentRequest{
+				Repository: repoProto,
+				Query:      "a-1\nb-1",
+				Ref:        []byte("branch"),
 			},
+			expectedErr: structerr.NewInvalidArgument("query must be a single line"),
 		},
 		{
 			desc: "large file",
@@ -161,7 +169,7 @@ func TestSearchFilesByContent(t *testing.T) {
 				Ref:        []byte(largeFilesCommit),
 			},
 			expectedMatches: []string{
-				generateMatch(largeFilesCommit.String(), "huge-file", 1, 210000, staticLine("abcdefghi")),
+				generateMatch(largeFilesCommit.String(), "huge-file", 1, searchContentMaxMatchedLines, staticLine("abcdefghi")),
 			},
 		},
 		{
@@ -172,7 +180,7 @@ func TestSearchFilesByContent(t *testing.T) {
 				Ref:        []byte(largeFilesCommit),
 			},
 			expectedMatches: []string{
-				generateMatch(largeFilesCommit.String(), "huge-utf8", 1, 70000, staticLine("你今天吃了什么东西?")),
+				generateMatch(largeFilesCommit.String(), "huge-utf8", 1, searchContentMaxMatchedLines, staticLine("你今天吃了什么东西?")),
 			},
 		},
 		{
@@ -183,7 +191,8 @@ func TestSearchFilesByContent(t *testing.T) {
 				Ref:        []byte(largeLineCommit),
 			},
 			expectedMatches: []string{
-				generateMatch(largeLineCommit.String(), "huge-line-file", 1, 1, staticLine(strings.Repeat("abcdefghi", 1024*64))),
+				// Cut to searchContentMaxLineBytes, prefix included.
+				generateMatch(largeLineCommit.String(), "huge-line-file", 1, 1, staticLine(strings.Repeat("abcdefghi", 1024*64)))[:searchContentMaxLineBytes] + "\n",
 			},
 		},
 		{

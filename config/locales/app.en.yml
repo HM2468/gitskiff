@@ -1892,6 +1892,21 @@ en:
         overview: Overview
         stale: Stale
         yours: Yours
+    code_search:
+      errors:
+        failed: The search failed. Try again later.
+        invalid_query: Enter a single line of %{min} to %{max} characters.
+        ref_not_found: Branch, tag or commit not found.
+        site_busy: Too many searches are running. Try again in a moment.
+        timeout: The search took too long and was stopped. Enter a more specific search.
+        user_busy: Your previous search is still running. Try again in a moment.
+      hint: The text is matched as written, ignoring case. At least %{min} characters.
+      no_results: No matching lines
+      placeholder: Search in file contents, then press Enter
+      summary: 'Matched lines: %{lines} · Files: %{files}'
+      title: Search code
+      truncated: Only the first results are shown. Enter a more specific search to
+        see the rest.
     commits:
       all_users: All users
       clear_author: Clear author filter
@@ -2918,6 +2933,7 @@ en:
         get started.
       releases: Releases
       resize_sidebar: Drag to resize the file tree; double-click to reset
+      search_code: Search code
       tags: Tags
       upload_file: Upload file
     submodules:

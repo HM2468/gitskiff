@@ -9,6 +9,9 @@ import { Controller } from "@hotwired/stimulus"
 // dropdown controller portals under <body> (Stimulus reconnects the
 // controller after the move; a controller of the menu's parent cannot).
 //
+// A manual box (data-search-box-manual-value="true") is for a search too
+// costly to run while typing: it searches on Enter and on clearing only.
+//
 // What a box does, everywhere the same:
 //   - typing searches once the user pauses: 300 ms after the last keystroke
 //     when the results change in place (a list filtered in the browser, a
@@ -78,7 +81,7 @@ function sendsForm(input, pending) {
 
 export default class extends Controller {
   static targets = ["input", "clear"]
-  static values  = { submit: { type: Boolean, default: false } }
+  static values  = { submit: { type: Boolean, default: false }, manual: { type: Boolean, default: false } }
 
   connect() {
     this._timer = null
@@ -143,7 +146,7 @@ export default class extends Controller {
     if (event.isComposing) return
     clearTimeout(this._timer)
     const query = this.query()
-    if (query === this._searched) return
+    if (this.manualValue || query === this._searched) return
     this._typedAt = Date.now()
     // Typed while this box's page is still loading: its pause is counted from
     // here on the new page

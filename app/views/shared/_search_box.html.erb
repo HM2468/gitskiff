@@ -5,7 +5,8 @@
     (the form must be GET — a box inside a POST form only announces its query
     through `search-box:search`).
     locals: name (the query parameter, "q" by default; nil for a box that is
-    only read in the browser), value, placeholder, label (aria label, the
+    only read in the browser), value, manual (search on Enter only, for a search too
+    costly to run while typing), placeholder, label (aria label, the
     placeholder by default), class (the box's width / layout), input (extra
     options of the text field), submit, testid, clear_testid. Every local is
     optional: a partial local that was not passed does not exist, so they are
@@ -15,7 +16,7 @@
    placeholder = local_assigns[:placeholder] %>
 <div class="search-box input-focus-within <%= local_assigns[:class] %>"
      data-controller="search-box"
-     <% if local_assigns[:submit] %>data-search-box-submit-value="true"<% end %><% if local_assigns[:testid] %> data-testid="<%= local_assigns[:testid] %>"<% end %>>
+     <% if local_assigns[:submit] %>data-search-box-submit-value="true"<% end %><% if local_assigns[:manual] %>data-search-box-manual-value="true"<% end %><% if local_assigns[:testid] %> data-testid="<%= local_assigns[:testid] %>"<% end %>>
   <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
   <%# A box without a name gets no id: search_field_tag would give it an empty one %>
   <%= search_field_tag name, value,

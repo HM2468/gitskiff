@@ -19,7 +19,10 @@ A box is on the form tier when it has `submit: true` and sits in a GET form:
 `shared/_search_form` always, and `shared/_search_box` with `submit: true`
 inside a larger GET filter form. Every other box — `shared/_search_box` alone,
 or a filter row mounting the controller by hand — is on the in-place tier.
-There is no per-page override: a page cannot pick its own delay.
+There is no per-page override: a page cannot pick its own delay. A search too
+costly to run while typing takes `manual: true` instead and has no delay at all:
+it is sent on Enter and on clearing only (repository code search,
+`repo_code_search/show`).
 
 ### Where each tier is used
 

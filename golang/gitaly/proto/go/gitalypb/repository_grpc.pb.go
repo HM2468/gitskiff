@@ -119,8 +119,9 @@ type RepositoryServiceClient interface {
 	Cleanup(ctx context.Context, in *CleanupRequest, opts ...grpc.CallOption) (*CleanupResponse, error)
 	// GetRawChanges returns metadata in raw format on the changes between two revisions.
 	GetRawChanges(ctx context.Context, in *GetRawChangesRequest, opts ...grpc.CallOption) (RepositoryService_GetRawChangesClient, error)
-	// SearchFilesByContent searches files in the repository using the provided grep pattern.
+	// SearchFilesByContent searches files in the repository for a fixed string.
 	// For each result, the matched line is returned along with the two previous and next lines.
+	// The server stops after 100 matched lines or 500 lines in total.
 	SearchFilesByContent(ctx context.Context, in *SearchFilesByContentRequest, opts ...grpc.CallOption) (RepositoryService_SearchFilesByContentClient, error)
 	// SearchFilesByName searches files in the repository based on its name and an
 	// optional filter.
@@ -775,8 +776,9 @@ type RepositoryServiceServer interface {
 	Cleanup(context.Context, *CleanupRequest) (*CleanupResponse, error)
 	// GetRawChanges returns metadata in raw format on the changes between two revisions.
 	GetRawChanges(*GetRawChangesRequest, RepositoryService_GetRawChangesServer) error
-	// SearchFilesByContent searches files in the repository using the provided grep pattern.
+	// SearchFilesByContent searches files in the repository for a fixed string.
 	// For each result, the matched line is returned along with the two previous and next lines.
+	// The server stops after 100 matched lines or 500 lines in total.
 	SearchFilesByContent(*SearchFilesByContentRequest, RepositoryService_SearchFilesByContentServer) error
 	// SearchFilesByName searches files in the repository based on its name and an
 	// optional filter.

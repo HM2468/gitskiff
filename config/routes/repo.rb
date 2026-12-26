@@ -104,6 +104,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'diffs/pull_preview',              to: 'diffs#pull_preview',  as: :repo_pull_diff_preview
     get    'diffs/compare_diffs',              to: 'diffs#compare_diffs',  as: :repo_compare_diffs
     get    'files/search',                     to: 'trees#files_search',   as: :repo_files_search
+    get    'search',                           to: 'repo_code_search#show',  as: :repo_code_search
     get    'logs_tree/*ref_and_path',          to: 'trees#logs_tree',      as: :repo_logs_tree,         format: false
     get    'raw/:blob_id',                     to: 'blobs#raw',            as: :repo_raw,               constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get    'lfs/:oid/download',                 to: 'blobs#download_lfs',   as: :repo_lfs_download,      constraints: { oid: /[0-9a-f]{64}/ }

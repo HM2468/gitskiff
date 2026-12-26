@@ -1,0 +1,91 @@
+# frozen_string_literal: true
+
+require_relative '../../test_helper'
+
+# Code search of one repository on the Web (git-grep through Gitaly) and the
+# bounds that keep it from taking the node down.
+class RepoCodeSearchIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:team) do
+    IntegrationTests::Fixtures.create_team('itest-code-search', members: { bob => TeamRole::MEMBER })
+  end
+  shared_fixture(:repo) do
+    IntegrationTests::Fixtures.create_repo(team, path: 'code-search', user: administrator,
+                                                 files: { 'src/app.txt' => "first\nNeedle <b>(a+)+</b>\nlast\n",
+                                                          'many.txt' => "haystack\n" * 150 })
+  end
+  shared_fixture(:outsider) { IntegrationTests::Fixtures.create_user('itest-code-search-outsider') }
+
+  def teardown
+    Repos::CodeSearchLimiter.redis.del(Repos::CodeSearchLimiter::KEY)
+    super
+  end
+
+  def search(query, **params)
+    get "/#{repo.path_with_namespace}/search", params: { q: query, **params }
+  end
+
+  def test_finds_a_literal_string_ignoring_case_and_escapes_the_line
+    sign_in bob
+
+    search 'needle <b>(a+)+'
+    assert_response :success
+    assert_select 'section header a', 'src/app.txt'
+    assert_select 'section mark', 'Needle <b>(a+)+'
+    assert_select 'section code b', false
+
+    # A pattern is only ever a string
+    search 'f.rst'
+    assert_response :success
+    assert_select 'section', false
+  end
+
+  def test_stops_at_the_match_limit
+    sign_in bob
+
+    search 'haystack'
+    assert_response :success
+    assert_select 'section mark', Repos::CodeSearchService::MAX_MATCHES
+    assert_includes response.body, I18n.t('repos.code_search.truncated')
+  end
+
+  def test_refuses_short_queries_and_unknown_refs
+    sign_in bob
+
+    search 'ne'
+    assert_response :unprocessable_entity
+    search 'needle', ref: 'no-such-ref'
+    assert_response :not_found
+  end
+
+  def test_refuses_a_search_over_the_concurrency_limits
+    sign_in bob
+    limiter = Repos::CodeSearchLimiter
+    hold = ->(member) { limiter.redis.zadd(limiter::KEY, Time.current.to_i + limiter::TTL, member) }
+
+    hold.call(bob.id)
+    search 'needle'
+    assert_response :too_many_requests
+    assert_includes response.body, CGI.escapeHTML(I18n.t('repos.code_search.errors.user_busy'))
+
+    limiter.redis.del(limiter::KEY)
+    limiter::MAX_RUNNING.times { |i| hold.call("other-#{i}") }
+    search 'needle'
+    assert_response :too_many_requests
+    assert_equal limiter::MAX_RUNNING, limiter.redis.zcard(limiter::KEY)
+  end
+
+  def test_a_slot_is_freed_after_the_search
+    sign_in bob
+
+    search 'needle'
+    assert_response :success
+    assert_equal 0, Repos::CodeSearchLimiter.redis.zcard(Repos::CodeSearchLimiter::KEY)
+  end
+
+  def test_hides_a_private_repository_from_outsiders
+    sign_in outsider
+
+    search 'needle'
+    assert_response :not_found
+  end
+end

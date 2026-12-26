@@ -991,13 +991,11 @@ module GitObject
       gitaly_ref_client.tag_names_contains_sha(sha)
     end
 
-    def search_files_by_content(query, ref, options = {})
+    # query is matched literally by Gitaly: never escape it
+    def search_files_by_content(query, ref, timeout:)
       return [] if empty? || query.blank?
 
-      safe_query = Regexp.escape(query)
-      ref ||= root_ref
-
-      gitaly_repository_client.search_files_by_content(ref, safe_query, options)
+      gitaly_repository_client.search_files_by_content(ref || root_ref, query, timeout:)
     end
 
     def can_be_merged?(source_sha, target_sha)
