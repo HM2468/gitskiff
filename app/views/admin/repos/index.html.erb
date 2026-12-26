@@ -30,9 +30,9 @@
   <% end %>
 
   <% if @repos.any? %>
-    <div class="border border-gray-200 rounded-lg overflow-hidden bg-white">
-      <% @repos.each_with_index do |repo, index| %>
-        <div class="flex flex-wrap items-center gap-4 px-5 py-3 <%= 'border-t border-gray-100' if index.positive? %>">
+    <div class="gs-list-panel list-dividers">
+      <% @repos.each do |repo| %>
+        <div class="flex flex-wrap items-center gap-4 px-5 py-3">
           <div class="text-xl text-gray-400"><%= remix_icon(:repo) %></div>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">

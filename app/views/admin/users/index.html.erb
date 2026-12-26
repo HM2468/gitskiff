@@ -28,9 +28,9 @@
   <% end %>
 
   <% if @users.any? %>
-    <div class="border border-gray-200 rounded-lg overflow-hidden bg-white">
-      <% @users.each_with_index do |user, index| %>
-        <div class="flex flex-wrap items-center gap-4 px-5 py-3 <%= 'border-t border-gray-100' if index.positive? %>">
+    <div class="gs-list-panel list-dividers">
+      <% @users.each do |user| %>
+        <div class="flex flex-wrap items-center gap-4 px-5 py-3">
           <%= render 'shared/avatar', subject: user, size: :md, link: false %>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">

@@ -4,7 +4,7 @@
 <% edit_roles = !self_edit && current_user.super_admin? %>
 <%= form_with model: user, scope: :user, url: user.persisted? ? admin_user_path(user.id) : admin_users_path,
       local: true, data: { turbo: false },
-      class: 'bg-white border border-gray-200 rounded-lg p-6 space-y-5' do |f| %>
+      class: 'list-surface rounded-lg border border-(--app-panel-border) p-6 space-y-5' do |f| %>
   <%= ui_input(:username, f:, label: t('admin.users.form.username'), required: true,
         hint: t('admin.users.form.username_hint'), error: user.errors[:username].first,
         autocomplete: 'off') %>
