@@ -1,9 +1,9 @@
-/*  Tooltip — one look (the dark pill, --tooltip-tip-* tokens, instant),
-    two layouts.
+/*  Tooltip — instant, in two layouts: a dark pill for a short hint
+    (--tooltip-tip-* tokens), a light card for long text (--tooltip-card-*).
     Short hint: add `tooltip-wrap` to the trigger element, place a
     `tooltip-tip` child inside — one line, centered above the trigger.
     Long text (a commit message, a description): place a `tooltip-card`
-    child instead — same pill, but it wraps at max-w-lg and sits below the
+    child instead — a light card that wraps at max-w-lg and sits below the
     trigger, left-aligned (`--above` / `--right` to flip). Under
     truncated-tooltip (a `card` target) the card is placed inside the
     clipping pane it opens in: above when there is no room below, slid to
@@ -39,18 +39,18 @@
   .tooltip-tip--left {
     @apply right-0 left-auto translate-x-0;
   }
-  /* Long-text tooltip: the .tooltip-tip pill with wrapping and its own
-     placement. A title+body pair is separated by a hairline in the pill's
-     own text color. The slide is truncated-tooltip's: a card that would run
+  /* Long-text tooltip: a light card with wrapping and its own placement.
+     A title+body pair is separated by a hairline in the card's own text
+     color. The slide is truncated-tooltip's: a card that would run
      past its clipping pane's edge is moved along its side, in px */
   .tooltip-card {
     @apply pointer-events-none absolute top-full left-0 z-50 mt-1.5
            w-max max-w-lg whitespace-pre-wrap rounded px-2 py-1 text-xs
            opacity-0 transition-opacity;
     translate: 0 var(--tooltip-card-shift, 0px);
-    background-color: var(--tooltip-tip-bg);
-    color: var(--tooltip-tip-fg);
-    box-shadow: var(--tooltip-tip-shadow);
+    background-color: var(--tooltip-card-bg);
+    color: var(--tooltip-card-fg);
+    box-shadow: var(--tooltip-card-shadow);
   }
   .tooltip-wrap:hover .tooltip-card {
     @apply opacity-100;
