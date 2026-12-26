@@ -1,11 +1,6 @@
 module RepoPathNamespace
   extend ActiveSupport::Concern
 
-  # The "http(s)://<host>/" prefix of a URL on this instance. It is built from
-  # Settings, so it lives here rather than in Gitskiff::Regex, which stays
-  # loadable without the application (test/unit/regex_test.rb).
-  HOSTS_URL_PREFIX = %r{^https?://(#{Settings.gitskiff['hosts'].map { |h| Regexp.escape(h) }.join('|')})/}
-
   def path_with_namespace
     namespace ? "#{namespace.complete_path}/#{path}" : path
   end
@@ -146,12 +141,6 @@ module RepoPathNamespace
 
     def url_to_repo(path_with_namespace)
       "#{Gitskiff.config.gitskiff.ssh_path_prefix}#{path_with_namespace}.git"
-    end
-
-    def find_by_url(url)
-      return unless url =~ HOSTS_URL_PREFIX
-      path_with_namespace = url.gsub(HOSTS_URL_PREFIX, '').gsub(/(\.git|\/)$/, '')
-      Repo.find_with_namespace(path_with_namespace)
     end
   end
 end

@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 # Repository import: Repos::CreateService#import_repository queues
-# Repository::ImportJob (a remote Git source) or Repository::ImportInternalJob
-# (another repository of this instance). The state of one import is a single
+# Repository::ImportJob to fetch a remote Git source. The state of one import is a single
 # cache entry per repository — `repo_import:<id>`, { status, attempts, jid,
 # error } — kept for as long as a fetch may run (GitalyClient.max_timeout) and
 # moved only by the named transitions:
@@ -118,13 +117,12 @@ module RepoImport
   end
 
   # Operator cancel: removes the queued job and, with it, a repository that
-  # never received a push. The import jobs do not retry, so a job that already
+  # never received a push. The import job does not retry, so a job that already
   # started runs to its end and nothing is cancelled. Returns whether the
   # repository was destroyed
   def cancel_import
     jid = import_jid
-    queues = [ Repository::ImportJob, Repository::ImportInternalJob ].map(&:queue_name)
-    return false unless jid && queues.any? { |name| Sidekiq::Queue.new(name).find_job(jid)&.delete }
+    return false unless jid && Sidekiq::Queue.new(Repository::ImportJob.queue_name).find_job(jid)&.delete
 
     Rails.cache.delete(import_cache_key)
     destroy if last_push_at.blank?

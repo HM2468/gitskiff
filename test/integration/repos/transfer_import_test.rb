@@ -73,27 +73,6 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     assert RepoPolicy.new(carol, repo).destroy?
   end
 
-  def test_repo_import_forks_a_local_gitaly_repository
-    source = IntegrationTests::Fixtures.create_repo(team, path: 'import-source',
-                                                    files: { 'itest-source.md' => 'source content' },
-                                                    user: administrator)
-    # Use the configured internal host so the URL blocker can recognize this
-    # as an internal URL and CreateService can fork the local Gitaly repo.
-    import_url = source.http_url_to_repo("http://#{Settings.gitskiff.host}:#{ENV.fetch('PORT', '3000')}")
-    imported = Repos::CreateService.new(administrator, {
-      repo: { name: 'itest-imported', path: 'itest-imported',
-              namespace_path: team.path, import_url: }
-    }).create
-
-    assert imported.persisted?, "#{imported.errors.full_messages.to_sentence} (URL #{import_url}; forbidden=#{Gitskiff::UrlBlocker.forbidden_fetch_url?(import_url)})"
-    assert_equal import_url, imported.import_url
-    assert_equal source.repository.commit(source.default_branch).id,
-                 imported.repository.commit(imported.default_branch).id
-    assert_includes imported.repository.blob_at(imported.repository.commit(imported.default_branch).id,
-                                                'itest-source.md').data,
-                    'source content'
-  end
-
   # --- remote URL import --------------------------------------------------------
   # There is no Web import form (docs/repo_import.md: operator-script scope);
   # Repos::CreateService is the entry point. The only remote Git host in the

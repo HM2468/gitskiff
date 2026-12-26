@@ -32,7 +32,6 @@ const (
 	RepositoryService_Fsck_FullMethodName                    = "/gitaly.RepositoryService/Fsck"
 	RepositoryService_WriteRef_FullMethodName                = "/gitaly.RepositoryService/WriteRef"
 	RepositoryService_FindMergeBase_FullMethodName           = "/gitaly.RepositoryService/FindMergeBase"
-	RepositoryService_CreateFork_FullMethodName              = "/gitaly.RepositoryService/CreateFork"
 	RepositoryService_CreateRepositoryFromURL_FullMethodName = "/gitaly.RepositoryService/CreateRepositoryFromURL"
 	RepositoryService_CreateBundle_FullMethodName            = "/gitaly.RepositoryService/CreateBundle"
 	RepositoryService_CreateBundleFromRefList_FullMethodName = "/gitaly.RepositoryService/CreateBundleFromRefList"
@@ -91,14 +90,6 @@ type RepositoryServiceClient interface {
 	// FindMergeBase returns the best common ancestor between two or more commits. Consult the man
 	// pages of git-merge-base(1) for more information on how this is calculated.
 	FindMergeBase(ctx context.Context, in *FindMergeBaseRequest, opts ...grpc.CallOption) (*FindMergeBaseResponse, error)
-	// CreateFork creates a new repository from a specific source repository. This new repository will
-	// have the same branches and tags as the source repository. Internal references will not be
-	// recreated in the forked repository.
-	//
-	// all objects of the source repository will be duplicated, that is there are no space savings by
-	// creating the repository like this. The newly created repository does not join the object pool
-	// of the source repository, if there is any.
-	CreateFork(ctx context.Context, in *CreateForkRequest, opts ...grpc.CallOption) (*CreateForkResponse, error)
 	// CreateRepositoryFromURL creates a new repo and seeds it with the contents of an existing Git repo
 	// reachable at the provided URL.
 	CreateRepositoryFromURL(ctx context.Context, in *CreateRepositoryFromURLRequest, opts ...grpc.CallOption) (*CreateRepositoryFromURLResponse, error)
@@ -314,15 +305,6 @@ func (c *repositoryServiceClient) WriteRef(ctx context.Context, in *WriteRefRequ
 func (c *repositoryServiceClient) FindMergeBase(ctx context.Context, in *FindMergeBaseRequest, opts ...grpc.CallOption) (*FindMergeBaseResponse, error) {
 	out := new(FindMergeBaseResponse)
 	err := c.cc.Invoke(ctx, RepositoryService_FindMergeBase_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *repositoryServiceClient) CreateFork(ctx context.Context, in *CreateForkRequest, opts ...grpc.CallOption) (*CreateForkResponse, error) {
-	out := new(CreateForkResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_CreateFork_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -748,14 +730,6 @@ type RepositoryServiceServer interface {
 	// FindMergeBase returns the best common ancestor between two or more commits. Consult the man
 	// pages of git-merge-base(1) for more information on how this is calculated.
 	FindMergeBase(context.Context, *FindMergeBaseRequest) (*FindMergeBaseResponse, error)
-	// CreateFork creates a new repository from a specific source repository. This new repository will
-	// have the same branches and tags as the source repository. Internal references will not be
-	// recreated in the forked repository.
-	//
-	// all objects of the source repository will be duplicated, that is there are no space savings by
-	// creating the repository like this. The newly created repository does not join the object pool
-	// of the source repository, if there is any.
-	CreateFork(context.Context, *CreateForkRequest) (*CreateForkResponse, error)
 	// CreateRepositoryFromURL creates a new repo and seeds it with the contents of an existing Git repo
 	// reachable at the provided URL.
 	CreateRepositoryFromURL(context.Context, *CreateRepositoryFromURLRequest) (*CreateRepositoryFromURLResponse, error)
@@ -872,9 +846,6 @@ func (UnimplementedRepositoryServiceServer) WriteRef(context.Context, *WriteRefR
 }
 func (UnimplementedRepositoryServiceServer) FindMergeBase(context.Context, *FindMergeBaseRequest) (*FindMergeBaseResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FindMergeBase not implemented")
-}
-func (UnimplementedRepositoryServiceServer) CreateFork(context.Context, *CreateForkRequest) (*CreateForkResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method CreateFork not implemented")
 }
 func (UnimplementedRepositoryServiceServer) CreateRepositoryFromURL(context.Context, *CreateRepositoryFromURLRequest) (*CreateRepositoryFromURLResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateRepositoryFromURL not implemented")
@@ -1179,24 +1150,6 @@ func _RepositoryService_FindMergeBase_Handler(srv interface{}, ctx context.Conte
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RepositoryServiceServer).FindMergeBase(ctx, req.(*FindMergeBaseRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _RepositoryService_CreateFork_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateForkRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).CreateFork(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_CreateFork_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).CreateFork(ctx, req.(*CreateForkRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1639,10 +1592,6 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FindMergeBase",
 			Handler:    _RepositoryService_FindMergeBase_Handler,
-		},
-		{
-			MethodName: "CreateFork",
-			Handler:    _RepositoryService_CreateFork_Handler,
 		},
 		{
 			MethodName: "CreateRepositoryFromURL",

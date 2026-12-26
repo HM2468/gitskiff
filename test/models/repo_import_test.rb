@@ -155,7 +155,7 @@ class RepoImportTest < ActiveSupport::TestCase
     assert_equal false, record.cancel_import, 'the job is not in any import queue'
     assert_equal 'waiting', record.import_status
 
-    found = Repository::ImportInternalJob.queue_name
+    found = Repository::ImportJob.queue_name
     assert_equal false, record.cancel_import, 'a repository that received a push is kept'
     assert_nil record.import_status, 'the entry goes with the job'
 

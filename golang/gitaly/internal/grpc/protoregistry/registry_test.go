@@ -83,7 +83,6 @@ func TestNewProtoRegistry(t *testing.T) {
 			"CalculateChecksum":       OpAccessor,
 			"Cleanup":                 OpMaintenance,
 			"CreateBundle":            OpAccessor,
-			"CreateFork":              OpMutator,
 			"CreateRepository":        OpMutator,
 			"CreateRepositoryFromURL": OpMutator,
 			"FetchBundle":             OpMutator,

@@ -815,13 +815,6 @@ module GitObject
       end
     end
 
-    def fork_repository(source_repository)
-      wrapped_gitaly_errors do
-        gitaly_repository_client.fork_repository(source_repository)
-      end
-      Gitskiff::StorageLogger.info({ **self.as_json, method: __method__ })
-    end
-
     def import_repository(url, http_authorization_header: '', mirror: false)
       raise ArgumentError, "don't use disk paths with import_repository: #{url.inspect}" if url.start_with?('.', '/')
 

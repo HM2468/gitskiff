@@ -481,7 +481,7 @@ None of these are needed for routing, but they decide which links Rails and the 
 **`Settings.gitskiff.hosts`** (derived by `config/settings.rb`; dev default: `gitskiff.test`, `localhost:3000`, `gitskiff.test:3000`)
 
 - Every host(:port) form the app answers on: the bare host covers the nginx vhost, the `:3000` entries cover direct puma access.
-- Used for Markdown reference links (`Markdown::ExternalLinks`), own-host clone-URL rewriting (`RepoPathNamespace::HOSTS_URL_PREFIX`) and URL-blocker internal-web exemptions (`Gitskiff::UrlBlocker`).
+- Used for Markdown reference links (`Markdown::ExternalLinks`), and URL-blocker internal-web exemptions (`Gitskiff::UrlBlocker`).
 
 **lfsd `EXTERNAL_URL`** (`docker/lfsd/lfsd.ini.tmpl`, rendered by the lfsd container's entrypoint from `GITSKIFF_PROTOCOL` and `GITSKIFF_HOST`)
 

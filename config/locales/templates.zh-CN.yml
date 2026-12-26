@@ -78,11 +78,10 @@ zh-CN:
 
       ## 参与贡献
 
-      1. Fork 本仓库
-      2. 创建特性分支（`git checkout -b feature/my-feature`）
-      3. 提交更改（`git commit -m '添加某功能'`）
-      4. 推送到分支（`git push origin feature/my-feature`）
-      5. 发起 Pull Request
+      1. 创建特性分支（`git checkout -b feature/my-feature`）
+      2. 提交更改（`git commit -m '添加某功能'`）
+      3. 推送到分支（`git push origin feature/my-feature`）
+      4. 发起 Pull Request
     ticket:
       bug: |
         ## 概述

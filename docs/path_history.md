@@ -36,7 +36,7 @@ Indexes:
 
 ### Repository by full path
 
-`Repo.find_with_namespace(full_path)` is the one resolver; every git access goes through it (SSH via ssh-gate and HTTP via git-gate both call `POST /api/v1/internal/authorize/access`, which calls it with the `pwn`), as do `Repo.find_by_url` and the API / controller lookups by `namespace_path` + `repo_path`.
+`Repo.find_with_namespace(full_path)` is the one resolver; every git access goes through it (SSH via ssh-gate and HTTP via git-gate both call `POST /api/v1/internal/authorize/access`, which calls it with the `pwn`), as do the API / controller lookups by `namespace_path` + `repo_path`.
 
 ```
 Repo.find_with_namespace("A/b")

@@ -118,22 +118,6 @@ module GitalyClient
       response.base.presence
     end
 
-    def fork_repository(source_repository)
-      request = Gitaly::CreateForkRequest.new(
-        repository: @gitaly_repo,
-        source_repository: source_repository.gitaly_repository
-      )
-
-      GitalyClient.call(
-        @storage,
-        :repository_service,
-        :create_fork,
-        request,
-        remote_storage: source_repository.storage,
-        timeout: GitalyClient.long_timeout
-      )
-    end
-
     def import_repository(source, http_authorization_header: '', mirror: false)
       request = Gitaly::CreateRepositoryFromURLRequest.new(
         repository: @gitaly_repo,

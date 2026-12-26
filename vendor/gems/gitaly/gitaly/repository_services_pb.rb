@@ -48,14 +48,6 @@ module Gitaly
       # FindMergeBase returns the best common ancestor between two or more commits. Consult the man
       # pages of git-merge-base(1) for more information on how this is calculated.
       rpc :FindMergeBase, ::Gitaly::FindMergeBaseRequest, ::Gitaly::FindMergeBaseResponse
-      # CreateFork creates a new repository from a specific source repository. This new repository will
-      # have the same branches and tags as the source repository. Internal references will not be
-      # recreated in the forked repository.
-      #
-      # all objects of the source repository will be duplicated, that is there are no space savings by
-      # creating the repository like this. The newly created repository does not join the object pool
-      # of the source repository, if there is any.
-      rpc :CreateFork, ::Gitaly::CreateForkRequest, ::Gitaly::CreateForkResponse
       # CreateRepositoryFromURL creates a new repo and seeds it with the contents of an existing Git repo
       # reachable at the provided URL.
       rpc :CreateRepositoryFromURL, ::Gitaly::CreateRepositoryFromURLRequest, ::Gitaly::CreateRepositoryFromURLResponse
@@ -75,8 +67,9 @@ module Gitaly
       rpc :Cleanup, ::Gitaly::CleanupRequest, ::Gitaly::CleanupResponse
       # GetRawChanges returns metadata in raw format on the changes between two revisions.
       rpc :GetRawChanges, ::Gitaly::GetRawChangesRequest, stream(::Gitaly::GetRawChangesResponse)
-      # SearchFilesByContent searches files in the repository using the provided grep pattern.
+      # SearchFilesByContent searches files in the repository for a fixed string.
       # For each result, the matched line is returned along with the two previous and next lines.
+      # The server stops after 100 matched lines or 500 lines in total.
       rpc :SearchFilesByContent, ::Gitaly::SearchFilesByContentRequest, stream(::Gitaly::SearchFilesByContentResponse)
       # SearchFilesByName searches files in the repository based on its name and an
       # optional filter.

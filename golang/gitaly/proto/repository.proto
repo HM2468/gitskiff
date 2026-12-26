@@ -108,19 +108,6 @@ service RepositoryService {
     };
   }
 
-  // CreateFork creates a new repository from a specific source repository. This new repository will
-  // have the same branches and tags as the source repository. Internal references will not be
-  // recreated in the forked repository.
-  //
-  // all objects of the source repository will be duplicated, that is there are no space savings by
-  // creating the repository like this. The newly created repository does not join the object pool
-  // of the source repository, if there is any.
-  rpc CreateFork(CreateForkRequest) returns (CreateForkResponse) {
-    option (op_type) = {
-      op: MUTATOR
-    };
-  }
-
   // CreateRepositoryFromURL creates a new repo and seeds it with the contents of an existing Git repo
   // reachable at the provided URL.
   rpc CreateRepositoryFromURL(CreateRepositoryFromURLRequest) returns (CreateRepositoryFromURLResponse) {
@@ -606,22 +593,6 @@ message FindMergeBaseRequest {
 message FindMergeBaseResponse {
   // base is the commit ID of the best ancestor between the provided revisions.
   string base = 1;
-}
-
-// CreateForkRequest is a request for the CreateFork RPC.
-message CreateForkRequest {
-  // repository is the repository that shall be created.
-  Repository repository = 1 [(target_repository)=true];
-  // source_repository is the repository that shall be forked.
-  //
-  // Note that the source repository is intentionally not marked as an additional repository that is
-  // to be rewritten by Praefect. This is because Gitaly will use the source repository to perform a
-  // gRPC call, which must use the original non-rewritten repository.
-  Repository source_repository = 2;
-}
-
-// CreateForkResponse is a response for the CreateFork RPC.
-message CreateForkResponse {
 }
 
 // CreateRepositoryFromURLRequest is a request for the CreateRepositoryFromURL RPC.
