@@ -45,12 +45,12 @@ class RepoCodeSearchIntegrationTest < IntegrationTests::TestCase
     search 'needle'
     assert_response :success
     assert_select 'section', false
-    assert_select 'input[name=ignore_case]:not([checked])'
+    assert_select 'input[type=radio][name=ignore_case][value="0"][checked]'
 
     search 'needle', ignore_case: '1'
     assert_response :success
     assert_select 'section mark', 'Needle'
-    assert_select 'input[name=ignore_case][checked]'
+    assert_select 'input[type=radio][name=ignore_case][value="1"][checked]'
   end
 
   def test_the_ref_dropdown_keeps_the_query_and_the_case_option

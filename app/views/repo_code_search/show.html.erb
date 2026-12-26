@@ -7,30 +7,35 @@
 <% end %>
 
 <div class="gs-page-container space-y-4 pb-6">
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-    <h2 class="page-title"><%= t('repos.code_search.title') %></h2>
-    <%# Switching the ref keeps the query and the case option %>
-    <% search_path = repo_code_search_path(params[:namespace], params[:repo_path],
-                                           { q: @query.presence, ignore_case: ('1' if @ignore_case) }.compact) %>
+  <h2 class="page-title"><%= t('repos.code_search.title') %></h2>
+
+  <%# One row: the ref, the query, the case option. Switching the ref keeps the
+      query and the option. %>
+  <% search_path = repo_code_search_path(params[:namespace], params[:repo_path],
+                                         { q: @query.presence, ignore_case: ('1' if @ignore_case) }.compact) %>
+  <% case_options = capture do %>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1" role="radiogroup" aria-label="<%= t('repos.code_search.case_option') %>">
+      <% { '0' => t('repos.code_search.match_case'), '1' => t('repos.code_search.ignore_case') }.each do |value, text| %>
+        <label class="flex items-center gap-1.5 text-sm text-gray-700">
+          <%= radio_button_tag :ignore_case, value, @ignore_case == (value == '1'), data: { action: 'change->auto-submit#submit' } %>
+          <%= text %>
+        </label>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="flex flex-wrap items-center gap-3">
     <%= render 'shared/ref_selector',
           branches_url: repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
           tags_url: repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
           current_ref: @ref, default_branch: @repo.default_branch,
           url_template: "#{search_path}#{search_path.include?('?') ? '&' : '?'}ref={ref}",
           trigger_class: 'btn btn-md btn-glass' %>
+    <%= render 'shared/search_form', url: repo_code_search_path(params[:namespace], params[:repo_path]),
+          hidden: { ref: @ref }, value: @query, manual: true, controls: case_options,
+          class: 'flex min-w-64 flex-1 flex-wrap items-center gap-3', box_class: 'min-w-64 max-w-2xl flex-1',
+          data: { controller: 'auto-submit' },
+          placeholder: t('repos.code_search.placeholder') %>
   </div>
-
-  <% case_option = capture do %>
-    <label class="flex items-center gap-2 text-sm text-gray-700">
-      <%= check_box_tag :ignore_case, '1', @ignore_case, data: { action: 'change->auto-submit#submit' } %>
-      <%= t('repos.code_search.ignore_case') %>
-    </label>
-  <% end %>
-  <%= render 'shared/search_form', url: repo_code_search_path(params[:namespace], params[:repo_path]),
-        hidden: { ref: @ref }, value: @query, manual: true, controls: case_option,
-        class: 'flex max-w-3xl flex-wrap items-center gap-3', box_class: 'min-w-64 flex-1',
-        data: { controller: 'auto-submit' },
-        placeholder: t('repos.code_search.placeholder') %>
   <p class="form-hint"><%= t('repos.code_search.hint', min: Repos::CodeSearchService::MIN_QUERY_LENGTH) %></p>
 
   <% if @error %>

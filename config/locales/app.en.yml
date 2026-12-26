@@ -1918,6 +1918,7 @@ en:
         stale: Stale
         yours: Yours
     code_search:
+      case_option: Letter case
       errors:
         failed: The search failed. Try again later.
         invalid_query: Enter a single line of %{min} to %{max} characters.
@@ -1928,6 +1929,7 @@ en:
       hint: The text is matched literally, not as a regular expression. At least %{min}
         characters.
       ignore_case: Ignore case
+      match_case: Match case
       no_results: No matching lines
       placeholder: Search in file contents, then press Enter
       summary: 'Matched lines: %{lines} · Files: %{files}'
