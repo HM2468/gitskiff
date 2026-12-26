@@ -37,7 +37,7 @@ class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
     # The ref can be gone without the pull request having been closed with it
     # (a deletion whose cascade failed, a ref removed outside Gitskiff): the
     # pull request stays open until something reloads its diffs
-    repo.repository.rm_branch(pull.target_branch, user: alice)
+    repo.repository.rm_branch(pull.target_branch, alice)
     refute repo.repository.branch_exists?(pull.target_branch)
     assert_predicate pull.reload, :opened?
 
@@ -102,6 +102,8 @@ class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
   # state (a reopened pull request is `opened`) and no integer mirror, so the
   # scopes, the tab counts and the list order read it alone
   def test_the_scopes_the_tab_counts_and_the_list_order_read_the_state_column_alone
+    # Counts over a whole repository: one of its own, without the other cases' pulls
+    repo = IntegrationTests::Fixtures.create_repo(team, path: 'state-scopes', user: administrator)
     kept_open = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest stays open')
     reopened  = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest reopened')
     closed    = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest closed')

@@ -21,7 +21,7 @@ class AdminTeamsIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     assert admin.can?(:create_ticket, team)
     assert admin.can?(:global_read_kb, team)
-    assert_select "a[href='#{settings_path}']", text: team.name
+    assert_select "a[href='#{settings_path}'] span", text: team.name
     get settings_path
     assert_response :success
 
@@ -40,6 +40,9 @@ class AdminTeamsIntegrationTest < IntegrationTests::TestCase
     sign_in recipient
     get '/admin/teams'
     assert_response :not_found
+    # No route takes a non-admin's request, which leaves the test sign-in
+    # waiting for a session: without a new one the next request is the admin's
+    sign_in recipient
     patch "/admin/teams/#{team.id}/owner", params: { owner_id: owner.id }
     assert_response :not_found
     assert_equal recipient.id, team.reload.owner_id

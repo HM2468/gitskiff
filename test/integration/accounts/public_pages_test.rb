@@ -245,9 +245,6 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     public_repo
     private_repo
     sign_in teammate
-    get "/#{team.path}/home"
-    assert_response :not_found
-
     get "/#{team.path}/activities", params: { period: '30' }
     assert_response :success
     assert_includes response.body, team.name
@@ -255,6 +252,11 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     get "/#{team.path}/repos"
     assert_response :success
     assert_equal [ private_repo.name, public_repo.name ].sort, listed_repos.sort
+
+    # The retired address. Last for this viewer: no route takes it, so the
+    # request drops the test sign-in that was waiting for a session
+    get "/#{team.path}/home"
+    assert_response :not_found
 
     sign_in stranger
     get "/#{team.path}/activities"

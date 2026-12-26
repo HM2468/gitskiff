@@ -33,10 +33,10 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
 
   LFS_MEDIA_TYPE = 'application/vnd.git-lfs+json'
 
-  # POST a batch request through nginx, as git-lfs does (or, with port:,
-  # straight to lfsd)
-  def lfs_batch(repo, operation, username: nil, password: nil, port: NGINX_PORT)
-    uri = URI("http://127.0.0.1:#{port}/#{repo.path_with_namespace}.git/info/lfs/objects/batch")
+  # POST a batch request through nginx, as git-lfs does (or, with port: and
+  # prefix:, straight to lfsd's internal route)
+  def lfs_batch(repo, operation, username: nil, password: nil, port: NGINX_PORT, prefix: '')
+    uri = URI("http://127.0.0.1:#{port}#{prefix}/#{repo.path_with_namespace}.git/info/lfs/objects/batch")
     request = Net::HTTP::Post.new(uri, 'Content-Type' => LFS_MEDIA_TYPE, 'Accept' => LFS_MEDIA_TYPE)
     request.basic_auth(username, password) if username
     request.body = { operation:, transfers: [ 'basic' ], objects: [ { oid: 'a' * 64, size: 1 } ] }.to_json
@@ -71,7 +71,8 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
 
     sign_in lfs_user
     get "/#{lfs_repo.path_with_namespace}/lfs_files"
-    assert_response :forbidden
+    assert_response :success
+    assert_includes response.body, oid, 'a developer reads the list too'
 
     second_repo = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-dedup-repo', user: lfs_user)
     second_token = token_for(lfs_user, 'repo:write')
@@ -164,7 +165,8 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
   def test_lfsd_rejects_requests_that_bypass_the_gate
     lfs_port = ENV.fetch('INTEGRATION_LFS_PORT', '9995').to_i
     assert_equal '401', lfs_batch(lfs_repo, 'download', username: lfs_user.username,
-                                                         password: User::INITIAL_PASSWORD, port: lfs_port).code
+                                                         password: User::INITIAL_PASSWORD,
+                                                         port: lfs_port, prefix: "/internal/repos/#{lfs_repo.id}").code
   end
 
   # A read-only PAT can pull LFS objects through real git-lfs but not push them
@@ -264,9 +266,9 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     assert_empty badges.(oids[2])
     assert_includes row.(oids[2]).text, I18n.t('repos.lfs_files.path_not_on_branch')
 
-    sign_in lfs_user
+    sign_in IntegrationTests::Fixtures.create_user('itest-lfs-page-outsider')
     get "/#{repo.path_with_namespace}/lfs_files"
-    assert_response :forbidden
+    assert_response :not_found
   end
 
   def test_lfs_files_page_and_web_download_report_lfsd_outage_without_server_error
