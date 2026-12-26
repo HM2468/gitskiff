@@ -1743,7 +1743,8 @@ zh-CN:
         site_busy: 当前搜索过多，请稍后再试。
         timeout: 搜索超时，已停止。请输入更具体的内容。
         user_busy: 你的上一次搜索仍在进行，请稍后再试。
-      hint: 按原样匹配输入的文本，忽略大小写。至少 %{min} 个字符。
+      hint: 按原样匹配输入的文本，不作为正则表达式。至少 %{min} 个字符。
+      ignore_case: 忽略大小写
       no_results: 没有匹配的行
       placeholder: 搜索文件内容，按回车开始
       summary: 匹配行数：%{lines} · 文件数：%{files}

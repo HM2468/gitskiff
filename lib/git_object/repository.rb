@@ -985,10 +985,10 @@ module GitObject
     end
 
     # query is matched literally by Gitaly: never escape it
-    def search_files_by_content(query, ref, timeout:)
+    def search_files_by_content(query, ref, timeout:, case_sensitive: false)
       return [] if empty? || query.blank?
 
-      gitaly_repository_client.search_files_by_content(ref || root_ref, query, timeout:)
+      gitaly_repository_client.search_files_by_content(ref || root_ref, query, case_sensitive:, timeout:)
     end
 
     def can_be_merged?(source_sha, target_sha)

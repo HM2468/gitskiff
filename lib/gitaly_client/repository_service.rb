@@ -271,8 +271,8 @@ module GitalyClient
       GitalyClient.call(@storage, :repository_service, :search_files_by_name, request, timeout: GitalyClient.fast_timeout).flat_map(&:files)
     end
 
-    def search_files_by_content(ref, query, timeout:)
-      request = Gitaly::SearchFilesByContentRequest.new(repository: @gitaly_repo, ref:, query:)
+    def search_files_by_content(ref, query, timeout:, case_sensitive: false)
+      request = Gitaly::SearchFilesByContentRequest.new(repository: @gitaly_repo, ref:, query:, case_sensitive:)
       response = GitalyClient.call(@storage, :repository_service, :search_files_by_content, request, timeout:)
       search_results_from_response(response)
     end

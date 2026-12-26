@@ -24,10 +24,10 @@ class RepoCodeSearchIntegrationTest < IntegrationTests::TestCase
     get "/#{repo.path_with_namespace}/search", params: { q: query, **params }
   end
 
-  def test_finds_a_literal_string_ignoring_case_and_escapes_the_line
+  def test_finds_a_literal_string_and_escapes_the_line
     sign_in bob
 
-    search 'needle <b>(a+)+'
+    search 'Needle <b>(a+)+'
     assert_response :success
     assert_select 'section header a', 'src/app.txt'
     assert_select 'section mark', 'Needle <b>(a+)+'
@@ -37,6 +37,30 @@ class RepoCodeSearchIntegrationTest < IntegrationTests::TestCase
     search 'f.rst'
     assert_response :success
     assert_select 'section', false
+  end
+
+  def test_matches_case_unless_told_to_ignore_it
+    sign_in bob
+
+    search 'needle'
+    assert_response :success
+    assert_select 'section', false
+    assert_select 'input[name=ignore_case]:not([checked])'
+
+    search 'needle', ignore_case: '1'
+    assert_response :success
+    assert_select 'section mark', 'Needle'
+    assert_select 'input[name=ignore_case][checked]'
+  end
+
+  def test_the_ref_dropdown_keeps_the_query_and_the_case_option
+    sign_in bob
+
+    search 'needle', ignore_case: '1'
+    assert_select '[data-controller=ref-selector]' do |selectors|
+      template = selectors.first['data-ref-selector-url-template-value']
+      assert_equal "/#{repo.path_with_namespace}/search?ignore_case=1&q=needle&ref={ref}", template
+    end
   end
 
   def test_stops_at_the_match_limit

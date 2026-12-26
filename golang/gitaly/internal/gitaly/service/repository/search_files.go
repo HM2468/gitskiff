@@ -54,10 +54,14 @@ func (s *server) SearchFilesByContent(req *gitalypb.SearchFilesByContentRequest,
 
 	repo := s.localrepo(req.GetRepository())
 
+	var caseFlags []gitcmd.Option
+	if !req.GetCaseSensitive() {
+		caseFlags = []gitcmd.Option{gitcmd.Flag{Name: "--ignore-case"}}
+	}
+
 	cmd, err := repo.Exec(ctx, gitcmd.Command{
 		Name: "grep",
-		Flags: []gitcmd.Option{
-			gitcmd.Flag{Name: "--ignore-case"},
+		Flags: append(caseFlags,
 			gitcmd.Flag{Name: "-I"},
 			gitcmd.Flag{Name: "--line-number"},
 			gitcmd.Flag{Name: "--null"},
@@ -68,7 +72,7 @@ func (s *server) SearchFilesByContent(req *gitalypb.SearchFilesByContentRequest,
 			gitcmd.Flag{Name: "--fixed-strings"},
 			gitcmd.ValueFlag{Name: "--threads", Value: "1"},
 			gitcmd.ValueFlag{Name: "-e", Value: req.GetQuery()},
-		},
+		),
 		Args: []string{
 			string(req.GetRef()),
 		},
@@ -77,7 +81,7 @@ func (s *server) SearchFilesByContent(req *gitalypb.SearchFilesByContentRequest,
 		return structerr.NewInternal("cmd start failed: %w", err)
 	}
 
-	stopped, err := sendSearchFilesResultChunked(cmd, req.GetQuery(), stream)
+	stopped, err := sendSearchFilesResultChunked(cmd, req.GetQuery(), req.GetCaseSensitive(), stream)
 	if err != nil {
 		return structerr.NewInternal("sending chunked response failed: %w", err)
 	}
@@ -113,11 +117,20 @@ func readCappedLine(reader *bufio.Reader) ([]byte, error) {
 }
 
 // isMatchedLine tells a matched line from a context line: with --null both
-// read "<ref>:<path>\x00<number>\x00<content>".
-func isMatchedLine(line, lowerQuery []byte) bool {
+// read "<ref>:<path>\x00<number>\x00<content>". Without caseSensitive the
+// needle is already lower case.
+func isMatchedLine(line, needle []byte, caseSensitive bool) bool {
 	fields := bytes.SplitN(line, []byte{0}, 3)
+	if len(fields) != 3 {
+		return false
+	}
 
-	return len(fields) == 3 && bytes.Contains(bytes.ToLower(fields[2]), lowerQuery)
+	content := fields[2]
+	if !caseSensitive {
+		content = bytes.ToLower(content)
+	}
+
+	return bytes.Contains(content, needle)
 }
 
 func sendMatchInChunks(buf []byte, stream gitalypb.RepositoryService_SearchFilesByContentServer) error {
@@ -134,10 +147,13 @@ func sendMatchInChunks(buf []byte, stream gitalypb.RepositoryService_SearchFiles
 
 // sendSearchFilesResultChunked streams the matches until git-grep ends or one
 // of the bounds is reached, which it reports as stopped.
-func sendSearchFilesResultChunked(cmd *command.Command, query string, stream gitalypb.RepositoryService_SearchFilesByContentServer) (stopped bool, _ error) {
+func sendSearchFilesResultChunked(cmd *command.Command, query string, caseSensitive bool, stream gitalypb.RepositoryService_SearchFilesByContentServer) (stopped bool, _ error) {
 	var buf []byte
 	var lines, matched int
-	lowerQuery := []byte(strings.ToLower(query))
+	if !caseSensitive {
+		query = strings.ToLower(query)
+	}
+	needle := []byte(query)
 	reader := bufio.NewReaderSize(cmd, searchContentMaxLineBytes)
 
 	for !stopped {
@@ -159,7 +175,7 @@ func sendSearchFilesResultChunked(cmd *command.Command, query string, stream git
 
 		buf = append(buf, line...)
 		lines++
-		if isMatchedLine(line, lowerQuery) {
+		if isMatchedLine(line, needle, caseSensitive) {
 			matched++
 		}
 		stopped = matched >= searchContentMaxMatchedLines || lines >= searchContentMaxLines

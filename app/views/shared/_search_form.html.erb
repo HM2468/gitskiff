@@ -4,7 +4,8 @@
     locals: url (required), hidden (the other query parameters), name, value,
     placeholder, manual (send on Enter only), label, class (the form's layout, e.g. 'w-56'), box_class,
     testid (on the form), clear_testid, data (Stimulus attributes of the
-    form, e.g. controller: 'branches-search' or turbo_frame: 'tickets').
+    form, e.g. controller: 'branches-search' or turbo_frame: 'tickets'),
+    controls (a pre-rendered block of further options, after the box).
     Every other local is optional: a partial local that was not passed does
     not exist, so they are read through local_assigns. %>
 <% hidden = local_assigns[:hidden]
@@ -16,4 +17,5 @@
   <%= render 'shared/search_box', name: local_assigns.fetch(:name, 'q'), value: local_assigns[:value],
         placeholder:, label: local_assigns[:label], class: ['glass-card', local_assigns[:box_class]].compact.join(' '), submit: true, manual: local_assigns[:manual],
         clear_testid: local_assigns[:clear_testid] %>
+  <%= local_assigns[:controls] %>
 <% end %>

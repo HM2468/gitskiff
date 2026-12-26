@@ -9,13 +9,27 @@
 <div class="gs-page-container space-y-4 pb-6">
   <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
     <h2 class="page-title"><%= t('repos.code_search.title') %></h2>
-    <span class="flex min-w-0 items-center gap-1 text-sm text-gray-500">
-      <%= remix_icon(:branch) %><span class="truncate" title="<%= @ref %>"><%= @ref %></span>
-    </span>
+    <%# Switching the ref keeps the query and the case option %>
+    <% search_path = repo_code_search_path(params[:namespace], params[:repo_path],
+                                           { q: @query.presence, ignore_case: ('1' if @ignore_case) }.compact) %>
+    <%= render 'shared/ref_selector',
+          branches_url: repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+          tags_url: repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
+          current_ref: @ref, default_branch: @repo.default_branch,
+          url_template: "#{search_path}#{search_path.include?('?') ? '&' : '?'}ref={ref}",
+          trigger_class: 'btn btn-md btn-glass' %>
   </div>
 
+  <% case_option = capture do %>
+    <label class="flex items-center gap-2 text-sm text-gray-700">
+      <%= check_box_tag :ignore_case, '1', @ignore_case, data: { action: 'change->auto-submit#submit' } %>
+      <%= t('repos.code_search.ignore_case') %>
+    </label>
+  <% end %>
   <%= render 'shared/search_form', url: repo_code_search_path(params[:namespace], params[:repo_path]),
-        hidden: { ref: @ref }, value: @query, manual: true, class: 'max-w-3xl',
+        hidden: { ref: @ref }, value: @query, manual: true, controls: case_option,
+        class: 'flex max-w-3xl flex-wrap items-center gap-3', box_class: 'min-w-64 flex-1',
+        data: { controller: 'auto-submit' },
         placeholder: t('repos.code_search.placeholder') %>
   <p class="form-hint"><%= t('repos.code_search.hint', min: Repos::CodeSearchService::MIN_QUERY_LENGTH) %></p>
 
@@ -48,7 +62,7 @@
               <% hunk.each do |line| %>
                 <div class="flex <%= 'bg-amber-50' if line[:match] %>">
                   <span class="w-14 shrink-0 select-none pr-3 text-right text-gray-400"><%= line[:number] %></span>
-                  <code class="whitespace-pre pr-3"><%= line[:match] ? code_search_line(line[:content], @query) : line[:content].truncate(300) %></code>
+                  <code class="whitespace-pre pr-3"><%= line[:match] ? code_search_line(line[:content], @query, ignore_case: @ignore_case) : line[:content].truncate(300) %></code>
                 </div>
               <% end %>
             </div>

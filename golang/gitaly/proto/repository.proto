@@ -787,14 +787,17 @@ message SearchFilesByNameResponse {
 message SearchFilesByContentRequest {
   // repository is the repo to search. The storage_name and relative_path attributes must be provided.
   Repository repository = 1 [(target_repository)=true];
-  // query is the single-line string to search for. It is matched literally and
-  // case-insensitively.
+  // query is the single-line string to search for. It is matched literally,
+  // ignoring case unless case_sensitive is set.
   string query = 2;
   // ref is the reference to limit the search scope by, for example a commit or
   // branch name.
   bytes ref = 3;
 
   bool chunked_response = 4;
+
+  // case_sensitive matches the query with its case as written.
+  bool case_sensitive = 5;
 }
 
 // SearchFilesByContentResponse is a response for the SearchFilesByContent RPC.

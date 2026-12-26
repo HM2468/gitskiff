@@ -5,13 +5,15 @@
 class RepoCodeSearchController < RepoResourceController
   before_action :require_code_access
 
-  # GET /:namespace/:repo_path/search?ref=&q=
+  # GET /:namespace/:repo_path/search?ref=&q=&ignore_case=
   def show
     @ref = string_param(:ref) || @repo.default_branch
     @query = string_param(:q).to_s
+    @ignore_case = string_param(:ignore_case) == '1'
     return if @query.strip.empty?
 
-    result = Repos::CodeSearchService.new(@repo, current_user, ref: @ref, q: @query).call
+    result = Repos::CodeSearchService.new(@repo, current_user, ref: @ref, q: @query,
+                                                             ignore_case: @ignore_case).call
     if result.success?
       @results = result.payload
     else

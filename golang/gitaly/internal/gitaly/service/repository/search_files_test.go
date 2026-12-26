@@ -109,6 +109,38 @@ func TestSearchFilesByContent(t *testing.T) {
 			},
 		},
 		{
+			desc: "case is ignored by default",
+			request: &gitalypb.SearchFilesByContentRequest{
+				Repository: repoProto,
+				Query:      "A-6",
+				Ref:        []byte("branch"),
+			},
+			expectedMatches: []string{
+				generateMatch("branch", "a", 4, 6, prefixedLine("a")),
+			},
+		},
+		{
+			desc: "case sensitive query in another case",
+			request: &gitalypb.SearchFilesByContentRequest{
+				Repository:    repoProto,
+				Query:         "A-6",
+				Ref:           []byte("branch"),
+				CaseSensitive: true,
+			},
+		},
+		{
+			desc: "case sensitive query as written",
+			request: &gitalypb.SearchFilesByContentRequest{
+				Repository:    repoProto,
+				Query:         "a-6",
+				Ref:           []byte("branch"),
+				CaseSensitive: true,
+			},
+			expectedMatches: []string{
+				generateMatch("branch", "a", 4, 6, prefixedLine("a")),
+			},
+		},
+		{
 			desc: "multiple matching files",
 			request: &gitalypb.SearchFilesByContentRequest{
 				Repository: repoProto,

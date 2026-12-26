@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
 module Repos
-  # Searches the file contents of one ref for a literal, case-insensitive
-  # string (git-grep through Gitaly, no index). Availability comes first: the
-  # query length is bounded, Repos::CodeSearchLimiter bounds the searches
+  # Searches the file contents of one ref for a literal string, matching its
+  # case unless params[:ignore_case] is set (git-grep through Gitaly, no
+  # index). Availability comes first: the query length is bounded, Repos::CodeSearchLimiter bounds the searches
   # running at once, a search is abandoned after TIMEOUT seconds and Gitaly
   # stops after MAX_MATCHES matched lines or MAX_LINES lines (the same numbers
   # as in its search_files.go). Any failure refuses the search.
   #
   # Usage:
-  #   result = Repos::CodeSearchService.new(repo, current_user, ref: 'main', q: 'todo').call
+  #   result = Repos::CodeSearchService.new(repo, current_user, ref: 'main', q: 'todo', ignore_case: true).call
   #   result.payload[:files] # => [{ path:, blob_id:, hunks: [[{ number:, content:, match: }]] }]
   class CodeSearchService < Service::RepoBase
     MIN_QUERY_LENGTH = 3
@@ -50,8 +50,9 @@ module Repos
     end
 
     def search(sha, query)
-      chunks = repository.raw_repository.search_files_by_content(query, sha, timeout: TIMEOUT)
-      files, matches, lines = parse(chunks, sha, query.downcase)
+      chunks = repository.raw_repository.search_files_by_content(query, sha, timeout: TIMEOUT,
+                                                                             case_sensitive: !ignore_case?)
+      files, matches, lines = parse(chunks, sha, query)
       blob_ids = blob_ids_of(sha, files.keys)
 
       success(payload: {
@@ -61,9 +62,14 @@ module Repos
       })
     end
 
+    def ignore_case?
+      params[:ignore_case].present?
+    end
+
     # Every chunk is one hunk of one file, its lines reading
     # "<sha>:<path>\0<number>\0<content>"
-    def parse(chunks, sha, needle)
+    def parse(chunks, sha, query)
+      needle = ignore_case? ? query.downcase : query
       files = {}
       matches = 0
       lines = 0
@@ -76,7 +82,7 @@ module Repos
           next unless content
 
           hunk_path = prefixed_path.delete_prefix("#{sha}:")
-          match = content.downcase.include?(needle)
+          match = (ignore_case? ? content.downcase : content).include?(needle)
           matches += 1 if match
           lines += 1
           hunk << { number: number.to_i, content:, match: }
