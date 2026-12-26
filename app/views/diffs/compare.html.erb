@@ -42,14 +42,15 @@
   <% end %>
 <% end %>
 
-<div class="px-6 pt-3">
+<% nothing_to_show = @compare.same? || @all_diff_files.empty? %>
+<div class="<%= 'px-6' unless nothing_to_show %> pt-3">
 
-  <% if @compare.same? || @all_diff_files.empty? %>
+  <% if nothing_to_show %>
     <%# Nothing to show: the landing explains which ref lacks the other's
         commits and offers the branches ahead of the base instead
-        (diffs/_compare_start). It takes the page's maximum width, like the
-        diff browser does when there is something to show. %>
-    <div class="mx-auto mt-6 max-w-7xl pb-6">
+        (diffs/_compare_start). Its gutter is the code pages' one, so its edges
+        line up with the tab bar's first tab and last control. %>
+    <div class="mx-auto mt-6 max-w-7xl px-10 pb-6">
       <%= render 'diffs/compare_start',
             compare:       @compare,
             from:          @from,

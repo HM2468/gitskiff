@@ -11,12 +11,22 @@
     <% branches_active     = controller_name == 'branches' %>
     <% tags_active         = controller_name == 'tags' %>
     <% releases_active     = controller_name == 'releases' %>
+    <% search_active       = controller_name == 'repo_code_search' %>
     <% compare_active      = controller_name == 'diffs' %>
     <% lfs_active          = controller_name == 'lfs_files' %>
 
     <%= link_to repo_path(params[:namespace], params[:repo_path]), class: 'code-page-tab' do %>
       <%= remix_icon(:folder) %>
       <span><%= t('repos.show.files') %></span>
+    <% end %>
+
+    <% if can?(current_user, :download_code, @repo) %>
+      <%= link_to repo_code_search_path(params[:namespace], params[:repo_path], ref: @repo.default_branch),
+            class: "code-page-tab#{' code-page-tab-active' if search_active}",
+            aria: { current: ('page' if search_active) } do %>
+        <%= remix_icon(:code_search) %>
+        <span><%= t('repos.show.search_code') %></span>
+      <% end %>
     <% end %>
 
     <%= link_to repo_compare_path(params[:namespace], params[:repo_path], "#{@repo.default_branch}...#{@repo.default_branch}"),

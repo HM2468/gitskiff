@@ -1,6 +1,12 @@
 <%# Code search of one repository on one ref. The search is sent on Enter
     only (manual: true): every one runs git-grep over the whole tree. %>
-<div class="space-y-4">
+<% content_for :full_width_main, "1" %>
+
+<% content_for :code_page_tabs_bar do %>
+  <%= render 'shared/code_page_tabs' %>
+<% end %>
+
+<div class="gs-page-container space-y-4 pb-6">
   <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
     <h2 class="page-title"><%= t('repos.code_search.title') %></h2>
     <span class="flex min-w-0 items-center gap-1 text-sm text-gray-500">
