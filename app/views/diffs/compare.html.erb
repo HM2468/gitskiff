@@ -14,6 +14,7 @@
         current_ref:    @from,
         default_branch: @repo.default_branch,
         title:          t('repos.compare.pick_base'),
+        trigger_class:  'btn btn-md btn-glass',
         trigger_label:  t('repos.compare.from_label'),
         url_template:   "#{compare_base}{ref}...#{ERB::Util.url_encode(@to)}" %>
 
@@ -30,6 +31,7 @@
         current_ref:    @to,
         default_branch: @repo.default_branch,
         title:          t('repos.compare.pick_compare'),
+        trigger_class:  'btn btn-md btn-glass',
         trigger_label:  t('repos.compare.to_label'),
         url_template:   "#{compare_base}#{ERB::Util.url_encode(@from)}...{ref}",
         align:          :right %>
