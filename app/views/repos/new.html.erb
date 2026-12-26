@@ -228,11 +228,11 @@
       </div>
     </div>
 
-    <%# Submit %>
-    <div class="flex flex-wrap gap-3">
-      <%= ui_button t('common.save'), variant: :primary, type: :submit %>
+    <%# Submit: at the form's bottom right, Cancel before Save %>
+    <div class="flex flex-wrap justify-end gap-3">
       <%= ui_button t('common.cancel'), variant: :secondary, href: dashboard_path_for,
             data: { action: 'new-repo#cancel' } %>
+      <%= ui_button t('common.save'), variant: :primary, type: :submit %>
     </div>
 
   <% end %>
