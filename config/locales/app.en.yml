@@ -1918,7 +1918,7 @@ en:
         stale: Stale
         yours: Yours
     code_search:
-      case_sensitive: Case sensitive
+      case_sensitive: 'Case sensitive:'
       errors:
         failed: The search failed. Try again later.
         invalid_query: Enter a single line of %{min} to %{max} characters.
