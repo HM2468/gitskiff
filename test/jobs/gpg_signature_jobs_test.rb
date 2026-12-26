@@ -4,18 +4,26 @@ require 'test_helper'
 require 'open3'
 
 # GPG commit signatures end to end: commits signed with a throwaway key are
-# pushed with a real git client, the post-receive push service enqueues
-# Gpg::CreateSignatureJob (inline in the suites) and the cached
-# GpgSignatures::Commit rows carry the verification state. Adding a key or
-# confirming an email re-checks the cached rows (Gpg::UpdateSignatureJob);
-# removing a key revokes them. Pushes with a git client, so the file runs in
-# the git lane.
+# pushed with a real git client, the push's commit task caches them (a push
+# task, which the lane runs) and the GpgSignatures::Commit rows carry the
+# verification state. Adding a key or confirming an email hands the key to
+# Gpg::UpdateSignatureJob, which re-checks the cached rows — the cases run
+# what was handed over by hand where they read those rows; removing a key
+# revokes them at once. Pushes with a git client, so the file runs in the
+# git lane.
 class GpgSignatureJobsTest < IntegrationTests::TestCase
   def owner = @owner ||= IntegrationTests::Fixtures.create_user('itest-gpg')
   def keys_path = "/#{owner.username}/settings/keys"
 
   def setup_repo(path)
     IntegrationTests::Fixtures.create_repo(owner, path:, user: owner)
+  end
+
+  def setup
+    super
+    # What the key and email changes hand to Gpg::UpdateSignatureJob, in place
+    # of a queue (the pushes' own caching is a push task, run by the lane)
+    @updates = capture_enqueues(Gpg::UpdateSignatureJob)
   end
 
   # GnuPG derives its agent socket path from GNUPGHOME; keep it short (see
@@ -25,11 +33,19 @@ class GpgSignatureJobsTest < IntegrationTests::TestCase
   end
 
   def teardown
+    restore_singleton_method(Gpg::UpdateSignatureJob, :perform_later)
     if @gnupg_home
       Open3.capture2e({ 'GNUPGHOME' => @gnupg_home }, 'gpgconf', '--kill', 'gpg-agent')
       FileUtils.rm_rf(@gnupg_home)
     end
     super
+  end
+
+  # GpgKey's after_commit (a key added) and an email's confirmation
+  # (User#update_invalid_gpg_signatures) hand the key to
+  # Gpg::UpdateSignatureJob: run what was handed over so far
+  def run_signature_updates
+    @updates.shift(@updates.size).each { |key_id| Gpg::UpdateSignatureJob.perform_now(key_id) }
   end
 
   def gpg!(*args)
@@ -133,6 +149,7 @@ class GpgSignatureJobsTest < IntegrationTests::TestCase
 
     # GpgKey after_commit → Gpg::UpdateSignatureJob re-checks the cached row
     key = add_key_on_the_web(public_key)
+    run_signature_updates
     assert_equal [ 'verified', key.id ], [ unknown.reload.verification_status, unknown.gpg_key_id ]
 
     delete "#{keys_path}/#{key.id}", params: { kind: 'gpg' }
@@ -159,6 +176,7 @@ class GpgSignatureJobsTest < IntegrationTests::TestCase
     # Email after_commit → User#update_invalid_gpg_signatures → Gpg::UpdateSignatureJob
     email = owner.emails.create!(email: second_email, state: :pending)
     assert Email.unscoped.find(email.id).confirm!
+    run_signature_updates
     assert_equal 'verified', cached.reload.verification_status
   end
 
