@@ -115,6 +115,17 @@ class PullRequestRevertIntegrationTest < IntegrationTests::TestCase
     assert_redirected_to "/#{repo.path_with_namespace}/pull/#{reverting.iid}"
     follow_redirect!
     assert_response :success
+    assert_select 'a[href=?]', "/#{repo.path_with_namespace}/pull/#{pull.iid}",
+                  text: I18n.t('repos.pull_requests.show.reverts', iid: pull.iid)
+
+    get "/#{repo.path_with_namespace}/pull/#{pull.iid}"
+    assert_select 'a[href=?]', "/#{repo.path_with_namespace}/pull/#{reverting.iid}",
+                  text: I18n.t('repos.pull_requests.show.merge.revert_open', iid: reverting.iid)
+    assert_select 'form[action=?]', "/#{repo.path_with_namespace}/pull/#{pull.iid}/revert", count: 0
+
+    reverting.close!
+    get "/#{repo.path_with_namespace}/pull/#{pull.iid}"
+    assert_select 'form[action=?]', "/#{repo.path_with_namespace}/pull/#{pull.iid}/revert", count: 1
   end
 
   private

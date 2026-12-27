@@ -48,6 +48,8 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
 - [Jenkins CI](jenkins_ci.md) — the optional local Jenkins stack and the
   end-to-end verification checklist; the Jenkins-side library is documented
   in [integrations/jenkins/shared-library/README.md](../integrations/jenkins/shared-library/README.md).
+- [Pull request revert](pull_request_revert.md) — what a merge records, how
+  unfinished merges are completed, and how the revert pull request is built.
 - [Pull request reviews](pull_request_reviews.md) — verdicts computed from
   append-only review rows, the review gate (required approvals, code owners),
   writing and dismissing reviews.

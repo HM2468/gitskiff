@@ -219,6 +219,7 @@ level is the only team input.
 | Open a pull request | Developer (20); any signed-in user on a public repository |
 | Review — approve, request changes, comment, submit | Developer (20), assigned reviewers only on an open pull request not of their own; dismissing somebody else's verdict is Admin (40) |
 | Merge into a non-protected branch | Developer (20) — no team merge bit |
+| Revert a merged pull request ([pull_request_revert.md](pull_request_revert.md)) | Developer (20) (`PullRequestPolicy#revert!`) |
 | Merge into a protected branch | the branch protection policy decides (`PullRequestPolicy#merge!`); a read-only branch never |
 | Edit (title, description, labels, reviewers — open pull requests only), close / reopen / toggle draft | Maintainer (30), or the author while they can still read the repository |
 

@@ -64,6 +64,7 @@ class RepoPullRequestsController < RepoResourceController
     @can_update = can?(current_user, :update, @pull_request)
     @can_edit   = can?(current_user, :edit, @pull_request)
     @can_merge  = can?(current_user, :accept_pr, @pull_request)
+    @can_revert = can?(current_user, :revert, @pull_request)
     # The review form: an assigned reviewer other than the author
     # (PrReviewable#can_review?) with Repo Developer on the repository
     @can_review = can?(current_user, :review, @repo) && @pull_request.can_review?(current_user)

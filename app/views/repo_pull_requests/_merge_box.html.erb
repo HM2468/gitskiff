@@ -5,9 +5,10 @@
 <%# no overflow-hidden here: it would clip the merge-type dropdown menu %>
 <div class="border border-(--app-panel-border) rounded-lg">
   <% if pull_request.merged? %>
+    <% revert = pull_request.active_revert %>
     <div class="flex items-center gap-3 px-4 py-3 bg-purple-50 rounded-lg">
       <%= remix_icon(:prs, extra_class: 'text-purple-600 text-xl flex-shrink-0') %>
-      <div class="text-sm">
+      <div class="text-sm flex-1 min-w-0">
         <p class="font-medium text-gray-900"><%= t('repos.pull_requests.show.merge.merged_title') %></p>
         <% if pull_request.merge_commit_sha.present? %>
           <p class="text-gray-500 text-xs mt-0.5">
@@ -17,7 +18,24 @@
                   class: 'font-mono text-(--color-primary) hover:underline' %>
           </p>
         <% end %>
+        <% if revert %>
+          <p class="text-gray-500 text-xs mt-0.5">
+            <%= link_to t("repos.pull_requests.show.merge.#{revert.merged? ? 'reverted_by' : 'revert_open'}", iid: revert.iid),
+                  repo_pull_request_path(ns, rp, iid: revert.iid),
+                  class: 'text-(--color-primary) hover:underline' %>
+          </p>
+        <% end %>
       </div>
+      <% if @can_revert && !revert && pull_request.revertible? %>
+        <%= button_to repo_revert_pull_request_path(ns, rp, iid: pull_request.iid),
+              method: :post, class: 'btn btn-sm btn-secondary',
+              form: { data: { turbo_frame: '_top',
+                              turbo_confirm: t('repos.pull_requests.show.merge.revert_confirm_html',
+                                               iid: pull_request.iid, branch: pull_request.target_branch) } } do %>
+          <%= remix_icon(:revert) %>
+          <%= t('repos.pull_requests.show.merge.revert') %>
+        <% end %>
+      <% end %>
     </div>
 
   <% elsif pull_request.closed? %>

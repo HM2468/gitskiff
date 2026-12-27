@@ -2402,6 +2402,11 @@ en:
           merged_commit: 'Merged as commit:'
           merged_title: This pull request has been merged.
           no_conflicts: This branch has no conflicts with the base branch.
+          revert: Revert
+          revert_confirm_html: Open a pull request that reverts <em><strong>!%{iid}</strong></em>
+            in <em><strong>%{branch}</strong></em>?
+          revert_open: 'Revert in progress: !%{iid}'
+          reverted_by: Reverted by !%{iid}
           review_required:
             one: At least %{count} approving review is required before merging.
             other: At least %{count} approving reviews are required before merging.
@@ -2419,6 +2424,7 @@ en:
         resolved: Resolved
         resolved_by: Resolved by %{name}
         revert_success: Revert pull request created.
+        reverts: Reverts !%{iid}
         review:
           event_approve: Approve
           event_approve_hint: Submit feedback and approve merging these changes.

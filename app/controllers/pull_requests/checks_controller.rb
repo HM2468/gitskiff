@@ -19,6 +19,7 @@ module PullRequests
     def merge_box
       @can_update = can?(current_user, :update, @pull_request)
       @can_merge = can?(current_user, :accept_pr, @pull_request)
+      @can_revert = can?(current_user, :revert, @pull_request)
       @cicd_gate = PullRequests::CheckGate.new(@pull_request).call
       @cicd_visible = Cicd::RepositoryAccess.enabled?(@repo)
       @cicd_checks = Cicd::PullRequestChecks.new(@pull_request, required: @cicd_gate.required_names) if @cicd_visible

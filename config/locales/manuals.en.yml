@@ -143,6 +143,16 @@ en:
             for an unprotected branch.
         - note: With re-review on, the approvals must be for the very commit being
             merged, so a push just before merging cannot ride on an older approval.
+      - title: Reverting a merged pull request
+        blocks:
+        - ul:
+          - "<strong>Revert</strong> on a merged pull request opens a new pull request
+            that undoes it, whichever way it was merged. It takes Repo Developer or
+            higher, and goes through the same review and checks as any other."
+          - Creating it never conflicts. When the same lines changed after the merge,
+            the new pull request shows conflicts, resolved like any other.
+          - There is no button when the merge did not record what it brought in (for
+            example, the target branch was force pushed).
       title: Pull request reviews
     repo_roles:
       kinds:

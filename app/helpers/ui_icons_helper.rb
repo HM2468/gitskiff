@@ -10,6 +10,7 @@ module UiIconsHelper
     pr:            'ri-git-pull-request-line',
     pr_fill:       'ri-git-pull-request-fill',
     pr_closed:     'ri-git-close-pull-request-fill',
+    revert:        'ri-arrow-go-back-line',
     pr_draft:      'ri-git-pr-draft-line',
     code:          'ri-code-s-slash-line',
     cicd:          'ri-infinity-line',

@@ -46,6 +46,12 @@
         <span class="font-mono text-xs bg-blue-50 text-(--color-primary) rounded px-1.5 py-0.5"><%= @pull_request.target_branch %></span>
       </span>
 
+      <% if (reverted = @pull_request.reverted_pull_request) %>
+        <%= link_to t('repos.pull_requests.show.reverts', iid: reverted.iid),
+              repo_pull_request_path(params[:namespace], params[:repo_path], iid: reverted.iid),
+              class: 'text-sm text-(--color-primary) hover:underline' %>
+      <% end %>
+
       <% @pull_request.labels.each do |label| %>
         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
               style="background-color: #<%= label.color %>"><%= label.name %></span>
