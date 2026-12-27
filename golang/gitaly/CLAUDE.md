@@ -124,6 +124,8 @@ Besides Praefect, GitSkiff removed every service and RPC that nothing called —
 
 **No distributed tracing**: the LabKit OpenTracing integration (`labkit/tracing`, the gRPC tracing interceptors, the opentracing spans) was removed — GitSkiff never enabled it, and its opencensus Stackdriver exporter blocked gocloud upgrades. The correlation ID reaches spawned processes through `CORRELATION_ID` (`internal/helper/env/correlation.go`). Do not reintroduce `labkit/tracing`; if tracing is needed, add OpenTelemetry as upstream did.
 
+Tests assume the git of the runtime image (Debian trixie, 2.47): Apple's git 2.54 exits 0 when `git gc` fails to pack refs, so two `GarbageCollect` tests fail on macOS. Run them on Linux (with `ruby`, `unzip` and `bzip2`) when in doubt. The seeded `_build/testrepos/gitlab-test.git` has `master` pinned by the Makefile; a checkout cloned before the pin needs the same `update-ref`.
+
 Regenerating stubs after a proto change: `make proto` (Go) and `script/gitaly-generate-ruby-proto` (Ruby, needs `grpc_tools_ruby_protoc`). The protoc of the `grpc-tools` gem produces the same Go output as the pinned v3.19.6 apart from the version header.
 
 ### Hook Architecture

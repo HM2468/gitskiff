@@ -20,6 +20,7 @@ import (
 func (s *server) cloneFromURLCommand(
 	ctx context.Context,
 	repoURL, repoHost, repositoryFullPath, authorizationToken string, mirror bool,
+	extraConfig []gitcmd.ConfigPair,
 	opts ...gitcmd.CmdOpt,
 ) (*command.Command, error) {
 	u, err := url.Parse(repoURL)
@@ -70,6 +71,10 @@ func (s *server) cloneFromURLCommand(
 		})
 	}
 
+	// One WithConfigEnv per command: each numbers its variables from zero, so
+	// a second one would overwrite the first.
+	config = append(config, extraConfig...)
+
 	return s.gitCmdFactory.NewWithoutRepo(ctx,
 		gitcmd.Command{
 			Name:  "clone",
@@ -113,7 +118,7 @@ func (s *server) CreateRepositoryFromURL(ctx context.Context, req *gitalypb.Crea
 			targetPath,
 			req.GetHttpAuthorizationHeader(),
 			req.GetMirror(),
-			gitcmd.WithConfigEnv(resolveConfig...),
+			resolveConfig,
 			gitcmd.WithStderr(&stderr),
 			gitcmd.WithDisabledHooks(),
 		)

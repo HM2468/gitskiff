@@ -66,12 +66,12 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # Stage: runtime
 FROM debian:trixie-slim
 
-# git: the CLI gitaly drives (security updates through Debian);
-# ca-certificates: HTTPS remotes (mirrors, imports); gettext-base: envsubst
+# git: the CLI gitaly drives (security updates through Debian); bzip2: the
+# .tar.bz2 archive downloads; ca-certificates: HTTPS remotes (mirrors, imports); gettext-base: envsubst
 # in entrypoint.sh
 RUN apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    git ca-certificates gettext-base && \
+    git bzip2 ca-certificates gettext-base && \
   rm -rf /var/lib/apt/lists/*
 
 RUN set -eux; \

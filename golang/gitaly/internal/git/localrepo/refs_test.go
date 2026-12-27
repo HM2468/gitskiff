@@ -620,7 +620,8 @@ func TestRepo_SetDefaultBranch_errors(t *testing.T) {
 func TestGuessHead(t *testing.T) {
 	cfg, repo, repoPath := setupRepo(t)
 
-	commit1 := text.ChompBytes(gittest.Exec(t, cfg, "-C", repoPath, "rev-parse", "refs/heads/master"))
+	// No branch of the seeded repository may point at it, or "no match" matches
+	commit1 := gittest.WriteCommit(t, cfg, repoPath, gittest.WithMessage("guess head")).String()
 	commit2 := text.ChompBytes(gittest.Exec(t, cfg, "-C", repoPath, "rev-parse", "refs/heads/feature"))
 
 	for _, tc := range []struct {

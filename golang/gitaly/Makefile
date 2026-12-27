@@ -549,6 +549,9 @@ ${TEST_REPO}:
 	${GIT} clone --bare ${GIT_QUIET} https://gitlab.com/gitlab-org/gitlab-test.git $@
 	@ # Git notes aren't fetched by default with git clone
 	${GIT} -C $@ fetch ${GIT_QUIET} origin refs/notes/*:refs/notes/*
+	@ # Upstream has moved master on since the tests, testdata/advertise.txt
+	@ # and the signature fixtures were written
+	${GIT} -C $@ update-ref refs/heads/master 1e292f8fedd741b75372e19097c76d327140c312
 	${Q}${GIT} -C $@ fsck --no-progress --no-dangling
 
 ${TEST_REPO_GIT}:

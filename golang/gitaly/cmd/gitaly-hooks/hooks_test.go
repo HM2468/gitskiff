@@ -26,12 +26,14 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config/prometheus"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/service/hook"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
 	"gitskiff.dev/gitaly/v15/internal/gitlab"
 	gitalylog "gitskiff.dev/gitaly/v15/internal/log"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/internal/transaction/txinfo"
+	"gitskiff.dev/gitaly/v15/internal/transaction/voting"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc"
 )
@@ -383,7 +385,12 @@ func TestHooksPostReceiveFailed(t *testing.T) {
 	gitlabClient, err := gitlab.NewHTTPClient(logger, cfg.Gitlab, cfg.TLS, prometheus.Config{})
 	require.NoError(t, err)
 
-	runHookServiceWithGitlabClient(t, cfg, gitlabClient)
+	// A secondary casts the synchronization vote and the failing primary stops
+	// the transaction, so the server needs a manager which accepts both
+	runHookServiceWithGitlabClient(t, cfg, gitlabClient, testserver.WithTransactionManager(&transaction.MockManager{
+		VoteFn: func(context.Context, txinfo.Transaction, voting.Vote, voting.Phase) error { return nil },
+		StopFn: func(context.Context, txinfo.Transaction) error { return nil },
+	}))
 
 	customHookOutputPath := gittest.WriteEnvToCustomHook(t, repoPath, "post-receive")
 
