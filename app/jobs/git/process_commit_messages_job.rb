@@ -33,7 +33,7 @@ class Git::ProcessCommitMessagesJob < ApplicationJob
   private
 
   def pushed_commits
-    return GitalyClient::CommitService.new(repository.raw_repository).list_commits_by_oid(@commit_ids) if @commit_ids
+    return Gitaly::Client::CommitService.new(repository.raw_repository).list_commits_by_oid(@commit_ids) if @commit_ids
     @oldrev = new_branch_and_not_first_push? ? 'HEAD' : oldrev
     if GitObject.blank_ref?(oldrev)
       repository.raw_repository.log(ref: newrev, limit: 10000)

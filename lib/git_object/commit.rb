@@ -102,7 +102,7 @@ module GitObject
       end
 
       def shas_with_signatures(repository, shas)
-        GitalyClient::CommitService.new(repository).filter_shas_with_signatures(shas)
+        Gitaly::Client::CommitService.new(repository).filter_shas_with_signatures(shas)
       end
 
       # Only to be used when the object ids will not necessarily have a

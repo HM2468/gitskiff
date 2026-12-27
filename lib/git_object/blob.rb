@@ -46,7 +46,7 @@ module GitObject
         # actually 0.
         req_limit = limit == 0 ? 1 : limit
 
-        entry = GitalyClient::CommitService.new(repository).tree_entry(sha, path, req_limit)
+        entry = Gitaly::Client::CommitService.new(repository).tree_entry(sha, path, req_limit)
         return unless entry
 
         entry.data = '' if limit == 0

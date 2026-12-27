@@ -190,7 +190,7 @@ class ActivitiesTest < ActiveSupport::TestCase
     callback = ->(_name, _start, _finish, _id, payload) { instantiated << payload[:class_name] }
     enqueued = []
     enqueue_callback = ->(*args) { enqueued << args.last[:job] }
-    stub_singleton_method(GitalyClient::CommitService, :new) { |*| raise 'must not visit Git' }
+    stub_singleton_method(Gitaly::Client::CommitService, :new) { |*| raise 'must not visit Git' }
     ActiveSupport::Notifications.subscribed(enqueue_callback, /\Aenqueue(_at)?\.active_job\z/) do
       ActiveSupport::Notifications.subscribed(callback, 'instantiation.active_record') do
         assert_equal 1, calendar.call[:total]
@@ -200,7 +200,7 @@ class ActivitiesTest < ActiveSupport::TestCase
     refute_includes instantiated, 'Event'
     assert_empty enqueued
   ensure
-    restore_singleton_method(GitalyClient::CommitService, :new)
+    restore_singleton_method(Gitaly::Client::CommitService, :new)
   end
 
   test 'commit processing keeps the commit author, marks internal effects and is retry safe' do

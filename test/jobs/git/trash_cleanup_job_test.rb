@@ -10,20 +10,20 @@ class Git::TrashCleanupJobTest < ActiveSupport::TestCase
     # The repositories (relative paths) whose backups the job asked Gitaly to delete
     @deleted = []
     deleted = @deleted
-    stub_singleton_method(GitalyClient::RepositoryService, :new) do |git_repository|
+    stub_singleton_method(Gitaly::Client::RepositoryService, :new) do |git_repository|
       Object.new.tap { |fake| fake.define_singleton_method(:delete_all_backups) { deleted << git_repository.relative_path } }
     end
     lock = Object.new
     lock.define_singleton_method(:renew!) { true }
     stub_singleton_method(RepoBackups::Lock, :with) { |_repo_id, &block| block.call(lock); true }
     # The trash sweep itself is not what this test is about
-    stub_singleton_method(GitalyClient, :call) { |*| [] }
+    stub_singleton_method(Gitaly::Client, :call) { |*| [] }
   end
 
   teardown do
-    restore_singleton_method(GitalyClient, :call)
+    restore_singleton_method(Gitaly::Client, :call)
     restore_singleton_method(RepoBackups::Lock, :with)
-    restore_singleton_method(GitalyClient::RepositoryService, :new)
+    restore_singleton_method(Gitaly::Client::RepositoryService, :new)
     RepoBackup.where(repo_id: @repo.id).delete_all
     teardown_release_test_context
   end
@@ -37,7 +37,7 @@ class Git::TrashCleanupJobTest < ActiveSupport::TestCase
 
   test 'a repository that was never backed up is forgotten without asking gitaly' do
     row(repo_deleted_at: deleted_past_retention)
-    stub_singleton_method(GitalyClient::RepositoryService, :new) { raise 'a repository without backups has nothing to delete' }
+    stub_singleton_method(Gitaly::Client::RepositoryService, :new) { raise 'a repository without backups has nothing to delete' }
 
     assert_nothing_raised { Git::TrashCleanupJob.perform_now }
 

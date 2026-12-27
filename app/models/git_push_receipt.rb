@@ -89,7 +89,7 @@ class GitPushReceipt < ActiveRecord::Base
   end
 
   def commits_since_baseline(repository, tips)
-    client = GitalyClient::CommitService.new(repository)
+    client = Gitaly::Client::CommitService.new(repository)
     baseline = baseline_oids.dup
     begin
       client.list_commits(baseline.empty? ? tips : tips + [ '--not' ] + baseline)

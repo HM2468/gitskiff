@@ -10,7 +10,7 @@ module RepoBackups
   # call's maximum timeout, so a job that died never keeps it for good; the
   # holder renews it before each Gitaly call.
   class Lock
-    TTL = GitalyClient.max_timeout + 10.minutes.to_i
+    TTL = Gitaly::Client.max_timeout + 10.minutes.to_i
 
     # Renews or releases the lock only while it still carries the token
     RENEW_SCRIPT = <<~LUA

@@ -15,7 +15,7 @@ module Git
       descriptor.git_object_directory = ''
       descriptor.git_alternate_object_directories = Google::Protobuf::RepeatedField.new(:string)
       request = Gitaly::ListRefsRequest.new(repository: descriptor, patterns: [ 'refs/' ])
-      refs = GitalyClient.call(subject.storages, :ref_service, :list_refs, request, timeout: GitalyClient.medium_timeout)
+      refs = Gitaly::Client.call(subject.storages, :ref_service, :list_refs, request, timeout: Gitaly::Client.medium_timeout)
       baseline = refs.flat_map { |response| response.references.map(&:target) }.uniq
       receipt.assign_attributes(gl_repository: body.fetch('gl_repository'), baseline_oids: baseline)
       receipt.save!

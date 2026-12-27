@@ -46,11 +46,11 @@ class Git::BackupRepositoryJobTest < ActiveSupport::TestCase
     stub_singleton_method(RepoBackups::Schedule, :current) { schedule }
     @client = FakeClient.new
     client = @client
-    stub_singleton_method(GitalyClient::RepositoryService, :new) { |_raw_repository| client }
+    stub_singleton_method(Gitaly::Client::RepositoryService, :new) { |_raw_repository| client }
   end
 
   teardown do
-    restore_singleton_method(GitalyClient::RepositoryService, :new)
+    restore_singleton_method(Gitaly::Client::RepositoryService, :new)
     restore_singleton_method(RepoBackups::Schedule, :current)
     RepoBackup.where(repo_id: @repo.id).delete_all
     cratos_redis.del(RepoBackups::Slots.key(@storage))

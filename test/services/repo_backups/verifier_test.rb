@@ -39,7 +39,7 @@ class RepoBackups::VerifierTest < ActiveSupport::TestCase
     end
     @clients = Hash.new { |clients, repository| clients[repository] = FakeClient.new }
     clients = @clients
-    stub_singleton_method(GitalyClient::RepositoryService, :new) { |repository| clients[repository] }
+    stub_singleton_method(Gitaly::Client::RepositoryService, :new) { |repository| clients[repository] }
     lock = Object.new
     lock.define_singleton_method(:renew!) { true }
     stub_singleton_method(RepoBackups::Lock, :with) { |_repo_id, &block| block.call(lock); true }
@@ -51,7 +51,7 @@ class RepoBackups::VerifierTest < ActiveSupport::TestCase
   teardown do
     restore_singleton_method(EventBus, :publish)
     restore_singleton_method(RepoBackups::Lock, :with)
-    restore_singleton_method(GitalyClient::RepositoryService, :new)
+    restore_singleton_method(Gitaly::Client::RepositoryService, :new)
     RepoBackup.where(repo_id: @repos.map(&:id)).delete_all
     Repo.where(id: @repos.map(&:id) - [ @repo.id ]).delete_all
     teardown_release_test_context

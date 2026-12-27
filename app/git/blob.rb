@@ -43,7 +43,7 @@ class Blob < SimpleDelegator
   end
 
   def load_all_data!
-    GitalyClient.allow_n_plus_1_calls do
+    Gitaly::Client.allow_n_plus_1_calls do
       super(repository) if container
     end
   end

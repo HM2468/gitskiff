@@ -63,7 +63,7 @@ class PushValidationObjectsTest < ActiveSupport::TestCase
     other = git('commit-tree', tree, '-m', 'independent root')
     GitObject::HookEnv.set(@subject.gl_repository, {})
     repository = GitObject::Repository.new(@subject.storages, @subject.disk_path, @subject.gl_repository)
-    client = GitalyClient::CommitService.new(repository)
+    client = Gitaly::Client::CommitService.new(repository)
     assert client.ancestor?(parent, child)
     assert_not client.ancestor?(other, child)
     assert_raises(GRPC::Internal) { client.ancestor?('f' * 40, child) }

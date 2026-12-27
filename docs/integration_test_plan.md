@@ -152,7 +152,7 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    the event lifecycle. Logs in
    `tmp/integration_gitaly_logs/`. The Rails side reaches it through the
    test-only `repositories.storages` entry in `config/settings.yml`
-   (`tcp://127.0.0.1:9998`) — `GitalyClient.address` has a test-env branch
+   (`tcp://127.0.0.1:9998`) — `Gitaly::Client.address` has a test-env branch
    exactly for this. The storage directory is wiped on every run (the DB is
    rebuilt too; gitaly resolves paths per RPC, no restart needed). The
    rendered config ends with a `[backup]` section — the one the image

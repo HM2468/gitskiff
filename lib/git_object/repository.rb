@@ -326,7 +326,7 @@ module GitObject
 
     # List blobs reachable via a set of revisions. Supports the
     # pseudo-revisions `--not` and `--all`. Uses the minimum of
-    # GitalyClient.medium_timeout and dynamic timeout if the dynamic
+    # Gitaly::Client.medium_timeout and dynamic timeout if the dynamic
     # timeout is set, otherwise it'll always use the medium timeout.
     def blobs(revisions, with_paths: false, dynamic_timeout: nil)
       revisions = revisions.reject { |rev| rev.blank? || rev == ::GitObject::BLANK_SHA }
@@ -835,7 +835,7 @@ module GitObject
     end
 
     def gitaly_repository
-      repository = GitalyClient::Util.repository(@storage, @relative_path, @gl_repository, @gl_repo_path)
+      repository = Gitaly::Client::Util.repository(@storage, @relative_path, @gl_repository, @gl_repo_path)
       env = GitObject::HookEnv.all(@gl_repository)
       repository.git_object_directory = env['GIT_OBJECT_DIRECTORY_RELATIVE'].to_s
       repository.git_alternate_object_directories.replace(Array(env['GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE']))
@@ -843,27 +843,27 @@ module GitObject
     end
 
     def gitaly_ref_client
-      @gitaly_ref_client ||= GitalyClient::RefService.new(self)
+      @gitaly_ref_client ||= Gitaly::Client::RefService.new(self)
     end
 
     def gitaly_commit_client
-      @gitaly_commit_client ||= GitalyClient::CommitService.new(self)
+      @gitaly_commit_client ||= Gitaly::Client::CommitService.new(self)
     end
 
     def gitaly_repository_client
-      @gitaly_repository_client ||= GitalyClient::RepositoryService.new(self)
+      @gitaly_repository_client ||= Gitaly::Client::RepositoryService.new(self)
     end
 
     def gitaly_operation_client
-      @gitaly_operation_client ||= GitalyClient::OperationService.new(self)
+      @gitaly_operation_client ||= Gitaly::Client::OperationService.new(self)
     end
 
     def gitaly_blob_client
-      @gitaly_blob_client ||= GitalyClient::BlobService.new(self)
+      @gitaly_blob_client ||= Gitaly::Client::BlobService.new(self)
     end
 
     def gitaly_conflicts_client(our_commit_oid, their_commit_oid, our_label: nil, their_label: nil)
-      GitalyClient::ConflictsService.new(
+      Gitaly::Client::ConflictsService.new(
         self, our_commit_oid, their_commit_oid, our_label:, their_label:)
     end
 

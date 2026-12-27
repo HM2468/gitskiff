@@ -5,11 +5,11 @@
 remove them, their proto definitions or their Ruby wrappers as dead code.
 
 The list comes from a static reachability audit (2026-12-27): callers outside
-`lib/gitaly_client/`, `lib/git_object/` and `app/git/`, plus the Go services.
+`lib/gitaly/client/`, `lib/git_object/` and `app/git/`, plus the Go services.
 Dynamic calls can escape it. When a feature starts using one of these, remove
 its row here.
 
-"Client" is the method in `lib/gitaly_client/`; "none" means the Go handler has
+"Client" is the method in `lib/gitaly/client/`; "none" means the Go handler has
 no Ruby wrapper yet. None of these paths is exercised by the product, so check
 behavior and tests before building on one.
 

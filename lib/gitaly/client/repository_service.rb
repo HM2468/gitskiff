@@ -1,0 +1,296 @@
+# frozen_string_literal: true
+
+module Gitaly
+  module Client
+    class RepositoryService
+      include Gitskiff::EncodingHelper
+
+      def initialize(repository)
+        @repository = repository
+        @gitaly_repo = repository.gitaly_repository
+        @storage = repository.storage
+      end
+
+      def exists?
+        request = Gitaly::RepositoryExistsRequest.new(repository: @gitaly_repo)
+
+        response = Gitaly::Client.call(@storage, :repository_service, :repository_exists, request, timeout: Gitaly::Client.fast_timeout)
+
+        response.exists
+      end
+
+      def optimize_repository
+        request = Gitaly::OptimizeRepositoryRequest.new(repository: @gitaly_repo)
+        Gitaly::Client.call(@storage, :repository_service, :optimize_repository, request, timeout: Gitaly::Client.long_timeout)
+      end
+
+      def garbage_collect(create_bitmap, prune_expire:, return_op:)
+        request = Gitaly::GarbageCollectRequest.new(repository: @gitaly_repo, create_bitmap:, prune_expire:)
+        Gitaly::Client.call(@storage, :repository_service, :garbage_collect, request, timeout: Gitaly::Client.long_timeout) do |kwargs|
+          kwargs[:return_op] = return_op
+          kwargs
+        end
+      end
+
+      def repository_size
+        request = Gitaly::RepositorySizeRequest.new(repository: @gitaly_repo)
+        response = Gitaly::Client.call(@storage, :repository_service, :repository_size, request, timeout: Gitaly::Client.medium_timeout)
+        response.size
+      end
+
+      # rubocop: disable Metrics/ParameterLists
+      def fetch_internal(source_repository, refmaps:, forced:, no_tags:, timeout:, prune: false, check_refs_changed: false)
+        request = Gitaly::FetchInternalRequest.new(
+          repository: @gitaly_repo,
+          source_repository: source_repository.gitaly_repository,
+          force: forced, no_tags:, timeout:, no_prune: !prune,
+          check_refs_changed:,
+          mirror_refmaps: Array.wrap(refmaps).map(&:to_s)
+        )
+
+        Gitaly::Client.call(
+          @storage,
+          :repository_service,
+          :fetch_internal,
+          request,
+          remote_storage: source_repository.storage,
+          timeout: Gitaly::Client.long_timeout
+        )
+      end
+      # rubocop: enable Metrics/ParameterLists
+
+      def create_repository(initial_branch)
+        request = Gitaly::CreateRepositoryRequest.new(repository: @gitaly_repo, initial_branch:)
+        Gitaly::Client.call(@storage, :repository_service, :create_repository, request, timeout: Gitaly::Client.fast_timeout)
+      end
+
+      def archive(commit_id, prefix, format, path, save_path)
+        request = Gitaly::GetArchiveRequest.new(
+          repository: @gitaly_repo,
+          commit_id:,
+          prefix:,
+          format: archive_format(format),
+          path:,
+          elide_path: true)
+        response = Gitaly::Client.call(@storage, :repository_service, :get_archive, request, timeout: Gitaly::Client.long_timeout)
+        write_stream_to_file(response, save_path)
+      end
+
+      def has_local_branches?
+        request = Gitaly::HasLocalBranchesRequest.new(repository: @gitaly_repo)
+        response = Gitaly::Client.call(@storage, :repository_service, :has_local_branches, request, timeout: Gitaly::Client.medium_timeout)
+
+        response.value
+      end
+
+      def find_merge_base(*revisions)
+        request = Gitaly::FindMergeBaseRequest.new(
+          repository: @gitaly_repo,
+          revisions: revisions.map { |r| encode_binary(r) }
+        )
+
+        response = Gitaly::Client.call(@storage, :repository_service, :find_merge_base, request, timeout: Gitaly::Client.fast_timeout)
+        response.base.presence
+      end
+
+      def fetch_source_branch(source_repository, source_branch, local_ref, negotiation_tips: nil)
+        request = Gitaly::FetchSourceBranchRequest.new(
+          repository: @gitaly_repo,
+          source_repository: source_repository.gitaly_repository,
+          source_branch: source_branch.b,
+          target_ref: local_ref.b,
+          negotiation_tips:
+        )
+
+        response = Gitaly::Client.call(
+          @storage,
+          :repository_service,
+          :fetch_source_branch,
+          request,
+          timeout: Gitaly::Client.long_timeout,
+          remote_storage: source_repository.storage
+        )
+
+        response.result
+      end
+
+      def fsck
+        request = Gitaly::FsckRequest.new(repository: @gitaly_repo)
+        response = Gitaly::Client.call(@storage, :repository_service, :fsck, request, timeout: Gitaly::Client.long_timeout)
+
+        if response.error.empty?
+          [ '', 0 ]
+        else
+          [ response.error.b, 1 ]
+        end
+      end
+
+      def write_ref(ref_path, ref, old_ref)
+        request = Gitaly::WriteRefRequest.new(
+          repository: @gitaly_repo,
+          ref: ref_path.b,
+          revision: ref.b
+        )
+        request.old_revision = old_ref.b unless old_ref.nil?
+
+        Gitaly::Client.call(@storage, :repository_service, :write_ref, request, timeout: Gitaly::Client.default_timeout)
+      end
+
+      def set_full_path(path)
+        Gitaly::Client.call(
+          @storage,
+          :repository_service,
+          :set_full_path,
+          Gitaly::SetFullPathRequest.new(
+            repository: @gitaly_repo,
+            path:
+          ),
+          timeout: Gitaly::Client.fast_timeout
+        )
+
+        nil
+      end
+
+      # Server-side backups (gitaly's [backup] config). A repository's backups
+      # live under its own path: the vanity repository is the repository
+      # itself. A large repository's full backup takes long, hence the maximum
+      # timeout. Returns :skipped when the repository does not exist on its
+      # storage (an empty repository is backed up like any other), else the
+      # response.
+      def backup(backup_id:, incremental:)
+        request = Gitaly::BackupRepositoryRequest.new(repository: @gitaly_repo, vanity_repository: @gitaly_repo,
+                                                      backup_id:, incremental:)
+        Gitaly::Client.call(@storage, :repository_service, :backup_repository, request, timeout: Gitaly::Client.max_timeout)
+      rescue GRPC::FailedPrecondition => e
+        raise unless skipped_backup?(e)
+
+        :skipped
+      end
+
+      # Restores this repository from the latest backup of vanity (default:
+      # this repository); a backup ID restores that one. Returns :skipped when
+      # there is no backup. On a skip gitaly removes this repository unless
+      # always_create is set — keep it on for a repository that exists; with it
+      # on, a missing backup of an existing repository is not reported (the
+      # call succeeds without restoring anything).
+      def restore_backup(vanity: @gitaly_repo, backup_id: '', always_create: true)
+        request = Gitaly::RestoreRepositoryRequest.new(repository: @gitaly_repo, vanity_repository: vanity,
+                                                       backup_id:, always_create:)
+        Gitaly::Client.call(@storage, :repository_service, :restore_repository, request, timeout: Gitaly::Client.max_timeout)
+      rescue GRPC::FailedPrecondition => e
+        raise unless skipped_backup?(e)
+
+        :skipped
+      end
+
+      # Keeps the backup chain of the full backup keep_backup_id, which must be
+      # the latest backup, and deletes every other backup of the repository
+      def prune_backups(keep_backup_id:)
+        request = Gitaly::PruneRepositoryBackupsRequest.new(repository: @gitaly_repo, vanity_repository: @gitaly_repo,
+                                                            keep_backup_id:)
+        Gitaly::Client.call(@storage, :repository_service, :prune_repository_backups, request,
+                          timeout: Gitaly::Client.max_timeout)
+      end
+
+      # Deletes every backup of the repository, which need not exist any more
+      def delete_all_backups
+        request = Gitaly::PruneRepositoryBackupsRequest.new(repository: @gitaly_repo, vanity_repository: @gitaly_repo,
+                                                            delete_all: true)
+        Gitaly::Client.call(@storage, :repository_service, :prune_repository_backups, request,
+                          timeout: Gitaly::Client.max_timeout)
+      end
+
+      def calculate_checksum
+        request  = Gitaly::CalculateChecksumRequest.new(repository: @gitaly_repo)
+        response = Gitaly::Client.call(@storage, :repository_service, :calculate_checksum, request, timeout: Gitaly::Client.fast_timeout)
+        response.checksum.presence
+      rescue GRPC::DataLoss => e
+        raise GitObject::Repository::InvalidRepository, e
+      end
+
+      def raw_changes_between(from, to)
+        request = Gitaly::GetRawChangesRequest.new(repository: @gitaly_repo, from_revision: from, to_revision: to)
+
+        Gitaly::Client.call(@storage, :repository_service, :get_raw_changes, request, timeout: Gitaly::Client.fast_timeout)
+      end
+
+      def search_files_by_name(ref, query)
+        request = Gitaly::SearchFilesByNameRequest.new(repository: @gitaly_repo, ref:, query:)
+        Gitaly::Client.call(@storage, :repository_service, :search_files_by_name, request, timeout: Gitaly::Client.fast_timeout).flat_map(&:files)
+      end
+
+      def search_files_by_content(ref, query, timeout:, case_sensitive: false)
+        request = Gitaly::SearchFilesByContentRequest.new(repository: @gitaly_repo, ref:, query:, case_sensitive:)
+        response = Gitaly::Client.call(@storage, :repository_service, :search_files_by_content, request, timeout:)
+        search_results_from_response(response)
+      end
+
+      def search_files_by_regexp(ref, filter)
+        request = Gitaly::SearchFilesByNameRequest.new(repository: @gitaly_repo, ref:, query: '.', filter:)
+        Gitaly::Client.call(@storage, :repository_service, :search_files_by_name, request, timeout: Gitaly::Client.fast_timeout).flat_map(&:files)
+      end
+
+      def rename(relative_path)
+        request = Gitaly::RenameRepositoryRequest.new(repository: @gitaly_repo, relative_path:)
+
+        Gitaly::Client.call(@storage, :repository_service, :rename_repository, request, timeout: Gitaly::Client.fast_timeout)
+      end
+
+      def remove
+        request = Gitaly::RemoveRepositoryRequest.new(repository: @gitaly_repo)
+
+        Gitaly::Client.call(@storage, :repository_service, :remove_repository, request, timeout: Gitaly::Client.long_timeout)
+      end
+
+      private
+
+      # The SkippedError detail of BackupRepository / RestoreRepository: no
+      # repository to back up, or no backup to restore
+      def skipped_backup?(error)
+        Array(error.to_rpc_status&.details).any? { |detail| detail.type_url.end_with?('.SkippedError') }
+      end
+
+      # One string per hunk, joined from the chunks it was streamed in
+      def search_results_from_response(gitaly_response)
+        matches = []
+        current_match = +''
+
+        gitaly_response.each do |message|
+          next if message.nil?
+
+          current_match << message.match_data
+
+          if message.end_of_match
+            matches << current_match
+            current_match = +''
+          end
+        end
+
+        matches
+      end
+
+      def write_stream_to_file(response, save_path)
+        File.open(save_path, 'wb') do |f|
+          response.each do |message|
+            f.write(message.data)
+          end
+        end
+        # If the file is empty means that we received an empty stream, we delete the file
+        FileUtils.rm(save_path) if File.zero?(save_path)
+      end
+
+      def archive_format(format)
+        case format
+        when 'tar'
+          Gitaly::GetArchiveRequest::Format::TAR
+        when 'zip'
+          Gitaly::GetArchiveRequest::Format::ZIP
+        when 'tar.bz2'
+          Gitaly::GetArchiveRequest::Format::TAR_BZ2
+        when 'tar.gz'
+          Gitaly::GetArchiveRequest::Format::TAR_GZ
+        end
+      end
+    end
+  end
+end

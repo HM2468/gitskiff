@@ -45,7 +45,7 @@ module RepoBackups
       return nil if backup.changed_since?(backup.latest_at)
 
       scratch = GitObject::Repository.new(repo.storages, "#{SCRATCH_DIR}/#{repo.id}-#{@now.to_i}")
-      client = GitalyClient::RepositoryService.new(scratch)
+      client = Gitaly::Client::RepositoryService.new(scratch)
       begin
         lock.renew!
         # always_create false: a repository without a backup in the storage is

@@ -112,7 +112,7 @@ GitSkiff removed Praefect (Gitaly Cluster) from this fork: `cmd/praefect`, `inte
 
 What stays on purpose: the transaction-voting path (`internal/gitaly/transaction`, `internal/transaction/voting`, `internal/grpc/backchannel`, the `reference-transaction` hook in `gitaly-hooks`) is wired into every mutator; without a transaction in the request metadata it is a no-op. The proto `op_type` / `scope` annotations stay too: `internal/grpc/protoregistry` drives the cache invalidator and the maintenance guard with them. `internal/gitaly/storage` keeps the `@cluster/...` replica and pool path helpers: housekeeping's pool-path check (`storage.IsPoolRepository`) and the tests still use them.
 
-The `gitaly-servers` gRPC metadata header (remote_storage) in `lib/gitaly_client.rb` is not Praefect: cross-storage RPCs (`fetch_internal`, `resolve_conflicts`, `user_rebase_remote`, ...) use it to reach another gitaly shard.
+The `gitaly-servers` gRPC metadata header (remote_storage) in `lib/gitaly/client.rb` is not Praefect: cross-storage RPCs (`fetch_internal`, `resolve_conflicts`, `user_rebase_remote`, ...) use it to reach another gitaly shard.
 
 ### Removed services and RPCs
 

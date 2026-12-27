@@ -15,7 +15,7 @@ module GitApi
     def initialize(subject, user, revisions)
       @subject, @user, @revisions = subject, user, revisions
       @repository = GitObject::Repository.new(subject.storages, subject.disk_path, subject.gl_repository, subject.path_with_namespace)
-      @commits = GitalyClient::CommitService.new(@repository)
+      @commits = Gitaly::Client::CommitService.new(@repository)
       @deadline = monotonic_time + TIME_BUDGET
     end
 
@@ -34,7 +34,7 @@ module GitApi
       remaining = @deadline - monotonic_time
       raise DeadlineExceeded, 'Push validation timed out' unless remaining.positive?
 
-      [ remaining, GitalyClient.medium_timeout ].min
+      [ remaining, Gitaly::Client.medium_timeout ].min
     end
 
     def monotonic_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -83,7 +83,7 @@ module GitApi
         request = Gitaly::ListBlobsRequest.new(repository:, revisions: @revisions + %w[--not --all], limit: 0, bytes_limit: 0)
         rpc = :list_blobs
       end
-      responses = GitalyClient.call(@repository.storage, :blob_service, rpc, request, timeout: remaining_time)
+      responses = Gitaly::Client.call(@repository.storage, :blob_service, rpc, request, timeout: remaining_time)
       # Metadata only: no blob contents are transferred or decompressed in Rails.
       objects = Enumerator.new do |yielder|
         responses.each do |response|
@@ -101,7 +101,7 @@ module GitApi
     # A pointer whose object was never uploaded (pushed past the git-lfs hook)
     # would only fail at checkout, for everyone else.
     def validate_lfs_objects!
-      blobs = GitalyClient::BlobService.new(@repository).new_lfs_pointers(@revisions, timeout: remaining_time)
+      blobs = Gitaly::Client::BlobService.new(@repository).new_lfs_pointers(@revisions, timeout: remaining_time)
       oids = []
       each_new_object(blobs.select(&:lfs_pointer?)) { |blob| oids << blob.lfs_oid }
       return if oids.empty?

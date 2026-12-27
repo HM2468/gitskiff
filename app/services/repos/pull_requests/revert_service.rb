@@ -23,7 +23,7 @@ module Repos
         @original = original
         # A branch, a commit and a pull request in one request: a fixed number of
         # writes above the per-request Gitaly limit, not an n+1
-        GitalyClient.allow_n_plus_1_calls do
+        Gitaly::Client.allow_n_plus_1_calls do
           with_lock do
             validate!
             success(payload: { pull_request: revert! })

@@ -46,7 +46,7 @@ module GitObject
       return if @overflow
       return if @iterator.nil?
 
-      if @iterator.is_a?(GitalyClient::DiffStitcher)
+      if @iterator.is_a?(Gitaly::Client::DiffStitcher)
         each_gitaly_patch(&block)
       else
         each_serialized_patch(&block)

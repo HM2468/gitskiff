@@ -48,7 +48,7 @@ GitSkiff-authored code and to GitSkiff modifications of them.
 4. GitLab Community Edition — Git-facing Rails modules
 
    Used as: code derived from GitLab CE around release 13.12, renamed and
-   adapted (lib/git_object/, lib/gitaly_client/, app/git/ and the other files
+   adapted (lib/git_object/, lib/gitaly/client/, app/git/ and the other files
    listed in docs/attribution.md).
    Upstream: https://gitlab.com/gitlab-org/gitlab-foss
    License: MIT, Copyright (c) 2011-present GitLab B.V. (now GitLab Inc.)

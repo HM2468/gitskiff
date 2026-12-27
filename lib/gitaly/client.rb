@@ -4,7 +4,8 @@ require 'base64'
 
 require 'gitaly'
 
-module GitalyClient
+module Gitaly
+  module Client
     class TooManyInvocationsError < StandardError
       attr_reader :call_site, :invocation_count, :max_call_stack
 
@@ -14,7 +15,7 @@ module GitalyClient
         @max_call_stack = max_call_stack
         stacks = most_invoked_stack.join('\n') if most_invoked_stack
 
-        msg = "GitalyClient##{call_site} called #{invocation_count} times from single request. Potential n+1?"
+        msg = "Gitaly::Client##{call_site} called #{invocation_count} times from single request. Potential n+1?"
         msg = "#{msg}\nThe following call site called into Gitaly #{max_call_stack} times:\n#{stacks}\n" if stacks
 
         super(msg)
@@ -94,7 +95,7 @@ module GitalyClient
       end.const_get(:Stub, false)
     end
 
-    # Maps the snake_case service key (as used in GitalyClient.call) to its
+    # Maps the snake_case service key (as used in Gitaly::Client.call) to its
     # Gitaly:: module. Built from Gitaly's own constants (via #underscore)
     # instead of guessing the reverse of #camelcase, since a couple of
     # service names carry all-caps abbreviations (SmartHTTPService,
@@ -154,7 +155,7 @@ module GitalyClient
       { 'address' => address(storage), 'token' => token(storage) }
     end
 
-    # All Gitaly RPC call sites should use GitalyClient.call. This method
+    # All Gitaly RPC call sites should use Gitaly::Client.call. This method
     # makes sure that per-request authentication headers are set.
     #
     # This method optionally takes a block which receives the keyword
@@ -164,7 +165,7 @@ module GitalyClient
     #
     # For example:
     #
-    # GitalyClient.call(storage, service, rpc, request) do |kwargs|
+    # Gitaly::Client.call(storage, service, rpc, request) do |kwargs|
     #   kwargs.merge(deadline: Time.current + 10)
     # end
     #
@@ -182,7 +183,7 @@ module GitalyClient
     # "gitaly-2 is at network address tcp://10.0.1.2:8075".
     #
     def self.call(storage, service, rpc, request, remote_storage: nil, timeout: default_timeout, &block)
-      GitalyClient::Call.new(storage, service, rpc, request, remote_storage, timeout).call(&block)
+      Gitaly::Client::Call.new(storage, service, rpc, request, remote_storage, timeout).call(&block)
     end
 
     def self.execute(storage, service, rpc, request, remote_storage:, timeout:)
@@ -427,15 +428,15 @@ module GitalyClient
     end
 
     def self.filesystem_id(storage)
-      GitalyClient::ServerService.new(storage).storage_info&.filesystem_id
+      Gitaly::Client::ServerService.new(storage).storage_info&.filesystem_id
     end
 
     def self.filesystem_disk_available(storage)
-      GitalyClient::ServerService.new(storage).storage_disk_statistics&.available
+      Gitaly::Client::ServerService.new(storage).storage_disk_statistics&.available
     end
 
     def self.filesystem_disk_used(storage)
-      GitalyClient::ServerService.new(storage).storage_disk_statistics&.used
+      Gitaly::Client::ServerService.new(storage).storage_disk_statistics&.used
     end
 
     GITALY_TIMEOUT = {
@@ -487,4 +488,5 @@ module GitalyClient
       stack_counter.select { |_, v| v == max }.keys
     end
     private_class_method :max_stacks
+  end
 end

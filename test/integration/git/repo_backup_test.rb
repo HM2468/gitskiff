@@ -88,7 +88,7 @@ class RepoBackupIntegrationTest < ActiveSupport::TestCase
   # removed again: the response, :skipped when the step is gone from the sink
   def restore_step(repo, backup_id)
     scratch = GitObject::Repository.new(repo.storages, "@backup-verify/#{SecureRandom.hex(8)}")
-    client = GitalyClient::RepositoryService.new(scratch)
+    client = Gitaly::Client::RepositoryService.new(scratch)
     client.restore_backup(vanity: repo.repository.raw_repository.gitaly_repository, backup_id:, always_create: false)
   rescue GRPC::BadStatus => e
     raise unless e.message.include?('not configured')
@@ -198,7 +198,7 @@ class RepoBackupIntegrationTest < ActiveSupport::TestCase
     assert_equal :skipped, restore_step(repo, increment.latest_backup_id)
     refute_equal :skipped, restore_step(repo, second.base_backup_id)
 
-    GitalyClient::RepositoryService.new(repo.repository.raw_repository).delete_all_backups
+    Gitaly::Client::RepositoryService.new(repo.repository.raw_repository).delete_all_backups
     assert_equal :skipped, restore_step(repo, second.base_backup_id)
   end
 

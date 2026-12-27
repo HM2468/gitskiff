@@ -31,7 +31,7 @@ GitSkiff's own code. The MIT license text is in
 | Path | Derived from | Purpose |
 | --- | --- | --- |
 | `lib/git_object.rb`, `lib/git_object/` | GitLab `lib/gitlab/git.rb`, `lib/gitlab/git/` | Git object wrappers over Gitaly (repository, commit, blob, tree, diff, conflict, blame) |
-| `lib/gitaly_client.rb`, `lib/gitaly_client/` | GitLab `lib/gitlab/gitaly_client.rb`, `lib/gitlab/gitaly_client/` | Gitaly gRPC client services |
+| `lib/gitaly/client.rb`, `lib/gitaly/client/` | GitLab `lib/gitlab/gitaly_client.rb`, `lib/gitlab/gitaly_client/` | Gitaly gRPC client services |
 | `app/git/` (`diff/`, `conflict/`, `network/`, blob / commit / compare / tree) | GitLab `lib/gitlab/diff/`, `lib/gitlab/conflict/`, `app/models/network/`, `app/models/{blob,commit,compare,tree}.rb` | Diff parsing, highlighting, positions, conflict files, network graph |
 | `lib/rouge/formatters/`, `lib/extracts_path.rb` | GitLab | File-view syntax-highlight formatter, ref/path extraction from URLs |
 | `lib/gitskiff/`: `gpg.rb`, `gpg/signature.rb`, `encoding_helper.rb`, `string_range_marker.rb`, `repository_cache.rb`, `repository_cache_adapter.rb`, `request_context.rb`, `null_request_store.rb`, `safe_request_store.rb`, `utils/strong_memoize.rb`, `instrumentation_helper.rb`, `runtime.rb`, `logger.rb`, `backtrace_cleaner.rb`, `path_regex.rb`, `blob_helper.rb`, `highlight.rb`, `url_blocker.rb`, `submodule_links.rb`, `middleware/common_logger.rb` | GitLab `lib/gitlab/` (same names; `url_blocker.rb` from `lib/gitlab/url_blocker.rb`, `gpg/signature.rb` from `lib/gitlab/gpg/commit.rb`) | Shared Git, encoding, GPG, caching and request utilities |

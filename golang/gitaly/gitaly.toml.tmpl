@@ -27,7 +27,7 @@ listen_addr = "${GITALY_LISTEN_ADDR}"
 [auth]
 # HMAC secret for gRPC auth: clients send a v2 token (HMAC-SHA256 over a
 # timestamp, valid for 30 seconds), the secret itself is never sent. Reuses
-# GITSKIFF_INTERNAL_TOKEN, which Rails (GitalyClient) and the gates
+# GITSKIFF_INTERNAL_TOKEN, which Rails (Gitaly::Client) and the gates
 # (app.internal_token) already sign with, so there is no separate gitaly token.
 token = "${GITSKIFF_INTERNAL_TOKEN}"
 

@@ -139,7 +139,7 @@ module GitObject
       when Hash
         init_from_hash(raw_diff)
         prune_diff_if_eligible
-      when GitalyClient::Diff
+      when Gitaly::Client::Diff
         init_from_gitaly(raw_diff)
         prune_diff_if_eligible
       when Gitaly::CommitDelta

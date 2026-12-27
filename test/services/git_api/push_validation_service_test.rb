@@ -19,13 +19,13 @@ class GitApi::PushValidationServiceTest < ActiveSupport::TestCase
     @commits = []
     @lfs_pointers = []
     test = self
-    stub_singleton_method(GitalyClient, :call) do |_storage, _service, rpc, request, **options|
+    stub_singleton_method(Gitaly::Client, :call) do |_storage, _service, rpc, request, **options|
       test.rpc(rpc, request, options)
     end
   end
 
   teardown do
-    restore_singleton_method(GitalyClient, :call)
+    restore_singleton_method(Gitaly::Client, :call)
     Gitskiff::SafeRequestStore.end!
     Gitskiff::SafeRequestStore.clear!
   end

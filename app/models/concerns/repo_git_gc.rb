@@ -35,7 +35,7 @@ module RepoGitGc
   def git_gc_lock
     token = SecureRandom.hex(16)
     value = "#{Time.current.iso8601},#{token}"
-    token if redis_cratos.set(git_gc_key, value, ex: GitalyClient.max_timeout, nx: true)
+    token if redis_cratos.set(git_gc_key, value, ex: Gitaly::Client.max_timeout, nx: true)
   end
 
   # When the running collection started; nil when none runs
@@ -64,7 +64,7 @@ module RepoGitGc
   # whole TTL. False when nothing runs (TTL -2) or the lock has no TTL (-1)
   def allowed_cancel_git_gc
     ttl = redis_cratos.ttl(git_gc_key).to_i
-    ttl >= 0 && ttl < GitalyClient.max_timeout - 5.minutes.to_i
+    ttl >= 0 && ttl < Gitaly::Client.max_timeout - 5.minutes.to_i
   end
 
   def async_git_gc(prune_expire, token)

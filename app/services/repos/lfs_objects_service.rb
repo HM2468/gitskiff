@@ -45,7 +45,7 @@ module Repos
       # One ls-tree per branch plus chunked pointer batches on the deduped
       # blob union — deliberately outside the per-request invocation
       # guard's budget.
-      GitalyClient.allow_n_plus_1_calls do
+      Gitaly::Client.allow_n_plus_1_calls do
         branch_blobs = scanned_branches.to_h { |b| [ b, branch_blobs(b) ] }
         pointer_by_blob_id = lfs_pointers_by_blob_id(branch_blobs.values.flatten.map(&:id).uniq)
 
@@ -75,7 +75,7 @@ module Repos
       return 0 unless commit_id
 
       Rails.cache.fetch([ 'repos', @repo.id, 'lfs_pointer_count', commit_id ], expires_in: 1.day) do
-        GitalyClient.allow_n_plus_1_calls do
+        Gitaly::Client.allow_n_plus_1_calls do
           candidates = raw_repository.ls_tree(ref, trees: false).select do |entry|
             entry.type == :blob && GitObject::Blob.size_could_be_lfs?(entry.size.to_i)
           end

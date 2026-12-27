@@ -25,7 +25,7 @@ module RepoBackups
       @lock = lock
       @mode = mode
       @schedule = schedule
-      @client = client || GitalyClient::RepositoryService.new(repo.repository.raw_repository)
+      @client = client || Gitaly::Client::RepositoryService.new(repo.repository.raw_repository)
       @now = now
     end
 

@@ -15,7 +15,7 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
     # push validation tests and Git push integration suite.
     @object_requests = []
     requests = @object_requests
-    stub_singleton_method(GitalyClient, :call) do |*args, **|
+    stub_singleton_method(Gitaly::Client, :call) do |*args, **|
       # The refs, and the LFS pointers a push adds: none
       next [].each if %i[list_refs list_lfs_pointers list_all_lfs_pointers].include?(args[2])
       raise "Unexpected RPC #{args[2]}" unless %i[list_blobs list_all_blobs].include?(args[2])
@@ -25,7 +25,7 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
   end
 
   teardown do
-    restore_singleton_method(GitalyClient, :call)
+    restore_singleton_method(Gitaly::Client, :call)
   end
 
   def user = @user ||= fixture_user
@@ -194,7 +194,7 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
   end
 
   test 'allowed rejects oversized blobs through the Gitaly metadata response' do
-    stub_singleton_method(GitalyClient, :call) do |*args, **|
+    stub_singleton_method(Gitaly::Client, :call) do |*args, **|
       raise "Unexpected RPC #{args[2]}" unless args[2] == :list_blobs
       [Gitaly::ListBlobsResponse.new(blobs: [
         Gitaly::ListBlobsResponse::Blob.new(oid: 'b' * 40, size: 101.megabytes)
@@ -208,7 +208,7 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
 
   test 'allowed returns 503 and status false on RPC timeout or failure' do
     [GRPC::DeadlineExceeded, GRPC::Unavailable].each do |error_class|
-      stub_singleton_method(GitalyClient, :call) { |*args, **| raise error_class.new('failed') }
+      stub_singleton_method(Gitaly::Client, :call) { |*args, **| raise error_class.new('failed') }
       signed_post '/api/v1/internal/allowed', allowed_body
       assert_response :service_unavailable
       assert_equal false, JSON.parse(response.body)['status']

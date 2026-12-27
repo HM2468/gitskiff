@@ -19,8 +19,8 @@ module Git
       Setting.get_new_namespace_route.each do |storage|
         request = Gitaly::CleanupTrashRequest.new(storage_name: storage, retention_seconds:)
 
-        response = GitalyClient.call(storage, :repository_service, :cleanup_trash, request,
-                                     timeout: GitalyClient.long_timeout)
+        response = Gitaly::Client.call(storage, :repository_service, :cleanup_trash, request,
+                                     timeout: Gitaly::Client.long_timeout)
 
         removed = response.each.map(&:relative_path)
         Gitskiff::StorageLogger.info({ storage:, method: 'cleanup_trash', removed_count: removed.size, removed: })
@@ -45,7 +45,7 @@ module Git
 
         RepoBackups::Lock.with(backup.repo_id) do |lock|
           lock.renew!
-          GitalyClient::RepositoryService.new(backup.git_repository).delete_all_backups
+          Gitaly::Client::RepositoryService.new(backup.git_repository).delete_all_backups
           backup.destroy!
         end
       rescue GRPC::BadStatus => e

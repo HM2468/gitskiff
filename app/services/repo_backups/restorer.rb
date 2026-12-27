@@ -16,7 +16,7 @@ module RepoBackups
     def call
       @lock.renew!
       raw = @repo.repository.raw_repository
-      client = @client || GitalyClient::RepositoryService.new(raw)
+      client = @client || Gitaly::Client::RepositoryService.new(raw)
       # A skipped restore (no backup) removes the repository it was called for
       # unless always_create is set: an existing repository keeps it and is
       # never touched; a missing one (after a disaster) goes without it, so the
