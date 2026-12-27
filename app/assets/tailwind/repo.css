@@ -305,6 +305,12 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) .co
   overscroll-behavior: contain;
 }
 .blob-code-view .highlight { background: transparent; }
+/* A code search hit, readable on the light and the dark code palette */
+.blob-code-view mark {
+  color: #111827;
+  background: #fde68a;
+  border-radius: 2px;
+}
 .blob-code-view ::selection { background: var(--code-selection); }
 
 /* Rows grow to the longest line so hover / selection span the full width */

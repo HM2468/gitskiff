@@ -178,9 +178,15 @@
         <% if code_view %>
           <%# Code highlighted server-side by Rouge (rows, gutter, indent data) %>
           <div class="blob-code-view" data-code-view-target="scroller" data-collapsing-header-target="scroller">
-            <div class="highlight">
+            <%= tag.div class: 'highlight', data: (@search_mark && {
+                  controller: 'search-highlight',
+                  search_highlight_text_value: @search_mark[:text],
+                  search_highlight_case_sensitive_value: @search_mark[:case_sensitive],
+                  search_highlight_include_code_value: true,
+                  search_highlight_line_selector_value: '.code-lc'
+                }) do %>
               <%= @blob[:content]&.html_safe %>
-            </div>
+            <% end %>
           </div>
         <% else %>
         <%# File content area %>
@@ -235,7 +241,7 @@
           <% elsif @blob[:is_markup] %>
             <%# Markup files (Markdown, AsciiDoc, etc.) rendered as HTML %>
             <div class="list-surface p-8">
-              <%= render 'shared/document_prose', html: @blob[:content]&.html_safe, search_mark: nil %>
+              <%= render 'shared/document_prose', html: @blob[:content]&.html_safe, search_mark: @search_mark %>
             </div>
 
           <% else %>

@@ -4,6 +4,7 @@
       search_highlight_terms_value: search_mark&.dig(:terms)&.to_json,
       search_highlight_joiners_value: search_mark&.dig(:joiners)&.to_json,
       search_highlight_text_value: search_mark&.dig(:text),
+      search_highlight_case_sensitive_value: search_mark&.dig(:case_sensitive),
       search_highlight_include_code_value: true
     } do %>
   <%= html %>

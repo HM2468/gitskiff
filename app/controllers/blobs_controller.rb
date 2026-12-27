@@ -105,6 +105,7 @@ class BlobsController < RepoResourceController
     end
 
     @blob    = result.payload
+    @search_mark = code_search_mark
     @summary = Repos::SummaryService.new(@repo, current_user, ref: @blob_ref || @repo.default_branch).call
     @lfs_files_count = Repos::LfsObjectsService.new(@repo).pointer_count(@blob_ref || @repo.default_branch)
 
@@ -214,6 +215,14 @@ class BlobsController < RepoResourceController
   end
 
   private
+
+  # The code search hit a result link opens the file on (?q=&case_sensitive=)
+  def code_search_mark
+    query = params[:q].strip if params[:q].is_a?(String) && params[:q].valid_encoding?
+    return if query.blank? || query.length > Repos::CodeSearchService::MAX_QUERY_LENGTH
+
+    { text: query, case_sensitive: params[:case_sensitive] != '0' }
+  end
 
   def load_blob_params
     @blob_id   = params[:blob_id]

@@ -63,6 +63,21 @@ class RepoCodeSearchIntegrationTest < IntegrationTests::TestCase
     end
   end
 
+  def test_a_result_opens_the_file_on_the_line_with_the_query_marked
+    sign_in bob
+
+    search 'needle', case_sensitive: '0'
+    href = css_select('section header a').first['href']
+    assert_match(/q=needle/, href)
+    assert_match(/case_sensitive=0/, href)
+    assert href.end_with?('#L2'), href
+
+    get href.delete_suffix('#L2')
+    assert_response :success
+    assert_select '.blob-code-view [data-controller=search-highlight][data-search-highlight-text-value=needle]'
+    assert_select '[data-search-highlight-case-sensitive-value=false]'
+  end
+
   def test_stops_at_the_match_limit
     sign_in bob
 
