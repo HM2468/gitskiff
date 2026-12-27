@@ -122,8 +122,8 @@
 
 /*  Tab hover — one look for every tab in the app: the ground darkens
     (--tab-hover-bg) and no underline is drawn; an underline marks the open
-    tab only. .code-page-tab and .repo-ref-link (repo.css) draw it on their
-    own shapes; the underline tabs (.tab-active / .tab-inactive) get it here. */
+    tab only. .code-page-tab, .repo-ref-link and .repo-nav-tab (repo.css)
+    draw it on their own shapes; the underline tabs (.tab-active / .tab-inactive) get it here. */
 @layer components {
   .tab-active,
   .tab-inactive {

@@ -66,7 +66,7 @@
 }
 .repo-nav-tab:not(.repo-nav-tab-active):hover {
   color: var(--app-header-fg);
-  background-color: var(--app-header-hover-bg);
+  background-color: var(--tab-hover-bg);
 }
 .repo-ref-control:hover,
 .file-tree-search[data-controller~="repo-file-search"] .search-box.glass-card:hover:not(:focus-within) {
