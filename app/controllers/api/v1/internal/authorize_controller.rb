@@ -49,7 +49,8 @@ class Api::V1::Internal::AuthorizeController < Api::V1::Internal::BaseController
 
   # POST /api/v1/internal/authorize/hook
   # PreReceive hook check — only the git-receive-pack pre-receive (or update) hook calls this.
-  # Params: key_id/user_id (mutually exclusive), pwn (repo path), refs/branches, tags
+  # Params: key_id/user_id (mutually exclusive), pwn (repo path), refs/branches, tags,
+  # protocol ("web" lets a merge into a protected branch pass, as in /allowed)
   def hook
     body = JSON.parse(request.body.read)
     result = GitApi::PreReceiveService.new(
@@ -58,6 +59,7 @@ class Api::V1::Internal::AuthorizeController < Api::V1::Internal::BaseController
       user_id: body['uid'] || body['user_id'],
       branches: body['branches'] || body['refs'],
       tags: body['tags'],
+      protocol: body['protocol'],
       request:
     ).call
 

@@ -154,6 +154,19 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
     assert_equal true, allow_frozen_main('web')['status']
   end
 
+  test 'the custom hook check applies the same web merge rule as allowed' do
+    protect_frozen_main
+    params = { pwn: repo.path_with_namespace, branches: [ 'frozen-main' ], tags: [], user_id: user.id }
+
+    signed_post '/api/v1/internal/authorize/hook', params.merge(protocol: 'web')
+    assert_response :success
+    assert_equal 0, JSON.parse(response.body)['result']
+
+    signed_post '/api/v1/internal/authorize/hook', params.merge(protocol: 'http')
+    assert_response :forbidden
+    assert_match(/protected branch/i, JSON.parse(response.body)['message'])
+  end
+
   test 'allowed rejects a web write to a protected branch without the merge permission' do
     protect_frozen_main(merge_permission: 'selected_users')
     body = allow_frozen_main('web')

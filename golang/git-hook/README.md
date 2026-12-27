@@ -25,7 +25,7 @@ Gitaly's platform hook calls Rails `POST /api/v1/internal/allowed` before this c
 > `Push trace ID #{APP_SESSION}`
 
 ### Permission check
-- Calls the Rails internal API `POST /api/v1/internal/authorize/hook`, with the request carrying: all pushed branches/tags, creation/deletion classification, user ID/key ID, app_session
+- Calls the Rails internal API `POST /api/v1/internal/authorize/hook`, with the request carrying: all pushed branches/tags, creation/deletion classification, user ID/key ID, app_session, protocol (`GL_PROTOCOL`)
 - **Protected branches**: only admins may push
 - **Read-only branches**: no one may push
 - Authorization failure → the entire push is rejected

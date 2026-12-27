@@ -106,6 +106,7 @@ type PreReceiveRequest struct {
 	CreateBranches []string     `json:"create_branches"`
 	DeleteTags     []string     `json:"delete_tags"`
 	CreateTags     []string     `json:"create_tags"`
+	Protocol       string       `json:"protocol,omitempty"`
 }
 
 func NewPreReceiveRequest(hc *hookcontext.HookContext, ac *AuthContext) *PreReceiveRequest {
@@ -121,6 +122,7 @@ func NewPreReceiveRequest(hc *hookcontext.HookContext, ac *AuthContext) *PreRece
 		UserId:         hc.UserId,
 		KeyId:          hc.KeyId,
 		AppSession:     hc.AppSession,
+		Protocol:       hc.Protocol,
 	}
 }
 

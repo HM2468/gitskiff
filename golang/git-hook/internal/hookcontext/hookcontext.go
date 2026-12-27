@@ -30,6 +30,9 @@ func (r *Rev) IsCreate() bool {
 }
 
 type HookContext struct {
+	// Protocol is how the change arrived: "ssh", "http", or "web" for a write
+	// made through Gitaly's operation service (merges, web edits).
+	Protocol      string
 	RefMap        map[string]*Rev
 	totalRefCount int
 	Cwd           string
@@ -113,6 +116,7 @@ func (hc *HookContext) formatFromEnv() error {
 		return errors.New("failed to resolve the current working directory")
 	}
 
+	hc.Protocol = os.Getenv("GL_PROTOCOL")
 	hc.GLID = os.Getenv(ENV_GL_ID)
 	if len(hc.GLID) == 0 {
 		return errors.New("environment variable GL_ID is not set")
