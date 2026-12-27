@@ -63,8 +63,6 @@ module Gitaly
       # CalculateChecksum returns a checksum of the repository by hashing its references. Refs
       # outside of well-known namespaces are not considered when computing the checksum.
       rpc :CalculateChecksum, ::Gitaly::CalculateChecksumRequest, ::Gitaly::CalculateChecksumResponse
-      # Cleanup is deprecated in favor of OptimizeRepository.
-      rpc :Cleanup, ::Gitaly::CleanupRequest, ::Gitaly::CleanupResponse
       # GetRawChanges returns metadata in raw format on the changes between two revisions.
       rpc :GetRawChanges, ::Gitaly::GetRawChangesRequest, stream(::Gitaly::GetRawChangesResponse)
       # SearchFilesByContent searches files in the repository for a fixed string.

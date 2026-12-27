@@ -37,7 +37,6 @@ const (
 	RepositoryService_CreateBundleFromRefList_FullMethodName = "/gitaly.RepositoryService/CreateBundleFromRefList"
 	RepositoryService_FetchBundle_FullMethodName             = "/gitaly.RepositoryService/FetchBundle"
 	RepositoryService_CalculateChecksum_FullMethodName       = "/gitaly.RepositoryService/CalculateChecksum"
-	RepositoryService_Cleanup_FullMethodName                 = "/gitaly.RepositoryService/Cleanup"
 	RepositoryService_GetRawChanges_FullMethodName           = "/gitaly.RepositoryService/GetRawChanges"
 	RepositoryService_SearchFilesByContent_FullMethodName    = "/gitaly.RepositoryService/SearchFilesByContent"
 	RepositoryService_SearchFilesByName_FullMethodName       = "/gitaly.RepositoryService/SearchFilesByName"
@@ -105,9 +104,6 @@ type RepositoryServiceClient interface {
 	// CalculateChecksum returns a checksum of the repository by hashing its references. Refs
 	// outside of well-known namespaces are not considered when computing the checksum.
 	CalculateChecksum(ctx context.Context, in *CalculateChecksumRequest, opts ...grpc.CallOption) (*CalculateChecksumResponse, error)
-	// Deprecated: Do not use.
-	// Cleanup is deprecated in favor of OptimizeRepository.
-	Cleanup(ctx context.Context, in *CleanupRequest, opts ...grpc.CallOption) (*CleanupResponse, error)
 	// GetRawChanges returns metadata in raw format on the changes between two revisions.
 	GetRawChanges(ctx context.Context, in *GetRawChangesRequest, opts ...grpc.CallOption) (RepositoryService_GetRawChangesClient, error)
 	// SearchFilesByContent searches files in the repository for a fixed string.
@@ -426,16 +422,6 @@ func (c *repositoryServiceClient) CalculateChecksum(ctx context.Context, in *Cal
 	return out, nil
 }
 
-// Deprecated: Do not use.
-func (c *repositoryServiceClient) Cleanup(ctx context.Context, in *CleanupRequest, opts ...grpc.CallOption) (*CleanupResponse, error) {
-	out := new(CleanupResponse)
-	err := c.cc.Invoke(ctx, RepositoryService_Cleanup_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *repositoryServiceClient) GetRawChanges(ctx context.Context, in *GetRawChangesRequest, opts ...grpc.CallOption) (RepositoryService_GetRawChangesClient, error) {
 	stream, err := c.cc.NewStream(ctx, &RepositoryService_ServiceDesc.Streams[4], RepositoryService_GetRawChanges_FullMethodName, opts...)
 	if err != nil {
@@ -745,9 +731,6 @@ type RepositoryServiceServer interface {
 	// CalculateChecksum returns a checksum of the repository by hashing its references. Refs
 	// outside of well-known namespaces are not considered when computing the checksum.
 	CalculateChecksum(context.Context, *CalculateChecksumRequest) (*CalculateChecksumResponse, error)
-	// Deprecated: Do not use.
-	// Cleanup is deprecated in favor of OptimizeRepository.
-	Cleanup(context.Context, *CleanupRequest) (*CleanupResponse, error)
 	// GetRawChanges returns metadata in raw format on the changes between two revisions.
 	GetRawChanges(*GetRawChangesRequest, RepositoryService_GetRawChangesServer) error
 	// SearchFilesByContent searches files in the repository for a fixed string.
@@ -861,9 +844,6 @@ func (UnimplementedRepositoryServiceServer) FetchBundle(RepositoryService_FetchB
 }
 func (UnimplementedRepositoryServiceServer) CalculateChecksum(context.Context, *CalculateChecksumRequest) (*CalculateChecksumResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CalculateChecksum not implemented")
-}
-func (UnimplementedRepositoryServiceServer) Cleanup(context.Context, *CleanupRequest) (*CleanupResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Cleanup not implemented")
 }
 func (UnimplementedRepositoryServiceServer) GetRawChanges(*GetRawChangesRequest, RepositoryService_GetRawChangesServer) error {
 	return status.Errorf(codes.Unimplemented, "method GetRawChanges not implemented")
@@ -1263,24 +1243,6 @@ func _RepositoryService_CalculateChecksum_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
-func _RepositoryService_Cleanup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CleanupRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RepositoryServiceServer).Cleanup(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RepositoryService_Cleanup_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RepositoryServiceServer).Cleanup(ctx, req.(*CleanupRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _RepositoryService_GetRawChanges_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(GetRawChangesRequest)
 	if err := stream.RecvMsg(m); err != nil {
@@ -1600,10 +1562,6 @@ var RepositoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CalculateChecksum",
 			Handler:    _RepositoryService_CalculateChecksum_Handler,
-		},
-		{
-			MethodName: "Cleanup",
-			Handler:    _RepositoryService_Cleanup_Handler,
 		},
 		{
 			MethodName: "RemoveRepository",

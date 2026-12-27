@@ -148,14 +148,6 @@ service RepositoryService {
     };
   }
 
-  // Cleanup is deprecated in favor of OptimizeRepository.
-  rpc Cleanup(CleanupRequest) returns (CleanupResponse) {
-    option deprecated = true;
-    option (op_type) = {
-      op: MAINTENANCE
-    };
-  }
-
   // GetRawChanges returns metadata in raw format on the changes between two revisions.
   rpc GetRawChanges(GetRawChangesRequest) returns (stream GetRawChangesResponse) {
     option (op_type) = {
@@ -314,13 +306,6 @@ message GarbageCollectRequest {
 }
 
 message GarbageCollectResponse {}
-
-message CleanupRequest {
-  Repository repository = 1 [(target_repository)=true];
-}
-
-message CleanupResponse {
-}
 
 // ObjectFormatRequest is a request for the ObjectFormat RPC.
 message ObjectFormatRequest {

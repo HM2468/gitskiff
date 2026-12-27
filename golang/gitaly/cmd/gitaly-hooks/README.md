@@ -38,4 +38,4 @@ SSHUploadPack and PostUploadPack, when executing `git upload-pack`, set `uploadp
 
 ## What does gitaly-hooks do?
 
-`gitaly-hooks` will take the arguments and make an RPC call to `PreReceiveHook`, `UpdateHook`, `PostReceiveHook`, or `PackObjectsHook` accordingly.
+`gitaly-hooks` will take the arguments and make an RPC call to `PreReceiveHook`, `UpdateHook`, `PostReceiveHook`, or `PackObjectsHookWithSidechannel` accordingly.

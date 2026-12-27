@@ -18,10 +18,8 @@ module Gitaly
       rpc :PostReceiveHook, stream(::Gitaly::PostReceiveHookRequest), stream(::Gitaly::PostReceiveHookResponse)
       rpc :UpdateHook, ::Gitaly::UpdateHookRequest, stream(::Gitaly::UpdateHookResponse)
       rpc :ReferenceTransactionHook, stream(::Gitaly::ReferenceTransactionHookRequest), stream(::Gitaly::ReferenceTransactionHookResponse)
-      # PackObjectsHook has been replaced by PackObjectsHookWithSidechannel. Remove in 15.0.
-      rpc :PackObjectsHook, stream(::Gitaly::PackObjectsHookRequest), stream(::Gitaly::PackObjectsHookResponse)
-      # PackObjectsHookWithSidechannel is an optimized version of PackObjectsHook that uses
-      # a unix socket side channel.
+      # PackObjectsHookWithSidechannel serves the pack-objects hook of an upload-pack
+      # over a unix socket side channel.
       rpc :PackObjectsHookWithSidechannel, ::Gitaly::PackObjectsHookWithSidechannelRequest, ::Gitaly::PackObjectsHookWithSidechannelResponse
     end
 

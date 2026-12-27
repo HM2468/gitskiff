@@ -1,10 +1,8 @@
 package ref
 
 import (
-	"bufio"
 	"bytes"
 	"context"
-	"errors"
 	"fmt"
 	"math"
 	"strings"
@@ -152,21 +150,6 @@ func (s *server) findAllBranches(in *gitalypb.FindAllBranchesRequest, stream git
 	})
 }
 
-func (s *server) FindTag(ctx context.Context, in *gitalypb.FindTagRequest) (*gitalypb.FindTagResponse, error) {
-	if err := s.validateFindTagRequest(in); err != nil {
-		return nil, structerr.NewInvalidArgument("%w", err)
-	}
-
-	repo := s.localrepo(in.GetRepository())
-
-	tag, err := s.findTag(ctx, repo, in.GetTagName())
-	if err != nil {
-		return nil, structerr.NewInternal("%w", err)
-	}
-
-	return &gitalypb.FindTagResponse{Tag: tag}, nil
-}
-
 // parseTagLine parses a line of text with the output format %(objectname) %(objecttype) %(refname:lstrip=2)
 func parseTagLine(ctx context.Context, objectReader catfile.ObjectReader, tagLine string) (*gitalypb.Tag, error) {
 	fields := strings.SplitN(tagLine, " ", 3)
@@ -201,61 +184,6 @@ func parseTagLine(ctx context.Context, objectReader catfile.ObjectReader, tagLin
 	default:
 		return tag, nil
 	}
-}
-
-func (s *server) findTag(ctx context.Context, repo gitcmd.RepositoryExecutor, tagName []byte) (*gitalypb.Tag, error) {
-	tagCmd, err := repo.Exec(ctx,
-		gitcmd.Command{
-			Name: "tag",
-			Flags: []gitcmd.Option{
-				gitcmd.Flag{Name: "-l"}, gitcmd.ValueFlag{Name: "--format", Value: tagFormat},
-			},
-			Args: []string{string(tagName)},
-		},
-		gitcmd.WithRefTxHook(repo),
-		gitcmd.WithSetupStdout(),
-	)
-	if err != nil {
-		return nil, fmt.Errorf("for-each-ref error: %v", err)
-	}
-
-	objectReader, err := s.catfileCache.ObjectReader(ctx, repo)
-	if err != nil {
-		return nil, err
-	}
-
-	var tag *gitalypb.Tag
-
-	scanner := bufio.NewScanner(tagCmd)
-	if scanner.Scan() {
-		tag, err = parseTagLine(ctx, objectReader, scanner.Text())
-		if err != nil {
-			return nil, err
-		}
-	} else {
-		return nil, structerr.NewNotFound("no tag found")
-	}
-
-	if err = tagCmd.Wait(); err != nil {
-		return nil, err
-	}
-
-	return tag, nil
-}
-
-func (s *server) validateFindTagRequest(in *gitalypb.FindTagRequest) error {
-	if in.GetRepository() == nil {
-		return errors.New("repository is empty")
-	}
-
-	if _, err := s.locator.GetRepoPath(in.GetRepository()); err != nil {
-		return fmt.Errorf("invalid git directory: %v", err)
-	}
-
-	if in.GetTagName() == nil {
-		return errors.New("tag name is empty")
-	}
-	return nil
 }
 
 func buildPaginationOpts(ctx context.Context, p *gitalypb.PaginationParameter) *paginationOpts {

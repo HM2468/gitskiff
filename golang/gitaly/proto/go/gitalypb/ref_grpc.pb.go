@@ -23,7 +23,6 @@ const (
 	RefService_FindLocalBranches_FullMethodName               = "/gitaly.RefService/FindLocalBranches"
 	RefService_FindAllBranches_FullMethodName                 = "/gitaly.RefService/FindAllBranches"
 	RefService_FindAllTags_FullMethodName                     = "/gitaly.RefService/FindAllTags"
-	RefService_FindTag_FullMethodName                         = "/gitaly.RefService/FindTag"
 	RefService_FindAllRemoteBranches_FullMethodName           = "/gitaly.RefService/FindAllRemoteBranches"
 	RefService_RefExists_FullMethodName                       = "/gitaly.RefService/RefExists"
 	RefService_FindBranch_FullMethodName                      = "/gitaly.RefService/FindBranch"
@@ -59,10 +58,6 @@ type RefServiceClient interface {
 	// FindAllTags finds all tags under `refs/tags/` for the specified repository.
 	// The response is streamed back to the client to divide the list of tags into chunks.
 	FindAllTags(ctx context.Context, in *FindAllTagsRequest, opts ...grpc.CallOption) (RefService_FindAllTagsClient, error)
-	// FindTag looks up a tag by its name and returns it to the caller if it exists. This RPC supports
-	// both lightweight and annotated tags. Note: this RPC returns an `Internal` error if the tag was
-	// not found.
-	FindTag(ctx context.Context, in *FindTagRequest, opts ...grpc.CallOption) (*FindTagResponse, error)
 	// FindAllRemoteBranches finds all the remote branches under `refs/remotes/` for the specified repository.
 	// The response is streamed back to the client to divide the list of branches into chunks.
 	FindAllRemoteBranches(ctx context.Context, in *FindAllRemoteBranchesRequest, opts ...grpc.CallOption) (RefService_FindAllRemoteBranchesClient, error)
@@ -217,15 +212,6 @@ func (x *refServiceFindAllTagsClient) Recv() (*FindAllTagsResponse, error) {
 		return nil, err
 	}
 	return m, nil
-}
-
-func (c *refServiceClient) FindTag(ctx context.Context, in *FindTagRequest, opts ...grpc.CallOption) (*FindTagResponse, error) {
-	out := new(FindTagResponse)
-	err := c.cc.Invoke(ctx, RefService_FindTag_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 func (c *refServiceClient) FindAllRemoteBranches(ctx context.Context, in *FindAllRemoteBranchesRequest, opts ...grpc.CallOption) (RefService_FindAllRemoteBranchesClient, error) {
@@ -504,10 +490,6 @@ type RefServiceServer interface {
 	// FindAllTags finds all tags under `refs/tags/` for the specified repository.
 	// The response is streamed back to the client to divide the list of tags into chunks.
 	FindAllTags(*FindAllTagsRequest, RefService_FindAllTagsServer) error
-	// FindTag looks up a tag by its name and returns it to the caller if it exists. This RPC supports
-	// both lightweight and annotated tags. Note: this RPC returns an `Internal` error if the tag was
-	// not found.
-	FindTag(context.Context, *FindTagRequest) (*FindTagResponse, error)
 	// FindAllRemoteBranches finds all the remote branches under `refs/remotes/` for the specified repository.
 	// The response is streamed back to the client to divide the list of branches into chunks.
 	FindAllRemoteBranches(*FindAllRemoteBranchesRequest, RefService_FindAllRemoteBranchesServer) error
@@ -567,9 +549,6 @@ func (UnimplementedRefServiceServer) FindAllBranches(*FindAllBranchesRequest, Re
 }
 func (UnimplementedRefServiceServer) FindAllTags(*FindAllTagsRequest, RefService_FindAllTagsServer) error {
 	return status.Errorf(codes.Unimplemented, "method FindAllTags not implemented")
-}
-func (UnimplementedRefServiceServer) FindTag(context.Context, *FindTagRequest) (*FindTagResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method FindTag not implemented")
 }
 func (UnimplementedRefServiceServer) FindAllRemoteBranches(*FindAllRemoteBranchesRequest, RefService_FindAllRemoteBranchesServer) error {
 	return status.Errorf(codes.Unimplemented, "method FindAllRemoteBranches not implemented")
@@ -693,24 +672,6 @@ type refServiceFindAllTagsServer struct {
 
 func (x *refServiceFindAllTagsServer) Send(m *FindAllTagsResponse) error {
 	return x.ServerStream.SendMsg(m)
-}
-
-func _RefService_FindTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(FindTagRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(RefServiceServer).FindTag(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: RefService_FindTag_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RefServiceServer).FindTag(ctx, req.(*FindTagRequest))
-	}
-	return interceptor(ctx, in, info, handler)
 }
 
 func _RefService_FindAllRemoteBranches_Handler(srv interface{}, stream grpc.ServerStream) error {
@@ -929,10 +890,6 @@ var RefService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FindDefaultBranchName",
 			Handler:    _RefService_FindDefaultBranchName_Handler,
-		},
-		{
-			MethodName: "FindTag",
-			Handler:    _RefService_FindTag_Handler,
 		},
 		{
 			MethodName: "RefExists",

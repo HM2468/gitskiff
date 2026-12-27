@@ -50,15 +50,6 @@ service RefService {
     };
   }
 
-  // FindTag looks up a tag by its name and returns it to the caller if it exists. This RPC supports
-  // both lightweight and annotated tags. Note: this RPC returns an `Internal` error if the tag was
-  // not found.
-  rpc FindTag(FindTagRequest) returns (FindTagResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
   // FindAllRemoteBranches finds all the remote branches under `refs/remotes/` for the specified repository.
   // The response is streamed back to the client to divide the list of branches into chunks.
   rpc FindAllRemoteBranches(FindAllRemoteBranchesRequest) returns (stream FindAllRemoteBranchesResponse) {
@@ -233,22 +224,6 @@ message FindAllBranchesResponse {
 
   // branches is a list of branches found in the repository.
   repeated Branch branches = 1;
-}
-
-// FindTagRequest is a request for the FindTag RPC.
-message FindTagRequest {
-  // repository is the repository to look up the tag in.
-  Repository repository = 1 [(target_repository)=true];
-  // tag_name is the name of the tag that should be looked up. The caller is supposed to pass in the
-  // tag name only, so if e.g. a tag `refs/tags/v1.0.0` exists, then the caller should pass `v1.0.0`
-  // as argument.
-  bytes tag_name = 2;
-}
-
-// FindTagResponse is a response for the FindTag RPC.
-message FindTagResponse {
-  // tag is the tag that was found.
-  Tag tag = 1;
 }
 
 // FindAllTagsRequest is a request for the FindAllTags RPC.
