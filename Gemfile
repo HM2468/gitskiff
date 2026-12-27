@@ -55,6 +55,10 @@ group :development do
   gem 'annotaterb'
   gem 'rubocop'
   gem 'i18n-tasks'
+  # protoc for script/gitaly-generate-ruby-proto. Pinned: its version shapes the
+  # generated stubs in lib/gitaly/proto, so bump it only together with a
+  # regeneration. The gem ships only binaries (no lib/), so it is never required.
+  gem 'grpc-tools', '1.85.0', require: false
 end
 
 group :development, :test do

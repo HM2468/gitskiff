@@ -5,12 +5,18 @@
 # lib/gitaly/proto.rb) from golang/gitaly/proto/*.proto.
 #
 # Usage:
-#   gem install grpc-tools   # one-time, provides grpc_tools_ruby_protoc
+#   bundle install                     # grpc-tools (development group) provides protoc
 #   script/gitaly-generate-ruby-proto
 
 require 'erb'
 require 'fileutils'
 require 'tmpdir'
+
+# protoc comes from the grpc-tools gem, resolved through the bundle so it is the
+# one installed for the Ruby running this script: under rbenv, a PATH lookup
+# would find the gem's shim for every Ruby version that has it. A missing install
+# is Bundler's own error ("Run bundle install").
+require 'bundler/setup'
 
 PROTO_DIR   = File.expand_path('../golang/gitaly/proto', __dir__)
 STUB_DIR    = File.expand_path('../lib/gitaly/proto', __dir__)
@@ -19,13 +25,7 @@ ENTRY_POINT = File.expand_path('../lib/gitaly/proto.rb', __dir__)
 def main
   abort "proto directory not found: #{PROTO_DIR}" unless Dir.exist?(PROTO_DIR)
 
-  protoc = find_executable('grpc_tools_ruby_protoc')
-  unless protoc
-    abort <<~MSG
-      grpc_tools_ruby_protoc not found on PATH.
-      Install it with: gem install grpc-tools
-    MSG
-  end
+  protoc = Gem.bin_path('grpc-tools', 'grpc_tools_ruby_protoc')
 
   proto_files = Dir[File.join(PROTO_DIR, '*.proto')].sort
   abort "no .proto files found in #{PROTO_DIR}" if proto_files.empty?
@@ -80,14 +80,6 @@ def write_entry_point(basenames)
   EOT
 
   File.write(ENTRY_POINT, template.result(binding))
-end
-
-def find_executable(name)
-  ENV['PATH'].split(File::PATH_SEPARATOR).each do |dir|
-    path = File.join(dir, name)
-    return path if File.executable?(path) && !File.directory?(path)
-  end
-  nil
 end
 
 def run!(cmd)
