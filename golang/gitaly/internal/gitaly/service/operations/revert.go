@@ -62,7 +62,13 @@ func (s *Server) UserRevert(ctx context.Context, req *gitalypb.UserRevertRequest
 	}
 
 	var theirs git.ObjectID
-	if len(revertCommit.GetParentIds()) > 0 {
+	if base := req.GetBaseCommitId(); base != "" {
+		// Revert the whole contiguous range base..commit in one commit.
+		theirs, err = revertRangeBase(ctx, quarantineRepo, base, git.ObjectID(revertCommit.GetId()))
+		if err != nil {
+			return nil, err
+		}
+	} else if len(revertCommit.GetParentIds()) > 0 {
 		// Use the first parent as `theirs` to implement mainline = 1.
 		theirs = git.ObjectID(revertCommit.GetParentIds()[0])
 	} else {
@@ -237,4 +243,38 @@ func (s *Server) fetchStartRevision(
 	}
 
 	return startRevision, nil
+}
+
+// revertRangeBase validates the lower end of a reverted range: it must be a
+// full object ID of a commit that is an ancestor of the upper end.
+func revertRangeBase(ctx context.Context, repo *localrepo.Repo, base string, tip git.ObjectID) (git.ObjectID, error) {
+	objectHash, err := repo.ObjectHash(ctx)
+	if err != nil {
+		return "", structerr.NewInternal("detecting object hash: %w", err)
+	}
+
+	baseOID, err := objectHash.FromHex(base)
+	if err != nil {
+		return "", structerr.NewInvalidArgument("invalid base commit ID: %w", err)
+	}
+
+	if _, err := repo.ReadCommit(ctx, baseOID.Revision()); err != nil {
+		if errors.Is(err, localrepo.ErrObjectNotFound) {
+			return "", structerr.NewNotFound("base commit lookup: commit not found").
+				WithMetadata("revision", base)
+		}
+
+		return "", structerr.NewInternal("read commit: %w", err)
+	}
+
+	ancestor, err := repo.IsAncestor(ctx, baseOID.Revision(), tip.Revision())
+	if err != nil {
+		return "", structerr.NewInternal("checking ancestry: %w", err)
+	}
+	if !ancestor || baseOID == tip {
+		return "", structerr.NewInvalidArgument("base commit is not an ancestor of the reverted commit").
+			WithMetadata("base_commit_id", base)
+	}
+
+	return baseOID, nil
 }

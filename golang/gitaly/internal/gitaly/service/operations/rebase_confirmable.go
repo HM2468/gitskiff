@@ -45,9 +45,23 @@ func (s *Server) UserRebaseConfirmable(stream gitalypb.OperationService_UserReba
 		return structerr.NewNotFound("%w", err)
 	}
 
-	startRevision, err := quarantineRepo.ResolveRevision(ctx, branch.Revision())
-	if err != nil {
-		return structerr.NewInternal("%w", err)
+	// With an expected old object ID the rebase starts from it, and the
+	// compare-and-swap of the reference update refuses a branch that moved.
+	var startRevision git.ObjectID
+	if expectedOldOID := header.GetExpectedOldOid(); expectedOldOID != "" {
+		oid, err := objectHash.FromHex(expectedOldOID)
+		if err != nil {
+			return structerr.NewInvalidArgument("invalid expected old object ID: %w", err)
+		}
+		startRevision, err = quarantineRepo.ResolveRevision(ctx, git.Revision(oid.String()+"^{commit}"))
+		if err != nil {
+			return structerr.NewInvalidArgument("cannot resolve expected old object ID: %w", err)
+		}
+	} else {
+		startRevision, err = quarantineRepo.ResolveRevision(ctx, branch.Revision())
+		if err != nil {
+			return structerr.NewInternal("%w", err)
+		}
 	}
 
 	committerSignature, err := git.SignatureFromRequest(header)

@@ -602,6 +602,10 @@ message UserRevertRequest {
   // timestamp is the optional timestamp to use for the created cherry-picked
   // commit's committer date. If it's not set, the current time will be used.
   google.protobuf.Timestamp timestamp = 9;
+  // base_commit_id, when set, reverts the whole contiguous range
+  // base_commit_id..commit instead of commit against its first parent. It must
+  // be an ancestor of commit.
+  string base_commit_id = 10;
 }
 
 // UserRevertResponse is a response for the UserRevert RPC.
@@ -871,6 +875,9 @@ message UserRebaseConfirmableRequest {
     // timestamp is the optional timestamp to use for the rebased commits as
     // committer date. If it's not set, the current time will be used.
     google.protobuf.Timestamp timestamp = 6;
+    // expected_old_oid, when set, is the commit the branch must still point to.
+    // The rebase starts from it and the reference update fails if it moved.
+    string expected_old_oid = 7;
   }
 
   oneof user_rebase_confirmable_request_payload {

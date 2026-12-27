@@ -223,7 +223,7 @@ func (s *Server) createTag(
 
 			var MktagError localrepo.MktagError
 			if errors.As(err, &MktagError) {
-				return nil, "", status.Errorf(codes.NotFound, err.Error())
+				return nil, "", status.Error(codes.NotFound, err.Error())
 			}
 			return nil, "", status.Error(codes.Internal, err.Error())
 		}
