@@ -135,6 +135,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'pull/:iid',   to: 'repo_pull_requests#show',        as: :repo_pull_request
     patch  'pull/:iid',   to: 'repo_pull_requests#update',      as: :repo_update_pull_request
     post   'pull/:iid/merge',        to: 'repo_pull_requests#merge',        as: :repo_merge_pull_request
+    post   'pull/:iid/revert',       to: 'repo_pull_requests#revert',       as: :repo_revert_pull_request
     post   'pull/:iid/close',        to: 'repo_pull_requests#close',        as: :repo_close_pull_request
     post   'pull/:iid/reopen',       to: 'repo_pull_requests#reopen',       as: :repo_reopen_pull_request
     post   'pull/:iid/toggle_draft', to: 'repo_pull_requests#toggle_draft', as: :repo_toggle_draft_pull_request

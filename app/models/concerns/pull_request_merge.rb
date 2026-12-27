@@ -10,6 +10,22 @@ module PullRequestMerge
     mark_as_mergeable! if unchecked?
   end
 
+  # Only a merge that recorded its range can be reverted (FinalizeMergeService)
+  def revertible?
+    merged? && pr_info&.merged_commit_shas.present?
+  end
+
+  # The pull request this one reverts
+  def reverted_pull_request
+    repo.pull_requests.find_by(id: revert_id) if revert_id.positive?
+  end
+
+  # A revert of this pull request that is open or already merged; a closed one
+  # does not stand in the way of another
+  def active_revert
+    repo.pull_requests.where(revert_id: id, state: %w[opened merged]).order(:id).last
+  end
+
   def merge_reference_name
     "#{GitObject::PULL_REF_PREFIX}#{iid}/MERGE"
   end

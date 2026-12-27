@@ -46,6 +46,14 @@ class PullRequestPolicy < ApplicationPolicy
     update!
   end
 
+  # Reverting writes a branch and opens a pull request; whether it gets merged
+  # is up to that pull request's own review and gates
+  def revert!
+    return false if @repo.blank? || @user.blank?
+
+    RepoPolicy.new(@user, @repo).push_code!
+  end
+
   def merge!
     case @pull_request.target_branch_protection_state
     when 'readonly'

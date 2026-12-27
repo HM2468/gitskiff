@@ -2239,6 +2239,16 @@ en:
         readonly_items_modified: This pull request changes read-only files and cannot
           be merged.
         required_checks: 'Required checks have not passed: %{checks}.'
+        revert_empty: 'There is nothing left to revert: the changes are no longer
+          in the target branch.'
+        revert_exists: 'This pull request already has a revert: !%{iid}.'
+        revert_failed: The revert could not be created. Please try again.
+        revert_history_rewritten: The history of '%{branch}' was rewritten and no
+          longer contains this merge.
+        revert_in_progress: A revert of this pull request is already being created.
+        revert_no_permission: You do not have permission to revert this pull request.
+        revert_unavailable: 'This pull request cannot be reverted: what its merge
+          brought in was not recorded.'
         reviewers_required: Reviewers must be selected for this pull request.
         same_branch: Source branch and target branch must be different.
         source_branch_missing: Source branch '%{branch}' does not exist.
@@ -2408,6 +2418,7 @@ en:
         resolve: Resolve conversation
         resolved: Resolved
         resolved_by: Resolved by %{name}
+        revert_success: Revert pull request created.
         review:
           event_approve: Approve
           event_approve_hint: Submit feedback and approve merging these changes.

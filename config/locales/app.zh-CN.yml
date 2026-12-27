@@ -2032,6 +2032,13 @@ zh-CN:
         pr_disabled: 该仓库未开启 Pull Request 功能。
         readonly_items_modified: 该合并请求修改了只读文件，无法合并。
         required_checks: 必需检查未通过：%{checks}。
+        revert_empty: 没有可撤销的内容：目标分支中已不包含这些改动。
+        revert_exists: 此 Pull Request 已有撤销请求：!%{iid}。
+        revert_failed: 创建撤销请求失败，请重试。
+        revert_history_rewritten: 分支 '%{branch}' 的历史已被改写，不再包含这次合并。
+        revert_in_progress: 此 Pull Request 的撤销请求正在创建中。
+        revert_no_permission: 您没有权限撤销此 Pull Request。
+        revert_unavailable: 无法撤销此 Pull Request：没有记录其合并带入的内容。
         reviewers_required: 必须选择审核人。
         same_branch: 来源分支与目标分支不能相同。
         source_branch_missing: 来源分支 '%{branch}' 不存在。
@@ -2188,6 +2195,7 @@ zh-CN:
         resolve: 标记为已解决
         resolved: 已解决
         resolved_by: 由 %{name} 标记为已解决
+        revert_success: 撤销请求已创建。
         review:
           event_approve: 通过
           event_approve_hint: 提交反馈并同意合并这些变更。

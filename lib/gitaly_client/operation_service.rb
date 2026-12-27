@@ -204,8 +204,10 @@ module GitalyClient
                                  timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i))
     end
 
-    def user_revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run: false)
+    def user_revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, base_commit_id: nil,
+                    dry_run: false)
       call_cherry_pick_or_revert(:revert,
+                                 extra: { base_commit_id: base_commit_id.to_s },
                                  user:,
                                  commit:,
                                  branch_name:,
@@ -214,6 +216,10 @@ module GitalyClient
                                  start_repository:,
                                  dry_run:,
                                  timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i))
+    rescue GRPC::FailedPrecondition => e
+      raise GitObject::Repository::RevertEmptyError if decode_detailed_error(e)&.error == :changes_already_applied
+
+      raise
     end
 
     def rebase_remote(user, branch:, branch_sha:, remote_repository:, remote_branch:, push_options: [])
@@ -489,7 +495,7 @@ module GitalyClient
       response
     end
 
-    def call_cherry_pick_or_revert(rpc, user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run:, timestamp:)
+    def call_cherry_pick_or_revert(rpc, user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run:, timestamp:, extra: {})
       request_class = "Gitaly::User#{rpc.to_s.camelcase}Request".constantize
 
       request = request_class.new(
@@ -501,7 +507,8 @@ module GitalyClient
         start_branch_name: encode_binary(start_branch_name.to_s),
         start_repository: start_repository.gitaly_repository,
         dry_run:,
-        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
+        timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i),
+        **extra
       )
 
       response = GitalyClient.call(

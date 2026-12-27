@@ -160,6 +160,7 @@ module IntegrationPlan
           integration/notifications/inbox_test.rb
           integration/mentions/candidates_test.rb
           integration/pulls/merge_methods_test.rb
+          integration/pulls/revert_test.rb
           integration/pulls/conflicts_test.rb
           lib/gitskiff/url_blocker_test.rb
           lib/gitskiff/submodule_links_test.rb

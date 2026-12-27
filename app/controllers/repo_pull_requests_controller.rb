@@ -5,7 +5,7 @@ class RepoPullRequestsController < RepoResourceController
   # Turbo Stream that updates the sidebar and the timeline in place (#update)
   SIDEBAR_FIELDS = %i[reviewer_ids label_ids related_ticket_ids].freeze
 
-  before_action :load_pull_request, only: %i[show update merge close reopen toggle_draft]
+  before_action :load_pull_request, only: %i[show update merge revert close reopen toggle_draft]
 
   # GET /:namespace/:repo_path/pull/new
   def new
@@ -117,6 +117,19 @@ class RepoPullRequestsController < RepoResourceController
 
     if result.success?
       redirect_to pr_path, notice: t('repos.pull_requests.show.merge_success')
+    else
+      redirect_to pr_path, alert: result.message
+    end
+  end
+
+  # POST /:namespace/:repo_path/pull/:iid/revert
+  def revert
+    return render_403 unless can?(current_user, :revert, @pull_request)
+
+    result = Repos::PullRequests::RevertService.new(@repo, current_user).call(@pull_request)
+    if result.success?
+      redirect_to repo_pull_request_path(params[:namespace], params[:repo_path], iid: result.payload[:pull_request].iid),
+                  notice: t('repos.pull_requests.show.revert_success')
     else
       redirect_to pr_path, alert: result.message
     end

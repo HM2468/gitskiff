@@ -18,7 +18,11 @@ module Repos
         prune_branch close_related_ticket draft
       ].freeze
 
+      # Set by RevertService only, never from request params
+      attr_writer :reverted_pull_request
+
       def call(async: false)
+        pull_request.revert_id             = @reverted_pull_request.id if @reverted_pull_request
         pull_request.author                = current_user
         pull_request.updated_by            = current_user
         pull_request.can_be_created        = repos_and_branches_valid? && valid_for_create?

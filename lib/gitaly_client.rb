@@ -365,8 +365,9 @@ module GitalyClient
     end
     private_class_method :increment_call_count
 
+    # A job run inline within the block clears the request store, counter included
     def self.decrement_call_count(key)
-      Gitskiff::SafeRequestStore[key] -= 1
+      Gitskiff::SafeRequestStore[key] -= 1 if Gitskiff::SafeRequestStore[key]
     end
     private_class_method :decrement_call_count
 

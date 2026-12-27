@@ -137,30 +137,21 @@ class Repository
     branch_update.newrev
   end
 
-  # @param user [User]
-  # @param commit [Commit]
-  # @param branch_name [String]
-  # @param message [String]
-  # @param start_branch_name [String]
-  # @param start_repo [Repo]
-  def revert(user, commit, branch_name, message, start_branch_name: nil, start_repo: repo, remote_ip: nil)
+  # Commits on branch_name the revert of base_commit_id..commit
+  def revert(user, commit, branch_name, message, base_commit_id:, remote_ip: nil)
     with_post_receive(user, remote_ip) do
       raw_repository.revert(
         user:,
         commit: commit.raw,
         branch_name:,
         message:,
-        start_branch_name:,
-        start_repository: start_repo.repository.raw_repository
+        base_commit_id:,
+        start_branch_name: nil,
+        start_repository: raw_repository
       )
     end
   end
 
-  # @param user [User]
-  # @param source_sha [String] commit sha
-  # @param pull_request [PullRequest]
-  # @param message [String]
-  # @param remote_ip [String]
   # merge, rebase and squash move the target branch of a pull request from
   # base (the tip the caller read, a compare-and-swap) and yield the commit it
   # moves to before it does: the caller records the merge intent there.

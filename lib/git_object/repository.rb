@@ -30,6 +30,8 @@ module GitObject
     TagExistsError = Class.new(StandardError)
     ChecksumError = Class.new(StandardError)
     CreateTreeError = Class.new(StandardError)
+    # The revert would not change anything
+    RevertEmptyError = Class.new(StandardError)
     ConflictError = Class.new(StandardError)
     DanglingReferenceError = Class.new(StandardError)
     # TODO gitaly todo
@@ -626,7 +628,7 @@ module GitObject
       end
     end
 
-    def revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run: false)
+    def revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, base_commit_id: nil, dry_run: false)
       args = {
         user:,
         commit:,
@@ -634,6 +636,7 @@ module GitObject
         message:,
         start_branch_name:,
         start_repository:,
+        base_commit_id:,
         dry_run:
       }
 
