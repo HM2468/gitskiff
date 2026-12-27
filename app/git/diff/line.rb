@@ -56,16 +56,8 @@ module Diff
       { old_pos:, new_pos: }
     end
 
-    def discussable?
-      !meta?
-    end
-
     def rich_text
       @rich_text ||= ERB::Util.html_escape(text)
-    end
-
-    def is_first?
-      new_pos <= 1 && old_pos <= 1
     end
 
     def as_json(options = nil)

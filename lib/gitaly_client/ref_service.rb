@@ -38,16 +38,6 @@ module GitalyClient
       consume_find_all_remote_branches_response(remote_name, response)
     end
 
-    def merged_branches(branch_names = [])
-      request = Gitaly::FindAllBranchesRequest.new(
-        repository: @gitaly_repo,
-        merged_only: true,
-        merged_branches: branch_names.map { |s| encode_binary(s) }
-      )
-      response = GitalyClient.call(@storage, :ref_service, :find_all_branches, request, timeout: GitalyClient.fast_timeout)
-      consume_find_all_branches_response(response)
-    end
-
     def default_branch_name
       request = Gitaly::FindDefaultBranchNameRequest.new(repository: @gitaly_repo)
       response = GitalyClient.call(@storage, :ref_service, :find_default_branch_name, request, timeout: GitalyClient.fast_timeout)
@@ -324,10 +314,6 @@ module GitalyClient
         encoded_names = response.send(collection_name).map { |b| GitObject.ref_name(b) } # rubocop:disable GitskiffSecurity/PublicSend
         array.concat(encoded_names)
       end
-    end
-
-    def invalid_ref!(message)
-      raise GitObject::Repository::InvalidRef, message
     end
   end
 end

@@ -32,9 +32,5 @@ module GitObject
     def state
       active? ? :active : :stale
     end
-
-    def exist_path?(path)
-      !!dereferenced_target.tree_entry(path)
-    end
   end
 end

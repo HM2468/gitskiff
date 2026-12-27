@@ -47,15 +47,6 @@ class Commit
     @raw.short_id(length)
   end
 
-  # Returns a string describing the commit for use in a link title
-  #
-  # Example
-  #
-  #   "Commit: Alex Denisov - Repo git clone panel"
-  def link_title
-    "Commit: #{author_name} - #{title.encode}"
-  end
-
   # Returns the commits title.
   #
   # Usually, the commit title is the first line of the commit message.
@@ -85,17 +76,6 @@ class Commit
     else
       description.split(/\n/, 2)[1].try(:chomp)
     end
-  end
-
-  # Returns the complete commits title.
-  #
-  # Usually, the commit title is the first line of the commit message.
-  def complete_title
-    complete_title = safe_message
-    return no_commit_message if complete_title.blank?
-    complete_title_end = complete_title.index(/\n/)
-    return complete_title unless complete_title_end
-    complete_title.split(/\n/, 2).first
   end
 
   def author
@@ -128,10 +108,6 @@ class Commit
 
   def raw_diffs(*args)
     raw.diffs(*args)
-  end
-
-  def raw_deltas
-    raw.deltas
   end
 
   def diffs(repo, diff_options = {})

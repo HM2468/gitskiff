@@ -20,12 +20,6 @@ module Diff
     end
     alias_method :eql?, :==
 
-    def same_base_and_head?(other)
-      other.is_a?(self.class) &&
-        GitObject.shas_eql?(base_sha, other.base_sha) &&
-        GitObject.shas_eql?(head_sha, other.head_sha)
-    end
-
     def hash
       [ self.class, base_sha, start_sha, head_sha ].hash
     end

@@ -79,26 +79,6 @@ module GitObject
         find(repo)
       end
 
-      # Get last commit for specified path and ref
-      #
-      # Ex.
-      #   Commit.last_for_path(repo, '29eda46b', 'app/models')
-      #
-      #   Commit.last_for_path(repo, 'master', 'Gemfile')
-      #
-      def last_for_path(repo, ref, path = nil, literal_pathspec: false)
-        # rubocop: disable Rails/FindBy
-        # This is not where..first from ActiveRecord
-        where(
-          repo:,
-          ref:,
-          path:,
-          limit: 1,
-          literal_pathspec:
-        ).first
-        # rubocop: enable Rails/FindBy
-      end
-
       # Get commits between two revspecs
       # See also #repository.commits_between
       #
@@ -194,11 +174,6 @@ module GitObject
       committed_date
     end
 
-    # Was this commit committed by a different person than the original author?
-    def different_committer?
-      author_name != committer_name || author_email != committer_email
-    end
-
     def parent_ids
       return @parent_ids unless @lazy_load_parents
 
@@ -236,20 +211,6 @@ module GitObject
       end
     end
 
-    def to_diff
-      @repository.diff_text(parent_id || GitObject::EMPTY_TREE_ID, id)
-    end
-
-    def to_patch(encode_email_headers = true)
-      @repository.format_patch(parent_id || GitObject::EMPTY_TREE_ID, id, encode_email_headers)
-    end
-
-    def has_zero_stats?
-      stats.total.zero?
-    rescue
-      true
-    end
-
     def no_commit_message
       'No commit message'
     end
@@ -266,10 +227,6 @@ module GitObject
 
     def diffs(options = {})
       GitObject::DiffCollection.new(diff_from_parent(options), options)
-    end
-
-    def parents
-      parent_ids.map { |oid| self.class.find(@repository, oid) }.compact
     end
 
     def stats

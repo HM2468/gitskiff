@@ -78,12 +78,6 @@ module GitObject
         end
       end
 
-      # Returns an array of Blob instances just with the metadata, that means
-      # the data attribute has no content.
-      def batch_metadata(repository, blob_references)
-        batch(repository, blob_references, blob_size_limit: 0)
-      end
-
       # Find LFS blobs given an array of sha ids
       # Returns array of GitObject::Blob
       # Does not guarantee blob data will be set
@@ -177,12 +171,6 @@ module GitObject
       end
 
       nil
-    end
-
-    def external_storage
-      return unless lfs_pointer?
-
-      :lfs
     end
 
     alias_method :external_size, :lfs_size

@@ -81,11 +81,6 @@ module GitObject
       }
     end
 
-    def gitaly_metadata
-      metadata = GitalyClient.connection_data(storage).symbolize_keys
-      metadata.merge(gitaly_repository.to_h)
-    end
-
     def ==(other)
       other.is_a?(self.class) && [ storage, relative_path ] == [ other.storage, other.relative_path ]
     end
@@ -255,12 +250,6 @@ module GitObject
       branch_names + tag_names
     end
 
-    def delete_all_refs_except(prefixes)
-      wrapped_gitaly_errors do
-        gitaly_ref_client.delete_refs(except_with_prefixes: prefixes)
-      end
-    end
-
     def archive(commit_id, prefix, format, expected_path = nil)
       archived_path = archive_path(commit_id, format, expected_path)
       archiving_path  = archived_path + '.archiving'
@@ -292,12 +281,6 @@ module GitObject
     def authors(ref)
       wrapped_gitaly_errors do
         gitaly_commit_client.get_info_by_short_log(ref, :author)
-      end
-    end
-
-    def committers(ref)
-      wrapped_gitaly_errors do
-        gitaly_commit_client.get_info_by_short_log(ref, :committer)
       end
     end
 
@@ -339,25 +322,6 @@ module GitObject
       wrapped_gitaly_errors do
         gitaly_commit_client.find_commits(options)
       end
-    end
-
-    def new_commits(newrev)
-      wrapped_gitaly_errors do
-        gitaly_commit_client.list_new_commits(newrev)
-      end
-    end
-
-    def new_blobs(newrevs, dynamic_timeout: nil)
-      newrevs = Array.wrap(newrevs).reject { |rev| rev.blank? || rev == ::GitObject::BLANK_SHA }
-      return [] if newrevs.empty?
-
-      newrevs = newrevs.uniq.sort
-
-      @new_blobs ||= Hash.new do |h, revs|
-        h[revs] = blobs([ '--not', '--all', '--not' ] + newrevs, with_paths: true, dynamic_timeout:)
-      end
-
-      @new_blobs[newrevs]
     end
 
     # List blobs reachable via a set of revisions. Supports the
@@ -431,20 +395,6 @@ module GitObject
     # Returns true is +from+ is direct ancestor to +to+, otherwise false
     def ancestor?(from, to)
       gitaly_commit_client.ancestor?(from, to)
-    end
-
-    def merged_branch_names(branch_names = [])
-      return [] unless root_ref
-
-      root_sha = find_branch(root_ref)&.target
-
-      return [] unless root_sha
-
-      branches = wrapped_gitaly_errors do
-        gitaly_merged_branch_names(branch_names, root_sha)
-      end
-
-      Set.new(branches)
     end
 
     # Return an array of Diff objects that represent the diff
@@ -729,12 +679,6 @@ module GitObject
       end
     end
 
-    def license
-      wrapped_gitaly_errors do
-        gitaly_repository_client.license
-      end
-    end
-
     def fetch_source_branch!(source_repository, source_branch, local_ref, negotiation_tips: nil)
       wrapped_gitaly_errors do
         gitaly_repository_client.fetch_source_branch(source_repository, source_branch, local_ref, negotiation_tips:)
@@ -799,10 +743,6 @@ module GitObject
     # sha: blob sha
     def blob_raw(sha)
       GitObject::Blob.raw(self, sha) unless GitObject.blank_ref?(sha)
-    end
-
-    def all_lfs_pointers(limit = 64)
-      gitaly_blob_client.get_all_lfs_pointers(limit)
     end
 
     # Items should be of format [[commit_id, path], [commit_id1, path1]]
@@ -1031,14 +971,6 @@ module GitObject
       wrapped_gitaly_errors do
         gitaly_repository_client.has_local_branches?
       end
-    end
-
-    def gitaly_merged_branch_names(branch_names, root_sha)
-      qualified_branch_names = branch_names.map { |b| "refs/heads/#{b}" }
-
-      gitaly_ref_client.merged_branches(qualified_branch_names)
-        .reject { |b| b.target == root_sha }
-        .map(&:name)
     end
 
     def process_count_commits_options(options)

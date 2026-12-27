@@ -33,13 +33,6 @@ class Compare
     @commit_count ||= @compare.commit_count
   end
 
-  def start_commit
-    return @start_commit if defined?(@start_commit)
-
-    commit = @compare.start
-    @start_commit = commit ? ::Commit.new(commit) : nil
-  end
-
   def head_commit
     return @head_commit if defined?(@head_commit)
 
@@ -48,13 +41,6 @@ class Compare
   end
 
   alias_method :commit, :head_commit
-
-  def base_commit
-    return @base_commit if defined?(@base_commit)
-
-    commit = @compare.base
-    @base_commit = commit ? ::Commit.new(commit) : nil
-  end
 
   def start_commit_sha
     @compare.start_sha

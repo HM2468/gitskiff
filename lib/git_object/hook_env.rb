@@ -30,19 +30,6 @@ module GitObject
       h.fetch(gl_repository, {})
     end
 
-    def self.to_env_hash(gl_repository)
-      env = {}
-
-      all(gl_repository).each do |key, value|
-        next if value.nil?
-
-        value = value.join(File::PATH_SEPARATOR) if value.is_a?(Array)
-        env[key.to_s] = value
-      end
-
-      env
-    end
-
     def self.whitelist_git_env(env)
       env.select { |key, _| WHITELISTED_VARIABLES.include?(key.to_s) }.with_indifferent_access
     end

@@ -77,10 +77,6 @@ module GitObject
       encode! @message
     end
 
-    def tagger
-      @raw_tag.tagger
-    end
-
     def has_signature?
       signature_type != :NONE
     end

@@ -26,10 +26,6 @@ module Diff
       GitObject.diff_line_code(file_path, line.new_pos, line.old_pos)
     end
 
-    def line_for_line_code(code)
-      diff_lines.find { |line| line_code(line) == code }
-    end
-
     def line_code_for_old_and_new(old_line, new_line)
       line = line_for_old_and_new(old_line, new_line)
       line_code(line) if line
@@ -83,12 +79,6 @@ module Diff
 
     def loc
       [ new_blob&.loc.to_i, old_blob&.loc.to_i ].max
-    end
-
-    def is_tail?
-      return true if diff_lines.to_a.empty?
-      last_line = diff_lines.to_a.last
-      new_blob&.loc.to_i <= last_line.new_pos && old_blob&.loc.to_i <= last_line.old_pos
     end
 
     # Array of Gitskiff::DIff::Line objects

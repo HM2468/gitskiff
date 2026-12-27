@@ -73,45 +73,11 @@ module GitalyClient
       GitalyClient::BlobsStitcher.new(response)
     end
 
-    def get_blob_types(revision_paths, limit = -1)
-      return {} if revision_paths.empty?
-
-      request_revision_paths = revision_paths.map do |rev, path|
-        Gitaly::GetBlobsRequest::RevisionPath.new(revision: rev, path: encode_binary(path))
-      end
-
-      request = Gitaly::GetBlobsRequest.new(
-        repository: @gitaly_repo,
-        revision_paths: request_revision_paths,
-        limit:
-      )
-
-      response = GitalyClient.call(
-        @gitaly_repo.storage_name,
-        :blob_service,
-        :get_blobs,
-        request,
-        timeout: GitalyClient.fast_timeout
-      )
-      map_blob_types(response)
-    end
-
     # The LFS pointers a push introduces: everything in the quarantine while
     # there is one, else what revisions reach and no ref does yet.
     def new_lfs_pointers(revisions, timeout:)
       request, rpc = create_new_lfs_pointers_request(revisions)
       response = GitalyClient.call(@gitaly_repo.storage_name, :blob_service, rpc, request, timeout:)
-      map_lfs_pointers(response)
-    end
-
-    def get_all_lfs_pointers(limit = 0)
-      request = Gitaly::ListLFSPointersRequest.new(
-        repository: @gitaly_repo,
-        revisions: [ encode_binary('--all') ],
-        limit:
-      )
-
-      response = GitalyClient.call(@gitaly_repo.storage_name, :blob_service, :list_lfs_pointers, request, timeout: GitalyClient.medium_timeout)
       map_lfs_pointers(response)
     end
 
@@ -174,16 +140,6 @@ module GitalyClient
           )
         end
       end
-    end
-
-    def map_blob_types(response)
-      types = {}
-
-      response.each do |msg|
-        types[msg.path.dup.force_encoding('utf-8')] = msg.type.downcase
-      end
-
-      types
     end
   end
 end

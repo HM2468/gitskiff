@@ -10,12 +10,6 @@ module GitObject
       @weeks = 4
     end
 
-    def committers
-      @committers ||= cache_data_by_commit_id(:committers_) do
-        repository.committers(commit_id)
-      end
-    end
-
     def authors
       @authors ||= cache_data_by_commit_id(:authors_) do
         repository.authors(commit_id)
@@ -24,12 +18,6 @@ module GitObject
 
     def commits_count
       repository.commit_count_by_id(commit_id)
-    end
-
-    def files_count
-      cache_data_by_commit_id(:files_count) do
-        repository.raw_repository.ls_files(commit_id).count
-      end
     end
 
     def graph

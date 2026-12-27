@@ -57,10 +57,6 @@ class Tree < SimpleDelegator
     !!@raw&.tree?
   end
 
-  def no_app_conf?
-    find_entry('app.conf').nil?
-  end
-
   def has_readme?
     result = !!@raw.get_entry(readme_regs)
 
@@ -94,40 +90,12 @@ class Tree < SimpleDelegator
     @readme
   end
 
-  def yamls
-    @yamls ||= @raw.get_blobs_with_suffix('.yml')
-  end
-
-def contributing
-    entry = @raw.get_entry(filename_regs('contributing'))
-    entry.name if entry
-  end
-
-  def issue_template
-    @raw.get_blob(filename_regs('issue_template')) rescue nil
-  end
-
   def pull_request_template
     @raw.get_blob(filename_regs('pull_request_template')) rescue nil
   end
 
-  def issue_guidelines
-    @raw.get_blob(filename_regs('issue_guidelines')) rescue nil
-  end
-
-  def pom_xml
-    entry = find_entry('pom.xml')
-    entry.name if entry
-  end
-
   def composer_json
     raw.get_blob([ COMPOSER_FILE_NAME ])
-  end
-
-  def violation?
-    return false unless !@raw&.entries.nil? && @raw.entries.length == 1
-
-    @raw.entries[0].name == 'violation_name' && @raw.entries[0].path == 'violation_path'
   end
 
   # Ensure the path is in "path/" format

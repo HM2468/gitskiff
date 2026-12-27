@@ -33,12 +33,6 @@ module GitObject
         end
       end
 
-      def conflict_for_path(conflicts, old_path, new_path)
-        conflicts.find do |conflict|
-          conflict.their_path == old_path && conflict.our_path == new_path
-        end
-      end
-
       private
 
       def gitaly_conflicts_client(repository)

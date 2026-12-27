@@ -11,10 +11,6 @@ class Stats
     @raw = GitObject::Stats.new(@repository, commit_id)
   end
 
-  def committers
-    @committers ||= merge_by_account(@raw.committers)
-  end
-
   def authors
     @authors ||= merge_by_account(@raw.authors)
   end

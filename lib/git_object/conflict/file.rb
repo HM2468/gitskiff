@@ -40,14 +40,6 @@ module GitObject
         # start breaking, the change described above is a good place to look at.
         @our_blob ||= repository.blob_at(@commit_oid, our_path)
       end
-
-      def resolve_content(resolution)
-        if resolution == content
-          raise GitObject::Conflict::Resolver::ResolutionError, "Resolved content has no changes for file #{our_path}"
-        end
-
-        resolution
-      end
     end
   end
 end

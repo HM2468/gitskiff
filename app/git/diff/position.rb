@@ -179,10 +179,6 @@ module Diff
       { paths:, expanded: true, include_stats: false }
     end
 
-    def file_hash
-      @file_hash ||= Digest::SHA1.hexdigest(file_path)
-    end
-
     def find_diff_file_from(diffable)
       diff_files = diffable.diffs(diff_options).diff_files
 

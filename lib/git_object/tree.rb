@@ -94,10 +94,6 @@ module GitObject
       entries.select(&:submodule?)
     end
 
-    def sorted_entries
-      trees + blobs + submodules
-    end
-
     # only blob entry
     def get_entry(reg)
       bs = blobs
@@ -122,18 +118,6 @@ module GitObject
         end
       end
       nil
-    end
-
-    def get_blobs_with_suffix(suffix)
-      items = []
-      blobs.each do |entry, results|
-        next unless entry.name.end_with?(suffix)
-        items << [ sha, entry.path ]
-      end
-
-      return unless items.present?
-
-      repository.batch_blobs(items)
     end
   end
 end
