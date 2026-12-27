@@ -2,10 +2,6 @@ require File.expand_path('../boot', __FILE__)
 require File.expand_path('../../lib/gitskiff/string', __FILE__)
 require 'rails/all'
 
-# Compatibility shim: re-implements the old DescriptorPool#build DSL removed
-# in google-protobuf 4.x, required by the vendored gitaly _pb.rb files.
-require_relative 'protobuf_compat'
-
 # Add lib/ to $LOAD_PATH so initializers can reference lib constants before
 # Zeitwerk autoloading completes (Rails 8 no longer adds lib/ to $LOAD_PATH).
 $LOAD_PATH.unshift File.expand_path('../../lib', __FILE__)
