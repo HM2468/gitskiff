@@ -2,7 +2,7 @@
 
 require 'base64'
 
-require 'gitaly'
+require 'gitaly/proto'
 
 module Gitaly
   module Client

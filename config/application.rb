@@ -3,10 +3,9 @@ require File.expand_path('../../lib/gitskiff/string', __FILE__)
 require 'rails/all'
 
 # Add lib/ to $LOAD_PATH so initializers can reference lib constants before
-# Zeitwerk autoloading completes (Rails 8 no longer adds lib/ to $LOAD_PATH).
+# Zeitwerk autoloading completes (Rails 8 no longer adds lib/ to $LOAD_PATH),
+# and so the generated Gitaly stubs load as 'gitaly/proto' (see below).
 $LOAD_PATH.unshift File.expand_path('../../lib', __FILE__)
-# The generated gitaly gRPC stubs require each other as 'gitaly/...'
-$LOAD_PATH.unshift File.expand_path('../../lib/gitaly_proto', __FILE__)
 
 # ActiveRecord patches; ignored by Zeitwerk, so required explicitly
 require 'gitskiff/active_model'
@@ -25,7 +24,9 @@ Bundler.require(*Rails.groups)
 # before the autoloader is set up: it defines the top-level Gitaly module that
 # lib/gitaly/ (Gitaly::Client) reopens, so Zeitwerk descends into that directory
 # without owning Gitaly itself — a reload never removes the generated constants.
-require 'gitaly'
+# The entry point puts lib/gitaly/proto on $LOAD_PATH: the *_pb.rb files
+# require each other by bare name.
+require 'gitaly/proto'
 
 module Gitskiff
   class Application < Rails::Application
@@ -40,8 +41,10 @@ module Gitskiff
       # Zeitwerk cannot autoload them. Both are required explicitly above.
       Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/string.rb'))
       Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/active_model.rb'))
-      # Generated stubs: their file names do not match their constants
-      Rails.autoloaders.main.ignore(Rails.root.join('lib/gitaly_proto'))
+      # Generated stubs: their file names do not match their constants — every
+      # *_pb.rb opens the top-level Gitaly, and neither proto.rb nor proto/
+      # defines the Gitaly::Proto Zeitwerk would expect
+      Rails.autoloaders.main.ignore(Rails.root.join('lib/gitaly/proto.rb'), Rails.root.join('lib/gitaly/proto'))
       # Required above: an initializer must not autoload a reloadable constant
       Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/cron_time_zone.rb'))
 

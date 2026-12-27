@@ -28,7 +28,7 @@ GitSkiff-authored code and to GitSkiff modifications of them.
 --------------------------------------------------------------------------------
 3. Other vendored files, each under its own license:
 
-   - lib/gitaly_proto — Ruby gRPC stubs generated from the Gitaly fork's
+   - lib/gitaly/proto — Ruby gRPC stubs generated from the Gitaly fork's
      protocol files (MIT, GitLab)
    - vendor/javascript/swagger-ui — Swagger UI (Apache-2.0, see its LICENSE)
    - vendor/gitignore — github/gitignore templates (CC0-1.0, see its LICENSE)
