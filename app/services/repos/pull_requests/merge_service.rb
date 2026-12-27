@@ -122,10 +122,9 @@ module Repos
       def perform_merge!
         raise_error I18n.t('repos.pull_requests.errors.merge_not_mergeable') unless pull_request.diff_refs.base_sha
 
-        newrev = execute_merge!
-        raise_error I18n.t('repos.pull_requests.errors.merge_not_mergeable') unless newrev
-
-        pull_request.destroy_source_branch
+        merge_and_finalize!
+      rescue ::PullRequests::MergeIntent::Busy
+        raise_error I18n.t('repos.pull_requests.errors.merge_in_progress')
       rescue GitObject::Repository::ConflictError => ex
         pull_request.mark_as_unchecked!
         pull_request.mark_as_unmergeable!
@@ -134,6 +133,8 @@ module Repos
         msg = ex.message
         msg = I18n.t('repos.pull_requests.errors.squash_conflict') + "\n#{msg}" if squash? && msg.include?('conflicts have not been resolved')
         raise_error msg
+      rescue Service::ValidationError
+        raise
       rescue StandardError => ex
         Gitskiff::AppLogger.info(
           service:  self.class.name,
@@ -145,14 +146,55 @@ module Repos
         raise_error I18n.t('repos.pull_requests.errors.merge_not_mergeable')
       end
 
-      def execute_merge!
-        if squash?
-          repository.squash(current_user, pull_request, commit_message, remote_ip:)
-        elsif rebase?
-          repository.rebase(current_user, pull_request, remote_ip:)
-        else
-          repository.merge(current_user, pull_request.diff_refs.head_sha, pull_request, commit_message, remote_ip:)
+      # The merge intent is written before the target branch moves. An error of
+      # the RPC does not mean the branch stayed (post-receive runs after the
+      # update), so the branch itself decides.
+      def merge_and_finalize!
+        base = target_tip
+        raise_error I18n.t('repos.pull_requests.errors.merge_not_mergeable') unless base
+
+        tip = nil
+        record = lambda do |sha|
+          tip = sha
+          ::PullRequests::MergeIntent.record!(pull_request, base:, tip: sha, method: params[:merge_type],
+                                                          user_id: current_user.id)
         end
+
+        begin
+          execute_merge!(base, &record)
+        rescue StandardError
+          return if tip && finalize?
+
+          ::PullRequests::MergeIntent.clear!(pull_request, tip:) if tip
+          raise_target_moved! if target_tip != base
+          raise
+        end
+        return if finalize?
+
+        ::PullRequests::MergeIntent.clear!(pull_request, tip:)
+        raise_target_moved! if target_tip != base
+        raise_error I18n.t('repos.pull_requests.errors.merge_not_mergeable')
+      end
+
+      def execute_merge!(base, &record)
+        if squash?
+          repository.squash(current_user, pull_request, commit_message, base:, remote_ip:, &record)
+        elsif rebase?
+          repository.rebase(current_user, pull_request, base:, remote_ip:, &record)
+        else
+          repository.merge(current_user, pull_request.diff_refs.head_sha, pull_request, commit_message,
+                           base:, remote_ip:, &record)
+        end
+      end
+
+      def finalize? = ::PullRequests::FinalizeMergeService.new(pull_request).call
+
+      def target_tip
+        repository.raw_repository.find_branch(pull_request.target_branch)&.target
+      end
+
+      def raise_target_moved!
+        raise_error I18n.t('repos.pull_requests.errors.target_branch_moved', branch: pull_request.target_branch)
       end
 
       def squash?  = params[:merge_type] == 'squash'

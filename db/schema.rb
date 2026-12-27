@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -835,7 +835,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000001) do
     t.string "state"
     t.datetime "updated_at", precision: nil
     t.text "viewed_diff_files"
+    t.string "merged_base_sha"
+    t.jsonb "merged_commit_shas", default: [], null: false
+    t.jsonb "merge_intent"
     t.index ["head_commit_sha"], name: "idx_pr_infos_head_commit_sha"
+    t.index ["pull_request_id"], name: "idx_pr_infos_pending_merge", where: "(merge_intent IS NOT NULL)"
     t.index ["pull_request_id"], name: "uq_pr_infos_pr", unique: true
   end
 
@@ -893,6 +897,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000001) do
     t.index ["repo_id", "created_at"], name: "idx_pr_repo_created"
     t.index ["repo_id", "iid"], name: "uq_pr_repo_iid", unique: true
     t.index ["repo_id", "merge_commit_sha", "state"], name: "idx_pr_repo_merge_commit_sha_state"
+    t.index ["repo_id", "revert_id"], name: "idx_pr_repo_revert"
     t.index ["repo_id", "source_branch"], name: "idx_pr_repo_src_branch"
     t.index ["repo_id", "state", "closed_at"], name: "idx_pr_repo_state_closed_at"
     t.index ["repo_id", "state", "created_at"], name: "idx_pr_repo_state_created"

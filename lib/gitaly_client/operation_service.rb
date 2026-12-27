@@ -125,7 +125,7 @@ module GitalyClient
       response.commit_id
     end
 
-    def user_merge_branch(user, source_sha, target_branch, message)
+    def user_merge_branch(user, source_sha, target_branch, message, expected_old_oid: nil)
       request_enum = QueueEnumerator.new
       response_enum = GitalyClient.call(
         @repository.storage,
@@ -142,6 +142,7 @@ module GitalyClient
           commit_id: source_sha,
           branch: encode_binary(target_branch),
           message: encode_binary(message),
+          expected_old_oid: expected_old_oid.to_s,
           timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
         )
       )
@@ -165,12 +166,13 @@ module GitalyClient
       request_enum.close
     end
 
-    def user_ff_branch(user, source_sha, target_branch)
+    def user_ff_branch(user, source_sha, target_branch, expected_old_oid: nil)
       request = Gitaly::UserFFBranchRequest.new(
         repository: @gitaly_repo,
         user: GitObject::User.from_gitskiff(user).to_gitaly,
         commit_id: source_sha,
-        branch: encode_binary(target_branch)
+        branch: encode_binary(target_branch),
+        expected_old_oid: expected_old_oid.to_s
       )
 
       response = GitalyClient.call(
@@ -272,7 +274,7 @@ module GitalyClient
       request_enum.close
     end
 
-    def rebase(user, rebase_id, target_branch:, source_sha:)
+    def rebase(user, rebase_id, target_branch:, source_sha:, expected_old_oid: nil)
       request_enum = QueueEnumerator.new
       rebase_sha = nil
 
@@ -293,6 +295,7 @@ module GitalyClient
             rebase_id: rebase_id.to_s,
             branch: encode_binary(target_branch),
             commit_id: source_sha,
+            expected_old_oid: expected_old_oid.to_s,
             timestamp: Google::Protobuf::Timestamp.new(seconds: Time.current.utc.to_i)
           )
         )

@@ -11,6 +11,9 @@
 #  commits_count     :integer
 #  deletions         :integer
 #  head_commit_sha   :string
+#  merge_intent      :jsonb
+#  merged_base_sha   :string
+#  merged_commit_shas :jsonb           not null
 #  real_size         :string
 #  st_commits        :text
 #  st_diffs          :text

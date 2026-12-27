@@ -2225,6 +2225,8 @@ en:
         merge_already_done: This Pull Request has already been merged or closed.
         merge_blocked_prs: There are unresolved Pull Request dependencies.
         merge_draft: Cannot merge a draft Pull Request.
+        merge_in_progress: Another merge of this pull request is in progress. Try
+          again in a few minutes.
         merge_no_permission: You do not have permission to merge this Pull Request.
         merge_not_mergeable: This Pull Request cannot be merged automatically.
         merge_review_pending: This Pull Request has not passed the required reviews.
@@ -2242,6 +2244,8 @@ en:
         source_branch_missing: Source branch '%{branch}' does not exist.
         squash_conflict: Squash merge conflict. Please try the default merge method.
         target_branch_missing: Target branch '%{branch}' does not exist.
+        target_branch_moved: The target branch '%{branch}' moved while merging. Please
+          try again.
         target_branch_readonly: Target branch '%{branch}' is read-only.
         target_repo_empty: Target repository is empty.
         target_repo_gc: The target repository is running GC, please try again later.

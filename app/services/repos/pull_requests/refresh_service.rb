@@ -20,6 +20,7 @@ module Repos
 
         return unless branch_push?
 
+        finalize_pending_merges
         close_merged_prs
         is_force_push = force_push.nil? ? repository.force_push?(oldrev, newrev) : force_push
         reload_source_prs(is_force_push)
@@ -34,21 +35,50 @@ module Repos
           !GitObject.blank_ref?(@newrev)
       end
 
+      def push_commits
+        @push_commits ||= repository.commits_between(@oldrev, @newrev)
+      end
+
+      # Merges made here whose own finalization has not happened (yet): first,
+      # so their merge commit is not taken for an outside merge below
+      def finalize_pending_merges
+        pending = repo.pull_requests.where(target_branch: @branch_name)
+                      .joins(:pr_info).where.not(pr_infos: { merge_intent: nil })
+        return if pending.empty?
+
+        pushed = push_commits.map(&:id).to_set
+        pending.each do |pr|
+          next unless pushed.include?(pr.pr_info.merge_intent&.fetch('tip'))
+
+          ::PullRequests::FinalizeMergeService.new(PullRequest.find(pr.id)).call
+        end
+      end
+
       # Close PRs whose head commit appears in the push range (merged outside the platform).
       def close_merged_prs
-        push_commit_ids = repository.commits_between(@oldrev, @newrev).map(&:id)
+        prs = prs_targeting_source_branch.to_a
+        return if prs.empty?
 
-        prs_targeting_source_branch.each do |pr|
+        pushed = push_commits.map(&:id).to_set
+        prs.each do |pr|
           head_sha = pr.diff_refs.head_sha
-          next unless head_sha && push_commit_ids.include?(head_sha)
+          next unless head_sha && pushed.include?(head_sha)
+          next if pr.pr_info&.merge_intent.present?
 
-          pr.merge_method = PullRequest::AUTO_MERGE
-          merge_commit_id    = repository.commits_between(@oldrev, @newrev)
-                                         .find { |c| c.parent_ids.include?(head_sha) }
-                                         &.id || head_sha
-          pr.merge_by_commit(current_user.id, merge_commit_id)
-          pr.destroy_source_branch
+          merge_outside_merged_pr(pr, head_sha)
         end
+      end
+
+      # A merge commit that took the head in as a side parent brought exactly
+      # itself over its first parent; a fast-forward brought oldrev..head, not
+      # what the same push stacked on the head
+      def merge_outside_merged_pr(pull_request, head_sha)
+        merge = push_commits.find { |c| c.parent_ids.drop(1).include?(head_sha) }
+        base, tip = merge ? [ merge.parent_ids.first, merge.id ] : [ @oldrev, head_sha ]
+
+        ::PullRequests::MergeIntent.record!(pull_request, base:, tip:, method: PullRequest::AUTO_MERGE,
+                                                          user_id: current_user.id)
+        ::PullRequests::FinalizeMergeService.new(pull_request).call
       end
 
       def reload_source_prs(force_push)

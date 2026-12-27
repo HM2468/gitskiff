@@ -17,6 +17,12 @@ clean_orphan_attach_files:
   queue: common
   active_job: true
 
+settle_pr_merge_intents:
+  cron: "*/5 * * * *"
+  class: "PullRequest::SettleMergeIntentsJob"
+  queue: common
+  active_job: true
+
 recover_git_pushes:
   cron: "* * * * *"
   class: "Git::RecoverPushesJob"

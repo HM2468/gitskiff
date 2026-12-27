@@ -2021,6 +2021,7 @@ zh-CN:
         merge_already_done: 该 Pull Request 已被合并或关闭。
         merge_blocked_prs: 存在未处理的 Pull Request 依赖项。
         merge_draft: 草稿 Pull Request 无法合并。
+        merge_in_progress: 此合并请求正在合并中，请几分钟后再试。
         merge_no_permission: 您没有权限合并该 Pull Request。
         merge_not_mergeable: 该 Pull Request 无法自动合并。
         merge_review_pending: 该 Pull Request 未通过所需审核。
@@ -2036,6 +2037,7 @@ zh-CN:
         source_branch_missing: 来源分支 '%{branch}' 不存在。
         squash_conflict: 扁平合并发生冲突，请尝试默认合并方式。
         target_branch_missing: 目标分支 '%{branch}' 不存在。
+        target_branch_moved: 合并期间目标分支 '%{branch}' 已发生变化，请重试。
         target_branch_readonly: 目标分支 '%{branch}' 为只读分支。
         target_repo_empty: 目标仓库为空仓库。
         target_repo_gc: 目标仓库正在执行 GC，请稍后重试。

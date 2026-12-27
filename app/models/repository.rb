@@ -161,14 +161,15 @@ class Repository
   # @param pull_request [PullRequest]
   # @param message [String]
   # @param remote_ip [String]
-  def merge(user, source_sha, pull_request, message, remote_ip:)
-    newrev = with_post_receive(user, remote_ip, detail_action: :merged_push) do
-      raw_repository.merge(user, source_sha, pull_request.target_branch, message) do |commit_id|
-        commit_id
+  # merge, rebase and squash move the target branch of a pull request from
+  # base (the tip the caller read, a compare-and-swap) and yield the commit it
+  # moves to before it does: the caller records the merge intent there.
+  def merge(user, source_sha, pull_request, message, base:, remote_ip:)
+    with_post_receive(user, remote_ip, detail_action: :merged_push) do
+      raw_repository.merge(user, source_sha, pull_request.target_branch, message, expected_old_oid: base) do |commit_id|
+        yield commit_id
       end
     end
-    pull_request.merge_by_commit(user.id, newrev)
-    newrev
   rescue GitObject::CommandError => e
     # conflict message: "2:merge: could not auto-merge due to conflicts"
     if e.message.include?('conflicts')
@@ -194,18 +195,17 @@ class Repository
     end
   end
 
-  def rebase(user, pull_request, remote_ip:)
-    newrev = with_post_receive(user, remote_ip, detail_action: :merged_push) do
+  def rebase(user, pull_request, base:, remote_ip:)
+    with_post_receive(user, remote_ip, detail_action: :merged_push) do
       raw_repository.rebase(
         user,
         pull_request.id.to_s,
         target_branch: pull_request.target_branch,
-        source_sha: pull_request.diff_refs.head_sha) do |commit_id|
-        commit_id
+        source_sha: pull_request.diff_refs.head_sha,
+        expected_old_oid: base) do |commit_id|
+        yield commit_id
       end
     end
-    pull_request.merge_by_commit(user.id, newrev)
-    newrev
   rescue GitObject::CommandError => e
     # conflict message: "2:merge: could not auto-merge due to conflicts"
     if e.message.include?('conflicts')
@@ -214,26 +214,24 @@ class Repository
     raise e
   end
 
+  # The squash commit is written first and the branch fast-forwarded to it, so
+  # the move runs the hooks like every other merge (push events, CI, refresh)
   # @param user [User]
   # @param pull_request [PullRequest]
   # @param message [String]
+  # @param base [String]
   # @param remote_ip [String]
-  def squash(user, pull_request, message, remote_ip:)
+  def squash(user, pull_request, message, base:, remote_ip:)
     with_post_receive(user, remote_ip, detail_action: :merged_push) do
-      branch = find_branch(pull_request.target_branch)
-      oldrev = branch.target
-      ref_name = branch.canonical_name
-
       newrev = raw_repository.squash(
         user,
-        start_sha: oldrev,
+        start_sha: base,
         end_sha:   pull_request.diff_refs.head_sha,
         author:    pull_request.author,
         message:)
 
-      write_ref(ref_name, newrev, old_ref: oldrev)
-      pull_request.merge_by_commit(user.id, newrev)
-      GitObject::OperationService::BranchUpdate.new(ref_name, oldrev, newrev, false, false)
+      yield newrev
+      raw_repository.ff_merge(user, newrev, pull_request.target_branch, expected_old_oid: base)
     end
   rescue GitObject::Repository::GitError => e
     # error: patch failed: README.en.md:1

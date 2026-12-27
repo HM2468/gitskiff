@@ -614,15 +614,15 @@ module GitObject
       end
     end
 
-    def merge(user, source_sha, target_branch, message, &block)
+    def merge(user, source_sha, target_branch, message, expected_old_oid: nil, &block)
       wrapped_gitaly_errors do
-        gitaly_operation_client.user_merge_branch(user, source_sha, target_branch, message, &block)
+        gitaly_operation_client.user_merge_branch(user, source_sha, target_branch, message, expected_old_oid:, &block)
       end
     end
 
-    def ff_merge(user, source_sha, target_branch)
+    def ff_merge(user, source_sha, target_branch, expected_old_oid: nil)
       wrapped_gitaly_errors do
-        gitaly_operation_client.user_ff_branch(user, source_sha, target_branch)
+        gitaly_operation_client.user_ff_branch(user, source_sha, target_branch, expected_old_oid:)
       end
     end
 
@@ -839,13 +839,14 @@ module GitObject
       end
     end
 
-    def rebase(user, rebase_id, target_branch:, source_sha:, &block)
+    def rebase(user, rebase_id, target_branch:, source_sha:, expected_old_oid: nil, &block)
       wrapped_gitaly_errors do
         gitaly_operation_client.rebase(
           user,
           rebase_id,
           target_branch:,
           source_sha:,
+          expected_old_oid:,
           &block
         )
       end
