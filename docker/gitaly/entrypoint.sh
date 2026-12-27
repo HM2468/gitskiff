@@ -37,14 +37,19 @@ if [ -n "${GITALY_BACKUP_URL:-}" ]; then
   printf '\n[backup]\ngo_cloud_url = "%s"\nlayout = "%s"\n' \
     "$GITALY_BACKUP_URL" "${GITALY_BACKUP_LAYOUT:-pointer}" >> /opt/gitskiff/gitaly/gitaly.toml
 fi
-# The daily repository maintenance starts at 12:00 UTC by default;
-# GITALY_MAINTENANCE_START_HOUR (0-23, UTC) moves it outside working hours.
-if [ -n "${GITALY_MAINTENANCE_START_HOUR:-}" ]; then
-  case "$GITALY_MAINTENANCE_START_HOUR" in
-    [0-9] | 1[0-9] | 2[0-3]) ;;
-    *) echo "GITALY_MAINTENANCE_START_HOUR must be an hour from 0 to 23" >&2; exit 1 ;;
-  esac
-  printf '\n[daily_maintenance]\nstart_hour = %s\nstart_minute = 0\nduration = "10m"\nstorages = ["%s"]\n' \
-    "$GITALY_MAINTENANCE_START_HOUR" "$GITALY_STORAGE_NAME" >> /opt/gitskiff/gitaly/gitaly.toml
-fi
+# The daily repository maintenance starts at GITALY_MAINTENANCE_START_HOUR
+# (0-23, midnight when unset) in GITSKIFF_CRON_TIME_ZONE, the zone the Sidekiq
+# cron jobs are scheduled in (UTC when unset). Midnight ends before the backup
+# window (01:00) and the nightly cleanups (03:00). Gitaly itself stays in UTC.
+maintenance_hour=${GITALY_MAINTENANCE_START_HOUR:-0}
+case "$maintenance_hour" in
+  [0-9] | 1[0-9] | 2[0-3]) ;;
+  *) echo "GITALY_MAINTENANCE_START_HOUR must be an hour from 0 to 23" >&2; exit 1 ;;
+esac
+maintenance_zone=${GITSKIFF_CRON_TIME_ZONE:-UTC}
+case "$maintenance_zone" in
+  *'"'* | *'\'*) echo "GITSKIFF_CRON_TIME_ZONE must be an IANA zone name" >&2; exit 1 ;;
+esac
+printf '\n[daily_maintenance]\nstart_hour = %s\nstart_minute = 0\ntime_zone = "%s"\nduration = "10m"\nstorages = ["%s"]\n' \
+  "$maintenance_hour" "$maintenance_zone" "$GITALY_STORAGE_NAME" >> /opt/gitskiff/gitaly/gitaly.toml
 exec /opt/gitskiff/gitaly/bin/gitaly /opt/gitskiff/gitaly/gitaly.toml

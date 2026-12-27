@@ -119,9 +119,9 @@ x-config:
     # in (cleanups from 03:00); also the default zone of the repository backup
     # window (Admin > System settings).
     cron_time_zone: &cron_time_zone Asia/Shanghai
-    # Hour, in UTC, of gitaly's daily repository maintenance (10 minutes);
-    # "18" is 02:00 in Asia/Shanghai. Empty: gitaly's default, 12:00 UTC
-    gitaly_maintenance_start_hour: &maintenance_hour "18"
+    # Hour, in cron_time_zone, of gitaly's daily repository maintenance
+    # (10 minutes). Empty: midnight
+    gitaly_maintenance_start_hour: &maintenance_hour "0"
 
 # --- Mapping to the containers: no need to edit below ---------------------
 
@@ -185,6 +185,7 @@ services:
       GITALY_BACKUP_URL: *backup_url
       AWS_ACCESS_KEY_ID: *backup_access_key
       GITALY_MAINTENANCE_START_HOUR: *maintenance_hour
+      GITSKIFF_CRON_TIME_ZONE: *cron_time_zone
 
   git-gate:
     environment:

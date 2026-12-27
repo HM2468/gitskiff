@@ -114,6 +114,8 @@ level = "warn"
 # Daily maintenance designates time slots to run daily to optimize and maintain
 # enabled storages.
 [daily_maintenance]
+# # IANA zone of start_hour and start_minute; the local zone when unset
+# time_zone = "Asia/Shanghai"
 start_hour = 23
 start_minute = 30
 duration = "45m"

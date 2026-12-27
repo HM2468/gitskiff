@@ -2,6 +2,7 @@ package maintenance
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"gitskiff.dev/gitaly/v15/internal/dontpanic"
@@ -29,8 +30,11 @@ func NewDailyWorker() DailyWorker {
 	}
 }
 
-func (dw DailyWorker) nextTime(hour, minute int) time.Time {
+func (dw DailyWorker) nextTime(hour, minute int, zone *time.Location) time.Time {
 	n := dw.clock()
+	if zone != nil {
+		n = n.In(zone)
+	}
 	next := time.Date(n.Year(), n.Month(), n.Day(), hour, minute, 0, 0, n.Location())
 	if next.Equal(n) || next.Before(n) {
 		next = next.AddDate(0, 0, 1)
@@ -45,8 +49,17 @@ func (dw DailyWorker) StartDaily(ctx context.Context, l log.Logger, schedule con
 		return nil
 	}
 
+	var zone *time.Location
+	if schedule.TimeZone != "" {
+		location, err := time.LoadLocation(schedule.TimeZone)
+		if err != nil {
+			return fmt.Errorf("loading maintenance time zone: %w", err)
+		}
+		zone = location
+	}
+
 	for {
-		nt := dw.nextTime(int(schedule.Hour), int(schedule.Minute))
+		nt := dw.nextTime(int(schedule.Hour), int(schedule.Minute), zone)
 		l.WithField("scheduled", nt).Info("maintenance: daily scheduled")
 
 		var start time.Time

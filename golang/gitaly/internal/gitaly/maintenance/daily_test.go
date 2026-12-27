@@ -86,3 +86,15 @@ func TestStartDaily(t *testing.T) {
 	<-durationQ         // mock artifact; this value doesn't matter
 	require.Equal(t, context.Canceled, <-errQ)
 }
+
+func TestDailyWorker_nextTimeInZone(t *testing.T) {
+	zone, err := time.LoadLocation("Asia/Shanghai")
+	require.NoError(t, err)
+
+	dw := NewDailyWorker()
+	// 17:00 UTC is already 01:00 of the next day in Shanghai
+	dw.clock = func() time.Time { return time.Date(1999, 3, 31, 17, 0, 0, 0, time.UTC) }
+
+	require.Equal(t, time.Date(1999, 4, 1, 18, 0, 0, 0, time.UTC), dw.nextTime(2, 0, zone).AddDate(0, 0, 1).UTC())
+	require.Equal(t, time.Date(1999, 4, 1, 16, 0, 0, 0, time.UTC), dw.nextTime(0, 0, zone).UTC())
+}

@@ -236,8 +236,9 @@ maintenance should run while your users are away. Set both under
   Rails at boot. Setting `TZ` on the image does nothing: Rails always runs in
   UTC.
 - `gitaly_maintenance_start_hour` (`GITALY_MAINTENANCE_START_HOUR`): the
-  hour, **in UTC**, of gitaly's daily repository maintenance. Unset means
-  12:00 UTC. Set it on every gitaly service.
+  hour, in `cron_time_zone`, of gitaly's daily repository maintenance. Unset
+  means midnight, which ends before the backup window and the cleanups. Set
+  both variables on every gitaly service.
 
 Restart the containers after a change.
 

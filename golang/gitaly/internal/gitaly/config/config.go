@@ -13,6 +13,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	// The zone database travels in the binary: the image needs no tzdata
+	_ "time/tzdata"
 
 	"github.com/pelletier/go-toml"
 	log "github.com/sirupsen/logrus"
@@ -40,6 +42,9 @@ type DailyJob struct {
 	Minute   uint              `json:"start_minute" toml:"start_minute,omitempty"`
 	Duration duration.Duration `json:"duration"     toml:"duration,omitempty"`
 	Storages []string          `json:"storages"     toml:"storages,omitempty"`
+	// TimeZone is the IANA zone Hour and Minute are read in. Empty means the
+	// process's local zone. It only moves the schedule, not any timestamp.
+	TimeZone string `json:"time_zone" toml:"time_zone,omitempty"`
 
 	// Disabled will completely disable a daily job, even in cases where a
 	// default schedule is implied
@@ -577,6 +582,10 @@ func (cfg *Cfg) validateMaintenance() error {
 	}
 	if dm.Duration.Duration() > 24*time.Hour {
 		return fmt.Errorf("daily maintenance specified duration %s must be less than 24 hours", dm.Duration.Duration())
+	}
+
+	if _, err := time.LoadLocation(dm.TimeZone); err != nil {
+		return fmt.Errorf("daily maintenance specified unknown time zone %q: %w", dm.TimeZone, err)
 	}
 
 	return nil
