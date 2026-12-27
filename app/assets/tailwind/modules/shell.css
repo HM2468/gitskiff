@@ -249,7 +249,7 @@ html[data-theme="navy"] #gs-namespace-sidebar {
     themes, the theme's dark in navy, forest and charcoal. Its ink is the
     --app-flyout-menu-* tokens (tokens.css), and it carries the glass
     variables its selected row's tile reads (the dark rails retint them,
-    themes.css). The header's create and account menus open on the same ground
+    themes.css). The header's create menu opens on the same ground
     (.dropdown-on-rail, dropdown.css). */
 #gs-flyout-menu {
   --glass-top-edge: rgb(255 255 255 / 0.9);
