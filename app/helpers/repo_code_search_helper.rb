@@ -1,17 +1,13 @@
 # frozen_string_literal: true
 
 module RepoCodeSearchHelper
-  # A result line, escaped, with every occurrence of the query marked. A long
-  # line is cut to the part around its first occurrence.
-  def code_search_line(content, query, ignore_case:)
-    options = ignore_case ? Regexp::IGNORECASE : 0
-    pattern = Regexp.new(Regexp.escape(query.strip), options)
-    if content.length > 300
-      start = [ (content =~ pattern).to_i - 100, 0 ].max
-      content = "#{'…' if start.positive?}#{content[start, 300]}…"
-    end
-
-    parts = content.split(Regexp.new("(#{pattern.source})", options), -1)
-    safe_join(parts.each_with_index.map { |part, i| i.odd? ? tag.mark(part, class: 'bg-amber-200 text-gray-900') : part })
+  # One hunk of a result, drawn like the code view (blobs/show): the same
+  # highlighter and rows, numbered as in the file, the matched lines selected.
+  # line_url (number => href) is nil when the file cannot be opened.
+  def code_search_hunk(path, hunk, line_url:)
+    code = hunk.map { |line| line[:content] }.join("\n")
+    Gitskiff::Highlight.new(path, code, first_line: hunk.first[:number], line_url:,
+                                        selected_lines: hunk.filter_map { |line| line[:number] if line[:match] })
+                       .highlight(code, continue: false)
   end
 end

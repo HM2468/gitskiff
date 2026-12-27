@@ -313,6 +313,16 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) .co
 }
 .blob-code-view ::selection { background: var(--code-selection); }
 
+/* A code search result: the code view's card, at its own height in the page */
+.code-search-result > .code-view-header {
+  position: static;
+  border: 1px solid var(--code-border);
+  border-radius: 6px 6px 0 0;
+}
+/* It only scrolls sideways: the wheel goes on to the page */
+.code-search-result .blob-code-view { overscroll-behavior-y: auto; }
+.code-search-result .highlight + .highlight { border-top: 1px solid var(--code-border); }
+
 /* Rows grow to the longest line so hover / selection span the full width */
 .code-lines {
   display: grid;

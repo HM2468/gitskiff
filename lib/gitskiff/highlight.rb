@@ -15,8 +15,8 @@ module Gitskiff
 
     attr_reader :blob_name
 
-    def initialize(blob_name, blob_content, language: nil, line_numbers: true)
-      @formatter = Rouge::Formatters::GitskiffHTML.new(line_numbers:, wrap: false)
+    def initialize(blob_name, blob_content, language: nil, line_numbers: true, **formatter_options)
+      @formatter = Rouge::Formatters::GitskiffHTML.new(line_numbers:, wrap: false, **formatter_options)
       @language = language
       @blob_name = blob_name
       @blob_content = blob_content

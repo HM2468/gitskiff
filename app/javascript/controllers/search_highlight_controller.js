@@ -13,13 +13,14 @@ import { Controller } from "@hotwired/stimulus"
 // The code view's own #L anchor decides where the page scrolls.
 export default class extends Controller {
   static values = { terms: Array, joiners: Array, text: String, includeCode: Boolean,
-                    caseSensitive: Boolean, lineSelector: String }
+                    caseSensitive: Boolean, lineSelector: String,
+                    scroll: { type: Boolean, default: true } }
 
   connect() {
     const pattern = this.#pattern()
     if (!pattern) return
     const marks = this.#groups().flatMap((nodes) => this.#wrap(nodes, pattern))
-    if (this.lineSelectorValue && window.location.hash) return
+    if (!this.scrollValue || (this.lineSelectorValue && window.location.hash)) return
     marks[0]?.scrollIntoView({ block: "center" })
   }
 

@@ -12,6 +12,10 @@ module Rouge
       # Initialize with options.
       #
       #
+      # With line numbers, an excerpt of a file (the code search results) sets
+      # :first_line, :line_url (number => href of the number; the rows then
+      # carry no ids, a page shows many excerpts) and :selected_lines.
+      #
       # Content will be wrapped in a div with the given
       # `:css_class` unless `:wrap` is set to "false".
       def initialize(opts = {})
@@ -19,6 +23,9 @@ module Rouge
         @language = opts.fetch(:language, '')
         @line_numbers = opts.fetch(:line_numbers, false)
         @wrap = opts.fetch(:wrap, true)
+        @first_line = opts.fetch(:first_line, 1)
+        @line_url = opts[:line_url]
+        @selected_lines = opts.fetch(:selected_lines, [])
       end
 
       # @yield the html output.
@@ -64,16 +71,24 @@ module Rouge
 
         yield %(<div class="code-lines" style="--code-indent: #{indent_unit(leads)}">)
         rows.each_with_index do |(line, _lead, _blank), index|
-          number = index + 1
+          number = @first_line + index
           lead = leads[index]
           style = lead.positive? ? %( style="--lead: #{lead}") : ''
-          yield %(<div class="code-line" id="LC#{number}"#{style}>)
-          yield %(<a class="code-ln" id="L#{number}" href="#L#{number}" data-line="#{number}">#{number}</a>)
+          yield row_start(number, style)
           yield '<span class="code-lc">'
           line.each { |tok, val| yield span(tok, val.chomp) }
           yield '</span></div>'
         end
         yield '</div>'
+      end
+
+      # A row's opening tag and its line number
+      def row_start(number, style)
+        classes = @selected_lines.include?(number) ? 'code-line is-selected' : 'code-line'
+        row_id, link_id = %( id="LC#{number}"), %( id="L#{number}") unless @line_url
+        href = @line_url ? CGI.escapeHTML(@line_url.call(number)) : "#L#{number}"
+
+        %(<div class="#{classes}"#{row_id}#{style}><a class="code-ln"#{link_id} href="#{href}" data-line="#{number}">#{number}</a>)
       end
 
       TAB_SIZE = 4

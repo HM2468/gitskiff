@@ -30,8 +30,9 @@ class RepoCodeSearchIntegrationTest < IntegrationTests::TestCase
     search 'Needle <b>(a+)+'
     assert_response :success
     assert_select 'section header a', 'src/app.txt'
-    assert_select 'section mark', 'Needle <b>(a+)+'
-    assert_select 'section code b', false
+    assert_select 'section .code-line.is-selected .code-lc', 'Needle <b>(a+)+</b>'
+    assert_select 'section .code-lc b', false
+    assert_select '[data-controller=search-highlight][data-search-highlight-text-value=?]', 'Needle <b>(a+)+'
 
     # A pattern is only ever a string
     search 'f.rst'
@@ -49,7 +50,7 @@ class RepoCodeSearchIntegrationTest < IntegrationTests::TestCase
 
     search 'needle', case_sensitive: '0'
     assert_response :success
-    assert_select 'section mark', 'Needle'
+    assert_select 'section .code-line.is-selected .code-ln[data-line="2"]'
     assert_select 'input[type=checkbox][name=case_sensitive]:not([checked])'
   end
 
@@ -83,7 +84,7 @@ class RepoCodeSearchIntegrationTest < IntegrationTests::TestCase
 
     search 'haystack'
     assert_response :success
-    assert_select 'section mark', Repos::CodeSearchService::MAX_MATCHES
+    assert_select 'section .code-line.is-selected', Repos::CodeSearchService::MAX_MATCHES
     assert_includes response.body, I18n.t('repos.code_search.truncated')
   end
 

@@ -52,36 +52,34 @@
       <%= render 'shared/info_banner', message: t('repos.code_search.truncated'), full_width: true %>
     <% end %>
 
-    <%# A result opens the file on its line, the query marked there %>
+    <%# A result looks like the code view (blobs/show) and opens the file on
+        its line. search-highlight marks the query in the matched lines. %>
     <% @results[:files].each do |file| %>
-      <% open_at = ->(number) do
+      <% open_at = file[:blob_id] && ->(number) do
            repo_blob_path(params[:namespace], params[:repo_path], file[:blob_id], ref: @ref, path: file[:path],
                           q: @query.strip, case_sensitive: ('0' unless @case_sensitive), anchor: "L#{number}")
          end %>
       <% first_match = file[:hunks].flatten.find { |line| line[:match] } %>
-      <section class="overflow-hidden rounded-md border border-gray-200 bg-white">
-        <header class="list-header list-divider px-3 py-2 text-sm font-medium break-all">
-          <% if file[:blob_id] %>
-            <%= link_to file[:path], open_at.(first_match&.dig(:number) || 1), class: 'text-(--color-primary) hover:underline' %>
+      <section class="code-search-result code-theme">
+        <header class="code-view-header px-4 py-2 text-sm font-medium break-all">
+          <% if open_at %>
+            <%= link_to file[:path], open_at.(first_match&.dig(:number) || 1), class: 'code-view-strong hover:underline' %>
           <% else %>
-            <%= file[:path] %>
+            <span class="code-view-strong"><%= file[:path] %></span>
           <% end %>
         </header>
-        <div class="list-dividers overflow-x-auto font-mono text-code">
-          <% file[:hunks].each do |hunk| %>
-            <div class="py-1">
-              <% hunk.each do |line| %>
-                <div class="flex <%= 'bg-amber-50' if line[:match] %>">
-                  <% number_class = 'w-14 shrink-0 select-none pr-3 text-right text-gray-400' %>
-                  <% if file[:blob_id] %>
-                    <%= link_to line[:number], open_at.(line[:number]), class: "#{number_class} hover:text-(--color-primary) hover:underline" %>
-                  <% else %>
-                    <span class="<%= number_class %>"><%= line[:number] %></span>
-                  <% end %>
-                  <code class="whitespace-pre pr-3"><%= line[:match] ? code_search_line(line[:content], @query, ignore_case: !@case_sensitive) : line[:content].truncate(300) %></code>
-                </div>
-              <% end %>
-            </div>
+        <div class="code-view-content">
+          <%= tag.div class: 'blob-code-view', data: {
+                controller: 'search-highlight',
+                search_highlight_text_value: @query.strip,
+                search_highlight_case_sensitive_value: @case_sensitive,
+                search_highlight_include_code_value: true,
+                search_highlight_line_selector_value: '.code-line.is-selected .code-lc',
+                search_highlight_scroll_value: false
+              } do %>
+            <% file[:hunks].each do |hunk| %>
+              <div class="highlight"><%= code_search_hunk(file[:path], hunk, line_url: open_at) %></div>
+            <% end %>
           <% end %>
         </div>
       </section>
