@@ -32,13 +32,6 @@ service RepositoryService {
     };
   }
 
-  // ObjectFormat determines the object format that is being used by the repository.
-  rpc ObjectFormat(ObjectFormatRequest) returns (ObjectFormatResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
   // FetchRemote fetches references from a remote repository into the local
   // repository. The remote can be fetched via HTTP or SSH depending on the
   // request options provided.
@@ -116,30 +109,6 @@ service RepositoryService {
     };
   }
 
-  // CreateBundle creates a bundle from all refs
-  rpc CreateBundle(CreateBundleRequest) returns (stream CreateBundleResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
-  // CreateBundleFromRefList creates a bundle from a stream of ref patterns.
-  // When the bundle would be empty the FailedPrecondition error code is returned.
-  rpc CreateBundleFromRefList(stream CreateBundleFromRefListRequest) returns (stream CreateBundleFromRefListResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
-  // FetchBundle fetches references from a bundle into the local repository.
-  // refs will be mirrored to the target repository with the refspec
-  // "+refs/*:refs/*" and refs that do not exist in the bundle will be removed.
-  rpc FetchBundle(stream FetchBundleRequest) returns (FetchBundleResponse) {
-    option (op_type) = {
-      op: MUTATOR
-    };
-  }
-
   // CalculateChecksum returns a checksum of the repository by hashing its references. Refs
   // outside of well-known namespaces are not considered when computing the checksum.
   rpc CalculateChecksum(CalculateChecksumRequest) returns (CalculateChecksumResponse) {
@@ -167,24 +136,6 @@ service RepositoryService {
   // SearchFilesByName searches files in the repository based on its name and an
   // optional filter.
   rpc SearchFilesByName(SearchFilesByNameRequest) returns (stream SearchFilesByNameResponse) {
-    option (op_type) = {
-      op: ACCESSOR
-    };
-  }
-
-  // SetCustomHooks sets the git hooks for a repository. The hooks are sent in a
-  // tar archive containing a `custom_hooks` directory (i.e. the response from the
-  // GetCustomHooksResponse RPC. This directory will be extracted into the repository.
-  rpc SetCustomHooks(stream SetCustomHooksRequest) returns (SetCustomHooksResponse) {
-    option (op_type) = {
-      op: MUTATOR
-    };
-  }
-
-  // GetCustomHooks fetches the git hooks for a repository. The hooks are sent
-  // in a tar archive containing a `custom_hooks` directory. If no hooks are
-  // present in the repository, the response will have no data.
-  rpc GetCustomHooks(GetCustomHooksRequest) returns (stream GetCustomHooksResponse) {
     option (op_type) = {
       op: ACCESSOR
     };
@@ -306,34 +257,6 @@ message GarbageCollectRequest {
 }
 
 message GarbageCollectResponse {}
-
-// ObjectFormatRequest is a request for the ObjectFormat RPC.
-message ObjectFormatRequest {
-  // repository is the repository for which to determine the object format.
-  Repository repository = 1 [(target_repository)=true];
-}
-
-// ObjectFormatResponse is a response for the ObjectFormat RPC.
-message ObjectFormatResponse {
-  // format is the object format that the repository uses.
-  ObjectFormat format = 1;
-}
-
-// FetchBundleRequest is a request for the FetchBundle RPC.
-message FetchBundleRequest {
-  // repository into which the reference shall be fetched.
-  Repository repository = 1 [(target_repository)=true];
-
-  // data is the bundle file stream.
-  bytes data = 2;
-
-  // update_head will update HEAD if there is a HEAD reference listed in the bundle
-  bool update_head = 3;
-}
-
-// FetchBundleResponse is a response for the FetchBundle RPC.
-message FetchBundleResponse {
-}
 
 // FetchRemoteRequest is a request for the FetchRemote RPC.
 message FetchRemoteRequest {
@@ -606,62 +529,6 @@ message CreateRepositoryFromURLRequest {
 
 // CreateRepositoryFromURLResponse is a response for the CreateRepositoryFromURL RPC.
 message CreateRepositoryFromURLResponse {
-}
-
-// CreateBundleRequest is a request for the CreateBundle RPC.
-message CreateBundleRequest {
-  // repository is the repository to create a bundle from. The storage_name and
-  // relative_path attributes must be provided.
-  Repository repository = 1 [(target_repository)=true];
-}
-
-// CreateBundleResponse is a response for the CreateBundle RPC.
-message CreateBundleResponse {
-  // data contains the content of the created bundle.
-  bytes data = 1;
-}
-
-// CreateBundleFromRefListRequest is a request for the CreateBundleFromRefList RPC.
-message CreateBundleFromRefListRequest {
-  // repository is the repository that the bundle is created from.
-  Repository repository = 1 [(target_repository)=true];
-
-  // patterns contains all patterns which shall be bundled. Patterns should be
-  // in the format accepted by git-rev-list(1). Patterns which don't match any
-  // reference will be silently ignored.
-  repeated bytes patterns = 2;
-}
-
-// CreateBundleFromRefListResponse is a response for the CreateBundleFromRefList RPC.
-message CreateBundleFromRefListResponse {
-  // data contains the content of the created bundle.
-  bytes data = 1;
-}
-
-// SetCustomHooksRequest is a request for the SetCustomHooks RPC.
-message SetCustomHooksRequest {
-  // repository is the repo to set the custom hooks in. The storage_name and relative_path
-  // attributes must be provided. The repository can be omitted in subsequent requests.
-  Repository repository = 1 [(target_repository)=true];
-  // data is a tarball containing a `custom_hooks` directory.
-  bytes data = 2;
-}
-
-// SetCustomHooksResponse is a response for the SetCustomHooks RPC.
-message SetCustomHooksResponse {
-}
-
-// GetCustomHooksRequest is a request for the GetCustomHooks RPC.
-message GetCustomHooksRequest {
-  // repository is the repo to retrieve custom hooks from. The storage_name and relative_path
-  // attributes must be provided.
-  Repository repository = 1 [(target_repository)=true];
-}
-
-// GetCustomHooksResponse is a response for the GetCustomHooks RPC.
-message GetCustomHooksResponse {
-  // data is the tarball containing the `custom_hooks` directory.
-  bytes data = 1;
 }
 
 // CalculateChecksumRequest is a request for the CalculateChecksum RPC.

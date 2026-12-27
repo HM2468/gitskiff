@@ -124,15 +124,6 @@ module GitalyClient
       end
     end
 
-    def create_bundle(save_path)
-      gitaly_fetch_stream_to_file(
-        save_path,
-        :create_bundle,
-        Gitaly::CreateBundleRequest,
-        GitalyClient.long_timeout
-      )
-    end
-
     def write_ref(ref_path, ref, old_ref)
       request = Gitaly::WriteRefRequest.new(
         repository: @gitaly_repo,
@@ -275,18 +266,6 @@ module GitalyClient
       end
 
       matches
-    end
-
-    def gitaly_fetch_stream_to_file(save_path, rpc_name, request_class, timeout)
-      request = request_class.new(repository: @gitaly_repo)
-      response = GitalyClient.call(
-        @storage,
-        :repository_service,
-        rpc_name,
-        request,
-        timeout:
-      )
-      write_stream_to_file(response, save_path)
     end
 
     def write_stream_to_file(response, save_path)

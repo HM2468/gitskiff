@@ -81,10 +81,8 @@ func TestNewProtoRegistry(t *testing.T) {
 		},
 		"RepositoryService": {
 			"CalculateChecksum":       OpAccessor,
-			"CreateBundle":            OpAccessor,
 			"CreateRepository":        OpMutator,
 			"CreateRepositoryFromURL": OpMutator,
-			"FetchBundle":             OpMutator,
 			"FetchRemote":             OpMutator,
 			"FetchSourceBranch":       OpMutator,
 			"FindMergeBase":           OpAccessor,

@@ -22,8 +22,6 @@ module Gitaly
       # repositoryInfo RPC.
       rpc :RepositorySize, ::Gitaly::RepositorySizeRequest, ::Gitaly::RepositorySizeResponse
       rpc :GarbageCollect, ::Gitaly::GarbageCollectRequest, ::Gitaly::GarbageCollectResponse
-      # ObjectFormat determines the object format that is being used by the repository.
-      rpc :ObjectFormat, ::Gitaly::ObjectFormatRequest, ::Gitaly::ObjectFormatResponse
       # FetchRemote fetches references from a remote repository into the local
       # repository. The remote can be fetched via HTTP or SSH depending on the
       # request options provided.
@@ -51,15 +49,6 @@ module Gitaly
       # CreateRepositoryFromURL creates a new repo and seeds it with the contents of an existing Git repo
       # reachable at the provided URL.
       rpc :CreateRepositoryFromURL, ::Gitaly::CreateRepositoryFromURLRequest, ::Gitaly::CreateRepositoryFromURLResponse
-      # CreateBundle creates a bundle from all refs
-      rpc :CreateBundle, ::Gitaly::CreateBundleRequest, stream(::Gitaly::CreateBundleResponse)
-      # CreateBundleFromRefList creates a bundle from a stream of ref patterns.
-      # When the bundle would be empty the FailedPrecondition error code is returned.
-      rpc :CreateBundleFromRefList, stream(::Gitaly::CreateBundleFromRefListRequest), stream(::Gitaly::CreateBundleFromRefListResponse)
-      # FetchBundle fetches references from a bundle into the local repository.
-      # refs will be mirrored to the target repository with the refspec
-      # "+refs/*:refs/*" and refs that do not exist in the bundle will be removed.
-      rpc :FetchBundle, stream(::Gitaly::FetchBundleRequest), ::Gitaly::FetchBundleResponse
       # CalculateChecksum returns a checksum of the repository by hashing its references. Refs
       # outside of well-known namespaces are not considered when computing the checksum.
       rpc :CalculateChecksum, ::Gitaly::CalculateChecksumRequest, ::Gitaly::CalculateChecksumResponse
@@ -72,14 +61,6 @@ module Gitaly
       # SearchFilesByName searches files in the repository based on its name and an
       # optional filter.
       rpc :SearchFilesByName, ::Gitaly::SearchFilesByNameRequest, stream(::Gitaly::SearchFilesByNameResponse)
-      # SetCustomHooks sets the git hooks for a repository. The hooks are sent in a
-      # tar archive containing a `custom_hooks` directory (i.e. the response from the
-      # GetCustomHooksResponse RPC. This directory will be extracted into the repository.
-      rpc :SetCustomHooks, stream(::Gitaly::SetCustomHooksRequest), ::Gitaly::SetCustomHooksResponse
-      # GetCustomHooks fetches the git hooks for a repository. The hooks are sent
-      # in a tar archive containing a `custom_hooks` directory. If no hooks are
-      # present in the repository, the response will have no data.
-      rpc :GetCustomHooks, ::Gitaly::GetCustomHooksRequest, stream(::Gitaly::GetCustomHooksResponse)
       # RemoveRepository will move the repository to `+gitaly/tmp/<relative_path>_removed` and
       # eventually remove it. This ensures that even on networked filesystems the
       # data is actually removed even if there's someone still handling the data.

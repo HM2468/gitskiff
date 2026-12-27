@@ -45,11 +45,6 @@ module Gitaly
       # FindBranch finds a branch by its unqualified name (like "master") and
       # returns the commit it currently points to.
       rpc :FindBranch, ::Gitaly::FindBranchRequest, ::Gitaly::FindBranchResponse
-      # UpdateReferences atomically updates a set of references to a new state. This RPC allows creating
-      # new references, deleting old references and updating existing references in a raceless way.
-      #
-      # Updating symbolic references with this RPC is not allowed.
-      rpc :UpdateReferences, stream(::Gitaly::UpdateReferencesRequest), ::Gitaly::UpdateReferencesResponse
       # DeleteRefs deletes the specified references from its repository. Attempting to delete an
       # non-existent reference does not result in an error. It is recommended to instead use the
       # UpdateReferences RPC because it can delete references in a raceless manner via the expected old

@@ -291,7 +291,7 @@ func TestStreamingNoAuth(t *testing.T) {
 	ctx := testhelper.Context(t)
 
 	client := gitalypb.NewRepositoryServiceClient(conn)
-	stream, err := client.GetCustomHooks(ctx, &gitalypb.GetCustomHooksRequest{
+	stream, err := client.GetArchive(ctx, &gitalypb.GetArchiveRequest{
 		Repository: &gitalypb.Repository{
 			StorageName:  cfg.Storages[0].Name,
 			RelativePath: "new/project/path",

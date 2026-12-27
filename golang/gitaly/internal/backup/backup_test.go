@@ -44,17 +44,6 @@ func TestManager_Create(t *testing.T) {
 		setup func(t testing.TB, sink backup.Sink, locator backup.Locator) *backup.Manager
 	}{
 		{
-			desc: "RPC manager",
-			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator) *backup.Manager {
-				pool := client.NewPool()
-				tb.Cleanup(func() {
-					testhelper.MustClose(tb, pool)
-				})
-
-				return backup.NewManager(sink, testhelper.SharedLogger(t), locator, pool)
-			},
-		},
-		{
 			desc: "Local manager",
 			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator) *backup.Manager {
 				storageLocator := config.NewLocator(cfg)
@@ -279,17 +268,6 @@ func TestManager_Create_incremental(t *testing.T) {
 		setup func(t testing.TB, sink backup.Sink, locator backup.Locator) *backup.Manager
 	}{
 		{
-			desc: "RPC manager",
-			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator) *backup.Manager {
-				pool := client.NewPool()
-				tb.Cleanup(func() {
-					testhelper.MustClose(tb, pool)
-				})
-
-				return backup.NewManager(sink, testhelper.SharedLogger(t), locator, pool)
-			},
-		},
-		{
 			desc: "Local manager",
 			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator) *backup.Manager {
 				storageLocator := config.NewLocator(cfg)
@@ -416,17 +394,6 @@ func TestManager_Restore_latest(t *testing.T) {
 		desc  string
 		setup func(t testing.TB, sink backup.Sink, locator backup.Locator, logger log.Logger) *backup.Manager
 	}{
-		{
-			desc: "RPC manager",
-			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator, logger log.Logger) *backup.Manager {
-				pool := client.NewPool()
-				tb.Cleanup(func() {
-					testhelper.MustClose(tb, pool)
-				})
-
-				return backup.NewManager(sink, logger, locator, pool)
-			},
-		},
 		{
 			desc: "Local manager",
 			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator, logger log.Logger) *backup.Manager {
@@ -802,17 +769,6 @@ func TestManager_Restore_specific(t *testing.T) {
 		setup func(t testing.TB, sink backup.Sink, locator backup.Locator, logger log.Logger) *backup.Manager
 	}{
 		{
-			desc: "RPC manager",
-			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator, logger log.Logger) *backup.Manager {
-				pool := client.NewPool()
-				tb.Cleanup(func() {
-					testhelper.MustClose(tb, pool)
-				})
-
-				return backup.NewManager(sink, logger, locator, pool)
-			},
-		},
-		{
 			desc: "Local manager",
 			setup: func(tb testing.TB, sink backup.Sink, locator backup.Locator, logger log.Logger) *backup.Manager {
 				storageLocator := config.NewLocator(cfg)
@@ -1084,44 +1040,6 @@ custom_hooks_path = 'custom_hooks.tar'
 			}
 		})
 	}
-}
-
-func TestManager_CreateRestore_contextServerInfo(t *testing.T) {
-	t.Parallel()
-
-	cfg := testcfg.Build(t)
-	testcfg.BuildGitalyHooks(t, cfg)
-	cfg.SocketPath = testserver.RunGitalyServer(t, cfg, setup.RegisterAll)
-
-	ctx := testhelper.Context(t)
-
-	repo, repoPath := gittest.CreateRepository(t, ctx, cfg)
-	commitID := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("main"))
-	gittest.WriteTag(t, cfg, repoPath, "v1.0.0", commitID.Revision())
-
-	backupRoot := testhelper.TempDir(t)
-
-	pool := client.NewPool()
-	defer testhelper.MustClose(t, pool)
-
-	sink, err := backup.ResolveSink(ctx, backupRoot)
-	require.NoError(t, err)
-	defer testhelper.MustClose(t, sink)
-
-	locator, err := backup.ResolveLocator("manifest", sink)
-	require.NoError(t, err)
-
-	fsBackup := backup.NewManager(sink, testhelper.SharedLogger(t), locator, pool)
-
-	ctx = testhelper.MergeIncomingMetadata(ctx, testcfg.GitalyServersMetadataFromCfg(t, cfg))
-
-	require.NoError(t, fsBackup.Create(ctx, &backup.CreateRequest{
-		Repository: repo,
-		BackupID:   "abc123",
-	}))
-	require.NoError(t, fsBackup.Restore(ctx, &backup.RestoreRequest{
-		Repository: repo,
-	}))
 }
 
 func TestResolveLocator(t *testing.T) {

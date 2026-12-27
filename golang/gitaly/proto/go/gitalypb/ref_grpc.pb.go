@@ -26,7 +26,6 @@ const (
 	RefService_FindAllRemoteBranches_FullMethodName           = "/gitaly.RefService/FindAllRemoteBranches"
 	RefService_RefExists_FullMethodName                       = "/gitaly.RefService/RefExists"
 	RefService_FindBranch_FullMethodName                      = "/gitaly.RefService/FindBranch"
-	RefService_UpdateReferences_FullMethodName                = "/gitaly.RefService/UpdateReferences"
 	RefService_DeleteRefs_FullMethodName                      = "/gitaly.RefService/DeleteRefs"
 	RefService_ListBranchNamesContainingCommit_FullMethodName = "/gitaly.RefService/ListBranchNamesContainingCommit"
 	RefService_ListTagNamesContainingCommit_FullMethodName    = "/gitaly.RefService/ListTagNamesContainingCommit"
@@ -69,11 +68,6 @@ type RefServiceClient interface {
 	// FindBranch finds a branch by its unqualified name (like "master") and
 	// returns the commit it currently points to.
 	FindBranch(ctx context.Context, in *FindBranchRequest, opts ...grpc.CallOption) (*FindBranchResponse, error)
-	// UpdateReferences atomically updates a set of references to a new state. This RPC allows creating
-	// new references, deleting old references and updating existing references in a raceless way.
-	//
-	// Updating symbolic references with this RPC is not allowed.
-	UpdateReferences(ctx context.Context, opts ...grpc.CallOption) (RefService_UpdateReferencesClient, error)
 	// DeleteRefs deletes the specified references from its repository. Attempting to delete an
 	// non-existent reference does not result in an error. It is recommended to instead use the
 	// UpdateReferences RPC because it can delete references in a raceless manner via the expected old
@@ -264,40 +258,6 @@ func (c *refServiceClient) FindBranch(ctx context.Context, in *FindBranchRequest
 	return out, nil
 }
 
-func (c *refServiceClient) UpdateReferences(ctx context.Context, opts ...grpc.CallOption) (RefService_UpdateReferencesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[4], RefService_UpdateReferences_FullMethodName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &refServiceUpdateReferencesClient{stream}
-	return x, nil
-}
-
-type RefService_UpdateReferencesClient interface {
-	Send(*UpdateReferencesRequest) error
-	CloseAndRecv() (*UpdateReferencesResponse, error)
-	grpc.ClientStream
-}
-
-type refServiceUpdateReferencesClient struct {
-	grpc.ClientStream
-}
-
-func (x *refServiceUpdateReferencesClient) Send(m *UpdateReferencesRequest) error {
-	return x.ClientStream.SendMsg(m)
-}
-
-func (x *refServiceUpdateReferencesClient) CloseAndRecv() (*UpdateReferencesResponse, error) {
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	m := new(UpdateReferencesResponse)
-	if err := x.ClientStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
 func (c *refServiceClient) DeleteRefs(ctx context.Context, in *DeleteRefsRequest, opts ...grpc.CallOption) (*DeleteRefsResponse, error) {
 	out := new(DeleteRefsResponse)
 	err := c.cc.Invoke(ctx, RefService_DeleteRefs_FullMethodName, in, out, opts...)
@@ -308,7 +268,7 @@ func (c *refServiceClient) DeleteRefs(ctx context.Context, in *DeleteRefsRequest
 }
 
 func (c *refServiceClient) ListBranchNamesContainingCommit(ctx context.Context, in *ListBranchNamesContainingCommitRequest, opts ...grpc.CallOption) (RefService_ListBranchNamesContainingCommitClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[5], RefService_ListBranchNamesContainingCommit_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[4], RefService_ListBranchNamesContainingCommit_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -340,7 +300,7 @@ func (x *refServiceListBranchNamesContainingCommitClient) Recv() (*ListBranchNam
 }
 
 func (c *refServiceClient) ListTagNamesContainingCommit(ctx context.Context, in *ListTagNamesContainingCommitRequest, opts ...grpc.CallOption) (RefService_ListTagNamesContainingCommitClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[6], RefService_ListTagNamesContainingCommit_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[5], RefService_ListTagNamesContainingCommit_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -372,7 +332,7 @@ func (x *refServiceListTagNamesContainingCommitClient) Recv() (*ListTagNamesCont
 }
 
 func (c *refServiceClient) GetTagSignatures(ctx context.Context, in *GetTagSignaturesRequest, opts ...grpc.CallOption) (RefService_GetTagSignaturesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[7], RefService_GetTagSignatures_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[6], RefService_GetTagSignatures_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -404,7 +364,7 @@ func (x *refServiceGetTagSignaturesClient) Recv() (*GetTagSignaturesResponse, er
 }
 
 func (c *refServiceClient) GetTagMessages(ctx context.Context, in *GetTagMessagesRequest, opts ...grpc.CallOption) (RefService_GetTagMessagesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[8], RefService_GetTagMessages_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[7], RefService_GetTagMessages_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -436,7 +396,7 @@ func (x *refServiceGetTagMessagesClient) Recv() (*GetTagMessagesResponse, error)
 }
 
 func (c *refServiceClient) ListRefs(ctx context.Context, in *ListRefsRequest, opts ...grpc.CallOption) (RefService_ListRefsClient, error) {
-	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[9], RefService_ListRefs_FullMethodName, opts...)
+	stream, err := c.cc.NewStream(ctx, &RefService_ServiceDesc.Streams[8], RefService_ListRefs_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -501,11 +461,6 @@ type RefServiceServer interface {
 	// FindBranch finds a branch by its unqualified name (like "master") and
 	// returns the commit it currently points to.
 	FindBranch(context.Context, *FindBranchRequest) (*FindBranchResponse, error)
-	// UpdateReferences atomically updates a set of references to a new state. This RPC allows creating
-	// new references, deleting old references and updating existing references in a raceless way.
-	//
-	// Updating symbolic references with this RPC is not allowed.
-	UpdateReferences(RefService_UpdateReferencesServer) error
 	// DeleteRefs deletes the specified references from its repository. Attempting to delete an
 	// non-existent reference does not result in an error. It is recommended to instead use the
 	// UpdateReferences RPC because it can delete references in a raceless manner via the expected old
@@ -558,9 +513,6 @@ func (UnimplementedRefServiceServer) RefExists(context.Context, *RefExistsReques
 }
 func (UnimplementedRefServiceServer) FindBranch(context.Context, *FindBranchRequest) (*FindBranchResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FindBranch not implemented")
-}
-func (UnimplementedRefServiceServer) UpdateReferences(RefService_UpdateReferencesServer) error {
-	return status.Errorf(codes.Unimplemented, "method UpdateReferences not implemented")
 }
 func (UnimplementedRefServiceServer) DeleteRefs(context.Context, *DeleteRefsRequest) (*DeleteRefsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteRefs not implemented")
@@ -731,32 +683,6 @@ func _RefService_FindBranch_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
-func _RefService_UpdateReferences_Handler(srv interface{}, stream grpc.ServerStream) error {
-	return srv.(RefServiceServer).UpdateReferences(&refServiceUpdateReferencesServer{stream})
-}
-
-type RefService_UpdateReferencesServer interface {
-	SendAndClose(*UpdateReferencesResponse) error
-	Recv() (*UpdateReferencesRequest, error)
-	grpc.ServerStream
-}
-
-type refServiceUpdateReferencesServer struct {
-	grpc.ServerStream
-}
-
-func (x *refServiceUpdateReferencesServer) SendAndClose(m *UpdateReferencesResponse) error {
-	return x.ServerStream.SendMsg(m)
-}
-
-func (x *refServiceUpdateReferencesServer) Recv() (*UpdateReferencesRequest, error) {
-	m := new(UpdateReferencesRequest)
-	if err := x.ServerStream.RecvMsg(m); err != nil {
-		return nil, err
-	}
-	return m, nil
-}
-
 func _RefService_DeleteRefs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteRefsRequest)
 	if err := dec(in); err != nil {
@@ -924,11 +850,6 @@ var RefService_ServiceDesc = grpc.ServiceDesc{
 			StreamName:    "FindAllRemoteBranches",
 			Handler:       _RefService_FindAllRemoteBranches_Handler,
 			ServerStreams: true,
-		},
-		{
-			StreamName:    "UpdateReferences",
-			Handler:       _RefService_UpdateReferences_Handler,
-			ClientStreams: true,
 		},
 		{
 			StreamName:    "ListBranchNamesContainingCommit",

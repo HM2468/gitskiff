@@ -861,14 +861,6 @@ module GitObject
       end
     end
 
-    def bundle_to_disk(save_path)
-      wrapped_gitaly_errors do
-        gitaly_repository_client.create_bundle(save_path)
-      end
-
-      true
-    end
-
     # rubocop:disable Metrics/ParameterLists
     def multi_action(
       user, ref_name:, message:, actions:,

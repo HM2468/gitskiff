@@ -76,16 +76,6 @@ service RefService {
     };
   }
 
-  // UpdateReferences atomically updates a set of references to a new state. This RPC allows creating
-  // new references, deleting old references and updating existing references in a raceless way.
-  //
-  // Updating symbolic references with this RPC is not allowed.
-  rpc UpdateReferences(stream UpdateReferencesRequest) returns (UpdateReferencesResponse) {
-    option (op_type) = {
-      op: MUTATOR
-    };
-  }
-
   // DeleteRefs deletes the specified references from its repository. Attempting to delete an
   // non-existent reference does not result in an error. It is recommended to instead use the
   // UpdateReferences RPC because it can delete references in a raceless manner via the expected old
@@ -321,36 +311,6 @@ message FindBranchRequest {
 message FindBranchResponse {
   // branch is the found branch.
   Branch branch = 1;
-}
-
-// UpdateReferencesRequest is a request for the UpdateReferences RPC.
-message UpdateReferencesRequest {
-  // Update represents a reference update.
-  message Update {
-    // reference is the fully-qualified reference name that should be updated.
-    bytes reference = 1;
-
-    // old_object_id is the object ID the reference should be pointing to in order to be updated.
-    // This has the intent to avoid time-of-check-time-of-use-style races when the object ID
-    // has changed.
-    //
-    // If empty, the reference will be force-updated without any such checks. If set to the
-    // all-zeroes object ID, this will verify that the branch did not exist previously.
-    bytes old_object_id = 2;
-
-    // new_object_id is the object ID the reference should be updated to. If set to the all-zeroes
-    // object ID the branch will be deleted.
-    bytes new_object_id = 3;
-  };
-
-  // repository is the repository where references shall be updated in.
-  Repository repository = 1 [(target_repository)=true];
-  // updates is the set of reference updates that shall be performed.
-  repeated Update updates = 2;
-}
-
-// UpdateReferencesResponse is a response for the UpdateReferences RPC.
-message UpdateReferencesResponse {
 }
 
 // UpdateReferencesError is returned when UpdateReferences fails to update references in some specific well-defined

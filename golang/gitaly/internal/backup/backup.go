@@ -20,7 +20,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
-	"gitskiff.dev/gitaly/v15/internal/grpc/client"
 	"gitskiff.dev/gitaly/v15/internal/log"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc/codes"
@@ -191,27 +190,6 @@ type Manager struct {
 	// repositoryFactory returns an abstraction over git repositories in order
 	// to create and restore backups.
 	repositoryFactory func(ctx context.Context, repo *gitalypb.Repository, server storage.ServerInfo) (Repository, error)
-}
-
-// NewManager creates and returns initialized *Manager instance.
-func NewManager(sink Sink, logger log.Logger, locator Locator, pool *client.Pool) *Manager {
-	return &Manager{
-		sink:    sink,
-		locator: locator,
-		repositoryFactory: func(ctx context.Context, repo *gitalypb.Repository, server storage.ServerInfo) (Repository, error) {
-			if err := setContextServerInfo(ctx, &server, repo.GetStorageName()); err != nil {
-				return nil, err
-			}
-
-			conn, err := pool.Dial(ctx, server.Address, server.Token)
-			if err != nil {
-				return nil, err
-			}
-
-			return NewRemoteRepository(repo, conn), nil
-		},
-		logger: logger,
-	}
 }
 
 // NewManagerLocal creates and returns a *Manager instance for operating on local repositories.
