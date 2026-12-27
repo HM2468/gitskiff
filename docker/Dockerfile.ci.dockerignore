@@ -2,5 +2,4 @@
 *
 !Gemfile
 !Gemfile.lock
-!vendor/gems/gitaly
 **/.DS_Store

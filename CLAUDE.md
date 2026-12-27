@@ -17,7 +17,7 @@ Git hosting platform, independently developed by its author, providing repositor
 | Framework | Rails **8.1.4.1** |
 | Database | PostgreSQL 18 |
 | Cache / Queue | Redis + Sidekiq + sidekiq-cron |
-| Git backend | Gitaly (vendored at `vendor/gems/gitaly`, gRPC) |
+| Git backend | Gitaly (gRPC; generated Ruby stubs in `lib/gitaly_proto/`) |
 | Auth | Devise + Doorkeeper (OAuth2) + Pundit |
 | Serialization | Alba 3.x |
 | Frontend | Rails Views + Turbo + Stimulus + Tailwind CSS (Propshaft) |

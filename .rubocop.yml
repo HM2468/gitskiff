@@ -4,6 +4,15 @@ inherit_gem:
 
 # Your own specialized rules go here
 
+# Keep the default exclusions (vendor/ and the like) and add the generated stubs
+inherit_mode:
+  merge:
+    - Exclude
+
+AllCops:
+  Exclude:
+    - lib/gitaly_proto/**/*
+
 Style/HashSyntax:
   EnforcedShorthandSyntax: always
 

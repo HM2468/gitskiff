@@ -31,7 +31,6 @@ RUN apt-get update && \
 
 WORKDIR /home/git/gitskiff
 COPY Gemfile Gemfile.lock ./
-COPY vendor/gems/gitaly vendor/gems/gitaly
 
 # Production gems plus the :assets group (tailwindcss-rails), which only the
 # asset build below needs

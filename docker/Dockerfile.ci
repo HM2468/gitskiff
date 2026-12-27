@@ -87,7 +87,6 @@ WORKDIR /home/jenkins
 # Warm gem cache from the current lockfile; pipelines still run
 # `bundle install`, which then only fetches what changed since this build
 COPY --chown=jenkins:jenkins Gemfile Gemfile.lock /tmp/gems/
-COPY --chown=jenkins:jenkins vendor/gems/gitaly /tmp/gems/vendor/gems/gitaly
 RUN cd /tmp/gems && \
     bundle install && \
     rm -rf "${BUNDLE_PATH}"/ruby/*/cache /tmp/gems
