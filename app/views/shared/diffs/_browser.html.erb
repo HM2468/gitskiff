@@ -77,14 +77,14 @@
     <span class="text-gray-300">·</span>
     <% if show_commits %>
       <button id="compare-stat-commits" onclick="compareTabSwitch('commits')"
-              class="flex items-center gap-1.5 px-1.5 py-0.5 rounded border-b-2 tab-active hover:text-gray-700 hover:bg-gray-100 transition-colors">
+              class="flex items-center gap-1.5 px-1.5 py-0.5 rounded border-b-2 tab-active transition-colors">
         <%= remix_icon(:commit, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
         <%= t('repos.compare.commits_heading', count: total_commits) %>
       </button>
       <span class="text-gray-300">·</span>
     <% end %>
     <button id="compare-stat-files" onclick="compareTabSwitch('files')"
-            class="flex items-center gap-1.5 px-1.5 py-0.5 rounded border-b-2 <%= show_commits ? 'tab-inactive' : 'tab-active' %> hover:text-gray-700 hover:bg-gray-100 transition-colors">
+            class="flex items-center gap-1.5 px-1.5 py-0.5 rounded border-b-2 <%= show_commits ? 'tab-inactive' : 'tab-active' %> transition-colors">
       <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
       <%= t('repos.compare.files_changed', count: total_diff_files) %>
     </button>

@@ -69,20 +69,20 @@
       <span class="text-xs bg-gray-100 rounded-full px-1.5" id="pr-conversation-count"><%= @pull_request.comment_count %></span>
     </button>
     <button onclick="prTabSwitch('commits')" id="pr-tab-commits"
-            class="<%= tab_base %> tab-inactive hover:text-gray-700">
+            class="<%= tab_base %> tab-inactive">
       <%= remix_icon(:commit, extra_class: 'text-base') %>
       <%= t('repos.pull_requests.show.tabs.commits') %>
       <span class="text-xs bg-gray-100 rounded-full px-1.5"><%= @total_commits %></span>
     </button>
     <button onclick="prTabSwitch('files')" id="pr-tab-files"
-            class="<%= tab_base %> tab-inactive hover:text-gray-700">
+            class="<%= tab_base %> tab-inactive">
       <%= remix_icon(:file_diff, extra_class: 'text-base') %>
       <%= t('repos.pull_requests.show.tabs.files') %>
       <span class="text-xs bg-gray-100 rounded-full px-1.5"><%= @total_diff_files %></span>
     </button>
     <% if @cicd_visible %>
       <button onclick="prTabSwitch('checks')" id="pr-tab-checks"
-              class="<%= tab_base %> tab-inactive hover:text-gray-700">
+              class="<%= tab_base %> tab-inactive">
         <%= remix_icon(:cicd) %>
         <%= t('cicd.checks') %>
       </button>

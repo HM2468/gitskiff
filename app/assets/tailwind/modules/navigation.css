@@ -97,9 +97,8 @@
   .code-page-tab:hover {
     @apply text-gray-900;
   }
-  /* Mixed from the theme's selected ink, so it shows on any bar ground */
   .code-page-tab:hover::before {
-    background-color: color-mix(in srgb, var(--app-header-selected-fg) 9%, transparent);
+    background-color: var(--tab-hover-bg);
   }
   /* With a :hover rule, so the accent survives a hovered open tab */
   .code-page-tab-active,
@@ -118,6 +117,21 @@
   .code-page-tab:focus-visible::before {
     outline: 2px solid var(--btn-focus-ring);
     outline-offset: -2px;
+  }
+}
+
+/*  Tab hover — one look for every tab in the app: the ground darkens
+    (--tab-hover-bg) and no underline is drawn; an underline marks the open
+    tab only. .code-page-tab and .repo-ref-link (repo.css) draw it on their
+    own shapes; the underline tabs (.tab-active / .tab-inactive) get it here. */
+@layer components {
+  .tab-active,
+  .tab-inactive {
+    @apply rounded-t-md;
+  }
+  .tab-inactive:not(.tab-active):hover {
+    @apply text-gray-900;
+    background-color: var(--tab-hover-bg);
   }
 }
 

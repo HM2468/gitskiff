@@ -11,13 +11,13 @@
    ] %>
 <div class="rounded-lg border <%= themed ? 'list-surface border-(--app-panel-border)' : 'border-gray-200 bg-white' %>" data-controller="tabs" data-tabs-active-value="activities">
   <div class="border-b px-5 <%= themed ? 'list-header rounded-[inherit] rounded-b-none border-(--app-list-divider)' : 'border-gray-200' %>">
-    <nav class="-mb-px flex flex-wrap gap-x-6" aria-label="<%= t('discussions.tabs.label') %>">
+    <nav class="-mb-px flex flex-wrap gap-x-2" aria-label="<%= t('discussions.tabs.label') %>">
       <% tabs.each do |tab, label, count| %>
         <button type="button"
                 data-tabs-target="tab"
                 data-tab="<%= tab %>"
                 data-action="tabs#switch"
-                class="tab-inactive border-b-2 px-1 py-3 text-sm font-medium transition-colors hover:border-gray-300 hover:text-gray-700 <%= 'tab-active' if tab == 'activities' %>">
+                class="tab-inactive border-b-2 px-3 py-3 text-sm font-medium transition-colors <%= 'tab-active' if tab == 'activities' %>">
           <%= label %>
           <% unless count.nil? %>
             <span id="discussion_<%= tab %>_count" class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500"><%= count %></span>

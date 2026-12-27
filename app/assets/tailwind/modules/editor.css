@@ -16,7 +16,7 @@
   }
   .markdown-editor-tab {
     @apply rounded-md px-3 py-1.5 text-sm font-medium text-(--app-header-control-fg)
-           transition-colors hover:text-(--app-header-fg) focus-visible:ring-2
+           transition-colors hover:bg-(--tab-hover-bg) hover:text-(--app-header-fg) focus-visible:ring-2
            focus-visible:ring-(--input-focus-ring);
   }
   .code-editor-tab.tab-active {

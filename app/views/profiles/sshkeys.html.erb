@@ -11,7 +11,7 @@
   </div>
 
   <div class="border-b border-gray-200">
-    <nav class="-mb-px flex gap-6" aria-label="<%= t('profiles.sshkeys.tabs_label') %>">
+    <nav class="-mb-px flex gap-2" aria-label="<%= t('profiles.sshkeys.tabs_label') %>">
       <% [
         [ 'ssh', t('profiles.sshkeys.ssh_tab'), @keys.size ],
         [ 'gpg', t('profiles.sshkeys.gpg_tab'), @gpg_keys.size ],
@@ -21,7 +21,7 @@
                 data-tabs-target="tab"
                 data-tab="<%= tab %>"
                 data-action="tabs#switch"
-                class="border-b-2 px-1 py-3 text-sm font-medium transition-colors <%= active ? 'tab-active' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' %>">
+                class="border-b-2 px-3 py-3 text-sm font-medium transition-colors <%= active ? 'tab-active' : 'tab-inactive' %>">
           <%= label %>
           <span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500"><%= count %></span>
         </button>
