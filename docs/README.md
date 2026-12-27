@@ -102,6 +102,8 @@ comments. The design decisions live in the documents above.
 
 - [Gitaly and the git CLI](gitaly_git_cli.md) — why Gitaly shells out to
   the git CLI instead of linking libgit2.
+- [Reserved Gitaly RPCs](gitaly_reserved_rpcs.md) — the RPCs no feature reaches
+  yet and that are kept on purpose.
 - [Repository storage availability](repository_ha.md) — why Gitskiff protects
   one Gitaly node with RAID and backups instead of replicating repositories,
   and how GitLab, GitHub, Gerrit, Gitea and Bitbucket compare.
