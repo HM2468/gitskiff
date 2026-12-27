@@ -38,32 +38,6 @@ module GitalyClient
     end
 
     # rubocop: disable Metrics/ParameterLists
-    # The "remote" parameter is going away soonish anyway, at which point the
-    # Rubocop warning can be enabled again.
-    def fetch_remote(url, refmaps:, ssh_auth:, forced:, no_tags:, timeout:, prune: false, check_refs_changed: false)
-      request = Gitaly::FetchRemoteRequest.new(
-        repository: @gitaly_repo, force: forced,
-        no_tags:, timeout:, no_prune: !prune,
-        check_refs_changed:
-      )
-
-      request.remote_params = Gitaly::Remote.new(url:, resolved_address: Gitskiff::UrlBlocker.resolved_address!(url), mirror_refmaps: Array.wrap(refmaps).map(&:to_s))
-
-      if ssh_auth&.ssh_mirror_url?
-        if ssh_auth.ssh_key_auth? && ssh_auth.ssh_private_key.present?
-          request.ssh_key = ssh_auth.ssh_private_key
-        end
-
-        if ssh_auth.ssh_known_hosts.present?
-          request.known_hosts = ssh_auth.ssh_known_hosts
-        end
-      end
-
-      GitalyClient.call(@storage, :repository_service, :fetch_remote, request, timeout: GitalyClient.long_timeout)
-    end
-    # rubocop: enable Metrics/ParameterLists
-
-    # rubocop: disable Metrics/ParameterLists
     def fetch_internal(source_repository, refmaps:, forced:, no_tags:, timeout:, prune: false, check_refs_changed: false)
       request = Gitaly::FetchInternalRequest.new(
         repository: @gitaly_repo,
@@ -116,24 +90,6 @@ module GitalyClient
 
       response = GitalyClient.call(@storage, :repository_service, :find_merge_base, request, timeout: GitalyClient.fast_timeout)
       response.base.presence
-    end
-
-    def import_repository(source, http_authorization_header: '', mirror: false)
-      request = Gitaly::CreateRepositoryFromURLRequest.new(
-        repository: @gitaly_repo,
-        url: source,
-        resolved_address: Gitskiff::UrlBlocker.resolved_address!(source),
-        http_authorization_header:,
-        mirror:
-      )
-
-      GitalyClient.call(
-        @storage,
-        :repository_service,
-        :create_repository_from_url,
-        request,
-        timeout: GitalyClient.long_timeout
-      )
     end
 
     def fetch_source_branch(source_repository, source_branch, local_ref, negotiation_tips: nil)

@@ -46,16 +46,5 @@ class Gitskiff::HttpRequest
     rescue *TIMEOUT_ERRORS => e
       raise TimeoutError, e.message
     end
-
-    def format_url(url, username, password)
-      return url if username.blank? || password.blank?
-
-      uri = Addressable::URI.parse(url)
-      return url unless SCHEMES.include?(uri.scheme)
-
-      uri.user = username
-      uri.password = password
-      uri.normalize.to_s
-    end
   end
 end

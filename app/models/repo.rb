@@ -12,7 +12,6 @@
 #  description        :text
 #  disk_path          :string(540)
 #  homepage           :string
-#  import_url         :string           default("")
 #  lang_stats         :text
 #  last_activity_at   :datetime
 #  last_push_at       :datetime
@@ -38,7 +37,6 @@
 #  idx_repos_bits                                    (bits)
 #  idx_repos_creator                                 (creator_id)
 #  idx_repos_disk_path                               (disk_path)
-#  idx_repos_import_url                              (import_url)
 #  idx_repos_ns                                      (namespace_id)
 #  idx_repos_ns_created                              (namespace_id,created_at)
 #  idx_repos_path_ns_ci                              (namespace_id, lower((path)::text))
@@ -67,7 +65,6 @@ class Repo < ActiveRecord::Base
   include RepoGitRepository
   include RepoBranches
   include RepoMembership
-  include RepoImport
   include RepoSizeStats
   include RepoGitGc
   include RepoToken
@@ -92,7 +89,7 @@ class Repo < ActiveRecord::Base
                   2 ** 6 => :outdate_pr_rereview
 
   attr_accessor :relation, :namespace_path, :operator, :request, :action,
-                :oauth2_import_url, :skip_path_format, :transfer_skip_validate,
+                :skip_path_format, :transfer_skip_validate,
                 :branch_model
 
   # Relations
@@ -154,14 +151,6 @@ class Repo < ActiveRecord::Base
   # (RepoPathHistory) is taken like a current one — on a rename and on a
   # transfer into a namespace where the path is such an alias
   validate :path_free_of_aliases, if: -> { path_changed? || namespace_id_changed? }
-  validates :import_url, allow_blank: true,
-            url: {
-              format: URI.regexp(%w[http https git]),
-              allow_forbidden_host: false,
-              allow_internal: true
-            }, length: { maximum: 191 },
-            if: -> { import_url_changed? }
-
   validate :repo_path_validate, if: -> { path_changed? }
   validate :repo_path_new_validate, if: -> { path_new_changed? }
   validate :public_validate

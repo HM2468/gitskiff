@@ -13,7 +13,7 @@ class BranchPolicy < ApplicationPolicy
 
     return false unless can_push_code_repo
 
-    return false if in_fetch || is_default
+    return false if is_default
 
     return false if branch_readonly?
 
@@ -23,7 +23,7 @@ class BranchPolicy < ApplicationPolicy
   end
 
   def set_default_branch!
-    !in_fetch && !is_default && can_admin_repo
+    !is_default && can_admin_repo
   end
 
   def team_forbid_zip!
@@ -43,7 +43,7 @@ class BranchPolicy < ApplicationPolicy
   end
 
   def multiple_destroy!
-    !in_fetch && !is_default && can_admin_repo && !branch_readonly?
+    !is_default && can_admin_repo && !branch_readonly?
   end
 
   def download_code!
@@ -52,14 +52,6 @@ class BranchPolicy < ApplicationPolicy
 
   def recoverable!
     @repo.repository&.commit(@branch.commit_sha)
-  end
-
-  def in_fetch
-    @in_fetch ||= @repo.import_url.present? && @repo.in_fetch || wait_fetch
-  end
-
-  def wait_fetch
-    @wait_fetch ||= !@repo.repository.has_visible_content? && @repo.in_fetch
   end
 
   def is_default

@@ -267,7 +267,6 @@ en:
           fields:
             bulk_push_refs_threshold: Bulk push ref threshold
             repo_concurrency_quota: Git operations per user (concurrency)
-            repo_import_daily_limit: Repository imports per day
           hints:
             bulk_push_refs_threshold: At this many branch/tag changes per push, create
               one summary and skip push/tag webhook and IM deliveries. CI remains

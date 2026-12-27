@@ -33,27 +33,6 @@ class Gitskiff::UrlBlockerTest < ActiveSupport::TestCase
     end
   end
 
-  test 'resolved address comes from the validated DNS response without resolving twice' do
-    calls = 0
-    with_dns_response(->(*) { calls += 1; [Addrinfo.ip('8.8.8.8')] }) do
-      assert_equal '8.8.8.8', Gitskiff::UrlBlocker.resolved_address!('https://example.com/repo.git')
-      assert_equal 1, calls
-    end
-  end
-
-  test 'mixed public and private DNS responses are rejected before pinning' do
-    with_dns_response([Addrinfo.ip('8.8.8.8'), Addrinfo.ip('127.0.0.1')]) do
-      assert_raises(Gitskiff::UrlBlocker::BlockedUrlError) do
-        Gitskiff::UrlBlocker.resolved_address!('https://example.com/repo.git')
-      end
-    end
-  end
-
-  test 'scp style SSH addresses are validated before pinning' do
-    with_dns_response([Addrinfo.ip('8.8.8.8')]) do
-      assert_equal '8.8.8.8', Gitskiff::UrlBlocker.resolved_address!('git@example.com:team/repo.git')
-    end
-  end
   private
 
   def with_dns_response(response)

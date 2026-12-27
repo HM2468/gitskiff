@@ -139,7 +139,7 @@ class RepoPolicy < ApplicationPolicy
   alias :scan_code! :push_code!
 
   def create_branch!
-    push_code! && !in_fetch
+    push_code!
   end
 
   protected
@@ -149,13 +149,5 @@ class RepoPolicy < ApplicationPolicy
     return false unless @user.is_a?(User)
 
     @user.repo_access_level(@repo) >= level
-  end
-
-  def in_fetch
-    @in_fetch ||= @repo.import_url.present? && @repo.in_fetch || wait_fetch
-  end
-
-  def wait_fetch
-    @wait_fetch ||= !@repo.repository.has_visible_content? && @repo.in_fetch
   end
 end

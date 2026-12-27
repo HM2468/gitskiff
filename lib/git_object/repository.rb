@@ -699,14 +699,6 @@ module GitObject
       write_ref(ref, start_point)
     end
 
-    def find_remote_root_ref(remote_url, authorization = nil)
-      return unless remote_url.present?
-
-      wrapped_gitaly_errors do
-        gitaly_remote_client.find_remote_root_ref(remote_url, authorization)
-      end
-    end
-
     # Returns result like "git ls-files" , recursive and full file path
     #
     # Ex.
@@ -770,30 +762,6 @@ module GitObject
       !has_visible_content?
     end
 
-    # Fetch remote for repository
-    #
-    # url - URL of the remote to fetch.
-    # refmaps - if url is given, determines which references should get fetched where
-    # ssh_auth - SSH known_hosts data and a private key to use for public-key authentication
-    # forced - should we use --force flag?
-    # no_tags - should we use --no-tags flag?
-    # prune - should we use --prune flag?
-    # check_refs_changed - should we ask gitaly to calculate whether any refs changed?
-    def fetch_remote(url, refmaps: nil, ssh_auth: nil, forced: true, no_tags: false, prune: false, check_refs_changed: false, timeout: 1800)
-      wrapped_gitaly_errors do
-        gitaly_repository_client.fetch_remote(
-          url,
-          refmaps: refmaps || [ :heads, :tags ],
-          ssh_auth:,
-          forced:,
-          no_tags:,
-          prune:,
-          check_refs_changed:,
-          timeout:
-        )
-      end
-    end
-
     # Fetch internal for repository
     #
     # refmaps - if url is given, determines which references should get fetched where
@@ -813,15 +781,6 @@ module GitObject
           timeout:
         )
       end
-    end
-
-    def import_repository(url, http_authorization_header: '', mirror: false)
-      raise ArgumentError, "don't use disk paths with import_repository: #{url.inspect}" if url.start_with?('.', '/')
-
-      wrapped_gitaly_errors do
-        gitaly_repository_client.import_repository(url, http_authorization_header:, mirror:)
-      end
-      Gitskiff::StorageLogger.info({ **self.as_json, method: __method__ })
     end
 
     def tree(sha = 'HEAD', path = nil, recursive = false, pagination_params = nil)
@@ -961,10 +920,6 @@ module GitObject
 
     def gitaly_operation_client
       @gitaly_operation_client ||= GitalyClient::OperationService.new(self)
-    end
-
-    def gitaly_remote_client
-      @gitaly_remote_client ||= GitalyClient::RemoteService.new(self)
     end
 
     def gitaly_blob_client

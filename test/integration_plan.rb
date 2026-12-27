@@ -56,7 +56,7 @@ module IntegrationPlan
           integration/git/repo_backup_test.rb
           integration/nginx/routing_test.rb
           integration/api/v2/repo_lifecycle_test.rb
-          integration/repos/transfer_import_test.rb
+          integration/repos/transfer_test.rb
           jobs/gpg_signature_jobs_test.rb
           integration/nginx/large_transfer_test.rb
         ],
@@ -198,8 +198,6 @@ module IntegrationPlan
           mailers/dispatcher/mailer_test.rb
           serializers/webhooks/v1/payload_test.rb
           lib/markdown/sanitizer_test.rb
-          services/repos/import_service_test.rb
-          models/repo_import_test.rb
           services/lfsd/client_test.rb
           services/lfsd/backfill_service_test.rb
           jobs/lfsd/unlink_repo_job_test.rb

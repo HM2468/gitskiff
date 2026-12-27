@@ -41,19 +41,6 @@ module Gitskiff
         return_address ? addrs_info.first.ip_address : true
       end
 
-      # Resolve and validate once; Gitaly must use this exact address.
-      def resolved_address!(url)
-        # Git also accepts scp-style SSH URLs. Normalize for validation only.
-        candidate = url.to_s
-        unless candidate.include?('://')
-          match = /\A(?:[^@\/]+@)?(\[[^\]]+\]|[^:\/]+):(.+)\z/.match(candidate)
-          raise BlockedUrlError, "URI is invalid" unless match
-          candidate = "ssh://#{match[1]}/#{match[2]}"
-        end
-        validate!(candidate, schemes: %w[http https git ssh], allow_localhost: false,
-                  allow_local_network: false, return_address: true)
-      end
-
       def is_allow_local?(allow_localhost, allow_local_network)
         [ allow_localhost, allow_local_network ]
       end
@@ -64,14 +51,6 @@ module Gitskiff
         false
       rescue BlockedUrlError
         true
-      end
-
-      def forbidden_fetch_url?(url)
-        Gitskiff::UrlBlocker.blocked_url?(
-          url,
-          schemes: [ 'http', 'https', 'git' ],
-          allow_localhost: false,
-          allow_local_network: false)
       end
 
       private

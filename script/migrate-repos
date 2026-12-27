@@ -1,0 +1,117 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Moves repositories from another Git host to Gitskiff: branches, tags and LFS
+# objects only. Runs on the user's machine (Ruby, git and git-lfs), so the
+# server never sees the source host's credentials. See docs/repo_migration.md.
+#
+#   GITSKIFF_URL=https://git.example.com GITSKIFF_TOKEN=gsk_... \
+#     script/migrate-repos --namespace my-team repos.txt
+#
+# Each line of the list is "<source clone URL> [target path]"; blank lines and
+# lines starting with "#" are skipped. Rerunning skips what is already there.
+
+require 'base64'
+require 'json'
+require 'net/http'
+require 'open3'
+require 'optparse'
+require 'tmpdir'
+
+# Refs per push, so one push never carries a whole large repository
+BATCH = 25
+
+class Failure < StandardError; end
+
+options = { visibility: 'private' }
+parser = OptionParser.new do |o|
+  o.banner = 'Usage: script/migrate-repos --namespace PATH [--visibility private|public] LIST'
+  o.on('--namespace PATH', 'team path or username that receives the repositories')
+  o.on('--visibility VALUE', %w[private public], 'of new repositories (default: private)')
+end
+parser.parse!(into: options)
+
+base = ENV['GITSKIFF_URL'].to_s.chomp('/')
+token = ENV['GITSKIFF_TOKEN'].to_s
+abort parser.help if options[:namespace].to_s.empty? || ARGV.size != 1
+abort 'Set GITSKIFF_URL and GITSKIFF_TOKEN' if base.empty? || token.empty?
+abort 'git-lfs is not installed' unless system('git', 'lfs', 'version', out: File::NULL, err: File::NULL)
+
+# Where to push: GITSKIFF_URL over HTTP(S), or for instance ssh://git@host
+git_base = ENV.fetch('GITSKIFF_GIT_URL', base).chomp('/')
+
+# The token reaches git through its environment, never an argument or a URL,
+# and only for requests to Gitskiff
+GIT_ENV = {
+  'GIT_CONFIG_COUNT' => '1',
+  'GIT_CONFIG_KEY_0' => "http.#{base}/.extraHeader",
+  'GIT_CONFIG_VALUE_0' => "Authorization: Basic #{Base64.strict_encode64("token:#{token}")}"
+}.freeze
+
+def git(*args, dir: nil)
+  command = dir ? [ 'git', '-C', dir, *args ] : [ 'git', *args ]
+  output, status = Open3.capture2e(GIT_ENV, *command)
+  raise Failure, "git #{args.first(2).join(' ')}: #{output.lines.last(5).join.strip}" unless status.success?
+
+  output
+end
+
+def api(base, token, method, path, body = nil)
+  uri = URI("#{base}/api/v2/#{path}")
+  request = Net::HTTP.const_get(method).new(uri)
+  request['Authorization'] = "Bearer #{token}"
+  request['Content-Type'] = 'application/json'
+  request.body = JSON.generate(body) if body
+  Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https') { |http| http.request(request) }
+end
+
+# Creates the empty repository, unless an earlier run already did
+def ensure_repo(base, token, namespace, path, visibility)
+  repos = "namespaces/#{URI.encode_uri_component(namespace)}/repos"
+  found = api(base, token, :Get, "#{repos}/#{URI.encode_uri_component(path)}")
+  return if found.code == '200'
+
+  created = api(base, token, :Post, repos, { path:, visibility: })
+  raise Failure, "create repository: HTTP #{created.code} #{created.body}" unless created.code == '201'
+end
+
+# LFS objects go first: Gitskiff refuses a push whose LFS objects are missing
+def migrate(source, target)
+  Dir.mktmpdir('migrate-repos') do |dir|
+    clone = File.join(dir, 'repo.git')
+    git('clone', '--quiet', '--bare', source, clone)
+    git('remote', 'add', 'gitskiff', target, dir: clone)
+
+    refs = git('for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/tags', dir: clone).split
+    next if refs.empty?
+
+    git('lfs', 'fetch', '--all', 'origin', dir: clone)
+    git('lfs', 'push', '--all', 'gitskiff', dir: clone)
+    # Never forced: a ref that differs on Gitskiff is reported, not overwritten
+    refs.each_slice(BATCH) do |batch|
+      git('push', '--quiet', 'gitskiff', *batch.map { |ref| "#{ref}:#{ref}" }, dir: clone)
+    end
+
+    head = git('symbolic-ref', '--short', 'HEAD', dir: clone).strip
+    puts "  default branch of the source: #{head}"
+  end
+end
+
+failed = []
+File.readlines(ARGV.first, chomp: true).each do |line|
+  source, path = line.strip.split(/\s+/, 2)
+  next if source.nil? || source.start_with?('#')
+
+  path ||= File.basename(source.chomp('/'), '.git')
+  puts "#{source} -> #{options[:namespace]}/#{path}"
+  begin
+    ensure_repo(base, token, options[:namespace], path, options[:visibility])
+    migrate(source, "#{git_base}/#{options[:namespace]}/#{path}.git")
+    puts '  done'
+  rescue Failure, SystemCallError, SocketError, Timeout::Error, OpenSSL::SSL::SSLError => e
+    failed << source
+    warn "  failed: #{e.message}"
+  end
+end
+
+abort "\n#{failed.size} failed:\n#{failed.join("\n")}" unless failed.empty?

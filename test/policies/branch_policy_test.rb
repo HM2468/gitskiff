@@ -61,15 +61,6 @@ class BranchPolicyTest < ActiveSupport::TestCase
     assert branch_policy(@developer, 'release', protection: 'protected', can_push: true).destroy?
   end
 
-  test 'branches are not deleted while the repo is importing' do
-    @repo.import_url = 'https://example.com/source.git'
-    # The import state lives in Rails.cache (RepoImport#in_fetch)
-    @repo.define_singleton_method(:in_fetch) { true }
-
-    assert_not branch_policy(@owner, 'feature').destroy?
-    assert_not branch_policy(@owner, 'feature').set_default_branch?
-  end
-
   test 'repo admins update any branch, developers only unprotected ones' do
     assert branch_policy(@manager, 'release', protection: 'protected').update?
     assert branch_policy(@developer, 'feature').update?

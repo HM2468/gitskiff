@@ -7,8 +7,6 @@
 - [ create_pull_request, 5 ]
 - [ update_pull_requests, 4 ]
 - [ repo, 5 ]
-- [ repository_import, 4 ]
-- [ repository_fetch, 4 ]
 - [ repository_transfer, 4 ]
 - [ repository_archive, 3 ]
 - [ branch, 4 ]

@@ -66,7 +66,8 @@ Coding conventions live in [CLAUDE.md](../CLAUDE.md).
   regression tests.
 - [Push Event Delivery](post_receive.md) — post-receive processing through
   Rails.
-- [Repo Import](repo_import.md) — repository import status and flows.
+- [Repository migration](repo_migration.md) — `script/migrate-repos`, moving
+  repositories from another host from the user's machine.
 - [Path History](path_history.md) — how old namespace and repository
   addresses keep resolving: one row per rename, the namespace first.
 - [Profile collaboration activity](contributions.md) — the profile

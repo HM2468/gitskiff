@@ -41,12 +41,12 @@ module Admin
 
     test 'saves a section and restores its default' do
       sign_in @admin
-      patch '/admin/system_settings/limits', params: { setting: { config: { repo_import_daily_limit: 9,
+      patch '/admin/system_settings/limits', params: { setting: { config: { bulk_push_refs_threshold: 9,
                                                                             repo_concurrency_quota: 7 }.to_json } }
 
       assert_redirected_to '/admin/system_settings?key=limits'
       setting = SystemSetting.find_by!(key: 'limits')
-      assert_equal 9, setting.value['repo_import_daily_limit']
+      assert_equal 9, setting.value['bulk_push_refs_threshold']
       assert_equal 7, Repo.new.concurrence_quota
 
       delete '/admin/system_settings/limits'

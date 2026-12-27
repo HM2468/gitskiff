@@ -21,9 +21,6 @@ module Repos
       validate_namespace
       return @repo unless @repo.errors.empty?
 
-      validate_import
-      return @repo unless @repo.errors.empty?
-
       apply_contest
       validate_team_visibility
       return @repo unless @repo.errors.empty?
@@ -39,8 +36,6 @@ module Repos
     protected
 
     def init_repo
-      return import_repository if @repo.import_url.present?
-
       create_git_repo_with_retry!
       @repo.reload_repository
       create_repo
@@ -87,31 +82,6 @@ module Repos
 
     def get_team_id(namespace)
       namespace.team? ? namespace.entity_id : 0
-    end
-
-    def validate_import
-      return if repo_attributes[:import_url].blank?
-
-      limit = SystemSetting.get(:limits, :repo_import_daily_limit).to_i
-      imports_today = Repo.where(creator_id: current_user.id)
-                           .where.not(import_url: [ nil, '' ])
-                           .where(created_at: Time.current.all_day)
-                           .count
-      return if imports_today < limit
-
-      @repo.errors.add(
-        :base,
-        'The number of imported repositories exceeds %{count} on the current day, please try again later' % { count: limit }
-      )
-    end
-
-    def import_repository
-      url = @repo.oauth2_import_url.presence || @repo.import_url
-      return @repo.fail_import!('host_error') if Gitskiff::UrlBlocker.forbidden_fetch_url?(url)
-
-      authenticated_url = Gitskiff::HttpRequest.format_url(url, params[:user_sync_code], params[:password_sync_code])
-      jid = Repository::ImportJob.perform_later(@repo.id, authenticated_url, current_user.id).job_id
-      @repo.start_import(jid:)
     end
 
     def create_git_repo_with_retry!

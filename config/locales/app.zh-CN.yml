@@ -238,7 +238,6 @@ zh-CN:
           fields:
             bulk_push_refs_threshold: 批量推送 Ref 阈值
             repo_concurrency_quota: 单用户并发 Git 操作数
-            repo_import_daily_limit: 每日导入仓库数
           hints:
             bulk_push_refs_threshold: 单次推送的分支和标签变更数达到此值时，合并为一条活动并跳过推送 Webhook 和 IM
               通知；CI 不受影响。默认 10，包含等于。

@@ -44,10 +44,6 @@ module Events
       build_record_event(repo, actor_id, Event::CLEARED)
     end
 
-    def sync_repo(repo, actor_id)
-      build_record_event(repo, actor_id, Event::SYNCED)
-    end
-
     def create_repo(repo, actor_id)
       build_record_event(repo, actor_id, Event::CREATED)
     end

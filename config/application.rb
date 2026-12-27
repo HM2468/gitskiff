@@ -72,7 +72,7 @@ module Gitskiff
 
     # Configure sensitive parameters which will be filtered from the log file.
     config.filter_parameters += [ :password, :password_confirm, :token, :private_token, :access_token,
-                                 :user_sync_code, :password_sync_code, :cookie, :authenticated_url,
+                                 :cookie,
                                  :api_token_secret, :webhook_secret, :credentials_ref, :job_params,
                                  :configuration_json ]
 
