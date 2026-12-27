@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -195,7 +195,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.check_constraint "source_key IS NULL OR btrim(source_key::text) <> ''::text", name: "ck_check_runs_source_key_not_blank"
     t.check_constraint "status::text <> 'completed'::text OR completed_at IS NOT NULL", name: "ck_check_runs_completed_at"
     t.check_constraint "status::text = 'completed'::text AND conclusion IS NOT NULL OR status::text <> 'completed'::text AND conclusion IS NULL", name: "ck_check_runs_conclusion_lifecycle"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'in_progress'::character varying::text, 'completed'::character varying::text])", name: "ck_check_runs_status"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'in_progress'::character varying, 'completed'::character varying]::text[])", name: "ck_check_runs_status"
   end
 
   create_table "cicd_integration_events", force: :cascade do |t|
@@ -219,7 +219,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.check_constraint "direction::text = ANY (ARRAY['in'::character varying::text, 'out'::character varying::text])", name: "ck_cicd_integration_events_direction"
     t.check_constraint "jsonb_typeof(request) = 'object'::text", name: "ck_cicd_integration_events_request_object"
     t.check_constraint "jsonb_typeof(result) = 'object'::text", name: "ck_cicd_integration_events_result_object"
-    t.check_constraint "state::text = ANY (ARRAY['processing'::character varying::text, 'processed'::character varying::text, 'ignored'::character varying::text, 'failed'::character varying::text])", name: "ck_cicd_integration_events_state"
+    t.check_constraint "state::text = ANY (ARRAY['processing'::character varying, 'processed'::character varying, 'ignored'::character varying, 'failed'::character varying]::text[])", name: "ck_cicd_integration_events_state"
   end
 
   create_table "cicd_integration_repos", force: :cascade do |t|
@@ -1021,7 +1021,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.text "description"
     t.string "disk_path", limit: 540
     t.string "homepage"
-    t.string "import_url", default: ""
     t.integer "lang_id", default: 0
     t.text "lang_stats"
     t.datetime "last_activity_at", precision: nil
@@ -1043,7 +1042,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.index ["bits"], name: "idx_repos_bits"
     t.index ["creator_id"], name: "idx_repos_creator"
     t.index ["disk_path"], name: "idx_repos_disk_path"
-    t.index ["import_url"], name: "idx_repos_import_url"
     t.index ["namespace_id", "created_at"], name: "idx_repos_ns_created"
     t.index ["namespace_id", "name_new"], name: "uq_repos_ns_name_new", unique: true
     t.index ["namespace_id", "path_new"], name: "uq_repos_ns_path_new", unique: true
