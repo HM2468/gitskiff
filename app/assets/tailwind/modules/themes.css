@@ -21,10 +21,19 @@
     selected pair (--app-header-selected-*, tokens.css) — the flyout menu's
     selected look, so it follows the theme: a light theme keeps the flyout's
     own wash and ink, and navy, forest and charcoal, whose flyout is dark
-    with a light ink, give the light bar a dark ink of their hue. */
+    with a light ink, give the light bar a dark ink of their hue.
 
-/*  Code view palettes per theme, scoped to .code-theme (Blob code and
-    Markdown views and API docs). Classic stays GitHub light, airy reads like
+    The light themes (airy, sage, paper) also set the blob card's file
+    header bar and frame (--code-border, --code-header-bg, --code-header-
+    hover-bg; repo.css "Code view") at the theme root, not only in the
+    .code-theme palette below: the same bar tops the Markdown / non-code
+    card (blobs/show, .code-view-plain), a light document that carries no
+    .code-theme, and must take the theme's tint there too. The dark themes'
+    header is the dark editor's bar and stays in .code-theme — that card is
+    a light document in every theme and keeps classic's light header. */
+
+/*  Code view palettes per theme, scoped to .code-theme (Blob code, code
+    search results and API docs). Classic stays GitHub light, airy reads like
     VS Code Light Modern, sage and paper keep the GitHub light roles and
     only retint the light surfaces, navy keeps the VS Code Dark Modern
     syntax roles on the rail-navy surface (#0f2744, the icon-rail color)
@@ -56,14 +65,11 @@ html[data-theme="airy"] .code-theme {
   --md-copy-hover-bg: #e8effa;
   --code-bg: #f0f6ff;
   --code-gutter-bg: var(--code-bg);
-  --code-border: #d8e1ee;
   --code-gutter-border: #d8e1ee;
   --code-gutter-active-fg: var(--color-primary);
   --code-line-hover-bg: #eaf2fd;
   --code-line-selected-bg: #e3edfd;
   --code-indent-guide: #dde6f3;
-  --code-header-bg: #f5f8fd;
-  --code-header-hover-bg: #e8effa;
 }
 html[data-theme="navy"] .code-theme {
   /* Surfaces take the rail navy (#0f2744) — one step darker (#0b1e36) for
@@ -137,14 +143,11 @@ html[data-theme="sage"] .code-theme {
   --md-copy-hover-bg: #e6eee8;
   --code-bg: #f0f6f1;
   --code-gutter-bg: var(--code-bg);
-  --code-border: #d3ded6;
   --code-gutter-border: #d3ded6;
   --code-gutter-active-fg: var(--color-primary);
   --code-line-hover-bg: #eaf2ec;
   --code-line-selected-bg: #e6f4ea;
   --code-indent-guide: #dde6df;
-  --code-header-bg: #f3f7f4;
-  --code-header-hover-bg: #e6eee8;
 }
 html[data-theme="paper"] .code-theme {
   /* GitHub light roles on the warm surfaces (sage's note on the line
@@ -158,14 +161,11 @@ html[data-theme="paper"] .code-theme {
   --md-copy-hover-bg: #f3e9e2;
   --code-bg: #fcf3e9;
   --code-gutter-bg: var(--code-bg);
-  --code-border: #e9ded6;
   --code-gutter-border: #e9ded6;
   --code-gutter-active-fg: var(--color-primary);
   --code-line-hover-bg: #f8eee4;
   --code-line-selected-bg: #fbf0e6;
   --code-indent-guide: #ede2da;
-  --code-header-bg: #faf2ec;
-  --code-header-hover-bg: #f3e9e2;
 }
 
 /*  Forest and charcoal (dark rails): the GitHub Dark syntax roles and text
@@ -449,6 +449,11 @@ html[data-theme="airy"] {
   --app-header-control-hover-bg: #bfd1ec;
   --app-header-fg-muted: var(--color-gray-600);
   --app-header-link-hover: var(--color-primary-hover);
+  /* The blob card's file header bar and frame (the top of this file): the
+     airy tint's lightest step for the bar, the panel border for the frame */
+  --code-border: #d8e1ee;
+  --code-header-bg: #f5f8fd;
+  --code-header-hover-bg: #e8effa;
   --app-rail-fg: #57606a;
   /* Glass tiles (classic's note): translucent washes, airy's own blue for
      the selected one */
@@ -501,6 +506,11 @@ html[data-theme="sage"] {
   --app-header-control-hover-bg: #bfd6c7;
   --app-header-fg-muted: var(--color-gray-600);
   --app-header-link-hover: var(--color-primary-hover);
+  /* The blob card's file header bar and frame (airy's note): the mist
+     tint's lightest step for the bar, the panel border for the frame */
+  --code-border: #d3ded6;
+  --code-header-bg: #f3f7f4;
+  --code-header-hover-bg: #e6eee8;
   /* The bright green (#47C86D) only tints the rail — it is 1.7:1 off the
      light surfaces, so it never carries ink there; rail ink is the forest
      green's dimmer cousin, the selected item the forest green itself */
@@ -554,6 +564,11 @@ html[data-theme="paper"] {
   --app-header-control-hover-bg: #d8c6b8;
   --app-header-fg-muted: var(--color-gray-600);
   --app-header-link-hover: var(--color-primary-hover);
+  /* The blob card's file header bar and frame (airy's note): the warm
+     ramp's lightest step for the bar, the panel border for the frame */
+  --code-border: #e9ded6;
+  --code-header-bg: #faf2ec;
+  --code-header-hover-bg: #f3e9e2;
   --app-rail-tint: #190300;
   --app-rail-fg: #685b54;
   --app-rail-hover-bg: rgb(255 255 255 / 0.8);
