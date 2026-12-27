@@ -99,7 +99,7 @@
   --app-header-selected-bg: var(--app-flyout-menu-selected-bg);
   --app-header-selected-fg: var(--app-flyout-menu-selected-fg);
   /* The one hover ground of every tab (navigation.css "Tab hover") */
-  --tab-hover-bg: color-mix(in srgb, var(--app-header-selected-fg) 9%, transparent);
+  --tab-hover-bg: color-mix(in srgb, var(--app-header-selected-fg) 17%, transparent);
   --brand-git-color: #1e3a6e;
   --brand-skiff-gradient: linear-gradient(135deg, #1e3a6e 0%, #e8440a 100%);
   /* Buttons (.btn-* / .btn-icon-* variants). Classic = the pre-theme look;
