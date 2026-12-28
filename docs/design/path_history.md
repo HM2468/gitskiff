@@ -4,6 +4,10 @@
 
 A repository is addressed as `<namespace path>/<repo path>`. Either half can be renamed, and the old address must keep working for git — a clone made last year still pushes to the same repository. The path is an **address**; the row's id is the **identity**. Path history is nothing more than a map from old addresses to the id that owns them, kept in two small tables — one per half of the address — each written only when its own half is renamed.
 
+## Rules that always apply
+
+- **Path history**: an old namespace or repository address is an alias of the same id, never a second row — one `namespace_path_histories` row per namespace rename (`NsPathHistory`), one `repo_path_histories` row per repository path rename (`RepoPathHistory`), written inside the saving transaction (`after_update`, `saved_change_to_*?`); a transfer records nothing and drops the repository's aliases, a destroy deletes the rows. `Repo.find_with_namespace` resolves the namespace first (current path, else alias), then the repository by `namespace_id` (current path, else alias); the Rails route constraints still match current paths only, so old addresses resolve for git, not for pages. An address still owned by someone is refused before the save (`Namespace.path_taken?`, `Repo.exists_same_path_with_namespace?` / `can_update_path_with_namespace?`, the `path_free_of_aliases` validation), never taken over — no `disabled` flags, no cascades, no cache, no job. Read [docs/design/path_history.md](path_history.md) before changing renames, transfers, `NsPathHistory` / `RepoPathHistory`, `Namespace.find_by_path` / `User.find_by_username` or `Repo.find_with_namespace`.
+
 ## Principles
 
 1. **Address, not identity.** `repos.id` and `namespaces.id` are the identity. `path` is the current address; a history row is an old address of the same id. There is never a second `repos` row for a renamed repository.

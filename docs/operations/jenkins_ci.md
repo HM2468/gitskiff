@@ -15,6 +15,10 @@ Library, and the results appear on the PR checks tab and gate its merge
 (see [Gitskiff checks](#gitskiff-checks)). Builds started by hand run every
 check and report nothing.
 
+## Gitskiff's own CI
+
+- **Own CI**: the root `Jenkinsfile` is Gitskiff's own checks for the optional Jenkins stack (`docker/compose.ci.yml`, `docker/Dockerfile.ci`; [docs/operations/jenkins_ci.md](jenkins_ci.md)). The CI/CD job `ci` that `bin/rails ci:seed` creates triggers it; each stage is one check, reports through the Shared Library into the PR checks tab and the merge gate. Started by hand it runs every check and reports nothing. There is no other CI config (no GitHub Actions / GitLab CI), and the file is owned by CODEOWNERS.
+
 ## Quick start
 
 ```bash

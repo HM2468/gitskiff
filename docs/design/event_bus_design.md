@@ -10,6 +10,14 @@ The event bus is GitSkiff's single notification pipeline: business code publishe
 | Read | `Users::InboxController`, `EventBus::InboxService`, `InboxBroadcaster` | Web + ActionCable |
 | Configure | `NotificationSettingsController`, `NotificationUnsubscribesController`, repo / team webhook settings | Web |
 
+## Rules that always apply
+
+All notifications (inbox, email, webhooks, IM) go through `EventBus.publish(key, actor:, subject:, ...)`; never call mailers, hooks or IM clients directly.
+- Every event key is declared in `EventBus::Registry` and has a publish call; add `event_bus.events.<key>` to both locales.
+- Message content comes from the Presenter (`app/services/event_bus/presenters/`) — change it there, not in mail / inbox views.
+- Recipient reasons are internal to Fanout; never persist or display them.
+- Webhook bodies are the public v1 contract: change them only in `app/serializers/webhooks/v1/`, together with [docs/api/webhooks.md](../api/webhooks.md) and its payload test; never send account emails.
+
 ## Design decisions
 
 - **One registry, one entry point.** Every event key is declared in `EventBus::Registry`; `EventBus.publish` with an unregistered key raises. Business code never talks to mailers, hooks or IM directly.

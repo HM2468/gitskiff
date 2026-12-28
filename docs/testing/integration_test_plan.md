@@ -444,7 +444,7 @@ call:
   app/controllers/oauth_registrations_controller.rb): in-process requests
   share one IP and the Redis counter persists across runs, so the test
   environment gets a ceiling of 100 000; production keeps 20/hour/IP.
-- `CLAUDE.md` API section: after conversion the files are ordinary Rails
+- `docs/api/api_design.md`: after conversion the files are ordinary Rails
   tests, run with the standard `bin/rails test` through
   `bin/test` (the wrapper rebuilds `gitskiff_test` and starts
   the `Procfile.test` dependency stack).

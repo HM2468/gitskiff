@@ -20,6 +20,11 @@ and [attribution.md](attribution.md) sit beside this index.
 | `frontend/` | how the frontend is put together |
 | `testing/` | test documents and the feature map |
 
+## Start here
+
+- [Project layout](project_layout.md) — stack, directory map, database.
+- [Configuration files](operations/configuration.md) — what is configured where.
+
 ## Setup and operations
 
 - [Local Development](operations/development.md) — the native `bin/dev` stack:

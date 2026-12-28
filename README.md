@@ -24,9 +24,9 @@ makes that safe for an AI agent is part of the project:
   gates, OAuth and the MCP server — is about 70k lines of Ruby (`app/`,
   `lib/`) plus 15k of Go for the gateways, LFS, hooks and MCP; Gitaly is
   reused as is. An agent can read the part it is changing, not guess at it.
-- **Rules written where agents read them** — [CLAUDE.md](CLAUDE.md) states
-  the conventions as hard rules (i18n, icons, pagination, dialogs, control
-  heights, migrations), and each subsystem has a design document to read
+- **Rules written where agents read them** — [CLAUDE.md](CLAUDE.md) indexes
+  the [coding rules](docs/coding_rules/general.md) (i18n, icons, pagination,
+  dialogs, control heights, migrations), and each subsystem has a design document to read
   before touching it ([API](docs/api/api_design.md), [tickets](docs/design/ticket_system.md),
   [event bus](docs/design/event_bus_design.md), [permissions](docs/design/repo_permissions.md)).
 - **Checks, not just docs** — `bin/test` runs about 1,200 tests on the

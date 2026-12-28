@@ -9,6 +9,10 @@ Review verdicts are **computed, never stored**. Two tables:
 | `pr_reviewers` | Who reviews a pull request (PR × reviewer). A code owner duty (`code_owner_duties.pr_reviewer_id`) hangs off the row. No verdict, no creator rows — the creator is `pull_requests.author_id`. |
 | `pr_reviews` | One row per submitted review, only ever appended: `author_id`, `state` (`approved` / `changes_requested` / `commented` / `dismissed` — there is no draft state; a review exists once it is submitted), `review_head_sha` (the head it was given for), `root_comment_id` (the summary, a regular PR comment), `dismissed_by_id` (dismissed rows). |
 
+## Rules that always apply
+
+- **PR reviews**: verdicts are computed from append-only `pr_reviews` rows, never stored; `pr_reviewers` is only the assignment. Never add a stored result or rewrite a review — read [docs/design/pull_request_reviews.md](pull_request_reviews.md) before changing reviews, the review gate or the `outdate_pr_rereview` toggle.
+
 ## The verdict
 
 `PrReviewable#review_verdicts` (one query) gives `{ reviewer user_id => 'approved' | 'changes_requested' }`:

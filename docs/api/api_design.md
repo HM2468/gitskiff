@@ -11,6 +11,16 @@ GitSkiff exposes two HTTP APIs, both plain Rails controllers inside the monolith
 - **v1 is the machine API**: service-to-service calls (`/api/v1/internal/*`, HMAC signed) and, as they are implemented, CI run callbacks and every other inbound webhook endpoint (`/api/v1/hooks/*`). It is not in the OpenAPI document.
 - New machine-to-machine or provider-callback endpoints go into v1, never into v2.
 
+## Rules that always apply
+
+`/api/v2/*` is the public open API for users and integrations: PAT / API-audience OAuth tokens only, no internal signature, no MCP-audience tokens (the MCP service exchanges them via `/api/v1/internal/oauth/exchange`). `/api/v1/*` is the machine API, isolated from v2: `/api/v1/internal/*` is HMAC-signed for git-gate / git-hook / Gitaly / MCP, and every machine-to-machine or inbound webhook endpoint (CI reporting, provider callbacks) goes into v1, never v2. v1 never accepts PATs, OAuth tokens or sessions.
+
+Every API v2 change must, in the same change:
+- update the OpenAPI spec in `docs/api/v2/`, then run `bin/rails api:docs:check`;
+- add or update its integration tests in `test/integration/api/v2/` (run with `bin/test`, which runs `bin/rails test` on the rebuilt `gitskiff_test` with the `Procfile.test` dependency stack).
+
+**Token scope parity — PAT and OAuth application scope options must always be identical, and together they must cover every authenticated API v2 endpoint.** The vocabulary lives in one place: `PersonalAccessToken::RESOURCES × ACCESS_LEVELS`. It is enforced structurally: both token UIs render `shared/_scope_matrix` from that constant; the Doorkeeper scope list (`config/initializers/doorkeeper.rb`) mirrors it verbatim with a model test asserting the match (`OauthAccessTokenTest`); every authenticated v2 endpoint declares its scope via `requires_scope` (directly or via a shared concern — undeclared actions are denied to tokens). Adding an endpoint or resource family updates, in the same change: `RESOURCES`, the Doorkeeper list, the `profiles.access_tokens.*` scope locales, the OpenAPI security scopes, and the `requires_scope` declarations.
+
 ## Design decisions
 
 - **Plain Rails controllers, not Grape.** The API lives under `app/controllers/api/` as namespaced controllers on `ActionController::API`. Grape would add a second stack next to Rails — its own routing DSL, params validation, auth helpers, error handling and entity layer — which the Web controllers could not share, and which has to be kept compatible across every Rails upgrade. With Rails controllers the API reuses the same routes file conventions, models, services, Pundit policies, `PageSizes` pagination and test tooling as the Web UI, and an endpoint is only a thin reshaping of what the Web already does.

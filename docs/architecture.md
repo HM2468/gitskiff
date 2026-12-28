@@ -85,6 +85,10 @@ the Git LFS Batch API go to `http-gate`, `/mcp` to the MCP server and everything
 (web UI, API v2, Action Cable) to Rails. The SSH port is a TCP stream proxied
 to `ssh-gate`. `lfsd` has no public route: only the gates and Rails reach it.
 
+## Error pages
+
+- **Error pages**: 4xx are rendered by Rails (`render_403` / `render_404`, or `ErrorsController` as `config.exceptions_app` for escaped exceptions, any method, HTML or JSON). 5xx are never rendered by Rails in production: it answers with the bare status and the gateway serves the static pages in `docker/nginx/errors/` (`nginx/prod/error_pages.conf`; `/api/` is never intercepted). Development shows the Rails debug page. Details: [docker/frontend-assets.md](../docker/frontend-assets.md#6-error-pages)
+
 ## Components
 
 | Component                | Source            | Role                                                                                                                                                                                                     |
