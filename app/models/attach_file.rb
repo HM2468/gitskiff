@@ -44,10 +44,10 @@ class AttachFile < ActiveRecord::Base
 
   DOWNLOAD_URL_EXPIRES = 300
 
-  belongs_to :repo
-  belongs_to :team
-  belongs_to :user
-  belongs_to :attachable, polymorphic: true
+  belongs_to :repo, optional: true
+  belongs_to :team, optional: true
+  belongs_to :user, optional: true
+  belongs_to :attachable, polymorphic: true, optional: true
   belongs_to :origin_node, class_name: 'KbEntry', foreign_key: 'node_id', optional: true
   has_one    :kb_entry, as: :target, foreign_key: :target_id, foreign_type: :entry_type, dependent: :destroy
 

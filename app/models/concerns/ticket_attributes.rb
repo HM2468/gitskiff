@@ -13,13 +13,13 @@ module TicketAttributes
   FINISHED_PHASES   = %w[resolved rejected].freeze
 
   included do
-    belongs_to :repo
+    belongs_to :repo, optional: true
     belongs_to :author, class_name: 'User'
-    belongs_to :assignee, class_name: 'User'
-    belongs_to :updated_by, class_name: 'User'
+    belongs_to :assignee, class_name: 'User', optional: true
+    belongs_to :updated_by, class_name: 'User', optional: true
     belongs_to :team, optional: true
     include NullableTeam
-    belongs_to :parent, foreign_key: 'parent_id', class_name: 'Ticket'
+    belongs_to :parent, foreign_key: 'parent_id', class_name: 'Ticket', optional: true
     has_many :comments, as: :target, dependent: :destroy
     has_many :attach_files, as: :attachable
 

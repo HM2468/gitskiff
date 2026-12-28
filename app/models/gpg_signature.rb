@@ -35,8 +35,8 @@ class GpgSignature < ActiveRecord::Base
   }, default: :unverified
 
   belongs_to :repo
-  belongs_to :gpg_key
-  belongs_to :gpg_key_subkey
+  belongs_to :gpg_key, optional: true
+  belongs_to :gpg_key_subkey, optional: true
 
   validates :commit_sha, presence: true, uniqueness: true
   validates :repo_id, presence: true

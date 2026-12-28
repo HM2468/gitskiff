@@ -61,10 +61,10 @@ class Event < ActiveRecord::Base
   delegate :name, :email, to: :author, prefix: true, allow_nil: true
   delegate :title, to: :ticket, prefix: true, allow_nil: true
   delegate :title, to: :pull_request, prefix: true, allow_nil: true
-  belongs_to :author, class_name: 'User'
-  belongs_to :repo
-  belongs_to :target, polymorphic: true
-  belongs_to :team
+  belongs_to :author, class_name: 'User', optional: true
+  belongs_to :repo, optional: true
+  belongs_to :target, polymorphic: true, optional: true
+  belongs_to :team, optional: true
   has_one :event_data_obj, class_name: 'EventData', dependent: :destroy
 
   before_save :set_team_id_and_action

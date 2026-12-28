@@ -30,7 +30,7 @@
 #
 
 class Key < ActiveRecord::Base
-  belongs_to :user
+  belongs_to :user, optional: true
 
   before_validation :strip_white_space, :generate_fingerprint
 

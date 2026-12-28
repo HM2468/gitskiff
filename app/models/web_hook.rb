@@ -37,7 +37,7 @@
 #
 class WebHook < ActiveRecord::Base
   belongs_to :repo,    optional: true
-  belongs_to :team
+  belongs_to :team, optional: true
   belongs_to :creator, class_name: 'User', foreign_key: :creator_id, optional: true
 
   # Set by the dispatcher itself; configured headers must not override them

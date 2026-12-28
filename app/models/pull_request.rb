@@ -47,6 +47,8 @@
 
 class PullRequest < ActiveRecord::Base
   include TicketAttributes
+  # Optional for tickets (0 = unbound), required for a pull request
+  belongs_to :repo
   include InternalId
   include CodeOwnerReviewable
   include PrReviewable

@@ -119,6 +119,12 @@ module Gitskiff
       'X-UA-Compatible' => 'chrome=1'
     }
 
+    # A belongs_to is required unless declared `optional: true` (a foreign key
+    # that is nil or 0 means "none"). It is checked when the key is nil or
+    # changes, so a row whose target has gone can still be saved.
+    config.active_record.belongs_to_required_by_default = true
+    config.active_record.belongs_to_required_validates_foreign_key = false
+
     config.active_record.yaml_column_permitted_classes = [ Symbol ]
     config.active_record.use_yaml_unsafe_load = true
   end

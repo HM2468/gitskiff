@@ -103,7 +103,7 @@ class Ticket < ActiveRecord::Base
   alias_attribute :type_id, :field_set_id
   belongs_to :ticket_state, foreign_key: :state_id
   belongs_to :sprint, optional: true
-  belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
+  belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id, optional: true
   has_many :ticket_field_values, dependent: :destroy
   alias_method :field_values, :ticket_field_values
 

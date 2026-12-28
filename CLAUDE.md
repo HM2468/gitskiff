@@ -110,6 +110,7 @@ Convention over configuration: a URL, a constant name or a source file must be e
 - **Services**: `app/services/<plural resource>/`, class `XxxService` with one public `call`. A feature keeps one module name across `services/`, `jobs/`, `serializers/` and `policies/`.
 - **`app/` or `lib/`**: code that depends on the application (models, settings, jobs) goes in `app/`; `lib/` holds code that does not.
 - **Tests** mirror the source path: `app/x/y.rb` → `test/x/y_test.rb`, `lib/y.rb` → `test/lib/y_test.rb`; request flows are under `test/integration/`. Every test file is listed in `test/integration_plan.rb`. Suites built on stub classes instead of the application (the CI/CD ones using `test/test_helpers/`) go in the plan's `standalone` stage, which runs without Rails.
+- **Associations**: a `belongs_to` is required by default; declare `optional: true` when the foreign key may be nil or `0` ("none": a personal repository's `team_id`, an unbound ticket's `repo_id`), and on log records that outlive what they point at. Presence is checked when the key is nil or changes.
 - **No new configuration for loading**: no custom inflection, autoload path, `$LOAD_PATH` entry or core-class patch. File names follow Zeitwerk's defaults.
 
 ---

@@ -36,7 +36,7 @@ class DiffPosition < ActiveRecord::Base
   serialize :original_backup, coder: JSON, type: Hash
 
   belongs_to :author, class_name: 'User'
-  belongs_to :resolved_user, class_name: 'User', foreign_key: 'resolved_user_id'
+  belongs_to :resolved_user, class_name: 'User', foreign_key: 'resolved_user_id', optional: true
   belongs_to :pull_request, inverse_of: :diff_positions
 
   has_many :comments, dependent: :destroy, inverse_of: :diff_position

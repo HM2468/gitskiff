@@ -39,7 +39,7 @@ class OauthAccessToken < Doorkeeper::AccessToken
   include ScopedToken
 
   # :application comes from Doorkeeper (config application_class)
-  belongs_to :user, class_name: 'User', foreign_key: 'resource_owner_id'
+  belongs_to :user, class_name: 'User', foreign_key: 'resource_owner_id', optional: true
 
   validate :resource_owner_is_valid, on: :create
 

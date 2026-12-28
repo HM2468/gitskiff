@@ -38,12 +38,12 @@ class OperateLog < ActiveRecord::Base
 
   validates :state_type, presence: true
 
-  belongs_to :target, polymorphic: true
-  belongs_to :operated_by, polymorphic: true
-  belongs_to :before_change, polymorphic: true, foreign_type: :change_type, foreign_key: :before_change_id
-  belongs_to :after_change, polymorphic: true, foreign_type: :change_type, foreign_key: :after_change_id
-  belongs_to :through, polymorphic: true
-  belongs_to :user
+  belongs_to :target, polymorphic: true, optional: true
+  belongs_to :operated_by, polymorphic: true, optional: true
+  belongs_to :before_change, polymorphic: true, foreign_type: :change_type, foreign_key: :before_change_id, optional: true
+  belongs_to :after_change, polymorphic: true, foreign_type: :change_type, foreign_key: :after_change_id, optional: true
+  belongs_to :through, polymorphic: true, optional: true
+  belongs_to :user, optional: true
   after_commit :create_pr_conversation, on: :create, if: -> { target_type == 'PullRequest' }
 
   scope :latest, -> { order('id desc') }

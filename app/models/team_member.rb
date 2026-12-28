@@ -26,7 +26,7 @@ class TeamMember < ActiveRecord::Base
 
   belongs_to :user
   belongs_to :team, class_name: 'Team', foreign_key: 'team_id'
-  belongs_to :team_role, foreign_key: :role_id
+  belongs_to :team_role, foreign_key: :role_id, optional: true
   has_many :emails, primary_key: :user_id, foreign_key: :user_id
 
   scope :contractor_members,        -> { joins(:team_role).where(team_roles: { ident: TeamRole::CONTRACTOR }) }

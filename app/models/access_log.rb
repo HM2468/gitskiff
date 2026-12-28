@@ -21,7 +21,7 @@
 #
 
 class AccessLog < ActiveRecord::Base
-  belongs_to :repo
+  belongs_to :repo, optional: true
   belongs_to :user, optional: true
   belongs_to :team, optional: true
 
