@@ -190,7 +190,7 @@ Nothing it creates publishes events or sends notifications.
   that already have a team are only marked. Not hooked in the test
   environment, and `db:schema:load` alone never runs it.
 - The knowledge-base documents are database-backed (PostgreSQL, see
-  [knowledge_base_storage.md](knowledge_base_storage.md)), but they are written
+  [knowledge_base_storage.md](../design/knowledge_base_storage.md)), but they are written
   in the same step as the demo avatars (MinIO) and the empty demo repository
   (Gitaly), which need the app server, Gitaly and MinIO running — so the whole
   step is left pending and run by a background thread once Puma boots
@@ -239,7 +239,7 @@ If one process exits, foreman stops all of them. The fix is to restart `bin/dev`
 
 ## Testing
 
-Details, suite inventory and conversion status: [testing.md](testing.md) — the full contract also lives there ("How tests run"). Day to day there is **one** runner: the standard rails test command, executed on a freshly rebuilt test database with the `Procfile.test` dependency stack around it.
+Details, suite inventory and conversion status: [testing.md](../testing/testing.md) — the full contract also lives there ("How tests run"). Day to day there is **one** runner: the standard rails test command, executed on a freshly rebuilt test database with the `Procfile.test` dependency stack around it.
 
 ### Run everything (unit + integration)
 
@@ -259,7 +259,7 @@ bin/test --name=/events/                             # minitest args pass throug
 | `http-gate`         | 9996                              | Git smart HTTP for the git-client cases (`test/integration/git/`, PAT in the remote URL); authorizes against the Rails app the test process serves in-process on 9997 (`IntegrationTests::RailsServer`). Logs in `tmp/integration_gate_logs/`                                                                                                                                                                                   |
 | `nginx`             | 127.0.0.1:9993 (HTTP), 9992 (SSH) | The client entry point: the production `docker/nginx` config (upstreams from `docker/nginx/test/`) in the production `nginx:alpine` image, so git, LFS and SSH cases pass the gateway rules like real clients. `bin/integration-nginx` picks the container network (`host` on Linux Docker Engine / CI, `bridge` on macOS and Docker Desktop; override with `INTEGRATION_NGINX_NETWORK`). Logs in `tmp/integration_nginx_logs/` |
 | `minio`             | 127.0.0.1:9100, console 9101      | Throwaway `--rm` container (never the `bin/dev` one); the test process overrides `MINIO_ENDPOINT` to it. Buckets are created on demand                                                                                                                                                                                                                                                                                          |
-| `test`              | –                                 | `RAILS_ENV=test bin/rails integration:db && bin/rails test ${TEST_ARGS}` — configured by [config/environments/test.rb](environments/test.rb)                                                                                                                                                                                                                                                                                    |
+| `test`              | –                                 | `RAILS_ENV=test bin/rails integration:db && bin/rails test ${TEST_ARGS}` — configured by [config/environments/test.rb](../../config/environments/test.rb)                                                                                                                                                                                                                                                                                    |
 
 Prerequisites: Redis reachable (fail-fast), the natively built git-hook binaries (`make -C golang/git-hook`, which builds libgit2 on the first run) built once — the test stack does not use the `:dev` images `bin/dev` runs. `bin/test` rebuilds gitaly, the http-gate, the ssh-gate and lfsd itself whenever their Go sources are newer than the binaries (a gitaly older than `lib/gitaly/client` answers "unknown method" to every new RPC); `golang/build-all.sh` builds everything with the toolchain / proxy preflight. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset. Docker must be running (minio and nginx are containers). `test/integration/nginx/large_transfer_test.rb` pushes objects above nginx's 100 MB body cap; set `INTEGRATION_LARGE_TRANSFERS=0` to skip it locally.
 
@@ -326,7 +326,7 @@ bin/rails test test/mailers/dispatcher/mailer_test.rb:12
 ### API spec check
 
 ```shell
-bin/rails api:docs:check    # docs/api_v2/ in sync with routes and scopes
+bin/rails api:docs:check    # docs/api/v2/ in sync with routes and scopes
 ```
 
 ## Local hostname: gitskiff.test
@@ -622,4 +622,4 @@ Rails 8 Turbo + Stimulus + Tailwind CSS (Propshaft, Importmap).
 
 ## Permissions
 
-Controllers and the API use [Pundit](https://github.com/varvet/pundit) policies (`app/policies/`). See also [repo_permissions.md](repo_permissions.md).
+Controllers and the API use [Pundit](https://github.com/varvet/pundit) policies (`app/policies/`). See also [repo_permissions.md](../design/repo_permissions.md).

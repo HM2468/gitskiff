@@ -38,11 +38,11 @@ requirements under [Installation](#installation) and the link under
 
 ### Running in GitSkiff
 
-- **`bin/dev`** runs this fork as the `gitskiff/gitaly:dev` image (`docker/Dockerfile.gitaly`, built by `bin/dev-go build gitaly`), which builds gitaly and [git-hook](../git-hook/README.md) together — both need the git CLI — with the executables `gitaly`, `gitaly-hooks`, `gitaly-ssh`, `gitaly-gpg` and `gitaly-lfs-smudge`, installed under `/opt/gitskiff/gitaly`; the image takes git from Debian trixie (2.47) instead of building the bundled one. `docker/gitaly/entrypoint.sh` renders `gitaly.toml` from [`gitaly.toml.tmpl`](gitaly.toml.tmpl) on every start, so a Go change needs `bin/dev-go build gitaly` and a restart of `bin/dev`. See [docs/development.md](../../docs/development.md#5-go-services).
-- **`bin/test`** builds the binaries natively (`golang/build-all.sh gitaly`) and starts gitaly from `Procfile.test` with the same template. See [docs/testing.md](../../docs/testing.md).
-- **A deployment** runs the same image as the `gitaly` service of `docker/compose.yml`. This fork has no Praefect: a node is protected by RAID and backups, and capacity grows by adding shards ([Scaling gitaly](../../docs/deployment.md#scaling-gitaly)). See [docs/deployment.md](../../docs/deployment.md).
+- **`bin/dev`** runs this fork as the `gitskiff/gitaly:dev` image (`docker/Dockerfile.gitaly`, built by `bin/dev-go build gitaly`), which builds gitaly and [git-hook](../git-hook/README.md) together — both need the git CLI — with the executables `gitaly`, `gitaly-hooks`, `gitaly-ssh`, `gitaly-gpg` and `gitaly-lfs-smudge`, installed under `/opt/gitskiff/gitaly`; the image takes git from Debian trixie (2.47) instead of building the bundled one. `docker/gitaly/entrypoint.sh` renders `gitaly.toml` from [`gitaly.toml.tmpl`](gitaly.toml.tmpl) on every start, so a Go change needs `bin/dev-go build gitaly` and a restart of `bin/dev`. See [docs/operations/development.md](../../docs/operations/development.md#5-go-services).
+- **`bin/test`** builds the binaries natively (`golang/build-all.sh gitaly`) and starts gitaly from `Procfile.test` with the same template. See [docs/testing/testing.md](../../docs/testing/testing.md).
+- **A deployment** runs the same image as the `gitaly` service of `docker/compose.yml`. This fork has no Praefect: a node is protected by RAID and backups, and capacity grows by adding shards ([Scaling gitaly](../../docs/operations/deployment.md#scaling-gitaly)). See [docs/operations/deployment.md](../../docs/operations/deployment.md).
 
-Why Gitaly shells out to the git CLI instead of libgit2 (the gitaly-ruby removal above): [Gitaly and the git CLI](../../docs/gitaly_git_cli.md); the ported upstream changes are listed in [doc/upstream_sync.md](doc/upstream_sync.md).
+Why Gitaly shells out to the git CLI instead of libgit2 (the gitaly-ruby removal above): [Gitaly and the git CLI](../../docs/git/gitaly_git_cli.md); the ported upstream changes are listed in [doc/upstream_sync.md](doc/upstream_sync.md).
 
 Gitaly is a Git [RPC](https://en.wikipedia.org/wiki/Remote_procedure_call)
 service for handling all the Git calls made by GitLab.
@@ -99,7 +99,7 @@ and design of Gitaly, including a list of known Gitaly consumers.
 
 ## High Availability
 
-Upstream Gitaly offers a High Availability solution known as Gitaly Cluster ([product documentation](https://docs.gitlab.com/ee/administration/gitaly/)). GitSkiff removed it from this fork (the Praefect proxy, its PostgreSQL database and its tooling): [Repository storage availability](../../docs/repository_ha.md) explains why, and [Scaling gitaly](../../docs/deployment.md#scaling-gitaly) how a GitSkiff node is protected and scaled.
+Upstream Gitaly offers a High Availability solution known as Gitaly Cluster ([product documentation](https://docs.gitlab.com/ee/administration/gitaly/)). GitSkiff removed it from this fork (the Praefect proxy, its PostgreSQL database and its tooling): [Repository storage availability](../../docs/git/repository_ha.md) explains why, and [Scaling gitaly](../../docs/operations/deployment.md#scaling-gitaly) how a GitSkiff node is protected and scaled.
 
 ## Further reading
 

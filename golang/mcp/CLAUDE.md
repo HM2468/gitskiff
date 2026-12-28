@@ -19,7 +19,7 @@ MCP SDK: `github.com/modelcontextprotocol/go-sdk` (packages `mcp`, `auth`,
 `oauthex`). Go 1.26.
 
 Read [README.md](README.md) for what the service does and
-[docs/mcp_server.md](../../docs/mcp_server.md) for the design decisions.
+[docs/api/mcp_server.md](../../docs/api/mcp_server.md) for the design decisions.
 
 ## Build
 
@@ -83,7 +83,7 @@ Anything free-form — file paths, refs, search text — goes into the query
 string, which may hold any characters.
 
 ### Adding a tool
-1. Pick the `/api/v2` endpoint and read its OpenAPI spec in `docs/api_v2/`.
+1. Pick the `/api/v2` endpoint and read its OpenAPI spec in `docs/api/v2/`.
 2. Add an input struct in `catalog.go`. Embed `RepoRef` / `TeamRef` /
    `PullRef` / `IssueRef` / `TicketRef` / `Paging` where they fit.
    - `json` names must match the API parameter names exactly.
@@ -97,7 +97,7 @@ string, which may hold any characters.
 3. Add a `tool[Input](Spec{...})` entry: name in snake_case, verb first;
    `Scope` must be the endpoint's `requires_scope`.
 4. Update the tool table in `README.md` and the tool list in
-   `docs/mcp_server.md`.
+   `docs/api/mcp_server.md`.
 5. `TestCatalogIsConsistent` checks names, scopes and schema inference.
 
 No delete tools: an agent acting for the user must not destroy data.

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The execution plan of the whole test suite — the single source of the
-# order tests run in (see docs/integration_test_plan.md §7). Plain Ruby, no
+# order tests run in (see docs/testing/integration_test_plan.md §7). Plain Ruby, no
 # Rails: test/support/test_ordering.rb sorts the loaded test classes by it,
 # and the stage / lane runner reads it before any app code is loaded.
 #

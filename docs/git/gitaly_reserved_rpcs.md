@@ -42,7 +42,7 @@ Fix both first.
 
 `UserCherryPick` shares `call_cherry_pick_or_revert` and
 `handle_cherry_pick_or_revert_response` with `UserRevert`
-([pull_request_revert.md](pull_request_revert.md)).
+([pull_request_revert.md](../design/pull_request_revert.md)).
 
 ## Remotes and repository administration
 

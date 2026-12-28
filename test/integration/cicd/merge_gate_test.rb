@@ -2,7 +2,7 @@
 
 require_relative '../../test_helper'
 
-# CI/CD slice S5 (docs/cicd_design.md 10): required checks chosen in branch
+# CI/CD slice S5 (docs/design/cicd_design.md 10): required checks chosen in branch
 # protection block merging until each one passed on the commit being merged.
 # Runs are built directly and reported through the real state machine.
 class CicdMergeGateIntegrationTest < IntegrationTests::TestCase

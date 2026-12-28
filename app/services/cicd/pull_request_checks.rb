@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Cicd
-  # What a pull request's checks tab and merge box show (docs/cicd_design.md
+  # What a pull request's checks tab and merge box show (docs/design/cicd_design.md
   # 9.4): one group per job with its latest main run on the current head, and
   # one row per check with its latest child run there. Declared checks
   # without a run are listed as missing; checks the CI reported without

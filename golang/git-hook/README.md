@@ -8,9 +8,9 @@ Gitaly runs the three hooks on every push (`git receive-pack` executes them as t
 
 ## Running in Gitskiff
 
-- **`bin/dev`** runs the hooks inside the `gitskiff/gitaly:dev` image. `docker/Dockerfile.gitaly` builds gitaly and git-hook together (both need the git CLI, the hooks a static libgit2) and installs the hook tree at `/opt/gitskiff/git-hook` (`bin/`, `<hook>.d/` symlinks, `config/`, `templates/`, `logs/`); Gitaly runs `pre-receive.d/pre-receive` and `update.d/update` as its custom hooks. The image entrypoint (`docker/gitaly/entrypoint.sh`) renders `config/<hook>.yml` from `docker/gitaly/hooks/<hook>.yml.tmpl` with `GITSKIFF_RAILS_URL` and `GITSKIFF_INTERNAL_TOKEN`, so a change under `golang/git-hook` needs `bin/dev-go build gitaly` and a restart of `bin/dev`. The hook logs are written to the `hooks/` subdirectory of `GITALY_LOG_DIR`. See [docs/development.md](../../docs/development.md#5-go-services).
-- **`bin/test`** builds the binaries natively (`golang/build-all.sh git-hook`) and assembles a hook tree under `tmp/integration_hooks/` with `bin/render-integration-hooks`, whose `pre-receive` / `update` configs (from `config/<hook>.dev.yml.tmpl`) point `auth_server` at the internal-API stub of the test run. See [docs/testing.md](../../docs/testing.md).
-- **A deployment** runs the same image: the templates are rendered with the site's environment (`docker/.env` / `docker/config.yml`). See [docs/deployment.md](../../docs/deployment.md).
+- **`bin/dev`** runs the hooks inside the `gitskiff/gitaly:dev` image. `docker/Dockerfile.gitaly` builds gitaly and git-hook together (both need the git CLI, the hooks a static libgit2) and installs the hook tree at `/opt/gitskiff/git-hook` (`bin/`, `<hook>.d/` symlinks, `config/`, `templates/`, `logs/`); Gitaly runs `pre-receive.d/pre-receive` and `update.d/update` as its custom hooks. The image entrypoint (`docker/gitaly/entrypoint.sh`) renders `config/<hook>.yml` from `docker/gitaly/hooks/<hook>.yml.tmpl` with `GITSKIFF_RAILS_URL` and `GITSKIFF_INTERNAL_TOKEN`, so a change under `golang/git-hook` needs `bin/dev-go build gitaly` and a restart of `bin/dev`. The hook logs are written to the `hooks/` subdirectory of `GITALY_LOG_DIR`. See [docs/operations/development.md](../../docs/operations/development.md#5-go-services).
+- **`bin/test`** builds the binaries natively (`golang/build-all.sh git-hook`) and assembles a hook tree under `tmp/integration_hooks/` with `bin/render-integration-hooks`, whose `pre-receive` / `update` configs (from `config/<hook>.dev.yml.tmpl`) point `auth_server` at the internal-API stub of the test run. See [docs/testing/testing.md](../../docs/testing/testing.md).
+- **A deployment** runs the same image: the templates are rendered with the site's environment (`docker/.env` / `docker/config.yml`). See [docs/operations/deployment.md](../../docs/operations/deployment.md).
 
 A native `make install` produces the same layout under `<prefix>/`; see [Build instructions](./docs/development-guide.md).
 
@@ -65,7 +65,7 @@ The executable is a compatibility no-op that drains stdin. Gitaly sends the
 complete successful changes to Rails `/post_receive`; Rails persists one receipt
 and enqueues one standard ActiveJob per push. There is no Redis configuration,
 manual Sidekiq encoding, APP_SESSION dedup lock or branch-limit truncation here.
-See [Push event delivery](../../docs/post_receive.md).
+See [Push event delivery](../../docs/git/post_receive.md).
 
 ## Cross-cutting mechanisms (validation hooks)
 
@@ -97,7 +97,7 @@ post-receive needs no configuration. Details: [Configuration guide](./docs/confi
 - [Build instructions](./docs/development-guide.md) — the native build and the `<hook>.d` layout
 - [Configuration guide](./docs/config.md)
 - [Pitfalls of timeout handling](./docs/timeout.md)
-- The business rules the hooks hand off to, on the Rails side: [Git hooks](../../docs/git_hooks.md), [Git hook hardening](../../docs/git_hook_hardening.md), [Push event delivery](../../docs/post_receive.md)
+- The business rules the hooks hand off to, on the Rails side: [Git hooks](../../docs/git/git_hooks.md), [Git hook hardening](../../docs/git/git_hook_hardening.md), [Push event delivery](../../docs/git/post_receive.md)
 
 ## Technical details
 - File-size and commit validation use Gitaly RPCs from Rails; update still uses libgit2 for read-only paths.

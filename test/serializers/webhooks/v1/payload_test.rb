@@ -2,7 +2,7 @@
 
 require 'test_helper'
 
-# The v1 body is a public contract (docs/webhooks.md): fixed keys, whitelisted
+# The v1 body is a public contract (docs/api/webhooks.md): fixed keys, whitelisted
 # fields, and no account emails.
 class Webhooks::V1::PayloadTest < ActiveSupport::TestCase
   USER = { 'id' => 7, 'name' => 'Ann', 'username' => 'ann', 'email' => 'ann@example.com',

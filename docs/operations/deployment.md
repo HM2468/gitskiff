@@ -250,7 +250,7 @@ replicas of one node behind a load balancer do not work, and sharing one
 repositories volume across nodes (NFS) is not supported. Gitskiff runs no
 repository replication: a node is protected by its disks and its backups,
 and capacity grows by adding nodes. Why this model, and what it was weighed
-against: [repository_ha.md](repository_ha.md).
+against: [repository_ha.md](../git/repository_ha.md).
 
 - **One node first.** A single gitaly serves a small or medium team; give it
   fast local disks and raise CPU and memory before adding nodes
@@ -504,7 +504,7 @@ a Rails 500 and an unreachable Rails (502 / 503 / 504) get the static pages of
 the gateway image in the user's language (the `locale` cookie Rails keeps,
 else the browser's), so they show even while the
 database or Redis is down. 4xx and everything under `/api/` pass through from
-Rails. See [docker/frontend-assets.md](../docker/frontend-assets.md#6-error-pages).
+Rails. See [docker/frontend-assets.md](../../docker/frontend-assets.md#6-error-pages).
 
 **Upgrading from the single-container layout:**
 
@@ -742,7 +742,7 @@ Mermaid, Swagger UI) in `vendor/javascript/`, pinned by
 `config/importmap.rb`. The image build fails if an import map pin or a
 layout points at a remote URL. Versions and the upgrade procedure:
 `vendor/javascript/README.md`. The full compile and request path is in
-[docker/frontend-assets.md](../docker/frontend-assets.md).
+[docker/frontend-assets.md](../../docker/frontend-assets.md).
 
 compose mounts no application source into the rails container. The build
 also produces `gitskiff/gateway`: nginx with exactly this build's compiled

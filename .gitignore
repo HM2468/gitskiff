@@ -33,7 +33,7 @@ public/webpacks
 config/environments/*.rb
 # The test environment is part of the test infrastructure and must not
 # drift per machine — it is committed like development.rb.example's content,
-# but directly (see docs/development.md "Config files").
+# but directly (see docs/operations/development.md "Config files").
 !config/environments/test.rb
 .vscode
 private
@@ -133,7 +133,7 @@ ENABLE_GITALY
 /golang/git-lfs/config/lfsd.ini
 /golang/git-lfs/_build
 
-# Optional dev TLS config, certificate and key (see docs/development.md)
+# Optional dev TLS config, certificate and key (see docs/operations/development.md)
 /docker/nginx/dev/tls.conf
 /docker/nginx/dev/certs/
 # Production gateway TLS (see docker/nginx/prod/tls.conf.example)

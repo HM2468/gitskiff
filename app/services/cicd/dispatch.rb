@@ -2,7 +2,7 @@
 
 module Cicd
   # Sends a main run's trigger webhook to its job's trigger URL
-  # (docs/cicd_design.md 7.2) and logs every attempt in
+  # (docs/design/cicd_design.md 7.2) and logs every attempt in
   # cicd_integration_events (direction out). Signed GitHub style:
   # X-Gitskiff-Signature = sha256=hex(HMAC-SHA256(signing_secret, body)), so a
   # Generic Webhook Trigger whitelist can reject forgeries before a build is

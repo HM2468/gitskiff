@@ -1,8 +1,8 @@
 # Coding rules — frontend
 
-Rules for everything a user sees. [CLAUDE.md](../CLAUDE.md) points here. Rules are cited as `§F1`…;
-`§G1`… are in [coding_rules_general.md](coding_rules_general.md). How the frontend is put together:
-[frontend.md](frontend.md).
+Rules for everything a user sees. [CLAUDE.md](../../CLAUDE.md) points here. Rules are cited as `§F1`…;
+`§G1`… are in [coding_rules/general.md](general.md). How the frontend is put together:
+[frontend.md](../frontend/frontend.md).
 
 | Group | Rules |
 |---|---|
@@ -130,7 +130,7 @@ Never wrap the operation object in quotes (`"%{name}"` / `「%{name}」`) in con
 
 ### F7. Search boxes — one controller, the same behavior everywhere
 
-Every search or filter text input — a list page's search, the filter row of a dropdown menu, a picker panel, a file-tree filter — is driven by the one `search-box` controller (`app/javascript/controllers/search_box_controller.js`): type, pause, search. Auto-submitting, clearing and the keys are its job, globally; page code only shows the results. Never hand-roll a debounce, an `input->…#search` / `#filter` action, a clear button or a bare `<input type="search">`. **Read [docs/search_box.md](search_box.md) before changing the controller's timings or the typing carried across the page swap** — the pause values, their rationale and the retuning procedure live there.
+Every search or filter text input — a list page's search, the filter row of a dropdown menu, a picker panel, a file-tree filter — is driven by the one `search-box` controller (`app/javascript/controllers/search_box_controller.js`): type, pause, search. Auto-submitting, clearing and the keys are its job, globally; page code only shows the results. Never hand-roll a debounce, an `input->…#search` / `#filter` action, a clear button or a bare `<input type="search">`. **Read [docs/frontend/search_box.md](../frontend/search_box.md) before changing the controller's timings or the typing carried across the page swap** — the pause values, their rationale and the retuning procedure live there.
 
 - **Markup**: `render 'shared/search_form', url:, hidden:, …` for a list page (a GET form carrying the page's other query parameters, so a search keeps them); `render 'shared/search_box', name:, value:, placeholder:, submit:` for the box alone — `submit: true` only when the box sits in a GET form it should send (the new-repository form's .gitignore filter is inside a POST form: its box only announces its query); `name: nil` for a box that is only read in the browser; `manual: true` for a search too costly to run while typing (code search): it searches on Enter and on clearing only. A dropdown menu or picker panel gets its filter row from `shared/_dropdown_search` (`search:` on `shared/_dropdown`): the row mounts the controller itself, so it travels with the menu when the `dropdown` controller portals it under `<body>`, which drops the targets and actions of any controller outside it.
 - **Behavior**: a query is searched once the user pauses — 300 ms after the last keystroke when the results change in place (a picker, a list filtered in the browser), 500 ms when the box sends its form, because that navigates the page and a premature submit cuts a word in two (trimmed; the same query is not searched twice) — and announced on the input as `search-box:search` (`event.detail.query`, bubbles). A box that sends its form keeps the typing going across that navigation: Turbo replaces the page, so the controller copies the text typed while it was loading into the new page's box (`turbo:before-render`) and the connecting box takes the focus and the caret back, searching the newer text once its own pause is over; a link followed meanwhile or a history restoration drops it. Enter searches at once and never submits a surrounding form implicitly; the clear button and Escape in a box with text empty the box, search again and keep the focus; Escape in an empty box is announced as `search-box:escape` (the shared `dropdown` controller closes its menu on it). Page code that empties a box itself dispatches `search-box:reset` (`bubbles: true`) on the input: the box clears without searching. An IME composition is never cut short.
@@ -237,7 +237,7 @@ Markdown fences and copyable examples share the code-block header, language labe
 
 Markdown Mermaid rendering uses the shared server pipeline, trusted-layout
 Stimulus integration and a locally bundled runtime. Read
-[docs/mermaid_rendering.md](mermaid_rendering.md) before changing its
+[docs/frontend/mermaid_rendering.md](../frontend/mermaid_rendering.md) before changing its
 markers, SVG sanitization, Turbo lifecycle or vendored dependencies. Do not
 allow user Markdown to set controllers, loosen the HTML sanitizer for SVG,
 or introduce runtime CDN dependencies for diagrams.
@@ -254,7 +254,7 @@ or introduce runtime CDN dependencies for diagrams.
 Every frontend dependency — CSS, fonts, JavaScript — is vendored
 (`vendor/assets/`, `vendor/javascript/`) so private-network deployments
 work offline; versions and the upgrade procedure are in
-[vendor/javascript/README.md](../vendor/javascript/README.md). Never link a CDN
+[vendor/javascript/README.md](../../vendor/javascript/README.md). Never link a CDN
 in a layout or pin a remote URL in `config/importmap.rb` — the image build
 fails on it. The gateway image (nginx + the same build's assets) is built
 together with the rails image (bake group `web`); ship them as a pair.

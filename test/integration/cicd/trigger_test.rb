@@ -3,7 +3,7 @@
 require_relative '../../test_helper'
 require 'socket'
 
-# CI/CD slice S2 (docs/cicd_design.md 7): published events create a main run
+# CI/CD slice S2 (docs/design/cicd_design.md 7): published events create a main run
 # plus child check runs for every matching job and deliver a signed trigger
 # webhook to a process-local receiver. The private-network allowlist is
 # stubbed to this loopback receiver only; the blocked case runs without it.

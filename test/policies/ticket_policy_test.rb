@@ -258,7 +258,7 @@ class TicketPolicyTest < ActiveSupport::TestCase
   # TicketPolicy#destroy!: the comment's author, or Repo Maintainer and above.
   # The issue author rule of destroy_ticket! covers the issue itself only —
   # an author with read access deletes their issue, not somebody else's comment
-  # (docs/repo_permissions.md "Repository gates"); a team ticket's comments
+  # (docs/design/repo_permissions.md "Repository gates"); a team ticket's comments
   # still answer through TicketPolicy, the ticket's author included
   test 'repo issue: comments are deleted by their author or a repo maintainer, not by the issue author alone' do
     repo = build_repo(owner: build_user)

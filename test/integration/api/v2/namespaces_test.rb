@@ -7,7 +7,7 @@ require_relative '../../../test_helper'
 # class's own with alice as Developer (the repo cases compare totals across
 # requests, which repo writers of other lanes would shift in the demo team);
 # the "other user" namespace is bob's, and the foreign team (a team no demo
-# user belongs to) is created just-in-time (docs/integration_test_plan.md §5). Repos under a namespace are created just-in-time through
+# user belongs to) is created just-in-time (docs/testing/integration_test_plan.md §5). Repos under a namespace are created just-in-time through
 # IntegrationTests::Fixtures.create_repo; the POST cases write directly — the
 # test database is rebuilt on every run, so there is no write gating.
 class NamespacesIntegrationTest < IntegrationTests::TestCase

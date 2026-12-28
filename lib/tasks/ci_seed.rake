@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Development data for the optional Jenkins stack of bin/dev --ci
-# (bin/dev-jenkins, docs/jenkins_ci.md "Seeding"). Idempotent: every run
+# (bin/dev-jenkins, docs/operations/jenkins_ci.md "Seeding"). Idempotent: every run
 # looks the records up first and only creates or repairs what is missing, so
 # it can run on every bin/dev --ci start. Never touches other accounts.
 #

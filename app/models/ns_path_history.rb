@@ -23,7 +23,7 @@
 # rename and shrinks when the namespace is destroyed or takes a former path
 # back; nothing is disabled to hand an address over — an address that still
 # belongs to a namespace is refused before the save (Namespace.path_taken?).
-# See docs/path_history.md.
+# See docs/design/path_history.md.
 class NsPathHistory < ActiveRecord::Base
   self.table_name = 'namespace_path_histories'
 

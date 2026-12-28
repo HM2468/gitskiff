@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Just-in-time fixture builders for the integration suites — see
-# docs/integration_test_plan.md §3 / §4.
+# docs/testing/integration_test_plan.md §3 / §4.
 #
 # The base set (demo team + demo-alice / demo-bob / demo-eve / demo-carol /
 # demo-dave / demo-jenkins + per-user OAuth apps) is owned by db/seeds — the

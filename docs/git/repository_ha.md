@@ -8,7 +8,7 @@ makes data loss recoverable. Rails, Sidekiq and the Go gates stay stateless and
 scale out as before; this note is about the stateful part, the repositories.
 
 How to run it — RAID, snapshots, warm standby, shards — is in
-[deployment.md "Scaling gitaly"](deployment.md#scaling-gitaly). This note
+[deployment.md "Scaling gitaly"](../operations/deployment.md#scaling-gitaly). This note
 records the decision and the alternatives it was weighed against.
 
 ## The decision
@@ -17,7 +17,7 @@ records the decision and the alternatives it was weighed against.
 |---|---|---|
 | A disk fails | RAID 1/10 or a mirrored ZFS pool under `${DATA_DIR}/repositories`; invisible to the application | Replicas on other nodes |
 | The server is lost | Restore the last backup onto a warm standby host and start the stack there | Automatic failover |
-| Deletion, force-push, corruption | Backups: filesystem snapshots copied off the host, and Gitaly's per-repository server-side backups to off-site object storage: a nightly window, increments of the repositories pushed to, a weekly full backup that becomes the only kept chain ([deployment.md](deployment.md#scaling-gitaly)) | Replication, which copies the damage to every replica |
+| Deletion, force-push, corruption | Backups: filesystem snapshots copied off the host, and Gitaly's per-repository server-side backups to off-site object storage: a nightly window, increments of the repositories pushed to, a weekly full backup that becomes the only kept chain ([deployment.md](../operations/deployment.md#scaling-gitaly)) | Replication, which copies the damage to every replica |
 | More repositories or load | Add independent shards (`gitaly-2`, …); new namespaces are placed on them | Read replicas |
 
 The cost is a **recovery point equal to the last backup** and a **manual
@@ -42,7 +42,7 @@ on every day the cluster runs, not only on the day a server dies:
 
 For that reason Gitskiff **removed Praefect** (GitLab's Gitaly Cluster proxy)
 from its Gitaly fork, together with its PostgreSQL database and tooling; see
-[golang/gitaly/CLAUDE.md](../golang/gitaly/CLAUDE.md) "No Praefect". It had
+[golang/gitaly/CLAUDE.md](../../golang/gitaly/CLAUDE.md) "No Praefect". It had
 never been deployed.
 
 ## How other products do it

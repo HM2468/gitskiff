@@ -5,7 +5,7 @@ require_relative '../../../test_helper'
 # Team sprints: /teams/{team_namespace}/sprints[/{id}]. The board is built
 # just-in-time through the API under test (create / update / delete) plus the
 # team web lifecycle routes (start / complete — status is never submitted
-# directly); see docs/integration_test_plan.md §5.
+# directly); see docs/testing/integration_test_plan.md §5.
 class SprintsIntegrationTest < IntegrationTests::TestCase
   LIST = '/teams/{team_namespace}/sprints'
   SHOW = '/teams/{team_namespace}/sprints/{id}'

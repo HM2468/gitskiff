@@ -3,7 +3,7 @@
 # CI/CD v8 keeps only integrations, jobs, delivery events and check runs (main
 # run + child checks). Report import, findings, tests, metrics, artifacts,
 # steps, gate overrides, finding dismissals and deployment tracking were
-# removed; see docs/cicd_design.md. `down` restores the structure, not data.
+# removed; see docs/design/cicd_design.md. `down` restores the structure, not data.
 class DropUnusedCicdResultModels < ActiveRecord::Migration[8.1]
   DROPPED_TABLES = %i[
     check_findings check_test_results check_metrics check_artifacts check_reports check_steps

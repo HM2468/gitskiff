@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The CI/CD checks of a pull request's current head (docs/cicd_design.md
+# The CI/CD checks of a pull request's current head (docs/design/cicd_design.md
 # 9.4): the checks tab panel and the merge box (summary and required-check
 # gate) are Turbo Frames that reload themselves after a cicd_refresh
 # broadcast, each request rendered for the viewer; rerun requires

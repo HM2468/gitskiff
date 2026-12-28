@@ -6,7 +6,7 @@ class Git::RecoverPushesJob < ApplicationJob
   # /allowed prepares the receipt, /post_receive turns it pending. One still
   # prepared after this never saw its post-receive (the push failed after the
   # hooks, the client went away, the callback was lost). Nothing records which
-  # refs, if any, succeeded, so it is never replayed (docs/post_receive.md):
+  # refs, if any, succeeded, so it is never replayed (docs/git/post_receive.md):
   # it ends as discarded instead of staying prepared forever
   # (GitPushReceipt.discard_prepared_older_than!).
   PREPARED_TIMEOUT = 1.hour

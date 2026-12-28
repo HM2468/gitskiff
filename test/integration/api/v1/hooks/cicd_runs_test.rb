@@ -2,7 +2,7 @@
 
 require_relative '../../../../test_helper'
 
-# CI/CD slice S3 (docs/cicd_design.md 6 and 8): the callback endpoint
+# CI/CD slice S3 (docs/design/cicd_design.md 6 and 8): the callback endpoint
 # POST /api/v1/hooks/cicd/runs/:id, the run state machine, the timeout sweep
 # and the delivery log cleanup. Runs are built directly with their callback
 # token, so no trigger webhook is sent.

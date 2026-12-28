@@ -1,4 +1,4 @@
-// Gitskiff Shared Library (docs/cicd_design.md 11.4, docs/jenkins_ci.md):
+// Gitskiff Shared Library (docs/design/cicd_design.md 11.4, docs/operations/jenkins_ci.md):
 // reports one Gitskiff trigger's results from a Jenkinsfile.
 //
 //   @Library('gitskiff') _
@@ -14,7 +14,7 @@
 // the callback URL and token stay in this script's state on the controller,
 // never in an environment variable, a command line or the log, and every
 // check body runs with GITSKIFF_PAYLOAD emptied, so commands of the pull
-// request cannot report on behalf of other checks (docs/cicd_design.md
+// request cannot report on behalf of other checks (docs/design/cicd_design.md
 // 12.1). Builds started without a payload run every check and report
 // nothing.
 //

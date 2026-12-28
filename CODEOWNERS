@@ -1,4 +1,4 @@
-# CI/CD trust boundary (docs/cicd_design.md 12.1): the pipeline runs the pull
+# CI/CD trust boundary (docs/design/cicd_design.md 12.1): the pipeline runs the pull
 # request's Jenkinsfile, so whatever decides how the required checks run and
 # report needs a code owner's approval before it can be merged. Gitskiff reads
 # this file from the pull request's target branch.

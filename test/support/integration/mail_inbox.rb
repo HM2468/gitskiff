@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Inbox of the integration mail cases — see docs/integration_test_plan.md §4.
+# Inbox of the integration mail cases — see docs/testing/integration_test_plan.md §4.
 #
 # With Sidekiq::Testing.inline! (TestCase setup) and ActionMailer's :test
 # delivery (config/environments/test.rb), a request that publishes an event

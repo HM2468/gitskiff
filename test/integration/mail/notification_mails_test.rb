@@ -8,7 +8,7 @@ require_relative '../../test_helper'
 # link. Rendering of every mail type is covered by test/mailers; this suite
 # checks real delivery through the EventBus pipeline (Sidekiq inline →
 # ActionMailer :test deliveries, read via IntegrationTests::MailInbox — see
-# docs/integration_test_plan.md §4).
+# docs/testing/integration_test_plan.md §4).
 #
 # The actor is alice; mail goes to bob (the assignee / mentioned member).
 # Cases are non-transactional, so tickets, repos and markers are uniquified

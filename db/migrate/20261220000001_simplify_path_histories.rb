@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Path histories become what docs/path_history.md describes: one row per
+# Path histories become what docs/design/path_history.md describes: one row per
 # rename, an address-to-id map without flags. A namespace rename records the
 # path it left in namespace_path_histories; a repository path rename records
 # the path it left in repo_path_histories, keyed by the namespace's id

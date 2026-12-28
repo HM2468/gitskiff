@@ -1,5 +1,5 @@
 // Gitskiff's own checks for the optional Jenkins stack (docker/compose.ci.yml,
-// docs/jenkins_ci.md). The `gitskiff` job seeded by docker/jenkins/casc.yaml
+// docs/operations/jenkins_ci.md). The `gitskiff` job seeded by docker/jenkins/casc.yaml
 // supplies the parameters. Every check runs in the CI_IMAGE container
 // (docker/Dockerfile.ci) on the stack's Docker-in-Docker daemon; the agent
 // itself has no toolchain.

@@ -17,7 +17,7 @@
 #  idx_repo_members_user               (user_id)
 #
 class RepoMember < ActiveRecord::Base
-  # The six repository tiers (docs/repo_permissions.md). No access is
+  # The six repository tiers (docs/design/repo_permissions.md). No access is
   # "no access": a team role holds it (the contractor), a repo_members record
   # never does — it is the absence of a record
   NO_ACCESS  = 0

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module PullRequests
-  # The required-checks merge gate (docs/cicd_design.md 10). Active while the
+  # The required-checks merge gate (docs/design/cicd_design.md 10). Active while the
   # pull request's protection policy has require_status_checks on and names
   # required checks; then every required check must have passed on head_sha:
   # its latest child run there completed with a conclusion the CI reported

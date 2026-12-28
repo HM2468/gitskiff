@@ -8,7 +8,7 @@ tickets and knowledge bases on the user's behalf.
 It is an OAuth **resource server** only. Rails issues the tokens, and every
 tool call ends up as a Rails `/api/v2` request, so permissions are enforced
 in one place. The design and its rationale are in
-[docs/mcp_server.md](../../docs/mcp_server.md).
+[docs/api/mcp_server.md](../../docs/api/mcp_server.md).
 
 ```
 agent ──POST /mcp, Bearer gso_...──▶ nginx ──▶ gitskiff-mcp ──/api/v2, Bearer <exchanged API token>──▶ Rails
@@ -34,20 +34,20 @@ _build/bin/gitskiff-mcp -v                    # version info
 In development `bin/dev` runs it on port 3005 (Procfile.dev `mcp`) from the
 `gitskiff/mcp:dev` image (`docker/Dockerfile.golang`, built by
 `bin/dev-go build mcp`; see
-[docs/development.md](../../docs/development.md#5-go-services)); the image
+[docs/operations/development.md](../../docs/operations/development.md#5-go-services)); the image
 entrypoint renders `config/mcp.yml` from `docker/mcp/mcp.yml.tmpl` with the
 values `bin/dev-go` passes on every start, so a Go change needs
 `bin/dev-go build mcp` and a restart of `bin/dev`. nginx forwards `/mcp`
 and `/.well-known/oauth-protected-resource/mcp` to it. A deployment runs
 the same image as the `mcp` service of `docker/compose.yml`
-([docs/deployment.md](../../docs/deployment.md)). `bin/test` builds the
+([docs/operations/deployment.md](../../docs/operations/deployment.md)). `bin/test` builds the
 binary natively (`golang/build-all.sh mcp`) but the test stack does not
 start it: the Rails-side tests below run in process.
 
 The default development endpoint is `http://gitskiff.test/mcp`.
 Claude Code requires an HTTPS token endpoint for this hostname. For Claude
 MCP testing, first opt in to
-[Local HTTPS](../../docs/development.md#local-https), then connect:
+[Local HTTPS](../../docs/operations/development.md#local-https), then connect:
 
 ```bash
 claude mcp add -s user --transport http gitskiff https://gitskiff.test/mcp
@@ -70,7 +70,7 @@ token exchange and its audience rules — is covered in process by
 `test/integration/api/v2/mcp_tokens_test.rb` (`bin/test`); there is no
 JSON-RPC tool-call suite, since every tool call is an API v2 request the
 api suite already covers. See
-[docs/testing.md](../../docs/testing.md#mcp-server-integration-tests).
+[docs/testing/testing.md](../../docs/testing/testing.md#mcp-server-integration-tests).
 
 ## Endpoints
 

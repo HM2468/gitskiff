@@ -64,17 +64,17 @@ in API v2), `T` = a team.
 | List / show namespaces (own user + teams, roles, case-insensitive) | `/namespaces` | `listNamespaces`, `getNamespace` | `test/integration/api/v2/namespaces_test.rb` | ✅ |
 | Repos of a namespace (visibility, sort, search, foreign namespaces hidden) | team / user home | `listNamespaceRepos` | `test/integration/api/v2/namespaces_test.rb` | ✅ |
 | Path availability, namespace update, user search | `/namespaces/:available`, `/namespaces/:id/update`, `/system/users` | — | `test/integration/namespaces/web_test.rb`; namespace dropdown JSON (`GET /namespaces`) untested | ✅ |
-| Path history of a namespace ([path_history.md](path_history.md)): a team path or username change keeps the old addresses resolving for git, renaming back drops the alias it takes over, an address still owned is refused, a destroyed owner releases its addresses | `T/settings` (path), `/:user/settings` (username) | — | `test/integration/path_history_test.rb` | ✅ |
+| Path history of a namespace ([path_history.md](../design/path_history.md)): a team path or username change keeps the old addresses resolving for git, renaming back drops the alias it takes over, an address still owned is refused, a destroyed owner releases its addresses | `T/settings` (path), `/:user/settings` (username) | — | `test/integration/path_history_test.rb` | ✅ |
 
 ## 4. Repositories: lifecycle and settings
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
 | Create repo (personal / team, README init) | `/repos/new`, `/repos/check_path` | `createNamespaceRepo` | `test/integration/api/v2/namespaces_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/integration/repos/settings_web_test.rb` (Web form, `check_path` incl. path format) | ✅ |
-| Migrating repositories from another host: a client-side script, the server has no import ([repo_migration.md](repo_migration.md)) | `script/migrate-repos` | `createNamespaceRepo` | `test/integration/api/v2/repos_test.rb` (repository creation) | ⚠️ the script has no automated test |
+| Migrating repositories from another host: a client-side script, the server has no import ([repo_migration.md](../operations/repo_migration.md)) | `script/migrate-repos` | `createNamespaceRepo` | `test/integration/api/v2/repos_test.rb` (repository creation) | ⚠️ the script has no automated test |
 | Basic info, visibility, features (squash, rebase, read-only, web edit, …), archive | `R/settings/basic`, `…/features`, `…/visibility`, `…/archive` | — | `test/integration/repos/settings_test.rb`, `test/integration/git/push_rules_test.rb` (archived repo rejects push) | ✅ |
 | Transfer, old-path redirect, delete (Web only) | `R/settings/danger`, `R/settings/transfer` | — | `test/integration/repos/transfer_test.rb`, `test/integration/path_history_test.rb` (repository rename keeps the old address for git; a transfer drops the repository's aliases and is refused onto an old one) | ✅ |
-| Members ([repo_permissions.md](repo_permissions.md)) | `R/settings/members` | `listRepoMembers` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/settings_web_test.rb` (Web add / remove, candidates) | ✅ |
+| Members ([repo_permissions.md](../design/repo_permissions.md)) | `R/settings/members` | `listRepoMembers` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/settings_web_test.rb` (Web add / remove, candidates) | ✅ |
 | Branch protection (rules, batch protect, toggle, approvals) | `R/settings/branch_protection` | — | `test/integration/repos/settings_test.rb` (batch protect), `test/integration/git/http_push_pull_test.rb` (push rejected), `test/integration/api/v1/internal/gitaly_test.rb`, `test/integration/pulls/merge_methods_test.rb`, `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, toggle through the model's `activate!` / `disable!`, a failed sync handed to `Repos::SyncBranchProtectionJob`, exceptions) | ✅ |
 | Repo webhooks (CRUD, test, deliveries, redeliver) | `R/settings/web_hooks` | — | `test/integration/git/http_push_pull_test.rb` (push event delivered), `test/integration/repos/web_writes_test.rb` (redeliver), `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, test event, deliveries) | ✅ |
 | Deploy keys | `R/settings/deploy_keys` | — | `test/integration/git/lfs_test.rb` (SSH LFS download-only), `test/integration/repos/settings_web_test.rb` (Web add / toggle / remove) | ✅ |
@@ -98,7 +98,7 @@ in API v2), `T` = a team.
 | Compare refs | `R/compare/*`, `R/diffs/*` | `compareRepoRefs` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/code_pages_test.rb` (Web compare and diff endpoints) | ✅ |
 | Insights: traffic, contributors, activity, languages | `R/insights/*` | — | `test/integration/repos/insights_test.rb` | ✅ |
 | Markdown rendering, sanitizing, code highlighting | everywhere | — | `test/lib/markdown/sanitizer_test.rb`, `test/integration/team_tickets_show_test.rb` | ✅ |
-| Mermaid diagrams in Markdown ([mermaid_rendering.md](mermaid_rendering.md)): drawn in the browser, styles included, external resources refused | Markdown bodies | — | `test/lib/markdown/rendering_test.rb`, `test/javascript/mermaid_source_test.rb` | ✅ |
+| Mermaid diagrams in Markdown ([mermaid_rendering.md](../frontend/mermaid_rendering.md)): drawn in the browser, styles included, external resources refused | Markdown bodies | — | `test/lib/markdown/rendering_test.rb`, `test/javascript/mermaid_source_test.rb` | ✅ |
 
 ## 6. Branches, tags and releases
 
@@ -117,13 +117,13 @@ in API v2), `T` = a team.
 |---------|-----|--------|-------|--------|
 | List, filter, search, sort | `R/pulls` | `listPullRequests` | `test/integration/api/v2/pulls_test.rb`, `test/integration/pulls/web_pages_test.rb` (Web tabs, search, sort, author / label filters) | ✅ |
 | Create, edit, close, reopen, draft, labels | `R/pull/new`, `R/pull/:iid` | `createPullRequest`, `getPullRequest`, `updatePullRequest` | `test/integration/api/v2/pulls_test.rb`, `test/integration/pulls/web_pages_test.rb` (Web forms, reader denied), `test/integration/pulls/state_transitions_test.rb` (push-time close on a gone target branch, the close a branch deletion brings about, `state_event` moves, the state scopes / tab counts / list order reading the state column) | ✅ |
-| Linked tickets: the repository's bound tickets — sidebar dropdown, new-PR form, body / commit mentions; merge can resolve them ([ticket_system.md](ticket_system.md#repository-binding-and-pull-request-links)) | `R/pull/:iid`, `R/pull/new` | `related_ticket_ids` on `createPullRequest` / `updatePullRequest`, `tickets` on `getPullRequest` | `test/integration/pulls/ticket_links_test.rb` (linkable / readable rules, full-set sync, sidebar Turbo Stream, candidates JSON), `test/integration/api/v2/pulls_test.rb` | ✅ |
+| Linked tickets: the repository's bound tickets — sidebar dropdown, new-PR form, body / commit mentions; merge can resolve them ([ticket_system.md](../design/ticket_system.md#repository-binding-and-pull-request-links)) | `R/pull/:iid`, `R/pull/new` | `related_ticket_ids` on `createPullRequest` / `updatePullRequest`, `tickets` on `getPullRequest` | `test/integration/pulls/ticket_links_test.rb` (linkable / readable rules, full-set sync, sidebar Turbo Stream, candidates JSON), `test/integration/api/v2/pulls_test.rb` | ✅ |
 | Commits and changed files | `R/pull/:iid` | `listPullRequestCommits`, `listPullRequestFiles` | `test/integration/api/v2/pulls_test.rb` | ✅ |
 | Comments and inline diff comments | `R/comments` | `listPullRequestComments`, `createPullRequestComment`, `updatePullRequestComment`, `deletePullRequestComment` | `test/integration/api/v2/pulls_test.rb`, `test/integration/pulls/conflicts_test.rb` (inline position kept) | ✅ |
 | Resolve / unresolve diff threads | `R/diff_positions/:id/*` | — | `test/integration/pulls/web_review_merge_test.rb` | ✅ |
 | Reviews: approve, request changes, neutral, reset, dismiss | `R/pull/:iid/review/*` | `listPullRequestReviews`, `submitPullRequestReview` | `test/integration/api/v2/pulls_test.rb`, `test/integration/pulls/merge_methods_test.rb`, `test/integration/pulls/web_review_merge_test.rb` (reset / dismiss) | ✅ |
 | Merge: merge commit, squash, rebase; approval and code-owner gates (Web only) | `R/pull/:iid/merge` | — | `test/integration/pulls/merge_methods_test.rb`, `test/integration/pulls/web_review_merge_test.rb` (Web endpoint, permission, disabled method), `test/services/repos/code_owners/check_service_test.rb` (the per-PR check lock: skipped while held, TTL, released by its own run only) | ✅ |
-| Revert a merged pull request: revert branch and pull request in one step, whatever the merge method; the merge range is recorded write-ahead ([pull_request_revert.md](pull_request_revert.md)) | `R/pull/:iid/revert` | — | `test/integration/pulls/revert_test.rb`, `test/integration/pulls/merge_methods_test.rb` (recorded range, unfinished merges) | ✅ |
+| Revert a merged pull request: revert branch and pull request in one step, whatever the merge method; the merge range is recorded write-ahead ([pull_request_revert.md](../design/pull_request_revert.md)) | `R/pull/:iid/revert` | — | `test/integration/pulls/revert_test.rb`, `test/integration/pulls/merge_methods_test.rb` (recorded range, unfinished merges) | ✅ |
 | Conflicts: list, load file content, resolve online | `R/pull/:iid` | — | `test/integration/pulls/conflicts_test.rb` (also the `merge_status` moves: `can_be_resolve` → `resolving` → the fresh verdict after the resolution; a failed resolution → `unchecked`) | ✅ |
 | Refresh on push, close when the source branch is deleted | — | — | `test/integration/git/http_push_pull_test.rb` | ✅ |
 
@@ -156,7 +156,7 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 | Team webhooks (CRUD, test, deliveries, redeliver) | `T/settings/web_hooks` | — | `test/integration/notifications/webhooks_test.rb`, `test/integration/teams/administration_test.rb` (redeliver) | ✅ |
 | Team home, team repositories page | `T/activities`, `T/repos` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
 
-## 10. Tickets ([ticket_system.md](ticket_system.md))
+## 10. Tickets ([ticket_system.md](../design/ticket_system.md))
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
@@ -176,9 +176,9 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| CRUD, start, complete ([lifecycle](sprints.md)) | `T/sprints`, `T/sprints/*` | `listSprints`, `createSprint`, `getSprint`, `updateSprint`, `deleteSprint` | `test/integration/team_sprints_crud_test.rb`, `test/integration/api/v2/sprints_test.rb`, `test/models/sprint_test.rb` | ✅ |
+| CRUD, start, complete ([lifecycle](../design/sprints.md)) | `T/sprints`, `T/sprints/*` | `listSprints`, `createSprint`, `getSprint`, `updateSprint`, `deleteSprint` | `test/integration/team_sprints_crud_test.rb`, `test/integration/api/v2/sprints_test.rb`, `test/models/sprint_test.rb` | ✅ |
 | Backlog planning, move tickets, reopen | `T/sprints/planning`, `T/sprints/move_tickets`, `T/sprints/:id/reopen` | — | `test/integration/sprints/planning_test.rb` | ✅ |
-| Ticket–sprint association: backlog scope, sprint-managed due dates ([rules](ticket_system.md#sprint-association)) | sprint switcher + read-only due date on `T/tickets/:id`; planning moves | `createTeamTicket` / `updateTeamTicket` (`sprint_id`), `updateSprint` (`end_date` cascade) | `test/models/ticket_test.rb`, `test/models/sprint_test.rb`, `test/integration/team_sprints_crud_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
+| Ticket–sprint association: backlog scope, sprint-managed due dates ([rules](../design/ticket_system.md#sprint-association)) | sprint switcher + read-only due date on `T/tickets/:id`; planning moves | `createTeamTicket` / `updateTeamTicket` (`sprint_id`), `updateSprint` (`end_date` cascade) | `test/models/ticket_test.rb`, `test/models/sprint_test.rb`, `test/integration/team_sprints_crud_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
 
 ## 12. Knowledge base
 
@@ -191,7 +191,7 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 | Document discussions (flat thread, attachments) | `T/kb/docs/:id` discussions | — | `test/integration/knowledge_bases/discussions_test.rb` | ✅ |
 | Document attachments | doc page | `listKbDocAttachments`, `createKbDocAttachment`, `getKbDocAttachment`, `updateKbDocAttachment`, `deleteKbDocAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
 
-## 13. Notifications ([event_bus_design.md](event_bus_design.md))
+## 13. Notifications ([event_bus_design.md](../design/event_bus_design.md))
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
@@ -200,13 +200,13 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 | Devise account mails (password reset, confirmation, account removal) | — | — | `test/mailers/devise_mailer_test.rb` | ✅ |
 | SMTP from system settings, mail switch | — | — | `test/mailers/system_mail_interceptor_test.rb` | ✅ |
 | One-click unsubscribe | `/-/unsubscribe/:token` | — | `test/integration/mail/notification_mails_test.rb` (page opens), `test/mailers/dispatcher/mailer_test.rb` (headers) | ✅ |
-| Webhook v1 payloads, signing ([webhooks.md](webhooks.md)) | — | — | `test/integration/notifications/webhooks_test.rb`, `test/serializers/webhooks/v1/payload_test.rb` | ✅ |
+| Webhook v1 payloads, signing ([webhooks.md](../api/webhooks.md)) | — | — | `test/integration/notifications/webhooks_test.rb`, `test/serializers/webhooks/v1/payload_test.rb` | ✅ |
 | IM channels (Feishu / Slack / WeCom / DingTalk) | — | — | — (no settings page yet) | ❌ |
 | Delivery / inbox retention cleanup jobs | — | — | `test/jobs/cleanup_jobs_test.rb` | ✅ |
 
 ## 14. Git access and internal API
 
-Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
+Hook business rules and lifecycle: [git_hooks.md](../git/git_hooks.md).
 
 | Feature | Entry | Tests | Status |
 |---------|-------|-------|--------|
@@ -224,7 +224,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 
 | Feature | Entry | Tests | Status |
 |---------|-------|-------|--------|
-| OpenAPI spec matches routes, scopes and `$ref`s | `docs/api_v2/`, `bin/rails api:docs:check` | `test/integration/api/v2/openapi_spec_test.rb` | ✅ |
+| OpenAPI spec matches routes, scopes and `$ref`s | `docs/api/v2/`, `bin/rails api:docs:check` | `test/integration/api/v2/openapi_spec_test.rb` | ✅ |
 | PAT scopes (`write` implies `read`), token format | — | `test/models/oauth_access_token_test.rb`, every API test | ✅ |
 | OAuth 2.1: discovery, dynamic client registration, PKCE, consent, refresh rotation, resource binding | `/.well-known/*`, `/oauth/*` | `test/integration/oauth_discovery_test.rb`, `test/integration/oauth_authorization_flow_test.rb`, `test/jobs/oauth/dynamic_client_cleanup_job_test.rb` | ✅ |
 | MCP-audience tokens refused by API v2 | API v2 | `test/integration/api/v2/mcp_tokens_test.rb` | ✅ |
@@ -238,7 +238,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 | System settings (hot reload, secrets, validation, test mail) | `/admin/system_settings` | `test/integration/admin/system_settings_test.rb`, `test/models/system_setting_test.rb` | ✅ |
 | User management: create, edit, block, activate, delete | `/admin/users` | `test/integration/admin/panels_test.rb` (role assignment), `test/integration/admin/users_test.rb` | ✅ |
 | Sidekiq dashboard | `/admin/sidekiq` | `test/integration/admin/sidekiq_test.rb` | ✅ |
-| Repository backups ([repository_ha.md](repository_ha.md)): nightly window in the server's local time, increments of pushed repositories, weekly full backups that prune to one chain, the full-backup day's checksum check, the weekly restore drill, purge with the trash; settings section `repo_backup`, rake `gitaly:backup` / `gitaly:restore`; an admin's manual backup and restore of one repository, refused while another run is queued or running | `/admin/system_settings`, `Git::BackupRepositoriesJob`, `/admin/repos/:id` | `test/services/repo_backups/schedule_test.rb`, `test/services/repo_backups/planner_test.rb`, `test/services/repo_backups/lock_test.rb`, `test/services/repo_backups/slots_test.rb`, `test/services/repo_backups/runner_test.rb`, `test/services/repo_backups/verifier_test.rb`, `test/jobs/git/backup_repository_job_test.rb`, `test/jobs/git/backup_repositories_job_test.rb`, `test/jobs/git/mark_repo_changed_job_test.rb`, `test/jobs/git/trash_cleanup_job_test.rb`, `test/integration/admin/repos_test.rb` (manual run buttons), `test/integration/git/repo_backup_test.rb` (manual backup / restore, push mark, backup / increment / prune / restore cycle against the integration gitaly's file sink); gitaly side: `prune_repository_backups_test.go`, `backup_chain_test.go`, MinIO with `GITALY_TEST_S3_URL` | ⚠️ the cycle is exercised against a `file://` sink; the S3 sink (MinIO) is covered by the gitaly Go tests only |
+| Repository backups ([repository_ha.md](../git/repository_ha.md)): nightly window in the server's local time, increments of pushed repositories, weekly full backups that prune to one chain, the full-backup day's checksum check, the weekly restore drill, purge with the trash; settings section `repo_backup`, rake `gitaly:backup` / `gitaly:restore`; an admin's manual backup and restore of one repository, refused while another run is queued or running | `/admin/system_settings`, `Git::BackupRepositoriesJob`, `/admin/repos/:id` | `test/services/repo_backups/schedule_test.rb`, `test/services/repo_backups/planner_test.rb`, `test/services/repo_backups/lock_test.rb`, `test/services/repo_backups/slots_test.rb`, `test/services/repo_backups/runner_test.rb`, `test/services/repo_backups/verifier_test.rb`, `test/jobs/git/backup_repository_job_test.rb`, `test/jobs/git/backup_repositories_job_test.rb`, `test/jobs/git/mark_repo_changed_job_test.rb`, `test/jobs/git/trash_cleanup_job_test.rb`, `test/integration/admin/repos_test.rb` (manual run buttons), `test/integration/git/repo_backup_test.rb` (manual backup / restore, push mark, backup / increment / prune / restore cycle against the integration gitaly's file sink); gitaly side: `prune_repository_backups_test.go`, `backup_chain_test.go`, MinIO with `GITALY_TEST_S3_URL` | ⚠️ the cycle is exercised against a `file://` sink; the S3 sink (MinIO) is covered by the gitaly Go tests only |
 | Repository management: list / filter, archive, visibility, transfer (changes the owner), delete; panel bit `repositories`, typed-name confirmation for transfer and delete, danger operation log | `/admin/repos` | `test/integration/admin/repos_test.rb` | ✅ |
 | Team management: list, open a team's settings, transfer its ownership (the former owner becomes manager); panel bit `teams`, which also carries the owner's access to team repositories only | `/admin/teams` | `test/integration/admin/teams_test.rb` | ✅ |
 
@@ -250,7 +250,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 | Outbound URL blocking (SSRF) | `Gitskiff::UrlBlocker` | `test/lib/gitskiff/url_blocker_test.rb` | ✅ |
 | Upload / orphan file cleanup jobs | `Files::*Job` | `test/jobs/cleanup_jobs_test.rb` | ✅ |
 | Test execution plan | `test/integration_plan.rb` | `test/integration_plan_test.rb` | ✅ |
-| Demo recording data: `demo:create_pull_requests` (twenty PRs from the `target-NN` / `source-NN` branches, two reviewers who may review and never the author, a second label; [lib/tasks/demo/README.md](../lib/tasks/demo/README.md)) | `bin/rails demo:create_pull_requests` | `test/lib/seeder/demo_pull_requests_test.rb` | ✅ |
+| Demo recording data: `demo:create_pull_requests` (twenty PRs from the `target-NN` / `source-NN` branches, two reviewers who may review and never the author, a second label; [lib/tasks/demo/README.md](../../lib/tasks/demo/README.md)) | `bin/rails demo:create_pull_requests` | `test/lib/seeder/demo_pull_requests_test.rb` | ✅ |
 
 ## 18. Go services
 
@@ -261,14 +261,14 @@ These have their own `go test` suites and are not run by `bin/test`
 |---------|------|---------------|
 | `golang/git-gate` | HTTP / SSH gateways | 8 |
 | `golang/git-lfs` | lfsd | 11 |
-| `golang/mcp` | MCP server ([mcp_server.md](mcp_server.md)) | 5 |
+| `golang/mcp` | MCP server ([mcp_server.md](../api/mcp_server.md)) | 5 |
 | `golang/auth` | shared request signing | 1 |
 | `golang/git-hook` | Gitaly hooks | 7 |
 | `golang/gitaly` | vendored Gitaly (upstream tests) | 491 |
 
 ---
 
-## 19. CI/CD ([cicd_design.md](cicd_design.md))
+## 19. CI/CD ([cicd_design.md](../design/cicd_design.md))
 
 | Feature | Web / machine API v1 | API v2 | Tests | Status |
 | --- | --- | --- | --- | --- |
@@ -276,7 +276,7 @@ These have their own `go test` suites and are not run by `bin/test`
 | Event-driven triggers, signed dispatch, retries and idempotent reruns | PR checks rerun; EventBus listener | — | `test/integration/cicd/trigger_test.rb` | ✅ |
 | Per-run callbacks and state transitions | `POST /api/v1/hooks/cicd/runs/:id` | — | `test/integration/api/v1/hooks/cicd_runs_test.rb` | ✅ |
 | Required checks and merge enforcement | PR merge box, branch protection settings | — | `test/integration/cicd/merge_gate_test.rb` | ✅ |
-| Local Jenkins seed and live browser updates | Optional Jenkins stack, PR checks frames | — | `test/integration/cicd/ci_seed_test.rb`, `test/integration/cicd/pages_test.rb` | ⚠️ Seed and rendered frames tested; real Jenkins execution and multi-user live browser acceptance remain manual ([checklist](jenkins_ci.md#gitskiff-checks)) |
+| Local Jenkins seed and live browser updates | Optional Jenkins stack, PR checks frames | — | `test/integration/cicd/ci_seed_test.rb`, `test/integration/cicd/pages_test.rb` | ⚠️ Seed and rendered frames tested; real Jenkins execution and multi-user live browser acceptance remain manual ([checklist](../operations/jenkins_ci.md#gitskiff-checks)) |
 
 ---
 
@@ -293,7 +293,7 @@ Most feature rows cover the main path and key permission cases. CI/CD runtime ac
 
 ### Feature gaps
 
-- IM notification channels: settings page, request signing, rich formats (see [event_bus_design.md](event_bus_design.md)).
+- IM notification channels: settings page, request signing, rich formats (see [event_bus_design.md](../design/event_bus_design.md)).
 - Branch protection settings that are stored but never enforced: `bypasser` members, `strict_status_checks` / legacy `required_status_check_contexts`, `require_code_owner_review` (code owners follow the global `Setting.access_codeowner?` switch instead).
 - The Web commits page (`CommitsController#index`) ignores `path`, although `Repos::Commits::ListService` supports it (API v2 uses it).
 - Avatar: there is no Web action to remove an avatar, and upload errors (too large / invalid type) flash a missing-translation message instead of the existing `profiles.show.avatar_*` strings.

@@ -42,4 +42,4 @@ helper or SSH key); set them up first, a PAT for HTTPS URLs.
 Rerunning is safe. An existing repository is reused, refs already up to date
 are skipped, and no push is forced: a branch or tag that differs on Gitskiff is
 reported and left as it is. Refs are pushed 25 at a time; a push of 10 or more
-refs follows the [bulk push rules](bulk_push_rules.md).
+refs follows the [bulk push rules](../git/bulk_push_rules.md).

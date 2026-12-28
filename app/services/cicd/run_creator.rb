@@ -2,7 +2,7 @@
 
 module Cicd
   # Creates one trigger of a job: a queued main run plus one child run per
-  # requested check, then enqueues its delivery (docs/cicd_design.md 5.3).
+  # requested check, then enqueues its delivery (docs/design/cicd_design.md 5.3).
   #
   # Idempotent per trigger source: the key comes from the source event or the
   # rerun request, never from attempt, so a repeated source returns the

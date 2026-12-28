@@ -2,7 +2,7 @@
 
 require_relative '../test_helper'
 
-# Path history (docs/path_history.md): a namespace rename writes one
+# Path history (docs/design/path_history.md): a namespace rename writes one
 # namespace_path_histories row and no repository row, a repository rename one
 # repo_path_histories row, a transfer none and drops the repository's; the old
 # addresses keep resolving through Repo.find_with_namespace — the lookup

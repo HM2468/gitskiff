@@ -58,7 +58,7 @@ The builtin team roles hold these repository roles:
 A custom role may pick any of the six tiers. The tickets bound to a team
 repository follow the level like every other resource (`RepoConcerns::Issue`);
 a team ticket without a repository follows the team role's ticket bits
-(`TeamPolicy`, docs/ticket_system.md) — the contractor, holding no
+(`TeamPolicy`, docs/design/ticket_system.md) — the contractor, holding no
 repository role, still reads and files those.
 
 ### Team member and repository member at once: the higher level wins
@@ -249,7 +249,7 @@ alone (`RepoConcerns::Issue` → `TicketPolicy`; the level is the higher of
 the team role's repository role and the member's `repo_members` record, see
 "Team member and repository member at once"). The team role's ticket bits
 decide only a team ticket without a repository (`TeamPolicy`,
-docs/ticket_system.md); until 2026-12-03 a bound team ticket answered
+docs/design/ticket_system.md); until 2026-12-03 a bound team ticket answered
 through them too, and the repository only added readers. Listing follows the
 same rule (`TeamPolicy::Scope#resolve_tickets`, `Activities::ObjectScope`):
 a bound ticket is read with its repository, an unbound one with the team's

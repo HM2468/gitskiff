@@ -4,7 +4,7 @@ module Webhooks
   module V1
     # Builds the v1 webhook body from a delivery's internal payload. The internal
     # payload (Presenters, inbox, snapshots) is free to change; this envelope is
-    # the public contract documented in docs/webhooks.md.
+    # the public contract documented in docs/api/webhooks.md.
     class Payload
       VERSION = '1'
 

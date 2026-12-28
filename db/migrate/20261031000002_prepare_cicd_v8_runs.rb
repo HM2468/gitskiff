@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# CI/CD v8 slice S1 (docs/cicd_design.md): the per-trigger callback token
+# CI/CD v8 slice S1 (docs/design/cicd_design.md): the per-trigger callback token
 # digest on main runs, job names unique among a repository's enabled jobs,
 # the trigger path no longer unique per integration, check runs narrowed to
 # integration-sourced main runs and checks, and the v8 config / detail keys.

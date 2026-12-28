@@ -9,7 +9,7 @@ CI/CD runs through Rails and Sidekiq: events create check runs, Sidekiq sends
 signed trigger webhooks to an external executor, and machine API v1 receives
 per-run callbacks. Turbo Frames refresh PR results and the merge box;
 MergeService enforces required checks on the current head. See
-[CI/CD](cicd_design.md) and [Jenkins setup](jenkins_ci.md).
+[CI/CD](design/cicd_design.md) and [Jenkins setup](operations/jenkins_ci.md).
 
 ```mermaid
 flowchart LR
@@ -99,14 +99,14 @@ to `ssh-gate`. `lfsd` has no public route: only the gates and Rails reach it.
 
 In the Docker deployment, Rails, Sidekiq, Gitaly and the gates run in one
 `rails` container (ports above are the defaults; in development SSH listens on
-`:2222` and `ssh-gate` on `:3002`). See [deployment.md](deployment.md).
+`:2222` and `ssh-gate` on `:3002`). See [deployment.md](operations/deployment.md).
 
-Related design notes: [why Gitaly shells out to the git CLI](gitaly_git_cli.md),
-[MCP server](mcp_server.md),
-[API design](api_design.md).
+Related design notes: [why Gitaly shells out to the git CLI](git/gitaly_git_cli.md),
+[MCP server](api/mcp_server.md),
+[API design](api/api_design.md).
 
 For the complete push lifecycle, validation, read-only paths, bulk decisions
-and failure recovery, see [Git hook business logic](git_hooks.md).
+and failure recovery, see [Git hook business logic](git/git_hooks.md).
 
 ## Authentication between components
 
@@ -217,9 +217,9 @@ How the Go side integrates with Rails — the only three contracts:
    HMAC-authenticated with the same token.
 3. **Push receipts** — Gitaly sends complete changes to Rails `/post_receive`;
    Rails persists a recovery receipt and enqueues a standard ActiveJob. Go
-   hooks do not access Sidekiq Redis. See [post_receive.md](post_receive.md).
+   hooks do not access Sidekiq Redis. See [post_receive.md](git/post_receive.md).
 
-Build and lint (see [development.md](development.md) for the full local
+Build and lint (see [development.md](operations/development.md) for the full local
 workflow):
 
 ```shell
@@ -230,7 +230,7 @@ golang/lint.sh         # gofmt + go vet + golangci-lint for every module
 Each module also builds on its own (`make` / `make build` inside it) and has
 its own `_build/` output, gitignored. Docker images are built from the same
 sources with the shared `gitskiff/go-base` toolchain image
-(`docker/Dockerfile.go-base`); see [deployment.md](deployment.md). `bin/dev`
+(`docker/Dockerfile.go-base`); see [deployment.md](operations/deployment.md). `bin/dev`
 runs the Go services from those images (`bin/dev-go build`, the same `:dev`
 images as the Docker stack) rather than from the native builds, which only
 `bin/test` runs — so the development stack sees the same Linux userland as a

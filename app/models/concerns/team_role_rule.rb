@@ -26,7 +26,7 @@ module TeamRoleRule
   #                         role holds one repository role as a whole
   #                         (team_roles.repo_access_level, one RepoMember level)
   #                         and every repository gate follows that level; see
-  #                         TeamRole#repo_access_level and docs/repo_permissions.md
+  #                         TeamRole#repo_access_level and docs/design/repo_permissions.md
   #   [32–39] member        read (resident_function), then add_member,
   #                         destroy, setting, change_role (admin_function);
   #                         37–39 reserved

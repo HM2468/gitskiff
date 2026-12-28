@@ -176,7 +176,7 @@ One body for every error, every version:
 The spec is hand-written (AI-assisted) and changes in the same commit as the code — no generator gem.
 
 ```
-docs/api_v2/
+docs/api/v2/
   openapi.yaml                 info, security, tags, shared headers
   components/parameters.yaml   name => parameter
   components/responses.yaml    Unauthorized / Forbidden / NotFound / ValidationFailed ...
@@ -201,9 +201,9 @@ Authoring rules:
 ### Tests
 
 - `test/integration/api/v2/openapi_spec_test.rb` keeps spec, routes and scopes in sync.
-- `test/integration/api/v2/` exercises the API in-process against a freshly rebuilt test database and validates every response body against the bundled spec. How to run: [testing.md](testing.md#api-v2-integration-tests).
+- `test/integration/api/v2/` exercises the API in-process against a freshly rebuilt test database and validates every response body against the bundled spec. How to run: [testing.md](../testing/testing.md#api-v2-integration-tests).
 
-Integration test rules (target state — files are being converted, see [integration_test_plan.md](integration_test_plan.md)):
+Integration test rules (target state — files are being converted, see [integration_test_plan.md](../testing/integration_test_plan.md)):
 
 - One file per tag, subclassing `IntegrationTests::TestCase` (`test/support/integration/`). Run with `bin/test` (all tests: `TEST_ARGS` empty) or `bin/test test/integration/api/v2/namespaces_test.rb` (one file) — the wrapper starts the `Procfile.test` stack, rebuilds `gitskiff_test` and runs the standard `bin/rails test`. A bare `bin/rails test` also loads the files, but without the stack's gitaly every case skips with a pointer.
 - In-process requests; data comes from the base seed (four users + `demo-team`) and just-in-time builders (`IntegrationTests::Fixtures`), never from leftover local data. Don't hardcode ids, titles or counts — derive them from earlier responses.
@@ -225,7 +225,7 @@ Checklist for every new or changed v2 endpoint (the sections above explain the m
 - **Scopes**: every action must be declared with `requires_scope 'resource:read|write', only: ...` — undeclared actions are denied to PATs. `write` implies `read`.
 - **Permissions**: token scope AND the owner's Web permissions. Unreadable resources → `404` (never leak existence); readable but not writable → `403`.
 - **Errors**: always `{ error: { code, message, details } }` via `render_error` / `validation_failed` / `not_found` / `forbidden` — never render ad-hoc error JSON. Invalid enum params → `422 validation_failed` (don't silently ignore them).
-- **Lists**: plain JSON array + `Link` / `X-Total-Count` / `X-Total-Pages` headers; `page` / `per_page` clamped by `PageSizes` (coding_rules_general.md §G5).
+- **Lists**: plain JSON array + `Link` / `X-Total-Count` / `X-Total-Pages` headers; `page` / `per_page` clamped by `PageSizes` (coding_rules/general.md §G5).
 - **Serializers**: flat in `app/serializers/`, shared by Web and all API versions (no `app/serializers/api/v2/`). Summary vs detail via Alba traits (`with_traits: :detail`); only a breaking change gets a `V3::XxxSerializer` override (resolved by `serializer_for`). Times are ISO 8601 (`Alba.backend = :active_support`, `config/initializers/alba.rb`).
 - Alba 3 auto-detects AR relations/arrays as collections — no `.to_a` needed. Block attributes: `attribute(:x) { |o| o.x }` or `attributes :x` for plain delegation.
 
@@ -247,7 +247,7 @@ ActionController::API
 | Area | Path | Callers | Credential | Status |
 |------|------|---------|------------|--------|
 | Internal | `/api/v1/internal/*` | git-gate, git-hook, Gitaly, lfsd admin, MCP service | HMAC request signature, shared `internal_token` | implemented |
-| CI run callbacks | `/api/v1/hooks/cicd/runs/{run_id}` | the external CI build started by one Gitskiff trigger | per-trigger callback token (`Authorization: Bearer`), stored as a SHA-256 digest on the main run and void once the run is terminal; writes only that run and its child checks | implemented (`Api::V1::Hooks::CicdRunsController`), see [cicd_design.md](cicd_design.md#8-receiving-callback-webhook) |
+| CI run callbacks | `/api/v1/hooks/cicd/runs/{run_id}` | the external CI build started by one Gitskiff trigger | per-trigger callback token (`Authorization: Bearer`), stored as a SHA-256 digest on the main run and void once the run is terminal; writes only that run and its child checks | implemented (`Api::V1::Hooks::CicdRunsController`), see [cicd_design.md](../design/cicd_design.md#8-receiving-callback-webhook) |
 | Inbound webhooks | `/api/v1/hooks/{provider}/{inbound_token}` | provider-native webhooks (CI, later IM callbacks) | provider signature verified on the raw body (`webhook_secret`) | planned |
 
 Rules for every hook: the routing token in the path never authenticates on its own; credentials are compared with `secure_compare`; an unknown, disabled or out-of-scope target answers `404`; webhooks verify the signature on the original bytes before parsing, deduplicate by delivery id, persist and answer `202`, then process asynchronously. (provider-native webhooks; a CI run callback is authenticated by its token and applied synchronously). Errors use the v2 error body (`{ "error": { "code", "message", "details" } }`).

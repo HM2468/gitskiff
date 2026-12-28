@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Bundles the split OpenAPI sources under docs/api_<version>/ into one
+# Bundles the split OpenAPI sources under docs/api/<version>/ into one
 # document:
 #   openapi.yaml                  root (info, security, tags, components)
 #   components/parameters.yaml    map of parameter name  => parameter
@@ -10,12 +10,12 @@
 # Every $ref is document-internal (#/components/...), so bundling is a plain
 # merge and no ref resolution is needed. Duplicate keys raise.
 class OpenapiDocument
-  ROOT = Rails.root.join('docs')
+  ROOT = Rails.root.join('docs/api')
 
   class DuplicateKey < StandardError; end
 
   class << self
-    def source_dir(version) = ROOT.join("api_#{version}")
+    def source_dir(version) = ROOT.join(version)
 
     # Cached per version and invalidated by source mtime
     def fetch(version)

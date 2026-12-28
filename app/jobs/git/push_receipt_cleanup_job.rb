@@ -4,7 +4,7 @@ module Git
   # Daily (config/sidekiq_cron.yml): push receipts that ended — processed,
   # discarded (the repository was deleted, or no post-receive callback ever
   # came: RecoverPushesJob) and missing_pre_receive — are kept RETENTION, the
-  # investigation docs/post_receive.md asks for, then deleted with their
+  # investigation docs/git/post_receive.md asks for, then deleted with their
   # tasks. Pending and prepared receipts are RecoverPushesJob's and stay.
   class PushReceiptCleanupJob < ApplicationJob
     queue_as :common

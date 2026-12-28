@@ -32,7 +32,7 @@
    repos / commits it asserts on. No pre-provisioned fixture zoo, no
    skip-if-missing — the run result is all you need to look at.
 5. **The stack runs under `RAILS_ENV=test`**, so
-   [config/environments/test.rb](../config/environments/test.rb) configures
+   [config/environments/test.rb](../../config/environments/test.rb) configures
    the Rails side of `Procfile.test` (gitaly storage address via the test
    section of `config/settings.yml`, `redis_cratos`, ActionMailer `:test`
    deliveries).
@@ -59,7 +59,7 @@ first when there are pending migrations).
 | API v2 integration | `test/integration/api/v2/` | all files converted to the in-process recipe; every case runs ([plan](integration_test_plan.md)) |
 | Notification mail integration | `test/integration/mail/notification_mails_test.rb` | converted: in-process requests + `IntegrationTests::MailInbox` |
 | MCP | `test/integration/oauth_discovery_test.rb`, `test/integration/api/v2/mcp_tokens_test.rb`, `test/integration/api/v1/internal/oauth_test.rb`, `test/integration/oauth_authorization_flow_test.rb` | converted; the Go tool-call surface is covered by `make -C golang/mcp test` |
-| API v2 spec check | `docs/api_v2/` | `bin/rails api:docs:check` (needs nothing) |
+| API v2 spec check | `docs/api/v2/` | `bin/rails api:docs:check` (needs nothing) |
 
 The full tree runs green through `bin/test` with zero skips —
 the legacy `*_E2E_*` out-of-process suites (api / mcp / mail, plus their

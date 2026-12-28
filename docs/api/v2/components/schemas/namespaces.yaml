@@ -74,5 +74,5 @@ TeamRole:
       - owner
       description: The repository tier the team role holds in every team repository
         — Repo Viewer `reader`, Repo Developer, Repo Maintainer, Repo Admin, Repo
-        Owner (see docs/repo_permissions.md); `none` is No access, the
+        Owner (see docs/design/repo_permissions.md); `none` is No access, the
         contractor's tier

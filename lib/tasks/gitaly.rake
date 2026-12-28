@@ -85,7 +85,7 @@ namespace :gitaly do
 
     puts "done: #{unset} gitconfig(s) cleaned"
   end
-  # Repository backups (docs/repository_ha.md, RepoBackups). These run now,
+  # Repository backups (docs/git/repository_ha.md, RepoBackups). These run now,
   # whatever the backup window says, each repository under its backup lock.
   namespace :backup do
     desc 'Mark every non-empty repository as changed, so the next window backs it up (first enable)'

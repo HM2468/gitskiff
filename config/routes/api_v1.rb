@@ -1,5 +1,5 @@
 # API v1: the machine API. Never accepts PATs, OAuth tokens or sessions; see
-# docs/api_design.md. The public API is v2 (api_v2.rb).
+# docs/api/api_design.md. The public API is v2 (api_v2.rb).
 namespace :api do
   namespace :v1 do
     # Service-to-service, HMAC signed: git-gate, git-hook, gitaly, mcp

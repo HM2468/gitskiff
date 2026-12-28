@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# CI/CD slice S5 (docs/cicd_design.md 5.6): status_check_rules becomes
+# CI/CD slice S5 (docs/design/cicd_design.md 5.6): status_check_rules becomes
 # { "version": 2, "required_checks": [<job>/<check>, ...] }. Every row is
 # rewritten, since JsonbFields rejects the v7 keys (findings, metrics, ...)
 # on the next save. The names come from v7's required_checks[].check_key and

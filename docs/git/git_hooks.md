@@ -3,7 +3,7 @@
 This is the entry point for Gitskiff's server-side Git hook behavior. It
 describes the implemented path for SSH/HTTP pushes and web writes through
 Gitaly's `UpdaterWithHooks`. Repository event webhooks are a separate,
-asynchronous output; their public contract is in [webhooks.md](webhooks.md).
+asynchronous output; their public contract is in [webhooks.md](../api/webhooks.md).
 
 ## Responsibilities
 
@@ -55,7 +55,7 @@ may differ from the proposed changes when individual refs are rejected.
 Internal API requests are signed with the shared internal secret; public
 client credentials are handled at the gate. `/pre_receive` currently only
 acknowledges the counter protocol: Gitskiff has no in-flight reference-counter
-consumer. See [architecture.md](architecture.md) for authentication details.
+consumer. See [architecture.md](../architecture.md) for authentication details.
 
 ## Ref and push identity contract
 
@@ -236,8 +236,8 @@ error and original record to stderr without changing authorization results.
   regression commands and opt-in real bulk HTTP measurement.
 - [Bulk push rules](bulk_push_rules.md): activity and hook product contract.
 - [Hook hardening](git_hook_hardening.md): audit findings and regression mapping.
-- [Hook build/install](../golang/git-hook/docs/development-guide.md) and
-  [configuration](../golang/git-hook/docs/config.md): generate runtime YAML,
+- [Hook build/install](../../golang/git-hook/docs/development-guide.md) and
+  [configuration](../../golang/git-hook/docs/config.md): generate runtime YAML,
   configure matching internal secrets and deploy matching binaries/workers.
 
 The test suite includes actual web callbacks and an opt-in 1482-branch HTTP

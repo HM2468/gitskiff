@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Cicd
-  # The check_run.requested body (docs/cicd_design.md 7.2). The callback token
+  # The check_run.requested body (docs/design/cicd_design.md 7.2). The callback token
   # is the only credential it carries; clone credentials stay in the CI.
   class TriggerPayload
     EVENT = 'check_run.requested'

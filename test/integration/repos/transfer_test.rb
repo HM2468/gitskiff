@@ -8,7 +8,7 @@ class RepoTransferIntegrationTest < IntegrationTests::TestCase
 
   setup { sign_in administrator }
 
-  # A transfer is a new address, not a rename (docs/path_history.md): nothing
+  # A transfer is a new address, not a rename (docs/design/path_history.md): nothing
   # is recorded, the old address no longer resolves and its page is not
   # found; deleting removes the repository
   def test_transfer_drops_the_old_address_and_delete_removes_repo

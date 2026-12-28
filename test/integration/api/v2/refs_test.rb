@@ -6,7 +6,7 @@ require 'cgi'
 # Refs: branches, tags and releases under
 # /namespaces/{namespace_path}/repos/{repo_path}.
 # The ref state is prepared just-in-time in the demo team, once per class
-# (TestCase.shared_fixture, docs/integration_test_plan.md §4/§5): read cases
+# (TestCase.shared_fixture, docs/testing/integration_test_plan.md §4/§5): read cases
 # use refs_repo — two extra branches, two annotated tags and a release on
 # each, the minimum the pagination cases need; write cases run against a
 # separate sandbox repo whose data is kept for the cases that follow (the

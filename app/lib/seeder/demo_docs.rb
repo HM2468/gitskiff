@@ -44,11 +44,11 @@ module Seeder
     def seed_tickets(imported)
       subjects = {
         'architecture.md' => 'Review the system architecture walkthrough',
-        'development.md' => 'Validate the new developer onboarding steps',
-        'deployment.md' => 'Prepare the deployment readiness checklist',
-        'repo_permissions.md' => 'Review repository access examples',
-        'ticket_system.md' => 'Document our sprint planning workflow',
-        'api_design.md' => 'Add practical examples to the API guide'
+        'operations/development.md' => 'Validate the new developer onboarding steps',
+        'operations/deployment.md' => 'Prepare the deployment readiness checklist',
+        'design/repo_permissions.md' => 'Review repository access examples',
+        'design/ticket_system.md' => 'Document our sprint planning workflow',
+        'api/api_design.md' => 'Add practical examples to the API guide'
       }
       type = @team.ticket_types.find_by!(type_name: 'chore')
       ticket_data = DemoTicketData.new(@team)

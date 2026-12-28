@@ -3,7 +3,7 @@
 # Times are UTC on the server; pages show them in the viewer's browser zone.
 # local_time_tag renders <time datetime="…Z"> plus a labeled UTC fallback, and
 # the local-time Stimulus controller (lib/time_format.js) rewrites it with the
-# same locale formats as l(time). See docs/coding_rules_general.md "Time zones".
+# same locale formats as l(time). See docs/coding_rules/general.md "Time zones".
 module TimeHelper
   TIME_FORMATS = %i[default short with_seconds].freeze
   DATE_FORMATS = { date: :default, date_long: :long, date_short: :short }.freeze

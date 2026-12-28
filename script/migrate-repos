@@ -3,7 +3,7 @@
 
 # Moves repositories from another Git host to Gitskiff: branches, tags and LFS
 # objects only. Runs on the user's machine (Ruby, git and git-lfs), so the
-# server never sees the source host's credentials. See docs/repo_migration.md.
+# server never sees the source host's credentials. See docs/operations/repo_migration.md.
 #
 #   GITSKIFF_URL=https://git.example.com GITSKIFF_TOKEN=gsk_... \
 #     script/migrate-repos --namespace my-team repos.txt

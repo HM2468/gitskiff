@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Stand-in for the Rails internal API, used by the integration suites — see
-# docs/integration_test_plan.md §2.
+# docs/testing/integration_test_plan.md §2.
 #
 # gitaly runs pre/post-receive hooks on EVERY ref update (branch creation,
 # tags, UserCommitFiles commits) and those hooks POST to the Rails internal

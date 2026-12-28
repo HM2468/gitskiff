@@ -1,7 +1,7 @@
 # Optional Jenkins CI stack
 
 A local Jenkins setup for running Gitskiff's own checks and the
-CI/CD end-to-end acceptance flow ([cicd_design.md](cicd_design.md)).
+CI/CD end-to-end acceptance flow ([cicd_design.md](../design/cicd_design.md)).
 It is **opt-in**: the default dev and prod stacks never start it, and
 nothing in Gitskiff depends on it. Gitskiff is the hosting side of CI/CD
 (triggers, results and merge gates); Jenkins only executes. Customer
@@ -456,12 +456,12 @@ Jenkins with their own plugins, nodes and credentials. As a reference, use
 the root `Jenkinsfile` (stages and check commands), `docker/Dockerfile.ci`
 (the toolchain image) and `docker/jenkins/plugins.txt`
 (`docker-workflow`, `git`, `credentials-binding`, `generic-webhook-trigger`),
-and the [Gitskiff Shared Library](../integrations/jenkins/shared-library/README.md)
+and the [Gitskiff Shared Library](../../integrations/jenkins/shared-library/README.md)
 with its Jenkins setup (trigger, whitelist, global library).
 
 ## Gitskiff checks
 
-The CI/CD loop of [cicd_design.md](cicd_design.md) on this stack:
+The CI/CD loop of [cicd_design.md](../design/cicd_design.md) on this stack:
 
 ```
 PR opened / new commit ──▶ Gitskiff job "ci" ──POST /generic-webhook-trigger/invoke?token=gitskiff-ci──▶ Jenkins
@@ -473,7 +473,7 @@ Jenkinsfile stages ──gitskiff.check(...)──▶ POST <callback_url> (Autho
 | --- | --- |
 | Trigger | `genericTrigger` of the `gitskiff` job in `docker/jenkins/casc.yaml`: token `gitskiff-ci`, `GITSKIFF_PAYLOAD` = `$`, `GIT_REF` / `COMMIT_SHA` = `$.head_sha` (the PR head's Jenkinsfile and commit), only `event` `check_run.requested` builds, payload and variables never printed |
 | Signature | `unclassified.whitelist` in `casc.yaml`: HMAC on every request, header `X-Gitskiff-Signature`, `HmacSHA256`, credential `gitskiff-signing-secret`; the `sha256=` prefix is accepted. Any source address (Gitskiff's differs between modes) |
-| Library | `unclassified.globalLibraries` in `casc.yaml`: `gitskiff` from the seeded repository, `main`, path `integrations/jenkins/shared-library/`, version not overridable; see its [README](../integrations/jenkins/shared-library/README.md) |
+| Library | `unclassified.globalLibraries` in `casc.yaml`: `gitskiff` from the seeded repository, `main`, path `integrations/jenkins/shared-library/`, version not overridable; see its [README](../../integrations/jenkins/shared-library/README.md) |
 | Callbacks | From the controller (`HttpURLConnection` in the library) to `http://gitskiff.test/api/v1/hooks/cicd/runs/<id>`; the controller resolves `gitskiff.test` like the checkout does ([How Jenkins reaches `gitskiff.test`](#how-jenkins-reaches-gitskifftest)) |
 | Trust | Root `CODEOWNERS`: `/Jenkinsfile`, `/integrations/jenkins/`, `/CODEOWNERS` and the scripts the checks run need `@hm`'s approval; the seeded policy requires code owner review on the default branch |
 

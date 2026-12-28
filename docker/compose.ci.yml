@@ -3,7 +3,7 @@
 # never loaded by the default dev / prod stacks; enable it explicitly:
 #   ./compose.sh dev --ci up -d   # together with the full container dev stack
 #   ./compose.sh ci up -d         # standalone, next to native bin/dev
-# Build its images first with ./build-ci.sh. See ../docs/jenkins_ci.md.
+# Build its images first with ./build-ci.sh. See ../docs/operations/jenkins_ci.md.
 #
 # Builds never touch the host Docker daemon: the agent and every check
 # container talk to the `docker` service (TLS on 2376), which keeps its own

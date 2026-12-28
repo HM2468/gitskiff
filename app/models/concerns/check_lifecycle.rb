@@ -4,7 +4,7 @@ module CheckLifecycle
   extend ActiveSupport::Concern
 
   # A run's life, forward only: created QUEUED, RUNNING from the first
-  # callback, COMPLETED with its conclusion (docs/cicd_design.md 6.2)
+  # callback, COMPLETED with its conclusion (docs/design/cicd_design.md 6.2)
   QUEUED      = 'queued'
   IN_PROGRESS = 'in_progress'
   COMPLETED   = 'completed'

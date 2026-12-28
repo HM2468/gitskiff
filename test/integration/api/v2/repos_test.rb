@@ -8,7 +8,7 @@ require 'time'
 # Repositories: summary, files, commits, compare, members and attachments.
 # Branches, tags and releases are covered by refs_test.rb.
 # Fixtures: everything is built in-test through IntegrationTests::Fixtures
-# (docs/integration_test_plan.md §5) and shared by the class
+# (docs/testing/integration_test_plan.md §5) and shared by the class
 # (TestCase.shared_fixture) — a fixture repo with commits, a branch and a
 # tagged release for the read cases, an empty repo for the no-tree case, and
 # a sandbox repo for the commit writes (every write case commits on its own

@@ -101,5 +101,5 @@ stages. Both paths go through them: pushes (SSH/HTTP) and web operations
 approach is deprecated; remove that global config manually when upgrading.
 
 Deploy Rails/schema/workers and matching Gitaly/gitaly-hooks together with the
-custom hooks. Follow [push event delivery](../../../docs/post_receive.md) for
+custom hooks. Follow [push event delivery](../../../docs/git/post_receive.md) for
 queue transition and recovery. Restart Gitaly and workers after deployment.

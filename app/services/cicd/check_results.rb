@@ -2,7 +2,7 @@
 
 module Cicd
   # The latest child check run per full check name on one commit
-  # (docs/cicd_design.md 5.3): largest execution_created_at, attempt, id.
+  # (docs/design/cicd_design.md 5.3): largest execution_created_at, attempt, id.
   # Results are per commit and check name, not per job record, so a job
   # replaced on another integration keeps its history.
   module CheckResults

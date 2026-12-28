@@ -4,7 +4,7 @@ require 'test_helper'
 
 # Sprint CRUD through the team web UI, on the seeded demo team of
 # db/seeds/test.rb, driven by its owner (demo-alice — see
-# docs/integration_test_plan.md §3).
+# docs/testing/integration_test_plan.md §3).
 class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 

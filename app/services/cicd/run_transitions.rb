@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Cicd
-  # The only place check run states change (docs/cicd_design.md 6). Locks a
+  # The only place check run states change (docs/design/cicd_design.md 6). Locks a
   # main run and then its child checks in id order, moves them forward only
   # (queued → in_progress → completed; completed never changes again), and
   # revokes the callback token once the main run is terminal. Every change is
@@ -96,7 +96,7 @@ module Cicd
 
     # Pages showing the run reload their result frames, each with the
     # viewer's own session, so nothing user-specific is broadcast
-    # (docs/cicd_design.md 9.4): the cicd_refresh stream action carries no
+    # (docs/design/cicd_design.md 9.4): the cicd_refresh stream action carries no
     # markup, only which frames reload (app/javascript/application.js)
     def broadcast(main)
       streams = [ [ main.repo, :checks ] ]
@@ -135,7 +135,7 @@ module Cicd
     end
 
     # Checks still open when the pipeline finished were never reported: they
-    # do not pass (docs/cicd_design.md 6.2)
+    # do not pass (docs/design/cicd_design.md 6.2)
     def close_unreported!(main, children, now)
       children.each do |run|
         next if run.status == CheckLifecycle::COMPLETED

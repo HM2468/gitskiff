@@ -5,7 +5,7 @@ module Webhooks
     # Whitelist projections from the internal event payload (string-keyed
     # hashes built by EventBus::Serializers) to the public v1 webhook format.
     # Only fields listed here are ever sent; new internal fields stay private
-    # until they are added here and to docs/webhooks.md.
+    # until they are added here and to docs/api/webhooks.md.
     module Entities
       module_function
 

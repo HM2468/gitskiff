@@ -2,7 +2,7 @@
 
 module Cicd
   # Turns a published event into check runs of the repository's matching jobs
-  # (docs/cicd_design.md 7.1). Only enabled jobs of enabled team integrations
+  # (docs/design/cicd_design.md 7.1). Only enabled jobs of enabled team integrations
   # on team repositories qualify (RepositoryAccess.bindings).
   #
   # Every event requests only the checks still unsettled on the commit

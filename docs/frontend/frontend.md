@@ -18,8 +18,8 @@ the standalone Tailwind binary, and JavaScript modules load through importmap.
 
 The conventions every view must follow — icons, shared components, control
 heights, typography, themes, confirm dialogs, long translations — are the
-numbered rules in [coding_rules_frontend.md](coding_rules_frontend.md); i18n and pagination
-stay in [coding_rules_general.md](coding_rules_general.md). This document describes
+numbered rules in [coding_rules/frontend.md](../coding_rules/frontend.md); i18n and pagination
+stay in [coding_rules/general.md](../coding_rules/general.md). This document describes
 how the frontend is put together; it does not repeat them.
 
 ## Page shell
@@ -198,7 +198,7 @@ caption's wording stays with the list as its navigation's accessible name
 
 Views are grouped by controller (`team_tickets/`, `repo_pull_requests/`,
 `repos/`, …). Partials used by more than one module go to `app/views/shared/`;
-the catalog of shared components is coding_rules_frontend.md §F1. Diff rendering shared by
+the catalog of shared components is coding_rules/frontend.md §F1. Diff rendering shared by
 commits, compare and pull requests lives in `shared/diffs/`.
 
 ## Turbo
@@ -225,9 +225,9 @@ commits, compare and pull requests lives in `shared/diffs/`.
 
 `application.js` replaces `Turbo.config.forms.confirm` with an in-page dialog.
 `data-turbo-confirm` takes a string or a JSON `{ title, body }` whose body may
-contain HTML (the `_html` locale keys of coding_rules_frontend.md §F6); button labels come
+contain HTML (the `_html` locale keys of coding_rules/frontend.md §F6); button labels come
 from `<meta name="confirm-labels">`, so they follow the page locale. Native
-`window.confirm` / `alert` / `prompt` are never used (coding_rules_frontend.md §F5).
+`window.confirm` / `alert` / `prompt` are never used (coding_rules/frontend.md §F5).
 
 ## Stimulus
 
@@ -243,7 +243,7 @@ from `<meta name="confirm-labels">`, so they follow the page locale. Native
   `user_select`, `datepicker`, `uploader`, `flash`.
   Feature controllers are named after their feature (`pr_review`,
   `sprint_planning`, `kb_tree`, `ticket_field`, `web_hook_auth`, …).
-  `search_box` drives every search input (coding_rules_frontend.md §F7); its timings and
+  `search_box` drives every search input (coding_rules/frontend.md §F7); its timings and
   the reasoning behind them are in [Search boxes](search_box.md).
 
 ## Styling
@@ -277,7 +277,7 @@ manifest of the design system, which lives in `app/assets/tailwind/modules/`
 
 Layout utilities (`flex`, `gap-*`, `min-w-0`, …) are written in views
 directly; anything that defines a control's size or a text role goes through
-the classes above (coding_rules_frontend.md §F4, §F10).
+the classes above (coding_rules/frontend.md §F4, §F10).
 
 ## Markdown
 
@@ -326,7 +326,7 @@ always last. Code views and diffs are highlighted by
 ## i18n
 
 Every user-facing string is `t(...)` with keys in both `app.en.yml` and
-`app.zh-CN.yml` (coding_rules_general.md §G9; the locale files are split per top-level key,
+`app.zh-CN.yml` (coding_rules/general.md §G9; the locale files are split per top-level key,
 see `config/i18n-tasks.yml`). The locale is a per-user setting
 (`ApplicationController#set_locale`); `locale_controller.js` switches it and
 reloads. JavaScript gets translated text from the server — through values,

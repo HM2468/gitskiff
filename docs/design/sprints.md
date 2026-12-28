@@ -230,7 +230,7 @@ The create and lifecycle services publish through `EventBus.publish`:
 | `sprint.finished` | `Sprints::CompleteService` |
 
 They reach the inbox and team webhooks (payload v1 object `sprint`, see
-[webhooks.md](webhooks.md)); the message text lives in
+[webhooks.md](../api/webhooks.md)); the message text lives in
 `EventBus::Presenters::SprintPresenter`.
 
 ## Tests

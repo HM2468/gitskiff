@@ -2,7 +2,7 @@
 
 module Cicd
   # Every minute (config/sidekiq_cron.yml): ends main runs a CI stopped
-  # talking about (docs/cicd_design.md 6.2), since webhooks get lost and a
+  # talking about (docs/design/cicd_design.md 6.2), since webhooks get lost and a
   # crashed build never runs its post step. Ended checks never pass.
   class TimeoutSweepJob < ApplicationJob
     queue_as :common

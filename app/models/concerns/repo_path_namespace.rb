@@ -94,7 +94,7 @@ module RepoPathNamespace
     # the namespace is resolved first (its current path, or a former one
     # through NsPathHistory), then the repository by path inside it, then
     # through RepoPathHistory for a path the repository has left. Four
-    # indexed queries at most, no cache (docs/path_history.md).
+    # indexed queries at most, no cache (docs/design/path_history.md).
     def find_with_namespace(repo_full_path)
       return nil if repo_full_path.blank?
       unless repo_full_path.include?('/')

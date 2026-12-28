@@ -10,7 +10,7 @@ require_relative '../../../test_helper'
 # Object storage is the throwaway MinIO of the Procfile.test stack. Records
 # (ticket / issue / KB doc / release) are created through the API under test
 # or the fixtures builders and deleted again; every uploaded file is deleted
-# again. See docs/integration_test_plan.md §5.
+# again. See docs/testing/integration_test_plan.md §5.
 class AttachmentsIntegrationTest < IntegrationTests::TestCase
   REPO_BASE = '/namespaces/{namespace_path}/repos/{repo_path}'
   TEAM_BASE = '/teams/{team_namespace}'

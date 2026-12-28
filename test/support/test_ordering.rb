@@ -2,7 +2,7 @@
 
 require_relative '../integration_plan'
 
-# Deterministic execution order (see docs/integration_test_plan.md §7).
+# Deterministic execution order (see docs/testing/integration_test_plan.md §7).
 # Minitest shuffles both the test classes and the cases of each class; here
 #   - classes run in the order of their files in test/integration_plan.rb
 #     (classes of one file in definition order), and a class whose file is

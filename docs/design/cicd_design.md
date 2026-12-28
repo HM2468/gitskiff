@@ -1,6 +1,6 @@
 # Gitskiff CI/CD: Webhook-Based Check Loop (v8)
 
-Status (November 3, 2026): **v8 implemented, S0–S6**. See [Jenkins CI](jenkins_ci.md) for setup and end-to-end acceptance.
+Status (November 3, 2026): **v8 implemented, S0–S6**. See [Jenkins CI](../operations/jenkins_ci.md) for setup and end-to-end acceptance.
 
 This document describes Gitskiff's CI/CD integration as implemented. v8 is scoped to **one closed loop**: Gitskiff sends a trigger webhook, the external CI runs, the external CI reports results back through a callback, Turbo refreshes the PR page, and the merge gate reads the results.
 
@@ -227,7 +227,7 @@ Code removed at the same time:
 | pages and routes | `repos/cicd#report`, `#environments`, `#environment` and the views `report.html.erb`, `environments.html.erb`, `environment.html.erb`, the matching tabs in `_tabs`; the steps, reports and artifacts parts of `repos/cicd#show` |
 | copy | Locale keys used only by the pages above (reports, tests, metrics, artifacts, environments, deployments, etc.); check with `i18n-tasks unused` after removal |
 | tests | The parts of `test/models/cicd_models_test.rb`, `test/models/cicd/schema_test.rb`, `test/test_helpers/cicd_model_helper.rb`, `test/test_helpers/cicd_ui_helper.rb`, `test/views/cicd_ui_rendering_test.rb` that cover these tables and pages |
-| docs | `docs/cicd_design.md` rewritten for v8 |
+| docs | `docs/design/cicd_design.md` rewritten for v8 |
 
 Approach: **write a new migration that drops the tables, columns and indexes**, and do not edit the original migration (local development databases have already run it; the new migration can run directly on an existing database). The `down` direction must at least be able to recreate the table structure; restoring data is not required. The migration is only generated as a file; the user runs `db:migrate` manually, and `db/schema.rb` is updated after they run it.
 
@@ -357,7 +357,7 @@ Authorization: Bearer <callback_token>
 Content-Type: application/json
 ```
 
-`run_id` is the main run id. The endpoint lives in the machine API v1 (`/api/v1/hooks/*`, see `docs/api_design.md` "Machine API v1"), never v2 and never at a bare path. It never accepts PAT, OAuth or session. After the main run is found, the SHA-256 of the token is compared with `callback_token_digest` in constant time. The body is limited to 64 KB.
+`run_id` is the main run id. The endpoint lives in the machine API v1 (`/api/v1/hooks/*`, see `docs/api/api_design.md` "Machine API v1"), never v2 and never at a bare path. It never accepts PAT, OAuth or session. After the main run is found, the SHA-256 of the token is compared with `callback_token_digest` in constant time. The body is limited to 64 KB.
 
 ### 8.2 Body (all fields are optional; multiple partial updates are allowed)
 
@@ -441,7 +441,7 @@ The "Jenkins job path" field is renamed and its meaning changed to "Trigger path
 
 ### 9.5 Notifications (not implemented, optional follow-up)
 
-When a required check fails, notify the PR author: add the EventBus event `pull_request.checks_failed`, declare it in the Registry, add copy for both locales, with the copy coming from the Presenter. It is also sent out through the existing webhook channel, which requires updating `docs/webhooks.md` and the payload tests.
+When a required check fails, notify the PR author: add the EventBus event `pull_request.checks_failed`, declare it in the Registry, add copy for both locales, with the copy coming from the Presenter. It is also sent out through the existing webhook channel, which requires updating `docs/api/webhooks.md` and the payload tests.
 
 ## 10. Merge gate
 
@@ -581,7 +581,7 @@ Not done in the first version. When Multibranch auto-discovery is needed later, 
 
 ## 13. Implementation status
 
-S0–S6 are implemented: cleanup, configuration, sending, receiving/state machine, live PR UI, merge gate and Jenkins integration. Runtime acceptance with a real Jenkins build is in the [Jenkins CI end-to-end checklist](jenkins_ci.md#gitskiff-checks). Optional commit/branch icons and failure notifications are not implemented. Image publishing and deployment automation are outside v8.
+S0–S6 are implemented: cleanup, configuration, sending, receiving/state machine, live PR UI, merge gate and Jenkins integration. Runtime acceptance with a real Jenkins build is in the [Jenkins CI end-to-end checklist](../operations/jenkins_ci.md#gitskiff-checks). Optional commit/branch icons and failure notifications are not implemented. Image publishing and deployment automation are outside v8.
 
 ## 14. Relationship to existing code
 
@@ -595,7 +595,7 @@ S0–S6 are implemented: cleanup, configuration, sending, receiving/state machin
 | v7's API v2 `check_runs` reporting endpoint (planned, never implemented) | Not in the first version; add it later if a "report directly without a trigger" scenario is needed |
 | v7's 11 tables and their models, pages and tests | Already removed by S0 (5.5) |
 | `PullRequests::GateRules` | S5 replaced the v7 rule fields (findings, metrics, freeze windows) with `{ "version": 2, "required_checks": [...] }` |
-| `docs/cicd_design.md` | This document is the v8 design |
+| `docs/design/cicd_design.md` | This document is the v8 design |
 
 ## 15. Open decisions
 

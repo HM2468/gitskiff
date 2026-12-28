@@ -27,13 +27,13 @@ makes that safe for an AI agent is part of the project:
 - **Rules written where agents read them** — [CLAUDE.md](CLAUDE.md) states
   the conventions as hard rules (i18n, icons, pagination, dialogs, control
   heights, migrations), and each subsystem has a design document to read
-  before touching it ([API](docs/api_design.md), [tickets](docs/ticket_system.md),
-  [event bus](docs/event_bus_design.md), [permissions](docs/repo_permissions.md)).
+  before touching it ([API](docs/api/api_design.md), [tickets](docs/design/ticket_system.md),
+  [event bus](docs/design/event_bus_design.md), [permissions](docs/design/repo_permissions.md)).
 - **Checks, not just docs** — `bin/test` runs about 1,200 tests on the
   real stack (Gitaly, both gates, lfsd, MinIO, real `git` and `git-lfs`
   clients); `api:docs:check` keeps the OpenAPI spec in step with the routes;
   `features:check` maps every feature to the tests that cover it
-  ([features.md](docs/features.md)), so gaps are listed rather than hidden.
+  ([features.md](docs/testing/features.md)), so gaps are listed rather than hidden.
 - **Few places to get security wrong** — Rails makes every permission
   decision; the Go services hold no permission data and trust only one
   HMAC-signed internal channel; every notification goes through one event
@@ -54,7 +54,7 @@ makes that safe for an AI agent is part of the project:
 - **CI** — Builds run on executors you configure, such as Jenkins. GitSkiff
   signs webhook triggers, reports check results on pull requests, and can
   require checks to pass before merging. Build capacity and costs depend on
-  your executors. [CI/CD setup](docs/cicd_design.md)
+  your executors. [CI/CD setup](docs/design/cicd_design.md)
 
 ### Compared with GitHub, Gitea and GitLab
 
@@ -72,7 +72,7 @@ makes that safe for an AI agent is part of the project:
 | Repository storage      | Gitaly, sharded nodes on RAID with backups | managed hosting | local disk, single process | Gitaly, HA with Praefect |
 | CI/CD | signed webhook triggers, required-check merge gates; executors are your own hardware, no minute metering | Actions: monthly free minutes for private repos, metered beyond; self-hosted runners possible | Actions | built-in pipelines and runners |
 | Package registry | — | Packages | packages | built in |
-| Footprint               | ~4 GB minimum ([hardware](docs/hardware.md)) | — (hosted) | lightest: one binary | heaviest |
+| Footprint               | ~4 GB minimum ([hardware](docs/operations/hardware.md)) | — (hosted) | lightest: one binary | heaviest |
 | Maturity                | in active development | mature | mature | mature |
 
 GitHub.com's free tier fits while repositories are small and builds are
@@ -118,11 +118,11 @@ flowchart LR
 - **Service boundaries** — Rails makes permission decisions, and Gitaly
   performs Git repository operations. [Architecture](docs/architecture.md)
 - **Repository governance** — Server-side hooks enforce push policies, and
-  required CI checks can block pull request merges. [Git hooks](docs/git_hooks.md)
-  · [CI/CD](docs/cicd_design.md)
+  required CI checks can block pull request merges. [Git hooks](docs/git/git_hooks.md)
+  · [CI/CD](docs/design/cicd_design.md)
 - **Integrations** — Use REST API v2 for automation, webhooks for event
-  delivery, and MCP for AI agents. [REST API](docs/api_design.md)
-  · [Webhooks](docs/webhooks.md) · [MCP](docs/mcp_server.md)
+  delivery, and MCP for AI agents. [REST API](docs/api/api_design.md)
+  · [Webhooks](docs/api/webhooks.md) · [MCP](docs/api/mcp_server.md)
 
 ---
 
@@ -132,7 +132,7 @@ There are two ways to run GitSkiff; both need **Docker (or OrbStack) running**.
 
 ### 1. Local development — `bin/dev`
 
-Prepare once (details in [docs/development.md](docs/development.md)):
+Prepare once (details in [docs/operations/development.md](docs/operations/development.md)):
 
 - **Free ports**: 80, 443, 22 and 2222 (nginx; 443 reserved for optional HTTPS), 3000 (Rails), 3001 / 3002 (git
   gates), 3005 (MCP), 3356 (LFS), 9999 (Gitaly), 9000 / 9001 (MinIO),
@@ -174,7 +174,7 @@ after pulling gem / Go changes; `bin/dev` refuses to start while a Go image
 is missing.
 
 For Claude MCP clients that require HTTPS, explicitly enable
-[Local HTTPS](docs/development.md#local-https).
+[Local HTTPS](docs/operations/development.md#local-https).
 
 ### 2. Docker Compose — complete local stack
 
@@ -189,13 +189,13 @@ docker/compose.sh dev up -d
 ```
 
 Open **http://gitskiff.test**. See
-[Docker development](docs/docker_development.md) for data, ports, local
+[Docker development](docs/operations/docker_development.md) for data, ports, local
 credentials, rebuilds, and HTTPS/MCP considerations.
 
 An optional local Jenkins stack for running the project's checks is
 available with `docker/compose.sh dev --ci` (or `docker/compose.sh ci` next
 to `bin/dev`); it is never started by default. See
-[Jenkins CI](docs/jenkins_ci.md).
+[Jenkins CI](docs/operations/jenkins_ci.md).
 
 ### 3. Docker Compose — customer deployment
 
@@ -212,7 +212,7 @@ docker/compose.sh prod up -d
 Production combines shared services with `compose.prod.yml`, publishes only
 gateway ports, and includes no Mailpit or database containers. Optional
 PostgreSQL/Redis/MinIO require `compose.infra.yml` explicitly. See
-[deployment.md](docs/deployment.md) for TLS, configuration, and upgrades.
+[deployment.md](docs/operations/deployment.md) for TLS, configuration, and upgrades.
 
 ### Seeded accounts
 
@@ -239,7 +239,7 @@ The demo members (`demo-alice`, `demo-bob`, `demo-eve`, `demo-carol`,
 ### System administration
 
 Sign in with a system administrator account and open `/admin` on your
-GitSkiff web host. See [System administration](docs/system_administration.md)
+GitSkiff web host. See [System administration](docs/operations/system_administration.md)
 for available panels and access requirements.
 
 ### Git client requirements
@@ -264,13 +264,13 @@ fields, states and team templates adapt to each team's own workflow.
 
 There is no built-in limit on the number of users or teams: the stateless
 Rails, Sidekiq and Go services scale out horizontally, and Gitaly scales by
-adding shards ([Scaling gitaly](docs/deployment.md#scaling-gitaly)), so the capacity of an instance —
+adding shards ([Scaling gitaly](docs/operations/deployment.md#scaling-gitaly)), so the capacity of an instance —
 from a single team to thousands of concurrent users — is set by the hardware
-it runs on ([hardware requirements](docs/hardware.md)).
+it runs on ([hardware requirements](docs/operations/hardware.md)).
 
 It is not the right fit for teams content with hosted SaaS, for minimal
 hardware (a single-binary forge such as Gitea is lighter, see
-[hardware requirements](docs/hardware.md)), or for organizations that depend
+[hardware requirements](docs/operations/hardware.md)), or for organizations that depend
 on the breadth of GitLab, Jira or Confluence.
 
 ---
@@ -297,13 +297,13 @@ The essentials; every other document is indexed in
 | Topic                                       | Document                                                       |
 | ------------------------------------------- | -------------------------------------------------------------- |
 | Architecture, components and stack          | [docs/architecture.md](docs/architecture.md)                   |
-| Local development (environment and ports)   | [docs/development.md](docs/development.md)                     |
-| Local development with Docker               | [docs/docker_development.md](docs/docker_development.md)       |
-| Production deployment                       | [docs/deployment.md](docs/deployment.md)                       |
-| Hardware requirements                       | [docs/hardware.md](docs/hardware.md)                           |
-| API v2 design and the OpenAPI spec          | [docs/api_design.md](docs/api_design.md)                       |
-| Testing (`bin/test`)                        | [docs/testing.md](docs/testing.md)                             |
-| Coding conventions                          | [docs/coding_rules_general.md](docs/coding_rules_general.md)       |
+| Local development (environment and ports)   | [docs/operations/development.md](docs/operations/development.md)                     |
+| Local development with Docker               | [docs/operations/docker_development.md](docs/operations/docker_development.md)       |
+| Production deployment                       | [docs/operations/deployment.md](docs/operations/deployment.md)                       |
+| Hardware requirements                       | [docs/operations/hardware.md](docs/operations/hardware.md)                           |
+| API v2 design and the OpenAPI spec          | [docs/api/api_design.md](docs/api/api_design.md)                       |
+| Testing (`bin/test`)                        | [docs/testing/testing.md](docs/testing/testing.md)                             |
+| Coding conventions                          | [docs/coding_rules/general.md](docs/coding_rules/general.md)       |
 | **More documentation** (full index)         | [docs/README.md](docs/README.md)                               |
 
 ---

@@ -23,7 +23,7 @@ The reference guide is documented in <https://docs.gitlab.com/ee/administration/
 Gitaly does not replicate any data. If a Gitaly server goes down, any of its
 clients can't read or write to the repositories stored on that server. This fork
 has no Praefect (Gitaly Cluster); see
-[Scaling gitaly](../../../docs/deployment.md#scaling-gitaly) for how a node is
+[Scaling gitaly](../../../docs/operations/deployment.md#scaling-gitaly) for how a node is
 protected and scaled.
 
 ## Technical explanations

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Shared base of the three integration suites (api / mcp / mail) — see
-# docs/integration_test_plan.md §4.
+# docs/testing/integration_test_plan.md §4.
 #
 # Cases are ActionDispatch::IntegrationTests: full routing and middleware,
 # no server, no HTTP client. The request surface is deliberately shaped like
@@ -100,7 +100,7 @@ module IntegrationTests
     # ---- fixtures ---------------------------------------------------------
 
     # Declares a fixture built once per test class and shared by all of its
-    # cases (see docs/integration_test_plan.md §1 principle 4):
+    # cases (see docs/testing/integration_test_plan.md §1 principle 4):
     #
     #   shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-pulls') }
     #

@@ -213,7 +213,7 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
   # Opt-in measurement, never a timing assertion in the normal test suite.
   # Uses a real HTTP gate and real receive-pack; child jobs run serially in
   # this test process, so drain_seconds is not a production Sidekiq benchmark.
-  # Defined only when opted in (BULK_PUSH_ACCEPTANCE=1, see docs/post_receive.md),
+  # Defined only when opted in (BULK_PUSH_ACCEPTANCE=1, see docs/git/post_receive.md),
   # so the normal suite neither runs nor skips it.
   if ENV['BULK_PUSH_ACCEPTANCE'] == '1'
     test 'bulk HTTP push acceptance records latency and drains every ref' do

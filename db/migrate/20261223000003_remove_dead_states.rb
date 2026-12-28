@@ -4,7 +4,7 @@
 # constant alone:
 #
 #   - check_runs.status 'waiting' — a run is queued, then running, then
-#     completed (docs/cicd_design.md, "State only moves forward"); the
+#     completed (docs/design/cicd_design.md, "State only moves forward"); the
 #     trigger creates it queued and the callbacks move it forward.
 #   - cicd_integration_events.state 'received' — the outbound trigger creates
 #     a row 'processing' and the inbound callback lands as processed /

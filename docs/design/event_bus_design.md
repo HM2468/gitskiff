@@ -130,7 +130,7 @@ Rows left `pending` by an earlier failed fan-out are re-dispatched when the job 
 
 ### Listeners
 
-`EventBus::Listeners::JOBS` (`app/services/event_bus/listeners.rb`) maps event keys to domain jobs that get the `NotifyEvent` id after the publishing transaction commits. They are consumers of the same domain event next to Fanout, not channels: nothing they do reaches inboxes, mail, webhooks or IM, and they never need recipients or presenters. Every listed key must be declared in the Registry (checked by `test/integration/cicd/trigger_test.rb`); each job sets `enqueue_after_transaction_commit = true`. Current listeners: `Cicd::TriggerJob` on `pull_request.created`, `pull_request.reopened`, `pull_request.push_code` and `repo.push_code` (CI/CD triggers, `docs/cicd_design.md` 7.1); `Git::MarkRepoChangedJob` on `repo.push_code` and `repo.push_tag` (the repository backup schedule, `RepoBackup#changed_at`, [repository_ha.md](repository_ha.md)). The three pull request events carry `metadata.head_sha`, the commit the event was published for. `metadata.skip_ci` — the push events published for a push receipt carry it, because their CI comes from `Cicd::PushTriggerJob` (one run per push, not one per ref's event) — drops `Cicd::TriggerJob` only; every other listener still gets the event. A bulk push (one summary event, no per-ref events) publishes nothing and marks the backup schedule itself (`Git::PostReceiveJob`).
+`EventBus::Listeners::JOBS` (`app/services/event_bus/listeners.rb`) maps event keys to domain jobs that get the `NotifyEvent` id after the publishing transaction commits. They are consumers of the same domain event next to Fanout, not channels: nothing they do reaches inboxes, mail, webhooks or IM, and they never need recipients or presenters. Every listed key must be declared in the Registry (checked by `test/integration/cicd/trigger_test.rb`); each job sets `enqueue_after_transaction_commit = true`. Current listeners: `Cicd::TriggerJob` on `pull_request.created`, `pull_request.reopened`, `pull_request.push_code` and `repo.push_code` (CI/CD triggers, `docs/design/cicd_design.md` 7.1); `Git::MarkRepoChangedJob` on `repo.push_code` and `repo.push_tag` (the repository backup schedule, `RepoBackup#changed_at`, [repository_ha.md](../git/repository_ha.md)). The three pull request events carry `metadata.head_sha`, the commit the event was published for. `metadata.skip_ci` — the push events published for a push receipt carry it, because their CI comes from `Cicd::PushTriggerJob` (one run per push, not one per ref's event) — drops `Cicd::TriggerJob` only; every other listener still gets the event. A bulk push (one summary event, no per-ref events) publishes nothing and marks the backup schedule itself (`Git::PostReceiveJob`).
 
 ### Registry
 
@@ -208,7 +208,7 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 { "event": "...", "event_id": 1, "occurred_at": "...", "actor": {}, "team": {}, "metadata": {}, "subject": {} }
 ```
 
-`subject` comes from the category serializer (`TicketSerializer`, `PullRequestSerializer`, `CommentSerializer`, `RepoPushSerializer`, `RepoReleaseSerializer`, `SprintSerializer`, `TeamMemberSerializer`, `SystemSerializer`), composed from entities in `app/services/event_bus/serializers/entities/` (User, Team, Repo, Ticket, PullRequest, Comment, Commit, Label, Sprint). This is an **internal** format (Presenters, inbox, snapshots) and may change; webhooks never send it directly — `Webhooks::V1::Payload` projects it onto the public v1 body ([webhooks.md](webhooks.md)).
+`subject` comes from the category serializer (`TicketSerializer`, `PullRequestSerializer`, `CommentSerializer`, `RepoPushSerializer`, `RepoReleaseSerializer`, `SprintSerializer`, `TeamMemberSerializer`, `SystemSerializer`), composed from entities in `app/services/event_bus/serializers/entities/` (User, Team, Repo, Ticket, PullRequest, Comment, Commit, Label, Sprint). This is an **internal** format (Presenters, inbox, snapshots) and may change; webhooks never send it directly — `Webhooks::V1::Payload` projects it onto the public v1 body ([webhooks.md](../api/webhooks.md)).
 
 `metadata['changes']` (`{field => {from, to}}`) is written by `Ticket#on_ticket_commit` for `state_changed` / `type_changed` / `assigned` / `unassigned` and surfaces as `changes` in the v1 body.
 
@@ -236,7 +236,7 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 - Per-event templates in `app/views/dispatcher/mailer/events/` only choose the CTA and tone via `render 'card', cta:, tone:`; the body is always the Presenter's `body_md` (`_content` partial, shared with the inbox detail dialog). `system/default` uses `tone: :warning`, no CTA, plus a security notice.
 - Unsubscribable events get `List-Unsubscribe` + `List-Unsubscribe-Post: List-Unsubscribe=One-Click`; locked events get neither.
 - Threading (`set_thread_headers`): `Message-ID` is `<notification-<delivery_id>@<host>>`, stable across retries. Mails about one subject carry `In-Reply-To` / `References` to the shared root `<ticket-12@<host>>` (`Channels::Email#thread_key`; comments use their target, system events get none). `List-Id` is one list per repo, `<repo.owner.<host>>`, or `<notifications.<host>>` outside a repo.
-- Previews: `test/mailers/previews/dispatcher/mailer_preview.rb` (`/rails/mailers/dispatcher/mailer`). Tests: `test/mailers/dispatcher/mailer_test.rb`; real SMTP round-trips: mail integration suite ([testing.md](testing.md)).
+- Previews: `test/mailers/previews/dispatcher/mailer_preview.rb` (`/rails/mailers/dispatcher/mailer`). Tests: `test/mailers/dispatcher/mailer_test.rb`; real SMTP round-trips: mail integration suite ([testing.md](../testing/testing.md)).
 
 ---
 
@@ -264,7 +264,7 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 
 ## Webhooks
 
-Public contract (body, headers, auth, replay protection, retries): **[webhooks.md](webhooks.md)**.
+Public contract (body, headers, auth, replay protection, retries): **[webhooks.md](../api/webhooks.md)**.
 
 - Configured in repo settings (`…/settings/web_hooks`, repo `webhook` permission) and team settings (`/:team/settings/web_hooks`, team_setting scope `webhook`, permissions_2 bit 48). Both controllers include `WebHookSettings` (`app/controllers/concerns/web_hook_settings.rb`) and render `app/views/web_hooks/`; the event picker comes from `Registry.grouped_for_ui(kind: :custom, level:)`. Pull request and repo events are left to repo hooks.
 - Body: `Webhooks::V1::Payload.build(delivery.payload, delivery_id:)` at send time — the stored delivery payload stays internal, so redeliveries of old rows are also sent as v1. Projections are whitelists in `Webhooks::V1::Entities` (no account email / remark).

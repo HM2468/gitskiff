@@ -10,7 +10,7 @@ system administration panel. Team ownership and repository administration
 permissions are separate from system administration. Each panel checks its
 own permission, and a 404 can indicate that the signed-in account lacks
 access. For the initial super-admin account, see
-[Seeded accounts](../README.md#seeded-accounts).
+[Seeded accounts](../../README.md#seeded-accounts).
 
 ## Administration panels
 

@@ -39,7 +39,7 @@ config/              # Example yaml config for each hook, generated from .exampl
 
 ## Key conventions
 
-- **Runtime environment variables**: hooks are driven by the git server (receive-pack) via environment variables such as `key-<id>`/`user-<id>` (GL_ID), GL_PWN, APP_SESSION, ENABLE_PUSH_CHECKS, etc.; these must be injected manually when testing. The storage name is read from `APP_STORAGE_NAME` (injected by gitaly, falling back to the legacy name `GIT_STORAGE_NAME`). The hooks never locate the quarantine directory themselves: the object checks run in Rails (`docs/push_validation.md`) with the quarantine Gitaly passes it
+- **Runtime environment variables**: hooks are driven by the git server (receive-pack) via environment variables such as `key-<id>`/`user-<id>` (GL_ID), GL_PWN, APP_SESSION, ENABLE_PUSH_CHECKS, etc.; these must be injected manually when testing. The storage name is read from `APP_STORAGE_NAME` (injected by gitaly, falling back to the legacy name `GIT_STORAGE_NAME`). The hooks never locate the quarantine directory themselves: the object checks run in Rails (`docs/git/push_validation.md`) with the quarantine Gitaly passes it
 - **APPDIR mechanism**: config and log paths are expanded via `${APPDIR}`; `utils.AppDir()` takes the directory containing the executable (or its parent if under bin/), preserving the `<prefix>/bin` + `<prefix>/config` layout in container deployments
 - **Protocol fields are a cross-system contract**: renaming fields in the authorization request/response JSON or the sidekiq event payload affects the server side and must be kept in sync with it
 

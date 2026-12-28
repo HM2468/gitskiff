@@ -2,7 +2,7 @@
 
 require_relative '../../test_helper'
 
-# CI/CD slice S4 (docs/cicd_design.md 9): the pull request checks tab and
+# CI/CD slice S4 (docs/design/cicd_design.md 9): the pull request checks tab and
 # merge box summary (Turbo Frames reloaded by cicd_refresh broadcasts), the
 # rerun buttons, the repository run pages and the integration delivery log.
 # Runs are built directly; the integration's base URL is a loopback address

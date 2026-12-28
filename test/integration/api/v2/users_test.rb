@@ -9,7 +9,7 @@ require_relative '../../../test_helper'
 # other class may write into them while this one runs (other lanes do write
 # as alice, into the demo team). Tickets, pull requests and activity are
 # prepared just-in-time, once per class (TestCase.shared_fixture,
-# docs/integration_test_plan.md §5).
+# docs/testing/integration_test_plan.md §5).
 class UsersIntegrationTest < IntegrationTests::TestCase
   MISSING = 'no-such-namespace-itest'
   TICKET_PHASES = %w[not_started progressing resolved rejected].freeze

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Base fixtures for the integration suites — see docs/integration_test_plan.md
+# Base fixtures for the integration suites — see docs/testing/integration_test_plan.md
 # §3. Loaded by db:seed in the test environment only: the base set is the
 # demo seed's own code (db/seeds/demo/00–02 — the demo team owned by
 # demo-alice, with demo-bob / demo-eve / demo-carol / demo-dave / demo-jenkins

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # POST /api/v1/hooks/cicd/runs/:id — the callback an external CI sends for
-# one trigger (docs/cicd_design.md 8). :id is the main run; the per-trigger
+# one trigger (docs/design/cicd_design.md 8). :id is the main run; the per-trigger
 # callback token (Authorization: Bearer) authenticates it and stops working
 # once the main run is terminal. Every callback of a known run is logged in
 # cicd_integration_events (direction in, body redacted, never the token).

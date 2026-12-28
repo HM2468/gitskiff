@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Cicd
-  # Validates and normalizes one callback body (docs/cicd_design.md 8.2):
+  # Validates and normalizes one callback body (docs/design/cicd_design.md 8.2):
   # every field is optional; top-level fields describe the main run, checks[]
   # items its child checks by key. Any invalid field rejects the whole
   # callback, so nothing is applied partially. Unknown fields are ignored.

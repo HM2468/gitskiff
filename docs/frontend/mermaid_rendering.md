@@ -109,7 +109,7 @@ server-side screenshots, graph editor or export.
 
 Mermaid 12.2.0 and DOMPurify 3.4.17 are bundled with esbuild 0.28.2 into the
 committed `vendor/javascript/mermaid/mermaid.bundle.js`. All runtime modules
-are included. See the [asset README](../vendor/javascript/mermaid/README.md)
+are included. See the [asset README](../../vendor/javascript/mermaid/README.md)
 for rebuilding and license details. Node is an asset-maintenance tool, not an
 application startup dependency. Deployment and development serve this bundle
 through Propshaft and the existing asset paths.
@@ -125,7 +125,7 @@ the first-version refinement of the note's general SVG security requirements.
 Before the user requested that verification stop, the isolated server renderer
 checks passed: **5 runs, 37 assertions**, covering file/document/note, escaped
 source, unchanged Rouge highlighting, raw-HTML restrictions and actual diagram
-source from `docs/architecture.md` and `docs/cicd_design.md`. They do not prove
+source from `docs/architecture.md` and `docs/design/cicd_design.md`. They do not prove
 browser rendering. No application stack or migrations were started.
 
 Browser acceptance is intentionally left to the user, as requested. Check the

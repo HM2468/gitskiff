@@ -64,7 +64,7 @@ class MarkdownRenderingTest < Minitest::Test
   end
 
   def test_repository_diagrams_keep_their_original_source
-    %w[architecture cicd_design].each do |name|
+    %w[architecture design/cicd_design].each do |name|
       text = File.read(File.expand_path("../../../docs/#{name}.md", __dir__))
       sources = text.scan(/^```mermaid\n(.*?)^```/m).flatten
       refute_empty sources, name

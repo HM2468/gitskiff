@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 # Database preparation for test runs under Procfile.test — see
-# docs/integration_test_plan.md.
+# docs/testing/integration_test_plan.md.
 #
-# The contract (docs/testing.md "How tests run"):
+# The contract (docs/testing/testing.md "How tests run"):
 #   * `bin/rails test …` is THE runner for every test, integration suites
 #     included (RAILS_ENV=test, so config/environments/test.rb governs).
 #   * Dependencies (internal-API stub, integration gitaly, minio) are

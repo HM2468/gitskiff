@@ -10,7 +10,7 @@
 # public one opens to every signed-in user. `groups(team_scoped)` swaps the
 # tickets group — a team repository's tickets, bound to it or being linked
 # to it — for the issues of a personal repository. Rules:
-# docs/repo_permissions.md, "Repository roles" and "Repository gates".
+# docs/design/repo_permissions.md, "Repository roles" and "Repository gates".
 module RepoRoleMatrix
   # RepoMember levels as [enum key, level], highest first, No access left out
   def self.columns

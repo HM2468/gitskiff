@@ -4,7 +4,7 @@ require 'test_helper'
 require_relative 'policy_test_helper'
 
 # RepoPolicy (with its ticket / pull request concerns) on the repository
-# role ladder (docs/repo_permissions.md): team repos per builtin role and
+# role ladder (docs/design/repo_permissions.md): team repos per builtin role and
 # visibility, personal repos, explicit repo_members grants. Every gate reads
 # User#repo_access_level — the team role's repository role, a grant, the
 # public floor — the tickets of a team repo included.

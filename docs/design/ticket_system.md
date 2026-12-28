@@ -327,7 +327,7 @@ Binding or unbinding a team ticket changes nothing but the binding: its page
 (the team ticket page), its number, its place in the ticket tree and the team
 API all stay. Its permissions do change with it (`TicketPolicy`): a **bound**
 team ticket follows the repository access level exactly like a personal
-repository's issue (`RepoConcerns::Issue`, docs/repo_permissions.md "Ticket
+repository's issue (`RepoConcerns::Issue`, docs/design/repo_permissions.md "Ticket
 actions") — the higher of the team role's repository role and the member's
 `repo_members` record, never the team ticket bits — read with Repo Viewer,
 file and edit with Repo Developer, delete with Repo Maintainer or as the

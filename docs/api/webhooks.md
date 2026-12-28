@@ -2,11 +2,11 @@
 
 > The user-facing rules of this document are also the user manual's `webhooks` page (`/manual/<page>`, text in `config/locales/manuals.*.yml`). A rule change updates both.
 
-A webhook sends an HTTP `POST` with a JSON body to a configured URL whenever a subscribed event happens. Hooks are configured in **Repo → Settings → Web Hooks** (URL, authentication, custom headers, events, active). This document is the public contract of the request; internals of the pipeline are in [event_bus_design.md](event_bus_design.md).
+A webhook sends an HTTP `POST` with a JSON body to a configured URL whenever a subscribed event happens. Hooks are configured in **Repo → Settings → Web Hooks** (URL, authentication, custom headers, events, active). This document is the public contract of the request; internals of the pipeline are in [event_bus_design.md](../design/event_bus_design.md).
 
 CI pipeline triggers use a separate contract (`check_run.requested`), configured
 through team integrations and repository jobs. Per-run callbacks use
-`POST /api/v1/hooks/cicd/runs/:id`. See [CI/CD contracts](cicd_design.md);
+`POST /api/v1/hooks/cicd/runs/:id`. See [CI/CD contracts](../design/cicd_design.md);
 the rules below describe repository event webhooks.
 
 ## Request
@@ -99,10 +99,10 @@ Display names (`state_name`, `type_name`, `changes.*.name`) are resolved when th
 
 ## Events
 
-Push/tag delivery also follows the [bulk push rules](bulk_push_rules.md):
+Push/tag delivery also follows the [bulk push rules](../git/bulk_push_rules.md):
 by default, a successful push changing 10 or more user branch/tag refs
 suppresses the corresponding push webhooks instead of delaying them.
-CI remains independent. See [Git hook business logic](git_hooks.md) for
+CI remains independent. See [Git hook business logic](../git/git_hooks.md) for
 the push lifecycle and the shared `limits.bulk_push_refs_threshold` setting.
 
 Repo webhooks can subscribe to:

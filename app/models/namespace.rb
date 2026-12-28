@@ -82,7 +82,7 @@ class Namespace < ActiveRecord::Base
   }
 
   # The namespace at `path` — its current one, or a former one it still
-  # answers to through NsPathHistory (docs/path_history.md). Case-insensitive,
+  # answers to through NsPathHistory (docs/design/path_history.md). Case-insensitive,
   # like idx_namespaces_complete_path_ci and the route constraints.
   def self.find_by_path(path, kind: nil)
     return if path.blank?

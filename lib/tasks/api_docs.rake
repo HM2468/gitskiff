@@ -2,7 +2,7 @@
 
 namespace :api do
   namespace :docs do
-    desc 'Bundle docs/api_v2 into tmp/openapi/v2.json'
+    desc 'Bundle docs/api/v2 into tmp/openapi/v2.json'
     task bundle: :environment do
       out = Rails.root.join('tmp/openapi/v2.json')
       FileUtils.mkdir_p(out.dirname)

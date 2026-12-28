@@ -1,7 +1,7 @@
 # Coding rules — general
 
-Rules for every change. [CLAUDE.md](../CLAUDE.md) points here. Rules are cited as `§G1`…; the
-ones for everything a user sees are `§F1`… in [coding_rules_frontend.md](coding_rules_frontend.md).
+Rules for every change. [CLAUDE.md](../../CLAUDE.md) points here. Rules are cited as `§G1`…; the
+ones for everything a user sees are `§F1`… in [coding_rules/frontend.md](frontend.md).
 
 | Group | Rules |
 |---|---|
@@ -35,7 +35,7 @@ All code comments (`#`, `//`, `<%#`) must be written in English. Chinese is neve
 - Never hardcode a non-trivial format pattern — user input, names, paths, URLs, hosts, idents, ids / digests, keys, Markdown syntax, commit-message commands, anything with lookarounds, nested groups or long alternations — in a model, service, controller, helper, job, view or `lib/` class. Define it once in `Gitskiff::Regex` (`lib/gitskiff/regex.rb`; path and route patterns in `lib/gitskiff/path_regex.rb`, included into it) and use `Gitskiff::Regex::NAME` at the call site — no local alias constant (`PATTERN = Gitskiff::Regex::…`). Reuse an existing constant before adding one (`ONLY_DIGITS`, `GIT_OID`, `SHA256_HEX`, `UUID`, `HOSTNAME`, `LOCAL_PATH` …).
 - **Constants only** — no `def foo_regex` accessor methods. Name the constant after what it matches, without a `_REGEX` suffix (`EMAIL`, `REPO_PATH`, `TICKET_IDENT`), with a one-line comment saying what it matches; keep a reusable fragment as a source string (`TICKET_IDENT_KEY`, `PATH_SEGMENT`, `CICD_NAME_SOURCE`) and compose the larger patterns from it. No `.freeze` (regex literals are frozen).
 - A pattern completed at run time (team state titles in `Gitskiff::TicketExtractor`, search phrases) composes its fixed pieces from `Gitskiff::Regex` sources; only the runtime part is built at the call site. The file must load without the application (`test/lib/gitskiff/regex_test.rb` runs standalone), so a pattern built from `Settings` or a model's constants stays with that class (`PersonalAccessToken` scopes). A pattern shared with JavaScript keeps one source, checked by `test/lib/gitskiff/regex_test.rb`.
-- **May stay inline**: trivial one-offs (`/\.git\z/`, `/[\s,]+/`, `/^Bearer /`, a single-character class); patterns matching our own internal names or third-party message text (operate-log action keys, Rouge token types, Gitaly / git error strings); route constraints in `config/routes/`; boot-time config (`config/settings.rb`, `config/environments/`, initializers); and the GitLab-derived Git layer listed in [docs/attribution.md](attribution.md) (`lib/git_object/`, `lib/gitaly/client/`, `app/git/`, `lib/extracts_path.rb`, `lib/gitskiff/url_blocker.rb`, `submodule_links.rb`, `gpg_key.rb` …), kept close to upstream.
+- **May stay inline**: trivial one-offs (`/\.git\z/`, `/[\s,]+/`, `/^Bearer /`, a single-character class); patterns matching our own internal names or third-party message text (operate-log action keys, Rouge token types, Gitaly / git error strings); route constraints in `config/routes/`; boot-time config (`config/settings.rb`, `config/environments/`, initializers); and the GitLab-derived Git layer listed in [docs/attribution.md](../attribution.md) (`lib/git_object/`, `lib/gitaly/client/`, `app/git/`, `lib/extracts_path.rb`, `lib/gitskiff/url_blocker.rb`, `submodule_links.rb`, `gpg_key.rb` …), kept close to upstream.
 
 ## Data and backend
 
@@ -84,7 +84,7 @@ Rules:
 
 ### G8. Team knowledge base storage
 
-Read [docs/knowledge_base_storage.md](knowledge_base_storage.md) before
+Read [docs/design/knowledge_base_storage.md](../design/knowledge_base_storage.md) before
 changing team KB documents. Markdown lives in PostgreSQL `kb_documents`;
 `kb_entries.entry_type = 'Document'` resolves to `KbDocument`. Entries
 own navigation, ACLs and recycling. Do not initialize hidden Git
@@ -100,7 +100,7 @@ editor's toolbar texts are `markdown_editor.*`, named after the editor).
 
 No hardcoded user-facing strings. Always use `t('key')` / `I18n.t('key')`. Add keys to **both** `config/locales/app.en.yml` and `config/locales/app.zh-CN.yml` (the locale files are split per top-level key — `templates.*`, `kb_notifications.*`, `manuals.*` beside `app.*`; `config/i18n-tasks.yml` lists every file for reading and routes each key family to its file on write, so put a key in the file its family lives in, never in a new file).
 
-**JavaScript has no i18n mechanism of its own.** A Stimulus controller never holds a user-facing literal: the mount point passes the text in as a value — `<div data-controller="x" data-x-failed-message-value="<%= t('common.errors.save_failed') %>">` with `failedMessage: String` on the controller — so the string stays in the locale files like every other one. The fallback texts of a failed request live under `common.errors.*` (reuse a key there before adding one); a controller with many texts takes one hash value (`user_profile_controller` reads `user_profile_i18n_data` from `user_helper`, `kb_tree_controller` its `data-kb-i18n-*` attributes). The confirm dialog's Cancel / OK come from the `<meta name="confirm-labels">` tag that every layout renders (application, repo, admin, profile_settings — a new layout renders it too). A notice raised in the browser is shown with `showFlash(type, message)` from `app/javascript/flash.js` into the shared flash container — never `alert()` (docs/coding_rules_frontend.md §F5).
+**JavaScript has no i18n mechanism of its own.** A Stimulus controller never holds a user-facing literal: the mount point passes the text in as a value — `<div data-controller="x" data-x-failed-message-value="<%= t('common.errors.save_failed') %>">` with `failedMessage: String` on the controller — so the string stays in the locale files like every other one. The fallback texts of a failed request live under `common.errors.*` (reuse a key there before adding one); a controller with many texts takes one hash value (`user_profile_controller` reads `user_profile_i18n_data` from `user_helper`, `kb_tree_controller` its `data-kb-i18n-*` attributes). The confirm dialog's Cancel / OK come from the `<meta name="confirm-labels">` tag that every layout renders (application, repo, admin, profile_settings — a new layout renders it too). A notice raised in the browser is shown with `showFlash(type, message)` from `app/javascript/flash.js` into the shared flash container — never `alert()` (docs/coding_rules/frontend.md §F5).
 
 After any change to locale files under `config/locales/`, always run:
 
@@ -124,6 +124,6 @@ Explanations users read to understand the product — which role allows what, ho
 - **Every link to the manual opens in a new tab**: use `manual_link_to(doc)` (`ManualHelper`: manual icon, the page title, `target="_blank"`) wherever a settings page or form explains itself; a button-styled link keeps `target: '_blank', rel: 'noopener'`.
 - **A page that depends on where the user came from** (a repository's kind, the viewer's role) takes it as query parameters, and the place it is linked from passes them (`Repos::SettingsController#roles` → `manual/repo_roles?repo=&role=`).
 
-### G11. Feature map — `docs/features.md` stays in step
+### G11. Feature map — `docs/testing/features.md` stays in step
 
-[docs/features.md](features.md) maps every user-facing feature to its entry points (Web routes, API v2 `operationId`s) and the test files that cover it, with a status mark and a TODO list of coverage and feature gaps. `bin/rails features:check` keeps it honest: every `test/**/*_test.rb` named there must exist, every file of `test/integration_plan.rb` must be named there, and every API v2 `operationId` must appear there in backticks. Update the file in the same change that adds or renames a feature, an API operation or a test file, and run the check before committing; a new test file goes into the plan (`test/integration_plan.rb`) and into the map together.
+[docs/testing/features.md](../testing/features.md) maps every user-facing feature to its entry points (Web routes, API v2 `operationId`s) and the test files that cover it, with a status mark and a TODO list of coverage and feature gaps. `bin/rails features:check` keeps it honest: every `test/**/*_test.rb` named there must exist, every file of `test/integration_plan.rb` must be named there, and every API v2 `operationId` must appear there in backticks. Update the file in the same change that adds or renames a feature, an API operation or a test file, and run the check before committing; a new test file goes into the plan (`test/integration_plan.rb`) and into the map together.

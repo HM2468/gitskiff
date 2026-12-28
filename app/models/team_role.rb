@@ -29,7 +29,7 @@
 # access as ONE repository role: repo_access_level is a RepoMember level
 # (Repo Viewer 10 … Repo Owner 50; 0 = none) that applies to every repository
 # of the team as a whole. Repository gates read that level only, never a bit
-# (docs/repo_permissions.md).
+# (docs/design/repo_permissions.md).
 class TeamRole < ActiveRecord::Base
   extend TeamBuiltinRoles
 

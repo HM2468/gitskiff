@@ -1,5 +1,5 @@
 # Optional HTTPS: copy to tls.conf after generating the mkcert certificate
-# (docs/development.md, "Local HTTPS"). Development defaults to HTTP.
+# (docs/operations/development.md, "Local HTTPS"). Development defaults to HTTP.
 # OAuth clients such as Claude Code require an https token endpoint, while
 # http git remotes and LFS hrefs keep working on 80.
 listen 443 ssl default_server;

@@ -2,8 +2,8 @@
 
 Reports the results of one Gitskiff trigger from a Jenkinsfile: the pipeline
 and each check Gitskiff asked for (`run.checks` of the `check_run.requested`
-payload) are sent to the run's callback URL. Design: [docs/cicd_design.md](../../../docs/cicd_design.md)
-sections 7, 8, 11 and 12.1; setup: [docs/jenkins_ci.md](../../../docs/jenkins_ci.md#gitskiff-checks).
+payload) are sent to the run's callback URL. Design: [docs/design/cicd_design.md](../../../docs/design/cicd_design.md)
+sections 7, 8, 11 and 12.1; setup: [docs/operations/jenkins_ci.md](../../../docs/operations/jenkins_ci.md#gitskiff-checks).
 
 ## Setup in Jenkins
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Cicd
-  # Reruns a job on a pull request's current head (docs/cicd_design.md 7.1):
+  # Reruns a job on a pull request's current head (docs/design/cicd_design.md 7.1):
   # all its checks, those whose latest result did not pass (failed), or one
   # declared check (single). request_id is the UUID the rerun form carries, so
   # a double submit or replay returns the same main run. Callers check that

@@ -375,7 +375,7 @@ cap (`large_transfer_test.rb`, a few hundred MB; set
 
 ### `openapi.rb` — `IntegrationTests::OpenAPI`
 
-Loads `docs/api_v2/openapi.yaml` once per run and validates responses with
+Loads `docs/api/v2/openapi.yaml` once per run and validates responses with
 `JSONSchemer.openapi` (`assert_matches_spec`), replacing the HTTP fetch of
 `/openapi.json`. The `bin/rails api:docs:check` coupling is untouched.
 
@@ -478,8 +478,8 @@ call:
    files (§5; there never was an `mcp/oauth_flow_test.rb`); drop the
    tool-call cases.
 6. Delete the old helpers, `.env.example` block; relax the rate limit.
-7. Update `docs/testing.md`, `docs/api_design.md`, `docs/development.md`,
-   `CLAUDE.md`; fold this plan's final state into `docs/testing.md`.
+7. Update `docs/testing/testing.md`, `docs/api/api_design.md`, `docs/operations/development.md`,
+   `CLAUDE.md`; fold this plan's final state into `docs/testing/testing.md`.
 
 Each step leaves the repo green; old suites keep working until their
 replacement lands.

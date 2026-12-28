@@ -25,7 +25,7 @@ if [[ "${1:-}" == --infra ]]; then
   shift
 elif [[ "${1:-}" == --ci ]]; then
   if [[ "$mode" != dev ]]; then
-    echo "--ci is only available for dev; customer deployments use their own Jenkins (docs/jenkins_ci.md)" >&2
+    echo "--ci is only available for dev; customer deployments use their own Jenkins (docs/operations/jenkins_ci.md)" >&2
     exit 2
   fi
   files+=(-f "$root/docker/compose.ci.yml")
@@ -43,7 +43,7 @@ if [[ "$mode" == dev || "$mode" == ci ]]; then
 else
   env_file=$root/docker/.env
   if [[ ! -f "$env_file" ]]; then
-    echo "Create docker/.env and docker/config.yml first; see docs/deployment.md" >&2
+    echo "Create docker/.env and docker/config.yml first; see docs/operations/deployment.md" >&2
     exit 1
   fi
 fi

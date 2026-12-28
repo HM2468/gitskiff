@@ -60,7 +60,7 @@ test/
 # Docs not needed at runtime
 docs/
 # Exception: OpenAPI sources, bundled at runtime for GET /api/v2/openapi.json
-!docs/api_v*
+!docs/api/v*
 README.md
 CLAUDE.md
 

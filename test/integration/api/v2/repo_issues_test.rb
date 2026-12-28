@@ -4,7 +4,7 @@ require_relative '../../../test_helper'
 
 # Repo issues: /namespaces/{namespace_path}/repos/{repo_path}/issues[/...].
 # Repos are built just-in-time, once per class (TestCase.shared_fixture,
-# docs/integration_test_plan.md §5): reads run against issue_board — a
+# docs/testing/integration_test_plan.md §5): reads run against issue_board — a
 # demo-team repo holding one issue by the token owner and one by carol for
 # the foreign-author case — and the write tests share a separate sandbox repo:
 # each creates its own `itest-` issue, kept for the cases that follow. The personal-repo

@@ -5,7 +5,7 @@ development: &development
     # never set or default them here. Development defaults to HTTP; opt in
     # to GITSKIFF_PROTOCOL=https for HTTPS app URLs (OAuth issuer, MCP
     # resource, links and clone URLs) after enabling nginx TLS; see
-    # docs/development.md "Local HTTPS".
+    # docs/operations/development.md "Local HTTPS".
     max_request_duration_seconds: 999
     site_name: "gitskiff"
     email_from: 'gitskiff <no-reply@gitskiff.com>'
@@ -112,7 +112,7 @@ test:
         # entry) on its own port and storage dir (tmp/integration_repositories)
         # — tests can never touch the development repositories. The storage
         # name matches dev/prod (see GITALY_STORAGE_NAME); the address stays
-        # on the loopback IP. See docs/integration_test_plan.md.
+        # on the loopback IP. See docs/testing/integration_test_plan.md.
         gitaly_address: "tcp://127.0.0.1:<%= ENV.fetch('GITALY_INTEGRATION_PORT', '9998') %>"
         path: tmp/integration_repositories
 

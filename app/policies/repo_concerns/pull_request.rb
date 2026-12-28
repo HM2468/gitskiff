@@ -1,7 +1,7 @@
 module RepoConcerns
   module PullRequest
     extend ActiveSupport::Concern
-    # Pull request actions follow the repo access ladder (docs/repo_permissions.md):
+    # Pull request actions follow the repo access ladder (docs/design/repo_permissions.md):
     # reading goes with reading the repository, opening and merging into an
     # unprotected branch need Developer, editing / closing someone else's
     # pull request needs Maintainer. The team role has no pull request bits;

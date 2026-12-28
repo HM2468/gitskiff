@@ -25,7 +25,7 @@
 # repository's rows (the old address went with the permissions) and a destroy
 # deletes them with the repository (dependent: :delete_all); an address that
 # still belongs to a repository is refused before the save
-# (Repo.exists_same_path_with_namespace?). See docs/path_history.md.
+# (Repo.exists_same_path_with_namespace?). See docs/design/path_history.md.
 class RepoPathHistory < ActiveRecord::Base
   belongs_to :repo
 

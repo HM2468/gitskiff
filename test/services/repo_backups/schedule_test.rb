@@ -2,7 +2,7 @@
 
 # Standalone: ruby -Itest test/services/repo_backups/schedule_test.rb (no application boot).
 # RepoBackups::Schedule decides when the backup window is open and which step
-# one repository needs (docs/repository_ha.md, the backup plan's section 3).
+# one repository needs (docs/git/repository_ha.md, the backup plan's section 3).
 # Under `bin/rails test` the application boots before any of its files is required
 # by path, whatever order the test files load in
 require 'test_helper' if defined?(Rails::TestUnit)

@@ -8,7 +8,7 @@ require 'tmpdir'
 
 # A real git client against the integration stack, entering through the
 # integration nginx (Procfile.test) like clients enter through the gateway in
-# production — see docs/integration_test_plan.md §4. Included into
+# production — see docs/testing/integration_test_plan.md §4. Included into
 # IntegrationTests::TestCase.
 #
 # Cases clone and push over smart HTTP with a PAT embedded in the URL

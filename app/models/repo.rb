@@ -377,7 +377,7 @@ class Repo < ActiveRecord::Base
   # old path as an alias in the namespace, a namespace change is a transfer
   # — the old address went with the permissions, so the aliases are dropped
   # and a save that does both is a transfer. The rows are deleted with the
-  # repository (dependent: :delete_all). See docs/path_history.md.
+  # repository (dependent: :delete_all). See docs/design/path_history.md.
   def record_path_change
     return unless saved_change_to_path? || saved_change_to_namespace_id?
 

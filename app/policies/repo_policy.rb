@@ -2,7 +2,7 @@
 # level (User#repo_access_level: the team role's repository role, an explicit
 # repo_members record, the public-repository floor — a member locked by the
 # team is a stranger: the floor only). Repository roles and gates:
-# docs/repo_permissions.md.
+# docs/design/repo_permissions.md.
 class RepoPolicy < ApplicationPolicy
   attr_reader :user, :repo
 
