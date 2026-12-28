@@ -2,19 +2,6 @@
 
 module Gitskiff
   class FilterService
-    # Unfinished tickets sort first, then resolved, then rejected. Ordering by
-    # phase rather than state_id because the same phase maps to different state
-    # ids across state sets. The phases come from TicketAttributes: the two
-    # finished ones rank in declaration order (resolved, then rejected).
-    PHASE_SORT_SQL = <<~SQL.squish
-      CASE "ticket_states"."phase"
-        #{TicketAttributes::UNFINISHED_PHASES.map { |phase| "WHEN '#{phase}' THEN 1" }.join(' ')}
-        WHEN '#{TicketAttributes::FINISHED_PHASES.first}' THEN 2
-        WHEN '#{TicketAttributes::FINISHED_PHASES.last}' THEN 3
-        ELSE 4
-      END
-    SQL
-
     # A pull request list without a sort shows the open ones first, then the
     # merged, then the closed (the rank the state column carries by name).
     STATE_SORT_SQL = <<~SQL.squish
@@ -28,30 +15,24 @@ module Gitskiff
     attr_accessor :items, :params, :total_count, :open_count,
                   :merged_count, :close_count, :need_count
 
-    def initialize(items, params, type, current_user = nil, team = nil, user_group_list_role: nil)
+    def initialize(items, params, current_user = nil, user_group_list_role: nil)
       @items = items
       @params = params
-      @type = type
       @current_user = current_user
-      @team = team
       @user_group_list_role = user_group_list_role
     end
 
     def call
-      apply_filter(items, @type)
+      apply_filter(items)
     end
 
-    def apply_filter(items, type)
+    def apply_filter(items)
       items = items.where(repo_id: params[:repo_id]) if params[:repo_id].present?
       items = items.where(team_id: params[:team_id]) if params[:team_id].present?
       items = items.search(params[:search]) if params[:search].present?
       items = items.where(author_id: params[:author_id]) if params[:author_id].present?
 
-      if type == 'ticket'
-        tickets_filter(items)
-      elsif type == 'pull_request'
-        pull_request_filter(items)
-      end
+      pull_request_filter(items)
     end
 
     def pull_requests_sort(pull_requests, condition)
@@ -68,62 +49,6 @@ module Gitskiff
     end
 
     private
-
-    def tickets_filter(tickets)
-      if params[:scope] == 'my-tickets' && @current_user
-        my_ticket_ids = tickets.my_ticket_ids(@current_user)
-        tickets = tickets.where(id: my_ticket_ids)
-      end
-
-      assignee_ids = params[:assignee_ids].presence || params[:assignee_id]
-      tickets = tickets.where(assignee_id: assignee_ids) if assignee_ids.present?
-
-      tickets = tickets.where(priority_id: params[:priority]) if params[:priority].present?
-      tickets = tickets.tagged_with_labels(params[:labels]) if params[:labels].present?
-
-      if params[:collaborator_ids].present?
-        tickets = tickets.joins(:ticket_collaborators).where('"ticket_collaborators".user_id IN (?)', params[:collaborator_ids])
-      end
-
-      tickets = date_filter(tickets, 'created_at')
-      tickets = date_filter(tickets, 'plan_started_at')
-      tickets = date_filter(tickets, 'deadline')
-
-      tickets = tickets.where(field_set_id: params[:ticket_type_id]) if params[:ticket_type_id].present? && params[:ticket_type_id] != 'all'
-      ticket_state_ids = params[:ticket_state_ids] || params[:ticket_state_id]
-      tickets = tickets.where(state_id: ticket_state_ids) if ticket_state_ids.present? && ticket_state_ids != 'all'
-      if params[:state].present? && params[:state] != 'all'
-        phase = params[:state].to_s
-        tickets = tickets.joins(:ticket_state).where(ticket_states: { phase: }) if TicketAttributes::STATE_PHASES.include?(phase)
-      end
-
-      tickets = case params[:deadline_type]
-                when 'today'
-                 tickets.where('"tickets".deadline >= ? and "tickets".deadline < ?', Time.current, Date.current.next_day)
-                when 'week'
-                 tickets.where('"tickets".deadline >= ? and "tickets".deadline < ?', Time.current, Date.current.next_week)
-                when 'month'
-                 tickets.where('"tickets".deadline >= ? and "tickets".deadline < ?', Time.current, Date.current.at_beginning_of_month.next_month)
-                when 'expired'
-                 tickets.where('"tickets".deadline < ? and ("tickets".finished_at is null OR "tickets".finished_at > "tickets".deadline)', Time.current)
-                when 'not_expired'
-                 tickets.where('"tickets".deadline > ?', Time.current)
-                when 'none'
-                 tickets.where(deadline: nil)
-                else
-                 tickets
-                end
-
-      tickets = tickets.where(parent_id: 0) if params[:filter_child].present?
-
-      tickets = tickets.where(parent_id: params[:parent_id]) if params[:parent_id].present?
-
-      tickets = tickets.fuzzy_search(params[:search]) if params[:search].present?
-
-      tickets = tickets.where(root_id: params[:root_id]) if params[:root_id].present?
-
-      ticket_sort(tickets, params[:sort])
-    end
 
     def pull_request_filter(pull_requests)
       if params[:reviewer_id].present?
@@ -172,34 +97,6 @@ module Gitskiff
                          params[:sort]
                        end
       pull_requests_sort(pull_requests, sort_condition)
-    end
-
-    def ticket_sort(tickets, condition)
-      sort_key, sort_way = (condition || '').split(' ')
-      sort_way = sort_way.in?(%w[desc asc DESC ASC]) ? sort_way : 'DESC'
-
-      if sort_key.in?(%w[created_at updated_at])
-        return tickets.except(:order).order("\"tickets\".#{sort_key} #{sort_way}, \"tickets\".id #{sort_way}")
-      elsif sort_key == 'gantt_tree'
-        return tickets.except(:order).order('"tickets".parent_id ASC, "tickets".sort DESC')
-      end
-
-      tiebreak = if sort_key.present? && sort_key.in?(Ticket.column_names)
-                   "\"tickets\".#{sort_key} #{sort_way}"
-                 else
-                   '"tickets".priority_id DESC'
-                 end
-
-      tickets.except(:order)
-             .joins(:ticket_state)
-             .order(Arel.sql("#{PHASE_SORT_SQL}, #{tiebreak}, \"tickets\".id DESC"))
-    end
-
-    def date_filter(tickets, field)
-      start_time = params["#{field}_start"]
-      end_time = params["#{field}_end"]
-      return tickets if start_time.blank? || end_time.blank?
-      tickets.where("\"tickets\".#{field} >= ? and \"tickets\".#{field} <= ?", start_time, Date.parse(end_time).end_of_day) rescue tickets
     end
   end
 end
