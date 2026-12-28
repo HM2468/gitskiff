@@ -14,6 +14,12 @@ class MarkdownUploadsIntegrationTest < IntegrationTests::TestCase
   def text_upload(name = 'itest.txt') = upload_file('itest upload', filename: name, content_type: 'text/plain')
   def outsider = @outsider ||= IntegrationTests::Fixtures.create_user('itest-md-uploads')
 
+  # Drops what alice's staging session on the repository keeps in Redis
+  def forget_staging_session
+    key = Files::CleanupUploadsJob.redis_key(alice.id, 'Repo', repo.id)
+    Sidekiq.redis { |r| r.del(key, "#{key}:scheduled") }
+  end
+
   # ---- preview ------------------------------------------------------------
 
   def test_markdown_preview_renders_and_sanitizes
@@ -45,6 +51,9 @@ class MarkdownUploadsIntegrationTest < IntegrationTests::TestCase
 
   def test_stage_upload_to_a_repo
     sign_in alice
+    # Only the first file of a session schedules the cleanup, and Redis outlives
+    # the rebuilt database that hands out the same ids again
+    forget_staging_session
     # Staging schedules Files::CleanupUploadsJob an hour out, through
     # set(wait:).perform_later — the lane's inline Sidekiq would run the
     # cleanup at once. What the request hands over is recorded instead
@@ -58,6 +67,7 @@ class MarkdownUploadsIntegrationTest < IntegrationTests::TestCase
     assert_equal [ [ alice.id, 'Repo', repo.id ] ], scheduled
   ensure
     restore_singleton_method(Files::CleanupUploadsJob, :set)
+    forget_staging_session
   end
 
   def test_stage_upload_rejections
