@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Standalone: ruby -Itest test/unit/compose_configuration_test.rb
+# Standalone: ruby -Itest test/config/compose_test.rb
 # Exercises real Compose merging without a daemon, user settings, or migrations.
 require 'minitest/autorun'
 require 'json'

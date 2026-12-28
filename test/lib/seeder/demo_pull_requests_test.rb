@@ -6,7 +6,7 @@
 return if defined?(Rails.application) && Rails.application
 
 require 'minitest/autorun'
-require_relative '../../app/lib/seeder/demo_pull_requests'
+require_relative '../../../app/lib/seeder/demo_pull_requests'
 
 class DemoPullRequestsTest < Minitest::Test
   User   = Struct.new(:id, :username)

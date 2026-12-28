@@ -20,6 +20,13 @@ data:
     - [ 'manuals.*', 'config/locales/manuals.%{locale}.yml' ]
     - config/locales/app.%{locale}.yml
 
+search:
+  # The presenters' own t() prefixes event_bus.presentation., which the scanner
+  # would report as missing top-level keys
+  exclude:
+    - app/services/event_bus/presenters/*
+    - app/assets/*
+
 ignore_missing:
   # Provided by the rails-i18n gem, which i18n-tasks does not read (user_helper heatmap months)
   - 'date.abbr_month_names'

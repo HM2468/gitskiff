@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
-# Standalone: ruby -Itest test/unit/regex_test.rb (no application boot).
+# Standalone: ruby -Itest test/lib/gitskiff/regex_test.rb (no application boot).
 # Gitskiff::Regex only holds patterns several places must agree on; these
 # checks keep the Ruby and JavaScript copies of a shared pattern identical.
 require 'minitest/autorun'
-require_relative '../../lib/gitskiff/regex'
-require_relative '../../lib/gitskiff/pull_request_extractor'
+require_relative '../../../lib/gitskiff/regex'
+require_relative '../../../lib/gitskiff/pull_request_extractor'
 
 class RegexTest < Minitest::Test
-  ROOT = File.expand_path('../..', __dir__)
+  ROOT = File.expand_path('../../..', __dir__)
 
   def test_flash_quoted_object_matches_the_javascript_source
     js = File.read(File.join(ROOT, 'app/javascript/flash.js'))

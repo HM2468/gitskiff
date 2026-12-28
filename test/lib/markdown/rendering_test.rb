@@ -9,10 +9,10 @@ require 'rouge'
 require 'sanitize'
 require 'yaml'
 # references.rb builds its ticket pattern from the shared ident definitions
-require_relative '../../lib/gitskiff/regex'
+require_relative '../../../lib/gitskiff/regex'
 
 %w[text_nodes autolink code_blocks media front_matter repo_links references external_links sanitizer renderer].each do |name|
-  require_relative "../../app/lib/markdown/#{name}"
+  require_relative "../../../app/lib/markdown/#{name}"
 end
 
 class MarkdownRenderingTest < Minitest::Test
@@ -62,7 +62,7 @@ class MarkdownRenderingTest < Minitest::Test
 
   def test_repository_diagrams_keep_their_original_source
     %w[architecture cicd_design].each do |name|
-      text = File.read(File.expand_path("../../docs/#{name}.md", __dir__))
+      text = File.read(File.expand_path("../../../docs/#{name}.md", __dir__))
       sources = text.scan(/^```mermaid\n(.*?)^```/m).flatten
       refute_empty sources, name
       sources.each do |source|

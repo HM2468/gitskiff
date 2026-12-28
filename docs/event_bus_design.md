@@ -103,11 +103,11 @@ Repo-level (`repo_id` set) or team-level (`repo_id` nil) hooks: `url`, `event_ke
 ## Pipeline
 
 ```
-EventBus.publish(key, actor:, subject:, team:, sprint:, metadata:)          lib/event_bus.rb
+EventBus.publish(key, actor:, subject:, team:, sprint:, metadata:)          app/services/event_bus.rb
   └─ Publisher        Registry.fetch!(key) → NotifyEvent(pending, repo_id, snapshot if subject destroyed)
                       → EventBus::FanoutJob  (queue notification, retry 3, after commit)
                       → EventBus::Listeners.enqueue: the jobs listed for the key (after commit)
-       └─ Fanout      lib/event_bus/fanout.rb
+       └─ Fanout      app/services/event_bus/fanout.rb
             ├─ user channels: Recipients::<Resolver>.call → [[user, reason], ...]
             │    × (available_channels ∩ {database, email}) filtered by Preferences::Filter
             ├─ webhook:  if default_channels include webhook → RouteResolver.webhook_targets
@@ -130,11 +130,11 @@ Rows left `pending` by an earlier failed fan-out are re-dispatched when the job 
 
 ### Listeners
 
-`EventBus::Listeners::JOBS` (`lib/event_bus/listeners.rb`) maps event keys to domain jobs that get the `NotifyEvent` id after the publishing transaction commits. They are consumers of the same domain event next to Fanout, not channels: nothing they do reaches inboxes, mail, webhooks or IM, and they never need recipients or presenters. Every listed key must be declared in the Registry (checked by `test/integration/cicd/trigger_test.rb`); each job sets `enqueue_after_transaction_commit = true`. Current listeners: `Cicd::TriggerJob` on `pull_request.created`, `pull_request.reopened`, `pull_request.push_code` and `repo.push_code` (CI/CD triggers, `docs/cicd_design.md` 7.1); `Git::MarkRepoChangedJob` on `repo.push_code` and `repo.push_tag` (the repository backup schedule, `RepoBackup#changed_at`, [repository_ha.md](repository_ha.md)). The three pull request events carry `metadata.head_sha`, the commit the event was published for. `metadata.skip_ci` — the push events published for a push receipt carry it, because their CI comes from `Cicd::PushTriggerJob` (one run per push, not one per ref's event) — drops `Cicd::TriggerJob` only; every other listener still gets the event. A bulk push (one summary event, no per-ref events) publishes nothing and marks the backup schedule itself (`Git::PostReceiveJob`).
+`EventBus::Listeners::JOBS` (`app/services/event_bus/listeners.rb`) maps event keys to domain jobs that get the `NotifyEvent` id after the publishing transaction commits. They are consumers of the same domain event next to Fanout, not channels: nothing they do reaches inboxes, mail, webhooks or IM, and they never need recipients or presenters. Every listed key must be declared in the Registry (checked by `test/integration/cicd/trigger_test.rb`); each job sets `enqueue_after_transaction_commit = true`. Current listeners: `Cicd::TriggerJob` on `pull_request.created`, `pull_request.reopened`, `pull_request.push_code` and `repo.push_code` (CI/CD triggers, `docs/cicd_design.md` 7.1); `Git::MarkRepoChangedJob` on `repo.push_code` and `repo.push_tag` (the repository backup schedule, `RepoBackup#changed_at`, [repository_ha.md](repository_ha.md)). The three pull request events carry `metadata.head_sha`, the commit the event was published for. `metadata.skip_ci` — the push events published for a push receipt carry it, because their CI comes from `Cicd::PushTriggerJob` (one run per push, not one per ref's event) — drops `Cicd::TriggerJob` only; every other listener still gets the event. A bulk push (one summary event, no per-ref events) publishes nothing and marks the backup schedule itself (`Git::PostReceiveJob`).
 
 ### Registry
 
-`lib/event_bus/registry.rb` is the only source of event keys.
+`app/services/event_bus/registry.rb` is the only source of event keys.
 
 ```ruby
 define 'ticket', subject_class: 'Ticket', serializer: 'TicketSerializer' do
@@ -178,11 +178,11 @@ D = inbox, E = email, W = webhook; `E?` optional, `E🔒` locked; "−actor" = t
 | team | `member_added`, `member_removed`, `member_changed`, `member_role_changed` | D E | the affected member |
 | system | `ssh_key_added`, `namespace_path_changed`, `team_created`, `team_destroyed`, `email_binding`, `access_token_created`, `oauth_app_authorized`, `user_password_reset`, `repo_moved`, `repo_backup_verify_failed` | E🔒 | the account (team events: owners; `repo_backup_verify_failed`: the super admins, from the weekly backup restore drill); actor **not** excluded. `email_binding` mails `metadata['email_addresses']` instead of the account address: the new address gets the confirmation link, bound / unbound notices go to that address and the account's security one. `ssh_key_added`, `access_token_created`, `oauth_app_authorized` and `user_password_reset` are `security: true` |
 
-Rules when adding an event: register it in the Registry, add a publish call (inside the business transaction is fine), a resolver in `lib/event_bus/recipients/` if it has user channels, and `event_bus.events.<key>` in both `app.en.yml` and `app.zh-CN.yml` (`kb_notifications.*.yml` for the knowledge-base events — `config/i18n-tasks.yml` routes each key family to its file). Every registered key must have a publisher and vice versa.
+Rules when adding an event: register it in the Registry, add a publish call (inside the business transaction is fine), a resolver in `app/services/event_bus/recipients/` if it has user channels, and `event_bus.events.<key>` in both `app.en.yml` and `app.zh-CN.yml` (`kb_notifications.*.yml` for the knowledge-base events — `config/i18n-tasks.yml` routes each key family to its file). Every registered key must have a publisher and vice versa.
 
 ### Recipients
 
-`lib/event_bus/recipients/*.rb`, one class per resolver, subclassing `Recipients::Base`:
+`app/services/event_bus/recipients/*.rb`, one class per resolver, subclassing `Recipients::Base`:
 
 - Implement `collect`, calling `add(users, reason)` in priority order; the first reason per user wins.
 - Reasons: `mentioned > assignee > reviewer > author > replied > collaborator`, plus `member`, `owner`, `account`.
@@ -202,19 +202,19 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 
 ### Payload
 
-`lib/event_bus/serializers/base.rb` builds:
+`app/services/event_bus/serializers/base.rb` builds:
 
 ```json
 { "event": "...", "event_id": 1, "occurred_at": "...", "actor": {}, "team": {}, "metadata": {}, "subject": {} }
 ```
 
-`subject` comes from the category serializer (`TicketSerializer`, `PullRequestSerializer`, `CommentSerializer`, `RepoPushSerializer`, `RepoReleaseSerializer`, `SprintSerializer`, `TeamMemberSerializer`, `SystemSerializer`), composed from entities in `lib/event_bus/serializers/entities/` (User, Team, Repo, Ticket, PullRequest, Comment, Commit, Label, Sprint). This is an **internal** format (Presenters, inbox, snapshots) and may change; webhooks never send it directly — `Webhooks::V1::Payload` projects it onto the public v1 body ([webhooks.md](webhooks.md)).
+`subject` comes from the category serializer (`TicketSerializer`, `PullRequestSerializer`, `CommentSerializer`, `RepoPushSerializer`, `RepoReleaseSerializer`, `SprintSerializer`, `TeamMemberSerializer`, `SystemSerializer`), composed from entities in `app/services/event_bus/serializers/entities/` (User, Team, Repo, Ticket, PullRequest, Comment, Commit, Label, Sprint). This is an **internal** format (Presenters, inbox, snapshots) and may change; webhooks never send it directly — `Webhooks::V1::Payload` projects it onto the public v1 body ([webhooks.md](webhooks.md)).
 
 `metadata['changes']` (`{field => {from, to}}`) is written by `Ticket#on_ticket_commit` for `state_changed` / `type_changed` / `assigned` / `unassigned` and surfaces as `changes` in the v1 body.
 
 ### Presenters
 
-`lib/event_bus/presenters/*_presenter.rb` turn a payload into `{title, body_md, url}`. The Router derives the presenter from the serializer name (`TicketSerializer` → `TicketPresenter`); `Presenters::Base` provides a generic title ("actor: event name") and body. The Router renders inside `I18n.with_locale` (user channels: the recipient's locale; hooks / IM: the team's `default_locale`; else the system default) and hands channels a `Dispatcher::LocalizedDelivery` whose payload carries the presentation. `Dispatcher::Router.build_presentation(payload)` is also used by the inbox views and mailer previews, so every surface shows the same text — **change the Presenter to change the content everywhere**.
+`app/services/event_bus/presenters/*_presenter.rb` turn a payload into `{title, body_md, url}`. The Router derives the presenter from the serializer name (`TicketSerializer` → `TicketPresenter`); `Presenters::Base` provides a generic title ("actor: event name") and body. The Router renders inside `I18n.with_locale` (user channels: the recipient's locale; hooks / IM: the team's `default_locale`; else the system default) and hands channels a `Dispatcher::LocalizedDelivery` whose payload carries the presentation. `Dispatcher::Router.build_presentation(payload)` is also used by the inbox views and mailer previews, so every surface shows the same text — **change the Presenter to change the content everywhere**.
 
 ---
 
@@ -280,14 +280,14 @@ Public contract (body, headers, auth, replay protection, retries): **[webhooks.m
 
 | Area | Files |
 |------|-------|
-| Entry + registry | `lib/event_bus.rb`, `lib/event_bus/registry.rb` |
-| Publish / fan-out | `lib/event_bus/publisher.rb`, `lib/event_bus/fanout.rb`, `lib/event_bus/route_resolver.rb`, `app/jobs/event_bus/fanout_job.rb`, `lib/event_bus/listeners.rb` |
-| Recipients | `lib/event_bus/recipients/base.rb` + one file per resolver |
-| Preferences | `lib/event_bus/preferences/{filter,user_settings,unsubscribe_token}.rb` |
-| Payload | `lib/event_bus/serializers/*_serializer.rb`, `lib/event_bus/serializers/entities/*` |
-| Presentation | `lib/event_bus/presenters/*`, `lib/event_bus/inbox_entry.rb` (legacy fallback) |
-| Dispatch | `lib/dispatcher.rb` (`SkipDelivery`, `HttpDeliveryError`), `lib/dispatcher/router.rb`, `lib/dispatcher/localized_delivery.rb`, `lib/dispatcher/http_delivery.rb`, `lib/dispatcher/hmac_signer.rb` (shared with CI/CD triggers), `app/jobs/dispatcher/delivery_job.rb` |
-| Channels | `lib/dispatcher/channels/{database,email,webhook,im_base,feishu,slack,wechat_work,ding_talk}.rb` |
+| Entry + registry | `app/services/event_bus.rb`, `app/services/event_bus/registry.rb` |
+| Publish / fan-out | `app/services/event_bus/publisher.rb`, `app/services/event_bus/fanout.rb`, `app/services/event_bus/route_resolver.rb`, `app/jobs/event_bus/fanout_job.rb`, `app/services/event_bus/listeners.rb` |
+| Recipients | `app/services/event_bus/recipients/base.rb` + one file per resolver |
+| Preferences | `app/services/event_bus/preferences/{filter,user_settings,unsubscribe_token}.rb` |
+| Payload | `app/services/event_bus/serializers/*_serializer.rb`, `app/services/event_bus/serializers/entities/*` |
+| Presentation | `app/services/event_bus/presenters/*`, `app/services/event_bus/inbox_entry.rb` (legacy fallback) |
+| Dispatch | `app/services/dispatcher.rb` (`SkipDelivery`, `HttpDeliveryError`), `app/services/dispatcher/router.rb`, `app/services/dispatcher/localized_delivery.rb`, `app/services/dispatcher/http_delivery.rb`, `app/services/dispatcher/hmac_signer.rb` (shared with CI/CD triggers), `app/jobs/dispatcher/delivery_job.rb` |
+| Channels | `app/services/dispatcher/channels/{database,email,webhook,im_base,feishu,slack,wechat_work,ding_talk}.rb` |
 | Email | `app/mailers/application_mailer.rb`, `app/mailers/dispatcher/mailer.rb`, `app/views/layouts/notification_mailer.*`, `app/views/dispatcher/mailer/**`, `config/initializers/action_mailer.rb` |
 | Inbox | `app/controllers/inbox_controller.rb`, `app/helpers/inbox_helper.rb`, `app/services/event_bus/{inbox_service,inbox_broadcaster}.rb`, `app/jobs/event_bus/{inbox_broadcast_job,inbox_cleanup_job}.rb`, `app/views/inbox/` |
 | Retention | `app/jobs/event_bus/{inbox_cleanup_job,delivery_cleanup_job}.rb` |

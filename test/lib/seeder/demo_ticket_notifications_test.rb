@@ -3,10 +3,10 @@
 return if defined?(Rails.application) && Rails.application
 
 require 'minitest/autorun'
-require_relative '../../lib/event_bus/registry'
-require_relative '../../lib/event_bus/recipients/base'
-require_relative '../../lib/event_bus/preferences/filter'
-require_relative '../../app/lib/seeder/demo_ticket_notifications'
+require_relative '../../../app/services/event_bus/registry'
+require_relative '../../../app/services/event_bus/recipients/base'
+require_relative '../../../app/services/event_bus/preferences/filter'
+require_relative '../../../app/lib/seeder/demo_ticket_notifications'
 
 # Database and dispatch boundaries are replaced; no application boot or writes.
 class NotifyDelivery

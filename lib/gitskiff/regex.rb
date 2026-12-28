@@ -26,7 +26,7 @@ module Gitskiff
     # A '#RRGGBB' color (ticket type / state / priority colors)
     HEX_RGB_COLOR = /\A#[0-9a-fA-F]{6}\z/
     # Quoted object names in flash messages, rendered bold italic. The same
-    # source is used by app/javascript/flash.js (test/unit/regex_test.rb).
+    # source is used by app/javascript/flash.js (test/lib/gitskiff/regex_test.rb).
     FLASH_QUOTED_OBJECT = /"([^"\n]+)"|(?<![\p{L}\p{N}_])'([^\n]+?)'(?![\p{L}\p{N}_])|“([^”\n]+)”|‘([^’\n]+)’|「([^」\n]+)」|『([^』\n]+)』/
     # Chinese, Japanese or Korean script: such search queries fall back to
     # substring matching (JavaScript spells it \p{Script=Han} … in

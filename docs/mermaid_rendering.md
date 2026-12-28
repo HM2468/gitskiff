@@ -87,7 +87,7 @@ source again without retaining generated SVG in the snapshot.
   Markdown images, image / icon node shapes, C4 sprites and sequence actor
   `properties`. Style statements additionally refuse escapes, braces, `@`,
   `<` and `//`. Ordinary `<br/>` labels remain supported.
-- `prepareSource` is the one filter; `test/unit/mermaid_source_test.rb` runs
+- `prepareSource` is the one filter; `test/javascript/mermaid_source_test.rb` runs
   it under Node. A diagram that is wrongly refused gets a case there.
 - The SVG stylesheet keeps `!important`, which `classDef` colors depend on.
 - Generated SVG cannot retain links, images, foreignObject, scripts, event
@@ -139,5 +139,5 @@ The isolated server checks can be reproduced manually without Rails boot,
 dotenv, database access or migrations:
 
 ```sh
-bundle exec ruby test/unit/markdown_rendering_test.rb
+bundle exec ruby test/lib/markdown/rendering_test.rb
 ```

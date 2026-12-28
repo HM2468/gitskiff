@@ -716,7 +716,7 @@ Compose merges with fixture settings and no Docker daemon, application boot,
 or database migration:
 
 ```bash
-ruby -Itest test/unit/compose_configuration_test.rb
+ruby -Itest test/config/compose_test.rb
 ```
 
 It verifies the complete dev service set, customer-domain propagation,

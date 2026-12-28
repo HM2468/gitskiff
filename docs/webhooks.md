@@ -132,7 +132,7 @@ Team webhooks (team settings → Webhooks, `repo_id` nil) subscribe to the ticke
 | `pull_request.ticket_updated`, `label_updated`, `draft_set`, `draft_cancelled` | `pull_request` | |
 | `sprint.created` / `started` / `finished` | `sprint` | |
 
-The full list lives in `EventBus::Registry` (`lib/event_bus/registry.rb`); repo hooks may only pick `user_subscribable` events.
+The full list lives in `EventBus::Registry` (`app/services/event_bus/registry.rb`); repo hooks may only pick `user_subscribable` events.
 
 ## Authentication
 
@@ -185,10 +185,10 @@ Always verify against the **raw** request body, not a re-serialized JSON object.
 | Area | Files |
 |------|-------|
 | v1 body | `app/serializers/webhooks/v1/payload.rb` (envelope), `app/serializers/webhooks/v1/entities.rb` (whitelists) |
-| Sending | `lib/dispatcher/channels/webhook.rb`, `lib/dispatcher/http_delivery.rb`, `app/jobs/dispatcher/delivery_job.rb` |
+| Sending | `app/services/dispatcher/channels/webhook.rb`, `app/services/dispatcher/http_delivery.rb`, `app/jobs/dispatcher/delivery_job.rb` |
 | Model | `app/models/web_hook.rb` (auth, reserved headers, auto-disable) |
 | Test / redeliver | `app/services/event_bus/webhook_test_service.rb`, `app/services/event_bus/webhook_redeliver_service.rb` |
 | UI | `RepoSettingsController#web_hooks` / `web_hook_deliveries` / `test_web_hook` / `redeliver_web_hook`, `app/views/repo_settings/web_hook*.html.erb`, `_web_hook_*` partials |
 | Tests | `test/serializers/webhooks/v1/payload_test.rb` |
 
-Changing the body: the internal payload (`lib/event_bus/serializers/**`) may change freely; the v1 body only changes through `app/serializers/webhooks/v1/`, together with this document and the payload test.
+Changing the body: the internal payload (`app/services/event_bus/serializers/**`) may change freely; the v1 body only changes through `app/serializers/webhooks/v1/`, together with this document and the payload test.

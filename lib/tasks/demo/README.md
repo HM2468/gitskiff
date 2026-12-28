@@ -108,4 +108,4 @@ authors before opening the first pair.
 
 The planning half is `Seeder::DemoPullRequests`
 (`app/lib/seeder/demo_pull_requests.rb`), covered by
-`test/unit/demo_pull_requests_test.rb`.
+`test/lib/seeder/demo_pull_requests_test.rb`.

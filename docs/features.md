@@ -43,7 +43,7 @@ in API v2), `T` = a team.
 | User deletion (anonymization) | admin | — | `test/integration/accounts/keys_test.rb` (`User::DestroyJob`) | ✅ |
 | Public profile, events, contribution calendar | `/profile/:username` (+ `/events`, `/contribution_calendar`, `/contribution_years`) | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
 | UI locale switch | `PATCH /locale` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
-| Page templates print no comment text | all pages | — | `test/unit/view_comment_test.rb` | ✅ |
+| Page templates print no comment text | all pages | — | `test/views/view_comment_test.rb` | ✅ |
 
 ## 2. User home
 
@@ -98,7 +98,7 @@ in API v2), `T` = a team.
 | Compare refs | `R/compare/*`, `R/diffs/*` | `compareRepoRefs` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/code_pages_test.rb` (Web compare and diff endpoints) | ✅ |
 | Insights: traffic, contributors, activity, languages | `R/insights/*` | — | `test/integration/repos/insights_test.rb` | ✅ |
 | Markdown rendering, sanitizing, code highlighting | everywhere | — | `test/lib/markdown/sanitizer_test.rb`, `test/integration/team_tickets_show_test.rb` | ✅ |
-| Mermaid diagrams in Markdown ([mermaid_rendering.md](mermaid_rendering.md)): drawn in the browser, styles included, external resources refused | Markdown bodies | — | `test/unit/markdown_rendering_test.rb`, `test/unit/mermaid_source_test.rb` | ✅ |
+| Mermaid diagrams in Markdown ([mermaid_rendering.md](mermaid_rendering.md)): drawn in the browser, styles included, external resources refused | Markdown bodies | — | `test/lib/markdown/rendering_test.rb`, `test/javascript/mermaid_source_test.rb` | ✅ |
 
 ## 6. Branches, tags and releases
 
@@ -237,7 +237,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 | System settings (hot reload, secrets, validation, test mail) | `/admin/system_settings` | `test/integration/admin/system_settings_test.rb`, `test/models/system_setting_test.rb` | ✅ |
 | User management: create, edit, block, activate, delete | `/admin/users` | `test/integration/admin/panels_test.rb` (role assignment), `test/integration/admin/users_test.rb` | ✅ |
 | Sidekiq dashboard | `/admin/sidekiq` | `test/integration/admin/sidekiq_test.rb` | ✅ |
-| Repository backups ([repository_ha.md](repository_ha.md)): nightly window in the server's local time, increments of pushed repositories, weekly full backups that prune to one chain, the full-backup day's checksum check, the weekly restore drill, purge with the trash; settings section `repo_backup`, rake `gitaly:backup` / `gitaly:restore`; an admin's manual backup and restore of one repository, refused while another run is queued or running | `/admin/system_settings`, `Git::BackupRepositoriesJob`, `/admin/repos/:id` | `test/unit/repo_backups_schedule_test.rb`, `test/services/repo_backups/planner_test.rb`, `test/services/repo_backups/lock_test.rb`, `test/services/repo_backups/slots_test.rb`, `test/services/repo_backups/runner_test.rb`, `test/services/repo_backups/verifier_test.rb`, `test/jobs/git/backup_repository_job_test.rb`, `test/jobs/git/backup_repositories_job_test.rb`, `test/jobs/git/mark_repo_changed_job_test.rb`, `test/jobs/git/trash_cleanup_job_test.rb`, `test/integration/admin/repos_test.rb` (manual run buttons), `test/integration/git/repo_backup_test.rb` (manual backup / restore, push mark, backup / increment / prune / restore cycle against the integration gitaly's file sink); gitaly side: `prune_repository_backups_test.go`, `backup_chain_test.go`, MinIO with `GITALY_TEST_S3_URL` | ⚠️ the cycle is exercised against a `file://` sink; the S3 sink (MinIO) is covered by the gitaly Go tests only |
+| Repository backups ([repository_ha.md](repository_ha.md)): nightly window in the server's local time, increments of pushed repositories, weekly full backups that prune to one chain, the full-backup day's checksum check, the weekly restore drill, purge with the trash; settings section `repo_backup`, rake `gitaly:backup` / `gitaly:restore`; an admin's manual backup and restore of one repository, refused while another run is queued or running | `/admin/system_settings`, `Git::BackupRepositoriesJob`, `/admin/repos/:id` | `test/services/repo_backups/schedule_test.rb`, `test/services/repo_backups/planner_test.rb`, `test/services/repo_backups/lock_test.rb`, `test/services/repo_backups/slots_test.rb`, `test/services/repo_backups/runner_test.rb`, `test/services/repo_backups/verifier_test.rb`, `test/jobs/git/backup_repository_job_test.rb`, `test/jobs/git/backup_repositories_job_test.rb`, `test/jobs/git/mark_repo_changed_job_test.rb`, `test/jobs/git/trash_cleanup_job_test.rb`, `test/integration/admin/repos_test.rb` (manual run buttons), `test/integration/git/repo_backup_test.rb` (manual backup / restore, push mark, backup / increment / prune / restore cycle against the integration gitaly's file sink); gitaly side: `prune_repository_backups_test.go`, `backup_chain_test.go`, MinIO with `GITALY_TEST_S3_URL` | ⚠️ the cycle is exercised against a `file://` sink; the S3 sink (MinIO) is covered by the gitaly Go tests only |
 | Repository management: list / filter, archive, visibility, transfer (changes the owner), delete; panel bit `repositories`, typed-name confirmation for transfer and delete, danger operation log | `/admin/repos` | `test/integration/admin/repos_test.rb` | ✅ |
 | Team management: list, open a team's settings, transfer its ownership (the former owner becomes manager); panel bit `teams`, which also carries the owner's access to team repositories only | `/admin/teams` | `test/integration/admin/teams_test.rb` | ✅ |
 
@@ -249,7 +249,7 @@ Hook business rules and lifecycle: [git_hooks.md](git_hooks.md).
 | Outbound URL blocking (SSRF) | `Gitskiff::UrlBlocker` | `test/lib/gitskiff/url_blocker_test.rb` | ✅ |
 | Upload / orphan file cleanup jobs | `Files::*Job` | `test/jobs/cleanup_jobs_test.rb` | ✅ |
 | Test execution plan | `test/integration_plan.rb` | `test/integration_plan_test.rb` | ✅ |
-| Demo recording data: `demo:create_pull_requests` (twenty PRs from the `target-NN` / `source-NN` branches, two reviewers who may review and never the author, a second label; [lib/tasks/demo/README.md](../lib/tasks/demo/README.md)) | `bin/rails demo:create_pull_requests` | `test/unit/demo_pull_requests_test.rb` | ✅ |
+| Demo recording data: `demo:create_pull_requests` (twenty PRs from the `target-NN` / `source-NN` branches, two reviewers who may review and never the author, a second label; [lib/tasks/demo/README.md](../lib/tasks/demo/README.md)) | `bin/rails demo:create_pull_requests` | `test/lib/seeder/demo_pull_requests_test.rb` | ✅ |
 
 ## 18. Go services
 

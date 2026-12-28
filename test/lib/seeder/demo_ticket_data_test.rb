@@ -5,8 +5,8 @@ return if defined?(Rails.application) && Rails.application
 
 require 'minitest/autorun'
 require 'digest'
-require_relative '../../app/lib/seeder/demo_ticket_descriptions'
-require_relative '../../app/lib/seeder/demo_ticket_data'
+require_relative '../../../app/lib/seeder/demo_ticket_descriptions'
+require_relative '../../../app/lib/seeder/demo_ticket_data'
 
 class DemoTicketDataTest < Minitest::Test
   Person = Struct.new(:id, :username)

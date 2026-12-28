@@ -214,19 +214,19 @@ module IntegrationPlan
           integration/admin/sidekiq_test.rb
           models/cicd_models_test.rb
           unit/jsonb_fields_test.rb
-          unit/demo_ticket_data_test.rb
-          unit/demo_ticket_notifications_test.rb
-          unit/demo_pull_requests_test.rb
-          unit/ticket_vocabulary_test.rb
-          unit/view_comment_test.rb
-          unit/markdown_rendering_test.rb
-          unit/mermaid_source_test.rb
-          unit/regex_test.rb
-          unit/time_helper_test.rb
-          unit/local_day_test.rb
-          unit/compose_configuration_test.rb
-          unit/repo_backups_schedule_test.rb
-          unit/sidekiq_cron_config_test.rb
+          lib/seeder/demo_ticket_data_test.rb
+          lib/seeder/demo_ticket_notifications_test.rb
+          lib/seeder/demo_pull_requests_test.rb
+          config/ticket_vocabulary_test.rb
+          views/view_comment_test.rb
+          lib/markdown/rendering_test.rb
+          javascript/mermaid_source_test.rb
+          lib/gitskiff/regex_test.rb
+          helpers/time_helper_test.rb
+          lib/local_day_test.rb
+          config/compose_test.rb
+          services/repo_backups/schedule_test.rb
+          config/sidekiq_cron_test.rb
           unit/cicd_schema_test.rb
           unit/cicd_configuration_test.rb
           unit/cicd_ui_rendering_test.rb

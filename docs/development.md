@@ -473,7 +473,7 @@ None of these are needed for routing, but they decide which links Rails and the 
 - These values feed:
   - route URL helpers (`config/routes.rb` `default_url_options`);
   - mailer links (`ApplicationMailer`);
-  - webhook payload URLs (`lib/event_bus/serializers/entities/base.rb`);
+  - webhook payload URLs (`app/services/event_bus/serializers/entities/base.rb`);
   - inbox link checks;
   - clone URLs;
   - the OAuth issuer and the MCP resource URL (`OauthResources`); the mcp container's entrypoint renders `docker/mcp/mcp.yml.tmpl` with the same URLs from `GITSKIFF_PROTOCOL` and `GITSKIFF_HOST`, which `bin/dev-go` passes in.
