@@ -36,7 +36,7 @@ app/
     admin/          # Admin-panel controllers
     profiles/       # User profile controllers
   models/           # ActiveRecord models
-  services/         # Service objects, nested by feature (Service::Base in services/infra/base.rb)
+  services/         # Service objects, nested by feature (Service::Base in services/service/base.rb)
   jobs/             # Sidekiq jobs
   serializers/      # Alba serializers (API v2, webhooks/v1)
   policies/         # Pundit policies
@@ -321,7 +321,7 @@ Every pagination size in the app is owned by the `PageSizes` module (`app/lib/pa
 
 Rules:
 - **Never** define per-controller/per-service page-size constants (e.g. `PER_PAGE = 10`, `HTML_PER_PAGE = 25`), hardcode `.per(20)` / `.first(15)` for pagination, or hand-roll `params[:page].presence || 1` / `(params[:page] || 1).to_i`.
-- `PageSizes` is already included at the base layers — `ApplicationController` and `Service::Base` (`app/services/infra/base.rb`) — so every controller and service uses `PAGE_SIZE_*` directly (no prefix, no extra `include`). Do NOT re-include it in subclasses.
+- `PageSizes` is already included at the base layers — `ApplicationController` and `Service::Base` (`app/services/service/base.rb`) — so every controller and service uses `PAGE_SIZE_*` directly (no prefix, no extra `include`). Do NOT re-include it in subclasses.
 - **Controllers**: read params via the `page_param` / `per_page_param(default:, max:)` helpers, e.g. `per_page_param(default: PAGE_SIZE_MD)`. A page number outside `ApplicationController` (the API controllers) comes from `PageSizes.page_number(raw)`, the one definition behind `page_param` and `Pageable#page` — never a hand-rolled `[params[:page].to_i, 1].max`.
 - **List services**: `include Pageable` (`app/services/pageable.rb`) and paginate with `.page(page).per(per_page)`; it reads `:page` / `:per_page` from the service params. To use a non-default density, have the controller pass `per_page: per_page_param(default: PAGE_SIZE_MD)` into the service params rather than hardcoding a number in the service.
 - **Untrusted per-page values must be clamped**: never feed `params[:per_page]` (or any user-supplied size) directly into `.per(...)` — a huge value becomes a DoS vector. Use `clamp_per_page(raw, default: PAGE_SIZE_*)` (instance method wherever PageSizes is included; `PageSizes.clamp_per_page` for plain classes). It clamps into `[1, PAGE_SIZE_MAX]` and falls back to `default` for absent/invalid input. `Pageable#per_page` and `per_page_param` already do this.
@@ -505,7 +505,7 @@ or introduce runtime CDN dependencies for diagrams.
 | `system_settings` table | Runtime settings edited at `/admin/system_settings`, applied without restart (mail / SMTP, sign-up, site name, retention, limits). One row per section, seeded with `value = {}` by `db/seeds/004_system_settings.rb` (empty value / missing key = settings.yml / .env default): `key` + `value` jsonb (switch under `enabled`, config keys validated against `SystemSetting::Registry` (`app/models/system_setting/registry.rb`), which declares typed fields with settings.yml defaults). Keys ending in `_secret` are stored encrypted and only re-encrypted when changed; never add columns for a new setting; read via `SystemSetting.enabled?(:key)` / `SystemSetting.get(:key, :field)`, never `Settings.*` for those values. Boot-time config (host, secrets, infrastructure) stays in settings.yml / ENV |
 | `.env.example.dev` | Native local-dev ENV template — copy to the root `.env` (never read in production). Production uses `docker/.env.example.prod` → `docker/.env` + `docker/config.yml` |
 | `config/sidekiq.yml` | Sidekiq queues and weights (`post_receive` 10, `notification` 8, `common` 3, `default` 1 …) — every queue a job's `queue_as` names, and only those: a queue no job names is not listed, and a job whose `queue_as` names a queue missing here never runs |
-| `config/sidekiq_cron.yml` | The recurring jobs (every entry an ActiveJob with `active_job: true`); loaded on Sidekiq startup by `config/initializers/3_sidekiq.rb`, which also takes the Redis URL from `REDIS_URL` |
+| `config/sidekiq_cron.yml` | The recurring jobs (every entry an ActiveJob with `active_job: true`); loaded on Sidekiq startup by `config/initializers/sidekiq.rb`, which also takes the Redis URL from `REDIS_URL` |
 
 ---
 

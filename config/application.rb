@@ -1,20 +1,16 @@
 require File.expand_path('../boot', __FILE__)
-require File.expand_path('../../lib/gitskiff/string', __FILE__)
+require_relative '../lib/core_ext/string'
 require 'rails/all'
 
-# Add lib/ to $LOAD_PATH so initializers can reference lib constants before
-# Zeitwerk autoloading completes (Rails 8 no longer adds lib/ to $LOAD_PATH),
-# and so the generated Gitaly stubs load as 'gitaly/proto' (see below).
-$LOAD_PATH.unshift File.expand_path('../../lib', __FILE__)
-
-# ActiveRecord patches; ignored by Zeitwerk, so required explicitly
-require 'gitskiff/active_model'
+# config.autoload_lib puts lib/ on $LOAD_PATH only when the application is
+# initialized, so the files needed before that are required by relative path.
+require_relative '../lib/core_ext/active_record'
 # Middleware classes referenced by config/initializers/request_context.rb,
 # which runs before lib/ can be autoloaded
-require 'gitskiff/middleware/request_store'
-require 'gitskiff/middleware/request_context'
-# Read by config/initializers/3_sidekiq.rb, for the same reason
-require 'gitskiff/cron_time_zone'
+require_relative '../lib/gitskiff/middleware/request_store'
+require_relative '../lib/gitskiff/middleware/request_context'
+# Read by config/initializers/sidekiq.rb, for the same reason
+require_relative '../lib/gitskiff/cron_time_zone'
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -26,35 +22,30 @@ Bundler.require(*Rails.groups)
 # without owning Gitaly itself — a reload never removes the generated constants.
 # The entry point puts lib/gitaly/proto on $LOAD_PATH: the *_pb.rb files
 # require each other by bare name.
-require 'gitaly/proto'
+require_relative '../lib/gitaly/proto'
 
 module Gitskiff
+  # Images have no .git directory, so the build passes the commit in via ENV
+  REVISION = ENV['GITSKIFF_REVISION'].presence || `git log --pretty=format:'%h' -n 1 2>/dev/null`
+
+  def self.config
+    Settings
+  end
+
   class Application < Rails::Application
-    config.eager_load_paths.push(*%W[#{config.root}/lib
-                                   #{config.root}/app/controllers/concerns
-                                   #{config.root}/app/models/concerns
-                                   #{config.root}/app/git])
+    # Not autoloaded: core_ext holds patches, tasks holds rake files,
+    # cron_time_zone is required above (an initializer must not autoload a
+    # reloadable constant), and the generated stubs' file names do not match
+    # their constants — every *_pb.rb opens the top-level Gitaly.
+    config.autoload_lib(ignore: %w[core_ext tasks gitskiff/cron_time_zone.rb gitaly/proto.rb gitaly/proto])
 
     initializer 'gitskiff.autoloader', before: :setup_main_autoloader do
-      # lib/gitskiff/string.rb assigns Gitskiff::String = ::String (not a class/module
-      # definition) and lib/gitskiff/active_model.rb only patches ActiveRecord, so
-      # Zeitwerk cannot autoload them. Both are required explicitly above.
-      Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/string.rb'))
-      Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/active_model.rb'))
-      # Generated stubs: their file names do not match their constants — every
-      # *_pb.rb opens the top-level Gitaly, and neither proto.rb nor proto/
-      # defines the Gitaly::Proto Zeitwerk would expect
-      Rails.autoloaders.main.ignore(Rails.root.join('lib/gitaly/proto.rb'), Rails.root.join('lib/gitaly/proto'))
-      # Required above: an initializer must not autoload a reloadable constant
-      Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/cron_time_zone.rb'))
-
       # Teach Zeitwerk the acronyms and directory-to-constant mappings.
       # ip.rb => IP, gitskiff_html.rb => GitskiffHTML (lib/rouge/formatters, code
-      # views), infra/ dir => Service namespace.
+      # views).
       Rails.autoloaders.main.inflector.inflect(
         'ip'            => 'IP',
         'gitskiff_html' => 'GitskiffHTML',
-        'infra'         => 'Service',
         'ding_talk'     => 'DingTalk',
         'wechat_work'   => 'WechatWork'
       )

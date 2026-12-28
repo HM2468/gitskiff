@@ -1,11 +1,5 @@
 require 'sidekiq/web'
 
-# Pre-declare all API namespace modules before routes are drawn.
-# These must be at the top level (outside draw block) so compact-syntax
-# requires like `module Common::Befores` can resolve the parent constant.
-module Common; module Helpers; end; end
-module V2; module Helpers; end; end
-
 Gitskiff::Application.routes.draw do
   # Generated URLs follow the single-source external base URL (config/settings.rb);
   # the port is only carried over for non-standard ports (e.g. GITSKIFF_HOST=host:8080)
