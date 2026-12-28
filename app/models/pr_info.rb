@@ -32,8 +32,8 @@
 
 #
 class PrInfo < ActiveRecord::Base
-  serialize :st_commits
-  serialize :st_diffs
+  serialize :st_commits, coder: YAML
+  serialize :st_diffs, coder: YAML
   serialize :viewed_diff_files, coder: JSON, type: Hash
 
   VIEWED_FILE_IDENTITY = :new_path

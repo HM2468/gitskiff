@@ -14,7 +14,7 @@
 #
 
 class EventData < ActiveRecord::Base
-  serialize :data
+  serialize :data, coder: YAML
 
 
   belongs_to :event

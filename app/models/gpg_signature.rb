@@ -25,8 +25,6 @@
 #
 
 class GpgSignature < ActiveRecord::Base
-  serialize :st_commit
-
   enum :verification_status, {
     unverified: 0,
     verified: 1,

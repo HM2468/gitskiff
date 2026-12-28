@@ -197,6 +197,7 @@ endpoints serve both: a team repository's "issues" are its bound team tickets.
 |---------|-----|--------|-------|--------|
 | Event bus fan-out to the inbox | — | — | `test/integration/notifications/inbox_test.rb` | ✅ |
 | Email: event templates, threading, actor exclusion, mentions | — | — | `test/integration/mail/notification_mails_test.rb`, `test/mailers/dispatcher/mailer_test.rb` | ✅ |
+| Devise account mails (password reset, confirmation, account removal) | — | — | `test/mailers/devise_mailer_test.rb` | ✅ |
 | SMTP from system settings, mail switch | — | — | `test/mailers/system_mail_interceptor_test.rb` | ✅ |
 | One-click unsubscribe | `/-/unsubscribe/:token` | — | `test/integration/mail/notification_mails_test.rb` (page opens), `test/mailers/dispatcher/mailer_test.rb` (headers) | ✅ |
 | Webhook v1 payloads, signing ([webhooks.md](webhooks.md)) | — | — | `test/integration/notifications/webhooks_test.rb`, `test/serializers/webhooks/v1/payload_test.rb` | ✅ |

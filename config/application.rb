@@ -90,7 +90,6 @@ module Gitskiff
       Devise::ConfirmationsController.layout 'devise'
       Devise::UnlocksController.layout 'devise'
       Devise::PasswordsController.layout 'devise'
-      Devise::Mailer.layout 'mailer'
     end
 
     # Cross-origin access is only needed by browser-based OAuth / MCP clients;

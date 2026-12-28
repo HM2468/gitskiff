@@ -1,5 +1,3 @@
-require 'devise/mailer'
-
 # encoding: utf-8
 # Use this hook to configure devise mailer, warden hooks and so forth.
 # Many of these configuration options can be set straight in your model.
@@ -16,7 +14,7 @@ Devise.setup do |config|
   config.mailer_sender = ->(_mapping) { SystemSetting.get(:mail, :from) }
 
   # Configure the class responsible to send e-mails.
-  # config.mailer = "Devise::Mailer"
+  config.mailer = 'DeviseMailer'
 
   # ==> ORM configuration
   # Load and configure the ORM. Supports :active_record (default) and
@@ -253,38 +251,5 @@ Devise.setup do |config|
   # config.omniauth_path_prefix = '/my_engine/users/auth'
   config.warden do |manager|
     manager.failure_app = DeviseCustomFailure
-  end
-end
-
-class Devise::Mailer
-  def signup_email_captcha_instructions(record, opts = {})
-    @code = opts.delete(:code)
-    @oversea = opts.delete(:oversea)
-    I18n.locale = 'en' if @oversea
-    devise_mail(record, :signup_email_captcha_instructions, opts)
-  end
-
-  def cancellation_email_captcha_instructions(record, opts = {})
-    @code = opts.delete(:code)
-    @oversea = opts.delete(:oversea)
-    I18n.locale = 'en' if @oversea
-    devise_mail(record, :cancellation_email_captcha_instructions, opts)
-  end
-
-  def cancellation_notify(record, opts = {})
-    devise_mail(record, :cancellation_notify, opts)
-  end
-
-  def unfrequent_email_captcha_instructions(record, opts = {})
-    @email = opts[:to]
-    @location = opts.delete(:location)
-    @ip = opts.delete(:ip)
-    @code = opts.delete(:code)
-    @captcha = opts.delete(:captcha)
-    devise_mail(record, :unfrequent_email_captcha_instructions, opts)
-  end
-
-  def pwd_overdue_instructions(record, opts = {})
-    devise_mail(record, :pwd_overdue_instructions, opts)
   end
 end
