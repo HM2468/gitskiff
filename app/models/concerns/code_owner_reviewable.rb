@@ -5,7 +5,7 @@ module CodeOwnerReviewable
     has_many :pr_reviewers, class_name: 'PrReviewer', dependent: :delete_all
     has_many :code_owner_duties, through: :pr_reviewers, source: :code_owner_duty
     has_many :code_owner_reviewers, through: :pr_reviewers, source: :user
-    has_many :code_owner_pr_reviewers, -> { joins(:code_owner_duty) }, class_name: 'PrReviewer'
+    has_many :code_owner_pr_reviewers, -> { joins(:code_owner_duty) }, class_name: 'PrReviewer', inverse_of: :pull_request
   end
 
   def code_owners_describe

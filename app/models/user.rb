@@ -90,33 +90,33 @@ class User < ActiveRecord::Base
     super
   end
 
-  has_many :team_members, class_name: 'TeamMember', foreign_key: 'user_id', dependent: :destroy
+  has_many :team_members, class_name: 'TeamMember', foreign_key: 'user_id', dependent: :destroy, inverse_of: :user
   has_many :cicd_integrations, class_name: 'Cicd::Integration', foreign_key: :bot_user_id, inverse_of: :bot_user
   has_many :triggered_check_runs, class_name: 'Checks::Run', foreign_key: :triggered_by_id, inverse_of: :triggered_by
   has_many :repo_members, dependent: :destroy
   has_many :teams,            through: :team_members,    source: :team
-  has_many :namespaces,       foreign_key: :owner_id
+  has_many :namespaces,       foreign_key: :owner_id, inverse_of: :owner
   has_many :keys,             -> { where('"keys".type IS NULL') }, dependent: :destroy
   has_many :deploy_keys,      -> { where("\"keys\".type = 'DeployKey'") }, dependent: :destroy
   has_many :gpg_keys,         dependent: :destroy
   has_many :personal_access_tokens, dependent: :destroy
-  has_many :tickets,            dependent: :destroy,      foreign_key: :author_id
-  has_many :releases,           dependent: :destroy,      foreign_key: :author_id
-  has_many :comment,              dependent: :destroy,      foreign_key: :author_id
-  has_many :pull_requests,      dependent: :destroy,      foreign_key: :author_id
+  has_many :tickets,            dependent: :destroy,      foreign_key: :author_id, inverse_of: :author
+  has_many :releases,           dependent: :destroy,      foreign_key: :author_id, inverse_of: :author
+  has_many :comment,              dependent: :destroy,      foreign_key: :author_id, inverse_of: :author
+  has_many :pull_requests,      dependent: :destroy,      foreign_key: :author_id, inverse_of: :author
   has_many :events,             dependent: :delete_all,   foreign_key: :author_id, class_name: 'Event'
   has_many :assigned_tickets,   foreign_key: :assignee_id, class_name: 'Ticket'
-  has_many :repos,             class_name: 'Repo', foreign_key: :creator_id
-  has_many :own_repos,         foreign_key: :creator_id, class_name: 'Repo'
+  has_many :repos,             class_name: 'Repo', foreign_key: :creator_id, inverse_of: :creator
+  has_many :own_repos,         foreign_key: :creator_id, class_name: 'Repo', inverse_of: :creator
   has_many :attach_files,      foreign_key: 'user_id', dependent: :destroy
   has_many :oauth_applications, foreign_key: 'user_id', dependent: :destroy
-  has_many :oauth_access_grants, foreign_key: 'resource_owner_id', dependent: :destroy
+  has_many :oauth_access_grants, foreign_key: 'resource_owner_id', dependent: :destroy, inverse_of: :user
   has_many :notify_deliveries,  -> { where(recipient_type: 'User') },
            foreign_key: :recipient_id, class_name: 'NotifyDelivery', dependent: :destroy
-  has_many :notify_preferences, foreign_key: :user_id, class_name: 'NotifyPreference', dependent: :destroy
+  has_many :notify_preferences, foreign_key: :user_id, class_name: 'NotifyPreference', dependent: :destroy, inverse_of: :user
   has_many :oauth_access_tokens, foreign_key: 'resource_owner_id', dependent: :destroy
   has_many :ticket_collaborators,  dependent: :delete_all
-  has_many :pr_reviewers, class_name: 'PrReviewer', foreign_key: :user_id, dependent: :destroy
+  has_many :pr_reviewers, class_name: 'PrReviewer', foreign_key: :user_id, dependent: :destroy, inverse_of: :user
   has_many :emails, dependent: :delete_all, inverse_of: :user
 
   # Validations

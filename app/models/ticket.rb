@@ -89,14 +89,14 @@ class Ticket < ActiveRecord::Base
   has_many :link_tickets,        through: :ticket_links, class_name: 'Ticket', source: :target_ticket
   # PR → Ticket links (source_type = 'PullRequest', ticket_id = pull_request.id)
   has_many :pr_ticket_links,     -> { where(source_type: 'PullRequest') },
-           class_name: 'TicketLink', foreign_key: :target_id, dependent: :delete_all
+           class_name: 'TicketLink', foreign_key: :target_id, dependent: :delete_all, inverse_of: :target_ticket
   has_many :linked_pull_requests, through: :pr_ticket_links, source: :pull_request
   has_many :ticket_collaborators, dependent: :delete_all
   has_many :collaborators,  through: :ticket_collaborators, source: :user
   has_many :operate_logs,   as: :target, dependent: :delete_all, inverse_of: :target
   has_many :children,       class_name: :Ticket, foreign_key: :parent_id, dependent: :destroy
   has_many :events,         as: :target, dependent: :delete_all
-  has_many :label_ticket_refs,  class_name: 'LabelTicketRef', foreign_key: 'ticket_id', dependent: :delete_all
+  has_many :label_ticket_refs,  class_name: 'LabelTicketRef', foreign_key: 'ticket_id', dependent: :delete_all, inverse_of: :ticket
   has_many :labels,         through: :label_ticket_refs, class_name: 'Label', source: :label
 
   belongs_to :ticket_type, class_name: 'TicketType', foreign_key: :field_set_id, optional: true

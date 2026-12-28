@@ -27,7 +27,7 @@ class TicketStateSet < ActiveRecord::Base
   SYSTEM_I18N_KEYS = [ KANBAN_I18N_KEY, SCRUM_I18N_KEY, LINEAR_I18N_KEY, REPO_ISSUE_I18N_KEY ].freeze
 
   belongs_to :team, optional: true
-  has_many :ticket_states, -> { order(:serial, :id) }, dependent: :destroy
+  has_many :ticket_states, -> { order(:serial, :id) }, dependent: :destroy, inverse_of: :ticket_state_set
 
   has_many :ticket_types
 

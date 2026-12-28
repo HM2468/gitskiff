@@ -41,7 +41,7 @@ class Namespace < ActiveRecord::Base
   has_many :children, class_name: 'Namespace', foreign_key: :parent_id
 
   has_many :repos
-  has_many :namespace_repos, foreign_key: 'namespace_id', class_name: 'Repo'
+  has_many :namespace_repos, foreign_key: 'namespace_id', class_name: 'Repo', inverse_of: :namespace
   has_many :path_histories, class_name: 'NsPathHistory', dependent: :delete_all
   belongs_to :owner, class_name: 'User'
   belongs_to :user, foreign_key: :entity_id, primary_key: :id,

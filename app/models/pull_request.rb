@@ -115,17 +115,17 @@ class PullRequest < ActiveRecord::Base
            through: :related_ticket_links, class_name: 'Ticket', source: :target_ticket
 
   has_many :root_diff_comments, -> { where(parent_id: nil).where.not(diff_position_id: nil) },
-           class_name: 'Comment', as: :target
+           class_name: 'Comment', as: :target, inverse_of: :target
   has_many :diff_positions,   dependent: :destroy, inverse_of: :pull_request
   has_many :operate_logs,     as: :target, dependent: :delete_all
   has_many :pass_review_logs, -> { pass_review.order(:id) }, as: :target, class_name: 'OperateLog'
 
   has_many :label_pull_request_refs, class_name: 'LabelPullRequestRef',
-           foreign_key: 'pull_request_id', dependent: :delete_all
+           foreign_key: 'pull_request_id', dependent: :delete_all, inverse_of: :pull_request
   has_many :labels, through: :label_pull_request_refs, class_name: 'Label', source: :label
 
   has_many :pr_reviews, dependent: :destroy
-  has_many :conversations,        foreign_key: 'pull_request_id', dependent: :destroy, class_name: 'PrConversation'
+  has_many :conversations,        foreign_key: 'pull_request_id', dependent: :destroy, class_name: 'PrConversation', inverse_of: :pull_request
   has_many :pr_blocks,  dependent: :destroy
   has_many :ref_pull_requests,    through: :pr_blocks, class_name: 'PullRequest',
            foreign_key: 'ref_pull_request_id', dependent: :destroy

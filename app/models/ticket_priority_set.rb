@@ -31,7 +31,7 @@ class TicketPrioritySet < ActiveRecord::Base
   REPO_ISSUE_I18N_KEY = 'ticket_priority_presets.repo_issue'
 
   belongs_to :team, optional: true
-  has_many :ticket_priorities, -> { order(:level) }, dependent: :destroy
+  has_many :ticket_priorities, -> { order(:level) }, dependent: :destroy, inverse_of: :ticket_priority_set
 
   validates :name, presence: true, unless: :is_system?
   validates :name_i18n_key, presence: true, if: :is_system?

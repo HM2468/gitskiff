@@ -80,7 +80,7 @@ class KbEntry < ActiveRecord::Base
   belongs_to :creator, class_name: 'User', foreign_key: :creator_id, optional: true
   belongs_to :parent,  class_name: 'KbEntry', foreign_key: :parent_id, optional: true
 
-  has_many :kb_entry_permissions, foreign_key: :entry_id, dependent: :destroy
+  has_many :kb_entry_permissions, foreign_key: :entry_id, dependent: :destroy, inverse_of: :kb_entry
 
   # Doc discussion panel: comments, attachments and the activity log
   has_many :comments,     as: :target,     dependent: :destroy

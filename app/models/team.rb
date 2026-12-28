@@ -55,13 +55,13 @@ class Team < ActiveRecord::Base
   has_many :team_roles,             dependent: :destroy
   has_many :team_templates,         dependent: :delete_all
   has_many :all_team_members,       dependent: :destroy,
-           foreign_key: 'team_id',  class_name: 'TeamMember'
-  has_many :team_members,    foreign_key: 'team_id', class_name: 'TeamMember'
+           foreign_key: 'team_id',  class_name: 'TeamMember', inverse_of: :team
+  has_many :team_members,    foreign_key: 'team_id', class_name: 'TeamMember', inverse_of: :team
   has_many :users,      class_name: 'User', through: :team_members, source: :user
   has_many :all_users,  class_name: 'User', through: :all_team_members, source: :user
   has_many :repos,      foreign_key: 'team_id'
   has_many :kb_documents, dependent: :delete_all
-  has_many :kb_entries,          foreign_key: 'team_id', dependent: :destroy
+  has_many :kb_entries,          foreign_key: 'team_id', dependent: :destroy, inverse_of: :team
   has_many :kb_entry_permissions, foreign_key: 'team_id', dependent: :destroy
   has_many :tickets,              dependent: :destroy
   has_many :sprints,              dependent: :destroy

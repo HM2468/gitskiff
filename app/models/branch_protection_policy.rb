@@ -43,9 +43,9 @@ class BranchProtectionPolicy < ActiveRecord::Base
   belongs_to :repo
   belongs_to :created_by, class_name: 'User', optional: true
 
-  has_many :targets,   class_name: 'BranchProtectionTarget',        foreign_key: :policy_id, dependent: :destroy
-  has_many :exceptions, class_name: 'BranchProtectionException',    foreign_key: :policy_id, dependent: :destroy
-  has_many :members,   class_name: 'BranchProtectionPolicyMember',  foreign_key: :policy_id, dependent: :destroy
+  has_many :targets,   class_name: 'BranchProtectionTarget',        foreign_key: :policy_id, dependent: :destroy, inverse_of: :policy
+  has_many :exceptions, class_name: 'BranchProtectionException',    foreign_key: :policy_id, dependent: :destroy, inverse_of: :policy
+  has_many :members,   class_name: 'BranchProtectionPolicyMember',  foreign_key: :policy_id, dependent: :destroy, inverse_of: :policy
 
   # active: the policy matches its targets (resolve_for / protection_state_for
   # read active_policies only). disabled: it protects nothing while it keeps

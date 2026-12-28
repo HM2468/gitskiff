@@ -42,7 +42,7 @@ class TicketField < ActiveRecord::Base
        prefix: true, default: :text, validate: true
 
   belongs_to :ticket_type, foreign_key: :ticket_field_set_id
-  has_many :ticket_field_values, foreign_key: :field_id, dependent: :destroy
+  has_many :ticket_field_values, foreign_key: :field_id, dependent: :destroy, inverse_of: :ticket_field
 
   validates :field_key, uniqueness: { scope: :ticket_field_set_id }, allow_nil: true
   validates :name, presence: true, if: -> { !is_system? }

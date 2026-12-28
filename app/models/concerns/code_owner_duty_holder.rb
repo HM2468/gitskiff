@@ -2,7 +2,7 @@ module CodeOwnerDutyHolder
   extend ActiveSupport::Concern
 
   included do
-    has_one :code_owner_duty, class_name: 'CodeOwnerDuty', dependent: :destroy, foreign_key: 'pr_reviewer_id'
+    has_one :code_owner_duty, class_name: 'CodeOwnerDuty', dependent: :destroy, foreign_key: 'pr_reviewer_id', inverse_of: :pr_reviewer
   end
 
   def add_code_owner(code_owner, new_reviewer: false)

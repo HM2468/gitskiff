@@ -81,7 +81,7 @@ class TicketType < ActiveRecord::Base
   belongs_to :ticket_priority_set
   has_many :ticket_states, through: :ticket_state_set
   has_many :ticket_priorities, through: :ticket_priority_set
-  has_many :ticket_fields, foreign_key: :ticket_field_set_id, dependent: :destroy
+  has_many :ticket_fields, foreign_key: :ticket_field_set_id, dependent: :destroy, inverse_of: :ticket_type
   alias_method :fields, :ticket_fields
   has_many :tickets, foreign_key: :field_set_id
 

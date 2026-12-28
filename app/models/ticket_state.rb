@@ -25,7 +25,7 @@
 #
 class TicketState < ActiveRecord::Base
   belongs_to :ticket_state_set
-  has_many :tickets, foreign_key: :state_id
+  has_many :tickets, foreign_key: :state_id, inverse_of: :ticket_state
 
   # The ticket phase this state maps to. The value, the i18n key
   # (ticket_phases.*) and the English label are the same word; prefix: gives

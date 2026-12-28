@@ -127,7 +127,7 @@ class Repo < ActiveRecord::Base
   has_many :pr_reviewers, class_name: 'PrReviewer'
   has_many :path_histories, class_name: 'RepoPathHistory', dependent: :delete_all
   has_one :latest_release, -> { order(:release_type).order(id: :desc) },
-          class_name: 'Release', foreign_key: :repo_id, dependent: :destroy
+          class_name: 'Release', foreign_key: :repo_id, dependent: :destroy, inverse_of: :repo
   has_many :branches, dependent: :destroy
   has_one :push_config, class_name: 'RepoPushConfig', dependent: :destroy
   delegate :name, to: :owner, allow_nil: true, prefix: true
