@@ -83,7 +83,17 @@ stages =
     end
     [[nil, [Lane.new(name: 'failed', files: previous_failures.uniq, env: {})]]]
   elsif paths.any?
-    [[nil, [Lane.new(name: 'selection', files: paths, env: {})]]]
+    # A Rails test process skips the standalone files, so a selection that
+    # names them (or a directory holding them) runs them in their own lane
+    selected = paths.map { |path| path.sub(/:[\d:-]+\z/, '').delete_suffix('/') }
+    standalone = IntegrationPlan.standalone_files.map { |file| "test/#{file}" }.select do |file|
+      selected.any? { |path| file == path || file.start_with?("#{path}/") }
+    end
+    rails_paths = paths.reject { |path| standalone.include?(path.sub(/:[\d:-]+\z/, '')) }
+    lanes = []
+    lanes << Lane.new(name: 'standalone', files: standalone, env: {}) if standalone.any?
+    lanes << Lane.new(name: 'selection', files: rails_paths, env: {}) if rails_paths.any?
+    [[nil, lanes]]
   else
     unknown_stages = options[:stages] - IntegrationPlan::STAGES.map { |stage| stage[:name] }
     unknown_lanes = options[:lanes] - IntegrationPlan::STAGES.flat_map { |stage| stage[:lanes].keys.map(&:to_s) }
@@ -111,7 +121,13 @@ def run_lane(lane, passthrough, stream:)
   env = lane.env.merge('INTEGRATION_FAILED_FILE' => lane.failed_path,
                        'INTEGRATION_PROGRESS_FILE' => lane.progress_path)
   reader, writer = IO.pipe
-  pid = Process.spawn(env, 'bin/rails', 'test', *lane.files, *passthrough, chdir: ROOT, out: writer, err: writer)
+  command = if lane.name.to_s == 'standalone'
+              ['bundle', 'exec', 'ruby', '-Itest', '-e', 'ARGV.shift(ARGV.shift.to_i).each { |file| require File.expand_path(file) }',
+               lane.files.size.to_s, *lane.files]
+            else
+              ['bin/rails', 'test', *lane.files]
+            end
+  pid = Process.spawn(env, *command, *passthrough, chdir: ROOT, out: writer, err: writer)
   writer.close
   File.open(lane.log_path, 'w') do |log|
     reader.each_line do |line|

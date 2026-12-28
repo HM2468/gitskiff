@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# Never replace application classes or connections inside a booted Rails suite.
-return if defined?(Rails.application) && Rails.application
+# Stub classes stand in for the application, so this file only runs without it:
+# bin/test starts it in a process of its own (IntegrationPlan's standalone stage)
+return if defined?(Rails::TestUnit) || (defined?(Rails.application) && Rails.application)
 
 # Standalone tests: PostgreSQL session-local fixture tables, no Rails boot,
 # dotenv, application database configuration, or migration execution.

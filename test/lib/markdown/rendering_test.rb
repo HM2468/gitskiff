@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 # Standalone renderer checks: no application boot, dotenv, database or migrations.
+# Under `bin/rails test` the application boots before any of its files is required
+# by path, whatever order the test files load in
+require 'test_helper' if defined?(Rails::TestUnit)
 require 'minitest/autorun'
 require 'active_support/all'
 require 'commonmarker'

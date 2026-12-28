@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
-return if defined?(Rails.application) && Rails.application
+# Stub classes stand in for the application, so this file only runs without it:
+# bin/test starts it in a process of its own (IntegrationPlan's standalone stage)
+return if defined?(Rails::TestUnit) || (defined?(Rails.application) && Rails.application)
 
-require_relative 'cicd_ui_helper'
+require_relative '../../test_helpers/cicd_ui_helper'
 
 class CicdConfigurationTest < CicdUiTestCase
   def test_personal_and_cross_team_bindings_are_rejected
@@ -255,7 +257,7 @@ class CicdConfigurationTest < CicdUiTestCase
       INSERT INTO team_roles (team_id, ident, permissions_1, permissions_2, system_default)
       VALUES (NULL, 'manager', 0, 1, TRUE), (#{@team.id}, 'manager', 17, 23, FALSE);
     SQL
-    seed_path = File.expand_path('../../db/seeds/003_team_roles.rb', __dir__)
+    seed_path = File.expand_path('../../../db/seeds/003_team_roles.rb', __dir__)
 
     2.times do
       capture_io { Module.new.module_eval(File.read(seed_path), seed_path) }
@@ -277,7 +279,7 @@ class CicdConfigurationTest < CicdUiTestCase
   # (the seed must not depend on the rule computation): keep them identical
   def test_builtin_role_seed_literals_match_the_computed_roles
     create_team_roles_table
-    seed_path = File.expand_path('../../db/seeds/003_team_roles.rb', __dir__)
+    seed_path = File.expand_path('../../../db/seeds/003_team_roles.rb', __dir__)
     seed_module = Module.new
     capture_io { seed_module.module_eval(File.read(seed_path), seed_path) }
     seed_roles = seed_module.const_get(:BUILTIN_ROLES)

@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
-return if defined?(Rails.application) && Rails.application
+# Stub classes stand in for the application, so this file only runs without it:
+# bin/test starts it in a process of its own (IntegrationPlan's standalone stage)
+return if defined?(Rails::TestUnit) || (defined?(Rails.application) && Rails.application)
 
 # Exercise the production controllers against real fixture models and Rails
 # requests, with only the application authentication/layout shell replaced.
-require_relative 'cicd_ui_rendering_test'
+require_relative '../views/cicd_ui_rendering_test'
 require 'action_controller/test_case'
 require_relative '../../app/controllers/concerns/team_scoped'
 

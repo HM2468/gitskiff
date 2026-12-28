@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative 'cicd_model_helper'
+require_relative '../../test_helpers/cicd_model_helper'
 
 class CicdSchemaTest < Minitest::Test
   def test_schema_casts_fields_and_keeps_independent_default_arrays

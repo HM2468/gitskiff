@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
-return if defined?(Rails.application) && Rails.application
+# Stub classes stand in for the application, so this file only runs without it:
+# bin/test starts it in a process of its own (IntegrationPlan's standalone stage)
+return if defined?(Rails::TestUnit) || (defined?(Rails.application) && Rails.application)
 
-require_relative 'cicd_ui_helper'
+require_relative '../test_helpers/cicd_ui_helper'
 require 'action_view'
 require 'action_controller'
 require 'kaminari/actionview'

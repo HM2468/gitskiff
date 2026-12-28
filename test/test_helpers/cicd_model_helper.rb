@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 # This suite intentionally needs neither Rails boot nor a migrated database.
+# Under `bin/rails test` the application boots before any of its files is required
+# by path, whatever order the test files load in
+require 'test_helper' if defined?(Rails::TestUnit)
 require 'minitest/autorun'
 require 'active_support/all'
 require 'active_record'

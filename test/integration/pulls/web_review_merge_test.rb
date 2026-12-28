@@ -168,7 +168,13 @@ class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
     pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest comment target')
     other_repo = IntegrationTests::Fixtures.create_repo(team, path: 'pr-web-comment-other', user: administrator)
     other_pull = IntegrationTests::Fixtures.pull_request(other_repo, user: administrator, title: 'itest other pull')
-    ticket = IntegrationTests::Fixtures.ticket(team:, user: administrator, title: 'itest comment ticket')
+    # Posted below as target_id, which the endpoint reads as a pull request id:
+    # ids of the two tables overlap on a fresh database, so skip past this repo's
+    ticket = nil
+    loop do
+      ticket = IntegrationTests::Fixtures.ticket(team:, user: administrator, title: 'itest comment ticket')
+      break unless repo.pull_requests.exists?(id: ticket.id)
+    end
     base = "/#{repo.path_with_namespace}/comments"
 
     sign_in alice

@@ -3,6 +3,9 @@
 # Standalone: ruby -Itest test/lib/gitskiff/regex_test.rb (no application boot).
 # Gitskiff::Regex only holds patterns several places must agree on; these
 # checks keep the Ruby and JavaScript copies of a shared pattern identical.
+# Under `bin/rails test` the application boots before any of its files is required
+# by path, whatever order the test files load in
+require 'test_helper' if defined?(Rails::TestUnit)
 require 'minitest/autorun'
 require_relative '../../../lib/gitskiff/regex'
 require_relative '../../../lib/gitskiff/pull_request_extractor'

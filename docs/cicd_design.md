@@ -226,7 +226,7 @@ Code removed at the same time:
 | business logic | In `RepoCicd`, the "refuse transfer / deactivation while a deployment is in progress" check keeps only the check_runs part; in `Cicd::RepositoryAccess.busy?`, the conditions related to report import |
 | pages and routes | `repo_cicd#report`, `#environments`, `#environment` and the views `report.html.erb`, `environments.html.erb`, `environment.html.erb`, the matching tabs in `_tabs`; the steps, reports and artifacts parts of `repo_cicd#show` |
 | copy | Locale keys used only by the pages above (reports, tests, metrics, artifacts, environments, deployments, etc.); check with `i18n-tasks unused` after removal |
-| tests | The parts of `test/models/cicd_models_test.rb`, `test/unit/cicd_schema_test.rb`, `cicd_model_helper.rb`, `cicd_ui_helper.rb`, `cicd_ui_rendering_test.rb` that cover these tables and pages |
+| tests | The parts of `test/models/cicd_models_test.rb`, `test/models/cicd/schema_test.rb`, `test/test_helpers/cicd_model_helper.rb`, `test/test_helpers/cicd_ui_helper.rb`, `test/views/cicd_ui_rendering_test.rb` that cover these tables and pages |
 | docs | `docs/cicd_design.md` rewritten for v8 |
 
 Approach: **write a new migration that drops the tables, columns and indexes**, and do not edit the original migration (local development databases have already run it; the new migration can run directly on an existing database). The `down` direction must at least be able to recreate the table structure; restoring data is not required. The migration is only generated as a file; the user runs `db:migrate` manually, and `db/schema.rb` is updated after they run it.

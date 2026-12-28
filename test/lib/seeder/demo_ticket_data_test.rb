@@ -3,6 +3,9 @@
 # Standalone policy checks; no application boot or database writes.
 return if defined?(Rails.application) && Rails.application
 
+# Under `bin/rails test` the application boots before any of its files is required
+# by path, whatever order the test files load in
+require 'test_helper' if defined?(Rails::TestUnit)
 require 'minitest/autorun'
 require 'digest'
 require_relative '../../../app/lib/seeder/demo_ticket_descriptions'

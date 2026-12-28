@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative 'cicd_model_helper'
+require_relative '../../test_helpers/cicd_model_helper'
 
 class JsonbFieldsTest < Minitest::Test
   # A small ActiveModel store exercises callbacks without creating database tables.

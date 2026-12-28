@@ -12,6 +12,7 @@
 # Every test file is listed exactly once (test/integration_plan_test.rb
 # checks it, and running a class whose file is missing aborts the run).
 # Where a new file goes:
+#   - defines stub classes for the application  → standalone stage
 #   - changes global state (system_settings, base roles)  → settings stage
 #   - compares totals over a scope other lanes write to (all tickets /
 #     repos of a team, a user's /user lists) → any lane, but the class
@@ -21,6 +22,18 @@
 #   - anything else → the lane with the least run time
 module IntegrationPlan
   STAGES = [
+    {
+      name: 'standalone',
+      lanes: {
+        # Built on stub classes instead of the application: bin/integration-run
+        # starts this lane with plain ruby, without booting Rails
+        standalone: %w[
+          services/cicd/configuration_test.rb
+          views/cicd_ui_rendering_test.rb
+          controllers/cicd_controller_test.rb
+        ]
+      }
+    },
     {
       name: 'settings',
       lanes: {
@@ -213,7 +226,7 @@ module IntegrationPlan
           integration/api/v1/internal/subversion_test.rb
           integration/admin/sidekiq_test.rb
           models/cicd_models_test.rb
-          unit/jsonb_fields_test.rb
+          models/concerns/jsonb_fields_test.rb
           lib/seeder/demo_ticket_data_test.rb
           lib/seeder/demo_ticket_notifications_test.rb
           lib/seeder/demo_pull_requests_test.rb
@@ -227,10 +240,7 @@ module IntegrationPlan
           config/compose_test.rb
           services/repo_backups/schedule_test.rb
           config/sidekiq_cron_test.rb
-          unit/cicd_schema_test.rb
-          unit/cicd_configuration_test.rb
-          unit/cicd_ui_rendering_test.rb
-          unit/cicd_controller_test.rb
+          models/cicd/schema_test.rb
           jobs/cicd/timeout_sweep_job_test.rb
           integration/cicd/trigger_test.rb
           integration/api/v1/hooks/cicd_runs_test.rb
@@ -242,6 +252,11 @@ module IntegrationPlan
   ].freeze
 
   module_function
+
+  # Files that run outside Rails (see the standalone stage)
+  def standalone_files
+    STAGES.flat_map { |stage| stage[:lanes].fetch(:standalone, []) }
+  end
 
   # Test files (relative to test/) in execution order
   def files
