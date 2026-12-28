@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Branch::BatchProtectJob < ApplicationJob
+class Repos::Branches::BatchProtectJob < ApplicationJob
   queue_as :branch
   sidekiq_options retry: false
 

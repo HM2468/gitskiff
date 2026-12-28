@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Repo::StatsJob < ApplicationJob
+class Repos::StatsJob < ApplicationJob
   queue_as :repo
   sidekiq_options retry: 3
 

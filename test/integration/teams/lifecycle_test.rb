@@ -167,9 +167,9 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
     # The after-create job would add a sample KB document, which is a real
     # deletion blocker. Hold that job for this empty-team lifecycle case:
     # what the route hands to it is recorded instead of run.
-    handed = capture_enqueues(Team::ManageJob)
+    handed = capture_enqueues(Teams::ManageJob)
     team = create_team_via_web
-    restore_singleton_method(Team::ManageJob, :perform_later)
+    restore_singleton_method(Teams::ManageJob, :perform_later)
 
     assert_equal [ [ 'after_create_team', team.id ] ], handed
     assert_empty Teams::DestroyService.blockers(team)
@@ -179,6 +179,6 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
     assert_not Team.exists?(team.id)
     assert_not Namespace.exists?(kind: 'team', entity_id: team.id)
   ensure
-    restore_singleton_method(Team::ManageJob, :perform_later)
+    restore_singleton_method(Teams::ManageJob, :perform_later)
   end
 end

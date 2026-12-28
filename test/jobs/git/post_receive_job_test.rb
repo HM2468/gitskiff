@@ -128,7 +128,7 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
     fail_once = true
     processor = Object.new
     processor.define_singleton_method(:call) do |_repo, _user, _old, _new, ref, options|
-      options[:push_receipt].defer_job(Repo::StatsJob, 'count_repo_size', _repo.id)
+      options[:push_receipt].defer_job(Repos::StatsJob, 'count_repo_size', _repo.id)
       if ref.end_with?('topic') && fail_once
         fail_once = false
         raise IOError, 'interrupted'
@@ -150,7 +150,7 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
   test 'outbox executes a child once even when wrapper is delivered twice' do
     record = receipt
     record.reset_task_sequence!
-    record.defer_job(Repo::StatsJob, 'count_repo_size', @repo.id)
+    record.defer_job(Repos::StatsJob, 'count_repo_size', @repo.id)
     task = record.tasks.first
     calls = 0
     worker = Object.new

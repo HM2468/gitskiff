@@ -120,7 +120,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
       info.update_columns(merge_intent: info.merge_intent.merge('started_at' => 1.hour.ago.iso8601))
     end
 
-    PullRequest::SettleMergeIntentsJob.perform_now
+    PullRequests::SettleMergeIntentsJob.perform_now
 
     assert landed.reload.merged?
     assert_equal base, PrInfo.find_by!(pull_request_id: landed.id).merged_base_sha

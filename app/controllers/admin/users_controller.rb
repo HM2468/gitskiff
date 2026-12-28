@@ -4,7 +4,7 @@ module Admin
   # Every account on the instance. Users admins create accounts here (the only
   # way in when self sign-up is off), edit them, block and remove them; only
   # super admins assign roles and manage other super admins, so the panel bit
-  # cannot be used to escalate. Removal is the soft remove (User::DestroyJob
+  # cannot be used to escalate. Removal is the soft remove (Users::DestroyJob
   # anonymizes the account and keeps its tickets, pull requests and comments).
   class UsersController < BaseController
     panel :users

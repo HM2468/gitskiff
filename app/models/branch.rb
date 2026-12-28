@@ -177,7 +177,7 @@ class Branch < ActiveRecord::Base
     branch
   end
 
-  # Sync lock: Branch::SyncJob and Repos::Branches::SyncService run under it,
+  # Sync lock: Repos::Branches::SyncJob and Repos::Branches::SyncService run under it,
   # so a repository's branches are never synced by two of them at once. It
   # expires by itself should the holder die, and it carries the token of the
   # sync that took it: one that ran past the TTL finds the lock taken by its

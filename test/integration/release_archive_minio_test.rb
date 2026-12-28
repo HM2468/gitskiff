@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Integration test: creates a real Release and runs Release::ArchiveJob inline,
+# Integration test: creates a real Release and runs Releases::ArchiveJob inline,
 # verifying that zip + tar.gz archives are uploaded to the MinIO gitskiff-code
 # bucket. The repo and its commit/tag are built just-in-time through the real
 # services against the integration gitaly (IntegrationTests::Fixtures), so no
@@ -23,7 +23,7 @@ class ReleaseArchiveMinioTest < ActiveSupport::TestCase
     restore_singleton_method(Event, :update_ref_event_data)
   end
 
-  test 'Release::ArchiveJob uploads zip and tar.gz to MinIO gitskiff-code bucket' do
+  test 'Releases::ArchiveJob uploads zip and tar.gz to MinIO gitskiff-code bucket' do
     team = IntegrationTests::Fixtures.demo_team
     user = IntegrationTests::Fixtures.alice
     repo = IntegrationTests::Fixtures.create_repo(team, path: 'release-archive',
@@ -35,7 +35,7 @@ class ReleaseArchiveMinioTest < ActiveSupport::TestCase
     assert release.persisted?
 
     # Run the job inline — no Sidekiq needed
-    Release::ArchiveJob.new.perform(release.id)
+    Releases::ArchiveJob.new.perform(release.id)
 
     release.reload
     bucket = Gitskiff.config.minio.buckets['code']

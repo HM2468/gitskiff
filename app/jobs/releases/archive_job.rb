@@ -3,7 +3,7 @@
 # Generates zip and tar.gz source archives for a release, uploads each to the
 # MinIO code bucket, creates an AttachFile record, and links it back to the
 # release via zip_attach_file_id / tar_gz_attach_file_id.
-class Release::ArchiveJob < ApplicationJob
+class Releases::ArchiveJob < ApplicationJob
   queue_as :common
   sidekiq_options retry: 3
 
@@ -56,7 +56,7 @@ class Release::ArchiveJob < ApplicationJob
 
       release.update_column(field, af.id)
     rescue => e
-      Gitskiff::AppLogger.error "Release::ArchiveJob: release=#{release_id} format=#{format} error=#{e.message}"
+      Gitskiff::AppLogger.error "Releases::ArchiveJob: release=#{release_id} format=#{format} error=#{e.message}"
       raise
     end
   end

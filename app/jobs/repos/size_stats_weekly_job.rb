@@ -8,7 +8,7 @@
 # merge or an edit through the web adds a commit, not objects). The
 # repositories are handed out in batches, one SizeBatchJob each, so the run is
 # neither one hour-long job nor a burst of concurrent `du`s.
-class Repo::SizeStatsWeeklyJob < ApplicationJob
+class Repos::SizeStatsWeeklyJob < ApplicationJob
   queue_as :common
   sidekiq_options retry: 0
 
@@ -19,7 +19,7 @@ class Repo::SizeStatsWeeklyJob < ApplicationJob
     batches = 0
 
     pushed_last_week.in_batches(of: BATCH_SIZE) do |batch|
-      Repo::SizeBatchJob.perform_later(batch.ids)
+      Repos::SizeBatchJob.perform_later(batch.ids)
       batches += 1
     end
 

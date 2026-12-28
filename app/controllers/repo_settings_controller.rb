@@ -335,7 +335,7 @@ class RepoSettingsController < RepoResourceController
   end
 
   # POST /:namespace/:repo_path/settings/gc — Repo Admin and above; the
-  # collection runs in Repository::GarbageCollectJob behind the GC lock
+  # collection runs in Repos::GarbageCollectJob behind the GC lock
   def run_git_gc
     return render_403 unless can?(current_user, :git_gc, @repo)
 

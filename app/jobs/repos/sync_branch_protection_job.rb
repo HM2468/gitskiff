@@ -7,7 +7,7 @@
 # Sidekiq's retries are behind it, so a failure that stays ends in the retries
 # and failed sets instead of a log line. The sync is idempotent: it only
 # writes rows that differ.
-class Repo::SyncBranchProtectionJob < ApplicationJob
+class Repos::SyncBranchProtectionJob < ApplicationJob
   queue_as :branch
 
   def perform(repo_id)

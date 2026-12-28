@@ -1,5 +1,5 @@
 # The gate around a garbage collection of the repository. The danger zone
-# starts one (Repos::GitGc::StartService → Repository::GarbageCollectJob),
+# starts one (Repos::GitGc::StartService → Repos::GarbageCollectJob),
 # and while the lock is held pushes (GitApi::AccessService), merges and web
 # file edits are refused through git_gc_locked?. The lock lives in the
 # cratos Redis as "git_gc_<id>", expires with the Gitaly call timeout (a
@@ -68,6 +68,6 @@ module RepoGitGc
   end
 
   def async_git_gc(prune_expire, token)
-    Repository::GarbageCollectJob.perform_later(id, prune_expire, token)
+    Repos::GarbageCollectJob.perform_later(id, prune_expire, token)
   end
 end

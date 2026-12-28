@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-# Counts one batch of repositories for Repo::SizeStatsWeeklyJob, one after
+# Counts one batch of repositories for Repos::SizeStatsWeeklyJob, one after
 # another: the repo queue runs a few of these at once, and counting in
 # sequence keeps that from becoming a burst of concurrent `du`s. A
 # repository that fails to count is logged and skipped — the rest of the
 # batch still gets its number, and the next weekly run counts it again.
-class Repo::SizeBatchJob < ApplicationJob
+class Repos::SizeBatchJob < ApplicationJob
   queue_as :repo
   sidekiq_options retry: 3
 

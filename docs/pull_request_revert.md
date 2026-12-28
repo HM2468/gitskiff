@@ -32,7 +32,7 @@ branch stayed (post-receive runs after the update). So:
    the state in one transaction. It is idempotent.
 
 It is called by the merge itself (also after an RPC error), by the post-receive
-refresh (`RefreshService`) and by `PullRequest::SettleMergeIntentsJob` (every
+refresh (`RefreshService`) and by `PullRequests::SettleMergeIntentsJob` (every
 five minutes, for intents older than that), which drops an intent whose tip
 never landed.
 

@@ -46,6 +46,27 @@ class RepoSettingsIntegrationTest < IntegrationTests::TestCase
     refute repo.reload.archived?
   end
 
+  # The enqueuing callers, which the workers' own tests skip: the batch one
+  # rescues everything, so a wrong job name would only show as a failed batch
+  def test_branch_jobs_are_enqueued
+    batch = Repos::Branches::BatchProtectService.new(repo, administrator, [ repo.default_branch ], { 'type' => 'protected' })
+    protects = capture_enqueues(Repos::Branches::BatchProtectJob)
+    batch.enqueue_worker
+    assert_equal [ repo.id ], protects.map(&:first)
+
+    list = Repos::Branches::ListService.new(repo, administrator)
+    list.define_singleton_method(:counts_diverge?) { true }
+    list.define_singleton_method(:sql_branch_count) { 1 }
+    list.define_singleton_method(:git_branch_count) { 2 }
+    syncs = capture_enqueues(Repos::Branches::SyncJob)
+    list.send(:trigger_sync_if_needed)
+    assert_equal [ [ repo.id ] ], syncs
+  ensure
+    batch&.send(:write_cache, status: Repos::Branches::BatchProtectService::STATUS_DONE)
+    restore_singleton_method(Repos::Branches::BatchProtectJob, :perform_later)
+    restore_singleton_method(Repos::Branches::SyncJob, :perform_later)
+  end
+
   def test_branch_batch_protection_and_deleted_branch_restore
     protected_branch = "itest-protected-#{SecureRandom.hex(4)}"
     deleted_branch = "itest-restored-#{SecureRandom.hex(4)}"

@@ -5,7 +5,7 @@ require 'test_helper'
 # The repository's branch-sync lock (Branch.with_sync_lock): one sync at a
 # time, released by its holder — and by nobody else: a sync that ran past the
 # lock's TTL must not release the lock its successor took. The syncs
-# themselves (Branch::SyncJob, Repos::Branches::SyncService) are covered by
+# themselves (Repos::Branches::SyncJob, Repos::Branches::SyncService) are covered by
 # the git lane.
 class BranchTest < ActiveSupport::TestCase
   REPO_ID = 42

@@ -74,7 +74,7 @@ module PullRequestCallbacks
 
     # closed/merged events are published in after_close/after_merge AASM callbacks (pull_request_merge.rb)
     if state == 'opened' && previous_changes['state'].first == 'closed'
-      PullRequest::ManageJob.perform_later(:push, id, pusher_id: updated_by_id, branch_type: 'reopen')
+      PullRequests::ManageJob.perform_later(:push, id, pusher_id: updated_by_id, branch_type: 'reopen')
       EventBus.publish('pull_request.reopened', actor: updated_by, subject: self, team:, metadata: { head_sha: })
     end
   end
@@ -91,7 +91,7 @@ module PullRequestCallbacks
     elsif state == 'opened' && saved_change_to_state.first == 'closed'
       Events::Factory.create_activity(self, Event::REOPENED, updated_by_id)
       # Logged synchronously (unlike the git-level reopen work, which stays
-      # in PullRequest::ManageJob) so the conversation timeline reflects a
+      # in PullRequests::ManageJob) so the conversation timeline reflects a
       # reopen immediately instead of waiting on that async job.
       create_operation_log(OperateLog::REOPENED_ACTION)
     end

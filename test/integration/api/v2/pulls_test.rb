@@ -373,7 +373,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
       )
       # The PR refresh the push receipt schedules (receipts are processed in
       # the git lane only): it moves the pull head, then the diff positions
-      PullRequest::UpdateJob.perform_now(sandbox_repo.id, alice.id, old_head, new_head.id, "refs/heads/#{source}")
+      PullRequests::UpdateJob.perform_now(sandbox_repo.id, alice.id, old_head, new_head.id, "refs/heads/#{source}")
       local_pull = PullRequest.find_by!(repo: sandbox_repo, iid: pull['iid'])
 
       assert_not_equal old_head, position.reload.head_sha

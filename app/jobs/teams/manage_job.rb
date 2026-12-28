@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Team::ManageJob < ApplicationJob
+class Teams::ManageJob < ApplicationJob
   queue_as :team
   sidekiq_options retry: 3
 

@@ -8,7 +8,7 @@
 # queue), so a collection never runs with the gate open, and releases it by
 # token at the end. The repository size is recounted afterwards. No
 # retries: a failed run is started again from the danger zone.
-class Repository::GarbageCollectJob < ApplicationJob
+class Repos::GarbageCollectJob < ApplicationJob
   queue_as :git_gc_user_trigger
   sidekiq_options retry: 0
 

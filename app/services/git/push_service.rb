@@ -165,7 +165,7 @@ module Git
     def enqueue_pr_refresh(options)
       return unless update_to_branch?
 
-      enqueue(PullRequest::UpdateJob, repo.id, user.id, oldrev, newrev, ref, options['force_push'])
+      enqueue(PullRequests::UpdateJob, repo.id, user.id, oldrev, newrev, ref, options['force_push'])
     end
 
     def protect_new_branches
@@ -258,7 +258,7 @@ module Git
       refs[:modify_branches].each do |r|
         name      = GitObject.ref_name(r)
         commit_id = @options[:push_receipt] ? newrev : repo.repository.commit(name).id
-        enqueue(Repo::CodeOwnerJob, repo.id, commit_id, name)
+        enqueue(Repos::CodeOwnerJob, repo.id, commit_id, name)
       end
     rescue => ex
       raise if @options[:push_receipt]

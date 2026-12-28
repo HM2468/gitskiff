@@ -88,7 +88,7 @@ module IntegrationTests
 
     # A team of its own (path "<prefix>-<hex>", owned by administrator),
     # created through the production service — namespace, owner, state
-    # template, then Team::ManageJob (inline in the suites): default labels,
+    # template, then Teams::ManageJob (inline in the suites): default labels,
     # ticket types, the sample KB space. For a class whose cases compare
     # totals over a whole team, which the other lanes would shift in the
     # demo team. members: { user => TeamRole ident }

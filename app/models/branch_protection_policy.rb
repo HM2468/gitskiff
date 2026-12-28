@@ -187,7 +187,7 @@ class BranchProtectionPolicy < ActiveRecord::Base
   # protection_state is re-derived from the active policies, and the open
   # pull requests' cached check_state follows a changed requirement. Written
   # by the after_commit of every saved policy and repeated by
-  # Repo::SyncBranchProtectionJob; idempotent — only rows that differ are
+  # Repos::SyncBranchProtectionJob; idempotent — only rows that differ are
   # written.
   def self.sync_repository(repo)
     sync_branch_protection_states(repo)
@@ -227,7 +227,7 @@ class BranchProtectionPolicy < ActiveRecord::Base
     self.class.sync_repository(repo)
   rescue => e
     Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_repository error: #{e.message}")
-    Repo::SyncBranchProtectionJob.perform_later(repo_id)
+    Repos::SyncBranchProtectionJob.perform_later(repo_id)
   end
 
   private

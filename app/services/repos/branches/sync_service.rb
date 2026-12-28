@@ -5,7 +5,7 @@ module Repos
     # Syncs the SQL Branch table to match the live Gitaly branch list.
     #
     # Runs under the repository's branch-sync lock (Branch.with_sync_lock),
-    # so it never overlaps Branch::SyncJob or another run; a call that finds
+    # so it never overlaps Repos::Branches::SyncJob or another run; a call that finds
     # the lock taken returns success without syncing. Branches whose names
     # exceed the byte limit are skipped and logged.
     #

@@ -30,7 +30,7 @@ class Git::PostReceiveJob < ApplicationJob
         repo.repository.expire_branches_cache
         repo.discover_default_branch
         receipt.reset_task_sequence!('initialize')
-        receipt.defer_job(Repo::StatsJob, 'count_repo_size', repo.id)
+        receipt.defer_job(Repos::StatsJob, 'count_repo_size', repo.id)
         if receipt.bulk_push? && receipt.user_updates.any?
           Event.create!(repo:, author: user, team_id: repo.team_id, public: repo.visibility_public?, action: Event::PUSHED,
             created_at: receipt.created_at, source_key: "push:#{receipt.id}:bulk",

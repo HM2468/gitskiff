@@ -13,15 +13,15 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     # repo.release_created through the EventBus.
     stub_gitaly
     stub_event_class
-    # What the cases hand to Release::ArchiveJob, in place of a queue
-    @archived = capture_enqueues(Release::ArchiveJob)
+    # What the cases hand to Releases::ArchiveJob, in place of a queue
+    @archived = capture_enqueues(Releases::ArchiveJob)
     stub_minio_available
   end
 
   def teardown
     restore_singleton_method(Event,                :create_ref_event)
     restore_singleton_method(Event,                :update_ref_event_data)
-    restore_singleton_method(Release::ArchiveJob, :perform_later)
+    restore_singleton_method(Releases::ArchiveJob, :perform_later)
     restore_singleton_method(MinioClient,          :new)
     teardown_release_test_context
   end
@@ -198,16 +198,16 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   end
 
   # ---------------------------------------------------------------------------
-  # Release::ArchiveJob (MinIO upload trigger)
+  # Releases::ArchiveJob (MinIO upload trigger)
   # ---------------------------------------------------------------------------
 
-  test 'enqueues Release::ArchiveJob with correct release id when MinIO is available' do
+  test 'enqueues Releases::ArchiveJob with correct release id when MinIO is available' do
     result = create_service.call
 
     assert_equal [ [ result.payload[:release].id ] ], @archived
   end
 
-  test 'does not enqueue Release::ArchiveJob when MinIO is unavailable' do
+  test 'does not enqueue Releases::ArchiveJob when MinIO is unavailable' do
     stub_minio_unavailable
 
     create_service.call

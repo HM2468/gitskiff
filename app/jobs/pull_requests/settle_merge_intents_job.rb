@@ -3,7 +3,7 @@
 # The last resort behind the merge itself and the post-receive refresh: an
 # intent nobody finalized (the process died, the callback was lost) is finalized
 # when its commit is in the target branch and dropped otherwise.
-class PullRequest::SettleMergeIntentsJob < ApplicationJob
+class PullRequests::SettleMergeIntentsJob < ApplicationJob
   queue_as :common
 
   def perform

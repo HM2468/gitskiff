@@ -34,7 +34,7 @@ module Teams
           ::TicketStates::CreateTemplateService.new(team).create_type_states_template
           [ team, owner ]
         end
-        Team::ManageJob.perform_later('after_create_team', team.id)
+        Teams::ManageJob.perform_later('after_create_team', team.id)
         [ team, admin_user ]
       end
 

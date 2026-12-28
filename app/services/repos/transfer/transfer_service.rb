@@ -36,7 +36,7 @@ module Repos
 
         Events::Factory.transfer_repo(old_path_with_ns, repo, options.fetch(:user_id, actor_id))
 
-        Repository::TransferJob.perform_later(
+        Repos::TransferJob.perform_later(
           repo.id,
           action:       kind,
           target_id:    actor_id,

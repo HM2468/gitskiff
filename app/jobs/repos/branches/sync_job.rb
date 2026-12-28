@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Branch::SyncJob < ApplicationJob
+class Repos::Branches::SyncJob < ApplicationJob
   queue_as :branch
   sidekiq_options retry: 0
 
@@ -24,7 +24,7 @@ class Branch::SyncJob < ApplicationJob
 
     Branch.clean_invalid_branches(repo).each do |raw_branch|
       if raw_branch.name.bytesize > GitObject::Branch::NAME_MAX_LENGTH
-        Gitskiff::AppLogger.warn "Branch::SyncJob:perform branch name limit exceeded, repo_id: #{repo.id} path: #{repo.to_param} branch_name: #{raw_branch.name}"
+        Gitskiff::AppLogger.warn "Repos::Branches::SyncJob:perform branch name limit exceeded, repo_id: #{repo.id} path: #{repo.to_param} branch_name: #{raw_branch.name}"
         next
       end
 

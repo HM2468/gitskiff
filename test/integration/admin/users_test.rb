@@ -209,7 +209,7 @@ class AdminUsersIntegrationTest < IntegrationTests::TestCase
     assert_redirected_to '/admin/users'
     assert_equal I18n.t('admin.users.flash.removed', name: username), flash[:notice]
 
-    # User::DestroyJob runs inline in the suite
+    # Users::DestroyJob runs inline in the suite
     user.reload
     assert user.removed?
     assert user.username.end_with?('.del'), user.username

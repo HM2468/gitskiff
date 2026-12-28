@@ -357,7 +357,7 @@ danger zone operations:
 | Operation | Gate |
 |---|---|
 | Change visibility, archive / unarchive | Repo Admin (`RepoPolicy#update_visibility!`, `#archive!`) |
-| Garbage collection | Repo Admin (`RepoPolicy#git_gc!`): `git gc` with bitmaps through Gitaly (`Repository::GarbageCollectJob`), started under the repository's GC lock (`RepoGitGc`) — pushes, merges and web file edits are refused while the lock is held (`git_gc_locked?`). The job releases the lock; the danger zone can release it by hand once it has been held for five minutes (a run whose job died); and it expires with the Gitaly call timeout. |
+| Garbage collection | Repo Admin (`RepoPolicy#git_gc!`): `git gc` with bitmaps through Gitaly (`Repos::GarbageCollectJob`), started under the repository's GC lock (`RepoGitGc`) — pushes, merges and web file edits are refused while the lock is held (`git_gc_locked?`). The job releases the lock; the danger zone can release it by hand once it has been held for five minutes (a run whose job died); and it expires with the Gitaly call timeout. |
 | Transfer to another namespace | Repo Owner (`RepoPolicy#destroy!`) plus `create_repo` on the target namespace |
 | Delete | Repo Owner (`RepoPolicy#destroy!`) — in a team the team Owner role; a Manager (Repo Admin) or an explicit Admin grant cannot delete |
 | Clear | Repo Owner (`RepoPolicy#clear!`): every ref, release, pull request (with its reviews, check runs and comments) and issue of the repository goes — a team ticket bound to the repository is only unbound; settings, members, webhooks, deploy keys, CI bindings, branch protection and the activity log stay. LFS objects are not purged (lfsd offers no delete API). An archived repository is unarchived first (`Repos::ClearService`). |

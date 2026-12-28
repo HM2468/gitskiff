@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class User::DestroyJob < ApplicationJob
+class Users::DestroyJob < ApplicationJob
   queue_as :destroy_user
   sidekiq_options retry: 3
 

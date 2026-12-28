@@ -19,7 +19,7 @@ clean_orphan_attach_files:
 
 settle_pr_merge_intents:
   cron: "*/5 * * * *"
-  class: "PullRequest::SettleMergeIntentsJob"
+  class: "PullRequests::SettleMergeIntentsJob"
   queue: common
   active_job: true
 
@@ -75,7 +75,7 @@ clean_git_push_receipts:
 # pushed to in the last week (RepoSizeStats)
 recount_repo_sizes:
   cron: "20 3 * * 0"
-  class: "Repo::SizeStatsWeeklyJob"
+  class: "Repos::SizeStatsWeeklyJob"
   queue: common
   active_job: true
 

@@ -136,6 +136,15 @@ class ActivitiesTest < ActiveSupport::TestCase
     assert_equal 0, calendar.call[:total]
   end
 
+  test 'an asynchronous event is handed to the record job' do
+    handed = capture_enqueues(Events::RecordJob)
+    ref = Struct.new(:name, :commit).new('topic', Struct.new(:id).new('b' * 40))
+    Event.create_ref_event(@repo, @user, ref)
+    assert_equal 1, handed.size
+  ensure
+    restore_singleton_method(Events::RecordJob, :perform_later)
+  end
+
   test 'repeated legitimate state changes are separate facts and system commands are excluded' do
     ticket = raw_ticket
     2.times { Events::Factory.create_activity(ticket, Event::CHANGED_STATE, @user.id) }

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Repository::TransferJob < ApplicationJob
+class Repos::TransferJob < ApplicationJob
   queue_as :repository_transfer
   sidekiq_options retry: 3
 

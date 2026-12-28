@@ -511,7 +511,7 @@ endpoints ever had — the legacy suites skipped before they could run):
 - `AttachFile.upload_tmp_file` never ensured its MinIO bucket (unlike every
   other upload path), so the first attachment upload on a fresh MinIO
   failed as `NoSuchBucket` swallowed into a nil result. Now calls
-  `ensure_bucket` first, like `Release::ArchiveJob`.
+  `ensure_bucket` first, like `Releases::ArchiveJob`.
 - `config/environments/test.rb` set `perform_deliveries = false` alongside
   `delivery_method = :test`, making every `deliver_now` a silent no-op and
   `ActionMailer::Base.deliveries` always empty (contradicting its own
@@ -545,4 +545,4 @@ skip; the full tree runs green (the legacy breakage that failed on an
 unmodified tree — OauthDiscovery rate limit, TeamSprintsCrud, Admin
 panels/settings, SystemSetting masking, ReleaseArchiveMinio, the
 openapi_spec catch-all — was fixed along the way, including one real app
-bug: Release::ArchiveJob never ensured its MinIO bucket).
+bug: Releases::ArchiveJob never ensured its MinIO bucket).

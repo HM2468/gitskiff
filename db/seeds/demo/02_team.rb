@@ -2,7 +2,7 @@
 # role (see DemoSeed::ROLES). The super admin that ran the install stays
 # outside the team.
 #
-# Follows Teams::BaseService.create_team but skips Team::ManageJob: that job
+# Follows Teams::BaseService.create_team but skips Teams::ManageJob: that job
 # publishes system.team_created and adds a sample KB space this seed does not
 # want. Its default labels are created here instead.
 

@@ -50,7 +50,7 @@ class BranchProtectionException < ActiveRecord::Base
   end
 
   # The branch rows follow the policy's exceptions; sync_repository carries the
-  # whole policy (and hands a failed sync to Repo::SyncBranchProtectionJob)
+  # whole policy (and hands a failed sync to Repos::SyncBranchProtectionJob)
   def trigger_policy_sync
     policy&.sync_repository
   end

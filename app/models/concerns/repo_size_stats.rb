@@ -2,7 +2,7 @@
 # counting it is a `du` over the whole repository directory (Gitaly
 # RepositorySize), too expensive for every push. A repository is counted
 # when it is imported, first pushed, cleared or garbage collected (through
-# async_update_size), and otherwise once a week by Repo::SizeStatsWeeklyJob.
+# async_update_size), and otherwise once a week by Repos::SizeStatsWeeklyJob.
 module RepoSizeStats
   extend ActiveSupport::Concern
 
@@ -17,12 +17,12 @@ module RepoSizeStats
 
   def update_lang_stats
     Rails.cache.fetch(repo_lang_stats_key, expires_in: 1.day) do
-      Repo::StatsJob.perform_later('lang_stats', id)
+      Repos::StatsJob.perform_later('lang_stats', id)
     end
   end
 
   def async_update_size
-    Repo::StatsJob.perform_later('count_repo_size', id)
+    Repos::StatsJob.perform_later('count_repo_size', id)
   end
 
   def metrics_score

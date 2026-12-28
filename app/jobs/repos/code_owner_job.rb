@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Repo::CodeOwnerJob < ApplicationJob
+class Repos::CodeOwnerJob < ApplicationJob
   queue_as :code_owner_check
   sidekiq_options retry: 0
 
@@ -23,7 +23,7 @@ class Repo::CodeOwnerJob < ApplicationJob
   def is_head_commit?(repo, commit_id, branch_name)
     repo.repository.commit(branch_name).id == commit_id
   rescue => e
-    Gitskiff::AppLogger.error "[Repo::CodeOwnerJob] error_when_get_pr_commit | #{e}"
+    Gitskiff::AppLogger.error "[Repos::CodeOwnerJob] error_when_get_pr_commit | #{e}"
     false
   end
 

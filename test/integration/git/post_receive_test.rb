@@ -138,8 +138,8 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
     assert_not_nil task.reload.completed_at
     assert_equal 1, Event.where(repo: @repo).where(source_key: "push:#{record.id}:ref:refs/heads/history").count
     record = receive("#{tip} #{@oid} refs/heads/history\n")
-    assert_equal 1, record.tasks.where("payload->>'job_class' = ?", 'PullRequest::UpdateJob').count
-    assert_equal 1, record.tasks.where("payload->>'job_class' = ?", 'Repo::CodeOwnerJob').count
+    assert_equal 1, record.tasks.where("payload->>'job_class' = ?", 'PullRequests::UpdateJob').count
+    assert_equal 1, record.tasks.where("payload->>'job_class' = ?", 'Repos::CodeOwnerJob').count
     assert_equal @oid, @repo.branches.without_deleted.find_by!(name: 'history').commit_sha
     record = receive("#{@oid} #{GitObject::BLANK_SHA} refs/heads/history\n")
     assert_equal 0, record.tasks.where("payload->>'job_class' = ?", 'Cicd::PushTriggerJob').count

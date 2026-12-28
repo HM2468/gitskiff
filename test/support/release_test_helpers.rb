@@ -110,7 +110,7 @@ module ReleaseTestHelpers
 
   # capture_enqueues for a job the code hands over as
   # job_class.set(...).perform_later (Files::CleanupUploadsJob's
-  # set(wait: TTL), User::DestroyJob, Cicd::DispatchJob,
+  # set(wait: TTL), Users::DestroyJob, Cicd::DispatchJob,
   # EventBus::InboxBroadcastJob): ActiveJob::ConfiguredJob#perform_later
   # builds the job and enqueues it itself, so the call never reaches the
   # class method perform_later. job_class.set answers a stand-in whose

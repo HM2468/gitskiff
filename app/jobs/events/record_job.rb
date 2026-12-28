@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Event::RecordJob < ApplicationJob
+class Events::RecordJob < ApplicationJob
   queue_as :event
   sidekiq_options retry: 0
 

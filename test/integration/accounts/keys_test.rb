@@ -198,7 +198,7 @@ class AccountKeysIntegrationTest < IntegrationTests::TestCase
     user = IntegrationTests::Fixtures.create_user('itest-destroy-user')
     old_username = user.username
 
-    User::DestroyJob.perform_now(user.id)
+    Users::DestroyJob.perform_now(user.id)
 
     user.reload
     assert user.username.start_with?(old_username)

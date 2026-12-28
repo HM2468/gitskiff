@@ -738,7 +738,7 @@ class User < ActiveRecord::Base
   # Callers check removable? first
   def after_remove
     previous_state = aasm.from_state.to_s
-    User::DestroyJob.set(wait: 1.second).perform_later(id, previous_state)
+    Users::DestroyJob.set(wait: 1.second).perform_later(id, previous_state)
   end
 
   def generate_password

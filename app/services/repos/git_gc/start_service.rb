@@ -5,7 +5,7 @@ module Repos
     # Starts a garbage collection of the repository from its danger zone.
     # Repo Admin and above (RepoPolicy#git_gc!). Takes the GC lock
     # (RepoGitGc: pushes, merges and web file edits are refused while it is
-    # held) and hands its token to Repository::GarbageCollectJob, which runs
+    # held) and hands its token to Repos::GarbageCollectJob, which runs
     # the Gitaly call and releases the lock with it.
     class StartService < Service::RepoBase
       # git gc --prune: unreachable objects younger than this stay — the

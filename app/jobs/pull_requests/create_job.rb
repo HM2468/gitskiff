@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class PullRequest::CreateJob < ApplicationJob
+class PullRequests::CreateJob < ApplicationJob
   queue_as :create_pull_request
   sidekiq_options retry: 3
 

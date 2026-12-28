@@ -111,7 +111,7 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
   end
 
   # The toggle's sync runs in the request; when part of it fails, the
-  # repository is handed to Repo::SyncBranchProtectionJob (which repeats
+  # repository is handed to Repos::SyncBranchProtectionJob (which repeats
   # BranchProtectionPolicy.sync_repository) instead of staying stale until
   # the next policy change
   def test_a_failed_sync_hands_the_repository_to_the_sync_job
@@ -120,7 +120,7 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
     post "#{base}/branch_protection", params: { branch_protection_policy: policy_params(prefix) }
     policy = repo.branch_protection_policies.find_by!(name: "itest #{prefix}")
 
-    handed = capture_enqueues(Repo::SyncBranchProtectionJob)
+    handed = capture_enqueues(Repos::SyncBranchProtectionJob)
     stub_singleton_method(BranchProtectionPolicy, :sync_open_pull_requests) { |_repo| raise IOError, 'sync down' }
     patch "#{base}/branch_protection/#{policy.id}/state", params: { state: 'disabled' }
 
@@ -130,13 +130,13 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
     assert_equal [ [ repo.id ] ], handed
   ensure
     restore_singleton_method(BranchProtectionPolicy, :sync_open_pull_requests)
-    restore_singleton_method(Repo::SyncBranchProtectionJob, :perform_later)
+    restore_singleton_method(Repos::SyncBranchProtectionJob, :perform_later)
   end
 
   def test_the_sync_job_repeats_the_repository_sync
     synced = []
     stub_singleton_method(BranchProtectionPolicy, :sync_repository) { |repo| synced << repo.id }
-    Repo::SyncBranchProtectionJob.perform_now(repo.id)
+    Repos::SyncBranchProtectionJob.perform_now(repo.id)
     assert_equal [ repo.id ], synced
   ensure
     restore_singleton_method(BranchProtectionPolicy, :sync_repository)

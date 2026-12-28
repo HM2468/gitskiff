@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class PullRequest::UpdateJob < ApplicationJob
+class PullRequests::UpdateJob < ApplicationJob
   queue_as :update_pull_requests
   sidekiq_options retry: 3
 
