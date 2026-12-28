@@ -1,0 +1,96 @@
+<%# app/views/repos/settings/basic.html.erb %>
+<% content_for :title, t('repos.settings.basic.title') %>
+<% content_for :full_width_main, "1" %>
+
+
+<div class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
+  <div class="w-full">
+
+    <%# Main content %>
+    <main class="flex-1 min-w-0">
+      <h2 class="page-title mb-6 pb-4 border-b border-gray-200">
+        <%= t('repos.settings.basic.title') %>
+      </h2>
+
+      <%= form_with model: @repo,
+                    url: repo_settings_update_basic_path(params[:namespace], params[:repo_path]),
+                    method: :patch,
+                    html: { class: 'max-w-3xl' } do |f| %>
+
+        <%# Repository name %>
+        <div class="mb-5">
+          <label class="form-label" for="repo_name">
+            <%= t('repos.settings.basic.name') %> <span class="text-red-500">*</span>
+          </label>
+          <%= f.text_field :name,
+                id: 'repo_name',
+                class: "form-input form-input-borderless #{@repo.errors[:name].any? ? 'form-input-error' : ''}",
+                required: true,
+                autocomplete: 'off' %>
+          <% if @repo.errors[:name].any? %>
+            <p class="form-error-msg"><%= @repo.errors[:name].first %></p>
+          <% end %>
+        </div>
+
+        <%# Path (read-only display + editable slug) %>
+        <div class="mb-5">
+          <label class="form-label" for="repo_path">
+            <%= t('repos.settings.basic.path') %> <span class="text-red-500">*</span>
+          </label>
+          <p class="form-hint -mt-1 mb-1.5"><%= t('repos.settings.basic.path_hint') %></p>
+          <div class="form-input-borderless flex h-(--control-height) items-stretch overflow-hidden rounded-md">
+            <span class="inline-flex min-w-0 max-w-1/2 items-center border-e border-(--app-panel-border) px-3 text-sm text-gray-500 select-none">
+              <% path_prefix = "#{request.host}/#{@repo.namespace.path}/" %>
+              <span class="truncate" title="<%= path_prefix %>">
+                <%= path_prefix %>
+              </span>
+            </span>
+            <%= f.text_field :path,
+                  id: 'repo_path',
+                  class: 'min-w-0 flex-1 bg-transparent px-3 text-sm text-gray-900 outline-none',
+                  required: true,
+                  autocomplete: 'off' %>
+          </div>
+          <% if @repo.errors[:path].any? %>
+            <p class="form-error-msg"><%= @repo.errors[:path].first %></p>
+          <% end %>
+        </div>
+
+        <%# Description %>
+        <div class="mb-5">
+          <label class="form-label" for="repo_description">
+            <%= t('repos.settings.basic.description') %>
+          </label>
+          <%= f.text_area :description,
+                id: 'repo_description',
+                rows: 4,
+                maxlength: 350,
+                placeholder: t('repos.settings.basic.description_placeholder'),
+                class: 'form-textarea form-input-borderless' %>
+        </div>
+
+        <%# Default branch %>
+        <div class="mb-5">
+          <label class="form-label">
+            <%= t('repos.settings.basic.default_branch') %>
+          </label>
+          <%= render 'shared/ref_selector',
+                branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+                tags_url:       '',
+                tags_enabled:   false,
+                current_ref:    @repo.default_branch.presence || 'main',
+                default_branch: @repo.default_branch,
+                input_name:     'repo[default_branch]',
+                trigger_class:  'form-input form-input-borderless flex w-full items-center gap-1.5 text-sm text-gray-800' %>
+        </div>
+
+        <%# Submit %>
+        <div class="flex items-center gap-3">
+          <%= ui_button t('common.save'), variant: :primary, type: :submit %>
+        </div>
+
+      <% end %>
+    </main>
+
+  </div>
+</div>

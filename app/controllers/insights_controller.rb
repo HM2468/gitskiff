@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Repo Insights: one page per topic, switched via the insights flyout menu.
-class InsightsController < RepoResourceController
+class InsightsController < Repos::BaseController
   before_action :load_service
   before_action :authorize_admin_repo!, only: :recount_size
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class ReposController < RepoResourceController
+class ReposController < Repos::BaseController
   NEW_ACTIONS = [ :new, :create, :check_path ].freeze
 
   skip_before_action :load_repo,            only: NEW_ACTIONS

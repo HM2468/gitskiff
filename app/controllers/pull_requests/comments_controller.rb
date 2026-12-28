@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module PullRequests
-  class CommentsController < RepoResourceController
+  class CommentsController < Repos::BaseController
     include CommentsHelper, DiffJsonHelper
 
     before_action :set_comment, only: %i[update destroy]
@@ -24,13 +24,13 @@ module PullRequests
           # back the whole thread wrapper (header, code context, reply box,
           # resolve button) ready to drop in next to the diff row.
           response[:thread_html] = render_to_string(
-            partial: 'repo_pull_requests/diff_thread',
+            partial: 'repos/pull_requests/diff_thread',
             formats: [:html],
             locals: { item: response[:diff_position] }
           )
         else
           response[:note_html] = render_to_string(
-            partial: 'repo_pull_requests/thread_note',
+            partial: 'repos/pull_requests/thread_note',
             formats: [:html],
             locals: { note: response }
           )

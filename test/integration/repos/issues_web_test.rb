@@ -2,7 +2,7 @@
 
 require_relative '../../test_helper'
 
-# The repository ticket tab (RepoIssuesController). A personal repository owns
+# The repository ticket tab (Repos::IssuesController). A personal repository owns
 # its issues: list, new / create, show, update, assignee and collaborators,
 # delete, discussions. alice owns the repo, bob reads it, carol writes to it;
 # outsider has no access. A team repository's tab (/tickets) only lists the

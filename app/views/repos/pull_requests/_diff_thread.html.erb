@@ -1,0 +1,60 @@
+<%# locals: item (diff_position item from ConversationService)
+    Hidden by default; pr_review_controller relocates it under the matching
+    diff row on the Files changed tab. %>
+<% ns, rp = params[:namespace], params[:repo_path] %>
+<% can_resolve = item[:can_resolve] %>
+<% notes = Array(item[:comment]) %>
+<% root_note_id = notes.first&.dig(:id) || item[:diff_position_id] %>
+<div class="pr-review-thread border border-(--app-panel-border) rounded-lg overflow-hidden my-2 list-surface"
+     data-pr-note-thread
+     data-file-path="<%= item.dig(:position, :new_path) %>"
+     data-old-path="<%= item.dig(:position, :old_path) %>"
+     data-new-line="<%= item.dig(:position, :new_line) %>"
+     data-old-line="<%= item.dig(:position, :old_line) %>"
+     data-controller="pr-resolve-thread"
+     data-pr-resolve-thread-failed-message-value="<%= t('common.errors.action_failed') %>"
+     data-pr-resolve-thread-resolved-value="<%= item[:resolved_state] ? 'true' : 'false' %>"
+     data-pr-resolve-thread-resolve-url-value="<%= repo_resolve_diff_position_path(ns, rp, id: item[:diff_position_id]) %>"
+     data-pr-resolve-thread-unresolve-url-value="<%= repo_unresolve_diff_position_path(ns, rp, id: item[:diff_position_id]) %>"
+     data-pr-resolve-thread-resolved-by-template-value="<%= t('repos.pull_requests.show.resolved_by', name: '%{name}') %>">
+
+  <div class="flex items-center gap-2 px-3 py-1.5 list-header border-b border-(--app-list-divider) text-xs">
+    <button type="button" data-action="click->pr-resolve-thread#toggleCollapse" class="flex-shrink-0">
+      <span data-pr-resolve-thread-target="collapseIcon" class="inline-block transition-transform"><%= remix_icon(:chevron_down, extra_class: 'text-sm') %></span>
+    </button>
+    <span class="<%= 'hidden' unless item[:resolved_state] %> flex items-center gap-1 text-green-700 font-medium"
+          data-pr-resolve-thread-target="resolvedBadge">
+      <%= remix_icon(:check, extra_class: 'text-sm') %>
+      <% resolver_name = item.dig(:resolved_user, :name) %>
+      <span data-pr-resolve-thread-target="resolvedByText">
+        <%= resolver_name.present? ? t('repos.pull_requests.show.resolved_by', name: resolver_name) : t('repos.pull_requests.show.resolved') %>
+      </span>
+    </span>
+  </div>
+
+  <div data-pr-resolve-thread-target="collapsible">
+    <% notes.each do |note| %>
+      <%= render 'repos/pull_requests/thread_note', note: %>
+    <% end %>
+
+    <% if logged_in? %>
+      <%= render 'repos/pull_requests/thread_reply_form', reply_to_id: root_note_id %>
+    <% end %>
+
+    <% if can_resolve %>
+      <div class="border-t border-(--app-list-divider) px-3 py-2 flex items-center gap-3">
+        <button type="button"
+                class="btn btn-sm btn-secondary <%= 'hidden' if item[:resolved_state] %>"
+                data-pr-resolve-thread-target="resolveBtn"
+                data-action="click->pr-resolve-thread#resolve">
+          <%= t('repos.pull_requests.show.resolve') %>
+        </button>
+        <button type="button" class="btn btn-sm btn-secondary <%= 'hidden' unless item[:resolved_state] %>"
+                data-pr-resolve-thread-target="unresolveBtn"
+                data-action="click->pr-resolve-thread#unresolve">
+          <%= t('repos.pull_requests.show.unresolve') %>
+        </button>
+      </div>
+    <% end %>
+  </div>
+</div>

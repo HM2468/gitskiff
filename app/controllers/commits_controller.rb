@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class CommitsController < RepoResourceController
+class CommitsController < Repos::BaseController
   # GET /:namespace/:repo_path/commit/:sha
   def show
     @commit = @repo.repository.commit(params[:sha])

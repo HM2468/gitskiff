@@ -79,7 +79,7 @@ Dispatch by `fields.value_type`:
 | `cf_story_point` | number | ✓ | | ✓ | | | |
 | `cf_branch` | text | | ✓ | | | | ✓ |
 
-`repo_issue` is reserved for personal-repository issues (`RepoIssuesController`, `team_id` 0, always with a `repo_id`); a team never uses it — it is hidden from the team new-ticket form and excluded from `TicketType.for_team`.
+`repo_issue` is reserved for personal-repository issues (`Repos::IssuesController`, `team_id` 0, always with a `repo_id`); a team never uses it — it is hidden from the team new-ticket form and excluded from `TicketType.for_team`.
 
 Behavior-driven system fields only (deadline drives the overdue scope and
 schedule inheritance; started/finished/plan_started drive stats and export;
@@ -321,7 +321,7 @@ What a ticket **is** comes from `team_id`, never from `repo_id`
 | Kind | Owner | `repo_id` | Where it is set |
 |---|---|---|---|
 | Team ticket (`team_id > 0`, any team type) | the team | a repository of its team, or `0` — a binding only | The **Repository** dropdown of the new-ticket form (preselected from a team repository's Tickets tab, `?repo_id=`) and of the ticket detail page (`shared/_repo_select_list`; `Teams::TicketsController#update_repo`, `PUT /:team/tickets/:id/repo` → `Tickets::UpdateService` with `ticket.repo_id`); `POST /api/v2/…/repos/…/issues` on a team repository. The API v2 team ticket update does not expose it |
-| Personal-repository issue (`team_id` 0, `repo_issue` type) | the repository | the repository, always | `RepoIssuesController` / `POST …/issues` on a personal repository — required |
+| Personal-repository issue (`team_id` 0, `repo_issue` type) | the repository | the repository, always | `Repos::IssuesController` / `POST …/issues` on a personal repository — required |
 
 Binding or unbinding a team ticket changes nothing but the binding: its page
 (the team ticket page), its number, its place in the ticket tree and the team

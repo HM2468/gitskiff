@@ -22,7 +22,7 @@ or a filter row mounting the controller by hand — is on the in-place tier.
 There is no per-page override: a page cannot pick its own delay. A search too
 costly to run while typing takes `manual: true` instead and has no delay at all:
 it is sent on Enter and on clearing only (repository code search,
-`repo_code_search/show`).
+`repos/code_search/show`).
 
 ### Where each tier is used
 

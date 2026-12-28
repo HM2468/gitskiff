@@ -3,7 +3,7 @@
 # Team Settings → CI/CD: the team's CI servers (base URL, signing secret,
 # optional bearer token) that receive trigger webhooks. Which repository
 # runs which job is set per repository, in its settings
-# (RepoCicdSettingsController); the edit page only lists them.
+# (Repos::CicdSettingsController); the edit page only lists them.
 class Teams::CicdController < ApplicationController
   include TeamScoped
   before_action :authorize_configuration!

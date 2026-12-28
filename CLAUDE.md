@@ -33,6 +33,8 @@ Git hosting platform, independently developed by its author, providing repositor
 app/
   controllers/      # Rails controllers
     api/v2/         # REST API v2 controllers
+    teams/          # Team pages (views in views/teams/<controller>/)
+    repos/          # Repository pages; Repos::BaseController loads the repository (views in views/repos/<controller>/)
     admin/          # Admin-panel controllers
     profiles/       # User profile controllers
   models/           # ActiveRecord models
@@ -446,7 +448,7 @@ Explanations users read to understand the product — which role allows what, ho
 - **A page that restates a developer document** in `docs/` (named in that document's header note) changes together with it: a rule change updates both.
 - **Article pages** are data only — `title`, `intro`, `sections` of blocks (`p`, `ul`, `table`, `code`, `note`; `Manual::ARTICLE_BLOCKS`), rendered by `manual/_article`; both locales keep the same shape (`test/integration/manual_test.rb`).
 - **Every link to the manual opens in a new tab**: use `manual_link_to(doc)` (`ManualHelper`: manual icon, the page title, `target="_blank"`) wherever a settings page or form explains itself; a button-styled link keeps `target: '_blank', rel: 'noopener'`.
-- **A page that depends on where the user came from** (a repository's kind, the viewer's role) takes it as query parameters, and the place it is linked from passes them (`RepoSettingsController#roles` → `manual/repo_roles?repo=&role=`).
+- **A page that depends on where the user came from** (a repository's kind, the viewer's role) takes it as query parameters, and the place it is linked from passes them (`Repos::SettingsController#roles` → `manual/repo_roles?repo=&role=`).
 
 ### 19. Search boxes — one controller, the same behavior everywhere
 

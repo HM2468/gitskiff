@@ -31,13 +31,13 @@ module ReposHelper
   end
 
   def current_repo_nav_tab
-    case controller_name
+    case controller_path
     when *%w[repos trees blobs branches commits tags diffs releases lfs_files] then :code
-    when 'repo_issues' then :issues
-    when 'pull_requests', 'repo_pull_requests' then :pull_requests
+    when 'repos/issues' then :issues
+    when 'pull_requests', 'repos/pull_requests' then :pull_requests
     when 'insights' then :insights
-    when 'repo_cicd' then :cicd
-    when 'repo_settings', 'repo_cicd_settings' then :settings
+    when 'repos/cicd' then :cicd
+    when 'repos/settings', 'repos/cicd_settings' then :settings
     end
   end
 
@@ -74,7 +74,7 @@ module ReposHelper
              when :readonly_files then action_name == 'readonly_files'
              when :deploy_keys   then action_name == 'deploy_keys'
              when :web_hooks     then %w[web_hooks web_hook web_hook_deliveries].include?(action_name)
-             when :cicd          then controller_name == 'repo_cicd_settings'
+             when :cicd          then controller_path == 'repos/cicd_settings'
              end
     vertical_tab_class('repo-settings-nav-item', selected: active)
   end

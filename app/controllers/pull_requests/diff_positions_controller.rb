@@ -4,7 +4,7 @@ module PullRequests
   # Resolve/unresolve a diff-position comment thread. Anyone who can modify
   # the pull request (author, reviewer, or repo admin) may toggle this —
   # mirrors GitHub's "Resolve conversation" permission model.
-  class DiffPositionsController < RepoResourceController
+  class DiffPositionsController < Repos::BaseController
     before_action :set_diff_position
     before_action :authorize_modify!
 

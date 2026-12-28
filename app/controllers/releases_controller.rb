@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class ReleasesController < RepoResourceController
+class ReleasesController < Repos::BaseController
   before_action :require_write_access, only: [ :new, :create, :edit, :update, :destroy ]
   before_action :load_release, only: [ :show, :edit, :update, :destroy ]
   before_action :authorize_release_update!, only: [ :edit, :update, :destroy ]

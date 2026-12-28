@@ -188,7 +188,7 @@ Always verify against the **raw** request body, not a re-serialized JSON object.
 | Sending | `app/services/dispatcher/channels/webhook.rb`, `app/services/dispatcher/http_delivery.rb`, `app/jobs/dispatcher/delivery_job.rb` |
 | Model | `app/models/web_hook.rb` (auth, reserved headers, auto-disable) |
 | Test / redeliver | `app/services/event_bus/webhook_test_service.rb`, `app/services/event_bus/webhook_redeliver_service.rb` |
-| UI | `RepoSettingsController#web_hooks` / `web_hook_deliveries` / `test_web_hook` / `redeliver_web_hook`, `app/views/repo_settings/web_hook*.html.erb`, `_web_hook_*` partials |
+| UI | `Repos::SettingsController#web_hooks` / `web_hook_deliveries` / `test_web_hook` / `redeliver_web_hook`, `app/views/repos/settings/web_hook*.html.erb`, `_web_hook_*` partials |
 | Tests | `test/serializers/webhooks/v1/payload_test.rb` |
 
 Changing the body: the internal payload (`app/services/event_bus/serializers/**`) may change freely; the v1 body only changes through `app/serializers/webhooks/v1/`, together with this document and the payload test.

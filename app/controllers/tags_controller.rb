@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class TagsController < RepoResourceController
+class TagsController < Repos::BaseController
   before_action :require_write_access, only: [ :create, :destroy, :update_message ]
 
   # GET /:namespace/:repo_path/tags

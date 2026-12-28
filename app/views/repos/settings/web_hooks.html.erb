@@ -1,0 +1,15 @@
+<%# app/views/repos/settings/web_hooks.html.erb %>
+<% content_for :title, t('repos.settings.web_hooks.title') %>
+<% content_for :full_width_main, "1" %>
+
+<div class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
+  <div class="w-full">
+
+    <main class="flex-1 min-w-0">
+      <%= render 'web_hooks/manage', title: t('repos.settings.web_hooks.title'),
+                                     empty_description: t('repos.settings.web_hooks.description'),
+                                     notice: (t('repos.settings.web_hooks.notice') if @repo.team) %>
+    </main>
+  </div>
+</div>
+

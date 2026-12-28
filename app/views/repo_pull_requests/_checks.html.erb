@@ -1,4 +1,0 @@
-<%# Checks tab of the PR page. The panel is a frame that reloads itself on a
-    cicd_refresh broadcast (Cicd::RunTransitions.broadcast). %>
-<%= render 'repo_pull_requests/checks_panel', checks: @cicd_checks, pull_request: @pull_request,
-      can_rerun: @cicd_can_rerun, notice: nil %>

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class BlamesController < RepoResourceController
+class BlamesController < Repos::BaseController
   # GET /:namespace/:repo_path/blame?ref=&path=
   def show
     result = Repos::BlameService.new(@repo, current_user, ref: params[:ref], path: params[:path], highlight: true).call

@@ -2,10 +2,10 @@
 
 # The repository's LFS objects: a read-only code page next to the commits,
 # branches, tags and releases pages, open to everyone who can read the
-# repository (RepoResourceController#load_repo) — the list and the download
+# repository (Repos::BaseController#load_repo) — the list and the download
 # show what a clone hands out anyway. Pushing LFS objects takes Repo
 # Developer (RepoPolicy#push_code!).
-class LfsFilesController < RepoResourceController
+class LfsFilesController < Repos::BaseController
   # GET /:namespace/:repo_path/lfs_files
   def index
     @page = page_param

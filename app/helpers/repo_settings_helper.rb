@@ -4,7 +4,7 @@ module RepoSettingsHelper
   # YAML 1.1 reads bare yes / no keys as booleans, so the keys are spelled out
   CELL_LABEL_KEYS = { yes: :allowed, no: :not_allowed }.freeze
 
-  # One cell of the repository roles matrix (repo_settings/roles): a check
+  # One cell of the repository roles matrix (repos/settings/roles): a check
   # for :yes, a dash for :no, a pill for a conditional value (RepoRoleMatrix)
   # whose legend sentence is its tooltip. Screen readers get the value's name.
   def repo_role_matrix_cell(value)

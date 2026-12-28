@@ -1,0 +1,327 @@
+<% content_for :title, "!#{@pull_request.iid} #{@pull_request.title} · #{@repo.name_with_namespace}" %>
+<% content_for :full_width_main, "1" %>
+
+<% ns, rp = params[:namespace], params[:repo_path] %>
+<% pr_url = repo_pull_request_path(ns, rp, iid: @pull_request.iid) %>
+
+<div
+     <% if @can_edit %>
+     data-controller="ticket-edit"
+     data-ticket-edit-save-failed-message-value="<%= t('common.errors.save_changes_failed') %>"
+     data-ticket-edit-url-value="<%= repo_update_pull_request_path(ns, rp, iid: @pull_request.iid) %>"
+     data-ticket-edit-param-value="pull_request"
+     data-ticket-edit-method-value="patch"
+     data-ticket-edit-description-field-value="body"
+     <% end %>>
+
+  <%# GitHub-style layout: everything is centered on the conversation/commits
+      tabs; on the files tab the header + panel expand to the full width
+      (prTabSwitch toggles #pr-page-head classes). %>
+  <div id="pr-page-head" class="gs-surface-bar gs-page-container !py-0 sticky top-0 z-30 border-b border-(--app-list-divider)">
+
+  <%# ===== Header: title + state + branches ===== %>
+  <div class="pt-3 pb-3">
+    <div class="flex items-start gap-6">
+      <div class="min-w-0 flex-1">
+        <%= render 'shared/document_title', title: @pull_request.title, editable: @can_edit, input_name: 'pull_request[title]',
+              placeholder: t('repos.pull_requests.new.title_placeholder'),
+              suffix: tag.span("!#{@pull_request.iid}", class: 'ml-1 font-normal text-gray-400') %>
+      </div>
+      <%# Spacer as wide as the sidebar, hidden below lg like it %>
+      <div class="hidden lg:block w-64 flex-shrink-0" aria-hidden="true"></div>
+    </div>
+
+    <div class="flex items-center gap-3 mt-2 flex-wrap">
+      <%= render 'repos/pull_requests/state_badge', pull_request: @pull_request %>
+
+      <span class="text-sm text-gray-500">
+        <%= t('repos.pull_requests.show.opened_by_html',
+              user: tag.span(@pull_request.author&.name, class: 'font-medium text-gray-700'),
+              time: local_time_tag(@pull_request.created_at, format: :relative)) %>
+      </span>
+
+      <span class="inline-flex items-center gap-1 text-sm text-gray-600">
+        <span class="font-mono text-xs bg-blue-50 text-(--color-primary) rounded px-1.5 py-0.5"><%= @pull_request.source_branch %></span>
+        <span class="text-gray-400">→</span>
+        <span class="font-mono text-xs bg-blue-50 text-(--color-primary) rounded px-1.5 py-0.5"><%= @pull_request.target_branch %></span>
+      </span>
+
+      <% if (reverted = @pull_request.reverted_pull_request) %>
+        <%= link_to t('repos.pull_requests.show.reverts', iid: reverted.iid),
+              repo_pull_request_path(params[:namespace], params[:repo_path], iid: reverted.iid),
+              class: 'text-sm text-(--color-primary) hover:underline' %>
+      <% end %>
+
+      <% @pull_request.labels.each do |label| %>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
+              style="background-color: #<%= label.color %>"><%= label.name %></span>
+      <% end %>
+
+      <% if @can_review %>
+        <span class="ml-auto">
+          <%= render 'repos/pull_requests/review_submit_dialog', pull_request: @pull_request, head_sha: @review_head_sha %>
+        </span>
+      <% end %>
+    </div>
+  </div>
+
+  <%# ===== Tabs: conversation / commits / files ===== %>
+  <div class="flex items-center gap-1 mb-3 border-b border-(--app-panel-border)">
+    <% tab_base = 'pr-tab-btn flex items-center gap-1.5 px-3 py-2 text-sm border-b-2 -mb-px transition-colors' %>
+    <button onclick="prTabSwitch('conversation')" id="pr-tab-conversation"
+            class="<%= tab_base %> tab-active">
+      <%= remix_icon(:comment, extra_class: 'text-base') %>
+      <%= t('repos.pull_requests.show.tabs.conversation') %>
+      <span class="text-xs bg-gray-100 rounded-full px-1.5" id="pr-conversation-count"><%= @pull_request.comment_count %></span>
+    </button>
+    <button onclick="prTabSwitch('commits')" id="pr-tab-commits"
+            class="<%= tab_base %> tab-inactive">
+      <%= remix_icon(:commit, extra_class: 'text-base') %>
+      <%= t('repos.pull_requests.show.tabs.commits') %>
+      <span class="text-xs bg-gray-100 rounded-full px-1.5"><%= @total_commits %></span>
+    </button>
+    <button onclick="prTabSwitch('files')" id="pr-tab-files"
+            class="<%= tab_base %> tab-inactive">
+      <%= remix_icon(:file_diff, extra_class: 'text-base') %>
+      <%= t('repos.pull_requests.show.tabs.files') %>
+      <span class="text-xs bg-gray-100 rounded-full px-1.5"><%= @total_diff_files %></span>
+    </button>
+    <% if @cicd_visible %>
+      <button onclick="prTabSwitch('checks')" id="pr-tab-checks"
+              class="<%= tab_base %> tab-inactive">
+        <%= remix_icon(:cicd) %>
+        <%= t('cicd.checks') %>
+      </button>
+    <% end %>
+    <span class="ml-auto text-sm pb-2">
+      <span class="diff-add-count font-medium">+<%= @total_added %></span>
+      <span class="text-gray-300">/</span>
+      <span class="diff-del-count font-medium">-<%= @total_removed %></span>
+    </span>
+  </div>
+
+  </div><%# /#pr-page-head %>
+
+  <% if @cicd_visible %>
+    <%# cicd_refresh broadcasts reload the checks panel and merge box frames %>
+    <%= turbo_stream_from @pull_request, :checks %>
+    <div id="pr-panel-checks" class="hidden gs-page-container !pt-0 !pb-8">
+      <%= render 'repos/pull_requests/checks' %>
+    </div>
+  <% end %>
+
+  <%# ===== Conversation panel (centered) ===== %>
+  <div id="pr-panel-conversation" class="gs-page-container !pt-0 !pb-8">
+    <div class="flex gap-6 items-start">
+      <div class="flex-1 min-w-0 space-y-5">
+
+        <%# Description %>
+        <div class="flex items-start gap-3">
+          <%= render 'shared/avatar', subject: @pull_request.author, size: :sm, link: false %>
+          <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg overflow-hidden list-surface">
+            <% if @can_edit %>
+              <div data-ticket-edit-target="descriptionView">
+                <%= render 'shared/markdown_edit_bar', data: { action: 'click->ticket-edit#editDescription' } %>
+                <div class="px-4 py-3 min-h-[3rem]">
+                  <% if @pull_request.body.present? %>
+                    <div class="prose prose-sm max-w-none text-sm">
+                      <%= markup_s(@pull_request.body, pipeline: :markdown).html_safe %>
+                    </div>
+                  <% else %>
+                    <p class="text-sm text-gray-400"><%= t('repos.pull_requests.show.no_description') %></p>
+                  <% end %>
+                </div>
+              </div>
+              <div data-ticket-edit-target="descriptionEdit" class="hidden px-4 py-3">
+                <%= render 'shared/markdown_editor',
+                           content: @pull_request.body.to_s,
+                           input_name: 'pull_request[body]' %>
+                <div class="flex justify-start gap-2 mt-3">
+                  <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :button,
+                        data: { action: 'ticket-edit#saveDescription' } %>
+                  <%= ui_button t('common.cancel'), variant: :secondary, size: :sm, type: :button,
+                        data: { action: 'ticket-edit#cancelDescription' } %>
+                </div>
+              </div>
+            <% else %>
+              <div class="px-4 py-3">
+                <% if @pull_request.body.present? %>
+                  <div class="prose prose-sm max-w-none text-sm">
+                    <%= markup_s(@pull_request.body, pipeline: :markdown).html_safe %>
+                  </div>
+                <% else %>
+                  <p class="text-sm text-gray-400"><%= t('repos.pull_requests.show.no_description') %></p>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <%# Timeline %>
+        <%= render 'repos/pull_requests/conversation',
+              items: @conversation_items, older_count: @conversation_older_count,
+              before_id: @conversation_before_id, pull_request: @pull_request %>
+
+        <%# Merge box %>
+        <div class="ml-9">
+          <%= render 'repos/pull_requests/merge_box_frame', pull_request: @pull_request %>
+        </div>
+
+        <%# Comment form %>
+        <% if logged_in? %>
+          <div class="flex items-start gap-3 pt-2 border-t border-(--app-panel-border)"
+               data-controller="pr-comment"
+               data-pr-comment-post-failed-message-value="<%= t('common.errors.comment_post_failed') %>"
+               data-pr-comment-url-value="<%= repo_comments_path(ns, rp) %>"
+               data-pr-comment-target-id-value="<%= @pull_request.id %>">
+            <%= render 'shared/avatar', subject: current_user, size: :sm, link: false %>
+            <div class="flex-1 min-w-0" data-action="input->pr-comment#refreshSubmitState">
+              <%= render 'shared/markdown_editor', content: '', input_name: 'comment[body]', min_height: '160px',
+                                                   mention_url: pull_request_mention_url %>
+              <div class="flex justify-end mt-3">
+                <%= ui_button t('repos.pull_requests.show.comment_submit'), variant: :primary, size: :md, type: :button,
+                      disabled: true,
+                      data: { action: 'pr-comment#submit', pr_comment_target: 'submit' } %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+      </div>
+
+      <%# Sidebar %>
+      <aside class="w-64 flex-shrink-0 space-y-5 text-sm hidden lg:block"
+             <% if @can_edit %>
+             data-controller="pr-sidebar"
+             data-pr-sidebar-url-value="<%= repo_update_pull_request_path(ns, rp, iid: @pull_request.iid) %>"
+             <% end %>>
+        <%# Reviewers / labels: each section is one partial so a picker change
+            can replace it alone (the Turbo Stream reply of #update) %>
+        <%= render 'repos/pull_requests/sidebar_reviewers' %>
+        <% if @repo.team_scoped? %>
+          <%= render 'repos/pull_requests/sidebar_labels' %>
+        <% end %>
+
+        <%# Tickets linked to this PR (ticket_links, PR side) %>
+        <%= render 'repos/pull_requests/linked_tickets' %>
+
+      </aside>
+    </div>
+  </div>
+
+  <%# ===== Commits panel (centered) ===== %>
+  <div id="pr-panel-commits" class="hidden gs-page-container !pt-0 !pb-8">
+    <%# Paged like the first page the controller rendered (PAGE_SIZE_ML), so
+        "Load more" continues exactly where the list ends %>
+    <% commits_url = repo_compare_commits_path(ns, rp, from: @pull_request.target_branch, to: @pull_request.source_branch, per_page: ApplicationController::PAGE_SIZE_ML) %>
+    <div class="border border-(--app-panel-border) rounded-lg overflow-hidden list-surface"
+         data-controller="compare-loader"
+         data-compare-loader-url-value="<%= commits_url %>"
+         data-compare-loader-has-more-value="<%= @more_commits %>"
+         data-compare-loader-container-value="#pr-commits-list">
+      <% if @commits.any? %>
+        <div id="pr-commits-list" class="list-dividers">
+          <%= render 'diffs/compare_commits_page',
+                     commits: @commits,
+                     commit_users_by_email: @commit_users_by_email,
+                     owner: ns, repo_path: rp %>
+        </div>
+        <% if @more_commits %>
+          <%= render 'shared/load_more',
+                     text: t('common.load_more'),
+                     extra_class: 'px-3 py-3',
+                     data: { compare_loader_target: 'button', action: 'click->compare-loader#load' } %>
+        <% end %>
+      <% else %>
+        <p class="px-3 py-6 text-sm text-gray-400 text-center"><%= t('repos.commits.no_commits') %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <%# ===== Files panel — shared diff browser (file tree + diffs) with review ===== %>
+  <div id="pr-panel-files" class="hidden px-6"
+       <% if logged_in? %>
+       data-controller="pr-review"
+       data-pr-review-post-failed-message-value="<%= t('common.errors.comment_post_failed') %>"
+       data-pr-review-url-value="<%= repo_comments_path(ns, rp) %>"
+       data-pr-review-target-id-value="<%= @pull_request.id %>"
+       data-pr-review-base-sha-value="<%= @pull_request.diff_refs.base_sha %>"
+       data-pr-review-start-sha-value="<%= @pull_request.diff_refs.start_sha %>"
+       data-pr-review-head-sha-value="<%= @pull_request.diff_refs.head_sha %>"
+       data-pr-review-placeholder-value="<%= t('repos.pull_requests.show.review.placeholder') %>"
+       data-pr-review-submit-label-value="<%= t('repos.pull_requests.show.review.submit') %>"
+       data-pr-review-cancel-label-value="<%= t('common.cancel') %>"
+       data-pr-review-mention-url-value="<%= pull_request_mention_url %>"
+       <% end %>>
+    <%# Existing line-comment threads; JS moves each under its diff row %>
+    <% diff_threads = Array(@conversation_items).select { |i| i[:item_kind] == 'diff_position' } %>
+    <% Array(@conversation_items).each do |i| %>
+      <% Array(i[:comment]).each do |c| %>
+        <% diff_threads << c if c.is_a?(Hash) && c[:item_kind] == 'diff_position' %>
+      <% end %>
+    <% end %>
+    <% if diff_threads.any? %>
+      <div class="hidden" data-pr-review-threads>
+        <% diff_threads.each do |thread| %>
+          <%= render 'repos/pull_requests/diff_thread', item: thread %>
+        <% end %>
+      </div>
+    <% end %>
+    <% if @diff_directory_failed %>
+      <%= render 'shared/warning_banner', message: t('repos.pull_requests.show.diff_directory_failed') %>
+    <% elsif @all_diff_files.any? %>
+      <%= render 'shared/diffs/browser',
+            owner: ns, repo_path: rp,
+            from: @pull_request.diff_refs.base_sha, to: @pull_request.diff_refs.head_sha,
+            diff_view: @diff_view,
+            commits: @commits,
+            commit_users_by_email: @commit_users_by_email,
+            total_commits: @total_commits,
+            more_commits: @more_commits,
+            commits_url: repo_compare_commits_path(ns, rp, from: @pull_request.target_branch, to: @pull_request.source_branch),
+            diff_files: [],
+            all_diff_files: @all_diff_files,
+            total_diff_files: @total_diff_files,
+            more_diffs: true,
+            lazy_diffs: true,
+            diffs_url: repo_pull_diff_preview_path(ns, rp, from: @pull_request.diff_refs.base_sha, to: @pull_request.diff_refs.head_sha, view: @diff_view),
+            show_commits: false,
+            sidebar_width_class: 'w-100 max-w-2/5',
+            sidebar_storage_key: 'gitskiff:pr-diff-file-tree-width',
+            hash_tab: false,
+            show_back: false,
+            review: logged_in? %>
+    <% else %>
+      <%= render 'shared/empty_state',
+                 icon: :compare,
+                 title: t('repos.compare.no_changes'),
+                 description: t('repos.compare.no_changes_desc') %>
+    <% end %>
+  </div>
+
+</div>
+
+<script>
+  function prTabSwitch(tab) {
+    if (!document.getElementById(`pr-panel-${tab}`)) return
+    const tabs = ['conversation', 'commits', 'files', 'checks']
+    tabs.forEach(key => {
+      document.getElementById(`pr-panel-${key}`)?.classList.toggle('hidden', key !== tab)
+      const btn = document.getElementById(`pr-tab-${key}`)
+      if (!btn) return
+      btn.classList.toggle('tab-active', key === tab)
+      btn.classList.toggle('tab-inactive', key !== tab)
+    })
+    // Header follows the active tab: full width on files, centered elsewhere
+    const head = document.getElementById('pr-page-head')
+    if (head) {
+      head.classList.toggle('gs-page-container', tab !== 'files')
+      head.classList.toggle('px-6', tab === 'files')
+    }
+  }
+
+  {
+    const hashTab = new URLSearchParams(window.location.hash.replace('#', '?')).get('tab')
+    if (hashTab === 'commits' || hashTab === 'files' || hashTab === 'checks') prTabSwitch(hashTab)
+  }
+</script>

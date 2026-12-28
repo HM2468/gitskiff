@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class TreesController < RepoResourceController
+class TreesController < Repos::BaseController
   before_action :set_ref_and_path, only: [ :show, :tree ]
 
   # GET /:namespace/:repo_path

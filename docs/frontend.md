@@ -28,7 +28,7 @@ document describes how the frontend is put together; it does not repeat them.
 | Layout | Used by | Structure |
 |--------|---------|-----------|
 | `application` | default: dashboards, team / user pages, inbox | header; namespace shell (icon rail + content, with the rail's flyout menu) when the URL is inside a namespace, otherwise a centered `<main>` |
-| `repo` | `RepoResourceController` and its subclasses; `PullRequestsController` when scoped to a repo | header, namespace sidebar, repo header + code tabs, optional flyout menu, `<main>` |
+| `repo` | `Repos::BaseController` and its subclasses; `PullRequestsController` when scoped to a repo | header, namespace sidebar, repo header + code tabs, optional flyout menu, `<main>` |
 | `profile_settings` | profile, SSH keys, access tokens, authorized applications, notification settings | header, namespace sidebar, settings flyout menu |
 | `admin` | `Admin::BaseController` | header, admin sidebar |
 | `devise` | sign in / sign up / password, unsubscribe landing | centered card, no header |

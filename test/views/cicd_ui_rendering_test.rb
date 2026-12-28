@@ -20,13 +20,13 @@ class CicdUiRenderingTest < CicdUiTestCase
     post '/:namespace/settings/cicd/integrations', to: 'teams/cicd#create', as: :team_cicd_create
     get '/:namespace/settings/cicd/integrations/:id/edit', to: 'teams/cicd#edit', as: :team_cicd_edit
     patch '/:namespace/settings/cicd/integrations/:id', to: 'teams/cicd#update', as: :team_cicd_update
-    get '/:namespace/:repo_path/settings/cicd', to: 'repo_cicd_settings#index', as: :repo_settings_cicd
-    get '/:namespace/:repo_path/settings/cicd/bindings/new', to: 'repo_cicd_settings#new', as: :repo_settings_cicd_new_binding
-    post '/:namespace/:repo_path/settings/cicd/bindings', to: 'repo_cicd_settings#create', as: :repo_settings_cicd_bindings
-    get '/:namespace/:repo_path/settings/cicd/bindings/:id/edit', to: 'repo_cicd_settings#edit', as: :repo_settings_cicd_edit_binding
-    patch '/:namespace/:repo_path/settings/cicd/bindings/:id', to: 'repo_cicd_settings#update', as: :repo_settings_cicd_binding
-    get '/:namespace/:repo_path/cicd', to: 'repo_cicd#index', as: :repo_cicd
-    get '/:namespace/:repo_path/cicd/runs/:id', to: 'repo_cicd#show', as: :repo_cicd_run
+    get '/:namespace/:repo_path/settings/cicd', to: 'repos/cicd_settings#index', as: :repo_settings_cicd
+    get '/:namespace/:repo_path/settings/cicd/bindings/new', to: 'repos/cicd_settings#new', as: :repo_settings_cicd_new_binding
+    post '/:namespace/:repo_path/settings/cicd/bindings', to: 'repos/cicd_settings#create', as: :repo_settings_cicd_bindings
+    get '/:namespace/:repo_path/settings/cicd/bindings/:id/edit', to: 'repos/cicd_settings#edit', as: :repo_settings_cicd_edit_binding
+    patch '/:namespace/:repo_path/settings/cicd/bindings/:id', to: 'repos/cicd_settings#update', as: :repo_settings_cicd_binding
+    get '/:namespace/:repo_path/cicd', to: 'repos/cicd#index', as: :repo_cicd
+    get '/:namespace/:repo_path/cicd/runs/:id', to: 'repos/cicd#show', as: :repo_cicd_run
   end
 
   class View < ActionView::Base.with_empty_template_cache
@@ -62,7 +62,7 @@ class CicdUiRenderingTest < CicdUiTestCase
 
   def test_binding_form_retains_errors_and_never_offers_another_repository
     @binding.errors.add(:base, 'Fixture binding conflict')
-    html = render_view('repo_cicd_settings/_binding_form', integrations: [ @integration ], binding: @binding)
+    html = render_view('repos/cicd_settings/_binding_form', integrations: [ @integration ], binding: @binding)
     assert_includes html, 'Fixture binding conflict'
     assert_includes html, '/job/tests'
     assert_includes html, 'unit=Unit tests'
@@ -73,7 +73,7 @@ class CicdUiRenderingTest < CicdUiTestCase
   end
 
   def test_saved_binding_offers_the_integration_dropdown_and_shows_its_fixed_name
-    html = render_view('repo_cicd_settings/_binding_form', integrations: [ @integration ], binding: @binding)
+    html = render_view('repos/cicd_settings/_binding_form', integrations: [ @integration ], binding: @binding)
     assert_includes html, 'binding[integration_id]'
     assert_includes html, @integration.name
     assert_includes html, '>tests<'
@@ -82,7 +82,7 @@ class CicdUiRenderingTest < CicdUiTestCase
 
   def test_new_binding_offers_the_teams_integrations_by_name_only
     @integration.update!(signing_secret: 'fixture-private-token', base_url: 'http://jenkins.internal:8080')
-    html = render_view('repo_cicd_settings/_binding_form', integrations: [ @integration ],
+    html = render_view('repos/cicd_settings/_binding_form', integrations: [ @integration ],
       binding: Cicd::IntegrationRepo.new(repo: @repo, enabled: true))
     assert_includes html, 'binding[integration_id]'
     assert_includes html, 'binding[binding_key]'
@@ -96,11 +96,11 @@ class CicdUiRenderingTest < CicdUiTestCase
     bindings = Cicd::IntegrationRepo.where(id: @binding.id).includes(:integration).page(1).per(PageSizes::PAGE_SIZE_LG)
     [ :en, :'zh-CN' ].each do |locale|
       I18n.with_locale(locale) do
-        index = render_view('repo_cicd_settings/index', bindings:, has_integrations: true)
+        index = render_view('repos/cicd_settings/index', bindings:, has_integrations: true)
         assert_includes index, @binding.binding_key
         assert_includes index, 'tests/unit'
         assert_includes index, I18n.t('cicd.add_binding')
-        [ 'repo_cicd_settings/new', 'repo_cicd_settings/edit' ].each do |template|
+        [ 'repos/cicd_settings/new', 'repos/cicd_settings/edit' ].each do |template|
           binding = template.end_with?('new') ? Cicd::IntegrationRepo.new(repo: @repo, enabled: true) : @binding
           html = render_view(template, integrations: [ @integration ], binding:)
           refute_includes html, 'translation_missing'
@@ -110,7 +110,7 @@ class CicdUiRenderingTest < CicdUiTestCase
     end
   end
 
-  # The repository result pages (repo_cicd/*) use Turbo helpers this
+  # The repository result pages (repos/cicd/*) use Turbo helpers this
   # standalone view lacks; test/integration/cicd/pages_test.rb renders them
 
   def test_both_locales_render_configuration_and_empty_results

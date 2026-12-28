@@ -216,7 +216,7 @@ class EventSerializer
   end
 
   # Link shapes must mirror the routed helpers, not guess from the model:
-  #   repo_issues#show resolves params[:id] as the DB id (find_by(id:)), never
+  #   repos/issues#show resolves params[:id] as the DB id (find_by(id:)), never
   #   the string ident; the PR route segment is singular (pull/:iid, as in
   #   repo_pull_request_path); team namespace segments are Team#to_param
   #   (complete_path), so nested-team links don't 404.

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class DiffsController < RepoResourceController
+class DiffsController < Repos::BaseController
   # GET /:namespace/:repo_path/compare/*refs
   # Convention everywhere in this controller: from = base ref, to = head ref
   # (GitHub-style base...head), the same order CompareService#call takes.

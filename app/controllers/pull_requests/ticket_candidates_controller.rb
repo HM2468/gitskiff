@@ -4,7 +4,7 @@ module PullRequests
   # GET /:namespace/:repo_path/pull/ticket_candidates?q=&page= — tickets the
   # viewer may link from a pull request of this repository (the new-PR form
   # and the PR sidebar "Linked tickets" dropdown).
-  class TicketCandidatesController < RepoResourceController
+  class TicketCandidatesController < Repos::BaseController
     def index
       result = PullRequests::TicketCandidatesService.new(@repo, current_user, params).call
       render json: PullRequests::TicketCandidatesService.json(

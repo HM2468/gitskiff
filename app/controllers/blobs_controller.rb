@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class BlobsController < RepoResourceController
+class BlobsController < Repos::BaseController
   before_action :load_blob_params, except: [ :new, :create, :upload, :commit_upload ]
   before_action :require_write_access, only: [ :new, :create, :upload, :commit_upload ]
 

@@ -9,57 +9,57 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
   # Gitskiff::RepoRouteConstraint#matches? strips the suffix before querying.
   scope ':repo_path', repo_path: /[^\/]+/, constraints: Gitskiff::RepoRouteConstraint.new do
     get '/', to: 'trees#show', as: :repo
-    get 'cicd',                   to: 'repo_cicd#index',        as: :repo_cicd
-    get 'cicd/runs/:id',          to: 'repo_cicd#show',         as: :repo_cicd_run, constraints: { id: /\d+/ }
+    get 'cicd',                   to: 'repos/cicd#index',        as: :repo_cicd
+    get 'cicd/runs/:id',          to: 'repos/cicd#show',         as: :repo_cicd_run, constraints: { id: /\d+/ }
 
     scope 'settings' do
-      get    '/',             to: 'repo_settings#show',                    as: :repo_settings
-      get    'basic',         to: 'repo_settings#basic',                   as: :repo_settings_basic
-      patch  'basic',         to: 'repo_settings#update_basic',            as: :repo_settings_update_basic
-      get    'features',      to: 'repo_settings#features',                as: :repo_settings_features
-      patch  'features',      to: 'repo_settings#update_features',         as: :repo_settings_update_features
-      get    'members',       to: 'repo_settings#members',                 as: :repo_settings_members
-      get    'members/roles', to: 'repo_settings#roles',                   as: :repo_settings_roles
-      get    'member_candidates', to: 'repo_settings#member_candidates',   as: :repo_settings_member_candidates
-      post   'members',       to: 'repo_settings#create_member',           as: :repo_settings_create_member
-      delete 'members/:id',   to: 'repo_settings#destroy_member',          as: :repo_settings_destroy_member, constraints: { id: /\d+/ }
-      get    'branch_protection',          to: 'repo_settings#branch_protection',         as: :repo_settings_branch_protection
-      post   'branch_protection',          to: 'repo_settings#create_branch_protection',  as: :repo_settings_create_branch_protection
-      get    'branch_protection/:id/edit', to: 'repo_settings#edit_branch_protection',    as: :repo_settings_edit_branch_protection,    constraints: { id: /\d+/ }
-      patch  'branch_protection/:id',      to: 'repo_settings#update_branch_protection',  as: :repo_settings_update_branch_protection,  constraints: { id: /\d+/ }
-      patch  'branch_protection/:id/state', to: 'repo_settings#toggle_branch_protection_state', as: :repo_settings_toggle_branch_protection_state, constraints: { id: /\d+/ }
-      delete 'branch_protection/:id',      to: 'repo_settings#destroy_branch_protection', as: :repo_settings_destroy_branch_protection, constraints: { id: /\d+/ }
-      get    'web_hooks',              to: 'repo_settings#web_hooks',             as: :repo_settings_web_hooks
-      post   'web_hooks',              to: 'repo_settings#create_web_hook',       as: :repo_settings_create_web_hook
-      get    'web_hooks/:id',          to: 'repo_settings#web_hook',              as: :repo_settings_web_hook,          constraints: { id: /\d+/ }
-      patch  'web_hooks/:id',          to: 'repo_settings#update_web_hook',       as: :repo_settings_update_web_hook,   constraints: { id: /\d+/ }
-      delete 'web_hooks/:id',          to: 'repo_settings#destroy_web_hook',      as: :repo_settings_destroy_web_hook,  constraints: { id: /\d+/ }
-      post   'web_hooks/:id/test',     to: 'repo_settings#test_web_hook',         as: :repo_settings_test_web_hook,     constraints: { id: /\d+/ }
-      get    'web_hooks/:id/deliveries', to: 'repo_settings#web_hook_deliveries', as: :repo_settings_web_hook_deliveries, constraints: { id: /\d+/ }
-      post   'web_hooks/:id/deliveries/:delivery_id/redeliver', to: 'repo_settings#redeliver_web_hook',
+      get    '/',             to: 'repos/settings#show',                    as: :repo_settings
+      get    'basic',         to: 'repos/settings#basic',                   as: :repo_settings_basic
+      patch  'basic',         to: 'repos/settings#update_basic',            as: :repo_settings_update_basic
+      get    'features',      to: 'repos/settings#features',                as: :repo_settings_features
+      patch  'features',      to: 'repos/settings#update_features',         as: :repo_settings_update_features
+      get    'members',       to: 'repos/settings#members',                 as: :repo_settings_members
+      get    'members/roles', to: 'repos/settings#roles',                   as: :repo_settings_roles
+      get    'member_candidates', to: 'repos/settings#member_candidates',   as: :repo_settings_member_candidates
+      post   'members',       to: 'repos/settings#create_member',           as: :repo_settings_create_member
+      delete 'members/:id',   to: 'repos/settings#destroy_member',          as: :repo_settings_destroy_member, constraints: { id: /\d+/ }
+      get    'branch_protection',          to: 'repos/settings#branch_protection',         as: :repo_settings_branch_protection
+      post   'branch_protection',          to: 'repos/settings#create_branch_protection',  as: :repo_settings_create_branch_protection
+      get    'branch_protection/:id/edit', to: 'repos/settings#edit_branch_protection',    as: :repo_settings_edit_branch_protection,    constraints: { id: /\d+/ }
+      patch  'branch_protection/:id',      to: 'repos/settings#update_branch_protection',  as: :repo_settings_update_branch_protection,  constraints: { id: /\d+/ }
+      patch  'branch_protection/:id/state', to: 'repos/settings#toggle_branch_protection_state', as: :repo_settings_toggle_branch_protection_state, constraints: { id: /\d+/ }
+      delete 'branch_protection/:id',      to: 'repos/settings#destroy_branch_protection', as: :repo_settings_destroy_branch_protection, constraints: { id: /\d+/ }
+      get    'web_hooks',              to: 'repos/settings#web_hooks',             as: :repo_settings_web_hooks
+      post   'web_hooks',              to: 'repos/settings#create_web_hook',       as: :repo_settings_create_web_hook
+      get    'web_hooks/:id',          to: 'repos/settings#web_hook',              as: :repo_settings_web_hook,          constraints: { id: /\d+/ }
+      patch  'web_hooks/:id',          to: 'repos/settings#update_web_hook',       as: :repo_settings_update_web_hook,   constraints: { id: /\d+/ }
+      delete 'web_hooks/:id',          to: 'repos/settings#destroy_web_hook',      as: :repo_settings_destroy_web_hook,  constraints: { id: /\d+/ }
+      post   'web_hooks/:id/test',     to: 'repos/settings#test_web_hook',         as: :repo_settings_test_web_hook,     constraints: { id: /\d+/ }
+      get    'web_hooks/:id/deliveries', to: 'repos/settings#web_hook_deliveries', as: :repo_settings_web_hook_deliveries, constraints: { id: /\d+/ }
+      post   'web_hooks/:id/deliveries/:delivery_id/redeliver', to: 'repos/settings#redeliver_web_hook',
                                         as: :repo_settings_redeliver_web_hook, constraints: { id: /\d+/, delivery_id: /\d+/ }
-      get    'cicd',                   to: 'repo_cicd_settings#index',            as: :repo_settings_cicd
-      get    'cicd/bindings/new',      to: 'repo_cicd_settings#new',              as: :repo_settings_cicd_new_binding
-      post   'cicd/bindings',          to: 'repo_cicd_settings#create',           as: :repo_settings_cicd_bindings
-      get    'cicd/bindings/:id/edit', to: 'repo_cicd_settings#edit',             as: :repo_settings_cicd_edit_binding, constraints: { id: /\d+/ }
-      patch  'cicd/bindings/:id',      to: 'repo_cicd_settings#update',           as: :repo_settings_cicd_binding, constraints: { id: /\d+/ }
-      get    'deploy_keys',            to: 'repo_settings#deploy_keys',           as: :repo_settings_deploy_keys
-      post   'deploy_keys',            to: 'repo_settings#create_deploy_key',     as: :repo_settings_create_deploy_key
-      delete 'deploy_keys/:id',        to: 'repo_settings#destroy_deploy_key',    as: :repo_settings_destroy_deploy_key, constraints: { id: /\d+/ }
-      patch  'deploy_keys/:id/toggle_enabled', to: 'repo_settings#toggle_deploy_key', as: :repo_settings_toggle_deploy_key, constraints: { id: /\d+/ }
-      get    'push_rules',             to: 'repo_settings#push_rules',            as: :repo_settings_push_rules
-      patch  'push_rules',             to: 'repo_settings#update_push_rules',     as: :repo_settings_update_push_rules
-      get    'readonly_files',         to: 'repo_settings#readonly_files',        as: :repo_settings_readonly_files
-      post   'readonly_files',         to: 'repo_settings#create_readonly_file',  as: :repo_settings_create_readonly_file
-      delete 'readonly_files/:id',     to: 'repo_settings#destroy_readonly_file', as: :repo_settings_destroy_readonly_file, constraints: { id: /\d+/ }
-      get    'danger',                 to: 'repo_settings#danger_zone',           as: :repo_settings_danger
-      patch  'visibility',             to: 'repo_settings#update_visibility',     as: :repo_settings_update_visibility
-      patch  'archive',                to: 'repo_settings#update_archive',        as: :repo_settings_update_archive
-      post   'transfer',               to: 'repo_settings#transfer_repo',         as: :repo_settings_transfer
-      post   'gc',                     to: 'repo_settings#run_git_gc',            as: :repo_settings_git_gc
-      delete 'gc',                     to: 'repo_settings#cancel_git_gc',         as: :repo_settings_cancel_git_gc
-      post   'clear',                  to: 'repo_settings#clear_repo',            as: :repo_settings_clear
-      delete 'danger',                 to: 'repo_settings#destroy_repo',          as: :repo_settings_destroy
+      get    'cicd',                   to: 'repos/cicd_settings#index',            as: :repo_settings_cicd
+      get    'cicd/bindings/new',      to: 'repos/cicd_settings#new',              as: :repo_settings_cicd_new_binding
+      post   'cicd/bindings',          to: 'repos/cicd_settings#create',           as: :repo_settings_cicd_bindings
+      get    'cicd/bindings/:id/edit', to: 'repos/cicd_settings#edit',             as: :repo_settings_cicd_edit_binding, constraints: { id: /\d+/ }
+      patch  'cicd/bindings/:id',      to: 'repos/cicd_settings#update',           as: :repo_settings_cicd_binding, constraints: { id: /\d+/ }
+      get    'deploy_keys',            to: 'repos/settings#deploy_keys',           as: :repo_settings_deploy_keys
+      post   'deploy_keys',            to: 'repos/settings#create_deploy_key',     as: :repo_settings_create_deploy_key
+      delete 'deploy_keys/:id',        to: 'repos/settings#destroy_deploy_key',    as: :repo_settings_destroy_deploy_key, constraints: { id: /\d+/ }
+      patch  'deploy_keys/:id/toggle_enabled', to: 'repos/settings#toggle_deploy_key', as: :repo_settings_toggle_deploy_key, constraints: { id: /\d+/ }
+      get    'push_rules',             to: 'repos/settings#push_rules',            as: :repo_settings_push_rules
+      patch  'push_rules',             to: 'repos/settings#update_push_rules',     as: :repo_settings_update_push_rules
+      get    'readonly_files',         to: 'repos/settings#readonly_files',        as: :repo_settings_readonly_files
+      post   'readonly_files',         to: 'repos/settings#create_readonly_file',  as: :repo_settings_create_readonly_file
+      delete 'readonly_files/:id',     to: 'repos/settings#destroy_readonly_file', as: :repo_settings_destroy_readonly_file, constraints: { id: /\d+/ }
+      get    'danger',                 to: 'repos/settings#danger_zone',           as: :repo_settings_danger
+      patch  'visibility',             to: 'repos/settings#update_visibility',     as: :repo_settings_update_visibility
+      patch  'archive',                to: 'repos/settings#update_archive',        as: :repo_settings_update_archive
+      post   'transfer',               to: 'repos/settings#transfer_repo',         as: :repo_settings_transfer
+      post   'gc',                     to: 'repos/settings#run_git_gc',            as: :repo_settings_git_gc
+      delete 'gc',                     to: 'repos/settings#cancel_git_gc',         as: :repo_settings_cancel_git_gc
+      post   'clear',                  to: 'repos/settings#clear_repo',            as: :repo_settings_clear
+      delete 'danger',                 to: 'repos/settings#destroy_repo',          as: :repo_settings_destroy
     end
 
     get    'new_file',                         to: 'blobs#new',            as: :repo_new_file
@@ -104,7 +104,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'diffs/pull_preview',              to: 'diffs#pull_preview',  as: :repo_pull_diff_preview
     get    'diffs/compare_diffs',              to: 'diffs#compare_diffs',  as: :repo_compare_diffs
     get    'files/search',                     to: 'trees#files_search',   as: :repo_files_search
-    get    'search',                           to: 'repo_code_search#show',  as: :repo_code_search
+    get    'search',                           to: 'repos/code_search#show',  as: :repo_code_search
     get    'logs_tree/*ref_and_path',          to: 'trees#logs_tree',      as: :repo_logs_tree,         format: false
     get    'raw/:blob_id',                     to: 'blobs#raw',            as: :repo_raw,               constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get    'lfs/:oid/download',                 to: 'blobs#download_lfs',   as: :repo_lfs_download,      constraints: { oid: /[0-9a-f]{64}/ }
@@ -113,32 +113,32 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
 
     # Personal-repository issues (flat, owned by the repository). A team
     # repository's tab is /tickets: the team tickets bound to it, every other
-    # page of them under the team (RepoIssuesController redirects).
-    get    'tickets',                   to: 'repo_issues#index',                as: :repo_tickets, defaults: { tickets_tab: true }
-    get    'issues',                    to: 'repo_issues#index',                as: :repo_issues
-    get    'issues/new',                to: 'repo_issues#new',                  as: :new_repo_issue
-    post   'issues',                    to: 'repo_issues#create',               as: :repo_issues_create
-    get    'issues/:id',                to: 'repo_issues#show',                 as: :repo_issue,                      constraints: { id: /\d+/ }
-    put    'issues/:id',                to: 'repo_issues#update',               as: :repo_issue_update,               constraints: { id: /\d+/ }
-    put    'issues/:id/assignee',       to: 'repo_issues#update_assignee',      as: :repo_issue_update_assignee,      constraints: { id: /\d+/ }
-    put    'issues/:id/collaborators',  to: 'repo_issues#update_collaborators', as: :repo_issue_update_collaborators, constraints: { id: /\d+/ }
-    delete 'issues/:id',                to: 'repo_issues#destroy',              as: :repo_issue_destroy,              constraints: { id: /\d+/ }
-    scope 'issues/:id', controller: :repo_issue_discussions, as: :repo_issue, constraints: { id: /\d+/ } do
+    # page of them under the team (Repos::IssuesController redirects).
+    get    'tickets',                   to: 'repos/issues#index',                as: :repo_tickets, defaults: { tickets_tab: true }
+    get    'issues',                    to: 'repos/issues#index',                as: :repo_issues
+    get    'issues/new',                to: 'repos/issues#new',                  as: :new_repo_issue
+    post   'issues',                    to: 'repos/issues#create',               as: :repo_issues_create
+    get    'issues/:id',                to: 'repos/issues#show',                 as: :repo_issue,                      constraints: { id: /\d+/ }
+    put    'issues/:id',                to: 'repos/issues#update',               as: :repo_issue_update,               constraints: { id: /\d+/ }
+    put    'issues/:id/assignee',       to: 'repos/issues#update_assignee',      as: :repo_issue_update_assignee,      constraints: { id: /\d+/ }
+    put    'issues/:id/collaborators',  to: 'repos/issues#update_collaborators', as: :repo_issue_update_collaborators, constraints: { id: /\d+/ }
+    delete 'issues/:id',                to: 'repos/issues#destroy',              as: :repo_issue_destroy,              constraints: { id: /\d+/ }
+    scope 'issues/:id', controller: 'repos/issue_discussions', as: :repo_issue, constraints: { id: /\d+/ } do
       concerns :discussable
     end
 
     get    'pulls',       to: 'pull_requests#index',            as: :repo_pull_requests
-    get    'pull/new',    to: 'repo_pull_requests#new',         as: :repo_new_pull_request
-    post   'pull/draft',  to: 'repo_pull_requests#save_draft',  as: :repo_pull_request_draft
-    post   'pull',        to: 'repo_pull_requests#create',      as: :repo_create_pull_request
+    get    'pull/new',    to: 'repos/pull_requests#new',         as: :repo_new_pull_request
+    post   'pull/draft',  to: 'repos/pull_requests#save_draft',  as: :repo_pull_request_draft
+    post   'pull',        to: 'repos/pull_requests#create',      as: :repo_create_pull_request
     get    'pull/ticket_candidates', to: 'pull_requests/ticket_candidates#index', as: :repo_pull_request_ticket_candidates
-    get    'pull/:iid',   to: 'repo_pull_requests#show',        as: :repo_pull_request
-    patch  'pull/:iid',   to: 'repo_pull_requests#update',      as: :repo_update_pull_request
-    post   'pull/:iid/merge',        to: 'repo_pull_requests#merge',        as: :repo_merge_pull_request
-    post   'pull/:iid/revert',       to: 'repo_pull_requests#revert',       as: :repo_revert_pull_request
-    post   'pull/:iid/close',        to: 'repo_pull_requests#close',        as: :repo_close_pull_request
-    post   'pull/:iid/reopen',       to: 'repo_pull_requests#reopen',       as: :repo_reopen_pull_request
-    post   'pull/:iid/toggle_draft', to: 'repo_pull_requests#toggle_draft', as: :repo_toggle_draft_pull_request
+    get    'pull/:iid',   to: 'repos/pull_requests#show',        as: :repo_pull_request
+    patch  'pull/:iid',   to: 'repos/pull_requests#update',      as: :repo_update_pull_request
+    post   'pull/:iid/merge',        to: 'repos/pull_requests#merge',        as: :repo_merge_pull_request
+    post   'pull/:iid/revert',       to: 'repos/pull_requests#revert',       as: :repo_revert_pull_request
+    post   'pull/:iid/close',        to: 'repos/pull_requests#close',        as: :repo_close_pull_request
+    post   'pull/:iid/reopen',       to: 'repos/pull_requests#reopen',       as: :repo_reopen_pull_request
+    post   'pull/:iid/toggle_draft', to: 'repos/pull_requests#toggle_draft', as: :repo_toggle_draft_pull_request
     get    'pull/:iid/conversations', to: 'pull_requests/conversations#index', as: :repo_pull_request_conversations
     get    'pull/:iid/mention_candidates', to: 'pull_requests/mention_candidates#index', as: :repo_pull_request_mention_candidates
     get    'pull/:iid/checks',         to: 'pull_requests/checks#show',    as: :repo_pull_request_checks

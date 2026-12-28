@@ -4,7 +4,7 @@ class PullRequestsController < ApplicationController
   layout :pull_requests_layout
 
   # When accessed under a repo scope (:owner/:repo_path/pulls),
-  # RepoResourceController's before_actions handle load_repo, auth, etc.
+  # Repos::BaseController's before_actions handle load_repo, auth, etc.
   # We swap the layout and run those hooks only when a repo is present.
   before_action :maybe_use_repo_context
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module PullRequests
-  class ConversationsController < RepoResourceController
+  class ConversationsController < Repos::BaseController
     def index
       items, older_count, before_id = conversation_service.list
       render json: { items:, older_count:, before_id: }
@@ -16,7 +16,7 @@ module PullRequests
       response.set_header('X-Conversation-Older-Count', older_count.to_s)
       response.set_header('X-Conversation-Next-Before-Id', before_id.to_s)
 
-      render partial: 'repo_pull_requests/conversation_items', formats: [ :html ],
+      render partial: 'repos/pull_requests/conversation_items', formats: [ :html ],
              locals: { items:, pull_request: }
     end
 

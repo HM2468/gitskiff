@@ -70,7 +70,7 @@ the lower one. That is what makes raising a team member possible: a team
 role hands out one repository role for *every* repository of the team, so
 to give a member more on *one* repository, add them on that repository's
 members page with a higher repository role. Adding them again with a higher
-role raises them in place (`RepoSettingsController#create_member`): a team
+role raises them in place (`Repos::SettingsController#create_member`): a team
 Contractor can be made Repo Developer of one repository, a team Developer
 Repo Maintainer of another, and from then on they act by that level there
 and by the team role everywhere else.
@@ -92,7 +92,7 @@ What the record cannot do:
 
 - **Lower a team member.** A record at or below the team role's level is
   rejected (`RepoMember#must_raise_team_derived_level`) and never offered
-  on the members page (`RepoSettingsController#member_candidates`). To
+  on the members page (`Repos::SettingsController#member_candidates`). To
   restrict a team member, change the team role. A grant the team role
   catches up with later (the role raised to its level or above) stays,
   without effect: the members page marks it *Covered by team role* and
@@ -341,7 +341,7 @@ roles, never lower it (max semantics). To restrict a team member, adjust the
 team role itself. Raising one is the members page's job: the candidate list
 offers a team member for the levels above their team role only, and adding
 an existing member again with a higher level updates the record
-(`RepoSettingsController#create_member` → `RepoMemberPolicy#update!`)
+(`Repos::SettingsController#create_member` → `RepoMemberPolicy#update!`)
 instead of failing on the taken membership.
 
 ### The danger zone

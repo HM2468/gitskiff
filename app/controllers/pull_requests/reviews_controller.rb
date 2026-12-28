@@ -5,7 +5,7 @@ module PullRequests
   # review" form), the approve / request changes / comment shortcuts, and
   # dismissing a standing verdict (the reviewer's own, or anyone's for a repo
   # admin). Reviews are appended, never rewritten (see PrReviewable).
-  class ReviewsController < RepoResourceController
+  class ReviewsController < Repos::BaseController
     before_action :load_pull_request
     before_action :authorize_review!, only: %i[accept reject neutral submit]
 

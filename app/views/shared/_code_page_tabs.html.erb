@@ -11,7 +11,7 @@
     <% branches_active     = controller_name == 'branches' %>
     <% tags_active         = controller_name == 'tags' %>
     <% releases_active     = controller_name == 'releases' %>
-    <% search_active       = controller_name == 'repo_code_search' %>
+    <% search_active       = controller_path == 'repos/code_search' %>
     <% compare_active      = controller_name == 'diffs' %>
     <% lfs_active          = controller_name == 'lfs_files' %>
 

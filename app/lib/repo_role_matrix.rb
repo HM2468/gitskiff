@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The permission matrix of the repository roles reference page
-# (repo_settings/roles): the five repository roles as columns, highest
+# (repos/settings/roles): the five repository roles as columns, highest
 # first, against their permissions in groups. No access has no column — it
 # is no role and allows nothing; the banner above the table says so. A row's
 # cells are in column order, one of :yes, :no or a conditional value (:own,

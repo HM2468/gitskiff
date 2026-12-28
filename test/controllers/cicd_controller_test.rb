@@ -33,7 +33,9 @@ class ApplicationController < ActionController::Base
   def page_param(key = :page) = [ params[key].to_i, DEFAULT_PAGE ].max
 end
 
-class RepoResourceController < ApplicationController
+module Repos; end
+
+class Repos::BaseController < ApplicationController
   before_action do
     @repo = Repo.find_by(id: params[:repo_path])
     head(:not_found) unless @repo && current_user
@@ -46,7 +48,7 @@ class RepoResourceController < ApplicationController
 end
 
 require_relative '../../app/controllers/teams/cicd_controller'
-require_relative '../../app/controllers/repo_cicd_settings_controller'
+require_relative '../../app/controllers/repos/cicd_settings_controller'
 
 class TeamCicdControllerTest < ActionController::TestCase
   include CicdUiFixtures
@@ -140,7 +142,7 @@ end
 
 class RepoCicdSettingsControllerTest < ActionController::TestCase
   include CicdUiFixtures
-  tests RepoCicdSettingsController
+  tests Repos::CicdSettingsController
 
   setup do
     setup_cicd_fixtures
@@ -275,5 +277,5 @@ class RepoCicdSettingsControllerTest < ActionController::TestCase
   end
 end
 
-# RepoCicdController (repository result pages) is covered by
+# Repos::CicdController (repository result pages) is covered by
 # test/integration/cicd/pages_test.rb: its views need Turbo helpers.

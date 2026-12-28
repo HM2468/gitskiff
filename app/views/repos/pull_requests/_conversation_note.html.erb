@@ -1,0 +1,75 @@
+<%# locals: note (Hash from ConversationService — item_kind 'note') %>
+<% author = note[:author] || {} %>
+<% can_act = note[:update_path].present? && (note.dig(:operating, :can_modify) || note.dig(:operating, :can_delete)) %>
+<div class="flex items-start gap-3" id="note_<%= note[:id] %>" data-pr-note-thread>
+  <%= render 'shared/avatar',
+        subject: OpenStruct.new(name: author[:name].to_s, avatar_url: author[:avatar_url]),
+        size: :sm, link: false %>
+
+  <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg overflow-hidden list-surface">
+    <div class="group"
+         <% if can_act %>
+         data-controller="pr-note"
+         data-pr-note-update-failed-message-value="<%= t('common.errors.comment_update_failed') %>"
+         data-pr-note-delete-failed-message-value="<%= t('common.errors.comment_delete_failed') %>"
+         data-pr-note-url-value="<%= note[:update_path] %>"
+         data-pr-note-root-value="true"
+         data-pr-note-confirm-value="<%= t('repos.pull_requests.show.confirm_delete_comment') %>"
+         <% end %>>
+      <div class="flex items-center gap-2 px-4 py-2 list-header border-b border-(--app-list-divider) text-xs">
+        <span class="font-medium text-gray-900"><%= author[:name] %></span>
+        <% if note[:repo_role].present? %>
+          <span class="text-gray-400 border border-(--app-panel-border) rounded px-1.5 py-0.5"><%= note[:repo_role] %></span>
+        <% end %>
+        <span class="text-gray-400">
+          <%= t('repos.pull_requests.show.commented_at_html', time: local_time_tag(Time.zone.at(note[:created_at].to_i), format: :relative)) %>
+        </span>
+        <% if can_act %>
+          <%= render 'repos/pull_requests/note_actions', note: %>
+        <% end %>
+      </div>
+      <div class="px-4 py-3 prose prose-sm max-w-none text-sm" data-pr-note-target="body">
+        <%= note.dig(:data, :note_html).to_s.html_safe %>
+      </div>
+      <% if can_act %>
+        <%= render 'repos/pull_requests/note_edit_form', note:, extra_class: 'px-4 pb-3' %>
+      <% end %>
+    </div>
+
+    <% Array(note[:descendants]).each do |reply| %>
+      <% reply_author = reply[:author] || {} %>
+      <% reply_can_act = reply[:update_path].present? && (reply.dig(:operating, :can_modify) || reply.dig(:operating, :can_delete)) %>
+      <div class="border-t border-(--app-list-divider) px-4 py-3 flex items-start gap-2.5 bg-(--app-content-bg) group"
+           id="note_<%= reply[:id] %>"
+           <% if reply_can_act %>
+           data-controller="pr-note"
+           data-pr-note-update-failed-message-value="<%= t('common.errors.comment_update_failed') %>"
+           data-pr-note-delete-failed-message-value="<%= t('common.errors.comment_delete_failed') %>"
+           data-pr-note-url-value="<%= reply[:update_path] %>"
+           data-pr-note-root-value="false"
+           data-pr-note-confirm-value="<%= t('repos.pull_requests.show.confirm_delete_comment') %>"
+           <% end %>>
+        <%= render 'shared/avatar',
+              subject: OpenStruct.new(name: reply_author[:name].to_s, avatar_url: reply_author[:avatar_url]),
+              size: :xs, link: false %>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 text-xs mb-1">
+            <span class="font-medium text-gray-900"><%= reply_author[:name] %></span>
+            <span class="text-gray-400">
+              <%= t('repos.pull_requests.show.commented_at_html', time: local_time_tag(Time.zone.at(reply[:created_at].to_i), format: :relative)) %>
+            </span>
+            <% if reply_can_act %>
+              <%= render 'repos/pull_requests/note_actions', note: reply %>
+            <% end %>
+          </div>
+          <div class="prose prose-sm max-w-none text-sm" data-pr-note-target="body">
+            <%= reply.dig(:data, :note_html).to_s.html_safe %>
+          </div>
+          <% if reply_can_act %>
+            <%= render 'repos/pull_requests/note_edit_form', note: reply %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

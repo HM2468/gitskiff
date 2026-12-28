@@ -1,0 +1,174 @@
+<%# locals: pull_request %>
+<% ns, rp = params[:namespace], params[:repo_path] %>
+<%# Open PR with neither status banner nor actions for this user: render nothing %>
+<% return if !pull_request.merged? && !pull_request.closed? && !pull_request.draft? && !(@can_update || @can_merge) %>
+<%# no overflow-hidden here: it would clip the merge-type dropdown menu %>
+<div class="border border-(--app-panel-border) rounded-lg">
+  <% if pull_request.merged? %>
+    <% revert = pull_request.active_revert %>
+    <div class="flex items-center gap-3 px-4 py-3 bg-purple-50 rounded-lg">
+      <%= remix_icon(:prs, extra_class: 'text-purple-600 text-xl flex-shrink-0') %>
+      <div class="text-sm flex-1 min-w-0">
+        <p class="font-medium text-gray-900"><%= t('repos.pull_requests.show.merge.merged_title') %></p>
+        <% if pull_request.merge_commit_sha.present? %>
+          <p class="text-gray-500 text-xs mt-0.5">
+            <%= t('repos.pull_requests.show.merge.merged_commit') %>
+            <%= link_to pull_request.merge_commit_sha.first(10),
+                  repo_commit_path(ns, rp, pull_request.merge_commit_sha),
+                  class: 'font-mono text-(--color-primary) hover:underline' %>
+          </p>
+        <% end %>
+        <% if revert %>
+          <p class="text-gray-500 text-xs mt-0.5">
+            <%= link_to t("repos.pull_requests.show.merge.#{revert.merged? ? 'reverted_by' : 'revert_open'}", iid: revert.iid),
+                  repo_pull_request_path(ns, rp, iid: revert.iid),
+                  class: 'text-(--color-primary) hover:underline' %>
+          </p>
+        <% end %>
+      </div>
+      <% if @can_revert && !revert && pull_request.revertible? %>
+        <%= button_to repo_revert_pull_request_path(ns, rp, iid: pull_request.iid),
+              method: :post, class: 'btn btn-sm btn-secondary',
+              form: { data: { turbo_frame: '_top',
+                              turbo_confirm: t('repos.pull_requests.show.merge.revert_confirm_html',
+                                               iid: pull_request.iid, branch: pull_request.target_branch) } } do %>
+          <%= remix_icon(:revert) %>
+          <%= t('repos.pull_requests.show.merge.revert') %>
+        <% end %>
+      <% end %>
+    </div>
+
+  <% elsif pull_request.closed? %>
+    <div class="flex items-center gap-3 px-4 py-3 bg-red-50 rounded-lg">
+      <%= remix_icon(:pr_closed, extra_class: 'text-red-500 text-xl flex-shrink-0') %>
+      <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.closed_title') %></p>
+      <% if @can_update %>
+        <%= button_to t('repos.pull_requests.show.reopen'),
+              repo_reopen_pull_request_path(ns, rp, iid: pull_request.iid),
+              method: :post, class: 'btn btn-sm btn-secondary' %>
+      <% end %>
+    </div>
+
+  <% elsif pull_request.draft? %>
+    <div class="flex items-center gap-3 px-4 py-3 list-header rounded-lg">
+      <%= remix_icon(:pr_draft, extra_class: 'text-gray-400 text-xl flex-shrink-0') %>
+      <p class="text-sm text-gray-600 flex-1"><%= t('repos.pull_requests.show.merge.draft_notice') %></p>
+      <% if @can_update %>
+        <%= button_to t('repos.pull_requests.show.mark_ready'),
+              repo_toggle_draft_pull_request_path(ns, rp, iid: pull_request.iid),
+              method: :post, class: 'btn btn-sm btn-primary' %>
+      <% end %>
+    </div>
+
+  <% else %>
+    <% if @cicd_visible %>
+      <%= render 'repos/pull_requests/checks_summary', checks: @cicd_checks %>
+    <% end %>
+    <% blocking = pull_request.blocking_reviewers.includes(:user).to_a %>
+    <% review_pending = !pull_request.already_check? %>
+    <%# Required checks (PullRequests::CheckGate); merge re-checks them on the merged commit %>
+    <% gate_blocked = @cicd_gate && !@cicd_gate.passed? %>
+    <% mergeable  = pull_request.can_be_merged? && !review_pending && !gate_blocked %>
+    <% conflicted = pull_request.cannot_be_merged? %>
+    <%# Merge-status banner is only for users who may edit the PR (repo admin+ or author) %>
+    <% if @can_update %>
+    <div class="flex items-center gap-3 px-4 py-3 rounded-t-lg <%= mergeable ? 'bg-green-50' : (conflicted ? 'bg-orange-50' : 'list-header') %>">
+      <% if mergeable %>
+        <%= remix_icon(:check, extra_class: 'text-green-600 text-xl flex-shrink-0') %>
+        <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.no_conflicts') %></p>
+      <% elsif conflicted %>
+        <%= remix_icon(:error_warning, extra_class: 'text-orange-500 text-xl flex-shrink-0') %>
+        <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.conflicts') %></p>
+      <% elsif blocking.any? %>
+        <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-xl flex-shrink-0') %>
+        <p class="text-sm font-medium text-gray-900 flex-1">
+          <%= t('repos.pull_requests.show.merge.changes_requested_by', names: blocking.map { |r| r.user&.name }.compact.join(', ')) %>
+        </p>
+      <% elsif review_pending %>
+        <%= remix_icon(:time_line, extra_class: 'text-amber-500 text-xl flex-shrink-0') %>
+        <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.review_required', count: pull_request.required_review_num) %></p>
+      <% elsif gate_blocked %>
+        <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-xl flex-shrink-0') %>
+        <p class="text-sm font-medium text-gray-900 flex-1"><%= t('cicd.gate.blocked') %></p>
+      <% else %>
+        <%= remix_icon(:time_line, extra_class: 'text-gray-400 text-xl flex-shrink-0') %>
+        <p class="text-sm text-gray-600 flex-1"><%= t('repos.pull_requests.show.merge.checking') %></p>
+      <% end %>
+    </div>
+    <% end %>
+
+    <% if gate_blocked %>
+      <ul class="px-4 py-3 space-y-1 border-t border-(--app-list-divider) text-sm" aria-label="<%= t('cicd.gate.blocking') %>">
+        <% @cicd_gate.blocking.each do |check| %>
+          <li class="flex flex-wrap items-center gap-x-2">
+            <%= cicd_state_icon(check.run) %>
+            <span class="font-mono text-code break-words"><%= check.name %></span>
+            <span class="text-gray-500"><%= t("cicd.gate.reasons.#{check.state}") %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if @can_merge || @can_update %>
+      <div class="flex items-center gap-2 px-4 py-3 list-surface <%= @can_update ? 'border-t border-(--app-list-divider) rounded-b-lg' : 'rounded-lg' %>">
+        <% if @can_merge %>
+          <% merge_options = [[t('repos.pull_requests.show.merge.submit_merge'), 'merge']] %>
+          <% merge_options << [t('repos.pull_requests.show.merge.submit_squash'), 'squash'] if @repo.squash_enabled? %>
+          <% merge_options << [t('repos.pull_requests.show.merge.submit_rebase'), 'rebase'] if @repo.rebase_enabled? %>
+          <%= form_with url: repo_merge_pull_request_path(ns, rp, iid: pull_request.iid),
+                        method: :post, local: true do %>
+            <%# Split button: the main segment submits with the selected merge
+                type; the arrow segment picks a different type. %>
+            <% trigger = capture do %>
+              <input type="hidden" name="merge_type" value="merge" data-select-dropdown-target="input">
+              <%= button_tag type: :submit, disabled: !mergeable,
+                    class: "btn btn-md btn-primary #{'!rounded-r-none' if merge_options.size > 1}" do %>
+                <span data-select-dropdown-target="label"><%= merge_options.first.first %></span>
+              <% end %>
+              <% if merge_options.size > 1 %>
+                <button type="button"
+                        <%= 'disabled' unless mergeable %>
+                        class="btn btn-md btn-primary btn-split-end"
+                        data-action="click->dropdown#toggle">
+                  <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret') %>
+                </button>
+              <% end %>
+            <% end %>
+            <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+                  wrapper_class: 'relative inline-flex',
+                  controllers: 'select-dropdown',
+                  dir: '4:30',
+                  menu_class: 'left-0 top-full dropdown-menu-w-lg' } do %>
+              <% if merge_options.size > 1 %>
+                <% merge_options.each do |label, value| %>
+                  <button type="button"
+                          class="dropdown-item !whitespace-normal w-full <%= 'selected' if value == 'merge' %>"
+                          data-select-dropdown-target="option"
+                          data-value="<%= value %>" data-label="<%= label %>"
+                          data-action="click->select-dropdown#select">
+                    <span class="flex flex-col items-start gap-0.5 text-left">
+                      <span class="font-medium"><%= label %></span>
+                      <span class="text-xs text-gray-400 font-normal"><%= t("repos.pull_requests.show.merge.hint_#{value}") %></span>
+                    </span>
+                  </button>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% if @can_update %>
+          <%= button_to t('repos.pull_requests.show.close'),
+                repo_close_pull_request_path(ns, rp, iid: pull_request.iid),
+                method: :post, class: 'btn btn-md btn-glass btn-glass-danger',
+                form_class: 'button_to ml-auto',
+                form: { data: { turbo_confirm: t('repos.pull_requests.show.confirm_close_html', title: pull_request.title) } } %>
+        <% end %>
+        <% if @can_update %>
+          <%= button_to t('repos.pull_requests.show.convert_draft'),
+                repo_toggle_draft_pull_request_path(ns, rp, iid: pull_request.iid),
+                method: :post, class: 'btn btn-md btn-glass btn-glass-accent', form_class: 'button_to' %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

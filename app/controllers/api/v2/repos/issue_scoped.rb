@@ -2,7 +2,7 @@
 
 # Loads @team and @issue for /namespaces/:namespace_path/repos/:repo_path/issues[/:ident]
 # (after Api::V2::RepoScoped has loaded @repo). Same rules as the Web
-# RepoIssuesController: issues need the repo's issue feature enabled (404
+# Repos::IssuesController: issues need the repo's issue feature enabled (404
 # otherwise); unknown, deleted or unreadable issues answer 404. Personal
 # repos run the ticket services for NullTeam + the repo
 # (Tickets::PersonalRepoSupport, via #ticket_service_params).

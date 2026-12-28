@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class BranchesController < RepoResourceController
+class BranchesController < Repos::BaseController
   # GET /:namespace/:repo_path/branches
   def index
     @tab    = params[:tab].presence_in(%w[overview yours active stale all]) || 'overview'
