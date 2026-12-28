@@ -14,11 +14,11 @@ class TeamCodeActivityIntegrationTest < IntegrationTests::TestCase
     yesterday = today - 1.hour
     push_id = SecureRandom.random_number(10**15)
     rows = [
-      [Event::PUSHED, today, "push:#{push_id}:ref:refs/heads/main"],
-      [Event::TAG_PUSHED, today, "push:#{push_id}:ref:refs/tags/v1"],
-      [Event::PUSHED, today, nil],
-      [Event::PUSHED, yesterday, nil],
-      [Event::CREATED, today, nil]
+      [ Event::PUSHED, today, "push:#{push_id}:ref:refs/heads/main" ],
+      [ Event::TAG_PUSHED, today, "push:#{push_id}:ref:refs/tags/v1" ],
+      [ Event::PUSHED, today, nil ],
+      [ Event::PUSHED, yesterday, nil ],
+      [ Event::CREATED, today, nil ]
     ]
     Event.insert_all!(rows.map do |action, created_at, source_key|
       { repo_id: repo.id, team_id: team.id, author_id: alice.id, action:, created_at:, source_key: }
@@ -26,7 +26,7 @@ class TeamCodeActivityIntegrationTest < IntegrationTests::TestCase
 
     travel_to(today) do
       activity = Teams::DashboardService.new(alice, team, zone:).code_activity
-      assert_equal [1, 2], activity.fetch(:pushes).last(2)
+      assert_equal [ 1, 2 ], activity.fetch(:pushes).last(2)
     end
   end
 end

@@ -20,15 +20,15 @@
 #
 # Indexes
 #
-#  idx_field_sets_priority_set           (ticket_priority_set_id)
-#  idx_field_sets_state_set              (ticket_state_set_id)
-#  idx_field_sets_system_key             (name_i18n_key) UNIQUE WHERE (team_id IS NULL)
-#  idx_field_sets_system_ticket_type     (type_name) UNIQUE WHERE (team_id IS NULL)
-#  idx_field_sets_team_id                (team_id)
-#  idx_field_sets_team_name              (team_id,name) UNIQUE WHERE (team_id IS NOT NULL)
-#  idx_field_sets_team_ticket_type       (team_id,type_name) UNIQUE WHERE (team_id IS NOT NULL)
-#  idx_ticket_types_system_ident_key     (ident_key) UNIQUE WHERE ((team_id IS NULL) AND (ident_key IS NOT NULL))
-#  idx_ticket_types_team_ident_key       (team_id,ident_key) UNIQUE WHERE ((team_id IS NOT NULL) AND (ident_key IS NOT NULL))
+#  idx_field_sets_priority_set        (ticket_priority_set_id)
+#  idx_field_sets_state_set           (ticket_state_set_id)
+#  idx_field_sets_system_key          (name_i18n_key) UNIQUE WHERE (team_id IS NULL)
+#  idx_field_sets_system_ticket_type  (type_name) UNIQUE WHERE (team_id IS NULL)
+#  idx_field_sets_team_id             (team_id)
+#  idx_field_sets_team_name           (team_id,name) UNIQUE WHERE (team_id IS NOT NULL)
+#  idx_field_sets_team_ticket_type    (team_id,type_name) UNIQUE WHERE (team_id IS NOT NULL)
+#  idx_ticket_types_system_ident_key  (ident_key) UNIQUE WHERE ((team_id IS NULL) AND (ident_key IS NOT NULL))
+#  idx_ticket_types_team_ident_key    (team_id,ident_key) UNIQUE WHERE ((team_id IS NOT NULL) AND (ident_key IS NOT NULL))
 #
 # Foreign Keys
 #

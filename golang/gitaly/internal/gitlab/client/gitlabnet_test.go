@@ -14,8 +14,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/labkit/correlation"
-	internalauth "gitskiff.dev/internalauth"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
+	internalauth "gitskiff.dev/internalauth"
 )
 
 const secret = "it's a secret"

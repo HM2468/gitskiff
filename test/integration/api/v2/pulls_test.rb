@@ -290,7 +290,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_create_pull_validation
-    title = "itest-#{Time.now.to_i}"
+    title = "itest-#{Time.current.to_i}"
     source_branch = pr_source_branch
     {
       { source_branch: } => 'title',

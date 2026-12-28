@@ -77,7 +77,7 @@
       <%# List — mutually exclusive with the add form (empty_state carries its
           own placeholder target, so only mark the wrapper when items render). %>
       <div data-deploy-keys-target="list"
-           <% if @deploy_keys.any? %>data-collapse-target="placeholder"<% end %>>
+           <% if @deploy_keys.any? %> data-collapse-target="placeholder"<% end %>>
         <% if @deploy_keys.any? %>
           <div class="glass-card rounded-lg overflow-hidden">
             <% @deploy_keys.each_with_index do |ref, idx| %>

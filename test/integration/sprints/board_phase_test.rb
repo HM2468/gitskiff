@@ -84,7 +84,7 @@ class SprintBoardPhaseIntegrationTest < IntegrationTests::TestCase
   def board_ticket
     sprint = team.sprints.create!(title: "Board #{SecureRandom.hex(4)}", status: 'active')
     ticket = IntegrationTests::Fixtures.ticket(team:, user: alice, type_name: 'issue', sprint_id: sprint.id)
-    [sprint, ticket]
+    [ sprint, ticket ]
   end
 
   def move(sprint, ticket, **params)

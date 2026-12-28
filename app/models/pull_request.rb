@@ -8,10 +8,10 @@
 #  bits             :integer          default(8), not null
 #  check_state      :integer
 #  closed_at        :datetime
+#  comment_count    :integer          default(0)
 #  iid              :integer
 #  merge_commit_sha :string
 #  merge_status     :string
-#  comment_count    :integer          default(0)
 #  source_branch    :string(255)      not null
 #  state            :string
 #  target_branch    :string(255)      not null
@@ -31,6 +31,7 @@
 #  idx_pr_repo_author                  (repo_id,author_id)
 #  idx_pr_repo_created                 (repo_id,created_at)
 #  idx_pr_repo_merge_commit_sha_state  (repo_id,merge_commit_sha,state)
+#  idx_pr_repo_revert                  (repo_id,revert_id)
 #  idx_pr_repo_src_branch              (repo_id,source_branch)
 #  idx_pr_repo_state_closed_at         (repo_id,state,closed_at)
 #  idx_pr_repo_state_created           (repo_id,state,created_at)

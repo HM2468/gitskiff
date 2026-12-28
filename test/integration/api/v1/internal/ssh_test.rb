@@ -41,7 +41,7 @@ class ApiInternalSshIntegrationTest < IntegrationTests::TestCase
     end
   end
 
-  def signature_headers(method, path, raw, timestamp: Time.now.to_i.to_s, nonce: SecureRandom.hex(16),
+  def signature_headers(method, path, raw, timestamp: Time.current.to_i.to_s, nonce: SecureRandom.hex(16),
                         secret: Settings.gitskiff.internal_token)
     signature = Gitskiff::Auth::InternalSigner.compute_signature(secret, method:, path:, timestamp:, nonce:, body: raw)
     { 'X-Internal-Timestamp' => timestamp, 'X-Internal-Nonce' => nonce, 'X-Internal-Signature' => signature }
@@ -223,7 +223,7 @@ class ApiInternalSshIntegrationTest < IntegrationTests::TestCase
     get "#{query}x", headers: signature_headers('GET', query, '')
     assert_response :forbidden
     assert_equal 'Bad signature', json['message'], 'and to its query string'
-    get "/api/v1/internal/authorized_keys", headers: signature_headers('GET', query, '')
+    get '/api/v1/internal/authorized_keys', headers: signature_headers('GET', query, '')
     assert_equal 'Bad signature', json['message'], 'a dropped query fails too'
 
     get path, headers: signature_headers('GET', path, '', timestamp: 10.minutes.ago.to_i.to_s)

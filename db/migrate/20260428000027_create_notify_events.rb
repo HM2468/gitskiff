@@ -17,12 +17,12 @@ class CreateNotifyEvents < ActiveRecord::Migration[8.1]
       t.string "subject_type"
       t.bigint "team_id"
       t.datetime "updated_at", null: false
-      t.index ["actor_type", "actor_id"], name: "idx_notify_event_actor_type_actor"
-      t.index ["event_key"], name: "idx_notify_event_event_key"
-      t.index ["occurred_at"], name: "idx_notify_event_occurred_at"
-      t.index ["repo_id"], name: "idx_notify_event_repo"
-      t.index ["subject_type", "subject_id"], name: "idx_notify_event_subj_type_subj"
-      t.index ["team_id"], name: "idx_notify_event_team"
+      t.index [ "actor_type", "actor_id" ], name: "idx_notify_event_actor_type_actor"
+      t.index [ "event_key" ], name: "idx_notify_event_event_key"
+      t.index [ "occurred_at" ], name: "idx_notify_event_occurred_at"
+      t.index [ "repo_id" ], name: "idx_notify_event_repo"
+      t.index [ "subject_type", "subject_id" ], name: "idx_notify_event_subj_type_subj"
+      t.index [ "team_id" ], name: "idx_notify_event_team"
     end
   end
 end

@@ -6,12 +6,17 @@ import { Controller } from "@hotwired/stimulus"
 // - member inputs only show for the selected_users permission
 export default class extends Controller {
   static targets = [
-    "targetType", "patternField",
-    "pushPermission", "pusherMembersField",
-    "mergePermission", "mergerMembersField",
+    "targetType",
+    "patternField",
+    "pushPermission",
+    "pusherMembersField",
+    "mergePermission",
+    "mergerMembersField",
     "approvalCountField",
-    "requireStatusChecks", "statusChecksPanel",
-    "requirePr", "gatesPanel"
+    "requireStatusChecks",
+    "statusChecksPanel",
+    "requirePr",
+    "gatesPanel",
   ]
 
   connect() {

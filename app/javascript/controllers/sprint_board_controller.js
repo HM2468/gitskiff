@@ -8,32 +8,34 @@ export default class extends Controller {
   static values = { sprintId: Number, failure: String, resolve: String }
 
   connect() {
-    this.sortables = this.columnTargets.map((column) => Sortable.create(column, {
-      group: "sprint-board-phases",
-      sort: false,
-      draggable: '[data-movable="true"]',
-      // The whole card is the drag surface; Sortable's default `ignore` keeps
-      // the title link and the avatar from becoming native drag sources
-      onStart: ({ item }) => {
-        this.draggedCard = item
-        this.originalNext = item.nextElementSibling
-      },
-      onMove: ({ to }) => {
-        this.clearDropHighlight()
-        to.closest("section").classList.add("ring-2", "ring-sky-300")
-        return !this.pending
-      },
-      onEnd: ({ item, from, to }) => {
-        this.clearDropHighlight()
-        if (from !== to) {
-          const next = this.originalNext?.parentElement === from ? this.originalNext : null
-          from.insertBefore(item, next)
-        }
-        this.draggedCard = null
-        this.originalNext = null
-        if (from !== to) this.move(item, to)
-      }
-    }))
+    this.sortables = this.columnTargets.map((column) =>
+      Sortable.create(column, {
+        group: "sprint-board-phases",
+        sort: false,
+        draggable: '[data-movable="true"]',
+        // The whole card is the drag surface; Sortable's default `ignore` keeps
+        // the title link and the avatar from becoming native drag sources
+        onStart: ({ item }) => {
+          this.draggedCard = item
+          this.originalNext = item.nextElementSibling
+        },
+        onMove: ({ to }) => {
+          this.clearDropHighlight()
+          to.closest("section").classList.add("ring-2", "ring-sky-300")
+          return !this.pending
+        },
+        onEnd: ({ item, from, to }) => {
+          this.clearDropHighlight()
+          if (from !== to) {
+            const next = this.originalNext?.parentElement === from ? this.originalNext : null
+            from.insertBefore(item, next)
+          }
+          this.draggedCard = null
+          this.originalNext = null
+          if (from !== to) this.move(item, to)
+        },
+      })
+    )
   }
 
   disconnect() {
@@ -76,15 +78,15 @@ export default class extends Controller {
         headers: {
           Accept: "text/vnd.turbo-stream.html, application/json",
           "Content-Type": "application/json",
-          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content
+          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content,
         },
         body: JSON.stringify({
           sprint_id: this.sprintIdValue,
           state_id: card.dataset.stateId,
           phase,
           confirmed: Boolean(message),
-          confirmed_children: children
-        })
+          confirmed_children: children,
+        }),
       })
       if (!response.ok) {
         const data = await response.json().catch(() => ({}))
@@ -97,7 +99,8 @@ export default class extends Controller {
         }
         return
       }
-      if (!response.headers.get("Content-Type")?.includes("text/vnd.turbo-stream.html")) throw new Error("Expected a Turbo Stream")
+      if (!response.headers.get("Content-Type")?.includes("text/vnd.turbo-stream.html"))
+        throw new Error("Expected a Turbo Stream")
       Turbo.renderStreamMessage(await response.text())
     } catch (error) {
       if (error.name !== "AbortError") showFlash("alert", this.failureValue)
@@ -119,10 +122,14 @@ export default class extends Controller {
     dialog.querySelector("p").textContent = message
     return new Promise((resolve) => {
       this.resolveConfirmation = resolve
-      dialog.addEventListener("close", () => {
-        this.resolveConfirmation = null
-        resolve(false)
-      }, { once: true })
+      dialog.addEventListener(
+        "close",
+        () => {
+          this.resolveConfirmation = null
+          resolve(false)
+        },
+        { once: true }
+      )
       dialog.showModal()
       dialog.querySelector("button").focus()
     })

@@ -17,8 +17,7 @@
                         bold italic like a flash message (flash_message_content)
       hint_template   - sync mode: the hint with "%{repo}", re-rendered by the
                         controller after a change
-      none_hint       - sync mode: the hint while no repository is selected
-%>
+      none_hint       - sync mode: the hint while no repository is selected %>
 <% selected      = (local_assigns[:selected] || 0).to_i %>
 <% current       = repos.find { |repo| repo.id == selected } %>
 <% sync          = local_assigns[:url].present? %>

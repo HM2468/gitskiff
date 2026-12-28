@@ -1,4 +1,4 @@
-import { Controller } from '@hotwired/stimulus'
+import { Controller } from "@hotwired/stimulus"
 
 // Keeps a long-text tooltip card (`tooltip-wrap` + `.tooltip-card`) closed
 // unless the clipped text target actually overflows — vertically (a line
@@ -34,43 +34,45 @@ const CARD_GAP = 6
 const CARD_EDGE = 4
 
 export default class extends Controller {
-  static targets = ['text', 'card']
+  static targets = ["text", "card"]
   static values = { more: Boolean }
 
   connect() {
-    this.viewportCard = this.hasCardTarget && this.cardTarget.hasAttribute('popover') ? this.cardTarget : null
+    this.viewportCard = this.hasCardTarget && this.cardTarget.hasAttribute("popover") ? this.cardTarget : null
     this.update = () => this._update()
     if (this.viewportCard) {
       this.hideCard = () => {
-        if (this.viewportCard.matches(':popover-open')) this.viewportCard.hidePopover()
+        if (this.viewportCard.matches(":popover-open")) this.viewportCard.hidePopover()
       }
-      this.element.addEventListener('mouseleave', this.hideCard)
-      window.addEventListener('resize', this.update)
+      this.element.addEventListener("mouseleave", this.hideCard)
+      window.addEventListener("resize", this.update)
     }
     // A pane that scrolls under a resting pointer carries the wrap — and the
     // card with it — toward its edge. Scroll events do not bubble, but they
     // capture: one listener re-places the card of the wrap under the pointer
-    this.onScroll = () => { if (this.element.matches(':hover')) this.update() }
+    this.onScroll = () => {
+      if (this.element.matches(":hover")) this.update()
+    }
     this.observer = new ResizeObserver(this.update)
     this.observer.observe(this.textTarget)
     if (this.hasCardTarget) this.observer.observe(this.cardTarget)
     // The card is measured where the pointer finds it: the page may have
     // scrolled since the last resize
-    this.element.addEventListener('mouseenter', this.update)
-    document.addEventListener('scroll', this.onScroll, { capture: true, passive: true })
+    this.element.addEventListener("mouseenter", this.update)
+    document.addEventListener("scroll", this.onScroll, { capture: true, passive: true })
     this.update()
   }
 
   disconnect() {
     if (this.viewportCard) {
-      this.element.removeEventListener('mouseleave', this.hideCard)
-      window.removeEventListener('resize', this.update)
+      this.element.removeEventListener("mouseleave", this.hideCard)
+      window.removeEventListener("resize", this.update)
       this.hideCard()
     }
     this.observer?.disconnect()
     this.observer = null
-    this.element.removeEventListener('mouseenter', this.update)
-    document.removeEventListener('scroll', this.onScroll, true)
+    this.element.removeEventListener("mouseenter", this.update)
+    document.removeEventListener("scroll", this.onScroll, true)
   }
 
   _update() {
@@ -78,10 +80,10 @@ export default class extends Controller {
     const clipped = this.moreValue || el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth
     // Suppression goes to the wrap the card opens from: the controller
     // element, or the nested hover zone the card lives in
-    const wrap = (this.hasCardTarget && this.cardTarget.closest('.tooltip-wrap')) || this.element
-    wrap.classList.toggle('tooltip-suppressed', !clipped)
+    const wrap = (this.hasCardTarget && this.cardTarget.closest(".tooltip-wrap")) || this.element
+    wrap.classList.toggle("tooltip-suppressed", !clipped)
     if (this.viewportCard) {
-      const overMessage = el.matches(':hover') || this.viewportCard.matches(':popover-open:hover')
+      const overMessage = el.matches(":hover") || this.viewportCard.matches(":popover-open:hover")
       if (clipped && overMessage && wrap.isConnected) this._placeInViewport(this.viewportCard, wrap)
       else this.hideCard()
     } else if (clipped && this.hasCardTarget) {
@@ -100,22 +102,22 @@ export default class extends Controller {
     const viewport = document.documentElement
     const left = Math.max(CARD_EDGE, anchor.left)
     card.style.left = `${left}px`
-    card.style.setProperty('--tooltip-room-right', `${Math.max(0, viewport.clientWidth - left - CARD_EDGE)}px`)
-    if (!card.matches(':popover-open')) card.showPopover()
+    card.style.setProperty("--tooltip-room-right", `${Math.max(0, viewport.clientWidth - left - CARD_EDGE)}px`)
+    if (!card.matches(":popover-open")) card.showPopover()
     const below = Math.max(0, viewport.clientHeight - anchor.bottom - CARD_EDGE)
     const above = Math.max(0, anchor.top - CARD_EDGE)
     const opensAbove = card.scrollHeight > below && above > below
     card.style.maxHeight = `${opensAbove ? above : below}px`
     card.style.top = `${opensAbove ? anchor.top - card.offsetHeight : anchor.bottom}px`
-    card.classList.toggle('tooltip-card--scroll', card.scrollHeight > card.clientHeight)
+    card.classList.toggle("tooltip-card--scroll", card.scrollHeight > card.clientHeight)
   }
 
   _place(card) {
     // Measured where the stylesheet puts it: below the wrap it opens from,
     // neither capped nor slid
-    card.classList.remove('tooltip-card--above', 'tooltip-card--scroll')
-    card.style.removeProperty('--tooltip-card-max-height')
-    card.style.removeProperty('--tooltip-card-shift')
+    card.classList.remove("tooltip-card--above", "tooltip-card--scroll")
+    card.style.removeProperty("--tooltip-card-max-height")
+    card.style.removeProperty("--tooltip-card-shift")
     const clip = this._clipAncestor()
     if (!clip) return
 
@@ -132,27 +134,27 @@ export default class extends Controller {
     // Below when it fits there; else above when it fits there; else the side
     // with more room, slid to the pane's edge below
     const above = height > roomBelow && (height <= roomAbove || roomAbove > roomBelow)
-    card.classList.toggle('tooltip-card--above', above)
+    card.classList.toggle("tooltip-card--above", above)
 
     // Taller than the pane: capped to its inner height, scrolling
     const innerHeight = clip.clientHeight - 2 * CARD_EDGE
     const shownHeight = Math.min(height, innerHeight)
     if (height > innerHeight) {
-      card.style.setProperty('--tooltip-card-max-height', `${innerHeight}px`)
-      card.classList.add('tooltip-card--scroll')
+      card.style.setProperty("--tooltip-card-max-height", `${innerHeight}px`)
+      card.classList.add("tooltip-card--scroll")
     }
     // The card runs past the pane's edge: slid back in, keeping CARD_EDGE
     const overflow = above
       ? paneTop + CARD_EDGE - (anchorRect.top - CARD_GAP - shownHeight)
       : anchorRect.bottom + CARD_GAP + shownHeight - (paneBottom - CARD_EDGE)
-    if (overflow > 0) card.style.setProperty('--tooltip-card-shift', `${above ? overflow : -overflow}px`)
+    if (overflow > 0) card.style.setProperty("--tooltip-card-shift", `${above ? overflow : -overflow}px`)
   }
 
   _clipAncestor() {
     let node = this.element.parentElement
     while (node) {
       const { overflowY } = getComputedStyle(node)
-      if (overflowY === 'hidden' || overflowY === 'auto' || overflowY === 'scroll') return node
+      if (overflowY === "hidden" || overflowY === "auto" || overflowY === "scroll") return node
       node = node.parentElement
     }
     return null

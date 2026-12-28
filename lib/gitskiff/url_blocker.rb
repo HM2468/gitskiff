@@ -23,7 +23,7 @@ module Gitskiff
             addr.ipv6_v4mapped? ? addr.ipv6_to_ipv4 : addr
           end
         rescue SocketError
-          raise BlockedUrlError, "Hostname could not be resolved"
+          raise BlockedUrlError, 'Hostname could not be resolved'
         end
 
         unless allow_localhost || internal
@@ -36,7 +36,7 @@ module Gitskiff
           validate_link_local!(addrs_info)
         end
 
-        raise BlockedUrlError, "Hostname could not be resolved" if addrs_info.empty?
+        raise BlockedUrlError, 'Hostname could not be resolved' if addrs_info.empty?
 
         return_address ? addrs_info.first.ip_address : true
       end
@@ -56,7 +56,7 @@ module Gitskiff
       private
 
       def get_port(uri)
-        uri.port || uri.default_port || { "ssh" => 22, "git" => 9418 }[uri.scheme]
+        uri.port || uri.default_port || { 'ssh' => 22, 'git' => 9418 }[uri.scheme]
       end
 
       def parse_url(url)

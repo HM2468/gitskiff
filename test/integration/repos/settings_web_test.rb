@@ -256,7 +256,7 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
   # every row
   def test_the_manual_lists_the_five_repository_roles
     sign_in developer
-    get "/manual/repo_roles"
+    get '/manual/repo_roles'
     assert_response :success
 
     headers = css_select('table thead th').map { |th| th.text.strip }.drop(1)
@@ -269,12 +269,12 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     end
     assert_select '[data-highlight-role]', count: 0
 
-    get "/manual"
+    get '/manual'
     assert_response :success, 'the first page is the landing page'
-    get "/manual/no-such-page"
+    get '/manual/no-such-page'
     assert_response :not_found
 
-    get "/manual/repo_roles", params: { repo: 'personal', role: 'developer' }
+    get '/manual/repo_roles', params: { repo: 'personal', role: 'developer' }
     assert_includes response.body, I18n.t('manuals.repo_roles.matrix.groups.issues')
     assert_select '[data-highlight-role]', count: 1
   end
@@ -305,11 +305,11 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
   def test_the_old_roles_url_redirects_to_the_manual
     sign_in developer
     get settings_path('members/roles')
-    assert_redirected_to "/manual/repo_roles?role=developer"
+    assert_redirected_to '/manual/repo_roles?role=developer'
 
     personal = IntegrationTests::Fixtures.create_repo(developer, path: 'repo-settings-roles-personal', user: developer)
     get "/#{personal.path_with_namespace}/settings/members/roles"
-    assert_redirected_to "/manual/repo_roles?repo=personal&role=owner"
+    assert_redirected_to '/manual/repo_roles?repo=personal&role=owner'
   end
 
   # Granting RepoMember::OWNER is owner-only (RepoMemberPolicy#create! ->

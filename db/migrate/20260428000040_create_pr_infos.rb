@@ -18,8 +18,8 @@ class CreatePrInfos < ActiveRecord::Migration[8.1]
       t.string "state"
       t.datetime "updated_at", precision: nil
       t.text "viewed_diff_files"
-      t.index ["head_commit_sha"], name: "idx_pr_infos_head_commit_sha"
-      t.index ["pull_request_id"], name: "uq_pr_infos_pr", unique: true
+      t.index [ "head_commit_sha" ], name: "idx_pr_infos_head_commit_sha"
+      t.index [ "pull_request_id" ], name: "uq_pr_infos_pr", unique: true
     end
   end
 end

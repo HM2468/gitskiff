@@ -21,8 +21,7 @@ export default class extends Controller {
   }
 
   render() {
-    this.element.textContent = this.formatValue === "relative"
-      ? formatRelative(this.date)
-      : formatTime(this.date, this.formatValue)
+    this.element.textContent =
+      this.formatValue === "relative" ? formatRelative(this.date) : formatTime(this.date, this.formatValue)
   }
 }

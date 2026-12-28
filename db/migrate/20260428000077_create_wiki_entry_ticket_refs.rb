@@ -8,8 +8,8 @@ class CreateWikiEntryTicketRefs < ActiveRecord::Migration[8.1]
       t.integer "team_id", null: false
       t.integer "ticket_id", null: false
       t.datetime "updated_at", precision: nil, null: false
-      t.index ["entry_id"], name: "idx_wiki_entry_ticket_entry_id"
-      t.index ["ticket_id", "entry_id"], name: "uq_wiki_entry_ticket_ticket_entry_id", unique: true
+      t.index [ "entry_id" ], name: "idx_wiki_entry_ticket_entry_id"
+      t.index [ "ticket_id", "entry_id" ], name: "uq_wiki_entry_ticket_ticket_entry_id", unique: true
     end
   end
 end

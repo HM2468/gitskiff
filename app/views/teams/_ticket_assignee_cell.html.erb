@@ -1,8 +1,7 @@
 <%# Inline assignee switcher for a ticket list row, mirrors the show page's
     assignee dropdown (data-controller="ticket-members").
     locals:
-      ticket    - the Ticket record
-%>
+      ticket    - the Ticket record %>
 <% can_edit_members = can?(current_user, :modify_ticket, ticket) %>
 <div data-controller="ticket-members"
      data-ticket-members-failed-message-value="<%= t('common.errors.ticket_update_failed') %>"

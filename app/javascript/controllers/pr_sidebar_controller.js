@@ -19,7 +19,11 @@ export default class extends Controller {
     // being covered without re-registering.
     this.observer = new MutationObserver((mutations) => {
       for (const m of mutations) {
-        if (m.attributeName === "class" && m.target.matches('[data-dropdown-target="menu"]') && m.target.classList.contains("hidden")) {
+        if (
+          m.attributeName === "class" &&
+          m.target.matches('[data-dropdown-target="menu"]') &&
+          m.target.classList.contains("hidden")
+        ) {
           this.flush()
           return
         }
@@ -48,12 +52,15 @@ export default class extends Controller {
   // same PATCH as a picker change. The button carries the field name
   // (data-pr-sidebar-field) and the id (data-id).
   remove(event) {
-    const btn   = event.currentTarget
+    const btn = event.currentTarget
     const field = btn.dataset.prSidebarField
     const input = this.element.querySelector(`[data-pr-sidebar-field="${field}"]`)
     if (!field || !input) return
 
-    const ids = input.value.split(",").map(s => s.trim()).filter(v => v && v !== btn.dataset.id)
+    const ids = input.value
+      .split(",")
+      .map((s) => s.trim())
+      .filter((v) => v && v !== btn.dataset.id)
     this.pending[field] = ids.join(",")
     this.flush()
   }
@@ -70,10 +77,10 @@ export default class extends Controller {
       method: "PATCH",
       headers: {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content,
-        "Accept": "text/vnd.turbo-stream.html"
+        Accept: "text/vnd.turbo-stream.html",
       },
       body,
-      keepalive: sync
+      keepalive: sync,
     })
 
     if (resp.ok) {

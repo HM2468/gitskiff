@@ -4,46 +4,46 @@
 #
 # Table name: repos(Repositories)
 #
-#  id                 :integer          not null, primary key
-#  archived           :boolean          default(FALSE), not null
-#  bits               :integer          default(19), not null
-#  come_from          :string
-#  default_branch     :string
-#  description        :text
-#  disk_path          :string(540)
-#  homepage           :string
-#  lang_stats         :text
-#  last_activity_at   :datetime
-#  last_push_at       :datetime
-#  min_pr_reviewers   :integer          default(1), not null
-#  name               :string
-#  name_new           :string
-#  path               :string
-#  path_new           :string
-#  pr_merge_option    :string           default("merge"), not null
-#  repo_size          :bigint           default(0), not null
-#  storages           :string
-#  visibility         :string(16)       default("public"), not null
-#  webhook_count      :integer          default(0), not null
-#  created_at         :datetime
-#  updated_at         :datetime
-#  creator_id         :integer
-#  lang_id            :integer          default(0)
-#  namespace_id       :integer
-#  team_id            :integer          default(0), not null
+#  id               :integer          not null, primary key
+#  archived         :boolean          default(FALSE), not null
+#  bits             :integer          default(19), not null
+#  come_from        :string
+#  default_branch   :string
+#  description      :text
+#  disk_path        :string(540)
+#  homepage         :string
+#  lang_stats       :text
+#  last_activity_at :datetime
+#  last_push_at     :datetime
+#  min_pr_reviewers :integer          default(1), not null
+#  name             :string
+#  name_new         :string
+#  path             :string
+#  path_new         :string
+#  pr_merge_option  :string           default("merge"), not null
+#  repo_size        :bigint(8)        default(0), not null
+#  storages         :string
+#  visibility       :string(16)       default("public"), not null
+#  webhook_count    :integer          default(0), not null
+#  created_at       :datetime
+#  updated_at       :datetime
+#  creator_id       :integer
+#  lang_id          :integer          default(0)
+#  namespace_id     :integer
+#  team_id          :integer          default(0), not null
 #
 # Indexes
 #
-#  idx_repos_bits                                    (bits)
-#  idx_repos_creator                                 (creator_id)
-#  idx_repos_disk_path                               (disk_path)
-#  idx_repos_ns                                      (namespace_id)
-#  idx_repos_ns_created                              (namespace_id,created_at)
-#  idx_repos_path_ns_ci                              (namespace_id, lower((path)::text))
-#  idx_repos_team                                    (team_id)
-#  uq_repos_ns_name_new                              (namespace_id,name_new) UNIQUE
-#  uq_repos_ns_path_new                              (namespace_id,path_new) UNIQUE
-#  uq_repos_path_ns                                  (path,namespace_id) UNIQUE
+#  idx_repos_bits        (bits)
+#  idx_repos_creator     (creator_id)
+#  idx_repos_disk_path   (disk_path)
+#  idx_repos_ns          (namespace_id)
+#  idx_repos_ns_created  (namespace_id,created_at)
+#  idx_repos_path_ns_ci  (namespace_id, lower((path)::text))
+#  idx_repos_team        (team_id)
+#  uq_repos_ns_name_new  (namespace_id,name_new) UNIQUE
+#  uq_repos_ns_path_new  (namespace_id,path_new) UNIQUE
+#  uq_repos_path_ns      (path,namespace_id) UNIQUE
 #
 
 class Repo < ActiveRecord::Base

@@ -17,8 +17,8 @@
 #
 # Indexes
 #
-#  idx_team_members_team_role_id            (team_id,role_id)
-#  idx_team_members_user                    (user_id)
+#  idx_team_members_team_role_id  (team_id,role_id)
+#  idx_team_members_user          (user_id)
 #
 
 class TeamMember < ActiveRecord::Base

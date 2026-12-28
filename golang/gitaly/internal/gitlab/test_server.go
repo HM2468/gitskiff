@@ -20,9 +20,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	internalauth "gitskiff.dev/internalauth"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
+	internalauth "gitskiff.dev/internalauth"
 )
 
 var changeLineRegex = regexp.MustCompile("^[a-f0-9]{40} [a-f0-9]{40} refs/[^ ]+$")

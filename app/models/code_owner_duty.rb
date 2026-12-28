@@ -6,8 +6,8 @@
 #  file_path      :string
 #  line_num       :string
 #  rule_regex     :string
-#  pr_reviewer_id :integer
 #  commit_id      :string
+#  pr_reviewer_id :integer
 #
 # Indexes
 #

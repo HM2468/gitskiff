@@ -13,18 +13,18 @@ class KbNotificationsTest < ActiveSupport::TestCase
     entry = doc
     entry.define_singleton_method(:can_read?) { |user| user.id == 101 }
     eligibility = Mentions::Eligibility.new(entry)
-    assert_equal [reader], eligibility.readable([reader, outsider])
+    assert_equal [ reader ], eligibility.readable([ reader, outsider ])
     entry.password = 'protected'
-    assert_empty eligibility.readable([reader])
+    assert_empty eligibility.readable([ reader ])
     entry.password = nil
     entry.deleted_at = Time.current
-    assert_empty eligibility.readable([reader])
+    assert_empty eligibility.readable([ reader ])
   end
 
   test 'KB events are database only and do not fan out to integrations' do
     %w[kb.comment_created kb.comment_mentions_added].each do |key|
       definition = EventBus::Registry.fetch!(key)
-      assert_equal ['database'], definition[:available_channels]
+      assert_equal [ 'database' ], definition[:available_channels]
       assert_equal false, definition[:integrations]
       assert_equal 'comment.created', definition[:preference_key]
     end

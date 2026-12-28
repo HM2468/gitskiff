@@ -35,11 +35,11 @@ module Gitskiff
 
     # What may follow an identifier to prove it is being called.
     FOLLOW_KINDS = {
-      string:     -> (tok, _) { tok.qualname.match?(STRING_RE) },
-      number:     -> (tok, _) { tok.qualname.match?(NUMBER_RE) },
-      open_paren: -> (tok, val) { tok == PUNCTUATION && val == '(' },
-      open_brace: -> (tok, val) { tok == PUNCTUATION && val == '{' },
-      do_keyword: -> (tok, val) { tok == KEYWORD && val.strip == 'do' }
+      string:     ->(tok, _) { tok.qualname.match?(STRING_RE) },
+      number:     ->(tok, _) { tok.qualname.match?(NUMBER_RE) },
+      open_paren: ->(tok, val) { tok == PUNCTUATION && val == '(' },
+      open_brace: ->(tok, val) { tok == PUNCTUATION && val == '{' },
+      do_keyword: ->(tok, val) { tok == KEYWORD && val.strip == 'do' }
     }.freeze
 
     # Per-language rules:
@@ -50,38 +50,38 @@ module Gitskiff
     #                    identifier that directly follows one of them
     LANGUAGES = {
       'ruby' => {
-        name_tokens: [NAME].freeze,
+        name_tokens: [ NAME ].freeze,
         lowercase_only: true,
         call_follows: %i[string number open_paren open_brace do_keyword].freeze
       }.freeze,
       'go' => {
-        name_tokens: [NAME].freeze,
-        after: ['.'].freeze
+        name_tokens: [ NAME ].freeze,
+        after: [ '.' ].freeze
       }.freeze,
       'javascript' => {
-        name_tokens: [NAME_OTHER].freeze,
-        after: ['.'].freeze
+        name_tokens: [ NAME_OTHER ].freeze,
+        after: [ '.' ].freeze
       }.freeze,
       'typescript' => {
-        name_tokens: [NAME_OTHER].freeze,
-        after: ['.'].freeze
+        name_tokens: [ NAME_OTHER ].freeze,
+        after: [ '.' ].freeze
       }.freeze,
       'python' => {
-        name_tokens: [NAME].freeze,
-        after: ['.'].freeze
+        name_tokens: [ NAME ].freeze,
+        after: [ '.' ].freeze
       }.freeze,
       'c' => {
-        name_tokens: [NAME].freeze,
+        name_tokens: [ NAME ].freeze,
         call_follows: %i[open_paren string].freeze
       }.freeze,
       'cpp' => {
-        name_tokens: [NAME].freeze,
-        after: ['::'].freeze,
+        name_tokens: [ NAME ].freeze,
+        after: [ '::' ].freeze,
         call_follows: %i[open_paren].freeze
       }.freeze,
       'java' => {
-        name_tokens: [NAME, NAME_ATTRIBUTE].freeze,
-        after: ['.'].freeze,
+        name_tokens: [ NAME, NAME_ATTRIBUTE ].freeze,
+        after: [ '.' ].freeze,
         call_follows: %i[open_paren].freeze
       }.freeze
     }.freeze
@@ -106,13 +106,13 @@ module Gitskiff
 
           tokens.each do |tok, val|
             if pending && same_line_space?(tok, val)
-              buffered << [tok, val]
+              buffered << [ tok, val ]
               next
             end
 
             if pending
               yielder << if call?(pending, previous, tok, val, rules)
-                           [NAME_FUNCTION, pending[1]]
+                           [ NAME_FUNCTION, pending[1] ]
                          else
                            pending
                          end
@@ -123,10 +123,10 @@ module Gitskiff
             end
 
             if bare_name?(tok, val, rules)
-              pending = [tok, val]
+              pending = [ tok, val ]
             else
-              yielder << [tok, val]
-              previous = [tok, val] unless whitespace?(tok, val)
+              yielder << [ tok, val ]
+              previous = [ tok, val ] unless whitespace?(tok, val)
             end
           end
 

@@ -4,31 +4,35 @@ import flatpickr from "flatpickr"
 export default class extends Controller {
   static targets = ["input", "resetButton", "display", "trigger"]
   static values = {
-    mode:                 { type: String, default: "single" },
-    startName:            String,
-    endName:              String,
-    altInputClass:        { type: String, default: "text-sm font-medium text-gray-700 focus:outline-none focus:ring-0 border-0 p-0 w-full cursor-pointer bg-white" },
-    altFormat:            { type: String, default: "d M Y" },
+    mode: { type: String, default: "single" },
+    startName: String,
+    endName: String,
+    altInputClass: {
+      type: String,
+      default:
+        "text-sm font-medium text-gray-700 focus:outline-none focus:ring-0 border-0 p-0 w-full cursor-pointer bg-white",
+    },
+    altFormat: { type: String, default: "d M Y" },
     wrapperAdditionalClass: { type: String, default: "w-full" },
-    minDate:              { type: String, default: "1970-01-01" },
-    maxDate:              String,
-    resetStartDate:       String,
-    resetEndDate:         String,
-    autoSubmit:           { type: Boolean, default: false },
+    minDate: { type: String, default: "1970-01-01" },
+    maxDate: String,
+    resetStartDate: String,
+    resetEndDate: String,
+    autoSubmit: { type: Boolean, default: false },
     appendToClosestDialog: { type: Boolean, default: false },
   }
 
   connect() {
     const options = {
-      altInput:    true,
-      altFormat:   this.altFormatValue,
+      altInput: true,
+      altFormat: this.altFormatValue,
       altInputClass: this.altInputClassValue,
-      dateFormat:  "Y-m-d",
-      clickOpens:  true,
-      position:    "auto right",
-      locale:      { rangeSeparator: " – " },
-      minDate:     this.minDateValue,
-      maxDate:     this.hasMaxDateValue ? this.maxDateValue : new Date(),
+      dateFormat: "Y-m-d",
+      clickOpens: true,
+      position: "auto right",
+      locale: { rangeSeparator: " – " },
+      minDate: this.minDateValue,
+      maxDate: this.hasMaxDateValue ? this.maxDateValue : new Date(),
     }
 
     // A <dialog> opened with showModal() lives in the browser top layer; a
@@ -46,15 +50,15 @@ export default class extends Controller {
       options.onChange = this.handleRangeChange.bind(this)
 
       const startField = this.element.querySelector(`input[name="${this.startNameValue}"]`)
-      const endField   = this.element.querySelector(`input[name="${this.endNameValue}"]`)
+      const endField = this.element.querySelector(`input[name="${this.endNameValue}"]`)
       if (startField?.value && endField?.value) {
         options.defaultDate = [startField.value, endField.value]
       }
     }
 
     if (this.hasDisplayTarget) {
-      options.altInput  = false
-      options.onChange  = (selectedDates) => {
+      options.altInput = false
+      options.onChange = (selectedDates) => {
         this.updateDisplay(selectedDates)
         if (this.modeValue === "range" && selectedDates.length === 2) {
           this.handleRangeChange(selectedDates)
@@ -76,7 +80,7 @@ export default class extends Controller {
 
     const wrapper = this.inputTarget.parentElement
     if (wrapper?.classList.contains("flatpickr-wrapper") && this.wrapperAdditionalClassValue) {
-      wrapper.classList.add(...this.wrapperAdditionalClassValue.split(" ").filter(c => c.trim()))
+      wrapper.classList.add(...this.wrapperAdditionalClassValue.split(" ").filter((c) => c.trim()))
     }
 
     // Without a trigger target the whole element opens the picker; with
@@ -91,8 +95,8 @@ export default class extends Controller {
   }
 
   handleClick(event) {
-    const isAltInput    = this.fp.altInput && event.target === this.fp.altInput
-    const isInput       = event.target === this.inputTarget
+    const isAltInput = this.fp.altInput && event.target === this.fp.altInput
+    const isInput = event.target === this.inputTarget
     const isResetButton = this.hasResetButtonTarget && this.resetButtonTarget.contains(event.target)
     if (this.hasTriggerTarget && !this.triggerTarget.contains(event.target)) return
     if (!isAltInput && !isInput && !isResetButton) this.fp.open()
@@ -100,11 +104,11 @@ export default class extends Controller {
 
   handleRangeChange(selectedDates) {
     if (selectedDates.length !== 2) return
-    const [start, end]  = selectedDates
-    const startField    = this.element.querySelector(`input[name="${this.startNameValue}"]`)
-    const endField      = this.element.querySelector(`input[name="${this.endNameValue}"]`)
+    const [start, end] = selectedDates
+    const startField = this.element.querySelector(`input[name="${this.startNameValue}"]`)
+    const endField = this.element.querySelector(`input[name="${this.endNameValue}"]`)
     if (startField) startField.value = this._formatDate(start)
-    if (endField)   endField.value   = this._formatDate(end)
+    if (endField) endField.value = this._formatDate(end)
     this._dispatchChange(startField?.value, endField?.value)
   }
 
@@ -113,11 +117,11 @@ export default class extends Controller {
     if (this.modeValue !== "range") return
 
     const startField = this.element.querySelector(`input[name="${this.startNameValue}"]`)
-    const endField   = this.element.querySelector(`input[name="${this.endNameValue}"]`)
+    const endField = this.element.querySelector(`input[name="${this.endNameValue}"]`)
     const rs = this.hasResetStartDateValue ? this.resetStartDateValue : ""
-    const re = this.hasResetEndDateValue   ? this.resetEndDateValue   : ""
+    const re = this.hasResetEndDateValue ? this.resetEndDateValue : ""
     if (startField) startField.value = rs
-    if (endField)   endField.value   = re
+    if (endField) endField.value = re
     rs && re ? this.fp.setDate([rs, re], true) : this.fp.clear()
     this._dispatchChange(startField?.value, endField?.value)
   }
@@ -128,9 +132,9 @@ export default class extends Controller {
       this.displayTarget.textContent = this.displayTarget.dataset.placeholder || ""
       return
     }
-    const fmt   = this.altFormatValue
+    const fmt = this.altFormatValue
     const start = this.fp.formatDate(selectedDates[0], fmt)
-    const end   = selectedDates[1] ? this.fp.formatDate(selectedDates[1], fmt) : null
+    const end = selectedDates[1] ? this.fp.formatDate(selectedDates[1], fmt) : null
     this.displayTarget.textContent = end ? `${start} – ${end}` : start
   }
 

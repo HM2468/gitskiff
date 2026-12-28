@@ -14,7 +14,7 @@ export default class extends Controller {
     const chartOptions = this.mergeOptions(type, options)
     if (tooltipTitles) {
       chartOptions.plugins.tooltip.callbacks = {
-        title: ([item]) => item ? tooltipTitles[item.dataIndex] : ""
+        title: ([item]) => (item ? tooltipTitles[item.dataIndex] : ""),
       }
     }
     this.chart = new Chart(canvas, { type, data, options: chartOptions })
@@ -30,7 +30,7 @@ export default class extends Controller {
     const axis = {
       grid: { color: "#f3f4f6", drawTicks: false },
       border: { display: false },
-      ticks: { color: "#9ca3af", padding: 6, precision: 0 }
+      ticks: { color: "#9ca3af", padding: 6, precision: 0 },
     }
     const base = {
       responsive: true,
@@ -42,11 +42,11 @@ export default class extends Controller {
           display: circular || (this.configValue.data.datasets || []).length > 1,
           position: circular ? "right" : "top",
           align: circular ? "center" : "end",
-          labels: { color: "#4b5563", boxWidth: 8, boxHeight: 8, usePointStyle: true, padding: 12 }
+          labels: { color: "#4b5563", boxWidth: 8, boxHeight: 8, usePointStyle: true, padding: 12 },
         },
-        tooltip: { backgroundColor: "#111827", padding: 8, cornerRadius: 6, boxPadding: 4 }
+        tooltip: { backgroundColor: "#111827", padding: 8, cornerRadius: 6, boxPadding: 4 },
       },
-      scales: circular ? {} : { x: { ...axis, grid: { display: false } }, y: { ...axis, beginAtZero: true } }
+      scales: circular ? {} : { x: { ...axis, grid: { display: false } }, y: { ...axis, beginAtZero: true } },
     }
     return this.deepMerge(base, options)
   }

@@ -5,8 +5,7 @@
     Recycle bin tickets: Restore / Delete forever
     locals:
       ticket      - the Ticket record
-      ticket_href - path to the ticket's detail page (used for "copy link")
-%>
+      ticket_href - path to the ticket's detail page (used for "copy link") %>
 <% in_recycle_bin = ticket.in_recycle_bin? %>
 <% trigger = capture do %>
   <button type="button"

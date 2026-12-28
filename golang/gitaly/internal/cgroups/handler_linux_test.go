@@ -149,8 +149,8 @@ func TestRepoCgroups(t *testing.T) {
 		expected expectedCgroup
 	}{
 		{
-			name:     "all config specified",
-			cfg:      defaultCgroupsConfig().Repositories,
+			name: "all config specified",
+			cfg:  defaultCgroupsConfig().Repositories,
 			expected: expectedCgroup{
 				wantMemoryBytes: 1024000,
 				wantCPUWeight:   256,

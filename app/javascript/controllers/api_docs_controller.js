@@ -31,75 +31,105 @@ const gitSkiffSwaggerPlugin = () => ({
   },
   wrapComponents: {
     Select: (Original, { React }) => {
-      function ParameterDropdown({ allowedValues, allowEmptyValue = true, disabled, value, onChange, className, title }) {
+      function ParameterDropdown({
+        allowedValues,
+        allowEmptyValue = true,
+        disabled,
+        value,
+        onChange,
+        className,
+        title,
+      }) {
         const trigger = React.useRef(null)
         const [selected, setSelected] = React.useState(value ?? "")
         React.useEffect(() => setSelected(value ?? ""), [value])
 
         const options = Array.from(allowedValues, (entry) => [String(entry), String(entry)])
         if (allowEmptyValue) options.unshift(["", "--"])
-        const selectedIndex = Math.max(0, options.findIndex(([key]) => key === String(selected)))
+        const selectedIndex = Math.max(
+          0,
+          options.findIndex(([key]) => key === String(selected))
+        )
         const close = () => {
           document.dispatchEvent(new CustomEvent("dropdown:close-all"))
           trigger.current?.focus()
         }
         const h = React.createElement
 
-        return h("div", {
-          className: "api-docs-parameter-dropdown relative inline-block max-w-full align-top",
-          "data-controller": "dropdown",
-          onKeyDown: (event) => {
-            if (event.key === "Escape" && trigger.current?.getAttribute("aria-expanded") === "true") {
-              event.stopPropagation()
-              close()
-            }
+        return h(
+          "div",
+          {
+            className: "api-docs-parameter-dropdown relative inline-block max-w-full align-top",
+            "data-controller": "dropdown",
+            onKeyDown: (event) => {
+              if (event.key === "Escape" && trigger.current?.getAttribute("aria-expanded") === "true") {
+                event.stopPropagation()
+                close()
+              }
+            },
           },
-        },
-        h("button", {
-          ref: trigger,
-          type: "button",
-          className: `form-input flex items-center justify-between gap-2 text-left ${className || ""}`,
-          disabled,
-          title,
-          "aria-expanded": false,
-          "aria-invalid": className === "invalid" || undefined,
-          "data-action": "click->dropdown#toggle",
-        },
-        h("span", { className: "min-w-0 truncate" }, options[selectedIndex]?.[1]),
-        h("i", { className: "ri-arrow-down-s-fill dropdown-caret shrink-0", "aria-hidden": true })),
-        h("div", {
-          className: "dropdown-menu dropdown-menu-w-sm left-0 top-full hidden max-h-64 overflow-y-auto",
-          "data-dropdown-target": "menu",
-        }, options.map(([key, label], index) => h("button", {
-          key: index,
-          type: "button",
-          className: index === selectedIndex ? "dropdown-item selected" : "dropdown-item",
-          disabled,
-          onClick: () => {
-            setSelected(key)
-            onChange?.(key)
-            close()
-          },
-        }, label))))
+          h(
+            "button",
+            {
+              ref: trigger,
+              type: "button",
+              className: `form-input flex items-center justify-between gap-2 text-left ${className || ""}`,
+              disabled,
+              title,
+              "aria-expanded": false,
+              "aria-invalid": className === "invalid" || undefined,
+              "data-action": "click->dropdown#toggle",
+            },
+            h("span", { className: "min-w-0 truncate" }, options[selectedIndex]?.[1]),
+            h("i", { className: "ri-arrow-down-s-fill dropdown-caret shrink-0", "aria-hidden": true })
+          ),
+          h(
+            "div",
+            {
+              className: "dropdown-menu dropdown-menu-w-sm left-0 top-full hidden max-h-64 overflow-y-auto",
+              "data-dropdown-target": "menu",
+            },
+            options.map(([key, label], index) =>
+              h(
+                "button",
+                {
+                  key: index,
+                  type: "button",
+                  className: index === selectedIndex ? "dropdown-item selected" : "dropdown-item",
+                  disabled,
+                  onClick: () => {
+                    setSelected(key)
+                    onChange?.(key)
+                    close()
+                  },
+                },
+                label
+              )
+            )
+          )
+        )
       }
 
-      return (props) => React.createElement(
-        props.multiple || !props.allowedValues ? Original : ParameterDropdown,
-        props
-      )
+      return (props) =>
+        React.createElement(props.multiple || !props.allowedValues ? Original : ParameterDropdown, props)
     },
-    contentType: (Original, { React }) => (props) => {
-      const singleType = props.contentTypes?.size === 1
-      // Keep Swagger's content type component mounted so it still initializes
-      // the request Content-Type and response Accept values.
-      return React.createElement(
-        React.Fragment,
-        null,
-        React.createElement("div", { hidden: singleType, className: singleType ? undefined : "contents" },
-          React.createElement(Original, props)),
-        singleType && React.createElement("span", { className: "api-docs-media-type" }, props.contentTypes.first())
-      )
-    },
+    contentType:
+      (Original, { React }) =>
+      (props) => {
+        const singleType = props.contentTypes?.size === 1
+        // Keep Swagger's content type component mounted so it still initializes
+        // the request Content-Type and response Accept values.
+        return React.createElement(
+          React.Fragment,
+          null,
+          React.createElement(
+            "div",
+            { hidden: singleType, className: singleType ? undefined : "contents" },
+            React.createElement(Original, props)
+          ),
+          singleType && React.createElement("span", { className: "api-docs-media-type" }, props.contentTypes.first())
+        )
+      },
   },
 })
 
@@ -114,7 +144,10 @@ function loadSwaggerUI(scriptUrl, styleUrl) {
     const script = document.createElement("script")
     script.src = scriptUrl
     script.onload = resolve
-    script.onerror = () => { loader = null; reject() }
+    script.onerror = () => {
+      loader = null
+      reject()
+    }
     document.head.appendChild(script)
   })
   return loader
@@ -122,8 +155,13 @@ function loadSwaggerUI(scriptUrl, styleUrl) {
 
 export default class extends Controller {
   static values = {
-    spec: Object, copyText: String, copiedText: String, chooseFileText: String, noFileText: String,
-    scriptUrl: String, styleUrl: String
+    spec: Object,
+    copyText: String,
+    copiedText: String,
+    chooseFileText: String,
+    noFileText: String,
+    scriptUrl: String,
+    styleUrl: String,
   }
 
   async connect() {
@@ -143,7 +181,7 @@ export default class extends Controller {
       persistAuthorization: true,
       // Parameter inputs are editable right away instead of greyed out
       // until "Try it out" is clicked
-      tryItOutEnabled: true
+      tryItOutEnabled: true,
     })
     // The servers bar renders after onComplete and may re-render later
     this.addBaseUrlCopy()
@@ -180,8 +218,12 @@ export default class extends Controller {
     // Swagger renders this heading and pre together after each Execute.
     this.element.querySelectorAll(".live-responses-table h5").forEach((heading) => {
       const block = heading.parentElement
-      if (heading.textContent !== "Response headers" || !heading.nextElementSibling?.matches("pre.microlight")
-        || block.classList.contains("api-docs-response-headers")) return
+      if (
+        heading.textContent !== "Response headers" ||
+        !heading.nextElementSibling?.matches("pre.microlight") ||
+        block.classList.contains("api-docs-response-headers")
+      )
+        return
 
       block.classList.add("api-docs-response-headers")
       const copy = this.buildCopyButton()
@@ -265,7 +307,7 @@ export default class extends Controller {
       top: `${rect.top - 6}px`,
       bottom: "auto",
       margin: "0",
-      translate: "-50% -100%"
+      translate: "-50% -100%",
     })
     document.body.appendChild(tip)
 

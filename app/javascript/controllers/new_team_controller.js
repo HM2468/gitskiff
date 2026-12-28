@@ -55,5 +55,4 @@ export default class extends Controller {
       .replace(/\s+/g, "-")
       .replace(/[^a-z0-9_-]/g, "")
   }
-
 }

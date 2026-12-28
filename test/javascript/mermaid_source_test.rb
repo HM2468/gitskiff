@@ -14,7 +14,7 @@ class MermaidSourceTest < Minitest::Test
 
   ACCEPTED = {
     'class definitions' => "graph LR;\n  A-->b0;\n  b0:::branch-->B;\n  classDef branch fill:#f96;\n  classDef tag fill:yellow;",
-    'inline class definition' => "graph LR; A-->B; classDef x fill:#f9f,stroke:#333,stroke-width:4px; class A x",
+    'inline class definition' => 'graph LR; A-->B; classDef x fill:#f9f,stroke:#333,stroke-width:4px; class A x',
     'node and link styles' => "flowchart LR\n  A-->B\n  style A fill:#bbf,stroke-dasharray: 5 5\n  linkStyle 0 stroke:red",
     'URL text in labels' => "flowchart LR\n  A[https://example.com/x] --> B[\"// comment\"]\n  B --> C[URL (signed)]",
     'click link' => "flowchart LR\n  A-->B\n  click A \"https://example.com\"",
@@ -28,7 +28,7 @@ class MermaidSourceTest < Minitest::Test
     'CSS url' => "graph LR\n  A\n  style A fill:url(https://evil.test/x)",
     'escaped CSS url' => "graph LR\n  A\n  classDef x fill:u\\72l(//evil.test/x)",
     'CSS breaking out of its rule' => "graph LR\n  A\n  classDef x fill:red}body{display:none",
-    'CSS after a semicolon' => "graph LR; A; style A background:image-set(\"//evil.test/x\" 1x)",
+    'CSS after a semicolon' => 'graph LR; A; style A background:image-set("//evil.test/x" 1x)',
     'HTML image' => "flowchart LR\n  A[\"<img src=https://evil.test/x>\"]",
     'Markdown image' => "flowchart LR\n  A[\"`![x](https://evil.test/x)`\"]",
     'image shape' => "flowchart LR\n  A@{ img: \"https://evil.test/x\" }",

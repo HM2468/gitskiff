@@ -13,9 +13,9 @@ import { Controller } from "@hotwired/stimulus"
 //     <div class="hidden …" data-submenu-target="panel"
 //          data-action="keydown->submenu#panelKey">…</div>
 //   </div>
-const OPEN_DELAY = 80     // hover intent
-const SWITCH_DELAY = 300  // a sibling submenu is open
-const CLOSE_DELAY = 400   // grace after the pointer leaves
+const OPEN_DELAY = 80 // hover intent
+const SWITCH_DELAY = 300 // a sibling submenu is open
+const CLOSE_DELAY = 400 // grace after the pointer leaves
 
 const openSubmenus = new WeakMap() // parent element → its open submenu
 
@@ -71,7 +71,7 @@ export default class extends Controller {
   }
 
   triggerKey(event) {
-    if (![ "Enter", " ", "ArrowLeft" ].includes(event.key)) return
+    if (!["Enter", " ", "ArrowLeft"].includes(event.key)) return
     event.preventDefault()
     this.open()
     this.items()[0]?.focus()
@@ -109,7 +109,7 @@ export default class extends Controller {
   }
 
   items() {
-    return [ ...this.panelTarget.querySelectorAll("button:not([disabled]), a[href]") ]
+    return [...this.panelTarget.querySelectorAll("button:not([disabled]), a[href]")]
   }
 
   clearTimers() {

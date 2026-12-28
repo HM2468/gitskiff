@@ -4,24 +4,26 @@
 #
 # Table name: web_hooks
 #
-#  id           :bigint(8)        not null, primary key
-#  active       :boolean          default(TRUE), not null
-#  auth_config    :jsonb            not null
-#  auth_header  :string(128)
-#  auth_secret  :text
-#  auth_type    :string(32)       default("none"), not null
-#  description  :text
-#  title        :string(128)
-#  event_filter :jsonb            not null
-#  event_keys   :text             default([]), not null, is an Array
-#  hook_type    :string(16)       default("system"), not null
-#  url          :text             not null
-#  custom_headers :text
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  creator_id   :integer
-#  repo_id      :integer
-#  team_id      :integer          not null
+#  id                   :bigint(8)        not null, primary key
+#  active               :boolean          default(TRUE), not null
+#  auth_config          :jsonb            not null
+#  auth_header          :string(128)
+#  auth_secret          :text
+#  auth_type            :string(32)       default("none"), not null
+#  consecutive_failures :integer          default(0), not null
+#  custom_headers       :text
+#  description          :text
+#  disabled_at          :datetime
+#  event_filter         :jsonb            not null
+#  event_keys           :text             default([]), not null, is an Array
+#  hook_type            :string(16)       default("system"), not null
+#  title                :string(128)
+#  url                  :text             not null
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  creator_id           :integer
+#  repo_id              :integer
+#  team_id              :integer          not null
 #
 # Indexes
 #

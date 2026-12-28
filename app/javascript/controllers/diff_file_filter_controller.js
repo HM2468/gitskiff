@@ -12,9 +12,9 @@ export default class extends Controller {
 
   filter(event) {
     const query = (event.detail?.query || "").toLowerCase()
-    const list  = this.listTarget
+    const list = this.listTarget
     const items = list.querySelectorAll("a.compare-file-item")
-    const dirs  = list.querySelectorAll(".compare-file-dir")
+    const dirs = list.querySelectorAll(".compare-file-dir")
 
     if (query === "") {
       for (const el of items) el.style.display = ""
@@ -23,7 +23,8 @@ export default class extends Controller {
     }
     // Show/hide file links; show parent dirs if any child matches
     for (const el of items) {
-      el.style.display = el.title?.toLowerCase().includes(query) || el.textContent.toLowerCase().includes(query) ? "" : "none"
+      el.style.display =
+        el.title?.toLowerCase().includes(query) || el.textContent.toLowerCase().includes(query) ? "" : "none"
     }
     for (const dir of dirs) {
       const hasVisible = dir.querySelector("a.compare-file-item:not([style*='none'])")

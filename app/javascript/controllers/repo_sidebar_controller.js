@@ -3,11 +3,11 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["sidebarTree", "mainTree", "navBar", "navPath"]
-  static values  = { owner: String, repo: String, ref: String, logsBase: String }
+  static values = { owner: String, repo: String, ref: String, logsBase: String }
 
   connect() {
-    this._pathStack    = []
-    this._rootHtml     = this.sidebarTreeTarget.innerHTML
+    this._pathStack = []
+    this._rootHtml = this.sidebarTreeTarget.innerHTML
 
     this._boundFrameLoad = this._onBlobFrameLoad.bind(this)
     document.addEventListener("turbo:frame-load", this._boundFrameLoad)
@@ -16,8 +16,8 @@ export default class extends Controller {
     this.sidebarTreeTarget.addEventListener("click", this._boundTreeClick)
 
     // blob page: auto-expand tree to the directory containing the current file
-    const blobPath   = this.sidebarTreeTarget.dataset.blobPath
-    const blobId     = this.sidebarTreeTarget.dataset.blobId
+    const blobPath = this.sidebarTreeTarget.dataset.blobPath
+    const blobId = this.sidebarTreeTarget.dataset.blobId
     if (blobPath) {
       this._initBlobSidebar(blobPath, blobId)
     }
@@ -31,11 +31,11 @@ export default class extends Controller {
   // Toggle sidebar folder open/closed on click
   async toggleFolder(event) {
     event.preventDefault()
-    const link   = event.currentTarget
-    const path   = link.dataset.path
-    const item   = link.closest(".sidebar-folder-item")
-    const depth  = parseInt(item.dataset.depth || "0")
-    const icon   = link.querySelector(".sidebar-folder-icon")
+    const link = event.currentTarget
+    const path = link.dataset.path
+    const item = link.closest(".sidebar-folder-item")
+    const depth = parseInt(item.dataset.depth || "0")
+    const icon = link.querySelector(".sidebar-folder-icon")
     const isOpen = item.dataset.open === "true"
 
     if (isOpen) {
@@ -175,7 +175,7 @@ export default class extends Controller {
   }
 
   _selectTreeFile(el, { reveal }) {
-    this.sidebarTreeTarget.querySelectorAll("a.repo-tree-file.is-selected").forEach(other => {
+    this.sidebarTreeTarget.querySelectorAll("a.repo-tree-file.is-selected").forEach((other) => {
       if (other === el) return
       other.classList.remove("is-selected")
       other.removeAttribute("aria-current")
@@ -203,16 +203,18 @@ export default class extends Controller {
       const resp = await fetch(url, { headers: { Accept: "application/json" } })
       if (!resp.ok) return null
       return await resp.json()
-    } catch(e) { return null }
+    } catch (e) {
+      return null
+    }
   }
 
   _blobUrl(file) {
-    const blobId   = typeof file === 'object' ? file.blob_id : file
-    const filePath = typeof file === 'object' ? (file.raw_path || file.path || null) : null
-    const base     = `/${this.ownerValue}/${this.repoValue}/blob/${blobId}`
-    const params   = new URLSearchParams()
-    params.set('ref', this.refValue)
-    if (filePath) params.set('path', filePath)
+    const blobId = typeof file === "object" ? file.blob_id : file
+    const filePath = typeof file === "object" ? file.raw_path || file.path || null : null
+    const base = `/${this.ownerValue}/${this.repoValue}/blob/${blobId}`
+    const params = new URLSearchParams()
+    params.set("ref", this.refValue)
+    if (filePath) params.set("path", filePath)
     return `${base}?${params}`
   }
 
@@ -223,11 +225,11 @@ export default class extends Controller {
   _childRows(data, depth, parentPath) {
     const fragment = document.createDocumentFragment()
 
-    ;(data.tree?.folders || []).forEach(folder => {
+    ;(data.tree?.folders || []).forEach((folder) => {
       fragment.appendChild(this._folderItem(folder, depth, parentPath))
     })
 
-    ;(data.tree?.files || []).forEach(file => {
+    ;(data.tree?.files || []).forEach((file) => {
       fragment.appendChild(this._fileLink(file, depth, parentPath))
     })
     return fragment
@@ -238,8 +240,8 @@ export default class extends Controller {
   // (modules/file_tree.css), indented to its depth — and toggles the folder
   _folderItem(folder, depth, parentPath) {
     const div = document.createElement("div")
-    div.className     = "sidebar-folder-item"
-    div.dataset.path  = folder.raw_path
+    div.className = "sidebar-folder-item"
+    div.dataset.path = folder.raw_path
     div.dataset.depth = depth
     if (parentPath) div.dataset.parentPath = parentPath
     div.innerHTML = `
@@ -258,12 +260,12 @@ export default class extends Controller {
   // (sidebar-child-item) carries the parent path like the folders do
   _fileLink(file, depth, parentPath) {
     const a = document.createElement("a")
-    a.href               = this._blobUrl(file)
-    a.dataset.blobId     = file.blob_id || ""
-    a.dataset.path       = file.raw_path || file.path || ""
+    a.href = this._blobUrl(file)
+    a.dataset.blobId = file.blob_id || ""
+    a.dataset.path = file.raw_path || file.path || ""
     if (parentPath) a.dataset.parentPath = parentPath
     a.dataset.turboFrame = "blob-content"
-    a.className          = "repo-tree-file file-tree-row" + (parentPath ? " sidebar-child-item" : "")
+    a.className = "repo-tree-file file-tree-row" + (parentPath ? " sidebar-child-item" : "")
     a.style.setProperty("--file-tree-depth", depth)
     a.innerHTML = `
       <i class="ri-file-text-line file-tree-icon"></i>
@@ -273,16 +275,16 @@ export default class extends Controller {
 
   _renderSidebar(data, currentPath) {
     const html = [
-      ...(data.tree?.folders || []).map(folder => this._folderItem(folder, 0).outerHTML),
-      ...(data.tree?.files || []).map(file => this._fileLink(file, 0).outerHTML)
+      ...(data.tree?.folders || []).map((folder) => this._folderItem(folder, 0).outerHTML),
+      ...(data.tree?.files || []).map((file) => this._fileLink(file, 0).outerHTML),
     ].join("")
     this.sidebarTreeTarget.innerHTML = html
   }
 
   _renderMain(data, path) {
     const logsBase = `/${this.ownerValue}/${this.repoValue}/logs_tree/${this.refValue}`
-    const logsUrl  = path ? `${logsBase}/${path}` : `${logsBase}`
-    const rows     = []
+    const logsUrl = path ? `${logsBase}/${path}` : `${logsBase}`
+    const rows = []
 
     const rc = data.recent_commit
     if (rc) {
@@ -291,15 +293,15 @@ export default class extends Controller {
         <div class="grid items-center px-4 py-2.5 bg-[#f6f8fa] border-b border-gray-200 text-xs"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
           <span>${avatar}</span>
-          <a class="font-semibold text-gray-900 truncate">${this._esc(rc.author?.name||"")}</a>
+          <a class="font-semibold text-gray-900 truncate">${this._esc(rc.author?.name || "")}</a>
           <span class="text-gray-600 min-w-0" data-recent-message>${this._esc(rc.message || rc.title || "")}</span>
           <div class="flex items-center gap-3 justify-end text-gray-500">
-            <span class="font-mono text-(--color-primary)">${this._esc(rc.short_id||"")}</span>
+            <span class="font-mono text-(--color-primary)">${this._esc(rc.short_id || "")}</span>
           </div>
         </div>`)
     }
 
-    ;(data.tree?.folders || []).forEach(folder => {
+    ;(data.tree?.folders || []).forEach((folder) => {
       rows.push(`
         <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
@@ -313,7 +315,7 @@ export default class extends Controller {
         </div>`)
     })
 
-    ;(data.tree?.files || []).forEach(file => {
+    ;(data.tree?.files || []).forEach((file) => {
       rows.push(`
         <div class="grid items-center px-4 py-2 border-b border-gray-200 last:border-b-0 hover:bg-[#f6f8fa] transition-colors"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
@@ -342,7 +344,8 @@ export default class extends Controller {
     // directory listing scrolls like a page again
     this.mainTreeTarget.classList.remove("flex", "flex-col", "overflow-hidden")
     this.mainTreeTarget.classList.add("overflow-auto")
-    this.mainTreeTarget.innerHTML = `
+    this.mainTreeTarget.innerHTML =
+      `
       <div class="border border-gray-200 rounded-md overflow-hidden text-sm mb-4"
            data-controller="file-tree"
            data-file-tree-url-value="${logsUrl}">
@@ -372,11 +375,17 @@ export default class extends Controller {
         const toRemove = next
         next = next.nextElementSibling
         toRemove.remove()
-      } else { break }
+      } else {
+        break
+      }
     }
   }
 
   _esc(str) {
-    return String(str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
   }
 }

@@ -16,7 +16,7 @@ export default class extends Controller {
 
     try {
       const response = await fetch(url, {
-        headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" }
+        headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" },
       })
       const hasMore = response.headers.get("X-Commit-Graph-Has-More")
       const nextCursor = response.headers.get("X-Commit-Graph-Next-Cursor")

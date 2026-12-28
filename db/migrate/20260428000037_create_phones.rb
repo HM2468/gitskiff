@@ -11,8 +11,8 @@ class CreatePhones < ActiveRecord::Migration[8.1]
       t.integer "state", default: 0
       t.datetime "updated_at", precision: nil
       t.integer "user_id"
-      t.index ["phone", "state"], name: "idx_phones_phone_state"
-      t.index ["user_id"], name: "idx_phones_user"
+      t.index [ "phone", "state" ], name: "idx_phones_phone_state"
+      t.index [ "user_id" ], name: "idx_phones_user"
     end
   end
 end

@@ -107,7 +107,7 @@ class AddIdentKeyToTicketTypes < ActiveRecord::Migration[8.1]
     return if base.blank?
 
     (2..99).each do |n|
-      candidate = "#{base[0, [MAX_LENGTH - n.to_s.length, 1].max]}#{n}"
+      candidate = "#{base[0, [ MAX_LENGTH - n.to_s.length, 1 ].max]}#{n}"
       return candidate unless taken.include?(candidate)
     end
     raise "no free ident key for #{base}"

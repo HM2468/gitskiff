@@ -171,7 +171,7 @@ module Seeder
         The final guide should give a new teammate enough context to participate
         without needing a separate explanation of every term.
       MD
-      'Add practical examples to the API guide' => <<~MD,
+      'Add practical examples to the API guide' => <<~MD
         ## Example design
 
         Choose one read operation from the API guide and explain its purpose,
@@ -222,7 +222,7 @@ module Seeder
     MD
 
     def self.expand(title:, introduction:)
-      [introduction.strip, DETAILS.fetch(title).strip, REVIEW.strip].join("\n\n")
+      [ introduction.strip, DETAILS.fetch(title).strip, REVIEW.strip ].join("\n\n")
     end
   end
 end

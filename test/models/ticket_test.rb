@@ -65,7 +65,7 @@ class TicketTest < ActiveSupport::TestCase
     sprint = create_sprint!(end_date: Date.new(2032, 3, 20))
     ticket = create_ticket!(team:, user:, deadline: Date.new(2030, 1, 15))
 
-    ticket.update!(sprint: sprint)
+    ticket.update!(sprint:)
 
     deadline = deadline_of(ticket)
     assert_equal Date.new(2032, 3, 20), deadline.to_date
@@ -78,7 +78,7 @@ class TicketTest < ActiveSupport::TestCase
     write_dt_field!(ticket, plan_start_f, Time.zone.local(2032, 3, 21, 9))
     write_dt_field!(ticket, started_f, Time.zone.local(2032, 3, 25, 9))
 
-    ticket.update!(sprint: sprint)
+    ticket.update!(sprint:)
 
     assert_nil ticket.reload.field_value_for('cf_plan_started_at')&.value_dt
     assert_nil ticket.reload.field_value_for('cf_started_at')&.value_dt
@@ -90,7 +90,7 @@ class TicketTest < ActiveSupport::TestCase
     write_dt_field!(ticket, plan_start_f, Time.zone.local(2032, 3, 20, 9))
     write_dt_field!(ticket, started_f, Time.zone.local(2032, 3, 10, 9))
 
-    ticket.update!(sprint: sprint)
+    ticket.update!(sprint:)
 
     ticket.reload
     assert_equal Time.zone.local(2032, 3, 20, 9), ticket.field_value_for('cf_plan_started_at')&.value_dt
@@ -139,7 +139,7 @@ class TicketTest < ActiveSupport::TestCase
   test 'a ticket may stay in a sprint that completed afterwards' do
     sprint = create_sprint!
     ticket = create_ticket!(team:, user:)
-    ticket.update!(sprint: sprint)
+    ticket.update!(sprint:)
     sprint.update!(status: 'completed')
 
     # the validation only fires on sprint_id CHANGE: re-saving the resident

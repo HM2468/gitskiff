@@ -7,8 +7,7 @@
       mode:         :link or :button
       item_action:  Stimulus action for button mode
       avatar_size:  :sm (match other dropdown lists; :xs available)
-      selected_path: namespace path to mark as selected (optional)
-%>
+      selected_path: namespace path to mark as selected (optional) %>
 <% mode = local_assigns.fetch(:mode, :link).to_sym
    item_action = local_assigns[:item_action]
    avatar_size = local_assigns.fetch(:avatar_size, :sm)
@@ -40,7 +39,7 @@
     <a href="<%= entry[:dashboard] %>"
        class="<%= item_classes %>"
        data-search="<%= "#{name} #{path}" %>"
-       <% if selected %>aria-current="page"<% end %>>
+       <% if selected %> aria-current="page"<% end %>>
       <span class="flex-shrink-0">
         <%= render 'shared/avatar', subject: subject, size: avatar_size %>
       </span>

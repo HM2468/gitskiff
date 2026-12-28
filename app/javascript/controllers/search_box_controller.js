@@ -47,7 +47,7 @@ let inFlight = null
 document.addEventListener("turbo:before-render", (event) => {
   const pending = inFlight
   if (!pending) return
-  const live  = boxInput(document.body, pending)
+  const live = boxInput(document.body, pending)
   const fresh = live && boxInput(event.detail.newBody, pending)
   // Only the page answering the sent query takes the typing — its box shows
   // that query; a link followed meanwhile goes to a page of its own
@@ -57,8 +57,8 @@ document.addEventListener("turbo:before-render", (event) => {
   }
   fresh.value = live.value
   pending.focused = document.activeElement === live
-  pending.start  = live.selectionStart
-  pending.end    = live.selectionEnd
+  pending.start = live.selectionStart
+  pending.end = live.selectionEnd
 })
 
 // Returning to a history entry supersedes the pending page
@@ -81,7 +81,7 @@ function sendsForm(input, pending) {
 
 export default class extends Controller {
   static targets = ["input", "clear"]
-  static values  = { submit: { type: Boolean, default: false }, manual: { type: Boolean, default: false } }
+  static values = { submit: { type: Boolean, default: false }, manual: { type: Boolean, default: false } }
 
   connect() {
     this._timer = null
@@ -151,7 +151,13 @@ export default class extends Controller {
     // Typed while this box's page is still loading: its pause is counted from
     // here on the new page
     if (this._pending) this._pending.typedAt = this._typedAt
-    this._timer = setTimeout(() => { this._timer = null; this._search(query) }, this._form ? FORM_SEARCH_DELAY : SEARCH_DELAY)
+    this._timer = setTimeout(
+      () => {
+        this._timer = null
+        this._search(query)
+      },
+      this._form ? FORM_SEARCH_DELAY : SEARCH_DELAY
+    )
   }
 
   // Safari fires the last input of a composition before compositionend,
@@ -179,7 +185,7 @@ export default class extends Controller {
       event.preventDefault()
       clearTimeout(this._timer)
       this._timer = null
-      const form  = this._form
+      const form = this._form
       const query = this.query()
       // Enter sends the form again when the query on screen is the one in
       // the box — a refresh — and searches at once when it is not
@@ -206,10 +212,10 @@ export default class extends Controller {
     this._timer = null
     this._searched = this.query()
     this._pending = inFlight = {
-      action:  this._form.getAttribute("action"),
-      name:    this.inputTarget.getAttribute("name"),
-      query:   this._searched,
-      typedAt: this._typedAt
+      action: this._form.getAttribute("action"),
+      name: this.inputTarget.getAttribute("name"),
+      query: this._searched,
+      typedAt: this._typedAt,
     }
   }
 
@@ -231,7 +237,10 @@ export default class extends Controller {
 
     clearTimeout(this._timer)
     this._timer = setTimeout(
-      () => { this._timer = null; this._search(this.query()) },
+      () => {
+        this._timer = null
+        this._search(this.query())
+      },
       Math.max(0, FORM_SEARCH_DELAY - (Date.now() - (pending.typedAt || 0)))
     )
   }

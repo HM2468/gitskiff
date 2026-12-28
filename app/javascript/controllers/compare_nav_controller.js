@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Handles file-tree → single-file diff navigation on the compare page.
 export default class extends Controller {
   static targets = ["toolbar", "filesPanel", "singleFile", "allFiles"]
-  static values  = { diffsUrl: String, loadFailedMessage: String }
+  static values = { diffsUrl: String, loadFailedMessage: String }
 
   connect() {
     const pane = this.element.closest(".gs-workspace-content")

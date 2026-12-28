@@ -203,7 +203,7 @@ module TicketStates
         attributes = attrs_list[index].merge(serial: index, is_system: false)
         attributes.delete(:icon) if state.persisted? && input[:icon].blank?
         state.assign_attributes(attributes)
-        ensure_states_unused!([state.id]) if state.persisted? && state.phase_changed?
+        ensure_states_unused!([ state.id ]) if state.persisted? && state.phase_changed?
         state.save!
       rescue ActiveRecord::RecordInvalid => error
         raise RowError.new(error.record.errors.full_messages.to_sentence, row)
@@ -274,7 +274,7 @@ module TicketStates
       return [] unless states.respond_to?(:permit!)
 
       states.permit!.to_h.filter_map do |index, attrs|
-        [index, attrs.with_indifferent_access] if attrs.respond_to?(:with_indifferent_access)
+        [ index, attrs.with_indifferent_access ] if attrs.respond_to?(:with_indifferent_access)
       end
     end
   end

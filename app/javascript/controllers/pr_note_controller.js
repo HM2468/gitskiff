@@ -10,7 +10,13 @@ import { showFlash } from "flash"
 // server cascades replies via dependent: :destroy.
 export default class extends Controller {
   static targets = ["body", "form", "input"]
-  static values = { url: String, root: Boolean, confirm: String, updateFailedMessage: String, deleteFailedMessage: String }
+  static values = {
+    url: String,
+    root: Boolean,
+    confirm: String,
+    updateFailedMessage: String,
+    deleteFailedMessage: String,
+  }
 
   startEdit() {
     this.bodyTarget.classList.add("hidden")
@@ -42,7 +48,10 @@ export default class extends Controller {
       const data = await resp.json().catch(() => ({}))
 
       if (!resp.ok || data.error) {
-        showFlash("alert", Array.isArray(data.error) ? data.error.join(", ") : (data.error || this.updateFailedMessageValue))
+        showFlash(
+          "alert",
+          Array.isArray(data.error) ? data.error.join(", ") : data.error || this.updateFailedMessageValue
+        )
         return
       }
 
@@ -69,7 +78,7 @@ export default class extends Controller {
         if (badge) badge.textContent = data.comment_count
       }
 
-      const removable = this.rootValue ? (this.element.closest("[data-pr-note-thread]") || this.element) : this.element
+      const removable = this.rootValue ? this.element.closest("[data-pr-note-thread]") || this.element : this.element
       removable.remove()
     } catch {
       showFlash("alert", this.deleteFailedMessageValue)
@@ -79,7 +88,7 @@ export default class extends Controller {
   #headers() {
     return {
       "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content,
-      "Accept": "application/json"
+      Accept: "application/json",
     }
   }
 }

@@ -1,13 +1,13 @@
 # == Schema Information
 #
-# Table name: ticket_field_values (Ticket custom field values)
+# Table name: ticket_field_values(Ticket custom field values)
 #
 #  id         :bigint(8)        not null, primary key
 #  value_bool :boolean
 #  value_dt   :datetime
 #  value_int  :integer
-#  value_ints :bigint           default([]), is an Array
-#  value_num  :decimal
+#  value_ints :bigint(8)        default([]), is an Array
+#  value_num  :decimal(, )
 #  value_text :text
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
@@ -22,6 +22,7 @@
 #  idx_fv_field_int_ticket   (field_id,value_int,ticket_id)
 #  idx_fv_field_num_ticket   (field_id,value_num,ticket_id)
 #  idx_fv_int                (field_id,value_int)
+#  idx_fv_ints               (value_ints) USING gin
 #  idx_fv_num                (field_id,value_num)
 #  idx_fv_ticket             (ticket_id)
 #  idx_fv_unique             (ticket_id,field_id) UNIQUE

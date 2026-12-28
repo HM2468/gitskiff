@@ -7,8 +7,7 @@
       label       - row label
       icon        - remix_icon key
       color       - optional icon color (a ticket type's color)
-      note        - optional secondary text
-%>
+      note        - optional secondary text %>
 <% ticket_type = local_assigns[:ticket_type] %>
 <% record      = @customized[[ kind, ticket_type&.id ]] %>
 <% color       = local_assigns[:color] %>

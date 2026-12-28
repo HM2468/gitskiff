@@ -9,7 +9,7 @@ class CreateReadonlyItems < ActiveRecord::Migration[8.1]
       t.string "path"
       t.integer "repo_id"
       t.datetime "updated_at", precision: nil
-      t.index ["repo_id", "branch", "path"], name: "idx_readonly_repo_branch_path"
+      t.index [ "repo_id", "branch", "path" ], name: "idx_readonly_repo_branch_path"
     end
   end
 end

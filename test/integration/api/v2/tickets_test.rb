@@ -81,7 +81,7 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
 
   # Creates a ticket, yields it and always deletes it again
   def with_ticket(**attrs)
-    resp = api_post("#{base}/tickets", { title: "itest-#{Time.now.to_i}-#{rand(1000)}", ticket_type_id: a_type['id'] }.merge(attrs))
+    resp = api_post("#{base}/tickets", { title: "itest-#{Time.current.to_i}-#{rand(1000)}", ticket_type_id: a_type['id'] }.merge(attrs))
     assert_status 201, resp
     ticket = resp.json
     yield ticket, resp

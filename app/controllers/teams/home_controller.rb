@@ -82,7 +82,7 @@ class Teams::HomeController < ApplicationController
     phase_counts = visible_tickets.joins(:ticket_state).group('ticket_states.phase').count
     children = visible_tickets.where(id: result.payload[:resolved_child_ids]).phase_resolved
                               .includes(:ticket_state, :assignee, :repo, ticket_type: :ticket_priorities)
-    cards = [ticket, *children]
+    cards = [ ticket, *children ]
     team_path = @team.complete_path.presence || @team.path
     streams = cards.map do |card|
       movable = can?(current_user, :update_main, card)

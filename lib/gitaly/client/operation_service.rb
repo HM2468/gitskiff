@@ -496,7 +496,7 @@ module Gitaly
         response
       end
 
-      def call_cherry_pick_or_revert(rpc, user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run:, timestamp:, extra: {})
+      def call_cherry_pick_or_revert(rpc, user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run:, timestamp:, extra: {}) # rubocop:disable Metrics/ParameterLists -- all keywords, mirrors the request message
         request_class = "Gitaly::User#{rpc.to_s.camelcase}Request".constantize
 
         request = request_class.new(

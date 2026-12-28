@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // instead of a JSON body, since the response is a rendered HTML partial).
 export default class extends Controller {
   static targets = ["button", "items"]
-  static values  = { url: String }
+  static values = { url: String }
 
   load() {
     const beforeId = this.buttonTarget.dataset.prConversationEarlierBeforeIdValue
@@ -15,9 +15,9 @@ export default class extends Controller {
     this.buttonTarget.classList.add("opacity-50", "pointer-events-none")
 
     fetch(`${this.urlValue}?before_id=${beforeId}`, {
-      headers: { "Accept": "text/html", "X-Requested-With": "XMLHttpRequest" }
+      headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" },
     })
-      .then(r => {
+      .then((r) => {
         const olderCount = parseInt(r.headers.get("X-Conversation-Older-Count") || "0", 10)
         const nextBeforeId = r.headers.get("X-Conversation-Next-Before-Id")
 
@@ -31,7 +31,7 @@ export default class extends Controller {
 
         return r.text()
       })
-      .then(html => {
+      .then((html) => {
         this.itemsTarget.insertAdjacentHTML("afterbegin", html)
       })
       .catch(() => {

@@ -3,9 +3,9 @@
 # Table name: access_logs(Repository access statistics log)
 #
 #  id          :integer          not null, primary key
+#  access_type :string           not null
 #  day         :integer          not null
 #  month       :integer          not null
-#  access_type :string           not null
 #  year        :integer          not null
 #  created_at  :datetime
 #  updated_at  :datetime

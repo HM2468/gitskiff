@@ -2,8 +2,7 @@
     information architecture as teams/tickets/show.
     locals: form_url, cancel_url, parent_id (optional), ticket (optional).
     @ticket_type_locked (set by the controller, e.g. repo issues): the type is
-    fixed server-side, so the type dropdown is not rendered.
-%>
+    fixed server-side, so the type dropdown is not rendered. %>
 <% ticket = local_assigns[:ticket] %>
 <% type_locked = @ticket_type_locked %>
 <%= form_with url: form_url,

@@ -9,8 +9,8 @@ class CreateNotifyRoutes < ActiveRecord::Migration[8.1]
       t.string "event_key", null: false
       t.bigint "notify_integration_id", null: false
       t.datetime "updated_at", null: false
-      t.index ["notify_integration_id", "event_key"], name: "idx_notify_routes_unique", unique: true
-      t.index ["notify_integration_id"], name: "idx_notify_routes_integration"
+      t.index [ "notify_integration_id", "event_key" ], name: "idx_notify_routes_unique", unique: true
+      t.index [ "notify_integration_id" ], name: "idx_notify_routes_integration"
     end
   end
 end

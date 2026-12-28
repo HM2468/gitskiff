@@ -31,7 +31,7 @@ module Admin
       sign_in @admin
       ActionController::Base.allow_forgery_protection = true
       get '/admin/system_settings', params: { key: 'mail' }
-      form = css_select("section#mail form").first
+      form = css_select('section#mail form').first
       token = form.css("input[name='authenticity_token']").first['value']
       action = form.css('button[formaction]').first['formaction']
 

@@ -39,9 +39,9 @@ module Sprints
       return I18n.t('sprints.planning.moved', count: moved) unless ident
 
       if target
-        I18n.t('sprints.planning.added_to_sprint', ident: ident)
+        I18n.t('sprints.planning.added_to_sprint', ident:)
       else
-        I18n.t('sprints.planning.removed_from_sprint', ident: ident)
+        I18n.t('sprints.planning.removed_from_sprint', ident:)
       end
     end
 

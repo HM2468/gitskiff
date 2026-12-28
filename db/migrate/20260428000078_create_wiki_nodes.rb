@@ -16,9 +16,9 @@ class CreateWikiNodes < ActiveRecord::Migration[8.1]
       t.integer "space_id", null: false, comment: "FK -> wiki_spaces"
       t.integer "team_id", default: 0, null: false
       t.datetime "updated_at", precision: nil, null: false
-      t.index ["git_path"], name: "idx_wiki_nodes_git_path"
-      t.index ["space_id", "parent_id"], name: "idx_wiki_nodes_space_id_parent"
-      t.index ["space_id"], name: "idx_wiki_nodes_space_id"
+      t.index [ "git_path" ], name: "idx_wiki_nodes_git_path"
+      t.index [ "space_id", "parent_id" ], name: "idx_wiki_nodes_space_id_parent"
+      t.index [ "space_id" ], name: "idx_wiki_nodes_space_id"
     end
   end
 end

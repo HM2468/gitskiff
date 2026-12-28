@@ -13,9 +13,9 @@ class CreatePersonalAccessTokens < ActiveRecord::Migration[8.1]
       t.string "token_prefix", limit: 12, null: false
       t.datetime "updated_at", null: false
       t.integer "user_id", null: false
-      t.index ["token_digest"], name: "idx_pats_token_digest", unique: true
-      t.index ["user_id", "name"], name: "idx_pats_user_name", unique: true
-      t.index ["user_id"], name: "idx_pats_user"
+      t.index [ "token_digest" ], name: "idx_pats_token_digest", unique: true
+      t.index [ "user_id", "name" ], name: "idx_pats_user_name", unique: true
+      t.index [ "user_id" ], name: "idx_pats_user"
     end
   end
 end

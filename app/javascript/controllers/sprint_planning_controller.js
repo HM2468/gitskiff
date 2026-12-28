@@ -8,7 +8,7 @@ import { showFlash } from "flash"
 // filters/pagination state survives.
 export default class extends Controller {
   static targets = ["backlog", "sprintList", "sprintGroup", "sprintSelect"]
-  static values  = { moveUrl: String, canMove: Boolean, moveFailedMessage: String }
+  static values = { moveUrl: String, canMove: Boolean, moveFailedMessage: String }
 
   initialize() {
     this.sortables = new Map()
@@ -73,13 +73,16 @@ export default class extends Controller {
   _attachSortable(el) {
     if (!this.canMoveValue || this.sortables.has(el)) return
 
-    this.sortables.set(el, Sortable.create(el, {
-      group: "planning",
-      sort: false,
-      draggable: ".planning-row",
-      ghostClass: "opacity-40",
-      onEnd: (evt) => this._onDrop(evt)
-    }))
+    this.sortables.set(
+      el,
+      Sortable.create(el, {
+        group: "planning",
+        sort: false,
+        draggable: ".planning-row",
+        ghostClass: "opacity-40",
+        onEnd: (evt) => this._onDrop(evt),
+      })
+    )
   }
 
   _detachSortable(el) {
@@ -119,9 +122,9 @@ export default class extends Controller {
       method: "POST",
       headers: {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-        "Accept": "application/json"
+        Accept: "application/json",
       },
-      body
+      body,
     })
 
     const data = await resp.json().catch(() => ({}))
@@ -133,7 +136,10 @@ export default class extends Controller {
   }
 
   _adoptIntoBacklog(row) {
-    if (!this.hasBacklogTarget) { row.remove(); return }
+    if (!this.hasBacklogTarget) {
+      row.remove()
+      return
+    }
     this._normalizeRow(row, false)
     row.classList.add("bg-blue-50")
     setTimeout(() => row.classList.remove("bg-blue-50"), 1500)

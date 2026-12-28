@@ -6,7 +6,7 @@ import "lib/debounce"
 import { syncTimeZoneCookie } from "lib/time_format"
 import { showFlash } from "flash"
 
-document.addEventListener("turbo:load",   syncTimeZoneCookie)
+document.addEventListener("turbo:load", syncTimeZoneCookie)
 
 // Morph refreshes (turbo_refreshes_with :morph) must not collapse a <details>
 // the user expanded: the server HTML never carries the "open" attribute.
@@ -22,10 +22,13 @@ const cicdRefreshTimers = new WeakMap()
 Turbo.StreamActions.cicd_refresh = function () {
   this.targetElements.forEach((frame) => {
     clearTimeout(cicdRefreshTimers.get(frame))
-    cicdRefreshTimers.set(frame, setTimeout(() => {
-      if (frame.src) frame.reload()
-      else frame.src = frame.dataset.cicdRefreshSrc
-    }, 300))
+    cicdRefreshTimers.set(
+      frame,
+      setTimeout(() => {
+        if (frame.src) frame.reload()
+        else frame.src = frame.dataset.cicdRefreshSrc
+      }, 300)
+    )
   })
 }
 
@@ -41,13 +44,13 @@ Turbo.StreamActions.flash = function () {
 Turbo.config.forms.confirm = (message) => {
   return new Promise((resolve) => {
     let title = null
-    let body  = message
+    let body = message
 
     try {
       const parsed = JSON.parse(message)
       if (parsed && typeof parsed === "object") {
         title = parsed.title || null
-        body  = parsed.body  || ""
+        body = parsed.body || ""
       }
     } catch (_) {
       // plain string — use as-is
@@ -79,14 +82,19 @@ Turbo.config.forms.confirm = (message) => {
     const meta = document.querySelector('meta[name="confirm-labels"]')
     const labels = meta ? JSON.parse(meta.content) : {}
     dialog.querySelector("#gs-confirm-cancel").textContent = labels.cancel ?? ""
-    dialog.querySelector("#gs-confirm-ok").textContent     = labels.ok     ?? ""
+    dialog.querySelector("#gs-confirm-ok").textContent = labels.ok ?? ""
 
     backdrop.appendChild(dialog)
     document.body.appendChild(backdrop)
 
-    const close = (result) => { backdrop.remove(); resolve(result) }
+    const close = (result) => {
+      backdrop.remove()
+      resolve(result)
+    }
     dialog.querySelector("#gs-confirm-cancel").addEventListener("click", () => close(false))
-    dialog.querySelector("#gs-confirm-ok").addEventListener("click",     () => close(true))
-    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(false) })
+    dialog.querySelector("#gs-confirm-ok").addEventListener("click", () => close(true))
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) close(false)
+    })
   })
 }

@@ -158,7 +158,7 @@ module IntegrationTests
       user ||= alice
       source = "itest-pr-#{SecureRandom.hex(4)}"
       commit(repo, branch: source,
-                   files: [{ method: 'add', path: "itest/#{source}.md", content: "fixture commit #{source}\n" }],
+                   files: [ { method: 'add', path: "itest/#{source}.md", content: "fixture commit #{source}\n" } ],
                    message: "itest: #{source}", user:)
       params = { title:, source_branch: source, target_branch: repo.default_branch }
       params[:reviewer_ids] = reviewers.map(&:id).join(',') if reviewers.any?
@@ -216,7 +216,7 @@ module IntegrationTests
       deadline_field = field_set.ticket_fields.find_by(field_key: 'cf_deadline')
       params = { ticket: { title:, description:, field_set_id: field_set.id, **extra } }
       if deadline_field
-        params[:ticket_field_values] = [{ field_id: deadline_field.id, value: deadline.to_s }]
+        params[:ticket_field_values] = [ { field_id: deadline_field.id, value: deadline.to_s } ]
       end
       result = Tickets::CreateService.new(team, user, params).call
       raise "IntegrationTests::Fixtures.ticket failed: #{result.message}" unless result.success?
@@ -261,12 +261,12 @@ module IntegrationTests
 
     # ('itest-users', 'itest-users') taken => ('itest-users-2', 'itest-users-2'), …
     def uniquified_repo_path_and_name(namespace, path, name)
-      return [path, name] unless Repo.exists?(namespace_id: namespace.id, path:) || Repo.exists?(namespace_id: namespace.id, name:)
+      return [ path, name ] unless Repo.exists?(namespace_id: namespace.id, path:) || Repo.exists?(namespace_id: namespace.id, name:)
 
       (2..).each do |n|
         candidate = "#{path}-#{n}"
         candidate_name = name == path ? candidate : "#{name}-#{n}"
-        return [candidate, candidate_name] unless Repo.exists?(namespace_id: namespace.id, path: candidate) ||
+        return [ candidate, candidate_name ] unless Repo.exists?(namespace_id: namespace.id, path: candidate) ||
                                                   Repo.exists?(namespace_id: namespace.id, name: candidate_name)
       end
     end

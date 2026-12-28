@@ -238,6 +238,5 @@ module Seeder
     def update(user, pull_request, params)
       PullRequests::UpdateService.new(repo, user, params).call(pull_request)
     end
-
   end
 end

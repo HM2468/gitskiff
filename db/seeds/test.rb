@@ -24,7 +24,7 @@ if Rails.env.test?
 
   # ---- test-only extras (no counterpart in db/seeds) ----------------------
 
-  actors = [administrator] + DemoSeed.users.values
+  actors = [ administrator ] + DemoSeed.users.values
 
   # The demo seed (and seed 001 for the admin) forces a password change at
   # the first sign-in — right for a real install, wrong for an automated

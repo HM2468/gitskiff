@@ -11,24 +11,33 @@ export function diagramTheme() {
 }
 
 export class DiagramError extends Error {
-  constructor(reason) { super(reason); this.reason = reason }
+  constructor(reason) {
+    super(reason)
+    this.reason = reason
+  }
 }
 
 // Mermaid mounts its markup to measure it, so whatever could make the browser
 // fetch a resource is refused before rendering; cleaning the final SVG would be
 // too late. Text that merely looks like a URL is only drawn, and is allowed.
-const RESOURCE_SYNTAX = new RegExp([
-  String.raw`url\(`, String.raw`@import`, String.raw`image-set\(`,
-  String.raw`<\s*(?:img|image|iframe|script|style|link|object|embed|video|audio|source|picture|input|svg)\b`,
-  String.raw`!\[`, // Markdown image in a label
-  String.raw`@\{[^}]*\b(?:img|icon)\s*:`, // image and icon node shapes
-  String.raw`\$sprite`, // C4 image
-  String.raw`(?:^|[;\n])\s*(?:properties|details)\b`, // sequence actor images
-].join("|"), "i")
+const RESOURCE_SYNTAX = new RegExp(
+  [
+    String.raw`url\(`,
+    String.raw`@import`,
+    String.raw`image-set\(`,
+    String.raw`<\s*(?:img|image|iframe|script|style|link|object|embed|video|audio|source|picture|input|svg)\b`,
+    String.raw`!\[`, // Markdown image in a label
+    String.raw`@\{[^}]*\b(?:img|icon)\s*:`, // image and icon node shapes
+    String.raw`\$sprite`, // C4 image
+    String.raw`(?:^|[;\n])\s*(?:properties|details)\b`, // sequence actor images
+  ].join("|"),
+  "i"
+)
 
 // Statements whose text becomes CSS. CSS can hide a fetch behind escapes or
 // break out of its rule, so these are held to plain declarations.
-const STYLE_STATEMENT = /(?:^|[;\n])[ \t]*(?:classDef|linkStyle|style|UpdateElementStyle|UpdateRelStyle|UpdateLayoutConfig)\b[^\n]*/gi
+const STYLE_STATEMENT =
+  /(?:^|[;\n])[ \t]*(?:classDef|linkStyle|style|UpdateElementStyle|UpdateRelStyle|UpdateLayoutConfig)\b[^\n]*/gi
 const UNSAFE_IN_STYLE = /[\\{}<@]|\/\/|(?:image|src|expression)\s*\(/i
 
 // Front matter and %%{...}%% directives configure Mermaid itself. They are
@@ -39,11 +48,14 @@ const DIRECTIVE = /%%\s*\{[\s\S]*?\}\s*%%/g
 // The source to hand to Mermaid, or a DiagramError saying why not
 export function prepareSource(source) {
   if (new TextEncoder().encode(source).length > MAX_SOURCE_BYTES) throw new DiagramError("limit")
-  const prepared = source.replace(/^\uFEFF/, "").replace(FRONT_MATTER, "").replace(DIRECTIVE, "")
+  const prepared = source
+    .replace(/^\uFEFF/, "")
+    .replace(FRONT_MATTER, "")
+    .replace(DIRECTIVE, "")
   if (!prepared.trim()) throw new DiagramError("invalid")
   if (/%%\s*\{/.test(prepared)) throw new DiagramError("configuration")
   const styles = prepared.match(STYLE_STATEMENT) || []
-  if (RESOURCE_SYNTAX.test(prepared) || styles.some(statement => UNSAFE_IN_STYLE.test(statement))) {
+  if (RESOURCE_SYNTAX.test(prepared) || styles.some((statement) => UNSAFE_IN_STYLE.test(statement))) {
     throw new DiagramError("unsupported")
   }
   return prepared
@@ -62,12 +74,35 @@ async function loadDependencies() {
 // Only presentation properties survive; user classDef/style cannot position
 // content over the application or fetch resources through CSS.
 const STYLE_PROPERTIES = new Set([
-  "fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity",
-  "stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "stroke-linejoin",
-  "color", "background-color", "font-family", "font-size", "font-weight", "font-style",
-  "opacity", "text-anchor", "dominant-baseline", "text-decoration", "text-align",
-  "white-space", "paint-order", "visibility", "display", "rx", "ry",
-  "marker-start", "marker-mid", "marker-end",
+  "fill",
+  "fill-opacity",
+  "stroke",
+  "stroke-width",
+  "stroke-opacity",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "color",
+  "background-color",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "font-style",
+  "opacity",
+  "text-anchor",
+  "dominant-baseline",
+  "text-decoration",
+  "text-align",
+  "white-space",
+  "paint-order",
+  "visibility",
+  "display",
+  "rx",
+  "ry",
+  "marker-start",
+  "marker-mid",
+  "marker-end",
 ])
 
 function safeValue(value) {
@@ -92,7 +127,17 @@ export function sanitizeSVG(svg, id, DOMPurify) {
   const fragment = DOMPurify.sanitize(svg, {
     USE_PROFILES: { svg: true, svgFilters: true },
     RETURN_DOM_FRAGMENT: true,
-    FORBID_TAGS: ["foreignObject", "a", "image", "use", "script", "animate", "animateMotion", "animateTransform", "set"],
+    FORBID_TAGS: [
+      "foreignObject",
+      "a",
+      "image",
+      "use",
+      "script",
+      "animate",
+      "animateMotion",
+      "animateTransform",
+      "set",
+    ],
     FORBID_ATTR: ["href", "xlink:href"],
   })
   const root = fragment.firstElementChild
@@ -107,11 +152,18 @@ export function sanitizeSVG(svg, id, DOMPurify) {
   for (const style of root.querySelectorAll("style")) {
     const sheet = new CSSStyleSheet()
     sheet.replaceSync(style.textContent)
-    style.textContent = [...sheet.cssRules].filter(rule =>
-      rule.type === CSSRule.STYLE_RULE && rule.selectorText.split(",").every(selector =>
-        new RegExp(`^#${id}(?:[\\s.:>+~\\[#]|$)`).test(selector.trim()) && !/[\\<]/.test(selector)
+    style.textContent = [...sheet.cssRules]
+      .filter(
+        (rule) =>
+          rule.type === CSSRule.STYLE_RULE &&
+          rule.selectorText
+            .split(",")
+            .every(
+              (selector) => new RegExp(`^#${id}(?:[\\s.:>+~\\[#]|$)`).test(selector.trim()) && !/[\\<]/.test(selector)
+            )
       )
-    ).map(rule => `${rule.selectorText}{${cleanDeclarations(rule.style)}}`).join("\n")
+      .map((rule) => `${rule.selectorText}{${cleanDeclarations(rule.style)}}`)
+      .join("\n")
   }
   // Mermaid's default edge-label rectangles are translucent, letting connector
   // lines show through the glyphs. An opaque padded box masks the line beneath
@@ -127,7 +179,12 @@ export function sanitizeSVG(svg, id, DOMPurify) {
   }
   root.removeAttribute("height")
   root.style.removeProperty("max-width")
-  const width = Number(root.getAttribute("viewBox")?.trim().split(/[\s,]+/)[2])
+  const width = Number(
+    root
+      .getAttribute("viewBox")
+      ?.trim()
+      .split(/[\s,]+/)[2]
+  )
   if (Number.isFinite(width) && width > 0) root.style.width = `${width}px`
   root.setAttribute("role", "img")
   return root
@@ -140,9 +197,9 @@ async function sequenceSource(mermaid, source) {
   // diagrams as written and retry invalid prose labels with escaped punctuation.
   const escaped = source.replace(
     /^([ \t]*(?:[\w.-]+--?>>?[+-]?[\w.-]+|Note[ \t]+(?:over|(?:left|right) of)[ \t]+[\w., -]+)[ \t]*:)([^\r\n]*)/gim,
-    (_, prefix, label) => prefix + label.replace(/#\w+;|;(?=[ \t]+\S)/g, token => token === ";" ? "#59;" : token)
+    (_, prefix, label) => prefix + label.replace(/#\w+;|;(?=[ \t]+\S)/g, (token) => (token === ";" ? "#59;" : token))
   )
-  if (escaped === source || await mermaid.parse(source, { suppressErrors: true })) return source
+  if (escaped === source || (await mermaid.parse(source, { suppressErrors: true }))) return source
   return escaped
 }
 

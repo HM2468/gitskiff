@@ -20,13 +20,13 @@ module PullRequests
     def entries
       return [] if @base.blank? || @head.blank?
 
-      @entries ||= Rails.cache.fetch(["pr-diff-directory-v1", @repo.id, @base, @head], expires_in: 30.minutes) do
+      @entries ||= Rails.cache.fetch([ 'pr-diff-directory-v1', @repo.id, @base, @head ], expires_in: 30.minutes) do
         repository = @repo.repository.raw_repository
         stats = repository.diff_stats(@base, @head)
         repository.diff_deltas(@base, @head).map do |delta|
           path = delta.to_path.presence || delta.from_path
           stat = stats.find_by_path(path)
-          Entry.new(path.dup.force_encoding("UTF-8").scrub, delta.from_path.dup.force_encoding("UTF-8").scrub,
+          Entry.new(path.dup.force_encoding('UTF-8').scrub, delta.from_path.dup.force_encoding('UTF-8').scrub,
                     stat&.additions.to_i, stat&.deletions.to_i, delta.old_mode, delta.new_mode)
         end
       end
@@ -35,7 +35,7 @@ module PullRequests
     def patches(batch)
       return {} if batch.empty?
 
-      paths = batch.flat_map { |entry| [entry.old_path, entry.file_path] }.reject(&:empty?).uniq
+      paths = batch.flat_map { |entry| [ entry.old_path, entry.file_path ] }.reject(&:empty?).uniq
       pathspecs = paths.map { |path| ":(literal)#{path}" }
       refs = Diff::DiffRefs.new(base_sha: @base, start_sha: @base, head_sha: @head)
       by_path = batch.index_by(&:file_path)

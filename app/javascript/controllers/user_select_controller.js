@@ -25,7 +25,7 @@ export default class extends Controller {
     // anywhere on the page, its value is sent as refreshParam and the list is
     // reloaded (selections are cleared — they may no longer be valid).
     refreshOn: { type: String, default: "" },
-    refreshParam: { type: String, default: "" }
+    refreshParam: { type: String, default: "" },
   }
 
   #page = 1
@@ -39,7 +39,7 @@ export default class extends Controller {
   #meta = {}
 
   connect() {
-    this.preselectedValue.forEach(u => {
+    this.preselectedValue.forEach((u) => {
       this.#meta[String(u.id)] = { name: u.name, avatarUrl: u.avatar_url, avatarColor: u.avatar_color }
     })
     this.#syncItemStates()
@@ -76,7 +76,7 @@ export default class extends Controller {
     const q = event.detail.query
     if (!this.#remote) {
       const lq = q.toLowerCase()
-      this.itemTargets.forEach(el => {
+      this.itemTargets.forEach((el) => {
         el.hidden = lq.length > 0 && !el.dataset.userName.toLowerCase().includes(lq)
       })
       return
@@ -101,7 +101,7 @@ export default class extends Controller {
     this.#meta[id] = {
       name: item.dataset.userName,
       avatarUrl: item.dataset.avatarUrl || "",
-      avatarColor: item.dataset.avatarColor || ""
+      avatarColor: item.dataset.avatarColor || "",
     }
 
     if (this.modeValue === "multiple") {
@@ -122,19 +122,24 @@ export default class extends Controller {
   remove(e) {
     e.stopPropagation()
     const id = String(e.currentTarget.dataset.userId)
-    this.inputTarget.value = this.#selectedIds().filter(v => v !== id).join(",")
+    this.inputTarget.value = this.#selectedIds()
+      .filter((v) => v !== id)
+      .join(",")
     this.#syncItemStates()
     this.#renderTrigger()
     this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
   }
 
   #selectedIds() {
-    return this.inputTarget.value.split(",").map(s => s.trim()).filter(Boolean)
+    return this.inputTarget.value
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
   }
 
   #syncItemStates() {
     const ids = this.#selectedIds()
-    this.itemTargets.forEach(el => {
+    this.itemTargets.forEach((el) => {
       el.classList.toggle("selected", ids.includes(String(el.dataset.userId)))
     })
   }
@@ -184,7 +189,7 @@ export default class extends Controller {
       return
     }
 
-    ids.forEach(id => {
+    ids.forEach((id) => {
       const meta = this.#meta[id]
       if (!meta) return
       const chip = document.createElement("span")
@@ -195,7 +200,8 @@ export default class extends Controller {
       removeBtn.type = "button"
       removeBtn.dataset.userId = id
       removeBtn.dataset.action = "click->user-select#remove"
-      removeBtn.className = "user-chip-remove absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-transparent text-red-500 hover:text-red-700"
+      removeBtn.className =
+        "user-chip-remove absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-transparent text-red-500 hover:text-red-700"
       removeBtn.innerHTML = '<i class="ri-close-circle-fill text-sm leading-none"></i>'
       chip.appendChild(removeBtn)
 
@@ -240,7 +246,7 @@ export default class extends Controller {
         empty.textContent = this.listTarget.dataset.emptyText
         this.listTarget.appendChild(empty)
       } else {
-        items.forEach(u => this.listTarget.appendChild(this.#buildItem(u)))
+        items.forEach((u) => this.listTarget.appendChild(this.#buildItem(u)))
       }
       this.#loaded = true
     } catch {

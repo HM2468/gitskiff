@@ -7,8 +7,7 @@
   #   Mode B — plain integers:
   #     current_page - Integer
   #     total_pages  - Integer
-  #     options      - Hash of extra query params (optional)
-%>
+  #     options      - Hash of extra query params (optional) %>
 <% if local_assigns[:collection]
      current = local_assigns[:collection].current_page
      total   = local_assigns[:collection].total_pages

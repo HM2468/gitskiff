@@ -10,7 +10,7 @@ import { showFlash } from "flash"
 // resulting id set).
 export default class extends Controller {
   static targets = ["assigneeLabel", "assigneeMenu", "collaboratorLabel", "collaboratorMenu"]
-  static values  = { assigneeUrl: String, collaboratorsUrl: String, failedMessage: String }
+  static values = { assigneeUrl: String, collaboratorsUrl: String, failedMessage: String }
 
   static instanceCount = 0
   static instances = new Map()
@@ -46,13 +46,13 @@ export default class extends Controller {
 
     // Find the nearest wrapper that has our instance ID
     const instanceId = button.closest("[data-ticket-members-instance-id]")?.dataset.ticketMembersInstanceId
-    if (instanceId != this.instanceId) return
+    if (Number(instanceId) !== this.instanceId) return
 
     this.selectAssignee({ currentTarget: button })
   }
 
   async selectAssignee(event) {
-    const item      = event.currentTarget
+    const item = event.currentTarget
     const newUserId = item.dataset.userId || item.dataset.listAssigneeUserId
     const oldUserId = this._selectedAssigneeId(item)
 
@@ -85,15 +85,14 @@ export default class extends Controller {
   // inline next to the avatar.
   _renderAssigneeLabel(item) {
     const avatar = item.querySelector("[data-avatar]")?.outerHTML || ""
-    const label  = this._esc(item.dataset.userLabel)
+    const label = this._esc(item.dataset.userLabel)
 
     if (!avatar) {
       this.assigneeLabelTarget.innerHTML = item.innerHTML
       return
     }
 
-    this.assigneeLabelTarget.innerHTML =
-      `<span class="tooltip-wrap inline-flex">${avatar}<span class="tooltip-tip">${label}</span></span>`
+    this.assigneeLabelTarget.innerHTML = `<span class="tooltip-wrap inline-flex">${avatar}<span class="tooltip-tip">${label}</span></span>`
   }
 
   async toggleCollaborator(event) {
@@ -101,7 +100,7 @@ export default class extends Controller {
     item.classList.toggle("selected")
 
     const menu = item.closest(".dropdown-menu")
-    const selected = [ ...menu.querySelectorAll(".dropdown-item.selected") ]
+    const selected = [...menu.querySelectorAll(".dropdown-item.selected")]
 
     const body = new FormData()
     selected.forEach((el) => body.append("ticket[collaborator_ids][]", el.dataset.userId))
@@ -129,11 +128,13 @@ export default class extends Controller {
       return
     }
 
-    this.collaboratorLabelTarget.innerHTML = selectedItems.map((el) => {
-      const avatar = el.querySelector("[data-avatar]")?.outerHTML || ""
-      const label  = this._esc(el.dataset.userLabel)
-      return `<span class="tooltip-wrap inline-flex">${avatar}<span class="tooltip-tip tooltip-tip--below">${label}</span></span>`
-    }).join("")
+    this.collaboratorLabelTarget.innerHTML = selectedItems
+      .map((el) => {
+        const avatar = el.querySelector("[data-avatar]")?.outerHTML || ""
+        const label = this._esc(el.dataset.userLabel)
+        return `<span class="tooltip-wrap inline-flex">${avatar}<span class="tooltip-tip tooltip-tip--below">${label}</span></span>`
+      })
+      .join("")
   }
 
   _esc(value) {
@@ -144,9 +145,11 @@ export default class extends Controller {
 
   _selectedAssigneeId(item) {
     const menu = item.closest(".dropdown-menu")
-    return menu?.querySelector(".dropdown-item.selected")?.dataset.userId
-      || menu?.querySelector(".dropdown-item.selected")?.dataset.listAssigneeUserId
-      || ""
+    return (
+      menu?.querySelector(".dropdown-item.selected")?.dataset.userId ||
+      menu?.querySelector(".dropdown-item.selected")?.dataset.listAssigneeUserId ||
+      ""
+    )
   }
 
   _setCollaboratorOptionHidden(userId, hidden) {
@@ -168,9 +171,9 @@ export default class extends Controller {
       method: "POST",
       headers: {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-        "Accept": "application/json"
+        Accept: "application/json",
       },
-      body
+      body,
     })
     const data = await resp.json().catch(() => ({}))
 

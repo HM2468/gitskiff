@@ -20,6 +20,31 @@
 # processed, discarded and missing_pre_receive are final (ended?): recovery
 # leaves them alone and Git::PushReceiptCleanupJob deletes them after its
 # RETENTION. pending is the only status recovery re-enqueues.
+# == Schema Information
+#
+# Table name: git_push_receipts
+#
+#  id            :bigint(8)        not null, primary key
+#  baseline_oids :jsonb            not null
+#  cursor        :integer          default(0), not null
+#  enqueued_at   :datetime
+#  gl_repository :string           not null
+#  identifier    :string
+#  initialized   :boolean          default(FALSE), not null
+#  last_error    :text
+#  metadata      :jsonb            not null
+#  processed_at  :datetime
+#  raw_changes   :text             default(""), not null
+#  status        :string           default("prepared"), not null
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#  push_id       :string           not null
+#
+# Indexes
+#
+#  index_git_push_receipts_on_push_id                 (push_id) UNIQUE
+#  index_git_push_receipts_on_status_and_enqueued_at  (status,enqueued_at)
+#
 class GitPushReceipt < ActiveRecord::Base
   STATUSES = %w[prepared pending processed discarded missing_pre_receive].freeze
   ENDED_STATUSES = %w[processed discarded missing_pre_receive].freeze

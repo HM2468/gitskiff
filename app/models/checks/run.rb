@@ -1,5 +1,56 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: check_runs
+#
+#  id                    :bigint(8)        not null, primary key
+#  attempt               :integer          default(1), not null
+#  base_sha              :string(64)
+#  callback_token_digest :string(64)
+#  check_key             :string(255)      not null
+#  completed_at          :datetime
+#  conclusion            :string(16)
+#  detail                :jsonb            not null
+#  execution_created_at  :datetime         not null
+#  head_sha              :string(64)       not null
+#  idempotency_key       :string(128)
+#  kind                  :string(16)       not null
+#  name                  :string(255)      not null
+#  ref                   :string(255)
+#  source_key            :string(128)      not null
+#  status                :string(16)       not null
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  external_id           :string(512)
+#  integration_id        :bigint(8)
+#  integration_repo_id   :bigint(8)
+#  parent_run_id         :bigint(8)
+#  pull_request_id       :bigint(8)
+#  repo_id               :bigint(8)        not null
+#  triggered_by_id       :bigint(8)
+#
+# Indexes
+#
+#  idx_check_runs_branch                    (repo_id,ref,execution_created_at)
+#  idx_check_runs_latest_attempt            (repo_id,head_sha,source_key,check_key,execution_created_at,attempt,id)
+#  index_check_runs_on_integration_id       (integration_id)
+#  index_check_runs_on_integration_repo_id  (integration_repo_id)
+#  index_check_runs_on_parent_run_id        (parent_run_id)
+#  index_check_runs_on_pull_request_id      (pull_request_id)
+#  index_check_runs_on_triggered_by_id      (triggered_by_id)
+#  uq_check_run_idempotency_key             (repo_id,source_key,idempotency_key) UNIQUE WHERE (idempotency_key IS NOT NULL)
+#  uq_check_run_repo                        (id,repo_id) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_check_run_binding  ([integration_repo_id, integration_id, repo_id] => cicd_integration_repos[id, integration_id, repo_id])
+#  fk_check_run_parent   ([parent_run_id, repo_id] => check_runs[id, repo_id])
+#  fk_rails_...          (integration_id => cicd_integrations.id)
+#  fk_rails_...          (pull_request_id => pull_requests.id)
+#  fk_rails_...          (repo_id => repos.id)
+#  fk_rails_...          (triggered_by_id => users.id)
+#
 module Checks
   class Run < ActiveRecord::Base
     include JsonbFields

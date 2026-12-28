@@ -9,7 +9,7 @@ type cgroupsMetrics struct {
 	cpuCFSPeriods          *prometheus.Desc
 	cpuCFSThrottledPeriods *prometheus.Desc
 	cpuCFSThrottledTime    *prometheus.Desc
-	procs                   *prometheus.GaugeVec
+	procs                  *prometheus.GaugeVec
 }
 
 func newCgroupsMetrics() *cgroupsMetrics {

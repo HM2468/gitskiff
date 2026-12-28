@@ -17,6 +17,7 @@
 #  required_approval_score            :integer          default(0), not null
 #  required_status_check_contexts     :jsonb            not null
 #  state                              :string           default("active"), not null
+#  status_check_rules                 :jsonb            not null
 #  strict_status_checks               :boolean          default(FALSE), not null
 #  created_at                         :datetime         not null
 #  updated_at                         :datetime         not null

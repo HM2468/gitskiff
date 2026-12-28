@@ -11,8 +11,9 @@ export function attachDiagramViewport(viewport, svg, labels) {
   let gesture
   const pointers = new Map()
   const events = new AbortController()
-  const listen = (node, name, callback, options = {}) => node.addEventListener(name, callback, { ...options, signal: events.signal })
-  const clamp = value => Math.min(16, Math.max(0.25, value))
+  const listen = (node, name, callback, options = {}) =>
+    node.addEventListener(name, callback, { ...options, signal: events.signal })
+  const clamp = (value) => Math.min(16, Math.max(0.25, value))
   svg.style.width = "100%"
   svg.style.height = "100%"
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet")
@@ -62,17 +63,22 @@ export function attachDiagramViewport(viewport, svg, labels) {
   function startGesture() {
     const points = [...pointers.values()]
     const inverse = svg.getScreenCTM()?.inverse()
-    if (!points.length || !inverse) { gesture = null; return }
-    const center = points.length > 1
-      ? { x: (points[0].x + points[1].x) / 2, y: (points[0].y + points[1].y) / 2 }
-      : points[0]
+    if (!points.length || !inverse) {
+      gesture = null
+      return
+    }
+    const center =
+      points.length > 1 ? { x: (points[0].x + points[1].x) / 2, y: (points[0].y + points[1].y) / 2 } : points[0]
     gesture = {
-      inverse, camera: { ...camera }, zoom, anchor: localPoint(center, inverse),
+      inverse,
+      camera: { ...camera },
+      zoom,
+      anchor: localPoint(center, inverse),
       distance: points.length > 1 ? Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) : 0,
     }
   }
 
-  listen(viewport, "pointerdown", event => {
+  listen(viewport, "pointerdown", (event) => {
     if (toolbar.contains(event.target)) return
     if (event.pointerType === "mouse" && event.button !== 0) return
     if (pointers.size >= 2) return
@@ -83,16 +89,15 @@ export function attachDiagramViewport(viewport, svg, labels) {
     viewport.classList.add("is-panning")
     startGesture()
   })
-  listen(viewport, "pointermove", event => {
+  listen(viewport, "pointermove", (event) => {
     if (!pointers.has(event.pointerId) || !gesture) return
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     const points = [...pointers.values()]
-    const center = points.length > 1
-      ? { x: (points[0].x + points[1].x) / 2, y: (points[0].y + points[1].y) / 2 }
-      : points[0]
+    const center =
+      points.length > 1 ? { x: (points[0].x + points[1].x) / 2, y: (points[0].y + points[1].y) / 2 } : points[0]
     const position = localPoint(center, gesture.inverse)
     const distance = points.length > 1 ? Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) : 0
-    zoom = gesture.distance > 0 ? clamp(gesture.zoom * distance / gesture.distance) : gesture.zoom
+    zoom = gesture.distance > 0 ? clamp((gesture.zoom * distance) / gesture.distance) : gesture.zoom
     const ratio = gesture.zoom / zoom
     camera = {
       x: gesture.anchor.x - (position.x - gesture.camera.x) * ratio,
@@ -109,17 +114,24 @@ export function attachDiagramViewport(viewport, svg, labels) {
     startGesture()
   }
   for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) listen(viewport, event, endPointer)
-  listen(viewport, "wheel", event => {
-    // Ordinary scrolling still scrolls the document; modified scrolling zooms.
-    if (!event.ctrlKey && !event.metaKey) return
-    const anchor = localPoint({ x: event.clientX, y: event.clientY })
-    if (!anchor) return
-    event.preventDefault()
-    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1)
-    zoomTo(zoom * Math.exp(-Math.max(-100, Math.min(100, delta)) * 0.01), anchor)
-  }, { passive: false })
-  listen(viewport, "dblclick", event => { if (!toolbar.contains(event.target)) reset() })
-  listen(viewport, "keydown", event => {
+  listen(
+    viewport,
+    "wheel",
+    (event) => {
+      // Ordinary scrolling still scrolls the document; modified scrolling zooms.
+      if (!event.ctrlKey && !event.metaKey) return
+      const anchor = localPoint({ x: event.clientX, y: event.clientY })
+      if (!anchor) return
+      event.preventDefault()
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1)
+      zoomTo(zoom * Math.exp(-Math.max(-100, Math.min(100, delta)) * 0.01), anchor)
+    },
+    { passive: false }
+  )
+  listen(viewport, "dblclick", (event) => {
+    if (!toolbar.contains(event.target)) reset()
+  })
+  listen(viewport, "keydown", (event) => {
     if (toolbar.contains(event.target)) return
     if (event.ctrlKey || event.metaKey || event.altKey) return
     if (["+", "="].includes(event.key)) zoomTo(zoom * 1.25)
@@ -137,7 +149,7 @@ export function attachDiagramViewport(viewport, svg, labels) {
 
   const resize = new ResizeObserver(() => {
     const width = viewport.clientWidth
-    if (width > 0) viewport.style.height = `${Math.min(480, Math.max(200, width * bounds.height / bounds.width))}px`
+    if (width > 0) viewport.style.height = `${Math.min(480, Math.max(200, (width * bounds.height) / bounds.width))}px`
   })
   resize.observe(viewport)
   update()
@@ -146,7 +158,8 @@ export function attachDiagramViewport(viewport, svg, labels) {
     destroy() {
       events.abort()
       resize.disconnect()
-      for (const pointer of pointers.keys()) if (viewport.hasPointerCapture(pointer)) viewport.releasePointerCapture(pointer)
+      for (const pointer of pointers.keys())
+        if (viewport.hasPointerCapture(pointer)) viewport.releasePointerCapture(pointer)
       pointers.clear()
       toolbar.remove()
     },

@@ -55,7 +55,7 @@ module Dispatcher
         'metadata' => {}
       }
       Dispatcher::Mailer.with(
-        recipient:    recipient,
+        recipient:,
         presentation: Dispatcher::Router.build_presentation(payload),
         event_key:
       ).event_notification

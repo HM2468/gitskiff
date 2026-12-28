@@ -40,7 +40,8 @@ export function mentionItem(user, { selected, onPointerDown }) {
 export function mentionAvatar(user) {
   const letter = () => {
     const span = document.createElement("span")
-    span.className = "w-5 h-5 rounded-full text-white text-2xs font-bold select-none inline-flex items-center justify-center flex-shrink-0"
+    span.className =
+      "w-5 h-5 rounded-full text-white text-2xs font-bold select-none inline-flex items-center justify-center flex-shrink-0"
     span.style.backgroundColor = user.avatar_color || "#6B7280"
     span.textContent = (user.name || user.username || "?").charAt(0).toUpperCase()
     return span

@@ -1,5 +1,29 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: cicd_integrations
+#
+#  id          :bigint(8)        not null, primary key
+#  config      :jsonb            not null
+#  enabled     :boolean          default(TRUE), not null
+#  name        :string(255)      not null
+#  provider    :string(32)       not null
+#  scope_type  :string(16)       not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  bot_user_id :bigint(8)
+#  scope_id    :bigint(8)
+#
+# Indexes
+#
+#  index_cicd_integrations_on_bot_user_id              (bot_user_id)
+#  index_cicd_integrations_on_scope_type_and_scope_id  (scope_type,scope_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (bot_user_id => users.id)
+#
 module Cicd
   class Integration < ActiveRecord::Base
     include JsonbFields

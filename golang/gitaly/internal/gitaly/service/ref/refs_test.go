@@ -200,7 +200,7 @@ func testFindLocalBranchesPaginationWithIncorrectToken(t *testing.T, ctx context
 	rpcRequest := &gitalypb.FindLocalBranchesRequest{
 		Repository: repo,
 		PaginationParams: &gitalypb.PaginationParameter{
-			Limit:     int32(limit),
+			Limit: int32(limit),
 			// The first branch after an unknown token is skipped in its
 			// place: "rd-add-file-larger-than-1-mb" here
 			PageToken: "refs/heads/rd-a",

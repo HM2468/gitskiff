@@ -108,7 +108,7 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
   end
 
   test 'inclusive thresholds count mixed user refs, excluding noops and internal refs' do
-    [9, 10, 11].each do |count|
+    [ 9, 10, 11 ].each do |count|
       lines = (1..count).map { |i| "#{'0' * 40} #{'b' * 40} refs/#{i.even? ? 'tags' : 'heads'}/r#{i}\n" }
       lines << "#{'a' * 40} #{'a' * 40} refs/heads/noop\n"
       lines << "#{'a' * 40} #{'b' * 40} refs/pull/1/head\n"
@@ -167,7 +167,7 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
   # Cicd::PushTriggerJob); the backup mark is a listener like any other
   test 'receipt event and notification jobs persist inside the ref transaction' do
     record = receipt
-    @repo.define_singleton_method(:default_branch) { "main" }
+    @repo.define_singleton_method(:default_branch) { 'main' }
     record.with_lock do
       record.reset_task_sequence!
       event = Event.create!(repo: @repo, author: @user, action: Event::PUSHED,
@@ -175,7 +175,7 @@ class Git::PostReceiveJobTest < ActiveSupport::TestCase
         options: { push_receipt: record, skip_ci: true, suppress_hooks: true })
       assert_equal 'refs/heads/main', Event.find(event.id).event_data[:ref]
       assert_equal 1, NotifyEvent.where(subject: event).count
-      assert_equal ['EventBus::FanoutJob', 'Git::MarkRepoChangedJob'], record.tasks.map { |t| t.payload['job_class'] }
+      assert_equal [ 'EventBus::FanoutJob', 'Git::MarkRepoChangedJob' ], record.tasks.map { |t| t.payload['job_class'] }
     end
   end
 

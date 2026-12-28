@@ -28,23 +28,23 @@ import { Controller } from "@hotwired/stimulus"
 //     `dir` has nothing to do — positioning stays entirely CSS-driven, no
 //     JS involved, exactly like before `dir`/`portal` existed.
 const DIRECTIONS = {
-  "12":    (t, m, margin) => ({ top: t.top - m.height - margin,        left: t.left + t.width / 2 - m.width / 2 }),
-  "1:30":  (t, m, margin) => ({ top: t.top - m.height - margin,        left: t.right - m.width }),
-  "3":     (t, m, margin) => ({ top: t.top + t.height / 2 - m.height / 2, left: t.right + margin }),
-  "4:30":  (t, m, margin) => ({ top: t.bottom + margin,                left: t.right - m.width }),
-  "6":     (t, m, margin) => ({ top: t.bottom + margin,                left: t.left + t.width / 2 - m.width / 2 }),
-  "7:30":  (t, m, margin) => ({ top: t.bottom + margin,                left: t.left }),
-  "9":     (t, m, margin) => ({ top: t.top + t.height / 2 - m.height / 2, left: t.left - m.width - margin }),
-  "11:30": (t, m, margin) => ({ top: t.top - m.height - margin,        left: t.left })
+  12: (t, m, margin) => ({ top: t.top - m.height - margin, left: t.left + t.width / 2 - m.width / 2 }),
+  "1:30": (t, m, margin) => ({ top: t.top - m.height - margin, left: t.right - m.width }),
+  3: (t, m, margin) => ({ top: t.top + t.height / 2 - m.height / 2, left: t.right + margin }),
+  "4:30": (t, m, margin) => ({ top: t.bottom + margin, left: t.right - m.width }),
+  6: (t, m, margin) => ({ top: t.bottom + margin, left: t.left + t.width / 2 - m.width / 2 }),
+  "7:30": (t, m, margin) => ({ top: t.bottom + margin, left: t.left }),
+  9: (t, m, margin) => ({ top: t.top + t.height / 2 - m.height / 2, left: t.left - m.width - margin }),
+  "11:30": (t, m, margin) => ({ top: t.top - m.height - margin, left: t.left }),
 }
 const DEFAULT_DIR = "1:30"
 
 export default class extends Controller {
   static targets = ["menu"]
-  static values  = {
-    hover:  { type: Boolean, default: false },
+  static values = {
+    hover: { type: Boolean, default: false },
     portal: { type: Boolean, default: false },
-    dir:    { type: String,  default: "" }
+    dir: { type: String, default: "" },
   }
 
   connect() {
@@ -163,7 +163,9 @@ export default class extends Controller {
 
   _close() {
     this._menuEl.classList.add("hidden")
-    this.element.querySelector('[data-action*="dropdown#toggle"][aria-expanded]')?.setAttribute("aria-expanded", "false")
+    this.element
+      .querySelector('[data-action*="dropdown#toggle"][aria-expanded]')
+      ?.setAttribute("aria-expanded", "false")
     // Submenus inside reset with their menu (submenu_controller)
     this._menuEl.dispatchEvent(new CustomEvent("dropdown:close"))
     if (this.portalValue) this._teardownPortal()
@@ -214,19 +216,19 @@ export default class extends Controller {
     if (!this._menuEl.style.zIndex) this._menuEl.style.zIndex = "1000"
 
     const trigger = this.element.getBoundingClientRect()
-    const menu    = this._menuEl.getBoundingClientRect()
-    const margin  = 4
+    const menu = this._menuEl.getBoundingClientRect()
+    const margin = 4
 
     const place = DIRECTIONS[this.dirValue] || DIRECTIONS[DEFAULT_DIR]
     let { top, left } = place(trigger, menu, margin)
 
     // Safety clamp: keep the menu fully on-screen regardless of direction.
-    top  = Math.min(Math.max(top, margin), window.innerHeight - menu.height - margin)
+    top = Math.min(Math.max(top, margin), window.innerHeight - menu.height - margin)
     left = Math.min(Math.max(left, margin), window.innerWidth - menu.width - margin)
 
-    this._menuEl.style.top    = `${top}px`
-    this._menuEl.style.left   = `${left}px`
-    this._menuEl.style.right  = ""
+    this._menuEl.style.top = `${top}px`
+    this._menuEl.style.left = `${left}px`
+    this._menuEl.style.right = ""
     this._menuEl.style.bottom = ""
   }
 }

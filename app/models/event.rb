@@ -4,7 +4,9 @@
 #
 #  id          :integer          not null, primary key
 #  action      :integer
+#  origin      :string           default("user"), not null
 #  public      :boolean          default(TRUE)
+#  source_key  :string
 #  target_type :string
 #  title       :string
 #  created_at  :datetime
@@ -23,6 +25,7 @@
 #  idx_events_repo_public            (repo_id,public)
 #  idx_events_team_created           (team_id,created_at)
 #  idx_events_tid_ttype              (target_id,target_type)
+#  index_events_on_source_key        (source_key) UNIQUE WHERE (source_key IS NOT NULL)
 #
 
 class Event < ActiveRecord::Base

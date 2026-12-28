@@ -16,13 +16,13 @@ class CreateNamespaces < ActiveRecord::Migration[8.1]
       t.string "path"
       t.datetime "updated_at", precision: nil
       t.index "lower((complete_path)::text)", name: "idx_namespaces_complete_path_ci", unique: true
-      t.index ["complete_path"], name: "uq_namespaces_complete_path", unique: true
-      t.index ["kind", "entity_id"], name: "index_namespaces_on_kind_and_entity_id", unique: true
-      t.index ["kind"], name: "index_namespaces_on_kind"
-      t.index ["name"], name: "idx_namespaces_name"
-      t.index ["parent_id", "updated_at"], name: "idx_namespaces_parent_updated"
-      t.index ["parent_id"], name: "idx_namespaces_parent"
-      t.index ["path"], name: "idx_namespaces_path"
+      t.index [ "complete_path" ], name: "uq_namespaces_complete_path", unique: true
+      t.index [ "kind", "entity_id" ], name: "index_namespaces_on_kind_and_entity_id", unique: true
+      t.index [ "kind" ], name: "index_namespaces_on_kind"
+      t.index [ "name" ], name: "idx_namespaces_name"
+      t.index [ "parent_id", "updated_at" ], name: "idx_namespaces_parent_updated"
+      t.index [ "parent_id" ], name: "idx_namespaces_parent"
+      t.index [ "path" ], name: "idx_namespaces_path"
     end
   end
 end

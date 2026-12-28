@@ -7,7 +7,7 @@ class CreateEventData < ActiveRecord::Migration[8.1]
       t.text "data"
       t.integer "event_id"
       t.datetime "updated_at", precision: nil
-      t.index ["event_id"], name: "idx_event_data_event_id"
+      t.index [ "event_id" ], name: "idx_event_data_event_id"
     end
   end
 end

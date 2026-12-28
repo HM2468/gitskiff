@@ -5,17 +5,17 @@
 # Table name: repo_path_histories
 #
 #  id           :integer          not null, primary key
-#  repo_id      :integer          default(0), not null
-#  namespace_id :integer          default(0), not null
-#  used_path    :string           default(""), not null
 #  applied_time :datetime         not null
+#  used_path    :string           default(""), not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
+#  namespace_id :integer          default(0), not null
+#  repo_id      :integer          default(0), not null
 #
 # Indexes
 #
 #  idx_rph_on_repo_id                    (repo_id)
-#  uq_rph_on_namespace_id_and_used_path  (namespace_id,lower((used_path)::text)) UNIQUE
+#  uq_rph_on_namespace_id_and_used_path  (namespace_id, lower((used_path)::text)) UNIQUE
 #
 
 # One row per repository path rename: the path the repository just left, in

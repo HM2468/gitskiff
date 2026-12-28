@@ -4,7 +4,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = [ "url", "httpsTab", "sshTab", "httpsHint", "sshHint" ]
+  static targets = ["url", "httpsTab", "sshTab", "httpsHint", "sshHint"]
   static values = { httpsUrl: String, sshUrl: String }
 
   selectHttps() {
@@ -17,7 +17,7 @@ export default class extends Controller {
 
   // CSS follows aria-pressed to keep the visual and accessible state aligned.
   _apply(url, activeTab, inactiveTab) {
-    this.urlTargets.forEach(node => {
+    this.urlTargets.forEach((node) => {
       node.textContent = url
       // Keep the truncation tooltip (if any) in sync with the swapped URL.
       if (node.hasAttribute("title")) node.setAttribute("title", url)

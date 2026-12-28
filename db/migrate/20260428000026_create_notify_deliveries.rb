@@ -23,15 +23,15 @@ class CreateNotifyDeliveries < ActiveRecord::Migration[8.1]
       t.bigint "target_id"
       t.string "target_type"
       t.datetime "updated_at", null: false
-      t.index ["channel"], name: "idx_notify_delivery_channel"
-      t.index ["idempotency_key"], name: "uq_notify_delivery_idempotency_key", unique: true
-      t.index ["notify_event_id"], name: "idx_notify_delivery_event"
-      t.index ["recipient_id", "inbox_mention", "inbox_read", "updated_at"], name: "idx_nd_inbox", where: "((channel)::text = 'database'::text)"
-      t.index ["recipient_id", "repo_id", "inbox_read"], name: "idx_nd_repo", where: "((channel)::text = 'database'::text)"
-      t.index ["recipient_type", "recipient_id"], name: "idx_notify_delivery_rcpt_type_rcpt"
-      t.index ["scheduled_at"], name: "idx_notify_delivery_scheduled_at"
-      t.index ["status"], name: "idx_notify_delivery_status"
-      t.index ["target_type", "target_id"], name: "idx_notify_delivery_ttype_tid"
+      t.index [ "channel" ], name: "idx_notify_delivery_channel"
+      t.index [ "idempotency_key" ], name: "uq_notify_delivery_idempotency_key", unique: true
+      t.index [ "notify_event_id" ], name: "idx_notify_delivery_event"
+      t.index [ "recipient_id", "inbox_mention", "inbox_read", "updated_at" ], name: "idx_nd_inbox", where: "((channel)::text = 'database'::text)"
+      t.index [ "recipient_id", "repo_id", "inbox_read" ], name: "idx_nd_repo", where: "((channel)::text = 'database'::text)"
+      t.index [ "recipient_type", "recipient_id" ], name: "idx_notify_delivery_rcpt_type_rcpt"
+      t.index [ "scheduled_at" ], name: "idx_notify_delivery_scheduled_at"
+      t.index [ "status" ], name: "idx_notify_delivery_status"
+      t.index [ "target_type", "target_id" ], name: "idx_notify_delivery_ttype_tid"
     end
   end
 end

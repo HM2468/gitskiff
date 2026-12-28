@@ -68,7 +68,7 @@
           placeholder only when items render (the empty_state inside carries
           its own placeholder target; nesting both would double-toggle). %>
       <div data-readonly-files-target="list"
-           <% if @readonly_items.any? %>data-collapse-target="placeholder"<% end %>>
+           <% if @readonly_items.any? %> data-collapse-target="placeholder"<% end %>>
         <% if @readonly_items.any? %>
           <% @readonly_items.group_by(&:branch).each do |branch, items| %>
             <div class="mb-4" data-branch-group="<%= branch %>">

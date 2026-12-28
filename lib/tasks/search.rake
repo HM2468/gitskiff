@@ -3,7 +3,7 @@
 namespace :search do
   namespace :tickets do
     desc 'Backfill team ticket search snapshots; optionally restrict to team_id'
-    task :backfill, [:team_id] => :environment do |_task, args|
+    task :backfill, [ :team_id ] => :environment do |_task, args|
       raw = args[:team_id]
       team_id = Integer(raw, exception: false) if raw.present?
       abort 'team_id must be a positive integer' if raw.present? && (!team_id || team_id <= 0)

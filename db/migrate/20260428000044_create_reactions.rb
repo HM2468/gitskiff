@@ -9,8 +9,8 @@ class CreateReactions < ActiveRecord::Migration[8.1]
       t.string "text", limit: 20
       t.datetime "updated_at", precision: nil
       t.integer "user_id"
-      t.index ["target_id", "target_type"], name: "idx_reactions_tid_ttype"
-      t.index ["user_id"], name: "idx_reactions_user"
+      t.index [ "target_id", "target_type" ], name: "idx_reactions_tid_ttype"
+      t.index [ "user_id" ], name: "idx_reactions_user"
     end
   end
 end

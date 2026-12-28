@@ -106,7 +106,7 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
       resp = api_get("#{base}/sprints", status:, per_page: 100)
       assert_status 200, resp
       assert(resp.json.all? { |s| s['status'] == status }, "status=#{status}")
-      assert_equal [id], resp.json.map { |s| s['id'] }, "status=#{status}"
+      assert_equal [ id ], resp.json.map { |s| s['id'] }, "status=#{status}"
     end
   end
 

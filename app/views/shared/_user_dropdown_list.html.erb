@@ -12,8 +12,7 @@
       placeholder:  trigger text when nothing selected
     Single mode submits one id; multiple mode submits comma-separated ids.
     In multiple mode the trigger shows avatar-only chips (name on hover)
-    with an X badge to deselect.
-%>
+    with an X badge to deselect. %>
 <% mode          = local_assigns.fetch(:mode, :single).to_s %>
 <% remote_url    = local_assigns[:remote_url] %>
 <% users         = local_assigns[:users] || [] %>
@@ -37,7 +36,7 @@
   <input type="hidden" name="<%= input_name %>"
          value="<%= preselected.map { |u| u[:id] }.join(',') %>"
          data-user-select-target="input"
-         <% local_assigns.fetch(:input_attrs, {}).each do |k, v| %><%= k %>="<%= v %>" <% end %>>
+         <%= tag.attributes(local_assigns.fetch(:input_attrs, {})) %>>
 
   <% if local_assigns[:trigger] == :icon %>
     <%# Icon-only trigger: selections are rendered by the host page, not the

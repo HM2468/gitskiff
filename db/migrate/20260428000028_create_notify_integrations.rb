@@ -12,8 +12,8 @@ class CreateNotifyIntegrations < ActiveRecord::Migration[8.1]
       t.string "provider", null: false
       t.bigint "team_id", null: false
       t.datetime "updated_at", null: false
-      t.index ["team_id", "provider"], name: "idx_notify_integration_team_provider"
-      t.index ["team_id"], name: "idx_notify_integration_team"
+      t.index [ "team_id", "provider" ], name: "idx_notify_integration_team_provider"
+      t.index [ "team_id" ], name: "idx_notify_integration_team"
     end
   end
 end

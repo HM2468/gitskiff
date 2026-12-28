@@ -21,11 +21,11 @@ module Activities
       first, last = updates.map(&:created_at).minmax
       logs = OperateLog.where(target_type: 'KbEntry', target_id: updates.map(&:target_id),
                               user_id: updates.map(&:author_id), created_at: (first - 1.second)..last)
-                       .group_by { |log| [log.target_id, log.user_id] }
+                       .group_by { |log| [ log.target_id, log.user_id ] }
       updates.each_with_object({}) do |event, renames|
         next if event.data.present?
 
-        candidates = logs.fetch([event.target_id, event.author_id], []).select do |log|
+        candidates = logs.fetch([ event.target_id, event.author_id ], []).select do |log|
           (event.created_at - 1.second..event.created_at).cover?(log.created_at)
         end
         next unless candidates.one?

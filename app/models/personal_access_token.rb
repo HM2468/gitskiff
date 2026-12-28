@@ -2,7 +2,7 @@
 
 # == Schema Information
 #
-# Table name: personal_access_tokens(Personal access tokens (API v2 / git over HTTP))
+# Table name: personal_access_tokens(Personal access tokens (API / git over HTTP))
 #
 #  id           :bigint(8)        not null, primary key
 #  expires_at   :datetime

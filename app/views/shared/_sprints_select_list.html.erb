@@ -24,8 +24,7 @@
       wrapper_data      - extra data attrs on the wrapper (targets / values /
                           change listener); must NOT contain :controller
       extra_controllers - additional Stimulus controllers on the wrapper, e.g.
-                          'ticket-sprint' (merged into data-controller)
-%>
+                          'ticket-sprint' (merged into data-controller) %>
 <% trigger         = local_assigns.fetch(:trigger, :input) %>
 <% selected_sprint = local_assigns[:selected_sprint] %>
 <% placeholder     = local_assigns[:placeholder] %>
@@ -49,7 +48,7 @@
   <% else %>
     <button type="button" class="<%= trigger_class %>" data-action="click->dropdown#toggle">
       <span class="truncate <%= 'text-gray-400' if selected_sprint.blank? %>"
-            <% if selected_sprint %>title="<%= selected_sprint.title %>"<% end %>
+            <% if selected_sprint %> title="<%= selected_sprint.title %>"<% end %>
             data-sprints-select-target="label"><%= selected_sprint&.title || placeholder %></span>
       <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
     </button>

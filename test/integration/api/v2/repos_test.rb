@@ -264,7 +264,7 @@ class ReposIntegrationTest < IntegrationTests::TestCase
     assert_matches_spec resp, :get, op('/commits')
 
     assert_equal summary['commits_count'], resp.header('x-total-count').to_i
-    dates = resp.json.map { |c| Time.parse(c['committed_date']) }
+    dates = resp.json.map { |c| Time.zone.parse(c['committed_date']) }
     assert_equal dates.sort.reverse, dates, 'newest first'
   end
 

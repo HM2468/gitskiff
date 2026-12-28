@@ -12,11 +12,11 @@ import { Controller } from "@hotwired/stimulus"
 //                                         omit for page scroll, set for overflow containers)
 export default class extends Controller {
   static targets = ["sentinel", "button", "retry"]
-  static values  = {
-    url:        String,
-    page:       { type: Number, default: 2 },
-    hasMore:    { type: Boolean, default: false },
-    container:  String,
+  static values = {
+    url: String,
+    page: { type: Number, default: 2 },
+    hasMore: { type: Boolean, default: false },
+    container: String,
     scrollRoot: { type: String, default: "" },
   }
 
@@ -38,15 +38,16 @@ export default class extends Controller {
   }
 
   _setupObserver() {
-    const root = this.scrollRootValue
-      ? document.querySelector(this.scrollRootValue)
-      : null  // null = viewport
+    const root = this.scrollRootValue ? document.querySelector(this.scrollRootValue) : null // null = viewport
 
-    this._observer = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting && this.hasMoreValue && !this._loading) {
-        this._loadNext()
-      }
-    }, { root, rootMargin: "100px" })
+    this._observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && this.hasMoreValue && !this._loading) {
+          this._loadNext()
+        }
+      },
+      { root, rootMargin: "100px" }
+    )
 
     if (this.hasSentinelTarget) this._observer.observe(this.sentinelTarget)
   }
@@ -69,7 +70,7 @@ export default class extends Controller {
       }
 
       this.hasMoreValue = data.has_more
-      this.pageValue    = data.next_page
+      this.pageValue = data.next_page
 
       if (!this.hasMoreValue) {
         if (this.hasSentinelTarget) this.sentinelTarget.remove()

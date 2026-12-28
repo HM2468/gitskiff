@@ -12,14 +12,14 @@ import { Controller } from "@hotwired/stimulus"
 // Escape in the empty box as `search-box:escape`.
 export default class extends Controller {
   static targets = ["input", "dropdown"]
-  static values  = { owner: String, repo: String, ref: String, url: String, i18nNoFiles: String }
+  static values = { owner: String, repo: String, ref: String, url: String, i18nNoFiles: String }
 
   connect() {
-    this._active      = false
+    this._active = false
     this._selectedIdx = -1
-    this._request     = 0   // only the latest search may render
+    this._request = 0 // only the latest search may render
 
-    this._boundDocClick   = this._onDocClick.bind(this)
+    this._boundDocClick = this._onDocClick.bind(this)
     this._boundDocKeydown = this._onDocKeydown.bind(this)
     document.addEventListener("click", this._boundDocClick)
     document.addEventListener("keydown", this._boundDocKeydown)
@@ -74,7 +74,9 @@ export default class extends Controller {
       const data = await resp.json()
       if (request !== this._request) return
       this._renderSearchResults(data.files || [], query)
-    } catch(e) { /* ignore */ }
+    } catch (e) {
+      /* ignore */
+    }
   }
 
   _renderSearchResults(files, query) {
@@ -84,30 +86,32 @@ export default class extends Controller {
     if (!files.length) {
       dropdown.innerHTML = `<div class="px-4 py-3 text-sm text-gray-400">${this._esc(this.i18nNoFilesValue)}</div>`
     } else {
-      dropdown.innerHTML = files.map(file => {
-        const isTree = file.type === "tree"
-        const path   = file.path
-        const parts  = path.split("/")
-        const name   = parts[parts.length - 1]
-        const dir    = parts.slice(0, -1).join("/")
+      dropdown.innerHTML = files
+        .map((file) => {
+          const isTree = file.type === "tree"
+          const path = file.path
+          const parts = path.split("/")
+          const name = parts[parts.length - 1]
+          const dir = parts.slice(0, -1).join("/")
 
-        // Highlight matched segments in dir and name separately
-        const nameHl = this._highlight(name, query)
-        const dirHl  = dir ? `<span class="opacity-75">${this._highlight(dir, query)}/</span>` : ""
-        const icon   = isTree
-          ? `<i class="ri-folder-fill repo-folder-icon flex-shrink-0 text-sm"></i>`
-          : `<i class="ri-file-text-line dropdown-item-icon flex-shrink-0 text-sm"></i>`
-        const href = this._esc(isTree
-          ? `/${this.ownerValue}/${this.repoValue}/tree/${this.refValue}/${path}`
-          : this._blobUrl(file))
+          // Highlight matched segments in dir and name separately
+          const nameHl = this._highlight(name, query)
+          const dirHl = dir ? `<span class="opacity-75">${this._highlight(dir, query)}/</span>` : ""
+          const icon = isTree
+            ? `<i class="ri-folder-fill repo-folder-icon flex-shrink-0 text-sm"></i>`
+            : `<i class="ri-file-text-line dropdown-item-icon flex-shrink-0 text-sm"></i>`
+          const href = this._esc(
+            isTree ? `/${this.ownerValue}/${this.repoValue}/tree/${this.refValue}/${path}` : this._blobUrl(file)
+          )
 
-        return `<a href="${href}"
+          return `<a href="${href}"
                    data-file-result
                    class="dropdown-item px-4 cursor-pointer">
                   ${icon}
                   <span class="truncate min-w-0">${dirHl}<span class="font-semibold">${nameHl}</span></span>
                 </a>`
-      }).join("")
+        })
+        .join("")
     }
 
     dropdown.classList.remove("hidden")
@@ -143,7 +147,7 @@ export default class extends Controller {
       this.dropdownTarget.classList.add("hidden")
       this.dropdownTarget.innerHTML = ""
     }
-    this._active      = false
+    this._active = false
     this._selectedIdx = -1
   }
 
@@ -166,15 +170,19 @@ export default class extends Controller {
   }
 
   _blobUrl(file) {
-    const blobId   = file.blob_id
+    const blobId = file.blob_id
     const filePath = file.raw_path || file.path || null
-    const params   = new URLSearchParams()
-    params.set('ref', this.refValue)
-    if (filePath) params.set('path', filePath)
+    const params = new URLSearchParams()
+    params.set("ref", this.refValue)
+    if (filePath) params.set("path", filePath)
     return `/${this.ownerValue}/${this.repoValue}/blob/${blobId}?${params}`
   }
 
   _esc(str) {
-    return String(str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
   }
 }

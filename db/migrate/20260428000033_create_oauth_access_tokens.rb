@@ -16,12 +16,12 @@ class CreateOauthAccessTokens < ActiveRecord::Migration[8.1]
       t.string "scopes"
       t.string "token", null: false
       t.datetime "updated_at", precision: nil
-      t.index ["application_id", "resource_owner_id", "created_at"], name: "idx_oauth_token_app_owner_created"
-      t.index ["application_id"], name: "idx_oauth_token_app"
-      t.index ["provider_account"], name: "idx_oauth_token_provider_account"
-      t.index ["refresh_token"], name: "uq_oauth_token_refresh_token", unique: true
-      t.index ["resource_owner_id", "application_id"], name: "idx_oauth_token_owner_app"
-      t.index ["token"], name: "uq_oauth_token_token", unique: true
+      t.index [ "application_id", "resource_owner_id", "created_at" ], name: "idx_oauth_token_app_owner_created"
+      t.index [ "application_id" ], name: "idx_oauth_token_app"
+      t.index [ "provider_account" ], name: "idx_oauth_token_provider_account"
+      t.index [ "refresh_token" ], name: "uq_oauth_token_refresh_token", unique: true
+      t.index [ "resource_owner_id", "application_id" ], name: "idx_oauth_token_owner_app"
+      t.index [ "token" ], name: "uq_oauth_token_token", unique: true
     end
   end
 end

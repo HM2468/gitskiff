@@ -4,10 +4,14 @@ import { showFlash } from "flash"
 // Saves a KB document (or a Redis-backed draft) from the markdown editor.
 export default class extends Controller {
   static targets = ["editor", "saveBtn"]
-  static values  = { url: String, showUrl: String, lockVersion: Number, saveFailedMessage: String }
+  static values = { url: String, showUrl: String, lockVersion: Number, saveFailedMessage: String }
 
-  save() { this._submit(false) }
-  saveDraft() { this._submit(true) }
+  save() {
+    this._submit(false)
+  }
+  saveDraft() {
+    this._submit(true)
+  }
 
   async _submit(draft) {
     const content = this.editorTarget.querySelector("[data-markdown-editor-target='input']")?.value ?? ""
@@ -24,9 +28,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
       const data = await resp.json().catch(() => ({}))
       if (!resp.ok) {

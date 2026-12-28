@@ -42,7 +42,7 @@ module Sprints
                        .includes(:ticket_state, :assignee, :repo, ticket_type: :ticket_priorities)
                        .order(Arel.sql('tickets.priority_id DESC NULLS LAST'), id: :asc)
                        .limit(COLUMN_LIMIT + 1).to_a
-        [phase, { tickets: sort_overdue_first(rows.first(COLUMN_LIMIT), overdue_ids), overflow: rows.size > COLUMN_LIMIT }]
+        [ phase, { tickets: sort_overdue_first(rows.first(COLUMN_LIMIT), overdue_ids), overflow: rows.size > COLUMN_LIMIT } ]
       end
       movable_ids = columns.values.flat_map { |column| column[:tickets] }
                            .select { |ticket| can?(current_user, :update_main, ticket) }.map(&:id).to_set
@@ -60,7 +60,7 @@ module Sprints
     def open_children_counts(ids)
       return {} if ids.empty?
 
-      query = Ticket.sanitize_sql_array([<<~SQL, ids.to_a, TicketAttributes::UNFINISHED_PHASES])
+      query = Ticket.sanitize_sql_array([ <<~SQL, ids.to_a, TicketAttributes::UNFINISHED_PHASES ])
         WITH RECURSIVE descendants(root_id, id) AS (
           SELECT parent_id, id FROM tickets WHERE parent_id IN (?)
           UNION ALL

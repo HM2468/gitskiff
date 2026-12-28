@@ -225,7 +225,7 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
       assert_error stale, 409, 'conflict'
       assert_matches_spec stale, :patch, DOC
       current = api_get(url).json
-      assert_equal ['new body', "#{doc['name']}-fresh"], current.values_at('content', 'name')
+      assert_equal [ 'new body', "#{doc['name']}-fresh" ], current.values_at('content', 'name')
 
       invalid = api_patch(url, { content: 'x' * (KbDocument::MAX_BODY_BYTES + 1), name: 'must roll back' })
       assert_error invalid, 422, 'validation_failed'

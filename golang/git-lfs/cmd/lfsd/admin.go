@@ -376,10 +376,10 @@ func serveAdminBackfill(db *database.DB) flamego.Handler {
 }
 
 type adminFinalizeResponse struct {
-	Dropped bool   `json:"dropped"`
+	Dropped bool `json:"dropped"`
 	// Remaining is the number of links still without a repository id, set
 	// on the 409 that refuses to finalize.
-	Remaining int64  `json:"remaining,omitempty"`
+	Remaining int64 `json:"remaining,omitempty"`
 	// Reason is set when there was nothing to finalize.
 	Reason string `json:"reason,omitempty"`
 }

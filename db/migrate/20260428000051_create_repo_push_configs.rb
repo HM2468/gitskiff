@@ -17,7 +17,7 @@ class CreateRepoPushConfigs < ActiveRecord::Migration[8.1]
       t.boolean "restrict_push_own_commit", default: false
       t.boolean "restrict_submission_username", default: false
       t.datetime "updated_at", precision: nil
-      t.index ["repo_id"], name: "idx_repo_push_cfg_repo"
+      t.index [ "repo_id" ], name: "idx_repo_push_cfg_repo"
     end
   end
 end

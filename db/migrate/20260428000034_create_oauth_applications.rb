@@ -18,8 +18,8 @@ class CreateOauthApplications < ActiveRecord::Migration[8.1]
       t.string "uid", null: false
       t.datetime "updated_at", precision: nil
       t.integer "user_id", null: false
-      t.index ["team_id", "uid"], name: "idx_oauth_app_team_uid"
-      t.index ["uid"], name: "uq_oauth_app_uid", unique: true
+      t.index [ "team_id", "uid" ], name: "idx_oauth_app_team_uid"
+      t.index [ "uid" ], name: "uq_oauth_app_uid", unique: true
     end
   end
 end

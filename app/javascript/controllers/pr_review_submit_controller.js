@@ -47,7 +47,7 @@ export default class extends Controller {
   }
 
   async #post(headSha) {
-    const event = this.eventTargets.find(r => r.checked)?.value || "comment"
+    const event = this.eventTargets.find((r) => r.checked)?.value || "comment"
     const body = new FormData()
     body.append("event", event)
     body.append("body", this.#body())
@@ -59,9 +59,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
       const data = await resp.json().catch(() => ({}))
 
@@ -86,7 +86,8 @@ export default class extends Controller {
     this.staleHeadSha = data.head_sha
     this.staleMessageTarget.textContent = data.message
     this.staleCompareTarget.href = this.compareUrlValue
-      .replace("__FROM__", reviewedSha).replace("__TO__", data.head_sha)
+      .replace("__FROM__", reviewedSha)
+      .replace("__TO__", data.head_sha)
     this.staleDialogTarget.showModal()
   }
 }

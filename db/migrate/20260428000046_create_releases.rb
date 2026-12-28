@@ -14,8 +14,8 @@ class CreateReleases < ActiveRecord::Migration[8.1]
       t.string "title", null: false
       t.datetime "updated_at", precision: nil
       t.integer "zip_attach_file_id"
-      t.index ["author_id"], name: "idx_releases_author"
-      t.index ["repo_id"], name: "idx_releases_repo"
+      t.index [ "author_id" ], name: "idx_releases_author"
+      t.index [ "repo_id" ], name: "idx_releases_repo"
     end
   end
 end

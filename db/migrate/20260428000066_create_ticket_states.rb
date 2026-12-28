@@ -14,7 +14,7 @@ class CreateTicketStates < ActiveRecord::Migration[8.1]
       t.string "title", limit: 64
       t.string "title_i18n_key", limit: 128
       t.datetime "updated_at", null: false
-      t.index ["ticket_state_set_id"], name: "idx_ticket_states_state_set"
+      t.index [ "ticket_state_set_id" ], name: "idx_ticket_states_state_set"
     end
   end
 end

@@ -11,9 +11,9 @@ class CreateOauthAccessGrants < ActiveRecord::Migration[8.1]
       t.datetime "revoked_at", precision: nil
       t.string "scopes"
       t.string "token", null: false
-      t.index ["application_id", "resource_owner_id"], name: "idx_oauth_grant_app_owner"
-      t.index ["resource_owner_id"], name: "idx_owner_id"
-      t.index ["token"], name: "uq_oauth_grant_token", unique: true
+      t.index [ "application_id", "resource_owner_id" ], name: "idx_oauth_grant_app_owner"
+      t.index [ "resource_owner_id" ], name: "idx_owner_id"
+      t.index [ "token" ], name: "uq_oauth_grant_token", unique: true
     end
   end
 end

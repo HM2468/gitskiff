@@ -5,16 +5,14 @@
   #          since_name: 'since',         # optional, default 'since'
   #          until_name: 'until',         # optional, default 'until'
   #          placeholder: '...',          # optional
-  #          auto_submit: true            # optional, default true — submits nearest <form> after selection
-%>
+  #          auto_submit: true            # optional, default true — submits nearest <form> after selection %>
 <% _since       = local_assigns[:since].presence
    _until       = local_assigns[:until].presence
    _since_name  = local_assigns[:since_name].presence  || 'since'
    _until_name  = local_assigns[:until_name].presence  || 'until'
    _placeholder = local_assigns[:placeholder].presence || t('common.date_range.all_time')
    _auto_submit = local_assigns.key?(:auto_submit) ? local_assigns[:auto_submit] : true
-   _active      = _since.present? || _until.present?
-%>
+   _active      = _since.present? || _until.present? %>
 <span data-controller="datepicker"
       data-datepicker-mode-value="range"
       data-datepicker-start-name-value="<%= _since_name %>"

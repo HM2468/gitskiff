@@ -73,9 +73,9 @@ module IntegrationTests
       # behavior.
       capture_enqueues(Git::PostReceiveJob)
       @integration_sidekiq_mode = if Sidekiq::Testing.inline? then :inline
-                                    elsif Sidekiq::Testing.fake? then :fake
-                                    else :disable
-                                    end
+                                  elsif Sidekiq::Testing.fake? then :fake
+                                  else :disable
+                                  end
       Sidekiq::Testing.inline!
     end
 

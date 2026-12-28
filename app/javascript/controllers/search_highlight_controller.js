@@ -12,9 +12,15 @@ import { Controller } from "@hotwired/stimulus"
 // the line's whole text, across the highlighter's token spans.
 // The code view's own #L anchor decides where the page scrolls.
 export default class extends Controller {
-  static values = { terms: Array, joiners: Array, text: String, includeCode: Boolean,
-                    caseSensitive: Boolean, lineSelector: String,
-                    scroll: { type: Boolean, default: true } }
+  static values = {
+    terms: Array,
+    joiners: Array,
+    text: String,
+    includeCode: Boolean,
+    caseSensitive: Boolean,
+    lineSelector: String,
+    scroll: { type: Boolean, default: true },
+  }
 
   connect() {
     const pattern = this.#pattern()
@@ -25,18 +31,23 @@ export default class extends Controller {
   }
 
   #pattern() {
-    const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
     if (this.termsValue.length > 0) {
       // Longest alternative first, so "hooks" wins over "hook"; the
       // lookarounds keep a hit from starting or ending inside a longer word.
-      const body = this.termsValue.map((words, index) => {
-        const term = `(?:${[...words].sort((a, b) => b.length - a.length).map(escape).join("|")})`
-        if (index === 0) return term
-        return (this.joinersValue[index - 1] === "hyphen" ? "-" : "[^\\p{L}\\p{N}]+") + term
-      }).join("")
+      const body = this.termsValue
+        .map((words, index) => {
+          const term = `(?:${[...words]
+            .sort((a, b) => b.length - a.length)
+            .map(escapeRegExp)
+            .join("|")})`
+          if (index === 0) return term
+          return (this.joinersValue[index - 1] === "hyphen" ? "-" : "[^\\p{L}\\p{N}]+") + term
+        })
+        .join("")
       return new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`, "giu")
     }
-    return this.textValue ? new RegExp(escape(this.textValue), this.caseSensitiveValue ? "gu" : "giu") : null
+    return this.textValue ? new RegExp(escapeRegExp(this.textValue), this.caseSensitiveValue ? "gu" : "giu") : null
   }
 
   // The text nodes a hit may run across: one line's, else each node alone
@@ -48,15 +59,20 @@ export default class extends Controller {
   // Finds the hits in the nodes' joined text and wraps each node's part of
   // them in a <mark>; returns the marks in document order.
   #wrap(nodes, pattern) {
-    const hits = [...nodes.map((node) => node.nodeValue).join("").matchAll(pattern)]
-      .map((match) => [match.index, match.index + match[0].length])
+    const hits = [
+      ...nodes
+        .map((node) => node.nodeValue)
+        .join("")
+        .matchAll(pattern),
+    ].map((match) => [match.index, match.index + match[0].length])
     const marks = []
     let offset = 0
     for (const node of nodes) {
       const text = node.nodeValue
       const start = offset
       offset += text.length
-      const parts = hits.filter(([from, to]) => from < offset && to > start)
+      const parts = hits
+        .filter(([from, to]) => from < offset && to > start)
         .map(([from, to]) => [Math.max(from - start, 0), Math.min(to - start, text.length)])
       if (parts.length === 0) continue
 
@@ -87,7 +103,7 @@ export default class extends Controller {
           if (!this.includeCodeValue && (el.tagName === "PRE" || el.tagName === "CODE")) return NodeFilter.FILTER_REJECT
         }
         return NodeFilter.FILTER_ACCEPT
-      }
+      },
     })
     while (walker.nextNode()) nodes.push(walker.currentNode)
     return nodes

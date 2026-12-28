@@ -31,7 +31,7 @@
           wrapper when the list renders — otherwise nested targets would double-toggle.
           Edit mode hides the list entirely: the form is the whole page there. %>
       <div class="space-y-5 mb-8 <%= 'hidden' if @branch_protection_policy.persisted? || form_has_errors %>"
-           <% if @branch_protection_policies.any? && !@branch_protection_policy.persisted? %>data-collapse-target="placeholder"<% end %>>
+           <% if @branch_protection_policies.any? && !@branch_protection_policy.persisted? %> data-collapse-target="placeholder"<% end %>>
         <% if @branch_protection_policies.any? %>
           <% @branch_protection_policies.each do |policy| %>
             <div class="glass-card rounded-lg">

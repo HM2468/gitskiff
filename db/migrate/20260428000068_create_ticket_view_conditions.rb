@@ -12,8 +12,8 @@ class CreateTicketViewConditions < ActiveRecord::Migration[8.1]
       t.integer "ticket_view_id", null: false
       t.datetime "updated_at", null: false
       t.string "value"
-      t.index ["ticket_view_id", "property", "comparator", "value", "field_id"], name: "idx_tvc_uniqueness", unique: true
-      t.index ["ticket_view_id"], name: "idx_ticket_view_cond_view"
+      t.index [ "ticket_view_id", "property", "comparator", "value", "field_id" ], name: "idx_tvc_uniqueness", unique: true
+      t.index [ "ticket_view_id" ], name: "idx_ticket_view_cond_view"
     end
   end
 end

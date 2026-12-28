@@ -45,7 +45,7 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
   def callback(path, body)
     path = "/api/v1/internal/#{path}"
     raw = body.to_json
-    timestamp = Time.now.to_i.to_s
+    timestamp = Time.current.to_i.to_s
     nonce = SecureRandom.hex(16)
     request = Net::HTTP::Post.new(path)
     request['Content-Type'] = 'application/json'
@@ -83,7 +83,7 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
     tree = git('--git-dir', @bare, 'mktree')
     tip = git('--git-dir', @bare, 'commit-tree', tree, '-p', @oid, '-m', 'Push after pruning')
     record = receive("#{@oid} #{tip} refs/heads/main\n") do |receipt|
-      receipt.update!(baseline_oids: receipt.baseline_oids + ['f' * 40])
+      receipt.update!(baseline_oids: receipt.baseline_oids + [ 'f' * 40 ])
     end
 
     assert_equal 'processed', record.status
@@ -111,7 +111,7 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
   end
 
   test 'one configurable bulk threshold controls activities and hooks and retains per-branch CI' do
-    [10, 20].each do |threshold|
+    [ 10, 20 ].each do |threshold|
       changes = (1..10).map { |i| "#{GitObject::BLANK_SHA} #{@oid} refs/heads/threshold-#{threshold}-#{i}\n" }.join
       before = Event.where(repo: @repo).count
       record = receive(changes, limits: { 'bulk_push_refs_threshold' => threshold })
@@ -148,7 +148,7 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
   end
 
   test 'real refs at 9, 10 and 11 dispatch completely and duplicate callbacks do not duplicate effects' do
-    [9, 10, 11].each do |count|
+    [ 9, 10, 11 ].each do |count|
       changes = (1..count).map do |index|
         "#{GitObject::BLANK_SHA} #{@oid} refs/#{index.even? ? 'tags' : 'heads'}/push-#{count}-#{index}\n"
       end.join
@@ -198,7 +198,7 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
     assert_equal 'pending', receipt.status
     assert_equal 'web', receipt.metadata['protocol']
     assert_includes receipt.baseline_oids, @oid
-    assert_equal ['refs/heads/from-web'], receipt.updates.map { |u| u['ref'] }
+    assert_equal [ 'refs/heads/from-web' ], receipt.updates.map { |u| u['ref'] }
     # Other lanes' web writes reach the same Rails server, so count this receipt's job only
     assert_equal 1, @handed.count { |args| args == [ receipt.id ] }
     2.times { Git::PostReceiveJob.perform_now(receipt.id) }
@@ -220,7 +220,7 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
       count = Integer(ENV.fetch('BULK_PUSH_REFS', '1482'))
       assert_operator count, :>=, 10
       port = Integer(ENV.fetch('BULK_PUSH_GATE_PORT', '9996'))
-      token = @user.personal_access_tokens.create!(name: 'bulk-acceptance', scopes: ['repo:write'], expiry: 'never')
+      token = @user.personal_access_tokens.create!(name: 'bulk-acceptance', scopes: [ 'repo:write' ], expiry: 'never')
       client = Dir.mktmpdir('bulk-client-')
       results = []
       monotonic = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }
@@ -285,7 +285,7 @@ class PostReceiveIntegrationTest < ActiveSupport::TestCase
         assert samples.any?, 'no page latency samples collected'
         assert samples.all? { |sample| sample[:status]&.between?(200, 399) }, samples.inspect
       end
-      report = { measured_at: Time.now.utc.iso8601, worker_mode: 'serial perform_now of durable tasks', results: }
+      report = { measured_at: Time.current.utc.iso8601, worker_mode: 'serial perform_now of durable tasks', results: }
       path = ENV.fetch('BULK_PUSH_REPORT', Rails.root.join('tmp/bulk-push-acceptance.json').to_s)
       File.write(path, JSON.pretty_generate(report))
       puts "Bulk push report: #{path}"

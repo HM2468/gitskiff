@@ -1,7 +1,6 @@
 <%# Commit diff detail page %>
 <% content_for :title, "#{@commit.short_id} · #{@repo.name_with_namespace}" %>
 
-
 <% content_for :full_width_main, "1" %>
 <div class="px-6 py-6" data-controller="diff-view sidebar-resize"
      data-diff-view-view-value="<%= @diff_view %>"
@@ -166,7 +165,6 @@
 
     <%# Right: diff blocks %>
     <div class="flex-1 min-w-0">
-
 
       <%# Diff blocks %>
       <% @diff_files.each do |diff_file| %>

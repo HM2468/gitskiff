@@ -128,9 +128,10 @@ export default class extends Controller {
       this.globalHeader?.removeAttribute("inert")
       // Two frames: the accessibility update runs in the first one
       if (now || !inert) this.element.classList.remove(COLLAPSED_CLASS)
-      else this.unfoldFrame = requestAnimationFrame(() => {
-        this.unfoldFrame = requestAnimationFrame(() => this.element.classList.remove(COLLAPSED_CLASS))
-      })
+      else
+        this.unfoldFrame = requestAnimationFrame(() => {
+          this.unfoldFrame = requestAnimationFrame(() => this.element.classList.remove(COLLAPSED_CLASS))
+        })
       return
     }
     this.measureRefBar()
@@ -193,6 +194,9 @@ export default class extends Controller {
   }
 
   measure() {
-    document.documentElement.style.setProperty("--gs-repo-navigation-height", `${this.navigation.getBoundingClientRect().height}px`)
+    document.documentElement.style.setProperty(
+      "--gs-repo-navigation-height",
+      `${this.navigation.getBoundingClientRect().height}px`
+    )
   }
 }

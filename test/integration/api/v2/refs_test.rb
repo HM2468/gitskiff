@@ -356,7 +356,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
     assert_error dup, 409, 'conflict'
     assert_matches_spec dup, :post, op('/tags')
 
-    message = "itest message #{Time.now.to_i}"
+    message = "itest message #{Time.current.to_i}"
     resp = api_patch(named_url(sandbox, 'tag', FIXTURE_TAG), { message: })
     assert_status 200, resp
     assert_matches_spec resp, :patch, op('/tag')
@@ -372,7 +372,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
       assert_matches_spec resp, :post, op('/tags')
     end
 
-    resp = api_post("#{sandbox}/tags", { name: "itest-never-#{Time.now.to_i}", ref: 'no-such-ref-itest' })
+    resp = api_post("#{sandbox}/tags", { name: "itest-never-#{Time.current.to_i}", ref: 'no-such-ref-itest' })
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :post, op('/tags')
   end
@@ -398,7 +398,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
     assert_error dup, 422, 'validation_failed'
     assert_matches_spec dup, :post, op('/releases')
 
-    title = "itest release #{Time.now.to_i}"
+    title = "itest release #{Time.current.to_i}"
     resp = api_patch("#{sandbox}/releases/#{release['id']}", { title:, description: "notes #{title}", prerelease: true })
     assert_status 200, resp
     assert_matches_spec resp, :patch, op('/releases/{id}')

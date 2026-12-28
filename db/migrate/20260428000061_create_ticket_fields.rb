@@ -20,9 +20,9 @@ class CreateTicketFields < ActiveRecord::Migration[8.1]
       t.bigint "ticket_field_set_id", null: false
       t.datetime "updated_at", precision: nil, null: false
       t.string "value_type", limit: 32, default: "text", null: false
-      t.index ["field_key", "ticket_field_set_id"], name: "idx_fields_key_field_set"
-      t.index ["ticket_field_set_id", "field_key"], name: "idx_fields_set_key", unique: true, where: "(field_key IS NOT NULL)"
-      t.index ["ticket_field_set_id"], name: "idx_fields_field_set"
+      t.index [ "field_key", "ticket_field_set_id" ], name: "idx_fields_key_field_set"
+      t.index [ "ticket_field_set_id", "field_key" ], name: "idx_fields_set_key", unique: true, where: "(field_key IS NOT NULL)"
+      t.index [ "ticket_field_set_id" ], name: "idx_fields_field_set"
     end
   end
 end

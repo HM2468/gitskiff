@@ -10,13 +10,13 @@ export default class extends Controller {
   connect() {
     this.stopped = false
     this.records = new Map()
-    this.intersection = new IntersectionObserver(entries => {
+    this.intersection = new IntersectionObserver((entries) => {
       for (const entry of entries) if (entry.isIntersecting) this.render(entry.target)
     })
-    this.resize = new ResizeObserver(entries => {
+    this.resize = new ResizeObserver((entries) => {
       for (const entry of entries) if (entry.contentRect.width > 0) this.render(entry.target)
     })
-    this.observer = new MutationObserver(mutations => {
+    this.observer = new MutationObserver((mutations) => {
       for (const pre of this.records.keys()) if (!this.element.contains(pre)) this.restore(pre)
       for (const mutation of mutations) {
         for (const node of mutation.addedNodes) if (node.nodeType === Node.ELEMENT_NODE) this.discover(node)
@@ -66,18 +66,29 @@ export default class extends Controller {
         if (this.records.size > MAX_DIAGRAMS) throw { reason: "limit" }
         this.intersection.observe(pre)
         this.resize.observe(pre)
-      } catch (error) { this.failure(pre, record, error.reason || "invalid") }
+      } catch (error) {
+        this.failure(pre, record, error.reason || "invalid")
+      }
     }
   }
 
   async render(pre) {
     const record = this.records.get(pre)
-    if (!record || record.state !== "waiting" || !pre.getClientRects().length || pre.getBoundingClientRect().width === 0) return
+    if (
+      !record ||
+      record.state !== "waiting" ||
+      !pre.getClientRects().length ||
+      pre.getBoundingClientRect().width === 0
+    )
+      return
     record.state = "rendering"
     this.intersection.unobserve(pre)
     this.resize.unobserve(pre)
-    const current = () => !this.stopped && this.records.get(pre) === record &&
-      this.element.contains(pre) && record.source === pre.textContent
+    const current = () =>
+      !this.stopped &&
+      this.records.get(pre) === record &&
+      this.element.contains(pre) &&
+      record.source === pre.textContent
     try {
       const svg = await renderDiagram(record.source, current)
       if (!svg || !current()) return
@@ -99,7 +110,9 @@ export default class extends Controller {
       record.wrapper = figure
       record.navigation = attachDiagramViewport(viewport, svg, this.labelsValue)
       record.state = "complete"
-    } catch (error) { if (current()) this.failure(pre, record, error.reason || "invalid") }
+    } catch (error) {
+      if (current()) this.failure(pre, record, error.reason || "invalid")
+    }
   }
 
   failure(pre, record, reason) {

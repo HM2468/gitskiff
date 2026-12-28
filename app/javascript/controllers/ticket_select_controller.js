@@ -25,7 +25,7 @@ export default class extends Controller {
     // [{ id, ident, title }] — the tickets already selected (form mode)
     preselected: { type: Array, default: [] },
     // [id, ...] — the linked tickets (sync mode)
-    linked: { type: Array, default: [] }
+    linked: { type: Array, default: [] },
   }
 
   #page = 1
@@ -41,8 +41,8 @@ export default class extends Controller {
   #linked = new Set()
 
   connect() {
-    this.preselectedValue.forEach(ticket => this.#meta.set(String(ticket.id), ticket))
-    this.linkedValue.forEach(id => this.#linked.add(String(id)))
+    this.preselectedValue.forEach((ticket) => this.#meta.set(String(ticket.id), ticket))
+    this.linkedValue.forEach((id) => this.#linked.add(String(id)))
     this.#syncItemStates()
     this.#renderLabel()
   }
@@ -93,7 +93,9 @@ export default class extends Controller {
   remove(event) {
     event.stopPropagation()
     const id = String(event.currentTarget.dataset.id)
-    this.inputTarget.value = this.#selectedIds().filter(value => value !== id).join(",")
+    this.inputTarget.value = this.#selectedIds()
+      .filter((value) => value !== id)
+      .join(",")
     this.#syncItemStates()
     this.#renderLabel()
     this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
@@ -107,7 +109,12 @@ export default class extends Controller {
   }
 
   #selectedIds() {
-    return this.hasInputTarget ? this.inputTarget.value.split(",").map(s => s.trim()).filter(Boolean) : []
+    return this.hasInputTarget
+      ? this.inputTarget.value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : []
   }
 
   #isLinked(id) {
@@ -115,7 +122,7 @@ export default class extends Controller {
   }
 
   #syncItemStates() {
-    this.listTarget.querySelectorAll("[data-id]").forEach(el => {
+    this.listTarget.querySelectorAll("[data-id]").forEach((el) => {
       el.classList.toggle("selected", this.#isLinked(String(el.dataset.id)))
     })
   }
@@ -126,15 +133,15 @@ export default class extends Controller {
     // An empty set must still carry the key: without it the server sees no
     // list at all and leaves the links as they are (a blank id is ignored)
     if (this.#linked.size === 0) body.append("pull_request[related_ticket_ids][]", "")
-    this.#linked.forEach(id => body.append("pull_request[related_ticket_ids][]", id))
+    this.#linked.forEach((id) => body.append("pull_request[related_ticket_ids][]", id))
     try {
       const response = await fetch(this.urlValue, {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "text/vnd.turbo-stream.html"
+          Accept: "text/vnd.turbo-stream.html",
         },
-        body
+        body,
       })
       if (!response.ok) {
         const data = await response.json().catch(() => ({}))
@@ -153,7 +160,9 @@ export default class extends Controller {
   }
 
   rowIds() {
-    return Array.from(this.element.querySelectorAll("[data-ticket-select-target~='row']")).map(row => String(row.dataset.id))
+    return Array.from(this.element.querySelectorAll("[data-ticket-select-target~='row']")).map((row) =>
+      String(row.dataset.id)
+    )
   }
 
   #renderLabel() {
@@ -170,11 +179,12 @@ export default class extends Controller {
       return
     }
 
-    ids.forEach(id => {
+    ids.forEach((id) => {
       const meta = this.#meta.get(id)
       if (!meta) return
       const chip = document.createElement("span")
-      chip.className = "inline-flex max-w-full items-center gap-1 rounded-full bg-gray-100 py-0.5 pl-2 pr-1 text-xs text-gray-700"
+      chip.className =
+        "inline-flex max-w-full items-center gap-1 rounded-full bg-gray-100 py-0.5 pl-2 pr-1 text-xs text-gray-700"
 
       const text = document.createElement("span")
       text.className = "truncate"
@@ -185,7 +195,8 @@ export default class extends Controller {
       remove.type = "button"
       remove.dataset.id = id
       remove.dataset.action = "click->ticket-select#remove"
-      remove.className = "flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full leading-none text-red-500 hover:text-red-700"
+      remove.className =
+        "flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full leading-none text-red-500 hover:text-red-700"
       remove.setAttribute("aria-label", label.dataset.removeLabel || "")
       remove.textContent = "×"
       chip.appendChild(remove)
@@ -228,7 +239,7 @@ export default class extends Controller {
         empty.textContent = this.#query ? this.listTarget.dataset.emptyText : this.listTarget.dataset.noRepoTicketsText
         this.listTarget.appendChild(empty)
       } else {
-        items.forEach(ticket => this.listTarget.appendChild(this.#buildItem(ticket)))
+        items.forEach((ticket) => this.listTarget.appendChild(this.#buildItem(ticket)))
       }
       this.#loaded = true
     } catch {

@@ -11,21 +11,21 @@ import { Controller } from "@hotwired/stimulus"
 // on its input as `search-box:search`.
 export default class extends Controller {
   static targets = ["list", "search"]
-  static values  = {
-    url:            { type: String, default: "" },
-    i18nNoResults:  { type: String, default: "" },
-    i18nLoadFailed: { type: String, default: "" }
+  static values = {
+    url: { type: String, default: "" },
+    i18nNoResults: { type: String, default: "" },
+    i18nLoadFailed: { type: String, default: "" },
   }
 
   connect() {
-    this._listEl     = this.listTarget
-    this._searchEl   = this.searchTarget
-    this._recentHtml = null   // the unfiltered list, shown again once the query is cleared
-    this._shownQuery = null   // the query whose results are on screen
-    this._request    = 0      // only the latest request may render
-    this._pending    = null   // { query, promise } of the request in flight
+    this._listEl = this.listTarget
+    this._searchEl = this.searchTarget
+    this._recentHtml = null // the unfiltered list, shown again once the query is cleared
+    this._shownQuery = null // the query whose results are on screen
+    this._request = 0 // only the latest request may render
+    this._pending = null // { query, promise } of the request in flight
 
-    this._onSearch  = (event) => this.show(event.detail.query)
+    this._onSearch = (event) => this.show(event.detail.query)
     this._onKeydown = (event) => this.openFirst(event)
     this._searchEl.addEventListener("search-box:search", this._onSearch)
     this._searchEl.addEventListener("keydown", this._onKeydown)

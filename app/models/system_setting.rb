@@ -10,6 +10,20 @@
 # Reads go through a Redis cache shared by every Puma / Sidekiq process and
 # cleared on commit, so a saved change applies to the next request or job.
 # Secrets stay encrypted in the cache.
+# == Schema Information
+#
+# Table name: system_settings
+#
+#  id         :bigint(8)        not null, primary key
+#  key        :string(64)       not null
+#  value      :jsonb            not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
+# Indexes
+#
+#  index_system_settings_on_key  (key) UNIQUE
+#
 class SystemSetting < ActiveRecord::Base
   CACHE_KEY = 'system_settings/v3'
   # Safety net for rows changed outside ActiveRecord (raw SQL, psql)

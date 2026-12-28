@@ -13,10 +13,10 @@ class CreatePrReviews < ActiveRecord::Migration[8.1]
       t.string "state", default: "draft", null: false
       t.integer "team_id", default: 0, null: false
       t.datetime "updated_at", precision: nil, null: false
-      t.index ["author_id"], name: "idx_pr_reviews_author"
-      t.index ["pull_request_id"], name: "idx_pr_reviews_pr"
-      t.index ["repo_id"], name: "idx_pr_reviews_repo"
-      t.index ["root_comment_id"], name: "idx_pr_reviews_comment_root_id"
+      t.index [ "author_id" ], name: "idx_pr_reviews_author"
+      t.index [ "pull_request_id" ], name: "idx_pr_reviews_pr"
+      t.index [ "repo_id" ], name: "idx_pr_reviews_repo"
+      t.index [ "root_comment_id" ], name: "idx_pr_reviews_comment_root_id"
     end
   end
 end

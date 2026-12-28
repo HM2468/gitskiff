@@ -36,8 +36,7 @@ export default class extends Controller {
     const center = anchor.left + anchor.width / 2
     const position = Math.max(left, Math.min(center - width / 2, right - width))
     tooltip.style.setProperty("--document-title-tooltip-left", `${position - anchor.left}px`)
-    tooltip.classList.toggle("tooltip-tip--below",
-      anchor.top - tooltip.offsetHeight - gap < top)
+    tooltip.classList.toggle("tooltip-tip--below", anchor.top - tooltip.offsetHeight - gap < top)
   }
 
   fit() {

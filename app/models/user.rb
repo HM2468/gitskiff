@@ -29,12 +29,12 @@
 #
 # Indexes
 #
-#  idx_users_admin                 (admin)
-#  idx_users_name                  (name)
-#  idx_users_username              (username)
-#  uq_users_confirmation_token     (confirmation_token) UNIQUE
-#  uq_users_email                  (email) UNIQUE
-#  uq_users_reset_password_token   (reset_password_token) UNIQUE
+#  idx_users_admin                (admin)
+#  idx_users_name                 (name)
+#  idx_users_username             (username)
+#  uq_users_confirmation_token    (confirmation_token) UNIQUE
+#  uq_users_email                 (email) UNIQUE
+#  uq_users_reset_password_token  (reset_password_token) UNIQUE
 #
 
 class User < ActiveRecord::Base

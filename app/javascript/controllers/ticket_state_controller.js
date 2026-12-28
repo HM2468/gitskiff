@@ -8,14 +8,16 @@ let ticketStateInstanceCount = 0
 
 export default class extends Controller {
   static targets = ["label", "dot"]
-  static values  = { url: String, failedMessage: String }
+  static values = { url: String, failedMessage: String }
 
   connect() {
     // Assign unique ID to this instance. Portal mode moves the menu to
     // <body>, detaching it from `this.element`, so the ID must live on the
     // menu itself (not the wrapper) for closest() to find it after the move.
     this.instanceId = ++ticketStateInstanceCount
-    this.element.querySelector("[data-dropdown-target='menu']")?.setAttribute("data-ticket-state-instance-id", this.instanceId)
+    this.element
+      .querySelector("[data-dropdown-target='menu']")
+      ?.setAttribute("data-ticket-state-instance-id", this.instanceId)
 
     // Listen at document level for buttons that belong to this instance
     this._globalClickHandler = this._handleGlobalClick.bind(this)
@@ -37,12 +39,12 @@ export default class extends Controller {
 
     // Find the nearest wrapper that has our instance ID
     const instanceId = button.closest("[data-ticket-state-instance-id]")?.dataset.ticketStateInstanceId
-    if (instanceId != this.instanceId) return
+    if (Number(instanceId) !== this.instanceId) return
 
     this.select({ currentTarget: button })
   }
 
-  async selectWithDetail({stateId, color, text}) {
+  async selectWithDetail({ stateId, color, text }) {
     const menu = this.element.querySelector("[data-dropdown-target='menu']")
     menu?.classList.add("hidden")
 
@@ -54,9 +56,9 @@ export default class extends Controller {
       method: "POST",
       headers: {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-        "Accept": "application/json"
+        Accept: "application/json",
       },
-      body
+      body,
     })
 
     const data = await resp.json().catch(() => ({}))
@@ -77,10 +79,10 @@ export default class extends Controller {
   }
 
   async select(event) {
-    const item    = event.currentTarget
+    const item = event.currentTarget
     const stateId = item.dataset.stateId || item.dataset.ticketStateId
-    const color   = item.dataset.color || item.dataset.stateColor
-    const text    = item.textContent.trim()
+    const color = item.dataset.color || item.dataset.stateColor
+    const text = item.textContent.trim()
 
     const menu = item.closest(".dropdown-menu")
     menu?.classList.add("hidden")
@@ -93,9 +95,9 @@ export default class extends Controller {
       method: "POST",
       headers: {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-        "Accept": "application/json"
+        Accept: "application/json",
       },
-      body
+      body,
     })
 
     const data = await resp.json().catch(() => ({}))

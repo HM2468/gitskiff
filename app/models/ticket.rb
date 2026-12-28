@@ -4,25 +4,26 @@
 #
 # Table name: tickets(Issues)
 #
-#  id               :integer          not null, primary key
-#  deleted_at       :datetime
-#  depth            :integer          default(0), not null
-#  ident_iid        :integer
-#  comment_count    :integer          default(0)
-#  sort             :integer          default(0), not null
-#  source           :string(32)
-#  created_at       :datetime
-#  updated_at       :datetime
-#  assignee_id      :integer          default(0)
-#  author_id        :integer
-#  field_set_id     :bigint(8)        not null
-#  parent_id        :integer          default(0)
-#  priority_id      :integer          default(0)
-#  repo_id          :integer          default(0)
-#  root_id          :integer          default(0), not null
-#  state_id         :integer          default(1)
-#  team_id          :integer          default(0), not null
-#  updated_by_id    :integer
+#  id            :integer          not null, primary key
+#  comment_count :integer          default(0)
+#  deleted_at    :datetime
+#  depth         :integer          default(0), not null
+#  ident_iid     :integer
+#  sort          :integer          default(0), not null
+#  source        :string(32)
+#  created_at    :datetime
+#  updated_at    :datetime
+#  assignee_id   :integer          default(0)
+#  author_id     :integer
+#  field_set_id  :bigint(8)        not null
+#  parent_id     :integer          default(0)
+#  priority_id   :integer          default(0)
+#  repo_id       :integer          default(0)
+#  root_id       :integer          default(0), not null
+#  sprint_id     :integer
+#  state_id      :integer          default(1)
+#  team_id       :integer          default(0), not null
+#  updated_by_id :integer
 #
 # Indexes
 #
@@ -43,11 +44,15 @@
 #  idx_tickets_team_repo_created                  (team_id,repo_id,created_at)
 #  idx_tickets_team_state_id_priority_id_created  (team_id,state_id,priority_id,created_at)
 #  idx_tickets_team_state_id_repo_created         (team_id,state_id,repo_id,created_at)
-#  idx_tickets_team_type_ident_iid                 (team_id,field_set_id,ident_iid) UNIQUE WHERE ((team_id > 0) AND (ident_iid IS NOT NULL))
+#  idx_tickets_team_type_ident_iid                (team_id,field_set_id,ident_iid) UNIQUE WHERE ((team_id > 0) AND (ident_iid IS NOT NULL))
+#  index_tickets_on_sprint_id                     (sprint_id)
+#  index_tickets_on_team_id_and_sprint_id         (team_id,sprint_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (field_set_id => ticket_types.id)
+#  fk_rails_...  (sprint_id => sprints.id)
+#  fk_rails_...  (state_id => ticket_states.id)
 #
 
 class Ticket < ActiveRecord::Base

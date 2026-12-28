@@ -8,8 +8,7 @@
       placeholder              - optional, default t('date.formats.flatpickr_placeholder'),
                                  the locale's display format (matches the flatpickr alt format)
       alt_input_class          - optional, default "form-input cursor-pointer"
-      append_to_closest_dialog - optional boolean, set true when rendered inside a <dialog>
-%>
+      append_to_closest_dialog - optional boolean, set true when rendered inside a <dialog> %>
 <% _placeholder      = local_assigns[:placeholder].presence      || t('date.formats.flatpickr_placeholder') %>
 <% _alt_input_class  = local_assigns[:alt_input_class].presence  || 'form-input cursor-pointer' %>
 <div data-controller="datepicker"
@@ -17,7 +16,7 @@
      data-datepicker-alt-format-value="<%= t('date.formats.flatpickr') %>"
      data-datepicker-alt-input-class-value="<%= _alt_input_class %>"
      data-datepicker-max-date-value="2099-12-31"
-     <% if local_assigns[:append_to_closest_dialog] %>data-datepicker-append-to-closest-dialog-value="true"<% end %>>
+     <% if local_assigns[:append_to_closest_dialog] %> data-datepicker-append-to-closest-dialog-value="true"<% end %>>
   <input type="text" name="<%= name %>" data-datepicker-target="input"
          value="<%= local_assigns[:value] %>"
          class="form-input" placeholder="<%= _placeholder %>">

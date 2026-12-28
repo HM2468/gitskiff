@@ -12,8 +12,8 @@ class CreateTeamRoles < ActiveRecord::Migration[8.1]
       t.boolean "system_default", default: false
       t.integer "team_id"
       t.datetime "updated_at", precision: nil
-      t.index ["ident"], name: "idx_team_roles_system_ident", unique: true, where: "(team_id IS NULL)"
-      t.index ["team_id", "name"], name: "idx_team_roles_team_name"
+      t.index [ "ident" ], name: "idx_team_roles_system_ident", unique: true, where: "(team_id IS NULL)"
+      t.index [ "team_id", "name" ], name: "idx_team_roles_team_name"
     end
   end
 end

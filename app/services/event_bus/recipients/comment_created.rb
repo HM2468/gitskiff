@@ -14,7 +14,7 @@ module EventBus
         add(mentioned_users(comment), 'mentioned')
 
         if comment.for_kb_entry?
-          ids = [comment.target.creator_id, comment.parent&.author_id].compact
+          ids = [ comment.target.creator_id, comment.parent&.author_id ].compact
           add(Mentions::Eligibility.new(comment.target).by_ids(ids), 'author')
           return
         end

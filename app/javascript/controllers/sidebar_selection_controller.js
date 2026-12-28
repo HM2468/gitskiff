@@ -14,14 +14,21 @@ export function sidebarTransition(rail) {
   try {
     const previous = JSON.parse(sessionStorage.getItem(STORAGE_KEY))
     if (!preview) sessionStorage.removeItem(STORAGE_KEY)
-    if (selected && Number.isFinite(previous?.top) && previous.key === rail.dataset.sidebarSelectionKeyValue &&
-        Date.now() - previous.time < VISIT_WINDOW) {
+    if (
+      selected &&
+      Number.isFinite(previous?.top) &&
+      previous.key === rail.dataset.sidebarSelectionKeyValue &&
+      Date.now() - previous.time < VISIT_WINDOW
+    ) {
       distance = previous.top - selected.offsetTop
     }
-  } catch { /* Storage may be disabled. */ }
+  } catch {
+    /* Storage may be disabled. */
+  }
   if (distance && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const style = getComputedStyle(rail)
-    duration = parseFloat(style.getPropertyValue("--gs-rail-slide-duration")) +
+    duration =
+      parseFloat(style.getPropertyValue("--gs-rail-slide-duration")) +
       parseFloat(style.getPropertyValue("--gs-rail-slide-delay"))
   }
   const transition = { selected, preview, distance, duration, readyAt: performance.now() + duration }
@@ -56,9 +63,16 @@ export default class extends Controller {
   remember = () => {
     if (!this.selected || this.preview) return
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-        key: this.keyValue, top: this.selected.offsetTop, time: Date.now()
-      }))
-    } catch { /* Storage may be disabled. */ }
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          key: this.keyValue,
+          top: this.selected.offsetTop,
+          time: Date.now(),
+        })
+      )
+    } catch {
+      /* Storage may be disabled. */
+    }
   }
 }

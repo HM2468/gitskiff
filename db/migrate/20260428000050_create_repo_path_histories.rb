@@ -11,9 +11,9 @@ class CreateRepoPathHistories < ActiveRecord::Migration[8.1]
       t.integer "repo_id", default: 0, null: false
       t.datetime "updated_at", precision: nil, null: false
       t.string "used_path", default: "", null: false
-      t.index ["belongs_namespace_path", "used_path", "repo_id"], name: "uq_rph_on_bnspath_and_upath_and_rid", unique: true
-      t.index ["repo_id", "applied_time"], name: "idx_rph_on_repo_id_and_time"
-      t.index ["used_path", "applied_time"], name: "idx_pph_on_upath_and_time"
+      t.index [ "belongs_namespace_path", "used_path", "repo_id" ], name: "uq_rph_on_bnspath_and_upath_and_rid", unique: true
+      t.index [ "repo_id", "applied_time" ], name: "idx_rph_on_repo_id_and_time"
+      t.index [ "used_path", "applied_time" ], name: "idx_pph_on_upath_and_time"
     end
   end
 end

@@ -14,27 +14,27 @@
 #
 # Table name: kb_entries
 #
-#  id                                                                  :bigint(8)        not null, primary key
-#  deleted_at                                                          :datetime
-#  deleted_path                                                        :text
+#  id                                                                 :bigint(8)        not null, primary key
+#  deleted_at                                                         :datetime
+#  deleted_path                                                       :text
 #  entry_type(polymorphic type: 'Document' | 'Folder' | 'AttachFile') :string           not null
-#  is_top                                                              :boolean          default(FALSE)
-#  name                                                                :string           not null
-#  password                                                            :string
-#  public                                                              :integer          default(0)
-#  sort                                                                :integer          default(0)
-#  created_at                                                          :datetime         not null
-#  updated_at                                                          :datetime         not null
-#  creator_id                                                          :integer          default(0)
-#  parent_id                                                           :integer          default(0), not null
-#  repo_id                                                             :integer          default(0)
-#  target_id(polymorphic FK to entry_type record)                      :integer          default(0), not null
-#  team_id                                                             :integer          default(0), not null
+#  is_top                                                             :boolean          default(FALSE)
+#  name                                                               :string           not null
+#  password                                                           :string
+#  public                                                             :integer          default(0)
+#  sort                                                               :integer          default(0)
+#  created_at                                                         :datetime         not null
+#  updated_at                                                         :datetime         not null
+#  creator_id                                                         :integer          default(0)
+#  parent_id                                                          :integer          default(0), not null
+#  repo_id                                                            :integer          default(0)
+#  target_id(polymorphic FK to entry_type record)                     :integer          default(0), not null
+#  team_id                                                            :integer          default(0), not null
 #
 # Indexes
 #
-#  idx_kb_entry_entry_type_tid      (entry_type,target_id)
-#  idx_kb_entry_team_entry_type_tid (team_id,entry_type,target_id)
+#  idx_kb_entry_entry_type_tid       (entry_type,target_id)
+#  idx_kb_entry_team_entry_type_tid  (team_id,entry_type,target_id)
 #
 class KbEntry < ActiveRecord::Base
   # constants

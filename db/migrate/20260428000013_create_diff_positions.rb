@@ -23,8 +23,8 @@ class CreateDiffPositions < ActiveRecord::Migration[8.1]
       t.integer "start_old_line"
       t.string "start_sha", limit: 40, null: false
       t.datetime "updated_at", precision: nil
-      t.index ["author_id"], name: "idx_diff_pos_author"
-      t.index ["pull_request_id"], name: "idx_diff_pos_pr"
+      t.index [ "author_id" ], name: "idx_diff_pos_author"
+      t.index [ "pull_request_id" ], name: "idx_diff_pos_pr"
     end
   end
 end

@@ -1,7 +1,6 @@
 package fieldextractors
 
 import (
-
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 

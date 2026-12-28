@@ -16,9 +16,9 @@ class CreateTeamMembers < ActiveRecord::Migration[8.1]
       t.integer "team_id"
       t.datetime "updated_at", precision: nil
       t.integer "user_id"
-      t.index ["expired_at", "auth_source"], name: "idx_team_members_expired_at_auth_source"
-      t.index ["team_id", "role_id"], name: "idx_team_members_team_role_id"
-      t.index ["user_id"], name: "idx_team_members_user"
+      t.index [ "expired_at", "auth_source" ], name: "idx_team_members_expired_at_auth_source"
+      t.index [ "team_id", "role_id" ], name: "idx_team_members_team_role_id"
+      t.index [ "user_id" ], name: "idx_team_members_user"
     end
   end
 end

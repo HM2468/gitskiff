@@ -13,7 +13,7 @@ class ApiInternalSubversionTest < IntegrationTests::TestCase
   end
 
   def sign(method, path, raw)
-    timestamp = Time.now.to_i.to_s
+    timestamp = Time.current.to_i.to_s
     nonce = SecureRandom.hex(16)
     signature = Gitskiff::Auth::InternalSigner.compute_signature(
       Settings.gitskiff.internal_token, method:, path:, timestamp:, nonce:, body: raw

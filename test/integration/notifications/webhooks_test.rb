@@ -34,7 +34,7 @@ class WebhooksIntegrationTest < IntegrationTests::TestCase
     post "/#{team.path}/settings/web_hooks/#{hook.id}/test", params: { event_key: 'ticket.created' }
     assert_response :redirect
     test_delivery = hook.deliveries.joins(:notify_event)
-                            .where("notify_events.metadata @> ?", { test: true }.to_json).first!
+                            .where('notify_events.metadata @> ?', { test: true }.to_json).first!
     assert test_delivery.delivered?
 
     ticket_type = team.ticket_types.find_by!(type_name: 'issue')

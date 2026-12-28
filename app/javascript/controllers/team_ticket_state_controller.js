@@ -2,7 +2,19 @@ import { Controller } from "@hotwired/stimulus"
 import { renderMessageWithEmphasis } from "flash"
 
 export default class extends Controller {
-  static targets = ["dialog", "form", "methodField", "modalTitle", "presetNameInput", "rows", "row", "rowNumber", "submitLabel", "template", "saveError"]
+  static targets = [
+    "dialog",
+    "form",
+    "methodField",
+    "modalTitle",
+    "presetNameInput",
+    "rows",
+    "row",
+    "rowNumber",
+    "submitLabel",
+    "template",
+    "saveError",
+  ]
   static values = {
     toggleUrlTemplate: String,
     createUrl: String,
@@ -39,9 +51,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
 
       this._showIndicator(checkbox, resp.ok)
@@ -61,7 +73,9 @@ export default class extends Controller {
     ind.className = `text-xs font-medium transition-opacity duration-300 ${success ? "text-green-600" : "text-red-500"}`
     ind.style.opacity = "1"
     clearTimeout(ind._timer)
-    ind._timer = setTimeout(() => { ind.style.opacity = "0" }, 1800)
+    ind._timer = setTimeout(() => {
+      ind.style.opacity = "0"
+    }, 1800)
   }
 
   openNewModal() {
@@ -195,9 +209,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           Accept: "application/json",
-          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content
+          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content,
         },
-        body: new FormData(this.formTarget)
+        body: new FormData(this.formTarget),
       })
       const data = await response.json()
       if (response.ok) {

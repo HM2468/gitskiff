@@ -16,7 +16,7 @@ class CreateGitPushReceipts < ActiveRecord::Migration[8.1]
       t.timestamps
     end
     add_index :git_push_receipts, :push_id, unique: true
-    add_index :git_push_receipts, [:status, :enqueued_at]
+    add_index :git_push_receipts, [ :status, :enqueued_at ]
     create_table :git_push_tasks do |t|
       t.references :git_push_receipt, null: false, foreign_key: true
       t.string :task_key, null: false
@@ -26,7 +26,7 @@ class CreateGitPushReceipts < ActiveRecord::Migration[8.1]
       t.text :last_error
       t.timestamps
     end
-    add_index :git_push_tasks, [:git_push_receipt_id, :task_key], unique: true, name: 'idx_git_push_tasks_key'
-    add_index :git_push_tasks, [:completed_at, :enqueued_at]
+    add_index :git_push_tasks, [ :git_push_receipt_id, :task_key ], unique: true, name: 'idx_git_push_tasks_key'
+    add_index :git_push_tasks, [ :completed_at, :enqueued_at ]
   end
 end

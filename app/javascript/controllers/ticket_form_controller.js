@@ -6,11 +6,23 @@ import { Controller } from "@hotwired/stimulus"
 // members are fetched once and rendered client-side.
 export default class extends Controller {
   static targets = [
-    "form", "fieldSetId", "typeLabel", "typeIcon", "typeMenu",
-    "fields", "assigneeLabel", "assigneeMenu",
-    "priorityLabel", "priorityMenu",
-    "collaboratorLabel", "collaboratorMenu", "collaboratorInputs",
-    "error", "submitBtn", "datePickerTemplate", "descriptionEditor"
+    "form",
+    "fieldSetId",
+    "typeLabel",
+    "typeIcon",
+    "typeMenu",
+    "fields",
+    "assigneeLabel",
+    "assigneeMenu",
+    "priorityLabel",
+    "priorityMenu",
+    "collaboratorLabel",
+    "collaboratorMenu",
+    "collaboratorInputs",
+    "error",
+    "submitBtn",
+    "datePickerTemplate",
+    "descriptionEditor",
   ]
   static values = { url: String, metaUrl: String, createFailedMessage: String }
 
@@ -23,7 +35,7 @@ export default class extends Controller {
   }
 
   async loadMeta() {
-    const resp = await fetch(this.metaUrlValue, { headers: { "Accept": "application/json" } })
+    const resp = await fetch(this.metaUrlValue, { headers: { Accept: "application/json" } })
     if (!resp.ok) return null
 
     this.meta = await resp.json()
@@ -91,7 +103,7 @@ export default class extends Controller {
   // selected type (cached per type id; stale responses are dropped on quick
   // switches).
   async loadFieldsFor(typeId) {
-    const resp = await fetch(`${this.metaUrlValue}?field_set_id=${typeId}`, { headers: { "Accept": "application/json" } })
+    const resp = await fetch(`${this.metaUrlValue}?field_set_id=${typeId}`, { headers: { Accept: "application/json" } })
     if (!resp.ok) return
 
     const data = await resp.json()
@@ -121,9 +133,9 @@ export default class extends Controller {
   // System types carry a remix icon; custom types fall back to a color dot.
   typeBadgeMarkup(type) {
     if (type.icon) {
-      return `<span class="text-base leading-none" style="color: ${this.esc(type.color || '#8C92A4')}"><i class="${this.esc(type.icon)}"></i></span>`
+      return `<span class="text-base leading-none" style="color: ${this.esc(type.color || "#8C92A4")}"><i class="${this.esc(type.icon)}"></i></span>`
     }
-    return `<span class="h-2.5 w-2.5 rounded-full" style="background-color: ${this.esc(type.color || '#8C92A4')}"></span>`
+    return `<span class="h-2.5 w-2.5 rounded-full" style="background-color: ${this.esc(type.color || "#8C92A4")}"></span>`
   }
 
   // -- dynamic fields -------------------------------------------------------
@@ -182,18 +194,28 @@ export default class extends Controller {
   }
 
   userOptions() {
-    return (this.meta?.members || []).map((m) => ({ id: m.id, value: m.name, avatar_url: m.avatar_url, avatar_color: m.avatar_color, user: true }))
+    return (this.meta?.members || []).map((m) => ({
+      id: m.id,
+      value: m.name,
+      avatar_url: m.avatar_url,
+      avatar_color: m.avatar_color,
+      user: true,
+    }))
   }
 
   dropdownMarkup(name, options, multi, fieldId) {
-    const items = (options || []).map((opt) => `
+    const items = (options || [])
+      .map(
+        (opt) => `
       <button type="button" class="dropdown-item" data-value="${this.esc(opt.id)}"
               data-label="${this.esc(opt.value)}"
               data-action="${multi ? "ticket-form#toggleMultiOption" : "ticket-form#pickFieldValue"}"
               ${multi ? "" : `data-field-input="${name}"`}>
         ${opt.user ? avatarMarkup({ ...opt, name: opt.value }, "w-4 h-4") : ""}
         ${this.esc(opt.value)}
-      </button>`).join("")
+      </button>`
+      )
+      .join("")
 
     return `
       <div class="relative" data-controller="dropdown">
@@ -368,11 +390,13 @@ export default class extends Controller {
 
     const placeholder = this.collaboratorLabelTarget.dataset.placeholder || ""
     this.collaboratorLabelTarget.innerHTML = selectedItems.length
-      ? selectedItems.map((item) => {
-          const avatar = item.querySelector("[data-avatar]")?.outerHTML || ""
-          const label = this.esc(item.dataset.label)
-          return `<span class="tooltip-wrap inline-flex">${avatar}<span class="tooltip-tip tooltip-tip--below">${label}</span></span>`
-        }).join("")
+      ? selectedItems
+          .map((item) => {
+            const avatar = item.querySelector("[data-avatar]")?.outerHTML || ""
+            const label = this.esc(item.dataset.label)
+            return `<span class="tooltip-wrap inline-flex">${avatar}<span class="tooltip-tip tooltip-tip--below">${label}</span></span>`
+          })
+          .join("")
       : `<span class="text-gray-400">${this.esc(placeholder)}</span>`
   }
 
@@ -394,9 +418,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body: new FormData(this.formTarget)
+        body: new FormData(this.formTarget),
       })
 
       const data = await resp.json().catch(() => ({}))
@@ -438,5 +462,4 @@ export default class extends Controller {
     div.textContent = value == null ? "" : String(value)
     return div.innerHTML
   }
-
 }

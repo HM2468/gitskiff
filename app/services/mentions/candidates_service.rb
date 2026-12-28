@@ -62,7 +62,7 @@ module Mentions
       conditions = [
         'LOWER(users.username) LIKE :contains',
         'LOWER(users.name) LIKE :contains',
-        'users.id IN (:remarked)',
+        'users.id IN (:remarked)'
       ]
       conditions << 'LOWER(users.email) LIKE :contains' if query.length >= EMAIL_MIN_QUERY_LENGTH
 

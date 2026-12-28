@@ -17,14 +17,14 @@ class CreateComments < ActiveRecord::Migration[8.1]
       t.string "target_type"
       t.datetime "updated_at", null: false
       t.integer "updated_by_id"
-      t.index ["commit_id"], name: "idx_comments_commit_id"
-      t.index ["diff_position_id"], name: "idx_comments_diff_position_id"
-      t.index ["parent_id"], name: "idx_comments_parent_id"
-      t.index ["pr_review_id"], name: "idx_comments_pr_review_id"
-      t.index ["repo_id", "target_type"], name: "idx_comments_repo_type"
-      t.index ["root_id"], name: "idx_comments_root_id"
-      t.index ["target_id", "target_type", "updated_at"], name: "idx_comments_target_updated"
-      t.index ["target_type"], name: "idx_comments_target_type"
+      t.index [ "commit_id" ], name: "idx_comments_commit_id"
+      t.index [ "diff_position_id" ], name: "idx_comments_diff_position_id"
+      t.index [ "parent_id" ], name: "idx_comments_parent_id"
+      t.index [ "pr_review_id" ], name: "idx_comments_pr_review_id"
+      t.index [ "repo_id", "target_type" ], name: "idx_comments_repo_type"
+      t.index [ "root_id" ], name: "idx_comments_root_id"
+      t.index [ "target_id", "target_type", "updated_at" ], name: "idx_comments_target_updated"
+      t.index [ "target_type" ], name: "idx_comments_target_type"
     end
   end
 end

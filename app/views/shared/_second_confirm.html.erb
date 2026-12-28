@@ -11,8 +11,7 @@
       confirm_method: HTTP method for confirm action (default: :delete, only with confirm_url)
       confirm_label:  label for the confirm button (default: t('common.confirm'))
       cancel_label:   label for the cancel button (default: t('common.cancel'))
-      confirm_variant: button variant for the confirm action (default: :danger)
-%>
+      confirm_variant: button variant for the confirm action (default: :danger) %>
 <% confirm_method ||= :delete %>
 <% confirm_label  ||= t('common.confirm') %>
 <% cancel_label   ||= t('common.cancel') %>

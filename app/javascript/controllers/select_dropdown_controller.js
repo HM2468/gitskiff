@@ -13,13 +13,11 @@ export default class extends Controller {
     // avatar + name) marks it; the trigger copies those nodes, not its text
     const rich = option.querySelector("[data-select-dropdown-label]")
     if (this.hasLabelTarget && rich) {
-      this.labelTarget.replaceChildren(
-        ...Array.from(rich.childNodes, node => node.cloneNode(true)))
+      this.labelTarget.replaceChildren(...Array.from(rich.childNodes, (node) => node.cloneNode(true)))
     } else if (this.hasLabelTarget) {
       this.labelTarget.textContent = option.dataset.label
     }
-    this.optionTargets.forEach(el =>
-      el.classList.toggle("selected", el === option))
+    this.optionTargets.forEach((el) => el.classList.toggle("selected", el === option))
     this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
     // Collapse the menu by toggling the shared dropdown trigger.
     this.element.querySelector("[data-action*='dropdown#toggle']")?.click()

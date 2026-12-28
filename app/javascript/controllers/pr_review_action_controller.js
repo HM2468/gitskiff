@@ -9,10 +9,12 @@ export default class extends Controller {
   static values = {
     dismissUrl: String,
     targetId: Number,
-    failedMessage: String
+    failedMessage: String,
   }
 
-  dismiss(event) { this.#post(this.dismissUrlValue, event, { target_id: this.targetIdValue }) }
+  dismiss(event) {
+    this.#post(this.dismissUrlValue, event, { target_id: this.targetIdValue })
+  }
 
   async #post(url, event, extra = {}) {
     const button = event.currentTarget
@@ -26,9 +28,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
       const data = await resp.json().catch(() => ({}))
 

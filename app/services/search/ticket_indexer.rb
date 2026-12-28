@@ -6,7 +6,7 @@ module Search
     BATCH_SIZE = 500
 
     def self.call(ticket)
-      call_batch([ticket.id]) if ticket&.persisted? && !ticket.destroyed?
+      call_batch([ ticket.id ]) if ticket&.persisted? && !ticket.destroyed?
     end
 
     # Lock before reading source values so concurrent writes or backfills
@@ -27,8 +27,8 @@ module Search
         now = Time.current
         rows = tickets.map do |ticket|
           fields = values.fetch(ticket.id, {})
-          [ticket.id, ticket.team_id, fields['cf_title'].to_s, fields['cf_description'].to_s,
-            ticket.updated_at, now].map { |v| connection.quote(v) }.join(', ')
+          [ ticket.id, ticket.team_id, fields['cf_title'].to_s, fields['cf_description'].to_s,
+            ticket.updated_at, now ].map { |v| connection.quote(v) }.join(', ')
         end
         connection.execute(<<~SQL)
           INSERT INTO ticket_searches (ticket_id, team_id, title, body, source_updated_at, updated_at)

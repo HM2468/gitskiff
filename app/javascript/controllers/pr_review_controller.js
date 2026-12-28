@@ -11,16 +11,16 @@ import { showFlash } from "flash"
 //     comment[diff_position_attributes], then reloads the page
 export default class extends Controller {
   static values = {
-    url: String,          // comments endpoint
-    targetId: Number,     // pull request id
+    url: String, // comments endpoint
+    targetId: Number, // pull request id
     baseSha: String,
     startSha: String,
     headSha: String,
     placeholder: String,
     submitLabel: String,
     cancelLabel: String,
-    mentionUrl: String,   // mention_candidates endpoint for the @mention autocomplete
-    postFailedMessage: String
+    mentionUrl: String, // mention_candidates endpoint for the @mention autocomplete
+    postFailedMessage: String,
   }
 
   connect() {
@@ -176,7 +176,10 @@ export default class extends Controller {
     data.append("comment[target_id]", this.targetIdValue)
     data.append("comment[target_type]", "PullRequest")
     data.append("comment[diff_position_attributes][new_path]", fileBlock.dataset.prReviewFilePath)
-    data.append("comment[diff_position_attributes][old_path]", fileBlock.dataset.prReviewOldPath || fileBlock.dataset.prReviewFilePath)
+    data.append(
+      "comment[diff_position_attributes][old_path]",
+      fileBlock.dataset.prReviewOldPath || fileBlock.dataset.prReviewFilePath
+    )
     if (row.dataset.newLine) data.append("comment[diff_position_attributes][new_line]", row.dataset.newLine)
     if (row.dataset.oldLine) data.append("comment[diff_position_attributes][old_line]", row.dataset.oldLine)
     data.append("comment[diff_position_attributes][base_sha]", this.baseShaValue)
@@ -189,14 +192,17 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body: data
+        body: data,
       })
       const json = await resp.json().catch(() => ({}))
 
       if (!resp.ok || json.error) {
-        showFlash("alert", Array.isArray(json.error) ? json.error.join(", ") : (json.error || this.postFailedMessageValue))
+        showFlash(
+          "alert",
+          Array.isArray(json.error) ? json.error.join(", ") : json.error || this.postFailedMessageValue
+        )
         return
       }
 

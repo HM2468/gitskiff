@@ -27,7 +27,7 @@ export default class extends Controller {
     button.disabled = true
 
     const url = button.dataset.ticketChildrenUrlValue
-    const resp = await fetch(url, { headers: { "Accept": "text/html" } })
+    const resp = await fetch(url, { headers: { Accept: "text/html" } })
     button.disabled = false
     if (!resp.ok) return
 

@@ -2,15 +2,24 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["titleInput", "keyInput", "enabledInput", "errorMsg", "list", "emptyState"]
-  static values  = { createUrl: String, deletePrefix: String, togglePrefix: String,
-    requiredMessage: String, addFailedMessage: String,
-    enabledLabel: String, readOnlyLabel: String, addedAtLabel: String,
-    switchToReadOnlyLabel: String, enableWriteAccessLabel: String, removeKeyLabel: String }
+  static values = {
+    createUrl: String,
+    deletePrefix: String,
+    togglePrefix: String,
+    requiredMessage: String,
+    addFailedMessage: String,
+    enabledLabel: String,
+    readOnlyLabel: String,
+    addedAtLabel: String,
+    switchToReadOnlyLabel: String,
+    enableWriteAccessLabel: String,
+    removeKeyLabel: String,
+  }
 
   async add() {
     this._clearError()
-    const title   = this.titleInputTarget.value.trim()
-    const key     = this.keyInputTarget.value.trim()
+    const title = this.titleInputTarget.value.trim()
+    const key = this.keyInputTarget.value.trim()
     const enabled = this.enabledInputTarget.checked
 
     if (!title || !key) {
@@ -33,7 +42,7 @@ export default class extends Controller {
 
     this._insertItem(data.item)
     this.titleInputTarget.value = ""
-    this.keyInputTarget.value   = ""
+    this.keyInputTarget.value = ""
     this.enabledInputTarget.checked = false
     // Form and list are mutually exclusive — close the form to reveal the
     // list. close() re-shows every placeholder including the empty state,
@@ -44,7 +53,7 @@ export default class extends Controller {
 
   async remove(event) {
     const refId = event.currentTarget.dataset.refId
-    const url   = `${this.deletePrefixValue}/${refId}`
+    const url = `${this.deletePrefixValue}/${refId}`
 
     const resp = await this._fetch(url, "DELETE")
     if (!resp.ok) return
@@ -56,16 +65,16 @@ export default class extends Controller {
   }
 
   async toggleEnabled(event) {
-    const btn   = event.currentTarget
+    const btn = event.currentTarget
     const refId = btn.dataset.refId
-    const url   = `${this.togglePrefixValue}/${refId}/toggle_enabled`
+    const url = `${this.togglePrefixValue}/${refId}/toggle_enabled`
 
     const resp = await this._fetch(url, "PATCH")
     const data = await resp.json()
     if (!resp.ok) return
 
     // Update badge and button icon
-    const row   = this.listTarget.querySelector(`[data-deploy-key-id="${refId}"]`)
+    const row = this.listTarget.querySelector(`[data-deploy-key-id="${refId}"]`)
     const badge = row?.querySelector("[data-badge]") || row?.querySelector("span.rounded-full")
     if (badge) {
       if (data.enabled) {
@@ -80,10 +89,10 @@ export default class extends Controller {
   }
 
   _insertItem(item) {
-    const enabledClass  = item.enabled ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
-    const enabledLabel  = item.enabled ? this.enabledLabelValue : this.readOnlyLabelValue
-    const lockIcon      = item.enabled ? "ri-lock-line" : "ri-lock-unlock-line"
-    const addedAtLabel  = this.addedAtLabelValue
+    const enabledClass = item.enabled ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
+    const enabledLabel = item.enabled ? this.enabledLabelValue : this.readOnlyLabelValue
+    const lockIcon = item.enabled ? "ri-lock-line" : "ri-lock-unlock-line"
+    const addedAtLabel = this.addedAtLabelValue
 
     // Ensure list container exists
     let container = this.listTarget.querySelector(".border.border-gray-200.rounded-lg")
@@ -151,8 +160,8 @@ export default class extends Controller {
       method,
       headers: {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-        "Accept": "application/json"
-      }
+        Accept: "application/json",
+      },
     }
     if (body) opts.body = body
     if (method === "DELETE" || method === "PATCH") {
@@ -167,7 +176,9 @@ export default class extends Controller {
   }
 
   _esc(str) {
-    return String(str).replace(/[&<>"']/g, c =>
-      ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]))
+    return String(str).replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+    )
   }
 }

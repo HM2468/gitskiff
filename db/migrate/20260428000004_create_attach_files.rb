@@ -19,10 +19,10 @@ class CreateAttachFiles < ActiveRecord::Migration[8.1]
       t.string "url"
       t.integer "user_id"
       t.string "version"
-      t.index ["attachable_id", "attachable_type"], name: "idx_attach_id_type"
-      t.index ["node_id"], name: "idx_attach_node_id"
-      t.index ["repo_id"], name: "idx_attach_repo"
-      t.index ["team_id"], name: "idx_attach_team"
+      t.index [ "attachable_id", "attachable_type" ], name: "idx_attach_id_type"
+      t.index [ "node_id" ], name: "idx_attach_node_id"
+      t.index [ "repo_id" ], name: "idx_attach_repo"
+      t.index [ "team_id" ], name: "idx_attach_team"
     end
   end
 end

@@ -30,7 +30,7 @@ module TestOrdering
             unplanned.map { |suite| "  #{suite} (#{file_of(suite) || 'unknown file'})" }.join("\n")
     end
 
-    suites.each_with_index.sort_by { |suite, index| [IntegrationPlan.position(file_of(suite)), index] }.map(&:first)
+    suites.each_with_index.sort_by { |suite, index| [ IntegrationPlan.position(file_of(suite)), index ] }.map(&:first)
   end
 
   # The defining file relative to test/, nil for anonymous classes

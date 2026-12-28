@@ -9,10 +9,20 @@ import { showFlash } from "flash"
 // on the page. The pane itself is resized by the shared sidebar-resize
 // controller (drag handle).
 export default class extends Controller {
-  static targets = ["tree", "searchInput", "searchResults", "node",
-                    "createDialog", "createDialogTitle", "createDialogInput",
-                    "confirmDialog", "confirmDialogTitle", "confirmDialogMessage", "confirmDialogConfirm"]
-  static values  = { baseUrl: String }
+  static targets = [
+    "tree",
+    "searchInput",
+    "searchResults",
+    "node",
+    "createDialog",
+    "createDialogTitle",
+    "createDialogInput",
+    "confirmDialog",
+    "confirmDialogTitle",
+    "confirmDialogMessage",
+    "confirmDialogConfirm",
+  ]
+  static values = { baseUrl: String }
 
   _childLoads = new WeakMap()
   _breadcrumbRequest = 0
@@ -70,8 +80,9 @@ export default class extends Controller {
     const entryId = url.searchParams.get("tree_entry")
     if (!entryId) return
 
-    const link = Array.from(event.target.querySelectorAll("[data-tree-entry]"))
-      .find((crumb) => crumb.dataset.treeEntry === entryId)
+    const link = Array.from(event.target.querySelectorAll("[data-tree-entry]")).find(
+      (crumb) => crumb.dataset.treeEntry === entryId
+    )
     url.searchParams.delete("tree_entry")
     history.replaceState(history.state, "", url)
     link?.click()
@@ -147,14 +158,18 @@ export default class extends Controller {
     if (node.dataset.open === "true") return
     const loads = this._childLoads
     if (!loads.has(node)) {
-      loads.set(node, this._loadChildren(node, loads).finally(() => loads.delete(node)))
+      loads.set(
+        node,
+        this._loadChildren(node, loads).finally(() => loads.delete(node))
+      )
     }
     return loads.get(node)
   }
 
   async _loadChildren(node, loads) {
-    const resp = await fetch(`${this.baseUrlValue}/entries/${node.dataset.entryId}/children`,
-                             { headers: { "Accept": "application/json" } })
+    const resp = await fetch(`${this.baseUrlValue}/entries/${node.dataset.entryId}/children`, {
+      headers: { Accept: "application/json" },
+    })
     if (!resp.ok) return
 
     const children = await resp.json()
@@ -229,7 +244,11 @@ export default class extends Controller {
     el.dataset.action = "click->kb-tree#nodeClick"
 
     const isFolder = entry.entry_type === "Folder"
-    const iconClass = isFolder ? "ri-folder-fill" : (entry.entry_type === "AttachFile" ? "ri-attachment-2" : "ri-file-text-line")
+    const iconClass = isFolder
+      ? "ri-folder-fill"
+      : entry.entry_type === "AttachFile"
+        ? "ri-attachment-2"
+        : "ri-file-text-line"
     // The knowledge base's folder color (amber family); a document's icon
     // keeps the file tree's neutral gray
     const iconColor = isFolder ? " kb-folder-icon" : ""
@@ -237,11 +256,13 @@ export default class extends Controller {
     const addBtn = isFolder
       ? '<button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openAddMenu"><i class="ri-add-line"></i></button>'
       : ""
-    const actions = entry.can_write ? `
+    const actions = entry.can_write
+      ? `
       <span class="invisible flex h-5 flex-shrink-0 items-center gap-0.5 group-hover:visible">
         ${addBtn}
         <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openActionMenu"><i class="ri-more-2-fill"></i></button>
-      </span>` : ""
+      </span>`
+      : ""
 
     el.innerHTML = `
       <i class="${iconClass} file-tree-icon${iconColor}"></i>
@@ -258,7 +279,7 @@ export default class extends Controller {
     const node = event.currentTarget.closest(".file-tree-row")
     this._showMenu(event.currentTarget, [
       { label: this._t("new_doc"), action: () => this._createUnder(node, "space") },
-      { label: this._t("new_folder"), action: () => this._createUnder(node, "folder") }
+      { label: this._t("new_folder"), action: () => this._createUnder(node, "folder") },
     ])
   }
 
@@ -285,14 +306,19 @@ export default class extends Controller {
       btn.type = "button"
       btn.className = `dropdown-item w-full text-left${danger ? " text-red-600" : ""}`
       btn.textContent = label
-      btn.addEventListener("click", () => { this._closeMenu(); action() })
+      btn.addEventListener("click", () => {
+        this._closeMenu()
+        action()
+      })
       menu.appendChild(btn)
     })
     document.body.appendChild(menu)
     const rect = anchor.getBoundingClientRect()
     menu.style.left = `${Math.min(rect.left, window.innerWidth - 190)}px`
     menu.style.top = `${rect.bottom + 4}px`
-    this._menuCloser = (e) => { if (!menu.contains(e.target)) this._closeMenu() }
+    this._menuCloser = (e) => {
+      if (!menu.contains(e.target)) this._closeMenu()
+    }
     setTimeout(() => document.addEventListener("click", this._menuCloser), 0)
   }
 
@@ -369,7 +395,10 @@ export default class extends Controller {
       nameEl.textContent = node.dataset.entryName
     }
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); finish(true) }
+      if (e.key === "Enter") {
+        e.preventDefault()
+        finish(true)
+      }
       if (e.key === "Escape") finish(false)
     })
     input.addEventListener("blur", () => finish(true))
@@ -377,8 +406,11 @@ export default class extends Controller {
   }
 
   async _move(node, targetParentId) {
-    const data = await this._post(`${this.baseUrlValue}/entries/${node.dataset.entryId}/move`,
-                                  { target_parent_id: targetParentId }, "PATCH")
+    const data = await this._post(
+      `${this.baseUrlValue}/entries/${node.dataset.entryId}/move`,
+      { target_parent_id: targetParentId },
+      "PATCH"
+    )
     if (!data) return
     showFlash("notice", data.message)
     window.location.reload()
@@ -448,9 +480,13 @@ export default class extends Controller {
     // Marked open before the fetch so a second click on the same row
     // collapses it instead of loading the level twice.
     row.dataset.open = "true"
-    const resp = await fetch(`${this.baseUrlValue}/entries/${row.dataset.entryId}/children?deleted=1`,
-                             { headers: { Accept: "text/html" } })
-    if (!resp.ok) { row.dataset.open = "false"; return }
+    const resp = await fetch(`${this.baseUrlValue}/entries/${row.dataset.entryId}/children?deleted=1`, {
+      headers: { Accept: "text/html" },
+    })
+    if (!resp.ok) {
+      row.dataset.open = "false"
+      return
+    }
 
     const depth = parseInt(row.dataset.depth, 10) + 1
     const template = document.createElement("template")
@@ -472,7 +508,7 @@ export default class extends Controller {
     const row = event.currentTarget.closest("[data-recycle-row]")
     this._showMenu(event.currentTarget, [
       { label: this._t("restore"), action: () => this._restoreRow(row) },
-      { label: this._t("permanently_delete"), danger: true, action: () => this._confirmPurge(row) }
+      { label: this._t("permanently_delete"), danger: true, action: () => this._confirmPurge(row) },
     ])
   }
 
@@ -529,8 +565,9 @@ export default class extends Controller {
 
   async _runSearch(query, page = 1) {
     this._searchQuery = query
-    const resp = await fetch(`${this.baseUrlValue}/search?q=${encodeURIComponent(query)}&page=${page}`,
-                             { headers: { "Accept": "application/json" } })
+    const resp = await fetch(`${this.baseUrlValue}/search?q=${encodeURIComponent(query)}&page=${page}`, {
+      headers: { Accept: "application/json" },
+    })
     if (!resp.ok) return
 
     const results = await resp.json()
@@ -563,7 +600,8 @@ export default class extends Controller {
         namesStarted = true
       }
       const append = (node) => {
-        const names = entry.match === "content" ? this.searchResultsTarget.querySelector("[data-kb-name-matches]") : null
+        const names =
+          entry.match === "content" ? this.searchResultsTarget.querySelector("[data-kb-name-matches]") : null
         this.searchResultsTarget.insertBefore(node, names)
       }
       // Search hits are a flat list; doc rows open directly on click — and
@@ -623,9 +661,9 @@ export default class extends Controller {
       method: "POST",
       headers: {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-        "Accept": "application/json"
+        Accept: "application/json",
       },
-      body
+      body,
     })
     const data = await resp.json().catch(() => ({}))
     if (!resp.ok) {

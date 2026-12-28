@@ -258,9 +258,9 @@ module UiComponentsHelper
 
     size_class = { xs: 'w-5 h-5', sm: 'w-6 h-6', md: 'w-8 h-8' }.fetch(size)
     image = image_tag(url, alt: label, title:,
-      class: [size_class, 'rounded-full object-cover flex-shrink-0', extra_class].compact.join(' '),
-      onerror: "var fallback=this.nextElementSibling;this.replaceWith(fallback.firstElementChild);fallback.remove()")
-    safe_join([image, tag.div(fallback, class: 'hidden')])
+      class: [ size_class, 'rounded-full object-cover flex-shrink-0', extra_class ].compact.join(' '),
+      onerror: 'var fallback=this.nextElementSibling;this.replaceWith(fallback.firstElementChild);fallback.remove()')
+    safe_join([ image, tag.div(fallback, class: 'hidden') ])
   end
 
   # Letter-avatar background color for a label; shared by ui_avatar and JSON

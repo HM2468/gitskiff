@@ -10,7 +10,7 @@ export default class extends Controller {
     if (this.editorTarget.dataset.controller) return
 
     this.previewTarget.hidden = true
-    this.editorTarget.hidden  = false
+    this.editorTarget.hidden = false
     this.editorTarget.dataset.codeEditorAutofocusValue = "true"
     this.editorTarget.dataset.controller = "code-editor"
   }

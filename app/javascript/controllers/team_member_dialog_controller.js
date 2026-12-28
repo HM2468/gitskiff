@@ -15,7 +15,9 @@ export default class extends Controller {
     const { url, name, roleId, remark } = event.currentTarget.dataset
     const form = dialog.querySelector("form")
     form.action = url
-    dialog.querySelectorAll("[data-member-name]").forEach(el => { el.textContent = name })
+    dialog.querySelectorAll("[data-member-name]").forEach((el) => {
+      el.textContent = name
+    })
     const remarkInput = form.querySelector("[name='remark']")
     if (remarkInput) remarkInput.value = remark || ""
     if (roleId) this.selectRole(form, roleId)
@@ -36,10 +38,10 @@ export default class extends Controller {
     const select = form.querySelector("[data-controller~='select-dropdown']")
     if (!select) return
     const options = Array.from(select.querySelectorAll("[data-select-dropdown-target='option']"))
-    const option = options.find(el => el.dataset.value === roleId) || options[0]
+    const option = options.find((el) => el.dataset.value === roleId) || options[0]
     if (!option) return
     select.querySelector("[data-select-dropdown-target='input']").value = option.dataset.value
     select.querySelector("[data-select-dropdown-target='label']").textContent = option.dataset.label
-    options.forEach(el => el.classList.toggle("selected", el === option))
+    options.forEach((el) => el.classList.toggle("selected", el === option))
   }
 }

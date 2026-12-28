@@ -15,8 +15,8 @@ class CreateTicketViews < ActiveRecord::Migration[8.1]
       t.integer "type_category", default: 0, null: false
       t.datetime "updated_at", null: false
       t.string "visibility", default: "private", null: false
-      t.index ["creator_id"], name: "idx_ticket_views_creator"
-      t.index ["team_id", "type_category", "visibility"], name: "idx_ticket_views_team_cat_visibility"
+      t.index [ "creator_id" ], name: "idx_ticket_views_creator"
+      t.index [ "team_id", "type_category", "visibility" ], name: "idx_ticket_views_team_cat_visibility"
     end
   end
 end

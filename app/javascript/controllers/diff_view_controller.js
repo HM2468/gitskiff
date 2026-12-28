@@ -1,9 +1,18 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["unifiedView", "splitView", "unifiedCheck", "splitCheck",
-                    "fileTree", "sidebarPlaceholder", "sidebarFoldIcon", "sidebarUnfoldIcon", "sidebarTip"]
-  static values  = { view: String, sidebarCollapsed: Boolean }
+  static targets = [
+    "unifiedView",
+    "splitView",
+    "unifiedCheck",
+    "splitCheck",
+    "fileTree",
+    "sidebarPlaceholder",
+    "sidebarFoldIcon",
+    "sidebarUnfoldIcon",
+    "sidebarTip",
+  ]
+  static values = { view: String, sidebarCollapsed: Boolean }
 
   connect() {
     if (this.hasUnifiedCheckTarget) {
@@ -56,8 +65,8 @@ export default class extends Controller {
     this.viewValue = view
     const isUnified = view === "unified"
 
-    this.unifiedViewTargets.forEach(el => el.classList.toggle("hidden", !isUnified))
-    this.splitViewTargets.forEach(el => el.classList.toggle("hidden", isUnified))
+    this.unifiedViewTargets.forEach((el) => el.classList.toggle("hidden", !isUnified))
+    this.splitViewTargets.forEach((el) => el.classList.toggle("hidden", isUnified))
 
     this.unifiedCheckTarget.closest(".dropdown-item").classList.toggle("selected", isUnified)
     this.splitCheckTarget.closest(".dropdown-item").classList.toggle("selected", !isUnified)

@@ -3,12 +3,12 @@ import flatpickr from "flatpickr"
 
 export default class extends Controller {
   static targets = ["heatmap", "events", "loadMore", "yearDropdown"]
-  static values  = { username: String }
+  static values = { username: String }
 
   connect() {
-    this.i18n      = JSON.parse(this.element.dataset.userProfileI18nValue || "{}")
-    this.prevId    = null
-    this.year      = new Date().getFullYear()
+    this.i18n = JSON.parse(this.element.dataset.userProfileI18nValue || "{}")
+    this.prevId = null
+    this.year = new Date().getFullYear()
     this.element["userProfile"] = this
 
     this.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -20,8 +20,8 @@ export default class extends Controller {
 
   loadYears() {
     const url = this.contributionYearsUrl()
-    fetch(url, { headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" } })
-      .then(r => r.json())
+    fetch(url, { headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } })
+      .then((r) => r.json())
       .then(({ years }) => {
         this._renderYearMenu(years)
         this.loadHeatmap()
@@ -30,21 +30,25 @@ export default class extends Controller {
   }
 
   _renderYearMenu(years) {
-    const wrapper   = this.yearDropdownTarget
-    const menu      = wrapper.querySelector("[data-dropdown-target='menu']")
-    const label     = wrapper.querySelector("[data-dropdown-target='triggerLabel']")
+    const wrapper = this.yearDropdownTarget
+    const menu = wrapper.querySelector("[data-dropdown-target='menu']")
+    const label = wrapper.querySelector("[data-dropdown-target='triggerLabel']")
     if (!menu) return
 
-    menu.innerHTML = years.map(y => `
+    menu.innerHTML = years
+      .map(
+        (y) => `
       <button data-year="${y}"
               class="dropdown-item px-4${y === this.year ? " selected" : ""}">
         ${y}
-      </button>`).join("")
+      </button>`
+      )
+      .join("")
 
-    menu.querySelectorAll("button[data-year]").forEach(btn => {
+    menu.querySelectorAll("button[data-year]").forEach((btn) => {
       btn.addEventListener("click", () => {
         this.selectYear(parseInt(btn.dataset.year))
-        menu.querySelectorAll("button[data-year]").forEach(b => {
+        menu.querySelectorAll("button[data-year]").forEach((b) => {
           b.classList.toggle("selected", b === btn)
         })
         if (label) label.textContent = btn.dataset.year
@@ -64,10 +68,12 @@ export default class extends Controller {
 
   loadHeatmap() {
     const url = this.contributionCalendarUrl(`year=${this.year}`)
-    fetch(url, { headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" } })
-      .then(r => r.json())
-      .then(calendar => this.renderHeatmap(calendar))
-      .catch(() => { this.heatmapTarget.innerHTML = `<span class="text-red-400">${this.esc(this.i18n.load_failed ?? "")}</span>` })
+    fetch(url, { headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } })
+      .then((r) => r.json())
+      .then((calendar) => this.renderHeatmap(calendar))
+      .catch(() => {
+        this.heatmapTarget.innerHTML = `<span class="text-red-400">${this.esc(this.i18n.load_failed ?? "")}</span>`
+      })
   }
 
   renderHeatmap({ from, to, timezone, contributions }) {
@@ -88,14 +94,14 @@ export default class extends Controller {
     startDate.setUTCDate(startDate.getUTCDate() - startDay)
 
     const weeks = []
-    let current  = new Date(startDate)
-    let week     = []
+    const current = new Date(startDate)
+    let week = []
     while (current <= endDate) {
       if (current.getUTCDay() === 0 && week.length) {
         weeks.push(week)
         week = []
       }
-      const key   = this.dateKey(current)
+      const key = this.dateKey(current)
       const count = contributions[key] ?? 0
       week.push({ date: key, count, inRange: current >= rangeStart })
       current.setUTCDate(current.getUTCDate() + 1)
@@ -110,41 +116,50 @@ export default class extends Controller {
     // ISO calendar date: YYYY-MM-DD
     // Abbreviated month names come from the locale (date.abbr_month_names,
     // a 13-slot array with null first); fall back to English.
-    const monthNames = (this.i18n.months || []).length === 13 ? this.i18n.months.slice(1)
-                       : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+    const monthNames =
+      (this.i18n.months || []).length === 13
+        ? this.i18n.months.slice(1)
+        : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     const monthLabels = weeks.map((wk, wi) => {
-      const first = wk.find(d => d.date)
+      const first = wk.find((d) => d.date)
       if (!first) return ""
       const m = parseInt(first.date.slice(5, 7)) - 1
       if (wi === 0) return monthNames[m]
-      const prev = weeks[wi - 1].find(d => d.date)
-      const pm   = prev ? parseInt(prev.date.slice(5, 7)) - 1 : -1
+      const prev = weeks[wi - 1].find((d) => d.date)
+      const pm = prev ? parseInt(prev.date.slice(5, 7)) - 1 : -1
       return m !== pm ? monthNames[m] : ""
     })
 
-    const CELL = 12, GAP = 2
+    const CELL = 12,
+      GAP = 2
     const weekCount = weeks.length
     const svgW = weekCount * (CELL + GAP)
     const svgH = 7 * (CELL + GAP) + 20 // 20px for month labels
 
-    const cells = weeks.map((wk, wi) => {
-      return wk.map((day, di) => {
-        if (!day.inRange) return ""
-        const color = this.levelColor(day.count, maxDay)
+    const cells = weeks
+      .map((wk, wi) => {
+        return wk
+          .map((day, di) => {
+            if (!day.inRange) return ""
+            const color = this.levelColor(day.count, maxDay)
+            const x = wi * (CELL + GAP)
+            const y = di * (CELL + GAP) + 20
+            const label = this.contributionTip(day.date, day.count)
+            return `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2" fill="${color}" data-tip="${label}" data-date="${day.date}" tabindex="0" role="button" aria-label="${label}" style="cursor:pointer;"></rect>`
+          })
+          .join("")
+      })
+      .join("")
+
+    const labels = weeks
+      .map((_, wi) => {
+        if (!monthLabels[wi]) return ""
         const x = wi * (CELL + GAP)
-        const y = di * (CELL + GAP) + 20
-        const label = this.contributionTip(day.date, day.count)
-        return `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2" fill="${color}" data-tip="${label}" data-date="${day.date}" tabindex="0" role="button" aria-label="${label}" style="cursor:pointer;"></rect>`
-      }).join("")
-    }).join("")
+        return `<text x="${x}" y="13" class="text-2xs" style="fill:#6b7280;">${monthLabels[wi]}</text>`
+      })
+      .join("")
 
-    const labels = weeks.map((_, wi) => {
-      if (!monthLabels[wi]) return ""
-      const x = wi * (CELL + GAP)
-      return `<text x="${x}" y="13" class="text-2xs" style="fill:#6b7280;">${monthLabels[wi]}</text>`
-    }).join("")
-
-    const DOW = ["","Mon","","Wed","","Fri",""]
+    const DOW = ["", "Mon", "", "Wed", "", "Fri", ""]
     const dowLabels = DOW.map((label, i) => {
       if (!label) return ""
       const y = i * (CELL + GAP) + 20 + CELL / 2 + 3
@@ -165,25 +180,33 @@ export default class extends Controller {
 
     const tip = this.heatmapTarget.querySelector("#heatmap-tip")
     const svg = this.heatmapTarget.querySelector("svg")
-    svg.addEventListener("mousemove", e => {
+    svg.addEventListener("mousemove", (e) => {
       // e.target is the exact SVG element under the cursor
       const cell = e.target.dataset?.tip ? e.target : e.target.closest?.("rect[data-tip]")
-      if (!cell) { tip.style.display = "none"; return }
+      if (!cell) {
+        tip.style.display = "none"
+        return
+      }
       tip.textContent = cell.dataset.tip
       tip.style.display = "block"
-      tip.style.left = (e.clientX + 12) + "px"
-      tip.style.top  = (e.clientY - 28) + "px"
+      tip.style.left = e.clientX + 12 + "px"
+      tip.style.top = e.clientY - 28 + "px"
     })
-    svg.addEventListener("mouseleave", () => { tip.style.display = "none" })
-    const select = e => {
+    svg.addEventListener("mouseleave", () => {
+      tip.style.display = "none"
+    })
+    const select = (e) => {
       const cell = e.target.closest?.("rect[data-date]")
       if (!cell) return
       this.selectedDate = this.selectedDate === cell.dataset.date ? null : cell.dataset.date
       this.loadEvents()
     }
     svg.addEventListener("click", select)
-    svg.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(e) }
+    svg.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault()
+        select(e)
+      }
     })
   }
 
@@ -191,7 +214,7 @@ export default class extends Controller {
     if (count === 0) return "var(--app-contribution-empty-bg)"
     const ratio = count / max
     if (ratio <= 0.25) return "#c6e48b"
-    if (ratio <= 0.50) return "#7bc96f"
+    if (ratio <= 0.5) return "#7bc96f"
     if (ratio <= 0.75) return "#239a3b"
     return "#196127"
   }
@@ -214,19 +237,21 @@ export default class extends Controller {
   // ISO date in UTC for date-only arithmetic
   dateKey(d) {
     const dd = String(d.getUTCDate()).padStart(2, "0")
-    const m  = String(d.getUTCMonth() + 1).padStart(2, "0")
-    const y  = d.getUTCFullYear()
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0")
+    const y = d.getUTCFullYear()
     return `${y}-${m}-${dd}`
   }
 
   streaks(contributions, endDate) {
-    const end   = new Date(endDate)
-    let longest = 0, current = 0, running = 0
-    const d     = new Date(end)
-    let inCur   = true
+    const end = new Date(endDate)
+    let longest = 0,
+      current = 0,
+      running = 0
+    const d = new Date(end)
+    let inCur = true
 
     for (let i = 0; i < 366; i++) {
-      const key   = this.dateKey(d)
+      const key = this.dateKey(d)
       const count = contributions[key] ?? 0
       if (count > 0) {
         running++
@@ -234,7 +259,7 @@ export default class extends Controller {
         if (inCur) current++
       } else {
         running = 0
-        inCur   = false
+        inCur = false
       }
       d.setUTCDate(d.getUTCDate() - 1)
     }
@@ -274,14 +299,14 @@ export default class extends Controller {
   }
 
   fetchEvents(url, replace) {
-    fetch(url, { headers: { "Accept": "text/html", "X-Requested-With": "XMLHttpRequest" } })
-      .then(r => {
-        this.prevId  = r.headers.get("X-Events-Prev-Id") || null
+    fetch(url, { headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" } })
+      .then((r) => {
+        this.prevId = r.headers.get("X-Events-Prev-Id") || null
         const noMore = r.headers.get("X-Events-Has-More") !== "true"
         this.loadMoreTarget.classList.toggle("hidden", noMore)
         return r.text()
       })
-      .then(html => {
+      .then((html) => {
         if (replace) {
           this.eventsTarget.innerHTML = html
         } else {
@@ -289,13 +314,17 @@ export default class extends Controller {
         }
       })
       .catch(() => {
-        if (replace) this.eventsTarget.innerHTML = `<p class="text-red-400 text-sm text-center py-8">${this.esc(this.i18n.activity_load_failed ?? "")}</p>`
+        if (replace)
+          this.eventsTarget.innerHTML = `<p class="text-red-400 text-sm text-center py-8">${this.esc(this.i18n.activity_load_failed ?? "")}</p>`
       })
   }
 
   esc(str) {
     return String(str ?? "")
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;").replace(/'/g, "&#39;")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
   }
 }

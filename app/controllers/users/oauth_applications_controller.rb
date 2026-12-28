@@ -19,7 +19,7 @@ class Users::OauthApplicationsController < ApplicationController
 
   def edit
     @application = current_application
-    return not_found_redirect unless @application
+    not_found_redirect unless @application
   end
 
   def create

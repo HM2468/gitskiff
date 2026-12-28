@@ -7,7 +7,7 @@
                      repo_diff_file_content_path(owner, repo_path, from:, to:, path: diff_file.file_path)
                    end %>
   <div class="diff-file-block" id="<%= file_anchor %>"
-       <% if review %>data-pr-review-file-path="<%= diff_file.file_path %>"
+       <% if review %> data-pr-review-file-path="<%= diff_file.file_path %>"
        data-pr-review-old-path="<%= diff_file.old_path %>"<% end %>
        data-controller="diff-file"
        data-diff-file-content-url-value="<%= content_url %>"

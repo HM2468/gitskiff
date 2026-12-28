@@ -2,7 +2,21 @@ import { Controller } from "@hotwired/stimulus"
 import { showFlash } from "flash"
 
 export default class extends Controller {
-  static targets = ["dialog", "form", "row", "rows", "template", "fieldsDialog", "fieldsTitle", "fieldsBody", "typeDialogTitle", "typeDialogHint", "typeDialogSubmit", "identKeyInput", "identKeyCount"]
+  static targets = [
+    "dialog",
+    "form",
+    "row",
+    "rows",
+    "template",
+    "fieldsDialog",
+    "fieldsTitle",
+    "fieldsBody",
+    "typeDialogTitle",
+    "typeDialogHint",
+    "typeDialogSubmit",
+    "identKeyInput",
+    "identKeyCount",
+  ]
   static values = { urlTemplate: String, saveFailedMessage: String }
 
   connect() {
@@ -32,9 +46,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
 
       this._showIndicator(checkbox, resp.ok)
@@ -62,9 +76,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
 
       this._showIndicator(item, resp.ok)
@@ -132,7 +146,9 @@ export default class extends Controller {
     }
 
     let fields = []
-    try { fields = JSON.parse(btn.dataset.fields || "[]") } catch {}
+    try {
+      fields = JSON.parse(btn.dataset.fields || "[]")
+    } catch {}
     fields.forEach((f) => this.addField(f.name, f.value_type, f.id))
 
     this.dialogTarget.showModal()
@@ -203,9 +219,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
       const data = await resp.json().catch(() => ({}))
 
@@ -234,7 +250,9 @@ export default class extends Controller {
     ind.className = `text-xs font-medium transition-opacity duration-300 ${success ? "text-green-600" : "text-red-500"}`
     ind.style.opacity = "1"
     clearTimeout(ind._timer)
-    ind._timer = setTimeout(() => { ind.style.opacity = "0" }, 1800)
+    ind._timer = setTimeout(() => {
+      ind.style.opacity = "0"
+    }, 1800)
   }
 
   closeModal() {

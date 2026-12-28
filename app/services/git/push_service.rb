@@ -98,7 +98,7 @@ module Git
                                 if GitObject.blank_ref?(newrev)
                                   []
                                 else
-                                  receipt.commits_since_baseline(repo.repository.raw_repository, [newrev])
+                                  receipt.commits_since_baseline(repo.repository.raw_repository, [ newrev ])
                                 end
                              elsif removing_branch?
                                 []
@@ -246,7 +246,7 @@ module Git
 
     def collect_tag_shas(type)
       if @options[:push_receipt]
-        return [type == :delete_tags ? oldrev : newrev]
+        return [ type == :delete_tags ? oldrev : newrev ]
       end
       raw_tags = repo.repository.raw_repository.tags
       refs[type].take(MAX_SIGN_NUMBER).filter_map do |tag_ref|

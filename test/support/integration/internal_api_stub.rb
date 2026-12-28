@@ -97,7 +97,7 @@ module IntegrationTests
       end
       request.body = body
       response = Net::HTTP.start('127.0.0.1', RAILS_PORT, open_timeout: 1, read_timeout: 60) { |http| http.request(request) }
-      [response.code.to_i, response.body.to_s]
+      [ response.code.to_i, response.body.to_s ]
     rescue SystemCallError, IOError, Net::OpenTimeout
       nil
     end
@@ -115,7 +115,7 @@ module IntegrationTests
       canned = path == POST_RECEIVE_PATH && CANNED_LOCK.synchronize { CANNED_PUSHES.delete?(push_id) }
       reply = forward(path, headers, body) if !canned && real_push?(path, body)
       CANNED_LOCK.synchronize { CANNED_PUSHES << push_id } if reply.nil? && path == ALLOWED_PATH && push_id
-      status, answer = reply || [200, RESPONSES.fetch(path, '{}')]
+      status, answer = reply || [ 200, RESPONSES.fetch(path, '{}') ]
       sock.write("HTTP/1.1 #{status} OK\r\nContent-Type: application/json\r\nContent-Length: #{answer.bytesize}\r\nConnection: close\r\n\r\n#{answer}")
     rescue StandardError
       nil # a stub never raises into the caller

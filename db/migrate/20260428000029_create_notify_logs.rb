@@ -12,8 +12,8 @@ class CreateNotifyLogs < ActiveRecord::Migration[8.1]
       t.jsonb "response_headers", default: {}, null: false
       t.integer "status", default: 0, null: false
       t.datetime "updated_at", null: false
-      t.index ["notify_delivery_id"], name: "idx_notify_logs_delivery"
-      t.index ["status"], name: "idx_notify_logs_status"
+      t.index [ "notify_delivery_id" ], name: "idx_notify_logs_delivery"
+      t.index [ "status" ], name: "idx_notify_logs_status"
     end
   end
 end

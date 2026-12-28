@@ -22,7 +22,7 @@ export default class extends Controller {
   static values = {
     min: { type: Number, default: 200 },
     max: { type: Number, default: 480 },
-    storageKey: { type: String, default: STORAGE_KEY }
+    storageKey: { type: String, default: STORAGE_KEY },
   }
 
   initialize() {
@@ -69,7 +69,9 @@ export default class extends Controller {
   reset() {
     localStorage.removeItem(this.storageKeyValue)
     this.sidebarTarget.style.width = ""
-    this.syncTargets.forEach(el => { el.style.width = "" })
+    this.syncTargets.forEach((el) => {
+      el.style.width = ""
+    })
   }
 
   // private
@@ -84,15 +86,15 @@ export default class extends Controller {
   clamp(width) {
     // A panel can connect while hidden, before it has a measurable width.
     const availableWidth = this.element.clientWidth
-    const max = availableWidth > 0
-      ? Math.min(this.maxValue, Math.floor(availableWidth / 2))
-      : this.maxValue
+    const max = availableWidth > 0 ? Math.min(this.maxValue, Math.floor(availableWidth / 2)) : this.maxValue
     return Math.round(Math.max(this.minValue, Math.min(max, width)))
   }
 
   #apply(width) {
     const px = `${width}px`
     this.sidebarTarget.style.width = px
-    this.syncTargets.forEach(el => { el.style.width = px })
+    this.syncTargets.forEach((el) => {
+      el.style.width = px
+    })
   }
 }

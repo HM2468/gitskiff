@@ -79,7 +79,8 @@ export class MentionPicker {
     const filterBox = document.createElement("div")
     filterBox.className = "relative"
     const searchIcon = document.createElement("i")
-    searchIcon.className = "ri-search-line absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none"
+    searchIcon.className =
+      "ri-search-line absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none"
     this.input = document.createElement("input")
     this.input.type = "search"
     this.input.autocomplete = "off"
@@ -166,13 +167,17 @@ export class MentionPicker {
       return
     }
 
-    this.list.replaceChildren(...this.users.map((user, index) => mentionItem(user, {
-      selected: index === this.active,
-      onPointerDown: (event) => {
-        event.preventDefault()
-        this.#choose(index)
-      },
-    })))
+    this.list.replaceChildren(
+      ...this.users.map((user, index) =>
+        mentionItem(user, {
+          selected: index === this.active,
+          onPointerDown: (event) => {
+            event.preventDefault()
+            this.#choose(index)
+          },
+        })
+      )
+    )
   }
 
   #move(step) {

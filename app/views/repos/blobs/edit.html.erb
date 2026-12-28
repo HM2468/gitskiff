@@ -48,8 +48,8 @@
          data-code-editor-preview-url-value="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/preview">
 
       <%# Hidden fields + textarea inside the controller element so targets are found %>
-      <input type="hidden" name="file_path"       value="<%= @blob[:path] %>" form="blob-edit-form">
-      <input type="hidden" name="branch_name"     value="<%= @blob[:ref] %>" form="blob-edit-form">
+      <input type="hidden" name="file_path" value="<%= @blob[:path] %>" form="blob-edit-form">
+      <input type="hidden" name="branch_name" value="<%= @blob[:ref] %>" form="blob-edit-form">
       <input type="hidden" name="last_commit_sha" value="<%= @blob[:commit]&.dig(:id) %>" form="blob-edit-form">
       <%# Content is passed via textarea value to avoid HTML attribute newline normalization (LF -> CRLF) %>
       <textarea name="file_content" form="blob-edit-form"

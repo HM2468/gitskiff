@@ -12,11 +12,11 @@
 #  system_default    :boolean          default(FALSE)
 #  created_at        :datetime
 #  updated_at        :datetime
-#  team_id           :integer          NULL for the shared system roles
+#  team_id           :integer
 #
 # Indexes
 #
-#  idx_team_roles_system_ident  (ident) UNIQUE WHERE team_id IS NULL
+#  idx_team_roles_system_ident  (ident) UNIQUE WHERE (team_id IS NULL)
 #  idx_team_roles_team_name     (team_id,name)
 #
 
@@ -71,7 +71,7 @@ class TeamRole < ActiveRecord::Base
   # System roles in ladder order (SYSTEM_IDENTS), then custom roles by id:
   # ids differ between a fresh install and one that ran the seed again later.
   LADDER_ORDER = Arel.sql(
-    "CASE WHEN team_roles.team_id IS NULL THEN 0 ELSE 1 END, " \
+    'CASE WHEN team_roles.team_id IS NULL THEN 0 ELSE 1 END, ' \
     "ARRAY_POSITION(ARRAY[#{SYSTEM_IDENTS.map { |ident| "'#{ident}'" }.join(', ')}], team_roles.ident), team_roles.id"
   ).freeze
   scope :ladder_order, -> { order(LADDER_ORDER) }

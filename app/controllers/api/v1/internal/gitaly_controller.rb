@@ -72,10 +72,10 @@ class Api::V1::Internal::GitalyController < Api::V1::Internal::BaseController
     Git::ReceivePushService.call(JSON.parse(request.body.read))
     render json: { reference_counter_decreased: true, messages: [] }
   rescue ArgumentError, KeyError, JSON::ParserError => error
-    render json: { reference_counter_decreased: false, messages: [{ type: 'basic', message: error.message }] }, status: :bad_request
+    render json: { reference_counter_decreased: false, messages: [ { type: 'basic', message: error.message } ] }, status: :bad_request
   rescue => error
     Rails.logger.error("Post-receive ingestion failed: #{error.class}: #{error.message}")
-    render json: { reference_counter_decreased: false, messages: [{ type: 'basic', message: 'Post-processing failed; check the push receipt for recovery.' }] }, status: :service_unavailable
+    render json: { reference_counter_decreased: false, messages: [ { type: 'basic', message: 'Post-processing failed; check the push receipt for recovery.' } ] }, status: :service_unavailable
   end
 
   private

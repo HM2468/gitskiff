@@ -8,9 +8,10 @@
       counts    - Repos::OverviewService#counts
       list_path - The repository list page the rows link to
       active    - Whether the page is the repository list (a row is selected) %>
-<% # Each row sets type / status on the repo list while keeping the search
-   # query and sort order; the row matching the list's own type / status is
-   # the selected one
+<%# Each row sets type / status on the repo list while keeping the search
+    query and sort order; the row matching the list's own type / status is
+    the selected one %>
+<%
    keep_params = active ? request.query_parameters.slice('q', 'sort') : {}
    current     = active ? request.query_parameters.slice('type', 'status').compact_blank : {}
    filters     = {
@@ -24,6 +25,7 @@
      label_key = key == :total ? :all : key
      { sub: key, icon: icon, label: t("repos.overview.counts.#{label_key}"), count: counts[key],
        path: query.empty? ? list_path : "#{list_path}?#{query.to_query}" }
-   end %>
+   end
+%>
 <%= render 'shared/flyout_menu_nav', items: items,
       active_sub: (filters.find { |_key, filter| filter == current }&.first if active) %>

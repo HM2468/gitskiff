@@ -2,18 +2,18 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["dropzone", "list", "input"]
-  static values  = {
+  static values = {
     uploadUrl: String,
     csrfToken: String,
     fieldName: { type: String, default: "attach_id_array[]" },
-    accept:    String,
-    multiple:  { type: Boolean, default: true }
+    accept: String,
+    multiple: { type: Boolean, default: true },
   }
 
   connect() {
-    this.dropzoneTarget.addEventListener("dragover",  this._onDragOver.bind(this))
+    this.dropzoneTarget.addEventListener("dragover", this._onDragOver.bind(this))
     this.dropzoneTarget.addEventListener("dragleave", this._onDragLeave.bind(this))
-    this.dropzoneTarget.addEventListener("drop",      this._onDrop.bind(this))
+    this.dropzoneTarget.addEventListener("drop", this._onDrop.bind(this))
   }
 
   triggerFilePicker() {
@@ -66,9 +66,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": this.csrfTokenValue,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body: formData
+        body: formData,
       })
 
       if (!resp.ok) {
@@ -120,8 +120,12 @@ export default class extends Controller {
   _humanSize(bytes) {
     if (!bytes) return ""
     const units = ["B", "KB", "MB", "GB"]
-    let i = 0, v = bytes
-    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++ }
+    let i = 0,
+      v = bytes
+    while (v >= 1024 && i < units.length - 1) {
+      v /= 1024
+      i++
+    }
     return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`
   }
 

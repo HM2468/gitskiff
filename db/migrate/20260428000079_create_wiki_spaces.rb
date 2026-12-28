@@ -14,9 +14,9 @@ class CreateWikiSpaces < ActiveRecord::Migration[8.1]
       t.string "space_path", default: "", null: false, comment: "Directory prefix inside wiki repo. '' for repo wiki, 'docs/{path}' for team KB"
       t.integer "team_id", null: false
       t.datetime "updated_at", precision: nil, null: false
-      t.index ["repo_id"], name: "idx_wiki_spaces_repo"
-      t.index ["team_id", "path", "repo_id"], name: "uq_wiki_spaces_team_path_repo", unique: true
-      t.index ["team_id"], name: "idx_wiki_spaces_team"
+      t.index [ "repo_id" ], name: "idx_wiki_spaces_repo"
+      t.index [ "team_id", "path", "repo_id" ], name: "uq_wiki_spaces_team_path_repo", unique: true
+      t.index [ "team_id" ], name: "idx_wiki_spaces_team"
     end
   end
 end

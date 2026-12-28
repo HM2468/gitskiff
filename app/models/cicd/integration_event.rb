@@ -1,5 +1,34 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: cicd_integration_events
+#
+#  id             :bigint(8)        not null, primary key
+#  attempts       :integer          default(0), not null
+#  direction      :string(8)        not null
+#  next_retry_at  :datetime
+#  processed_at   :datetime
+#  request        :jsonb            not null
+#  result         :jsonb            not null
+#  state          :string(16)       not null
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  delivery_id    :string(255)
+#  integration_id :bigint(8)        not null
+#  repo_id        :bigint(8)
+#
+# Indexes
+#
+#  index_cicd_integration_events_on_integration_id_and_created_at  (integration_id,created_at)
+#  index_cicd_integration_events_on_repo_id                        (repo_id)
+#  uq_cicd_event_delivery                                          (integration_id,direction,delivery_id) UNIQUE WHERE (delivery_id IS NOT NULL)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (integration_id => cicd_integrations.id)
+#  fk_rails_...  (repo_id => repos.id)
+#
 module Cicd
   class IntegrationEvent < ActiveRecord::Base
     include JsonbFields

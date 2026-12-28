@@ -11,8 +11,8 @@ class CreateNotifyPreferences < ActiveRecord::Migration[8.1]
       t.string "scope_type", default: "global", null: false
       t.datetime "updated_at", null: false
       t.bigint "user_id", null: false
-      t.index ["user_id", "scope_type", "scope_id", "event_key", "channel"], name: "idx_notify_preferences_unique", unique: true
-      t.index ["user_id"], name: "idx_notify_pref_user"
+      t.index [ "user_id", "scope_type", "scope_id", "event_key", "channel" ], name: "idx_notify_preferences_unique", unique: true
+      t.index [ "user_id" ], name: "idx_notify_pref_user"
     end
   end
 end

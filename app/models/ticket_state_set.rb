@@ -3,6 +3,7 @@
 # Table name: ticket_state_sets
 #
 #  id            :bigint(8)        not null, primary key
+#  enabled       :boolean          default(TRUE), not null
 #  is_system     :boolean          default(FALSE), not null
 #  name          :string(64)
 #  name_i18n_key :string(128)
@@ -12,9 +13,10 @@
 #
 # Indexes
 #
-#  idx_state_sets_system_key  (name_i18n_key) UNIQUE WHERE (team_id IS NULL)
-#  idx_state_sets_team_id     (team_id)
-#  idx_state_sets_team_name   (team_id,name) UNIQUE WHERE (team_id IS NOT NULL)
+#  idx_state_sets_system_key     (name_i18n_key) UNIQUE WHERE (team_id IS NULL)
+#  idx_state_sets_team_i18n_key  (team_id,name_i18n_key) UNIQUE WHERE (team_id IS NOT NULL)
+#  idx_state_sets_team_id        (team_id)
+#  idx_state_sets_team_name      (team_id,name) UNIQUE WHERE (team_id IS NOT NULL)
 #
 class TicketStateSet < ActiveRecord::Base
   KANBAN_I18N_KEY = 'ticket_state_presets.kanban'

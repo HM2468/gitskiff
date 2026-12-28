@@ -21,11 +21,11 @@ class CreateOperateLogs < ActiveRecord::Migration[8.1]
       t.integer "ticket_field_id"
       t.datetime "updated_at", precision: nil
       t.integer "user_id"
-      t.index ["metadata"], name: "idx_operate_logs_metadata", using: :gin
-      t.index ["state_type"], name: "idx_operate_logs_state_type"
-      t.index ["target_id", "target_type", "id"], name: "idx_operate_logs_tid_ttype_id"
-      t.index ["ticket_field_id"], name: "idx_operate_logs_ticket_field_id"
-      t.index ["user_id", "created_at"], name: "idx_operate_logs_user_id_created_at"
+      t.index [ "metadata" ], name: "idx_operate_logs_metadata", using: :gin
+      t.index [ "state_type" ], name: "idx_operate_logs_state_type"
+      t.index [ "target_id", "target_type", "id" ], name: "idx_operate_logs_tid_ttype_id"
+      t.index [ "ticket_field_id" ], name: "idx_operate_logs_ticket_field_id"
+      t.index [ "user_id", "created_at" ], name: "idx_operate_logs_user_id_created_at"
     end
   end
 end

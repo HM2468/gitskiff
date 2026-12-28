@@ -30,7 +30,8 @@ export function showFlash(type, message) {
 export function renderMessageWithEmphasis(element, message) {
   const text = String(message)
   // Same source as Gitskiff::Regex::FLASH_QUOTED_OBJECT (test/lib/gitskiff/regex_test.rb)
-  const quoted = /"([^"\n]+)"|(?<![\p{L}\p{N}_])'([^\n]+?)'(?![\p{L}\p{N}_])|“([^”\n]+)”|‘([^’\n]+)’|「([^」\n]+)」|『([^』\n]+)』/gu
+  const quoted =
+    /"([^"\n]+)"|(?<![\p{L}\p{N}_])'([^\n]+?)'(?![\p{L}\p{N}_])|“([^”\n]+)”|‘([^’\n]+)’|「([^」\n]+)」|『([^』\n]+)』/gu
   let offset = 0
   element.replaceChildren()
 
@@ -38,7 +39,7 @@ export function renderMessageWithEmphasis(element, message) {
     element.append(text.slice(offset, match.index))
     const emphasis = document.createElement("em")
     const strong = document.createElement("strong")
-    strong.textContent = match.slice(1).find(value => value !== undefined)
+    strong.textContent = match.slice(1).find((value) => value !== undefined)
     emphasis.append(strong)
     element.append(emphasis)
     offset = match.index + match[0].length
@@ -52,7 +53,8 @@ function flashContainer() {
   if (!container) {
     container = document.createElement("div")
     container.dataset.flashContainer = ""
-    container.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none"
+    container.className =
+      "fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none"
     document.body.appendChild(container)
   }
 

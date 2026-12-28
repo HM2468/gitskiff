@@ -2,13 +2,22 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = [
-    "nameInput", "pathInput", "namespacePath", "pathFeedback",
-    "namespaceAvatar", "namespaceLabel",
-    "visibilityInput", "visibilityLabel",
-    "gitignoreInput", "gitignoreLabel",
-    "gitignoreSearch", "gitignoreList", "gitignoreItem",
+    "nameInput",
+    "pathInput",
+    "namespacePath",
+    "pathFeedback",
+    "namespaceAvatar",
+    "namespaceLabel",
+    "visibilityInput",
+    "visibilityLabel",
+    "gitignoreInput",
+    "gitignoreLabel",
+    "gitignoreSearch",
+    "gitignoreList",
+    "gitignoreItem",
     "visibilityItem",
-    "descInput", "descCount"
+    "descInput",
+    "descCount",
   ]
   static values = { checkPathUrl: String, openSourceNamespaces: Array }
 
@@ -85,7 +94,8 @@ export default class extends Controller {
   #applyVisibility(item) {
     const value = item.dataset.value
     this.visibilityInputTarget.value = value
-    this.visibilityLabelTarget.textContent = item.querySelector("[data-visibility-label]")?.textContent.trim() || item.dataset.label || value
+    this.visibilityLabelTarget.textContent =
+      item.querySelector("[data-visibility-label]")?.textContent.trim() || item.dataset.label || value
 
     item.parentElement.querySelectorAll(".dropdown-item").forEach((el) => {
       const selected = el === item
@@ -163,6 +173,8 @@ export default class extends Controller {
     e.preventDefault()
     const fallback = e.currentTarget.href
     window.close()
-    setTimeout(() => { if (!window.closed) window.location.href = fallback }, 100)
+    setTimeout(() => {
+      if (!window.closed) window.location.href = fallback
+    }, 100)
   }
 }

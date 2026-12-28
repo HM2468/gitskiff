@@ -4,29 +4,30 @@
 #
 # Table name: pr_infos(Pull request metadata)
 #
-#  id                :integer          not null, primary key
-#  additions         :integer
-#  base_commit_sha   :string
-#  body              :text
-#  commits_count     :integer
-#  deletions         :integer
-#  head_commit_sha   :string
-#  merge_intent      :jsonb
-#  merged_base_sha   :string
-#  merged_commit_shas :jsonb           not null
-#  real_size         :string
-#  st_commits        :text
-#  st_diffs          :text
-#  start_commit_sha  :string
-#  state             :string
-#  viewed_diff_files :text
-#  created_at        :datetime
-#  updated_at        :datetime
-#  pull_request_id   :integer
+#  id                 :integer          not null, primary key
+#  additions          :integer
+#  base_commit_sha    :string
+#  body               :text
+#  commits_count      :integer
+#  deletions          :integer
+#  head_commit_sha    :string
+#  merge_intent       :jsonb
+#  merged_base_sha    :string
+#  merged_commit_shas :jsonb            not null
+#  real_size          :string
+#  st_commits         :text
+#  st_diffs           :text
+#  start_commit_sha   :string
+#  state              :string
+#  viewed_diff_files  :text
+#  created_at         :datetime
+#  updated_at         :datetime
+#  pull_request_id    :integer
 #
 # Indexes
 #
 #  idx_pr_infos_head_commit_sha  (head_commit_sha)
+#  idx_pr_infos_pending_merge    (pull_request_id) WHERE (merge_intent IS NOT NULL)
 #  uq_pr_infos_pr                (pull_request_id) UNIQUE
 #
 

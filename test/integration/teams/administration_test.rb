@@ -21,7 +21,7 @@ class TeamAdministrationIntegrationTest < IntegrationTests::TestCase
   # tab: the list and the role form's repository role hint at team roles
   def test_role_pages_link_to_the_manual
     team = new_team
-    manual = "/manual"
+    manual = '/manual'
     get "/#{team.path}/settings/roles"
     assert_response :success
     assert_select "a[href='#{manual}/team_roles'][target='_blank'][rel='noopener']", 1

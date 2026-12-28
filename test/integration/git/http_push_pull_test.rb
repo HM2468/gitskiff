@@ -194,7 +194,7 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
 
     commits = api_get("#{api_base}/commits", per_page: 5)
     assert_status 200, commits
-    assert_equal [second, first], commits.json.first(2).map { |c| c['id'] }
+    assert_equal [ second, first ], commits.json.first(2).map { |c| c['id'] }
 
     tree = api_get("#{api_base}/tree", path: 'docs')
     assert_status 200, tree

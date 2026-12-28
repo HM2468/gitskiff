@@ -65,14 +65,14 @@ import { sidebarTransition } from "controllers/sidebar_selection_controller"
 //   - as a flyout the menu is a card beside the tile whose menu it shows,
 //     only as tall as its rows (place): it follows the tile, and moves up when
 //     its rows would run past the shell's bottom edge.
-const OPEN_DELAY = 80         // hover intent
-const CLOSE_DELAY = 250       // grace after the pointer leaves
-const REST_DELAY = 250        // the pointer resting below the last tile
-                              // before the card returns to the page's own menu
-const SLIDE_MS = 220          // the highlights' glide (modules/shell.css)
-const VISIT_WINDOW = 10_000   // a glide only follows a Turbo visit of the last moments
+const OPEN_DELAY = 80 // hover intent
+const CLOSE_DELAY = 250 // grace after the pointer leaves
+const REST_DELAY = 250 // the pointer resting below the last tile
+// before the card returns to the page's own menu
+const SLIDE_MS = 220 // the highlights' glide (modules/shell.css)
+const VISIT_WINDOW = 10_000 // a glide only follows a Turbo visit of the last moments
 const STORAGE_KEY = "gitskiff:flyout-menu-slide"
-const CARD_MARGIN = 8         // the card's distance from the shell's top and bottom edges
+const CARD_MARGIN = 8 // the card's distance from the shell's top and bottom edges
 // The shell.css media query that makes the menu a flyout (the in-flow menu of
 // the other screens scrolls like any pane)
 const FLYOUT = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)")
@@ -113,27 +113,46 @@ document.documentElement.addEventListener("mouseleave", () => {
   for (const menu of menus) menu.pointerMoved(pointer.x, pointer.y)
 })
 
-document.addEventListener("turbo:visit", () => { visitStartedAt = Date.now() })
+document.addEventListener("turbo:visit", () => {
+  visitStartedAt = Date.now()
+})
 document.addEventListener("turbo:before-render", () => {
-  const menu = [...menus].find(menu => !menu.preview)
+  const menu = [...menus].find((menu) => !menu.preview)
   if (menu) carriedOpen = menu.isOpen && menu.pointerIn ? menu.keyValue : null
 })
 
 // A full document navigation loses the pointer coordinates. Carry them only
 // to the same-tab destination the user clicked, once, within this namespace.
-document.addEventListener("click", event => {
+document.addEventListener("click", (event) => {
   const link = event.target.closest?.("a[href]")
-  clickedLink = !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
-    event.detail > 0 && (!link?.target || link.target === "_self") ? link : null
+  clickedLink =
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey &&
+    event.detail > 0 &&
+    (!link?.target || link.target === "_self")
+      ? link
+      : null
 })
 window.addEventListener("pagehide", () => {
-  const menu = [...menus].find(menu => menu.pointerIn && menu.holds(clickedLink))
+  const menu = [...menus].find((menu) => menu.pointerIn && menu.holds(clickedLink))
   if (!menu || !FLYOUT.matches) return
   try {
-    sessionStorage.setItem(VISIT_KEY, JSON.stringify({
-      url: clickedLink.href, key: menu.keyValue, open: menu.isOpen, x: pointer.x, y: pointer.y, time: Date.now()
-    }))
-  } catch { /* Storage may be disabled. */ }
+    sessionStorage.setItem(
+      VISIT_KEY,
+      JSON.stringify({
+        url: clickedLink.href,
+        key: menu.keyValue,
+        open: menu.isOpen,
+        x: pointer.x,
+        y: pointer.y,
+        time: Date.now(),
+      })
+    )
+  } catch {
+    /* Storage may be disabled. */
+  }
 })
 try {
   const visit = JSON.parse(sessionStorage.getItem(VISIT_KEY))
@@ -142,7 +161,9 @@ try {
     carriedOpen = visit.open ? visit.key : null
     Object.assign(pointer, { x: visit.x, y: visit.y, type: "mouse" })
   }
-} catch { /* No saved visit. */ }
+} catch {
+  /* No saved visit. */
+}
 
 export default class extends Controller {
   static targets = ["rail", "menu", "tile", "panel"]
@@ -324,20 +345,21 @@ export default class extends Controller {
     // A folded menu keeps its scroll position and a page starts at its top:
     // begin with the selected row in view (the manual's long contents)
     if (FLYOUT.matches) {
-      this.activePanel?.querySelector("nav.flyout-menu-tabs .selected-tab")
-        ?.scrollIntoView({ block: "nearest" })
+      this.activePanel?.querySelector("nav.flyout-menu-tabs .selected-tab")?.scrollIntoView({ block: "nearest" })
     }
 
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (!menus.has(this)) return
-      this.element.classList.remove("gs-flyout-menu-instant")
-      glides.forEach((el) => el.style.setProperty("--gs-slide-from", "0px"))
-      if (this.cardGlides) this.menu.style.setProperty("--gs-card-slide-from", "0px")
-      this.slideTimer = setTimeout(() => {
-        glides.forEach((el) => el.style.removeProperty("--gs-slide-from"))
-        this.menu.style.removeProperty("--gs-card-slide-from")
-      }, SLIDE_MS + 50)
-    }))
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (!menus.has(this)) return
+        this.element.classList.remove("gs-flyout-menu-instant")
+        glides.forEach((el) => el.style.setProperty("--gs-slide-from", "0px"))
+        if (this.cardGlides) this.menu.style.setProperty("--gs-card-slide-from", "0px")
+        this.slideTimer = setTimeout(() => {
+          glides.forEach((el) => el.style.removeProperty("--gs-slide-from"))
+          this.menu.style.removeProperty("--gs-card-slide-from")
+        }, SLIDE_MS + 50)
+      })
+    )
   }
 
   // Reads where the previous page's selected items sat and starts this page's
@@ -356,25 +378,33 @@ export default class extends Controller {
     navItem?.style.removeProperty("--gs-slide-from")
     this.menu.style.removeProperty("--gs-card-slide-from")
     // A menu that opens on a later hover starts still.
-    if (atOnce && navItem && previous.nav?.key === navKey &&
-        previous.nav.index === navIndex && Number.isFinite(previous.nav.top)) {
+    if (
+      atOnce &&
+      navItem &&
+      previous.nav?.key === navKey &&
+      previous.nav.index === navIndex &&
+      Number.isFinite(previous.nav.top)
+    ) {
       const from = previous.nav.top - navItem.offsetTop
-      if (from) { this.slide(navItem, from); glides.push(navItem) }
+      if (from) {
+        this.slide(navItem, from)
+        glides.push(navItem)
+      }
     }
     // ... and so does the card, from where the previous page's sat down to
     // the tile of this page, together with the rail's highlight
-    if (atOnce && this.cardTop !== null && previous.card?.key === this.keyValue &&
-        Number.isFinite(previous.card.top)) {
+    if (atOnce && this.cardTop !== null && previous.card?.key === this.keyValue && Number.isFinite(previous.card.top)) {
       const from = previous.card.top - this.cardTop
       if (from) {
         this.menu.style.setProperty("--gs-card-slide-from", `${from}px`)
         this.cardGlides = true
       }
     }
-    if (!this.preview) writeSlide({
-      nav: { key: navKey, index: navIndex, top: navItem?.offsetTop },
-      card: { key: this.keyValue, top: this.cardTop }
-    })
+    if (!this.preview)
+      writeSlide({
+        nav: { key: navKey, index: navIndex, top: navItem?.offsetTop },
+        card: { key: this.keyValue, top: this.cardTop },
+      })
     return glides
   }
 
@@ -412,7 +442,9 @@ export default class extends Controller {
 
   // The menu itself keeps an open flyout reachable across the closing delay.
   pointerOn(x, y, withMenu) {
-    return Boolean(this.tileAt(x, y) || (this.activePanel && this.belowLastTile(x, y)) || (withMenu && within(this.menu, x, y)))
+    return Boolean(
+      this.tileAt(x, y) || (this.activePanel && this.belowLastTile(x, y)) || (withMenu && within(this.menu, x, y))
+    )
   }
 
   open() {
@@ -457,8 +489,10 @@ export default class extends Controller {
   }
 
   holds(node) {
-    return node instanceof Element && (this.menu.contains(node) ||
-      (this.rail.contains(node) && !node.closest("[data-flyout-menu-tooltip-only]")))
+    return (
+      node instanceof Element &&
+      (this.menu.contains(node) || (this.rail.contains(node) && !node.closest("[data-flyout-menu-tooltip-only]")))
+    )
   }
 
   focusInside() {
@@ -466,8 +500,7 @@ export default class extends Controller {
   }
 
   selectedRailItem() {
-    return this.rail.querySelector(".gs-sidebar-link.is-selected") ||
-      this.rail.querySelector(".gs-sidebar-link")
+    return this.rail.querySelector(".gs-sidebar-link.is-selected") || this.rail.querySelector(".gs-sidebar-link")
   }
 }
 

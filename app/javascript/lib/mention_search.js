@@ -5,11 +5,11 @@
 
 // "@query" right before the caret. Not glued to a word, path, "@" or "\"
 // (an escaped "\@" is never a mention), mirroring Markdown::References.
-export const MENTION_BEFORE_CARET = /(?<![\w@.\/\\])@([\w.\-]{0,35})$/
+export const MENTION_BEFORE_CARET = /(?<![\w@./\\])@([\w.-]{0,35})$/
 
 export const DEBOUNCE_MS = 150
 
-export const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms))
+export const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // One per editor: caches answers per query for the life of the editor, so
 // typing back and forth does not refetch. Callers pass an AbortSignal; a

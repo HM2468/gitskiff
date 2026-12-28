@@ -64,7 +64,7 @@ class Repos::DiffsController < Repos::BaseController
   # can consume fewer files than the usual batch.
   def pull_preview
     base, head = params[:from], params[:to]
-    return head(:bad_request) unless [base, head].all? { |sha| sha.to_s.match?(Gitskiff::Regex::SHA1_OID) }
+    return head(:bad_request) unless [ base, head ].all? { |sha| sha.to_s.match?(Gitskiff::Regex::SHA1_OID) }
 
     preview = PullRequests::DiffPreview.new(@repo, base, head)
     render_diff_preview(preview, base:, head:, review: logged_in?)
@@ -99,7 +99,7 @@ class Repos::DiffsController < Repos::BaseController
     batch = if path
               entry = entries.find { |item| item.file_path == path }
               return head(:not_found) unless entry
-              [entry]
+              [ entry ]
             else
               entries.slice(index, PAGE_SIZE_SM) || []
             end
@@ -107,17 +107,17 @@ class Repos::DiffsController < Repos::BaseController
     if path && params[:expand] == '1'
       return render_expanded_preview(patches[path], path)
     end
-    payload = { html: "", has_more: false, next_page: index + 1 }
+    payload = { html: '', has_more: false, next_page: index + 1 }
     consumed = 0
     batch.each do |entry|
       file = patches[entry.file_path]
       # An aggregate Gitaly limit can cut a batch short. Start the next
       # request at this entry, giving it the full budget on its own.
       break if !file && consumed.positive?
-      file ||= preview.patches([entry])[entry.file_path] if batch.size > 1
+      file ||= preview.patches([ entry ])[entry.file_path] if batch.size > 1
       fragment = if file
-                   render_to_string(partial: 'repos/diffs/compare_diff_files', formats: [:html],
-                                    locals: { diff_files: [file], from: base, to: head, diff_view: @diff_view,
+                   render_to_string(partial: 'repos/diffs/compare_diff_files', formats: [ :html ],
+                                    locals: { diff_files: [ file ], from: base, to: head, diff_view: @diff_view,
                                               owner: params[:namespace], repo_path: params[:repo_path], review:, paged_preview: true })
                  end
       next_page = index + consumed + 2
@@ -125,7 +125,7 @@ class Repos::DiffsController < Repos::BaseController
       if fragment.nil? || candidate.to_json.bytesize > PullRequests::DiffPreview::RESPONSE_BYTES
         break if consumed.positive?
 
-        candidate[:html] = render_to_string(partial: 'shared/warning_banner', formats: [:html],
+        candidate[:html] = render_to_string(partial: 'shared/warning_banner', formats: [ :html ],
                                             locals: { message: t('repos.pull_requests.show.diff_file_limited', path: entry.file_path) })
       end
       payload = candidate
@@ -146,7 +146,7 @@ class Repos::DiffsController < Repos::BaseController
     json = Git::DiffExpansionService.new(file, blob).call.to_json
     return render(json: limited, status: 413) if json.bytesize > PullRequests::DiffPreview::RESPONSE_BYTES
 
-    render json: json
+    render json:
   end
 
   def resolve_diff_file(path)

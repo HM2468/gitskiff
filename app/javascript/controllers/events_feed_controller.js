@@ -8,7 +8,7 @@ import { Controller } from "@hotwired/stimulus"
 // empty batch (204) ends the feed.
 export default class extends Controller {
   static targets = ["button"]
-  static values  = { url: String, prevId: String }
+  static values = { url: String, prevId: String }
 
   loadMore() {
     if (!this.prevIdValue || this.loading) return
@@ -19,12 +19,12 @@ export default class extends Controller {
     const url = new URL(this.urlValue, window.location.origin)
     url.searchParams.set("prev_id", this.prevIdValue)
 
-    fetch(url, { headers: { "Accept": "text/html", "X-Requested-With": "XMLHttpRequest" } })
-      .then(response => {
+    fetch(url, { headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" } })
+      .then((response) => {
         this.prevIdValue = response.headers.get("X-Events-Prev-Id") || ""
-        return response.text().then(html => ({
+        return response.text().then((html) => ({
           html,
-          hasMore: response.headers.get("X-Events-Has-More") === "true"
+          hasMore: response.headers.get("X-Events-Has-More") === "true",
         }))
       })
       .then(({ html, hasMore }) => {

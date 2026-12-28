@@ -6,7 +6,7 @@ class AdminTeamsIntegrationTest < IntegrationTests::TestCase
   def test_teams_admin_can_open_team_settings_and_transfer_ownership
     owner = administrator
     admin = IntegrationTests::Fixtures.create_user('itest-admin-teams-panel')
-    admin.assign_admin_roles(super_admin: false, can_create_team: false, panels: [:teams])
+    admin.assign_admin_roles(super_admin: false, can_create_team: false, panels: [ :teams ])
     admin.save!
     recipient = IntegrationTests::Fixtures.create_user('itest-admin-team-recipient')
     team = IntegrationTests::Fixtures.create_team('itest-admin-teams')
@@ -50,7 +50,7 @@ class AdminTeamsIntegrationTest < IntegrationTests::TestCase
 
   def test_teams_admin_only_inherits_owner_access_for_team_repositories
     admin = IntegrationTests::Fixtures.create_user('itest-admin-teams-repos')
-    admin.assign_admin_roles(super_admin: false, can_create_team: false, panels: [:teams])
+    admin.assign_admin_roles(super_admin: false, can_create_team: false, panels: [ :teams ])
     admin.save!
     team = IntegrationTests::Fixtures.create_team('itest-teams-admin-repos')
     team_repo = IntegrationTests::Fixtures.create_repo(team, path: 'private-team', user: administrator)

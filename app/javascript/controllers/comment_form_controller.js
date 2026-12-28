@@ -6,7 +6,8 @@ export default class extends Controller {
 
   cancel() {
     const editor = this.application.getControllerForElementAndIdentifier(
-      this.editorTarget.querySelector("[data-controller~='markdown-editor']"), "markdown-editor"
+      this.editorTarget.querySelector("[data-controller~='markdown-editor']"),
+      "markdown-editor"
     )
     editor?.setContent("")
     editor?.showWrite()

@@ -20,9 +20,9 @@ class CreateBranchProtectionPolicies < ActiveRecord::Migration[8.1]
       t.string "state", default: "active", null: false
       t.boolean "strict_status_checks", default: false, null: false
       t.datetime "updated_at", null: false
-      t.index ["created_by_id"], name: "index_branch_protection_policies_on_created_by_id"
-      t.index ["repo_id", "state"], name: "idx_bpp_repo_state"
-      t.index ["repo_id"], name: "index_branch_protection_policies_on_repo_id"
+      t.index [ "created_by_id" ], name: "index_branch_protection_policies_on_created_by_id"
+      t.index [ "repo_id", "state" ], name: "idx_bpp_repo_state"
+      t.index [ "repo_id" ], name: "index_branch_protection_policies_on_repo_id"
     end
   end
 end

@@ -7,7 +7,7 @@ export default class extends Controller {
     savedTemplate: String,
     enabledTemplate: String,
     disabledTemplate: String,
-    networkErrorMessage: String
+    networkErrorMessage: String,
   }
 
   toggleSection(event) {
@@ -47,9 +47,9 @@ export default class extends Controller {
         method: "PATCH",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
       const data = await resp.json()
       if (resp.ok) {
@@ -65,8 +65,7 @@ export default class extends Controller {
   _panelFilled(section) {
     const panel = section?.querySelector("[data-push-rules-panel]")
     if (!panel) return true
-    return [...panel.querySelectorAll("input[name^='push_config']")]
-      .every(el => el.value.trim() !== "")
+    return [...panel.querySelectorAll("input[name^='push_config']")].every((el) => el.value.trim() !== "")
   }
 
   _flashMessage(section) {
@@ -81,7 +80,7 @@ export default class extends Controller {
   _collectFormData() {
     const form = new FormData()
     form.append("_method", "patch")
-    this.element.querySelectorAll("input[name^='push_config']").forEach(el => {
+    this.element.querySelectorAll("input[name^='push_config']").forEach((el) => {
       if (el.type === "checkbox") {
         form.append(el.name, el.checked ? "1" : "0")
       } else {

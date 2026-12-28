@@ -21,21 +21,33 @@ const fieldFormatters = new Map()
 function fieldFormatter() {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
   if (!fieldFormatters.has(zone)) {
-    fieldFormatters.set(zone, new Intl.DateTimeFormat("en-US", {
-      timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
-    }))
+    fieldFormatters.set(
+      zone,
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: zone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+      })
+    )
   }
   return fieldFormatters.get(zone)
 }
 
 function localFields(date) {
-  const parts = Object.fromEntries(fieldFormatter().formatToParts(date).map(p => [p.type, p.value]))
+  const parts = Object.fromEntries(
+    fieldFormatter()
+      .formatToParts(date)
+      .map((p) => [p.type, p.value])
+  )
   return { Y: parts.year, m: parts.month, d: parts.day, H: parts.hour, M: parts.minute, S: parts.second }
 }
 
-const monthName = (date, locale, style) =>
-  new Intl.DateTimeFormat(locale, { month: style }).format(date)
+const monthName = (date, locale, style) => new Intl.DateTimeFormat(locale, { month: style }).format(date)
 
 // Supports the tokens the locale files use: %Y %m %-m %d %-d %H %M %S %b %B.
 export function strftime(date, pattern) {
@@ -43,9 +55,12 @@ export function strftime(date, pattern) {
   const f = localFields(date)
   return pattern.replace(/%(-?)([YmdHMSbB%])/g, (match, strip, token) => {
     switch (token) {
-      case "%": return "%"
-      case "b": return monthName(date, locale, "short")
-      case "B": return monthName(date, locale, "long")
+      case "%":
+        return "%"
+      case "b":
+        return monthName(date, locale, "short")
+      case "B":
+        return monthName(date, locale, "long")
       default: {
         const value = f[token]
         if (value === undefined) return match
@@ -89,8 +104,14 @@ export function formatRelative(date, now = new Date()) {
 export function formatTooltip(date) {
   const { locale } = loadConfig()
   return new Intl.DateTimeFormat(locale, {
-    year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZoneName: "short"
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+    timeZoneName: "short",
   }).format(date)
 }
 
@@ -100,7 +121,10 @@ export function formatTooltip(date) {
 export function syncTimeZoneCookie() {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
   if (!zone) return
-  const current = document.cookie.split("; ").find(c => c.startsWith("tz="))?.slice(3)
+  const current = document.cookie
+    .split("; ")
+    .find((c) => c.startsWith("tz="))
+    ?.slice(3)
   if (current && decodeURIComponent(current) === zone) return
   document.cookie = `tz=${encodeURIComponent(zone)}; path=/; max-age=31536000; SameSite=Lax`
 }

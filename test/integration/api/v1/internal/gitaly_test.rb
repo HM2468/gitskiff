@@ -47,7 +47,7 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
   def signed_post(path, body)
     body = body.merge(push_id: SecureRandom.uuid) if path.end_with?('/allowed') && !body.key?(:push_id)
     raw = body.to_json
-    timestamp = Time.now.to_i.to_s
+    timestamp = Time.current.to_i.to_s
     nonce = SecureRandom.hex(16)
     signature = Gitskiff::Auth::InternalSigner.compute_signature(
       Settings.gitskiff.internal_token,
@@ -183,7 +183,7 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
 
   test 'allowed propagates JSON encoded quarantine env and clears it after the request' do
     env = { GIT_OBJECT_DIRECTORY_RELATIVE: 'objects/incoming-test',
-            GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE: ['objects'], UNRELATED: 'ignored' }
+            GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE: [ 'objects' ], UNRELATED: 'ignored' }
     signed_post '/api/v1/internal/allowed', allowed_body.merge(env: env.to_json)
     assert_response :success
     assert_equal true, JSON.parse(response.body)['status']
@@ -196,9 +196,9 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
   test 'allowed rejects oversized blobs through the Gitaly metadata response' do
     stub_singleton_method(Gitaly::Client, :call) do |*args, **|
       raise "Unexpected RPC #{args[2]}" unless args[2] == :list_blobs
-      [Gitaly::ListBlobsResponse.new(blobs: [
+      [ Gitaly::ListBlobsResponse.new(blobs: [
         Gitaly::ListBlobsResponse::Blob.new(oid: 'b' * 40, size: 101.megabytes)
-      ])].each
+      ]) ].each
     end
     signed_post '/api/v1/internal/allowed', allowed_body
     assert_response :success
@@ -207,7 +207,7 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
   end
 
   test 'allowed returns 503 and status false on RPC timeout or failure' do
-    [GRPC::DeadlineExceeded, GRPC::Unavailable].each do |error_class|
+    [ GRPC::DeadlineExceeded, GRPC::Unavailable ].each do |error_class|
       stub_singleton_method(Gitaly::Client, :call) { |*args, **| raise error_class.new('failed') }
       signed_post '/api/v1/internal/allowed', allowed_body
       assert_response :service_unavailable
@@ -216,8 +216,8 @@ class ApiInternalGitalyTest < ActionDispatch::IntegrationTest
   end
 
   test 'allowed rejects malformed hook environment or reference changes' do
-    [allowed_body.merge(env: 'broken-json'), allowed_body.merge(changes: 'invalid'),
-     allowed_body.merge(changes: allowed_body[:changes].to_s * 2)].each do |body|
+    [ allowed_body.merge(env: 'broken-json'), allowed_body.merge(changes: 'invalid'),
+     allowed_body.merge(changes: allowed_body[:changes].to_s * 2) ].each do |body|
       signed_post '/api/v1/internal/allowed', body
       assert_response :bad_request
       assert_equal false, JSON.parse(response.body)['status']

@@ -39,7 +39,7 @@
         <% standing = nil if standing&.state_dismissed? %>
         <% can_dismiss = standing.present? && (is_admin || current_user&.id == reviewer.user_id) %>
         <li class="flex items-center gap-2 group"
-            <% if standing %>title="<%= t('repos.pull_requests.show.sidebar.reviewed_at', sha: standing.short_head_sha) %>"<% end %>
+            <% if standing %> title="<%= t('repos.pull_requests.show.sidebar.reviewed_at', sha: standing.short_head_sha) %>"<% end %>
             <% if can_dismiss %>
             data-controller="pr-review-action"
             data-pr-review-action-failed-message-value="<%= t('common.errors.action_failed') %>"

@@ -81,11 +81,11 @@
     <%= form_with url: transfer_admin_repo_path(@repo.id), method: :post do %>
       <label class="form-label" for="admin_transfer_target"><%= t('admin.repos.transfer.target_label') %></label>
       <input type="text" id="admin_transfer_target" name="target_namespace" class="form-input mb-1"
-             placeholder="<%= t('admin.repos.transfer.target_placeholder') %>" autocomplete="off" required />
+             placeholder="<%= t('admin.repos.transfer.target_placeholder') %>" autocomplete="off" required>
       <p class="form-hint mb-4"><%= t('admin.repos.transfer.target_hint') %></p>
       <p class="form-label"><%= t('admin.repos.confirm_label_html', path: @repo.path_with_namespace) %></p>
       <input type="text" name="confirm_name" class="form-input mb-4" placeholder="<%= @repo.path_with_namespace %>"
-             autocomplete="off" data-delete-confirm-target="transferInput" data-action="input->delete-confirm#checkTransfer" />
+             autocomplete="off" data-delete-confirm-target="transferInput" data-action="input->delete-confirm#checkTransfer">
       <div class="flex flex-wrap justify-end gap-3">
         <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#closeTransfer"><%= t('common.cancel') %></button>
         <button type="submit" class="btn btn-md btn-danger" disabled data-delete-confirm-target="transferSubmit"><%= t('admin.repos.transfer.button') %></button>
@@ -101,7 +101,7 @@
     <%= form_with url: restore_admin_repo_path(@repo.id), method: :post do %>
       <p class="form-label"><%= t('admin.repos.confirm_label_html', path: @repo.path_with_namespace) %></p>
       <input type="text" name="confirm_name" class="form-input mb-4" placeholder="<%= @repo.path_with_namespace %>"
-             autocomplete="off" data-delete-confirm-target="restoreInput" data-action="input->delete-confirm#checkRestore" />
+             autocomplete="off" data-delete-confirm-target="restoreInput" data-action="input->delete-confirm#checkRestore">
       <div class="flex flex-wrap justify-end gap-3">
         <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#closeRestore"><%= t('common.cancel') %></button>
         <button type="submit" class="btn btn-md btn-danger" disabled data-delete-confirm-target="restoreSubmit"><%= t('admin.repos.backup.restore') %></button>
@@ -117,7 +117,7 @@
     <%= form_with url: admin_repo_path(@repo.id), method: :delete do %>
       <p class="form-label"><%= t('admin.repos.confirm_label_html', path: @repo.path_with_namespace) %></p>
       <input type="text" name="confirm_name" class="form-input mb-4" placeholder="<%= @repo.path_with_namespace %>"
-             autocomplete="off" data-delete-confirm-target="input" data-action="input->delete-confirm#check" />
+             autocomplete="off" data-delete-confirm-target="input" data-action="input->delete-confirm#check">
       <div class="flex flex-wrap justify-end gap-3">
         <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#close"><%= t('common.cancel') %></button>
         <button type="submit" class="btn btn-md btn-danger" disabled data-delete-confirm-target="submit"><%= t('admin.repos.delete.button') %></button>

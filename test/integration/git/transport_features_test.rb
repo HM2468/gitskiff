@@ -25,7 +25,7 @@ class GitTransportFeaturesTest < IntegrationTests::TestCase
                                                   files: { 'transport.md' => "transport\n" })
     3.times do |i|
       IntegrationTests::Fixtures.commit(repo, branch: repo.default_branch,
-                                        files: [{ method: 'add', path: "history-#{i}.md", content: "history #{i}\n" }],
+                                        files: [ { method: 'add', path: "history-#{i}.md", content: "history #{i}\n" } ],
                                         message: "itest: history #{i}")
     end
     repo
@@ -43,7 +43,7 @@ class GitTransportFeaturesTest < IntegrationTests::TestCase
   end
 
   def test_shallow_clone_with_depth_then_unshallow
-    work = git_clone_with(repo, ['--depth=1'])
+    work = git_clone_with(repo, [ '--depth=1' ])
     assert_equal 'true', git!(work, 'rev-parse', '--is-shallow-repository').strip
     assert_equal 1, git!(work, 'rev-list', '--count', 'HEAD').strip.to_i
 
@@ -55,14 +55,14 @@ class GitTransportFeaturesTest < IntegrationTests::TestCase
   # with --shallow-since over HTTP; keep the case so the sidechannel path
   # proves the clone still completes.
   def test_shallow_clone_with_shallow_since
-    work = git_clone_with(repo, ['--shallow-since=1.hour.ago'])
+    work = git_clone_with(repo, [ '--shallow-since=1.hour.ago' ])
 
     assert File.exist?(File.join(work.dir, 'transport.md'))
     assert File.exist?(File.join(work.dir, 'history-2.md'))
   end
 
   def test_partial_clone_without_blobs_lazily_fetches
-    work = git_clone_with(repo, ['--filter=blob:none'])
+    work = git_clone_with(repo, [ '--filter=blob:none' ])
     assert_equal 'true', git!(work, 'config', 'remote.origin.promisor').strip
     assert_equal 'blob:none', git!(work, 'config', 'remote.origin.partialclonefilter').strip
 

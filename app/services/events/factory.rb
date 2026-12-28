@@ -98,7 +98,7 @@ module Events
       uid ||= record.try(:creator_id)
       return if uid.nil?
 
-      source_key = "#{record.class.name.underscore}:#{record.id}:created" if [Event::CREATED, Event::COMMENTED].include?(status)
+      source_key = "#{record.class.name.underscore}:#{record.id}:created" if [ Event::CREATED, Event::COMMENTED ].include?(status)
       if source_key
         existing = Event.find_by(target_type: record.class.name, target_id: record.id, action: status, author_id: uid)
         return existing if existing
@@ -123,7 +123,7 @@ module Events
       Event.transaction(requires_new: true) { event.save! }
       event
     rescue ActiveRecord::RecordNotUnique
-      Event.find_by!(source_key: source_key)
+      Event.find_by!(source_key:)
     end
   end
 end

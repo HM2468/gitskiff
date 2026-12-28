@@ -43,7 +43,7 @@ class DemoTicketNotificationsTest < Minitest::Test
   end
   Resolver = Class.new do
     def initialize(_event); end
-    def call = [[Struct.new(:id).new(1), 'mentioned']]
+    def call = [ [ Struct.new(:id).new(1), 'mentioned' ] ]
   end
 
   def setup
@@ -86,8 +86,8 @@ class DemoTicketNotificationsTest < Minitest::Test
 
   def test_only_database_is_created_even_when_normal_event_supports_outbound_channels
     with_boundaries { @fanout.call(@event) }
-    assert_equal ['database'], @dispatches
-    assert_equal ['12-database-user-1'], @rows.keys
+    assert_equal [ 'database' ], @dispatches
+    assert_equal [ '12-database-user-1' ], @rows.keys
     row = @rows.values.first
     assert row.attributes[:inbox_mention]
     assert row.attributes[:inbox_direct]
@@ -102,7 +102,7 @@ class DemoTicketNotificationsTest < Minitest::Test
       @fanout.call(@event)
     end
     assert_equal 1, @rows.size
-    assert_equal ['database'], @dispatches
+    assert_equal [ 'database' ], @dispatches
   end
 
   def test_notification_preferences_are_preserved
@@ -113,7 +113,7 @@ class DemoTicketNotificationsTest < Minitest::Test
   end
 
   def test_repo_comment_webhook_event_is_completed_without_external_delivery
-    @definition = { available_channels: ['webhook'] }
+    @definition = { available_channels: [ 'webhook' ] }
     with_boundaries { @fanout.call(@event) }
     assert_empty @rows
     assert_empty @dispatches

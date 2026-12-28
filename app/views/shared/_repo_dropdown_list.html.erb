@@ -6,8 +6,7 @@
       repos:         Repo collection (namespace preloaded)
       selected_path: repo path to mark as selected (optional)
       mode:          :link (default, header switcher) or :button (form picker)
-      item_action:   Stimulus action for button mode
-%>
+      item_action:   Stimulus action for button mode %>
 <% mode = local_assigns.fetch(:mode, :link).to_sym %>
 <% item_action = local_assigns[:item_action] %>
 <% selected_path = local_assigns[:selected_path].to_s %>

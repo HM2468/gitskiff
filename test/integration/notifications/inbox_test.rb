@@ -26,7 +26,7 @@ class InboxIntegrationTest < IntegrationTests::TestCase
 
   def test_ticket_event_creates_inbox_thread_and_opening_it_marks_read
     ticket, event = create_assigned_ticket
-    delivery = NotifyDelivery.find_by!(notify_event: event, channel: 'database', recipient: recipient)
+    delivery = NotifyDelivery.find_by!(notify_event: event, channel: 'database', recipient:)
     assert delivery.delivered?
     assert delivery.inbox_direct?, 'assignment is a direct inbox notification'
 
@@ -70,6 +70,6 @@ class InboxIntegrationTest < IntegrationTests::TestCase
     assert_equal false, NotifyPreference.find_by!(user: recipient, event_key: '*', channel: 'database').enabled
 
     _ticket, event = create_assigned_ticket
-    assert_not NotifyDelivery.exists?(notify_event: event, channel: 'database', recipient: recipient)
+    assert_not NotifyDelivery.exists?(notify_event: event, channel: 'database', recipient:)
   end
 end

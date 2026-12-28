@@ -24,15 +24,17 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body: new FormData(form)
+        body: new FormData(form),
       })
       const data = await resp.json().catch(() => ({}))
       if (!resp.ok) throw new Error(data.error)
 
       // Secrets are never echoed back; clear what was typed once it is stored
-      form.querySelectorAll("input[type='password']").forEach((input) => { input.value = "" })
+      form.querySelectorAll("input[type='password']").forEach((input) => {
+        input.value = ""
+      })
       showFlash("notice", data.message)
     } catch (error) {
       if (changed?.type === "checkbox") changed.checked = !changed.checked

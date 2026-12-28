@@ -10,6 +10,7 @@
 #  description            :text             not null
 #  dynamically_registered :boolean          default(FALSE), not null
 #  logo                   :string
+#  mcp                    :boolean          default(FALSE), not null
 #  name                   :string           not null
 #  oauth_type             :string           default("User")
 #  provider_type          :string
@@ -26,6 +27,7 @@
 # Indexes
 #
 #  idx_oauth_app_team_uid  (team_id,uid)
+#  uq_oauth_app_mcp_user   (user_id) UNIQUE WHERE mcp
 #  uq_oauth_app_uid        (uid) UNIQUE
 #
 
@@ -77,13 +79,13 @@ class OauthApplication < Doorkeeper::Application
     # grant path raises on a nil owner). Used by secret rotation.
     def revoke_all_tokens_and_grants(application_id)
       now = Time.current.utc
-      OauthAccessToken.where(application_id: application_id, revoked_at: nil).update_all(revoked_at: now)
-      OauthAccessGrant.where(application_id: application_id, revoked_at: nil).update_all(revoked_at: now)
+      OauthAccessToken.where(application_id:, revoked_at: nil).update_all(revoked_at: now)
+      OauthAccessGrant.where(application_id:, revoked_at: nil).update_all(revoked_at: now)
     end
 
     def create_mcp_application!(user)
       create!(
-        user: user, oauth_type: 'User', name: MCP_NAME,
+        user:, oauth_type: 'User', name: MCP_NAME,
         description: MCP_DESCRIPTION, site_url: Settings.gitskiff.url,
         redirect_uri: MCP_REDIRECT_URI,
         scopes: Doorkeeper.config.scopes.to_a.join(' '),

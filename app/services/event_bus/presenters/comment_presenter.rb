@@ -37,7 +37,7 @@ module EventBus
         title = subject['target_title']
         case subject['target_type']
         when 'KbEntry'
-          t('note.kb_doc', title: title)
+          t('note.kb_doc', title:)
         when 'PullRequest'
           compact || title.blank? ? "PR #{pr_ref(subject['target_iid'])}" : "PR #{title}"
         when 'Ticket'

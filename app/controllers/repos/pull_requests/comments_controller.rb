@@ -24,13 +24,13 @@ class Repos::PullRequests::CommentsController < Repos::BaseController
         # resolve button) ready to drop in next to the diff row.
         response[:thread_html] = render_to_string(
           partial: 'repos/pull_requests/diff_thread',
-          formats: [:html],
+          formats: [ :html ],
           locals: { item: response[:diff_position] }
         )
       else
         response[:note_html] = render_to_string(
           partial: 'repos/pull_requests/thread_note',
-          formats: [:html],
+          formats: [ :html ],
           locals: { note: response }
         )
       end

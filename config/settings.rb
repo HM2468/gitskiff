@@ -66,8 +66,8 @@ Settings.gitskiff['url'] = [ protocol, '://', Settings.gitskiff.host,
 dev_port = ENV.fetch('PORT', '3000')
 Settings.gitskiff['hosts'] = [
   Settings.gitskiff.host,
-  ( "#{Settings.gitskiff.host}:#{Settings.gitskiff.port}" if Settings.gitskiff.non_standard_port ),
-  *( Rails.env.local? ? [ "localhost:#{dev_port}", "#{Settings.gitskiff.host}:#{dev_port}" ] : [] )
+  ("#{Settings.gitskiff.host}:#{Settings.gitskiff.port}" if Settings.gitskiff.non_standard_port),
+  *(Rails.env.local? ? [ "localhost:#{dev_port}", "#{Settings.gitskiff.host}:#{dev_port}" ] : [])
 ].compact.uniq
 
 ConfigOptions.section(Settings.gitskiff, 'oauth')

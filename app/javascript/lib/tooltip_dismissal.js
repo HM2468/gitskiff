@@ -1,12 +1,13 @@
 // Capture activation before dropdowns stop propagation. Keep dismissal separate
 // from tooltip-suppressed, which also represents truncation and clipboard state.
 const dismissed = new Map()
-const hints = '.tooltip-tip:not(.tooltip-tip--visible):not([data-clipboard-target~="label"]):not([role="status"]), .tooltip-card'
+const hints =
+  '.tooltip-tip:not(.tooltip-tip--visible):not([data-clipboard-target~="label"]):not([role="status"]), .tooltip-card'
 
 function dismissHints(event) {
   if (event.type === "keydown" && !["Enter", " ", "Escape"].includes(event.key)) return
 
-  document.querySelectorAll(hints).forEach(tip => {
+  document.querySelectorAll(hints).forEach((tip) => {
     // A card that scrolls takes the pointer itself (tooltip-card--scroll,
     // modules/tooltips.css): pressing or dragging it is not an activation of
     // what it covers, and hiding it would take its scrollbar from under the

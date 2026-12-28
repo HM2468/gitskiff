@@ -22,11 +22,11 @@ class CreateWebHooks < ActiveRecord::Migration[8.1]
       t.string "title", limit: 128
       t.datetime "updated_at", null: false
       t.text "url", null: false
-      t.index ["creator_id"], name: "idx_web_hooks_creator"
-      t.index ["event_keys"], name: "idx_web_hooks_event_keys", using: :gin
-      t.index ["hook_type"], name: "idx_web_hooks_hook_type"
-      t.index ["repo_id"], name: "idx_web_hooks_repo"
-      t.index ["team_id"], name: "idx_web_hooks_team"
+      t.index [ "creator_id" ], name: "idx_web_hooks_creator"
+      t.index [ "event_keys" ], name: "idx_web_hooks_event_keys", using: :gin
+      t.index [ "hook_type" ], name: "idx_web_hooks_hook_type"
+      t.index [ "repo_id" ], name: "idx_web_hooks_repo"
+      t.index [ "team_id" ], name: "idx_web_hooks_team"
     end
   end
 end

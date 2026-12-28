@@ -33,7 +33,7 @@ class ApiInternalOauthTest < ActionDispatch::IntegrationTest
 
   def signed_post(path, body)
     raw = body.to_json
-    timestamp = Time.now.to_i.to_s
+    timestamp = Time.current.to_i.to_s
     nonce = SecureRandom.hex(16)
     signature = Gitskiff::Auth::InternalSigner.compute_signature(
       Settings.gitskiff.internal_token, method: 'POST', path:, timestamp:, nonce:, body: raw

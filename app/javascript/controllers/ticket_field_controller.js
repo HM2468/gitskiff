@@ -18,7 +18,9 @@ export default class extends Controller {
     if (input.type === "checkbox") {
       body.append(`ticket_field_values[${this.fieldIdValue}]`, input.checked ? "true" : "false")
     } else if (input.multiple) {
-      Array.from(input.selectedOptions).forEach((opt) => body.append(`ticket_field_values[${this.fieldIdValue}][]`, opt.value))
+      Array.from(input.selectedOptions).forEach((opt) =>
+        body.append(`ticket_field_values[${this.fieldIdValue}][]`, opt.value)
+      )
     } else {
       body.append(`ticket_field_values[${this.fieldIdValue}]`, input.value)
     }
@@ -28,9 +30,9 @@ export default class extends Controller {
       method: "POST",
       headers: {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-        "Accept": "application/json"
+        Accept: "application/json",
       },
-      body
+      body,
     })
     const data = await resp.json().catch(() => ({}))
 

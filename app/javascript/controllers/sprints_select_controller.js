@@ -9,7 +9,7 @@ import { Controller } from "@hotwired/stimulus"
 // (search_box_controller), as `search-box:search`.
 export default class extends Controller {
   static targets = ["option", "empty", "label", "input"]
-  static values  = { status: { type: String, default: "" } }
+  static values = { status: { type: String, default: "" } }
 
   connect() {
     this._query = ""
@@ -23,9 +23,10 @@ export default class extends Controller {
     let visible = 0
     this.optionTargets.forEach((option) => {
       // The clear option ("No sprint") is always available.
-      const miss = !option.dataset.clear &&
-                   ((query !== "" && !option.dataset.title.toLowerCase().includes(query)) ||
-                    (this.statusValue !== "" && option.dataset.status !== this.statusValue))
+      const miss =
+        !option.dataset.clear &&
+        ((query !== "" && !option.dataset.title.toLowerCase().includes(query)) ||
+          (this.statusValue !== "" && option.dataset.status !== this.statusValue))
       option.classList.toggle("hidden", miss)
       if (!miss) visible++
     })
@@ -52,7 +53,7 @@ export default class extends Controller {
     }
     option.closest(".dropdown-menu")?.classList.add("hidden")
     this.dispatch("change", {
-      detail: { id: option.dataset.id, title: option.dataset.title, status: option.dataset.status }
+      detail: { id: option.dataset.id, title: option.dataset.title, status: option.dataset.status },
     })
   }
 }

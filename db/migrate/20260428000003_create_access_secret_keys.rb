@@ -10,7 +10,7 @@ class CreateAccessSecretKeys < ActiveRecord::Migration[8.1]
       t.text "public_key"
       t.integer "succeed_count", default: 0
       t.datetime "updated_at", precision: nil
-      t.index ["app_key"], name: "uq_access_key_app_key", unique: true
+      t.index [ "app_key" ], name: "uq_access_key_app_key", unique: true
     end
   end
 end

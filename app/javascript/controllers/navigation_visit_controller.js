@@ -15,8 +15,8 @@ export default class extends Controller {
       headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
       body: JSON.stringify({
         repo_id: this.hasRepoIdValue ? this.repoIdValue : undefined,
-        team_id: this.hasTeamIdValue ? this.teamIdValue : undefined
-      })
-    }).catch(error => console.error("Could not record navigation visit", error))
+        team_id: this.hasTeamIdValue ? this.teamIdValue : undefined,
+      }),
+    }).catch((error) => console.error("Could not record navigation visit", error))
   }
 }

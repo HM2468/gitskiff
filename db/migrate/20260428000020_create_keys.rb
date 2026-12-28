@@ -17,11 +17,11 @@ class CreateKeys < ActiveRecord::Migration[8.1]
       t.datetime "updated_at", precision: nil
       t.integer "used_count", default: 0, null: false
       t.integer "user_id"
-      t.index ["fingerprint"], name: "idx_keys_fingerprint"
-      t.index ["key"], name: "idx_keys_key"
-      t.index ["key_content"], name: "idx_keys_key_content"
-      t.index ["sha256_fingerprint"], name: "uq_keys_sha256_fingerprint", unique: true
-      t.index ["user_id"], name: "idx_keys_user"
+      t.index [ "fingerprint" ], name: "idx_keys_fingerprint"
+      t.index [ "key" ], name: "idx_keys_key"
+      t.index [ "key_content" ], name: "idx_keys_key_content"
+      t.index [ "sha256_fingerprint" ], name: "uq_keys_sha256_fingerprint", unique: true
+      t.index [ "user_id" ], name: "idx_keys_user"
     end
   end
 end

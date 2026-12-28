@@ -138,7 +138,6 @@ module IntegrationTests
       def nginx_error?(response)
         %w[502 503 504].include?(response.code) && response.body.to_s.include?('<center>nginx')
       end
-
     end
 
     # ---- URLs -----------------------------------------------------------
@@ -174,7 +173,7 @@ module IntegrationTests
       GitClient.ensure_stack!
       dir = Dir.mktmpdir('gitskiff-itest-clone-')
       (@working_copy_dirs ||= []) << dir
-      global = config.flat_map { |key, value| ['-c', "#{key}=#{value}"] }
+      global = config.flat_map { |key, value| [ '-c', "#{key}=#{value}" ] }
       result = run_git(*global, 'clone', '--quiet', *clone_flags, git_url(repo, user:, **url_options), dir)
       assert result.success?, "git clone #{clone_flags.join(' ')} of #{repo_label(repo)} failed:\n#{result.output}"
       WorkingCopy.new(dir:, repo:, user:)
@@ -207,7 +206,7 @@ module IntegrationTests
     # asserted; the push events of an accepted push are processed before
     # this returns.
     def git_push(work, *refspecs, expect: :success)
-      refspecs = ['HEAD'] if refspecs.empty?
+      refspecs = [ 'HEAD' ] if refspecs.empty?
       result = git(work, 'push', '--porcelain', 'origin', *refspecs)
       if expect == :success
         assert result.success?, "git push #{refspecs.join(' ')} to #{repo_label(work.repo)} failed:\n#{result.output}"
@@ -224,8 +223,8 @@ module IntegrationTests
 
     # Any git subcommand in the working copy, as the working copy's user
     def git(work, *args)
-      identity = ['-c', "user.name=#{work.user&.name || 'anonymous'}",
-                  '-c', "user.email=#{work.user&.email || 'anonymous@example.com'}"]
+      identity = [ '-c', "user.name=#{work.user&.name || 'anonymous'}",
+                  '-c', "user.email=#{work.user&.email || 'anonymous@example.com'}" ]
       env = work.ssh_command ? { 'GIT_SSH_COMMAND' => work.ssh_command } : {}
       run_git(*identity, *args, chdir: work.dir, env:)
     end
@@ -302,7 +301,7 @@ module IntegrationTests
       dir = Dir.mktmpdir('gitskiff-itest-clone-')
       (@working_copy_dirs ||= []) << dir
       result = run_git('clone', '--quiet', git_url(repo, user:, **url_options), dir)
-      [result, WorkingCopy.new(dir:, repo:, user:)]
+      [ result, WorkingCopy.new(dir:, repo:, user:) ]
     end
 
     def switch_branch(work, branch)

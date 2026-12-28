@@ -24,6 +24,5 @@ module Admin
       redirect_to admin_teams_path(page: page_param), status: :see_other,
                   notice: t('teams.settings.danger.transfer_success', name: new_owner.username)
     end
-
   end
 end

@@ -1,11 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "submit", "dialog", "visibilityDialog",
-                    "transferDialog", "transferInput", "transferSubmit",
-                    "clearDialog", "clearInput", "clearSubmit",
-                    "restoreDialog", "restoreInput", "restoreSubmit"]
-  static values  = { expected: String }
+  static targets = [
+    "input",
+    "submit",
+    "dialog",
+    "visibilityDialog",
+    "transferDialog",
+    "transferInput",
+    "transferSubmit",
+    "clearDialog",
+    "clearInput",
+    "clearSubmit",
+    "restoreDialog",
+    "restoreInput",
+    "restoreSubmit",
+  ]
+  static values = { expected: String }
 
   open() {
     this.dialogTarget.showModal()

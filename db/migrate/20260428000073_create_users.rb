@@ -24,12 +24,12 @@ class CreateUsers < ActiveRecord::Migration[8.1]
       t.string "state", limit: 20
       t.datetime "updated_at", precision: nil
       t.string "username"
-      t.index ["admin"], name: "idx_users_admin"
-      t.index ["confirmation_token"], name: "uq_users_confirmation_token", unique: true
-      t.index ["email"], name: "uq_users_email", unique: true
-      t.index ["name"], name: "idx_users_name"
-      t.index ["reset_password_token"], name: "uq_users_reset_password_token", unique: true
-      t.index ["username"], name: "idx_users_username"
+      t.index [ "admin" ], name: "idx_users_admin"
+      t.index [ "confirmation_token" ], name: "uq_users_confirmation_token", unique: true
+      t.index [ "email" ], name: "uq_users_email", unique: true
+      t.index [ "name" ], name: "idx_users_name"
+      t.index [ "reset_password_token" ], name: "uq_users_reset_password_token", unique: true
+      t.index [ "username" ], name: "idx_users_username"
     end
   end
 end

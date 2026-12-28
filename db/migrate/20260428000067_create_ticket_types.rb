@@ -17,15 +17,15 @@ class CreateTicketTypes < ActiveRecord::Migration[8.1]
       t.string "type_name", limit: 64, null: false
       t.datetime "updated_at", null: false
       t.boolean "visible", default: true, null: false
-      t.index ["ident_prefix"], name: "idx_ticket_types_system_ident_prefix", unique: true, where: "((team_id IS NULL) AND (ident_prefix IS NOT NULL))"
-      t.index ["name_i18n_key"], name: "idx_field_sets_system_key", unique: true, where: "(team_id IS NULL)"
-      t.index ["team_id", "ident_prefix"], name: "idx_ticket_types_team_ident_prefix", unique: true, where: "((team_id IS NOT NULL) AND (ident_prefix IS NOT NULL))"
-      t.index ["team_id", "name"], name: "idx_field_sets_team_name", unique: true, where: "(team_id IS NOT NULL)"
-      t.index ["team_id", "type_name"], name: "idx_field_sets_team_ticket_type", unique: true, where: "(team_id IS NOT NULL)"
-      t.index ["team_id"], name: "idx_field_sets_team_id"
-      t.index ["ticket_priority_set_id"], name: "idx_field_sets_priority_set"
-      t.index ["ticket_state_set_id"], name: "idx_field_sets_state_set"
-      t.index ["type_name"], name: "idx_field_sets_system_ticket_type", unique: true, where: "(team_id IS NULL)"
+      t.index [ "ident_prefix" ], name: "idx_ticket_types_system_ident_prefix", unique: true, where: "((team_id IS NULL) AND (ident_prefix IS NOT NULL))"
+      t.index [ "name_i18n_key" ], name: "idx_field_sets_system_key", unique: true, where: "(team_id IS NULL)"
+      t.index [ "team_id", "ident_prefix" ], name: "idx_ticket_types_team_ident_prefix", unique: true, where: "((team_id IS NOT NULL) AND (ident_prefix IS NOT NULL))"
+      t.index [ "team_id", "name" ], name: "idx_field_sets_team_name", unique: true, where: "(team_id IS NOT NULL)"
+      t.index [ "team_id", "type_name" ], name: "idx_field_sets_team_ticket_type", unique: true, where: "(team_id IS NOT NULL)"
+      t.index [ "team_id" ], name: "idx_field_sets_team_id"
+      t.index [ "ticket_priority_set_id" ], name: "idx_field_sets_priority_set"
+      t.index [ "ticket_state_set_id" ], name: "idx_field_sets_state_set"
+      t.index [ "type_name" ], name: "idx_field_sets_system_ticket_type", unique: true, where: "(team_id IS NULL)"
     end
   end
 end

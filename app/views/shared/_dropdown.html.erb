@@ -16,8 +16,7 @@
       controllers:   Stimulus controllers beside `dropdown`
       dir:, portal:  the dropdown controller's placement values
       data:, html:   further data-* and plain attributes of the wrapper
-      menu_data:, menu_html: the same of the panel
-%>
+      menu_data:, menu_html: the same of the panel %>
 <% data = { controller: [ 'dropdown', local_assigns[:controllers] ].compact_blank.join(' ') }
    data[:dropdown_dir_value] = local_assigns[:dir] if local_assigns[:dir]
    data[:dropdown_portal_value] = 'true' if local_assigns[:portal]

@@ -29,10 +29,10 @@ class PushValidationObjectsTest < ActiveSupport::TestCase
     @config = RepoPushConfig.new
     @config.define_singleton_method(:allow_invoke?) { |*| true }
     @subject = Subject.new('gitaly-1', "#{File.basename(@dir)}/repo", 'repo-123', 'alice/objects', 1, @config)
-    @user = Struct.new(:commit_emails).new(['alice@example.com'])
+    @user = Struct.new(:commit_emails).new([ 'alice@example.com' ])
     GitObject::HookEnv.set(@subject.gl_repository, {
       'GIT_OBJECT_DIRECTORY_RELATIVE' => 'objects/incoming-test',
-      'GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE' => ['objects']
+      'GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE' => [ 'objects' ]
     })
   end
 
@@ -45,15 +45,15 @@ class PushValidationObjectsTest < ActiveSupport::TestCase
     environment = { 'GIT_CONFIG_GLOBAL' => File::NULL, 'GIT_CONFIG_NOSYSTEM' => '1',
                     'GIT_AUTHOR_NAME' => 'Alice', 'GIT_COMMITTER_NAME' => 'Alice',
                     'GIT_AUTHOR_EMAIL' => 'alice@example.com', 'GIT_COMMITTER_EMAIL' => 'alice@example.com' }.merge(env)
-    command = ['git']
-    command += ['--git-dir', @bare] if @bare && File.directory?(@bare)
+    command = [ 'git' ]
+    command += [ '--git-dir', @bare ] if @bare && File.directory?(@bare)
     output, error, status = Open3.capture3(environment, *command, *args, stdin_data: input, binmode: true)
     assert status.success?, error
     raw ? output : output.strip
   end
 
   def validate!(oid)
-    GitApi::PushValidationService.new(@subject, @user, [oid]).validate!
+    GitApi::PushValidationService.new(@subject, @user, [ oid ]).validate!
   end
 
   test 'ancestry RPC distinguishes diverged history from missing objects' do
@@ -111,7 +111,7 @@ class PushValidationObjectsTest < ActiveSupport::TestCase
   test 'missing quarantine fails instead of skipping object checks' do
     GitObject::HookEnv.set(@subject.gl_repository, {
       'GIT_OBJECT_DIRECTORY_RELATIVE' => 'objects/missing-quarantine',
-      'GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE' => ['objects']
+      'GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE' => [ 'objects' ]
     })
     assert_raises(GRPC::BadStatus) { validate!('a' * 40) }
   end

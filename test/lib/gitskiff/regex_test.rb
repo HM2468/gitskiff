@@ -15,7 +15,7 @@ class RegexTest < Minitest::Test
 
   def test_flash_quoted_object_matches_the_javascript_source
     js = File.read(File.join(ROOT, 'app/javascript/flash.js'))
-    source = js[%r{const quoted = /(.+)/gu$}, 1]
+    source = js[%r{const quoted =\s*/(.+)/gu$}, 1]
     refute_nil source, 'flash.js no longer defines the quoted-object pattern'
     assert_equal Gitskiff::Regex::FLASH_QUOTED_OBJECT.source, source
   end

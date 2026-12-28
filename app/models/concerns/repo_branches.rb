@@ -26,7 +26,7 @@ module RepoBranches
 
     self.class.transaction do
       # Serialize the Git HEAD read with settings changes that lock this row.
-      persisted_branch = self.class.where(id: id).lock.pick(:default_branch)
+      persisted_branch = self.class.where(id:).lock.pick(:default_branch)
       branch_name = repository.raw_repository.default_branch
       update_column(:default_branch, branch_name) unless persisted_branch == branch_name
       @default_branch = branch_name

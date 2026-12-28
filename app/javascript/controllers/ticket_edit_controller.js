@@ -16,9 +16,7 @@ const PENDING_FLASH_KEY = "gs-ticket-edit-pending-flash"
 // value sets the form param prefix (e.g. "ticket" or "pull_request") and the
 // HTTP method.
 export default class extends Controller {
-  static targets = [
-    "titleView", "titleEdit", "descriptionView", "descriptionEdit"
-  ]
+  static targets = ["titleView", "titleEdit", "descriptionView", "descriptionEdit"]
   static values = {
     url: String,
     param: { type: String, default: "ticket" },
@@ -26,7 +24,7 @@ export default class extends Controller {
     titleField: { type: String, default: "title" },
     // model attribute that stores the description (ticket: description, PR: body)
     descriptionField: { type: String, default: "description" },
-    saveFailedMessage: String
+    saveFailedMessage: String,
   }
 
   connect() {
@@ -143,7 +141,7 @@ export default class extends Controller {
 
   async _put(fields) {
     const body = new FormData()
-    Object.entries(fields).forEach(([ key, value ]) => body.append(key, value))
+    Object.entries(fields).forEach(([key, value]) => body.append(key, value))
     body.append("_method", this.methodValue)
 
     try {
@@ -151,9 +149,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
       const data = await resp.json().catch(() => ({}))
 

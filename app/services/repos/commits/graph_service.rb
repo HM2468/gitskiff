@@ -25,7 +25,7 @@ module Repos
         commits = head ? Array(repository.commits(head.id, limit: LIMIT + 1, offset:, order: 'topo')) : []
         truncated = commits.length > LIMIT
         rows = layout(commits.first(LIMIT), lanes)
-        next_cursor = verifier.generate([repo.id, ref, head.id, offset + rows.length, lanes]) if truncated
+        next_cursor = verifier.generate([ repo.id, ref, head.id, offset + rows.length, lanes ]) if truncated
         success(payload: { ref:, truncated:, commits: rows, next_cursor: })
       end
 

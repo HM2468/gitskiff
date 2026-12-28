@@ -5,11 +5,11 @@
 # Table name: namespace_path_histories
 #
 #  id           :integer          not null, primary key
-#  namespace_id :integer          default(0), not null
-#  used_path    :string           default(""), not null
 #  applied_time :datetime         not null
+#  used_path    :string           default(""), not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
+#  namespace_id :integer          default(0), not null
 #
 # Indexes
 #

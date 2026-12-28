@@ -1,8 +1,7 @@
 <%# Inline priority switcher for a ticket list row, mirrors the show page's
     priority dropdown (data-controller="dropdown ticket-priority").
     locals:
-      ticket    - the Ticket record
-%>
+      ticket    - the Ticket record %>
 <% ticket_priorities = ticket.ticket_type&.ticket_priorities&.order(:level) || [] %>
 <% current_priority = ticket_priorities.find { |p| p.level == ticket.priority_id } %>
 <% trigger = capture do %>

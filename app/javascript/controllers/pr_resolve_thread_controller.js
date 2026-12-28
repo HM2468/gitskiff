@@ -7,10 +7,7 @@ import { showFlash } from "flash"
 // chevron regardless of resolved state (see _conversation.html.erb and
 // _diff_thread.html.erb).
 export default class extends Controller {
-  static targets = [
-    "collapsible", "collapseIcon",
-    "resolvedBadge", "resolvedByText", "resolveBtn", "unresolveBtn"
-  ]
+  static targets = ["collapsible", "collapseIcon", "resolvedBadge", "resolvedByText", "resolveBtn", "unresolveBtn"]
   static values = {
     resolved: Boolean,
     resolveUrl: String,
@@ -18,7 +15,7 @@ export default class extends Controller {
     // e.g. "Resolved by %{name}" — %{name} is swapped in client-side once we
     // know who just resolved it (see #applyState).
     resolvedByTemplate: String,
-    failedMessage: String
+    failedMessage: String,
   }
 
   // Re-synced on every connect (not just on first render) because Turbo
@@ -34,8 +31,12 @@ export default class extends Controller {
     this.#setCollapsed(!this.collapsibleTarget.classList.contains("hidden"))
   }
 
-  resolve(event)   { this.#post(this.resolveUrlValue, event) }
-  unresolve(event) { this.#post(this.unresolveUrlValue, event) }
+  resolve(event) {
+    this.#post(this.resolveUrlValue, event)
+  }
+  unresolve(event) {
+    this.#post(this.unresolveUrlValue, event)
+  }
 
   async #post(url, event) {
     const button = event.currentTarget
@@ -46,8 +47,8 @@ export default class extends Controller {
         method: "PATCH",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content,
-          "Accept": "application/json"
-        }
+          Accept: "application/json",
+        },
       })
       const data = await resp.json().catch(() => ({}))
 

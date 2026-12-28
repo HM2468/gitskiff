@@ -9,8 +9,7 @@
       remote_url:   the candidates endpoint (required)
       preselected:  [{ id, ident, title }] already selected (draft / re-render)
       placeholder:  trigger text when nothing is selected
-      per_page:     page size of the candidates endpoint (default ApplicationController::PAGE_SIZE_MD)
-%>
+      per_page:     page size of the candidates endpoint (default ApplicationController::PAGE_SIZE_MD) %>
 <% preselected = local_assigns[:preselected] || [] %>
 <% placeholder = local_assigns[:placeholder] || t('repos.pull_requests.new.ticket_placeholder') %>
 

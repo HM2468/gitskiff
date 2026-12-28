@@ -11,10 +11,10 @@ class CreatePrReviewers < ActiveRecord::Migration[8.1]
       t.integer "score", default: 0, null: false
       t.datetime "updated_at", precision: nil
       t.integer "user_id", null: false
-      t.index ["pull_request_id", "user_id", "role"], name: "uq_pr_reviewer_pr_user_role", unique: true
-      t.index ["repo_id", "role"], name: "idx_pr_reviewer_repo_role"
-      t.index ["user_id", "pull_request_id"], name: "idx_pr_reviewer_user_pr"
-      t.index ["user_id", "role"], name: "idx_pr_reviewer_user_role"
+      t.index [ "pull_request_id", "user_id", "role" ], name: "uq_pr_reviewer_pr_user_role", unique: true
+      t.index [ "repo_id", "role" ], name: "idx_pr_reviewer_repo_role"
+      t.index [ "user_id", "pull_request_id" ], name: "idx_pr_reviewer_user_pr"
+      t.index [ "user_id", "role" ], name: "idx_pr_reviewer_user_role"
     end
   end
 end

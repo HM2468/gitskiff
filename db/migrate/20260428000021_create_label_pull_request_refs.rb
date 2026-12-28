@@ -7,8 +7,8 @@ class CreateLabelPullRequestRefs < ActiveRecord::Migration[8.1]
       t.integer "label_id", null: false
       t.integer "pull_request_id", null: false
       t.datetime "updated_at", precision: nil
-      t.index ["label_id"], name: "idx_label_pr_label_id"
-      t.index ["pull_request_id", "label_id"], name: "uq_label_pr_pr_label_id", unique: true
+      t.index [ "label_id" ], name: "idx_label_pr_label_id"
+      t.index [ "pull_request_id", "label_id" ], name: "uq_label_pr_pr_label_id", unique: true
     end
   end
 end

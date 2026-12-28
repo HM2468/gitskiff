@@ -93,7 +93,7 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form[action='/#{team.path}/sprints/move_tickets']"
 
-    patch "/#{team.path}/sprints/move_tickets", params: { ticket_ids: [ticket.id], sprint_id: '' }
+    patch "/#{team.path}/sprints/move_tickets", params: { ticket_ids: [ ticket.id ], sprint_id: '' }
     assert_redirected_to "/#{team.path}/sprints"
     assert_nil ticket.reload.sprint_id
 
@@ -185,7 +185,7 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     assert_equal Date.new(2032, 2, 28), ticket.reload.field_value_for('cf_deadline').value_dt.to_date
 
     # leaving the sprint keeps the due date (manual edits open up again)
-    patch "/#{team.path}/sprints/move_tickets", params: { ticket_ids: [ticket.id], sprint_id: '' }
+    patch "/#{team.path}/sprints/move_tickets", params: { ticket_ids: [ ticket.id ], sprint_id: '' }
     assert_redirected_to "/#{team.path}/sprints"
     assert_nil ticket.reload.sprint_id
     assert_equal Date.new(2032, 2, 28), ticket.reload.field_value_for('cf_deadline').value_dt.to_date

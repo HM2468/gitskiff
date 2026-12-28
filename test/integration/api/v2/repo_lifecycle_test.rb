@@ -66,7 +66,7 @@ class RepoLifecycleIntegrationTest < IntegrationTests::TestCase
   # Names carried a run timestamp in the old out-of-process recipe so runs
   # could coexist on one shared database; the fresh-database run keeps the
   # scheme (timestamp + random hex) so items stay identifiable after the run.
-  def itest_name = "itest-#{Time.now.strftime('%Y%m%d-%H%M%S')}-#{SecureRandom.hex(3)}"
+  def itest_name = "itest-#{Time.current.strftime('%Y%m%d-%H%M%S')}-#{SecureRandom.hex(3)}"
 
   # The personal sandbox (alice's own namespace) and the team sandbox (demo team)
   def personal_sandbox_repo = ensure_sandbox_repo(user_path)

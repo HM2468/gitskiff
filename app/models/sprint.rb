@@ -1,5 +1,32 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: sprints
+#
+#  id           :integer          not null, primary key
+#  completed_at :datetime
+#  description  :text
+#  end_date     :date
+#  start_date   :date
+#  started_at   :datetime
+#  status       :string           default("planned"), not null
+#  title        :string           not null
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  team_id      :integer          not null
+#
+# Indexes
+#
+#  index_sprints_on_team_id                 (team_id)
+#  index_sprints_on_team_id_and_start_date  (team_id,start_date)
+#  index_sprints_on_team_id_and_status      (team_id,status)
+#  index_sprints_on_team_id_and_title       (team_id,title) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (team_id => teams.id)
+#
 class Sprint < ActiveRecord::Base
   include AASM
 

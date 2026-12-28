@@ -32,17 +32,17 @@ class CreateRepos < ActiveRecord::Migration[8.1]
       t.string "visibility", limit: 16, default: "public", null: false
       t.integer "webhook_count", default: 0, null: false
       t.index "namespace_id, lower((path)::text)", name: "idx_repos_path_ns_ci"
-      t.index ["bits"], name: "idx_repos_bits"
-      t.index ["creator_id"], name: "idx_repos_creator"
-      t.index ["disk_path"], name: "idx_repos_disk_path"
-      t.index ["import_url"], name: "idx_repos_import_url"
-      t.index ["namespace_id", "created_at"], name: "idx_repos_ns_created"
-      t.index ["namespace_id", "name_new"], name: "uq_repos_ns_name_new", unique: true
-      t.index ["namespace_id", "path_new"], name: "uq_repos_ns_path_new", unique: true
-      t.index ["namespace_id"], name: "idx_repos_ns"
-      t.index ["path", "namespace_id"], name: "uq_repos_path_ns", unique: true
-      t.index ["team_id"], name: "idx_repos_team"
-      t.index ["type"], name: "idx_repos_type"
+      t.index [ "bits" ], name: "idx_repos_bits"
+      t.index [ "creator_id" ], name: "idx_repos_creator"
+      t.index [ "disk_path" ], name: "idx_repos_disk_path"
+      t.index [ "import_url" ], name: "idx_repos_import_url"
+      t.index [ "namespace_id", "created_at" ], name: "idx_repos_ns_created"
+      t.index [ "namespace_id", "name_new" ], name: "uq_repos_ns_name_new", unique: true
+      t.index [ "namespace_id", "path_new" ], name: "uq_repos_ns_path_new", unique: true
+      t.index [ "namespace_id" ], name: "idx_repos_ns"
+      t.index [ "path", "namespace_id" ], name: "uq_repos_path_ns", unique: true
+      t.index [ "team_id" ], name: "idx_repos_team"
+      t.index [ "type" ], name: "idx_repos_type"
     end
   end
 end

@@ -3,15 +3,15 @@
 # Table name: pr_reviews(Pull request reviews)
 #
 #  id              :integer          not null, primary key
-#  dismissed_by_id :integer
 #  review_head_sha :string
-#  root_comment_id :integer
 #  state           :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  author_id       :integer          not null
+#  dismissed_by_id :integer
 #  pull_request_id :integer          not null
 #  repo_id         :integer          not null
+#  root_comment_id :integer
 #  team_id         :integer          default(0), not null
 #
 # Indexes

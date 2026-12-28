@@ -2,24 +2,35 @@
 
 # == Schema Information
 #
-# Table name: comments
+# Table name: comments(Comments (target of the Note -> Comment rename))
 #
-#  id               :integer          not null, primary key
-#  author_id        :integer
-#  updated_by_id    :integer
-#  target_type      :string
-#  target_id        :bigint
-#  body             :text
-#  repo_id          :integer          default(0)
-#  parent_id        :bigint
-#  root_id          :bigint
-#  level            :integer          default(0)
-#  pr_review_id     :bigint
-#  diff_position_id :integer
-#  commit_id        :string
-#  mention_notified_user_ids :bigint  default([]), not null, is an Array
-#  created_at       :datetime
-#  updated_at       :datetime
+#  id                                                              :integer          not null, primary key
+#  body                                                            :text
+#  level                                                           :integer          default(0)
+#  mention_notified_user_ids(Users already notified as @mentioned) :bigint(8)        default([]), not null, is an Array
+#  target_type                                                     :string
+#  created_at                                                      :datetime         not null
+#  updated_at                                                      :datetime         not null
+#  author_id                                                       :integer
+#  commit_id                                                       :string
+#  diff_position_id                                                :integer
+#  parent_id                                                       :bigint(8)
+#  pr_review_id                                                    :bigint(8)
+#  repo_id                                                         :integer          default(0)
+#  root_id                                                         :bigint(8)
+#  target_id                                                       :bigint(8)
+#  updated_by_id                                                   :integer
+#
+# Indexes
+#
+#  idx_comments_commit_id         (commit_id)
+#  idx_comments_diff_position_id  (diff_position_id)
+#  idx_comments_parent_id         (parent_id)
+#  idx_comments_pr_review_id      (pr_review_id)
+#  idx_comments_repo_type         (repo_id,target_type)
+#  idx_comments_root_id           (root_id)
+#  idx_comments_target_type       (target_type)
+#  idx_comments_target_updated    (target_id,target_type,updated_at)
 #
 
 class Comment < ActiveRecord::Base

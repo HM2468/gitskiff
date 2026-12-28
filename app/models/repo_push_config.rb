@@ -2,21 +2,21 @@
 #
 # Table name: repo_push_configs
 #
-#  id                              :integer          not null, primary key
-#  author_email_suffix             :string           default("")
-#  commit_message_regex            :string(1024)     default("")
-#  except_manager                  :boolean          default(FALSE)
-#  max_file_size                   :integer          default(0)
-#  require_registered_author       :boolean          default(FALSE), not null
-#  restrict_author_email_suffix    :boolean          default(FALSE)
-#  restrict_branch                 :boolean          default(FALSE)
-#  restrict_commit_message         :boolean          default(FALSE)
-#  restrict_file_size              :boolean          default(FALSE)
-#  restrict_push_own_commit        :boolean          default(FALSE)
-#  restrict_submission_username    :boolean          default(FALSE)
-#  created_at                      :datetime
-#  updated_at                      :datetime
-#  repo_id                         :integer
+#  id                           :integer          not null, primary key
+#  author_email_suffix          :string           default("")
+#  commit_message_regex         :string(1024)     default("")
+#  except_manager               :boolean          default(FALSE)
+#  max_file_size                :integer          default(0)
+#  require_registered_author    :boolean          default(FALSE), not null
+#  restrict_author_email_suffix :boolean          default(FALSE)
+#  restrict_branch              :boolean          default(FALSE)
+#  restrict_commit_message      :boolean          default(FALSE)
+#  restrict_file_size           :boolean          default(FALSE)
+#  restrict_push_own_commit     :boolean          default(FALSE)
+#  restrict_submission_username :boolean          default(FALSE)
+#  created_at                   :datetime
+#  updated_at                   :datetime
+#  repo_id                      :integer
 #
 # Indexes
 #

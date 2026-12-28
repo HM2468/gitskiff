@@ -2,7 +2,21 @@ import { Controller } from "@hotwired/stimulus"
 import { showFlash } from "flash"
 
 export default class extends Controller {
-  static targets = ["deleteButton", "dialog", "form", "methodField", "modalTitle", "presetCard", "presetForm", "presetNameInput", "rows", "row", "rowNumber", "submitLabel", "template"]
+  static targets = [
+    "deleteButton",
+    "dialog",
+    "form",
+    "methodField",
+    "modalTitle",
+    "presetCard",
+    "presetForm",
+    "presetNameInput",
+    "rows",
+    "row",
+    "rowNumber",
+    "submitLabel",
+    "template",
+  ]
   static values = {
     createUrl: String,
     defaultPresetName: String,
@@ -100,13 +114,17 @@ export default class extends Controller {
   applyPreset(event) {
     if (!event.target.matches("input[name='ticket_priority_set_id']")) return
     if (this.savingPreset) {
-      const selectedInput = this.presetFormTarget.querySelector("input[name='ticket_priority_set_id'][data-selected='true']")
+      const selectedInput = this.presetFormTarget.querySelector(
+        "input[name='ticket_priority_set_id'][data-selected='true']"
+      )
       if (selectedInput) selectedInput.checked = true
       return
     }
 
     const input = event.target
-    const previousInput = this.presetFormTarget.querySelector("input[name='ticket_priority_set_id'][data-selected='true']")
+    const previousInput = this.presetFormTarget.querySelector(
+      "input[name='ticket_priority_set_id'][data-selected='true']"
+    )
 
     this.markPresetSelected(input)
     this.persistPresetSelection(input, previousInput)

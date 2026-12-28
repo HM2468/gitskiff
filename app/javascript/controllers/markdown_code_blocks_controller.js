@@ -6,7 +6,7 @@ const SELECTOR = ".prose .markdown-code-block > pre"
 export default class extends Controller {
   connect() {
     this.controls = new Map()
-    this.observer = new MutationObserver(mutations => {
+    this.observer = new MutationObserver((mutations) => {
       for (const [pre, header] of this.controls) {
         if (!this.element.contains(pre) || header.parentElement !== pre.parentElement) this.remove(pre)
       }

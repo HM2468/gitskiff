@@ -225,7 +225,7 @@
                    class="form-input form-input-borderless mb-4"
                    placeholder="<%= t('repos.settings.danger.transfer_target_placeholder') %>"
                    autocomplete="off"
-                   required />
+                   required>
             <p class="text-sm font-medium text-gray-700 mb-2">
               <%= t('repos.settings.danger.modal_confirm_label_html',
                     path: content_tag(:code, @repo.path_with_namespace,
@@ -237,7 +237,7 @@
                    placeholder="<%= @repo.path_with_namespace %>"
                    autocomplete="off"
                    data-delete-confirm-target="transferInput"
-                   data-action="input->delete-confirm#checkTransfer" />
+                   data-action="input->delete-confirm#checkTransfer">
             <div class="flex justify-end gap-3">
               <button type="button"
                       class="btn btn-md btn-secondary"
@@ -276,7 +276,7 @@
                    placeholder="<%= @repo.path_with_namespace %>"
                    autocomplete="off"
                    data-delete-confirm-target="clearInput"
-                   data-action="input->delete-confirm#checkClear" />
+                   data-action="input->delete-confirm#checkClear">
             <div class="flex justify-end gap-3">
               <button type="button"
                       class="btn btn-md btn-secondary"
@@ -316,7 +316,7 @@
                    placeholder="<%= @repo.path_with_namespace %>"
                    autocomplete="off"
                    data-delete-confirm-target="input"
-                   data-action="input->delete-confirm#check" />
+                   data-action="input->delete-confirm#check">
             <div class="flex justify-end gap-3">
               <button type="button"
                       class="btn btn-md btn-secondary"

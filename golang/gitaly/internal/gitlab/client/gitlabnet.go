@@ -12,8 +12,8 @@ import (
 
 	"github.com/sirupsen/logrus"
 	"gitlab.com/gitlab-org/labkit/correlation"
-	internalauth "gitskiff.dev/internalauth"
 	"gitskiff.dev/gitaly/v15/internal/log"
+	internalauth "gitskiff.dev/internalauth"
 )
 
 const (

@@ -1,5 +1,32 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: cicd_integration_repos
+#
+#  id                  :bigint(8)        not null, primary key
+#  binding_key         :string(128)      default("default"), not null
+#  config              :jsonb            not null
+#  enabled             :boolean          default(TRUE), not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  external_project_id :string(255)
+#  integration_id      :bigint(8)        not null
+#  repo_id             :bigint(8)        not null
+#
+# Indexes
+#
+#  index_cicd_integration_repos_on_repo_id  (repo_id)
+#  uq_cicd_binding_identity                 (id,integration_id,repo_id) UNIQUE
+#  uq_cicd_enabled_job_name                 (repo_id,binding_key) UNIQUE WHERE enabled
+#  uq_cicd_repo_binding                     (integration_id,repo_id,binding_key) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (integration_id => cicd_integrations.id)
+#  fk_rails_...  (repo_id => repos.id)
+#
+
 module Cicd
   # A job: what one repository triggers on one of its team's integrations.
   # binding_key is the job name, the prefix of every check's full name

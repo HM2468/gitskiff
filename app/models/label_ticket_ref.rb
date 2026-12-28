@@ -38,5 +38,4 @@ class LabelTicketRef < ActiveRecord::Base
       through: updated_through_object
     )
   end
-
 end

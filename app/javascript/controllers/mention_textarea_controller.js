@@ -14,9 +14,26 @@ import { MentionMenu } from "lib/mention_menu"
 
 // Styles copied onto the mirror element that measures the caret position
 const MIRROR_PROPS = [
-  "boxSizing", "width", "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth",
-  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "fontStyle", "fontVariant", "fontWeight",
-  "fontSize", "lineHeight", "fontFamily", "letterSpacing", "wordSpacing", "tabSize", "textIndent",
+  "boxSizing",
+  "width",
+  "borderTopWidth",
+  "borderRightWidth",
+  "borderBottomWidth",
+  "borderLeftWidth",
+  "paddingTop",
+  "paddingRight",
+  "paddingBottom",
+  "paddingLeft",
+  "fontStyle",
+  "fontVariant",
+  "fontWeight",
+  "fontSize",
+  "lineHeight",
+  "fontFamily",
+  "letterSpacing",
+  "wordSpacing",
+  "tabSize",
+  "textIndent",
 ]
 
 export default class extends Controller {
@@ -24,20 +41,35 @@ export default class extends Controller {
 
   connect() {
     this._search = new MentionSearch(this.urlValue)
-    this._menu = new MentionMenu(this.element, user => this._insert(user))
+    this._menu = new MentionMenu(this.element, (user) => this._insert(user))
     this._composing = false
     this._listeners = {
-      input:            () => { if (!this._composing) this._schedule() },
-      keydown:          (event) => { if (this._menu.handleKey(event)) { event.preventDefault(); event.stopPropagation() } },
-      blur:             () => { this._blurTimer = setTimeout(() => this._menu.hide(), 150) },
-      compositionstart: () => { this._composing = true; this._menu.hide() },
-      compositionend:   () => { this._composing = false; this._schedule() },
+      input: () => {
+        if (!this._composing) this._schedule()
+      },
+      keydown: (event) => {
+        if (this._menu.handleKey(event)) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+      },
+      blur: () => {
+        this._blurTimer = setTimeout(() => this._menu.hide(), 150)
+      },
+      compositionstart: () => {
+        this._composing = true
+        this._menu.hide()
+      },
+      compositionend: () => {
+        this._composing = false
+        this._schedule()
+      },
     }
-    Object.entries(this._listeners).forEach(([ name, fn ]) => this.element.addEventListener(name, fn))
+    Object.entries(this._listeners).forEach(([name, fn]) => this.element.addEventListener(name, fn))
   }
 
   disconnect() {
-    Object.entries(this._listeners || {}).forEach(([ name, fn ]) => this.element.removeEventListener(name, fn))
+    Object.entries(this._listeners || {}).forEach(([name, fn]) => this.element.removeEventListener(name, fn))
     clearTimeout(this._timer)
     clearTimeout(this._blurTimer)
     this._request?.abort()
@@ -113,10 +145,16 @@ export default class extends Controller {
     const el = this.element
     const style = window.getComputedStyle(el)
     const mirror = document.createElement("div")
-    MIRROR_PROPS.forEach(prop => { mirror.style[prop] = style[prop] })
+    MIRROR_PROPS.forEach((prop) => {
+      mirror.style[prop] = style[prop]
+    })
     Object.assign(mirror.style, {
-      position: "absolute", visibility: "hidden", top: "0", left: "-9999px",
-      whiteSpace: "pre-wrap", overflowWrap: "break-word",
+      position: "absolute",
+      visibility: "hidden",
+      top: "0",
+      left: "-9999px",
+      whiteSpace: "pre-wrap",
+      overflowWrap: "break-word",
     })
     mirror.textContent = el.value.slice(0, position)
     const marker = document.createElement("span")

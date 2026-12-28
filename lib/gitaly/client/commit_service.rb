@@ -336,8 +336,8 @@ module Gitaly
         repository.git_alternate_object_directories = Google::Protobuf::RepeatedField.new(:string)
         # The first message initializes the repository; Gitaly consumes revisions
         # only from subsequent messages in this bidirectional stream.
-        requests = [Gitaly::CheckObjectsExistRequest.new(repository:),
-                    Gitaly::CheckObjectsExistRequest.new(revisions: oids)]
+        requests = [ Gitaly::CheckObjectsExistRequest.new(repository:),
+                    Gitaly::CheckObjectsExistRequest.new(revisions: oids) ]
         response = Gitaly::Client.call(@repository.storage, :commit_service, :check_objects_exist, requests.each, timeout:)
         result = response.each_with_object({}) do |message, map|
           message.revisions.each { |revision| map[revision.name] = revision.exists }

@@ -22,8 +22,8 @@ const FORM = "form[data-debounce]"
 // `button:not([type])` defaults to type="submit" in HTML.
 const SUBMIT_BUTTONS = "button[type='submit'], button:not([type]), input[type='submit']"
 
-const inFlight = new WeakSet()      // forms with a request in flight
-const triggerOf = new WeakMap()     // form → submitter of its last submit
+const inFlight = new WeakSet() // forms with a request in flight
+const triggerOf = new WeakMap() // form → submitter of its last submit
 const lockedButtons = new WeakMap() // form → buttons the debounce disabled
 
 function debouncedForm(target) {
@@ -56,17 +56,21 @@ function unlockAll() {
   for (const form of document.querySelectorAll(FORM)) unlock(form)
 }
 
-document.addEventListener("submit", (event) => {
-  const form = debouncedForm(event.target)
-  if (!form) return
+document.addEventListener(
+  "submit",
+  (event) => {
+    const form = debouncedForm(event.target)
+    if (!form) return
 
-  if (inFlight.has(form)) {
-    event.preventDefault()
-    event.stopImmediatePropagation()
-    return
-  }
-  if (event.submitter instanceof HTMLElement) triggerOf.set(form, event.submitter)
-}, true)
+    if (inFlight.has(form)) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      return
+    }
+    if (event.submitter instanceof HTMLElement) triggerOf.set(form, event.submitter)
+  },
+  true
+)
 
 // Last in the bubbling chain: Turbo stops the submissions it takes over
 // before they get here, and a controller that handles the form itself
@@ -78,7 +82,9 @@ window.addEventListener("submit", (event) => {
   inFlight.add(form)
   // The browser builds the form data right after this event: disabling the
   // submitter now would drop its name=value from the request.
-  setTimeout(() => { if (inFlight.has(form)) lock(form) })
+  setTimeout(() => {
+    if (inFlight.has(form)) lock(form)
+  })
 })
 
 document.addEventListener("turbo:submit-start", (event) => {
@@ -92,4 +98,6 @@ document.addEventListener("turbo:submit-end", (event) => {
 })
 
 document.addEventListener("turbo:before-cache", unlockAll)
-window.addEventListener("pageshow", (event) => { if (event.persisted) unlockAll() })
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) unlockAll()
+})

@@ -12,8 +12,8 @@ class CreateTicketPriorities < ActiveRecord::Migration[8.1]
       t.integer "serial"
       t.bigint "ticket_priority_set_id", null: false
       t.datetime "updated_at", null: false
-      t.index ["ticket_priority_set_id", "level"], name: "idx_tp_set_level", unique: true
-      t.index ["ticket_priority_set_id"], name: "index_ticket_priorities_on_ticket_priority_set_id"
+      t.index [ "ticket_priority_set_id", "level" ], name: "idx_tp_set_level", unique: true
+      t.index [ "ticket_priority_set_id" ], name: "index_ticket_priorities_on_ticket_priority_set_id"
     end
   end
 end

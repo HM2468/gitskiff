@@ -11,18 +11,18 @@ import { Controller } from "@hotwired/stimulus"
 // and announces each query on its input as `search-box:search`.
 export default class extends Controller {
   static targets = ["list", "search"]
-  static values  = {
-    url:           { type: String, default: "" },
+  static values = {
+    url: { type: String, default: "" },
     i18nNoResults: { type: String, default: "" },
-    i18nLoadFailed: { type: String, default: "" }
+    i18nLoadFailed: { type: String, default: "" },
   }
 
   connect() {
-    this._listEl   = this.listTarget
+    this._listEl = this.listTarget
     this._searchEl = this.searchTarget
-    this._loaded   = false
-    this._loading  = false
-    this._emptyEl  = null   // the no-results line, added under the rows once they are loaded
+    this._loaded = false
+    this._loading = false
+    this._emptyEl = null // the no-results line, added under the rows once they are loaded
 
     this._onSearch = (event) => this.filter(event.detail.query)
     this._searchEl.addEventListener("search-box:search", this._onSearch)

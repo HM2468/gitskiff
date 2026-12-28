@@ -12,6 +12,40 @@
 #
 # The row outlives the repository (repo_deleted_at): its backups are deleted
 # once the repository's trash retention is over (Git::TrashCleanupJob).
+# == Schema Information
+#
+# Table name: repo_backups
+#
+#  id                 :bigint(8)        not null, primary key
+#  backed_up_checksum :string
+#  backup_storage     :string
+#  base_created_at    :datetime
+#  changed_at         :datetime
+#  checked_at         :datetime
+#  disk_path          :string           not null
+#  last_attempt_at    :datetime
+#  last_error         :text
+#  last_pruned_at     :datetime
+#  last_status        :string
+#  latest_at          :datetime
+#  pending_full       :boolean          default(FALSE), not null
+#  repo_deleted_at    :datetime
+#  steps              :integer          default(0), not null
+#  verified_at        :datetime
+#  verified_ok        :boolean
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  base_backup_id     :string
+#  latest_backup_id   :string
+#  repo_id            :bigint(8)        not null
+#
+# Indexes
+#
+#  index_repo_backups_on_changed_at       (changed_at)
+#  index_repo_backups_on_pending_full     (pending_full) WHERE pending_full
+#  index_repo_backups_on_repo_deleted_at  (repo_deleted_at) WHERE (repo_deleted_at IS NOT NULL)
+#  index_repo_backups_on_repo_id          (repo_id) UNIQUE
+#
 class RepoBackup < ActiveRecord::Base
   STATUSES = %w[ok skipped failed].freeze
 

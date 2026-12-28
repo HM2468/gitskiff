@@ -4,8 +4,10 @@ export default class extends Controller {
   static values = { url: String }
 
   connect() {
-    this.messageTemplate = this.element.closest('[data-controller~="repo-sidebar"]')?.querySelector('template[data-commit-message-template]')
-    const recent = this.element.querySelector('[data-recent-message]')
+    this.messageTemplate = this.element
+      .closest('[data-controller~="repo-sidebar"]')
+      ?.querySelector("template[data-commit-message-template]")
+    const recent = this.element.querySelector("[data-recent-message]")
     if (recent) this.showMessage(recent, recent.textContent)
     if (this.urlValue) this.loadBatch(0)
   }
@@ -13,10 +15,10 @@ export default class extends Controller {
   loadBatch(offset) {
     const url = this.urlValue + (this.urlValue.includes("?") ? "&" : "?") + `offset=${offset}`
     fetch(url, {
-      headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
+      headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
     })
-      .then(r => r.json())
-      .then(data => {
+      .then((r) => r.json())
+      .then((data) => {
         this.populate(data.logs_tree || {})
         if (data.has_more) this.loadBatch(offset + (data.limit || 25))
       })
@@ -31,7 +33,7 @@ export default class extends Controller {
       const row = this.element.querySelector(`[data-path="${CSS.escape(path)}"]`)
       if (!row) return
 
-      const msgEl  = row.querySelector(".logs-tree-commit")
+      const msgEl = row.querySelector(".logs-tree-commit")
       const timeEl = row.querySelector(".logs-tree-time")
 
       if (msgEl) this.showMessage(msgEl, commit.message || commit.title || "")
@@ -46,12 +48,12 @@ export default class extends Controller {
     }
     const preview = this.messageTemplate.content.cloneNode(true)
     const [title, ...lines] = message.trim().split("\n")
-    const body = preview.querySelector('.tooltip-card-body')
+    const body = preview.querySelector(".tooltip-card-body")
     body.textContent = lines.join("\n").trim()
     body.hidden = !body.textContent
     preview.firstElementChild.dataset.truncatedTooltipMoreValue = String(!body.hidden)
-    preview.querySelector('.commit-message-ink').textContent = title
-    preview.querySelector('.tooltip-card-title').textContent = title
+    preview.querySelector(".commit-message-ink").textContent = title
+    preview.querySelector(".tooltip-card-title").textContent = title
     cell.replaceChildren(preview)
   }
 
@@ -70,11 +72,11 @@ export default class extends Controller {
   timeAgo(dateStr) {
     if (!dateStr) return ""
     const diff = (Date.now() - new Date(dateStr)) / 1000
-    if (diff < 60)          return this._i18n("justNow") || "just now"
-    if (diff < 3600)        return this._interpolate(this._i18n("minutesAgo"), Math.floor(diff / 60))
-    if (diff < 86400)       return this._interpolate(this._i18n("hoursAgo"),   Math.floor(diff / 3600))
-    if (diff < 86400 * 30)  return this._interpolate(this._i18n("daysAgo"),    Math.floor(diff / 86400))
-    if (diff < 86400 * 365) return this._interpolate(this._i18n("monthsAgo"),  Math.floor(diff / 86400 / 30))
+    if (diff < 60) return this._i18n("justNow") || "just now"
+    if (diff < 3600) return this._interpolate(this._i18n("minutesAgo"), Math.floor(diff / 60))
+    if (diff < 86400) return this._interpolate(this._i18n("hoursAgo"), Math.floor(diff / 3600))
+    if (diff < 86400 * 30) return this._interpolate(this._i18n("daysAgo"), Math.floor(diff / 86400))
+    if (diff < 86400 * 365) return this._interpolate(this._i18n("monthsAgo"), Math.floor(diff / 86400 / 30))
     return this._interpolate(this._i18n("yearsAgo"), Math.floor(diff / 86400 / 365))
   }
 }

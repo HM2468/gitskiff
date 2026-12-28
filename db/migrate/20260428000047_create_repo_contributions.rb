@@ -16,8 +16,8 @@ class CreateRepoContributions < ActiveRecord::Migration[8.1]
       t.datetime "updated_at", precision: nil
       t.date "updated_date", null: false
       t.bigint "user_id", null: false
-      t.index ["repo_id", "updated_date", "user_id"], name: "uq_repo_contrib_repo_updated_date_user", unique: true
-      t.index ["repo_id", "user_id", "updated_date"], name: "idx_repo_contrib_repo_user_updated_date"
+      t.index [ "repo_id", "updated_date", "user_id" ], name: "uq_repo_contrib_repo_updated_date_user", unique: true
+      t.index [ "repo_id", "user_id", "updated_date" ], name: "idx_repo_contrib_repo_user_updated_date"
     end
   end
 end

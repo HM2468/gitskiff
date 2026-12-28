@@ -3,15 +3,23 @@ import { showFlash } from "flash"
 
 export default class extends Controller {
   static targets = ["branchSelect", "pathInput", "errorMsg", "list", "emptyState"]
-  static values  = {
-    createUrl: String, deleteUrlPrefix: String, saveSuccess: String, deleteSuccess: String,
-    deleteConfirmTitle: String, deleteConfirmMessageTemplate: String, confirmLabel: String, cancelLabel: String,
-    errorRequired: String, addFailedMessage: String, networkErrorMessage: String
+  static values = {
+    createUrl: String,
+    deleteUrlPrefix: String,
+    saveSuccess: String,
+    deleteSuccess: String,
+    deleteConfirmTitle: String,
+    deleteConfirmMessageTemplate: String,
+    confirmLabel: String,
+    cancelLabel: String,
+    errorRequired: String,
+    addFailedMessage: String,
+    networkErrorMessage: String,
   }
 
   async add(event) {
     const branch = this.branchSelectTarget.value.trim()
-    const path   = this.pathInputTarget.value.trim()
+    const path = this.pathInputTarget.value.trim()
 
     // Blur fires whenever the field loses focus, including when the user
     // leaves it empty (e.g. clicking around the panel) — don't nag them
@@ -37,9 +45,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
       const data = await resp.json()
 
@@ -63,9 +71,9 @@ export default class extends Controller {
   }
 
   async remove(event) {
-    const btn    = event.currentTarget
+    const btn = event.currentTarget
     const itemId = btn.dataset.itemId
-    const url    = `${this.deleteUrlPrefixValue}/${itemId}`
+    const url = `${this.deleteUrlPrefixValue}/${itemId}`
 
     const body = new FormData()
     body.append("_method", "delete")
@@ -75,14 +83,14 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
       if (!resp.ok) return
 
-      const row   = this.listTarget.querySelector(`[data-readonly-item-id="${itemId}"]`)
-      const group = row?.closest('[data-branch-group]')
+      const row = this.listTarget.querySelector(`[data-readonly-item-id="${itemId}"]`)
+      const group = row?.closest("[data-branch-group]")
       row?.remove()
       if (group) this._updateBranchCount(group)
       this._cleanupEmptyBranchGroups()
@@ -97,8 +105,8 @@ export default class extends Controller {
     let group = this.listTarget.querySelector(`[data-branch-group="${item.branch}"]`)
 
     if (!group) {
-      group = document.createElement('div')
-      group.className = 'mb-4'
+      group = document.createElement("div")
+      group.className = "mb-4"
       group.dataset.branchGroup = item.branch
       group.innerHTML = `
         <div class="flex items-center gap-2 mb-2">
@@ -111,16 +119,17 @@ export default class extends Controller {
       this.listTarget.prepend(group)
     }
 
-    const container = group.querySelector('[data-branch-items]')
-    const isDir = item.path.endsWith('/')
-    const icon  = isDir
+    const container = group.querySelector("[data-branch-items]")
+    const isDir = item.path.endsWith("/")
+    const icon = isDir
       ? `<i class="ri-folder-line repo-folder-icon text-sm"></i>`
       : `<i class="ri-file-line text-sm text-gray-400"></i>`
 
-    const row = document.createElement('div')
-    row.className = 'flex items-center justify-between px-4 py-3' + (container.children.length > 0 ? ' border-t border-gray-100' : '')
+    const row = document.createElement("div")
+    row.className =
+      "flex items-center justify-between px-4 py-3" + (container.children.length > 0 ? " border-t border-gray-100" : "")
     row.dataset.readonlyItemId = item.id
-    const confirmMessage = this.deleteConfirmMessageTemplateValue.replace('__PATH__', this._escapeHtml(item.path))
+    const confirmMessage = this.deleteConfirmMessageTemplateValue.replace("__PATH__", this._escapeHtml(item.path))
     row.innerHTML = `
       <div class="flex items-center gap-2">
         ${icon}
@@ -159,42 +168,42 @@ export default class extends Controller {
   }
 
   _updateBranchCount(group) {
-    const countEl = group.querySelector('[data-branch-count]')
-    const count   = group.querySelectorAll('[data-readonly-item-id]').length
+    const countEl = group.querySelector("[data-branch-count]")
+    const count = group.querySelectorAll("[data-readonly-item-id]").length
     if (countEl) countEl.textContent = `(${count})`
   }
 
   _cleanupEmptyBranchGroups() {
-    this.listTarget.querySelectorAll('[data-branch-group]').forEach(group => {
-      const container = group.querySelector('[data-branch-items]')
+    this.listTarget.querySelectorAll("[data-branch-group]").forEach((group) => {
+      const container = group.querySelector("[data-branch-items]")
       if (container && container.children.length === 0) group.remove()
     })
 
-    const hasItems = this.listTarget.querySelector('[data-readonly-item-id]')
+    const hasItems = this.listTarget.querySelector("[data-readonly-item-id]")
     if (!hasItems && this.hasEmptyStateTarget) {
-      this.emptyStateTarget.classList.remove('hidden')
+      this.emptyStateTarget.classList.remove("hidden")
     }
   }
 
   _hideEmptyState() {
-    if (this.hasEmptyStateTarget) this.emptyStateTarget.classList.add('hidden')
+    if (this.hasEmptyStateTarget) this.emptyStateTarget.classList.add("hidden")
   }
 
   _showError(msg) {
     if (this.hasErrorMsgTarget) {
       this.errorMsgTarget.textContent = msg
-      this.errorMsgTarget.classList.remove('hidden')
+      this.errorMsgTarget.classList.remove("hidden")
     }
   }
 
   _clearError() {
     if (this.hasErrorMsgTarget) {
       this.errorMsgTarget.textContent = ""
-      this.errorMsgTarget.classList.add('hidden')
+      this.errorMsgTarget.classList.add("hidden")
     }
   }
 
   _escapeHtml(str) {
-    return str.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]))
+    return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c])
   }
 }

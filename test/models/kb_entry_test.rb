@@ -51,5 +51,4 @@ class KbEntryTest < ActiveSupport::TestCase
     assert_not entry.can_read?(locked)
     assert_not entry.can_write?(locked)
   end
-
 end

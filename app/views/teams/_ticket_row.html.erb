@@ -9,8 +9,7 @@
                   Only the "All Tickets" sub-filter renders a real tree
                   (DashboardListService only returns parent_id 0 there);
                   every other sub-filter can match a child without its
-                  parent, so those render flat — no arrow, no indent.
-%>
+                  parent, so those render flat — no arrow, no indent. %>
 <% tree = local_assigns.fetch(:tree, true) %>
 <%# Opened from a searched list, the row link carries the query so the
     description can highlight the phrase hits. %>

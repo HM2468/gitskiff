@@ -8,8 +8,8 @@
 #  actor_type   :string
 #  event_key    :string           not null
 #  metadata     :jsonb            not null
-#  snapshot     :jsonb
 #  occurred_at  :datetime         not null
+#  snapshot     :jsonb
 #  status       :integer          default("pending"), not null
 #  subject_type :string
 #  created_at   :datetime         not null

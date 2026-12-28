@@ -6,14 +6,14 @@
 #
 # Table name: kb_entry_permissions
 #
-#  id                           :bigint(8)        not null, primary key
-#  access_level                 :string           default("none")
-#  target_type                  :string
-#  created_at                   :datetime         not null
-#  updated_at                   :datetime         not null
+#  id                         :bigint(8)        not null, primary key
+#  access_level               :string           default("none")
+#  target_type                :string
+#  created_at                 :datetime         not null
+#  updated_at                 :datetime         not null
 #  entry_id(FK -> kb_entries) :integer          not null
-#  target_id                    :integer
-#  team_id                      :integer          default(0), not null
+#  target_id                  :integer
+#  team_id                    :integer          default(0), not null
 #
 # Indexes
 #

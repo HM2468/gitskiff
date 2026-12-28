@@ -17,7 +17,7 @@ export default class extends Controller {
     url: { type: String, default: "" },
     failed: { type: String, default: "" },
     hintTemplate: { type: String, default: "" },
-    noneHint: { type: String, default: "" }
+    noneHint: { type: String, default: "" },
   }
 
   // What the server last confirmed (the option rendered as selected), so a
@@ -60,7 +60,9 @@ export default class extends Controller {
     event.preventDefault()
     this.#filterOptions(event.currentTarget.value)
     if (event.currentTarget.value.trim()) {
-      this.#options().find(option => option.dataset.repoId !== "0" && !option.classList.contains("hidden"))?.click()
+      this.#options()
+        .find((option) => option.dataset.repoId !== "0" && !option.classList.contains("hidden"))
+        ?.click()
     }
   }
 
@@ -68,8 +70,7 @@ export default class extends Controller {
     const query = value.trim().toLowerCase()
     let matches = 0
     this.#options().forEach((option) => {
-      const matchesQuery = [option.dataset.repoLabel, option.title]
-        .some(text => text.toLowerCase().includes(query))
+      const matchesQuery = [option.dataset.repoLabel, option.title].some((text) => text.toLowerCase().includes(query))
       option.classList.toggle("hidden", !matchesQuery)
       if (matchesQuery && option.dataset.repoId !== "0") matches++
     })
@@ -108,9 +109,9 @@ export default class extends Controller {
         method: "POST",
         headers: {
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
+          Accept: "application/json",
         },
-        body
+        body,
       })
       const data = await resp.json().catch(() => ({}))
       if (!resp.ok) {

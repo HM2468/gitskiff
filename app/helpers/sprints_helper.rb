@@ -14,7 +14,7 @@ module SprintsHelper
   end
 
   def sprint_date_range(sprint)
-    [sprint.start_date, sprint.end_date].compact.map { |date| l(date) }.join(' – ')
+    [ sprint.start_date, sprint.end_date ].compact.map { |date| l(date) }.join(' – ')
   end
 
   # The deadline of a running sprint as one colored label: the days left,
