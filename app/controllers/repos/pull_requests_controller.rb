@@ -446,7 +446,7 @@ class Repos::PullRequestsController < Repos::BaseController
   end
 
   # First page of the Commits tab; "Load more" fetches the following pages
-  # from diffs#compare_commits with the same per_page (see the show view).
+  # from repos/diffs#compare_commits with the same per_page (see the show view).
   def load_pr_commits
     all_commits    = @pull_request.commits
     @total_commits = all_commits.size

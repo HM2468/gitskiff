@@ -87,19 +87,19 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     post  'cicd/integrations/:id/deliveries/:event_id/redeliver', to: 'teams/cicd#redeliver',
           as: :team_cicd_redeliver, constraints: { id: /\d+/, event_id: /\d+/ }
     get     '/',                            to: 'teams/settings#general',        as: :team_settings
-    get     'ticket_priority',              to: 'ticket_priorities#index',      as: :team_ticket_priority_list
-    post    'ticket_priority',              to: 'ticket_priorities#create',     as: :team_ticket_priority_create
-    put     'ticket_priority/:set_id',      to: 'ticket_priorities#update',     as: :team_ticket_priority_update
-    delete  'ticket_priority/:set_id',      to: 'ticket_priorities#destroy',    as: :team_ticket_priority_destroy
-    get     'ticket_state',                 to: 'ticket_states#index',          as: :team_ticket_state_list
-    post    'ticket_state',                 to: 'ticket_states#create',         as: :team_ticket_state_create
-    put     'ticket_state/:set_id/toggle',  to: 'ticket_states#toggle',         as: :team_ticket_state_toggle
-    put     'ticket_state/:set_id',         to: 'ticket_states#update',         as: :team_ticket_state_update
-    delete  'ticket_state/:set_id',         to: 'ticket_states#destroy',        as: :team_ticket_state_destroy
-    get     'ticket_type',                  to: 'ticket_types#index',           as: :team_ticket_type_list
-    post    'ticket_type',                  to: 'ticket_types#create',          as: :team_ticket_type_create
-    put     'ticket_type/:type_id',         to: 'ticket_types#update',          as: :team_ticket_type_update
-    delete  'ticket_type/:type_id',         to: 'ticket_types#destroy',         as: :team_ticket_type_destroy
+    get     'ticket_priority',              to: 'teams/ticket_priorities#index',      as: :team_ticket_priority_list
+    post    'ticket_priority',              to: 'teams/ticket_priorities#create',     as: :team_ticket_priority_create
+    put     'ticket_priority/:set_id',      to: 'teams/ticket_priorities#update',     as: :team_ticket_priority_update
+    delete  'ticket_priority/:set_id',      to: 'teams/ticket_priorities#destroy',    as: :team_ticket_priority_destroy
+    get     'ticket_state',                 to: 'teams/ticket_states#index',          as: :team_ticket_state_list
+    post    'ticket_state',                 to: 'teams/ticket_states#create',         as: :team_ticket_state_create
+    put     'ticket_state/:set_id/toggle',  to: 'teams/ticket_states#toggle',         as: :team_ticket_state_toggle
+    put     'ticket_state/:set_id',         to: 'teams/ticket_states#update',         as: :team_ticket_state_update
+    delete  'ticket_state/:set_id',         to: 'teams/ticket_states#destroy',        as: :team_ticket_state_destroy
+    get     'ticket_type',                  to: 'teams/ticket_types#index',           as: :team_ticket_type_list
+    post    'ticket_type',                  to: 'teams/ticket_types#create',          as: :team_ticket_type_create
+    put     'ticket_type/:type_id',         to: 'teams/ticket_types#update',          as: :team_ticket_type_update
+    delete  'ticket_type/:type_id',         to: 'teams/ticket_types#destroy',         as: :team_ticket_type_destroy
     get     'roles',                        to: 'teams/roles#index',             as: :team_role_list
     get     'roles/new',                    to: 'teams/roles#new',               as: :team_role_new
     post    'roles',                        to: 'teams/roles#create',            as: :team_role_create

@@ -217,7 +217,7 @@ export default class extends Controller {
   }
 
   // A folder's content as tree rows, one level under it: its folders, then
-  // its files — the rows trees/show renders for the root. Each carries the
+  // its files — the rows repos/trees/show renders for the root. Each carries the
   // folder's path as its parent, which is what the collapse walk
   // (_removeChildren) reads
   _childRows(data, depth, parentPath) {
@@ -338,7 +338,7 @@ export default class extends Controller {
         </div>`
     }
 
-    // On a code page the pane is laid out as an editor (blobs/show); a
+    // On a code page the pane is laid out as an editor (repos/blobs/show); a
     // directory listing scrolls like a page again
     this.mainTreeTarget.classList.remove("flex", "flex-col", "overflow-hidden")
     this.mainTreeTarget.classList.add("overflow-auto")

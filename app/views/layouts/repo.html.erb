@@ -18,7 +18,7 @@
       are marked with its `scroller` target — the main content pane here, and
       on the code pages the file list / the file view inside the frame %>
   <body class="gs-app-ground" data-controller="markdown-diagrams markdown-code-blocks collapsing-header"
-        data-collapsing-header-global-value="<%= (action_name == 'show' && %w[blobs commits repos/pull_requests].include?(controller_path)) || (controller_name == 'diffs' && action_name == 'compare') %>"
+        data-collapsing-header-global-value="<%= (action_name == 'show' && %w[repos/blobs repos/commits repos/pull_requests].include?(controller_path)) || (controller_path == 'repos/diffs' && action_name == 'compare') %>"
         data-markdown-diagrams-labels-value="<%= markdown_diagram_labels.to_json %>">
     <%= render 'shared/markdown_diagram_controls' %>
     <%= render 'shared/markdown_code_controls' %>
@@ -65,8 +65,8 @@
           <%# Repository settings use the same flyout menu position as namespace views. %>
           <% if %w[repos/settings repos/cicd_settings].include?(controller_path) %>
             <%= render 'repos/settings/sidebar' %>
-          <% elsif controller_name == 'insights' %>
-            <%= render 'insights/sidebar' %>
+          <% elsif controller_path == 'repos/insights' %>
+            <%= render 'repos/insights/sidebar' %>
           <% end %>
 
           <main class="gs-workspace-content" data-collapsing-header-target="scroller">

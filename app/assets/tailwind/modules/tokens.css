@@ -210,7 +210,7 @@
 }
 
 :root {
-  /* Code view (blobs/show, repo.css "Code view"): editor surface, gutter,
+  /* Code view (repos/blobs/show, repo.css "Code view"): editor surface, gutter,
      line states, indent guides and the file header bar */
   --code-bg: #ffffff;
   --code-border: #d0d7de;

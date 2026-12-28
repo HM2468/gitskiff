@@ -238,7 +238,7 @@
   word-break: normal;
   tab-size: 4;
 }
-/*  Code view (blobs/show, editor previews) — VS Code style reading: one
+/*  Code view (repos/blobs/show, editor previews) — VS Code style reading: one
     row per line (Rouge::Formatters::GitskiffHTML), a gutter that stays put
     while the code scrolls sideways, full-width hover and selected-line
     rows, indent guides, optional word wrap. Colors are the --code-* and

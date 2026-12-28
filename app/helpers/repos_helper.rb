@@ -32,10 +32,10 @@ module ReposHelper
 
   def current_repo_nav_tab
     case controller_path
-    when *%w[repos trees blobs branches commits tags diffs releases lfs_files] then :code
+    when *%w[repos repos/trees repos/blobs repos/branches repos/commits repos/tags repos/diffs repos/releases repos/lfs_files] then :code
     when 'repos/issues' then :issues
     when 'pull_requests', 'repos/pull_requests' then :pull_requests
-    when 'insights' then :insights
+    when 'repos/insights' then :insights
     when 'repos/cicd' then :cicd
     when 'repos/settings', 'repos/cicd_settings' then :settings
     end
@@ -51,7 +51,7 @@ module ReposHelper
   end
 
   def repo_nav_tab_class(tab)
-    active = tab == :compare ? controller_name == 'diffs' : tab == current_repo_nav_tab
+    active = tab == :compare ? controller_path == 'repos/diffs' : tab == current_repo_nav_tab
     active ? REPO_NAV_ACTIVE : REPO_NAV_INACTIVE
   end
 

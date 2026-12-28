@@ -114,7 +114,7 @@
              data-compare-loader-scroll-root-value="#compare-panel-commits">
           <% if commits.any? %>
             <div id="compare-commits-list" class="list-dividers">
-              <%= render 'diffs/compare_commits_page',
+              <%= render 'repos/diffs/compare_commits_page',
                          commits: commits,
                          commit_users_by_email: commit_users_by_email,
                          owner: owner,
@@ -148,7 +148,7 @@
           end
         %>
         <div id="compare-file-list" class="py-1" data-diff-file-filter-target="list">
-          <%= render 'diffs/file_tree_node', nodes: diff_tree, depth: 0 %>
+          <%= render 'repos/diffs/file_tree_node', nodes: diff_tree, depth: 0 %>
         </div>
       </div>
 
@@ -185,7 +185,7 @@
            data-compare-loader-container-value="#compare-diff-list">
 
         <div id="compare-diff-list">
-          <%= render 'diffs/compare_diff_files',
+          <%= render 'repos/diffs/compare_diff_files',
                      diff_files: diff_files,
                      from: from, to: to,
                      diff_view: diff_view,

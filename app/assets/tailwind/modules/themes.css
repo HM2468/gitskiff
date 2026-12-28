@@ -27,7 +27,7 @@
     header bar and frame (--code-border, --code-header-bg, --code-header-
     hover-bg; repo.css "Code view") at the theme root, not only in the
     .code-theme palette below: the same bar tops the Markdown / non-code
-    card (blobs/show, .code-view-plain), a light document that carries no
+    card (repos/blobs/show, .code-view-plain), a light document that carries no
     .code-theme, and must take the theme's tint there too. The dark themes'
     header is the dark editor's bar and stays in .code-theme — that card is
     a light document in every theme and keeps classic's light header. */

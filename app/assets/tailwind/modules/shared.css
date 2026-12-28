@@ -36,7 +36,7 @@
   /*  Phase column: one of the four columns a board splits its tickets into
       — not_started / progressing / resolved / rejected — on the sprint board
       (teams/home/_sprint_board) and the ticket states page
-      (ticket_states/_state_chips). The page provides the grid around the
+      (teams/ticket_states/_state_chips). The page provides the grid around the
       columns and the cards inside the list; these classes are the column:
       .phase-column        the framed surface, in the input color so it
                            retints with the theme;

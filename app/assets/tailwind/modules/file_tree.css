@@ -1,7 +1,7 @@
 /*  The file tree: the pane beside a page's content — a search box on top,
     the tree's rows under it, the sidebar-resize handle (shared/
     _file_tree_resize_handle) at its right edge. The repository file tree
-    (trees/show and blobs/show, deeper levels from repo_sidebar_controller)
+    (repos/trees/show and repos/blobs/show, deeper levels from repo_sidebar_controller)
     and the knowledge base's tree (team_knowledge_bases, kb_tree_controller)
     are the same tree: every class here serves both, and only the folder
     colors differ — they come from the folder classes of chrome.css

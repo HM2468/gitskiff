@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Code view (blobs/show): VS Code style line selection and word wrap.
+// Code view (repos/blobs/show): VS Code style line selection and word wrap.
 // Click a line number to select it (URL #L12), shift-click to extend the
 // range (#L12-L20); a selection from the URL is applied and scrolled into
 // view on load. Word wrap is remembered per browser. Rows come from

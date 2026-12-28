@@ -1,0 +1,76 @@
+# frozen_string_literal: true
+
+class Teams::TicketPrioritiesController < ApplicationController
+  before_action :find_team
+  before_action :authorize_team_admin!
+  before_action { @sidebar_tab = 'settings' }
+
+  def index
+    payload = settings_service.index_payload
+    @sub = payload[:sub]
+    @preset_options = payload[:preset_options]
+    @custom_preset_options = payload[:custom_preset_options]
+    @custom_priorities = payload[:custom_priorities]
+  end
+
+  def create
+    settings_service.create!
+
+    respond_to do |format|
+      format.html { redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.selection_applied') }
+      format.json { render json: { message: t('teams.settings.ticket_priority.selection_applied') } }
+    end
+  rescue ActiveRecord::RecordInvalid => e
+    message = e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_priority.save_failed')
+    respond_to do |format|
+      format.html { redirect_to team_ticket_priority_list_path(team_path), alert: message }
+      format.json { render json: { error: message }, status: :unprocessable_entity }
+    end
+  rescue ArgumentError => e
+    respond_to do |format|
+      format.html { redirect_to team_ticket_priority_list_path(team_path), alert: e.message }
+      format.json { render json: { error: e.message }, status: :unprocessable_entity }
+    end
+  end
+
+  def update
+    settings_service.update!(params[:set_id])
+
+    redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.updated')
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to team_ticket_priority_list_path(team_path),
+                alert: e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_priority.save_failed')
+  rescue ArgumentError => e
+    redirect_to team_ticket_priority_list_path(team_path), alert: e.message
+  end
+
+  def destroy
+    settings_service.destroy!(params[:set_id])
+
+    redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.deleted')
+  rescue ActiveRecord::RecordNotDestroyed => e
+    redirect_to team_ticket_priority_list_path(team_path),
+                alert: e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_priority.save_failed')
+  rescue ArgumentError => e
+    redirect_to team_ticket_priority_list_path(team_path), alert: e.message
+  end
+
+  private
+
+  def find_team
+    @team = Team.find_by(complete_path: params[:namespace]) || Team.find_by(path: params[:namespace])
+    render_404 unless @team
+  end
+
+  def authorize_team_admin!
+    render_403 unless @team.setting_scope_allowed?(current_user, :ticket_priority)
+  end
+
+  def settings_service
+    TicketPriorities::SettingsService.new(@team, current_user, params)
+  end
+
+  def team_path
+    @team.complete_path.presence || @team.path
+  end
+end

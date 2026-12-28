@@ -1,0 +1,136 @@
+<% content_for :full_width_main, "1" %>
+
+<div class="gs-page-container pb-6" style="padding-top:0">
+
+  <% content_for :code_page_actions do %>
+    <%= render 'shared/search_form', url: repo_tags_path(params[:namespace], params[:repo_path]),
+          value: @search, placeholder: t('repos.tags.search_placeholder'), box_class: 'w-48' %>
+    <% if @can_admin %>
+      <%= render 'repos/tags/new_tag_modal' %>
+    <% end %>
+  <% end %>
+
+  <% content_for :code_page_tabs_bar do %>
+  <%= render 'shared/code_page_tabs' %>
+<% end %>
+
+  <%# Tag list %>
+  <% if @tags.empty? %>
+    <div class="flex flex-col items-center justify-center py-24 text-center">
+      <%= remix_icon(:tag, extra_class: 'text-gray-300 text-7xl mb-6') %>
+      <h3 class="text-xl font-semibold text-gray-700 mb-2"><%= t('repos.tags.no_tags') %></h3>
+      <p class="text-sm text-gray-500 mb-4"><%= t('repos.tags.no_tags_desc') %></p>
+      <% if @can_admin %>
+        <a href="#"
+           onclick="document.getElementById('new-tag-trigger').click(); return false"
+           class="text-(--color-primary) hover:underline text-sm">
+          <%= t('repos.tags.new_tag') %>
+        </a>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="border border-(--app-panel-border) rounded-lg list-surface overflow-visible list-dividers">
+
+<% @tags.each do |tag| %>
+        <% commit = tag.dereferenced_target %>
+        <div class="grid items-center px-4 py-3 hover:bg-gray-50 transition-colors text-sm"
+             style="grid-template-columns: 2fr 2fr 1fr 6rem;">
+
+          <%# Tag name %>
+          <div class="flex items-center gap-2 min-w-0">
+            <%= remix_icon(:tag, extra_class: 'text-(--color-primary) flex-shrink-0') %>
+            <span class="font-semibold text-(--color-primary) truncate" title="<%= tag.name %>"><%= tag.name %></span>
+          </div>
+
+          <%# Message (first line of annotation) %>
+          <% tag_message = tag.message&.lines&.first&.strip.presence || '' %>
+          <span class="text-gray-600 truncate pr-4" title="<%= tag_message %>">
+            <%= tag_message %>
+          </span>
+
+          <%# Commit info %>
+          <div class="flex flex-col gap-0.5">
+            <% if commit %>
+              <%= link_to commit.short_id,
+                    repo_commit_path(params[:namespace], params[:repo_path], commit.id),
+                    class: 'font-mono text-xs text-(--color-primary) hover:underline w-fit' %>
+              <span class="text-xs text-gray-400 whitespace-nowrap">
+                <%= local_time_tag(commit.committed_date, format: :relative) %>
+              </span>
+            <% end %>
+          </div>
+
+          <%# Actions — download / edit / delete icon buttons with tooltip %>
+          <div class="flex items-center gap-1 justify-end">
+
+            <%# Download zip %>
+            <% if commit %>
+              <a href="<%= repo_tag_archive_path(params[:namespace], params[:repo_path], tag.name) %>"
+                 class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap">
+                <%= remix_icon(:download) %>
+                <span class="tooltip-tip tooltip-tip--below tooltip-tip--left"><%= t('repos.tags.action_download') %></span>
+              </a>
+            <% end %>
+
+            <% if @can_admin %>
+              <%# Edit description — opens inline modal %>
+              <div data-controller="modal">
+                <%= render 'shared/edit_btn', tooltip: t('repos.tags.action_edit'),
+                      btn_class: 'btn-icon btn-icon-sm btn-icon-ghost', tooltip_extend: :left,
+                      data: { action: 'click->modal#open' } %>
+
+                <dialog data-modal-target="dialog"
+                        data-action="click->modal#backdropClose"
+                        class="m-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-md backdrop:bg-black/40">
+                  <%= form_with url: repo_update_tag_message_path(params[:namespace], params[:repo_path], tag.name),
+                                method: :patch, local: true do |f| %>
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-xl bg-white">
+                      <h2 class="section-title">
+                        <%= t('repos.tags.edit_modal.title', name: tag.name) %>
+                      </h2>
+                      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->modal#close" aria-label="<%= t('common.close') %>">
+                        <%= remix_icon(:close, extra_class: 'text-xl leading-none') %>
+                      </button>
+                    </div>
+                    <div class="px-6 py-5 bg-white">
+                      <label class="form-label"><%= t('repos.tags.form.message') %></label>
+                      <%= f.text_area :message, rows: 3,
+                            value: tag.message&.lines&.first&.strip.to_s,
+                            placeholder: t('repos.tags.form.message_placeholder'),
+                            class: 'form-input form-input-borderless resize-y' %>
+                    </div>
+                    <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-xl">
+                      <button type="button" class="btn btn-secondary btn-md" data-action="click->modal#close">
+                        <%= t('common.cancel') %>
+                      </button>
+                      <%= f.submit t('common.save'), class: 'btn btn-primary btn-md cursor-pointer' %>
+                    </div>
+                  <% end %>
+                </dialog>
+              </div>
+
+              <%# Delete with confirm dialog %>
+              <% confirm_payload = { title: t('repos.tags.confirm_delete_title'),
+                                     body:  t('repos.tags.confirm_delete_body_html', name: tag.name) }.to_json %>
+              <%= button_to repo_delete_tag_path(params[:namespace], params[:repo_path], tag.name),
+                    method: :delete,
+                    form: { data: { turbo_confirm: confirm_payload } },
+                    class: 'btn-icon btn-icon-sm btn-icon-danger tooltip-wrap' do %>
+                <%= remix_icon(:delete) %>
+                <span class="tooltip-tip tooltip-tip--below tooltip-tip--left"><%= t('repos.tags.action_delete') %></span>
+              <% end %>
+            <% end %>
+
+          </div>
+
+        </div>
+      <% end %>
+    </div>
+
+    <%= render 'shared/pagination',
+               current_page: @page,
+               total_pages:  @total_pages,
+               options:      request.query_parameters.except('page') %>
+  <% end %>
+
+</div>
