@@ -16,10 +16,11 @@ the standalone Tailwind binary, and JavaScript modules load through importmap.
 | Markdown | CodeMirror 6 editor; rendered on the server by `Markdown::Renderer` |
 | Code highlighting | Rouge, on the server |
 
-The conventions every view must follow — i18n, icons, shared components,
-control heights, typography, pagination, confirm dialogs, long translations —
-are the numbered rules in [CLAUDE.md](../CLAUDE.md) "Coding Conventions". This
-document describes how the frontend is put together; it does not repeat them.
+The conventions every view must follow — icons, shared components, control
+heights, typography, themes, confirm dialogs, long translations — are the
+numbered rules in [frontend_rules.md](frontend_rules.md); i18n and pagination
+stay in [CLAUDE.md](../CLAUDE.md) "Coding Conventions". This document describes
+how the frontend is put together; it does not repeat them.
 
 ## Page shell
 
@@ -197,7 +198,7 @@ caption's wording stays with the list as its navigation's accessible name
 
 Views are grouped by controller (`team_tickets/`, `repo_pull_requests/`,
 `repos/`, …). Partials used by more than one module go to `app/views/shared/`;
-the catalog of shared components is CLAUDE.md §7. Diff rendering shared by
+the catalog of shared components is frontend_rules.md §7. Diff rendering shared by
 commits, compare and pull requests lives in `shared/diffs/`.
 
 ## Turbo
@@ -224,9 +225,9 @@ commits, compare and pull requests lives in `shared/diffs/`.
 
 `application.js` replaces `Turbo.config.forms.confirm` with an in-page dialog.
 `data-turbo-confirm` takes a string or a JSON `{ title, body }` whose body may
-contain HTML (the `_html` locale keys of CLAUDE.md §6); button labels come
+contain HTML (the `_html` locale keys of frontend_rules.md §6); button labels come
 from `<meta name="confirm-labels">`, so they follow the page locale. Native
-`window.confirm` / `alert` / `prompt` are never used (CLAUDE.md §9).
+`window.confirm` / `alert` / `prompt` are never used (frontend_rules.md §9).
 
 ## Stimulus
 
@@ -242,7 +243,7 @@ from `<meta name="confirm-labels">`, so they follow the page locale. Native
   `user_select`, `datepicker`, `uploader`, `flash`.
   Feature controllers are named after their feature (`pr_review`,
   `sprint_planning`, `kb_tree`, `ticket_field`, `web_hook_auth`, …).
-  `search_box` drives every search input (CLAUDE.md §19); its timings and
+  `search_box` drives every search input (frontend_rules.md §19); its timings and
   the reasoning behind them are in [Search boxes](search_box.md).
 
 ## Styling
@@ -276,7 +277,7 @@ manifest of the design system, which lives in `app/assets/tailwind/modules/`
 
 Layout utilities (`flex`, `gap-*`, `min-w-0`, …) are written in views
 directly; anything that defines a control's size or a text role goes through
-the classes above (CLAUDE.md §8, §12).
+the classes above (frontend_rules.md §8, §12).
 
 ## Markdown
 

@@ -72,7 +72,7 @@
   --app-flyout-menu-selected-fg: #0550ae;
   --app-flyout-menu-border: var(--app-panel-border);
   --app-flyout-menu-danger: var(--color-danger-hover);
-  /* Header bar itself — light in every theme (CLAUDE.md §15): classic's
+  /* Header bar itself — light in every theme (docs/frontend_rules.md §15): classic's
      white bar here; a theme block in themes.css gives it the lightest step
      of its hue (ground, border, hover and control fills) and darkens the
      muted and link inks a step, never the rail's dark color. Its dropdown

@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The one search box of the app (CLAUDE.md §19): type, pause, search. Every
+// The one search box of the app (docs/frontend_rules.md §19): type, pause, search. Every
 // search box mounts it on the box's own element — the .search-box of a list
 // page (shared/_search_form, shared/_search_box), the filter row of a dropdown
 // menu, a picker's panel — with the text input as its `input` target and

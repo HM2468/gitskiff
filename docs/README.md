@@ -4,7 +4,8 @@ Complete index of GitSkiff documentation. The root
 [README](../README.md) keeps only the setup and deployment essentials;
 everything else is listed here.
 
-Coding conventions live in [CLAUDE.md](../CLAUDE.md).
+Coding conventions live in [CLAUDE.md](../CLAUDE.md); the frontend ones in
+[frontend_rules.md](frontend_rules.md).
 
 ## Setup and operations
 

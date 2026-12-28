@@ -3,7 +3,7 @@
 Every search or filter text input of the app is driven by one Stimulus
 controller, `search-box` (`app/javascript/controllers/search_box_controller.js`):
 the user types, pauses, and the box searches. The rules for using it are in
-CLAUDE.md §19. This page records the timing configuration — the values, where
+frontend_rules.md §19. This page records the timing configuration — the values, where
 each applies, why they are what they are, and how to retune and measure them.
 
 ## Configuration
@@ -125,7 +125,7 @@ Two requirements follow for every form box:
 ## Retuning
 
 1. Change the constant in the controller — the only place the number exists.
-2. In the same change, update the Behavior bullet of CLAUDE.md §19 and the
+2. In the same change, update the Behavior bullet of frontend_rules.md §19 and the
    table above.
 3. Check in the browser, on a form box (a repository list) and on an in-place
    box (go-to-file):
@@ -159,4 +159,4 @@ Kept out on purpose; each needs a decision before it is added.
 - `app/views/shared/_search_form.html.erb`, `_search_box.html.erb`,
   `_search_clear_btn.html.erb` — the partials.
 - `app/assets/tailwind/modules/forms.css` — `.search-box`.
-- CLAUDE.md §19 — the rules for views and consumers.
+- frontend_rules.md §19 — the rules for views and consumers.
