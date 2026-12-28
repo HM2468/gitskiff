@@ -197,7 +197,7 @@ Every write is one of two directions:
 | Direction | Paths | Rule |
 |---|---|---|
 | **By phase** → the ticket gets a state | Sprint board drop (`Tickets::ChangePhaseService`); a new ticket with no state given (`Tickets::CreateService`); PR and commit auto-close (`Ticket#close_by_pull_request`, `#close_by_commit`); closing a parent's open children (`Ticket#close_open_children`); tickets moved between a team and outside it (`TicketStates::CreateTemplateService#remap_states_by_phase`) | The ticket lands on the phase's **default state**: the first state mapped to that phase by `serial` — `TicketStateSet#entry_state(phase)`, reached from a type through `TicketType#entry_state`. |
-| **By state** → the phase follows | The ticket page's State dropdown (`ticket-state` controller → `TeamTicketsController#update`), the API v2 / MCP `state_id` update — both go through `Tickets::UpdateService` | The chosen state is kept as is, default or not; the phase is simply that state's afterwards. |
+| **By state** → the phase follows | The ticket page's State dropdown (`ticket-state` controller → `Teams::TicketsController#update`), the API v2 / MCP `state_id` update — both go through `Tickets::UpdateService` | The chosen state is kept as is, default or not; the phase is simply that state's afterwards. |
 
 What follows from this:
 
@@ -320,7 +320,7 @@ What a ticket **is** comes from `team_id`, never from `repo_id`
 
 | Kind | Owner | `repo_id` | Where it is set |
 |---|---|---|---|
-| Team ticket (`team_id > 0`, any team type) | the team | a repository of its team, or `0` — a binding only | The **Repository** dropdown of the new-ticket form (preselected from a team repository's Tickets tab, `?repo_id=`) and of the ticket detail page (`shared/_repo_select_list`; `TeamTicketsController#update_repo`, `PUT /:team/tickets/:id/repo` → `Tickets::UpdateService` with `ticket.repo_id`); `POST /api/v2/…/repos/…/issues` on a team repository. The API v2 team ticket update does not expose it |
+| Team ticket (`team_id > 0`, any team type) | the team | a repository of its team, or `0` — a binding only | The **Repository** dropdown of the new-ticket form (preselected from a team repository's Tickets tab, `?repo_id=`) and of the ticket detail page (`shared/_repo_select_list`; `Teams::TicketsController#update_repo`, `PUT /:team/tickets/:id/repo` → `Tickets::UpdateService` with `ticket.repo_id`); `POST /api/v2/…/repos/…/issues` on a team repository. The API v2 team ticket update does not expose it |
 | Personal-repository issue (`team_id` 0, `repo_issue` type) | the repository | the repository, always | `RepoIssuesController` / `POST …/issues` on a personal repository — required |
 
 Binding or unbinding a team ticket changes nothing but the binding: its page

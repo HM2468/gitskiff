@@ -292,7 +292,7 @@ Public contract (body, headers, auth, replay protection, retries): **[webhooks.m
 | Inbox | `app/controllers/inbox_controller.rb`, `app/helpers/inbox_helper.rb`, `app/services/event_bus/{inbox_service,inbox_broadcaster}.rb`, `app/jobs/event_bus/{inbox_broadcast_job,inbox_cleanup_job}.rb`, `app/views/inbox/` |
 | Retention | `app/jobs/event_bus/{inbox_cleanup_job,delivery_cleanup_job}.rb` |
 | Settings | `app/controllers/notification_settings_controller.rb`, `app/controllers/notification_unsubscribes_controller.rb` |
-| Webhooks | `app/models/web_hook.rb`, `app/serializers/webhooks/v1/{payload,entities}.rb`, `app/services/event_bus/{webhook_test_service,webhook_redeliver_service}.rb`, `app/controllers/concerns/web_hook_settings.rb`, `app/controllers/team_web_hooks_controller.rb`, `app/views/web_hooks/`, `test/serializers/webhooks/v1/payload_test.rb` |
+| Webhooks | `app/models/web_hook.rb`, `app/serializers/webhooks/v1/{payload,entities}.rb`, `app/services/event_bus/{webhook_test_service,webhook_redeliver_service}.rb`, `app/controllers/concerns/web_hook_settings.rb`, `app/controllers/teams/web_hooks_controller.rb`, `app/views/web_hooks/`, `test/serializers/webhooks/v1/payload_test.rb` |
 | Models | `app/models/notify_{event,delivery,log,preference,integration,route}.rb` |
 | Activity bridge | `Event#on_event_commit` (`app/models/event.rb`) |
 | Config | `config/settings.yml` (`gitskiff.inbox.*`, `gitskiff.notify.*`, `mailer.*`), `config/sidekiq_cron.yml`, `config/cable.yml` |

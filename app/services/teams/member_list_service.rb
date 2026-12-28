@@ -25,7 +25,7 @@ module Teams
     end
 
     # Status and role counts of the team's members, for the Members tile's menu
-    # (team_members/overview)
+    # (teams/members/overview)
     def overview
       role_counts = base_scope.group(:role_id).count
       {

@@ -1,6 +1,6 @@
 <%# One ticket row in the dashboard list, reused both for the top-level
     table body (teams/ticket_rows) and for children fetched on demand when
-    the expand arrow is clicked (TeamTicketsController#children). Indent
+    the expand arrow is clicked (Teams::TicketsController#children). Indent
     level comes straight from the ticket's own persisted `depth` column
     (0 for top-level tickets, parent depth + 1 for each level below).
     locals:

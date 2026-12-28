@@ -15,11 +15,11 @@ require_relative '../../app/helpers/cicd_helper'
 class CicdUiRenderingTest < CicdUiTestCase
   ROUTES = ActionDispatch::Routing::RouteSet.new
   ROUTES.draw do
-    get '/:namespace/settings/cicd', to: 'team_cicd#index', as: :team_cicd
-    get '/:namespace/settings/cicd/integrations/new', to: 'team_cicd#new', as: :team_cicd_new
-    post '/:namespace/settings/cicd/integrations', to: 'team_cicd#create', as: :team_cicd_create
-    get '/:namespace/settings/cicd/integrations/:id/edit', to: 'team_cicd#edit', as: :team_cicd_edit
-    patch '/:namespace/settings/cicd/integrations/:id', to: 'team_cicd#update', as: :team_cicd_update
+    get '/:namespace/settings/cicd', to: 'teams/cicd#index', as: :team_cicd
+    get '/:namespace/settings/cicd/integrations/new', to: 'teams/cicd#new', as: :team_cicd_new
+    post '/:namespace/settings/cicd/integrations', to: 'teams/cicd#create', as: :team_cicd_create
+    get '/:namespace/settings/cicd/integrations/:id/edit', to: 'teams/cicd#edit', as: :team_cicd_edit
+    patch '/:namespace/settings/cicd/integrations/:id', to: 'teams/cicd#update', as: :team_cicd_update
     get '/:namespace/:repo_path/settings/cicd', to: 'repo_cicd_settings#index', as: :repo_settings_cicd
     get '/:namespace/:repo_path/settings/cicd/bindings/new', to: 'repo_cicd_settings#new', as: :repo_settings_cicd_new_binding
     post '/:namespace/:repo_path/settings/cicd/bindings', to: 'repo_cicd_settings#create', as: :repo_settings_cicd_bindings
@@ -39,7 +39,7 @@ class CicdUiRenderingTest < CicdUiTestCase
 
   def render_view(template, **assigns)
     view = View.with_view_paths(File.expand_path('../../app/views', __dir__), assigns)
-    view.lookup_context.prefixes = [ template.split('/').first ]
+    view.lookup_context.prefixes = [ File.dirname(template) ]
     if template.include?('/_')
       view.render(partial: template.sub('/_', '/'), locals: assigns)
     else
@@ -50,7 +50,7 @@ class CicdUiRenderingTest < CicdUiTestCase
   def test_configuration_form_never_echoes_secret_or_ciphertext
     @integration.signing_secret = 'fixture-private-token'
     @integration.save!
-    html = render_view('team_cicd/new', team: @team, integration: @integration)
+    html = render_view('teams/cicd/new', team: @team, integration: @integration)
     # One JSON editor holds the connection settings; secrets render blank in it
     assert_includes html, 'integration[configuration_json]'
     assert_includes html, '&quot;signing_secret&quot;: &quot;&quot;'
@@ -116,11 +116,11 @@ class CicdUiRenderingTest < CicdUiTestCase
   def test_both_locales_render_configuration_and_empty_results
     [ :en, :'zh-CN' ].each do |locale|
       I18n.with_locale(locale) do
-        html = render_view('team_cicd/index', team: @team, integrations: [], binding_counts: {})
+        html = render_view('teams/cicd/index', team: @team, integrations: [], binding_counts: {})
         refute_includes html, 'translation_missing'
         assert_includes html, I18n.t('cicd.no_integrations')
         Cicd::Integration::PROVIDERS.each { |provider| assert_includes html, I18n.t("cicd.providers.#{provider}") }
-        form = render_view('team_cicd/new', team: @team, integration: Cicd::Integration.new(provider: 'webhook', enabled: true))
+        form = render_view('teams/cicd/new', team: @team, integration: Cicd::Integration.new(provider: 'webhook', enabled: true))
         refute_includes form, 'translation_missing'
         assert_includes form, 'integration[provider]'
       end

@@ -1,0 +1,83 @@
+<%# Permission checkbox matrix for a team role: the repository role dropdown,
+    then the team content bits ("related to me" / "all team data" per action)
+    and team management.
+    locals:
+      role     - TeamRole whose bits drive the checked state
+      readonly - true renders every checkbox disabled (system roles)
+%>
+<% rules    = TeamRoleRule::RULES %>
+<% checkbox = 'w-4 h-4 rounded border-gray-300 text-(--color-primary) focus:ring-blue-500 disabled:opacity-60' %>
+
+<%= render 'teams/roles/repo_level_field', role:, readonly: %>
+
+<section class="space-y-3">
+  <div>
+    <h3 class="section-title"><%= t('teams.settings.roles.content_section') %></h3>
+    <p class="form-hint"><%= t('teams.settings.roles.content_section_hint') %></p>
+  </div>
+
+  <%# Labels come from the resource's locale key (the knowledge base is the
+      `kb` resource, labelled under `knowledge_base`, see TeamRoleRule.label_key) %>
+  <% rules[:general_function][:resources].each do |resource, types| %>
+    <% label = TeamRoleRule.label_key(resource) %>
+    <div class="border border-gray-200 rounded-lg overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="list-header text-gray-600">
+          <tr>
+            <th class="px-4 py-2 text-left font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{label}") %></th>
+            <th class="px-4 py-2 text-center font-medium w-40"><%= t('teams.settings.roles.scope_local') %></th>
+            <th class="px-4 py-2 text-center font-medium w-40"><%= t('teams.settings.roles.scope_global') %></th>
+          </tr>
+        </thead>
+        <tbody class="list-dividers">
+          <% types[:general][:rules].each do |action, local_rule| %>
+            <% global_rule = types[:global][:rules][action] %>
+            <tr>
+              <td class="px-4 py-2 text-gray-700 break-words"><%= t("teams.settings.roles.actions.#{label}.#{action}") %></td>
+              <td class="px-4 py-2 text-center">
+                <%= check_box_tag "permissions[general][#{resource}][]", action, role.validate(resource, local_rule[:value]),
+                      id: nil, disabled: readonly, class: checkbox,
+                      aria: { label: "#{t("teams.settings.roles.actions.#{label}.#{action}")} · #{t('teams.settings.roles.scope_local')}" } %>
+              </td>
+              <td class="px-4 py-2 text-center">
+                <% if global_rule %>
+                  <%= check_box_tag "permissions[global][#{resource}][]", action, role.validate(resource, global_rule[:value]),
+                        id: nil, disabled: readonly, class: checkbox,
+                        aria: { label: "#{t("teams.settings.roles.actions.#{label}.#{action}")} · #{t('teams.settings.roles.scope_global')}" } %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>
+
+<section class="space-y-3">
+  <div>
+    <h3 class="section-title"><%= t('teams.settings.roles.admin_section') %></h3>
+    <p class="form-hint"><%= t('teams.settings.roles.admin_section_hint') %></p>
+  </div>
+
+  <% admin_groups = { member: [ [ :resident, rules[:resident_function][:resources][:member][:rules] ],
+                                [ :admin,    rules[:admin_function][:resources][:member][:rules] ] ],
+                      team_setting: [ [ :admin, rules[:admin_function][:resources][:team_setting][:rules] ] ] } %>
+  <% admin_groups.each do |resource, sections| %>
+    <% label = TeamRoleRule.label_key(resource) %>
+    <div class="border border-gray-200 rounded-lg overflow-hidden">
+      <div class="list-header px-4 py-2 text-sm font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{label}") %></div>
+      <div class="list-dividers">
+        <% sections.each do |section, section_rules| %>
+          <% section_rules.each do |action, rule| %>
+            <label class="flex items-start gap-3 px-4 py-2 text-sm text-gray-700 <%= readonly ? '' : 'cursor-pointer' %>">
+              <%= check_box_tag "permissions[#{section}][#{resource}][]", action, role.validate(resource, rule[:value]),
+                    id: nil, disabled: readonly, class: "#{checkbox} mt-0.5 flex-shrink-0" %>
+              <span class="min-w-0 flex-1 break-words"><%= t("teams.settings.roles.actions.#{label}.#{action}") %></span>
+            </label>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</section>

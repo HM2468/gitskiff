@@ -1,0 +1,21 @@
+<%# Flat entry list for recently_updated / my_docs / recycle_bin subs.
+    Locals: entries, sub, team_path, draft_entry_ids, recycle_counts (recycle
+    bin: recycled descendants per folder id). Rows come from the flat_row
+    partial — the recycle bin's folder expand (children?deleted=1) answers
+    with the same partial. %>
+<div class="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-700">
+  <%= t("teams.flyout_menu.knowledge_base.#{sub}") %>
+</div>
+<%# The rows are the shared file-tree rows (modules/file_tree.css) %>
+<div class="file-tree">
+  <% if entries.any? %>
+    <%= render partial: 'teams/knowledge_bases/flat_row', collection: entries, as: :entry,
+          locals: { sub:,
+                    draft_entry_ids: local_assigns[:draft_entry_ids] || [],
+                    recycle_counts:  local_assigns[:recycle_counts] || {} } %>
+  <% else %>
+    <%= render 'shared/empty_state',
+          icon: (sub == 'recycle_bin' ? :recycle_bin : :kb_doc),
+          title: t("knowledge_base.flat.empty_#{sub}") %>
+  <% end %>
+</div>

@@ -1,0 +1,187 @@
+<% content_for :title, "#{@team.name} · #{@sprint.title}" %>
+<% content_for :sidebar_tab, 'sprints' %>
+<% team_path = @team.complete_path.presence || @team.path %>
+<%# Phase-based stats with the same definitions as the list-page sprint
+    cards (segmented progress bar, per-phase counts) %>
+<% stats       = sprint_phase_stats(@phase_counts)
+   total       = stats[:total]
+   percent     = stats[:percent]
+   duration    = (@sprint.end_date - @sprint.start_date).to_i + 1 if @sprint.start_date && @sprint.end_date
+   segments    = stats[:segments]
+   # Completed sprint data is frozen — no inline editing then
+   editable    = @can_update && !@sprint.completed? %>
+<%# Detail page: flat header with every action visible (no list-card
+    box, no action menu), slim progress strip, then the tickets table.
+    Title, description and plan dates are edited in place — the title via
+    the shared ticket-edit controller, the rest via sprint-edit — there is
+    no standalone edit page. %>
+<main class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8 <%= 'pb-20' if @tickets.total_pages > 1 %>"
+      <% if editable %>data-controller="sprint-edit" data-sprint-edit-url-value="<%= team_sprint_update_path(team_path, @sprint) %>" data-sprint-edit-failed-message-value="<%= t('common.errors.sprint_edit_failed') %>"<% end %>>
+  <header class="mb-6">
+    <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+      <%# flex-1: the column takes the room the actions leave, so the inline
+          title editor's w-full input spans it instead of the input's own
+          intrinsic (about 20-character) width %>
+      <div class="min-w-0 flex-1">
+        <div <% if editable %>data-controller="ticket-edit" data-ticket-edit-save-failed-message-value="<%= t('common.errors.save_changes_failed') %>"
+              data-ticket-edit-url-value="<%= team_sprint_update_path(team_path, @sprint) %>"
+              data-ticket-edit-param-value="sprint" data-ticket-edit-method-value="patch"<% end %>>
+          <%= render 'shared/document_title', title: @sprint.title, editable: editable, input_name: 'sprint[title]',
+                placeholder: t('sprints.placeholders.title'), suffix: sprint_status_badge(@sprint) %>
+        </div>
+        <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+          <% if editable %>
+            <%# Each plan date is its own slot: the calendar icon is the
+                picker trigger and the only hover surface (tooltip +
+                highlight); the date text is display-only, one size up
+                from the rest of the meta row %>
+            <span class="inline-flex items-center gap-1">
+              <% [ [ :start_date, @sprint.start_date ], [ :end_date, @sprint.end_date ] ].each_with_index do |(field, date), index| %>
+                <% if index > 0 %><span class="text-gray-400">–</span><% end %>
+                <%# Mirrored slots: the start icon leads its date, the end
+                    icon trails it, so the pair reads symmetric around
+                    the dash. Both tooltips anchor right (--right): the
+                    start icon hugs the content edge — a centered tip
+                    there would extend past the scroll container and
+                    hide behind the flyout menu — and the end icon matches
+                    for consistency %>
+                <% icon_first = index.zero? %>
+                <% trigger_button = capture do %>
+                  <button type="button"
+                          class="btn-icon btn-icon-md btn-icon-ghost tooltip-wrap"
+                          data-datepicker-target="trigger"
+                          aria-label="<%= t("sprints.fields.#{field}") %>">
+                    <%= remix_icon(:calendar) %>
+                    <span class="tooltip-tip tooltip-tip--right"><%= t('sprints.date_edit_hint') %></span>
+                  </button>
+                <% end %>
+                <span data-controller="datepicker"
+                      data-datepicker-mode-value="single"
+                      data-datepicker-alt-format-value="<%= t('date.formats.flatpickr') %>"
+                      data-datepicker-max-date-value="2099-12-31"
+                      data-action="datepicker:date-change->sprint-edit#dateChanged"
+                      class="inline-flex items-center gap-1.5">
+                  <%= trigger_button if icon_first %>
+                  <span data-datepicker-target="display"
+                        data-placeholder="<%= t("sprints.fields.#{field}") %>"
+                        class="whitespace-nowrap text-sm font-medium <%= date ? 'text-gray-700' : 'font-normal text-gray-400' %>"><%= date ? l(date) : t("sprints.fields.#{field}") %></span>
+                  <%= trigger_button unless icon_first %>
+                  <input type="text" name="sprint[<%= field %>]" value="<%= date&.iso8601 %>"
+                         data-datepicker-target="input" class="sr-only" readonly>
+                </span>
+              <% end %>
+            </span>
+          <% elsif sprint_date_range(@sprint).present? %>
+            <span class="inline-flex items-center gap-1"><%= remix_icon(:calendar) %><%= sprint_date_range(@sprint) %></span>
+          <% end %>
+          <% if duration %>
+            <span><%= t('sprints.card.duration', count: duration) %></span>
+          <% end %>
+          <%= sprint_remaining_tag(@sprint) %>
+        </div>
+      </div>
+
+      <%# Every lifecycle action visible at once — the page's subject is
+          this sprint, so nothing hides behind a menu %>
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <% if @can_update && @sprint.planned? %>
+          <%= button_to start_team_sprint_path(team_path, @sprint), method: :post,
+                class: 'btn btn-primary',
+                form: { data: { turbo_confirm: t('sprints.start_confirm_html', title: @sprint.title) } } do %>
+            <%= remix_icon(:sprint_start, extra_class: 'mr-1') %><span><%= t('sprints.actions.start') %></span>
+          <% end %>
+        <% end %>
+        <% if @can_update && @sprint.active? %>
+          <%= link_to t('sprints.planning.title'), team_sprints_planning_path(team_path, sprint_id: @sprint.id),
+                class: 'btn btn-secondary' %>
+          <div data-controller="modal">
+            <button type="button" class="btn btn-secondary" data-action="click->modal#open">
+              <%= t('sprints.actions.complete') %>
+            </button>
+            <%= render 'teams/sprints/complete_dialog', sprint: @sprint, team_path: team_path,
+                       planned_sprints: @planned_sprints %>
+          </div>
+        <% end %>
+        <% if @can_update && @sprint.completed? %>
+          <%= button_to reopen_team_sprint_path(team_path, @sprint), method: :post,
+                class: 'btn btn-secondary',
+                form: { data: { turbo_confirm: t('sprints.reopen_confirm_html', title: @sprint.title) } } do %>
+            <%= t('sprints.actions.reopen') %>
+          <% end %>
+        <% end %>
+        <% if @can_destroy %>
+          <%= button_to delete_team_sprint_path(team_path, @sprint), method: :delete,
+                class: 'btn btn-danger-outline',
+                form: { data: { turbo_confirm: t('sprints.delete_confirm_html', title: @sprint.title) } } do %>
+            <%= t('common.delete') %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <%# The description is the sprint's goal: a labelled block under the
+        title, like the progress label below — never a bare paragraph %>
+    <% if editable %>
+      <%# Inline goal editor (sprint-edit controller): the shared edit pencil
+          enters edit mode; the text itself is not clickable. -my-1 lifts the
+          md icon button so its glyph centres on the first text line of the
+          items-start row %>
+      <div data-sprint-edit-target="descriptionView" class="mt-4 max-w-3xl">
+        <div class="text-xs font-medium text-gray-500"><%= t('sprints.fields.description') %></div>
+        <div class="mt-1 flex items-start gap-1.5">
+          <p class="min-w-0 flex-1 whitespace-pre-wrap text-sm <%= @sprint.description.blank? ? 'text-gray-400' : 'text-gray-600' %>"><%= @sprint.description.presence || t('sprints.no_description') %></p>
+          <%= render 'shared/edit_btn',
+                tooltip: t('common.edit_description'),
+                extra_class: 'flex-shrink-0 -my-1',
+                data: { action: 'sprint-edit#editDescription' } %>
+        </div>
+      </div>
+      <div data-sprint-edit-target="descriptionEdit" class="mt-4 hidden max-w-3xl">
+        <div class="text-xs font-medium text-gray-500"><%= t('sprints.fields.description') %></div>
+        <textarea rows="4" name="sprint[description]" class="form-input form-input-borderless mt-1 w-full"
+                  placeholder="<%= t('sprints.placeholders.description') %>"
+                  aria-label="<%= t('sprints.fields.description') %>"
+                  data-original-value="<%= @sprint.description %>"><%= @sprint.description %></textarea>
+        <div class="mt-2 flex items-center gap-2">
+          <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :button,
+                data: { action: 'sprint-edit#saveDescription' } %>
+          <%= ui_button t('common.cancel'), variant: :secondary, size: :sm, type: :button,
+                data: { action: 'sprint-edit#cancelDescription' } %>
+        </div>
+      </div>
+    <% elsif @sprint.description.present? %>
+      <div class="mt-4 max-w-3xl">
+        <div class="text-xs font-medium text-gray-500"><%= t('sprints.fields.description') %></div>
+        <p class="mt-1 whitespace-pre-wrap text-sm text-gray-600"><%= @sprint.description %></p>
+      </div>
+    <% end %>
+  </header>
+
+  <%# Slim progress strip: segmented bar + per-phase counts in one row,
+      replacing the list card's tile grid %>
+  <section class="glass-card mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg px-5 py-4">
+    <div class="flex min-w-56 flex-1 items-center gap-3">
+      <div class="flex h-2 flex-1 overflow-hidden rounded-full bg-gray-100">
+        <% segments.each do |count, phase| %>
+          <% next if count.zero? %>
+          <span class="h-full phase-fill phase-<%= phase %>" style="width: <%= count * 100.0 / total %>%"></span>
+        <% end %>
+      </div>
+      <span class="text-sm font-semibold text-gray-900"><%= percent %>%</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+      <span><span class="text-sm font-semibold text-gray-900"><%= total %></span> <%= t('sprints.card.total') %></span>
+      <% stats[:legend].each do |phase, value| %>
+        <span class="inline-flex items-center gap-1"><span class="text-sm font-semibold text-gray-900"><%= value %></span> <%= ticket_phase_tag(phase) %></span>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="overflow-hidden rounded-lg border border-(--app-panel-border) list-surface">
+    <div class="border-b border-gray-200 px-5 py-3 text-sm font-semibold text-gray-900"><%= t('sprints.fields.tickets') %></div>
+    <% if @tickets.any? %>
+      <div class="overflow-x-auto"><table class="w-full min-w-[900px] table-fixed text-sm"><colgroup><col class="w-36"><col><col class="w-44"><col class="w-44"><col class="w-24"><col class="w-20"></colgroup><thead class="list-header text-xs font-semibold text-gray-500"><tr><th class="pl-5 pr-3 py-3 text-left"><%= t('teams.dashboard.tickets.ident') %></th><th class="px-3 py-3 text-left"><%= t('teams.dashboard.tickets.subject') %></th><th class="pl-5 pr-3 py-3 text-left"><%= t('teams.dashboard.tickets.priority') %></th><th class="pl-5 pr-3 py-3 text-left"><%= t('teams.dashboard.tickets.state') %></th><th class="px-3 py-3 text-center"><%= t('teams.dashboard.tickets.assignee') %></th><th class="px-3 py-3 text-center"><%= t('teams.dashboard.tickets.actions') %></th></tr></thead><tbody class="list-dividers"><%= render 'teams/ticket_rows', tickets: @tickets, tree: false %></tbody></table></div>
+    <% else %><%= render 'shared/empty_state', icon: :ticket, title: t('sprints.no_tickets') %><% end %>
+  </section>
+  <%= render 'shared/pagination', collection: @tickets %>
+</main>

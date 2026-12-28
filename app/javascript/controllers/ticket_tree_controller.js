@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Expand/collapse sub-tickets in the dashboard ticket list. The list itself
 // only ever renders top-level tickets (parent_id 0); clicking a row's arrow
-// lazy-loads its direct children via TeamTicketsController#children and
+// lazy-loads its direct children via Teams::TicketsController#children and
 // inserts them as sibling <tr> rows right after the parent, indented one
 // level deeper. Rows fetched once are cached in the DOM (just hidden on
 // collapse) so re-expanding doesn't re-fetch.

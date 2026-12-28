@@ -140,7 +140,7 @@ module Gitskiff
     # Label
 
     LABEL_NAME  = /\A[-a-zA-Z0-9\/\\_.#{UNICODE_NAME_CHARS}‐-‟　-〟＀-￯]{2,20}\z/
-    # A label color as stored: the bare 6-digit hex (TeamLabelsController strips the "#")
+    # A label color as stored: the bare 6-digit hex (Teams::LabelsController strips the "#")
     LABEL_COLOR = /\A[0-9a-fA-F]{6}\z/
 
     # Miscellaneous

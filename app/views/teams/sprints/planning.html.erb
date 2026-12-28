@@ -1,0 +1,73 @@
+<% content_for :title, "#{@team.name} · #{t('sprints.planning.title')}" %>
+<% content_for :sidebar_tab, 'sprints' %>
+<% team_path = @team.complete_path.presence || @team.path %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6"
+      data-controller="sprint-planning"
+      data-sprint-planning-move-failed-message-value="<%= t('common.errors.move_tickets_failed') %>"
+      data-sprint-planning-move-url-value="<%= move_tickets_team_sprints_path(team_path) %>"
+      data-sprint-planning-can-move-value="<%= @can_move %>">
+  <%# Both panes stretch to the bottom of the viewport regardless of row
+      count, so drops always have a large, easy-to-hit target area.
+      (100vh minus topbar + main padding + this page's own chrome) %>
+  <div class="grid gap-6 lg:grid-cols-2 lg:min-h-[calc(100vh-7.5rem)] items-stretch">
+    <%# --- LEFT: backlog --- %>
+    <section class="flex min-w-0 flex-col">
+      <div class="mb-4 flex items-center gap-4">
+        <h2 class="flex-shrink-0 page-title"><%= t('sprints.planning.backlog_title') %></h2>
+        <%= render 'shared/info_banner', message: t('sprints.planning.drag_hint_backlog'), compact: true %>
+      </div>
+      <%= turbo_frame_tag 'planning_backlog', class: 'flex flex-1 flex-col' do %>
+        <%= render 'teams/sprints/planning_backlog',
+              tickets: @backlog_tickets, filter_options: @filter_options,
+              team_path: team_path, can_move: @can_move %>
+      <% end %>
+    </section>
+
+    <%# --- RIGHT: sprints --- %>
+    <section class="flex min-w-0 flex-col">
+      <div class="mb-4 flex items-center gap-4">
+        <h2 class="flex-shrink-0 page-title"><%= t('sprints.planning.sprints_title') %></h2>
+        <%= render 'shared/info_banner', message: t('sprints.planning.drag_hint_sprints'), compact: true %>
+      </div>
+      <%# One sprint at a time: the selector (with an in-panel search) plus a
+          status dropdown share a single row, mirroring the backlog pane.
+          Picking an option shows only that sprint block; all blocks stay in
+          the DOM so switching keeps drag instances. The filter row renders
+          even with zero sprints so the two panes stay visually aligned. %>
+      <div class="flex min-w-0 flex-1 flex-col rounded-lg border border-(--app-panel-border) list-surface">
+        <div class="list-header flex flex-wrap items-center gap-2 rounded-t-lg border-b border-(--app-panel-border) px-5 py-3">
+          <%= render 'shared/sprints_select_list',
+                sprints: @sprints, selected_sprint: @selected_sprint,
+                borderless: true, trigger_extra_class: 'glass-card',
+                wrapper_class: 'min-w-40 flex-1',
+                wrapper_data: { sprint_planning_target: 'sprintSelect',
+                                action: 'sprints-select:change->sprint-planning#showSprint' } %>
+          <div class="w-36 flex-shrink-0">
+            <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'sprint_status', filter_title: t('cicd.status'),
+                  options: [[t('sprints.planning.all_statuses'), ''],
+                            [t('sprints.statuses.active'), 'active'],
+                            [t('sprints.statuses.planned'), 'planned']],
+                  selected: '',
+                  input_data: { action: 'change->sprint-planning#filterSprintStatus' } %>
+          </div>
+        </div>
+
+        <% if @sprints.any? %>
+          <div class="flex flex-1 flex-col">
+            <% @sprints.each do |sprint| %>
+              <%= render 'teams/sprints/planning_sprint_group', sprint: sprint, team_path: team_path,
+                    can_move: @can_move, hidden: sprint.id != @selected_sprint&.id %>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="flex flex-1 flex-col justify-center overflow-hidden rounded-b-lg bg-(--input-bg)">
+            <%= render 'shared/empty_state', icon_asset: 'icons/sprint-agile.svg',
+                  title: t('sprints.planning.no_sprints'),
+                  description: t('sprints.planning.no_sprints_hint') %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  </div>
+</main>

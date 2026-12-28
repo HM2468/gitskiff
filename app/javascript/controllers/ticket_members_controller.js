@@ -120,7 +120,7 @@ export default class extends Controller {
   }
 
   // Renders each selected collaborator as an avatar with a hover tooltip
-  // (name), mirroring the server-rendered markup in team_tickets/show —
+  // (name), mirroring the server-rendered markup in teams/tickets/show —
   // reuses the avatar already drawn inside the dropdown item instead of
   // re-fetching it.
   _renderCollaboratorLabel(selectedItems) {

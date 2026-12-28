@@ -35,7 +35,7 @@
 
   /*  Phase column: one of the four columns a board splits its tickets into
       — not_started / progressing / resolved / rejected — on the sprint board
-      (team_home/_sprint_board) and the ticket states page
+      (teams/home/_sprint_board) and the ticket states page
       (ticket_states/_state_chips). The page provides the grid around the
       columns and the cards inside the list; these classes are the column:
       .phase-column        the framed surface, in the input color so it
@@ -240,7 +240,7 @@
     border-color: currentColor;
   }
 
-  /*  Knowledge-base welcome panel (team_knowledge_bases/index): one
+  /*  Knowledge-base welcome panel (teams/knowledge_bases/index): one
       choreographed entrance — the panel's blocks rise in a short stagger —
       plus a quiet hover lift on the feature cards. The entrance is skipped
       entirely for prefers-reduced-motion users. */

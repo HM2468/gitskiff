@@ -1,0 +1,130 @@
+<%# One card in the sprint grid. The whole card is clickable (stretched
+    link on the title); the description's hover layer sits at z-10 above
+    it, and interactive controls (menu, Start) in z-20 layers above that.
+    Locals: sprint, team_path, phases ({ phase => ticket count }), planned_sprints, can_update, can_destroy %>
+<% stats       = sprint_phase_stats(phases)
+   total       = stats[:total]
+   percent     = stats[:percent]
+   duration    = (sprint.end_date - sprint.start_date).to_i + 1 if sprint.start_date && sprint.end_date
+   segments    = stats[:segments]
+   show_start  = can_update && sprint.planned? %>
+
+<article class="relative flex flex-col rounded-xl border list-surface transition-shadow hover:shadow-md <%= sprint.active? ? 'border-sky-200 ring-1 ring-sky-100' : 'border-(--app-panel-border)' %>">
+  <div class="flex-1 p-5">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <%# after:inset-0 stretches this link over the whole card %>
+          <%= link_to sprint.title, team_sprint_path(team_path, sprint),
+                class: "truncate section-title hover:text-(--color-primary) after:absolute after:inset-0 after:content-['']" %>
+          <%= sprint_status_badge(sprint) %>
+        </div>
+        <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+          <% if sprint_date_range(sprint).present? %>
+            <span class="inline-flex items-center gap-1"><%= remix_icon(:calendar) %><%= sprint_date_range(sprint) %></span>
+          <% end %>
+          <% if duration %>
+            <span><%= t('sprints.card.duration', count: duration) %></span>
+          <% end %>
+          <%= sprint_remaining_tag(sprint) %>
+        </div>
+      </div>
+
+      <%# No menu on planned cards for updaters: their only action (Start)
+          lives in the footer, and the edit page is gone (inline on show) %>
+      <% if can_destroy || (can_update && !sprint.planned?) %>
+        <% trigger = capture do %>
+          <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->dropdown#toggle">
+            <%= remix_icon(:more) %>
+          </button>
+        <% end %>
+        <% after = capture do %>
+          <% if can_update && sprint.active? %>
+            <%= render 'teams/sprints/complete_dialog', sprint: sprint, team_path: team_path,
+                       planned_sprints: planned_sprints %>
+          <% end %>
+        <% end %>
+        <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
+              after: after,
+              wrapper_class: 'relative z-20 flex-shrink-0',
+              controllers: 'modal',
+              menu_class: 'right-0 w-44' } do %>
+          <% if can_update && sprint.active? %>
+            <%= link_to t('sprints.planning.title'), team_sprints_planning_path(team_path, sprint_id: sprint.id), class: 'dropdown-item' %>
+            <%# toggle closes the dropdown before the modal opens %>
+            <button type="button" class="dropdown-item w-full text-left"
+                  data-action="click->dropdown#toggle click->modal#open">
+              <%= t('sprints.actions.complete') %>
+            </button>
+          <% end %>
+          <% if can_update && sprint.completed? %>
+            <%= button_to reopen_team_sprint_path(team_path, sprint), method: :post,
+                    class: 'dropdown-item w-full text-left',
+                    form: { data: { turbo_confirm: t('sprints.reopen_confirm_html', title: sprint.title) } } do %>
+              <%= t('sprints.actions.reopen') %>
+            <% end %>
+          <% end %>
+          <% if can_destroy %>
+            <%= button_to delete_team_sprint_path(team_path, sprint), method: :delete,
+                    class: 'dropdown-item w-full text-left text-red-600',
+                    form: { data: { turbo_confirm: t('sprints.delete_confirm_html', title: sprint.title) } } do %>
+              <%= t('common.delete') %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if sprint.description.present? %>
+      <%# The sprint goal, under its label. Long-text tooltip
+          (`.tooltip-card`, modules/tooltips.css). The title's stretched
+          ::after covers the card and hit-testing only hovers the ::after's
+          DOM ancestors, so this block needs its own layer above it (z-10;
+          the action layers are z-20). Its own stretched link keeps the
+          click-through, and truncated_tooltip opens the card only when the
+          clamp actually cuts text. %>
+      <div class="tooltip-wrap tooltip-suppressed relative z-10 mt-3" data-controller="truncated-tooltip">
+        <p class="text-xs font-medium text-gray-500"><%= t('sprints.fields.description') %></p>
+        <p class="mt-1 line-clamp-2 text-sm text-gray-600" data-truncated-tooltip-target="text"><%= sprint.description %></p>
+        <%= link_to '', team_sprint_path(team_path, sprint), class: 'absolute inset-0', tabindex: -1, 'aria-hidden': 'true' %>
+        <div class="tooltip-card" role="tooltip"><%= sprint.description %></div>
+      </div>
+    <% end %>
+
+    <div class="mt-4">
+      <div class="mb-1.5 flex items-baseline justify-between">
+        <span class="text-xs font-medium text-gray-500"><%= t('sprints.fields.progress') %></span>
+        <span class="text-sm font-semibold text-gray-900"><%= percent %>%</span>
+      </div>
+      <div class="flex h-2 w-full overflow-hidden rounded-full bg-gray-100">
+        <% segments.each do |count, phase| %>
+          <% next if count.zero? %>
+          <span class="h-full phase-fill phase-<%= phase %>" style="width: <%= count * 100.0 / total %>%"></span>
+        <% end %>
+      </div>
+    </div>
+
+    <dl class="mt-4 grid grid-cols-4 gap-2 text-center">
+      <div class="glass-card rounded-lg px-2 py-2">
+        <dd class="text-lg font-semibold text-gray-900"><%= total %></dd>
+        <dt class="text-xs text-gray-500"><%= t('sprints.card.total') %></dt>
+      </div>
+      <% stats[:legend].each do |phase, value| %>
+        <div class="glass-card rounded-lg px-2 py-2">
+          <dd class="text-lg font-semibold text-gray-900"><%= value %></dd>
+          <dt class="text-xs text-gray-500"><%= ticket_phase_tag(phase, extra_class: 'justify-center') %></dt>
+        </div>
+      <% end %>
+    </dl>
+  </div>
+
+  <% if show_start %>
+    <div class="relative z-20 flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3">
+      <%= button_to start_team_sprint_path(team_path, sprint), method: :post,
+            class: 'btn btn-primary btn-sm',
+            form: { data: { turbo_confirm: t('sprints.start_confirm_html', title: sprint.title) } } do %>
+        <%= remix_icon(:sprint_start, extra_class: 'mr-1') %><span><%= t('sprints.actions.start') %></span>
+      <% end %>
+    </div>
+  <% end %>
+</article>

@@ -1,7 +1,0 @@
-<% content_for :title, "#{@team.name} · #{t('common.namespace_sidebar.team.members')}" %>
-<% content_for :sidebar_tab, 'members' %>
-
-<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
-  <%= render 'team_members/member_table', team: @team, members: @members, last_active: @last_active,
-             permissions: @permissions, assignable_roles: @assignable_roles %>
-</main>

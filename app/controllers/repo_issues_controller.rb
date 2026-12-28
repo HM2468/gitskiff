@@ -37,7 +37,7 @@ class RepoIssuesController < RepoResourceController
         @selectable_sprints = selectable_sprints
         # The issue type is pinned server-side (create ignores the choice)
         @ticket_type_locked = true
-        render 'team_tickets/new'
+        render 'teams/tickets/new'
       end
       format.json do
         render json: Tickets::FormMetaService.new(issue_team, current_user, service_params(type_name: issue_type&.type_name))
@@ -89,7 +89,7 @@ class RepoIssuesController < RepoResourceController
     @assignable_users = @ticket.can_assignee_users if @can_edit_members
     @selectable_sprints = selectable_sprints
     @linked_pull_requests, @private_pr_count = helpers.linked_pull_requests_for(@ticket, current_user)
-    render 'team_tickets/show'
+    render 'teams/tickets/show'
   end
 
   # PUT /:namespace/:repo_path/issues/:id

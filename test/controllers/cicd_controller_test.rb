@@ -10,6 +10,9 @@ require_relative '../views/cicd_ui_rendering_test'
 require 'action_controller/test_case'
 require_relative '../../app/controllers/concerns/team_scoped'
 
+# The namespaces Zeitwerk would define from the controller directories
+module Teams; end
+
 class ApplicationController < ActionController::Base
   layout false
   include PageSizes
@@ -42,12 +45,12 @@ class RepoResourceController < ApplicationController
   end
 end
 
-require_relative '../../app/controllers/team_cicd_controller'
+require_relative '../../app/controllers/teams/cicd_controller'
 require_relative '../../app/controllers/repo_cicd_settings_controller'
 
 class TeamCicdControllerTest < ActionController::TestCase
   include CicdUiFixtures
-  tests TeamCicdController
+  tests Teams::CicdController
 
   setup do
     setup_cicd_fixtures

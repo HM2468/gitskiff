@@ -303,7 +303,7 @@ Never use `window.prompt()`, `window.alert()`, or `window.confirm()` in JS. They
 
 - **Confirmations**: `shared/second_confirm` partial or `turbo_confirm` (see §6); for JS-driven dynamic content, render a `<dialog>` partial with a message target the controller fills in.
 - **Text input / forms**: render a `<dialog>` partial (modal pattern: `data-controller="modal"` + `dialog#showModal()`, or controller-managed targets) with `.form-input` fields.
-- Dialog markup convention: `rounded-xl border border-gray-200 shadow-xl backdrop:bg-black/40`, backdrop click closes (compare `tags/_new_tag_modal.html.erb`, `team_knowledge_bases/_create_dialog.html.erb`).
+- Dialog markup convention: `rounded-xl border border-gray-200 shadow-xl backdrop:bg-black/40`, backdrop click closes (compare `tags/_new_tag_modal.html.erb`, `teams/knowledge_bases/_create_dialog.html.erb`).
 
 ### 10. Pagination — all sizes come from `PageSizes`, never ad-hoc
 

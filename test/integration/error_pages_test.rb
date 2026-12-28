@@ -73,11 +73,11 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
   private
 
   def with_failing_ticket_list
-    TeamTicketsController.alias_method :__itest_index, :index
-    TeamTicketsController.define_method(:index) { raise 'itest boom' }
+    Teams::TicketsController.alias_method :__itest_index, :index
+    Teams::TicketsController.define_method(:index) { raise 'itest boom' }
     yield
   ensure
-    TeamTicketsController.alias_method :index, :__itest_index
-    TeamTicketsController.remove_method :__itest_index
+    Teams::TicketsController.alias_method :index, :__itest_index
+    Teams::TicketsController.remove_method :__itest_index
   end
 end

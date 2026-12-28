@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Browse the team knowledge base tree: one level at a time, or by name.
-# Same services and visibility as the Web TeamKnowledgeBasesController.
+# Same services and visibility as the Web Teams::KnowledgeBasesController.
 class Api::V2::Teams::KbEntriesController < Api::V2::BaseController
   include Api::V2::TeamScoped
   include Api::V2::KbScoped

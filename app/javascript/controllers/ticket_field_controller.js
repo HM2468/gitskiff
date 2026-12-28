@@ -3,7 +3,7 @@ import { showFlash } from "flash"
 
 // In-place editor for a single custom field on the ticket show page (the
 // "Details" panel). Wraps whatever input the field renders as
-// (team_tickets/_custom_field_edit — text/textarea/number/select/checkbox/
+// (teams/tickets/_custom_field_edit — text/textarea/number/select/checkbox/
 // date picker); any `change` bubbling out of it (native for text/select/
 // checkbox, dispatched by the shared date picker's flatpickr on date pick)
 // triggers an immediate PUT of just this field's value, mirroring the

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Team sprints. Same services and permissions as the Web TeamSprintsController:
+# Team sprints. Same services and permissions as the Web Teams::SprintsController:
 # non-members get 404 (TeamScoped), members without the sprint permission 403.
 # Start / complete / reopen stay Web-only.
 class Api::V2::Teams::SprintsController < Api::V2::BaseController

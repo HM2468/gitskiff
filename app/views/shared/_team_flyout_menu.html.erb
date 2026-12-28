@@ -73,7 +73,7 @@
         <%= render 'shared/flyout_menu_nav', items: items, active_sub: (@sub.presence || params[:sub].presence || 'all' if active) %>
 
       <% when 'members' %>
-        <%= render 'team_members/overview', overview: flyout_menus.member_overview,
+        <%= render 'teams/members/overview', overview: flyout_menus.member_overview,
               list_path: team_home_members_path(team_path), active: active %>
 
       <% when 'settings' %>

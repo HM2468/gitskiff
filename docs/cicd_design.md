@@ -404,7 +404,7 @@ Content-Type: application/json
 
 - Form: name, Provider (Webhook / Jenkins), Base URL, signing secret, optional auth token, enabled switch. Whether to keep the current JSON editor or split into plain fields is decided during implementation (plain fields are more intuitive; the JSON editor is only a convenience).
 - New "Send test" button (S4, `POST cicd/integrations/:id/test`): one ping to the base URL, result in the notice and the log.
-- New "Recent deliveries" list (S4, `team_cicd/_deliveries`, 30 days): direction, event, result, associated run, time, request and result JSON (never a body or token), with redelivery: a ping is sent again; a trigger is sent again only while its run is open (`Cicd::DispatchJob` with `manual`: a failure is only logged, and a scheduled retry skips a run delivered meanwhile).
+- New "Recent deliveries" list (S4, `teams/cicd/_deliveries`, 30 days): direction, event, result, associated run, time, request and result JSON (never a body or token), with redelivery: a ping is sent again; a trigger is sent again only while its run is open (`Cicd::DispatchJob` with `manual`: a failure is only logged, and a scheduled retry skips a run delivered meanwhile).
 
 ### 9.2 Repository settings -> CI/CD jobs (adjusting the existing page)
 
@@ -434,7 +434,7 @@ The "Jenkins job path" field is renamed and its meaning changed to "Trigger path
   - **Not a page morph, as first planned**: the PR page lazy-loads its commits and files tabs (`compare-loader`), keeps Markdown editors and JS-inserted comments, and switches tabs client-side by toggling `hidden`. A page refresh would refetch the whole page (diff stats, conversation) for every viewer on every callback and reset those parts; frame reloads touch only the check markup.
   - **Not `broadcast_refresh_later_to`**: the header also subscribes to the inbox stream, so a refresh action could not be told apart; a dedicated action name keeps the two independent.
   - **Never push partials (`broadcast_replace_later_to`)**: the broadcast is rendered in a background job, which has no request and no current user. The rerun buttons (repository write access) and the merge decision are user-dependent; the frames are rendered per request instead.
-  - The repository runs list and run page (`repo_cicd`) and the integration delivery log (`team_cicd/_deliveries`, stream `[integration, :deliveries]`, broadcast by `Cicd::IntegrationEvent` after commit) use the same action.
+  - The repository runs list and run page (`repo_cicd`) and the integration delivery log (`teams/cicd/_deliveries`, stream `[integration, :deliveries]`, broadcast by `Cicd::IntegrationEvent` after commit) use the same action.
 - **Rerun** (S4): `POST pull/:iid/checks/rerun` (`job_id`, `mode` all / failed / single, `check_key`, `request_id` rendered into each button as a fresh UUID), repository write access (`push_code`) on an open pull request; inside the frame it answers with the reloaded panel and a notice ("triggered again" or "nothing to rerun").
 - **Links and summaries**: `details_url` renders through `Cicd::HttpUrl.link` (http(s) without credentials; a query is allowed, unlike `HttpUrl.safe` for base URLs); `summary` through `markup_s(..., pipeline: :markdown)` inside `.prose`; `detail.reason` through `cicd.reasons.*`.
 - **Commit list, branch list**: show an aggregated status icon on head_sha (optional in the first version, placed in the last slice).
@@ -587,7 +587,7 @@ S0–S6 are implemented: cleanup, configuration, sending, receiving/state machin
 
 | Existing | v8 handling |
 | --- | --- |
-| `TeamCicdController` and the integration form (JSON editor) | Keep the page, change the config fields; add send test and the delivery log |
+| `Teams::CicdController` and the integration form (JSON editor) | Keep the page, change the config fields; add send test and the delivery log |
 | `RepoCicdSettingsController` and the job page (just reworked on 2026-10-29) | Keep the list / create / edit structure; adjust fields per 9.2 and add the check list; keep the "create a replacement job when changing integration" logic |
 | `Cicd::Configuration` (locked save, refuse deactivation when busy) | Keep |
 | The runs list and detail page of `RepoCicdController` | Keep as repository-level history; the detail page changes to show the main run and its child checks. The reports and environments pages, routes and models are already removed by S0 |

@@ -12,8 +12,8 @@ reopens it on those pages — no job moves it on its own and no API exposes
 the transition.
 
 Read this before changing `Sprint`, `app/services/sprints/`,
-`TeamSprintsController`, `app/views/team_sprints/`, `TeamHomeController#sprint_tickets`
-or `app/views/team_home/`. How a ticket joins a
+`Teams::SprintsController`, `app/views/teams/sprints/`, `Teams::HomeController#sprint_tickets`
+or `app/views/teams/home/`. How a ticket joins a
 sprint and how a sprint takes over its tickets' due date is the ticket side
 of the design: [Sprint Association](ticket_system.md#sprint-association).
 
@@ -45,7 +45,7 @@ stateDiagram-v2
 | **reopen** `completed → active` | `POST /:team/sprints/:id/reopen` | `may_reopen?` | `completed_at = nil`, tickets stay where they are | — |
 
 Each transition is one service (`Sprints::StartService`, `CompleteService`,
-`ReopenService`) called from `TeamSprintsController`. On success the
+`ReopenService`) called from `Teams::SprintsController`. On success the
 controller redirects back to the referring page (the Sprints list as the
 fallback) with a flash notice; every failure — no `update_sprint` permission
 (403), unknown sprint (404), wrong state or invalid rollover target (422) —

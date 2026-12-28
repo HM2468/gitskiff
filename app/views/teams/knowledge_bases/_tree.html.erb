@@ -1,0 +1,26 @@
+<%# Tree pane: the search box on top, then the root-level rows. Deeper levels
+    are lazy-loaded as JSON and inserted by kb_tree_controller. The search row
+    and the rows are the shared file tree (modules/file_tree.css) — the
+    repository file tree's classes, with the knowledge base's folder colors.
+    Locals: entries, team_path %>
+<div class="file-tree-search">
+  <%# The shared search box (search-box controller) announces its query to
+      kb-tree#search on the page's root element. %>
+  <%= render 'shared/search_box', name: nil, placeholder: t('knowledge_base.tree.search_placeholder'),
+        class: 'glass-card',
+        input: { data: { kb_tree_target: 'searchInput' } } %>
+</div>
+
+<%# Search results replace the tree while a query is active. %>
+<div class="file-tree hidden" data-kb-tree-target="searchResults"></div>
+
+<div class="file-tree pb-6" data-kb-tree-target="tree">
+  <% parent_ids = @team.kb_entries.without_deleted.where(parent_id: entries.map(&:id)).distinct.pluck(:parent_id).to_set %>
+  <% entries.each do |entry| %>
+    <%= render 'teams/knowledge_bases/tree_node', entry: entry, depth: 0, team_path: team_path,
+          has_children: parent_ids.include?(entry.id) %>
+  <% end %>
+  <% if entries.none? %>
+    <p class="px-3 py-4 text-xs text-gray-400 text-center"><%= t('knowledge_base.tree.empty') %></p>
+  <% end %>
+</div>

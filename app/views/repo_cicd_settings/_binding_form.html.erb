@@ -1,4 +1,4 @@
-<%= render 'team_cicd/errors', record: binding %>
+<%= render 'teams/cicd/errors', record: binding %>
 <% target = binding.persisted? ? repo_settings_cicd_binding_path(params[:namespace], params[:repo_path], binding.id) : repo_settings_cicd_bindings_path(params[:namespace], params[:repo_path]) %>
 <% input_prefix = "binding-#{binding.id || 'new'}" %>
 <% submitted = binding.equal?(@binding) ? (@binding_inputs || {}) : {} %>

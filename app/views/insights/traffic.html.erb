@@ -13,7 +13,7 @@
           value: @kpis[:pushers], hint:, href: nil, glass: true %>
   </div>
 
-  <%= render 'team_home/chart_card',
+  <%= render 'teams/home/chart_card',
         glass: true,
         title: t('repos.insights.access_trend'),
         subtitle: t('repos.insights.access_trend_hint', count: Repos::InsightsService::ACCESS_DAYS),
