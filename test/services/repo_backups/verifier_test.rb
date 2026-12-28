@@ -37,6 +37,12 @@ class RepoBackups::VerifierTest < ActiveSupport::TestCase
       Repo.create!(name: "verifier-#{i}-#{SecureRandom.hex(4)}", path: "verifier-#{i}-#{SecureRandom.hex(4)}",
                    namespace_id: @user.namespace.id, creator_id: @user.id, visibility: 'public')
     end
+    # The sample spans the whole table, which lanes running beside this one
+    # write to: the drill here sees the case's repositories only, and leaves
+    # the others' rows alone
+    active = RepoBackup.method(:active)
+    repo_ids = @repos.map(&:id)
+    stub_singleton_method(RepoBackup, :active) { active.call.where(repo_id: repo_ids) }
     @clients = Hash.new { |clients, repository| clients[repository] = FakeClient.new }
     clients = @clients
     stub_singleton_method(Gitaly::Client::RepositoryService, :new) { |repository| clients[repository] }
@@ -49,6 +55,7 @@ class RepoBackups::VerifierTest < ActiveSupport::TestCase
   end
 
   teardown do
+    restore_singleton_method(RepoBackup, :active)
     restore_singleton_method(EventBus, :publish)
     restore_singleton_method(RepoBackups::Lock, :with)
     restore_singleton_method(Gitaly::Client::RepositoryService, :new)
