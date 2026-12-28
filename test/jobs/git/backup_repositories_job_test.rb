@@ -97,7 +97,7 @@ class Git::BackupRepositoriesJobTest < ActiveSupport::TestCase
     tick(@monday)
 
     assert_equal [ [ pending.id, 'auto', @storage, true ] ], queued_for(plain, pending)
-    assert RepoBackups::Slots.full?(@storage, 1)
+    assert RepoBackups::Slots.full?(@storage, 1, now: @monday)
 
     # Later ticks do not queue a repository that still holds its slot, nor one
     # when the storage is full
