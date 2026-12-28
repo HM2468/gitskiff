@@ -303,7 +303,7 @@ The essentials; every other document is indexed in
 | Hardware requirements                       | [docs/hardware.md](docs/hardware.md)                           |
 | API v2 design and the OpenAPI spec          | [docs/api_design.md](docs/api_design.md)                       |
 | Testing (`bin/test`)                        | [docs/testing.md](docs/testing.md)                             |
-| Coding conventions                          | [CLAUDE.md](CLAUDE.md)                                         |
+| Coding conventions                          | [docs/coding_conventions.md](docs/coding_conventions.md)       |
 | **More documentation** (full index)         | [docs/README.md](docs/README.md)                               |
 
 ---

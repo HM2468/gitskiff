@@ -225,7 +225,7 @@ Checklist for every new or changed v2 endpoint (the sections above explain the m
 - **Scopes**: every action must be declared with `requires_scope 'resource:read|write', only: ...` — undeclared actions are denied to PATs. `write` implies `read`.
 - **Permissions**: token scope AND the owner's Web permissions. Unreadable resources → `404` (never leak existence); readable but not writable → `403`.
 - **Errors**: always `{ error: { code, message, details } }` via `render_error` / `validation_failed` / `not_found` / `forbidden` — never render ad-hoc error JSON. Invalid enum params → `422 validation_failed` (don't silently ignore them).
-- **Lists**: plain JSON array + `Link` / `X-Total-Count` / `X-Total-Pages` headers; `page` / `per_page` clamped by `PageSizes` (CLAUDE.md §10).
+- **Lists**: plain JSON array + `Link` / `X-Total-Count` / `X-Total-Pages` headers; `page` / `per_page` clamped by `PageSizes` (coding_conventions.md §10).
 - **Serializers**: flat in `app/serializers/`, shared by Web and all API versions (no `app/serializers/api/v2/`). Summary vs detail via Alba traits (`with_traits: :detail`); only a breaking change gets a `V3::XxxSerializer` override (resolved by `serializer_for`). Times are ISO 8601 (`Alba.backend = :active_support`, `config/initializers/alba.rb`).
 - Alba 3 auto-detects AR relations/arrays as collections — no `.to_a` needed. Block attributes: `attribute(:x) { |o| o.x }` or `attributes :x` for plain delegation.
 

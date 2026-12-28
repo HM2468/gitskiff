@@ -1,9 +1,9 @@
 # Frontend rules
 
-Binding rules for everything a user sees. [CLAUDE.md](../CLAUDE.md) points here; the section
-numbers are shared with its "Coding Conventions", so a `§N` missing from this file
-(§2 i18n, §4 migrations, §10 pagination, §14 time zones, §17 regular expressions,
-§18 user manual, §22 feature map) is in CLAUDE.md. How the frontend is put together:
+Binding rules for everything a user sees. [CLAUDE.md](../CLAUDE.md) points here. The section
+numbers are shared with [coding_conventions.md](coding_conventions.md): a `§N` missing from this
+file (§2 i18n, §4 migrations, §10 pagination, §14 time zones, §17 regular expressions,
+§18 user manual, §22 feature map) is there. How the frontend is put together:
 [frontend.md](frontend.md).
 
 ---

@@ -14,7 +14,7 @@ module Gitskiff
     # always as a constant named after what it matches, without a _REGEX
     # suffix. A trivial one-off (/\.git\z/, /[\s,]+/) stays inline where it
     # is used; so do patterns matching internal names or third-party message
-    # text, and those of the GitLab-derived Git layer (CLAUDE.md §17).
+    # text, and those of the GitLab-derived Git layer (docs/coding_conventions.md §17).
 
     # Git object ids: a SHA-1 commit id, or a SHA-1 / SHA-256 object id
     SHA1_OID = /\A[0-9a-f]{40}\z/

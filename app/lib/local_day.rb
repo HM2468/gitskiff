@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Calendar-day helpers for a UTC server (CLAUDE.md "Time zones").
+# Calendar-day helpers for a UTC server (docs/coding_conventions.md "Time zones").
 #
 # Instants are UTC; "today", "this week" and per-day groupings depend on the
 # viewer's browser zone (an IANA name): an explicit `timezone` parameter for

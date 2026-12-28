@@ -19,7 +19,7 @@ the standalone Tailwind binary, and JavaScript modules load through importmap.
 The conventions every view must follow — icons, shared components, control
 heights, typography, themes, confirm dialogs, long translations — are the
 numbered rules in [frontend_rules.md](frontend_rules.md); i18n and pagination
-stay in [CLAUDE.md](../CLAUDE.md) "Coding Conventions". This document describes
+stay in [coding_conventions.md](coding_conventions.md). This document describes
 how the frontend is put together; it does not repeat them.
 
 ## Page shell
@@ -326,7 +326,7 @@ always last. Code views and diffs are highlighted by
 ## i18n
 
 Every user-facing string is `t(...)` with keys in both `app.en.yml` and
-`app.zh-CN.yml` (CLAUDE.md §2; the locale files are split per top-level key,
+`app.zh-CN.yml` (coding_conventions.md §2; the locale files are split per top-level key,
 see `config/i18n-tasks.yml`). The locale is a per-user setting
 (`ApplicationController#set_locale`); `locale_controller.js` switches it and
 reloads. JavaScript gets translated text from the server — through values,
