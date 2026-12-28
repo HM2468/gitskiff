@@ -15,6 +15,7 @@
      data-markdown-editor-content-value="<%= h(content.to_s) %>"
      data-markdown-editor-preview-url-value="<%= markdown_preview_path %>"
      data-markdown-editor-upload-url-value="<%= markdown_assets_path %>"
+     data-markdown-editor-upload-failed-message-value="<%= t('markdown_assets.upload_failed') %>"
      <% if local_assigns[:mention_url].present? %>data-markdown-editor-mention-url-value="<%= local_assigns[:mention_url] %>"<% end %>>
 
   <%# Tab bar + toolbar %>

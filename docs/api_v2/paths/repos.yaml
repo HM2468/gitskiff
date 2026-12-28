@@ -485,8 +485,8 @@
     tags:
     - Repositories
     summary: Upload a Markdown attachment
-    description: Uploads an image or video (png, jpg, jpeg, gif, webp, svg, mp4, mov,
-      webm; max 25 MB) and returns a public URL to embed in Markdown. Requires push
+    description: Uploads an image or video (png, jpg, jpeg, gif, webp, svg, mp4, m4v,
+      ogv, webm, mpg, mpeg; max 25 MB) and returns a public URL to embed in Markdown. Requires push
       permission.
     x-required-scope: repo:write
     parameters:

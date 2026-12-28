@@ -8,10 +8,10 @@
 module ObjectStorage
   extend self
 
-  # Uploads `file` (anything responding to #read/#original_filename/
-  # #content_type, e.g. an ActionDispatch::Http::UploadedFile) to the given
-  # bucket and returns { url:, key: } or nil on failure.
-  def upload(file, bucket:)
+  # Uploads `file` (anything responding to #read/#original_filename, e.g. an
+  # ActionDispatch::Http::UploadedFile) to the given bucket, stored as
+  # `content_type`, and returns { url:, key: } or nil on failure.
+  def upload(file, bucket:, content_type:)
     bucket_name = Gitskiff.config.minio.buckets[bucket.to_s]
     return nil if bucket_name.blank?
 
@@ -22,7 +22,7 @@ module ObjectStorage
       file.original_filename,
       bucket:       bucket_name,
       body:         file.read,
-      content_type: file.content_type
+      content_type:
     )
     return nil if result.blank?
 

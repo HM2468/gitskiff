@@ -100,6 +100,42 @@ class MarkdownUploadsIntegrationTest < IntegrationTests::TestCase
     assert_response :redirect
   end
 
+  def test_markdown_asset_type_follows_the_extension
+    sign_in alice
+    post '/markdown_assets', params: { file: upload_file('<script></script>', filename: 'itest.png', content_type: 'text/html') }
+    assert_response :created
+    assert_equal 'image/png', Net::HTTP.get_response(URI(response.parsed_body['url']))['content-type']
+  end
+
+  def test_markdown_videos_are_the_ones_the_renderer_plays
+    videos = Upload::MarkdownMediaService::CONTENT_TYPES.select { |_ext, type| type.start_with?('video/') }.keys
+    assert_equal Markdown::Media::EXTENSIONS['video'].map { |ext| ".#{ext}" }.sort, videos.sort
+  end
+
+  # ---- /images --------------------------------------------------------------
+
+  def test_images_serves_uploads_sandboxed
+    sign_in alice
+    post '/markdown_assets', params: { file: upload_file('<svg xmlns="http://www.w3.org/2000/svg"/>', filename: 'itest.svg', content_type: 'image/svg+xml') }
+    path = URI(response.parsed_body['url']).path
+    sign_out :user
+
+    get "/images#{path}"
+    assert_response :success
+    assert_equal 'image/svg+xml', response.media_type
+    assert_equal 'sandbox', response.headers['Content-Security-Policy']
+  end
+
+  def test_images_does_not_serve_other_buckets
+    bucket = Gitskiff.config.minio.buckets['attach']
+    client = MinioClient.new
+    client.ensure_bucket(bucket)
+    key = client.upload('itest-private.txt', bucket:, body: 'private')[:id]
+
+    get "/images/#{bucket}/#{key}"
+    assert_response :not_found
+  end
+
   # ---- attachments ----------------------------------------------------------
 
   def test_release_attachment_upload

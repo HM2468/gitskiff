@@ -296,8 +296,9 @@ the classes above (CLAUDE.md §8, §12).
   list, rule) edit the CodeMirror selection.
 - Pasting or dropping images and videos uploads them to
   `POST /markdown_assets` (25 MB, image and video extensions the renderer can
-  display) and replaces an "Uploading…" placeholder with the returned URL; a
-  failed upload removes the placeholder.
+  display; the stored `Content-Type` follows the extension) and replaces an
+  "Uploading…" placeholder with the returned URL; a failed upload removes the
+  placeholder and shows the reason as a flash.
 
 Used for pull request descriptions, comments and reviews, ticket
 descriptions, releases, team templates and knowledge base docs.

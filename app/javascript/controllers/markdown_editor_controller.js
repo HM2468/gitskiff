@@ -7,13 +7,13 @@ import { tags }         from "@lezer/highlight"
 import { mentionCompletion } from "lib/mention_completion"
 import { MentionPicker }   from "lib/mention_picker"
 import { mentionText }     from "lib/mention_search"
+import { showFlash }       from "flash"
 
-// Kept in sync with MarkdownAssetsController::ALLOWED_EXT — only types the
-// Markdown pipeline can actually render (images as <img>, these video
-// extensions get upgraded to a <video> player by MediaLinkFilter).
+// Kept in sync with Upload::MarkdownMediaService::CONTENT_TYPES — only types
+// the Markdown pipeline can render (images as <img>, videos as a <video> player).
 const UPLOADABLE_MIME_TYPES = [
   "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",
-  "video/mp4", "video/ogg", "video/webm", "video/mpeg",
+  "video/mp4", "video/x-m4v", "video/ogg", "video/webm", "video/mpeg",
 ]
 
 const markdownHighlight = HighlightStyle.define([
@@ -58,7 +58,7 @@ const editorTheme = EditorView.theme({
 export default class extends Controller {
   static targets = ["input", "editorMount", "writeTab", "previewTab", "previewPane"]
   // mentionUrl: the target's mention_candidates endpoint; set only on comment editors
-  static values  = { content: String, previewUrl: String, uploadUrl: String, mentionUrl: String, previewFailedMessage: String }
+  static values  = { content: String, previewUrl: String, uploadUrl: String, mentionUrl: String, previewFailedMessage: String, uploadFailedMessage: String }
 
   connect() {
     this.inputTarget.style.display = "none"
@@ -289,18 +289,16 @@ export default class extends Controller {
   }
 
   async _uploadFile(file) {
-    const placeholder = `![Uploading ${file.name}…]()`
-    const { from } = this._view.state.selection.main
-    this._view.dispatch({
-      changes:   { from, insert: placeholder },
-      selection: { anchor: from + placeholder.length },
-    })
-    const placeholderFrom = from
-    const placeholderTo   = from + placeholder.length
+    // Numbered, so each upload finds its own placeholder again: pasted images
+    // share one name, and the text around them moves while they upload
+    this._uploadSeq = (this._uploadSeq || 0) + 1
+    const placeholder = `![Uploading ${file.name}… #${this._uploadSeq}]()`
+    this._insertAtCursor(placeholder)
 
     const body = new FormData()
     body.append("file", file)
 
+    let failure = this.uploadFailedMessageValue
     try {
       const resp = await fetch(this.uploadUrlValue, {
         method: "POST",
@@ -308,21 +306,25 @@ export default class extends Controller {
         body,
       })
       const data = await resp.json().catch(() => ({}))
-      if (!resp.ok) throw new Error(data.error || "Upload failed")
+      if (!resp.ok || !data.url) {
+        failure = data.error || failure
+        throw new Error(failure)
+      }
 
-      this._replaceRange(placeholderFrom, placeholderTo, `![${file.name}](${data.url})`)
+      this._replaceText(placeholder, `![${file.name}](${data.url})`)
     } catch {
-      this._replaceRange(placeholderFrom, placeholderTo, "")
+      this._replaceText(placeholder, "")
+      showFlash("error", failure)
     }
   }
 
-  // Replaces a specific [from, to) range — used for the upload placeholder,
-  // which may no longer be at the current selection by the time the
-  // upload settles (e.g. multiple files pasted at once).
-  _replaceRange(from, to, text) {
-    const docLength = this._view.state.doc.length
-    if (from > docLength) return // editor content changed unexpectedly; skip rather than throw
-    this._view.dispatch({ changes: { from, to: Math.min(to, docLength), insert: text } })
+  // Replaces the first occurrence of `search`; nothing when it was edited away
+  // or the editor is gone
+  _replaceText(search, text) {
+    if (!this._view) return
+    const from = this._view.state.doc.toString().indexOf(search)
+    if (from === -1) return
+    this._view.dispatch({ changes: { from, to: from + search.length, insert: text } })
   }
 
   // Public: replaces the whole document. Used by ticket-form to prefill the
