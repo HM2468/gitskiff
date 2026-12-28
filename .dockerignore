@@ -63,6 +63,7 @@ docs/
 !docs/api/v*
 README.md
 CLAUDE.md
+AGENTS.md
 
 # Keys / secrets that must never enter an image
 keys/

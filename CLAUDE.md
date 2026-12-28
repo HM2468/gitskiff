@@ -4,7 +4,9 @@ Git hosting platform, independently developed by its author, providing repositor
 
 Ruby 4.0.10, Rails 8.1, Go 1.26 (`golang/`), PostgreSQL 18, Redis + Sidekiq, Hotwire + Tailwind with importmap (no Node). Main branch: `main`.
 
-**This file is an index.** Read the documents for what you are about to change before changing it; their rules bind as if written here.
+**This file is an index.** Read the documents for what you are about to change before changing it, in full; their rules bind as if written here. (`AGENTS.md` is a link to this file.)
+
+In Claude Code this is enforced: `.claude/rules/*.md` loads the hard rules of an area when one of its files is opened, and `.claude/hooks/require_docs.rb` refuses an edit until the documents on the rule's "Read before editing" line have been read. A new area or document is added there as well as to the table below. Files changed by shell commands pass neither, so edit with the file tools.
 
 ## Never
 
@@ -24,6 +26,8 @@ Ruby 4.0.10, Rails 8.1, Go 1.26 (`golang/`), PostgreSQL 18, Redis + Sidekiq, Hot
 |---|---|
 | write or change any code | [docs/coding_rules/general.md](docs/coding_rules/general.md) (`§G1`…) |
 | change anything a user sees (views, CSS, Stimulus, frontend dependencies) | [docs/coding_rules/frontend.md](docs/coding_rules/frontend.md) (`§F1`…) |
+| write or change a control or shared component | [docs/coding_rules/components.md](docs/coding_rules/components.md) (`§F1`) |
+| touch colors, app chrome or themes | [docs/coding_rules/themes.md](docs/coding_rules/themes.md) (`§F9`) |
 | look for where something lives; touch the database | [docs/project_layout.md](docs/project_layout.md) |
 | need how the components fit together, or error pages | [docs/architecture.md](docs/architecture.md) |
 | add or change an API endpoint | [docs/api/api_design.md](docs/api/api_design.md) |

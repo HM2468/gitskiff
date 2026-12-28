@@ -154,3 +154,6 @@ CLAUDE.local.md
 
 # Local generated artifacts (e.g. demo video output)
 /output/
+
+# Personal Claude Code settings; the shared ones are committed
+.claude/settings.local.json

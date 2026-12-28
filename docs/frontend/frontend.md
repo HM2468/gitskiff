@@ -198,7 +198,7 @@ caption's wording stays with the list as its navigation's accessible name
 
 Views are grouped by controller (`team_tickets/`, `repo_pull_requests/`,
 `repos/`, …). Partials used by more than one module go to `app/views/shared/`;
-the catalog of shared components is coding_rules/frontend.md §F1. Diff rendering shared by
+the catalog of shared components is coding_rules/components.md §F1. Diff rendering shared by
 commits, compare and pull requests lives in `shared/diffs/`.
 
 ## Turbo

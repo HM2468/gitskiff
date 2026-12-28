@@ -12,7 +12,7 @@ and [attribution.md](attribution.md) sit beside this index.
 
 | Directory | Holds |
 |---|---|
-| `coding_rules/` | the binding rules, general and frontend |
+| `coding_rules/` | the binding rules: general, frontend, shared components, themes |
 | `operations/` | local development, deployment, running an instance |
 | `design/` | subsystem designs: tickets, pull requests, CI/CD, notifications, permissions … |
 | `git/` | the Git layer: hooks, push processing, Gitaly |
