@@ -25,6 +25,23 @@ module Admin
       assert_select "section#mail form[action='/admin/system_settings/mail']"
     end
 
+    # The button posts the section's form to another action (formaction), where
+    # a CSRF token bound to the form's own action would be refused
+    test 'the test mail button passes the forgery protection' do
+      sign_in @admin
+      ActionController::Base.allow_forgery_protection = true
+      get '/admin/system_settings', params: { key: 'mail' }
+      form = css_select("section#mail form").first
+      token = form.css("input[name='authenticity_token']").first['value']
+      action = form.css('button[formaction]').first['formaction']
+
+      post action, params: { authenticity_token: token, _method: 'patch' }
+
+      assert_not_equal 422, response.status
+    ensure
+      ActionController::Base.allow_forgery_protection = false
+    end
+
     test 'falls back to the first section for an unknown key' do
       sign_in @admin
       get '/admin/system_settings', params: { key: 'nope' }

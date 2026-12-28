@@ -172,6 +172,28 @@ class TicketSettingsPagesIntegrationTest < IntegrationTests::TestCase
 
   # --- priority sets -----------------------------------------------------------
 
+  # The dialog controller repoints the create form to a set's own action, where
+  # a CSRF token bound to the create action would be refused
+  def test_priority_dialog_token_is_accepted_on_the_update_action
+    sign_in administrator
+    original_set_id = team.reload.ticket_priority_set_id
+    post "#{settings}/ticket_priority", params: { preset_name: "itest csrf #{SecureRandom.hex(3)}",
+                                                 priorities: priority_rows('itest low') }
+    set = team.ticket_priority_sets.custom.order(:id).last
+    ActionController::Base.allow_forgery_protection = true
+    get "#{settings}/ticket_priority"
+    token = css_select("form[data-team-ticket-priority-target='form'] input[name='authenticity_token']").first['value']
+
+    put "#{settings}/ticket_priority/#{set.id}",
+        params: { authenticity_token: token, preset_name: set.name, priorities: priority_rows('itest high') }
+
+    assert_redirected_to "#{settings}/ticket_priority"
+    assert_equal [ 'itest high' ], set.reload.ticket_priorities.pluck(:name)
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+    team.reload.update!(ticket_priority_set_id: original_set_id) if original_set_id
+  end
+
   def test_custom_priority_set_lifecycle
     sign_in administrator
     get "#{settings}/ticket_priority"

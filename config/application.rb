@@ -33,6 +33,8 @@ module Gitskiff
   end
 
   class Application < Rails::Application
+    config.load_defaults 8.1
+
     # Not autoloaded: core_ext holds patches, tasks holds rake files,
     # cron_time_zone is required above (an initializer must not autoload a
     # reloadable constant), and the generated stubs' file names do not match
@@ -112,26 +114,6 @@ module Gitskiff
     # 5xx answer with the bare status for the gateway's static pages
     config.exceptions_app = ->(env) { ErrorsController.action(:show).call(env) }
     config.paths['config/routes.rb'] = [ 'config/routes.rb' ]
-
-    config.action_dispatch.default_headers = {
-      'X-XSS-Protection' => '1; mode=block',
-      'X-Content-Type-Options' => 'nosniff',
-      'X-UA-Compatible' => 'chrome=1'
-    }
-
-    # A belongs_to is required unless declared `optional: true` (a foreign key
-    # that is nil or 0 means "none"). It is checked when the key is nil or
-    # changes, so a row whose target has gone can still be saved.
-    config.active_record.belongs_to_required_by_default = true
-    config.active_record.belongs_to_required_validates_foreign_key = false
-
-    # SHA256 wherever Rails hashes or derives a key (the Rails 7 defaults):
-    # cache digests, secret_key_base-derived keys (cookies, signed tokens,
-    # Devise tokens) and Active Record encryption.
-    config.active_support.hash_digest_class = OpenSSL::Digest::SHA256
-    config.active_support.key_generator_hash_digest_class = OpenSSL::Digest::SHA256
-    config.active_record.encryption.hash_digest_class = OpenSSL::Digest::SHA256
-    config.active_record.encryption.support_sha1_for_non_deterministic_encryption = false
 
     config.active_record.yaml_column_permitted_classes = [ Symbol ]
     config.active_record.use_yaml_unsafe_load = true

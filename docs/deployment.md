@@ -77,7 +77,8 @@ because Git LFS clients open presigned object-storage URLs directly.
    WebSocket upgrades, and Git/LFS/MCP streaming behavior. **The bundled
    `proxy_params` currently sets `X-Forwarded-Proto` from nginx's own `$scheme`.**
    An HTTPS edge forwarding HTTP to the gateway therefore needs an explicit,
-   trusted-proxy/header configuration; merely omitting the gateway TLS file
+   trusted-proxy/header configuration (without it Rails sees an `http` URL
+   while the browser's `Origin` is `https`, and refuses every form); merely omitting the gateway TLS file
    does not make that deployment complete. Do not trust arbitrary client-sent
    forwarding headers.
 4. Configure Git SSH separately from HTTP routing. Publish the chosen TCP

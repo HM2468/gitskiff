@@ -3,8 +3,10 @@
 <% title = t("#{scope}.title") %>
 <% customized = record.customized? %>
 <section id="<%= section.key %>" class="list-surface rounded-lg border border-(--app-panel-border) p-6">
+  <%# The test mail button posts this form elsewhere (formaction), so it takes the
+      session-wide CSRF token instead of one bound to the form's own action %>
   <%= form_with url: admin_system_setting_path(section.key), method: :patch, scope: :setting, local: true,
-        data: { turbo: false }, class: 'space-y-5' do %>
+        authenticity_token: form_authenticity_token, data: { turbo: false }, class: 'space-y-5' do %>
     <div class="flex items-start gap-4">
       <div class="min-w-0 flex-1">
         <h3 class="section-title"><%= title %></h3>
