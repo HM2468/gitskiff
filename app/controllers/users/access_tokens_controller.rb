@@ -3,7 +3,7 @@
 # Personal access tokens under /:namespace/settings/access_tokens. The raw
 # token exists only in the create response: it is rendered once and never
 # stored, so create renders the page instead of redirecting.
-class AccessTokensController < ApplicationController
+class Users::AccessTokensController < ApplicationController
   layout 'profile_settings'
 
   before_action { @sidebar_tab = 'settings' }

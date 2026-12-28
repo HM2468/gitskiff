@@ -80,7 +80,7 @@ class PullRequestWebPagesIntegrationTest < IntegrationTests::TestCase
     outsider = IntegrationTests::Fixtures.create_user('itest-pr-outsider')
     sign_in outsider
     get "#{base}/pulls"
-    assert_response :forbidden
+    assert_response :not_found
   end
 
   # --- create ------------------------------------------------------------------------

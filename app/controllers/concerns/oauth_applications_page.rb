@@ -3,8 +3,8 @@
 # Collection loading shared by the merged applications settings page
 # (/ :namespace / settings / applications): managed OAuth applications and
 # applications the user authorized. Both
-# AuthorizedApplicationsController (page + grant revoke) and
-# OauthApplicationsController (owned app write actions rendering the page)
+# Users::AuthorizedApplicationsController (page + grant revoke) and
+# Users::OauthApplicationsController (owned app write actions rendering the page)
 # include it.
 module OauthApplicationsPage
   extend ActiveSupport::Concern

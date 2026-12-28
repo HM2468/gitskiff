@@ -289,9 +289,9 @@ Public contract (body, headers, auth, replay protection, retries): **[webhooks.m
 | Dispatch | `app/services/dispatcher.rb` (`SkipDelivery`, `HttpDeliveryError`), `app/services/dispatcher/router.rb`, `app/services/dispatcher/localized_delivery.rb`, `app/services/dispatcher/http_delivery.rb`, `app/services/dispatcher/hmac_signer.rb` (shared with CI/CD triggers), `app/jobs/dispatcher/delivery_job.rb` |
 | Channels | `app/services/dispatcher/channels/{database,email,webhook,im_base,feishu,slack,wechat_work,ding_talk}.rb` |
 | Email | `app/mailers/application_mailer.rb`, `app/mailers/dispatcher/mailer.rb`, `app/views/layouts/notification_mailer.*`, `app/views/dispatcher/mailer/**`, `config/initializers/action_mailer.rb` |
-| Inbox | `app/controllers/inbox_controller.rb`, `app/helpers/inbox_helper.rb`, `app/services/event_bus/{inbox_service,inbox_broadcaster}.rb`, `app/jobs/event_bus/{inbox_broadcast_job,inbox_cleanup_job}.rb`, `app/views/inbox/` |
+| Inbox | `app/controllers/users/inbox_controller.rb`, `app/helpers/inbox_helper.rb`, `app/services/event_bus/{inbox_service,inbox_broadcaster}.rb`, `app/jobs/event_bus/{inbox_broadcast_job,inbox_cleanup_job}.rb`, `app/views/users/inbox/` |
 | Retention | `app/jobs/event_bus/{inbox_cleanup_job,delivery_cleanup_job}.rb` |
-| Settings | `app/controllers/notification_settings_controller.rb`, `app/controllers/notification_unsubscribes_controller.rb` |
+| Settings | `app/controllers/users/notification_settings_controller.rb`, `app/controllers/notification_unsubscribes_controller.rb` |
 | Webhooks | `app/models/web_hook.rb`, `app/serializers/webhooks/v1/{payload,entities}.rb`, `app/services/event_bus/{webhook_test_service,webhook_redeliver_service}.rb`, `app/controllers/concerns/web_hook_settings.rb`, `app/controllers/teams/web_hooks_controller.rb`, `app/views/web_hooks/`, `test/serializers/webhooks/v1/payload_test.rb` |
 | Models | `app/models/notify_{event,delivery,log,preference,integration,route}.rb` |
 | Activity bridge | `Event#on_event_commit` (`app/models/event.rb`) |

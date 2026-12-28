@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class UserHomeController < ApplicationController
+class Users::HomeController < ApplicationController
   include UserHomeNamespace
 
   before_action { @sidebar_tab = action_name }

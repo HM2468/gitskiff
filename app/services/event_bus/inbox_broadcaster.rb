@@ -23,10 +23,10 @@ class EventBus::InboxBroadcaster
     count = EventBus::InboxService.unread_count(user)
     I18n.with_locale(Users::LocaleService.new(user.id).get.to_sym) do
       Turbo::StreamsChannel.broadcast_replace_to(
-        [ user, :inbox ], target: 'inbox_badge', partial: 'inbox/badge', locals: { user:, count: }
+        [ user, :inbox ], target: 'inbox_badge', partial: 'users/inbox/badge', locals: { user:, count: }
       )
       Turbo::StreamsChannel.broadcast_replace_to(
-        [ user, :inbox ], target: 'inbox_recent', partial: 'inbox/recent_frame', locals: { user: }
+        [ user, :inbox ], target: 'inbox_recent', partial: 'users/inbox/recent_frame', locals: { user: }
       )
     end
     Turbo::StreamsChannel.broadcast_refresh_to([ user, :inbox_page ])

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # In-app inbox at /:username/home (the user home page).
-class InboxController < ApplicationController
+class Users::InboxController < ApplicationController
   include UserHomeNamespace
 
   helper_method :inbox_list_params

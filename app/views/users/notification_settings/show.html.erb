@@ -59,7 +59,7 @@
             <td class="px-4 py-2.5 break-words text-gray-800"><%= EventBus::Registry.label(event_key) %></td>
             <% @settings.channels.each do |channel| %>
               <td class="w-28 px-4 py-2.5 text-center">
-                <%= render 'notification_settings/cell', cell: cells[channel], update_path:,
+                <%= render 'users/notification_settings/cell', cell: cells[channel], update_path:,
                       master_enabled: @settings.master_enabled?(channel) %>
               </td>
             <% end %>

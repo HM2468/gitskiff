@@ -4,11 +4,11 @@
 <% card = if body_md.present?
             tag.div(render('dispatcher/mailer/content', body_md:), class: 'prose prose-sm max-w-none break-words')
           else
-            render('inbox/entry_card', delivery: @delivery, full: true)
+            render('users/inbox/entry_card', delivery: @delivery, full: true)
           end %>
 <%= turbo_frame_tag 'inbox_detail' do %>
   <%# Refresh the row in place so it shows as read without waiting for the page broadcast %>
-  <%= turbo_stream.replace dom_id(@delivery), partial: 'inbox/delivery', locals: { delivery: @delivery } %>
+  <%= turbo_stream.replace dom_id(@delivery), partial: 'users/inbox/delivery', locals: { delivery: @delivery } %>
 
   <div class="flex items-start gap-3 border-b border-gray-200 px-6 py-4">
     <div class="flex w-8 flex-shrink-0 justify-center pt-0.5"><%= inbox_actor_avatar(@delivery) %></div>

@@ -3,10 +3,10 @@
 # User-owned OAuth applications (first-party confidential clients) on the
 # merged applications settings page. The raw client secret exists only in the
 # create / rotate responses: it is rendered once and never stored, so those
-# actions render the page instead of redirecting (AccessTokensController
+# actions render the page instead of redirecting (Users::AccessTokensController
 # pattern). Dynamically registered agents (RFC 7591) have no owner and never
 # appear here.
-class OauthApplicationsController < ApplicationController
+class Users::OauthApplicationsController < ApplicationController
   layout 'profile_settings'
 
   include OauthApplicationsPage
@@ -109,11 +109,11 @@ class OauthApplicationsController < ApplicationController
 
   private
 
-  # The merged applications page (AuthorizedApplicationsController#index view)
+  # The merged applications page (Users::AuthorizedApplicationsController#index view)
   def render_oauth_page(status = :ok)
     load_managed_applications
     load_authorized_grants
-    render 'authorized_applications/index', status:
+    render 'users/authorized_applications/index', status:
   end
 
   # Owner isolation for free: only the current user's own applications

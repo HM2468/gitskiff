@@ -3,7 +3,7 @@
 # The applications settings page lists owned OAuth applications and applications
 # the user granted access to. Revoking a grant drops every token and pending authorization code of
 # the application for this user.
-class AuthorizedApplicationsController < ApplicationController
+class Users::AuthorizedApplicationsController < ApplicationController
   layout 'profile_settings'
 
   include OauthApplicationsPage

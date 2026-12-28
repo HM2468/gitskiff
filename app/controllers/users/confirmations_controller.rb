@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class ConfirmationsController < Devise::ConfirmationsController
+class Users::ConfirmationsController < Devise::ConfirmationsController
   # Resending confirmation instructions needs outgoing mail
   before_action :require_mail_enabled, only: %i[new create]
 

@@ -127,7 +127,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
       concerns :discussable
     end
 
-    get    'pulls',       to: 'pull_requests#index',            as: :repo_pull_requests
+    get    'pulls',       to: 'repos/pull_requests#index',            as: :repo_pull_requests
     get    'pull/new',    to: 'repos/pull_requests#new',         as: :repo_new_pull_request
     post   'pull/draft',  to: 'repos/pull_requests#save_draft',  as: :repo_pull_request_draft
     post   'pull',        to: 'repos/pull_requests#create',      as: :repo_create_pull_request

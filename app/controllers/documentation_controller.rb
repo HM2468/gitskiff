@@ -14,7 +14,7 @@ class DocumentationController < ApplicationController
     @api_tags = doc['tags']
     @api_tag = @api_tags.find { |tag| tag['name'].parameterize == params[:tag] }&.fetch('name')
     @api_spec = api_spec_for_tag(doc, @api_tag) if @api_tag
-    render 'user_home/api_docs'
+    render 'users/home/api_docs'
   end
 
   # One page of the user manual (Manual), its landing page by default. The
@@ -27,7 +27,7 @@ class DocumentationController < ApplicationController
 
     @repo_kind = params[:repo] == 'personal' ? 'personal' : 'team'
     @highlight_role = params[:role] if RepoRoleMatrix.columns.any? { |key, _| key == params[:role] }
-    render 'user_home/manual'
+    render 'users/home/manual'
   end
 
   private

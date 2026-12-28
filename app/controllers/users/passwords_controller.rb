@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class PasswordsController < Devise::PasswordsController
+class Users::PasswordsController < Devise::PasswordsController
   skip_before_action :verify_authenticity_token, only: [ :create, :update ]
   # Reset instructions go out by mail; with mail off an admin resets the password
   before_action :require_mail_enabled, only: %i[new create]

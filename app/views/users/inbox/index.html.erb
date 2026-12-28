@@ -6,7 +6,7 @@
 <main class="gs-page-container w-full">
   <section class="gs-list-panel">
     <div class="list-header flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-      <%= render 'inbox/filters', inbox: @inbox, filter_counts: @filter_counts, repo_counts: @repo_counts %>
+      <%= render 'users/inbox/filters', inbox: @inbox, filter_counts: @filter_counts, repo_counts: @repo_counts %>
       <div class="flex flex-wrap items-center gap-2">
         <% toggle_params = inbox_list_params.except(:page, :unread).merge(@inbox.unread? ? {} : { unread: 1 }) %>
         <%= link_to user_inbox_path(current_user.username, **toggle_params),
@@ -27,7 +27,7 @@
 
     <% if @deliveries.any? %>
       <div class="list-dividers">
-        <%= render partial: 'inbox/delivery', collection: @deliveries, as: :delivery %>
+        <%= render partial: 'users/inbox/delivery', collection: @deliveries, as: :delivery %>
       </div>
     <% else %>
       <%= render 'shared/empty_state', icon: :inbox,

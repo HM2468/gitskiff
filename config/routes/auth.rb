@@ -18,8 +18,8 @@
     sign_up: 'signup',
     confirmation: 'verification'
   }, controllers: {
-    registrations: :registrations,
-    sessions: :sessions,
-    confirmations: 'confirmations',
-    passwords: 'passwords'
+    registrations: 'users/registrations',
+    sessions: 'users/sessions',
+    confirmations: 'users/confirmations',
+    passwords: 'users/passwords'
   }

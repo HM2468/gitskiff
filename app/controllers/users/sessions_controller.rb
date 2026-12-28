@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class SessionsController < Devise::SessionsController
+class Users::SessionsController < Devise::SessionsController
   skip_before_action :verify_authenticity_token, only: [ :create ]
 
   after_action :write_default_locale, only: [ :create ]

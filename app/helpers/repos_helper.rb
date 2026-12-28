@@ -34,7 +34,7 @@ module ReposHelper
     case controller_path
     when *%w[repos repos/trees repos/blobs repos/branches repos/commits repos/tags repos/diffs repos/releases repos/lfs_files] then :code
     when 'repos/issues' then :issues
-    when 'pull_requests', 'repos/pull_requests' then :pull_requests
+    when 'repos/pull_requests' then :pull_requests
     when 'repos/insights' then :insights
     when 'repos/cicd' then :cicd
     when 'repos/settings', 'repos/cicd_settings' then :settings

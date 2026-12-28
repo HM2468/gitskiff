@@ -2,7 +2,7 @@
 
 # Personal notification settings at /:username/settings/notifications:
 # an event x channel matrix over global notify_preferences.
-class NotificationSettingsController < ApplicationController
+class Users::NotificationSettingsController < ApplicationController
   before_action { @sidebar_tab = 'settings' }
   layout 'profile_settings'
 

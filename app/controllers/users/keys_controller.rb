@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class KeysController < ApplicationController
+class Users::KeysController < ApplicationController
   layout 'profile_settings'
 
   before_action :find_key, only: [ :update, :destroy ]
@@ -8,7 +8,7 @@ class KeysController < ApplicationController
 
   def index
     prepare_key_page
-    render 'profiles/sshkeys'
+    render 'users/profiles/sshkeys'
   end
 
   def create
@@ -58,7 +58,7 @@ class KeysController < ApplicationController
                   notice: t('profiles.sshkeys.added')
     else
       prepare_key_page(active_tab: 'ssh')
-      render 'profiles/sshkeys', status: :unprocessable_entity
+      render 'users/profiles/sshkeys', status: :unprocessable_entity
     end
   end
 
@@ -69,7 +69,7 @@ class KeysController < ApplicationController
                   notice: t('profiles.sshkeys.gpg_added')
     else
       prepare_key_page(active_tab: 'gpg')
-      render 'profiles/sshkeys', status: :unprocessable_entity
+      render 'users/profiles/sshkeys', status: :unprocessable_entity
     end
   end
 

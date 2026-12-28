@@ -33,6 +33,7 @@ Git hosting platform, independently developed by its author, providing repositor
 app/
   controllers/      # Rails controllers
     api/v2/         # REST API v2 controllers
+    users/          # The user's own pages: home, inbox, profile settings, public profile, Devise (views in views/users/<controller>/)
     teams/          # Team pages (views in views/teams/<controller>/)
     repos/          # Repository pages; Repos::BaseController loads the repository (views in views/repos/<controller>/)
     admin/          # Admin-panel controllers
@@ -101,7 +102,7 @@ golang/             # auth, common, git-gate, git-hook, git-lfs, gitaly, mcp
 Convention over configuration: a URL, a constant name or a source file must be enough to find the related files without searching. These rules bind **new code**; code that predates them is migrated in separate, move-only changes.
 
 - **Routes**: `resources` / `resource`. An action that is not CRUD becomes a sub-resource controller (merging a pull request is `pull_requests/merges#create`, not a `merge` action). Glob routes over `ref + path`, the machine API and webhook callbacks are the exceptions.
-- **Controllers**: team pages live in `app/controllers/teams/`, repository pages in `app/controllers/repos/`, with views in the matching directory — no new `team_*` / `repo_*` controller names.
+- **Controllers**: the user's own pages (`config/routes/user.rb`, the public profile and Devise) live in `app/controllers/users/`, team pages in `app/controllers/teams/`, repository pages in `app/controllers/repos/`, with views in the matching directory — no new `team_*` / `repo_*` controller names.
 - **Services**: `app/services/<plural resource>/`, class `XxxService` with one public `call`. A feature keeps one module name across `services/`, `jobs/`, `serializers/` and `policies/`.
 - **`app/` or `lib/`**: code that depends on the application (models, settings, jobs) goes in `app/`; `lib/` holds code that does not.
 - **Tests** mirror the source path: `app/x/y.rb` → `test/x/y_test.rb`, `lib/y.rb` → `test/lib/y_test.rb`; request flows are under `test/integration/`. Every test file is listed in `test/integration_plan.rb`. Suites built on stub classes instead of the application (the CI/CD ones using `test/test_helpers/`) go in the plan's `standalone` stage, which runs without Rails.

@@ -11,7 +11,7 @@
   end
 
   get  '/images/*filepath',       to: 'images#download',  format: false
-  get  '/login/account-confirm',  to: 'profiles#account_confirm'
+  get  '/login/account-confirm',  to: 'users/profiles#account_confirm'
 
   # One-click email unsubscribe (signed token, no login required)
   get  '/-/unsubscribe/:token',   to: 'notification_unsubscribes#show',   as: :notification_unsubscribe
@@ -33,10 +33,10 @@
 
   # Global user profile (unified user detail entry)
   scope 'profile' do
-    get ':username',                       to: 'user_profiles#show',                   as: :user_profile
-    get ':username/events',                to: 'user_profiles#events',                 as: :user_profile_events
-    get ':username/contribution_calendar', to: 'user_profiles#contribution_calendar',  as: :user_profile_contribution_calendar
-    get ':username/contribution_years',    to: 'user_profiles#contribution_years',     as: :user_profile_contribution_years
+    get ':username',                       to: 'users/public_profiles#show',                   as: :user_profile
+    get ':username/events',                to: 'users/public_profiles#events',                 as: :user_profile_events
+    get ':username/contribution_calendar', to: 'users/public_profiles#contribution_calendar',  as: :user_profile_contribution_calendar
+    get ':username/contribution_years',    to: 'users/public_profiles#contribution_years',     as: :user_profile_contribution_years
   end
 
   scope 'namespaces' do

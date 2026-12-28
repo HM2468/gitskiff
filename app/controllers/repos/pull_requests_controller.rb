@@ -7,6 +7,34 @@ class Repos::PullRequestsController < Repos::BaseController
 
   before_action :load_pull_request, only: %i[show update merge revert close reopen toggle_draft]
 
+  # GET /:namespace/:repo_path/pulls
+  def index
+    @state = index_params[:state].presence || 'open'
+
+    # Counts must come from the scope BEFORE the state filter, otherwise the
+    # inactive tabs always show 0.
+    base   = PullRequests::ListService.new(
+      current_user, index_params.to_h.merge(state: 'all')
+    ).call(repo: @repo)
+    counts = PullRequest.counts_by_state(base)
+
+    scope = case @state
+            when 'closed' then base.closed
+            when 'merged' then base.merged
+            else               base.opened
+            end
+
+    @prs          = scope.distinct
+                         .includes(:author, :labels, :repo)
+                         .page(page_param).per(PAGE_SIZE_LG)
+    @open_count   = counts[:opened_count]
+    @merged_count = counts[:merged_count]
+    @closed_count = counts[:closed_count]
+    @filters      = index_params.to_h.compact_blank
+
+    @filter_members = @repo.member_users.order(:username).select(:id, :name, :username, :avatar).to_a
+  end
+
   # GET /:namespace/:repo_path/pull/new
   def new
     @base_branch    = params[:base]    || @repo.default_branch
@@ -199,6 +227,12 @@ class Repos::PullRequestsController < Repos::BaseController
   end
 
   private
+
+  def index_params
+    params.permit(:state, :author_id, :reviewer_id,
+                  :label_ids, :single_label_id, :search, :sort, :direction,
+                  :page, :per_page)
+  end
 
   # Default body for the new-PR form: the team's custom template, else
   # templates/PULL_REQUEST.<locale>.md (personal repos have no team).

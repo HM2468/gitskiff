@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class RegistrationsController < Devise::RegistrationsController
+class Users::RegistrationsController < Devise::RegistrationsController
   skip_before_action :verify_authenticity_token, only: [ :create ]
   before_action :require_signup_enabled, only: %i[new create]
   before_action :configure_sign_up_params, only: [ :create ]

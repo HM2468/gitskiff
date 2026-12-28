@@ -8,7 +8,7 @@ class Repos::PullRequests::ConversationsController < Repos::BaseController
 
   # Renders the next page of earlier notes/operate logs as HTML, for the
   # "load N earlier" affordance in the conversation timeline. Mirrors the
-  # X-Events-* header pattern from UserProfilesController#events.
+  # X-Events-* header pattern from Users::PublicProfilesController#events.
   def earlier
     items, older_count, before_id = conversation_service.earlier(before_id: params[:before_id].to_i)
 

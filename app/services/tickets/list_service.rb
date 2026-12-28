@@ -111,12 +111,6 @@ module Tickets
       filter(tickets, nil, 'community')
     end
 
-    def exclude_private_repos
-      tickets = Ticket.not_internal_repo
-      tickets = tickets.where(repos: { public: params[:repo_type] }) if params[:repo_type].present?
-      filter(tickets, nil, 'community')
-    end
-
     def sort_for_team(tickets)
       sort_key, sort_way = (params[:sort] || '').split(' ')
       sort_way =  params[:direction].presence || sort_way

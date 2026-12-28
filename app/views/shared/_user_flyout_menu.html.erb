@@ -28,7 +28,7 @@
         <%# The lists of the My resources tile: this navigation switches between
             them; their filters are dropdowns in each list header. The page's
             list is the selected row — the tile groups them (UserResources::TABS) %>
-        <%= render 'user_home/resources_nav', user: user, active: (scope if active) %>
+        <%= render 'users/home/resources_nav', user: user, active: (scope if active) %>
 
       <% when 'api_docs' %>
         <% tag_icons = { 'user' => :user, 'namespaces' => :namespace, 'repositories' => :repos, 'refs' => :branch, 'pull_requests' => :pr, 'repo_issues' => :issue, 'tickets' => :ticket, 'knowledge_bases' => :kb_all, 'attachments' => :attachment } %>
@@ -55,7 +55,7 @@
       <% when 'settings' %>
         <%# The settings pages' navigation selects its row by the request path,
             so off them no row is selected %>
-        <%= render 'profiles/settings_nav' %>
+        <%= render 'users/profiles/settings_nav' %>
       <% end %>
     <% end %>
   <% end %>

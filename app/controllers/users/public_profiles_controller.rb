@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class UserProfilesController < ApplicationController
+class Users::PublicProfilesController < ApplicationController
   before_action :find_user
 
   def show

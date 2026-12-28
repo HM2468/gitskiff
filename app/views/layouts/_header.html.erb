@@ -155,13 +155,13 @@
         <%= turbo_stream_from current_user, :inbox %>
         <% bell_trigger = capture do %>
           <%= remix_icon(:notification, extra_class: 'text-base leading-none') %>
-          <%= render 'inbox/badge', user: current_user, count: EventBus::InboxService.unread_count(current_user) %>
+          <%= render 'users/inbox/badge', user: current_user, count: EventBus::InboxService.unread_count(current_user) %>
           <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.notifications') %></span>
         <% end %>
         <%= ui_dropdown(trigger_content: bell_trigger, align: :right, width: :lg,
                         trigger_class: 'gs-header-control btn-icon btn-icon-md btn-icon-ghost relative tooltip-wrap',
                         menu_class: 'p-0 overflow-hidden') do %>
-          <%= render 'inbox/recent_frame', user: current_user %>
+          <%= render 'users/inbox/recent_frame', user: current_user %>
         <% end %>
         <%# Create new dropdown — on the rail's ground (dropdown-on-rail): no
             color utility on its rows. %>
