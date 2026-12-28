@@ -48,7 +48,7 @@ class PullRequestsController < ApplicationController
 
     # Counts must come from the scope BEFORE the state filter, otherwise the
     # inactive tabs always show 0.
-    base   = Repos::PullRequests::ListService.new(
+    base   = PullRequests::ListService.new(
       current_user, index_params.to_h.merge(state: 'all')
     ).call(repo: @repo)
     counts = PullRequest.counts_by_state(base)
@@ -75,7 +75,7 @@ class PullRequestsController < ApplicationController
   # JSON (dashboard sidebar widget)
 
   def render_json
-    scope = Repos::PullRequests::ListService.new(current_user, { scope: 'all' }).call(repo: @repo)
+    scope = PullRequests::ListService.new(current_user, { scope: 'all' }).call(repo: @repo)
     counts = PullRequest.counts_by_state(scope)
 
     prs = scope.distinct

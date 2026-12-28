@@ -97,11 +97,11 @@ class PullRequestRevertIntegrationTest < IntegrationTests::TestCase
     merge!(pull, 'merge')
     refute revert(pull, user: eve).success?
 
-    stub_singleton_method(Repos::PullRequests::CreateService, :new) { |*| raise ActiveRecord::StatementInvalid, 'down' }
+    stub_singleton_method(PullRequests::CreateService, :new) { |*| raise ActiveRecord::StatementInvalid, 'down' }
     assert_raises(ActiveRecord::StatementInvalid) { revert(pull) }
     refute repo.repository.raw_repository.find_branch("revert-pr-#{pull.iid}")
   ensure
-    restore_singleton_method(Repos::PullRequests::CreateService, :new)
+    restore_singleton_method(PullRequests::CreateService, :new)
   end
 
   def test_the_web_action_redirects_to_the_new_pull_request
@@ -131,11 +131,11 @@ class PullRequestRevertIntegrationTest < IntegrationTests::TestCase
   private
 
   def revert(pull, user: alice)
-    Repos::PullRequests::RevertService.new(repo, user).call(pull.reload)
+    PullRequests::RevertService.new(repo, user).call(pull.reload)
   end
 
   def merge!(pull, strategy)
-    result = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: strategy).call(pull.reload)
+    result = PullRequests::MergeService.new(repo, administrator, merge_type: strategy).call(pull.reload)
     assert result.success?, "#{strategy} merge failed: #{result.message}"
   end
 
@@ -165,6 +165,6 @@ class PullRequestRevertIntegrationTest < IntegrationTests::TestCase
 
   def open_pull_request(title, source)
     params = { title:, source_branch: source, target_branch: repo.default_branch }
-    Repos::PullRequests::CreateService.new(repo, alice, params).call.reload
+    PullRequests::CreateService.new(repo, alice, params).call.reload
   end
 end

@@ -62,7 +62,7 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
     source = "itest-readonly-#{SecureRandom.hex(3)}"
     IntegrationTests::Fixtures.commit(personal, branch: source, user: owner, message: 'itest: touch locked file',
                                                 files: [ { method: 'update', path: 'locked.txt', content: "v2\n" } ])
-    pull = Repos::PullRequests::CreateService.new(
+    pull = PullRequests::CreateService.new(
       personal, owner, { title: 'itest readonly merge', source_branch: source, target_branch: personal.default_branch }
     ).call
     assert pull.persisted?, -> { pull.errors.full_messages.to_sentence }

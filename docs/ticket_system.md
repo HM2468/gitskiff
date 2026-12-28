@@ -384,7 +384,7 @@ need (`repo`, `ticket_state`, `ticket_field_values`).
 ### Full-set sync
 
 `PullRequest#sync_related_tickets(ids, user)` is what the sidebar dropdown and
-the API `related_ticket_ids` update go through (`Repos::PullRequests::UpdateService`).
+the API `related_ticket_ids` update go through (`PullRequests::UpdateService`).
 The given ids are the **full set** of the links the user sees:
 
 - `manageable` — the readable linked ids: one missing from the set is

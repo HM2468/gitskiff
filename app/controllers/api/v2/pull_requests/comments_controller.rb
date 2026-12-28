@@ -67,7 +67,7 @@ class Api::V2::PullRequests::CommentsController < Api::V2::BaseController
   private
 
   def visible_comments
-    ::Repos::PullRequests::CommentListService.new(@pull_request, current_user).call
+    ::PullRequests::CommentListService.new(@pull_request, current_user).call
   end
 
   def load_comment

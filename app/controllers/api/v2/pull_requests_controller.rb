@@ -26,7 +26,7 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
   def index
     return unless valid_list_params?
 
-    pull_requests = ::Repos::PullRequests::ListService.new(current_user, list_params).call(repo: @repo)
+    pull_requests = ::PullRequests::ListService.new(current_user, list_params).call(repo: @repo)
     render_collection(pull_requests.includes(:author, :labels, repo: :namespace), as: :pull_request)
   end
 
@@ -46,7 +46,7 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
 
     attrs[:source_branch] = params[:source_branch].to_s
     attrs[:target_branch] = attrs[:target_branch].presence || @repo.default_branch
-    @pull_request = ::Repos::PullRequests::CreateService.new(@repo, current_user, attrs).call
+    @pull_request = ::PullRequests::CreateService.new(@repo, current_user, attrs).call
     return validation_failed(plain_message(@pull_request.errors.full_messages.to_sentence)) unless @pull_request.persisted?
 
     render_detail(location: api_v2_repo_pull_url(params[:namespace_path], params[:repo_path], @pull_request.iid))
@@ -72,11 +72,11 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
                                { related_ticket_ids: [ 'is invalid' ] })
     end
 
-    resp = ::Repos::PullRequests::UpdateService.new(@repo, current_user, attrs).call(@pull_request)
+    resp = ::PullRequests::UpdateService.new(@repo, current_user, attrs).call(@pull_request)
     return render_service_error(resp) unless resp.success?
 
     if !draft.nil? && draft != @pull_request.draft?
-      ::Repos::PullRequests::ToggleDraftService.new(@repo, current_user, {}, @pull_request).call(draft:)
+      ::PullRequests::ToggleDraftService.new(@repo, current_user, {}, @pull_request).call(draft:)
     end
     return unless change_state(params[:state])
 
@@ -224,7 +224,7 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
     when 'open'
       return true if @pull_request.opened?
 
-      resp = ::Repos::PullRequests::ReopenService.new(@repo, current_user, {}, @pull_request).call
+      resp = ::PullRequests::ReopenService.new(@repo, current_user, {}, @pull_request).call
       return true if resp.success?
 
       validation_failed(plain_message(resp.message), { state: [ 'is invalid' ] })

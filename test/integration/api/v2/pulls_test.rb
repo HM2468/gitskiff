@@ -54,7 +54,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   # Merging has no API endpoint (Web-only), so the merged board PR goes through
   # the same merge service the Web merge action uses.
   def merge_pull!(pull)
-    result = Repos::PullRequests::MergeService.new(pull.repo, bob, { merge_type: 'merge' }).call(pull)
+    result = PullRequests::MergeService.new(pull.repo, bob, { merge_type: 'merge' }).call(pull)
     assert result.success?, "fixture merge of !#{pull.iid} failed: #{result.message}"
     pull.reload
   end

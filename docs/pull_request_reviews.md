@@ -24,7 +24,7 @@ The gate (`current_check_state`, `review_poll_passed?`): any `changes_requested`
 
 ## Writing reviews
 
-- `Repos::PullRequests::ReviewSubmitService` (Web "Finish your review", API v2 `POST .../reviews`, MCP `review_pull_request`) appends a review. Approve / request changes take the head the reviewer looked at — the form carries the page's head (`head_sha`), the API and MCP take `commit_id`. An older head is refused (Web 409 with the current head → the form asks to confirm and resubmits for it; API 409 `conflict` with `error.details.head_sha`). Without it the current head is used. Comments are not compared.
+- `PullRequests::ReviewSubmitService` (Web "Finish your review", API v2 `POST .../reviews`, MCP `review_pull_request`) appends a review. Approve / request changes take the head the reviewer looked at — the form carries the page's head (`head_sha`), the API and MCP take `commit_id`. An older head is refused (Web 409 with the current head → the form asks to confirm and resubmits for it; API 409 `conflict` with `error.details.head_sha`). Without it the current head is used. Comments are not compared.
 - `ReviewService#dismiss` appends a `dismissed` review: the reviewer withdrawing their own verdict, or a repository admin anyone's.
 - The summary is a regular comment (mentions, activity and the comment count work as usual); the timeline renders it inside the review entry (`ConversationService`, `_conversation_review`).
 

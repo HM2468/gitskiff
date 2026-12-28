@@ -6,8 +6,8 @@ module PullRequests
   # and the PR sidebar "Linked tickets" dropdown).
   class TicketCandidatesController < RepoResourceController
     def index
-      result = Repos::PullRequests::TicketCandidatesService.new(@repo, current_user, params).call
-      render json: Repos::PullRequests::TicketCandidatesService.json(
+      result = PullRequests::TicketCandidatesService.new(@repo, current_user, params).call
+      render json: PullRequests::TicketCandidatesService.json(
         result.payload[:tickets], page_path: helpers.method(:ticket_page_path)
       )
     end

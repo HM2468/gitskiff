@@ -27,7 +27,7 @@ class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
                                               files: [ { method: 'add', path: "itest/#{branch}.md", content: "#{branch}\n" } ],
                                               message: "itest: #{branch}", user: alice)
     end
-    Repos::PullRequests::CreateService.new(repo, alice, { title:, source_branch: source, target_branch: target }).call
+    PullRequests::CreateService.new(repo, alice, { title:, source_branch: source, target_branch: target }).call
   end
 
   def test_a_push_time_reload_closes_a_pull_request_whose_target_branch_is_gone
@@ -41,7 +41,7 @@ class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
     refute repo.repository.branch_exists?(pull.target_branch)
     assert_predicate pull.reload, :opened?
 
-    Repos::PullRequests::ReloadDiffsService.new(pull, alice.id).call
+    PullRequests::ReloadDiffsService.new(pull, alice.id).call
 
     pull.reload
     assert_predicate pull, :closed?, 'the pull request is closed, not raised on'
@@ -54,7 +54,7 @@ class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
   # removes the ref and the merge box's delete-source-branch
   def test_deleting_a_branch_closes_the_open_pull_requests_on_it
     as_target = pull_on_own_target('itest target deleted')
-    as_source = Repos::PullRequests::CreateService.new(repo, alice, { title: 'itest source deleted',
+    as_source = PullRequests::CreateService.new(repo, alice, { title: 'itest source deleted',
                                                                        source_branch: as_target.source_branch, target_branch: repo.default_branch }).call
     assert as_source.persisted?, as_source.errors.full_messages.to_sentence
     untouched = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest untouched')
@@ -73,14 +73,14 @@ class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
   def test_a_reload_keeps_a_pull_request_open_while_its_target_branch_exists
     pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest target present')
 
-    Repos::PullRequests::ReloadDiffsService.new(pull, alice.id).call
+    PullRequests::ReloadDiffsService.new(pull, alice.id).call
 
     assert_predicate pull.reload, :opened?
   end
 
   def test_an_update_only_fires_a_state_event_the_pull_request_allows
     pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest state event')
-    update = ->(event) { Repos::PullRequests::UpdateService.new(repo, alice, { state_event: event }).call(pull) }
+    update = ->(event) { PullRequests::UpdateService.new(repo, alice, { state_event: event }).call(pull) }
 
     refused = update.call('merge')
     assert refused.error?, 'merge is the merge action\'s job, not an update'
@@ -109,9 +109,9 @@ class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
     closed    = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest closed')
     merged    = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest merged')
 
-    assert Repos::PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(merged).success?
-    close  = ->(pull) { Repos::PullRequests::UpdateService.new(repo, alice, { state_event: 'close' }).call(pull) }
-    reopen = ->(pull) { Repos::PullRequests::UpdateService.new(repo, alice, { state_event: 'reopen' }).call(pull.reload) }
+    assert PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(merged).success?
+    close  = ->(pull) { PullRequests::UpdateService.new(repo, alice, { state_event: 'close' }).call(pull) }
+    reopen = ->(pull) { PullRequests::UpdateService.new(repo, alice, { state_event: 'reopen' }).call(pull.reload) }
     assert close.call(closed).success?
     assert close.call(reopened).success?
     assert reopen.call(reopened).success?

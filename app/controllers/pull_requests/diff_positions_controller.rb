@@ -9,14 +9,14 @@ module PullRequests
     before_action :authorize_modify!
 
     def resolve
-      Repos::PullRequests::DiffPosition::ResolveService.new(
+      PullRequests::DiffPosition::ResolveService.new(
         @diff_position, resolved: true, current_user:
       ).call
       render json: resolved_payload
     end
 
     def unresolve
-      Repos::PullRequests::DiffPosition::ResolveService.new(
+      PullRequests::DiffPosition::ResolveService.new(
         @diff_position, resolved: false, current_user:
       ).call
       render json: resolved_payload

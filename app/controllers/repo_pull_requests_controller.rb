@@ -14,7 +14,7 @@ class RepoPullRequestsController < RepoResourceController
 
     draft = load_draft(@base_branch, @compare_branch)
 
-    @pull_request = Repos::PullRequests::BuildService.new(@repo, current_user, {
+    @pull_request = PullRequests::BuildService.new(@repo, current_user, {
       source_branch: @compare_branch,
       target_branch: @base_branch,
       title:         draft[:title].presence || @compare_branch.to_s.gsub(/[-_]/, ' ').capitalize
@@ -52,7 +52,7 @@ class RepoPullRequestsController < RepoResourceController
 
     @pull_request.check_mergeability if @pull_request.opened?
 
-    @conversation_items, @conversation_older_count, @conversation_before_id = Repos::PullRequests::ConversationService
+    @conversation_items, @conversation_older_count, @conversation_before_id = PullRequests::ConversationService
                             .new(@pull_request, params, current_user, view_context).list
 
     load_pr_commits
@@ -92,7 +92,7 @@ class RepoPullRequestsController < RepoResourceController
     attrs  = update_params
     before = sidebar_state(attrs)
     changed = content_changes(attrs)
-    result  = Repos::PullRequests::UpdateService.new(
+    result  = PullRequests::UpdateService.new(
       @repo, current_user, attrs
     ).call(@pull_request)
 
@@ -112,7 +112,7 @@ class RepoPullRequestsController < RepoResourceController
 
   # POST /:namespace/:repo_path/pull/:iid/merge
   def merge
-    result = Repos::PullRequests::MergeService.new(
+    result = PullRequests::MergeService.new(
       @repo, current_user, params.permit(:merge_type, :message).to_h.merge(remote_ip: request.remote_ip)
     ).call(@pull_request)
 
@@ -127,7 +127,7 @@ class RepoPullRequestsController < RepoResourceController
   def revert
     return render_403 unless can?(current_user, :revert, @pull_request)
 
-    result = Repos::PullRequests::RevertService.new(@repo, current_user).call(@pull_request)
+    result = PullRequests::RevertService.new(@repo, current_user).call(@pull_request)
     if result.success?
       redirect_to repo_pull_request_path(params[:namespace], params[:repo_path], iid: result.payload[:pull_request].iid),
                   notice: t('repos.pull_requests.show.revert_success')
@@ -152,7 +152,7 @@ class RepoPullRequestsController < RepoResourceController
   def reopen
     return render_403 unless can?(current_user, :update, @pull_request)
 
-    result = Repos::PullRequests::ReopenService.new(@repo, current_user, {}, @pull_request).call
+    result = PullRequests::ReopenService.new(@repo, current_user, {}, @pull_request).call
     if result.success?
       redirect_to pr_path, notice: t('repos.pull_requests.show.reopen_success')
     else
@@ -164,7 +164,7 @@ class RepoPullRequestsController < RepoResourceController
   def toggle_draft
     return render_403 unless can?(current_user, :update, @pull_request)
 
-    Repos::PullRequests::ToggleDraftService
+    PullRequests::ToggleDraftService
       .new(@repo, current_user, {}, @pull_request)
       .call(draft: !@pull_request.draft?)
     redirect_to pr_path
@@ -172,7 +172,7 @@ class RepoPullRequestsController < RepoResourceController
 
   # POST /:namespace/:repo_path/pull
   def create
-    result = Repos::PullRequests::CreateService.new(
+    result = PullRequests::CreateService.new(
       @repo, current_user, pull_request_params
     ).call
 
@@ -280,7 +280,7 @@ class RepoPullRequestsController < RepoResourceController
     logs = @pull_request.operate_logs.where('id > ?', log_id_before).order(:id).includes(:user).to_a
     return [] if logs.empty?
 
-    items = Repos::PullRequests::ConversationService.new(@pull_request, params, current_user, view_context)
+    items = PullRequests::ConversationService.new(@pull_request, params, current_user, view_context)
                                                    .operate_log_items(logs)
     [
       turbo_stream.remove('pr_conversation_empty'),
@@ -412,7 +412,7 @@ class RepoPullRequestsController < RepoResourceController
     return [] if ids.empty?
 
     tickets = Ticket.where(id: ids).includes(:repo, :ticket_state, :ticket_field_values, :ticket_type)
-    Repos::PullRequests::TicketCandidatesService.json(tickets, page_path: helpers.method(:ticket_page_path))[:items]
+    PullRequests::TicketCandidatesService.json(tickets, page_path: helpers.method(:ticket_page_path))[:items]
   end
 
   # Candidates for the new-PR reviewer / label pickers. When the target branch
@@ -461,7 +461,7 @@ class RepoPullRequestsController < RepoResourceController
 
   def load_pr_diffs
     refs = @pull_request.diff_refs
-    @all_diff_files = Repos::PullRequests::DiffPreview.new(@repo, refs.base_sha, refs.head_sha).entries
+    @all_diff_files = PullRequests::DiffPreview.new(@repo, refs.base_sha, refs.head_sha).entries
     @total_diff_files = @all_diff_files.size
     @total_added = @all_diff_files.sum(&:added_lines)
     @total_removed = @all_diff_files.sum(&:removed_lines)

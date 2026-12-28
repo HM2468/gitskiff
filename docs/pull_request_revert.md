@@ -1,7 +1,7 @@
 # Pull Request Revert
 
 A merged pull request can be reverted with a new pull request
-(`Repos::PullRequests::RevertService`), whichever way it was merged.
+(`PullRequests::RevertService`), whichever way it was merged.
 
 ## What a merge records
 

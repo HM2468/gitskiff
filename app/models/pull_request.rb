@@ -520,7 +520,7 @@ class PullRequest < ActiveRecord::Base
     return unless opened?
     return unless unchecked? || recheck
 
-    Repos::PullRequests::MergeabilityCheckService.new(self).call
+    PullRequests::MergeabilityCheckService.new(self).call
   end
 
   # ---------------------------------------------------------------------------

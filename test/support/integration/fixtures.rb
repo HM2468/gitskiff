@@ -162,7 +162,7 @@ module IntegrationTests
                    message: "itest: #{source}", user:)
       params = { title:, source_branch: source, target_branch: repo.default_branch }
       params[:reviewer_ids] = reviewers.map(&:id).join(',') if reviewers.any?
-      pr = Repos::PullRequests::CreateService.new(repo, user, params).call
+      pr = PullRequests::CreateService.new(repo, user, params).call
       raise "IntegrationTests::Fixtures.pull_request failed: #{pr.errors.full_messages.to_sentence}" unless pr.persisted?
 
       # Fresh, like the record a request loads: creating it already loaded

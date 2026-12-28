@@ -66,7 +66,7 @@ class DiffsController < RepoResourceController
     base, head = params[:from], params[:to]
     return head(:bad_request) unless [base, head].all? { |sha| sha.to_s.match?(Gitskiff::Regex::SHA1_OID) }
 
-    preview = Repos::PullRequests::DiffPreview.new(@repo, base, head)
+    preview = PullRequests::DiffPreview.new(@repo, base, head)
     render_diff_preview(preview, base:, head:, review: logged_in?)
   end
 
@@ -88,7 +88,7 @@ class DiffsController < RepoResourceController
   private
 
   def compare_preview(refs)
-    Repos::PullRequests::DiffPreview.new(@repo, refs.base_sha, refs.head_sha)
+    PullRequests::DiffPreview.new(@repo, refs.base_sha, refs.head_sha)
   end
 
   def render_diff_preview(preview, base:, head:, review:)
@@ -122,7 +122,7 @@ class DiffsController < RepoResourceController
                  end
       next_page = index + consumed + 2
       candidate = { html: payload[:html] + fragment.to_s, has_more: !path && next_page <= entries.size, next_page: }
-      if fragment.nil? || candidate.to_json.bytesize > Repos::PullRequests::DiffPreview::RESPONSE_BYTES
+      if fragment.nil? || candidate.to_json.bytesize > PullRequests::DiffPreview::RESPONSE_BYTES
         break if consumed.positive?
 
         candidate[:html] = render_to_string(partial: 'shared/warning_banner', formats: [:html],
@@ -144,7 +144,7 @@ class DiffsController < RepoResourceController
     return render(json: limited, status: 413) if blob.size > GitObject::Diff.patch_hard_limit_bytes
 
     json = Git::DiffExpansionService.new(file, blob).call.to_json
-    return render(json: limited, status: 413) if json.bytesize > Repos::PullRequests::DiffPreview::RESPONSE_BYTES
+    return render(json: limited, status: 413) if json.bytesize > PullRequests::DiffPreview::RESPONSE_BYTES
 
     render json: json
   end

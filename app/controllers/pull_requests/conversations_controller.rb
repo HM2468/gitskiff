@@ -23,7 +23,7 @@ module PullRequests
     private
 
     def conversation_service
-      Repos::PullRequests::ConversationService.new(pull_request, params, current_user, view_context)
+      PullRequests::ConversationService.new(pull_request, params, current_user, view_context)
     end
 
     def pull_request

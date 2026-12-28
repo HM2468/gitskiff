@@ -18,22 +18,22 @@ class PullRequestConflictsIntegrationTest < IntegrationTests::TestCase
     path = 'README.md'
     pull, source = conflicting_pull(path:)
 
-    Repos::PullRequests::MergeabilityCheckService.new(pull).call
+    PullRequests::MergeabilityCheckService.new(pull).call
     assert_equal 'can_be_resolve', pull.reload.merge_status,
                  'text conflicts that the editor can handle are marked as resolvable'
 
-    listing = Repos::PullRequests::Conflicts::ListService.new(alice, pull).call
+    listing = PullRequests::Conflicts::ListService.new(alice, pull).call
     conflict = listing.fetch(:conflicts).sole
     assert_equal 'conflict', conflict[:status]
     assert_equal Gitskiff::EncodingHelper.encode!(path), conflict.dig(:ours, :path)
     assert_equal pull.diff_refs.head_sha, listing[:source_branch_sha]
 
-    blob = Repos::PullRequests::Conflicts::BlobService.new(alice, pull, path: conflict.dig(:ours, :path)).call
+    blob = PullRequests::Conflicts::BlobService.new(alice, pull, path: conflict.dig(:ours, :path)).call
     assert_equal "source version\n", blob.dig(:ours, :data)
     assert_includes blob.dig(:conflicts, :data), 'source version'
     assert_includes blob.dig(:conflicts, :data), "target version of #{source}"
 
-    resolved = Repos::PullRequests::Conflicts::ResolveService.new(
+    resolved = PullRequests::Conflicts::ResolveService.new(
       alice, pull,
       lastest_sha: pull.diff_refs.head_sha,
       entries: [ { file_path: conflict.dig(:ours, :path), content: "resolved version\n" } ],
@@ -57,12 +57,12 @@ class PullRequestConflictsIntegrationTest < IntegrationTests::TestCase
   # page knows
   def test_failed_resolution_goes_back_to_unchecked_and_is_checked_again
     pull, source = conflicting_pull(path: 'README.md')
-    Repos::PullRequests::MergeabilityCheckService.new(pull).call
+    PullRequests::MergeabilityCheckService.new(pull).call
     assert_equal 'can_be_resolve', pull.reload.merge_status
 
     pull.mark_as_resolving!
     repo.repository.delete_branch(source)
-    Repos::PullRequests::Conflicts::ResolveService.new(
+    PullRequests::Conflicts::ResolveService.new(
       alice, pull,
       lastest_sha: pull.diff_refs.head_sha,
       entries: [ { file_path: 'README.md', content: "resolved version\n" } ],
@@ -111,7 +111,7 @@ class PullRequestConflictsIntegrationTest < IntegrationTests::TestCase
     IntegrationTests::Fixtures.commit(repo, branch: repo.default_branch,
                                             files: [ { method: 'update', path:, content: "target version of #{source}\n" } ],
                                             message: 'itest: target conflict', user: alice)
-    pull = Repos::PullRequests::CreateService.new(repo, alice,
+    pull = PullRequests::CreateService.new(repo, alice,
                                                   { title: 'itest conflict', source_branch: source,
                                                     target_branch: repo.default_branch }).call
     assert pull.persisted?, pull.errors.full_messages.to_sentence

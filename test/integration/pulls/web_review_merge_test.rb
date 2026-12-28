@@ -23,7 +23,7 @@ class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
   def verdict(pull, user) = pull.reload.review_verdicts[user.id]
 
   def submit_review(pull, user, event)
-    result = Repos::PullRequests::ReviewSubmitService.new(repo, user, pull).call(event:, body: 'itest review')
+    result = PullRequests::ReviewSubmitService.new(repo, user, pull).call(event:, body: 'itest review')
     assert result[:status], result[:message]
   end
 

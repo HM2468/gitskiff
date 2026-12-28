@@ -83,7 +83,7 @@
         <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
               dir: '4:30',
               menu_class: 'right-0 w-52 py-1' } do %>
-          <%# Values match Repos::PullRequests::ListService; newest is the default %>
+          <%# Values match PullRequests::ListService; newest is the default %>
           <% current_sort = @filters['sort'].presence || 'newest_created' %>
           <% [
                  ['newest_created', t('repos.pull_requests.index.sort.newest')],

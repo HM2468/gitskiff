@@ -16,7 +16,7 @@ class PullRequest::ManageJob < ApplicationJob
     return unless pull_request.opened?
 
     pull_request.fetch_ref!
-    ::Repos::PullRequests::ReloadDiffsService.new(pull_request, options[:pusher_id]).call(is_force_push: options[:is_force_push] || false, branch_type: options[:branch_type] || 'source_branch_changed')
+    ::PullRequests::ReloadDiffsService.new(pull_request, options[:pusher_id]).call(is_force_push: options[:is_force_push] || false, branch_type: options[:branch_type] || 'source_branch_changed')
   end
 
   def rm_ref(pull_request, options = {})
@@ -31,7 +31,7 @@ class PullRequest::ManageJob < ApplicationJob
   def resolve_conflicts(pull_request, options = {})
     return unless options.has_key?(:user_id)
     return unless options[:parameters].is_a?(Hash)
-    ::Repos::PullRequests::Conflicts::ResolveService.new(
+    ::PullRequests::Conflicts::ResolveService.new(
       User.find_by(id: options[:user_id]),
       pull_request,
       **options[:parameters].deep_symbolize_keys

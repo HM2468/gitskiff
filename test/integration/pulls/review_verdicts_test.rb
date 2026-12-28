@@ -31,7 +31,7 @@ class PullRequestReviewVerdictsIntegrationTest < IntegrationTests::TestCase
   def open_pull(repo) = IntegrationTests::Fixtures.pull_request(repo, user: alice, reviewers: [ bob ], title: 'itest verdicts')
 
   def review(pull, event, user: bob, body: nil, head_sha: nil)
-    Repos::PullRequests::ReviewSubmitService.new(pull.repo, user, pull.reload).call(event:, body:, head_sha:)
+    PullRequests::ReviewSubmitService.new(pull.repo, user, pull.reload).call(event:, body:, head_sha:)
   end
 
   # A new commit on the source branch, then the refresh the push receipt
@@ -49,7 +49,7 @@ class PullRequestReviewVerdictsIntegrationTest < IntegrationTests::TestCase
     pull.reload
   end
 
-  def merge(pull) = Repos::PullRequests::MergeService.new(pull.repo, administrator, merge_type: 'merge').call(pull.reload)
+  def merge(pull) = PullRequests::MergeService.new(pull.repo, administrator, merge_type: 'merge').call(pull.reload)
 
   def test_toggle_off_keeps_an_approval_across_pushes
     pull = open_pull(approval_repo)

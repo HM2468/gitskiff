@@ -29,7 +29,7 @@ module PullRequests
     # verdict, for the head the page showed (head_sha). A newer head answers
     # 409 with it; the form asks to confirm and resubmits for that head.
     def submit
-      render_result Repos::PullRequests::ReviewSubmitService.new(@repo, current_user, @pull_request)
+      render_result PullRequests::ReviewSubmitService.new(@repo, current_user, @pull_request)
                                                             .call(event: params[:event], body: params[:body],
                                                                   head_sha: params[:head_sha])
     end
@@ -47,7 +47,7 @@ module PullRequests
     end
 
     def review_service
-      Repos::PullRequests::ReviewService.new(@repo, current_user, params, @pull_request)
+      PullRequests::ReviewService.new(@repo, current_user, params, @pull_request)
     end
 
     def render_result(result)

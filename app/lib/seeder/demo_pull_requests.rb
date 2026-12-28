@@ -9,7 +9,7 @@ module Seeder
   # repository without pull requests yet. The branches are real main commits
   # pushed beforehand; this class reads the repository's branches, pairs them
   # by number and opens the pull requests through
-  # Repos::PullRequests::CreateService, then has the author ask two of the
+  # PullRequests::CreateService, then has the author ask two of the
   # other members for a review and add a second label — the two updates the
   # pull request page's pickers send, so both appear in its activity as the
   # author's — with the inbox and email that brings
@@ -149,7 +149,7 @@ module Seeder
     # author's name. A failed update leaves the pull request open, with the
     # service's message in its errors
     def open(pair, prepared)
-      pull_request = Repos::PullRequests::CreateService.new(repo, pair.user, create_params(pair, prepared)).call
+      pull_request = PullRequests::CreateService.new(repo, pair.user, create_params(pair, prepared)).call
       return pull_request unless pull_request.persisted?
 
       # A fresh record: the one just created carries skip_labels, set by the
@@ -236,7 +236,7 @@ module Seeder
     # label pickers send; the service reads reviewer ids as a comma-separated
     # string
     def update(user, pull_request, params)
-      Repos::PullRequests::UpdateService.new(repo, user, params).call(pull_request)
+      PullRequests::UpdateService.new(repo, user, params).call(pull_request)
     end
 
   end

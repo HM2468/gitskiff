@@ -44,7 +44,7 @@ class PullRequestWebPagesIntegrationTest < IntegrationTests::TestCase
     closed.close!
     label = new_label
     # A fresh record: the one CreateService returned keeps skip_labels set
-    Repos::PullRequests::UpdateService.new(repo, alice, { label_ids: [ label.id ] }).call(PullRequest.find(old.id))
+    PullRequests::UpdateService.new(repo, alice, { label_ids: [ label.id ] }).call(PullRequest.find(old.id))
     assert_equal [ label.id ], old.labels.reload.map(&:id)
     old.update_column(:updated_at, 1.minute.from_now)
     titles = [ old, mine, closed ].map(&:title)

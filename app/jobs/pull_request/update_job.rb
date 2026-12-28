@@ -8,6 +8,6 @@ class PullRequest::UpdateJob < ApplicationJob
     return unless repo = Repo.find_by(id: repo_id)
     return unless user = User.find_by(id: user_id)
 
-    Repos::PullRequests::RefreshService.new(repo, user).call(oldrev, newrev, ref, force_push)
+    PullRequests::RefreshService.new(repo, user).call(oldrev, newrev, ref, force_push)
   end
 end

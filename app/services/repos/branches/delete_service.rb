@@ -65,7 +65,7 @@ module Repos
 
       # Best-effort like DestroyService: the ref is gone by now, so a failed
       # close is logged, not raised — such a pull request is closed by its
-      # next diff reload (Repos::PullRequests::ReloadDiffsService#close_if_branch_gone)
+      # next diff reload (PullRequests::ReloadDiffsService#close_if_branch_gone)
       def close_pull_requests
         PullRequest.close_with_branch_and_repo_id(@branch_name, repo.id, current_user)
       rescue => ex

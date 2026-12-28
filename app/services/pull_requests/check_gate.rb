@@ -8,7 +8,7 @@ module PullRequests
   # as passing (Checks::Run::PASSING_CONCLUSIONS). A check with no run, one
   # no enabled job declares any more, a running one and one the system ended
   # (cancelled / timed_out / error) all block. Results never carry over from
-  # an older commit. Merge (Repos::PullRequests::MergeService) evaluates it on
+  # an older commit. Merge (PullRequests::MergeService) evaluates it on
   # the commit it merges; every future merge entry point must go through it.
   class CheckGate
     Check = Data.define(:name, :run, :state) do

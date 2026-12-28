@@ -36,7 +36,7 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
   end
 
   # Fresh record: BranchProtectionPolicy#user_can_merge? drives PullRequestPolicy#merge! and
-  # Repos::PullRequests::MergeService#validate_target_branch! — checked here through the model,
+  # PullRequests::MergeService#validate_target_branch! — checked here through the model,
   # same as can_push? above, since exercising it through a real merge needs a git-layer PR.
   def can_merge?(user, branch)
     BranchProtectionPolicy.resolve_for(Repo.find(repo.id), branch)&.user_can_merge?(User.find(user.id))
@@ -203,7 +203,7 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
   end
 
   # reviewer / maintainer policy members are the mandatory reviewer set for new PRs onto the
-  # target branch (Repos::PullRequests::CreateService#policy_review_members): the caller's
+  # target branch (PullRequests::CreateService#policy_review_members): the caller's
   # requested reviewer_ids are ignored once the policy names reviewers of its own.
   def test_branch_protection_reviewer_and_maintainer_members_become_mandatory_pr_reviewers
     prefix = "itest-reviewers-#{SecureRandom.hex(3)}"

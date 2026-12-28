@@ -24,7 +24,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
   def test_merge_squash_and_rebase_strategies
     %w[merge squash rebase].each do |strategy|
       pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: "itest #{strategy} merge")
-      result = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: strategy).call(pull)
+      result = PullRequests::MergeService.new(repo, administrator, merge_type: strategy).call(pull)
 
       assert result.success?, "#{strategy} merge failed: #{result.message}"
       assert pull.reload.merged?
@@ -37,7 +37,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
     { 'merge' => 3, 'squash' => 1, 'rebase' => 2 }.each do |strategy, count|
       pull = two_commit_pull_request("itest #{strategy} range")
       base = target_tip
-      result = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: strategy).call(pull)
+      result = PullRequests::MergeService.new(repo, administrator, merge_type: strategy).call(pull)
       assert result.success?, "#{strategy} merge failed: #{result.message}"
 
       info = PrInfo.find_by!(pull_request_id: pull.id)
@@ -55,7 +55,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
     stub_singleton_method(PullRequests::MergeIntent, :record!) { |*, **| raise ActiveRecord::StatementInvalid, 'down' }
 
     %w[merge squash rebase].each do |strategy|
-      result = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: strategy).call(pull)
+      result = PullRequests::MergeService.new(repo, administrator, merge_type: strategy).call(pull)
       refute result.success?, strategy
       assert_equal base, target_tip, strategy
     end
@@ -73,7 +73,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
       raise GRPC::Internal, 'post-receive failed'
     end
 
-    result = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(pull)
+    result = PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(pull)
     assert result.success?, result.message
     assert pull.reload.merged?
     assert PrInfo.find_by!(pull_request_id: pull.id).merged_commit_shas.present?
@@ -91,7 +91,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
         test_case.send(:commit_to_target, "moved-#{strategy}")
       end
 
-      result = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: strategy).call(pull)
+      result = PullRequests::MergeService.new(repo, administrator, merge_type: strategy).call(pull)
       restore_singleton_method(PullRequests::MergeIntent, :record!)
 
       refute result.success?, strategy
@@ -104,7 +104,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
   def test_an_unfinished_merge_is_completed_by_the_post_receive_refresh
     pull, base, tip = merge_without_finalizing('itest post receive')
 
-    Repos::PullRequests::RefreshService.new(repo, administrator).call(base, tip, "refs/heads/#{repo.default_branch}")
+    PullRequests::RefreshService.new(repo, administrator).call(base, tip, "refs/heads/#{repo.default_branch}")
 
     assert pull.reload.merged?
     assert_equal tip, pull.merge_commit_sha
@@ -135,7 +135,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
     repo.repository.raw_repository.ff_merge(administrator, head, repo.default_branch)
     commit_to_target('stacked-on-head')
 
-    Repos::PullRequests::RefreshService.new(repo, administrator)
+    PullRequests::RefreshService.new(repo, administrator)
                                        .call(base, target_tip, "refs/heads/#{repo.default_branch}")
 
     info = PrInfo.find_by!(pull_request_id: pull.id)
@@ -153,7 +153,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
                                          'merged elsewhere') { nil }
     merge_commit = target_tip
 
-    Repos::PullRequests::RefreshService.new(repo, administrator)
+    PullRequests::RefreshService.new(repo, administrator)
                                        .call(base, merge_commit, "refs/heads/#{repo.default_branch}")
 
     info = PrInfo.find_by!(pull_request_id: pull.id)
@@ -174,7 +174,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
     pull = IntegrationTests::Fixtures.pull_request(approval_repo, user: alice, reviewers: [ bob ],
                                                    title: 'itest approval required')
 
-    blocked = Repos::PullRequests::MergeService.new(approval_repo, administrator, merge_type: 'merge').call(pull)
+    blocked = PullRequests::MergeService.new(approval_repo, administrator, merge_type: 'merge').call(pull)
     refute blocked.success?, "an unapproved PR must not merge: #{blocked.message}"
     pull.reload
     assert pull.need_check?, "state=#{pull.check_state}, current=#{pull.current_check_state}, poll=#{pull.review_poll_passed?}, branch=#{pull.target_branch}, policy=#{pull.current_protection_policy&.attributes}, required=#{pull.required_review_num}, verdicts=#{pull.review_verdicts}"
@@ -185,7 +185,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
     assert_equal 'approved', review.json['state']
     assert pull.reload.already_check?
 
-    merged = Repos::PullRequests::MergeService.new(approval_repo, administrator, merge_type: 'merge').call(pull)
+    merged = PullRequests::MergeService.new(approval_repo, administrator, merge_type: 'merge').call(pull)
     assert merged.success?, "approved PR failed to merge: #{merged.message}"
     assert pull.reload.merged?
   end
@@ -210,7 +210,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
     owner_review = pull.code_owner_pr_reviewers.find_by!(user_id: bob.id)
     assert owner_review.code_owner_duty.present?
 
-    blocked = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(pull)
+    blocked = PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(pull)
     refute blocked.success?, "a pending code owner review must block merge: #{blocked.message}; state=#{pull.reload.check_state}, current=#{pull.current_check_state}, already=#{pull.already_check?}, poll=#{pull.review_poll_passed?}, verdicts=#{pull.review_verdicts}"
     pull.reload
     assert pull.need_check?, "state=#{pull.check_state}, current=#{pull.current_check_state}, poll=#{pull.review_poll_passed?}, require_check=#{pull.require_check?}, branch=#{pull.target_branch}, policy=#{pull.current_protection_policy&.attributes}, verdicts=#{pull.review_verdicts}"
@@ -220,7 +220,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
     assert_status 200, review
     assert_equal 'approved', review.json['state']
 
-    merged = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(pull)
+    merged = PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(pull)
     assert merged.success?, "code owner approval did not unblock merge: #{merged.message}"
     assert pull.reload.merged?
   ensure
@@ -251,7 +251,7 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
       )
     end
     params = { title:, source_branch: source, target_branch: repo.default_branch }
-    Repos::PullRequests::CreateService.new(repo, alice, params).call.reload
+    PullRequests::CreateService.new(repo, alice, params).call.reload
   end
 
   # What a process that dies right after the branch moved leaves behind
