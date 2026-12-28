@@ -32,12 +32,12 @@ Git hosting platform, independently developed by its author, providing repositor
 ```
 app/
   controllers/      # Rails controllers
+    api/v1/         # Machine API: HMAC-signed internal endpoints and inbound hooks
     api/v2/         # REST API v2 controllers
     users/          # The user's own pages: home, inbox, profile settings, public profile, Devise (views in views/users/<controller>/)
     teams/          # Team pages (views in views/teams/<controller>/)
     repos/          # Repository pages; Repos::BaseController loads the repository (views in views/repos/<controller>/)
     admin/          # Admin-panel controllers
-    profiles/       # User profile controllers
   models/           # ActiveRecord models
   services/         # Service objects, nested by feature (Service::Base in services/service/base.rb)
   jobs/             # Sidekiq jobs
@@ -52,6 +52,10 @@ app/
     lib/            # Controller-independent helpers (debounce, mention picker, mermaid renderer, time_format …)
   mailers/
   validators/
+  channels/         # ActionCable connection
+  git/              # Git-layer domain objects (blob, tree, commit, diff, conflict …)
+  lib/              # App-dependent code that is none of the above (PageSizes, Manual, FlyoutMenus, markdown/ …)
+lib/                # Code independent of the application (gitskiff/, git_object/, gitaly/, core_ext/, tasks/ …)
 config/
   routes.rb         # Draws 8 sub-files from config/routes/
   routes/           # api_v2.rb, api_v1.rb, auth.rb, misc.rb, admin.rb, team.rb, user.rb, repo.rb
@@ -124,7 +128,7 @@ development:
   pool:     $DB_POOL          # default: 5
 ```
 
-Schema version: `2026_12_27_000002` — **86 tables**. `bin/test` re-dumps `db/schema.rb` from the migrated test database; never hand-edit it.
+Schema version: `2026_12_27_000002` — **80 tables**. `bin/test` re-dumps `db/schema.rb` from the migrated test database; never hand-edit it.
 
 ---
 

@@ -509,7 +509,7 @@ Rails. See [docker/frontend-assets.md](../docker/frontend-assets.md#6-error-page
 
 - Repos and namespaces created before the split have storage `127.0.0.1`,
   which now points at the rails container itself. Change them to `gitaly-1`
-  (the `storages` / address columns, e.g. with `Storages::CorrectService`),
+  (the `storages` / address columns),
   and reset the new-namespace list if it was edited at runtime
   (`Setting.new_namespace_list`, kept in Redis). New namespaces default to
   `GITALY_STORAGE_NAME` (`gitaly-1`).

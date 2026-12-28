@@ -355,7 +355,7 @@ issue's under the repository's issues (`TicketRoutesHelper#ticket_page_path`,
 
 `PullRequest.linkable_tickets_for(repo, user)` is the one rule behind every
 entry point — the PR sidebar **Linked tickets** dropdown
-(`PullRequests::TicketCandidatesController`), the new-PR form, body mentions,
+(`Repos::PullRequests::TicketCandidatesController`), the new-PR form, body mentions,
 commit messages and the API:
 
 - Scope: `repo.issues.active` — the tickets bound to the repository that are

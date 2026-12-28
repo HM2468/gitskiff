@@ -79,7 +79,7 @@ flyout menu is a flyout of the rail:
 - In the personal namespace one rail tile, My resources, holds the repository,
   pull request, ticket and team lists (`UserResources::TABS`, in that order):
   the tile is selected on each of them, opens the repositories and
-  `user_home/resources_nav` in the user flyout menu switches between them.
+  `users/home/resources_nav` in the user flyout menu switches between them.
   The lists filter with dropdowns in their own header (`repos/filter_dropdown`),
   not with flyout menu links.
 - Repo pages keep the sidebar (tab "Repositories") and have no flyout menu:

@@ -31,7 +31,7 @@ Form tier (every search navigates):
 - `shared/_search_form`: the repository list (`repos/_repo_table`), branches,
   tags, the pull request list, team members, the team ticket list
   (`teams/_ticket_table`), the sprint planning backlog and the personal pull
-  request and ticket lists (`user_home/_list_search`).
+  request and ticket lists (`users/home/_list_search`).
 - `shared/_search_box` with `submit: true` in the admin filter forms: admin
   users and admin repositories.
 

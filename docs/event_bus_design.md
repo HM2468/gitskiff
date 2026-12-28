@@ -7,7 +7,7 @@ The event bus is GitSkiff's single notification pipeline: business code publishe
 | Publish | `EventBus.publish` → `EventBus::Publisher` | caller's request / job, inside its transaction |
 | Fan out | `EventBus::FanoutJob` → `EventBus::Fanout` | Sidekiq `notification` queue, after commit |
 | Deliver | `Dispatcher::DeliveryJob` → `Dispatcher::Router` → `Dispatcher::Channels::*` | Sidekiq, one job per delivery |
-| Read | `InboxController`, `EventBus::InboxService`, `InboxBroadcaster` | Web + ActionCable |
+| Read | `Users::InboxController`, `EventBus::InboxService`, `InboxBroadcaster` | Web + ActionCable |
 | Configure | `NotificationSettingsController`, `NotificationUnsubscribesController`, repo / team webhook settings | Web |
 
 ## Design decisions
@@ -242,7 +242,7 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 
 ## Inbox
 
-- **Routes** (`config/routes/user.rb`, `InboxController`, `UserHomeNamespace` — owner only, others 403):
+- **Routes** (`config/routes/user.rb`, `Users::InboxController`, `UserHomeNamespace` — owner only, others 403):
 
   | Route | Action |
   |-------|--------|
