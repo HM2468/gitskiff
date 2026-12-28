@@ -76,14 +76,14 @@ pipeline {
     }
 
     stage('lint') {
-      steps { script { check('lint') { sh 'bundle exec rubocop' } } }
+      steps { script { check('lint') { sh 'bin/lint ruby erb js schema go' } } }
     }
 
     stage('i18n') {
       steps {
         script {
           check('i18n') {
-            sh 'bundle exec i18n-tasks missing && bundle exec i18n-tasks check-normalized'
+            sh 'bin/lint i18n'
           }
         }
       }

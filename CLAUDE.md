@@ -17,6 +17,7 @@ In Claude Code this is enforced: `.claude/rules/*.md` loads the hard rules of an
 ## Always
 
 - Code comments in English.
+- `bin/lint` passes before a commit; `bin/lint --fix` formats.
 - User-facing text through `t('key')`, in both `en` and `zh-CN`. A team's ticket is "ticket" / 工作项, with no synonym.
 - Follow Rails defaults; tests mirror the source path and are listed in `test/integration_plan.rb` and `docs/testing/features.md`.
 
@@ -25,6 +26,7 @@ In Claude Code this is enforced: `.claude/rules/*.md` loads the hard rules of an
 | Before you … | Read |
 |---|---|
 | write or change any code | [docs/coding_rules/general.md](docs/coding_rules/general.md) (`§G1`…) |
+| commit; change locales, `db/schema.rb` or a lint setting | [docs/coding_rules/lint.md](docs/coding_rules/lint.md) (`§G12`) |
 | change anything a user sees (views, CSS, Stimulus, frontend dependencies) | [docs/coding_rules/frontend.md](docs/coding_rules/frontend.md) (`§F1`…) |
 | write or change a control or shared component | [docs/coding_rules/components.md](docs/coding_rules/components.md) (`§F1`) |
 | touch colors, app chrome or themes | [docs/coding_rules/themes.md](docs/coding_rules/themes.md) (`§F9`) |

@@ -1,0 +1,36 @@
+#!/usr/bin/env ruby
+# Runs the pinned Biome binary (JavaScript lint and format, no Node). The binary
+# is downloaded once into .cache/biome and verified against the checksum below,
+# so every machine formats with the same build. To upgrade, change VERSION and
+# all checksums together (asset digests of the GitHub release).
+require 'digest'
+require 'fileutils'
+require 'rbconfig'
+
+VERSION = '2.6.12'
+CHECKSUMS = {
+  'darwin-arm64' => '5cbf5433d99a00f836d6082067acd1d39a973a12fb726617e4e28756ad0d93ff',
+  'darwin-x64' => '1212a6891e8437f231862df52036447e2e91315cfa2adc8e6f8905205bdd7c5d',
+  'linux-arm64' => '2fa8e850408874cdc01302f49d5951273be076521e4d5e0872ac8d455bf9c703',
+  'linux-x64' => 'd28f1c467655b1e1dd0a90e3459d6f954c50a9e9f463838042fd82ddb2dee400'
+}.freeze
+
+os = RbConfig::CONFIG['host_os'].include?('darwin') ? 'darwin' : 'linux'
+arch = RbConfig::CONFIG['host_cpu'].match?(/arm64|aarch64/) ? 'arm64' : 'x64'
+platform = "#{os}-#{arch}"
+root = File.expand_path('..', __dir__)
+binary = File.join(root, '.cache/biome', "biome-#{VERSION}-#{platform}")
+
+unless File.executable?(binary)
+  FileUtils.mkdir_p(File.dirname(binary))
+  partial = "#{binary}.part"
+  url = "https://github.com/biomejs/biome/releases/download/%40biomejs%2Fbiome%40#{VERSION}/biome-#{platform}"
+  system('curl', '-fsSL', '-o', partial, url) or abort("bin/biome: download failed: #{url}")
+  abort("bin/biome: checksum mismatch for #{url}") unless Digest::SHA256.file(partial).hexdigest == CHECKSUMS.fetch(platform)
+
+  File.chmod(0o755, partial)
+  File.rename(partial, binary)
+end
+
+Dir.chdir(root)
+exec(binary, *ARGV)

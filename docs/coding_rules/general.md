@@ -8,6 +8,7 @@ ones for everything a user sees are `§F1`… in [coding_rules/frontend.md](fron
 | Code organization | G1 Rails Conventions · G2 Comments · G3 Regular expressions |
 | Data and backend | G4 Migrations · G5 Pagination · G6 Time zones · G7 Alba serializers · G8 Team knowledge base storage |
 | Text and documentation | G9 User-facing text · G10 User manual · G11 Feature map |
+| Lint and generated files | G12, in [lint.md](lint.md): `bin/lint`, locales, `db/schema.rb` |
 
 ---
 
@@ -105,10 +106,10 @@ No hardcoded user-facing strings. Always use `t('key')` / `I18n.t('key')`. Add k
 After any change to locale files under `config/locales/`, always run:
 
 ```bash
-RBENV_VERSION=4.0.10 rbenv exec bundle exec i18n-tasks normalize
+bin/lint --fix i18n
 ```
 
-Also check for gaps and leftovers: `bundle exec i18n-tasks missing` (keys missing in either locale) and `bundle exec i18n-tasks unused` (keys no longer referenced).
+It normalizes the files and reports keys missing in either locale or no longer referenced ([lint.md](lint.md)).
 
 **Dynamic keys are registered in `ignore_unused`.** A key built at run time — interpolated (`t("ticket_states.#{key}")`), stored as data (`name_i18n_key`, `tickets.form.updated_*` maps), passed in as a prefix (`shared/_scope_matrix` `key_prefix:`) or read by a gem (Devise, Doorkeeper, ActiveRecord) — is invisible to i18n-tasks. In the same change that introduces it, add its family to `ignore_unused` in `config/i18n-tasks.yml` with a one-line comment naming the call site (narrowest pattern that covers it, e.g. `'tickets.form.updated_*'`, not `'tickets.*'`); remove the entry when the dynamic call goes. This keeps `i18n-tasks unused` at zero, so whatever it reports is genuinely dead and can be removed with `bundle exec i18n-tasks rm <keys>` without re-auditing dynamic call sites.
 

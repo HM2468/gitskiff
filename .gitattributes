@@ -1,0 +1,4 @@
+# LF in every checkout, whatever core.autocrlf says
+* text=auto eol=lf
+# Vendored files stay byte for byte
+vendor/** -text

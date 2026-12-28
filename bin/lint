@@ -1,0 +1,57 @@
+#!/usr/bin/env ruby
+# Every static check of the repository, the same on every machine and in CI
+# (docs/coding_rules/lint.md).
+#
+#   bin/lint                 check everything
+#   bin/lint --fix           rewrite files where a tool can, then report the rest
+#   bin/lint ruby js         only the named groups: ruby erb js i18n schema go
+Dir.chdir(File.expand_path('..', __dir__))
+
+fix = !ARGV.delete('--fix').nil?
+
+def run(*command)
+  puts "$ #{command.join(' ')}"
+  system(*command)
+end
+
+def schema_check
+  schema = File.read('db/schema.rb')
+  latest = Dir['db/migrate/*.rb'].map { File.basename(_1)[/\A\d+/] }.max
+  errors = []
+  errors << "db/schema.rb is not at the latest migration #{latest}" unless schema[/define\(version: ([\d_]+)\)/, 1]&.delete('_') == latest
+  errors << 'db/schema.rb has a non-canonical ::text[] cast: dump it again' if schema.include?('::text[]')
+  puts(errors.empty? ? 'db/schema.rb OK' : errors)
+  errors.empty?
+end
+
+def gofmt_check(fix)
+  files = `git ls-files -z -- 'golang/*.go'`.split("\0").select { File.file?(_1) }
+  run('gofmt', '-w', *files) if fix
+  unformatted = IO.popen([ 'gofmt', '-l', *files ], &:read)
+  ok = $?.success? && unformatted.empty?
+  puts(ok ? "gofmt OK (#{files.size} files)" : "not gofmt-formatted:\n#{unformatted}")
+  ok
+end
+
+GROUPS = {
+  'ruby' => -> { run('bundle', 'exec', 'rubocop', *('-a' if fix)) },
+  'erb' => -> { run('bundle', 'exec', 'erb_lint', '--lint-all', *('-a' if fix)) },
+  'js' => -> { run('bin/biome', 'check', *('--write' if fix)) },
+  'i18n' => lambda {
+    normalized = !fix || run('bundle', 'exec', 'i18n-tasks', 'normalize')
+    run('bundle', 'exec', 'i18n-tasks', 'health') && normalized
+  },
+  'schema' => -> { schema_check },
+  'go' => -> { gofmt_check(fix) }
+}.freeze
+
+unknown = ARGV - GROUPS.keys
+abort "bin/lint: unknown group #{unknown.join(', ')} (#{GROUPS.keys.join(' ')})" if unknown.any?
+
+failed = (ARGV.empty? ? GROUPS.keys : ARGV).reject do |name|
+  puts "\n==> #{name}"
+  GROUPS.fetch(name).call
+end
+abort "\nlint FAILED: #{failed.join(' ')}" if failed.any?
+
+puts "\nlint OK"

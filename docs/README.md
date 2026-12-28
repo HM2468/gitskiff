@@ -5,14 +5,15 @@ Complete index of GitSkiff documentation. The root
 everything else is listed here.
 
 Coding conventions live in [coding_rules/general.md](coding_rules/general.md), the frontend ones in
-[coding_rules/frontend.md](coding_rules/frontend.md); [CLAUDE.md](../CLAUDE.md) points to both.
+[coding_rules/frontend.md](coding_rules/frontend.md), lint and generated files in
+[coding_rules/lint.md](coding_rules/lint.md); [CLAUDE.md](../CLAUDE.md) points to them.
 
 The documents are grouped by subject; [architecture.md](architecture.md)
 and [attribution.md](attribution.md) sit beside this index.
 
 | Directory | Holds |
 |---|---|
-| `coding_rules/` | the binding rules: general, frontend, shared components, themes |
+| `coding_rules/` | the binding rules: general, lint, frontend, shared components, themes |
 | `operations/` | local development, deployment, running an instance |
 | `design/` | subsystem designs: tickets, pull requests, CI/CD, notifications, permissions … |
 | `git/` | the Git layer: hooks, push processing, Gitaly |

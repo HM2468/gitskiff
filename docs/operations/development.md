@@ -344,6 +344,10 @@ bin/rails test test/services
 bin/rails test test/mailers/dispatcher/mailer_test.rb:12
 ```
 
+### Lint
+
+`bin/lint` (`bin/lint --fix` to format) — [coding_rules/lint.md](../coding_rules/lint.md).
+
 ### API spec check
 
 ```shell

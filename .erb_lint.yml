@@ -1,0 +1,14 @@
+---
+# The default linters only. Ruby inside templates is not run through RuboCop.
+EnableDefaultLinters: true
+linters:
+  # Autocomplete is a per-form product decision, not formatting
+  RequireInputAutocomplete:
+    enabled: false
+  # <script type="application/json"> carries data to Stimulus controllers
+  AllowedScriptType:
+    allowed_types:
+      - text/javascript
+      - application/json
+      - importmap
+      - module

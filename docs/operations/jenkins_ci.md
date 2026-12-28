@@ -363,8 +363,8 @@ Defined by the root `Jenkinsfile`; parameters come from the seeded job:
 | Stage | Command | Sidecars |
 | --- | --- | --- |
 | `prepare` | pull `CI_IMAGE`, `bundle install` | — |
-| `lint` | `bundle exec rubocop` | — |
-| `i18n` | `i18n-tasks missing` + `check-normalized` | — |
+| `lint` | `bin/lint ruby erb js schema go` | — |
+| `i18n` | `bin/lint i18n` | — |
 | `api-docs` | `bin/rails api:docs:check` | — |
 | `go-test` | `make test` in `golang/git-gate` and `golang/git-lfs` | — |
 | `test` | build gitaly + git-hook, then `bin/test` | PostgreSQL 18, Redis; MinIO from `Procfile.test` |

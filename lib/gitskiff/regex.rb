@@ -191,5 +191,13 @@ module Gitskiff
     CICD_CHECK_NAME     = %r{\A#{CICD_NAME_SOURCE}/#{CICD_NAME_SOURCE}\z}
     # The source of a run: the team integration that reported it
     CICD_SOURCE_KEY     = /\Acicd_integration:[1-9][0-9]*\z/
+
+    # One element of a varchar ARRAY as PostgreSQL prints it
+    PG_VARCHAR_LITERAL_SOURCE = "'(?:[^']|'')*'::character varying"
+    PG_VARCHAR_LIST_SOURCE = "#{PG_VARCHAR_LITERAL_SOURCE}(?:, #{PG_VARCHAR_LITERAL_SOURCE})*"
+    PG_VARCHAR_LITERAL = /#{PG_VARCHAR_LITERAL_SOURCE}/
+    # A varchar ARRAY cast to text[] as a whole, with or without its own parentheses
+    PG_GROUPED_VARCHAR_ARRAY = /\(ARRAY\[(#{PG_VARCHAR_LIST_SOURCE})\]\)::text\[\]/
+    PG_VARCHAR_ARRAY = /ARRAY\[(#{PG_VARCHAR_LIST_SOURCE})\]::text\[\]/
   end
 end

@@ -55,6 +55,7 @@ group :development do
   gem 'annotaterb'
   gem 'rubocop'
   gem 'i18n-tasks'
+  gem 'erb_lint', '~> 0.9.0'
   # protoc for script/gitaly-generate-ruby-proto. Pinned: its version shapes the
   # generated stubs in lib/gitaly/proto, so bump it only together with a
   # regeneration. The gem ships only binaries (no lib/), so it is never required.

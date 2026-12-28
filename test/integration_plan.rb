@@ -177,6 +177,7 @@ module IntegrationPlan
           integration/pulls/revert_test.rb
           integration/pulls/conflicts_test.rb
           lib/gitskiff/url_blocker_test.rb
+          lib/gitskiff/schema_canonicalizer_test.rb
           lib/gitskiff/submodule_links_test.rb
           lib/mentions/parser_test.rb
           lib/kb_notifications_test.rb

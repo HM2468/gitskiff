@@ -47,7 +47,6 @@ node_modules
 .cache/
 rspec_html_reports
 junit_rspec.xml
-.ruby-version
 .byebug_history
 ENABLE_GITALY
 .tool-versions

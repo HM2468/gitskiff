@@ -39,7 +39,7 @@ module Gitskiff
     # cron_time_zone is required above (an initializer must not autoload a
     # reloadable constant), and the generated stubs' file names do not match
     # their constants — every *_pb.rb opens the top-level Gitaly.
-    config.autoload_lib(ignore: %w[core_ext tasks gitskiff/cron_time_zone.rb gitaly/proto.rb gitaly/proto])
+    config.autoload_lib(ignore: %w[core_ext tasks gitskiff/cron_time_zone.rb gitskiff/schema_canonicalizer.rb gitaly/proto.rb gitaly/proto])
 
     initializer 'gitskiff.autoloader', before: :setup_main_autoloader do
       # Teach Zeitwerk the acronyms and directory-to-constant mappings.

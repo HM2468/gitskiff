@@ -248,6 +248,7 @@ Hook business rules and lifecycle: [git_hooks.md](../git/git_hooks.md).
 |---------|-------|-------|--------|
 | Markdown / editor preview, upload staging, Markdown assets, Web attachments | `/preview/*`, `/uploads/stage`, `/markdown_assets`, `/attachments` | `test/integration/markdown_uploads_test.rb` | ✅ |
 | Outbound URL blocking (SSRF) | `Gitskiff::UrlBlocker` | `test/lib/gitskiff/url_blocker_test.rb` | ✅ |
+| Stable `db/schema.rb` dump whatever way the database was built | `bin/rails db:schema:dump` | `test/lib/gitskiff/schema_canonicalizer_test.rb` | ✅ |
 | Upload / orphan file cleanup jobs | `Files::*Job` | `test/jobs/cleanup_jobs_test.rb` | ✅ |
 | Test execution plan | `test/integration_plan.rb` | `test/integration_plan_test.rb` | ✅ |
 | Demo recording data: `demo:create_pull_requests` (twenty PRs from the `target-NN` / `source-NN` branches, two reviewers who may review and never the author, a second label; [lib/tasks/demo/README.md](../../lib/tasks/demo/README.md)) | `bin/rails demo:create_pull_requests` | `test/lib/seeder/demo_pull_requests_test.rb` | ✅ |
