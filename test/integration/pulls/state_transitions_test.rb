@@ -127,7 +127,7 @@ class PullRequestStateTransitionsIntegrationTest < IntegrationTests::TestCase
                  PullRequest.counts_by_state(repo.pull_requests))
 
     # Without a sort the list shows the open ones first, then merged, then closed
-    listed = Gitskiff::FilterService.new(repo.pull_requests, { state: 'all' }, alice).call
+    listed = PullRequests::UserFilterService.new(repo.pull_requests, { state: 'all' }, alice).call
     assert_equal [ kept_open.id, reopened.id ].sort, listed.first(2).map(&:id).sort
     assert_equal [ merged.id, closed.id ], listed.last(2).map(&:id)
   end

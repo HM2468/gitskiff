@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-module Gitskiff
-  class FilterService
+module PullRequests
+  # The filters and sort of a user's pull request lists, across repositories
+  class UserFilterService
     # A pull request list without a sort shows the open ones first, then the
     # merged, then the closed (the rank the state column carries by name).
     STATE_SORT_SQL = <<~SQL.squish

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Gitskiff
+module Repos
   class RefsQueryService
     def initialize(repository, params = {})
       @repository = repository

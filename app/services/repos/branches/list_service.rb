@@ -150,7 +150,7 @@ module Repos
 
       def cached_all_git_branches
         @cached_all_git_branches ||=
-          Gitskiff::BranchesQueryService.new(repo.repository, sort: @query[:sort], search: @query[:search]).execute
+          Repos::Branches::QueryService.new(repo.repository, sort: @query[:sort], search: @query[:search]).execute
       end
 
       def cached_branches_by_state

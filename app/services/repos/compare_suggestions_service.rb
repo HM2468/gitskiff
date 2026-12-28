@@ -49,7 +49,7 @@ module Repos
     end
 
     def branches
-      Gitskiff::BranchesQueryService.new(repository, sort: 'updated_desc').fetch_branches_by_state['all']
+      Repos::Branches::QueryService.new(repository, sort: 'updated_desc').fetch_branches_by_state['all']
     end
 
     # Newest first, and without tags whose target is missing

@@ -31,7 +31,7 @@ module Users
       pull_requests = pull_requests.where(repos: { public: params[:repo_type] }) if params[:repo_type].present?
       pull_requests = pull_requests.where(repo_id: Repo.in_namespace(@namespace).select(:id)) if @namespace
 
-      filter = Gitskiff::FilterService.new(pull_requests, params.slice(*FILTER_KEYS).merge(status:))
+      filter = PullRequests::UserFilterService.new(pull_requests, params.slice(*FILTER_KEYS).merge(status:))
       filter.need_count = with_counts
       pull_requests = filter.call
       if with_counts
