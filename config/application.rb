@@ -125,6 +125,14 @@ module Gitskiff
     config.active_record.belongs_to_required_by_default = true
     config.active_record.belongs_to_required_validates_foreign_key = false
 
+    # SHA256 wherever Rails hashes or derives a key (the Rails 7 defaults):
+    # cache digests, secret_key_base-derived keys (cookies, signed tokens,
+    # Devise tokens) and Active Record encryption.
+    config.active_support.hash_digest_class = OpenSSL::Digest::SHA256
+    config.active_support.key_generator_hash_digest_class = OpenSSL::Digest::SHA256
+    config.active_record.encryption.hash_digest_class = OpenSSL::Digest::SHA256
+    config.active_record.encryption.support_sha1_for_non_deterministic_encryption = false
+
     config.active_record.yaml_column_permitted_classes = [ Symbol ]
     config.active_record.use_yaml_unsafe_load = true
   end
