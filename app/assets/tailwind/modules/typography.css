@@ -1,5 +1,5 @@
 /*  Typography tokens: the single source of every font size and family
-    (docs/frontend_rules.md §12). Tailwind turns --text-* into text-* utilities and
+    (docs/coding_rules_frontend.md §F10). Tailwind turns --text-* into text-* utilities and
     --font-* into font-* utilities; plain CSS uses var(--text-*) / var(--font-*).
     The default Tailwind scale (text-xs 12px … text-5xl 48px) stays available. */
 @theme {
@@ -27,7 +27,7 @@
 }
 
 @layer components {
-  /* Text roles (docs/frontend_rules.md §12): use these instead of repeating the utilities */
+  /* Text roles (docs/coding_rules_frontend.md §F10): use these instead of repeating the utilities */
   .page-title     { @apply text-xl font-semibold text-gray-900; }
   .section-title  { @apply text-base font-semibold text-gray-900; }
   .auth-title     { @apply text-xl font-bold text-gray-900; }

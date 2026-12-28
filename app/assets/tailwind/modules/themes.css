@@ -10,7 +10,7 @@
     forest and charcoal darken the icon rail, its flyout menu and the create
     menu that opens on the same ground (dropdown-on-rail, dropdown.css — it
     reads the flyout menu's tokens and the dark-glass rules below). The
-    header bar stays light in every theme (docs/frontend_rules.md §15): a theme gives it
+    header bar stays light in every theme (docs/coding_rules_frontend.md §F9): a theme gives it
     the lightest step of its own hue, never the rail's dark color — classic
     keeps the white bar of tokens.css. Its block sets the ground, the border
     and the hover / control fills one step apart (the rail's own tone is too

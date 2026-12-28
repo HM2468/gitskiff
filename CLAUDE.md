@@ -4,7 +4,7 @@ Git hosting platform, independently developed by its author, providing repositor
 
 **Main branch**: main
 
-**Documentation**: [docs/README.md](docs/README.md) indexes every developer document; [docs/architecture.md](docs/architecture.md) is the component overview and [docs/frontend.md](docs/frontend.md) the explanatory companion of [docs/frontend_rules.md](docs/frontend_rules.md), which holds the binding frontend rules.
+**Documentation**: [docs/README.md](docs/README.md) indexes every developer document; [docs/architecture.md](docs/architecture.md) is the component overview and [docs/frontend.md](docs/frontend.md) the explanatory companion of [docs/coding_rules_frontend.md](docs/coding_rules_frontend.md), which holds the binding frontend rules.
 
 ---
 
@@ -44,10 +44,10 @@ app/
   serializers/      # Alba serializers (API v2, webhooks/v1)
   policies/         # Pundit policies
   helpers/          # View helpers (ui_icons_helper.rb, ui_components_helper.rb …)
-  views/            # ERB templates grouped by controller; shared components in views/shared/ (§7)
+  views/            # ERB templates grouped by controller; shared components in views/shared/ (§F1)
   javascript/
     application.js  # Turbo setup, custom confirm dialog
-    flash.js        # The shared flash renderer (§6 "Flash messages")
+    flash.js        # The shared flash renderer (§F6 "Flash messages")
     controllers/    # Stimulus controllers (controllers/index.js eager-loads them)
     lib/            # Controller-independent helpers (debounce, mention picker, mermaid renderer, time_format …)
   mailers/
@@ -62,10 +62,10 @@ config/
   settings.yml      # Main app config (gitskiff: key under each environment)
   importmap.rb      # JS package pins (CodeMirror 6, flatpickr, Stimulus, Turbo)
   locales/          # Split per top-level key; config/i18n-tasks.yml routes each key to its file
-    app.en.yml / app.zh-CN.yml      # application strings (§2)
+    app.en.yml / app.zh-CN.yml      # application strings (§G9)
     templates.*.yml                 # the team description templates (README, pull request, ticket, KB document)
     kb_notifications.*.yml          # knowledge-base notification and inbox texts
-    manuals.*.yml                   # the user manual (§18)
+    manuals.*.yml                   # the user manual (§G10)
 db/
   schema.rb         # see Database
   migrate/
@@ -94,7 +94,7 @@ docker/
   nginx/            # Reverse-proxy + SSH stream config, the static error pages
   postgres/         # init.sh
   git-gate/ gitaly/ lfsd/ mcp/ jenkins/ minio/ secrets/   # per-service config templates and entrypoints
-docs/               # Developer docs; README.md is the index, features.md the feature → test map (§22)
+docs/               # Developer docs; README.md is the index, features.md the feature → test map (§G11)
 integrations/jenkins/   # Shared Library of the CI/CD integration; the root Jenkinsfile is Gitskiff's own checks
 golang/             # auth, common, git-gate, git-hook, git-lfs, gitaly, mcp
 ```
@@ -166,13 +166,13 @@ Rules that always apply:
 
 ## Coding Conventions
 
-**Before writing or changing code, read [docs/coding_conventions.md](docs/coding_conventions.md)** (Rails conventions and the numbered rules `§N`); **for anything a user sees, also [docs/frontend_rules.md](docs/frontend_rules.md).** Their rules bind like the ones in this file. A `§N` anywhere refers to those two files. The ones that must never be broken:
+**Before writing or changing code, read [docs/coding_rules_general.md](docs/coding_rules_general.md)** (rules `§G1`…); **for anything a user sees, also [docs/coding_rules_frontend.md](docs/coding_rules_frontend.md) (rules `§F1`…).** Their rules bind like the ones in this file. The ones that must never be broken:
 
-- Never run migrations; generate the file only (§4). Never change a local account's password or credentials.
-- Code comments are English only (§1).
-- No hardcoded user-facing strings: `t('key')`, both `en` and `zh-CN` (§2). A team's ticket is "ticket" / 工作项, with no synonym.
-- Follow Rails defaults (`load_defaults 8.1`, Zeitwerk naming, REST routes); tests mirror the source path and are listed in `test/integration_plan.rb` and `docs/features.md` (§22).
-- Pagination sizes come from `PageSizes` (§10); server time is UTC, never `Time.now` / `Date.today` (§14).
+- Never run migrations; generate the file only (§G4). Never change a local account's password or credentials.
+- Code comments are English only (§G2).
+- No hardcoded user-facing strings: `t('key')`, both `en` and `zh-CN` (§G9). A team's ticket is "ticket" / 工作项, with no synonym.
+- Follow Rails defaults (`load_defaults 8.1`, Zeitwerk naming, REST routes); tests mirror the source path and are listed in `test/integration_plan.rb` and `docs/features.md` (§G11).
+- Pagination sizes come from `PageSizes` (§G5); server time is UTC, never `Time.now` / `Date.today` (§G6).
 - Reuse shared view components; colors and sizes come from tokens and shared classes; no native `alert` / `confirm`; no CDN.
 
 ---
@@ -197,7 +197,7 @@ The local default URL is `http://gitskiff.test` (hosts entry, no certificate req
 
 ```bash
 bundle install
-bin/rails db:create db:schema:load   # db:migrate runs seeder:install on a fresh database (§4)
+bin/rails db:create db:schema:load   # db:migrate runs seeder:install on a fresh database (§G4)
 bin/rails db:seed                    # every file in db/seeds/, in order (ticket presets included)
 bin/rails seeder:install             # demo team / tickets / knowledge base, once per database (seeder:demo to add them later by hand)
 bin/dev-go build                     # the Go :dev images bin/dev runs (gitaly, git-gate, lfsd, mcp); again after Go changes

@@ -1,6 +1,6 @@
 /*  The app shell: workspace layout (rail + flyout menu + content), sidebar
     panels and the narrow-screen fallback. Pages with a workspace never
-    scroll as a document — see "Layout behavior" in docs/frontend_rules.md. */
+    scroll as a document — see "Layout behavior" in docs/coding_rules_frontend.md. */
 @layer components {
   /* Keep the existing shell classes so every namespace and repository
      view shares the neutral canvas, including sticky PR headings. */

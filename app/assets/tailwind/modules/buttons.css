@@ -1,4 +1,4 @@
-/*  Buttons — one shared system (docs/frontend_rules.md §16): .btn / .btn-icon with size
+/*  Buttons — one shared system (docs/coding_rules_frontend.md §F3): .btn / .btn-icon with size
     and variant classes. Colors come only from the --btn-* tokens (tokens.css
     and the theme blocks in themes.css), so a theme recolors every button. */
 @utility button-base {
