@@ -145,6 +145,16 @@
   margin-bottom: 1rem;
   background: var(--app-content-bg);
 }
+/*  A large diff holds tens of thousands of rows, and the header's fold resizes
+    the pane on every frame: files off screen skip style, layout and paint.
+    Until a file has been rendered its height comes from its line count
+    (--diff-lines, lines do not wrap), so anchor jumps land where they should. */
+.diff-file-content {
+  overflow: hidden;
+  border-radius: 0 0 6px 6px;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto calc(var(--diff-lines, 0) * var(--text-code) * 1.5);
+}
 .diff-file-header {
   display: flex;
   align-items: center;

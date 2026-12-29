@@ -243,7 +243,7 @@
           </div>
 
           <%# Diff content %>
-          <div data-diff-file-target="content" style="overflow:hidden;border-radius:0 0 6px 6px">
+          <div data-diff-file-target="content" class="diff-file-content" style="--diff-lines: <%= diff_file.diff_lines.size %>">
             <% if diff_file.binary? %>
               <div class="diff-notice"><%= t('repos.commits.show.binary_file') %></div>
             <% elsif diff_file.too_large? %>
