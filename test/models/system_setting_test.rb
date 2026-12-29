@@ -43,22 +43,27 @@ class SystemSettingTest < ActiveSupport::TestCase
     assert_equal 25, JSON.parse(SystemSetting.find_by!(key: 'limits').config_json)['bulk_push_refs_threshold']
   end
 
-  test 'diff limits default to 200 KB / 200 files / 50000 lines and a saved change applies at once' do
+  test 'diff limits default to 200 KB / 500 files / 50000 lines / 5 a page and a saved change applies at once' do
     assert_equal 200.kilobytes, GitObject::Diff.patch_hard_limit_bytes
-    assert_equal({ max_files: 200, max_lines: 50_000 }, Commit.max_diff_options)
+    assert_equal({ max_files: 500, max_lines: 50_000 }, Commit.max_diff_options)
+    assert_equal 5, SystemSetting.get(:git_diff_limit, :files_per_page)
 
-    save_section(:diff_settings, config: { max_patch_bytes: 300_000, max_files: 50, max_lines: 1000 })
+    save_section(:git_diff_limit,
+                 config: { max_patch_bytes: 300_000, max_files: 50, max_lines: 1000, files_per_page: 20 })
     SystemSetting::Current.reset
 
     assert_equal 300_000, GitObject::Diff.patch_hard_limit_bytes
     assert_equal 30_000, GitObject::Diff.patch_safe_limit_bytes
     assert_equal({ max_files: 50, max_lines: 1000 }, Commit.max_diff_options)
     assert_equal 300_000, GitObject::DiffCollection.limits.max_patch_bytes
+    assert_equal 20, SystemSetting.get(:git_diff_limit, :files_per_page)
   end
 
-  test 'diff patch limit cannot exceed the Gitaly cap' do
-    assert_not build_section(:diff_settings, config: { max_patch_bytes: 512_001 }).valid?
-    assert build_section(:diff_settings, config: { max_patch_bytes: 512_000 }).valid?
+  test 'diff limits cannot exceed the Gitaly caps' do
+    { max_patch_bytes: 512_000, max_files: 5000, max_lines: 250_000, files_per_page: 100 }.each do |field, cap|
+      assert build_section(:git_diff_limit, config: { field => cap }).valid?, field.to_s
+      assert_not build_section(:git_diff_limit, config: { field => cap + 1 }).valid?, field.to_s
+    end
   end
 
   test 'the switch is a config key' do

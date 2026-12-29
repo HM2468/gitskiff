@@ -236,22 +236,6 @@ en:
               spaces, for example jenkins.internal, 10.0.0.0/8. Entries that are neither
               are ignored.
           title: CI/CD
-        diff_settings:
-          description: Size limits for diffs on commit, compare and pull request pages
-            and in the API. Changes apply to the next page load.
-          fields:
-            max_files: Files per diff
-            max_lines: Lines per diff
-            max_patch_bytes: Patch size per file (bytes)
-          hints:
-            max_files: A diff with more changed files is cut off after this many.
-              Default 200.
-            max_lines: A diff with more changed lines in total is cut off at this
-              point. Default 50000.
-            max_patch_bytes: A file whose patch reaches this size is not rendered;
-              the page names this limit instead. Default 204800 (200 KB); Gitaly caps
-              it at 512000 (500 KB).
-          title: Diff settings
         general:
           description: Basic information about this instance.
           fields:
@@ -262,6 +246,26 @@ en:
               recording.
             site_name: Shown in mail subjects and footers.
           title: General
+        git_diff_limit:
+          description: Limits for diffs on commit, compare and pull request pages
+            and in the API. Changes apply to the next page load.
+          fields:
+            files_per_page: Files loaded at a time
+            max_files: Files per diff request
+            max_lines: Lines per diff request
+            max_patch_bytes: Patch size per file (bytes)
+          hints:
+            files_per_page: How many files the commit, compare and pull request pages
+              load at a time while scrolling. Default 5.
+            max_files: A diff with more changed files is cut off after this many.
+              One request is also cut off at this number times 5 KB of patches. Default
+              500; Gitaly caps it at 5000.
+            max_lines: A diff with more changed lines in total is cut off at this
+              point. Default 50000; Gitaly caps it at 250000.
+            max_patch_bytes: A file whose patch reaches this size is not rendered;
+              the page names this limit instead. Default 204800 (200 KB); Gitaly caps
+              it at 512000 (500 KB).
+          title: Git diff limits
         limits:
           description: Instance-wide limits for git operations.
           fields:

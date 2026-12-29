@@ -19,12 +19,12 @@ class Commit
     commits.map { |c| self.new(c, repo) }
   end
 
-  # Diffs above this size are cut off (overflow); the diff_settings system
+  # Diffs above this size are cut off (overflow); the git_diff_limit system
   # setting, read at the time of use
   def self.max_diff_options
     {
-      max_files: SystemSetting.get(:diff_settings, :max_files),
-      max_lines: SystemSetting.get(:diff_settings, :max_lines)
+      max_files: SystemSetting.get(:git_diff_limit, :max_files),
+      max_lines: SystemSetting.get(:git_diff_limit, :max_lines)
     }
   end
 

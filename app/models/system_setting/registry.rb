@@ -140,16 +140,20 @@ class SystemSetting
     end
 
     # Limits Gitaly applies when it computes diffs for the Web, API and PRs
-    # (CommitDiffRequest). The upper bounds are Gitaly's own caps
+    # (CommitDiffRequest), per request. The upper bounds are Gitaly's own caps
     # (internal/gitaly/diff/diff.go): a larger value would be clamped there.
     # max_patch_bytes: one file's patch at or above it comes back without a
     # body (too_large). max_files / max_lines: a diff beyond them is cut off
-    # (overflow).
-    section :diff_settings do
+    # (overflow); the byte total Gitaly stops at follows max_files
+    # (GitObject::DiffCollection.limits).
+    # files_per_page: how many files the Web diff pages load at a time.
+    section :git_diff_limit do
       field :max_patch_bytes, :integer, required: true, range: 10_240..GitObject::Diff::MAX_PATCH_BYTES_UPPER_BOUND,
                                         default: -> { GitObject::Diff::DEFAULT_MAX_PATCH_BYTES }
-      field :max_files,       :integer, required: true, range: 1..5000,    default: -> { 200 }
+      field :max_files,       :integer, required: true, range: 1..5000,    default: -> { 500 }
       field :max_lines,       :integer, required: true, range: 1..250_000, default: -> { 50_000 }
+      field :files_per_page,  :integer, required: true, range: 1..PageSizes::PAGE_SIZE_MAX,
+                                        default: -> { PageSizes::PAGE_SIZE_SM }
     end
 
     section :limits do

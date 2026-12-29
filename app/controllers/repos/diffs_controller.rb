@@ -101,7 +101,7 @@ class Repos::DiffsController < Repos::BaseController
               return head(:not_found) unless entry
               [ entry ]
             else
-              entries.slice(index, PAGE_SIZE_SM) || []
+              entries.slice(index, SystemSetting.get(:git_diff_limit, :files_per_page)) || []
             end
     patches = preview.patches(batch)
     if path && params[:expand] == '1'

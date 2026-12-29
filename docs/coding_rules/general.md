@@ -51,12 +51,15 @@ Every pagination size in the app is owned by the `PageSizes` module (`app/lib/pa
 | Constant | Value | Use for |
 |----------|-------|---------|
 | `PAGE_SIZE_XS` | 3 | teaser lists (previews, "recent N" blocks) |
-| `PAGE_SIZE_SM` | 5 | compact lists (releases, milestones, heavy rows like diffs) |
+| `PAGE_SIZE_SM` | 5 | compact lists (releases, milestones) |
 | `PAGE_SIZE_MD` | 10 | medium-density lists (events, dashboard feeds) |
 | `PAGE_SIZE_ML` | 15 | roomy row lists (team members) |
 | `PAGE_SIZE_LG` | 20 | standard tables (tags, branches) |
 | `PAGE_SIZE_XL` | 50 | large datasets (commits, contributors, search results) |
 | `PAGE_SIZE_MAX` | 100 | hard per-page ceiling (API / bulk endpoints) |
+
+The one size an administrator sets is how many files the diff pages load at a time:
+the `git_diff_limit.files_per_page` system setting (default `PAGE_SIZE_SM`).
 
 Rules:
 - **Never** define per-controller/per-service page-size constants (e.g. `PER_PAGE = 10`, `HTML_PER_PAGE = 25`), hardcode `.per(20)` / `.first(15)` for pagination, or hand-roll `params[:page].presence || 1` / `(params[:page] || 1).to_i`.

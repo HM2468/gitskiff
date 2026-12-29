@@ -25,7 +25,7 @@ module GitObject
     BROKEN_DIFF = '--broken-diff'
 
     # The default maximum content size to display a diff patch: the default of
-    # the diff_settings.max_patch_bytes system setting.
+    # the git_diff_limit.max_patch_bytes system setting.
     DEFAULT_MAX_PATCH_BYTES = 200.kilobytes
 
     # This is a limitation applied on the source (Gitaly), therefore we don't allow
@@ -112,7 +112,7 @@ module GitObject
 
       # Returns the limit of bytes a single diff file can reach before it
       # appears as 'collapsed' for end-users.
-      # By convention, it's 10% of diff_settings.max_patch_bytes.
+      # By convention, it's 10% of git_diff_limit.max_patch_bytes.
       #
       # Example: If we have 200k for max_patch_bytes, it will be 20k.
       #
@@ -122,12 +122,12 @@ module GitObject
       end
 
       # Returns the limit for a single diff file (patch), read at the time of
-      # use from the diff_settings.max_patch_bytes system setting.
+      # use from the git_diff_limit.max_patch_bytes system setting.
       #
       # Patches surpassing this limit shouldn't be persisted in the database
       # and will be presented as 'too large' for end-users.
       def patch_hard_limit_bytes
-        SystemSetting.get(:diff_settings, :max_patch_bytes)
+        SystemSetting.get(:git_diff_limit, :max_patch_bytes)
       end
     end
 

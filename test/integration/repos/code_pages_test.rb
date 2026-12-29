@@ -348,7 +348,7 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
     assert_response :bad_request
   end
 
-  # A patch over diff_settings.max_patch_bytes arrives without a body: both
+  # A patch over git_diff_limit.max_patch_bytes arrives without a body: both
   # diff views must name that limit (and link the file) instead of an empty
   # block; raising the setting renders the same file at once.
   def test_too_large_diff_names_the_patch_limit_and_follows_the_setting
@@ -380,7 +380,7 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
 
     # The row may already exist (db/seeds/004_system_settings.rb seeds every
     # section), so update it in place and restore the original value afterwards.
-    setting = SystemSetting.find_or_initialize_by(key: 'diff_settings')
+    setting = SystemSetting.find_or_initialize_by(key: 'git_diff_limit')
     original = setting.new_record? ? nil : setting.value
     begin
       setting.value = { 'max_patch_bytes' => GitObject::Diff::MAX_PATCH_BYTES_UPPER_BOUND }
@@ -391,9 +391,9 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
       refute_includes html, 'max_patch_bytes'
     ensure
       if original.nil?
-        SystemSetting.where(key: 'diff_settings').delete_all
+        SystemSetting.where(key: 'git_diff_limit').delete_all
       else
-        SystemSetting.where(key: 'diff_settings').update_all(value: original)
+        SystemSetting.where(key: 'git_diff_limit').update_all(value: original)
       end
       SystemSetting.reset_cache
     end
