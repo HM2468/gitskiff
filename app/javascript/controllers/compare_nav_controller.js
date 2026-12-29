@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Handles file-tree → single-file diff navigation on the compare page.
 export default class extends Controller {
-  static targets = ["toolbar", "filesPanel", "singleFile", "allFiles"]
+  static targets = ["toolbar", "filesPanel", "singleFile", "allFiles", "showAll"]
   static values = { diffsUrl: String, loadFailedMessage: String }
 
   connect() {
@@ -77,11 +77,13 @@ export default class extends Controller {
   _showSingleFile() {
     this.singleFileTarget.classList.remove("hidden")
     this.allFilesTarget.classList.add("hidden")
+    this.showAllTarget.classList.remove("hidden")
     // Keep the files panel visible — do not switch sidebar tab
   }
 
   _showAllFiles() {
     this.singleFileTarget.classList.add("hidden")
     this.allFilesTarget.classList.remove("hidden")
+    this.showAllTarget.classList.add("hidden")
   }
 }

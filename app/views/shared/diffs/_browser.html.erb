@@ -105,6 +105,15 @@
     <span class="diff-add-count font-medium">+<%= total_add %></span>
     <span class="text-gray-300">/</span>
     <span class="diff-del-count font-medium">-<%= total_del %></span>
+    <%# Shown with a single file picked from the tree; it sits in this bar so the
+        diff keeps the whole area below %>
+    <div class="hidden" data-compare-nav-target="showAll">
+      <button type="button" class="ml-2 flex items-center gap-1 text-(--color-primary) hover:underline text-xs"
+              data-action="click->compare-nav#showAll">
+        <%= remix_icon(:arrow_left, extra_class: 'text-xs') %>
+        <%= t('repos.compare.show_all_files') %>
+      </button>
+    </div>
     <% if show_back %>
       <div class="ml-auto"><%= render 'shared/back_button' %></div>
     <% end %>
@@ -178,13 +187,6 @@
 
       <%# Single-file view (shown when a file is selected from tree) %>
       <div id="compare-single-file" class="hidden" data-compare-nav-target="singleFile">
-        <div class="flex items-center gap-2 mb-3 text-sm text-gray-500">
-          <button class="flex items-center gap-1 text-(--color-primary) hover:underline text-xs"
-                  data-action="click->compare-nav#showAll">
-            <%= remix_icon(:arrow_left, extra_class: 'text-xs') %>
-            <%= t('repos.compare.show_all_files') %>
-          </button>
-        </div>
         <div id="compare-single-file-content"></div>
       </div>
 
