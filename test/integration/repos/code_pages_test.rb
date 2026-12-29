@@ -157,20 +157,24 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
 
   # --- commit diff -------------------------------------------------------------
 
-  def test_commit_page_renders_one_diff_view_per_load
+  def test_commit_page_loads_one_diff_view_in_pages
     sign_in bob
-    page = "#{base}/commit/#{head_commit.id}"
+    commit = head_commit
+    page = "#{base}/commit/#{commit.id}"
+    preview = { from: commit.parent_id, to: commit.id, single: 1 }
 
-    get page
-    assert_response :success
-    assert_select '[data-diff-view-target="unifiedView"]'
-    assert_select '[data-diff-view-target="splitView"]', count: 0
-    assert_select "a.dropdown-item[href='#{page}?view=split']"
+    %w[unified split].each do |view|
+      get page, params: { view: }
+      assert_response :success
+      assert_select '#compare-panel-files [data-file-path="src/app.txt"]'
+      assert_select "a.dropdown-item[aria-current='true'][href='#{page}?view=#{view}']"
 
-    get page, params: { view: 'split' }
-    assert_response :success
-    assert_select '[data-diff-view-target="splitView"]'
-    assert_select '[data-diff-view-target="unifiedView"]', count: 0
+      get "#{base}/diffs/pull_preview", params: preview.merge(view:)
+      assert_response :success
+      html = response.parsed_body['html']
+      assert_includes html, "data-diff-view-target=\"#{view}View\""
+      refute_includes html, "data-diff-view-target=\"#{view == 'split' ? 'unified' : 'split'}View\""
+    end
   end
 
   # --- raw ---------------------------------------------------------------------
@@ -265,6 +269,7 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
     assert_response :success
     assert_includes response.body, 'itest: bump app'
     assert_includes response.body, 'src/app.txt'
+    assert_select '#compare-diff-list .diff-file-block', count: 0
 
     get "#{base}/commit_file", params: { sha:, path: 'src/app.txt' }
     assert_response :success
@@ -368,9 +373,10 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
     assert_includes html, I18n.t('repos.commits.show.view_file')
     refute_includes html, 'generated line 1', 'no patch body is rendered'
 
-    get "#{base}/commit/#{head_commit(branch).id}"
+    commit = head_commit(branch)
+    get "#{base}/diffs/pull_preview", params: { from: commit.parent_id, to: commit.id }
     assert_response :success
-    assert_includes response.body, 'max_patch_bytes'
+    assert_includes response.parsed_body['html'], 'max_patch_bytes'
 
     # The row may already exist (db/seeds/004_system_settings.rb seeds every
     # section), so update it in place and restore the original value afterwards.

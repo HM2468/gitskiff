@@ -1,4 +1,5 @@
 <% review = local_assigns.fetch(:review, false) %>
+<% views = local_assigns[:single_view] ? [ diff_view ] : %i[unified split] %>
 <% diff_files.each do |diff_file| %>
   <% file_anchor = "diff-#{diff_file.file_path.gsub('/', '-').gsub('.', '_')}" %>
   <% content_url = if local_assigns[:paged_preview]
@@ -65,7 +66,7 @@
       </span>
     </div>
 
-    <div data-diff-file-target="content" class="diff-file-content" style="--diff-lines: <%= diff_file.diff_lines.size %>">
+    <div data-diff-file-target="content" class="diff-file-content" style="--diff-lines: <%= (views == [ :split ] ? diff_file.parallel_diff_lines : diff_file.diff_lines).size %>">
       <% if diff_file.binary? %>
         <div class="diff-notice"><%= t('repos.commits.show.binary_file') %></div>
       <% elsif diff_file.too_large? %>
@@ -73,8 +74,9 @@
       <% elsif diff_file.renamed_file? && diff_file.diff_lines.empty? %>
         <div class="diff-notice"><%= t('repos.commits.show.file_renamed') %></div>
       <% else %>
-        <%= render 'shared/diffs/diff_unified', diff_file: diff_file, review: review %>
-        <%= render 'shared/diffs/diff_split',   diff_file: diff_file, review: review %>
+        <% views.each do |view| %>
+          <%= render "shared/diffs/diff_#{view}", diff_file:, review: %>
+        <% end %>
       <% end %>
     </div>
   </div>

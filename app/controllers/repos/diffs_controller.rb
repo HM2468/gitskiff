@@ -118,7 +118,8 @@ class Repos::DiffsController < Repos::BaseController
       fragment = if file
                    render_to_string(partial: 'repos/diffs/compare_diff_files', formats: [ :html ],
                                     locals: { diff_files: [ file ], from: base, to: head, diff_view: @diff_view,
-                                              owner: params[:namespace], repo_path: params[:repo_path], review:, paged_preview: true })
+                                              owner: params[:namespace], repo_path: params[:repo_path], review:, paged_preview: true,
+                                              single_view: params[:single] == '1' })
                  end
       next_page = index + consumed + 2
       candidate = { html: payload[:html] + fragment.to_s, has_more: !path && next_page <= entries.size, next_page: }

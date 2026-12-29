@@ -13,13 +13,16 @@
       show_back                   — render the back button in the stats bar (default true)
       sidebar_width_class         — default sidebar width utility (default w-96)
       sidebar_storage_key         — key for the user's resized width
-      review                      — enable inline review comment affordances (default false) %>
+      review                      — enable inline review comment affordances (default false)
+      reload_views                — render one diff view at a time, the layout menu loading the
+                                    page for the other (default false; diffs_url carries single=1) %>
 <%
   straight     = local_assigns.fetch(:straight, false)
   show_commits = local_assigns.fetch(:show_commits, true)
   hash_tab     = local_assigns.fetch(:hash_tab, true)
   show_back    = local_assigns.fetch(:show_back, true)
   review       = local_assigns.fetch(:review, false)
+  reload_views = local_assigns.fetch(:reload_views, false)
   sidebar_width_class = local_assigns.fetch(:sidebar_width_class, 'w-96')
   sidebar_storage_key = local_assigns.fetch(:sidebar_storage_key, 'gitskiff:diff-file-tree-width')
   default_panel = show_commits ? 'commits' : 'files'
@@ -62,16 +65,27 @@
     <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
           wrapper_class: 'relative flex-shrink-0',
           menu_class: 'left-0 dropdown-menu-w-sm py-1' } do %>
-      <button type="button" class="dropdown-item"
-              data-action="click->diff-view#selectUnified">
-        <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0', data: { diff_view_target: 'unifiedCheck' }) %>
-        <%= t('repos.commits.show.unified') %>
-      </button>
-      <button type="button" class="dropdown-item"
-              data-action="click->diff-view#selectSplit">
-        <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0 invisible', data: { diff_view_target: 'splitCheck' }) %>
-        <%= t('repos.commits.show.split') %>
-      </button>
+      <% if reload_views %>
+        <% %w[unified split].each do |view| %>
+          <% selected = diff_view == view.to_sym %>
+          <%= link_to url_for(view:), class: ['dropdown-item', ('selected' if selected)],
+                                      aria: { current: ('true' if selected) } do %>
+            <%= remix_icon(:check, extra_class: "text-sm flex-shrink-0#{' invisible' unless selected}") %>
+            <%= t("repos.commits.show.#{view}") %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <button type="button" class="dropdown-item"
+                data-action="click->diff-view#selectUnified">
+          <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0', data: { diff_view_target: 'unifiedCheck' }) %>
+          <%= t('repos.commits.show.unified') %>
+        </button>
+        <button type="button" class="dropdown-item"
+                data-action="click->diff-view#selectSplit">
+          <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0 invisible', data: { diff_view_target: 'splitCheck' }) %>
+          <%= t('repos.commits.show.split') %>
+        </button>
+      <% end %>
     <% end %>
     <span class="text-gray-300">·</span>
     <% if show_commits %>

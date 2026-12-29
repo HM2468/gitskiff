@@ -6,8 +6,8 @@ class Repos::CommitsController < Repos::BaseController
     @commit = @repo.repository.commit(params[:sha])
     return render_404 unless @commit
 
-    @diffs      = @commit.diffs(@repo, expanded: true)
-    @diff_files = @diffs.diff_files
+    @base_sha   = @commit.parent_id || GitObject::EMPTY_TREE_ID
+    @all_diff_files = PullRequests::DiffPreview.new(@repo, @base_sha, @commit.sha).entries
     @diff_view  = params[:view].presence&.to_sym || :unified
     @diff_view  = :unified unless %i[unified split].include?(@diff_view)
     @commit_branches = @repo.repository.recent_branch_names_containing(@commit.sha, limit: PAGE_SIZE_SM)

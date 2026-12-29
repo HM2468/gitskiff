@@ -2,11 +2,7 @@
 <% content_for :title, "#{@commit.short_id} · #{@repo.name_with_namespace}" %>
 
 <% content_for :full_width_main, "1" %>
-<div class="flex h-full flex-col overflow-clip" data-controller="diff-view sidebar-resize"
-     data-diff-view-view-value="<%= @diff_view %>"
-     data-sidebar-resize-min-value="240"
-     data-sidebar-resize-max-value="560"
-     data-sidebar-resize-storage-key-value="gitskiff:diff-file-tree-width">
+<div class="flex h-full flex-col overflow-clip">
 
   <%# Page head: folds together with the header (collapsing_header_controller),
       so it sits above the pane that scrolls; its spacing is padding, which the
@@ -14,7 +10,7 @@
   <div class="relative z-20 shrink-0 px-6 pt-6 pb-3" data-collapsing-header-target="bar">
 
   <%# Commit metadata and message %>
-  <div class="mb-3 flex flex-wrap items-start gap-x-4 gap-y-2">
+  <div class="flex flex-wrap items-start gap-x-4 gap-y-2">
     <div class="flex min-w-0 max-w-full flex-col gap-1.5 text-xs text-gray-500">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <% author_user = @commit.author %>
@@ -57,227 +53,29 @@
     </div>
   </div>
 
-  <%# Commit stats bar  %>
-  <% total_add = @diff_files.sum(&:added_lines) %>
-  <% total_del = @diff_files.sum(&:removed_lines) %>
-  <div id="commit-stats-bar" class="text-xs text-gray-500">
-    <div class="flex gap-4 items-center text-gray-600">
-      <div class="flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap">
-        <%# Sidebar toggle %>
-        <button class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
-                data-action="click->diff-view#toggleSidebar"
-                data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>"
-                data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>">
-          <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
-          <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
-          <span class="tooltip-tip tooltip-tip--below tooltip-tip--right" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
-        </button>
-        <%# Fullscreen %>
-        <button id="compare-fullscreen-btn"
-                class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
-                onclick="compareToggleFullscreen()">
-          <span id="compare-fullscreen-icon"><%= remix_icon(:fullscreen, extra_class: 'text-lg') %></span>
-          <span id="compare-fullscreen-exit-icon" class="hidden"><%= remix_icon(:fullscreen_exit, extra_class: 'text-lg') %></span>
-          <span class="tooltip-tip tooltip-tip--below" id="compare-fullscreen-tip"><%= t('repos.compare.fullscreen') %></span>
-        </button>
-        <%# Settings (layout dropdown) %>
-        <% trigger = capture do %>
-          <button class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap"
-                  data-action="click->dropdown#toggle">
-            <%= remix_icon(:settings, extra_class: 'text-lg') %>
-            <span class="tooltip-tip tooltip-tip--below tooltip-tip--right"><%= t('repos.commits.show.layout') %></span>
-          </button>
-        <% end %>
-        <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
-              wrapper_class: 'relative flex-shrink-0',
-              menu_class: 'left-0 dropdown-menu-w-sm py-1' } do %>
-          <% %w[unified split].each do |view| %>
-            <% selected = @diff_view == view.to_sym %>
-            <%= link_to url_for(view:), class: ['dropdown-item', ('selected' if selected)],
-                                        aria: { current: ('true' if selected) } do %>
-              <%= remix_icon(:check, extra_class: "text-sm flex-shrink-0#{' invisible' unless selected}") %>
-              <%= t("repos.commits.show.#{view}") %>
-            <% end %>
-          <% end %>
-        <% end %>
-        <%# Files changed %>
-        <span class="text-gray-300">·</span>
-        <span class="font-medium text-gray-700"><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>
-        <span class="flex items-center gap-1 ml-2">
-          <span class="diff-add-count font-medium">+<%= total_add %></span>
-          <span class="text-gray-400">/</span>
-          <span class="diff-del-count font-medium">-<%= total_del %></span>
-        </span>
-      </div>
-      <%# Branches containing this commit %>
-      <div class="flex items-center gap-1 flex-1 min-w-0 flex-wrap">
-        <% if @commit_branches.any? %>
-          <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
-        <% end %>
+    <%# Branches containing this commit %>
+    <% if @commit_branches.any? %>
+      <div class="mt-3 flex flex-wrap items-center gap-1">
+        <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
         <% @commit_branches.each do |branch| %>
-          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commits/<%= branch %>"
-             class="text-xs font-mono bg-blue-50 text-blue-700 border border-blue-200 rounded px-1.5 py-0.5 hover:bg-blue-100">
-            <%= branch %>
-          </a>
+          <%= link_to branch, repo_commits_path(params[:namespace], params[:repo_path], ref: branch),
+                      class: 'text-xs font-mono bg-blue-50 text-blue-700 border border-blue-200 rounded px-1.5 py-0.5 hover:bg-blue-100' %>
         <% end %>
       </div>
-    </div>
-  </div>
-
+    <% end %>
   </div><%# /page head %>
 
-  <%# Main layout: the file tree beside the pane that scrolls the diffs %>
-  <div class="flex min-h-0 flex-1 gap-4 px-6 pb-6">
-
-    <%# Left file tree (default width w-96 = 384px) %>
-    <div id="commit-sidebar"
-         class="relative flex w-96 shrink-0 flex-col border border-(--app-list-divider) rounded-lg overflow-hidden list-surface"
-         data-controller="diff-file-filter"
-         data-action="search-box:search->diff-file-filter#filter"
-         data-diff-view-target="fileTree" data-sidebar-resize-target="sidebar">
-      <div class="diff-file-tree-search">
-        <%= render 'shared/search_box', name: nil, placeholder: t('common.filter_files'), class: 'w-full' %>
-      </div>
-      <%
-        def build_diff_tree_commit(paths_with_files)
-          tree = {}
-          paths_with_files.each do |path, df|
-            parts = path.split('/')
-            node = tree
-            parts[0..-2].each { |part| node = (node[part] ||= {}) }
-            node[parts.last] = df
-          end
-          tree
-        end
-        commit_diff_tree = build_diff_tree_commit(@diff_files.map { |df| [df.file_path, df] })
-      %>
-      <div id="commit-file-list" class="overflow-y-auto flex-1 py-1" data-diff-file-filter-target="list">
-        <%= render 'repos/diffs/file_tree_node', nodes: commit_diff_tree, depth: 0 %>
-      </div>
-
-      <%# Drag handle: resize the sidebar (double-click resets) %>
-      <div class="absolute inset-y-0 right-0 z-10 w-1.5 cursor-col-resize hover:bg-blue-300 transition-colors touch-none"
-           role="separator" aria-orientation="vertical"
-           aria-label="<%= t('repos.show.resize_sidebar') %>" title="<%= t('repos.show.resize_sidebar') %>"
-           data-action="pointerdown->sidebar-resize#start dblclick->sidebar-resize#reset"></div>
-    </div>
-
-    <%# Right: diff blocks %>
-    <div id="commit-scroller" class="min-w-0 flex-1 overflow-y-auto" data-collapsing-header-target="scroller">
-
-      <%# Diff blocks %>
-      <% @diff_files.each do |diff_file| %>
-        <% file_anchor = "diff-#{diff_file.file_path.gsub('/', '-').gsub('.', '_')}" %>
-        <div class="diff-file-block" id="<%= file_anchor %>"
-             data-controller="diff-file"
-             data-diff-file-content-url-value="<%= repo_diff_file_content_path(params[:namespace], params[:repo_path], sha: @commit.sha, path: diff_file.file_path) %>"
-             data-diff-file-i18n-expand-value="<%= t('repos.commits.show.expand_all') %>"
-             data-diff-file-i18n-collapse-value="<%= t('repos.commits.show.collapse_all') %>"
-             data-diff-file-i18n-expand-file-value="<%= t('repos.commits.show.expand_file') %>"
-             data-diff-file-i18n-collapse-file-value="<%= t('repos.commits.show.collapse') %>">
-
-          <%# File header %>
-          <div class="diff-file-header">
-            <%# Collapse/expand toggle %>
-            <button class="diff-file-chevron tooltip-wrap"
-                    data-action="click->diff-file#toggle"
-                    data-diff-file-target="chevron">
-              <span data-diff-file-target="chevronIcon">
-                <%= remix_icon(:chevron_down, extra_class: 'text-lg') %>
-              </span>
-              <span class="tooltip-tip tooltip-tip--below" data-diff-file-target="chevronTip"><%= t('repos.commits.show.collapse') %></span>
-            </button>
-
-            <%# File path + inline action icons %>
-            <div class="flex items-center gap-1 min-w-0">
-              <% if diff_file.renamed_file? %>
-                <span class="diff-file-path">
-                  <span class="text-gray-500"><%= diff_file.old_path %></span>
-                  <span class="text-gray-400 mx-1">→</span>
-                  <%= diff_file.new_path %>
-                </span>
-              <% else %>
-                <span class="diff-file-path"><%= diff_file.file_path %></span>
-              <% end %>
-              <% if diff_file.new_file? %>
-                <span class="text-xs text-green-600 font-semibold flex-shrink-0"><%= t('repos.commits.show.added') %></span>
-              <% elsif diff_file.deleted_file? %>
-                <span class="text-xs text-red-600 font-semibold flex-shrink-0"><%= t('repos.commits.show.deleted') %></span>
-              <% end %>
-
-              <%# Copy file path — sits right after the filename %>
-              <span data-controller="clipboard"
-                    data-clipboard-text-value="<%= diff_file.file_path %>"
-                    class="relative flex-shrink-0">
-                <button class="diff-file-action-btn tooltip-wrap"
-                        data-action="click->clipboard#copy">
-                  <%= remix_icon(:copy, extra_class: 'text-sm') %>
-                  <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.copy_path') %></span>
-                </button>
-                <span data-clipboard-target="label"
-                      class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
-                             whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
-                             opacity-0 transition-opacity duration-150 z-50">
-                  <%= t('repos.commits.show.copied') %>
-                </span>
-              </span>
-
-              <%# Expand/collapse non-diff lines — sits right after copy icon %>
-              <% unless diff_file.binary? || diff_file.deleted_file? || diff_file.too_large? %>
-                <button class="diff-file-action-btn tooltip-wrap flex-shrink-0"
-                        data-action="click->diff-file#toggleExpand"
-                        data-diff-file-target="expandBtn">
-                  <span data-diff-file-target="expandIcon"><%= svg_icon(:diff_unfold, size: 14) %></span>
-                  <span class="tooltip-tip tooltip-tip--below" data-diff-file-target="expandTip"><%= t('repos.commits.show.expand_all') %></span>
-                </button>
-              <% end %>
-            </div>
-
-            <%# Stats pushed to far right %>
-            <span class="diff-file-stats ml-auto">
-              <span class="diff-add-count">+<%= diff_file.added_lines %></span>
-              <span class="text-gray-400 mx-0.5">/</span>
-              <span class="diff-del-count">-<%= diff_file.removed_lines %></span>
-            </span>
-          </div>
-
-          <%# Diff content %>
-          <div data-diff-file-target="content" class="diff-file-content" style="--diff-lines: <%= (@diff_view == :split ? diff_file.parallel_diff_lines : diff_file.diff_lines).size %>">
-            <% if diff_file.binary? %>
-              <div class="diff-notice"><%= t('repos.commits.show.binary_file') %></div>
-            <% elsif diff_file.too_large? %>
-              <%= render 'shared/diffs/too_large_notice', diff_file:,
-                         owner: params[:namespace], repo_path: params[:repo_path] %>
-            <% elsif diff_file.renamed_file? && diff_file.diff_lines.empty? %>
-              <div class="diff-notice"><%= t('repos.commits.show.file_renamed') %></div>
-            <% else %>
-              <%# One view per page load: both at once more than double the rows %>
-              <%= render "shared/diffs/diff_#{@diff_view}", diff_file: %>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
-    </div><%# /#commit-scroller %>
+  <%# The diffs, paged by the browser the compare and pull request pages use:
+      the tree lists every file, patches arrive a few files at a time %>
+  <div class="min-h-0 flex-1 overflow-y-auto px-6" data-collapsing-header-target="scroller">
+    <%= render 'shared/diffs/browser',
+          owner: params[:namespace], repo_path: params[:repo_path],
+          from: @base_sha, to: @commit.sha, diff_view: @diff_view,
+          diff_files: [], lazy_diffs: true, more_diffs: true,
+          all_diff_files: @all_diff_files, total_diff_files: @all_diff_files.size,
+          diffs_url: repo_pull_diff_preview_path(params[:namespace], params[:repo_path],
+                                                 from: @base_sha, to: @commit.sha, view: @diff_view, single: 1),
+          commits: [], commit_users_by_email: {}, total_commits: 0, more_commits: false, commits_url: nil,
+          show_commits: false, show_back: false, hash_tab: false, reload_views: true %>
   </div>
 </div>
-
-<script>
-  function compareToggleFullscreen() {
-    const isFullscreen = document.body.classList.toggle('compare-fullscreen')
-    document.getElementById('compare-fullscreen-icon').classList.toggle('hidden', isFullscreen)
-    document.getElementById('compare-fullscreen-exit-icon').classList.toggle('hidden', !isFullscreen)
-    document.getElementById('compare-fullscreen-tip').textContent = isFullscreen
-      ? '<%= t('repos.compare.exit_fullscreen') %>'
-      : '<%= t('repos.compare.fullscreen') %>'
-  }
-
-  // Folders of the file tree are toggled one at a time; filtering the tree by
-  // the search box above it is diff_file_filter_controller.
-  function compareTreeToggleDir(btn) {
-    const children = btn.nextElementSibling
-    const arrow    = btn.querySelector('.dir-arrow')
-    const collapsed = children.classList.contains('hidden')
-    children.classList.toggle('hidden', !collapsed)
-    arrow.style.transform = collapsed ? 'rotate(90deg)' : ''
-  }
-</script>

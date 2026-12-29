@@ -6,7 +6,8 @@ export default class extends Controller {
   static values = { diffsUrl: String, loadFailedMessage: String }
 
   connect() {
-    const pane = this.element.closest(".gs-workspace-content")
+    // The nearest scrolling pane: the layout's <main>, or the commit page's own
+    const pane = this.element.closest("[data-collapsing-header-target~='scroller'], .gs-workspace-content")
     const prHeader = pane?.querySelector("#pr-page-head")
     if (!pane) return
 
