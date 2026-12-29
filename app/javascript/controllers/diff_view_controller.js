@@ -7,7 +7,6 @@ export default class extends Controller {
     "unifiedCheck",
     "splitCheck",
     "fileTree",
-    "sidebarPlaceholder",
     "sidebarFoldIcon",
     "sidebarUnfoldIcon",
     "sidebarTip",
@@ -33,9 +32,6 @@ export default class extends Controller {
     const collapsed = !this.sidebarCollapsedValue
     this.sidebarCollapsedValue = collapsed
     this.fileTreeTarget.classList.toggle("diff-file-tree--collapsed", collapsed)
-    if (this.hasSidebarPlaceholderTarget) {
-      this.sidebarPlaceholderTarget.classList.toggle("hidden", collapsed)
-    }
     this.sidebarFoldIconTarget.classList.toggle("hidden", collapsed)
     this.sidebarUnfoldIconTarget.classList.toggle("hidden", !collapsed)
     const btn = this.sidebarFoldIconTarget.closest("button")

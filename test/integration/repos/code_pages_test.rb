@@ -155,6 +155,24 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
     assert_response :not_found
   end
 
+  # --- commit diff -------------------------------------------------------------
+
+  def test_commit_page_renders_one_diff_view_per_load
+    sign_in bob
+    page = "#{base}/commit/#{head_commit.id}"
+
+    get page
+    assert_response :success
+    assert_select '[data-diff-view-target="unifiedView"]'
+    assert_select '[data-diff-view-target="splitView"]', count: 0
+    assert_select "a.dropdown-item[href='#{page}?view=split']"
+
+    get page, params: { view: 'split' }
+    assert_response :success
+    assert_select '[data-diff-view-target="splitView"]'
+    assert_select '[data-diff-view-target="unifiedView"]', count: 0
+  end
+
   # --- raw ---------------------------------------------------------------------
 
   def test_raw_serves_file_bytes

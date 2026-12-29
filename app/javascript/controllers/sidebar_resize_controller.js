@@ -6,18 +6,14 @@
 // menu each use a separate storage key.
 // Double-clicking the handle restores the default width.
 //
-// The sidebar target is the pane being resized. Optional sync targets are
-// elements that must stay exactly as wide as the sidebar: the diff pages
-// use a position:fixed sidebar whose static offset comes from a flow
-// placeholder (plus alignment columns in the commit page header), so every
-// width change has to hit them together. Inline width always overrides the
-// CSS default (w-72 / w-96), and reset clears it back to that default.
+// The sidebar target is the pane being resized. Inline width always overrides
+// the CSS default (w-72 / w-96), and reset clears it back to that default.
 import { Controller } from "@hotwired/stimulus"
 
 const STORAGE_KEY = "gitskiff:repo-file-tree-width"
 
 export default class extends Controller {
-  static targets = ["sidebar", "sync"]
+  static targets = ["sidebar"]
 
   static values = {
     min: { type: Number, default: 200 },
@@ -69,9 +65,6 @@ export default class extends Controller {
   reset() {
     localStorage.removeItem(this.storageKeyValue)
     this.sidebarTarget.style.width = ""
-    this.syncTargets.forEach((el) => {
-      el.style.width = ""
-    })
   }
 
   // private
@@ -91,10 +84,6 @@ export default class extends Controller {
   }
 
   #apply(width) {
-    const px = `${width}px`
-    this.sidebarTarget.style.width = px
-    this.syncTargets.forEach((el) => {
-      el.style.width = px
-    })
+    this.sidebarTarget.style.width = `${width}px`
   }
 }

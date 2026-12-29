@@ -91,16 +91,14 @@
         <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
               wrapper_class: 'relative flex-shrink-0',
               menu_class: 'left-0 dropdown-menu-w-sm py-1' } do %>
-          <button type="button" class="dropdown-item"
-                  data-action="click->diff-view#selectUnified">
-            <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0', data: { diff_view_target: 'unifiedCheck' }) %>
-            <%= t('repos.commits.show.unified') %>
-          </button>
-          <button type="button" class="dropdown-item"
-                  data-action="click->diff-view#selectSplit">
-            <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0 invisible', data: { diff_view_target: 'splitCheck' }) %>
-            <%= t('repos.commits.show.split') %>
-          </button>
+          <% %w[unified split].each do |view| %>
+            <% selected = @diff_view == view.to_sym %>
+            <%= link_to url_for(view:), class: ['dropdown-item', ('selected' if selected)],
+                                        aria: { current: ('true' if selected) } do %>
+              <%= remix_icon(:check, extra_class: "text-sm flex-shrink-0#{' invisible' unless selected}") %>
+              <%= t("repos.commits.show.#{view}") %>
+            <% end %>
+          <% end %>
         <% end %>
         <%# Files changed %>
         <span class="text-gray-300">·</span>
@@ -128,20 +126,12 @@
 
   </div><%# /page head %>
 
-  <%# Main layout: file tree + diffs  %>
-  <div id="commit-scroller" class="min-h-0 flex-1 overflow-y-auto px-6 pb-6"
-       data-collapsing-header-target="scroller">
-  <div class="flex gap-4 items-start">
+  <%# Main layout: the file tree beside the pane that scrolls the diffs %>
+  <div class="flex min-h-0 flex-1 gap-4 px-6 pb-6">
 
-    <%# Sidebar placeholder — keeps right column offset correct. Width synced
-        with the fixed sidebar (it also sets the sidebar's static left offset) %>
-    <div class="flex-shrink-0 w-96" aria-hidden="true"
-         data-diff-view-target="sidebarPlaceholder" data-sidebar-resize-target="sync"></div>
-
-    <%# Left file tree (fixed; default width w-96 = 384px) %>
+    <%# Left file tree (default width w-96 = 384px) %>
     <div id="commit-sidebar"
-         class="fixed flex flex-col border border-(--app-list-divider) rounded-lg overflow-hidden list-surface w-96"
-         style="top: 176px; bottom: 0;"
+         class="relative flex w-96 shrink-0 flex-col border border-(--app-list-divider) rounded-lg overflow-hidden list-surface"
          data-controller="diff-file-filter"
          data-action="search-box:search->diff-file-filter#filter"
          data-diff-view-target="fileTree" data-sidebar-resize-target="sidebar">
@@ -173,7 +163,7 @@
     </div>
 
     <%# Right: diff blocks %>
-    <div class="flex-1 min-w-0">
+    <div id="commit-scroller" class="min-w-0 flex-1 overflow-y-auto" data-collapsing-header-target="scroller">
 
       <%# Diff blocks %>
       <% @diff_files.each do |diff_file| %>
@@ -252,7 +242,7 @@
           </div>
 
           <%# Diff content %>
-          <div data-diff-file-target="content" class="diff-file-content" style="--diff-lines: <%= diff_file.diff_lines.size %>">
+          <div data-diff-file-target="content" class="diff-file-content" style="--diff-lines: <%= (@diff_view == :split ? diff_file.parallel_diff_lines : diff_file.diff_lines).size %>">
             <% if diff_file.binary? %>
               <div class="diff-notice"><%= t('repos.commits.show.binary_file') %></div>
             <% elsif diff_file.too_large? %>
@@ -261,15 +251,14 @@
             <% elsif diff_file.renamed_file? && diff_file.diff_lines.empty? %>
               <div class="diff-notice"><%= t('repos.commits.show.file_renamed') %></div>
             <% else %>
-              <%= render 'shared/diffs/diff_unified', diff_file: diff_file %>
-              <%= render 'shared/diffs/diff_split',   diff_file: diff_file %>
+              <%# One view per page load: both at once more than double the rows %>
+              <%= render "shared/diffs/diff_#{@diff_view}", diff_file: %>
             <% end %>
           </div>
         </div>
       <% end %>
-    </div>
+    </div><%# /#commit-scroller %>
   </div>
-  </div><%# /#commit-scroller %>
 </div>
 
 <script>
@@ -280,8 +269,6 @@
     document.getElementById('compare-fullscreen-tip').textContent = isFullscreen
       ? '<%= t('repos.compare.exit_fullscreen') %>'
       : '<%= t('repos.compare.fullscreen') %>'
-    // Chrome elements were shown/hidden — recompute the fixed sidebar position
-    window.dispatchEvent(new Event('resize'))
   }
 
   // Folders of the file tree are toggled one at a time; filtering the tree by
@@ -292,23 +279,5 @@
     const collapsed = children.classList.contains('hidden')
     children.classList.toggle('hidden', !collapsed)
     arrow.style.transform = collapsed ? 'rotate(90deg)' : ''
-  }
-
-  // Block scope: Turbo re-runs this inline script on every visit, and
-  // re-declaring top-level consts would throw and skip the whole block.
-  {
-    const scroller      = document.getElementById('commit-scroller')
-    const commitSidebar = document.getElementById('commit-sidebar')
-    if (scroller && commitSidebar) {
-      // The fixed sidebar starts where the diff pane does. The pane changes
-      // height on every frame of the header's fold, which the observer follows.
-      const updateSidebarTop = () => {
-        commitSidebar.style.top    = scroller.getBoundingClientRect().top + 'px'
-        commitSidebar.style.bottom = '0'
-      }
-      new ResizeObserver(updateSidebarTop).observe(scroller)
-      window.addEventListener('resize', updateSidebarTop, { passive: true })
-      updateSidebarTop()
-    }
   }
 </script>
