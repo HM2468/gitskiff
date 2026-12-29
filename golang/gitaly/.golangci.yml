@@ -1,7 +1,6 @@
 # Upstream Gitaly's .golangci.yml with the module path renamed, so ported
 # upstream code passes and the two files can be diffed. Left out: the
 # gitaly-linters plugin, which has to be built for the linter binary first.
-# Added: issues.new-from-rev.
 # options for analysis running
 version: "2"
 
@@ -200,9 +199,6 @@ linters:
       - builtin$
       - examples$
 issues:
-  # Code older than the adoption of this configuration does not pass yet: only
-  # issues introduced after this commit are reported (docs/coding_rules/lint.md)
-  new-from-rev: 20a0dd2d585f7ee4467070e3b643603415469add
   # Maximum issues count per one linter. Set to 0 to disable. Default is 50.
   max-issues-per-linter: 0
   # Maximum count of issues with the same text. Set to 0 to disable. Default is 3.

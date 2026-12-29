@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# gofmt and golangci-lint (pinned by bin/golangci-lint) for all Go modules under
-# golang/. Each module's .golangci.yml applies, else golang/.golangci.yml.
+# golangci-lint (pinned by bin/golangci-lint) for all Go modules under golang/,
+# formatting included: the local gofmt follows the local Go version and can
+# disagree. Each module's .golangci.yml applies, else golang/.golangci.yml.
 #
 # Usage:
 #   ./lint.sh          # check
@@ -19,7 +20,7 @@ for arg in "$@"; do
   case "$arg" in
     --fix) FIX=1 ;;
     -h|--help)
-      sed -n '2,9p' "$0"; exit 0 ;;
+      sed -n '2,10p' "$0"; exit 0 ;;
     *) TARGETS+=("$arg") ;;
   esac
 done
@@ -47,15 +48,6 @@ for name in "${MODULES[@]}"; do
     cd "$ROOT_DIR/$name" || exit 1
     status=0
 
-    # Tracked files only: build directories hold downloaded sources
-    [ "$FIX" -eq 1 ] && git ls-files -z -- '*.go' | xargs -0 gofmt -w
-    unformatted="$(git ls-files -z -- '*.go' | xargs -0 gofmt -l)" || status=1
-    if [ -n "$unformatted" ]; then
-      echo "not gofmt-formatted:"
-      echo "$unformatted"
-      status=1
-    fi
-
     args=()
     [ "$FIX" -eq 1 ] && args+=(--fix)
     case "$name" in
@@ -71,6 +63,7 @@ for name in "${MODULES[@]}"; do
         args+=(--build-tags static,system_libgit2)
         ;;
     esac
+    if [ "$FIX" -eq 1 ]; then "$LINT" fmt ./... || status=1; fi
     "$LINT" run "${args[@]+"${args[@]}"}" ./... || status=1
     exit "$status"
   ) || FAILED+=("$name")

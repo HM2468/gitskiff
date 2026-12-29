@@ -21,13 +21,13 @@ autocorrection can change behavior (see [ERB](#erb)).
 | `js` | Biome, lint and format | `biome.json` | `bin/biome` (version and SHA-256) |
 | `i18n` | `i18n-tasks health` | `config/i18n-tasks.yml` | `Gemfile.lock` |
 | `schema` | checks in `bin/lint` | — | — |
-| `go` | `gofmt`, `golangci-lint` (`golang/lint.sh`) | `golang/.golangci.yml`, or the module's own | `bin/golangci-lint` (version and SHA-256); `gofmt` by the Go version (1.26) |
+| `go` | `golangci-lint`, formatters included (`golang/lint.sh`) | `golang/.golangci.yml`, or the module's own | `bin/golangci-lint` (version and SHA-256) |
 
 - A tool is upgraded on purpose, in a commit of its own that also holds the files it reformats.
 - A rule is switched off in the configuration file with a comment saying why. An inline disable names
   the rule and gives the reason.
 - Editors follow `.editorconfig`; line endings are LF (`.gitattributes`). Do not format with other
-  tools (Prettier, a global RuboCop, another `gofmt`).
+  tools (Prettier, a global RuboCop, a local `gofmt`).
 - Ruby is the version in `.ruby-version`, gems are installed with `bundle install` from the lock file.
   Run tools through `bundle exec`.
 
@@ -74,18 +74,17 @@ bundle exec ruby script/annotate_models.rb --frozen   # verify
 
 ## Go
 
-`golang/lint.sh` (run by `bin/lint go`; a module name limits it) checks `gofmt` and runs the pinned
-`golangci-lint` in every module. `git-hook` links `libgit2`: build it once with
+`golang/lint.sh` (run by `bin/lint go`; a module name limits it) runs the pinned `golangci-lint` in
+every module, format checks included. Format with `bin/lint --fix go`, not with the local `gofmt` or
+the editor's: they follow the local Go version and can disagree with it. `git-hook` links `libgit2`: build it once with
 `make -C golang/git-hook libgit2`.
 
 | Module | Configuration |
 |---|---|
-| `gitaly` | upstream Gitaly's, only for new issues (below) |
+| `gitaly` | upstream Gitaly's (below) |
 | `git-lfs`, `mcp` | their own `.golangci.yml` |
 | the others | `golang/.golangci.yml` |
 
 **Gitaly** takes upstream's `.golangci.yml` with the module path renamed, so ported code passes and
-the files can be diffed; the `gitaly-linters` plugin is not enabled yet. The code predates these
-rules, so `issues.new-from-rev` reports only what was introduced after that commit: touching an old
-line can surface its issue, fix it then. The commit must exist in the clone (no shallow clone); move
-it only when history is rewritten, not to silence a finding.
+the files can be diffed; the `gitaly-linters` plugin is not enabled yet. The whole module passes: keep
+it at zero.
