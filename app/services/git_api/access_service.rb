@@ -192,7 +192,6 @@ module GitApi
         end
       end
       raise_error!(err_msg || MSG_ACCESS_DENIED) if user.blank?
-      @request.env[Gitskiff::Middleware::CommonLogger::GITSKIFF_USER] ||= user&.username if @request.present?
       validate_team!(user)
       validate_subject_extend!
       send_access_log(user)

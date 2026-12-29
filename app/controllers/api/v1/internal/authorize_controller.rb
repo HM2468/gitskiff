@@ -7,8 +7,6 @@ class Api::V1::Internal::AuthorizeController < Api::V1::Internal::BaseController
   def access
     return unless required_params!(:pwn, :action)
 
-    request.env[Gitskiff::Middleware::CommonLogger::GITSKIFF_USER] ||= current_user&.username
-
     result = GitApi::AccessService.new(
       params[:pwn],
       # params[:action] is the reserved routing param ("access") and
@@ -29,8 +27,6 @@ class Api::V1::Internal::AuthorizeController < Api::V1::Internal::BaseController
   # POST /api/v1/internal/authorize/raw
   def raw
     return unless required_params!(:pwn, :action)
-
-    request.env[Gitskiff::Middleware::CommonLogger::GITSKIFF_USER] ||= current_user&.username
 
     result = GitApi::RawService.new(
       params[:pwn],

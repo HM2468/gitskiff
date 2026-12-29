@@ -31,7 +31,6 @@ class Api::V1::Internal::KeysController < Api::V1::Internal::BaseController
     result = { key: key.key, id: key.id, type: key_type }
     if key_type.zero?
       result.merge!(uid: key.user_id, name: key.user.name, username: key.user.username)
-      request.env[Gitskiff::Middleware::CommonLogger::GITSKIFF_USER] ||= key.user.username
     end
     render json: result
   end
@@ -42,10 +41,6 @@ class Api::V1::Internal::KeysController < Api::V1::Internal::BaseController
     return not_found if key.blank?
 
     user = key.user unless key.is_a?(DeployKey)
-    if user.present?
-      request.env[Gitskiff::Middleware::CommonLogger::GITSKIFF_USER] ||= user.username
-    end
-
     render json: user.present? ? { name: user.name, username: user.username } : {}
   end
 

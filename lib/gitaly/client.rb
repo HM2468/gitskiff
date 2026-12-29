@@ -25,6 +25,7 @@ module Gitaly
     PEM_REGEX = /\-+BEGIN CERTIFICATE\-+.+?\-+END CERTIFICATE\-+/m.freeze
 
     MAXIMUM_GITALY_CALLS = 15
+    QUERY_TIME_PRECISION = 6 # microseconds
     CLIENT_NAME = (Gitskiff::Runtime.sidekiq? ? 'gitskiff-sidekiq' : 'gitskiff-web').freeze
     GITALY_METADATA_FILENAME = '.gitaly-metadata'
 
@@ -198,7 +199,7 @@ module Gitaly
 
     def self.query_time
       query_time = Gitskiff::SafeRequestStore[:gitaly_query_time] || 0
-      query_time.round(Gitskiff::InstrumentationHelper::DURATION_PRECISION)
+      query_time.round(QUERY_TIME_PRECISION)
     end
 
     def self.add_query_time(duration)

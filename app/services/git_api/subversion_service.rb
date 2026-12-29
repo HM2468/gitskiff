@@ -33,8 +33,6 @@ module GitApi
                 User.find_by(id: @user_id)
               end
       raise_error!(MSG_INVALID_USER) if @user.blank?
-      # set unicorn access log gitskiff_user
-      @request.env[Gitskiff::Middleware::CommonLogger::GITSKIFF_USER] ||= @user&.username if @request.present?
       raise_error!(MSG_USER_BLOCKED) if @user.blocked?
     end
 

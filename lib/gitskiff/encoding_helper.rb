@@ -76,17 +76,6 @@ module Gitskiff
       nil
     end
 
-    def zip_encode_utf8(message)
-      message = force_encode_utf8(message)
-      return message if message.valid_encoding?
-
-      CharlockHolmes::Converter.convert(message, 'GBK', 'UTF-8')
-    rescue ArgumentError => e
-      Rails.logger.warn("Ignoring error converting GBK into UTF8: #{e.message}")
-
-      ''
-    end
-
     def encode_binary(str)
       return '' if str.nil?
 

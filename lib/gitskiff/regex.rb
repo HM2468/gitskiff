@@ -19,8 +19,6 @@ module Gitskiff
     # Git object ids: a SHA-1 commit id, or a SHA-1 / SHA-256 object id
     SHA1_OID = /\A[0-9a-f]{40}\z/
     GIT_OID  = /\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z/
-    # An abbreviated or full SHA-1 commit id (any case)
-    SHA1_PREFIX = /\A[0-9a-f]{7,40}\z/i
     # A lowercase SHA-256 hex digest: LFS object ids, check-run callback token digests
     SHA256_HEX = /\A[0-9a-f]{64}\z/
     # A '#RRGGBB' color (ticket type / state / priority colors)
@@ -114,12 +112,8 @@ module Gitskiff
     MARKDOWN_AUTOLINK_URL = /https?:\/\/[^\s<>"'`]+(?<![.,;:!?)\]}])/
     # Footnote ids the sanitizer keeps; headings may carry any id
     MARKDOWN_FOOTNOTE_ID  = /\Afn(?:ref)?-[\w-]+\z/
-    # A task list item ("- [ ] …", "* [x] …")
-    MARKDOWN_TASK_ITEM    = /(-|\*) \[[ |x|X]\].*/
     # The block marker opening a line: heading, quote, bullet or ordered item
     MARKDOWN_LINE_MARKER  = /\A\s*(?:[#>]+|[-*+]|\d+[.)])\s+/
-    # A Markdown file name
-    MARKDOWN_FILE_NAME    = /.+\.(mdown|md|mkdn|mdwn|markdown)/i
 
     # Names
 

@@ -46,19 +46,8 @@ module Gitskiff
       !binary_in_repo?
     end
 
-    def display?
-      return false if size.to_i > 5.megabytes || (text_in_repo? && large?)
-      return true  if image? || text_in_repo?
-      false
-    end
-
     def image?
       [ '.png', '.jpg', '.jpeg', '.gif', '.svg', 'ico', '.bmp' ].include?(extname.downcase)
-    end
-
-    def drawio?
-      full_file_name = name.to_s.downcase
-      full_file_name.end_with?('.drawio') || full_file_name.end_with?('.drawio.xml')
     end
 
     # Internal: Lookup mime type for extension.
@@ -117,20 +106,6 @@ module Gitskiff
 
     def loc
       lines.size
-    end
-
-    def content_type
-      # @content_type ||= binary_mime_type? || binary_in_repo? ? mime_type :
-      #                    (encoding ? "text/plain; charset=#{encoding.downcase}" : "text/plain")
-      if binary_in_repo?
-        mime_type
-      elsif extname == '.svg'
-        'image/svg+xml'
-      elsif encoding
-        "text/plain; charset=#{encoding.downcase}"
-      else
-        'text/plain'
-      end
     end
 
     def encoded_newlines_re
