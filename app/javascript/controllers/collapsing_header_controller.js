@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Fold repository navigation and ref controls inside the content column.
+// The one fold of the repository pages: the header, the repository navigation
+// and whatever a page adds of its own (`bar` targets) leave and return together.
 const COLLAPSE_AFTER = 32 // px scrolled down before the header folds
 const PULL = 40 // px of a downward touch pull at the top
 const FOLD_MS = 300 // the fold's transition in shell.css
@@ -10,8 +11,21 @@ const SCROLLER = "[data-collapsing-header-target~='scroller']"
 const FIELD = "input, textarea, select, [contenteditable], [role='textbox']"
 
 export default class extends Controller {
-  static targets = ["top"]
+  static targets = ["top", "bar"]
   static values = { global: Boolean }
+
+  // Before connect: Stimulus announces the bar targets ahead of it
+  initialize() {
+    this.observer = new ResizeObserver((entries) => entries.forEach(({ target }) => this.measure(target)))
+  }
+
+  barTargetConnected(bar) {
+    this.prepare(bar)
+  }
+
+  barTargetDisconnected(bar) {
+    this.observer.unobserve(bar)
+  }
 
   connect() {
     this.collapsed = false
@@ -22,8 +36,7 @@ export default class extends Controller {
     this.navigation = document.getElementById("gs-repo-navigation")
     this.globalHeader = this.globalValue ? document.getElementById("gs-header") : null
     if (!this.navigation) return
-    this.observer = new ResizeObserver(() => this.measure())
-    this.observer.observe(this.navigation)
+    this.bars.forEach((bar) => this.prepare(bar))
     document.addEventListener("scroll", this.onScroll, { passive: true, capture: true })
     document.addEventListener("wheel", this.onWheel, { passive: true, capture: true })
     document.addEventListener("keydown", this.onKeydown)
@@ -38,7 +51,7 @@ export default class extends Controller {
   }
 
   disconnect() {
-    this.observer?.disconnect()
+    this.observer.disconnect()
     cancelAnimationFrame(this.holdFrame)
     cancelAnimationFrame(this.unfoldFrame)
     clearTimeout(this.inertTimer)
@@ -133,9 +146,8 @@ export default class extends Controller {
     this.collapsed = collapsed
     for (const button of this.topTargets) button.hidden = !collapsed
     if (!collapsed) {
-      const inert = this.navigation.hasAttribute("inert")
-      this.navigation.removeAttribute("inert")
-      this.globalHeader?.removeAttribute("inert")
+      const inert = this.bars.some((bar) => bar.hasAttribute("inert"))
+      this.bars.forEach((bar) => bar.removeAttribute("inert"))
       // Two frames: the accessibility update runs in the first one
       if (now || !inert) this.element.classList.remove(COLLAPSED_CLASS)
       else
@@ -144,26 +156,28 @@ export default class extends Controller {
         })
       return
     }
-    this.measureRefBar()
-    if (this.globalHeader) {
-      this.element.style.setProperty("--gs-global-header-height", `${this.globalHeader.offsetHeight}px`)
-    }
+    this.bars.forEach((bar) => this.measure(bar))
     this.element.classList.add(COLLAPSED_CLASS)
-    this.inertTimer = setTimeout(() => {
-      this.navigation.setAttribute("inert", "")
-      this.globalHeader?.setAttribute("inert", "")
-    }, FOLD_MS)
-    this.measure()
+    this.inertTimer = setTimeout(() => this.bars.forEach((bar) => bar.setAttribute("inert", "")), FOLD_MS)
     // A menu portaled out of the header would stay on screen without it
     document.dispatchEvent(new CustomEvent("dropdown:close-all"))
     if (pane) this.holdStill(pane)
   }
 
-  // The ref bar folds by its own height, which wrapping changes: measured
-  // while it is still open
-  measureRefBar() {
-    const bar = document.querySelector(".gs-repo-bar")
-    if (bar) document.documentElement.style.setProperty("--gs-repo-bar-height", `${bar.offsetHeight}px`)
+  // Everything that folds, as one set
+  get bars() {
+    return [this.globalHeader, this.navigation, ...this.barTargets].filter(Boolean)
+  }
+
+  // Marked ahead of the first fold, so the transition is already in place
+  prepare(bar) {
+    bar.dataset.gsFold = ""
+    this.observer.observe(bar)
+  }
+
+  // A bar folds by its own height, which wrapping changes
+  measure(bar) {
+    bar.style.setProperty("--gs-fold-height", `${bar.offsetHeight}px`)
   }
 
   // While the bars fold, the pane's top edge travels up with them; the scroll
@@ -201,12 +215,5 @@ export default class extends Controller {
       if (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight + 1 && node.scrollTop > 0) return true
     }
     return false
-  }
-
-  measure() {
-    document.documentElement.style.setProperty(
-      "--gs-repo-navigation-height",
-      `${this.navigation.getBoundingClientRect().height}px`
-    )
   }
 }

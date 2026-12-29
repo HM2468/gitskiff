@@ -2,11 +2,16 @@
 <% content_for :title, "#{@commit.short_id} · #{@repo.name_with_namespace}" %>
 
 <% content_for :full_width_main, "1" %>
-<div class="px-6 py-6" data-controller="diff-view sidebar-resize"
+<div class="flex h-full flex-col overflow-clip" data-controller="diff-view sidebar-resize"
      data-diff-view-view-value="<%= @diff_view %>"
      data-sidebar-resize-min-value="240"
      data-sidebar-resize-max-value="560"
      data-sidebar-resize-storage-key-value="gitskiff:diff-file-tree-width">
+
+  <%# Page head: folds together with the header (collapsing_header_controller),
+      so it sits above the pane that scrolls; its spacing is padding, which the
+      folded height includes %>
+  <div class="relative z-20 shrink-0 px-6 pt-6 pb-3" data-collapsing-header-target="bar">
 
   <%# Commit metadata and message %>
   <div class="mb-3 flex flex-wrap items-start gap-x-4 gap-y-2">
@@ -55,7 +60,7 @@
   <%# Commit stats bar  %>
   <% total_add = @diff_files.sum(&:added_lines) %>
   <% total_del = @diff_files.sum(&:removed_lines) %>
-  <div id="commit-stats-bar" class="mb-3 text-xs text-gray-500">
+  <div id="commit-stats-bar" class="text-xs text-gray-500">
     <div class="flex gap-4 items-center text-gray-600">
       <div class="flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap">
         <%# Sidebar toggle %>
@@ -121,7 +126,11 @@
     </div>
   </div>
 
+  </div><%# /page head %>
+
   <%# Main layout: file tree + diffs  %>
+  <div id="commit-scroller" class="min-h-0 flex-1 overflow-y-auto px-6 pb-6"
+       data-collapsing-header-target="scroller">
   <div class="flex gap-4 items-start">
 
     <%# Sidebar placeholder — keeps right column offset correct. Width synced
@@ -260,6 +269,7 @@
       <% end %>
     </div>
   </div>
+  </div><%# /#commit-scroller %>
 </div>
 
 <script>
@@ -287,22 +297,16 @@
   // Block scope: Turbo re-runs this inline script on every visit, and
   // re-declaring top-level consts would throw and skip the whole block.
   {
-    const commitStatsBar = document.getElementById('commit-stats-bar')
-    const commitSidebar  = document.getElementById('commit-sidebar')
-    if (commitStatsBar && commitSidebar) {
-      // The page scrolls inside the layout's <main>, so follow its scroll and
-      // pin the sidebar flush below the repo navbar once the stats bar scrolls away.
-      const scroller = commitStatsBar.closest('main')
+    const scroller      = document.getElementById('commit-scroller')
+    const commitSidebar = document.getElementById('commit-sidebar')
+    if (scroller && commitSidebar) {
+      // The fixed sidebar starts where the diff pane does. The pane changes
+      // height on every frame of the header's fold, which the observer follows.
       const updateSidebarTop = () => {
-        const scrollerTop = scroller ? scroller.getBoundingClientRect().top : 0
-        const statsBottom = commitStatsBar.getBoundingClientRect().bottom
-        commitSidebar.style.top    = Math.max(statsBottom + 8, scrollerTop) + 'px'
+        commitSidebar.style.top    = scroller.getBoundingClientRect().top + 'px'
         commitSidebar.style.bottom = '0'
       }
-      const sidebarObserver = new ResizeObserver(updateSidebarTop)
-      sidebarObserver.observe(commitStatsBar)
-      if (scroller) sidebarObserver.observe(scroller)
-      scroller?.addEventListener('scroll', updateSidebarTop, { passive: true })
+      new ResizeObserver(updateSidebarTop).observe(scroller)
       window.addEventListener('resize', updateSidebarTop, { passive: true })
       updateSidebarTop()
     }

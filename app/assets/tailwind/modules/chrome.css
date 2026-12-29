@@ -58,10 +58,6 @@ body:has(> .gs-app-shell > #gs-namespace-sidebar) > #gs-header .gs-header-menu {
   min-height: calc(var(--control-height) + 0.75rem + 1px);
   background-color: color-mix(in srgb, var(--app-header-bg) 80%, var(--app-content-bg));
   border-block-end: 1px solid var(--app-header-border);
-  transition: var(--gs-fold, none);
-}
-body.gs-header-collapsed .gs-header-repo-row {
-  margin-top: calc(-1 * var(--gs-repo-navigation-height, 0px));
 }
 
 /* Header controls (namespace switcher, bell, "+"). Classic values equal

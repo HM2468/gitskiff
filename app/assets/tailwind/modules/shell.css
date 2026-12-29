@@ -178,7 +178,9 @@ body:has(> .gs-app-shell) {
   overflow: hidden;
   overscroll-behavior: none;
 }
-/* Repository navigation and the ref bar fold inside the content column. */
+/*  The fold of the repository pages: everything collapsing_header_controller
+    marks (the header, the repository navigation, the pages' own bars) is
+    pulled away by its own height in one transition. */
 body:has(> .gs-app-shell) {
   --gs-fold: margin-top 0.3s cubic-bezier(0.2, 0, 0, 1);
 }
@@ -186,11 +188,11 @@ body:has(> .gs-app-shell) > #gs-header {
   flex: none;
   position: relative;
 }
-body[data-collapsing-header-global-value="true"] > #gs-header {
+[data-gs-fold] {
   transition: var(--gs-fold, none);
 }
-body[data-collapsing-header-global-value="true"].gs-header-collapsed > #gs-header {
-  margin-top: calc(-1 * var(--gs-global-header-height, 0px));
+body.gs-header-collapsed [data-gs-fold] {
+  margin-top: calc(-1 * var(--gs-fold-height, 0px));
 }
 /*  The panes that drive the fold do not rubber-band: an upward scroll at the
     top unfolds the header, and Safari's bounce from the same gesture would
@@ -199,9 +201,7 @@ body[data-collapsing-header-global-value="true"].gs-header-collapsed > #gs-heade
   overscroll-behavior-y: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .gs-header-repo-row,
-  .gs-repo-bar,
-  body[data-collapsing-header-global-value="true"] > #gs-header {
+  [data-gs-fold] {
     transition: none;
   }
 }
@@ -300,10 +300,8 @@ html[data-theme="navy"] #gs-namespace-sidebar {
     row: the control height plus its vertical padding and its bottom border,
     as high as the go-to-file search (repos/_file_search) takes at the top
     of the tree, so the two line up; narrower bars wrap instead of
-    clipping. Folded away together with the header while a page is read
-    (body.gs-header-collapsed, collapsing_header_controller): pulled above
-    the content pane's edge by its own negative margin, its measured height
-    written by the controller (--gs-repo-bar-height) — the pane clips it. */
+    clipping. Folded away together with the header while a page is read (a
+    `bar` target of collapsing_header_controller) — the pane clips it. */
 body:has(.gs-repo-bar) > #gs-header {
   background-color: var(--app-header-hover-bg);
 }
@@ -328,10 +326,6 @@ html:not([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
   padding: 0.5rem 1rem;
   background: var(--app-header-bg);
   border-bottom: 1px solid var(--app-header-border);
-  transition: var(--gs-fold, none);
-}
-body.gs-header-collapsed .gs-repo-bar {
-  margin-top: calc(-1 * var(--gs-repo-bar-height, 0px));
 }
 
 @media (max-width: 767px) {

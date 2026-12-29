@@ -8,7 +8,7 @@
     path row then carries the way back.
     locals: ref (the ref shown), summary (Repos::SummaryService#call),
     lfs_files_count (Repos::LfsObjectsService#pointer_count for the ref) %>
-<div class="gs-repo-bar text-sm">
+<div class="gs-repo-bar text-sm" data-collapsing-header-target="bar">
   <%# The switcher opens the chosen ref at the repository root: a file view
       is content-addressed and would not exist under another ref. %>
   <%= render 'shared/ref_selector',
