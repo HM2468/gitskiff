@@ -139,13 +139,13 @@ func (s *session) run() error {
 func (s *session) dispatch(command, arg string) (quit bool, err error) {
 	switch command {
 	case "version":
-		if _, err := s.pl.readList(packetFlush); err != nil {
+		if _, err := s.pl.readList(); err != nil {
 			return false, err
 		}
 		if arg != "1" {
 			return false, s.writeError(statusBadRequest, "unsupported version "+arg)
 		}
-		return false, s.writeStatus(statusOK)
+		return false, s.writeStatusOK()
 	case "batch":
 		return false, s.batch()
 	case "put-object":
@@ -156,20 +156,20 @@ func (s *session) dispatch(command, arg string) (quit bool, err error) {
 		return false, s.getObject(arg)
 	case "list-lock":
 		// No locks exist: an empty, successful listing
-		if _, err := s.pl.readList(packetFlush); err != nil {
+		if _, err := s.pl.readList(); err != nil {
 			return false, err
 		}
-		return false, s.writeStatus(statusOK)
+		return false, s.writeStatusOK()
 	case "lock", "unlock":
-		if _, err := s.pl.readList(packetFlush); err != nil {
+		if _, err := s.pl.readList(); err != nil {
 			return false, err
 		}
 		return false, s.writeError(statusNotImplemented, "file locking is not supported")
 	case "quit":
-		if _, err := s.pl.readList(packetFlush); err != nil {
+		if _, err := s.pl.readList(); err != nil {
 			return false, err
 		}
-		return true, s.writeStatus(statusOK)
+		return true, s.writeStatusOK()
 	default:
 		if err := s.skipRequest(); err != nil {
 			return false, err
@@ -185,7 +185,7 @@ func (s *session) batch() error {
 	}
 	var lines []string
 	if end == packetDelim {
-		if lines, err = s.pl.readList(packetFlush); err != nil {
+		if lines, err = s.pl.readList(); err != nil {
 			return err
 		}
 	}
@@ -250,11 +250,11 @@ func (s *session) putObject(oid string) error {
 	if putErr != nil {
 		return s.writeStoreError("put-object", putErr)
 	}
-	return s.writeStatus(statusOK)
+	return s.writeStatusOK()
 }
 
 func (s *session) verifyObject(oid string) error {
-	rawArgs, err := s.pl.readList(packetFlush)
+	rawArgs, err := s.pl.readList()
 	if err != nil {
 		return err
 	}
@@ -271,11 +271,11 @@ func (s *session) verifyObject(oid string) error {
 	if err := s.store.Verify(s.ctx, oid, size); err != nil {
 		return s.writeStoreError("verify-object", err)
 	}
-	return s.writeStatus(statusOK)
+	return s.writeStatusOK()
 }
 
 func (s *session) getObject(oid string) error {
-	if _, err := s.pl.readList(packetFlush); err != nil {
+	if _, err := s.pl.readList(); err != nil {
 		return err
 	}
 	if s.op != OperationDownload {
@@ -320,8 +320,8 @@ func (s *session) skipRequest() error {
 	return (&dataReader{pl: s.pl}).drain()
 }
 
-func (s *session) writeStatus(code int) error {
-	if err := s.pl.writeText(fmt.Sprintf("status %d", code)); err != nil {
+func (s *session) writeStatusOK() error {
+	if err := s.pl.writeText(fmt.Sprintf("status %d", statusOK)); err != nil {
 		return err
 	}
 	return s.pl.writeFlush()

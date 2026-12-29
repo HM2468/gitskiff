@@ -1,21 +1,47 @@
+# Shared by the modules without a configuration of their own
+version: "2"
+
 run:
   timeout: 5m
   modules-download-mode: readonly
 
 linters:
-  disable-all: true
+  default: none
   enable:
     - errcheck
-    - gosimple
     - govet
     - ineffassign
-    - staticcheck
-    - unused
-    - gofmt
     - misspell
+    - staticcheck
     - unconvert
+    - unused
+  settings:
+    staticcheck:
+      checks:
+        - all
+        # Naming and comment style (golangci-lint's own default leaves these out)
+        - -ST1000
+        - -ST1003
+        - -ST1016
+        - -ST1020
+        - -ST1021
+        - -ST1022
+        # Error strings here are shown to Git clients as they are written
+        - -ST1005
+    errcheck:
+      exclude-functions:
+        # Debug logging to stderr
+        - pushguard/internal/debug.Fprintf
+        - pushguard/internal/debug.Fprintln
+  exclusions:
+    presets:
+      # Close, Flush, Remove, Setenv and print calls whose errors Go code ignores
+      - std-error-handling
+
+formatters:
+  enable:
+    - gofmt
 
 issues:
-  exclude-use-default: false
   max-issues-per-linter: 0
   max-same-issues: 0

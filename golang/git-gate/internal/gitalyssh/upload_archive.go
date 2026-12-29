@@ -34,7 +34,7 @@ func UploadArchive(ctx context.Context, conn *grpc.ClientConn, stdin io.Reader, 
 	}, func(errC chan error) {
 		b, errRecv := io.Copy(inWriter, stdin)
 		reqBytes += b
-		uploadPackStream.CloseSend()
+		_ = uploadPackStream.CloseSend()
 		errC <- errRecv
 	}, stdout, stderr)
 

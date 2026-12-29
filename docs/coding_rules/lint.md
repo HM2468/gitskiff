@@ -21,7 +21,7 @@ autocorrection can change behavior (see [ERB](#erb)).
 | `js` | Biome, lint and format | `biome.json` | `bin/biome` (version and SHA-256) |
 | `i18n` | `i18n-tasks health` | `config/i18n-tasks.yml` | `Gemfile.lock` |
 | `schema` | checks in `bin/lint` | — | — |
-| `go` | `gofmt` | — | the Go version (1.26) |
+| `go` | `gofmt`, `golangci-lint` (`golang/lint.sh`) | `golang/.golangci.yml`, or the module's own | `bin/golangci-lint` (version and SHA-256); `gofmt` by the Go version (1.26) |
 
 - A tool is upgraded on purpose, in a commit of its own that also holds the files it reformats.
 - A rule is switched off in the configuration file with a comment saying why. An inline disable names
@@ -74,6 +74,18 @@ bundle exec ruby script/annotate_models.rb --frozen   # verify
 
 ## Go
 
-`bin/lint` only checks formatting, which needs nothing but Go. The full checks (`go vet`,
-`golangci-lint`) are `golang/lint.sh`; they need the C libraries of the modules (`libgit2` for
-`git-hook`).
+`golang/lint.sh` (run by `bin/lint go`; a module name limits it) checks `gofmt` and runs the pinned
+`golangci-lint` in every module. `git-hook` links `libgit2`: build it once with
+`make -C golang/git-hook libgit2`.
+
+| Module | Configuration |
+|---|---|
+| `gitaly` | upstream Gitaly's, only for new issues (below) |
+| `git-lfs`, `mcp` | their own `.golangci.yml` |
+| the others | `golang/.golangci.yml` |
+
+**Gitaly** takes upstream's `.golangci.yml` with the module path renamed, so ported code passes and
+the files can be diffed; the `gitaly-linters` plugin is not enabled yet. The code predates these
+rules, so `issues.new-from-rev` reports only what was introduced after that commit: touching an old
+line can surface its issue, fix it then. The commit must exist in the clone (no shallow clone); move
+it only when history is rewritten, not to silence a finding.

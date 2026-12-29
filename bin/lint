@@ -24,15 +24,6 @@ def schema_check
   errors.empty?
 end
 
-def gofmt_check(fix)
-  files = `git ls-files -z -- 'golang/*.go'`.split("\0").select { File.file?(_1) }
-  run('gofmt', '-w', *files) if fix
-  unformatted = IO.popen([ 'gofmt', '-l', *files ], &:read)
-  ok = $?.success? && unformatted.empty?
-  puts(ok ? "gofmt OK (#{files.size} files)" : "not gofmt-formatted:\n#{unformatted}")
-  ok
-end
-
 GROUPS = {
   'ruby' => -> { run('bundle', 'exec', 'rubocop', *('-a' if fix)) },
   'erb' => -> { run('bundle', 'exec', 'erb_lint', '--lint-all', *('-a' if fix)) },
@@ -42,7 +33,7 @@ GROUPS = {
     run('bundle', 'exec', 'i18n-tasks', 'health') && normalized
   },
   'schema' => -> { schema_check },
-  'go' => -> { gofmt_check(fix) }
+  'go' => -> { run('golang/lint.sh', *('--fix' if fix)) }
 }.freeze
 
 unknown = ARGV - GROUPS.keys

@@ -321,7 +321,7 @@ func (app *App) streamPackBody(w http.ResponseWriter, r *http.Request, transport
 		// client closed the socket; nothing to report
 		return ""
 	}
-	closeSend()
+	_ = closeSend()
 
 	out := streamio.NewReader(recv)
 

@@ -108,7 +108,7 @@ func (ur *UpdateResult) CheckReadonlyDirByDiff(repo *git.Repository, oldOid, new
 	if err != nil {
 		return err
 	}
-	defer diff.Free()
+	defer func() { _ = diff.Free() }()
 
 	return diff.ForEach(func(delta git.DiffDelta, progress float64) (git.DiffForEachHunkCallback, error) {
 		switch delta.Status {

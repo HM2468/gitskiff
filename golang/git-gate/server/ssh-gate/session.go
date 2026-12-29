@@ -217,7 +217,7 @@ func (app *App) dispatch(sess *Session) {
 	// only the dedicated git user may run git commands
 	if !sess.isGitUser() {
 		sess.denyUser()
-		s.Exit(statusDenied)
+		_ = s.Exit(statusDenied)
 		return
 	}
 

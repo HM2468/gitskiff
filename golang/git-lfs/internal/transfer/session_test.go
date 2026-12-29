@@ -88,11 +88,11 @@ func startSession(t *testing.T, op Operation, store Store) *client {
 	}()
 	t.Cleanup(func() {
 		_ = conn.Close()
-		<-done
+		<-done //nolint:errcheck // only waits for the server goroutine to end
 	})
 
 	c := &client{t: t, pl: newPktline(conn, conn)}
-	caps, err := c.pl.readList(packetFlush)
+	caps, err := c.pl.readList()
 	require.NoError(t, err)
 	assert.Contains(t, caps, "version=1")
 	assert.NotContains(t, caps, "locking")
@@ -145,7 +145,7 @@ func (c *client) readLines() (int, []string, []string) {
 	if end == packetFlush {
 		return status, args, nil
 	}
-	lines, err := c.pl.readList(packetFlush)
+	lines, err := c.pl.readList()
 	require.NoError(c.t, err)
 	return status, args, lines
 }

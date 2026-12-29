@@ -86,7 +86,7 @@ func AppDaemonizedEx(name, pidFile, errLog string) error {
 	}
 	defer devNull.Close()
 
-	var errFd uintptr = devNull.Fd()
+	errFd := devNull.Fd()
 	if len(errLog) > 0 {
 		f, err := os.OpenFile(errLog, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0640)
 		if err == nil {

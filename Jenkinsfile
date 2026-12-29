@@ -76,7 +76,7 @@ pipeline {
     }
 
     stage('lint') {
-      steps { script { check('lint') { sh 'bin/lint ruby erb js schema go' } } }
+      steps { script { check('lint') { sh 'bin/lint ruby erb js schema' } } }
     }
 
     stage('i18n') {
@@ -100,7 +100,7 @@ pipeline {
     stage('go-test') {
       steps {
         script {
-          check('go-test') { sh 'make -C golang/git-gate test && make -C golang/git-lfs test' }
+          check('go-test') { sh 'make -C golang/git-hook libgit2 && bin/lint go && make -C golang/git-gate test && make -C golang/git-lfs test' }
         }
       }
     }

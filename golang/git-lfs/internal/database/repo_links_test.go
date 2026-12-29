@@ -163,9 +163,9 @@ func TestFreshDatabaseKeysLinksByRepositoryID(t *testing.T) {
 	db := start(t, cfg)
 	ctx := context.Background()
 
-	exists, nullable := columnState(t, raw, "repo_name")
+	exists, _ := columnState(t, raw, "repo_name")
 	assert.False(t, exists, "no legacy column on a fresh database")
-	exists, nullable = columnState(t, raw, "repo_id")
+	exists, nullable := columnState(t, raw, "repo_id")
 	require.True(t, exists)
 	assert.False(t, nullable, "repo_id is NOT NULL from the start")
 

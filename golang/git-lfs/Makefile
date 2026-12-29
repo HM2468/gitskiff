@@ -17,7 +17,7 @@ test:
 	go test ./...
 
 lint:
-	golangci-lint run
+	../../bin/golangci-lint run
 
 tidy:
 	go mod tidy

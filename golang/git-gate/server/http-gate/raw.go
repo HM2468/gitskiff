@@ -261,13 +261,13 @@ func (app *App) transferRaw(w http.ResponseWriter, r *http.Request, transport *T
 	}
 
 	if !isLfsPointerFormat(buf.Bytes()) {
-		w.Write(buf.Bytes())
+		_, _ = w.Write(buf.Bytes())
 		return
 	}
 
 	// LFS redirect disabled: serve the pointer bytes inline
 	if config.LFS.Host == "" {
-		w.Write(buf.Bytes())
+		_, _ = w.Write(buf.Bytes())
 		return
 	}
 
@@ -282,5 +282,5 @@ func (app *App) transferRaw(w http.ResponseWriter, r *http.Request, transport *T
 	logMsg.ResponseCode = http.StatusAccepted
 	logMsg.ErrorMsg = err.Error()
 	w.WriteHeader(http.StatusAccepted)
-	w.Write(buf.Bytes())
+	_, _ = w.Write(buf.Bytes())
 }

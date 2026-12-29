@@ -363,10 +363,10 @@ Defined by the root `Jenkinsfile`; parameters come from the seeded job:
 | Stage | Command | Sidecars |
 | --- | --- | --- |
 | `prepare` | pull `CI_IMAGE`, `bundle install` | — |
-| `lint` | `bin/lint ruby erb js schema go` | — |
+| `lint` | `bin/lint ruby erb js schema` | — |
 | `i18n` | `bin/lint i18n` | — |
 | `api-docs` | `bin/rails api:docs:check` | — |
-| `go-test` | `make test` in `golang/git-gate` and `golang/git-lfs` | — |
+| `go-test` | `bin/lint go`, then `make test` in `golang/git-gate` and `golang/git-lfs` | — |
 | `test` | build gitaly + git-hook, then `bin/test` | PostgreSQL 18, Redis; MinIO from `Procfile.test` |
 
 Every check stage is one Gitskiff check (`gitskiff.check('<stage>')`): it

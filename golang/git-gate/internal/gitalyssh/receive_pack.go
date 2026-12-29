@@ -34,7 +34,7 @@ func ReceivePack(ctx context.Context, conn *grpc.ClientConn, stdin io.Reader, st
 	}, func(errC chan error) {
 		b, errRecv := io.Copy(inWriter, stdin)
 		reqBytes += b
-		receivePackStream.CloseSend()
+		_ = receivePackStream.CloseSend()
 		errC <- errRecv
 	}, stdout, stderr)
 

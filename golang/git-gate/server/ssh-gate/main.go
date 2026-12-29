@@ -110,7 +110,7 @@ func initialization() {
 	case "stop":
 		// rename the pid file so a restart races cleanly
 		oldPIDFile := gate.StrCat(config.Log.PID, ".old")
-		os.Rename(config.Log.PID, oldPIDFile)
+		_ = os.Rename(config.Log.PID, oldPIDFile)
 		if err := appctl.AppExit("ssh-gate", oldPIDFile, false); err != nil {
 			die("Stop ssh-gate error: " + err.Error())
 		}

@@ -72,9 +72,9 @@ func (p *pktline) readText() (string, packetKind, error) {
 	return strings.TrimSuffix(string(data), "\n"), kind, nil
 }
 
-// readList reads text packets up to the given terminator. Any other control
+// readList reads text packets up to the flush packet. Any other control
 // packet is a protocol error.
-func (p *pktline) readList(until packetKind) ([]string, error) {
+func (p *pktline) readList() ([]string, error) {
 	var lines []string
 	for {
 		s, kind, err := p.readText()
@@ -84,7 +84,7 @@ func (p *pktline) readList(until packetKind) ([]string, error) {
 		switch kind {
 		case packetData:
 			lines = append(lines, s)
-		case until:
+		case packetFlush:
 			return lines, nil
 		default:
 			return nil, errUnexpectedPacket

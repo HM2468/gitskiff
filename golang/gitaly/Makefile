@@ -47,7 +47,7 @@ FIPS_MODE        ?= 0
 GIT                         := $(shell command -v git)
 GOIMPORTS                   := ${TOOLS_DIR}/goimports
 GOFUMPT                     := ${TOOLS_DIR}/gofumpt
-GOLANGCI_LINT               := ${TOOLS_DIR}/golangci-lint
+GOLANGCI_LINT               := ${SOURCE_DIR}/../../bin/golangci-lint
 GO_LICENSES                 := ${TOOLS_DIR}/go-licenses
 PROTOC                      := ${TOOLS_DIR}/protoc
 PROTOC_GEN_GO               := ${TOOLS_DIR}/protoc-gen-go
@@ -72,7 +72,6 @@ ifeq (${FIPS_MODE}, 1)
 endif
 
 # Dependency versions
-GOLANGCI_LINT_VERSION     ?= 1.44.2
 GOCOVER_COBERTURA_VERSION ?= aaee18c8195c3f2d90e5ef80ca918d265463842a
 GOFUMPT_VERSION           ?= 0.3.1
 GOIMPORTS_VERSION         ?= 2538eef75904eff384a2551359968e40c207d9d2
@@ -332,8 +331,8 @@ check-mod-tidy:
 
 .PHONY: lint
 ## Run Go linter.
-lint: ${GOLANGCI_LINT}
-	${Q}${GOLANGCI_LINT} run --build-tags "${SERVER_BUILD_TAGS}" --out-format tab --config ${GOLANGCI_LINT_CONFIG} ${GOLANGCI_LINT_OPTIONS}
+lint:
+	${Q}${GOLANGCI_LINT} run --build-tags "${SERVER_BUILD_TAGS}" --config ${GOLANGCI_LINT_CONFIG} ${GOLANGCI_LINT_OPTIONS}
 
 .PHONY: format
 ## Run Go formatter and adjust imports.
@@ -529,8 +528,6 @@ ${GOFUMPT}:           TOOL_PACKAGE = mvdan.cc/gofumpt
 ${GOFUMPT}:           TOOL_VERSION = v${GOFUMPT_VERSION}
 ${GOIMPORTS}:         TOOL_PACKAGE = golang.org/x/tools/cmd/goimports
 ${GOIMPORTS}:         TOOL_VERSION = ${GOIMPORTS_VERSION}
-${GOLANGCI_LINT}:     TOOL_PACKAGE = github.com/golangci/golangci-lint/cmd/golangci-lint
-${GOLANGCI_LINT}:     TOOL_VERSION = v${GOLANGCI_LINT_VERSION}
 ${GOTESTSUM}:         TOOL_PACKAGE = gotest.tools/gotestsum
 ${GOTESTSUM}:         TOOL_VERSION = ${GOTESTSUM_VERSION}
 ${GO_LICENSES}:       TOOL_PACKAGE = github.com/google/go-licenses
