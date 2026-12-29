@@ -1,8 +1,11 @@
 <div align="center">
 
-<img src="app/assets/images/logo-transparent.png" alt="GitSkiff logo" width="160">
-
-# GitSkiff
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg">
+    <img src="docs/images/wordmark-light.svg" alt="GitSkiff" width="360">
+  </picture>
+</h1>
 
 **Code, pull requests, tickets, sprints and docs in one self-hosted system —
 small enough for you and your AI agents to reshape.**
