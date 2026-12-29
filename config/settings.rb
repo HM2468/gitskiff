@@ -34,7 +34,6 @@ end
 Settings = ConfigOptions.load(:settings)
 
 ConfigOptions.section(Settings, 'gitskiff')
-Settings.gitskiff['max_request_duration_seconds'] ||= 117
 
 # ---- External base URL — the only reader of the host ENV family ------------
 # GITSKIFF_HOST + GITSKIFF_PROTOCOL are the sole inputs (the same pair the

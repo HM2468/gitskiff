@@ -189,7 +189,6 @@ module Gitaly
 
     def self.execute(storage, service, rpc, request, remote_storage:, timeout:)
       enforce_gitaly_request_limits(:call)
-      Gitskiff::RequestContext.instance.ensure_deadline_not_exceeded!
 
       kwargs = request_kwargs(storage, timeout: timeout.to_f, remote_storage:)
       kwargs = yield(kwargs) if block_given?
@@ -248,27 +247,11 @@ module Gitaly
       metadata['gitaly-session-id'] = session_id
       # metadata.merge!(Feature::Gitaly.server_feature_flags)
 
-      deadline_info = request_deadline(timeout)
-      metadata.merge!(deadline_info.slice(:deadline_type))
+      # A timeout of 0 lets the call run indefinitely
+      deadline = real_time.to_i + timeout if timeout > 0
 
-      { metadata:, deadline: deadline_info[:deadline] }
+      { metadata:, deadline: }
     end
-
-    def self.request_deadline(timeout)
-      # timeout being 0 means the request is allowed to run indefinitely.
-      # We can't allow that inside a request, but this won't count towards Gitaly
-      # error budgets
-      regular_deadline = real_time.to_i + timeout if timeout > 0
-
-      return { deadline: regular_deadline } if Sidekiq.server?
-      return { deadline: regular_deadline } unless Gitskiff::RequestContext.instance.request_deadline
-
-      limited_deadline = [ regular_deadline, Gitskiff::RequestContext.instance.request_deadline ].compact.min
-      limited = limited_deadline < regular_deadline
-
-      { deadline: limited_deadline, deadline_type: limited ? 'limited' : 'regular' }
-    end
-    private_class_method :request_deadline
 
     def self.session_id
       Gitskiff::SafeRequestStore[:gitaly_session_id] ||= SecureRandom.uuid

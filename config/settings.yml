@@ -6,7 +6,6 @@ development: &development
     # to GITSKIFF_PROTOCOL=https for HTTPS app URLs (OAuth issuer, MCP
     # resource, links and clone URLs) after enabling nginx TLS; see
     # docs/operations/development.md "Local HTTPS".
-    max_request_duration_seconds: 999
     site_name: "gitskiff"
     email_from: 'gitskiff <no-reply@gitskiff.com>'
     signup_enabled: true
