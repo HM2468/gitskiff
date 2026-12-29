@@ -1,13 +1,45 @@
+<div align="center">
+
+<img src="app/assets/images/logo-transparent.png" alt="GitSkiff logo" width="160">
+
 # GitSkiff
 
-GitSkiff is a self-hosted Git collaboration platform — repositories, pull
-requests, tickets, sprints and a knowledge base in one system — built with Ruby
-on Rails and Go and independently developed by its author. It uses GitLab's
-Gitaly as its repository backend, and its Git-facing Rails layer is derived
-from GitLab CE (see [Origins and Attribution](#origins-and-attribution)).
+**Code, pull requests, tickets, sprints and docs in one self-hosted system —
+small enough for you and your AI agents to reshape.**
 
-GitSkiff is under active development. It should not yet be considered a
-drop-in replacement for mature forges such as GitLab, Gitea or Gogs.
+![Ruby 4.0](https://img.shields.io/badge/Ruby-4.0-CC342D?logo=ruby&logoColor=white)
+![Rails 8.1](https://img.shields.io/badge/Rails-8.1-D30001?logo=rubyonrails&logoColor=white)
+![Go 1.27](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+[![License: PolyForm Shield 1.0.0](https://img.shields.io/badge/License-PolyForm%20Shield%201.0.0-blue)](LICENSE)
+
+[Why GitSkiff](#why-gitskiff) ·
+[Quick Start](#quick-start) ·
+[Architecture](#architecture) ·
+[Documentation](#documentation) ·
+[License](#license)
+
+</div>
+
+GitSkiff is a self-hosted Git collaboration platform built with Ruby on Rails
+and Go and independently developed by its author. It uses GitLab's Gitaly as
+its repository backend, and its Git-facing Rails layer is derived from GitLab CE
+(see [Origins and Attribution](#origins-and-attribution)).
+
+> [!NOTE]
+> GitSkiff is under active development. It should not yet be considered a
+> drop-in replacement for mature forges such as GitLab, Gitea or Gogs.
+
+## Features
+
+| Area | What you get |
+|------|--------------|
+| **Repositories** | Git over HTTP and SSH, Git LFS into S3 / MinIO, server-side push policies |
+| **Pull requests** | Reviews, required approvals, code owners, required-check merge gates |
+| **Tickets and sprints** | Per-type custom fields and states, parent / child tree, backlog planning |
+| **Knowledge base** | Team documents with folders, permissions, discussions and full-text search |
+| **Automation** | REST API v2, webhooks, signed CI triggers |
+| **AI agents** | Built-in MCP server with OAuth 2.1, acting with the user's own permissions |
 
 ---
 
@@ -128,11 +160,20 @@ flowchart LR
 
 ## Quick Start
 
-There are two ways to run GitSkiff; both need **Docker (or OrbStack) running**.
+All setups need **Docker (or OrbStack) running**. Pick one:
+
+| Goal | Setup |
+|------|-------|
+| Develop GitSkiff, running Rails natively | [`bin/dev`](#1-local-development--bindev) |
+| Try it locally without a Ruby or Go toolchain | [Docker Compose, local stack](#2-docker-compose--complete-local-stack) |
+| Deploy for real use | [Docker Compose, customer deployment](#3-docker-compose--customer-deployment) |
 
 ### 1. Local development — `bin/dev`
 
 Prepare once (details in [docs/operations/development.md](docs/operations/development.md)):
+
+<details>
+<summary><b>Prerequisites</b> — ports, Docker images, toolchains, <code>.env</code></summary>
 
 - **Free ports**: 80, 443, 22 and 2222 (nginx; 443 reserved for optional HTTPS), 3000 (Rails), 3001 / 3002 (git
   gates), 3005 (MCP), 3356 (LFS), 9999 (Gitaly), 9000 / 9001 (MinIO),
@@ -149,6 +190,8 @@ Prepare once (details in [docs/operations/development.md](docs/operations/develo
 - **Root `.env`**: `cp .env.example.dev .env` and fill in the database role and
   secrets, plus the one-time `/etc/hosts` setup. Use `GITSKIFF_PROTOCOL=http`;
   no TLS certificate is needed by default.
+
+</details>
 
 Then:
 
