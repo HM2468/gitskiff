@@ -94,7 +94,7 @@ in API v2), `T` = a team.
 | Code search in one repository, a result opening the file on its line with the query marked (git-grep, no index, Web only; bounded: 5 running site-wide, one per user, 5 s, 100 matches) | `R/search?ref=&q=&case_sensitive=` | — | `test/integration/repos/code_search_test.rb` | ✅ |
 | Blame | `R/blame?ref=&path=` | `getRepoBlame` | `test/integration/repos/blame_test.rb` | ✅ |
 | Edit files on the Web: new, edit, preview, upload | `R/new_file`, `R/blob/:id/edit`, `R/upload_files` | `createRepoCommit` | `test/integration/api/v2/repos_test.rb` (commit API), `test/integration/repos/web_edit_test.rb` (forms, preview, stale edit, push rights, protected branch) | ✅ |
-| Commit list and detail | `R/commits`, `R/commit/:sha`, `R/commit_file` | `listRepoCommits`, `getRepoCommit` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/code_pages_test.rb` (Web) | ✅ |
+| Commit list and detail | `R/commits`, `R/commit/:sha`, `R/commit_file` | `listRepoCommits`, `getRepoCommit` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/code_pages_test.rb` (Web), `test/javascript/anchor_links_test.mjs` (same-page anchors scroll without a reload) | ✅ |
 | Compare refs | `R/compare/*`, `R/diffs/*` | `compareRepoRefs` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/code_pages_test.rb` (Web compare and diff endpoints) | ✅ |
 | Insights: traffic, contributors, activity, languages | `R/insights/*` | — | `test/integration/repos/insights_test.rb` | ✅ |
 | Markdown rendering, sanitizing, code highlighting | everywhere | — | `test/lib/markdown/sanitizer_test.rb`, `test/integration/team_tickets_show_test.rb` | ✅ |

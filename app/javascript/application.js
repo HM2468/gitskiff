@@ -3,6 +3,7 @@ import "@hotwired/turbo-rails"
 import "controllers"
 import "lib/tooltip_dismissal"
 import "lib/debounce"
+import "lib/anchor_links"
 import { syncTimeZoneCookie } from "lib/time_format"
 import { showFlash } from "flash"
 
