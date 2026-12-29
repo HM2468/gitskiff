@@ -18,6 +18,7 @@ export default class extends Controller {
     this.active = null // the pane whose scrolling collapsed the header
     this.lastTop = new WeakMap() // pane → its scrollTop at the previous scroll event
     this.touchY = null
+    this.jumping = false // an anchor link is scrolling the pane
     this.navigation = document.getElementById("gs-repo-navigation")
     this.globalHeader = this.globalValue ? document.getElementById("gs-header") : null
     if (!this.navigation) return
@@ -26,6 +27,7 @@ export default class extends Controller {
     document.addEventListener("scroll", this.onScroll, { passive: true, capture: true })
     document.addEventListener("wheel", this.onWheel, { passive: true, capture: true })
     document.addEventListener("keydown", this.onKeydown)
+    document.addEventListener("anchor:jump", this.onAnchorJump)
     document.addEventListener("touchstart", this.onTouchStart, { passive: true, capture: true })
     document.addEventListener("touchmove", this.onTouchMove, { passive: true, capture: true })
     document.addEventListener("touchend", this.onTouchEnd, { passive: true, capture: true })
@@ -43,6 +45,7 @@ export default class extends Controller {
     document.removeEventListener("scroll", this.onScroll, { capture: true })
     document.removeEventListener("wheel", this.onWheel, { capture: true })
     document.removeEventListener("keydown", this.onKeydown)
+    document.removeEventListener("anchor:jump", this.onAnchorJump)
     document.removeEventListener("touchstart", this.onTouchStart, { capture: true })
     document.removeEventListener("touchmove", this.onTouchMove, { capture: true })
     document.removeEventListener("touchend", this.onTouchEnd, { capture: true })
@@ -63,11 +66,18 @@ export default class extends Controller {
     const top = pane.scrollTop
     const last = this.lastTop.get(pane) ?? 0
     this.lastTop.set(pane, top)
-    if (this.collapsed) return
+    if (this.collapsed || this.jumping) return
     const delta = top - last
     // Not downward, still at the top, or a jump rather than a reader's scroll
     if (delta <= 0 || top < COLLAPSE_AFTER || delta > pane.clientHeight) return
     this.setCollapsed(true, pane)
+  }
+
+  // The jump's scroll event is delivered with the next frame, ahead of the one
+  // after it
+  onAnchorJump = () => {
+    this.jumping = true
+    requestAnimationFrame(() => requestAnimationFrame(() => (this.jumping = false)))
   }
 
   onWheel = (event) => {
