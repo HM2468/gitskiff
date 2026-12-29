@@ -160,7 +160,7 @@ func startServer(t *testing.T, th testHandler, opts ...grpc.ServerOption) string
 	handler := &server{testHandler: th}
 	healthpb.RegisterHealthServer(s, handler)
 
-	lis, err := net.Listen("tcp", "localhost:0")
+	lis, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "localhost:0")
 	require.NoError(t, err)
 
 	go testhelper.MustServe(t, s, lis)

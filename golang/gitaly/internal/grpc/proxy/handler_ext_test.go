@@ -216,9 +216,9 @@ func (s *ProxyHappySuite) TestPingStream_StressTest() {
 func (s *ProxyHappySuite) SetupSuite() {
 	s.ctx, s.cancel = context.WithCancel(testhelper.Context(s.T()))
 
-	listenerProxy, err := net.Listen("tcp", "127.0.0.1:0")
+	listenerProxy, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	require.NoError(s.T(), err, "must be able to allocate a port for listenerProxy")
-	listenerServer, err := net.Listen("tcp", "127.0.0.1:0")
+	listenerServer, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	require.NoError(s.T(), err, "must be able to allocate a port for listenerServer")
 
 	// Setup of the proxy's Director.
@@ -245,7 +245,7 @@ func (s *ProxyHappySuite) SetupSuite() {
 	s.server = grpc.NewServer()
 	pb.RegisterTestServiceServer(s.server, &assertingService{t: s.T()})
 	go func() {
-		s.server.Serve(listenerServer)
+		_ = s.server.Serve(listenerServer)
 	}()
 
 	// Setup grpc-proxy server for test suite
@@ -264,7 +264,7 @@ func (s *ProxyHappySuite) SetupSuite() {
 	// Ping handler is handled as an explicit registration and not as a TransparentHandler.
 	proxy.RegisterService(s.proxy, director, "mwitkow.testproto.TestService", "Ping")
 	go func() {
-		s.proxy.Serve(listenerProxy)
+		_ = s.proxy.Serve(listenerProxy)
 	}()
 
 	// Setup client for test suite
@@ -371,13 +371,13 @@ func TestProxyErrorPropagation(t *testing.T) {
 		t.Run(tc.desc, func(t *testing.T) {
 			tmpDir := testhelper.TempDir(t)
 
-			backendListener, err := net.Listen("unix", filepath.Join(tmpDir, "backend"))
+			backendListener, err := (&net.ListenConfig{}).Listen(context.Background(), "unix", filepath.Join(tmpDir, "backend"))
 			require.NoError(t, err)
 
 			backendServer := grpc.NewServer(grpc.UnknownServiceHandler(func(interface{}, grpc.ServerStream) error {
 				return tc.backendError
 			}))
-			go func() { backendServer.Serve(backendListener) }()
+			go func() { _ = backendServer.Serve(backendListener) }()
 			defer backendServer.Stop()
 			ctx := testhelper.Context(t)
 
@@ -388,7 +388,7 @@ func TestProxyErrorPropagation(t *testing.T) {
 				require.NoError(t, backendClientConn.Close())
 			}()
 
-			proxyListener, err := net.Listen("unix", filepath.Join(tmpDir, "proxy"))
+			proxyListener, err := (&net.ListenConfig{}).Listen(context.Background(), "unix", filepath.Join(tmpDir, "proxy"))
 			require.NoError(t, err)
 
 			proxyServer := grpc.NewServer(
@@ -407,7 +407,7 @@ func TestProxyErrorPropagation(t *testing.T) {
 				})),
 			)
 
-			go func() { proxyServer.Serve(proxyListener) }()
+			go func() { _ = proxyServer.Serve(proxyListener) }()
 			defer proxyServer.Stop()
 
 			proxyClientConn, err := grpc.DialContext(ctx, "unix://"+proxyListener.Addr().String(), grpc.WithTransportCredentials(insecure.NewCredentials()))
@@ -470,12 +470,12 @@ func TestRegisterStreamHandlers(t *testing.T) {
 
 	serverSocketPath := testhelper.GetTemporaryGitalySocketFileName(t)
 
-	listener, err := net.Listen("unix", serverSocketPath)
+	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "unix", serverSocketPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	go server.Serve(listener)
+	go func() { _ = server.Serve(listener) }()
 	defer server.Stop()
 
 	ctx := testhelper.Context(t)

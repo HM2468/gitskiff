@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -107,7 +108,7 @@ func TestInvalidRefsCalculateChecksum(t *testing.T) {
 	for _, d := range []string{"refs/heads", "refs/tags", "refs/notes"} {
 		require.NoError(t, os.MkdirAll(filepath.Join(repoPath, d), 0o755))
 	}
-	require.NoError(t, exec.Command("cp", "testdata/checksum-test-invalid-refs", filepath.Join(repoPath, "packed-refs")).Run())
+	require.NoError(t, exec.CommandContext(context.Background(), "cp", "testdata/checksum-test-invalid-refs", filepath.Join(repoPath, "packed-refs")).Run())
 
 	request := &gitalypb.CalculateChecksumRequest{Repository: repo}
 

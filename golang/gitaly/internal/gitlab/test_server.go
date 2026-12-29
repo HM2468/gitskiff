@@ -2,6 +2,7 @@ package gitlab
 
 import (
 	"bytes"
+	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"crypto/tls"
@@ -586,7 +587,7 @@ func startSocketHTTPServer(tb testing.TB, mux http.Handler, tlsCfg *tls.Config) 
 	tempDir := testhelper.TempDir(tb)
 
 	filename := filepath.Join(tempDir, "http-test-server")
-	socketListener, err := net.Listen("unix", filename)
+	socketListener, err := (&net.ListenConfig{}).Listen(context.Background(), "unix", filename)
 	require.NoError(tb, err)
 
 	server := http.Server{

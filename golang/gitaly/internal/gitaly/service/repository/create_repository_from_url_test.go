@@ -271,16 +271,16 @@ func TestServer_CloneFromURLCommand_withMirror(t *testing.T) {
 	require.NotContains(t, args, "--bare")
 }
 
-func gitServerWithBasicAuth(ctx context.Context, t testing.TB, gitCmdFactory gitcmd.CommandFactory, user, pass, repoPath string) int {
-	return gittest.HTTPServer(t, ctx, gitCmdFactory, repoPath, basicAuthMiddleware(t, user, pass))
+func gitServerWithBasicAuth(ctx context.Context, tb testing.TB, gitCmdFactory gitcmd.CommandFactory, user, pass, repoPath string) int {
+	return gittest.HTTPServer(tb, ctx, gitCmdFactory, repoPath, basicAuthMiddleware(tb, user, pass))
 }
 
-func basicAuthMiddleware(t testing.TB, user, pass string) func(http.ResponseWriter, *http.Request, http.Handler) {
+func basicAuthMiddleware(tb testing.TB, user, pass string) func(http.ResponseWriter, *http.Request, http.Handler) {
 	return func(w http.ResponseWriter, r *http.Request, next http.Handler) {
 		authUser, authPass, ok := r.BasicAuth()
-		require.True(t, ok, "should contain basic auth")
-		require.Equal(t, user, authUser, "username should match")
-		require.Equal(t, pass, authPass, "password should match")
+		require.True(tb, ok, "should contain basic auth")
+		require.Equal(tb, user, authUser, "username should match")
+		require.Equal(tb, pass, authPass, "password should match")
 		next.ServeHTTP(w, r)
 	}
 }

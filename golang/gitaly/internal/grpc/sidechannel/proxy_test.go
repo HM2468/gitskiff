@@ -198,7 +198,7 @@ func startStreamServer(t *testing.T, handler func(gitalypb.SSHService_SSHUploadA
 		sshUploadArchiveFunc: handler,
 	})
 
-	ln, err := net.Listen("tcp", "localhost:0")
+	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "localhost:0")
 	require.NoError(t, err)
 
 	t.Cleanup(srv.Stop)

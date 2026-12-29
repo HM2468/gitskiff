@@ -23,7 +23,7 @@ func TestRegistry(t *testing.T) {
 			<-triggerCallback
 			return nil
 		})
-		defer waiter.Close()
+		defer func() { _ = waiter.Close() }()
 
 		require.Equal(t, 1, registry.waiting())
 
@@ -55,7 +55,7 @@ func TestRegistry(t *testing.T) {
 
 					return conn.CloseWrite()
 				})
-				defer waiter.Close()
+				defer func() { _ = waiter.Close() }()
 
 				require.NoError(t, registry.receive(waiter.id, client))
 				require.NoError(t, waiter.Close())

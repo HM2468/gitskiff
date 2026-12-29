@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"gitskiff.dev/gitaly/v15/internal/git"
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/git/stats"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
@@ -77,7 +76,7 @@ func testOptimizeRepository(t *testing.T, ctx context.Context) {
 	for _, blobID := range blobIDs {
 		gittest.WriteCommit(t, cfg, testRepoPath,
 			gittest.WithTreeEntries(gittest.TreeEntry{
-				OID: git.ObjectID(blobID), Mode: "100644", Path: "blob",
+				OID: blobID, Mode: "100644", Path: "blob",
 			}),
 			gittest.WithBranch(blobID.String()),
 			gittest.WithParents(),

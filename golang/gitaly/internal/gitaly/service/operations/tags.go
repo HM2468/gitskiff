@@ -18,7 +18,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// UserDeleteTag deletes a tag on behalf of a user.
 func (s *Server) UserDeleteTag(ctx context.Context, req *gitalypb.UserDeleteTagRequest) (*gitalypb.UserDeleteTagResponse, error) {
 	if len(req.GetTagName()) == 0 {
 		return nil, status.Errorf(codes.InvalidArgument, "empty tag name")
@@ -85,7 +85,7 @@ func validateUserCreateTag(req *gitalypb.UserCreateTagRequest) error {
 	return nil
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// UserCreateTag creates a tag on behalf of a user.
 func (s *Server) UserCreateTag(ctx context.Context, req *gitalypb.UserCreateTagRequest) (*gitalypb.UserCreateTagResponse, error) {
 	// Validate the request
 	if err := validateUserCreateTag(req); err != nil {

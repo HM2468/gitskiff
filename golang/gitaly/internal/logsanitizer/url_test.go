@@ -20,7 +20,7 @@ func TestUrlSanitizerHook(t *testing.T) {
 		"FetchRemote",
 	)
 
-	logger := log.New()
+	logger := log.New() //nolint:forbidigo // no injected logger here
 	logger.Out = outBuf
 	logger.Hooks.Add(urlSanitizer)
 
@@ -100,11 +100,11 @@ func TestUrlSanitizerHook(t *testing.T) {
 func BenchmarkUrlSanitizerWithoutSanitization(b *testing.B) {
 	urlSanitizer := NewURLSanitizerHook()
 
-	logger := log.New()
+	logger := log.New() //nolint:forbidigo // no injected logger here
 	logger.Out = io.Discard
 	logger.Hooks.Add(urlSanitizer)
 
-	benchmarkLogging(logger, b)
+	benchmarkLogging(b, logger)
 }
 
 func BenchmarkUrlSanitizerWithSanitization(b *testing.B) {
@@ -114,14 +114,14 @@ func BenchmarkUrlSanitizerWithSanitization(b *testing.B) {
 		"CreateRepositoryFromURL",
 	)
 
-	logger := log.New()
+	logger := log.New() //nolint:forbidigo // no injected logger here
 	logger.Out = io.Discard
 	logger.Hooks.Add(urlSanitizer)
 
-	benchmarkLogging(logger, b)
+	benchmarkLogging(b, logger)
 }
 
-func benchmarkLogging(logger *log.Logger, b *testing.B) {
+func benchmarkLogging(b *testing.B, logger *log.Logger) {
 	for n := 0; n < b.N; n++ {
 		logger.WithFields(log.Fields{
 			"grpc.method": "CreateRepositoryFromURL",

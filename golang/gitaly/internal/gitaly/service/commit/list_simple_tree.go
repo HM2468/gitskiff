@@ -116,7 +116,7 @@ func (s *server) listSimpleTree(repo gitcmd.RepositoryExecutor, revision string,
 		if err := sender.Send(&gitalypb.ListSimpleTreeResponse{Entries: entries}); err != nil {
 			return err
 		}
-		if count -= 1; count <= 0 {
+		if count--; count <= 0 {
 			break
 		}
 	}
@@ -187,13 +187,19 @@ func (p *Parser) NextSimpleEntry() (*gitalypb.TreeEntry, error) {
 	return entry, nil
 }
 
+// ListSimpleTreeSender streams ListSimpleTree results in chunks.
 type ListSimpleTreeSender struct {
 	stream   gitalypb.CommitService_ListSimpleTreeServer
 	response *gitalypb.ListSimpleTreeResponse
 }
 
-func (s *ListSimpleTreeSender) Reset()      { s.response = &gitalypb.ListSimpleTreeResponse{} }
+// Reset starts a new, empty response.
+func (s *ListSimpleTreeSender) Reset() { s.response = &gitalypb.ListSimpleTreeResponse{} }
+
+// Send sends the current response on the stream.
 func (s *ListSimpleTreeSender) Send() error { return s.stream.Send(s.response) }
+
+// Append adds one entry to the current response.
 func (s *ListSimpleTreeSender) Append(m proto.Message) {
 	s.response.Entries = append(s.response.Entries, m.(*gitalypb.ListSimpleTreeResponse).GetEntries()...)
 }

@@ -58,7 +58,7 @@ func LastCommitsForPaths(ctx context.Context, reader catfile.ObjectReader, repo 
 	if err != nil {
 		return nil, err
 	}
-	defer cmd.Wait()
+	defer func() { _ = cmd.Wait() }()
 	wanted := make(map[string]bool, len(paths))
 	for _, path := range paths {
 		wanted[path] = true

@@ -271,7 +271,7 @@ func TestCommand_stderr(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	expectedMessage := `hello world\nhello world\nhello world\nhello world\nhello world\n`
 
-	logger := logrus.New()
+	logger := logrus.New() //nolint:forbidigo // no injected logger here
 	logger.SetOutput(&stderr)
 
 	ctx = ctxlogrus.ToContext(ctx, logrus.NewEntry(logger))
@@ -289,7 +289,7 @@ func TestCommandStdErrLargeOutput(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	logger := logrus.New()
+	logger := logrus.New() //nolint:forbidigo // no injected logger here
 	logger.SetOutput(&stderr)
 
 	ctx = ctxlogrus.ToContext(ctx, logrus.NewEntry(logger))
@@ -308,7 +308,7 @@ func TestCommandStdErrBinaryNullBytes(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	logger := logrus.New()
+	logger := logrus.New() //nolint:forbidigo // no injected logger here
 	logger.SetOutput(&stderr)
 
 	ctx = ctxlogrus.ToContext(ctx, logrus.NewEntry(logger))
@@ -327,7 +327,7 @@ func TestCommandStdErrLongLine(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	logger := logrus.New()
+	logger := logrus.New() //nolint:forbidigo // no injected logger here
 	logger.SetOutput(&stderr)
 
 	ctx = ctxlogrus.ToContext(ctx, logrus.NewEntry(logger))
@@ -345,7 +345,7 @@ func TestCommandStdErrMaxBytes(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	logger := logrus.New()
+	logger := logrus.New() //nolint:forbidigo // no injected logger here
 	logger.SetOutput(&stderr)
 
 	ctx = ctxlogrus.ToContext(ctx, logrus.NewEntry(logger))

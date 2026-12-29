@@ -1,11 +1,12 @@
 package helper
 
 import (
-	"io/ioutil"
+	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
@@ -73,7 +74,7 @@ func TestRemoveEmptyDir(t *testing.T) {
 
 	dir := testhelper.TempDir(t)
 	file := filepath.Join(dir, "test")
-	ioutil.WriteFile(file, []byte("hello"), 0o644)
+	require.NoError(t, os.WriteFile(file, []byte("hello"), 0o644))
 	assert.False(t, RemoveEmptyDir(dir))
 	assert.False(t, RemoveEmptyDir(file))
 }

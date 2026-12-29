@@ -28,7 +28,7 @@ func (s *server) CreateRepository(ctx context.Context, req *gitalypb.CreateRepos
 			// return directly.
 			return nil
 		},
-		repoutil.WithBranchName(string(req.GetInitialBranch())),
+		repoutil.WithBranchName(req.GetInitialBranch()),
 		repoutil.WithObjectHash(hash),
 	); err != nil {
 		return nil, structerr.NewInternal("creating repository: %w", err)

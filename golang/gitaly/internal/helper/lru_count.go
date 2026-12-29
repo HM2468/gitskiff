@@ -5,6 +5,7 @@ import (
 	"sync"
 )
 
+// LruCounter counts occurrences per key, evicting the least recently used keys.
 type LruCounter struct {
 	m          sync.Mutex
 	maxEntries int
@@ -18,6 +19,7 @@ type entry struct {
 	value int
 }
 
+// NewLruCounter returns a counter holding at most maxEntries keys.
 func NewLruCounter(maxEntries, threshold int) *LruCounter {
 	return &LruCounter{
 		maxEntries: maxEntries,
@@ -27,13 +29,14 @@ func NewLruCounter(maxEntries, threshold int) *LruCounter {
 	}
 }
 
+// Incr increments the count of a key and returns it.
 func (c *LruCounter) Incr(key string) int {
 	c.m.Lock()
 	defer c.m.Unlock()
 
 	if ee, ok := c.cache[key]; ok {
 		c.ll.MoveToFront(ee)
-		ee.Value.(*entry).value += 1
+		ee.Value.(*entry).value++
 		return ee.Value.(*entry).value
 	}
 
@@ -47,6 +50,7 @@ func (c *LruCounter) Incr(key string) int {
 	return ele.Value.(*entry).value
 }
 
+// Max returns the key with the highest count.
 func (c *LruCounter) Max() (string, bool) {
 	c.m.Lock()
 	defer c.m.Unlock()
@@ -70,6 +74,7 @@ func (c *LruCounter) Max() (string, bool) {
 	return maxE.Value.(*entry).key, true
 }
 
+// Len returns the number of keys held.
 func (c *LruCounter) Len() int {
 	c.m.Lock()
 	defer c.m.Unlock()
@@ -77,6 +82,7 @@ func (c *LruCounter) Len() int {
 	return c.ll.Len()
 }
 
+// Clear removes all keys.
 func (c *LruCounter) Clear() {
 	c.m.Lock()
 	defer c.m.Unlock()

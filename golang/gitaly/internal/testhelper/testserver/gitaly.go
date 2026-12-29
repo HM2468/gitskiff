@@ -1,6 +1,7 @@
 package testserver
 
 import (
+	"context"
 	"net"
 	"os"
 	"testing"
@@ -37,13 +38,13 @@ import (
 // It accepts addition Registrar to register all required service instead of
 // calling service.RegisterAll explicitly because it creates a circular dependency
 // when the function is used in on of internal/gitaly/service/... packages.
-func RunGitalyServer(t testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, deps *service.Dependencies), opts ...GitalyServerOpt) string {
-	return StartGitalyServer(t, cfg, registrar, opts...).Address()
+func RunGitalyServer(tb testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, deps *service.Dependencies), opts ...GitalyServerOpt) string {
+	return StartGitalyServer(tb, cfg, registrar, opts...).Address()
 }
 
 // StartGitalyServer creates and runs a gitaly server.
-func StartGitalyServer(t testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, deps *service.Dependencies), opts ...GitalyServerOpt) GitalyServer {
-	gitalySrv, gitalyAddr := runGitaly(t, cfg, registrar, opts...)
+func StartGitalyServer(tb testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, deps *service.Dependencies), opts ...GitalyServerOpt) GitalyServer {
+	gitalySrv, gitalyAddr := runGitaly(tb, cfg, registrar, opts...)
 
 	return GitalyServer{
 		shutdown: gitalySrv.Stop,
@@ -70,7 +71,7 @@ func (gs GitalyServer) Address() string {
 
 // waitHealthy waits until the server hosted at address becomes healthy. Times out after a fixed
 // amount of time.
-func waitHealthy(t testing.TB, addr string, authToken string) {
+func waitHealthy(tb testing.TB, addr string, authToken string) {
 	grpcOpts := []grpc.DialOption{
 		grpc.WithBlock(),
 	}
@@ -78,38 +79,38 @@ func waitHealthy(t testing.TB, addr string, authToken string) {
 		grpcOpts = append(grpcOpts, grpc.WithPerRPCCredentials(gitalyauth.RPCCredentialsV2(authToken)))
 	}
 
-	ctx := testhelper.Context(t)
+	ctx := testhelper.Context(tb)
 
 	conn, err := client.Dial(ctx, addr, client.WithGrpcOptions(grpcOpts))
-	require.NoError(t, err)
-	defer testhelper.MustClose(t, conn)
+	require.NoError(tb, err)
+	defer testhelper.MustClose(tb, conn)
 
 	healthClient := healthpb.NewHealthClient(conn)
 
 	resp, err := healthClient.Check(ctx, &healthpb.HealthCheckRequest{}, grpc.WaitForReady(true))
-	require.NoError(t, err)
-	require.Equal(t, healthpb.HealthCheckResponse_SERVING, resp.GetStatus(), "server not yet ready to serve")
+	require.NoError(tb, err)
+	require.Equal(tb, healthpb.HealthCheckResponse_SERVING, resp.GetStatus(), "server not yet ready to serve")
 }
 
-func runGitaly(t testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, deps *service.Dependencies), opts ...GitalyServerOpt) (*grpc.Server, string) {
-	t.Helper()
+func runGitaly(tb testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, deps *service.Dependencies), opts ...GitalyServerOpt) (*grpc.Server, string) {
+	tb.Helper()
 
 	var gsd gitalyServerDeps
 	for _, opt := range opts {
 		gsd = opt(gsd)
 	}
 
-	deps := gsd.createDependencies(t, cfg)
-	t.Cleanup(func() { gsd.conns.Close() })
+	deps := gsd.createDependencies(tb, cfg)
+	tb.Cleanup(func() { _ = gsd.conns.Close() })
 
 	logger, ok := gsd.logger.(log.LogrusLogger)
 	if !ok {
-		logger = testhelper.SharedLogger(t)
+		logger = testhelper.SharedLogger(tb)
 	}
 
 	serverFactory := server.NewGitalyServerFactory(
 		cfg,
-		logger.LogrusEntry(),
+		logger.LogrusEntry(), //nolint:staticcheck // the interceptor needs the logrus entry
 		deps.GetBackchannelRegistry(),
 		deps.GetDiskCache(),
 		[]*limithandler.LimiterMiddleware{deps.GetLimitHandler()},
@@ -117,27 +118,27 @@ func runGitaly(t testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, de
 
 	if cfg.RuntimeDir != "" {
 		internalServer, err := serverFactory.CreateInternal()
-		require.NoError(t, err)
-		t.Cleanup(internalServer.Stop)
+		require.NoError(tb, err)
+		tb.Cleanup(internalServer.Stop)
 
 		registrar(internalServer, deps)
 		registerHealthServerIfNotRegistered(internalServer)
 
-		require.NoError(t, os.MkdirAll(cfg.InternalSocketDir(), 0o700))
-		t.Cleanup(func() { require.NoError(t, os.RemoveAll(cfg.InternalSocketDir())) })
+		require.NoError(tb, os.MkdirAll(cfg.InternalSocketDir(), 0o700))
+		tb.Cleanup(func() { require.NoError(tb, os.RemoveAll(cfg.InternalSocketDir())) })
 
-		internalListener, err := net.Listen("unix", cfg.InternalSocketPath())
-		require.NoError(t, err)
+		internalListener, err := (&net.ListenConfig{}).Listen(context.Background(), "unix", cfg.InternalSocketPath())
+		require.NoError(tb, err)
 		go func() {
-			assert.NoError(t, internalServer.Serve(internalListener), "failure to serve internal gRPC")
+			assert.NoError(tb, internalServer.Serve(internalListener), "failure to serve internal gRPC")
 		}()
 
-		waitHealthy(t, "unix://"+internalListener.Addr().String(), cfg.Auth.Token)
+		waitHealthy(tb, "unix://"+internalListener.Addr().String(), cfg.Auth.Token)
 	}
 
 	externalServer, err := serverFactory.CreateExternal(cfg.TLS.CertPath != "" && cfg.TLS.KeyPath != "")
-	require.NoError(t, err)
-	t.Cleanup(externalServer.Stop)
+	require.NoError(tb, err)
+	tb.Cleanup(externalServer.Stop)
 
 	registrar(externalServer, deps)
 	registerHealthServerIfNotRegistered(externalServer)
@@ -146,27 +147,27 @@ func runGitaly(t testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, de
 	var addr string
 	switch {
 	case cfg.TLSListenAddr != "":
-		listener, err = net.Listen("tcp", cfg.TLSListenAddr)
-		require.NoError(t, err)
+		listener, err = (&net.ListenConfig{}).Listen(context.Background(), "tcp", cfg.TLSListenAddr)
+		require.NoError(tb, err)
 		_, port, err := net.SplitHostPort(listener.Addr().String())
-		require.NoError(t, err)
+		require.NoError(tb, err)
 		addr = "tls://localhost:" + port
 	case cfg.ListenAddr != "":
-		listener, err = net.Listen("tcp", cfg.ListenAddr)
-		require.NoError(t, err)
+		listener, err = (&net.ListenConfig{}).Listen(context.Background(), "tcp", cfg.ListenAddr)
+		require.NoError(tb, err)
 		addr = "tcp://" + listener.Addr().String()
 	default:
-		serverSocketPath := testhelper.GetTemporaryGitalySocketFileName(t)
-		listener, err = net.Listen("unix", serverSocketPath)
-		require.NoError(t, err)
+		serverSocketPath := testhelper.GetTemporaryGitalySocketFileName(tb)
+		listener, err = (&net.ListenConfig{}).Listen(context.Background(), "unix", serverSocketPath)
+		require.NoError(tb, err)
 		addr = "unix://" + serverSocketPath
 	}
 
 	go func() {
-		assert.NoError(t, externalServer.Serve(listener), "failure to serve external gRPC")
+		assert.NoError(tb, externalServer.Serve(listener), "failure to serve external gRPC")
 	}()
 
-	waitHealthy(t, addr, cfg.Auth.Token)
+	waitHealthy(tb, addr, cfg.Auth.Token)
 
 	return externalServer, addr
 }
@@ -199,9 +200,9 @@ type gitalyServerDeps struct {
 	signingKey          string
 }
 
-func (gsd *gitalyServerDeps) createDependencies(t testing.TB, cfg config.Cfg) *service.Dependencies {
+func (gsd *gitalyServerDeps) createDependencies(tb testing.TB, cfg config.Cfg) *service.Dependencies {
 	if gsd.logger == nil {
-		gsd.logger = testhelper.SharedLogger(t)
+		gsd.logger = testhelper.SharedLogger(tb)
 	}
 
 	if gsd.conns == nil {
@@ -214,7 +215,7 @@ func (gsd *gitalyServerDeps) createDependencies(t testing.TB, cfg config.Cfg) *s
 
 	if gsd.gitlabClient == nil {
 		gsd.gitlabClient = gitlab.NewMockClient(
-			t, gitlab.MockAllowed, gitlab.MockPreReceive, gitlab.MockPostReceive,
+			tb, gitlab.MockAllowed, gitlab.MockPreReceive, gitlab.MockPostReceive,
 		)
 	}
 
@@ -227,7 +228,7 @@ func (gsd *gitalyServerDeps) createDependencies(t testing.TB, cfg config.Cfg) *s
 	}
 
 	if gsd.gitCmdFactory == nil {
-		gsd.gitCmdFactory = gittest.NewCommandFactory(t, cfg)
+		gsd.gitCmdFactory = gittest.NewCommandFactory(tb, cfg)
 	}
 
 	if gsd.hookMgr == nil {
@@ -237,7 +238,7 @@ func (gsd *gitalyServerDeps) createDependencies(t testing.TB, cfg config.Cfg) *s
 	if gsd.catfileCache == nil {
 		cache := catfile.NewCache(cfg)
 		gsd.catfileCache = cache
-		t.Cleanup(cache.Stop)
+		tb.Cleanup(cache.Stop)
 	}
 
 	if gsd.diskCache == nil {
@@ -246,7 +247,7 @@ func (gsd *gitalyServerDeps) createDependencies(t testing.TB, cfg config.Cfg) *s
 
 	if gsd.packObjectsCache == nil {
 		gsd.packObjectsCache = streamcache.New(cfg.PackObjectsCache, gsd.logger)
-		t.Cleanup(gsd.packObjectsCache.Stop)
+		tb.Cleanup(gsd.packObjectsCache.Stop)
 	}
 
 	if gsd.limitHandler == nil {

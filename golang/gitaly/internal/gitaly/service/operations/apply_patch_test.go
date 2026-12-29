@@ -51,7 +51,6 @@ func TestUserApplyPatch(t *testing.T) {
 	}
 
 	type expected struct {
-		oldOID         string
 		err            error
 		branchCreation bool
 		tree           []gittest.TreeEntry

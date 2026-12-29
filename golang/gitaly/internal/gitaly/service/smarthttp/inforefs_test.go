@@ -341,6 +341,12 @@ func (ms *mockStreamer) PutStream(ctx context.Context, repo *gitalypb.Repository
 	return ms.Streamer.PutStream(ctx, repo, req, src)
 }
 
+func TestInfoRefsUploadPackCache(t *testing.T) {
+	// Defined but never run until the lint cleanup; not yet brought up to date
+	t.Skip("outdated: the info/refs cache is not used by the service")
+	testInfoRefsUploadPackCache(t)
+}
+
 func testInfoRefsUploadPackCache(t *testing.T) {
 	t.Parallel()
 

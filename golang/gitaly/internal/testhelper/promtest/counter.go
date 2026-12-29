@@ -4,25 +4,25 @@ import (
 	"sync"
 )
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// MockCounter is a counter for tests that remembers its value.
 type MockCounter struct {
 	m     sync.RWMutex
 	value float64
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// Value returns the current value.
 func (m *MockCounter) Value() float64 {
 	m.m.RLock()
 	defer m.m.RUnlock()
 	return m.value
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// Inc adds one.
 func (m *MockCounter) Inc() {
 	m.Add(1)
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// Add adds v.
 func (m *MockCounter) Add(v float64) {
 	m.m.Lock()
 	defer m.m.Unlock()

@@ -12,8 +12,8 @@ import (
 )
 
 // WriteRef writes a reference into the repository pointing to the given object ID.
-func WriteRef(t testing.TB, cfg config.Cfg, repoPath string, ref git.ReferenceName, oid git.ObjectID) {
-	Exec(t, cfg, "-C", repoPath, "update-ref", ref.String(), oid.String())
+func WriteRef(tb testing.TB, cfg config.Cfg, repoPath string, ref git.ReferenceName, oid git.ObjectID) {
+	Exec(tb, cfg, "-C", repoPath, "update-ref", ref.String(), oid.String())
 }
 
 // ResolveRevision resolves the revision to an object ID.

@@ -57,6 +57,7 @@ func (s *server) getCommitSignatures(request *gitalypb.GetCommitSignaturesReques
 	return nil
 }
 
+// ExtractSignature splits a signed commit object into its signature and the signed content.
 func ExtractSignature(reader io.Reader) ([]byte, []byte, error) {
 	commitText := []byte{}
 	signatureKey := []byte{}

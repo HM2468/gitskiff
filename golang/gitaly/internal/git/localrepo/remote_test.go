@@ -191,10 +191,10 @@ func TestRepo_FetchRemote(t *testing.T) {
 // captureGitSSHCommand creates a new intercepting command factory which captures the
 // GIT_SSH_COMMAND environment variable. The returned function can be used to read the variables's
 // value.
-func captureGitSSHCommand(ctx context.Context, t testing.TB, cfg config.Cfg) (gitcmd.CommandFactory, func() ([]byte, error)) {
-	envPath := filepath.Join(testhelper.TempDir(t), "GIT_SSH_PATH")
+func captureGitSSHCommand(ctx context.Context, tb testing.TB, cfg config.Cfg) (gitcmd.CommandFactory, func() ([]byte, error)) {
+	envPath := filepath.Join(testhelper.TempDir(tb), "GIT_SSH_PATH")
 
-	gitCmdFactory := gittest.NewInterceptingCommandFactory(t, ctx, cfg, func(execEnv gitcmd.ExecutionEnvironment) string {
+	gitCmdFactory := gittest.NewInterceptingCommandFactory(tb, ctx, cfg, func(execEnv gitcmd.ExecutionEnvironment) string {
 		return fmt.Sprintf(
 			`#!/usr/bin/env bash
 			if test -z "${GIT_SSH_COMMAND+x}"
@@ -225,28 +225,28 @@ func TestRepo_Push(t *testing.T) {
 
 	sourceRepo := New(logger, locator, gitCmdFactory, catfileCache, sourceRepoPb)
 
-	setupPushRepo := func(t testing.TB) (*Repo, string, []gitcmd.ConfigPair) {
-		repoProto, repopath := gittest.InitRepo(t, cfg, cfg.Storages[0])
+	setupPushRepo := func(tb testing.TB) (*Repo, string, []gitcmd.ConfigPair) {
+		repoProto, repopath := gittest.InitRepo(tb, cfg, cfg.Storages[0])
 		return New(logger, locator, gitCmdFactory, catfileCache, repoProto), repopath, nil
 	}
 
-	setupDivergedRepo := func(t testing.TB) (*Repo, string, []gitcmd.ConfigPair) {
-		repoProto, repoPath := gittest.InitRepo(t, cfg, cfg.Storages[0])
+	setupDivergedRepo := func(tb testing.TB) (*Repo, string, []gitcmd.ConfigPair) {
+		repoProto, repoPath := gittest.InitRepo(tb, cfg, cfg.Storages[0])
 		repo := New(logger, locator, gitCmdFactory, catfileCache, repoProto)
 
 		// set up master as a divergin ref in push repo
 		sourceMaster, err := sourceRepo.GetReference(ctx, "refs/heads/master")
-		require.NoError(t, err)
+		require.NoError(tb, err)
 
-		require.NoError(t, sourceRepo.Push(ctx, repoPath, []string{"refs/*"}, PushOptions{}))
-		divergedMaster := gittest.WriteCommit(t, cfg, repoPath,
+		require.NoError(tb, sourceRepo.Push(ctx, repoPath, []string{"refs/*"}, PushOptions{}))
+		divergedMaster := gittest.WriteCommit(tb, cfg, repoPath,
 			gittest.WithBranch("master"),
 			gittest.WithParents(git.ObjectID(sourceMaster.Target)),
 		)
 
 		master, err := repo.GetReference(ctx, "refs/heads/master")
-		require.NoError(t, err)
-		require.Equal(t, master.Target, divergedMaster.String())
+		require.NoError(tb, err)
+		require.Equal(tb, master.Target, divergedMaster.String())
 
 		return repo, repoPath, nil
 	}
@@ -304,8 +304,8 @@ func TestRepo_Push(t *testing.T) {
 		},
 		{
 			desc: "invalid remote",
-			setupPushRepo: func(t testing.TB) (*Repo, string, []gitcmd.ConfigPair) {
-				repoProto, _ := gittest.CreateRepository(t, ctx, cfg, gittest.CreateRepositoryConfig{
+			setupPushRepo: func(tb testing.TB) (*Repo, string, []gitcmd.ConfigPair) {
+				repoProto, _ := gittest.CreateRepository(tb, ctx, cfg, gittest.CreateRepositoryConfig{
 					SkipCreationViaService: true,
 				})
 				return New(logger, locator, gitCmdFactory, catfileCache, repoProto), "", nil

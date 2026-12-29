@@ -20,6 +20,7 @@ func TestSuccessfulUserRewriteCommitRequest(t *testing.T) {
 	repo := localrepo.NewTestRepo(t, cfg, repoProto)
 
 	masterHeadCommit, err := repo.ReadCommit(ctx, "master")
+	require.NoError(t, err)
 	commitMessage := []byte("commit subject\n\n\ncommit message body\n\n\n")
 
 	request := &gitalypb.UserRewriteCommitRequest{

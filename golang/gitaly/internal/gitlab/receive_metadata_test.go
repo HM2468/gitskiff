@@ -23,7 +23,7 @@ func TestReceiveMetadataDelivery(t *testing.T) {
 		_, _ = w.Write([]byte(`{"status":true,"reference_counter_decreased":true}`))
 	}))
 	defer server.Close()
-	client, err := NewHTTPClient(logrus.New(), config.Gitlab{URL: server.URL, Secret: "test-secret"}, config.TLS{}, prometheus.Config{})
+	client, err := NewHTTPClient(logrus.New(), config.Gitlab{URL: server.URL, Secret: "test-secret"}, config.TLS{}, prometheus.Config{}) //nolint:forbidigo // no injected logger here
 	require.NoError(t, err)
 	ctx := WithReceiveMetadata(context.Background(), ReceiveMetadata{PushID: "one-push", Protocol: "web", RemoteIP: "127.0.0.1", StorageName: "storage"})
 	changes := "old new refs/heads/main\nold new refs/tags/v1\n"

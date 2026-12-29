@@ -170,7 +170,7 @@ func TestValidateReference(t *testing.T) {
 			if tc.expectedErr != nil {
 				require.Error(t, err)
 
-				var exitErr *exec.ExitError
+				var exitErr *exec.ExitError //nolint:forbidigo // plain exec.Cmd error
 				require.True(t, errors.As(err, &exitErr))
 				require.Equal(t, 1, exitErr.ExitCode())
 			} else {

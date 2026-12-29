@@ -15,6 +15,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+// UserRewriteCommit replaces the message of a commit and updates the ref to the rewritten commit.
 func (s *Server) UserRewriteCommit(ctx context.Context, req *gitalypb.UserRewriteCommitRequest) (*gitalypb.UserRewriteCommitResponse, error) {
 	if err := validateUserRewriteCommitRequest(req); err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "UserRewriteCommit: %v", err)

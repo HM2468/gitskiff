@@ -481,7 +481,9 @@ func TestStorageServiceSink_RealS3(t *testing.T) {
 
 	signed, err := sink.SignedURL(ctx, "repo/small.bundle", time.Minute)
 	require.NoError(t, err)
-	resp, err := http.Get(signed)
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, signed, nil)
+	require.NoError(t, err)
+	resp, err := http.DefaultClient.Do(req)
 	require.NoError(t, err)
 	got, err := io.ReadAll(resp.Body)
 	require.NoError(t, err)

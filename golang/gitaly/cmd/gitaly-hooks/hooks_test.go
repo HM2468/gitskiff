@@ -12,7 +12,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pelletier/go-toml"
 	"github.com/sirupsen/logrus/hooks/test"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -209,7 +208,7 @@ func testHooksPrePostReceive(t *testing.T, cfg config.Cfg, repo *gitalypb.Reposi
 			var stderr, stdout bytes.Buffer
 			stdin := bytes.NewBufferString(changes)
 			require.NoError(t, err)
-			cmd := exec.Command(hookPath)
+			cmd := exec.CommandContext(context.Background(), hookPath)
 			cmd.Args = []string{hookName}
 			cmd.Stderr = &stderr
 			cmd.Stdout = &stdout
@@ -307,7 +306,7 @@ func testHooksUpdate(t *testing.T, ctx context.Context, cfg config.Cfg, glValues
 
 	refval, oldval, newval := "refval", strings.Repeat("a", 40), strings.Repeat("b", 40)
 
-	cmd := exec.Command(cfg.BinaryPath("gitaly-hooks"))
+	cmd := exec.CommandContext(context.Background(), cfg.BinaryPath("gitaly-hooks"))
 	cmd.Args = []string{"update", refval, oldval, newval}
 	cmd.Env = envForHooks(t, ctx, cfg, repo, glValues, proxyValues{})
 	cmd.Dir = repoPath
@@ -454,7 +453,7 @@ func TestHooksPostReceiveFailed(t *testing.T) {
 			env := envForHooks(t, ctx, cfg, repo, glHookValues{}, proxyValues{})
 			env = append(env, hooksPayload)
 
-			cmd := exec.Command(gitalyHooksPath)
+			cmd := exec.CommandContext(context.Background(), gitalyHooksPath)
 			cmd.Args = []string{"post-receive"}
 			cmd.Env = env
 			cmd.Stdout = &stdout
@@ -506,7 +505,7 @@ func TestHooksNotAllowed(t *testing.T) {
 	var stderr, stdout bytes.Buffer
 	ctx := testhelper.Context(t)
 
-	cmd := exec.Command(gitalyHooksPath)
+	cmd := exec.CommandContext(context.Background(), gitalyHooksPath)
 	cmd.Args = []string{"pre-receive"}
 	cmd.Stderr = &stderr
 	cmd.Stdout = &stdout
@@ -650,7 +649,7 @@ func TestRequestedHooks(t *testing.T) {
 				payload, err := gitcmd.NewHooksPayload(cfg, &gitalypb.Repository{}, nil, nil, gitcmd.AllHooks&^hook, nil).Env()
 				require.NoError(t, err)
 
-				cmd := exec.Command(cfg.BinaryPath("gitaly-hooks"))
+				cmd := exec.CommandContext(context.Background(), cfg.BinaryPath("gitaly-hooks"))
 				cmd.Args = hookArgs
 				cmd.Env = []string{payload}
 				require.NoError(t, cmd.Run())
@@ -664,7 +663,7 @@ func TestRequestedHooks(t *testing.T) {
 				payload, err := gitcmd.NewHooksPayload(cfg, &gitalypb.Repository{}, nil, nil, hook, nil).Env()
 				require.NoError(t, err)
 
-				cmd := exec.Command(cfg.BinaryPath("gitaly-hooks"))
+				cmd := exec.CommandContext(context.Background(), cfg.BinaryPath("gitaly-hooks"))
 				cmd.Args = hookArgs
 				cmd.Env = []string{payload}
 
@@ -676,18 +675,4 @@ func TestRequestedHooks(t *testing.T) {
 			})
 		})
 	}
-}
-
-// writeTemporaryGitalyConfigFile writes the given Gitaly configuration into a temporary file and
-// returns its path.
-func writeTemporaryGitalyConfigFile(t testing.TB, cfg config.Cfg) string {
-	t.Helper()
-
-	path := filepath.Join(testhelper.TempDir(t), "config.toml")
-
-	contents, err := toml.Marshal(cfg)
-	require.NoError(t, err)
-	require.NoError(t, os.WriteFile(path, contents, 0o644))
-
-	return path
 }

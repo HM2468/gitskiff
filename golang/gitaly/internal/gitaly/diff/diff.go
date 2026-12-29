@@ -3,6 +3,7 @@ package diff
 import (
 	"bufio"
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"regexp"
@@ -92,6 +93,7 @@ const (
 	safeMaxBytesUpperBound = 500 * 5120 // 2.4MB
 	// maxPatchBytesUpperBound controls how much MaxPatchBytes limit can reach
 	maxPatchBytesUpperBound = 512000 // 500KB
+	// GitFlagWithFindRenames turns on rename detection.
 	// @see https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---find-renamesltngt
 	GitFlagWithFindRenames = "--find-renames=30%"
 )
@@ -149,7 +151,7 @@ func (parser *Parser) Parse() bool {
 			// patchReader will read EOF, but Parser not finished.
 			currentPatchDone = true
 		} else if err != nil {
-			parser.err = fmt.Errorf("peek diff line: %v", err)
+			parser.err = fmt.Errorf("peek diff line: %w", err)
 			return false
 		}
 
@@ -307,7 +309,7 @@ func (parser *Parser) findNextPatchFromPath() error {
 
 	line, err := parser.patchReader.ReadBytes('\n')
 	if err != nil && err != io.EOF {
-		parser.err = fmt.Errorf("read diff header line: %v", err)
+		parser.err = fmt.Errorf("read diff header line: %w", err)
 		return parser.err
 	} else if err == io.EOF {
 		return nil
@@ -349,13 +351,13 @@ func parseRawLine(line []byte, diff *Diff) error {
 
 	mode, err := strconv.ParseInt(string(matches[1]), 8, 0)
 	if err != nil {
-		return fmt.Errorf("raw old mode: %v", err)
+		return fmt.Errorf("raw old mode: %w", err)
 	}
 	diff.OldMode = int32(mode)
 
 	mode, err = strconv.ParseInt(string(matches[2]), 8, 0)
 	if err != nil {
-		return fmt.Errorf("raw new mode: %v", err)
+		return fmt.Errorf("raw new mode: %w", err)
 	}
 	diff.NewMode = int32(mode)
 
@@ -387,13 +389,13 @@ func (parser *Parser) consumeChunkLine(updateLineStats bool) {
 		line, err = parser.patchReader.ReadSlice('\n')
 		n += len(line)
 
-		switch err {
-		case io.EOF, nil:
+		switch {
+		case err == nil || errors.Is(err, io.EOF):
 			done = true
-		case bufio.ErrBufferFull:
+		case errors.Is(err, bufio.ErrBufferFull):
 			// long line: keep reading
 		default:
-			parser.err = fmt.Errorf("read chunk line: %v", err)
+			parser.err = fmt.Errorf("read chunk line: %w", err)
 			return
 		}
 
@@ -410,7 +412,7 @@ func (parser *Parser) consumeChunkLine(updateLineStats bool) {
 func (parser *Parser) consumeLine(updateStats bool) {
 	line, err := parser.patchReader.ReadBytes('\n')
 	if err != nil && err != io.EOF {
-		parser.err = fmt.Errorf("read line: %v", err)
+		parser.err = fmt.Errorf("read line: %w", err)
 		return
 	}
 

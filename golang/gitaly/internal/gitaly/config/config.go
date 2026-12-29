@@ -1,6 +1,7 @@
 package config
 
 import (
+	"context"
 	"crypto/tls"
 	"errors"
 	"fmt"
@@ -132,7 +133,7 @@ type Hooks struct {
 	CustomHooksDir string `json:"custom_hooks_dir" toml:"custom_hooks_dir"`
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// HTTPSettings holds the HTTP client settings used to reach the Rails API.
 type HTTPSettings struct {
 	ReadTimeout uint64 `json:"read_timeout" toml:"read_timeout,omitempty"`
 	User        string `json:"user"         toml:"user,omitempty"`
@@ -390,7 +391,7 @@ func validateIsDirectory(path, name string) error {
 		return fmt.Errorf("%s: not a directory: %q", name, path)
 	}
 
-	log.WithField("dir", path).Debugf("%s set", name)
+	log.WithField("dir", path).Debugf("%s set", name) //nolint:forbidigo // no injected logger here
 
 	return nil
 }
@@ -542,7 +543,7 @@ func (cfg *Cfg) validateToken() error {
 		return nil
 	}
 
-	log.Warn("Authentication is enabled but not enforced because transitioning=true. Gitaly will accept unauthenticated requests.")
+	log.Warn("Authentication is enabled but not enforced because transitioning=true. Gitaly will accept unauthenticated requests.") //nolint:forbidigo // no injected logger here
 	return nil
 }
 
@@ -610,7 +611,7 @@ func (cfg *Cfg) validateCgroups() error {
 	return nil
 }
 
-// Validate runs validation on all fields and returns any errors found.
+// ValidateBackup runs validation on all fields and returns any errors found.
 func (cfg *Cfg) ValidateBackup() error {
 	var errs cfgerror.ValidationErrors
 
@@ -770,7 +771,7 @@ func trySocketCreation(dir string) error {
 	defer func() { _ = os.Remove(socketPath) }()
 
 	// Attempt to create an actual socket and not just a file to catch socket path length problems
-	l, err := net.Listen("unix", socketPath)
+	l, err := (&net.ListenConfig{}).Listen(context.Background(), "unix", socketPath)
 	if err != nil {
 		var errno syscall.Errno
 		if errors.As(err, &errno) && errno == syscall.EINVAL {

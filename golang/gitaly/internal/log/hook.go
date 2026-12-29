@@ -16,7 +16,7 @@ type HookLogger struct {
 
 // NewHookLogger creates a file logger, since both stderr and stdout will be displayed in git output
 func NewHookLogger() *HookLogger {
-	logger := logrus.New()
+	logger := logrus.New() //nolint:forbidigo // no injected logger here
 
 	logDir := os.Getenv(GitalyLogDirEnvKey)
 	if logDir == "" {

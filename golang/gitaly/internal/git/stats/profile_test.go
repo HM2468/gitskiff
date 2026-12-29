@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"gitskiff.dev/gitaly/v15/internal/git"
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testcfg"
@@ -47,7 +46,7 @@ func TestRepositoryProfile(t *testing.T) {
 	for _, blobID := range blobIDs {
 		commitID := gittest.WriteCommit(t, cfg, testRepoPath,
 			gittest.WithTreeEntries(gittest.TreeEntry{
-				Mode: "100644", Path: "blob", OID: git.ObjectID(blobID),
+				Mode: "100644", Path: "blob", OID: blobID,
 			}),
 			gittest.WithParents(),
 		)

@@ -198,7 +198,7 @@ func runServerWithAddr(t *testing.T, creds, addr string) (*health.Server, string
 	healthServer := health.NewServer()
 	grpc_health_v1.RegisterHealthServer(server, healthServer)
 
-	listener, err := net.Listen("tcp", addr)
+	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", addr)
 	require.NoError(t, err)
 
 	errQ := make(chan error)
@@ -231,7 +231,7 @@ func TestPool_Dial_same_addr_another_token(t *testing.T) {
 	defer func() { stop1() }()
 
 	pool := NewPool()
-	defer pool.Close()
+	defer func() { _ = pool.Close() }()
 
 	// all good - server is running and serving requests
 	conn, err := pool.Dial(ctx, addr, "")

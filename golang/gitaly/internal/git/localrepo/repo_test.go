@@ -21,8 +21,8 @@ import (
 func TestRepo(t *testing.T) {
 	cfg := testcfg.Build(t)
 
-	gittest.TestRepository(t, cfg, func(ctx context.Context, t testing.TB, seeded bool) (gitcmd.Repository, string) {
-		t.Helper()
+	gittest.TestRepository(t, cfg, func(ctx context.Context, tb testing.TB, seeded bool) (gitcmd.Repository, string) {
+		tb.Helper()
 
 		var (
 			pbRepo   *gitalypb.Repository
@@ -30,15 +30,15 @@ func TestRepo(t *testing.T) {
 		)
 
 		if seeded {
-			pbRepo, repoPath = gittest.CloneRepo(t, cfg, cfg.Storages[0])
+			pbRepo, repoPath = gittest.CloneRepo(tb, cfg, cfg.Storages[0])
 		} else {
-			pbRepo, repoPath = gittest.InitRepo(t, cfg, cfg.Storages[0])
+			pbRepo, repoPath = gittest.InitRepo(tb, cfg, cfg.Storages[0])
 		}
 
-		gitCmdFactory := gittest.NewCommandFactory(t, cfg)
+		gitCmdFactory := gittest.NewCommandFactory(tb, cfg)
 		catfileCache := catfile.NewCache(cfg)
-		t.Cleanup(catfileCache.Stop)
-		return New(testhelper.SharedLogger(t), config.NewLocator(cfg), gitCmdFactory, catfileCache, pbRepo), repoPath
+		tb.Cleanup(catfileCache.Stop)
+		return New(testhelper.SharedLogger(tb), config.NewLocator(cfg), gitCmdFactory, catfileCache, pbRepo), repoPath
 	})
 }
 
@@ -50,7 +50,7 @@ func TestSize(t *testing.T) {
 
 	testCases := []struct {
 		desc         string
-		setup        func(repoPath string, t *testing.T)
+		setup        func(t *testing.T, repoPath string)
 		expectedSize int64
 	}{
 		{
@@ -59,7 +59,7 @@ func TestSize(t *testing.T) {
 		},
 		{
 			desc: "one committed file",
-			setup: func(repoPath string, t *testing.T) {
+			setup: func(t *testing.T, repoPath string) {
 				require.NoError(t, os.WriteFile(
 					filepath.Join(repoPath, "file"),
 					bytes.Repeat([]byte("a"), 1000),
@@ -75,7 +75,7 @@ func TestSize(t *testing.T) {
 		},
 		{
 			desc: "one large loose blob",
-			setup: func(repoPath string, t *testing.T) {
+			setup: func(t *testing.T, repoPath string) {
 				require.NoError(t, os.WriteFile(
 					filepath.Join(repoPath, "file"),
 					bytes.Repeat([]byte("a"), 1000),
@@ -95,7 +95,7 @@ func TestSize(t *testing.T) {
 		},
 		{
 			desc: "modification to blob without repack",
-			setup: func(repoPath string, t *testing.T) {
+			setup: func(t *testing.T, repoPath string) {
 				require.NoError(t, os.WriteFile(
 					filepath.Join(repoPath, "file"),
 					bytes.Repeat([]byte("a"), 1000),
@@ -123,7 +123,7 @@ func TestSize(t *testing.T) {
 		},
 		{
 			desc: "modification to blob after repack",
-			setup: func(repoPath string, t *testing.T) {
+			setup: func(t *testing.T, repoPath string) {
 				require.NoError(t, os.WriteFile(
 					filepath.Join(repoPath, "file"),
 					bytes.Repeat([]byte("a"), 1000),
@@ -161,7 +161,7 @@ func TestSize(t *testing.T) {
 			})
 			repo := New(testhelper.SharedLogger(t), config.NewLocator(cfg), gitCmdFactory, catfileCache, pbRepo)
 			if tc.setup != nil {
-				tc.setup(repoPath, t)
+				tc.setup(t, repoPath)
 			}
 
 			ctx := testhelper.Context(t)

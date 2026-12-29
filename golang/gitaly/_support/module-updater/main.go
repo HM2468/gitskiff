@@ -119,7 +119,7 @@ func getModule(modDir string) (string, error) {
 		return "", fmt.Errorf("command %q: %w", strings.Join(cmd.Args, " "), err)
 	}
 
-	var modInfo = struct{ Module struct{ Path string } }{}
+	modInfo := struct{ Module struct{ Path string } }{}
 	if err := json.Unmarshal(data, &modInfo); err != nil {
 		return "", err
 	}

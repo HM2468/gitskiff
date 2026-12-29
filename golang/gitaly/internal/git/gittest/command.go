@@ -69,7 +69,7 @@ func ExecOpts(tb testing.TB, cfg config.Cfg, execCfg ExecConfig, args ...string)
 
 func handleExecErr(tb testing.TB, cfg config.Cfg, execCfg ExecConfig, args []string, err error) {
 	var stderr []byte
-	var exitErr *exec.ExitError
+	var exitErr *exec.ExitError //nolint:forbidigo // plain exec.Cmd error
 	if errors.As(err, &exitErr) {
 		if execCfg.ExpectedExitCode == exitErr.ExitCode() {
 			return

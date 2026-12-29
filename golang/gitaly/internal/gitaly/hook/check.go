@@ -6,7 +6,7 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitlab"
 )
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// Check reports whether the Rails API is reachable.
 func (m *GitLabHookManager) Check(ctx context.Context) (*gitlab.CheckInfo, error) {
 	return m.gitlabClient.Check(ctx)
 }

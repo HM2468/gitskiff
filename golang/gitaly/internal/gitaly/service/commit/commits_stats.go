@@ -57,7 +57,7 @@ func (s *server) commitsStats(stream gitalypb.CommitService_CommitsStatsServer, 
 		return status.Errorf(codes.Internal, "CommitsStats: Cmd Err: %v", err)
 	}
 
-	go streamToStdin(stream, firstRequest, stdinWriter)
+	go streamToStdin(stream, firstRequest, stdinWriter) //nolint:errcheck // the goroutine has no receiver for its error
 
 	diffChunker := chunk.New(&commitsStatsSender{stream: stream})
 

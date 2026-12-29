@@ -171,7 +171,7 @@ func (c BundledGitEnvironmentConstructor) Construct(cfg config.Cfg) (_ Execution
 
 	cleanup := func() {
 		if err := os.RemoveAll(gitExecPath); err != nil {
-			logrus.WithError(err).Error("cleanup of Git execution environment failed")
+			logrus.WithError(err).Error("cleanup of Git execution environment failed") //nolint:forbidigo // no injected logger here
 		}
 	}
 	defer func() {
@@ -240,7 +240,7 @@ func (c FallbackGitEnvironmentConstructor) Construct(config.Cfg) (ExecutionEnvir
 		return ExecutionEnvironment{}, fmt.Errorf("resolving git executable: %w", err)
 	}
 
-	logrus.WithFields(logrus.Fields{
+	logrus.WithFields(logrus.Fields{ //nolint:forbidigo // no injected logger here
 		"resolvedPath": resolvedPath,
 	}).Warn("git path not configured. Using default path resolution")
 

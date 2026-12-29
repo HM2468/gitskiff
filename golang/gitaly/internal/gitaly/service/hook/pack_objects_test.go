@@ -123,7 +123,7 @@ func testServerPackObjectsHookSeparateContextWithRuntimeDir(t *testing.T, runtim
 		},
 	)
 	require.NoError(t, err)
-	defer wt1.Close()
+	defer func() { _ = wt1.Close() }()
 
 	go func() {
 		defer wg.Done()
@@ -162,7 +162,7 @@ func testServerPackObjectsHookSeparateContextWithRuntimeDir(t *testing.T, runtim
 		},
 	)
 	require.NoError(t, err)
-	defer wt2.Close()
+	defer func() { _ = wt2.Close() }()
 
 	go func() {
 		defer wg.Done()
@@ -226,7 +226,7 @@ func testServerPackObjectsHookUsesCache(t *testing.T, runtimeDir string) {
 			},
 		)
 		require.NoError(t, err)
-		defer wt.Close()
+		defer func() { _ = wt.Close() }()
 
 		client, conn := newHooksClient(t, cfg.SocketPath)
 		defer conn.Close()
@@ -328,7 +328,7 @@ func testServerPackObjectsHookWithSidechannelWithRuntimeDir(t *testing.T, runtim
 				},
 			)
 			require.NoError(t, err)
-			defer wt.Close()
+			defer func() { _ = wt.Close() }()
 
 			client, conn := newHooksClient(t, cfg.SocketPath)
 			defer conn.Close()
@@ -456,7 +456,7 @@ func testServerPackObjectsHookWithSidechannelCanceledWithRuntimeDir(t *testing.T
 		},
 	)
 	require.NoError(t, err)
-	defer wt.Close()
+	defer func() { _ = wt.Close() }()
 
 	cfg.SocketPath = runHooksServer(t, cfg, nil)
 	repo, _ := gittest.CreateRepository(t, ctx, cfg, gittest.CreateRepositoryConfig{

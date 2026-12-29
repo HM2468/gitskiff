@@ -401,10 +401,10 @@ func runServer(t *testing.T, s pb.TestServer, opt ...grpc.ServerOption) (*grpc.S
 	grpcServer := grpc.NewServer(opt...)
 	pb.RegisterTestServer(grpcServer, s)
 
-	lis, err := net.Listen("unix", serverSocketPath)
+	lis, err := (&net.ListenConfig{}).Listen(context.Background(), "unix", serverSocketPath)
 	require.NoError(t, err)
 
-	go grpcServer.Serve(lis)
+	go func() { _ = grpcServer.Serve(lis) }()
 
 	return grpcServer, "unix://" + serverSocketPath
 }

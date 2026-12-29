@@ -48,7 +48,7 @@ func InstallPanicHandler(handler PanicHandler) {
 
 func handleCrash(grpcMethodName string, handler PanicHandler) {
 	if r := recover(); r != nil {
-		log.WithFields(log.Fields{
+		log.WithFields(log.Fields{ //nolint:forbidigo // no injected logger here
 			"error":  r,
 			"method": grpcMethodName,
 		}).Error("grpc panic")

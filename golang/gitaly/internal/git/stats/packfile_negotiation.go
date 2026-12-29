@@ -12,7 +12,7 @@ import (
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// PackfileNegotiation summarizes what a client asks for in a fetch request.
 type PackfileNegotiation struct {
 	// Total size of all pktlines' data
 	PayloadSize int64
@@ -46,7 +46,7 @@ func (n PackfileNegotiation) ToProto() *gitalypb.PackfileNegotiationStatistics {
 	}
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// ParsePackfileNegotiation reads a fetch request body into a PackfileNegotiation.
 func ParsePackfileNegotiation(body io.Reader) (PackfileNegotiation, error) {
 	n := PackfileNegotiation{}
 	return n, n.Parse(body)

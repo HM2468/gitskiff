@@ -1,6 +1,7 @@
 package cache
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -137,7 +138,7 @@ func TestCleanWalkEmptyDirs(t *testing.T) {
 }
 
 func findFiles(tb testing.TB, path string) string {
-	cmd := exec.Command("find", ".")
+	cmd := exec.CommandContext(context.Background(), "find", ".")
 	cmd.Dir = path
 	out, err := cmd.Output()
 	require.NoError(tb, err)

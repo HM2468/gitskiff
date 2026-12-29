@@ -220,7 +220,7 @@ func CatfileInfoAllObjects(
 			})
 			return
 		}
-		defer cmd.Wait()
+		defer func() { _ = cmd.Wait() }()
 
 		reader := bufio.NewReader(cmd)
 		for {

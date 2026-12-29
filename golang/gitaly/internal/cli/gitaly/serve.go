@@ -243,7 +243,7 @@ func run(appCtx *cli.Context, cfg config.Cfg, logger log.Logger) error {
 			client.FailOnNonTempDialError()...,
 		),
 	)
-	defer conns.Close()
+	defer func() { _ = conns.Close() }()
 
 	catfileCache := catfile.NewCache(cfg)
 	defer catfileCache.Stop()

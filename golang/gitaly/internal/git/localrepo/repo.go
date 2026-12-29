@@ -71,8 +71,8 @@ func New(logger log.Logger, locator storage.Locator, gitCmdFactory gitcmd.Comman
 
 // NewTestRepo constructs a Repo. It is intended as a helper function for tests which assembles
 // dependencies ad-hoc from the given config.
-func NewTestRepo(t testing.TB, cfg config.Cfg, repo storage.Repository, factoryOpts ...gitcmd.ExecCommandFactoryOption) *Repo {
-	t.Helper()
+func NewTestRepo(tb testing.TB, cfg config.Cfg, repo storage.Repository, factoryOpts ...gitcmd.ExecCommandFactoryOption) *Repo {
+	tb.Helper()
 
 	//nolint:forbidigo // We can't use the testhelper package here given that this is production code, so we can't
 	//use `teshelper.NewDiscardingLogEntry()`.
@@ -81,11 +81,11 @@ func NewTestRepo(t testing.TB, cfg config.Cfg, repo storage.Repository, factoryO
 	logger := log.FromLogrusEntry(logrus.NewEntry(logrusLogger))
 
 	gitCmdFactory, cleanup, err := gitcmd.NewExecCommandFactory(cfg, logger, factoryOpts...)
-	t.Cleanup(cleanup)
-	require.NoError(t, err)
+	tb.Cleanup(cleanup)
+	require.NoError(tb, err)
 
 	catfileCache := catfile.NewCache(cfg)
-	t.Cleanup(catfileCache.Stop)
+	tb.Cleanup(catfileCache.Stop)
 
 	locator := config.NewLocator(cfg)
 

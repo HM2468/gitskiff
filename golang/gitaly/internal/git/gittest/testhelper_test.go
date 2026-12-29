@@ -17,10 +17,10 @@ func TestMain(m *testing.M) {
 
 // setup sets up a test configuration and repository. Ideally we'd use our central test helpers to
 // do this, but because of an import cycle we can't.
-func setup(t testing.TB) (config.Cfg, *gitalypb.Repository, string) {
-	t.Helper()
+func setup(tb testing.TB) (config.Cfg, *gitalypb.Repository, string) {
+	tb.Helper()
 
-	rootDir := testhelper.TempDir(t)
+	rootDir := testhelper.TempDir(tb)
 
 	var cfg config.Cfg
 
@@ -32,20 +32,20 @@ func setup(t testing.TB) (config.Cfg, *gitalypb.Repository, string) {
 			Path: filepath.Join(rootDir, "storage.d"),
 		},
 	}
-	require.NoError(t, os.Mkdir(cfg.Storages[0].Path, 0o755))
+	require.NoError(tb, os.Mkdir(cfg.Storages[0].Path, 0o755))
 
 	cfg.GitlabShell.Dir = filepath.Join(rootDir, "shell.d")
-	require.NoError(t, os.Mkdir(cfg.GitlabShell.Dir, 0o755))
+	require.NoError(tb, os.Mkdir(cfg.GitlabShell.Dir, 0o755))
 
 	cfg.BinDir = filepath.Join(rootDir, "bin.d")
-	require.NoError(t, os.Mkdir(cfg.BinDir, 0o755))
+	require.NoError(tb, os.Mkdir(cfg.BinDir, 0o755))
 
 	cfg.RuntimeDir = filepath.Join(rootDir, "run.d")
-	require.NoError(t, os.Mkdir(cfg.RuntimeDir, 0o700))
+	require.NoError(tb, os.Mkdir(cfg.RuntimeDir, 0o700))
 
-	require.NoError(t, cfg.Validate())
+	require.NoError(tb, cfg.Validate())
 
-	repo, repoPath := CloneRepo(t, cfg, cfg.Storages[0])
+	repo, repoPath := CloneRepo(tb, cfg, cfg.Storages[0])
 
 	return cfg, repo, repoPath
 }

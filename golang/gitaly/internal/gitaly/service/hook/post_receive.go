@@ -54,7 +54,7 @@ func (s *server) PostReceiveHook(stream gitalypb.HookService_PostReceiveHookServ
 		stdout,
 		stderr,
 	); err != nil {
-		var exitError *exec.ExitError
+		var exitError *exec.ExitError //nolint:forbidigo // plain exec.Cmd error
 		if errors.As(err, &exitError) {
 			return postReceiveHookResponse(stream, int32(exitError.ExitCode()), "")
 		}

@@ -41,7 +41,7 @@ func (s *server) UpdateHook(in *gitalypb.UpdateHookRequest, stream gitalypb.Hook
 		stdout,
 		stderr,
 	); err != nil {
-		var exitError *exec.ExitError
+		var exitError *exec.ExitError //nolint:forbidigo // plain exec.Cmd error
 		if errors.As(err, &exitError) {
 			return updateHookResponse(stream, int32(exitError.ExitCode()))
 		}

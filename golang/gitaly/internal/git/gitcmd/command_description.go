@@ -364,15 +364,6 @@ func init() {
 	}
 }
 
-// mayUpdateRef indicates if a command is known to update references.
-// This is useful to determine if a command requires reference hook
-// configuration. A non-exhaustive list of commands is consulted to determine if
-// refs are updated. When unknown, true is returned to err on the side of
-// caution.
-func (c commandDescription) mayUpdateRef() bool {
-	return c.flags&scNoRefUpdates == 0
-}
-
 // supportsEndOfOptions indicates whether a command can handle the
 // `--end-of-options` option.
 func (c commandDescription) supportsEndOfOptions() bool {

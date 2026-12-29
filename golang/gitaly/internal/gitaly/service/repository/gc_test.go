@@ -23,9 +23,8 @@ import (
 )
 
 var (
-	freshTime   = time.Now()
-	oldTime     = freshTime.Add(-2 * time.Hour)
-	oldTreeTime = freshTime.Add(-7 * time.Hour)
+	freshTime = time.Now()
+	oldTime   = freshTime.Add(-2 * time.Hour)
 )
 
 func TestGarbageCollectCommitGraph(t *testing.T) {
@@ -520,12 +519,12 @@ func testCleanupInvalidKeepAroundRefs(t *testing.T, ctx context.Context) {
 	}
 }
 
-func mustCreateFileWithTimes(t testing.TB, path string, mTime time.Time) {
-	t.Helper()
+func mustCreateFileWithTimes(tb testing.TB, path string, mTime time.Time) {
+	tb.Helper()
 
-	require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
-	require.NoError(t, os.WriteFile(path, nil, 0o644))
-	require.NoError(t, os.Chtimes(path, mTime, mTime))
+	require.NoError(tb, os.MkdirAll(filepath.Dir(path), 0o755))
+	require.NoError(tb, os.WriteFile(path, nil, 0o644))
+	require.NoError(tb, os.Chtimes(path, mTime, mTime))
 }
 
 func TestGarbageCollectDeltaIslands(t *testing.T) {
@@ -582,21 +581,21 @@ func TestGarbageCollectCommitGraphsWithPrunedObjects(t *testing.T) {
 	gittest.Exec(t, cfg, "-C", repoPath, "commit-graph", "verify")
 }
 
-func mustCountObjectLog(t testing.TB, entries ...*logrus.Entry) {
-	t.Helper()
+func mustCountObjectLog(tb testing.TB, entries ...*logrus.Entry) {
+	tb.Helper()
 
 	const key = "count_objects"
 	for _, entry := range entries {
 		if entry.Message == "git repo statistic" {
-			require.Contains(t, entry.Data, "grpc.request.glProjectPath")
-			require.Contains(t, entry.Data, "grpc.request.glRepository")
-			require.Contains(t, entry.Data, key, "statistics not found")
+			require.Contains(tb, entry.Data, "grpc.request.glProjectPath")
+			require.Contains(tb, entry.Data, "grpc.request.glRepository")
+			require.Contains(tb, entry.Data, key, "statistics not found")
 
 			objectStats, ok := entry.Data[key].(map[string]interface{})
-			require.True(t, ok, "expected count_objects to be a map")
-			require.Contains(t, objectStats, "count")
+			require.True(tb, ok, "expected count_objects to be a map")
+			require.Contains(tb, objectStats, "count")
 			return
 		}
 	}
-	require.FailNow(t, "no info about statistics")
+	require.FailNow(tb, "no info about statistics")
 }

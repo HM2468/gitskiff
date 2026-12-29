@@ -165,7 +165,7 @@ func TestPipe_closeWhenAllReadersLeave(t *testing.T) {
 
 	// Sanity check
 	select {
-	case <-werr:
+	case <-werr: //nolint:errcheck // only waits for the writer
 		t.Fatal("writer should still be blocked")
 	default:
 	}
@@ -174,7 +174,7 @@ func TestPipe_closeWhenAllReadersLeave(t *testing.T) {
 	time.Sleep(1 * time.Millisecond)
 
 	select {
-	case <-werr:
+	case <-werr: //nolint:errcheck // only waits for the writer
 		t.Fatal("writer should still be blocked because there is still an active reader")
 	default:
 	}

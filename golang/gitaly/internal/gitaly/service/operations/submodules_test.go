@@ -27,10 +27,10 @@ func TestUserUpdateSubmodule_create(t *testing.T) {
 
 	testhelper.NewFeatureSets(
 		featureflag.GPGSigning,
-	).Run(t, testUserUpdateSubmodule_create)
+	).Run(t, testUserUpdateSubmoduleCreate)
 }
 
-func testUserUpdateSubmodule_create(t *testing.T, ctx context.Context) {
+func testUserUpdateSubmoduleCreate(t *testing.T, ctx context.Context) {
 	ctx, cfg, client := setupOperationsServiceWithoutRepo(t, ctx)
 
 	type setupData struct {
@@ -269,10 +269,10 @@ func TestUserUpdateSubmodule_update(t *testing.T) {
 
 	testhelper.NewFeatureSets(
 		featureflag.GPGSigning,
-	).Run(t, testUserUpdateSubmodule_update)
+	).Run(t, testUserUpdateSubmoduleUpdate)
 }
 
-func testUserUpdateSubmodule_update(t *testing.T, ctx context.Context) {
+func testUserUpdateSubmoduleUpdate(t *testing.T, ctx context.Context) {
 	ctx, cfg, client := setupOperationsServiceWithoutRepo(t, ctx)
 
 	type setupData struct {
@@ -738,10 +738,10 @@ func TestUserUpdateSubmodule_updateRef(t *testing.T) {
 
 	testhelper.NewFeatureSets(
 		featureflag.GPGSigning,
-	).Run(t, testUserUpdateSubmodule_updateRef)
+	).Run(t, testUserUpdateSubmoduleUpdateRef)
 }
 
-func testUserUpdateSubmodule_updateRef(t *testing.T, ctx context.Context) {
+func testUserUpdateSubmoduleUpdateRef(t *testing.T, ctx context.Context) {
 	ctx, cfg, client := setupOperationsServiceWithoutRepo(t, ctx)
 
 	type setupData struct {
@@ -1412,10 +1412,10 @@ func TestUserUpdateSubmodule_delete(t *testing.T) {
 
 	testhelper.NewFeatureSets(
 		featureflag.GPGSigning,
-	).Run(t, testUserUpdateSubmodule_delete)
+	).Run(t, testUserUpdateSubmoduleDelete)
 }
 
-func testUserUpdateSubmodule_delete(t *testing.T, ctx context.Context) {
+func testUserUpdateSubmoduleDelete(t *testing.T, ctx context.Context) {
 	ctx, cfg, client := setupOperationsServiceWithoutRepo(t, ctx)
 
 	type setupData struct {

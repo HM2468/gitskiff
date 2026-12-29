@@ -792,14 +792,14 @@ func testUserRebaseConfirmableFailedWithCode(t *testing.T, ctx context.Context) 
 	}
 }
 
-func buildUserRebaseConfirmableHeaderRequest(repo *gitalypb.Repository, user *gitalypb.User, rebaseID string, commitId git.ObjectID, branchName string) *gitalypb.UserRebaseConfirmableRequest {
+func buildUserRebaseConfirmableHeaderRequest(repo *gitalypb.Repository, user *gitalypb.User, rebaseID string, commitID git.ObjectID, branchName string) *gitalypb.UserRebaseConfirmableRequest {
 	return &gitalypb.UserRebaseConfirmableRequest{
 		UserRebaseConfirmableRequestPayload: &gitalypb.UserRebaseConfirmableRequest_Header_{
 			Header: &gitalypb.UserRebaseConfirmableRequest_Header{
 				Repository: repo,
 				User:       user,
 				RebaseId:   rebaseID,
-				CommitId:   commitId.String(),
+				CommitId:   commitID.String(),
 				Branch:     []byte(branchName),
 			},
 		},

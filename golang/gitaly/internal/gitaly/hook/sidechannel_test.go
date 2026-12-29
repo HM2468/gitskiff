@@ -45,7 +45,7 @@ func testSidechannelWithRuntimeDir(t *testing.T, runtimeDir string) {
 		},
 	)
 	require.NoError(t, err)
-	defer wt.Close()
+	defer func() { _ = wt.Close() }()
 
 	require.DirExists(t, wt.socketDir)
 
@@ -83,7 +83,7 @@ func testSidechannelCleanupWithRuntimeDir(t *testing.T, runtimeDir string) {
 		func(c *net.UnixConn) error { return nil },
 	)
 	require.NoError(t, err)
-	defer wt.Close()
+	defer func() { _ = wt.Close() }()
 
 	require.DirExists(t, wt.socketDir)
 	_ = wt.Close()
@@ -112,7 +112,7 @@ func TestGetSidechannel(t *testing.T) {
 			)
 			_, err := GetSidechannel(ctx)
 			require.Error(t, err)
-			require.Equal(t, &errInvalidSidechannelAddress{tc}, err)
+			require.Equal(t, &invalidSidechannelAddressError{tc}, err)
 		})
 	}
 }

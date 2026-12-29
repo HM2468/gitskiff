@@ -405,7 +405,7 @@ func decodePageToken(token string) (string, string, pageTokenType) {
 		return token, "", pageTokenTypeOID
 	}
 
-	if err := json.Unmarshal([]byte(decodedString), &pageToken); err != nil {
+	if err := json.Unmarshal(decodedString, &pageToken); err != nil {
 		return token, "", pageTokenTypeOID
 	}
 

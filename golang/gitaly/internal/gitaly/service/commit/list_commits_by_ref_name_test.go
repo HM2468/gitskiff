@@ -19,42 +19,42 @@ func TestSuccessfulListCommitsByRefNameRequest(t *testing.T) {
 	testCases := []struct {
 		desc        string
 		request     *gitalypb.ListCommitsByRefNameRequest
-		expectedIds []string
+		expectedIDs []string
 	}{
 		{
 			desc: "find one commit",
 			request: &gitalypb.ListCommitsByRefNameRequest{
 				RefNames: [][]byte{[]byte("refs/heads/master")},
 			},
-			expectedIds: []string{"1e292f8fedd741b75372e19097c76d327140c312"},
+			expectedIDs: []string{"1e292f8fedd741b75372e19097c76d327140c312"},
 		},
 		{
 			desc: "find one commit without refs/heads/ prefix",
 			request: &gitalypb.ListCommitsByRefNameRequest{
 				RefNames: [][]byte{[]byte("master")},
 			},
-			expectedIds: []string{"1e292f8fedd741b75372e19097c76d327140c312"},
+			expectedIDs: []string{"1e292f8fedd741b75372e19097c76d327140c312"},
 		},
 		{
 			desc: "find HEAD commit",
 			request: &gitalypb.ListCommitsByRefNameRequest{
 				RefNames: [][]byte{[]byte("HEAD")},
 			},
-			expectedIds: []string{"1e292f8fedd741b75372e19097c76d327140c312"},
+			expectedIDs: []string{"1e292f8fedd741b75372e19097c76d327140c312"},
 		},
 		{
 			desc: "find one commit with UTF8 characters",
 			request: &gitalypb.ListCommitsByRefNameRequest{
 				RefNames: [][]byte{[]byte("refs/heads/ʕ•ᴥ•ʔ")},
 			},
-			expectedIds: []string{"e63f41fe459e62e1228fcef60d7189127aeba95a"},
+			expectedIDs: []string{"e63f41fe459e62e1228fcef60d7189127aeba95a"},
 		},
 		{
 			desc: "find one commit with non UTF8 characters",
 			request: &gitalypb.ListCommitsByRefNameRequest{
 				RefNames: [][]byte{[]byte("refs/heads/Ääh-test-utf-8")},
 			},
-			expectedIds: []string{"7975be0116940bf2ad4321f79d02a55c5f7779aa"},
+			expectedIDs: []string{"7975be0116940bf2ad4321f79d02a55c5f7779aa"},
 		},
 		{
 			desc: "find multiple commits",
@@ -64,7 +64,7 @@ func TestSuccessfulListCommitsByRefNameRequest(t *testing.T) {
 					[]byte("refs/heads/add-pdf-file"),
 				},
 			},
-			expectedIds: []string{
+			expectedIDs: []string{
 				"1e292f8fedd741b75372e19097c76d327140c312",
 				"e774ebd33ca5de8e6ef1e633fd887bb52b9d0a7a",
 			},
@@ -77,7 +77,7 @@ func TestSuccessfulListCommitsByRefNameRequest(t *testing.T) {
 					[]byte("refs/heads/does-not-exist-2"),
 				},
 			},
-			expectedIds: []string{},
+			expectedIDs: []string{},
 		},
 		{
 			desc: "find partial commits",
@@ -88,7 +88,7 @@ func TestSuccessfulListCommitsByRefNameRequest(t *testing.T) {
 					[]byte("refs/heads/add-pdf-file"),
 				},
 			},
-			expectedIds: []string{
+			expectedIDs: []string{
 				"1e292f8fedd741b75372e19097c76d327140c312",
 				"e774ebd33ca5de8e6ef1e633fd887bb52b9d0a7a",
 			},
@@ -98,21 +98,21 @@ func TestSuccessfulListCommitsByRefNameRequest(t *testing.T) {
 			request: &gitalypb.ListCommitsByRefNameRequest{
 				RefNames: [][]byte{},
 			},
-			expectedIds: []string{},
+			expectedIDs: []string{},
 		},
 		{
 			desc: "empty query",
 			request: &gitalypb.ListCommitsByRefNameRequest{
 				RefNames: [][]byte{[]byte("")},
 			},
-			expectedIds: []string{},
+			expectedIDs: []string{},
 		},
 		{
 			desc: "find empty commit",
 			request: &gitalypb.ListCommitsByRefNameRequest{
 				RefNames: [][]byte{[]byte("refs/heads/1942eed5cc108b19c7405106e81fa96125d0be22")},
 			},
-			expectedIds: []string{"1942eed5cc108b19c7405106e81fa96125d0be22"},
+			expectedIDs: []string{"1942eed5cc108b19c7405106e81fa96125d0be22"},
 		},
 		{
 			desc: "invalid ref names",
@@ -122,7 +122,7 @@ func TestSuccessfulListCommitsByRefNameRequest(t *testing.T) {
 					[]byte("does-not-exist-2"),
 				},
 			},
-			expectedIds: []string{},
+			expectedIDs: []string{},
 		},
 	}
 
@@ -135,10 +135,10 @@ func TestSuccessfulListCommitsByRefNameRequest(t *testing.T) {
 			require.NoError(t, err)
 
 			receivedCommitRefs := consumeGetByRefNameResponse(t, c)
-			require.Len(t, receivedCommitRefs, len(testCase.expectedIds))
+			require.Len(t, receivedCommitRefs, len(testCase.expectedIDs))
 
 			for i, commitRef := range receivedCommitRefs {
-				require.Equal(t, testCase.expectedIds[i], commitRef.GetCommit().GetId(), "mismatched commit")
+				require.Equal(t, testCase.expectedIDs[i], commitRef.GetCommit().GetId(), "mismatched commit")
 			}
 		})
 	}

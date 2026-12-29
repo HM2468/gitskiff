@@ -339,6 +339,10 @@ func testUserFFBranch(t *testing.T, ctx context.Context) {
 	}
 }
 
+func TestUserFFBranchFailure(t *testing.T) {
+	testUserFFBranchFailure(t, testhelper.Context(t))
+}
+
 func testUserFFBranchFailure(t *testing.T, ctx context.Context) {
 	t.Parallel()
 

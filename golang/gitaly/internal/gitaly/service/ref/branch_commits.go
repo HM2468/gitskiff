@@ -24,7 +24,7 @@ func waitForRefListing(ctx context.Context, cmd *command.Command, limit, sent in
 	err := cmd.Wait()
 	// A completed page deliberately leaves stdout unread. Preserve other
 	// process errors and errors caused by cancellation.
-	var exitErr *exec.ExitError
+	var exitErr *exec.ExitError //nolint:forbidigo // plain exec.Cmd error
 	if limit > 0 && sent == limit && ctx.Err() == nil && errors.As(err, &exitErr) {
 		if status, ok := exitErr.Sys().(syscall.WaitStatus); ok && status.Signaled() && status.Signal() == syscall.SIGPIPE {
 			return nil
@@ -90,7 +90,7 @@ func (s *server) sendBranchesFromRefs(ctx context.Context, repo *localrepo.Repo,
 	if err != nil {
 		return err
 	}
-	defer cmd.Wait()
+	defer func() { _ = cmd.Wait() }()
 	reader := bufio.NewReader(cmd)
 	parser := catfile.NewParser()
 	pastToken := opts.IsPageToken(nil)

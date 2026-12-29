@@ -13,7 +13,7 @@ import (
 )
 
 func newListener(tb testing.TB) net.Listener {
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	require.NoError(tb, err, "must be able to allocate a port for listener")
 
 	return listener
@@ -30,7 +30,7 @@ func newBackendPinger(tb testing.TB, ctx context.Context) (*grpc.ClientConn, *in
 
 	go func() {
 		defer close(done)
-		srvr.Serve(listener)
+		_ = srvr.Serve(listener)
 	}()
 
 	cc, err := grpc.DialContext(
@@ -66,7 +66,7 @@ func newProxy(tb testing.TB, ctx context.Context, director proxy.StreamDirector,
 
 	go func() {
 		defer close(done)
-		proxySrvr.Serve(listener)
+		_ = proxySrvr.Serve(listener)
 	}()
 
 	proxyCC, err := grpc.DialContext(

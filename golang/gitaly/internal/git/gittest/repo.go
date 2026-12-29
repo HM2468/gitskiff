@@ -234,8 +234,8 @@ type InitRepoOpts struct {
 
 // InitRepo creates a new empty repository in the given storage. You can either pass no or exactly
 // one InitRepoOpts.
-func InitRepo(t testing.TB, cfg config.Cfg, storage config.Storage, opts ...InitRepoOpts) (*gitalypb.Repository, string) {
-	require.Less(t, len(opts), 2, "you must either pass no or exactly one option")
+func InitRepo(tb testing.TB, cfg config.Cfg, storage config.Storage, opts ...InitRepoOpts) (*gitalypb.Repository, string) {
+	require.Less(tb, len(opts), 2, "you must either pass no or exactly one option")
 
 	opt := InitRepoOpts{}
 	if len(opts) == 1 {
@@ -244,7 +244,7 @@ func InitRepo(t testing.TB, cfg config.Cfg, storage config.Storage, opts ...Init
 
 	relativePath := opt.WithRelativePath
 	if relativePath == "" {
-		relativePath = NewRepositoryName(t, !opt.WithWorktree)
+		relativePath = NewRepositoryName(tb, !opt.WithWorktree)
 	}
 	repoPath := filepath.Join(storage.Path, relativePath)
 
@@ -253,15 +253,15 @@ func InitRepo(t testing.TB, cfg config.Cfg, storage config.Storage, opts ...Init
 		args = append(args, "--bare")
 	}
 
-	Exec(t, cfg, append(args, repoPath)...)
+	Exec(tb, cfg, append(args, repoPath)...)
 
-	repo := InitRepoDir(t, storage.Path, relativePath)
+	repo := InitRepoDir(tb, storage.Path, relativePath)
 	repo.StorageName = storage.Name
 	if opt.WithWorktree {
 		repo.RelativePath = filepath.Join(repo.GetRelativePath(), ".git")
 	}
 
-	t.Cleanup(func() { require.NoError(t, os.RemoveAll(repoPath)) })
+	tb.Cleanup(func() { require.NoError(tb, os.RemoveAll(repoPath)) })
 
 	return repo, repoPath
 }
@@ -282,8 +282,8 @@ type CloneRepoOpts struct {
 
 // CloneRepo clones a new copy of test repository under a subdirectory in the storage root. You can
 // either pass no or exactly one CloneRepoOpts.
-func CloneRepo(t testing.TB, cfg config.Cfg, storage config.Storage, opts ...CloneRepoOpts) (*gitalypb.Repository, string) {
-	require.Less(t, len(opts), 2, "you must either pass no or exactly one option")
+func CloneRepo(tb testing.TB, cfg config.Cfg, storage config.Storage, opts ...CloneRepoOpts) (*gitalypb.Repository, string) {
+	require.Less(tb, len(opts), 2, "you must either pass no or exactly one option")
 
 	opt := CloneRepoOpts{}
 	if len(opts) == 1 {
@@ -292,7 +292,7 @@ func CloneRepo(t testing.TB, cfg config.Cfg, storage config.Storage, opts ...Clo
 
 	relativePath := opt.RelativePath
 	if relativePath == "" {
-		relativePath = NewRepositoryName(t, !opt.WithWorktree)
+		relativePath = NewRepositoryName(tb, !opt.WithWorktree)
 	}
 
 	sourceRepo := opt.SourceRepo
@@ -300,7 +300,7 @@ func CloneRepo(t testing.TB, cfg config.Cfg, storage config.Storage, opts ...Clo
 		sourceRepo = "gitlab-test.git"
 	}
 
-	repo := InitRepoDir(t, storage.Path, relativePath)
+	repo := InitRepoDir(tb, storage.Path, relativePath)
 	repo.StorageName = storage.Name
 
 	args := []string{"clone", "--no-hardlinks", "--dissociate"}
@@ -312,10 +312,10 @@ func CloneRepo(t testing.TB, cfg config.Cfg, storage config.Storage, opts ...Clo
 	}
 
 	absolutePath := filepath.Join(storage.Path, relativePath)
-	Exec(t, cfg, append(args, TestRepositoryPath(t, sourceRepo), absolutePath)...)
-	Exec(t, cfg, "-C", absolutePath, "remote", "remove", "origin")
+	Exec(tb, cfg, append(args, TestRepositoryPath(tb, sourceRepo), absolutePath)...)
+	Exec(tb, cfg, "-C", absolutePath, "remote", "remove", "origin")
 
-	t.Cleanup(func() { require.NoError(t, os.RemoveAll(absolutePath)) })
+	tb.Cleanup(func() { require.NoError(tb, os.RemoveAll(absolutePath)) })
 
 	return repo, absolutePath
 }

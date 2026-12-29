@@ -21,9 +21,9 @@ const (
 	sidechannelSocket = "sidechannel"
 )
 
-type errInvalidSidechannelAddress struct{ string }
+type invalidSidechannelAddressError struct{ string }
 
-func (e *errInvalidSidechannelAddress) Error() string {
+func (e *invalidSidechannelAddressError) Error() string {
 	return fmt.Sprintf("invalid side channel address: %q", e.string)
 }
 
@@ -32,10 +32,10 @@ func (e *errInvalidSidechannelAddress) Error() string {
 func GetSidechannel(ctx context.Context) (net.Conn, error) {
 	address := gitaly_metadata.GetValue(ctx, sidechannelHeader)
 	if path.Base(address) != sidechannelSocket {
-		return nil, &errInvalidSidechannelAddress{address}
+		return nil, &invalidSidechannelAddressError{address}
 	}
 
-	return net.DialTimeout("unix", address, time.Second)
+	return (&net.Dialer{Timeout: time.Second}).DialContext(context.Background(), "unix", address)
 }
 
 // SetupSidechannel creates a sidechannel listener in a tempdir and
@@ -107,7 +107,7 @@ func (wt *SidechannelWaiter) run(callback func(*net.UnixConn) error) {
 		if err != nil {
 			return err
 		}
-		defer c.Close()
+		defer func() { _ = c.Close() }()
 
 		// Eagerly remove the socket directory, in case the process exits before
 		// wt.Close() can run.

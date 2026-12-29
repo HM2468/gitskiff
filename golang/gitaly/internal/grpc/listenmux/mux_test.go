@@ -34,7 +34,7 @@ func (hf handshakeFunc) Magic() string { return testmux }
 func serverWithHandshaker(t *testing.T, h Handshaker) string {
 	t.Helper()
 
-	l, err := net.Listen("tcp", "localhost:0")
+	l, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "localhost:0")
 	require.NoError(t, err)
 	t.Cleanup(func() { l.Close() })
 
@@ -106,7 +106,7 @@ func TestMux_muxClientPassesThrough(t *testing.T) {
 		"ignored",
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) {
-			c, err := net.Dial("tcp", addr)
+			c, err := (&net.Dialer{}).DialContext(context.Background(), "tcp", addr)
 			if err != nil {
 				return nil, err
 			}
@@ -157,7 +157,7 @@ func TestMux_handshakerStealsConnection(t *testing.T) {
 		require.NoError(t, err)
 	}()
 
-	c, err := net.Dial("tcp", addr)
+	c, err := (&net.Dialer{}).DialContext(context.Background(), "tcp", addr)
 	require.NoError(t, err)
 	defer c.Close()
 
@@ -177,7 +177,7 @@ func TestMux_handshakerReturnsError(t *testing.T) {
 		}),
 	)
 
-	c, err := net.Dial("tcp", addr)
+	c, err := (&net.Dialer{}).DialContext(context.Background(), "tcp", addr)
 	require.NoError(t, err)
 	defer c.Close()
 
@@ -222,7 +222,7 @@ func TestMux_concurrency(t *testing.T) {
 		go func() {
 			<-start
 			streamClientErrors <- func() error {
-				c, err := net.Dial("tcp", addr)
+				c, err := (&net.Dialer{}).DialContext(context.Background(), "tcp", addr)
 				if err != nil {
 					return err
 				}

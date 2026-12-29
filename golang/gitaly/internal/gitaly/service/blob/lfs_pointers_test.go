@@ -322,12 +322,12 @@ func TestSuccessfulGetLFSPointersRequest(t *testing.T) {
 
 	_, repo, _, client := setup(ctx, t)
 
-	lfsPointerIds := []string{
+	lfsPointerIDs := []string{
 		lfsPointer1,
 		lfsPointer2,
 		lfsPointer3,
 	}
-	otherObjectIds := []string{
+	otherObjectIDs := []string{
 		"d5b560e9c17384cf8257347db63167b54e0c97ff", // tree
 		"60ecb67744cb56576c30214ff52294f8ce2def98", // commit
 	}
@@ -340,7 +340,7 @@ func TestSuccessfulGetLFSPointersRequest(t *testing.T) {
 
 	request := &gitalypb.GetLFSPointersRequest{
 		Repository: repo,
-		BlobIds:    append(lfsPointerIds, otherObjectIds...),
+		BlobIds:    append(lfsPointerIDs, otherObjectIDs...),
 	}
 
 	stream, err := client.GetLFSPointers(ctx, request)

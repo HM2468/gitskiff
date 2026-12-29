@@ -106,9 +106,9 @@ func TestUnCounter(t *testing.T) {
 	testHeavyMutatorCounter(t, [4]int{0, 0, 0, 0})
 }
 
-func newTestSvc(t testing.TB, ctx context.Context) (testdata.TestClient, func()) {
+func newTestSvc(tb testing.TB, ctx context.Context) (testdata.TestClient, func()) {
 	reg, err := protoregistry.NewFromPaths("middleware/maintenancehandler/testdata/test.proto")
-	require.NoError(t, err)
+	require.NoError(tb, err)
 
 	srvr := grpc.NewServer(
 		grpc.StreamInterceptor(StreamInterceptor(reg)),
@@ -116,8 +116,8 @@ func newTestSvc(t testing.TB, ctx context.Context) (testdata.TestClient, func())
 	)
 	testdata.RegisterTestServer(srvr, &testSvc{})
 
-	lis, err := net.Listen("tcp", ":0")
-	require.NoError(t, err)
+	lis, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", ":0")
+	require.NoError(tb, err)
 
 	errQ := make(chan error)
 
@@ -127,7 +127,7 @@ func newTestSvc(t testing.TB, ctx context.Context) (testdata.TestClient, func())
 
 	cleanup := func() {
 		srvr.Stop()
-		require.NoError(t, <-errQ)
+		require.NoError(tb, <-errQ)
 	}
 
 	cc, err := grpc.DialContext(
@@ -136,14 +136,13 @@ func newTestSvc(t testing.TB, ctx context.Context) (testdata.TestClient, func())
 		grpc.WithBlock(),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
-	require.NoError(t, err)
+	require.NoError(tb, err)
 
 	return testdata.NewTestClient(cc), cleanup
 }
 
 type testSvc struct {
 	testdata.UnimplementedTestServer
-	repoRequests []*gitalypb.Repository
 }
 
 func (ts *testSvc) Unary(ctx context.Context, req *testdata.RepoRequest) (*emptypb.Empty, error) {

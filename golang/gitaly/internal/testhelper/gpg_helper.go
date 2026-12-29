@@ -3,7 +3,6 @@ package testhelper
 import (
 	"bytes"
 	"context"
-	"io/ioutil"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -13,11 +12,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// CheckGpgSigned requires that signature is a valid GPG signature of signatureField by the given key.
 func CheckGpgSigned(t *testing.T, ctx context.Context, secretKeyPath string, signature, signatureField []byte) {
 	defer func() {
 		if testHome, ok := os.LookupEnv("HOME"); ok {
 			if strings.HasSuffix(testHome, "testdata/home") {
-				os.RemoveAll(filepath.Join(testHome, ".gnupg"))
+				_ = os.RemoveAll(filepath.Join(testHome, ".gnupg"))
 			}
 		}
 	}()
@@ -31,9 +31,9 @@ func CheckGpgSigned(t *testing.T, ctx context.Context, secretKeyPath string, sig
 	cmd := exec.CommandContext(ctx, gpgBinPath, "--import-options", "restore", "--import", secretKeyPath)
 	require.NoError(t, cmd.Run())
 
-	tmpFile, err := ioutil.TempFile("", "sig")
+	tmpFile, err := os.CreateTemp("", "sig")
 	require.NoError(t, err)
-	defer os.Remove(tmpFile.Name())
+	defer func() { _ = os.Remove(tmpFile.Name()) }()
 
 	_, err = tmpFile.Write(signature)
 	require.NoError(t, err)

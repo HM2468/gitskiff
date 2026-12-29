@@ -256,7 +256,7 @@ func New(ctx context.Context, logger log.Logger, nameAndArgs []string, opts ...O
 		}).DebugContext(ctx, "spawn")
 	}()
 
-	cmd := exec.Command(nameAndArgs[0], nameAndArgs[1:]...)
+	cmd := exec.Command(nameAndArgs[0], nameAndArgs[1:]...) //nolint:noctx // Command handles cancellation itself
 
 	command := &Command{
 		logger:          logger,

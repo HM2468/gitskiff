@@ -12,8 +12,8 @@ const (
 )
 
 var (
-	defaultLogger = logrus.StandardLogger()
-	grpcGo        = logrus.New()
+	defaultLogger = logrus.StandardLogger() //nolint:forbidigo // no injected logger here
+	grpcGo        = logrus.New()            //nolint:forbidigo // no injected logger here
 
 	// Loggers is convenient when you want to apply configuration to all
 	// loggers
@@ -39,7 +39,7 @@ func Configure1(loggers []*logrus.Logger, format string, level string) {
 	case "", "text":
 		formatter = UTCTextFormatter()
 	default:
-		logrus.WithField("format", format).Fatal("invalid logger format")
+		logrus.WithField("format", format).Fatal("invalid logger format") //nolint:forbidigo // no injected logger here
 	}
 
 	logrusLevel, err := logrus.ParseLevel(level)

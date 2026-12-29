@@ -8,7 +8,7 @@ package cache
 //nolint:depguard
 import (
 	"fmt"
-	"io/ioutil"
+	"io/ioutil" //nolint:staticcheck // os.ReadDir returns DirEntry, not FileInfo
 	"os"
 	"path/filepath"
 	"time"
@@ -94,7 +94,7 @@ func (c *DiskCache) cleanWalk(path string) error {
 const cleanWalkFrequency = 10 * time.Minute
 
 func (c *DiskCache) walkLoop(walkPath string) {
-	logger := logrus.WithField("path", walkPath)
+	logger := logrus.WithField("path", walkPath) //nolint:forbidigo // no injected logger here
 	logger.Infof("Starting file walker for %s", walkPath)
 
 	walkTick := time.NewTicker(cleanWalkFrequency)
@@ -137,7 +137,7 @@ func (c *DiskCache) moveAndClear(storage config.Storage) error {
 		return nil
 	}
 
-	logger := logrus.WithField("storage", storage.Name)
+	logger := logrus.WithField("storage", storage.Name) //nolint:forbidigo // no injected logger here
 	logger.Info("clearing disk cache object folder")
 
 	tempPath, err := c.locator.TempDir(storage.Name)

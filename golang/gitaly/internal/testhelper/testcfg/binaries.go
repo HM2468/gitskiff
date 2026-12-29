@@ -1,6 +1,7 @@
 package testcfg
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -96,7 +97,7 @@ func BuildBinary(tb testing.TB, targetDir, sourcePath string) string {
 			buildTags = append(buildTags, "fips")
 		}
 
-		cmd := exec.Command(
+		cmd := exec.CommandContext(context.Background(),
 			"go",
 			"build",
 			"-buildvcs=false",

@@ -5,19 +5,12 @@ import (
 	"context"
 	"fmt"
 	"math"
-	"strings"
 
 	"gitskiff.dev/gitaly/v15/internal/featureflag"
-	"gitskiff.dev/gitaly/v15/internal/git"
-	"gitskiff.dev/gitaly/v15/internal/git/catfile"
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/helper/lines"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
-)
-
-const (
-	tagFormat = "%(objectname) %(objecttype) %(refname:lstrip=2)"
 )
 
 type paginationOpts struct {
@@ -57,7 +50,7 @@ func (s *server) findRefs(ctx context.Context, writer lines.Sender, repo gitcmd.
 	if err != nil {
 		return err
 	}
-	defer cmd.Wait()
+	defer func() { _ = cmd.Wait() }()
 
 	sent := 0
 	if err := lines.Send(cmd, func(refs [][]byte) error {
@@ -148,42 +141,6 @@ func (s *server) findAllBranches(in *gitalypb.FindAllBranchesRequest, stream git
 		}
 		return stream.Send(&gitalypb.FindAllBranchesResponse{Branches: branches})
 	})
-}
-
-// parseTagLine parses a line of text with the output format %(objectname) %(objecttype) %(refname:lstrip=2)
-func parseTagLine(ctx context.Context, objectReader catfile.ObjectReader, tagLine string) (*gitalypb.Tag, error) {
-	fields := strings.SplitN(tagLine, " ", 3)
-	if len(fields) != 3 {
-		return nil, fmt.Errorf("invalid output from for-each-ref command: %v", tagLine)
-	}
-
-	tagID, refType, refName := fields[0], fields[1], fields[2]
-
-	tag := &gitalypb.Tag{
-		Id:   tagID,
-		Name: []byte(refName),
-	}
-
-	switch refType {
-	// annotated tag
-	case "tag":
-		tag, err := catfile.GetTag(ctx, objectReader, git.Revision(tagID), refName)
-		if err != nil {
-			return nil, fmt.Errorf("getting annotated tag: %w", err)
-		}
-		catfile.TrimTagMessage(tag)
-
-		return tag, nil
-	case "commit":
-		commit, err := catfile.GetCommit(ctx, objectReader, git.Revision(tagID))
-		if err != nil {
-			return nil, fmt.Errorf("getting commit catfile: %w", err)
-		}
-		tag.TargetCommit = commit
-		return tag, nil
-	default:
-		return tag, nil
-	}
 }
 
 func buildPaginationOpts(ctx context.Context, p *gitalypb.PaginationParameter) *paginationOpts {

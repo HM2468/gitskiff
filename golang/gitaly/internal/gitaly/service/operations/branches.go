@@ -11,7 +11,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// UserCreateBranch creates a branch on behalf of a user.
 func (s *Server) UserCreateBranch(ctx context.Context, req *gitalypb.UserCreateBranchRequest) (*gitalypb.UserCreateBranchResponse, error) {
 	if len(req.GetBranchName()) == 0 {
 		return nil, status.Errorf(codes.InvalidArgument, "Bad Request (empty branch name)")
@@ -99,7 +99,7 @@ func validateUserUpdateBranchGo(req *gitalypb.UserUpdateBranchRequest) error {
 	return nil
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// UserUpdateBranch moves a branch on behalf of a user.
 func (s *Server) UserUpdateBranch(ctx context.Context, req *gitalypb.UserUpdateBranchRequest) (*gitalypb.UserUpdateBranchResponse, error) {
 	// Validate the request
 	if err := validateUserUpdateBranchGo(req); err != nil {
@@ -143,7 +143,7 @@ func (s *Server) UserUpdateBranch(ctx context.Context, req *gitalypb.UserUpdateB
 	return &gitalypb.UserUpdateBranchResponse{}, nil
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// UserDeleteBranch deletes a branch on behalf of a user.
 func (s *Server) UserDeleteBranch(ctx context.Context, req *gitalypb.UserDeleteBranchRequest) (*gitalypb.UserDeleteBranchResponse, error) {
 	// That we do the branch name & user check here first only in
 	// UserDelete but not UserCreate is "intentional", i.e. it's

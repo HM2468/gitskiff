@@ -28,13 +28,13 @@ func newInfoRefCache(logger log.Logger, streamer cache.Streamer) infoRefCache {
 
 var (
 	// prometheus counters
-	cacheAttemptTotal = promauto.NewCounter(
+	cacheAttemptTotal = promauto.NewCounter( //nolint:unused // the InfoRefs handlers do not use the cache
 		prometheus.CounterOpts{
 			Name: "gitaly_inforef_cache_attempt_total",
 			Help: "Total number of smarthttp info-ref RPCs accessing the cache",
 		},
 	)
-	hitMissTotals = promauto.NewCounterVec(
+	hitMissTotals = promauto.NewCounterVec( //nolint:unused // the InfoRefs handlers do not use the cache
 		prometheus.CounterOpts{
 			Name: "gitaly_inforef_cache_hit_miss_total",
 			Help: "Total number of smarthttp info-ref RPC hit/miss/err cache accesses",
@@ -43,13 +43,13 @@ var (
 	)
 
 	// counter functions are package vars to enable easy overriding for tests
-	countAttempt = func() { cacheAttemptTotal.Inc() }
-	countHit     = func() { hitMissTotals.WithLabelValues("hit").Inc() }
-	countMiss    = func() { hitMissTotals.WithLabelValues("miss").Inc() }
-	countErr     = func() { hitMissTotals.WithLabelValues("err").Inc() }
+	countAttempt = func() { cacheAttemptTotal.Inc() }                     //nolint:unused // the InfoRefs handlers do not use the cache
+	countHit     = func() { hitMissTotals.WithLabelValues("hit").Inc() }  //nolint:unused // the InfoRefs handlers do not use the cache
+	countMiss    = func() { hitMissTotals.WithLabelValues("miss").Inc() } //nolint:unused // the InfoRefs handlers do not use the cache
+	countErr     = func() { hitMissTotals.WithLabelValues("err").Inc() }  //nolint:unused // the InfoRefs handlers do not use the cache
 )
 
-func (c infoRefCache) tryCache(ctx context.Context, in *gitalypb.InfoRefsRequest, w io.Writer, missFn func(io.Writer) error) error {
+func (c infoRefCache) tryCache(ctx context.Context, in *gitalypb.InfoRefsRequest, w io.Writer, missFn func(io.Writer) error) error { //nolint:unused // the InfoRefs handlers do not use the cache
 	if len(in.GetGitConfigOptions()) > 0 ||
 		len(in.GetGitProtocol()) > 0 {
 		return missFn(w)

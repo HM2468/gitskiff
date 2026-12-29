@@ -6,7 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io/ioutil"
+	"io/ioutil" //nolint:staticcheck // os.ReadDir returns DirEntry, not FileInfo
 	"os"
 	"path/filepath"
 	"strings"

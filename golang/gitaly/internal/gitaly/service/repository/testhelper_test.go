@@ -47,18 +47,6 @@ func newRepositoryClient(tb testing.TB, cfg config.Cfg, serverSocketPath string)
 	return gitalypb.NewRepositoryServiceClient(conn)
 }
 
-func newMuxedRepositoryClient(t *testing.T, ctx context.Context, cfg config.Cfg, serverSocketPath string, handshaker client.Handshaker) gitalypb.RepositoryServiceClient {
-	conn, err := client.Dial(ctx, serverSocketPath,
-		client.WithGrpcOptions([]grpc.DialOption{
-			grpc.WithPerRPCCredentials(gitalyauth.RPCCredentialsV2(cfg.Auth.Token)),
-		}),
-		client.WithHandshaker(handshaker),
-	)
-	require.NoError(t, err)
-	t.Cleanup(func() { conn.Close() })
-	return gitalypb.NewRepositoryServiceClient(conn)
-}
-
 func assertModTimeAfter(t *testing.T, afterTime time.Time, paths ...string) bool {
 	t.Helper()
 	// NOTE: Since some filesystems don't have sub-second precision on `mtime`
@@ -75,8 +63,8 @@ func assertModTimeAfter(t *testing.T, afterTime time.Time, paths ...string) bool
 	return t.Failed()
 }
 
-func runRepositoryServerWithConfig(t testing.TB, cfg config.Cfg, opts ...testserver.GitalyServerOpt) string {
-	return testserver.RunGitalyServer(t, cfg, func(srv *grpc.Server, deps *service.Dependencies) {
+func runRepositoryServerWithConfig(tb testing.TB, cfg config.Cfg, opts ...testserver.GitalyServerOpt) string {
+	return testserver.RunGitalyServer(tb, cfg, func(srv *grpc.Server, deps *service.Dependencies) {
 		gitalypb.RegisterRepositoryServiceServer(srv, NewServer(deps))
 		gitalypb.RegisterHookServiceServer(srv, hookservice.NewServer(deps))
 		gitalypb.RegisterRemoteServiceServer(srv, remote.NewServer(deps))
@@ -86,48 +74,48 @@ func runRepositoryServerWithConfig(t testing.TB, cfg config.Cfg, opts ...testser
 	}, opts...)
 }
 
-func runRepositoryService(t testing.TB, cfg config.Cfg, opts ...testserver.GitalyServerOpt) (gitalypb.RepositoryServiceClient, string) {
-	serverSocketPath := runRepositoryServerWithConfig(t, cfg, opts...)
-	client := newRepositoryClient(t, cfg, serverSocketPath)
+func runRepositoryService(tb testing.TB, cfg config.Cfg, opts ...testserver.GitalyServerOpt) (gitalypb.RepositoryServiceClient, string) {
+	serverSocketPath := runRepositoryServerWithConfig(tb, cfg, opts...)
+	client := newRepositoryClient(tb, cfg, serverSocketPath)
 
 	return client, serverSocketPath
 }
 
-func setupRepositoryService(ctx context.Context, t testing.TB, opts ...testserver.GitalyServerOpt) (config.Cfg, *gitalypb.Repository, string, gitalypb.RepositoryServiceClient) {
-	cfg, client := setupRepositoryServiceWithoutRepo(t, opts...)
+func setupRepositoryService(ctx context.Context, tb testing.TB, opts ...testserver.GitalyServerOpt) (config.Cfg, *gitalypb.Repository, string, gitalypb.RepositoryServiceClient) {
+	cfg, client := setupRepositoryServiceWithoutRepo(tb, opts...)
 
-	repo, repoPath := gittest.CreateRepository(t, ctx, cfg, gittest.CreateRepositoryConfig{
+	repo, repoPath := gittest.CreateRepository(tb, ctx, cfg, gittest.CreateRepositoryConfig{
 		Seed: gittest.SeedGitLabTest,
 	})
 	return cfg, repo, repoPath, client
 }
 
 // Sets up a repository that has been cloned using `--mirror` which contains GitLab internal references
-func setupRepositoryServiceFromMirror(ctx context.Context, t testing.TB, opts ...testserver.GitalyServerOpt) (config.Cfg, *gitalypb.Repository, string, gitalypb.RepositoryServiceClient) {
-	cfg, client := setupRepositoryServiceWithoutRepo(t, opts...)
+func setupRepositoryServiceFromMirror(ctx context.Context, tb testing.TB, opts ...testserver.GitalyServerOpt) (config.Cfg, *gitalypb.Repository, string, gitalypb.RepositoryServiceClient) {
+	cfg, client := setupRepositoryServiceWithoutRepo(tb, opts...)
 
-	repo, repoPath := gittest.CreateRepository(t, ctx, cfg, gittest.CreateRepositoryConfig{
+	repo, repoPath := gittest.CreateRepository(tb, ctx, cfg, gittest.CreateRepositoryConfig{
 		Seed: gittest.SeedGitLabTestMirror,
 	})
 	return cfg, repo, repoPath, client
 }
 
-func setupRepositoryServiceWithoutRepo(t testing.TB, opts ...testserver.GitalyServerOpt) (config.Cfg, gitalypb.RepositoryServiceClient) {
-	cfg := testcfg.Build(t)
+func setupRepositoryServiceWithoutRepo(tb testing.TB, opts ...testserver.GitalyServerOpt) (config.Cfg, gitalypb.RepositoryServiceClient) {
+	cfg := testcfg.Build(tb)
 
-	testcfg.BuildGitalyHooks(t, cfg)
-	testcfg.BuildGitalySSH(t, cfg)
+	testcfg.BuildGitalyHooks(tb, cfg)
+	testcfg.BuildGitalySSH(tb, cfg)
 
-	client, serverSocketPath := runRepositoryService(t, cfg, opts...)
+	client, serverSocketPath := runRepositoryService(tb, cfg, opts...)
 	cfg.SocketPath = serverSocketPath
 
 	return cfg, client
 }
 
-func setupRepositoryServiceWithWorktree(ctx context.Context, t testing.TB, opts ...testserver.GitalyServerOpt) (config.Cfg, *gitalypb.Repository, string, gitalypb.RepositoryServiceClient) {
-	cfg, repo, repoPath, client := setupRepositoryService(ctx, t, opts...)
+func setupRepositoryServiceWithWorktree(ctx context.Context, tb testing.TB, opts ...testserver.GitalyServerOpt) (config.Cfg, *gitalypb.Repository, string, gitalypb.RepositoryServiceClient) {
+	cfg, repo, repoPath, client := setupRepositoryService(ctx, tb, opts...)
 
-	gittest.AddWorktree(t, cfg, repoPath, "worktree")
+	gittest.AddWorktree(tb, cfg, repoPath, "worktree")
 	repoPath = filepath.Join(repoPath, "worktree")
 
 	return cfg, repo, repoPath, client

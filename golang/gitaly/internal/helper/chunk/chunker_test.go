@@ -1,6 +1,7 @@
 package chunk
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net"
@@ -81,10 +82,10 @@ func runServer(t *testing.T, s *server, opt ...grpc.ServerOption) (*grpc.Server,
 	grpcServer := grpc.NewServer(opt...)
 	test.RegisterTestServer(grpcServer, s)
 
-	lis, err := net.Listen("unix", serverSocketPath)
+	lis, err := (&net.ListenConfig{}).Listen(context.Background(), "unix", serverSocketPath)
 	require.NoError(t, err)
 
-	go grpcServer.Serve(lis)
+	go func() { _ = grpcServer.Serve(lis) }()
 
 	return grpcServer, "unix://" + serverSocketPath
 }

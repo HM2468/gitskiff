@@ -1,6 +1,7 @@
 package client
 
 import (
+	"context"
 	"errors"
 	"net"
 	"testing"
@@ -40,7 +41,7 @@ func TestDial(t *testing.T) {
 	)
 	defer srv.Stop()
 
-	ln, err := net.Listen("tcp", "localhost:0")
+	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "localhost:0")
 	require.NoError(t, err)
 
 	go testhelper.MustServe(t, srv, ln)

@@ -17,7 +17,7 @@ import (
 
 func Example() {
 	// Open the server's listener.
-	ln, err := net.Listen("tcp", "localhost:0")
+	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "localhost:0")
 	if err != nil {
 		fmt.Printf("failed to start listener: %v", err)
 		return

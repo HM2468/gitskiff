@@ -162,7 +162,7 @@ func (h LoggerHook) Reset() {
 
 // NewDiscardingLogger creates a logger that discards everything.
 func NewDiscardingLogger(tb testing.TB) *logrus.Logger {
-	logger := logrus.New()
+	logger := logrus.New() //nolint:forbidigo // no injected logger here
 	logger.Out = io.Discard
 	return logger
 }

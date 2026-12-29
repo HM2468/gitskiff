@@ -9,13 +9,13 @@ import (
 
 type requestStatsKey struct{}
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// Stats collects counters about the commands run for one request.
 type Stats struct {
 	registry map[string]int
 	sync.Mutex
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// RecordSum adds value to the counter of key.
 func (stats *Stats) RecordSum(key string, value int) {
 	stats.Lock()
 	defer stats.Unlock()
@@ -27,7 +27,7 @@ func (stats *Stats) RecordSum(key string, value int) {
 	stats.registry[key] = value
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// RecordMax keeps the largest value seen for key.
 func (stats *Stats) RecordMax(key string, value int) {
 	stats.Lock()
 	defer stats.Unlock()
@@ -41,7 +41,7 @@ func (stats *Stats) RecordMax(key string, value int) {
 	stats.registry[key] = value
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// Fields returns the counters as log fields.
 func (stats *Stats) Fields() logrus.Fields {
 	stats.Lock()
 	defer stats.Unlock()
@@ -53,13 +53,13 @@ func (stats *Stats) Fields() logrus.Fields {
 	return f
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// StatsFromContext returns the Stats of a context, or nil.
 func StatsFromContext(ctx context.Context) *Stats {
 	stats, _ := ctx.Value(requestStatsKey{}).(*Stats)
 	return stats
 }
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// InitContextStats returns a context that carries a new Stats.
 func InitContextStats(ctx context.Context) context.Context {
 	return context.WithValue(ctx, requestStatsKey{}, &Stats{
 		registry: make(map[string]int),

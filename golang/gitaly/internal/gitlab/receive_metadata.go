@@ -10,6 +10,7 @@ type ReceiveMetadata struct {
 	PushID, Protocol, RemoteIP, StorageName string
 }
 
+// WithReceiveMetadata returns a context carrying the metadata of a receive.
 func WithReceiveMetadata(ctx context.Context, metadata ReceiveMetadata) context.Context {
 	return context.WithValue(ctx, receiveMetadataKey{}, metadata)
 }

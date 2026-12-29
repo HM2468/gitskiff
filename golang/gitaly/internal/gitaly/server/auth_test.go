@@ -1,7 +1,7 @@
 package server
 
 import (
-	netctx "context"
+	"context"
 	"crypto/tls"
 	"crypto/x509"
 	"fmt"
@@ -158,7 +158,7 @@ func TestAuthSuccess(t *testing.T) {
 type brokenAuth struct{}
 
 func (brokenAuth) RequireTransportSecurity() bool { return false }
-func (brokenAuth) GetRequestMetadata(netctx.Context, ...string) (map[string]string, error) {
+func (brokenAuth) GetRequestMetadata(context.Context, ...string) (map[string]string, error) {
 	return map[string]string{"authorization": "Bearer blablabla"}, nil
 }
 
@@ -166,8 +166,8 @@ func dial(serverSocketPath string, opts []grpc.DialOption) (*grpc.ClientConn, er
 	return grpc.Dial(serverSocketPath, opts...)
 }
 
-func healthCheck(t testing.TB, conn *grpc.ClientConn) error {
-	ctx := testhelper.Context(t)
+func healthCheck(tb testing.TB, conn *grpc.ClientConn) error {
+	ctx := testhelper.Context(tb)
 
 	_, err := healthpb.NewHealthClient(conn).Check(ctx, &healthpb.HealthCheckRequest{})
 	return err
@@ -221,7 +221,7 @@ func runServer(t *testing.T, cfg config.Cfg) string {
 	})
 	serverSocketPath := testhelper.GetTemporaryGitalySocketFileName(t)
 
-	listener, err := net.Listen("unix", serverSocketPath)
+	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "unix", serverSocketPath)
 	require.NoError(t, err)
 	t.Cleanup(srv.Stop)
 	go testhelper.MustServe(t, srv, listener)

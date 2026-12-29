@@ -3,7 +3,7 @@ package commit
 import (
 	"bytes"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"strconv"
 	"strings"
 
@@ -40,7 +40,7 @@ func (s *server) GetInfoByShortLog(req *gitalypb.GetInfoByShortLogRequest, strea
 		return status.Errorf(codes.Internal, "GetInfoByShortLog: cmd: %v", err)
 	}
 
-	shortLogStr, readAllErr := ioutil.ReadAll(cmd)
+	shortLogStr, readAllErr := io.ReadAll(cmd)
 	if readAllErr != nil {
 		return readAllErr
 	}

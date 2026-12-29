@@ -16,7 +16,7 @@ import (
 func methodErrLogger(method string) func(error) {
 	return func(err error) {
 		countMethodErr(method)
-		logrus.WithField("full_method_name", method).Error(err)
+		logrus.WithField("full_method_name", method).Error(err) //nolint:forbidigo // no injected logger here
 	}
 }
 

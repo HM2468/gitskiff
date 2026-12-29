@@ -356,9 +356,9 @@ func (s *Server) updateSubmoduleGit(ctx context.Context, repo *localrepo.Repo, f
 	if key, err := smSection.GetKey("path"); err == nil {
 		smPath = key.String()
 	}
-	oldUrl := ""
+	oldURL := ""
 	if key, err := smSection.GetKey("url"); err == nil {
-		oldUrl = key.String()
+		oldURL = key.String()
 	}
 
 	// Update a existed Subproject commit
@@ -393,29 +393,29 @@ func (s *Server) updateSubmoduleGit(ctx context.Context, repo *localrepo.Repo, f
 			t.OID = replaceWith
 			return nil
 		})
-	} else {
-		if path == "" {
-			return fmt.Errorf("%s: %w", legacyErrPrefixInvalidSubmodulePath, err)
-		}
-		if smPath == path && smEntry.OID == replaceWith {
-			if req.GetUrl() == oldUrl {
-				return &legacyGit2GoSubmoduleAlreadyAtShaError{
-					submodulePath: string(req.GetSubmodule()),
-					commitSha:     string(replaceWith),
-				}
-			}
-			return nil
-		}
-		if err := fullTree.Delete(smPath); err != nil {
-			return err
-		}
-		return fullTree.Add(path, localrepo.TreeEntry{
-			OID:  replaceWith,
-			Mode: "160000",
-			Path: filepath.Base(path),
-			Type: localrepo.Submodule,
-		})
 	}
+
+	if path == "" {
+		return fmt.Errorf("%s: %w", legacyErrPrefixInvalidSubmodulePath, err)
+	}
+	if smPath == path && smEntry.OID == replaceWith {
+		if req.GetUrl() == oldURL {
+			return &legacyGit2GoSubmoduleAlreadyAtShaError{
+				submodulePath: string(req.GetSubmodule()),
+				commitSha:     string(replaceWith),
+			}
+		}
+		return nil
+	}
+	if err := fullTree.Delete(smPath); err != nil {
+		return err
+	}
+	return fullTree.Add(path, localrepo.TreeEntry{
+		OID:  replaceWith,
+		Mode: "160000",
+		Path: filepath.Base(path),
+		Type: localrepo.Submodule,
+	})
 }
 
 func (s *Server) deleteSubmodule(ctx context.Context, repo *localrepo.Repo, fullTree *localrepo.TreeEntry, req *gitalypb.UserUpdateSubmoduleRequest) error {
@@ -470,20 +470,20 @@ func (s *Server) updateGitmoduleFile(ctx context.Context, repo *localrepo.Repo, 
 		smSections, err := smFile.SectionsByName(sectionName)
 		if err == nil {
 			smSection := smSections[len(smSections)-1]
-			smSection.NewKey("path", req.GetPath())
-			smSection.NewKey("url", req.GetUrl())
+			_, _ = smSection.NewKey("path", req.GetPath())
+			_, _ = smSection.NewKey("url", req.GetUrl())
 		}
 	default:
 		smSection, err := smFile.NewSection(sectionName)
 		if err == nil {
-			smSection.NewKey("path", req.GetPath())
-			smSection.NewKey("url", req.GetUrl())
+			_, _ = smSection.NewKey("path", req.GetPath())
+			_, _ = smSection.NewKey("url", req.GetUrl())
 		}
 	}
 
 	// Load ini format configuration
 	moduleFileBuffer := new(bytes.Buffer)
-	smFile.WriteToIndent(moduleFileBuffer, "\t")
+	_, _ = smFile.WriteToIndent(moduleFileBuffer, "\t")
 
 	blobID, err := repo.WriteBlob(ctx, moduleFileBuffer, localrepo.WriteBlobConfig{
 		Path: gitModuleFilePath,
@@ -497,12 +497,12 @@ func (s *Server) updateGitmoduleFile(ctx context.Context, repo *localrepo.Repo, 
 			entry.OID = blobID
 			return nil
 		})
-	} else {
-		return fullTree.Add(gitModuleFilePath, localrepo.TreeEntry{
-			OID:  blobID,
-			Mode: "100644",
-			Path: filepath.Base(gitModuleFilePath),
-			Type: localrepo.Blob,
-		})
 	}
+
+	return fullTree.Add(gitModuleFilePath, localrepo.TreeEntry{
+		OID:  blobID,
+		Mode: "100644",
+		Path: filepath.Base(gitModuleFilePath),
+		Type: localrepo.Blob,
+	})
 }

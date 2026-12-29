@@ -73,7 +73,7 @@ func TestPayloadBytes(t *testing.T) {
 	require.NoError(t, os.RemoveAll(sock.Name()))
 	t.Cleanup(func() { require.NoError(t, os.RemoveAll(sock.Name())) })
 
-	lis, err := net.Listen("unix", sock.Name())
+	lis, err := (&net.ListenConfig{}).Listen(context.Background(), "unix", sock.Name())
 	require.NoError(t, err)
 
 	t.Cleanup(srv.GracefulStop)
@@ -247,7 +247,7 @@ func TestPerRPCLogHandler(t *testing.T) {
 	})
 
 	t.Run("log handling", func(t *testing.T) {
-		ctx := ctxlogrus.ToContext(createContext(), logrus.NewEntry(logrus.New()))
+		ctx := ctxlogrus.ToContext(createContext(), logrus.NewEntry(logrus.New())) //nolint:forbidigo // no injected logger here
 		ctx = lh.TagRPC(ctx, &stats.RPCTagInfo{})
 		mpp := ctx.Value(messageProducerHolderKey{}).(*messageProducerHolder)
 		mpp.format = "message"
@@ -314,7 +314,7 @@ func TestUnaryLogDataCatcherServerInterceptor(t *testing.T) {
 	t.Run("caught", func(t *testing.T) {
 		mpp := &messageProducerHolder{}
 		ctx := context.WithValue(createContext(), messageProducerHolderKey{}, mpp)
-		ctx = ctxlogrus.ToContext(ctx, logrus.New().WithField("a", 1))
+		ctx = ctxlogrus.ToContext(ctx, logrus.New().WithField("a", 1)) //nolint:forbidigo // no injected logger here
 		interceptor := UnaryLogDataCatcherServerInterceptor()
 		_, _ = interceptor(ctx, nil, nil, handlerStub)
 		assert.Equal(t, logrus.Fields{"a": 1}, mpp.fields)
@@ -344,7 +344,7 @@ func TestStreamLogDataCatcherServerInterceptor(t *testing.T) {
 	t.Run("caught", func(t *testing.T) {
 		mpp := &messageProducerHolder{}
 		ctx := context.WithValue(createContext(), messageProducerHolderKey{}, mpp)
-		ctx = ctxlogrus.ToContext(ctx, logrus.New().WithField("a", 1))
+		ctx = ctxlogrus.ToContext(ctx, logrus.New().WithField("a", 1)) //nolint:forbidigo // no injected logger here
 
 		interceptor := StreamLogDataCatcherServerInterceptor()
 		ss := &grpcmw.WrappedServerStream{WrappedContext: ctx}

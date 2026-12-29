@@ -14,7 +14,7 @@ import (
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
-// nolint: revive,stylecheck // This is unintentionally missing documentation.
+// UserRevert reverts commits on a branch on behalf of a user.
 func (s *Server) UserRevert(ctx context.Context, req *gitalypb.UserRevertRequest) (*gitalypb.UserRevertResponse, error) {
 	if err := validateCherryPickOrRevertRequest(s.locator, req); err != nil {
 		return nil, structerr.NewInvalidArgument("%w", err)

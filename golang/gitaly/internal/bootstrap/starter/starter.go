@@ -128,7 +128,7 @@ func New(cfg Config, server Server) bootstrap.Starter {
 			return err
 		}
 
-		logrus.WithField("address", cfg.Addr).Infof("listening at %s address", cfg.Name)
+		logrus.WithField("address", cfg.Addr).Infof("listening at %s address", cfg.Name) //nolint:forbidigo // no injected logger here
 		l = wrap(cfg.Name, l, connTotal)
 
 		go func() {

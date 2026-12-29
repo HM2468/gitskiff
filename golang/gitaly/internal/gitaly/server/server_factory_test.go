@@ -44,7 +44,7 @@ func TestGitalyServerFactory(t *testing.T) {
 
 			healthpb.RegisterHealthServer(srv, health.NewServer())
 
-			listener, err := net.Listen(starter.TCP, addr)
+			listener, err := (&net.ListenConfig{}).Listen(context.Background(), starter.TCP, addr)
 			require.NoError(t, err)
 			grp.Go(func() error { return srv.Serve(listener) })
 
@@ -59,7 +59,7 @@ func TestGitalyServerFactory(t *testing.T) {
 
 			healthpb.RegisterHealthServer(srv, health.NewServer())
 
-			listener, err := net.Listen(schema, addr)
+			listener, err := (&net.ListenConfig{}).Listen(context.Background(), schema, addr)
 			require.NoError(t, err)
 			grp.Go(func() error { return srv.Serve(listener) })
 
@@ -286,7 +286,7 @@ func TestGitalyServerFactory_closeOrder(t *testing.T) {
 			HandlerType: (*interface{})(nil),
 		}, server)
 
-		ln, err := net.Listen("tcp", "localhost:0")
+		ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "localhost:0")
 		require.NoError(t, err)
 		defer ln.Close()
 

@@ -137,7 +137,7 @@ func configureTestDirectory() (_ func(), returnedErr error) {
 
 	cleanup := func() {
 		if err := os.RemoveAll(testDirectory); err != nil {
-			log.Errorf("cleaning up test directory: %v", err)
+			log.Errorf("cleaning up test directory: %v", err) //nolint:forbidigo // no injected logger here
 		}
 	}
 	defer func() {

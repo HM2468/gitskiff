@@ -42,6 +42,7 @@ var (
 
 var heavyMutatorCounters map[string]*helper.LruCounter
 
+// InitHeavyMutatorCounters creates one heavy mutator counter per configured storage.
 func InitHeavyMutatorCounters(cfg config.Cfg) {
 	prometheus.MustRegister(heavyMutatorCounterMetric)
 
@@ -51,6 +52,7 @@ func InitHeavyMutatorCounters(cfg config.Cfg) {
 	}
 }
 
+// HeavyMutatorCounterInstance returns the counter of a storage, and whether there is one.
 func HeavyMutatorCounterInstance(storage string) (*helper.LruCounter, bool) {
 	heavyMutatorCounter, ok := heavyMutatorCounters[storage]
 	return heavyMutatorCounter, ok

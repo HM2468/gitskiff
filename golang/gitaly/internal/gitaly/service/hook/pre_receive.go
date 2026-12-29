@@ -44,7 +44,7 @@ func (s *server) PreReceiveHook(stream gitalypb.HookService_PreReceiveHookServer
 		stdout,
 		stderr,
 	); err != nil {
-		var exitError *exec.ExitError
+		var exitError *exec.ExitError //nolint:forbidigo // plain exec.Cmd error
 		if errors.As(err, &exitError) {
 			return preReceiveHookResponse(stream, int32(exitError.ExitCode()), "")
 		}

@@ -1,6 +1,7 @@
 package gittest
 
 import (
+	"context"
 	"os/exec"
 	"path/filepath"
 	"strconv"
@@ -43,7 +44,7 @@ func GetGitPackfileDirSize(tb testing.TB, repoPath string) int64 {
 }
 
 func getGitDirSize(tb testing.TB, repoPath string, subdirs ...string) int64 {
-	cmd := exec.Command("du", "-s", "-k", filepath.Join(append([]string{repoPath}, subdirs...)...))
+	cmd := exec.CommandContext(context.Background(), "du", "-s", "-k", filepath.Join(append([]string{repoPath}, subdirs...)...))
 	output, err := cmd.Output()
 	require.NoError(tb, err)
 	if len(output) < 2 {

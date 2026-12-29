@@ -44,10 +44,10 @@ func (s *Server) UserCherryPick(ctx context.Context, req *gitalypb.UserCherryPic
 	}
 
 	var newrev git.ObjectID
-	if req.GetCommit() != nil {
+	if req.GetCommit() != nil { //nolint:staticcheck // deprecated request fields still accepted
 		if newrev, err = s.cherryPick(ctx, quarantineRepo, startRevision, committerSignature, &gitalypb.UserCherryPickRequest_Commit{
-			Id:      req.GetCommit().GetId(),
-			Message: req.GetMessage(),
+			Id:      req.GetCommit().GetId(), //nolint:staticcheck // deprecated request fields still accepted
+			Message: req.GetMessage(),        //nolint:staticcheck // deprecated request fields still accepted
 		}); err != nil {
 			return nil, err
 		}
@@ -238,11 +238,11 @@ func validateCherryPickRequest(locator storage.Locator, req *gitalypb.UserCherry
 	}
 
 	if req.GetCommits() == nil || len(req.GetCommits()) == 0 {
-		if req.GetCommit() == nil {
+		if req.GetCommit() == nil { //nolint:staticcheck // deprecated request fields still accepted
 			return errors.New("empty Commit")
 		}
 
-		if len(req.GetMessage()) == 0 {
+		if len(req.GetMessage()) == 0 { //nolint:staticcheck // deprecated request fields still accepted
 			return errors.New("empty Message")
 		}
 	} else {

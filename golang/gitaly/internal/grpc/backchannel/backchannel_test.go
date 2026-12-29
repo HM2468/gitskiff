@@ -45,7 +45,7 @@ func TestBackchannel_concurrentRequestsFromMultipleClients(t *testing.T) {
 		},
 	))
 
-	ln, err := net.Listen("tcp", "localhost:0")
+	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "localhost:0")
 	require.NoError(t, err)
 
 	errNonMultiplexed := status.Error(codes.FailedPrecondition, ErrNonMultiplexedConnection.Error())
@@ -258,7 +258,7 @@ func Benchmark(b *testing.B) {
 						},
 					})
 
-					ln, err := net.Listen("tcp", "localhost:0")
+					ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "localhost:0")
 					require.NoError(b, err)
 
 					defer srv.Stop()

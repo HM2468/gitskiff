@@ -19,8 +19,8 @@ import (
 )
 
 const (
-	FIRST_FEW_BYTES = 8000
-	MAX_FILES       = 100000
+	firstFewBytes = 8000
+	maxFiles      = 100000
 )
 
 var excludeExt = []string{
@@ -94,9 +94,9 @@ func (s *server) CommitLines(ctx context.Context, req *gitalypb.CommitLinesReque
 		}
 		lines += entryLines
 
-		files += 1
-		if files > MAX_FILES {
-			return nil, fmt.Errorf("the number of files exceeds %d", MAX_FILES)
+		files++
+		if files > maxFiles {
+			return nil, fmt.Errorf("the number of files exceeds %d", maxFiles)
 		}
 	}
 
@@ -139,9 +139,9 @@ func parseEntry(ctx context.Context, req *gitalypb.CommitLinesRequest, objectRea
 			return 0, err
 		}
 
-		index += 1
+		index++
 		if isNewline(index, c, blobSize) {
-			lines += 1
+			lines++
 		} else if isBinary(index, c) {
 			return 0, nil
 		}
@@ -171,5 +171,5 @@ func isNewline(index int64, current byte, blobSize int64) bool {
 }
 
 func isBinary(index int64, current byte) bool {
-	return index < FIRST_FEW_BYTES && current == 0
+	return index < firstFewBytes && current == 0
 }
