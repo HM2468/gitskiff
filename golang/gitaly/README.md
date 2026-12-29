@@ -68,7 +68,7 @@ We are building features according to our [roadmap][roadmap].
 
 Most users won't install Gitaly on its own. It is already included in [your GitLab installation](https://about.gitlab.com/install/).
 
-Gitaly requires Go 1.26.11 (the `go` directive of `go.mod`, the minimum for all GitSkiff `golang/` projects).
+Gitaly requires Go 1.27.4 (the `go` directive of `go.mod`, the minimum for all GitSkiff `golang/` projects).
 Run `make` to compile the executables required by Gitaly.
 
 Gitaly uses `git`. The bundled Git built by the Makefile is `v2.50.0` by default

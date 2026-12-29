@@ -143,7 +143,7 @@ Regenerating stubs after a proto change: `make proto` (Go) and `script/gitaly-ge
 
 ## Build & Test
 
-Requires Go 1.26+ (minimum for all `golang/` projects; internal code style intentionally stays close to upstream for mergeability).
+Requires Go 1.27+ (minimum for all `golang/` projects; internal code style intentionally stays close to upstream for mergeability).
 
 ```bash
 make build          # Build all binaries

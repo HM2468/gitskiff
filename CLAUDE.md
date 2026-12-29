@@ -2,7 +2,7 @@
 
 Git hosting platform, independently developed by its author, providing repository management, Ticket tracking, Pull Requests, team management, and CI/CD. Gitaly and a few Git-layer modules (`lib/git_object/`, `lib/gitaly/client/`, `app/git/`) are derived from GitLab CE — see README "Origins and Attribution".
 
-Ruby 4.0.10, Rails 8.1, Go 1.26 (`golang/`), PostgreSQL 18, Redis + Sidekiq, Hotwire + Tailwind with importmap (no Node). Main branch: `main`.
+Ruby 4.0.10, Rails 8.1, Go 1.27 (`golang/`), PostgreSQL 18, Redis + Sidekiq, Hotwire + Tailwind with importmap (no Node). Main branch: `main`.
 
 **This file is an index.** Read the documents for what you are about to change before changing it, in full; their rules bind as if written here. (`AGENTS.md` is a link to this file.)
 

@@ -191,7 +191,7 @@ realm, so git and git-lfs ask their credential helper and retry.
 
 ## Go services (golang/)
 
-Everything under `golang/` is Go **1.26+** (the minimum for all five service
+Everything under `golang/` is Go **1.27+** (the minimum for all five service
 modules; bump it in the module `go.mod` files, `golang/build-all.sh` and
 `docker/Dockerfile.go-base` together). The tree holds five services plus two
 shared modules:
@@ -244,7 +244,7 @@ deployment.
 
 | Item               | Specification                                                        |
 | ------------------ | -------------------------------------------------------------------- |
-| Language           | Ruby **4.0.10**, Go **1.26**+                                         |
+| Language           | Ruby **4.0.10**, Go **1.27**+                                         |
 | Framework          | Rails **8.1.4.1**                                                      |
 | Database           | PostgreSQL 18                                                        |
 | Cache / Queue      | Redis + Sidekiq                                                      |

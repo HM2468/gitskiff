@@ -27,7 +27,7 @@ autocorrection can change behavior (see [ERB](#erb)).
 - A rule is switched off in the configuration file with a comment saying why. An inline disable names
   the rule and gives the reason.
 - Editors follow `.editorconfig`; line endings are LF (`.gitattributes`). Do not format with other
-  tools (Prettier, a global RuboCop, a local `gofmt`).
+  tools (Prettier, a global RuboCop).
 - Ruby is the version in `.ruby-version`, gems are installed with `bundle install` from the lock file.
   Run tools through `bundle exec`.
 
@@ -75,9 +75,8 @@ bundle exec ruby script/annotate_models.rb --frozen   # verify
 ## Go
 
 `golang/lint.sh` (run by `bin/lint go`; a module name limits it) runs the pinned `golangci-lint` in
-every module, format checks included. Format with `bin/lint --fix go`, not with the local `gofmt` or
-the editor's: they follow the local Go version and can disagree with it. `git-hook` links `libgit2`: build it once with
-`make -C golang/git-hook libgit2`.
+every module, format checks included; `bin/lint --fix go` formats. Go is the version in `.go-version`.
+`git-hook` links `libgit2`: build it once with `make -C golang/git-hook libgit2`.
 
 | Module | Configuration |
 |---|---|

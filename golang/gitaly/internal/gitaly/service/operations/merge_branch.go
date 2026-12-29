@@ -165,7 +165,7 @@ func (s *Server) UserMergeBranch(stream gitalypb.OperationService_UserMergeBranc
 				},
 			)
 		} else if errors.As(err, &errReferenceVerification) {
-			return structerr.NewFailedPrecondition("%w", &errReferenceVerification).WithDetail(
+			return structerr.NewFailedPrecondition("%w", errReferenceVerification).WithDetail(
 				&gitalypb.UserMergeBranchError{
 					Error: &gitalypb.UserMergeBranchError_ReferenceUpdate{
 						ReferenceUpdate: &gitalypb.ReferenceUpdateError{

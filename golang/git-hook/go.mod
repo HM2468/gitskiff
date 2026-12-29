@@ -1,16 +1,11 @@
 module pushguard
 
-go 1.26.11
-
-require (
-	github.com/libgit2/git2go/v33 v33.0.9
-	github.com/redis/go-redis/v9 v9.22.0 // indirect
-	gopkg.in/yaml.v2 v2.4.0
-)
+go 1.27.4
 
 require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/kr/text v0.2.0 // indirect
+	github.com/redis/go-redis/v9 v9.22.0 // indirect
 	gitskiff.dev/common v0.0.0 // indirect
 	go.uber.org/atomic v1.11.0 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
@@ -23,4 +18,8 @@ replace gitskiff.dev/internalauth => ../auth
 
 replace gitskiff.dev/common => ../common
 
-require gitskiff.dev/internalauth v0.0.0
+require (
+	github.com/libgit2/git2go/v33 v33.0.9
+	gitskiff.dev/internalauth v0.0.0
+	gopkg.in/yaml.v2 v2.4.0
+)

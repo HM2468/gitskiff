@@ -33,7 +33,7 @@ Modeled on gitlab-shell and aimed at **self-hosted deployments**: the module is 
 
 ## Build
 
-Requires Go 1.26.11 (the `go` directive of `go.mod`, the minimum of every `golang/` module).
+Requires Go 1.27.4 (the `go` directive of `go.mod`, the minimum of every `golang/` module).
 
 ```bash
 # Build everything (output in _build/bin/)

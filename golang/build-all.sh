@@ -14,7 +14,7 @@
 #   ./build-all.sh gitaly mcp      # build a subset
 #   ./build-all.sh -h              # help
 #
-# Before building, the script checks the toolchain (go >= 1.26, make, git,
+# Before building, the script checks the toolchain (go >= 1.27, make, git,
 # a C compiler, cmake for git-hook) and that the Go module proxy is reachable,
 # with hints for proxy / mirror setup behind a firewall.
 
@@ -25,7 +25,7 @@ cd "$(dirname "$SCRIPT_PATH")"
 
 ALL_COMPONENTS=(gitaly git-gate git-lfs mcp git-hook)
 MIN_GO_MAJOR=1
-MIN_GO_MINOR=26
+MIN_GO_MINOR=27
 
 # --- output helpers ---------------------------------------------------------
 
@@ -53,7 +53,7 @@ check_tool() {
 check_go_version() {
   local raw version major minor
   raw=$(go version 2>/dev/null) || fail "go is not executable"
-  # "go version go1.26.3 darwin/arm64" -> "1.26.3" (drop rc/devel suffixes)
+  # "go version go1.27.4 darwin/arm64" -> "1.27.4" (drop rc/devel suffixes)
   version=$(printf '%s' "$raw" | awk '{print $3}' | sed 's/^go//' | sed 's/[^0-9.].*$//')
   major=${version%%.*}
   minor=${version#*.}; minor=${minor%%.*}

@@ -41,7 +41,7 @@ GitSkiff customizations on top of the upstream base:
 - Database, janitor and storage backends (filesystem / S3 presign) adjusted
   for GitSkiff
 - Config reworked (`config/lfsd.dev.ini.tmpl`, new defaults in
-  `internal/embed/config.ini`); Makefile build added; Go 1.26
+  `internal/embed/config.ini`); Makefile build added; Go 1.27
 - Upstream CI workflows, moon config and integration tests removed
 
 ## Client requirements
@@ -119,7 +119,7 @@ and `lock` / `unlock` answer 501).
 
 ## Build and run
 
-Requires Go 1.26.11 (the `go` directive of `go.mod`, the minimum of every
+Requires Go 1.27.4 (the `go` directive of `go.mod`, the minimum of every
 project under `golang/`). Requires PostgreSQL — it is the only supported
 database (single gorm postgres driver, no fallback).
 

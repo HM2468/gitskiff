@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # golangci-lint (pinned by bin/golangci-lint) for all Go modules under golang/,
-# formatting included: the local gofmt follows the local Go version and can
-# disagree. Each module's .golangci.yml applies, else golang/.golangci.yml.
+# formatting included. Each module's .golangci.yml applies, else golang/.golangci.yml.
 #
 # Usage:
 #   ./lint.sh          # check

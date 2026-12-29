@@ -71,7 +71,7 @@ The server can also send messages **on its own initiative**. These need a connec
 
 ## Decision
 
-Implement the MCP server in Go (`golang/mcp`, Go 1.26+, official SDK `github.com/modelcontextprotocol/go-sdk`), compiled in the `docker/Dockerfile.golang` build environment like the other Go components, but run as **its own container** (see [Why Go §5](#5-independent-operation)). nginx proxies `/mcp` and `/.well-known/oauth-protected-resource/mcp` (the MCP resource metadata, RFC 9728 path form) to it.
+Implement the MCP server in Go (`golang/mcp`, Go 1.27+, official SDK `github.com/modelcontextprotocol/go-sdk`), compiled in the `docker/Dockerfile.golang` build environment like the other Go components, but run as **its own container** (see [Why Go §5](#5-independent-operation)). nginx proxies `/mcp` and `/.well-known/oauth-protected-resource/mcp` (the MCP resource metadata, RFC 9728 path form) to it.
 
 The service is an **OAuth resource server only**. Rails stays the authorization server and the owner of all data and permission rules.
 

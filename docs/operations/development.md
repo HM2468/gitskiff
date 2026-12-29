@@ -66,7 +66,7 @@ brew services start redis
 
 - `gcc`, `cmake`, `zstd` and `go` are only needed by `bin/test`, whose integration stack runs the natively built Go binaries; `bin/dev` runs the Go services from images and needs none of them.
 - `gettext` provides `envsubst`, which renders the gitaly config of the test stack (`Procfile.test`) and of `bin/render-dev-configs`.
-- `go` must be 1.26+.
+- `go` must be 1.27+.
 - `mkcert` is only needed for optional [Local HTTPS](#local-https).
 
 ### Ubuntu 22.04
@@ -82,7 +82,7 @@ apt-get install -y --no-install-recommends \
   postgresql-18 redis-server
 ```
 
-Install Go 1.26+ from https://go.dev/dl/. Only install mkcert if you opt in to [Local HTTPS](#local-https).
+Install Go 1.27+ from https://go.dev/dl/. Only install mkcert if you opt in to [Local HTTPS](#local-https).
 
 ### Both
 

@@ -7,7 +7,7 @@ Where things live, the stack, and the database.
 | Layer | Technology |
 |-------|-----------|
 | Language | Ruby **4.0.10** (`.ruby-version`; rbenv here — `RBENV_VERSION=4.0.10 rbenv exec bundle exec …`) |
-| Go (golang/*) | Go **1.26** — every module pins `go 1.26.11` (auth, common, git-gate, git-hook, git-lfs, gitaly, mcp); docker builds use `gitskiff/go-base` (`docker/Dockerfile.go-base`: debian:trixie-slim + Go tarball, `GO_VERSION`) |
+| Go (golang/*) | Go **1.27** — every module pins `go 1.27.4` (auth, common, git-gate, git-hook, git-lfs, gitaly, mcp); docker builds use `gitskiff/go-base` (`docker/Dockerfile.go-base`: debian:trixie-slim + Go tarball, `GO_VERSION`) |
 | Framework | Rails **8.1.4.1** |
 | Database | PostgreSQL 18 |
 | Cache / Queue | Redis + Sidekiq + sidekiq-cron |

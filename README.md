@@ -141,7 +141,7 @@ Prepare once (details in [docs/operations/development.md](docs/operations/develo
   on first start), plus the four Go images `bin/dev-go build` makes from this
   checkout (`gitaly`, `git-gate`, `lfsd`, `mcp`) — the same production images
   the Docker stack uses, so the Go services run as Linux binaries here too.
-- **Toolchains**: Ruby 4.0.10 (rbenv, `.ruby-version`). Go 1.26.11 (the `go`
+- **Toolchains**: Ruby 4.0.10 (rbenv, `.ruby-version`). Go 1.27.4 (the `go`
   directive of every `golang/*/go.mod`) is needed only for `bin/test`, whose
   integration stack runs natively built binaries (`golang/build-all.sh`
   verifies the Go version before building; see

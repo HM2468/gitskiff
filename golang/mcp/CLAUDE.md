@@ -16,7 +16,7 @@ e.g. `gitskiff.dev/mcp/internal/tools`. Shared modules come through
 | `commonredis "gitskiff.dev/common/redis"` | `../common` | Redis client for the introspection cache |
 
 MCP SDK: `github.com/modelcontextprotocol/go-sdk` (packages `mcp`, `auth`,
-`oauthex`). Go 1.26.
+`oauthex`). Go 1.27.
 
 Read [README.md](README.md) for what the service does and
 [docs/api/mcp_server.md](../../docs/api/mcp_server.md) for the design decisions.
@@ -26,16 +26,14 @@ Read [README.md](README.md) for what the service does and
 ```bash
 make            # -> ./_build/bin/gitskiff-mcp
 make test
-make lint       # golangci-lint, installed into _build/tools on first use
-../lint.sh mcp  # gofmt, go vet, then the same golangci-lint
+make lint       # golangci-lint, pinned by bin/golangci-lint
+../lint.sh mcp  # the same
 ```
 
 `CGO_ENABLED=0` by default.
 
-golangci-lint is pinned to v2 (`GOLANGCI_LINT_VERSION` in the Makefile)
-with this module's own `.golangci.yml`: v1 and the shared v1 config at
-`../.golangci.yml` cannot analyse Go 1.26 code. Keep the enabled linters in
-step with the shared config.
+This module has its own `.golangci.yml`; keep the enabled linters in step
+with the shared config at `../.golangci.yml`.
 
 ---
 

@@ -1,23 +1,6 @@
 module gitskiff.dev/lfsd
 
-go 1.26.11
-
-require (
-	charm.land/lipgloss/v2 v2.0.3
-	charm.land/log/v2 v2.0.0
-	github.com/aws/aws-sdk-go-v2 v1.41.7
-	github.com/aws/aws-sdk-go-v2/credentials v1.19.16
-	github.com/aws/aws-sdk-go-v2/service/s3 v1.100.1
-	github.com/cockroachdb/errors v1.13.0
-	github.com/flamego/flamego v1.9.7
-	github.com/johannesboyne/gofakes3 v0.0.0-20260208201424-4c385a1f6a73
-	github.com/lib/pq v1.12.3
-	github.com/sourcegraph/conc v0.3.0
-	github.com/stretchr/testify v1.11.1
-	gopkg.in/ini.v1 v1.67.2
-	gorm.io/driver/postgres v1.6.0
-	gorm.io/gorm v1.31.1
-)
+go 1.27.4
 
 require (
 	github.com/alecthomas/participle/v2 v2.1.4 // indirect
@@ -82,9 +65,22 @@ replace gitskiff.dev/internalauth => ../auth
 
 replace gitskiff.dev/common => ../common
 
-require gitskiff.dev/internalauth v0.0.0
-
 require (
+	charm.land/lipgloss/v2 v2.0.3
+	charm.land/log/v2 v2.0.0
+	github.com/aws/aws-sdk-go-v2 v1.41.7
+	github.com/aws/aws-sdk-go-v2/credentials v1.19.16
+	github.com/aws/aws-sdk-go-v2/service/s3 v1.100.1
+	github.com/cockroachdb/errors v1.13.0
+	github.com/flamego/flamego v1.9.7
+	github.com/johannesboyne/gofakes3 v0.0.0-20260208201424-4c385a1f6a73
+	github.com/lib/pq v1.12.3
 	github.com/redis/go-redis/v9 v9.22.0
+	github.com/sourcegraph/conc v0.3.0
+	github.com/stretchr/testify v1.11.1
 	gitskiff.dev/common v0.0.0
+	gitskiff.dev/internalauth v0.0.0
+	gopkg.in/ini.v1 v1.67.2
+	gorm.io/driver/postgres v1.6.0
+	gorm.io/gorm v1.31.1
 )

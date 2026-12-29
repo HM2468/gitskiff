@@ -2,7 +2,7 @@
 
 Git server-side hooks, providing push validation for the Gitskiff code hosting platform.
 
-**Build requirements**: Go 1.26.11 (the `go` directive of `go.mod`, the minimum of every `golang/` module); the first `make build` statically compiles libgit2 v1.3.0 from source (requires cmake / gcc / pkg-config).
+**Build requirements**: Go 1.27.4 (the `go` directive of `go.mod`, the minimum of every `golang/` module); the first `make build` statically compiles libgit2 v1.3.0 from source (requires cmake / gcc / pkg-config).
 
 Gitaly runs the three hooks on every push (`git receive-pack` executes them as the repository's custom hooks). They obtain push context from environment variables (`GL_ID` / `GL_PWN` / `APP_SESSION` / `GIT_QUARANTINE_PATH` / `ENABLE_PUSH_CHECKS`), and fetch repository policy via HTTP calls to the Rails internal API.
 
