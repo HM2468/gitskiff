@@ -117,35 +117,10 @@ module Repos
         remote_ip: params[:ip])
 
       @repo.discover_default_branch
-      gitskiff_flow_init
     end
 
     def allowed_namespace?(user, namespace)
       user.can?(:create_repo, namespace)
-    end
-
-    def gitskiff_flow_init
-      return if params[:model].blank?
-
-      @gitskiff_flow = Gitskiff::GitskiffFlow.new
-      @gitskiff_flow.create_or_update_gitskiff_flow_branch(
-        params[:model],
-        @repo,
-        custom_branches
-      )
-    end
-
-    def custom_branches
-      branches = {}
-      return branches if params[:model] != Gitskiff::GitskiffFlow::BRANCH_MODEL[:custom_model]
-
-      Gitskiff::GitskiffFlow::BRANCH_TYPE.each do |type|
-        next unless branch = params[type].presence
-        next if branches.values.include?(branch)
-
-        branches[type] = branch
-      end
-      branches
     end
 
     private
@@ -171,9 +146,7 @@ module Repos
       attrs[:visibility] = 'private' unless Repo.visibilities.key?(attrs[:visibility].to_s)
 
       @repo = Repo.new(attrs)
-      @repo.come_from = params[:come_from] if params[:come_from].present?
-      @repo.branch_model = params[:model] if params[:model].present?
-    end
+      @repo.come_from = params[:come_from] if params[:come_from].present?    end
 
     def resolved_creator_id
       return current_user.id if @team.blank? || raw_repo_attributes[:repo_creator].blank?

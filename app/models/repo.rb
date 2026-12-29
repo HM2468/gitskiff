@@ -89,8 +89,7 @@ class Repo < ActiveRecord::Base
                   2 ** 6 => :outdate_pr_rereview
 
   attr_accessor :relation, :namespace_path, :operator, :request, :action,
-                :skip_path_format, :transfer_skip_validate,
-                :branch_model
+                :skip_path_format, :transfer_skip_validate
 
   # Relations
   belongs_to :creator, foreign_key: 'creator_id', class_name: 'User'

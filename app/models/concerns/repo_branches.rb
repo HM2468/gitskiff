@@ -99,26 +99,6 @@ module RepoBranches
     effective_branch_protection_state(branch_name) == 'readonly'
   end
 
-  def create_or_update_gitskiff_flow_branch(branch, type = 'none', ref = 'master')
-    return unless branch
-    state = type.to_s
-    return unless Branch.protection_states.key?(state)
-
-    begin
-      if repository.branch_names.exclude?(branch)
-        repository.add_branch(branch, creator, ref)
-        commit = repository.commit(ref)
-        Branch.add!(self, creator.id, branch, commit)
-      end
-      b = branches.without_deleted.find_or_initialize_by(name: branch)
-      b.protection_state = state
-      b.protection_source = b.protection_state == 'none' ? 'none' : 'manual'
-      b.save
-    rescue => ex
-      Gitskiff::AppLogger.error("add branch: #{branch}, error: #{ex.message}")
-    end
-  end
-
   def branch_divergences(source_branch, target_branch = default_branch)
     source_commit_sha = repository.find_branch(source_branch).target
     target_commit_sha = repository.find_branch(target_branch).target
