@@ -111,21 +111,21 @@ func heavyMutatorCount(ctx context.Context, req interface{}, fullMethod string, 
 	}
 
 	target, err := mInfo.TargetRepo(pbReq)
-	if err != nil || target.StorageName == "" || target.RelativePath == "" {
+	if err != nil || target.GetStorageName() == "" || target.GetRelativePath() == "" {
 		return
 	}
 
-	heavyMutatorCounter, ok := HeavyMutatorCounterInstance(target.StorageName)
+	heavyMutatorCounter, ok := HeavyMutatorCounterInstance(target.GetStorageName())
 	if !ok {
 		return
 	}
 
-	count := heavyMutatorCounter.Incr(target.RelativePath)
+	count := heavyMutatorCounter.Incr(target.GetRelativePath())
 
 	ctxlogrus.Extract(ctx).WithFields(log.Fields{
 		"heavy_mutator_count": count,
 	}).Info("heavy mutator count")
 
-	heavyMutatorCounterMetric.WithLabelValues(target.StorageName).
+	heavyMutatorCounterMetric.WithLabelValues(target.GetStorageName()).
 		Set(float64(heavyMutatorCounter.Len()))
 }

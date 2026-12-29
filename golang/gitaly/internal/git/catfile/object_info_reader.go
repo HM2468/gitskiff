@@ -3,6 +3,7 @@ package catfile
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -61,7 +62,8 @@ func (e NotFoundError) ErrorMetadata() []structerr.MetadataItem {
 
 // IsNotFound tests whether err has type NotFoundError.
 func IsNotFound(err error) bool {
-	_, ok := err.(NotFoundError)
+	var notFoundError NotFoundError
+	ok := errors.As(err, &notFoundError)
 	return ok
 }
 

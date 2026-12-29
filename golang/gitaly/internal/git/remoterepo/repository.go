@@ -68,7 +68,7 @@ func (rr *Repo) HasBranches(ctx context.Context) (bool, error) {
 		return false, fmt.Errorf("has local branches: %w", err)
 	}
 
-	return resp.Value, nil
+	return resp.GetValue(), nil
 }
 
 // GetDefaultBranch returns the default branch for the remote repository. It does so by invoking
@@ -81,5 +81,5 @@ func (rr *Repo) GetDefaultBranch(ctx context.Context) (git.ReferenceName, error)
 		return "", err
 	}
 
-	return git.ReferenceName(resp.Name), nil
+	return git.ReferenceName(resp.GetName()), nil
 }

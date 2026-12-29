@@ -32,8 +32,8 @@ func (s *server) FetchInternal(ctx context.Context, req *gitalypb.FetchInternalR
 	var stderr bytes.Buffer
 	opts := localrepo.FetchOpts{
 		Stderr:              &stderr,
-		Force:               req.Force,
-		Prune:               !req.NoPrune,
+		Force:               req.GetForce(),
+		Prune:               !req.GetNoPrune(),
 		Tags:                localrepo.FetchOptsTagsAll,
 		Verbose:             req.GetCheckRefsChanged(),
 		DisableTransactions: true,

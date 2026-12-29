@@ -2,6 +2,7 @@ package commit
 
 import (
 	"context"
+	"errors"
 	"io"
 
 	"gitskiff.dev/gitaly/v15/internal/git"
@@ -38,7 +39,7 @@ func (s *server) CheckObjectsExist(
 	for {
 		request, err := stream.Recv()
 		if err != nil {
-			if err == io.EOF {
+			if errors.Is(err, io.EOF) {
 				return chunker.Flush()
 			}
 			return err

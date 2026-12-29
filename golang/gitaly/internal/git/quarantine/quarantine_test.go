@@ -52,14 +52,14 @@ func TestQuarantine_lifecycle(t *testing.T) {
 
 		require.Equal(t, repo, quarantine.repo)
 		testhelper.ProtoEqual(t, &gitalypb.Repository{
-			StorageName:        repo.StorageName,
-			RelativePath:       repo.RelativePath,
+			StorageName:        repo.GetStorageName(),
+			RelativePath:       repo.GetRelativePath(),
 			GitObjectDirectory: relativeQuarantinePath,
 			GitAlternateObjectDirectories: []string{
 				"objects",
 			},
-			GlRepository:  repo.GlRepository,
-			GlProjectPath: repo.GlProjectPath,
+			GlRepository:  repo.GetGlRepository(),
+			GlProjectPath: repo.GetGlProjectPath(),
 		}, quarantine.quarantinedRepo)
 		require.Equal(t, locator, quarantine.locator)
 

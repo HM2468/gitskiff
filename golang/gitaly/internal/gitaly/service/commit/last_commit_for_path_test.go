@@ -151,7 +151,7 @@ func TestSuccessfulLastCommitWithGlobCharacters(t *testing.T) {
 	response, err := client.LastCommitForPath(ctx, request)
 	require.NoError(t, err)
 	require.NotNil(t, response.GetCommit())
-	require.Equal(t, commitID.String(), response.GetCommit().Id)
+	require.Equal(t, commitID.String(), response.GetCommit().GetId())
 
 	request.LiteralPathspec = false
 	response, err = client.LastCommitForPath(ctx, request)

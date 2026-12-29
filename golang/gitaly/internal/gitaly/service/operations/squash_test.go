@@ -78,21 +78,21 @@ func testUserSquashSuccessful(t *testing.T, ctx context.Context) {
 
 			response, err := client.UserSquash(ctx, request)
 			require.NoError(t, err)
-			//nolint:staticcheck
+
 			require.Empty(t, response.GetGitError())
 
-			commit, err := repo.ReadCommit(ctx, git.Revision(response.SquashSha))
+			commit, err := repo.ReadCommit(ctx, git.Revision(response.GetSquashSha()))
 			require.NoError(t, err)
-			require.Equal(t, []string{tc.startOID}, commit.ParentIds)
-			require.Equal(t, author.Name, commit.Author.Name)
-			require.Equal(t, author.Email, commit.Author.Email)
-			require.Equal(t, gittest.TestUser.Name, commit.Committer.Name)
-			require.Equal(t, gittest.TestUser.Email, commit.Committer.Email)
-			require.Equal(t, gittest.TimezoneOffset, string(commit.Committer.Timezone))
-			require.Equal(t, gittest.TimezoneOffset, string(commit.Author.Timezone))
-			require.Equal(t, commitMessage, commit.Subject)
+			require.Equal(t, []string{tc.startOID}, commit.GetParentIds())
+			require.Equal(t, author.GetName(), commit.GetAuthor().GetName())
+			require.Equal(t, author.GetEmail(), commit.GetAuthor().GetEmail())
+			require.Equal(t, gittest.TestUser.GetName(), commit.GetCommitter().GetName())
+			require.Equal(t, gittest.TestUser.GetEmail(), commit.GetCommitter().GetEmail())
+			require.Equal(t, gittest.TimezoneOffset, string(commit.GetCommitter().GetTimezone()))
+			require.Equal(t, gittest.TimezoneOffset, string(commit.GetAuthor().GetTimezone()))
+			require.Equal(t, commitMessage, commit.GetSubject())
 
-			treeData := gittest.Exec(t, cfg, "-C", repoPath, "ls-tree", "--name-only", response.SquashSha)
+			treeData := gittest.Exec(t, cfg, "-C", repoPath, "ls-tree", "--name-only", response.GetSquashSha())
 			files := strings.Fields(text.ChompBytes(treeData))
 			require.Subset(t, files, []string{"VERSION", "README", "files", ".gitattributes"}, "ensure the files remain on their places")
 		})
@@ -198,7 +198,7 @@ func testUserSquashTransactional(t *testing.T, ctx context.Context) {
 
 			if tc.expectedErr == nil {
 				require.NoError(t, err)
-				require.Equal(t, squashedCommitID, response.SquashSha)
+				require.Equal(t, squashedCommitID, response.GetSquashSha())
 			} else {
 				testhelper.RequireGrpcError(t, tc.expectedErr, err)
 			}
@@ -240,10 +240,10 @@ func testUserSquashStableID(t *testing.T, ctx context.Context) {
 		Timestamp:     &timestamppb.Timestamp{Seconds: 1234512345},
 	})
 	require.NoError(t, err)
-	//nolint:staticcheck
+
 	require.Empty(t, response.GetGitError())
 
-	commit, err := repo.ReadCommit(ctx, git.Revision(response.SquashSha))
+	commit, err := repo.ReadCommit(ctx, git.Revision(response.GetSquashSha()))
 	require.NoError(t, err)
 	require.Equal(t, &gitalypb.GitCommit{
 		Id:     "c653dc8f98dba7f7a42c2e3c4b8d850d195e60b6",
@@ -261,8 +261,8 @@ func testUserSquashStableID(t *testing.T, ctx context.Context) {
 
 func authorFromUser(user *gitalypb.User, seconds int64) *gitalypb.CommitAuthor {
 	return &gitalypb.CommitAuthor{
-		Name:     user.Name,
-		Email:    user.Email,
+		Name:     user.GetName(),
+		Email:    user.GetEmail(),
 		Date:     &timestamppb.Timestamp{Seconds: seconds},
 		Timezone: []byte(gittest.TimezoneOffset),
 	}
@@ -305,19 +305,19 @@ func testUserSquashThreeWayMerge(t *testing.T, ctx context.Context) {
 
 	response, err := client.UserSquash(ctx, request)
 	require.NoError(t, err)
-	//nolint:staticcheck
+
 	require.Empty(t, response.GetGitError())
 
-	commit, err := repo.ReadCommit(ctx, git.Revision(response.SquashSha))
+	commit, err := repo.ReadCommit(ctx, git.Revision(response.GetSquashSha()))
 	require.NoError(t, err)
-	require.Equal(t, []string{"6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9"}, commit.ParentIds)
-	require.Equal(t, author.Name, commit.Author.Name)
-	require.Equal(t, author.Email, commit.Author.Email)
-	require.Equal(t, gittest.TestUser.Name, commit.Committer.Name)
-	require.Equal(t, gittest.TimezoneOffset, string(commit.Committer.Timezone))
-	require.Equal(t, gittest.TimezoneOffset, string(commit.Author.Timezone))
-	require.Equal(t, gittest.TestUser.Email, commit.Committer.Email)
-	require.Equal(t, commitMessage, commit.Subject)
+	require.Equal(t, []string{"6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9"}, commit.GetParentIds())
+	require.Equal(t, author.GetName(), commit.GetAuthor().GetName())
+	require.Equal(t, author.GetEmail(), commit.GetAuthor().GetEmail())
+	require.Equal(t, gittest.TestUser.GetName(), commit.GetCommitter().GetName())
+	require.Equal(t, gittest.TimezoneOffset, string(commit.GetCommitter().GetTimezone()))
+	require.Equal(t, gittest.TimezoneOffset, string(commit.GetAuthor().GetTimezone()))
+	require.Equal(t, gittest.TestUser.GetEmail(), commit.GetCommitter().GetEmail())
+	require.Equal(t, commitMessage, commit.GetSubject())
 }
 
 func TestUserSquash_splitIndex(t *testing.T) {
@@ -343,7 +343,7 @@ func testUserSquashSplitIndex(t *testing.T, ctx context.Context) {
 
 	response, err := client.UserSquash(ctx, request)
 	require.NoError(t, err)
-	//nolint:staticcheck
+
 	require.Empty(t, response.GetGitError())
 	require.False(t, ensureSplitIndexExists(t, cfg, repoPath))
 }
@@ -396,19 +396,19 @@ func testUserSquashRenames(t *testing.T, ctx context.Context) {
 
 	response, err := client.UserSquash(ctx, request)
 	require.NoError(t, err)
-	//nolint:staticcheck
+
 	require.Empty(t, response.GetGitError())
 
-	commit, err := repo.ReadCommit(ctx, git.Revision(response.SquashSha))
+	commit, err := repo.ReadCommit(ctx, git.Revision(response.GetSquashSha()))
 	require.NoError(t, err)
-	require.Equal(t, []string{startCommitID}, commit.ParentIds)
-	require.Equal(t, author.Name, commit.Author.Name)
-	require.Equal(t, author.Email, commit.Author.Email)
-	require.Equal(t, gittest.TestUser.Name, commit.Committer.Name)
-	require.Equal(t, gittest.TestUser.Email, commit.Committer.Email)
-	require.Equal(t, gittest.TimezoneOffset, string(commit.Committer.Timezone))
-	require.Equal(t, gittest.TimezoneOffset, string(commit.Author.Timezone))
-	require.Equal(t, commitMessage, commit.Subject)
+	require.Equal(t, []string{startCommitID}, commit.GetParentIds())
+	require.Equal(t, author.GetName(), commit.GetAuthor().GetName())
+	require.Equal(t, author.GetEmail(), commit.GetAuthor().GetEmail())
+	require.Equal(t, gittest.TestUser.GetName(), commit.GetCommitter().GetName())
+	require.Equal(t, gittest.TestUser.GetEmail(), commit.GetCommitter().GetEmail())
+	require.Equal(t, gittest.TimezoneOffset, string(commit.GetCommitter().GetTimezone()))
+	require.Equal(t, gittest.TimezoneOffset, string(commit.GetAuthor().GetTimezone()))
+	require.Equal(t, commitMessage, commit.GetSubject())
 }
 
 func TestUserSquash_missingFileOnTargetBranch(t *testing.T) {
@@ -434,7 +434,7 @@ func testUserSquashMissingFileOnTargetBranch(t *testing.T, ctx context.Context) 
 
 	response, err := client.UserSquash(ctx, request)
 	require.NoError(t, err)
-	//nolint:staticcheck
+
 	require.Empty(t, response.GetGitError())
 }
 
@@ -794,7 +794,7 @@ func testUserSquashGitError(t *testing.T, ctx context.Context) {
 			desc: "user has no name set",
 			request: &gitalypb.UserSquashRequest{
 				Repository:    repo,
-				User:          &gitalypb.User{Email: gittest.TestUser.Email},
+				User:          &gitalypb.User{Email: gittest.TestUser.GetEmail()},
 				Author:        gittest.TestUser,
 				CommitMessage: commitMessage,
 				StartSha:      startSha,
@@ -807,7 +807,7 @@ func testUserSquashGitError(t *testing.T, ctx context.Context) {
 			request: &gitalypb.UserSquashRequest{
 				Repository:    repo,
 				User:          gittest.TestUser,
-				Author:        &gitalypb.User{Email: gittest.TestUser.Email},
+				Author:        &gitalypb.User{Email: gittest.TestUser.GetEmail()},
 				CommitMessage: commitMessage,
 				StartSha:      startSha,
 				EndSha:        endSha,

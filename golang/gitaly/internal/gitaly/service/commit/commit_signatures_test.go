@@ -2,6 +2,7 @@ package commit
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"testing"
 
@@ -76,9 +77,9 @@ func TestSuccessfulGetCommitSignaturesRequest(t *testing.T) {
 		// We cannot use `testhelper.ProtoEqual` here due to it being too inefficient with
 		// the data we're comparing because it contains multiple MB of signed data. This has
 		// in the past led to frequent timeouts in CI.
-		require.Equal(t, expected.CommitId, fetchedSignatures[i].CommitId)
-		require.Equal(t, expected.Signature, fetchedSignatures[i].Signature)
-		require.Equal(t, expected.SignedText, fetchedSignatures[i].SignedText)
+		require.Equal(t, expected.GetCommitId(), fetchedSignatures[i].GetCommitId())
+		require.Equal(t, expected.GetSignature(), fetchedSignatures[i].GetSignature())
+		require.Equal(t, expected.GetSignedText(), fetchedSignatures[i].GetSignedText())
 	}
 }
 
@@ -141,12 +142,12 @@ func readAllSignaturesFromClient(t *testing.T, c gitalypb.CommitService_GetCommi
 
 	for {
 		resp, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
 
-		if resp.CommitId != "" {
+		if resp.GetCommitId() != "" {
 			signatures = append(signatures, resp)
 			// first message contains either Signature or SignedText so no need to append anything
 			continue
@@ -154,10 +155,10 @@ func readAllSignaturesFromClient(t *testing.T, c gitalypb.CommitService_GetCommi
 
 		currentSignature := signatures[len(signatures)-1]
 
-		if len(resp.Signature) != 0 {
-			currentSignature.Signature = append(currentSignature.Signature, resp.Signature...)
-		} else if len(resp.SignedText) != 0 {
-			currentSignature.SignedText = append(currentSignature.SignedText, resp.SignedText...)
+		if len(resp.GetSignature()) != 0 {
+			currentSignature.Signature = append(currentSignature.Signature, resp.GetSignature()...)
+		} else if len(resp.GetSignedText()) != 0 {
+			currentSignature.SignedText = append(currentSignature.SignedText, resp.GetSignedText()...)
 		}
 	}
 

@@ -170,7 +170,7 @@ func TestGetTagSignatures(t *testing.T) {
 					break
 				}
 
-				signatures = append(signatures, resp.Signatures...)
+				signatures = append(signatures, resp.GetSignatures()...)
 			}
 
 			testhelper.ProtoEqual(t, tc.expectedSignatures, signatures)

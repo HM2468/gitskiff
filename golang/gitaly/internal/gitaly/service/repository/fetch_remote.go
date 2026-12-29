@@ -28,8 +28,8 @@ func (s *server) FetchRemote(ctx context.Context, req *gitalypb.FetchRemoteReque
 	opts := localrepo.FetchOpts{
 		Stdout:              &stdout,
 		Stderr:              &stderr,
-		Force:               req.Force,
-		Prune:               !req.NoPrune,
+		Force:               req.GetForce(),
+		Prune:               !req.GetNoPrune(),
 		Tags:                localrepo.FetchOptsTagsAll,
 		Verbose:             req.GetCheckRefsChanged(),
 		DisableTransactions: true,

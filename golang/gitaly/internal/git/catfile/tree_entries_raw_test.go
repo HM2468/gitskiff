@@ -25,7 +25,7 @@ func TestRawTreeMatchesFullParser(t *testing.T) {
 			entries, err := extractEntryInfoFromTreeData(bytes.NewReader(data.Bytes()), "revision", oid, "dir", oid)
 			require.NoError(t, err)
 			for i, want := range entries {
-				got, err := tree.findEntry("revision", "dir", string(want.Path))
+				got, err := tree.findEntry("revision", "dir", string(want.GetPath()))
 				require.NoError(t, err)
 				testhelper.ProtoEqual(t, want, got)
 				if i == 0 {
@@ -81,7 +81,7 @@ func TestTreeEntryFinderRawCache(t *testing.T) {
 	finder := NewTreeEntryFinder(reader, info)
 	for round := 0; round < 2; round++ {
 		for _, want := range entries {
-			got, err := finder.FindByRevisionAndPath(ctx, "main", string(want.Path))
+			got, err := finder.FindByRevisionAndPath(ctx, "main", string(want.GetPath()))
 			require.NoError(t, err)
 			testhelper.ProtoEqual(t, want, got)
 		}

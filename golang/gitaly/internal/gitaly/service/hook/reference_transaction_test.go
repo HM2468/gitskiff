@@ -132,7 +132,7 @@ func TestReferenceTransactionHook(t *testing.T) {
 
 			var reftxHash []byte
 			transactionServer.handler = func(in *gitalypb.VoteTransactionRequest) (*gitalypb.VoteTransactionResponse, error) {
-				reftxHash = in.ReferenceUpdatesHash
+				reftxHash = in.GetReferenceUpdatesHash()
 				return &gitalypb.VoteTransactionResponse{
 					State: tc.voteResponse,
 				}, nil

@@ -26,10 +26,10 @@ func formatRepoRequest(repo *gitalypb.Repository) map[string]interface{} {
 	}
 
 	return map[string]interface{}{
-		"repoStorage":   repo.StorageName,
-		"repoPath":      repo.RelativePath,
-		"glRepository":  repo.GlRepository,
-		"glProjectPath": repo.GlProjectPath,
+		"repoStorage":   repo.GetStorageName(),
+		"repoPath":      repo.GetRelativePath(),
+		"glRepository":  repo.GetGlRepository(),
+		"glProjectPath": repo.GetGlProjectPath(),
 	}
 }
 

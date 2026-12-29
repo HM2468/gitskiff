@@ -1,6 +1,7 @@
 package blob
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -64,7 +65,7 @@ func TestSuccessfulGetBlobsRequest(t *testing.T) {
 
 	var revisionPaths []*gitalypb.GetBlobsRequest_RevisionPath
 	for _, blob := range expectedBlobs {
-		revisionPaths = append(revisionPaths, &gitalypb.GetBlobsRequest_RevisionPath{Revision: revision, Path: blob.Path})
+		revisionPaths = append(revisionPaths, &gitalypb.GetBlobsRequest_RevisionPath{Revision: revision, Path: blob.GetPath()})
 	}
 	revisionPaths = append(revisionPaths,
 		&gitalypb.GetBlobsRequest_RevisionPath{Revision: "does-not-exist", Path: []byte("CHANGELOG")},
@@ -87,19 +88,19 @@ func TestSuccessfulGetBlobsRequest(t *testing.T) {
 
 			for {
 				response, err := c.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 				require.NoError(t, err)
 
-				if len(response.Oid) == 0 && len(response.Data) == 0 {
+				if len(response.GetOid()) == 0 && len(response.GetData()) == 0 {
 					nonExistentBlobs = append(nonExistentBlobs, response)
-				} else if len(response.Oid) != 0 {
+				} else if len(response.GetOid()) != 0 {
 					receivedBlobs = append(receivedBlobs, response)
 				} else {
 					require.NotEmpty(t, receivedBlobs)
 					currentBlob := receivedBlobs[len(receivedBlobs)-1]
-					currentBlob.Data = append(currentBlob.Data, response.Data...)
+					currentBlob.Data = append(currentBlob.Data, response.GetData()...)
 				}
 			}
 
@@ -109,19 +110,19 @@ func TestSuccessfulGetBlobsRequest(t *testing.T) {
 			for i, receivedBlob := range receivedBlobs {
 				expectedBlob := expectedBlobs[i]
 				expectedBlob.Revision = revision
-				if !expectedBlob.IsSubmodule && expectedBlob.Type == gitalypb.ObjectType_BLOB {
-					expectedBlob.Data = testhelper.MustReadFile(t, filepath.Join(repoPath, "blobs-sandbox", string(expectedBlob.Path)))
+				if !expectedBlob.GetIsSubmodule() && expectedBlob.GetType() == gitalypb.ObjectType_BLOB {
+					expectedBlob.Data = testhelper.MustReadFile(t, filepath.Join(repoPath, "blobs-sandbox", string(expectedBlob.GetPath())))
 				}
 				if limit == 0 {
 					expectedBlob.Data = nil
 				}
-				if limit > 0 && limit < len(expectedBlob.Data) {
-					expectedBlob.Data = expectedBlob.Data[:limit]
+				if limit > 0 && limit < len(expectedBlob.GetData()) {
+					expectedBlob.Data = expectedBlob.GetData()[:limit]
 				}
 
 				// comparison of the huge blobs is not possible with testhelper.ProtoEqual
 				// we compare them manually and override to use in testhelper.ProtoEqual
-				require.Equal(t, expectedBlob.Data, receivedBlob.Data)
+				require.Equal(t, expectedBlob.GetData(), receivedBlob.GetData())
 				expectedBlob.Data, receivedBlob.Data = nil, nil
 				testhelper.ProtoEqual(t, expectedBlob, receivedBlob)
 			}

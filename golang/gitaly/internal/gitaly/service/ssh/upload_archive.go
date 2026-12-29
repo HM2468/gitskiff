@@ -34,7 +34,7 @@ func (s *server) sshUploadArchive(stream gitalypb.SSHService_SSHUploadArchiveSer
 	ctx, cancelCtx := context.WithCancel(stream.Context())
 	defer cancelCtx()
 
-	repoPath, err := s.locator.GetRepoPath(req.Repository)
+	repoPath, err := s.locator.GetRepoPath(req.GetRepository())
 	if err != nil {
 		return err
 	}
@@ -76,9 +76,9 @@ func (s *server) sshUploadArchive(stream gitalypb.SSHService_SSHUploadArchiveSer
 			}); sendErr != nil {
 				return sendErr
 			}
-			return fmt.Errorf("SSHUploadArchive: %v", err)
+			return fmt.Errorf("SSHUploadArchive: %w", err)
 		}
-		return fmt.Errorf("wait cmd: %v", err)
+		return fmt.Errorf("wait cmd: %w", err)
 	}
 
 	return stream.Send(&gitalypb.SSHUploadArchiveResponse{

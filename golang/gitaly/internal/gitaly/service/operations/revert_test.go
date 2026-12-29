@@ -65,9 +65,9 @@ func testServerUserRevertSuccessful(t *testing.T, ctx context.Context) {
 				User:       gittest.TestUser,
 				Commit:     revertedCommit,
 				BranchName: []byte(destinationBranch),
-				Message:    []byte("Reverting " + revertedCommit.Id),
+				Message:    []byte("Reverting " + revertedCommit.GetId()),
 			},
-			branchUpdate: &gitalypb.OperationBranchUpdate{Oldrev: destinationCommit.Id},
+			branchUpdate: &gitalypb.OperationBranchUpdate{Oldrev: destinationCommit.GetId()},
 		},
 		{
 			desc: "nonexistent branch + start_repository == repository",
@@ -76,7 +76,7 @@ func testServerUserRevertSuccessful(t *testing.T, ctx context.Context) {
 				User:            gittest.TestUser,
 				Commit:          revertedCommit,
 				BranchName:      []byte("to-be-reverted-into-1"),
-				Message:         []byte("Reverting " + revertedCommit.Id),
+				Message:         []byte("Reverting " + revertedCommit.GetId()),
 				StartBranchName: []byte("master"),
 			},
 			branchUpdate: &gitalypb.OperationBranchUpdate{
@@ -91,7 +91,7 @@ func testServerUserRevertSuccessful(t *testing.T, ctx context.Context) {
 				User:            gittest.TestUser,
 				Commit:          revertedCommit,
 				BranchName:      []byte("to-be-reverted-into-2"),
-				Message:         []byte("Reverting " + revertedCommit.Id),
+				Message:         []byte("Reverting " + revertedCommit.GetId()),
 				StartRepository: testRepoCopy,
 				StartBranchName: []byte("master"),
 			},
@@ -107,7 +107,7 @@ func testServerUserRevertSuccessful(t *testing.T, ctx context.Context) {
 				User:            gittest.TestUser,
 				Commit:          revertedCommit,
 				BranchName:      []byte("to-be-reverted-into-3"),
-				Message:         []byte("Reverting " + revertedCommit.Id),
+				Message:         []byte("Reverting " + revertedCommit.GetId()),
 				StartBranchName: []byte("master"),
 			},
 			branchUpdate: &gitalypb.OperationBranchUpdate{
@@ -122,10 +122,10 @@ func testServerUserRevertSuccessful(t *testing.T, ctx context.Context) {
 				User:       gittest.TestUser,
 				Commit:     revertedCommit,
 				BranchName: []byte(destinationBranch),
-				Message:    []byte("Reverting " + revertedCommit.Id),
+				Message:    []byte("Reverting " + revertedCommit.GetId()),
 				DryRun:     true,
 			},
-			branchUpdate: &gitalypb.OperationBranchUpdate{Oldrev: destinationCommit.Id},
+			branchUpdate: &gitalypb.OperationBranchUpdate{Oldrev: destinationCommit.GetId()},
 		},
 		{
 			desc: "nonexistent branch + start_repository == repository with dry run",
@@ -134,7 +134,7 @@ func testServerUserRevertSuccessful(t *testing.T, ctx context.Context) {
 				User:            gittest.TestUser,
 				Commit:          revertedCommit,
 				BranchName:      []byte("to-be-reverted-into-1"),
-				Message:         []byte("Reverting " + revertedCommit.Id),
+				Message:         []byte("Reverting " + revertedCommit.GetId()),
 				StartBranchName: []byte("master"),
 				DryRun:          true,
 			},
@@ -150,7 +150,7 @@ func testServerUserRevertSuccessful(t *testing.T, ctx context.Context) {
 				User:            gittest.TestUser,
 				Commit:          revertedCommit,
 				BranchName:      []byte("to-be-reverted-into-2"),
-				Message:         []byte("Reverting " + revertedCommit.Id),
+				Message:         []byte("Reverting " + revertedCommit.GetId()),
 				StartRepository: testRepoCopy,
 				StartBranchName: []byte("master"),
 				DryRun:          true,
@@ -167,7 +167,7 @@ func testServerUserRevertSuccessful(t *testing.T, ctx context.Context) {
 				User:            gittest.TestUser,
 				Commit:          revertedCommit,
 				BranchName:      []byte("to-be-reverted-into-3"),
-				Message:         []byte("Reverting " + revertedCommit.Id),
+				Message:         []byte("Reverting " + revertedCommit.GetId()),
 				StartBranchName: []byte("master"),
 				DryRun:          true,
 			},
@@ -183,27 +183,27 @@ func testServerUserRevertSuccessful(t *testing.T, ctx context.Context) {
 			response, err := client.UserRevert(ctx, testCase.request)
 			require.NoError(t, err)
 
-			testCaseRepo := localrepo.NewTestRepo(t, cfg, testCase.request.Repository)
-			headCommit, err := testCaseRepo.ReadCommit(ctx, git.Revision(testCase.request.BranchName))
+			testCaseRepo := localrepo.NewTestRepo(t, cfg, testCase.request.GetRepository())
+			headCommit, err := testCaseRepo.ReadCommit(ctx, git.Revision(testCase.request.GetBranchName()))
 			require.NoError(t, err)
 
 			expectedBranchUpdate := testCase.branchUpdate
-			expectedBranchUpdate.CommitId = headCommit.Id
-			expectedBranchUpdate.RefName = "refs/heads/" + string(testCase.request.BranchName)
-			expectedBranchUpdate.Newrev = headCommit.Id
+			expectedBranchUpdate.CommitId = headCommit.GetId()
+			expectedBranchUpdate.RefName = "refs/heads/" + string(testCase.request.GetBranchName())
+			expectedBranchUpdate.Newrev = headCommit.GetId()
 
-			require.Equal(t, expectedBranchUpdate, response.BranchUpdate)
-			require.Empty(t, response.CreateTreeError)
-			require.Empty(t, response.CreateTreeErrorCode)
+			require.Equal(t, expectedBranchUpdate, response.GetBranchUpdate())
+			require.Empty(t, response.GetCreateTreeError())
+			require.Empty(t, response.GetCreateTreeErrorCode())
 
-			if testCase.request.DryRun {
-				require.Equal(t, masterHeadCommit.Subject, headCommit.Subject)
-				require.Equal(t, masterHeadCommit.Id, headCommit.Id)
+			if testCase.request.GetDryRun() {
+				require.Equal(t, masterHeadCommit.GetSubject(), headCommit.GetSubject())
+				require.Equal(t, masterHeadCommit.GetId(), headCommit.GetId())
 			} else {
-				require.Equal(t, testCase.request.Message, headCommit.Subject)
-				require.Equal(t, masterHeadCommit.Id, headCommit.ParentIds[0])
-				require.Equal(t, gittest.TimezoneOffset, string(headCommit.Committer.Timezone))
-				require.Equal(t, gittest.TimezoneOffset, string(headCommit.Author.Timezone))
+				require.Equal(t, testCase.request.GetMessage(), headCommit.GetSubject())
+				require.Equal(t, masterHeadCommit.GetId(), headCommit.GetParentIds()[0])
+				require.Equal(t, gittest.TimezoneOffset, string(headCommit.GetCommitter().GetTimezone()))
+				require.Equal(t, gittest.TimezoneOffset, string(headCommit.GetAuthor().GetTimezone()))
 			}
 		})
 	}
@@ -246,7 +246,7 @@ func testServerUserRevertQuarantine(t *testing.T, ctx context.Context) {
 	})
 	require.NoError(t, err)
 	require.NotNil(t, response)
-	require.NotEmpty(t, response.PreReceiveError)
+	require.NotEmpty(t, response.GetPreReceiveError())
 
 	hookOutput := testhelper.MustReadFile(t, outputPath)
 	oid, err := git.NewObjectIDFromHex(text.ChompBytes(hookOutput))
@@ -290,9 +290,9 @@ func testServerUserRevertStableID(t *testing.T, ctx context.Context) {
 		RefName:  "refs/heads/master",
 		Newrev:   "9c15289b0a129c562dddf7b364eb979d41173b41",
 		Oldrev:   "1e292f8fedd741b75372e19097c76d327140c312",
-	}, response.BranchUpdate)
-	require.Empty(t, response.CreateTreeError)
-	require.Empty(t, response.CreateTreeErrorCode)
+	}, response.GetBranchUpdate())
+	require.Empty(t, response.GetCreateTreeError())
+	require.Empty(t, response.GetCreateTreeErrorCode())
 
 	revertedCommit, err := repo.ReadCommit(ctx, git.Revision("master"))
 	require.NoError(t, err)
@@ -350,7 +350,7 @@ func testServerUserRevertSuccessfulIntoEmptyRepo(t *testing.T, ctx context.Conte
 		User:            gittest.TestUser,
 		Commit:          revertedCommit,
 		BranchName:      []byte("dst-branch"),
-		Message:         []byte("Reverting " + revertedCommit.Id),
+		Message:         []byte("Reverting " + revertedCommit.GetId()),
 		StartRepository: startRepoProto,
 		StartBranchName: []byte("master"),
 	}
@@ -358,23 +358,23 @@ func testServerUserRevertSuccessfulIntoEmptyRepo(t *testing.T, ctx context.Conte
 	response, err := client.UserRevert(ctx, request)
 	require.NoError(t, err)
 
-	headCommit, err := repo.ReadCommit(ctx, git.Revision(request.BranchName))
+	headCommit, err := repo.ReadCommit(ctx, git.Revision(request.GetBranchName()))
 	require.NoError(t, err)
 
 	expectedBranchUpdate := &gitalypb.OperationBranchUpdate{
 		BranchCreated: true,
 		RepoCreated:   true,
-		CommitId:      headCommit.Id,
-		RefName:       "refs/heads/" + string(request.BranchName),
-		Newrev:        headCommit.Id,
+		CommitId:      headCommit.GetId(),
+		RefName:       "refs/heads/" + string(request.GetBranchName()),
+		Newrev:        headCommit.GetId(),
 		Oldrev:        gittest.DefaultObjectHash.ZeroOID.String(),
 	}
 
-	require.Equal(t, expectedBranchUpdate, response.BranchUpdate)
-	require.Empty(t, response.CreateTreeError)
-	require.Empty(t, response.CreateTreeErrorCode)
-	require.Equal(t, request.Message, headCommit.Subject)
-	require.Equal(t, masterHeadCommit.Id, headCommit.ParentIds[0])
+	require.Equal(t, expectedBranchUpdate, response.GetBranchUpdate())
+	require.Empty(t, response.GetCreateTreeError())
+	require.Empty(t, response.GetCreateTreeErrorCode())
+	require.Equal(t, request.GetMessage(), headCommit.GetSubject())
+	require.Equal(t, masterHeadCommit.GetId(), headCommit.GetParentIds()[0])
 }
 
 func TestServer_UserRevert_successfulGitHooks(t *testing.T) {
@@ -403,7 +403,7 @@ func testServerUserRevertSuccessfulGitHooks(t *testing.T, ctx context.Context) {
 		User:       gittest.TestUser,
 		Commit:     revertedCommit,
 		BranchName: []byte(destinationBranch),
-		Message:    []byte("Reverting " + revertedCommit.Id),
+		Message:    []byte("Reverting " + revertedCommit.GetId()),
 	}
 
 	var hookOutputFiles []string
@@ -414,11 +414,11 @@ func testServerUserRevertSuccessfulGitHooks(t *testing.T, ctx context.Context) {
 
 	response, err := client.UserRevert(ctx, request)
 	require.NoError(t, err)
-	require.Empty(t, response.PreReceiveError)
+	require.Empty(t, response.GetPreReceiveError())
 
 	for _, file := range hookOutputFiles {
 		output := string(testhelper.MustReadFile(t, file))
-		require.Contains(t, output, "GL_USERNAME="+gittest.TestUser.GlUsername)
+		require.Contains(t, output, "GL_USERNAME="+gittest.TestUser.GetGlUsername())
 	}
 }
 
@@ -454,7 +454,7 @@ func testServerUserRevertFailuedDueToValidations(t *testing.T, ctx context.Conte
 				User:       nil,
 				Commit:     revertedCommit,
 				BranchName: []byte(destinationBranch),
-				Message:    []byte("Reverting " + revertedCommit.Id),
+				Message:    []byte("Reverting " + revertedCommit.GetId()),
 			},
 			code: codes.InvalidArgument,
 		},
@@ -465,7 +465,7 @@ func testServerUserRevertFailuedDueToValidations(t *testing.T, ctx context.Conte
 				User:       gittest.TestUser,
 				Commit:     nil,
 				BranchName: []byte(destinationBranch),
-				Message:    []byte("Reverting " + revertedCommit.Id),
+				Message:    []byte("Reverting " + revertedCommit.GetId()),
 			},
 			code: codes.InvalidArgument,
 		},
@@ -476,7 +476,7 @@ func testServerUserRevertFailuedDueToValidations(t *testing.T, ctx context.Conte
 				User:       gittest.TestUser,
 				Commit:     revertedCommit,
 				BranchName: nil,
-				Message:    []byte("Reverting " + revertedCommit.Id),
+				Message:    []byte("Reverting " + revertedCommit.GetId()),
 			},
 			code: codes.InvalidArgument,
 		},
@@ -527,7 +527,7 @@ func testServerUserRevertFailedDueToPreReceiveError(t *testing.T, ctx context.Co
 		User:       gittest.TestUser,
 		Commit:     revertedCommit,
 		BranchName: []byte(destinationBranch),
-		Message:    []byte("Reverting " + revertedCommit.Id),
+		Message:    []byte("Reverting " + revertedCommit.GetId()),
 	}
 
 	hookContent := []byte("#!/bin/sh\necho GL_ID=$GL_ID\nexit 1")
@@ -538,7 +538,7 @@ func testServerUserRevertFailedDueToPreReceiveError(t *testing.T, ctx context.Co
 
 			response, err := client.UserRevert(ctx, request)
 			require.NoError(t, err)
-			require.Contains(t, response.PreReceiveError, "GL_ID="+gittest.TestUser.GlId)
+			require.Contains(t, response.GetPreReceiveError(), "GL_ID="+gittest.TestUser.GetGlId())
 		})
 	}
 }
@@ -570,7 +570,7 @@ func testServerUserRevertFailedDueToCreateTreeErrorConflict(t *testing.T, ctx co
 		User:       gittest.TestUser,
 		Commit:     revertedCommit,
 		BranchName: []byte(destinationBranch),
-		Message:    []byte("Reverting " + revertedCommit.Id),
+		Message:    []byte("Reverting " + revertedCommit.GetId()),
 	}
 
 	_, err = client.UserRevert(ctx, request)
@@ -615,13 +615,13 @@ func testServerUserRevertFailedDueToCreateTreeErrorEmpty(t *testing.T, ctx conte
 		User:       gittest.TestUser,
 		Commit:     revertedCommit,
 		BranchName: []byte(destinationBranch),
-		Message:    []byte("Reverting " + revertedCommit.Id),
+		Message:    []byte("Reverting " + revertedCommit.GetId()),
 	}
 
 	response, err := client.UserRevert(ctx, request)
 	require.NoError(t, err)
-	require.Empty(t, response.CreateTreeError)
-	require.Equal(t, gitalypb.UserRevertResponse_NONE, response.CreateTreeErrorCode)
+	require.Empty(t, response.GetCreateTreeError())
+	require.Equal(t, gitalypb.UserRevertResponse_NONE, response.GetCreateTreeErrorCode())
 
 	_, err = client.UserRevert(ctx, request)
 	expectedError := structerr.NewFailedPrecondition("revert: could not apply because the result was empty").WithDetail(
@@ -659,11 +659,11 @@ func testServerUserRevertFailedDueToCommitError(t *testing.T, ctx context.Contex
 		User:            gittest.TestUser,
 		Commit:          revertedCommit,
 		BranchName:      []byte(destinationBranch),
-		Message:         []byte("Reverting " + revertedCommit.Id),
+		Message:         []byte("Reverting " + revertedCommit.GetId()),
 		StartBranchName: []byte(sourceBranch),
 	}
 
 	response, err := client.UserRevert(ctx, request)
 	require.NoError(t, err)
-	require.Equal(t, "Branch diverged", response.CommitError)
+	require.Equal(t, "Branch diverged", response.GetCommitError())
 }

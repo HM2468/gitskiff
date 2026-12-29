@@ -41,7 +41,7 @@ func GetCommitWithTrailers(
 	// trailers if the revision is not a SHA but e.g. a tag name.
 	showCmd, err := repo.Exec(ctx, gitcmd.Command{
 		Name: "show",
-		Args: []string{commit.Id},
+		Args: []string{commit.GetId()},
 		Flags: []gitcmd.Option{
 			gitcmd.Flag{Name: "--format=%(trailers:unfold,separator=%x00)"},
 			gitcmd.Flag{Name: "--no-patch"},

@@ -47,11 +47,11 @@ func ExtractGitalyServers(ctx context.Context) (gitalyServersInfo GitalyServers,
 
 	gitalyServersJSON, err := base64.StdEncoding.DecodeString(gitalyServersJSONEncoded[0])
 	if err != nil {
-		return nil, fmt.Errorf("failed decoding base64: %v", err)
+		return nil, fmt.Errorf("failed decoding base64: %w", err)
 	}
 
 	if err := json.Unmarshal(gitalyServersJSON, &gitalyServersInfo); err != nil {
-		return nil, fmt.Errorf("failed unmarshalling json: %v", err)
+		return nil, fmt.Errorf("failed unmarshalling json: %w", err)
 	}
 
 	return

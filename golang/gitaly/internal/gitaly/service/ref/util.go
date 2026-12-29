@@ -30,24 +30,24 @@ func buildLocalBranch(name []byte, target *gitalypb.GitCommit) *gitalypb.FindLoc
 
 	// all code below exists for compatibility and must be removed after
 	// https://gitlab.com/gitlab-org/gitlab/issues/205685
-	response.CommitId = target.Id
-	response.CommitSubject = target.Subject
+	response.CommitId = target.GetId()
+	response.CommitSubject = target.GetSubject()
 
-	if author := target.Author; author != nil {
+	if author := target.GetAuthor(); author != nil {
 		response.CommitAuthor = &gitalypb.FindLocalBranchCommitAuthor{
-			Name:     author.Name,
-			Email:    author.Email,
-			Date:     author.Date,
-			Timezone: author.Timezone,
+			Name:     author.GetName(),
+			Email:    author.GetEmail(),
+			Date:     author.GetDate(),
+			Timezone: author.GetTimezone(),
 		}
 	}
 
-	if committer := target.Committer; committer != nil {
+	if committer := target.GetCommitter(); committer != nil {
 		response.CommitCommitter = &gitalypb.FindLocalBranchCommitAuthor{
-			Name:     committer.Name,
-			Email:    committer.Email,
-			Date:     committer.Date,
-			Timezone: committer.Timezone,
+			Name:     committer.GetName(),
+			Email:    committer.GetEmail(),
+			Date:     committer.GetDate(),
+			Timezone: committer.GetTimezone(),
 		}
 	}
 

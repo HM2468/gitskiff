@@ -74,7 +74,6 @@ func TestRepoCreateBundle(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			ctx := testhelper.Context(t)
 
 			cfg, repo, repoPath := setupRepo(t, withEmptyRepo())

@@ -40,7 +40,7 @@ func TestFetchSourceBranchSourceRepositorySuccess(t *testing.T) {
 
 	resp, err := client.FetchSourceBranch(ctx, req)
 	require.NoError(t, err)
-	require.True(t, resp.Result, "response.Result should be true")
+	require.True(t, resp.GetResult(), "response.Result should be true")
 
 	fetchedCommit, err := targetRepo.ReadCommit(ctx, git.Revision(targetRef))
 	require.NoError(t, err)
@@ -71,7 +71,7 @@ func TestFetchSourceBranchSameRepositorySuccess(t *testing.T) {
 
 	resp, err := client.FetchSourceBranch(ctx, req)
 	require.NoError(t, err)
-	require.True(t, resp.Result, "response.Result should be true")
+	require.True(t, resp.GetResult(), "response.Result should be true")
 
 	fetchedCommit, err := repo.ReadCommit(ctx, git.Revision(targetRef))
 	require.NoError(t, err)
@@ -122,7 +122,7 @@ func TestFetchSourceBranchBranchNotFound(t *testing.T) {
 		t.Run(tc.desc, func(t *testing.T) {
 			resp, err := client.FetchSourceBranch(ctx, tc.req)
 			require.NoError(t, err)
-			require.False(t, resp.Result, "response.Result should be false")
+			require.False(t, resp.GetResult(), "response.Result should be false")
 		})
 	}
 }

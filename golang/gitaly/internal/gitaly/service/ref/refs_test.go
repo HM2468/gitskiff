@@ -2,6 +2,7 @@ package ref
 
 import (
 	"context"
+	"errors"
 	"io"
 	"strings"
 	"testing"
@@ -29,7 +30,7 @@ func TestSuccessfulFindLocalBranches(t *testing.T) {
 	var branches []*gitalypb.FindLocalBranchResponse
 	for {
 		r, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
@@ -39,17 +40,17 @@ func TestSuccessfulFindLocalBranches(t *testing.T) {
 	for name, target := range localBranches {
 		localBranch := &gitalypb.FindLocalBranchResponse{
 			Name:          []byte(name),
-			CommitId:      target.Id,
-			CommitSubject: target.Subject,
+			CommitId:      target.GetId(),
+			CommitSubject: target.GetSubject(),
 			CommitAuthor: &gitalypb.FindLocalBranchCommitAuthor{
-				Name:  target.Author.Name,
-				Email: target.Author.Email,
-				Date:  target.Author.Date,
+				Name:  target.GetAuthor().GetName(),
+				Email: target.GetAuthor().GetEmail(),
+				Date:  target.GetAuthor().GetDate(),
 			},
 			CommitCommitter: &gitalypb.FindLocalBranchCommitAuthor{
-				Name:  target.Committer.Name,
-				Email: target.Committer.Email,
-				Date:  target.Committer.Date,
+				Name:  target.GetCommitter().GetName(),
+				Email: target.GetCommitter().GetEmail(),
+				Date:  target.GetCommitter().GetDate(),
 			},
 			Commit: target,
 		}
@@ -77,7 +78,7 @@ func testFindLocalBranchesHugeCommitter(t *testing.T, ctx context.Context) {
 
 	for {
 		_, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
@@ -105,7 +106,7 @@ func testFindLocalBranchesPagination(t *testing.T, ctx context.Context) {
 	var branches []*gitalypb.FindLocalBranchResponse
 	for {
 		r, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
@@ -119,17 +120,17 @@ func testFindLocalBranchesPagination(t *testing.T, ctx context.Context) {
 
 	branch := &gitalypb.FindLocalBranchResponse{
 		Name:          []byte(expectedBranch),
-		CommitId:      target.Id,
-		CommitSubject: target.Subject,
+		CommitId:      target.GetId(),
+		CommitSubject: target.GetSubject(),
 		CommitAuthor: &gitalypb.FindLocalBranchCommitAuthor{
-			Name:  target.Author.Name,
-			Email: target.Author.Email,
-			Date:  target.Author.Date,
+			Name:  target.GetAuthor().GetName(),
+			Email: target.GetAuthor().GetEmail(),
+			Date:  target.GetAuthor().GetDate(),
 		},
 		CommitCommitter: &gitalypb.FindLocalBranchCommitAuthor{
-			Name:  target.Committer.Name,
-			Email: target.Committer.Email,
-			Date:  target.Committer.Date,
+			Name:  target.GetCommitter().GetName(),
+			Email: target.GetCommitter().GetEmail(),
+			Date:  target.GetCommitter().GetDate(),
 		},
 		Commit: target,
 	}
@@ -156,7 +157,7 @@ func testFindLocalBranchesPaginationSequence(t *testing.T, ctx context.Context) 
 	var firstResponseBranches []*gitalypb.FindLocalBranchResponse
 	for {
 		r, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
@@ -169,7 +170,7 @@ func testFindLocalBranchesPaginationSequence(t *testing.T, ctx context.Context) 
 		Repository: repo,
 		PaginationParams: &gitalypb.PaginationParameter{
 			Limit:     1,
-			PageToken: string(firstResponseBranches[0].Name),
+			PageToken: string(firstResponseBranches[0].GetName()),
 		},
 	}
 	c, err = client.FindLocalBranches(ctx, secondRPCRequest)
@@ -178,7 +179,7 @@ func testFindLocalBranchesPaginationSequence(t *testing.T, ctx context.Context) 
 	var secondResponseBranches []*gitalypb.FindLocalBranchResponse
 	for {
 		r, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
@@ -219,7 +220,7 @@ func testFindLocalBranchesPaginationWithIncorrectToken(t *testing.T, ctx context
 		var branches []*gitalypb.FindLocalBranchResponse
 		for {
 			r, err := c.Recv()
-			if err == io.EOF {
+			if errors.Is(err, io.EOF) {
 				break
 			}
 			require.NoError(t, err)
@@ -306,13 +307,13 @@ func testFindLocalBranchesSort(t *testing.T, ctx context.Context) {
 			var branches []string
 			for {
 				r, err := c.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 				require.NoError(t, err)
 
 				for _, branch := range r.GetBranches() {
-					branches = append(branches, string(branch.Name))
+					branches = append(branches, string(branch.GetName()))
 				}
 			}
 
@@ -370,7 +371,7 @@ func TestSuccessfulFindAllBranchesRequest(t *testing.T) {
 		},
 	}
 
-	gittest.WriteRef(t, cfg, repoPath, "refs/remotes/origin/fake-remote-branch", git.ObjectID(remoteBranch.Target.Id))
+	gittest.WriteRef(t, cfg, repoPath, "refs/remotes/origin/fake-remote-branch", git.ObjectID(remoteBranch.GetTarget().GetId()))
 
 	request := &gitalypb.FindAllBranchesRequest{Repository: repo}
 	c, err := client.FindAllBranches(ctx, request)
@@ -467,7 +468,7 @@ func TestSuccessfulFindAllBranchesRequestWithMergedBranches(t *testing.T) {
 				// The GitCommit object returned by GetCommit() above and the one returned in the response
 				// vary a lot. We can't guarantee that master will be fixed at a certain commit so we can't create
 				// a structure for it manually, hence this hack.
-				if string(branch.Name) == "refs/heads/master" {
+				if string(branch.GetName()) == "refs/heads/master" {
 					continue
 				}
 
@@ -518,7 +519,7 @@ func TestInvalidFindAllBranchesRequest(t *testing.T) {
 func readFindAllBranchesResponsesFromClient(t *testing.T, c gitalypb.RefService_FindAllBranchesClient) (branches []*gitalypb.FindAllBranchesResponse_Branch) {
 	for {
 		r, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
@@ -576,7 +577,7 @@ func TestListTagNamesContainingCommit(t *testing.T) {
 			var names []string
 			for {
 				r, err := c.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				} else if tc.code != codes.OK {
 					testhelper.RequireGrpcCode(t, err, tc.code)
@@ -661,7 +662,7 @@ func TestListBranchNamesContainingCommit(t *testing.T) {
 			var names []string
 			for {
 				r, err := c.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				} else if tc.code != codes.OK {
 					testhelper.RequireGrpcCode(t, err, tc.code)

@@ -302,7 +302,7 @@ func TestCreateRepository_idempotent(t *testing.T) {
 		RelativePath: storage.DeriveReplicaPath(1),
 	}
 	gittest.CloneRepo(t, cfg, cfg.Storages[0], gittest.CloneRepoOpts{
-		RelativePath: repo.RelativePath,
+		RelativePath: repo.GetRelativePath(),
 	})
 
 	req := &gitalypb.CreateRepositoryRequest{Repository: repo}

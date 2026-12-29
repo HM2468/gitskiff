@@ -25,7 +25,7 @@ const (
 )
 
 func validateGetTreeEntriesRequest(in *gitalypb.GetTreeEntriesRequest) error {
-	if err := git.ValidateRevision(in.Revision); err != nil {
+	if err := git.ValidateRevision(in.GetRevision()); err != nil {
 		return err
 	}
 
@@ -43,23 +43,23 @@ func populateFlatPath(
 	entries []*gitalypb.TreeEntry,
 ) error {
 	for _, entry := range entries {
-		entry.FlatPath = entry.Path
+		entry.FlatPath = entry.GetPath()
 
-		if entry.Type != gitalypb.TreeEntry_TREE {
+		if entry.GetType() != gitalypb.TreeEntry_TREE {
 			continue
 		}
 
 		for i := 1; i < defaultFlatTreeRecursion; i++ {
-			subEntries, err := catfile.TreeEntries(ctx, objectReader, objectInfoReader, entry.CommitOid, string(entry.FlatPath))
+			subEntries, err := catfile.TreeEntries(ctx, objectReader, objectInfoReader, entry.GetCommitOid(), string(entry.GetFlatPath()))
 			if err != nil {
 				return err
 			}
 
-			if len(subEntries) != 1 || subEntries[0].Type != gitalypb.TreeEntry_TREE {
+			if len(subEntries) != 1 || subEntries[0].GetType() != gitalypb.TreeEntry_TREE {
 				break
 			}
 
-			entry.FlatPath = subEntries[0].Path
+			entry.FlatPath = subEntries[0].GetPath()
 		}
 	}
 
@@ -250,8 +250,8 @@ func sortTrees(entries []*gitalypb.TreeEntry, sortBy gitalypb.GetTreeEntriesRequ
 	var err error
 
 	sort.SliceStable(entries, func(i, j int) bool {
-		a, firstError := toLsTreeEnum(entries[i].Type)
-		b, secondError := toLsTreeEnum(entries[j].Type)
+		a, firstError := toLsTreeEnum(entries[i].GetType())
+		b, secondError := toLsTreeEnum(entries[j].GetType())
 
 		if firstError != nil {
 			err = firstError
@@ -310,8 +310,8 @@ func (c *treeEntriesSender) SetPaginationCursor(cursor string) {
 
 func (s *server) GetTreeEntries(in *gitalypb.GetTreeEntriesRequest, stream gitalypb.CommitService_GetTreeEntriesServer) error {
 	s.logger.WithFields(log.Fields{
-		"Revision": in.Revision,
-		"Path":     in.Path,
+		"Revision": in.GetRevision(),
+		"Path":     in.GetPath(),
 	}).DebugContext(stream.Context(), "GetTreeEntries")
 
 	if err := validateGetTreeEntriesRequest(in); err != nil {
@@ -322,7 +322,7 @@ func (s *server) GetTreeEntries(in *gitalypb.GetTreeEntriesRequest, stream gital
 
 	revision := string(in.GetRevision())
 	path := string(in.GetPath())
-	return s.sendTreeEntries(stream, repo, revision, path, in.Recursive, in.GetSort(), in.GetPaginationParams())
+	return s.sendTreeEntries(stream, repo, revision, path, in.GetRecursive(), in.GetSort(), in.GetPaginationParams())
 }
 
 func paginateTreeEntries(entries []*gitalypb.TreeEntry, p *gitalypb.PaginationParameter, rootTreeOID string) ([]*gitalypb.TreeEntry, string, error) {

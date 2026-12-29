@@ -45,7 +45,7 @@ func (s *server) getAndStreamTagMessages(request *gitalypb.GetTagMessagesRequest
 	for _, tagID := range request.GetTagIds() {
 		tag, err := catfile.GetTag(ctx, objectReader, git.Revision(tagID), "")
 		if err != nil {
-			return fmt.Errorf("failed to get tag: %v", err)
+			return fmt.Errorf("failed to get tag: %w", err)
 		}
 
 		if err := stream.Send(&gitalypb.GetTagMessagesResponse{TagId: tagID}); err != nil {
@@ -55,10 +55,10 @@ func (s *server) getAndStreamTagMessages(request *gitalypb.GetTagMessagesRequest
 			return stream.Send(&gitalypb.GetTagMessagesResponse{Message: p})
 		})
 
-		msgReader := bytes.NewReader(tag.Message)
+		msgReader := bytes.NewReader(tag.GetMessage())
 
 		if _, err = io.Copy(sw, msgReader); err != nil {
-			return fmt.Errorf("failed to send response: %v", err)
+			return fmt.Errorf("failed to send response: %w", err)
 		}
 	}
 	return nil

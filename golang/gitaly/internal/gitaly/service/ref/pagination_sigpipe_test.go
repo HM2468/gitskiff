@@ -2,6 +2,7 @@ package ref
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"testing"
@@ -44,7 +45,7 @@ func testFindLocalBranchesManyBranchesSmallPage(t *testing.T, ctx context.Contex
 			var names []string
 			for {
 				response, err := stream.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 				require.NoError(t, err)

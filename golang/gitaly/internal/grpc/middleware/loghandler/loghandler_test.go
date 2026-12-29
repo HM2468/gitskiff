@@ -2,6 +2,7 @@ package loghandler
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net"
 	"os"
@@ -94,7 +95,7 @@ func TestPayloadBytes(t *testing.T) {
 			if !assert.NoError(t, err) {
 				return
 			}
-			require.Equal(t, newStubPayload(), resp.Payload)
+			require.Equal(t, newStubPayload(), resp.GetPayload())
 
 			call, err := testClient.HalfDuplexCall(ctx)
 			if !assert.NoError(t, err) {
@@ -106,7 +107,7 @@ func TestPayloadBytes(t *testing.T) {
 				defer close(done)
 				for {
 					_, err := call.Recv()
-					if err == io.EOF {
+					if errors.Is(err, io.EOF) {
 						return
 					}
 					assert.NoError(t, err)
@@ -156,7 +157,7 @@ func (ts testService) UnaryCall(context.Context, *grpc_testing.SimpleRequest) (*
 func (ts testService) HalfDuplexCall(stream grpc_testing.TestService_HalfDuplexCallServer) error {
 	for {
 		if _, err := stream.Recv(); err != nil {
-			if err == io.EOF {
+			if errors.Is(err, io.EOF) {
 				break
 			}
 			return err
@@ -353,8 +354,6 @@ func TestStreamLogDataCatcherServerInterceptor(t *testing.T) {
 }
 
 // this package and the `testhelper` package.
-//
-//nolint:forbidigo // We cannot use `testhelper.Context()` because of a cyclic dependency between
 func createContext() context.Context {
 	return context.Background()
 }

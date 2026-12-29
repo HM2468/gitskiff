@@ -194,7 +194,6 @@ func TestFindDefaultBranchName(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			data := tc.setup(t, ctx, cfg)
 
 			response, err := client.FindDefaultBranchName(ctx, data.request)

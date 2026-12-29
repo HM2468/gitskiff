@@ -209,7 +209,6 @@ func TestStorageServiceSink_SignedURL_notImplemented(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			sss, err := ResolveSink(ctx, tc.bucketURL)
 			require.NoError(t, err)
 			t.Cleanup(func() { require.NoError(t, sss.Close()) })

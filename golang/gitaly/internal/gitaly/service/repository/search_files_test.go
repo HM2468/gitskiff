@@ -240,7 +240,6 @@ func TestSearchFilesByContent(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			stream, err := client.SearchFilesByContent(ctx, tc.request)
 			require.NoError(t, err)
 
@@ -579,7 +578,6 @@ func TestSearchFilesByName(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			stream, err := client.SearchFilesByName(ctx, tc.request)
 			require.NoError(t, err)
 

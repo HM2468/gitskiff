@@ -29,9 +29,9 @@ func TestLegacyLocator(t *testing.T) {
 			ObjectFormat: git.ObjectHashSHA1.Format,
 			Steps: []Step{
 				{
-					BundlePath:      repo.RelativePath + ".bundle",
-					RefPath:         repo.RelativePath + ".refs",
-					CustomHooksPath: filepath.Join(repo.RelativePath, "custom_hooks.tar"),
+					BundlePath:      repo.GetRelativePath() + ".bundle",
+					RefPath:         repo.GetRelativePath() + ".refs",
+					CustomHooksPath: filepath.Join(repo.GetRelativePath(), "custom_hooks.tar"),
 				},
 			},
 		}
@@ -51,9 +51,9 @@ func TestLegacyLocator(t *testing.T) {
 			ObjectFormat: git.ObjectHashSHA1.Format,
 			Steps: []Step{
 				{
-					BundlePath:      repo.RelativePath + ".bundle",
-					RefPath:         repo.RelativePath + ".refs",
-					CustomHooksPath: filepath.Join(repo.RelativePath, "custom_hooks.tar"),
+					BundlePath:      repo.GetRelativePath() + ".bundle",
+					RefPath:         repo.GetRelativePath() + ".refs",
+					CustomHooksPath: filepath.Join(repo.GetRelativePath(), "custom_hooks.tar"),
 				},
 			},
 		}
@@ -91,9 +91,9 @@ func TestPointerLocator(t *testing.T) {
 			ObjectFormat: git.ObjectHashSHA1.Format,
 			Steps: []Step{
 				{
-					BundlePath:      filepath.Join(repo.RelativePath, backupID, expectedIncrement+".bundle"),
-					RefPath:         filepath.Join(repo.RelativePath, backupID, expectedIncrement+".refs"),
-					CustomHooksPath: filepath.Join(repo.RelativePath, backupID, expectedIncrement+".custom_hooks.tar"),
+					BundlePath:      filepath.Join(repo.GetRelativePath(), backupID, expectedIncrement+".bundle"),
+					RefPath:         filepath.Join(repo.GetRelativePath(), backupID, expectedIncrement+".refs"),
+					CustomHooksPath: filepath.Join(repo.GetRelativePath(), backupID, expectedIncrement+".custom_hooks.tar"),
 				},
 			},
 		}
@@ -103,10 +103,10 @@ func TestPointerLocator(t *testing.T) {
 
 		require.NoError(t, l.Commit(ctx, full))
 
-		backupPointer := testhelper.MustReadFile(t, filepath.Join(backupPath, repo.RelativePath, "LATEST"))
+		backupPointer := testhelper.MustReadFile(t, filepath.Join(backupPath, repo.GetRelativePath(), "LATEST"))
 		require.Equal(t, backupID, string(backupPointer))
 
-		incrementPointer := testhelper.MustReadFile(t, filepath.Join(backupPath, repo.RelativePath, backupID, "LATEST"))
+		incrementPointer := testhelper.MustReadFile(t, filepath.Join(backupPath, repo.GetRelativePath(), backupID, "LATEST"))
 		require.Equal(t, expectedIncrement, string(incrementPointer))
 	})
 
@@ -137,7 +137,6 @@ func TestPointerLocator(t *testing.T) {
 			},
 		} {
 			t.Run(tc.desc, func(t *testing.T) {
-
 				backupPath := testhelper.TempDir(t)
 				sink, err := ResolveSink(ctx, backupPath)
 				require.NoError(t, err)
@@ -160,10 +159,10 @@ func TestPointerLocator(t *testing.T) {
 					for incrementID := 1; incrementID <= i+tc.expectedOffset; incrementID++ {
 						expectedIncrement = fmt.Sprintf("%03d", incrementID)
 						step := Step{
-							BundlePath:      filepath.Join(repo.RelativePath, tc.expectedBackupID, expectedIncrement+".bundle"),
-							RefPath:         filepath.Join(repo.RelativePath, tc.expectedBackupID, expectedIncrement+".refs"),
+							BundlePath:      filepath.Join(repo.GetRelativePath(), tc.expectedBackupID, expectedIncrement+".bundle"),
+							RefPath:         filepath.Join(repo.GetRelativePath(), tc.expectedBackupID, expectedIncrement+".refs"),
 							PreviousRefPath: previousRefPath,
-							CustomHooksPath: filepath.Join(repo.RelativePath, tc.expectedBackupID, expectedIncrement+".custom_hooks.tar"),
+							CustomHooksPath: filepath.Join(repo.GetRelativePath(), tc.expectedBackupID, expectedIncrement+".custom_hooks.tar"),
 						}
 						expected.Steps = append(expected.Steps, step)
 						previousRefPath = step.RefPath
@@ -175,10 +174,10 @@ func TestPointerLocator(t *testing.T) {
 
 					require.NoError(t, l.Commit(ctx, step))
 
-					backupPointer := testhelper.MustReadFile(t, filepath.Join(backupPath, repo.RelativePath, "LATEST"))
+					backupPointer := testhelper.MustReadFile(t, filepath.Join(backupPath, repo.GetRelativePath(), "LATEST"))
 					require.Equal(t, tc.expectedBackupID, string(backupPointer))
 
-					incrementPointer := testhelper.MustReadFile(t, filepath.Join(backupPath, repo.RelativePath, tc.expectedBackupID, "LATEST"))
+					incrementPointer := testhelper.MustReadFile(t, filepath.Join(backupPath, repo.GetRelativePath(), tc.expectedBackupID, "LATEST"))
 					require.Equal(t, expectedIncrement, string(incrementPointer))
 				}
 			})
@@ -202,30 +201,30 @@ func TestPointerLocator(t *testing.T) {
 			_, err = l.FindLatest(ctx, repo)
 			require.ErrorIs(t, err, ErrDoesntExist)
 
-			require.NoError(t, os.MkdirAll(filepath.Join(backupPath, repo.RelativePath, backupID), 0o755))
-			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.RelativePath, "LATEST"), []byte(backupID), 0o644))
-			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.RelativePath, backupID, "LATEST"), []byte("003"), 0o644))
+			require.NoError(t, os.MkdirAll(filepath.Join(backupPath, repo.GetRelativePath(), backupID), 0o755))
+			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.GetRelativePath(), "LATEST"), []byte(backupID), 0o644))
+			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.GetRelativePath(), backupID, "LATEST"), []byte("003"), 0o644))
 			expected := &Backup{
 				ID:           backupID,
 				Repository:   repo,
 				ObjectFormat: git.ObjectHashSHA1.Format,
 				Steps: []Step{
 					{
-						BundlePath:      filepath.Join(repo.RelativePath, backupID, "001.bundle"),
-						RefPath:         filepath.Join(repo.RelativePath, backupID, "001.refs"),
-						CustomHooksPath: filepath.Join(repo.RelativePath, backupID, "001.custom_hooks.tar"),
+						BundlePath:      filepath.Join(repo.GetRelativePath(), backupID, "001.bundle"),
+						RefPath:         filepath.Join(repo.GetRelativePath(), backupID, "001.refs"),
+						CustomHooksPath: filepath.Join(repo.GetRelativePath(), backupID, "001.custom_hooks.tar"),
 					},
 					{
-						BundlePath:      filepath.Join(repo.RelativePath, backupID, "002.bundle"),
-						RefPath:         filepath.Join(repo.RelativePath, backupID, "002.refs"),
-						PreviousRefPath: filepath.Join(repo.RelativePath, backupID, "001.refs"),
-						CustomHooksPath: filepath.Join(repo.RelativePath, backupID, "002.custom_hooks.tar"),
+						BundlePath:      filepath.Join(repo.GetRelativePath(), backupID, "002.bundle"),
+						RefPath:         filepath.Join(repo.GetRelativePath(), backupID, "002.refs"),
+						PreviousRefPath: filepath.Join(repo.GetRelativePath(), backupID, "001.refs"),
+						CustomHooksPath: filepath.Join(repo.GetRelativePath(), backupID, "002.custom_hooks.tar"),
 					},
 					{
-						BundlePath:      filepath.Join(repo.RelativePath, backupID, "003.bundle"),
-						RefPath:         filepath.Join(repo.RelativePath, backupID, "003.refs"),
-						PreviousRefPath: filepath.Join(repo.RelativePath, backupID, "002.refs"),
-						CustomHooksPath: filepath.Join(repo.RelativePath, backupID, "003.custom_hooks.tar"),
+						BundlePath:      filepath.Join(repo.GetRelativePath(), backupID, "003.bundle"),
+						RefPath:         filepath.Join(repo.GetRelativePath(), backupID, "003.refs"),
+						PreviousRefPath: filepath.Join(repo.GetRelativePath(), backupID, "002.refs"),
+						CustomHooksPath: filepath.Join(repo.GetRelativePath(), backupID, "003.custom_hooks.tar"),
 					},
 				},
 			}
@@ -252,9 +251,9 @@ func TestPointerLocator(t *testing.T) {
 				ObjectFormat: git.ObjectHashSHA1.Format,
 				Steps: []Step{
 					{
-						BundlePath:      repo.RelativePath + ".bundle",
-						RefPath:         repo.RelativePath + ".refs",
-						CustomHooksPath: filepath.Join(repo.RelativePath, "custom_hooks.tar"),
+						BundlePath:      repo.GetRelativePath() + ".bundle",
+						RefPath:         repo.GetRelativePath() + ".refs",
+						CustomHooksPath: filepath.Join(repo.GetRelativePath(), "custom_hooks.tar"),
 					},
 				},
 			}
@@ -263,18 +262,18 @@ func TestPointerLocator(t *testing.T) {
 			require.NoError(t, err)
 			require.Equal(t, expectedFallback, fallbackFull)
 
-			require.NoError(t, os.MkdirAll(filepath.Join(backupPath, repo.RelativePath, backupID), 0o755))
-			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.RelativePath, "LATEST"), []byte(backupID), 0o644))
-			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.RelativePath, backupID, "LATEST"), []byte("001"), 0o644))
+			require.NoError(t, os.MkdirAll(filepath.Join(backupPath, repo.GetRelativePath(), backupID), 0o755))
+			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.GetRelativePath(), "LATEST"), []byte(backupID), 0o644))
+			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.GetRelativePath(), backupID, "LATEST"), []byte("001"), 0o644))
 			expected := &Backup{
 				ID:           backupID,
 				Repository:   repo,
 				ObjectFormat: git.ObjectHashSHA1.Format,
 				Steps: []Step{
 					{
-						BundlePath:      filepath.Join(repo.RelativePath, backupID, "001.bundle"),
-						RefPath:         filepath.Join(repo.RelativePath, backupID, "001.refs"),
-						CustomHooksPath: filepath.Join(repo.RelativePath, backupID, "001.custom_hooks.tar"),
+						BundlePath:      filepath.Join(repo.GetRelativePath(), backupID, "001.bundle"),
+						RefPath:         filepath.Join(repo.GetRelativePath(), backupID, "001.refs"),
+						CustomHooksPath: filepath.Join(repo.GetRelativePath(), backupID, "001.custom_hooks.tar"),
 					},
 				},
 			}
@@ -298,8 +297,8 @@ func TestPointerLocator(t *testing.T) {
 			_, err = l.FindLatest(ctx, repo)
 			require.ErrorIs(t, err, ErrDoesntExist)
 
-			require.NoError(t, os.MkdirAll(filepath.Join(backupPath, repo.RelativePath), 0o755))
-			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.RelativePath, "LATEST"), []byte("invalid"), 0o644))
+			require.NoError(t, os.MkdirAll(filepath.Join(backupPath, repo.GetRelativePath()), 0o755))
+			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.GetRelativePath(), "LATEST"), []byte("invalid"), 0o644))
 			_, err = l.FindLatest(ctx, repo)
 			require.EqualError(t, err, "pointer locator: find latest: find: find latest ID: storage service sink: new reader for \"TestPointerLocator/invalid/LATEST\": doesn't exist")
 		})
@@ -318,9 +317,9 @@ func TestPointerLocator(t *testing.T) {
 			_, err = l.FindLatest(ctx, repo)
 			require.ErrorIs(t, err, ErrDoesntExist)
 
-			require.NoError(t, os.MkdirAll(filepath.Join(backupPath, repo.RelativePath, backupID), 0o755))
-			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.RelativePath, "LATEST"), []byte(backupID), 0o644))
-			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.RelativePath, backupID, "LATEST"), []byte("invalid"), 0o644))
+			require.NoError(t, os.MkdirAll(filepath.Join(backupPath, repo.GetRelativePath(), backupID), 0o755))
+			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.GetRelativePath(), "LATEST"), []byte(backupID), 0o644))
+			require.NoError(t, os.WriteFile(filepath.Join(backupPath, repo.GetRelativePath(), backupID, "LATEST"), []byte("invalid"), 0o644))
 
 			_, err = l.FindLatest(ctx, repo)
 			require.EqualError(t, err, "pointer locator: find latest: find: determine increment ID: strconv.Atoi: parsing \"invalid\": invalid syntax")

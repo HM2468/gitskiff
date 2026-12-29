@@ -2,6 +2,7 @@ package commit
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"testing"
@@ -239,7 +240,7 @@ func getTreeEntryFromTreeEntryClient(t *testing.T, client gitalypb.CommitService
 
 	for {
 		resp, err := client.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)

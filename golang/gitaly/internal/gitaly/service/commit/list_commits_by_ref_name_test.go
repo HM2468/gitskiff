@@ -1,6 +1,7 @@
 package commit
 
 import (
+	"errors"
 	"io"
 	"testing"
 
@@ -137,7 +138,7 @@ func TestSuccessfulListCommitsByRefNameRequest(t *testing.T) {
 			require.Len(t, receivedCommitRefs, len(testCase.expectedIds))
 
 			for i, commitRef := range receivedCommitRefs {
-				require.Equal(t, testCase.expectedIds[i], commitRef.Commit.Id, "mismatched commit")
+				require.Equal(t, testCase.expectedIds[i], commitRef.GetCommit().GetId(), "mismatched commit")
 			}
 		})
 	}
@@ -186,8 +187,8 @@ func TestSuccessfulListCommitsByRefNameLargeRequest(t *testing.T) {
 	actualCommits := consumeGetByRefNameResponse(t, c)
 
 	for _, actual := range actualCommits {
-		_, ok := repositoryRefNames[actual.Commit.Id]
-		require.True(t, ok, "commit ID must be present in the input list: %s", actual.Commit.Id)
+		_, ok := repositoryRefNames[actual.GetCommit().GetId()]
+		require.True(t, ok, "commit ID must be present in the input list: %s", actual.GetCommit().GetId())
 	}
 }
 
@@ -195,7 +196,7 @@ func consumeGetByRefNameResponse(t *testing.T, c gitalypb.CommitService_ListComm
 	var receivedCommitRefs []*gitalypb.ListCommitsByRefNameResponse_CommitForRef
 	for {
 		resp, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)

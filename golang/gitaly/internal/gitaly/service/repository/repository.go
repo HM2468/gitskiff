@@ -16,7 +16,7 @@ func (s *server) Exists(ctx context.Context, in *gitalypb.RepositoryExistsReques
 }
 
 func (s *server) RepositoryExists(ctx context.Context, in *gitalypb.RepositoryExistsRequest) (*gitalypb.RepositoryExistsResponse, error) {
-	path, err := s.locator.GetPath(in.Repository)
+	path, err := s.locator.GetPath(in.GetRepository())
 	if err != nil {
 		return nil, err
 	}

@@ -25,7 +25,7 @@ func TestSuccessfulUserRewriteCommitRequest(t *testing.T) {
 	request := &gitalypb.UserRewriteCommitRequest{
 		Repository: repoProto,
 		User:       gittest.TestUser,
-		CommitId:   masterHeadCommit.Id,
+		CommitId:   masterHeadCommit.GetId(),
 		RefName:    []byte("refs/heads/master"),
 		Message:    commitMessage,
 		Action:     gitalypb.UserRewriteCommitRequest_REINIT,
@@ -44,12 +44,12 @@ func TestSuccessfulUserRewriteCommitRequest(t *testing.T) {
 		Subject:   subject,
 		Body:      commitMessage,
 		BodySize:  int64(len(commitMessage)),
-		Id:        response.Newrev,
+		Id:        response.GetNewrev(),
 		ParentIds: nil,
-		TreeId:    masterHeadCommit.TreeId,
+		TreeId:    masterHeadCommit.GetTreeId(),
 		Author: &gitalypb.CommitAuthor{
-			Name:  gittest.TestUser.Name,
-			Email: gittest.TestUser.Email,
+			Name:  gittest.TestUser.GetName(),
+			Email: gittest.TestUser.GetEmail(),
 			// Nanoseconds get ignored because commit timestamps aren't that granular.
 			Date:     &timestamp.Timestamp{Seconds: 1629166631},
 			Timezone: []byte(gittest.TimezoneOffset),

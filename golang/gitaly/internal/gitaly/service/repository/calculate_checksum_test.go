@@ -32,7 +32,7 @@ func TestSuccessfulCalculateChecksum(t *testing.T) {
 
 	response, err := client.CalculateChecksum(ctx, request)
 	require.NoError(t, err)
-	require.Equal(t, "0c500d7c8a9dbf65e4cf5e58914bec45bfb6e9ab", response.Checksum)
+	require.Equal(t, "0c500d7c8a9dbf65e4cf5e58914bec45bfb6e9ab", response.GetChecksum())
 }
 
 func TestEmptyRepositoryCalculateChecksum(t *testing.T) {
@@ -46,7 +46,7 @@ func TestEmptyRepositoryCalculateChecksum(t *testing.T) {
 
 	response, err := client.CalculateChecksum(testCtx, request)
 	require.NoError(t, err)
-	require.Equal(t, gittest.DefaultObjectHash.ZeroOID.String(), response.Checksum)
+	require.Equal(t, gittest.DefaultObjectHash.ZeroOID.String(), response.GetChecksum())
 }
 
 func TestBrokenRepositoryCalculateChecksum(t *testing.T) {
@@ -113,5 +113,5 @@ func TestInvalidRefsCalculateChecksum(t *testing.T) {
 
 	response, err := client.CalculateChecksum(ctx, request)
 	require.NoError(t, err)
-	require.Equal(t, gittest.DefaultObjectHash.ZeroOID.String(), response.Checksum)
+	require.Equal(t, gittest.DefaultObjectHash.ZeroOID.String(), response.GetChecksum())
 }

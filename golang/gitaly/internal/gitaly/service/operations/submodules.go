@@ -264,7 +264,6 @@ func (s *Server) updateSubmodule(ctx context.Context, quarantineRepo *localrepo.
 		Message:        string(req.GetCommitMessage()),
 		TreeID:         fullTree.OID,
 	})
-
 	if err != nil {
 		return "", fmt.Errorf("creating commit %w", err)
 	}

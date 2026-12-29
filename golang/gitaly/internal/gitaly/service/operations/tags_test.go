@@ -45,7 +45,7 @@ func TestSuccessfulUserDeleteTagRequest(t *testing.T) {
 
 	response, err := client.UserDeleteTag(ctx, request)
 	require.NoError(t, err)
-	require.Empty(t, response.PreReceiveError)
+	require.Empty(t, response.GetPreReceiveError())
 
 	tags := gittest.Exec(t, cfg, "-C", repoPath, "tag")
 	require.NotContains(t, string(tags), tagNameInput, "tag name still exists in tags list")
@@ -75,7 +75,7 @@ func TestSuccessfulGitHooksForUserDeleteTagRequest(t *testing.T) {
 			require.NoError(t, err)
 
 			output := testhelper.MustReadFile(t, hookOutputTempPath)
-			require.Contains(t, string(output), "GL_USERNAME="+gittest.TestUser.GlUsername)
+			require.Contains(t, string(output), "GL_USERNAME="+gittest.TestUser.GetGlUsername())
 		})
 	}
 }
@@ -204,7 +204,7 @@ func TestSuccessfulUserCreateTagRequest(t *testing.T) {
 
 			response, err := client.UserCreateTag(ctx, request)
 			require.NoError(t, err, "error from calling RPC")
-			require.Empty(t, response.PreReceiveError, "PreReceiveError must be empty, signalling the push was accepted")
+			require.Empty(t, response.GetPreReceiveError(), "PreReceiveError must be empty, signalling the push was accepted")
 
 			defer gittest.Exec(t, cfg, "-C", repoPath, "tag", "-d", inputTagName)
 
@@ -212,7 +212,7 @@ func TestSuccessfulUserCreateTagRequest(t *testing.T) {
 				Tag: testCase.expectedTag,
 			}
 			// Fake up *.Id for annotated tags
-			if len(testCase.expectedTag.Id) == 0 {
+			if len(testCase.expectedTag.GetId()) == 0 {
 				id := gittest.Exec(t, cfg, "-C", repoPath, "rev-parse", inputTagName)
 				responseOk.Tag.Id = text.ChompBytes(id)
 			}
@@ -485,7 +485,7 @@ func TestSuccessfulUserCreateTagRequestAnnotatedLightweightDisambiguation(t *tes
 			} else {
 				defer gittest.Exec(t, cfg, "-C", repoPath, "tag", "-d", tagName)
 				require.NoError(t, err)
-				require.Empty(t, response.PreReceiveError)
+				require.Empty(t, response.GetPreReceiveError())
 			}
 		})
 	}
@@ -562,10 +562,10 @@ func TestSuccessfulUserCreateTagRequestWithParsedTargetRevision(t *testing.T) {
 			response, err := client.UserCreateTag(ctx, request)
 			defer gittest.Exec(t, cfg, "-C", repoPath, "tag", "-d", tagName)
 			require.NoError(t, err)
-			require.Empty(t, response.PreReceiveError)
+			require.Empty(t, response.GetPreReceiveError())
 
 			parsedID := gittest.Exec(t, cfg, "-C", repoPath, "rev-parse", tagName)
-			require.Equal(t, text.ChompBytes(parsedID), response.Tag.TargetCommit.Id)
+			require.Equal(t, text.ChompBytes(parsedID), response.GetTag().GetTargetCommit().GetId())
 		})
 	}
 }
@@ -654,11 +654,11 @@ func TestSuccessfulUserCreateTagRequestToNonCommit(t *testing.T) {
 			}
 			response, err := client.UserCreateTag(ctx, request)
 			require.NoError(t, err)
-			require.Empty(t, response.PreReceiveError)
+			require.Empty(t, response.GetPreReceiveError())
 			defer gittest.Exec(t, cfg, "-C", repoPath, "tag", "-d", inputTagName)
 
 			// Fake up *.Id for annotated tags
-			if len(testCase.expectedTag.Id) == 0 {
+			if len(testCase.expectedTag.GetId()) == 0 {
 				tagID := gittest.Exec(t, cfg, "-C", repoPath, "rev-parse", inputTagName)
 				responseOk.Tag.Id = text.ChompBytes(tagID)
 			}
@@ -725,22 +725,22 @@ func TestSuccessfulUserCreateTagNestedTags(t *testing.T) {
 				}
 				response, err := client.UserCreateTag(ctx, request)
 				require.NoError(t, err)
-				require.Empty(t, response.PreReceiveError)
+				require.Empty(t, response.GetPreReceiveError())
 				defer gittest.Exec(t, cfg, "-C", repoPath, "tag", "-d", tagName)
 
 				createdID := gittest.Exec(t, cfg, "-C", repoPath, "rev-parse", tagName)
 				createdIDStr := text.ChompBytes(createdID)
 				responseOk := &gitalypb.UserCreateTagResponse{
 					Tag: &gitalypb.Tag{
-						Name: request.TagName,
+						Name: request.GetTagName(),
 						Id:   createdIDStr,
 						// TargetCommit: is dymamically determined, filled in below
-						Message:     request.Message,
-						MessageSize: int64(len(request.Message)),
+						Message:     request.GetMessage(),
+						MessageSize: int64(len(request.GetMessage())),
 					},
 				}
 				// Fake it up for all levels, except for ^{} == "commit"
-				responseOk.Tag.TargetCommit = response.Tag.TargetCommit
+				responseOk.Tag.TargetCommit = response.GetTag().GetTargetCommit()
 				if testCase.targetObjectType == "commit" {
 					responseOk.Tag.TargetCommit, err = repo.ReadCommit(ctx, git.Revision(testCase.targetObject))
 					require.NoError(t, err)
@@ -752,7 +752,7 @@ func TestSuccessfulUserCreateTagNestedTags(t *testing.T) {
 				require.Equal(t, testCase.targetObject, peeledIDStr)
 
 				// Set up the next level of nesting...
-				targetObject = response.Tag.Id
+				targetObject = response.GetTag().GetId()
 
 				// Create a *lightweight* tag pointing
 				// to our N-level
@@ -769,13 +769,13 @@ func TestSuccessfulUserCreateTagNestedTags(t *testing.T) {
 				response, err = client.UserCreateTag(ctx, request)
 				defer gittest.Exec(t, cfg, "-C", repoPath, "tag", "-d", tagNameLight)
 				require.NoError(t, err)
-				require.Empty(t, response.PreReceiveError)
+				require.Empty(t, response.GetPreReceiveError())
 
 				responseOk = &gitalypb.UserCreateTagResponse{
 					Tag: &gitalypb.Tag{
-						Name:         request.TagName,
+						Name:         request.GetTagName(),
 						Id:           testCase.targetObject,
-						TargetCommit: responseOk.Tag.TargetCommit,
+						TargetCommit: responseOk.GetTag().GetTargetCommit(),
 						Message:      nil,
 						MessageSize:  0,
 					},
@@ -811,7 +811,7 @@ func TestUserCreateTagStableTagIDs(t *testing.T) {
 		Name:        []byte("happy-tag"),
 		Message:     []byte("my message"),
 		MessageSize: 10,
-	}, response.Tag)
+	}, response.GetTag())
 }
 
 func TestUserDeleteTagSuccessfulDeletionOfPrefixedTag(t *testing.T) {
@@ -940,10 +940,10 @@ func TestSuccessfulGitHooksForUserCreateTagRequest(t *testing.T) {
 
 			response, err := client.UserCreateTag(ctx, request)
 			require.NoError(t, err)
-			require.Empty(t, response.PreReceiveError)
+			require.Empty(t, response.GetPreReceiveError())
 
 			output := string(testhelper.MustReadFile(t, hookOutputTempPath))
-			require.Contains(t, output, "GL_USERNAME="+gittest.TestUser.GlUsername)
+			require.Contains(t, output, "GL_USERNAME="+gittest.TestUser.GetGlUsername())
 			require.Contains(t, output, "GL_PROJECT_PATH="+projectPath)
 		})
 	}
@@ -1044,7 +1044,7 @@ func TestFailedUserDeleteTagDueToHooks(t *testing.T) {
 
 			response, err := client.UserDeleteTag(ctx, request)
 			require.NoError(t, err)
-			require.Contains(t, response.PreReceiveError, "GL_ID="+gittest.TestUser.GlId)
+			require.Contains(t, response.GetPreReceiveError(), "GL_ID="+gittest.TestUser.GetGlId())
 
 			tags := gittest.Exec(t, cfg, "-C", repoPath, "tag")
 			require.Contains(t, string(tags), tagNameInput, "tag name does not exist in tags list")
@@ -1072,7 +1072,7 @@ func TestFailedUserCreateTagDueToHooks(t *testing.T) {
 
 		response, err := client.UserCreateTag(ctx, request)
 		require.NoError(t, err)
-		require.Contains(t, response.PreReceiveError, "GL_ID="+gittest.TestUser.GlId)
+		require.Contains(t, response.GetPreReceiveError(), "GL_ID="+gittest.TestUser.GetGlId())
 	}
 }
 
@@ -1313,7 +1313,7 @@ func TestTagHookOutput(t *testing.T) {
 				require.NoError(t, err)
 
 				createResponseOk := &gitalypb.UserCreateTagResponse{
-					Tag:             createResponse.Tag,
+					Tag:             createResponse.GetTag(),
 					Exists:          false,
 					PreReceiveError: expectedError,
 				}

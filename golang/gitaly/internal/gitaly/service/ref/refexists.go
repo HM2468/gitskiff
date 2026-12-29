@@ -26,7 +26,7 @@ func (e danglingReferenceError) Error() string {
 
 // RefExists returns true if the given reference exists. The ref must start with the string `ref/`
 func (s *server) RefExists(ctx context.Context, in *gitalypb.RefExistsRequest) (*gitalypb.RefExistsResponse, error) {
-	ref := string(in.Ref)
+	ref := string(in.GetRef())
 
 	if !isValidRefName(ref) {
 		return nil, structerr.NewInvalidArgument("invalid refname")

@@ -59,7 +59,7 @@ func buildAnnotatedTag(ctx context.Context, objectReader ObjectReader, object gi
 	case "commit":
 		tag.TargetCommit, err = GetCommit(ctx, objectReader, git.Revision(tagged.objectID))
 		if err != nil {
-			return nil, fmt.Errorf("buildAnnotatedTag error when getting target commit: %v", err)
+			return nil, fmt.Errorf("buildAnnotatedTag error when getting target commit: %w", err)
 		}
 
 	case "tag":

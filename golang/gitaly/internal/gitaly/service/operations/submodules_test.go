@@ -227,7 +227,6 @@ func testUserUpdateSubmodule_create(t *testing.T, ctx context.Context) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			subRepoProto, subRepoPath := gittest.CreateRepository(t, ctx, cfg)
 			repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
 
@@ -697,7 +696,6 @@ func testUserUpdateSubmodule_update(t *testing.T, ctx context.Context) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			subRepoProto, subRepoPath := gittest.CreateRepository(t, ctx, cfg)
 			repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
 
@@ -799,7 +797,8 @@ func testUserUpdateSubmodule_updateRef(t *testing.T, ctx context.Context) {
 						Action:        gitalypb.UserUpdateSubmoduleRequest_UPDATE_REF,
 					},
 					requireResponse: equalResponse(&gitalypb.UserUpdateSubmoduleResponse{
-						BranchUpdate: &gitalypb.OperationBranchUpdate{RefName: "refs/heads/master", Oldrev: oldCommitID.String()}},
+						BranchUpdate: &gitalypb.OperationBranchUpdate{RefName: "refs/heads/master", Oldrev: oldCommitID.String()},
+					},
 					),
 					commitID: commitID.String(),
 				}
@@ -1374,7 +1373,6 @@ func testUserUpdateSubmodule_updateRef(t *testing.T, ctx context.Context) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			subRepoProto, subRepoPath := gittest.CreateRepository(t, ctx, cfg)
 			repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
 
@@ -1624,7 +1622,6 @@ func testUserUpdateSubmodule_delete(t *testing.T, ctx context.Context) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			subRepoProto, subRepoPath := gittest.CreateRepository(t, ctx, cfg)
 			repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
 

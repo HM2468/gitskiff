@@ -100,7 +100,6 @@ func TestServerSideAdapter_Create(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			backupRoot := testhelper.TempDir(t)
 			backupSink, err := backup.ResolveSink(ctx, backupRoot)
 			require.NoError(t, err)
@@ -210,7 +209,6 @@ func TestServerSideAdapter_Restore(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			backupRoot := testhelper.TempDir(t)
 			backupSink, err := backup.ResolveSink(ctx, backupRoot)
 			require.NoError(t, err)

@@ -79,29 +79,29 @@ func assertContainsLocalBranch(t *testing.T, branches []*gitalypb.FindLocalBranc
 	t.Helper()
 
 	for _, b := range branches {
-		if bytes.Equal(branch.Name, b.Name) {
+		if bytes.Equal(branch.GetName(), b.GetName()) {
 			if !findLocalBranchResponsesEqual(branch, b) {
 				t.Errorf("Expected branch\n%v\ngot\n%v", branch, b)
 			}
 
-			testhelper.ProtoEqual(t, branch.Commit, b.Commit)
+			testhelper.ProtoEqual(t, branch.GetCommit(), b.GetCommit())
 			return // Found the branch and it maches. Success!
 		}
 	}
-	t.Errorf("Expected to find branch %q in local branches", branch.Name)
+	t.Errorf("Expected to find branch %q in local branches", branch.GetName())
 }
 
 func findLocalBranchCommitAuthorsEqual(a *gitalypb.FindLocalBranchCommitAuthor, b *gitalypb.FindLocalBranchCommitAuthor) bool {
-	return bytes.Equal(a.Name, b.Name) &&
-		bytes.Equal(a.Email, b.Email) &&
-		a.Date.Seconds == b.Date.Seconds
+	return bytes.Equal(a.GetName(), b.GetName()) &&
+		bytes.Equal(a.GetEmail(), b.GetEmail()) &&
+		a.GetDate().GetSeconds() == b.GetDate().GetSeconds()
 }
 
 func findLocalBranchResponsesEqual(a *gitalypb.FindLocalBranchResponse, b *gitalypb.FindLocalBranchResponse) bool {
-	return a.CommitId == b.CommitId &&
-		bytes.Equal(a.CommitSubject, b.CommitSubject) &&
-		findLocalBranchCommitAuthorsEqual(a.CommitAuthor, b.CommitAuthor) &&
-		findLocalBranchCommitAuthorsEqual(a.CommitCommitter, b.CommitCommitter)
+	return a.GetCommitId() == b.GetCommitId() &&
+		bytes.Equal(a.GetCommitSubject(), b.GetCommitSubject()) &&
+		findLocalBranchCommitAuthorsEqual(a.GetCommitAuthor(), b.GetCommitAuthor()) &&
+		findLocalBranchCommitAuthorsEqual(a.GetCommitCommitter(), b.GetCommitCommitter())
 }
 
 func assertContainsBranch(t *testing.T, branches []*gitalypb.FindAllBranchesResponse_Branch, branch *gitalypb.FindAllBranchesResponse_Branch) {
@@ -110,12 +110,12 @@ func assertContainsBranch(t *testing.T, branches []*gitalypb.FindAllBranchesResp
 	var branchNames [][]byte
 
 	for _, b := range branches {
-		if bytes.Equal(branch.Name, b.Name) {
-			testhelper.ProtoEqual(t, b.Target, branch.Target)
+		if bytes.Equal(branch.GetName(), b.GetName()) {
+			testhelper.ProtoEqual(t, b.GetTarget(), branch.GetTarget())
 			return // Found the branch and it maches. Success!
 		}
-		branchNames = append(branchNames, b.Name)
+		branchNames = append(branchNames, b.GetName())
 	}
 
-	t.Errorf("Expected to find branch %q in branches %s", branch.Name, branchNames)
+	t.Errorf("Expected to find branch %q in branches %s", branch.GetName(), branchNames)
 }

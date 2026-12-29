@@ -65,7 +65,8 @@ func UnpackedObjects(repoPath string) (int64, error) {
 func LooseObjects(ctx context.Context, gitCmdFactory gitcmd.CommandFactory, repository storage.Repository) (int64, error) {
 	cmd, err := gitCmdFactory.New(ctx, repository, gitcmd.Command{
 		Name:  "count-objects",
-		Flags: []gitcmd.Option{gitcmd.Flag{Name: "--verbose"}}},
+		Flags: []gitcmd.Option{gitcmd.Flag{Name: "--verbose"}},
+	},
 		gitcmd.WithSetupStdout(),
 	)
 	if err != nil {

@@ -749,7 +749,7 @@ func (s *Server) userCommitFiles(
 				OID:     oid.String(),
 			})
 		case gitalypb.UserCommitFilesActionHeader_MOVE_DIR:
-			prevPath, err := validatePath(repoPath, string(pbAction.header.PreviousPath))
+			prevPath, err := validatePath(repoPath, string(pbAction.header.GetPreviousPath()))
 			if err != nil {
 				return fmt.Errorf("validate previous path: %w", err)
 			}

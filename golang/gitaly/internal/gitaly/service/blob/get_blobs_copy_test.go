@@ -35,9 +35,9 @@ func (s *blobCopyStream) Send(response *gitalypb.GetBlobsResponse) error {
 	if s.err != nil {
 		return s.err
 	}
-	s.count += len(response.Data)
+	s.count += len(response.GetData())
 	if s.capture {
-		s.data = append(s.data, response.Data...)
+		s.data = append(s.data, response.GetData()...)
 	}
 	return nil
 }
@@ -125,27 +125,27 @@ func TestGetBlobs_copyBuffersOverGRPC(t *testing.T) {
 			var received []*gitalypb.GetBlobsResponse
 			for {
 				response, err := stream.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 				require.NoError(t, err)
-				if response.Oid != "" {
+				if response.GetOid() != "" {
 					received = append(received, response)
 				} else {
 					require.NotEmpty(t, received)
 					last := received[len(received)-1]
-					last.Data = append(last.Data, response.Data...)
+					last.Data = append(last.Data, response.GetData()...)
 				}
 			}
 			require.Len(t, received, 2)
 			for i, response := range received {
-				require.Equal(t, int64(len(contents[i])), response.Size)
-				require.Equal(t, gitalypb.ObjectType_BLOB, response.Type)
+				require.Equal(t, int64(len(contents[i])), response.GetSize())
+				require.Equal(t, gitalypb.ObjectType_BLOB, response.GetType())
 				want := contents[i]
 				if limit >= 0 {
 					want = want[:limit]
 				}
-				require.True(t, bytes.Equal(want, response.Data))
+				require.True(t, bytes.Equal(want, response.GetData()))
 			}
 		})
 	}

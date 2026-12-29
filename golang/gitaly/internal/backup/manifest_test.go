@@ -89,7 +89,6 @@ custom_hooks_path = 'path/to/002.custom_hooks.tar'
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			ctx := testhelper.Context(t)
 
 			sinkRoot := testhelper.TempDir(t)
@@ -163,7 +162,6 @@ custom_hooks_path = 'path/to/002.custom_hooks.tar'
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			ctx := testhelper.Context(t)
 
 			sinkRoot := testhelper.TempDir(t)

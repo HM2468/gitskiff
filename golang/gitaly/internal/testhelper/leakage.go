@@ -1,6 +1,7 @@
 package testhelper
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -83,7 +84,8 @@ func mustFindNoRunningChildProcess() error {
 		return fmt.Errorf("found running child processes %s:\n%s", pidsComma, psOut)
 	}
 
-	exitError, ok := err.(*exec.ExitError)
+	exitError := &exec.ExitError{}
+	ok := errors.As(err, &exitError)
 	if !ok {
 		return fmt.Errorf("expected ExitError, got %T", err)
 	}

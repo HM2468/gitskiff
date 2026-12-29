@@ -13,8 +13,6 @@ import (
 	"strings"
 	"syscall"
 	"time"
-	// The zone database travels in the binary: the image needs no tzdata
-	_ "time/tzdata"
 
 	"github.com/pelletier/go-toml"
 	log "github.com/sirupsen/logrus"
@@ -26,6 +24,9 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config/sentry"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode"
 	"gitskiff.dev/gitaly/v15/internal/helper/duration"
+
+	// The zone database travels in the binary: the image needs no tzdata
+	_ "time/tzdata"
 )
 
 const (
@@ -53,30 +54,30 @@ type DailyJob struct {
 
 // Cfg is a container for all config derived from config.toml.
 type Cfg struct {
-	SocketPath             string            `toml:"socket_path" split_words:"true"`
-	ListenAddr             string            `toml:"listen_addr" split_words:"true"`
-	TLSListenAddr          string            `toml:"tls_listen_addr" split_words:"true"`
-	PrometheusListenAddr   string            `toml:"prometheus_listen_addr" split_words:"true"`
-	BinDir                 string            `toml:"bin_dir"`
-	RuntimeDir             string            `toml:"runtime_dir"`
-	Git                    Git               `toml:"git" envconfig:"git"`
-	Gpg                    Gpg               `toml:"gpg"`
-	Storages               []Storage         `toml:"storage" envconfig:"storage"`
-	Logging                Logging           `toml:"logging" envconfig:"logging"`
-	Prometheus             prometheus.Config `toml:"prometheus"`
-	Auth                   auth.Config       `toml:"auth"`
-	TLS                    TLS               `toml:"tls"`
-	Gitlab                 Gitlab            `toml:"gitlab"`
-	GitlabShell            GitlabShell       `toml:"gitlab-shell"`
-	Hooks                  Hooks             `toml:"hooks"`
-	Concurrency            []Concurrency     `toml:"concurrency"`
-	RateLimiting           []RateLimiting    `toml:"rate_limiting"`
-	GracefulRestartTimeout duration.Duration `toml:"graceful_restart_timeout"`
-	DailyMaintenance       DailyJob          `toml:"daily_maintenance"`
-	Cgroups                cgroups.Config    `toml:"cgroups"`
-	PackObjectsCache       StreamCacheConfig `toml:"pack_objects_cache"`
-	Backup                 BackupConfig      `toml:"backup,omitempty"`
-	ArchiveCache           StreamCacheConfig `toml:"archive_cache"`
+	SocketPath             string            `                    split_words:"true" toml:"socket_path"`
+	ListenAddr             string            `                    split_words:"true" toml:"listen_addr"`
+	TLSListenAddr          string            `                    split_words:"true" toml:"tls_listen_addr"`
+	PrometheusListenAddr   string            `                    split_words:"true" toml:"prometheus_listen_addr"`
+	BinDir                 string            `                                       toml:"bin_dir"`
+	RuntimeDir             string            `                                       toml:"runtime_dir"`
+	Git                    Git               `envconfig:"git"                        toml:"git"`
+	Gpg                    Gpg               `                                       toml:"gpg"`
+	Storages               []Storage         `envconfig:"storage"                    toml:"storage"`
+	Logging                Logging           `envconfig:"logging"                    toml:"logging"`
+	Prometheus             prometheus.Config `                                       toml:"prometheus"`
+	Auth                   auth.Config       `                                       toml:"auth"`
+	TLS                    TLS               `                                       toml:"tls"`
+	Gitlab                 Gitlab            `                                       toml:"gitlab"`
+	GitlabShell            GitlabShell       `                                       toml:"gitlab-shell"`
+	Hooks                  Hooks             `                                       toml:"hooks"`
+	Concurrency            []Concurrency     `                                       toml:"concurrency"`
+	RateLimiting           []RateLimiting    `                                       toml:"rate_limiting"`
+	GracefulRestartTimeout duration.Duration `                                       toml:"graceful_restart_timeout"`
+	DailyMaintenance       DailyJob          `                                       toml:"daily_maintenance"`
+	Cgroups                cgroups.Config    `                                       toml:"cgroups"`
+	PackObjectsCache       StreamCacheConfig `                                       toml:"pack_objects_cache"`
+	Backup                 BackupConfig      `                                       toml:"backup,omitempty"`
+	ArchiveCache           StreamCacheConfig `                                       toml:"archive_cache"`
 }
 
 // TLS configuration
@@ -113,7 +114,7 @@ func (t TLS) Certificate() (tls.Certificate, error) {
 
 // GitlabShell contains the settings required for executing `gitlab-shell`
 type GitlabShell struct {
-	Dir string `toml:"dir" json:"dir"`
+	Dir string `json:"dir" toml:"dir"`
 }
 
 // Gitlab contains settings required to connect to the Gitlab api
@@ -128,7 +129,7 @@ type Gitlab struct {
 
 // Hooks contains the settings required for hooks
 type Hooks struct {
-	CustomHooksDir string `toml:"custom_hooks_dir" json:"custom_hooks_dir"`
+	CustomHooksDir string `json:"custom_hooks_dir" toml:"custom_hooks_dir"`
 }
 
 // nolint: revive,stylecheck // This is unintentionally missing documentation.
@@ -237,7 +238,7 @@ func Load(file io.Reader) (Cfg, error) {
 	}
 
 	if err := toml.NewDecoder(file).Decode(&cfg); err != nil {
-		return Cfg{}, fmt.Errorf("load toml: %v", err)
+		return Cfg{}, fmt.Errorf("load toml: %w", err)
 	}
 
 	if err := cfg.setDefaults(); err != nil {

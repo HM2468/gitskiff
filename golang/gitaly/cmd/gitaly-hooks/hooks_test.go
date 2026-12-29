@@ -207,7 +207,7 @@ func testHooksPrePostReceive(t *testing.T, cfg config.Cfg, repo *gitalypb.Reposi
 			require.NoError(t, os.Symlink(cfg.BinaryPath("gitaly-hooks"), hookPath))
 
 			var stderr, stdout bytes.Buffer
-			stdin := bytes.NewBuffer([]byte(changes))
+			stdin := bytes.NewBufferString(changes)
 			require.NoError(t, err)
 			cmd := exec.Command(hookPath)
 			cmd.Args = []string{hookName}
@@ -459,7 +459,7 @@ func TestHooksPostReceiveFailed(t *testing.T) {
 			cmd.Env = env
 			cmd.Stdout = &stdout
 			cmd.Stderr = &stderr
-			cmd.Stdin = bytes.NewBuffer([]byte(changes))
+			cmd.Stdin = bytes.NewBufferString(changes)
 			cmd.Dir = repoPath
 
 			tc.verify(t, cmd, &stdout, &stderr)
@@ -627,7 +627,7 @@ func TestGitalyHooksPackObjects(t *testing.T) {
 			args = append(args, repoPath, tempDir)
 
 			gittest.ExecOpts(t, cfg, gittest.ExecConfig{
-				Env: (envForHooks(t, ctx, cfg, repo, glHookValues{}, proxyValues{})),
+				Env: envForHooks(t, ctx, cfg, repo, glHookValues{}, proxyValues{}),
 			}, args...)
 		})
 	}

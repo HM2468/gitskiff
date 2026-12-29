@@ -127,7 +127,6 @@ func TestNeedsRepacking(t *testing.T) {
 			expectedNeeded: false,
 		},
 	} {
-		tc := tc
 		t.Run(tc.desc, func(t *testing.T) {
 			t.Parallel()
 

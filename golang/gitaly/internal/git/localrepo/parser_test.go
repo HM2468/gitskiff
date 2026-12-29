@@ -1,6 +1,7 @@
 package localrepo
 
 import (
+	"errors"
 	"io"
 	"os"
 	"testing"
@@ -89,7 +90,7 @@ func TestParser(t *testing.T) {
 			parser := NewParser(file, gittest.DefaultObjectHash)
 			for {
 				entry, err := parser.NextEntry()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 

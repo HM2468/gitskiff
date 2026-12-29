@@ -491,7 +491,6 @@ func TestUpdateRemoteMirror(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			ctx := testhelper.Context(t)
 			cfg := testcfg.Build(t)
 
@@ -697,7 +696,7 @@ func TestSuccessfulUpdateRemoteMirrorRequest(t *testing.T) {
 
 	response, err := stream.CloseAndRecv()
 	require.NoError(t, err)
-	require.Empty(t, response.DivergentRefs)
+	require.Empty(t, response.GetDivergentRefs())
 
 	// Ensure the local repository still has no reference to the mirror-only commit
 	localRefs := string(gittest.Exec(t, cfg, "-C", testRepoPath, "for-each-ref"))
@@ -772,7 +771,7 @@ func TestSuccessfulUpdateRemoteMirrorRequestWithWildcards(t *testing.T) {
 
 	response, err := stream.CloseAndRecv()
 	require.NoError(t, err)
-	require.Empty(t, response.DivergentRefs)
+	require.Empty(t, response.GetDivergentRefs())
 
 	mirrorRefs := string(gittest.Exec(t, cfg, "-C", mirrorPath, "for-each-ref"))
 	require.Contains(t, mirrorRefs, "60ecb67744cb56576c30214ff52294f8ce2def98 commit\trefs/heads/11-0-stable")
@@ -860,7 +859,7 @@ func TestSuccessfulUpdateRemoteMirrorRequestWithKeepDivergentRefs(t *testing.T) 
 
 	response, err := stream.CloseAndRecv()
 	require.NoError(t, err)
-	require.ElementsMatch(t, response.DivergentRefs, [][]byte{[]byte(string(git.DefaultRef))})
+	require.ElementsMatch(t, response.GetDivergentRefs(), [][]byte{[]byte(string(git.DefaultRef))})
 
 	mirrorRefs := string(gittest.Exec(t, cfg, "-C", mirrorPath, "for-each-ref"))
 

@@ -18,9 +18,7 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-var (
-	shortStatRegex = regexp.MustCompile(`\A \d+ files? changed, ((?P<insertions>\d+) insertions?\(\+\))?(, )?((?P<deletions>\d+) deletions?\(\-\))?`)
-)
+var shortStatRegex = regexp.MustCompile(`\A \d+ files? changed, ((?P<insertions>\d+) insertions?\(\+\))?(, )?((?P<deletions>\d+) deletions?\(\-\))?`)
 
 func (s *server) CommitsStats(stream gitalypb.CommitService_CommitsStatsServer) error {
 	firstRequest, err := stream.Recv()
@@ -42,7 +40,7 @@ func (s *server) CommitsStats(stream gitalypb.CommitService_CommitsStatsServer) 
 func (s *server) commitsStats(stream gitalypb.CommitService_CommitsStatsServer, firstRequest *gitalypb.CommitsStatsRequest) error {
 	stdinReader, stdinWriter := io.Pipe()
 
-	cmd, err := s.gitCmdFactory.New(stream.Context(), firstRequest.Repository, gitcmd.Command{
+	cmd, err := s.gitCmdFactory.New(stream.Context(), firstRequest.GetRepository(), gitcmd.Command{
 		Name: "diff-tree",
 		Flags: []gitcmd.Option{
 			gitcmd.Flag{Name: "--stdin"},
@@ -97,7 +95,7 @@ func streamToStdin(stream gitalypb.CommitService_CommitsStatsServer, firstReques
 
 	for {
 		req, err := stream.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		if err != nil {
@@ -116,7 +114,7 @@ func parseShortStats(reader *bufio.Reader, chunker *chunk.Chunker) error {
 	for {
 		stats, err := nextShortStats(reader)
 		if err != nil {
-			if err == io.EOF {
+			if errors.Is(err, io.EOF) {
 				break
 			}
 
@@ -124,7 +122,7 @@ func parseShortStats(reader *bufio.Reader, chunker *chunk.Chunker) error {
 		}
 
 		if err := chunker.Send(stats); err != nil {
-			return fmt.Errorf("CommitsStats: err sending to chunker: %v", err)
+			return fmt.Errorf("CommitsStats: err sending to chunker: %w", err)
 		}
 	}
 
@@ -169,9 +167,9 @@ func nextShortStats(reader *bufio.Reader) (*gitalypb.CommitStats, error) {
 			return nil, err
 		}
 
-		if "insertions" == name {
+		if name == "insertions" {
 			stats.Additions = int32(n64)
-		} else if "deletions" == name {
+		} else if name == "deletions" {
 			stats.Deletions = int32(n64)
 		}
 	}
@@ -180,7 +178,7 @@ func nextShortStats(reader *bufio.Reader) (*gitalypb.CommitStats, error) {
 }
 
 func validateCommitsStatsRequest(in *gitalypb.CommitsStatsRequest) error {
-	if in.Repository == nil {
+	if in.GetRepository() == nil {
 		return errors.New("empty Repository")
 	}
 	return nil

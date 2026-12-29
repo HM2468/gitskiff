@@ -33,7 +33,7 @@ func TestRemoveRepository(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	require.NoFileExists(t, filepath.Join(cfg.Storages[0].Path, repo.RelativePath))
+	require.NoFileExists(t, filepath.Join(cfg.Storages[0].Path, repo.GetRelativePath()))
 }
 
 func TestRemoveRepository_doesNotExist(t *testing.T) {

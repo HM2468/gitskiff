@@ -93,7 +93,7 @@ func handleSmudge(ctx context.Context, to io.Writer, from io.Reader, config conf
 
 	response, err := client.Get(ctx, u.String())
 	if err != nil {
-		return io.NopCloser(contents), fmt.Errorf("error loading LFS object: %v", err)
+		return io.NopCloser(contents), fmt.Errorf("error loading LFS object: %w", err)
 	}
 
 	if response.StatusCode == 200 {
@@ -122,7 +122,7 @@ func loadConfig(cfgProvider configProvider) (config.Gitlab, config.TLS, string, 
 	}
 
 	if err := json.Unmarshal([]byte(u), &cfg); err != nil {
-		return cfg, tlsCfg, glRepository, fmt.Errorf("unable to unmarshal GL_INTERNAL_CONFIG: %v", err)
+		return cfg, tlsCfg, glRepository, fmt.Errorf("unable to unmarshal GL_INTERNAL_CONFIG: %w", err)
 	}
 
 	u = cfgProvider.Get("GITALY_TLS")

@@ -36,7 +36,7 @@ func (s *server) findRemoteRootRefCmd(ctx context.Context, request *gitalypb.Fin
 	}
 	if host := request.GetHttpHost(); host != "" {
 		config = append(config, gitcmd.ConfigPair{
-			Key:   fmt.Sprintf("http.%s.extraHeader", request.RemoteUrl),
+			Key:   fmt.Sprintf("http.%s.extraHeader", request.GetRemoteUrl()),
 			Value: "Host: " + host,
 		})
 	}
@@ -49,7 +49,7 @@ func (s *server) findRemoteRootRefCmd(ctx context.Context, request *gitalypb.Fin
 			Action: "show",
 			Args:   []string{"inmemory"},
 		},
-		gitcmd.WithRefTxHook(request.Repository),
+		gitcmd.WithRefTxHook(request.GetRepository()),
 		gitcmd.WithConfigEnv(config...),
 		gitcmd.WithSetupStdout(),
 	)

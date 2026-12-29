@@ -408,7 +408,6 @@ func TestManager_Restore_latest(t *testing.T) {
 		},
 	} {
 		t.Run(managerTC.desc, func(t *testing.T) {
-
 			ctx := testhelper.Context(t)
 
 			cc, err := client.Dial(ctx, cfg.SocketPath)
@@ -782,7 +781,6 @@ func TestManager_Restore_specific(t *testing.T) {
 		},
 	} {
 		t.Run(managerTC.desc, func(t *testing.T) {
-
 			ctx := testhelper.Context(t)
 
 			cc, err := client.Dial(ctx, cfg.SocketPath)

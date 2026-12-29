@@ -1,6 +1,7 @@
 package ref
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"testing"
@@ -119,7 +120,7 @@ func readFindAllRemoteBranchesResponsesFromClient(t *testing.T, c gitalypb.RefSe
 
 	for {
 		r, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)

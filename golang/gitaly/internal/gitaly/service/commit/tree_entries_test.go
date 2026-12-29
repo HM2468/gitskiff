@@ -75,7 +75,7 @@ func TestGetTreeEntries_curlyBraces(t *testing.T) {
 
 			fetchedEntries, _ := getTreeEntriesFromTreeEntryClient(t, c, nil)
 			require.Equal(t, 1, len(fetchedEntries))
-			require.Equal(t, testCase.filename, fetchedEntries[0].FlatPath)
+			require.Equal(t, testCase.filename, fetchedEntries[0].GetFlatPath())
 		})
 	}
 }
@@ -511,7 +511,7 @@ func TestGetTreeEntries_successful(t *testing.T) {
 
 			if testCase.pageLimit > 0 && len(testCase.entries) < len(rootEntries) {
 				require.NotNil(t, cursor)
-				require.Equal(t, testCase.cursor, cursor.NextCursor)
+				require.Equal(t, testCase.cursor, cursor.GetNextCursor())
 			}
 		})
 	}
@@ -565,9 +565,9 @@ func TestGetTreeEntries_pageTokenPinsTree(t *testing.T) {
 	initialPageToken := firstResp.GetPaginationCursor().GetNextCursor()
 
 	// Verify the first two entries.
-	require.Len(t, firstResp.Entries, 2)
-	require.Equal(t, []byte("dir1"), firstResp.Entries[0].Path)
-	require.Equal(t, []byte("dir1/file2"), firstResp.Entries[1].Path)
+	require.Len(t, firstResp.GetEntries(), 2)
+	require.Equal(t, []byte("dir1"), firstResp.GetEntries()[0].GetPath())
+	require.Equal(t, []byte("dir1/file2"), firstResp.GetEntries()[1].GetPath())
 
 	// Write a new commit that completely changes the tree and moves "main".
 	gittest.WriteCommit(t, cfg, repoPath,
@@ -833,7 +833,7 @@ func BenchmarkGetTreeEntries(b *testing.B) {
 						require.NoError(b, err)
 					}
 
-					entriesReceived += len(response.Entries)
+					entriesReceived += len(response.GetEntries())
 				}
 				require.Equal(b, tc.expectedEntries, entriesReceived)
 			}
@@ -852,17 +852,17 @@ func getTreeEntriesFromTreeEntryClient(t *testing.T, client gitalypb.CommitServi
 		resp, err := client.Recv()
 
 		if expectedError == nil {
-			if err == io.EOF {
+			if errors.Is(err, io.EOF) {
 				break
 			}
 			require.NoError(t, err)
-			entries = append(entries, resp.Entries...)
+			entries = append(entries, resp.GetEntries()...)
 
 			if !firstEntryReceived {
-				cursor = resp.PaginationCursor
+				cursor = resp.GetPaginationCursor()
 				firstEntryReceived = true
 			} else {
-				require.Equal(t, nil, resp.PaginationCursor)
+				require.Equal(t, nil, resp.GetPaginationCursor())
 			}
 		} else {
 			testhelper.RequireGrpcError(t, expectedError, err)

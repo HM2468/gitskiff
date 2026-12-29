@@ -20,14 +20,12 @@ import (
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
-var (
-	archiveCacheEnabled = promauto.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Name: "gitaly_archive_cache_enabled",
-			Help: "If set to 1, indicates that the cache for GetArchive has been enabled in this process",
-		},
-		[]string{"dir", "max_age"},
-	)
+var archiveCacheEnabled = promauto.NewGaugeVec(
+	prometheus.GaugeOpts{
+		Name: "gitaly_archive_cache_enabled",
+		Help: "If set to 1, indicates that the cache for GetArchive has been enabled in this process",
+	},
+	[]string{"dir", "max_age"},
 )
 
 type server struct {

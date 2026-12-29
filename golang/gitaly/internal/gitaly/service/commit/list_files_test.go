@@ -1,6 +1,7 @@
 package commit
 
 import (
+	"errors"
 	"io"
 	"testing"
 
@@ -109,7 +110,7 @@ func TestListFiles_success(t *testing.T) {
 			var files [][]byte
 			for {
 				resp, err := c.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 				require.NoError(t, err)
@@ -243,7 +244,7 @@ func drainListFilesResponse(c gitalypb.CommitService_ListFilesClient) error {
 	for err == nil {
 		_, err = c.Recv()
 	}
-	if err == io.EOF {
+	if errors.Is(err, io.EOF) {
 		return nil
 	}
 	return err

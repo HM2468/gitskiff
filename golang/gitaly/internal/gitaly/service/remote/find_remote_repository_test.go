@@ -34,7 +34,7 @@ func TestFindRemoteRepository(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	require.True(t, resp.Exists)
+	require.True(t, resp.GetExists())
 }
 
 func TestFailedFindRemoteRepository(t *testing.T) {

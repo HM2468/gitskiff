@@ -37,7 +37,6 @@ func testGarbageCollectCommitGraph(t *testing.T, ctx context.Context) {
 
 	_, repo, repoPath, client := setupRepositoryService(ctx, t)
 
-	//nolint:staticcheck
 	c, err := client.GarbageCollect(ctx, &gitalypb.GarbageCollectRequest{Repository: repo})
 	assert.NoError(t, err)
 	assert.NotNil(t, c)
@@ -77,7 +76,7 @@ func testGarbageCollectSuccess(t *testing.T, ctx context.Context) {
 			// precision on `mtime`.
 			// Stamp taken from https://golang.org/pkg/time/#pkg-constants
 			testhelper.MustRunCommand(t, nil, "touch", "-t", testTimeString, packPath)
-			//nolint:staticcheck
+
 			c, err := client.GarbageCollect(ctx, test.req)
 			assert.NoError(t, err)
 			assert.NotNil(t, c)
@@ -132,7 +131,7 @@ func testGarbageCollectWithPrune(t *testing.T, ctx context.Context) {
 	require.NoError(t, os.Chtimes(oldReferencedObjFile, farAgo, farAgo))
 
 	// Prune option has no effect when disabled
-	//nolint:staticcheck
+
 	c, err := client.GarbageCollect(ctx, &gitalypb.GarbageCollectRequest{Repository: repo, PruneExpire: ""})
 	require.NoError(t, err)
 	require.NotNil(t, c)
@@ -141,7 +140,7 @@ func testGarbageCollectWithPrune(t *testing.T, ctx context.Context) {
 	gittest.RequireObjectExists(t, cfg, repoPath, oldDanglingObjID)
 
 	// Prune option has effect when enabled
-	//nolint:staticcheck
+
 	c, err = client.GarbageCollect(ctx, &gitalypb.GarbageCollectRequest{Repository: repo, PruneExpire: "30.minutes.ago"})
 	require.NoError(t, err)
 	require.NotNil(t, c)
@@ -165,7 +164,6 @@ func testGarbageCollectLogStatistics(t *testing.T, ctx context.Context) {
 	hook := testhelper.AddLoggerHook(logger)
 	_, repo, _, client := setupRepositoryService(ctx, t, testserver.WithLogger(logger))
 
-	//nolint:staticcheck
 	_, err := client.GarbageCollect(ctx, &gitalypb.GarbageCollectRequest{Repository: repo})
 	require.NoError(t, err)
 
@@ -201,7 +199,6 @@ func testGarbageCollectDeletesRefsLocks(t *testing.T, ctx context.Context) {
 	deleteLockPath := filepath.Join(refsPath, "heads", "deletethis.lock")
 	mustCreateFileWithTimes(t, deleteLockPath, oldTime)
 
-	//nolint:staticcheck
 	c, err := client.GarbageCollect(ctx, req)
 	testhelper.RequireGrpcCode(t, err, codes.Internal)
 	require.Contains(t, err.Error(), "GarbageCollect: cmd wait")
@@ -265,7 +262,6 @@ func testGarbageCollectDeletesPackedRefsLock(t *testing.T, ctx context.Context) 
 				mustCreateFileWithTimes(t, lockPath, *tc.lockTime)
 			}
 
-			//nolint:staticcheck
 			c, err := client.GarbageCollect(ctx, req)
 
 			// Sanity checks
@@ -314,13 +310,13 @@ func testGarbageCollectDeletesFileLocks(t *testing.T, ctx context.Context) {
 	} {
 		lockPath := filepath.Join(repoPath, tc.lockfile)
 		// No file on the lock path
-		//nolint:staticcheck
+
 		_, err := client.GarbageCollect(ctx, req)
 		assert.NoError(t, err)
 
 		// Fresh lock should remain
 		mustCreateFileWithTimes(t, lockPath, freshTime)
-		//nolint:staticcheck
+
 		_, err = client.GarbageCollect(ctx, req)
 
 		if tc.expectedErrContains == "" {
@@ -333,7 +329,7 @@ func testGarbageCollectDeletesFileLocks(t *testing.T, ctx context.Context) {
 
 		// Old lock should be removed
 		mustCreateFileWithTimes(t, lockPath, oldTime)
-		//nolint:staticcheck
+
 		_, err = client.GarbageCollect(ctx, req)
 		assert.NoError(t, err)
 		require.NoFileExists(t, lockPath)
@@ -380,7 +376,6 @@ func testGarbageCollectDeletesPackedRefsNew(t *testing.T, ctx context.Context) {
 				mustCreateFileWithTimes(t, packedRefsNewPath, *tc.lockTime)
 			}
 
-			//nolint:staticcheck
 			c, err := client.GarbageCollect(ctx, req)
 
 			if tc.shouldExist {
@@ -420,7 +415,7 @@ func testGarbageCollectFailure(t *testing.T, ctx context.Context) {
 			err:  structerr.NewInvalidArgument("%w", storage.ErrRepositoryPathNotSet),
 		},
 		{
-			repo: &gitalypb.Repository{StorageName: repo.StorageName, RelativePath: "bar"},
+			repo: &gitalypb.Repository{StorageName: repo.GetStorageName(), RelativePath: "bar"},
 			err: structerr.NewNotFound(
 				"%s", storage.ErrRepositoryNotFound.Error(),
 			),
@@ -429,7 +424,6 @@ func testGarbageCollectFailure(t *testing.T, ctx context.Context) {
 
 	for _, tc := range tests {
 		t.Run(fmt.Sprintf("%v", tc.repo), func(t *testing.T) {
-			//nolint:staticcheck
 			_, err := client.GarbageCollect(ctx, &gitalypb.GarbageCollectRequest{Repository: tc.repo})
 			testhelper.RequireGrpcError(t, err, tc.err)
 		})
@@ -504,7 +498,7 @@ func testCleanupInvalidKeepAroundRefs(t *testing.T, ctx context.Context) {
 
 			// Perform the request
 			req := &gitalypb.GarbageCollectRequest{Repository: repo}
-			//nolint:staticcheck
+
 			_, err := client.GarbageCollect(ctx, req)
 			require.NoError(t, err)
 
@@ -544,7 +538,6 @@ func testGarbageCollectDeltaIslands(t *testing.T, ctx context.Context) {
 	cfg, repo, repoPath, client := setupRepositoryService(ctx, t)
 
 	gittest.TestDeltaIslands(t, cfg, repoPath, func() error {
-		//nolint:staticcheck
 		_, err := client.GarbageCollect(ctx, &gitalypb.GarbageCollectRequest{Repository: repo})
 		return err
 	})
@@ -581,7 +574,7 @@ func TestGarbageCollectCommitGraphsWithPrunedObjects(t *testing.T) {
 
 	// Given that GarbageCollect is an RPC that prunes objects it should know to fix up
 	// commit graphs...
-	//nolint:staticcheck
+
 	_, err = client.GarbageCollect(ctx, &gitalypb.GarbageCollectRequest{Repository: repo})
 	require.NoError(t, err)
 

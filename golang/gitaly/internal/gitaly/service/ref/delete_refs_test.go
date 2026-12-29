@@ -137,7 +137,7 @@ func TestDeleteRefs_transaction(t *testing.T) {
 
 			response, err := client.DeleteRefs(ctx, tc.request)
 			require.NoError(t, err)
-			require.Empty(t, response.GitError)
+			require.Empty(t, response.GetGitError())
 
 			require.Equal(t, tc.expectedVotes, len(txManager.Votes()))
 		})

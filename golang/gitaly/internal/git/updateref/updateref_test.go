@@ -48,7 +48,7 @@ func TestCreate(t *testing.T) {
 	require.NoError(t, err)
 
 	ref := git.ReferenceName("refs/heads/_create")
-	sha := git.ObjectID(headCommit.Id)
+	sha := git.ObjectID(headCommit.GetId())
 
 	require.NoError(t, updater.Start())
 	require.NoError(t, updater.Create(ref, sha))
@@ -57,7 +57,7 @@ func TestCreate(t *testing.T) {
 	// check the ref was created
 	commit, logErr := repo.ReadCommit(ctx, ref.Revision())
 	require.NoError(t, logErr)
-	require.Equal(t, git.ObjectID(commit.Id), sha, "reference was created with the wrong SHA")
+	require.Equal(t, git.ObjectID(commit.GetId()), sha, "reference was created with the wrong SHA")
 }
 
 func TestUpdate(t *testing.T) {
@@ -70,12 +70,12 @@ func TestUpdate(t *testing.T) {
 	require.NoError(t, err)
 
 	ref := git.ReferenceName("refs/heads/feature")
-	sha := git.ObjectID(headCommit.Id)
+	sha := git.ObjectID(headCommit.GetId())
 
 	// Sanity check: ensure the ref exists before we start
 	commit, logErr := repo.ReadCommit(ctx, ref.Revision())
 	require.NoError(t, logErr)
-	require.NotEqual(t, commit.Id, sha, "%s points to HEAD: %s in the test repository", ref.String(), sha)
+	require.NotEqual(t, commit.GetId(), sha, "%s points to HEAD: %s in the test repository", ref.String(), sha)
 
 	require.NoError(t, updater.Start())
 	require.NoError(t, updater.Update(ref, sha, ""))
@@ -85,23 +85,23 @@ func TestUpdate(t *testing.T) {
 	// check the ref was updated
 	commit, logErr = repo.ReadCommit(ctx, ref.Revision())
 	require.NoError(t, logErr)
-	require.Equal(t, git.ObjectID(commit.Id), sha, "reference was not updated")
+	require.Equal(t, git.ObjectID(commit.GetId()), sha, "reference was not updated")
 
 	secondUpdater, err := New(ctx, repo)
 	require.NoError(t, err)
 	// since ref has been updated to HEAD, we know that it does not point to HEAD^. So, HEAD^ is an invalid "old value" for updating ref
 	parentCommit, err := repo.ReadCommit(ctx, "HEAD^")
 	require.NoError(t, err)
-	expectedErr := MismatchingStateError{ReferenceName: ref.String(), ExpectedObjectID: parentCommit.Id, ActualObjectID: commit.Id}
+	expectedErr := MismatchingStateError{ReferenceName: ref.String(), ExpectedObjectID: parentCommit.GetId(), ActualObjectID: commit.GetId()}
 	defer func() { require.Equal(t, expectedErr, secondUpdater.Close()) }()
 	require.NoError(t, secondUpdater.Start())
-	require.NoError(t, secondUpdater.Update(ref, git.ObjectID(parentCommit.Id), git.ObjectID(parentCommit.Id)))
+	require.NoError(t, secondUpdater.Update(ref, git.ObjectID(parentCommit.GetId()), git.ObjectID(parentCommit.GetId())))
 	require.Equal(t, expectedErr, secondUpdater.Commit())
 
 	// check the ref was not updated
 	commit, logErr = repo.ReadCommit(ctx, ref.Revision())
 	require.NoError(t, logErr)
-	require.NotEqual(t, commit.Id, parentCommit.Id, "reference was updated when it shouldn't have been")
+	require.NotEqual(t, commit.GetId(), parentCommit.GetId(), "reference was updated when it shouldn't have been")
 }
 
 func TestDelete(t *testing.T) {
@@ -132,10 +132,10 @@ func TestUpdater_prepareLocksTransaction(t *testing.T) {
 	require.NoError(t, logErr)
 
 	require.NoError(t, updater.Start())
-	require.NoError(t, updater.Update("refs/heads/feature", git.ObjectID(commit.Id), ""))
+	require.NoError(t, updater.Update("refs/heads/feature", git.ObjectID(commit.GetId()), ""))
 	require.NoError(t, updater.Prepare())
 
-	require.Equal(t, invalidStateTransitionError{expected: stateStarted, actual: statePrepared}, updater.Update("refs/heads/feature", git.ObjectID(commit.Id), ""))
+	require.Equal(t, invalidStateTransitionError{expected: stateStarted, actual: statePrepared}, updater.Update("refs/heads/feature", git.ObjectID(commit.GetId()), ""))
 	require.Equal(t, invalidStateTransitionError{expected: stateStarted, actual: statePrepared}, updater.Commit())
 }
 
@@ -154,14 +154,14 @@ func TestUpdater_concurrentLocking(t *testing.T) {
 	require.NoError(t, err)
 	defer testhelper.MustClose(t, firstUpdater)
 	require.NoError(t, firstUpdater.Start())
-	require.NoError(t, firstUpdater.Update(ref, git.ObjectID(commit.Id), ""))
+	require.NoError(t, firstUpdater.Update(ref, git.ObjectID(commit.GetId()), ""))
 	require.NoError(t, firstUpdater.Prepare())
 
 	secondUpdater, err := New(ctx, repo)
 	require.NoError(t, err)
 	defer func() { require.Equal(t, AlreadyLockedError{ReferenceName: ref.String()}, secondUpdater.Close()) }()
 	require.NoError(t, secondUpdater.Start())
-	require.NoError(t, secondUpdater.Update(ref, git.ObjectID(commit.Id), ""))
+	require.NoError(t, secondUpdater.Update(ref, git.ObjectID(commit.GetId()), ""))
 
 	err = secondUpdater.Prepare()
 	require.Equal(t, AlreadyLockedError{ReferenceName: ref.String()}, err)
@@ -181,7 +181,7 @@ func TestBulkOperation(t *testing.T) {
 	require.NoError(t, updater.Start())
 	for i := 0; i < 1000; i++ {
 		ref := fmt.Sprintf("refs/head/_test_%d", i)
-		require.NoError(t, updater.Create(git.ReferenceName(ref), git.ObjectID(headCommit.Id)), "Failed to create ref %d", i)
+		require.NoError(t, updater.Create(git.ReferenceName(ref), git.ObjectID(headCommit.GetId())), "Failed to create ref %d", i)
 	}
 
 	require.NoError(t, updater.Commit())
@@ -208,7 +208,7 @@ func TestContextCancelAbortsRefChanges(t *testing.T) {
 	ref := git.ReferenceName("refs/heads/_shouldnotexist")
 
 	require.NoError(t, updater.Start())
-	require.NoError(t, updater.Create(ref, git.ObjectID(headCommit.Id)))
+	require.NoError(t, updater.Create(ref, git.ObjectID(headCommit.GetId())))
 
 	// Force the update-ref process to terminate early
 	childCancel()
@@ -261,7 +261,7 @@ func TestUpdater_closingStdinAbortsChanges(t *testing.T) {
 	ref := git.ReferenceName("refs/heads/shouldnotexist")
 
 	require.NoError(t, updater.Start())
-	require.NoError(t, updater.Create(ref, git.ObjectID(headCommit.Id)))
+	require.NoError(t, updater.Create(ref, git.ObjectID(headCommit.GetId())))
 
 	// Note that we call `Wait()` on the command, not on the updater. This
 	// circumvents our usual semantics of sending "commit" and thus

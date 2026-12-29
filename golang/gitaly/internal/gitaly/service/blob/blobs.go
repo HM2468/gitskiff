@@ -24,7 +24,7 @@ func verifyListBlobsRequest(req *gitalypb.ListBlobsRequest) error {
 	if len(req.GetRevisions()) == 0 {
 		return errors.New("missing revisions")
 	}
-	for _, revision := range req.Revisions {
+	for _, revision := range req.GetRevisions() {
 		if strings.HasPrefix(revision, "-") && revision != "--all" && revision != "--not" {
 			return fmt.Errorf("invalid revision: %q", revision)
 		}

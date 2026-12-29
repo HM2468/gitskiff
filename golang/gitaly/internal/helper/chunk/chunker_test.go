@@ -1,6 +1,7 @@
 package chunk
 
 import (
+	"errors"
 	"io"
 	"net"
 	"testing"
@@ -25,7 +26,7 @@ type testSender struct {
 
 func (ts *testSender) Reset() { ts.output = nil }
 func (ts *testSender) Append(m proto.Message) {
-	ts.output = append(ts.output, m.(*wrapperspb.BytesValue).Value)
+	ts.output = append(ts.output, m.(*wrapperspb.BytesValue).GetValue())
 }
 
 func (ts *testSender) Send() error {
@@ -48,7 +49,7 @@ func TestChunker(t *testing.T) {
 
 	for {
 		resp, err := stream.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.Less(t, proto.Size(resp), maxMessageSize)

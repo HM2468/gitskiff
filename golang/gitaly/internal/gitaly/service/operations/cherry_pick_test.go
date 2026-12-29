@@ -232,7 +232,6 @@ func testUserCherryPick(t *testing.T, ctx context.Context) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
 			mainCommitID := gittest.WriteCommit(t, cfg, repoPath,
 				gittest.WithBranch(git.DefaultBranch),
@@ -349,6 +348,7 @@ func testServerUserCherryPickSuccessfulGitHooks(t *testing.T, ctx context.Contex
 		require.Contains(t, output, "GL_USERNAME="+gittest.TestUser.GetGlUsername())
 	}
 }
+
 func TestServer_UserCherryPick_commits(t *testing.T) {
 	t.Parallel()
 

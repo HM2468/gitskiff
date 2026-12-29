@@ -52,8 +52,8 @@ func testSuccessfulRepositorySizeRequest(t *testing.T, ctx context.Context) {
 	require.NoError(t, err)
 
 	require.True(t,
-		response.Size > testRepoMinSizeKB,
-		"repository size %d should be at least %d", response.Size, testRepoMinSizeKB,
+		response.GetSize() > testRepoMinSizeKB,
+		"repository size %d should be at least %d", response.GetSize(), testRepoMinSizeKB,
 	)
 }
 

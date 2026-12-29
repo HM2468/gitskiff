@@ -35,14 +35,14 @@ func TestFetchInternalSuccess(t *testing.T) {
 	resp, err := client.FetchInternal(ctx, req)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
-	require.Equal(t, resp.RefsChanged, true)
+	require.Equal(t, resp.GetRefsChanged(), true)
 
 	// Ensure that it returns true if we're asked not to check
 	req.CheckRefsChanged = false
 	resp, err = client.FetchInternal(ctx, req)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
-	require.Equal(t, resp.RefsChanged, true)
+	require.Equal(t, resp.GetRefsChanged(), true)
 }
 
 func TestFetchInternal_withDefaultRefmaps(t *testing.T) {
@@ -368,7 +368,7 @@ func TestFetchInternalFailure(t *testing.T) {
 			req: &gitalypb.FetchInternalRequest{
 				Repository: repo,
 				SourceRepository: &gitalypb.Repository{
-					StorageName:  sourceRepoProto.StorageName,
+					StorageName:  sourceRepoProto.GetStorageName(),
 					RelativePath: "foobar.git",
 				},
 				MirrorRefmaps: []string{"all_refs"},

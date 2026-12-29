@@ -62,7 +62,7 @@ func TestLogObjectInfo(t *testing.T) {
 		testCtx := ctxlogrus.ToContext(ctx, logger.WithField("test", "logging"))
 
 		LogObjectsInfo(testCtx, localrepo.NewTestRepo(t, cfg, &gitalypb.Repository{
-			StorageName:  repo1.StorageName,
+			StorageName:  repo1.GetStorageName(),
 			RelativePath: filepath.Join(strings.TrimPrefix(tmpDir, storagePath), ".git"),
 		}))
 

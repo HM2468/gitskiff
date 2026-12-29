@@ -73,7 +73,7 @@ func TestRemoveEmptyDir(t *testing.T) {
 
 	dir := testhelper.TempDir(t)
 	file := filepath.Join(dir, "test")
-	ioutil.WriteFile(file, []byte("hello"), 0644)
+	ioutil.WriteFile(file, []byte("hello"), 0o644)
 	assert.False(t, RemoveEmptyDir(dir))
 	assert.False(t, RemoveEmptyDir(file))
 }

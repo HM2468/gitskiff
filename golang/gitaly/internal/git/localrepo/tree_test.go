@@ -249,7 +249,6 @@ func TestReadTree(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			tree, err := repo.ReadTree(ctx, tc.treeish, tc.options...)
 			if tc.expectedErr != nil {
 				require.ErrorIs(t, err, tc.expectedErr)
@@ -408,7 +407,6 @@ func TestWriteTreeRecursively(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			ctx := testhelper.Context(t)
 			repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg, gittest.CreateRepositoryConfig{
 				SkipCreationViaService: true,
@@ -583,7 +581,6 @@ func TestReadTree_WithRecursive(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			repoProto, repoPath := gittest.CreateRepository(
 				t,
 				ctx,

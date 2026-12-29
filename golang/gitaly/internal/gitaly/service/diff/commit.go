@@ -12,18 +12,18 @@ import (
 
 func (s *server) CommitDiff(in *gitalypb.CommitDiffRequest, stream gitalypb.DiffService_CommitDiffServer) error {
 	s.logger.WithFields(log.Fields{
-		"LeftCommitId":           in.LeftCommitId,
-		"RightCommitId":          in.RightCommitId,
-		"IgnoreWhitespaceChange": in.IgnoreWhitespaceChange,
-		"Paths":                  logPaths(in.Paths),
+		"LeftCommitId":           in.GetLeftCommitId(),
+		"RightCommitId":          in.GetRightCommitId(),
+		"IgnoreWhitespaceChange": in.GetIgnoreWhitespaceChange(),
+		"Paths":                  logPaths(in.GetPaths()),
 	}).DebugContext(stream.Context(), "CommitDiff")
 
 	if err := validateRequest(stream.Context(), s.locator, in); err != nil {
 		return structerr.NewInvalidArgument("%w", err)
 	}
 
-	leftSha := in.LeftCommitId
-	rightSha := in.RightCommitId
+	leftSha := in.GetLeftCommitId()
+	rightSha := in.GetRightCommitId()
 	ignoreWhitespaceChange := in.GetIgnoreWhitespaceChange()
 	paths := in.GetPaths()
 
@@ -54,17 +54,17 @@ func (s *server) CommitDiff(in *gitalypb.CommitDiffRequest, stream gitalypb.Diff
 	}
 
 	var limits diff.Limits
-	if in.EnforceLimits {
+	if in.GetEnforceLimits() {
 		limits.EnforceLimits = true
-		limits.MaxFiles = int(in.MaxFiles)
-		limits.MaxLines = int(in.MaxLines)
-		limits.MaxBytes = int(in.MaxBytes)
-		limits.MaxPatchBytes = int(in.MaxPatchBytes)
+		limits.MaxFiles = int(in.GetMaxFiles())
+		limits.MaxLines = int(in.GetMaxLines())
+		limits.MaxBytes = int(in.GetMaxBytes())
+		limits.MaxPatchBytes = int(in.GetMaxPatchBytes())
 	}
-	limits.CollapseDiffs = in.CollapseDiffs
-	limits.SafeMaxFiles = int(in.SafeMaxFiles)
-	limits.SafeMaxLines = int(in.SafeMaxLines)
-	limits.SafeMaxBytes = int(in.SafeMaxBytes)
+	limits.CollapseDiffs = in.GetCollapseDiffs()
+	limits.SafeMaxFiles = int(in.GetSafeMaxFiles())
+	limits.SafeMaxLines = int(in.GetSafeMaxLines())
+	limits.SafeMaxBytes = int(in.GetSafeMaxBytes())
 
 	return s.eachDiff(stream.Context(), repo, cmd, limits, func(diff *diff.Diff) error {
 		response := &gitalypb.CommitDiffResponse{
@@ -115,17 +115,17 @@ func (s *server) CommitDiff(in *gitalypb.CommitDiffRequest, stream gitalypb.Diff
 
 func (s *server) CommitDelta(in *gitalypb.CommitDeltaRequest, stream gitalypb.DiffService_CommitDeltaServer) error {
 	s.logger.WithFields(log.Fields{
-		"LeftCommitId":  in.LeftCommitId,
-		"RightCommitId": in.RightCommitId,
-		"Paths":         logPaths(in.Paths),
+		"LeftCommitId":  in.GetLeftCommitId(),
+		"RightCommitId": in.GetRightCommitId(),
+		"Paths":         logPaths(in.GetPaths()),
 	}).DebugContext(stream.Context(), "CommitDelta")
 
 	if err := validateRequest(stream.Context(), s.locator, in); err != nil {
 		return status.Errorf(codes.InvalidArgument, "CommitDelta: %v", err)
 	}
 
-	leftSha := in.LeftCommitId
-	rightSha := in.RightCommitId
+	leftSha := in.GetLeftCommitId()
+	rightSha := in.GetRightCommitId()
 	paths := in.GetPaths()
 
 	repo := s.localrepo(in.GetRepository())

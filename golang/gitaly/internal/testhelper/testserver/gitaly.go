@@ -88,7 +88,7 @@ func waitHealthy(t testing.TB, addr string, authToken string) {
 
 	resp, err := healthClient.Check(ctx, &healthpb.HealthCheckRequest{}, grpc.WaitForReady(true))
 	require.NoError(t, err)
-	require.Equal(t, healthpb.HealthCheckResponse_SERVING, resp.Status, "server not yet ready to serve")
+	require.Equal(t, healthpb.HealthCheckResponse_SERVING, resp.GetStatus(), "server not yet ready to serve")
 }
 
 func runGitaly(t testing.TB, cfg config.Cfg, registrar func(srv *grpc.Server, deps *service.Dependencies), opts ...GitalyServerOpt) (*grpc.Server, string) {

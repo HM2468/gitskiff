@@ -32,7 +32,7 @@ func TestLanguages(t *testing.T) {
 	resp, err := client.CommitLanguages(ctx, request)
 	require.NoError(t, err)
 
-	require.NotZero(t, len(resp.Languages), "number of languages in response")
+	require.NotZero(t, len(resp.GetLanguages()), "number of languages in response")
 
 	expectedLanguages := []*gitalypb.CommitLanguagesResponse_Language{
 		{Name: "Ruby", Share: 66, Color: "#701516", FileCount: 4, Bytes: 2943},
@@ -42,10 +42,10 @@ func TestLanguages(t *testing.T) {
 		{Name: "Modula-2", Share: 2, Color: "#10253f", FileCount: 1, Bytes: 95},
 	}
 
-	require.Equal(t, len(expectedLanguages), len(resp.Languages))
+	require.Equal(t, len(expectedLanguages), len(resp.GetLanguages()))
 
 	for i, el := range expectedLanguages {
-		actualLanguage := resp.Languages[i]
+		actualLanguage := resp.GetLanguages()[i]
 		requireLanguageEqual(t, el, actualLanguage)
 	}
 }
@@ -64,21 +64,21 @@ func TestFileCountIsZeroWhenFeatureIsDisabled(t *testing.T) {
 	resp, err := client.CommitLanguages(ctx, request)
 	require.NoError(t, err)
 
-	require.NotZero(t, len(resp.Languages), "number of languages in response")
+	require.NotZero(t, len(resp.GetLanguages()), "number of languages in response")
 
-	for i := range resp.Languages {
-		actualLanguage := resp.Languages[i]
-		require.Equal(t, uint32(0), actualLanguage.FileCount)
+	for i := range resp.GetLanguages() {
+		actualLanguage := resp.GetLanguages()[i]
+		require.Equal(t, uint32(0), actualLanguage.GetFileCount())
 	}
 }
 
 func requireLanguageEqual(t *testing.T, expected, actual *gitalypb.CommitLanguagesResponse_Language) {
 	t.Helper()
 
-	require.Equal(t, expected.Name, actual.Name)
-	require.Equal(t, expected.Color, actual.Color)
-	require.False(t, (expected.Share-actual.Share)*(expected.Share-actual.Share) >= 1.0, "shares do not match")
-	require.Equal(t, expected.Bytes, actual.Bytes)
+	require.Equal(t, expected.GetName(), actual.GetName())
+	require.Equal(t, expected.GetColor(), actual.GetColor())
+	require.False(t, (expected.GetShare()-actual.GetShare())*(expected.GetShare()-actual.GetShare()) >= 1.0, "shares do not match")
+	require.Equal(t, expected.GetBytes(), actual.GetBytes())
 }
 
 func TestLanguagesEmptyRevision(t *testing.T) {
@@ -93,11 +93,11 @@ func TestLanguagesEmptyRevision(t *testing.T) {
 	resp, err := client.CommitLanguages(ctx, request)
 	require.NoError(t, err)
 
-	require.NotZero(t, len(resp.Languages), "number of languages in response")
+	require.NotZero(t, len(resp.GetLanguages()), "number of languages in response")
 
 	foundRuby := false
-	for _, l := range resp.Languages {
-		if l.Name == "Ruby" {
+	for _, l := range resp.GetLanguages() {
+		if l.GetName() == "Ruby" {
 			foundRuby = true
 		}
 	}

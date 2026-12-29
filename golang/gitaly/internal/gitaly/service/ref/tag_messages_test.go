@@ -1,6 +1,7 @@
 package ref
 
 import (
+	"errors"
 	"io"
 	"strings"
 	"testing"
@@ -88,19 +89,19 @@ func TestFailedGetTagMessagesRequest(t *testing.T) {
 func readAllMessagesFromClient(t *testing.T, c gitalypb.RefService_GetTagMessagesClient) (messages []*gitalypb.GetTagMessagesResponse) {
 	for {
 		resp, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
 
-		if resp.TagId != "" {
+		if resp.GetTagId() != "" {
 			messages = append(messages, resp)
 			// first message contains a chunk of the message, so no need to append anything
 			continue
 		}
 
 		currentMessage := messages[len(messages)-1]
-		currentMessage.Message = append(currentMessage.Message, resp.Message...)
+		currentMessage.Message = append(currentMessage.Message, resp.GetMessage()...)
 	}
 
 	return

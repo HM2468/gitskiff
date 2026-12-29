@@ -72,7 +72,7 @@ func New(
 	if secure {
 		cert, err := tls.LoadX509KeyPair(cfg.TLS.CertPath, cfg.TLS.KeyPath)
 		if err != nil {
-			return nil, fmt.Errorf("error reading certificate and key paths: %v", err)
+			return nil, fmt.Errorf("error reading certificate and key paths: %w", err)
 		}
 
 		transportCredentials = expcredentials.NewTLSWithALPNDisabled(&tls.Config{

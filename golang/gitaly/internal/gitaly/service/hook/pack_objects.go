@@ -287,9 +287,9 @@ func (s *server) PackObjectsHookWithSidechannel(ctx context.Context, req *gitaly
 		return nil, structerr.NewInvalidArgument("repository is empty")
 	}
 
-	args, err := parsePackObjectsArgs(req.Args)
+	args, err := parsePackObjectsArgs(req.GetArgs())
 	if err != nil {
-		return nil, structerr.NewInvalidArgument("invalid pack-objects command: %v: %w", req.Args, err)
+		return nil, structerr.NewInvalidArgument("invalid pack-objects command: %v: %w", req.GetArgs(), err)
 	}
 
 	c, err := hook.GetSidechannel(ctx)
@@ -298,7 +298,7 @@ func (s *server) PackObjectsHookWithSidechannel(ctx context.Context, req *gitaly
 	}
 	defer c.Close()
 
-	if err := s.packObjectsHook(ctx, req.Repository, req, args, c, c); err != nil {
+	if err := s.packObjectsHook(ctx, req.GetRepository(), req, args, c, c); err != nil {
 		if errors.Is(err, syscall.EPIPE) {
 			// EPIPE is the error we get if we try to write to c after the client has
 			// closed its side of the connection. By convention, we label server side

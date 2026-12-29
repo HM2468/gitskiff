@@ -258,7 +258,7 @@ func InitRepo(t testing.TB, cfg config.Cfg, storage config.Storage, opts ...Init
 	repo := InitRepoDir(t, storage.Path, relativePath)
 	repo.StorageName = storage.Name
 	if opt.WithWorktree {
-		repo.RelativePath = filepath.Join(repo.RelativePath, ".git")
+		repo.RelativePath = filepath.Join(repo.GetRelativePath(), ".git")
 	}
 
 	t.Cleanup(func() { require.NoError(t, os.RemoveAll(repoPath)) })

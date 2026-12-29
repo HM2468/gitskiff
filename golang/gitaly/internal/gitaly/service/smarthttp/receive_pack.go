@@ -20,10 +20,10 @@ func (s *server) PostReceivePack(stream gitalypb.SmartHTTPService_PostReceivePac
 	}
 
 	s.logger.WithFields(log.Fields{
-		"GlID":             req.GlId,
-		"GlRepository":     req.GlRepository,
-		"GlUsername":       req.GlUsername,
-		"GitConfigOptions": req.GitConfigOptions,
+		"GlID":             req.GetGlId(),
+		"GlRepository":     req.GetGlRepository(),
+		"GlUsername":       req.GetGlUsername(),
+		"GitConfigOptions": req.GetGitConfigOptions(),
 	}).DebugContext(ctx, "PostReceivePack")
 
 	if err := validateReceivePackRequest(req); err != nil {
@@ -38,20 +38,20 @@ func (s *server) PostReceivePack(stream gitalypb.SmartHTTPService_PostReceivePac
 		return stream.Send(&gitalypb.PostReceivePackResponse{Data: p})
 	})
 
-	repoPath, err := s.locator.GetRepoPath(req.Repository)
+	repoPath, err := s.locator.GetRepoPath(req.GetRepository())
 	if err != nil {
 		return err
 	}
 	exEnv := []string{
 		fmt.Sprintf("GL_ID=%s", req.GetGlId()),
-		fmt.Sprintf("GL_PWN=%s", req.Repository.GetGlProjectPath()),
+		fmt.Sprintf("GL_PWN=%s", req.GetRepository().GetGlProjectPath()),
 		fmt.Sprintf("ENABLE_PUSH_CHECKS=%s", req.GetPushChecks()),
 		fmt.Sprintf("APP_EMAILS=%s", req.GetAppEmails()),
 		fmt.Sprintf("APP_SESSION=%s", req.GetAppSession()),
-		fmt.Sprintf("APP_STORAGE_NAME=%s", req.Repository.StorageName),
+		fmt.Sprintf("APP_STORAGE_NAME=%s", req.GetRepository().GetStorageName()),
 	}
 
-	config, err := gitcmd.ConvertConfigOptions(req.GitConfigOptions)
+	config, err := gitcmd.ConvertConfigOptions(req.GetGitConfigOptions())
 	if err != nil {
 		return err
 	}
@@ -81,13 +81,13 @@ func (s *server) PostReceivePack(stream gitalypb.SmartHTTPService_PostReceivePac
 }
 
 func validateReceivePackRequest(req *gitalypb.PostReceivePackRequest) error {
-	if req.GlId == "" {
+	if req.GetGlId() == "" {
 		return status.Errorf(codes.InvalidArgument, "PostReceivePack: empty GlId")
 	}
 	if req.Data != nil {
 		return status.Errorf(codes.InvalidArgument, "PostReceivePack: non-empty Data")
 	}
-	if req.Repository == nil {
+	if req.GetRepository() == nil {
 		return structerr.NewInvalidArgument("PostReceivePack: empty Repository")
 	}
 

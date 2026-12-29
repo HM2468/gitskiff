@@ -103,8 +103,8 @@ func TestSuccessfulCreateBranchRequest(t *testing.T) {
 			}
 
 			require.NoError(t, err)
-			require.Equal(t, testCase.expectedBranch, response.Branch)
-			require.Empty(t, response.PreReceiveError)
+			require.Equal(t, testCase.expectedBranch, response.GetBranch())
+			require.Empty(t, response.GetPreReceiveError())
 
 			branches := gittest.Exec(t, cfg, "-C", repoPath, "for-each-ref", "--", "refs/heads/"+branchName)
 			require.Contains(t, string(branches), "refs/heads/"+branchName)
@@ -172,7 +172,7 @@ func TestUserCreateBranchWithTransaction(t *testing.T) {
 			transactionServer.called = 0
 			response, err := client.UserCreateBranch(ctx, request)
 			require.NoError(t, err)
-			require.Empty(t, response.PreReceiveError)
+			require.Empty(t, response.GetPreReceiveError())
 			require.Equal(t, 5, transactionServer.called)
 		})
 	}
@@ -200,10 +200,10 @@ func TestSuccessfulGitHooksForUserCreateBranchRequest(t *testing.T) {
 
 			response, err := client.UserCreateBranch(ctx, request)
 			require.NoError(t, err)
-			require.Empty(t, response.PreReceiveError)
+			require.Empty(t, response.GetPreReceiveError())
 
 			output := string(testhelper.MustReadFile(t, hookOutputTempPath))
-			require.Contains(t, output, "GL_USERNAME="+gittest.TestUser.GlUsername)
+			require.Contains(t, output, "GL_USERNAME="+gittest.TestUser.GetGlUsername())
 		})
 	}
 }
@@ -302,7 +302,7 @@ func TestFailedUserCreateBranchDueToHooks(t *testing.T) {
 
 		response, err := client.UserCreateBranch(ctx, request)
 		require.Nil(t, err)
-		require.Contains(t, response.PreReceiveError, "GL_USERNAME="+gittest.TestUser.GlUsername)
+		require.Contains(t, response.GetPreReceiveError(), "GL_USERNAME="+gittest.TestUser.GetGlUsername())
 	}
 }
 
@@ -445,7 +445,7 @@ func TestSuccessfulGitHooksForUserDeleteBranchRequest(t *testing.T) {
 			require.NoError(t, err)
 
 			output := testhelper.MustReadFile(t, hookOutputTempPath)
-			require.Contains(t, string(output), "GL_USERNAME="+gittest.TestUser.GlUsername)
+			require.Contains(t, string(output), "GL_USERNAME="+gittest.TestUser.GetGlUsername())
 		})
 	}
 }
@@ -568,7 +568,7 @@ func TestFailedUserDeleteBranchDueToHooks(t *testing.T) {
 
 			response, err := client.UserDeleteBranch(ctx, request)
 			require.NoError(t, err)
-			require.Contains(t, response.PreReceiveError, "GL_ID="+gittest.TestUser.GlId)
+			require.Contains(t, response.GetPreReceiveError(), "GL_ID="+gittest.TestUser.GetGlId())
 
 			branches := gittest.Exec(t, cfg, "-C", repoPath, "for-each-ref", "--", "refs/heads/"+branchNameInput)
 			require.Contains(t, string(branches), branchNameInput, "branch name does not exist in branches list")
@@ -642,14 +642,14 @@ func TestBranchHookOutput(t *testing.T) {
 
 				createResponse, err := client.UserCreateBranch(ctx, createRequest)
 				require.NoError(t, err)
-				require.Equal(t, expectedError, createResponse.PreReceiveError)
+				require.Equal(t, expectedError, createResponse.GetPreReceiveError())
 
 				gittest.Exec(t, cfg, "-C", repoPath, "branch", branchNameInput)
 				defer gittest.Exec(t, cfg, "-C", repoPath, "branch", "-d", branchNameInput)
 
 				deleteResponse, err := client.UserDeleteBranch(ctx, deleteRequest)
 				require.NoError(t, err)
-				require.Equal(t, expectedError, deleteResponse.PreReceiveError)
+				require.Equal(t, expectedError, deleteResponse.GetPreReceiveError())
 			})
 		}
 	}

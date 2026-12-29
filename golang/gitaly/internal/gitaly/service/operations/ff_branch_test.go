@@ -325,7 +325,6 @@ func testUserFFBranch(t *testing.T, ctx context.Context) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			data := tc.setup(t, ctx)
 
 			resp, err := client.UserFFBranch(ctx, data.request)
@@ -472,7 +471,7 @@ func testUserFFBranchFailingHooks(t *testing.T, ctx context.Context) {
 				return
 			}
 			require.Nil(t, err)
-			require.Contains(t, resp.PreReceiveError, "failure")
+			require.Contains(t, resp.GetPreReceiveError(), "failure")
 		})
 	}
 }

@@ -2,6 +2,7 @@ package diff
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"testing"
@@ -1058,30 +1059,30 @@ func getDiffsFromCommitDiffClient(t *testing.T, client gitalypb.DiffService_Comm
 
 	for {
 		fetchedDiff, err := client.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
 
 		if currentDiff == nil {
 			currentDiff = &diff.Diff{
-				FromID:         fetchedDiff.FromId,
-				ToID:           fetchedDiff.ToId,
-				OldMode:        fetchedDiff.OldMode,
-				NewMode:        fetchedDiff.NewMode,
-				FromPath:       fetchedDiff.FromPath,
-				ToPath:         fetchedDiff.ToPath,
-				Binary:         fetchedDiff.Binary,
-				Collapsed:      fetchedDiff.Collapsed,
-				OverflowMarker: fetchedDiff.OverflowMarker,
-				Patch:          fetchedDiff.RawPatchData,
-				TooLarge:       fetchedDiff.TooLarge,
+				FromID:         fetchedDiff.GetFromId(),
+				ToID:           fetchedDiff.GetToId(),
+				OldMode:        fetchedDiff.GetOldMode(),
+				NewMode:        fetchedDiff.GetNewMode(),
+				FromPath:       fetchedDiff.GetFromPath(),
+				ToPath:         fetchedDiff.GetToPath(),
+				Binary:         fetchedDiff.GetBinary(),
+				Collapsed:      fetchedDiff.GetCollapsed(),
+				OverflowMarker: fetchedDiff.GetOverflowMarker(),
+				Patch:          fetchedDiff.GetRawPatchData(),
+				TooLarge:       fetchedDiff.GetTooLarge(),
 			}
 		} else {
-			currentDiff.Patch = append(currentDiff.Patch, fetchedDiff.RawPatchData...)
+			currentDiff.Patch = append(currentDiff.Patch, fetchedDiff.GetRawPatchData()...)
 		}
 
-		if fetchedDiff.EndOfPatch {
+		if fetchedDiff.GetEndOfPatch() {
 			diffs = append(diffs, currentDiff)
 			currentDiff = nil
 		}
@@ -1119,7 +1120,7 @@ func assertExactReceivedDeltas(t *testing.T, client gitalypb.DiffService_CommitD
 	counter := 0
 	for {
 		fetchedDeltas, err := client.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
@@ -1129,12 +1130,12 @@ func assertExactReceivedDeltas(t *testing.T, client gitalypb.DiffService_CommitD
 
 			expectedDelta := expectedDeltas[counter]
 
-			require.Equal(t, expectedDelta.FromID, fetchedDelta.FromId)
-			require.Equal(t, expectedDelta.ToID, fetchedDelta.ToId)
-			require.Equal(t, expectedDelta.OldMode, fetchedDelta.OldMode)
-			require.Equal(t, expectedDelta.NewMode, fetchedDelta.NewMode)
-			require.Equal(t, expectedDelta.FromPath, fetchedDelta.FromPath)
-			require.Equal(t, expectedDelta.ToPath, fetchedDelta.ToPath)
+			require.Equal(t, expectedDelta.FromID, fetchedDelta.GetFromId())
+			require.Equal(t, expectedDelta.ToID, fetchedDelta.GetToId())
+			require.Equal(t, expectedDelta.OldMode, fetchedDelta.GetOldMode())
+			require.Equal(t, expectedDelta.NewMode, fetchedDelta.GetNewMode())
+			require.Equal(t, expectedDelta.FromPath, fetchedDelta.GetFromPath())
+			require.Equal(t, expectedDelta.ToPath, fetchedDelta.GetToPath())
 
 			counter++
 		}

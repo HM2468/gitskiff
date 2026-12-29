@@ -73,7 +73,7 @@ func TestSuccessfulFindFindMergeBaseRequest(t *testing.T) {
 			response, err := client.FindMergeBase(ctx, request)
 			require.NoError(t, err)
 
-			require.Equal(t, testCase.base, response.Base)
+			require.Equal(t, testCase.base, response.GetBase())
 		})
 	}
 }

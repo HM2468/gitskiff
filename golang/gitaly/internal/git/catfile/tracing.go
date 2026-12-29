@@ -50,5 +50,4 @@ func (t *trace) finish() {
 			t.counter.WithLabelValues(requestType).Add(float64(requestCount))
 		}
 	}
-
 }

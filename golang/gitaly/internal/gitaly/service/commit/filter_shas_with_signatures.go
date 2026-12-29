@@ -28,7 +28,7 @@ func (s *server) FilterShasWithSignatures(bidi gitalypb.CommitService_FilterShas
 }
 
 func validateFirstFilterShasWithSignaturesRequest(in *gitalypb.FilterShasWithSignaturesRequest) error {
-	if in.Repository == nil {
+	if in.GetRepository() == nil {
 		return errors.New("no repository given")
 	}
 	return nil
@@ -55,7 +55,7 @@ func (s *server) filterShasWithSignatures(bidi gitalypb.CommitService_FilterShas
 		}
 
 		request, err = bidi.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			return nil
 		}
 
@@ -77,7 +77,7 @@ func filterCommitShasWithSignatures(ctx context.Context, objectReader catfile.Ob
 			return nil, err
 		}
 
-		if commit.SignatureType == gitalypb.SignatureType_NONE {
+		if commit.GetSignatureType() == gitalypb.SignatureType_NONE {
 			continue
 		}
 

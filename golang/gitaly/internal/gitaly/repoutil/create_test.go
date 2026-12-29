@@ -285,8 +285,8 @@ func TestCreate(t *testing.T) {
 
 					// The temporary repository must have been created in Gitaly's
 					// temporary storage path.
-					require.Equal(t, repo.StorageName, tempRepo.StorageName)
-					require.True(t, strings.HasPrefix(tempRepo.RelativePath, "+gitaly/tmp/repo"))
+					require.Equal(t, repo.GetStorageName(), tempRepo.GetStorageName())
+					require.True(t, strings.HasPrefix(tempRepo.GetRelativePath(), "+gitaly/tmp/repo"))
 
 					// Verify that the temporary repository exists and is a real Git
 					// repository.

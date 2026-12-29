@@ -204,13 +204,13 @@ func TestSuccessfulFindCommitRequest(t *testing.T) {
 				Author: &gitalypb.CommitAuthor{
 					Name:     []byte("Scrooge McDuck"),
 					Email:    []byte("scrooge@mcduck.com"),
-					Date:     &timestamppb.Timestamp{Seconds: bigCommit.Author.Date.Seconds},
+					Date:     &timestamppb.Timestamp{Seconds: bigCommit.GetAuthor().GetDate().GetSeconds()},
 					Timezone: []byte("+0100"),
 				},
 				Committer: &gitalypb.CommitAuthor{
 					Name:     []byte("Scrooge McDuck"),
 					Email:    []byte("scrooge@mcduck.com"),
-					Date:     &timestamppb.Timestamp{Seconds: bigCommit.Committer.Date.Seconds},
+					Date:     &timestamppb.Timestamp{Seconds: bigCommit.GetCommitter().GetDate().GetSeconds()},
 					Timezone: []byte("+0100"),
 				},
 				ParentIds: []string{"60ecb67744cb56576c30214ff52294f8ce2def98"},
@@ -247,7 +247,7 @@ func TestSuccessfulFindCommitRequest(t *testing.T) {
 			response, err := client.FindCommit(ctx, request)
 			require.NoError(t, err)
 
-			testhelper.ProtoEqual(t, testCase.commit, response.Commit)
+			testhelper.ProtoEqual(t, testCase.commit, response.GetCommit())
 		})
 	}
 }

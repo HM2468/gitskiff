@@ -241,7 +241,6 @@ func testUserMergeBranch(t *testing.T, ctx context.Context) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			branchToMerge := "master"
 			message := "Merged by Gitaly"
 
@@ -1129,7 +1128,6 @@ func testUserMergeBranchAllowed(t *testing.T, ctx context.Context) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			cfg := testcfg.Build(t)
 			backchannelRegistry := backchannel.NewRegistry()
 			txManager := transaction.NewManager(cfg, testhelper.SharedLogger(t), backchannelRegistry)

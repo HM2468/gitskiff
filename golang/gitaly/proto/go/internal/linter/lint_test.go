@@ -5,11 +5,12 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	_ "gitskiff.dev/gitaly/v15/proto/go/internal/linter/testdata"
 	"google.golang.org/protobuf/reflect/protodesc"
 	protoreg "google.golang.org/protobuf/reflect/protoregistry"
 	"google.golang.org/protobuf/types/descriptorpb"
 	"google.golang.org/protobuf/types/pluginpb"
+
+	_ "gitskiff.dev/gitaly/v15/proto/go/internal/linter/testdata"
 )
 
 func TestLintFile(t *testing.T) {

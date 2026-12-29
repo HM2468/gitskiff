@@ -1,6 +1,7 @@
 package diff
 
 import (
+	"errors"
 	"io"
 	"testing"
 
@@ -97,7 +98,7 @@ func TestSuccessfulDiffStatsRequest(t *testing.T) {
 
 	for {
 		fetchedStats, err := stream.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 
@@ -108,9 +109,9 @@ func TestSuccessfulDiffStatsRequest(t *testing.T) {
 		for index, fetchedStat := range stats {
 			expectedStat := expectedStats[index]
 
-			require.Equal(t, expectedStat.Path, fetchedStat.Path)
-			require.Equal(t, expectedStat.Additions, fetchedStat.Additions)
-			require.Equal(t, expectedStat.Deletions, fetchedStat.Deletions)
+			require.Equal(t, expectedStat.Path, fetchedStat.GetPath())
+			require.Equal(t, expectedStat.Additions, fetchedStat.GetAdditions())
+			require.Equal(t, expectedStat.Deletions, fetchedStat.GetDeletions())
 		}
 	}
 }

@@ -163,8 +163,8 @@ func TestFindCommitsFields(t *testing.T) {
 			resp, err := stream.Recv()
 			require.NoError(t, err)
 
-			require.Equal(t, 1, len(resp.Commits), "expected exactly one commit in the first message")
-			firstCommit := resp.Commits[0]
+			require.Equal(t, 1, len(resp.GetCommits()), "expected exactly one commit in the first message")
+			firstCommit := resp.GetCommits()[0]
 
 			testhelper.ProtoEqual(t, tc.commit, firstCommit)
 
@@ -427,7 +427,7 @@ func TestSuccessfulFindCommitsRequest(t *testing.T) {
 				var resp *gitalypb.FindCommitsResponse
 				resp, err = stream.Recv()
 				for _, c := range resp.GetCommits() {
-					ids = append(ids, c.Id)
+					ids = append(ids, c.GetId())
 				}
 			}
 			require.Equal(t, io.EOF, err)
@@ -473,7 +473,8 @@ func TestFindCommits_quarantine(t *testing.T) {
 			altDirs:       []string{},
 			expectedCount: 0,
 			expectedErr: structerr.NewNotFound("commits not found").
-				WithDetail(&gitalypb.FindCommitsError{})},
+				WithDetail(&gitalypb.FindCommitsError{}),
+		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
 			repo.GitAlternateObjectDirectories = tc.altDirs

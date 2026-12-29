@@ -2,6 +2,7 @@ package commit
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -190,7 +191,7 @@ func TestSuccessfulListLastCommitsForTreeRequest(t *testing.T) {
 			counter := 0
 			for {
 				fetchedCommits, err := stream.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 
@@ -201,8 +202,8 @@ func TestSuccessfulListLastCommitsForTreeRequest(t *testing.T) {
 				for _, fetchedCommit := range commits {
 					expectedInfo := testCase.info[counter]
 
-					require.Equal(t, expectedInfo.path, fetchedCommit.PathBytes)
-					require.Equal(t, expectedInfo.id, fetchedCommit.Commit.Id)
+					require.Equal(t, expectedInfo.path, fetchedCommit.GetPathBytes())
+					require.Equal(t, expectedInfo.id, fetchedCommit.GetCommit().GetId())
 
 					counter++
 				}
@@ -388,7 +389,7 @@ func TestSuccessfulListLastCommitsForTreeRequestWithDash(t *testing.T) {
 	cfg, repo, repoPath, client := setupCommitServiceWithRepo(ctx, t, false)
 
 	path := "-wq"
-	err := os.Mkdir(filepath.Join(repoPath, path), 0755)
+	err := os.Mkdir(filepath.Join(repoPath, path), 0o755)
 	require.NoError(t, err)
 
 	gittest.Exec(t, cfg, "-C", repoPath, "mv", "README.md", "./"+path)
@@ -414,7 +415,7 @@ func fileExistsInCommits(t *testing.T, stream gitalypb.CommitService_ListLastCom
 	var filenameFound bool
 	for {
 		fetchedCommits, err := stream.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 
@@ -423,7 +424,7 @@ func fileExistsInCommits(t *testing.T, stream gitalypb.CommitService_ListLastCom
 		commits := fetchedCommits.GetCommits()
 
 		for _, fetchedCommit := range commits {
-			if bytes.Equal(fetchedCommit.PathBytes, []byte(path)) {
+			if bytes.Equal(fetchedCommit.GetPathBytes(), []byte(path)) {
 				filenameFound = true
 			}
 		}

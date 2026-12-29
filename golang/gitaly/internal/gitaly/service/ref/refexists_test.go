@@ -59,8 +59,8 @@ func TestRefExists(t *testing.T) {
 				return
 			}
 
-			if got.Value != tt.want {
-				t.Errorf("server.RefExists() = %v, want %v", got.Value, tt.want)
+			if got.GetValue() != tt.want {
+				t.Errorf("server.RefExists() = %v, want %v", got.GetValue(), tt.want)
 			}
 		})
 	}

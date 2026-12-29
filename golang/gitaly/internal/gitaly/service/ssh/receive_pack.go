@@ -24,11 +24,11 @@ func (s *server) SSHReceivePack(stream gitalypb.SSHService_SSHReceivePackServer)
 	}
 
 	s.logger.WithFields(log.Fields{
-		"GlID":             req.GlId,
-		"GlRepository":     req.GlRepository,
-		"GlUsername":       req.GlUsername,
-		"GitConfigOptions": req.GitConfigOptions,
-		"GitProtocol":      req.GitProtocol,
+		"GlID":             req.GetGlId(),
+		"GlRepository":     req.GetGlRepository(),
+		"GlUsername":       req.GetGlUsername(),
+		"GitConfigOptions": req.GetGitConfigOptions(),
+		"GitProtocol":      req.GetGitProtocol(),
 	}).DebugContext(stream.Context(), "SSHReceivePack")
 
 	if err = validateFirstReceivePackRequest(req); err != nil {
@@ -58,23 +58,23 @@ func (s *server) sshReceivePack(stream gitalypb.SSHService_SSHReceivePackServer,
 		return stream.Send(&gitalypb.SSHReceivePackResponse{Stderr: p})
 	})
 
-	repoPath, err := s.locator.GetRepoPath(req.Repository)
+	repoPath, err := s.locator.GetRepoPath(req.GetRepository())
 	if err != nil {
 		return err
 	}
 
-	config, err := gitcmd.ConvertConfigOptions(req.GitConfigOptions)
+	config, err := gitcmd.ConvertConfigOptions(req.GetGitConfigOptions())
 	if err != nil {
 		return err
 	}
 
 	exEnv := []string{
 		fmt.Sprintf("GL_ID=%s", req.GetGlId()),
-		fmt.Sprintf("GL_PWN=%s", req.Repository.GetGlProjectPath()),
+		fmt.Sprintf("GL_PWN=%s", req.GetRepository().GetGlProjectPath()),
 		fmt.Sprintf("ENABLE_PUSH_CHECKS=%s", req.GetPushChecks()),
 		fmt.Sprintf("APP_EMAILS=%s", req.GetAppEmails()),
 		fmt.Sprintf("APP_SESSION=%s", req.GetAppSession()),
-		fmt.Sprintf("APP_STORAGE_NAME=%s", req.Repository.StorageName),
+		fmt.Sprintf("APP_STORAGE_NAME=%s", req.GetRepository().GetStorageName()),
 	}
 
 	cmd, err := s.gitCmdFactory.NewWithoutRepo(ctx,
@@ -91,7 +91,7 @@ func (s *server) sshReceivePack(stream gitalypb.SSHService_SSHReceivePackServer,
 		gitcmd.WithEnv(exEnv...),
 	)
 	if err != nil {
-		return fmt.Errorf("start cmd: %v", err)
+		return fmt.Errorf("start cmd: %w", err)
 	}
 
 	if err := cmd.Wait(); err != nil {
@@ -101,7 +101,7 @@ func (s *server) sshReceivePack(stream gitalypb.SSHService_SSHReceivePackServer,
 			})
 		}
 
-		return fmt.Errorf("cmd wait: %v", err)
+		return fmt.Errorf("cmd wait: %w", err)
 	}
 
 	// In cases where all reference updates are rejected by git-receive-pack(1), we would end up
@@ -125,13 +125,13 @@ func (s *server) sshReceivePack(stream gitalypb.SSHService_SSHReceivePackServer,
 }
 
 func validateFirstReceivePackRequest(req *gitalypb.SSHReceivePackRequest) error {
-	if req.GlId == "" {
+	if req.GetGlId() == "" {
 		return errors.New("empty GlId")
 	}
 	if req.Stdin != nil {
 		return errors.New("non-empty data in first request")
 	}
-	if req.Repository == nil {
+	if req.GetRepository() == nil {
 		return errors.New("repository is empty")
 	}
 

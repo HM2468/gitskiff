@@ -3,6 +3,7 @@ package diff
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -27,7 +28,7 @@ func (s *server) FindChangedPaths(in *gitalypb.FindChangedPathsRequest, stream g
 
 	diffChunker := chunk.New(&findChangedPathsSender{stream: stream})
 
-	cmd, err := s.gitCmdFactory.New(stream.Context(), in.Repository, gitcmd.Command{
+	cmd, err := s.gitCmdFactory.New(stream.Context(), in.GetRepository(), gitcmd.Command{
 		Name: "diff-tree",
 		Flags: []gitcmd.Option{
 			gitcmd.Flag{Name: "-z"},
@@ -66,7 +67,7 @@ func parsePaths(reader *bufio.Reader, chunker *chunk.Chunker) error {
 	for {
 		path, err := nextPath(reader)
 		if err != nil {
-			if err == io.EOF {
+			if errors.Is(err, io.EOF) {
 				break
 			}
 
@@ -74,7 +75,7 @@ func parsePaths(reader *bufio.Reader, chunker *chunk.Chunker) error {
 		}
 
 		if err := chunker.Send(path); err != nil {
-			return fmt.Errorf("FindChangedPaths: err sending to chunker: %v", err)
+			return fmt.Errorf("FindChangedPaths: err sending to chunker: %w", err)
 		}
 	}
 

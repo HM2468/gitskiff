@@ -49,7 +49,7 @@ func TestFindRemoteRootRefSuccess(t *testing.T) {
 		t.Run(tc.desc, func(t *testing.T) {
 			response, err := client.FindRemoteRootRef(ctx, tc.request)
 			require.NoError(t, err)
-			require.Equal(t, "master", response.Ref)
+			require.Equal(t, "master", response.GetRef())
 		})
 	}
 }

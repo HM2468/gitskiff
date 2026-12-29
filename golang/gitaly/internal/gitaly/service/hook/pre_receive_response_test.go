@@ -28,9 +28,9 @@ func TestPreReceiveResponseChunksLargeErrors(t *testing.T) {
 	require.NoError(t, preReceiveHookResponse(stream, 1, message))
 	var received strings.Builder
 	for _, response := range stream.responses {
-		require.LessOrEqual(t, len(response.Stderr), streamio.WriteBufferSize)
-		require.Equal(t, int32(1), response.ExitStatus.Value)
-		received.Write(response.Stderr)
+		require.LessOrEqual(t, len(response.GetStderr()), streamio.WriteBufferSize)
+		require.Equal(t, int32(1), response.GetExitStatus().GetValue())
+		received.Write(response.GetStderr())
 	}
 	require.Equal(t, message, received.String())
 }

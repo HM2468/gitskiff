@@ -392,7 +392,11 @@ func TestCache_unWriteableFile(t *testing.T) {
 
 	err = r.Wait(ctx)
 	require.IsType(t, &os.PathError{}, err)
-	require.Equal(t, "write", err.(*os.PathError).Op)
+	require.Equal(t, "write", func() *os.PathError {
+		target := &os.PathError{}
+		_ = errors.As(err, &target)
+		return target
+	}().Op)
 }
 
 func TestCache_unCloseableFile(t *testing.T) {
@@ -420,7 +424,11 @@ func TestCache_unCloseableFile(t *testing.T) {
 
 	err = r.Wait(ctx)
 	require.IsType(t, &os.PathError{}, err)
-	require.Equal(t, "close", err.(*os.PathError).Op)
+	require.Equal(t, "close", func() *os.PathError {
+		target := &os.PathError{}
+		_ = errors.As(err, &target)
+		return target
+	}().Op)
 }
 
 func TestCache_cannotOpenFileForReading(t *testing.T) {
@@ -440,7 +448,11 @@ func TestCache_cannotOpenFileForReading(t *testing.T) {
 	_, _, err := c.Fetch("key", func(w io.Writer) error { return nil })
 	err = errors.Unwrap(err)
 	require.IsType(t, &os.PathError{}, err)
-	require.Equal(t, "open", err.(*os.PathError).Op)
+	require.Equal(t, "open", func() *os.PathError {
+		target := &os.PathError{}
+		_ = errors.As(err, &target)
+		return target
+	}().Op)
 }
 
 func TestWaiter(t *testing.T) {

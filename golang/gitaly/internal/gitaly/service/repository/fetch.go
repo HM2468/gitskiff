@@ -76,7 +76,7 @@ func (s *server) FetchSourceBranch(ctx context.Context, req *gitalypb.FetchSourc
 			[]string{sourceOid.String()},
 			localrepo.FetchOpts{
 				Tags:            localrepo.FetchOptsTagsNone,
-				NegotiationTips: req.NegotiationTips,
+				NegotiationTips: req.GetNegotiationTips(),
 			},
 		); err != nil {
 			// Design quirk: if the fetch failse, this RPC returns Result: false, but no error.

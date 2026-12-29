@@ -52,11 +52,11 @@ func (s *Server) userRewriteCommit(ctx context.Context, req *gitalypb.UserRewrit
 
 	subCmd := gitcmd.Command{
 		Name:  "commit-tree",
-		Args:  []string{commit.TreeId},
-		Flags: []gitcmd.Option{gitcmd.ValueFlag{"-m", string(req.GetMessage())}},
+		Args:  []string{commit.GetTreeId()},
+		Flags: []gitcmd.Option{gitcmd.ValueFlag{Name: "-m", Value: string(req.GetMessage())}},
 	}
-	if req.Action == gitalypb.UserRewriteCommitRequest_DEFAULT {
-		for _, parentID := range commit.ParentIds {
+	if req.GetAction() == gitalypb.UserRewriteCommitRequest_DEFAULT {
+		for _, parentID := range commit.GetParentIds() {
 			subCmd.Flags = append(subCmd.Flags, gitcmd.ValueFlag{Name: "-p", Value: parentID})
 		}
 	}
@@ -67,8 +67,8 @@ func (s *Server) userRewriteCommit(ctx context.Context, req *gitalypb.UserRewrit
 			"GIT_COMMITTER_NAME=hm",
 			"GIT_COMMITTER_EMAIL=noreply@gmail.com",
 			fmt.Sprintf("GIT_COMMITTER_DATE=%d %s", commitDate.Unix(), commitDate.Format("-0700")),
-			"GIT_AUTHOR_NAME="+string(req.GetUser().Name),
-			"GIT_AUTHOR_EMAIL="+string(req.GetUser().Email),
+			"GIT_AUTHOR_NAME="+string(req.GetUser().GetName()),
+			"GIT_AUTHOR_EMAIL="+string(req.GetUser().GetEmail()),
 			fmt.Sprintf("GIT_AUTHOR_DATE=%d %s", commitDate.Unix(), commitDate.Format("-0700")),
 		),
 		gitcmd.WithStdout(&stdout),

@@ -237,7 +237,6 @@ func testUserMergeToRefConflicts(t *testing.T, ctx context.Context) {
 		_, err := client.UserMergeToRef(ctx, request)
 		testhelper.RequireGrpcError(t, structerr.NewInvalidArgument(`target reference is ambiguous: reference is ambiguous: conflicts with "refs/pull/x/written-before"`), err)
 	})
-
 }
 
 func TestUserMergeToRef_stableMergeID(t *testing.T) {

@@ -35,7 +35,7 @@ func (s *server) getCommitSignatures(request *gitalypb.GetCommitSignaturesReques
 		return structerr.NewInternal("%w", err)
 	}
 
-	for _, commitID := range request.CommitIds {
+	for _, commitID := range request.GetCommitIds() {
 		commitObj, err := objectReader.Object(ctx, git.Revision(commitID)+"^{commit}")
 		if err != nil {
 			if catfile.IsNotFound(err) {
@@ -120,7 +120,7 @@ func sendResponse(commitID string, signatureKey []byte, commitText []byte, strea
 
 	_, err = io.Copy(streamWriter, msgReader)
 	if err != nil {
-		return fmt.Errorf("failed to send response: %v", err)
+		return fmt.Errorf("failed to send response: %w", err)
 	}
 
 	return nil
@@ -136,7 +136,7 @@ func validateGetCommitSignaturesRequest(request *gitalypb.GetCommitSignaturesReq
 	}
 
 	// Do not support shorthand or invalid commit SHAs
-	for _, commitID := range request.CommitIds {
+	for _, commitID := range request.GetCommitIds() {
 		if err := git.ValidateObjectID(commitID); err != nil {
 			return err
 		}

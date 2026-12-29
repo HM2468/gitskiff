@@ -111,7 +111,11 @@ func MustRunCommand(t testing.TB, stdin io.Reader, name string, args ...string) 
 
 	output, err := cmd.Output()
 	if err != nil {
-		stderr := err.(*exec.ExitError).Stderr
+		stderr := func() *exec.ExitError {
+			target := &exec.ExitError{}
+			_ = errors.As(err, &target)
+			return target
+		}().Stderr
 		require.NoError(t, err, "%s %s: %s", name, args, stderr)
 	}
 

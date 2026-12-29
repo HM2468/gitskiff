@@ -86,7 +86,6 @@ func TestRemove(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			ctx := testhelper.Context(t)
 			cfg := testcfg.Build(t)
 			logger := testhelper.SharedLogger(t)

@@ -63,7 +63,7 @@ func TestUnaryLimitHandler(t *testing.T) {
 			if !assert.NotNil(t, resp) {
 				return
 			}
-			assert.True(t, resp.Ok)
+			assert.True(t, resp.GetOk())
 		}()
 	}
 
@@ -96,7 +96,7 @@ func TestStreamLimitHandler(t *testing.T) {
 				r, err := stream.Recv()
 				require.NoError(t, err)
 				require.NotNil(t, r)
-				require.True(t, r.Ok)
+				require.True(t, r.GetOk())
 			},
 			maxConcurrency:       3,
 			expectedRequestCount: 3,
@@ -113,7 +113,7 @@ func TestStreamLimitHandler(t *testing.T) {
 				r, err := stream.CloseAndRecv()
 				require.NoError(t, err)
 				require.NotNil(t, r)
-				require.True(t, r.Ok)
+				require.True(t, r.GetOk())
 			},
 			maxConcurrency:       3,
 			expectedRequestCount: 3,
@@ -132,7 +132,7 @@ func TestStreamLimitHandler(t *testing.T) {
 				r, err := stream.Recv()
 				require.NoError(t, err)
 				require.NotNil(t, r)
-				require.True(t, r.Ok)
+				require.True(t, r.GetOk())
 			},
 			maxConcurrency:       3,
 			expectedRequestCount: 3,
@@ -158,7 +158,7 @@ func TestStreamLimitHandler(t *testing.T) {
 				r, err := stream.Recv()
 				require.NoError(t, err)
 				require.NotNil(t, r)
-				require.True(t, r.Ok)
+				require.True(t, r.GetOk())
 			},
 			maxConcurrency: 3,
 			// 3 (concurrent streams allowed) * 10 (requests per stream)
@@ -175,7 +175,7 @@ func TestStreamLimitHandler(t *testing.T) {
 				r, err := stream.Recv()
 				require.NoError(t, err)
 				require.NotNil(t, r)
-				require.True(t, r.Ok)
+				require.True(t, r.GetOk())
 			},
 			maxConcurrency:       0,
 			expectedRequestCount: 10, // Allow all

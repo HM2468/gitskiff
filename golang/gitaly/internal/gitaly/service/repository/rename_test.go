@@ -58,7 +58,7 @@ func TestRenameRepository_DestinationExists(t *testing.T) {
 
 	_, err = client.RenameRepository(ctx, &gitalypb.RenameRepositoryRequest{
 		Repository:   renamedRepo,
-		RelativePath: existingDestinationRepo.RelativePath,
+		RelativePath: existingDestinationRepo.GetRelativePath(),
 	})
 	testhelper.RequireGrpcCode(t, err, codes.AlreadyExists)
 
@@ -95,13 +95,13 @@ func TestRenameRepository_invalidRequest(t *testing.T) {
 		},
 		{
 			desc: "repository storage doesn't exist",
-			req:  &gitalypb.RenameRepositoryRequest{Repository: &gitalypb.Repository{StorageName: "stub", RelativePath: repo.RelativePath}, RelativePath: "../usr/bin"},
+			req:  &gitalypb.RenameRepositoryRequest{Repository: &gitalypb.Repository{StorageName: "stub", RelativePath: repo.GetRelativePath()}, RelativePath: "../usr/bin"},
 			exp:  storage.NewStorageNotFoundError("stub"),
 		},
 		{
 			desc: "repository relative path doesn't exist",
-			req:  &gitalypb.RenameRepositoryRequest{Repository: &gitalypb.Repository{StorageName: repo.StorageName, RelativePath: "stub"}, RelativePath: "../usr/bin"},
-			exp:  storage.NewRepositoryNotFoundError(repo.StorageName, "stub"),
+			req:  &gitalypb.RenameRepositoryRequest{Repository: &gitalypb.Repository{StorageName: repo.GetStorageName(), RelativePath: "stub"}, RelativePath: "../usr/bin"},
+			exp:  storage.NewRepositoryNotFoundError(repo.GetStorageName(), "stub"),
 		},
 	}
 

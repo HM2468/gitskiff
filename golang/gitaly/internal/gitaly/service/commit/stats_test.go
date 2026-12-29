@@ -67,9 +67,9 @@ func TestCommitStatsSuccess(t *testing.T) {
 			})
 			require.NoError(t, err)
 
-			assert.Equal(t, tc.oid, resp.Stats.GetOid())
-			assert.Equal(t, tc.additions, resp.Stats.GetAdditions())
-			assert.Equal(t, tc.deletions, resp.Stats.GetDeletions())
+			assert.Equal(t, tc.oid, resp.GetStats().GetOid())
+			assert.Equal(t, tc.additions, resp.GetStats().GetAdditions())
+			assert.Equal(t, tc.deletions, resp.GetStats().GetDeletions())
 		})
 	}
 }

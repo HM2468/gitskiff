@@ -31,9 +31,9 @@ func (s *server) ListCommitsByOid(in *gitalypb.ListCommitsByOidRequest, stream g
 	}
 
 	sender := chunk.New(&commitsByOidSender{stream: stream})
-	listCommitsbyOidHistogram.Observe(float64(len(in.Oid)))
+	listCommitsbyOidHistogram.Observe(float64(len(in.GetOid())))
 
-	for _, oid := range in.Oid {
+	for _, oid := range in.GetOid() {
 		commit, err := catfile.GetCommit(ctx, objectReader, git.Revision(oid))
 		if catfile.IsNotFound(err) {
 			continue

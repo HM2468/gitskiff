@@ -23,7 +23,7 @@ func TestLines(t *testing.T) {
 
 	resp, err := client.CommitLines(ctx, request)
 	require.NoError(t, err)
-	require.Equal(t, int64(5517), resp.Lines)
+	require.Equal(t, int64(5517), resp.GetLines())
 }
 
 func TestLinesEmptyRevision(t *testing.T) {
@@ -39,7 +39,7 @@ func TestLinesEmptyRevision(t *testing.T) {
 	resp, err := client.CommitLines(ctx, request)
 	require.NoError(t, err)
 
-	require.Equal(t, int64(4157), resp.Lines)
+	require.Equal(t, int64(4157), resp.GetLines())
 }
 
 func TestInvalidCommitLinesRequestRevision(t *testing.T) {

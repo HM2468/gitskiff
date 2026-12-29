@@ -2,6 +2,7 @@ package blob
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -178,7 +179,7 @@ func TestListLFSPointers(t *testing.T) {
 			var actualLFSPointers []*gitalypb.LFSPointer
 			for {
 				resp, err := stream.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 				testhelper.RequireGrpcError(t, tc.expectedErr, err)
@@ -202,7 +203,7 @@ func TestListAllLFSPointers(t *testing.T) {
 		var pointers []*gitalypb.LFSPointer
 		for {
 			resp, err := stream.Recv()
-			if err == io.EOF {
+			if errors.Is(err, io.EOF) {
 				break
 			}
 			require.Nil(t, err)
@@ -348,7 +349,7 @@ func TestSuccessfulGetLFSPointersRequest(t *testing.T) {
 	var receivedLFSPointers []*gitalypb.LFSPointer
 	for {
 		resp, err := stream.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		} else if err != nil {
 			t.Fatal(err)
@@ -405,7 +406,7 @@ func lfsPointersEqual(tb testing.TB, expected, actual []*gitalypb.LFSPointer) {
 
 	for _, slice := range [][]*gitalypb.LFSPointer{expected, actual} {
 		sort.Slice(slice, func(i, j int) bool {
-			return strings.Compare(slice[i].Oid, slice[j].Oid) < 0
+			return strings.Compare(slice[i].GetOid(), slice[j].GetOid()) < 0
 		})
 	}
 

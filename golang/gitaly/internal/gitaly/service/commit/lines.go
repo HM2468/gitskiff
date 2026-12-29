@@ -3,6 +3,7 @@ package commit
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -47,7 +48,7 @@ func (s *server) CommitLines(ctx context.Context, req *gitalypb.CommitLinesReque
 
 	repo := s.localrepo(req.GetRepository())
 
-	revision := string(req.Revision)
+	revision := string(req.GetRevision())
 	if revision == "" {
 		defaultBranch, err := repo.GetDefaultBranch(ctx)
 		if err != nil {
@@ -80,7 +81,7 @@ func (s *server) CommitLines(ctx context.Context, req *gitalypb.CommitLinesReque
 	var files int64
 	for parser := NewParser(cmd); ; {
 		entry, err := parser.NextSimpleEntry()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		if err != nil {
@@ -103,11 +104,11 @@ func (s *server) CommitLines(ctx context.Context, req *gitalypb.CommitLinesReque
 }
 
 func parseEntry(ctx context.Context, req *gitalypb.CommitLinesRequest, objectReader catfile.ObjectReader, entry *gitalypb.TreeEntry) (lines int64, returnedErr error) {
-	if entry.Type != gitalypb.TreeEntry_BLOB {
+	if entry.GetType() != gitalypb.TreeEntry_BLOB {
 		return
 	}
 
-	if entry.Size > req.GetLimit() || entry.Size == 0 {
+	if entry.GetSize() > req.GetLimit() || entry.GetSize() == 0 {
 		return
 	}
 
@@ -115,7 +116,7 @@ func parseEntry(ctx context.Context, req *gitalypb.CommitLinesRequest, objectRea
 		return
 	}
 
-	blobObj, err := objectReader.Object(ctx, git.Revision(entry.Oid))
+	blobObj, err := objectReader.Object(ctx, git.Revision(entry.GetOid()))
 	if err != nil {
 		return 0, status.Errorf(codes.Internal, "parseEntry: %v", err)
 	}

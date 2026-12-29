@@ -126,7 +126,7 @@ func (s *server) updateRemoteMirror(stream gitalypb.RemoteService_UpdateRemoteMi
 	if len(defaultBranch) == 0 {
 		refs, err := repo.GetBranches(ctx)
 		if err != nil {
-			return fmt.Errorf("get branches: %v", err)
+			return fmt.Errorf("get branches: %w", err)
 		}
 		if len(refs) == 0 {
 			return errors.New("get Branches: have no branches")

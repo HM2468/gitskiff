@@ -42,7 +42,7 @@ func (s *server) FindAllTags(in *gitalypb.FindAllTagsRequest, stream gitalypb.Re
 func (s *server) findAllTags(ctx context.Context, repo *localrepo.Repo, sortField string, stream gitalypb.RefService_FindAllTagsServer, opts *paginationOpts) error {
 	objectReader, err := s.catfileCache.ObjectReader(ctx, repo)
 	if err != nil {
-		return fmt.Errorf("error creating object reader: %v", err)
+		return fmt.Errorf("error creating object reader: %w", err)
 	}
 
 	forEachRefIter := gitpipe.ForEachRef(
@@ -169,7 +169,7 @@ func (s *server) validateFindAllTagsRequest(request *gitalypb.FindAllTagsRequest
 	}
 
 	if _, err := s.locator.GetRepoPath(request.GetRepository()); err != nil {
-		return fmt.Errorf("invalid git directory: %v", err)
+		return fmt.Errorf("invalid git directory: %w", err)
 	}
 
 	return nil

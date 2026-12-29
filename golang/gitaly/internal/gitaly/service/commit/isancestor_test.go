@@ -224,7 +224,7 @@ func TestSuccessfulIsAncestorRequestWithAltGitObjectDirs(t *testing.T) {
 			}
 			require.NoError(t, err)
 
-			require.Equal(t, testCase.result, response.Value)
+			require.Equal(t, testCase.result, response.GetValue())
 		})
 	}
 }

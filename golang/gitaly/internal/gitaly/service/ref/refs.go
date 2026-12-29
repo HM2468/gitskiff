@@ -122,7 +122,7 @@ func (s *server) findAllBranches(in *gitalypb.FindAllBranchesRequest, stream git
 
 	patterns := []string{"refs/heads", "refs/remotes"}
 
-	if in.MergedOnly {
+	if in.GetMergedOnly() {
 		defaultBranch, err := repo.GetDefaultBranch(stream.Context())
 		if err != nil {
 			return err
@@ -130,10 +130,10 @@ func (s *server) findAllBranches(in *gitalypb.FindAllBranchesRequest, stream git
 
 		args = append(args, gitcmd.Flag{Name: fmt.Sprintf("--merged=%s", defaultBranch.String())})
 
-		if len(in.MergedBranches) > 0 {
+		if len(in.GetMergedBranches()) > 0 {
 			patterns = nil
 
-			for _, mergedBranch := range in.MergedBranches {
+			for _, mergedBranch := range in.GetMergedBranches() {
 				patterns = append(patterns, string(mergedBranch))
 			}
 		}
@@ -169,7 +169,7 @@ func parseTagLine(ctx context.Context, objectReader catfile.ObjectReader, tagLin
 	case "tag":
 		tag, err := catfile.GetTag(ctx, objectReader, git.Revision(tagID), refName)
 		if err != nil {
-			return nil, fmt.Errorf("getting annotated tag: %v", err)
+			return nil, fmt.Errorf("getting annotated tag: %w", err)
 		}
 		catfile.TrimTagMessage(tag)
 
@@ -177,7 +177,7 @@ func parseTagLine(ctx context.Context, objectReader catfile.ObjectReader, tagLin
 	case "commit":
 		commit, err := catfile.GetCommit(ctx, objectReader, git.Revision(tagID))
 		if err != nil {
-			return nil, fmt.Errorf("getting commit catfile: %v", err)
+			return nil, fmt.Errorf("getting commit catfile: %w", err)
 		}
 		tag.TargetCommit = commit
 		return tag, nil
@@ -237,23 +237,23 @@ func getTagSortField(sortBy *gitalypb.FindAllTagsRequest_SortBy) (string, error)
 	}
 
 	var dir string
-	switch sortBy.Direction {
+	switch sortBy.GetDirection() {
 	case gitalypb.SortDirection_ASCENDING:
 		dir = ""
 	case gitalypb.SortDirection_DESCENDING:
 		dir = "-"
 	default:
-		return "", fmt.Errorf("unsupported sorting direction: %s", sortBy.Direction)
+		return "", fmt.Errorf("unsupported sorting direction: %s", sortBy.GetDirection())
 	}
 
 	var key string
-	switch sortBy.Key {
+	switch sortBy.GetKey() {
 	case gitalypb.FindAllTagsRequest_SortBy_REFNAME:
 		key = "refname"
 	case gitalypb.FindAllTagsRequest_SortBy_CREATORDATE:
 		key = "creatordate"
 	default:
-		return "", fmt.Errorf("unsupported sorting key: %s", sortBy.Key)
+		return "", fmt.Errorf("unsupported sorting key: %s", sortBy.GetKey())
 	}
 
 	return dir + key, nil

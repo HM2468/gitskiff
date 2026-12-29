@@ -1179,7 +1179,6 @@ func testUserCommitFiles(t *testing.T, ctx context.Context) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			const branch = "master"
 
 			repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
@@ -1565,7 +1564,6 @@ func testSuccessfulUserCommitFilesRequest(t *testing.T, ctx context.Context) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			setup := tc.setup(t)
 
 			headerRequest := headerRequest(setup.repo, gittest.TestUser, setup.branchName, commitFilesMessage, setup.startBranchName, setup.expectedOldOID.String())
@@ -1664,7 +1662,6 @@ func testUserCommitFilesMove(t *testing.T, ctx context.Context) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			testRepo, testRepoPath := gittest.CreateRepository(t, ctx, cfg)
 			gittest.WriteCommit(t, cfg, testRepoPath, gittest.WithBranch(branchName), gittest.WithTreeEntries(
 				gittest.TreeEntry{Path: "README", Mode: "100644", Content: fileContent},
@@ -1821,7 +1818,6 @@ func testUserCommitFilesRemoteRepository(t *testing.T, ctx context.Context) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			ctx, cfg, client := setupOperationsServiceWithoutRepo(t, ctx)
 
 			newRepoProto, _ := gittest.CreateRepository(t, ctx, cfg)
@@ -2054,7 +2050,6 @@ func testFailedUserCommitFilesRequestDueToIndexError(t *testing.T, ctx context.C
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			setup := tc.setup(t)
 
 			stream, err := client.UserCommitFiles(ctx)
@@ -2188,7 +2183,7 @@ func testUserCommitFilesFailsIfRepositoryMissing(t *testing.T, ctx context.Conte
 }
 
 func headerRequest(repo *gitalypb.Repository, user *gitalypb.User, branchName string, commitMessage []byte, startBranchName string, expectedOldOID string) *gitalypb.UserCommitFilesRequest {
-	var refName = "refs/heads/" + branchName
+	refName := "refs/heads/" + branchName
 	if branchName == "" {
 		refName = ""
 	}

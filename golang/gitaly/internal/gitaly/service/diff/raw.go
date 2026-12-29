@@ -46,7 +46,7 @@ func (s *server) RawPatch(in *gitalypb.RawPatchRequest, stream gitalypb.DiffServ
 		Args: []string{in.GetLeftCommitId() + ".." + in.GetRightCommitId()},
 	}
 
-	if !in.EncodeEmailHeaders {
+	if !in.GetEncodeEmailHeaders() {
 		subCmd.Flags = append(subCmd.Flags, gitcmd.Flag{Name: "--no-encode-email-headers"})
 	}
 

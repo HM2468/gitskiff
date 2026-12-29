@@ -263,7 +263,7 @@ func testReceivePackPushHookFailureWithCustomHook(t *testing.T) {
 		pushParams{
 			storageName:  cfg.Storages[0].Name,
 			glID:         "1",
-			glRepository: repo.GlRepository,
+			glRepository: repo.GetGlRepository(),
 		})
 
 	stdout, err := cmd.StdoutPipe()
@@ -580,15 +580,15 @@ func setupSSHClone(t *testing.T, cfg config.Cfg, remoteRepo *gitalypb.Repository
 	)
 
 	return SSHCloneDetails{
-			OldHead:        []byte(oldHead),
-			NewHead:        []byte(newHead.String()),
-			LocalRepoPath:  localRepoPath,
-			RemoteRepoPath: remoteRepoPath,
-			TempRepo:       remoteRepo.GetRelativePath(),
-		}, func() {
-			require.NoError(t, os.RemoveAll(remoteRepoPath))
-			require.NoError(t, os.RemoveAll(localRepoPath))
-		}
+		OldHead:        []byte(oldHead),
+		NewHead:        []byte(newHead.String()),
+		LocalRepoPath:  localRepoPath,
+		RemoteRepoPath: remoteRepoPath,
+		TempRepo:       remoteRepo.GetRelativePath(),
+	}, func() {
+		require.NoError(t, os.RemoveAll(remoteRepoPath))
+		require.NoError(t, os.RemoveAll(localRepoPath))
+	}
 }
 
 func sshPushCommand(ctx context.Context, t *testing.T, cfg config.Cfg, cloneDetails SSHCloneDetails, serverSocketPath string, params pushParams) *exec.Cmd {
@@ -624,7 +624,7 @@ func sshPush(ctx context.Context, t *testing.T, cfg config.Cfg, cloneDetails SSH
 
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		return "", "", fmt.Errorf("error pushing: %v: %q", err, out)
+		return "", "", fmt.Errorf("error pushing: %w: %q", err, out)
 	}
 
 	if !cmd.ProcessState.Success() {

@@ -26,7 +26,7 @@ func TestListAllCommits(t *testing.T) {
 			}
 			require.NoError(t, err)
 
-			commits = append(commits, response.Commits...)
+			commits = append(commits, response.GetCommits()...)
 		}
 
 		return commits
@@ -62,7 +62,7 @@ func TestListAllCommits(t *testing.T) {
 		// but that doesn't work with protobuf messages.
 		commitsByID := make(map[string]*gitalypb.GitCommit)
 		for _, commit := range commits {
-			commitsByID[commit.Id] = commit
+			commitsByID[commit.GetId()] = commit
 		}
 
 		// We've got quite a bunch of commits, so let's only compare a small subset to be
@@ -163,7 +163,7 @@ func BenchmarkListAllCommits(b *testing.B) {
 
 			for {
 				_, err := stream.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 				require.NoError(b, err)

@@ -20,8 +20,8 @@ func TestNewRepositorySuccess(t *testing.T) {
 
 	repo, tempDir, err := NewRepository(ctx, cfg.Storages[0].Name, locator)
 	require.NoError(t, err)
-	require.Equal(t, cfg.Storages[0].Name, repo.StorageName)
-	require.Contains(t, repo.RelativePath, tmpRootPrefix)
+	require.Equal(t, cfg.Storages[0].Name, repo.GetStorageName())
+	require.Contains(t, repo.GetRelativePath(), tmpRootPrefix)
 
 	calculatedPath, err := locator.GetPath(repo)
 	require.NoError(t, err)

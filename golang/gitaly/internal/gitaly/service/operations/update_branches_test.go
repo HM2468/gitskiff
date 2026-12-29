@@ -88,7 +88,7 @@ func TestSuccessfulUserUpdateBranchRequest(t *testing.T) {
 			branchCommit, err := repo.ReadCommit(ctx, git.Revision(testCase.updateBranchName))
 
 			require.NoError(t, err)
-			require.Equal(t, string(testCase.newRev), branchCommit.Id)
+			require.Equal(t, string(testCase.newRev), branchCommit.GetId())
 
 			branches := gittest.Exec(t, cfg, "-C", repoPath, "for-each-ref", "--", "refs/heads/"+branchName)
 			require.Contains(t, string(branches), "refs/heads/"+branchName)
@@ -190,11 +190,11 @@ func TestSuccessfulGitHooksForUserUpdateBranchRequest(t *testing.T) {
 			responseOk := &gitalypb.UserUpdateBranchResponse{}
 			response, err := client.UserUpdateBranch(ctx, request)
 			require.NoError(t, err)
-			require.Empty(t, response.PreReceiveError)
+			require.Empty(t, response.GetPreReceiveError())
 
 			testhelper.ProtoEqual(t, responseOk, response)
 			output := string(testhelper.MustReadFile(t, hookOutputTempPath))
-			require.Contains(t, output, "GL_USERNAME="+gittest.TestUser.GlUsername)
+			require.Contains(t, output, "GL_USERNAME="+gittest.TestUser.GetGlUsername())
 		})
 	}
 }
@@ -221,11 +221,11 @@ func TestFailedUserUpdateBranchDueToHooks(t *testing.T) {
 
 		response, err := client.UserUpdateBranch(ctx, request)
 		require.NoError(t, err)
-		require.Contains(t, response.PreReceiveError, "GL_USERNAME="+gittest.TestUser.GlUsername)
-		require.Contains(t, response.PreReceiveError, "PWD="+repoPath)
+		require.Contains(t, response.GetPreReceiveError(), "GL_USERNAME="+gittest.TestUser.GetGlUsername())
+		require.Contains(t, response.GetPreReceiveError(), "PWD="+repoPath)
 
 		responseOk := &gitalypb.UserUpdateBranchResponse{
-			PreReceiveError: response.PreReceiveError,
+			PreReceiveError: response.GetPreReceiveError(),
 		}
 		testhelper.ProtoEqual(t, responseOk, response)
 	}
@@ -373,7 +373,7 @@ func TestFailedUserUpdateBranchRequest(t *testing.T) {
 				// The common case is the update didn't succeed
 				testCase.gotrev = testCase.oldrev
 			}
-			require.Equal(t, string(testCase.gotrev), branchCommit.Id)
+			require.Equal(t, string(testCase.gotrev), branchCommit.GetId())
 		})
 	}
 }

@@ -21,7 +21,7 @@ func verifyListCommitsRequest(request *gitalypb.ListCommitsRequest) error {
 	if len(request.GetRevisions()) == 0 {
 		return errors.New("missing revisions")
 	}
-	for _, revision := range request.Revisions {
+	for _, revision := range request.GetRevisions() {
 		if strings.HasPrefix(revision, "-") && revision != "--all" && revision != "--not" {
 			return fmt.Errorf("invalid revision: %q", revision)
 		}

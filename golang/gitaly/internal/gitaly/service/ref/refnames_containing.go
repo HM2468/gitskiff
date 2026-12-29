@@ -24,7 +24,7 @@ func (s *server) ListBranchNamesContainingCommit(in *gitalypb.ListBranchNamesCon
 
 	chunker := chunk.New(&branchNamesContainingCommitSender{stream: stream})
 	ctx := stream.Context()
-	if err := s.listRefNames(ctx, chunker, "refs/heads", in.Repository, containingArgs(in)); err != nil {
+	if err := s.listRefNames(ctx, chunker, "refs/heads", in.GetRepository(), containingArgs(in)); err != nil {
 		return structerr.NewInternal("%w", err)
 	}
 
@@ -51,7 +51,7 @@ type branchNamesContainingCommitSender struct {
 
 func (bs *branchNamesContainingCommitSender) Reset() { bs.branchNames = nil }
 func (bs *branchNamesContainingCommitSender) Append(m proto.Message) {
-	bs.branchNames = append(bs.branchNames, stripPrefix(m.(*wrapperspb.StringValue).Value, "refs/heads/"))
+	bs.branchNames = append(bs.branchNames, stripPrefix(m.(*wrapperspb.StringValue).GetValue(), "refs/heads/"))
 }
 
 func (bs *branchNamesContainingCommitSender) Send() error {
@@ -67,7 +67,7 @@ func (s *server) ListTagNamesContainingCommit(in *gitalypb.ListTagNamesContainin
 
 	chunker := chunk.New(&tagNamesContainingCommitSender{stream: stream})
 	ctx := stream.Context()
-	if err := s.listRefNames(ctx, chunker, "refs/tags", in.Repository, containingArgs(in)); err != nil {
+	if err := s.listRefNames(ctx, chunker, "refs/tags", in.GetRepository(), containingArgs(in)); err != nil {
 		return structerr.NewInternal("%w", err)
 	}
 
@@ -81,7 +81,7 @@ type tagNamesContainingCommitSender struct {
 
 func (ts *tagNamesContainingCommitSender) Reset() { ts.tagNames = nil }
 func (ts *tagNamesContainingCommitSender) Append(m proto.Message) {
-	ts.tagNames = append(ts.tagNames, stripPrefix(m.(*wrapperspb.StringValue).Value, "refs/tags/"))
+	ts.tagNames = append(ts.tagNames, stripPrefix(m.(*wrapperspb.StringValue).GetValue(), "refs/tags/"))
 }
 
 func (ts *tagNamesContainingCommitSender) Send() error {

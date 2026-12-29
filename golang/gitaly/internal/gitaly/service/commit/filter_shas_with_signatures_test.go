@@ -1,6 +1,7 @@
 package commit
 
 import (
+	"errors"
 	"io"
 	"testing"
 
@@ -69,7 +70,7 @@ func recvFSWS(stream gitalypb.CommitService_FilterShasWithSignaturesClient) ([][
 	for ; err == nil; resp, err = stream.Recv() {
 		ret = append(ret, resp.GetShas()...)
 	}
-	if err != io.EOF {
+	if !errors.Is(err, io.EOF) {
 		return nil, err
 	}
 	return ret, nil

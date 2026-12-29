@@ -77,9 +77,9 @@ func TestCommitsStatsSuccess(t *testing.T) {
 
 			resp, err := stream.Recv()
 			require.NoError(t, err)
-			assert.Equal(t, tc.oid, resp.Stats[0].GetOid())
-			assert.Equal(t, tc.additions, resp.Stats[0].GetAdditions())
-			assert.Equal(t, tc.deletions, resp.Stats[0].GetDeletions())
+			assert.Equal(t, tc.oid, resp.GetStats()[0].GetOid())
+			assert.Equal(t, tc.additions, resp.GetStats()[0].GetAdditions())
+			assert.Equal(t, tc.deletions, resp.GetStats()[0].GetDeletions())
 			resp, err = stream.Recv()
 			assert.Equal(t, err, io.EOF)
 			assert.Nil(t, resp)

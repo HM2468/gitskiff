@@ -272,7 +272,7 @@ func TestListCommits(t *testing.T) {
 					require.Equal(t, tc.expectedErr, err)
 				}
 
-				commits = append(commits, response.Commits...)
+				commits = append(commits, response.GetCommits()...)
 			}
 
 			testhelper.ProtoEqual(t, tc.expectedCommits, commits)

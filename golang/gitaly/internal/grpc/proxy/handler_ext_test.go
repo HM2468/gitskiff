@@ -69,7 +69,7 @@ func (s *assertingService) Ping(ctx context.Context, ping *pb.PingRequest) (*pb.
 	// Send user trailers and headers.
 	require.NoError(s.t, grpc.SendHeader(ctx, grpc_metadata.Pairs(serverHeaderMdKey, "I like turtles.")))
 	require.NoError(s.t, grpc.SetTrailer(ctx, grpc_metadata.Pairs(serverTrailerMdKey, "I like ending turtles.")))
-	return &pb.PingResponse{Value: ping.Value, Counter: 42}, nil
+	return &pb.PingResponse{Value: ping.GetValue(), Counter: 42}, nil
 }
 
 func (s *assertingService) PingError(ctx context.Context, ping *pb.PingRequest) (*pb.Empty, error) {
@@ -80,7 +80,7 @@ func (s *assertingService) PingList(ping *pb.PingRequest, stream pb.TestService_
 	// Send user trailers and headers.
 	require.NoError(s.t, stream.SendHeader(grpc_metadata.Pairs(serverHeaderMdKey, "I like turtles.")))
 	for i := 0; i < countListResponses; i++ {
-		require.NoError(s.t, stream.Send(&pb.PingResponse{Value: ping.Value, Counter: int32(i)}))
+		require.NoError(s.t, stream.Send(&pb.PingResponse{Value: ping.GetValue(), Counter: int32(i)}))
 	}
 	stream.SetTrailer(grpc_metadata.Pairs(serverTrailerMdKey, "I like ending turtles."))
 	return nil
@@ -91,13 +91,13 @@ func (s *assertingService) PingStream(stream pb.TestService_PingStreamServer) er
 	counter := int32(0)
 	for {
 		ping, err := stream.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		} else if err != nil {
 			require.NoError(s.t, err, "can't fail reading stream")
 			return err
 		}
-		pong := &pb.PingResponse{Value: ping.Value, Counter: counter}
+		pong := &pb.PingResponse{Value: ping.GetValue(), Counter: counter}
 		if err := stream.Send(pong); err != nil {
 			require.NoError(s.t, err, "can't fail sending back a pong")
 		}
@@ -188,7 +188,7 @@ func (s *ProxyHappySuite) TestPingStream_FullDuplexWorks() {
 		ping := &pb.PingRequest{Value: fmt.Sprintf("foo:%d", i)}
 		require.NoError(s.T(), stream.Send(ping), "sending to PingStream must not fail")
 		resp, err := stream.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		if i == 0 {
@@ -197,7 +197,7 @@ func (s *ProxyHappySuite) TestPingStream_FullDuplexWorks() {
 			require.NoError(s.T(), err, "PingStream headers should not error.")
 			assert.Contains(s.T(), headerMd, serverHeaderMdKey, "PingStream response headers user contain metadata")
 		}
-		assert.EqualValues(s.T(), i, resp.Counter, "ping roundtrip must succeed with the correct id")
+		assert.EqualValues(s.T(), i, resp.GetCounter(), "ping roundtrip must succeed with the correct id")
 	}
 	require.NoError(s.T(), stream.CloseSend(), "no error on close send")
 	_, err = stream.Recv()
@@ -445,7 +445,7 @@ func TestRegisterStreamHandlers(t *testing.T) {
 			return err
 		}
 
-		require.Equal(t, pingValue, req.Value)
+		require.Equal(t, pingValue, req.GetValue())
 
 		return stream.SendMsg(nil)
 	}

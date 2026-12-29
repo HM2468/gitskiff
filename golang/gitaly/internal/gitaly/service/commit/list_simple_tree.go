@@ -102,7 +102,7 @@ func (s *server) listSimpleTree(repo gitcmd.RepositoryExecutor, revision string,
 
 	for parser := NewParser(cmd); ; {
 		entry, err := parser.NextSimpleEntry()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		if err != nil {
@@ -195,5 +195,5 @@ type ListSimpleTreeSender struct {
 func (s *ListSimpleTreeSender) Reset()      { s.response = &gitalypb.ListSimpleTreeResponse{} }
 func (s *ListSimpleTreeSender) Send() error { return s.stream.Send(s.response) }
 func (s *ListSimpleTreeSender) Append(m proto.Message) {
-	s.response.Entries = append(s.response.Entries, m.(*gitalypb.ListSimpleTreeResponse).Entries...)
+	s.response.Entries = append(s.response.Entries, m.(*gitalypb.ListSimpleTreeResponse).GetEntries()...)
 }

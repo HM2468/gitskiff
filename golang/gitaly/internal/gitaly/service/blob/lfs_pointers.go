@@ -34,10 +34,10 @@ func (s *server) ListLFSPointers(in *gitalypb.ListLFSPointersRequest, stream git
 	if in.GetRepository() == nil {
 		return status.Error(codes.InvalidArgument, "empty repository")
 	}
-	if len(in.Revisions) == 0 {
+	if len(in.GetRevisions()) == 0 {
 		return status.Error(codes.InvalidArgument, "missing revisions")
 	}
-	for _, revision := range in.Revisions {
+	for _, revision := range in.GetRevisions() {
 		if strings.HasPrefix(revision, "-") && revision != "--all" && revision != "--not" {
 			return status.Errorf(codes.InvalidArgument, "invalid revision: %q", revision)
 		}
@@ -69,7 +69,7 @@ func (s *server) ListLFSPointers(in *gitalypb.ListLFSPointersRequest, stream git
 		return structerr.NewInternal("creating object iterator: %w", err)
 	}
 
-	if err := sendLFSPointers(chunker, catfileObjectIter, int(in.Limit)); err != nil {
+	if err := sendLFSPointers(chunker, catfileObjectIter, int(in.GetLimit())); err != nil {
 		return err
 	}
 
@@ -113,7 +113,7 @@ func (s *server) ListAllLFSPointers(in *gitalypb.ListAllLFSPointersRequest, stre
 		return structerr.NewInternal("creating object iterator: %w", err)
 	}
 
-	if err := sendLFSPointers(chunker, catfileObjectIter, int(in.Limit)); err != nil {
+	if err := sendLFSPointers(chunker, catfileObjectIter, int(in.GetLimit())); err != nil {
 		return err
 	}
 

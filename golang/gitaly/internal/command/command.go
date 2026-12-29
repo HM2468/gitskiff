@@ -399,7 +399,7 @@ func (c *Command) wait() {
 		// The standard library sets exit status -1 if the process was terminated by a signal,
 		// such as the SIGTERM sent when context is done.
 		if exitCode, ok := ExitStatus(c.waitError); ok && exitCode == -1 {
-			c.waitError = fmt.Errorf("%s: %w", c.waitError, c.context.Err())
+			c.waitError = fmt.Errorf("%w: %w", c.waitError, c.context.Err())
 		}
 	}
 
@@ -532,7 +532,6 @@ func (c *Command) logProcessComplete() {
 			contextSwitchesTotal.WithLabelValues(service, method, cmdName, c.metricsSubCmd, "nonvoluntary").Add(float64(rusage.Nivcsw))
 		}
 	}
-
 }
 
 func methodFromContext(ctx context.Context) (service string, method string) {

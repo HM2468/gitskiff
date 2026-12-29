@@ -45,14 +45,14 @@ func TestSuccessfulListCommitsByOidRequest(t *testing.T) {
 		{
 			desc: "find one commit",
 			request: &gitalypb.ListCommitsByOidRequest{
-				Oid: []string{commits[0].Id},
+				Oid: []string{commits[0].GetId()},
 			},
 			expectedCommits: commits[0:1],
 		},
 		{
 			desc: "find multiple commits",
 			request: &gitalypb.ListCommitsByOidRequest{
-				Oid: []string{commits[0].Id, commits[1].Id},
+				Oid: []string{commits[0].GetId(), commits[1].GetId()},
 			},
 			expectedCommits: commits,
 		},
@@ -73,7 +73,7 @@ func TestSuccessfulListCommitsByOidRequest(t *testing.T) {
 		{
 			desc: "partial oids",
 			request: &gitalypb.ListCommitsByOidRequest{
-				Oid: []string{commits[0].Id[0:10], commits[1].Id[0:8]},
+				Oid: []string{commits[0].GetId()[0:10], commits[1].GetId()[0:8]},
 			},
 			expectedCommits: commits,
 		},
@@ -167,6 +167,6 @@ func TestSuccessfulListCommitsByOidLargeRequest(t *testing.T) {
 
 	require.Equal(t, len(masterCommitids), len(actualCommits))
 	for i, actual := range actualCommits {
-		require.Equal(t, masterCommitids[i], actual.Id, "commit ID must match, entry %d", i)
+		require.Equal(t, masterCommitids[i], actual.GetId(), "commit ID must match, entry %d", i)
 	}
 }

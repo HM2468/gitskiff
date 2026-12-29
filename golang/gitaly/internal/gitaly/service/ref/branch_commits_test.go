@@ -1,6 +1,7 @@
 package ref
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -55,11 +56,11 @@ func TestFindLocalBranches_rawCommitCompatibility(t *testing.T) {
 	var received []*gitalypb.FindLocalBranchResponse
 	for {
 		response, err := stream.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
-		received = append(received, response.Branches...)
+		received = append(received, response.GetBranches()...)
 	}
 	require.Len(t, received, len(expected))
 	for i := range expected {
@@ -74,10 +75,10 @@ func TestFindLocalBranches_rawCommitCompatibility(t *testing.T) {
 	require.Len(t, all, 2*len(expected))
 	require.Len(t, remote, len(expected))
 	for i, branch := range expected {
-		remoteName := []byte(strings.Replace(string(branch.Name), "refs/heads/", "refs/remotes/origin/", 1))
-		testhelper.ProtoEqual(t, &gitalypb.FindAllBranchesResponse_Branch{Name: branch.Name, Target: branch.Commit}, all[i])
-		testhelper.ProtoEqual(t, &gitalypb.FindAllBranchesResponse_Branch{Name: remoteName, Target: branch.Commit}, all[len(expected)+i])
-		testhelper.ProtoEqual(t, &gitalypb.Branch{Name: remoteName, TargetCommit: branch.Commit}, remote[i])
+		remoteName := []byte(strings.Replace(string(branch.GetName()), "refs/heads/", "refs/remotes/origin/", 1))
+		testhelper.ProtoEqual(t, &gitalypb.FindAllBranchesResponse_Branch{Name: branch.GetName(), Target: branch.GetCommit()}, all[i])
+		testhelper.ProtoEqual(t, &gitalypb.FindAllBranchesResponse_Branch{Name: remoteName, Target: branch.GetCommit()}, all[len(expected)+i])
+		testhelper.ProtoEqual(t, &gitalypb.Branch{Name: remoteName, TargetCommit: branch.GetCommit()}, remote[i])
 	}
 }
 
@@ -106,13 +107,13 @@ func BenchmarkFindLocalBranches(b *testing.B) {
 				received := 0
 				for {
 					response, err := stream.Recv()
-					if err == io.EOF {
+					if errors.Is(err, io.EOF) {
 						break
 					}
 					if err != nil {
 						b.Fatal(err)
 					}
-					received += len(response.Branches)
+					received += len(response.GetBranches())
 				}
 				if received != count {
 					b.Fatalf("received %d branches, want %d", received, count)
@@ -151,11 +152,11 @@ func BenchmarkFindAllBranchRPCs(b *testing.B) {
 					require.NoError(b, err)
 					for {
 						response, err := stream.Recv()
-						if err == io.EOF {
+						if errors.Is(err, io.EOF) {
 							break
 						}
 						require.NoError(b, err)
-						count += len(response.Branches)
+						count += len(response.GetBranches())
 					}
 					require.Equal(b, 1000, count)
 				} else {
@@ -163,11 +164,11 @@ func BenchmarkFindAllBranchRPCs(b *testing.B) {
 					require.NoError(b, err)
 					for {
 						response, err := stream.Recv()
-						if err == io.EOF {
+						if errors.Is(err, io.EOF) {
 							break
 						}
 						require.NoError(b, err)
-						count += len(response.Branches)
+						count += len(response.GetBranches())
 					}
 					require.Equal(b, 2000, count)
 				}

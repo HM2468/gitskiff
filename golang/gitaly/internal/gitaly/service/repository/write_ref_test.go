@@ -67,19 +67,19 @@ func TestWriteRefSuccessful(t *testing.T) {
 
 			require.Len(t, txManager.Votes(), tc.expectedVotes)
 
-			if bytes.Equal(tc.req.Ref, []byte("HEAD")) {
+			if bytes.Equal(tc.req.GetRef(), []byte("HEAD")) {
 				content := testhelper.MustReadFile(t, filepath.Join(repoPath, "HEAD"))
 
-				refRevision := bytes.Join([][]byte{[]byte("ref: "), tc.req.Revision, []byte("\n")}, nil)
+				refRevision := bytes.Join([][]byte{[]byte("ref: "), tc.req.GetRevision(), []byte("\n")}, nil)
 
 				require.EqualValues(t, refRevision, content)
 				return
 			}
-			rev := gittest.Exec(t, cfg, "--git-dir", repoPath, "log", "--pretty=%H", "-1", string(tc.req.Ref))
+			rev := gittest.Exec(t, cfg, "--git-dir", repoPath, "log", "--pretty=%H", "-1", string(tc.req.GetRef()))
 
 			rev = bytes.Replace(rev, []byte("\n"), nil, 1)
 
-			require.Equal(t, string(tc.req.Revision), string(rev))
+			require.Equal(t, string(tc.req.GetRevision()), string(rev))
 		})
 	}
 }

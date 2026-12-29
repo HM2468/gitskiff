@@ -160,6 +160,6 @@ func BuildWithRepo(tb testing.TB, opts ...Option) (config.Cfg, *gitalypb.Reposit
 	cfgBuilder := NewGitalyCfgBuilder(opts...)
 
 	cfg, repos := cfgBuilder.BuildWithRepoAt(tb, tb.Name())
-	repoPath := filepath.Join(cfg.Storages[0].Path, repos[0].RelativePath)
+	repoPath := filepath.Join(cfg.Storages[0].Path, repos[0].GetRelativePath())
 	return cfg, repos[0], repoPath
 }

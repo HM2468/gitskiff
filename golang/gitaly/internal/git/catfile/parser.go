@@ -115,7 +115,7 @@ func (p *parser) ParseCommit(object git.Object) (*gitalypb.GitCommit, error) {
 			commit.BodySize = int64(len(body))
 			commit.Body = body
 			if max := helper.MaxCommitOrTagMessageSize; len(body) > max {
-				commit.Body = commit.Body[:max]
+				commit.Body = commit.GetBody()[:max]
 			}
 		}
 	}
@@ -242,7 +242,7 @@ func (p *parser) parseTag(object git.Object, name []byte) (*gitalypb.Tag, tagged
 		case "type":
 			tagged.objectType = value
 		case "tag":
-			if len(tag.Name) == 0 {
+			if len(tag.GetName()) == 0 {
 				tag.Name = []byte(value)
 			}
 		case "tagger":

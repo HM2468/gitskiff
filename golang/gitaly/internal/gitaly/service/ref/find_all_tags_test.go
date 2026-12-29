@@ -3,6 +3,7 @@ package ref
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -84,7 +85,7 @@ func TestFindAllTags_successful(t *testing.T) {
 	var receivedTags []*gitalypb.Tag
 	for {
 		r, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
@@ -299,7 +300,7 @@ func TestFindAllTags_duplicateAnnotatedTags(t *testing.T) {
 	var receivedTags []*gitalypb.Tag
 	for {
 		r, err := c.Recv()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		require.NoError(t, err)
@@ -329,8 +330,8 @@ func TestFindAllTags_duplicateAnnotatedTags(t *testing.T) {
 			Message:     []byte("message"),
 			MessageSize: 7,
 			Tagger: &gitalypb.CommitAuthor{
-				Name:     gittest.TestUser.Name,
-				Email:    gittest.TestUser.Email,
+				Name:     gittest.TestUser.GetName(),
+				Email:    gittest.TestUser.GetEmail(),
 				Date:     timestamppb.New(date),
 				Timezone: []byte(dateOffset),
 			},
@@ -342,8 +343,8 @@ func TestFindAllTags_duplicateAnnotatedTags(t *testing.T) {
 			Message:     []byte("message"),
 			MessageSize: 7,
 			Tagger: &gitalypb.CommitAuthor{
-				Name:     gittest.TestUser.Name,
-				Email:    gittest.TestUser.Email,
+				Name:     gittest.TestUser.GetName(),
+				Email:    gittest.TestUser.GetEmail(),
 				Date:     timestamppb.New(date),
 				Timezone: []byte(dateOffset),
 			},
@@ -444,7 +445,7 @@ func TestFindAllTags_nestedTags(t *testing.T) {
 					expectedTag.TargetCommit = commit
 				}
 
-				expectedTags[string(expectedTag.Name)] = expectedTag
+				expectedTags[string(expectedTag.GetName())] = expectedTag
 			}
 
 			rpcRequest := &gitalypb.FindAllTagsRequest{Repository: repoProto}
@@ -455,7 +456,7 @@ func TestFindAllTags_nestedTags(t *testing.T) {
 			var receivedTags []*gitalypb.Tag
 			for {
 				r, err := c.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 				require.NoError(t, err)
@@ -464,7 +465,7 @@ func TestFindAllTags_nestedTags(t *testing.T) {
 
 			require.Len(t, receivedTags, len(expectedTags))
 			for _, receivedTag := range receivedTags {
-				assert.Equal(t, expectedTags[string(receivedTag.Name)], receivedTag)
+				assert.Equal(t, expectedTags[string(receivedTag.GetName())], receivedTag)
 			}
 		})
 	}
@@ -625,7 +626,7 @@ func testFindAllTagsPagination(t *testing.T, ctx context.Context) {
 				}
 
 				for _, tag := range response.GetTags() {
-					tags = append(tags, tag.Id)
+					tags = append(tags, tag.GetId())
 				}
 			}
 
@@ -641,13 +642,13 @@ func TestFindAllTags_sorted(t *testing.T) {
 	repo := localrepo.NewTestRepo(t, cfg, repoProto)
 	headCommit, err := repo.ReadCommit(ctx, "HEAD")
 	require.NoError(t, err)
-	annotatedTagID, err := repo.WriteTag(ctx, git.ObjectID(headCommit.Id), "commit", []byte("annotated"), []byte("message"), gittest.TestUser, time.Now())
+	annotatedTagID, err := repo.WriteTag(ctx, git.ObjectID(headCommit.GetId()), "commit", []byte("annotated"), []byte("message"), gittest.TestUser, time.Now())
 	require.NoError(t, err)
 	require.NoError(t, repo.UpdateRef(ctx, "refs/tags/annotated", annotatedTagID, gittest.DefaultObjectHash.ZeroOID))
 
 	require.NoError(t, repo.ExecAndWait(ctx, gitcmd.Command{
 		Name: "tag",
-		Args: []string{"not-annotated", headCommit.Id},
+		Args: []string{"not-annotated", headCommit.GetId()},
 	}, gitcmd.WithDisabledHooks()))
 
 	for _, tc := range []struct {
@@ -660,7 +661,7 @@ func TestFindAllTags_sorted(t *testing.T) {
 			sortBy: &gitalypb.FindAllTagsRequest_SortBy{Key: gitalypb.FindAllTagsRequest_SortBy_REFNAME},
 			exp: []string{
 				annotatedTagID.String(),
-				headCommit.Id,
+				headCommit.GetId(),
 				"f4e6814c3e4e7a0de82a9e7cd20c626cc963a2f8",
 				"8a2a6eb295bb170b34c24c76c49ed0e9b2eaf34b",
 				"8f03acbcd11c53d9c9468078f32a2622005a4841",
@@ -672,7 +673,7 @@ func TestFindAllTags_sorted(t *testing.T) {
 			exp: []string{
 				"f4e6814c3e4e7a0de82a9e7cd20c626cc963a2f8",
 				"8a2a6eb295bb170b34c24c76c49ed0e9b2eaf34b",
-				headCommit.Id,
+				headCommit.GetId(),
 				"8f03acbcd11c53d9c9468078f32a2622005a4841",
 				annotatedTagID.String(),
 			},
@@ -683,7 +684,7 @@ func TestFindAllTags_sorted(t *testing.T) {
 			exp: []string{
 				annotatedTagID.String(),
 				"8f03acbcd11c53d9c9468078f32a2622005a4841",
-				headCommit.Id,
+				headCommit.GetId(),
 				"8a2a6eb295bb170b34c24c76c49ed0e9b2eaf34b",
 				"f4e6814c3e4e7a0de82a9e7cd20c626cc963a2f8",
 			},
@@ -699,12 +700,12 @@ func TestFindAllTags_sorted(t *testing.T) {
 			var tags []string
 			for {
 				r, err := c.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 				require.NoError(t, err)
 				for _, tag := range r.GetTags() {
-					tags = append(tags, tag.Id)
+					tags = append(tags, tag.GetId())
 				}
 			}
 
@@ -773,7 +774,7 @@ func BenchmarkFindAllTags(b *testing.B) {
 
 			for {
 				_, err := stream.Recv()
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 				require.NoError(b, err)

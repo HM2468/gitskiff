@@ -110,7 +110,7 @@ func (s *server) sendBranchesFromRefs(ctx context.Context, repo *localrepo.Repo,
 	}
 	for sent+len(branches) < opts.Limit {
 		fields, err := readRefHeader(reader)
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		if err != nil {

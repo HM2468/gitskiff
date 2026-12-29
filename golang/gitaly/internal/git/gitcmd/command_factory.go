@@ -317,12 +317,12 @@ func setupHookDirectories(cfg config.Cfg, factoryCfg execCommandFactoryConfig) (
 	}
 
 	return hookDirectories{
-			tempHooksPath: tempHooksPath,
-		}, func() {
-			if err := os.RemoveAll(tempHooksPath); err != nil {
-				log.Default().WithError(err).Error("cleaning up temporary hooks path")
-			}
-		}, nil
+		tempHooksPath: tempHooksPath,
+	}, func() {
+		if err := os.RemoveAll(tempHooksPath); err != nil {
+			log.Default().WithError(err).Error("cleaning up temporary hooks path")
+		}
+	}, nil
 }
 
 func statDiffers(a, b os.FileInfo) bool {

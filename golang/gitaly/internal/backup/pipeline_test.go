@@ -115,7 +115,7 @@ func testPipeline(t *testing.T, init func() *Pipeline) {
 
 		strategy := MockStrategy{
 			CreateFunc: func(_ context.Context, req *CreateRequest) error {
-				switch req.Repository.StorageName {
+				switch req.Repository.GetStorageName() {
 				case "normal":
 					return nil
 				case "skip":
@@ -123,7 +123,7 @@ func testPipeline(t *testing.T, init func() *Pipeline) {
 				case "error":
 					return assert.AnError
 				}
-				require.Failf(t, "unexpected call to Create", "StorageName = %q", req.Repository.StorageName)
+				require.Failf(t, "unexpected call to Create", "StorageName = %q", req.Repository.GetStorageName())
 				return nil
 			},
 		}
@@ -147,7 +147,7 @@ func testPipeline(t *testing.T, init func() *Pipeline) {
 
 		strategy := MockStrategy{
 			RestoreFunc: func(_ context.Context, req *RestoreRequest) error {
-				switch req.Repository.StorageName {
+				switch req.Repository.GetStorageName() {
 				case "normal":
 					return nil
 				case "skip":
@@ -155,7 +155,7 @@ func testPipeline(t *testing.T, init func() *Pipeline) {
 				case "error":
 					return assert.AnError
 				}
-				require.Failf(t, "unexpected call to Restore", "StorageName = %q", req.Repository.StorageName)
+				require.Failf(t, "unexpected call to Restore", "StorageName = %q", req.Repository.GetStorageName())
 				return nil
 			},
 		}

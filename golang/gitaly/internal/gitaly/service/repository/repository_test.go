@@ -103,7 +103,7 @@ func TestRepositoryExists(t *testing.T) {
 				return
 			}
 
-			require.Equal(t, tc.exists, response.Exists)
+			require.Equal(t, tc.exists, response.GetExists())
 		})
 	}
 }
@@ -145,7 +145,7 @@ func TestSuccessfulHasLocalBranches(t *testing.T) {
 				return
 			}
 
-			require.Equal(t, tc.value, response.Value)
+			require.Equal(t, tc.value, response.GetValue())
 		})
 	}
 }

@@ -69,7 +69,7 @@ func TestListBlobs(t *testing.T) {
 				lfsPointer1,
 			},
 			expectedBlobs: []*gitalypb.ListBlobsResponse_Blob{
-				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].Size},
+				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].GetSize()},
 			},
 		},
 		{
@@ -81,7 +81,7 @@ func TestListBlobs(t *testing.T) {
 			// When iterating blobs directly, we cannot deduce a path and thus don't get
 			// any as response.
 			expectedBlobs: []*gitalypb.ListBlobsResponse_Blob{
-				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].Size},
+				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].GetSize()},
 			},
 		},
 		{
@@ -92,9 +92,9 @@ func TestListBlobs(t *testing.T) {
 				lfsPointer3,
 			},
 			expectedBlobs: []*gitalypb.ListBlobsResponse_Blob{
-				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].Size},
-				{Oid: lfsPointer2, Size: lfsPointers[lfsPointer2].Size},
-				{Oid: lfsPointer3, Size: lfsPointers[lfsPointer3].Size},
+				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].GetSize()},
+				{Oid: lfsPointer2, Size: lfsPointers[lfsPointer2].GetSize()},
+				{Oid: lfsPointer3, Size: lfsPointers[lfsPointer3].GetSize()},
 			},
 		},
 		{
@@ -189,9 +189,9 @@ func TestListBlobs(t *testing.T) {
 			},
 			bytesLimit: -1,
 			expectedBlobs: []*gitalypb.ListBlobsResponse_Blob{
-				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].Size, Data: lfsPointers[lfsPointer1].Data},
-				{Oid: lfsPointer2, Size: lfsPointers[lfsPointer2].Size, Data: lfsPointers[lfsPointer2].Data},
-				{Oid: lfsPointer3, Size: lfsPointers[lfsPointer3].Size, Data: lfsPointers[lfsPointer3].Data},
+				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].GetSize(), Data: lfsPointers[lfsPointer1].GetData()},
+				{Oid: lfsPointer2, Size: lfsPointers[lfsPointer2].GetSize(), Data: lfsPointers[lfsPointer2].GetData()},
+				{Oid: lfsPointer3, Size: lfsPointers[lfsPointer3].GetSize(), Data: lfsPointers[lfsPointer3].GetData()},
 			},
 		},
 		{
@@ -203,9 +203,9 @@ func TestListBlobs(t *testing.T) {
 			},
 			bytesLimit: 10,
 			expectedBlobs: []*gitalypb.ListBlobsResponse_Blob{
-				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].Size, Data: lfsPointers[lfsPointer1].Data[:10]},
-				{Oid: lfsPointer2, Size: lfsPointers[lfsPointer2].Size, Data: lfsPointers[lfsPointer2].Data[:10]},
-				{Oid: lfsPointer3, Size: lfsPointers[lfsPointer3].Size, Data: lfsPointers[lfsPointer3].Data[:10]},
+				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].GetSize(), Data: lfsPointers[lfsPointer1].GetData()[:10]},
+				{Oid: lfsPointer2, Size: lfsPointers[lfsPointer2].GetSize(), Data: lfsPointers[lfsPointer2].GetData()[:10]},
+				{Oid: lfsPointer3, Size: lfsPointers[lfsPointer3].GetSize(), Data: lfsPointers[lfsPointer3].GetData()[:10]},
 			},
 		},
 		{
@@ -217,9 +217,9 @@ func TestListBlobs(t *testing.T) {
 			},
 			bytesLimit: 9000,
 			expectedBlobs: []*gitalypb.ListBlobsResponse_Blob{
-				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].Size, Data: lfsPointers[lfsPointer1].Data},
-				{Oid: lfsPointer2, Size: lfsPointers[lfsPointer2].Size, Data: lfsPointers[lfsPointer2].Data},
-				{Oid: lfsPointer3, Size: lfsPointers[lfsPointer3].Size, Data: lfsPointers[lfsPointer3].Data},
+				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].GetSize(), Data: lfsPointers[lfsPointer1].GetData()},
+				{Oid: lfsPointer2, Size: lfsPointers[lfsPointer2].GetSize(), Data: lfsPointers[lfsPointer2].GetData()},
+				{Oid: lfsPointer3, Size: lfsPointers[lfsPointer3].GetSize(), Data: lfsPointers[lfsPointer3].GetData()},
 			},
 		},
 		{
@@ -231,9 +231,9 @@ func TestListBlobs(t *testing.T) {
 			},
 			bytesLimit: 128,
 			expectedBlobs: []*gitalypb.ListBlobsResponse_Blob{
-				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].Size, Data: lfsPointers[lfsPointer1].Data[:128]},
-				{Oid: lfsPointer2, Size: lfsPointers[lfsPointer2].Size, Data: lfsPointers[lfsPointer2].Data},
-				{Oid: lfsPointer3, Size: lfsPointers[lfsPointer3].Size, Data: lfsPointers[lfsPointer3].Data},
+				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].GetSize(), Data: lfsPointers[lfsPointer1].GetData()[:128]},
+				{Oid: lfsPointer2, Size: lfsPointers[lfsPointer2].GetSize(), Data: lfsPointers[lfsPointer2].GetData()},
+				{Oid: lfsPointer3, Size: lfsPointers[lfsPointer3].GetSize(), Data: lfsPointers[lfsPointer3].GetData()},
 			},
 		},
 		{
@@ -247,7 +247,7 @@ func TestListBlobs(t *testing.T) {
 				{Oid: bigBlobOID.String(), Size: int64(len(bigBlobContents)), Data: bigBlobContents[:streamio.WriteBufferSize]},
 				{Data: bigBlobContents[streamio.WriteBufferSize : 2*streamio.WriteBufferSize]},
 				{Data: bigBlobContents[2*streamio.WriteBufferSize:]},
-				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].Size, Data: lfsPointers[lfsPointer1].Data},
+				{Oid: lfsPointer1, Size: lfsPointers[lfsPointer1].GetSize(), Data: lfsPointers[lfsPointer1].GetData()},
 			},
 		},
 	} {
@@ -271,7 +271,7 @@ func TestListBlobs(t *testing.T) {
 					break
 				}
 
-				blobs = append(blobs, resp.Blobs...)
+				blobs = append(blobs, resp.GetBlobs()...)
 			}
 
 			testhelper.ProtoEqual(t, tc.expectedBlobs, blobs)
@@ -293,7 +293,7 @@ func TestListAllBlobs(t *testing.T) {
 	// helpers here, we need to manually substitute the rewritten relative path with the original one when sending
 	// it back through the API.
 	quarantinedRepo := quarantine.QuarantinedRepo()
-	quarantinedRepo.RelativePath = repo.RelativePath
+	quarantinedRepo.RelativePath = repo.GetRelativePath()
 
 	quarantineRepoWithoutAlternates := proto.Clone(quarantinedRepo).(*gitalypb.Repository)
 	quarantineRepoWithoutAlternates.GitAlternateObjectDirectories = []string{}
@@ -374,11 +374,11 @@ func TestListAllBlobs(t *testing.T) {
 				require.Greater(t, len(blobs), 300)
 				for _, blob := range blobs {
 					emptyBlobID := "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
-					if blob.Oid == emptyBlobID {
-						require.Empty(t, blob.Data)
-						require.Equal(t, int64(0), blob.Size)
+					if blob.GetOid() == emptyBlobID {
+						require.Empty(t, blob.GetData())
+						require.Equal(t, int64(0), blob.GetSize())
 					} else {
-						require.Len(t, blob.Data, 1)
+						require.Len(t, blob.GetData(), 1)
 					}
 				}
 			},
@@ -416,7 +416,7 @@ func TestListAllBlobs(t *testing.T) {
 					break
 				}
 
-				blobs = append(blobs, resp.Blobs...)
+				blobs = append(blobs, resp.GetBlobs()...)
 			}
 
 			tc.verify(t, blobs)
@@ -458,7 +458,7 @@ func BenchmarkListAllBlobs(b *testing.B) {
 
 				for {
 					_, err := stream.Recv()
-					if err == io.EOF {
+					if errors.Is(err, io.EOF) {
 						break
 					}
 					require.NoError(b, err)
@@ -504,7 +504,7 @@ func BenchmarkListBlobs(b *testing.B) {
 
 				for {
 					_, err := stream.Recv()
-					if err == io.EOF {
+					if errors.Is(err, io.EOF) {
 						break
 					}
 					require.NoError(b, err)

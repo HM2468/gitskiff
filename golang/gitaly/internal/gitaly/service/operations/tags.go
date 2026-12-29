@@ -20,21 +20,21 @@ import (
 
 // nolint: revive,stylecheck // This is unintentionally missing documentation.
 func (s *Server) UserDeleteTag(ctx context.Context, req *gitalypb.UserDeleteTagRequest) (*gitalypb.UserDeleteTagResponse, error) {
-	if len(req.TagName) == 0 {
+	if len(req.GetTagName()) == 0 {
 		return nil, status.Errorf(codes.InvalidArgument, "empty tag name")
 	}
 
-	if req.User == nil {
+	if req.GetUser() == nil {
 		return nil, status.Errorf(codes.InvalidArgument, "empty user")
 	}
 
-	referenceName := git.ReferenceName(fmt.Sprintf("refs/tags/%s", req.TagName))
+	referenceName := git.ReferenceName(fmt.Sprintf("refs/tags/%s", req.GetTagName()))
 	revision, err := s.localrepo(req.GetRepository()).ResolveRevision(ctx, referenceName.Revision())
 	if err != nil {
-		return nil, status.Errorf(codes.FailedPrecondition, "tag not found: %s", req.TagName)
+		return nil, status.Errorf(codes.FailedPrecondition, "tag not found: %s", req.GetTagName())
 	}
 
-	if err := s.updateReferenceWithHooks(ctx, req.Repository, req.User, nil, referenceName, git.ObjectHashSHA1.ZeroOID, revision); err != nil {
+	if err := s.updateReferenceWithHooks(ctx, req.GetRepository(), req.GetUser(), nil, referenceName, git.ObjectHashSHA1.ZeroOID, revision); err != nil {
 		var hookError updateref.CustomHookError
 		if errors.As(err, &hookError) {
 			return &gitalypb.UserDeleteTagResponse{
@@ -57,23 +57,23 @@ func validateUserCreateTag(req *gitalypb.UserCreateTagRequest) error {
 	// Emulate validations done by Ruby. A lot of these (e.g. the
 	// upper-case error messages) can be simplified once we're not
 	// doing bug-for-bug Ruby emulation anymore)
-	if len(req.TagName) == 0 {
+	if len(req.GetTagName()) == 0 {
 		return status.Errorf(codes.InvalidArgument, "empty tag name")
 	}
 
-	if bytes.Contains(req.TagName, []byte(" ")) {
-		return status.Errorf(codes.Unknown, "Could not update refs/tags/%s. Please refresh and try again.", req.TagName)
+	if bytes.Contains(req.GetTagName(), []byte(" ")) {
+		return status.Errorf(codes.Unknown, "Could not update refs/tags/%s. Please refresh and try again.", req.GetTagName())
 	}
 
-	if req.User == nil {
+	if req.GetUser() == nil {
 		return status.Errorf(codes.InvalidArgument, "empty user")
 	}
 
-	if len(req.TargetRevision) == 0 {
+	if len(req.GetTargetRevision()) == 0 {
 		return status.Error(codes.InvalidArgument, "empty target revision")
 	}
 
-	if bytes.Contains(req.Message, []byte("\000")) {
+	if bytes.Contains(req.GetMessage(), []byte("\000")) {
 		return status.Errorf(codes.Unknown, "ArgumentError: string contains null byte")
 	}
 
@@ -92,7 +92,7 @@ func (s *Server) UserCreateTag(ctx context.Context, req *gitalypb.UserCreateTagR
 		return nil, err
 	}
 
-	targetRevision := git.Revision(req.TargetRevision)
+	targetRevision := git.Revision(req.GetTargetRevision())
 
 	committerTime, err := dateFromProto(req)
 	if err != nil {
@@ -104,13 +104,13 @@ func (s *Server) UserCreateTag(ctx context.Context, req *gitalypb.UserCreateTagR
 		return nil, err
 	}
 
-	tag, tagID, err := s.createTag(ctx, quarantineRepo, targetRevision, req.TagName, req.Message, req.User, committerTime)
+	tag, tagID, err := s.createTag(ctx, quarantineRepo, targetRevision, req.GetTagName(), req.GetMessage(), req.GetUser(), committerTime)
 	if err != nil {
 		return nil, err
 	}
 
-	referenceName := git.ReferenceName(fmt.Sprintf("refs/tags/%s", req.TagName))
-	if err := s.updateReferenceWithHooks(ctx, req.Repository, req.User, quarantineDir, referenceName, tagID, git.ObjectHashSHA1.ZeroOID); err != nil {
+	referenceName := git.ReferenceName(fmt.Sprintf("refs/tags/%s", req.GetTagName()))
+	if err := s.updateReferenceWithHooks(ctx, req.GetRepository(), req.GetUser(), quarantineDir, referenceName, tagID, git.ObjectHashSHA1.ZeroOID); err != nil {
 		var hookError updateref.CustomHookError
 		if errors.As(err, &hookError) {
 			return &gitalypb.UserCreateTagResponse{
@@ -124,7 +124,7 @@ func (s *Server) UserCreateTag(ctx context.Context, req *gitalypb.UserCreateTagR
 				return &gitalypb.UserCreateTagResponse{
 					Tag:    nil,
 					Exists: true,
-				}, status.Errorf(codes.Unknown, "Could not update refs/tags/%s. Please refresh and try again.", req.TagName)
+				}, status.Errorf(codes.Unknown, "Could not update refs/tags/%s. Please refresh and try again.", req.GetTagName())
 			}
 
 			return &gitalypb.UserCreateTagResponse{
@@ -236,8 +236,8 @@ func (s *Server) createTag(
 		tagObject = &gitalypb.Tag{
 			Name:        tagName,
 			Id:          tagObjectID.String(),
-			Message:     createdTag.Message,
-			MessageSize: createdTag.MessageSize,
+			Message:     createdTag.GetMessage(),
+			MessageSize: createdTag.GetMessageSize(),
 			// TargetCommit: is filled in below if needed
 		}
 

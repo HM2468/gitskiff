@@ -319,7 +319,6 @@ func TestUserApplyPatch(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
 			repo := localrepo.NewTestRepo(t, cfg, repoProto)
 
@@ -584,9 +583,9 @@ func TestUserApplyPatch_successful(t *testing.T) {
 				require.NoError(t, err)
 
 				require.NotNil(t, commit)
-				require.Equal(t, string(commit.Subject), testCase.commitMessages[index])
-				require.Equal(t, string(commit.Author.Email), "patchuser@gitlab.org")
-				require.Equal(t, string(commit.Committer.Email), string(gittest.TestUser.Email))
+				require.Equal(t, string(commit.GetSubject()), testCase.commitMessages[index])
+				require.Equal(t, string(commit.GetAuthor().GetEmail()), "patchuser@gitlab.org")
+				require.Equal(t, string(commit.GetCommitter().GetEmail()), string(gittest.TestUser.GetEmail()))
 			}
 		})
 	}
@@ -624,7 +623,7 @@ func TestUserApplyPatch_stableID(t *testing.T) {
 
 	response, err := stream.CloseAndRecv()
 	require.NoError(t, err)
-	require.True(t, response.BranchUpdate.BranchCreated)
+	require.True(t, response.GetBranchUpdate().GetBranchCreated())
 
 	patchedCommit, err := repo.ReadCommit(ctx, git.Revision("branch"))
 	require.NoError(t, err)
@@ -644,8 +643,8 @@ func TestUserApplyPatch_stableID(t *testing.T) {
 			Timezone: []byte("+0200"),
 		},
 		Committer: &gitalypb.CommitAuthor{
-			Name:     gittest.TestUser.Name,
-			Email:    gittest.TestUser.Email,
+			Name:     gittest.TestUser.GetName(),
+			Email:    gittest.TestUser.GetEmail(),
 			Date:     &timestamppb.Timestamp{Seconds: 1234512345},
 			Timezone: []byte("+0800"),
 		},
@@ -694,7 +693,7 @@ func TestUserApplyPatch_transactional(t *testing.T) {
 	response, err := stream.CloseAndRecv()
 	require.NoError(t, err)
 
-	require.True(t, response.BranchUpdate.BranchCreated)
+	require.True(t, response.GetBranchUpdate().GetBranchCreated())
 
 	require.Equal(t, 15, len(txManager.Votes()))
 }
@@ -764,7 +763,6 @@ func TestFailedValidationUserApplyPatch(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-
 			stream, err := client.UserApplyPatch(ctx)
 			require.NoError(t, err)
 

@@ -32,7 +32,7 @@ func (s *server) GetInfoByShortLog(req *gitalypb.GetInfoByShortLogRequest, strea
 		subCmd.Flags = append(subCmd.Flags, gitcmd.Flag{Name: "--committer"})
 	}
 
-	cmd, err := s.gitCmdFactory.New(ctx, req.Repository, subCmd, gitcmd.WithSetupStdout())
+	cmd, err := s.gitCmdFactory.New(ctx, req.GetRepository(), subCmd, gitcmd.WithSetupStdout())
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
 			return err
@@ -87,7 +87,7 @@ func formatAndSend(output string, stream gitalypb.CommitService_GetInfoByShortLo
 		items = strings.Split(items[1], ">")
 		tmpEmail := strings.ToLower(items[0])
 
-		if res.Data[tmpEmail] == nil {
+		if res.GetData()[tmpEmail] == nil {
 			e := &gitalypb.GetInfoByShortLogResponse_Email{
 				Email: []byte(tmpEmail),
 				Name:  []byte(tmpName),

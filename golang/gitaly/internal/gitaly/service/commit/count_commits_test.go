@@ -149,7 +149,7 @@ func TestSuccessfulCountCommitsRequest(t *testing.T) {
 
 			response, err := client.CountCommits(ctx, request)
 			require.NoError(t, err)
-			require.Equal(t, response.Count, testCase.count)
+			require.Equal(t, response.GetCount(), testCase.count)
 		})
 	}
 }

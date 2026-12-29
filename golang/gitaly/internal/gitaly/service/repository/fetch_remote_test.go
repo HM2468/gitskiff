@@ -50,14 +50,14 @@ func TestFetchRemoteSuccess(t *testing.T) {
 	resp, err := client.FetchRemote(ctx, req)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
-	require.Equal(t, resp.RefsChanged, true)
+	require.Equal(t, resp.GetRefsChanged(), true)
 
 	// Ensure that it returns true if we're asked not to check
 	req.CheckRefsChanged = false
 	resp, err = client.FetchRemote(ctx, req)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
-	require.Equal(t, resp.RefsChanged, true)
+	require.Equal(t, resp.GetRefsChanged(), true)
 }
 
 func TestFetchRemote_sshCommand(t *testing.T) {

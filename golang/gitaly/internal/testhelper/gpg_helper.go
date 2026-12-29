@@ -20,7 +20,6 @@ func CheckGpgSigned(t *testing.T, ctx context.Context, secretKeyPath string, sig
 				os.RemoveAll(filepath.Join(testHome, ".gnupg"))
 			}
 		}
-
 	}()
 
 	gpgBinPath, err := exec.LookPath("gpg2")
