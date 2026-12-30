@@ -252,12 +252,12 @@ module UiComponentsHelper
     tag.div(letter, class: classes, title:, style: [ inline_style, color_style ].compact.join)
   end
 
-  # Read-only JSON, pretty-printed and colored with the theme's syntax tokens.
-  # A wrapping block, not a code block: long values never scroll sideways.
-  def ui_json(value, extra_class: nil)
+  # Read-only JSON, pretty-printed and colored. A .json-field, not a code block:
+  # light in every theme, and long values wrap instead of scrolling sideways.
+  def ui_json(value, extra_class: nil, **options)
     tag.div(safe_join(ui_json_tokens(value.as_json, 0)),
-            class: [ 'code-sample rounded-md border px-3 py-2 font-mono text-code leading-relaxed',
-                     'whitespace-pre-wrap break-words', extra_class ].compact.join(' '))
+            class: [ 'json-field rounded-md border px-3 py-2 font-mono text-code leading-relaxed',
+                     'whitespace-pre-wrap break-words', extra_class ].compact.join(' '), **options)
   end
 
   def ui_image_avatar(url, label, size: :md, extra_class: nil, title: nil)

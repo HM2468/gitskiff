@@ -193,8 +193,10 @@ html[data-theme="charcoal"] .code-theme {
   --syn-inserted-bg: rgb(63 185 80 / 0.15);
 }
 
-/* Sublime Text Breakers-inspired light palette for Markdown and CodeMirror. */
-:is(.code-block, .code-sample, .markdown-diagram, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
+/* Sublime Text Breakers-inspired light palette for Markdown and CodeMirror.
+   .json-field (a JSON value of a form or a log, not a code sample) takes it in
+   every theme. */
+:is(.json-field, .code-block, .code-sample,.markdown-diagram, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
   --editor-code-bg: #fafafa;
   --editor-code-gutter-bg: #edf1f5;
   --editor-code-border: #cbd3dd;
@@ -224,7 +226,7 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) {
 }
 
 html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
-  :is(.code-block, .code-sample, .markdown-diagram, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
+  :is(.code-block, .code-sample, .markdown-diagram, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"]:not(.json-field) .cm-editor) {
   --editor-code-bg: var(--editor-code-dark-bg);
   --editor-code-gutter-bg: #273039;
   --editor-code-border: #566573;

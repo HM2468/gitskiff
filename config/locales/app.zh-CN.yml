@@ -435,6 +435,7 @@ zh-CN:
       seconds:
         one: "%{count} 秒"
         other: "%{count} 秒"
+    edit_configuration: 点击编辑
     enabled: 启用
     errors:
       busy: 请先完成正在运行的检查，再停用配置或转移仓库。

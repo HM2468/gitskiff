@@ -497,6 +497,7 @@ en:
       seconds:
         one: "%{count} second"
         other: "%{count} seconds"
+    edit_configuration: Click to edit
     enabled: Enabled
     errors:
       busy: Finish running checks before disabling or transferring.
