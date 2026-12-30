@@ -86,6 +86,20 @@ build() {
 
 abs() { case $1 in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
 
+# The SSH host key is the one of the compose stack (DATA_DIR/gate-keys, DATA_DIR
+# from docker/.env), so clients see one key on the public host whichever stack
+# serves it. Without docker/.env it stays in the checkout (gitignored). As in
+# compose, the last assignment wins and a relative path starts at docker/.
+ssh_host_key() {
+  data_dir=
+  if [ -f docker/.env ]; then data_dir=$(sed -n 's/^DATA_DIR=//p' docker/.env | tail -n 1); fi
+  case $data_dir in
+    "") abs golang/git-gate/config/ssh_host_ed25519_key ;;
+    /*) echo "$data_dir/gate-keys/ssh_host_ed25519_key" ;;
+    *) echo "$PWD/docker/$data_dir/gate-keys/ssh_host_ed25519_key" ;;
+  esac
+}
+
 run() {
   svc=$1
   check "$svc"
@@ -160,11 +174,11 @@ run() {
         "$(image_of gitaly)" ;;
     git-gate)
       repos=$(abs "${GITSKIFF_REPOS_PATH:?set GITSKIFF_REPOS_PATH in .env}")
-      # The dev SSH host key lives where the native gate kept it (gitignored);
-      # the entrypoint generates none while the file exists, so the key is
-      # stable across restarts
-      key=golang/git-gate/config/ssh_host_ed25519_key
+      # The entrypoint generates no key while the file exists, so it is stable
+      # across restarts
+      key=$(ssh_host_key)
       if [ ! -f "$key" ]; then
+        mkdir -p "$(dirname "$key")"
         echo "generating the dev SSH host key $key"
         ssh-keygen -q -t ed25519 -N '' -C gitskiff-dev -f "$key"
       fi
@@ -172,7 +186,7 @@ run() {
       # the container the gates listen on the production ports
       exec docker run --rm --name "$name" "${common[@]}" \
         -p 3001:8806 -p 3002:2222 \
-        -v "$PWD/$key:/opt/gitskiff/gate/keys/ssh_host_ed25519_key:ro" \
+        -v "$key:/opt/gitskiff/gate/keys/ssh_host_ed25519_key:ro" \
         -e GITSKIFF_RAILS_URL="$rails_url" \
         -e GITSKIFF_HOST="$GITSKIFF_HOST" -e GITSKIFF_PROTOCOL="$GITSKIFF_PROTOCOL" \
         -e GITSKIFF_REPO_PREFIX="${repos%/}/" \
