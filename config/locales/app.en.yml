@@ -558,12 +558,6 @@ en:
     nothing_to_rerun: 'Nothing to rerun: every check is running or passed.'
     overview: Gitskiff triggers the CI server and receives its results. Which checks
       block a merge is set in each repository's branch protection rules.
-    provider: Provider
-    provider_hint: Both receive the same signed trigger webhook; Jenkins only adds
-      Jenkins examples. It cannot be changed later.
-    providers:
-      jenkins: Jenkins
-      webhook: Generic webhook
     reasons:
       dispatch_blocked: The trigger URL is not allowed
       dispatch_failed: The trigger could not be delivered

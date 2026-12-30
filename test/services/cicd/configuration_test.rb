@@ -20,7 +20,7 @@ class CicdConfigurationTest < CicdUiTestCase
 
   def test_new_global_or_repo_integrations_are_not_supported
     %w[global repo].each do |scope|
-      integration = Cicd::Integration.new(provider: 'jenkins', name: 'Invalid', scope_type: scope,
+      integration = Cicd::Integration.new(name: 'Invalid', scope_type: scope,
         scope_id: (scope == 'repo' ? @repo.id : nil))
       refute integration.valid?
     end
@@ -33,7 +33,7 @@ class CicdConfigurationTest < CicdUiTestCase
 
   def test_legacy_global_record_never_enables_a_repository
     @binding.update!(enabled: false)
-    legacy = Cicd::Integration.create!(provider: 'jenkins', name: 'Legacy', scope_type: 'team', scope_id: @team.id)
+    legacy = Cicd::Integration.create!(name: 'Legacy', scope_type: 'team', scope_id: @team.id)
     Cicd::Integration.where(id: legacy.id).update_all(scope_type: 'global', scope_id: nil)
     legacy.reload
     refute legacy.scoped_to_repo?(@repo)
@@ -122,9 +122,7 @@ class CicdConfigurationTest < CicdUiTestCase
     assert_equal 'moved-secret', @integration.reload.secret_value(:config, :auth_token_secret)
   end
 
-  def test_providers_and_trigger_url
-    refute Cicd::Integration.new(provider: 'gitlab', name: 'X', scope_type: 'team', scope_id: @team.id).valid?
-    assert Cicd::Integration.new(provider: 'webhook', name: 'X', scope_type: 'team', scope_id: @team.id).valid?
+  def test_trigger_url
     @integration.update!(base_url: 'http://jenkins:8080/')
     assert_equal 'http://jenkins:8080/job/tests', @integration.trigger_url(@binding)
     @binding.trigger_path = nil
@@ -164,7 +162,7 @@ class CicdConfigurationTest < CicdUiTestCase
   end
 
   def test_enabled_job_names_are_unique_per_repository_across_integrations
-    other = Cicd::Integration.create!(provider: 'jenkins', name: 'Other', scope_type: 'team', scope_id: @team.id)
+    other = Cicd::Integration.create!(name: 'Other', scope_type: 'team', scope_id: @team.id)
     duplicate = other.integration_repos.new(repo: @repo, binding_key: 'tests', trigger_path: '/x',
                                             config: { 'checks' => [ { 'key' => 'unit' } ] })
     refute duplicate.valid?

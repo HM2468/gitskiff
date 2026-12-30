@@ -119,10 +119,10 @@ class CicdUiRenderingTest < CicdUiTestCase
         html = render_view('teams/cicd/index', team: @team, integrations: [], binding_counts: {})
         refute_includes html, 'translation_missing'
         assert_includes html, I18n.t('cicd.no_integrations')
-        Cicd::Integration::PROVIDERS.each { |provider| assert_includes html, I18n.t("cicd.providers.#{provider}") }
-        form = render_view('teams/cicd/new', team: @team, integration: Cicd::Integration.new(provider: 'webhook', enabled: true))
+        assert_includes html, I18n.t('cicd.add_integration')
+        form = render_view('teams/cicd/new', team: @team, integration: Cicd::Integration.new(enabled: true))
         refute_includes form, 'translation_missing'
-        assert_includes form, 'integration[provider]'
+        assert_includes form, 'integration[configuration_json]'
       end
     end
   end

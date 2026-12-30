@@ -225,7 +225,7 @@ class CicdTriggerIntegrationTest < IntegrationTests::TestCase
       @allowlist_stubbed = true
     end
     repo = IntegrationTests::Fixtures.create_repo(team, path: 'itest-cicd', user: alice)
-    integration = Cicd::Integration.create!(provider: 'webhook', name: "itest #{SecureRandom.hex(3)}", scope_type: 'team',
+    integration = Cicd::Integration.create!(name: "itest #{SecureRandom.hex(3)}", scope_type: 'team',
                                             scope_id: team.id, base_url: @receiver.url, signing_secret: SIGNING_SECRET)
     integration.integration_repos.create!(repo:, binding_key: 'ci', trigger_path: '/hook?token=itest',
                                           config: { 'checks' => [ { 'key' => 'lint' }, { 'key' => 'test', 'name' => 'Tests' } ],

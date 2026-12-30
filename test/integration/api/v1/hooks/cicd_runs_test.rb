@@ -16,7 +16,7 @@ class CicdRunCallbacksIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(team, path: 'itest-cicd-callbacks', user: alice) }
 
   shared_fixture(:job) do
-    integration = Cicd::Integration.create!(provider: 'webhook', name: "itest #{SecureRandom.hex(3)}", scope_type: 'team',
+    integration = Cicd::Integration.create!(name: "itest #{SecureRandom.hex(3)}", scope_type: 'team',
                                             scope_id: team.id, base_url: 'http://127.0.0.1:9')
     integration.integration_repos.create!(repo:, binding_key: 'ci', trigger_path: '/hook',
                                           config: { 'checks' => CHECKS.map { |key| { 'key' => key } } })

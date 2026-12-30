@@ -483,11 +483,6 @@ zh-CN:
     not_triggered: 这个提交上还没有触发
     nothing_to_rerun: 没有需要重跑的检查：所有检查都在运行或已通过。
     overview: Gitskiff 向 CI 服务器发送触发请求并接收结果；哪些检查会阻止合并，在各仓库的分支保护规则里设置。
-    provider: 平台
-    provider_hint: 两种平台收到的触发 webhook 完全相同，选择 Jenkins 只会额外显示 Jenkins 示例。创建后不能修改。
-    providers:
-      jenkins: Jenkins
-      webhook: 通用 Webhook
     reasons:
       dispatch_blocked: 触发地址不在允许范围内
       dispatch_failed: 触发请求投递失败

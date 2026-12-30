@@ -129,7 +129,6 @@ The first version uses 4 existing tables and adds 1 column. The other 11 tables 
 
 | Field | Description |
 | --- | --- |
-| `provider` | `webhook` (generic) or `jenkins`. In the first version both behave the same; `jenkins` only affects examples and copy in the UI |
 | `name`, `enabled`, `scope_type='team'`, `scope_id` | Unchanged |
 | `config.base_url` | Root address of the CI server; the job's trigger path is appended to it |
 | `config.signing_secret` | Outbound HMAC signing secret (kept in the existing `_secret` encrypted storage). S1's migration renamed v7's `webhook_secret` to it in SQL: Active Record Encryption ciphertext is not bound to its key name, so it keeps decrypting |
@@ -406,7 +405,7 @@ Content-Type: application/json
 
 ### 9.1 Team settings -> CI/CD integrations
 
-- Form: name, Provider (Webhook / Jenkins), Base URL, signing secret, optional auth token, enabled switch. Whether to keep the current JSON editor or split into plain fields is decided during implementation (plain fields are more intuitive; the JSON editor is only a convenience).
+- Form: name, Base URL, signing secret, optional auth token, enabled switch. Whether to keep the current JSON editor or split into plain fields is decided during implementation (plain fields are more intuitive; the JSON editor is only a convenience).
 - New "Send test" button (S4, `POST cicd/integrations/:id/test`): one ping (7.3), result in the notice and the log. The button sits on the title row of the delivery log; a Turbo Stream replaces the log, opened, and flashes the result without reloading the page (redelivery answers the same way).
 - "Recent deliveries" (S4, `teams/cicd/_deliveries`): folded by default and limited to the latest 5 (the table keeps 30 days), each with direction, event, result, associated run, time, request and result JSON (never a body or token), with redelivery: a ping is sent again; a trigger is sent again only while its run is open (`Cicd::DispatchJob` with `manual`: a failure is only logged, and a scheduled retry skips a run delivered meanwhile).
 - "Repositories and jobs" is its own read-only page (`GET cicd/integrations/:id/repositories`, `Teams::CicdRepositoriesController`), paginated, linked from the integration page with the number of jobs.
@@ -621,7 +620,7 @@ S0–S6 are implemented: cleanup, configuration, sending, receiving/state machin
 2. ~~Whether `warning` (Jenkins UNSTABLE) lets the gate pass~~ **Decided (S5)**: it passes (`Checks::Run::PASSING_CONCLUSIONS`).
 3. Whether `strict_status_checks` (require CI to run on the latest target branch) is needed: not in the first version.
 4. When a new push supersedes an old run, whether to send `check_run.cancel_requested` to tell CI to stop: the first version only marks it cancelled locally.
-5. Whether the generic Webhook and Jenkins providers need to be distinguished: in the first version they differ only in copy and examples.
+5. ~~Whether the generic Webhook and Jenkins providers need to be distinguished~~ **Decided (2026-12-30)**: they do not. Every CI server gets the same trigger, so the `provider` column was dropped (`20261230000001_drop_cicd_integration_provider.rb`).
 6. Validity period of the callback token: currently "until the main run is terminal, plus the run timeout as a backstop". Whether to also set an absolute upper bound (for example 24 hours).
 7. **Decided (S1)**: keep the integration JSON editor.
 8. **When Gitskiff cannot reach Jenkins** (Jenkins is on an internal network with no inbound channel): the alternative is a pull mode, where Gitskiff provides a "pending runs" interface and Jenkins pulls it periodically (URLTrigger or a scheduled pipeline). Not in the first version; for now `cicd.allowed_hosts` covers the case where Gitskiff can reach Jenkins.

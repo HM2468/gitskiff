@@ -150,8 +150,8 @@ module CiSeed
   # create a second one. Enabled state and other settings edited there are
   # kept; only the endpoint and signing secret the stack needs are kept in step.
   def integration(team, bot)
-    record = Cicd::Integration.find_by(provider: 'jenkins', scope_type: 'team', scope_id: team.id, bot_user_id: bot.id)
-    record ||= Cicd::Integration.new(provider: 'jenkins', scope_type: 'team', scope_id: team.id, bot_user: bot,
+    record = Cicd::Integration.find_by(scope_type: 'team', scope_id: team.id, bot_user_id: bot.id)
+    record ||= Cicd::Integration.new(scope_type: 'team', scope_id: team.id, bot_user: bot,
                                      name: INTEGRATION_NAME, enabled: true)
     created = record.new_record?
     secret = signing_secret

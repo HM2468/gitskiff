@@ -8,7 +8,6 @@
 #  config      :jsonb            not null
 #  enabled     :boolean          default(TRUE), not null
 #  name        :string(255)      not null
-#  provider    :string(32)       not null
 #  scope_type  :string(16)       not null
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
@@ -28,10 +27,6 @@ module Cicd
   class Integration < ActiveRecord::Base
     include JsonbFields
 
-    # Both receive the same signed trigger webhook; jenkins only changes the
-    # examples and copy in the UI
-    PROVIDERS = %w[webhook jenkins].freeze
-
     belongs_to :bot_user, class_name: 'User', optional: true
     has_many :integration_repos, class_name: 'Cicd::IntegrationRepo', foreign_key: :integration_id,
              inverse_of: :integration, dependent: :restrict_with_error
@@ -42,9 +37,8 @@ module Cicd
     has_many :repos, -> { distinct }, through: :integration_repos
 
     jsonb_fields :config, Schema::CONFIG
-    attr_readonly :provider, :scope_type, :scope_id
+    attr_readonly :scope_type, :scope_id
 
-    validates :provider, inclusion: { in: PROVIDERS }
     validates :name, presence: true, length: { maximum: 255 }
     validates :scope_type, inclusion: { in: %w[team] }, on: :create
     validates :enabled, inclusion: { in: [ true, false ] }

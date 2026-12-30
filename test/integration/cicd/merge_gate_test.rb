@@ -16,7 +16,7 @@ class CicdMergeGateIntegrationTest < IntegrationTests::TestCase
 
   # Listens to pushes of a branch nobody pushes, so pull requests trigger nothing
   shared_fixture(:job) do
-    integration = Cicd::Integration.create!(provider: 'jenkins', name: "itest #{SecureRandom.hex(3)}", scope_type: 'team',
+    integration = Cicd::Integration.create!(name: "itest #{SecureRandom.hex(3)}", scope_type: 'team',
                                             scope_id: team.id, base_url: 'http://127.0.0.1:9')
     integration.integration_repos.create!(repo:, binding_key: 'ci', trigger_path: '/hook',
                                           config: { 'checks' => %w[lint test i18n].map { |key| { 'key' => key } },

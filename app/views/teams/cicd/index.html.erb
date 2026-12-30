@@ -3,13 +3,7 @@
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <h1 class="page-title"><%= t('cicd.integrations') %></h1>
-    <% integration_trigger = safe_join([tag.span(t('cicd.add_integration')),
-                                         remix_icon(:chevron_down, extra_class: 'dropdown-caret')]) %>
-    <%= ui_dropdown trigger_content: integration_trigger, trigger_class: 'btn btn-md btn-primary', align: :right do %>
-      <% Cicd::Integration::PROVIDERS.each do |provider| %>
-        <%= link_to t("cicd.providers.#{provider}"), team_cicd_new_path(params[:namespace], provider:), class: dropdown_item_class %>
-      <% end %>
-    <% end %>
+    <%= ui_button t('cicd.add_integration'), href: team_cicd_new_path(params[:namespace]), variant: :primary %>
   </div>
   <p class="text-sm text-gray-500 mb-6"><%= t('cicd.overview') %></p>
   <% if @integrations.empty? %>
@@ -20,7 +14,7 @@
         <div class="rounded-lg border border-(--app-panel-border) list-surface p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <%= link_to integration.name, team_cicd_edit_path(params[:namespace], integration), class: 'font-medium text-sky-700 break-words hover:underline' %>
-            <p class="text-sm text-gray-500"><%= t("cicd.providers.#{integration.provider}", default: integration.provider) %> · <%= cicd_enabled_label(integration.enabled?) %> · <%= t('cicd.repository_count', count: @binding_counts.fetch(integration.id, 0)) %></p>
+            <p class="text-sm text-gray-500"><%= cicd_enabled_label(integration.enabled?) %> · <%= t('cicd.repository_count', count: @binding_counts.fetch(integration.id, 0)) %></p>
           </div>
           <%= ui_button t('cicd.configure'), href: team_cicd_edit_path(params[:namespace], integration), variant: :secondary %>
         </div>

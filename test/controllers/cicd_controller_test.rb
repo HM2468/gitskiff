@@ -76,31 +76,27 @@ class TeamCicdControllerTest < ActionController::TestCase
     assert_includes response.body, 'No CI/CD integrations'
   end
 
-  test 'create ignores client ownership and provider overrides' do
+  test 'create ignores client ownership overrides' do
     post :create, params: { namespace: 'team', integration: { name: 'New', enabled: '1',
-      configuration_json: { base_url: 'http://jenkins:8080' }.to_json, scope_type: 'global', scope_id: 999, provider: 'other' } }
+      configuration_json: { base_url: 'http://jenkins:8080' }.to_json, scope_type: 'global', scope_id: 999 } }
     assert_response :redirect
     created = Cicd::Integration.order(:id).last
     assert_equal 'team', created.scope_type
     assert_equal @team.id, created.scope_id
-    assert_equal 'jenkins', created.provider
     assert_equal 'http://jenkins:8080', created.base_url
   end
 
-  test 'create keeps a supported provider' do
-    post :create, params: { namespace: 'team', integration: { name: 'Hook', enabled: '1', provider: 'webhook',
+  test 'create stores the signing secret' do
+    post :create, params: { namespace: 'team', integration: { name: 'Hook', enabled: '1',
       configuration_json: { base_url: 'https://ci.example', signing_secret: 'fixture-secret' }.to_json } }
     assert_response :redirect
-    created = Cicd::Integration.order(:id).last
-    assert_equal 'webhook', created.provider
-    assert_equal 'fixture-secret', created.secret_value(:config, :signing_secret)
+    assert_equal 'fixture-secret', Cicd::Integration.order(:id).last.secret_value(:config, :signing_secret)
   end
 
-  test 'the new page preselects the provider from the add menu' do
-    get :new, params: { namespace: 'team', provider: 'webhook' }
+  test 'the new page starts in the configuration editor' do
+    get :new, params: { namespace: 'team' }
     assert_response :success
-    assert_includes response.body, 'Generic webhook'
-    assert_includes response.body, 'integration[provider]'
+    assert_includes response.body, 'integration[configuration_json]'
   end
 
   test 'another teams integration is not found' do
@@ -211,7 +207,7 @@ class RepoCicdSettingsControllerTest < ActionController::TestCase
   end
 
   test 'a job name used by another enabled job of the repository is rejected' do
-    other = Cicd::Integration.create!(provider: 'jenkins', name: 'Other Jenkins', scope_type: 'team', scope_id: @team.id)
+    other = Cicd::Integration.create!(name: 'Other Jenkins', scope_type: 'team', scope_id: @team.id)
     post :create, params: repo_params(binding: job_params(integration_id: other.id, binding_key: 'tests'))
     assert_response :unprocessable_entity
     assert_includes response.body, 'already uses this name'
@@ -220,7 +216,7 @@ class RepoCicdSettingsControllerTest < ActionController::TestCase
 
   test 'a binding cannot use another teams integration' do
     other_team = Team.create!(name: 'Other', path: 'other', complete_path: 'other')
-    foreign = Cicd::Integration.create!(provider: 'jenkins', name: 'Foreign', scope_type: 'team', scope_id: other_team.id)
+    foreign = Cicd::Integration.create!(name: 'Foreign', scope_type: 'team', scope_id: other_team.id)
     post :create, params: repo_params(binding: job_params(integration_id: foreign.id))
     assert_response :unprocessable_entity
     assert_equal 0, foreign.integration_repos.count
@@ -241,7 +237,7 @@ class RepoCicdSettingsControllerTest < ActionController::TestCase
   end
 
   test 'choosing another integration replaces the job and keeps its name' do
-    other = Cicd::Integration.create!(provider: 'jenkins', name: 'Other Jenkins', scope_type: 'team', scope_id: @team.id, enabled: true)
+    other = Cicd::Integration.create!(name: 'Other Jenkins', scope_type: 'team', scope_id: @team.id, enabled: true)
     patch :update, params: repo_params(id: @binding.id, binding: job_params(integration_id: other.id,
       binding_key: 'ignored', trigger_path: '/job/tests', branch_filters: 'main'))
     assert_response :redirect

@@ -11,7 +11,7 @@ class CicdModelsTest < ActiveSupport::TestCase
     namespace = Namespace.create!(kind: 'team', entity_id: team.id, owner: @user,
       name: team.name, complete_name: team.name, path: team.path, complete_path: team.complete_path)
     @repo.update!(team_id: team.id, namespace:)
-    @integration = Cicd::Integration.create!(provider: 'jenkins', name: 'Build server', scope_type: 'team', scope_id: team.id)
+    @integration = Cicd::Integration.create!(name: 'Build server', scope_type: 'team', scope_id: team.id)
     @job = create_job('enabled')
   end
   teardown do
@@ -31,7 +31,7 @@ class CicdModelsTest < ActiveSupport::TestCase
   end
 
   test 'the database keeps enabled job names unique per repository' do
-    other = Cicd::Integration.create!(provider: 'webhook', name: 'Other server', scope_type: 'team', scope_id: @integration.scope_id)
+    other = Cicd::Integration.create!(name: 'Other server', scope_type: 'team', scope_id: @integration.scope_id)
     row = { integration_id: other.id, repo_id: @repo.id, binding_key: @job.binding_key, enabled: true, config: {},
             created_at: Time.current, updated_at: Time.current }
     assert_raises(ActiveRecord::RecordNotUnique) { in_savepoint { Cicd::IntegrationRepo.insert_all!([ row ]) } }

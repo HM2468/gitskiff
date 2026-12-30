@@ -17,12 +17,11 @@ class Teams::CicdController < ApplicationController
   end
 
   def new
-    @integration = integrations.new(provider: provider_param(params[:provider]), enabled: true)
+    @integration = integrations.new(enabled: true)
   end
 
-  # The provider is chosen once, on creation (attr_readonly)
   def create
-    @integration = integrations.new(provider: provider_param(params.dig(:integration, :provider)))
+    @integration = integrations.new
     @integration.assign_attributes(integration_attributes)
     if valid_configuration? && @integration.save
       redirect_to team_cicd_edit_path(params[:namespace], @integration), notice: t('cicd.saved')
@@ -90,10 +89,6 @@ class Teams::CicdController < ApplicationController
 
   def integrations
     Cicd::Integration.where(scope_type: 'team', scope_id: @team.id)
-  end
-
-  def provider_param(value)
-    Cicd::Integration::PROVIDERS.include?(value.to_s) ? value.to_s : 'jenkins'
   end
 
   def load_integration
