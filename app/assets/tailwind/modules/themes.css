@@ -226,6 +226,8 @@ html .json-field.json-field,
 .json-field[data-controller~="code-editor"] .cm-editor {
   --editor-code-bg: var(--input-bg);
   --editor-code-border: var(--app-panel-border);
+  /* The palette's muted gray is below 4.5:1 on the darker fills */
+  --syn-muted: #55616d;
 }
 
 /* Sublime Text Mariana-inspired dark palette. */
