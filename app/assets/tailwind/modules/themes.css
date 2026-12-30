@@ -220,6 +220,14 @@ html[data-theme="charcoal"] .code-theme {
   --syn-inserted-bg: #e6f1e2;
 }
 
+/* A JSON field sits on the theme's form-field fill, not the code ground. The
+   selectors outrank the palette list above. */
+html .json-field.json-field,
+.json-field[data-controller~="code-editor"] .cm-editor {
+  --editor-code-bg: var(--input-bg);
+  --editor-code-border: var(--app-panel-border);
+}
+
 /* Sublime Text Mariana-inspired dark palette. */
 html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) {
   --editor-code-dark-bg: #303841;
