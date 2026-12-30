@@ -1,5 +1,5 @@
 # file: Dockerfile.jenkins
-# Images of the optional Jenkins CI stack (compose.ci.yml, integrations/jenkins/README.md);
+# Images of the optional Jenkins CI stack (compose.ci.yml, docs/operations/jenkins_ci.md);
 # never part of the dev / prod application stacks.
 #
 #   controller  Jenkins LTS + the pinned plugins of jenkins/plugins.txt,

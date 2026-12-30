@@ -36,7 +36,7 @@ Local dev login for manual UI testing: the seeded accounts in [docs/operations/d
 | Native development  | `bin/dev`                                                                                                         | Day-to-day coding with reloading (Rails native, Go services in their production images)  | this page                                                                    |
 | Container dev stack | `docker/compose.sh dev up -d`                                                                                     | Running every service in containers without local toolchains; checking the packaged images | [docker_development.md](docker_development.md)                               |
 | Local test run      | `bin/test`                                                                                                        | All unit + integration tests on a rebuilt `gitskiff_test`                                  | [Testing](#testing)                                                          |
-| Optional Jenkins CI | `docker/compose.sh ci up -d` (next to `bin/dev`) or `docker/compose.sh dev --ci up -d` (with the container stack) | Running the checks in an isolated Jenkins; CI/CD integration work                          | [Optional: Jenkins CI](#optional-jenkins-ci), [Jenkins](../../integrations/jenkins/README.md) |
+| Optional Jenkins CI | `docker/compose.sh ci up -d` (next to `bin/dev`) or `docker/compose.sh dev --ci up -d` (with the container stack) | Running the checks in an isolated Jenkins; CI/CD integration work                          | [Optional: Jenkins CI](#optional-jenkins-ci), [jenkins_ci.md](jenkins_ci.md) |
 | Customer deployment | `docker/compose.sh prod up -d`                                                                                    | Production; no Jenkins, no bundled infrastructure by default                               | [deployment.md](deployment.md)                                               |
 
 Run only one of `bin/dev` and the container dev stack at a time. The Jenkins stack is never started by either; it only runs when you start it.
@@ -288,7 +288,7 @@ To run the same checks in an isolated Jenkins, see [Optional: Jenkins CI](#optio
 
 ### Optional: Jenkins CI
 
-A Jenkins stack can run next to `bin/dev` (`bin/dev --ci`) and runs the checks in containers, so nothing touches your local databases. It is optional: plain `bin/dev` never starts it. Setup, images and troubleshooting: [integrations/jenkins/README.md](../../integrations/jenkins/README.md).
+A Jenkins stack can run next to `bin/dev` (`bin/dev --ci`) and runs the checks in containers, so nothing touches your local databases. It is optional: plain `bin/dev` never starts it. Setup, images and troubleshooting: [jenkins_ci.md](jenkins_ci.md).
 
 ### Quick unit-only runs
 

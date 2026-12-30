@@ -1,6 +1,6 @@
 # Gitskiff CI/CD: Webhook-Based Check Loop (v8)
 
-Status (November 3, 2026): **v8 implemented, S0–S6**. See [Jenkins CI](../../integrations/jenkins/README.md) for setup and end-to-end acceptance.
+Status (November 3, 2026): **v8 implemented, S0–S6**. See [Jenkins CI](../operations/jenkins_ci.md) for setup and end-to-end acceptance.
 
 This document describes Gitskiff's CI/CD integration as implemented. v8 is scoped to **one closed loop**: Gitskiff sends a trigger webhook, the external CI runs, the external CI reports results back through a callback, Turbo refreshes the PR page, and the merge gate reads the results.
 
@@ -10,7 +10,7 @@ Jenkins is the first client: it is triggered through the Generic Webhook Trigger
 
 ## Scope and rules
 
-Gitskiff is the hosting side only: it triggers external CI with a signed webhook, receives per-run callbacks, shows results and gates merges; execution lives in the repository's Jenkinsfile. Only four tables exist (`cicd_integrations`, `cicd_integration_repos`, `cicd_integration_events`, `check_runs`); report import, findings, steps, gate overrides and deployment tracking were removed and must not be reintroduced without a new design. The v8 check loop is implemented end to end (S0–S6): team-scoped integrations with send-test and delivery log, repository jobs (checks, events, branch filters, timeout), EventBus-driven triggering (`app/services/event_bus/listeners.rb` → `Cicd::Trigger`, one main run + child check runs, idempotent, superseding), the per-run-token callback endpoint `POST /api/v1/hooks/cicd/runs/:id` (forward-only state machine, timeout sweeps), the PR checks tab with live refresh (custom `cicd_refresh` Turbo stream action), required-check merge gates (`PullRequests::CheckGate` wired into `MergeService`), and the Jenkins side (Shared Library in `integrations/jenkins/shared-library/`, root `Jenkinsfile`, local stack `docker/compose.ci.yml`, seeds via `bin/rails ci:seed`). Not implemented by design — do not "fix" silently: `strict_status_checks` is stored but never read by the gate, commit/branch-list status icons and a failed-required-check notification do not exist. The end-to-end checklist in [integrations/jenkins/README.md](../../integrations/jenkins/README.md) is the user-run verification of the loop. Never run migrations automatically.
+Gitskiff is the hosting side only: it triggers external CI with a signed webhook, receives per-run callbacks, shows results and gates merges; execution lives in the repository's Jenkinsfile. Only four tables exist (`cicd_integrations`, `cicd_integration_repos`, `cicd_integration_events`, `check_runs`); report import, findings, steps, gate overrides and deployment tracking were removed and must not be reintroduced without a new design. The v8 check loop is implemented end to end (S0–S6): team-scoped integrations with send-test and delivery log, repository jobs (checks, events, branch filters, timeout), EventBus-driven triggering (`app/services/event_bus/listeners.rb` → `Cicd::Trigger`, one main run + child check runs, idempotent, superseding), the per-run-token callback endpoint `POST /api/v1/hooks/cicd/runs/:id` (forward-only state machine, timeout sweeps), the PR checks tab with live refresh (custom `cicd_refresh` Turbo stream action), required-check merge gates (`PullRequests::CheckGate` wired into `MergeService`), and the Jenkins side (Shared Library in `integrations/jenkins/shared-library/`, root `Jenkinsfile`, local stack `docker/compose.ci.yml`, seeds via `bin/rails ci:seed`). Not implemented by design — do not "fix" silently: `strict_status_checks` is stored but never read by the gate, commit/branch-list status icons and a failed-required-check notification do not exist. The end-to-end checklist in [docs/operations/jenkins_ci.md](../operations/jenkins_ci.md) is the user-run verification of the loop. Never run migrations automatically.
 
 ## Contents
 
@@ -585,7 +585,7 @@ Not done in the first version. When Multibranch auto-discovery is needed later, 
 
 ## 13. Implementation status
 
-S0–S6 are implemented: cleanup, configuration, sending, receiving/state machine, live PR UI, merge gate and Jenkins integration. Runtime acceptance with a real Jenkins build is in the [Jenkins CI end-to-end checklist](../../integrations/jenkins/README.md#gitskiff-checks). Optional commit/branch icons and failure notifications are not implemented. Image publishing and deployment automation are outside v8.
+S0–S6 are implemented: cleanup, configuration, sending, receiving/state machine, live PR UI, merge gate and Jenkins integration. Runtime acceptance with a real Jenkins build is in the [Jenkins CI end-to-end checklist](../operations/jenkins_ci.md#gitskiff-checks). Optional commit/branch icons and failure notifications are not implemented. Image publishing and deployment automation are outside v8.
 
 ## 14. Relationship to existing code
 

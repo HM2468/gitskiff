@@ -241,7 +241,7 @@ credentials, rebuilds, and HTTPS/MCP considerations.
 An optional local Jenkins stack for running the project's checks is
 available with `docker/compose.sh dev --ci` (or `docker/compose.sh ci` next
 to `bin/dev`); it is never started by default. See
-[Jenkins CI](integrations/jenkins/README.md).
+[Jenkins CI](docs/operations/jenkins_ci.md).
 
 ### 3. Docker Compose — customer deployment
 

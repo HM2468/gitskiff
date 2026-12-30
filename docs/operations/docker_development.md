@@ -123,7 +123,7 @@ network alias `gitskiff.test`, so those containers reach Gitskiff at the
 same URL as the host. Keep using `--ci` on every command for this combined
 project (`ps`, `logs`, `down`); without it, Compose does not know the Jenkins
 services. Setup, seeding and daily usage:
-[integrations/jenkins/README.md](../../integrations/jenkins/README.md).
+[jenkins_ci.md](jenkins_ci.md).
 
 ## Customer deployment
 
