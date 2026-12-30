@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -241,7 +241,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000002) do
   end
 
   create_table "cicd_integrations", force: :cascade do |t|
-    t.string "provider", limit: 32, null: false
     t.string "name", limit: 255, null: false
     t.string "scope_type", limit: 16, null: false
     t.bigint "scope_id"
@@ -254,7 +253,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000002) do
     t.index ["scope_type", "scope_id"], name: "index_cicd_integrations_on_scope_type_and_scope_id"
     t.check_constraint "jsonb_typeof(config) = 'object'::text", name: "ck_cicd_integrations_config_object"
     t.check_constraint "name IS NULL OR btrim(name::text) <> ''::text", name: "ck_cicd_integrations_name_not_blank"
-    t.check_constraint "provider IS NULL OR btrim(provider::text) <> ''::text", name: "ck_cicd_integrations_provider_not_blank"
     t.check_constraint "scope_type::text = 'global'::text AND scope_id IS NULL OR (scope_type::text = ANY (ARRAY['team'::character varying::text, 'repo'::character varying::text])) AND scope_id IS NOT NULL AND scope_id > 0", name: "ck_cicd_integrations_scope"
     t.check_constraint "scope_type::text = ANY (ARRAY['global'::character varying::text, 'team'::character varying::text, 'repo'::character varying::text])", name: "ck_cicd_integrations_scope_type"
   end
