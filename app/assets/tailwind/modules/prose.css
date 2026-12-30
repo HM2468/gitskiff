@@ -142,8 +142,14 @@
   margin: 1.5em 0;
 }
 
+/* Inline like on any Markdown page, so a row of badges stays a row (the reset
+   makes images blocks); contain keeps the ratio of an image with a fixed
+   height that max-width narrows. */
 .prose img {
+  display: inline;
+  vertical-align: middle;
   max-width: 100%;
+  object-fit: contain;
   box-sizing: content-box;
   border-radius: 3px;
 }

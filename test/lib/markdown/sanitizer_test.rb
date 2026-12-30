@@ -41,6 +41,21 @@ class Markdown::SanitizerTest < ActiveSupport::TestCase
     assert doc.css('a[href], video[src]').none? { |node| (node['href'] || node['src']).match?(/\A(javascript|data):/i) }
   end
 
+  def test_image_height_is_the_only_style
+    html = Markdown::Renderer.file(<<~MD)
+      <img src="a.svg" height="72" style="position: fixed">
+
+      <img src="b.svg" height="50%">
+
+      <div style="height: 900px">x</div>
+    MD
+    sized, relative = fragment(html).css('img')
+
+    assert_match(/\Aheight: 72px;?\z/, sized['style'])
+    assert_nil relative['style']
+    assert_nil fragment(html).at_css('div')['style']
+  end
+
   def test_only_renderer_classes_survive
     node = fragment(Markdown::Renderer.note('<div class="fixed inset-0 highlight">x</div>')).at_css('div')
 

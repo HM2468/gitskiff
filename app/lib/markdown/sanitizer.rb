@@ -44,6 +44,18 @@ module Markdown
       node['disabled'] = ''
     end
 
+    # The stylesheet's reset sets every <img> to height: auto, which overrides
+    # the height attribute READMEs size their logos with, so a numeric one is
+    # repeated as a style. A style written in the source is always dropped.
+    HEIGHT_FILTER = lambda do |env|
+      node = env[:node]
+      return unless node.element?
+
+      node.remove_attribute('style')
+      height = node['height']
+      node['style'] = "height: #{height}px" if env[:node_name] == 'img' && Gitskiff::Regex::ONLY_DIGITS.match?(height.to_s)
+    end
+
     CONFIG = {
       elements: HEADINGS + %w[
         p br hr div span section blockquote pre code kbd samp var tt
@@ -55,7 +67,7 @@ module Markdown
         all:          %w[class title lang dir align aria-hidden aria-label],
         'a'          => %w[href id rel target data-username data-footnote-ref data-footnote-backref],
         'pre'        => %w[data-code-language],
-        'img'        => %w[src alt width height],
+        'img'        => %w[src alt width height style],
         'video'      => %w[src controls],
         'audio'      => %w[src controls],
         'li'         => %w[id],
@@ -82,8 +94,9 @@ module Markdown
         'del'        => { 'cite' => [ 'http', 'https', :relative ] },
         'ins'        => { 'cite' => [ 'http', 'https', :relative ] }
       },
+      css:             { properties: %w[height] },
       remove_contents: %w[script style],
-      transformers:    [ INPUT_FILTER, CLASS_FILTER, ID_FILTER ]
+      transformers:    [ INPUT_FILTER, CLASS_FILTER, ID_FILTER, HEIGHT_FILTER ]
     }.freeze
 
     def call(doc)
