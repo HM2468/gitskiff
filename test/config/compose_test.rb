@@ -142,6 +142,17 @@ class ComposeConfigurationTest < Minitest::Test
     assert_equal File.join(@dir, 'data/repositories'), services.fetch('gitaly-1').fetch('volumes').first.fetch('source')
   end
 
+  def test_prod_keeps_the_rails_log_files_under_data_dir
+    services = config('prod').fetch('services')
+    logs = File.join(@dir, 'data/logs')
+    mount = services.fetch('rails').fetch('volumes').find { |v| v['target'] == '/home/git/gitskiff/log' }
+    assert_equal logs, mount&.fetch('source')
+    refute mount['read_only']
+    # init-secrets hands the directory to the git user the rails image runs as
+    init = services.fetch('init-secrets').fetch('volumes').find { |v| v['source'] == logs }
+    assert_equal '/data/logs', init&.fetch('target')
+  end
+
   def test_optional_database_is_explicit_and_not_published
     services = config('prod', infra: true, profiles: [ 'postgres' ]).fetch('services')
     assert services.key?('postgres18')

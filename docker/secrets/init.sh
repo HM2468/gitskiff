@@ -32,8 +32,8 @@ chmod 700 .
 chmod 400 ./*
 
 # Data directories the git user writes (gitaly repositories, ssh-gate host
-# keys). Docker creates a missing bind-mount directory owned by root; only the
-# top directory is changed, never its contents.
-for dir in /data/repositories /data/gate-keys; do
+# keys, Rails log files). Docker creates a missing bind-mount directory owned
+# by root; only the top directory is changed, never its contents.
+for dir in /data/repositories /data/gate-keys /data/logs; do
   chown 1000:1000 "$dir"
 done

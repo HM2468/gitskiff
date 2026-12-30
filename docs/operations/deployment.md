@@ -470,12 +470,20 @@ included: without it the encrypted columns cannot be read.
 | `redis/` | redis | AOF: Sidekiq queues, runtime settings (`new_namespace_list`) |
 | `secrets/` | init-secrets | Generated internal secrets, see [Secrets](#secrets) |
 | `gate-keys/` | git-gate | SSH host key |
+| `logs/` | rails | Application log files, see below |
 | `mailpit/` (legacy) | Old bundled Mailpit | Retain until old mail is no longer needed; not used by production |
 
-Docker creates a missing directory owned by root. gitaly and git-gate run as
-the git user (uid 1000), so `init-secrets` hands `repositories/` and
-`gate-keys/` to uid 1000 on every start (the directory itself, not its
-contents); the postgres, redis and minio images handle their own.
+Docker creates a missing directory owned by root. rails, gitaly and git-gate
+run as the git user (uid 1000), so `init-secrets` hands `logs/`,
+`repositories/` and `gate-keys/` to uid 1000 on every start (the directory
+itself, not its contents); the postgres, redis and minio images handle their
+own.
+
+The Rails request log goes to stdout (`compose.sh prod logs rails`). The
+application's own loggers write files instead, kept in `logs/`:
+`danger_operation.log` (the audit trail of deletions, transfers, tokens and
+OAuth applications), `app.log` and the other `Gitskiff::Logger` files.
+Nothing rotates them; add them to the host's logrotate with `copytruncate`.
 
 To keep a directory on another disk (e.g. the repositories on a large
 volume), mount that disk at the directory on the host (`/etc/fstab`); the
