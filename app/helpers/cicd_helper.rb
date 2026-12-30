@@ -4,7 +4,7 @@ module CicdHelper
   def cicd_integration_configuration_json(integration)
     # Secrets are write-only in the editor; blank values preserve stored ciphertext.
     JSON.pretty_generate(
-      'base_url' => integration.base_url || 'http://jenkins:8080',
+      'base_url' => integration.base_url.to_s,
       'signing_secret' => '',
       'auth_token_secret' => ''
     )
