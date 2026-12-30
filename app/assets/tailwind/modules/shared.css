@@ -136,13 +136,12 @@
 
   /* An information note (shared/_info_banner) on the theme's card surface
      (.glass-card), told apart from the cards by the info color alone: a bar
-     on each side edge and a wash fading in from both. The 50% stops keep the
-     two washes apart on a banner narrower than twice their width. */
+     on each side edge and an even wash over the whole card. The wash is an
+     image, so the glass color stays underneath. */
   .info-banner {
     border-inline: 3px solid var(--color-primary);
     --info-wash: color-mix(in srgb, var(--color-primary) 10%, transparent);
-    background-image: linear-gradient(90deg, var(--info-wash), transparent min(16rem, 50%),
-      transparent max(100% - 16rem, 50%), var(--info-wash));
+    background-image: linear-gradient(var(--info-wash), var(--info-wash));
   }
 
   /* Shared code samples use the same editor palette as Markdown fences. */
