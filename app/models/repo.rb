@@ -184,15 +184,14 @@ class Repo < ActiveRecord::Base
     # model validation and the path check of the new-repo form
     def path_errors(value, skip_format: false)
       messages = []
-      messages << Gitskiff::PathRegex::REPO_PATH_FORMAT_MESSAGE unless skip_format || Gitskiff::Regex::REPO_PATH.match?(value)
+      messages << Gitskiff::PathRules::REPO_PATH_FORMAT_MESSAGE unless skip_format || Gitskiff::Regex::REPO_PATH.match?(value)
 
-      if Gitskiff::PathRegex::ILLEGAL_REPO_PATH_WORDS.any? { |reserved| reserved.casecmp?(value) }
+      if Gitskiff::PathRules.reserved_repo_path?(value)
         messages << ("'%{path}' is a reserved name and cannot be used" % { path: value })
       end
 
-      normalized = value.downcase
-      Gitskiff::PathRegex::ILLEGAL_REPO_PATH_SUFFIXES.each do |suffix|
-        messages << ("Repository path cannot end with '%{suffix}'" % { suffix: }) if normalized.end_with?(suffix)
+      Gitskiff::PathRules.forbidden_repo_suffixes(value).each do |suffix|
+        messages << ("Repository path cannot end with '%{suffix}'" % { suffix: })
       end
       messages
     end

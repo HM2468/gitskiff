@@ -52,7 +52,7 @@ class Namespace < ActiveRecord::Base
   validates :name, presence: true, length: { maximum: 191 }
   validates :name, format: { with: Gitskiff::Regex::NAMESPACE_NAME, message: :forbidden }, if: :name_changed?
   validates :path, presence: true,
-            exclusion: { in: Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS, message: :exclusion },
+            exclusion: { in: Gitskiff::PathRules::RESERVED_NAMESPACE_PATHS, message: :exclusion },
             format: { with: Gitskiff::Regex::NAMESPACE_PATH, message: :first_forbidden },
             if: -> { path_changed? }
   validate :validate_path_stricter, if: -> { path_changed? && errors[:path].empty? }
@@ -123,7 +123,7 @@ class Namespace < ActiveRecord::Base
     return [ false, 'Address cannot be empty', PATH_ERROR_CODE[:path_blank] ] if path.blank?
     return [ false, 'Address only supports 2 to 35 characters', PATH_ERROR_CODE[:path_length] ] if (2..35).exclude?(path.length)
     return [ false, 'The address only allows letters, numbers, underscores (_), hyphens (-), at least 2 characters long, must start with a letter, and cannot end with a special character.', PATH_ERROR_CODE[:path_format] ] if Gitskiff::Regex::FRONT_PATH !~ path
-    if Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS.include?(path.downcase) ||
+    if Gitskiff::PathRules.reserved_namespace_path?(path) ||
        Namespace.path_taken?(path) ||
       Rails.cache.read("namespace_retains_#{path.downcase}") == '1'
       return [ false, 'Address already exists', PATH_ERROR_CODE[:path_existed] ]

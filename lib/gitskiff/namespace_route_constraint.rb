@@ -13,7 +13,7 @@ module Gitskiff
     def matches?(request)
       path = request.path.split('/')[1].to_s
       return false unless Gitskiff::Regex::NAMESPACE_PATH.match?(path)
-      return false if Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS.include?(path.downcase)
+      return false if Gitskiff::PathRules.reserved_namespace_path?(path)
 
       key = path.downcase
       return false if NEGATIVE_CACHE.read(key)

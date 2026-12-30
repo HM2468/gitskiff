@@ -94,7 +94,7 @@ class Team < ActiveRecord::Base
   # The mirrored namespace row is saved with its own validations
   # (sync_namespace_path), so a team path keeps to a namespace's rules; a
   # refused one is an error of the team rather than an exception from that row
-  validates :path, exclusion: { in: Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS, message: :reserved },
+  validates :path, exclusion: { in: Gitskiff::PathRules::RESERVED_NAMESPACE_PATHS, message: :reserved },
             format: { with: Gitskiff::Regex::NAMESPACE_PATH, message: :invalid_format },
             if: -> { path_changed? }
   validate :namespace_path_free, if: -> { path_changed? }

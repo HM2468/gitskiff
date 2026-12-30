@@ -1,18 +1,12 @@
 # frozen_string_literal: true
 
-require_relative 'path_regex'
-
 module Gitskiff
   module Regex
-    include PathRegex
-
     # Cyrillic (U+0400–U+04FF) + CJK Unified Ideographs (U+4E00–U+9FA5)
     UNICODE_NAME_CHARS = 'Ѐ-ӿ一-龥'
 
-    # Every non-trivial format pattern of the application lives here (path
-    # and route patterns in PathRegex, reachable as Gitskiff::Regex::*),
-    # always as a constant named after what it matches, without a _REGEX
-    # suffix. A trivial one-off (/\.git\z/, /[\s,]+/) stays inline where it
+    # Every non-trivial format pattern of the application lives here, always
+    # as a constant named after what it matches, without a _REGEX suffix. A trivial one-off (/\.git\z/, /[\s,]+/) stays inline where it
     # is used; so do patterns matching internal names or third-party message
     # text, and those of the GitLab-derived Git layer (docs/coding_rules/general.md §G3).
 
@@ -114,6 +108,40 @@ module Gitskiff
     MARKDOWN_FOOTNOTE_ID  = /\Afn(?:ref)?-[\w-]+\z/
     # The block marker opening a line: heading, quote, bullet or ordered item
     MARKDOWN_LINE_MARKER  = /\A\s*(?:[#>]+|[-*+]|\d+[.)])\s+/
+
+    # Paths (reserved words and suffixes: Gitskiff::PathRules)
+
+    # One namespace or repo path segment
+    PATH_SEGMENT = '[a-zA-Z0-9_\-\.]+'
+
+    NAMESPACE_PATH = /\A[a-zA-Z.][a-zA-Z0-9_\-.]{1,190}\z/
+    REPO_PATH      = /\A[a-zA-Z0-9.][a-zA-Z0-9_\-.]{1,190}\z/
+    # The stricter rule for a new or renamed namespace path
+    FRONT_PATH     = /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)[a-zA-Z.][a-zA-Z0-9_\-]*\z/
+    # A file path inside a repository
+    BLOB_PATH      = /[^\0]+/
+
+    USERNAME           = /\A#{PATH_SEGMENT}\z/
+    CODEOWNER_USERNAME = /^@#{PATH_SEGMENT}\z/
+
+    # Git
+
+    # A ref name by the rules of git-check-ref-format, unanchored; the numbers
+    # below are those rules (GitObject::RefValidator)
+    GIT_REFERENCE = /
+      (?!
+         \/|          # 6: does not begin with a slash
+         .*(?:        # does not contain
+            [\/.]\.|  # 1, 3
+            \/\/|     # 6
+            @\{|      # 8
+            \\        # 9
+         )
+      )
+      [^\000-\040\177~^:?*\[]+  # 4, 5
+      (?<!\.lock)               # 1: does not end with .lock
+      (?<![\/.])                # 6, 7: does not end with a slash or a dot
+    /x
 
     # Names
 

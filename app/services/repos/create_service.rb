@@ -181,21 +181,18 @@ module Repos
     end
 
     def validate_reserved_repo_path(path)
-      if reserved_repo_path_words.any? { |reserved| reserved.casecmp?(path) }
+      # A new repository may not take a namespace's reserved word either
+      if Gitskiff::PathRules.reserved_repo_path?(path) || Gitskiff::PathRules.reserved_namespace_path?(path)
         @repo.errors.add(:path, ("'%{path}' is a reserved name and cannot be used" % { path: }))
       end
 
-      Gitskiff::PathRegex::ILLEGAL_REPO_PATH_SUFFIXES.each do |suffix|
-        @repo.errors.add(:path, ("Repository path cannot end with '%{suffix}'" % { suffix: })) if path.downcase.end_with?(suffix)
+      Gitskiff::PathRules.forbidden_repo_suffixes(path).each do |suffix|
+        @repo.errors.add(:path, ("Repository path cannot end with '%{suffix}'" % { suffix: }))
       end
     end
 
-    def reserved_repo_path_words
-      Gitskiff::PathRegex::ILLEGAL_REPO_PATH_WORDS | Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS
-    end
-
     def validate_repo_path_format(path)
-      @repo.errors.add(:path, Gitskiff::PathRegex::REPO_PATH_FORMAT_MESSAGE) unless Gitskiff::Regex::REPO_PATH.match?(path)
+      @repo.errors.add(:path, Gitskiff::PathRules::REPO_PATH_FORMAT_MESSAGE) unless Gitskiff::Regex::REPO_PATH.match?(path)
     end
 
     def validate_unique_repo_path(namespace, path)

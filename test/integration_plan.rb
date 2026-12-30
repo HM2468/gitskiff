@@ -179,6 +179,7 @@ module IntegrationPlan
           lib/gitskiff/url_blocker_test.rb
           lib/gitskiff/schema_canonicalizer_test.rb
           lib/gitskiff/submodule_links_test.rb
+          lib/gitskiff/path_rules_test.rb
           lib/mentions/parser_test.rb
           lib/kb_notifications_test.rb
           lib/system_templates_test.rb

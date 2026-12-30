@@ -62,7 +62,7 @@ class NamespacesController < ApplicationController
           'The address only allows letters, numbers, underscores (_), hyphens (-), at least 2 characters long, must start with a letter, and cannot end with a special character.',
           Namespace::PATH_ERROR_CODE[:path_format]
         ]
-      elsif Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS.include?(ns.downcase) || Namespace.path_taken?(ns)
+      elsif Gitskiff::PathRules.reserved_namespace_path?(ns) || Namespace.path_taken?(ns)
         [ false, 'Address already exists', Namespace::PATH_ERROR_CODE[:path_existed] ]
       else
         [ true, 'Address valid', Namespace::PATH_ERROR_CODE[:valid_path] ]

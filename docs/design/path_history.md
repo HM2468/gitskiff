@@ -126,7 +126,7 @@ A path `P` is free for namespace `S` (`nil` when creating) when:
 | # | Rule | Check |
 |---|------|-------|
 | N1 | Shape | 2–35 characters, `Gitskiff::Regex::FRONT_PATH` — the same rule for creation and rename |
-| N2 | Reserved word | `Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS` includes `P.downcase`; the list must cover every literal first segment of a GET route (`index`, `recent_navigation`, `system`, `theme`, …), guarded by a test |
+| N2 | Reserved word | `Gitskiff::PathRules.reserved_namespace_path?(P)`; the list must cover every literal first segment of a GET route (`index`, `recent_navigation`, `system`, `theme`, …), guarded by a test |
 | N3 | Another namespace's current path | `namespaces`: `lower(complete_path) = lower(P) AND id != S.id` |
 | N4 | Another namespace's old path | `NsPathHistory`: `lower(used_path) = lower(P) AND namespace_id != S.id` — refused, never taken over |
 | N5 | Just-destroyed namespace | `namespace_retains_<lower(P)>` in the cache, set for 10 minutes by the destroy |
@@ -141,7 +141,7 @@ A path `p` is free for repository `R` (`nil` when creating) in namespace `N` whe
 
 | # | Rule | Check |
 |---|------|-------|
-| R1 | Shape | the repository path rule of `Repos::CreateService` (`Gitskiff::PathRegex::REPO_PATH_FORMAT`, illegal words and suffixes) |
+| R1 | Shape | the repository path rule of `Repos::CreateService` (`Gitskiff::Regex::REPO_PATH`; reserved words and suffixes in `Gitskiff::PathRules`) |
 | R2 | Current path of another repository in `N` | `repos`: `namespace_id = N AND lower(path_new) = lower(p) AND id != R.id` |
 | R3 | Old path of another existing repository in `N` | `RepoPathHistory`: `namespace_id = N AND lower(used_path) = lower(p) AND repo_id != R.id` — refused, never taken over |
 
