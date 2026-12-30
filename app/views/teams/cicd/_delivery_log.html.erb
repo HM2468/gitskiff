@@ -1,0 +1,12 @@
+<%# The folded delivery log of the edit page. Send test and redeliver replace it,
+    opened, in place. Locals: open. assigns: @integration, @deliveries. %>
+<details id="cicd-delivery-log" class="group" <%= 'open' if open %>>
+  <summary class="flex min-h-(--control-height) cursor-pointer list-none items-center gap-2 pr-32">
+    <%= remix_icon(:chevron_right_s, extra_class: 'text-lg text-gray-500 transition-transform group-open:rotate-90', aria: { hidden: true }) %>
+    <h2 id="cicd-deliveries-title" class="section-title"><%= t('cicd.deliveries') %></h2>
+  </summary>
+  <div class="mt-3 space-y-3">
+    <p class="text-sm text-gray-500"><%= t('cicd.deliveries_hint', count: PageSizes::PAGE_SIZE_SM) %></p>
+    <%= render 'deliveries' %>
+  </div>
+</details>

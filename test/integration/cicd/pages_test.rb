@@ -158,6 +158,13 @@ class CicdPagesIntegrationTest < IntegrationTests::TestCase
     post "/#{team.path}/settings/cicd/integrations/#{integration.id}/deliveries/#{ping.id}/redeliver"
     assert_equal 'The delivery was sent again.', flash[:notice]
 
+    # Turbo gets the opened log and the message back, not a redirect
+    post "/#{team.path}/settings/cicd/integrations/#{integration.id}/test",
+         headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
+    assert_response :success
+    assert_select 'turbo-stream[action=replace][target=cicd-delivery-log] details[open]'
+    assert_select 'turbo-stream[action=flash][type=alert]'
+
     finished = create_trigger(checks: %w[lint], head_sha: SecureRandom.hex(20))
     Cicd::RunTransitions.finish!(finished, 'cancelled', reason: 'superseded')
     event = integration.integration_events.create!(direction: 'out', state: 'processed', delivery_id: SecureRandom.uuid,

@@ -39,8 +39,9 @@ class Teams::CicdController < ApplicationController
   def send_test
     result = Cicd::Dispatch.ping(@integration)
     details = { status: result.status.to_s, duration: result.duration_ms }
-    notice = result.success? ? t('cicd.test_sent', **details) : t('cicd.test_failed', **details)
-    redirect_to team_cicd_edit_path(params[:namespace], @integration, deliveries: 'open'), notice:
+    return show_delivery_log(t('cicd.test_sent', **details)) if result.success?
+
+    show_delivery_log(t('cicd.test_failed', **details), type: 'alert')
   end
 
   # GET: the delivery log frame, reloaded on cicd_refresh broadcasts
@@ -62,7 +63,7 @@ class Teams::CicdController < ApplicationController
              else
                t('cicd.redeliver_finished')
              end
-    redirect_to team_cicd_edit_path(params[:namespace], @integration, deliveries: 'open'), notice:
+    show_delivery_log(notice)
   end
 
   def update
@@ -130,6 +131,23 @@ class Teams::CicdController < ApplicationController
   def valid_configuration?
     @integration.errors.add(:base, t('cicd.errors.endpoint')) unless Cicd::HttpUrl.safe(@integration.base_url)
     @integration.errors.empty?
+  end
+
+  # Turbo replaces the log, opened, and flashes the message without leaving
+  # the page; a plain form post goes back to the edit page.
+  def show_delivery_log(message, type: 'notice')
+    respond_to do |format|
+      format.turbo_stream do
+        load_deliveries
+        render turbo_stream: [
+          turbo_stream.replace('cicd-delivery-log', partial: 'delivery_log', locals: { open: true }),
+          helpers.turbo_stream_action_tag(:flash, type:, message:)
+        ]
+      end
+      format.html do
+        redirect_to team_cicd_edit_path(params[:namespace], @integration, deliveries: 'open'), notice: message
+      end
+    end
   end
 
   # The latest few only: older attempts are of little use on the page

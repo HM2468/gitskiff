@@ -13,20 +13,11 @@
   </div>
   <%= render 'form' %>
   <%# The Send test button sits on the folded log's title row, outside <summary>
-      so that pressing it never toggles the log. Sending opens the log. %>
+      so that pressing it never toggles the log. Sending opens the log in place. %>
   <section aria-labelledby="cicd-deliveries-title" class="relative">
-    <details class="group" <%= 'open' if params[:deliveries] == 'open' %>>
-      <summary class="flex min-h-(--control-height) cursor-pointer list-none items-center gap-2 pr-32">
-        <%= remix_icon(:chevron_right_s, extra_class: 'text-lg text-gray-500 transition-transform group-open:rotate-90', aria: { hidden: true }) %>
-        <h2 id="cicd-deliveries-title" class="section-title"><%= t('cicd.deliveries') %></h2>
-      </summary>
-      <div class="mt-3 space-y-3">
-        <p class="text-sm text-gray-500"><%= t('cicd.deliveries_hint', count: PageSizes::PAGE_SIZE_SM) %></p>
-        <%= render 'deliveries' %>
-      </div>
-    </details>
+    <%= render 'delivery_log', open: params[:deliveries] == 'open' %>
     <%= button_to t('cicd.send_test'), team_cicd_test_path(params[:namespace], @integration), method: :post,
-          class: 'btn btn-md btn-secondary', form: { class: 'absolute right-0 top-0', data: { turbo: false } } %>
+          class: 'btn btn-md btn-secondary', form: { class: 'absolute right-0 top-0', data: { debounce: true } } %>
     <%= turbo_stream_from @integration, :deliveries %>
   </section>
 </main>
