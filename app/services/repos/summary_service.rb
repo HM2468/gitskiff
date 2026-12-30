@@ -14,7 +14,8 @@ module Repos
         ref:                 @ref,
         default_branch:      repo.default_branch,
         commits_count:       exists ? repository.commit_count(@ref) : 0,
-        branches_count:      exists ? repository.branches.length : 0,
+        # The names are listed once per request and reused to split ref/path
+        branches_count:      exists ? repository.branch_names.length : 0,
         tags_count:          exists ? repository.tags.length : 0,
         releases_count:      repo.releases_count,
         contributors_count:  exists ? repository.contributors(@ref).length : 0,

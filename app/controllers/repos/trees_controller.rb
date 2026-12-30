@@ -2,6 +2,9 @@
 
 class Repos::TreesController < Repos::BaseController
   before_action :set_ref_and_path, only: [ :show, :tree ]
+  # The summary, the file list and the LFS count all resolve the same ref.
+  # These pages only read, so one FindCommit per ref name serves the request.
+  around_action :cache_ref_names, only: [ :show, :tree ]
 
   # GET /:namespace/:repo_path
   def show
@@ -77,6 +80,10 @@ class Repos::TreesController < Repos::BaseController
   end
 
   private
+
+  def cache_ref_names(&)
+    Gitaly::Client.allow_ref_name_caching(&)
+  end
 
   def set_ref_and_path
     @ref = params[:ref] || @repo.default_branch
