@@ -2,7 +2,8 @@
 <% content_for :title, "#{@team.name} · #{title}" %>
 <% content_for :sidebar_tab, 'settings' %>
 <% content_for :header_detail_path, team_template_list_path(@team_ns) %>
-<% content_for :header_page_label, title %>
+<%# The document template is named by its group there: its own title reads as an action %>
+<% content_for :header_page_label, @kind == TeamTemplate::KIND_KB_DOC ? t('teams.settings.templates.groups.docs') : title %>
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <div class="mb-6 flex flex-wrap items-center gap-3">
