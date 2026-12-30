@@ -8,7 +8,7 @@
   <%# A highlighted preview that opens into the editor on click, as in the system
       settings. Only a rejected form starts in the editor. %>
   <% editing = @integration.errors.any? %>
-  <div data-controller="json-config">
+  <div class="max-w-3xl" data-controller="json-config">
     <%= label_tag 'integration-configuration-json', t('cicd.configuration_json'), class: 'form-label' %>
     <p id="integration-configuration-hint" class="form-hint mb-2"><%= t('cicd.configuration_json_hint') %></p>
     <% unless editing %>
@@ -31,7 +31,7 @@
       <div data-code-editor-target="editorMount"></div>
     <% end %>
   </div>
-  <p id="integration-secret-hint" class="form-hint"><%= t('cicd.secret_hint') %></p>
+  <p id="integration-secret-hint" class="form-hint max-w-3xl"><%= t('cicd.secret_hint') %></p>
   <div class="flex items-center gap-3">
     <%= render 'shared/switch', name: 'integration[enabled]', checked: @integration.enabled?, label: t('cicd.enabled') %>
     <span class="text-sm"><%= t('cicd.enabled') %></span>
