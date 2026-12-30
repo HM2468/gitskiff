@@ -1,5 +1,7 @@
 <% content_for :title, t('cicd.add_integration') %>
 <% content_for :sidebar_tab, 'settings' %>
+<% content_for :header_detail_path, team_cicd_path(params[:namespace]) %>
+<% content_for :header_page_label, t('cicd.add_integration') %>
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <h1 class="page-title mb-4"><%= t('cicd.add_integration') %></h1>
   <p class="text-sm text-gray-500"><%= t('cicd.overview') %></p>
