@@ -186,16 +186,30 @@ class CicdTriggerIntegrationTest < IntegrationTests::TestCase
     open = Cicd::AllowedHosts.new('')
     loopback = Cicd::AllowedHosts.new('127.0.0.1')
     assert_raises(Cicd::OutboundUrl::Blocked) { Cicd::OutboundUrl.resolve!('http://127.0.0.1:9/hook', allowed_hosts: open) }
-    assert_equal '127.0.0.1', Cicd::OutboundUrl.resolve!('http://127.0.0.1:9/hook', allowed_hosts: loopback)
+    assert_equal [ '127.0.0.1' ], Cicd::OutboundUrl.resolve!('http://127.0.0.1:9/hook', allowed_hosts: loopback)
     allow_all = Cicd::AllowedHosts.new('169.254.0.0/16 0.0.0.0/0')
     assert_raises(Cicd::OutboundUrl::Blocked) { Cicd::OutboundUrl.resolve!('http://169.254.169.254/', allowed_hosts: allow_all) }
-    assert_equal '93.184.215.14', Cicd::OutboundUrl.resolve!('https://93.184.215.14/hook', allowed_hosts: open)
+    assert_equal [ '93.184.215.14' ], Cicd::OutboundUrl.resolve!('https://93.184.215.14/hook', allowed_hosts: open)
     %w[ftp://93.184.215.14/x http://user:pw@93.184.215.14/ not-a-url].each do |url|
       assert_raises(Cicd::OutboundUrl::Blocked, url) { Cicd::OutboundUrl.resolve!(url, allowed_hosts: open) }
     end
     assert Cicd::Trigger.branch_matches?([], 'any')
     assert Cicd::Trigger.branch_matches?(%w[main release/*], 'release/1/2')
     assert_not Cicd::Trigger.branch_matches?(%w[main], 'feature')
+  end
+
+  def test_ping_goes_to_a_trigger_url_on_the_address_that_answers
+    _repo, integration = setup_job
+    # The receiver listens on IPv4 only, like a Jenkins port published on 127.0.0.1
+    stub_singleton_method(Cicd::OutboundUrl, :resolve!) { |*, **| [ '::1', '127.0.0.1' ] }
+    begin
+      assert Cicd::Dispatch.ping(integration).success?
+      ping = @receiver.take.first
+      assert_match %r{\APOST /hook\?token=itest }, ping[:request_line]
+      assert_equal 'ping', ping[:payload]['event']
+    ensure
+      restore_singleton_method(Cicd::OutboundUrl, :resolve!)
+    end
   end
 
   def test_listeners_only_subscribe_registered_events

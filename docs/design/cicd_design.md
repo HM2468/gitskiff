@@ -343,13 +343,13 @@ Authorization: Bearer <auth_token_secret>        # sent only when an auth token 
   - A custom format such as `"{timestamp}.{body}"` is not used: the HMAC whitelist built into Generic Webhook Trigger computes the HMAC over the raw body only, so only with the GitHub-compatible format can Jenkins reject forged requests **before the build is queued** (section 11.3). Verifying in the Jenkinsfile would be too late, because the pipeline would already have started.
   - Replay protection: the signed body carries `delivery_id` and `sent_at`. The Shared Library's `start()` rejects a request whose `sent_at` is more than 5 minutes old (it ends the build directly, without a callback). Even if replayed, it can only make the same main run run again; the token is not widened to any other run.
 - Sending (`Cicd::Dispatch`) uses `Gitskiff::HttpRequest` with the 10-second timeout of `Dispatcher::HttpDelivery`; any 2xx counts as success. It does not use `HttpDelivery.post!`, which logs to `notify_logs`; every attempt is a `cicd_integration_events` row (direction `out`, `delivery_id`, `attempts`, `next_retry_at`, result status / error / duration). The logged request holds the event, run id and URL without its query (a Generic Webhook Trigger token selects the pipeline), never the body, which carries the callback token. The signature uses `Dispatcher::HmacSigner` (shared with `WebHook`) with `WebHook::HMAC_DEFAULTS`; it is sent only when `signing_secret` is set.
-- Retries: at most 5, with backoff intervals of 30 seconds, 2 minutes, 10 minutes, 30 minutes and 1 hour (`Cicd::DispatchJob` reschedules itself; Sidekiq does not retry it). When all fail, the run ends as `error` with reason `dispatch_failed` (6.2). A URL that is not allowed is not retried: `error` with reason `dispatch_blocked`. The integration page can redeliver manually; redelivery reuses the same main run.
+- Retries: at most 5, with backoff intervals of 30 seconds, 2 minutes, 10 minutes, 30 minutes and 1 hour (`Cicd::DispatchJob` reschedules itself; Sidekiq does not retry it). When all fail, the run ends as `error` with reason `dispatch_failed` (6.2). A host with several addresses is tried address by address while the connection itself fails. A URL that is not allowed is not retried: `error` with reason `dispatch_blocked`. The integration page can redeliver manually; redelivery reuses the same main run.
 - **Private network addresses**: existing webhooks reject localhost and private network addresses (SSRF protection), but an enterprise Jenkins is usually on a private network. A new system setting `cicd.allowed_hosts` (`/admin/system_settings`, a list of host names or CIDRs maintained by admins) lets only the private addresses in the list through; public addresses are sent as usual. `Cicd::OutboundUrl` checks every address the host resolves to (link-local and unspecified addresses are never allowed, even when listed) and the request connects to the checked address (`Gitskiff::HttpRequest` `ipaddr:`), so DNS rebinding cannot redirect it.
 - The payload never contains secrets. Credentials needed for cloning are configured on the CI itself (deploy key or PAT).
 
 ### 7.3 Send test
 
-The integration page has a "Send test" button: it sends one `event: "ping"` (no run is created), shows the response code and duration, and writes to the delivery log.
+The integration page has a "Send test" button: it sends one `event: "ping"` (no run is created) to the trigger URL of the integration's first enabled job, or to the base URL when it has none (Jenkins refuses a POST to its root; pipelines filter on `$.event`, so a ping builds nothing), shows the response code and duration, and writes to the delivery log.
 
 ## 8. Receiving: callback webhook
 
@@ -407,7 +407,7 @@ Content-Type: application/json
 ### 9.1 Team settings -> CI/CD integrations
 
 - Form: name, Provider (Webhook / Jenkins), Base URL, signing secret, optional auth token, enabled switch. Whether to keep the current JSON editor or split into plain fields is decided during implementation (plain fields are more intuitive; the JSON editor is only a convenience).
-- New "Send test" button (S4, `POST cicd/integrations/:id/test`): one ping to the base URL, result in the notice and the log.
+- New "Send test" button (S4, `POST cicd/integrations/:id/test`): one ping (7.3), result in the notice and the log.
 - New "Recent deliveries" list (S4, `teams/cicd/_deliveries`, 30 days): direction, event, result, associated run, time, request and result JSON (never a body or token), with redelivery: a ping is sent again; a trigger is sent again only while its run is open (`Cicd::DispatchJob` with `manual`: a failure is only logged, and a scheduled retry skips a run delivered meanwhile).
 
 ### 9.2 Repository settings -> CI/CD jobs (adjusting the existing page)

@@ -8,8 +8,8 @@ module Cicd
   # loopback and private-network ones only when the host name or the address
   # is in cicd.allowed_hosts (Cicd::AllowedHosts); link-local (cloud metadata)
   # and unspecified addresses never. Every address the host resolves to is
-  # checked, and the caller connects to the returned one, so DNS rebinding
-  # between the check and the request cannot redirect it.
+  # checked, and the caller connects to one of the returned ones, so DNS
+  # rebinding between the check and the request cannot redirect it.
   module OutboundUrl
     Blocked = Class.new(StandardError)
 
@@ -17,7 +17,7 @@ module Cicd
 
     module_function
 
-    # The IP address to connect to; raises Blocked
+    # The IP addresses to connect to, in resolver order; raises Blocked
     def resolve!(url, allowed_hosts: AllowedHosts.current)
       uri = URI.parse(url.to_s)
       raise Blocked, 'only http(s) URLs are allowed' unless uri.is_a?(URI::HTTP) && uri.hostname.present?
@@ -32,7 +32,7 @@ module Cicd
 
         raise Blocked, "#{uri.hostname} is a private address; an admin can allow it in the CI/CD system settings"
       end
-      addresses.first.ip_address
+      addresses.map(&:ip_address)
     rescue URI::InvalidURIError
       raise Blocked, 'invalid URL'
     end

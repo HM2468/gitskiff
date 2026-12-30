@@ -13,6 +13,8 @@ module Cicd
     TIMEOUT = Dispatcher::HttpDelivery::TIMEOUT
     BODY_LIMIT = 2000
     USER_AGENT = 'Gitskiff-CI/1'
+    # Failures before anything was sent, so another address may be tried
+    CONNECT_ERRORS = [ Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ENETUNREACH, Errno::EADDRNOTAVAIL ].freeze
 
     # status: the HTTP status, a negative Dispatcher::HttpDelivery code for
     # transport failures, or :blocked when the URL is not allowed
@@ -54,9 +56,13 @@ module Cicd
       result
     end
 
+    # Goes where triggers go, a job's trigger URL (a pipeline builds nothing
+    # for a ping): Jenkins refuses a POST to its root. Without an enabled job,
+    # the base URL.
     def ping
       delivery_id = SecureRandom.uuid
-      url = @integration.base_url.to_s
+      job = @integration.integration_repos.enabled.order(:id).first
+      url = job ? @integration.trigger_url(job) : @integration.base_url.to_s
       log = log!(delivery_id, 'ping', url)
       body = JSON.generate('event' => 'ping', 'delivery_id' => delivery_id, 'sent_at' => Time.current.utc.iso8601,
                            'integration' => { 'id' => @integration.id, 'name' => @integration.name })
@@ -77,8 +83,7 @@ module Cicd
 
     def post(url, body, event, delivery_id)
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      ipaddr = OutboundUrl.resolve!(url)
-      response = Gitskiff::HttpRequest.request(:post, url, body:, headers: headers(body, event, delivery_id), timeout: TIMEOUT, ipaddr:)
+      response = request(url, body, headers(body, event, delivery_id))
       Result.new(status: response.code, error: (response.body.to_s.first(BODY_LIMIT) unless response.success?),
                  duration_ms: elapsed_ms(started))
     rescue OutboundUrl::Blocked => e
@@ -87,6 +92,18 @@ module Cicd
       Result.new(status: Dispatcher::HttpDelivery::REQUEST_TIMEOUT, error: 'Request Timeout', duration_ms: elapsed_ms(started))
     rescue StandardError => e
       Result.new(status: Dispatcher::HttpDelivery::INTERNAL_ERROR, error: "#{e.class}: #{e.message}", duration_ms: elapsed_ms(started))
+    end
+
+    # "localhost" may resolve to ::1 first while the server listens on IPv4 only
+    def request(url, body, headers)
+      addresses = OutboundUrl.resolve!(url)
+      begin
+        Gitskiff::HttpRequest.request(:post, url, body:, headers:, timeout: TIMEOUT, ipaddr: addresses.shift)
+      rescue *CONNECT_ERRORS
+        retry if addresses.any?
+
+        raise
+      end
     end
 
     def headers(body, event, delivery_id)
