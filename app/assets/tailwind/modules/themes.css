@@ -221,8 +221,9 @@ html[data-theme="charcoal"] .code-theme {
 }
 
 /* A JSON field sits on the theme's form-field fill, not the code ground. The
-   selectors outrank the palette list above. */
-html .json-field.json-field,
+   :is() list above weighs as much as its heaviest entry, (0,2,2) for
+   ".prose pre:not(...)", so these selectors need three classes. */
+html .json-field.json-field.json-field,
 .json-field[data-controller~="code-editor"] .cm-editor {
   --editor-code-bg: var(--input-bg);
   --editor-code-border: var(--app-panel-border);
