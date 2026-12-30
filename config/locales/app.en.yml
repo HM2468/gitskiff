@@ -2630,6 +2630,8 @@ en:
         required_checks: Required checks
         required_checks_hint: Each selected check must have passed on the pull request's
           latest commit before it can be merged. A check without a result blocks merging.
+        required_checks_missing: Select at least one required check, or turn off "Require
+          status checks".
         required_checks_none: No enabled CI/CD job declares checks yet. Add jobs and
           their checks in Repository settings → CI/CD jobs.
         reviewer_members: Reviewers

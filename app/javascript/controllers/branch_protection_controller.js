@@ -2,8 +2,9 @@ import { Controller } from "@hotwired/stimulus"
 
 // Conditional show/hide for the branch protection policy form:
 // - status-check sub-options only show when status checks are required
-// - the whole merge-gates panel dims when "require pull request" is off
 // - member inputs only show for the selected_users permission
+// The merge gates stay editable whatever "require pull request" says: the
+// server enforces each of them on its own.
 export default class extends Controller {
   static targets = [
     "targetType",
@@ -15,8 +16,6 @@ export default class extends Controller {
     "approvalCountField",
     "requireStatusChecks",
     "statusChecksPanel",
-    "requirePr",
-    "gatesPanel",
   ]
 
   connect() {
@@ -28,10 +27,6 @@ export default class extends Controller {
     this._toggle(this.mergerMembersFieldTarget, this.mergePermissionTarget.value === "selected_users")
 
     this._toggle(this.statusChecksPanelTarget, this.requireStatusChecksTarget.checked)
-
-    const gatesOn = this.requirePrTarget.checked
-    this.gatesPanelTarget.classList.toggle("opacity-50", !gatesOn)
-    this.gatesPanelTarget.classList.toggle("pointer-events-none", !gatesOn)
 
     // The "default" target type matches every branch — no pattern needed.
     const needsPattern = this.targetTypeTarget.value !== "default"

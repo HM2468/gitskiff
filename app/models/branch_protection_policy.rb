@@ -85,6 +85,10 @@ class BranchProtectionPolicy < ActiveRecord::Base
   # The enum refuses a value outside the vocabulary on assignment; this one
   # refuses a missing one (the settings form posts the state with every save)
   validates :state, presence: true
+  # "Require status checks" without a check would gate nothing. Only when the
+  # gate is being changed, so switching an older policy on or off still works.
+  validate :required_checks_chosen,
+           if: -> { require_status_checks && (require_status_checks_changed? || status_check_rules_changed?) }
 
   scope :active_policies, -> { state_active }
 
@@ -232,6 +236,12 @@ class BranchProtectionPolicy < ActiveRecord::Base
   end
 
   private
+
+  def required_checks_chosen
+    return if Array(status_check_rules.to_h['required_checks']).any?
+
+    errors.add(:base, I18n.t('repos.settings.branch_protection.required_checks_missing'))
+  end
 
   def meets_level_threshold?(user, permission)
     threshold = PERMISSION_LEVEL_THRESHOLDS[permission]

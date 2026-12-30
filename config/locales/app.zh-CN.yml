@@ -2383,6 +2383,7 @@ zh-CN:
         required_check_stale: 已没有启用的任务声明这项检查：只要它仍是必需检查，合并就会一直被阻止。
         required_checks: 必需检查
         required_checks_hint: 合并请求的最新提交上，每项选中的检查都通过后才能合并。没有结果的检查也会阻止合并。
+        required_checks_missing: 请至少选择一项必需检查，或关闭“要求状态检查通过”。
         required_checks_none: 还没有启用的 CI/CD 任务声明检查项。请先在仓库设置 → CI/CD 任务中添加任务和检查项。
         reviewer_members: 审核人
         save_success: 保护分支策略已保存。

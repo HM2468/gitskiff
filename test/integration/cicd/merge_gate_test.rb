@@ -95,6 +95,15 @@ class CicdMergeGateIntegrationTest < IntegrationTests::TestCase
     } }
     assert_response :unprocessable_entity
     assert_equal %w[ci/lint old/build], policy.reload.status_check_rules['required_checks']
+
+    # Requiring status checks without naming one would gate nothing
+    patch "#{base}/#{policy.id}", params: { branch_protection_policy: {
+      name: 'itest gate', state: 'active', target_type: 'exact', pattern: repo.default_branch, push_permission: 'admins',
+      merge_permission: 'admins', required_approval_count: '0', require_status_checks: '1', required_checks: [ '' ]
+    } }
+    assert_response :unprocessable_entity
+    assert_includes response.body, 'Select at least one required check'
+    assert_equal %w[ci/lint old/build], policy.reload.status_check_rules['required_checks']
   ensure
     policy.update!(status_check_rules: { 'version' => 2, 'required_checks' => %w[ci/lint ci/test] })
   end

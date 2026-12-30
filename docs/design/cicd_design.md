@@ -429,7 +429,7 @@ The "Jenkins job path" field is renamed and its meaning changed to "Trigger path
 
 ### 9.3 Branch protection
 
-"Required checks" becomes a multi-select whose options come from the checks declared by all enabled jobs of the repository (`ci/lint`, `ci/test`, ...). A selected check that no longer exists is highlighted in red with the hint "this check is no longer in any job, merging will stay blocked". Implemented in S5 as a checkbox list in `repos/settings/_branch_protection_form` (`branch_protection_policy[required_checks][]`); with no declared check it points to the CI/CD jobs settings.
+"Required checks" becomes a multi-select whose options come from the checks declared by all enabled jobs of the repository (`ci/lint`, `ci/test`, ...). A selected check that no longer exists is highlighted in red with the hint "this check is no longer in any job, merging will stay blocked". Implemented in S5 as a checkbox list in `repos/settings/_branch_protection_form` (`branch_protection_policy[required_checks][]`); with no declared check it points to the CI/CD jobs settings. Turning on "Require status checks" without choosing a check is refused. The merge-gate settings do not depend on "Require a pull request before merging": the form keeps them editable either way (no server code reads that flag today).
 
 ### 9.4 PR page
 

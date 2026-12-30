@@ -186,15 +186,13 @@
             <%= hidden_field_tag 'branch_protection_policy[require_pull_request]', '0' %>
             <input type="checkbox" name="branch_protection_policy[require_pull_request]" value="1"
                    class="sr-only peer"
-                   <%= 'checked' if policy.require_pull_request %>
-                   data-branch-protection-target="requirePr"
-                   data-action="change->branch-protection#refresh">
+                   <%= 'checked' if policy.require_pull_request %>>
             <span class="switch-track"></span>
           </label>
         </div>
         <p class="text-xs text-gray-500 -mt-2"><%= t('repos.settings.branch_protection.require_pull_request') %></p>
 
-        <div data-branch-protection-target="gatesPanel" class="space-y-4">
+        <div class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div data-branch-protection-target="approvalCountField">
               <%= ui_input :required_approval_count, f: f, type: :number,
