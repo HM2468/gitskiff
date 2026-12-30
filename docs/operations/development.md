@@ -172,6 +172,7 @@ Add the hostnames to `/etc/hosts` (details in [Local hostname](#1-host-machine-e
 ```
 127.0.0.1       gitskiff.test
 127.0.0.1       gitaly-1
+127.0.0.1       jenkins.gitskiff.test   # only for the optional Jenkins CI (bin/dev --ci)
 ```
 
 ### 7. Optional HTTPS
@@ -288,7 +289,7 @@ To run the same checks in an isolated Jenkins, see [Optional: Jenkins CI](#optio
 
 ### Optional: Jenkins CI
 
-A Jenkins stack can run next to `bin/dev` (`bin/dev --ci`) and runs the checks in containers, so nothing touches your local databases. It is optional: plain `bin/dev` never starts it. Setup, images and troubleshooting: [jenkins_ci.md](jenkins_ci.md).
+A Jenkins stack can run next to `bin/dev` (`bin/dev --ci`) and runs the checks in containers, so nothing touches your local databases. It is optional: plain `bin/dev` never starts it. Its UI is `http://jenkins.gitskiff.test` (needs the [hosts entry](#1-host-machine-etchosts)). Setup, images and troubleshooting: [jenkins_ci.md](jenkins_ci.md).
 
 ### Quick unit-only runs
 
@@ -347,10 +348,12 @@ One-time manual entries:
 ```
 127.0.0.1       gitskiff.test
 127.0.0.1       gitaly-1
+127.0.0.1       jenkins.gitskiff.test   # only for the optional Jenkins CI (bin/dev --ci)
 ```
 
 - The browser and git clients both resolve the name here, so clone URLs and LFS hrefs work from the terminal too.
 - `gitaly-1` is the storage name the Docker stack uses (`GITALY_STORAGE_NAME` = the gitaly service hostname, see `docker/compose.yml`). Callers dial the storage name as a hostname on port 9999, so mapping it to loopback lets the native Rails and Sidekiq of a local `bin/dev` (or a local database whose `new_namespace_list` / repository storages already say `gitaly-1`) reach the local gitaly on its published loopback port without editing the data; the gate containers resolve the same name on the `gitskiff-dev` network, where it is the gitaly container's alias, exactly as under compose.
+- `jenkins.gitskiff.test` is how the browser and a native Rails / Sidekiq reach the optional Jenkins stack: the dev nginx forwards it to the stack's port 8080 ([jenkins_ci.md](jenkins_ci.md)).
 - No certificate setup is needed. Ports 80 and 443 must be free (443 is reserved for optional HTTPS; under OrbStack / Docker Desktop the owner shows as the Docker app) and Docker / OrbStack must be running.
 
 ### 2. `Procfile.dev`
@@ -390,12 +393,13 @@ Development runs the same nginx config as the production `gateway` service. Only
 
 | File                                          | Role                                                                                                                                                                                                      |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nginx.conf`                                  | Top level (shared): logs to stdout/stderr, `client_max_body_size 100m`, gzip; includes `env/upstreams.conf` + `conf.d/*.conf` in `http {}` and `env/ssh_upstream.conf` + `stream.d/*.conf` in `stream {}` |
+| `nginx.conf`                                  | Top level (shared): logs to stdout/stderr, `client_max_body_size 100m`, gzip; includes `env/upstreams.conf` + `conf.d/*.conf` + `env/vhosts*.conf` in `http {}` and `env/ssh_upstream.conf` + `stream.d/*.conf` in `stream {}` |
 | `conf.d/gitskiff.conf`                        | The web vhost (shared)                                                                                                                                                                                    |
 | `stream.d/ssh.conf`                           | TCP proxy for git SSH (shared): `listen 22` → upstream `gitskiff_ssh`                                                                                                                                     |
 | `proxy_params`                                | Proxy headers and buffer sizes shared by every location                                                                                                                                                   |
 | `dev/upstreams.conf`, `dev/ssh_upstream.conf` | Upstreams on the host: `host.docker.internal:3000` (Rails), `:3001` (http-gate), `:3005` (mcp), `:3002` (ssh-gate)                                                                                        |
 | `dev/tls.conf.example`                        | Optional 443 listener with the mkcert certificate; copy to gitignored `dev/tls.conf` to enable                                                                                                            |
+| `dev/vhosts.conf`                             | Dev-only server blocks: `jenkins.gitskiff.test` → `host.docker.internal:8080` (502 while the CI stack is down)                                                                                            |
 | `dev/certs/`                                  | Optional mkcert certificate and key, gitignored ([Local HTTPS](#local-https))                                                                                                                             |
 
 **`conf.d/gitskiff.conf`**: `listen 80 default_server;` plus `include env/tls*.conf` (optional 443 listener), `server_name _;`. The wildcard does not match `tls.conf.example`, so HTTP needs no certificate.
