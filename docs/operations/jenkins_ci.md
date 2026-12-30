@@ -47,7 +47,8 @@ bin/rails ci:seed
 docker/compose.sh dev --ci up -d jenkins
 ```
 
-Then open **http://jenkins.gitskiff.test** (`admin` / `gitskiff-dev-jenkins`),
+Then open **http://jenkins.gitskiff.test** (`admin` / `gitskiff-dev-jenkins`;
+read-only: `viewer` / `gitskiff-dev-viewer`),
 choose **gitskiff → Build with Parameters** and start a build. Details on
 each step follow in [First start](#first-start) and [Daily usage](#daily-usage).
 
@@ -287,6 +288,19 @@ Open **http://jenkins.gitskiff.test** and sign in as `admin` with
 Before the first build, the checkout account, token and repository have to be
 seeded ([Seeding](#seeding)).
 
+### Accounts
+
+| Account | Password | Can |
+| --- | --- | --- |
+| `admin` | `JENKINS_ADMIN_PASSWORD` | Everything |
+| `viewer` | `JENKINS_VIEWER_PASSWORD` (default `gitskiff-dev-viewer`) | Read jobs, builds and logs; no building, configuring or administration |
+
+The team shares `viewer`; `admin` is only for changing Jenkins. Jenkins does not
+use Gitskiff logins, by design
+([cicd_design.md 12.2](../design/cicd_design.md#122-jenkins-ui-access)).
+Anyone holding the `viewer` password reads the build logs of every repository
+this Jenkins builds, so change it when someone leaves the team.
+
 ### With `bin/dev`
 
 With the native setup working (`bin/dev` serves `http://gitskiff.test`):
@@ -317,7 +331,7 @@ Commands use the `ci` mode; use `dev --ci` for the combined stack.
 
 | Component | Access |
 | --- | --- |
-| Jenkins UI | `http://jenkins.gitskiff.test` (`http://localhost:8080` without the dev nginx), user `admin`, password `JENKINS_ADMIN_PASSWORD`; builds: **gitskiff → Build with Parameters** |
+| Jenkins UI | `http://jenkins.gitskiff.test` (`http://localhost:8080` without the dev nginx), [`viewer` or `admin`](#accounts); builds (`admin` only): **gitskiff → Build with Parameters** |
 | Jenkins from Gitskiff (Team Settings `base_url`) | `http://jenkins.gitskiff.test` from native `bin/dev`, `http://jenkins:8080` from the container dev stack |
 | Build agent `jenkins-agent` | no host port; **Manage Jenkins → Nodes → docker-agent**, or `docker/compose.sh ci exec -u jenkins jenkins-agent bash` |
 | Build daemon (DinD) | no host port; `docker/compose.sh ci exec docker docker ps` |
@@ -342,6 +356,7 @@ Jenkins stack. Without a `docker/.env.*` file, data lives in `tmp/docker-dev` or
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `JENKINS_ADMIN_PASSWORD` | `gitskiff-dev-jenkins` | Password of the Jenkins `admin` user |
+| `JENKINS_VIEWER_PASSWORD` | `gitskiff-dev-viewer` | Password of the shared read-only `viewer` user ([Accounts](#accounts)) |
 | `CI_SEED_REPO` | `demo-team/gitskiff` | Team repo `bin/rails ci:seed` gives the CI/CD job `ci`; the `gitskiff` library is loaded from it |
 | `CI_SEED_PIPELINES` | empty | More repositories of the same team, `"<team>/<repo>:<check>,<check> ..."` ([Other repositories](#other-repositories)) |
 

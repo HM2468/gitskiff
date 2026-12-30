@@ -14,9 +14,22 @@ jenkins:
       users:
         - id: admin
           password: ${JENKINS_ADMIN_PASSWORD}
+        # Shared by the team to read builds and logs (docs/design/cicd_design.md 12.2)
+        - id: viewer
+          password: ${JENKINS_VIEWER_PASSWORD}
+  # Anonymous gets nothing; the webhook trigger endpoint does not need a login
   authorizationStrategy:
-    loggedInUsersCanDoAnything:
-      allowAnonymousRead: false
+    globalMatrix:
+      entries:
+        - user:
+            name: admin
+            permissions:
+              - Overall/Administer
+        - user:
+            name: viewer
+            permissions:
+              - Overall/Read
+              - Job/Read
   nodes:
     - permanent:
         name: docker-agent

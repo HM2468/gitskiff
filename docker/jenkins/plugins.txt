@@ -1,6 +1,6 @@
 # Controller plugins, pinned to the stable update center of Jenkins 2.580.1.
 # Bump together with the jenkins/jenkins tag in Dockerfile.jenkins.
-configuration-as-code:2136.veb_3a_554550b_f
+configuration-as-code:2166.v72b_0b_61a_8482
 job-dsl:3732.v9a_c49a_61a_313
 workflow-aggregator:608.v67378e9d3db_1
 pipeline-stage-view:2.41
@@ -9,5 +9,7 @@ ssh-slaves:3.1097.v868116049892
 docker-workflow:653.v2f2c08eff0ec
 credentials-binding:728.v902a_273b_8947
 timestamper:1.30
+# Read-only viewer account next to admin (casc.yaml)
+matrix-auth:3.3.1
 # Gitskiff -> Jenkins trigger with HMAC whitelist (casc.yaml, docs/design/cicd_design.md 11)
 generic-webhook-trigger:2.4.3

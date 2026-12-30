@@ -29,6 +29,7 @@ services:
       JAVA_OPTS: -Djenkins.install.runSetupWizard=false
       CASC_JENKINS_CONFIG: /var/jenkins_casc/jenkins.yaml
       JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-gitskiff-dev-jenkins}
+      JENKINS_VIEWER_PASSWORD: ${JENKINS_VIEWER_PASSWORD:-gitskiff-dev-viewer}
     ports:
       - "127.0.0.1:8080:8080"
     volumes:

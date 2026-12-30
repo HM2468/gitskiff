@@ -26,7 +26,7 @@ Gitskiff is the hosting side only: it triggers external CI with a signed webhook
 9. Frontend
 10. Merge gate
 11. How Jenkins is triggered and reports back
-12. Security (12.1 Jenkinsfile trust boundary)
+12. Security (12.1 Jenkinsfile trust boundary, 12.2 Jenkins UI access)
 13. Implementation slices
 14. Relationship to existing code
 15. Open decisions
@@ -583,6 +583,19 @@ Not done in the first version. When Multibranch auto-discovery is needed later, 
 - CODEOWNERS governs which checks run and how they are reported, not the content of the checks. For example, a PR that deletes tests or loosens `.rubocop.yml` is handled by normal code review, the same as the GitHub Actions model.
 - A modified Jenkinsfile is executed on Jenkins **before approval**, so it may still read credentials that the pipeline can use in Jenkins. On the Jenkins side this pipeline must use least-privilege credentials (a read-only deploy key, etc.); the integration guide states this.
 - On the Gitskiff side, reading the PR head and CODEOWNERS go together. The integration guide states that a repository without CODEOWNERS should make Jenkins read the Jenkinsfile on the target branch. The first version does not enforce in Gitskiff that CODEOWNERS is configured; a missing-CODEOWNERS hint is outside the delivered loop.
+
+### 12.2 Jenkins UI access
+
+**Decision** (2026-12-30): no single sign-on between Gitskiff and Jenkins. The bundled stack has two local Jenkins accounts: `admin`, and a `viewer` shared by the team with `Overall/Read` and `Job/Read` only (`docker/jenkins/casc.yaml`). This is a deliberate trade-off.
+
+**Why not SSO**: Gitskiff's OAuth provider would have to speak OpenID Connect (a new dependency, a signing key and a table), trust an HTTP redirect URI and skip consent for Jenkins, and Jenkins would need another plugin. That is more to build and maintain than read-only access to CI logs is worth. Sharing Gitskiff's session cookie with the Jenkins subdomain is not an option: Jenkins runs repository code.
+
+**Accepted consequences**:
+- Jenkins cannot tell who is reading; there is no per-person audit.
+- `viewer` reads the builds and logs of every repository the Jenkins builds, including repositories the person cannot read in Gitskiff.
+- Removing a member from a team does not revoke their access; change `JENKINS_VIEWER_PASSWORD`.
+
+Revisit when repositories in one Jenkins must be hidden from some of its readers: that needs per-person identity and per-job permissions.
 
 ## 13. Implementation status
 
