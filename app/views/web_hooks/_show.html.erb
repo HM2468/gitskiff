@@ -1,16 +1,18 @@
 <%# One hook, edited in place. Each section saves on its own: the title via
     ticket-edit, the rest via web-hook-save. Status, toggle, test and delete live
     on the list rows (web_hooks/_manage).
-    locals: back_label
+    locals: back_label (omitted where the header trail links back to the list)
     assigns: @web_hook, @grouped_events %>
 <% hook = @web_hook %>
 <% update_url = web_hook_path_for(:update, hook) %>
 <% save_failed = t('repos.settings.web_hooks.save_failed') %>
 
-<%= link_to web_hook_path_for(:index),
-      class: 'inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-3' do %>
-  <%= remix_icon(:arrow_left) %>
-  <span><%= back_label %></span>
+<% if local_assigns[:back_label] %>
+  <%= link_to web_hook_path_for(:index),
+        class: 'inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-3' do %>
+    <%= remix_icon(:arrow_left) %>
+    <span><%= back_label %></span>
+  <% end %>
 <% end %>
 
 <div class="space-y-6">

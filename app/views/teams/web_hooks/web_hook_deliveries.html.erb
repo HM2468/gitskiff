@@ -1,6 +1,10 @@
 <% content_for :title, "#{@team.name} · #{t('repos.settings.web_hooks.deliveries_title')}" %>
 <% content_for :sidebar_tab, 'settings' %>
+<% content_for :header_detail_path, team_settings_web_hooks_path(params[:namespace]) %>
+<% content_for :header_page_label, @hook.display_title %>
+<% content_for :header_page_path, team_settings_web_hook_path(params[:namespace], @hook) %>
+<% content_for :header_subpage_label, t('repos.settings.web_hooks.deliveries_title') %>
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 pt-6 pb-20">
-  <%= render 'web_hooks/deliveries' %>
+  <%= render 'web_hooks/deliveries', back_link: false %>
 </main>

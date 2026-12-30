@@ -388,7 +388,6 @@ zh-CN:
     all_branches: 所有分支
     all_states: 全部执行状态
     attempt: 第 %{count} 次尝试
-    back: 返回集成列表
     bindings: 仓库与任务
     branch_filters: 分支过滤
     branch_filters_hint: 只有这些分支上的变更会运行这个任务。每行一个分支；留空表示所有分支。

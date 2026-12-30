@@ -2,14 +2,13 @@
 <% heading  = readonly ? t('teams.settings.roles.view_role') : t('teams.settings.roles.edit_role') %>
 <% content_for :title, "#{@team.name} · #{heading}" %>
 <% content_for :sidebar_tab, 'settings' %>
+<% content_for :header_detail_path, team_role_list_path(@team_ns) %>
+<%# The saved name: a rejected form keeps the typed one in @role %>
+<% content_for :header_page_label, readonly ? team_role_display_name(@role) : @role.name_was %>
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
-  <div class="mb-6 flex flex-wrap items-center gap-3">
+  <div class="mb-6">
     <h2 class="page-title min-w-0 break-words"><%= heading %> · <%= team_role_display_name(@role) %></h2>
-    <%= link_to team_role_list_path(@team_ns), class: 'btn btn-secondary btn-sm ml-auto flex-shrink-0 gap-1.5' do %>
-      <%= remix_icon(:arrow_left, extra_class: 'text-sm') %>
-      <%= t('common.back') %>
-    <% end %>
   </div>
 
   <% if readonly %>

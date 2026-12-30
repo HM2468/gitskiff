@@ -75,14 +75,17 @@
     <% if !_header_repo && content_for?(:header_sidebar_label) %>
       <div class="gs-header-context gs-header-path-label flex min-w-0 items-center gap-2">
         <%# A page below a menu entry names itself in :header_page_label and
-            gives the entry's list in :header_detail_path, to link back to it. %>
+            gives the entry's list in :header_detail_path, to link back to it.
+            A page one level further down links that one with :header_page_path
+            and names itself in :header_subpage_label. %>
         <% _crumbs = if (label = content_for(:header_breadcrumb_label).presence)
              [[label, nil]]
            else
              [
              [content_for(:header_sidebar_label), content_for(:header_sidebar_path)],
              [content_for(:header_detail_label).presence || content_for(:header_flyout_label), content_for(:header_detail_path)],
-             [content_for(:header_page_label), nil]
+             [content_for(:header_page_label), content_for(:header_page_path)],
+             [content_for(:header_subpage_label), nil]
              ]
            end %>
         <% _crumbs.each do |label, path| %>

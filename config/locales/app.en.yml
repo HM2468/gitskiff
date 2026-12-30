@@ -445,7 +445,6 @@ en:
     all_branches: All branches
     all_states: All execution states
     attempt: Attempt %{count}
-    back: Back to integrations
     bindings: Repositories and jobs
     branch_filters: Branch filters
     branch_filters_hint: Only changes on these branches run the job. One branch per

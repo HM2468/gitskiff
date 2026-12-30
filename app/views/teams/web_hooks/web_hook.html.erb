@@ -1,6 +1,8 @@
 <% content_for :title, "#{@team.name} · #{@web_hook.display_title}" %>
 <% content_for :sidebar_tab, 'settings' %>
+<% content_for :header_detail_path, team_settings_web_hooks_path(params[:namespace]) %>
+<% content_for :header_page_label, @web_hook.display_title %>
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 pt-6 pb-20">
-  <%= render 'web_hooks/show', back_label: t('teams.settings.web_hooks.title') %>
+  <%= render 'web_hooks/show' %>
 </main>

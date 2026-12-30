@@ -1,11 +1,12 @@
 <% content_for :title, "#{t('cicd.bindings')} · #{@integration.name}" %>
 <% content_for :sidebar_tab, 'settings' %>
+<% content_for :header_detail_path, team_cicd_path(params[:namespace]) %>
+<% content_for :header_page_label, @integration.name %>
+<% content_for :header_page_path, team_cicd_edit_path(params[:namespace], @integration) %>
+<% content_for :header_subpage_label, t('cicd.bindings') %>
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 space-y-4">
   <div class="space-y-1">
-    <div class="flex flex-wrap items-center gap-3">
-      <h1 class="page-title min-w-0 flex-1 break-words"><%= t('cicd.bindings') %> · <%= @integration.name %></h1>
-      <%= ui_button t('common.back'), href: team_cicd_edit_path(params[:namespace], @integration), variant: :secondary %>
-    </div>
+    <h1 class="page-title min-w-0 break-words"><%= t('cicd.bindings') %> · <%= @integration.name %></h1>
     <p class="text-sm text-gray-500"><%= t('cicd.team_bindings_hint') %></p>
   </div>
   <% if @bindings.empty? %>
