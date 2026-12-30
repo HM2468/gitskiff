@@ -175,8 +175,8 @@ class Namespace < ActiveRecord::Base
     old_key = (path_before_last_save || path).downcase
     new_key = path.downcase
     [ old_key, new_key ].uniq.each do |key|
-      Gitskiff::NamespacePathConstraint::PROCESS_CACHE.delete(key)
-      Gitskiff::NamespacePathConstraint::NEGATIVE_CACHE.delete(key)
+      Gitskiff::NsPathConstraint::PROCESS_CACHE.delete(key)
+      Gitskiff::NsPathConstraint::NEGATIVE_CACHE.delete(key)
     end
   end
 

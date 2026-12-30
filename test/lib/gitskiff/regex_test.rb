@@ -8,7 +8,7 @@
 require 'test_helper' if defined?(Rails::TestUnit)
 require 'minitest/autorun'
 require_relative '../../../lib/gitskiff/regex'
-require_relative '../../../lib/gitskiff/pull_request_extractor'
+require_relative '../../../lib/gitskiff/pr_extractor'
 
 class RegexTest < Minitest::Test
   ROOT = File.expand_path('../../..', __dir__)
@@ -95,7 +95,7 @@ class RegexTest < Minitest::Test
     end
     assert_equal [ [ 're !3 and !4, ' ], [ 'comment !5' ] ], 're !3 and !4, comment !5'.scan(Gitskiff::Regex::COMMIT_PULL_REQUEST_COMMENT)
     assert_equal({ re: [ 3, 4 ], comment: [ 5 ] },
-                 Gitskiff::PullRequestExtractor.comment_pull_request_by_message('re !3 and !4, comment !5'),
+                 Gitskiff::PrExtractor.comment_pull_request_by_message('re !3 and !4, comment !5'),
                  'every listed pull request is taken')
 
     close = /\A(?:#{Gitskiff::Regex::COMMIT_CLOSE_COMMAND})\z/

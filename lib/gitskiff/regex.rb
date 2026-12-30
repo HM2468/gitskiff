@@ -83,7 +83,7 @@ module Gitskiff
     # Fix the login redirect"): the ticket a push links the commit to when
     # the repository's commit_ticket_link_enabled switch is on
     COMMIT_TICKET_PREFIX = /\A\[(?<ident>#{TICKET_IDENT_KEY}-\d+)\]/
-    # "re !3", "comment !3, !4 and !5" (Gitskiff::PullRequestExtractor)
+    # "re !3", "comment !3, !4 and !5" (Gitskiff::PrExtractor)
     COMMIT_PULL_REQUEST_COMMENT = /((?:[Rr][Ee]|[Cc]omment) +(?:(?:pullrequst? +)?!\d+(?:(?:, *| +and +)?))+)/
 
     # Markdown

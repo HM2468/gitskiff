@@ -6,7 +6,7 @@ scope 'teams' do
   get  'possible_names', to: 'teams#possible_names',  as: :possible_names_teams
 end
 
-scope ':namespace', constraints: Gitskiff::NamespacePathConstraint::TEAM do
+scope ':namespace', constraints: Gitskiff::NsPathConstraint::TEAM do
   # Team tickets
   get    'tickets/new',                to: 'teams/tickets#new',                  as: :new_team_tickets
   post   'tickets',                    to: 'teams/tickets#create',               as: :team_tickets

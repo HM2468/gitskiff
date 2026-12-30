@@ -79,7 +79,7 @@ class Repos::TagsController < Repos::BaseController
     client   = MinioClient.new
 
     unless client.object_exists?(minio_key)
-      arc = Gitskiff::RepositoryArchive.new(@repo, commit.id, format)
+      arc = Gitskiff::RepoArchive.new(@repo, commit.id, format)
       arc.archive unless arc.archived?
 
       uploaded = arc.archived? && begin

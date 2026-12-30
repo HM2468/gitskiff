@@ -25,7 +25,7 @@ class Releases::ArchiveJob < ApplicationJob
     FORMAT_FIELD.each do |format, field|
       next if release.send(field).present?
 
-      archive = Gitskiff::RepositoryArchive.new(repo, commit_id, format)
+      archive = Gitskiff::RepoArchive.new(repo, commit_id, format)
       archive.archive unless archive.archived?
 
       filename = "#{repo.path}-#{release.tag_version}.#{format}"

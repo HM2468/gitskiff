@@ -3,7 +3,7 @@ get  'repos/new',        to: 'repos#new',         as: :new_repo
 get  'repos/check_path', to: 'repos#check_path',  as: :repos_check
 post 'repos',            to: 'repos#create',       as: :repos
 
-scope ':namespace', constraints: Gitskiff::NamespacePathConstraint::ANY do
+scope ':namespace', constraints: Gitskiff::NsPathConstraint::ANY do
   # repo_path's default segment regex excludes '.', which would reject git
   # clients that address the repo with a `.git` suffix (e.g. `foo.git/info/refs`).
   # Gitskiff::RepoPathConstraint#matches? strips the suffix before querying.

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitskiff
-  class RepositoryArchive
+  class RepoArchive
     attr_reader :repo, :commit_id, :format, :expected_path
 
     def initialize(repo, commit_id, format, expected_path = nil)

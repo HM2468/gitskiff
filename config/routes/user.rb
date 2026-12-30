@@ -1,4 +1,4 @@
-scope ':namespace', constraints: Gitskiff::NamespacePathConstraint::USER do
+scope ':namespace', constraints: Gitskiff::NsPathConstraint::USER do
   get 'workspaces', to: 'users/home#teams', as: :user_workspaces
 
   # Other personal pages keep their existing home URLs.

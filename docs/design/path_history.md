@@ -166,7 +166,7 @@ None. Each lookup is one query on a unique index of a table that grows by one ro
 
 ## Web Pages
 
-The Rails route constraints (`Gitskiff::NamespacePathConstraint`, `RepoPathConstraint`) match current paths only and never consult the history: an old address is a 404 on the web, for pages and for the LFS batch endpoint, which is routed by Rails. Git over SSH and HTTP is routed to the gates by nginx (`^/[^/]+/[^/]+/(info/refs|git-upload-pack|git-receive-pack)$`), so it reaches the resolver and accepts old addresses. A 301 from old to new web addresses is a possible follow-up, not part of this design; the rename notification already asks members to update clones and bookmarks.
+The Rails route constraints (`Gitskiff::NsPathConstraint`, `RepoPathConstraint`) match current paths only and never consult the history: an old address is a 404 on the web, for pages and for the LFS batch endpoint, which is routed by Rails. Git over SSH and HTTP is routed to the gates by nginx (`^/[^/]+/[^/]+/(info/refs|git-upload-pack|git-receive-pack)$`), so it reaches the resolver and accepts old addresses. A 301 from old to new web addresses is a possible follow-up, not part of this design; the rename notification already asks members to update clones and bookmarks.
 
 ## Implementation
 

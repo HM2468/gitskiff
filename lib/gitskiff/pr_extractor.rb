@@ -1,7 +1,7 @@
 module Gitskiff
   # Pull request commands in commit messages ("re !3", "comment !3, !4 and
   # !5"): every listed pull request number is taken, keyed by the command.
-  class PullRequestExtractor
+  class PrExtractor
     def self.comment_pull_request_by_message(message)
       return {} if message.nil?
 
