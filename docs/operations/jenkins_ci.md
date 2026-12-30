@@ -23,6 +23,16 @@ The stack needs Docker (OrbStack or Docker Desktop); give its VM at least
 4 CPUs and 8 GB of memory. Image versions are listed under
 [Components and image versions](#components-and-image-versions).
 
+## The `jenkins.gitskiff.test` name
+
+With native `bin/dev`, Gitskiff and the browser reach Jenkins as
+`http://jenkins.gitskiff.test`: the dev nginx (`docker/nginx/dev/vhosts.conf`)
+forwards it to the stack's port 8080. Add the name to `/etc/hosts` once:
+
+```bash
+echo '127.0.0.1 jenkins.gitskiff.test' | sudo tee -a /etc/hosts
+```
+
 ## Quick start
 
 ```bash
@@ -37,7 +47,7 @@ bin/rails ci:seed
 docker/compose.sh dev --ci up -d jenkins
 ```
 
-Then open **http://localhost:8080** (`admin` / `gitskiff-dev-jenkins`),
+Then open **http://jenkins.gitskiff.test** (`admin` / `gitskiff-dev-jenkins`),
 choose **gitskiff → Build with Parameters** and start a build. Details on
 each step follow in [First start](#first-start) and [Daily usage](#daily-usage).
 
@@ -270,7 +280,7 @@ docker/compose.sh dev --ci up -d          # or: docker/compose.sh ci up -d
 docker/build-ci.sh --push
 ```
 
-Open **http://localhost:8080** and sign in as `admin` with
+Open **http://jenkins.gitskiff.test** and sign in as `admin` with
 `JENKINS_ADMIN_PASSWORD` (default `gitskiff-dev-jenkins`). The node
 `docker-agent` connects on its own; the seeded job is `gitskiff`.
 
@@ -307,8 +317,8 @@ Commands use the `ci` mode; use `dev --ci` for the combined stack.
 
 | Component | Access |
 | --- | --- |
-| Jenkins UI | `http://localhost:8080`, user `admin`, password `JENKINS_ADMIN_PASSWORD`; builds: **gitskiff → Build with Parameters** |
-| Jenkins from Gitskiff (Team Settings `base_url`) | `http://localhost:8080` from native `bin/dev`, `http://jenkins:8080` from the container dev stack |
+| Jenkins UI | `http://jenkins.gitskiff.test` (`http://localhost:8080` without the dev nginx), user `admin`, password `JENKINS_ADMIN_PASSWORD`; builds: **gitskiff → Build with Parameters** |
+| Jenkins from Gitskiff (Team Settings `base_url`) | `http://jenkins.gitskiff.test` from native `bin/dev`, `http://jenkins:8080` from the container dev stack |
 | Build agent `jenkins-agent` | no host port; **Manage Jenkins → Nodes → docker-agent**, or `docker/compose.sh ci exec -u jenkins jenkins-agent bash` |
 | Build daemon (DinD) | no host port; `docker/compose.sh ci exec docker docker ps` |
 | Image registry | `127.0.0.1:5001` from the host, `registry.gitskiff.test:5001` from builds; contents: `curl -s http://127.0.0.1:5001/v2/_catalog` |
@@ -351,7 +361,7 @@ second run changes nothing (`nothing to change`).
 | Gitskiff | User `jenkins-ci` and its avatar: created by the install seeds (`db/seeds/005_ci_bot_user.rb`, avatar `db/seeds/demo/avatars/demo-jenkins.jpeg` — the Jenkins artwork shared with the demo user); `ci:seed` only fills in what an older database lacks | Created if missing; a blank avatar is set |
 | Gitskiff | Its membership in the team of `CI_SEED_REPO`, role member (repo Viewer; contractors have no repository access) | Re-added if removed, unlocked if locked; the contractor membership an older `ci:seed` created is moved to member; any other changed role is kept |
 | Gitskiff | A `repo:read` personal access token | Replaced when the stored one no longer authenticates (revoked, seed dir deleted); the old one is deleted |
-| Gitskiff | The team's Jenkins integration in Team Settings → CI/CD, `base_url` `http://localhost:8080`, a generated trigger `signing_secret`, bot user `jenkins-ci` | Found by its bot user, so a rename in the UI is kept; enabled state is kept too |
+| Gitskiff | The team's Jenkins integration in Team Settings → CI/CD, `base_url` `http://jenkins.gitskiff.test`, a generated trigger `signing_secret`, bot user `jenkins-ci` | Found by its bot user, so a rename in the UI is kept; enabled state is kept too |
 | Gitskiff | The CI/CD job `ci` of `CI_SEED_REPO` (Repository settings → CI/CD jobs): trigger path `/generic-webhook-trigger/invoke?token=gitskiff-ci`, checks `lint`, `i18n`, `api-docs`, `go-test`, `test` (the root `Jenkinsfile` stages), triggered by pull requests. Other jobs of the integration are removed (disabled when they have check history). The default repo `demo-team/gitskiff` is created empty by the demo seeds (`db/seeds/demo/06_gitskiff_repo.rb`, after Puma boots); push to it before the first build | Moved when `CI_SEED_REPO` changes |
 | Gitskiff | The Jenkins host of `JENKINS_URL` in the `cicd.allowed_hosts` system setting (`/admin/system_settings`): Jenkins is on a loopback / private address, which outbound triggers only reach when listed | Appended when missing; other entries are kept |
 | Gitskiff | Once, the branch protection policy `CI checks (bin/dev --ci)` on the default branch of `CI_SEED_REPO`: required checks `ci/lint`, `ci/i18n`, `ci/test`, code owner review, push and merge for developers, no approvals | Created only when missing; edits in the UI are kept |
@@ -395,7 +405,7 @@ yourself in the UI are kept in `JENKINS_HOME`.
 
 To point another Gitskiff Jenkins integration (Team Settings → CI/CD) at this
 instance, use `base_url` `http://jenkins:8080` from the container dev stack
-or `http://localhost:8080` from native `bin/dev`, the seeded signing secret
+or `http://jenkins.gitskiff.test` from native `bin/dev`, the seeded signing secret
 (`tmp/jenkins_seed/signing_secret`) and a job with trigger path
 `/generic-webhook-trigger/invoke?token=gitskiff-ci`, and allow the host in
 `cicd.allowed_hosts`.

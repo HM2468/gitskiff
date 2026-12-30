@@ -20,7 +20,8 @@
 #                   space separated: "<team>/<repo>:<check>,<check> ...". Each
 #                   gets the job "ci" and a Jenkins pipeline named after it
 # CI_SEED_DIR       where Jenkins' files go (default tmp/jenkins_seed)
-# JENKINS_URL       Jenkins as Rails reaches it (default http://localhost:8080)
+# JENKINS_URL       Jenkins as Rails reaches it (default http://jenkins.gitskiff.test,
+#                   the dev nginx in front of the stack's port 8080)
 
 module CiSeed
   BOT_USERNAME = 'jenkins-ci'
@@ -46,7 +47,7 @@ module CiSeed
   def env(key, default) = ENV[key].presence || default
 
   def seed_dir = Pathname(env('CI_SEED_DIR', Rails.root.join('tmp/jenkins_seed').to_s))
-  def jenkins_url = env('JENKINS_URL', 'http://localhost:8080')
+  def jenkins_url = env('JENKINS_URL', 'http://jenkins.gitskiff.test')
 
   def log(message) = puts("[ci:seed] #{message}")
 

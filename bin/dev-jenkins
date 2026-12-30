@@ -9,7 +9,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 logs=tmp/jenkins_logs
-url=${JENKINS_URL:-http://localhost:8080}
+url=${JENKINS_URL:-http://jenkins.gitskiff.test}
 
 # Stay up on errors: foreman stops the whole dev stack as soon as one process exits
 idle() {

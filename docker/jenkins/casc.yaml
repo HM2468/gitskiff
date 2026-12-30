@@ -79,7 +79,7 @@ credentials:
 
 unclassified:
   location:
-    url: http://localhost:8080/
+    url: http://jenkins.gitskiff.test/
   # Gitskiff Shared Library (integrations/jenkins/shared-library): trusted, read
   # from the target branch, and its version cannot be overridden by a
   # Jenkinsfile (docs/design/cicd_design.md 12.1)
