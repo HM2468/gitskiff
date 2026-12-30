@@ -11,7 +11,7 @@
       <% end %>
     <% end %>
   </div>
-  <%= render 'shared/info_banner', message: t('cicd.configuration_notice'), full_width: true, extra_class: 'mb-6' %>
+  <p class="text-sm text-gray-500 mb-6"><%= t('cicd.overview') %></p>
   <% if @integrations.empty? %>
     <%= render 'shared/empty_state', icon: :cicd, title: t('cicd.no_integrations'), description: t('cicd.setup_hint') %>
   <% else %>

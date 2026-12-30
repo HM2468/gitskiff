@@ -1,5 +1,4 @@
 <%= render 'errors', record: @integration %>
-<%= render 'shared/info_banner', message: t('cicd.configuration_notice'), full_width: true, extra_class: 'mb-4' %>
 <% target = @integration.persisted? ? team_cicd_update_path(params[:namespace], @integration) : team_cicd_create_path(params[:namespace]) %>
 <%= form_with url: target, method: @integration.persisted? ? :patch : :post, scope: :integration, data: { turbo: false }, class: 'w-full rounded-lg border border-(--app-panel-border) p-6 space-y-4' do |f| %>
   <div class="max-w-3xl">

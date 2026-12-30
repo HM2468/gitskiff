@@ -170,8 +170,25 @@ class CicdPagesIntegrationTest < IntegrationTests::TestCase
     assert_match(/\A\s*<turbo-frame [^>]*id="cicd-deliveries"/, response.body)
     assert_includes response.body, 'check_run.requested'
 
+    # The log is folded until asked for, and holds the latest deliveries only
+    PageSizes::PAGE_SIZE_SM.times do |index|
+      integration.integration_events.create!(direction: 'out', state: 'processed', delivery_id: SecureRandom.uuid,
+                                             request: { 'event' => "latest-#{index}" })
+    end
+    get "/#{team.path}/settings/cicd/integrations/#{integration.id}/edit"
+    assert_select 'details.group:not([open]) > summary h2', text: 'Recent deliveries'
+    assert_select 'turbo-frame#cicd-deliveries details', PageSizes::PAGE_SIZE_SM
+    get "/#{team.path}/settings/cicd/integrations/#{integration.id}/edit", params: { deliveries: 'open' }
+    assert_select 'details.group[open] > summary h2', text: 'Recent deliveries'
+
+    get "/#{team.path}/settings/cicd/integrations/#{integration.id}/repositories"
+    assert_response :success
+    assert_includes response.body, repo.name
+
     sign_in carol
     get "/#{team.path}/settings/cicd/integrations/#{integration.id}/deliveries"
+    assert_response :forbidden
+    get "/#{team.path}/settings/cicd/integrations/#{integration.id}/repositories"
     assert_response :forbidden
   end
 

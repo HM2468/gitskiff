@@ -3,7 +3,7 @@
 # Team Settings → CI/CD: the team's CI servers (base URL, signing secret,
 # optional bearer token) that receive trigger webhooks. Which repository
 # runs which job is set per repository, in its settings
-# (Repos::CicdSettingsController); the edit page only lists them.
+# (Repos::CicdSettingsController); Teams::CicdRepositoriesController lists them.
 class Teams::CicdController < ApplicationController
   include TeamScoped
   before_action :authorize_configuration!
@@ -32,7 +32,6 @@ class Teams::CicdController < ApplicationController
   end
 
   def edit
-    load_bindings
     load_deliveries
   end
 
@@ -41,7 +40,7 @@ class Teams::CicdController < ApplicationController
     result = Cicd::Dispatch.ping(@integration)
     details = { status: result.status.to_s, duration: result.duration_ms }
     notice = result.success? ? t('cicd.test_sent', **details) : t('cicd.test_failed', **details)
-    redirect_to team_cicd_edit_path(params[:namespace], @integration), notice:
+    redirect_to team_cicd_edit_path(params[:namespace], @integration, deliveries: 'open'), notice:
   end
 
   # GET: the delivery log frame, reloaded on cicd_refresh broadcasts
@@ -63,7 +62,7 @@ class Teams::CicdController < ApplicationController
              else
                t('cicd.redeliver_finished')
              end
-    redirect_to team_cicd_edit_path(params[:namespace], @integration), notice:
+    redirect_to team_cicd_edit_path(params[:namespace], @integration, deliveries: 'open'), notice:
   end
 
   def update
@@ -77,7 +76,7 @@ class Teams::CicdController < ApplicationController
         return
       end
     end
-    load_bindings
+    load_deliveries
     render :edit, status: :unprocessable_entity
   end
 
@@ -133,14 +132,8 @@ class Teams::CicdController < ApplicationController
     @integration.errors.empty?
   end
 
+  # The latest few only: older attempts are of little use on the page
   def load_deliveries
-    @deliveries = @integration.integration_events.includes(:repo).order(id: :desc)
-                              .page(page_param(:deliveries_page)).per(PAGE_SIZE_LG)
-  end
-
-  # Read-only: bindings are managed in each repository's settings
-  def load_bindings
-    @bindings = @integration.integration_repos.includes(repo: :namespace).order(:repo_id, :id)
-                            .page(page_param).per(PAGE_SIZE_LG)
+    @deliveries = @integration.integration_events.includes(:repo).order(id: :desc).limit(PAGE_SIZE_SM)
   end
 end

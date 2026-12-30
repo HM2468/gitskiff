@@ -407,8 +407,9 @@ Content-Type: application/json
 ### 9.1 Team settings -> CI/CD integrations
 
 - Form: name, Provider (Webhook / Jenkins), Base URL, signing secret, optional auth token, enabled switch. Whether to keep the current JSON editor or split into plain fields is decided during implementation (plain fields are more intuitive; the JSON editor is only a convenience).
-- New "Send test" button (S4, `POST cicd/integrations/:id/test`): one ping (7.3), result in the notice and the log.
-- New "Recent deliveries" list (S4, `teams/cicd/_deliveries`, 30 days): direction, event, result, associated run, time, request and result JSON (never a body or token), with redelivery: a ping is sent again; a trigger is sent again only while its run is open (`Cicd::DispatchJob` with `manual`: a failure is only logged, and a scheduled retry skips a run delivered meanwhile).
+- New "Send test" button (S4, `POST cicd/integrations/:id/test`): one ping (7.3), result in the notice and the log. The button sits on the title row of the delivery log and opens the log.
+- "Recent deliveries" (S4, `teams/cicd/_deliveries`): folded by default and limited to the latest 5 (the table keeps 30 days), each with direction, event, result, associated run, time, request and result JSON (never a body or token), with redelivery: a ping is sent again; a trigger is sent again only while its run is open (`Cicd::DispatchJob` with `manual`: a failure is only logged, and a scheduled retry skips a run delivered meanwhile).
+- "Repositories and jobs" is its own read-only page (`GET cicd/integrations/:id/repositories`, `Teams::CicdRepositoriesController`), paginated, linked from the integration page with the number of jobs.
 
 ### 9.2 Repository settings -> CI/CD jobs (adjusting the existing page)
 

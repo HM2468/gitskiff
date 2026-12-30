@@ -1,0 +1,31 @@
+<% content_for :title, "#{t('cicd.bindings')} · #{@integration.name}" %>
+<% content_for :sidebar_tab, 'settings' %>
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 space-y-4">
+  <div class="space-y-1">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="page-title min-w-0 flex-1 break-words"><%= t('cicd.bindings') %> · <%= @integration.name %></h1>
+      <%= ui_button t('common.back'), href: team_cicd_edit_path(params[:namespace], @integration), variant: :secondary %>
+    </div>
+    <p class="text-sm text-gray-500"><%= t('cicd.team_bindings_hint') %></p>
+  </div>
+  <% if @bindings.empty? %>
+    <%= render 'shared/empty_state', icon: :cicd, title: t('cicd.no_team_bindings'), description: t('cicd.setup_hint') %>
+  <% else %>
+    <div class="rounded-lg border border-(--app-panel-border) list-surface list-dividers">
+      <% @bindings.each do |binding| %>
+        <% editable = Cicd::RepositoryAccess.team_owned?(binding.repo) && binding.repo.team_id == @team.id %>
+        <div class="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+          <% if editable %>
+            <%= link_to binding.repo.name, repo_settings_cicd_path(binding.repo.namespace.complete_path, binding.repo.path),
+                  class: 'font-medium text-gray-900 hover:text-(--color-primary) truncate', title: binding.repo.path_with_namespace %>
+          <% else %>
+            <span class="font-medium text-gray-500"><%= t('cicd.transferred_repository') %></span>
+          <% end %>
+          <span class="min-w-0 flex-1 text-gray-500 break-words"><%= binding.binding_key %> · <%= binding.external_project_id %></span>
+          <span class="text-xs text-gray-500"><%= cicd_enabled_label(binding.enabled? && editable) %></span>
+        </div>
+      <% end %>
+    </div>
+    <%= cicd_pagination @bindings %>
+  <% end %>
+</main>

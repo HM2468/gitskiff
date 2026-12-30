@@ -465,12 +465,9 @@ en:
       of the body, sent as X-Gitskiff-Signature); auth_token_secret, when set, is
       sent as Authorization: Bearer. Only base_url, signing_secret and auth_token_secret
       are supported; all values must be strings.'
-    configuration_notice: Triggers are sent and results received. Merge gates are
-      not enforced yet.
     configure: Configure
     deliveries: Recent deliveries
-    deliveries_hint: Triggers sent to the CI server and callbacks it sent back, kept
-      for 30 days.
+    deliveries_hint: The latest %{count} triggers sent and callbacks received.
     delivery_attempts:
       one: Attempt %{count}
       other: Attempt %{count}
@@ -558,6 +555,8 @@ en:
     no_team_bindings: No repository runs a job of this integration yet.
     not_triggered: Not triggered on this commit yet
     nothing_to_rerun: 'Nothing to rerun: every check is running or passed.'
+    overview: Gitskiff triggers the CI server and receives its results. Which checks
+      block a merge is set in each repository's branch protection rules.
     provider: Provider
     provider_hint: Both receive the same signed trigger webhook; Jenkins only adds
       Jenkins examples. It cannot be changed later.

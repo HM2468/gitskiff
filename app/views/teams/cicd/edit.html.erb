@@ -1,40 +1,32 @@
 <% content_for :title, "#{@integration.name} · #{t('cicd.title')}" %>
 <% content_for :sidebar_tab, 'settings' %>
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 space-y-6">
-  <div class="flex flex-wrap items-center gap-3">
-    <h1 class="page-title min-w-0 flex-1 break-words"><%= @integration.name %></h1>
-    <%= button_to t('cicd.send_test'), team_cicd_test_path(params[:namespace], @integration), method: :post,
-          class: 'btn btn-md btn-secondary', form: { data: { turbo: false } } %>
+  <div class="space-y-1">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="page-title min-w-0 flex-1 break-words"><%= @integration.name %></h1>
+      <%= link_to team_cicd_repositories_path(params[:namespace], @integration), class: 'btn btn-md btn-secondary' do %>
+        <span><%= t('cicd.bindings') %></span>
+        <span><%= @integration.integration_repos.count %></span>
+      <% end %>
+    </div>
+    <p class="text-sm text-gray-500"><%= t('cicd.overview') %></p>
   </div>
   <%= render 'form' %>
-  <section aria-labelledby="cicd-bindings-title" class="space-y-4">
-    <h2 id="cicd-bindings-title" class="section-title"><%= t('cicd.bindings') %></h2>
-    <p class="text-sm text-gray-500"><%= t('cicd.team_bindings_hint') %></p>
-    <% if @bindings.empty? %>
-      <p class="text-sm text-gray-500"><%= t('cicd.no_team_bindings') %></p>
-    <% else %>
-      <div class="rounded-lg border border-(--app-panel-border) list-surface list-dividers">
-        <% @bindings.each do |binding| %>
-          <% editable = Cicd::RepositoryAccess.team_owned?(binding.repo) && binding.repo.team_id == @team.id %>
-          <div class="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-            <% if editable %>
-              <%= link_to binding.repo.name, repo_settings_cicd_path(binding.repo.namespace.complete_path, binding.repo.path),
-                    class: 'font-medium text-gray-900 hover:text-(--color-primary) truncate', title: binding.repo.path_with_namespace %>
-            <% else %>
-              <span class="font-medium text-gray-500"><%= t('cicd.transferred_repository') %></span>
-            <% end %>
-            <span class="min-w-0 flex-1 text-gray-500 break-words"><%= binding.binding_key %> · <%= binding.external_project_id %></span>
-            <span class="text-xs text-gray-500"><%= cicd_enabled_label(binding.enabled? && editable) %></span>
-          </div>
-        <% end %>
+  <%# The Send test button sits on the folded log's title row, outside <summary>
+      so that pressing it never toggles the log. Sending opens the log. %>
+  <section aria-labelledby="cicd-deliveries-title" class="relative">
+    <details class="group" <%= 'open' if params[:deliveries] == 'open' %>>
+      <summary class="flex min-h-(--control-height) cursor-pointer list-none items-center gap-2 pr-32">
+        <%= remix_icon(:chevron_right_s, extra_class: 'text-lg text-gray-500 transition-transform group-open:rotate-90', aria: { hidden: true }) %>
+        <h2 id="cicd-deliveries-title" class="section-title"><%= t('cicd.deliveries') %></h2>
+      </summary>
+      <div class="mt-3 space-y-3">
+        <p class="text-sm text-gray-500"><%= t('cicd.deliveries_hint', count: PageSizes::PAGE_SIZE_SM) %></p>
+        <%= render 'deliveries' %>
       </div>
-      <%= cicd_pagination @bindings %>
-    <% end %>
-  </section>
-  <section aria-labelledby="cicd-deliveries-title" class="space-y-4">
-    <h2 id="cicd-deliveries-title" class="section-title"><%= t('cicd.deliveries') %></h2>
-    <p class="text-sm text-gray-500"><%= t('cicd.deliveries_hint') %></p>
+    </details>
+    <%= button_to t('cicd.send_test'), team_cicd_test_path(params[:namespace], @integration), method: :post,
+          class: 'btn btn-md btn-secondary', form: { class: 'absolute right-0 top-0', data: { turbo: false } } %>
     <%= turbo_stream_from @integration, :deliveries %>
-    <%= render 'deliveries' %>
   </section>
 </main>

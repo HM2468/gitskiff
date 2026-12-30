@@ -57,7 +57,7 @@ class CicdUiRenderingTest < CicdUiTestCase
     assert_includes html, '&quot;auth_token_secret&quot;: &quot;&quot;'
     refute_includes html, 'fixture-private-token'
     refute_includes html, @integration.config['signing_secret']
-    assert_includes html, 'Merge gates are not enforced yet'
+    assert_includes html, 'branch protection rules'
   end
 
   def test_binding_form_retains_errors_and_never_offers_another_repository

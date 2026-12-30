@@ -2,10 +2,10 @@
     assigns: @integration, @deliveries. Reloads itself on a cicd_refresh
     broadcast (Cicd::IntegrationEvent). %>
 <% ns = params[:namespace] %>
-<%= turbo_frame_tag 'cicd-deliveries', data: { cicd_refresh_src: team_cicd_deliveries_path(ns, @integration, deliveries_page: params[:deliveries_page]) },
+<%= turbo_frame_tag 'cicd-deliveries', data: { cicd_refresh_src: team_cicd_deliveries_path(ns, @integration) },
       target: '_top' do %>
   <% if @deliveries.empty? %>
-    <%= render 'shared/empty_state', icon: :history, title: t('cicd.no_deliveries'), description: t('cicd.deliveries_hint') %>
+    <%= render 'shared/empty_state', icon: :history, title: t('cicd.no_deliveries'), description: t('cicd.deliveries_hint', count: PageSizes::PAGE_SIZE_SM) %>
   <% else %>
     <% cols = 'md:grid md:grid-cols-[6rem_minmax(0,1fr)_7rem_7rem_11rem] md:gap-x-4' %>
     <div class="hidden <%= cols %> px-4 pb-2 text-xs font-medium text-gray-500">
@@ -63,8 +63,5 @@
         </details>
       <% end %>
     </div>
-    <%# Links target the edit page even when the frame came from the deliveries endpoint %>
-    <%= render 'shared/pagination', collection: @deliveries, param_name: :deliveries_page, inline: true,
-          options: { action: 'edit', id: @integration.id } %>
   <% end %>
 <% end %>

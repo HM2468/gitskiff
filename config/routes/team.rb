@@ -83,6 +83,7 @@ scope ':namespace', constraints: Gitskiff::NsPathConstraint::TEAM do
     get   'cicd/integrations/:id/edit',           to: 'teams/cicd#edit',           as: :team_cicd_edit, constraints: { id: /\d+/ }
     patch 'cicd/integrations/:id',                to: 'teams/cicd#update',         as: :team_cicd_update, constraints: { id: /\d+/ }
     post  'cicd/integrations/:id/test',           to: 'teams/cicd#send_test',      as: :team_cicd_test, constraints: { id: /\d+/ }
+    get   'cicd/integrations/:id/repositories',   to: 'teams/cicd_repositories#index', as: :team_cicd_repositories, constraints: { id: /\d+/ }
     get   'cicd/integrations/:id/deliveries',     to: 'teams/cicd#deliveries',     as: :team_cicd_deliveries, constraints: { id: /\d+/ }
     post  'cicd/integrations/:id/deliveries/:event_id/redeliver', to: 'teams/cicd#redeliver',
           as: :team_cicd_redeliver, constraints: { id: /\d+/, event_id: /\d+/ }
