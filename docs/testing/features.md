@@ -278,7 +278,7 @@ These have their own `go test` suites and are not run by `bin/test`
 | Event-driven triggers, signed dispatch, retries and idempotent reruns | PR checks rerun; EventBus listener | — | `test/integration/cicd/trigger_test.rb` | ✅ |
 | Per-run callbacks and state transitions | `POST /api/v1/hooks/cicd/runs/:id` | — | `test/integration/api/v1/hooks/cicd_runs_test.rb` | ✅ |
 | Required checks and merge enforcement | PR merge box, branch protection settings | — | `test/integration/cicd/merge_gate_test.rb` | ✅ |
-| Local Jenkins seed and live browser updates | Optional Jenkins stack, PR checks frames | — | `test/integration/cicd/ci_seed_test.rb`, `test/integration/cicd/pages_test.rb` | ⚠️ Seed and rendered frames tested; real Jenkins execution and multi-user live browser acceptance remain manual ([checklist](../operations/jenkins_ci.md#gitskiff-checks)) |
+| Local Jenkins seed and live browser updates | Optional Jenkins stack, PR checks frames | — | `test/integration/cicd/ci_seed_test.rb`, `test/integration/cicd/pages_test.rb` | ⚠️ Seed and rendered frames tested; real Jenkins execution and multi-user live browser acceptance remain manual ([checklist](../../integrations/jenkins/README.md#gitskiff-checks)) |
 
 ---
 

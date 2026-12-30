@@ -76,7 +76,7 @@ docker/
   compose.dev.yml   # Full local container stack, including PG/Redis/MinIO/Mailpit
   compose.prod.yml  # Customer deployment; external infrastructure by default
   compose.infra.yml # Optional production/demo PG/Redis/MinIO
-  compose.ci.yml    # Optional Jenkins CI stack (compose.sh dev --ci / ci); docs/operations/jenkins_ci.md
+  compose.ci.yml    # Optional Jenkins CI stack (compose.sh dev --ci / ci); integrations/jenkins/README.md
   compose.sh        # Explicit dev/prod entrypoint
   docker-bake.hcl   # Image build graph (group `web` = rails + gateway)
   Dockerfile.rails  # Rails image + gateway image (nginx with the same build's assets)
@@ -89,7 +89,8 @@ docker/
 docs/               # Developer docs by subject (README.md is the index): coding_rules/, operations/,
                     #   design/, git/, api/ (api/v2/ = OpenAPI sources), frontend/, testing/
                     #   (testing/features.md = feature → test map, §G11)
-integrations/jenkins/   # Shared Library of the CI/CD integration; the root Jenkinsfile is Gitskiff's own checks
+integrations/jenkins/   # Shared Library of the CI/CD integration and the Jenkins README; the root
+                    #   Jenkinsfile is Gitskiff's own checks
 golang/             # auth, common, git-gate, git-hook, git-lfs, gitaly, mcp
 ```
 

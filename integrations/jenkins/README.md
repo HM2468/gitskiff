@@ -1,7 +1,11 @@
-# Optional Jenkins CI stack
+# Jenkins
 
-A local Jenkins setup for running Gitskiff's own checks and the
-CI/CD end-to-end acceptance flow ([cicd_design.md](../design/cicd_design.md)).
+This document covers the two things around Jenkins: the optional local Jenkins
+stack (its files are in `docker/`) and the [Shared Library](#shared-library) in
+`shared-library/`, which connected Jenkins pipelines report through.
+
+The local stack runs Gitskiff's own checks and the CI/CD end-to-end acceptance
+flow ([cicd_design.md](../../docs/design/cicd_design.md)).
 It is **opt-in**: the default dev and prod stacks never start it, and
 nothing in Gitskiff depends on it. Gitskiff is the hosting side of CI/CD
 (triggers, results and merge gates); Jenkins only executes. Customer
@@ -13,11 +17,12 @@ the seeded repository (CI/CD job `ci`), the root `Jenkinsfile` runs the
 requested checks and reports each one back through the Gitskiff Shared
 Library, and the results appear on the PR checks tab and gate its merge
 (see [Gitskiff checks](#gitskiff-checks)). Builds started by hand run every
-check and report nothing.
+check and report nothing. There is no other CI config (no GitHub Actions /
+GitLab CI), and the root `Jenkinsfile` is owned by CODEOWNERS.
 
-## Gitskiff's own CI
-
-- **Own CI**: the root `Jenkinsfile` is Gitskiff's own checks for the optional Jenkins stack (`docker/compose.ci.yml`, `docker/Dockerfile.ci`; [docs/operations/jenkins_ci.md](jenkins_ci.md)). The CI/CD job `ci` that `bin/rails ci:seed` creates triggers it; each stage is one check, reports through the Shared Library into the PR checks tab and the merge gate. Started by hand it runs every check and reports nothing. There is no other CI config (no GitHub Actions / GitLab CI), and the file is owned by CODEOWNERS.
+The stack needs Docker (OrbStack or Docker Desktop); give its VM at least
+4 CPUs and 8 GB of memory. Image versions are listed under
+[Components and image versions](#components-and-image-versions).
 
 ## Quick start
 
@@ -37,7 +42,7 @@ Then open **http://localhost:8080** (`admin` / `gitskiff-dev-jenkins`),
 choose **gitskiff → Build with Parameters** and start a build. Details on
 each step follow in [First start](#first-start) and [Daily usage](#daily-usage).
 
-## Components
+## Components and image versions
 
 ```text
 host (macOS: the Linux VM of Docker Desktop / OrbStack)
@@ -113,8 +118,8 @@ container dev stack, or a local `bin/test` using the same
 
 | Command | Use with | Gitskiff URL inside the stack |
 | --- | --- | --- |
-| `docker/compose.sh dev --ci up -d` | Full container dev stack ([docker_development.md](docker_development.md)) | `gitskiff.test` = network alias of the dev `gateway` |
-| `docker/compose.sh ci up -d`, or `bin/dev --ci` (runs it with the dev stack and stops it with `bin/dev`) | Native `bin/dev` ([development.md](development.md#optional-jenkins-ci)) | `gitskiff.test` = `host-gateway` (`docker/compose.ci.native.yml`) |
+| `docker/compose.sh dev --ci up -d` | Full container dev stack ([docker_development.md](../../docs/operations/docker_development.md)) | `gitskiff.test` = network alias of the dev `gateway` |
+| `docker/compose.sh ci up -d`, or `bin/dev --ci` (runs it with the dev stack and stops it with `bin/dev`) | Native `bin/dev` ([development.md](../../docs/operations/development.md)) | `gitskiff.test` = `host-gateway` (`docker/compose.ci.native.yml`) |
 
 `--ci` is rejected for `prod`. The standalone mode is its own Compose
 project (`gitskiff-ci`); the overlay joins `gitskiff-dev`. Neither starts
@@ -270,9 +275,46 @@ Open **http://localhost:8080** and sign in as `admin` with
 `JENKINS_ADMIN_PASSWORD` (default `gitskiff-dev-jenkins`). The node
 `docker-agent` connects on its own; the seeded job is `gitskiff`.
 
-Before the first build, create a Gitskiff personal access token for an
-account that can read the repository and set the repository URL and
-credentials (next section), then recreate `jenkins`.
+Before the first build, the checkout account, token and repository have to be
+seeded ([Seeding](#seeding)).
+
+### With `bin/dev`
+
+With the native setup working (`bin/dev` serves `http://gitskiff.test`):
+
+```bash
+docker/build-ci.sh           # once: build the images
+bin/dev --ci                 # dev stack + Jenkins (Procfile.dev "jenkins", bin/dev-jenkins)
+docker/build-ci.sh --push    # once Jenkins is up: publish the check image
+```
+
+Every `bin/dev --ci` start seeds on its own. Repeat the push after changing
+`docker/Dockerfile.ci` or `Gemfile.lock`. Ctrl+C in the `bin/dev` terminal stops
+Jenkins too. Without the images the `jenkins` process only prints a hint and
+stays idle, so a missing build never takes the dev stack down. Data lives in
+`tmp/docker-ci`.
+
+This runs the standalone stack (Compose project `gitskiff-ci`), so use
+`docker/compose.sh ci ...` for its commands. Check checkout access once the
+stack is up:
+
+```bash
+docker/compose.sh ci exec -u jenkins jenkins-agent git ls-remote http://gitskiff.test/<owner>/<repo>.git
+```
+
+### Where to find each component
+
+Commands use the `ci` mode; use `dev --ci` for the combined stack.
+
+| Component | Access |
+| --- | --- |
+| Jenkins UI | `http://localhost:8080`, user `admin`, password `JENKINS_ADMIN_PASSWORD`; builds: **gitskiff → Build with Parameters** |
+| Jenkins from Gitskiff (Team Settings `base_url`) | `http://localhost:8080` from native `bin/dev`, `http://jenkins:8080` from the container dev stack |
+| Build agent `jenkins-agent` | no host port; **Manage Jenkins → Nodes → docker-agent**, or `docker/compose.sh ci exec -u jenkins jenkins-agent bash` |
+| Build daemon (DinD) | no host port; `docker/compose.sh ci exec docker docker ps` |
+| Image registry | `127.0.0.1:5001` from the host, `registry.gitskiff.test:5001` from builds; contents: `curl -s http://127.0.0.1:5001/v2/_catalog` |
+| Stack logs | `tmp/jenkins_logs/compose.log` (`bin/dev --ci`); one service: `docker/compose.sh ci logs -f jenkins` |
+| Container status | `docker/compose.sh ci ps` |
 
 ## Settings
 
@@ -330,6 +372,15 @@ then recreate `jenkins`:
 ```bash
 CI_SEED_REPO=<team>/<repo> bin/rails ci:seed
 docker/compose.sh ci up -d jenkins           # or: dev --ci up -d jenkins
+```
+
+In the container dev stack Rails runs in a container: seed there and copy the
+files to the host directory `jenkins-init` reads, then recreate `jenkins`:
+
+```bash
+docker/compose.sh dev --ci exec rails bin/rails ci:seed
+docker/compose.sh dev --ci cp rails:/home/git/gitskiff/tmp/jenkins_seed/. tmp/jenkins_seed/
+docker/compose.sh dev --ci up -d jenkins
 ```
 
 The seed writes only to the development database and never touches other
@@ -453,6 +504,72 @@ This stack is for a trusted local machine only:
   the connection stays on the compose network.
 - Credentials come from the env file, never from committed files.
 
+## Shared Library
+
+`shared-library/vars/gitskiff.groovy` reports the results of one Gitskiff
+trigger from a Jenkinsfile: the pipeline and each check Gitskiff asked for
+(`run.checks` of the `check_run.requested` payload) are sent to the run's
+callback URL. Design: [cicd_design.md](../../docs/design/cicd_design.md)
+sections 7, 8, 11 and 12.1. The local stack has it configured already; the
+setup below is for any other Jenkins.
+
+### Setup in Jenkins
+
+- Plugins: Pipeline (Groovy libraries) and Generic Webhook Trigger. Nothing else: callbacks use the JDK HTTP client.
+- **Global Pipeline Library** `gitskiff`, retrieved from the repository's **target branch** with library path
+  `integrations/jenkins/shared-library/`, **"Allow default version to be overridden" off**, not implicit.
+  It must be a global (trusted) library: it parses the payload and calls back from the controller.
+- **Generic Webhook Trigger** on the pipeline: token selecting the job (the Gitskiff job's trigger path
+  `/generic-webhook-trigger/invoke?token=<token>`), variable `GITSKIFF_PAYLOAD` = JSONPath `$`, job parameters
+  filled from `$.head_sha` to check out that commit, a filter on `$.event` = `check_run.requested` so pings build
+  nothing, and `printPostContent` / `printContributedVariables` **off** (the payload holds the callback token).
+- **Whitelist** (Manage Jenkins → System → Generic Webhook Trigger): HMAC on, header `X-Gitskiff-Signature`,
+  algorithm `HmacSHA256`, a Secret text credential holding the integration's `signing_secret`. Forged triggers are
+  then refused before a build is queued.
+
+`docker/jenkins/casc.yaml` configures all of this for the local stack.
+
+### Jenkinsfile
+
+```groovy
+@Library('gitskiff') _
+
+pipeline {
+  agent any
+  stages {
+    stage('Start') { steps { script { gitskiff.start() } } }
+    stage('Checks') {
+      parallel {
+        stage('Lint') { steps { script { gitskiff.check('lint') { sh 'bin/rubocop' } } } }
+        stage('Test') { steps { script { gitskiff.check('test') { sh 'bin/rails test' } } } }
+      }
+    }
+  }
+  post { always { script { gitskiff.finish() } } }
+}
+```
+
+| Step | Behavior |
+| --- | --- |
+| `start()` | Reads `GITSKIFF_PAYLOAD`, refuses triggers older than 5 minutes, reports the pipeline `in_progress` with `JOB_NAME#BUILD_NUMBER` and `BUILD_URL`. Called implicitly by the other steps; returns whether the build reports |
+| `active()` | Whether this build reports to Gitskiff (false when started by hand, without a trigger) |
+| `requested(key)` | Whether the trigger asked for the check (always true without a trigger) |
+| `check(key, [buildResult: 'FAILURE']) { ... }` | Skips unrequested checks; otherwise reports `in_progress`, runs the body with `GITSKIFF_PAYLOAD` emptied, reports `success`, or `failure` with the error message as summary (marking stage and build failed and continuing, like `catchError`), or `cancelled` on abort |
+| `finish()` | Maps `currentBuild.currentResult` (SUCCESS → success, UNSTABLE → warning, FAILURE → failure, ABORTED → cancelled, NOT_BUILT → skipped) and reports the pipeline `completed`; checks never reported become `cancelled` in Gitskiff |
+| `report(body)` | One callback with the given JSON body (`status` / `conclusion` / …), the primitive the other steps use |
+| `headSha()`, `checkout(credentialsId)` | The trigger's commit, and a checkout of it from the payload's clone URL |
+
+Callbacks never fail the build: a lost one is covered by Gitskiff's timeouts, and a `404` (run already finished)
+stops further reporting. A build Jenkins never finishes (agent lost, killed) is ended by Gitskiff's timeout sweep.
+
+### Trust boundary
+
+The pipeline reads the pull request's Jenkinsfile, so changes to it, to this library and to the scripts the
+Jenkinsfile runs need a code owner's approval (`CODEOWNERS`); the checks' own content (tests, lint rules) is
+reviewed like any code. Give the pipeline least-privilege credentials only (a read-only checkout token): the
+Jenkinsfile of a pull request runs before it is approved. A repository without CODEOWNERS should make Jenkins
+read the Jenkinsfile of the target branch instead.
+
 ## Customer deployments
 
 `docker/compose.sh prod` has no Jenkins option. Customers run their own
@@ -460,12 +577,12 @@ Jenkins with their own plugins, nodes and credentials. As a reference, use
 the root `Jenkinsfile` (stages and check commands), `docker/Dockerfile.ci`
 (the toolchain image) and `docker/jenkins/plugins.txt`
 (`docker-workflow`, `git`, `credentials-binding`, `generic-webhook-trigger`),
-and the [Gitskiff Shared Library](../../integrations/jenkins/shared-library/README.md)
+and the [Gitskiff Shared Library](#shared-library)
 with its Jenkins setup (trigger, whitelist, global library).
 
 ## Gitskiff checks
 
-The CI/CD loop of [cicd_design.md](../design/cicd_design.md) on this stack:
+The CI/CD loop of [cicd_design.md](../../docs/design/cicd_design.md) on this stack:
 
 ```
 PR opened / new commit ──▶ Gitskiff job "ci" ──POST /generic-webhook-trigger/invoke?token=gitskiff-ci──▶ Jenkins
@@ -477,7 +594,7 @@ Jenkinsfile stages ──gitskiff.check(...)──▶ POST <callback_url> (Autho
 | --- | --- |
 | Trigger | `genericTrigger` of the `gitskiff` job in `docker/jenkins/casc.yaml`: token `gitskiff-ci`, `GITSKIFF_PAYLOAD` = `$`, `GIT_REF` / `COMMIT_SHA` = `$.head_sha` (the PR head's Jenkinsfile and commit), only `event` `check_run.requested` builds, payload and variables never printed |
 | Signature | `unclassified.whitelist` in `casc.yaml`: HMAC on every request, header `X-Gitskiff-Signature`, `HmacSHA256`, credential `gitskiff-signing-secret`; the `sha256=` prefix is accepted. Any source address (Gitskiff's differs between modes) |
-| Library | `unclassified.globalLibraries` in `casc.yaml`: `gitskiff` from the seeded repository, `main`, path `integrations/jenkins/shared-library/`, version not overridable; see its [README](../../integrations/jenkins/shared-library/README.md) |
+| Library | `unclassified.globalLibraries` in `casc.yaml`: `gitskiff` from the seeded repository, `main`, path `integrations/jenkins/shared-library/`, version not overridable; see [Shared Library](#shared-library) |
 | Callbacks | From the controller (`HttpURLConnection` in the library) to `http://gitskiff.test/api/v1/hooks/cicd/runs/<id>`; the controller resolves `gitskiff.test` like the checkout does ([How Jenkins reaches `gitskiff.test`](#how-jenkins-reaches-gitskifftest)) |
 | Trust | Root `CODEOWNERS`: `/Jenkinsfile`, `/integrations/jenkins/`, `/CODEOWNERS` and the scripts the checks run need `@hm`'s approval; the seeded policy requires code owner review on the default branch |
 

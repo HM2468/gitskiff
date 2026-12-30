@@ -7,7 +7,7 @@ contract.
 
 | Directory | Runs in | Purpose |
 |---|---|---|
-| [jenkins/shared-library/](jenkins/shared-library/README.md) | Jenkins controller | Shared Library `gitskiff`: reads a CI trigger and reports the pipeline and check results back |
+| [jenkins/](jenkins/README.md) | Jenkins controller | Shared Library `gitskiff` (`shared-library/`): reads a CI trigger and reports the pipeline and check results back; the README also covers the local Jenkins stack |
 
 ## How it fits together
 

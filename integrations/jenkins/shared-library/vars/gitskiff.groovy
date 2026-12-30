@@ -1,4 +1,4 @@
-// Gitskiff Shared Library (docs/design/cicd_design.md 11.4, docs/operations/jenkins_ci.md):
+// Gitskiff Shared Library (docs/design/cicd_design.md 11.4, integrations/jenkins/README.md):
 // reports one Gitskiff trigger's results from a Jenkinsfile.
 //
 //   @Library('gitskiff') _

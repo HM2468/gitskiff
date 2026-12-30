@@ -25,7 +25,7 @@ if [[ "${1:-}" == --infra ]]; then
   shift
 elif [[ "${1:-}" == --ci ]]; then
   if [[ "$mode" != dev ]]; then
-    echo "--ci is only available for dev; customer deployments use their own Jenkins (docs/operations/jenkins_ci.md)" >&2
+    echo "--ci is only available for dev; customer deployments use their own Jenkins (integrations/jenkins/README.md)" >&2
     exit 2
   fi
   files+=(-f "$root/docker/compose.ci.yml")

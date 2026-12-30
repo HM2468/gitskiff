@@ -1,6 +1,6 @@
 #!/bin/sh
 # Optional Jenkins CI stack of bin/dev --ci (Procfile.dev "jenkins"): the
-# standalone docker/compose.sh ci stack (docs/operations/jenkins_ci.md), run in the
+# standalone docker/compose.sh ci stack (integrations/jenkins/README.md), run in the
 # foreground so it stops with bin/dev. Before it starts, bin/rails ci:seed
 # prepares both sides (lib/tasks/ci_seed.rake): the jenkins-ci bot user, its
 # token, the team's Jenkins integration and the repository's CI/CD job in

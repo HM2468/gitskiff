@@ -36,7 +36,7 @@ Local dev login for manual UI testing: the seeded accounts in [docs/operations/d
 | Native development  | `bin/dev`                                                                                                         | Day-to-day coding with reloading (Rails native, Go services in their production images)  | this page                                                                    |
 | Container dev stack | `docker/compose.sh dev up -d`                                                                                     | Running every service in containers without local toolchains; checking the packaged images | [docker_development.md](docker_development.md)                               |
 | Local test run      | `bin/test`                                                                                                        | All unit + integration tests on a rebuilt `gitskiff_test`                                  | [Testing](#testing)                                                          |
-| Optional Jenkins CI | `docker/compose.sh ci up -d` (next to `bin/dev`) or `docker/compose.sh dev --ci up -d` (with the container stack) | Running the checks in an isolated Jenkins; CI/CD integration work                          | [Optional: Jenkins CI](#optional-jenkins-ci), [jenkins_ci.md](jenkins_ci.md) |
+| Optional Jenkins CI | `docker/compose.sh ci up -d` (next to `bin/dev`) or `docker/compose.sh dev --ci up -d` (with the container stack) | Running the checks in an isolated Jenkins; CI/CD integration work                          | [Optional: Jenkins CI](#optional-jenkins-ci), [Jenkins](../../integrations/jenkins/README.md) |
 | Customer deployment | `docker/compose.sh prod up -d`                                                                                    | Production; no Jenkins, no bundled infrastructure by default                               | [deployment.md](deployment.md)                                               |
 
 Run only one of `bin/dev` and the container dev stack at a time. The Jenkins stack is never started by either; it only runs when you start it.
@@ -288,51 +288,7 @@ To run the same checks in an isolated Jenkins, see [Optional: Jenkins CI](#optio
 
 ### Optional: Jenkins CI
 
-A Jenkins stack (controller, build agent, Docker-in-Docker daemon, local Registry) can run next to `bin/dev`. It runs rubocop, i18n, the API docs check, Go tests and `bin/test` in containers, so nothing touches your local databases. It needs Docker (OrbStack or Docker Desktop) and is entirely optional: plain `bin/dev` never starts it. Architecture, images and troubleshooting: [jenkins_ci.md](jenkins_ci.md).
-
-#### One-time setup
-
-1. The native setup above works (`bin/dev` serves `http://gitskiff.test`).
-2. Build the Jenkins images and the check image: `docker/build-ci.sh`.
-3. Optionally set in the root `.env` (Jenkins section of `.env.example.dev`), which `bin/dev --ci` passes on through foreman:
-
-   ```shell
-   JENKINS_ADMIN_PASSWORD=<password>    # empty: gitskiff-dev-jenkins
-   CI_SEED_REPO=<team>/<repo>           # empty: demo-team/gitskiff
-   ```
-
-   Nothing else: every `bin/dev --ci` start runs the idempotent `bin/rails ci:seed`, which creates the `jenkins-ci` bot user, its token, the team's Jenkins integration and the repository binding, and hands Jenkins its checkout credential ([jenkins_ci.md](jenkins_ci.md#seeding)).
-
-#### Start and stop
-
-```shell
-bin/dev --ci                 # dev stack + Jenkins (Procfile.dev "jenkins", bin/dev-jenkins)
-docker/build-ci.sh --push    # once Jenkins is up: publish the check image to its registry
-```
-
-Repeat the push after changing `docker/Dockerfile.ci` or `Gemfile.lock`. Ctrl+C in the `bin/dev` terminal stops Jenkins too. Without the images the `jenkins` process only prints a hint and stays idle, so a missing build never takes the dev stack down. Data lives in `tmp/docker-ci`.
-
-#### Where to find each component
-
-| Component                   | Access                                                                                                                 |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Gitskiff                    | `http://gitskiff.test`                                                                                                 |
-| Jenkins UI                  | `http://localhost:8080`, user `admin`, password `JENKINS_ADMIN_PASSWORD`; builds: **gitskiff → Build with Parameters** |
-| Build agent `jenkins-agent` | no host port; **Manage Jenkins → Nodes → docker-agent**, or `docker/compose.sh ci exec -u jenkins jenkins-agent bash`  |
-| Build daemon (DinD)         | no host port; `docker/compose.sh ci exec docker docker ps`                                                             |
-| Image registry              | `127.0.0.1:5001`; contents: `curl -s http://127.0.0.1:5001/v2/_catalog`                                                |
-| Stack logs                  | `tmp/jenkins_logs/compose.log`; one service: `docker/compose.sh ci logs -f jenkins`                                    |
-| Container status            | `docker/compose.sh ci ps`                                                                                              |
-
-`bin/dev --ci` runs the standalone stack (Compose project `gitskiff-ci`), hence `docker/compose.sh ci ...` for every command above. Jenkins reaches this `bin/dev` as `gitskiff.test` through `host-gateway`. Check checkout access once the stack is up:
-
-```shell
-docker/compose.sh ci exec -u jenkins jenkins-agent git ls-remote http://gitskiff.test/<owner>/<repo>.git
-```
-
-#### Without bin/dev
-
-`docker/compose.sh ci up -d` starts the same stack on its own (stop: `docker/compose.sh ci down`). It reads its settings from the optional, git-ignored `docker/.env.ci` (template `docker/.env.ci.example`) instead of the root `.env`; once that file exists it must also set `DATA_DIR`. Apply setting changes with `docker/compose.sh ci up -d jenkins`. Daily usage and troubleshooting: [jenkins_ci.md](jenkins_ci.md#daily-usage).
+A Jenkins stack can run next to `bin/dev` (`bin/dev --ci`) and runs the checks in containers, so nothing touches your local databases. It is optional: plain `bin/dev` never starts it. Setup, images and troubleshooting: [integrations/jenkins/README.md](../../integrations/jenkins/README.md).
 
 ### Quick unit-only runs
 

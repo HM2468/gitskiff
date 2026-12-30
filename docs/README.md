@@ -65,9 +65,9 @@ and [attribution.md](attribution.md) sit beside this index.
   team documents: navigation, concurrency, the recycle bin, full-text search.
 - [CI/CD](design/cicd_design.md) — the webhook-based check loop (v8): triggers,
   per-run callbacks, PR checks, required-check merge gates.
-- [Jenkins CI](operations/jenkins_ci.md) — the optional local Jenkins stack and the
-  end-to-end verification checklist; the Jenkins-side library is documented
-  in [integrations/jenkins/shared-library/README.md](../integrations/jenkins/shared-library/README.md).
+- [Jenkins](../integrations/jenkins/README.md) — the optional local Jenkins stack
+  and its images, the end-to-end verification checklist and the Jenkins-side
+  Shared Library.
 - [Integrations](../integrations/README.md) — what the `integrations/` directory
   holds: code third-party systems load to talk to Gitskiff.
 - [Pull request revert](design/pull_request_revert.md) — what a merge records, how
