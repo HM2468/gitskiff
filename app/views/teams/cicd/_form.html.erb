@@ -6,8 +6,8 @@
           extra_class: 'form-input-borderless' %>
   </div>
   <%# A highlighted preview that opens into the editor on click, as in the system
-      settings. A new or rejected integration starts in the editor. %>
-  <% editing = !@integration.persisted? || @integration.errors.any? %>
+      settings. Only a rejected form starts in the editor. %>
+  <% editing = @integration.errors.any? %>
   <div data-controller="json-config">
     <%= label_tag 'integration-configuration-json', t('cicd.configuration_json'), class: 'form-label' %>
     <p id="integration-configuration-hint" class="form-hint mb-2"><%= t('cicd.configuration_json_hint') %></p>

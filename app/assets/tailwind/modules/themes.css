@@ -231,6 +231,12 @@ html .json-field.json-field.json-field,
   --syn-muted: #55616d;
 }
 
+/* A JSON field has no line numbers. This must stay outside @layer: CodeMirror
+   injects its styles unlayered at run time, and those beat any layered rule. */
+.json-field[data-controller~="code-editor"] .cm-gutters {
+  display: none;
+}
+
 /* Sublime Text Mariana-inspired dark palette. */
 html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) {
   --editor-code-dark-bg: #303841;

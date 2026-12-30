@@ -93,9 +93,10 @@ class TeamCicdControllerTest < ActionController::TestCase
     assert_equal 'fixture-secret', Cicd::Integration.order(:id).last.secret_value(:config, :signing_secret)
   end
 
-  test 'the new page starts in the configuration editor' do
+  test 'the new page previews the configuration like the edit page' do
     get :new, params: { namespace: 'team' }
     assert_response :success
+    assert_includes response.body, 'data-json-config-target="preview"'
     assert_includes response.body, 'integration[configuration_json]'
   end
 

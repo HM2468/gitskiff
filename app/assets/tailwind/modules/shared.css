@@ -140,11 +140,6 @@
     background-color: var(--editor-code-bg);
     color: var(--syn-text);
   }
-  /* A JSON field has no line numbers. The doubled selector outranks the
-     style CodeMirror injects at run time. */
-  .json-field[data-controller~="code-editor"] .cm-gutters {
-    display: none;
-  }
   .code-block, .markdown-code-block {
     @apply min-w-0 rounded-lg border;
     --btn-icon-fg: var(--syn-comment);
