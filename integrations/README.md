@@ -7,7 +7,7 @@ contract.
 
 | Directory | Runs in | Purpose |
 |---|---|---|
-| [jenkins/](jenkins/README.md) | Jenkins controller | Shared Library `gitskiff` (`shared-library/`): reads a CI trigger and reports the pipeline and check results back; the README also covers the local Jenkins stack |
+| [jenkins/](jenkins/README.md) | Jenkins controller | Shared Library `gitskiff` (`shared-library/`): reads a CI trigger and reports the pipeline and check results back |
 
 ## How it fits together
 
@@ -16,9 +16,7 @@ repository; that file says **what** to run. The library here holds **how** to
 report to Gitskiff, so no project has to copy the callback code. Jenkins is
 configured with it once, and every pipeline loads it with `@Library('gitskiff')`.
 
-The library is optional for a pipeline that calls the callback API itself. In
-this repository the root `Jenkinsfile` and the local Jenkins stack
-(`docker/jenkins/casc.yaml`) use it.
+The library is optional for a pipeline that calls the callback API itself.
 
 ## Changing something here
 
