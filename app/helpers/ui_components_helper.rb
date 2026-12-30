@@ -252,6 +252,14 @@ module UiComponentsHelper
     tag.div(letter, class: classes, title:, style: [ inline_style, color_style ].compact.join)
   end
 
+  # Read-only JSON, pretty-printed and colored with the theme's syntax tokens.
+  # A wrapping block, not a code block: long values never scroll sideways.
+  def ui_json(value, extra_class: nil)
+    tag.div(safe_join(ui_json_tokens(value.as_json, 0)),
+            class: [ 'code-sample rounded-md border px-3 py-2 font-mono text-code leading-relaxed',
+                     'whitespace-pre-wrap break-words', extra_class ].compact.join(' '))
+  end
+
   def ui_image_avatar(url, label, size: :md, extra_class: nil, title: nil)
     fallback = ui_avatar(label.presence || '?', size:, extra_class:, title:)
     return fallback if url.blank? || url.include?('no_avatar')
@@ -405,6 +413,29 @@ module UiComponentsHelper
   # Private helpers
 
   private
+
+  # JSON value -> escaped strings and colored spans, indented two spaces a level
+  def ui_json_tokens(value, depth)
+    case value
+    when Hash, Array then ui_json_collection(value, depth)
+    when String then [ tag.span(JSON.generate(value), class: 'text-(--syn-string)') ]
+    when nil then [ tag.span('null', class: 'text-(--syn-muted)') ]
+    else [ tag.span(JSON.generate(value), class: 'text-(--syn-number)') ]
+    end
+  end
+
+  def ui_json_collection(value, depth)
+    open, close = value.is_a?(Hash) ? %w[{ }] : %w([ ])
+    return [ "#{open}#{close}" ] if value.empty?
+
+    pad = '  ' * (depth + 1)
+    entries = value.map do |key, item|
+      next [ pad, *ui_json_tokens(key, depth + 1) ] unless value.is_a?(Hash)
+
+      [ pad, tag.span(JSON.generate(key), class: 'text-(--syn-function)'), ': ', *ui_json_tokens(item, depth + 1) ]
+    end
+    [ "#{open}\n", *entries.reduce { |all, entry| [ *all, ",\n", *entry ] }, "\n#{'  ' * depth}#{close}" ]
+  end
 
   # Input components
   # Base styles live in app/assets/tailwind/modules/forms.css:
