@@ -68,6 +68,8 @@ and [attribution.md](attribution.md) sit beside this index.
 - [Jenkins CI](operations/jenkins_ci.md) — the optional local Jenkins stack and the
   end-to-end verification checklist; the Jenkins-side library is documented
   in [integrations/jenkins/shared-library/README.md](../integrations/jenkins/shared-library/README.md).
+- [Integrations](../integrations/README.md) — what the `integrations/` directory
+  holds: code third-party systems load to talk to Gitskiff.
 - [Pull request revert](design/pull_request_revert.md) — what a merge records, how
   unfinished merges are completed, and how the revert pull request is built.
 - [Pull request reviews](design/pull_request_reviews.md) — verdicts computed from
