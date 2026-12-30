@@ -87,8 +87,13 @@ export default class extends Controller {
     const avatar = item.querySelector("[data-avatar]")?.outerHTML || ""
     const label = this._esc(item.dataset.userLabel)
 
+    // Picking "unassigned": a list cell shows its own short mark instead of
+    // the menu item's wording.
     if (!avatar) {
-      this.assigneeLabelTarget.innerHTML = item.innerHTML
+      const empty = this.assigneeLabelTarget.dataset.emptyLabel
+      this.assigneeLabelTarget.innerHTML = empty
+        ? `<span class="text-gray-400">${this._esc(empty)}</span>`
+        : item.innerHTML
       return
     }
 
