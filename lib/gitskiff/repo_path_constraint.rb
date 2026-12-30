@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitskiff
-  class RepoRouteConstraint
+  class RepoPathConstraint
     # Per-process LRU caches with TTL; size is a byte budget, not an entry count
     PROCESS_CACHE  = ActiveSupport::Cache::MemoryStore.new(size: 2.megabytes, expires_in: 5.minutes)
     NEGATIVE_CACHE = ActiveSupport::Cache::MemoryStore.new(size: 4.megabytes, expires_in: 1.minute)

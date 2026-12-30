@@ -160,9 +160,9 @@ class Repo < ActiveRecord::Base
   # Same-transaction as the repo INSERT: a repo must never exist without an owner membership.
   after_create :create_owner_membership
   after_update :on_repo_after_update
-  after_update :invalidate_route_constraint_cache, if: -> { saved_change_to_path? || saved_change_to_namespace_id? }
+  after_update :invalidate_path_constraint_cache, if: -> { saved_change_to_path? || saved_change_to_namespace_id? }
   after_destroy :on_repo_after_destroy
-  after_destroy :invalidate_route_constraint_cache
+  after_destroy :invalidate_path_constraint_cache
   after_commit :on_repo_commit
 
   # Scopes
@@ -336,15 +336,15 @@ class Repo < ActiveRecord::Base
     push_config
   end
 
-  def invalidate_route_constraint_cache
+  def invalidate_path_constraint_cache
     ns_id = namespace_id_before_last_save || namespace_id
     old_path = (path_before_last_save || path).downcase
     new_path = path.downcase
 
     [ old_path, new_path ].uniq.each do |p|
       key = "#{ns_id}:#{p}"
-      Gitskiff::RepoRouteConstraint::PROCESS_CACHE.delete(key)
-      Gitskiff::RepoRouteConstraint::NEGATIVE_CACHE.delete(key)
+      Gitskiff::RepoPathConstraint::PROCESS_CACHE.delete(key)
+      Gitskiff::RepoPathConstraint::NEGATIVE_CACHE.delete(key)
     end
   end
 

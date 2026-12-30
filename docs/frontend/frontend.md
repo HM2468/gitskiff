@@ -59,7 +59,7 @@ flyout menu is a flyout of the rail:
 └─────────┴────────────────────────────────────────────────────────┘
 ```
 
-- `Gitskiff::NamespaceRouteConstraint` resolves the namespace in the URL and
+- `Gitskiff::NamespacePathConstraint` resolves the namespace in the URL and
   stores its kind in `request.env['gitskiff.namespace_kind']`
   (`current_namespace_kind`: `'team'` / `'user'` / nil).
 - `shared/namespace_sidebar` renders the rail; the page selects its tab

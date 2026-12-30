@@ -3,11 +3,11 @@ get  'repos/new',        to: 'repos#new',         as: :new_repo
 get  'repos/check_path', to: 'repos#check_path',  as: :repos_check
 post 'repos',            to: 'repos#create',       as: :repos
 
-scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
+scope ':namespace', constraints: Gitskiff::NamespacePathConstraint::ANY do
   # repo_path's default segment regex excludes '.', which would reject git
   # clients that address the repo with a `.git` suffix (e.g. `foo.git/info/refs`).
-  # Gitskiff::RepoRouteConstraint#matches? strips the suffix before querying.
-  scope ':repo_path', repo_path: /[^\/]+/, constraints: Gitskiff::RepoRouteConstraint.new do
+  # Gitskiff::RepoPathConstraint#matches? strips the suffix before querying.
+  scope ':repo_path', repo_path: /[^\/]+/, constraints: Gitskiff::RepoPathConstraint.new do
     get '/', to: 'repos/trees#show', as: :repo
     get 'cicd',                   to: 'repos/cicd#index',        as: :repo_cicd
     get 'cicd/runs/:id',          to: 'repos/cicd#show',         as: :repo_cicd_run, constraints: { id: /\d+/ }

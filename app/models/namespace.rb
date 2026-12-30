@@ -68,8 +68,8 @@ class Namespace < ActiveRecord::Base
   # so a changed path is read from the saved changes there, never with path_changed?
   after_update :handle_path_change, if: :saved_change_to_path?
   after_update :record_path_rename, if: :saved_change_to_path?
-  after_update :invalidate_route_constraint_cache, if: :saved_change_to_path?
-  after_destroy :invalidate_route_constraint_cache
+  after_update :invalidate_path_constraint_cache, if: :saved_change_to_path?
+  after_destroy :invalidate_path_constraint_cache
   after_destroy :on_namespace_after_destroy
   after_commit :on_namespace_commit
 
@@ -171,12 +171,12 @@ class Namespace < ActiveRecord::Base
     NsPathHistory.record_rename(self, path_before_last_save, path)
   end
 
-  def invalidate_route_constraint_cache
+  def invalidate_path_constraint_cache
     old_key = (path_before_last_save || path).downcase
     new_key = path.downcase
     [ old_key, new_key ].uniq.each do |key|
-      Gitskiff::NamespaceRouteConstraint::PROCESS_CACHE.delete(key)
-      Gitskiff::NamespaceRouteConstraint::NEGATIVE_CACHE.delete(key)
+      Gitskiff::NamespacePathConstraint::PROCESS_CACHE.delete(key)
+      Gitskiff::NamespacePathConstraint::NEGATIVE_CACHE.delete(key)
     end
   end
 
