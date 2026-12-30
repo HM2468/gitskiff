@@ -162,3 +162,51 @@ jobs:
           }
         }
       }
+  # One pipeline per repository of CI_SEED_PIPELINES, listed by bin/rails
+  # ci:seed as "<name> <clone url> <default branch>"; triggered like the job
+  # above, with the token "<name>-ci"
+  - script: |
+      def seeded = new File('/opt/jenkins-seed/pipelines')
+      def lines = seeded.exists() ? seeded.readLines().findAll { it.trim() } : []
+      lines.each { line ->
+        def (name, cloneUrl, defaultBranch) = line.tokenize(' ')
+        pipelineJob(name) {
+          description('Checks from the Jenkinsfile of the repository, triggered by its CI/CD job "ci". Seeded by docker/jenkins/casc.yaml on every start.')
+          parameters {
+            stringParam('GIT_REF', defaultBranch, 'Branch or commit to check out (a Gitskiff trigger sets its head_sha)')
+          }
+          triggers {
+            genericTrigger {
+              genericVariables {
+                genericVariable { key('GITSKIFF_PAYLOAD'); value('$'); expressionType('JSONPath') }
+                genericVariable { key('GITSKIFF_EVENT'); value('$.event'); expressionType('JSONPath') }
+                genericVariable { key('GIT_REF'); value('$.head_sha'); expressionType('JSONPath'); regexpFilter('[^0-9a-f]') }
+              }
+              token(name + '-ci')
+              tokenCredentialId('')
+              causeString('Gitskiff check_run.requested')
+              printContributedVariables(false)
+              printPostContent(false)
+              silentResponse(false)
+              shouldNotFlatten(false)
+              regexpFilterText('$GITSKIFF_EVENT')
+              regexpFilterExpression('^check_run\\.requested$')
+            }
+          }
+          definition {
+            cpsScm {
+              scm {
+                git {
+                  remote {
+                    url(cloneUrl)
+                    credentials('gitskiff-git')
+                  }
+                  branch('^${GIT_REF}')
+                }
+              }
+              scriptPath('Jenkinsfile')
+              lightweight(false)
+            }
+          }
+        }
+      }

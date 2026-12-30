@@ -24,7 +24,7 @@ chmod 644 "$key.pub"
 # empty: anonymous checkout, no repository until ci:seed has run
 rm -rf /data/seed
 mkdir -p /data/seed
-for name in git_username git_token repo_url signing_secret; do
+for name in git_username git_token repo_url signing_secret pipelines; do
   if [ -f "/seed/$name" ]; then
     cp "/seed/$name" "/data/seed/$name"
   else

@@ -332,7 +332,8 @@ Jenkins stack. Without a `docker/.env.*` file, data lives in `tmp/docker-dev` or
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `JENKINS_ADMIN_PASSWORD` | `gitskiff-dev-jenkins` | Password of the Jenkins `admin` user |
-| `CI_SEED_REPO` | `demo-team/gitskiff` | Team repo `bin/rails ci:seed` gives the CI/CD job `ci` |
+| `CI_SEED_REPO` | `demo-team/gitskiff` | Team repo `bin/rails ci:seed` gives the CI/CD job `ci`; the `gitskiff` library is loaded from it |
+| `CI_SEED_PIPELINES` | empty | More repositories of the same team, `"<team>/<repo>:<check>,<check> ..."` ([Other repositories](#other-repositories)) |
 
 The checkout account, its token and the repository URL are not settings:
 `bin/rails ci:seed` creates them (next section).
@@ -398,6 +399,20 @@ or `http://localhost:8080` from native `bin/dev`, the seeded signing secret
 (`tmp/jenkins_seed/signing_secret`) and a job with trigger path
 `/generic-webhook-trigger/invoke?token=gitskiff-ci`, and allow the host in
 `cicd.allowed_hosts`.
+
+## Other repositories
+
+`CI_SEED_PIPELINES` enables CI for more repositories of `CI_SEED_REPO`'s team:
+
+```bash
+CI_SEED_PIPELINES="my-team/api:lint,test my-team/web:test"
+```
+
+For each one `ci:seed` adds the job `ci` with those checks (trigger path
+`/generic-webhook-trigger/invoke?token=<repo>-ci`, pull requests and pushes of
+the default branch) and `casc.yaml` creates a pipeline named `<repo>` that runs
+the repository's `Jenkinsfile`, so the file must report the same check keys. No
+branch protection is added. Restart `jenkins` after changing the list.
 
 ## The `gitskiff` job
 

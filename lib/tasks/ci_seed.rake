@@ -16,6 +16,9 @@
 #             CI_SEED_DIR
 #
 # CI_SEED_REPO      team repo to bind, "<team>/<repo>" (default demo-team/gitskiff)
+# CI_SEED_PIPELINES more repositories of that team, each with its own checks,
+#                   space separated: "<team>/<repo>:<check>,<check> ...". Each
+#                   gets the job "ci" and a Jenkins pipeline named after it
 # CI_SEED_DIR       where Jenkins' files go (default tmp/jenkins_seed)
 # JENKINS_URL       Jenkins as Rails reaches it (default http://localhost:8080)
 
@@ -160,11 +163,31 @@ module CiSeed
     record
   end
 
-  # One job per integration: switching CI_SEED_REPO moves it to the new
-  # repository. Other jobs of the integration (e.g. one from an older seed)
-  # are removed, or disabled when they have check history.
-  def job(integration, repo)
-    integration.integration_repos.where.not(repo_id: repo.id).or(integration.integration_repos.where.not(binding_key: JOB_KEY))
+  # [repo, check keys] of CI_SEED_PIPELINES. Their Jenkins pipelines are named
+  # after the repository, so the name of the CI_SEED_REPO one is taken.
+  def extra_pipelines(team)
+    env('CI_SEED_PIPELINES', '').split.map do |spec|
+      full_path, checks = spec.split(':', 2)
+      team_path, repo_path = full_path.split('/', 2)
+      keys = checks.to_s.split(',')
+      abort "[ci:seed] #{spec}: expected <team>/<repo>:<check>,<check> (CI_SEED_PIPELINES)" if keys.empty?
+      abort "[ci:seed] #{full_path}: not a repository of #{team.path} (CI_SEED_PIPELINES)" unless team_path == team.path
+
+      repo = team.repos.find_by(path: repo_path) or abort "[ci:seed] repo #{full_path} not found (CI_SEED_PIPELINES)"
+      abort "[ci:seed] #{full_path}: the pipeline name gitskiff is taken" if repo.path == 'gitskiff'
+      [ repo, keys ]
+    end
+  end
+
+  # The stored value needs no Gitaly, which bin/dev --ci is still starting
+  def default_branch(repo) = repo.stored_default_branch.presence || repo.default_branch
+
+  # One job per seeded repository: jobs of the integration for other
+  # repositories (or from an older seed) are removed, or disabled when they
+  # have check history.
+  def remove_stale_jobs(integration, repos)
+    integration.integration_repos.where.not(repo_id: repos.map(&:id))
+               .or(integration.integration_repos.where.not(binding_key: JOB_KEY))
                .find_each do |stale|
       if stale.check_runs.exists?
         stale.update_columns(enabled: false, updated_at: Time.current) if stale.enabled?
@@ -173,10 +196,11 @@ module CiSeed
       end
       log "removed the job #{stale.binding_key} of #{stale.repo.path_with_namespace}"
     end
+  end
 
+  def job(integration, repo, trigger_path:, config:)
     current = integration.integration_repos.find_or_initialize_by(repo:, binding_key: JOB_KEY)
-    current.assign_attributes(trigger_path: TRIGGER_PATH, enabled: true,
-                              config: (current.config || {}).merge('checks' => CHECKS, 'events' => [ 'pull_request' ]))
+    current.assign_attributes(trigger_path:, enabled: true, config: (current.config || {}).merge(config))
     return unless current.changed?
 
     created = current.new_record?
@@ -208,10 +232,13 @@ module CiSeed
       required_approval_count: 0, require_status_checks: true, require_code_owner_review: true,
       status_check_rules: { 'version' => 2, 'required_checks' => REQUIRED_CHECKS.map { |key| "#{JOB_KEY}/#{key}" } }
     )
-    policy.targets.build(target_type: 'exact', pattern: repo.default_branch)
+    branch = default_branch(repo)
+    policy.targets.build(target_type: 'exact', pattern: branch)
     policy.save!
-    log "protected #{repo.default_branch} of #{repo.path_with_namespace}: checks #{REQUIRED_CHECKS.join(', ')} and code owner review"
+    log "protected #{branch} of #{repo.path_with_namespace}: checks #{REQUIRED_CHECKS.join(', ')} and code owner review"
   end
+
+  def clone_url(repo) = "http://#{Settings.gitskiff.host}/#{repo.path_with_namespace}.git"
 
   def seed!
     team, repo = repo!
@@ -220,14 +247,23 @@ module CiSeed
     join_team(bot, team)
     token = checkout_token(bot)
     record = integration(team, bot)
-    job(record, repo)
+    extras = extra_pipelines(team).reject { |extra, _| extra.id == repo.id }
+    remove_stale_jobs(record, [ repo, *extras.map(&:first) ])
+    job(record, repo, trigger_path: TRIGGER_PATH, config: { 'checks' => CHECKS, 'events' => [ 'pull_request' ] })
+    extras.each do |extra, keys|
+      # Pushes too, on the default branch only: older branches have no Jenkinsfile
+      job(record, extra, trigger_path: "/generic-webhook-trigger/invoke?token=#{extra.path}-ci",
+                         config: { 'checks' => keys.map { |key| { 'key' => key } },
+                                   'events' => %w[pull_request push], 'branch_filters' => [ default_branch(extra) ] })
+    end
     allow_jenkins_host
     branch_protection(repo)
 
     # Jenkins clones over plain HTTP: its containers do not trust bin/dev's
     # optional mkcert CA, and port 80 always serves HTTP
-    files = { 'git_username' => bot.username, 'git_token' => token,
-              'repo_url' => "http://#{Settings.gitskiff.host}/#{repo.path_with_namespace}.git" }
+    files = { 'git_username' => bot.username, 'git_token' => token, 'repo_url' => clone_url(repo),
+              # One "<name> <url> <default branch>" line per extra pipeline
+              'pipelines' => extras.map { |extra, _| "#{extra.path} #{clone_url(extra)} #{default_branch(extra)}\n" }.join }
     changed = files.map { |name, value| write(name, value) }.any?
     log(changed ? "wrote the Jenkins checkout settings to #{seed_dir}" : 'nothing to change')
   end
