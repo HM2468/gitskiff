@@ -12,7 +12,7 @@ end %>
 <% repo_items = repo_counts.map do |repo, count|
   key = repo ? repo.id.to_s : EventBus::InboxService::NO_REPO
   { sub: key, icon: (repo ? :repo : :notification), count: count,
-    label: (repo ? repo.name_with_namespace : t('inbox.no_repo')),
+    label: (repo ? repo.name_with_namespace : t('inbox.no_repo')), user_data: repo.present?,
     path: user_inbox_path(current_user.username, **base_params, repo: key) }
 end %>
 <nav class="flex min-w-0 flex-1 flex-wrap items-center gap-2" aria-label="<%= t('inbox.title') %>">
@@ -20,7 +20,8 @@ end %>
     <% selected = item[:sub] == active_filter %>
     <%= link_to item[:path], class: "btn btn-sm btn-glass min-w-0 max-w-full #{'btn-glass-selected' if selected}", aria: { current: ('page' if selected) } do %>
       <%= remix_icon(item[:icon], aria: { hidden: true }) %>
-      <span class="truncate" title="<%= item[:label] %>"><%= item[:label] %></span>
+      <%# Only a repository name can be clipped; a fixed wording needs no title tooltip %>
+      <%= tag.span item[:label], **(item[:user_data] ? { class: 'truncate', title: item[:label] } : {}) %>
       <% if item[:count].present? %><span class="tabular-nums"><%= item[:count] %></span><% end %>
     <% end %>
   <% end %>
