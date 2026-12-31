@@ -9,6 +9,7 @@ Rules for everything a user sees. [CLAUDE.md](../../CLAUDE.md) points here. Rule
 | Components and interaction | F1 Reuse shared view components · F2 Icons · F3 Buttons · F4 Unified control height · F5 No native browser dialogs · F6 Second-confirm dialogs · F7 Search boxes · F8 List dividers |
 | Visual design | F9 Color themes · F10 Typography · F11 Page maximum width · F12 Design for long translations |
 | Content, layout and assets | F13 Markdown rendering and editing · F14 Layout behavior · F15 Vendored dependencies |
+| Stylesheets | F16 Fix styles at the source, no patches |
 
 ---
 
@@ -221,3 +222,41 @@ work offline; versions and the upgrade procedure are in
 in a layout or pin a remote URL in `config/importmap.rb` — the image build
 fails on it. The gateway image (nginx + the same build's assets) is built
 together with the rails image (bake group `web`); ship them as a pair.
+
+## Stylesheets
+
+### F16. Fix styles at the source — no patches
+
+A style bug is fixed by correcting the declaration that causes it, not by
+adding another one on top. Every override makes the next fix harder.
+
+**Before changing anything**
+
+- **Name the cause**: the exact declaration (selector, property, file) that
+  paints the wrong pixel, taken from the element's computed styles or, given
+  only a screenshot, from its pixel colors. A guess from how it looks is not
+  a cause: a near-white inset highlight looks exactly like a gap.
+- **Find every rule that reaches the element**, including other modules,
+  `@layer` blocks and styles injected by third-party widgets. Unlayered rules
+  beat `@layer components` whatever their specificity.
+
+**The fix**
+
+- **In order of preference**: delete the declaration; change it where it is
+  defined; set the token or variable it reads (`--glass-top-edge: transparent`);
+  only then add a rule.
+- **No compensation**: no `-1px` offsets, negative margins or extra shadows to
+  hide what another declaration draws; no `!important`, `z-index` raises or
+  extra selector weight to beat one of our own rules. If a third-party style
+  forces one of these, a comment says which style it is.
+- **One recipe, one place**: a look used twice is a shared class or a set of
+  variables, not a copied block of declarations; a variant changes variables.
+- **A failed attempt is reverted** before the next one. The final diff holds
+  only declarations the fix needs, and no rule left dead by it.
+
+**Before reporting it fixed**
+
+- Check the declaration in the compiled `app/assets/builds/tailwind.css`: the
+  minifier can change it (`border-image: none` compiles to an empty value,
+  which the browser drops; `border-image-source: none` survives).
+- A compiled rule is not a checked look: say so if nobody has seen the page.
