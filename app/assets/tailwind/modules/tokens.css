@@ -66,7 +66,9 @@
   --app-flyout-menu-fg: var(--color-gray-800);
   --app-flyout-menu-fg-muted: var(--color-gray-600);
   --app-flyout-menu-fg-strong: var(--color-gray-900);
-  --app-flyout-menu-hover-bg: var(--app-rail-hover-bg);
+  /* A thin wash of the selected ink: the theme's own hue, a step under the
+     selected tile (the rail's near-white hover glares on this ground) */
+  --app-flyout-menu-hover-bg: color-mix(in srgb, var(--app-flyout-menu-selected-fg) 6%, transparent);
   --app-flyout-menu-selected-bg: var(--app-rail-selected-bg);
   --app-flyout-menu-selected-fg: #0550ae;
   --app-flyout-menu-border: var(--app-panel-border);

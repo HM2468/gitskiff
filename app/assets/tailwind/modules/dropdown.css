@@ -174,7 +174,7 @@ select option:checked,
     as a floating menu, following the theme the way the rail and the card do.
     The menu paints the card's ground and maps its palette onto the card's
     --app-flyout-menu-* tokens (tokens.css): the card's ink, border and muted
-    icon step; a hovered row lays the rail's hover wash over the ground and
+    icon step; a hovered row lays the card's hover wash over the ground and
     takes the card's strong ink; the selected row is the card's frosted-glass
     tile — the rail's selected wash with a hairline frame (--glass-frame,
     which the dark rails retint in themes.css) — with

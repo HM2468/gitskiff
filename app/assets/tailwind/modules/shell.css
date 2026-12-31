@@ -395,8 +395,8 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
   background-color: var(--app-flyout-menu-selected-fg);
 }
 
-/*  The flyout menu's rows on the card's ground. A hover lays the rail's
-    hover wash over the row, and the selected row is a frosted-glass tile —
+/*  The flyout menu's rows on the card's ground. A hover lays a thin wash of
+    the selected ink over the row, and the selected row is a frosted-glass tile —
     the same recipe as the rail's own tiles (.glass-card, shared.css): the
     rail's selected wash on ::before, with a hairline frame — carrying the open tab's color bar on its right edge (::after, in
     the selected ink). Both are pseudo-elements so they glide with the rail

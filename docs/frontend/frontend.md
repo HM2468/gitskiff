@@ -148,8 +148,8 @@ tokens (`tokens.css`, overridden per theme in `themes.css`): text ≥ 4.5:1 on
 the card, on the hover wash and on the selected tile in every theme. The
 selected row is a frosted-glass tile like the rail's own tiles (the rail's
 selected wash and a hairline frame) with the open tab's color
-bar on the tile's right edge, in the selected ink; a hover lays the rail's
-hover wash over the row. Icons and counts are a muted step and follow the
+bar on the tile's right edge, in the selected ink; a hover lays a thin
+wash of the selected ink over the row (`--app-flyout-menu-hover-bg`). Icons and counts are a muted step and follow the
 row's ink once it is hovered or selected; a row with something to act on
 (`alert:`) keeps the danger color while it is idle.
 Rows come from `shared/_flyout_menu_nav` (`flyout-menu-tab-icon` and
@@ -167,7 +167,7 @@ card's ground (`--app-flyout-menu-ground`) and maps the dropdown palette
 (`--dropdown-*`: surface, hover and selected washes, inks, icons, rules, the
 selected row's color bar, the focus ring) onto the `--app-flyout-menu-*`
 tokens, so it follows every theme without tokens of its own; a hovered row
-lays the rail's hover wash over the ground, the selected row is the card's
+lays the card's hover wash over the ground, the selected row is the card's
 frosted tile with the color bar at its right edge, and its rows float inside
 the panel's 6px inset instead of running flush with its edge. Like the
 flyout menu's rows it carries no color utility — `dropdown-item-icon` for
