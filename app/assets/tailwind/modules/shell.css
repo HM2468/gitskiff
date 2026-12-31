@@ -78,12 +78,20 @@
   }
 }
 @keyframes gs-sidebar-highlight {
-  from { transform: translateY(var(--gs-rail-slide-from)); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(var(--gs-rail-slide-from));
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 @keyframes gs-sidebar-icon-color {
-  from { color: var(--app-rail-fg); }
-  to { color: var(--app-rail-selected-fg); }
+  from {
+    color: var(--app-rail-fg);
+  }
+  to {
+    color: var(--app-rail-selected-fg);
+  }
 }
 #gs-namespace-sidebar .gs-sidebar-link i,
 #gs-namespace-sidebar .gs-sidebar-link svg {
@@ -263,7 +271,8 @@ body:has(.gs-repo-bar) > #gs-header {
 
 /* On light themes, the repository rail uses the header's surface and inks. */
 html:not([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
-  body:has(.gs-repo-bar) #gs-namespace-sidebar {
+  body:has(.gs-repo-bar)
+  #gs-namespace-sidebar {
   background-color: var(--app-header-hover-bg);
   --app-rail-fg: var(--app-header-fg);
   --app-rail-hover-fg: var(--app-header-fg);
@@ -555,7 +564,9 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
       opacity 120ms ease-in,
       transform 120ms ease-in,
       visibility 0s linear 120ms,
-      background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
   }
   /* The flyout card is tighter than the in-flow column: the title sits
      14px under the card's edge, level with its tile */
@@ -573,14 +584,19 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
     transition:
       opacity 200ms cubic-bezier(0.2, 0, 0, 1),
       transform 200ms cubic-bezier(0.2, 0, 0, 1),
-      background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
   }
   /* Every tile's tooltip is dropped here: as a flyout the menu opens under
      the pointer on any tile and names that tile in its title, and a pill
      from the rail would only land on the card's rows (the rail stacks above
      it). Where there is no flyout — the in-flow column, the repository
      pages' rail — the tiles keep their tooltips. */
-  .gs-workspace:has(> #gs-flyout-menu) #gs-namespace-sidebar .gs-sidebar-link:not([data-flyout-menu-tooltip-only]) .tooltip-tip {
+  .gs-workspace:has(> #gs-flyout-menu)
+    #gs-namespace-sidebar
+    .gs-sidebar-link:not([data-flyout-menu-tooltip-only])
+    .tooltip-tip {
     display: none;
   }
 }

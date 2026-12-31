@@ -10,13 +10,27 @@
       its icon + label in the phase color; a ticket's state is the dot +
       title pill. .phase-<phase> sets the color, .phase-icon / .phase-fill
       apply it (icon, or bar segment / legend swatch). */
-  .phase-not_started { --phase-color: var(--phase-not-started); }
-  .phase-progressing { --phase-color: var(--phase-progressing); }
-  .phase-resolved    { --phase-color: var(--phase-resolved); }
-  .phase-rejected    { --phase-color: var(--phase-rejected); }
-  .phase-icon { color: var(--phase-color); }
-  .phase-fill { background-color: var(--phase-color); }
-  .phase-tag  { @apply inline-flex items-center gap-1 whitespace-nowrap; }
+  .phase-not_started {
+    --phase-color: var(--phase-not-started);
+  }
+  .phase-progressing {
+    --phase-color: var(--phase-progressing);
+  }
+  .phase-resolved {
+    --phase-color: var(--phase-resolved);
+  }
+  .phase-rejected {
+    --phase-color: var(--phase-rejected);
+  }
+  .phase-icon {
+    color: var(--phase-color);
+  }
+  .phase-fill {
+    background-color: var(--phase-color);
+  }
+  .phase-tag {
+    @apply inline-flex items-center gap-1 whitespace-nowrap;
+  }
 
   /*  Phase tint: a surface with a little of a phase color in it and the
       matching ink — what a phase column header is made of, and the icon
@@ -61,16 +75,32 @@
     @apply flex min-w-0 flex-col rounded-xl border border-gray-200;
     background-color: var(--input-bg);
   }
-  .phase-column-header { @apply flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5; }
-  .phase-column-title { @apply flex min-w-0 items-center; color: var(--phase-ink); }
-  .phase-column-title .phase-tag { min-width: 0; white-space: normal; }
-  .phase-column-title .phase-tag > span { min-width: 0; }
-  .phase-column-title .phase-icon { font-size: var(--text-lg); line-height: 1; color: inherit; }
+  .phase-column-header {
+    @apply flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5;
+  }
+  .phase-column-title {
+    @apply flex min-w-0 items-center;
+    color: var(--phase-ink);
+  }
+  .phase-column-title .phase-tag {
+    min-width: 0;
+    white-space: normal;
+  }
+  .phase-column-title .phase-tag > span {
+    min-width: 0;
+  }
+  .phase-column-title .phase-icon {
+    font-size: var(--text-lg);
+    line-height: 1;
+    color: inherit;
+  }
   .phase-column-count {
     @apply ml-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-sm font-medium tabular-nums;
     background-color: color-mix(in srgb, var(--phase-color) 22%, var(--tint-surface, var(--input-bg)));
   }
-  .phase-column-list { @apply flex flex-col gap-0.5 p-0.5; }
+  .phase-column-list {
+    @apply flex flex-col gap-0.5 p-0.5;
+  }
 
   /*  Frosted-glass card (.glass-card: a static card, the states on the
       ticket states page and the icon rail's tiles; .sprint-card: a ticket
@@ -146,12 +176,16 @@
   }
 
   /* Shared code samples use the same editor palette as Markdown fences. */
-  .code-block, .markdown-code-block, .code-sample, .json-field {
+  .code-block,
+  .markdown-code-block,
+  .code-sample,
+  .json-field {
     border-color: var(--editor-code-border);
     background-color: var(--editor-code-bg);
     color: var(--syn-text);
   }
-  .code-block, .markdown-code-block {
+  .code-block,
+  .markdown-code-block {
     @apply min-w-0 rounded-lg border;
     --btn-icon-fg: var(--syn-comment);
     --btn-icon-hover-fg: var(--syn-text);
@@ -162,20 +196,42 @@
     border-color: var(--editor-code-border);
     background-color: var(--editor-code-gutter-bg);
   }
-  .code-block-dot { @apply h-2.5 w-2.5 flex-shrink-0 rounded-full; }
-  .code-block-dot--red { @apply bg-red-400; }
-  .code-block-dot--amber { @apply bg-amber-400; }
-  .code-block-dot--green { @apply bg-green-400; }
-  .code-block-label { @apply ml-2 font-mono text-xs; color: var(--syn-comment); }
+  .code-block-dot {
+    @apply h-2.5 w-2.5 flex-shrink-0 rounded-full;
+  }
+  .code-block-dot--red {
+    @apply bg-red-400;
+  }
+  .code-block-dot--amber {
+    @apply bg-amber-400;
+  }
+  .code-block-dot--green {
+    @apply bg-green-400;
+  }
+  .code-block-label {
+    @apply ml-2 font-mono text-xs;
+    color: var(--syn-comment);
+  }
   /* text-left: the block may sit in a centered empty state; terminal
      lines stay flush left whatever the surrounding alignment */
-  .code-block-body { @apply overflow-x-auto rounded-b-lg px-4 py-3.5 text-left; }
-  .code-block-body pre { @apply m-0 font-mono text-code; white-space: pre; }
+  .code-block-body {
+    @apply overflow-x-auto rounded-b-lg px-4 py-3.5 text-left;
+  }
+  .code-block-body pre {
+    @apply m-0 font-mono text-code;
+    white-space: pre;
+  }
   /* Hand-marked snippet roles: command words take the function color so
      they stand out from plain text and from sky arguments / green strings */
-  .code-block-cmd { @apply font-medium text-(--syn-function); }
-  .code-block-arg { @apply text-(--syn-attr); }
-  .code-block-str { @apply text-(--syn-string); }
+  .code-block-cmd {
+    @apply font-medium text-(--syn-function);
+  }
+  .code-block-arg {
+    @apply text-(--syn-attr);
+  }
+  .code-block-str {
+    @apply text-(--syn-string);
+  }
 
   /*  Label pill (team labels, color-driven badge): the entity color drives a
       soft tinted badge — tinted ground, hairline edge and ink of the same
@@ -189,7 +245,9 @@
   }
 
   /*  Tabs */
-  .tab-inactive     { @apply text-gray-500 border-transparent; }
+  .tab-inactive {
+    @apply text-gray-500 border-transparent;
+  }
   /* After .tab-inactive: a tab may carry both (discussions/_panel) */
   .tab-active {
     font-weight: 600;
@@ -235,8 +293,12 @@
     color: var(--input-disabled-fg);
   }
   @media (pointer: coarse) {
-    .pagination-controls { @apply gap-2; }
-    .pagination-btn { @apply min-h-11 min-w-11; }
+    .pagination-controls {
+      @apply gap-2;
+    }
+    .pagination-btn {
+      @apply min-h-11 min-w-11;
+    }
   }
 
   .gs-protocol-switch {
@@ -256,18 +318,40 @@
       choreographed entrance — the panel's blocks rise in a short stagger —
       plus a quiet hover lift on the feature cards. The entrance is skipped
       entirely for prefers-reduced-motion users. */
-  .kb-feature-card { @apply transition duration-200; }
-  .kb-feature-card:hover { @apply -translate-y-0.5 border-blue-200 shadow-md; }
-  .kb-feature-icon { @apply transition-colors duration-200; }
-  .kb-feature-card:hover .kb-feature-icon { @apply bg-blue-100; }
+  .kb-feature-card {
+    @apply transition duration-200;
+  }
+  .kb-feature-card:hover {
+    @apply -translate-y-0.5 border-blue-200 shadow-md;
+  }
+  .kb-feature-icon {
+    @apply transition-colors duration-200;
+  }
+  .kb-feature-card:hover .kb-feature-icon {
+    @apply bg-blue-100;
+  }
   @media (prefers-reduced-motion: no-preference) {
     @keyframes kb-welcome-rise {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
-    .kb-welcome > * { animation: kb-welcome-rise 0.4s ease-out backwards; }
-    .kb-welcome > *:nth-child(2) { animation-delay: 0.06s; }
-    .kb-welcome > *:nth-child(3) { animation-delay: 0.12s; }
-    .kb-welcome > *:nth-child(4) { animation-delay: 0.18s; }
+    .kb-welcome > * {
+      animation: kb-welcome-rise 0.4s ease-out backwards;
+    }
+    .kb-welcome > *:nth-child(2) {
+      animation-delay: 0.06s;
+    }
+    .kb-welcome > *:nth-child(3) {
+      animation-delay: 0.12s;
+    }
+    .kb-welcome > *:nth-child(4) {
+      animation-delay: 0.18s;
+    }
   }
 }

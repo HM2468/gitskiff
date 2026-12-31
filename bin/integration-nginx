@@ -15,7 +15,7 @@
 # INTEGRATION_NGINX_NETWORK=host|bridge overrides the detection. GitClient
 # checks through nginx that the gate answers before the first git command.
 set -eu
-root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+root="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 port="${INTEGRATION_NGINX_PORT:-9993}"
 ssh_port="${INTEGRATION_NGINX_SSH_PORT:-9992}"
 conf="$root/tmp/integration_nginx"

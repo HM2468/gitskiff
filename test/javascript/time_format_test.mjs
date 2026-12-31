@@ -13,22 +13,22 @@ const CONFIG = {
       hours_ago: { one: "%{count} hour ago", other: "%{count} hours ago" },
       days_ago: { one: "%{count} day ago", other: "%{count} days ago" },
       months_ago: { one: "%{count} month ago", other: "%{count} months ago" },
-      years_ago: { one: "%{count} year ago", other: "%{count} years ago" }
-    }
+      years_ago: { one: "%{count} year ago", other: "%{count} years ago" },
+    },
   },
   "zh-CN": {
     locale: "zh-CN",
     time_formats: { default: "%Y-%m-%d %H:%M", short: "%-m月%-d日 %H:%M", with_seconds: "%Y-%m-%d %H:%M:%S" },
     date_formats: { default: "%Y-%m-%d", long: "%Y年%-m月%-d日", short: "%-m月%-d日" },
-    relative: { just_now: { other: "刚刚" }, minutes_ago: { other: "%{count} 分钟前" } }
-  }
+    relative: { just_now: { other: "刚刚" }, minutes_ago: { other: "%{count} 分钟前" } },
+  },
 }
 
 // The module caches its config, so each locale gets a fresh import.
 async function load(locale) {
   globalThis.document = {
     getElementById: () => ({ textContent: JSON.stringify(CONFIG[locale]) }),
-    documentElement: { lang: locale }
+    documentElement: { lang: locale },
   }
   return import(`../../app/javascript/lib/time_format.js?${locale}`)
 }
@@ -62,7 +62,7 @@ test("the local day of an instant follows the zone across midnight", async () =>
 test("relative times mirror time_ago_label, with plural forms", async () => {
   const en = await load("en")
   const now = new Date("2026-11-16T12:00:00Z")
-  const ago = seconds => new Date(now - seconds * 1000)
+  const ago = (seconds) => new Date(now - seconds * 1000)
   assert.equal(en.formatRelative(ago(30), now), "just now")
   assert.equal(en.formatRelative(ago(-30), now), "just now", "future instants are not negative")
   assert.equal(en.formatRelative(ago(61), now), "1 minute ago")

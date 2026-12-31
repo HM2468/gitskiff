@@ -21,7 +21,7 @@
 set -eu
 out="${1:?usage: render-integration-http-gate <config-out> <log-dir>}"
 logs="${2:?usage: render-integration-http-gate <config-out> <log-dir>}"
-root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+root="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 gate_port="${INTEGRATION_GATE_PORT:-9996}"
 rails_port="${INTEGRATION_RAILS_PORT:-9997}"
 gitaly_port="${GITALY_INTEGRATION_PORT:-9998}"

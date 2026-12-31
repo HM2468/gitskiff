@@ -7,7 +7,9 @@
   padding: 0 0.5rem;
   border-radius: 0.375rem;
   color: var(--app-header-control-fg);
-  transition: background-color 150ms ease-out, color 150ms ease-out;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
 }
 
 .repo-ref-link strong {
@@ -45,8 +47,11 @@
 .repo-nav-tab,
 .repo-ref-control,
 .file-tree-search[data-controller~="repo-file-search"] .search-box.glass-card {
-  transition: translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              background-color 150ms ease-out, box-shadow 180ms ease-out, color 150ms ease-out;
+  transition:
+    translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 150ms ease-out,
+    box-shadow 180ms ease-out,
+    color 150ms ease-out;
 }
 .repo-nav-tab::before {
   content: "";
@@ -83,7 +88,9 @@
   background-color: var(--app-header-selected-bg);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-header-selected-fg) 38%, transparent);
 }
-.repo-nav-tab-active { font-weight: 600; }
+.repo-nav-tab-active {
+  font-weight: 600;
+}
 .repo-nav-tab-active:hover,
 .repo-ref-control[aria-expanded="true"]:hover {
   background-color: color-mix(in srgb, var(--app-header-selected-bg) 90%, var(--app-header-selected-fg));
@@ -175,48 +182,151 @@
     follow github.com's mapping — functions and types share the entity
     purple, constants and numbers blue — while the VS Code palettes split
     them as VS Code does. */
-.highlight table td { padding: 5px; }
-.highlight table pre { margin: 0; }
-.highlight, .highlight .w { color: var(--syn-text); }
+.highlight table td {
+  padding: 5px;
+}
+.highlight table pre {
+  margin: 0;
+}
+.highlight,
+.highlight .w {
+  color: var(--syn-text);
+}
 /* Keyword (incl. word-operators like and/or/not, type keywords) */
-.highlight .k, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr,
-.highlight .kt, .highlight .kv, .highlight .ow { color: var(--syn-keyword); }
+.highlight .k,
+.highlight .kd,
+.highlight .kn,
+.highlight .kp,
+.highlight .kr,
+.highlight .kt,
+.highlight .kv,
+.highlight .ow {
+  color: var(--syn-keyword);
+}
 /* Function and decorator names */
-.highlight .nf, .highlight .fm, .highlight .nd { color: var(--syn-function); }
+.highlight .nf,
+.highlight .fm,
+.highlight .nd {
+  color: var(--syn-function);
+}
 /* Class / namespace / exception / builtin names */
-.highlight .nc, .highlight .nn, .highlight .nb, .highlight .ne { color: var(--syn-type); }
+.highlight .nc,
+.highlight .nn,
+.highlight .nb,
+.highlight .ne {
+  color: var(--syn-type);
+}
 /* Constant: true/false/nil, SCREAMING_CASE constants, literals */
-.highlight .kc, .highlight .no, .highlight .l, .highlight .ld { color: var(--syn-constant); }
+.highlight .kc,
+.highlight .no,
+.highlight .l,
+.highlight .ld {
+  color: var(--syn-constant);
+}
 /* Numbers */
-.highlight .m, .highlight .mb, .highlight .mf, .highlight .mh, .highlight .mi,
-.highlight .il, .highlight .mo, .highlight .mx { color: var(--syn-number); }
+.highlight .m,
+.highlight .mb,
+.highlight .mf,
+.highlight .mh,
+.highlight .mi,
+.highlight .il,
+.highlight .mo,
+.highlight .mx {
+  color: var(--syn-number);
+}
 /* String (incl. symbols and backticks) */
-.highlight .s, .highlight .sa, .highlight .sb, .highlight .sc, .highlight .dl,
-.highlight .sd, .highlight .s2, .highlight .se, .highlight .sh, .highlight .sx,
-.highlight .s1, .highlight .ss { color: var(--syn-string); }
-.highlight .sr { color: var(--syn-regexp); }
-.highlight .na { color: var(--syn-attr); }
+.highlight .s,
+.highlight .sa,
+.highlight .sb,
+.highlight .sc,
+.highlight .dl,
+.highlight .sd,
+.highlight .s2,
+.highlight .se,
+.highlight .sh,
+.highlight .sx,
+.highlight .s1,
+.highlight .ss {
+  color: var(--syn-string);
+}
+.highlight .sr {
+  color: var(--syn-regexp);
+}
+.highlight .na {
+  color: var(--syn-attr);
+}
 /* Variable: @ivar / locals / globals (py "self" via bp); markup tag names */
-.highlight .nv, .highlight .vc, .highlight .vg, .highlight .vi, .highlight .vm,
-.highlight .bp, .highlight .nl { color: var(--syn-variable); }
-.highlight .nt { color: var(--syn-tag); }
+.highlight .nv,
+.highlight .vc,
+.highlight .vg,
+.highlight .vi,
+.highlight .vm,
+.highlight .bp,
+.highlight .nl {
+  color: var(--syn-variable);
+}
+.highlight .nt {
+  color: var(--syn-tag);
+}
 /* Comment */
-.highlight .c, .highlight .ch, .highlight .cd, .highlight .cm, .highlight .cp,
-.highlight .cpf, .highlight .c1, .highlight .cs { color: var(--syn-comment); }
-.highlight .gr { color: #f6f8fa; }
-.highlight .gd { color: var(--syn-deleted-fg); background-color: var(--syn-deleted-bg); }
-.highlight .gi { color: var(--syn-inserted-fg); background-color: var(--syn-inserted-bg); }
-.highlight .ges { font-weight: bold; font-style: italic; }
-.highlight .gh, .highlight .gu { color: var(--syn-heading); font-weight: bold; }
-.highlight .err { color: var(--syn-deleted-fg); background-color: var(--syn-deleted-bg); }
-.highlight .gl, .highlight .gt { color: var(--syn-muted); }
-.highlight .ni, .highlight .si { color: var(--syn-text); }
-.highlight .ge { color: var(--syn-text); font-style: italic; }
-.highlight .gs { color: var(--syn-text); font-weight: bold; }
+.highlight .c,
+.highlight .ch,
+.highlight .cd,
+.highlight .cm,
+.highlight .cp,
+.highlight .cpf,
+.highlight .c1,
+.highlight .cs {
+  color: var(--syn-comment);
+}
+.highlight .gr {
+  color: #f6f8fa;
+}
+.highlight .gd {
+  color: var(--syn-deleted-fg);
+  background-color: var(--syn-deleted-bg);
+}
+.highlight .gi {
+  color: var(--syn-inserted-fg);
+  background-color: var(--syn-inserted-bg);
+}
+.highlight .ges {
+  font-weight: bold;
+  font-style: italic;
+}
+.highlight .gh,
+.highlight .gu {
+  color: var(--syn-heading);
+  font-weight: bold;
+}
+.highlight .err {
+  color: var(--syn-deleted-fg);
+  background-color: var(--syn-deleted-bg);
+}
+.highlight .gl,
+.highlight .gt {
+  color: var(--syn-muted);
+}
+.highlight .ni,
+.highlight .si {
+  color: var(--syn-text);
+}
+.highlight .ge {
+  color: var(--syn-text);
+  font-style: italic;
+}
+.highlight .gs {
+  color: var(--syn-text);
+  font-weight: bold;
+}
 
 /*  Markdown code block wrapper (Markdown::CodeBlocks) */
-.prose .markdown-code-block { background-color: var(--markdown-code-background); }
-.prose .markdown-code-block .w { background-color: transparent; }
+.prose .markdown-code-block {
+  background-color: var(--markdown-code-background);
+}
+.prose .markdown-code-block .w {
+  background-color: transparent;
+}
 .markdown-code-block {
   position: relative;
   min-width: 0;
@@ -267,10 +377,15 @@
   --btn-icon-hover-fg: var(--code-header-fg);
   --btn-icon-hover-bg: var(--code-header-hover-bg);
 }
-.code-view-header .code-view-strong { color: var(--code-header-fg); }
+.code-view-header .code-view-strong {
+  color: var(--code-header-fg);
+}
 /* Non-code files: the card scrolls (header pinned at its top edge, so
    nothing shows above it); the header tops the content card */
-.code-view-plain { overflow-y: auto; overscroll-behavior: contain; }
+.code-view-plain {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .code-view-content {
   border: 1px solid var(--code-border);
   border-top: 0;
@@ -282,10 +397,17 @@
   border: 1px solid var(--code-border);
   border-radius: 6px 6px 0 0;
 }
-.code-view-header a.code-view-sha { color: var(--color-primary); }
+.code-view-header a.code-view-sha {
+  color: var(--color-primary);
+}
 /* The dark code headers (navy, forest, charcoal) need the lighter link:
    the palette's own md-link step (themes.css, scoped to .code-theme) */
-html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) .code-theme .code-view-header a.code-view-sha { color: var(--md-link); }
+html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
+  .code-theme
+  .code-view-header
+  a.code-view-sha {
+  color: var(--md-link);
+}
 .code-view-header .btn-icon[aria-pressed="true"] {
   color: var(--code-header-fg);
   background-color: var(--code-header-hover-bg);
@@ -304,14 +426,18 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) .co
   /* Keep the page from rubber-banding while the code scrolls */
   overscroll-behavior: contain;
 }
-.blob-code-view .highlight { background: transparent; }
+.blob-code-view .highlight {
+  background: transparent;
+}
 /* A code search hit, readable on the light and the dark code palette */
 .blob-code-view mark {
   color: #111827;
   background: #fde68a;
   border-radius: 2px;
 }
-.blob-code-view ::selection { background: var(--code-selection); }
+.blob-code-view ::selection {
+  background: var(--code-selection);
+}
 
 /* A code search result: the code view's card, at its own height in the page */
 .code-search-result > .code-view-header {
@@ -320,8 +446,12 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) .co
   border-radius: 6px 6px 0 0;
 }
 /* It only scrolls sideways: the wheel goes on to the page */
-.code-search-result .blob-code-view { overscroll-behavior-y: auto; }
-.code-search-result .highlight + .highlight { border-top: 1px solid var(--code-border); }
+.code-search-result .blob-code-view {
+  overscroll-behavior-y: auto;
+}
+.code-search-result .highlight + .highlight {
+  border-top: 1px solid var(--code-border);
+}
 
 /* Rows grow to the longest line so hover / selection span the full width */
 .code-lines {
@@ -331,9 +461,13 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) .co
   width: max-content;
   padding: 4px 0;
 }
-.code-line { display: contents; }
+.code-line {
+  display: contents;
+}
 .code-ln,
-.code-lc { min-height: 20px; }
+.code-lc {
+  min-height: 20px;
+}
 /* Gutter: line number column, sticky against horizontal scroll */
 .code-ln {
   position: sticky;
@@ -349,7 +483,9 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) .co
   user-select: none;
   font-variant-numeric: tabular-nums;
 }
-.code-ln:hover { color: var(--code-gutter-active-fg); }
+.code-ln:hover {
+  color: var(--code-gutter-active-fg);
+}
 .code-lc {
   padding: 0 24px 0 16px;
   white-space: pre;
@@ -365,11 +501,20 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) .co
   background-repeat: no-repeat;
 }
 .code-line:hover > .code-lc,
-.code-line:hover > .code-ln { background-color: var(--code-line-hover-bg); }
-.code-line:hover > .code-ln { color: var(--code-gutter-active-fg); }
+.code-line:hover > .code-ln {
+  background-color: var(--code-line-hover-bg);
+}
+.code-line:hover > .code-ln {
+  color: var(--code-gutter-active-fg);
+}
 .code-line.is-selected > .code-lc,
-.code-line.is-selected > .code-ln { background-color: var(--code-line-selected-bg); }
-.code-line.is-selected > .code-ln { color: var(--code-gutter-active-fg); font-weight: 600; }
+.code-line.is-selected > .code-ln {
+  background-color: var(--code-line-selected-bg);
+}
+.code-line.is-selected > .code-ln {
+  color: var(--code-gutter-active-fg);
+  font-weight: 600;
+}
 
 /* Word wrap (header toggle, remembered per browser): long lines wrap at the
    editor width; the number stays on the line's first row */
@@ -383,8 +528,16 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) .co
 }
 
 /*  Blame view: commit column + line numbers + code, 20px rows */
-.blame-view { font-size: var(--text-code); line-height: 20px; background: #fff; }
-.blame-view .blame-commit { padding-top: 2px; padding-bottom: 2px; line-height: 16px; }
+.blame-view {
+  font-size: var(--text-code);
+  line-height: 20px;
+  background: #fff;
+}
+.blame-view .blame-commit {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  line-height: 16px;
+}
 .blame-view .blame-line-numbers {
   min-width: 3rem;
   text-align: right;
@@ -401,7 +554,19 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) .co
   font-family: var(--font-mono);
   text-decoration: none;
 }
-.blame-view .blame-line-numbers a:hover { color: #24292f; }
-.blame-view .blame-line-numbers a:target { color: #24292f; background: #fff8c5; }
-.blame-view .blame-code { flex: 1; padding: 0 12px; font-family: var(--font-mono); }
-.blame-view .blame-code-line { height: 20px; white-space: pre; }
+.blame-view .blame-line-numbers a:hover {
+  color: #24292f;
+}
+.blame-view .blame-line-numbers a:target {
+  color: #24292f;
+  background: #fff8c5;
+}
+.blame-view .blame-code {
+  flex: 1;
+  padding: 0 12px;
+  font-family: var(--font-mono);
+}
+.blame-view .blame-code-line {
+  height: 20px;
+  white-space: pre;
+}

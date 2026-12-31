@@ -17,7 +17,7 @@
 set -eu
 out="${1:?usage: render-integration-nginx <out-dir> host|bridge}"
 mode="${2:?usage: render-integration-nginx <out-dir> host|bridge}"
-root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+root="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 port="${INTEGRATION_NGINX_PORT:-9993}"
 ssh_port="${INTEGRATION_NGINX_SSH_PORT:-9992}"
 rails_port="${INTEGRATION_RAILS_PORT:-9997}"

@@ -4,7 +4,7 @@
 # batch hrefs point at nginx.
 set -eu
 out="${1:?usage: render-integration-lfsd <config-out>}"
-root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+root="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 port="${INTEGRATION_LFS_PORT:-9995}"
 nginx_port="${INTEGRATION_NGINX_PORT:-9993}"
 db_host="${DB_HOST:-127.0.0.1}"

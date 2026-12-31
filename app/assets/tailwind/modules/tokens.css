@@ -175,8 +175,8 @@
      folders read as code (blue), knowledge-base folders as documents
      (amber); themes retune both families, never merge them. */
   --repo-folder-icon: #54aeff;
-  --repo-folder-name: var(--color-primary);          /* file tree */
-  --repo-folder-row-name: var(--color-gray-700);     /* directory listing */
+  --repo-folder-name: var(--color-primary); /* file tree */
+  --repo-folder-row-name: var(--color-gray-700); /* directory listing */
   --kb-folder-icon: var(--color-amber-500);
   --kb-folder-name: var(--color-gray-700);
 }
@@ -271,34 +271,34 @@
      (themable, overridden per theme in themes.css)
    */
   :root {
-    --color-primary:        #0969da;
-    --color-primary-hover:  #0860ca;
+    --color-primary: #0969da;
+    --color-primary-hover: #0860ca;
     --color-primary-subtle: #ddf4ff;
-    --color-accent:         #f97316;
-    --color-success:        #1a7f37;
-    --color-danger:         #cf222e;
-    --color-danger-hover:   #a40e26;
-    --color-warning:        #9a6700;
-    --color-info:           var(--color-primary);
-    --border-default:       #9ca3af;
-    --phase-not-started:    #6b7280;
-    --phase-progressing:    #0284c7;
-    --phase-resolved:       #16a34a;
-    --phase-rejected:       #ef4444;
+    --color-accent: #f97316;
+    --color-success: #1a7f37;
+    --color-danger: #cf222e;
+    --color-danger-hover: #a40e26;
+    --color-warning: #9a6700;
+    --color-info: var(--color-primary);
+    --border-default: #9ca3af;
+    --phase-not-started: #6b7280;
+    --phase-progressing: #0284c7;
+    --phase-resolved: #16a34a;
+    --phase-rejected: #ef4444;
     /* One comfortable measure for every text field and textarea (48rem =
        the max-w-3xl form column): wide enough for URLs and keys, never a
        full-bleed stretch. Narrower containers (dialogs, panels) keep
        filling their own width. */
-    --input-max-width:      48rem;
+    --input-max-width: 48rem;
     /* Single source of truth for the height of every form control:
        buttons, icon buttons, single-line inputs, selects, dropdown
        triggers, search boxes, and multi-line textareas. Values match the
        historical .btn heights (text + py + border) so buttons keep their
        exact size. Change these values to retune the whole app. Never
        hardcode h-8/h-9/h-10 or vertical padding on a control in a view. */
-    --control-height-sm:   1.625rem;  /* 26px */
-    --control-height:      1.875rem;  /* 30px (md, default) */
-    --control-height-lg:   2.125rem;  /* 34px */
+    --control-height-sm: 1.625rem; /* 26px */
+    --control-height: 1.875rem; /* 30px (md, default) */
+    --control-height-lg: 2.125rem; /* 34px */
     --control-height-textarea: 4.875rem; /* 78px — every multi-line field
        (3 text-sm rows + py-2 + border), the team settings description box */
   }

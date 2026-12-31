@@ -19,8 +19,12 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas: "brand context controls";
 }
-.gs-header-brand-group { grid-area: brand; }
-.gs-header-identity  { grid-area: identity; }
+.gs-header-brand-group {
+  grid-area: brand;
+}
+.gs-header-identity {
+  grid-area: identity;
+}
 .gs-header-grid:has(> .gs-header-identity) {
   column-gap: 0.625rem;
   grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
@@ -36,12 +40,16 @@
     max-width: min(5rem, 16vw);
   }
 }
-.gs-header-context   { grid-area: context; }
+.gs-header-context {
+  grid-area: context;
+}
 .gs-header-path-label {
   @apply text-base font-semibold leading-6;
   color: var(--app-header-fg);
 }
-.gs-header-controls { grid-area: controls; }
+.gs-header-controls {
+  grid-area: controls;
+}
 
 /* Center the menu trigger over the namespace rail. */
 body:has(> .gs-app-shell > #gs-namespace-sidebar) > #gs-header .gs-header-grid {
@@ -121,11 +129,21 @@ body:has(> .gs-app-shell > #gs-namespace-sidebar) > #gs-header .gs-header-menu {
    trees' rows (.file-tree-icon / .file-tree-name, modules/file_tree.css)
    and in the listings. A selected tree row colors its whole content, so its
    icon and name inherit there. */
-.repo-folder-icon     { color: var(--repo-folder-icon); }
-.repo-folder-name     { color: var(--repo-folder-name); }
-.repo-folder-row-name { color: var(--repo-folder-row-name); }
-.kb-folder-icon       { color: var(--kb-folder-icon); }
-.kb-folder-name       { color: var(--kb-folder-name); }
+.repo-folder-icon {
+  color: var(--repo-folder-icon);
+}
+.repo-folder-name {
+  color: var(--repo-folder-name);
+}
+.repo-folder-row-name {
+  color: var(--repo-folder-row-name);
+}
+.kb-folder-icon {
+  color: var(--kb-folder-icon);
+}
+.kb-folder-name {
+  color: var(--kb-folder-name);
+}
 
 /* Theme switches recolor the chrome smoothly */
 #gs-header,
@@ -136,7 +154,10 @@ body:has(> .gs-app-shell > #gs-namespace-sidebar) > #gs-header .gs-header-menu {
 .gs-repo-workspace,
 .gs-workspace-content,
 .gs-app-ground {
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   #gs-header,

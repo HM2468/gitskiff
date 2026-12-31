@@ -2,17 +2,16 @@
     and variant classes. Colors come only from the --btn-* tokens (tokens.css
     and the theme blocks in themes.css), so a theme recolors every button. */
 @utility button-base {
-  @apply inline-flex items-center justify-center gap-1.5 font-medium rounded-md
-         text-sm px-4 border border-transparent
-         transition-colors focus:outline-none
-         disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-1.5 font-medium rounded-md text-sm px-4 border border-transparent transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed;
   height: var(--control-height);
 }
 
 @utility button-primary {
   background-color: var(--btn-accent-bg);
   color: var(--btn-accent-fg);
-  &:hover:not(:disabled) { background-color: var(--btn-accent-hover-bg); }
+  &:hover:not(:disabled) {
+    background-color: var(--btn-accent-hover-bg);
+  }
 }
 
 @layer components {
@@ -20,10 +19,21 @@
      visible border (btn-secondary, btn-danger-outline, ...) render at the same
      height as variants that don't — never add/remove `border` on a case-by-case
      basis in a view, override `border-color` on a variant instead. */
-  .btn { @apply button-base; }
-  .btn-sm  { @apply text-xs px-3; height: var(--control-height-sm); }
-  .btn-md  { @apply text-sm px-4; height: var(--control-height); }
-  .btn-lg  { @apply text-sm px-5; height: var(--control-height-lg); }
+  .btn {
+    @apply button-base;
+  }
+  .btn-sm {
+    @apply text-xs px-3;
+    height: var(--control-height-sm);
+  }
+  .btn-md {
+    @apply text-sm px-4;
+    height: var(--control-height);
+  }
+  .btn-lg {
+    @apply text-sm px-5;
+    height: var(--control-height-lg);
+  }
 
   /*  Variants — colors only, every one from the --btn-* tokens (:root and
       the theme blocks), so a theme recolors all buttons at once. Sizes
@@ -40,33 +50,64 @@
         glass          frosted-glass chip on a glass ground (filter rows;
                        -selected / -danger / -accent modifiers)
         danger / danger-outline   destructive actions */
-  .btn-primary { @apply button-primary; }
+  .btn-primary {
+    @apply button-primary;
+  }
   .btn-outline {
     background-color: var(--btn-outline-bg);
     border-color: var(--btn-outline-border);
     color: var(--btn-outline-fg);
   }
-  .btn-outline:hover:not(:disabled) { background-color: var(--btn-outline-hover-bg); }
-  .btn-subtle   { background-color: var(--btn-subtle-bg); color: var(--btn-subtle-fg); }
-  .btn-subtle:hover:not(:disabled) { background-color: var(--btn-subtle-hover-bg); }
-  .btn-tint     { background-color: var(--btn-tint-bg); color: var(--btn-tint-fg); }
-  .btn-tint:hover:not(:disabled) { background-color: var(--btn-tint-hover-bg); }
-  .btn-ghost    { background-color: transparent; color: var(--btn-ghost-fg); }
-  .btn-ghost:hover:not(:disabled) { background-color: var(--btn-ghost-hover-bg); color: var(--btn-ghost-hover-fg); }
+  .btn-outline:hover:not(:disabled) {
+    background-color: var(--btn-outline-hover-bg);
+  }
+  .btn-subtle {
+    background-color: var(--btn-subtle-bg);
+    color: var(--btn-subtle-fg);
+  }
+  .btn-subtle:hover:not(:disabled) {
+    background-color: var(--btn-subtle-hover-bg);
+  }
+  .btn-tint {
+    background-color: var(--btn-tint-bg);
+    color: var(--btn-tint-fg);
+  }
+  .btn-tint:hover:not(:disabled) {
+    background-color: var(--btn-tint-hover-bg);
+  }
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--btn-ghost-fg);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--btn-ghost-hover-bg);
+    color: var(--btn-ghost-hover-fg);
+  }
   .btn-black {
     background-color: var(--btn-black-bg);
     border-color: var(--btn-black-bg);
     color: var(--btn-black-fg);
   }
-  .btn-black:hover:not(:disabled) { background-color: var(--btn-black-hover-bg); border-color: var(--btn-black-hover-bg); }
-  .btn-danger   { background-color: var(--color-danger); color: var(--btn-danger-fg); }
-  .btn-danger:hover:not(:disabled) { background-color: var(--color-danger-hover); }
+  .btn-black:hover:not(:disabled) {
+    background-color: var(--btn-black-hover-bg);
+    border-color: var(--btn-black-hover-bg);
+  }
+  .btn-danger {
+    background-color: var(--color-danger);
+    color: var(--btn-danger-fg);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background-color: var(--color-danger-hover);
+  }
   .btn-danger-outline {
     background-color: var(--btn-danger-outline-bg);
     color: var(--color-danger);
     border-color: currentColor;
   }
-  .btn-danger-outline:hover:not(:disabled) { background-color: var(--btn-danger-hover-bg); color: var(--color-danger-hover); }
+  .btn-danger-outline:hover:not(:disabled) {
+    background-color: var(--btn-danger-hover-bg);
+    color: var(--color-danger-hover);
+  }
   /*  btn-glass: a filter chip on a glass ground (the inbox filter row, the
       segmented filter row, the merge box's secondary actions). The
       frosted-glass surface comes from the .glass-card recipe (shared.css
@@ -77,16 +118,25 @@
       chip), btn-glass-danger (destructive: danger ink, danger hover wash),
       btn-glass-accent (the selected ink on the idle glass).
       btn-secondary is the same button without the modifiers. */
-  .btn-glass, .btn-secondary { color: var(--btn-glass-fg); }
+  .btn-glass,
+  .btn-secondary {
+    color: var(--btn-glass-fg);
+  }
   /*  Hover drops the glass's lit top edge: on the darker wash the white
       line reads as a gap above the highlight */
   :is(.btn-glass, .btn-secondary):hover:not(:disabled) {
     --glass-top-edge: transparent;
     background-color: var(--btn-glass-hover-bg);
   }
-  .btn-glass-accent { color: var(--btn-glass-selected-fg); }
-  .btn-glass-danger { color: var(--color-danger); }
-  .btn-glass-danger:hover:not(:disabled) { background-color: var(--btn-danger-hover-bg); }
+  .btn-glass-accent {
+    color: var(--btn-glass-selected-fg);
+  }
+  .btn-glass-danger {
+    color: var(--color-danger);
+  }
+  .btn-glass-danger:hover:not(:disabled) {
+    background-color: var(--btn-danger-hover-bg);
+  }
   .btn-glass-selected,
   .btn-glass-selected:hover:not(:disabled) {
     background-color: var(--btn-glass-selected-bg);
@@ -105,13 +155,23 @@
       hand-rolled icon buttons (w-7/h-8/h-9), so migrating them here is a
       pure class-string swap with no visual size change. */
   .btn-icon {
-    @apply inline-flex items-center justify-center rounded-md border border-transparent
-           transition-colors focus:outline-none flex-shrink-0
-           disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center rounded-md border border-transparent transition-colors focus:outline-none flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed;
   }
-  .btn-icon-sm { @apply text-sm;   height: var(--control-height-sm); width: var(--control-height-sm); }
-  .btn-icon-md { @apply text-base; height: var(--control-height);    width: var(--control-height); }
-  .btn-icon-lg { @apply text-base; height: var(--control-height-lg); width: var(--control-height-lg); }
+  .btn-icon-sm {
+    @apply text-sm;
+    height: var(--control-height-sm);
+    width: var(--control-height-sm);
+  }
+  .btn-icon-md {
+    @apply text-base;
+    height: var(--control-height);
+    width: var(--control-height);
+  }
+  .btn-icon-lg {
+    @apply text-base;
+    height: var(--control-height-lg);
+    width: var(--control-height-lg);
+  }
   /*  Icon variants (same token rules as the text variants):
         ghost            muted icon, chrome on hover (copy, close, menu)
         on-dark          ghost for dark surfaces (terminal-style code blocks)
@@ -120,26 +180,49 @@
         danger           red icon, quiet until hover (destructive)
       Modifier: btn-icon-hover-danger turns any icon button red on hover
       (remove / delete that should stay quiet until pointed at). */
-  .btn-icon-ghost { color: var(--btn-icon-fg); }
-  .btn-icon-ghost:hover:not(:disabled) { color: var(--btn-icon-hover-fg); background-color: var(--btn-icon-hover-bg); }
-  .btn-icon-on-dark { color: var(--color-gray-400); }
-  .btn-icon-on-dark:hover:not(:disabled) { color: var(--color-gray-100); background-color: rgb(255 255 255 / 0.10); }
-  .btn-icon-outline { border-color: var(--btn-icon-outline-border); color: var(--btn-icon-outline-fg); }
+  .btn-icon-ghost {
+    color: var(--btn-icon-fg);
+  }
+  .btn-icon-ghost:hover:not(:disabled) {
+    color: var(--btn-icon-hover-fg);
+    background-color: var(--btn-icon-hover-bg);
+  }
+  .btn-icon-on-dark {
+    color: var(--color-gray-400);
+  }
+  .btn-icon-on-dark:hover:not(:disabled) {
+    color: var(--color-gray-100);
+    background-color: rgb(255 255 255 / 0.1);
+  }
+  .btn-icon-outline {
+    border-color: var(--btn-icon-outline-border);
+    color: var(--btn-icon-outline-fg);
+  }
   .btn-icon-outline:hover:not(:disabled) {
     border-color: var(--btn-icon-outline-hover-border);
     background-color: var(--btn-outline-hover-bg);
   }
-  .btn-icon-strong-outline { border-color: var(--btn-black-bg); color: var(--btn-icon-strong-fg); }
-  .btn-icon-strong-outline:hover:not(:disabled) { background-color: var(--btn-outline-hover-bg); }
+  .btn-icon-strong-outline {
+    border-color: var(--btn-black-bg);
+    color: var(--btn-icon-strong-fg);
+  }
+  .btn-icon-strong-outline:hover:not(:disabled) {
+    background-color: var(--btn-outline-hover-bg);
+  }
   .btn-icon-danger {
     color: var(--color-danger);
   }
-  .btn-icon-danger:hover:not(:disabled) { color: var(--color-danger-hover); background-color: var(--btn-danger-hover-bg); }
+  .btn-icon-danger:hover:not(:disabled) {
+    color: var(--color-danger-hover);
+    background-color: var(--btn-danger-hover-bg);
+  }
   .btn-icon-hover-danger:hover:not(:disabled) {
     color: var(--color-danger);
     background-color: var(--btn-danger-hover-bg);
   }
-  .btn-icon-outline.btn-icon-hover-danger:hover:not(:disabled) { border-color: var(--btn-danger-hover-border); }
+  .btn-icon-outline.btn-icon-hover-danger:hover:not(:disabled) {
+    border-color: var(--btn-danger-hover-border);
+  }
 
   /*  Keyboard focus: an outline, so it never changes a button's size */
   .btn:focus-visible,
@@ -178,7 +261,9 @@
   }
 
   @keyframes submit-spin {
-    to { transform: rotate(360deg); }
+    to {
+      transform: rotate(360deg);
+    }
   }
 }
 

@@ -7,7 +7,7 @@ same verdict on every machine.
 
 ```bash
 bin/lint              # check everything
-bin/lint rails        # everything but Go: ruby erb js i18n schema
+bin/lint rails        # everything but Go: ruby erb js+css shell i18n schema
 bin/lint go           # the Go modules
 bin/lint --fix        # rewrite what the tools can, report the rest (also with a target)
 ```
@@ -21,7 +21,8 @@ autocorrection can change behavior (see [ERB](#erb)).
 |---|---|---|---|
 | `ruby` | RuboCop (`rubocop-rails-omakase`) | `.rubocop.yml` | `Gemfile.lock` |
 | `erb` | `erb_lint` | `.erb_lint.yml` | `Gemfile.lock` |
-| `js` | Biome, lint and format | `biome.json` | `bin/biome` (version and SHA-256) |
+| `js+css` | Biome, lint and format | `biome.jsonc` | `bin/biome` (version and SHA-256) |
+| `shell` | ShellCheck | `.shellcheckrc` | `bin/shellcheck` (version and SHA-256) |
 | `i18n` | `i18n-tasks health` | `config/i18n-tasks.yml` | `Gemfile.lock` |
 | `schema` | checks in `bin/lint` | — | — |
 | `go` | `golangci-lint`, formatters included (`golang/lint.sh`) | `golang/.golangci.yml`, or the module's own | `bin/golangci-lint` (version and SHA-256) |
@@ -44,10 +45,20 @@ The default `erb_lint` linters; Ruby inside templates is not run through RuboCop
 for dynamic attribute names: `<%= name %>="…"` loses its `=`. Use `tag.attributes(hash)`. A comment
 tag is `<%#`, and it must not contain code: everything up to `%>` is the comment.
 
-## JavaScript
+## JavaScript and CSS
 
-Biome: 2 spaces, double quotes, no semicolons, 120 columns. No Node: `bin/biome` downloads the pinned
-binary into `.cache/biome/` on first use. Errors fail the check; warnings are printed only.
+Biome, over every `.js` / `.mjs` / `.css` file outside `vendor/`, `public/`, `golang/` and what
+`.gitignore` lists: 2 spaces, double quotes, no semicolons, 120 columns. No Node: `bin/biome`
+downloads the pinned binary into `.cache/biome/` on first use. Errors fail the check; warnings are
+printed only.
+
+## Shell
+
+ShellCheck over every `.sh` file and every script with a `sh` / `bash` shebang, `vendor/` and
+`testdata/` fixtures excepted. `bin/shellcheck` downloads the pinned binary into `.cache/shellcheck/`
+on first use. It has no `--fix`.
+
+Dockerfiles, the Jenkins Groovy files and the one Python script are not linted.
 
 ## Locales
 

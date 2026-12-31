@@ -168,9 +168,9 @@ done
 
 elapsed=$((SECONDS - start))
 info "Done in ${elapsed}s. Binaries:"
-[ -d gitaly/_build/bin ]    && ls gitaly/_build/bin/*    | sed 's/^/    /'
-[ -d git-gate/_build/bin ]  && ls git-gate/_build/bin/*  | sed 's/^/    /'
-[ -d git-lfs/_build/bin ]   && ls git-lfs/_build/bin/*   | sed 's/^/    /'
-[ -d mcp/_build/bin ]       && ls mcp/_build/bin/*       | sed 's/^/    /'
+[ -d gitaly/_build/bin ]    && printf '    %s\n' gitaly/_build/bin/*
+[ -d git-gate/_build/bin ]  && printf '    %s\n' git-gate/_build/bin/*
+[ -d git-lfs/_build/bin ]   && printf '    %s\n' git-lfs/_build/bin/*
+[ -d mcp/_build/bin ]       && printf '    %s\n' mcp/_build/bin/*
 [ -d git-hook/_build ]      && find git-hook/_build -maxdepth 1 -type d | sed 's/^/    /'
 info "Restart bin/dev to run the new binaries."

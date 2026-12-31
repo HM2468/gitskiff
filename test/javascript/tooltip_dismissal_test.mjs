@@ -11,22 +11,24 @@ function setup() {
   runInNewContext(source, {
     document: {
       querySelectorAll: () => tips,
-      addEventListener: (type, handler, capture) => listeners.set(type, { handler, capture })
-    }
+      addEventListener: (type, handler, capture) => listeners.set(type, { handler, capture }),
+    },
   })
   const fire = (type, options = {}) => listeners.get(type).handler({ type, ...options })
   function hint() {
     const child = {}
     const owner = {
       hovered: true,
-      contains: target => target === owner || target === child,
-      matches(selector) { return selector === ":hover" ? this.hovered : this.hovered || this.focused }
+      contains: (target) => target === owner || target === child,
+      matches(selector) {
+        return selector === ":hover" ? this.hovered : this.hovered || this.focused
+      },
     }
     const classes = new Set()
     const tip = {
       isConnected: true,
       closest: () => owner,
-      classList: { add: name => classes.add(name), remove: name => classes.delete(name) }
+      classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name) },
     }
     tips.push(tip)
     return { owner, child, tip, hidden: () => classes.has("tooltip-dismissed") }

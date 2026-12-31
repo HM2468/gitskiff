@@ -26,10 +26,13 @@ for (const [location, metadata] of Object.entries(lock.packages)) {
   if (!location) continue
   const directory = path.join(root, location)
   const files = await readdir(directory).catch(() => [])
-  const licenses = files.filter(name => /^(license|licence|copying|notice)([.-]|$)/i.test(name)).sort()
+  const licenses = files.filter((name) => /^(license|licence|copying|notice)([.-]|$)/i.test(name)).sort()
   for (const name of licenses) {
     const content = await readFile(path.join(directory, name), "utf8").catch(() => null)
     if (content) notices.push(`${location} @ ${metadata.version} — ${name}\n\n${content}`)
   }
 }
-await writeFile(path.join(output, "THIRD_PARTY_NOTICES.txt"), notices.join("\n\n----------------------------------------\n\n"))
+await writeFile(
+  path.join(output, "THIRD_PARTY_NOTICES.txt"),
+  notices.join("\n\n----------------------------------------\n\n")
+)

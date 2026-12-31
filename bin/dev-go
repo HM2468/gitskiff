@@ -43,6 +43,7 @@ image_of() { echo "gitskiff/$1:dev"; }
 # Resolves the selection: the arguments, or every service
 pick() {
   selected=()
+  # shellcheck disable=SC2086 # the list is split into one argument per service
   if [ $# -eq 0 ]; then set -- $services; fi
   for svc in "$@"; do
     case "$svc" in

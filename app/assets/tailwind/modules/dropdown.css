@@ -15,7 +15,9 @@
     border-color: var(--btn-outline-border);
     color: var(--btn-outline-fg);
   }
-  .btn.dropdown-trigger:hover:not(:disabled) { background-color: var(--btn-outline-hover-bg); }
+  .btn.dropdown-trigger:hover:not(:disabled) {
+    background-color: var(--btn-outline-hover-bg);
+  }
   .btn.dropdown-trigger.active {
     border-color: var(--dropdown-selected-fg);
     color: var(--dropdown-selected-fg);
@@ -32,10 +34,18 @@
   .dropdown-menu {
     @apply absolute mt-1 rounded-xl z-30;
   }
-  .dropdown-menu-w-sm  { @apply w-48; }
-  .dropdown-menu-w-md  { @apply w-64; }
-  .dropdown-menu-w-lg  { @apply w-80; }
-  .dropdown-menu-w-full { @apply w-full; } /* matches the trigger width */
+  .dropdown-menu-w-sm {
+    @apply w-48;
+  }
+  .dropdown-menu-w-md {
+    @apply w-64;
+  }
+  .dropdown-menu-w-lg {
+    @apply w-80;
+  }
+  .dropdown-menu-w-full {
+    @apply w-full;
+  } /* matches the trigger width */
 
   /* Single item row inside the panel. Its text is the --dropdown-fg ink
      (the unlayered :root below), so a menu on another ground retints it */
@@ -82,8 +92,7 @@
   }
   /* pr-8 keeps the text clear of the shared clear button (shared/_search_clear_btn) */
   .dropdown-filter input {
-    @apply w-full pl-6 pr-8 py-1 text-xs border border-gray-200 rounded
-           focus:outline-none focus:ring-1 focus:ring-blue-400;
+    @apply w-full pl-6 pr-8 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-400;
   }
 
   /* Footer link row at the bottom of a panel */
@@ -115,8 +124,7 @@
 :root {
   --dropdown-background: #ffffff;
   --dropdown-border: #b8c5d4;
-  --dropdown-shadow: 0 16px 40px -12px rgb(15 23 42 / 0.28),
-                     0 4px 12px -4px rgb(15 23 42 / 0.14);
+  --dropdown-shadow: 0 16px 40px -12px rgb(15 23 42 / 0.28), 0 4px 12px -4px rgb(15 23 42 / 0.14);
   /* The hovered row wears the theme's hue: the header's hover wash, lifted
      toward white so the link ink keeps >= 4.5:1 on it in every theme */
   --dropdown-hover: color-mix(in srgb, var(--app-header-hover-bg) 75%, white);
@@ -154,7 +162,8 @@
   color: var(--dropdown-selected-fg);
 }
 
-.dropdown-item:is(:hover, :focus-visible, .selected, [aria-selected="true"], [aria-checked="true"]) :is(.dropdown-item-icon, i, svg) {
+.dropdown-item:is(:hover, :focus-visible, .selected, [aria-selected="true"], [aria-checked="true"])
+  :is(.dropdown-item-icon, i, svg) {
   color: inherit;
 }
 

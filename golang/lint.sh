@@ -59,7 +59,7 @@ for name in "${MODULES[@]}"; do
           exit 1
         fi
         export PKG_CONFIG_PATH="$pkgconfig"
-        args+=(--build-tags static,system_libgit2)
+        args+=(--build-tags "static,system_libgit2")
         ;;
     esac
     if [ "$FIX" -eq 1 ]; then "$LINT" fmt ./... || status=1; fi

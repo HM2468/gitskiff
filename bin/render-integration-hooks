@@ -15,7 +15,7 @@
 set -eu
 dest="${1:?usage: render-integration-hooks <hooks-dir> <auth-server-url>}"
 url="${2:?usage: render-integration-hooks <hooks-dir> <auth-server-url>}"
-root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+root="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 src="$root/golang/git-hook/_build"
 
 mkdir -p "$dest/bin" "$dest/logs" "$dest/cache" "$dest/config"

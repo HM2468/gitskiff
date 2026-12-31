@@ -216,7 +216,11 @@
    0 -> 5px, transition: all .5s), which slides it left; pin its box and only
    animate colors. The .opblock/.view-line-link chain outranks both of
    Swagger's rules, including the :hover one. */
-.api-docs-swagger .swagger-ui .opblock .opblock-summary > :is(.view-line-link.copy-to-clipboard, .authorization__btn, .opblock-control-arrow),
+.api-docs-swagger
+  .swagger-ui
+  .opblock
+  .opblock-summary
+  > :is(.view-line-link.copy-to-clipboard, .authorization__btn, .opblock-control-arrow),
 .api-docs-swagger .swagger-ui .opblock .opblock-summary:hover > .view-line-link.copy-to-clipboard {
   @apply inline-flex shrink-0 items-center justify-center rounded-md border-0 bg-transparent p-0 text-(--btn-icon-outline-fg) transition-colors hover:bg-(--btn-icon-hover-bg) hover:text-(--btn-icon-hover-fg);
   width: var(--control-height-sm);
@@ -317,11 +321,9 @@
   text-shadow: none;
 }
 .api-docs-swagger .swagger-ui .opblock-get {
-  --api-method-bg: var(--btn-tint-bg);
   --api-method-bg: color-mix(in srgb, var(--api-method-deep) 14%, var(--btn-tint-bg));
 }
 .api-docs-swagger .swagger-ui :is(.opblock-put, .opblock-patch) {
-  --api-method-bg: var(--app-panel-border);
   --api-method-bg: color-mix(in srgb, var(--api-method-deep) 38%, var(--app-content-bg));
 }
 .api-docs-swagger .swagger-ui .opblock-post {
@@ -358,13 +360,19 @@
   color: var(--app-tab-selected-fg);
 }
 
-.api-docs-swagger .swagger-ui .opblock :is(input:not([type="file"], [type="checkbox"], [type="radio"]), textarea, select) {
+.api-docs-swagger
+  .swagger-ui
+  .opblock
+  :is(input:not([type="file"], [type="checkbox"], [type="radio"]), textarea, select) {
   @apply filled-input;
   max-width: min(100%, var(--input-max-width));
   font-family: inherit;
   box-shadow: none;
 }
-.api-docs-swagger .swagger-ui .opblock :is(input:not([type="file"], [type="checkbox"], [type="radio"]), select):not([multiple]) {
+.api-docs-swagger
+  .swagger-ui
+  .opblock
+  :is(input:not([type="file"], [type="checkbox"], [type="radio"]), select):not([multiple]) {
   height: var(--control-height);
   padding-block: 0;
 }

@@ -16,9 +16,7 @@
     @apply relative;
   }
   .tooltip-tip {
-    @apply pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
-           whitespace-nowrap rounded px-2 py-1 text-xs
-           opacity-0 transition-opacity z-50;
+    @apply pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 whitespace-nowrap rounded px-2 py-1 text-xs opacity-0 transition-opacity z-50;
     background-color: var(--tooltip-tip-bg);
     color: var(--tooltip-tip-fg);
     box-shadow: var(--tooltip-tip-shadow);
@@ -44,9 +42,7 @@
      color. The slide is truncated-tooltip's: a card that would run
      past its clipping pane's edge is moved along its side, in px */
   .tooltip-card {
-    @apply pointer-events-none absolute top-full left-0 z-50 mt-1.5
-           w-max max-w-lg whitespace-pre-wrap rounded px-2 py-1 text-xs
-           opacity-0 transition-opacity;
+    @apply pointer-events-none absolute top-full left-0 z-50 mt-1.5 w-max max-w-lg whitespace-pre-wrap rounded px-2 py-1 text-xs opacity-0 transition-opacity;
     translate: 0 var(--tooltip-card-shift, 0px);
     background-color: var(--tooltip-card-bg);
     color: var(--tooltip-card-fg);

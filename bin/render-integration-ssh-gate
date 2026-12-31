@@ -4,7 +4,7 @@ set -eu
 out="${1:?usage: render-integration-ssh-gate <config-out> <log-dir> <host-key>}"
 logs="${2:?usage: render-integration-ssh-gate <config-out> <log-dir> <host-key>}"
 host_key="${3:?usage: render-integration-ssh-gate <config-out> <log-dir> <host-key>}"
-root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+root="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 port="${INTEGRATION_SSH_GATE_PORT:-9994}"
 rails_port="${INTEGRATION_RAILS_PORT:-9997}"
 gitaly_port="${GITALY_INTEGRATION_PORT:-9998}"

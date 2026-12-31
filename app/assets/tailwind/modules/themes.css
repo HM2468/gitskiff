@@ -195,7 +195,16 @@ html[data-theme="charcoal"] .code-theme {
 
 /* Sublime Text Breakers-inspired light palette for code samples, JSON fields,
    diagrams and CodeMirror. */
-:is(.json-field, .code-block, .code-sample,.markdown-diagram, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
+:is(
+  .json-field,
+  .code-block,
+  .code-sample,
+  .markdown-diagram,
+  .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers),
+  .prose .markdown-code-block,
+  .prose pre:not(.markdown-code-block > pre),
+  [data-controller~="code-editor"] .cm-editor
+) {
   --editor-code-bg: #fafafa;
   --editor-code-gutter-bg: #edf1f5;
   --editor-code-border: #cbd3dd;
@@ -223,7 +232,15 @@ html[data-theme="charcoal"] .code-theme {
    title bar in the table header's tone; only the code editor and diagrams keep
    a code ground of their own. This list weighs at least as much as the one
    above (its editor entry is (0,3,0)), so it wins by coming later. */
-:is(.json-field, .code-block, .code-sample, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), .json-field[data-controller~="code-editor"] .cm-editor) {
+:is(
+  .json-field,
+  .code-block,
+  .code-sample,
+  .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers),
+  .prose .markdown-code-block,
+  .prose pre:not(.markdown-code-block > pre),
+  .json-field[data-controller~="code-editor"] .cm-editor
+) {
   --editor-code-bg: var(--input-bg);
   --editor-code-gutter-bg: var(--app-header-hover-bg);
   --editor-code-border: var(--app-panel-border);
@@ -486,19 +503,19 @@ html[data-theme="airy"] {
 html[data-theme="sage"] {
   --repo-folder-icon: #4185df;
   --kb-folder-icon: #c9741a;
-  --kb-folder-name: #1B412D;
+  --kb-folder-name: #1b412d;
   /* Accent buttons, the tint counters and tooltips take the forest green;
      neutral surfaces take the mist tint */
-  --btn-accent-bg: #1B412D;
+  --btn-accent-bg: #1b412d;
   --btn-accent-hover-bg: #153322;
-  --btn-black-bg: #1B412D;
+  --btn-black-bg: #1b412d;
   --btn-black-hover-bg: #153322;
   --btn-outline-hover-bg: #f1f6f2;
   --btn-subtle-bg: #e6eee8;
   --btn-subtle-hover-bg: #d8e4dc;
   --btn-tint-bg: #dcebe0;
   --btn-tint-hover-bg: #cde0d4;
-  --btn-tint-fg: #1B412D;
+  --btn-tint-fg: #1b412d;
   --btn-ghost-hover-bg: #e6eee8;
   --btn-icon-hover-bg: #e6eee8;
   --input-bg: #e3ebe5;
@@ -528,17 +545,17 @@ html[data-theme="sage"] {
   /* The bright green (#47C86D) only tints the rail — it is 1.7:1 off the
      light surfaces, so it never carries ink there; rail ink is the forest
      green's dimmer cousin, the selected item the forest green itself */
-  --app-rail-tint: #47C86D;
+  --app-rail-tint: #47c86d;
   --app-rail-fg: #3c6750;
   --app-rail-hover-bg: rgb(255 255 255 / 0.8);
-  --app-rail-hover-fg: #1B412D;
-  --app-rail-selected-bg: color-mix(in srgb, #1B412D 12%, transparent);
-  --app-rail-selected-fg: #1B412D;
+  --app-rail-hover-fg: #1b412d;
+  --app-rail-selected-bg: color-mix(in srgb, #1b412d 12%, transparent);
+  --app-rail-selected-fg: #1b412d;
   /* The flyout menu takes the mist rail tone, and its selected row the
      forest green's ink like the selected tile */
   --app-flyout-menu-bg: #dde7df;
-  --app-flyout-menu-selected-fg: #1B412D;
-  --tooltip-tip-bg: #1B412D;
+  --app-flyout-menu-selected-fg: #1b412d;
+  --tooltip-tip-bg: #1b412d;
 }
 
 html[data-theme="paper"] {
@@ -606,7 +623,7 @@ html[data-theme="forest"] {
   --repo-folder-row-name: #1c3a33;
   --kb-folder-icon: #c2721b;
   --kb-folder-name: #1c3a33;
-  --btn-accent-bg: #58B04B;
+  --btn-accent-bg: #58b04b;
   --btn-accent-hover-bg: #6cc25e;
   --btn-accent-fg: #062320;
   --btn-outline-hover-bg: #f3f7f5;
@@ -641,7 +658,7 @@ html[data-theme="forest"] {
      takes the green's dark step for ink on the light bar: the lighter
      #2f7d3b is only 3.6:1 on the green tile */
   --app-header-selected-fg: #1d5a26;
-  --app-rail-tint: #58B04B;
+  --app-rail-tint: #58b04b;
   --app-rail-fg: rgb(180 185 180 / 0.8);
   --app-rail-hover-bg: rgb(255 255 255 / 0.14);
   --app-rail-hover-fg: #ffffff;
@@ -676,8 +693,8 @@ html[data-theme="charcoal"] {
      (.phase-tint, shared.css) — so the primary button, the checked switch
      and the checkbox accent read as the rail; white ink on it (classic's),
      hover the graphite step (#282828) under the same tint */
-  --btn-accent-bg: color-mix(in srgb, #E1FD09 12%, #0F0F0F);
-  --btn-accent-hover-bg: color-mix(in srgb, #E1FD09 12%, #282828);
+  --btn-accent-bg: color-mix(in srgb, #e1fd09 12%, #0f0f0f);
+  --btn-accent-hover-bg: color-mix(in srgb, #e1fd09 12%, #282828);
   --btn-outline-hover-bg: #f4f4f4;
   --btn-subtle-bg: #ececec;
   --btn-subtle-hover-bg: #e0e0e0;
@@ -686,7 +703,7 @@ html[data-theme="charcoal"] {
   --btn-tint-fg: #414c08;
   --btn-ghost-hover-bg: #ececec;
   --btn-icon-hover-bg: #ececec;
-  --btn-black-bg: #0F0F0F;
+  --btn-black-bg: #0f0f0f;
   --btn-black-hover-bg: #282828;
   --input-bg: #ececec;
   --input-hover-bg: #e1e1e1;
@@ -695,7 +712,7 @@ html[data-theme="charcoal"] {
   --app-canvas-bg: #f6f6f6;
   --app-content-bg: #f6f6f6;
   --app-panel-border: #d8d8d8;
-  --app-sidebar-bg: #0F0F0F;
+  --app-sidebar-bg: #0f0f0f;
   --app-nav-hover-bg: #ececec;
   /* Header bar: the lightest step of the neutral ramp (the subtle buttons'
      fill), its own steps under the pointer */
@@ -709,19 +726,19 @@ html[data-theme="charcoal"] {
   /* The open repository tab keeps the flyout's wash (the acid) and takes
      the acid's olive step for ink on the light bar, like the tint counters */
   --app-header-selected-fg: #414c08;
-  --app-rail-tint: #E1FD09;
+  --app-rail-tint: #e1fd09;
   --app-rail-fg: rgb(255 255 255 / 0.72);
   --app-rail-hover-bg: rgb(255 255 255 / 0.14);
   --app-rail-hover-fg: #ffffff;
   --app-rail-selected-bg: rgb(225 253 9 / 0.18);
-  --app-rail-selected-fg: #E1FD09;
+  --app-rail-selected-fg: #e1fd09;
   /* The flyout menu is the rail charcoal too, light gray ink for its rows
      and the acid for its selected row, like the selected tile */
-  --app-flyout-menu-bg: #0F0F0F;
+  --app-flyout-menu-bg: #0f0f0f;
   --app-flyout-menu-fg: #d4d4d4;
   --app-flyout-menu-fg-muted: #a3a3a3;
   --app-flyout-menu-fg-strong: #ffffff;
-  --app-flyout-menu-selected-fg: #E1FD09;
+  --app-flyout-menu-selected-fg: #e1fd09;
   --app-flyout-menu-border: rgb(255 255 255 / 0.14);
   --app-flyout-menu-danger: var(--color-red-400);
   /* Tooltips: the graphite step with a bright edge and a drop shadow —

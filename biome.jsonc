@@ -1,0 +1,43 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  // Every JavaScript and CSS source of the repository; .gitignore covers the
+  // generated ones.
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**/*.js", "**/*.mjs", "**/*.css", "!**/vendor", "!public", "!golang"] },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
+  "javascript": {
+    "formatter": { "quoteStyle": "double", "semicolons": "asNeeded", "trailingCommas": "es5" }
+  },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "suspicious": { "useIterableCallbackReturn": "off" },
+      "complexity": { "useLiteralKeys": "off" },
+      "style": { "useTemplate": "off" }
+    }
+  },
+  "assist": { "enabled": false },
+  "overrides": [
+    {
+      "includes": ["**/*.css"],
+      "linter": {
+        "rules": {
+          // !important beats third-party and inline styles only (§F16)
+          "complexity": { "noImportantStyles": "off" },
+          // Component sheets are ordered by component, not by specificity
+          "style": { "noDescendingSpecificity": "off" },
+          // Fallback pairs: 100vh before 100dvh for browsers without dvh
+          "suspicious": { "noDuplicateProperties": "off" },
+          // The only family named without a generic one is the icon font
+          "a11y": { "useGenericFontNames": "off" }
+        }
+      }
+    },
+    {
+      // Tailwind's manifest: @source has to precede the module imports
+      "includes": ["app/assets/tailwind/application.css"],
+      "linter": { "rules": { "correctness": { "noInvalidPositionAtImportRule": "off" } } }
+    }
+  ]
+}

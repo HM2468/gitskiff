@@ -1,0 +1,5 @@
+# ShellCheck settings for `bin/lint rails` (docs/coding_rules/lint.md).
+
+# SC2016: single quotes around `$` are deliberate here: envsubst takes the list
+# of variables to replace as literal text.
+disable=SC2016

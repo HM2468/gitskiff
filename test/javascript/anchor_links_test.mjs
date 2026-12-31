@@ -5,7 +5,7 @@ let onClick
 const announced = []
 globalThis.document = {
   addEventListener: (_name, listener) => (onClick = listener),
-  dispatchEvent: (event) => announced.push(event.type)
+  dispatchEvent: (event) => announced.push(event.type),
 }
 globalThis.window = { location: { href: "http://host/repo/commit/abc?view=split#diff-a" } }
 await import("../../app/javascript/lib/anchor_links.js")

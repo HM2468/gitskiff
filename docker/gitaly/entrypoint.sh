@@ -32,7 +32,7 @@ envsubst < /opt/gitskiff/gitaly/gitaly.toml.tmpl > /opt/gitskiff/gitaly/gitaly.t
 # Unset: no [backup] section.
 if [ -n "${GITALY_BACKUP_URL:-}" ]; then
   case "$GITALY_BACKUP_URL" in
-    *'"'* | *'\'*) echo "GITALY_BACKUP_URL must not contain quotes or backslashes" >&2; exit 1 ;;
+    *'"'* | *\\*) echo "GITALY_BACKUP_URL must not contain quotes or backslashes" >&2; exit 1 ;;
   esac
   printf '\n[backup]\ngo_cloud_url = "%s"\nlayout = "%s"\n' \
     "$GITALY_BACKUP_URL" "${GITALY_BACKUP_LAYOUT:-pointer}" >> /opt/gitskiff/gitaly/gitaly.toml
@@ -48,7 +48,7 @@ case "$maintenance_hour" in
 esac
 maintenance_zone=${GITSKIFF_CRON_TIME_ZONE:-UTC}
 case "$maintenance_zone" in
-  *'"'* | *'\'*) echo "GITSKIFF_CRON_TIME_ZONE must be an IANA zone name" >&2; exit 1 ;;
+  *'"'* | *\\*) echo "GITSKIFF_CRON_TIME_ZONE must be an IANA zone name" >&2; exit 1 ;;
 esac
 printf '\n[daily_maintenance]\nstart_hour = %s\nstart_minute = 0\ntime_zone = "%s"\nduration = "10m"\nstorages = ["%s"]\n' \
   "$maintenance_hour" "$maintenance_zone" "$GITALY_STORAGE_NAME" >> /opt/gitskiff/gitaly/gitaly.toml
