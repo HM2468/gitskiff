@@ -11,7 +11,7 @@
 %>
 <% content_for :header_sidebar_label, tile[:label], flush: true if active %>
 <div class="gs-flyout-menu-panel" data-flyout-menu-target="panel"
-     data-flyout-menu-scope="<%= tile[:tab] %>"<%= ' hidden' unless active %>>
+     data-flyout-menu-scope="<%= tile[:tab] %>" <%= active ? 'data-flyout-menu-own' : 'hidden' %>>
   <h2 class="gs-flyout-menu-title section-title"><%= tile[:label] %></h2>
   <div class="gs-flyout-menu-scroll">
     <%= yield %>

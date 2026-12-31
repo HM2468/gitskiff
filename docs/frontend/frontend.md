@@ -113,9 +113,12 @@ moves up as far as it takes, and one taller than the shell starts at the top
 and scrolls. The controller writes the top as `--gs-flyout-top` (only the
 flyout rules read it) and places the card again when the menu is resized, the
 shell changes size or the media query turns.
-The pointer coming onto the rail opens it after an 80 ms intent delay; it
-stays while the pointer or the keyboard focus is on the rail or on the menu,
-and folds 250 ms after both have left (Escape folds it at once). It carries
+The pointer coming onto a tile, or below the last one, opens it after an 80 ms
+intent delay; it stays while the pointer is there, on the menu or in the strip
+of tiles up to the menu (the gaps between the tiles included), or the keyboard
+focus is on the rail or the menu, and folds 250 ms after both have left (Escape
+folds it at once). A folding card is never swapped or moved while it fades, and
+its rows have no motion of their own, so no empty card is ever drawn. It carries
 across Turbo visits: a menu that was open under the pointer reopens at once
 on the new page, without the motion. The selected rail tile and the menu's
 selected row draw their highlight on pseudo-elements, so it glides from the
@@ -127,13 +130,10 @@ where the previous page's sat to the tile of the new page
 
 Every tile of the rail has its own menu, and as a flyout the card shows the
 one of the tile the pointer rests on — showing a menu is not navigating,
-clicking the tile still opens its page. Back on the rail's blank ground (the
-gaps between the tiles, below them) the card returns to the page's own menu
-once the pointer has rested there for 250 ms (`REST_DELAY`), so a sweep
-across the tiles never flashes it in the gaps; off the rail it keeps the menu
-it shows, the pointer being on its way to the card. Only the pointer switches
-the menus: the keyboard focus keeps the page's own, so Tab from the rail
-reaches its rows, and a folded menu is back at the page's own. The rail's
+clicking the tile still opens its page. In the gaps between the tiles the card
+keeps the menu it shows; below the last tile it returns to the page's own menu
+once the pointer has rested there for 250 ms (`REST_DELAY`); off the rail it
+keeps the menu it shows, the pointer being on its way to the card. The rail's
 tooltips are dropped there for every tile — the card names the tile it shows
 in its title — so no pill lands on the card's rows. Without a hover (touch)
 or below 768px none of this applies: the menu is the in-flow column again

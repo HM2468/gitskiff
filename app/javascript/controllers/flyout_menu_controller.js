@@ -40,11 +40,13 @@ import { sidebarTransition } from "controllers/sidebar_selection_controller"
 // menu is always visible and this controller only moves the highlight.
 //
 //   - hover intent: the menu opens OPEN_DELAY after the pointer reaches a tile
-//     or the area below the last tile, and folds CLOSE_DELAY after it leaves those areas
-//     and the menu, so a pointer crossing the gap between them, or slipping
-//     out, never drops it. Once open, the menu itself keeps it open; only the
-//     rail opens a folded menu, so a pointer parked where the menu would
-//     appear never summons it;
+//     or the area below the last tile. Once open it stays while the pointer is
+//     there, on the menu, or anywhere in the strip of tiles up to the menu (the
+//     gaps between the tiles included), and folds CLOSE_DELAY after it leaves,
+//     so a pointer slipping out never drops it. Only a tile or the area below
+//     them opens a folded menu, so a pointer parked where the menu would appear
+//     never summons it. A folding card keeps the menu it shows: it is never
+//     swapped or moved while it fades;
 //   - the focus counts as presence: focusing anything in the rail or the menu
 //     opens it, it stays while the focus is inside, and Escape folds it and
 //     returns the focus to the rail's selected item — unless a text field in
@@ -177,9 +179,10 @@ export default class extends Controller {
     const { preview, distance, readyAt } = sidebarTransition(this.rail)
     this.preview = preview
     this.railReadyAt = readyAt
-    // The page's own menu is the panel the server left in the layout; the
-    // card starts out showing it
-    this.activePanel = this.panelTargets.find((panel) => !panel.hidden) || null
+    // The page's own menu is the panel the server marked; the card starts out
+    // showing it. (Not the one without `hidden`: a page restored from Turbo's
+    // cache may have been left showing another tile's.)
+    this.activePanel = this.panelTargets.find((panel) => panel.hasAttribute("data-flyout-menu-own")) || null
     this.shownPanel = null
     this.onFocusIn = (event) => {
       if (!this.holds(event.target)) return
@@ -440,11 +443,22 @@ export default class extends Controller {
     el.style.setProperty("--gs-slide-from", `${from}px`)
   }
 
-  // The menu itself keeps an open flyout reachable across the closing delay.
-  pointerOn(x, y, withMenu) {
+  // Whether the pointer is where the menu opens (a tile, the area below the
+  // last one) or, with holding, where an open menu stays: the card, and the
+  // strip of tiles up to it, gaps included.
+  pointerOn(x, y, holding) {
     return Boolean(
-      this.tileAt(x, y) || (this.activePanel && this.belowLastTile(x, y)) || (withMenu && within(this.menu, x, y))
+      this.tileAt(x, y) ||
+        (this.activePanel && this.belowLastTile(x, y)) ||
+        (holding && (within(this.menu, x, y) || this.besideTiles(x, y)))
     )
+  }
+
+  // From the first tile's top to the last one's bottom, left of the card
+  besideTiles(x, y) {
+    const first = this.tileTargets[0]
+    if (!first || x < 0 || x >= this.menu.getBoundingClientRect().left) return false
+    return y >= first.getBoundingClientRect().top && y < this.tileTargets.at(-1).getBoundingClientRect().bottom
   }
 
   open() {
@@ -464,9 +478,9 @@ export default class extends Controller {
   close() {
     this.clearTimers()
     this.element.classList.remove("gs-flyout-menu-open")
-    // A folded menu shows the page's own menu again, and is no part of the
-    // zone: take the pointer's last place again
-    this.show(this.activePanel)
+    // The card keeps its menu and place while it fades out; the next hover or
+    // focus picks them. A folded menu holds nothing: take the pointer's last
+    // place again
     this.pointerIn = this.pointerOn(pointer.x, pointer.y, false)
   }
 
