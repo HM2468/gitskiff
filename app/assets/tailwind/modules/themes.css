@@ -220,11 +220,14 @@ html[data-theme="charcoal"] .code-theme {
   --syn-inserted-bg: #e6f1e2;
 }
 
-/* A JSON field sits on the theme's form-field fill, not the code ground. The
-   :is() list above weighs as much as its heaviest entry, (0,2,2) for
-   ".prose pre:not(...)", so these selectors need three classes. */
+/* A JSON field sits on the theme's form-field fill, not the code ground; so
+   does the API docs' JSON (Swagger renders it, so it is matched by its
+   language instead of the class). The :is() list above weighs as much as its
+   heaviest entry, (0,2,2) for ".prose pre:not(...)", so the class selector
+   needs three classes. */
 html .json-field.json-field.json-field,
-.json-field[data-controller~="code-editor"] .cm-editor {
+.json-field[data-controller~="code-editor"] .cm-editor,
+.api-docs-swagger pre.microlight:has(> code.language-json) {
   --editor-code-bg: var(--input-bg);
   --editor-code-border: var(--app-panel-border);
   /* The palette's muted gray is below 4.5:1 on the darker fills */
@@ -243,7 +246,7 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) {
 }
 
 html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
-  :is(.code-block, .code-sample, .markdown-diagram, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"]:not(.json-field) .cm-editor) {
+  :is(.code-block, .code-sample, .markdown-diagram, .api-docs-swagger :is(pre.microlight:not(:has(> code.language-json)), .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"]:not(.json-field) .cm-editor) {
   --editor-code-bg: var(--editor-code-dark-bg);
   --editor-code-gutter-bg: #273039;
   --editor-code-border: #566573;
