@@ -309,7 +309,7 @@ export default class extends Controller {
           <span><i class="ri-folder-fill repo-folder-icon"></i></span>
           <a data-action="click->repo-sidebar#navigateToFolder"
              data-path="${this._esc(folder.raw_path)}"
-             class="repo-folder-row-name hover:underline text-xs truncate cursor-pointer">${this._esc(folder.name)}</a>
+             class="repo-folder-row-name hover:underline text-xs min-w-0 break-words cursor-pointer">${this._esc(folder.name)}</a>
           <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
           <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>
         </div>`)
@@ -322,7 +322,7 @@ export default class extends Controller {
              data-path="${this._esc(file.raw_path)}">
           <span class="text-gray-400"><i class="ri-file-text-line"></i></span>
           <a href="${this._esc(this._blobUrl(file))}"
-             class="text-(--color-primary) hover:underline text-xs truncate cursor-pointer">${this._esc(file.name)}</a>
+             class="text-(--color-primary) hover:underline text-xs min-w-0 break-words cursor-pointer">${this._esc(file.name)}</a>
           <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
           <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>
         </div>`)
