@@ -35,13 +35,21 @@
            @user.is_a?(User) && @user.username == namespace_path ? @user : current_user
          end
          tab_label = t("common.namespace_sidebar.#{kind}.#{@sidebar_tab}", default: nil) if @sidebar_tab.present? %>
+      <%# The name links to the namespace; the caret opens the switcher, like
+          the repository name and its caret %>
+      <% namespace_name = subject&.name.presence || namespace_path %>
       <% trigger = capture do %>
-        <button type="button" class="gs-header-control flex min-w-0 max-w-full items-center gap-1.5 rounded-md px-1.5 py-1"
+        <span class="gs-header-path-label flex min-w-0 items-center">
+          <%= link_to header_namespace_path(kind, namespace_path), title: namespace_name,
+                class: 'flex min-w-0 items-center gap-1.5 hover:text-(--app-header-link-hover) hover:underline' do %>
+            <%= render 'layouts/header_namespace_avatar', subject: subject if subject %>
+            <span class="gs-header-identity-name max-w-[min(10rem,22vw)] truncate"><%= namespace_name %></span>
+          <% end %>
+        </span>
+        <button type="button" class="gs-header-control btn-icon btn-icon-sm btn-icon-ghost ml-0.5 shrink-0"
                 data-action="click->dropdown#toggle click->namespace-switcher#load"
                 aria-expanded="false" aria-controls="header-namespace-list"
-                aria-label="<%= t('layouts.header.switch_namespace', name: subject&.name.presence || namespace_path) %>">
-          <%= render 'layouts/header_namespace_avatar', subject: subject if subject %>
-          <span class="gs-header-path-label max-w-[min(10rem,22vw)] truncate" title="<%= subject&.name.presence || namespace_path %>"><%= subject&.name.presence || namespace_path %></span>
+                aria-label="<%= t('layouts.header.switch_namespace', name: namespace_name) %>">
           <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret shrink-0', aria: { hidden: true }) %>
         </button>
         <%# Same width as the recent-navigation menu; the search box stays put
@@ -52,7 +60,7 @@
             the box by hand; it narrows the loaded list in the browser. %>
       <% end %>
       <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
-            wrapper_class: 'gs-header-identity relative min-w-0',
+            wrapper_class: 'gs-header-identity relative flex min-w-0 items-center',
             controllers: 'namespace-switcher',
             portal: true,
             dir: '7:30',
@@ -74,7 +82,8 @@
 
     <% if !_header_repo && content_for?(:header_sidebar_label) %>
       <div class="gs-header-context gs-header-path-label flex min-w-0 items-center gap-2">
-        <%# A page below a menu entry names itself in :header_page_label and
+        <%# Every crumb but the last, the page itself, links to its place.
+            A page below a menu entry names itself in :header_page_label and
             gives the entry's list in :header_detail_path, to link back to it.
             A page one level further down links that one with :header_page_path
             and names itself in :header_subpage_label. %>
@@ -88,11 +97,11 @@
              [content_for(:header_subpage_label), nil]
              ]
            end %>
-        <% _crumbs.each do |label, path| %>
-          <% next if label.blank? %>
+        <% _crumbs = _crumbs.select { |label, _path| label.present? } %>
+        <% _crumbs.each_with_index do |(label, path), index| %>
           <%= remix_icon(:breadcrumb_separator,
                 extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
-          <% if path.present? %>
+          <% if path.present? && index < _crumbs.size - 1 %>
             <%= link_to label, path, class: 'truncate hover:text-(--app-header-link-hover) hover:underline', title: label %>
           <% else %>
             <span class="truncate" title="<%= label %>"><%= label %></span>
@@ -106,7 +115,7 @@
       <div class="gs-header-context gs-header-path-label flex h-(--control-height) min-w-0 items-center gap-2">
         <% _ns = _repo.namespace
            _ns_path = _ns.complete_path.presence || _ns.path
-           _repo_list_path = _ns.kind == 'team' ? team_home_repos_path(_ns_path) : user_home_repos_path(_ns_path)
+           _repo_list_path = header_repo_list_path(_ns.kind, _ns_path)
            _repo_list_label = t("common.namespace_sidebar.#{_ns.kind == 'team' ? 'team' : 'user'}.repos") %>
         <%= remix_icon(:breadcrumb_separator, extra_class: 'shrink-0 text-base leading-none text-(--app-header-fg-faint)', aria: { hidden: true }) %>
         <%= link_to _repo_list_label, _repo_list_path, class: 'max-w-[min(9rem,24vw)] truncate hover:text-(--app-header-link-hover) hover:underline' %>

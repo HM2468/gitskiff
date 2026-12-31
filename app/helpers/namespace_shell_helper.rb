@@ -39,6 +39,21 @@ module NamespaceShellHelper
     end
   end
 
+  # Where the header's crumbs of a namespace and of its repository list lead.
+  # Another user's own pages are private to them (UserHomeNamespace), so both
+  # lead to that user's public profile.
+  def header_namespace_path(kind, namespace_path)
+    return team_home_path(namespace_path) if kind == 'team'
+
+    namespace_path == current_user.username ? user_workspaces_path(namespace_path) : user_profile_path(namespace_path)
+  end
+
+  def header_repo_list_path(kind, namespace_path)
+    return team_home_repos_path(namespace_path) if kind == 'team'
+
+    namespace_path == current_user&.username ? user_home_repos_path(namespace_path) : user_profile_path(namespace_path)
+  end
+
   # Whether a page's tab selects a tile: the tile keyed by it, or the one
   # that groups the tab's list among its tabs
   def namespace_rail_tile_selected?(item, tab)

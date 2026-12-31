@@ -9,7 +9,12 @@
              the others are hidden until the pointer rests on their tile
              (flyout_menu_controller)
 %>
-<% content_for :header_sidebar_label, tile[:label], flush: true if active %>
+<%# The page's tile names the header's first crumb and is where it leads; the
+    menu's rows may name a closer place (the block sets the path again) %>
+<% if active %>
+  <% content_for :header_sidebar_label, tile[:label], flush: true %>
+  <% content_for :header_sidebar_path, tile[:url], flush: true %>
+<% end %>
 <div class="gs-flyout-menu-panel" data-flyout-menu-target="panel"
      data-flyout-menu-scope="<%= tile[:tab] %>" <%= active ? 'data-flyout-menu-own' : 'hidden' %>>
   <h2 class="gs-flyout-menu-title section-title"><%= tile[:label] %></h2>
