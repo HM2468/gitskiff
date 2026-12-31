@@ -7,22 +7,24 @@ same verdict on every machine.
 
 ```bash
 bin/lint              # check everything
-bin/lint rails        # everything but Go: ruby erb js+css shell i18n schema
+bin/lint rails        # the application: ruby erb js+css i18n schema
 bin/lint go           # the Go modules
+bin/lint shell        # shell scripts and Dockerfiles
 bin/lint --fix        # rewrite what the tools can, report the rest (also with a target)
 ```
 
 Run `bin/lint --fix` before committing and leave it green. Read the diff it produced: ERB and Ruby
 autocorrection can change behavior (see [ERB](#erb)).
 
-`rails` and `go` are the only targets. A failure names the check that failed:
+`rails`, `go` and `shell` are the only targets. A failure names the check that failed:
 
 | Check | Tool | Configuration | Version pinned by |
 |---|---|---|---|
 | `ruby` | RuboCop (`rubocop-rails-omakase`) | `.rubocop.yml` | `Gemfile.lock` |
 | `erb` | `erb_lint` | `.erb_lint.yml` | `Gemfile.lock` |
 | `js+css` | Biome, lint and format | `biome.jsonc` | `bin/biome` (version and SHA-256) |
-| `shell` | ShellCheck | `.shellcheckrc` | `bin/shellcheck` (version and SHA-256) |
+| `shellcheck` | ShellCheck | `.shellcheckrc` | `bin/shellcheck` (version and SHA-256) |
+| `hadolint` | hadolint | `.hadolint.yaml` | `bin/hadolint` (version and SHA-256) |
 | `i18n` | `i18n-tasks health` | `config/i18n-tasks.yml` | `Gemfile.lock` |
 | `schema` | checks in `bin/lint` | — | — |
 | `go` | `golangci-lint`, formatters included (`golang/lint.sh`) | `golang/.golangci.yml`, or the module's own | `bin/golangci-lint` (version and SHA-256) |
@@ -52,13 +54,14 @@ Biome, over every `.js` / `.mjs` / `.css` file outside `vendor/`, `public/`, `go
 downloads the pinned binary into `.cache/biome/` on first use. Errors fail the check; warnings are
 printed only.
 
-## Shell
+## Shell and Dockerfiles
 
-ShellCheck over every `.sh` file and every script with a `sh` / `bash` shebang, `vendor/` and
-`testdata/` fixtures excepted. `bin/shellcheck` downloads the pinned binary into `.cache/shellcheck/`
-on first use. It has no `--fix`.
+`bin/lint shell`: ShellCheck over every `.sh` file and every script with a `sh` / `bash` shebang, and
+hadolint over every `Dockerfile*`, `vendor/` and `testdata/` fixtures excepted. Both wrappers
+download the pinned binary into `.cache/` on first use. Neither has a `--fix`.
 
-Dockerfiles, the Jenkins Groovy files and the one Python script are not linted.
+The Groovy files (`Jenkinsfile`, the Jenkins shared library) and the one Python script are not
+linted.
 
 ## Locales
 

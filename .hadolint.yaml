@@ -1,0 +1,8 @@
+# hadolint settings for `bin/lint shell` (docs/coding_rules/lint.md).
+ignored:
+  # Base images are passed as ARGs or built here (gitskiff/go-base)
+  - DL3006
+  # Debian packages follow the base image's release; pins would rot
+  - DL3008
+  # USER names the accounts the images themselves create
+  - DL3066

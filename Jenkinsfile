@@ -76,7 +76,7 @@ pipeline {
     }
 
     stage('lint') {
-      steps { script { check('lint') { sh 'bin/lint rails' } } }
+      steps { script { check('lint') { sh 'bin/lint rails shell' } } }
     }
 
     stage('i18n') {

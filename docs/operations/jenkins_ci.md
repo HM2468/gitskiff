@@ -453,7 +453,7 @@ Defined by the root `Jenkinsfile`; parameters come from the seeded job:
 | Stage | Command | Sidecars |
 | --- | --- | --- |
 | `prepare` | pull `CI_IMAGE`, `bundle install` | — |
-| `lint` | `bin/lint rails` | — |
+| `lint` | `bin/lint rails shell` | — |
 | `i18n` | `bundle exec i18n-tasks health` | — |
 | `api-docs` | `bin/rails api:docs:check` | — |
 | `go-test` | `bin/lint go`, then `make test` in `golang/git-gate` and `golang/git-lfs` | — |

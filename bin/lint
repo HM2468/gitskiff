@@ -3,8 +3,9 @@
 # (docs/coding_rules/lint.md).
 #
 #   bin/lint                 check everything
-#   bin/lint rails           everything but Go: ruby, erb, js+css, shell, i18n, schema
+#   bin/lint rails           the application: ruby, erb, js+css, i18n, schema
 #   bin/lint go              the Go modules under golang/
+#   bin/lint shell           shell scripts and Dockerfiles
 #   bin/lint --fix [...]     rewrite files where a tool can, then report the rest
 Dir.chdir(File.expand_path('..', __dir__))
 
@@ -25,21 +26,31 @@ def schema_check
   errors.empty?
 end
 
-# Tracked and not yet committed scripts, by extension or shell shebang. Test
-# fixtures (testdata/, taken over from upstream) and vendor/ are not ours.
-def shell_scripts
+# Tracked and not yet committed files. Test fixtures (testdata/, taken over
+# from upstream) and vendor/ are not ours.
+def source_files
   files = IO.popen(%w[git ls-files --cached --others --exclude-standard -z], &:read).split("\0")
-  files.reject { _1.start_with?('vendor/') || _1.include?('/testdata/') }.select do |file|
-    File.file?(file) && (file.end_with?('.sh') || File.open(file, 'rb') { _1.gets(64) }.to_s.match?(%r{\A#!.*[/ ](ba|da)?sh\b}))
+  files.select { File.file?(_1) && !_1.start_with?('vendor/') && !_1.include?('/testdata/') }
+end
+
+# By extension or shell shebang
+def shell_scripts
+  source_files.select do |file|
+    file.end_with?('.sh') || File.open(file, 'rb') { _1.gets(64) }.to_s.match?(%r{\A#!.*[/ ](ba|da)?sh\b})
   end
+end
+
+def dockerfiles
+  source_files.select { File.basename(_1).start_with?('Dockerfile') && !_1.end_with?('.dockerignore') }
 end
 
 CHECKS = {
   'ruby' => -> { run('bundle', 'exec', 'rubocop', *('-a' if fix)) },
   'erb' => -> { run('bundle', 'exec', 'erb_lint', '--lint-all', *('-a' if fix)) },
   'js+css' => -> { run('bin/biome', 'check', *('--write' if fix)) },
-  # ShellCheck only reports: --fix changes nothing here
-  'shell' => -> { run('bin/shellcheck', *shell_scripts) },
+  # ShellCheck and hadolint only report: --fix changes nothing here
+  'shellcheck' => -> { run('bin/shellcheck', *shell_scripts) },
+  'hadolint' => -> { run('bin/hadolint', *dockerfiles) },
   'i18n' => lambda {
     normalized = !fix || run('bundle', 'exec', 'i18n-tasks', 'normalize')
     run('bundle', 'exec', 'i18n-tasks', 'health') && normalized
@@ -48,7 +59,11 @@ CHECKS = {
   'go' => -> { run('golang/lint.sh', *('--fix' if fix)) }
 }.freeze
 
-TARGETS = { 'rails' => CHECKS.keys - ['go'], 'go' => ['go'] }.freeze
+TARGETS = {
+  'rails' => %w[ruby erb js+css i18n schema],
+  'go' => %w[go],
+  'shell' => %w[shellcheck hadolint]
+}.freeze
 
 unknown = ARGV - TARGETS.keys
 abort "bin/lint: unknown target #{unknown.join(', ')} (#{TARGETS.keys.join(' ')})" if unknown.any?

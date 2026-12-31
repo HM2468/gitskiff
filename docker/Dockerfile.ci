@@ -77,7 +77,7 @@ RUN set -eux; \
   useradd -u 1000 -g 1000 -d /home/jenkins -s /bin/bash -c "Jenkins CI user" -m jenkins; \
   git config --system --add safe.directory '*'; \
   git lfs install --system; \
-  gem install foreman --no-document; \
+  gem install foreman:0.90.0 --no-document; \
   mkdir -p /cache/bundle /cache/go-build /cache/go-mod; \
   chown -R jenkins:jenkins /cache
 
@@ -87,6 +87,5 @@ WORKDIR /home/jenkins
 # Warm gem cache from the current lockfile; pipelines still run
 # `bundle install`, which then only fetches what changed since this build
 COPY --chown=jenkins:jenkins Gemfile Gemfile.lock /tmp/gems/
-RUN cd /tmp/gems && \
-    bundle install && \
+RUN BUNDLE_GEMFILE=/tmp/gems/Gemfile bundle install && \
     rm -rf "${BUNDLE_PATH}"/ruby/*/cache /tmp/gems

@@ -44,6 +44,8 @@ RUN bundle install && \
 # the pruning removed anything still needed.
 FROM gembuilder AS gems
 ENV BUNDLE_WITHOUT="development test assets"
+# The pipe's status is the loop's on purpose: find only lists what to prune
+# hadolint ignore=DL4006
 RUN bundle clean --force && \
     abi=$(ruby -e 'print RUBY_VERSION[/\A\d+\.\d+/]') && \
     find "${BUNDLE_PATH}"/ruby/*/gems -type f -name '*.so' | while read -r so; do \

@@ -1,0 +1,34 @@
+#!/usr/bin/env ruby
+# Runs the pinned hadolint binary. It is downloaded once into .cache/hadolint and
+# verified against the checksum below, so every machine reports the same
+# findings. To upgrade, change VERSION and all checksums together (asset digests
+# of the GitHub release).
+require 'digest'
+require 'fileutils'
+require 'rbconfig'
+
+VERSION = '2.20.0'
+CHECKSUMS = {
+  'macos-arm64' => '161c7c6509f0e8bced9666ad24ce5974a82a70c2a3ccebe4f391d0a6daffa1ed',
+  'macos-x86_64' => 'fc0dc8f97ecbc04fae99eee7f73139b0b5f1a1534c98f22f2048afda62633e9b',
+  'linux-arm64' => '9c0791d5c7321fcfdf12ff0371bbda9ae21af41e64abd2b9fda2a2cc43b421f6',
+  'linux-x86_64' => 'dd80566ef40c34262073b2a01cef83e1d7c7aabafcc389723cc8e2d8a1688c3a'
+}.freeze
+
+os = RbConfig::CONFIG['host_os'].include?('darwin') ? 'macos' : 'linux'
+arch = RbConfig::CONFIG['host_cpu'].match?(/arm64|aarch64/) ? 'arm64' : 'x86_64'
+platform = "#{os}-#{arch}"
+binary = File.join(File.expand_path('..', __dir__), '.cache/hadolint', "hadolint-#{VERSION}-#{platform}")
+
+unless File.executable?(binary)
+  FileUtils.mkdir_p(File.dirname(binary))
+  partial = "#{binary}.part"
+  url = "https://github.com/hadolint/hadolint/releases/download/v#{VERSION}/hadolint-#{platform}"
+  system('curl', '-fsSL', '-o', partial, url) or abort("bin/hadolint: download failed: #{url}")
+  abort("bin/hadolint: checksum mismatch for #{url}") unless Digest::SHA256.file(partial).hexdigest == CHECKSUMS.fetch(platform)
+
+  File.chmod(0o755, partial)
+  File.rename(partial, binary)
+end
+
+exec(binary, *ARGV)
