@@ -200,7 +200,7 @@ html[data-theme="charcoal"] .code-theme {
   .code-block,
   .code-sample,
   .markdown-diagram,
-  .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers),
+  .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-block),
   .prose .markdown-code-block,
   .prose pre:not(.markdown-code-block > pre),
   [data-controller~="code-editor"] .cm-editor
@@ -236,7 +236,7 @@ html[data-theme="charcoal"] .code-theme {
   .json-field,
   .code-block,
   .code-sample,
-  .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers),
+  .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-block),
   .prose .markdown-code-block,
   .prose pre:not(.markdown-code-block > pre),
   .json-field[data-controller~="code-editor"] .cm-editor
