@@ -6,15 +6,18 @@ same verdict on every machine.
 ## One entry point
 
 ```bash
-bin/lint              # check everything; CI runs the same script
-bin/lint --fix        # rewrite what the tools can, report the rest
-bin/lint ruby erb     # only these groups: ruby erb js i18n schema go
+bin/lint              # check everything
+bin/lint rails        # everything but Go: ruby erb js i18n schema
+bin/lint go           # the Go modules
+bin/lint --fix        # rewrite what the tools can, report the rest (also with a target)
 ```
 
 Run `bin/lint --fix` before committing and leave it green. Read the diff it produced: ERB and Ruby
 autocorrection can change behavior (see [ERB](#erb)).
 
-| Group | Tool | Configuration | Version pinned by |
+`rails` and `go` are the only targets. A failure names the check that failed:
+
+| Check | Tool | Configuration | Version pinned by |
 |---|---|---|---|
 | `ruby` | RuboCop (`rubocop-rails-omakase`) | `.rubocop.yml` | `Gemfile.lock` |
 | `erb` | `erb_lint` | `.erb_lint.yml` | `Gemfile.lock` |
@@ -48,7 +51,7 @@ binary into `.cache/biome/` on first use. Errors fail the check; warnings are pr
 
 ## Locales
 
-`bin/lint --fix i18n` normalizes (key order, one file per key family), then reports missing, unused
+`bin/lint --fix rails` normalizes (key order, one file per key family), then reports missing, unused
 and inconsistent keys. Never reorder or reflow a locale file by hand or with an editor formatter.
 Key rules are in [general.md §G9](general.md#g9-user-facing-text--i18n-required).
 

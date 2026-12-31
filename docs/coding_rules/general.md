@@ -109,7 +109,7 @@ No hardcoded user-facing strings. Always use `t('key')` / `I18n.t('key')`. Add k
 After any change to locale files under `config/locales/`, always run:
 
 ```bash
-bin/lint --fix i18n
+bin/lint --fix rails
 ```
 
 It normalizes the files and reports keys missing in either locale or no longer referenced ([lint.md](lint.md)).

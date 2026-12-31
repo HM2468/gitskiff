@@ -3,8 +3,9 @@
 # (docs/coding_rules/lint.md).
 #
 #   bin/lint                 check everything
-#   bin/lint --fix           rewrite files where a tool can, then report the rest
-#   bin/lint ruby js         only the named groups: ruby erb js i18n schema go
+#   bin/lint rails           everything but Go: ruby, erb, js, i18n, schema
+#   bin/lint go              the Go modules under golang/
+#   bin/lint --fix [...]     rewrite files where a tool can, then report the rest
 Dir.chdir(File.expand_path('..', __dir__))
 
 fix = !ARGV.delete('--fix').nil?
@@ -24,7 +25,7 @@ def schema_check
   errors.empty?
 end
 
-GROUPS = {
+CHECKS = {
   'ruby' => -> { run('bundle', 'exec', 'rubocop', *('-a' if fix)) },
   'erb' => -> { run('bundle', 'exec', 'erb_lint', '--lint-all', *('-a' if fix)) },
   'js' => -> { run('bin/biome', 'check', *('--write' if fix)) },
@@ -36,12 +37,14 @@ GROUPS = {
   'go' => -> { run('golang/lint.sh', *('--fix' if fix)) }
 }.freeze
 
-unknown = ARGV - GROUPS.keys
-abort "bin/lint: unknown group #{unknown.join(', ')} (#{GROUPS.keys.join(' ')})" if unknown.any?
+TARGETS = { 'rails' => CHECKS.keys - ['go'], 'go' => ['go'] }.freeze
 
-failed = (ARGV.empty? ? GROUPS.keys : ARGV).reject do |name|
+unknown = ARGV - TARGETS.keys
+abort "bin/lint: unknown target #{unknown.join(', ')} (#{TARGETS.keys.join(' ')})" if unknown.any?
+
+failed = (ARGV.empty? ? TARGETS.keys : ARGV).flat_map { TARGETS.fetch(_1) }.reject do |name|
   puts "\n==> #{name}"
-  GROUPS.fetch(name).call
+  CHECKS.fetch(name).call
 end
 abort "\nlint FAILED: #{failed.join(' ')}" if failed.any?
 
