@@ -274,9 +274,14 @@
 }
 .api-docs-swagger .swagger-ui .opblock.is-open .opblock-summary {
   background-color: var(--app-tab-selected-bg);
+  /* The operation draws the top line itself; this colors Swagger's bottom one */
+  border-bottom-color: var(--app-list-divider);
 }
+/* Swagger styles the control with `all: inherit`, which copies the summary's
+   background, lines and focus bar onto the button inside it */
 .api-docs-swagger .swagger-ui .opblock .opblock-summary-control {
   background: transparent;
+  box-shadow: none;
 }
 .api-docs-swagger .swagger-ui .opblock .opblock-summary-control:focus {
   outline: none;
@@ -289,7 +294,6 @@
 .api-docs-swagger .swagger-ui .model-box {
   background-color: var(--app-header-bg);
 }
-.api-docs-swagger .swagger-ui .opblock.is-open .opblock-summary,
 .api-docs-swagger .swagger-ui .opblock .opblock-section-header {
   @apply list-divider shadow-none;
 }
