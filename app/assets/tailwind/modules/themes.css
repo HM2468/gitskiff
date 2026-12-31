@@ -349,7 +349,6 @@ html[data-theme="navy"] {
   /* Accent buttons take the rail navy; neutral hovers the cool chrome tint */
   --btn-accent-bg: #0f2744;
   --btn-accent-hover-bg: #1d3b5f;
-  --btn-secondary-hover-bg: #f4f7fb;
   --btn-outline-hover-bg: #f4f7fb;
   --btn-subtle-bg: #eef2f7;
   --btn-subtle-hover-bg: #e1e8f0;
@@ -436,7 +435,6 @@ html[data-theme="airy"] {
   --kb-folder-icon: var(--color-amber-600);
   --kb-folder-name: var(--color-primary);
   /* Accent stays the primary blue; neutral surfaces take the airy tint */
-  --btn-secondary-hover-bg: #f5f8fd;
   --btn-outline-hover-bg: #f5f8fd;
   --btn-outline-border: #8e9cb3;
   --btn-subtle-bg: #e8effa;
@@ -495,7 +493,6 @@ html[data-theme="sage"] {
   --btn-accent-hover-bg: #153322;
   --btn-black-bg: #1B412D;
   --btn-black-hover-bg: #153322;
-  --btn-secondary-hover-bg: #f1f6f2;
   --btn-outline-hover-bg: #f1f6f2;
   --btn-subtle-bg: #e6eee8;
   --btn-subtle-hover-bg: #d8e4dc;
@@ -553,7 +550,6 @@ html[data-theme="paper"] {
   --btn-accent-hover-bg: #3b2a24;
   --btn-black-bg: #190300;
   --btn-black-hover-bg: #3b2a24;
-  --btn-secondary-hover-bg: #fbf3ed;
   --btn-outline-hover-bg: #fbf3ed;
   --btn-subtle-bg: #f3e9e2;
   --btn-subtle-hover-bg: #eadcd2;
@@ -613,9 +609,6 @@ html[data-theme="forest"] {
   --btn-accent-bg: #58B04B;
   --btn-accent-hover-bg: #6cc25e;
   --btn-accent-fg: #062320;
-  --btn-secondary-border: #2f7d3b;
-  --btn-secondary-fg: #2f7d3b;
-  --btn-secondary-hover-bg: #f3f7f5;
   --btn-outline-hover-bg: #f3f7f5;
   --btn-subtle-bg: #e6eee9;
   --btn-subtle-hover-bg: #d8e4de;
@@ -685,9 +678,6 @@ html[data-theme="charcoal"] {
      hover the graphite step (#282828) under the same tint */
   --btn-accent-bg: color-mix(in srgb, #E1FD09 12%, #0F0F0F);
   --btn-accent-hover-bg: color-mix(in srgb, #E1FD09 12%, #282828);
-  --btn-secondary-border: #414c08;
-  --btn-secondary-fg: #414c08;
-  --btn-secondary-hover-bg: #f4f4f4;
   --btn-outline-hover-bg: #f4f4f4;
   --btn-subtle-bg: #ececec;
   --btn-subtle-hover-bg: #e0e0e0;

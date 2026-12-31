@@ -37,7 +37,7 @@ Every button in the app — `<button>`, `button_to`, `f.submit`, `button_tag`, a
   | Variant | Use for |
   |---------|---------|
   | `btn-primary` | the one main action of a view or dialog (at most one per screen region) |
-  | `btn-secondary` | accent outline: cancel, the alternative next to a primary |
+  | `btn-secondary` | cancel, the alternative next to a primary; looks like `btn-glass` (same surface and `--btn-glass-*` colors, no modifiers) |
   | `btn-outline` | neutral bordered: toolbar actions, "Add file", unselected filter tabs |
   | `btn-subtle` | neutral filled: inline "Add …" rows in forms |
   | `btn-tint` | accent tint: inline counters that link to a view ("3 commits") |

@@ -31,7 +31,7 @@
       disabled, which keeps a disabled button visibly inert. Pick a
       variant; never add color utilities to a .btn / .btn-icon in markup.
         primary        the one main action of a view (filled accent)
-        secondary      accent outline (cancel, alternative actions)
+        secondary      the glass surface (cancel, alternative actions)
         outline        neutral bordered (toolbar, "Add file", filter tabs)
         subtle         neutral filled ("Add field" rows)
         tint           accent tint (inline counters linking to a view)
@@ -41,12 +41,6 @@
                        -selected / -danger / -accent modifiers)
         danger / danger-outline   destructive actions */
   .btn-primary { @apply button-primary; }
-  .btn-secondary {
-    background-color: var(--btn-secondary-bg);
-    border-color: var(--btn-secondary-border);
-    color: var(--btn-secondary-fg);
-  }
-  .btn-secondary:hover:not(:disabled) { background-color: var(--btn-secondary-hover-bg); }
   .btn-outline {
     background-color: var(--btn-outline-bg);
     border-color: var(--btn-outline-border);
@@ -68,7 +62,7 @@
   .btn-danger   { background-color: var(--color-danger); color: var(--btn-danger-fg); }
   .btn-danger:hover:not(:disabled) { background-color: var(--color-danger-hover); }
   .btn-danger-outline {
-    background-color: var(--btn-secondary-bg);
+    background-color: var(--btn-danger-outline-bg);
     color: var(--color-danger);
     border-color: currentColor;
   }
@@ -81,11 +75,12 @@
       --btn-glass-* tokens, aliases of the header's, so the chips follow
       every theme like the bar. Modifiers: btn-glass-selected (the active
       chip), btn-glass-danger (destructive: danger ink, danger hover wash),
-      btn-glass-accent (the selected ink on the idle glass). */
-  .btn-glass { color: var(--btn-glass-fg); }
+      btn-glass-accent (the selected ink on the idle glass).
+      btn-secondary is the same button without the modifiers. */
+  .btn-glass, .btn-secondary { color: var(--btn-glass-fg); }
   /*  Hover drops the glass's lit top edge: on the darker wash the white
       line reads as a gap above the highlight */
-  .btn-glass:hover:not(:disabled) {
+  :is(.btn-glass, .btn-secondary):hover:not(:disabled) {
     --glass-top-edge: transparent;
     background-color: var(--btn-glass-hover-bg);
   }

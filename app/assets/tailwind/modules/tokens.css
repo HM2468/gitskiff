@@ -112,14 +112,7 @@
   --btn-accent-bg: var(--color-primary);
   --btn-accent-hover-bg: var(--color-primary-hover);
   --btn-accent-fg: #ffffff;
-  /* The accent as an outline and ink on light ground (btn-secondary): the
-     accent itself while it is dark enough to be text; forest's light accent
-     swaps it for its dark ink step, and charcoal — whose accent is the
-     sidebar's charcoal — keeps the acid's olive step */
-  --btn-secondary-border: var(--btn-accent-bg);
-  --btn-secondary-fg: var(--btn-accent-bg);
-  --btn-secondary-bg: #ffffff;
-  --btn-secondary-hover-bg: var(--color-gray-50);
+  --btn-danger-outline-bg: #ffffff;
   --btn-outline-bg: #ffffff;
   --btn-outline-hover-bg: var(--color-gray-50);
   --btn-outline-border: var(--color-gray-400);
