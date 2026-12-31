@@ -1328,8 +1328,8 @@ en:
       notifications: Notifications
       personal_workspace: Personal workspace
       profile: Profile
-      recent_navigation:
-        label: Recent repositories and teams
+      quick_navigation_menu:
+        label: Quick navigation menu
         repositories:
           empty: No recently visited repositories.
           title: Recent repositories

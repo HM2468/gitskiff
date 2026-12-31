@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# The recent-navigation menu of the header: the repositories and teams the
-# user visited last, at most LIMIT of each, kept in Redis alone. The header
-# records a visit (navigation-visit controller → RecentNavigationController
+# The data of the header's quick navigation menu: the repositories and teams
+# the user visited last, at most LIMIT of each, kept in Redis alone. The header
+# records a visit (navigation-visit controller → QuickNavigationMenuController
 # #create): the record is loaded, checked for access and written together
 # with what the menu shows for it — label, link and avatar — as a member of
 # a sorted set by visiting time and as a field of a hash next to it. The

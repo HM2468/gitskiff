@@ -1218,8 +1218,8 @@ zh-CN:
       notifications: 通知
       personal_workspace: 个人工作空间
       profile: 个人主页
-      recent_navigation:
-        label: 最近访问的仓库和团队
+      quick_navigation_menu:
+        label: 快捷导航菜单
         repositories:
           empty: 暂无最近访问的仓库。
           title: 最近访问的仓库

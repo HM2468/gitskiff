@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class RecentNavigationController < ApplicationController
+class QuickNavigationMenuController < ApplicationController
   def show
     no_store
     @repos, @teams = RecentNavigation.new(current_user).entries

@@ -1,14 +1,14 @@
 <% trigger = capture do %>
   <button type="button" class="gs-header-control btn-icon btn-icon-md btn-icon-ghost"
-          data-action="click->dropdown#toggle" aria-expanded="false" aria-controls="header_recent_navigation"
-          aria-label="<%= t('layouts.header.recent_navigation.label') %>">
+          data-action="click->dropdown#toggle" aria-expanded="false" aria-controls="header_quick_navigation_menu"
+          aria-label="<%= t('layouts.header.quick_navigation_menu.label') %>">
     <%= remix_icon(:menu, extra_class: 'text-lg leading-none', aria: { hidden: true }) %>
   </button>
 <% end %>
 <%= render layout: 'shared/dropdown', locals: { trigger: trigger,
       wrapper_class: 'gs-header-menu relative',
       menu_class: 'left-0 top-full w-80 max-w-[calc(100vw-3rem)] max-h-[70dvh] overflow-y-auto' } do %>
-  <%= turbo_frame_tag 'header_recent_navigation', src: recent_navigation_path, loading: :lazy, target: '_top' do %>
+  <%= turbo_frame_tag 'header_quick_navigation_menu', src: quick_navigation_menu_path, loading: :lazy, target: '_top' do %>
     <p class="px-3 py-2 text-sm text-gray-500"><%= t('layouts.header.loading') %></p>
   <% end %>
 <% end %>

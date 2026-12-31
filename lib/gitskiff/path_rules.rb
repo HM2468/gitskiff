@@ -8,7 +8,7 @@ module Gitskiff
     RESERVED_NAMESPACE_PATHS = %w[
       - admin api api_docs auth cancel dashboard edit error healthz images keys
       locale login logout manual namespaces oauth password preview profile repos
-      signup teams uploads verification
+      quick_navigation_menu signup teams uploads verification
     ].freeze
 
     # Sub-paths under /:namespace/:repo_path/
