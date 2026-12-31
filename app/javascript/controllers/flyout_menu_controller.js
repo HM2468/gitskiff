@@ -195,6 +195,15 @@ export default class extends Controller {
     this.element.addEventListener("focusin", this.onFocusIn)
     this.element.addEventListener("focusout", this.onFocusOut)
     this.element.addEventListener("keydown", this.onKey)
+    // A page refresh morphed in place (a broadcast, e.g. the inbox's) keeps
+    // this controller, so it must keep what the controller wrote too: the open
+    // class, which panel is hidden and the card's position. Morphed back to
+    // the server's markup, an open menu folds under a resting pointer and
+    // stays folded until the pointer leaves
+    this.onMorph = (event) => {
+      if (this.owns(event.target, event.detail.attributeName)) event.preventDefault()
+    }
+    this.element.addEventListener("turbo:before-morph-attribute", this.onMorph)
     menus.add(this)
 
     // The pointer is wherever its last event left it: on the rail, the menu is
@@ -235,10 +244,17 @@ export default class extends Controller {
     this.element.removeEventListener("focusin", this.onFocusIn)
     this.element.removeEventListener("focusout", this.onFocusOut)
     this.element.removeEventListener("keydown", this.onKey)
+    this.element.removeEventListener("turbo:before-morph-attribute", this.onMorph)
   }
 
   get isOpen() {
     return this.element.classList.contains("gs-flyout-menu-open")
+  }
+
+  owns(element, attribute) {
+    if (attribute === "class") return element === this.element
+    if (attribute === "hidden") return this.panelTargets.includes(element)
+    return attribute === "style" && element === this.menu
   }
 
   // Every pointer event of the page lands here. The pointer coming onto the
