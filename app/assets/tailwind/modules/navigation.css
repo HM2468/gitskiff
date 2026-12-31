@@ -11,16 +11,19 @@
     background-color: var(--app-tab-selected-bg);
   }
 
-  /* Compact vertical tabs used by namespace flyout menus. The containing border
-     and row dividers make the links read as one navigation control rather
-     than a loose list, while the active inset keeps selection easy to scan. */
+  /* Vertical tabs of the flyout menus and of the insights side panel. The
+     flyout menu retints and divides them (modules/shell.css). */
   .flyout-menu-tabs {
-    @apply overflow-hidden rounded-lg border border-gray-200 bg-white divide-y divide-gray-100;
+    @apply flex flex-col gap-1;
   }
   .flyout-menu-tab {
-    @apply relative flex min-h-11 items-center gap-3 px-3.5 py-2.5
+    @apply relative flex min-h-11 items-center gap-3 px-3.5 py-2.5 rounded-md
            font-sans text-sm font-medium leading-5 tracking-tight text-gray-600
-           transition-colors duration-150 hover:bg-gray-50 hover:text-gray-900;
+           transition-colors duration-150;
+  }
+  .flyout-menu-tab:not(.selected-tab):hover {
+    background-color: var(--app-nav-hover-bg);
+    color: var(--app-nav-hover-fg);
   }
 
   /* Selected state for flyout-menu / sidebar tabs: highlighted row plus a
@@ -41,7 +44,7 @@
     top: 20%;
     right: 0;
     bottom: 20%;
-    width: 0.25rem;
+    width: 3px;
     border-radius: 9999px;
     background-color: currentColor;
   }

@@ -81,7 +81,8 @@
     opacity: 1;
   }
 
-  /* CodeMirror editor validation error state */
+  /* CodeMirror editor validation error state. !important: CodeMirror injects
+     its theme unlayered, which beats this layer. */
   .cm-error.cm-editor {
     border-color: #ef4444 !important;
     box-shadow: 0 0 0 3px #fee2e2 !important;

@@ -147,7 +147,7 @@ in navy, forest and charcoal — and its inks come from the `--app-flyout-menu-*
 tokens (`tokens.css`, overridden per theme in `themes.css`): text ≥ 4.5:1 on
 the card, on the hover wash and on the selected tile in every theme. The
 selected row is a frosted-glass tile like the rail's own tiles (the rail's
-selected wash, a lit top edge, a hairline frame) with the open tab's color
+selected wash and a hairline frame) with the open tab's color
 bar on the tile's right edge, in the selected ink; a hover lays the rail's
 hover wash over the row. Icons and counts are a muted step and follow the
 row's ink once it is hovered or selected; a row with something to act on
@@ -191,8 +191,8 @@ Lists that were told apart by a caption sit a gap apart
 overview's status and role rows, the repository settings groups), and the
 caption's wording stays with the list as its navigation's accessible name
 (`aria_label:` of the partial). The side panels of the repository pages
-(settings, insights) are not the flyout menu: they keep their white look
-(`--app-side-panel-bg`) and their own markup.
+(settings, insights) are not the flyout menu: they are glass cards with their
+own markup.
 
 ### View directories
 

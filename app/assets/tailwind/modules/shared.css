@@ -188,12 +188,13 @@
   }
 
   /*  Tabs */
+  .tab-inactive     { @apply text-gray-500 border-transparent; }
+  /* After .tab-inactive: a tab may carry both (discussions/_panel) */
   .tab-active {
     font-weight: 600;
-    color: var(--app-tab-selected-fg) !important;
-    border-color: currentColor !important;
+    color: var(--app-tab-selected-fg);
+    border-color: currentColor;
   }
-  .tab-inactive     { @apply text-gray-500 border-transparent; }
 
   /*  Pagination */
   .pagination-bar {

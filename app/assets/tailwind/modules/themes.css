@@ -370,7 +370,6 @@ html[data-theme="navy"] {
   --app-canvas-bg: #f4f7fb;
   --app-content-bg: #f4f7fb;
   --app-sidebar-bg: #0f2744;
-  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #eef2f7;
   /* Header bar: the lightest step of the navy tint (the tint buttons' fill)
      with the steps of its ramp under the pointer; the dark inks stay, a
@@ -457,7 +456,6 @@ html[data-theme="airy"] {
   --app-content-bg: #f5f8fd;
   --app-panel-border: #d8e1ee;
   --app-sidebar-bg: #e9effa;
-  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #edf2fa;
   /* Header bar: the airy rail tone itself — airy is light enough that the
      steps of its own ramp still read under the pointer */
@@ -513,7 +511,6 @@ html[data-theme="sage"] {
   --app-content-bg: #eef4f0;
   --app-panel-border: #ccdacf;
   --app-sidebar-bg: #dde7df;
-  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #e2ebe5;
   /* Header bar: the lightest step of the mist tint (the subtle buttons'
      fill), one step lighter than the rail tone so the hover and control
@@ -572,7 +569,6 @@ html[data-theme="paper"] {
   --app-content-bg: #fbf2ea;
   --app-panel-border: #e8ddd5;
   --app-sidebar-bg: #fff8f2;
-  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #f3e9e2;
   /* Header bar: the lightest step of the warm ramp (the subtle buttons'
      fill), its own steps under the pointer */
@@ -637,7 +633,6 @@ html[data-theme="forest"] {
   --app-content-bg: #f4f8f6;
   --app-panel-border: #d6e0db;
   --app-sidebar-bg: #062320;
-  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #e8efeb;
   /* Header bar: the lightest step of the green's ramp (the subtle buttons'
      fill), its own steps under the pointer */
@@ -710,7 +705,6 @@ html[data-theme="charcoal"] {
   --app-content-bg: #f6f6f6;
   --app-panel-border: #d8d8d8;
   --app-sidebar-bg: #0F0F0F;
-  --app-side-panel-bg: #ffffff;
   --app-nav-hover-bg: #ececec;
   /* Header bar: the lightest step of the neutral ramp (the subtle buttons'
      fill), its own steps under the pointer */

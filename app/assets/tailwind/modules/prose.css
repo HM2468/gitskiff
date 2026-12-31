@@ -167,7 +167,8 @@
 .markdown-diagram-viewport { position: relative; width: 100%; height: 320px; overflow: hidden; background: var(--markdown-code-background, var(--editor-code-bg)); border: 1px solid var(--editor-code-border); border-radius: 6px; cursor: grab; touch-action: none; user-select: none; }
 .markdown-diagram-viewport.is-panning { cursor: grabbing; }
 .markdown-diagram-viewport:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-/* Use the viewport color across the canvas, including inside the SVG. */
+/* Use the viewport color across the canvas, including inside the SVG.
+   !important: Mermaid writes the SVG's background inline. */
 .markdown-diagram-viewport > svg { background: transparent !important; display: block; width: 100%; max-width: 100%; height: 100%; font-family: inherit; }
 .prose .markdown-diagram details { margin: 0.5em 0 0; }
 .prose .markdown-diagram summary { font-size: var(--text-prose); }

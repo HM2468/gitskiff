@@ -220,10 +220,11 @@
 .diff-add-count { color: #2da44e; }
 .diff-del-count { color: #cf222e; }
 
-/*  Diff hunk header */
+/*  Diff hunk header; in the split view it spans the full pane width */
 .diff-hunk-header td,
-.diff-hunk-header th {
-  background: var(--diff-hunk-bg) !important;
+.diff-hunk-header th,
+.diff-hunk-header-split td {
+  background: var(--diff-hunk-bg);
   color: #0550ae;
   font-size: var(--text-code);
   font-family: var(--font-mono);
@@ -359,16 +360,6 @@
 /* unchanged context */
 .diff-split-ctx > td { background: var(--app-content-bg); }
 
-/* hunk header spans full pane width */
-.diff-hunk-header-split td {
-  background: var(--diff-hunk-bg) !important;
-  color: #0550ae;
-  font-size: var(--text-code);
-  font-family: var(--font-mono);
-  padding: 0.2rem 0.75rem;
-  user-select: none;
-}
-
 /*  Binary / empty file messages */
 .diff-notice {
   padding: 0.75rem 1rem;
@@ -402,17 +393,17 @@ body.compare-fullscreen #gs-header,
 body.compare-fullscreen #gs-namespace-sidebar,
 body.compare-fullscreen #gs-namespace-sidebar-placeholder,
 body.compare-fullscreen #pr-page-head {
-  display: none !important;
+  display: none;
 }
 
 /* Reclaim the header height: the layout body normally fills 100vh minus the header */
 body.compare-fullscreen #gs-layout-body {
-  height: 100vh !important;
-  border-top: none !important;
+  height: 100vh;
+  border-top: none;
 }
 
 body.compare-fullscreen #compare-sticky-bar {
-  top: 0 !important;
+  top: 0;
 }
 
 /* --- PR inline review comments --- */

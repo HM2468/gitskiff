@@ -18,47 +18,15 @@
   }
 }
 
-/* Sidebar navigation stays flat; only pop-up menus use elevated shadows.
-   Scope these states to sidebars so other selected rows keep their styling.
-   The icon rail is left out of the background rules: its ground is the
-   phase tint (.phase-tint, shared.css) it carries, and an unlayered
-   background here would cover it — the flyout menu, which has its own
-   ground further down, likewise. */
+/* Sidebar navigation stays flat; only pop-up menus use elevated shadows. */
 .gs-sidebar-panel:not(.glass-card) {
   border: 1px solid var(--app-panel-border);
   box-shadow: none;
-}
-.gs-sidebar-panel:not(#gs-namespace-sidebar, #gs-flyout-menu, .glass-card) {
-  background: var(--app-panel-bg);
-}
-
-.gs-sidebar-panel .flyout-menu-tabs {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.gs-sidebar-panel .flyout-menu-tab,
-.gs-sidebar-panel .repo-settings-nav-item,
-.gs-sidebar-panel .gs-sidebar-item {
-  border-top-width: 0;
-  border-bottom-width: 0;
-  border-radius: 6px;
 }
 
 #gs-namespace-sidebar .gs-sidebar-link {
   height: 40px;
   border-radius: 8px;
-}
-
-.gs-sidebar-panel .flyout-menu-tab:not(.selected-tab):hover,
-.gs-sidebar-panel .gs-sidebar-item:not(.selected-tab):hover {
-  background-color: var(--app-nav-hover-bg);
-  color: var(--app-nav-hover-fg);
 }
 
 /* Rail colors come from the --app-rail-* tokens only; icons inherit them
@@ -125,15 +93,8 @@
   opacity: 1;
 }
 
-.gs-sidebar-panel .selected-tab::before {
-  left: auto;
-  right: 0;
-  width: 3px;
-}
-
 .gs-sidebar-panel .flyout-menu-tab:focus-visible,
-.gs-sidebar-panel .repo-settings-nav-item:focus-visible,
-.gs-sidebar-panel .gs-sidebar-item:focus-visible {
+.gs-sidebar-panel .repo-settings-nav-item:focus-visible {
   outline: 2px solid var(--app-tab-selected-fg);
   outline-offset: -2px;
 }
@@ -222,11 +183,6 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   padding: 24px 12px;
   overscroll-behavior-y: contain;
 }
-/* The side panels of the repository pages (settings, insights) */
-.gs-workspace > .gs-sidebar-panel:not(#gs-namespace-sidebar, #gs-flyout-menu, .glass-card) {
-  background: var(--app-side-panel-bg);
-}
-
 /*  The icon rail is a phase tint (.phase-tint, shared.css): the rail tint
     color (--app-rail-tint, the primary) mixed into the theme's rail tone
     (--app-sidebar-bg), so the rail reads as one of the sprint board's
@@ -252,7 +208,6 @@ html[data-theme="navy"] #gs-namespace-sidebar {
     themes.css). The header's create menu opens on the same ground
     (.dropdown-on-rail, dropdown.css). */
 #gs-flyout-menu {
-  --glass-top-edge: rgb(255 255 255 / 0.9);
   --glass-frame: rgb(15 23 42 / 0.06);
   color: var(--app-flyout-menu-fg);
   border-color: var(--app-flyout-menu-border);
@@ -455,17 +410,14 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
 #gs-flyout-menu .flyout-menu-tabs {
   gap: 0;
 }
+/* Every row reserves its divider's 1px, so rows are one height */
 #gs-flyout-menu .flyout-menu-tabs > .flyout-menu-tab {
-  border-block-start: 1px solid var(--app-list-divider);
-  border-image: linear-gradient(var(--app-list-divider), var(--app-list-divider)) 1;
+  border-block-start: 1px solid transparent;
 }
-/* The selected tile stands on its own frame: no divider above or below it (a
-   border image ignores the radius and would stick out past the corners). The
-   transparent border keeps the rows' height. */
-#gs-flyout-menu .flyout-menu-tabs > .flyout-menu-tab.selected-tab,
-#gs-flyout-menu .flyout-menu-tabs > .selected-tab + .flyout-menu-tab {
-  border-image-source: none; /* `border-image: none` is minified to nothing */
-  border-block-start-color: transparent;
+/* None above or below the selected tile, which stands on its own frame: a
+   border image ignores the radius and would stick out past the corners */
+#gs-flyout-menu .flyout-menu-tabs > .flyout-menu-tab:not(.selected-tab, .selected-tab + *) {
+  border-image: linear-gradient(var(--app-list-divider), var(--app-list-divider)) 1;
 }
 #gs-flyout-menu .flyout-menu-tab:not(.selected-tab):hover {
   background-color: var(--app-flyout-menu-hover-bg);
@@ -477,23 +429,13 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
   background-color: transparent;
   color: var(--app-flyout-menu-selected-fg);
 }
+/* The tile itself is shared with .dropdown-on-rail (dropdown.css) */
 #gs-flyout-menu .selected-tab::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  /* The sidebars' bar above is 3px wide: here the tile fills the row */
+  /* .selected-tab::before is a 3px bar: here it fills the row */
   width: auto;
-  z-index: -1;
-  border-radius: 8px;
   background-color: var(--app-flyout-menu-selected-bg);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
   backdrop-filter: blur(14px) saturate(180%);
-  /* No lit top edge, unlike the glass cards: on the selected wash a near-white
-     line inside the frame reads as a gap above the tile */
-  box-shadow:
-    0 0 0 1px var(--glass-frame),
-    0 1px 2px rgb(15 23 42 / 0.04),
-    0 8px 20px -8px rgb(15 23 42 / 0.14);
   transform: translateY(var(--gs-slide-from, 0px));
   transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
 }

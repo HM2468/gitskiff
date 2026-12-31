@@ -148,27 +148,8 @@
   /* Multi-line fields: the same filled flat base as .form-input (the
      deploy-keys public key box is the reference look); natural height. */
   .form-textarea {
-    @apply w-full rounded-md px-3 py-2
-           text-sm text-gray-900 placeholder-gray-400 resize-none
-           focus:outline-none;
-    border: 1px solid transparent;
-    background-color: var(--input-bg);
-    transition-property: color, background-color, border-color, box-shadow;
-    transition-duration: 150ms;
-  }
-  .form-textarea:hover {
-    background-color: var(--input-hover-bg);
-  }
-  .form-textarea:focus {
-    box-shadow: 0 0 0 3px var(--input-focus-ring);
-    background-color: var(--input-focus-bg);
-  }
-  .form-textarea:disabled,
-  .form-textarea:disabled:hover {
-    border-color: transparent;
-    background-color: var(--input-disabled-bg);
-    color: var(--input-disabled-fg);
-    cursor: not-allowed;
+    @apply filled-input w-full resize-none;
+    padding-block: 0.5rem;
   }
 
   /* Search box wrapper (shared/_search_box and shared/_search_form): icon,
@@ -335,7 +316,9 @@ button.selection-card:focus-visible {
 }
 
 /* Static flatpickr calendars (used inside the ticket dialog) render ABOVE
-   the input so they are not clipped by the dialog's bottom edge. */
+   the input so they are not clipped by the dialog's bottom edge. !important:
+   the vendored flatpickr.min.css loads after this sheet with the same
+   selector. */
 .flatpickr-calendar.static {
   top: auto !important;
   bottom: calc(100% + 2px) !important;
