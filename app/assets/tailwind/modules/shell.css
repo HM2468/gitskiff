@@ -443,8 +443,7 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
 /*  The flyout menu's rows on the card's ground. A hover lays the rail's
     hover wash over the row, and the selected row is a frosted-glass tile —
     the same recipe as the rail's own tiles (.glass-card, shared.css): the
-    rail's selected wash on ::before, with a lit top edge and a hairline
-    frame — carrying the open tab's color bar on its right edge (::after, in
+    rail's selected wash on ::before, with a hairline frame — carrying the open tab's color bar on its right edge (::after, in
     the selected ink). Both are pseudo-elements so they glide with the rail
     tile's highlight (--gs-slide-from, the controller); without a glide it is
     the plain selected look. The other sidebars keep the plain .selected-tab
@@ -481,8 +480,7 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
 #gs-flyout-menu .selected-tab::before {
   content: "";
   position: absolute;
-  /* -1px: over the row's own top border too, or a gap shows above the tile */
-  inset: -1px 0 0;
+  inset: 0;
   /* The sidebars' bar above is 3px wide: here the tile fills the row */
   width: auto;
   z-index: -1;
@@ -490,8 +488,9 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
   background-color: var(--app-flyout-menu-selected-bg);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
   backdrop-filter: blur(14px) saturate(180%);
+  /* No lit top edge, unlike the glass cards: on the selected wash a near-white
+     line inside the frame reads as a gap above the tile */
   box-shadow:
-    inset 0 1px 0 var(--glass-top-edge),
     0 0 0 1px var(--glass-frame),
     0 1px 2px rgb(15 23 42 / 0.04),
     0 8px 20px -8px rgb(15 23 42 / 0.14);
