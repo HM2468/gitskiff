@@ -9,7 +9,7 @@ Rules for everything a user sees. [CLAUDE.md](../../CLAUDE.md) points here. Rule
 | Components and interaction | F1 Reuse shared view components · F2 Icons · F3 Buttons · F4 Unified control height · F5 No native browser dialogs · F6 Second-confirm dialogs · F7 Search boxes · F8 List dividers |
 | Visual design | F9 Color themes · F10 Typography · F11 Page maximum width · F12 Design for long translations |
 | Content, layout and assets | F13 Markdown rendering and editing · F14 Layout behavior · F15 Vendored dependencies |
-| Stylesheets | F16 Fix styles at the source, no patches |
+| Stylesheets | F16 No CSS override hell: fix styles at the source |
 
 ---
 
@@ -225,10 +225,35 @@ together with the rails image (bake group `web`); ship them as a pair.
 
 ## Stylesheets
 
-### F16. Fix styles at the source — no patches
+### F16. No CSS override hell — fix styles at the source
 
-A style bug is fixed by correcting the declaration that causes it, not by
-adding another one on top. Every override makes the next fix harder.
+**Override hell is forbidden.** It is a stack of rules that exist to defeat
+one another: a base rule sets a value, a second undoes it, a third sets it
+again with a heavier selector, and nobody can tell which declaration is live.
+A style is changed by editing the declaration that owns it, not by adding one
+on top.
+
+**What may override what.** A later rule may change a property of an element
+only as a **variant** (a modifier class, a container that looks different on
+purpose) or a **state** (hover, focus, selected, disabled, a media query) of
+the rule that owns it. Any other override of our own CSS is forbidden, and
+so are:
+
+- resetting a base style back to nothing (`border: 0`, `background:
+  transparent`, `overflow: visible` to cancel our own class): remove it from
+  the base and add it where it is wanted;
+- setting a property to undo it again for some elements: narrow the selector
+  that sets it (`:not(.selected-tab)`);
+- winning by weight: an added ID, a repeated class, a longer selector chain,
+  `!important`, or moving a rule out of its `@layer` to beat our own rule;
+- leaving the overridden declaration behind: if nothing reads it any more,
+  delete it, together with selectors that match no element.
+
+`!important` and extra weight are allowed only against third-party styles and
+inline styles we do not write, with a comment naming which.
+
+A change that can only be made by overriding means the base rule is in the
+wrong place: move it first, then make the change.
 
 **Before changing anything**
 
@@ -245,10 +270,8 @@ adding another one on top. Every override makes the next fix harder.
 - **In order of preference**: delete the declaration; change it where it is
   defined; set the token or variable it reads (`--glass-top-edge: transparent`);
   only then add a rule.
-- **No compensation**: no `-1px` offsets, negative margins or extra shadows to
-  hide what another declaration draws; no `!important`, `z-index` raises or
-  extra selector weight to beat one of our own rules. If a third-party style
-  forces one of these, a comment says which style it is.
+- **No compensation**: no `-1px` offsets, negative margins, extra shadows or
+  `z-index` raises to hide what another declaration draws.
 - **One recipe, one place**: a look used twice is a shared class or a set of
   variables, not a copied block of declarations; a variant changes variables.
 - **A failed attempt is reverted** before the next one. The final diff holds
