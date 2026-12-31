@@ -1,20 +1,37 @@
 <%# The header's quick navigation menu: the repositories and teams the user
     visited last (RecentNavigation), most recent first, each row rendered from
-    the data kept in Redis with the visit. %>
+    the data kept in Redis with the visit. A repository row splits its label
+    into the name and, under it, the namespace. %>
 <%= turbo_frame_tag 'header_quick_navigation_menu', target: '_top' do %>
-  <% { repositories: @repos, teams: @teams }.each do |kind, entries| %>
-    <section class="px-2 py-2">
-      <h2 class="px-3 py-1.5 text-xs font-semibold leading-5 text-gray-600"><%= t("layouts.header.quick_navigation_menu.#{kind}.title") %></h2>
+  <% { repositories: [ @repos, :repo ], teams: [ @teams, :team_line ] }.each_with_index do |(kind, (entries, icon)), index| %>
+    <% if index.positive? %>
+      <div class="dropdown-divider" role="separator"></div>
+    <% end %>
+    <section class="p-2">
+      <h2 class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold leading-5 text-gray-600">
+        <%= remix_icon(icon, extra_class: 'dropdown-item-icon text-sm', aria: { hidden: true }) %>
+        <%= t("layouts.header.quick_navigation_menu.#{kind}.title") %>
+      </h2>
       <ul>
         <% entries.each do |entry| %>
           <li>
-            <%= link_to entry.href, class: dropdown_item_class do %>
+            <%= link_to entry.href, class: class_names(dropdown_item_class, 'quick-nav-row') do %>
               <% if kind == :repositories %>
-                <%= remix_icon(:repo, extra_class: 'dropdown-item-icon flex h-5 w-5 shrink-0 items-center justify-center', aria: { hidden: true }) %>
+                <% namespace, _, name = entry.label.rpartition('/') %>
+                <span class="quick-nav-tile">
+                  <%= remix_icon(:repo, aria: { hidden: true }) %>
+                </span>
+                <span class="min-w-0 whitespace-normal wrap-anywhere">
+                  <span class="block font-medium leading-5"><%= name %></span>
+                  <% if namespace.present? %>
+                    <span class="block text-xs font-normal leading-4 text-gray-600"><%= namespace %></span>
+                  <% end %>
+                </span>
               <% else %>
-                <%= render 'shared/avatar', subject: entry.avatar, size: :sm, link: false %>
+                <%= render 'shared/avatar', subject: entry.avatar, size: :md, link: false %>
+                <span class="min-w-0 whitespace-normal wrap-anywhere font-medium leading-5"><%= entry.label %></span>
               <% end %>
-              <span class="min-w-0 whitespace-normal wrap-anywhere leading-5"><%= entry.label %></span>
+              <%= remix_icon(:arrow_right, extra_class: 'quick-nav-arrow ml-auto', aria: { hidden: true }) %>
             <% end %>
           </li>
         <% end %>

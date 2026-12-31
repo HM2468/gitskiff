@@ -105,6 +105,35 @@
     margin-block: 0.25rem;
     border-top: 1px solid var(--dropdown-divider);
   }
+
+  /* The header's quick navigation menu: rounded rows, a repository's icon on
+     a tile in the theme's selected pair, and an arrow that slides in on the
+     row under the pointer or the focus */
+  .quick-nav-row {
+    @apply rounded-lg;
+  }
+  .quick-nav-tile {
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-base;
+    background-color: var(--app-tab-selected-bg);
+    color: var(--app-tab-selected-fg);
+    box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08);
+  }
+  .quick-nav-arrow {
+    opacity: 0;
+    translate: -0.25rem 0;
+    transition:
+      opacity 150ms ease-out,
+      translate 150ms ease-out;
+  }
+  .quick-nav-row:is(:hover, :focus-visible) .quick-nav-arrow {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quick-nav-arrow {
+      transition: none;
+    }
+  }
 }
 
 /* User-select chips: the X badge only shows while the dropdown is open (i.e.
