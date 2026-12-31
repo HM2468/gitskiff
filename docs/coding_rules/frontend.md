@@ -196,7 +196,7 @@ Use `shared/markdown_editor` for Markdown editing. Its toolbar, write area, prev
 
 #### Code blocks and diagrams
 
-Markdown fences and copyable examples share the code-block header, language label, and copy control. Use `shared/code_block` for standalone commands and examples. Pass `code:` for plain text, add `lang:` for Rouge highlighting, or pass `body:` for markup with the shared command, argument, and string classes. The optional `label:` defaults to `bash`. Code samples and the code editor share Breakers-inspired light and Mariana-inspired dark palettes. Mermaid uses the same canvas colors.
+Markdown fences and copyable examples share the code-block header, language label, and copy control. Use `shared/code_block` for standalone commands and examples. Pass `code:` for plain text, add `lang:` for Rouge highlighting, or pass `body:` for markup with the shared command, argument, and string classes. The optional `label:` defaults to `bash`. Code samples (code blocks, Markdown fences, the API docs' examples and responses) and JSON fields sit on the theme's form-field fill (`--input-bg`) with the Breakers-inspired light palette in every theme, their title bar in the table header's tone (`--app-header-hover-bg`). The code editor keeps the light and Mariana-inspired dark code grounds, and Mermaid uses the editor's canvas colors.
 
 Markdown Mermaid rendering uses the shared server pipeline, trusted-layout
 Stimulus integration and a locally bundled runtime. Read

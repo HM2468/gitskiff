@@ -193,9 +193,8 @@ html[data-theme="charcoal"] .code-theme {
   --syn-inserted-bg: rgb(63 185 80 / 0.15);
 }
 
-/* Sublime Text Breakers-inspired light palette for Markdown and CodeMirror.
-   .json-field (a JSON value of a form or a log, not a code sample) takes it in
-   every theme. */
+/* Sublime Text Breakers-inspired light palette for code samples, JSON fields,
+   diagrams and CodeMirror. */
 :is(.json-field, .code-block, .code-sample,.markdown-diagram, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"] .cm-editor) {
   --editor-code-bg: #fafafa;
   --editor-code-gutter-bg: #edf1f5;
@@ -220,17 +219,16 @@ html[data-theme="charcoal"] .code-theme {
   --syn-inserted-bg: #e6f1e2;
 }
 
-/* A JSON field sits on the theme's form-field fill, not the code ground; so
-   does the API docs' JSON (Swagger renders it, so it is matched by its
-   language instead of the class). The :is() list above weighs as much as its
-   heaviest entry, (0,2,2) for ".prose pre:not(...)", so the class selector
-   needs three classes. */
-html .json-field.json-field.json-field,
-.json-field[data-controller~="code-editor"] .cm-editor,
-.api-docs-swagger pre.microlight:has(> code.language-json) {
+/* Code samples and JSON fields sit on the theme's form-field fill, under a
+   title bar in the table header's tone; only the code editor and diagrams keep
+   a code ground of their own. This list weighs at least as much as the one
+   above (its editor entry is (0,3,0)), so it wins by coming later. */
+:is(.json-field, .code-block, .code-sample, .api-docs-swagger :is(pre.microlight, .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), .json-field[data-controller~="code-editor"] .cm-editor) {
   --editor-code-bg: var(--input-bg);
+  --editor-code-gutter-bg: var(--app-header-hover-bg);
   --editor-code-border: var(--app-panel-border);
   /* The palette's muted gray is below 4.5:1 on the darker fills */
+  --syn-comment: #55616d;
   --syn-muted: #55616d;
 }
 
@@ -246,7 +244,7 @@ html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) {
 }
 
 html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"])
-  :is(.code-block, .code-sample, .markdown-diagram, .api-docs-swagger :is(pre.microlight:not(:has(> code.language-json)), .hljs, .api-docs-response-headers), .prose .markdown-code-block, .prose pre:not(.markdown-code-block > pre), [data-controller~="code-editor"]:not(.json-field) .cm-editor) {
+  :is(.markdown-diagram, [data-controller~="code-editor"]:not(.json-field) .cm-editor) {
   --editor-code-bg: var(--editor-code-dark-bg);
   --editor-code-gutter-bg: #273039;
   --editor-code-border: #566573;
