@@ -61,7 +61,7 @@ en:
           - "<strong>Required approvals</strong>: how many approving reviews a pull
             request needs (see <strong>Pull request reviews</strong>)."
           - "<strong>Require status checks</strong>: the CI checks that must pass
-            first."
+            first (see <strong>CI/CD</strong>)."
           - "<strong>Require all conversations to be resolved</strong>: every discussion
             of the pull request must be resolved first."
           - A pull request into a read-only branch cannot be merged.
@@ -101,6 +101,146 @@ en:
         - p: A system administrator sets it under <strong>System settings → Limits
             → Bulk push ref threshold</strong>.
       title: Bulk pushes
+    cicd:
+      intro: 'Gitskiff triggers your CI server when a pull request changes, shows
+        the result of each check on the pull request and can block merging until the
+        checks pass. It runs no builds itself: the repository''s <code>Jenkinsfile</code>
+        decides what a check does. CI/CD is available to team repositories.'
+      sections:
+      - title: Set it up
+        blocks:
+        - table:
+            head:
+            - Step
+            - Where
+            - Who
+            rows:
+            - - 1. Add the CI server
+              - "<strong>Team settings → CI/CD integrations</strong>"
+              - a team role with the CI/CD settings permission
+            - - 2. Create a job
+              - "<strong>Repository settings → CI/CD jobs</strong>"
+              - Repo Admin and above
+            - - 3. Add the <code>Jenkinsfile</code>
+              - the repository
+              - anyone who can push
+            - - 4. Require the checks
+              - "<strong>Repository settings → Branch Protection</strong>"
+              - Repo Admin and above
+        - note: A CI server on a private or loopback address must also be listed by
+            a system administrator under <strong>System settings → CI/CD → Allowed
+            private CI hosts</strong>.
+      - title: 1. The integration
+        blocks:
+        - p: The connection configuration is a JSON object. <code>base_url</code>
+            is the CI server's address, <code>signing_secret</code> signs every trigger,
+            and <code>auth_token_secret</code> is optional, sent as a Bearer token.
+        - code: |-
+            {
+              "base_url": "https://jenkins.example.com",
+              "signing_secret": "a-long-random-string",
+              "auth_token_secret": ""
+            }
+          label: json
+        - p: "<strong>Send test</strong> delivers a ping that starts no build. <strong>Recent
+            deliveries</strong> lists what was sent and received, kept for 30 days."
+      - title: 2. The job
+        blocks:
+        - table:
+            head:
+            - Field
+            - Meaning
+            rows:
+            - - Job name
+              - the prefix of every check name, e.g. <code>ci</code>; it cannot be
+                changed later
+            - - Trigger path
+              - 'appended to <code>base_url</code>; for Jenkins: <code>/generic-webhook-trigger/invoke?token=YOUR_TOKEN</code>'
+            - - Checks
+              - one per line, <code>lint</code> or <code>lint=Lint</code>; the full
+                name is <code>ci/lint</code>
+            - - Trigger events
+              - pull requests (opened, reopened, new commits) and branch pushes
+            - - Branch filters
+              - for a pull request the target branch, for a push the pushed branch;
+                empty means all
+            - - Timeout
+              - how long one run may take, 60 minutes by default
+      - title: 3. Jenkins and the Jenkinsfile
+        blocks:
+        - ul:
+          - 'Plugins: <strong>Pipeline</strong>, <strong>Git</strong> and <strong>Generic
+            Webhook Trigger</strong>.'
+          - Add a global pipeline library named <code>gitskiff</code> from <code>integrations/jenkins/shared-library/vars/gitskiff.groovy</code>
+            of the Gitskiff source, with <strong>Allow default version to be overridden</strong>
+            off.
+          - In the pipeline's Generic Webhook Trigger set the token, the variable
+            <code>GITSKIFF_PAYLOAD</code> = JSONPath <code>$</code> and a filter on
+            <code>$.event</code> = <code>check_run.requested</code>; turn off <code>printPostContent</code>
+            and <code>printContributedVariables</code>, because the payload holds
+            the callback token.
+          - 'In <strong>Manage Jenkins → System → Generic Webhook Trigger</strong>
+            enable the HMAC whitelist: header <code>X-Gitskiff-Signature</code>, algorithm
+            <code>HmacSHA256</code>, secret = the integration''s <code>signing_secret</code>.'
+        - p: Each <code>gitskiff.check</code> name matches a check of the job. A check
+            the trigger did not ask for is skipped.
+        - code: |-
+            @Library('gitskiff') _
+
+            pipeline {
+              agent any
+              stages {
+                stage('Start') { steps { script { gitskiff.start() } } }
+                stage('Lint') { steps { script { gitskiff.check('lint') { sh 'make lint' } } } }
+                stage('Test') { steps { script { gitskiff.check('test') { sh 'make test' } } } }
+              }
+              post { always { script { gitskiff.finish() } } }
+            }
+          label: groovy
+      - title: 4. The merge gate
+        blocks:
+        - p: Edit the branch protection policy of the target branch, turn on <strong>Require
+            status checks</strong> and select the <strong>Required checks</strong>.
+            The list offers the checks of the repository's enabled jobs.
+        - ul:
+          - A pull request can be merged once every required check has passed on its
+            latest commit. <code>success</code>, <code>neutral</code>, <code>skipped</code>
+            and <code>warning</code> (Jenkins UNSTABLE) pass.
+          - A required check that failed, is still running or has no result blocks
+            merging; so does one that no enabled job declares any more.
+          - There is no bypass, for administrators either.
+          - The gate applies to merging pull requests. To stop direct pushes as well,
+            set <strong>Push permission</strong> to <strong>No one</strong>.
+      - title: Results and reruns
+        blocks:
+        - p: The pull request's <strong>Checks</strong> tab and merge box refresh
+            as results arrive. <strong>Rerun all</strong>, <strong>Rerun failed</strong>
+            and <strong>Rerun</strong> need write access to the repository. A new
+            commit cancels the unfinished runs of the previous one.
+        - table:
+            head:
+            - What you see
+            - Where to look
+            rows:
+            - - The trigger could not be delivered
+              - "<code>base_url</code>, the trigger path and the allowed private hosts;
+                the delivery log shows the error"
+            - - The CI did not respond
+              - 'no callback within 10 minutes: the Jenkins job, its token and filter,
+                and that Jenkins can reach Gitskiff'
+            - - Not reported when the pipeline finished
+              - the <code>Jenkinsfile</code> has no <code>gitskiff.check</code> with
+                that name
+      - title: Protect the Jenkinsfile
+        blocks:
+        - p: A pull request runs its own <code>Jenkinsfile</code>, so it could make
+            a required check pass without testing anything. In <code>CODEOWNERS</code>
+            assign owners to the <code>Jenkinsfile</code>, the scripts it runs and
+            <code>CODEOWNERS</code> itself. A matching code owner is assigned as a
+            reviewer and must approve before the merge.
+        - p: 'The pipeline runs before the pull request is approved: give it read-only,
+            least-privilege credentials.'
+      title: CI/CD
     pull_request_reviews:
       intro: Review verdicts are worked out from the reviews submitted; nobody sets
         them by hand, and a review is never edited afterwards.

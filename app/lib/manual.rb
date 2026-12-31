@@ -27,6 +27,7 @@ module Manual
       { key: :sprints,       icon: :calendar }
     ] },
     { group: :integrations, pages: [
+      { key: :cicd,     icon: :cicd },
       { key: :webhooks, icon: :webhook }
     ] }
   ].freeze

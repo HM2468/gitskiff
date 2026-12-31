@@ -51,7 +51,7 @@ zh-CN:
         - ul:
           - "<strong>合并权限</strong>：档位与推送相同，但没有「无人」。"
           - "<strong>所需审核人数</strong>：合并请求需要多少个批准（见<strong>合并请求评审</strong>）。"
-          - "<strong>要求状态检查通过</strong>：必须先通过的 CI 检查。"
+          - "<strong>要求状态检查通过</strong>：必须先通过的 CI 检查（见 <strong>CI/CD</strong>）。"
           - "<strong>要求所有讨论已解决</strong>：合并请求的所有讨论都必须先解决。"
           - 目标是只读分支的合并请求不能合并。
       title: 保护分支
@@ -86,6 +86,121 @@ zh-CN:
         blocks:
         - p: 由系统管理员在<strong>系统设置 → 上限 → 批量推送 Ref 阈值</strong>中设置。
       title: 批量推送
+    cicd:
+      intro: 合并请求发生变化时，Gitskiff 触发你的 CI 服务器，在合并请求上显示每项检查的结果，并可以在检查通过前阻止合并。Gitskiff
+        自己不执行构建：每项检查具体做什么由仓库的 <code>Jenkinsfile</code> 决定。CI/CD 只对团队仓库开放。
+      sections:
+      - title: 配置步骤
+        blocks:
+        - table:
+            head:
+            - 步骤
+            - 在哪里
+            - 谁来做
+            rows:
+            - - 1. 添加 CI 服务器
+              - "<strong>团队设置 → CI/CD 集成</strong>"
+              - 团队角色带有 CI/CD 设置权限的成员
+            - - 2. 新建任务
+              - "<strong>仓库设置 → CI/CD 任务</strong>"
+              - 仓库管理者及以上
+            - - 3. 添加 <code>Jenkinsfile</code>
+              - 代码仓库
+              - 有推送权限的人
+            - - 4. 设置必需检查
+              - "<strong>仓库设置 → 保护分支</strong>"
+              - 仓库管理者及以上
+        - note: CI 服务器在私网或本机回环地址时，还需要系统管理员在<strong>系统设置 → CI/CD → 允许的私网 CI 主机</strong>中放行。
+      - title: 1. 集成
+        blocks:
+        - p: 连接配置是一个 JSON 对象。<code>base_url</code> 是 CI 服务器地址，<code>signing_secret</code>
+            用于给每次触发签名，<code>auth_token_secret</code> 可选，以 Bearer token 发送。
+        - code: |-
+            {
+              "base_url": "https://jenkins.example.com",
+              "signing_secret": "a-long-random-string",
+              "auth_token_secret": ""
+            }
+          label: json
+        - p: "<strong>发送测试</strong>投递一个不会启动构建的 ping。<strong>最近投递</strong>列出发出和收到的请求，保留
+            30 天。"
+      - title: 2. 任务
+        blocks:
+        - table:
+            head:
+            - 字段
+            - 含义
+            rows:
+            - - 任务名称
+              - 所有检查名称的前缀，例如 <code>ci</code>；创建后不能修改
+            - - 触发路径
+              - 拼在 <code>base_url</code> 后面；Jenkins 为 <code>/generic-webhook-trigger/invoke?token=YOUR_TOKEN</code>
+            - - 检查
+              - 每行一项，<code>lint</code> 或 <code>lint=Lint</code>；完整名称是 <code>ci/lint</code>
+            - - 触发事件
+              - 合并请求（创建、重新打开、推送新提交）和分支推送
+            - - 分支过滤
+              - 合并请求匹配目标分支，推送匹配被推送的分支；留空表示所有分支
+            - - 超时
+              - 一次执行最长多久，默认 60 分钟
+      - title: 3. Jenkins 与 Jenkinsfile
+        blocks:
+        - ul:
+          - 插件：<strong>Pipeline</strong>、<strong>Git</strong> 和 <strong>Generic Webhook
+            Trigger</strong>。
+          - 用 Gitskiff 源码中的 <code>integrations/jenkins/shared-library/vars/gitskiff.groovy</code>
+            添加名为 <code>gitskiff</code> 的全局 pipeline library，关闭 <strong>Allow default
+            version to be overridden</strong>。
+          - 在 pipeline 的 Generic Webhook Trigger 中设置 token、变量 <code>GITSKIFF_PAYLOAD</code>
+            = JSONPath <code>$</code>，并过滤 <code>$.event</code> = <code>check_run.requested</code>；关闭
+            <code>printPostContent</code> 和 <code>printContributedVariables</code>，因为请求体中带有回调
+            token。
+          - 在 <strong>Manage Jenkins → System → Generic Webhook Trigger</strong> 中启用
+            HMAC 白名单：请求头 <code>X-Gitskiff-Signature</code>，算法 <code>HmacSHA256</code>，密钥为集成的
+            <code>signing_secret</code>。
+        - p: 每个 <code>gitskiff.check</code> 的名称对应任务中的一项检查。本次触发没有要求的检查会跳过。
+        - code: |-
+            @Library('gitskiff') _
+
+            pipeline {
+              agent any
+              stages {
+                stage('Start') { steps { script { gitskiff.start() } } }
+                stage('Lint') { steps { script { gitskiff.check('lint') { sh 'make lint' } } } }
+                stage('Test') { steps { script { gitskiff.check('test') { sh 'make test' } } } }
+              }
+              post { always { script { gitskiff.finish() } } }
+            }
+          label: groovy
+      - title: 4. 合并门禁
+        blocks:
+        - p: 编辑目标分支的保护分支策略，打开<strong>要求状态检查通过</strong>，勾选<strong>必需检查</strong>。可选项来自该仓库已启用任务声明的检查。
+        - ul:
+          - 每项必需检查都在最新提交上通过后，合并请求才能合并。<code>success</code>、<code>neutral</code>、<code>skipped</code>
+            和 <code>warning</code>（Jenkins UNSTABLE）视为通过。
+          - 必需检查失败、仍在运行或没有结果时阻止合并；已没有启用任务声明的必需检查同样阻止合并。
+          - 没有绕过方式，管理员也不例外。
+          - 门禁只作用于合并请求的合并。要同时禁止直接推送，把<strong>推送权限</strong>设为<strong>无人</strong>。
+      - title: 结果与重跑
+        blocks:
+        - p: 合并请求的<strong>检查</strong>标签页和合并框会随结果到达自动刷新。<strong>重跑全部</strong>、<strong>重跑失败项</strong>和<strong>重跑</strong>需要仓库写权限。推送新提交会取消上一个提交未完成的执行。
+        - table:
+            head:
+            - 看到的提示
+            - 排查方向
+            rows:
+            - - 触发请求投递失败
+              - "<code>base_url</code>、触发路径和私网主机放行列表；投递记录中有错误信息"
+            - - CI 没有响应
+              - 10 分钟内没有回调：检查 Jenkins job、token 与过滤条件，以及 Jenkins 能否访问 Gitskiff
+            - - 流水线结束时未回报
+              - "<code>Jenkinsfile</code> 中没有同名的 <code>gitskiff.check</code>"
+      - title: 保护 Jenkinsfile
+        blocks:
+        - p: 合并请求执行的是它自己版本的 <code>Jenkinsfile</code>，因此可以在不做任何测试的情况下让必需检查通过。请在 <code>CODEOWNERS</code>
+            中为 <code>Jenkinsfile</code>、它调用的脚本和 <code>CODEOWNERS</code> 本身指定负责人。匹配到的代码负责人会自动成为评审人，批准后才能合并。
+        - p: 流水线在合并请求获批之前就会执行：只给它只读、最小权限的凭据。
+      title: CI/CD
     pull_request_reviews:
       intro: 评审结论根据提交的评审自动得出，没有人能手动设置，评审提交后也不会被修改。
       sections:
