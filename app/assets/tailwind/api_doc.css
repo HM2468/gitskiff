@@ -252,14 +252,6 @@
   @apply min-w-0 truncate text-sm text-gray-600;
 }
 
-.api-docs-info {
-  background-color: var(--app-tab-selected-bg);
-  border-color: var(--app-panel-border);
-}
-.api-docs-info > :is(i, p) {
-  color: var(--app-tab-selected-fg);
-}
-
 /* Use the app's tinted surfaces for operations and their detail sections. */
 .api-docs-swagger .swagger-ui .opblock[class*="opblock-"] {
   background-color: var(--app-content-bg);
