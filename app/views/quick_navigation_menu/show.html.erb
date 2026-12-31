@@ -3,7 +3,7 @@
     the data kept in Redis with the visit. A repository row splits its label
     into the name and, under it, the namespace. %>
 <%= turbo_frame_tag 'header_quick_navigation_menu', target: '_top' do %>
-  <% { repositories: [ @repos, :repo ], teams: [ @teams, :team_line ] }.each_with_index do |(kind, (entries, icon)), index| %>
+  <% { teams: [ @teams, :team_line ], repositories: [ @repos, :repo ] }.each_with_index do |(kind, (entries, icon)), index| %>
     <% if index.positive? %>
       <div class="dropdown-divider" role="separator"></div>
     <% end %>
