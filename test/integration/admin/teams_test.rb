@@ -22,6 +22,8 @@ class AdminTeamsIntegrationTest < IntegrationTests::TestCase
     assert admin.can?(:create_ticket, team)
     assert admin.can?(:global_read_kb, team)
     assert_select "a[href='#{settings_path}'] span", text: team.name
+    # Both forms address the team by id, which the controllers look up
+    assert_select "form[action^='/admin/teams/#{team.id}/owner']"
     get settings_path
     assert_response :success
 
@@ -46,6 +48,32 @@ class AdminTeamsIntegrationTest < IntegrationTests::TestCase
     patch "/admin/teams/#{team.id}/owner", params: { owner_id: owner.id }
     assert_response :not_found
     assert_equal recipient.id, team.reload.owner_id
+  end
+
+  def test_teams_admin_can_change_a_team_avatar
+    admin = IntegrationTests::Fixtures.create_user('itest-admin-teams-avatar')
+    admin.assign_admin_roles(super_admin: false, can_create_team: false, panels: [ :teams ])
+    admin.save!
+    team = IntegrationTests::Fixtures.create_team('itest-admin-teams-avatar')
+    avatar_path = "/admin/teams/#{team.id}/avatar"
+
+    sign_in admin
+    get '/admin/teams'
+    assert_select "form[action^='#{avatar_path}'] input[type='file']"
+
+    patch avatar_path, params: { file: upload_file('text', filename: 'a.txt', content_type: 'text/plain') }
+    assert_response :see_other
+    assert flash[:alert].present?
+    assert_nil team.reload[:avatar]
+
+    patch avatar_path, params: { file: upload_file('png', filename: 'a.png', content_type: 'image/png') }
+    assert_response :see_other
+    assert_match %r{/avatars/team/#{team.id}_}, team.reload[:avatar]
+
+    outsider = IntegrationTests::Fixtures.create_user('itest-admin-teams-avatar-outsider')
+    sign_in outsider
+    patch avatar_path, params: { file: upload_file('png', filename: 'b.png', content_type: 'image/png') }
+    assert_response :not_found
   end
 
   def test_teams_admin_only_inherits_owner_access_for_team_repositories

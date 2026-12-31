@@ -10,6 +10,7 @@
           <tr>
             <th scope="col" class="px-5 py-3"><%= t('admin.teams.name') %></th>
             <th scope="col" class="px-5 py-3"><%= t('admin.teams.owner') %></th>
+            <th scope="col" class="px-5 py-3"><%= t('admin.teams.avatar') %></th>
           </tr>
         </thead>
         <tbody class="list-dividers">
@@ -27,7 +28,7 @@
                    owner_name = owner.name.presence || owner.username
                    selected_owner = { id: owner.id, name: owner_name, avatar_url: owner.avatar_url,
                                       avatar_color: ui_avatar_color(owner_name) } %>
-                <%= form_with url: owner_admin_team_path(team, page: @teams.current_page), method: :patch,
+                <%= form_with url: owner_admin_team_path(team.id, page: @teams.current_page), method: :patch,
                       class: 'relative z-10 inline-flex flex-wrap items-center gap-2 focus-within:z-30',
                       data: { turbo_confirm: t('admin.teams.confirm_owner', name: team.name) } do |form| %>
                   <div class="w-44 max-w-full">
@@ -37,6 +38,21 @@
                   </div>
                   <%= form.submit t('admin.teams.change_owner'), class: ui_button_class(:primary, size: :sm) %>
                 <% end %>
+              </td>
+              <td class="px-5 py-3">
+                <%# Above the row's link overlay; a chosen file is uploaded at once %>
+                <div class="relative z-10 inline-block" data-controller="avatar-upload">
+                  <%= form_with url: admin_team_avatar_path(team.id, page: @teams.current_page), method: :patch,
+                        multipart: true, class: 'hidden', data: { avatar_upload_target: 'form' } do %>
+                    <input type="file" name="file" accept="image/*"
+                           data-avatar-upload-target="input" data-action="change->avatar-upload#upload">
+                  <% end %>
+                  <button type="button" class="<%= ui_button_class(:outline, size: :sm) %>"
+                          title="<%= t('common.avatar_hint') %>" data-action="click->avatar-upload#pick">
+                    <%= remix_icon(:upload) %>
+                    <%= t('common.change_avatar') %>
+                  </button>
+                </div>
               </td>
             </tr>
           <% end %>

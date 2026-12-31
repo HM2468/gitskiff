@@ -306,6 +306,8 @@ zh-CN:
         subject: "[%{site}] 测试邮件"
       title: 系统设置
     teams:
+      avatar: 头像
+      avatar_updated: 已更新“%{name}”的头像。
       change_owner: 更换所有者
       confirm_owner: 确定将 %{name} 的所有权转移给所选账号吗？
       empty: 暂无团队

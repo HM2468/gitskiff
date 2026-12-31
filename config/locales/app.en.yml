@@ -354,6 +354,8 @@ en:
         subject: "[%{site}] Test mail"
       title: System settings
     teams:
+      avatar: Avatar
+      avatar_updated: Avatar of “%{name}” updated.
       change_owner: Change owner
       confirm_owner: Transfer ownership of %{name} to the selected account?
       empty: No teams yet

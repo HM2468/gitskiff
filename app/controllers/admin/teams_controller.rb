@@ -15,7 +15,8 @@ module Admin
       return render_404 unless team
 
       new_owner = User.find_by(id: params.expect(:owner_id))
-      result = Teams::TransferService.new(team, current_user, new_owner, administrative: true).call
+      # Rooted: Admin::Teams (the nested controllers) would shadow Teams here
+      result = ::Teams::TransferService.new(team, current_user, new_owner, administrative: true).call
       return redirect_to(admin_teams_path(page: page_param), alert: result.message, status: :see_other) unless result.success?
 
       Gitskiff::DangerOperationLogger.info(

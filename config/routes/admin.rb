@@ -27,6 +27,7 @@ constraints admin_only do
     end
     resources :teams, only: :index do
       patch :owner, on: :member, action: :update_owner
+      resource :avatar, only: :update, module: :teams
     end
     resources :system_settings, only: %i[index update destroy], param: :key do
       # PATCH: sent by a formaction button inside the PATCH section form
