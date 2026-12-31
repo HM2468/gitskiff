@@ -598,8 +598,8 @@ html[data-theme="paper"] {
     icon rail and flyout menu around the light content; the header bar takes
     the green's lightest tint. The accent buttons take the green with the
     deep green as their ink (white is only 3:1 off it), and where the accent
-    is ink on light ground (the secondary outline) it takes the green's dark
-    step (#2f7d3b). Rail ink is the silver, the selected tile the light green
+    is ink on light ground (the tint counters) it takes the green's dark
+    step. Rail ink is the silver, the selected tile the light green
     step (#8fe07f — the green itself is 3:1 off the deep green). */
 html[data-theme="forest"] {
   --repo-folder-icon: #3a6ea5;
@@ -638,8 +638,8 @@ html[data-theme="forest"] {
   --app-header-fg-muted: var(--color-gray-600);
   --app-header-link-hover: var(--color-primary-hover);
   /* The open repository tab keeps the flyout's wash (the rail's green) and
-     takes the green's dark step for ink on the light bar: #2f7d3b, the
-     secondary outline's, is only 3.6:1 on the green tile */
+     takes the green's dark step for ink on the light bar: the lighter
+     #2f7d3b is only 3.6:1 on the green tile */
   --app-header-selected-fg: #1d5a26;
   --app-rail-tint: #58B04B;
   --app-rail-fg: rgb(180 185 180 / 0.8);
@@ -667,7 +667,7 @@ html[data-theme="forest"] {
     tile; the header bar takes a light neutral tint. The accent buttons take
     the sidebar's tinted charcoal with white ink (the acid itself is 1.15:1
     off white); the acid is ink on light ground only as its olive step
-    (#414c08 — the secondary outline, the tint counters). */
+    (#414c08 — the tint counters). */
 html[data-theme="charcoal"] {
   --repo-folder-icon: #3a6ea5;
   --kb-folder-icon: #c2721b;
