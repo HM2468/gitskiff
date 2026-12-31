@@ -186,13 +186,13 @@ export default class extends Controller {
     // The servers bar renders after onComplete and may re-render later
     this.addBaseUrlCopy()
     this.enhanceFileInputs()
-    this.enhanceResponseHeaders()
+    this.enhanceResponses()
     this.observer = new MutationObserver(() => {
       this.addBaseUrlCopy()
       this.enhanceFileInputs()
-      this.enhanceResponseHeaders()
+      this.enhanceResponses()
     })
-    this.observer.observe(this.element, { childList: true, subtree: true })
+    this.observer.observe(this.element, { childList: true, characterData: true, subtree: true })
   }
 
   // Copy button after the base URL, shaped like Swagger's own copy buttons so
@@ -214,18 +214,22 @@ export default class extends Controller {
     row.appendChild(wrap)
   }
 
-  enhanceResponseHeaders() {
-    // Swagger renders this heading and pre together after each Execute.
+  // Marks status cells with their class (2xx, 4xx…) and the two response
+  // blocks, so the stylesheet can color, order and frame them
+  enhanceResponses() {
+    this.element.querySelectorAll("td.response-col_status:not(.col_header)").forEach((cell) => {
+      cell.dataset.statusClass = cell.textContent.trim().charAt(0)
+    })
+    // Swagger renders these headings and their content after each Execute.
     this.element.querySelectorAll(".live-responses-table h5").forEach((heading) => {
+      const kind = { "Response headers": "headers", "Response body": "body" }[heading.textContent]
       const block = heading.parentElement
-      if (
-        heading.textContent !== "Response headers" ||
-        !heading.nextElementSibling?.matches("pre.microlight") ||
-        block.classList.contains("api-docs-response-headers")
-      )
-        return
+      if (!kind || block.classList.contains("api-docs-response-block")) return
 
-      block.classList.add("api-docs-response-headers")
+      block.classList.add("api-docs-response-block", `api-docs-response-${kind}`)
+      // The body comes with Swagger's own copy button
+      if (kind !== "headers") return
+
       const copy = this.buildCopyButton()
       copy.dataset.clipboardSourceSelectorValue = "pre.microlight"
       copy.dataset.clipboardSourceContainerValue = ".api-docs-response-headers"

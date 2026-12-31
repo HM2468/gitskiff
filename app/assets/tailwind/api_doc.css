@@ -440,28 +440,82 @@
 .api-docs-swagger .swagger-ui .opblock-body pre.microlight code {
   font: inherit;
 }
-.api-docs-swagger .swagger-ui .api-docs-response-headers {
-  @apply relative max-w-full rounded-lg border border-(--editor-code-border) bg-(--editor-code-bg);
+/* Live response: the status code sits above the details, then headers, body
+   and duration. Swagger renders body before headers, so CSS order swaps them
+   without moving React-owned nodes. */
+.api-docs-swagger .swagger-ui .live-responses-table,
+.api-docs-swagger .swagger-ui .live-responses-table :is(tbody, tr, td.response-col_status) {
+  display: block;
+  width: 100%;
 }
-.api-docs-swagger .swagger-ui .api-docs-response-headers > h5 {
+.api-docs-swagger .swagger-ui .live-responses-table thead {
+  display: none;
+}
+.api-docs-swagger .swagger-ui .live-responses-table td.response-col_description {
+  @apply flex w-full min-w-0 flex-col gap-3 px-0;
+}
+.api-docs-swagger .swagger-ui .api-docs-response-headers {
+  order: 1;
+}
+.api-docs-swagger .swagger-ui .api-docs-response-body {
+  order: 2;
+}
+.api-docs-swagger .swagger-ui .live-responses-table td.response-col_description > div:not([class]) {
+  order: 3;
+}
+/* Status codes are colored by class: 2xx, 3xx, 4xx, 5xx */
+.api-docs-swagger .swagger-ui td.response-col_status[data-status-class] {
+  --api-status-color: var(--app-header-fg);
+  color: var(--api-status-color);
+  font-weight: 600;
+}
+.api-docs-swagger .swagger-ui td.response-col_status[data-status-class="2"] {
+  --api-status-color: var(--color-success);
+}
+.api-docs-swagger .swagger-ui td.response-col_status[data-status-class="3"] {
+  --api-status-color: var(--color-info);
+}
+.api-docs-swagger .swagger-ui td.response-col_status[data-status-class="4"] {
+  --api-status-color: var(--color-warning);
+}
+.api-docs-swagger .swagger-ui td.response-col_status[data-status-class="5"] {
+  --api-status-color: var(--color-danger);
+}
+/* Response headers and response body share one card: title bar with the copy
+   button, then the code surface */
+.api-docs-swagger .swagger-ui .api-docs-response-block {
+  @apply relative min-w-0 max-w-full rounded-lg border border-(--editor-code-border) bg-(--editor-code-bg);
+}
+.api-docs-swagger .swagger-ui .api-docs-response-block > h5 {
   @apply m-0 flex items-center rounded-t-lg border-b border-(--editor-code-border) bg-(--editor-code-gutter-bg) px-4 pr-12 text-sm font-semibold text-(--syn-text);
   min-height: var(--control-height);
   font-family: inherit;
 }
+.api-docs-swagger .swagger-ui .api-docs-response-block .highlight-code {
+  position: static;
+}
+.api-docs-swagger .swagger-ui .api-docs-response-block pre.microlight {
+  @apply m-0 rounded-none rounded-b-lg border-0;
+}
 .api-docs-swagger .swagger-ui .api-docs-response-headers > pre.microlight {
-  @apply max-h-72 overflow-x-hidden overflow-y-auto rounded-none rounded-b-lg border-0;
+  @apply max-h-72 overflow-x-hidden overflow-y-auto;
   white-space: pre-wrap;
   word-break: normal;
   overflow-wrap: anywhere;
 }
-.api-docs-swagger .swagger-ui .api-docs-response-headers > .copy-to-clipboard {
+.api-docs-swagger .swagger-ui .api-docs-response-block .copy-to-clipboard {
   @apply absolute right-2;
   top: calc((var(--control-height) - var(--control-height-sm)) / 2);
+  bottom: auto;
   color: var(--syn-comment);
 }
-.api-docs-swagger .swagger-ui .api-docs-response-headers > .copy-to-clipboard:hover {
+.api-docs-swagger .swagger-ui .api-docs-response-block .copy-to-clipboard:hover {
   background-color: var(--editor-code-border);
   color: var(--syn-text);
+}
+/* No download button: the body is copied from the card's title bar */
+.api-docs-swagger .swagger-ui .download-contents {
+  display: none;
 }
 .api-docs-swagger .swagger-ui .opblock :is(.markdown, .renderedMarkdown) :not(pre) > code {
   @apply rounded bg-(--app-tab-selected-bg) px-1 font-mono text-inline-code font-normal text-(--app-tab-selected-fg);
