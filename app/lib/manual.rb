@@ -18,7 +18,7 @@ module Manual
     ] },
     { group: :code, pages: [
       { key: :pull_request_reviews, icon: :pr },
-      { key: :bulk_pushes,          icon: :upload }
+      { key: :bulk_pushes,          icon: :repo_commits }
     ] },
     { group: :tickets, pages: [
       { key: :tickets,       icon: :ticket },
