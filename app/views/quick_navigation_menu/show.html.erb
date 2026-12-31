@@ -1,6 +1,5 @@
 <%# The header's quick navigation menu: the workspaces and repositories the user
-    visited last (RecentNavigation), most recent first, each row rendered from
-    the data kept in Redis with the visit. The user's personal workspace heads
+    visited last (RecentNavigation), most recent first. The user's personal workspace heads
     the workspaces whether visited or not. A row with a second line shows it
     under the name: a repository's namespace, the personal workspace's kind. %>
 <%= turbo_frame_tag 'header_quick_navigation_menu', target: '_top' do %>

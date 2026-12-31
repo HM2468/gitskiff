@@ -1,21 +1,17 @@
 # frozen_string_literal: true
 
-# The data of the header's quick navigation menu: the repositories and teams
-# the user visited last, at most LIMIT of each, kept in Redis alone. The header
-# records a visit (navigation-visit controller → QuickNavigationMenuController
-# #create): the record is loaded, checked for access and written together
-# with what the menu shows for it — label, link and avatar — as a member of
-# a sorted set by visiting time and as a field of a hash next to it. The
-# menu reads those two keys and nothing else, so an entry stays as recorded
-# until the user visits LIMIT others or it expires: access lost later, a
-# rename or a deletion is not reflected, and the page the link leads to
-# still decides on its own.
+# The repositories and teams of the header's quick navigation menu: the ones
+# the user visited last, at most LIMIT of each. The header records a visit
+# (navigation-visit controller → QuickNavigationMenuController#create).
+#
+# Redis keeps ids and visiting times alone, a sorted set per user and kind.
+# Names, links, avatars and access are read from the database whenever the
+# menu opens, so it follows every rename, transfer and membership change.
 class RecentNavigation
   LIMIT = 5
   TTL = 90.days.to_i
 
-  Avatar = Data.define(:name, :avatar_url)
-  Entry  = Data.define(:id, :label, :href, :avatar)
+  Entry = Data.define(:id, :label, :href, :avatar)
 
   def initialize(user)
     @user = user
@@ -31,82 +27,70 @@ class RecentNavigation
 
     visited_at = Time.current.to_f
     Sidekiq.redis do |redis|
-      { repos: repo && entry_for(repo), teams: team && entry_for(team) }.each do |kind, entry|
-        next unless entry
+      { repos: repo, teams: team }.each do |kind, record|
+        next unless record
 
         redis.multi do |transaction|
-          transaction.call('ZADD', key(kind), 'GT', visited_at, entry.id)
+          transaction.call('ZADD', key(kind), 'GT', visited_at, record.id)
           transaction.call('ZREMRANGEBYRANK', key(kind), 0, -LIMIT - 1)
           transaction.call('EXPIRE', key(kind), TTL)
-          transaction.call('HSET', data_key(kind), entry.id, payload_for(entry))
-          transaction.call('EXPIRE', data_key(kind), TTL)
         end
-        forget_dropped(redis, kind)
       end
     end
   end
 
-  # [repositories, teams], the most recently visited first. An id without
-  # its data (recorded before the data was kept) is passed over.
+  # [repositories, teams] the user can read, the most recently visited first
   def entries
-    Sidekiq.redis do |redis|
-      %i[repos teams].map do |kind|
-        ids = redis.call('ZREVRANGE', key(kind), 0, LIMIT - 1)
-        payloads = ids.empty? ? [] : redis.call('HMGET', data_key(kind), *ids)
-        ids.zip(payloads).filter_map { |id, payload| payload && load_entry(id, payload) }
-      end
-    end
+    [ repo_entries, team_entries ]
   end
 
   private
 
-  def entry_for(record)
-    case record
-    when Repo
-      namespace = record.namespace
-      return unless namespace
+  def repo_entries
+    ids = visited_ids(:repos)
+    repos = Repo.where(id: ids).includes(:namespace).index_by(&:id)
+    forget(:repos, ids - repos.keys)
 
-      Entry.new(
-        id: record.id,
-        label: record.path_with_namespace,
-        href: Gitskiff::Routes.url_helpers.repo_path(namespace.complete_path.presence || namespace.path, record.path),
-        avatar: avatar_for(namespace.team? ? namespace.team : namespace.user)
-      )
-    when Team
-      Entry.new(
-        id: record.id,
-        label: record.name.presence || record.path,
-        href: Gitskiff::Routes.url_helpers.team_home_path(record.complete_path.presence || record.path),
-        avatar: avatar_for(record)
-      )
-    end
+    repos.values_at(*ids).compact.filter_map { |repo| repo_entry(repo) if @user.can_read_repo?(repo) }
   end
 
-  # What shared/_avatar reads from a User or Team: the name it falls back
-  # through and the uploaded picture, if there is one
-  def avatar_for(subject)
-    return unless subject
+  def team_entries
+    ids = visited_ids(:teams)
+    teams = Team.where(id: ids).index_by(&:id)
+    forget(:teams, ids - teams.keys)
+    readable = readable_teams.where(id: ids).ids
 
-    Avatar.new(
-      name: subject.name.presence || subject.try(:username).presence || subject.try(:path).to_s,
-      avatar_url: subject.avatar_url
+    teams.values_at(*ids).compact.filter_map { |team| team_entry(team) if readable.include?(team.id) }
+  end
+
+  def repo_entry(repo)
+    namespace = repo.namespace
+    return unless namespace
+
+    Entry.new(
+      id: repo.id,
+      label: repo.path_with_namespace,
+      href: Gitskiff::Routes.url_helpers.repo_path(namespace.complete_path.presence || namespace.path, repo.path),
+      avatar: nil
     )
   end
 
-  def payload_for(entry)
-    JSON.generate(label: entry.label, href: entry.href, avatar: entry.avatar.to_h)
+  def team_entry(team)
+    Entry.new(
+      id: team.id,
+      label: team.name.presence || team.path,
+      href: Gitskiff::Routes.url_helpers.team_home_path(team.complete_path.presence || team.path),
+      avatar: team
+    )
   end
 
-  def load_entry(id, payload)
-    data = JSON.parse(payload, symbolize_names: true)
-    Entry.new(id: id.to_i, label: data[:label], href: data[:href], avatar: Avatar.new(**data[:avatar]))
+  def visited_ids(kind)
+    Sidekiq.redis { |redis| redis.call('ZREVRANGE', key(kind), 0, LIMIT - 1) }.map(&:to_i)
   end
 
-  # The hash keeps a field per id of the sorted set; the ids the trim in
-  # #record dropped lose theirs
-  def forget_dropped(redis, kind)
-    dropped = redis.call('HKEYS', data_key(kind)) - redis.call('ZRANGE', key(kind), 0, -1)
-    redis.call('HDEL', data_key(kind), *dropped) if dropped.any?
+  # Ids of deleted records give their places back
+  def forget(kind, ids)
+    Sidekiq.redis { |redis| redis.call('ZREM', key(kind), *ids) } if ids.any?
   end
 
   def readable_teams
@@ -117,9 +101,5 @@ class RecentNavigation
 
   def key(kind)
     "recent_navigation:#{@user.id}:#{kind}"
-  end
-
-  def data_key(kind)
-    "#{key(kind)}:data"
   end
 end
