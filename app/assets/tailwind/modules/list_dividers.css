@@ -6,7 +6,7 @@
   background-color: var(--app-list-bg, var(--app-header-bg));
 }
 
-html[data-theme="classic"] {
+html[data-theme="gray_white"] {
   --app-list-bg: var(--color-slate-100);
 }
 

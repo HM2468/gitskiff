@@ -68,7 +68,7 @@ body:has(> .gs-app-shell > #gs-namespace-sidebar) > #gs-header .gs-header-menu {
   border-block-end: 1px solid var(--app-header-border);
 }
 
-/* Header controls (namespace switcher, bell, "+"). Classic values equal
+/* Header controls (namespace switcher, bell, "+"). Gray White values equal
    .btn-ghost / bg-gray-200, so the default look is unchanged; a theme
    retints them through its own header tokens (themes.css). */
 #gs-header .gs-header-control {

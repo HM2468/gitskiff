@@ -1,6 +1,6 @@
 /*  Design tokens — every CSS custom property the app styles read.
     The unlayered :root below holds the chrome / button / input / folder /
-    syntax / code / Markdown variables ("classic"; the default theme is Users::ThemeService::DEFAULT_THEME);
+    syntax / code / Markdown variables (Gray White, the default theme);
     themes.css overrides them per theme. The @layer components :root at
     the end holds the semantic colors and the shared control heights. */
 
@@ -53,7 +53,7 @@
      card, with a lit top edge and a hairline frame the selected row is a
      frosted-glass tile. Text >= 4.5:1 on the card, on the hover wash and on
      the selected tile in every theme (the selected ink is a step darker than
-     the rail's in classic and airy, where the accent itself is too light on
+     the rail's in Gray White and airy, where the accent itself is too light on
      the pale tint). The dropdown menus that open on the same ground
      (.dropdown-on-rail, modules/dropdown.css — the header's create
      menu)
@@ -73,7 +73,7 @@
   --app-flyout-menu-selected-fg: #0550ae;
   --app-flyout-menu-border: var(--app-panel-border);
   --app-flyout-menu-danger: var(--color-danger-hover);
-  /* Header bar itself — light in every theme (docs/coding_rules/themes.md §F9): classic's
+  /* Header bar itself — light in every theme (docs/coding_rules/themes.md §F9): Gray White's
      white bar here; a theme block in themes.css gives it the lightest step
      of its hue (ground, border, hover and control fills) and darkens the
      muted and link inks a step, never the rail's dark color. Its dropdown
@@ -81,7 +81,7 @@
      except the create menu, which opens on the rail's ground
      (.dropdown-on-rail). The open repository tab (repo.css
     .repo-nav-tab-active) is the flyout menu's selected look on the bar: its
-    wash and ink, which classic and the light themes take from the flyout's
+    wash and ink, which Gray White and the light themes take from the flyout's
     own tokens (a light card, like the bar). Navy, forest and charcoal —
     whose flyout is dark with a light ink — keep the wash where it is not
     white and give the light bar a dark ink of their hue in themes.css. Text
@@ -103,7 +103,7 @@
   --tab-hover-bg: color-mix(in srgb, var(--app-header-selected-fg) 17%, transparent);
   --brand-git-color: #1e3a6e;
   --brand-skiff-gradient: linear-gradient(135deg, #1e3a6e 0%, #e8440a 100%);
-  /* Buttons (.btn-* / .btn-icon-* variants). Classic = the pre-theme look;
+  /* Buttons (.btn-* / .btn-icon-* variants). Gray White = the pre-theme look;
      danger stays semantic (--color-danger, --btn-danger-fg) in every theme.
      --btn-accent-fg is the ink on the accent: a theme with a light accent
      (forest) makes it dark, and everything that sits on the accent (the
@@ -153,7 +153,7 @@
   /* Form-control surfaces (modules/forms.css): the filled flat input family
      — idle fill and its hover step, focus opening to the card white with the
      3px ring, the inert disabled / readonly surface, and the error edge
-     (error stays semantic, so themes never override it). Classic = the
+     (error stays semantic, so themes never override it). Gray White = the
      chrome's cool gray; themes retint the family (themes.css). */
   --input-bg: #eef1f4;
   --input-hover-bg: #e4e9ef;

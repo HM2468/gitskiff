@@ -1,5 +1,5 @@
 /*  Color themes (Users::ThemeService, <html data-theme>). The token values
-    in tokens.css are "classic"; each theme below only overrides chrome
+    in tokens.css are Gray White; each theme below only overrides chrome
     tokens — icon rail, flyout menu, content canvas, the header's light
     tint — the --btn-* button tokens, the --input-* form-control family,
     the --tooltip-* tokens (short pill + long-text card) and the folder
@@ -11,7 +11,7 @@
     menu that opens on the same ground (dropdown-on-rail, dropdown.css — it
     reads the flyout menu's tokens and the dark-glass rules below). The
     header bar stays light in every theme (docs/coding_rules/themes.md §F9): a theme gives it
-    the lightest step of its own hue, never the rail's dark color — classic
+    the lightest step of its own hue, never the rail's dark color — Gray White
     keeps the white bar of tokens.css. Its block sets the ground, the border
     and the hover / control fills one step apart (the rail's own tone is too
     deep for them: on sage it leaves the hover 1.03:1 off the bar), and
@@ -30,10 +30,10 @@
     card (repos/blobs/show, .code-view-plain), a light document that carries no
     .code-theme, and must take the theme's tint there too. The dark themes'
     header is the dark editor's bar and stays in .code-theme — that card is
-    a light document in every theme and keeps classic's light header. */
+    a light document in every theme and keeps Gray White's light header. */
 
 /*  Code view palettes per theme, scoped to .code-theme (Blob code, code
-    search results and API docs). Classic stays GitHub light, airy reads like
+    search results and API docs). Gray White stays GitHub light, airy reads like
     VS Code Light Modern, sage and paper keep the GitHub light roles and
     only retint the light surfaces, navy keeps the VS Code Dark Modern
     syntax roles on the rail-navy surface (#0f2744, the icon-rail color)
@@ -131,7 +131,7 @@ html[data-theme="navy"] .code-theme {
 }
 html[data-theme="sage"] .code-theme {
   /* GitHub light roles on the mist-green surfaces; the line numbers one step
-     darker than classic's so they clear 4.5:1 on the hover and selected
+     darker than Gray White's so they clear 4.5:1 on the hover and selected
      cells too, and the selected cell kept light enough for the active
      line number (the primary blue) to do the same */
   --code-gutter-fg: #5f6a74;
@@ -422,7 +422,7 @@ html[data-theme="navy"] {
   --app-flyout-menu-danger: var(--color-red-400);
   /* Tooltips: the pill takes the navy ramp's hover step (#1d3b5f, one step
      up from the rail navy — the deep #0f2744 reads as near black next to
-     classic's charcoal pill). That step is only 1.3:1 off the rail navy and
+     Gray White's charcoal pill). That step is only 1.3:1 off the rail navy and
      the flyout menu's, so pills hanging off that dark chrome would melt
      into them; a light steel edge (7.3:1 on #0f2744) plus a soft drop
      shadow lifts the pill off any ground, dark rail or light canvas (the
@@ -463,7 +463,7 @@ html[data-theme="airy"] {
   --btn-icon-outline-border: #d8e1ee;
   --btn-icon-outline-hover-border: #b9c7dc;
   /* Inputs take the airy blue tint (the subtle-button ramp); the focus
-     ring stays classic blue-100 — airy's accent is the same primary
+     ring stays Gray White's blue-100 — airy's accent is the same primary
      blue — and the disabled surface recedes to the canvas tone */
   --input-bg: #e8effa;
   --input-hover-bg: #dbe5f5;
@@ -488,15 +488,15 @@ html[data-theme="airy"] {
   --code-header-bg: #f5f8fd;
   --code-header-hover-bg: #e8effa;
   --app-rail-fg: #57606a;
-  /* Glass tiles (classic's note): translucent washes, airy's own blue for
+  /* Glass tiles (Gray White's note): translucent washes, airy's own blue for
      the selected one */
   --app-rail-hover-bg: rgb(255 255 255 / 0.8);
   --app-rail-selected-bg: color-mix(in srgb, #d3e3fd 75%, transparent);
   /* The flyout menu takes the airy rail tone; the rest of its inks are
-     classic's */
+     Gray White's */
   --app-flyout-menu-bg: #e9effa;
   /* Tooltips: steel-blue pill (airy's cool family, clearly lighter than the
-     charcoal classic pill) */
+     charcoal Gray White pill) */
   --tooltip-tip-bg: #33517c;
 }
 
@@ -562,7 +562,7 @@ html[data-theme="paper"] {
   /* The ink is the accent, the selected rail item and the tooltip pill;
      warm grays take the neutral surfaces. The canvas sits one step deeper
      than the warm white so white cards still stand off it (the white itself
-     is only 1.05:1 off a card). Folder tokens stay classic */
+     is only 1.05:1 off a card). Folder tokens stay Gray White's */
   --btn-accent-bg: #190300;
   --btn-accent-hover-bg: #3b2a24;
   --btn-black-bg: #190300;
@@ -691,7 +691,7 @@ html[data-theme="charcoal"] {
   /* Accent buttons take the sidebar's own color — the icon rail's charcoal
      with the acid tint mixed in, the same 12% mix the rail wears
      (.phase-tint, shared.css) — so the primary button, the checked switch
-     and the checkbox accent read as the rail; white ink on it (classic's),
+     and the checkbox accent read as the rail; white ink on it (Gray White's),
      hover the graphite step (#282828) under the same tint */
   --btn-accent-bg: color-mix(in srgb, #e1fd09 12%, #0f0f0f);
   --btn-accent-hover-bg: color-mix(in srgb, #e1fd09 12%, #282828);
