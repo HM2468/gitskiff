@@ -1333,9 +1333,8 @@ en:
         repositories:
           empty: No recently visited repositories.
           title: Recent repositories
-        teams:
-          empty: No recently visited teams.
-          title: Recent teams
+        workspaces:
+          title: Recent workspaces
       repo_load_failed: Failed to load repositories.
       repo_role: 'Your role in this repository: %{role} · see what it allows'
       repo_search_placeholder: Search repositories…

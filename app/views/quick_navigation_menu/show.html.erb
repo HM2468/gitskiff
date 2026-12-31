@@ -1,9 +1,12 @@
-<%# The header's quick navigation menu: the repositories and teams the user
+<%# The header's quick navigation menu: the workspaces and repositories the user
     visited last (RecentNavigation), most recent first, each row rendered from
-    the data kept in Redis with the visit. A repository row splits its label
-    into the name and, under it, the namespace. %>
+    the data kept in Redis with the visit. The user's personal workspace heads
+    the workspaces whether visited or not. A row with a second line shows it
+    under the name: a repository's namespace, the personal workspace's kind. %>
 <%= turbo_frame_tag 'header_quick_navigation_menu', target: '_top' do %>
-  <% { teams: [ @teams, :team_line ], repositories: [ @repos, :repo ] }.each_with_index do |(kind, (entries, icon)), index| %>
+  <% personal = RecentNavigation::Entry.new(id: current_user.id, label: current_user.name.presence || current_user.username,
+                                            href: user_workspaces_path(current_user.username), avatar: current_user) %>
+  <% { workspaces: [ [ personal, *@teams ], :workspaces ], repositories: [ @repos, :repo ] }.each_with_index do |(kind, (entries, icon)), index| %>
     <% if index.positive? %>
       <div class="dropdown-divider" role="separator"></div>
     <% end %>
@@ -17,20 +20,21 @@
           <li>
             <%= link_to entry.href, class: class_names(dropdown_item_class, 'quick-nav-row') do %>
               <% if kind == :repositories %>
-                <% namespace, _, name = entry.label.rpartition('/') %>
+                <% hint, _, name = entry.label.rpartition('/') %>
                 <span class="quick-nav-tile">
                   <%= remix_icon(:repo, aria: { hidden: true }) %>
                 </span>
-                <span class="min-w-0 whitespace-normal wrap-anywhere">
-                  <span class="block font-medium leading-5"><%= name %></span>
-                  <% if namespace.present? %>
-                    <span class="block text-xs font-normal leading-4 text-gray-600"><%= namespace %></span>
-                  <% end %>
-                </span>
               <% else %>
+                <% name = entry.label %>
+                <% hint = entry.equal?(personal) ? t('layouts.header.personal_workspace') : nil %>
                 <%= render 'shared/avatar', subject: entry.avatar, size: :md, link: false %>
-                <span class="min-w-0 whitespace-normal wrap-anywhere font-medium leading-5"><%= entry.label %></span>
               <% end %>
+              <span class="min-w-0 whitespace-normal wrap-anywhere">
+                <span class="block font-medium leading-5"><%= name %></span>
+                <% if hint.present? %>
+                  <span class="block text-xs font-normal leading-4 text-gray-600"><%= hint %></span>
+                <% end %>
+              </span>
               <%= remix_icon(:arrow_right, extra_class: 'quick-nav-arrow ml-auto', aria: { hidden: true }) %>
             <% end %>
           </li>
