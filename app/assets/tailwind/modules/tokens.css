@@ -4,6 +4,19 @@
     themes.css overrides them per theme. The @layer components :root at
     the end holds the semantic colors and the shared control heights. */
 
+/* bg-theme-*, text-theme-*, border-theme-*: resolved where they are used, so
+   they follow the theme of the page */
+@theme inline {
+  --color-theme-100: var(--theme-100);
+  --color-theme-200: var(--theme-200);
+  --color-theme-300: var(--theme-300);
+  --color-theme-400: var(--theme-400);
+  --color-theme-500: var(--theme-500);
+  --color-theme-500-fg: var(--theme-500-fg);
+  --color-theme-600: var(--theme-600);
+  --color-theme-600-accent: var(--theme-600-accent);
+}
+
 /*  App chrome (global)
    The header (#gs-header), the icon-rail sidebar (#gs-namespace-sidebar) and
    the flyout menu (#gs-flyout-menu) read their geometry and surface tones
@@ -22,6 +35,17 @@
      cool-gray family, no slate cast mixing in. The icon rail reads one step
      deeper than the content so it registers as chrome, not content; the side
      panels (repository settings, insights) take the canvas tone. */
+  /* The theme color ramp, lightest to deepest (docs/coding_rules/themes.md
+     "Color ramp"). --theme-tone says whether the side chrome is light or
+     dark; a dark theme also sets --theme-600 and --theme-600-accent. 500 is
+     the primary button's color, so it follows the accent tokens */
+  --theme-tone: light;
+  --theme-100: #ffffff;
+  --theme-200: #f3f4f6;
+  --theme-300: #e5e7eb;
+  --theme-400: #d1d5dc;
+  --theme-500: var(--btn-accent-bg);
+  --theme-500-fg: var(--btn-accent-fg);
   --app-canvas-bg: #f6f8fa;
   --app-content-bg: #ffffff;
   --app-panel-bg: #ffffff;

@@ -358,6 +358,13 @@ html[data-theme="charcoal"] .code-view[data-controller~="code-view"] {
 }
 
 html[data-theme="navy"] {
+  --theme-tone: dark;
+  --theme-100: #f4f7fb;
+  --theme-200: #e8eef6;
+  --theme-300: #d9e3ef;
+  --theme-400: #cddaea;
+  --theme-600: #0f2744;
+  --theme-600-accent: #ffffff;
   --repo-folder-icon: #3a6ea5;
   --repo-folder-name: #1d3b5f;
   --repo-folder-row-name: #1d3b5f;
@@ -447,6 +454,11 @@ html[data-theme="navy"] .dropdown-on-rail {
 }
 
 html[data-theme="airy"] {
+  --theme-tone: light;
+  --theme-100: #f5f8fd;
+  --theme-200: #e9effa;
+  --theme-300: #dbe5f5;
+  --theme-400: #cddcf2;
   --repo-folder-icon: #4a8fe8;
   --repo-folder-row-name: var(--color-primary);
   --kb-folder-icon: var(--color-amber-600);
@@ -501,6 +513,11 @@ html[data-theme="airy"] {
 }
 
 html[data-theme="sage"] {
+  --theme-tone: light;
+  --theme-100: #eef4f0;
+  --theme-200: #e6eee8;
+  --theme-300: #d8e4dc;
+  --theme-400: #cde0d4;
   --repo-folder-icon: #4185df;
   --kb-folder-icon: #c9741a;
   --kb-folder-name: #1b412d;
@@ -559,6 +576,11 @@ html[data-theme="sage"] {
 }
 
 html[data-theme="paper"] {
+  --theme-tone: light;
+  --theme-100: #fbf2ea;
+  --theme-200: #f3e9e2;
+  --theme-300: #eadcd2;
+  --theme-400: #e0cfc2;
   /* The ink is the accent, the selected rail item and the tooltip pill;
      warm grays take the neutral surfaces. The canvas sits one step deeper
      than the warm white so white cards still stand off it (the white itself
@@ -619,6 +641,13 @@ html[data-theme="paper"] {
     step. Rail ink is the silver, the selected tile the light green
     step (#8fe07f — the green itself is 3:1 off the deep green). */
 html[data-theme="forest"] {
+  --theme-tone: dark;
+  --theme-100: #f4f8f6;
+  --theme-200: #e6eee9;
+  --theme-300: #d8e4de;
+  --theme-400: #cbe0d3;
+  --theme-600: #062320;
+  --theme-600-accent: #8fe07f;
   --repo-folder-icon: #3a6ea5;
   --repo-folder-row-name: #1c3a33;
   --kb-folder-icon: #c2721b;
@@ -686,6 +715,13 @@ html[data-theme="forest"] {
     off white); the acid is ink on light ground only as its olive step
     (#414c08 — the tint counters). */
 html[data-theme="charcoal"] {
+  --theme-tone: dark;
+  --theme-100: #f6f6f6;
+  --theme-200: #ececec;
+  --theme-300: #e0e0e0;
+  --theme-400: #d6d6d6;
+  --theme-600: #0f0f0f;
+  --theme-600-accent: #e1fd09;
   --repo-folder-icon: #3a6ea5;
   --kb-folder-icon: #c2721b;
   /* Accent buttons take the sidebar's own color — the icon rail's charcoal
