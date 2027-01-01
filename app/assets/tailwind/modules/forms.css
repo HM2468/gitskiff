@@ -182,7 +182,7 @@
     transition-duration: 150ms;
     height: var(--control-height);
   }
-  .search-box:not(.glass-card):hover {
+  .search-box:not(.glass-input):hover {
     background-color: var(--input-hover-bg);
   }
 

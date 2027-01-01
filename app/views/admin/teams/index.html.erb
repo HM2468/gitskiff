@@ -34,7 +34,7 @@
                   <div class="w-44 max-w-full">
                     <%= render 'shared/user_dropdown_list', input_name: 'owner_id',
                           remote_url: system_users_path(exclude_ids: owner.id),
-                          preselected: [selected_owner], trigger_extra_class: 'glass-card' %>
+                          preselected: [selected_owner], trigger_extra_class: 'glass-input' %>
                   </div>
                   <%= form.submit t('admin.teams.change_owner'), class: ui_button_class(:primary, size: :sm) %>
                 <% end %>

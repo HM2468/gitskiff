@@ -39,12 +39,12 @@
         <div class="bg-theme-300 flex flex-wrap items-center gap-2 rounded-t-lg border-b border-(--app-panel-border) px-5 py-3">
           <%= render 'shared/sprints_select_list',
                 sprints: @sprints, selected_sprint: @selected_sprint,
-                borderless: true, trigger_extra_class: 'glass-card',
+                borderless: true, trigger_extra_class: 'glass-input',
                 wrapper_class: 'min-w-40 flex-1',
                 wrapper_data: { sprint_planning_target: 'sprintSelect',
                                 action: 'sprints-select:change->sprint-planning#showSprint' } %>
           <div class="w-36 flex-shrink-0">
-            <%= ui_select_dropdown trigger_extra_class: 'glass-card', name: 'sprint_status', filter_title: t('cicd.status'),
+            <%= ui_select_dropdown trigger_extra_class: 'glass-input', name: 'sprint_status', filter_title: t('cicd.status'),
                   options: [[t('sprints.planning.all_statuses'), ''],
                             [t('sprints.statuses.active'), 'active'],
                             [t('sprints.statuses.planned'), 'planned']],

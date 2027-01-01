@@ -11,10 +11,10 @@
       <div class="space-y-4 max-w-3xl">
         <%= ui_input(:name, f: f, label: t('profiles.show.name'),
               value: current_user.name,
-              hint: t('profiles.show.name_hint'), extra_class: "maxlength-60 glass-card") %>
+              hint: t('profiles.show.name_hint'), extra_class: "maxlength-60 glass-input") %>
         <%= ui_input(:motto, f: f, label: t('profiles.show.motto'),
               value: current_user.motto,
-              hint: t('profiles.show.motto_hint'), extra_class: "maxlength-100 glass-card") %>
+              hint: t('profiles.show.motto_hint'), extra_class: "maxlength-100 glass-input") %>
         <%= ui_button t('common.save'), variant: :primary, type: :submit %>
       </div>
     <% end %>
@@ -34,7 +34,7 @@
   <%= form_with url: profile_update_username_path(namespace: current_user.username), method: :put, data: { turbo: false } do |f| %>
     <div class="space-y-4 max-w-3xl">
       <%= ui_input(:username, label: t('profiles.account.new_namespace'), value: current_user.username,
-            extra_class: "glass-card") %>
+            extra_class: "glass-input") %>
       <%= ui_button t('profiles.account.change_namespace'), variant: :primary, type: :submit %>
     </div>
   <% end %>
@@ -52,7 +52,7 @@
               label: t('profiles.initial_branch.label'),
               value: @namespace.initial_branch.presence || "main",
               hint: t('profiles.initial_branch.hint'),
-              extra_class: "glass-card") %>
+              extra_class: "glass-input") %>
         <%= ui_button t('common.save'), variant: :primary, type: :submit %>
       </div>
     <% end %>

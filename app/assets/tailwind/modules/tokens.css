@@ -60,7 +60,7 @@
   --app-nav-hover-fg: #1f2937;
   /* Icon rail (#gs-namespace-sidebar): a phase tint — the rail tint mixed
      into the rail tone by .phase-tint (shared.css) — with frosted-glass
-     tiles (.glass-card) for items. Hover and selected tints are translucent,
+     tiles (.glass-tile) for items. Hover and selected tints are translucent,
      so the glass stays visible under them: hover brightens the tile,
      selected lays the primary tint over it */
   --app-rail-tint: var(--color-primary);

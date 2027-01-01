@@ -439,13 +439,13 @@ html[data-theme="navy"] {
   --tooltip-tip-shadow: 0 0 0 1px #9fb6d4, 0 4px 12px rgb(8 18 32 / 0.25);
 }
 
-/*  The rail's frosted-glass tiles (.glass-card, shared.css) on the navy
+/*  The rail's frosted-glass tiles (.glass-tile, shared.css) on the navy
     rail, and the flyout menu's and the create menu's selected rows
     (.dropdown-on-rail, dropdown.css) on the same ground: dark glass — a
     faint light wash with a lit edge and a frame in white. Scoped to the dark
     surface, like the code-theme pills above: the light glass stays
     everywhere else. */
-html[data-theme="navy"] #gs-namespace-sidebar .glass-card,
+html[data-theme="navy"] #gs-namespace-sidebar .glass-tile,
 html[data-theme="navy"] #gs-flyout-menu,
 html[data-theme="navy"] .dropdown-on-rail {
   --glass-bg: rgb(255 255 255 / 0.08);
@@ -786,8 +786,8 @@ html[data-theme="charcoal"] {
 /*  The rail's frosted-glass tiles on the forest and charcoal rails, and the
     flyout menu's and the create menu's selected rows: the same dark glass
     as navy's (rule above) */
-html[data-theme="forest"] #gs-namespace-sidebar .glass-card,
-html[data-theme="charcoal"] #gs-namespace-sidebar .glass-card,
+html[data-theme="forest"] #gs-namespace-sidebar .glass-tile,
+html[data-theme="charcoal"] #gs-namespace-sidebar .glass-tile,
 html:is([data-theme="forest"], [data-theme="charcoal"]) #gs-flyout-menu,
 html:is([data-theme="forest"], [data-theme="charcoal"]) .dropdown-on-rail {
   --glass-bg: rgb(255 255 255 / 0.08);

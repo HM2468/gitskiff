@@ -13,7 +13,7 @@
     so the rail never moves (modules/shell.css "App shell"). The rail is a
     phase tint (shared.css) — the look of a sprint board column header,
     in the primary color — and every item is a frosted-glass tile on it
-    (.glass-card), like a ticket card on a column; hover and selected tints
+    (.glass-tile), like a ticket card on a column; hover and selected tints
     come from the --app-rail-* tokens (modules/tokens.css); the selected tint
     is the tile's ::before, the sliding highlight. In the namespace layouts
     the rail is also the flyout-menu target that opens the flyout menu
@@ -35,7 +35,7 @@
         <%= link_to item_url,
               aria: { label: item[:label], current: ('page' if is_active) },
               data: (item[:tooltip_only] ? { flyout_menu_tooltip_only: true } : { flyout_menu_target: 'tile', flyout_menu_scope: item[:tab] }),
-              class: "gs-sidebar-link glass-card group relative flex items-center justify-center text-xs font-medium #{'is-selected' if is_active}" do %>
+              class: "gs-sidebar-link glass-tile group relative flex items-center justify-center text-xs font-medium #{'is-selected' if is_active}" do %>
           <%# Colors come from the --app-rail-* tokens (modules/tokens.css) %>
           <span class="flex h-7 w-7 items-center justify-center text-xl">
             <% if item[:icon] == :ticket %>
@@ -54,7 +54,7 @@
         <button type="button"
                 aria-label="<%= item[:label] %>"
                 data-flyout-menu-target="tile" data-flyout-menu-scope="<%= item[:tab] %>"
-                class="gs-sidebar-link glass-card group relative flex w-full items-center justify-center text-xs font-medium">
+                class="gs-sidebar-link glass-tile group relative flex w-full items-center justify-center text-xs font-medium">
           <span class="flex h-7 w-7 items-center justify-center text-xl">
             <%= remix_icon(item[:icon], extra_class: 'text-xl') %>
           </span>

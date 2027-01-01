@@ -12,7 +12,7 @@
     <nav aria-label="<%= t('repos.commits.graph.view') %>">
       <% list_label = t('repos.commits.graph.list')
          graph_label = t('repos.commits.graph.title') %>
-      <%= ui_dropdown(label: (@graph_view ? graph_label : list_label), align: :right, width: :sm, trigger_class: 'glass-card') do %>
+      <%= ui_dropdown(label: (@graph_view ? graph_label : list_label), align: :right, width: :sm, trigger_class: 'glass-input') do %>
         <%= link_to list_label, repo_commits_path(params[:namespace], params[:repo_path], ref: @ref),
               class: "dropdown-item #{'selected' unless @graph_view}",
               aria: { current: ('page' unless @graph_view) } %>
@@ -29,7 +29,7 @@
                current_ref:    @ref,
                default_branch:,
                filter_title:   (t('repos.commits.ref_filter') if @ref.blank?),
-               trigger_class: "btn btn-md dropdown-trigger glass-card #{'active pr-10' if ref_active}",
+               trigger_class: "btn btn-md dropdown-trigger glass-input #{'active pr-10' if ref_active}",
                url_template:   "#{commits_path}?ref={ref}#{'&view=graph' if @graph_view}",
                align:          :right %>
       <% if ref_active %>
@@ -49,7 +49,7 @@
                       label: t('repos.pull_requests.index.filter.author'),
                       align: :right,
                       active: @author.present?,
-                      trigger_class: "glass-card #{'pr-10' if @author.present?}",
+                      trigger_class: "glass-input #{'pr-10' if @author.present?}",
                       menu_data: { controller: 'list-filter', action: 'search-box:search->list-filter#filter' }) do %>
         <%# The box filters the list in the browser; it sits inside the GET
             commits form, so it must not send it. %>

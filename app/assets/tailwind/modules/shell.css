@@ -19,7 +19,7 @@
 }
 
 /* Sidebar navigation stays flat; only pop-up menus use elevated shadows. */
-.gs-sidebar-panel:not(.glass-card) {
+.gs-sidebar-panel:not(.glass-panel) {
   border: 1px solid var(--app-panel-border);
   box-shadow: none;
 }
@@ -31,7 +31,7 @@
 
 /* Rail colors come from the --app-rail-* tokens only; icons inherit them
    (remix glyphs and fill-current / currentColor SVGs). Each item is a
-   frosted-glass tile (.glass-card, shared.css) on the phase tint; the hover
+   frosted-glass tile (.glass-tile, shared.css) on the phase tint; the hover
    and selected tints are translucent, so the glass stays visible under
    them. */
 #gs-namespace-sidebar .gs-sidebar-link {
@@ -406,7 +406,7 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
 
 /*  The flyout menu's rows on the card's ground. A hover lays a thin wash of
     the selected ink over the row, and the selected row is a frosted-glass tile —
-    the same recipe as the rail's own tiles (.glass-card, shared.css): the
+    the same recipe as the rail's own tiles (.glass-tile, shared.css): the
     rail's selected wash on ::before, with a hairline frame — carrying the open tab's color bar on its right edge (::after, in
     the selected ink). Both are pseudo-elements so they glide with the rail
     tile's highlight (--gs-slide-from, the controller); without a glide it is
@@ -506,7 +506,7 @@ body.sidebar-resizing .gs-flyout-menu-resize-handle::before {
   color: var(--app-flyout-menu-fg-strong);
   background-color: var(--app-flyout-menu-hover-bg);
 }
-#gs-flyout-menu .search-box.glass-card:focus-within {
+#gs-flyout-menu .search-box.glass-input:focus-within {
   background-color: var(--glass-bg);
 }
 

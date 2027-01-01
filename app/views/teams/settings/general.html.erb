@@ -16,11 +16,11 @@
         <div class="space-y-4 max-w-3xl">
           <%= ui_input(:name, f: f, label: t('teams.settings.name'),
                 value: @team.name,
-                hint: t('teams.settings.name_hint'), autocomplete: 'organization', extra_class: "maxlength-35 glass-card") %>
+                hint: t('teams.settings.name_hint'), autocomplete: 'organization', extra_class: "maxlength-35 glass-input") %>
           <%# No f: here — ui_textarea drops :value on the form-builder branch %>
           <%= ui_textarea(:description, label: t('teams.settings.description'),
                 value: @team.description,
-                hint: t('teams.settings.description_hint'), rows: 4, extra_class: "maxlength-100 glass-card") %>
+                hint: t('teams.settings.description_hint'), rows: 4, extra_class: "maxlength-100 glass-input") %>
           <%= ui_button t('common.save'), variant: :primary, type: :submit %>
         </div>
       <% end %>
@@ -39,7 +39,7 @@
     <%= form_with url: team_settings_update_path_path(team_path), method: :put, data: { turbo: false } do |f| %>
       <div class="space-y-4 max-w-3xl">
         <%= ui_input(:path, label: t('teams.settings.new_path'), value: team_path, autocomplete: 'off',
-              extra_class: 'glass-card') %>
+              extra_class: 'glass-input') %>
         <%= ui_button t('teams.settings.change_path_btn'), variant: :primary, type: :submit %>
       </div>
     <% end %>
@@ -56,7 +56,7 @@
                 label: t('teams.settings.initial_branch_label'),
                 value: @namespace.initial_branch.presence || 'main',
                 hint: t('teams.settings.initial_branch_examples'),
-                extra_class: 'glass-card') %>
+                extra_class: 'glass-input') %>
           <%= ui_button t('common.save'), variant: :primary, type: :submit %>
         </div>
       <% end %>

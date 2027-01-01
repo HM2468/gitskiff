@@ -46,7 +46,7 @@
 }
 .repo-nav-tab,
 .repo-ref-control,
-.file-tree-search[data-controller~="repo-file-search"] .search-box.glass-card {
+.file-tree-search[data-controller~="repo-file-search"] .search-box.glass-input {
   transition:
     translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
     background-color 150ms ease-out,
@@ -74,7 +74,7 @@
   background-color: var(--tab-hover-bg);
 }
 .repo-ref-control:hover,
-.file-tree-search[data-controller~="repo-file-search"] .search-box.glass-card:hover:not(:focus-within) {
+.file-tree-search[data-controller~="repo-file-search"] .search-box.glass-input:hover:not(:focus-within) {
   color: var(--app-header-fg);
   background-color: color-mix(in srgb, var(--glass-bg) 58%, var(--app-header-hover-bg));
   box-shadow:
@@ -107,7 +107,7 @@
 @media (prefers-reduced-motion: reduce) {
   .repo-nav-tab,
   .repo-ref-control,
-  .file-tree-search[data-controller~="repo-file-search"] .search-box.glass-card {
+  .file-tree-search[data-controller~="repo-file-search"] .search-box.glass-input {
     transition: none;
   }
 }

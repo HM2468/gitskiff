@@ -8,7 +8,7 @@
 %>
 <% current = options.find { |option| option.first.to_s == selected.to_s } || options.first %>
 <% trigger = capture do %>
-  <button type="button" class="form-input form-input-borderless glass-card flex min-w-32 items-center justify-between gap-2 cursor-pointer"
+  <button type="button" class="form-input form-input-borderless glass-input flex min-w-32 items-center justify-between gap-2 cursor-pointer"
           aria-expanded="false" data-action="click->dropdown#toggle">
     <span class="truncate" title="<%= label %>"><%= label %></span>
     <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>

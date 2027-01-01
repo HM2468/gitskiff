@@ -22,11 +22,11 @@
     border-color: var(--dropdown-selected-fg);
     color: var(--dropdown-selected-fg);
   }
-  .btn.dropdown-trigger.glass-card:not(:hover, .active) {
+  .btn.dropdown-trigger.glass-input:not(:hover, .active) {
     background-color: var(--glass-bg);
     border-color: transparent;
   }
-  .btn.dropdown-trigger.glass-card.active:not(:hover) {
+  .btn.dropdown-trigger.glass-input.active:not(:hover) {
     background-color: var(--app-tab-selected-bg);
   }
 

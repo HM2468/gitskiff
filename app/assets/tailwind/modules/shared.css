@@ -102,8 +102,10 @@
     @apply flex flex-col gap-0.5 p-0.5;
   }
 
-  /*  Frosted-glass card (.glass-card: a static card, the states on the
-      ticket states page and the icon rail's tiles; .glass-card-hover: a ticket
+  /*  The frosted-glass recipe; the class names tell the functions apart.
+      .glass-card: a static card; .glass-panel: a side panel; .glass-tile:
+      the icon rail's tiles; .glass-input: a search box, dropdown trigger or
+      field; .glass-card-hover: a ticket
       card that lifts on hover — the sprint board ticket, team_home/
       _sprint_ticket, and a row of the planning page, team_sprints/
       _planning_row) — translucent white that blurs and saturates what is
@@ -118,6 +120,9 @@
       .btn-secondary (buttons.css) are a .btn on this surface: the colors
       come from the variant, never from utilities on a .btn */
   .glass-card,
+  .glass-panel,
+  .glass-tile,
+  .glass-input,
   .glass-btn,
   .btn-secondary,
   :where(.ticket-details) .form-input:where(:not(.dropdown-menu *)),
@@ -145,7 +150,9 @@
       cover the repository tabs, the ref control, the rail items and the
       admin panel's cards; the last rule is the ticket table's cells, whose
       glass follows the hovered button around it */
-  :where(a, button, .form-input, .search-box).glass-card:hover,
+  :where(a, button).glass-card:hover,
+  .glass-tile:hover,
+  .glass-input:hover,
   :where(.ticket-details, .auth-card) .form-input:hover,
   .group:hover > .glass-card {
     --glass-edge: transparent;

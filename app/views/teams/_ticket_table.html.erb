@@ -29,7 +29,7 @@
         <%# Repo issues are a single ticket type, so the type filter is team-only. %>
         <% unless repo_ticket_context? %>
         <% trigger = capture do %>
-          <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:ticket_type_id].present? %>"
+          <button type="button" class="form-input form-input-borderless glass-input flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:ticket_type_id].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="ticket-type-filter">
             <span class="truncate" title="<%= t('tickets.form.type') %>"><%= t('tickets.form.type') %></span>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
@@ -58,7 +58,7 @@
         <% end %>
 
         <% trigger = capture do %>
-          <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
+          <button type="button" class="form-input form-input-borderless glass-input flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="assignee-filter">
             <span class="truncate" title="<%= t('tickets.form.assignee') %>"><%= t('tickets.form.assignee') %></span>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
@@ -82,7 +82,7 @@
         <% end %>
 
         <% trigger = capture do %>
-          <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:priority].present? %>"
+          <button type="button" class="form-input form-input-borderless glass-input flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:priority].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="priority-filter">
             <span class="truncate" title="<%= t('tickets.form.priority') %>"><%= t('tickets.form.priority') %></span>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
@@ -108,7 +108,7 @@
         <% end %>
 
         <% trigger = capture do %>
-          <button type="button" class="form-input form-input-borderless glass-card flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:state_id].present? %>"
+          <button type="button" class="form-input form-input-borderless glass-input flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:state_id].present? %>"
                   data-action="click->dropdown#toggle" aria-expanded="false" data-testid="state-filter">
             <span class="truncate" title="<%= t('common.filter_titles.state') %>"><%= t('common.filter_titles.state') %></span>
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
