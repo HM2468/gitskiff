@@ -38,7 +38,7 @@
   </div>
   <div class="space-y-2">
     <% @deliveries.each do |delivery| %>
-      <details id="<%= dom_id(delivery) %>" class="group border border-theme-400 rounded-lg bg-white">
+      <details id="<%= dom_id(delivery) %>" class="group border border-theme-400 rounded-lg bg-theme-100">
         <summary class="flex flex-wrap items-center gap-x-4 gap-y-1 <%= cols %> px-4 py-3 cursor-pointer list-none">
           <span class="text-sm"><%= render 'web_hooks/delivery_status', delivery: %></span>
           <span class="flex min-w-0 items-center gap-2">

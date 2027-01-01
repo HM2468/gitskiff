@@ -104,7 +104,7 @@ export default class extends Controller {
 
     const hasSiblings = container.children.length > 0
     const row = document.createElement("div")
-    row.className = `flex items-start justify-between px-5 py-4 ${hasSiblings ? "border-t border-theme-400" : ""} bg-white`
+    row.className = `flex items-start justify-between px-5 py-4 ${hasSiblings ? "border-t border-theme-400" : ""} bg-theme-100`
     row.dataset.deployKeyId = item.id
     row.innerHTML = `
       <div class="flex-1 min-w-0 mr-4">

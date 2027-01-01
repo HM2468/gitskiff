@@ -143,7 +143,7 @@
                   extra_class: 'whitespace-nowrap',
                   data: { action: 'team-ticket-priority#addRow' } %>
           </div>
-          <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_4rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3">
+          <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_4rem_2.5rem] items-end gap-4 rounded-lg bg-theme-100 p-3">
             <div></div>
             <div>
               <label class="form-label"><%= t('teams.settings.ticket_priority.preset_name') %> <span class="text-danger">*</span></label>
@@ -161,7 +161,7 @@
 
         <div class="space-y-3" data-team-ticket-priority-target="rows">
           <% @custom_priorities.each_with_index do |priority, index| %>
-            <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_4rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3"
+            <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_4rem_2.5rem] items-end gap-4 rounded-lg bg-theme-100 p-3"
                  data-team-ticket-priority-target="row">
               <div class="pb-2 text-sm font-semibold text-gray-400" data-team-ticket-priority-target="rowNumber"><%= index + 1 %></div>
               <div>
@@ -190,7 +190,7 @@
         </div>
 
         <template data-team-ticket-priority-target="template">
-          <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_4rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3"
+          <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_4rem_2.5rem] items-end gap-4 rounded-lg bg-theme-100 p-3"
                data-team-ticket-priority-target="row">
             <div class="pb-2 text-sm font-semibold text-gray-400" data-team-ticket-priority-target="rowNumber"></div>
             <div>

@@ -9,7 +9,7 @@
      [ 'comments',    t('discussions.tabs.comments'),    counts[:comments] ],
      [ 'attachments', t('discussions.tabs.attachments'), counts[:attachments] ]
    ] %>
-<div class="rounded-lg border <%= themed ? 'bg-white border-(--app-panel-border)' : 'border-theme-400 bg-white' %>" data-controller="tabs" data-tabs-active-value="activities">
+<div class="rounded-lg border <%= themed ? 'bg-theme-100 border-(--app-panel-border)' : 'border-theme-400 bg-white' %>" data-controller="tabs" data-tabs-active-value="activities">
   <div class="border-b px-5 <%= themed ? 'bg-theme-200 rounded-[inherit] rounded-b-none border-(--app-list-divider)' : 'border-theme-400' %>">
     <nav class="-mb-px flex flex-wrap gap-x-2" aria-label="<%= t('discussions.tabs.label') %>">
       <% tabs.each do |tab, label, count| %>

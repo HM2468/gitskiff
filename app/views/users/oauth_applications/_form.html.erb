@@ -6,7 +6,7 @@
 <%= form_with model: app, scope: :oauth_application, url:,
       method: app.new_record? ? :post : :put, multipart: true,
       data: { turbo: false } do |f| %>
-  <div class="space-y-5 bg-white px-6 py-5">
+  <div class="space-y-5 bg-theme-100 px-6 py-5">
     <% if app.errors[:base].any? %>
       <p class="text-sm text-danger"><%= app.errors[:base].to_sentence %></p>
     <% end %>
@@ -54,7 +54,7 @@
         <% if app.persisted? && app.logo_url %>
           <%# Current logo preview; the uploader's hidden input is appended after
               it in the form, so a newly uploaded logo takes precedence %>
-          <div class="mb-2 flex items-center gap-3 rounded-md border border-theme-400 bg-white px-3 py-2">
+          <div class="mb-2 flex items-center gap-3 rounded-md border border-theme-400 bg-theme-100 px-3 py-2">
             <%= image_tag app.logo_url, size: '32x32', class: 'h-8 w-8 shrink-0 rounded object-cover', alt: app.name %>
             <span class="min-w-0 flex-1 truncate font-mono text-xs text-gray-500" title="<%= app.logo %>"><%= app.logo %></span>
           </div>

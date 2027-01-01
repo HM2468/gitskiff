@@ -5,7 +5,7 @@
    role_options  = assignable_roles.map { |role| [ role.name, role.id ] }
    can_manage    = permissions.values_at(:change_role, :setting, :destroy).any? %>
 
-<section class="w-full border border-(--app-panel-border) rounded-lg bg-white overflow-hidden"
+<section class="w-full border border-(--app-panel-border) rounded-lg bg-theme-100 overflow-hidden"
          data-controller="team-member-dialog">
   <div class="bg-theme-200 px-5 py-3 border-b border-theme-400 flex flex-wrap items-center gap-3">
     <div class="flex items-baseline gap-2 mr-auto">

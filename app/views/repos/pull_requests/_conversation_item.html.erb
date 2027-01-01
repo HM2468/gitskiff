@@ -19,7 +19,7 @@
   <% can_resolve = item[:can_resolve] %>
   <% notes = Array(item[:comment]) %>
   <% root_note_id = notes.first&.dig(:id) || item[:diff_position_id] %>
-  <div class="border border-(--app-panel-border) rounded-lg overflow-hidden bg-white"
+  <div class="border border-(--app-panel-border) rounded-lg overflow-hidden bg-theme-100"
        data-pr-note-thread
        data-controller="pr-resolve-thread"
        data-pr-resolve-thread-failed-message-value="<%= t('common.errors.action_failed') %>"

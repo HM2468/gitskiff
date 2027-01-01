@@ -2,7 +2,7 @@
 <% scope = "admin.system_settings.sections.#{section.key}" %>
 <% title = t("#{scope}.title") %>
 <% customized = record.customized? %>
-<section id="<%= section.key %>" class="bg-white rounded-lg border border-(--app-panel-border) p-6">
+<section id="<%= section.key %>" class="bg-theme-100 rounded-lg border border-(--app-panel-border) p-6">
   <%# The test mail button posts this form elsewhere (formaction), so it takes the
       session-wide CSRF token instead of one bound to the form's own action %>
   <%= form_with url: admin_system_setting_path(section.key), method: :patch, scope: :setting, local: true,

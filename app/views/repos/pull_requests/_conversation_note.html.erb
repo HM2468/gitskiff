@@ -6,7 +6,7 @@
         subject: OpenStruct.new(name: author[:name].to_s, avatar_url: author[:avatar_url]),
         size: :sm, link: false %>
 
-  <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg overflow-hidden bg-white">
+  <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg overflow-hidden bg-theme-100">
     <div class="group"
          <% if can_act %>
          data-controller="pr-note"

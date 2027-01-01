@@ -30,7 +30,7 @@
       its own card, its name row and its four columns sit straight on the
       section, and the spacing does the grouping — a name sits closer to its
       columns than to the preset above %>
-  <div class="bg-white mb-6 rounded-lg border border-(--app-panel-border) p-6">
+  <div class="bg-theme-100 mb-6 rounded-lg border border-(--app-panel-border) p-6">
     <h3 class="section-title mb-1"><%= t('teams.settings.ticket_state.presets_title') %></h3>
     <p class="mb-4 text-sm text-gray-500"><%= t('teams.settings.ticket_state.presets_hint') %></p>
 
@@ -62,7 +62,7 @@
   </div>
 
   <% if @custom_preset_options.present? %>
-    <div class="bg-white mt-8 rounded-lg border border-(--app-panel-border) p-6">
+    <div class="bg-theme-100 mt-8 rounded-lg border border-(--app-panel-border) p-6">
       <h3 class="section-title mb-1"><%= t('teams.settings.ticket_state.custom_presets_title') %></h3>
       <p class="mb-4 text-sm text-gray-500"><%= t('teams.settings.ticket_state.custom_presets_hint') %></p>
 
@@ -138,7 +138,7 @@
                   extra_class: 'whitespace-nowrap',
                   data: { action: 'team-ticket-state#addRow' } %>
           </div>
-          <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_10rem_4rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3">
+          <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_10rem_4rem_2.5rem] items-end gap-4 rounded-lg bg-theme-100 p-3">
             <div></div>
             <div>
               <label class="form-label"><%= t('teams.settings.ticket_state.preset_name') %> <span class="text-danger">*</span></label>
@@ -157,7 +157,7 @@
 
         <div class="space-y-3" data-team-ticket-state-target="rows">
           <% @custom_states.each_with_index do |state, index| %>
-            <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_10rem_4rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3"
+            <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_10rem_4rem_2.5rem] items-end gap-4 rounded-lg bg-theme-100 p-3"
                  data-team-ticket-state-target="row">
               <div class="pb-2 text-sm font-semibold text-gray-400" data-team-ticket-state-target="rowNumber"><%= index + 1 %></div>
               <div>
@@ -210,7 +210,7 @@
         </div>
 
         <template data-team-ticket-state-target="template">
-          <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_10rem_4rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3"
+          <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_10rem_4rem_2.5rem] items-end gap-4 rounded-lg bg-theme-100 p-3"
                data-team-ticket-state-target="row">
             <div class="pb-2 text-sm font-semibold text-gray-400" data-team-ticket-state-target="rowNumber"></div>
             <div>

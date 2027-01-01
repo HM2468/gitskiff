@@ -1,4 +1,4 @@
-<section class="w-full border border-(--app-panel-border) rounded-lg bg-white overflow-hidden">
+<section class="w-full border border-(--app-panel-border) rounded-lg bg-theme-100 overflow-hidden">
   <% filter_params = request.query_parameters.slice('sub', 'ticket_type_id', 'assignee_id', 'priority', 'state_id', 'q', 'work', LocalDay::PARAM.to_s) %>
   <% filter_url = lambda do |changes|
        query = filter_params.merge(changes.stringify_keys).reject { |_key, value| value.blank? }

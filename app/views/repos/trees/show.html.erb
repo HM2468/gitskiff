@@ -178,12 +178,12 @@
                 <%= remix_icon(:file, extra_class: 'text-gray-500') %>
                 <%= readme[:name] %>
               </div>
-              <div class="px-4 py-6 prose max-w-none bg-white">
+              <div class="px-4 py-6 prose max-w-none bg-theme-100">
                 <%= readme[:data]&.html_safe %>
               </div>
             </div>
           <% elsif @tree[:add_readme_tip] && @summary[:can_admin_file] %>
-            <div class="border border-theme-400 rounded-md bg-white px-4">
+            <div class="border border-theme-400 rounded-md bg-theme-100 px-4">
               <%= render 'shared/empty_state', icon: :file,
                     title: t('repos.show.no_readme'),
                     description: t('repos.show.readme_description'),

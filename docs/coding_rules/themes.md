@@ -43,7 +43,7 @@ Every theme declares `--theme-tone`. A new theme follows the rules of its tone.
 A higher number is deeper. Use the Tailwind colors (`bg-theme-200`, `hover:bg-theme-300`, `border-theme-400`) or the variables (`var(--theme-200)`). `theme-500-fg` is the ink on 500; a dark theme also has `theme-600-accent`, the selected ink on 600. The values live in `modules/tokens.css` and `modules/themes.css` only.
 
 - `theme-100` is the blank ground of a page's content; `theme-500` is the primary button's color.
-- Surfaces get lighter from the outside in, one step per layer: side chrome and global header, the bars under it, the content, then the white lists and cards on it.
+- Surfaces get lighter from the outside in, one step per layer: side chrome and global header, the bars under it, the content. Lists and cards on the content keep its ground; their frame and title band set them off.
 
 | Layer | light | dark |
 |---|---|---|
@@ -52,14 +52,15 @@ A higher number is deeper. Use the Tailwind colors (`bg-theme-200`, `hover:bg-th
 | global header bar (`--app-global-header-bg`) | 300 | 300 |
 | repository tabs, ref bar, component title bars (`--app-header-bg`) | 200 | 200 |
 | content, sub-page tab bar | 100 | 100 |
-| lists, cards, dropdown panels | white | white |
+| lists and cards on the content | 100 | 100 |
+| dropdown panels, dialogs | white | white |
 
 ### Content and header states
 
 | Ground | hover (+1) | selected / emphasis (+2) |
 |---|---|---|
 | `theme-100` | 200 | 300 |
-| white surface (lists, cards, dropdown panels) | 200 | 300 |
+| white surface (dropdown panels, dialogs) | 200 | 300 |
 | `theme-200` (bars under the header) | 300 | 400 |
 | `theme-300` (global header) | 400 | — |
 
@@ -80,10 +81,10 @@ Selected differs from hover by its frame or color bar and its ink, not by lightn
 
 ### Where each step goes
 
-- Lists and cards: white (`bg-white`), never a ramp step as their ground.
+- Lists and cards: `bg-theme-100`, the content's own ground — neither a white block nor a deeper fill.
 - Table headers and list title bands: 200. The latest commit row of a file list: 300, so it reads as the theme's own.
 - Inputs: 200, hover 300.
-- Frames and bar borders: 400 (`border-theme-400`); row separators inside a list: 300 (`list-divider` / `list-dividers`, `border-theme-300`); white 14% on dark side chrome. No `gray-50` … `gray-300` grounds or borders; white surfaces stay `bg-white`.
+- Frames and bar borders: 400 (`border-theme-400`); row separators inside a list: 300 (`list-divider` / `list-dividers`, `border-theme-300`); white 14% on dark side chrome. No `gray-50` … `gray-300` grounds or borders; floating surfaces stay `bg-white`.
 - Text and icons on 500: `theme-500-fg`.
 
 ### Contrast

@@ -143,7 +143,7 @@ export default class extends Controller {
     formRow.className = "pr-review-form-row"
     formRow.innerHTML = `
       <td colspan="${colCount}" class="p-2 bg-(--app-content-bg)">
-        <div class="border border-(--app-panel-border) rounded-lg bg-white p-3">
+        <div class="border border-(--app-panel-border) rounded-lg bg-theme-100 p-3">
           <textarea class="form-input w-full !h-auto min-h-[72px] text-sm font-sans" rows="3"
                     placeholder="${this.placeholderValue}"></textarea>
           <div class="flex gap-2 mt-2">

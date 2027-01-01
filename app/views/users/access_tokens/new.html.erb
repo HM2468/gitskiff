@@ -9,7 +9,7 @@
     <p class="mt-1 text-sm text-gray-500"><%= t('profiles.access_tokens.page_subtitle') %></p>
   </div>
 
-  <div class="rounded-lg border border-theme-400 bg-white">
+  <div class="rounded-lg border border-theme-400 bg-theme-100">
     <%= form_with model: @token, scope: :personal_access_token,
           url: profile_create_access_token_path(namespace: current_user.username),
           method: :post, data: { turbo: false, debounce: true } do |f| %>
